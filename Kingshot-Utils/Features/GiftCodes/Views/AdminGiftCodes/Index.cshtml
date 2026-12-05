@@ -1,4 +1,5 @@
 @using System.Globalization
+@using Kingshot_Utils.Admin
 @using Kingshot_Utils.Features.GiftCodes
 @using Kingshot_Utils.Features.GiftCodes.Controllers
 @model AdminGiftCodesPageModel
@@ -15,25 +16,18 @@
     string Num(int v) => v.ToString("N0", CultureInfo.CurrentCulture);
     var foldAt = await ListFolds.RowsAsync();
     var failingSources = Model.Sources.Count(x => x.State is SourceState.Failed or SourceState.Unavailable);
+    if (Model.Done is { } done)
+        ViewData[AdminShellKeys.Done] = (done, $"Admin.GiftCodes.Done.{done}");
+    Func<object?, IHtmlContent> actions = @<text><k-button kind="glass" href="/gift-codes">@L["Admin.GiftCodes.PublicPage"]</k-button></text>;
 }
 
-<div class="admin">
-<partial name="_AdminNav" model="@("giftcodes")" />
-
-@if (Model.Done is { } done)
-{
-    <div class="notice notice--info admin-flash" role="status" data-admin-done="@done">
-        <span class="notice-swatch" aria-hidden="true"></span>
-        <p class="notice-text">@L[$"Admin.GiftCodes.Done.{done}"]</p>
-    </div>
-}
-
-<div class="admin-panes kc-community">
+<div class="k-gx">
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Admin.GiftCodes.Title"].Value, L["Admin.GiftCodes.Help"].Value, null, actions(null))' />
     @if (Model.Errors.Count > 0)
     {
-        <div class="notice notice--error admin-flash" role="alert" data-admin-errors="@string.Join(' ', Model.Errors)">
-            <span class="notice-swatch" aria-hidden="true"></span>
-            <ul class="notice-text">
+        <div class="k-notice k-notice--error" role="alert" data-admin-errors="@string.Join(' ', Model.Errors)">
+            <span class="k-notice__dot" aria-hidden="true"></span>
+            <ul class="k-notice__text k-gx-list">
                 @foreach (var e in Model.Errors)
                 {
                     <li>@L[$"Admin.GiftCodes.Error.{e}"]</li>
@@ -42,38 +36,35 @@
         </div>
     }
 
-    <p class="kc-panel-lede">@L["Admin.GiftCodes.Help"] <a href="/gift-codes">@L["Admin.GiftCodes.PublicPage"]</a></p>
-
     @* ------------------------------------------------------------ review queue *@
-    <section class="kc-panel kc-stack" aria-labelledby="queue">
-        <header class="kc-panel-head">
-            <h2 class="kc-panel-title" id="queue">@L["Admin.GiftCodes.Queue"]</h2>
+    <section class="k-card k-gx-sec" aria-labelledby="queue">
+        <header class="k-gx-head">
+            <h2 class="k-gx-title" id="queue">@L["Admin.GiftCodes.Queue"]</h2>
             @if (Model.Pending.Count > 0)
             {
                 <form method="post" action="/admin/gift-codes/codes/approve-all">
                     @Html.AntiForgeryToken()
-                    <button type="submit" kc-button="primary" kc-size="sm" data-code-approve-all>@L["Admin.GiftCodes.ApproveAll"]</button>
+                    <k-button type="submit" data-code-approve-all kind="filled" size="sm">@L["Admin.GiftCodes.ApproveAll"]</k-button>
                 </form>
             }
         </header>
-        <p class="kc-panel-lede">@L["Admin.GiftCodes.QueueHelp"]</p>
+        <p class="k-gx-lede">@L["Admin.GiftCodes.QueueHelp"]</p>
         @if (Model.Pending.Count == 0)
         {
             <div data-giftcodes-queue-empty>
-                <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["Admin.GiftCodes.QueueEmpty"].Value) { Icon = EmptyIcon.Inbox }' />
+                <partial name="K/_Empty" model='new KEmptyVm(L["Admin.GiftCodes.QueueEmpty"].Value, null, null, null)' />
             </div>
         }
         else
         {
-            <div class="kc-table-wrap" role="region" aria-labelledby="queue" tabindex="0">
-                <table class="kc-table">
+            <k-table caption="@L["Admin.GiftCodes.Queue"].Value">
                     <thead>
                     <tr>
                         <th scope="col">@L["Admin.GiftCodes.Code"]</th>
                         <th scope="col">@L["Admin.GiftCodes.FoundBy"]</th>
                         <th scope="col">@L["Admin.GiftCodes.FirstSeen"]</th>
                         <th scope="col">@L["Admin.GiftCodes.Expires"]</th>
-                        <th scope="col"><span class="visually-hidden">@L["Admin.GiftCodes.Decide"]</span></th>
+                        <th scope="col"><span class="k-sr">@L["Admin.GiftCodes.Decide"]</span></th>
                     </tr>
                     </thead>
                     <tbody>
@@ -82,55 +73,51 @@
                         <tr data-queued-code="@c.Code">
                             <th scope="row" dir="ltr" data-label="@L["Admin.GiftCodes.Code"]"><code>@c.Code</code></th>
                             <td dir="auto" data-label="@L["Admin.GiftCodes.FoundBy"]">@(c.FoundBy ?? "—")</td>
-                            <td class="kc-mute" data-label="@L["Admin.GiftCodes.FirstSeen"]"><time datetime="@Iso(c.FirstSeenUtc)" data-local="both">@Plain(c.FirstSeenUtc)</time></td>
-                            <td class="kc-mute" data-label="@L["Admin.GiftCodes.Expires"]">@if (c.ExpiresUtc is { } e) { <time datetime="@Iso(e)" data-local="both">@Plain(e)</time> } else { <span>—</span> }</td>
+                            <td class="k-gx-mute" data-label="@L["Admin.GiftCodes.FirstSeen"]"><time datetime="@Iso(c.FirstSeenUtc)" data-local="both">@Plain(c.FirstSeenUtc)</time></td>
+                            <td class="k-gx-mute" data-label="@L["Admin.GiftCodes.Expires"]">@if (c.ExpiresUtc is { } e) { <time datetime="@Iso(e)" data-local="both">@Plain(e)</time> } else { <span>—</span> }</td>
                             <td>
-                                <div class="kc-actions">
+                                <div class="k-gx-actions">
                                     <form method="post" action="/admin/gift-codes/codes/@c.Id.ToString(inv)/approve">
                                         @Html.AntiForgeryToken()
-                                        <button type="submit" kc-button="primary" kc-size="sm" data-code-approve>@L["Admin.GiftCodes.Approve"]</button>
+                                        <k-button type="submit" data-code-approve kind="filled" size="sm">@L["Admin.GiftCodes.Approve"]</k-button>
                                     </form>
-                                    <kc-confirm trigger="@L["Admin.GiftCodes.Reject"].Value" trigger-label="@($"{L["Admin.GiftCodes.Reject"].Value} {c.Code}")" question="@L["Admin.GiftCodes.RejectQuestion"].Value">
+                                    <k-confirm trigger="@L["Admin.GiftCodes.Reject"].Value" trigger-label="@($"{L["Admin.GiftCodes.Reject"].Value} {c.Code}")" question="@L["Admin.GiftCodes.RejectQuestion"].Value">
                                         <form method="post" action="/admin/gift-codes/codes/@c.Id.ToString(inv)/reject">
                                             @Html.AntiForgeryToken()
-                                            <button type="submit" kc-button="danger" kc-size="sm" data-code-reject>@L["Admin.GiftCodes.Reject"]</button>
+                                            <k-button type="submit" data-code-reject kind="glass" size="sm" class="k-danger">@L["Admin.GiftCodes.Reject"]</k-button>
                                         </form>
-                                    </kc-confirm>
+                                    </k-confirm>
                                 </div>
                             </td>
                         </tr>
                     }
                     </tbody>
-                </table>
-            </div>
+                </k-table>
         }
     </section>
 
     @* ------------------------------------------------------------ codes *@
-    <section class="kc-panel kc-stack" aria-labelledby="codes">
-        <header class="kc-panel-head">
-            <h2 class="kc-panel-title" id="codes">@L["Admin.GiftCodes.Active"]</h2>
+    <section class="k-card k-gx-sec" aria-labelledby="codes">
+        <header class="k-gx-head">
+            <h2 class="k-gx-title" id="codes">@L["Admin.GiftCodes.Active"]</h2>
             @if (Model.Active.Count > 0 && Model.Form.ExpiryCheckEnabled)
             {
                 <form method="post" action="/admin/gift-codes/codes/recheck-expiry">
                     @Html.AntiForgeryToken()
-                    <button type="submit" kc-button="secondary" kc-size="sm" data-expiry-recheck>@L["Admin.GiftCodes.RecheckExpiry"]</button>
+                    <k-button type="submit" data-expiry-recheck kind="glass" size="sm">@L["Admin.GiftCodes.RecheckExpiry"]</k-button>
                 </form>
             }
         </header>
         @if (Model.Active.Count == 0)
         {
             <div data-giftcodes-active-empty>
-                <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["Admin.GiftCodes.ActiveEmpty"].Value) { Icon = EmptyIcon.List }' />
+                <partial name="K/_Empty" model='new KEmptyVm(L["Admin.GiftCodes.ActiveEmpty"].Value, null, null, null)' />
             </div>
         }
         else
         {
-            <details class="kc-fold" id="codes-fold" open="@ListFolds.IsOpen(Model.Active.Count, foldAt, Model.Done is not null)" data-list-fold>
-<partial name="_AdminFold" model='(L["Admin.GiftCodes.Active"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.ListFold.Count"].Value, (Model.Active.Count).ToString("N0", CultureInfo.CurrentCulture)))' />
-<div class="kc-fold-body">
-<div class="kc-table-wrap" role="region" aria-labelledby="codes" tabindex="0">
-                <table class="kc-table">
+            Func<object?, IHtmlContent> activeBody = @<text>
+<k-table caption="@L["Admin.GiftCodes.Active"].Value">
                     <thead>
                     <tr>
                         <th scope="col">@L["Admin.GiftCodes.Code"]</th>
@@ -138,7 +125,7 @@
                         <th scope="col">@L["Admin.GiftCodes.Published"]</th>
                         <th scope="col">@L["Admin.GiftCodes.Expires"]</th>
                         <th scope="col">@L["Admin.GiftCodes.ExpiryChecked"]</th>
-                        <th scope="col"><span class="visually-hidden">@L["Admin.GiftCodes.End"]</span></th>
+                        <th scope="col"><span class="k-sr">@L["Admin.GiftCodes.End"]</span></th>
                     </tr>
                     </thead>
                     <tbody>
@@ -147,9 +134,9 @@
                         <tr data-active-code="@c.Code">
                             <th scope="row" dir="ltr" data-label="@L["Admin.GiftCodes.Code"]"><code>@c.Code</code></th>
                             <td dir="auto" data-label="@L["Admin.GiftCodes.Origin"]">@(c.Origin == "owner" ? L["Admin.GiftCodes.Origin.owner"].Value : c.FoundBy ?? "—")</td>
-                            <td class="kc-mute" data-label="@L["Admin.GiftCodes.Published"]">@if (c.PublishedUtc is { } p) { <time datetime="@Iso(p)" data-local="both">@Plain(p)</time> } else { <span>—</span> }</td>
-                            <td class="kc-mute" data-label="@L["Admin.GiftCodes.Expires"]">@if (c.ExpiresUtc is { } e) { <time datetime="@Iso(e)" data-local="both">@Plain(e)</time> } else { <span>—</span> }</td>
-                            <td class="kc-mute" data-expiry-checked="@(c.ExpiryCheckedUtc is null ? "no" : "yes")" data-label="@L["Admin.GiftCodes.ExpiryChecked"]">
+                            <td class="k-gx-mute" data-label="@L["Admin.GiftCodes.Published"]">@if (c.PublishedUtc is { } p) { <time datetime="@Iso(p)" data-local="both">@Plain(p)</time> } else { <span>—</span> }</td>
+                            <td class="k-gx-mute" data-label="@L["Admin.GiftCodes.Expires"]">@if (c.ExpiresUtc is { } e) { <time datetime="@Iso(e)" data-local="both">@Plain(e)</time> } else { <span>—</span> }</td>
+                            <td class="k-gx-mute" data-expiry-checked="@(c.ExpiryCheckedUtc is null ? "no" : "yes")" data-label="@L["Admin.GiftCodes.ExpiryChecked"]">
                                 @if (c.ExpiryCheckedUtc is { } x)
                                 {
                                     <time datetime="@Iso(x)" data-local="both">@Plain(x)</time>
@@ -161,72 +148,67 @@
                                 }
                             </td>
                             <td>
-                                <kc-confirm trigger="@L["Admin.GiftCodes.End"].Value" trigger-label="@($"{L["Admin.GiftCodes.End"].Value} {c.Code}")" question="@L["Admin.GiftCodes.EndQuestion"].Value">
+                                <k-confirm trigger="@L["Admin.GiftCodes.End"].Value" trigger-label="@($"{L["Admin.GiftCodes.End"].Value} {c.Code}")" question="@L["Admin.GiftCodes.EndQuestion"].Value">
                                     <form method="post" action="/admin/gift-codes/codes/@c.Id.ToString(inv)/end">
                                         @Html.AntiForgeryToken()
-                                        <button type="submit" kc-button="danger" kc-size="sm" data-code-end>@L["Admin.GiftCodes.End"]</button>
+                                        <k-button type="submit" data-code-end kind="glass" size="sm" class="k-danger">@L["Admin.GiftCodes.End"]</k-button>
                                     </form>
-                                </kc-confirm>
+                                </k-confirm>
                             </td>
                         </tr>
                     }
                     </tbody>
-                </table>
-            </div>
-</div>
-</details>
+                </k-table>
+            </text>;
+            <partial name="K/_Fold" model='new KFoldVm("codes-fold", L["Admin.GiftCodes.Active"].Value, ListFolds.IsOpen(Model.Active.Count, foldAt, Model.Done is not null), activeBody(null), string.Format(CultureInfo.CurrentCulture, L["Admin.ListFold.Count"].Value, Model.Active.Count.ToString("N0", CultureInfo.CurrentCulture)))' />
         }
     </section>
 
-    <details class="kc-panel kc-fold" id="add-code" open="@(Bad("code-invalid") || Bad("code-duplicate") || Bad("expiry-invalid"))">
-        <partial name="_AdminFold" model='(L["Admin.GiftCodes.AddTitle"].Value, (string?)null)' />
-        <div class="kc-fold-body">
-            <form method="post" action="/admin/gift-codes/codes" class="kc-form" data-giftcode-add>
+    @{
+            Func<object?, IHtmlContent> addCodeBody = @<text>
+<form method="post" action="/admin/gift-codes/codes" class="k-gx-form" data-giftcode-add>
                 @Html.AntiForgeryToken()
-                <kc-field label="@L["Admin.GiftCodes.Code"].Value" error="@Err("code-invalid", "code-duplicate")">
+                <k-field label="@L["Admin.GiftCodes.Code"].Value" error="@Err("code-invalid", "code-duplicate")">
                     <input id="gc-code" name="code" type="text" dir="ltr" autocomplete="off" spellcheck="false" maxlength="@GiftCodeStore.MaxCodeLength" required />
-                </kc-field>
-                <kc-field label="@L["Admin.GiftCodes.ExpiresUtc"].Value" hint="@L["Admin.GiftCodes.ExpiresHelp"].Value" error="@Err("expiry-invalid")">
+                </k-field>
+                <k-field label="@L["Admin.GiftCodes.ExpiresUtc"].Value" hint="@L["Admin.GiftCodes.ExpiresHelp"].Value" error="@Err("expiry-invalid")">
                     <input id="gc-expires" name="expires" type="datetime-local" dir="ltr" />
-                </kc-field>
-                <div class="kc-form-actions">
-                    <button type="submit" kc-button="primary">@L["Admin.GiftCodes.Add"]</button>
+                </k-field>
+                <div class="k-gx-actions">
+                    <k-button type="submit" kind="filled">@L["Admin.GiftCodes.Add"]</k-button>
                 </div>
             </form>
-        </div>
-    </details>
+        </text>;
+        }
+        <partial name="K/_Fold" model='new KFoldVm("add-code", L["Admin.GiftCodes.AddTitle"].Value, Bad("code-invalid") || Bad("code-duplicate") || Bad("expiry-invalid"), addCodeBody(null), null)' />
 
     @if (Model.Inactive.Count > 0)
     {
-        <details class="kc-panel kc-fold" id="inactive-title" open="@ListFolds.IsOpen(Model.Inactive.Count, foldAt)" data-inactive-fold>
-            <partial name="Kc/_FoldHeading" model='(L["Admin.GiftCodes.Inactive"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.GiftCodes.InactiveHint"].Value, Num(Model.Inactive.Count)), 2)' />
-            <div class="kc-fold-body kc-stack">
-            <p class="kc-panel-lede">@L["Admin.GiftCodes.InactiveHelp"]</p>
-            <ul class="kc-chip-list">
+        Func<object?, IHtmlContent> inactiveBody = @<text>
+<p class="k-gx-lede">@L["Admin.GiftCodes.InactiveHelp"]</p>
+            <ul class="k-gx-chips">
                 @foreach (var c in Model.Inactive)
                 {
-                    <li data-inactive-code="@c.Code"><span class="kc-chip kc-chip--mute"><code dir="ltr">@c.Code</code> <span>@L[$"Admin.GiftCodes.Status.{c.Status}"]</span></span></li>
+                    <li data-inactive-code="@c.Code"><span class="k-badge"><code dir="ltr">@c.Code</code> <span>@L[$"Admin.GiftCodes.Status.{c.Status}"]</span></span></li>
                 }
             </ul>
-            </div>
-        </details>
+        </text>;
+        <partial name="K/_Fold" model='new KFoldVm("inactive-title", L["Admin.GiftCodes.Inactive"].Value, ListFolds.IsOpen(Model.Inactive.Count, foldAt), inactiveBody(null), string.Format(CultureInfo.CurrentCulture, L["Admin.GiftCodes.InactiveHint"].Value, Num(Model.Inactive.Count)))' />
     }
 
     @* ------------------------------------------------------------ sources *@
     @* Closed when there are many sources; opens by itself while one is failing or unavailable. *@
-    <details class="kc-panel kc-fold" id="sources" open="@ListFolds.IsOpen(Model.Sources.Count, foldAt, failingSources > 0 || Model.Done?.StartsWith("source", StringComparison.Ordinal) == true)" data-sources-fold>
-        <partial name="Kc/_FoldHeading" model='(L["Admin.GiftCodes.Sources"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.GiftCodes.SourcesHint"].Value, Num(Model.Sources.Count), Num(failingSources)), 2)' />
-        <div class="kc-fold-body kc-stack">
-        <p class="kc-panel-lede">@L["Admin.GiftCodes.SourcesHelp"]</p>
-        <div class="kc-table-wrap" role="region" aria-label="@L["Admin.GiftCodes.Sources"]" tabindex="0">
-            <table class="kc-table">
+    @{
+            Func<object?, IHtmlContent> sourcesBody = @<text>
+<p class="k-gx-lede">@L["Admin.GiftCodes.SourcesHelp"]</p>
+        <k-table caption="@L["Admin.GiftCodes.Sources"].Value">
                 <thead>
                 <tr>
                     <th scope="col">@L["Admin.GiftCodes.SourceName"]</th>
                     <th scope="col">@L["Admin.GiftCodes.SourceState"]</th>
                     <th scope="col">@L["Admin.GiftCodes.LastChecked"]</th>
-                    <th scope="col" class="kc-num">@L["Admin.GiftCodes.Found"]</th>
-                    <th scope="col"><span class="visually-hidden">@L["Admin.GiftCodes.SourceActions"]</span></th>
+                    <th scope="col" class="k-num">@L["Admin.GiftCodes.Found"]</th>
+                    <th scope="col"><span class="k-sr">@L["Admin.GiftCodes.SourceActions"]</span></th>
                 </tr>
                 </thead>
                 <tbody>
@@ -236,116 +218,113 @@
                     <tr data-source="@id" data-source-state="@s.State.ToString().ToLowerInvariant()" data-source-enabled="@(s.Enabled ? "true" : "false")" data-source-trusted="@(s.Trusted ? "true" : "false")">
                         <th scope="row" data-label="@L["Admin.GiftCodes.SourceName"]">
                             <span dir="auto">@s.Name</span>
-                            <br/><a class="kc-small" href="@s.Url" rel="noopener noreferrer" target="_blank" dir="ltr">@s.Url</a>
-                            <br/><span class="kc-small"><code dir="ltr">@s.Kind</code>@if (s.StartMarker is { } sm) { <span dir="auto"> · “@sm”</span> }@if (s.EndMarker is { } em) { <span dir="auto"> → “@em”</span> }</span>
+                            <br/><a class="k-gx-small" href="@s.Url" rel="noopener noreferrer" target="_blank" dir="ltr">@s.Url</a>
+                            <br/><span class="k-gx-small"><code dir="ltr">@s.Kind</code>@if (s.StartMarker is { } sm) { <span dir="auto"> · “@sm”</span> }@if (s.EndMarker is { } em) { <span dir="auto"> → “@em”</span> }</span>
                         </th>
                         <td data-label="@L["Admin.GiftCodes.SourceState"]">
-                            <span class="kc-chip @(s.State == SourceState.Ok ? "kc-chip--win" : s.State is SourceState.Failed or SourceState.Unavailable ? "kc-chip--enemy" : "kc-chip--mute")">@L[$"Admin.GiftCodes.State.{s.State}"]</span>
-                            @if (!s.Enabled) { <span class="kc-chip kc-chip--mute">@L["Admin.GiftCodes.Disabled"]</span> }
-                            @if (s.Trusted) { <span class="kc-chip kc-chip--info">@L["Admin.GiftCodes.Trusted"]</span> }
-                            @if (s.LastError is { } err) { <br/><span class="kc-small" dir="ltr">@err</span> }
+                            <span class="k-badge @(s.State == SourceState.Ok ? "k-badge--win" : s.State is SourceState.Failed or SourceState.Unavailable ? "k-badge--loss" : "")">@L[$"Admin.GiftCodes.State.{s.State}"]</span>
+                            @if (!s.Enabled) { <span class="k-badge">@L["Admin.GiftCodes.Disabled"]</span> }
+                            @if (s.Trusted) { <span class="k-badge k-badge--info">@L["Admin.GiftCodes.Trusted"]</span> }
+                            @if (s.LastError is { } err) { <br/><span class="k-gx-small" dir="ltr">@err</span> }
                         </td>
-                        <td class="kc-mute" data-label="@L["Admin.GiftCodes.LastChecked"]">@if (s.LastCheckedUtc is { } lc) { <time datetime="@Iso(lc)" data-local="both">@Plain(lc)</time> } else { <span>—</span> }</td>
-                        <td class="kc-num" data-label="@L["Admin.GiftCodes.Found"]">@(s.LastFound is { } n ? Num(n) : "—")</td>
+                        <td class="k-gx-mute" data-label="@L["Admin.GiftCodes.LastChecked"]">@if (s.LastCheckedUtc is { } lc) { <time datetime="@Iso(lc)" data-local="both">@Plain(lc)</time> } else { <span>—</span> }</td>
+                        <td class="k-num" data-label="@L["Admin.GiftCodes.Found"]">@(s.LastFound is { } n ? Num(n) : "—")</td>
                         <td>
-                            <div class="kc-actions">
+                            <div class="k-gx-actions">
                                 <form method="post" action="/admin/gift-codes/sources/@id/@(s.Enabled ? "disable" : "enable")">
                                     @Html.AntiForgeryToken()
-                                    <button type="submit" kc-button="secondary" kc-size="sm">@L[s.Enabled ? "Admin.GiftCodes.Disable" : "Admin.GiftCodes.Enable"]</button>
+                                    <k-button type="submit" kind="glass" size="sm">@L[s.Enabled ? "Admin.GiftCodes.Disable" : "Admin.GiftCodes.Enable"]</k-button>
                                 </form>
                                 <form method="post" action="/admin/gift-codes/sources/@id/@(s.Trusted ? "untrust" : "trust")">
                                     @Html.AntiForgeryToken()
-                                    <button type="submit" kc-button="secondary" kc-size="sm">@L[s.Trusted ? "Admin.GiftCodes.Untrust" : "Admin.GiftCodes.Trust"]</button>
+                                    <k-button type="submit" kind="glass" size="sm">@L[s.Trusted ? "Admin.GiftCodes.Untrust" : "Admin.GiftCodes.Trust"]</k-button>
                                 </form>
                                 @if (s.State is SourceState.Unavailable or SourceState.Failed)
                                 {
                                     <form method="post" action="/admin/gift-codes/sources/@id/retry">
                                         @Html.AntiForgeryToken()
-                                        <button type="submit" kc-button="secondary" kc-size="sm">@L["Admin.GiftCodes.Retry"]</button>
+                                        <k-button type="submit" kind="glass" size="sm">@L["Admin.GiftCodes.Retry"]</k-button>
                                     </form>
                                 }
-                                <kc-confirm trigger="@L["Admin.GiftCodes.Remove"].Value" trigger-label="@($"{L["Admin.GiftCodes.Remove"].Value} {s.Name}")" question="@L["Admin.GiftCodes.SourceRemoveQuestion"].Value">
+                                <k-confirm trigger="@L["Admin.GiftCodes.Remove"].Value" trigger-label="@($"{L["Admin.GiftCodes.Remove"].Value} {s.Name}")" question="@L["Admin.GiftCodes.SourceRemoveQuestion"].Value">
                                     <form method="post" action="/admin/gift-codes/sources/@id/remove">
                                         @Html.AntiForgeryToken()
-                                        <button type="submit" kc-button="danger" kc-size="sm">@L["Admin.GiftCodes.Remove"]</button>
+                                        <k-button type="submit" kind="glass" size="sm" class="k-danger">@L["Admin.GiftCodes.Remove"]</k-button>
                                     </form>
-                                </kc-confirm>
+                                </k-confirm>
                             </div>
                         </td>
                     </tr>
                 }
                 </tbody>
-            </table>
-        </div>
-        </div>
-    </details>
+            </k-table>
+        </text>;
+        }
+        <partial name="K/_Fold" model='new KFoldVm("sources", L["Admin.GiftCodes.Sources"].Value, ListFolds.IsOpen(Model.Sources.Count, foldAt, failingSources > 0 || Model.Done?.StartsWith("source", StringComparison.Ordinal) == true), sourcesBody(null), string.Format(CultureInfo.CurrentCulture, L["Admin.GiftCodes.SourcesHint"].Value, Num(Model.Sources.Count), Num(failingSources)))' />
 
-    <details class="kc-panel kc-fold" id="add-source" open="@(Model.Errors.Any(e => e.StartsWith("Source", StringComparison.Ordinal)))">
-        <partial name="_AdminFold" model='(L["Admin.GiftCodes.AddSource"].Value, (string?)null)' />
-        <div class="kc-fold-body">
-            <form method="post" action="/admin/gift-codes/sources" class="kc-form" data-source-add>
+    @{
+            Func<object?, IHtmlContent> addSourceBody = @<text>
+<form method="post" action="/admin/gift-codes/sources" class="k-gx-form" data-source-add>
                 @Html.AntiForgeryToken()
-                <kc-field label="@L["Admin.GiftCodes.SourceName"].Value" error="@Err("SourceName")">
+                <k-field label="@L["Admin.GiftCodes.SourceName"].Value" error="@Err("SourceName")">
                     <input id="src-name" name="name" type="text" dir="auto" maxlength="@GiftCodeSourceStore.MaxName" required value="@sf.Name" />
-                </kc-field>
-                <kc-field label="@L["Admin.GiftCodes.SourceUrl"].Value" error="@Err("SourceUrl")">
+                </k-field>
+                <k-field label="@L["Admin.GiftCodes.SourceUrl"].Value" error="@Err("SourceUrl")">
                     <input id="src-url" name="url" type="url" dir="ltr" maxlength="@GiftCodeSourceStore.MaxUrl" required value="@sf.Url" />
-                </kc-field>
-                <kc-field label="@L["Admin.GiftCodes.SourceKind"].Value" error="@Err("SourceKind")">
+                </k-field>
+                <k-field label="@L["Admin.GiftCodes.SourceKind"].Value" error="@Err("SourceKind")">
                     <select id="src-kind" name="kind">
                         @foreach (var k in Model.Kinds)
                         {
                             <option value="@k" selected="@(sf.Kind == k)">@L[$"Admin.GiftCodes.Kind.{k}"]</option>
                         }
                     </select>
-                </kc-field>
-                <kc-field label="@L["Admin.GiftCodes.StartMarker"].Value" error="@Err("SourceStart", "SourceMarker")">
+                </k-field>
+                <k-field label="@L["Admin.GiftCodes.StartMarker"].Value" error="@Err("SourceStart", "SourceMarker")">
                     <input id="src-start" name="startMarker" type="text" dir="auto" maxlength="@GiftCodeSourceStore.MaxMarker" value="@sf.StartMarker" />
-                </kc-field>
-                <kc-field label="@L["Admin.GiftCodes.EndMarker"].Value" error="@Err("SourceMarker")">
+                </k-field>
+                <k-field label="@L["Admin.GiftCodes.EndMarker"].Value" error="@Err("SourceMarker")">
                     <input id="src-end" name="endMarker" type="text" dir="auto" maxlength="@GiftCodeSourceStore.MaxMarker" value="@sf.EndMarker" />
-                </kc-field>
-                <p class="kc-panel-lede">@L["Admin.GiftCodes.MarkersHelp"]</p>
-                <div class="kc-form-wide">
-                    <kc-check kind="checkbox" id="src-trusted" name="trusted" value="true" checked="@sf.Trusted" label="@L["Admin.GiftCodes.TrustedHelp"].Value" />
+                </k-field>
+                <p class="k-gx-lede k-gx-wide">@L["Admin.GiftCodes.MarkersHelp"]</p>
+                <div class="k-gx-wide">
+                    <k-check type="checkbox" id="src-trusted" name="trusted" value="true" checked="@sf.Trusted" label="@L["Admin.GiftCodes.TrustedHelp"].Value" />
                 </div>
-                <div class="kc-form-actions">
-                    <button type="submit" kc-button="primary">@L["Admin.GiftCodes.AddSource"]</button>
+                <div class="k-gx-actions">
+                    <k-button type="submit" kind="filled">@L["Admin.GiftCodes.AddSource"]</k-button>
                 </div>
             </form>
-        </div>
-    </details>
+        </text>;
+        }
+        <partial name="K/_Fold" model='new KFoldVm("add-source", L["Admin.GiftCodes.AddSource"].Value, Model.Errors.Any(e => e.StartsWith("Source", StringComparison.Ordinal)), addSourceBody(null), null)' />
 
     @* ------------------------------------------------------------ runs *@
-    <section class="kc-panel kc-stack" aria-labelledby="runs">
-        <header class="kc-panel-head">
-            <h2 class="kc-panel-title" id="runs">@L["Admin.GiftCodes.Runs"]</h2>
+    <section class="k-card k-gx-sec" aria-labelledby="runs">
+        <header class="k-gx-head">
+            <h2 class="k-gx-title" id="runs">@L["Admin.GiftCodes.Runs"]</h2>
             <form method="post" action="/admin/gift-codes/run">
                 @Html.AntiForgeryToken()
-                <button type="submit" kc-button="primary" kc-size="sm" data-giftcodes-run>@L["Admin.GiftCodes.CheckNow"]</button>
+                <k-button type="submit" data-giftcodes-run kind="filled" size="sm">@L["Admin.GiftCodes.CheckNow"]</k-button>
             </form>
         </header>
         @if (Model.Runs.Count == 0)
         {
             <div data-giftcodes-runs-empty>
-                <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["Admin.GiftCodes.RunsEmpty"].Value) { Icon = EmptyIcon.List }' />
+                <partial name="K/_Empty" model='new KEmptyVm(L["Admin.GiftCodes.RunsEmpty"].Value, null, null, null)' />
             </div>
         }
         else
         {
             @* The Check now button stays in the header; only the run list folds, and it opens after a check. *@
-            <details class="kc-fold" id="runs-list" open="@ListFolds.IsOpen(Model.Runs.Count, foldAt, Model.Done == "checked")" data-runs-fold>
-            <partial name="_AdminFold" model='(L["Admin.GiftCodes.Runs"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.GiftCodes.RunsHint"].Value, Num(Model.Runs.Count)))' />
-            <div class="kc-fold-body">
-            <div class="kc-table-wrap" role="region" aria-label="@L["Admin.GiftCodes.Runs"]" tabindex="0">
-                <table class="kc-table">
+            Func<object?, IHtmlContent> runsBody = @<text>
+<k-table caption="@L["Admin.GiftCodes.Runs"].Value">
                     <thead>
                     <tr>
                         <th scope="col">@L["Admin.GiftCodes.RunStarted"]</th>
                         <th scope="col">@L["Admin.GiftCodes.RunSources"]</th>
-                        <th scope="col" class="kc-num">@L["Admin.GiftCodes.RunNew"]</th>
-                        <th scope="col" class="kc-num">@L["Admin.GiftCodes.RunDuplicate"]</th>
-                        <th scope="col" class="kc-num">@L["Admin.GiftCodes.RunExpired"]</th>
+                        <th scope="col" class="k-num">@L["Admin.GiftCodes.RunNew"]</th>
+                        <th scope="col" class="k-num">@L["Admin.GiftCodes.RunDuplicate"]</th>
+                        <th scope="col" class="k-num">@L["Admin.GiftCodes.RunExpired"]</th>
                         <th scope="col">@L["Admin.GiftCodes.RunDetails"]</th>
                     </tr>
                     </thead>
@@ -353,62 +332,61 @@
                     @foreach (var r in Model.Runs)
                     {
                         <tr data-run="@r.Id.ToString(inv)">
-                            <th scope="row" data-label="@L["Admin.GiftCodes.RunStarted"]"><time datetime="@Iso(r.StartedUtc)" data-local="both">@Plain(r.StartedUtc)</time> <span class="kc-small">· @L[$"Admin.GiftCodes.Trigger.{r.Trigger}"]</span></th>
+                            <th scope="row" data-label="@L["Admin.GiftCodes.RunStarted"]"><time datetime="@Iso(r.StartedUtc)" data-local="both">@Plain(r.StartedUtc)</time> <span class="k-gx-small">· @L[$"Admin.GiftCodes.Trigger.{r.Trigger}"]</span></th>
                             <td data-label="@L["Admin.GiftCodes.RunSources"]">@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftCodes.RunSourcesValue"].Value, Num(r.SourcesChecked), Num(r.SourcesFailed), Num(r.SourcesSkipped))</td>
-                            <td class="kc-num" data-run-new data-label="@L["Admin.GiftCodes.RunNew"]">@Num(r.NewCodes)</td>
-                            <td class="kc-num" data-label="@L["Admin.GiftCodes.RunDuplicate"]">@Num(r.DuplicateCodes)</td>
-                            <td class="kc-num" data-label="@L["Admin.GiftCodes.RunExpired"]">@Num(r.ExpiredCodes)</td>
+                            <td class="k-num" data-run-new data-label="@L["Admin.GiftCodes.RunNew"]">@Num(r.NewCodes)</td>
+                            <td class="k-num" data-label="@L["Admin.GiftCodes.RunDuplicate"]">@Num(r.DuplicateCodes)</td>
+                            <td class="k-num" data-label="@L["Admin.GiftCodes.RunExpired"]">@Num(r.ExpiredCodes)</td>
                             <td data-label="@L["Admin.GiftCodes.RunDetails"]">
-                                <ul class="kc-plain-list">
+                                <ul class="k-gx-list">
                                     @foreach (var d in r.Details)
                                     {
-                                        <li><span dir="auto">@d.Name</span>: @L[$"Admin.GiftCodes.Outcome.{d.Outcome}"]@if (d.Outcome == "ok") { <span> · @string.Format(CultureInfo.CurrentCulture, L["Admin.GiftCodes.OutcomeFound"].Value, Num(d.Found), Num(d.New))</span> }@if (d.Error is { } de && d.Outcome != "ok") { <span class="kc-small" dir="ltr"> · @de</span> }</li>
+                                        <li><span dir="auto">@d.Name</span>: @L[$"Admin.GiftCodes.Outcome.{d.Outcome}"]@if (d.Outcome == "ok") { <span> · @string.Format(CultureInfo.CurrentCulture, L["Admin.GiftCodes.OutcomeFound"].Value, Num(d.Found), Num(d.New))</span> }@if (d.Error is { } de && d.Outcome != "ok") { <span class="k-gx-small" dir="ltr"> · @de</span> }</li>
                                     }
                                 </ul>
                             </td>
                         </tr>
                     }
                     </tbody>
-                </table>
-            </div>
-            </div>
-            </details>
+                </k-table>
+            </text>;
+            <partial name="K/_Fold" model='new KFoldVm("runs-list", L["Admin.GiftCodes.Runs"].Value, ListFolds.IsOpen(Model.Runs.Count, foldAt, Model.Done == "checked"), runsBody(null), string.Format(CultureInfo.CurrentCulture, L["Admin.GiftCodes.RunsHint"].Value, Num(Model.Runs.Count)))' />
         }
     </section>
 
     @* ------------------------------------------------------------ settings *@
-    <section class="kc-panel kc-stack" aria-labelledby="settings">
-        <header class="kc-panel-head">
-            <h2 class="kc-panel-title" id="settings">@L["Admin.GiftCodes.Settings"]</h2>
+    <section class="k-card k-gx-sec" aria-labelledby="settings">
+        <header class="k-gx-head">
+            <h2 class="k-gx-title" id="settings">@L["Admin.GiftCodes.Settings"]</h2>
         </header>
-        <form method="post" action="/admin/gift-codes/settings" class="kc-form" data-giftcodes-settings>
+        <form method="post" action="/admin/gift-codes/settings" class="k-gx-form" data-giftcodes-settings>
             @Html.AntiForgeryToken()
-            <div class="kc-form-wide">
-                <kc-check kind="switch" id="gs-enabled" name="checkEnabled" value="true" checked="@f.CheckEnabled" label="@L["Admin.GiftCodes.Set.Enabled"].Value" />
-                <kc-check kind="switch" id="gs-all" name="autoPublishAll" value="true" checked="@f.AutoPublishAll" label="@L["Admin.GiftCodes.Set.AutoPublishAll"].Value" />
-                <kc-check kind="switch" id="gs-expiry" name="expiryCheckEnabled" value="true" checked="@f.ExpiryCheckEnabled" label="@L["Admin.GiftCodes.Set.ExpiryEnabled"].Value" />
-                <kc-check kind="switch" id="gs-showpast" name="ShowPast" value="true" checked="@f.ShowPast" label="@L["Admin.GiftCodes.Set.ShowPast"].Value" hint="@L["Admin.GiftCodes.Set.ShowPastHelp"].Value" />
+            <div class="k-gx-wide">
+                <k-check type="switch" id="gs-enabled" name="checkEnabled" value="true" checked="@f.CheckEnabled" label="@L["Admin.GiftCodes.Set.Enabled"].Value" />
+                <k-check type="switch" id="gs-all" name="autoPublishAll" value="true" checked="@f.AutoPublishAll" label="@L["Admin.GiftCodes.Set.AutoPublishAll"].Value" />
+                <k-check type="switch" id="gs-expiry" name="expiryCheckEnabled" value="true" checked="@f.ExpiryCheckEnabled" label="@L["Admin.GiftCodes.Set.ExpiryEnabled"].Value" />
+                <k-check type="switch" id="gs-showpast" name="ShowPast" value="true" checked="@f.ShowPast" label="@L["Admin.GiftCodes.Set.ShowPast"].Value" hint="@L["Admin.GiftCodes.Set.ShowPastHelp"].Value" />
             </div>
-            <kc-field label="@L["Admin.GiftCodes.Set.Interval"].Value" error="@Err("Interval")">
+            <k-field label="@L["Admin.GiftCodes.Set.Interval"].Value" error="@Err("Interval")">
                 <input id="gs-interval" name="intervalMinutes" type="number" min="5" max="1440" required value="@f.IntervalMinutes" list="gs-interval-presets" />
                 <datalist id="gs-interval-presets"><option value="15"></option><option value="30"></option><option value="60"></option><option value="180"></option></datalist>
-            </kc-field>
-            <kc-field label="@L["Admin.GiftCodes.Set.NewBadge"].Value" error="@Err("NewBadge")">
+            </k-field>
+            <k-field label="@L["Admin.GiftCodes.Set.NewBadge"].Value" error="@Err("NewBadge")">
                 <input id="gs-new" name="newBadgeHours" type="number" min="0" max="720" required value="@f.NewBadgeHours" />
-            </kc-field>
-            <kc-field label="@L["Admin.GiftCodes.Set.Retry"].Value" error="@Err("Retry")">
+            </k-field>
+            <k-field label="@L["Admin.GiftCodes.Set.Retry"].Value" error="@Err("Retry")">
                 <input id="gs-retry" name="unavailableRetryHours" type="number" min="1" max="720" required value="@f.UnavailableRetryHours" />
-            </kc-field>
-            <kc-field label="@L["Admin.GiftCodes.Set.Timeout"].Value" error="@Err("Timeout")">
+            </k-field>
+            <k-field label="@L["Admin.GiftCodes.Set.Timeout"].Value" error="@Err("Timeout")">
                 <input id="gs-timeout" name="fetchTimeoutSeconds" type="number" min="5" max="120" required value="@f.FetchTimeoutSeconds" />
-            </kc-field>
-            <kc-field label="@L["Admin.GiftCodes.Set.ExpiryHours"].Value" error="@Err("ExpiryHours")">
+            </k-field>
+            <k-field label="@L["Admin.GiftCodes.Set.ExpiryHours"].Value" error="@Err("ExpiryHours")">
                 <input id="gs-expiry-hours" name="expiryCheckHours" type="number" min="1" max="168" required value="@f.ExpiryCheckHours" />
-            </kc-field>
-            <kc-field label="@L["Admin.GiftCodes.Set.ExpiryPlayer"].Value" error="@Err("ExpiryPlayer")">
+            </k-field>
+            <k-field label="@L["Admin.GiftCodes.Set.ExpiryPlayer"].Value" error="@Err("ExpiryPlayer")">
                 <input id="gs-expiry-player" name="expiryCheckPlayer" type="text" inputmode="numeric" dir="ltr" autocomplete="off" value="@f.ExpiryCheckPlayer" />
-            </kc-field>
-            <p class="kc-panel-lede" data-expiry-player="@(Model.ExpiryPlayer?.GovernorId ?? "none")">
+            </k-field>
+            <p class="k-gx-lede k-gx-wide" data-expiry-player="@(Model.ExpiryPlayer?.GovernorId ?? "none")">
                 @L["Admin.GiftCodes.Set.ExpiryPlayerHelp"]
                 @if (Model.ExpiryPlayer is { } ep)
                 {
@@ -419,20 +397,19 @@
                     <span>@L["Admin.GiftCodes.Set.ExpiryNoPlayer"]</span>
                 }
             </p>
-            <div class="kc-form-wide">
-                <kc-field label="@L["Admin.GiftCodes.Set.RedeemUrl"].Value" error="@Err("RedeemUrl")">
+            <div class="k-gx-wide">
+                <k-field label="@L["Admin.GiftCodes.Set.RedeemUrl"].Value" error="@Err("RedeemUrl")">
                     <input id="gs-url" name="redeemPageUrl" type="url" dir="ltr" required value="@f.RedeemPageUrl" />
-                </kc-field>
+                </k-field>
             </div>
-            <div class="kc-form-wide">
-                <kc-field label="@L["Admin.GiftCodes.Set.Intro"].Value" hint="@L["Admin.GiftCodes.Set.IntroHelp"].Value" error="@Err("Intro")">
+            <div class="k-gx-wide">
+                <k-field label="@L["Admin.GiftCodes.Set.Intro"].Value" hint="@L["Admin.GiftCodes.Set.IntroHelp"].Value" error="@Err("Intro")">
                     <textarea id="gs-intro" name="intro" dir="auto" rows="2" maxlength="@AdminGiftCodesController.MaxIntro">@f.Intro</textarea>
-                </kc-field>
+                </k-field>
             </div>
-            <div class="admin-actionbar">
-                <button type="submit" kc-button="primary">@L["Admin.Settings.Save"]</button>
+            <div class="k-gx-actions k-gx-wide">
+                <k-button type="submit" kind="filled">@L["Admin.Settings.Save"]</k-button>
             </div>
         </form>
     </section>
-</div>
 </div>

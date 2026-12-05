@@ -41,8 +41,7 @@
 
 /* A table row's actions sit at the end of the card on a phone */
 @media (max-width: 639.98px) {
-  .kc-community .kc-table td > .kc-actions,
-  .kc-community .kc-table td > .kc-attendance {
+  .kc-community .kc-table td > .kc-actions {
     justify-content: flex-end;
   }
 }
@@ -76,14 +75,6 @@
   overflow: hidden;
   text-indent: 100%;
   white-space: nowrap;
-}
-
-/* An attendance form: three small buttons in a row */
-.kc-attendance {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ks-space-2);
-  margin: 0;
 }
 
 /* The lineup: teams side by side, each member a row with the move form beside the name */
@@ -123,19 +114,6 @@
   border: 1px solid var(--ks-line);
   border-radius: var(--ks-radius);
   background: var(--ks-panel);
-}
-
-.kc-lineup-move {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ks-space-2);
-  align-items: center;
-  margin: 0;
-}
-
-.kc-lineup-move > .kc-select {
-  flex: 1 1 var(--kc-move-min);
-  inline-size: auto;
 }
 
 /* The sign-up QR on the share panel */
@@ -209,16 +187,9 @@
   outline-offset: 2px;
 }
 
-/* The import log: a closed line inside a notice */
-.kc-import-lines > summary {
-  min-block-size: 44px;
-  cursor: pointer;
-}
-
 /* A confirm beside other small buttons (a table row, a row of actions, a chip): the summary is small like them, and a removal
    asks from an outlined button, so a column of "Remove" does not shout. The question and its real button keep the danger look. */
 .kc-community .kc-actions > .kc-confirm > summary,
-.kc-community .kc-chip-list > li > .kc-confirm > summary,
 .kc-community .kc-table td > .kc-confirm > summary {
   overflow: visible;
   min-block-size: var(--kc-small-height);
@@ -228,7 +199,6 @@
 }
 
 .kc-community .kc-actions > .kc-confirm > summary::before,
-.kc-community .kc-chip-list > li > .kc-confirm > summary::before,
 .kc-community .kc-table td > .kc-confirm > summary::before {
   content: "";
   position: absolute;
@@ -237,7 +207,6 @@
 }
 
 .kc-community .kc-actions > .kc-confirm--danger > summary,
-.kc-community .kc-chip-list > li > .kc-confirm--danger > summary,
 .kc-community .kc-table td > .kc-confirm--danger > summary {
   border: 1px solid color-mix(in srgb, var(--ks-enemy) 55%, transparent);
   background: var(--ks-panel-raised);
@@ -246,26 +215,10 @@
 }
 
 .kc-community .kc-actions > .kc-confirm--danger > summary:hover,
-.kc-community .kc-chip-list > li > .kc-confirm--danger > summary:hover,
 .kc-community .kc-table td > .kc-confirm--danger > summary:hover {
   border-color: var(--ks-enemy);
   color: var(--ks-enemy-text);
   filter: none;
-}
-
-/* A name cell that holds a name, a tag, an id and chips: wide enough that the name does not wrap letter by letter */
-.kc-table th.kc-cell-name {
-  min-inline-size: var(--kc-name-min);
-}
-
-.kc-table th.kc-cell-name .kc-chip {
-  white-space: nowrap;
-}
-
-/* A table with many short number columns: the heads may wrap so every column stays on screen */
-.kc-table--wrap thead th {
-  white-space: normal;
-  vertical-align: bottom;
 }
 
 /* A state chip in a table cell stays on one line on a wide table; on a phone card it may wrap */

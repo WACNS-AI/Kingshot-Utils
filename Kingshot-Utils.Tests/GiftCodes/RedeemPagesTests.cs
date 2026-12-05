@@ -742,7 +742,7 @@ public class RedeemPagesTests
         var owner = await AdminSession.SignedInAsync(env.Site);
         static string FoldTag(string html)
         {
-            var at = html.IndexOf("data-exits-fold", StringComparison.Ordinal);
+            var at = html.IndexOf("id=\"redeem-exits\"", StringComparison.Ordinal);
             Assert.True(at >= 0, "the Connections list is not a fold");
             var start = html.LastIndexOf("<details", at, StringComparison.Ordinal);
             return html[start..(html.IndexOf('>', at) + 1)];

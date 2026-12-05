@@ -77,7 +77,7 @@ public partial class RedeemListFilterTests
         Assert.Contains("data-players-none-match", none);
         Assert.Contains("data-players-filter-clear", none);
         // A filtered list opens its fold.
-        Assert.Matches("<details class=\"kc-panel kc-fold\" open=\"open\" data-players-fold", none);
+        Assert.Matches("<details id=\"players-list\" class=\"k-fold\" open=\"open\"", none);
 
         // Unknown values are ignored: the whole list.
         Assert.Equal(3, (await PlayersAsync(owner, "?ps=gone&psrc=robot&before=-4")).Rows.Count);
@@ -99,7 +99,7 @@ public partial class RedeemListFilterTests
         var older = Regex.Match(first, "rel=\"next\" href=\"(/admin/gift-redeem[?]before=[0-9]+-100000049#players)\"");
         Assert.True(older.Success, "an Older link on the first page");
         Assert.DoesNotContain("data-pager-newer", first);
-        Assert.Matches("<details class=\"kc-panel kc-fold\" data-players-fold", first); // closed: no open attribute
+        Assert.Matches("<details id=\"players-list\" class=\"k-fold\">", first); // closed: no open attribute
 
         var (second, rows2) = await PlayersAsync(owner, older.Groups[1].Value["/admin/gift-redeem".Length..].Replace("#players", ""));
         Assert.Equal(5, rows2.Count);
