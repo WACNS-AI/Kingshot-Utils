@@ -53,7 +53,7 @@ public class WatchlistTests(WatchlistSite site) : IClassFixture<WatchlistSite>, 
         {
             var html = await (await owner.GetAsync(url)).Content.ReadAsStringAsync();
 
-            Assert.Contains("class=\"k-page-header\"", html);
+            Assert.Contains("class=\"k-page-header ", html);
             Assert.DoesNotContain("kc-", html);
         }
     }
