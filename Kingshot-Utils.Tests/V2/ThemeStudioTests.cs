@@ -7,13 +7,15 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Kingshot_Utils.Tests.V2;
 
-/// <summary>The theme studio: the sheet every v2 page carries, a form that posts to POST /theme. Read on the owner-only style guide.</summary>
+/// <summary>The theme studio: the sheet every v2 page carries, a form that posts to POST /theme. Read on the test-only page that uses _AppLayout.</summary>
 public class ThemeStudioTests
 {
+    private static SiteFactory NewFactory() => new SiteFactory().ConfigureTestServices(s => s.AddShellProbes());
+
     private static async Task<string> PageAsync(SiteFactory f)
     {
         var owner = await AdminSession.SignedInAsync(f);
-        var res = await owner.GetAsync("/admin/style");
+        var res = await owner.GetAsync("/__test/k/app-shell");
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
         return await res.Content.ReadAsStringAsync();
     }
@@ -31,7 +33,7 @@ public class ThemeStudioTests
     [Fact]
     public async Task Only_enabled_themes_listed()
     {
-        using var f = new SiteFactory();
+        using var f = NewFactory();
         var settings = f.Services.GetRequiredService<ISiteSettingsService>();
         await settings.SaveAsync((await settings.GetAsync()) with { EnabledThemes = ["night", "jade"] });
 
@@ -48,7 +50,7 @@ public class ThemeStudioTests
     [Fact]
     public async Task Auto_is_first()
     {
-        using var f = new SiteFactory();
+        using var f = NewFactory();
 
         var values = Values(Studio(await PageAsync(f)));
 
@@ -59,31 +61,31 @@ public class ThemeStudioTests
     [Fact]
     public async Task Works_without_js()
     {
-        using var f = new SiteFactory();
+        using var f = NewFactory();
         var owner = await AdminSession.SignedInAsync(f);
-        var html = await (await owner.GetAsync("/admin/style")).Content.ReadAsStringAsync();
+        var html = await (await owner.GetAsync("/__test/k/app-shell")).Content.ReadAsStringAsync();
         var studio = Studio(html);
 
         // A plain form: posts to /theme, carries the token and the page to come back to, and has its own submit button.
         Assert.Matches("<form[^>]*method=\"post\"[^>]*action=\"/theme\"", studio);
         Assert.Contains("aria-live=\"polite\"", studio);
         Assert.Contains("name=\"__RequestVerificationToken\"", studio);
-        Assert.Matches("name=\"returnUrl\" value=\"~/admin/style\"", studio);
+        Assert.Matches("name=\"returnUrl\" value=\"~/__test/k/app-shell\"", studio);
         Assert.Matches("<button[^>]*type=\"submit\"", studio);
         // The current theme is already ticked, so the form is right without a script.
         Assert.Single(Regex.Matches(studio, "<input[^>]*type=\"radio\"[^>]*checked"));
 
-        var res = await owner.PostFormAsync("/admin/style", "/theme", new() { ["theme"] = "day", ["returnUrl"] = "/admin/style" });
+        var res = await owner.PostFormAsync("/__test/k/app-shell", "/theme", new() { ["theme"] = "day", ["returnUrl"] = "/__test/k/app-shell" });
 
         Assert.Equal(HttpStatusCode.SeeOther, res.StatusCode);
-        Assert.Equal("/admin/style", res.Headers.Location?.OriginalString);
+        Assert.Equal("/__test/k/app-shell", res.Headers.Location?.OriginalString);
         Assert.Contains("k_theme=day", string.Join("\n", res.Headers.GetValues("Set-Cookie")));
     }
 
     [Fact]
     public async Task The_footer_entry_opens_the_sheet()
     {
-        using var f = new SiteFactory();
+        using var f = NewFactory();
 
         var html = await PageAsync(f);
 
