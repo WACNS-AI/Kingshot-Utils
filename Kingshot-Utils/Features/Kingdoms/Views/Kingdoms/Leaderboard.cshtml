@@ -7,10 +7,20 @@
 @{
     var data = Model.Page;
     var b = data.Model;
-    var kid = Model.Kid.ToString(CultureInfo.InvariantCulture);
+    var inv = CultureInfo.InvariantCulture;
+    var kid = Model.Kid.ToString(inv);
     var known = LeaderboardCatalog.All.Any(x => x.Slug == Model.Slug);
     var boardName = known ? L[$"Board.{Model.Slug}"].Value : L["Kingdoms.BoardsTitle"].Value;
     ViewData["Title"] = $"{boardName} - {L["Players.KingdomLink", kid].Value}";
+
+    // Header actions: back to the kingdom. The capture time is the page's freshness line.
+    Func<object?, IHtmlContent> back = @<k-button kind="glass" size="sm" href="/kingdoms/@kid">@L["Kingdoms.BackToKingdom", kid]</k-button>;
+    string? captured = b?.CapturedAt is { } at
+        ? $"{L["Kingdoms.CapturedAt"]} {at.UtcDateTime.ToString("yyyy-MM-dd HH:mm", inv)} UTC"
+        : null;
+
+    // The wool colour of an alliance as one of the six series tokens.
+    string Swatch(int index) => $"--ally: var(--k-series-{(Math.Max(index, 1) - 1) % 6 + 1})";
 }
 @section Head {
     @if (data.Status == MightPulseStatus.Pending)
@@ -19,29 +29,22 @@
     }
 }
 
-<section class="kc-hero kc-rise" aria-labelledby="board-title">
-    <span class="kc-sheen" aria-hidden="true"></span>
-    @{
-        Func<object?, IHtmlContent> back = @<a href="/kingdoms/@kid">@L["Kingdoms.BackToKingdom", kid]</a>;
-        Func<object?, IHtmlContent> capturedLine =
-            @<p class="kc-small">
-                @L["Kingdoms.CapturedAt"]
-                <time datetime="@b!.CapturedAt!.Value.UtcDateTime.ToString("O", CultureInfo.InvariantCulture)" data-local="both">@b!.CapturedAt!.Value.UtcDateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) UTC</time>
-            </p>;
-    }
-    <partial name="Kc/_PageHeader" model='new PageHeaderVm(boardName) { TitleId = "board-title", Above = back(null), Below = b?.CapturedAt is null ? null : capturedLine(null), Status = data.DataStatus }' />
-    <form class="sc-board-picker" method="get" action="/kingdoms/@kid/boards">
-        <kc-field label="@L["Kingdoms.BoardPicker"]">
+<partial name="K/_PageHeader" model='new KPageHeaderVm(boardName, null, captured, back(null))' />
+<partial name="_DataStatus" model="data.DataStatus" />
+
+<k-card kind="glass" class="k-kingdom-lookup">
+    <form class="k-kingdom-lookup__form" method="get" action="/kingdoms/@kid/boards">
+        <k-field label="@L["Kingdoms.BoardPicker"]">
             <select id="board-slug" name="slug">
                 @foreach (var info in LeaderboardCatalog.All)
                 {
                     <option value="@info.Slug" selected="@(info.Slug == Model.Slug)">@L[$"Board.{info.Slug}"]</option>
                 }
             </select>
-        </kc-field>
-        <button type="submit" kc-button="primary" class="sc-lookup-go">@L["Kingdoms.BoardShow"]</button>
+        </k-field>
+        <k-button type="submit">@L["Kingdoms.BoardShow"]</k-button>
     </form>
-</section>
+</k-card>
 
 <partial name="_ApiProblem" model="data.Status" view-data="@FetchingViewData.For(ViewData, data.FetchingKey)" />
 
@@ -49,79 +52,95 @@
 {
     @if (b.Rows.Count == 0)
     {
-        <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["Kingdoms.NoRows"].Value) { Icon = EmptyIcon.List }' />
+        <partial name="K/_Empty" model='new KEmptyVm(L["Kingdoms.NoRows"].Value, null, null, null)' />
     }
     else
     {
-        <ul class="kc-feed sc-results" aria-label="@boardName">
-            @foreach (var r in rows.Items)
-            {
-                <li class="sc-row">
-                    <span class="sc-row-rank sc-rank num@(r.Rank <= 3 ? " sc-rank--top" : "")" dir="ltr">@Html.Rank(r.Rank, nullMark: true)</span>
-                    <div class="sc-row-body">
+        <k-table caption="@boardName">
+            <thead>
+                <tr>
+                    <th class="k-num">@L["Kingdoms.Rank"]</th>
+                    @if (b.IsAllianceBoard)
+                    {
+                        <th>@L["Alliances.Tag"]</th>
+                        <th>@L["Alliances.Leader"]</th>
+                        <th class="k-num">@L["Alliances.Members"]</th>
+                    }
+                    else
+                    {
+                        <th>@L["Players.Player"]</th>
+                        <th>@L["Players.Alliance"]</th>
+                    }
+                    <th class="k-num">@L["Kingdoms.Score"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in rows.Items)
+                {
+                    <tr data-board-row>
+                        <td class="k-num" dir="ltr">@Html.Rank(r.Rank, nullMark: true)</td>
                         @if (b.IsAllianceBoard)
                         {
-                            <span class="@AllianceColour.CssClass(r.ColourIndex)">
-                                <span class="ally-swatch" aria-hidden="true"></span>
+                            <td>
                                 @if (r.Tag is { } tag)
                                 {
-                                    <a class="sc-row-name" href="/alliances/@r.Kid.ToString(CultureInfo.InvariantCulture)/@Uri.EscapeDataString(tag)"><bdi dir="auto">[@tag]</bdi></a>
+                                    <a class="k-board-name" href="/alliances/@r.Kid.ToString(inv)/@Uri.EscapeDataString(tag)" data-vt="alliance-@r.Kid.ToString(inv)-@tag">
+                                        <span class="k-ally-swatch" data-ally-swatch style="@Swatch(r.ColourIndex)" aria-hidden="true"></span>
+                                        <bdi dir="auto">[@tag]</bdi>
+                                    </a>
                                 }
-                            </span>
-                            @if (!string.IsNullOrWhiteSpace(r.Name))
-                            {
-                                <div class="sc-row-sub">@Html.GameName(r.Name)</div>
-                            }
-                            <div class="kc-feed-meta sc-row-meta">
-                                <span>@L["Alliances.Leader"]
-                                    @if (!string.IsNullOrWhiteSpace(r.LeaderName))
-                                    {
-                                        @Html.GameName(r.LeaderName)
-                                    }
-                                    else
-                                    {
-                                        @Html.NotAvailable(mark: true)
-                                    }
-                                </span>
-                                <span>@L["Alliances.Members"] <span class="num" dir="ltr">@Html.Number(r.MemberCount, nullMark: true)</span></span>
-                            </div>
-                        }
-                        else
-                        {
-                            @if (Model.IsRemoved(r.GovernorId))
-                            {
-                                <span class="sc-row-name" data-removed-player><span class="kc-small">@L["Players.RemovedName"]</span></span>
-                            }
-                            else if (r.GovernorId is { } gid)
-                            {
-                                <a class="sc-row-name" href="/players/@gid">@Html.GameName(r.Name ?? gid)</a>
-                            }
-                            else
-                            {
-                                <span class="sc-row-name">@Html.GameName(r.Name)</span>
-                            }
-                            <div class="kc-feed-meta sc-row-meta">
-                                @if (r.Tag is { } ptag)
+                                @if (!string.IsNullOrWhiteSpace(r.Name))
                                 {
-                                    <span class="@AllianceColour.CssClass(r.ColourIndex)">
-                                        <span class="ally-swatch" aria-hidden="true"></span>
-                                        <a href="/alliances/@r.Kid.ToString(CultureInfo.InvariantCulture)/@Uri.EscapeDataString(ptag)"><bdi dir="auto">[@ptag]</bdi></a>
-                                    </span>
+                                    <span class="k-board-sub">@Html.GameName(r.Name)</span>
+                                }
+                            </td>
+                            <td>
+                                @if (!string.IsNullOrWhiteSpace(r.LeaderName))
+                                {
+                                    @Html.GameName(r.LeaderName)
                                 }
                                 else
                                 {
                                     @Html.NotAvailable(mark: true)
                                 }
-                            </div>
+                            </td>
+                            <td class="k-num" dir="ltr">@Html.Number(r.MemberCount, nullMark: true)</td>
                         }
-                    </div>
-                    <span class="sc-row-aside num">
-                        <span class="visually-hidden">@L["Kingdoms.Score"]</span>
-                        @Html.CompactNumber(r.Score, nullMark: true)
-                    </span>
-                </li>
-            }
-        </ul>
-        <partial name="_Pager" model="PagerVm.For(rows)" />
+                        else
+                        {
+                            <td>
+                                @if (Model.IsRemoved(r.GovernorId))
+                                {
+                                    <span class="k-board-sub" data-removed-player>@L["Players.RemovedName"]</span>
+                                }
+                                else if (r.GovernorId is { } gid)
+                                {
+                                    <a class="k-board-name" href="/players/@gid" data-vt="player-@gid">@Html.GameName(r.Name ?? gid)</a>
+                                }
+                                else
+                                {
+                                    <span class="k-board-name">@Html.GameName(r.Name)</span>
+                                }
+                            </td>
+                            <td>
+                                @if (r.Tag is { } ptag)
+                                {
+                                    <a class="k-board-name" href="/alliances/@r.Kid.ToString(inv)/@Uri.EscapeDataString(ptag)">
+                                        <span class="k-ally-swatch" data-ally-swatch style="@Swatch(r.ColourIndex)" aria-hidden="true"></span>
+                                        <bdi dir="auto">[@ptag]</bdi>
+                                    </a>
+                                }
+                                else
+                                {
+                                    @Html.NotAvailable(mark: true)
+                                }
+                            </td>
+                        }
+                        <td class="k-num" dir="ltr">@Html.CompactNumber(r.Score, nullMark: true)</td>
+                    </tr>
+                }
+            </tbody>
+        </k-table>
+        <partial name="K/_Pager" model="PagerVm.For(rows)" />
     }
 }
