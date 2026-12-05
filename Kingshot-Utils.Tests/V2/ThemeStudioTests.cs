@@ -38,8 +38,11 @@ public class ThemeStudioTests
         var studio = Studio(await PageAsync(f));
 
         Assert.Equal(["auto", "night", "jade"], Values(studio));
-        // One preview tile per theme, each a mini card carrying its own data-theme.
-        Assert.Equal(3, Regex.Matches(studio, "class=\"k-studio-tile\" data-theme=\"").Count);
+        // One preview tile per theme: a mini card inside its own data-theme (Auto shows a Night half and a Day half).
+        Assert.Equal(3, Regex.Matches(studio, "class=\"k-studio-tile[ \"]").Count);
+        Assert.Contains("class=\"k-studio-tile\" data-theme=\"night\"", studio);
+        Assert.Contains("class=\"k-studio-tile\" data-theme=\"jade\"", studio);
+        Assert.Contains("class=\"k-studio-half\" data-theme=\"day\"", studio);
     }
 
     [Fact]
@@ -63,8 +66,9 @@ public class ThemeStudioTests
 
         // A plain form: posts to /theme, carries the token and the page to come back to, and has its own submit button.
         Assert.Matches("<form[^>]*method=\"post\"[^>]*action=\"/theme\"", studio);
+        Assert.Contains("aria-live=\"polite\"", studio);
         Assert.Contains("name=\"__RequestVerificationToken\"", studio);
-        Assert.Matches("name=\"returnUrl\" value=\"/admin/style\"", studio);
+        Assert.Matches("name=\"returnUrl\" value=\"~/admin/style\"", studio);
         Assert.Matches("<button[^>]*type=\"submit\"", studio);
         // The current theme is already ticked, so the form is right without a script.
         Assert.Single(Regex.Matches(studio, "<input[^>]*type=\"radio\"[^>]*checked"));

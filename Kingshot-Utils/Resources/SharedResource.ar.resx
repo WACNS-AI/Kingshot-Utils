@@ -2448,6 +2448,7 @@
   <data name="Sheet.Close" xml:space="preserve"><value>إغلاق</value></data>
   <data name="Studio.Title" xml:space="preserve"><value>المظهر</value></data>
   <data name="Studio.Open" xml:space="preserve"><value>المظهر</value></data>
+  <data name="Studio.SaveFailed" xml:space="preserve"><value>تعذّر حفظ المظهر. حاول مرة أخرى أو استخدم زر تطبيق.</value></data>
   <data name="Studio.Apply" xml:space="preserve"><value>تطبيق</value></data>
   <data name="Chart.ViewData" xml:space="preserve"><value>عرض كجدول</value></data>
   <data name="Fold.Load" xml:space="preserve"><value>عرض القائمة</value></data>

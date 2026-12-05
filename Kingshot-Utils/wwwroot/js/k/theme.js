@@ -22,28 +22,48 @@ function save(form, theme) {
 }
 
 function init(form) {
+    const status = form.querySelector(".k-studio-status");
+    const apply = form.querySelector('button[type="submit"]');
+    // The theme the server last confirmed. A failed save goes back to this one, not to whatever the page showed when the pick
+    // was made (a second pick may have been made since).
+    let confirmed = root.getAttribute("data-theme");
+    let latest = 0;
+
     form.addEventListener("change", (e) => {
         const input = e.target;
         if (!input || input.name !== "theme") {
             return;
         }
-        const before = root.getAttribute("data-theme");
+        const pick = ++latest;
         root.setAttribute("data-theme", input.value);
-        save(form, input.value).catch(() => {
-            root.setAttribute("data-theme", before);
-            const old = form.querySelector('input[name="theme"][value="' + before + '"]');
-            if (old) {
-                old.checked = true;
+        if (status) {
+            status.textContent = "";
+        }
+        save(form, input.value).then(
+            () => {
+                confirmed = input.value;
+            },
+            () => {
+                if (pick !== latest) {
+                    // A newer pick is on its way and decides what the page shows.
+                    return;
+                }
+                root.setAttribute("data-theme", confirmed);
+                const old = form.querySelector('input[name="theme"][value="' + confirmed + '"]');
+                if (old) {
+                    old.checked = true;
+                }
+                if (status) {
+                    status.textContent = status.getAttribute("data-failed") || "";
+                }
+                // Not saved: bring the button back so the form can be sent the ordinary way.
+                if (apply) {
+                    apply.hidden = false;
+                }
             }
-            // The choice was not saved: bring the button back so the form can be sent the ordinary way.
-            const retry = form.querySelector('button[type="submit"]');
-            if (retry) {
-                retry.hidden = false;
-            }
-        });
+        );
     });
-    // With the choice already saved, the Apply button has nothing left to do.
-    const apply = form.querySelector('button[type="submit"]');
+    // With the choice saved as it is picked, the Apply button has nothing left to do.
     if (apply) {
         apply.hidden = true;
     }
@@ -65,6 +85,17 @@ function addMenuEntry() {
     button.setAttribute("commandfor", "studio-sheet");
     button.setAttribute("command", "show-modal");
     button.setAttribute("aria-haspopup", "dialog");
+    // The popover would stay open behind the sheet: close it as the entry opens the sheet (sheet.js and the invoker command open it).
+    button.addEventListener("click", () => {
+        const pop = document.getElementById("acct-pop");
+        if (pop && pop.hidePopover) {
+            try {
+                pop.hidePopover();
+            } catch (err) {
+                // Already closed.
+            }
+        }
+    });
     item.appendChild(button);
     const signOut = list.lastElementChild;
     list.insertBefore(item, signOut);

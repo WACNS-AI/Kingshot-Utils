@@ -1,30 +1,28 @@
-@* The theme studio's entry and sheet, added to every v2 page through the layout hook. It is rendered after the footer and the
-   tab bar, so the entry reads as the last line of the footer (the tab bar floats above it); in the slot "scripts" it writes only its module, theme.js, which adds the same entry to the
-   account menu. The sheet follows the K/_Sheet contract (data-k-sheet, invoker commands, sheet.js). *@
-@* Until the layout passes a slot to every hook, a hook rendered without a model is given the page's own model, so the model is an object and only the string "scripts" selects the script slot. *@
-@model object?
+@* Layout hook (see _AppLayout): the theme studio's footer entry and its sheet, in the "body" slot (after the footer, so the entry
+   reads as the footer's last line); the module theme.js only in the "scripts" slot, which comes after core.js. The sheet follows
+   the K/_Sheet contract. *@
+@model string
 @using Kingshot_Utils.Components
 @using Kingshot_Utils.Features
 @using Kingshot_Utils.Features.Theming
 @using Kingshot_Utils.Localization
 @inject SafeSiteSettings Settings
 @inject IThemeResolver Resolver
-@if (Model is "scripts")
+@if (Model == "scripts")
 {
-    @* The layout renders every hook a second time, right after core.js, with the slot "scripts". *@
     <script type="module" src="~/js/k/theme.js" asp-append-version="true"></script>
-    return;
 }
-@{
+else if (Model == "body")
+{
     var site = await Settings.GetAsync(Context.RequestAborted);
     var current = await Resolver.ResolveAsync(Context, Context.RequestAborted);
     // Auto first, then the themes the owner has switched on, in the usual order.
     var themes = ThemeIds.All.Where(t => ThemeResolver.IsAllowed(site, t)).ToList();
-    var path = Context.Request.PathBase + Context.Request.Path + Context.Request.QueryString;
-    var returnUrl = path.StartsWith("//", StringComparison.Ordinal) ? "/" : path;
+    // Application-relative (the controller expands "~/"), so a site under a path base comes back to the same page.
+    var returnUrl = "~" + Context.Request.Path + Context.Request.QueryString;
     var body = await Html.PartialAsync("K/_ThemeStudio", new ThemeStudioVm(themes, current, returnUrl));
+    <div class="k-studio-foot">
+        <button type="button" class="k-studio-open" data-k-sheet="studio-sheet" commandfor="studio-sheet" command="show-modal" aria-haspopup="dialog">@L["Studio.Open"]</button>
+    </div>
+    @await Html.PartialAsync("K/_Sheet", new KSheetVm("studio-sheet", L["Studio.Title"].Value, body))
 }
-<div class="k-studio-foot">
-    <button type="button" class="k-studio-open" data-k-sheet="studio-sheet" commandfor="studio-sheet" command="show-modal" aria-haspopup="dialog">@L["Studio.Open"]</button>
-</div>
-@await Html.PartialAsync("K/_Sheet", new KSheetVm("studio-sheet", L["Studio.Title"].Value, body))

@@ -62,32 +62,54 @@
     cursor: pointer;
   }
 
-  .k-studio-tile {
-    display: grid;
+  /* The frame carries the page's own tokens (a tile redraws them): a 3:1 edge when unticked, the accent when ticked. */
+  .k-studio-frame {
+    display: block;
     inline-size: 100%;
-    aspect-ratio: 4 / 3;
-    padding: var(--k-space-2);
-    border: 2px solid var(--k-line);
+    padding: 3px;
+    border: 2px solid var(--k-line-strong);
     border-radius: var(--k-radius-md);
-    background: var(--k-bg);
-    color: var(--k-text);
     transition:
       border-color var(--k-dur-base) var(--k-ease-out),
       transform var(--k-dur-fast) var(--k-ease-out);
   }
 
-  .k-studio-opt:hover .k-studio-tile {
+  .k-studio-opt:hover .k-studio-frame {
     transform: translateY(-2px);
   }
 
-  .k-studio-radio:checked + .k-studio-tile {
+  .k-studio-radio:checked + .k-studio-frame {
     border-color: var(--k-accent);
     box-shadow: 0 0 0 2px var(--k-accent);
   }
 
-  .k-studio-radio:focus-visible + .k-studio-tile {
+  .k-studio-radio:focus-visible + .k-studio-frame {
     outline: var(--k-focus-width) solid var(--k-focus);
     outline-offset: 3px;
+  }
+
+  .k-studio-tile {
+    display: grid;
+    aspect-ratio: 4 / 3;
+    padding: var(--k-space-2);
+    border-radius: calc(var(--k-radius-md) - 4px);
+    background: var(--k-bg);
+    color: var(--k-text);
+    overflow: hidden;
+  }
+
+  /* Automatic: the left half Night, the right half Day (flipped by the page direction). */
+  .k-studio-tile--auto {
+    grid-template-columns: 1fr 1fr;
+    padding: 0;
+  }
+
+  .k-studio-half {
+    display: grid;
+    align-items: center;
+    padding: var(--k-space-2);
+    background: var(--k-bg);
+    color: var(--k-text);
   }
 
   .k-studio-card {
@@ -123,5 +145,11 @@
   .k-studio-name {
     font-size: var(--k-text-sm);
     font-weight: 600;
+  }
+
+  .k-studio-status {
+    min-block-size: 1.4em;
+    color: var(--k-loss);
+    font-size: var(--k-text-sm);
   }
 }

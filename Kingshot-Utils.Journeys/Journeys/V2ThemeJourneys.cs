@@ -53,34 +53,66 @@ public sealed class V2ThemeJourneys(JourneySite site, Browser browser)
             async journey =>
             {
                 var page = journey.Page;
-                await OwnerSignInAsync(journey);
-                await journey.GotoAsync("/admin/style");
+                var accountTouched = false;
+                try
+                {
+                    await OwnerSignInAsync(journey);
+                    await journey.GotoAsync("/admin/style");
 
-                // A visitor picks Day: it applies at once and survives a reload.
-                await PickAsync(journey, "day");
-                await page.ReloadAsync();
-                await Expect(page.Locator("html")).ToHaveAttributeAsync("data-theme", "day");
-                await Expect(page.Locator("#studio-sheet input[value=day]")).ToBeCheckedAsync(new() { Timeout = 5000 });
+                    // A visitor picks Day: it applies at once and survives a reload.
+                    await PickAsync(journey, "day");
+                    await page.ReloadAsync();
+                    await Expect(page.Locator("html")).ToHaveAttributeAsync("data-theme", "day");
+                    await Expect(page.Locator("#studio-sheet input[value=day]")).ToBeCheckedAsync(new() { Timeout = 5000 });
 
-                // A signed-in visitor picks Jade: the account keeps it, so a fresh browser that signs in again gets it back.
-                await SignInJourney.SignInAsSeededUserAsync(journey);
-                await journey.GotoAsync("/admin/style");
-                // The seeded account keeps its choice between runs, so step away from Jade first: picking the theme that is
-                // already ticked changes nothing.
-                await PickAsync(journey, "ember");
-                await PickAsync(journey, "jade");
-                await page.Context.ClearCookiesAsync();
-                await page.Context.AddCookiesAsync([
-                    new Cookie { Name = ".AspNetCore.Culture", Value = language == "ar" ? "c%3Dar%7Cuic%3Dar" : "c%3Den%7Cuic%3Den", Url = journey.BaseUrl },
-                ]);
-                await OwnerSignInAsync(journey);
-                await journey.GotoAsync("/admin/style");
-                Assert.DoesNotContain(await page.Context.CookiesAsync(), c => c.Name == "k_theme");
-                await SignInJourney.SignInAsSeededUserAsync(journey);
-                await journey.GotoAsync("/admin/style");
-                await Expect(page.Locator("html")).ToHaveAttributeAsync("data-theme", "jade");
+                    // A signed-in visitor picks Jade: the account keeps it, so a fresh browser that signs in again gets it back.
+                    await SignInJourney.SignInAsSeededUserAsync(journey);
+                    accountTouched = true;
+                    await journey.GotoAsync("/admin/style");
+                    // The seeded account keeps its choice between runs, so step away from Jade first: picking the theme that is
+                    // already ticked changes nothing.
+                    await PickAsync(journey, "ember");
+                    await PickAsync(journey, "jade");
+                    await page.Context.ClearCookiesAsync();
+                    await page.Context.AddCookiesAsync([
+                        new Cookie { Name = ".AspNetCore.Culture", Value = language == "ar" ? "c%3Dar%7Cuic%3Dar" : "c%3Den%7Cuic%3Den", Url = journey.BaseUrl },
+                    ]);
+                    await OwnerSignInAsync(journey);
+                    await journey.GotoAsync("/admin/style");
+                    Assert.DoesNotContain(await page.Context.CookiesAsync(), c => c.Name == "k_theme");
+                    await SignInJourney.SignInAsSeededUserAsync(journey);
+                    await journey.GotoAsync("/admin/style");
+                    await Expect(page.Locator("html")).ToHaveAttributeAsync("data-theme", "jade");
 
-                await journey.AssertCleanAsync();
+                    // The account menu has the same entry: it closes the menu and opens the sheet.
+                    await page.Locator(".k-acct-btn").ClickAsync();
+                    var menu = page.Locator("#acct-pop");
+                    await Expect(menu).ToBeVisibleAsync();
+                    await menu.Locator("button[data-k-sheet=studio-sheet]").ClickAsync();
+                    await Expect(page.Locator("#studio-sheet")).ToBeVisibleAsync();
+                    await Expect(menu).Not.ToBeVisibleAsync();
+                    await page.Keyboard.PressAsync("Escape");
+
+                    await journey.AssertCleanAsync();
+                }
+                finally
+                {
+                    // The seeded account is shared with the other journeys: leave it on Automatic, not Jade.
+                    if (accountTouched)
+                    {
+                        try
+                        {
+                            await SignInJourney.SignInAsSeededUserAsync(journey);
+                            await journey.GotoAsync("/admin/style");
+                            if (!await page.Locator("#studio-sheet input[value=auto]").IsCheckedAsync())
+                                await PickAsync(journey, "auto");
+                        }
+                        catch (Exception)
+                        {
+                            // Restoring is best effort; the journey's own failure (if any) is the one to report.
+                        }
+                    }
+                }
             }
         );
 }
