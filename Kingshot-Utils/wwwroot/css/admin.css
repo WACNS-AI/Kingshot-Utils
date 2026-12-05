@@ -1490,12 +1490,14 @@
 @layer k-pages {
   .k-gx {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--k-space-5);
     min-inline-size: 0;
   }
 
   .k-gx-sec {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--k-space-4);
     min-inline-size: 0;
   }
@@ -1536,6 +1538,7 @@
 
   .k-gx-stack {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--k-space-3);
     min-inline-size: 0;
   }

@@ -49,7 +49,7 @@ public sealed class AdminJourney(JourneySite site, Browser browser)
     private static async Task ExpectOwnerPageAsync(JourneyPage journey, string title)
     {
         var page = journey.Page;
-        // The owner menu marks the open page (the Settings page's own heading is the generic "Owner", so the menu names it).
+        // The owner menu marks the open page.
         Assert.True(await page.Locator("nav.k-adm-nav a[aria-current='page']").CountAsync() > 0, $"the owner menu does not mark {title} as the open page");
         if (journey.Width == JourneyPage.PhoneWidth)
             await page.Locator("button.k-adm-menu-btn").ClickAsync();

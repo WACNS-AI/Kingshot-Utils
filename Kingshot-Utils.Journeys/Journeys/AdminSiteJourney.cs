@@ -62,7 +62,7 @@ public sealed class AdminSiteJourney(JourneySite site, Browser browser)
                         : (0, 0);
                     Assert.True(
                         scroll <= inner,
-                        $"{path} at {width}px in {language}: scrollWidth {scroll} is wider than the window {inner}"
+                        $"{path} at {width}px in {language}: scrollWidth {scroll} is wider than the window {inner} ({await journey.WideElementsAsync()})"
                     );
                 }
 
@@ -72,11 +72,11 @@ public sealed class AdminSiteJourney(JourneySite site, Browser browser)
                 // A job's button asks first (a fresh site has the crawler off, so its "turn on" always asks): the summary opens the
                 // question with the real button, and pressing it again closes it.
                 await journey.GotoAsync("/admin");
-                var confirm = page.Locator("details.kc-confirm > summary").First;
+                var confirm = page.Locator("details.k-confirm > summary").First;
                 await confirm.ClickAsync();
-                await Expect(page.Locator("details.kc-confirm[open] button[type=submit]").First).ToBeVisibleAsync();
+                await Expect(page.Locator("details.k-confirm[open] button[type=submit]").First).ToBeVisibleAsync();
                 await confirm.ClickAsync();
-                await Expect(page.Locator("details.kc-confirm[open]")).ToHaveCountAsync(0);
+                await Expect(page.Locator("details.k-confirm[open]")).ToHaveCountAsync(0);
 
                 // The claim page belongs to a signed-in account that is not an owner yet.
                 await SignInJourney.SignInAsSeededUserAsync(journey);

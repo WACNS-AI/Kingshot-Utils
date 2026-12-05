@@ -283,6 +283,26 @@
     cursor: not-allowed;
   }
 
+  /* Options that do not fit a phone (long labels, badges) wrap onto further rows and their text wraps, instead of pushing the page wider. */
+  @media (max-width: 47.98rem) {
+    .k-seg {
+      flex-wrap: wrap;
+      border-radius: var(--k-radius-lg);
+    }
+
+    .k-seg-opt {
+      min-inline-size: 0;
+    }
+
+    .k-seg-text {
+      flex-wrap: wrap;
+      gap: var(--k-space-2);
+      padding-block: var(--k-space-2);
+      white-space: normal;
+      text-align: center;
+    }
+  }
+
   @supports (backdrop-filter: blur(1px)) {
     .k-seg {
       background-color: var(--k-surface-glass);

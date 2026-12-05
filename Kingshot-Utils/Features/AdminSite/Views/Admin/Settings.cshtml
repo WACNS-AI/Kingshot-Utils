@@ -7,7 +7,7 @@
 @using Kingshot_Utils.Settings
 @model AdminPageModel
 @{
-    ViewData["Title"] = L["Admin.Title"].Value;
+    ViewData["Title"] = L["Admin.Tab.Settings"].Value;
     var form = Model.Form;
     var settings = Model.Settings;
     ViewData[AdminHeadStatus.ViewDataKey] = form.HomeKingdomId is { } headKingdom
@@ -31,7 +31,7 @@
 }
 
 <div class="k-adm-stack">
-    <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Admin.Title"].Value)' />
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Admin.Tab.Settings"].Value)' />
 
     @foreach (var code in Model.Errors)
     {
