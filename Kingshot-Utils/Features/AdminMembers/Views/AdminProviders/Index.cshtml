@@ -69,8 +69,7 @@
                 </div>
             </div>;
         var hint = L[p.Enabled ? "Admin.Providers.State.on" : "Admin.Providers.State.off"].Value + " · " + L["Admin.Providers.Secret"].Value + ": " + L[p.HasSecret ? "Admin.Providers.Secret.set" : "Admin.Providers.Secret.unset"].Value;
-        <div data-provider="@p.Provider" data-provider-state="@(p.Enabled ? "on" : "off")">
-            <span hidden data-secret-state="@(p.HasSecret ? "set" : "unset")"></span>
+        <div data-provider="@p.Provider" data-provider-state="@(p.Enabled ? "on" : "off")" data-secret-state="@(p.HasSecret ? "set" : "unset")">
             <partial name="K/_Fold" model='new KFoldVm("provider-" + slug, p.Provider, Model.ErrorProvider == p.Provider, body(null), hint)' />
         </div>
         @if (p.Enabled && row.OnlyReachable > 0)

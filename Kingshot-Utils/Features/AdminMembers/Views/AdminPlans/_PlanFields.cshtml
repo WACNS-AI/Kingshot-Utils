@@ -23,13 +23,13 @@
 <k-field label="@L["Admin.Plans.Rank"].Value" hint="@L["Admin.Plans.RankHelp"].Value">
     <input id="plan-rank-@s" name="rank" type="number" inputmode="numeric" dir="ltr" value="@p.Rank" />
 </k-field>
-<div class="kc-form-wide">
-    <kc-check type="checkbox" id="plan-enabled-@s" name="enabled" value="true" checked="@p.Enabled" disabled="@p.IsDefault" label="@L["Admin.Plans.ShowOnPage"].Value" />
+<div class="k-mem-wide">
+    <k-check type="checkbox" id="plan-enabled-@s" name="enabled" value="true" checked="@p.Enabled" disabled="@p.IsDefault" label="@L["Admin.Plans.ShowOnPage"].Value" />
     @if (p.IsDefault)
     {
         <input type="hidden" name="enabled" value="true" />
     }
-    <kc-check type="checkbox" id="plan-default-@s" name="isDefault" value="true" checked="@p.IsDefault" disabled="@p.IsDefault" label="@L["Admin.Plans.MakeDefault"].Value" />
+    <k-check type="checkbox" id="plan-default-@s" name="isDefault" value="true" checked="@p.IsDefault" disabled="@p.IsDefault" label="@L["Admin.Plans.MakeDefault"].Value" />
     @if (p.IsDefault)
     {
         <input type="hidden" name="isDefault" value="true" />

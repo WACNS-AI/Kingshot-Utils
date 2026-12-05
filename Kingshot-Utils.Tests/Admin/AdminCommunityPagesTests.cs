@@ -102,7 +102,7 @@ public class AdminCommunityPagesTests(SeededSiteFixture fixture) : IClassFixture
                         || cell.Groups[3].Value.Contains("k-mem-actions", StringComparison.Ordinal)
                         || cell.Groups[3].Value.Contains("class=\"k-check", StringComparison.Ordinal);
                     Assert.True(
-                        attrs.Contains("data-label", StringComparison.Ordinal) || hasForm,
+                        attrs.Contains("data-label", StringComparison.Ordinal) || hasForm || cell.Groups[1].Value == "th" && attrs.Contains("scope=\"row\"", StringComparison.Ordinal), // a row header names the row itself
                         $"{page}: a cell has no data-label: {cell.Value[..Math.Min(cell.Value.Length, 120)]}"
                     );
                 }
