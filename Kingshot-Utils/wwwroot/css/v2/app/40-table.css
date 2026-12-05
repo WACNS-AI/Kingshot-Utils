@@ -1,0 +1,272 @@
+/* Table: .k-table inside .k-table-wrap, written by <k-table>. Cells carry data-label for the phone stacking; the widths with a
+   stacking rule (480, 640, 768) are the ones KTableTagHelper.StackWidths allows. */
+@layer k-components {
+  .k-table-wrap {
+    inline-size: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-radius-md);
+    background: var(--k-surface);
+  }
+
+  /* A sticky head sticks to the page, which a scrolling wrapper would stop. */
+  .k-table-wrap--sticky {
+    overflow: visible;
+  }
+
+  .k-table {
+    inline-size: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: var(--k-text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .k-table-caption {
+    padding: var(--k-space-4);
+    text-align: start;
+    font-size: var(--k-text-md);
+    font-weight: 650;
+    color: var(--k-text);
+  }
+
+  .k-table :is(th, td) {
+    padding-block: var(--k-space-3);
+    padding-inline: var(--k-space-4);
+    text-align: start;
+    vertical-align: middle;
+    border-block-end: 1px solid var(--k-line);
+  }
+
+  .k-table tbody tr:last-child > * {
+    border-block-end: 0;
+  }
+
+  .k-table thead th {
+    background: var(--k-surface);
+    color: var(--k-text-2);
+    font-size: var(--k-text-xs);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  :lang(ar) .k-table thead th {
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .k-table tbody th {
+    font-weight: 600;
+  }
+
+  .k-table tbody tr {
+    transition: background var(--k-dur-fast) var(--k-ease-out);
+  }
+
+  .k-table tbody tr:hover {
+    background: color-mix(in srgb, var(--k-accent) 8%, transparent);
+  }
+
+  /* A column of numbers lines up on its end edge. */
+  .k-table :is(th, td).k-num {
+    text-align: end;
+  }
+
+  .k-table--sticky thead th {
+    position: sticky;
+    inset-block-start: var(--k-sticky-top, 0);
+    z-index: 1;
+  }
+
+  /* Sortable heads (client sort and server sort): the control fills the cell and is at least a finger tall. */
+  .k-sort {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--k-space-2);
+    min-block-size: var(--k-tap);
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .k-sort:hover {
+    color: var(--k-text);
+  }
+
+  .k-sort:focus-visible {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: 2px;
+    border-radius: var(--k-radius-sm);
+  }
+
+  .k-sort-icon {
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .k-sort-up,
+  .k-sort-down {
+    opacity: 0.4;
+  }
+
+  [aria-sort="ascending"] .k-sort-up,
+  [aria-sort="descending"] .k-sort-down {
+    opacity: 1;
+    stroke: var(--k-accent-2);
+  }
+
+  [aria-sort="ascending"],
+  [aria-sort="descending"] {
+    color: var(--k-text);
+  }
+
+  /* stack-below="480": under 480px each row is a card and each cell names its column (data-label). */
+  @media (max-width: 479.98px) {
+    .k-table--stack-480,
+    .k-table--stack-480 :is(tbody, tfoot, tr, th, td) {
+      display: block;
+    }
+
+    .k-table--stack-480 thead {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .k-table--stack-480 tr {
+      padding-block: var(--k-space-2);
+      border-block-end: 1px solid var(--k-line);
+    }
+
+    .k-table--stack-480 tbody tr:last-child {
+      border-block-end: 0;
+    }
+
+    .k-table--stack-480 :is(th, td) {
+      border-block-end: 0;
+      padding-block: var(--k-space-2);
+    }
+
+    .k-table--stack-480 td {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--k-space-4);
+      text-align: end;
+    }
+
+    .k-table--stack-480 td[data-label]::before {
+      content: attr(data-label);
+      flex: none;
+      color: var(--k-text-2);
+      font-size: var(--k-text-xs);
+      font-weight: 600;
+      text-align: start;
+    }
+  }
+
+  /* stack-below="640": under 640px each row is a card and each cell names its column (data-label). */
+  @media (max-width: 639.98px) {
+    .k-table--stack-640,
+    .k-table--stack-640 :is(tbody, tfoot, tr, th, td) {
+      display: block;
+    }
+
+    .k-table--stack-640 thead {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .k-table--stack-640 tr {
+      padding-block: var(--k-space-2);
+      border-block-end: 1px solid var(--k-line);
+    }
+
+    .k-table--stack-640 tbody tr:last-child {
+      border-block-end: 0;
+    }
+
+    .k-table--stack-640 :is(th, td) {
+      border-block-end: 0;
+      padding-block: var(--k-space-2);
+    }
+
+    .k-table--stack-640 td {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--k-space-4);
+      text-align: end;
+    }
+
+    .k-table--stack-640 td[data-label]::before {
+      content: attr(data-label);
+      flex: none;
+      color: var(--k-text-2);
+      font-size: var(--k-text-xs);
+      font-weight: 600;
+      text-align: start;
+    }
+  }
+
+  /* stack-below="768": under 768px each row is a card and each cell names its column (data-label). */
+  @media (max-width: 767.98px) {
+    .k-table--stack-768,
+    .k-table--stack-768 :is(tbody, tfoot, tr, th, td) {
+      display: block;
+    }
+
+    .k-table--stack-768 thead {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .k-table--stack-768 tr {
+      padding-block: var(--k-space-2);
+      border-block-end: 1px solid var(--k-line);
+    }
+
+    .k-table--stack-768 tbody tr:last-child {
+      border-block-end: 0;
+    }
+
+    .k-table--stack-768 :is(th, td) {
+      border-block-end: 0;
+      padding-block: var(--k-space-2);
+    }
+
+    .k-table--stack-768 td {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--k-space-4);
+      text-align: end;
+    }
+
+    .k-table--stack-768 td[data-label]::before {
+      content: attr(data-label);
+      flex: none;
+      color: var(--k-text-2);
+      font-size: var(--k-text-xs);
+      font-weight: 600;
+      text-align: start;
+    }
+  }
+}

@@ -1,0 +1,160 @@
+/* Tabs (.k-tabs, link tabs) and folds (.k-fold, native details). */
+@layer k-components {
+  .k-tabs {
+    border-block-end: 1px solid var(--k-line);
+  }
+
+  .k-tabs-list {
+    display: flex;
+    gap: var(--k-space-2);
+    margin: 0;
+    padding: 0;
+    overflow-x: auto;
+    list-style: none;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+  }
+
+  .k-tabs-list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .k-tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--k-space-2);
+    min-block-size: var(--k-tap);
+    padding-inline: var(--k-space-4);
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+    scroll-snap-align: center;
+    transition: color var(--k-dur-fast) var(--k-ease-out);
+  }
+
+  .k-tab:hover,
+  .k-tab.is-active {
+    color: var(--k-text);
+  }
+
+  .k-tab:focus-visible {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: -2px;
+    border-radius: var(--k-radius-sm);
+  }
+
+  /* The open tab's underline is the accent gradient; it also marks it for people who cannot tell the two greys apart. */
+  .k-tab.is-active::after {
+    content: "";
+    position: absolute;
+    inset-inline: var(--k-space-3);
+    inset-block-end: -1px;
+    block-size: 3px;
+    border-radius: var(--k-radius-pill);
+    background: linear-gradient(90deg, var(--k-accent), var(--k-accent-2));
+  }
+
+  .k-tab-count {
+    padding-inline: var(--k-space-2);
+    border-radius: var(--k-radius-pill);
+    background: color-mix(in srgb, var(--k-text) 10%, transparent);
+    font-size: var(--k-text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .k-fold {
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-radius-lg);
+    background: var(--k-surface-glass);
+    -webkit-backdrop-filter: blur(var(--k-blur));
+    backdrop-filter: blur(var(--k-blur));
+  }
+
+  .k-fold-head {
+    display: flex;
+    align-items: center;
+    gap: var(--k-space-3);
+    min-block-size: var(--k-tap);
+    padding-inline: var(--k-space-4);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .k-fold-head::-webkit-details-marker {
+    display: none;
+  }
+
+  .k-fold-head:focus-visible {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: -2px;
+    border-radius: var(--k-radius-lg);
+  }
+
+  .k-fold-title {
+    flex: 1;
+    min-inline-size: 0;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+  }
+
+  .k-fold-count {
+    padding-inline: var(--k-space-3);
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-radius-pill);
+    color: var(--k-text-2);
+    font-size: var(--k-text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .k-fold-chevron {
+    flex: none;
+    color: var(--k-text-2);
+    transition: transform var(--k-dur-base) var(--k-ease-out);
+  }
+
+  :dir(rtl) .k-fold-chevron {
+    transform: scaleX(-1);
+  }
+
+  .k-fold[open] > .k-fold-head .k-fold-chevron {
+    transform: rotate(90deg);
+  }
+
+  :dir(rtl) .k-fold[open] > .k-fold-head .k-fold-chevron {
+    transform: scaleX(-1) rotate(90deg);
+  }
+
+  .k-fold-body {
+    padding: var(--k-space-2) var(--k-space-4) var(--k-space-4);
+  }
+
+  .k-fold-note {
+    margin-block-end: var(--k-space-3);
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-fold-load {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--k-tap);
+    padding-inline: var(--k-space-4);
+    border: 1px solid var(--k-line-strong);
+    border-radius: var(--k-radius-pill);
+    color: var(--k-text);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .k-fold-load:hover {
+    background: color-mix(in srgb, var(--k-accent) 10%, transparent);
+  }
+
+  .k-fold-load:focus-visible {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: 2px;
+  }
+}

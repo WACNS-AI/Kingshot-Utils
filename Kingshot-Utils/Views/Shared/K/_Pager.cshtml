@@ -1,0 +1,104 @@
+@* The pager: a labelled nav with first, previous, a window of page numbers, next and last (rel="prev"/"next" on the neighbours).
+   Model: the existing PagerVm (PagerVm.For(paged) or PagerVm.ForKeyset(page)); the query string is kept on every link. Nothing
+   renders when there is one page. Keyset mode shows only Newest, Newer and Older. Numbers are Latin digits in every culture. *@
+@model Kingshot_Utils.Paging.PagerVm
+@using System.Globalization
+@using Kingshot_Utils.Paging
+@if (Model.Visible)
+{
+    var path = (Context.Request.PathBase + Context.Request.Path).Value ?? "/";
+    var query = Context.Request.Query;
+
+    // One slot of the list: a link, or (nowhere to go) a disabled stand-in. Glyphs stay left-to-right; the stylesheet mirrors them in rtl.
+    Microsoft.AspNetCore.Html.IHtmlContent Edge(string glyph, string label, string? href, string? rel = null, string? data = null)
+    {
+        var builder = new Microsoft.AspNetCore.Html.HtmlContentBuilder();
+        if (href is null)
+        {
+            builder.AppendHtml("<span class=\"k-pager-link k-pager-edge k-pager-flip is-disabled\" aria-disabled=\"true\" dir=\"ltr\" aria-label=\"")
+                .Append(label)
+                .AppendHtml("\">")
+                .Append(glyph)
+                .AppendHtml("</span>");
+        }
+        else
+        {
+            builder.AppendHtml("<a class=\"k-pager-link k-pager-edge k-pager-flip\" dir=\"ltr\" href=\"")
+                .Append(href)
+                .AppendHtml("\"" + (rel is null ? "" : " rel=\"" + rel + "\"") + (data is null ? "" : " " + data) + " aria-label=\"")
+                .Append(label)
+                .AppendHtml("\">")
+                .Append(glyph)
+                .AppendHtml("</a>");
+        }
+        return builder;
+    }
+
+    if (Model.Keyset is { } keyset)
+    {
+        <nav class="k-pager" aria-label="@L["Pager.Label"]" data-pager="keyset">
+            <ul class="k-pager-list">
+                @if (keyset.HasNewer || keyset.Restart)
+                {
+                    <li>@Edge("«", L["Pager.Newest"].Value!, PagerVm.KeysetHref(path, query, null, null, keyset.Fragment), null, "data-pager-newest")</li>
+                }
+                @if (keyset.HasNewer)
+                {
+                    <li>@Edge("‹", L["Pager.Newer"].Value!, PagerVm.KeysetHref(path, query, KeysetCursor.AfterParam, keyset.NewerCursor, keyset.Fragment), "prev", "data-pager-newer")</li>
+                }
+                @if (keyset.HasOlder)
+                {
+                    <li>@Edge("›", L["Pager.Older"].Value!, PagerVm.KeysetHref(path, query, KeysetCursor.BeforeParam, keyset.OlderCursor, keyset.Fragment), "next", "data-pager-older")</li>
+                }
+            </ul>
+        </nav>
+        return;
+    }
+
+    var param = Model.Param;
+    var atStart = Model.Page <= 1;
+    var atEnd = Model.Page >= Model.Pages;
+    string Href(int n) => PagerVm.Href(path, query, param, n);
+    string Num(long n) => n.ToString("N0", CultureInfo.InvariantCulture);
+    string GoTo(int n) => string.Format(CultureInfo.InvariantCulture, L["Pager.GoTo"].Value!, n);
+
+    <nav class="k-pager" aria-label="@L["Pager.Label"]" data-pager="@param">
+        @if (Model.Size > 0)
+        {
+            <p class="k-pager-rows">@string.Format(CultureInfo.InvariantCulture, L["Pager.Rows"].Value!, Num(Model.FirstRow), Num(Model.LastRow), Num(Model.Total))</p>
+        }
+        else
+        {
+            <p class="k-pager-rows">@string.Format(CultureInfo.InvariantCulture, L["Pager.PageOf"].Value!, Num(Model.Page), Num(Model.Pages))</p>
+        }
+        <ul class="k-pager-list">
+            <li>@Edge("«", L["Pager.First"].Value!, atStart ? null : Href(1))</li>
+            <li>@Edge("‹", L["Pager.Prev"].Value!, atStart ? null : Href(Model.Page - 1), "prev")</li>
+            @if (Model.ShowFirst)
+            {
+                <li><a class="k-pager-link" href="@Href(1)" aria-label="@GoTo(1)" dir="ltr">@Num(1)</a></li>
+                <li><span class="k-pager-gap" aria-hidden="true">…</span></li>
+            }
+            @foreach (var n in Model.Window)
+            {
+                <li>
+                    @if (n == Model.Page)
+                    {
+                        <span class="k-pager-link is-current" aria-current="page" dir="ltr">@Num(n)</span>
+                    }
+                    else
+                    {
+                        <a class="k-pager-link" href="@Href(n)" aria-label="@GoTo(n)" dir="ltr">@Num(n)</a>
+                    }
+                </li>
+            }
+            @if (Model.ShowLast)
+            {
+                <li><span class="k-pager-gap" aria-hidden="true">…</span></li>
+                <li><a class="k-pager-link" href="@Href(Model.Pages)" aria-label="@GoTo(Model.Pages)" dir="ltr">@Num(Model.Pages)</a></li>
+            }
+            <li>@Edge("›", L["Pager.Next"].Value!, atEnd ? null : Href(Model.Page + 1), "next")</li>
+            <li>@Edge("»", L["Pager.Last"].Value!, atEnd ? null : Href(Model.Pages))</li>
+        </ul>
+    </nav>
+}

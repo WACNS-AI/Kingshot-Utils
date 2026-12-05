@@ -2444,6 +2444,10 @@
   <data name="Pager.Newer" xml:space="preserve"><value>Newer rows</value></data>
   <data name="Pager.Older" xml:space="preserve"><value>Older rows</value></data>
   <data name="Pager.GoTo" xml:space="preserve"><value>Page {0}</value></data>
+  <data name="Sheet.Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Chart.ViewData" xml:space="preserve"><value>View as table</value></data>
+  <data name="Fold.Load" xml:space="preserve"><value>Show the list</value></data>
+  <data name="Fold.LoadHint" xml:space="preserve"><value>This list is long, so it stays closed until you ask for it.</value></data>
   <data name="Admin.Traffic.Clamped" xml:space="preserve"><value>The range was cut to the last {0} days. Change the limit in Admin → Settings → Lists and page weight.</value></data>
   <data name="Admin.Traffic.TooSlow" xml:space="preserve"><value>That summary took too long and was stopped to protect the server. Pick a shorter range or add a filter.</value></data>
   <data name="Admin.Traffic.AsOf" xml:space="preserve"><value>Summary as of {0} UTC</value></data>

@@ -16,10 +16,6 @@ public sealed class KcSortHeaderTagHelper : TagHelper
 {
     private const string KindAttribute = "kc-sort";
 
-    private const string Icon =
-        "<svg class=\"kc-sort-icon\" viewBox=\"0 0 10 14\" width=\"10\" height=\"14\" aria-hidden=\"true\" focusable=\"false\">"
-        + "<path class=\"kc-sort-up\" d=\"M1.5 5.5 5 2l3.5 3.5\"/><path class=\"kc-sort-down\" d=\"M1.5 8.5 5 12l3.5-3.5\"/></svg>";
-
     [HtmlAttributeName(KindAttribute)]
     public string Kind { get; set; } = "text";
 
@@ -32,10 +28,7 @@ public sealed class KcSortHeaderTagHelper : TagHelper
 
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
-        if (Kind is not ("num" or "text"))
-            throw new InvalidOperationException($"kc-sort=\"{Kind}\" is not num or text.");
-        if (First is not (null or "ascending" or "descending"))
-            throw new InvalidOperationException($"kc-sort-first=\"{First}\" is not ascending or descending.");
+        SortHeaderRules.Validate(Kind, First, KindAttribute, "kc-sort-first");
 
         if (ViewContext?.HttpContext is { } http)
             PageModules.Use(http, PageModules.Sort);
@@ -50,6 +43,6 @@ public sealed class KcSortHeaderTagHelper : TagHelper
         var label = await output.GetChildContentAsync();
         output.Content.SetHtmlContent("<button type=\"button\" class=\"kc-sort\"><span>");
         output.Content.AppendHtml(label);
-        output.Content.AppendHtml("</span>" + Icon + "</button>");
+        output.Content.AppendHtml("</span>" + SortHeaderRules.Icon("kc") + "</button>");
     }
 }

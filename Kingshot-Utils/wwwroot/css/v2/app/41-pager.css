@@ -1,0 +1,78 @@
+/* Pager: nav.k-pager from K/_Pager. */
+@layer k-components {
+  .k-pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--k-space-3) var(--k-space-5);
+    margin-block-start: var(--k-space-4);
+  }
+
+  .k-pager-rows {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .k-pager-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-pager-link {
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: var(--k-tap);
+    min-block-size: var(--k-tap);
+    padding-inline: var(--k-space-2);
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-radius-pill);
+    color: var(--k-text);
+    font-size: var(--k-text-sm);
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+    transition:
+      background var(--k-dur-fast) var(--k-ease-out),
+      border-color var(--k-dur-fast) var(--k-ease-out);
+  }
+
+  a.k-pager-link:hover {
+    border-color: var(--k-line-strong);
+    background: color-mix(in srgb, var(--k-accent) 10%, transparent);
+  }
+
+  .k-pager-link:focus-visible {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: 2px;
+  }
+
+  .k-pager-link.is-current {
+    border-color: transparent;
+    background: linear-gradient(135deg, var(--k-accent), var(--k-accent-2));
+    color: var(--k-on-accent);
+    font-weight: 700;
+  }
+
+  .k-pager-link.is-disabled {
+    color: var(--k-text-2);
+    opacity: 0.5;
+  }
+
+  .k-pager-gap {
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: var(--k-space-5);
+    color: var(--k-text-2);
+  }
+
+  /* The arrows point the way the page runs: mirrored in right-to-left. */
+  :dir(rtl) .k-pager-flip {
+    transform: scaleX(-1);
+  }
+}
