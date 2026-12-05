@@ -263,13 +263,15 @@ public class RedeemPagesTests
 
         var page = await (await s.GetAsync("/gift-codes/me")).Content.ReadAsStringAsync();
         Assert.Contains("action=\"/gift-codes/me/remove\"", page);
-        // No confirm component on v2 yet: the form sits inside a closed fold, so the first press only opens it.
+        // The v2 confirm (k-confirm): the form sits inside a closed danger confirm, so the first press only asks.
         var removeAt = page.IndexOf("action=\"/gift-codes/me/remove\"", StringComparison.Ordinal);
         var start = page.LastIndexOf("<details", removeAt, StringComparison.Ordinal);
         Assert.DoesNotContain("</details>", page[start..removeAt]);
         var tag = page[start..page.IndexOf('>', start)];
-        Assert.StartsWith("<details id=\"gift-me-remove\" class=\"k-fold\"", tag);
+        Assert.StartsWith("<details class=\"k-confirm k-confirm--danger\"", tag);
         Assert.DoesNotContain(" open", tag);
+        Assert.DoesNotContain("k-fold", page[start..removeAt]);
+        Assert.Contains("k-confirm-question", page[start..removeAt]);
     }
 
     [Fact]
