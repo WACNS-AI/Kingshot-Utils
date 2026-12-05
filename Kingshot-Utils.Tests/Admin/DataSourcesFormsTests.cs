@@ -471,7 +471,7 @@ public class DataSourcesFormsTests
         var back = await PageAsync(owner, "/admin/data?error=confirm");
         Assert.Contains("<details class=\"k-confirm k-confirm--danger\" open=\"open\">", back);
         Assert.Contains("k-field-error", back);
-        Assert.DoesNotContain("open=\"open\"", html);
+        Assert.DoesNotContain("open=\"open\"", System.Text.RegularExpressions.Regex.Replace(html, "<[^>]*-cat=[^>]*>", "")); // the shell nav opens its own category
         Assert.Equal(
             "/admin/data?done=deleted-all",
             Loc(await all.SubmitAsync(owner, url, new Dictionary<string, string?> { ["confirm"] = "DELETE" }))
