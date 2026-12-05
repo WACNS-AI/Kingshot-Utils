@@ -124,7 +124,7 @@ public class SearchPagesTests
 
         var players = await GetAsync(f, "/players/search?q=Scorpio", "ar");
         Assert.Contains("dir=\"rtl\"", players);
-        Assert.Matches("<span class=\"k-row__meta\" dir=\"auto\">[^<]*\\[NAM\\][^<]*</span>", players);
+        Assert.Matches("<span class=\"k-row__meta\" dir=\"auto\">[^<]*<bdi dir=\"ltr\">\\[NAM\\]</bdi>", players);
 
         var alliances = await GetAsync(f, "/alliances/search?q=NewAge", "ar");
         Assert.Contains("dir=\"rtl\"", alliances);

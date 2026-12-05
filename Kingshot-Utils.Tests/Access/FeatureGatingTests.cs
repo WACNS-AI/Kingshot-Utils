@@ -70,12 +70,12 @@ public class FeatureGatingTests
         using var f = NewSite(new FakeMightPulseClient());
         await Set(f, "player.heroes-gear", "signed-in");
         var html = await Body(await new UserSession(f).GetAsync(Profile));
-        Assert.DoesNotContain("sc-hero-row", html);
+        Assert.DoesNotContain("k-hero-row", html);
         Assert.DoesNotContain("Champion's Helm", html);
         Assert.Contains("data-feature-gate=\"signin\"", html);
 
         var signedIn = await Body(await (await UserAsync(f)).GetAsync(Profile));
-        Assert.Contains("sc-hero-row", signedIn);
+        Assert.Contains("k-hero-row", signedIn);
     }
 
     [Fact]
@@ -83,13 +83,13 @@ public class FeatureGatingTests
     {
         using var f = NewSite(new FakeMightPulseClient());
         var before = await Body(await (await AdminSession.SignedInAsync(f)).GetAsync(Profile));
-        Assert.Contains("id=\"heroes-title\"", before);
+        Assert.Contains("id=\"heroes\"", before);
 
         await Set(f, "player.heroes-gear", "off");
         var html = await Body(await (await AdminSession.SignedInAsync(f)).GetAsync(Profile));
-        Assert.DoesNotContain("id=\"heroes-title\"", html);
-        Assert.DoesNotContain("id=\"govgear-title\"", html);
-        Assert.DoesNotContain("sc-hero-row", html);
+        Assert.DoesNotContain("id=\"heroes\"", html);
+        Assert.DoesNotContain("id=\"govgear\"", html);
+        Assert.DoesNotContain("k-hero-row", html);
         Assert.DoesNotContain("Champion's Helm", html);
     }
 
@@ -191,7 +191,7 @@ public class FeatureGatingTests
         await Set(f, "player.full-image", "signed-in");
         var gated = await Body(await guest.GetAsync(Profile));
         Assert.DoesNotContain("data-full-image", gated);
-        Assert.Contains("class=\"profile-avatar\"", gated); // the thumbnail stays
+        Assert.Contains("class=\"k-avatar", gated); // the thumbnail stays
         Assert.Contains("data-full-image", await Body(await (await UserAsync(f)).GetAsync(Profile)));
     }
 
