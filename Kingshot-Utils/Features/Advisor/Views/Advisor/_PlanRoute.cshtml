@@ -33,8 +33,9 @@
     }
     @if (goal.Finish is { } finish && goal.Stages.Length > 0)
     {
-        <div data-reveal="count">
-            <partial name="K/_Stat" model='new KStatVm(L["Advisor.Plan.EstimatedUnlock"].Value, AdvisorText.When(finish), null, 0, null)' />
+        <div>
+            <p class="adv-label">@L["Advisor.Plan.EstimatedUnlock"]</p>
+            <p class="adv-action">@AdvisorText.When(finish)</p>
         </div>
         <p class="adv-note">@L["Advisor.Plan.Assumes"]</p>
     }

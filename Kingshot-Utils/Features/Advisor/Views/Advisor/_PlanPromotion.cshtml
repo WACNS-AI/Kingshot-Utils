@@ -15,7 +15,7 @@
     {
         <div class="adv-stats" data-reveal="count">
             <partial name="K/_Stat" model='new KStatVm(L["Advisor.Plan.BatchPoints"].Value, NumberHtmlExtensions.Exact(points), null, 0, null)' />
-            <partial name="K/_Stat" model='new KStatVm(L["Advisor.Plan.PointsAfter"].Value, promotion.PointsRemaining is { } remaining ? NumberHtmlExtensions.Exact(remaining) : notAvailable, null, 0, null)' />
+            <partial name="K/_Stat" model='new KStatVm(L["Advisor.Plan.PointsAfter"].Value + (promotion.PointsRemaining is null ? " (" + notAvailable + ")" : ""), promotion.PointsRemaining is { } remaining ? NumberHtmlExtensions.Exact(remaining) : "—", null, 0, null)' />
             @if (promotion.MinimumTroops is > 0 and var minimum)
             {
                 <partial name="K/_Stat" model='new KStatVm(L["Advisor.Plan.MinimumTroops"].Value, NumberHtmlExtensions.Exact(minimum), null, 0, null)' />
@@ -23,7 +23,7 @@
             @if (promotion.SpeedupMinutes is { } needed)
             {
                 <partial name="K/_Stat" model='new KStatVm(L["Advisor.Plan.SpeedupsNeeded"].Value + " (" + minutes + ")", NumberHtmlExtensions.Exact(needed), null, 0, null)' />
-                <partial name="K/_Stat" model='new KStatVm(L["Advisor.Plan.AboveReserves"].Value + " (" + minutes + ")", promotion.MinutesAboveReserves is { } above ? NumberHtmlExtensions.Exact(above) : notAvailable, null, 0, null)' />
+                <partial name="K/_Stat" model='new KStatVm(L["Advisor.Plan.AboveReserves"].Value + " (" + minutes + (promotion.MinutesAboveReserves is null ? ", " + notAvailable : "") + ")", promotion.MinutesAboveReserves is { } above ? NumberHtmlExtensions.Exact(above) : "—", null, 0, null)' />
             }
         </div>
     }

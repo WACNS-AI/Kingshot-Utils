@@ -4,6 +4,6 @@
 <div class="adv-stats" data-reveal="count">
     @foreach (var gap in Model)
     {
-        <partial name="K/_Stat" model='new KStatVm(gap.Resource, gap.Amount is { } amount ? NumberHtmlExtensions.Exact(amount) : L["Advisor.Plan.EnterStock"].Value, null, 0, null)' />
+        <partial name="K/_Stat" model='new KStatVm(gap.Amount is null ? gap.Resource + " (" + L["Advisor.Plan.EnterStock"].Value + ")" : gap.Resource, gap.Amount is { } amount ? NumberHtmlExtensions.Exact(amount) : "—", null, 0, null)' />
     }
 </div>

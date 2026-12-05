@@ -40,4 +40,23 @@ public sealed class AdvisorV2MarkupTests
         Assert.Equal(14, Regex.Matches(html, "<details id=\"advisor-[a-z-]+\" class=\"k-fold\"").Count);
         Assert.Contains("class=\"k-field", html);
     }
+
+    [Fact]
+    public async Task A_ticked_box_round_trips_and_unticking_it_saves_false()
+    {
+        using var site = NewSite();
+        var player = await UserSession.SignedInAsync(site, SignInFlowTests.Id("Google", "advisor-v2-check"));
+        var box = new Regex("<input(?=[^>]*name=\"Account.BuilderAvailable\")(?=[^>]*type=\"checkbox\")[^>]*>");
+
+        var on = new Dictionary<string, string> { ["Account.BuilderAvailable"] = "true" };
+        Assert.Equal(HttpStatusCode.Redirect, (await AdvisorResultsPinTests.SaveAsync(player, on)).StatusCode);
+        var html = await (await player.GetAsync("/advisor")).Content.ReadAsStringAsync();
+        Assert.Contains("checked", box.Match(html).Value);
+
+        var off = new Dictionary<string, string> { ["Account.BuilderAvailable"] = "false" };
+        Assert.Equal(HttpStatusCode.Redirect, (await AdvisorResultsPinTests.SaveAsync(player, off)).StatusCode);
+        html = await (await player.GetAsync("/advisor")).Content.ReadAsStringAsync();
+        Assert.True(box.IsMatch(html));
+        Assert.DoesNotContain("checked", box.Match(html).Value);
+    }
 }

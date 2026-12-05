@@ -2686,13 +2686,6 @@
     gap: var(--k-space-4);
   }
 
-  .adv p,
-  .adv h2,
-  .adv h3,
-  .adv h4 {
-    margin: 0;
-  }
-
   .adv-title {
     margin-block-end: var(--k-space-3);
   }
@@ -2784,7 +2777,7 @@
 
   /* The form: fields in a grid, a section's own fold from the components. */
   .adv-form {
-    max-inline-size: 44rem;
+    max-inline-size: var(--k-reading-max);
   }
 
   .adv-grid {
@@ -2823,7 +2816,7 @@
   @media (min-width: 80rem) {
     .adv-account-layout {
       display: grid;
-      grid-template-columns: minmax(0, 44rem) 14rem;
+      grid-template-columns: minmax(0, var(--k-reading-max)) 14rem;
       gap: var(--k-space-5);
       align-items: start;
     }
@@ -2831,7 +2824,7 @@
     .adv-toc {
       display: block;
       position: sticky;
-      inset-block-start: var(--k-space-6);
+      inset-block-start: calc(var(--k-topbar-h) + var(--k-space-4));
     }
 
     .adv-toc a {
