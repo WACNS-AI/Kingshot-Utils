@@ -246,6 +246,9 @@
                             }
                         </select>
                     </kc-field>
+                    <kc-field label="@L["Admin.Settings.KvkBattleStages"].Value" hint="@L["Admin.Settings.KvkBattleStagesHelp"].Value">
+                        <input id="KvkBattleStages" name="KvkBattleStages" type="text" dir="ltr" autocomplete="off" maxlength="400" value="@form.KvkBattleStages" />
+                    </kc-field>
                     <kc-field label="@L["Admin.Settings.GiftMoodHours"].Value" hint="@L["Admin.Settings.GiftMoodHoursHelp"].Value">
                         <input id="GiftMoodHours" name="GiftMoodHours" type="number" inputmode="numeric" min="1" max="168" step="1" required value="@form.GiftMoodHours" />
                     </kc-field>

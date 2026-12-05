@@ -41,6 +41,8 @@ public sealed record KChartFrameVm(
 /// <see cref="Folded"/>, which asks <see cref="ListFolds.IsOpen"/>). A heavy section that starts closed passes
 /// <see cref="LoadKey"/>: instead of its rows the fold holds a link that reloads the page with <c>?open=LoadKey</c> (the rest of the
 /// query is kept, the fold's id is the fragment), and the page treats <see cref="IsRequested"/> as "attention", so it opens.
+/// <c>open</c> holds a comma list (<c>?open=signals,nodata</c>): opening a second fold keeps the first. <see cref="LoadHint"/>
+/// replaces the generic "This list is long" line above the load link.
 /// </summary>
 public sealed record KFoldVm(
     string Id,
@@ -49,7 +51,8 @@ public sealed record KFoldVm(
     IHtmlContent Body,
     string? Hint = null,
     string? LoadKey = null,
-    int? HeadingLevel = null
+    int? HeadingLevel = null,
+    string? LoadHint = null
 )
 {
     public const string OpenParam = "open";
@@ -64,21 +67,31 @@ public sealed record KFoldVm(
         bool attention = false,
         string? hint = null,
         string? loadKey = null,
-        int? headingLevel = null
-    ) => new(id, title, ListFolds.IsOpen(rows, limit, attention), body, hint, loadKey, headingLevel);
+        int? headingLevel = null,
+        string? loadHint = null
+    ) => new(id, title, ListFolds.IsOpen(rows, limit, attention), body, hint, loadKey, headingLevel, loadHint);
 
-    /// <summary>True when the query asks for <paramref name="key"/> to be open (<c>?open=key</c>).</summary>
+    /// <summary>True when the query asks for <paramref name="key"/> to be open (<c>?open=key</c>, or <c>?open=other,key</c>).</summary>
     public static bool IsRequested(IQueryCollection query, string key) =>
-        query.TryGetValue(OpenParam, out var values) && values.Any(v => string.Equals(v, key, StringComparison.Ordinal));
+        query.TryGetValue(OpenParam, out var values)
+        && values.Any(v => v is not null && v.Split(',', StringSplitOptions.TrimEntries).Contains(key, StringComparer.Ordinal));
 
-    /// <summary>The URL that reloads the page with <paramref name="key"/> open: every other query value is kept, the fragment is the fold.</summary>
+    /// <summary>
+    /// The URL that reloads the page with <paramref name="key"/> open, next to any key already open (appended to the
+    /// <c>open</c> comma list, no duplicates): every other query value is kept, the fragment is the fold.
+    /// </summary>
     public static string OpenHref(string path, IQueryCollection query, string key, string? fragment)
     {
         var parts = query
             .Where(q => !string.Equals(q.Key, OpenParam, StringComparison.Ordinal))
             .SelectMany(q => q.Value.Select(v => $"{Uri.EscapeDataString(q.Key)}={Uri.EscapeDataString(v ?? string.Empty)}"))
             .ToList();
-        parts.Add($"{OpenParam}={Uri.EscapeDataString(key)}");
+        var open = query.TryGetValue(OpenParam, out var values)
+            ? values.SelectMany(v => (v ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)).ToList()
+            : [];
+        if (!open.Contains(key, StringComparer.Ordinal))
+            open.Add(key);
+        parts.Add($"{OpenParam}={string.Join(",", open.Select(Uri.EscapeDataString))}");
         return path + "?" + string.Join("&", parts) + (fragment is null ? "" : "#" + fragment);
     }
 }

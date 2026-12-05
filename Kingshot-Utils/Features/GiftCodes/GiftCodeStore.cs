@@ -145,6 +145,16 @@ public sealed partial class GiftCodeStore(IMySqlDb db, TimeProvider time, IDomai
         return (total, rows.Select(r => r.ToCode()).ToList());
     }
 
+    /// <summary>When the newest publish time among the public list's codes was; null when no listed code has one. One small query (the mood line asks on every refresh).</summary>
+    public async Task<DateTime?> LastPublishedUtcAsync(CancellationToken ct = default) =>
+        Utc(
+            await db.QuerySingleOrDefaultAsync<DateTime?>(
+                "SELECT MAX(published_utc) FROM gift_codes WHERE status = 'active' AND (expires_utc IS NULL OR expires_utc > @now)",
+                new { now = Now },
+                ct: ct
+            )
+        );
+
     /// <summary>
     /// Listed codes that <paramref name="governorId"/> has not settled yet, oldest first. A code is settled for the player
     /// once the redeem service has a final answer for that player (success, already, rejected, manual or failed); a queued

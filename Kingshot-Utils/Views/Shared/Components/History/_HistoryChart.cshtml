@@ -1,0 +1,23 @@
+@* The head of every history: the 7 and 30 day changes, then the trend line in a chart frame. The line is drawn on the server
+   (no script needed); time runs left to right in both languages, so the SVG is dir="ltr". data-reveal="draw" lets the reveal
+   module draw it in once; without the module the line is simply there. Model: (TrendVm Power, long? Change7d, long? Change30d, string Id). *@
+@using System.Globalization
+@using Kingshot_Utils.Features.History
+@model (TrendVm Power, long? Change7d, long? Change30d, string Id)
+@{
+    var inv = CultureInfo.InvariantCulture;
+    var known = Model.Power.Points.Where(p => p.Value is not null).OrderBy(p => p.Day).ToList();
+    string D(DateOnly d) => d.ToString("yyyy-MM-dd", inv);
+    var name = L[Model.Power.LabelKey].Value;
+    var summary = known.Count == 0
+        ? name
+        : L["History.TrendLabel", name, Html.CompactPlain(known[0].Value!.Value), D(known[0].Day), Html.CompactPlain(known[^1].Value!.Value), D(known[^1].Day)].Value;
+    var plot = await Html.PartialAsync("~/Views/Shared/Components/History/_HistoryPlot.cshtml", (Model.Power, summary, (IReadOnlyList<Point>)known));
+    IHtmlContent? table = known.Count == 0 ? null : await Html.PartialAsync("~/Views/Shared/Components/History/_HistoryTable.cshtml", ((IReadOnlyList<Point>)known, name));
+    var chart = new KChartFrameVm(Model.Id, name, plot, null, table);
+}
+<dl class="k-hist-changes">
+    <div><dt>@L["History.Change7d"]</dt><dd data-change="7"><partial name="~/Views/Shared/Components/History/_HistoryDelta.cshtml" model="Model.Change7d" /></dd></div>
+    <div><dt>@L["History.Change30d"]</dt><dd data-change="30"><partial name="~/Views/Shared/Components/History/_HistoryDelta.cshtml" model="Model.Change30d" /></dd></div>
+</dl>
+<partial name="K/_ChartFrame" model="chart" />

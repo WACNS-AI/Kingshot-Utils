@@ -4,34 +4,35 @@
 @{
     var open = AdvisorFormView.HasError(ViewData.ModelState, "Account.Priority", "Account.ScoringActivity", "Account.EventPlanningHours", "Account.GeneralReserveMinutes", "Account.ConstructionReserveMinutes", "Account.ResearchReserveMinutes", "Account.TrainingReserveMinutes");
 }
-<details class="kc-panel kc-fold" id="advisor-preferences" open="@open">
-    <partial name="Kc/_FoldHead" model='(L["Advisor.Section.Preferences"].Value, (string?)null)' />
-    <div class="kc-fold-body kc-stack">
-        <div class="kc-form-grid">
-            <kc-field label="@L["Advisor.Field.Priority"].Value">
+@{
+    Func<object?, IHtmlContent> body =
+        @<div class="adv-stack">
+        <div class="adv-grid">
+            <k-field label="@L["Advisor.Field.Priority"].Value">
                 <select asp-for="Account.Priority" asp-items="AdvisorFormView.Options<AdvisorPriority>(L)"></select>
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.ScoringActivity"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.ScoringActivity"].Value">
                 <select asp-for="Account.ScoringActivity" asp-items="AdvisorFormView.Options<AdvisorActivity>(L)"></select>
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.EventPlanningHours"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.EventPlanningHours"].Value">
                 <input asp-for="Account.EventPlanningHours" type="number" min="0" max="168" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.GeneralReserveMinutes"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.GeneralReserveMinutes"].Value">
                 <input asp-for="Account.GeneralReserveMinutes" type="number" min="0" max="10000000" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.ConstructionReserveMinutes"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.ConstructionReserveMinutes"].Value">
                 <input asp-for="Account.ConstructionReserveMinutes" type="number" min="0" max="10000000" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.ResearchReserveMinutes"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.ResearchReserveMinutes"].Value">
                 <input asp-for="Account.ResearchReserveMinutes" type="number" min="0" max="10000000" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.TrainingReserveMinutes"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.TrainingReserveMinutes"].Value">
                 <input asp-for="Account.TrainingReserveMinutes" type="number" min="0" max="10000000" />
-            </kc-field>
+            </k-field>
         </div>
-        <div class="kc-form-actions">
-            <button type="submit" kc-button="primary">@L["Advisor.Save.Plan"]</button>
+        <div class="adv-actions">
+            <k-button type="submit" kind="filled">@L["Advisor.Save.Plan"]</k-button>
         </div>
-    </div>
-</details>
+        </div>;
+}
+<partial name="K/_Fold" model='new KFoldVm("advisor-preferences", L["Advisor.Section.Preferences"].Value, open, body(null), null)' />

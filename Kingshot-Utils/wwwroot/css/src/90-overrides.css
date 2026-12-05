@@ -46,9 +46,6 @@
     transition: none;
   }
 
-  .sc-switch-item {
-    transition: none;
-  }
 }
 
 /* The Arabic Joining Rule: tracking and capitals break Arabic joining, so every Latin label style that sets letter-spacing
@@ -61,7 +58,6 @@
 :lang(ar) .admin-sheet-label,
 :lang(ar) .kc-more-heading,
 :lang(ar) .kc-page-eyebrow,
-:lang(ar) .kc-advisor-label,
 :lang(ar) .kc-count-label,
 :lang(ar) .kc-live,
 :lang(ar) .kvk-vs {

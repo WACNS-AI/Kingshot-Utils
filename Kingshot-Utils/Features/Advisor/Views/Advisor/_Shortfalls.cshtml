@@ -1,19 +1,9 @@
 @* What is still missing of each resource for a build: a stat per resource. Without a recorded stock the value asks for it
    (never a zero). *@
 @model Kingshot_Utils.Features.Advisor.AdvisorShortfall[]
-<dl class="kc-stats">
+<div class="adv-stats" data-reveal="count">
     @foreach (var gap in Model)
     {
-        <div class="kc-stat">
-            <dt class="kc-stat-label">@gap.Resource</dt>
-            @if (gap.Amount is { } amount)
-            {
-                <dd class="kc-stat-value">@Html.Number(amount)</dd>
-            }
-            else
-            {
-                <dd class="kc-stat-value is-missing">@L["Advisor.Plan.EnterStock"]</dd>
-            }
-        </div>
+        <partial name="K/_Stat" model='new KStatVm(gap.Amount is null ? gap.Resource + " (" + L["Advisor.Plan.EnterStock"].Value + ")" : gap.Resource, gap.Amount is { } amount ? NumberHtmlExtensions.Exact(amount) : "—", null, 0, null)' />
     }
-</dl>
+</div>

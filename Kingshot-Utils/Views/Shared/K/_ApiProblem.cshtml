@@ -1,0 +1,44 @@
+@using System.Net
+@using Kingshot_Utils.MightPulse
+@model MightPulseStatus
+@inject Kingshot_Utils.Localization.SafeSiteSettings SiteSettings
+@*
+    The v2 explanation for a MightPulse call that produced no usable data (K/ version of _ApiProblem; same model, same data-problem
+    and polling hooks). Uses the K/_Notice look (k-notice classes) but carries the script attributes a plain notice cannot.
+    Usage: <partial name="K/_ApiProblem" model="result.Status" />  (renders nothing for Ok)
+    A page whose data is fetched in the background passes its resource key too:
+    view-data="@FetchingViewData.For(ViewData, data.FetchingKey)"; the poller (which this partial asks the layout for) swaps the page in.
+*@
+@if (Model != MightPulseStatus.Ok)
+{
+    var tone = Model switch
+    {
+        MightPulseStatus.Pending => "wait",
+        MightPulseStatus.QuotaExhausted or MightPulseStatus.Unavailable or MightPulseStatus.LookupFailed => "warn",
+        _ => "error",
+    };
+    var kTone = tone switch { "wait" => "info", var t => t };
+    var pending = Model == MightPulseStatus.Pending;
+    var fetchingKey = pending ? ViewData[FetchingViewData.Key] as string : null;
+    var polling = !string.IsNullOrEmpty(fetchingKey) ? await SiteSettings.GetAsync() : null;
+    var pollingAttributes = polling is null
+        ? ""
+        : $"data-fetching-key=\"{WebUtility.HtmlEncode(fetchingKey)}\" data-poll-seconds=\"{polling.LivePollSeconds}\" data-poll-max=\"{polling.LivePollMaxTries}\" "
+            + $"data-unavailable-text=\"{WebUtility.HtmlEncode(L["Problem.FetchUnavailable"].Value)}\" data-notfound-text=\"{WebUtility.HtmlEncode(L["Problem.FetchNotFound"].Value)}\"";
+    if (polling is not null)
+    {
+        PageModules.Use(Context, PageModules.Poller);
+        Context.Items[FetchingViewData.ReloadSecondsItem] = polling.LivePollSeconds;
+    }
+
+    <div class="k-notice k-notice--@kTone notice--@tone" role="@(pending ? "status" : "alert")" data-problem="@Model"
+         data-stalled-text="@(pending ? L["Problem.PendingStalled"].Value : null)"
+         @Html.Raw(pollingAttributes)>
+        <span class="k-notice__dot" aria-hidden="true"></span>
+        <p class="k-notice__text notice-text">@(polling is null ? L[$"Problem.{Model}"] : L["Problem.Fetching"])</p>
+        @if (pending)
+        {
+            <k-button kind="glass" size="sm" class="k-notice__action" data-reload hidden>@L["Problem.Reload"]</k-button>
+        }
+    </div>
+}

@@ -1,0 +1,21 @@
+@model object?
+@{
+    // The living aurora: a fixed layer behind every page, tinted by the site mood (data-mood on <html>, see 05-aurora.css).
+    // Decoration only: hidden from assistive technology, never in the way of a click. The shell renders each hook once in its
+    // markup place and once more with the slot "scripts" right after core.js; a null or any other slot is the markup place (the
+    // model is typed object? because a hook rendered without a slot receives the page's own model).
+    var scriptsSlot = Model as string == "scripts";
+}
+@if (scriptsSlot)
+{
+    @* aurora.js stills the aurora (data-aurora="still" on <html>) when the device asks to save data. *@
+    <script type="module" src="~/js/k/aurora.js" asp-append-version="true"></script>
+}
+else
+{
+    <div class="k-aurora" aria-hidden="true">
+        <i class="k-aurora-blob k-aurora-blob--1"></i>
+        <i class="k-aurora-blob k-aurora-blob--2"></i>
+        <i class="k-aurora-blob k-aurora-blob--3"></i>
+    </div>
+}

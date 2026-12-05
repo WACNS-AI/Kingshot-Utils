@@ -212,6 +212,14 @@ public sealed record SiteSettings
     /// <summary>The themes visitors may choose between. At least one.</summary>
     public IReadOnlyList<string> EnabledThemes { get; init; } = ["night", "day", "ember", "jade", "contrast"];
 
+    /// <summary>
+    /// KvK stage names (any letter case) that mean the battle is on, so the mood turns to battle. Empty until the owner has seen the
+    /// stage name in the data.
+    /// </summary>
+    public IReadOnlyList<string> KvkBattleStages { get; init; } = [];
+
+    public const int MaxKvkBattleStages = 10;
+
     public const int MinGiftMoodHours = 1;
     public const int MaxGiftMoodHours = 168;
 
