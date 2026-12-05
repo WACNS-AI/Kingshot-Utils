@@ -36,7 +36,7 @@ public class TransitionTests
         foreach (var id in ids)
         {
             var name = VtNames.Hero("player", id);
-            // Case is the one thing allowed to collapse: the name is lower case by contract.
+            // Case may collapse (the name is lower case by contract); other characters are escaped, not dropped.
             Assert.True(seen.TryAdd(name, id) || string.Equals(seen[name], id, StringComparison.OrdinalIgnoreCase), $"{id} collides with {seen.GetValueOrDefault(name)}");
         }
         Assert.NotEqual(VtNames.Hero("player", "7"), VtNames.Hero("alliance", "7"));

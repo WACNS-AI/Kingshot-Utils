@@ -77,7 +77,9 @@ public class AppShellTests
         // The trigger is in the bar; the sheet is a dialog right after it, not inside it.
         Assert.Contains("data-k-sheet=\"more-sheet\" commandfor=\"more-sheet\" command=\"show-modal\"", bar);
         Assert.DoesNotContain("<dialog", bar);
-        var afterBar = html[(html.IndexOf("</nav>", html.IndexOf("<nav class=\"k-tabbar\"", StringComparison.Ordinal), StringComparison.Ordinal) + 6)..];
+        var afterBar = html[
+            (html.IndexOf("</nav>", html.IndexOf("<nav class=\"k-tabbar\"", StringComparison.Ordinal), StringComparison.Ordinal) + 6)..
+        ];
         Assert.StartsWith("<dialog class=\"k-sheet\" id=\"more-sheet\"", afterBar.TrimStart());
         var sheet = Between(html, "<dialog class=\"k-sheet\" id=\"more-sheet\"", "</dialog>");
         Assert.Contains("data-nav=\"plans\"", sheet);
@@ -190,9 +192,8 @@ public class AppShellTests
         var html = await ShellAsync(f);
 
         var modules = Regex.Matches(html, "<script type=\"module\" src=\"(/js/[^\"?]+)").Select(m => m.Groups[1].Value).ToList();
-        // Optional layout hooks (K/_LayoutHook*) put their own modules before core.js; core still comes before the sheet.
-        var core = modules.IndexOf("/js/k/core.js");
-        Assert.True(core >= 0 && core < modules.IndexOf("/js/k/sheet.js"));
+        Assert.Equal("/js/k/core.js", modules[0]);
+        Assert.Contains("/js/k/sheet.js", modules);
         Assert.DoesNotContain("/js/core.js", modules);
         Assert.Contains("<script src=\"/js/early.js?v=", html); // marks "js" before the first paint
     }
@@ -215,13 +216,17 @@ public class AppShellTests
         {
             public string Path => "K/_LayoutHookSpotlight";
 
-            public async Task RenderAsync(ViewContext context) => await context.Writer.WriteAsync($"<i data-hook=\"{context.ViewData.Model}\"></i>");
+            public async Task RenderAsync(ViewContext context) =>
+                await context.Writer.WriteAsync($"<i data-hook=\"{context.ViewData.Model}\"></i>");
         }
 
         public ViewEngineResult FindView(ActionContext context, string viewName, bool isMainPage) =>
-            viewName == "K/_LayoutHookSpotlight" ? ViewEngineResult.Found(viewName, new HookView()) : ViewEngineResult.NotFound(viewName, []);
+            viewName == "K/_LayoutHookSpotlight"
+                ? ViewEngineResult.Found(viewName, new HookView())
+                : ViewEngineResult.NotFound(viewName, []);
 
-        public ViewEngineResult GetView(string? executingFilePath, string viewPath, bool isMainPage) => ViewEngineResult.NotFound(viewPath, []);
+        public ViewEngineResult GetView(string? executingFilePath, string viewPath, bool isMainPage) =>
+            ViewEngineResult.NotFound(viewPath, []);
     }
 
     [Fact]
@@ -236,6 +241,45 @@ public class AppShellTests
             Assert.Contains($"data-slot=\"{slot}\"><i data-hook=\"{slot}\"></i></div>", html);
         // The hooks that do not exist still render nothing.
         Assert.DoesNotContain("LayoutHookAurora", html);
+    }
+
+    /// <summary>A view engine with a stub Aurora hook: a script only in the "scripts" slot, a marker in its markup slot.</summary>
+    private sealed class ScriptHookEngine : IViewEngine
+    {
+        private sealed class ScriptHookView : IView
+        {
+            public string Path => "K/_LayoutHookAurora";
+
+            public async Task RenderAsync(ViewContext context) =>
+                await context.Writer.WriteAsync(
+                    context.ViewData.Model as string == "scripts"
+                        ? "<script type=\"module\" src=\"/js/k/stub-hook.js\"></script>"
+                        : $"<i data-aurora=\"{context.ViewData.Model}\"></i>"
+                );
+        }
+
+        public ViewEngineResult FindView(ActionContext context, string viewName, bool isMainPage) =>
+            viewName == "K/_LayoutHookAurora"
+                ? ViewEngineResult.Found(viewName, new ScriptHookView())
+                : ViewEngineResult.NotFound(viewName, []);
+
+        public ViewEngineResult GetView(string? executingFilePath, string viewPath, bool isMainPage) =>
+            ViewEngineResult.NotFound(viewPath, []);
+    }
+
+    [Fact]
+    public async Task A_hook_script_renders_after_core_js_and_its_markup_slot_has_no_script()
+    {
+        using var f = new SiteFactory().ConfigureTestServices(s =>
+            s.Configure<MvcViewOptions>(o => o.ViewEngines.Insert(0, new ScriptHookEngine()))
+        );
+        var html = await ShellAsync(f);
+
+        var modules = Regex.Matches(html, "<script type=\"module\" src=\"(/js/[^\"?]+)").Select(m => m.Groups[1].Value).ToList();
+        Assert.Equal("/js/k/core.js", modules[0]);
+        Assert.Equal("/js/k/stub-hook.js", modules[1]);
+        Assert.Contains("<i data-aurora=\"body\"></i>", html);
+        Assert.Equal(1, Regex.Count(html, "stub-hook[.]js"));
     }
 
     [Fact]

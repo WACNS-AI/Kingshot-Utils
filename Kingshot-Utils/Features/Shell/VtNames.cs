@@ -20,7 +20,8 @@ public static class VtNames
 
     /// <summary>
     /// Lower-case letters, digits and hyphens stay; upper case is lowered; any other character becomes <c>-x</c>, its code in hex
-    /// and a closing hyphen, so two different ids never end up with the same name because of what was stripped.
+    /// and a closing hyphen, so stripped characters never merge two ids. Not strictly injective: case is folded, and an id that spells
+    /// out such an escape itself ("a-x20-b") matches the id it escapes ("a b"); a kind contains no hyphen (the script splits a key at its first one).
     /// </summary>
     public static string Clean(string? text)
     {

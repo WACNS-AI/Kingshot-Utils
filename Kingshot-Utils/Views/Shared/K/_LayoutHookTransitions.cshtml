@@ -1,2 +1,7 @@
-@* Layout hook (rendered by _AppLayout): names the clicked row's avatar and name so the browser can morph them into the detail page's hero. *@
-<script type="module" src="~/js/k/transitions.js" asp-append-version="true"></script>
+@* Layout hook (see _AppLayout): names the clicked row's avatar and name so the browser can morph them into the detail page's
+   hero. Markup: none. Script: only in the "scripts" slot, which comes after core.js. *@
+@model string
+@if (Model == "scripts")
+{
+    <script type="module" src="~/js/k/transitions.js" asp-append-version="true"></script>
+}

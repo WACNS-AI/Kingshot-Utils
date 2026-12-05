@@ -277,11 +277,15 @@
     </dialog>
 }
 
-@* Optional pieces other features add by creating a hook partial (nothing renders while the file does not exist). *@
+@* Optional pieces other features add by creating a hook partial (nothing renders while the file does not exist).
+   Hook contract: every K/_LayoutHook* partial gets a string slot as its model and is rendered once per slot it has.
+   Markup goes in its own slots (Spotlight: "topbar", "tabbar", "dialog"; Aurora, Studio, Transitions: "body", here). A hook's
+   <script type="module"> tags go ONLY in the "scripts" slot, which the layout renders for every hook right after the core.js
+   line below, so core.js is always the first module on the page. Any other slot value writes no script. *@
 <div class="k-search-slot k-search-slot--dialog" data-slot="dialog">@await Html.PartialIfExistsAsync("K/_LayoutHookSpotlight", "dialog")</div>
-@await Html.PartialIfExistsAsync("K/_LayoutHookAurora")
-@await Html.PartialIfExistsAsync("K/_LayoutHookStudio")
-@await Html.PartialIfExistsAsync("K/_LayoutHookTransitions")
+@await Html.PartialIfExistsAsync("K/_LayoutHookAurora", "body")
+@await Html.PartialIfExistsAsync("K/_LayoutHookStudio", "body")
+@await Html.PartialIfExistsAsync("K/_LayoutHookTransitions", "body")
 
 @* Spoken result of a copy button (core.js fills it from these texts). *@
 <p id="copy-status" class="k-sr" aria-live="polite" data-copied="@L["Copy.Done"]" data-copy-failed="@L["Copy.Failed"]"></p>
@@ -291,6 +295,11 @@
    other without a ?v= (Razor cannot add one inside a script): those files are never marked immutable, so a deploy cannot leave an
    old helper behind a new module (see VersionedAssetCaching). *@
 <script type="module" src="~/js/k/core.js" asp-append-version="true"></script>
+@* The hooks' scripts (see the hook contract above). *@
+@await Html.PartialIfExistsAsync("K/_LayoutHookSpotlight", "scripts")
+@await Html.PartialIfExistsAsync("K/_LayoutHookAurora", "scripts")
+@await Html.PartialIfExistsAsync("K/_LayoutHookStudio", "scripts")
+@await Html.PartialIfExistsAsync("K/_LayoutHookTransitions", "scripts")
 @await RenderSectionAsync("Scripts", required: false)
 @foreach (var module in PageModules.Used(Context))
 {
