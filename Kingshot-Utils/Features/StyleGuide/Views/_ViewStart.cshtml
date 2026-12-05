@@ -1,3 +1,4 @@
 @{
-    Layout = "_AppLayout";
+    // The owner shell. A test page may ask for the app shell through ViewData["KLayout"] (the app shell tests use the style guide view).
+    Layout = ViewData["KLayout"] as string ?? "_AdminLayout";
 }
