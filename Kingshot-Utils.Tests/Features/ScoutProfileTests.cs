@@ -158,7 +158,8 @@ public class ScoutProfileTests
 
         Assert.Equal(HttpStatusCode.Gone, status);
         Assert.Contains("data-player-removed", html);
-        Assert.Contains("kc-panel", html);
+        Assert.Contains("class=\"k-topbar\"", html);
+        Assert.Contains("k-status", html);
         Assert.Equal(0, fake.TotalCalls);
     }
 }

@@ -107,11 +107,24 @@ public class StatusPagesTests
         var (res, html) = await GetAsync(f.CreateClient(), "/no/such/page/here", arabic);
 
         Assert.Equal(HttpStatusCode.NotFound, res.StatusCode);
-        Assert.Contains("<header class=\"shell\">", html);
-        Assert.Contains("class=\"tabbar\"", html);
+        Assert.Contains("class=\"k-topbar\"", html);
+        Assert.Contains("class=\"k-tabbar\"", html);
         Assert.Contains(htmlAttr, html);
         Assert.Contains(title, html);
         Assert.Contains("data-status-page=\"404\"", html);
+    }
+
+    [Fact]
+    public async Task The_404_page_links_home_and_to_players_with_plain_paths()
+    {
+        using var f = new SiteFactory();
+        var (_, html) = await GetAsync(f.CreateClient(), "/no/such/page/here");
+        var actions = html[html.IndexOf("k-status__actions", StringComparison.Ordinal)..];
+        actions = actions[..actions.IndexOf("</div>", StringComparison.Ordinal)];
+
+        Assert.Contains("href=\"/\"", actions);
+        Assert.Contains("href=\"/players\"", actions);
+        Assert.DoesNotContain("~", actions);
     }
 
     [Fact]
@@ -121,7 +134,7 @@ public class StatusPagesTests
         var (res, html) = await GetAsync(f.CreateClient(), "/css/does-not-exist.css");
 
         Assert.Equal(HttpStatusCode.NotFound, res.StatusCode);
-        Assert.DoesNotContain("<header class=\"shell\">", html);
+        Assert.DoesNotContain("k-topbar", html);
     }
 
     [Fact]

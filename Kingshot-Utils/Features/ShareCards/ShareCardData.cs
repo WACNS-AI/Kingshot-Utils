@@ -3,8 +3,8 @@ using Kingshot_Utils.Features.SitePages;
 
 namespace Kingshot_Utils.Features.ShareCards;
 
-/// <summary>Everything a card draws. Nothing else reaches the image, and the cache key hashes exactly these fields.</summary>
 /// <summary>
+/// Everything a card draws. Nothing else reaches the image, and the cache key hashes exactly these fields.
 /// <see cref="EntityId"/> is the entity's canonical identity from its stored row (governor id; kid/tag as stored), never the
 /// request's spelling, so every spelling of one entity shares one cache file and one drawing.
 /// </summary>

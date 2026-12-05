@@ -29,6 +29,7 @@ user:/
 /privacy
 /signin
 /status/404
+/status/500
 /status/429
 /bear-hunt
 /bear-hunt/{huntid}

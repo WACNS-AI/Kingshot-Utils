@@ -26,6 +26,9 @@ public static class PageModules
     /// <summary>The pass card's share button (js/k/share.js).</summary>
     public const string KShare = "k/share";
 
+    /// <summary>The v2 count-up and line-draw reveal (js/k/reveal.js), for pages with <c>data-reveal</c> markup.</summary>
+    public const string KReveal = "k/reveal";
+
     private const string KPrefix = "k/";
 
     private const string ItemsKey = "ks-page-modules";
