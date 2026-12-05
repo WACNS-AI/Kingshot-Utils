@@ -172,4 +172,16 @@ public class RevealScriptTests
         Assert.All(r.GetProperty("pathLengths").EnumerateArray(), p => Assert.Equal("1", p.GetString()));
         Assert.Equal("running", r.GetProperty("running").GetString());
     }
+
+    [NodeFact]
+    public void A_first_callback_below_30_percent_does_not_start_the_reveal_and_a_later_one_does()
+    {
+        var r = Run("ratio");
+        Assert.Equal("0", r.GetProperty("afterLow").GetProperty("text").GetString()); // still armed
+        Assert.Equal(1, r.GetProperty("afterLow").GetProperty("watched").GetInt32()); // still observed
+        Assert.Equal(2, r.GetProperty("afterLow").GetProperty("frames").GetInt32()); // the original text and the zero form, nothing more
+        Assert.Equal(0, r.GetProperty("afterHigh").GetProperty("watched").GetInt32());
+        Assert.Equal("1,234", r.GetProperty("final").GetString());
+        Assert.True(r.GetProperty("writes").GetInt32() > 10);
+    }
 }
