@@ -83,13 +83,65 @@ public class AppFontTests
         }
     }
 
-    [Fact]
-    public void Font_tokens_put_Noto_first_for_Arabic()
+    // The cascade of the built app.css for <html lang="ar"> and <html lang="en">: the rules that match the root element
+    // (html, :root, :lang(ar)) in bundle order; the higher specificity wins, a later rule wins a tie. Only the three selectors
+    // below are modelled, which is every one that can set the root font.
+    private static Dictionary<string, string> RootCascade(string lang)
     {
         var css = Regex.Replace(AppCss, @"/\*.*?\*/", "", RegexOptions.Singleline);
-        foreach (var token in new[] { "--k-font-text:", "--k-font-display:", "--k-font-mono:" })
-            Assert.Contains(token, css);
-        Assert.Matches(@":lang\(ar\)\s*\{[^}]*--k-font-text:\s*""Noto Sans Arabic""", css);
+        var specificity = new Dictionary<string, int> { ["html"] = 1, [":root"] = 10, [":lang(ar)"] = 10 };
+        var winner = new Dictionary<string, (int Spec, int Order, string Value)>();
+        var order = 0;
+        foreach (Match rule in Regex.Matches(css, @"([^{}]+)\{([^{}]*)\}"))
+        {
+            order++;
+            foreach (var selector in rule.Groups[1].Value.Split(',').Select(x => x.Trim()))
+            {
+                if (!specificity.TryGetValue(selector, out var spec) || (selector == ":lang(ar)" && lang != "ar"))
+                    continue;
+                foreach (var decl in rule.Groups[2].Value.Split(';', StringSplitOptions.RemoveEmptyEntries))
+                {
+                    var parts = decl.Split(':', 2);
+                    if (parts.Length != 2) continue;
+                    var name = parts[0].Trim();
+                    if (!winner.TryGetValue(name, out var old) || (spec, order).CompareTo((old.Spec, old.Order)) >= 0)
+                        winner[name] = (spec, order, parts[1].Trim());
+                }
+            }
+        }
+        return winner.ToDictionary(x => x.Key, x => x.Value.Value);
+    }
+
+    private static string Resolve(Dictionary<string, string> props, string value)
+    {
+        for (var i = 0; i < 8; i++)
+        {
+            var m = Regex.Match(value, @"^var\((--[a-z-]+)\)$");
+            if (!m.Success) break;
+            value = props[m.Groups[1].Value];
+        }
+        return value;
+    }
+
+    [Theory]
+    [InlineData("ar", "\"Noto Sans Arabic\"")]
+    [InlineData("en", "\"Inter\"")]
+    public void Root_font_resolves_per_language_in_the_built_css(string lang, string first)
+    {
+        var props = RootCascade(lang);
+        Assert.Equal("var(--k-font-text)", props["font-family"]);
+        Assert.StartsWith(first, Resolve(props, props["font-family"]));
+        Assert.StartsWith(first, Resolve(props, "var(--k-font-display)"));
+        Assert.Contains("--k-font-mono", Regex.Replace(AppCss, @"/\*.*?\*/", "", RegexOptions.Singleline));
+    }
+
+    [Fact]
+    public void Heavy_weights_and_optical_sizing_are_declared()
+    {
+        var faces = Regex.Matches(AppCss, @"@font-face\s*\{([^}]*)\}").Select(m => m.Groups[1].Value).ToList();
+        foreach (var family in new[] { "Inter", "Noto Sans Arabic" })
+            Assert.Contains(faces, f => f.Contains($"font-family: \"{family}\"") && f.Contains("font-weight: 400 900"));
+        Assert.Equal("auto", RootCascade("en")["font-optical-sizing"]);
     }
 
     [Theory]

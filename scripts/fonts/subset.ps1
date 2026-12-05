@@ -14,6 +14,8 @@ $raw = 'https://raw.githubusercontent.com/google/fonts/main/ofl'
 
 # Unicode ranges (kept verbatim from the batch-1 brief).
 $latin = 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD'
+# Inter also keeps all four arrows (U+2190-2193): the help texts use them.
+$latinUi = $latin + ',U+2190,U+2192'
 $arabic = 'U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F'
 
 # Noto Sans Arabic leaves Latin to Inter and keeps only ASCII punctuation, digits and the general punctuation Arabic text uses.
@@ -28,8 +30,8 @@ $fonts = @(
     @{ Out = 'Cinzel-Variable.woff2';        Folder = 'cinzel';        File = 'Cinzel%5Bwght%5D.ttf';         Ranges = $latin },
     @{ Out = 'ReemKufi-Variable.woff2';      Folder = 'reemkufi';      File = 'ReemKufi%5Bwght%5D.ttf';       Ranges = "$arabic,$latin" },
     @{ Out = 'JetBrainsMono-Variable.woff2'; Folder = 'jetbrainsmono'; File = 'JetBrainsMono%5Bwght%5D.ttf';  Ranges = $latin; Css = @('site.css', 'v2/app/01-fonts.css') },
-    @{ Out = 'Inter-Variable.woff2';         Folder = 'inter';         File = 'Inter%5Bopsz,wght%5D.ttf';     Ranges = $latin; Pin = @('opsz=14', 'wght=400:700'); Css = @('v2/app/01-fonts.css') },
-    @{ Out = 'NotoSansArabic-Variable.woff2'; Folder = 'notosansarabic'; File = 'NotoSansArabic%5Bwdth,wght%5D.ttf'; Ranges = $arabicUi; Pin = @('wdth=100', 'wght=400:700'); Css = @('v2/app/01-fonts.css') }
+    @{ Out = 'Inter-Variable.woff2';         Folder = 'inter';         File = 'Inter%5Bopsz,wght%5D.ttf';     Ranges = $latinUi; Pin = @('wght=400:900'); Css = @('v2/app/01-fonts.css') },
+    @{ Out = 'NotoSansArabic-Variable.woff2'; Folder = 'notosansarabic'; File = 'NotoSansArabic%5Bwdth,wght%5D.ttf'; Ranges = $arabicUi; Pin = @('wdth=100', 'wght=400:900'); Css = @('v2/app/01-fonts.css') }
 )
 
 # Licence files: one per family, copied from the same upstream folders.
