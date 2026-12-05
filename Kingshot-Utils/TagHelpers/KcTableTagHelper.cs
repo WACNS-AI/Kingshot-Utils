@@ -72,7 +72,7 @@ public sealed partial class KcTableTagHelper : TagHelper
     }
 
     [GeneratedRegex(@"<(?<close>/)?(?<name>table|thead|tbody|tfoot|tr|th|td)(?<attrs>(?:\s[^>]*)?)>", RegexOptions.IgnoreCase)]
-    private static partial Regex Tag();
+    internal static partial Regex Tag();
 
     [GeneratedRegex(@"\srole\s*=", RegexOptions.IgnoreCase)]
     private static partial Regex RoleAttribute();

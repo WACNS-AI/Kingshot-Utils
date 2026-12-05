@@ -31,7 +31,7 @@
     min-inline-size: var(--k-tap);
     min-block-size: var(--k-tap);
     padding-inline: var(--k-space-2);
-    border: 1px solid var(--k-line);
+    border: 1px solid var(--k-line-strong);
     border-radius: var(--k-radius-pill);
     color: var(--k-text);
     font-size: var(--k-text-sm);

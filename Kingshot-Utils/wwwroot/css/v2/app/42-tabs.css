@@ -51,7 +51,7 @@
     content: "";
     position: absolute;
     inset-inline: var(--k-space-3);
-    inset-block-end: -1px;
+    inset-block-end: 0;
     block-size: 3px;
     border-radius: var(--k-radius-pill);
     background: linear-gradient(90deg, var(--k-accent), var(--k-accent-2));

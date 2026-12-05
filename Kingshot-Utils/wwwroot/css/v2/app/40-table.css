@@ -1,5 +1,5 @@
-/* Table: .k-table inside .k-table-wrap, written by <k-table>. Cells carry data-label for the phone stacking; the widths with a
-   stacking rule (480, 640, 768) are the ones KTableTagHelper.StackWidths allows. */
+/* Table: .k-table inside .k-table-wrap, written by <k-table>. Cells carry data-label for the phone stacking; stacking happens
+   below 640px (or never: stack-below="0"), the values KTableTagHelper.StackWidths allows. */
 @layer k-components {
   .k-table-wrap {
     inline-size: 100%;
@@ -129,83 +129,45 @@
     color: var(--k-text);
   }
 
-  /* stack-below="480": under 480px each row is a card and each cell names its column (data-label). */
-  @media (max-width: 479.98px) {
-    .k-table--stack-480,
-    .k-table--stack-480 :is(tbody, tfoot, tr, th, td) {
-      display: block;
-    }
-
-    .k-table--stack-480 thead {
-      position: absolute;
-      inline-size: 1px;
-      block-size: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-    }
-
-    .k-table--stack-480 tr {
-      padding-block: var(--k-space-2);
-      border-block-end: 1px solid var(--k-line);
-    }
-
-    .k-table--stack-480 tbody tr:last-child {
-      border-block-end: 0;
-    }
-
-    .k-table--stack-480 :is(th, td) {
-      border-block-end: 0;
-      padding-block: var(--k-space-2);
-    }
-
-    .k-table--stack-480 td {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: var(--k-space-4);
-      text-align: end;
-    }
-
-    .k-table--stack-480 td[data-label]::before {
-      content: attr(data-label);
-      flex: none;
-      color: var(--k-text-2);
-      font-size: var(--k-text-xs);
-      font-weight: 600;
-      text-align: start;
-    }
-  }
-
-  /* stack-below="640": under 640px each row is a card and each cell names its column (data-label). */
+  /* stack-below (640): under 640px each row is a card and each cell names its column (data-label). The head stays as a compact
+     "sort by" bar made of the sortable heads only, so phone users can still sort and no focusable control is ever hidden. */
   @media (max-width: 639.98px) {
-    .k-table--stack-640,
-    .k-table--stack-640 :is(tbody, tfoot, tr, th, td) {
+    .k-table--stack,
+    .k-table--stack :is(tbody, tfoot, tr, th, td) {
       display: block;
     }
 
-    .k-table--stack-640 thead {
-      position: absolute;
-      inline-size: 1px;
-      block-size: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
+    .k-table--stack thead,
+    .k-table--stack thead tr {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--k-space-1) var(--k-space-3);
     }
 
-    .k-table--stack-640 tr {
+    .k-table--stack thead th:not([aria-sort]) {
+      display: none;
+    }
+
+    .k-table--stack thead th {
+      border-block-end: 0;
+      padding-block: 0;
+    }
+
+    .k-table--stack tbody tr {
       padding-block: var(--k-space-2);
-      border-block-end: 1px solid var(--k-line);
+      border-block-start: 1px solid var(--k-line);
     }
 
-    .k-table--stack-640 tbody tr:last-child {
+    .k-table--stack tbody tr:last-child {
       border-block-end: 0;
     }
 
-    .k-table--stack-640 :is(th, td) {
+    .k-table--stack tbody :is(th, td) {
       border-block-end: 0;
       padding-block: var(--k-space-2);
     }
 
-    .k-table--stack-640 td {
+    .k-table--stack td {
       display: flex;
       align-items: baseline;
       justify-content: space-between;
@@ -213,54 +175,7 @@
       text-align: end;
     }
 
-    .k-table--stack-640 td[data-label]::before {
-      content: attr(data-label);
-      flex: none;
-      color: var(--k-text-2);
-      font-size: var(--k-text-xs);
-      font-weight: 600;
-      text-align: start;
-    }
-  }
-
-  /* stack-below="768": under 768px each row is a card and each cell names its column (data-label). */
-  @media (max-width: 767.98px) {
-    .k-table--stack-768,
-    .k-table--stack-768 :is(tbody, tfoot, tr, th, td) {
-      display: block;
-    }
-
-    .k-table--stack-768 thead {
-      position: absolute;
-      inline-size: 1px;
-      block-size: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-    }
-
-    .k-table--stack-768 tr {
-      padding-block: var(--k-space-2);
-      border-block-end: 1px solid var(--k-line);
-    }
-
-    .k-table--stack-768 tbody tr:last-child {
-      border-block-end: 0;
-    }
-
-    .k-table--stack-768 :is(th, td) {
-      border-block-end: 0;
-      padding-block: var(--k-space-2);
-    }
-
-    .k-table--stack-768 td {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: var(--k-space-4);
-      text-align: end;
-    }
-
-    .k-table--stack-768 td[data-label]::before {
+    .k-table--stack td[data-label]::before {
       content: attr(data-label);
       flex: none;
       color: var(--k-text-2);

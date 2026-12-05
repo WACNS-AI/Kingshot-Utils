@@ -9,7 +9,7 @@ namespace Kingshot_Utils.TagHelpers;
 /// <c>&lt;k-table caption="Roster" sticky stack-below="640"&gt;</c> with plain <c>thead</c>/<c>tbody</c> rows inside writes an
 /// accessible table: a <c>caption</c> (required), <c>scope</c> on every head cell (<c>col</c> in the head, <c>row</c> elsewhere),
 /// and on a phone, below <c>stack-below</c> pixels, each row as a card whose cells carry their column's name
-/// (<c>data-label</c>, shown by the stylesheet). <c>stack-below</c> is 480, 640 (the default), 768, or 0 for never.
+/// (<c>data-label</c>, shown by the stylesheet). <c>stack-below</c> is 640 (the default) or 0 for never.
 /// <c>sticky</c> keeps the head in view while the page scrolls. The explicit table roles come from <see cref="KcTableTagHelper"/>,
 /// because stacked rows are <c>display: block</c> and Safari's VoiceOver forgets they were a table otherwise. A table nested
 /// inside is not supported; attributes written on the tag (id, class, aria-*) land on the <c>table</c>.
@@ -18,7 +18,7 @@ namespace Kingshot_Utils.TagHelpers;
 public sealed partial class KTableTagHelper : TagHelper
 {
     /// <summary>The stacking widths the stylesheet (40-table.css) has a rule for; 0 never stacks.</summary>
-    public static readonly int[] StackWidths = [0, 480, 640, 768];
+    public static readonly int[] StackWidths = [0, 640];
 
     [HtmlAttributeName("caption")]
     public string? Caption { get; set; }
@@ -45,7 +45,7 @@ public sealed partial class KTableTagHelper : TagHelper
         if (Sticky)
             classes.Add("k-table--sticky");
         if (StackBelow > 0)
-            classes.Add("k-table--stack-" + StackBelow);
+            classes.Add("k-table--stack");
         if (output.Attributes.TryGetAttribute("class", out var own) && own.Value?.ToString() is { Length: > 0 } extra)
             classes.Add(extra);
         output.Attributes.SetAttribute("class", string.Join(' ', classes));
@@ -64,7 +64,7 @@ public sealed partial class KTableTagHelper : TagHelper
         var labels = ColumnLabels(html);
         var inHead = false;
         var column = 0;
-        return Tag()
+        return KcTableTagHelper.Tag()
             .Replace(
                 html,
                 m =>
@@ -124,9 +124,6 @@ public sealed partial class KTableTagHelper : TagHelper
 
     private static int Span(string attributes) =>
         ColSpan().Match(attributes) is { Success: true } m && int.TryParse(m.Groups[1].Value, out var n) && n > 0 ? n : 1;
-
-    [GeneratedRegex(@"<(?<close>/)?(?<name>table|thead|tbody|tfoot|tr|th|td)(?<attrs>(?:\s[^>]*)?)>", RegexOptions.IgnoreCase)]
-    private static partial Regex Tag();
 
     [GeneratedRegex(@"<thead\b[^>]*>(?<body>.*?)</thead>", RegexOptions.IgnoreCase | RegexOptions.Singleline)]
     private static partial Regex Head();

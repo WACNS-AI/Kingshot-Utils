@@ -77,6 +77,8 @@ public sealed class KSortHeaderTagHelper : TagHelper
         var firstDescending = First is null ? Kind == "num" : First == "descending";
 
         var named = query[SortParam].FirstOrDefault();
+        if (string.IsNullOrWhiteSpace(named))
+            named = null; // an empty ?sort= says nothing
         var active = named is null ? IsDefault : string.Equals(named, By, StringComparison.OrdinalIgnoreCase);
         var descending = firstDescending;
         if (active)

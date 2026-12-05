@@ -35,7 +35,7 @@ public class DataComponentTests
         var html = await RenderTableAsync(new KTableTagHelper { Caption = "Alliance <roster>" }, Roster);
 
         Assert.StartsWith("<div class=\"k-table-wrap\"><table", html);
-        Assert.Contains("class=\"k-table k-table--stack-640\"", html);
+        Assert.Contains("class=\"k-table k-table--stack\"", html);
         Assert.Contains("<caption class=\"k-table-caption\">Alliance &lt;roster&gt;</caption>", html);
         Assert.Equal(3, Regex.Matches(html, "<th role=\"columnheader\" scope=\"col\"").Count);
         Assert.Contains("<th role=\"rowheader\" scope=\"row\">Ana</th>", html);
@@ -53,9 +53,9 @@ public class DataComponentTests
     [Fact]
     public async Task Table_options_become_classes()
     {
-        var sticky = await RenderTableAsync(new KTableTagHelper { Caption = "x", Sticky = true, StackBelow = 768 }, Roster);
+        var sticky = await RenderTableAsync(new KTableTagHelper { Caption = "x", Sticky = true, StackBelow = 640 }, Roster);
         Assert.Contains("k-table-wrap k-table-wrap--sticky", sticky);
-        Assert.Contains("k-table k-table--sticky k-table--stack-768", sticky);
+        Assert.Contains("k-table k-table--sticky k-table--stack", sticky);
 
         var never = await RenderTableAsync(new KTableTagHelper { Caption = "x", StackBelow = 0 }, Roster);
         Assert.DoesNotContain("k-table--stack", never);
@@ -281,11 +281,60 @@ public class DataComponentTests
     public void Every_stack_width_the_tag_helper_allows_has_a_css_rule()
     {
         var css = File.ReadAllText(Path.Combine(Features.SiteCssTests.RepoRoot(), "Kingshot-Utils", "wwwroot", "css", "app.css"));
-        foreach (var width in KTableTagHelper.StackWidths.Where(w => w > 0))
-            Assert.Contains($".k-table--stack-{width}", css);
+        // One stacking rule set, at the one width the tag helper allows besides "never".
+        Assert.Equal([0, 640], KTableTagHelper.StackWidths);
+        Assert.Contains("@media (max-width: 639.98px)", css);
+        Assert.Contains(".k-table--stack", css);
         foreach (var selector in new[] { ".k-table", ".k-pager", ".k-tabs", ".k-sheet", ".k-chart", ".k-fold" })
             Assert.Contains(selector, css);
     }
+
+    [Fact]
+    public void Pager_control_edge_is_the_strong_line()
+    {
+        var css = File.ReadAllText(Path.Combine(SourceDir, "41-pager.css"));
+        var rule = Regex.Match(css, @"\.k-pager-link \{(?<body>[^}]*)\}").Groups["body"].Value;
+        Assert.Contains("border: 1px solid var(--k-line-strong)", rule);
+    }
+
+    [Fact]
+    public void Stacked_table_keeps_the_sort_heads_reachable_and_hides_no_focusable_control()
+    {
+        var css = File.ReadAllText(Path.Combine(SourceDir, "40-table.css"));
+        var stacked = css[css.IndexOf("@media (max-width: 639.98px)", StringComparison.Ordinal)..];
+        // The head becomes a visible bar of the sortable heads; only heads without a sort control are removed.
+        Assert.Contains(".k-table--stack thead th:not([aria-sort])", stacked);
+        Assert.DoesNotContain("clip", stacked);
+        Assert.DoesNotContain("position: absolute", stacked);
+        Assert.DoesNotContain("visibility: hidden", stacked);
+        var hidden = Regex.Matches(stacked, @"([^{}]+)\{[^}]*display: none");
+        Assert.Single(hidden);
+        Assert.Contains(":not([aria-sort])", hidden[0].Groups[1].Value);
+    }
+
+    [Fact]
+    public async Task Sort_header_treats_an_empty_sort_as_absent()
+    {
+        var html = await RenderSortAsync(new KSortHeaderTagHelper { By = "power", Kind = "num", IsDefault = true }, "?sort=");
+        Assert.Contains("aria-sort=\"descending\"", html);
+    }
+
+    [Fact]
+    public async Task Pager_disabled_edge_is_a_disabled_link()
+    {
+        using var site = new SiteFactory();
+        var html = await RenderAsync(site, "K/_Pager", new PagerVm(1, 4, 100), "");
+        Assert.Contains("<span role=\"link\" class=\"k-pager-link k-pager-edge k-pager-flip is-disabled\" aria-disabled=\"true\"", html);
+    }
+
+    [Fact]
+    public void Active_tab_underline_is_not_clipped_by_the_scrolling_list()
+    {
+        var css = File.ReadAllText(Path.Combine(SourceDir, "42-tabs.css"));
+        Assert.DoesNotContain("inset-block-end: -", css);
+    }
+
+    private static string SourceDir => Path.Combine(Features.SiteCssTests.RepoRoot(), "Kingshot-Utils", "wwwroot", "css", "v2", "app");
 
     // ---- helpers ----
 

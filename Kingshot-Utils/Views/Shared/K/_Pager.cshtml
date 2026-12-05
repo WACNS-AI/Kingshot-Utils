@@ -15,7 +15,7 @@
         var builder = new Microsoft.AspNetCore.Html.HtmlContentBuilder();
         if (href is null)
         {
-            builder.AppendHtml("<span class=\"k-pager-link k-pager-edge k-pager-flip is-disabled\" aria-disabled=\"true\" dir=\"ltr\" aria-label=\"")
+            builder.AppendHtml("<span role=\"link\" class=\"k-pager-link k-pager-edge k-pager-flip is-disabled\" aria-disabled=\"true\" dir=\"ltr\" aria-label=\"")
                 .Append(label)
                 .AppendHtml("\">")
                 .Append(glyph)
