@@ -1,0 +1,84 @@
+/* Large titles that tuck away: a page's display title shrinks into a slim glass pill under the top bar over the first ~120px of
+   scroll. Without scroll-driven animations (or with reduced motion) nothing animates: the title scrolls away as ordinary content and
+   the pill is simply always there. The pill is a decorative copy of the h1 (aria-hidden), so there is still exactly one heading. */
+@layer k-components {
+  :root {
+    --k-title-bar-h: 2rem;
+    --k-title-tuck: 120px;
+  }
+
+  .k-title-bar {
+    position: fixed;
+    inset-block-start: calc(var(--k-topbar-h) + var(--k-space-2));
+    inset-inline: 0;
+    z-index: calc(var(--k-z-nav) - 1);
+    box-sizing: border-box;
+    inline-size: fit-content;
+    max-inline-size: calc(100% - var(--k-space-6));
+    block-size: var(--k-title-bar-h);
+    margin-inline: auto;
+    padding-inline: var(--k-space-4);
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-radius-pill);
+    background: var(--k-surface);
+    color: var(--k-text);
+    font-size: var(--k-text-sm);
+    font-weight: 600;
+    pointer-events: none;
+  }
+
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .k-title-bar {
+      background: var(--k-surface-glass);
+      -webkit-backdrop-filter: saturate(160%) blur(var(--k-blur));
+      backdrop-filter: saturate(160%) blur(var(--k-blur));
+    }
+  }
+
+  .k-title-bar-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Fallback and reduced motion: the pill is always shown, so the header leaves room for it at the top of the page. */
+  .k-page-header--tuck {
+    padding-block-start: calc(var(--k-title-bar-h) + var(--k-space-2));
+  }
+
+  @keyframes k-title-tuck-out {
+    to {
+      opacity: 0;
+      transform: translateY(calc(var(--k-space-2) * -1)) scale(0.92);
+    }
+  }
+
+  @keyframes k-title-tuck-in {
+    from {
+      opacity: 0;
+      transform: translateY(calc(var(--k-space-2) * -1));
+    }
+  }
+
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .k-page-header--tuck {
+        padding-block-start: 0;
+      }
+
+      .k-page-header--tuck .k-page-title {
+        animation: k-title-tuck-out linear both;
+        animation-timeline: scroll(root block);
+        animation-range: 0 var(--k-title-tuck);
+      }
+
+      .k-page-header--tuck .k-title-bar {
+        animation: k-title-tuck-in linear both;
+        animation-timeline: scroll(root block);
+        animation-range: calc(var(--k-title-tuck) * 0.4) var(--k-title-tuck);
+      }
+    }
+  }
+}
