@@ -1,9 +1,14 @@
 @using System.Globalization
+@using Kingshot_Utils.Admin
+@using Kingshot_Utils.Components
 @using Kingshot_Utils.Features.Accounts
 @using Kingshot_Utils.Features.AdminMembers
+@using Microsoft.AspNetCore.Html
 @model AdminClaimsPageModel
 @{
     ViewData["Title"] = L["Admin.Claims.Title"].Value;
+    if (Model.Done is { } doneCode)
+        ViewData[AdminShellKeys.Done] = (doneCode, $"Admin.Claims.Done.{doneCode}");
     var inv = CultureInfo.InvariantCulture;
     var f = Model.Form;
     string Iso(DateTime d) => d.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", inv);
@@ -17,7 +22,7 @@
         var (min, max) = ClaimSettingsForm.Ranges[name];
         return string.Format(inv, L["Admin.Claims.Set.RangeError"].Value, min, max);
     }
-    // The five numbers of the settings form: field name, label, optional help.
+    // The numbers of the settings form: field name, label, optional help.
     var numbers = new (string Name, string Label, string? Help)[]
     {
         (nameof(ClaimSettingsForm.ClaimScreenshotMaxKb), "Admin.Claims.Set.MaxKb", null),
@@ -25,135 +30,22 @@
         (nameof(ClaimSettingsForm.ClaimScreenshotKeepDays), "Admin.Claims.Set.KeepDays", "Admin.Claims.Set.KeepDaysHelp"),
         (nameof(ClaimSettingsForm.ClaimNoticeDays), "Admin.Claims.Set.NoticeDays", null),
     };
-    var emptyOpen = new EmptyStateVm(L["Admin.Claims.OpenEmpty"].Value) { Icon = EmptyIcon.Inbox };
-    var emptyDecided = new EmptyStateVm(L["Admin.Claims.DecidedEmpty"].Value) { Icon = EmptyIcon.Inbox };
-}
 
-<div class="admin">
-<partial name="_AdminNav" model="@("claims")" />
-
-@if (Model.Done is { } done)
-{
-    <div class="notice notice--info admin-flash" role="status" data-admin-done="@done">
-        <span class="notice-swatch" aria-hidden="true"></span>
-        <p class="notice-text">@L[$"Admin.Claims.Done.{done}"]</p>
-    </div>
-}
-
-<div class="admin-panes">
-    @if (Model.Error is { } error)
-    {
-        <div class="notice notice--error admin-flash" role="alert" data-admin-error="@error">
-            <span class="notice-swatch" aria-hidden="true"></span>
-            <p class="notice-text">@L[$"Admin.Claims.Error.{error}"]</p>
-        </div>
-    }
-    @if (Model.Errors.Count > 0)
-    {
-        <div class="notice notice--error admin-flash" role="alert" data-admin-errors="@string.Join(' ', Model.Errors)">
-            <span class="notice-swatch" aria-hidden="true"></span>
-            <p class="notice-text">@L["Admin.Usage.Invalid"]</p>
-        </div>
-    }
-
-    <section class="kc-panel" aria-labelledby="claims-open">
-        <header class="kc-panel-head">
-            <h2 class="kc-panel-title" id="claims-open">@L["Admin.Claims.Open"]</h2>
-            <span class="kc-chip @(Model.Open.Count > 0 ? "" : "kc-chip--mute")">@Model.Open.Count.ToString(CultureInfo.CurrentCulture)</span>
-        </header>
-        <p class="kc-panel-lede">@L["Admin.Claims.Help"]</p>
-        @if (Model.Open.Count == 0)
-        {
-            <div data-claims-empty>
-                <partial name="Kc/_EmptyState" model="emptyOpen" />
-            </div>
-        }
-        else
-        {
-            <div class="kc-items">
-                @foreach (var c in Model.Open)
-                {
-                    var id = c.Id.ToString(inv);
-                    <article class="kc-item" data-claim="@id">
-                        <dl class="kc-facts">
-                            <dt>@L["Admin.Claims.GovernorId"]</dt>
-                            <dd dir="ltr"><a href="/players/@c.GovernorId"><code>@c.GovernorId</code></a></dd>
-                            <dt>@L["Admin.Claims.Code"]</dt>
-                            <dd dir="ltr"><strong class="acct-claim-code" data-claim-code>@c.Code</strong></dd>
-                            <dt>@L["Admin.Claims.Claimant"]</dt>
-                            <dd dir="auto">@c.ClaimantName <span class="kc-mute">#@c.ClaimantUserId.ToString(inv)</span></dd>
-                            <dt>@L["Admin.Claims.Holder"]</dt>
-                            <dd dir="auto">
-                                @if (c.HolderUserId is { } holder)
-                                {
-                                    @c.HolderName <span class="kc-mute">#@holder.ToString(inv)</span>
-                                }
-                                else
-                                {
-                                    <span class="kc-mute">—</span>
-                                }
-                            </dd>
-                            <dt>@L["Admin.Claims.Filed"]</dt>
-                            <dd class="kc-mute"><time datetime="@Iso(c.CreatedUtc)" data-local="both">@Plain(c.CreatedUtc)</time></dd>
-                            @if (c.Note is { } note)
-                            {
-                                <dt>@L["Admin.Claims.Note"]</dt>
-                                <dd dir="auto">@note</dd>
-                            }
-                        </dl>
-                        @if (c.HasScreenshot)
-                        {
-                            <a class="kc-claim-shot-link" href="/admin/claims/@id/screenshot" target="_blank" rel="noopener">
-                                <img class="claim-shot" src="/admin/claims/@id/screenshot" alt="@L["Admin.Claims.ScreenshotAlt", c.GovernorId]" loading="lazy" />
-                            </a>
-                        }
-                        <div class="kc-stack">
-                            <p class="kc-panel-lede">@L["Admin.Claims.Check"]</p>
-                            <ul class="kc-claim-steps">
-                                <li>@L["Admin.Claims.Check.Id", c.GovernorId]</li>
-                                <li>@L["Admin.Claims.Check.Own"]</li>
-                                <li>@L["Admin.Claims.Check.Code", c.Code, c.GovernorId]</li>
-                            </ul>
-                        </div>
-                        <div class="kc-actions">
-                            <form method="post" action="/admin/claims/@id/approve">
-                                @Html.AntiForgeryToken()
-                                <input type="hidden" name="note" value="" />
-                                <button type="submit" kc-button="primary" data-claim-approve>@L["Admin.Claims.Approve"]</button>
-                            </form>
-                            <kc-confirm trigger="@L["Admin.Claims.Reject"].Value" question="@L["Admin.Claims.RejectConfirm"].Value">
-                                <form method="post" action="/admin/claims/@id/reject" class="kc-stack">
-                                    @Html.AntiForgeryToken()
-                                    <kc-field label="@L["Admin.Claims.RejectNote"].Value">
-                                        <input id="reject-@id" name="note" type="text" dir="auto" maxlength="@GovernorClaimStore.MaxNoteLength" />
-                                    </kc-field>
-                                    <button type="submit" kc-button="danger" data-claim-reject>@L["Admin.Claims.Reject"]</button>
-                                </form>
-                            </kc-confirm>
-                        </div>
-                    </article>
-                }
-            </div>
-        }
-    </section>
-
-    <details class="kc-panel kc-fold" id="claims-decided" open="@ListFolds.IsOpen(Model.Decided.Count, foldAt)" data-decided-fold>
-        <partial name="Kc/_FoldHeading" model='(L["Admin.Claims.Decided"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.Claims.DecidedHint"].Value, Model.Decided.Count.ToString("N0", CultureInfo.CurrentCulture)), 2)' />
-        <div class="kc-fold-body">
-        @if (Model.Decided.Count == 0)
-        {
-            <partial name="Kc/_EmptyState" model="emptyDecided" />
-        }
-        else
-        {
-            <div class="kc-table-wrap" role="region" aria-label="@L["Admin.Claims.Decided"]" tabindex="0">
-                <table class="kc-table">
+    Func<object?, IHtmlContent> decidedBody =
+        @<div>
+            @if (Model.Decided.Count == 0)
+            {
+                <partial name="K/_Empty" model='new KEmptyVm(L["Admin.Claims.DecidedEmpty"].Value, null, null, null)' />
+            }
+            else
+            {
+                <k-table caption="@L["Admin.Claims.Decided"].Value">
                     <thead>
                     <tr>
-                        <th scope="col">@L["Admin.Claims.GovernorId"]</th>
-                        <th scope="col">@L["Admin.Claims.Claimant"]</th>
-                        <th scope="col">@L["Admin.Claims.Outcome"]</th>
-                        <th scope="col">@L["Admin.Claims.DecidedAt"]</th>
+                        <th>@L["Admin.Claims.GovernorId"]</th>
+                        <th>@L["Admin.Claims.Claimant"]</th>
+                        <th>@L["Admin.Claims.Outcome"]</th>
+                        <th>@L["Admin.Claims.DecidedAt"]</th>
                     </tr>
                     </thead>
                     <tbody>
@@ -161,16 +53,16 @@
                     {
                         var status = c.Status.ToString().ToLowerInvariant();
                         <tr data-claim-decided="@c.Id.ToString(inv)" data-claim-status="@status">
-                            <th scope="row" dir="ltr" data-label="@L["Admin.Claims.GovernorId"]"><code>@c.GovernorId</code></th>
-                            <td dir="auto" data-label="@L["Admin.Claims.Claimant"]">@c.ClaimantName</td>
-                            <td data-label="@L["Admin.Claims.Outcome"]">
-                                <span class="kc-chip @(status == "approved" ? "kc-chip--win" : "kc-chip--mute")">@L[$"Account.Claims.Status.{status}"]</span>
+                            <th dir="ltr"><code>@c.GovernorId</code></th>
+                            <td dir="auto">@c.ClaimantName</td>
+                            <td>
+                                <span class="k-badge @(status == "approved" ? "k-badge--win" : "")">@L[$"Account.Claims.Status.{status}"]</span>
                                 @if (c.DecisionNote is { } why)
                                 {
-                                    <span class="kc-mute" dir="auto">· @why</span>
+                                    <span class="k-mem-mute" dir="auto">· @why</span>
                                 }
                             </td>
-                            <td class="kc-mute" data-label="@L["Admin.Claims.DecidedAt"]">
+                            <td class="k-mem-mute">
                                 @if (c.DecidedUtc is { } at)
                                 {
                                     <time datetime="@Iso(at)" data-local="both">@Plain(at)</time>
@@ -179,35 +71,129 @@
                         </tr>
                     }
                     </tbody>
-                </table>
-            </div>
-        }
-        </div>
-    </details>
-
-    <section class="kc-panel" aria-labelledby="claims-settings">
-        <header class="kc-panel-head">
-            <h2 class="kc-panel-title" id="claims-settings">@L["Admin.Claims.Settings"]</h2>
-        </header>
-        <form method="post" action="/admin/claims/settings" class="kc-form" data-claim-settings>
-            @Html.AntiForgeryToken()
-            <div class="kc-form-wide">
-                <kc-check kind="switch" id="c-enabled" name="ClaimsEnabled" value="true" checked="@f.ClaimsEnabled" label="@L["Admin.Claims.Set.Enabled"].Value" />
-            </div>
-            <kc-field label="@L["Admin.Claims.Set.Contact"].Value" hint="@L["Admin.Claims.Set.ContactHelp"].Value" error="@(Bad(nameof(ClaimSettingsForm.ClaimContactGovernorId)) ? L["Admin.Claims.Set.ContactError"].Value : null)">
-                <input id="c-contact" name="ClaimContactGovernorId" type="text" inputmode="numeric" dir="ltr" maxlength="20" value="@f.ClaimContactGovernorId" />
-            </kc-field>
-            @foreach (var (name, labelKey, helpKey) in numbers)
-            {
-                var (min, max) = ClaimSettingsForm.Ranges[name];
-                <kc-field label="@L[labelKey].Value" hint="@(helpKey is null ? null : L[helpKey].Value)" error="@RangeError(name)">
-                    <input id="c-@name" name="@name" type="number" inputmode="numeric" dir="ltr" min="@min" max="@max" required value="@f.Value(name)?.ToString(inv)" />
-                </kc-field>
+                </k-table>
             }
-            <div class="admin-actionbar kc-form-wide">
-                <button type="submit" kc-button="primary">@L["Admin.Settings.Save"]</button>
-            </div>
-        </form>
-    </section>
+        </div>;
+}
+
+<div class="k-mem">
+<partial name="K/_PageHeader" model='new KPageHeaderVm(L["Admin.Claims.Title"].Value, L["Admin.Claims.Help"].Value)' />
+
+@if (Model.Error is { } error)
+{
+    <div data-admin-error="@error"><partial name="K/_Notice" model='new KNoticeVm("error", L[$"Admin.Claims.Error.{error}"].Value, null)' /></div>
+}
+@if (Model.Errors.Count > 0)
+{
+    <div data-admin-errors="@string.Join(' ', Model.Errors)"><partial name="K/_Notice" model='new KNoticeVm("error", L["Admin.Usage.Invalid"].Value, null)' /></div>
+}
+
+<section class="k-mem-stack" aria-labelledby="claims-open">
+    <header class="k-mem-head">
+        <h2 class="k-mem-title" id="claims-open">@L["Admin.Claims.Open"]</h2>
+        <span class="k-badge @(Model.Open.Count > 0 ? "k-badge--info" : "")">@Model.Open.Count.ToString(CultureInfo.CurrentCulture)</span>
+    </header>
+    @if (Model.Open.Count == 0)
+    {
+        <div data-claims-empty>
+            <partial name="K/_Empty" model='new KEmptyVm(L["Admin.Claims.OpenEmpty"].Value, null, null, null)' />
+        </div>
+    }
+    else
+    {
+        <div class="k-mem-items">
+            @foreach (var c in Model.Open)
+            {
+                var id = c.Id.ToString(inv);
+                <article class="k-card k-mem-item" data-claim="@id">
+                    <dl class="k-mem-facts">
+                        <dt>@L["Admin.Claims.GovernorId"]</dt>
+                        <dd dir="ltr"><a href="/players/@c.GovernorId"><code>@c.GovernorId</code></a></dd>
+                        <dt>@L["Admin.Claims.Code"]</dt>
+                        <dd dir="ltr"><strong class="k-mem-code" data-claim-code>@c.Code</strong></dd>
+                        <dt>@L["Admin.Claims.Claimant"]</dt>
+                        <dd dir="auto">@c.ClaimantName <span class="k-mem-mute">#@c.ClaimantUserId.ToString(inv)</span></dd>
+                        <dt>@L["Admin.Claims.Holder"]</dt>
+                        <dd dir="auto">
+                            @if (c.HolderUserId is { } holder)
+                            {
+                                @c.HolderName <span class="k-mem-mute">#@holder.ToString(inv)</span>
+                            }
+                            else
+                            {
+                                <span class="k-mem-mute">—</span>
+                            }
+                        </dd>
+                        <dt>@L["Admin.Claims.Filed"]</dt>
+                        <dd class="k-mem-mute"><time datetime="@Iso(c.CreatedUtc)" data-local="both">@Plain(c.CreatedUtc)</time></dd>
+                        @if (c.Note is { } note)
+                        {
+                            <dt>@L["Admin.Claims.Note"]</dt>
+                            <dd dir="auto">@note</dd>
+                        }
+                    </dl>
+                    @if (c.HasScreenshot)
+                    {
+                        <a class="k-mem-shot" href="/admin/claims/@id/screenshot" target="_blank" rel="noopener">
+                            <img src="/admin/claims/@id/screenshot" alt="@L["Admin.Claims.ScreenshotAlt", c.GovernorId]" loading="lazy" />
+                        </a>
+                    }
+                    <div class="k-mem-stack">
+                        <p class="k-mem-lede">@L["Admin.Claims.Check"]</p>
+                        <ul class="k-mem-steps">
+                            <li>@L["Admin.Claims.Check.Id", c.GovernorId]</li>
+                            <li>@L["Admin.Claims.Check.Own"]</li>
+                            <li>@L["Admin.Claims.Check.Code", c.Code, c.GovernorId]</li>
+                        </ul>
+                    </div>
+                    <div class="k-mem-actions">
+                        <form method="post" action="/admin/claims/@id/approve">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="note" value="" />
+                            <k-button type="submit" data-claim-approve>@L["Admin.Claims.Approve"]</k-button>
+                        </form>
+                        <k-confirm trigger="@L["Admin.Claims.Reject"].Value" question="@L["Admin.Claims.RejectConfirm"].Value">
+                            <form method="post" action="/admin/claims/@id/reject" class="k-mem-stack">
+                                @Html.AntiForgeryToken()
+                                <k-field label="@L["Admin.Claims.RejectNote"].Value">
+                                    <input id="reject-@id" name="note" type="text" dir="auto" maxlength="@GovernorClaimStore.MaxNoteLength" />
+                                </k-field>
+                                <k-button type="submit" kind="glass" class="k-danger" data-claim-reject>@L["Admin.Claims.Reject"]</k-button>
+                            </form>
+                        </k-confirm>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</section>
+
+<div data-decided-fold>
+    <partial name="K/_Fold" model='KFoldVm.Folded("claims-decided", L["Admin.Claims.Decided"].Value, Model.Decided.Count, foldAt, decidedBody(null), hint: string.Format(CultureInfo.CurrentCulture, L["Admin.Claims.DecidedHint"].Value, Model.Decided.Count.ToString("N0", CultureInfo.CurrentCulture)), headingLevel: 2)' />
 </div>
+
+<section class="k-card k-mem-sec" aria-labelledby="claims-settings">
+    <header class="k-mem-head">
+        <h2 class="k-mem-title" id="claims-settings">@L["Admin.Claims.Settings"]</h2>
+    </header>
+    <form method="post" action="/admin/claims/settings" class="k-mem-form" data-claim-settings>
+        @Html.AntiForgeryToken()
+        <div class="k-mem-wide">
+            <k-check type="switch" id="c-enabled" name="ClaimsEnabled" value="true" checked="@f.ClaimsEnabled" label="@L["Admin.Claims.Set.Enabled"].Value" />
+        </div>
+        <k-field label="@L["Admin.Claims.Set.Contact"].Value" hint="@L["Admin.Claims.Set.ContactHelp"].Value" error="@(Bad(nameof(ClaimSettingsForm.ClaimContactGovernorId)) ? L["Admin.Claims.Set.ContactError"].Value : null)">
+            <input id="c-contact" name="ClaimContactGovernorId" type="text" inputmode="numeric" dir="ltr" maxlength="20" value="@f.ClaimContactGovernorId" />
+        </k-field>
+        @foreach (var (name, labelKey, helpKey) in numbers)
+        {
+            var (min, max) = ClaimSettingsForm.Ranges[name];
+            <k-field label="@L[labelKey].Value" hint="@(helpKey is null ? null : L[helpKey].Value)" error="@RangeError(name)">
+                <input id="c-@name" name="@name" type="number" inputmode="numeric" dir="ltr" min="@min" max="@max" required value="@f.Value(name)?.ToString(inv)" />
+            </k-field>
+        }
+        <div class="k-mem-actions k-mem-wide">
+            <k-button type="submit">@L["Admin.Settings.Save"]</k-button>
+        </div>
+    </form>
+</section>
 </div>

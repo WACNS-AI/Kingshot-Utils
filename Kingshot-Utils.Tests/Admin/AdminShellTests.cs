@@ -19,7 +19,7 @@ public sealed class AdminShellFixture : IDisposable
 public class AdminShellTests : IClassFixture<AdminShellFixture>
 {
     private const string ArabicCookie = "c%3Dar%7Cuic%3Dar";
-    private static readonly Regex DetailsKcFold = new("<details id=\"[^\"]*\" class=\"k-fold|<details class=\"k-fold");
+    private static readonly Regex DetailsKcFold = new("<details class=\"k-fold\"");
 
     private readonly AdminShellFixture _fixture;
 
@@ -56,19 +56,45 @@ public class AdminShellTests : IClassFixture<AdminShellFixture>
         var html = await res.Content.ReadAsStringAsync();
 
         Assert.Equal(System.Net.HttpStatusCode.OK, res.StatusCode);
-        // The owner pages move to the v2 shell one area at a time; a page not moved yet still sits in the old one.
-        if (html.Contains("<header class=\"k-adm-top\">", StringComparison.Ordinal))
+        // Pages already on the v2 owner shell (_AdminLayout) carry its k-adm frame; the rest still carry the old chrome.
+        if (html.Contains("class=\"k-body k-adm\"", StringComparison.Ordinal))
         {
+            Assert.Contains("class=\"k-adm-frame", html);
+            Assert.Contains("<header class=\"k-adm-top\">", html);
             Assert.Contains("class=\"k-adm-side\"", html);
             Assert.Contains("class=\"k-adm-nav\"", html);
             Assert.Contains("<main id=\"main\" class=\"k-adm-main", html);
+            Assert.Contains("data-admin-where", html);
             return;
         }
+
         Assert.Contains("class=\"admin-side\"", html);
         Assert.Contains("class=\"admin-rail\"", html);
         Assert.Contains("class=\"admin-sheet\"", html);
         Assert.Contains("<header class=\"admin-top\">", html);
         Assert.Contains("data-admin-title", html);
+    }
+
+    public static TheoryData<string> V2OwnerPages() =>
+        new()
+        {
+            "/admin", "/admin/status", "/admin/settings", "/admin/controls", "/admin/password", "/admin/traffic",
+            "/admin/blocking", "/admin/audit", "/admin/errors", "/admin/logs", "/admin/site-log",
+        };
+
+    [Theory]
+    [MemberData(nameof(V2OwnerPages))]
+    public async Task The_site_and_security_pages_sit_in_the_v2_shell(string href)
+    {
+        var owner = await AdminSession.SignedInAsync(_fixture.Factory);
+
+        var html = await (await owner.GetAsync(href)).Content.ReadAsStringAsync();
+
+        Assert.Contains("class=\"k-body k-adm\"", html);
+        Assert.Contains("class=\"k-adm-frame", html);
+        Assert.Contains("<header class=\"k-adm-top\">", html);
+        Assert.Contains("class=\"k-adm-nav\"", html);
+        Assert.DoesNotContain("class=\"admin-rail\"", html);
     }
 
     [Fact]
@@ -123,14 +149,14 @@ public class AdminShellTests : IClassFixture<AdminShellFixture>
     }
 
     [Fact]
-    public async Task Settings_folds_use_the_kc_fold_markup()
+    public async Task Settings_folds_use_the_k_fold_markup()
     {
         var owner = await AdminSession.SignedInAsync(_fixture.Factory);
 
         var html = await (await owner.GetAsync("/admin/settings")).Content.ReadAsStringAsync();
 
         Assert.True(DetailsKcFold.Matches(html).Count >= 5, "settings folds should carry k-fold");
-        Assert.DoesNotMatch("<details class=\"[^\"]*kc-fold", html);
+        Assert.DoesNotMatch("<details[^>]*class=\"[^\"]*kc-fold", html);
     }
 
     [Fact]
