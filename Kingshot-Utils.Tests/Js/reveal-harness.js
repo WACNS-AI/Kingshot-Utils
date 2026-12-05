@@ -110,6 +110,12 @@ switch (scenario) {
     out.armed = at['data-reveal-state']; out.pathLengths = [l1.attrs.pathLength, l2.attrs.pathLength];
     observers[0].cb([{ isIntersecting: true, intersectionRatio: 1, intersectionRect: { height: 40 }, target: wrap }]); out.running = at['data-reveal-state']; break;
   }
+  case 'ratio': {
+    const r = run({ text: '1,234', top: 5000 });
+    const cb = (ratio, h) => r.io.cb([{ isIntersecting: true, intersectionRatio: ratio, intersectionRect: { height: h }, target: r.el }]);
+    cb(0.05, 2); out.afterLow = { text: r.text(), watched: r.io.watched.length, frames: r.writes.length };
+    cb(0.35, 14); out.afterHigh = { watched: r.io.watched.length }; r.play(); out.final = r.text(); out.writes = r.writes.length; break;
+  }
   case 'duration': { out.ms = ['600ms', '0.3s', '2000ms', '300ms'].map(m => { const r = run({ text: '1,234', top: 5000, ms: m }); r.intersect(); return r.play(); }); break; }
   default: throw new Error('unknown scenario ' + scenario);
 }
