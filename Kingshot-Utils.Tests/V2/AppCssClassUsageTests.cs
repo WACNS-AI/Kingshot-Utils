@@ -19,6 +19,10 @@ public class AppCssClassUsageTests
         (@"k-sort-(?:icon|up|down)", "{prefix}-sort-icon", "SortHeaderRules.Icon"),
         // K/_Notice.cshtml: k-notice--@kind (info, warn, error, success).
         (@"k-notice--(?:info|warn|error|success)", "k-notice--@kind", "the K/_Notice kind"),
+        // Kvk/_Matchup.cshtml: k-kvk-day--@outcome, a KvkDayOutcome in lower case.
+        (@"k-kvk-day--\w+", "k-kvk-day--@outcome", "KvkDayOutcome"),
+        // Kvk/_Matchup.cshtml: k-kvk-verdict-lead--@(ahead, behind or level).
+        (@"k-kvk-verdict-lead--\w+", "k-kvk-verdict-lead--@", "the matchup lead sign"),
     ];
 
     private static readonly Regex ClassInSelector = new(@"\.(-?[A-Za-z_][\w-]*)", RegexOptions.Compiled);

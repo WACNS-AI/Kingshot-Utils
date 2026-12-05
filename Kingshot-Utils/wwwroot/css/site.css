@@ -4005,12 +4005,6 @@ summary.kc-btn::-webkit-details-marker {
   color: var(--ks-on-gold);
 }
 
-.kc-tile-icon--gold {
-  --kc-cat-top: var(--ks-cat-gold-top);
-  --kc-cat-bottom: var(--ks-cat-gold-bottom);
-  --kc-cat-edge: var(--ks-cat-gold-edge);
-}
-
 .kc-tile-icon--ember {
   --kc-cat-top: var(--ks-cat-ember-top);
   --kc-cat-bottom: var(--ks-cat-ember-bottom);
@@ -4021,12 +4015,6 @@ summary.kc-btn::-webkit-details-marker {
   --kc-cat-top: var(--ks-cat-sage-top);
   --kc-cat-bottom: var(--ks-cat-sage-bottom);
   --kc-cat-edge: var(--ks-cat-sage-edge);
-}
-
-.kc-tile-icon--crimson {
-  --kc-cat-top: var(--ks-cat-crimson-top);
-  --kc-cat-bottom: var(--ks-cat-crimson-bottom);
-  --kc-cat-edge: var(--ks-cat-crimson-edge);
 }
 
 .kc-tile-icon--teal {
