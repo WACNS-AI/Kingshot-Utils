@@ -18,10 +18,6 @@
 
 .profile-avatar-link { flex: none; display: block; line-height: 0; border-radius: var(--ks-radius); }
 
-.sc-fold {
-  margin-bottom: 12px;
-}
-
 .sc-count {
   margin-block: 0 8px;
 }
@@ -103,40 +99,6 @@
 
 .sc-cross {
   margin-block: 12px 0;
-}
-
-.sc-home {
-  margin: 8px 0 0;
-}
-
-.sc-row-tile {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  inline-size: 44px;
-  block-size: 44px;
-}
-
-.sc-row-banner {
-  inline-size: 44px;
-  block-size: 44px;
-  object-fit: cover;
-  border-radius: var(--ks-radius);
-}
-
-.sc-row-sub {
-  overflow-wrap: anywhere;
-  font-size: var(--ks-text-xs);
-  color: var(--ks-text-mute);
-}
-
-.sc-row-rank {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-inline-size: 44px;
-  min-block-size: 44px;
-  color: var(--ks-text);
 }
 
 .sc-watch,
@@ -315,12 +277,6 @@
 
 .sc-note {
   margin-block-start: 10px;
-}
-
-.sc-board-picker {
-  display: grid;
-  max-inline-size: 34rem;
-  margin-block: var(--ks-space-4);
 }
 
 /* While a refresh runs the stats show as a placeholder, as the old strip did */
@@ -644,63 +600,6 @@ main[aria-busy="true"] .sc-stats::before {
 }
 
 /* Kingdom page: power concentration, board links, facts */
-.sc-conc {
-  display: grid;
-  gap: 14px;
-}
-
-.sc-conc-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "label value" "bar bar";
-  align-items: baseline;
-  gap: 6px 12px;
-}
-
-.sc-conc-label {
-  grid-area: label;
-  font-weight: 500;
-}
-
-.sc-conc-row .fill {
-  grid-area: bar;
-}
-
-.sc-conc-value {
-  grid-area: value;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.sc-board-links {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.sc-board-link {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  min-block-size: 44px;
-  padding: 10px 14px;
-  border: 1px solid var(--ks-line);
-  border-radius: var(--ks-radius);
-  background: var(--ks-panel);
-}
-
-.sc-board-name {
-  font-weight: 500;
-}
-
-.sc-board-total {
-  color: var(--ks-text-mute);
-  font-variant-numeric: tabular-nums;
-}
-
 .sc-member-name--removed {
   color: var(--ks-text-mute);
   font-weight: 400;
@@ -775,44 +674,11 @@ main[aria-busy="true"] .sc-stats::before {
     grid-template-columns: 1fr 1fr;
   }
 
-  .sc-board-picker {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
-    gap: 0 var(--ks-space-3);
-  }
-
-  .sc-board-picker .kc-field {
-    margin-block-end: 0;
-  }
-
-  .sc-board-picker .sc-lookup-go {
-    min-inline-size: 0;
-  }
-
-  .sc-conc-row {
-    grid-template-columns: 11rem minmax(0, 1fr) 4.5rem;
-    grid-template-areas: "label bar value";
-    align-items: center;
-  }
-
-  .sc-conc-value {
-    text-align: end;
-  }
-
-  .sc-board-links {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 @media (min-width: 640px) {
   .sc-compare-table tbody th {
     min-inline-size: 9rem;
-  }
-}
-
-@media (min-width: 992px) {
-  .sc-board-links {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
