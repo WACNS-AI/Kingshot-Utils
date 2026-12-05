@@ -225,13 +225,6 @@ public class AllianceColourTests
     }
 
     [Fact]
-    public void CssClass_names_the_series_class()
-    {
-        Assert.Equal("ally-c3", AllianceColour.CssClass(3));
-        Assert.Equal("ally-c1", AllianceColour.CssClass(AllianceColour.Count + 1)); // out of range wraps
-    }
-
-    [Fact]
     public void Every_series_token_is_defined_and_none_is_a_state_colour()
     {
         // Weld means stale and milestone, madder loss, sage win (the Fixed State Rule); an alliance drawn in weld
@@ -241,15 +234,14 @@ public class AllianceColourTests
         while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "Kingshot-Utils.slnx")))
             dir = dir.Parent;
         Assert.NotNull(dir);
-        var css = File.ReadAllText(Path.Combine(dir.FullName, "Kingshot-Utils", "wwwroot", "css", "site.css"));
+        var css = File.ReadAllText(Path.Combine(dir.FullName, "Kingshot-Utils", "wwwroot", "css", "app.css"));
 
         for (var n = 1; n <= AllianceColour.Count; n++)
         {
-            var token = System.Text.RegularExpressions.Regex.Match(css, $@"--ks-series-{n}:\s*([^;]+);");
-            Assert.True(token.Success, $"--ks-series-{n} is missing");
+            var token = System.Text.RegularExpressions.Regex.Match(css, $@"--k-series-{n}:\s*([^;]+);");
+            Assert.True(token.Success, $"--k-series-{n} is missing");
             Assert.DoesNotContain("weld", token.Groups[1].Value);
             Assert.DoesNotContain("indigo", token.Groups[1].Value);
-            Assert.Contains($".ally-c{n} {{ --ally: var(--ks-series-{n}); }}", css);
         }
     }
 

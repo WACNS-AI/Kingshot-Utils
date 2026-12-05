@@ -8,9 +8,8 @@ namespace Kingshot_Utils.Features.Alliances;
 /// <para>
 /// API for views and later tasks:
 /// <c>AllianceColour.Index(aid, tag)</c> gives 1..<see cref="Count"/>;
-/// <c>AllianceColour.CssClass(index)</c> gives <c>ally-c{n}</c>, which sets the custom property <c>--ally</c>
-/// (a token reference, never a hex); style with <c>var(--ally)</c>, e.g. the <c>.ally-swatch</c> and
-/// <c>.ally-bar</c> classes; <c>AllianceColour.Pair(a, b)</c> gives two indexes that always differ.
+/// <c>AllianceColour.SeriesToken(index)</c> gives the <c>--k-series-N</c> number to draw it with (a token reference, never a hex);
+/// <c>AllianceColour.Pair(a, b)</c> gives two indexes that always differ.
 /// </para>
 /// </summary>
 public static class AllianceColour
@@ -52,9 +51,6 @@ public static class AllianceColour
         var ib = Index(b.Aid, b.Tag);
         return (ia, ib == ia ? ia % Count + 1 : ib);
     }
-
-    /// <summary>The CSS class that sets <c>--ally</c> for an index (out-of-range values wrap), e.g. <c>ally-c3</c>.</summary>
-    public static string CssClass(int index) => $"ally-c{((index - 1) % Count + Count) % Count + 1}";
 
     /// <summary>The series token number 1..<see cref="SeriesCount"/> for an index (out-of-range values wrap).</summary>
     public static int SeriesToken(int index) => ((index - 1) % SeriesCount + SeriesCount) % SeriesCount + 1;

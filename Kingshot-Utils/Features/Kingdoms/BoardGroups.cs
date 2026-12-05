@@ -4,7 +4,7 @@ namespace Kingshot_Utils.Features.Kingdoms;
 public static class BoardGroups
 {
     /// <param name="TitleKey">Resource key of the group title.</param>
-    /// <param name="Tile">Icon tile colour (kc-tile-icon--{Tile}).</param>
+    /// <param name="Tile">Icon tile colour.</param>
     public sealed record Group(string Id, string TitleKey, string Tile, bool OpenByDefault, IReadOnlyList<string> Slugs);
 
     public static readonly IReadOnlyList<Group> All =
