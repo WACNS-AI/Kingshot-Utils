@@ -2,8 +2,8 @@
 @using Kingshot_Utils.Features.Events
 @using Kingshot_Utils.Features
 @model SignupPageVm
-@{ PageModules.Use(Context, PageModules.Countdown); PageModules.Use(Context, PageModules.Signups); }
 @{
+    PageModules.Use(Context, PageModules.Signups);
     var culture = CultureInfo.CurrentUICulture;
     var inv = CultureInfo.InvariantCulture;
     var t = Model.Type;
@@ -22,120 +22,113 @@
     var truegold = mine?.Truegold ?? form?.Truegold;
     var note = mine?.Note ?? form?.Note;
     var editLink = Model.EditToken is { } token ? Model.PageUrl + "?edit=" + Uri.EscapeDataString(token) : null;
+    var capText = t.MaxSignups > 0 ? " · " + L["Signups.Cap", t.MaxSignups.ToString("N0", NumberHtmlExtensions.DisplayFormat())].Value : "";
+    var count = L["Signups.Count", Model.Count.ToString("N0", NumberHtmlExtensions.DisplayFormat())].Value;
+    Func<object?, IHtmlContent> lead =
+        @<text><span class="k-badge @(Model.Open ? "k-badge--win" : "k-badge--info")">@(Model.Open ? L["Signups.Open"] : L["Signups.Closed"])</span>
+            <span class="k-su-when">@L["Events.Starts"] @Html.LocalTime(UtcTime.Iso(ev.StartsUtc)) <span dir="ltr">(@ev.StartsUtc.ToString("yyyy-MM-dd HH:mm", inv) UTC)</span></span></text>;
 }
 @section Scripts {
     <partial name="_RecaptchaScript" model="Model.Recaptcha" />
 }
 
-<div class="kc-community kc-stack">
-@{
-    Func<object?, IHtmlContent> live = @<span class="kc-live">@(Model.Open ? L["Signups.Open"] : L["Signups.Closed"])</span>;
-    Func<object?, IHtmlContent> facts =
-        @<text>
-            <p class="kc-ev-meta">
-                <span class="kc-small">@L["Events.Starts"]</span> @Html.LocalTime(UtcTime.Iso(ev.StartsUtc))
-                <span class="kc-small" dir="ltr">(@ev.StartsUtc.ToString("yyyy-MM-dd HH:mm", inv) UTC)</span>
-            </p>
-            <p class="kc-ev-meta" data-signup-deadline>
-                @L["Signups.Deadline"] @Html.LocalTime(UtcTime.Iso(ev.DeadlineUtc))
-                · @L["Signups.Count", Model.Count.ToString("N0", NumberHtmlExtensions.DisplayFormat())]
-                @if (t.MaxSignups > 0)
-                {
-                    <text> · @L["Signups.Cap", t.MaxSignups.ToString("N0", NumberHtmlExtensions.DisplayFormat())]</text>
-                }
-            </p>
-            @if (Model.Open)
-            {
-                <dl class="kc-stats kc-stats--single">
-                    <div class="kc-stat">
-                        <dt class="kc-stat-label">@L["KcEv.CloseIn"]</dt>
-                        <dd class="kc-stat-value"><time dir="ltr" datetime="@UtcTime.Iso(ev.DeadlineUtc)" data-countdown>--:--:--</time></dd>
-                    </div>
-                </dl>
-            }
-        </text>;
-}
-<partial name="Kc/_PageHeader" model='new PageHeaderVm(name) { Above = live(null), TitleDir = "auto", TitleId = "su-title", Below = facts(null) }' />
+<partial name="K/_PageHeader" model='new KPageHeaderVm(name, null, null, null, "su-title", lead(null))' />
+
+<div class="k-su">
+<k-card kind="glass" class="k-su-facts">
+    <p class="k-su-deadline" data-signup-deadline>
+        @L["Signups.Deadline"] @Html.LocalTime(UtcTime.Iso(ev.DeadlineUtc))
+        <span>· @count@capText</span>
+    </p>
+    @if (Model.Open)
+    {
+        <div class="k-su-close">
+            <span class="k-su-label">@L["KcEv.CloseIn"]</span>
+            <partial name="K/_Countdown" model='new KCountdownVm(ev.DeadlineUtc, false, L["KcEv.CloseIn"].Value, null, false)' />
+        </div>
+    }
+</k-card>
 
 @if (t.Description(culture) is { } description)
 {
-    <p class="kc-panel-lede" dir="auto" data-signup-description>@description</p>
+    <p class="k-su-help" dir="auto" data-signup-description>@description</p>
 }
 @if (!string.IsNullOrWhiteSpace(ev.Note))
 {
     @* The organiser's note, in their own words and direction. *@
-    <div class="kc-panel kc-ev-note" data-signup-note>
-        <p dir="auto">@ev.Note</p>
+    <div class="k-notice k-notice--info k-ev-note" data-signup-note>
+        <span class="k-notice__dot" aria-hidden="true"></span>
+        <p class="k-notice__text" dir="auto">@ev.Note</p>
     </div>
 }
 @if (Model.LineupPublished)
 {
-    <p data-signup-lineup-link><a kc-button="secondary" href="/sign-ups/@ev.Code/lineup">@L["Signups.SeeLineup"]</a></p>
+    <p data-signup-lineup-link><k-button kind="glass" href="/sign-ups/@ev.Code/lineup">@L["Signups.SeeLineup"]</k-button></p>
 }
 
 @if (Model.Notice is { } notice)
 {
-    <div class="notice @(bad ? "notice--error" : "notice--info")" role="@(bad ? "alert" : "status")" data-signup-notice="@notice">
-        <span class="notice-swatch" aria-hidden="true"></span>
-        <p class="notice-text">@L[$"Signups.Notice.{notice}"]</p>
+    <div class="k-notice k-notice--@(bad ? "error" : "info")" role="@(bad ? "alert" : "status")" data-signup-notice="@notice">
+        <span class="k-notice__dot" aria-hidden="true"></span>
+        <p class="k-notice__text">@L[$"Signups.Notice.{notice}"]</p>
     </div>
 }
 
 @if (!Model.Open)
 {
-    <div class="notice notice--warn" role="status" data-signup-closed>
-        <span class="notice-swatch" aria-hidden="true"></span>
-        <p class="notice-text">@L["Signups.ClosedHelp"]</p>
+    <div class="k-notice k-notice--warn" role="status" data-signup-closed>
+        <span class="k-notice__dot" aria-hidden="true"></span>
+        <p class="k-notice__text">@L["Signups.ClosedHelp"]</p>
     </div>
 }
 
 @if (mine is not null)
 {
-    <section class="kc-panel kc-panel--gold kc-stack" aria-labelledby="signup-mine" data-signup-mine="@mine.GovernorId">
-        <header class="kc-panel-head"><h2 class="kc-panel-title" id="signup-mine">@L["Signups.YouAreIn"]</h2></header>
+    <k-card kind="hero" class="k-su-mine" aria-labelledby="signup-mine" data-signup-mine="@mine.GovernorId">
+        <h2 class="k-su-heading" id="signup-mine">@L["Signups.YouAreIn"]</h2>
         <p>
             <span dir="auto">@(mine.Nickname ?? L["Signups.NoName"].Value)</span>
-            <span class="kc-small" dir="ltr">· @mine.GovernorId</span>
+            <span class="k-su-help" dir="ltr">· @mine.GovernorId</span>
             @if (mine.Power is { } power)
             {
-                <span class="kc-small">· @Html.CompactNumber(power)</span>
+                <span class="k-su-help">· @Html.CompactNumber(power)</span>
             }
         </p>
         @if (editLink is not null)
         {
-            <p class="kc-small">@L["Signups.EditLinkHelp"]</p>
-            <div class="kc-actions">
-                <button type="button" kc-button="secondary" data-copy="@editLink" data-signup-edit-link>@L["Signups.CopyEditLink"]</button>
+            <p class="k-su-help">@L["Signups.EditLinkHelp"]</p>
+            <div class="k-su-actions">
+                <k-button kind="glass" data-copy="@editLink" data-signup-edit-link>@L["Signups.CopyEditLink"]</k-button>
             </div>
         }
-    </section>
+    </k-card>
 }
 
 @if (Model.Open)
 {
-    <section class="kc-panel kc-stack" aria-labelledby="signup-form-title">
-        <header class="kc-panel-head"><h2 class="kc-panel-title" id="signup-form-title">@(mine is null ? L["Signups.FormTitle"] : L["Signups.ChangeTitle"])</h2></header>
-        <form class="kc-form" method="post" action="/sign-ups/@ev.Code" novalidate data-signup-form>
+    <k-card class="k-su-formcard" aria-labelledby="signup-form-title">
+        <h2 class="k-su-heading" id="signup-form-title">@(mine is null ? L["Signups.FormTitle"] : L["Signups.ChangeTitle"])</h2>
+        <form class="k-su-form" method="post" action="/sign-ups/@ev.Code" novalidate data-signup-form>
             @Html.AntiForgeryToken()
             @if (mine is null)
             {
-                <kc-field label="@L["Signups.GovernorId"]" hint="@L["Signups.GovernorIdHelp"]" error="@(Model.Notice is "invalid-id" ? L["Signups.Notice.invalid-id"].Value : null)">
+                <k-field label="@L["Signups.GovernorId"]" hint="@L["Signups.GovernorIdHelp"]" error="@(Model.Notice is "invalid-id" ? L["Signups.Notice.invalid-id"].Value : null)">
                     <input id="su-id" name="governorId" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" dir="ltr"
                            maxlength="20" required value="@form?.GovernorId" />
-                </kc-field>
+                </k-field>
             }
             @if (t.AskAvailability)
             {
-                <fieldset class="kc-choices" data-signup-hours>
+                <fieldset class="k-su-hours" data-signup-hours>
                     <legend>@L["Signups.Hours"]</legend>
-                    <p class="kc-small">@L["Signups.HoursHelp"]</p>
-                    <div class="kc-hours" dir="ltr">
+                    <p class="k-su-help">@L["Signups.HoursHelp"]</p>
+                    <div class="k-hours" dir="ltr">
                         @for (var h = 0; h < 24; h++)
                         {
                             var hs = h.ToString("00", inv);
-                            <label>
-                                <input type="checkbox" name="hours" value="@h.ToString(inv)" checked="@hours.Contains(h)" />
-                                <span class="num">@hs<small class="kc-hour-local" data-utc-instant="@UtcTime.Iso(ev.StartsUtc.Date.AddHours(h))" aria-hidden="true"></small></span>
+                            <label class="k-hour">
+                                <input class="k-hour__input" type="checkbox" name="hours" value="@h.ToString(inv)" checked="@hours.Contains(h)" />
+                                <span class="k-hour__cell k-num">@hs<small class="k-hour-local" data-utc-instant="@UtcTime.Iso(ev.StartsUtc.Date.AddHours(h))" aria-hidden="true"></small></span>
                             </label>
                         }
                     </div>
@@ -143,7 +136,7 @@
             }
             @if (t.AskTroopType)
             {
-                <kc-field label="@L["Signups.TroopType"]">
+                <k-field label="@L["Signups.TroopType"]">
                     <select id="su-troop" name="troopType">
                         <option value="">—</option>
                         @foreach (var tt in SignupService.TroopTypes)
@@ -151,11 +144,11 @@
                             <option value="@tt" selected="@(troop == tt)">@L[$"Signups.Troop.{tt}"]</option>
                         }
                     </select>
-                </kc-field>
+                </k-field>
             }
             @if (t.AskTroopTier)
             {
-                <kc-field label="@L["Signups.TroopTier"]">
+                <k-field label="@L["Signups.TroopTier"]">
                     <select id="su-tier" name="troopTier" dir="ltr">
                         <option value="">—</option>
                         @for (var i = t.TroopTierMax; i >= 1; i--)
@@ -163,11 +156,11 @@
                             <option value="@i.ToString(inv)" selected="@(tier == i)">T@(i.ToString(inv))</option>
                         }
                     </select>
-                </kc-field>
+                </k-field>
             }
             @if (t.AskTruegold)
             {
-                <kc-field label="@L["Signups.Truegold"]">
+                <k-field label="@L["Signups.Truegold"]">
                     <select id="su-tg" name="truegold" dir="ltr">
                         <option value="">—</option>
                         @for (var i = t.TruegoldMax; i >= 0; i--)
@@ -175,42 +168,34 @@
                             <option value="@i.ToString(inv)" selected="@(truegold == i)">@i.ToString(inv)</option>
                         }
                     </select>
-                </kc-field>
+                </k-field>
             }
             @if (t.AskNote)
             {
-                <div class="kc-form-wide">
-                    <kc-field label="@L["Signups.Note"]">
-                        <textarea id="su-note" name="note" rows="2" maxlength="@SignupService.MaxNote" dir="auto">@note</textarea>
-                    </kc-field>
-                </div>
+                <k-field label="@L["Signups.Note"]">
+                    <textarea id="su-note" name="note" rows="2" maxlength="@SignupService.MaxNote" dir="auto">@note</textarea>
+                </k-field>
             }
-            <div class="kc-form-wide">
-                <partial name="_RecaptchaField" model="(Model.Recaptcha, Kingshot_Utils.Security.RecaptchaValidator.ActionSignup)" />
-            </div>
-            <div class="kc-form-actions">
-                <button type="submit" kc-button="primary" data-signup-submit>@(mine is null ? L["Signups.Submit"] : L["Signups.SaveChanges"])</button>
+            <partial name="_RecaptchaField" model="(Model.Recaptcha, Kingshot_Utils.Security.RecaptchaValidator.ActionSignup)" />
+            <div class="k-su-actions">
+                <k-button type="submit" data-signup-submit>@(mine is null ? L["Signups.Submit"] : L["Signups.SaveChanges"])</k-button>
             </div>
         </form>
 
         @if (mine is not null)
         {
-            <kc-confirm trigger="@L["Signups.Withdraw"].Value" question="@L["Signups.Withdraw.Ask"].Value">
-                <form method="post" action="/sign-ups/@ev.Code/withdraw" class="kc-actions">
+            <k-confirm trigger="@L["Signups.Withdraw"].Value" question="@L["Signups.Withdraw.Ask"].Value">
+                <form method="post" action="/sign-ups/@ev.Code/withdraw">
                     @Html.AntiForgeryToken()
-                    <button type="submit" kc-button="danger" data-signup-withdraw>@L["Signups.Withdraw"]</button>
+                    <k-button type="submit" kind="glass" class="k-danger" data-signup-withdraw>@L["Signups.Withdraw"]</k-button>
                 </form>
-            </kc-confirm>
+            </k-confirm>
         }
-    </section>
+    </k-card>
 }
 
-<details class="kc-panel kc-fold">
-    <partial name="Kc/_FoldHead" model='(L["Signups.ShareTitle"].Value, (string?)null)' />
-    <div class="kc-fold-body kc-stack">
-        <p class="kc-ev-meta"><a class="kc-path" href="@Model.PageUrl" dir="ltr">@Model.PageUrl</a> <partial name="_CopyButton" model="@Model.PageUrl" /></p>
-        <img class="kc-qr" src="/sign-ups/@ev.Code/qr.svg" width="180" height="180" alt="@L["Signups.QrAlt", name]" loading="lazy" data-signup-qr />
-        <p class="kc-small"><a href="/sign-ups/next/@t.Slug">@L["Signups.NextLink", name]</a></p>
-    </div>
-</details>
+@{
+    var shareBody = await Html.PartialAsync("~/Features/Events/Views/Signups/_Share.cshtml", (Model.PageUrl, "/sign-ups/" + ev.Code + "/qr.svg", L["Signups.QrAlt", name].Value, "/sign-ups/next/" + t.Slug, L["Signups.NextLink", name].Value, true));
+}
+<partial name="K/_Fold" model='new KFoldVm("share", L["Signups.ShareTitle"].Value, false, shareBody)' />
 </div>

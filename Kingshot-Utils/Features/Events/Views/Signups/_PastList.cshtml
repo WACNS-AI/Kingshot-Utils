@@ -1,0 +1,28 @@
+@using Kingshot_Utils.Features.Events
+@using Kingshot_Utils.Paging
+@* The body of the "past events" fold: loaded on request (?open=past), a link until then. *@
+@model SignupsIndexVm
+@if (Model.PastOpen && Model.Past is { } past)
+{
+    if (past.Items.Count == 0)
+    {
+        <p class="k-su-help">@L["KcEv.PastNone"]</p>
+    }
+    else
+    {
+        <ul class="k-su-list">
+            @foreach (var item in past.Items)
+            {
+                <partial name="~/Features/Events/Views/Signups/_EventRow.cshtml" model="(item, true)" />
+            }
+        </ul>
+        <partial name="K/_Pager" model='PagerVm.For(past, "past")' />
+    }
+}
+else
+{
+    var href = Model.Notice is { } shown
+        ? "?done=" + Uri.EscapeDataString(shown) + "&open=past#past"
+        : "?open=past#past";
+    <k-button kind="glass" href="@href" data-past-load>@L["KcEv.LoadPast"]</k-button>
+}

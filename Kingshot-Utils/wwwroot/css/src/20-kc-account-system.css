@@ -36,36 +36,11 @@
   margin-block-end: 0;
 }
 
-/* One stat on its own (the sign-up countdown): a card, not a bar across the page */
-.kc-stats--single {
-  grid-template-columns: minmax(0, 16rem);
-}
-
 /* History, Bear Hunt and sign-up lists: a plain list with a little air between lines, and ranking boxes in a grid */
 .kc-rank-list {
   display: grid;
   gap: var(--ks-space-2);
   margin: 0;
   padding-inline-start: 1.25em;
-}
-
-/* The sign-up form's hours show their local time under each hour; the line is empty until the script fills it */
-.kc-hour-local {
-  display: block;
-  color: var(--ks-text-mute);
-  font-size: var(--ks-text-xs);
-  font-weight: 400;
-}
-
-.kc-hour-local:empty {
-  display: none;
-}
-
-.kc-hours input:checked + span .kc-hour-local {
-  color: var(--ks-text);
-}
-
-.kc-lineup-name {
-  font-weight: 600;
 }
 }
