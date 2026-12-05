@@ -2,9 +2,9 @@ using System.Diagnostics;
 using System.Net;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using Kingshot_Utils.Tests.Features;
 using Kingshot_Utils.Features.Shell;
 using Kingshot_Utils.Tests.Admin;
+using Kingshot_Utils.Tests.Features;
 using Kingshot_Utils.Tests.Infrastructure;
 using Kingshot_Utils.Tests.Js;
 
@@ -14,7 +14,12 @@ namespace Kingshot_Utils.Tests.V2;
 public class TransitionTests
 {
     private static string Css(string file) =>
-        Regex.Replace(File.ReadAllText(Path.Combine(SiteCssTests.RepoRoot(), "Kingshot-Utils", "wwwroot", "css", file)).Replace("\r\n", "\n"), @"/\*.*?\*/", "", RegexOptions.Singleline);
+        Regex.Replace(
+            File.ReadAllText(Path.Combine(SiteCssTests.RepoRoot(), "Kingshot-Utils", "wwwroot", "css", file)).Replace("\r\n", "\n"),
+            @"/\*.*?\*/",
+            "",
+            RegexOptions.Singleline
+        );
 
     [Theory]
     [InlineData("player", "7", "k-hero-player-7")]
@@ -37,7 +42,10 @@ public class TransitionTests
         {
             var name = VtNames.Hero("player", id);
             // Case may collapse (the name is lower case by contract); other characters are escaped, not dropped.
-            Assert.True(seen.TryAdd(name, id) || string.Equals(seen[name], id, StringComparison.OrdinalIgnoreCase), $"{id} collides with {seen.GetValueOrDefault(name)}");
+            Assert.True(
+                seen.TryAdd(name, id) || string.Equals(seen[name], id, StringComparison.OrdinalIgnoreCase),
+                $"{id} collides with {seen.GetValueOrDefault(name)}"
+            );
         }
         Assert.NotEqual(VtNames.Hero("player", "7"), VtNames.Hero("alliance", "7"));
         Assert.NotEqual(VtNames.Hero("player", "7") + VtNames.AvatarSuffix, VtNames.Hero("player", "7") + VtNames.NameSuffix);
@@ -57,11 +65,27 @@ public class TransitionTests
     [NodeFact]
     public void The_script_names_rows_like_VtNames()
     {
-        string[][] keys = [["player", "7"], ["Alliance", "A b\u00e9"], ["kingdom", "12"], ["player", "x\"y"]];
+        string[][] keys =
+        [
+            ["player", "7"],
+            ["Alliance", "A b\u00e9"],
+            ["kingdom", "12"],
+            ["player", "x\"y"],
+            ["player", "العرب"],
+            ["player", "\U0001F600"],
+            ["player", ""],
+            ["player", " \t x y \t "],
+        ];
         var script = Path.Combine(SiteCssTests.RepoRoot(), "Kingshot-Utils", "wwwroot", "js", "k", "transitions.js");
-        var code = "import(`data:text/javascript;base64,${Buffer.from(require('fs').readFileSync(process.argv[1],'utf8')).toString('base64')}`)" +
-                   ".then(m=>console.log(JSON.stringify(JSON.parse(process.argv[2]).map(k=>m.heroName(k[0]+'-'+k[1])))))";
-        var psi = new ProcessStartInfo(NodeRuntime.Require()) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
+        var code =
+            "import(`data:text/javascript;base64,${Buffer.from(require('fs').readFileSync(process.argv[1],'utf8')).toString('base64')}`)"
+            + ".then(m=>console.log(JSON.stringify(JSON.parse(process.argv[2]).map(k=>m.heroName(k[0]+'-'+k[1])))))";
+        var psi = new ProcessStartInfo(NodeRuntime.Require())
+        {
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+        };
         psi.ArgumentList.Add("-e");
         psi.ArgumentList.Add(code);
         psi.ArgumentList.Add(script);
