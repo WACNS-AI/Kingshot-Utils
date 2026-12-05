@@ -1,0 +1,59 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.Search
+@model SpotlightVm
+@* The spotlight's results while the visitor types: one listbox of options in labelled groups. data-spot-fragment lets the script tell
+   this fragment from a status or error page; data-spot-status is what a screen reader hears. *@
+@{
+    var count = Model.Count;
+    var status = Model.TooShort
+        ? ""
+        : count == 0
+            ? string.Format(CultureInfo.CurrentCulture, L["Search.Suggest.None"].Value, Model.Query)
+            : string.Format(CultureInfo.CurrentCulture, L["Search.Spot.Count"].Value, count);
+    var option = 0;
+    string Heading(string kind) => kind switch
+    {
+        SiteSearch.Players => L["Nav.Players"].Value,
+        SiteSearch.Alliances => L["Nav.Alliances"].Value,
+        SiteSearch.Kingdoms => L["Nav.Kingdoms"].Value,
+        _ => L["Search.Spot.Pages"].Value,
+    };
+}
+<div class="k-spot-fragment" data-spot-fragment data-spot-count="@count" data-spot-status="@status">
+    @if (Model.TooShort)
+    {
+        <p class="k-spot-hint">@L[Model.Query.Length == 0 ? "Search.Spot.Hint" : "Search.Spot.TooShort"]</p>
+    }
+    else if (count == 0)
+    {
+        <p class="k-spot-hint" data-spot-empty>@status</p>
+    }
+    else
+    {
+        <div class="k-spot-groups">
+            @foreach (var group in Model.Groups)
+            {
+                var heading = Heading(group.Kind);
+                <div class="k-spot-group" role="group" aria-labelledby="k-spot-g-@group.Kind" data-spot-group="@group.Kind">
+                    <p class="k-spot-gh" id="k-spot-g-@group.Kind">@heading</p>
+                    @foreach (var hit in group.Hits)
+                    {
+                        <a class="k-spot-opt" role="option" id="k-spot-o-@(++option)" href="@Url.Content("~" + hit.Href)" aria-selected="false">
+                            <span class="k-spot-title" dir="auto">@hit.Title</span>
+                            @if (!string.IsNullOrWhiteSpace(hit.Meta))
+                            {
+                                <span class="k-spot-meta" dir="auto">@hit.Meta</span>
+                            }
+                        </a>
+                    }
+                    @if (group.MoreHref is { } more)
+                    {
+                        <a class="k-spot-opt k-spot-opt--more" role="option" id="k-spot-o-@(++option)" href="@Url.Content("~" + more)" aria-selected="false">
+                            <span class="k-spot-title">@L["Search.Suggest.All"] <span class="k-sr">(@heading)</span></span>
+                        </a>
+                    }
+                </div>
+            }
+        </div>
+    }
+</div>

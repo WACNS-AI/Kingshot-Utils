@@ -18,65 +18,8 @@
 
 .profile-avatar-link { flex: none; display: block; line-height: 0; border-radius: var(--ks-radius); }
 
-.sc-hub {
-  margin-bottom: 16px;
-}
-
-.sc-switch-label {
-  margin: 0 0 8px;
-  font-size: var(--ks-text-xs);
-  color: var(--ks-text-mute);
-}
-
-.sc-switch-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.sc-switch-item {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 16px;
-  border: 1px solid var(--ks-line-gold);
-  border-radius: var(--ks-radius);
-  background: var(--ks-panel);
-  color: var(--ks-text);
-  font-weight: 700;
-  text-decoration: none;
-  transition: border-color 0.2s, background-color 0.2s;
-}
-
-.sc-switch-item:hover {
-  color: var(--ks-text);
-  border-color: var(--ks-gold);
-}
-
-.sc-switch-item:focus-visible {
-  outline: 2px solid var(--ks-focus);
-  outline-offset: 2px;
-}
-
-.sc-switch-item[aria-current="page"] {
-  border-color: var(--ks-gold);
-  background: var(--ks-gold);
-  color: var(--ks-on-gold);
-}
-
-.sc-panel {
-  margin-bottom: 12px;
-}
-
 .sc-fold {
   margin-bottom: 12px;
-}
-
-.sc-browse {
-  margin-top: 12px;
 }
 
 .sc-count {
@@ -194,10 +137,6 @@
   min-inline-size: 44px;
   min-block-size: 44px;
   color: var(--ks-text);
-}
-
-.sc-history-open {
-  min-block-size: 44px;
 }
 
 .sc-watch,

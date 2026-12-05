@@ -5,29 +5,30 @@
     var a = Model.Account;
     var filled = AdvisorFormView.Filled(a.Kingdom, a.GovernorId, a.GovernorName, a.Power, a.Goal);
 }
-<details class="kc-panel kc-fold" id="advisor-governor" open>
-    <partial name="Kc/_FoldHead" model='(L["Advisor.Section.Governor"].Value, (string?)L["Advisor.Fold.Filled", filled, 5].Value)' />
-    <div class="kc-fold-body kc-stack">
-        <div class="kc-form-grid">
-            <kc-field label="@L["Advisor.Field.Kingdom"].Value">
+@{
+    Func<object?, IHtmlContent> body =
+        @<div class="adv-stack">
+        <div class="adv-grid">
+            <k-field label="@L["Advisor.Field.Kingdom"].Value">
                 <input asp-for="Account.Kingdom" type="number" min="0" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.GovernorId"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.GovernorId"].Value">
                 <input asp-for="Account.GovernorId" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.GovernorName"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.GovernorName"].Value">
                 <input asp-for="Account.GovernorName" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.Power"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.Power"].Value">
                 <input asp-for="Account.Power" type="number" min="0" />
-            </kc-field>
-            <kc-field class="kc-span-all" label="@L["Advisor.Field.Goal"].Value">
+            </k-field>
+            <k-field class="adv-span" label="@L["Advisor.Field.Goal"].Value">
                 <textarea asp-for="Account.Goal" rows="2"></textarea>
-            </kc-field>
+            </k-field>
         </div>
-        <div class="kc-form-actions">
-            <button type="submit" name="refreshProfile" value="true" kc-button="secondary">@L["Advisor.Refresh"]</button>
-            <p class="kc-small">@L["Advisor.Refresh.Help"]</p>
+        <div class="adv-actions">
+            <k-button type="submit" name="refreshProfile" value="true" kind="glass">@L["Advisor.Refresh"]</k-button>
+            <p class="adv-note">@L["Advisor.Refresh.Help"]</p>
         </div>
-    </div>
-</details>
+        </div>;
+}
+<partial name="K/_Fold" model='new KFoldVm("advisor-governor", L["Advisor.Section.Governor"].Value, true, body(null), L["Advisor.Fold.Filled", filled, 5].Value)' />

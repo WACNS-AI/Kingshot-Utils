@@ -80,7 +80,9 @@ public class AppShellTests
         // The trigger is in the bar; the sheet is a dialog right after it, not inside it.
         Assert.Contains("data-k-sheet=\"more-sheet\" commandfor=\"more-sheet\" command=\"show-modal\"", bar);
         Assert.DoesNotContain("<dialog", bar);
-        var afterBar = html[(html.IndexOf("</nav>", html.IndexOf("<nav class=\"k-tabbar\"", StringComparison.Ordinal), StringComparison.Ordinal) + 6)..];
+        var afterBar = html[
+            (html.IndexOf("</nav>", html.IndexOf("<nav class=\"k-tabbar\"", StringComparison.Ordinal), StringComparison.Ordinal) + 6)..
+        ];
         Assert.StartsWith("<dialog class=\"k-sheet\" id=\"more-sheet\"", afterBar.TrimStart());
         var sheet = Between(html, "<dialog class=\"k-sheet\" id=\"more-sheet\"", "</dialog>");
         Assert.Contains("data-nav=\"plans\"", sheet);
@@ -202,12 +204,24 @@ public class AppShellTests
     [Fact]
     public async Task Missing_hook_partials_render_nothing()
     {
-        using var f = NewFactory();
+        // The spotlight hook now exists as a file, so the test hides it from view lookup: a missing hook leaves its slots empty.
+        using var f = NewFactory().ConfigureTestServices(s =>
+            s.Configure<Microsoft.AspNetCore.Mvc.Razor.RazorViewEngineOptions>(o => o.ViewLocationExpanders.Add(new HideView("K/_LayoutHookSpotlight")))
+        );
         var html = await ShellAsync(f);
 
         Assert.DoesNotContain("LayoutHook", html);
         foreach (var slot in new[] { "topbar", "tabbar", "dialog" })
             Assert.Matches($"data-slot=\"{slot}\"></div>", html); // the slot is there and empty
+    }
+
+    /// <summary>Makes one view name unfindable (no location is offered for it), as if its file did not exist.</summary>
+    private sealed class HideView(string name) : Microsoft.AspNetCore.Mvc.Razor.IViewLocationExpander
+    {
+        public void PopulateValues(Microsoft.AspNetCore.Mvc.Razor.ViewLocationExpanderContext context) { }
+
+        public IEnumerable<string> ExpandViewLocations(Microsoft.AspNetCore.Mvc.Razor.ViewLocationExpanderContext context, IEnumerable<string> viewLocations) =>
+            context.ViewName == name ? [] : viewLocations;
     }
 
     /// <summary>A view engine that only knows one hook partial; it writes the model it was given, so the slot name shows in the page.</summary>
@@ -217,13 +231,17 @@ public class AppShellTests
         {
             public string Path => "K/_LayoutHookSpotlight";
 
-            public async Task RenderAsync(ViewContext context) => await context.Writer.WriteAsync($"<i data-hook=\"{context.ViewData.Model}\"></i>");
+            public async Task RenderAsync(ViewContext context) =>
+                await context.Writer.WriteAsync($"<i data-hook=\"{context.ViewData.Model}\"></i>");
         }
 
         public ViewEngineResult FindView(ActionContext context, string viewName, bool isMainPage) =>
-            viewName == "K/_LayoutHookSpotlight" ? ViewEngineResult.Found(viewName, new HookView()) : ViewEngineResult.NotFound(viewName, []);
+            viewName == "K/_LayoutHookSpotlight"
+                ? ViewEngineResult.Found(viewName, new HookView())
+                : ViewEngineResult.NotFound(viewName, []);
 
-        public ViewEngineResult GetView(string? executingFilePath, string viewPath, bool isMainPage) => ViewEngineResult.NotFound(viewPath, []);
+        public ViewEngineResult GetView(string? executingFilePath, string viewPath, bool isMainPage) =>
+            ViewEngineResult.NotFound(viewPath, []);
     }
 
     [Fact]
@@ -238,6 +256,45 @@ public class AppShellTests
             Assert.Contains($"data-slot=\"{slot}\"><i data-hook=\"{slot}\"></i></div>", html);
         // The hooks that do not exist still render nothing.
         Assert.DoesNotContain("LayoutHookAurora", html);
+    }
+
+    /// <summary>A view engine with a stub Aurora hook: a script only in the "scripts" slot, a marker in its markup slot.</summary>
+    private sealed class ScriptHookEngine : IViewEngine
+    {
+        private sealed class ScriptHookView : IView
+        {
+            public string Path => "K/_LayoutHookAurora";
+
+            public async Task RenderAsync(ViewContext context) =>
+                await context.Writer.WriteAsync(
+                    context.ViewData.Model as string == "scripts"
+                        ? "<script type=\"module\" src=\"/js/k/stub-hook.js\"></script>"
+                        : $"<i data-aurora=\"{context.ViewData.Model}\"></i>"
+                );
+        }
+
+        public ViewEngineResult FindView(ActionContext context, string viewName, bool isMainPage) =>
+            viewName == "K/_LayoutHookAurora"
+                ? ViewEngineResult.Found(viewName, new ScriptHookView())
+                : ViewEngineResult.NotFound(viewName, []);
+
+        public ViewEngineResult GetView(string? executingFilePath, string viewPath, bool isMainPage) =>
+            ViewEngineResult.NotFound(viewPath, []);
+    }
+
+    [Fact]
+    public async Task A_hook_script_renders_after_core_js_and_its_markup_slot_has_no_script()
+    {
+        using var f = NewFactory().ConfigureTestServices(s =>
+            s.Configure<MvcViewOptions>(o => o.ViewEngines.Insert(0, new ScriptHookEngine()))
+        );
+        var html = await ShellAsync(f);
+
+        var modules = Regex.Matches(html, "<script type=\"module\" src=\"(/js/[^\"?]+)").Select(m => m.Groups[1].Value).ToList();
+        Assert.Equal("/js/k/core.js", modules[0]);
+        Assert.Equal("/js/k/stub-hook.js", modules[1]);
+        Assert.Contains("<i data-aurora=\"body\"></i>", html);
+        Assert.Equal(1, Regex.Count(html, "stub-hook[.]js"));
     }
 
     [Fact]

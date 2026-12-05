@@ -1,0 +1,10 @@
+@* A signed change: "+7M" / "-1.2K", or "not available" (never 0 for a missing baseline). Model: long?. *@
+@model long?
+@if (Model is { } v)
+{
+    <span class="k-hist-delta" data-sign="@Math.Sign(v)">@(v > 0 ? Html.Raw("+") : Html.Raw(""))@Html.CompactNumber(v)</span>
+}
+else
+{
+    @Html.NotAvailable(mark: true)
+}

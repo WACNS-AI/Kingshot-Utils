@@ -14,20 +14,19 @@
     var cavalry = L["Advisor.Troop.Cavalry"].Value;
     var archers = L["Advisor.Troop.Archers"].Value;
 }
-<details class="kc-panel kc-fold" id="advisor-troops" open="@(errors.Count > 0)">
-    <partial name="Kc/_FoldHead" model='(L["Advisor.Section.Troops"].Value, (string?)L["Advisor.Fold.Filled", filled, troops.Length].Value)' />
-    <div class="kc-fold-body kc-stack">
+@{
+    Func<object?, IHtmlContent> body =
+        @<div class="adv-stack">
         @if (errors.Count > 0)
         {
-            <ul class="kc-plain-list" id="advisor-troops-error">
+            <ul class="adv-errors" id="advisor-troops-error">
                 @foreach (var message in errors.SelectMany(entry => entry.Value!.Errors).Select(error => error.ErrorMessage).Distinct())
                 {
-                    <li class="kc-field-error">@message</li>
+                    <li class="k-field-error">@message</li>
                 }
             </ul>
         }
-        <table class="kc-advisor-troops">
-            <caption class="visually-hidden">@L["Advisor.Troops.Caption"]</caption>
+        <k-table class="adv-troops" caption="@L["Advisor.Troops.Caption"].Value" stack-below="0">
             <thead>
                 <tr>
                     <th scope="col">@L["Advisor.Troops.Tier"]</th>
@@ -42,12 +41,13 @@
                     var tier = i + 1;
                     <tr>
                         <th scope="row" dir="ltr">T@(tier)</th>
-                        <td><input asp-for="Account.Troops[i].Infantry" class="kc-input" min="0" aria-label="@L["Advisor.Troops.Cell", tier, infantry]" aria-invalid="@Invalid($"Account.Troops[{i}].Infantry")" /></td>
-                        <td><input asp-for="Account.Troops[i].Cavalry" class="kc-input" min="0" aria-label="@L["Advisor.Troops.Cell", tier, cavalry]" aria-invalid="@Invalid($"Account.Troops[{i}].Cavalry")" /></td>
-                        <td><input asp-for="Account.Troops[i].Archers" class="kc-input" min="0" aria-label="@L["Advisor.Troops.Cell", tier, archers]" aria-invalid="@Invalid($"Account.Troops[{i}].Archers")" /></td>
+                        <td><input asp-for="Account.Troops[i].Infantry" class="k-input" min="0" aria-label="@L["Advisor.Troops.Cell", tier, infantry]" aria-invalid="@Invalid($"Account.Troops[{i}].Infantry")" /></td>
+                        <td><input asp-for="Account.Troops[i].Cavalry" class="k-input" min="0" aria-label="@L["Advisor.Troops.Cell", tier, cavalry]" aria-invalid="@Invalid($"Account.Troops[{i}].Cavalry")" /></td>
+                        <td><input asp-for="Account.Troops[i].Archers" class="k-input" min="0" aria-label="@L["Advisor.Troops.Cell", tier, archers]" aria-invalid="@Invalid($"Account.Troops[{i}].Archers")" /></td>
                     </tr>
                 }
             </tbody>
-        </table>
-    </div>
-</details>
+        </k-table>
+        </div>;
+}
+<partial name="K/_Fold" model='new KFoldVm("advisor-troops", L["Advisor.Section.Troops"].Value, errors.Count > 0, body(null), L["Advisor.Fold.Filled", filled, troops.Length].Value)' />
