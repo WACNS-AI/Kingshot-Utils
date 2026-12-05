@@ -20,12 +20,6 @@
   margin-block-end: 16px;
 }
 
-.signin-alt { margin-block: 24px 0; font-size: var(--ks-text-xs); }
-
-.signin-alt a { display: inline-flex; align-items: center; min-block-size: 44px; }
-
-.signin-intro { margin-block: 0 16px; color: var(--ks-text-mute); max-inline-size: 65ch; }
-
 /* The account claim: the code to type in the game and the screenshot. */
 .acct-claim-code { font-size: var(--ks-text-xl); font-weight: 700; letter-spacing: 0.15em; /* Latin code */ font-variant-numeric: tabular-nums; }
 

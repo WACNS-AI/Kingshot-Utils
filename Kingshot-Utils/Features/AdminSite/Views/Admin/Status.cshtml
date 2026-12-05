@@ -1,58 +1,84 @@
 @using System.Globalization
+@using Kingshot_Utils.Admin
 @using Kingshot_Utils.Features.AdminSite
 @using Kingshot_Utils.Features.Input
-@using Kingshot_Utils.MightPulse
 @using Kingshot_Utils.Models
 @using Kingshot_Utils.Paging
 @model AdminPageModel
 @{
-    ViewData["Title"] = L["Admin.Title"].Value;
+    ViewData["Title"] = L["Admin.Tab.Status"].Value;
     var status = Model.Status!;
     ViewData[AdminHeadStatus.ViewDataKey] = status.DbReachable
         ? new AdminHeadStatus(L["Admin.Status.DbReachable"].Value!, "ok")
         : new AdminHeadStatus(L["Admin.Status.DbUnreachable"].Value!, "bad");
-}
+    if (Model.Done is { } done)
+        ViewData[AdminShellKeys.Done] = (done, $"Admin.Done.{done}");
+    PageModules.Use(Context, PageModules.Refresh);
 
-<div class="admin">
-<partial name="_AdminNav" model='"status"' />
-@if (Model.Done is { } done)
-{
-    <partial name="_AdminFlash" model='(done, $"Admin.Done.{done}")' />
-}
-<div class="admin-panes kc-site">
-    @{
-        // Daily and per-minute capacity of the first key, drawn as fill against the hard limit (the usage endpoint).
-        // The per-key picture (last seen quota, breaker, blocks) is the key health list below.
-        (int Used, int Limit, DateTimeOffset? Resets)? Capacity(int? limit, int? used, int? remaining, DateTimeOffset? resets)
-        {
-            if (limit is not > 0) return null;
-            var u = used ?? (remaining is { } r ? limit.Value - r : (int?)null);
-            return u is { } x ? (Math.Clamp(x, 0, limit.Value), limit.Value, resets) : null;
-        }
-        var daily = Capacity(status.Usage?.Daily?.Limit, status.Usage?.Daily?.Used, status.Usage?.Daily?.Remaining, status.Usage?.Daily?.ResetsAt);
-        var minute = Capacity(status.Usage?.Minute?.Limit, status.Usage?.Minute?.Used, status.Usage?.Minute?.Remaining, status.Usage?.Minute?.ResetsAt);
+    string N(int n) => n.ToString("N0", NumberHtmlExtensions.DisplayFormat());
+    string Iso(DateTimeOffset d) => d.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
+    string Plain(DateTimeOffset d) => d.UtcDateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) + " UTC";
+
+    // Daily and per-minute capacity of the first key, drawn as fill against the hard limit (the usage endpoint).
+    // The per-key picture (last seen quota, breaker, blocks) is the key health list below.
+    (int Used, int Limit, DateTimeOffset? Resets)? Capacity(int? limit, int? used, int? remaining, DateTimeOffset? resets)
+    {
+        if (limit is not > 0) return null;
+        var u = used ?? (remaining is { } r ? limit.Value - r : (int?)null);
+        return u is { } x ? (Math.Clamp(x, 0, limit.Value), limit.Value, resets) : null;
     }
+    var daily = Capacity(status.Usage?.Daily?.Limit, status.Usage?.Daily?.Used, status.Usage?.Daily?.Remaining, status.Usage?.Daily?.ResetsAt);
+    var minute = Capacity(status.Usage?.Minute?.Limit, status.Usage?.Minute?.Used, status.Usage?.Minute?.Remaining, status.Usage?.Minute?.ResetsAt);
+    var check = status.Check;
+}
 
-    <section class="kc-panel kc-stack" aria-labelledby="status-api">
-        <header class="kc-panel-head">
-            <h2 class="kc-panel-title" id="status-api">@L["Admin.Status.ApiCard"]</h2>
-            <a kc-button="ghost" kc-size="sm" href="/admin/keys">@L["Admin.Status.KeysMoved"]</a>
-        </header>
-        <p class="kc-panel-lede">@L["Admin.Status.FirstKeyQuota"]</p>
-        <partial name="_UsageCheck" model='(status.Check, "/admin/usage/check", "/admin/status")' />
-        <dl class="kc-facts kc-site-facts">
+<div class="k-adm-stack">
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Admin.Tab.Status"].Value, L["Admin.Status.FirstKeyQuota"].Value)' />
+
+    <k-card role="region" aria-labelledby="status-api">
+        <div class="k-adm-card-head">
+            <h2 class="k-adm-card-title" id="status-api">@L["Admin.Status.ApiCard"]</h2>
+            <k-button kind="plain" size="sm" href="/admin/keys">@L["Admin.Status.KeysMoved"]</k-button>
+        </div>
+
+        @* The last usage check and the button that starts another. Rendering never waits for the provider. *@
+        <div class="k-data-status" data-usage-check>
+            @if (check.Last is { } last)
+            {
+                <span class="k-data-status__last" data-usage-checked>@L["Admin.Usage.CheckedAt"]: <time datetime="@Iso(last.CheckedUtc)" data-local>@Plain(last.CheckedUtc)</time></span>
+            }
+            else
+            {
+                <span class="k-data-status__last" data-usage-never>@L["Admin.Usage.NeverChecked"]</span>
+            }
+            @if (check.Checking)
+            {
+                <span class="k-data-status__result" role="status" data-usage-checking>@L["Admin.Usage.Checking"]</span>
+            }
+            else if (check.FailedUtc is { } failed)
+            {
+                <span class="k-data-status__limit" role="alert" data-usage-failed>@L["Admin.Usage.CheckFailed"] <time datetime="@Iso(failed)" data-local>@Plain(failed)</time></span>
+            }
+            <form method="post" action="/admin/usage/check" class="data-status-form k-data-status__form">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="returnUrl" value="/admin/status" />
+                <k-button type="submit" kind="glass" size="sm" disabled="@check.Checking">@L["Admin.Usage.CheckNow"]</k-button>
+            </form>
+        </div>
+
+        <dl class="k-adm-facts">
             <dt>@L["Admin.Status.KeyTier"]</dt>
             <dd>
                 @switch (status.Usage?.Mighty)
                 {
                     case true:
-                        <span class="kc-chip kc-chip--win" data-key-tier="mighty">@L["Admin.Status.TierMighty"]</span>
+                        <span class="k-badge k-badge--win" data-key-tier="mighty">@L["Admin.Status.TierMighty"]</span>
                         break;
                     case false:
-                        <span class="kc-chip kc-chip--mute" data-key-tier="free">@L["Admin.Status.TierFree"]</span>
+                        <span class="k-badge" data-key-tier="free">@L["Admin.Status.TierFree"]</span>
                         break;
                     default:
-                        <span class="kc-mute" data-key-tier="unknown">@L["NotAvailable"]</span>
+                        <span class="k-adm-mute" data-key-tier="unknown">@L["NotAvailable"]</span>
                         break;
                 }
             </dd>
@@ -64,80 +90,105 @@
                     @if (cap is { } c)
                     {
                         var pct = (int)Math.Round(100.0 * c.Used / c.Limit);
-                        var tone = pct >= 95 ? " fill--full" : pct >= 80 ? " fill--high" : "";
-                        <div class="fill@(tone)" role="meter" aria-label="@label" aria-valuemin="0" aria-valuemax="@c.Limit"
-                             aria-valuenow="@c.Used" data-quota="@kind" style="--fill: @pct%"><span class="fill-bar"></span></div>
-                        <p class="kc-small fill-caption">
-                            <span class="num">@L["Admin.Status.QuotaUsed", c.Used.ToString("N0", NumberHtmlExtensions.DisplayFormat()), c.Limit.ToString("N0", NumberHtmlExtensions.DisplayFormat())]</span>
+                        var tone = pct >= 95 ? " k-adm-meter--full" : pct >= 80 ? " k-adm-meter--high" : "";
+                        <div class="k-adm-meter@(tone)" role="meter" aria-label="@label" aria-valuemin="0" aria-valuemax="@c.Limit"
+                             aria-valuenow="@c.Used" data-quota="@kind" style="--fill: @pct%"><span></span></div>
+                        <p class="k-adm-caption">
+                            <span class="k-num">@L["Admin.Status.QuotaUsed", N(c.Used), N(c.Limit)]</span>
                             @if (c.Resets is { } resets)
                             {
-                                <span class="num">@L["Admin.Status.QuotaResets", resets.UtcDateTime.ToString("HH:mm", CultureInfo.InvariantCulture)]</span>
+                                <span class="k-num">@L["Admin.Status.QuotaResets", resets.UtcDateTime.ToString("HH:mm", CultureInfo.InvariantCulture)]</span>
                             }
                         </p>
                     }
                     else
                     {
-                        <span class="kc-mute">@L["Admin.Status.QuotaUnknown"]</span>
+                        <span class="k-adm-mute">@L["Admin.Status.QuotaUnknown"]</span>
                     }
                 </dd>
             }
         </dl>
-    </section>
+    </k-card>
 
-    <section class="kc-panel kc-stack" aria-labelledby="status-keys">
-        <header class="kc-panel-head">
-            <h2 class="kc-panel-title" id="status-keys">@L["Admin.Status.KeyHealth"]</h2>
-        </header>
+    <k-card role="region" aria-labelledby="status-keys">
+        <div class="k-adm-card-head"><h2 class="k-adm-card-title" id="status-keys">@L["Admin.Status.KeyHealth"]</h2></div>
         @if (status.Keys.Count == 0)
         {
             <div data-keys-empty>
-                <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["Admin.Status.NoKeys"].Value) { Icon = EmptyIcon.Inbox }' />
+                <partial name="K/_Empty" model='new KEmptyVm(L["Admin.Status.NoKeys"].Value, null, null, null)' />
             </div>
         }
         else
         {
-            <ul class="kc-plain-list">
+            <ul class="k-adm-list">
                 @foreach (var h in Model.KeyPage!.Items)
                 {
+                    var latest = h.Latest;
+                    Func<object?, IHtmlContent> body =
+                        @<div class="k-adm-stack" data-key-health="@h.KeyId">
+                            <p>
+                                <span class="k-badge @(h.BreakerOpen ? "k-badge--loss" : "k-badge--win")" data-breaker="@(h.BreakerOpen ? "open" : "closed")">@L[h.BreakerOpen ? "Admin.Keys.Health.BreakerOpen" : "Admin.Keys.Health.BreakerClosed"]</span>
+                            </p>
+                            @if (h.BlockedUntil is { } until)
+                            {
+                                <p class="k-adm-mute" data-blocked-until="@until.UtcDateTime.ToString("O", CultureInfo.InvariantCulture)">@L["Admin.Keys.Health.BlockedUntil", until.UtcDateTime.ToString("HH:mm:ss", CultureInfo.InvariantCulture)]</p>
+                            }
+                            @if (latest?.RemainingDay is not null || latest?.RemainingMinute is not null)
+                            {
+                                <dl class="k-adm-facts">
+                                    @if (latest?.RemainingDay is { } remainingDay)
+                                    {
+                                        <dt>@L["Admin.Keys.Health.RemainingDay"]</dt>
+                                        <dd>
+                                            <strong class="k-num" data-remaining-day="@remainingDay">@N(remainingDay)</strong>
+                                            @if (latest.LimitDay is { } limitDay)
+                                            {
+                                                <span class="k-adm-mute">@L["Admin.Keys.Health.Of", N(limitDay)]</span>
+                                            }
+                                        </dd>
+                                    }
+                                    @if (latest?.RemainingMinute is { } remainingMinute)
+                                    {
+                                        <dt>@L["Admin.Keys.Health.RemainingMinute"]</dt>
+                                        <dd>
+                                            <strong class="k-num" data-remaining-minute="@remainingMinute">@N(remainingMinute)</strong>
+                                            @if (latest.LimitMinute is { } limitMinute)
+                                            {
+                                                <span class="k-adm-mute">@L["Admin.Keys.Health.Of", N(limitMinute)]</span>
+                                            }
+                                        </dd>
+                                    }
+                                </dl>
+                            }
+                            @if (latest is null)
+                            {
+                                <p class="k-adm-mute" data-quota-unknown>@L["Admin.Keys.Health.NotMeasured"]</p>
+                            }
+                        </div>;
                     <li data-key-id="@h.KeyId">
-                        <details class="kc-panel kc-fold">
-                            <summary class="kc-fold-head">
-                                <span class="kc-fold-title kc-site-key">
-                                    <strong dir="auto">@h.Label</strong>
-                                    <code dir="ltr">kss_••••@h.Last4</code>
-                                </span>
-                                <span class="kc-chip @(h.BreakerOpen ? "kc-chip--enemy" : "kc-chip--win") kc-fold-count">@L[h.BreakerOpen ? "Admin.Keys.Breaker.Open" : "Admin.Keys.Breaker.Closed"]</span>
-                                <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
-                            </summary>
-                            <div class="kc-fold-body">
-                                <partial name="_KeyHealth" model="h" />
-                            </div>
-                        </details>
+                        <partial name="K/_Fold" model='new KFoldVm("status-key-" + h.KeyId, h.Label + " · kss_••••" + h.Last4, false, body(null), L[h.BreakerOpen ? "Admin.Keys.Breaker.Open" : "Admin.Keys.Breaker.Closed"].Value, null, 3)' />
                     </li>
                 }
             </ul>
-            <partial name="_Pager" model='PagerVm.For(Model.KeyPage, "keys")' />
+            <partial name="K/_Pager" model='PagerVm.For(Model.KeyPage, "keys")' />
         }
-    </section>
+    </k-card>
 
-    <section class="kc-panel kc-stack" aria-labelledby="status-db">
-        <header class="kc-panel-head">
-            <h2 class="kc-panel-title" id="status-db">@L["Admin.Status.Database"]</h2>
-        </header>
-        <div class="kc-actions">
+    <k-card role="region" aria-labelledby="status-db">
+        <div class="k-adm-card-head"><h2 class="k-adm-card-title" id="status-db">@L["Admin.Status.Database"]</h2></div>
+        <div class="k-adm-actions">
             @if (status.DbReachable)
             {
-                <span class="kc-chip kc-chip--win">@L["Admin.Status.DbReachable"]</span>
+                <span class="k-badge k-badge--win">@L["Admin.Status.DbReachable"]</span>
                 @if (status.DbSizeBytes is { } bytes)
                 {
-                    <span class="kc-small num">@L["Admin.Status.DbSize", (bytes >= 1048576 ? (bytes / 1048576.0).ToString("0.0", NumberHtmlExtensions.DisplayFormat()) + " MB" : Math.Max(1, bytes / 1024).ToString("N0", NumberHtmlExtensions.DisplayFormat()) + " KB")]</span>
+                    <span class="k-adm-small k-num">@L["Admin.Status.DbSize", (bytes >= 1048576 ? (bytes / 1048576.0).ToString("0.0", NumberHtmlExtensions.DisplayFormat()) + " MB" : Math.Max(1, bytes / 1024).ToString("N0", NumberHtmlExtensions.DisplayFormat()) + " KB")]</span>
                 }
             }
             else
             {
-                <span class="kc-chip kc-chip--enemy">@L["Admin.Status.DbUnreachable"]</span>
+                <span class="k-badge k-badge--loss">@L["Admin.Status.DbUnreachable"]</span>
             }
         </div>
-    </section>
-</div>
+    </k-card>
 </div>

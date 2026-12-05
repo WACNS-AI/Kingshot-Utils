@@ -1,4 +1,5 @@
 @using System.Globalization
+@using Kingshot_Utils.Admin
 @using Kingshot_Utils.Features.AdminSite
 @using Kingshot_Utils.Features.AdminSite.Controllers
 @using Kingshot_Utils.Diagnostics
@@ -6,24 +7,28 @@
 @model AdminLogsPageModel
 @{
     ViewData["Title"] = L["Admin.Logs.Heading"].Value;
+    ViewData[AdminShellKeys.Section] = "logs";
+    if (Model.Done is not null)
+        ViewData[AdminShellKeys.Done] = ("saved", "Admin.Done.saved");
     string Iso(DateTime t) => t.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
     string Plain(DateTime t) => t.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) + " UTC";
     var pagerVm = PagerVm.ForKeyset(Model.Page);
-    string LevelChip(string level) => level switch { "Error" or "Critical" => "kc-chip--enemy", "Warning" => "kc-chip--ember", _ => "kc-chip--win" };
+    string LevelChip(string level) => level switch { "Error" or "Critical" => "k-badge k-badge--loss", "Warning" => "k-badge k-badge--warn", _ => "k-badge k-badge--win" };
 }
 
-<div class="admin">
-<partial name="_Head" model="@(("logs", Model.Done, Model.Error))" />
+<div class="k-adm-stack">
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Admin.Logs.Heading"].Value, L["Admin.Logs.Help"].Value, null, null, "logs-title")' />
 
-<div class="admin-panes kc-site">
-    <section class="kc-panel kc-stack" aria-labelledby="logs-title">
-        <header class="kc-panel-head">
-            <h2 class="kc-panel-title" id="logs-title">@L["Admin.Logs.Heading"]</h2>
-        </header>
-        <p class="kc-panel-lede">@L["Admin.Logs.Help"]</p>
+    @if (Model.Error is not null)
+    {
+        <div data-admin-error="range">
+            <partial name="K/_Notice" model='new KNoticeVm("error", L["Admin.Diag.RangeError"].Value, null)' />
+        </div>
+    }
 
-        <form method="get" action="/admin/logs" class="kc-filters" role="search">
-            <kc-field label="@L["Admin.Logs.Level"].Value">
+    <k-card>
+        <form method="get" action="/admin/logs" class="k-adm-filters" role="search">
+            <k-field label="@L["Admin.Logs.Level"].Value">
                 <select id="f-level" name="level">
                     <option value="">@L["Admin.Logs.AnyLevel"]</option>
                     @foreach (var l in AdminDiagnosticsController.Levels)
@@ -31,91 +36,86 @@
                         <option value="@l" selected="@(l == Model.Level)">@l</option>
                     }
                 </select>
-            </kc-field>
-            <kc-field label="@L["Admin.Logs.Category"].Value">
+            </k-field>
+            <k-field label="@L["Admin.Logs.Category"].Value">
                 <input id="f-category" name="category" dir="ltr" maxlength="200" autocomplete="off" value="@Model.Category" />
-            </kc-field>
-            <kc-field label="@L["Admin.Diag.Reference"].Value">
+            </k-field>
+            <k-field label="@L["Admin.Diag.Reference"].Value">
                 <input id="f-ref" name="ref" dir="ltr" maxlength="32" autocomplete="off" spellcheck="false" value="@Model.Ref" />
-            </kc-field>
-            <kc-field label="@L["Admin.Diag.Text"].Value">
+            </k-field>
+            <k-field label="@L["Admin.Diag.Text"].Value">
                 <input id="f-q" name="q" dir="auto" maxlength="200" autocomplete="off" value="@Model.Text" />
-            </kc-field>
-            <div class="kc-actions kc-filters-actions">
-                <button type="submit" kc-button="primary">@L["Admin.Log.Filter"]</button>
-                <a kc-button="secondary" href="/admin/logs">@L["Admin.Log.Clear"]</a>
+            </k-field>
+            <div class="k-adm-actions">
+                <k-button type="submit">@L["Admin.Log.Filter"]</k-button>
+                <k-button kind="glass" href="/admin/logs">@L["Admin.Log.Clear"]</k-button>
             </div>
         </form>
 
-        <p class="kc-small" data-logs-total="@Model.Page.Total">@string.Format(CultureInfo.CurrentCulture, L["Admin.Log.Total"].Value, Model.Page.Total.ToString("N0", CultureInfo.InvariantCulture))</p>
+        <p class="k-adm-small" data-logs-total="@Model.Page.Total">@string.Format(CultureInfo.CurrentCulture, L["Admin.Log.Total"].Value, Model.Page.Total.ToString("N0", CultureInfo.InvariantCulture))</p>
 
         @if (Model.Page.Rows.Count == 0)
         {
             <div data-logs-empty>
-                <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["Admin.Logs.None"].Value) { Icon = EmptyIcon.List }' />
+                <partial name="K/_Empty" model='new KEmptyVm(L["Admin.Logs.None"].Value, null, null, null)' />
             </div>
         }
         else
         {
-            <div class="kc-table-wrap" role="region" aria-labelledby="logs-title" tabindex="0">
-                <table class="kc-table">
-                    <thead>
-                    <tr>
-                        <th scope="col">@L["Admin.Log.Time"]</th>
-                        <th scope="col">@L["Admin.Logs.Level"]</th>
-                        <th scope="col">@L["Admin.Logs.Message"]</th>
-                        <th scope="col">@L["Admin.Diag.Reference"]</th>
+            <k-table caption="@L["Admin.Logs.Heading"].Value">
+                <thead>
+                <tr>
+                    <th>@L["Admin.Log.Time"]</th>
+                    <th>@L["Admin.Logs.Level"]</th>
+                    <th>@L["Admin.Logs.Message"]</th>
+                    <th>@L["Admin.Diag.Reference"]</th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var l in Model.Page.Rows)
+                {
+                    <tr data-log-level="@l.Level">
+                        <td class="k-adm-mute"><time datetime="@Iso(l.Utc)" data-local="both">@Plain(l.Utc)</time></td>
+                        <td><span class="@LevelChip(l.Level)">@l.Level</span></td>
+                        <td dir="ltr">
+                            @l.Message<span class="k-adm-sub">@l.Category</span>
+                            @if (l.Exception is not null)
+                            {
+                                <details class="k-adm-trace"><summary>@L["Admin.Logs.Exception"]</summary><pre dir="ltr" class="k-adm-pre">@l.Exception</pre></details>
+                            }
+                        </td>
+                        <td dir="ltr">
+                            @if (l.TraceId is { } t)
+                            {
+                                <a href="/admin/trace/@t"><code>@t[..8]</code></a>
+                            }
+                        </td>
                     </tr>
-                    </thead>
-                    <tbody>
-                    @foreach (var l in Model.Page.Rows)
-                    {
-                        <tr data-log-level="@l.Level">
-                            <td class="kc-mute" data-label="@L["Admin.Log.Time"]"><time datetime="@Iso(l.Utc)" data-local="both">@Plain(l.Utc)</time></td>
-                            <td data-label="@L["Admin.Logs.Level"]"><span class="kc-chip @LevelChip(l.Level)">@l.Level</span></td>
-                            <td dir="ltr" data-label="@L["Admin.Logs.Message"]">
-                                @l.Message<span class="kc-small kc-site-sub">@l.Category</span>
-                                @if (l.Exception is not null)
-                                {
-                                    <details class="kc-site-trace"><summary>@L["Admin.Logs.Exception"]</summary><pre dir="ltr" class="kc-site-pre">@l.Exception</pre></details>
-                                }
-                            </td>
-                            <td dir="ltr" data-label="@L["Admin.Diag.Reference"]">
-                                @if (l.TraceId is { } t)
-                                {
-                                    <a href="/admin/trace/@t"><code>@t[..8]</code></a>
-                                }
-                            </td>
-                        </tr>
-                    }
-                    </tbody>
-                </table>
-            </div>
+                }
+                </tbody>
+            </k-table>
         }
-        <partial name="_Pager" model="@pagerVm" />
-    </section>
+        <partial name="K/_Pager" model="@pagerVm" />
+    </k-card>
 
-    <section class="kc-panel kc-stack" aria-labelledby="logs-retention">
-        <header class="kc-panel-head">
-            <h2 class="kc-panel-title" id="logs-retention">@L["Admin.Log.Retention"]</h2>
-        </header>
-        <form method="post" action="/admin/logs/settings" class="kc-form">
+    <k-card role="region" aria-labelledby="logs-retention">
+        <div class="k-adm-card-head"><h2 class="k-adm-card-title" id="logs-retention">@L["Admin.Log.Retention"]</h2></div>
+        <form method="post" action="/admin/logs/settings" class="k-adm-form">
             @Html.AntiForgeryToken()
-            <kc-field label="@L["Admin.Log.RetentionDays"].Value" hint="@L["Admin.Log.RetentionHelp"].Value">
+            <k-field label="@L["Admin.Log.RetentionDays"].Value" hint="@L["Admin.Log.RetentionHelp"].Value">
                 <input id="retentionDays" name="retentionDays" type="number" min="0" max="@AdminDiagnosticsController.MaxRetentionDays" required value="@Model.RetentionDays" />
-            </kc-field>
-            <kc-field label="@L["Admin.Logs.MinLevel"].Value" hint="@L["Admin.Logs.MinLevelHelp"].Value">
+            </k-field>
+            <k-field label="@L["Admin.Logs.MinLevel"].Value" hint="@L["Admin.Logs.MinLevelHelp"].Value">
                 <select id="level" name="level">
                     @foreach (var l in AdminDiagnosticsController.Levels)
                     {
                         <option value="@l" selected="@(l == Model.MinLevel)">@l</option>
                     }
                 </select>
-            </kc-field>
-            <div class="kc-form-actions">
-                <button type="submit" kc-button="primary">@L["Admin.Settings.Save"]</button>
+            </k-field>
+            <div class="k-adm-actionbar">
+                <k-button type="submit">@L["Admin.Settings.Save"]</k-button>
             </div>
         </form>
-    </section>
-</div>
+    </k-card>
 </div>

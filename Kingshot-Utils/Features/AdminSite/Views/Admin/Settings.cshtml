@@ -1,4 +1,5 @@
 @using System.Globalization
+@using Kingshot_Utils.Admin
 @using Kingshot_Utils.Features.AdminSite
 @using Kingshot_Utils.Features.Input
 @using Kingshot_Utils.MightPulse
@@ -16,303 +17,308 @@
     string N(int? v) => v is { } x ? x.ToString("N0", NumberHtmlExtensions.DisplayFormat()) : "";
     // A settings group opens when the form came back with errors, so the bad field is in view.
     var openSettings = Model.Errors.Count > 0;
+    if (Model.Done is { } done)
+        ViewData[AdminShellKeys.Done] = (done, $"Admin.Done.{done}");
+    // The summary row of a fold: the title, an optional hint, the chevron (the v2 fold head, K/_Fold).
+    Func<(string Title, string? Hint), Microsoft.AspNetCore.Html.IHtmlContent> foldHead = @<summary class="k-fold-head">
+        <span class="k-fold-title" dir="auto">@item.Title</span>
+        @if (!string.IsNullOrWhiteSpace(item.Hint))
+        {
+            <span class="k-fold-count" dir="auto">@item.Hint</span>
+        }
+        <svg class="k-fold-chevron" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
+    </summary>;
 }
 
-<div class="admin">
-<partial name="_AdminNav" model='"settings"' />
-@if (Model.Done is { } done)
-{
-    <partial name="_AdminFlash" model='(done, $"Admin.Done.{done}")' />
-}
-<div class="admin-panes kc-site">
+<div class="k-adm-stack">
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Admin.Title"].Value)' />
+
     @foreach (var code in Model.Errors)
     {
-        <div class="notice notice--error admin-flash" role="alert" data-admin-error="@code">
-            <span class="notice-swatch" aria-hidden="true"></span>
-            <p class="notice-text">@ErrorText(code)</p>
+        <div data-admin-error="@code">
+            <partial name="K/_Notice" model='new KNoticeVm("error", ErrorText(code), null)' />
         </div>
     }
 
-    <form method="post" action="/admin/settings" class="kc-stack" novalidate>
+    <form method="post" action="/admin/settings" class="k-adm-form" novalidate>
         @Html.AntiForgeryToken()
 
-        <details class="kc-panel kc-fold" open="@(openSettings || form.HomeKingdomId is null)">
-            <partial name="_AdminFold" model='(L["Admin.Settings.HomeTitle"].Value, form.HomeKingdomId is { } hk ? string.Join(" · ", new[] { "#" + hk.ToString(CultureInfo.InvariantCulture), form.HomeAllianceTag }.Where(x => !string.IsNullOrWhiteSpace(x))) : null)' />
-            <div class="kc-fold-body">
-                <div class="kc-form-grid">
-                    <p class="kc-panel-lede kc-span-all">@L["Admin.Settings.HomeHelp"]</p>
-                    <kc-field label="@L["Admin.Settings.HomeKingdom"].Value">
+        <details class="k-fold" open="@(openSettings || form.HomeKingdomId is null)">
+            @foldHead((L["Admin.Settings.HomeTitle"].Value, form.HomeKingdomId is { } hk ? string.Join(" · ", new[] { "#" + hk.ToString(CultureInfo.InvariantCulture), form.HomeAllianceTag }.Where(x => !string.IsNullOrWhiteSpace(x))) : null))
+            <div class="k-fold-body">
+                <div class="k-adm-grid">
+                    <p class="k-adm-lede k-adm-span">@L["Admin.Settings.HomeHelp"]</p>
+                    <k-field label="@L["Admin.Settings.HomeKingdom"].Value">
                         <input id="HomeKingdomId" name="HomeKingdomId" type="number" inputmode="numeric" min="1" max="@IdParsing.KingdomIdMaxValue.ToString(CultureInfo.InvariantCulture)" step="1" value="@form.HomeKingdomId" />
-                    </kc-field>
-                    <kc-field label="@L["Admin.Settings.HomeTag"].Value">
+                    </k-field>
+                    <k-field label="@L["Admin.Settings.HomeTag"].Value">
                         <input id="HomeAllianceTag" name="HomeAllianceTag" type="text" maxlength="@IdParsing.AllianceTagMaxLength.ToString(CultureInfo.InvariantCulture)" dir="auto" autocapitalize="characters" autocomplete="off" value="@form.HomeAllianceTag" />
-                    </kc-field>
+                    </k-field>
                 </div>
             </div>
         </details>
 
-        <details class="kc-panel kc-fold" open="@openSettings">
-            <partial name="_AdminFold" model='(L["Admin.Settings.SiteTitle"].Value, form.SiteName)' />
-            <div class="kc-fold-body">
-                <div class="kc-form-grid">
-                    <kc-field label="@L["Admin.Settings.SiteName"].Value">
+        <details class="k-fold" open="@openSettings">
+            @foldHead((L["Admin.Settings.SiteTitle"].Value, form.SiteName))
+            <div class="k-fold-body">
+                <div class="k-adm-grid">
+                    <k-field label="@L["Admin.Settings.SiteName"].Value">
                         <input id="SiteName" name="SiteName" type="text" maxlength="60" required value="@form.SiteName" />
-                    </kc-field>
+                    </k-field>
                     @{
                         var nameCultures = SiteCultures.Enabled(settings);
                         var defaultNameLanguage = SiteCultures.Default(settings, nameCultures).TwoLetterISOLanguageName;
                     }
                     @foreach (var c in nameCultures.DistinctBy(c => c.TwoLetterISOLanguageName).Where(c => c.TwoLetterISOLanguageName != defaultNameLanguage))
                     {
-                        <kc-field label="@L["Admin.Settings.SiteNameIn", c.NativeName].Value">
+                        <k-field label="@L["Admin.Settings.SiteNameIn", c.NativeName].Value">
                             <input id="LocalizedSiteNames-@c.TwoLetterISOLanguageName" name="LocalizedSiteNames[@c.TwoLetterISOLanguageName]" type="text" maxlength="60" dir="auto" value="@(form.LocalizedSiteNames.GetValueOrDefault(c.TwoLetterISOLanguageName))" />
-                        </kc-field>
+                        </k-field>
                     }
-                    <div class="kc-span-all">
-                        <kc-field label="@L["Admin.Settings.Banner"].Value" hint="@L["Admin.Settings.BannerHelp"].Value">
+                    <div class="k-adm-span">
+                        <k-field label="@L["Admin.Settings.Banner"].Value" hint="@L["Admin.Settings.BannerHelp"].Value">
                             <textarea id="Banner" name="Banner" rows="2" maxlength="280" dir="auto">@form.Banner</textarea>
-                        </kc-field>
+                        </k-field>
                     </div>
                 </div>
             </div>
         </details>
 
-        <details class="kc-panel kc-fold" open="@openSettings">
-            <partial name="_AdminFold" model='(L["Admin.Settings.LanguagesTitle"].Value, form.EnabledCultures)' />
-            <div class="kc-fold-body">
-                <div class="kc-form-grid">
-                    <kc-field label="@L["Admin.Settings.EnabledCultures"].Value" hint="@L["Admin.Settings.EnabledCulturesHelp"].Value">
+        <details class="k-fold" open="@openSettings">
+            @foldHead((L["Admin.Settings.LanguagesTitle"].Value, form.EnabledCultures))
+            <div class="k-fold-body">
+                <div class="k-adm-grid">
+                    <k-field label="@L["Admin.Settings.EnabledCultures"].Value" hint="@L["Admin.Settings.EnabledCulturesHelp"].Value">
                         <input id="EnabledCultures" name="EnabledCultures" type="text" dir="ltr" autocomplete="off" required value="@form.EnabledCultures" />
-                    </kc-field>
-                    <kc-field label="@L["Admin.Settings.DefaultCulture"].Value">
+                    </k-field>
+                    <k-field label="@L["Admin.Settings.DefaultCulture"].Value">
                         <input id="DefaultCulture" name="DefaultCulture" type="text" dir="ltr" autocomplete="off" maxlength="16" required value="@form.DefaultCulture" />
-                    </kc-field>
+                    </k-field>
                 </div>
             </div>
         </details>
 
-        <details class="kc-panel kc-fold" open="@openSettings">
-            <partial name="_AdminFold" model='(L["Admin.Settings.LimitsTitle"].Value, form.InteractiveDailyReserve is null ? null : L["Admin.Settings.LimitsHint", N(form.InteractiveDailyReserve), N(form.PerIpPermitsPerMinute)].Value)' />
-            <div class="kc-fold-body">
-                <div class="kc-form-grid">
-                    <kc-field label="@L["Admin.Settings.Reserve"].Value" hint="@L["Admin.Settings.ReserveHelp"].Value">
+        <details class="k-fold" open="@openSettings">
+            @foldHead((L["Admin.Settings.LimitsTitle"].Value, form.InteractiveDailyReserve is null ? null : L["Admin.Settings.LimitsHint", N(form.InteractiveDailyReserve), N(form.PerIpPermitsPerMinute)].Value))
+            <div class="k-fold-body">
+                <div class="k-adm-grid">
+                    <k-field label="@L["Admin.Settings.Reserve"].Value" hint="@L["Admin.Settings.ReserveHelp"].Value">
                         <input id="InteractiveDailyReserve" name="InteractiveDailyReserve" type="number" inputmode="numeric" min="0" max="1000000" step="1" required value="@form.InteractiveDailyReserve" />
-                    </kc-field>
-                    <kc-field label="@L["Admin.Settings.Permits"].Value" hint="@L["Admin.Settings.PermitsHelp"].Value">
+                    </k-field>
+                    <k-field label="@L["Admin.Settings.Permits"].Value" hint="@L["Admin.Settings.PermitsHelp"].Value">
                         <input id="PerIpPermitsPerMinute" name="PerIpPermitsPerMinute" type="number" inputmode="numeric" min="1" max="600" step="1" required value="@form.PerIpPermitsPerMinute" />
-                    </kc-field>
-                    <kc-field label="@L["Admin.Settings.UsageCheckSeconds"].Value" hint="@L["Admin.Settings.UsageCheckSecondsHelp"].Value">
+                    </k-field>
+                    <k-field label="@L["Admin.Settings.UsageCheckSeconds"].Value" hint="@L["Admin.Settings.UsageCheckSecondsHelp"].Value">
                         <input id="UsageCheckSeconds" name="UsageCheckSeconds" type="number" inputmode="numeric" min="5" max="120" step="1" required value="@form.UsageCheckSeconds" />
-                    </kc-field>
-                    <kc-field label="@L["Admin.Settings.VisitorFetchSeconds"].Value" hint="@L["Admin.Settings.VisitorFetchSecondsHelp"].Value">
+                    </k-field>
+                    <k-field label="@L["Admin.Settings.VisitorFetchSeconds"].Value" hint="@L["Admin.Settings.VisitorFetchSecondsHelp"].Value">
                         <input id="VisitorFetchSeconds" name="VisitorFetchSeconds" type="number" inputmode="numeric" min="5" max="75" step="1" required value="@form.VisitorFetchSeconds" />
-                    </kc-field>
-                    <kc-field label="@L["Admin.Settings.LiveWaitSeconds"].Value" hint="@L["Admin.Settings.LiveWaitSecondsHelp"].Value">
+                    </k-field>
+                    <k-field label="@L["Admin.Settings.LiveWaitSeconds"].Value" hint="@L["Admin.Settings.LiveWaitSecondsHelp"].Value">
                         <input id="LiveWaitSeconds" name="LiveWaitSeconds" type="number" inputmode="numeric" min="1" max="30" step="1" required value="@form.LiveWaitSeconds" />
-                    </kc-field>
-                    <kc-field label="@L["Admin.Settings.VisitorLaneWorkers"].Value" hint="@L["Admin.Settings.VisitorLaneWorkersHelp"].Value">
+                    </k-field>
+                    <k-field label="@L["Admin.Settings.VisitorLaneWorkers"].Value" hint="@L["Admin.Settings.VisitorLaneWorkersHelp"].Value">
                         <input id="VisitorLaneWorkers" name="VisitorLaneWorkers" type="number" inputmode="numeric" min="1" max="8" step="1" required value="@form.VisitorLaneWorkers" />
-                    </kc-field>
-                    <kc-field label="@L["Admin.Settings.VisitorLaneCapacity"].Value" hint="@L["Admin.Settings.VisitorLaneCapacityHelp"].Value">
+                    </k-field>
+                    <k-field label="@L["Admin.Settings.VisitorLaneCapacity"].Value" hint="@L["Admin.Settings.VisitorLaneCapacityHelp"].Value">
                         <input id="VisitorLaneCapacity" name="VisitorLaneCapacity" type="number" inputmode="numeric" min="10" max="1000" step="1" required value="@form.VisitorLaneCapacity" />
-                    </kc-field>
-                    <kc-field label="@L["Admin.Settings.LivePollSeconds"].Value" hint="@L["Admin.Settings.LivePollSecondsHelp"].Value">
+                    </k-field>
+                    <k-field label="@L["Admin.Settings.LivePollSeconds"].Value" hint="@L["Admin.Settings.LivePollSecondsHelp"].Value">
                         <input id="LivePollSeconds" name="LivePollSeconds" type="number" inputmode="numeric" min="1" max="30" step="1" required value="@form.LivePollSeconds" />
-                    </kc-field>
-                    <kc-field label="@L["Admin.Settings.LivePollMaxTries"].Value" hint="@L["Admin.Settings.LivePollMaxTriesHelp"].Value">
+                    </k-field>
+                    <k-field label="@L["Admin.Settings.LivePollMaxTries"].Value" hint="@L["Admin.Settings.LivePollMaxTriesHelp"].Value">
                         <input id="LivePollMaxTries" name="LivePollMaxTries" type="number" inputmode="numeric" min="1" max="120" step="1" required value="@form.LivePollMaxTries" />
-                    </kc-field>
-                    <kc-field label="@L["Admin.Settings.StatusPollPermitsPerMinute"].Value" hint="@L["Admin.Settings.StatusPollPermitsPerMinuteHelp"].Value">
+                    </k-field>
+                    <k-field label="@L["Admin.Settings.StatusPollPermitsPerMinute"].Value" hint="@L["Admin.Settings.StatusPollPermitsPerMinuteHelp"].Value">
                         <input id="StatusPollPermitsPerMinute" name="StatusPollPermitsPerMinute" type="number" inputmode="numeric" min="30" max="1200" step="1" required value="@form.StatusPollPermitsPerMinute" />
-                    </kc-field>
-                    <kc-field label="@L["Admin.Settings.VisitorLanePerVisitor"].Value" hint="@L["Admin.Settings.VisitorLanePerVisitorHelp"].Value">
+                    </k-field>
+                    <k-field label="@L["Admin.Settings.VisitorLanePerVisitor"].Value" hint="@L["Admin.Settings.VisitorLanePerVisitorHelp"].Value">
                         <input id="VisitorLanePerVisitor" name="VisitorLanePerVisitor" type="number" inputmode="numeric" min="1" max="50" step="1" required value="@form.VisitorLanePerVisitor" />
-                    </kc-field>
-                    <kc-field label="@L["Admin.Settings.RequestDeadlinePublicSeconds"].Value" hint="@L["Admin.Settings.RequestDeadlinePublicSecondsHelp"].Value">
+                    </k-field>
+                    <k-field label="@L["Admin.Settings.RequestDeadlinePublicSeconds"].Value" hint="@L["Admin.Settings.RequestDeadlinePublicSecondsHelp"].Value">
                         <input id="RequestDeadlinePublicSeconds" name="RequestDeadlinePublicSeconds" type="number" inputmode="numeric" min="3" max="60" step="1" required value="@form.RequestDeadlinePublicSeconds" />
-                    </kc-field>
-                    <kc-field label="@L["Admin.Settings.RequestDeadlineAdminSeconds"].Value" hint="@L["Admin.Settings.RequestDeadlineAdminSecondsHelp"].Value">
+                    </k-field>
+                    <k-field label="@L["Admin.Settings.RequestDeadlineAdminSeconds"].Value" hint="@L["Admin.Settings.RequestDeadlineAdminSecondsHelp"].Value">
                         <input id="RequestDeadlineAdminSeconds" name="RequestDeadlineAdminSeconds" type="number" inputmode="numeric" min="5" max="120" step="1" required value="@form.RequestDeadlineAdminSeconds" />
-                    </kc-field>
-                    <kc-field label="@L["Admin.Settings.RequestDeadlineLongSeconds"].Value" hint="@L["Admin.Settings.RequestDeadlineLongSecondsHelp"].Value">
+                    </k-field>
+                    <k-field label="@L["Admin.Settings.RequestDeadlineLongSeconds"].Value" hint="@L["Admin.Settings.RequestDeadlineLongSecondsHelp"].Value">
                         <input id="RequestDeadlineLongSeconds" name="RequestDeadlineLongSeconds" type="number" inputmode="numeric" min="30" max="600" step="1" required value="@form.RequestDeadlineLongSeconds" />
-                    </kc-field>
-                    <kc-field label="@L["Admin.Settings.GlobalPerIpPermitsPerMinute"].Value" hint="@L["Admin.Settings.GlobalPerIpPermitsPerMinuteHelp"].Value">
+                    </k-field>
+                    <k-field label="@L["Admin.Settings.GlobalPerIpPermitsPerMinute"].Value" hint="@L["Admin.Settings.GlobalPerIpPermitsPerMinuteHelp"].Value">
                         <input id="GlobalPerIpPermitsPerMinute" name="GlobalPerIpPermitsPerMinute" type="number" inputmode="numeric" min="60" max="6000" step="1" required value="@form.GlobalPerIpPermitsPerMinute" />
-                    </kc-field>
-                    <kc-field label="@L["Admin.Settings.ImagePerIpPermitsPerMinute"].Value" hint="@L["Admin.Settings.ImagePerIpPermitsPerMinuteHelp"].Value">
+                    </k-field>
+                    <k-field label="@L["Admin.Settings.ImagePerIpPermitsPerMinute"].Value" hint="@L["Admin.Settings.ImagePerIpPermitsPerMinuteHelp"].Value">
                         <input id="ImagePerIpPermitsPerMinute" name="ImagePerIpPermitsPerMinute" type="number" inputmode="numeric" min="30" max="2000" step="1" required value="@form.ImagePerIpPermitsPerMinute" />
-                    </kc-field>
-                    <kc-field label="@L["Admin.Settings.ImageQueueLimit"].Value" hint="@L["Admin.Settings.ImageQueueLimitHelp"].Value">
+                    </k-field>
+                    <k-field label="@L["Admin.Settings.ImageQueueLimit"].Value" hint="@L["Admin.Settings.ImageQueueLimitHelp"].Value">
                         <input id="ImageQueueLimit" name="ImageQueueLimit" type="number" inputmode="numeric" min="100" max="20000" step="1" required value="@form.ImageQueueLimit" />
-                    </kc-field>
-                    <kc-field label="@L["Admin.Settings.ClaimRunWorkers"].Value" hint="@L["Admin.Settings.ClaimRunWorkersHelp"].Value">
+                    </k-field>
+                    <k-field label="@L["Admin.Settings.ClaimRunWorkers"].Value" hint="@L["Admin.Settings.ClaimRunWorkersHelp"].Value">
                         <input id="ClaimRunWorkers" name="ClaimRunWorkers" type="number" inputmode="numeric" min="1" max="8" step="1" required value="@form.ClaimRunWorkers" />
-                    </kc-field>
-                    <kc-field label="@L["Admin.Settings.ClaimRunKeepDays"].Value" hint="@L["Admin.Settings.ClaimRunKeepDaysHelp"].Value">
+                    </k-field>
+                    <k-field label="@L["Admin.Settings.ClaimRunKeepDays"].Value" hint="@L["Admin.Settings.ClaimRunKeepDaysHelp"].Value">
                         <input id="ClaimRunKeepDays" name="ClaimRunKeepDays" type="number" inputmode="numeric" min="1" max="90" step="1" required value="@form.ClaimRunKeepDays" />
-                    </kc-field>
-                    <kc-field label="@L["Admin.Settings.ClaimPollSeconds"].Value" hint="@L["Admin.Settings.ClaimPollSecondsHelp"].Value">
+                    </k-field>
+                    <k-field label="@L["Admin.Settings.ClaimPollSeconds"].Value" hint="@L["Admin.Settings.ClaimPollSecondsHelp"].Value">
                         <input id="ClaimPollSeconds" name="ClaimPollSeconds" type="number" inputmode="numeric" min="1" max="30" step="1" required value="@form.ClaimPollSeconds" />
-                    </kc-field>
-                    <kc-field label="@L["Admin.Settings.ClaimResultShownMinutes"].Value" hint="@L["Admin.Settings.ClaimResultShownMinutesHelp"].Value">
+                    </k-field>
+                    <k-field label="@L["Admin.Settings.ClaimResultShownMinutes"].Value" hint="@L["Admin.Settings.ClaimResultShownMinutesHelp"].Value">
                         <input id="ClaimResultShownMinutes" name="ClaimResultShownMinutes" type="number" inputmode="numeric" min="1" max="120" step="1" required value="@form.ClaimResultShownMinutes" />
-                    </kc-field>
-                    <kc-field label="@L["Admin.Settings.HistoryCountsCacheSeconds"].Value" hint="@L["Admin.Settings.HistoryCountsCacheSecondsHelp"].Value">
+                    </k-field>
+                    <k-field label="@L["Admin.Settings.HistoryCountsCacheSeconds"].Value" hint="@L["Admin.Settings.HistoryCountsCacheSecondsHelp"].Value">
                         <input id="HistoryCountsCacheSeconds" name="HistoryCountsCacheSeconds" type="number" inputmode="numeric" min="0" max="3600" step="1" required value="@form.HistoryCountsCacheSeconds" />
-                    </kc-field>
-                    <kc-field label="@L["Admin.Settings.ListFoldRows"].Value" hint="@L["Admin.Settings.ListFoldRowsHelp"].Value">
+                    </k-field>
+                    <k-field label="@L["Admin.Settings.ListFoldRows"].Value" hint="@L["Admin.Settings.ListFoldRowsHelp"].Value">
                         <input id="ListFoldRows" name="ListFoldRows" type="number" inputmode="numeric" min="1" max="200" step="1" required value="@form.ListFoldRows" />
-                    </kc-field>
+                    </k-field>
                 </div>
             </div>
         </details>
 
-        <details class="kc-panel kc-fold" open="@openSettings">
-            <partial name="_AdminFold" model='(L["Admin.Settings.PagesTitle"].Value, form.ListPageSize is null ? null : L["Admin.Settings.PagesHint", N(form.ListPageSize), N(form.AdminListPageSize)].Value)' />
-            <div class="kc-fold-body">
-                <div class="kc-form-grid">
-                    <kc-field label="@L["Admin.Settings.ListPageSize"].Value" hint="@L["Admin.Settings.ListPageSizeHelp"].Value">
+        <details class="k-fold" open="@openSettings">
+            @foldHead((L["Admin.Settings.PagesTitle"].Value, form.ListPageSize is null ? null : L["Admin.Settings.PagesHint", N(form.ListPageSize), N(form.AdminListPageSize)].Value))
+            <div class="k-fold-body">
+                <div class="k-adm-grid">
+                    <k-field label="@L["Admin.Settings.ListPageSize"].Value" hint="@L["Admin.Settings.ListPageSizeHelp"].Value">
                         <input id="ListPageSize" name="ListPageSize" type="number" inputmode="numeric" min="5" max="100" step="1" required value="@form.ListPageSize" />
-                    </kc-field>
-                    <kc-field label="@L["Admin.Settings.AdminListPageSize"].Value" hint="@L["Admin.Settings.AdminListPageSizeHelp"].Value">
+                    </k-field>
+                    <k-field label="@L["Admin.Settings.AdminListPageSize"].Value" hint="@L["Admin.Settings.AdminListPageSizeHelp"].Value">
                         <input id="AdminListPageSize" name="AdminListPageSize" type="number" inputmode="numeric" min="5" max="100" step="1" required value="@form.AdminListPageSize" />
-                    </kc-field>
-                    <kc-field label="@L["Admin.Settings.SummaryCacheSeconds"].Value" hint="@L["Admin.Settings.SummaryCacheSecondsHelp"].Value">
+                    </k-field>
+                    <k-field label="@L["Admin.Settings.SummaryCacheSeconds"].Value" hint="@L["Admin.Settings.SummaryCacheSecondsHelp"].Value">
                         <input id="SummaryCacheSeconds" name="SummaryCacheSeconds" type="number" inputmode="numeric" min="0" max="3600" step="1" required value="@form.SummaryCacheSeconds" />
-                    </kc-field>
-                    <kc-field label="@L["Admin.Settings.SummaryTimeoutSeconds"].Value" hint="@L["Admin.Settings.SummaryTimeoutSecondsHelp"].Value">
+                    </k-field>
+                    <k-field label="@L["Admin.Settings.SummaryTimeoutSeconds"].Value" hint="@L["Admin.Settings.SummaryTimeoutSecondsHelp"].Value">
                         <input id="SummaryTimeoutSeconds" name="SummaryTimeoutSeconds" type="number" inputmode="numeric" min="1" max="120" step="1" required value="@form.SummaryTimeoutSeconds" />
-                    </kc-field>
-                    <kc-field label="@L["Admin.Settings.TrafficMaxWindowDays"].Value" hint="@L["Admin.Settings.TrafficMaxWindowDaysHelp"].Value">
+                    </k-field>
+                    <k-field label="@L["Admin.Settings.TrafficMaxWindowDays"].Value" hint="@L["Admin.Settings.TrafficMaxWindowDaysHelp"].Value">
                         <input id="TrafficMaxWindowDays" name="TrafficMaxWindowDays" type="number" inputmode="numeric" min="1" max="3650" step="1" required value="@form.TrafficMaxWindowDays" />
-                    </kc-field>
+                    </k-field>
                 </div>
             </div>
         </details>
 
-        <details class="kc-panel kc-fold" open="@openSettings">
-            <partial name="_AdminFold" model='(L["Admin.Settings.RefreshTitle"].Value, form.AutoRefreshAgeHours is null ? null : L["Admin.Settings.RefreshHint", N(form.AutoRefreshAgeHours), N(form.HomeScoresRefreshMinutes)].Value)' />
-            <div class="kc-fold-body">
-                <div class="kc-form-grid">
-                    <kc-field label="@L["Admin.Settings.AutoRefresh"].Value" hint="@L["Admin.Settings.AutoRefreshHelp"].Value">
+        <details class="k-fold" open="@openSettings">
+            @foldHead((L["Admin.Settings.RefreshTitle"].Value, form.AutoRefreshAgeHours is null ? null : L["Admin.Settings.RefreshHint", N(form.AutoRefreshAgeHours), N(form.HomeScoresRefreshMinutes)].Value))
+            <div class="k-fold-body">
+                <div class="k-adm-grid">
+                    <k-field label="@L["Admin.Settings.AutoRefresh"].Value" hint="@L["Admin.Settings.AutoRefreshHelp"].Value">
                         <input id="AutoRefreshAgeHours" name="AutoRefreshAgeHours" type="number" inputmode="numeric" min="0" max="720" step="1" required value="@form.AutoRefreshAgeHours" />
-                    </kc-field>
-                    <kc-field label="@L["Admin.Settings.ScoresRefresh"].Value" hint="@L["Admin.Settings.ScoresRefreshHelp"].Value">
+                    </k-field>
+                    <k-field label="@L["Admin.Settings.ScoresRefresh"].Value" hint="@L["Admin.Settings.ScoresRefreshHelp"].Value">
                         <input id="HomeScoresRefreshMinutes" name="HomeScoresRefreshMinutes" type="number" inputmode="numeric" min="1" max="1440" step="1" required value="@form.HomeScoresRefreshMinutes" />
-                    </kc-field>
-                    <kc-field label="@L["Admin.Settings.DataRefresh"].Value" hint="@L["Admin.Settings.DataRefreshHelp"].Value">
+                    </k-field>
+                    <k-field label="@L["Admin.Settings.DataRefresh"].Value" hint="@L["Admin.Settings.DataRefreshHelp"].Value">
                         <input id="HomeDataRefreshMinutes" name="HomeDataRefreshMinutes" type="number" inputmode="numeric" min="5" max="1440" step="1" required value="@form.HomeDataRefreshMinutes" />
-                    </kc-field>
-                    <kc-field label="@L["Admin.Settings.Retention"].Value" hint="@L["Admin.Settings.RetentionHelp"].Value">
+                    </k-field>
+                    <k-field label="@L["Admin.Settings.Retention"].Value" hint="@L["Admin.Settings.RetentionHelp"].Value">
                         <input id="RefreshLogRetentionDays" name="RefreshLogRetentionDays" type="number" inputmode="numeric" min="0" max="3650" step="1" required value="@form.RefreshLogRetentionDays" />
-                    </kc-field>
+                    </k-field>
                 </div>
             </div>
         </details>
 
-        <details class="kc-panel kc-fold" open="@openSettings">
-            <partial name="_AdminFold" model='(L["Admin.Settings.OverviewTitle"].Value, form.OverviewWindowHours is null ? null : L["Admin.Settings.OverviewHint", N(form.OverviewWindowHours)].Value)' />
-            <div class="kc-fold-body">
-                <div class="kc-form-grid">
-                    <kc-field label="@L["Admin.Settings.OverviewWindow"].Value" hint="@L["Admin.Settings.OverviewWindowHelp"].Value">
+        <details class="k-fold" open="@openSettings">
+            @foldHead((L["Admin.Settings.OverviewTitle"].Value, form.OverviewWindowHours is null ? null : L["Admin.Settings.OverviewHint", N(form.OverviewWindowHours)].Value))
+            <div class="k-fold-body">
+                <div class="k-adm-grid">
+                    <k-field label="@L["Admin.Settings.OverviewWindow"].Value" hint="@L["Admin.Settings.OverviewWindowHelp"].Value">
                         <input id="OverviewWindowHours" name="OverviewWindowHours" type="number" inputmode="numeric" min="1" max="720" step="1" required value="@form.OverviewWindowHours" />
-                    </kc-field>
-                    <kc-field label="@L["Admin.Settings.JobStall"].Value" hint="@L["Admin.Settings.JobStallHelp"].Value">
+                    </k-field>
+                    <k-field label="@L["Admin.Settings.JobStall"].Value" hint="@L["Admin.Settings.JobStallHelp"].Value">
                         <input id="JobStallMinutes" name="JobStallMinutes" type="number" inputmode="numeric" min="5" max="1440" step="1" required value="@form.JobStallMinutes" />
-                    </kc-field>
+                    </k-field>
                 </div>
             </div>
         </details>
 
-        <details class="kc-panel kc-fold" open="@openSettings">
-            <partial name="_AdminFold" model='(L["Admin.Settings.ThemesTitle"].Value, form.DefaultTheme is null ? null : L[$"Admin.Settings.Theme.{form.DefaultTheme}"].Value)' />
-            <div class="kc-fold-body">
-                <div class="kc-form-grid">
+        <details class="k-fold" open="@openSettings">
+            @foldHead((L["Admin.Settings.ThemesTitle"].Value, form.DefaultTheme is null ? null : L[$"Admin.Settings.Theme.{form.DefaultTheme}"].Value))
+            <div class="k-fold-body">
+                <div class="k-adm-grid">
                     <input type="hidden" name="EnabledThemesPosted" value="true" />
-                    <fieldset class="kc-field">
+                    <fieldset class="k-adm-set k-adm-span">
                         <legend>@L["Admin.Settings.EnabledThemes"]</legend>
                         @foreach (var theme in SiteSettings.AllThemes)
                         {
-                            <label><input type="checkbox" name="EnabledThemes" value="@theme" checked="@form.EnabledThemes.Contains(theme)" /> @L[$"Admin.Settings.Theme.{theme}"]</label>
+                            <k-check id="theme-@theme" name="EnabledThemes" value="@theme" checked="@form.EnabledThemes.Contains(theme)" label="@L[$"Admin.Settings.Theme.{theme}"].Value" />
                         }
-                        <small>@L["Admin.Settings.EnabledThemesHelp"]</small>
+                        <small class="k-adm-small">@L["Admin.Settings.EnabledThemesHelp"]</small>
                     </fieldset>
-                    <kc-field label="@L["Admin.Settings.DefaultTheme"].Value" hint="@L["Admin.Settings.DefaultThemeHelp"].Value">
+                    <k-field label="@L["Admin.Settings.DefaultTheme"].Value" hint="@L["Admin.Settings.DefaultThemeHelp"].Value">
                         <select id="DefaultTheme" name="DefaultTheme">
                             @foreach (var theme in new[] { "auto" }.Concat(SiteSettings.AllThemes))
                             {
                                 <option value="@theme" selected="@(theme == form.DefaultTheme)">@L[$"Admin.Settings.Theme.{theme}"]</option>
                             }
                         </select>
-                    </kc-field>
-                    <kc-field label="@L["Admin.Settings.KvkBattleStages"].Value" hint="@L["Admin.Settings.KvkBattleStagesHelp"].Value">
+                    </k-field>
+                    <k-field label="@L["Admin.Settings.KvkBattleStages"].Value" hint="@L["Admin.Settings.KvkBattleStagesHelp"].Value">
                         <input id="KvkBattleStages" name="KvkBattleStages" type="text" dir="ltr" autocomplete="off" maxlength="400" value="@form.KvkBattleStages" />
-                    </kc-field>
-                    <kc-field label="@L["Admin.Settings.GiftMoodHours"].Value" hint="@L["Admin.Settings.GiftMoodHoursHelp"].Value">
+                    </k-field>
+                    <k-field label="@L["Admin.Settings.GiftMoodHours"].Value" hint="@L["Admin.Settings.GiftMoodHoursHelp"].Value">
                         <input id="GiftMoodHours" name="GiftMoodHours" type="number" inputmode="numeric" min="1" max="168" step="1" required value="@form.GiftMoodHours" />
-                    </kc-field>
-                    <kc-field label="@L["Admin.Settings.MoodCacheSeconds"].Value" hint="@L["Admin.Settings.MoodCacheSecondsHelp"].Value">
+                    </k-field>
+                    <k-field label="@L["Admin.Settings.MoodCacheSeconds"].Value" hint="@L["Admin.Settings.MoodCacheSecondsHelp"].Value">
                         <input id="MoodCacheSeconds" name="MoodCacheSeconds" type="number" inputmode="numeric" min="10" max="3600" step="1" required value="@form.MoodCacheSeconds" />
-                    </kc-field>
-                    <kc-field label="@L["Admin.Settings.ShareCardCacheMb"].Value" hint="@L["Admin.Settings.ShareCardCacheMbHelp"].Value">
+                    </k-field>
+                    <k-field label="@L["Admin.Settings.ShareCardCacheMb"].Value" hint="@L["Admin.Settings.ShareCardCacheMbHelp"].Value">
                         <input id="ShareCardCacheMb" name="ShareCardCacheMb" type="number" inputmode="numeric" min="8" max="1024" step="1" required value="@form.ShareCardCacheMb" />
-                    </kc-field>
-                    <kc-field label="@L["Admin.Settings.ShareCardMaxAgeHours"].Value" hint="@L["Admin.Settings.ShareCardMaxAgeHoursHelp"].Value">
+                    </k-field>
+                    <k-field label="@L["Admin.Settings.ShareCardMaxAgeHours"].Value" hint="@L["Admin.Settings.ShareCardMaxAgeHoursHelp"].Value">
                         <input id="ShareCardMaxAgeHours" name="ShareCardMaxAgeHours" type="number" inputmode="numeric" min="1" max="720" step="1" required value="@form.ShareCardMaxAgeHours" />
-                    </kc-field>
+                    </k-field>
                 </div>
             </div>
         </details>
 
-        <div class="admin-actionbar">
-            <button type="submit" kc-button="primary">@L["Admin.Settings.Save"]</button>
+        <div class="k-adm-actionbar">
+            <k-button type="submit">@L["Admin.Settings.Save"]</k-button>
         </div>
     </form>
 
     @{ var homeFeed = Model.HomeFeed ?? HomeFeedForm.From(Model.Settings); }
-    <form method="post" action="/admin/home-feed" class="kc-stack" novalidate>
+    <form method="post" action="/admin/home-feed" class="k-adm-form" novalidate>
         @Html.AntiForgeryToken()
-            <details class="kc-panel kc-fold" open="@(Model.Errors.Contains("HomeFeedRange"))">
-                <partial name="_AdminFold" model='(L["HomeKc.Admin.Title"].Value, (string?)null)' />
-                <div class="kc-fold-body">
-                    <div class="kc-form-grid">
-                        <kc-field label="@L["HomeKc.Admin.Items"].Value" hint="@L["HomeKc.Admin.ItemsHelp"].Value">
+            <details class="k-fold" open="@(Model.Errors.Contains("HomeFeedRange"))">
+                @foldHead((L["HomeKc.Admin.Title"].Value, (string?)null))
+                <div class="k-fold-body">
+                    <div class="k-adm-grid">
+                        <k-field label="@L["HomeKc.Admin.Items"].Value" hint="@L["HomeKc.Admin.ItemsHelp"].Value">
                             <input id="HomeFeedItems" name="Items" type="number" inputmode="numeric" min="3" max="15" step="1" required value="@homeFeed.Items" />
-                        </kc-field>
-                        <kc-field label="@L["HomeKc.Admin.WatchScan"].Value" hint="@L["HomeKc.Admin.WatchScanHelp"].Value">
+                        </k-field>
+                        <k-field label="@L["HomeKc.Admin.WatchScan"].Value" hint="@L["HomeKc.Admin.WatchScanHelp"].Value">
                             <input id="HomeFeedWatchScan" name="WatchScan" type="number" inputmode="numeric" min="1" max="30" step="1" required value="@homeFeed.WatchScan" />
-                        </kc-field>
-                        <kc-field label="@L["HomeKc.Admin.MinChange"].Value" hint="@L["HomeKc.Admin.MinChangeHelp"].Value">
+                        </k-field>
+                        <k-field label="@L["HomeKc.Admin.MinChange"].Value" hint="@L["HomeKc.Admin.MinChangeHelp"].Value">
                             <input id="HomeFeedMinChangePercent" name="MinChangePercent" type="number" inputmode="decimal" min="0.5" max="50" step="0.1" required value="@(homeFeed.MinChangePercent is { } mc ? mc.ToString(CultureInfo.InvariantCulture) : "")" />
-                        </kc-field>
-                        <kc-field label="@L["HomeKc.Admin.CacheMinutes"].Value" hint="@L["HomeKc.Admin.CacheMinutesHelp"].Value">
+                        </k-field>
+                        <k-field label="@L["HomeKc.Admin.CacheMinutes"].Value" hint="@L["HomeKc.Admin.CacheMinutesHelp"].Value">
                             <input id="HomeFeedCacheMinutes" name="CacheMinutes" type="number" inputmode="numeric" min="0" max="120" step="1" required value="@homeFeed.CacheMinutes" />
-                        </kc-field>
-                        <kc-field label="@L["HomeKc.Admin.ClaimMax"].Value" hint="@L["HomeKc.Admin.ClaimMaxHelp"].Value">
+                        </k-field>
+                        <k-field label="@L["HomeKc.Admin.ClaimMax"].Value" hint="@L["HomeKc.Admin.ClaimMaxHelp"].Value">
                             <input id="HomeClaimMaxCodes" name="ClaimMaxCodes" type="number" inputmode="numeric" min="1" max="30" step="1" required value="@homeFeed.ClaimMaxCodes" />
-                        </kc-field>
+                        </k-field>
                     </div>
-                    <div class="kc-form-actions">
-                        <button type="submit" kc-button="primary">@L["Admin.Settings.Save"]</button>
+                    <div class="k-adm-actionbar">
+                        <k-button type="submit">@L["Admin.Settings.Save"]</k-button>
                     </div>
                 </div>
             </details>
     </form>
 
-    <fieldset class="kc-panel kc-stack kc-site-access" disabled>
-        <legend class="kc-panel-title">@L["Admin.Access.Title"]</legend>
-        <div class="kc-actions">
-            <kc-check kind="radio" id="access-public" name="access" value="public" checked="true" label="@L["Admin.Access.Public"].Value" />
-        </div>
-        <div class="kc-actions">
-            <kc-check kind="radio" id="access-alliance" name="access" value="alliance" label="@L["Admin.Access.AllianceOnly"].Value" />
-            <span class="kc-chip kc-chip--info">@L["Admin.ComingLater"]</span>
-        </div>
-        <div class="kc-actions">
-            <kc-check kind="radio" id="access-people" name="access" value="people" label="@L["Admin.Access.SpecificPeople"].Value" />
-            <span class="kc-chip kc-chip--info">@L["Admin.ComingLater"]</span>
-        </div>
-    </fieldset>
-</div>
+    <k-card>
+        <fieldset class="k-adm-set k-adm-choices" disabled>
+            <legend>@L["Admin.Access.Title"]</legend>
+            <div class="k-check"><input class="k-check-input" type="radio" id="access-public" name="access" value="public" checked /><label class="k-check-label" for="access-public">@L["Admin.Access.Public"]</label></div>
+            <div class="k-adm-inline">
+                <div class="k-check"><input class="k-check-input" type="radio" id="access-alliance" name="access" value="alliance" /><label class="k-check-label" for="access-alliance">@L["Admin.Access.AllianceOnly"]</label></div>
+                <span class="k-badge k-badge--info">@L["Admin.ComingLater"]</span>
+            </div>
+            <div class="k-adm-inline">
+                <div class="k-check"><input class="k-check-input" type="radio" id="access-people" name="access" value="people" /><label class="k-check-label" for="access-people">@L["Admin.Access.SpecificPeople"]</label></div>
+                <span class="k-badge k-badge--info">@L["Admin.ComingLater"]</span>
+            </div>
+        </fieldset>
+    </k-card>
 </div>

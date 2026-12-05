@@ -5,43 +5,40 @@
     ViewData[PageWidth.Key] = PageWidth.Reading;
 }
 
-<section class="signin" aria-labelledby="signin-title">
-    <div class="kc-panel kc-panel--gold signin-panel">
-        <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Admin.Login.Title"].Value) { TitleId = "signin-title" }' />
+<section class="k-adm-signin" aria-labelledby="signin-title">
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Admin.Login.Title"].Value, null, null, null, "signin-title")' />
 
+    <k-card kind="glass">
         @if (!Model.IsConfigured)
         {
-            <div class="notice notice--warn" role="alert" data-login-unconfigured>
-                <span class="notice-swatch" aria-hidden="true"></span>
-                <p class="notice-text">@L["Admin.NotConfigured"]</p>
+            <div data-login-unconfigured>
+                <partial name="K/_Notice" model='new KNoticeVm("warn", L["Admin.NotConfigured"].Value, null)' />
             </div>
         }
         else
         {
             if (Model.Outcome == LoginOutcome.LockedOut)
             {
-                <div class="notice notice--error" role="alert" data-login-locked>
-                    <span class="notice-swatch" aria-hidden="true"></span>
-                    <p class="notice-text">@L["Admin.Login.LockedOut"]</p>
+                <div data-login-locked>
+                    <partial name="K/_Notice" model='new KNoticeVm("error", L["Admin.Login.LockedOut"].Value, null)' />
                 </div>
             }
             else if (Model.Outcome == LoginOutcome.WrongPassword)
             {
-                <div class="notice notice--error" role="alert" data-login-error>
-                    <span class="notice-swatch" aria-hidden="true"></span>
-                    <p class="notice-text">@L["Admin.Login.Wrong"]</p>
+                <div data-login-error>
+                    <partial name="K/_Notice" model='new KNoticeVm("error", L["Admin.Login.Wrong"].Value, null)' />
                 </div>
             }
 
-            <form method="post" action="/admin/login" class="kc-stack">
+            <form method="post" action="/admin/login" class="k-adm-form">
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
-                <kc-field label="@L["Admin.Login.Password"].Value">
+                <k-field label="@L["Admin.Login.Password"].Value">
                     <input id="password" name="password" type="password" autocomplete="current-password" required autofocus />
-                </kc-field>
-                <button type="submit" kc-button="primary">@L["Admin.Login.Submit"]</button>
+                </k-field>
+                <k-button type="submit">@L["Admin.Login.Submit"]</k-button>
             </form>
-            <p class="signin-alt"><a href="/signin" data-site-signin-link>@L["Admin.Login.SiteSignIn"]</a></p>
+            <p class="k-adm-signin-alt"><a href="/signin" data-site-signin-link>@L["Admin.Login.SiteSignIn"]</a></p>
         }
-    </div>
+    </k-card>
 </section>

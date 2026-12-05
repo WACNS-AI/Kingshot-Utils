@@ -117,11 +117,11 @@ public class ListFoldTests
 
         await SetFoldAsync(f.Services, 1);
         var closed = await PageAsync(owner, "/admin/blocking");
-        AssertClosed(closed, "data-banned-fold", "blocking-accounts");
+        AssertClosed(closed, "id=\"blocking-accounts\"", "blocking-accounts");
         Assert.Contains("data-banned-user=", closed); // the rows are still there, one click away
 
         await SetFoldAsync(f.Services, 2);
-        AssertOpen(await PageAsync(owner, "/admin/blocking"), "data-banned-fold", "blocking-accounts");
+        AssertOpen(await PageAsync(owner, "/admin/blocking"), "id=\"blocking-accounts\"", "blocking-accounts");
     }
 
     // ------------------------------------------------------------------ claims --

@@ -485,13 +485,6 @@ a.chip::after {
   cursor: pointer;
 }
 
-.rank-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
-  gap: 12px;
-  margin-block-end: 16px;
-}
-
 .rank-rows {
   display: grid;
   gap: 8px;

@@ -639,7 +639,7 @@ public class AdminPageTests
         var html = await res.Content.ReadAsStringAsync();
 
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
-        Assert.Contains("class=\"admin\"", html);
+        Assert.Contains("class=\"k-adm-stack\"", html);
         Assert.Contains("data-admin-cat=\"overview\" aria-current=true", html);
     }
 
@@ -794,7 +794,7 @@ public class AdminPageTests
         var owner = await AdminSession.SignedInAsync(f);
 
         var html = await (await owner.GetAsync("/admin/status")).Content.ReadAsStringAsync();
-        var folds = Regex.Matches(html, "<details[^>]*kc-fold[^>]*>");
+        var folds = Regex.Matches(html, "<details[^>]*k-fold[^>]*>");
 
         Assert.Equal(2, folds.Count);
         foreach (Match fold in folds)

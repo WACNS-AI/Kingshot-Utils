@@ -18,15 +18,10 @@
     animation: none;
   }
 
-  .admin-item,
   .admin-cat,
   .admin-sub,
   .admin-sheet .summary-chevron {
     transition: none;
-  }
-
-  .admin-item:active {
-    transform: none;
   }
 
   #war-room,
@@ -67,7 +62,6 @@
    and tabular figures. Only Latin codes (gift codes) stay mono. */
 :lang(ar) .kingdom-chip,
 :lang(ar) .kc-count-value,
-:lang(ar) .admin-item-count,
 :lang(ar) .kc-split-totals,
 :lang(ar) .kc-day,
 :lang(ar) .kc-pager-link,

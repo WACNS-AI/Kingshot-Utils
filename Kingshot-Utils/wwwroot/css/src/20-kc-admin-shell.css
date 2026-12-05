@@ -323,115 +323,6 @@
   padding-inline: 14px;
 }
 
-/* Overview board: one tile per item that needs attention, toned by its level. */
-.admin-board {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
-  gap: 12px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.admin-board > li {
-  min-inline-size: 0;
-}
-
-.admin-item {
-  --item-tone: var(--ks-info);
-  --item-text: var(--ks-text);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    "title count"
-    "summary summary"
-    "chip go";
-  align-items: center;
-  gap: 6px 12px;
-  min-block-size: 44px;
-  padding: 12px 14px;
-  /* The state already shows in the count and the chip; the card's whole hairline takes a faint tint of it. */
-  border: 1px solid color-mix(in srgb, var(--item-tone) 35%, var(--ks-line));
-  border-radius: var(--ks-radius);
-  background: var(--ks-panel);
-  color: var(--ks-text);
-  text-decoration: none;
-  transition: border-color 160ms var(--ks-ease-out), transform 120ms var(--ks-ease-out);
-}
-
-.admin-item:hover {
-  border-color: var(--ks-gold);
-}
-
-.admin-item:active {
-  transform: translateY(1px);
-}
-
-.admin-item:focus-visible {
-  outline: 2px solid var(--ks-focus);
-  outline-offset: 2px;
-}
-
-.admin-item--Bad { --item-tone: var(--ks-enemy); --item-text: var(--ks-enemy-text); }
-.admin-item--Warn { --item-tone: var(--ks-ember); --item-text: var(--ks-ember); }
-.admin-item--Ok { --item-tone: var(--ks-win); --item-text: var(--ks-win); }
-.admin-item--Off { --item-tone: var(--ks-text-faint); --item-text: var(--ks-text-mute); }
-.admin-item--Unknown { --item-tone: var(--ks-info); --item-text: var(--ks-info); }
-
-.admin-item-title {
-  grid-area: title;
-  min-inline-size: 0;
-  overflow-wrap: anywhere;
-  font-weight: 600;
-}
-
-.admin-item-count {
-  grid-area: count;
-  justify-self: end;
-  color: var(--item-text);
-  font-family: var(--ks-font-mono);
-  font-size: 1.5rem;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-}
-
-.admin-item-summary {
-  grid-area: summary;
-  color: var(--ks-text-mute);
-  font-size: var(--ks-text-xs);
-}
-
-.admin-item-chip {
-  grid-area: chip;
-  justify-self: start;
-  --chip-tone: var(--item-tone);
-  color: var(--item-text);
-}
-
-.admin-item-go {
-  grid-area: go;
-  justify-self: end;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--ks-text-faint);
-  font-size: var(--ks-text-xs);
-}
-
-.admin-item-go::after {
-  content: "\2192";
-  display: inline-block;
-}
-
-[dir="rtl"] .admin-item-go::after,
-:lang(ar) .admin-item-go::after {
-  transform: scaleX(-1);
-}
-
-.admin-item:hover .admin-item-go {
-  color: var(--ks-gold);
-}
-
 /* Action bar: the page's save and cancel, kept in reach. Above the phone tab bar; 12px from the edge once the tab bar is hidden (1024px). */
 .admin-actionbar {
   position: sticky;
@@ -460,12 +351,6 @@
 }
 
 /* Sign-in and claim: the gold panel is the card, so the section drops its own frame. */
-.signin:has(> .signin-panel) {
-  padding: 0;
-  border: 0;
-  background: none;
-}
-
 .signin .kc-btn {
   inline-size: 100%;
   margin-block-start: 16px;
