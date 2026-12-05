@@ -13,7 +13,7 @@ public class BlockedPageTests
         Assert.Contains("Access from your network has been blocked.", html);
         Assert.Contains("dir=\"rtl\" lang=\"ar\"", html);
         Assert.Contains("تم حظر الوصول من شبكتك.", html);
-        Assert.Contains("#0E0F14", html);
+        Assert.Contains("#000000", html);
         Assert.Contains("403", html);
     }
 

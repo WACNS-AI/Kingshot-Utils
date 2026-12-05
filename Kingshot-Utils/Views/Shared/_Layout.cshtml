@@ -1,132 +1,58 @@
-@using Microsoft.AspNetCore.Http
-@using Microsoft.AspNetCore.Http.Extensions
 @using System.Globalization
 @using Kingshot_Utils.Features
-@inject Kingshot_Utils.Features.Accounts.HomeKingdomResolver HomeResolver
-@inject Microsoft.Extensions.Logging.ILogger<Kingshot_Utils.Features.Accounts.HomeKingdomResolver> LayoutLog
-@inject SafeSiteSettings SiteSettings
+@using Kingshot_Utils.Features.Shell
+@using Kingshot_Utils.Features.Theming
 @inject Microsoft.AspNetCore.Mvc.ViewFeatures.IFileVersionProvider FileVersions
-@inject Kingshot_Utils.Features.Accounts.CurrentVisitor Visitor
-@inject Kingshot_Utils.Features.Accounts.AuthProviderStore AuthProviders
-@inject Kingshot_Utils.Features.Access.IAccessService Access
 @{
-    var site = await SiteSettings.GetAsync(Context.RequestAborted);
-    var cultures = SiteCultures.Enabled(site);
-    var ui = CultureInfo.CurrentUICulture;
-    var culture = ui.Name;
-    var rtl = ui.TextInfo.IsRightToLeft;
-    var siteName = site.NameFor(culture);
-    var returnUrl = $"{Context.Request.PathBase}{Context.Request.Path}{Context.Request.QueryString}";
-    var section = (Context.Request.Path.Value ?? "/").Trim('/').Split('/')[0].ToLowerInvariant();
-    var chronicle = ViewData[ChronicleItem.ViewDataKey] as IReadOnlyList<ChronicleItem>;
-    var nowUtc = DateTime.UtcNow;
+    // The v2 shell. Everything about the request (menu, gates, culture, theme, canonical address, home kingdom) is worked out by
+    // ShellModelFactory; this file only draws it. Features add pieces through the optional K/_LayoutHook* partials.
+    var shell = await ShellModelFactory.BuildAsync(Context, Context.RequestAborted);
+    var pathBase = Context.Request.PathBase;
+    var origin = $"{Context.Request.Scheme}://{Context.Request.Host}{pathBase}";
+    var rtl = shell.Rtl;
+    // Reading pages (forms, account, privacy, status) sit in the narrow column; every other page uses the content maximum.
+    var reading = ViewData[Kingshot_Utils.Components.PageWidth.Key] is Kingshot_Utils.Components.PageWidth.Reading;
     // Link preview (og: tags): pages set a one-line summary and an image; others get the site's own line.
     var description = ViewData[PreviewKeys.Description] as string ?? L["Preview.Site"].Value;
-    var pageUrl = $"{Context.Request.Scheme}://{Context.Request.Host}{Context.Request.PathBase}{Context.Request.Path}";
-    // The page's one address for search engines: scheme, host and path as the visitor asked for them (the forwarded-headers
-    // middleware has already put Cloudflare's https back) and the query, because the query picks what a page shows (a scout
-    // type, a kingdom, a page of a list). Tracking tags, the culture and the one-time refresh flag are left out, and the rest
-    // is sorted, so the same page always names the same address. A status page shown in place of the page asked for (404,
-    // 429) names the address that was asked for.
-    var reExecuted = Context.Features.Get<Microsoft.AspNetCore.Diagnostics.IStatusCodeReExecuteFeature>();
-    var canonicalQuery = reExecuted is not null
-        ? QueryString.FromUriComponent(reExecuted.OriginalQueryString ?? "")
-        : Context.Request.QueryString;
-    var keptQuery = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(canonicalQuery.Value)
-        .Where(q => !q.Key.StartsWith("utm_", StringComparison.OrdinalIgnoreCase)
-            && q.Key.ToLowerInvariant() is not ("fbclid" or "gclid" or "culture" or "ui-culture" or "refreshed"))
-        .OrderBy(q => q.Key, StringComparer.Ordinal)
-        .SelectMany(q => q.Value.OrderBy(v => v, StringComparer.Ordinal).Select(v => new KeyValuePair<string, string?>(q.Key, v)));
-    var canonical = reExecuted is not null
-        ? UriHelper.BuildAbsolute(Context.Request.Scheme, Context.Request.Host, reExecuted.OriginalPathBase, reExecuted.OriginalPath, QueryString.Create(keptQuery))
-        : UriHelper.BuildAbsolute(Context.Request.Scheme, Context.Request.Host, Context.Request.PathBase, Context.Request.Path, QueryString.Create(keptQuery));
-    // Reading pages (forms, account, privacy, status) sit in the 48rem column; every other page uses the content maximum.
-    var reading = ViewData[Kingshot_Utils.Components.PageWidth.Key] is Kingshot_Utils.Components.PageWidth.Reading;
-
-    var previewKeys = Context.Request.Path.Value?.TrimEnd('/').ToLowerInvariant() switch
-    {
-        "/players/compare" => new[] { "ids" },
-        "/alliances/compare" => new[] { "a", "b" },
-        _ => Array.Empty<string>(),
-    };
-    pageUrl += QueryString.Create(previewKeys.Where(Context.Request.Query.ContainsKey)
-        .SelectMany(key => Context.Request.Query[key].Select(value => new KeyValuePair<string, string?>(key, value))));
-
-    // A lookup the owner switched off is not worth a nav slot (a hidden gate means nobody gets in, not even with a sign-in or plan).
-    // If the access rules cannot be read, every gated link is hidden and the page still renders.
-    var hidden = new HashSet<string>(StringComparer.Ordinal);
-    try
-    {
-        if (await Access.GateAsync("player.lookup", Context.RequestAborted) is Kingshot_Utils.Features.Access.FeatureGate.Hidden) hidden.Add("players");
-        if (await Access.GateAsync("alliance.lookup", Context.RequestAborted) is Kingshot_Utils.Features.Access.FeatureGate.Hidden) hidden.Add("alliances");
-        if (await Access.GateAsync(Kingshot_Utils.Features.GiftCodes.GiftCodeFeatures.List, Context.RequestAborted) is Kingshot_Utils.Features.Access.FeatureGate.Hidden) hidden.Add("gift-codes");
-        if (await Access.GateAsync(Kingshot_Utils.Features.Events.EventFeatures.Signups, Context.RequestAborted) is Kingshot_Utils.Features.Access.FeatureGate.Hidden) hidden.Add("sign-ups");
-        if (await Access.GateAsync(Kingshot_Utils.Features.BearHunt.BearHuntFeatures.View, Context.RequestAborted) is Kingshot_Utils.Features.Access.FeatureGate.Hidden) hidden.Add("bear-hunt");
-        if (await Access.GateAsync(Kingshot_Utils.Features.History.HistoryFeatures.Watchlist, Context.RequestAborted) is Kingshot_Utils.Features.Access.FeatureGate.Hidden) hidden.Add("watchlist");
-    }
-    catch (Exception ex) when (ex is not OperationCanceledException)
-    {
-        LayoutLog.LogWarning(ex, "Feature access unavailable; hiding the gated links");
-        hidden.UnionWith(["players", "alliances", "gift-codes", "sign-ups", "bear-hunt", "watchlist"]);
-    }
-    // The five destinations; the owner's admin page sits in "More" (on phones it is behind "More" too).
-    var tabs = SiteNavigation.Build(hidden, Visitor.IsOwner);
-    // Pages outside the menu (sign-in, errors) mark no tab; the empty section is the home page and marks Home.
-    var sectionInMenu = SiteNavigation.IsKnownSection(section);
-    var activeTab = sectionInMenu ? SiteNavigation.TabFor(section) : null;
-    var moreTab = tabs.FirstOrDefault(t => t.Id == "more");
-    var moreActive = activeTab == "more";
-    string? Current(string s) => sectionInMenu && s == section ? "page" : null;
-    // The account page is for signed-in visitors; signed-out visitors use the sign-in link in the header.
-    IEnumerable<NavLink> Visible(NavTab tab) => tab.Links.Where(l => l.Section != "account" || Visitor.UserId is not null);
-    // The player's own home kingdom (or the site's); no home means no chip.
-    // A failed lookup only costs the chip: the page still renders. An aborted request is not a failure and is rethrown.
-    Kingshot_Utils.Features.Accounts.HomeChoice? home = null;
-    try
-    {
-        home = await HomeResolver.ResolveAsync(Context.RequestAborted);
-    }
-    catch (Exception ex) when (ex is not OperationCanceledException)
-    {
-        LayoutLog.LogWarning(ex, "Home kingdom unavailable; rendering without the kingdom chip");
-    }
-    var homeKid = home?.Kid.ToString(CultureInfo.InvariantCulture);
-    // Offer sign-in only while there is a provider to sign in with, and not on the sign-in pages themselves.
-    var showSignIn = Visitor.UserId is null && section != "signin" && AuthProviders.GetAll().Any(p => p.Enabled);
+    var ownImage = ViewData[PreviewKeys.Image] as string;
+    // Our generated share cards (/og/...) are 1200x630; other page images keep the small summary card.
+    var isShareCard = ownImage is not null && ownImage.StartsWith("/og/", StringComparison.Ordinal);
+    var shareImage = ownImage ?? FileVersions.AddFileVersionToPath(pathBase, "/img/k/og-default.png");
+    var moreTab = shell.More;
+    var nowUtc = shell.NowUtc.ToString("HH:mm", CultureInfo.InvariantCulture);
+    PageModules.Use(Context, PageModules.KSheet);
 }
 <!DOCTYPE html>
-<html lang="@culture" dir="@(rtl ? "rtl" : "ltr")">
+<html lang="@shell.Culture" dir="@(rtl ? "rtl" : "ltr")" data-theme="@ThemeIds.ToAttr(shell.Theme)" data-mood="@shell.Mood" style="@(shell.AllianceHue is { } hue ? $"--k-alliance-hue:{hue.ToString(CultureInfo.InvariantCulture)}" : null)">
 <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
-    <meta name="theme-color" content="@Kingshot_Utils.Features.SitePages.Controllers.BrandController.ThemeColor"/>
+    @foreach (var (color, media) in ThemeColors.Metas(shell.Theme))
+    {
+        <meta name="theme-color" content="@color" media="@media"/>
+    }
     <link rel="icon" href="~/favicon.ico" sizes="16x16 32x32 48x48" asp-append-version="true"/>
-    <link rel="icon" href="~/img/brand/favicon.svg" type="image/svg+xml" asp-append-version="true"/>
-    <link rel="apple-touch-icon" href="~/img/brand/apple-touch-icon.png" asp-append-version="true"/>
+    <link rel="icon" href="~/img/k/favicon.svg" type="image/svg+xml" asp-append-version="true"/>
+    <link rel="apple-touch-icon" href="~/img/k/apple-touch-icon.png" asp-append-version="true"/>
     <link rel="manifest" href="/site.webmanifest"/>
     <script src="~/js/early.js" asp-append-version="true"></script>
     <meta name="description" content="@description"/>
-    <meta property="og:site_name" content="@siteName"/>
+    <meta property="og:site_name" content="@shell.SiteName"/>
     <meta property="og:type" content="website"/>
-    <meta property="og:title" content="@(ViewData["Title"] as string ?? siteName)"/>
+    <meta property="og:title" content="@(ViewData["Title"] as string ?? shell.SiteName)"/>
     <meta property="og:description" content="@description"/>
-    <meta property="og:url" content="@pageUrl"/>
-    <link rel="canonical" href="@canonical"/>
-    @{
-        // A page's own image (a player's avatar, an alliance flag) wins; every other page shares the brand card.
-        var ownImage = ViewData[PreviewKeys.Image] as string;
-        var shareImage = ownImage ?? FileVersions.AddFileVersionToPath(Context.Request.PathBase, "/img/brand/og-default.png");
-    }
+    <meta property="og:url" content="@shell.PageUrl"/>
+    <link rel="canonical" href="@shell.Canonical"/>
     @* Our own /img/ links are made absolute: link previews need a full URL. *@
-    <meta property="og:image" content="@(shareImage.StartsWith('/') ? $"{Context.Request.Scheme}://{Context.Request.Host}{Context.Request.PathBase}{shareImage}" : shareImage)"/>
-    @if (ownImage is null)
+    <meta property="og:image" content="@(shareImage.StartsWith('/') ? origin + shareImage : shareImage)"/>
+    @if (ownImage is null || isShareCard)
     {
         <meta property="og:image:width" content="1200"/>
         <meta property="og:image:height" content="630"/>
-        <meta property="og:image:alt" content="@siteName"/>
+        <meta property="og:image:alt" content="@shell.SiteName"/>
     }
-    <meta name="twitter:card" content="@(ownImage is null ? "summary_large_image" : "summary")"/>
-    <title>@(ViewData["Title"] is { } title ? $"{title} · {siteName}" : siteName)</title>
+    <meta name="twitter:card" content="@(ownImage is null || isShareCard ? "summary_large_image" : "summary")"/>
+    <title>@(ViewData["Title"] is { } title ? $"{title} · {shell.SiteName}" : shell.SiteName)</title>
     @await RenderSectionAsync("Head", required: false)
     @if (Context.Items[Kingshot_Utils.Models.FetchingViewData.ReloadSecondsItem] is int polled)
     {
@@ -135,48 +61,43 @@
         var reloadSeconds = Math.Max(2, polled).ToString(CultureInfo.InvariantCulture);
         <noscript><meta http-equiv="refresh" content="@(Context.Items[Kingshot_Utils.Models.FetchingViewData.ReloadUrlItem] is string reloadUrl ? $"{reloadSeconds}; url={reloadUrl}" : reloadSeconds)" /></noscript>
     }
-    <link rel="preload" href="~/fonts/ReadexPro-Variable.woff2" as="font" type="font/woff2" crossorigin asp-append-version="true"/>
-    @if (rtl)
+    @foreach (var font in V2Fonts.Preloads(rtl))
     {
-        <link rel="preload" href="~/fonts/ReemKufi-Variable.woff2" as="font" type="font/woff2" crossorigin asp-append-version="true"/>
+        <link rel="preload" href="@FileVersions.AddFileVersionToPath(pathBase, font.StartsWith('/') ? font : "/" + font)" as="font" type="font/woff2" crossorigin/>
     }
-    else
-    {
-        <link rel="preload" href="~/fonts/Cinzel-Variable.woff2" as="font" type="font/woff2" crossorigin asp-append-version="true"/>
-    }
-    <link rel="stylesheet" href="~/css/site.min.css" asp-append-version="true"/>
+    <link rel="stylesheet" href="~/css/app.min.css" asp-append-version="true"/>
 </head>
-<body>
-<a class="skip-link" href="#main">@L["Site.SkipToContent"]</a>
+<body class="k-body">
+<a class="k-skip" href="#main">@L["Site.SkipToContent"]</a>
 
-<header class="shell">
-    <div class="shell-bar">
-        <a class="brand" href="~/">
-            <img class="brand-mark" src="~/img/brand/mark-on-dark.svg" alt="" width="32" height="32" asp-append-version="true"/>
-            <span class="brand-name">@siteName</span>
+<header class="k-topbar">
+    <div class="k-topbar-in">
+        <a class="k-brand" href="~/">
+            <img class="k-brand-mark" src="~/img/k/mark-on-dark.svg" alt="" width="32" height="32" asp-append-version="true"/>
+            <span class="k-brand-name">@shell.SiteName</span>
         </a>
 
-        <nav class="topnav" aria-label="@L["Nav.Main.Header"]">
-            @foreach (var tab in tabs)
+        <nav class="k-topnav" aria-label="@L["Nav.Main.Header"]">
+            @foreach (var tab in shell.Tabs)
             {
-                var items = Visible(tab).ToList();
-                var tabCurrent = tab.Id == activeTab ? "page" : null;
+                var items = shell.Visible(tab).ToList();
+                var tabCurrent = tab.Id == shell.ActiveTab ? "page" : null;
                 if (items.Count == 1)
                 {
-                    <a class="topnav-link" href="@Url.Content("~" + tab.Href)" data-tab="@tab.Id" data-nav="@items[0].Section" aria-current="@tabCurrent">@L[tab.LabelKey]</a>
+                    <a class="k-topnav-link" href="@Url.Content("~" + tab.Href)" data-tab="@tab.Id" data-nav="@items[0].Section" aria-current="@tabCurrent">@L[tab.LabelKey]</a>
                 }
                 else
                 {
                     @* A native popover: Escape and a click outside close it, one is open at a time, and the same links are in the
-                       More sheet below 1024px. core.js only places it under its button where CSS anchoring is missing. *@
+                       More sheet below 1024px. core.js only places it under its button. *@
                     var popId = "nav-pop-" + tab.Id;
-                    <div class="topnav-item">
-                        <button type="button" class="topnav-link topnav-btn" popovertarget="@popId" aria-controls="@popId" data-tab="@tab.Id" aria-current="@tabCurrent">@L[tab.LabelKey]<span class="topnav-caret" aria-hidden="true"></span></button>
-                        <div class="kc-pop topnav-pop" id="@popId" popover>
-                            <ul class="kc-pop-list">
+                    <div class="k-topnav-item">
+                        <button type="button" class="k-topnav-link k-topnav-btn" popovertarget="@popId" aria-controls="@popId" data-tab="@tab.Id" aria-current="@tabCurrent">@L[tab.LabelKey]<span class="k-topnav-caret" aria-hidden="true"></span></button>
+                        <div class="k-pop" id="@popId" popover>
+                            <ul class="k-pop-list">
                                 @foreach (var item in items)
                                 {
-                                    <li><a class="kc-pop-link" href="@Url.Content("~" + item.Href)" data-nav="@item.Section" aria-current="@Current(item.Section)">@L[item.LabelKey]</a></li>
+                                    <li><a class="k-pop-link" href="@Url.Content("~" + item.Href)" data-nav="@item.Section" aria-current="@shell.Current(item.Section)">@L[item.LabelKey]</a></li>
                                 }
                             </ul>
                         </div>
@@ -185,171 +106,202 @@
             }
         </nav>
 
-        <div class="shell-tools">
-            @if (home is not null)
+        <div class="k-topbar-tools">
+            <div class="k-search-slot" data-slot="topbar">@await Html.PartialIfExistsAsync("K/_LayoutHookSpotlight", "topbar")</div>
+            @if (shell.Home is not null)
             {
-                <a class="kingdom-chip" href="@Url.Content("~/kingdoms/" + homeKid)" dir="ltr">
-                    <span class="visually-hidden">@L["Players.Kingdom"]</span>
-                    <span class="kingdom-chip-kid num">#@homeKid</span>
-                    @if (!string.IsNullOrWhiteSpace(home.Tag))
+                <a class="k-kchip" href="@Url.Content("~/kingdoms/" + shell.HomeKid)" dir="ltr">
+                    <span class="k-sr">@L["Players.Kingdom"]</span>
+                    <span class="k-kchip-kid">#@shell.HomeKid</span>
+                    @if (!string.IsNullOrWhiteSpace(shell.Home.Tag))
                     {
-                        <span class="kingdom-chip-tag">[@home.Tag.Trim()]</span>
+                        <span class="k-kchip-tag">[@shell.Home.Tag.Trim()]</span>
                     }
                 </a>
             }
-            <div class="clock" role="group" aria-label="@L["Shell.Clock"]">
-                <span class="clock-utc"><span class="clock-zone">UTC</span> <span id="utc-clock" class="num">@nowUtc.ToString("HH:mm", CultureInfo.InvariantCulture)</span></span>
-                <span class="clock-local" hidden><span id="local-clock" class="num"></span> <span class="clock-zone">@L["Shell.YourTime"]</span></span>
+            <div class="k-clock" role="group" aria-label="@L["Shell.Clock"]">
+                <span class="k-clock-utc"><span class="k-clock-zone">UTC</span> <span id="utc-clock">@nowUtc</span></span>
+                <span class="k-clock-local" hidden><span id="local-clock"></span> <span class="k-clock-zone">@L["Shell.YourTime"]</span></span>
             </div>
 
-            <form class="lang" method="post" action="~/language/set">
-                <input type="hidden" name="returnUrl" value="@returnUrl"/>
-                <label class="visually-hidden" for="lang-select">@L["Shell.Language"]</label>
-                <select id="lang-select" class="lang-select" name="culture" data-autosubmit>
-                    @foreach (var c in cultures)
+            <form class="k-lang" method="post" action="~/language/set">
+                <input type="hidden" name="returnUrl" value="@shell.ReturnUrl"/>
+                <label class="k-sr" for="lang-select">@L["Shell.Language"]</label>
+                <select id="lang-select" class="k-lang-select" name="culture" data-autosubmit>
+                    @foreach (var c in shell.Cultures)
                     {
-                        <option value="@c.Name" lang="@c.Name" selected="@(c.Name == culture)">@c.TextInfo.ToTitleCase(c.NativeName)</option>
+                        <option value="@c.Name" lang="@c.Name" selected="@(c.Name == shell.Culture)">@c.TextInfo.ToTitleCase(c.NativeName)</option>
                     }
                 </select>
                 @* Hidden while scripts run until a keyboard change needs it (core.js, autoSubmits); always shown without scripts. *@
-                <button type="submit" class="lang-go" data-autosubmit-go>@L["Shell.ChangeLanguage"]</button>
+                <button type="submit" class="k-lang-go" data-autosubmit-go>@L["Shell.ChangeLanguage"]</button>
             </form>
 
-            @if (Visitor.UserId is not null)
+            @if (shell.SignedIn)
             {
-                <div class="acct-menu" data-account-menu>
-                    <button type="button" class="acct-btn" popovertarget="acct-pop" aria-controls="acct-pop" aria-label="@L["Auth.Nav.Menu"]: @Visitor.DisplayName">
-                        <partial name="_Avatar" model="@((Visitor.DisplayName, Visitor.AvatarUrl, "sm"))"/>
+                <div class="k-acct" data-account-menu>
+                    <button type="button" class="k-acct-btn" popovertarget="acct-pop" aria-controls="acct-pop" aria-label="@L["Auth.Nav.Menu"]: @shell.DisplayName">
+                        @{
+                            var avatar = Kingshot_Utils.Features.Accounts.AvatarUrl.Safe(shell.AvatarUrl);
+                        }
+                        @if (avatar is not null)
+                        {
+                            <img class="k-avatar" src="@avatar" alt="" width="36" height="36" loading="lazy" decoding="async" referrerpolicy="no-referrer"/>
+                        }
+                        else
+                        {
+                            <span class="k-avatar k-avatar--initial" aria-hidden="true">@Kingshot_Utils.Features.Accounts.AvatarUrl.Initial(shell.DisplayName)</span>
+                        }
                     </button>
-                    <div class="kc-pop acct-pop" id="acct-pop" popover>
-                        <p class="kc-pop-head" dir="auto">@Visitor.DisplayName</p>
-                        <ul class="kc-pop-list">
-                            <li><a class="kc-pop-link" href="~/account">@L["Auth.Nav.Account"]</a></li>
-                            <li><a class="kc-pop-link" href="~/advisor">@L["Advisor.Title"]</a></li>
-                            @if (Visitor.IsOwner)
+                    <div class="k-pop k-pop--acct" id="acct-pop" popover>
+                        <p class="k-pop-head" dir="auto">@shell.DisplayName</p>
+                        <ul class="k-pop-list">
+                            <li><a class="k-pop-link" href="~/account">@L["Auth.Nav.Account"]</a></li>
+                            <li><a class="k-pop-link" href="~/advisor">@L["Advisor.Title"]</a></li>
+                            @if (shell.IsOwner)
                             {
-                                <li><a class="kc-pop-link" href="~/admin" data-admin-link>@L["Auth.Nav.Admin"]</a></li>
+                                <li><a class="k-pop-link" href="~/admin" data-admin-link>@L["Auth.Nav.Admin"]</a></li>
                             }
                             <li>
                                 <form method="post" action="~/signout">
                                     @Html.AntiForgeryToken()
-                                    <button type="submit" class="kc-pop-link">@L["Auth.Nav.SignOut"]</button>
+                                    <button type="submit" class="k-pop-link">@L["Auth.Nav.SignOut"]</button>
                                 </form>
                             </li>
                         </ul>
                     </div>
                 </div>
             }
-            else if (Visitor.IsOwner)
+            else if (shell.IsOwner)
             {
-                <a class="acct-signin" href="~/admin" data-admin-link>
-                    <svg class="acct-signin-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 3 4 6v6c0 4.4 3.2 8 8 9 4.8-1 8-4.6 8-9V6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-                    <span class="acct-signin-text">@L["Auth.Nav.Admin"]</span>
+                <a class="k-signin" href="~/admin" data-admin-link>
+                    <svg class="k-signin-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 3 4 6v6c0 4.4 3.2 8 8 9 4.8-1 8-4.6 8-9V6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                    <span class="k-signin-text">@L["Auth.Nav.Admin"]</span>
                 </a>
             }
-            else if (showSignIn)
+            else if (shell.ShowSignIn)
             {
-                <a class="acct-signin" href="~/signin?returnUrl=@Uri.EscapeDataString(returnUrl)" aria-label="@L["Auth.Nav.SignIn"]" data-signin-link>
-                    <svg class="acct-signin-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-                    <span class="acct-signin-text">@L["Auth.Nav.SignIn"]</span>
+                <a class="k-signin" href="~/signin?returnUrl=@Uri.EscapeDataString(shell.ReturnUrl)" aria-label="@L["Auth.Nav.SignIn"]" data-signin-link>
+                    <svg class="k-signin-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                    <span class="k-signin-text">@L["Auth.Nav.SignIn"]</span>
                 </a>
             }
         </div>
     </div>
 </header>
 
-@if (!string.IsNullOrWhiteSpace(site.Banner))
+@if (!string.IsNullOrWhiteSpace(shell.Banner))
 {
-    <div class="site-banner" role="status">
-        <div class="alert notice notice--info">
-            <span class="notice-swatch" aria-hidden="true"></span>
-            <p class="notice-text" dir="auto">@site.Banner</p>
-        </div>
+    <div class="k-banner" role="status">
+        <p dir="auto">@shell.Banner</p>
     </div>
 }
 
-<main id="main" class="page@(reading ? " page--reading" : "")" tabindex="-1">
+<main id="main" class="k-page@(reading ? " k-page--reading" : "")" tabindex="-1">
     @RenderBody()
 </main>
 
-@* The chronicle strip follows the page's h1 in reading order: the page header draws it under itself. A page without the
-   page header (the owner area) gets it here, after its content, so its heading never comes before the page's h1. *@
-@if (chronicle is { Count: > 0 } && !Context.Items.ContainsKey(Kingshot_Utils.Models.ChronicleItem.ShownItem))
-{
-    <partial name="_Chronicle" model="chronicle"/>
-}
-
-<footer class="site-footer">
+<footer class="k-footer">
     <p>@L["Footer.Unofficial"]</p>
-    <p class="footer-links"><a href="~/plans">@L["Nav.Plans"]</a> <span aria-hidden="true">·</span> <a href="~/privacy">@L["Footer.Privacy"]</a></p>
+    <p class="k-footer-links"><a href="~/plans">@L["Nav.Plans"]</a> <span aria-hidden="true">·</span> <a href="~/privacy">@L["Footer.Privacy"]</a></p>
 </footer>
 
-<nav class="tabbar" aria-label="@L["Nav.Main.TabBar"]">
-    @foreach (var tab in tabs.Where(t => t.Id != "more"))
+<nav class="k-tabbar" aria-label="@L["Nav.Main.TabBar"]">
+    <div class="k-search-slot k-search-slot--tabbar" data-slot="tabbar">@await Html.PartialIfExistsAsync("K/_LayoutHookSpotlight", "tabbar")</div>
+    @foreach (var tab in shell.Tabs.Where(t => t.Id != "more"))
     {
-        <a class="tab" href="@Url.Content("~" + tab.Href)" data-tab="@tab.Id" aria-current="@(tab.Id == activeTab ? "page" : null)">
-            <partial name="_NavIcon" model="@tab.IconId"/>
-            <span class="tab-label">@L[tab.LabelKey]</span>
+        <a class="k-tab" href="@Url.Content("~" + tab.Href)" data-tab="@tab.Id" aria-current="@(tab.Id == shell.ActiveTab ? "page" : null)">
+            <span class="k-tab-ico"><partial name="_NavIcon" model="@tab.IconId"/></span>
+            <span class="k-tab-label">@L[tab.LabelKey]</span>
         </a>
     }
-    @* "More" is a native disclosure, so the sheet works without scripts; core.js only closes it on an outside tap or Escape. *@
+    @* "More" opens the dialog after this nav (the bottom sheet contract of K/_Sheet): browsers with invoker commands need no
+       script; sheet.js covers the others. *@
     @if (moreTab is not null)
     {
-        <details class="kc-more" id="more-sheet">
-            <summary class="tab" data-tab="more" aria-current="@(moreActive ? "page" : null)">
-                <partial name="_NavIcon" model="@moreTab.IconId"/>
-                <span class="tab-label">@L[moreTab.LabelKey]</span>
-            </summary>
-            <div class="kc-more-sheet">
-                @* Pages of the other tabs that have more than one page: each gets a labelled group, so the phone can reach them. *@
-                @foreach (var group in tabs.Where(t => t.Id is not ("home" or "more") && Visible(t).Count() > 1))
-                {
-                    <section class="kc-more-group" aria-labelledby="kc-more-@group.Id">
-                        <h2 id="kc-more-@group.Id" class="kc-more-heading">@L[group.LabelKey]</h2>
-                        <ul class="kc-more-list">
-                            @foreach (var item in Visible(group))
-                            {
-                                <li><a class="kc-more-link" href="@Url.Content("~" + item.Href)" data-nav="@item.Section" aria-current="@Current(item.Section)">@L[item.LabelKey]</a></li>
-                            }
-                        </ul>
-                    </section>
-                }
-                <ul class="kc-more-list">
-                    @foreach (var item in Visible(moreTab))
-                    {
-                        <li><a class="kc-more-link" href="@Url.Content("~" + item.Href)" data-nav="@item.Section" aria-current="@Current(item.Section)">@L[item.LabelKey]</a></li>
-                    }
-                </ul>
-                @* The account menu's links that More does not already hold (Account and Admin are in its list above), so every link
-                   of the header's popovers is also reachable here, in a browser without popovers too. *@
-                @if (Visitor.UserId is not null)
-                {
-                    <section class="kc-more-group" aria-labelledby="kc-more-account" data-more-account>
-                        <h2 id="kc-more-account" class="kc-more-heading">@L["Auth.Nav.Menu"]</h2>
-                        <ul class="kc-more-list">
-                            <li><a class="kc-more-link" href="~/advisor">@L["Advisor.Title"]</a></li>
-                            <li>
-                                <form method="post" action="~/signout">
-                                    @Html.AntiForgeryToken()
-                                    <button type="submit" class="kc-more-link">@L["Auth.Nav.SignOut"]</button>
-                                </form>
-                            </li>
-                        </ul>
-                    </section>
-                }
-            </div>
-        </details>
+        <button type="button" class="k-tab" data-tab="more" data-k-sheet="more-sheet" commandfor="more-sheet" command="show-modal" aria-haspopup="dialog" aria-current="@(shell.ActiveTab == "more" ? "page" : null)">
+            <span class="k-tab-ico"><partial name="_NavIcon" model="@moreTab.IconId"/></span>
+            <span class="k-tab-label">@L[moreTab.LabelKey]</span>
+        </button>
     }
 </nav>
 
-@* Spoken result of a copy button (core.js fills it from these texts). *@
-<p id="copy-status" class="visually-hidden" aria-live="polite" data-copied="@L["Copy.Done"]" data-copy-failed="@L["Copy.Failed"]"></p>
+@* The More sheet is a dialog (top layer), so it sits after the tab bar, not inside it. *@
+@if (moreTab is not null)
+{
+    <dialog class="k-sheet" id="more-sheet" aria-labelledby="more-sheet-title" closedby="any" data-k-sheet-dialog>
+        <header class="k-sheet-head">
+            <h2 class="k-sheet-title" id="more-sheet-title">@L[moreTab.LabelKey]</h2>
+            <form method="dialog" class="k-sheet-close-form">
+                <button type="submit" class="k-sheet-close" aria-label="@L["Shell.MoreClose"]">
+                    <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                </button>
+            </form>
+        </header>
+        <div class="k-sheet-body k-more">
+            @* Pages of the other tabs that have more than one page: each gets a labelled group, so the phone can reach them. *@
+            @foreach (var group in shell.Tabs.Where(t => t.Id is not ("home" or "more") && shell.Visible(t).Count() > 1))
+            {
+                <section class="k-more-group" aria-labelledby="k-more-@group.Id">
+                    <h3 id="k-more-@group.Id" class="k-more-heading">@L[group.LabelKey]</h3>
+                    <ul class="k-more-list">
+                        @foreach (var item in shell.Visible(group))
+                        {
+                            <li><a class="k-more-link" href="@Url.Content("~" + item.Href)" data-nav="@item.Section" aria-current="@shell.Current(item.Section)">@L[item.LabelKey]</a></li>
+                        }
+                    </ul>
+                </section>
+            }
+            <ul class="k-more-list">
+                @foreach (var item in shell.Visible(moreTab))
+                {
+                    <li><a class="k-more-link" href="@Url.Content("~" + item.Href)" data-nav="@item.Section" aria-current="@shell.Current(item.Section)">@L[item.LabelKey]</a></li>
+                }
+            </ul>
+            @* The account menu's links that More does not already hold (Account and Admin are in its list above), so every link
+               of the header's popovers is also reachable here, in a browser without popovers too. *@
+            @if (shell.SignedIn)
+            {
+                <section class="k-more-group" aria-labelledby="k-more-account" data-more-account>
+                    <h3 id="k-more-account" class="k-more-heading">@L["Auth.Nav.Menu"]</h3>
+                    <ul class="k-more-list">
+                        <li><a class="k-more-link" href="~/advisor">@L["Advisor.Title"]</a></li>
+                        <li>
+                            <form method="post" action="~/signout">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="k-more-link">@L["Auth.Nav.SignOut"]</button>
+                            </form>
+                        </li>
+                    </ul>
+                </section>
+            }
+        </div>
+    </dialog>
+}
 
-@* Scripts are modules, run after the page is parsed. core.js is on every page; the feature modules the page's own markup asked for
-   (PageModules, js/features/) follow, after the Scripts section so that a section can name one too. Modules import each other
-   without a ?v= (Razor cannot add one inside a script): those files are never marked immutable, so a deploy cannot leave an
+@* Optional pieces other features add by creating a hook partial (nothing renders while the file does not exist).
+   Hook contract: every K/_LayoutHook* partial gets a string slot as its model and is rendered once per slot it has.
+   Markup goes in its own slots (Spotlight: "topbar", "tabbar", "dialog"; Aurora, Studio, Transitions: "body", here). A hook's
+   <script type="module"> tags go ONLY in the "scripts" slot, which the layout renders for every hook right after the core.js
+   line below, so core.js is always the first module on the page. Any other slot value writes no script. *@
+<div class="k-search-slot k-search-slot--dialog" data-slot="dialog">@await Html.PartialIfExistsAsync("K/_LayoutHookSpotlight", "dialog")</div>
+@await Html.PartialIfExistsAsync("K/_LayoutHookAurora", "body")
+@await Html.PartialIfExistsAsync("K/_LayoutHookStudio", "body")
+@await Html.PartialIfExistsAsync("K/_LayoutHookTransitions", "body")
+
+@* Spoken result of a copy button (core.js fills it from these texts). *@
+<p id="copy-status" class="k-sr" aria-live="polite" data-copied="@L["Copy.Done"]" data-copy-failed="@L["Copy.Failed"]"></p>
+
+@* Scripts are modules, run after the page is parsed. core.js is on every page; the modules the page's own markup asked for
+   (PageModules; js/features/ and js/k/) follow, after the Scripts section so that a section can name one too. Modules import each
+   other without a ?v= (Razor cannot add one inside a script): those files are never marked immutable, so a deploy cannot leave an
    old helper behind a new module (see VersionedAssetCaching). *@
-<script type="module" src="~/js/core.js" asp-append-version="true"></script>
+<script type="module" src="~/js/k/core.js" asp-append-version="true"></script>
+@* The hooks' scripts (see the hook contract above). *@
+@await Html.PartialIfExistsAsync("K/_LayoutHookSpotlight", "scripts")
+@await Html.PartialIfExistsAsync("K/_LayoutHookAurora", "scripts")
+@await Html.PartialIfExistsAsync("K/_LayoutHookStudio", "scripts")
+@await Html.PartialIfExistsAsync("K/_LayoutHookTransitions", "scripts")
 @await RenderSectionAsync("Scripts", required: false)
 @foreach (var module in PageModules.Used(Context))
 {

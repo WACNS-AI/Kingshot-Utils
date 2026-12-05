@@ -10,7 +10,7 @@ namespace Kingshot_Utils.TagHelpers;
 /// accessible table: a <c>caption</c> (required), <c>scope</c> on every head cell (<c>col</c> in the head, <c>row</c> elsewhere),
 /// and on a phone, below <c>stack-below</c> pixels, each row as a card whose cells carry their column's name
 /// (<c>data-label</c>, shown by the stylesheet). <c>stack-below</c> is 640 (the default) or 0 for never.
-/// <c>sticky</c> keeps the head in view while the page scrolls. The explicit table roles come from <see cref="KcTableTagHelper"/>,
+/// <c>sticky</c> keeps the head in view while the page scrolls. The explicit table roles come from <see cref="AddRoles"/>,
 /// because stacked rows are <c>display: block</c> and Safari's VoiceOver forgets they were a table otherwise. A table nested
 /// inside is not supported; attributes written on the tag (id, class, aria-*) land on the <c>table</c>.
 /// </summary>
@@ -54,7 +54,7 @@ public sealed partial class KTableTagHelper : TagHelper
 
         var inner = (await output.GetChildContentAsync()).GetContent();
         output.Content.SetHtmlContent(
-            "<caption class=\"k-table-caption\">" + HtmlEncoder.Default.Encode(Caption) + "</caption>" + KcTableTagHelper.AddRoles(Annotate(inner))
+            "<caption class=\"k-table-caption\">" + HtmlEncoder.Default.Encode(Caption) + "</caption>" + AddRoles(Annotate(inner))
         );
     }
 
@@ -64,7 +64,7 @@ public sealed partial class KTableTagHelper : TagHelper
         var labels = ColumnLabels(html);
         var inHead = false;
         var column = 0;
-        return KcTableTagHelper.Tag()
+        return Tag()
             .Replace(
                 html,
                 m =>
@@ -142,4 +142,52 @@ public sealed partial class KTableTagHelper : TagHelper
 
     [GeneratedRegex(@"\s+")]
     private static partial Regex Spaces();
+
+    /// <summary>Writes the role of every row group, row and cell of one table's inner HTML (not of a table nested in it).</summary>
+    internal static string AddRoles(string html)
+    {
+        var nested = 0;
+        var inHead = false;
+        return Tag()
+            .Replace(
+                html,
+                m =>
+                {
+                    var closing = m.Groups["close"].Success;
+                    var name = m.Groups["name"].Value.ToLowerInvariant();
+                    if (name == "table")
+                    {
+                        nested += closing ? -1 : 1;
+                        return m.Value;
+                    }
+                    if (nested > 0 || closing)
+                    {
+                        if (closing && nested == 0 && name == "thead")
+                            inHead = false;
+                        return m.Value;
+                    }
+                    if (name == "thead")
+                        inHead = true;
+                    else if (name is "tbody" or "tfoot")
+                        inHead = false;
+                    var role = name switch
+                    {
+                        "thead" or "tbody" or "tfoot" => "rowgroup",
+                        "tr" => "row",
+                        "th" => inHead ? "columnheader" : "rowheader",
+                        _ => "cell",
+                    };
+                    var attributes = m.Groups["attrs"].Value;
+                    if (RoleAttribute().IsMatch(attributes))
+                        return m.Value;
+                    return $"<{m.Groups["name"].Value} role=\"{role}\"{attributes}>";
+                }
+            );
+    }
+
+    [GeneratedRegex(@"<(?<close>/)?(?<name>table|thead|tbody|tfoot|tr|th|td)(?<attrs>(?:\s[^>]*)?)>", RegexOptions.IgnoreCase)]
+    internal static partial Regex Tag();
+
+    [GeneratedRegex(@"\srole\s*=", RegexOptions.IgnoreCase)]
+    private static partial Regex RoleAttribute();
 }

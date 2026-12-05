@@ -1,4 +1,4 @@
-/* Shell: the page frame (_AppLayout). A slim glass top bar (brand, five destinations, tools) from 1024px; below that a floating
+/* Shell: the page frame (_Layout). A slim glass top bar (brand, five destinations, tools) from 1024px; below that a floating
    glass pill tab bar with a More sheet. Everything sits on semantic tokens and logical properties, so Arabic mirrors for free. */
 @layer k-components {
   :root {
@@ -287,6 +287,10 @@
     letter-spacing: 0.06em;
   }
 
+  :lang(ar) .k-clock-zone {
+    letter-spacing: 0;
+  }
+
   .k-lang {
     display: flex;
     align-items: center;
@@ -491,8 +495,11 @@
     gap: 0.15rem;
     min-inline-size: var(--k-tap);
     color: var(--k-text-2);
-    font-size: 0.6875rem;
+    font-size: var(--k-text-xs);
     font-weight: 600;
+    line-height: var(--k-lh-tight);
+    text-align: center;
+    overflow-wrap: anywhere;
     text-decoration: none;
     list-style: none;
     cursor: pointer;

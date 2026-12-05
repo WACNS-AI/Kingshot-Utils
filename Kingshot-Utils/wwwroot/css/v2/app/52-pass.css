@@ -135,6 +135,11 @@
     text-transform: uppercase;
   }
 
+  :lang(ar) .k-pass__label {
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
   .k-pass__value {
     font-size: var(--k-text-4xl);
     font-weight: 800;

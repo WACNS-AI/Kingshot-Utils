@@ -91,7 +91,7 @@ if (retry && pollable(document)) {
     };
     if (claimPolled) {
         // The claim module calls this when the run ends: the page's own wait (data-page-retry) takes over again.
-        window.kcResumeRetryAfter = () => {
+        window.kResumeRetryAfter = () => {
             const wait = parseInt(retry.getAttribute("data-page-retry"), 10);
             if (!isNaN(wait) && reloads < MAX_AUTO_RELOADS) {
                 armReload(wait);
@@ -275,7 +275,7 @@ pops.forEach((pop) => {
 });
 
 // --- Escape: one press backs out of one thing, the innermost. An open menu is closed by the browser itself (nothing else closes
-// with it); then a confirm (details.kc-confirm or details.k-confirm, delegated so swapped-in ones work): the one holding the focus, else the last one
+// with it); then a confirm (details.k-confirm, delegated so swapped-in ones work): the one holding the focus, else the last one
 // open. Focus goes back to the confirm's button. An Escape another script already used is left alone. ---
 const popoverOpen = (pop) => {
     try {
@@ -292,7 +292,7 @@ document.addEventListener("keydown", (e) => {
     if (Array.prototype.some.call(pops, (pop) => popoverOpen(pop))) {
         return;
     }
-    const open = Array.prototype.slice.call(document.querySelectorAll("details.kc-confirm[open], details.k-confirm[open]"));
+    const open = Array.prototype.slice.call(document.querySelectorAll("details.k-confirm[open]"));
     const confirm = open.find((c) => c.contains(document.activeElement)) || open[open.length - 1];
     if (confirm) {
         const hadFocus = confirm.contains(document.activeElement);
@@ -305,7 +305,7 @@ document.addEventListener("keydown", (e) => {
 
 // A fold opens when one of its fields fails validation.
 document.addEventListener("invalid", (e) => {
-    const fold = e.target && e.target.closest && e.target.closest("details.admin-fold, details.kc-fold, details.k-fold");
+    const fold = e.target && e.target.closest && e.target.closest("details.admin-fold, details.k-fold");
     if (fold && !fold.open) {
         fold.open = true;
     }

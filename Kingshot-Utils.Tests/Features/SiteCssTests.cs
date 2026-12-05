@@ -3,8 +3,9 @@ using System.Text.RegularExpressions;
 namespace Kingshot_Utils.Tests.Features;
 
 /// <summary>
-/// The dark-and-gold theme lives in site.css custom properties. These checks keep the tokens defined, the text pairs
-/// readable (WCAG AA), and the raw colours confined to the <c>:root</c> token block.
+/// The v2 stylesheet (<c>wwwroot/css/app.css</c>, built from <c>wwwroot/css/v2/app</c>): every token a rule uses is defined, every
+/// animation is used, the pager keeps its 44px targets and focus ring, and nothing of the old site.css build is left. The tests
+/// that read a source file or the built file go through the helpers here.
 /// </summary>
 public class SiteCssTests
 {
@@ -17,436 +18,126 @@ public class SiteCssTests
         return dir!.FullName;
     }
 
-    internal static string SiteCss => File.ReadAllText(Path.Combine(RepoRoot(), "Kingshot-Utils", "wwwroot", "css", "site.css"));
+    internal static string CssDir => Path.Combine(RepoRoot(), "Kingshot-Utils", "wwwroot", "css");
 
-    private static string CssPath => Path.Combine(RepoRoot(), "Kingshot-Utils", "wwwroot", "css", "site.css");
+    /// <summary>The readable built stylesheet every page loads (the minified copy is what is served), with LF line ends.</summary>
+    internal static string SiteCss => File.ReadAllText(Path.Combine(CssDir, "app.css")).Replace("\r\n", "\n");
 
-    /// <summary>One file under wwwroot/css/src: the rules of one page area, as the build step concatenates them into site.css.</summary>
-    internal static string Source(string name) =>
-        File.ReadAllText(Path.Combine(RepoRoot(), "Kingshot-Utils", "wwwroot", "css", "src", name));
+    /// <summary>One file under wwwroot/css/v2/app: the rules of one component or page area, as the build concatenates them into app.css.</summary>
+    internal static string Source(string name) => File.ReadAllText(Path.Combine(CssDir, "v2", "app", name)).Replace("\r\n", "\n");
 
-    /// <summary>The source files in the order the build concatenates them (later files win at equal specificity).</summary>
+    /// <summary>The source files in the order the build concatenates them (ordinal file-name order; later files win at equal specificity).</summary>
     internal static string[] SourceOrder() =>
-        File.ReadAllLines(Path.Combine(RepoRoot(), "Kingshot-Utils", "wwwroot", "css", "src", "_order.txt"))
-            .Select(l => l.Trim())
-            .Where(l => l.Length > 0)
+        Directory
+            .GetFiles(Path.Combine(CssDir, "v2", "app"), "*.css")
+            .Select(f => Path.GetFileName(f))
+            .Order(StringComparer.Ordinal)
             .ToArray();
 
-    private static string Layout => File.ReadAllText(Path.Combine(RepoRoot(), "Kingshot-Utils", "Views", "Shared", "_Layout.cshtml"));
+    private static readonly Regex RuleRegex = new(@"([^{}]+)\{([^{}]*)\}", RegexOptions.Compiled);
 
-    private static readonly Regex RootBlock = new(@":root\s*\{([^}]*)\}", RegexOptions.Compiled);
-    private static readonly Regex Declaration = new(@"(--ks-[\w-]+)\s*:\s*([^;]+);", RegexOptions.Compiled);
-
-    /// <summary>The first <c>:root { … }</c> block: the token definitions.</summary>
-    internal static Dictionary<string, string> RootTokens(string css)
+    /// <summary>Every innermost rule of every source file: its file, its selector (comments dropped, spaces collapsed) and its body.</summary>
+    internal static IEnumerable<(string File, string Selector, string Body)> Rules()
     {
-        var block = RootBlock.Match(css);
-        Assert.True(block.Success, "site.css has no :root token block");
-        return Declaration.Matches(block.Groups[1].Value).ToDictionary(m => m.Groups[1].Value, m => m.Groups[2].Value.Trim());
-    }
-
-    /// <summary>Resolves a token to its six-digit hex, following <c>var(--ks-…)</c> references.</summary>
-    internal static string Hex(Dictionary<string, string> tokens, string name)
-    {
-        for (var depth = 0; depth < 10; depth++)
+        foreach (var file in SourceOrder())
+        foreach (Match m in RuleRegex.Matches(Source(file)))
         {
-            Assert.True(tokens.TryGetValue(name, out var value), $"token {name} is not defined in :root");
-            var hex = Regex.Match(value!, @"^#([0-9A-Fa-f]{6})$");
-            if (hex.Success)
-                return "#" + hex.Groups[1].Value.ToUpperInvariant();
-            var reference = Regex.Match(value!, @"^var\((--ks-[\w-]+)\)$");
-            Assert.True(reference.Success, $"{name} must be a hex colour or a token reference, was '{value}'");
-            name = reference.Groups[1].Value;
+            var selector = Regex.Replace(m.Groups[1].Value, @"/\*.*?\*/", "", RegexOptions.Singleline).Trim();
+            yield return (file, Regex.Replace(selector, @"\s+", " "), m.Groups[2].Value);
         }
-        throw new InvalidOperationException($"token reference chain too deep for {name}");
-    }
-
-    private static double Luminance(string hex)
-    {
-        double Channel(int offset)
-        {
-            var c = Convert.ToInt32(hex.Substring(offset, 2), 16) / 255.0;
-            return c <= 0.03928 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4);
-        }
-        return 0.2126 * Channel(1) + 0.7152 * Channel(3) + 0.0722 * Channel(5);
-    }
-
-    internal static double Contrast(string a, string b)
-    {
-        var la = Luminance(a);
-        var lb = Luminance(b);
-        return (Math.Max(la, lb) + 0.05) / (Math.Min(la, lb) + 0.05);
     }
 
     [Fact]
-    public void Every_custom_property_used_is_defined()
+    public void Every_custom_property_used_without_a_fallback_is_defined()
     {
         var css = SiteCss;
-        var used = Regex.Matches(css, @"var\((--ks-[\w-]+)").Select(m => m.Groups[1].Value).ToHashSet();
-        var defined = Declaration.Matches(css).Select(m => m.Groups[1].Value).ToHashSet();
+        var used = Regex.Matches(css, @"var\((--k-[\w-]+)\)").Select(m => m.Groups[1].Value).ToHashSet();
+        var defined = Regex.Matches(css, @"(--k-[\w-]+)\s*:").Select(m => m.Groups[1].Value).ToHashSet();
         Assert.NotEmpty(used);
-        var missing = used.Where(name => !defined.Contains(name)).ToList();
+        var missing = used.Where(name => !defined.Contains(name)).Order().ToList();
         Assert.True(missing.Count == 0, "undefined: " + string.Join(", ", missing));
     }
 
     [Fact]
-    public void No_raw_colours_outside_tokens()
+    public void Every_keyframe_is_used_and_prefixed()
     {
         var css = SiteCss;
-        var rootEnd = RootBlock.Match(css).Index + RootBlock.Match(css).Length;
-        var afterRoot = css[rootEnd..];
-
-        var offenders = afterRoot
-            .Split('\n')
-            .Where(line => !line.Contains("/* raw-ok */"))
-            .Select(line => Regex.Replace(line, @"var\([^)]*\)", "")) // a var() fallback may carry a literal
-            .Where(line => Regex.IsMatch(line, @"#[0-9A-Fa-f]{3,8}\b|\brgba?\(|\bhsla?\("))
-            .ToList();
-
-        Assert.Empty(offenders);
-    }
-
-    [Theory]
-    [InlineData("--ks-text", "--ks-bg")]
-    [InlineData("--ks-text", "--ks-panel")]
-    [InlineData("--ks-text-mute", "--ks-panel")]
-    [InlineData("--ks-text-faint", "--ks-bg")]
-    [InlineData("--ks-text-faint", "--ks-panel")]
-    [InlineData("--ks-text-faint", "--ks-panel-raised")]
-    [InlineData("--ks-gold", "--ks-panel")]
-    [InlineData("--ks-gold-bright", "--ks-panel")]
-    [InlineData("--ks-enemy-text", "--ks-panel")]
-    [InlineData("--ks-win", "--ks-panel")]
-    [InlineData("--ks-info", "--ks-panel")]
-    [InlineData("--ks-on-gold", "--ks-gold-deep")]
-    [InlineData("--ks-ember", "--ks-panel")]
-    [InlineData("--ks-on-gold", "--ks-enemy")]
-    [InlineData("--ks-on-gold", "--ks-ember")]
-    [InlineData("--ks-on-gold", "--ks-series-1")]
-    [InlineData("--ks-on-gold", "--ks-action")]
-    [InlineData("--ks-series-5", "--ks-panel")]
-    public void Text_pairs_meet_AA(string foreground, string background)
-    {
-        var tokens = RootTokens(SiteCss);
-        var ratio = Contrast(Hex(tokens, foreground), Hex(tokens, background));
-        Assert.True(ratio >= 4.5, $"{foreground} on {background} is {ratio:F2}:1, below 4.5:1");
-    }
-
-    /// <summary>
-    /// The batch 8 status chip is <c>color-mix(in srgb, tone 14%, panel)</c>, so the tone text sits on that tint.
-    /// Mixing in sRGB is a straight per-channel blend of the gamma-encoded values.
-    /// </summary>
-    private static string MixSrgb(string tone, string panel, double toneShare)
-    {
-        var parts = new[] { 1, 3, 5 }.Select(offset =>
-        {
-            var t = Convert.ToInt32(tone.Substring(offset, 2), 16);
-            var p = Convert.ToInt32(panel.Substring(offset, 2), 16);
-            return ((int)Math.Round(toneShare * t + (1 - toneShare) * p)).ToString("X2");
-        });
-        return "#" + string.Concat(parts);
-    }
-
-    [Theory]
-    [InlineData("--ks-win")]
-    [InlineData("--ks-ember")]
-    [InlineData("--ks-enemy-text")]
-    [InlineData("--ks-info")]
-    public void Status_chip_tones_meet_AA_on_panel_and_on_their_tint(string tone)
-    {
-        var tokens = RootTokens(SiteCss);
-        var toneHex = Hex(tokens, tone);
-        var panel = Hex(tokens, "--ks-panel");
-        var tint = MixSrgb(toneHex, panel, 0.14);
-
-        var onPanel = Contrast(toneHex, panel);
-        var onTint = Contrast(toneHex, tint);
-        Assert.True(onPanel >= 4.5, $"{tone} on --ks-panel is {onPanel:F2}:1, below 4.5:1");
-        Assert.True(onTint >= 4.5, $"{tone} on its 14% tint {tint} is {onTint:F2}:1, below 4.5:1");
-    }
-
-    [Fact]
-    public void Arabic_display_font_is_reem_kufi()
-    {
-        var blocks = Regex.Matches(SiteCss, @":lang\(ar\)\s*\{([^}]*)\}").Select(m => m.Groups[1].Value);
-        Assert.Contains(
-            blocks,
-            body =>
-                Declaration
-                    .Matches(body)
-                    .Any(d => d.Groups[1].Value == "--ks-font-display" && d.Groups[2].Value.Trim() == "\"Reem Kufi\", sans-serif")
-        );
-    }
-
-    [Fact]
-    public void Dark_ink_on_gold_deep_is_the_brief_value()
-    {
-        var tokens = RootTokens(SiteCss);
-        Assert.Equal("#1A1610", Hex(tokens, "--ks-on-gold"));
-    }
-
-    private static string FontsDir => Path.Combine(RepoRoot(), "Kingshot-Utils", "wwwroot", "fonts");
-
-    private static readonly Regex FontFaceSrc = new(@"src:\s*url\(""?([^"")]+)""?\)", RegexOptions.Compiled);
-
-    [Fact]
-    public void Every_font_face_points_to_an_existing_woff2()
-    {
-        var urls = FontFaceSrc.Matches(SiteCss).Select(m => m.Groups[1].Value).ToList();
-        Assert.Equal(4, urls.Count);
-
-        var cssDir = Path.Combine(RepoRoot(), "Kingshot-Utils", "wwwroot", "css");
-        foreach (var url in urls)
-        {
-            var file = url.Split('?', 2)[0];
-            Assert.EndsWith(".woff2", file);
-            var path = Path.GetFullPath(Path.Combine(cssDir, file));
-            Assert.True(File.Exists(path), $"font-face src missing: {url}");
-            var magic = File.ReadAllBytes(path).Take(4).ToArray();
-            Assert.Equal("wOF2", System.Text.Encoding.ASCII.GetString(magic));
-        }
-    }
-
-    [Fact]
-    public void Font_faces_use_font_display_swap()
-    {
-        var faces = Regex.Matches(SiteCss, @"@font-face\s*\{([^}]*)\}").Select(m => m.Groups[1].Value);
-        Assert.All(faces, body => Assert.Contains("font-display: swap", body));
-    }
-
-    [Fact]
-    public void Fonts_are_lighter_than_before()
-    {
-        // Only the fonts the old site.css loads: the v2 fonts (Inter, Noto Sans Arabic) sit in the same folder and have their own budget test.
-        var files = FontFaceSrc.Matches(SiteCss).Select(m => Path.GetFileName(m.Groups[1].Value.Split('?', 2)[0])).Distinct()
-            .Select(name => Path.Combine(FontsDir, name)).ToList();
-        Assert.NotEmpty(files);
-        var total = files.Sum(f => new FileInfo(f).Length);
-        Assert.True(total < 278_544, $"woff2 fonts total {total} bytes, not below the old 278,544-byte TTF");
-    }
-
-    [Theory]
-    [InlineData("ReadexPro")]
-    [InlineData("Cinzel")]
-    [InlineData("ReemKufi")]
-    [InlineData("JetBrainsMono")]
-    public void Each_font_has_its_licence(string family)
-    {
-        Assert.True(File.Exists(Path.Combine(FontsDir, family + "-Variable.woff2")), $"{family}-Variable.woff2 missing");
-        Assert.True(File.Exists(Path.Combine(FontsDir, family + "-OFL.txt")), $"{family}-OFL.txt missing");
-    }
-
-    [Fact]
-    public void Document_is_dark_and_uses_the_brand_theme_colour()
-    {
-        var layout = Layout;
-        Assert.DoesNotContain("data-bs-", layout);
-        Assert.Contains("color-scheme: dark;", Source("02-reboot.css")); // native controls and scrollbars draw dark
-        Assert.Contains("<meta name=\"theme-color\" content=\"@Kingshot_Utils.Features.SitePages.Controllers.BrandController.ThemeColor\"", layout);
-        Assert.DoesNotContain("#1F2D45", layout);
-    }
-
-    [Fact]
-    public void Every_kc_keyframe_is_used_and_reduced_motion_stops_all()
-    {
-        var css = SiteCss;
-        var keyframes = Regex.Matches(css, @"@keyframes (kc-[\w-]+)").Select(m => m.Groups[1].Value).ToList();
-        Assert.Single(keyframes); // only the loading shimmer is left; the old entrance, sheen, pulse and fold keyframes lost their users
-
+        var keyframes = Regex.Matches(css, @"@keyframes ([\w-]+)").Select(m => m.Groups[1].Value).Distinct().ToList();
+        Assert.NotEmpty(keyframes);
         foreach (var name in keyframes)
-            Assert.Matches($@"animation(-name)?:[^;}}]*\b{name}\b", css);
-
-        // One reduced-motion block for the whole site; its first rule is the global switch-off.
-        Assert.Equal(1, Regex.Matches(css, Regex.Escape("@media (prefers-reduced-motion: reduce)")).Count);
-        var block =
-            "@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: 0s !important; }";
-        Assert.Contains(block, Regex.Replace(css, @"\s+", " "));
-    }
-
-    [Fact]
-    public void Danger_button_fill_is_flat_so_dark_ink_keeps_contrast()
-    {
-        var body = Regex.Match(SiteCss, @"\.kc-btn--danger\s*\{([^}]*)\}").Groups[1].Value;
-        Assert.NotEmpty(body);
-        Assert.DoesNotContain("gradient", body);
-    }
-
-    private static string BatchBlock => Source("20-kc-lists.css");
-
-    /// <summary>
-    /// The area sources are the tail of the build order, in the order the old batch blocks followed each other (a later
-    /// area overrides an earlier one at equal specificity), then the utilities and the overrides; no batch marker is left in the output.
-    /// </summary>
-    [Fact]
-    public void Area_sources_keep_their_cascade_order_and_carry_no_batch_markers()
-    {
-        string[] areas =
-        [
-            "20-kc-lists.css", "20-kc-admin-shell.css", "20-kc-scout.css", "20-kc-account-system.css", "20-admin-community.css", "20-admin-site.css",
-            "80-utilities.css",
-            "90-overrides.css",
-        ];
-        Assert.Equal(areas, SourceOrder().TakeLast(areas.Length).ToArray());
-        Assert.DoesNotContain("kc batch", SiteCss);
+        {
+            Assert.StartsWith("k-", name);
+            Assert.Matches($@"animation(-name)?:[^;}}]*\b{Regex.Escape(name)}\b", css);
+        }
     }
 
     [Fact]
     public void Pager_links_are_44_pixels_and_show_a_focus_ring()
     {
-        var block = BatchBlock;
-        var link = Regex.Match(block, @"\.kc-pager-link\s*\{([^}]*)\}").Groups[1].Value;
-        Assert.Matches(@"min-block-size:\s*44px\s*;", link);
-        Assert.Matches(@"\.kc-pager-link:focus-visible\s*\{[^}]*outline", block);
+        var css = Source("41-pager.css");
+        var link = Regex.Match(css, @"\.k-pager-link\s*\{([^}]*)\}").Groups[1].Value;
+        Assert.Matches(@"min-block-size:\s*var\(--k-tap\)\s*;", link);
+        Assert.Matches(@"\.k-pager-link:focus-visible\s*\{[^}]*outline", css);
     }
 
     [Fact]
-    public void Pager_block_uses_tokens_only()
+    public void Reduced_motion_stops_all_animation_and_transition_site_wide()
     {
-        var block = BatchBlock;
-        Assert.DoesNotMatch(@"#[0-9A-Fa-f]{3,8}\b|\brgba?\(", Regex.Replace(block, @"var\([^)]*\)", ""));
+        // v2 shortens every animation and transition to one frame (so end states and animationend still fire) instead of removing them.
+        var reset = Source("03-reset.css");
+        var block = Regex
+            .Match(reset, @"@media \(prefers-reduced-motion: reduce\) \{(.*?)\n  \}\n", RegexOptions.Singleline)
+            .Groups[1]
+            .Value;
+        Assert.Matches(@"\*,\s*\*::before,\s*\*::after\s*\{", block);
+        Assert.Contains("animation-duration: 0.001ms !important;", block);
+        Assert.Contains("animation-iteration-count: 1 !important;", block);
+        Assert.Contains("transition-duration: 0.001ms !important;", block);
+        Assert.Contains("scroll-behavior: auto", block);
+        // One site-wide block: the built stylesheet carries the global switch once.
+        Assert.Equal(1, Regex.Matches(SiteCss, @"\*,\s*\*::before,\s*\*::after\s*\{\s*animation-duration: 0\.001ms !important").Count);
     }
 
     [Fact]
-    public void Gifts_source_is_gone()
+    public void Admin_menu_is_a_sheet_on_phones_and_a_sidebar_from_64rem()
     {
-        // The gift and watchlist rules moved to the v2 stylesheet; nothing is left in the old one.
-        Assert.DoesNotContain("20-kc-gifts.css", SourceOrder());
+        // admin.css has no rail: the owner menu is a sheet (opened by .k-adm-menu-btn) below 64rem and a sticky sidebar (.k-adm-side) from it.
+        var css = File.ReadAllText(Path.Combine(CssDir, "admin.css")).Replace("\r\n", "\n");
+        var query = css.IndexOf("@media (min-width: 64rem)", StringComparison.Ordinal);
+        Assert.True(query > 0, "no 64rem query");
+        var before = css[..query];
+        var wide = css[query..];
+        Assert.Matches(@"\.k-adm-side\s*\{\s*display:\s*none", before);
+        Assert.Matches(@"\.k-adm-frame\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\)", before);
+        Assert.Matches(@"\.k-adm-menu-btn,\s*#admin-menu\s*\{\s*display:\s*none", wide);
+        Assert.Matches(@"\.k-adm-frame\s*\{[^}]*grid-template-columns:\s*var\(--k-adm-side-w\) minmax\(0, 1fr\)", wide);
+        Assert.Matches(@"\.k-adm-side\s*\{[^}]*position:\s*sticky[^}]*display:\s*block", wide);
     }
 
     [Fact]
-    public void Old_gift_card_rules_are_gone()
+    public void Tap_size_is_44_pixels()
     {
-        var css = File.ReadAllText(CssPath);
-        Assert.DoesNotContain(".giftcode-list", css);
-        Assert.DoesNotContain(".giftcode-copy", css);
-    }
-
-    private static string AdminBlock => Source("20-kc-admin-shell.css");
-
-    /// <summary>The body of the first top-level rule whose selector is exactly <paramref name="selector"/>.</summary>
-    private static string RuleBody(string css, string selector)
-    {
-        var match = Regex.Match(css, $@"(?m)^{Regex.Escape(selector)}\s*\{{([^}}]*)\}}");
-        Assert.True(match.Success, $"no rule for {selector}");
-        return match.Groups[1].Value;
-    }
-
-    /// <summary>The body of the <c>@media</c> block whose query starts with <paramref name="query"/>, brace-counted.</summary>
-    private static string MediaBody(string css, string query)
-    {
-        var start = css.IndexOf("@media " + query, StringComparison.Ordinal);
-        Assert.True(start >= 0, $"no @media {query} block");
-        var open = css.IndexOf('{', start);
-        var depth = 0;
-        for (var i = open; i < css.Length; i++)
-        {
-            if (css[i] == '{')
-                depth++;
-            else if (css[i] == '}' && --depth == 0)
-                return css[(open + 1)..i];
-        }
-        throw new InvalidOperationException("unclosed @media block");
+        Assert.Matches(@"--k-tap:\s*2\.75rem\s*;", Source("01-primitives.css")); // 44px at the 16px root
     }
 
     [Fact]
-    public void Admin_shell_source_is_listed_once()
+    public void The_old_build_inputs_and_outputs_are_gone()
     {
-        Assert.Equal(1, SourceOrder().Count(n => n == "20-kc-admin-shell.css"));
+        Assert.False(Directory.Exists(Path.Combine(CssDir, "src")), "wwwroot/css/src is back");
+        Assert.False(File.Exists(Path.Combine(CssDir, "site.css")), "site.css is back");
+        Assert.False(File.Exists(Path.Combine(CssDir, "site.min.css")), "site.min.css is back");
+        Assert.False(Directory.Exists(Path.Combine(RepoRoot(), "Kingshot-Utils", "wwwroot", "img", "brand")), "wwwroot/img/brand is back");
+        var fonts = Directory.GetFiles(Path.Combine(RepoRoot(), "Kingshot-Utils", "wwwroot", "fonts")).Select(Path.GetFileName).ToList();
+        Assert.DoesNotContain(fonts, f => Regex.IsMatch(f!, "Readex|Cinzel|ReemKufi"));
     }
 
     [Fact]
-    public void Old_admin_tab_rules_are_gone()
+    public void The_stylesheet_is_built_from_the_v2_folders_only()
     {
-        var css = SiteCss;
-        Assert.DoesNotContain(".admin-cats", css);
-        Assert.DoesNotContain(".admin-pane-stack", css);
-        Assert.DoesNotContain(".tab-pane", css);
+        var csproj = File.ReadAllText(Path.Combine(RepoRoot(), "Kingshot-Utils", "Kingshot-Utils.csproj"));
+        Assert.DoesNotContain("css/src", csproj);
+        Assert.DoesNotContain("site.css", csproj);
+        Assert.Contains("wwwroot/css/v2/app", csproj);
+        Assert.Contains("wwwroot/css/v2/admin", csproj);
     }
-
-    [Fact]
-    public void Admin_shell_is_hidden_and_shown_by_breakpoint()
-    {
-        var block = AdminBlock;
-        var wide = MediaBody(block, "(min-width: 992px)");
-        Assert.Matches(@"\.admin-rail\s*\{[^}]*display:\s*none", block.Replace(wide, ""));
-        Assert.Matches(@"\.admin-rail\s*\{[^}]*display:\s*(block|flex|grid)", wide);
-        Assert.Matches(@"\.admin-sheet\s*\{[^}]*display:\s*none", wide);
-        Assert.Matches(@"grid-template-columns:\s*15rem minmax\(0, 1fr\)", block);
-    }
-
-    [Fact]
-    public void Admin_base_rail_and_sheet_rules_come_before_the_breakpoint_query()
-    {
-        // Same specificity: a base rule after the query would override the query at every width.
-        var block = AdminBlock;
-        var query = block.IndexOf("@media (min-width: 992px)", StringComparison.Ordinal);
-        Assert.True(query > 0, "no 992px query");
-        var railBase = Regex.Match(block, @"\.admin-rail\s*\{\s*display:\s*none").Index;
-        var sheetBase = Regex.Match(block, @"\.admin-sheet\s*\{\s*display:\s*block").Index;
-        Assert.True(railBase > 0 && railBase < query, "base .admin-rail { display: none } must precede the 992px query");
-        Assert.True(sheetBase > 0 && sheetBase < query, "base .admin-sheet { display: block } must precede the 992px query");
-    }
-
-    [Fact]
-    public void Admin_block_uses_tokens_only()
-    {
-        var block = AdminBlock;
-        Assert.DoesNotMatch(@"#[0-9A-Fa-f]{3,8}\b|\brgba?\(", Regex.Replace(block, @"var\([^)]*\)", ""));
-    }
-
-    /// <summary>Every Razor view, as one string.</summary>
-    private static string AllViews =>
-        string.Concat(Infrastructure.RepoPaths.ViewFiles().Select(File.ReadAllText));
-
-    private static bool HasSelector(string css, string className) => Regex.IsMatch(css, Regex.Escape("." + className) + @"(?![\w-])");
-
-    [Fact]
-    public void No_selector_for_removed_home_markup()
-    {
-        var css = SiteCss;
-        // .home-day is matched without its -mark suffix: the KvK result shape keeps .home-day-mark.
-        string[] removed =
-        [
-            @"\.home-vs", @"\.home-days", @"\.home-day(?!-mark)", @"\.home-events?", @"\.home-quick", @"\.home-grid",
-            @"\.home-split", @"\.home-block--calendar",
-        ];
-        foreach (var pattern in removed)
-            Assert.DoesNotMatch(pattern, css);
-    }
-
-    [Fact]
-    public void Every_home_selector_in_site_css_is_used_by_a_view()
-    {
-        var views = AllViews;
-        var unused = Regex.Matches(SiteCss, @"\.(home-[\w-]+)")
-            .Select(m => m.Groups[1].Value)
-            .Distinct()
-            .Where(name => !Regex.IsMatch(views, @"(?<![\w-])" + Regex.Escape(name) + @"(?![\w-])"))
-            .ToList();
-        Assert.Empty(unused);
-    }
-
-    private static string Batch3Block => Source("20-kc-scout.css");
-
-    [Fact]
-    public void Batch3_block_has_no_raw_colours()
-    {
-        Assert.DoesNotMatch(@"#[0-9A-Fa-f]{3,8}\b|\brgba?\(|\bhsla?\(", Regex.Replace(Batch3Block, @"var\([^)]*\)", ""));
-    }
-
-    [Fact]
-    public void Batch3_motion_stops_under_reduced_motion()
-    {
-        var names = Regex.Matches(Batch3Block, @"@keyframes ([\w-]+)").Select(m => m.Groups[1].Value).ToList();
-        Assert.All(names, name => Assert.Matches(@"^(kc|sc)-", name));
-
-        var global =
-            "@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: 0s !important; }";
-        var normalized = Regex.Replace(SiteCss, @"\s+", " ");
-        Assert.True(normalized.Contains(global, StringComparison.Ordinal), "the global reduced-motion rule is missing");
-        // It sits in the last source file, after every keyframe the scout block defines.
-        Assert.Equal("90-overrides.css", SourceOrder()[^1]);
-        Assert.Contains(global, Regex.Replace(Source("90-overrides.css"), @"\s+", " "));
-    }
-
 }

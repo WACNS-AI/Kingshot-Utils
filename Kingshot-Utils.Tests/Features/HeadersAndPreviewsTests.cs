@@ -26,7 +26,7 @@ public class HeadersAndPreviewsTests
 
     [Theory]
     [InlineData("/privacy")]
-    [InlineData("/css/site.css")]
+    [InlineData("/css/app.css")]
     [InlineData("/no-such-page")]
     public async Task Every_response_carries_the_security_headers(string url)
     {
@@ -116,7 +116,7 @@ public class HeadersAndPreviewsTests
 
         var html = await (await Client(f).GetAsync("/players")).Content.ReadAsStringAsync();
         var local = Regex
-            .Matches(html, "(?:src|href)=\"(/(?:css|js|img/brand|fonts|favicon)[^\"]*)\"")
+            .Matches(html, "(?:src|href)=\"(/(?:css|js|img/k|fonts|favicon)[^\"]*)\"")
             .Select(m => m.Groups[1].Value)
             .ToList();
 
@@ -172,7 +172,7 @@ public class HeadersAndPreviewsTests
         Assert.Equal("application/manifest+json", res.Content.Headers.ContentType?.MediaType);
         using var json = System.Text.Json.JsonDocument.Parse(await res.Content.ReadAsStringAsync());
         Assert.Equal("NAM Hub", json.RootElement.GetProperty("name").GetString());
-        Assert.Equal("#0E0F14", json.RootElement.GetProperty("theme_color").GetString());
+        Assert.Equal("#000000", json.RootElement.GetProperty("theme_color").GetString());
         Assert.Contains(json.RootElement.GetProperty("icons").EnumerateArray(), i => i.GetProperty("sizes").GetString() == "512x512");
         Assert.All(
             json.RootElement.GetProperty("icons").EnumerateArray(),

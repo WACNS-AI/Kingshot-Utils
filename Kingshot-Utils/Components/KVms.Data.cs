@@ -10,8 +10,12 @@ namespace Kingshot_Utils.Components;
 /// </summary>
 public sealed record KStatVm(string Label, string Value, string? Delta, int DeltaSign, IReadOnlyList<double>? Spark);
 
-/// <summary>A list row that is one link to <see cref="Href"/>. <see cref="TransitionKey"/> names the shared element for view transitions.</summary>
-public sealed record KRowVm(string Href, KAvatarVm? Avatar, string Title, string? Meta, string? Trailing, string? TransitionKey);
+/// <summary>
+/// A list row that is one link to <see cref="Href"/>. <see cref="TransitionKey"/> names the shared element for view transitions.
+/// <see cref="MetaHtml"/> is the line under the title when it carries markup (an isolated tag, say); the caller encodes it, and it
+/// wins over <see cref="Meta"/>.
+/// </summary>
+public sealed record KRowVm(string Href, KAvatarVm? Avatar, string Title, string? Meta, string? Trailing, string? TransitionKey, Microsoft.AspNetCore.Html.IHtmlContent? MetaHtml = null);
 
 /// <summary>A notice. <see cref="Kind"/> is info, warn, error or success; error is read out at once, the others politely. <see cref="LinkLabel"/> names the link (null reads "Details").</summary>
 public sealed record KNoticeVm(string Kind, string Text, string? Href, string? LinkLabel = null);

@@ -106,13 +106,13 @@
      and stays on one line. */
   .k-code__text {
     overflow: hidden;
-    font-family: var(--k-font-mono);
+    font-family: var(--k-font-mono); /* Latin code */
     font-variant-numeric: tabular-nums;
     font-weight: 600;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.02em; /* Latin code */
     /* Down to 11px the code shrinks to stay on one line; a 40-character code that still does not fit then breaks instead of shrinking past reading size. */
     overflow-wrap: anywhere;
-    font-size: clamp(0.6875rem, calc((100cqi - 3rem) / (var(--k-len, 12) * 0.64)), 1.375rem);
+    font-size: clamp(0.6875rem, calc((100cqi - 3rem) / (var(--k-len, 12) * 0.64)), 1.375rem); /* Latin code */
   }
 
   .k-code__hint {

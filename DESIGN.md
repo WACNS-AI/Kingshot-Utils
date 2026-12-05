@@ -204,7 +204,7 @@ The scale is `--k-text-xs` 0.75, `sm` 0.875, `md` 1, `lg` 1.125, `xl` 1.375, `2x
 
 ## Layout
 
-Phone first. The page frame (`_AppLayout`) has a content max width of 80rem (`--k-page-max`) and a reading width of 48rem (`--k-reading-max`); the gutter is 16px. Below 1024px, navigation is a floating glass pill tab bar (Home, Scout, KvK, Events, More), 4rem high and at most 28rem wide, held 12px above the bottom edge and safe-area aware, and the page's bottom padding always clears it. From 1024px a slim glass top bar (3.5rem) carries the crest, the five destinations and the tools. The owner area has its own shell (`wwwroot/css/v2/admin`).
+Phone first. The page frame (`_Layout`) has a content max width of 80rem (`--k-page-max`) and a reading width of 48rem (`--k-reading-max`); the gutter is 16px. Below 1024px, navigation is a floating glass pill tab bar (Home, Scout, KvK, Events, More), 4rem high and at most 28rem wide, held 12px above the bottom edge and safe-area aware, and the page's bottom padding always clears it. From 1024px a slim glass top bar (3.5rem) carries the crest, the five destinations and the tools. The owner area has its own shell (`wwwroot/css/v2/admin`).
 
 Spacing is an 8-step scale: 4, 8, 12, 16, 24, 32, 48 and 64px. Breakpoints in use: 640px (tables stack into cards below it), 40rem, 48rem, 52rem, 64rem (top bar) and 80rem. All layout uses logical properties (`inline-size`, `margin-inline`, `inset-inline-start`), so right-to-left mirrors without extra rules.
 

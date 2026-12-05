@@ -4,7 +4,7 @@
 param(
     [string]$Python = 'python',
     [string[]]$Only = @(),
-    [string]$Work = (Join-Path ([IO.Path]::GetTempPath()) 'kc-fonts')
+    [string]$Work = (Join-Path ([IO.Path]::GetTempPath()) 'k-fonts')
 )
 
 $ErrorActionPreference = 'Stop'
@@ -24,20 +24,15 @@ $arabicUi = 'U+0020-0040,U+00A0,U+00AB,U+00BB,U+0600-06FF,U+0750-077F,U+08A0-08F
 # Each entry: upstream folder and file (brackets URL-encoded), the output name, and the ranges kept.
 # Variable axes (wght) are kept. JetBrains Mono is Latin only (digits and codes).
 # Pin (optional) narrows axes with fontTools.varLib.instancer before subsetting; Css names the stylesheet whose url gets the ?v= hash
-# (each a list, default site.css). The v2 faces (Inter, Noto Sans Arabic) feed wwwroot/css/v2/app/01-fonts.css and the licence files below.
+# (each a list). The v2 faces (Inter, Noto Sans Arabic) feed wwwroot/css/v2/app/01-fonts.css and the licence files below.
 $fonts = @(
-    @{ Out = 'ReadexPro-Variable.woff2';     Folder = 'readexpro';     File = 'ReadexPro%5BHEXP,wght%5D.ttf'; Ranges = "$latin,$arabic" },
-    @{ Out = 'Cinzel-Variable.woff2';        Folder = 'cinzel';        File = 'Cinzel%5Bwght%5D.ttf';         Ranges = $latin },
-    @{ Out = 'ReemKufi-Variable.woff2';      Folder = 'reemkufi';      File = 'ReemKufi%5Bwght%5D.ttf';       Ranges = "$arabic,$latin" },
-    @{ Out = 'JetBrainsMono-Variable.woff2'; Folder = 'jetbrainsmono'; File = 'JetBrainsMono%5Bwght%5D.ttf';  Ranges = $latin; Css = @('site.css', 'v2/app/01-fonts.css') },
+    @{ Out = 'JetBrainsMono-Variable.woff2'; Folder = 'jetbrainsmono'; File = 'JetBrainsMono%5Bwght%5D.ttf';  Ranges = $latin; Css = @('v2/app/01-fonts.css') },
     @{ Out = 'Inter-Variable.woff2';         Folder = 'inter';         File = 'Inter%5Bopsz,wght%5D.ttf';     Ranges = $latinUi; Pin = @('wght=400:900'); Css = @('v2/app/01-fonts.css') },
     @{ Out = 'NotoSansArabic-Variable.woff2'; Folder = 'notosansarabic'; File = 'NotoSansArabic%5Bwdth,wght%5D.ttf'; Ranges = $arabicUi; Pin = @('wdth=100', 'wght=400:900'); Css = @('v2/app/01-fonts.css') }
 )
 
 # Licence files: one per family, copied from the same upstream folders.
 $licences = @(
-    @{ Out = 'Cinzel-OFL.txt';        Folder = 'cinzel' },
-    @{ Out = 'ReemKufi-OFL.txt';      Folder = 'reemkufi' },
     @{ Out = 'JetBrainsMono-OFL.txt'; Folder = 'jetbrainsmono' },
     @{ Out = 'Inter-OFL.txt';         Folder = 'inter' },
     @{ Out = 'NotoSansArabic-OFL.txt'; Folder = 'notosansarabic' }
@@ -75,7 +70,7 @@ foreach ($font in $fonts) {
     $digest = [Security.Cryptography.SHA256]::HashData([IO.File]::ReadAllBytes($dst))
     $version = [Convert]::ToBase64String($digest).TrimEnd('=').Replace('+', '-').Replace('/', '_')
     $fontUrl = '../fonts/' + $font.Out
-    $sheetNames = if ($font.Css) { $font.Css } else { @('site.css') }
+    $sheetNames = $font.Css
     foreach ($sheetName in $sheetNames) {
         $sheets[$sheetName] = [regex]::Replace((Get-Sheet $sheetName), [regex]::Escape($fontUrl) + '(?:\?v=[A-Za-z0-9_-]+)?', $fontUrl + '?v=' + $version)
     }
@@ -88,7 +83,3 @@ foreach ($licence in $licences) {
     if ($Only.Count -gt 0 -and -not ($Only | Where-Object { $licence.Out -like "$_-*" })) { continue }
     Invoke-WebRequest -Uri "$raw/$($licence.Folder)/OFL.txt" -OutFile (Join-Path $out $licence.Out)
 }
-
-# The old TTF is replaced by the woff2 files; ReadexPro-OFL.txt is already in place.
-$oldTtf = Join-Path $out 'ReadexPro-Variable.ttf'
-if (Test-Path $oldTtf) { Remove-Item $oldTtf }

@@ -46,7 +46,7 @@
     border-radius: var(--k-radius-sm);
     background: var(--k-surface);
     color: var(--k-text);
-    font-family: var(--k-font-mono);
+    font-family: var(--k-font-mono); /* Latin code */
     overflow-wrap: anywhere;
   }
 

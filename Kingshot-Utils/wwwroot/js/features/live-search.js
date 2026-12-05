@@ -16,7 +16,7 @@ function setup(input) {
     box.id = id;
     box.hidden = true;
     var status = document.createElement("p");
-    status.className = "visually-hidden k-sr";
+    status.className = "k-sr";
     status.setAttribute("role", "status");
     var anchor = input.closest(".id-form-row") || input;
     anchor.insertAdjacentElement("afterend", box);

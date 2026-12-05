@@ -2888,14 +2888,12 @@
   <data name="Admin.Error.ShareCardMaxAgeHoursRange" xml:space="preserve"><value>The share card keep time must be a whole number of hours from 1 to 720.</value></data>
   <data name="Admin.Error.ShareCardRenderSlotsRange" xml:space="preserve"><value>The share card slots must be a whole number from 1 to 8.</value></data>
   <data name="Admin.Error.ClaimResultShownMinutesRange" xml:space="preserve"><value>The minutes to show a finished claim must be a whole number from 1 to 120.</value></data>
-  <data name="Kc.Field.Required" xml:space="preserve"><value>Required</value></data>
   <data name="K.Countdown.Days" xml:space="preserve"><value>Days</value></data>
   <data name="K.Countdown.Hours" xml:space="preserve"><value>Hours</value></data>
   <data name="K.Countdown.Minutes" xml:space="preserve"><value>Minutes</value></data>
   <data name="K.Countdown.Seconds" xml:space="preserve"><value>Seconds</value></data>
   <data name="K.Countdown.Sep" xml:space="preserve"><value>, </value></data>
   <data name="K.Field.Required" xml:space="preserve"><value>Required</value></data>
-  <data name="Kc.Loading" xml:space="preserve"><value>Loading…</value></data>
   <data name="K.Loading" xml:space="preserve"><value>Loading…</value></data>
   <data name="K.Notice.More" xml:space="preserve"><value>Details</value></data>
   <data name="K.Pass.Kingdom" xml:space="preserve"><value>Kingdom {0}</value></data>

@@ -187,19 +187,61 @@ public class ControlComponentTests
     }
 
     [Fact]
-    public async Task A_kc_field_and_a_k_field_on_one_page_never_share_an_id()
+    public async Task Two_k_fields_with_one_name_on_one_page_never_share_an_id()
     {
         var viewContext = ViewContextWith();
         var attributes = () => new TagHelperAttributeList { { "name", "Note" } };
-        var k = await RenderFieldAsync(new KFieldTagHelper(new KeyLocalizer()) { Label = "Note" }, "input", attributes(), viewContext);
-        var items = new Dictionary<object, object>();
-        var kcControl = new TagHelperOutput("input", attributes(), (_, _) => Task.FromResult<TagHelperContent>(new DefaultTagHelperContent()));
-        new KcFieldControlTagHelper { ViewContext = viewContext }.Process(
-            new TagHelperContext("input", new TagHelperAttributeList(), new Dictionary<object, object> { [typeof(KcFieldState)] = new KcFieldState(null, null) }, "c"),
-            kcControl
+        var first = await RenderFieldAsync(new KFieldTagHelper(new KeyLocalizer()) { Label = "Note" }, "input", attributes(), viewContext);
+        var second = await RenderFieldAsync(new KFieldTagHelper(new KeyLocalizer()) { Label = "Note" }, "input", attributes(), viewContext);
+        Assert.Contains("id=\"f-Note\"", first);
+        Assert.Contains("id=\"f-Note-2\"", second);
+    }
+
+    [Fact]
+    public async Task Given_ids_are_kept_as_written()
+    {
+        var html = await RenderFieldAsync(
+            new KFieldTagHelper(new KeyLocalizer()) { Label = "Note" },
+            "input",
+            new TagHelperAttributeList { { "id", "note" }, { "name", "Note" } },
+            ViewContextWith()
         );
-        Assert.Contains("id=\"f-Note\"", k);
-        Assert.Equal("f-Note-2", kcControl.Attributes["id"].Value);
+        Assert.Contains("for=\"note\"", html);
+        Assert.Contains("id=\"note\"", html);
+    }
+
+    [Fact]
+    public async Task A_model_state_entry_without_a_message_leaves_the_field_valid()
+    {
+        var html = await RenderFieldAsync(
+            new KFieldTagHelper(new KeyLocalizer()) { Label = "Reserve" },
+            "input",
+            new TagHelperAttributeList { { "id", "res" }, { "name", "Reserve" } },
+            ViewContextWith(("Reserve", ""))
+        );
+        Assert.StartsWith("<div class=\"k-field\">", html);
+        Assert.DoesNotContain("aria-invalid", html);
+        Assert.DoesNotContain("k-field-error", html);
+    }
+
+    [Fact]
+    public async Task Field_throws_without_a_control()
+    {
+        var field = new KFieldTagHelper(new KeyLocalizer()) { Label = "Empty" };
+        var context = new TagHelperContext(new TagHelperAttributeList(), new Dictionary<object, object>(), "f");
+        var output = new TagHelperOutput("k-field", new TagHelperAttributeList(), (_, _) => Task.FromResult<TagHelperContent>(new DefaultTagHelperContent()));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => field.ProcessAsync(context, output));
+    }
+
+    [Fact]
+    public void Check_without_a_hint_has_no_describedby_and_can_be_disabled()
+    {
+        var output = Output("k-check", new TagHelperAttributeList());
+        new KCheckTagHelper { Id = "utc", Name = "zone", Value = "utc", Label = "UTC", Disabled = true }.Process(Context(), output);
+        var html = Html(output);
+        Assert.Contains("type=\"checkbox\"", html);
+        Assert.Contains("disabled=\"disabled\"", html);
+        Assert.DoesNotContain("aria-describedby", html);
     }
 
     [Fact]

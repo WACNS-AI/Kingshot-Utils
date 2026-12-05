@@ -8,11 +8,11 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 namespace Kingshot_Utils.TagHelpers;
 
 /// <summary>
-/// A sortable column head of a <c>k-table</c>, in two modes that share the rules of <see cref="KcSortHeaderTagHelper"/>
+/// A sortable column head of a <c>k-table</c>, in two modes that share the rules of <see cref="SortHeaderRules"/>
 /// (<c>kind</c> is <c>num</c> or <c>text</c>; numbers sort high to low first, text A to Z, unless <c>first</c> says otherwise):
 /// <list type="bullet">
 /// <item>Without <c>by</c>: <c>&lt;k-sort-header kind="num"&gt;Power&lt;/k-sort-header&gt;</c> writes the markup the page's sort
-/// script reads (<c>data-sort</c>, <c>aria-sort</c>, a button), exactly as <c>kc-sort</c> does; the table carries <c>data-sortable</c>.</item>
+/// script reads (<c>data-sort</c>, <c>aria-sort</c>, a button); the table carries <c>data-sortable</c>.</item>
 /// <item>With <c>by</c>: <c>&lt;k-sort-header by="power" kind="num" default&gt;</c> sorts on the server. The head is a link to this
 /// page with <c>?sort=power&amp;dir=desc</c> (clicking the sorted column flips the direction), every other query value kept and the
 /// page number dropped; <c>aria-sort</c> reads the current <c>sort</c>/<c>dir</c>. <c>default</c> marks the column the page sorts by

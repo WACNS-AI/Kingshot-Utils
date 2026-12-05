@@ -16,20 +16,20 @@ if (first("claim-run")) {
     }
 
     function guard(form) {
-        if (form.dataset.kcGuarded === "1") {
+        if (form.dataset.kGuarded === "1") {
             return;
         }
-        form.dataset.kcGuarded = "1";
+        form.dataset.kGuarded = "1";
         form.addEventListener("submit", function (event) {
             var button = claimButton(form);
             if (!button) {
                 return;
             }
-            if (form.dataset.kcSubmitted === "1") {
+            if (form.dataset.kSubmitted === "1") {
                 event.preventDefault();
                 return;
             }
-            form.dataset.kcSubmitted = "1";
+            form.dataset.kSubmitted = "1";
             button.setAttribute("aria-busy", "true");
             button.disabled = true;
         });
@@ -72,8 +72,8 @@ if (first("claim-run")) {
         var button = card.querySelector("[data-claim-reload]");
         if (button) {
             button.hidden = false;
-            if (!button.dataset.kcBound) {
-                button.dataset.kcBound = "1";
+            if (!button.dataset.kBound) {
+                button.dataset.kBound = "1";
                 button.addEventListener("click", function () {
                     window.location.reload();
                 });
@@ -152,8 +152,8 @@ if (first("claim-run")) {
                 guardForms(next);
                 errors = 0;
                 refreshErrors = 0;
-                if (!activeCard() && typeof window.kcResumeRetryAfter === "function") {
-                    window.kcResumeRetryAfter(); // another section may still be pending: its reload resumes
+                if (!activeCard() && typeof window.kResumeRetryAfter === "function") {
+                    window.kResumeRetryAfter(); // another section may still be pending: its reload resumes
                 }
                 var result = next.querySelector('[role="status"]');
                 if (result) {
@@ -231,10 +231,10 @@ if (first("claim-run")) {
         if (!event.persisted) {
             return;
         }
-        var forms = document.querySelectorAll('form[action="/home/claim"][data-kc-submitted="1"]');
+        var forms = document.querySelectorAll('form[action="/home/claim"][data-k-submitted="1"]');
         Array.prototype.forEach.call(forms, function (form) {
             var button = claimButton(form);
-            delete form.dataset.kcSubmitted;
+            delete form.dataset.kSubmitted;
             if (button) {
                 button.removeAttribute("aria-busy");
                 button.disabled = false;

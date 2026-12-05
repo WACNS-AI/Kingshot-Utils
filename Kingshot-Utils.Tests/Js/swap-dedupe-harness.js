@@ -21,8 +21,8 @@ function stubTable() {
 async function run() {
   const t = stubTable();
   const appended = []; const listeners = {};
-  const pageScripts = [{ getAttribute: () => '/js/core.js?v=OLD' }, { getAttribute: () => '/js/features/sort.js?v=OLD' }, { getAttribute: () => '/js/features/refresh.js?v=OLD' }];
-  const newScripts = [{ getAttribute: () => '/js/core.js?v=NEW' }, { getAttribute: () => '/js/features/sort.js?v=NEW' }, { getAttribute: () => '/js/features/refresh.js?v=NEW' },
+  const pageScripts = [{ getAttribute: () => '/js/k/core.js?v=OLD' }, { getAttribute: () => '/js/features/sort.js?v=OLD' }, { getAttribute: () => '/js/features/refresh.js?v=OLD' }];
+  const newScripts = [{ getAttribute: () => '/js/k/core.js?v=NEW' }, { getAttribute: () => '/js/features/sort.js?v=NEW' }, { getAttribute: () => '/js/features/refresh.js?v=NEW' },
     { getAttribute: () => '/js/features/countdown.js?v=NEW' }];
   const main = { innerHTML: '<old>', removeAttribute() {}, setAttribute() {}, querySelectorAll: () => none, querySelector: () => null };
   const doc = {
@@ -43,7 +43,7 @@ async function run() {
   const ctx = { window: win, document: doc, fetch: win.fetch, DOMParser: win.DOMParser, FormData: function () {}, URL, CustomEvent: function (type, init) { this.type = type; this.detail = init && init.detail; },
     setTimeout: () => 0, setInterval: () => 0, clearTimeout() {}, Intl, Date, Math, parseInt, isNaN, String, Promise, console };
   // The page's modules, and the sort module a second time (a duplicate load).
-  vm.runInNewContext(bundle(root, ['core.js', 'features/sort.js', 'features/refresh.js']), ctx);
+  vm.runInNewContext(bundle(root, ['k/core.js', 'features/sort.js', 'features/refresh.js']), ctx);
   vm.runInNewContext(bundle(root, ['features/sort.js']), ctx);
   const handlersAfterLoads = t.handlers.length;
 

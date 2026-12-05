@@ -2888,14 +2888,12 @@
   <data name="Admin.Error.ShareCardMaxAgeHoursRange" xml:space="preserve"><value>يجب أن تكون مدة حفظ بطاقات المشاركة عددًا صحيحًا من الساعات من 1 إلى 720.</value></data>
   <data name="Admin.Error.ShareCardRenderSlotsRange" xml:space="preserve"><value>يجب أن يكون عدد مواضع بطاقات المشاركة عددًا صحيحًا من 1 إلى 8.</value></data>
   <data name="Admin.Error.ClaimResultShownMinutesRange" xml:space="preserve"><value>يجب أن تكون دقائق عرض نتيجة الاستلام المنتهي عددًا صحيحًا من 1 إلى 120.</value></data>
-  <data name="Kc.Field.Required" xml:space="preserve"><value>مطلوب</value></data>
   <data name="K.Countdown.Days" xml:space="preserve"><value>أيام</value></data>
   <data name="K.Countdown.Hours" xml:space="preserve"><value>ساعات</value></data>
   <data name="K.Countdown.Minutes" xml:space="preserve"><value>دقائق</value></data>
   <data name="K.Countdown.Seconds" xml:space="preserve"><value>ثوانٍ</value></data>
   <data name="K.Countdown.Sep" xml:space="preserve"><value>، </value></data>
   <data name="K.Field.Required" xml:space="preserve"><value>مطلوب</value></data>
-  <data name="Kc.Loading" xml:space="preserve"><value>جارٍ التحميل…</value></data>
   <data name="K.Loading" xml:space="preserve"><value>جارٍ التحميل…</value></data>
   <data name="K.Notice.More" xml:space="preserve"><value>التفاصيل</value></data>
   <data name="K.Pass.Kingdom" xml:space="preserve"><value>المملكة {0}</value></data>

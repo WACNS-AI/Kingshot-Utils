@@ -5,7 +5,7 @@
 const fs = require('fs'); const vm = require('vm');
 const { bundle } = require('./module-bundle');
 // argv[2] is the site's wwwroot/js folder; the modules a page with this feature loads, as the layout would.
-const src = bundle(process.argv[2], ["core.js"]);
+const src = bundle(process.argv[2], ["k/core.js"]);
 
 function load(opts) {
   const o = Object.assign({ anchored: false, dir: 'ltr', width: 1280 }, opts || {});
@@ -34,10 +34,10 @@ function load(opts) {
   const button = (name, rect) => { const b = { name, attrs: {}, getBoundingClientRect: () => rect }; b.setAttribute = (k, v) => { b.attrs[k] = v; }; return b; };
   const tabButton = button('tab', { left: 300, right: 380, bottom: 56 });
   const acctButton = button('acct', { left: 1200, right: 1244, bottom: 52 });
-  const tab = pop('nav-pop-scout', ['kc-pop', 'topnav-pop'], tabButton, 192);
-  const acct = pop('acct-pop', ['kc-pop', 'acct-pop'], acctButton, 192);
+  const tab = pop('nav-pop-scout', ['k-pop', 'topnav-pop'], tabButton, 192);
+  const acct = pop('acct-pop', ['k-pop', 'k-pop--acct'], acctButton, 192);
   if (o.startOpen) tab.open = true; // a menu that is already open when the script runs
-  doc.querySelectorAll = s => (s === '.kc-pop[popover]' ? [tab, acct] : []);
+  doc.querySelectorAll = s => (s === '.k-pop[popover]' ? [tab, acct] : []);
   doc.querySelector = s => (s === "[popovertarget='nav-pop-scout']" ? tabButton : s === "[popovertarget='acct-pop']" ? acctButton : null);
   const win = {
     location: { pathname: '/', search: '' }, sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} }, addEventListener() {},
@@ -58,11 +58,11 @@ function check(name, run, want) {
 
 const open = p => { p.open = true; p.fire('toggle', { newState: 'open' }); };
 
-check('tabMenuOpensUnderItsButtonAtItsStartEdge', () => { const p = load(); open(p.tab); return [p.tab.props['--kc-pop-top'], p.tab.props['--kc-pop-start'], p.tab.props['--kc-pop-end'], 'data-placed' in p.tab.attrs]; }, ['60px', '300px', undefined, true]);
-check('rightToLeftMeasuresFromTheRightEdge', () => { const p = load({ dir: 'rtl' }); open(p.tab); return [p.tab.props['--kc-pop-start']]; }, ['900px']);
-check('menuNearTheEndStaysOnScreen', () => { const p = load({ width: 400 }); open(p.tab); return [p.tab.props['--kc-pop-start']]; }, ['200px']);
-check('accountMenuHangsFromTheButtonsEndEdge', () => { const p = load(); open(p.acct); return [p.acct.props['--kc-pop-end'], p.acct.props['--kc-pop-start']]; }, ['36px', undefined]);
-check('anchoringBrowsersArePlacedByCssAlone', () => { const p = load({ anchored: true }); open(p.tab); return [Object.keys(p.tab.props).length, 'data-placed' in p.tab.attrs]; }, [0, false]);
+check('tabMenuOpensUnderItsButtonAtItsStartEdge', () => { const p = load(); open(p.tab); return [p.tab.props['--k-pop-top'], p.tab.props['--k-pop-start'], p.tab.props['--k-pop-end'], 'data-placed' in p.tab.attrs]; }, ['60px', '300px', undefined, true]);
+check('rightToLeftMeasuresFromTheRightEdge', () => { const p = load({ dir: 'rtl' }); open(p.tab); return [p.tab.props['--k-pop-start']]; }, ['900px']);
+check('menuNearTheEndStaysOnScreen', () => { const p = load({ width: 400 }); open(p.tab); return [p.tab.props['--k-pop-start']]; }, ['200px']);
+check('accountMenuHangsFromTheButtonsEndEdge', () => { const p = load(); open(p.acct); return [p.acct.props['--k-pop-end'], p.acct.props['--k-pop-start']]; }, ['36px', undefined]);
+check('theShellPlacesMenusWhateverTheBrowserAnchors', () => { const p = load({ anchored: true }); open(p.tab); return [Object.keys(p.tab.props).length, 'data-placed' in p.tab.attrs]; }, [2, true]);
 check('closingDoesNotPlace', () => { const p = load(); p.tab.fire('toggle', { newState: 'closed' }); return [Object.keys(p.tab.props).length]; }, [0]);
 check('buttonSaysWhetherItsMenuIsOpen', () => { const p = load({ anchored: true }); open(p.tab); const opened = p.tabButton.attrs['aria-expanded']; p.tab.open = false; p.tab.fire('toggle', { newState: 'closed' }); return [opened, p.tabButton.attrs['aria-expanded']]; }, ['true', 'false']);
 check('buttonsStartFromTheRealState', () => { const p = load({ startOpen: true }); return [p.tabButton.attrs['aria-expanded'], p.acctButton.attrs['aria-expanded']]; }, ['true', 'false']);

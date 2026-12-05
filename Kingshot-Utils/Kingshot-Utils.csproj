@@ -33,19 +33,16 @@
       <Content Include="Assets/fonts/*.*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     </ItemGroup>
 
-    <!-- The sources under wwwroot/css/src are build input only: they are not served. -->
+    <!-- The sources under wwwroot/css/v2 are build input only: they are not served. -->
     <ItemGroup>
-      <Content Remove="wwwroot/css/src/**" />
-      <None Remove="wwwroot/css/src/**" />
       <Content Remove="wwwroot/css/v2/**" />
       <None Remove="wwwroot/css/v2/**" />
-      <CssV2Source Include="wwwroot/css/v2/app/*.css;wwwroot/css/v2/admin/*.css" />
-      <CssSource Include="wwwroot/css/src/*.css;wwwroot/css/src/_order.txt" />
+      <CssSource Include="wwwroot/css/v2/app/*.css;wwwroot/css/v2/admin/*.css" />
     </ItemGroup>
 
-    <!-- site.css (readable, what the tests read) and site.min.css (no comments or spare whitespace, what the layout serves)
-         are built from wwwroot/css/src (file order in _order.txt) and committed. The code is Build/SiteCss.cs, which the
-         tests compile too; it is build input, not part of the app. -->
+    <!-- app.css and admin.css (readable, what the tests read) and app.min.css and admin.min.css (no comments or spare
+         whitespace, what the layouts serve) are built from the files in wwwroot/css/v2/app and v2/admin (joined in file-name
+         order) and committed. The code is Build/SiteCss.cs, which the tests compile too; it is build input, not part of the app. -->
     <ItemGroup>
       <Compile Remove="Build/**" />
     </ItemGroup>
@@ -55,11 +52,9 @@
       </Task>
     </UsingTask>
 
-    <Target Name="BuildSiteCss" BeforeTargets="BeforeBuild" Inputs="@(CssSource);@(CssV2Source);$(MSBuildThisFileDirectory)Build/SiteCss.cs" Outputs="wwwroot/css/site.css;wwwroot/css/site.min.css;wwwroot/css/app.css;wwwroot/css/app.min.css;wwwroot/css/admin.css;wwwroot/css/admin.min.css">
-      <BuildSiteCss SourceDir="$(MSBuildProjectDirectory)/wwwroot/css/src" OutputFile="$(MSBuildProjectDirectory)/wwwroot/css/site.css" MinifiedFile="$(MSBuildProjectDirectory)/wwwroot/css/site.min.css" />
-      <!-- v2: app.css and admin.css are the files in wwwroot/css/v2/app and v2/admin joined in file-name order. -->
-      <BuildSiteCss FromFolder="true" SourceDir="$(MSBuildProjectDirectory)/wwwroot/css/v2/app" OutputFile="$(MSBuildProjectDirectory)/wwwroot/css/app.css" MinifiedFile="$(MSBuildProjectDirectory)/wwwroot/css/app.min.css" />
-      <BuildSiteCss FromFolder="true" SourceDir="$(MSBuildProjectDirectory)/wwwroot/css/v2/admin" OutputFile="$(MSBuildProjectDirectory)/wwwroot/css/admin.css" MinifiedFile="$(MSBuildProjectDirectory)/wwwroot/css/admin.min.css" />
+    <Target Name="BuildSiteCss" BeforeTargets="BeforeBuild" Inputs="@(CssSource);$(MSBuildThisFileDirectory)Build/SiteCss.cs" Outputs="wwwroot/css/app.css;wwwroot/css/app.min.css;wwwroot/css/admin.css;wwwroot/css/admin.min.css">
+      <BuildSiteCss SourceDir="$(MSBuildProjectDirectory)/wwwroot/css/v2/app" OutputFile="$(MSBuildProjectDirectory)/wwwroot/css/app.css" MinifiedFile="$(MSBuildProjectDirectory)/wwwroot/css/app.min.css" />
+      <BuildSiteCss SourceDir="$(MSBuildProjectDirectory)/wwwroot/css/v2/admin" OutputFile="$(MSBuildProjectDirectory)/wwwroot/css/admin.css" MinifiedFile="$(MSBuildProjectDirectory)/wwwroot/css/admin.min.css" />
     </Target>
 
 </Project>

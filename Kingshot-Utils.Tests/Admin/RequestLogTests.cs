@@ -90,7 +90,7 @@ public class UserAgentInfoTests
             RequestLogMiddleware.RefererWithoutQuery("https://example.com/sign-ups/event?edit=example#form"));
 
     [Theory]
-    [InlineData("/css/site.css", true)]
+    [InlineData("/css/app.css", true)]
     [InlineData("/lib/bootstrap/dist/js/bootstrap.bundle.min.js", true)]
     [InlineData("/favicon.ico", true)]
     [InlineData("/players/123", false)]
@@ -180,7 +180,7 @@ public class RequestLogTests
             }
         );
 
-        await Get(f, "/css/site.css");
+        await Get(f, "/css/app.css");
         await Get(f, "/privacy", "curl/8.5.0");
         await Get(f, "/privacy?secret-ish=1");
         var rows = await Rows(f);
@@ -244,13 +244,13 @@ public class RequestLogTests
     public async Task Static_files_are_stored_without_a_route()
     {
         using var f = new SiteFactory();
-        Assert.Equal(HttpStatusCode.OK, (await Get(f, "/css/site.css")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await Get(f, "/css/app.css")).StatusCode);
         await f.Services.GetRequiredService<RequestLogWriter>().FlushAsync();
 
         // The asset is a route endpoint of its own; it must not become a row of the route report.
         var db = f.Services.GetRequiredService<IMySqlDb>();
-        Assert.Equal(1, await db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM request_log WHERE path = '/css/site.css'"));
-        Assert.Null(await db.ExecuteScalarAsync<string>("SELECT route FROM request_log WHERE path = '/css/site.css'"));
+        Assert.Equal(1, await db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM request_log WHERE path = '/css/app.css'"));
+        Assert.Null(await db.ExecuteScalarAsync<string>("SELECT route FROM request_log WHERE path = '/css/app.css'"));
     }
 
     [Fact]

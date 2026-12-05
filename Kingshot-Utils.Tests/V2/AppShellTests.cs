@@ -15,7 +15,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Kingshot_Utils.Tests.V2;
 
 /// <summary>
-/// The v2 page shell (_AppLayout). The only page that uses it so far is the owner-only style guide, so the shell is read through
+/// The v2 page shell (_Layout). The only page that uses it so far is the owner-only style guide, so the shell is read through
 /// an owner session. The same cases as the old layout's tests (landmarks, hidden features, canonical address, Arabic) hold.
 /// </summary>
 public class AppShellTests

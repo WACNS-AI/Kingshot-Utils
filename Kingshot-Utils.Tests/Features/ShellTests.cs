@@ -336,45 +336,34 @@ public class ShellTests
         Assert.Contains("<link rel=\"canonical\" href=\"https://localhost/privacy\"/>", html);
     }
 
-    /// <summary>The breakpoint where the header takes the five destinations from the tab bar (DESIGN.md, Layout).</summary>
+    /// <summary>The breakpoint where the top bar takes the five destinations from the tab bar (DESIGN.md, Layout).</summary>
     [Fact]
     public void Top_navigation_replaces_the_tab_bar_from_1024px()
     {
-        var shell = File.ReadAllText(Path.Combine(CssSourceDir(), "03-shell.css"));
-        var wide = MediaBody(shell, "(min-width: 1024px)");
+        var css = AppCss();
+        var wide = MediaBodies(css, "(min-width: 64rem)").First(b => b.Contains(".k-tabbar", StringComparison.Ordinal));
 
-        Assert.Matches(@"\.tabbar\s*\{\s*display:\s*none", wide);
-        Assert.Matches(@"\.topnav\s*\{[^}]*display:\s*flex[^}]*flex-wrap:\s*nowrap", wide);
-        Assert.DoesNotContain("(min-width: 1200px)", shell);
-        // 1024 to 1279px: the secondary pieces step aside so the header keeps one row in both languages.
-        var narrow = MediaBody(shell, "(min-width: 1024px) and (max-width: 1279.98px)");
-        Assert.Matches(@"\.brand-name\s*\{[^}]*clip-path", narrow);
-        Assert.Matches(@"\.kingdom-chip-tag,\s*\.clock-local\s*\{\s*display:\s*none", narrow);
+        Assert.Matches(@"\.k-tabbar\s*\{\s*display:\s*none", wide);
+        Assert.Matches(@"\.k-topnav\s*\{[^}]*display:\s*flex[^}]*flex-wrap:\s*nowrap", wide);
+        // 1024 to 1279px: the secondary pieces step aside so the bar keeps one row in both languages.
+        var narrow = MediaBodies(css, "(min-width: 64rem) and (max-width: 79.98rem)").First(b => b.Contains(".k-brand-name", StringComparison.Ordinal));
+        Assert.Matches(@"\.k-brand-name\s*\{[^}]*clip-path", narrow);
+        Assert.Matches(@"\.k-kchip-tag,\s*\.k-clock-local\s*\{\s*display:\s*none", narrow);
     }
 
     [Fact]
-    public void Popovers_are_raised_sheets_anchored_under_their_button()
+    public void Popovers_are_raised_sheets_placed_under_their_button()
     {
-        var shell = File.ReadAllText(Path.Combine(CssSourceDir(), "03-shell.css"));
+        var css = AppCss();
 
+        // The script sets where a menu opens (--k-pop-top / --k-pop-start / --k-pop-end); the sheet itself is fixed, on the raised surface.
         Assert.Matches(
-            @"\.kc-pop\s*\{[^}]*position:\s*fixed[^}]*background:\s*var\(--ks-panel\)[^}]*box-shadow:\s*var\(--ks-shadow-raised\)",
-            shell
+            @"\.k-pop\s*\{[^}]*position:\s*fixed[^}]*inset-block-start:\s*var\(--k-pop-top[^}]*background:\s*var\(--k-surface\)[^}]*box-shadow:\s*var\(--k-shadow-2\)",
+            css
         );
-        var anchored = Regex.Match(shell, @"@supports \(position-area: block-end\) \{(.*?)\n\}", RegexOptions.Singleline).Groups[1].Value;
-        Assert.Contains("position-area: block-end span-inline-end", anchored);
-        Assert.Contains("position-try-fallbacks: flip-inline", anchored);
-        foreach (var id in new[] { "scout", "events", "more" })
-        {
-            Assert.Contains($".topnav-btn[data-tab=\"{id}\"] {{ anchor-name: --kc-nav-{id}; }}", anchored);
-            Assert.Contains($"#nav-pop-{id} {{ position-anchor: --kc-nav-{id}; }}", anchored);
-        }
-        Assert.Contains("#acct-pop { position-anchor: --kc-acct; }", anchored);
+        Assert.Matches(@"\.k-pop--acct\s*\{[^}]*inset-inline-end:\s*var\(--k-pop-end", css);
         // Without popovers at all, the tab bar stays so its More sheet still reaches every page.
-        Assert.Matches(
-            @"@supports not selector\(:popover-open\)\s*\{\s*\.kc-pop\s*\{\s*display:\s*none;\s*\}\s*\.tabbar\s*\{\s*display:\s*grid",
-            shell
-        );
+        Assert.Matches(@"@supports not selector\(:popover-open\)\s*\{\s*\.k-pop\s*\{\s*display:\s*none;\s*\}\s*\.k-tabbar\s*\{\s*display:\s*flex", css);
     }
 
     /// <summary>Pretends the TCP peer is <paramref name="peer"/> (TestServer has no real socket), as the tunnel's proxy would be.</summary>
@@ -394,29 +383,33 @@ public class ShellTests
             };
     }
 
-    private static string CssSourceDir()
+    private static string AppCss()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "Kingshot-Utils.slnx")))
             dir = dir.Parent;
         Assert.NotNull(dir);
-        return Path.Combine(dir!.FullName, "Kingshot-Utils", "wwwroot", "css", "src");
+        return File.ReadAllText(Path.Combine(dir!.FullName, "Kingshot-Utils", "wwwroot", "css", "app.css"));
     }
 
-    /// <summary>The body of the first <c>@media</c> block with exactly this query.</summary>
-    private static string MediaBody(string css, string query)
+    /// <summary>The bodies of every <c>@media</c> block with exactly this query, in file order.</summary>
+    private static IEnumerable<string> MediaBodies(string css, string query)
     {
-        var start = css.IndexOf("@media " + query + " {", StringComparison.Ordinal);
-        Assert.True(start >= 0, $"no @media {query}");
-        var open = css.IndexOf('{', start);
-        var depth = 0;
-        for (var i = open; i < css.Length; i++)
+        var from = 0;
+        while (css.IndexOf("@media " + query + " {", from, StringComparison.Ordinal) is var start and >= 0)
         {
-            if (css[i] == '{')
-                depth++;
-            else if (css[i] == '}' && --depth == 0)
-                return css[(open + 1)..i];
+            var open = css.IndexOf('{', start);
+            var depth = 0;
+            var i = open;
+            for (; i < css.Length; i++)
+            {
+                if (css[i] == '{')
+                    depth++;
+                else if (css[i] == '}' && --depth == 0)
+                    break;
+            }
+            yield return css[(open + 1)..i];
+            from = i;
         }
-        return css[(open + 1)..];
     }
 }

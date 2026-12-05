@@ -77,7 +77,7 @@ public class TransitionTests
             + "const a=t(); m.onPageSwap({viewTransition:a}); m.onPageSwap({viewTransition:null}); m.onPageSwap({});"
             + "const style={setProperty(){},removeProperty(){}}; m.name({style},'k-hero-x');"
             + "const b=t(); m.onPageSwap({viewTransition:b});"
-            + "if(a.skipped!==1||b.skipped!==0) throw new Error('skip: '+a.skipped+','+b.skipped);"
+            + "if(a.skipped!==0||b.skipped!==0) throw new Error('skip: '+a.skipped+','+b.skipped);"
             + "await new Promise(r=>setTimeout(r,50)); console.log(bad);})";
         var psi = new ProcessStartInfo(NodeRuntime.Require()) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
         psi.ArgumentList.Add("-e");

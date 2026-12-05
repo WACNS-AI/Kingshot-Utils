@@ -1,6 +1,6 @@
 @* A list row: the whole row is one link. An avatar (an image, or the first letter of the name when there is none), a title
    and an optional line under it (both dir="auto": a name in one script inside a page in the other keeps its own direction),
-   and an optional value at the end. TransitionKey becomes data-vt, the shared element of a view transition.
+   an optional MetaHtml in its place (markup the caller has encoded), and an optional value at the end. TransitionKey becomes data-vt, the shared element of a view transition.
    Usage: <partial name="K/_Row" model='new KRowVm("/players/7", avatar, name, meta, "9.1M", "player-7")' /> *@
 @model KRowVm
 @{
@@ -26,7 +26,11 @@
     }
     <span class="k-row__text">
         <span class="k-row__title" dir="auto">@Model.Title</span>
-        @if (!string.IsNullOrWhiteSpace(Model.Meta))
+        @if (Model.MetaHtml is not null)
+        {
+            <span class="k-row__meta" dir="auto">@Model.MetaHtml</span>
+        }
+        else if (!string.IsNullOrWhiteSpace(Model.Meta))
         {
             <span class="k-row__meta" dir="auto">@Model.Meta</span>
         }

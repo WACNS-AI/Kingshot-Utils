@@ -44,9 +44,9 @@ function onClick(e) {
     name(row.querySelector('.k-row__title'), hero + '-n');
 }
 
-// A cross-document transition is aborted when the other page does not opt in (the old layout, reduced motion) or when the
-// navigation is cut short. That is expected, not an error: each of its promises rejects, and an unhandled rejection would be
-// reported as a page error. Every one gets a handler here.
+// A cross-document transition can still be cut short (the navigation is interrupted, reduced motion switches it off). That is
+// expected, not an error: each of its promises rejects, and an unhandled rejection would be reported as a page error. Every
+// one gets a handler here.
 export function swallow(transition) {
     if (!transition) return;
     for (const key of ['ready', 'finished', 'updateCallbackDone']) {
@@ -58,15 +58,10 @@ export function swallow(transition) {
     }
 }
 
-// Leaving the page. The other page may not opt in to cross-document transitions (a page still on the old layout): the browser
-// then aborts the transition on THAT page, where no script of ours runs, and reports an uncaught InvalidStateError. So the morph
-// goes ahead only when a row was clicked (its target is a detail page that opts in); every other departure is skipped before it
-// starts, which leaves the destination nothing to abort.
+// Leaving the page. Every page opts in to cross-document transitions, so every departure keeps its transition: the page fades
+// into the next, and a clicked row's avatar and name (named at the click) grow into the detail page's hero.
 export function onPageSwap(e) {
-    const transition = e.viewTransition;
-    if (!transition) return;
-    swallow(transition);
-    if (!named.length) transition.skipTransition?.();
+    swallow(e.viewTransition);
 }
 
 if (typeof document !== 'undefined' && 'startViewTransition' in document) {
