@@ -2672,174 +2672,105 @@
     margin-block-start: var(--k-space-3);
   }
 }
-/* Advisor: layout of the plan, the events and the entry form. Everything else is a component (cards, stats, folds, fields). */
+/* Scout hub and the history component (Views/Shared/Components/History). Small on purpose: cards, rows, folds, the chart frame
+   and the table do the work; this only lays the pieces out. */
 @layer k-pages {
-  .adv,
-  .adv-results,
-  .adv-stack {
+  .k-scout {
     display: grid;
-    gap: var(--k-space-5);
-    min-inline-size: 0;
-  }
-
-  .adv-stack {
     gap: var(--k-space-4);
+    margin-block-start: var(--k-space-5);
   }
 
-  .adv-title {
-    margin-block-end: var(--k-space-3);
+  .k-scout-panel {
+    display: grid;
+    gap: var(--k-space-4);
+    justify-items: start;
   }
 
-  .adv-subtitle {
+  .k-scout-title {
     font-size: var(--k-text-lg);
-  }
-
-  .adv-jump {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--k-space-1) var(--k-space-2);
-  }
-
-  .adv-label {
-    color: var(--k-text-2);
-    font-size: var(--k-text-xs);
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-  }
-
-  :lang(ar) .adv-label {
-    letter-spacing: 0;
-    text-transform: none;
-  }
-
-  .adv-action {
-    font-size: var(--k-text-xl);
     font-weight: 650;
   }
 
-  .adv-note {
+  .k-scout-form {
+    display: grid;
+    gap: var(--k-space-3);
+    inline-size: min(100%, 32rem);
+  }
+
+  .k-scout-jumps {
+    display: grid;
+    margin-inline: calc(var(--k-space-4) * -1);
+    inline-size: calc(100% + var(--k-space-4) * 2);
+  }
+
+  .k-scout-history {
+    min-inline-size: 0;
+  }
+
+  /* History */
+  .k-hist {
+    display: grid;
+    gap: var(--k-space-4);
+    min-inline-size: 0;
+  }
+
+  .k-hist-span,
+  .k-hist-none,
+  .k-hist-day,
+  .k-hist-axis {
     color: var(--k-text-2);
     font-size: var(--k-text-sm);
   }
 
-  .adv p {
-    max-inline-size: 65ch;
-  }
-
-  .adv-when {
-    display: inline-block;
-    margin-inline-end: var(--k-space-2);
-  }
-
-  .adv-actions {
+  .k-hist-changes {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: var(--k-space-3);
+    gap: var(--k-space-3) var(--k-space-6);
+    margin: 0;
   }
 
-  .adv-stats {
+  .k-hist-changes dt {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-hist-changes dd {
+    margin: 0;
+    font-size: var(--k-text-xl);
+    font-weight: 700;
+  }
+
+  .k-hist-delta[data-sign="1"] { color: var(--k-win); }
+  .k-hist-delta[data-sign="-1"] { color: var(--k-loss); }
+
+  .k-hist-plot {
+    display: block;
+    block-size: 8rem;
+  }
+
+  .k-hist-axis {
+    display: flex;
+    justify-content: space-between;
+    margin-block-start: var(--k-space-2);
+  }
+
+  .k-hist-ranks {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
     gap: var(--k-space-4);
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
   }
 
-  .adv-checklist,
-  .adv-steps,
-  .adv-errors,
-  .adv-toc-list {
+  .k-hist-sub {
+    font-size: var(--k-text-md);
+    font-weight: 650;
+  }
+
+  .k-hist-list {
+    display: grid;
+    gap: var(--k-space-2);
     margin: 0;
     padding: 0;
     list-style: none;
-  }
-
-  .adv-steps {
-    display: grid;
-    gap: var(--k-space-3);
-  }
-
-  .adv-checklist > li {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--k-space-3);
-    min-block-size: var(--k-tap);
-    border-block-end: 1px solid var(--k-line);
-  }
-
-  .adv-event {
-    display: grid;
-    gap: var(--k-space-1);
-    padding-block-end: var(--k-space-3);
-    border-block-end: 1px solid var(--k-line);
-  }
-
-  /* The form: fields in a grid, a section's own fold from the components. */
-  .adv-form {
-    max-inline-size: var(--k-reading-max);
-  }
-
-  .adv-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
-    gap: var(--k-space-4);
-  }
-
-  .adv-span {
-    grid-column: 1 / -1;
-  }
-
-  .adv-more {
-    padding-block-start: var(--k-space-4);
-    border-block-start: 1px solid var(--k-line);
-  }
-
-  /* The troops grid stays a table on a phone: four narrow columns fit 390px. */
-  .adv-troops .k-input {
-    min-inline-size: 4.5rem;
-    padding-inline: var(--k-space-2);
-  }
-
-  .adv-toc {
-    display: none;
-  }
-
-  @media (min-width: 64rem) {
-    .adv-results {
-      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-      align-items: start;
-    }
-  }
-
-  /* From 1280px the list of the form's sections stays in view beside it. */
-  @media (min-width: 80rem) {
-    .adv-account-layout {
-      display: grid;
-      grid-template-columns: minmax(0, var(--k-reading-max)) 14rem;
-      gap: var(--k-space-5);
-      align-items: start;
-    }
-
-    .adv-toc {
-      display: block;
-      position: sticky;
-      inset-block-start: calc(var(--k-topbar-h) + var(--k-space-4));
-    }
-
-    .adv-toc a {
-      display: flex;
-      align-items: center;
-      min-block-size: var(--k-tap);
-      padding-inline: var(--k-space-3);
-      border-inline-start: 2px solid var(--k-line);
-      color: var(--k-text-2);
-      text-decoration: none;
-    }
-
-    .adv-toc a:hover {
-      border-color: var(--k-accent);
-      color: var(--k-text);
-    }
   }
 }

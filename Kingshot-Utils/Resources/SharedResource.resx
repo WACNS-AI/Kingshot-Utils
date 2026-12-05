@@ -2009,6 +2009,7 @@
   <data name="History.Change30d" xml:space="preserve"><value>Change, 30 days</value></data>
   <data name="History.PowerTrend" xml:space="preserve"><value>Power over time</value></data>
   <data name="History.TrendLabel" xml:space="preserve"><value>{0}: {1} on {2}, {3} on {4}</value></data>
+  <data name="History.Column.Day" xml:space="preserve"><value>Day (UTC)</value></data>
   <data name="History.AllianceMoves" xml:space="preserve"><value>Alliance moves</value></data>
   <data name="History.NameChanges" xml:space="preserve"><value>Name changes</value></data>
   <data name="History.RenamedFrom" xml:space="preserve"><value>Renamed from</value></data>
@@ -2630,8 +2631,6 @@
   <data name="Scout.Kingdom.YourKingdom" xml:space="preserve"><value>Your kingdom</value></data>
   <data name="Scout.Roster.Open" xml:space="preserve"><value>Open profile</value></data>
   <data name="Scout.Fold.History" xml:space="preserve"><value>History</value></data>
-  <data name="Scout.History.Load" xml:space="preserve"><value>Load history</value></data>
-  <data name="Scout.History.Hint" xml:space="preserve"><value>History loads only when you ask for it, to keep this page light.</value></data>
   <data name="Scout.Roster.SortLabel" xml:space="preserve"><value>Sort members by</value></data>
   <data name="Scout.Roster.Name" xml:space="preserve"><value>Name</value></data>
   <data name="Scout.Compare.ShareLabel" xml:space="preserve"><value>Share of combined power: {0}% to {1}, {2}% to {3}</value></data>

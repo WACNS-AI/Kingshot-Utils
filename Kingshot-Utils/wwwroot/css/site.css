@@ -3480,29 +3480,6 @@ a.chip::after {
 
 /* History: changes, trend lines and the watch form (history, watchlist and Bear Hunt partials). */
 /* Trend lines are drawn on the server; time runs left to right in both languages (the SVG is dir="ltr"). */
-.history-changes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 24px;
-  margin: 8px 0 12px;
-}
-
-.history-changes > div {
-  display: flex;
-  flex-direction: column;
-}
-
-.history-changes dt {
-  color: var(--ks-text-mute);
-  font-size: var(--ks-text-xs);
-  font-weight: 600;
-}
-
-.history-changes dd {
-  margin: 0;
-  font-size: var(--ks-text-md);
-}
-
 .trend {
   margin: 0;
 }
@@ -6068,65 +6045,8 @@ main[aria-busy="true"] .kc-home .kc-stat::before {
 
 .profile-avatar-link { flex: none; display: block; line-height: 0; border-radius: var(--ks-radius); }
 
-.sc-hub {
-  margin-bottom: 16px;
-}
-
-.sc-switch-label {
-  margin: 0 0 8px;
-  font-size: var(--ks-text-xs);
-  color: var(--ks-text-mute);
-}
-
-.sc-switch-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.sc-switch-item {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 16px;
-  border: 1px solid var(--ks-line-gold);
-  border-radius: var(--ks-radius);
-  background: var(--ks-panel);
-  color: var(--ks-text);
-  font-weight: 700;
-  text-decoration: none;
-  transition: border-color 0.2s, background-color 0.2s;
-}
-
-.sc-switch-item:hover {
-  color: var(--ks-text);
-  border-color: var(--ks-gold);
-}
-
-.sc-switch-item:focus-visible {
-  outline: 2px solid var(--ks-focus);
-  outline-offset: 2px;
-}
-
-.sc-switch-item[aria-current="page"] {
-  border-color: var(--ks-gold);
-  background: var(--ks-gold);
-  color: var(--ks-on-gold);
-}
-
-.sc-panel {
-  margin-bottom: 12px;
-}
-
 .sc-fold {
   margin-bottom: 12px;
-}
-
-.sc-browse {
-  margin-top: 12px;
 }
 
 .sc-count {
@@ -6244,10 +6164,6 @@ main[aria-busy="true"] .kc-home .kc-stat::before {
   min-inline-size: 44px;
   min-block-size: 44px;
   color: var(--ks-text);
-}
-
-.sc-history-open {
-  min-block-size: 44px;
 }
 
 .sc-watch,
@@ -7297,31 +7213,6 @@ main[aria-busy="true"] .sc-stats::before {
   padding-inline-start: 1.25em;
 }
 
-.kc-rank-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-  gap: var(--ks-space-3);
-}
-
-.kc-rank-box {
-  min-inline-size: 0;
-  padding: var(--ks-space-3);
-  border: 1px solid var(--ks-line);
-  border-radius: var(--ks-radius);
-  background: var(--ks-panel-raised);
-}
-
-.kc-sub-title {
-  margin: var(--ks-space-2) 0 0;
-  color: var(--ks-text);
-  font-size: var(--ks-text-md);
-  font-weight: 600;
-}
-
-.kc-rank-box > .kc-sub-title {
-  margin-block: 0 var(--ks-space-2);
-}
-
 /* The sign-up form's hours show their local time under each hour; the line is empty until the script fills it */
 .kc-hour-local {
   display: block;
@@ -8113,9 +8004,6 @@ main[aria-busy="true"] .sc-stats::before {
     transition: none;
   }
 
-  .sc-switch-item {
-    transition: none;
-  }
 }
 
 /* The Arabic Joining Rule: tracking and capitals break Arabic joining, so every Latin label style that sets letter-spacing
