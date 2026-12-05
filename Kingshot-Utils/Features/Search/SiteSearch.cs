@@ -1,4 +1,5 @@
 using System.Globalization;
+using Kingshot_Utils.Features.Access;
 using Kingshot_Utils.Features.Accounts;
 using Kingshot_Utils.Features.Input;
 using Kingshot_Utils.Features.Shell;
@@ -29,6 +30,7 @@ public sealed record SpotlightVm(string Query, bool TooShort, IReadOnlyList<Spot
 public sealed class SiteSearch(
     SearchIndex index,
     ISiteSettingsService settings,
+    IAccessService access,
     CurrentVisitor visitor,
     IServiceProvider services,
     ILogger<SiteSearch> log,
@@ -40,16 +42,39 @@ public sealed class SiteSearch(
     public const string Kingdoms = "kingdoms";
     public const string Pages = "pages";
 
+    // Settings are read once per request (the service is scoped).
+    private Task<SiteSettings>? _settings;
+
+    private Task<SiteSettings> SettingsAsync(CancellationToken ct) => _settings ??= settings.GetAsync(ct);
+
     /// <summary>The settings' suggestion count per group, for the fragment the spotlight fetches while typing.</summary>
-    public async Task<int> SuggestSizeAsync(CancellationToken ct) => Math.Max(1, (await settings.GetAsync(ct)).SearchSuggestResults);
+    public async Task<int> SuggestSizeAsync(CancellationToken ct) => Math.Max(1, (await SettingsAsync(ct)).SearchSuggestResults);
 
     /// <summary>The settings' result cap per group, for the search page.</summary>
-    public async Task<int> PageSizeAsync(CancellationToken ct) => Math.Max(1, (await settings.GetAsync(ct)).SearchMaxResults);
+    public async Task<int> PageSizeAsync(CancellationToken ct) => Math.Max(1, (await SettingsAsync(ct)).SearchMaxResults);
+
+    /// <summary>
+    /// True when the current visitor may use a lookup: the gate is Allowed, as <c>[RequireFeature]</c> decides it on the lookup's own
+    /// pages. A gate that asks for a sign-in or a plan is not open to this visitor, so its results are not offered. An unreadable
+    /// gate is closed.
+    /// </summary>
+    private async Task<bool> MayAsync(string feature, CancellationToken ct)
+    {
+        try
+        {
+            return await access.CanAsync(feature, ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            log.LogWarning(ex, "Feature access unavailable for {Feature}; leaving its results out", feature);
+            return false;
+        }
+    }
 
     public async Task<SpotlightVm> SuggestAsync(string q, int perGroup, CancellationToken ct)
     {
         var text = SearchSuggestVm.Clean(q);
-        var min = (await settings.GetAsync(ct)).SearchMinChars;
+        var min = (await SettingsAsync(ct)).SearchMinChars;
         if (text.Length == 0 || text.Length < min)
             return new SpotlightVm(text, true, []);
 
@@ -58,7 +83,7 @@ public sealed class SiteSearch(
         var groups = new List<SpotlightGroup>();
         var more = Uri.EscapeDataString(text);
 
-        if (!hidden.Contains("players"))
+        if (await MayAsync("player.lookup", ct))
         {
             var hits = new List<SpotlightHit>();
             // A governor id is an exact address: offered first, whether or not the player is stored yet.
@@ -74,7 +99,7 @@ public sealed class SiteSearch(
             Add(groups, new SpotlightGroup(Players, Take(hits, perGroup), "/players/search?q=" + more));
         }
 
-        if (!hidden.Contains("alliances"))
+        if (await MayAsync("alliance.lookup", ct))
         {
             var hits = (await index.SearchAlliancesAsync(text, perGroup, ct))
                 .Select(a => new SpotlightHit(

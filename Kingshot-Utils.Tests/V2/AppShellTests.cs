@@ -199,13 +199,24 @@ public class AppShellTests
     [Fact]
     public async Task Missing_hook_partials_render_nothing()
     {
-        using var f = new SiteFactory();
+        // The spotlight hook now exists as a file, so the test hides it from view lookup: a missing hook leaves its slots empty.
+        using var f = new SiteFactory().ConfigureTestServices(s =>
+            s.Configure<Microsoft.AspNetCore.Mvc.Razor.RazorViewEngineOptions>(o => o.ViewLocationExpanders.Add(new HideView("K/_LayoutHookSpotlight")))
+        );
         var html = await ShellAsync(f);
 
         Assert.DoesNotContain("LayoutHook", html);
-        // The search slots are there; the spotlight hook (Task 1.4) fills them, so only the hooks that still have no file are checked.
         foreach (var slot in new[] { "topbar", "tabbar", "dialog" })
-            Assert.Contains($"data-slot=\"{slot}\"", html);
+            Assert.Matches($"data-slot=\"{slot}\"></div>", html); // the slot is there and empty
+    }
+
+    /// <summary>Makes one view name unfindable (no location is offered for it), as if its file did not exist.</summary>
+    private sealed class HideView(string name) : Microsoft.AspNetCore.Mvc.Razor.IViewLocationExpander
+    {
+        public void PopulateValues(Microsoft.AspNetCore.Mvc.Razor.ViewLocationExpanderContext context) { }
+
+        public IEnumerable<string> ExpandViewLocations(Microsoft.AspNetCore.Mvc.Razor.ViewLocationExpanderContext context, IEnumerable<string> viewLocations) =>
+            context.ViewName == name ? [] : viewLocations;
     }
 
     /// <summary>A view engine that only knows one hook partial; it writes the model it was given, so the slot name shows in the page.</summary>

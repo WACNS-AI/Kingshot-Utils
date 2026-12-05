@@ -17,6 +17,9 @@
         _ => L["Search.Spot.Pages"].Value,
     };
 }
+@section Head {
+    <meta name="robots" content="noindex"/>
+}
 @* The full search page. It is a plain GET form and plain links, so it works without scripts (the spotlight is the same search as a dialog). *@
 <partial name="K/_PageHeader" model="header" />
 

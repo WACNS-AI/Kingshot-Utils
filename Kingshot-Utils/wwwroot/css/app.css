@@ -2733,10 +2733,19 @@
     }
   }
 
+  /* Narrow bars drop the word and the key hint; the word stays for screen readers (the name of the button). */
   @media (max-width: 79.98rem) {
-    .k-spot-btn-text,
     .k-spot-kbd {
       display: none;
+    }
+
+    .k-spot-btn-text {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
   }
 
@@ -2870,8 +2879,14 @@
     padding: var(--k-space-2);
   }
 
-  .k-spot-fragment {
+  .k-spot-fragment,
+  .k-spot-groups {
     display: contents;
+  }
+
+  .k-spot-list[hidden],
+  .k-spot-hint[hidden] {
+    display: none;
   }
 
   .k-spot-hint {

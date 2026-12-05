@@ -5,6 +5,7 @@ using Kingshot_Utils.Features.Access;
 using Kingshot_Utils.Features.Search.Controllers;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Storage;
+using Kingshot_Utils.Tests.Accounts;
 using Kingshot_Utils.Tests.Admin;
 using Kingshot_Utils.Tests.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
@@ -140,6 +141,43 @@ public class SearchTests
         Assert.DoesNotContain("data-search-group=\"players\"", await GetAsync(f, "/search?q=ungfu"));
     }
 
+    [Theory]
+    [InlineData("signed-in")]
+    [InlineData("plan:free")]
+    public async Task A_lookup_that_needs_a_sign_in_or_plan_is_offered_only_to_visitors_it_is_open_to(string audience)
+    {
+        using var f = TestSignInStartupFilter.UseTestSignIn(new SiteFactory());
+        await f
+            .Services.GetRequiredService<StoredResourceStore>()
+            .SaveAsync(new StoredCopy("alliance:1241:NAM", Fixture("alliance_full.json"), MightPulseStatus.Ok, DateTimeOffset.UtcNow, 0, null, null));
+        var access = f.Services.GetRequiredService<FeatureAccessStore>();
+        await access.SaveAsync("player.lookup", audience);
+        await access.SaveAsync("alliance.lookup", audience);
+
+        // A guest gets neither group (a "hidden" gate is not the only closed one), in the fragment and on the page.
+        var guest = new UserSession(f);
+        foreach (var url in new[] { "/search/suggest?q=ungfu", "/search?q=ungfu", "/search/suggest?q=nam", "/search?q=nam" })
+        {
+            var html = await (await guest.GetAsync(url)).Content.ReadAsStringAsync();
+            Assert.DoesNotContain("data-spot-group=\"players\"", html);
+            Assert.DoesNotContain("data-search-group=\"players\"", html);
+            Assert.DoesNotContain("data-spot-group=\"alliances\"", html);
+            Assert.DoesNotContain("data-search-group=\"alliances\"", html);
+            Assert.DoesNotContain("/players/134423818", html);
+            Assert.DoesNotContain("/alliances/1241/NAM", html);
+        }
+
+        if (audience == "signed-in")
+        {
+            var user = await UserSession.SignedInAsync(f, SignInFlowTests.Id("Google", "probe-user", name: "Probe"));
+            var fragment = await (await user.GetAsync("/search/suggest?q=ungfu")).Content.ReadAsStringAsync();
+            Assert.Contains("data-spot-group=\"players\"", fragment);
+            Assert.Contains("href=\"/players/134423818\"", fragment);
+            var page = await (await user.GetAsync("/search?q=nam")).Content.ReadAsStringAsync();
+            Assert.Contains("data-search-group=\"alliances\"", page);
+        }
+    }
+
     [Fact]
     public async Task Html_in_query_is_encoded()
     {
@@ -172,6 +210,7 @@ public class SearchTests
         Assert.Contains("data-search-group=\"players\"", html);
         Assert.Contains("href=\"/players/134423818\"", html);
         Assert.Matches("<h1[^>]*>Search</h1>", html);
+        Assert.Contains("<meta name=\"robots\" content=\"noindex\"/>", html);
         // The shell's search buttons are links to this page, so they work before (or without) the script.
         Assert.Contains("href=\"/search\" data-k-spotlight-open", html);
         // The results are in the server's HTML: nothing here waits for a script.
@@ -202,6 +241,8 @@ public class SearchTests
         Assert.Contains("role=\"combobox\"", dialog);
         Assert.Contains("aria-expanded=\"false\"", dialog);
         Assert.Contains("aria-controls=\"k-spot-list\"", dialog);
+        Assert.Contains("id=\"k-spot-list\" role=\"listbox\"", dialog); // always there, so aria-controls never dangles
+        Assert.Matches("data-min=\"\\d+\"", dialog);
         Assert.Contains("role=\"status\"", dialog);
         Assert.Contains("/js/k/spotlight.js", html);
     }
@@ -209,6 +250,10 @@ public class SearchTests
     [Fact]
     public async Task Suggest_is_rate_limited_and_not_cached()
     {
+        Assert.Equal(
+            LiveApiRateLimiting.SuggestionsPolicyName,
+            typeof(SearchController).GetMethod(nameof(SearchController.Index))!.GetCustomAttribute<EnableRateLimitingAttribute>()?.PolicyName
+        );
         var suggest = typeof(SearchController).GetMethod(nameof(SearchController.Suggest))!;
         Assert.Equal(
             LiveApiRateLimiting.SuggestionsPolicyName,

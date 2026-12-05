@@ -6,19 +6,22 @@ const dialog = document.getElementById("k-spotlight");
 const form = dialog && dialog.querySelector("[data-spot-form]");
 const input = dialog && dialog.querySelector("[data-spot-input]");
 const results = dialog && dialog.querySelector("[data-spot-results]");
+const list = dialog && dialog.querySelector("[data-spot-list]");
+const hint = dialog && dialog.querySelector("[data-spot-hint]");
 const status = dialog && dialog.querySelector("[data-spot-status]");
 
-if (dialog && form && input && results && typeof dialog.showModal === "function") {
+if (dialog && form && input && results && list && hint && typeof dialog.showModal === "function") {
     const suggestUrl = form.getAttribute("data-suggest-url");
-    const idleHtml = results.innerHTML;
+    const idleHint = hint.getAttribute("data-idle") || hint.textContent;
+    const min = Math.max(1, Number(form.getAttribute("data-min")) || 1);
     const delay = 150;
     let opener = null;
     let timer = 0;
     let controller = null;
     let sequence = 0;
 
-    const options = () => Array.from(results.querySelectorAll('[role="option"]'));
-    const active = () => results.querySelector('[role="option"][aria-selected="true"]');
+    const options = () => Array.from(list.querySelectorAll('[role="option"]'));
+    const active = () => list.querySelector('[role="option"][aria-selected="true"]');
 
     function setActive(option) {
         const previous = active();
@@ -34,8 +37,12 @@ if (dialog && form && input && results && typeof dialog.showModal === "function"
         }
     }
 
-    function show(html, count, message) {
-        results.innerHTML = html;
+    // Shows a list of options (groupsHtml) or, with none, a hint line. The listbox element itself never goes away.
+    function show(groupsHtml, count, hintText, message) {
+        list.innerHTML = count > 0 ? groupsHtml : "";
+        list.hidden = count === 0;
+        hint.hidden = count > 0;
+        hint.textContent = hintText || "";
         setActive(null);
         input.setAttribute("aria-expanded", count > 0 ? "true" : "false");
         if (status) {
@@ -49,12 +56,13 @@ if (dialog && form && input && results && typeof dialog.showModal === "function"
             controller.abort();
         }
         sequence += 1;
-        show(idleHtml, 0, "");
+        show("", 0, idleHint, "");
     }
 
     async function search() {
         const text = input.value.trim();
-        if (!text) {
+        if (!text || text.length < min) {
+            // Below the setting nothing is asked of the server; the idle hint stays.
             reset();
             return;
         }
@@ -77,12 +85,18 @@ if (dialog && form && input && results && typeof dialog.showModal === "function"
             holder.innerHTML = body;
             const fragment = holder.content.querySelector("[data-spot-fragment]");
             if (!res.ok || !fragment) {
-                // A busy or failed answer is not a result: the form still submits to the full page.
+                // A busy (429) or failed answer is not a result: old options are cleared and the form still submits to the full page.
+                show("", 0, idleHint, "");
                 return;
             }
-            show(fragment.outerHTML, Number(fragment.getAttribute("data-spot-count")) || 0, fragment.getAttribute("data-spot-status"));
+            const count = Number(fragment.getAttribute("data-spot-count")) || 0;
+            const note = fragment.querySelector(".k-spot-hint");
+            show(count > 0 ? fragment.innerHTML : "", count, note ? note.textContent : "", fragment.getAttribute("data-spot-status"));
         } catch (e) {
-            // Aborted by a newer keystroke, or offline: nothing to show.
+            if (e && e.name === "AbortError") {
+                return;
+            }
+            show("", 0, idleHint, "");
         }
     }
 

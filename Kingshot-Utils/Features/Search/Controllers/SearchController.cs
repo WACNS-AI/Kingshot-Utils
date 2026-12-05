@@ -9,6 +9,7 @@ namespace Kingshot_Utils.Features.Search.Controllers;
 public sealed class SearchController(SiteSearch search) : Controller
 {
     [HttpGet("")]
+    [EnableRateLimiting(LiveApiRateLimiting.SuggestionsPolicyName)]
     public async Task<IActionResult> Index(string? q, CancellationToken ct) =>
         View(await search.SuggestAsync(q ?? "", await search.PageSizeAsync(ct), ct));
 

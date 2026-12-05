@@ -1,5 +1,6 @@
 @using Kingshot_Utils.Features
 @model string?
+@inject Kingshot_Utils.Localization.SafeSiteSettings Site
 @* The spotlight search, drawn in the shell's three search slots: a button in the top bar ("topbar", desktop), a round button above the
    tab bar ("tabbar", phone) and the dialog itself ("dialog"). The buttons are links to /search, so without scripts they open the
    full search page; js/k/spotlight.js turns them into the dialog. The dialog is a combobox over the results of /search/suggest.    Any other slot (the layout's "scripts" pass) renders nothing: the module is named through PageModules. *@
@@ -10,7 +11,7 @@
 @if (Model == "dialog")
 {
     <dialog class="k-spot" id="k-spotlight" aria-label="@label" closedby="any" data-k-spotlight-dialog>
-        <form class="k-spot-form" method="get" action="~/search" role="search" data-spot-form data-suggest-url="@Url.Content("~/search/suggest")">
+        <form class="k-spot-form" method="get" action="~/search" role="search" data-spot-form data-min="@((await Site.GetAsync(Context.RequestAborted)).SearchMinChars)" data-suggest-url="@Url.Content("~/search/suggest")">
             <svg class="k-spot-icon" aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
             <input class="k-spot-input" id="k-spot-input" type="search" name="q" dir="auto" maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"
                    role="combobox" aria-expanded="false" aria-controls="k-spot-list" aria-autocomplete="list" aria-haspopup="listbox"
@@ -21,7 +22,9 @@
             </button>
         </form>
         <div class="k-spot-results" data-spot-results>
-            <p class="k-spot-hint">@L["Search.Spot.Hint"]</p>
+            <p class="k-spot-hint" data-spot-hint data-idle="@L["Search.Spot.Hint"]">@L["Search.Spot.Hint"]</p>
+            @* Always here, so the input's aria-controls never points at nothing; the script fills it. *@
+            <div class="k-spot-list" id="k-spot-list" role="listbox" aria-label="@L["Search.Spot.Results"]" data-spot-list hidden></div>
         </div>
         <p class="k-spot-keys" aria-hidden="true">@L["Search.Spot.Keys"]</p>
         <p class="k-sr" role="status" aria-live="polite" data-spot-status></p>
