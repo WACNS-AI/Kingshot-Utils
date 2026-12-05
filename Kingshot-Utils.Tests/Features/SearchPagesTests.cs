@@ -62,7 +62,8 @@ public class SearchPagesTests
 
         var html = await GetAsync(f, "/players/search?q=Zedd");
 
-        Assert.Contains("class=\"sc-row\"", html);
+        Assert.Contains("class=\"k-row\"", html);
+        Assert.Contains("data-vt=\"player-55555551\"", html);
         Assert.Contains("href=\"/players/55555551\"", html);
         Assert.False(Regex.IsMatch(html, "<a[^>]*>(?:(?!</a>).)*<a ", RegexOptions.Singleline), "links must not nest");
     }
@@ -75,7 +76,7 @@ public class SearchPagesTests
 
         var html = await GetAsync(f, "/players/search?q=Zedd");
 
-        Assert.Contains("kc-pager", html);
+        Assert.Contains("k-pager", html);
         Assert.Matches("href=\"/players/search\\?q=Zedd(&amp;|&)page=2\"", html);
     }
 
@@ -88,7 +89,7 @@ public class SearchPagesTests
         var html = await GetAsync(f, "/players/search?q=Scorpio");
 
         Assert.Contains("data-search-player=\"182042648\"", html);
-        Assert.DoesNotContain("kc-pager", html);
+        Assert.DoesNotContain("k-pager", html);
     }
 
     [Fact]
@@ -123,7 +124,7 @@ public class SearchPagesTests
 
         var players = await GetAsync(f, "/players/search?q=Scorpio", "ar");
         Assert.Contains("dir=\"rtl\"", players);
-        Assert.Matches("<a href=\"/alliances/1241/NAM\" dir=\"ltr\">\\[NAM\\]</a>", players);
+        Assert.Matches("<span class=\"k-row__meta\" dir=\"auto\">[^<]*\\[NAM\\][^<]*</span>", players);
 
         var alliances = await GetAsync(f, "/alliances/search?q=NewAge", "ar");
         Assert.Contains("dir=\"rtl\"", alliances);

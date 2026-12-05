@@ -133,7 +133,7 @@ public class PlayersPagesTests
         );
         Assert.DoesNotContain("mightpulse", html, StringComparison.OrdinalIgnoreCase); // no image address, credit or link
         Assert.Contains("data-stat=\"vip\"", html);
-        Assert.Matches("data-stat=\"vip\"[^>]*>\\s*<dt[^>]*>[^<]*</dt>\\s*<dd[^>]*>\\s*<span class=\"na\">Not available</span>", html);
+        Assert.Matches("data-stat=\"vip\"[^>]*>\\s*<div class=\"k-stat\">\\s*<p class=\"k-stat__label\">[^<]*</p>\\s*<p class=\"k-stat__value k-num\"><span dir=\"ltr\">Not available</span>", html);
         Assert.Contains("Hidden by the player", html);
         Assert.Contains("1,032,701,402", html); // exact value stays available beside the compact one
         Assert.DoesNotContain("<meta name=\"retry-after\"", html);
