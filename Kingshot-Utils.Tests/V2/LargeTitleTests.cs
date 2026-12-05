@@ -106,6 +106,9 @@ public class LargeTitleTests
         var keyframes = BlockFrom(css, css.IndexOf("@keyframes k-title-tuck-in", StringComparison.Ordinal));
         Assert.Matches(@"to\s*\{[^}]*opacity\s*:\s*1", keyframes);
         Assert.DoesNotContain("from", keyframes);
+        // Hidden or shown, the pill is decorative and holds nothing focusable, so it never catches taps meant for what is under it.
+        Assert.Matches(@"\.k-title-bar\s*\{[^}]*pointer-events\s*:\s*none", css);
+        Assert.DoesNotContain("pointer-events: auto", css);
     }
 
     [Fact]
