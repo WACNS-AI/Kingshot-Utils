@@ -11,8 +11,8 @@
 # Tools (installed into %TEMP%\kc-brand-build, nothing is added to the repo):
 #   Node 18+ with npm:  @resvg/resvg-js@2 renders SVG to PNG.
 #   Python 3.11+:       pillow builds the ICO; fonttools + brotli convert the OFL woff2 wordmark font to TTF,
-#                       because the rasteriser reads TTF/OTF only. og-default.svg uses Readex Pro from
-#                       wwwroot/fonts; to switch face change $wordmarkWoff2 / $wordmarkFamily below.
+#                       because the rasteriser reads TTF/OTF only. og-default.svg uses Inter from
+#                       wwwroot/fonts, cut into static 800 and 400 instances (the rasteriser ignores variable axes); to switch face change $wordmarkWoff2 / $wordmarkFamily below.
 #
 # Usage (from the repo root):  powershell -ExecutionPolicy Bypass -File scripts/brand/render.ps1
 $ErrorActionPreference = 'Stop'
@@ -27,13 +27,17 @@ try {
         npm install '@resvg/resvg-js@2'
     }
     python -m pip install --quiet pillow fonttools brotli
-    $wordmarkWoff2 = 'ReadexPro-Variable.woff2'; $wordmarkFamily = 'Readex Pro'
-    python -m fontTools.ttLib.woff2 decompress -o (Join-Path $work 'wordmark.ttf') (Join-Path $fonts $wordmarkWoff2)
+    $wordmarkWoff2 = 'Inter-Variable.woff2'; $wordmarkFamily = 'Inter'
+    python -m fontTools.ttLib.woff2 decompress -o (Join-Path $work 'wordmark-var.ttf') (Join-Path $fonts $wordmarkWoff2)
+    foreach ($w in 400, 800) {
+        python -m fontTools.varLib.instancer (Join-Path $work 'wordmark-var.ttf') "wght=$w" "opsz=32" -o (Join-Path $work "wordmark-$w.ttf") | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw "font instancing failed" }
+    }
 
     # PNGs (crest at 62% of the canvas on #000000) and the OG card; ICO frames go to $work\png.
     $env:NODE_PATH = Join-Path $work 'node_modules'
     $env:KC_SCRATCH = $work
-    node (Join-Path $PSScriptRoot 'render.cjs') $repo (Join-Path $work 'wordmark.ttf') $wordmarkFamily
+    node (Join-Path $PSScriptRoot 'render.cjs') $repo "$(Join-Path $work 'wordmark-800.ttf'),$(Join-Path $work 'wordmark-400.ttf')" $wordmarkFamily
     if ($LASTEXITCODE -ne 0) { throw "render.cjs failed" }
 
     # Multi-size ICO from the 16/32/48 frames, then compress the OG card.

@@ -1,19 +1,19 @@
 // Renders the Kingdom Command (v2 Aurora) brand PNGs and favicon.ico from the SVG sources.
 // Called by scripts/brand/render.ps1, which installs @resvg/resvg-js and Pillow first.
-// Usage: node render.cjs <repoRoot> <wordmarkFontFile> [wordmarkFamily]
-// The share-card wordmark font is a TTF/OTF (the rasteriser reads no woff2); to change face, pass its file and family name,
-// and set font-family in og-default.svg to match. Default family: Readex Pro.
+// Usage: node render.cjs <repoRoot> <wordmarkFontFiles> [wordmarkFamily]
+// The share-card wordmark font is static TTF/OTF files (comma-separated, one per weight; the rasteriser reads no woff2 or variable axes); to change face, pass the files and family name,
+// and set font-family in og-default.svg to match. Default family: Inter.
 // img/brand (the old identity) is frozen until Wave 4: this script only writes img/k.
 const fs = require('fs');
 const path = require('path');
 const { Resvg } = require('@resvg/resvg-js');
 
-const [, , repo, fontFile, fontFamily = 'Readex Pro'] = process.argv;
+const [, , repo, fontFile, fontFamily = 'Inter'] = process.argv;
 const brand = path.join(repo, 'Kingshot-Utils', 'wwwroot', 'img', 'k');
 const scratch = path.join(process.env.KC_SCRATCH || process.cwd(), 'png');
 fs.mkdirSync(scratch, { recursive: true });
 
-const fontOpts = { fontFiles: [fontFile], loadSystemFonts: false, defaultFontFamily: fontFamily };
+const fontOpts = { fontFiles: fontFile.split(','), loadSystemFonts: false, defaultFontFamily: fontFamily };
 
 // Inner markup of a crest file, without comments, for nesting in a square canvas.
 // Brushed lines are dropped at 192 px and below, where they turn to noise.

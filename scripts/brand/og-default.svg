@@ -29,8 +29,8 @@
   <rect width="1200" height="630" fill="url(#aurora-magenta)"/>
   <circle cx="600" cy="170" r="190" fill="url(#halo)"/>
   <svg x="520" y="60" width="160" height="180" viewBox="0 0 64 72">CREST</svg>
-  <text x="600" y="368" text-anchor="middle" font-family="Readex Pro" font-size="88" font-weight="600" letter-spacing="-2" fill="url(#word)">Kingdom Command</text>
+  <text x="600" y="368" text-anchor="middle" font-family="Inter" font-size="92" font-weight="800" letter-spacing="-3" fill="url(#word)">Kingdom Command</text>
   <line x1="520" y1="410" x2="680" y2="410" stroke="#7b5bff" stroke-opacity="0.8" stroke-width="2"/>
-  <text x="600" y="476" text-anchor="middle" font-family="Readex Pro" font-size="34" font-weight="300" letter-spacing="1" fill="#8e8e96">Alliance command centre for Kingshot</text>
-  <text x="600" y="562" text-anchor="middle" font-family="Readex Pro" font-size="24" fill="#8e8e96" fill-opacity="0.8">Unofficial fan tool · not affiliated with Century Games</text>
+  <text x="600" y="476" text-anchor="middle" font-family="Inter" font-size="34" font-weight="400" letter-spacing="0" fill="#8e8e96">Alliance command centre for Kingshot</text>
+  <text x="600" y="562" text-anchor="middle" font-family="Inter" font-size="24" fill="#8e8e96" fill-opacity="0.8">Unofficial fan tool · not affiliated with Century Games</text>
 </svg>
