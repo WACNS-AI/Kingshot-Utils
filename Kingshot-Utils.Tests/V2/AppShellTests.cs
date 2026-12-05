@@ -28,7 +28,10 @@ public class AppShellTests
         public Task<ThemeId> ResolveAsync(HttpContext ctx, CancellationToken ct) => Task.FromResult(theme);
     }
 
-    private static async Task<string> ShellAsync(SiteFactory f, bool arabic = false, string path = "/admin/style")
+    private static SiteFactory NewFactory() =>
+        new SiteFactory().ConfigureTestServices(s => s.AddShellProbes());
+
+    private static async Task<string> ShellAsync(SiteFactory f, bool arabic = false, string path = "/__test/k/app-shell")
     {
         var owner = await AdminSession.SignedInAsync(f);
         if (arabic)
@@ -48,7 +51,7 @@ public class AppShellTests
     [Fact]
     public async Task Layout_has_landmarks()
     {
-        using var f = new SiteFactory();
+        using var f = NewFactory();
         var html = await ShellAsync(f);
 
         Assert.Single(Regex.Matches(html, "<main[ >]"));
@@ -89,7 +92,7 @@ public class AppShellTests
     [Fact]
     public async Task Desktop_menu_has_the_same_five_destinations_with_the_others_in_popovers()
     {
-        using var f = new SiteFactory();
+        using var f = NewFactory();
         var nav = Between(await ShellAsync(f), "<nav class=\"k-topnav\"", "</nav>");
 
         foreach (var id in TabIds)
@@ -105,7 +108,7 @@ public class AppShellTests
     [Fact]
     public async Task Html_carries_theme_and_mood()
     {
-        using var f = new SiteFactory().ConfigureTestServices(s => s.AddSingleton<IThemeResolver>(new FixedTheme(ThemeId.Ember)));
+        using var f = NewFactory().ConfigureTestServices(s => s.AddSingleton<IThemeResolver>(new FixedTheme(ThemeId.Ember)));
         var html = await ShellAsync(f);
 
         Assert.Matches("<html lang=\"en\" dir=\"ltr\" data-theme=\"ember\" data-mood=\"calm\">", html);
@@ -120,7 +123,7 @@ public class AppShellTests
     [Fact]
     public async Task Auto_theme_renders_both_schemes_without_script()
     {
-        using var f = new SiteFactory(); // the default resolver follows the device
+        using var f = NewFactory(); // the default resolver follows the device
         var html = await ShellAsync(f);
 
         Assert.Contains("data-theme=\"auto\"", html);
@@ -137,7 +140,7 @@ public class AppShellTests
     [Fact]
     public async Task Hidden_features_drop_nav_links()
     {
-        using var f = new SiteFactory();
+        using var f = NewFactory();
         var access = f.Services.GetRequiredService<FeatureAccessStore>();
         await access.SaveAsync("giftcodes.list", "off");
         await access.SaveAsync("player.lookup", "off");
@@ -157,7 +160,7 @@ public class AppShellTests
     [Fact]
     public async Task Rtl_sets_dir_and_arabic_preload()
     {
-        using var f = new SiteFactory();
+        using var f = NewFactory();
         var html = await ShellAsync(f, arabic: true);
 
         Assert.Contains("<html lang=\"ar\" dir=\"rtl\"", html);
@@ -174,7 +177,7 @@ public class AppShellTests
     [Fact]
     public async Task Serves_app_min_css_versioned()
     {
-        using var f = new SiteFactory();
+        using var f = NewFactory();
         var html = await ShellAsync(f);
 
         var href = Regex.Match(html, "<link rel=\"stylesheet\" href=\"(/css/app\\.min\\.css\\?v=[^\"]+)\"[^>]*>").Groups[1].Value;
@@ -188,7 +191,7 @@ public class AppShellTests
     [Fact]
     public async Task Scripts_are_modules_core_first_then_the_sheet()
     {
-        using var f = new SiteFactory();
+        using var f = NewFactory();
         var html = await ShellAsync(f);
 
         var modules = Regex.Matches(html, "<script type=\"module\" src=\"(/js/[^\"?]+)").Select(m => m.Groups[1].Value).ToList();
@@ -202,7 +205,7 @@ public class AppShellTests
     public async Task Missing_hook_partials_render_nothing()
     {
         // The spotlight hook now exists as a file, so the test hides it from view lookup: a missing hook leaves its slots empty.
-        using var f = new SiteFactory().ConfigureTestServices(s =>
+        using var f = NewFactory().ConfigureTestServices(s =>
             s.Configure<Microsoft.AspNetCore.Mvc.Razor.RazorViewEngineOptions>(o => o.ViewLocationExpanders.Add(new HideView("K/_LayoutHookSpotlight")))
         );
         var html = await ShellAsync(f);
@@ -244,7 +247,7 @@ public class AppShellTests
     [Fact]
     public async Task An_existing_hook_partial_renders_in_each_search_slot_with_the_slot_name()
     {
-        using var f = new SiteFactory().ConfigureTestServices(s =>
+        using var f = NewFactory().ConfigureTestServices(s =>
             s.Configure<MvcViewOptions>(o => o.ViewEngines.Insert(0, new HookEngine()))
         );
         var html = await ShellAsync(f);
@@ -282,7 +285,7 @@ public class AppShellTests
     [Fact]
     public async Task A_hook_script_renders_after_core_js_and_its_markup_slot_has_no_script()
     {
-        using var f = new SiteFactory().ConfigureTestServices(s =>
+        using var f = NewFactory().ConfigureTestServices(s =>
             s.Configure<MvcViewOptions>(o => o.ViewEngines.Insert(0, new ScriptHookEngine()))
         );
         var html = await ShellAsync(f);
@@ -297,13 +300,13 @@ public class AppShellTests
     [Fact]
     public async Task Link_preview_names_an_absolute_default_image_and_the_canonical_address()
     {
-        using var f = new SiteFactory();
-        var html = await ShellAsync(f, path: "/admin/style?b=2&a=1&utm_source=x");
+        using var f = NewFactory();
+        var html = await ShellAsync(f, path: "/__test/k/app-shell?b=2&a=1&utm_source=x");
 
         Assert.Matches("<meta property=\"og:image\" content=\"http://localhost/img/k/og-default\\.png(\\?v=[^\"]+)?\"/>", html);
         Assert.Contains("<meta name=\"twitter:card\" content=\"summary_large_image\"/>", html);
-        Assert.Contains("<link rel=\"canonical\" href=\"http://localhost/admin/style?a=1&amp;b=2\"/>", html);
-        Assert.Contains("<meta property=\"og:url\" content=\"http://localhost/admin/style\"/>", html);
+        Assert.Contains("<link rel=\"canonical\" href=\"http://localhost/__test/k/app-shell?a=1&amp;b=2\"/>", html);
+        Assert.Contains("<meta property=\"og:url\" content=\"http://localhost/__test/k/app-shell\"/>", html);
     }
 
     [Fact]

@@ -27,11 +27,7 @@ public sealed class V2ShellJourneys(JourneySite site, Browser browser)
             async journey =>
             {
                 var page = journey.Page;
-                await journey.GotoAsync("/admin/login");
-                await journey.PasswordField.FillAsync(AdminSession.OwnerPassword);
-                await page.GetByRole(AriaRole.Button, new() { Name = journey.Pick("Sign in", "تسجيل الدخول"), Exact = true }).ClickAsync();
-                await Expect(page).ToHaveURLAsync(new Regex("/admin$"));
-                await journey.GotoAsync("/admin/style");
+                await journey.GotoAsync("/privacy");
 
                 var topbar = page.Locator("header.k-topbar");
                 var topnav = page.Locator("nav.k-topnav");

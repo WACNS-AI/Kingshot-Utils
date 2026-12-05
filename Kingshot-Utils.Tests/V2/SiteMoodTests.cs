@@ -314,10 +314,10 @@ public class SiteMoodTests
     [Fact]
     public async Task Layout_renders_mood()
     {
-        using var f = new SiteFactory();
+        using var f = new SiteFactory().ConfigureTestServices(s => s.AddShellProbes());
         var owner = await AdminSession.SignedInAsync(f);
 
-        var html = await (await owner.GetAsync("/admin/style")).Content.ReadAsStringAsync();
+        var html = await (await owner.GetAsync("/__test/k/app-shell")).Content.ReadAsStringAsync();
 
         Assert.Contains("data-mood=\"calm\"", html);
         Assert.Matches(@"<div class=""k-aurora"" aria-hidden=""true"">(\s*<i class=""k-aurora-blob k-aurora-blob--[123]""></i>){3}\s*</div>", html);
@@ -366,12 +366,12 @@ public class SiteMoodTests
     [Fact]
     public async Task Layout_shows_the_stored_prep_mood()
     {
-        using var f = new SiteFactory();
+        using var f = new SiteFactory().ConfigureTestServices(s => s.AddShellProbes());
         await f.Services.GetRequiredService<ISiteSettingsService>().SaveAsync(new SiteSettings { HomeKingdomId = 7 });
         await SaveAsync(f, new KvkScoresResource(7), PrepScores("In Progress"));
         var owner = await AdminSession.SignedInAsync(f);
 
-        var html = await (await owner.GetAsync("/admin/style")).Content.ReadAsStringAsync();
+        var html = await (await owner.GetAsync("/__test/k/app-shell")).Content.ReadAsStringAsync();
 
         Assert.Contains("data-mood=\"prep\"", html);
     }

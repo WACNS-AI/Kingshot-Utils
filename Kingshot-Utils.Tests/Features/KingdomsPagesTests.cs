@@ -51,6 +51,33 @@ public class KingdomsPagesTests
     }
 
     [Fact]
+    public async Task Kingdom_list_rows_carry_their_view_transition_key()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Kingdoms.Returns(TestFixtures.Load<KingdomPage>("kingdoms_page.json"));
+        using var f = FactoryWith(fake);
+
+        var (_, html) = await GetAsync(f, "/kingdoms");
+
+        Assert.Contains("data-vt=\"kingdom-1\"", html);
+        Assert.Contains("<h1", html);
+        Assert.DoesNotContain("kc-feed", html);
+        Assert.DoesNotContain("sc-row", html);
+    }
+
+    [Fact]
+    public async Task Kingdom_page_counts_up_its_concentration_and_uses_the_v2_shell()
+    {
+        using var f = FactoryWith(WithKingdom());
+
+        var (_, html) = await GetAsync(f, "/kingdoms/1241");
+
+        Assert.Contains("data-reveal=\"count\"", html);
+        Assert.Contains("class=\"k-card k-card--hero", html);
+        Assert.DoesNotContain("kc-hero", html);
+    }
+
+    [Fact]
     public async Task Kingdom_go_redirects_valid_ids_and_rejects_bad_ones_without_a_call()
     {
         var fake = new FakeMightPulseClient();
@@ -154,7 +181,7 @@ public class KingdomsPagesTests
 
         Assert.Equal(HttpStatusCode.OK, status);
         Assert.Contains("href=\"/alliances/1241/NAM\"", html);
-        Assert.Contains("ally-c", html);
+        Assert.Contains("data-ally-swatch", html);
         Assert.DoesNotContain("href=\"/players/", html);
         Assert.All(LeaderboardCatalog.All, b => Assert.Contains($"<option value=\"{b.Slug}\"", html));
 
