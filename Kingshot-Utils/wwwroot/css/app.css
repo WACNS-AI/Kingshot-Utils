@@ -3785,6 +3785,71 @@
     }
   }
 }
+/* Public Bear Hunt pages. Small on purpose: cards, stats, folds, the chart frame and the table do the work; this lays the pieces out. */
+@layer k-pages {
+  .k-bh {
+    display: grid;
+    gap: var(--k-space-5);
+    margin-block-start: var(--k-space-5);
+  }
+
+  .k-bh-hero {
+    display: grid;
+    gap: var(--k-space-4);
+  }
+
+  .k-bh-phase {
+    display: grid;
+    gap: var(--k-space-4);
+    justify-items: start;
+  }
+
+  .k-bh-phase .k-phase {
+    inline-size: min(100%, 26rem);
+  }
+
+  .k-bh-phase .k-cd {
+    inline-size: 100%;
+  }
+
+  .k-bh-phase .k-cd__tiles {
+    justify-content: start;
+    flex-wrap: nowrap;
+  }
+
+  .k-bh-phase .k-cd__tile {
+    flex: 0 1 5.5rem;
+  }
+
+  .k-bh-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: var(--k-space-4);
+  }
+
+  .k-bh-title {
+    font-size: var(--k-text-lg);
+    font-weight: 650;
+  }
+
+  .k-bh-title a {
+    color: inherit;
+  }
+
+  .k-bh-section {
+    display: grid;
+    gap: var(--k-space-3);
+  }
+
+  .k-bh-note,
+  .k-bh-trap {
+    color: var(--k-text-2);
+  }
+
+  .k-bh-note {
+    font-size: var(--k-text-sm);
+  }
+}
 /* Error and status pages (404, 410, 500): a large quiet code above the page header, the actions, and the reference to quote. */
 @layer k-pages {
   .k-status {

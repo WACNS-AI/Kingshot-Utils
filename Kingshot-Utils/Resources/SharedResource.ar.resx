@@ -2090,6 +2090,13 @@
   <data name="BearHunt.HuntTitle" xml:space="preserve"><value>نتائج صيد الدب</value></data>
   <data name="BearHunt.BackToReport" xml:space="preserve"><value>العودة إلى تقرير صيد الدب</value></data>
   <data name="BearHunt.NoResults" xml:space="preserve"><value>لم تُدخل نتائج لهذا الصيد بعد.</value></data>
+  <data name="BearHunt.Phase.Scheduled" xml:space="preserve"><value>مجدول</value></data>
+  <data name="BearHunt.Phase.Fought" xml:space="preserve"><value>الصيد</value></data>
+  <data name="BearHunt.Phase.Results" xml:space="preserve"><value>النتائج</value></data>
+  <data name="BearHunt.StartsIn" xml:space="preserve"><value>يبدأ الصيد بعد</value></data>
+  <data name="BearHunt.Next" xml:space="preserve"><value>الصيد القادم</value></data>
+  <data name="BearHunt.HuntsCount" xml:space="preserve"><value>الصيدات</value></data>
+  <data name="BearHunt.AverageDamage" xml:space="preserve"><value>متوسط الضرر (الأقدم إلى الأحدث)</value></data>
   <data name="Admin.BearHunt.Title" xml:space="preserve"><value>صيد الدب</value></data>
   <data name="Admin.BearHunt.Help" xml:space="preserve"><value>سجّل كل صيد، ثم أدخل نتائجه أو استوردها. يرى الأعضاء التقرير في الصفحة العامة.</value></data>
   <data name="Admin.BearHunt.PublicPage" xml:space="preserve"><value>فتح الصفحة العامة</value></data>

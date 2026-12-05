@@ -1,0 +1,33 @@
+@* Recorded Bear Hunts, newest first, for the public pages. Model: the hunt summaries. (The owner's list keeps Shared/_HuntTable.) *@
+@using System.Globalization
+@using Kingshot_Utils.Features.BearHunt
+@using Kingshot_Utils.Features
+@model IReadOnlyList<HuntSummary>
+@{
+    var inv = CultureInfo.InvariantCulture;
+    string N(long n) => n.ToString("N0", NumberHtmlExtensions.DisplayFormat());
+}
+<k-table caption="@L["BearHunt.Hunts"].Value" data-hunt-table>
+    <thead>
+    <tr>
+        <th>@L["BearHunt.When"]</th>
+        <th>@L["BearHunt.TrapShort"]</th>
+        <th class="k-num">@L["BearHunt.Expected"]</th>
+        <th class="k-num">@L["BearHunt.JoinedOfMarked"]</th>
+        <th class="k-num">@L["BearHunt.TotalDamage"]</th>
+    </tr>
+    </thead>
+    <tbody>
+    @foreach (var h in Model)
+    {
+        var id = h.Hunt.Id.ToString(inv);
+        <tr data-hunt="@id">
+            <th><a href="/bear-hunt/@id">@Html.LocalTime(UtcTime.Iso(h.Hunt.HuntUtc))</a></th>
+            <td>@(h.Hunt.Trap?.ToString(inv) ?? "—")</td>
+            <td class="k-num">@N(h.Expected)</td>
+            <td class="k-num">@(h.Marked == 0 ? "—" : $"{N(h.Joined)} / {N(h.Marked)}")</td>
+            <td class="k-num" data-value="@(h.TotalDamage?.ToString(inv))">@Html.CompactNumber(h.TotalDamage)</td>
+        </tr>
+    }
+    </tbody>
+</k-table>

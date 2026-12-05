@@ -2090,6 +2090,13 @@
   <data name="BearHunt.HuntTitle" xml:space="preserve"><value>Bear Hunt results</value></data>
   <data name="BearHunt.BackToReport" xml:space="preserve"><value>Back to the Bear Hunt report</value></data>
   <data name="BearHunt.NoResults" xml:space="preserve"><value>No results entered for this hunt yet.</value></data>
+  <data name="BearHunt.Phase.Scheduled" xml:space="preserve"><value>Scheduled</value></data>
+  <data name="BearHunt.Phase.Fought" xml:space="preserve"><value>Hunt</value></data>
+  <data name="BearHunt.Phase.Results" xml:space="preserve"><value>Results in</value></data>
+  <data name="BearHunt.StartsIn" xml:space="preserve"><value>Hunt starts in</value></data>
+  <data name="BearHunt.Next" xml:space="preserve"><value>Next hunt</value></data>
+  <data name="BearHunt.HuntsCount" xml:space="preserve"><value>Hunts</value></data>
+  <data name="BearHunt.AverageDamage" xml:space="preserve"><value>Average damage (earlier to later)</value></data>
   <data name="Admin.BearHunt.Title" xml:space="preserve"><value>Bear Hunt</value></data>
   <data name="Admin.BearHunt.Help" xml:space="preserve"><value>Record each hunt, then enter or import its results. Members see the report on the public page.</value></data>
   <data name="Admin.BearHunt.PublicPage" xml:space="preserve"><value>Open the public page</value></data>

@@ -81,8 +81,8 @@ public class BearHuntPublicPagingTests
         Assert.DoesNotContain("data-sortable", byRank);
         Assert.Contains("href=\"/bear-hunt/" + hunt.Id + "?sort=rank\"", byDamage);
         // the total is over every line, not just the page on screen (1M + 2M + ... + 8M)
-        var tile = Regex.Match(byDamage, "data-hunt-total>(.*?)</div>", RegexOptions.Singleline).Groups[1].Value;
-        Assert.Contains("value=\"36000000\"", tile);
+        Assert.Contains("data-hunt-total data-value=\"36000000\"", byDamage);
+        Assert.Contains("data-reveal=\"count\"", byDamage);
     }
 
     [Fact]
@@ -126,8 +126,8 @@ public class BearHuntPublicPagingTests
         Assert.Equal(2, Count(page2, "data-attendance=\""));
         Assert.Contains("data-bearhunt-attendance", page1);
         // paging the fold must keep it open; page 1 keeps it closed
-        var foldTag1 = Regex.Match(page1, "<details[^>]*data-bearhunt-attendance[^>]*>").Value;
-        var foldTag2 = Regex.Match(page2, "<details[^>]*data-bearhunt-attendance[^>]*>").Value;
+        var foldTag1 = Regex.Match(page1, "<details id=\"attendance\"[^>]*>").Value;
+        var foldTag2 = Regex.Match(page2, "<details id=\"attendance\"[^>]*>").Value;
         Assert.DoesNotContain(" open", foldTag1);
         Assert.Contains(" open", foldTag2);
     }
@@ -184,5 +184,28 @@ public class BearHuntPublicPagingTests
         var html = await GetAsync(env, $"/bear-hunt/{hunt.Id}");
 
         Assert.Matches("<time[^>]*data-local", html);
+    }
+
+    [Fact]
+    public async Task Upcoming_hunt_shows_a_countdown_and_the_phase_bar_and_a_past_one_only_the_bar()
+    {
+        using var env = new EventsEnv();
+        var store = env.Get<BearHuntStore>();
+        var ahead = await store.CreateAsync(env.Now.AddHours(5), null, null, null);
+        var past = await store.CreateAsync(env.Now.AddDays(-2), null, null, null);
+
+        var upcoming = await GetAsync(env, $"/bear-hunt/{ahead.Id}");
+        var done = await GetAsync(env, $"/bear-hunt/{past.Id}");
+        var index = await GetAsync(env, "/bear-hunt");
+
+        Assert.Contains("data-hunt-phase=\"upcoming\"", upcoming);
+        Assert.Contains("data-k-countdown", upcoming);
+        Assert.Contains("k-phase", upcoming);
+        Assert.Contains("data-hunt-phase=\"waiting\"", done);
+        Assert.DoesNotContain("data-k-countdown", done);
+        Assert.Contains("data-bearhunt-next", index);
+        Assert.Contains("data-k-countdown", index);
+        foreach (var html in new[] { upcoming, done, index })
+            Assert.DoesNotContain("kc-", html);
     }
 }
