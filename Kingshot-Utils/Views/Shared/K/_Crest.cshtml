@@ -1,0 +1,24 @@
+@* The Kingdom Command crest: a silver-metal shield with a monogram K. Decorative (the brand name beside it names the site);
+   the glow takes the current theme's accent. Size it with --k-crest-size on the element or a parent (default 2rem).
+   Usage: <partial name="K/_Crest" /> *@
+@{
+    var g = "kcr" + Guid.NewGuid().ToString("N")[..6];
+}
+<svg class="k-crest" viewBox="0 0 64 76" width="32" height="38" aria-hidden="true" focusable="false">
+    <defs>
+        <linearGradient id="@g-m" x1="8" y1="2" x2="56" y2="74" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#f4f5f8" />
+            <stop offset=".28" stop-color="#b9bcc6" />
+            <stop offset=".52" stop-color="#eceef2" />
+            <stop offset=".78" stop-color="#8d909c" />
+            <stop offset="1" stop-color="#c9ccd5" />
+        </linearGradient>
+        <linearGradient id="@g-f" x1="32" y1="8" x2="32" y2="70" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#2a2b33" />
+            <stop offset="1" stop-color="#0c0c10" />
+        </linearGradient>
+    </defs>
+    <path d="M32 2 60 12v26c0 17-11 28-28 36C15 66 4 55 4 38V12Z" fill="url(#@g-m)" />
+    <path d="M32 7.5 55 15.8V38c0 14.2-9 23.4-23 30.4C18 61.4 9 52.2 9 38V15.8Z" fill="url(#@g-f)" />
+    <path d="M23 21h5.6v11.2L38.8 21h7L35 33.2 46.4 52h-6.5l-8-13.4-3.3 3.6V52H23Z" fill="url(#@g-m)" />
+</svg>

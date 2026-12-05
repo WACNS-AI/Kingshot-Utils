@@ -1,0 +1,94 @@
+/* Buttons: filled (accent gradient), glass, plain. Every size keeps the 44px tap height; "sm" only tightens the padding. */
+@layer k-components {
+  .k-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--k-space-2);
+    min-block-size: var(--k-tap);
+    padding-block: var(--k-space-2);
+    padding-inline: var(--k-space-5);
+    border: 1px solid transparent;
+    border-radius: var(--k-radius-pill);
+    font: inherit;
+    font-size: var(--k-text-md);
+    font-weight: 600;
+    line-height: var(--k-lh-snug);
+    text-decoration: none;
+    text-align: center;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      transform var(--k-dur-fast) var(--k-ease-out),
+      box-shadow var(--k-dur-base) var(--k-ease-out),
+      background-color var(--k-dur-base) var(--k-ease-out),
+      border-color var(--k-dur-base) var(--k-ease-out);
+  }
+
+  .k-btn:active {
+    transform: scale(0.97);
+  }
+
+  .k-btn--sm {
+    padding-inline: var(--k-space-4);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-btn--filled {
+    background-color: var(--k-accent);
+    background-image: linear-gradient(135deg, var(--k-accent), var(--k-accent-2));
+    color: var(--k-on-accent);
+    box-shadow: var(--k-shadow-1);
+  }
+
+  .k-btn--filled:hover {
+    box-shadow:
+      var(--k-shadow-2),
+      0 0 0 1px var(--k-accent-2);
+  }
+
+  .k-btn--glass {
+    background-color: var(--k-surface);
+    border-color: var(--k-line);
+    color: var(--k-text);
+  }
+
+  .k-btn--glass:hover {
+    border-color: var(--k-line-strong);
+  }
+
+  .k-btn--plain {
+    background-color: transparent;
+    color: var(--k-text);
+  }
+
+  .k-btn--plain:hover {
+    background-color: var(--k-line);
+  }
+
+  .k-btn:focus-visible {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: 2px;
+  }
+
+  .k-btn:disabled,
+  .k-btn[aria-disabled="true"] {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+  }
+
+  .k-btn[aria-disabled="true"] {
+    pointer-events: none;
+  }
+
+  @supports (backdrop-filter: blur(1px)) {
+    .k-btn--glass {
+      background-color: var(--k-surface-glass);
+      backdrop-filter: blur(var(--k-blur));
+    }
+  }
+}
