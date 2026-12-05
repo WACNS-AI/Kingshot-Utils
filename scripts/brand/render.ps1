@@ -8,7 +8,7 @@
 #   Kingshot-Utils/wwwroot/img/k/apple-touch-icon.png (180), icon-192.png, icon-512.png, og-default.png
 #   Kingshot-Utils/wwwroot/img/k/favicon.ico (16, 32, 48)
 #
-# Tools (installed into %TEMP%\kc-brand-build, nothing is added to the repo):
+# Tools (installed into %TEMP%\k-brand-build, nothing is added to the repo):
 #   Node 18+ with npm:  @resvg/resvg-js@2 renders SVG to PNG.
 #   Python 3.11+:       pillow builds the ICO; fonttools + brotli convert the OFL woff2 wordmark font to TTF,
 #                       because the rasteriser reads TTF/OTF only. og-default.svg uses Inter from
@@ -17,7 +17,7 @@
 # Usage (from the repo root):  powershell -ExecutionPolicy Bypass -File scripts/brand/render.ps1
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
-$work = Join-Path $env:TEMP 'kc-brand-build'
+$work = Join-Path $env:TEMP 'k-brand-build'
 $fonts = Join-Path $repo 'Kingshot-Utils\wwwroot\fonts'
 New-Item -ItemType Directory -Force -Path $work | Out-Null
 Push-Location $work

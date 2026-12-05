@@ -5,7 +5,8 @@ namespace Kingshot_Utils.Tests.V2;
 
 /// <summary>
 /// The old Kingdom Command look is gone: no <c>--ks-</c> token, no <c>kc-</c> class, none of its fonts (Cinzel, Reem Kufi,
-/// Readex Pro) and none of its gold hex values anywhere the site is served from (wwwroot), written (views) or built (C#).
+/// Readex Pro) and none of its gold hex values anywhere the site is served from (wwwroot), written (views), built (C#, csproj)
+/// or documented (docs outside docs/superpowers, which is history, and scripts/).
 /// </summary>
 public class NoOldIdentityTests
 {
@@ -14,45 +15,72 @@ public class NoOldIdentityTests
         RegexOptions.IgnoreCase | RegexOptions.Compiled
     );
 
-    private static readonly string[] TextExtensions = [".css", ".js", ".svg", ".json", ".txt", ".html", ".webmanifest", ".cshtml", ".cs"];
+    private static readonly string[] TextExtensions =
+    [
+        ".css",
+        ".js",
+        ".svg",
+        ".json",
+        ".txt",
+        ".html",
+        ".webmanifest",
+        ".cshtml",
+        ".cs",
+        ".csproj",
+        ".md",
+        ".ps1",
+        ".cjs",
+        ".sh",
+    ];
+
+    private static string Rel(string path) => Path.GetRelativePath(RepoPaths.RepoRoot(), path).Replace(Path.DirectorySeparatorChar, '/');
+
+    private static bool IsBuildOutput(string rel) =>
+        rel.Contains("/bin/") || rel.Contains("/obj/") || rel.StartsWith("docs/superpowers/") || rel.Contains("/node_modules/");
 
     private static IEnumerable<string> Files(string root) =>
         Directory
             .EnumerateFiles(root, "*.*", SearchOption.AllDirectories)
             .Where(f => TextExtensions.Contains(Path.GetExtension(f).ToLowerInvariant()))
-            .Where(f =>
-            {
-                var rel = Path.GetRelativePath(RepoPaths.AppRoot(), f).Replace(Path.DirectorySeparatorChar, '/');
-                return !rel.StartsWith("bin/") && !rel.StartsWith("obj/");
-            });
+            .Where(f => !IsBuildOutput(Rel(f)));
 
-    private static List<string> Hits(string root) =>
-        Files(root)
-            .SelectMany(f =>
-                File.ReadAllLines(f)
-                    .Select((line, i) => (line, i))
-                    .Where(x => Old.IsMatch(x.line))
-                    .Select(x => $"{Path.GetRelativePath(RepoPaths.AppRoot(), f).Replace(Path.DirectorySeparatorChar, '/')}:{x.i + 1}: {x.line.Trim()}")
-            )
-            .ToList();
-
-    [Fact]
-    public void No_old_identity_left_in_wwwroot() =>
-        Assert.True(Hits(Path.Combine(RepoPaths.AppRoot(), "wwwroot")) is { Count: 0 } w, "wwwroot:\n" + string.Join("\n", Hits(Path.Combine(RepoPaths.AppRoot(), "wwwroot")).Take(40)));
-
-    [Fact]
-    public void No_old_identity_left_in_views_and_csharp()
+    private static List<(string Area, string Hit)> Scan()
     {
+        var repo = RepoPaths.RepoRoot();
         var app = RepoPaths.AppRoot();
-        var hits = Files(app)
-            .Where(f => !Path.GetRelativePath(app, f).Replace(Path.DirectorySeparatorChar, '/').StartsWith("wwwroot/"))
-            .SelectMany(f =>
-                File.ReadAllLines(f)
-                    .Select((line, i) => (line, i))
-                    .Where(x => Old.IsMatch(x.line))
-                    .Select(x => $"{Path.GetRelativePath(app, f).Replace(Path.DirectorySeparatorChar, '/')}:{x.i + 1}: {x.line.Trim()}")
-            )
-            .ToList();
-        Assert.True(hits.Count == 0, hits.Count + " hit(s):\n" + string.Join("\n", hits.Take(60)));
+        var files = Files(app)
+            .Concat(Directory.EnumerateFiles(repo, "*.csproj", SearchOption.AllDirectories).Where(f => !IsBuildOutput(Rel(f))))
+            .Concat(Files(Path.Combine(repo, "docs")))
+            .Concat(Files(Path.Combine(repo, "scripts")))
+            .Distinct();
+        var hits = new List<(string, string)>();
+        foreach (var f in files)
+        {
+            var rel = Rel(f);
+            var area =
+                rel.StartsWith("Kingshot-Utils/wwwroot/") ? "wwwroot"
+                : rel.StartsWith("Kingshot-Utils/") ? "app"
+                : "repo";
+            var lines = File.ReadAllLines(f);
+            for (var i = 0; i < lines.Length; i++)
+                if (Old.IsMatch(lines[i]))
+                    hits.Add((area, $"{rel}:{i + 1}: {lines[i].Trim()}"));
+        }
+        return hits;
     }
+
+    // Computed once: the scan reads every source file.
+    private static readonly Lazy<List<(string Area, string Hit)>> AllHits = new(Scan);
+
+    private static string Report(string area) => string.Join("\n", AllHits.Value.Where(h => h.Area == area).Select(h => h.Hit).Take(60));
+
+    [Fact]
+    public void No_old_identity_left_in_wwwroot() => Assert.True(Report("wwwroot").Length == 0, "wwwroot:\n" + Report("wwwroot"));
+
+    [Fact]
+    public void No_old_identity_left_in_views_and_csharp() => Assert.True(Report("app").Length == 0, "views and C#:\n" + Report("app"));
+
+    [Fact]
+    public void No_old_identity_left_in_csproj_docs_and_scripts() =>
+        Assert.True(Report("repo").Length == 0, "csproj, docs, scripts:\n" + Report("repo"));
 }

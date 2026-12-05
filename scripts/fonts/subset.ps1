@@ -4,7 +4,7 @@
 param(
     [string]$Python = 'python',
     [string[]]$Only = @(),
-    [string]$Work = (Join-Path ([IO.Path]::GetTempPath()) 'kc-fonts')
+    [string]$Work = (Join-Path ([IO.Path]::GetTempPath()) 'k-fonts')
 )
 
 $ErrorActionPreference = 'Stop'

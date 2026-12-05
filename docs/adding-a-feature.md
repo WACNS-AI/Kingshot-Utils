@@ -48,7 +48,7 @@ found on another feature's pages.
 | Shared | Where |
 |---|---|
 | Layout, `_Layout.cshtml`, partials used by several features (`_Pager`, `_AdminFold`, `_Avatar` ...) | `Views/Shared/` |
-| Components and tag helpers (`<kc-field>`, `<kc-table>`, `<kc-button>` ...) | `Components/`, `TagHelpers/`, `ViewComponents/` |
+| Components and tag helpers (`<k-field>`, `<k-table>`, `<k-button>` ...) | `Components/`, `TagHelpers/`, `ViewComponents/` |
 | Text, English and Arabic | `Resources/SharedResource.resx` and `SharedResource.ar.resx` |
 | SQL migrations (forward only, run at start-up) | `Data/Migrations/NNNN_snake_name.sql` |
 | Styles | `wwwroot/css/v2/app/NN-name.css` (public) or `wwwroot/css/v2/admin/` (admin), joined into `app.css` and `admin.css` in file-name order by the build |

@@ -384,7 +384,8 @@
 
   /* Arabic has no letter-spacing: tracking breaks the joins between letters. */
   :lang(ar) :is(h1, h2, h3, h4),
-  :lang(ar) body {
+  :lang(ar) body,
+  :lang(ar) :is(.k-brand, .k-page-title, .k-cal__title, .k-home-title, .k-home-hero-title, .k-sg-panel-title, .k-sg-type-display) {
     letter-spacing: 0;
   }
 
