@@ -1,89 +1,82 @@
-@using System.Globalization
+@using Kingshot_Utils.Admin
 @using Kingshot_Utils.Features.AdminSite
-@using Kingshot_Utils.Features.Input
 @using Kingshot_Utils.MightPulse
 @using Kingshot_Utils.Models
 @model AdminPageModel
 @{
-    ViewData["Title"] = L["Admin.Title"].Value;
+    ViewData["Title"] = L["Admin.Tab.Controls"].Value;
     var settings = Model.Settings;
     ViewData[AdminHeadStatus.ViewDataKey] = new AdminHeadStatus(
         L["Admin.Header.CachedOnly", L[settings.CachedOnlyMode ? "Admin.Controls.On" : "Admin.Controls.Off"].Value!].Value!,
         settings.CachedOnlyMode ? "warn" : "info"
     );
+    if (Model.Done is { } done)
+        ViewData[AdminShellKeys.Done] = (done, done == "backup-busy" ? "Admin.Controls.BackupBusy" : $"Admin.Done.{done}");
 }
 
-<div class="admin">
-<partial name="_AdminNav" model='"controls"' />
-@if (Model.Done is { } done)
-{
-    <partial name="_AdminFlash" model='(done, done == "backup-busy" ? "Admin.Controls.BackupBusy" : $"Admin.Done.{done}")' />
-}
-<div class="admin-panes kc-site">
-    <section class="kc-panel kc-stack" aria-labelledby="controls-api">
-        <header class="kc-panel-head">
-            <h2 class="kc-panel-title" id="controls-api">@L["Admin.Controls.ApiCard"]</h2>
-        </header>
+<div class="k-adm-stack">
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Admin.Tab.Controls"].Value)' />
 
-        <div class="kc-site-row">
-            <div class="kc-site-row-text">
-                <h3 class="kc-site-row-title">@L["Admin.Controls.CachedOnlyTitle"]
-                    <span class="kc-chip @(settings.CachedOnlyMode ? "kc-chip--ember" : "kc-chip--info")" data-cached-only="@(settings.CachedOnlyMode ? "on" : "off")">@L[settings.CachedOnlyMode ? "Admin.Controls.On" : "Admin.Controls.Off"]</span>
+    <k-card aria-labelledby="controls-api" role="region">
+        <div class="k-adm-card-head"><h2 class="k-adm-card-title" id="controls-api">@L["Admin.Controls.ApiCard"]</h2></div>
+
+        <div class="k-adm-row">
+            <div class="k-adm-row-text">
+                <h3 class="k-adm-row-title">@L["Admin.Controls.CachedOnlyTitle"]
+                    <span class="k-badge @(settings.CachedOnlyMode ? "k-badge--warn" : "k-badge--info")" data-cached-only="@(settings.CachedOnlyMode ? "on" : "off")">@L[settings.CachedOnlyMode ? "Admin.Controls.On" : "Admin.Controls.Off"]</span>
                 </h3>
-                <p class="kc-small">@L["Admin.Controls.CachedOnlyHelp"]</p>
+                <p>@L["Admin.Controls.CachedOnlyHelp"]</p>
             </div>
             <form method="post" action="/admin/cached-only">
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="enabled" value="@(settings.CachedOnlyMode ? "false" : "true")" />
-                <button type="submit" kc-button="@(settings.CachedOnlyMode ? "secondary" : "primary")">@L[settings.CachedOnlyMode ? "Admin.Controls.TurnOff" : "Admin.Controls.TurnOn"]</button>
+                <k-button type="submit" kind="@(settings.CachedOnlyMode ? "glass" : "filled")">@L[settings.CachedOnlyMode ? "Admin.Controls.TurnOff" : "Admin.Controls.TurnOn"]</k-button>
             </form>
         </div>
 
-        <div class="kc-site-row">
-            <div class="kc-site-row-text">
-                <h3 class="kc-site-row-title">@L["Admin.Controls.TestTitle"]</h3>
-                <p class="kc-small">@L["Admin.Controls.TestHelp"]</p>
+        <div class="k-adm-row">
+            <div class="k-adm-row-text">
+                <h3 class="k-adm-row-title">@L["Admin.Controls.TestTitle"]</h3>
+                <p>@L["Admin.Controls.TestHelp"]</p>
                 @if (Model.Connection is { } conn)
                 {
-                    var tone = conn == MightPulseStatus.Ok ? "info" : conn == MightPulseStatus.Unauthorized ? "error" : "warn";
+                    var kind = conn == MightPulseStatus.Ok ? "success" : conn == MightPulseStatus.Unauthorized ? "error" : "warn";
                     var textKey = conn switch
                     {
                         MightPulseStatus.Ok => "Admin.Connection.Ok",
                         MightPulseStatus.Unauthorized => "Admin.Connection.Unauthorized",
                         _ => "Admin.Connection.Unavailable",
                     };
-                    <div class="notice notice--@tone" role="status" data-connection="@conn">
-                        <span class="notice-swatch" aria-hidden="true"></span>
-                        <p class="notice-text">@L[textKey]</p>
+                    <div data-connection="@conn">
+                        <partial name="K/_Notice" model='new KNoticeVm(kind, L[textKey].Value, null)' />
                     </div>
                 }
             </div>
             <form method="post" action="/admin/test-connection">
                 @Html.AntiForgeryToken()
-                <button type="submit" kc-button="secondary">@L["Admin.Controls.TestRun"]</button>
+                <k-button type="submit" kind="glass">@L["Admin.Controls.TestRun"]</k-button>
             </form>
         </div>
 
-        <div class="kc-site-row">
-            <div class="kc-site-row-text">
-                <h3 class="kc-site-row-title">@L["Admin.Controls.CacheTitle"]</h3>
-                <p class="kc-small">@L["Admin.Controls.CacheHelp"]</p>
+        <div class="k-adm-row">
+            <div class="k-adm-row-text">
+                <h3 class="k-adm-row-title">@L["Admin.Controls.CacheTitle"]</h3>
+                <p>@L["Admin.Controls.CacheHelp"]</p>
             </div>
             <form method="post" action="/admin/cache/clear">
                 @Html.AntiForgeryToken()
-                <button type="submit" kc-button="secondary">@L["Admin.Controls.CacheClear"]</button>
+                <k-button type="submit" kind="glass">@L["Admin.Controls.CacheClear"]</k-button>
             </form>
         </div>
-    </section>
+    </k-card>
 
-    <section class="kc-panel kc-stack" aria-labelledby="controls-backup">
-        <div class="kc-site-row">
-            <div class="kc-site-row-text">
-                <h2 class="kc-site-row-title" id="controls-backup">@L["Admin.Controls.BackupTitle"]</h2>
-                <p class="kc-small">@L["Admin.Controls.BackupHelp"]</p>
+    <k-card aria-labelledby="controls-backup" role="region">
+        <div class="k-adm-row">
+            <div class="k-adm-row-text">
+                <h2 class="k-adm-row-title" id="controls-backup">@L["Admin.Controls.BackupTitle"]</h2>
+                <p>@L["Admin.Controls.BackupHelp"]</p>
             </div>
-            <a kc-button="secondary" href="/admin/backup" download>@L["Admin.Controls.BackupDownload"]</a>
+            <k-button kind="glass" href="/admin/backup" download>@L["Admin.Controls.BackupDownload"]</k-button>
         </div>
-    </section>
-</div>
+    </k-card>
 </div>

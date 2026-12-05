@@ -20,8 +20,6 @@ public class SiteCssClassUsageTests
     [
         // AllianceColour.CssClass(index): $"ally-c{n}", n in 1..AllianceColour.Count.
         (@"ally-c\d+", "ally-c{", "AllianceColour.CssClass"),
-        // _OverviewTile.cshtml: admin-item--@level, an AttentionLevel (Bad, Warn, Ok, Off, Unknown).
-        (@"admin-item--\w+", "admin-item--@", "AttentionLevel"),
         // _AdminNav.cshtml: admin-status-chip--@status.Tone ("ok", "warn", "bad", "info" from the admin pages).
         (@"admin-status-chip--\w+", "admin-status-chip--@", "AdminHeadStatus.Tone"),
         // _Avatar.cshtml: avatar--@Model.Size ("sm" or "lg").
@@ -30,8 +28,6 @@ public class SiteCssClassUsageTests
         (@"chip--\w+", "chip--{kind}", "ChronicleKind"),
         // _WarRoomKvk.cshtml: kc-day--@status and kc-day--@outcome (KvkDayStatus, KvkDayOutcome in lower case).
         (@"kc-day--\w+", "kc-day--@", "KvkDayStatus and KvkDayOutcome"),
-        // _JobsPanel.cshtml: kc-job-state--@state, a JobDisplay.
-        (@"kc-job-state--\w+", "kc-job-state--@", "JobDisplay"),
         // _AllianceTools.cshtml: kc-tile--@tile.Tone (gold, ember, sage, crimson, violet, teal).
         (@"kc-tile--\w+", "kc-tile--@", "the home tool tiles"),
         // _IntelFeed.cshtml: kc-feed-icon--@tone, a FeedTone in lower case (win, enemy, info, ember, ...).

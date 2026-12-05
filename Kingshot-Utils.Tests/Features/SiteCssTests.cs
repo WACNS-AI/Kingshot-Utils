@@ -337,7 +337,7 @@ public class SiteCssTests
         string[] areas =
         [
             "20-kc-lists.css", "20-kc-admin-shell.css", "20-kc-events.css", "20-kc-home.css",
-            "20-kc-scout.css", "20-kc-account-system.css", "20-kc-job-status.css", "20-admin-community.css", "20-admin-site.css",
+            "20-kc-scout.css", "20-kc-account-system.css", "20-admin-community.css", "20-admin-site.css",
             "80-utilities.css",
             "90-overrides.css",
         ];
@@ -425,15 +425,13 @@ public class SiteCssTests
     public void Fill_bars_are_not_pale_blue()
     {
         var css = SiteCss;
-        foreach (var selector in new[] { ".fill-bar", ".col-chart-bar", ".rank-bar" })
+        foreach (var selector in new[] { ".fill-bar", ".col-chart-bar" })
         {
             var body = RuleBody(css, selector);
             Assert.Contains("var(--ks-gold)", body);
             Assert.DoesNotContain("--ks-info", body);
             Assert.DoesNotContain("--ks-series-1", body);
         }
-        Assert.Contains("var(--ks-ember)", RuleBody(css, ".fill--high .fill-bar"));
-        Assert.Contains("var(--ks-enemy)", RuleBody(css, ".fill--full .fill-bar"));
     }
 
     [Fact]

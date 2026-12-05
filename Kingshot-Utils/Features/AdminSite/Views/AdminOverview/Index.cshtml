@@ -1,39 +1,42 @@
+@using Kingshot_Utils.Admin
 @using Kingshot_Utils.Features.AdminSite
 @model AdminOverview
 @{
-    ViewData["Title"] = L["Admin.Title"].Value;
+    ViewData["Title"] = L["Admin.Tab.Overview"].Value;
     var clearCount = Model.Clear.Count;
+    if (ViewData["JobDone"] is string jobDone)
+        ViewData[AdminShellKeys.Done] = (jobDone, $"Admin.Jobs.Done.{jobDone}");
+
+    Func<object?, IHtmlContent> clearBody =
+        @<ul class="k-adm-board" data-overview="clear">
+            @foreach (var item in Model.Clear)
+            {
+                <partial name="_OverviewTile" model="item" />
+            }
+        </ul>;
 }
 
-<div class="admin">
-<partial name="_AdminNav" model='"overview"' />
-@if (ViewData["JobDone"] is string jobDone)
-{
-    <partial name="_AdminFlash" model='(jobDone, $"Admin.Jobs.Done.{jobDone}")' />
-}
+<div class="k-adm-stack">
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Admin.Tab.Overview"].Value, L["Admin.Overview.Lede"].Value)' />
 
-<div class="admin-panes kc-site">
     @if (ViewData["ClaimPrompt"] is true)
     {
-        <div class="notice notice--warn admin-flash" role="status" data-claim-prompt>
-            <span class="notice-swatch" aria-hidden="true"></span>
-            <p class="notice-text">@L["Admin.Claim.Prompt"] <a href="/admin/claim">@L["Admin.Claim.Title"]</a></p>
+        <div data-claim-prompt>
+            <partial name="K/_Notice" model='new KNoticeVm("warn", L["Admin.Claim.Prompt"].Value, "/admin/claim", L["Admin.Claim.Title"].Value)' />
         </div>
     }
 
-    <p class="kc-panel-lede">@L["Admin.Overview.Lede"]</p>
-
     @if (Model.Attention.Count == 0)
     {
-        <div class="kc-panel" data-overview-empty>
-            <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["Admin.Overview.Nothing"].Value) { Icon = EmptyIcon.Inbox }' />
-        </div>
+        <k-card data-overview-empty>
+            <partial name="K/_Empty" model='new KEmptyVm(L["Admin.Overview.Nothing"].Value, null, null, null)' />
+        </k-card>
     }
     else
     {
         <section aria-labelledby="overview-needs">
-            <h2 class="kc-section-title" id="overview-needs">@L["Admin.Overview.NeedsHeading"]</h2>
-            <ul class="admin-board" data-overview="attention">
+            <h2 class="k-adm-section-title" id="overview-needs">@L["Admin.Overview.NeedsHeading"]</h2>
+            <ul class="k-adm-board" data-overview="attention">
                 @foreach (var item in Model.Attention)
                 {
                     <partial name="_OverviewTile" model="item" />
@@ -42,23 +45,12 @@
         </section>
     }
 
-    <details class="kc-panel kc-fold">
-        <partial name="_AdminFold" model='(L["Admin.Overview.ClearHeading"].Value, clearCount.ToString(System.Globalization.CultureInfo.InvariantCulture))' />
-        <div class="kc-fold-body">
-            <ul class="admin-board" data-overview="clear">
-                @foreach (var item in Model.Clear)
-                {
-                    <partial name="_OverviewTile" model="item" />
-                }
-            </ul>
-        </div>
-    </details>
+    <partial name="K/_Fold" model='new KFoldVm("overview-clear", L["Admin.Overview.ClearHeading"].Value, false, clearBody(null), clearCount.ToString(System.Globalization.CultureInfo.InvariantCulture), null, 2)' />
 
     @if (Model.Jobs is { } jobs)
     {
         <partial name="_JobsPanel" model="jobs" />
     }
 
-    <p class="kc-small"><a href="/admin/status">@L["Admin.Overview.SiteStatus"]</a></p>
-</div>
+    <p class="k-adm-small"><a href="/admin/status">@L["Admin.Overview.SiteStatus"]</a></p>
 </div>

@@ -17,14 +17,16 @@
     var summary = string.Format(L[Model.SummaryKey].Value, args);
 }
 <li>
-    <a class="admin-item admin-item--@level" href="@Model.Href" data-overview-item="@Model.Id" data-level="@level">
-        <span class="admin-item-title">@L[titleKey]</span>
+    <a class="k-adm-tile k-adm-tile--@level" href="@Model.Href" data-overview-item="@Model.Id" data-level="@level">
+        <span class="k-adm-tile-title">@L[titleKey]</span>
         @if (Model.Count is { } count)
         {
-            <span class="admin-item-count num" dir="ltr">@count</span>
+            <span class="k-adm-tile-count k-num" dir="ltr">@count</span>
         }
-        <span class="admin-item-summary">@summary</span>
-        <span class="admin-item-chip kc-chip @(level switch { "Bad" => "kc-chip--enemy", "Warn" => "kc-chip--ember", "Ok" => "kc-chip--win", "Off" => "kc-chip--mute", _ => "kc-chip--info" })">@L[$"Admin.Overview.Level.{level}"]</span>
-        <span class="admin-item-go">@L["Admin.Overview.Open"]</span>
+        <span class="k-adm-tile-summary">@summary</span>
+        <span class="k-adm-tile-foot">
+            <span class="k-badge @(level switch { "Bad" => "k-badge--loss", "Warn" => "k-badge--warn", "Ok" => "k-badge--win", "Off" => "", _ => "k-badge--info" })">@L[$"Admin.Overview.Level.{level}"]</span>
+            <span>@L["Admin.Overview.Open"]</span>
+        </span>
     </a>
 </li>

@@ -94,11 +94,11 @@ public class AdminOverviewPageTests
 
         var claims = Tile(html, "claims");
         Assert.Contains("data-level=\"Warn\"", claims);
-        Assert.Contains("class=\"admin-item-count num\" dir=\"ltr\">1</span>", claims);
+        Assert.Contains("class=\"k-adm-tile-count k-num\" dir=\"ltr\">1</span>", claims);
         Assert.Contains("href=\"/admin/claims\"", claims);
 
         var codes = Tile(html, "codes");
-        Assert.Contains("class=\"admin-item-count num\" dir=\"ltr\">2</span>", codes);
+        Assert.Contains("class=\"k-adm-tile-count k-num\" dir=\"ltr\">2</span>", codes);
         Assert.Contains("href=\"/admin/gift-codes\"", codes);
     }
 

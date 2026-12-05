@@ -2939,111 +2939,6 @@ th[aria-sort="descending"] .kc-sort-up {
   list-style: none;
 }
 
-/* A form of fields in a grid: one column on a phone, two from 768px. A field that needs the whole row takes .kc-span-all.
-   Each field spans four rows of the grid (label, control, error, hint) through a subgrid, so the controls of one row line up
-   even when a label wraps to two lines; rows nobody fills take no height. */
-.kc-form-grid {
-  display: grid;
-  column-gap: var(--ks-space-3);
-  row-gap: 0;
-  min-inline-size: 0;
-}
-
-.kc-form-grid > * {
-  min-inline-size: 0;
-  margin-block-end: var(--ks-space-3);
-}
-
-.kc-form-grid > .kc-span-all {
-  grid-column: 1 / -1;
-}
-
-@media (min-width: 768px) {
-  .kc-form-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-.kc-form-grid > .kc-field {
-  align-content: start;
-  row-gap: 0;
-}
-
-.kc-form-grid > .kc-field > * + * {
-  margin-block-start: 6px;
-}
-
-@supports (grid-template-rows: subgrid) {
-  .kc-form-grid > .kc-field {
-    grid-row: span 4;
-    grid-template-rows: subgrid;
-  }
-}
-
-/* Without subgrid the label row reserves two lines, so a wrapped label does not push its control out of line. */
-@supports not (grid-template-rows: subgrid) {
-  .kc-form-grid > .kc-field > .kc-field-label {
-    min-block-size: 2lh;
-  }
-}
-
-.kc-inline-form .kc-field {
-  margin-block-end: 0;
-}
-
-/* One field and its button on a row (a rename, a select and Save); the button sits level with the control, not the label. */
-.kc-inline-form {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  gap: var(--ks-space-2) var(--ks-space-3);
-  max-inline-size: 36rem;
-  margin: 0;
-}
-
-/* A record on the page (an account, a key): a raised card inside a panel. */
-.kc-items {
-  display: grid;
-  gap: var(--ks-space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.kc-item {
-  display: grid;
-  gap: var(--ks-space-3);
-  min-inline-size: 0;
-  padding: var(--ks-space-3);
-  border: 1px solid var(--ks-line);
-  border-radius: var(--ks-radius);
-  background: var(--ks-panel-raised);
-}
-
-.kc-item-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--ks-space-2) var(--ks-space-3);
-  min-inline-size: 0;
-}
-
-.kc-item-name {
-  overflow-wrap: anywhere;
-  font-weight: 600;
-}
-
-.kc-item-tags {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: var(--ks-space-1) var(--ks-space-2);
-}
-
-/* A fold inside a record sits on the panel colour so it reads as a step down from the card. */
-.kc-item .kc-fold {
-  background: var(--ks-panel);
-}
-
 /* A stat's "of the limit" part, in the same line as the number. */
 .kc-stat-value small {
   color: var(--ks-text-mute);
@@ -3117,10 +3012,6 @@ th[aria-sort="descending"] .kc-sort-up {
 .fill:dir(rtl) .fill-bar {
   animation-name: ks-stitch-in-rtl;
 }
-
-.fill--high .fill-bar { background: var(--ks-ember); }
-
-.fill--full .fill-bar { background: var(--ks-enemy); }
 
 .fill-caption {
   display: flex;
@@ -3522,54 +3413,6 @@ a.chip::after {
   font-variant-numeric: tabular-nums;
 }
 
-.rank-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
-  gap: 12px;
-  margin-block-end: 16px;
-}
-
-.rank-rows {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.rank-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 2px 10px;
-  font-size: var(--ks-text-xs);
-}
-
-.rank-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.rank-figure {
-  color: var(--ks-text);
-  font-variant-numeric: tabular-nums;
-}
-
-.rank-track {
-  grid-column: 1 / -1;
-  display: block;
-  block-size: 6px;
-  border-radius: 3px;
-  background: var(--ks-line);
-}
-
-.rank-bar {
-  display: block;
-  block-size: 100%;
-  min-inline-size: 2px;
-  border-radius: 3px;
-  background: var(--ks-gold);
-}
 }
 @layer components {
 /* --- kc components --- */
@@ -4209,26 +4052,6 @@ summary.kc-btn::-webkit-details-marker {
 }
 }
 @layer pages {
-/* What is left of the old owner data pages (the key health and status lines still used by the old key partials). The v2 data
-   pages style themselves in css/v2/admin/20-admindata.css. */
-
-/* A key's health: breaker and quota lines in the facts grid, with the breaker chip first. */
-.kc-data-health {
-  display: grid;
-  gap: var(--ks-space-2);
-  min-inline-size: 0;
-}
-
-/* The key-count, deadline or per-kind lines of a status block. */
-.kc-data-line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--ks-space-1) var(--ks-space-2);
-  margin: 0;
-}
-}
-@layer pages {
 /* Lists, the pager, folds and page weight */
 
 /* A sorted column's header reads in the body colour. It stays a page rule: it must win over the table component's header colour. */
@@ -4678,115 +4501,6 @@ details[open] > .kc-fold-body {
 .admin-status-chip--bad { --status-tone: var(--ks-enemy-text); }
 .admin-status-chip--info { --status-tone: var(--ks-info); }
 
-/* Overview board: one tile per item that needs attention, toned by its level. */
-.admin-board {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
-  gap: 12px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.admin-board > li {
-  min-inline-size: 0;
-}
-
-.admin-item {
-  --item-tone: var(--ks-info);
-  --item-text: var(--ks-text);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    "title count"
-    "summary summary"
-    "chip go";
-  align-items: center;
-  gap: 6px 12px;
-  min-block-size: 44px;
-  padding: 12px 14px;
-  /* The state already shows in the count and the chip; the card's whole hairline takes a faint tint of it. */
-  border: 1px solid color-mix(in srgb, var(--item-tone) 35%, var(--ks-line));
-  border-radius: var(--ks-radius);
-  background: var(--ks-panel);
-  color: var(--ks-text);
-  text-decoration: none;
-  transition: border-color 160ms var(--ks-ease-out), transform 120ms var(--ks-ease-out);
-}
-
-.admin-item:hover {
-  border-color: var(--ks-gold);
-}
-
-.admin-item:active {
-  transform: translateY(1px);
-}
-
-.admin-item:focus-visible {
-  outline: 2px solid var(--ks-focus);
-  outline-offset: 2px;
-}
-
-.admin-item--Bad { --item-tone: var(--ks-enemy); --item-text: var(--ks-enemy-text); }
-.admin-item--Warn { --item-tone: var(--ks-ember); --item-text: var(--ks-ember); }
-.admin-item--Ok { --item-tone: var(--ks-win); --item-text: var(--ks-win); }
-.admin-item--Off { --item-tone: var(--ks-text-faint); --item-text: var(--ks-text-mute); }
-.admin-item--Unknown { --item-tone: var(--ks-info); --item-text: var(--ks-info); }
-
-.admin-item-title {
-  grid-area: title;
-  min-inline-size: 0;
-  overflow-wrap: anywhere;
-  font-weight: 600;
-}
-
-.admin-item-count {
-  grid-area: count;
-  justify-self: end;
-  color: var(--item-text);
-  font-family: var(--ks-font-mono);
-  font-size: 1.5rem;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-}
-
-.admin-item-summary {
-  grid-area: summary;
-  color: var(--ks-text-mute);
-  font-size: var(--ks-text-xs);
-}
-
-.admin-item-chip {
-  grid-area: chip;
-  justify-self: start;
-  --chip-tone: var(--item-tone);
-  color: var(--item-text);
-}
-
-.admin-item-go {
-  grid-area: go;
-  justify-self: end;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--ks-text-faint);
-  font-size: var(--ks-text-xs);
-}
-
-.admin-item-go::after {
-  content: "\2192";
-  display: inline-block;
-}
-
-[dir="rtl"] .admin-item-go::after,
-:lang(ar) .admin-item-go::after {
-  transform: scaleX(-1);
-}
-
-.admin-item:hover .admin-item-go {
-  color: var(--ks-gold);
-}
-
 /* Action bar: the page's save and cancel, kept in reach. Above the phone tab bar; 12px from the edge once the tab bar is hidden (1024px). */
 .admin-actionbar {
   position: sticky;
@@ -4815,12 +4529,6 @@ details[open] > .kc-fold-body {
 }
 
 /* Sign-in and claim: the gold panel is the card, so the section drops its own frame. */
-.signin:has(> .signin-panel) {
-  padding: 0;
-  border: 0;
-  background: none;
-}
-
 .signin .kc-btn {
   inline-size: 100%;
   margin-block-start: 16px;
@@ -6254,13 +5962,6 @@ main[aria-busy="true"] .sc-stats::before {
   margin-block-end: 16px;
 }
 
-.signin-alt { margin-block: 24px 0; font-size: var(--ks-text-xs); }
-
-.signin-alt a { display: inline-flex; align-items: center; min-block-size: 44px; }
-
-.signin-intro { margin-block: 0 16px; color: var(--ks-text-mute); max-inline-size: 65ch; }
-
-
 
 /* A panel that stacks its own parts: the stack's gap spaces the head, so the head brings no margin of its own */
 .kc-panel.kc-stack > .kc-panel-head {
@@ -6291,27 +5992,6 @@ main[aria-busy="true"] .sc-stats::before {
 .kc-lineup-name {
   font-weight: 600;
 }
-}
-@layer pages {
-/* The job status panel */
-.kc-jobs { margin-block: 16px; }
-.kc-job-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
-.kc-job { display: grid; gap: 8px; padding: 12px 14px; border: 1px solid var(--ks-line); border-radius: var(--ks-radius); background: var(--ks-panel); }
-.kc-job-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
-.kc-job-name { font-weight: 600; }
-.kc-job-state { --job-tone: var(--ks-info); color: var(--job-tone); border-color: color-mix(in srgb, var(--job-tone) 45%, transparent); background: color-mix(in srgb, var(--job-tone) 14%, transparent); }
-.kc-job-state--Idle { --job-tone: var(--ks-win); }
-.kc-job-state--Paused { --job-tone: var(--ks-ember); }
-.kc-job-state--Off,
-.kc-job-state--NotRun { --job-tone: var(--ks-text-mute); }
-.kc-job-state--Failed,
-.kc-job-state--Stalled { --job-tone: var(--ks-enemy-text); }
-.kc-job-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 8px 16px; margin: 0; }
-.kc-job-facts dt { color: var(--ks-text-mute); font-size: var(--ks-text-xs); font-weight: 400; }
-.kc-job-facts dd { margin: 0; overflow-wrap: anywhere; }
-.kc-job-error-text { margin: 0; color: var(--ks-text-mute); font-size: var(--ks-text-xs); overflow-wrap: anywhere; white-space: pre-wrap; }
-.kc-job-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
-.kc-jobs-unknown { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
 }
 @layer pages {
 /* The owner's community and gift-code pages (events, event types, Bear Hunt, gift codes, redeem): only what belongs to these
@@ -6519,166 +6199,11 @@ main[aria-busy="true"] .sc-stats::before {
 }
 }
 @layer pages {
-/* The owner's site and security pages (overview, status, settings, controls, password, traffic, blocking, audit, errors, logs,
-   trace, site log, sign-in): only what belongs to these pages. The neutral layout helpers (stack, lede, actions, facts, form
-   grid, filters, chip list, items) are in 04-components.css. */
+/* The owner's site and security pages now use the v2 admin styles; only the shared stack reset stays here. */
 
-.kc-site {
-  --kc-site-reach: 44px; /* the touch target of a link that is only a chip or a line of text */
-}
-
-/* In a stack on the community and the site pages a child brings no margin of its own: the stack's gap spaces it. */
-.kc-community .kc-stack > *,
-.kc-site .kc-stack > * {
+/* In a stack on the community pages a child brings no margin of its own: the stack's gap spaces it. */
+.kc-community .kc-stack > * {
   margin-block: 0;
-}
-
-/* A fold inside a panel is a step down from it, not a second panel of the same colour. */
-.kc-site .kc-panel .kc-panel {
-  background: var(--ks-panel-raised);
-}
-
-/* A line under another line in a table cell or a list (a path under a time, a count under an outcome) */
-.kc-site-sub {
-  display: block;
-  margin-block-start: 2px;
-  overflow-wrap: anywhere;
-}
-
-/* A setting: its name and what it does on one side, its button on the other; the next setting sits under a hairline. */
-.kc-site-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--ks-space-3);
-}
-
-.kc-site-row + .kc-site-row {
-  padding-block-start: var(--ks-space-3);
-  border-block-start: 1px solid var(--ks-line);
-}
-
-.kc-site-row-text {
-  flex: 1 1 18rem;
-  min-inline-size: 0;
-}
-
-.kc-site-row-text > p {
-  margin: 0;
-}
-
-.kc-site-row-title {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--ks-space-1) var(--ks-space-2);
-  margin: 0 0 var(--ks-space-1);
-  font-size: var(--ks-text-md);
-  font-weight: 600;
-  line-height: 1.3;
-  color: var(--ks-text);
-}
-
-.kc-site-row .notice {
-  margin-block-start: var(--ks-space-2);
-}
-
-/* Status: the quota meters and the tier sit in facts; a meter is as wide as the facts' value column allows. */
-.kc-site-facts .fill {
-  max-inline-size: 28rem;
-}
-
-.kc-site-facts .fill-caption {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ks-space-1) var(--ks-space-3);
-  margin: var(--ks-space-1) 0 0;
-}
-
-/* A key's name and its masked tail in a fold head */
-.kc-site-key {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--ks-space-1) var(--ks-space-3);
-  min-inline-size: 0;
-}
-
-/* Chips that link to a filter, in a row; each is a full touch target. */
-.kc-site-last24 {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--ks-space-2);
-}
-
-.kc-site-last24 a.kc-chip {
-  min-block-size: var(--kc-site-reach);
-  text-decoration: none;
-}
-
-/* The request log: long paths, referers and user agents wrap inside their cell instead of widening the table. */
-.kc-site-path,
-.kc-site-details {
-  overflow-wrap: anywhere;
-}
-
-.kc-site-details {
-  max-inline-size: 26rem;
-}
-
-.kc-site-ua,
-.kc-site-trace {
-  margin-block-start: var(--ks-space-1);
-  font-size: var(--ks-text-xs);
-}
-
-.kc-site-ua > summary,
-.kc-site-trace > summary {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: var(--kc-site-reach);
-  color: var(--ks-gold-bright);
-  cursor: pointer;
-}
-
-.kc-site-ua > span {
-  display: block;
-  color: var(--ks-text-mute);
-  overflow-wrap: anywhere;
-}
-
-/* A stack trace, headers or a body sample */
-.kc-site-pre {
-  max-block-size: 28rem;
-  margin: 0;
-  padding: var(--ks-space-3);
-  overflow: auto;
-  border: 1px solid var(--ks-line);
-  border-radius: var(--ks-radius);
-  background: var(--ks-panel-raised);
-  color: var(--ks-text);
-  font-size: var(--ks-text-xs);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-/* Traffic: the chart and its table view */
-.kc-site-chart {
-  display: grid;
-  gap: var(--ks-space-3);
-  min-inline-size: 0;
-}
-
-.kc-site-chart > h3 {
-  margin: 0;
-}
-
-@media (max-width: 639.98px) {
-  .kc-site .kc-table td > .kc-actions {
-    justify-content: flex-end;
-  }
 }
 }
 @layer overrides {
@@ -6720,15 +6245,10 @@ main[aria-busy="true"] .sc-stats::before {
     animation: none;
   }
 
-  .admin-item,
   .admin-cat,
   .admin-sub,
   .admin-sheet .summary-chevron {
     transition: none;
-  }
-
-  .admin-item:active {
-    transform: none;
   }
 
   #war-room,
@@ -6768,7 +6288,6 @@ main[aria-busy="true"] .sc-stats::before {
    and tabular figures. Only Latin codes (gift codes) stay mono. */
 :lang(ar) .kingdom-chip,
 :lang(ar) .kc-count-value,
-:lang(ar) .admin-item-count,
 :lang(ar) .kc-split-totals,
 :lang(ar) .kc-day,
 :lang(ar) .kc-pager-link,

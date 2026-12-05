@@ -19,7 +19,7 @@ public sealed class AdminShellFixture : IDisposable
 public class AdminShellTests : IClassFixture<AdminShellFixture>
 {
     private const string ArabicCookie = "c%3Dar%7Cuic%3Dar";
-    private static readonly Regex DetailsKcFold = new("<details class=\"[^\"]*kc-fold");
+    private static readonly Regex DetailsKcFold = new("<details class=\"k-fold\"");
 
     private readonly AdminShellFixture _fixture;
 
@@ -42,9 +42,6 @@ public class AdminShellTests : IClassFixture<AdminShellFixture>
         return html[start..(end + close.Length)];
     }
 
-    private static string Rail(string html) => Between(html, "<nav class=\"admin-rail\"", "</nav>");
-
-    private static string Header(string html) => Between(html, "<header class=\"admin-top\">", "</header>");
 
     [Theory]
     [MemberData(nameof(OwnerPages))]
@@ -57,10 +54,14 @@ public class AdminShellTests : IClassFixture<AdminShellFixture>
 
         Assert.Equal(System.Net.HttpStatusCode.OK, res.StatusCode);
         // Pages already on the v2 owner shell (_AdminLayout) carry its k-adm frame; the rest still carry the old chrome.
-        if (html.Contains("class=\"k-body k-adm\""))
+        if (html.Contains("class=\"k-body k-adm\"", StringComparison.Ordinal))
         {
             Assert.Contains("class=\"k-adm-frame", html);
-            Assert.Contains("class=\"k-adm-top\"", html);
+            Assert.Contains("<header class=\"k-adm-top\">", html);
+            Assert.Contains("class=\"k-adm-side\"", html);
+            Assert.Contains("class=\"k-adm-nav\"", html);
+            Assert.Contains("<main id=\"main\" class=\"k-adm-main", html);
+            Assert.Contains("data-admin-where", html);
             return;
         }
 
@@ -71,20 +72,40 @@ public class AdminShellTests : IClassFixture<AdminShellFixture>
         Assert.Contains("data-admin-title", html);
     }
 
+    public static TheoryData<string> V2OwnerPages() =>
+        new()
+        {
+            "/admin", "/admin/status", "/admin/settings", "/admin/controls", "/admin/password", "/admin/traffic",
+            "/admin/blocking", "/admin/audit", "/admin/errors", "/admin/logs", "/admin/site-log",
+        };
+
+    [Theory]
+    [MemberData(nameof(V2OwnerPages))]
+    public async Task The_site_and_security_pages_sit_in_the_v2_shell(string href)
+    {
+        var owner = await AdminSession.SignedInAsync(_fixture.Factory);
+
+        var html = await (await owner.GetAsync(href)).Content.ReadAsStringAsync();
+
+        Assert.Contains("class=\"k-body k-adm\"", html);
+        Assert.Contains("class=\"k-adm-frame", html);
+        Assert.Contains("<header class=\"k-adm-top\">", html);
+        Assert.Contains("class=\"k-adm-nav\"", html);
+        Assert.DoesNotContain("class=\"admin-rail\"", html);
+    }
+
     [Fact]
     public async Task Current_category_expands_its_pages()
     {
         var owner = await AdminSession.SignedInAsync(_fixture.Factory);
 
         var html = await (await owner.GetAsync("/admin/usage")).Content.ReadAsStringAsync();
-        var rail = Rail(html);
+        var side = Between(html, "<aside class=\"k-adm-side\">", "</aside>");
 
-        Assert.Contains("data-admin-cat=\"datasources\" aria-current=true", rail);
-        Assert.Contains("href=\"/admin/usage\" aria-current=page", rail);
-        // The members category shows only its own link (which points at its first page) in the rail, not its other pages.
-        Assert.Single(Regex.Matches(rail, "href=\"/admin/users\""));
-        Assert.DoesNotContain("href=\"/admin/claims\"", rail);
-        Assert.DoesNotContain("href=\"/admin/plans\"", rail);
+        // The current area is open and names its page; the members area is closed, so its other pages are not in the way.
+        Assert.Matches("data-admin-cat=\"datasources\"[^>]* open", side);
+        Assert.Matches("href=\"/admin/usage\"[^>]*aria-current=\"page\"", side);
+        Assert.DoesNotMatch("data-admin-cat=\"members\"[^>]* open", side);
     }
 
     [Fact]
@@ -116,21 +137,21 @@ public class AdminShellTests : IClassFixture<AdminShellFixture>
         var owner = await AdminSession.SignedInAsync(_fixture.Factory);
 
         var html = await (await owner.GetAsync("/admin/usage")).Content.ReadAsStringAsync();
-        var header = Header(html);
+        var header = Between(html, "<header class=\"k-adm-top\">", "</header>");
 
         Assert.Single(Regex.Matches(html, "action=\"/admin/logout\""));
         Assert.Single(Regex.Matches(header, "action=\"/admin/logout\""));
     }
 
     [Fact]
-    public async Task Settings_folds_use_the_kc_fold_markup()
+    public async Task Settings_folds_use_the_k_fold_markup()
     {
         var owner = await AdminSession.SignedInAsync(_fixture.Factory);
 
         var html = await (await owner.GetAsync("/admin/settings")).Content.ReadAsStringAsync();
 
-        Assert.True(DetailsKcFold.Matches(html).Count >= 5, "settings folds should carry kc-fold");
-        Assert.DoesNotMatch("<details class=\"admin-fold\"", html);
+        Assert.True(DetailsKcFold.Matches(html).Count >= 5, "settings folds should carry k-fold");
+        Assert.DoesNotMatch("<details[^>]*class=\"[^\"]*kc-fold", html);
     }
 
     [Fact]
@@ -179,7 +200,7 @@ public class AdminShellTests : IClassFixture<AdminShellFixture>
         var owner = await AdminSession.SignedInAsync(f);
 
         var html = await (await owner.GetAsync(url)).Content.ReadAsStringAsync();
-        var bar = Between(html, "<div class=\"admin-actionbar\">", "</div>");
+        var bar = Between(html, "<div class=\"k-adm-actionbar\">", "</div>");
 
         Assert.Contains("type=\"submit\"", bar);
     }
@@ -191,7 +212,7 @@ public class AdminShellTests : IClassFixture<AdminShellFixture>
 
         var html = await (await new AdminSession(f).GetAsync("/admin/login")).Content.ReadAsStringAsync();
 
-        Assert.Contains("kc-panel", html);
+        Assert.Contains("k-adm-signin", html);
         Assert.True(html.Contains("data-login-unconfigured") || html.Contains("name=\"password\""));
     }
 }

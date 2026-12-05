@@ -20,13 +20,6 @@
   margin-block-end: 16px;
 }
 
-.signin-alt { margin-block: 24px 0; font-size: var(--ks-text-xs); }
-
-.signin-alt a { display: inline-flex; align-items: center; min-block-size: 44px; }
-
-.signin-intro { margin-block: 0 16px; color: var(--ks-text-mute); max-inline-size: 65ch; }
-
-
 
 /* A panel that stacks its own parts: the stack's gap spaces the head, so the head brings no margin of its own */
 .kc-panel.kc-stack > .kc-panel-head {
