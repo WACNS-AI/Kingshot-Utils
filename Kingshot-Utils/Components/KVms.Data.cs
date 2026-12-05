@@ -54,3 +54,11 @@ public static class KSpark
 
     private static string Fmt(double n) => Math.Round(n, 1, MidpointRounding.AwayFromZero).ToString("0.#", CultureInfo.InvariantCulture);
 }
+
+/// <summary>
+/// A pass card: a player's or an alliance's identity card. <see cref="Kind"/> is "player" or "alliance"; <see cref="Title"/> the
+/// name, <see cref="Tag"/> the alliance tag, <see cref="Kid"/> the kingdom, the headline is one labelled value (already formatted),
+/// <see cref="PageUrl"/> the page the QR code and the share button point at (a site path or an absolute URL), and
+/// <see cref="VtKey"/> names the shared element for view transitions.
+/// </summary>
+public sealed record KPassVm(string Kind, string Title, string? Tag, int? Kid, string? AvatarUrl, string HeadlineLabel, string HeadlineValue, string PageUrl, string? VtKey);
