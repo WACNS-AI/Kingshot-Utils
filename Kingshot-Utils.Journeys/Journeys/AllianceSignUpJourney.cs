@@ -31,7 +31,7 @@ public sealed class AllianceSignUpJourney(JourneySite site, Browser browser)
             await Expect(page.GetByText(SeededSite.AllianceName, new() { Exact = true }).First).ToBeVisibleAsync();
 
             await journey.GotoAsync("/sign-ups");
-            await page.Locator($"a[data-signup-event='{site.Seeded.SignupCode}']").ClickAsync();
+            await page.Locator($"[data-signup-event='{site.Seeded.SignupCode}'] a.k-su-row__link").ClickAsync();
 
             await Expect(page).ToHaveURLAsync(new Regex($"/sign-ups/{site.Seeded.SignupCode}$"));
             await journey.CheckPageAsync();
