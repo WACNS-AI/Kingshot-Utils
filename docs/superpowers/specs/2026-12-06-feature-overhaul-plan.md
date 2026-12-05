@@ -2,7 +2,7 @@
 
 The v2 look stays. This plan is about **behaviour**: what each page does, how features connect, and what is
 missing to be the best Kingshot tool. It covers every public feature, the admin area, and new features
-taken from rival tools.
+taken from rival tools. It is the first quarter of the year-long `2026-12-06-one-year-roadmap.md`.
 
 Inputs:
 - A code audit of every feature on `origin/main` (0e66c441).
