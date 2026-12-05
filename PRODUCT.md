@@ -44,13 +44,13 @@ Success means officers stop stitching together screenshots and spreadsheets, and
 - **Stack:** ASP.NET Core MVC (C#, .NET 10) with server-rendered Razor and our own stylesheet (no CSS framework); MySQL through the owner's MySqlConnector foundation.
 - **Data:** from the MightPulse API (Mighty tier). The data can be up to an hour old, troop, building and hero-gear power exist only for top-100 board players, and there's no map artwork or terrain.
 - **Languages:** English and Arabic at launch, with more to follow. Layout must work right-to-left.
-- **Access:** public, with no accounts. The owner admin area sits behind a password. Restricting access is a later decision.
+- **Access:** public: everything works without signing in. Signing in is optional and adds a saved theme and approved governor claims. The owner admin area sits behind a password. Restricting access is a later decision.
 - **Discord bot:** planned for a later stage.
 - **Full spec:** `docs/superpowers/specs/2026-11-11-kingshot-utils-design.md`.
 
 ## Brand Commitments
 
-- **Name:** "Kingdom Command" (Arabic: قيادة المملكة). It's a generic community tool, not branded to one alliance. The address is unchanged (kingshot.wacns.com). The stored site name still reads "Kingshot Utils" until the owner changes it in Admin → Settings after the rebrand merges.
+- **Name:** "Kingdom Command" (Arabic: قيادة المملكة). It's a generic community tool, not branded to one alliance. The address is unchanged (kingshot.wacns.com). The stored site name still reads "Kingshot Utils" until the owner changes it in Admin → Settings.
 - **Look:** "Aurora": a true-black ground with frosted-glass surfaces and slow, soft colour light behind them, one violet-to-cyan accent by default, large tight type. Five themes (Night, Day, Ember, Jade, High contrast) and Auto, picked by the visitor, with the default and the offered themes set by the owner (DESIGN.md, Colors; `docs/themes-moods-and-alliance-colours.md`). Not the grey-white card grid, not gold-on-dark, and not a copy of the game's own panels.
 - **Logo:** a silver-metal shield crest with a "K" and a soft glow in the current theme's accent, with no crown and no game artwork (DESIGN.md, Logo). It must not resemble the official Kingshot logo.
 - **Living with the game:** the site shows what is happening in the kingdom through its mood (a KvK battle, a KvK prep day, a fresh gift code, an open event), which tints the background light and nothing else. Alliances may carry their own accent hue, set by the owner.
