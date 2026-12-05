@@ -1,0 +1,25 @@
+/* Page morphs: a same-origin navigation fades the old page into the new one instead of cutting. A list row's avatar and name
+   (named by js/k/transitions.js at the click) grow into the detail page's hero. Everything is off under reduced motion. */
+@view-transition {
+  navigation: auto;
+}
+
+@layer k-base {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: var(--k-dur-base);
+    animation-timing-function: var(--k-ease-out);
+  }
+
+  /* The shared elements travel a little slower than the page fade, so the eye can follow them. */
+  ::view-transition-group(*) {
+    animation-duration: var(--k-dur-slow);
+    animation-timing-function: var(--k-ease-out);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}

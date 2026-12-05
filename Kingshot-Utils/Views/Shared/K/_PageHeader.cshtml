@@ -1,7 +1,9 @@
 @model Kingshot_Utils.Components.KPageHeaderVm
-@* A page's head: the h1, a one-line lead, how fresh the data is and the page's actions. Static; the large title that tucks into
-   the top bar on scroll comes later. *@
-<header class="k-page-header">
+@* A page's head: the h1, a one-line lead, how fresh the data is and the page's actions. The title is a large display title; as the
+   page scrolls it tucks into a slim glass pill under the top bar (css/v2/app/53-large-title.css). The pill is a decorative copy
+   (aria-hidden), so the page keeps exactly one h1. *@
+<header class="k-page-header k-page-header--tuck">
+    <div class="k-title-bar" aria-hidden="true"><span class="k-title-bar-text" dir="auto">@Model.Title</span></div>
     <div class="k-page-header-text">
         <h1 class="k-page-title" id="@Model.TitleId" dir="auto">@Model.Title</h1>
         @if (Model.LeadContent is not null)
