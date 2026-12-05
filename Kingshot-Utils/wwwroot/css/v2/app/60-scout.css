@@ -3,14 +3,18 @@
 @layer k-pages {
   .k-scout {
     display: grid;
+    /* minmax(0, 1fr) keeps the one column from growing past a 390px viewport when a child (input, row, fold) has a wide min-content. */
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--k-space-4);
     margin-block-start: var(--k-space-5);
   }
 
   .k-scout-panel {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--k-space-4);
     justify-items: start;
+    min-inline-size: 0;
   }
 
   .k-scout-title {
@@ -22,6 +26,12 @@
     display: grid;
     gap: var(--k-space-3);
     inline-size: min(100%, 32rem);
+    min-inline-size: 0;
+  }
+
+  .k-scout-form .k-input {
+    inline-size: 100%;
+    min-inline-size: 0;
   }
 
   .k-scout-jumps {
