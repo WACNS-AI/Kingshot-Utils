@@ -201,6 +201,41 @@ public sealed record SiteSettings
     /// <summary>A secondary list with more rows than this starts closed (a fold); a shorter one stays open. Every folded list reads it.</summary>
     public int ListFoldRows { get; init; } = 10;
 
+    // ---------------------------------------------------------------- look and share cards (Admin → Settings) --
+
+    /// <summary>The theme names a visitor can pick (the <c>data-theme</c> spelling). <c>auto</c> is not listed: it is always allowed.</summary>
+    public static readonly IReadOnlyList<string> AllThemes = ["night", "day", "ember", "jade", "contrast"];
+
+    /// <summary>The theme a visitor with no saved choice sees: <c>auto</c> or one of <see cref="EnabledThemes"/>.</summary>
+    public string DefaultTheme { get; init; } = "auto";
+
+    /// <summary>The themes visitors may choose between. At least one.</summary>
+    public IReadOnlyList<string> EnabledThemes { get; init; } = ["night", "day", "ember", "jade", "contrast"];
+
+    public const int MinGiftMoodHours = 1;
+    public const int MaxGiftMoodHours = 168;
+
+    /// <summary>Hours a gift code counts as fresh on the mood line.</summary>
+    public int GiftMoodHours { get; init; } = 24;
+
+    public const int MinMoodCacheSeconds = 10;
+    public const int MaxMoodCacheSeconds = 3600;
+
+    /// <summary>Seconds the home mood line is reused before it is worked out again.</summary>
+    public int MoodCacheSeconds { get; init; } = 60;
+
+    public const int MinShareCardCacheMb = 8;
+    public const int MaxShareCardCacheMb = 1024;
+
+    /// <summary>Megabytes of rendered share cards kept on disk.</summary>
+    public int ShareCardCacheMb { get; init; } = 64;
+
+    public const int MinShareCardMaxAgeHours = 1;
+    public const int MaxShareCardMaxAgeHours = 720;
+
+    /// <summary>Hours a rendered share card is kept before it is drawn again.</summary>
+    public int ShareCardMaxAgeHours { get; init; } = 24;
+
     /// <summary>Seconds between the Home card's checks on a running claim.</summary>
     public int ClaimPollSeconds { get; init; } = 2;
 

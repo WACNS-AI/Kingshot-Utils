@@ -117,6 +117,10 @@ public class SiteSecurityFormsTests
         "RefreshLogRetentionDays",
         "OverviewWindowHours",
         "JobStallMinutes",
+        "GiftMoodHours",
+        "MoodCacheSeconds",
+        "ShareCardCacheMb",
+        "ShareCardMaxAgeHours",
     ];
 
     [Fact]
@@ -136,6 +140,9 @@ public class SiteSecurityFormsTests
             "Banner",
             "EnabledCultures",
             "DefaultCulture",
+            "DefaultTheme",
+            "EnabledThemes",
+            "EnabledThemesPosted",
         ];
         Assert.Equal(Sorted([.. text, .. SettingsNumbers]), Sorted(form.Offered.ToArray()));
 

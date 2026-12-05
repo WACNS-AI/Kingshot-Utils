@@ -52,6 +52,17 @@ public sealed class SettingsForm
     public int? ClaimResultShownMinutes { get; set; }
     public int? HistoryCountsCacheSeconds { get; set; }
     public int? ListFoldRows { get; set; }
+    public string? DefaultTheme { get; set; }
+
+    /// <summary>The ticked theme boxes. Only meaningful when <see cref="EnabledThemesPosted"/> is set (a form that did not carry the boxes keeps the stored list).</summary>
+    public List<string> EnabledThemes { get; set; } = [];
+
+    /// <summary>Hidden marker the settings page posts beside the theme boxes, so "none ticked" differs from "boxes not on the form".</summary>
+    public bool EnabledThemesPosted { get; set; }
+    public int? GiftMoodHours { get; set; }
+    public int? MoodCacheSeconds { get; set; }
+    public int? ShareCardCacheMb { get; set; }
+    public int? ShareCardMaxAgeHours { get; set; }
 
     public static SettingsForm From(SiteSettings s) =>
         new()
@@ -97,6 +108,13 @@ public sealed class SettingsForm
             ClaimResultShownMinutes = s.ClaimResultShownMinutes,
             HistoryCountsCacheSeconds = s.HistoryCountsCacheSeconds,
             ListFoldRows = s.ListFoldRows,
+            DefaultTheme = s.DefaultTheme,
+            EnabledThemes = s.EnabledThemes.ToList(),
+            EnabledThemesPosted = true,
+            GiftMoodHours = s.GiftMoodHours,
+            MoodCacheSeconds = s.MoodCacheSeconds,
+            ShareCardCacheMb = s.ShareCardCacheMb,
+            ShareCardMaxAgeHours = s.ShareCardMaxAgeHours,
         };
 }
 
