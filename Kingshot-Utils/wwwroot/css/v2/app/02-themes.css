@@ -159,12 +159,12 @@
     --k-bg: #000000;
     --k-surface: #0a0a0a;
     --k-surface-glass: rgba(0, 0, 0, 0.94);
-    --k-line: rgba(255, 255, 255, 0.6);
+    --k-line: #bfbfbf;
     --k-line-strong: #ffffff;
     --k-text: #ffffff;
-    --k-text-2: #e0e0e0;
+    --k-text-2: #f2f2f2;
     --k-accent: #ffe600;
-    --k-accent-2: #00e5ff;
+    --k-accent-2: #ffe600;
     --k-on-accent: #000000;
     --k-focus: #ffffff;
     --k-aurora-1: #6a3dff;

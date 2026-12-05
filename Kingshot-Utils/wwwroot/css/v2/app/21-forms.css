@@ -252,6 +252,7 @@
     flex: 1;
     align-items: center;
     justify-content: center;
+    gap: var(--k-space-2);
     padding-inline: var(--k-space-4);
     border-radius: var(--k-radius-pill);
     font-size: var(--k-text-sm);

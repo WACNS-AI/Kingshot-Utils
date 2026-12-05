@@ -149,6 +149,10 @@
   }
 
   /* The mood tint: a soft glow in the hero's corner, in the colour the aurora behind the page is pulled toward. */
+  [data-theme="contrast"] .k-home-hero::before {
+    display: none;
+  }
+
   .k-home-hero::before {
     content: "";
     position: absolute;

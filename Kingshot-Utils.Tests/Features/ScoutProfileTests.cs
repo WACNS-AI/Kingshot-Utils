@@ -58,6 +58,19 @@ public class ScoutProfileTests
     }
 
     [Fact]
+    public async Task Profile_names_the_kingdom_ranks_once_and_wraps_the_footer_brand_in_bdi()
+    {
+        using var f = FactoryWith(FullFake());
+
+        var (_, html) = await GetAsync(f, Profile);
+
+        // The ranks card's caption is its title; the section carries no second visible heading.
+        Assert.Equal(1, Regex.Matches(html, @">\s*Kingdom ranks\s*<").Count);
+        Assert.DoesNotContain("id=\"ranks-title\"", html);
+        Assert.Contains("<bdi>Century Games</bdi>", html);
+    }
+
+    [Fact]
     public async Task Profile_hero_shows_headline_stats_and_keeps_hooks()
     {
         using var f = FactoryWith(FullFake());

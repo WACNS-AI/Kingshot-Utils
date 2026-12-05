@@ -202,7 +202,7 @@
 </main>
 
 <footer class="k-footer">
-    <p>@L["Footer.Unofficial"]</p>
+    <p>@Html.Raw(Html.Encode(L["Footer.Unofficial"].Value).Replace("Century Games", "<bdi>Century Games</bdi>"))</p>
     <p class="k-footer-links"><a href="~/plans">@L["Nav.Plans"]</a> <span aria-hidden="true">·</span> <a href="~/privacy">@L["Footer.Privacy"]</a></p>
 </footer>
 

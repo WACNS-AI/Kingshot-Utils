@@ -6,7 +6,12 @@
     overflow-x: auto;
     border: 1px solid var(--k-line);
     border-radius: var(--k-radius-md);
-    background: var(--k-surface);
+    background:
+      linear-gradient(to right, var(--k-surface) 30%, transparent) left center / 2rem 100% no-repeat local,
+      linear-gradient(to left, var(--k-surface) 30%, transparent) right center / 2rem 100% no-repeat local,
+      radial-gradient(farthest-side at 0 50%, color-mix(in srgb, var(--k-text) 22%, transparent), transparent) left center / 0.75rem 100% no-repeat scroll,
+      radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, var(--k-text) 22%, transparent), transparent) right center / 0.75rem 100% no-repeat scroll,
+      var(--k-surface);
   }
 
   /* A sticky head sticks to the page, which a scrolling wrapper would stop. */
@@ -135,6 +140,12 @@
     .k-table--stack,
     .k-table--stack :is(tbody, tfoot, tr, th, td) {
       display: block;
+    }
+
+    /* A block table makes its caption a shrink-to-fit anonymous box: keep it the table's full width. */
+    .k-table--stack > .k-table-caption {
+      display: block;
+      inline-size: 100%;
     }
 
     .k-table--stack thead,
