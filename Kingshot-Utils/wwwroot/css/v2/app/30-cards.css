@@ -38,5 +38,34 @@
       radial-gradient(60% 60% at 60% 100%, var(--k-card-wash-3), transparent 70%),
       var(--k-surface);
     box-shadow: var(--k-shadow-2);
+    isolation: isolate;
+    border-color: color-mix(in srgb, var(--k-aurora-2) 38%, var(--k-line));
+  }
+
+  /* Richness without touching text contrast: the washes above stay faint because text sits on them, so the colour is spent where
+     there is no text. Two glows are pushed half off the card's corners (the card clips them) and blurred, so only their soft
+     edge enters the card; they sit behind the content (z-index -1 inside the card's own stacking context). */
+  .k-card--hero::before,
+  .k-card--hero::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inline-size: 60%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    pointer-events: none;
+    filter: blur(32px);
+  }
+
+  .k-card--hero::before {
+    inset-block-start: -38%;
+    inset-inline-end: -16%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--k-aurora-2) 62%, transparent), color-mix(in srgb, var(--k-aurora-1) 30%, transparent) 60%, transparent);
+  }
+
+  .k-card--hero::after {
+    inset-block-end: -48%;
+    inset-inline-start: -14%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--k-aurora-3) 55%, transparent), color-mix(in srgb, var(--k-aurora-1) 24%, transparent) 60%, transparent);
   }
 }

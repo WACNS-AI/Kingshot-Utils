@@ -1,48 +1,36 @@
-@using System.Globalization
-@using Microsoft.AspNetCore.Html
-@using Microsoft.AspNetCore.Mvc.ViewFeatures
-@using Kingshot_Utils.Features
+@using Kingshot_Utils.Components
+@using Kingshot_Utils.Features.Theming
 @model Kingshot_Utils.Features.StyleGuide.Controllers.StyleGuideSamples
 @{
     ViewData["Title"] = L["StyleGuide.Title"].Value;
-    var here = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" ? "ar" : "en";
-    var other = here == "ar" ? "en" : "ar";
+    // ?theme=night shows one panel; anything else (or nothing) shows all five, one under the other.
+    var themes = new[] { ThemeId.Night, ThemeId.Day, ThemeId.Ember, ThemeId.Jade, ThemeId.Contrast };
+    var requested = Context.Request.Query["theme"].FirstOrDefault();
+    var picked = ThemeIds.TryParse(requested, out var one) && themes.Contains(one) ? (ThemeId?)one : null;
+    var shown = picked is { } only ? new[] { only } : themes;
+    string ThemeName(ThemeId id) => L["StyleGuide.K.Theme." + ThemeIds.ToAttr(id)].Value;
 
-    // The same samples once more in the other language: the partial renders while the culture is switched, so every
-    // resource lookup in it (the tag helpers' too) reads the other language. The culture is put back before anything else.
-    IHtmlContent otherSamples;
-    var (ui, culture) = (CultureInfo.CurrentUICulture, CultureInfo.CurrentCulture);
-    try
-    {
-        CultureInfo.CurrentUICulture = CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(other);
-        otherSamples = await Html.PartialAsync("_Samples", Model, new ViewDataDictionary(ViewData) { ["sg-lang"] = other });
-    }
-    finally
-    {
-        CultureInfo.CurrentUICulture = ui;
-        CultureInfo.CurrentCulture = culture;
-    }
-
-    Func<object?, IHtmlContent> actions =
-        @<text>
-            <a kc-button="secondary" href="/admin">@L["StyleGuide.Action.Admin"]</a>
-            <a kc-button="ghost" href="#sg-other">@L["StyleGuide.Action.Other"]</a>
-        </text>;
-    // A sample age line, as a page of game data shows under its header: five minutes old, no refresh control.
-    var sampleStatus = new DataStatusVm(false, DateTimeOffset.UtcNow.AddMinutes(-5), null, null, 300);
+    Func<object?, Microsoft.AspNetCore.Html.IHtmlContent> actions =
+        @<text><k-button kind="glass" href="/admin">@L["StyleGuide.Action.Admin"]</k-button></text>;
 }
-<div class="sg">
-    <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["StyleGuide.Title"].Value) { Eyebrow = L["StyleGuide.Eyebrow"].Value, Lede = L["StyleGuide.Lede"].Value, Actions = actions(null), Status = sampleStatus }' />
-    <p class="kc-feed-meta" data-sg="page-header">@L["StyleGuide.HeaderNote"]</p>
+<div class="k-sg">
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(L["StyleGuide.Title"].Value, L["StyleGuide.Lede"].Value, null, actions(null))' />
 
-    <div lang="@here">
-        <partial name="_Samples" model="Model" view-data='new ViewDataDictionary(ViewData) { ["sg-lang"] = here }' />
-    </div>
+    <nav class="k-sg-themes" aria-label="@L["StyleGuide.K.Themes"]" data-sg="themes">
+        <a class="k-chip@(picked is null ? " is-active" : "")" href="?theme=all" aria-current="@(picked is null ? "true" : null)">@L["StyleGuide.K.Theme.all"]</a>
+        @foreach (var theme in themes)
+        {
+            var current = picked == theme;
+            <a class="k-chip@(current ? " is-active" : "")" href="?theme=@ThemeIds.ToAttr(theme)" aria-current="@(current ? "true" : null)">@ThemeName(theme)</a>
+        }
+    </nav>
 
-    <section class="sg-other" id="sg-other" aria-labelledby="sg-other-title">
-        <h2 class="sg-other-title" id="sg-other-title">@L["StyleGuide.OtherLanguage"]</h2>
-        <div lang="@other" dir="@(other == "ar" ? "rtl" : "ltr")">
-            @otherSamples
-        </div>
-    </section>
+    @foreach (var theme in shown)
+    {
+        var id = ThemeIds.ToAttr(theme);
+        <section class="k-sg-panel" data-theme="@id" id="theme-@id" aria-labelledby="theme-@id-title" data-sg-panel="@id">
+            <h2 class="k-sg-panel-title" id="theme-@id-title">@ThemeName(theme)</h2>
+            <partial name="_Samples" model="Model" view-data='new Microsoft.AspNetCore.Mvc.ViewFeatures.ViewDataDictionary(ViewData) { ["sg-theme"] = id }' />
+        </section>
+    }
 </div>

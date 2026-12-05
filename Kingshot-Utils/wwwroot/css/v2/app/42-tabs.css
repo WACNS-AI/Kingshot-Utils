@@ -19,9 +19,12 @@
     display: none;
   }
 
-  .k-tab {
+  /* Scoped to .k-tabs: the phone tab bar (10-shell.css) has its own .k-tab, a stacked icon over a label. */
+  .k-tabs .k-tab {
     position: relative;
     display: inline-flex;
+    flex-direction: row;
+    justify-content: flex-start;
     align-items: center;
     gap: var(--k-space-2);
     min-block-size: var(--k-tap);
@@ -35,19 +38,19 @@
     transition: color var(--k-dur-fast) var(--k-ease-out);
   }
 
-  .k-tab:hover,
-  .k-tab.is-active {
+  .k-tabs .k-tab:hover,
+  .k-tabs .k-tab.is-active {
     color: var(--k-text);
   }
 
-  .k-tab:focus-visible {
+  .k-tabs .k-tab:focus-visible {
     outline: var(--k-focus-width) solid var(--k-focus);
     outline-offset: -2px;
     border-radius: var(--k-radius-sm);
   }
 
   /* The open tab's underline is the accent gradient; it also marks it for people who cannot tell the two greys apart. */
-  .k-tab.is-active::after {
+  .k-tabs .k-tab.is-active::after {
     content: "";
     position: absolute;
     inset-inline: var(--k-space-3);

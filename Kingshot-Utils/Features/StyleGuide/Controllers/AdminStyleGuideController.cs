@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Kingshot_Utils.Features.StyleGuide.Controllers;
 
-/// <summary>Owner-only style guide: every kc- component in English and Arabic, for checking the vocabulary by eye.</summary>
+/// <summary>Owner-only style guide: every v2 component in all five themes (a panel each), in the visitor's language, for checking the design system by eye.</summary>
 [Route("admin/style")]
 [Authorize(Policy = AdminAuth.OwnerPolicy)]
 public sealed class AdminStyleGuideController : Controller

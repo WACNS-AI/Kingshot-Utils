@@ -288,17 +288,6 @@ public class SiteCssTests
     }
 
     [Fact]
-    public void Disabled_primary_button_lies_flat_without_the_gold_gradient()
-    {
-        var css = SiteCss;
-        var disabled = Regex.Match(css, @"\.btn-primary:disabled\s*\{([^}]*)\}").Groups[1].Value;
-        Assert.NotEmpty(disabled);
-        Assert.DoesNotContain("gradient", disabled);
-        Assert.Matches(@"background-image:\s*none", disabled);
-        Assert.DoesNotMatch(@"\.btn-primary\s*\{[^}]*background-image:\s*linear-gradient", css);
-    }
-
-    [Fact]
     public void Danger_button_fill_is_flat_so_dark_ink_keeps_contrast()
     {
         var body = Regex.Match(SiteCss, @"\.kc-btn--danger\s*\{([^}]*)\}").Groups[1].Value;

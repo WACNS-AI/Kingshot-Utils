@@ -74,22 +74,6 @@ fieldset:disabled .btn {
   opacity: var(--btn-disabled-opacity);
 }
 
-.btn-primary {
-  --btn-color: var(--ks-on-gold);
-  --btn-bg: var(--ks-action);
-  --btn-border-color: var(--ks-action);
-  --btn-hover-color: var(--ks-on-gold);
-  --btn-hover-bg: var(--ks-action-hover);
-  --btn-hover-border-color: var(--ks-action-hover);
-  --btn-active-color: var(--ks-on-gold);
-  --btn-active-bg: var(--ks-action-hover);
-  --btn-active-border-color: var(--ks-action-hover);
-  --btn-disabled-color: var(--ks-on-gold);
-  --btn-disabled-bg: var(--ks-text-faint);
-  --btn-disabled-border-color: var(--ks-text-faint);
-  --btn-focus-color: var(--ks-action);
-}
-
 /* Outline buttons: gold text and border on transparent, filling on hover. A disabled one keeps muted text at full
    opacity so it stays readable (the "coming soon" plan button). */
 .btn-outline-primary {

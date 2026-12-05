@@ -39,6 +39,10 @@ public class SiteCssClassUsageTests
         // _Matchup.cshtml: prep-day--@outcome and prep-result--@outcome, a KvkDayOutcome in lower case.
         (@"prep-day--\w+", "prep-day--@", "KvkDayOutcome"),
         (@"prep-result--\w+", "prep-result--@", "KvkDayOutcome"),
+        // _IntelFeed.cshtml: kc-feed-icon--@tone, a feed tone in lower case.
+        (@"kc-feed-icon--\w+", "kc-feed-icon--@", "the home feed tone"),
+        // SortHeaderRules.Icon(prefix): $"{prefix}-sort-icon", "-sort-up" and "-sort-down", prefix "kc" for the old kc-sort headers.
+        (@"kc-sort-(?:icon|up|down)", "{prefix}-sort-icon", "SortHeaderRules.Icon"),
         // Google's reCAPTCHA script adds its own badge element; no file of ours writes it.
         (@"grecaptcha-badge", "www.google.com/recaptcha/", "the reCAPTCHA script"),
     ];

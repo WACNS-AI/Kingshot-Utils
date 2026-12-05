@@ -602,10 +602,6 @@ summary.kc-btn::-webkit-details-marker {
   --kc-sheen-dir: -1;
 }
 
-.kc-pulse {
-  animation: kc-pulse 1.6s ease-in-out infinite;
-}
-
 .kc-bob {
   animation: kc-bob 2.4s ease-in-out infinite;
 }

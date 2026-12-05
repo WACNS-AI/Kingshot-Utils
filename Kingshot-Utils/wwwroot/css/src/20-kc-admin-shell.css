@@ -2,31 +2,7 @@
 /* The owner page shell: rail, sheet, panel header, Overview tiles, action bar */
 /* The owner page: a rail on wide screens, a top sheet on narrow ones, a panel header, Overview tiles, a sticky action bar. */
 
-/* The old .btn buttons (the admin sign-out and the style guide's samples) take the same gold and the same pressed edge.
-   The gold gradient and the edge apply only to enabled buttons; a disabled one lies flat and muted. */
-.btn-primary:not(:disabled):not(.disabled) {
-  background-image: linear-gradient(180deg, var(--ks-gold-bright), var(--ks-gold-deep));
-  box-shadow: 0 4px 0 var(--ks-gold-edge);
-  transition: transform 0.08s, box-shadow 0.08s, filter 0.08s;
-}
-
-.btn-primary:not(:disabled):not(.disabled):hover {
-  filter: brightness(1.06);
-}
-
-.btn-primary:not(:disabled):not(.disabled):active {
-  transform: translateY(4px);
-  box-shadow: 0 0 0 var(--ks-gold-edge);
-}
-
-.btn-primary:disabled {
-  background-color: var(--ks-panel-raised);
-  background-image: none;
-  border-color: var(--ks-line);
-  color: var(--ks-text-faint);
-  box-shadow: none;
-}
-
+/* The old .btn outline button (the admin sign-out) drops its pressed edge flat while it is pressed. */
 .btn-outline-primary:not(:disabled):not(.disabled):active {
   transform: translateY(2px);
 }
