@@ -1,4 +1,4 @@
-@* The editable fields of one plan, as direct children of a .kc-form form. Model: (plan, id suffix for unique element ids). *@
+@* The editable fields of one plan, as direct children of a .k-mem-form form. Model: (plan, id suffix for unique element ids). *@
 @using Kingshot_Utils.Features.Plans
 @using Kingshot_Utils.Features.Accounts
 @model (Plan Plan, string Suffix)
@@ -8,28 +8,28 @@
     // Failed validation re-renders what was typed, including the out-of-range sentinel -1 for "not a number".
     string Num(int v) => v == -1 ? "" : v.ToString(System.Globalization.CultureInfo.InvariantCulture);
 }
-<kc-field label="@L["Admin.Plans.Name"].Value">
+<k-field label="@L["Admin.Plans.Name"].Value">
     <input id="plan-name-@s" name="name" type="text" dir="auto" maxlength="@PlanService.NameMaxLength" autocomplete="off" required value="@p.Name" />
-</kc-field>
-<kc-field label="@L["Admin.Plans.Price"].Value" hint="@L["Admin.Plans.PriceHelp"].Value">
+</k-field>
+<k-field label="@L["Admin.Plans.Price"].Value" hint="@L["Admin.Plans.PriceHelp"].Value">
     <input id="plan-price-@s" name="displayPrice" type="text" dir="auto" maxlength="@PlanService.PriceMaxLength" autocomplete="off" value="@p.DisplayPrice" />
-</kc-field>
-<kc-field label="@L["Admin.Plans.MinAge"].Value">
+</k-field>
+<k-field label="@L["Admin.Plans.MinAge"].Value">
     <input id="plan-minage-@s" name="minAge" type="number" inputmode="numeric" min="0" max="@PlanService.MinAgeMax" dir="ltr" required value="@Num(p.RefreshMinAgeMinutes)" />
-</kc-field>
-<kc-field label="@L["Admin.Plans.PerHour"].Value">
+</k-field>
+<k-field label="@L["Admin.Plans.PerHour"].Value">
     <input id="plan-perhour-@s" name="perHour" type="number" inputmode="numeric" min="1" max="@PlanService.PerHourMax" dir="ltr" required value="@Num(p.RefreshesPerHour)" />
-</kc-field>
-<kc-field label="@L["Admin.Plans.Rank"].Value" hint="@L["Admin.Plans.RankHelp"].Value">
+</k-field>
+<k-field label="@L["Admin.Plans.Rank"].Value" hint="@L["Admin.Plans.RankHelp"].Value">
     <input id="plan-rank-@s" name="rank" type="number" inputmode="numeric" dir="ltr" value="@p.Rank" />
-</kc-field>
+</k-field>
 <div class="kc-form-wide">
-    <kc-check kind="checkbox" id="plan-enabled-@s" name="enabled" value="true" checked="@p.Enabled" disabled="@p.IsDefault" label="@L["Admin.Plans.ShowOnPage"].Value" />
+    <kc-check type="checkbox" id="plan-enabled-@s" name="enabled" value="true" checked="@p.Enabled" disabled="@p.IsDefault" label="@L["Admin.Plans.ShowOnPage"].Value" />
     @if (p.IsDefault)
     {
         <input type="hidden" name="enabled" value="true" />
     }
-    <kc-check kind="checkbox" id="plan-default-@s" name="isDefault" value="true" checked="@p.IsDefault" disabled="@p.IsDefault" label="@L["Admin.Plans.MakeDefault"].Value" />
+    <kc-check type="checkbox" id="plan-default-@s" name="isDefault" value="true" checked="@p.IsDefault" disabled="@p.IsDefault" label="@L["Admin.Plans.MakeDefault"].Value" />
     @if (p.IsDefault)
     {
         <input type="hidden" name="isDefault" value="true" />
