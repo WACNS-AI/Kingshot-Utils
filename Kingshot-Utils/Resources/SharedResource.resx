@@ -2836,6 +2836,8 @@
   <data name="Admin.Settings.Theme.ember" xml:space="preserve"><value>Ember</value></data>
   <data name="Admin.Settings.Theme.jade" xml:space="preserve"><value>Jade</value></data>
   <data name="Admin.Settings.Theme.contrast" xml:space="preserve"><value>High contrast</value></data>
+  <data name="Admin.Settings.KvkBattleStages" xml:space="preserve"><value>KvK stage names that mean battle</value></data>
+  <data name="Admin.Settings.KvkBattleStagesHelp" xml:space="preserve"><value>Comma-separated stage names (letter case does not matter) that turn the site mood to battle, for example the stage the data reports once the fighting starts. Empty means the mood never turns to battle.</value></data>
   <data name="Admin.Settings.GiftMoodHours" xml:space="preserve"><value>Fresh gift code window (hours)</value></data>
   <data name="Admin.Settings.GiftMoodHoursHelp" xml:space="preserve"><value>A gift code counts as fresh on the home mood line for this many hours. 1 to 168.</value></data>
   <data name="Admin.Settings.MoodCacheSeconds" xml:space="preserve"><value>Keep the mood line for (seconds)</value></data>
@@ -2846,6 +2848,7 @@
   <data name="Admin.Settings.ShareCardMaxAgeHoursHelp" xml:space="preserve"><value>A rendered share card is drawn again after this many hours. 1 to 720.</value></data>
   <data name="Admin.Error.EnabledThemesNone" xml:space="preserve"><value>Tick at least one theme.</value></data>
   <data name="Admin.Error.DefaultThemeNotEnabled" xml:space="preserve"><value>The default theme must be Automatic or one of the ticked themes.</value></data>
+  <data name="Admin.Error.KvkBattleStagesInvalid" xml:space="preserve"><value>Use at most 10 stage names of up to 40 characters each.</value></data>
   <data name="Admin.Error.GiftMoodHoursRange" xml:space="preserve"><value>The fresh gift code window must be a whole number of hours from 1 to 168.</value></data>
   <data name="Admin.Error.MoodCacheSecondsRange" xml:space="preserve"><value>The mood line cache time must be a whole number of seconds from 10 to 3600.</value></data>
   <data name="Admin.Error.ShareCardCacheMbRange" xml:space="preserve"><value>The share card cache size must be a whole number of megabytes from 8 to 1024.</value></data>

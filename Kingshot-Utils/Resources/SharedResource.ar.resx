@@ -2836,6 +2836,8 @@
   <data name="Admin.Settings.Theme.ember" xml:space="preserve"><value>جمري</value></data>
   <data name="Admin.Settings.Theme.jade" xml:space="preserve"><value>يشمي</value></data>
   <data name="Admin.Settings.Theme.contrast" xml:space="preserve"><value>تباين عالٍ</value></data>
+  <data name="Admin.Settings.KvkBattleStages" xml:space="preserve"><value>أسماء مراحل حرب الممالك التي تعني المعركة</value></data>
+  <data name="Admin.Settings.KvkBattleStagesHelp" xml:space="preserve"><value>أسماء المراحل مفصولة بفواصل (لا يهم حجم الأحرف) التي تحوّل حالة الموقع إلى المعركة، مثل المرحلة التي تعلنها البيانات عند بدء القتال. إن تُركت فارغة فلن تتحول الحالة إلى المعركة.</value></data>
   <data name="Admin.Settings.GiftMoodHours" xml:space="preserve"><value>مدة اعتبار رمز الهدية جديدًا (ساعات)</value></data>
   <data name="Admin.Settings.GiftMoodHoursHelp" xml:space="preserve"><value>يُعدّ رمز الهدية جديدًا في سطر الحالة بالصفحة الرئيسية خلال هذا العدد من الساعات. من 1 إلى 168.</value></data>
   <data name="Admin.Settings.MoodCacheSeconds" xml:space="preserve"><value>مدة حفظ سطر الحالة (ثوانٍ)</value></data>
@@ -2846,6 +2848,7 @@
   <data name="Admin.Settings.ShareCardMaxAgeHoursHelp" xml:space="preserve"><value>تُرسم بطاقة المشاركة من جديد بعد هذا العدد من الساعات. من 1 إلى 720.</value></data>
   <data name="Admin.Error.EnabledThemesNone" xml:space="preserve"><value>حدّد سمة واحدة على الأقل.</value></data>
   <data name="Admin.Error.DefaultThemeNotEnabled" xml:space="preserve"><value>يجب أن تكون السمة الافتراضية «تلقائي» أو إحدى السمات المحددة.</value></data>
+  <data name="Admin.Error.KvkBattleStagesInvalid" xml:space="preserve"><value>استخدم 10 أسماء مراحل على الأكثر، لا يزيد كل اسم عن 40 حرفًا.</value></data>
   <data name="Admin.Error.GiftMoodHoursRange" xml:space="preserve"><value>يجب أن تكون مدة اعتبار رمز الهدية جديدًا عددًا صحيحًا من الساعات من 1 إلى 168.</value></data>
   <data name="Admin.Error.MoodCacheSecondsRange" xml:space="preserve"><value>يجب أن تكون مدة حفظ سطر الحالة عددًا صحيحًا من الثواني من 10 إلى 3600.</value></data>
   <data name="Admin.Error.ShareCardCacheMbRange" xml:space="preserve"><value>يجب أن يكون حجم ذاكرة بطاقات المشاركة عددًا صحيحًا من الميغابايت من 8 إلى 1024.</value></data>
