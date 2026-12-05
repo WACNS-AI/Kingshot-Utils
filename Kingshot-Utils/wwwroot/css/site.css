@@ -5319,10 +5319,6 @@ details[open] > .kc-fold-body {
 .kc-feed-row.kc-ev-row--plain { cursor: default; }
 .kc-feed-icon--sage { --kc-tone: var(--ks-cat-sage-edge); }
 .kc-ev-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; color: var(--ks-text-mute); font-size: var(--ks-text-xs); }
-.kc-ev-sortbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-block: 8px; }
-.kc-ev-sortbar a { min-block-size: 44px; display: inline-flex; align-items: center; padding-inline: 12px; border: 1px solid var(--ks-line); border-radius: 999px; color: var(--ks-text); text-decoration: none; }
-.kc-ev-sortbar a[aria-current="true"] { border-color: var(--ks-line-gold); color: var(--ks-gold-bright); }
-.kc-ev-sortbar a:focus-visible { outline: 2px solid var(--ks-gold); outline-offset: 2px; }
 .kc-ev-note { border: 1px solid color-mix(in srgb, var(--ks-info) 40%, var(--ks-line)); background: color-mix(in srgb, var(--ks-info) 8%, var(--ks-panel)); }
 [dir="rtl"] .kc-ev-arrow { display: inline-block; transform: scaleX(-1); }
 
@@ -7203,14 +7199,6 @@ main[aria-busy="true"] .sc-stats::before {
   gap: var(--ks-space-3);
   justify-items: start;
   min-inline-size: 0;
-}
-
-/* History, Bear Hunt and sign-up lists: a plain list with a little air between lines, and ranking boxes in a grid */
-.kc-rank-list {
-  display: grid;
-  gap: var(--ks-space-2);
-  margin: 0;
-  padding-inline-start: 1.25em;
 }
 
 /* The sign-up form's hours show their local time under each hour; the line is empty until the script fills it */
