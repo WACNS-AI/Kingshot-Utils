@@ -1,5 +1,6 @@
 using System.Globalization;
 using Kingshot_Utils.Features.Access;
+using Kingshot_Utils.Features.AllianceAccents;
 using Kingshot_Utils.Features.Accounts;
 using Kingshot_Utils.Features.BearHunt;
 using Kingshot_Utils.Features.Events;
@@ -80,7 +81,16 @@ public static class ShellModelFactory
 
         var theme = await services.GetRequiredService<IThemeResolver>().ResolveAsync(ctx, ct);
         var mood = CalmMood;
+        // The alliance colour of a signed-in member's approved claim; a failed lookup only costs the colour.
         int? allianceHue = null;
+        try
+        {
+            allianceHue = await services.GetRequiredService<AllianceAccentStore>().GetHueForMemberAsync(visitor.UserId, ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            log.LogWarning(ex, "Alliance colour unavailable; rendering with the theme accent");
+        }
 
         return new ShellModel(
             ui.Name,
