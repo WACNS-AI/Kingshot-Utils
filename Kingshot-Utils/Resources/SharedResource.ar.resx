@@ -2818,6 +2818,12 @@
   <data name="Kc.Field.Required" xml:space="preserve"><value>مطلوب</value></data>
   <data name="K.Field.Required" xml:space="preserve"><value>مطلوب</value></data>
   <data name="Kc.Loading" xml:space="preserve"><value>جارٍ التحميل…</value></data>
+  <data name="K.Loading" xml:space="preserve"><value>جارٍ التحميل…</value></data>
+  <data name="K.Notice.More" xml:space="preserve"><value>التفاصيل</value></data>
+  <data name="K.Spark.Alt" xml:space="preserve"><value>الاتجاه عبر {0} قراءات: من {1} إلى {2}</value></data>
+  <data name="K.Stat.Down" xml:space="preserve"><value>انخفاض</value></data>
+  <data name="K.Stat.Flat" xml:space="preserve"><value>دون تغيير</value></data>
+  <data name="K.Stat.Up" xml:space="preserve"><value>ارتفاع</value></data>
   <data name="StyleGuide.Title" xml:space="preserve"><value>دليل الأسلوب</value></data>
   <data name="StyleGuide.Eyebrow" xml:space="preserve"><value>أدوات المالك</value></data>
   <data name="StyleGuide.Lede" xml:space="preserve"><value>كل المكوّنات المشتركة بحالاتها وباللغتين. نصوص تجريبية فقط، بلا بيانات من اللعبة.</value></data>

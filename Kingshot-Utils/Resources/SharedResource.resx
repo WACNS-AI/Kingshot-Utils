@@ -2818,6 +2818,12 @@
   <data name="Kc.Field.Required" xml:space="preserve"><value>Required</value></data>
   <data name="K.Field.Required" xml:space="preserve"><value>Required</value></data>
   <data name="Kc.Loading" xml:space="preserve"><value>Loading…</value></data>
+  <data name="K.Loading" xml:space="preserve"><value>Loading…</value></data>
+  <data name="K.Notice.More" xml:space="preserve"><value>Details</value></data>
+  <data name="K.Spark.Alt" xml:space="preserve"><value>Trend over {0} readings: from {1} to {2}</value></data>
+  <data name="K.Stat.Down" xml:space="preserve"><value>Down</value></data>
+  <data name="K.Stat.Flat" xml:space="preserve"><value>No change</value></data>
+  <data name="K.Stat.Up" xml:space="preserve"><value>Up</value></data>
   <data name="StyleGuide.Title" xml:space="preserve"><value>Style guide</value></data>
   <data name="StyleGuide.Eyebrow" xml:space="preserve"><value>Owner tools</value></data>
   <data name="StyleGuide.Lede" xml:space="preserve"><value>Every shared component in its states, in both languages. Sample text only, no game data.</value></data>

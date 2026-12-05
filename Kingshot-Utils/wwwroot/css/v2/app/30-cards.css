@@ -1,0 +1,42 @@
+/* Cards: the container every content block sits in. Solid is an opaque surface; glass is frosted where the browser can blur
+   what is behind it and stays opaque everywhere else; hero is the big feature card with an aurora wash. */
+@layer k-components {
+  .k-card {
+    position: relative;
+    padding: var(--k-space-5);
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-radius-lg);
+    background: var(--k-surface);
+    color: var(--k-text);
+    box-shadow: var(--k-shadow-1);
+  }
+
+  .k-card--glass {
+    background: var(--k-surface);
+  }
+
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .k-card--glass {
+      background: var(--k-surface-glass);
+      -webkit-backdrop-filter: blur(var(--k-blur)) saturate(1.4);
+      backdrop-filter: blur(var(--k-blur)) saturate(1.4);
+    }
+  }
+
+  .k-card--hero {
+    /* Kept faint on purpose: the text on a hero (label, number, change) must stay at 4.5:1 over the strongest wash, in every
+       theme (ContentComponentTests checks this from these numbers). */
+    --k-card-wash-1: color-mix(in srgb, var(--k-aurora-1) 8%, transparent);
+    --k-card-wash-2: color-mix(in srgb, var(--k-aurora-2) 6%, transparent);
+    --k-card-wash-3: color-mix(in srgb, var(--k-aurora-3) 6%, transparent);
+    padding: var(--k-space-6);
+    overflow: hidden;
+    border-radius: calc(var(--k-radius-lg) * 1.4);
+    background:
+      radial-gradient(60% 70% at 15% 10%, var(--k-card-wash-1), transparent 70%),
+      radial-gradient(55% 60% at 90% 20%, var(--k-card-wash-2), transparent 70%),
+      radial-gradient(60% 60% at 60% 100%, var(--k-card-wash-3), transparent 70%),
+      var(--k-surface);
+    box-shadow: var(--k-shadow-2);
+  }
+}
