@@ -123,6 +123,8 @@
     --k-series-4: #ff9f0a;
     --k-series-5: #ff6bb5;
     --k-series-6: #ffe14d;
+    --k-alliance-l: 0.78;
+    --k-alliance-c: 0.14;
   }
 
   [data-theme="day"] {
@@ -151,6 +153,8 @@
     --k-series-4: #b45309;
     --k-series-5: #c2227a;
     --k-series-6: #727200;
+    --k-alliance-l: 0.48;
+    --k-alliance-c: 0.17;
   }
 
   @media (prefers-color-scheme: light) {
@@ -180,6 +184,8 @@
       --k-series-4: #b45309;
       --k-series-5: #c2227a;
       --k-series-6: #727200;
+      --k-alliance-l: 0.48;
+      --k-alliance-c: 0.17;
     }
   }
 
@@ -209,6 +215,8 @@
     --k-series-4: #7cc4ff;
     --k-series-5: #ff6bb5;
     --k-series-6: #c39bff;
+    --k-alliance-l: 0.76;
+    --k-alliance-c: 0.15;
   }
 
   [data-theme="jade"] {
@@ -237,6 +245,8 @@
     --k-series-4: #ff7a7a;
     --k-series-5: #c39bff;
     --k-series-6: #e6e65c;
+    --k-alliance-l: 0.78;
+    --k-alliance-c: 0.14;
   }
 
   [data-theme="contrast"] {
@@ -265,6 +275,14 @@
     --k-series-4: #ff8a3d;
     --k-series-5: #ff7ad1;
     --k-series-6: #b8a2ff;
+    --k-alliance-l: 0.88;
+    --k-alliance-c: 0.16;
+  }
+
+  /* An alliance's page wrapper (or the html element) carries --k-alliance-hue: the accent follows the hue at the theme's own
+     lightness and chroma, so contrast holds for every hue. Must stay after the theme blocks. */
+  [style*="--k-alliance-hue"] {
+    --k-accent: oklch(var(--k-alliance-l) var(--k-alliance-c) var(--k-alliance-hue));
   }
 }
 @layer k-reset {
@@ -1791,6 +1809,61 @@
     inline-size: var(--k-crest-size, 2rem);
     block-size: auto;
     filter: drop-shadow(0 0 0.75rem var(--k-accent));
+  }
+}
+/* Confirm: an "are you sure" without script, a details whose summary is a glass button (k-btn, so it keeps the 44px target and the
+   focus ring). The danger variant asks on a warning tint; k-danger gives a button a warning edge and text. */
+@layer k-components {
+  .k-confirm {
+    position: relative;
+    display: inline-block;
+    max-inline-size: 100%;
+  }
+
+  .k-confirm > summary {
+    list-style: none;
+  }
+
+  .k-confirm > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .k-confirm[open] > summary {
+    margin-block-end: var(--k-space-2);
+  }
+
+  .k-confirm-body {
+    display: grid;
+    gap: var(--k-space-3);
+    max-inline-size: 24rem;
+    padding: var(--k-space-4);
+    border: 1px solid var(--k-line-strong);
+    border-radius: var(--k-radius-md);
+    background: var(--k-surface);
+  }
+
+  .k-confirm--danger > .k-confirm-body {
+    border-color: color-mix(in srgb, var(--k-loss) 50%, var(--k-line));
+    background: color-mix(in srgb, var(--k-loss) 10%, var(--k-surface));
+  }
+
+  .k-confirm-question {
+    margin: 0;
+    color: var(--k-text);
+  }
+
+  .k-confirm-body > form {
+    margin: 0;
+  }
+
+  /* A button that does something that cannot be undone: the same glass button with a warning edge and text. */
+  .k-btn.k-danger {
+    border-color: color-mix(in srgb, var(--k-loss) 55%, var(--k-line-strong));
+    color: color-mix(in srgb, var(--k-loss) 70%, var(--k-text));
+  }
+
+  .k-btn.k-danger:hover {
+    border-color: var(--k-loss);
   }
 }
 /* Cards: the container every content block sits in. Solid is an opaque surface; glass is frosted where the browser can blur
@@ -3614,6 +3687,375 @@
     }
   }
 }
+/* Theme studio: the footer entry and the sheet's form (K/_ThemeStudio). Each preview tile is a mini card inside its own
+   data-theme, so it is drawn with that theme's tokens whatever theme the page is in. */
+@layer k-components {
+  .k-studio-foot {
+    max-inline-size: var(--k-page-max);
+    margin-inline: auto;
+    padding-inline: var(--k-gutter);
+    padding-block-end: var(--k-space-4);
+    text-align: start;
+  }
+
+  .k-studio-open {
+    min-block-size: var(--k-tap);
+    padding-inline: 0;
+    color: var(--k-text-2);
+    font: inherit;
+    font-size: var(--k-text-sm);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  .k-studio-open:hover {
+    color: var(--k-text);
+  }
+
+  .k-studio {
+    display: grid;
+    gap: var(--k-space-5);
+  }
+
+  .k-studio-set {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .k-studio-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+    gap: var(--k-space-3);
+  }
+
+  .k-studio-opt {
+    position: relative;
+    display: grid;
+    gap: var(--k-space-2);
+    justify-items: start;
+    cursor: pointer;
+  }
+
+  /* The real radio stays in the page (keyboard, screen readers, the form); the tile is its picture. */
+  .k-studio-radio {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  /* The frame carries the page's own tokens (a tile redraws them): a 3:1 edge when unticked, the accent when ticked. */
+  .k-studio-frame {
+    display: block;
+    inline-size: 100%;
+    padding: 3px;
+    border: 2px solid var(--k-line-strong);
+    border-radius: var(--k-radius-md);
+    transition:
+      border-color var(--k-dur-base) var(--k-ease-out),
+      transform var(--k-dur-fast) var(--k-ease-out);
+  }
+
+  .k-studio-opt:hover .k-studio-frame {
+    transform: translateY(-2px);
+  }
+
+  .k-studio-radio:checked + .k-studio-frame {
+    border-color: var(--k-accent);
+    box-shadow: 0 0 0 2px var(--k-accent);
+  }
+
+  .k-studio-radio:focus-visible + .k-studio-frame {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: 3px;
+  }
+
+  .k-studio-tile {
+    display: grid;
+    aspect-ratio: 4 / 3;
+    padding: var(--k-space-2);
+    border-radius: calc(var(--k-radius-md) - 4px);
+    background: var(--k-bg);
+    color: var(--k-text);
+    overflow: hidden;
+  }
+
+  /* Automatic: the left half Night, the right half Day (flipped by the page direction). */
+  .k-studio-tile--auto {
+    grid-template-columns: 1fr 1fr;
+    padding: 0;
+  }
+
+  .k-studio-half {
+    display: grid;
+    align-items: center;
+    padding: var(--k-space-2);
+    background: var(--k-bg);
+    color: var(--k-text);
+  }
+
+  .k-studio-card {
+    display: grid;
+    align-content: center;
+    gap: var(--k-space-2);
+    padding: var(--k-space-2);
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-radius-sm);
+    background: var(--k-surface);
+  }
+
+  .k-studio-line {
+    display: block;
+    block-size: 0.4rem;
+    border-radius: var(--k-radius-pill);
+    background: var(--k-text);
+  }
+
+  .k-studio-line--short {
+    inline-size: 60%;
+    background: var(--k-text-2);
+  }
+
+  .k-studio-chip {
+    display: block;
+    inline-size: 1.75rem;
+    block-size: 0.6rem;
+    border-radius: var(--k-radius-pill);
+    background: linear-gradient(90deg, var(--k-accent), var(--k-accent-2));
+  }
+
+  .k-studio-name {
+    font-size: var(--k-text-sm);
+    font-weight: 600;
+  }
+
+  .k-studio-status {
+    min-block-size: 1.4em;
+    color: var(--k-loss);
+    font-size: var(--k-text-sm);
+  }
+}
+/* Account pages: sign-in, email in use, claim and the account page itself. The confirm lives in 24-confirm.css; this is page
+   layout. Cards, buttons, chips, fields, stats, folds and notices come from the shared components. */
+@layer k-pages {
+  .k-account-stack,
+  .k-auth {
+    display: grid;
+    gap: var(--k-space-5);
+  }
+
+  .k-auth > .k-page-header {
+    margin-block-end: 0;
+  }
+
+  .k-account-hero {
+    display: grid;
+    gap: var(--k-space-5);
+  }
+
+  .k-account-who {
+    display: flex;
+    align-items: center;
+    gap: var(--k-space-4);
+  }
+
+  .k-account-stat {
+    display: grid;
+    gap: var(--k-space-1);
+    align-content: start;
+    min-inline-size: 0;
+  }
+
+  .k-account-stat--link {
+    position: relative;
+  }
+
+  .k-account-stat-cover {
+    position: absolute;
+    inset: calc(var(--k-space-2) * -1);
+    border-radius: var(--k-radius-sm);
+  }
+
+  .k-account-stat--link:hover .k-stat__value {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  .k-account-stat-cover:focus-visible {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: 2px;
+  }
+
+  .k-account-contact {
+    display: grid;
+    gap: var(--k-space-2);
+    justify-items: start;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .k-account-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: var(--k-space-4);
+  }
+
+  .k-account-sec {
+    display: grid;
+    gap: var(--k-space-4);
+    align-content: start;
+  }
+
+  .k-account-title {
+    font-size: var(--k-text-xl);
+  }
+
+  .k-account-help {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-account-form {
+    display: grid;
+    gap: var(--k-space-4);
+  }
+
+  .k-account-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: var(--k-space-4);
+  }
+
+  .k-account-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--k-space-2);
+    margin: 0;
+  }
+
+  .k-account-held {
+    display: grid;
+    gap: var(--k-space-3);
+    justify-items: start;
+  }
+
+  .k-account-danger {
+    border-color: color-mix(in srgb, var(--k-loss) 45%, var(--k-line));
+  }
+
+  .k-account-sec .k-seg {
+    justify-self: start;
+    flex-wrap: wrap;
+  }
+
+  .k-claims,
+  .k-logins,
+  .k-steps {
+    display: grid;
+    gap: var(--k-space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-claim {
+    display: grid;
+    gap: var(--k-space-2);
+    justify-items: start;
+    padding-block-end: var(--k-space-3);
+    border-block-end: 1px solid var(--k-line);
+  }
+
+  .k-claim-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-2);
+  }
+
+  .k-code {
+    padding: var(--k-space-2) var(--k-space-3);
+    border: 1px solid var(--k-line-strong);
+    border-radius: var(--k-radius-sm);
+    background: var(--k-surface);
+    font-family: var(--k-font-mono);
+    font-size: var(--k-text-lg);
+    overflow-wrap: anywhere;
+  }
+
+  .k-login {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--k-space-3);
+  }
+
+  .k-login-main,
+  .k-login-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-2);
+    min-inline-size: 0;
+  }
+
+  .k-login-email {
+    overflow-wrap: anywhere;
+  }
+
+  .k-login-actions form {
+    margin: 0;
+  }
+
+  .k-steps li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--k-space-2);
+  }
+
+  .k-provider-list {
+    display: grid;
+    gap: var(--k-space-3);
+  }
+
+  .k-provider-list form {
+    margin: 0;
+  }
+
+  .k-provider-btn {
+    inline-size: 100%;
+    justify-content: flex-start;
+    gap: var(--k-space-3);
+  }
+
+  .k-provider-mark {
+    flex: none;
+  }
+
+  .k-auth-card {
+    display: grid;
+    gap: var(--k-space-4);
+  }
+
+  .k-auth-lede {
+    color: var(--k-text);
+  }
+
+  .k-auth-note {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+}
 /* Advisor: layout of the plan, the events and the entry form. Everything else is a component (cards, stats, folds, fields). */
 @layer k-pages {
   .adv,
@@ -3954,6 +4396,246 @@
     font-size: var(--k-text-sm);
   }
 }
+/* Kingdoms pages: the list and lookup, the kingdom hero and its concentration meters, the board links and the board tables.
+   Rows, stats, cards, folds, tables and pager come from the shared components; this is only their arrangement here. */
+@layer k-pages {
+  .k-kingdom-lookup {
+    margin-block: var(--k-space-4);
+  }
+
+  .k-kingdom-lookup__form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--k-space-3);
+  }
+
+  .k-kingdom-lookup__form .k-field {
+    flex: 1 1 14rem;
+  }
+
+  .k-kingdom-section {
+    margin-block: var(--k-space-6) var(--k-space-3);
+  }
+
+  .k-kingdom-lede {
+    margin-block-end: var(--k-space-3);
+    color: var(--k-text-2);
+  }
+
+  .k-kingdom-list {
+    display: grid;
+    gap: var(--k-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-kingdom-hero {
+    margin-block: var(--k-space-4);
+    display: grid;
+    gap: var(--k-space-5);
+  }
+
+  .k-kingdom-hero__id {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-4);
+  }
+
+  .k-kingdom-banner {
+    inline-size: 4.5rem;
+    block-size: 4.5rem;
+    border-radius: var(--k-radius-md);
+    object-fit: cover;
+  }
+
+  .k-kingdom-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: var(--k-space-5);
+  }
+
+  .k-meter-row {
+    display: grid;
+    grid-template-columns: 5.5rem 1fr 4rem;
+    align-items: center;
+    gap: var(--k-space-3);
+    padding-block: var(--k-space-2);
+  }
+
+  .k-meter {
+    block-size: 0.5rem;
+    overflow: hidden;
+    border-radius: var(--k-radius-pill);
+    background: var(--k-line);
+  }
+
+  .k-meter-bar {
+    display: block;
+    inline-size: var(--fill, 0%);
+    block-size: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--k-accent), var(--k-accent-2));
+  }
+
+  [dir="rtl"] .k-meter-bar {
+    background: linear-gradient(270deg, var(--k-accent), var(--k-accent-2));
+  }
+
+  .k-meter-value {
+    text-align: end;
+    font-weight: 600;
+  }
+
+  .k-kingdom-folds {
+    display: grid;
+    gap: var(--k-space-3);
+    margin-block-start: var(--k-space-4);
+  }
+
+  .k-board-links {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    gap: var(--k-space-1) var(--k-space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-board-link {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--k-space-3);
+    min-block-size: var(--k-tap);
+    align-items: center;
+    padding-inline: var(--k-space-2);
+    border-radius: var(--k-radius-sm);
+    color: var(--k-text);
+    text-decoration: none;
+  }
+
+  .k-board-link:hover {
+    background: color-mix(in srgb, var(--k-text) 6%, transparent);
+  }
+
+  .k-board-link .k-num {
+    color: var(--k-text-2);
+  }
+
+  .k-kingdom-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: var(--k-space-3) var(--k-space-5);
+    margin: 0;
+  }
+
+  .k-kingdom-facts dt {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-kingdom-facts dd {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  .k-board-name {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--k-space-2);
+    color: var(--k-text);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .k-board-sub {
+    display: block;
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-ally-swatch {
+    flex: none;
+    inline-size: 0.7em;
+    block-size: 0.7em;
+    border-radius: 2px;
+    background: var(--ally, var(--k-series-1));
+  }
+}
+/* Plans: one card per plan, the visitor's own plan lifted with an accent edge. */
+@layer k-pages {
+  .k-plans-page {
+    display: grid;
+    gap: var(--k-space-4);
+  }
+
+  .k-plans-page > .k-page-header {
+    margin-block-end: 0;
+  }
+
+  .k-plans-who,
+  .k-plans-note {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-plans {
+    display: grid;
+    gap: var(--k-space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-plan {
+    display: grid;
+    gap: var(--k-space-4);
+    align-content: start;
+  }
+
+  .k-plan--current {
+    border-color: var(--k-accent);
+    box-shadow:
+      var(--k-shadow-2),
+      0 0 0 1px var(--k-accent);
+  }
+
+  .k-plan-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--k-space-2);
+  }
+
+  .k-plan-name {
+    font-size: var(--k-text-xl);
+  }
+
+  .k-plan-price {
+    font-size: var(--k-text-2xl);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .k-plan-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: var(--k-space-4);
+  }
+
+  .k-plan-perks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--k-space-2);
+  }
+
+  .k-plan .k-btn {
+    justify-self: start;
+  }
+}
 /* Scout hub and the history component (Views/Shared/Components/History). Small on purpose: cards, rows, folds, the chart frame
    and the table do the work; this only lays the pieces out. */
 @layer k-pages {
@@ -4054,5 +4736,79 @@
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+}
+/* Site pages: privacy, data deletion, removal request, status pages and the feature gate. */
+@layer k-pages {
+  .k-legal,
+  .k-gate {
+    display: grid;
+    gap: var(--k-space-4);
+    line-height: var(--k-lh-body);
+  }
+
+  .k-legal > .k-page-header,
+  .k-gate > .k-page-header {
+    margin-block-end: 0;
+  }
+
+  .k-legal-title {
+    margin-block-end: var(--k-space-3);
+    font-size: var(--k-text-xl);
+  }
+
+  .k-legal .k-card > p + p,
+  .k-legal .k-card > p + .k-notice,
+  .k-legal .k-card > ul,
+  .k-legal .k-card > ol,
+  .k-legal .k-card > ol + .k-notice,
+  .k-legal .k-card > .k-notice + .k-actions {
+    margin-block-start: var(--k-space-3);
+  }
+
+  .k-legal-list {
+    padding-inline-start: var(--k-space-5);
+  }
+
+  .k-legal-list > li + li {
+    margin-block-start: var(--k-space-2);
+  }
+
+  .k-steps {
+    display: grid;
+    gap: var(--k-space-2);
+    padding-inline-start: var(--k-space-5);
+  }
+
+  .k-legal .k-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--k-space-2);
+    margin-block-start: var(--k-space-4);
+  }
+
+  .k-legal-form {
+    display: grid;
+    gap: var(--k-space-4);
+  }
+
+  .k-legal-back {
+    font-size: var(--k-text-sm);
+  }
+
+  .k-legal-back a {
+    color: var(--k-accent-2);
+  }
+
+  /* The gate: a lock chip over the notice text and its one action. */
+  .k-gate-chip {
+    margin-block-end: var(--k-space-3);
+  }
+
+  .k-gate-notice {
+    display: grid;
+    justify-items: start;
+    gap: var(--k-space-3);
+    min-inline-size: 0;
   }
 }

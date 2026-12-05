@@ -610,6 +610,15 @@
   <data name="Account.Plan.Default" xml:space="preserve"><value>مشمولة مع كل حساب</value></data>
   <data name="Account.Plan.NoEnd" xml:space="preserve"><value>بلا تاريخ انتهاء</value></data>
   <data name="Account.Plan.SeeAll" xml:space="preserve"><value>قارن الخطط</value></data>
+  <data name="Account.Theme.Title" xml:space="preserve"><value>المظهر</value></data>
+  <data name="Account.Theme.Help" xml:space="preserve"><value>اختر شكل الموقع لك. يُحفظ في حسابك ويرافقك على كل أجهزتك.</value></data>
+  <data name="Account.Theme.Apply" xml:space="preserve"><value>تطبيق المظهر</value></data>
+  <data name="Account.Theme.Name.auto" xml:space="preserve"><value>تلقائي</value></data>
+  <data name="Account.Theme.Name.night" xml:space="preserve"><value>ليلي</value></data>
+  <data name="Account.Theme.Name.day" xml:space="preserve"><value>نهاري</value></data>
+  <data name="Account.Theme.Name.ember" xml:space="preserve"><value>جمري</value></data>
+  <data name="Account.Theme.Name.jade" xml:space="preserve"><value>يشمي</value></data>
+  <data name="Account.Theme.Name.contrast" xml:space="preserve"><value>تباين عالٍ</value></data>
   <data name="Admin.Users.Title" xml:space="preserve"><value>المستخدمون</value></data>
   <data name="Admin.Users.ListTitle" xml:space="preserve"><value>الحسابات</value></data>
   <data name="Admin.Users.Help" xml:space="preserve"><value>ابحث بالاسم الظاهر أو البريد. البريد خاص ويظهر هنا فقط.</value></data>

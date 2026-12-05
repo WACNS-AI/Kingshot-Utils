@@ -7,8 +7,8 @@
     {
         <input type="hidden" name="returnUrl" value="@Model.ReturnUrl"/>
     }
-    <button type="submit" kc-button="secondary" class="kc7-provider-btn">
+    <k-button kind="glass" type="submit" class="k-provider-btn">
         <partial name="_ProviderMark" model="Model.Provider"/>
-        <span class="kc7-provider-text">@string.Format(L[Model.LabelKey].Value, Model.Provider)</span>
-    </button>
+        <span class="k-provider-text">@string.Format(L[Model.LabelKey].Value, Model.Provider)</span>
+    </k-button>
 </form>
