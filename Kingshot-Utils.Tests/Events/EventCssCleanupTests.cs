@@ -3,8 +3,8 @@ using System.Text.RegularExpressions;
 namespace Kingshot_Utils.Tests.Events;
 
 /// <summary>
-/// Batch 5 removes the event CSS that no page uses any more. These checks pin the removed selectors and keep the
-/// events source file (wwwroot/css/src/20-kc-events.css) listed once in the build order.
+/// Batch 5 removes the event CSS that no page uses any more. These checks pin the removed selectors and confirm the
+/// old events source file (wwwroot/css/src/20-kc-events.css) is gone from the build.
 /// </summary>
 public class EventCssCleanupTests
 {
@@ -44,7 +44,8 @@ public class EventCssCleanupTests
 
         var cssDir = Path.Combine(RepoRoot(), "Kingshot-Utils", "wwwroot", "css", "src");
         var order = File.ReadAllLines(Path.Combine(cssDir, "_order.txt")).Select(l => l.Trim());
-        Assert.Equal(1, order.Count(n => n == EventsSource));
-        Assert.True(File.Exists(Path.Combine(cssDir, EventsSource)), "the events source file is missing");
+        // The v2 event pages carry their own styles, so the old events source file is gone entirely.
+        Assert.DoesNotContain(EventsSource, order);
+        Assert.False(File.Exists(Path.Combine(cssDir, EventsSource)), "the old events source file is back");
     }
 }
