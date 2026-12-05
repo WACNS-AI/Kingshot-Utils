@@ -101,14 +101,15 @@ public class HomeDPageTests
         var (status, html) = await GetAsync(f, "/");
 
         Assert.Equal(HttpStatusCode.OK, status);
-        Assert.Matches("<section class=\"kc-hero[^\"]*\" id=\"war-room\"", html);
-        Assert.Equal(3, Regex.Count(html, "<time [^>]*data-countdown datetime=\""));
-        Assert.Matches("class=\"[^\"]*kvk-split[^\"]*\" role=\"img\"", html);
+        Assert.Matches("<div class=\"k-card k-card--hero[^\"]*\"[^>]*id=\"war-room\"", html);
+        Assert.Equal(3, Regex.Count(html, "<time [^>]*data-k-countdown"));
+        Assert.Matches("class=\"k-home-split\" role=\"img\"", html);
         Assert.Contains("#1241 ·", html);
         Assert.Contains("#1305 ·", html);
-        Assert.Contains("<p class=\"kc-split-totals\" dir=\"ltr\">", html);
-        // The daily reset countdown sits inside the reset hook so the shared script rolls it over.
-        Assert.Matches("data-calendar-reset[\\s\\S]*?<time [^>]*data-countdown", html);
+        Assert.Contains("<p class=\"k-home-split-totals\" dir=\"ltr\">", html);
+        // The daily reset countdown sits inside the reset hook and repeats (a period, never a reload); an event's start reloads once.
+        Assert.Matches("data-calendar-reset[\\s\\S]*?<time [^>]*data-k-countdown[^>]*data-repeat=\"86400\"[^>]*data-reload=\"0\"", html);
+        Assert.Equal(1, Regex.Count(html, "data-repeat=\""));
     }
 
     [Fact]
@@ -128,6 +129,9 @@ public class HomeDPageTests
         var (_, html) = await GetAsync(f, "/");
 
         Assert.Contains("KvK prep · day 2 of 5", html);
+        // The prep days are a phase bar: day 1 done, day 2 now, the rest next.
+        Assert.Equal(5, Regex.Count(html, "class=\"k-phase__step\""));
+        Assert.Matches("data-state=\"done\"[^>]*>[\\s\\S]*?Day 1[\\s\\S]*?data-state=\"now\" aria-current=\"step\"", html);
     }
 
     [Fact]
@@ -142,7 +146,7 @@ public class HomeDPageTests
         Assert.Contains("action=\"/players/lookup\"", html);
         Assert.Contains("action=\"/alliances/lookup\"", html);
         Assert.Contains("action=\"/kingdoms/go\"", html);
-        Assert.Matches("class=\"kc-panel[^\"]*\"[^>]*aria-labelledby=\"find-player\"", html);
+        Assert.Matches("class=\"k-card[^\"]*\"[^>]*aria-labelledby=\"find-player\"", html);
     }
 
     [Fact]
@@ -157,7 +161,7 @@ public class HomeDPageTests
         Assert.Contains("id=\"gift-card\"", html);
         Assert.Contains("1 free gift code", html);
         Assert.Contains("Newest:", html);
-        Assert.Contains("<span class=\"kc-code\" dir=\"ltr\">GIFT01</span>", html);
+        Assert.Contains("<span class=\"k-code\" dir=\"ltr\">GIFT01</span>", html);
     }
 
     [Fact]
@@ -262,7 +266,7 @@ public class HomeDPageTests
 
         var (_, html) = await GetAsync(f, "/");
 
-        Assert.Equal(3, Regex.Count(html, "class=\"kc-feed-row"));
+        Assert.Equal(3, Regex.Count(html, "data-feed-row"));
         Assert.Contains("href=\"/gift-codes\"", html);
         Assert.Contains("just now", html);
         Assert.Contains("gift codes", html);
@@ -309,7 +313,7 @@ public class HomeDPageTests
 
         var (_, html) = await GetAsync(f, "/");
 
-        Assert.Single(Regex.Matches(html, "class=\"kc-tile "));
+        Assert.Single(Regex.Matches(html, "class=\"k-home-tile\""));
         Assert.Contains("href=\"/kvk\"", html);
     }
 
@@ -326,8 +330,8 @@ public class HomeDPageTests
         Assert.Contains("dir=\"rtl\"", html);
         Assert.Contains("غرفة العمليات", html);
         Assert.Contains("موجز المعلومات", html);
-        Assert.Matches("<time [^>]*dir=\"ltr\"[^>]*data-countdown", html);
-        Assert.Contains("<span class=\"kc-code\" dir=\"ltr\">GIFT01</span>", html);
+        Assert.Matches("<time [^>]*dir=\"ltr\"[^>]*data-k-countdown", html);
+        Assert.Contains("<span class=\"k-code\" dir=\"ltr\">GIFT01</span>", html);
     }
 
     [Fact]
@@ -338,7 +342,7 @@ public class HomeDPageTests
 
         var (_, html) = await GetAsync(f, "/");
 
-        Assert.Contains("<details class=\"kc-panel kc-fold\" open>", html);
+        Assert.Matches("<details id=\"home-kingdom-fold\" class=\"k-fold\" open", html);
         Assert.Contains("data-section=\"alliance\"", html);
         Assert.Contains("data-section=\"kingdom\"", html);
         Assert.Matches("data-stat=\"power-gain\"", html);

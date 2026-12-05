@@ -1,0 +1,7 @@
+@using Kingshot_Utils.Features.Events
+@* One member of a lineup list: name, power and why they sit in this slot. *@
+@model LineupMember
+<li class="k-lineup__member" data-lineup-member="@Model.Signup.GovernorId">
+    <span class="k-lineup__name"><span dir="auto">@(Model.Signup.Nickname ?? L["Signups.NoName"].Value)</span> <span class="k-num k-su-help">@Html.CompactNumber(Model.Signup.Power)</span></span>
+    <span class="k-su-help">@L[$"Lineup.Reason.{Model.Slot.Reason}"]</span>
+</li>

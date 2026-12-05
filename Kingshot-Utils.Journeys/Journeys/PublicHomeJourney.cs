@@ -32,7 +32,7 @@ public sealed class PublicHomeJourney(JourneySite site, Browser browser)
 
                 // The events of the home kingdom are a table in a fold: its rows are cards on a phone and a table from 640 px.
                 await journey.GotoAsync($"/events/{kid}");
-                await Expect(page.Locator("table.kc-table tr[data-event]").First).ToBeVisibleAsync();
+                await Expect(page.Locator("table.k-table tr[data-event]").First).ToBeVisibleAsync();
 
                 // The personal home (a linked visitor sees their own block and the gift card).
                 await journey.GotoAsync("/");

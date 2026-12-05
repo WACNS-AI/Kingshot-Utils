@@ -18,12 +18,14 @@
         target = target.AddSeconds((Math.Floor((now - target).TotalSeconds / repeat) + 1) * repeat);
     }
     var left = (long)Math.Max(0, Math.Floor((target - now).TotalSeconds));
-    var units = new List<(string Key, string Name, long Value)>
+    var units = new List<(string Key, string Name, long Value)>();
+    // ShowDays = false drops the day tile for a countdown that never reaches a day (the daily reset): no "00 days".
+    if (Model.ShowDays)
     {
-        ("d", L["K.Countdown.Days"].Value, left / 86400),
-        ("h", L["K.Countdown.Hours"].Value, left / 3600 % 24),
-        ("m", L["K.Countdown.Minutes"].Value, left / 60 % 60),
-    };
+        units.Add(("d", L["K.Countdown.Days"].Value, left / 86400));
+    }
+    units.Add(("h", L["K.Countdown.Hours"].Value, left / 3600 % 24));
+    units.Add(("m", L["K.Countdown.Minutes"].Value, left / 60 % 60));
     if (Model.ShowSeconds)
     {
         units.Add(("s", L["K.Countdown.Seconds"].Value, left % 60));

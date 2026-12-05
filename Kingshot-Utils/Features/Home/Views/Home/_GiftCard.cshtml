@@ -22,43 +22,41 @@
         ? L["HomeKc.Gift.Count.None"].Value
         : L[Plural.Key("HomeKc.Gift.Count", (int)Math.Min(gift.ActiveCount, int.MaxValue)), gift.ActiveCount.ToString(CultureInfo.CurrentCulture)].Value;
 }
-<section class="kc-panel kc-panel--gold" id="gift-card" aria-labelledby="gift-card-title"
-         data-claim-run="@run?.Id" data-claim-status="@run?.Status" data-poll-seconds="@gift.PollSeconds">
-    <div class="kc-panel-head">
-        <h2 id="gift-card-title" class="kc-panel-title">@L["Nav.GiftCodes"]</h2>
-    </div>
-    <p class="kc-gift-count"><span class="kc-bob" aria-hidden="true">
+<k-card kind="glass" class="k-home-panel k-home-gift" id="gift-card" aria-labelledby="gift-card-title"
+        data-claim-run="@run?.Id" data-claim-status="@run?.Status" data-poll-seconds="@gift.PollSeconds">
+    <h2 id="gift-card-title" class="k-home-title">@L["Nav.GiftCodes"]</h2>
+    <p class="k-home-gift-count"><span class="k-home-gift-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="24" height="24" focusable="false"><path d="M3 10h18v10H3zM3 10l2-5h14l2 5M12 5v15M9 14h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
     </span> <span>@countText</span></p>
     @if (gift.NewestCode is { } newest)
     {
-        <p class="meta">@L["HomeKc.Gift.Newest"] <span class="kc-code" dir="ltr">@newest</span></p>
+        <p class="k-home-meta">@L["HomeKc.Gift.Newest"] <span class="k-code" dir="ltr">@newest</span><partial name="K/_CopyButton" model="newest" /></p>
     }
-    <div class="kc-gift-action">
+    <div class="k-home-gift-action">
         @if (run is { Active: true })
         {
-            <div class="kc-claim-result" role="status" data-claim-progress data-progress-text="@L["Home.Claim.Progress"].Value">
+            <div class="k-home-claim" role="status" data-claim-progress data-progress-text="@L["Home.Claim.Progress"].Value">
                 <p>@L["Home.Claim.Progress", run.Codes.Count(c => c.Result is not null).ToString(CultureInfo.CurrentCulture), run.Codes.Count.ToString(CultureInfo.CurrentCulture)]</p>
             </div>
-            <button type="button" kc-button="secondary" data-claim-reload hidden>@L["Problem.Reload"]</button>
+            <k-button kind="glass" data-claim-reload hidden>@L["Problem.Reload"]</k-button>
         }
         else if (gift.Case == ClaimCase.Ready && canRedeem)
         {
             @if (gift.ToRedeem is 0)
             {
-                <p class="meta">@L["HomeKc.Gift.AllDone"] <a class="kc-ghost" href="/gift-codes/me">@L["HomeKc.Gift.AttentionLink"]</a></p>
+                <p class="k-home-meta">@L["HomeKc.Gift.AllDone"] <a href="/gift-codes/me">@L["HomeKc.Gift.AttentionLink"]</a></p>
             }
             else
             {
                 <form method="post" action="/home/claim">
                     @Html.AntiForgeryToken()
-                    <button type="submit" kc-button="primary" class="kc-glint">@Html.Raw(string.Format(CultureInfo.CurrentCulture, L["HomeKc.Gift.ClaimFor"].Value, $"<bdi>{WebUtility.HtmlEncode(Model.Label)}</bdi>"))</button>
+                    <k-button type="submit">@Html.Raw(string.Format(CultureInfo.CurrentCulture, L["HomeKc.Gift.ClaimFor"].Value, $"<bdi>{WebUtility.HtmlEncode(Model.Label)}</bdi>"))</k-button>
                 </form>
             }
         }
         else
         {
-            <a kc-button="primary" href="/gift-codes">@L["HomeKc.Gift.Get"]</a>
+            <k-button href="/gift-codes">@L["HomeKc.Gift.Get"]</k-button>
         }
     </div>
     @if (claim is { } r)
@@ -72,7 +70,7 @@
             ClaimStop.Busy => L["HomeKc.Gift.Stopped.Busy"].Value,
             _ => null,
         };
-        <div class="kc-claim-result" role="status">
+        <div class="k-home-claim" role="status">
             <p>@L["HomeKc.Gift.Result", r.Redeemed.ToString(CultureInfo.CurrentCulture), r.Already.ToString(CultureInfo.CurrentCulture)]</p>
             @if (r.Attention > 0)
             {
@@ -92,4 +90,4 @@
             }
         </div>
     }
-</section>
+</k-card>

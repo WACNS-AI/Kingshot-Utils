@@ -9,7 +9,7 @@ namespace Kingshot_Utils.Components;
 /// length of its period from the caller's own settings or calendar data: at zero the target moves forward by whole periods and it
 /// keeps counting, never reloading.
 /// </summary>
-public sealed record KCountdownVm(DateTime TargetUtc, bool ShowSeconds, string Label, int? RepeatSeconds = null, bool ReloadAtZero = true);
+public sealed record KCountdownVm(DateTime TargetUtc, bool ShowSeconds, string Label, int? RepeatSeconds = null, bool ReloadAtZero = true, bool ShowDays = true);
 
 /// <summary>One step of a <see cref="KPhaseBarVm"/>. <see cref="State"/> is <c>done</c>, <c>now</c> or <c>next</c> (anything else is read as <c>next</c>).</summary>
 public sealed record KPhaseStep(string Label, string State);

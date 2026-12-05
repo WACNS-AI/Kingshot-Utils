@@ -6,59 +6,61 @@
     ViewData["Title"] = L["Events.Title"].Value;
     var inv = CultureInfo.InvariantCulture;
     var foldOpen = Model.GoInvalid || Model.HomeKid is null;
+    var calendarIcon = new HtmlString("<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><rect x=\"4\" y=\"5\" width=\"16\" height=\"15\" rx=\"2\"/><path d=\"M4 10h16\"/></svg>");
+    var huntIcon = new HtmlString("<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><circle cx=\"12\" cy=\"14\" r=\"7\"/></svg>");
+    var globeIcon = new HtmlString("<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><circle cx=\"12\" cy=\"12\" r=\"8\"/><path d=\"M4 12h16M12 4c3 3 3 13 0 16M12 4c-3 3-3 13 0 16\"/></svg>");
 }
 
-<partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Events.Title"].Value)' />
+<partial name="K/_PageHeader" model='new KPageHeaderVm(L["Events.Title"].Value, L["Events.Lede"].Value)' />
 
-@await Component.InvokeAsync("GameCalendar", new { hero = true })
+<div class="k-ev">
+    @await Component.InvokeAsync("GameCalendar", new { hero = true })
 
-<div class="kc-tiles">
-    @if (Model.SignupsAllowed)
-    {
-        <a class="kc-tile kc-rise" href="/sign-ups" data-hub-tile="signups" style="--kc-delay: 0ms">
-            <span class="kc-tile-icon kc-tile-icon--sage" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16"/></svg></span>
-            <span>
-                <span class="kc-feed-title">@L["Nav.Signups"]</span>
-                <span class="kc-feed-meta">@(Model.OpenSignups > 0 ? L["KcEv.OpenCount", Model.OpenSignups.ToString(inv)] : L["KcEv.NoneOpen"])</span>
-            </span>
-        </a>
-    }
-    @if (Model.BearHuntAllowed)
-    {
-        <a class="kc-tile kc-rise" href="/bear-hunt" data-hub-tile="bear-hunt" style="--kc-delay: 60ms">
-            <span class="kc-tile-icon kc-tile-icon--ember" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="14" r="7"/></svg></span>
-            <span>
-                <span class="kc-feed-title">@L["Nav.BearHunt"]</span>
-                <span class="kc-feed-meta">@(Model.HuntCount > 0 ? L["KcEv.HuntCount", Model.HuntCount.ToString(inv)] : L["KcEv.HuntNone"])</span>
-            </span>
-        </a>
-    }
-    @if (Model.HomeKid is { } kid)
-    {
-        <a class="kc-tile kc-rise" href="/events/@kid.ToString(inv)" data-hub-tile="kingdom" style="--kc-delay: 120ms">
-            <span class="kc-tile-icon kc-tile-icon--teal" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c3 3 3 13 0 16M12 4c-3 3-3 13 0 16"/></svg></span>
-            <span>
-                <span class="kc-feed-title">@L["KcEv.TileKingdom"]</span>
-                <span class="kc-feed-meta">@L["KcEv.KingdomN", kid.ToString(inv)]</span>
-            </span>
-        </a>
-    }
-    else
-    {
-        <a class="kc-tile kc-rise" href="#other-kingdom" data-hub-tile="kingdom" style="--kc-delay: 120ms">
-            <span class="kc-tile-icon kc-tile-icon--teal" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c3 3 3 13 0 16M12 4c-3 3-3 13 0 16"/></svg></span>
-            <span>
-                <span class="kc-feed-title">@L["KcEv.TileKingdom"]</span>
-                <span class="kc-feed-meta">@L["KcEv.PickKingdom"]</span>
-            </span>
-        </a>
-    }
-</div>
-
-<details class="kc-panel kc-fold" id="other-kingdom"@(foldOpen ? " open" : "")>
-    <partial name="Kc/_FoldHead" model='(L["KcEv.OtherKingdom"].Value, (string?)null)' />
-    <div class="kc-fold-body">
-        <p class="kc-panel-lede">@L["Events.Lede"]</p>
-        <partial name="_KingdomGoForm" model='new KingdomGoFormVm("/events/go", "Events.GoTitle", Model.GoValue, Model.GoInvalid)' />
+    <div class="k-ev-tiles">
+        @if (Model.SignupsAllowed)
+        {
+            <a class="k-card k-ev-tile" href="/sign-ups" data-hub-tile="signups">
+                <span class="k-ev-tile__icon" aria-hidden="true">@calendarIcon</span>
+                <span class="k-ev-tile__text">
+                    <span class="k-ev-tile__title">@L["Nav.Signups"]</span>
+                    <span class="k-ev-tile__meta">@(Model.OpenSignups > 0 ? L["KcEv.OpenCount", Model.OpenSignups.ToString(inv)] : L["KcEv.NoneOpen"])</span>
+                </span>
+            </a>
+        }
+        @if (Model.BearHuntAllowed)
+        {
+            <a class="k-card k-ev-tile" href="/bear-hunt" data-hub-tile="bear-hunt">
+                <span class="k-ev-tile__icon" aria-hidden="true">@huntIcon</span>
+                <span class="k-ev-tile__text">
+                    <span class="k-ev-tile__title">@L["Nav.BearHunt"]</span>
+                    <span class="k-ev-tile__meta">@(Model.HuntCount > 0 ? L["KcEv.HuntCount", Model.HuntCount.ToString(inv)] : L["KcEv.HuntNone"])</span>
+                </span>
+            </a>
+        }
+        @if (Model.HomeKid is { } kid)
+        {
+            <a class="k-card k-ev-tile" href="/events/@kid.ToString(inv)" data-hub-tile="kingdom">
+                <span class="k-ev-tile__icon" aria-hidden="true">@globeIcon</span>
+                <span class="k-ev-tile__text">
+                    <span class="k-ev-tile__title">@L["KcEv.TileKingdom"]</span>
+                    <span class="k-ev-tile__meta">@L["KcEv.KingdomN", kid.ToString(inv)]</span>
+                </span>
+            </a>
+        }
+        else
+        {
+            <a class="k-card k-ev-tile" href="#other-kingdom" data-hub-tile="kingdom">
+                <span class="k-ev-tile__icon" aria-hidden="true">@globeIcon</span>
+                <span class="k-ev-tile__text">
+                    <span class="k-ev-tile__title">@L["KcEv.TileKingdom"]</span>
+                    <span class="k-ev-tile__meta">@L["KcEv.PickKingdom"]</span>
+                </span>
+            </a>
+        }
     </div>
-</details>
+
+    @{
+        var goBody = await Html.PartialAsync("~/Features/Events/Views/Events/_KingdomGo.cshtml", new KingdomGoFormVm("/events/go", "Events.GoTitle", Model.GoValue, Model.GoInvalid));
+    }
+    <partial name="K/_Fold" model='new KFoldVm("other-kingdom", L["KcEv.OtherKingdom"].Value, foldOpen, goBody)' />
+</div>

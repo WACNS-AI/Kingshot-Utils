@@ -16,6 +16,40 @@ public class EventPagesTests
         WebUtility.HtmlDecode(Regex.Match(html, "data-copy=\"([^\"]+\\?edit=[^\"]+)\"").Groups[1].Value);
 
     [Fact]
+    public async Task Public_event_pages_use_the_app_layout_and_no_kc_markup()
+    {
+        using var env = new EventsEnv();
+        await env.Home();
+        var ev = await env.EventAsync(inHours: 48);
+        var s = new UserSession(env.Site);
+
+        foreach (var path in new[] { "/events", "/sign-ups", "/sign-ups/" + ev.Code })
+        {
+            var html = await (await s.GetAsync(path)).Content.ReadAsStringAsync();
+            Assert.Contains("/css/app.min.css", html);
+            Assert.DoesNotContain("/css/site.min.css", html);
+            Assert.DoesNotMatch(@"(class|data)=""[^""]*kc-", html);
+        }
+    }
+
+    [Fact]
+    public async Task Open_events_in_the_calendar_each_count_down()
+    {
+        using var env = new EventsEnv();
+        await env.EventAsync(inHours: 30);
+        await env.EventAsync(inHours: 50);
+
+        var html = await (await new UserSession(env.Site).GetAsync("/events")).Content.ReadAsStringAsync();
+
+        // The daily reset, the hero event and the second event: one countdown each.
+        var items = Regex.Matches(html, "<li[^>]*data-calendar-item[^>]*>.*?</li>", RegexOptions.Singleline);
+        Assert.Single(items); // the second event; the soonest is the hero block
+        Assert.All(items, m => Assert.Contains("data-k-countdown", m.Value));
+        Assert.Equal(3, Regex.Matches(html, "data-k-countdown").Count); // reset, hero, the one row
+        Assert.Contains("data-repeat=\"86400\"", html);
+    }
+
+    [Fact]
     public async Task The_organisers_note_is_drawn_as_a_batch_5_note_panel()
     {
         using var env = new EventsEnv();
@@ -23,7 +57,7 @@ public class EventPagesTests
         var ev = (await env.Events.CreateAsync(await env.TypeAsync("swordland-showdown"), env.Now.AddHours(48), "Bring shields", false))!;
 
         var html = await (await new UserSession(env.Site).GetAsync("/sign-ups/" + ev.Code)).Content.ReadAsStringAsync();
-        var note = Regex.Match(html, "<div class=\"kc-panel kc-ev-note\" data-signup-note>.*?</div>", RegexOptions.Singleline).Value;
+        var note = Regex.Match(html, "<div class=\"k-notice k-notice--info k-ev-note\" data-signup-note>.*?</div>", RegexOptions.Singleline).Value;
         Assert.NotEmpty(note); // was: <div class="notice notice--info signup-note" data-signup-note>
         Assert.Contains("Bring shields", note);
     }
@@ -167,7 +201,8 @@ public class EventPagesTests
         // The hub only: Home no longer carries the calendar.
         var events = await (await s.GetAsync("/events")).Content.ReadAsStringAsync();
         Assert.Contains("data-game-calendar", events);
-        Assert.Contains("data-countdown", events);
+        Assert.Contains("data-k-countdown", events);
+        Assert.DoesNotContain("kc-", events);
         Assert.Contains($"data-calendar-code=\"{second.Code}\"", events);
         Assert.DoesNotContain($"data-calendar-code=\"{first.Code}\"", events); // the soonest is the hero
     }
@@ -180,7 +215,7 @@ public class EventPagesTests
         var s = new UserSession(env.Site);
 
         var html = await (await s.GetAsync("/events")).Content.ReadAsStringAsync();
-        Assert.Contains($"class=\"kc-btn\" href=\"/sign-ups/{ev.Code}\"", html);
+        Assert.Matches($"<a[^>]*k-btn--filled[^>]*href=\"/sign-ups/{ev.Code}\"", html);
 
         await env.Get<FeatureAccessStore>().SaveAsync(EventFeatures.Signups, Audiences.Off);
         var off = await (await s.GetAsync("/events")).Content.ReadAsStringAsync();

@@ -10,87 +10,56 @@
     var name = Model.Type.Name(culture);
     ViewData["Title"] = L["Lineup.PageTitle", name].Value;
     ViewData[PreviewKeys.Description] = L["Lineup.Preview", name].Value;
+    Func<object?, IHtmlContent> lead =
+        @<text><span class="k-su-when">@L["Events.Starts"] @Html.LocalTime(UtcTime.Iso(ev.StartsUtc)) <span dir="ltr">(@ev.StartsUtc.ToString("yyyy-MM-dd HH:mm", inv) UTC)</span></span>
+            · @L["Lineup.HowMade"]</text>;
+    var benchBody = await Html.PartialAsync("~/Features/Events/Views/Signups/_Bench.cshtml", Model);
+    var shareBody = await Html.PartialAsync("~/Features/Events/Views/Signups/_Share.cshtml", (Model.PageUrl, "/sign-ups/" + ev.Code + "/lineup/qr.svg", L["Lineup.QrAlt", name].Value, "", "", false));
 }
-@functions {
-    private async Task Member(LineupMember m)
-    {
-        <li class="kc-lineup-member" data-lineup-member="@m.Signup.GovernorId">
-            <span class="kc-lineup-name"><span dir="auto">@(m.Signup.Nickname ?? L["Signups.NoName"].Value)</span> <span class="kc-small">@Html.CompactNumber(m.Signup.Power)</span></span>
-            <span class="kc-small">@L[$"Lineup.Reason.{m.Slot.Reason}"]</span>
-        </li>
-        await Task.CompletedTask;
-    }
-}
+<partial name="K/_PageHeader" model='new KPageHeaderVm(L["Lineup.PageTitle", name].Value, null, null, null, null, lead(null))' />
+<p class="k-su-back"><a href="/sign-ups/@ev.Code"><span aria-hidden="true" class="k-ev-arrow">←</span> @L["Lineup.BackToSignup"]</a></p>
 
-@{
-    Func<object?, IHtmlContent> back = @<a href="/sign-ups/@ev.Code">@L["Lineup.BackToSignup"]</a>;
-    Func<object?, IHtmlContent> facts =
-        @<text>
-            <p class="kc-ev-meta">
-                <span class="kc-small">@L["Events.Starts"]</span> @Html.LocalTime(UtcTime.Iso(ev.StartsUtc))
-                <span class="kc-small" dir="ltr">(@ev.StartsUtc.ToString("yyyy-MM-dd HH:mm", inv) UTC)</span>
-            </p>
-            <p class="kc-small">@L["Lineup.HowMade"]</p>
-        </text>;
-}
-<partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Lineup.PageTitle", name].Value) { Above = back(null), TitleDir = "auto", Below = facts(null) }' />
-
-<div class="kc-community kc-stack">
-<div class="kc-lineup-teams">
+<div class="k-su">
+<div class="k-lineup">
     @foreach (var team in Model.Lineup.Teams)
     {
-        <section class="kc-lineup-team" aria-labelledby="team-@team.Number.ToString(inv)" data-lineup-team="@team.Number.ToString(inv)">
-            <h2 class="kc-panel-title" id="team-@team.Number.ToString(inv)">@L["Lineup.Team", team.Number.ToString(inv)] <span class="kc-small">@Html.CompactNumber(team.TotalPower)</span></h2>
-            <p class="kc-small">@L["Lineup.Captain"]</p>
-            <ul class="kc-lineup-list">
+        <k-card class="k-lineup__team" aria-labelledby="team-@team.Number.ToString(inv)" data-lineup-team="@team.Number.ToString(inv)">
+            <h2 class="k-su-heading" id="team-@team.Number.ToString(inv)">@L["Lineup.Team", team.Number.ToString(inv)] <span class="k-num k-su-help">@Html.CompactNumber(team.TotalPower)</span></h2>
+            <p class="k-su-label">@L["Lineup.Captain"]</p>
+            <ul class="k-lineup__list">
                 @if (team.Captain is { } c)
                 {
-                    await Member(c);
+                    <partial name="~/Features/Events/Views/Signups/_LineupMember.cshtml" model="c" />
                 }
                 else
                 {
-                    <li class="kc-small">—</li>
+                    <li class="k-su-help">—</li>
                 }
             </ul>
             @for (var r = 0; r < team.Rows.Count; r++)
             {
-                <p class="kc-small">@L["Lineup.Row", (r + 1).ToString(inv)]</p>
-                <ul class="kc-lineup-list">
+                <p class="k-su-label">@L["Lineup.Row", (r + 1).ToString(inv)]</p>
+                <ul class="k-lineup__list">
                     @if (team.Rows[r].Count == 0)
                     {
-                        <li class="kc-small">—</li>
+                        <li class="k-su-help">—</li>
                     }
                     @foreach (var m in team.Rows[r])
                     {
-                        await Member(m);
+                        <partial name="~/Features/Events/Views/Signups/_LineupMember.cshtml" model="m" />
                     }
                 </ul>
             }
-        </section>
+        </k-card>
     }
 </div>
 
 @if (Model.Bench.Total > 0)
 {
-    <details class="kc-panel kc-fold" open data-lineup-bench>
-        <partial name="Kc/_FoldHead" model='(L["Lineup.Bench"].Value, Model.Bench.Total.ToString("N0", inv))' />
-        <div class="kc-fold-body">
-            <ul class="kc-lineup-list">
-                @foreach (var m in Model.Bench.Items)
-                {
-                    await Member(m);
-                }
-            </ul>
-            <partial name="_Pager" model='PagerVm.For(Model.Bench, "bench")' />
-        </div>
-    </details>
+    <div data-lineup-bench>
+        <partial name="K/_Fold" model='new KFoldVm("bench", L["Lineup.Bench"].Value, true, benchBody, Model.Bench.Total.ToString("N0", inv))' />
+    </div>
 }
 
-<details class="kc-panel kc-fold">
-    <partial name="Kc/_FoldHead" model='(L["Lineup.Share"].Value, (string?)null)' />
-    <div class="kc-fold-body kc-stack">
-        <p class="kc-ev-meta"><a class="kc-path" href="@Model.PageUrl" dir="ltr">@Model.PageUrl</a> <partial name="_CopyButton" model="@Model.PageUrl" /></p>
-        <img class="kc-qr" src="/sign-ups/@ev.Code/lineup/qr.svg" width="180" height="180" alt="@L["Lineup.QrAlt", name]" loading="lazy" />
-    </div>
-</details>
+<partial name="K/_Fold" model='new KFoldVm("share", L["Lineup.Share"].Value, false, shareBody)' />
 </div>

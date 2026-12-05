@@ -16,6 +16,9 @@ public sealed class GameCalendarService(EventTypeStore types, EventStore events,
 {
     public const int MaxItems = 30;
 
+    /// <summary>The daily reset repeats every this many seconds (24 hours); the countdowns repeat by it too.</summary>
+    public const int ResetPeriodSeconds = 86400;
+
     public async Task<GameCalendarVm> GetAsync(CultureInfo culture, CancellationToken ct = default)
     {
         var now = time.GetUtcNow().UtcDateTime;
@@ -51,7 +54,7 @@ public sealed class GameCalendarService(EventTypeStore types, EventStore events,
     {
         var at = ParseTimeOfDay(resetUtc) ?? TimeSpan.Zero;
         var today = DateTime.SpecifyKind(now.Date + at, DateTimeKind.Utc);
-        return today > now ? today : today.AddDays(1);
+        return today > now ? today : today.AddSeconds(ResetPeriodSeconds);
     }
 
     /// <summary>"HH:mm" (00:00–23:59) as a time of day, or null.</summary>

@@ -1,22 +1,26 @@
 @using System.Globalization
+@using Kingshot_Utils.Components
 @using Kingshot_Utils.Features.Home
 @using Kingshot_Utils.MightPulse
 @model HomeVm
 @inject Kingshot_Utils.Features.Accounts.CurrentVisitor Visitor
 @inject Kingshot_Utils.Features.Access.IAccessService Access
 
+@functions {
+    private string Plain(long? value) => value is { } v ? Html.CompactPlain(v) : L["NotAvailable"].Value;
+}
 @if (Model.You is { Model: { } you } youPage)
 {
     var giftsVisible = await Access.GateAsync(Kingshot_Utils.Features.GiftCodes.GiftCodeFeatures.Redeem, Context.RequestAborted) is not Kingshot_Utils.Features.Access.FeatureGate.Hidden;
-    <section class="kc-panel" data-section="you" aria-labelledby="home-you">
-        <div class="kc-panel-head">
-            <h2 id="home-you" class="kc-panel-title">@L["Home.You.Title"]</h2>
-            <a kc-button="ghost" kc-size="sm" href="/players/@you.GovernorId">@L["Home.You.Open"]</a>
+    <k-card kind="glass" class="k-home-panel" data-section="you" aria-labelledby="home-you">
+        <div class="k-home-head">
+            <h2 id="home-you" class="k-home-title">@L["Home.You.Title"]</h2>
+            <k-button kind="glass" size="sm" href="/players/@you.GovernorId">@L["Home.You.Open"]</k-button>
         </div>
-        <div class="kc-home-you-id">
-            <partial name="_Avatar" model="@((you.Name ?? you.GovernorId, you.AvatarUrl, "lg"))" />
-            <div class="kc-home-you-who">
-                <p class="kc-home-you-name">
+        <div class="k-home-you-id">
+            <partial name="K/_Avatar" model="new KAvatarVm(you.AvatarUrl, you.Name ?? you.GovernorId, 56)" />
+            <div class="k-home-you-who">
+                <p class="k-home-you-name">
                     @if (you.Name is not null)
                     {
                         @Html.GameName(you.Name)
@@ -26,8 +30,8 @@
                         <span dir="ltr">@you.GovernorId</span>
                     }
                 </p>
-                <p class="kc-home-you-meta">
-                    <span>@L["Home.You.Id"] <span dir="ltr" class="num">@you.GovernorId</span></span>
+                <p class="k-home-you-meta">
+                    <span>@L["Home.You.Id"] <span dir="ltr" class="k-num">@you.GovernorId</span></span>
                     @if (you.Kid is { } yk)
                     {
                         <a href="/kingdoms/@yk.ToString(CultureInfo.InvariantCulture)">@L["Players.KingdomLink", yk.ToString(CultureInfo.InvariantCulture)]</a>
@@ -41,35 +45,34 @@
         </div>
         @if (youPage.Status != MightPulseStatus.Ok && you.Name is null)
         {
-            <partial name="_ApiProblem" model="youPage.Status" view-data="@FetchingViewData.For(ViewData, youPage.FetchingKey)" />
+            <partial name="K/_ApiProblem" model="youPage.Status" view-data="@FetchingViewData.For(ViewData, youPage.FetchingKey)" />
         }
-        <dl class="kc-stats">
-            <div class="kc-stat" data-stat="you-power">
-                <dt class="kc-stat-label">@L["Home.Power"]</dt>
-                <dd class="kc-stat-value">@Html.CompactNumber(you.Power)</dd>
+        <div class="k-home-figures" data-reveal="count">
+            <div data-stat="you-power">
+                <partial name="K/_Stat" model='new KStatVm(L["Home.Power"].Value, Plain(you.Power), null, 0, null)' />
                 @if (you.PowerRank is > 0)
                 {
-                    <dd class="kc-stat-note">@Html.Rank(you.PowerRank) · @L["Home.RankInKingdom"]</dd>
+                    <p class="k-home-note">@Html.Rank(you.PowerRank) · @L["Home.RankInKingdom"]</p>
                 }
             </div>
-            <div class="kc-stat" data-stat="you-power-gain">
-                <dt class="kc-stat-label">@L["Home.PowerGain7d"]</dt>
-                <dd class="kc-stat-value">@Html.CompactNumber(you.PowerChange7d)</dd>
+            <div data-stat="you-power-gain">
+                <partial name="K/_Stat" model='new KStatVm(L["Home.PowerGain7d"].Value, Plain(you.PowerChange7d), null, 0, null)' />
             </div>
             @if (giftsVisible && you.GiftCodesToRedeem is { } gifts)
             {
-                <div class="kc-stat" data-stat="you-gift-codes" data-count="@gifts.ToString(CultureInfo.InvariantCulture)">
-                    <dt class="kc-stat-label">@L["Home.You.GiftCodes"]</dt>
-                    <dd class="kc-stat-value"><a class="kc-home-stat-link" href="/gift-codes/me?id=@you.GovernorId">@gifts.ToString(CultureInfo.CurrentCulture)</a></dd>
+                <div data-stat="you-gift-codes" data-count="@gifts.ToString(CultureInfo.InvariantCulture)">
+                    <a class="k-home-stat-link" href="/gift-codes/me?id=@you.GovernorId" aria-label="@L["Home.You.GiftCodes"]: @gifts.ToString(CultureInfo.CurrentCulture)">
+                        <partial name="K/_Stat" model='new KStatVm(L["Home.You.GiftCodes"].Value, gifts.ToString(CultureInfo.CurrentCulture), null, 0, null)' />
+                    </a>
                 </div>
             }
-        </dl>
-        <div class="kc-home-foot">
-            <partial name="_DataStatus" model="youPage.DataStatus" />
         </div>
-    </section>
+        <div class="k-home-foot">
+            <partial name="K/_DataStatus" model="youPage.DataStatus" />
+        </div>
+    </k-card>
 }
 else if (Visitor.IsSignedIn && Model.You is null)
 {
-    <p class="kc-home-invite" data-home-you="none"><a href="/account#acct-player">@L["Home.You.Link"]</a></p>
+    <p class="k-home-invite" data-home-you="none"><a href="/account#acct-player">@L["Home.You.Link"]</a></p>
 }

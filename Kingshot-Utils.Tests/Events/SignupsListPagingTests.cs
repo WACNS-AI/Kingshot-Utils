@@ -18,7 +18,7 @@ public class SignupsListPagingTests
     private static int Count(string html, string needle) => Regex.Matches(html, Regex.Escape(needle)).Count;
 
     private static string DetailsTag(string html) =>
-        Regex.Match(html, "<details[^>]*data-past-fold[^>]*>", RegexOptions.Singleline).Value;
+        Regex.Match(html, "<details[^>]*id=\"past\"[^>]*>", RegexOptions.Singleline).Value;
 
     private static async Task SetPageSizeAsync(EventsEnv env) =>
         await env.Configure(s => s with { ListPageSize = 5 });
@@ -50,7 +50,7 @@ public class SignupsListPagingTests
 
         var html = await GetAsync(env, "/sign-ups");
 
-        Assert.Contains("data-past-fold", html);
+        Assert.Contains("id=\"past\"", html);
         Assert.Contains("data-past-load", html);
         Assert.DoesNotContain("data-past-row", html);
         Assert.NotEmpty(DetailsTag(html));
@@ -119,6 +119,6 @@ public class SignupsListPagingTests
 
         Assert.True(html.IndexOf($"data-signup-event=\"{sooner.Code}\"", StringComparison.Ordinal)
             < html.IndexOf($"data-signup-event=\"{later.Code}\"", StringComparison.Ordinal));
-        Assert.Contains("kc-chip--win", html);
+        Assert.Contains("k-badge--win", html);
     }
 }

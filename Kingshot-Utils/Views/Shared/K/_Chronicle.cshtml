@@ -1,0 +1,40 @@
+@using System.Globalization
+@using Kingshot_Utils.Models
+@model IReadOnlyList<ChronicleItem>
+@* The chronicle strip (v2 version of _Chronicle, same data and behaviour): recent events as chips that scroll sideways, drawn once
+   per page (it marks HttpContext.Items[ChronicleItem.ShownItem]). A chip links only when its address is local or http(s)
+   (ChronicleItem.SafeHref); its kind is a word for screen readers as well as a colour. Usage: Home draws it under the page header
+   from ViewData[ChronicleItem.ViewDataKey]. Styles live in css/v2/app/60-home.css. *@
+@{
+    Context.Items[ChronicleItem.ShownItem] = true;
+}
+<section class="k-chronicle" aria-labelledby="chronicle-title">
+    <h2 id="chronicle-title" class="k-chronicle__title">@L["Chronicle.Title"]</h2>
+    <ol class="k-chronicle__strip" tabindex="0" aria-labelledby="chronicle-title">
+        @foreach (var entry in Model)
+        {
+            var kind = entry.Kind.ToString().ToLowerInvariant();
+            var chipClass = $"k-chip k-chronicle__chip{(entry.IsNew ? " is-new" : "")}";
+            Func<object?, IHtmlContent> inner =
+                @<text>
+                    <span class="k-chronicle__swatch" aria-hidden="true"></span>
+                    <span class="k-sr">@L[$"Chronicle.Kind.{entry.Kind}"]:</span>
+                    @if (entry.WhenUtc is { } when)
+                    {
+                        <time class="k-chronicle__when k-num" datetime="@when.ToString("O", CultureInfo.InvariantCulture)" data-local="date">@when.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)</time>
+                    }
+                    <span class="k-chronicle__text" dir="auto">@entry.Text</span>
+                </text>;
+            <li class="k-chronicle__item" data-kind="@kind">
+                @if (entry.SafeHref(Url) is { } href)
+                {
+                    <a class="@chipClass" href="@href">@inner(null)</a>
+                }
+                else
+                {
+                    <span class="@chipClass">@inner(null)</span>
+                }
+            </li>
+        }
+    </ol>
+</section>

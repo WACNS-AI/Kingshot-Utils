@@ -8,7 +8,7 @@ namespace Kingshot_Utils.Tests.Events;
 
 public class EventHubTests
 {
-    private const string OtherFold = "<details class=\"kc-panel kc-fold\" id=\"other-kingdom\"";
+    private const string OtherFold = "<details id=\"other-kingdom\" class=\"k-fold\"";
 
     private static async Task<string> HubAsync(UserSession s, string url = "/events") =>
         await (await s.GetAsync(url)).Content.ReadAsStringAsync();
@@ -26,7 +26,7 @@ public class EventHubTests
         Assert.Contains("data-hub-tile=\"signups\"", html);
         Assert.Contains("data-hub-tile=\"bear-hunt\"", html);
         Assert.Contains("data-hub-tile=\"kingdom\"", html);
-        Assert.Contains(OtherFold + " open>", html);
+        Assert.Contains(OtherFold + " open=\"open\">", html);
     }
 
     [Fact]
@@ -88,7 +88,7 @@ public class EventHubTests
         var html = await res.Content.ReadAsStringAsync();
 
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
-        Assert.Contains(OtherFold + " open>", html);
+        Assert.Contains(OtherFold + " open=\"open\">", html);
         Assert.Contains("data-validation=\"KingdomGo\"", html);
     }
 

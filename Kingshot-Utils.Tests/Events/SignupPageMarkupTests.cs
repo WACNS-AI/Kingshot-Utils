@@ -64,7 +64,7 @@ public class SignupPageMarkupTests
         Assert.Contains("UTC)", html);
         var hours = Regex.Matches(html, "data-utc-instant=\"([^\"]+)\"").Select(match => match.Groups[1].Value);
         Assert.Equal(Enumerable.Range(0, 24).Select(hour => UtcTime.Iso(ev.StartsUtc.Date.AddHours(hour))), hours);
-        Assert.Contains("class=\"kc-hour-local\"", html);
+        Assert.Contains("class=\"k-hour-local\"", html);
     }
 
     [Fact]
@@ -83,7 +83,7 @@ public class SignupPageMarkupTests
         // The form posts what the page renders: every question the type asks, under the names the controller reads.
         var form = RenderedForm.One(page, url);
         Assert.Equal(["governorId", "hours", "note", "troopTier", "troopType", "truegold"], form.Offered);
-        Assert.Equal(24, Regex.Matches(page, "<input type=\"checkbox\" name=\"hours\"").Count);
+        Assert.Equal(24, Regex.Matches(page, "<input class=\"k-hour__input\" type=\"checkbox\" name=\"hours\"").Count);
 
         var post = await form.SubmitAsync(
             s,
@@ -128,13 +128,13 @@ public class SignupPageMarkupTests
         var url = "/sign-ups/" + ev.Code;
 
         var open = await PageAsync(s, url);
-        Assert.Contains("data-countdown", open);
+        Assert.Contains("data-k-countdown", open);
         Assert.Contains("data-signup-form", open);
 
         await env.Events.SetClosedAsync(ev.Id, true);
         var closed = await PageAsync(s, url);
         Assert.Contains("data-signup-closed", closed);
         Assert.DoesNotContain("data-signup-form", closed);
-        Assert.DoesNotContain("data-countdown", closed);
+        Assert.DoesNotContain("data-k-countdown", closed);
     }
 }
