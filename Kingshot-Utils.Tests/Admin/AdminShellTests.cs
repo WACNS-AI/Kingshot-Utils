@@ -56,6 +56,14 @@ public class AdminShellTests : IClassFixture<AdminShellFixture>
         var html = await res.Content.ReadAsStringAsync();
 
         Assert.Equal(System.Net.HttpStatusCode.OK, res.StatusCode);
+        // Pages already on the v2 owner shell (_AdminLayout) carry its k-adm frame; the rest still carry the old chrome.
+        if (html.Contains("class=\"k-body k-adm\""))
+        {
+            Assert.Contains("class=\"k-adm-frame", html);
+            Assert.Contains("class=\"k-adm-top\"", html);
+            return;
+        }
+
         Assert.Contains("class=\"admin-side\"", html);
         Assert.Contains("class=\"admin-rail\"", html);
         Assert.Contains("class=\"admin-sheet\"", html);

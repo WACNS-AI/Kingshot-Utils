@@ -1,102 +1,83 @@
+@using Kingshot_Utils.Admin
+@using Kingshot_Utils.Components
 @using Kingshot_Utils.Features.AdminMembers
 @using Kingshot_Utils.Features.AdminMembers.Controllers
+@using Microsoft.AspNetCore.Html
 @model AdminProvidersPageModel
 @{
     ViewData["Title"] = L["Admin.Providers.Title"].Value;
+    if (Model.Done is { } doneCode)
+        ViewData[AdminShellKeys.Done] = (doneCode, $"Admin.Providers.Done.{doneCode}");
 }
 
-<div class="admin">
-<partial name="_AdminNav" model="@("providers")" />
+<div class="k-mem">
+<partial name="K/_PageHeader" model='new KPageHeaderVm(L["Admin.Providers.Title"].Value, L["Admin.Providers.Help"].Value)' />
 
-@if (Model.Done is { } done)
+@foreach (var code in Model.Errors)
 {
-    <div class="notice notice--info admin-flash" role="status" data-admin-done="@done">
-        <span class="notice-swatch" aria-hidden="true"></span>
-        <p class="notice-text">@L[$"Admin.Providers.Done.{done}"]</p>
-    </div>
+    <div data-admin-error="@code"><partial name="K/_Notice" model='new KNoticeVm("error", L[$"Admin.Providers.Error.{code}"].Value + " (" + Model.ErrorProvider + ")", null)' /></div>
 }
 
-<div class="admin-panes">
-    @foreach (var code in Model.Errors)
+<section class="k-mem-stack" aria-labelledby="providers-list">
+    <h2 class="k-mem-title" id="providers-list">@L["Admin.Providers.ListTitle"]</h2>
+    @foreach (var row in Model.Providers)
     {
-        <div class="notice notice--error admin-flash" role="alert" data-admin-error="@code">
-            <span class="notice-swatch" aria-hidden="true"></span>
-            <p class="notice-text">@L[$"Admin.Providers.Error.{code}"] (@Model.ErrorProvider)</p>
-        </div>
-    }
+        var p = row.Config;
+        var slug = p.Provider.ToLowerInvariant();
+        @* The client secret is never written back to the page: only whether one is set. The field stays empty and an empty post keeps the stored secret. *@
+        Func<object?, IHtmlContent> body =
+            @<div class="k-mem-stack">
+                <p class="k-mem-lede">
+                    @L["Admin.Providers.RedirectUrl"]
+                    <code dir="ltr" class="k-mem-url" data-redirect-url>@row.RedirectUrl</code>
+                </p>
 
-    <section class="kc-panel" aria-labelledby="providers-list">
-        <header class="kc-panel-head">
-            <h2 class="kc-panel-title" id="providers-list">@L["Admin.Providers.ListTitle"]</h2>
-        </header>
-        <p class="kc-panel-lede">@L["Admin.Providers.Help"]</p>
+                <form method="post" action="/admin/providers/@p.Provider/save" class="k-mem-form" novalidate>
+                    @Html.AntiForgeryToken()
+                    <k-field label="@L["Admin.Providers.ClientId"].Value">
+                        <input id="clientId-@slug" name="clientId" type="text" dir="ltr" autocomplete="off" spellcheck="false"
+                               maxlength="@AdminProvidersController.ClientIdMaxLength" required value="@p.ClientId" />
+                    </k-field>
+                    <k-field label="@L["Admin.Providers.NewSecret"].Value" hint="@L[p.HasSecret ? "Admin.Providers.SecretKeepHelp" : "Admin.Providers.SecretNewHelp"].Value">
+                        <input id="secret-@slug" name="secret" type="password" dir="ltr" autocomplete="new-password" spellcheck="false"
+                               maxlength="@AdminProvidersController.SecretMaxLength" />
+                    </k-field>
+                    <div class="k-mem-actions k-mem-wide">
+                        <k-button type="submit">@L["Admin.Providers.Save"]</k-button>
+                    </div>
+                </form>
 
-        <div class="kc-stack">
-            @foreach (var row in Model.Providers)
-            {
-                var p = row.Config;
-                var slug = p.Provider.ToLowerInvariant();
-                <details class="kc-panel kc-fold" data-provider="@p.Provider" data-provider-state="@(p.Enabled ? "on" : "off")" open="@(Model.ErrorProvider == p.Provider)">
-                    <summary class="kc-fold-head">
-                        <span class="kc-fold-title">@p.Provider</span>
-                        <span class="kc-fold-tags">
-                            <span class="kc-chip @(p.Enabled ? "kc-chip--win" : "kc-chip--mute")">@L[p.Enabled ? "Admin.Providers.State.on" : "Admin.Providers.State.off"]</span>
-                            <span class="kc-chip @(p.HasSecret ? "kc-chip--mute" : "kc-chip--ember")" data-secret-state="@(p.HasSecret ? "set" : "unset")">@L["Admin.Providers.Secret"]: @L[p.HasSecret ? "Admin.Providers.Secret.set" : "Admin.Providers.Secret.unset"]</span>
-                        </span>
-                        <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
-                    </summary>
-                    <div class="kc-fold-body kc-stack">
-                        <p class="kc-panel-lede">
-                            @L["Admin.Providers.RedirectUrl"]
-                            <code dir="ltr" class="kc-facts-url" data-redirect-url>@row.RedirectUrl</code>
-                        </p>
-
-                        <form method="post" action="/admin/providers/@p.Provider/save" class="kc-form" novalidate>
+                <div class="k-mem-actions">
+                    @if (p.Enabled)
+                    {
+                        <k-confirm trigger="@L["Admin.Providers.Disable"].Value" question="@L["Admin.Providers.DisableConfirm"].Value">
+                            <form method="post" action="/admin/providers/@p.Provider/enabled">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="enabled" value="false" />
+                                <k-button type="submit" kind="glass" class="k-danger">@L["Admin.Providers.Disable"]</k-button>
+                            </form>
+                        </k-confirm>
+                    }
+                    else
+                    {
+                        <form method="post" action="/admin/providers/@p.Provider/enabled">
                             @Html.AntiForgeryToken()
-                            <kc-field label="@L["Admin.Providers.ClientId"].Value">
-                                <input id="clientId-@slug" name="clientId" type="text" dir="ltr" autocomplete="off" spellcheck="false"
-                                       maxlength="@AdminProvidersController.ClientIdMaxLength" required value="@p.ClientId" />
-                            </kc-field>
-                            <kc-field label="@L["Admin.Providers.NewSecret"].Value" hint="@L[p.HasSecret ? "Admin.Providers.SecretKeepHelp" : "Admin.Providers.SecretNewHelp"].Value">
-                                <input id="secret-@slug" name="secret" type="password" dir="ltr" autocomplete="new-password" spellcheck="false"
-                                       maxlength="@AdminProvidersController.SecretMaxLength" />
-                            </kc-field>
-                            <div class="kc-actions kc-form-wide">
-                                <button type="submit" kc-button="primary">@L["Admin.Providers.Save"]</button>
-                            </div>
+                            <input type="hidden" name="enabled" value="true" />
+                            <k-button type="submit" kind="glass">@L["Admin.Providers.Enable"]</k-button>
                         </form>
-
-                        <div class="kc-actions">
-                            @if (p.Enabled)
-                            {
-                                <kc-confirm trigger="@L["Admin.Providers.Disable"].Value" question="@L["Admin.Providers.DisableConfirm"].Value">
-                                    <form method="post" action="/admin/providers/@p.Provider/enabled">
-                                        @Html.AntiForgeryToken()
-                                        <input type="hidden" name="enabled" value="false" />
-                                        <button type="submit" kc-button="danger">@L["Admin.Providers.Disable"]</button>
-                                    </form>
-                                </kc-confirm>
-                            }
-                            else
-                            {
-                                <form method="post" action="/admin/providers/@p.Provider/enabled">
-                                    @Html.AntiForgeryToken()
-                                    <input type="hidden" name="enabled" value="true" />
-                                    <button type="submit" kc-button="secondary">@L["Admin.Providers.Enable"]</button>
-                                </form>
-                            }
-                        </div>
-                    </div>
-                </details>
-                @if (p.Enabled && row.OnlyReachable > 0)
-                {
-                    <div class="notice notice--error" role="note" data-only-reachable="@row.OnlyReachable">
-                        <span class="notice-swatch" aria-hidden="true"></span>
-                        <p class="notice-text">@p.Provider: @string.Format(L["Admin.Providers.OnlyReachable"].Value, row.OnlyReachable)</p>
-                    </div>
-                }
-            }
+                    }
+                </div>
+            </div>;
+        var hint = L[p.Enabled ? "Admin.Providers.State.on" : "Admin.Providers.State.off"].Value + " · " + L["Admin.Providers.Secret"].Value + ": " + L[p.HasSecret ? "Admin.Providers.Secret.set" : "Admin.Providers.Secret.unset"].Value;
+        <div data-provider="@p.Provider" data-provider-state="@(p.Enabled ? "on" : "off")" data-secret-state="@(p.HasSecret ? "set" : "unset")">
+            <partial name="K/_Fold" model='new KFoldVm("provider-" + slug, p.Provider, Model.ErrorProvider == p.Provider, body(null), hint)' />
         </div>
-    </section>
-</div>
+        @if (p.Enabled && row.OnlyReachable > 0)
+        {
+            <div data-only-reachable="@row.OnlyReachable">
+                <partial name="K/_Notice" model='new KNoticeVm("error", p.Provider + ": " + string.Format(L["Admin.Providers.OnlyReachable"].Value, row.OnlyReachable), null)' />
+            </div>
+        }
+    }
+</section>
 </div>

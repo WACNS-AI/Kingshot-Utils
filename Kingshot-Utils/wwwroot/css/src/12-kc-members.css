@@ -2,20 +2,6 @@
 /* The owner's members and access pages (users, claims, plans, access, providers, removals): only what is particular to them.
    The stack, lede, actions, facts, form grid, inline form and item cards are components (04-components.css). */
 
-.kc-facts-url {
-  display: block;
-  margin-block-start: var(--ks-space-1);
-  overflow-wrap: anywhere;
-}
-
-/* A fold's one-line hint beside its title: the key, the state chips. */
-.kc-fold-tags {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--ks-space-1) var(--ks-space-2);
-}
-
 /* Several kc-confirm and form buttons in a table cell stay on one row when they fit. */
 .kc-table .kc-actions {
   justify-content: flex-end;
@@ -23,14 +9,5 @@
 
 .kc-table .kc-actions .kc-confirm {
   text-align: start;
-}
-
-.kc-claim-shot-link {
-  justify-self: start;
-}
-
-.kc-claim-steps {
-  margin: 0;
-  padding-inline-start: var(--ks-space-5);
 }
 }

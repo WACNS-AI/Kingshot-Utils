@@ -752,3 +752,155 @@
   }
 
 }
+/* Members and access pages (users, claims, plans, access, providers, removals): only what is particular to them. Cards, buttons,
+   fields, folds, tables, badges and notices are the app components; this file adds the page grid, the facts list and form grids. */
+@layer k-pages {
+  .k-mem {
+    display: grid;
+    gap: var(--k-space-5);
+    min-inline-size: 0;
+  }
+
+  .k-mem-sec,
+  .k-mem-item {
+    display: grid;
+    gap: var(--k-space-4);
+    align-content: start;
+    min-inline-size: 0;
+  }
+
+  .k-mem-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-2) var(--k-space-3);
+  }
+
+  .k-mem-title {
+    margin: 0;
+    font-size: var(--k-text-xl);
+  }
+
+  .k-mem-lede {
+    margin: 0;
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-mem-items,
+  .k-mem-stack {
+    display: grid;
+    gap: var(--k-space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    min-inline-size: 0;
+  }
+
+  .k-mem-name {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .k-mem-tags {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-1) var(--k-space-2);
+  }
+
+  .k-mem-facts {
+    display: grid;
+    grid-template-columns: minmax(7rem, max-content) minmax(0, 1fr);
+    gap: var(--k-space-2) var(--k-space-4);
+    margin: 0;
+  }
+
+  .k-mem-facts dt {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-mem-facts dd {
+    margin: 0;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .k-mem-mute {
+    color: var(--k-text-2);
+  }
+
+  .k-mem-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--k-space-2) var(--k-space-3);
+  }
+
+  .k-mem-actions form {
+    margin: 0;
+  }
+
+  .k-mem-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+    gap: var(--k-space-4);
+    align-items: start;
+  }
+
+  .k-mem-wide {
+    grid-column: 1 / -1;
+  }
+
+  .k-mem-inline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--k-space-3);
+    margin: 0;
+  }
+
+  .k-mem-inline .k-field {
+    flex: 1 1 14rem;
+  }
+
+  .k-mem-url {
+    display: block;
+    margin-block-start: var(--k-space-1);
+    overflow-wrap: anywhere;
+  }
+
+  .k-mem-shot {
+    justify-self: start;
+  }
+
+  .k-mem-shot img {
+    display: block;
+    max-inline-size: 100%;
+    max-block-size: 30rem;
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-radius-md);
+  }
+
+  .k-mem-code {
+    font-size: var(--k-text-xl);
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .k-mem-steps {
+    margin: 0;
+    padding-inline-start: var(--k-space-5);
+  }
+
+  /* Several confirms and buttons in a table cell stay on one row when they fit. */
+  .k-table .k-mem-actions {
+    justify-content: flex-end;
+  }
+
+  .k-fold-body .k-mem-stack {
+    padding-block-start: var(--k-space-2);
+  }
+}
