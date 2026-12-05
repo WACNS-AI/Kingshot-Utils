@@ -113,12 +113,12 @@
             }
             else
             {
-                <span class="k-avatar k-avatar--initial k-ally-flag" aria-hidden="true" style="--k-avatar-size:72px" data-avatar-initials>@Kingshot_Utils.Features.Accounts.AvatarUrl.Initial(avatarName)</span>
+                <span class="k-avatar k-avatar--initial k-ally-flag" aria-hidden="true" data-avatar-initials>@Kingshot_Utils.Features.Accounts.AvatarUrl.Initial(avatarName)</span>
             }
             <partial name="K/_PageHeader" model='new KPageHeaderVm(ViewData["Title"] as string ?? a.Tag, null, null, actions(null), "alliance-title", facts(null), hero + VtNames.NameSuffix)' />
         </div>
         <partial name="K/_DataStatus" model="data.DataStatus" />
-        <partial name="K/_Pass" model='new KPassVm("alliance", a.Name ?? a.Tag, a.Tag, a.Kid, a.FlagUrl, L["Players.Power"].Value, a.Power is { } passPower ? Html.CompactPlain(passPower) : rankNa, $"/alliances/{kidText}/{tagPath}", null)' />
+        <partial name="K/_Pass" model='new KPassVm("alliance", avatarName, a.Tag, a.Kid, a.FlagUrl, L["Players.Power"].Value, a.Power is { } passPower ? Html.CompactPlain(passPower) : rankNa, $"/alliances/{kidText}/{tagPath}", null)' />
 
         <div class="k-ally-stats" role="group" aria-label="@L["Alliances.Stats"]" data-reveal="count">
             <div data-stat="power"><partial name="K/_Stat" model='new KStatVm(L["Players.Power"].Value, a.Power is { } power ? Html.CompactPlain(power) : rankNa, null, 0, null)' /></div>

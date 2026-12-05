@@ -342,4 +342,33 @@ public class AlliancesPagesTests
 
         Assert.DoesNotContain("--k-split:", noSplit);
     }
+
+    [Fact]
+    public async Task Details_has_a_share_card_image_and_a_pass()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Alliance.Returns(Full());
+        using var f = FactoryWith(fake);
+
+        var (_, html) = await GetAsync(f, "/alliances/1241/NAM");
+
+        Assert.Contains("<meta property=\"og:image\" content=\"http://localhost/og/alliance/1241/NAM.png\"", html);
+        Assert.Contains("class=\"k-pass\" data-kind=\"alliance\"", html);
+        Assert.Matches("data-share=\"http://localhost/alliances/1241/NAM\"", html);
+        Assert.Matches("k-pass__label\">Power</span>\\s*<span class=\"k-pass__value", html);
+    }
+
+    [Fact]
+    public async Task Details_encodes_a_special_character_tag_in_the_share_card_and_share_url()
+    {
+        var fake = new FakeMightPulseClient();
+        var full = Full();
+        fake.Alliance.Returns(full with { Tag = "A&b", Info = full.Info! with { Abbr = "A&b" } });
+        using var f = FactoryWith(fake);
+
+        var (_, html) = await GetAsync(f, "/alliances/1241/A%26b");
+
+        Assert.Contains("content=\"http://localhost/og/alliance/1241/A%26b.png\"", html);
+        Assert.Contains("data-share=\"http://localhost/alliances/1241/A%26b\"", html);
+    }
 }

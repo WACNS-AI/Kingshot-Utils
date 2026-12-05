@@ -214,4 +214,19 @@ public class HeadersAndPreviewsTests
         Assert.DoesNotContain("Power", description);
         Assert.DoesNotContain("Kingdom", description);
     }
+
+    [Fact]
+    public async Task A_share_card_image_is_shown_large_with_its_size()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Alliance.Returns(TestFixtures.Load<Kingshot_Utils.MightPulse.Dtos.AllianceDto>("alliance_full.json"));
+        using var f = FactoryWith(fake);
+
+        var html = await (await Client(f).GetAsync("/alliances/1241/NAM")).Content.ReadAsStringAsync();
+
+        Assert.Contains("<meta property=\"og:image\" content=\"http://localhost/og/alliance/1241/NAM.png\"", html);
+        Assert.Contains("<meta property=\"og:image:width\" content=\"1200\"", html);
+        Assert.Contains("<meta property=\"og:image:height\" content=\"630\"", html);
+        Assert.Contains("<meta name=\"twitter:card\" content=\"summary_large_image\"", html);
+    }
 }

@@ -56,7 +56,7 @@
             var sharePctA = SharePct(roundedA);
             var sharePctB = SharePct(Math.Round(100 - roundedA, 1, MidpointRounding.AwayFromZero));
             <div class="k-ally-split" role="img" aria-label="@L["Scout.Compare.ShareLabel", sharePctA, vm.A.Tag, sharePctB, vm.B.Tag]"
-                 style="--k-split: @(sharePctA)%; --ally-a: var(--k-series-@((Math.Max(vm.A.ColourIndex, 1) - 1) % 6 + 1)); --ally-b: var(--k-series-@((Math.Max(vm.B.ColourIndex, 1) - 1) % 6 + 1))">
+                 style="--k-split: @(sharePctA)%; --ally-a: var(--k-series-@AllianceColour.SeriesToken(vm.A.ColourIndex)); --ally-b: var(--k-series-@AllianceColour.SeriesToken(vm.B.ColourIndex))">
                 <span class="k-ally-split__a" aria-hidden="true"></span>
                 <span class="k-ally-split__b" aria-hidden="true"></span>
             </div>
