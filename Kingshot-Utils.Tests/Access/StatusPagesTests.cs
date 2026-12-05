@@ -107,8 +107,8 @@ public class StatusPagesTests
         var (res, html) = await GetAsync(f.CreateClient(), "/no/such/page/here", arabic);
 
         Assert.Equal(HttpStatusCode.NotFound, res.StatusCode);
-        Assert.Contains("<header class=\"shell\">", html);
-        Assert.Contains("class=\"tabbar\"", html);
+        Assert.Contains("class=\"k-topbar\"", html);
+        Assert.Contains("class=\"k-tabbar\"", html);
         Assert.Contains(htmlAttr, html);
         Assert.Contains(title, html);
         Assert.Contains("data-status-page=\"404\"", html);
@@ -121,7 +121,7 @@ public class StatusPagesTests
         var (res, html) = await GetAsync(f.CreateClient(), "/css/does-not-exist.css");
 
         Assert.Equal(HttpStatusCode.NotFound, res.StatusCode);
-        Assert.DoesNotContain("<header class=\"shell\">", html);
+        Assert.DoesNotContain("k-topbar", html);
     }
 
     [Fact]

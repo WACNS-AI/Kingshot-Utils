@@ -64,6 +64,7 @@ public class OutageTests
 
         Assert.Equal(HttpStatusCode.InternalServerError, res.StatusCode);
         Assert.Contains("id=\"main\"", html);
+        Assert.Contains("class=\"k-topbar\"", html); // the v2 shell, built from the defaults while settings cannot be read
         Assert.Contains("data-status-page=\"error\"", html);
     }
 

@@ -78,7 +78,16 @@ public static class ShellModelFactory
         var showSignIn =
             visitor.UserId is null && section != "signin" && services.GetRequiredService<AuthProviderStore>().GetAll().Any(p => p.Enabled);
 
-        var theme = await services.GetRequiredService<IThemeResolver>().ResolveAsync(ctx, ct);
+        // The error pages are drawn in this shell too: a theme that cannot be worked out only costs the theme.
+        var theme = ThemeId.Auto;
+        try
+        {
+            theme = await services.GetRequiredService<IThemeResolver>().ResolveAsync(ctx, ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            log.LogWarning(ex, "Theme unavailable; rendering with the automatic theme");
+        }
         var mood = CalmMood;
         int? allianceHue = null;
 

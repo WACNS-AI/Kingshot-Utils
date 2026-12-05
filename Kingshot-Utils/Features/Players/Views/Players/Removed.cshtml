@@ -1,9 +1,11 @@
 @{
+    Layout = "_AppLayout"; // a removed profile is answered from several routes (id, uid, scout), so the layout is named here
     ViewData["Title"] = L["Players.Removed.Title"].Value;
     ViewData[PageWidth.Key] = PageWidth.Reading;
-    Func<object?, IHtmlContent> home = @<a class="kc-btn kc-btn--ghost" href="~/">@L["Error.Home"]</a>;
+    Func<object?, IHtmlContent> actions = @<k-button kind="glass" href="~/">@L["Error.Home"]</k-button>;
 }
 
-<section class="kc-panel kc-panel--gold" data-player-removed>
-    <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Players.Removed.Title"].Value) { Lede = L["Players.Removed.Body"].Value, Actions = home(null) }' />
+<section class="k-status" data-status-page="410" data-player-removed>
+    <p class="k-status__code" aria-hidden="true">410</p>
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Players.Removed.Title"].Value, L["Players.Removed.Body"].Value, null, actions(null))' />
 </section>
