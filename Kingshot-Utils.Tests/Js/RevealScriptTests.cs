@@ -18,7 +18,7 @@ public class RevealScriptTests
     private static JsonElement Run(string scenario)
     {
         var node = NodeRuntime.Require();
-        var psi = new ProcessStartInfo(node) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
+        var psi = new ProcessStartInfo(node) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false, StandardOutputEncoding = System.Text.Encoding.UTF8 };
         psi.ArgumentList.Add(Path.Combine(RepoRoot(), "Kingshot-Utils.Tests", "Js", "reveal-harness.js"));
         psi.ArgumentList.Add(Path.Combine(RepoRoot(), "Kingshot-Utils", "wwwroot", "js"));
         psi.ArgumentList.Add(scenario);
@@ -49,14 +49,25 @@ public class RevealScriptTests
         Assert.Equal("0.0K", cases["12.5K"]);
         Assert.Equal("٠", cases["١٬٢٣٤٬٥٦٧"]);
         Assert.Equal("+٠٫٠ مليون", cases["+٣٫٥ مليون"]);
+        Assert.Equal("+0%", cases["+12%"]);
     }
 
     [NodeFact]
     public void Ignored_inside_tables()
     {
         var r = Run("table");
-        Assert.Equal(0, r.GetProperty("observed").GetInt32());
+        Assert.Equal(0, r.GetProperty("observers").GetInt32());
         Assert.Equal(1, r.GetProperty("writes").GetInt32());
+    }
+
+    [NodeFact]
+    public void Only_plain_numbers_are_animated()
+    {
+        foreach (var c in Run("skip").GetProperty("cases").EnumerateArray())
+        {
+            Assert.Equal(0, c.GetProperty("watched").GetInt32());
+            Assert.Equal(1, c.GetProperty("writes").GetInt32()); // times, versions, negatives, ranks, text and zero are never written to
+        }
     }
 
     [NodeFact]
@@ -75,8 +86,8 @@ public class RevealScriptTests
     {
         var r = Run("once");
         Assert.Equal(r.GetProperty("before").GetInt32(), r.GetProperty("after").GetInt32());
-        Assert.Equal(0.3, r.GetProperty("threshold").GetDouble());
         Assert.Equal(0, r.GetProperty("watched").GetInt32());
+        Assert.Contains(0.3, r.GetProperty("thresholds").EnumerateArray().Select(t => t.GetDouble()));
     }
 
     [NodeFact]
@@ -87,11 +98,75 @@ public class RevealScriptTests
     }
 
     [NodeFact]
-    public void Draw_arms_the_lines_then_runs_on_view()
+    public void Duration_comes_from_the_css_token_and_never_exceeds_600ms()
+    {
+        var ms = Run("duration").GetProperty("ms").EnumerateArray().Select(m => m.GetDouble()).ToArray();
+        Assert.InRange(ms[0], 600, 616);
+        Assert.InRange(ms[1], 300, 316); // 0.3s
+        Assert.InRange(ms[2], 600, 616); // 2000ms is capped
+        Assert.InRange(ms[3], 300, 316);
+    }
+
+    [NodeFact]
+    public void An_element_on_screen_at_load_starts_counting_inside_init()
+    {
+        var r = Run("aboveFold");
+        Assert.Equal("0", r.GetProperty("afterInit").GetString()); // never the final number first, then a jump to zero
+        Assert.Equal(0, r.GetProperty("watched").GetInt32());
+        Assert.Equal("1,234,567", r.GetProperty("final").GetString());
+        Assert.Equal(JsonValueKind.Null, r.GetProperty("label").ValueKind);
+    }
+
+    [NodeFact]
+    public void A_below_the_fold_element_is_armed_with_the_real_value_for_assistive_tech_and_restored_on_print_hide_and_unload()
+    {
+        var r = Run("belowFold");
+        Assert.Equal("0", r.GetProperty("armedText").GetString());
+        Assert.Equal("1,234,567", r.GetProperty("label").GetString());
+        Assert.Equal("1,234,567", r.GetProperty("finalAttr").GetString());
+        Assert.Equal(1, r.GetProperty("watched").GetInt32());
+        foreach (var name in new[] { "beforeprint", "pagehide", "hidden" })
+        {
+            var x = r.GetProperty("restored").GetProperty(name);
+            Assert.Equal("1,234,567", x.GetProperty("text").GetString());
+            Assert.Equal(JsonValueKind.Null, x.GetProperty("label").ValueKind);
+            Assert.Equal(JsonValueKind.Null, x.GetProperty("finalAttr").ValueKind);
+        }
+        Assert.Equal("0", r.GetProperty("visibleKeepsArmed").GetString());
+        Assert.Equal("1,234", r.GetProperty("zeroRectFallback").GetString()); // never laid out: the bounded fallback restores it
+        Assert.Equal("0", r.GetProperty("laidOutStaysArmed").GetString());
+    }
+
+    [NodeFact]
+    public void Draw_arms_runs_on_view_and_gives_the_lines_back_afterwards()
     {
         var r = Run("draw");
         Assert.Equal("armed", r.GetProperty("armed").GetString());
         Assert.Equal("1", r.GetProperty("pathLength").GetString());
+        Assert.Equal("running", r.GetProperty("running").GetString());
+        Assert.Equal(JsonValueKind.Null, r.GetProperty("afterState").ValueKind); // a dashed series is not left with the draw's dash array
+        Assert.Equal(JsonValueKind.Null, r.GetProperty("afterPathLength").ValueKind);
+        Assert.Equal("running", r.GetProperty("tallRuns").GetString()); // 10% of a tall chart is half a screen
+        Assert.Equal("armed", r.GetProperty("tinyWaits").GetString());
+        Assert.Equal("running", r.GetProperty("aboveFoldDraw").GetString());
+        Assert.Equal(JsonValueKind.Null, r.GetProperty("printState").ValueKind);
+    }
+
+    [NodeFact]
+    public void A_wrapper_counts_each_plain_stat_value_inside_it_except_in_tables()
+    {
+        var r = Run("container");
+        Assert.Equal(2, r.GetProperty("watched").GetInt32()); // 1,234 and 7.5K only: a time and a value in a table are left alone
+        Assert.Equal(["0", "12:30", "99", "0.0K"], r.GetProperty("armed").EnumerateArray().Select(x => x.GetString()).ToArray());
+        Assert.Equal(["1,234", "12:30", "99", "7.5K"], r.GetProperty("final").EnumerateArray().Select(x => x.GetString()).ToArray());
+    }
+
+    [NodeFact]
+    public void A_wrapper_draws_the_sparklines_inside_it()
+    {
+        var r = Run("drawContainer");
+        Assert.Equal("armed", r.GetProperty("armed").GetString());
+        Assert.All(r.GetProperty("pathLengths").EnumerateArray(), p => Assert.Equal("1", p.GetString()));
         Assert.Equal("running", r.GetProperty("running").GetString());
     }
 }

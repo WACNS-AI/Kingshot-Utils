@@ -27,11 +27,13 @@ public class RevealTests
         var source = File.ReadAllText(Path.Combine(Wwwroot, "css", "v2", "app", "54-reveal.css"));
         Assert.Contains("prefers-reduced-motion: reduce", source);
         Assert.Contains("@layer k-components", source);
+        Assert.Contains("--k-reveal-ms: 600ms", source); // the one duration, read by the script too
+        Assert.DoesNotContain("stroke-dashoffset 600ms", source);
     }
 
     [Fact]
     public void The_script_stays_small()
     {
-        Assert.True(new FileInfo(Path.Combine(Wwwroot, "js", "k", "reveal.js")).Length < 6 * 1024);
+        Assert.True(new FileInfo(Path.Combine(Wwwroot, "js", "k", "reveal.js")).Length < 12 * 1024);
     }
 }
