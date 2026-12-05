@@ -478,6 +478,14 @@
   <data name="Admin.Keys.AccountGroupHelp" xml:space="preserve"><value>استخدم اسم المجموعة نفسه لمفاتيح حساب Discord نفسه، واسمًا مختلفًا لكل حساب منفصل. تبدأ المفاتيح الحالية في مجموعة «default».</value></data>
   <data name="Admin.Keys.SaveGroup" xml:space="preserve"><value>حفظ المجموعة</value></data>
   <data name="Admin.Keys.Done.group-saved" xml:space="preserve"><value>حُفظ حساب المفتاح.</value></data>
+  <data name="Admin.AllianceAccent.Title" xml:space="preserve"><value>لون التحالف</value></data>
+  <data name="Admin.AllianceAccent.Heading" xml:space="preserve"><value>لون التحالف</value></data>
+  <data name="Admin.AllianceAccent.Help" xml:space="preserve"><value>اللون الذي تظهر به صفحات هذا التحالف. اختر درجة لونية، ويضبط كل مظهر السطوع ليبقى النص مقروءًا. اترك الحقل فارغًا لإزالة اللون.</value></data>
+  <data name="Admin.AllianceAccent.Kingdom" xml:space="preserve"><value>المملكة</value></data>
+  <data name="Admin.AllianceAccent.Tag" xml:space="preserve"><value>وسم التحالف</value></data>
+  <data name="Admin.AllianceAccent.Hue" xml:space="preserve"><value>الدرجة اللونية (من 0 إلى 359)</value></data>
+  <data name="Admin.AllianceAccent.HueHelp" xml:space="preserve"><value>0 أحمر و120 أخضر و240 أزرق. الفارغ يزيل اللون.</value></data>
+  <data name="Admin.AllianceAccent.Invalid" xml:space="preserve"><value>يجب أن تكون الدرجة اللونية عددًا صحيحًا من 0 إلى 359، أو فارغة.</value></data>
   <data name="Admin.Accounts.Title" xml:space="preserve"><value>حسابات API</value></data>
   <data name="Admin.Accounts.ListTitle" xml:space="preserve"><value>حسابات Discord</value></data>
   <data name="Admin.Accounts.Help" xml:space="preserve"><value>أنشئ حسابًا لكل حساب Discord يملك مفاتيح MightPulse. عيّن المفاتيح من صفحة مفاتيح API. تغيير اسم الحساب لا يغيّر حصته.</value></data>

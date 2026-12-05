@@ -71,6 +71,7 @@ public static class DataGroups
         "roles",
         "plans",
         "gift_code_sources",
+        "alliance_accent",
         "event_types",
         // Privacy
         "player_removals",

@@ -478,6 +478,14 @@
   <data name="Admin.Keys.AccountGroupHelp" xml:space="preserve"><value>Use the same group name for keys from the same Discord account. Use a different name for each separate account. Existing keys start in “default”.</value></data>
   <data name="Admin.Keys.SaveGroup" xml:space="preserve"><value>Save group</value></data>
   <data name="Admin.Keys.Done.group-saved" xml:space="preserve"><value>Key account saved.</value></data>
+  <data name="Admin.AllianceAccent.Title" xml:space="preserve"><value>Alliance colour</value></data>
+  <data name="Admin.AllianceAccent.Heading" xml:space="preserve"><value>Alliance colour</value></data>
+  <data name="Admin.AllianceAccent.Help" xml:space="preserve"><value>The colour this alliance's pages wear. Pick a hue; each theme sets the brightness so text stays readable. Leave it empty to remove the colour.</value></data>
+  <data name="Admin.AllianceAccent.Kingdom" xml:space="preserve"><value>Kingdom</value></data>
+  <data name="Admin.AllianceAccent.Tag" xml:space="preserve"><value>Alliance tag</value></data>
+  <data name="Admin.AllianceAccent.Hue" xml:space="preserve"><value>Hue (0 to 359)</value></data>
+  <data name="Admin.AllianceAccent.HueHelp" xml:space="preserve"><value>0 is red, 120 green, 240 blue. Empty clears it.</value></data>
+  <data name="Admin.AllianceAccent.Invalid" xml:space="preserve"><value>The hue must be a whole number from 0 to 359, or empty.</value></data>
   <data name="Admin.Accounts.Title" xml:space="preserve"><value>API accounts</value></data>
   <data name="Admin.Accounts.ListTitle" xml:space="preserve"><value>Discord accounts</value></data>
   <data name="Admin.Accounts.Help" xml:space="preserve"><value>Create one account for each Discord account that owns MightPulse keys. Assign keys on the API keys page. Renaming an account does not change its quota.</value></data>

@@ -28,6 +28,8 @@
     --k-series-4: #ff9f0a;
     --k-series-5: #ff6bb5;
     --k-series-6: #ffe14d;
+    --k-alliance-l: 0.78;
+    --k-alliance-c: 0.14;
   }
 
   [data-theme="day"] {
@@ -56,6 +58,8 @@
     --k-series-4: #b45309;
     --k-series-5: #c2227a;
     --k-series-6: #727200;
+    --k-alliance-l: 0.5;
+    --k-alliance-c: 0.17;
   }
 
   @media (prefers-color-scheme: light) {
@@ -85,6 +89,8 @@
       --k-series-4: #b45309;
       --k-series-5: #c2227a;
       --k-series-6: #727200;
+      --k-alliance-l: 0.5;
+      --k-alliance-c: 0.17;
     }
   }
 
@@ -114,6 +120,8 @@
     --k-series-4: #7cc4ff;
     --k-series-5: #ff6bb5;
     --k-series-6: #c39bff;
+    --k-alliance-l: 0.76;
+    --k-alliance-c: 0.15;
   }
 
   [data-theme="jade"] {
@@ -142,6 +150,8 @@
     --k-series-4: #ff7a7a;
     --k-series-5: #c39bff;
     --k-series-6: #e6e65c;
+    --k-alliance-l: 0.78;
+    --k-alliance-c: 0.14;
   }
 
   [data-theme="contrast"] {
@@ -170,5 +180,13 @@
     --k-series-4: #ff8a3d;
     --k-series-5: #ff7ad1;
     --k-series-6: #b8a2ff;
+    --k-alliance-l: 0.88;
+    --k-alliance-c: 0.16;
+  }
+
+  /* An alliance's page wrapper (or the html element) carries --k-alliance-hue: the accent follows the hue at the theme's own
+     lightness and chroma, so contrast holds for every hue. Must stay after the theme blocks. */
+  [style*="--k-alliance-hue"] {
+    --k-accent: oklch(var(--k-alliance-l) var(--k-alliance-c) var(--k-alliance-hue));
   }
 }
