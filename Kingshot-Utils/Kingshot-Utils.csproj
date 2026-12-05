@@ -11,6 +11,7 @@
     <ItemGroup>
       <PackageReference Include="AspNet.Security.OAuth.Discord" Version="10.1.0" />
       <PackageReference Include="Dapper" Version="2.1.89" />
+      <PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" Version="15.0.0.100" />
       <PackageReference Include="Microsoft.AspNetCore.Authentication.Facebook" Version="10.0.15" />
       <PackageReference Include="Microsoft.AspNetCore.Authentication.Google" Version="10.0.15" />
       <PackageReference Include="MySqlBackup.NET.MySqlConnector" Version="2.7.1" />
@@ -22,6 +23,14 @@
       <PackageReference Include="QRCoder" Version="1.8.1" />
       <EmbeddedResource Include="Data/Migrations/*.sql" />
       <InternalsVisibleTo Include="Kingshot-Utils.Tests" />
+      <PackageReference Include="SkiaSharp" Version="4.159.0" />
+      <PackageReference Include="SkiaSharp.HarfBuzz" Version="4.159.0" />
+      <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.159.0" />
+    </ItemGroup>
+
+    <!-- Share-card fonts for SkiaSharp (static TTF subsets, OFL text alongside): copied to the output and the publish folder. -->
+    <ItemGroup>
+      <Content Include="Assets/fonts/*.*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     </ItemGroup>
 
     <!-- The sources under wwwroot/css/src are build input only: they are not served. -->

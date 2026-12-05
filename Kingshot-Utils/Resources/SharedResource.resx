@@ -2868,6 +2868,8 @@
   <data name="Admin.Settings.ShareCardCacheMbHelp" xml:space="preserve"><value>How much disk the rendered share cards may use. 8 to 1024.</value></data>
   <data name="Admin.Settings.ShareCardMaxAgeHours" xml:space="preserve"><value>Keep share cards for (hours)</value></data>
   <data name="Admin.Settings.ShareCardMaxAgeHoursHelp" xml:space="preserve"><value>A rendered share card is drawn again after this many hours. 1 to 720.</value></data>
+  <data name="Admin.Settings.ShareCardRenderSlots" xml:space="preserve"><value>Share cards drawn at once</value></data>
+  <data name="Admin.Settings.ShareCardRenderSlotsHelp" xml:space="preserve"><value>How many share card images the server draws at the same time; other visitors wait for a free slot. 1 to 8.</value></data>
   <data name="Admin.Error.EnabledThemesNone" xml:space="preserve"><value>Tick at least one theme.</value></data>
   <data name="Admin.Error.DefaultThemeNotEnabled" xml:space="preserve"><value>The default theme must be Automatic or one of the ticked themes.</value></data>
   <data name="Admin.Error.KvkBattleStagesInvalid" xml:space="preserve"><value>Use at most 10 stage names of up to 40 characters each.</value></data>
@@ -2875,6 +2877,7 @@
   <data name="Admin.Error.MoodCacheSecondsRange" xml:space="preserve"><value>The mood line cache time must be a whole number of seconds from 10 to 3600.</value></data>
   <data name="Admin.Error.ShareCardCacheMbRange" xml:space="preserve"><value>The share card cache size must be a whole number of megabytes from 8 to 1024.</value></data>
   <data name="Admin.Error.ShareCardMaxAgeHoursRange" xml:space="preserve"><value>The share card keep time must be a whole number of hours from 1 to 720.</value></data>
+  <data name="Admin.Error.ShareCardRenderSlotsRange" xml:space="preserve"><value>The share card slots must be a whole number from 1 to 8.</value></data>
   <data name="Admin.Error.ClaimResultShownMinutesRange" xml:space="preserve"><value>The minutes to show a finished claim must be a whole number from 1 to 120.</value></data>
   <data name="Kc.Field.Required" xml:space="preserve"><value>Required</value></data>
   <data name="K.Countdown.Days" xml:space="preserve"><value>Days</value></data>
@@ -2886,6 +2889,9 @@
   <data name="Kc.Loading" xml:space="preserve"><value>Loading…</value></data>
   <data name="K.Loading" xml:space="preserve"><value>Loading…</value></data>
   <data name="K.Notice.More" xml:space="preserve"><value>Details</value></data>
+  <data name="K.Pass.Kingdom" xml:space="preserve"><value>Kingdom {0}</value></data>
+  <data name="K.Pass.Qr" xml:space="preserve"><value>QR code that opens this page</value></data>
+  <data name="K.Pass.Share" xml:space="preserve"><value>Share card</value></data>
   <data name="K.Phase.Done" xml:space="preserve"><value>Done</value></data>
   <data name="K.Phase.Now" xml:space="preserve"><value>Current</value></data>
   <data name="K.Phase.Upcoming" xml:space="preserve"><value>Upcoming</value></data>

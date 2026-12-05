@@ -40,7 +40,7 @@
         a.Power is { } previewPower ? L["Preview.Power", Html.CompactPlain(previewPower)].Value : null,
         a.MemberCount is { } previewMembers ? L["Preview.Members", previewMembers.ToString(CultureInfo.CurrentCulture)].Value : null,
         L["Players.KingdomLink", a.Kid.ToString(CultureInfo.InvariantCulture)].Value,
-    ], a.FlagUrl);
+    ], Kingshot_Utils.Features.ShareCards.ShareCardUrls.Alliance(a.Kid, a.Tag));
 
     var inv = CultureInfo.InvariantCulture;
     var kidText = a.Kid.ToString(inv);
@@ -118,6 +118,7 @@
             <partial name="K/_PageHeader" model='new KPageHeaderVm(ViewData["Title"] as string ?? a.Tag, null, null, actions(null), "alliance-title", facts(null), hero + VtNames.NameSuffix)' />
         </div>
         <partial name="K/_DataStatus" model="data.DataStatus" />
+        <partial name="K/_Pass" model='new KPassVm("alliance", a.Name ?? a.Tag, a.Tag, a.Kid, a.FlagUrl, L["Players.Power"].Value, a.Power is { } passPower ? Html.CompactPlain(passPower) : rankNa, $"/alliances/{kidText}/{tagPath}", null)' />
 
         <div class="k-ally-stats" role="group" aria-label="@L["Alliances.Stats"]" data-reveal="count">
             <div data-stat="power"><partial name="K/_Stat" model='new KStatVm(L["Players.Power"].Value, a.Power is { } power ? Html.CompactPlain(power) : rankNa, null, 0, null)' /></div>
