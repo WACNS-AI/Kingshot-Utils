@@ -7,24 +7,24 @@
     ([data-usage-check], data-usage-checked, data-usage-never, data-usage-checking, data-usage-failed).
     Usage: <partial name="K/_AdminUsageCheck" model="(Model.Check, "/admin/keys/check", null)" />
 *@
-<div class="k-ad-check data-status" data-usage-check>
+<div class="k-ad-check" data-usage-check>
     @if (Model.Status.Last is { } last)
     {
-        <span class="data-status-last" data-usage-checked>@L["Admin.Usage.CheckedAt"]: <time datetime="@last.CheckedUtc.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture)" data-local>@last.CheckedUtc.UtcDateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) UTC</time></span>
+        <span class="k-ad-check__last" data-usage-checked>@L["Admin.Usage.CheckedAt"]: <time datetime="@last.CheckedUtc.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture)" data-local>@last.CheckedUtc.UtcDateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) UTC</time></span>
     }
     else
     {
-        <span class="data-status-last" data-usage-never>@L["Admin.Usage.NeverChecked"]</span>
+        <span class="k-ad-check__last" data-usage-never>@L["Admin.Usage.NeverChecked"]</span>
     }
     @if (Model.Status.Checking)
     {
-        <span class="k-badge k-badge--info data-status-result" role="status" data-usage-checking>@L["Admin.Usage.Checking"]</span>
+        <span class="k-badge k-badge--info k-ad-check__result" role="status" data-usage-checking>@L["Admin.Usage.Checking"]</span>
     }
     else if (Model.Status.FailedUtc is { } failed)
     {
-        <span class="k-badge k-badge--loss data-status-limit" role="alert" data-usage-failed>@L["Admin.Usage.CheckFailed"] <time datetime="@failed.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture)" data-local>@failed.UtcDateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) UTC</time></span>
+        <span class="k-badge k-badge--loss k-ad-check__limit" role="alert" data-usage-failed>@L["Admin.Usage.CheckFailed"] <time datetime="@failed.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture)" data-local>@failed.UtcDateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) UTC</time></span>
     }
-    <form method="post" action="@Model.Action" class="data-status-form">
+    <form method="post" action="@Model.Action" class="k-ad-check__form" data-refresh-form>
         @Html.AntiForgeryToken()
         @if (Model.ReturnUrl is { } returnUrl)
         {

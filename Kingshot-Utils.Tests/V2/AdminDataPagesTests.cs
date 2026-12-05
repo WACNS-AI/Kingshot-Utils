@@ -31,5 +31,6 @@ public class AdminDataPagesTests
         Assert.DoesNotContain("kc-", html);
         Assert.DoesNotContain("class=\"admin\"", html);
         Assert.DoesNotContain("admin-flash", html);
+        Assert.DoesNotMatch("class=\"[^\"]*\bdata-status(-[a-z]+)?\b", html); // those classes are styled only by the old stylesheet
     }
 }
