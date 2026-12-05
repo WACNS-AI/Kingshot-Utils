@@ -3,10 +3,11 @@
 @model Kingshot_Utils.Features.StyleGuide.Controllers.StyleGuideSamples
 @{
     ViewData["Title"] = L["StyleGuide.Title"].Value;
-    // ?theme=night shows one panel; anything else (or nothing) shows all five, one under the other.
+    // Night is the default. ?theme=jade shows that one panel; ?theme=all shows all five, one under the other.
     var themes = new[] { ThemeId.Night, ThemeId.Day, ThemeId.Ember, ThemeId.Jade, ThemeId.Contrast };
     var requested = Context.Request.Query["theme"].FirstOrDefault();
-    var picked = ThemeIds.TryParse(requested, out var one) && themes.Contains(one) ? (ThemeId?)one : null;
+    var all = requested == "all";
+    var picked = all ? null : ThemeIds.TryParse(requested, out var one) && themes.Contains(one) ? (ThemeId?)one : ThemeId.Night;
     var shown = picked is { } only ? new[] { only } : themes;
     string ThemeName(ThemeId id) => L["StyleGuide.K.Theme." + ThemeIds.ToAttr(id)].Value;
 

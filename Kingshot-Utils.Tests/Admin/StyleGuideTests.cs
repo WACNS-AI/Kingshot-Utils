@@ -7,7 +7,7 @@ namespace Kingshot_Utils.Tests.Admin;
 /// <summary>The owner's style guide (/admin/style): its pager and fold samples, its two languages and who may open it. The component-by-theme check is in V2.StyleGuideTests.</summary>
 public class StyleGuideTests
 {
-    private const int Panels = 5;
+    private const int Panels = 1; // the default view shows night alone
 
     [Fact]
     public async Task Owner_gets_the_page_in_english_and_in_arabic()
@@ -52,7 +52,7 @@ public class StyleGuideTests
         Assert.Contains("class=\"k-pager-link k-pager-edge k-pager-flip\"", arabic);
 
         // The arrows are glyphs that the browser would mirror in RTL text; dir="ltr" keeps the CSS flip the only mirroring.
-        // Two pagers per theme panel, four arrows each.
+        // Two pagers per panel, four arrows each.
         AssertEdgesAreLtr(arabic, Panels * 2 * 4);
         AssertEdgesAreLtr(first, Panels * 2 * 4);
     }
@@ -70,7 +70,7 @@ public class StyleGuideTests
         using var factory = new SiteFactory();
         var owner = await AdminSession.SignedInAsync(factory);
 
-        var html = await (await owner.GetAsync("/admin/style")).Content.ReadAsStringAsync();
+        var html = await (await owner.GetAsync("/admin/style?theme=all")).Content.ReadAsStringAsync();
         var ids = Regex.Matches(html, "\\sid=\"([^\"]+)\"").Select(m => m.Groups[1].Value).ToList();
         var duplicates = ids.GroupBy(i => i).Where(g => g.Count() > 1).Select(g => g.Key).ToList();
         Assert.True(duplicates.Count == 0, "ids used twice: " + string.Join(", ", duplicates));

@@ -19,12 +19,10 @@
     display: none;
   }
 
-  /* Scoped to .k-tabs: the phone tab bar (10-shell.css) has its own .k-tab, a stacked icon over a label. */
+  /* Scoped to .k-tabs: the phone tab bar scopes its own .k-tab to .k-tabbar (10-shell.css). */
   .k-tabs .k-tab {
     position: relative;
     display: inline-flex;
-    flex-direction: row;
-    justify-content: flex-start;
     align-items: center;
     gap: var(--k-space-2);
     min-block-size: var(--k-tap);

@@ -899,7 +899,7 @@
     }
   }
 
-  .k-tab {
+  .k-tabbar .k-tab {
     flex: 1 1 0;
     display: flex;
     flex-direction: column;
@@ -918,11 +918,11 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  .k-tab[aria-current="page"] {
+  .k-tabbar .k-tab[aria-current="page"] {
     color: var(--k-text);
   }
 
-  .k-tab-ico {
+  .k-tabbar .k-tab-ico {
     display: grid;
     place-items: center;
     inline-size: 2.25rem;
@@ -931,17 +931,17 @@
     transition: background-color var(--k-dur-base) var(--k-ease-out);
   }
 
-  .k-tab-ico svg {
+  .k-tabbar .k-tab-ico svg {
     inline-size: 1.25rem;
     block-size: 1.25rem;
   }
 
-  .k-tab[aria-current="page"] .k-tab-ico {
+  .k-tabbar .k-tab[aria-current="page"] .k-tab-ico {
     background: linear-gradient(135deg, var(--k-accent), var(--k-accent-2));
     color: var(--k-on-accent);
   }
 
-  .k-tab-label {
+  .k-tabbar .k-tab-label {
     max-inline-size: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1313,6 +1313,13 @@
     transition: transform var(--k-dur-fast) var(--k-ease-out);
   }
 
+  /* The tick is a bottom and a start border turned -45deg: right to left the start border is the right one and the tick would
+     read mirrored, so there the bottom and the END border make it (the left one). */
+  .k-check-input:dir(rtl)::before {
+    border-inline-start: 0;
+    border-inline-end: 2px solid var(--k-on-accent);
+  }
+
   .k-check-input:checked {
     border-color: var(--k-accent);
     background-color: var(--k-accent);
@@ -1665,36 +1672,16 @@
       radial-gradient(55% 60% at 90% 20%, var(--k-card-wash-2), transparent 70%),
       radial-gradient(60% 60% at 60% 100%, var(--k-card-wash-3), transparent 70%),
       var(--k-surface);
-    box-shadow: var(--k-shadow-2);
-    isolation: isolate;
     border-color: color-mix(in srgb, var(--k-aurora-2) 38%, var(--k-line));
   }
 
-  /* Richness without touching text contrast: the washes above stay faint because text sits on them, so the colour is spent where
-     there is no text. Two glows are pushed half off the card's corners (the card clips them) and blurred, so only their soft
-     edge enters the card; they sit behind the content (z-index -1 inside the card's own stacking context). */
-  .k-card--hero::before,
-  .k-card--hero::after {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inline-size: 60%;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    pointer-events: none;
-    filter: blur(32px);
-  }
-
-  .k-card--hero::before {
-    inset-block-start: -38%;
-    inset-inline-end: -16%;
-    background: radial-gradient(closest-side, color-mix(in srgb, var(--k-aurora-2) 62%, transparent), color-mix(in srgb, var(--k-aurora-1) 30%, transparent) 60%, transparent);
-  }
-
-  .k-card--hero::after {
-    inset-block-end: -48%;
-    inset-inline-start: -14%;
-    background: radial-gradient(closest-side, color-mix(in srgb, var(--k-aurora-3) 55%, transparent), color-mix(in srgb, var(--k-aurora-1) 24%, transparent) 60%, transparent);
+  /* Richness without touching text contrast: the washes inside stay faint because text sits on them, so the colour is spent
+     OUTSIDE the card, as box-shadow glow (shadows never paint inside the box), where there is no text by construction. */
+  .k-card--hero {
+    box-shadow:
+      var(--k-shadow-2),
+      0 -1.25rem 3.5rem -1.25rem color-mix(in srgb, var(--k-aurora-2) 60%, transparent),
+      0 1.5rem 4rem -1.5rem color-mix(in srgb, var(--k-aurora-3) 55%, transparent);
   }
 }
 /* Stat: a label, one big number, an optional change note and sparkline. On a hero card the number is filled with the aurora
@@ -1798,6 +1785,8 @@
 @layer k-components {
   .k-row {
     display: flex;
+    /* On a narrow row the value drops under the title instead of squeezing it to a few letters. */
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--k-space-3);
     min-block-size: var(--k-tap);
@@ -1831,7 +1820,7 @@
   }
 
   .k-row__text {
-    flex: 1;
+    flex: 1 1 9rem;
     display: grid;
     min-inline-size: 0;
   }
@@ -1853,6 +1842,7 @@
 
   .k-row__trailing {
     flex: none;
+    margin-inline-start: auto;
     color: var(--k-text-2);
     font-size: var(--k-text-sm);
     font-weight: 600;
@@ -2321,12 +2311,10 @@
     display: none;
   }
 
-  /* Scoped to .k-tabs: the phone tab bar (10-shell.css) has its own .k-tab, a stacked icon over a label. */
+  /* Scoped to .k-tabs: the phone tab bar scopes its own .k-tab to .k-tabbar (10-shell.css). */
   .k-tabs .k-tab {
     position: relative;
     display: inline-flex;
-    flex-direction: row;
-    justify-content: flex-start;
     align-items: center;
     gap: var(--k-space-2);
     min-block-size: var(--k-tap);
