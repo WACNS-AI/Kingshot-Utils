@@ -319,7 +319,7 @@
     }
 
     .k-adm-top .k-lang-select {
-      max-inline-size: 5rem;
+      max-inline-size: 7.5rem; /* room for "English" plus the arrow; 5rem clipped it */
       padding-inline: var(--k-space-2);
     }
 

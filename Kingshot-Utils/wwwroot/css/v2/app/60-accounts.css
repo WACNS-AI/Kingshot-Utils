@@ -147,6 +147,17 @@
     overflow-wrap: anywhere;
   }
 
+  /* The inline chip keeps its code on one line (never squeezed to a column of letters); only a code wider than its line breaks. */
+  span.k-code,
+  code.k-code {
+    display: inline-block;
+    max-inline-size: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: bottom;
+  }
+
   .k-login {
     display: flex;
     flex-wrap: wrap;

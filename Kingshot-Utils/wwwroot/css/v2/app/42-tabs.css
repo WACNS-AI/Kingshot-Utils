@@ -95,13 +95,19 @@
   }
 
   .k-fold-title {
-    flex: 1;
-    min-inline-size: 0;
+    flex: 1 1 auto;
+    min-inline-size: min-content; /* the longest word stays whole; the badge yields instead */
     font-weight: 650;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
 
   .k-fold-count {
+    flex: 0 1 auto;
+    min-inline-size: 0;
+    max-inline-size: 45%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     padding-inline: var(--k-space-3);
     border: 1px solid var(--k-line);
     border-radius: var(--k-radius-pill);

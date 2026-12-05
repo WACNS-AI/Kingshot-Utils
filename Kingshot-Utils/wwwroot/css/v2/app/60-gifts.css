@@ -47,7 +47,8 @@
     padding: 0;
   }
 
-  .k-code {
+  /* li only: the bare .k-code is also the inline code chip (home, claim run), which must not become a size-contained card. */
+  li.k-code {
     container-type: inline-size;
     display: flex;
     flex-direction: column;
