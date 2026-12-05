@@ -26,10 +26,7 @@
 
 .signin-intro { margin-block: 0 16px; color: var(--ks-text-mute); max-inline-size: 65ch; }
 
-/* The account claim: the code to type in the game and the screenshot. */
-.acct-claim-code { font-size: var(--ks-text-xl); font-weight: 700; letter-spacing: 0.15em; /* Latin code */ font-variant-numeric: tabular-nums; }
 
-.claim-shot { max-inline-size: 100%; max-block-size: 480px; border: 1px solid var(--ks-line); border-radius: var(--ks-radius); }
 
 /* A panel that stacks its own parts: the stack's gap spaces the head, so the head brings no margin of its own */
 .kc-panel.kc-stack > .kc-panel-head {
