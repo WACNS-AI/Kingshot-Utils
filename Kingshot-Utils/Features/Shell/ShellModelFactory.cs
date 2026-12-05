@@ -38,24 +38,7 @@ public static class ShellModelFactory
         var section = (request.Path.Value ?? "/").Trim('/').Split('/')[0].ToLowerInvariant();
         var returnUrl = $"{request.PathBase}{request.Path}{request.QueryString}";
 
-        // A lookup the owner switched off is not worth a nav slot (a hidden gate means nobody gets in, not even with a sign-in or
-        // plan). If the access rules cannot be read, every gated link is hidden and the page still renders.
-        var hidden = new HashSet<string>(StringComparer.Ordinal);
-        var access = services.GetRequiredService<IAccessService>();
-        try
-        {
-            if (await access.GateAsync("player.lookup", ct) is FeatureGate.Hidden) hidden.Add("players");
-            if (await access.GateAsync("alliance.lookup", ct) is FeatureGate.Hidden) hidden.Add("alliances");
-            if (await access.GateAsync(GiftCodeFeatures.List, ct) is FeatureGate.Hidden) hidden.Add("gift-codes");
-            if (await access.GateAsync(EventFeatures.Signups, ct) is FeatureGate.Hidden) hidden.Add("sign-ups");
-            if (await access.GateAsync(BearHuntFeatures.View, ct) is FeatureGate.Hidden) hidden.Add("bear-hunt");
-            if (await access.GateAsync(HistoryFeatures.Watchlist, ct) is FeatureGate.Hidden) hidden.Add("watchlist");
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            log.LogWarning(ex, "Feature access unavailable; hiding the gated links");
-            hidden.UnionWith(GatedSections);
-        }
+        var hidden = await HiddenSectionsAsync(services, log, ct);
 
         // The five destinations; the owner's admin page sits in "More".
         var tabs = SiteNavigation.Build(hidden, visitor.IsOwner);
@@ -115,6 +98,33 @@ public static class ShellModelFactory
             visitor.AvatarUrl,
             DateTime.UtcNow
         );
+    }
+
+    /// <summary>
+    /// The sections whose feature gate is Hidden. A lookup the owner switched off is not worth a nav slot (a hidden gate means nobody
+    /// gets in, not even with a sign-in or plan). If the access rules cannot be read, every gated section is hidden and the page still
+    /// renders. Shared with search, so the spotlight hides what the menu hides.
+    /// </summary>
+    public static async Task<HashSet<string>> HiddenSectionsAsync(IServiceProvider services, ILogger log, CancellationToken ct)
+    {
+        var hidden = new HashSet<string>(StringComparer.Ordinal);
+        var access = services.GetRequiredService<IAccessService>();
+        try
+        {
+            if (await access.GateAsync("player.lookup", ct) is FeatureGate.Hidden) hidden.Add("players");
+            if (await access.GateAsync("alliance.lookup", ct) is FeatureGate.Hidden) hidden.Add("alliances");
+            if (await access.GateAsync(GiftCodeFeatures.List, ct) is FeatureGate.Hidden) hidden.Add("gift-codes");
+            if (await access.GateAsync(EventFeatures.Signups, ct) is FeatureGate.Hidden) hidden.Add("sign-ups");
+            if (await access.GateAsync(BearHuntFeatures.View, ct) is FeatureGate.Hidden) hidden.Add("bear-hunt");
+            if (await access.GateAsync(HistoryFeatures.Watchlist, ct) is FeatureGate.Hidden) hidden.Add("watchlist");
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            log.LogWarning(ex, "Feature access unavailable; hiding the gated links");
+            hidden.UnionWith(GatedSections);
+        }
+
+        return hidden;
     }
 
     /// <summary>

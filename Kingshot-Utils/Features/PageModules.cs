@@ -29,6 +29,9 @@ public static class PageModules
     /// <summary>The v2 rolling countdown (js/k/countdown.js), named by K/_Countdown.</summary>
     public const string KCountdown = "k/countdown";
 
+    /// <summary>The spotlight search (js/k/spotlight.js).</summary>
+    public const string KSpotlight = "k/spotlight";
+
     private const string KPrefix = "k/";
 
     private const string ItemsKey = "ks-page-modules";
