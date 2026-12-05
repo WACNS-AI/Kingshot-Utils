@@ -93,6 +93,7 @@ public class SiteSecurityFormsTests
         "LivePollSeconds",
         "LivePollMaxTries",
         "StatusPollPermitsPerMinute",
+        "SuggestionPermitsPerMinute",
         "VisitorLanePerVisitor",
         "RequestDeadlinePublicSeconds",
         "RequestDeadlineAdminSeconds",

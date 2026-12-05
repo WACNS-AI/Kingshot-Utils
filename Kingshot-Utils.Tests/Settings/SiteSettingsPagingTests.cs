@@ -47,6 +47,7 @@ public class SiteSettingsPagingTests
             ["LivePollSeconds"] = "2",
             ["LivePollMaxTries"] = "30",
             ["StatusPollPermitsPerMinute"] = "120",
+            ["SuggestionPermitsPerMinute"] = "120",
             ["VisitorLanePerVisitor"] = "10",
         };
         foreach (var (k, v) in overrides ?? new())
@@ -72,6 +73,7 @@ public class SiteSettingsPagingTests
         Assert.Equal(2, s.LivePollSeconds);
         Assert.Equal(30, s.LivePollMaxTries);
         Assert.Equal(120, s.StatusPollPermitsPerMinute);
+        Assert.Equal(120, s.SuggestionPermitsPerMinute);
         Assert.Equal(10, s.VisitorLanePerVisitor);
     }
 
@@ -91,6 +93,7 @@ public class SiteSettingsPagingTests
         Assert.Matches("id=\"LivePollSeconds\"[^>]*min=\"1\"[^>]*max=\"30\"", html);
         Assert.Matches("id=\"LivePollMaxTries\"[^>]*min=\"1\"[^>]*max=\"120\"", html);
         Assert.Matches("id=\"StatusPollPermitsPerMinute\"[^>]*min=\"30\"[^>]*max=\"1200\"", html);
+        Assert.Matches("id=\"SuggestionPermitsPerMinute\"[^>]*min=\"30\"[^>]*max=\"1200\"", html);
         Assert.Matches("id=\"VisitorLanePerVisitor\"[^>]*min=\"1\"[^>]*max=\"50\"", html);
     }
 
@@ -244,6 +247,8 @@ public class SiteSettingsPagingTests
     [InlineData("LivePollMaxTries", "121", "LivePollMaxTriesRange")]
     [InlineData("StatusPollPermitsPerMinute", "29", "StatusPollPermitsPerMinuteRange")]
     [InlineData("StatusPollPermitsPerMinute", "1201", "StatusPollPermitsPerMinuteRange")]
+    [InlineData("SuggestionPermitsPerMinute", "29", "SuggestionPermitsPerMinuteRange")]
+    [InlineData("SuggestionPermitsPerMinute", "1201", "SuggestionPermitsPerMinuteRange")]
     [InlineData("VisitorLanePerVisitor", "0", "VisitorLanePerVisitorRange")]
     [InlineData("VisitorLanePerVisitor", "51", "VisitorLanePerVisitorRange")]
     [InlineData("TrafficMaxWindowDays", "0", "TrafficWindowRange")]

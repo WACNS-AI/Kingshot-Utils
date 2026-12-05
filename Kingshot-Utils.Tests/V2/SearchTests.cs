@@ -265,18 +265,21 @@ public class SearchTests
         Assert.Equal(0, cache.Duration);
 
         using var f = new SiteFactory();
+        var settings = f.Services.GetRequiredService<Kingshot_Utils.Settings.ISiteSettingsService>();
+        await settings.SaveAsync((await settings.GetAsync()) with { SuggestionPermitsPerMinute = Kingshot_Utils.Settings.SiteSettings.MinSuggestionPermitsPerMinute });
         using var client = f.CreateClient();
         using var first = await client.GetAsync("/search/suggest?q=ab");
         Assert.Equal(HttpStatusCode.OK, first.StatusCode);
         Assert.Contains("no-store", first.Headers.CacheControl?.ToString());
 
-        // The policy allows a fixed number a minute per client; the one after it is turned away.
-        HttpStatusCode last = first.StatusCode;
-        for (var i = 0; i < 130 && last != HttpStatusCode.TooManyRequests; i++)
+        // The setting is the allowance a minute per client: that many get through (the first is one of them), the next is turned away.
+        var allowed = Kingshot_Utils.Settings.SiteSettings.MinSuggestionPermitsPerMinute;
+        for (var i = 1; i < allowed; i++)
         {
-            using var res = await client.GetAsync("/search/suggest?q=ab");
-            last = res.StatusCode;
+            using var ok = await client.GetAsync("/search/suggest?q=ab");
+            Assert.Equal(HttpStatusCode.OK, ok.StatusCode);
         }
-        Assert.Equal(HttpStatusCode.TooManyRequests, last);
+        using var over = await client.GetAsync("/search/suggest?q=ab");
+        Assert.Equal(HttpStatusCode.TooManyRequests, over.StatusCode);
     }
 }
