@@ -121,7 +121,8 @@ public class BudgetTests
         foreach (var url in new[] { "/", "/players", "/players/183828662", "/alliances" })
         {
             var html = await PageAsync(f, url);
-            Assert.Contains("<script type=\"module\" src=\"/js/core.js?v=", html);
+            // Pages already moved to the v2 shell (Scout: /players) load its core script instead of the old layout's.
+            Assert.True(html.Contains("<script type=\"module\" src=\"/js/core.js?v=") || html.Contains("<script type=\"module\" src=\"/js/k/core.js?v="), url);
             Assert.True(ScriptBytes(html) <= FeaturePageScriptBytes, $"{url}: {ScriptBytes(html)} bytes of script");
         }
     }

@@ -321,8 +321,9 @@ public class SiteMoodTests
 
         Assert.Contains("data-mood=\"calm\"", html);
         Assert.Matches(@"<div class=""k-aurora"" aria-hidden=""true"">(\s*<i class=""k-aurora-blob k-aurora-blob--[123]""></i>){3}\s*</div>", html);
-        // The script comes only in the shell's "scripts" slot (Task 1.3 renders it); the markup slot carries none.
-        Assert.DoesNotContain("aurora.js", html);
+        // The script comes only in the shell's "scripts" slot, as one module tag; the markup slot carries none.
+        Assert.Single(Regex.Matches(html, "aurora[.]js"));
+        Assert.Contains("<script type=\"module\" src=\"/js/k/aurora.js?v=", html);
     }
 
     [Fact]
