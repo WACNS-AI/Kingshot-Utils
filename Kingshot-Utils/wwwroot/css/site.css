@@ -646,22 +646,6 @@ fieldset:disabled .btn {
   opacity: var(--btn-disabled-opacity);
 }
 
-.btn-primary {
-  --btn-color: var(--ks-on-gold);
-  --btn-bg: var(--ks-action);
-  --btn-border-color: var(--ks-action);
-  --btn-hover-color: var(--ks-on-gold);
-  --btn-hover-bg: var(--ks-action-hover);
-  --btn-hover-border-color: var(--ks-action-hover);
-  --btn-active-color: var(--ks-on-gold);
-  --btn-active-bg: var(--ks-action-hover);
-  --btn-active-border-color: var(--ks-action-hover);
-  --btn-disabled-color: var(--ks-on-gold);
-  --btn-disabled-bg: var(--ks-text-faint);
-  --btn-disabled-border-color: var(--ks-text-faint);
-  --btn-focus-color: var(--ks-action);
-}
-
 /* Outline buttons: gold text and border on transparent, filling on hover. A disabled one keeps muted text at full
    opacity so it stays readable (the "coming soon" plan button). */
 .btn-outline-primary {
@@ -2355,14 +2339,6 @@ textarea.kc-input {
   font-variant-numeric: tabular-nums;
 }
 
-.kc-table-caption {
-  padding: var(--ks-space-3) var(--ks-space-3) 0;
-  color: var(--ks-text-mute);
-  font-size: var(--ks-text-xs);
-  text-align: start;
-  caption-side: top;
-}
-
 .kc-table th,
 .kc-table td {
   padding: 10px var(--ks-space-3);
@@ -2478,11 +2454,6 @@ th[aria-sort="descending"] .kc-sort-up {
   }
 
   /* The table is a block here, so the caption is too: full width, not squeezed to its longest word */
-  .kc-table-caption {
-    display: block;
-    padding: 0 0 var(--ks-space-2);
-  }
-
   .kc-table,
   .kc-table tbody,
   .kc-table tfoot,
@@ -3512,10 +3483,6 @@ a.chip::after {
   color: var(--ks-text-mute);
 }
 
-.watch-form {
-  margin-block: 0 12px;
-}
-
 /* v3 keys: Google's floating badge would cover the phone tab bar. Google allows hiding it when the form shows its
    notice with links to the privacy policy and terms (Views/Shared/_RecaptchaField.cshtml). */
 .grecaptcha-badge {
@@ -4068,12 +4035,6 @@ summary.kc-btn::-webkit-details-marker {
   --kc-cat-edge: var(--ks-cat-crimson-edge);
 }
 
-.kc-tile-icon--violet {
-  --kc-cat-top: var(--ks-cat-violet-top);
-  --kc-cat-bottom: var(--ks-cat-violet-bottom);
-  --kc-cat-edge: var(--ks-cat-violet-edge);
-}
-
 .kc-tile-icon--teal {
   --kc-cat-top: var(--ks-cat-teal-top);
   --kc-cat-bottom: var(--ks-cat-teal-bottom);
@@ -4272,10 +4233,6 @@ summary.kc-btn::-webkit-details-marker {
   --kc-sheen-dir: -1;
 }
 
-.kc-pulse {
-  animation: kc-pulse 1.6s ease-in-out infinite;
-}
-
 .kc-bob {
   animation: kc-bob 2.4s ease-in-out infinite;
 }
@@ -4312,70 +4269,6 @@ summary.kc-btn::-webkit-details-marker {
   background: var(--ks-ember);
   opacity: 0; /* the animation raises it, so with animation off the dots vanish */
   animation: kc-ember 5s linear infinite;
-}
-}
-@layer pages {
-/* The owner's style guide (/admin/style): only the spacing between its samples. The components bring their own look. */
-.sg-section {
-  margin-block-end: var(--ks-space-6);
-}
-
-.sg-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--ks-space-3);
-  margin-block: var(--ks-space-3);
-}
-
-.sg-stack {
-  display: grid;
-  gap: var(--ks-space-3);
-}
-
-.sg-gap {
-  margin-block-start: var(--ks-space-3);
-}
-
-/* Forms read best at the reading width, not stretched across a wide screen */
-.sg-form {
-  max-inline-size: 48rem;
-}
-
-/* The closed and the open confirm side by side, so both states show */
-.sg-confirms {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: var(--ks-space-3);
-}
-
-.sg-confirms > .kc-feed-meta {
-  flex-basis: 100%;
-}
-
-.sg-dot {
-  display: inline-block;
-  inline-size: 8px;
-  block-size: 8px;
-  border-radius: 50%;
-  color: var(--ks-gold);
-  background: currentColor;
-}
-
-/* The second copy of every sample, in the other language, under a gold-line break */
-.sg-other {
-  margin-block-start: var(--ks-space-7);
-  padding-block-start: var(--ks-space-5);
-  border-block-start: 1px solid var(--ks-line-gold);
-}
-
-.sg-other-title {
-  margin: 0 0 var(--ks-space-2);
-  font-family: var(--ks-font-display);
-  font-size: var(--ks-text-xl);
-  font-weight: 700;
-  color: var(--ks-text);
 }
 }
 @layer pages {
@@ -4815,31 +4708,7 @@ details[open] > .kc-fold-body {
 /* The owner page shell: rail, sheet, panel header, Overview tiles, action bar */
 /* The owner page: a rail on wide screens, a top sheet on narrow ones, a panel header, Overview tiles, a sticky action bar. */
 
-/* The old .btn buttons (the admin sign-out and the style guide's samples) take the same gold and the same pressed edge.
-   The gold gradient and the edge apply only to enabled buttons; a disabled one lies flat and muted. */
-.btn-primary:not(:disabled):not(.disabled) {
-  background-image: linear-gradient(180deg, var(--ks-gold-bright), var(--ks-gold-deep));
-  box-shadow: 0 4px 0 var(--ks-gold-edge);
-  transition: transform 0.08s, box-shadow 0.08s, filter 0.08s;
-}
-
-.btn-primary:not(:disabled):not(.disabled):hover {
-  filter: brightness(1.06);
-}
-
-.btn-primary:not(:disabled):not(.disabled):active {
-  transform: translateY(4px);
-  box-shadow: 0 0 0 var(--ks-gold-edge);
-}
-
-.btn-primary:disabled {
-  background-color: var(--ks-panel-raised);
-  background-image: none;
-  border-color: var(--ks-line);
-  color: var(--ks-text-faint);
-  box-shadow: none;
-}
-
+/* The old .btn outline button (the admin sign-out) drops its pressed edge flat while it is pressed. */
 .btn-outline-primary:not(:disabled):not(.disabled):active {
   transform: translateY(2px);
 }
@@ -6045,10 +5914,6 @@ main[aria-busy="true"] .kc-home .kc-stat::before {
 
 .profile-avatar-link { flex: none; display: block; line-height: 0; border-radius: var(--ks-radius); }
 
-.sc-fold {
-  margin-bottom: 12px;
-}
-
 .sc-count {
   margin-block: 0 8px;
 }
@@ -6132,41 +5997,6 @@ main[aria-busy="true"] .kc-home .kc-stat::before {
   margin-block: 12px 0;
 }
 
-.sc-home {
-  margin: 8px 0 0;
-}
-
-.sc-row-tile {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  inline-size: 44px;
-  block-size: 44px;
-}
-
-.sc-row-banner {
-  inline-size: 44px;
-  block-size: 44px;
-  object-fit: cover;
-  border-radius: var(--ks-radius);
-}
-
-.sc-row-sub {
-  overflow-wrap: anywhere;
-  font-size: var(--ks-text-xs);
-  color: var(--ks-text-mute);
-}
-
-.sc-row-rank {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-inline-size: 44px;
-  min-block-size: 44px;
-  color: var(--ks-text);
-}
-
-.sc-watch,
 .sc-compare {
   min-block-size: 44px;
 }
@@ -6342,12 +6172,6 @@ main[aria-busy="true"] .kc-home .kc-stat::before {
 
 .sc-note {
   margin-block-start: 10px;
-}
-
-.sc-board-picker {
-  display: grid;
-  max-inline-size: 34rem;
-  margin-block: var(--ks-space-4);
 }
 
 /* While a refresh runs the stats show as a placeholder, as the old strip did */
@@ -6671,63 +6495,6 @@ main[aria-busy="true"] .sc-stats::before {
 }
 
 /* Kingdom page: power concentration, board links, facts */
-.sc-conc {
-  display: grid;
-  gap: 14px;
-}
-
-.sc-conc-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "label value" "bar bar";
-  align-items: baseline;
-  gap: 6px 12px;
-}
-
-.sc-conc-label {
-  grid-area: label;
-  font-weight: 500;
-}
-
-.sc-conc-row .fill {
-  grid-area: bar;
-}
-
-.sc-conc-value {
-  grid-area: value;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.sc-board-links {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.sc-board-link {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  min-block-size: 44px;
-  padding: 10px 14px;
-  border: 1px solid var(--ks-line);
-  border-radius: var(--ks-radius);
-  background: var(--ks-panel);
-}
-
-.sc-board-name {
-  font-weight: 500;
-}
-
-.sc-board-total {
-  color: var(--ks-text-mute);
-  font-variant-numeric: tabular-nums;
-}
-
 .sc-member-name--removed {
   color: var(--ks-text-mute);
   font-weight: 400;
@@ -6802,44 +6569,11 @@ main[aria-busy="true"] .sc-stats::before {
     grid-template-columns: 1fr 1fr;
   }
 
-  .sc-board-picker {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
-    gap: 0 var(--ks-space-3);
-  }
-
-  .sc-board-picker .kc-field {
-    margin-block-end: 0;
-  }
-
-  .sc-board-picker .sc-lookup-go {
-    min-inline-size: 0;
-  }
-
-  .sc-conc-row {
-    grid-template-columns: 11rem minmax(0, 1fr) 4.5rem;
-    grid-template-areas: "label bar value";
-    align-items: center;
-  }
-
-  .sc-conc-value {
-    text-align: end;
-  }
-
-  .sc-board-links {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 @media (min-width: 640px) {
   .sc-compare-table tbody th {
     min-inline-size: 9rem;
-  }
-}
-
-@media (min-width: 992px) {
-  .sc-board-links {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -6901,308 +6635,6 @@ main[aria-busy="true"] .sc-stats::before {
 /* One stat on its own (the sign-up countdown): a card, not a bar across the page */
 .kc-stats--single {
   grid-template-columns: minmax(0, 16rem);
-}
-
-/* Account page: the profile card (hero), then panels in a stack */
-.kc7-acct-hero {
-  display: grid;
-  gap: var(--ks-space-3);
-}
-
-.kc7-email {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--ks-space-2);
-  overflow-wrap: anywhere;
-}
-
-/* A form on the account pages: fields, then one action row. The pair of home fields sits side by side from 480px. */
-.kc-acct-form {
-  display: grid;
-  gap: var(--ks-space-2);
-  max-inline-size: 32rem;
-}
-
-.kc-acct-form > .kc-field {
-  margin-block-end: var(--ks-space-2);
-}
-
-.kc-acct-fields {
-  display: grid;
-  gap: 0 var(--ks-space-3);
-}
-
-@media (min-width: 480px) {
-  .kc-acct-fields {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-/* Claims: one box each, the code the loud part */
-.kc-claims {
-  display: grid;
-  gap: var(--ks-space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.kc-claim {
-  display: grid;
-  gap: var(--ks-space-2);
-  justify-items: start;
-  padding: var(--ks-space-3);
-  border: 1px solid var(--ks-line);
-  border-radius: var(--ks-radius);
-  background: var(--ks-panel-raised);
-}
-
-.kc-claim > * {
-  margin: 0;
-}
-
-.kc-claim-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--ks-space-2);
-}
-
-/* The danger panel: an enemy border, the way a danger confirm asks */
-.kc7-danger {
-  border-color: var(--ks-enemy);
-}
-
-.kc7-logins {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-block-start: 1px solid var(--ks-line);
-}
-
-/* Sign-in methods: provider and email on the left, actions on the right; stacks under 480px */
-.kc7-login {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--ks-space-3) var(--ks-space-4);
-  padding-block: var(--ks-space-3);
-  border-block-end: 1px solid var(--ks-line);
-}
-
-.kc7-login:last-child {
-  border-block-end: 0;
-}
-
-.kc7-login-main {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--ks-space-2);
-  min-inline-size: 0;
-}
-
-.kc7-login-email {
-  overflow-wrap: anywhere;
-}
-
-.kc7-login-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: var(--ks-space-2);
-  margin-inline-start: auto;
-}
-
-.kc7-login-actions > form {
-  margin: 0;
-}
-
-@media (max-width: 479.98px) {
-  .kc7-login {
-    flex-direction: column;
-  }
-
-  .kc7-login-actions {
-    margin-inline-start: 0;
-    inline-size: 100%;
-  }
-}
-
-/* Sign-in and e-mail-in-use: one centred hero card */
-.kc7-signin {
-  inline-size: min(100%, 28rem);
-  margin-inline: auto;
-  margin-block: 8vh 0;
-}
-
-.kc-provider-list {
-  display: grid;
-  gap: var(--ks-space-3);
-}
-
-.kc-provider-list > form {
-  margin: 0;
-}
-
-/* Provider buttons: taller than the 44px target, the provider's mark and name on one line */
-.kc7-provider-btn {
-  inline-size: 100%;
-  min-block-size: 52px;
-  justify-content: flex-start;
-  gap: var(--ks-space-3);
-  text-align: start;
-}
-
-.kc7-provider-text {
-  min-inline-size: 0;
-  overflow-wrap: anywhere;
-}
-
-.kc-provider-mark {
-  flex: none;
-}
-
-/* Claim steps: numbered tiles, two across and one across under 480px */
-.kc7-steps {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--ks-space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.kc7-steps > li {
-  display: grid;
-  gap: var(--ks-space-2);
-  align-content: start;
-  min-inline-size: 0;
-  padding: var(--ks-space-3);
-  border: 1px solid var(--ks-line);
-  border-radius: var(--ks-radius);
-  background: var(--ks-panel-raised);
-}
-
-@media (max-width: 479.98px) {
-  .kc7-steps {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* Plans page: one card per plan, one column, two or more from 768px */
-.kc7-plans {
-  display: grid;
-  gap: var(--ks-space-3);
-  margin: var(--ks-space-4) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.kc7-plans > li {
-  display: grid;
-  gap: var(--ks-space-3);
-  align-content: start;
-}
-
-.kc7-plans .kc-panel-head {
-  margin-block-end: 0;
-}
-
-@media (min-width: 768px) {
-  .kc7-plans {
-    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
-  }
-}
-
-/* The price reads in the display face, gold */
-.kc7-plan-price {
-  margin: 0;
-  font-family: var(--ks-font-display);
-  font-size: var(--ks-text-xl);
-  font-weight: 700;
-  color: var(--ks-gold-bright);
-  overflow-wrap: anywhere;
-}
-
-.kc7-plans .kc-facts dd {
-  font-family: var(--ks-font-mono);
-}
-
-/* Privacy, delete-data and remove-player pages */
-.kc7-legal {
-  display: grid;
-  gap: var(--ks-space-4);
-  line-height: 1.6;
-}
-
-.kc7-legal-list {
-  margin: 0;
-  padding-inline-start: 1.25rem;
-}
-
-/* Status, error and gate pages */
-.kc7-status {
-  display: grid;
-  gap: var(--ks-space-4);
-  justify-items: center;
-  max-inline-size: 34rem;
-  margin-inline: auto;
-  text-align: center;
-}
-
-.kc7-status-code {
-  margin: 0;
-  font-family: var(--ks-font-mono);
-  font-size: clamp(4rem, 18vw, 7rem);
-  font-weight: 700;
-  line-height: 1;
-  color: var(--ks-gold-bright);
-  direction: ltr;
-}
-
-/* The page header of a status page reads centred like the rest of the card, the big code above the title. */
-.kc7-status > .kc-page-head {
-  justify-items: center;
-  inline-size: 100%;
-  margin-block-end: 0;
-  text-align: center;
-}
-
-.kc7-status .kc-page-above {
-  flex-direction: column;
-  justify-content: center;
-}
-
-.kc7-status .kc-page-lede {
-  margin-inline: auto;
-}
-
-.kc7-status-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--ks-space-2);
-  margin: 0;
-}
-
-.kc7-gate {
-  display: grid;
-  gap: var(--ks-space-4);
-  max-inline-size: 40rem;
-}
-
-.kc7-gate-chip {
-  justify-self: start;
-}
-
-.kc-feature-gate-body {
-  display: grid;
-  gap: var(--ks-space-3);
-  justify-items: start;
-  min-inline-size: 0;
 }
 
 /* History, Bear Hunt and sign-up lists: a plain list with a little air between lines, and ranking boxes in a grid */
@@ -7391,84 +6823,6 @@ main[aria-busy="true"] .sc-stats::before {
   outline-offset: 2px;
 }
 
-/* Watchlist rows: the .kc-feed-row look with power and remove columns; the name is the row's link (its ::after covers the row) and the remove form sits above that cover. */
-.kc-watch-row {
-  position: relative;
-  display: grid;
-  grid-template-columns: auto 1fr auto auto;
-}
-
-.kc-watch-row:hover {
-  border-color: var(--ks-line-gold);
-}
-
-.kc-watch-row:focus-within {
-  outline: 2px solid var(--ks-focus);
-  outline-offset: 2px;
-}
-
-.kc-watch-who {
-  min-inline-size: 0;
-  overflow-wrap: anywhere;
-}
-
-.kc-watch-name {
-  color: var(--ks-text);
-  text-decoration: none;
-}
-
-.kc-watch-name:focus-visible {
-  outline: none;
-}
-
-.kc-watch-name::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-}
-
-.kc-watch-power {
-  font-family: var(--ks-font-mono);
-  font-variant-numeric: tabular-nums;
-  color: var(--ks-text-mute);
-}
-
-.kc-watch-remove {
-  position: relative;
-  z-index: var(--ks-z-raised);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-inline-size: 44px;
-  min-block-size: 44px;
-  margin: 0;
-}
-
-@media (max-width: 30rem) {
-  .kc-watch-row {
-    grid-template-columns: auto 1fr;
-  }
-
-  .kc-watch-power,
-  .kc-watch-remove {
-    grid-column: 2;
-    justify-self: start;
-  }
-}
-
-/* Quiet members: a feed-style row, name first, then a meta line. */
-.kc-quiet-row {
-  flex-direction: column;
-  justify-content: center;
-  gap: 4px;
-  min-block-size: 56px;
-}
-
-.kc-quiet-meta {
-  font-size: var(--ks-text-xs);
-  color: var(--ks-text-mute);
-}
 }
 @layer pages {
 /* The job status panel */
@@ -7976,10 +7330,6 @@ main[aria-busy="true"] .sc-stats::before {
     animation: none;
   }
 
-  .kc7-provider-btn {
-    transition: none;
-  }
-
   .admin-item,
   .admin-cat,
   .admin-sub,
@@ -8029,10 +7379,7 @@ main[aria-busy="true"] .sc-stats::before {
    and tabular figures. Only Latin codes (gift codes) stay mono. */
 :lang(ar) .kingdom-chip,
 :lang(ar) .kc-count-value,
-:lang(ar) .kc7-plans .kc-facts dd,
-:lang(ar) .kc7-status-code,
 :lang(ar) .admin-item-count,
-:lang(ar) .kc-watch-power,
 :lang(ar) .kc-split-totals,
 :lang(ar) .kc-day,
 :lang(ar) .kc-pager-link,

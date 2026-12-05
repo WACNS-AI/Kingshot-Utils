@@ -5,34 +5,29 @@
     ViewData[PageWidth.Key] = PageWidth.Reading;
 }
 
-<section class="kc7-signin kc-hero" aria-labelledby="signin-title">
-    <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Auth.SignIn.Title"].Value) { TitleId = "signin-title", Lede = L["Kc7.SignIn.Tagline"].Value }' />
+<section class="k-auth">
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Auth.SignIn.Title"].Value, L["Kc7.SignIn.Tagline"].Value)' />
 
     @if (Model.Error is { } error)
     {
-        <div class="notice notice--error" role="alert" data-signin-error="@error">
-            <span class="notice-swatch" aria-hidden="true"></span>
-            <p class="notice-text">@L[$"Auth.SignIn.Error.{error}"]</p>
-        </div>
+        <div data-signin-error="@error"><partial name="K/_Notice" model='new KNoticeVm("error", L[$"Auth.SignIn.Error.{error}"].Value, null)' /></div>
     }
 
     @if (Model.Providers.Count == 0)
     {
-        <div class="notice notice--warn" role="status" data-no-providers>
-            <span class="notice-swatch" aria-hidden="true"></span>
-            <p class="notice-text">@L["Auth.SignIn.None"]</p>
-        </div>
+        <div data-no-providers><partial name="K/_Notice" model='new KNoticeVm("warn", L["Auth.SignIn.None"].Value, null)' /></div>
     }
     else
     {
-        <p class="kc-panel-lede">@L["Auth.SignIn.Intro"]</p>
-        <div class="kc-provider-list">
-            @foreach (var provider in Model.Providers)
-            {
-                <partial name="_ProviderButton" model="@(provider, $"/signin/{provider}", "Auth.SignIn.Continue", Model.ReturnUrl)"/>
-            }
-        </div>
-        <p class="kc-small">@L["Kc7.SignIn.NoPassword"]</p>
+        <k-card kind="hero" class="k-auth-card">
+            <p class="k-auth-lede">@L["Auth.SignIn.Intro"]</p>
+            <div class="k-provider-list">
+                @foreach (var provider in Model.Providers)
+                {
+                    <partial name="_ProviderButton" model="@(provider, $"/signin/{provider}", "Auth.SignIn.Continue", Model.ReturnUrl)"/>
+                }
+            </div>
+            <p class="k-auth-note">@L["Kc7.SignIn.NoPassword"]</p>
+        </k-card>
     }
-
 </section>

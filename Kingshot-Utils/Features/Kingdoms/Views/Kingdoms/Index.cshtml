@@ -8,6 +8,15 @@
     var data = Model.Page;
     var list = data.Model;
     var inv = CultureInfo.InvariantCulture;
+    var na = L["NotAvailable"].Value;
+
+    string Count(long? n) => n is { } v ? Html.CompactPlain(v) : na;
+    string RankText(int? r) => r is > 0 ? "#" + r.Value.ToString(inv) : na;
+
+    Func<object?, IHtmlContent> homeChip =
+        @<a class="k-chip" href="/kingdoms/@Model.Home!.Kid.ToString(inv)">
+            @L["Scout.Kingdom.YourKingdom"] <span class="k-num" dir="ltr">@Model.Home!.Kid.ToString(inv)</span>
+        </a>;
 }
 @section Head {
     @if (data.Status == MightPulseStatus.Pending)
@@ -16,74 +25,49 @@
     }
 }
 
-<section class="kc-hero kc-rise" aria-labelledby="kingdoms-title-hero">
-    <span class="kc-sheen" aria-hidden="true"></span>
-    @{
-        Func<object?, IHtmlContent> homeChip =
-            @<p class="sc-home">
-                <a class="kc-chip" href="/kingdoms/@Model.Home!.Kid.ToString(inv)">
-                    @L["Scout.Kingdom.YourKingdom"] <span class="num" dir="ltr">@Model.Home!.Kid.ToString(inv)</span>
-                </a>
-            </p>;
-    }
-    <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Kingdoms.Title"].Value) { TitleId = "kingdoms-title-hero", Lede = L["Kingdoms.Lede"].Value, Below = Model.Home is null ? null : homeChip(null) }' />
-    <form class="sc-lookup" method="get" action="/kingdoms/go" role="search" novalidate>
+<partial name="K/_PageHeader" model='new KPageHeaderVm(L["Kingdoms.Title"].Value, L["Kingdoms.Lede"].Value, null, Model.Home is null ? null : homeChip(null))' />
+
+<k-card kind="glass" class="k-kingdom-lookup">
+    <form class="k-kingdom-lookup__form" method="get" action="/kingdoms/go" role="search" novalidate>
         @if (Model.GoInvalid)
         {
             <span hidden data-validation="KingdomGo"></span>
         }
-        <kc-field label="@L["Kingdoms.GoLabel"]" error="@(Model.GoInvalid ? L["Validation.KingdomGo"].Value : null)">
+        <k-field label="@L["Kingdoms.GoLabel"]" error="@(Model.GoInvalid ? L["Validation.KingdomGo"].Value : null)">
             <input id="kingdom-kid" name="kid" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" dir="ltr" maxlength="12" value="@Model.GoValue" />
-        </kc-field>
-        <button type="submit" kc-button="primary" class="sc-lookup-go">@L["Kingdoms.GoSubmit"]</button>
+        </k-field>
+        <k-button type="submit">@L["Kingdoms.GoSubmit"]</k-button>
     </form>
-</section>
+</k-card>
 
-<h2 id="kingdoms-title" class="kc-section-title">@L["Kingdoms.ListTitle"]</h2>
-<partial name="_DataStatus" model="data.DataStatus" />
-<partial name="_ApiProblem" model="data.Status" view-data="@FetchingViewData.For(ViewData, data.FetchingKey)" />
+<h2 id="kingdoms-title" class="k-kingdom-section">@L["Kingdoms.ListTitle"]</h2>
+<partial name="K/_DataStatus" model="data.DataStatus" />
+<partial name="K/_ApiProblem" model="data.Status" view-data="@FetchingViewData.For(ViewData, data.FetchingKey)" />
 
 @if (list is not null)
 {
     @if (list.IsEmpty)
     {
-        <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["Kingdoms.NoRows"].Value) { Icon = EmptyIcon.List }' />
+        <partial name="K/_Empty" model='new KEmptyVm(L["Kingdoms.NoRows"].Value, null, null, null)' />
     }
     else
     {
-        <ul class="kc-feed sc-results" aria-labelledby="kingdoms-title">
+        <ul class="k-kingdom-list" aria-labelledby="kingdoms-title">
             @foreach (var k in list.Items)
             {
-                <li class="sc-row" data-kingdom-row="@k.Kid.ToString(inv)">
-                    <span class="sc-row-tile" aria-hidden="true">
-                        @if (!string.IsNullOrWhiteSpace(k.BannerUrl))
-                        {
-                            <img class="sc-row-banner" src="@k.BannerUrl" alt="" width="44" height="44" loading="lazy" />
-                        }
-                        else
-                        {
-                            <span class="kc-feed-icon kc-feed-icon--gold sc-row-icon"></span>
-                        }
-                    </span>
-                    <div class="sc-row-body">
-                        <a class="sc-row-name" href="/kingdoms/@k.Kid.ToString(inv)">@L["Players.KingdomLink", k.Kid.ToString(inv)]</a>
-                        @if (!string.IsNullOrWhiteSpace(k.Name))
-                        {
-                            <div class="sc-row-sub" dir="auto">@Html.GameName(k.Name)</div>
-                        }
-                        <div class="kc-feed-meta sc-row-meta">
-                            <span>@L["Kingdoms.Players"] <span class="num" dir="ltr">@Html.CompactNumber(k.PlayerCount, nullMark: true)</span></span>
-                            <span>@L["Kingdoms.Alliances"] <span class="num" dir="ltr">@Html.CompactNumber(k.AllianceCount, nullMark: true)</span></span>
-                            <span class="kc-chip">@L["Players.PowerRank"] <span class="num" dir="ltr">@Html.Rank(k.PowerRank, nullMark: true)</span></span>
-                        </div>
-                    </div>
-                    <span class="sc-row-aside num">
-                        <span class="visually-hidden">@L["Players.Power"]</span>
-                        @Html.CompactNumber(k.Power, nullMark: true)
-                    </span>
+                var kid = k.Kid.ToString(inv);
+                var meta = string.Join(" · ", new[]
+                {
+                    string.IsNullOrWhiteSpace(k.Name) ? null : k.Name,
+                    $"{L["Kingdoms.Players"]} {Count(k.PlayerCount)}",
+                    $"{L["Kingdoms.Alliances"]} {Count(k.AllianceCount)}",
+                    $"{L["Players.PowerRank"]} {RankText(k.PowerRank)}",
+                }.Where(part => part is not null));
+                <li data-kingdom-row="@kid">
+                    <partial name="K/_Row" model='new KRowVm("/kingdoms/" + kid, new KAvatarVm(k.BannerUrl, kid, 44), L["Players.KingdomLink", kid].Value, meta, Count(k.Power), "kingdom-" + kid)' />
                 </li>
             }
         </ul>
-        <partial name="_Pager" model="PagerVm.For(list)" />
+        <partial name="K/_Pager" model="PagerVm.For(list)" />
     }
 }

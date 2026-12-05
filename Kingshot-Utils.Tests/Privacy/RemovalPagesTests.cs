@@ -69,14 +69,14 @@ public class RemovalPagesTests
         var badIdHtml = await badId.Content.ReadAsStringAsync();
         Assert.Contains("aria-invalid=\"true\"", System.Text.RegularExpressions.Regex.Match(badIdHtml, "<input[^>]*name=\"governorId\"[^>]*>").Value);
         Assert.Contains("data-validation=\"GovernorId\"", badIdHtml);
-        Assert.Contains("kc-field-error", badIdHtml);
+        Assert.Contains("k-field-error", badIdHtml);
 
         var longReason = await s.PostFormAsync("/privacy/remove-player", "/privacy/remove-player", Form(Gid, new string('x', 501)));
         Assert.Equal(HttpStatusCode.BadRequest, longReason.StatusCode);
         var longReasonHtml = await longReason.Content.ReadAsStringAsync();
         Assert.Contains("aria-invalid=\"true\"", System.Text.RegularExpressions.Regex.Match(longReasonHtml, "<textarea[^>]*name=\"reason\"[^>]*>").Value);
         Assert.Contains("data-validation=\"Reason\"", longReasonHtml);
-        Assert.Contains("kc-field-error", longReasonHtml);
+        Assert.Contains("k-field-error", longReasonHtml);
 
         Assert.Empty(await Removals(f).PendingAsync(CancellationToken.None));
     }

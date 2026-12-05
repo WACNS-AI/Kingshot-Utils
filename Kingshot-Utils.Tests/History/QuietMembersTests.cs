@@ -35,7 +35,7 @@ public class QuietMembersTests(HistorySite env) : IClassFixture<HistorySite>, IA
     private static string Group(string html, string status) =>
         Regex.Match(html, $"data-quiet-group=\"{status}\".*?</(section|details)>", RegexOptions.Singleline).Value;
 
-    private static int Rows(string group) => Regex.Matches(group, "kc-quiet-row").Count;
+    private static int Rows(string group) => Regex.Matches(group, "k-quiet-row").Count;
 
     private static async Task<string> Html(AdminSession owner, string url) => await (await owner.GetAsync(url)).Content.ReadAsStringAsync();
 
@@ -210,6 +210,7 @@ public class QuietMembersTests(HistorySite env) : IClassFixture<HistorySite>, IA
         Assert.DoesNotContain("<tr", closed); // no table
         Assert.Equal(0, Rows(Group(closed, "signals"))); // nothing loaded
         Assert.Contains("open=signals", closed);
+        Assert.Contains("href=\"/history/quiet?a=1241%2FNAM&amp;open=signals#quiet-signals\"", Group(closed, "signals")); // keeps a=, jumps back to the fold
 
         var open = await Html(owner, "/history/quiet?a=1241/NAM&open=signals");
         Assert.Equal(25, Rows(Group(open, "signals")));

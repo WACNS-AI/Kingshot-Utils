@@ -16,6 +16,7 @@ using Kingshot_Utils.Features.Mood;
 using Kingshot_Utils.Features.Plans;
 using Kingshot_Utils.Features.Refresh;
 using Kingshot_Utils.Features.Scout;
+using Kingshot_Utils.Features.AllianceAccents;
 using Kingshot_Utils.Features.Search;
 using Kingshot_Utils.Features.Theming;
 using Kingshot_Utils.Localization;
@@ -61,6 +62,7 @@ services.AddAccounts();
 services.AddPlans();
 services.AddAdvisor();
 services.AddTheming();
+services.AddAllianceAccents();
 services.AddSiteSearch();
 services.AddMood();
 
