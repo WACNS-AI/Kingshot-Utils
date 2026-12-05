@@ -3866,6 +3866,174 @@
     }
   }
 }
+/* Kingdoms pages: the list and lookup, the kingdom hero and its concentration meters, the board links and the board tables.
+   Rows, stats, cards, folds, tables and pager come from the shared components; this is only their arrangement here. */
+@layer k-pages {
+  .k-kingdom-lookup {
+    margin-block: var(--k-space-4);
+  }
+
+  .k-kingdom-lookup__form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--k-space-3);
+  }
+
+  .k-kingdom-lookup__form .k-field {
+    flex: 1 1 14rem;
+  }
+
+  .k-kingdom-section {
+    margin-block: var(--k-space-6) var(--k-space-3);
+  }
+
+  .k-kingdom-lede {
+    margin-block-end: var(--k-space-3);
+    color: var(--k-text-2);
+  }
+
+  .k-kingdom-list {
+    display: grid;
+    gap: var(--k-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-kingdom-hero {
+    margin-block: var(--k-space-4);
+    display: grid;
+    gap: var(--k-space-5);
+  }
+
+  .k-kingdom-hero__id {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-4);
+  }
+
+  .k-kingdom-banner {
+    inline-size: 4.5rem;
+    block-size: 4.5rem;
+    border-radius: var(--k-radius-md);
+    object-fit: cover;
+  }
+
+  .k-kingdom-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: var(--k-space-5);
+  }
+
+  .k-meter-row {
+    display: grid;
+    grid-template-columns: 5.5rem 1fr 4rem;
+    align-items: center;
+    gap: var(--k-space-3);
+    padding-block: var(--k-space-2);
+  }
+
+  .k-meter {
+    block-size: 0.5rem;
+    overflow: hidden;
+    border-radius: var(--k-radius-pill);
+    background: var(--k-line);
+  }
+
+  .k-meter-bar {
+    display: block;
+    inline-size: var(--fill, 0%);
+    block-size: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--k-accent), var(--k-accent-2));
+  }
+
+  [dir="rtl"] .k-meter-bar {
+    background: linear-gradient(270deg, var(--k-accent), var(--k-accent-2));
+  }
+
+  .k-meter-value {
+    text-align: end;
+    font-weight: 600;
+  }
+
+  .k-kingdom-folds {
+    display: grid;
+    gap: var(--k-space-3);
+    margin-block-start: var(--k-space-4);
+  }
+
+  .k-board-links {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    gap: var(--k-space-1) var(--k-space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-board-link {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--k-space-3);
+    min-block-size: var(--k-tap);
+    align-items: center;
+    padding-inline: var(--k-space-2);
+    border-radius: var(--k-radius-sm);
+    color: var(--k-text);
+    text-decoration: none;
+  }
+
+  .k-board-link:hover {
+    background: color-mix(in srgb, var(--k-text) 6%, transparent);
+  }
+
+  .k-board-link .k-num {
+    color: var(--k-text-2);
+  }
+
+  .k-kingdom-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: var(--k-space-3) var(--k-space-5);
+    margin: 0;
+  }
+
+  .k-kingdom-facts dt {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-kingdom-facts dd {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  .k-board-name {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--k-space-2);
+    color: var(--k-text);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .k-board-sub {
+    display: block;
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-ally-swatch {
+    flex: none;
+    inline-size: 0.7em;
+    block-size: 0.7em;
+    border-radius: 2px;
+    background: var(--ally, var(--k-series-1));
+  }
+}
 /* Scout hub and the history component (Views/Shared/Components/History). Small on purpose: cards, rows, folds, the chart frame
    and the table do the work; this only lays the pieces out. */
 @layer k-pages {
@@ -3966,5 +4134,79 @@
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+}
+/* Site pages: privacy, data deletion, removal request, status pages and the feature gate. */
+@layer k-pages {
+  .k-legal,
+  .k-gate {
+    display: grid;
+    gap: var(--k-space-4);
+    line-height: var(--k-lh-body);
+  }
+
+  .k-legal > .k-page-header,
+  .k-gate > .k-page-header {
+    margin-block-end: 0;
+  }
+
+  .k-legal-title {
+    margin-block-end: var(--k-space-3);
+    font-size: var(--k-text-xl);
+  }
+
+  .k-legal .k-card > p + p,
+  .k-legal .k-card > p + .k-notice,
+  .k-legal .k-card > ul,
+  .k-legal .k-card > ol,
+  .k-legal .k-card > ol + .k-notice,
+  .k-legal .k-card > .k-notice + .k-actions {
+    margin-block-start: var(--k-space-3);
+  }
+
+  .k-legal-list {
+    padding-inline-start: var(--k-space-5);
+  }
+
+  .k-legal-list > li + li {
+    margin-block-start: var(--k-space-2);
+  }
+
+  .k-steps {
+    display: grid;
+    gap: var(--k-space-2);
+    padding-inline-start: var(--k-space-5);
+  }
+
+  .k-legal .k-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--k-space-2);
+    margin-block-start: var(--k-space-4);
+  }
+
+  .k-legal-form {
+    display: grid;
+    gap: var(--k-space-4);
+  }
+
+  .k-legal-back {
+    font-size: var(--k-text-sm);
+  }
+
+  .k-legal-back a {
+    color: var(--k-accent-2);
+  }
+
+  /* The gate: a lock chip over the notice text and its one action. */
+  .k-gate-chip {
+    margin-block-end: var(--k-space-3);
+  }
+
+  .k-gate-notice {
+    display: grid;
+    justify-items: start;
+    gap: var(--k-space-3);
+    min-inline-size: 0;
   }
 }

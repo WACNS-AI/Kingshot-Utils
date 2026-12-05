@@ -112,11 +112,11 @@ public class KingdomPagingTests
         var (status, html) = await GetAsync(f, "/kingdoms/1241");
 
         Assert.Equal(HttpStatusCode.OK, status);
-        Assert.Equal(26, Regex.Matches(html, "class=\"sc-board-link\"").Count);
-        Assert.Equal(4, Regex.Matches(html, "data-board-group=").Count);
+        Assert.Equal(26, Regex.Matches(html, "data-board-link").Count);
+        Assert.Equal(4, Regex.Matches(html, "id=\"board-group-").Count);
         foreach (var id in new[] { "heroes", "trials" })
         {
-            var tag = Regex.Match(html, $"<details[^>]*data-board-group=\"{id}\"[^>]*>").Value;
+            var tag = Regex.Match(html, $"<details[^>]*id=\"board-group-{id}\"[^>]*>").Value;
             Assert.NotEmpty(tag);
             Assert.DoesNotMatch("\\sopen[\\s>]", tag);
         }
@@ -131,10 +131,10 @@ public class KingdomPagingTests
         await f.Services.GetRequiredService<ISiteSettingsService>().SaveAsync(new SiteSettings { ListPageSize = 25 });
 
         var (_, first) = await GetAsync(f, "/kingdoms/1241/boards/personal_power");
-        Assert.Equal(25, Regex.Matches(first, "<li class=\"sc-row\"").Count);
+        Assert.Equal(25, Regex.Matches(first, "<tr[^>]*data-board-row").Count);
 
         var (_, third) = await GetAsync(f, "/kingdoms/1241/boards/personal_power?page=3");
-        Assert.Equal(10, Regex.Matches(third, "<li class=\"sc-row\"").Count);
+        Assert.Equal(10, Regex.Matches(third, "<tr[^>]*data-board-row").Count);
 
         var past = await Client(f).GetAsync("/kingdoms/1241/boards/personal_power?page=9");
         Assert.Equal(HttpStatusCode.Redirect, past.StatusCode);
@@ -154,6 +154,6 @@ public class KingdomPagingTests
         Assert.Equal(HttpStatusCode.OK, status);
         Assert.Contains("data-removed-player", html);
         Assert.DoesNotContain("href=\"/players/183828662\"", html);
-        Assert.Contains("<li class=\"sc-row\"", html);
+        Assert.Matches("<tr[^>]*data-board-row", html);
     }
 }
