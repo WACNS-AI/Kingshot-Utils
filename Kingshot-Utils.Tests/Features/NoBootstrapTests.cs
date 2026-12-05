@@ -17,17 +17,22 @@ public class NoBootstrapTests
     public void No_view_or_tag_helper_writes_a_framework_style_class()
     {
         var framework = new Regex(
-            @"^(btn(-[a-z-]+)?|form-[a-z-]+|col(-[a-z0-9]+)+|dropdown(-[a-z-]+)?|table(-[a-z-]+)?|g[xy]?-\d|m[tbxy]?-\d|p[tbxy]?-\d|d-[a-z-]+|text-[a-z-]+|align-[a-z-]+|justify-[a-z-]+|flex-[a-z-]+|w-\d+|h-\d+|badge|alert(-[a-z-]+)?|visually-hidden)$"
+            @"^(btn(-[a-z-]+)?|form-[a-z-]+|col(-[a-z0-9]+)+|dropdown(-[a-z-]+)?|table(-[a-z-]+)?|g[xy]?-\d|m[tbxy]?-\d|p[tbxy]?-\d|d-[a-z-]+|text-[a-z-]+|align-[a-z-]+|justify-[a-z-]+|flex-[a-z-]+|w-\d+|h-\d+|badge|alert(-[a-z-]+)?|visually-hidden|row|container|card|nav|navbar|list-[a-z-]+)$"
         );
         var found = new SortedSet<string>(StringComparer.Ordinal);
         // The tag helpers write classes too: class="..." inside their markup strings and the value of a "class" attribute they set.
-        var sources = Views().Concat(Directory.EnumerateFiles(Path.Combine(Root, "TagHelpers"), "*.cs", SearchOption.AllDirectories));
+        var sources = Views()
+            .Concat(Directory.EnumerateFiles(Path.Combine(Root, "TagHelpers"), "*.cs", SearchOption.AllDirectories))
+            .Concat(Directory.EnumerateFiles(Path.Combine(Root, "wwwroot", "js"), "*.js", SearchOption.AllDirectories));
         foreach (var file in sources)
         {
             var text = File.ReadAllText(file).Replace("\\\"", "\"");
             var values = Regex
                 .Matches(text, "class=\"([^\"]*)\"")
                 .Select(m => m.Groups[1].Value)
+                // Scripts name classes through className / classList: className = "a b", classList.add("a", "b").
+                .Concat(Regex.Matches(text, @"className\s*=\s*""([^""]*)""").Select(m => m.Groups[1].Value))
+                .Concat(Regex.Matches(text, @"classList\.(?:add|toggle|remove)\(([^)]*)\)").SelectMany(m => Regex.Matches(m.Groups[1].Value, "\"([^\"]*)\"").Select(x => x.Groups[1].Value)))
                 .Concat(
                     Regex
                         .Matches(text, @"SetAttribute\(""class"",([^;]*)\)")

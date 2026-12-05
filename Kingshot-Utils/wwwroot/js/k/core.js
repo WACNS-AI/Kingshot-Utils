@@ -91,7 +91,7 @@ if (retry && pollable(document)) {
     };
     if (claimPolled) {
         // The claim module calls this when the run ends: the page's own wait (data-page-retry) takes over again.
-        window.kcResumeRetryAfter = () => {
+        window.kResumeRetryAfter = () => {
             const wait = parseInt(retry.getAttribute("data-page-retry"), 10);
             if (!isNaN(wait) && reloads < MAX_AUTO_RELOADS) {
                 armReload(wait);

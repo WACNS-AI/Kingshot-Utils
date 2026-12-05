@@ -1,15 +1,17 @@
 using System.Text.Encodings.Web;
 
+using Kingshot_Utils.Features.Shell;
+
 namespace Kingshot_Utils.Features.Access;
 
 /// <summary>The self-contained 403 page for a blocked address. Inline CSS only: no scripts, fonts or other files.</summary>
 public static class BlockedPage
 {
-    private const string Css =
-        "html{background:#000000;color-scheme:dark}"
+    private static readonly string Css =
+        ("html{background:@night;color-scheme:dark}"
         + "body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;box-sizing:border-box;"
-        + "font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#f5f5f7;background:#000000;"
-        + "background-image:radial-gradient(60rem 30rem at 50% -10%,#111116,#000000 60%)}"
+        + "font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:@day;background:@night;"
+        + "background-image:radial-gradient(60rem 30rem at 50% -10%,#111116,@night 60%)}"
         + ".blocked-panel{box-sizing:border-box;width:100%;max-width:28rem;padding:24px;border-radius:16px;"
         + "border:1px solid #7b5bff;background:#111116;display:grid;gap:16px;justify-items:center;text-align:center}"
         + ".blocked-crest{display:block}"
@@ -19,7 +21,7 @@ public static class BlockedPage
         + ".blocked-message{display:grid;gap:12px;margin:0;font-size:1rem;line-height:1.6;color:#8e8e96;"
         + "overflow-wrap:anywhere}"
         + ".blocked-message p{margin:0}"
-        + ".blocked-message p[dir=rtl]{color:#f5f5f7}";
+        + ".blocked-message p[dir=rtl]{color:@day}").Replace("@night", ThemeColors.Night).Replace("@day", ThemeColors.Day);
 
     private const string Crest =
         "<svg class=\"blocked-crest\" viewBox=\"0 0 48 48\" width=\"48\" height=\"48\" aria-hidden=\"true\" focusable=\"false\">"

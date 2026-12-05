@@ -15,6 +15,9 @@ public class NoOldIdentityTests
         RegexOptions.IgnoreCase | RegexOptions.Compiled
     );
 
+    /// <summary>Old camelCase names in script and code (kcGuarded, kcSubmitted). Case-sensitive on purpose: the resource key prefixes KcEv. and Kc7. are kept.</summary>
+    private static readonly Regex OldNames = new(@"(?<![\w-])kc[A-Z]\w*", RegexOptions.Compiled);
+
     private static readonly string[] TextExtensions =
     [
         ".css",
@@ -32,6 +35,8 @@ public class NoOldIdentityTests
         ".cjs",
         ".sh",
     ];
+
+    private static readonly string[] CodeExtensions = [".js", ".cs", ".cshtml"];
 
     private static string Rel(string path) => Path.GetRelativePath(RepoPaths.RepoRoot(), path).Replace(Path.DirectorySeparatorChar, '/');
 
@@ -63,7 +68,7 @@ public class NoOldIdentityTests
                 : "repo";
             var lines = File.ReadAllLines(f);
             for (var i = 0; i < lines.Length; i++)
-                if (Old.IsMatch(lines[i]))
+                if (Old.IsMatch(lines[i]) || (CodeExtensions.Contains(Path.GetExtension(f).ToLowerInvariant()) && OldNames.IsMatch(lines[i])))
                     hits.Add((area, $"{rel}:{i + 1}: {lines[i].Trim()}"));
         }
         return hits;

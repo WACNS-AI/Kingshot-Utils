@@ -16,10 +16,10 @@ if (first("claim-run")) {
     }
 
     function guard(form) {
-        if (form.dataset.kcGuarded === "1") {
+        if (form.dataset.kGuarded === "1") {
             return;
         }
-        form.dataset.kcGuarded = "1";
+        form.dataset.kGuarded = "1";
         form.addEventListener("submit", function (event) {
             var button = claimButton(form);
             if (!button) {
@@ -72,8 +72,8 @@ if (first("claim-run")) {
         var button = card.querySelector("[data-claim-reload]");
         if (button) {
             button.hidden = false;
-            if (!button.dataset.kcBound) {
-                button.dataset.kcBound = "1";
+            if (!button.dataset.kBound) {
+                button.dataset.kBound = "1";
                 button.addEventListener("click", function () {
                     window.location.reload();
                 });
@@ -152,8 +152,8 @@ if (first("claim-run")) {
                 guardForms(next);
                 errors = 0;
                 refreshErrors = 0;
-                if (!activeCard() && typeof window.kcResumeRetryAfter === "function") {
-                    window.kcResumeRetryAfter(); // another section may still be pending: its reload resumes
+                if (!activeCard() && typeof window.kResumeRetryAfter === "function") {
+                    window.kResumeRetryAfter(); // another section may still be pending: its reload resumes
                 }
                 var result = next.querySelector('[role="status"]');
                 if (result) {

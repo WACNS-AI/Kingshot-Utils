@@ -122,6 +122,49 @@ public class DataComponentTests
     }
 
     [Fact]
+    public async Task Sort_header_asks_the_page_for_the_sort_module()
+    {
+        var http = new DefaultHttpContext();
+        var helper = new KSortHeaderTagHelper
+        {
+            Kind = "num",
+            ViewContext = new ViewContext { HttpContext = http, ViewData = new ViewDataDictionary(new EmptyModelMetadataProvider(), new ModelStateDictionary()) },
+        };
+        await helper.ProcessAsync(Context(), Output("k-sort-header", new TagHelperAttributeList(), "Power"));
+
+        Assert.Equal([Kingshot_Utils.Features.PageModules.Sort], Kingshot_Utils.Features.PageModules.Used(http));
+    }
+
+    [Fact]
+    public async Task Table_gets_roles_on_every_group_row_and_cell_and_keeps_a_role_the_markup_gives()
+    {
+        var html = await RenderTableAsync(
+            new KTableTagHelper { Caption = "Roster" },
+            "<thead><tr><th scope=\"col\">Player</th><th>Power</th></tr></thead>"
+                + "<tbody><tr><th scope=\"row\">A</th><td>1</td></tr><tr role=\"presentation\"><td>2</td></tr></tbody>"
+                + "<tfoot><tr><th scope=\"row\">Total</th><td>3</td></tr></tfoot>"
+        );
+
+        Assert.Contains("role=\"table\"", html);
+        Assert.Contains("<thead role=\"rowgroup\">", html);
+        Assert.Contains("<tbody role=\"rowgroup\">", html);
+        Assert.Contains("<tfoot role=\"rowgroup\">", html);
+        Assert.Contains("role=\"columnheader\"", html);
+        Assert.Contains("<th role=\"rowheader\" scope=\"row\">Total</th>", html);
+        Assert.Contains("<tr role=\"presentation\"><td role=\"cell\"", html);
+        Assert.Equal(3, Regex.Matches(html, "<tr role=\"row\">").Count);
+    }
+
+    [Fact]
+    public void Table_roles_leave_a_nested_table_alone()
+    {
+        var html = KTableTagHelper.AddRoles("<tbody><tr><td><table><tr><td>inner</td></tr></table></td><td>after</td></tr></tbody>");
+        Assert.Contains("<table><tr><td>inner</td></tr></table>", html);
+        Assert.Contains("<td role=\"cell\">after</td>", html);
+        Assert.StartsWith("<tbody role=\"rowgroup\"><tr role=\"row\"><td role=\"cell\">", html);
+    }
+
+    [Fact]
     public async Task Sort_header_refuses_unknown_kinds_and_directions()
     {
         await Assert.ThrowsAsync<InvalidOperationException>(() => RenderSortAsync(new KSortHeaderTagHelper { Kind = "date" }, ""));

@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 namespace Kingshot_Utils.TagHelpers;
 
 /// <summary>
-/// A sortable column head of a <c>k-table</c>, in two modes that share the rules of <see cref="KcSortHeaderTagHelper"/>
+/// A sortable column head of a <c>k-table</c>, in two modes that share the rules of <see cref="SortHeaderRules"/>
 /// (<c>kind</c> is <c>num</c> or <c>text</c>; numbers sort high to low first, text A to Z, unless <c>first</c> says otherwise):
 /// <list type="bullet">
 /// <item>Without <c>by</c>: <c>&lt;k-sort-header kind="num"&gt;Power&lt;/k-sort-header&gt;</c> writes the markup the page's sort
