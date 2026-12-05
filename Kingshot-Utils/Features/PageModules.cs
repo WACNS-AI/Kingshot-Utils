@@ -26,6 +26,9 @@ public static class PageModules
     /// <summary>The v2 count-up and line-draw reveal (js/k/reveal.js), for pages with <c>data-reveal</c> markup.</summary>
     public const string KReveal = "k/reveal";
 
+    /// <summary>The v2 rolling countdown (js/k/countdown.js), named by K/_Countdown.</summary>
+    public const string KCountdown = "k/countdown";
+
     private const string KPrefix = "k/";
 
     private const string ItemsKey = "ks-page-modules";
@@ -46,8 +49,7 @@ public static class PageModules
     }
 
     /// <summary>The features the page being rendered named, in a fixed order.</summary>
-    public static IReadOnlyCollection<string> Used(HttpContext context) =>
-        context.Items[ItemsKey] as SortedSet<string> ?? [];
+    public static IReadOnlyCollection<string> Used(HttpContext context) => context.Items[ItemsKey] as SortedSet<string> ?? [];
 
     /// <summary>For a view: <c>@{ Html.UseModule(PageModules.Sort); }</c>.</summary>
     public static void UseModule(this IHtmlHelper html, string module) => Use(html.ViewContext.HttpContext, module);

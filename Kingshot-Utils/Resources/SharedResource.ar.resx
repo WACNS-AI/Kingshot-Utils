@@ -2842,10 +2842,18 @@
   <data name="Admin.Error.ShareCardMaxAgeHoursRange" xml:space="preserve"><value>يجب أن تكون مدة حفظ بطاقات المشاركة عددًا صحيحًا من الساعات من 1 إلى 720.</value></data>
   <data name="Admin.Error.ClaimResultShownMinutesRange" xml:space="preserve"><value>يجب أن تكون دقائق عرض نتيجة الاستلام المنتهي عددًا صحيحًا من 1 إلى 120.</value></data>
   <data name="Kc.Field.Required" xml:space="preserve"><value>مطلوب</value></data>
+  <data name="K.Countdown.Days" xml:space="preserve"><value>أيام</value></data>
+  <data name="K.Countdown.Hours" xml:space="preserve"><value>ساعات</value></data>
+  <data name="K.Countdown.Minutes" xml:space="preserve"><value>دقائق</value></data>
+  <data name="K.Countdown.Seconds" xml:space="preserve"><value>ثوانٍ</value></data>
+  <data name="K.Countdown.Sep" xml:space="preserve"><value>، </value></data>
   <data name="K.Field.Required" xml:space="preserve"><value>مطلوب</value></data>
   <data name="Kc.Loading" xml:space="preserve"><value>جارٍ التحميل…</value></data>
   <data name="K.Loading" xml:space="preserve"><value>جارٍ التحميل…</value></data>
   <data name="K.Notice.More" xml:space="preserve"><value>التفاصيل</value></data>
+  <data name="K.Phase.Done" xml:space="preserve"><value>منتهية</value></data>
+  <data name="K.Phase.Now" xml:space="preserve"><value>الحالية</value></data>
+  <data name="K.Phase.Upcoming" xml:space="preserve"><value>القادمة</value></data>
   <data name="K.Spark.Alt" xml:space="preserve"><value>الاتجاه عبر {0} قراءات: من {1} إلى {2}</value></data>
   <data name="K.Stat.Down" xml:space="preserve"><value>انخفاض</value></data>
   <data name="K.Stat.Flat" xml:space="preserve"><value>دون تغيير</value></data>

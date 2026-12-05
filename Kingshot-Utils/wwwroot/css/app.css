@@ -415,31 +415,6 @@
     }
   }
 }
-/* Page morphs: a same-origin navigation fades the old page into the new one instead of cutting. A list row's avatar and name
-   (named by js/k/transitions.js at the click) grow into the detail page's hero. Everything is off under reduced motion. */
-@view-transition {
-  navigation: auto;
-}
-
-@layer k-base {
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation-duration: var(--k-dur-base);
-    animation-timing-function: var(--k-ease-out);
-  }
-
-  /* The shared elements travel a little slower than the page fade, so the eye can follow them. */
-  ::view-transition-group(*) {
-    animation-duration: var(--k-dur-slow);
-    animation-timing-function: var(--k-ease-out);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  @view-transition {
-    navigation: none;
-  }
-}
 /* Shell: the page frame (_AppLayout). A slim glass top bar (brand, five destinations, tools) from 1024px; below that a floating
    glass pill tab bar with a More sheet. Everything sits on semantic tokens and logical properties, so Arabic mirrors for free. */
 @layer k-components {
@@ -2697,180 +2672,170 @@
     margin-block-start: var(--k-space-3);
   }
 }
-/* Large titles that tuck away: a page's display title shrinks into a slim glass pill under the top bar over the first ~120px of
-   scroll. Without scroll-driven animations (or with reduced motion) nothing animates and there is no pill: the display title just
-   scrolls away and the shell's top bar is the always-shown compact bar. The pill is a decorative copy of the h1 (aria-hidden), so
-   there is still exactly one heading. */
+/* Countdown tiles and the phase bar. A tile is a frosted block with a big number over a small unit name (the approved
+   "segmented countdown"). The number is a strip of digit cells: when a digit changes, the old and the new one are stacked in
+   its cell and the strip slides up by one (translateY), then js collapses it back to the new digit. Without the script the
+   tiles still show the number the server wrote. */
 @layer k-components {
-  :root {
-    --k-title-bar-h: 2rem;
-    --k-title-tuck: 120px;
+  .k-cd {
+    --k-cd-digit-h: 1.1em;
+    display: inline-block;
+    max-inline-size: 100%;
   }
 
-  /* The pill hangs at a fixed offset, so the top bar gets a guaranteed height (border included, in rem so zoom and large text scale
-     both) instead of a minimum that wrapping content could exceed. */
-  .k-topbar {
-    block-size: var(--k-topbar-h);
+  .k-cd__tiles {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--k-space-2);
   }
 
-  .k-topbar-in {
-    block-size: 100%;
-  }
-
-  .k-title-bar {
-    display: none;
-    position: fixed;
-    inset-block-start: calc(var(--k-topbar-h) + var(--k-space-2));
-    inset-inline: 0;
-    z-index: calc(var(--k-z-nav) - 1);
-    inline-size: fit-content;
-    max-inline-size: calc(100% - var(--k-space-6));
-    block-size: var(--k-title-bar-h);
-    margin-inline: auto;
-    padding-inline: var(--k-space-4);
-    align-items: center;
-    border: 1px solid var(--k-line);
-    border-radius: var(--k-radius-pill);
-    background: var(--k-surface);
-    color: var(--k-text);
-    font-size: var(--k-text-sm);
-    font-weight: 600;
-    pointer-events: none;
-  }
-
-  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-    .k-title-bar {
-      background: var(--k-surface-glass);
-      -webkit-backdrop-filter: saturate(160%) blur(var(--k-blur));
-      backdrop-filter: saturate(160%) blur(var(--k-blur));
-    }
-  }
-
-  .k-title-bar-text {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  @keyframes k-title-tuck-out {
-    to {
-      opacity: 0;
-      transform: translateY(calc(var(--k-space-2) * -1)) scale(0.92);
-    }
-  }
-
-  @keyframes k-title-tuck-in {
-    from {
-      opacity: 0;
-      transform: translateY(calc(var(--k-space-2) * -1));
-    }
-  }
-
-  @supports (animation-timeline: scroll()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .k-title-bar {
-        display: flex;
-        animation: k-title-tuck-in linear both;
-        animation-timeline: scroll(root block);
-        animation-range: calc(var(--k-title-tuck) * 0.6) var(--k-title-tuck);
-      }
-
-      .k-page-header--tuck .k-page-title {
-        animation: k-title-tuck-out linear both;
-        animation-timeline: scroll(root block);
-        animation-range: 0 var(--k-title-tuck);
-      }
-    }
-  }
-}
-/* Reveal: the drawing half of js/k/reveal.js. The script only sets data-reveal-state on a [data-reveal="draw"] element once it
-   has marked its lines pathLength=1: "armed" hides the lines, "running" draws them in. Without the script (or under reduced
-   motion, where it does nothing) the state is never set and the lines are simply there. */
-@layer k-components {
-  /* The one length of a reveal: the draw below and the count in js/k/reveal.js (which never goes above 600ms). */
-  :root {
-    --k-reveal-ms: 600ms;
-  }
-
-  [data-reveal="draw"][data-reveal-state] :is(polyline, path)[pathLength] {
-    stroke-dasharray: 1 2;
-  }
-
-  [data-reveal="draw"][data-reveal-state="armed"] :is(polyline, path)[pathLength] {
-    stroke-dashoffset: 1;
-    opacity: 0;
-  }
-
-  [data-reveal="draw"][data-reveal-state="running"] :is(polyline, path)[pathLength] {
-    stroke-dashoffset: 0;
-    opacity: 1;
-    transition: stroke-dashoffset var(--k-reveal-ms) cubic-bezier(0.2, 0.7, 0.2, 1), opacity 80ms linear;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    [data-reveal="draw"][data-reveal-state] :is(polyline, path)[pathLength] {
-      stroke-dasharray: none;
-      stroke-dashoffset: 0;
-      opacity: 1;
-    }
-  }
-}
-/* Error and status pages (404, 410, 500): a large quiet code above the page header, the actions, and the reference to quote. */
-@layer k-pages {
-  .k-status {
+  .k-cd__tile {
+    /* The tiles share the row and shrink with it (320 px, zoomed text, three-digit days); when even that is too tight they wrap
+       to a second row rather than spill out. */
+    flex: 1 1 3.5rem;
+    min-inline-size: 0;
+    max-inline-size: 6rem;
     display: grid;
-    gap: var(--k-space-3);
-    padding-block: var(--k-space-6);
-    text-align: start;
-  }
-
-  .k-status__code {
-    margin: 0;
-    font-family: var(--k-font-display);
-    font-size: clamp(4.5rem, 22vw, 9rem);
-    font-weight: 800;
-    line-height: 1;
-    letter-spacing: -0.05em;
-    font-variant-numeric: tabular-nums;
-    background: linear-gradient(135deg, var(--k-aurora-1), var(--k-accent-2));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-
-  .k-status .k-page-header {
-    margin-block-end: 0;
-  }
-
-  .k-status__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--k-space-3);
-  }
-
-  .k-status__ref {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--k-space-2) var(--k-space-3);
-    color: var(--k-text-2);
-    font-size: var(--k-text-sm);
-  }
-
-  .k-status__ref code {
-    padding: var(--k-space-1) var(--k-space-2);
-    border: 1px solid var(--k-line);
-    border-radius: var(--k-radius-sm);
+    justify-items: center;
+    gap: var(--k-space-1);
+    padding: var(--k-space-3) var(--k-space-1) var(--k-space-2);
+    border: 1px solid var(--k-line-strong);
+    border-radius: var(--k-radius-lg);
     background: var(--k-surface);
     color: var(--k-text);
-    font-family: var(--k-font-mono);
+    box-shadow: var(--k-shadow-1);
+  }
+
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .k-cd__tile {
+      background: var(--k-surface-glass);
+      -webkit-backdrop-filter: blur(var(--k-blur)) saturate(1.4);
+      backdrop-filter: blur(var(--k-blur)) saturate(1.4);
+    }
+  }
+
+  .k-cd__val {
+    display: inline-flex;
+    font-family: var(--k-font-display);
+    font-size: clamp(var(--k-text-lg), 7vw, var(--k-text-2xl));
+    font-weight: 700;
+    line-height: var(--k-cd-digit-h);
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .k-cd__d {
+    display: block;
+    block-size: var(--k-cd-digit-h);
+    overflow: hidden;
+  }
+
+  .k-cd__s {
+    display: block;
+  }
+
+  .k-cd__s > i {
+    display: block;
+    block-size: var(--k-cd-digit-h);
+    font-style: normal;
+    text-align: center;
+  }
+
+  .k-cd__s[data-roll] {
+    animation: k-cd-roll var(--k-dur-base) var(--k-ease-out) forwards;
+  }
+
+  @keyframes k-cd-roll {
+    from {
+      transform: translateY(0);
+    }
+
+    to {
+      transform: translateY(-50%);
+    }
+  }
+
+  .k-cd__unit {
+    color: var(--k-text-2);
+    font-size: var(--k-text-xs);
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-align: center;
     overflow-wrap: anywhere;
   }
 
-  @media (forced-colors: active) {
-    .k-status__code {
-      background: none;
-      color: CanvasText;
-    }
+  /* Arabic has no capitals and joins its letters: spacing them out would break the words. */
+  :lang(ar) .k-cd__unit {
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  /* Phase bar: a dot per phase joined by a line; the current one is ringed, the finished ones are filled. */
+  .k-phase {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-phase__step {
+    position: relative;
+    flex: 1 1 0;
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: var(--k-space-2);
+    min-inline-size: 0;
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+    text-align: center;
+  }
+
+  .k-phase__step:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 0.4375rem;
+    inset-inline-start: 50%;
+    inline-size: 100%;
+    block-size: 2px;
+    border-radius: var(--k-radius-pill);
+    background: var(--k-line-strong);
+  }
+
+  .k-phase__step[data-state="done"]:not(:last-child)::before {
+    background: var(--k-accent);
+  }
+
+  .k-phase__dot {
+    position: relative;
+    z-index: 1;
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+    border: 2px solid var(--k-line-strong);
+    border-radius: var(--k-radius-pill);
+    background: var(--k-bg);
+  }
+
+  .k-phase__step[data-state="done"] .k-phase__dot {
+    border-color: var(--k-accent);
+    background: var(--k-accent);
+  }
+
+  .k-phase__step[data-state="now"] .k-phase__dot {
+    border-color: var(--k-accent);
+    background: var(--k-bg);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--k-accent) 28%, transparent);
+  }
+
+  .k-phase__step[data-state="now"] {
+    color: var(--k-text);
+    font-weight: 600;
+  }
+
+  .k-phase__label {
+    padding-inline: var(--k-space-1);
+    overflow-wrap: anywhere;
   }
 }
