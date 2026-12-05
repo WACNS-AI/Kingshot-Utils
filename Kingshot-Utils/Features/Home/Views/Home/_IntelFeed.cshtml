@@ -1,5 +1,6 @@
 @using System.Globalization
 @using System.Net
+@using Kingshot_Utils.Components
 @using Kingshot_Utils.Features.Home
 @using Kingshot_Utils.Localization
 @model HomeVm
@@ -10,7 +11,7 @@
 @functions {
     private static string Bdi(string s) => $"<bdi>{WebUtility.HtmlEncode(s)}</bdi>";
 
-    private static string Code(string s) => $"<span class=\"kc-code\" dir=\"ltr\">{WebUtility.HtmlEncode(s)}</span>";
+    private static string Code(string s) => $"<span class=\"k-code\" dir=\"ltr\">{WebUtility.HtmlEncode(s)}</span>";
 
     private static string Plain(string s) => WebUtility.HtmlEncode(s);
 
@@ -45,31 +46,30 @@
 @{
     var now = DateTime.UtcNow;
 }
-<section class="kc-panel" data-section="feed" aria-labelledby="feed-title">
-    <div class="kc-panel-head">
-        <h2 id="feed-title" class="kc-panel-title kc-home-live"><span class="kc-live" aria-hidden="true"></span> @L["HomeKc.Feed.Title"]</h2>
-    </div>
+<k-card kind="glass" class="k-home-panel" data-section="feed" aria-labelledby="feed-title">
+    <h2 id="feed-title" class="k-home-title"><span class="k-home-live" aria-hidden="true"></span> @L["HomeKc.Feed.Title"]</h2>
     @if (Model.Feed.Count == 0)
     {
         <div data-feed-empty>
-            <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["HomeKc.Feed.Empty"].Value) { Icon = EmptyIcon.Inbox }' />
+            <partial name="K/_Empty" model='new KEmptyVm(L["HomeKc.Feed.Empty"].Value, null, null, null)' />
         </div>
     }
     else
     {
-        <ol class="kc-feed">
+        <ol class="k-home-feed">
             @for (var i = 0; i < Model.Feed.Count; i++)
             {
                 var row = Model.Feed[i];
                 var tone = row.Tone.ToString().ToLowerInvariant();
                 <li>
-                    <a class="kc-feed-row kc-slide" style="--kc-delay:@(i * 80)ms" href="@row.Href">
-                        <span class="kc-feed-icon kc-feed-icon--@tone" aria-hidden="true">
+                    @* The row looks like K/_Row (same classes); its title holds markup (names, a code), which K/_Row's plain text cannot. *@
+                    <a class="k-row k-home-feed-row" data-feed-row href="@row.Href">
+                        <span class="k-row__avatar k-home-feed-icon" data-tone="@tone" aria-hidden="true">
                             <svg viewBox="0 0 24 24" width="18" height="18" focusable="false"><path d="@IconPath(row.Kind)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
                         </span>
-                        <span class="kc-feed-body">
-                            <span class="kc-feed-title">@Html.Raw(TitleOf(row))</span>
-                            <span class="kc-feed-meta">
+                        <span class="k-row__text">
+                            <span class="k-home-feed-title">@Html.Raw(TitleOf(row))</span>
+                            <span class="k-row__meta">
                                 @if (row.WhenUtc is { } at)
                                 {
                                     var (ageKey, n) = FeedAge.For(now - at);
@@ -79,9 +79,10 @@
                                 @L[row.SourceKey]
                             </span>
                         </span>
+                        <svg class="k-row__chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6" /></svg>
                     </a>
                 </li>
             }
         </ol>
     }
-</section>
+</k-card>

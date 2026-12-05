@@ -1,126 +1,13 @@
 @using System.Globalization
+@using Kingshot_Utils.Components
 @using Kingshot_Utils.Features.Alliances
 @using Kingshot_Utils.Features.Home
 @using Kingshot_Utils.MightPulse
 @model HomeVm
 @*
-    The kingdom and alliance, folded so the War Room stays first. Open by default. The data-age line stays on each block.
+    The kingdom and alliance, folded so the War Room stays first. Open by default (K/_Fold). The data-age line stays on each block.
 *@
-@functions {
-    private static string Inv(int n) => n.ToString(CultureInfo.InvariantCulture);
-}
 @{
-    var kid = Inv(Model.Kid!.Value);
-    var alliancePage = Model.Alliance;
-    var a = alliancePage?.Model;
-    var kingdomPage = Model.Kingdom;
-    var kd = kingdomPage?.Model;
+    var body = await Html.PartialAsync("_KingdomBody", Model);
 }
-<details class="kc-panel kc-fold" open>
-    <partial name="Kc/_FoldHead" model='(L["HomeKc.Fold.Title"].Value, (string?)null)' />
-    <div class="kc-fold-body kc-home-fold">
-    @if (alliancePage is not null)
-    {
-        <section data-section="alliance" aria-labelledby="home-alliance">
-            <h2 id="home-alliance" class="kc-panel-title kc-home-ally-head">
-                @if (a is not null)
-                {
-                    <span class="ally-swatch kc-home-swatch @AllianceColour.CssClass(a.ColourIndex)" aria-hidden="true"></span>
-                    <span dir="ltr">[@a.Tag]</span>
-                    @if (!string.IsNullOrWhiteSpace(a.Name))
-                    {
-                        @Html.GameName(a.Name)
-                    }
-                }
-                else
-                {
-                    <span dir="ltr">[@Model.Tag]</span>
-                }
-            </h2>
-            @if (a is null)
-            {
-                <partial name="_ApiProblem" model="alliancePage.Status" view-data="@FetchingViewData.For(ViewData, alliancePage.FetchingKey)" />
-            }
-            else
-            {
-                var members = a.MemberCount;
-                var cap = AllianceSummaryVm.MemberCap;
-                <dl class="kc-stats">
-                    <div class="kc-stat">
-                        <dt class="kc-stat-label">@L["Home.Power"]</dt>
-                        <dd class="kc-stat-value">@Html.CompactNumber(a.Power)</dd>
-                        @if (a.PowerRank is > 0)
-                        {
-                            <dd class="kc-stat-note">@Html.Rank(a.PowerRank) · @L["Home.RankInKingdom"]</dd>
-                        }
-                    </div>
-                    <div class="kc-stat">
-                        <dt class="kc-stat-label">@L["Home.Kills"]</dt>
-                        <dd class="kc-stat-value">@Html.CompactNumber(a.Kills)</dd>
-                    </div>
-                    <div class="kc-stat" data-stat="power-gain">
-                        <dt class="kc-stat-label">@L["Home.PowerGain7d"]</dt>
-                        <dd class="kc-stat-value">@Html.CompactNumber(a.PowerGain7d)</dd>
-                    </div>
-                </dl>
-                <div class="kc-home-members">
-                    <p class="meta fill-caption" id="home-members-label">
-                        <span>@L["Alliances.Members"]</span>
-                        <span class="num">@(members is { } m ? L["Home.MembersOf", m.ToString(CultureInfo.CurrentCulture), cap.ToString(CultureInfo.CurrentCulture)].Value : L["NotAvailable"].Value)</span>
-                    </p>
-                    @if (members is { } count)
-                    {
-                        var pct = Math.Clamp(count * 100.0 / cap, 0, 100).ToString("0.##", CultureInfo.InvariantCulture);
-                        <div class="fill fill--members" role="meter" aria-labelledby="home-members-label" aria-valuemin="0"
-                             aria-valuemax="@Inv(cap)" aria-valuenow="@Inv(count)" style="--fill: @pct%"><span class="fill-bar"></span></div>
-                    }
-                </div>
-                <div class="kc-home-foot">
-                    <partial name="_DataStatus" model="alliancePage.DataStatus" />
-                    <a kc-button="ghost" kc-size="sm" href="/alliances/@Inv(a.Kid)/@Uri.EscapeDataString(a.Tag)">@L["Home.OpenAlliance"]</a>
-                </div>
-            }
-        </section>
-    }
-
-    <section data-section="kingdom" aria-labelledby="home-kingdom">
-        <h2 id="home-kingdom" class="kc-panel-title">
-            @L["Players.KingdomLink", kid]
-            @if (!string.IsNullOrWhiteSpace(kd?.Name))
-            {
-                <span aria-hidden="true">·</span>
-                @Html.GameName(kd.Name)
-            }
-        </h2>
-        @if (kd is null)
-        {
-            <partial name="_ApiProblem" model="kingdomPage?.Status ?? MightPulseStatus.Unavailable" view-data="@FetchingViewData.For(ViewData, kingdomPage?.FetchingKey)" />
-        }
-        else
-        {
-            <dl class="kc-stats">
-                <div class="kc-stat">
-                    <dt class="kc-stat-label">@L["Home.Power"]</dt>
-                    <dd class="kc-stat-value">@Html.CompactNumber(kd.Power)</dd>
-                    @if (kd.PowerRank is > 0)
-                    {
-                        <dd class="kc-stat-note">@Html.Rank(kd.PowerRank) · @L["Home.RankOverall"]</dd>
-                    }
-                </div>
-                <div class="kc-stat">
-                    <dt class="kc-stat-label">@L["Home.Players"]</dt>
-                    <dd class="kc-stat-value">@Html.Number(kd.PlayerCount)</dd>
-                </div>
-                <div class="kc-stat">
-                    <dt class="kc-stat-label">@L["Home.PowerGain7d"]</dt>
-                    <dd class="kc-stat-value">@Html.CompactNumber(kd.PowerGain7d)</dd>
-                </div>
-            </dl>
-            <div class="kc-home-foot">
-                <partial name="_DataStatus" model="kingdomPage!.DataStatus" />
-                <a kc-button="ghost" kc-size="sm" href="/kingdoms/@kid">@L["Home.OpenKingdom"]</a>
-            </div>
-        }
-    </section>
-    </div>
-</details>
+<partial name="K/_Fold" model='new KFoldVm("home-kingdom-fold", L["HomeKc.Fold.Title"].Value, true, body)' />

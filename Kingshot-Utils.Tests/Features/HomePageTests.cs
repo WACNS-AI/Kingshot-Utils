@@ -81,7 +81,7 @@ public class HomePageTests
         Assert.Contains("action=\"/alliances/lookup\"", html);
         Assert.Contains("action=\"/kingdoms/go\"", html);
         Assert.Contains("data-state=\"not-configured\"", html);
-        Assert.DoesNotContain("class=\"chronicle\"", html);
+        Assert.DoesNotContain("class=\"k-chronicle\"", html);
         Assert.Equal(0, fake.TotalCalls);
     }
 
@@ -114,9 +114,9 @@ public class HomePageTests
         Assert.DoesNotContain("data-section=\"events\"", html);
         Assert.DoesNotContain("Already started", html);
         Assert.True(html.IndexOf("Bear Hunt", StringComparison.Ordinal) < html.IndexOf("Arena reset", StringComparison.Ordinal));
-        Assert.DoesNotContain("class=\"chronicle\"", html);
+        Assert.DoesNotContain("class=\"k-chronicle\"", html);
         // Alliance card: the 7-day growth stat is held for snapshots and says so.
-        Assert.Matches(@"data-stat=""power-gain""[\s\S]*?<span class=""na"">Not available</span>", html);
+        Assert.Matches(@"data-stat=""power-gain""[\s\S]*?Not available", html);
         Assert.DoesNotContain("data-problem", html);
     }
 
@@ -138,7 +138,7 @@ public class HomePageTests
 
         var (_, html) = await GetAsync(f, "/");
 
-        Assert.Matches(@"data-stat=""power-gain""[\s\S]*?<data class=""num""[^>]*value=""700000000""", html);
+        Assert.Contains(@"data-stat=""power-gain"" data-value=""700000000""", html);
     }
 
     [Fact]
@@ -151,7 +151,7 @@ public class HomePageTests
 
         var (_, html) = await GetAsync(f, "/");
 
-        Assert.Matches(@"data-stat=""power-gain""[\s\S]*?<span class=""na"">Not available</span>", html);
+        Assert.Matches(@"data-stat=""power-gain""[\s\S]*?Not available", html);
     }
 
     [Fact]

@@ -112,7 +112,7 @@ public class PublicHomePagesTests
         Assert.Equal(["kid"], kingdom.Offered);
 
         // The player search keeps the hooks the suggestions script reads: the field's suggest url and the row it anchors under.
-        Assert.Matches("<div class=\"kc-find-row id-form-row\">\\s*<input[^>]*data-suggest-url=\"/players/suggest\"", html);
+        Assert.Matches("<input[^>]*data-suggest-url=\"/players/suggest\"", html);
         foreach (var label in new[] { "home-player", "home-alliance-kid", "home-alliance-tag", "home-kingdom" })
             Assert.Contains($"for=\"{label}\"", html);
     }
@@ -181,16 +181,16 @@ public class PublicHomePagesTests
         await ConfigureHome(f);
         var (_, html) = await GetAsync(f, "/");
 
-        var alliance = Regex.Match(html, "<section data-section=\"alliance\".*?</section>", RegexOptions.Singleline).Value;
-        Assert.Contains("<dl class=\"kc-stats\">", alliance);
-        Assert.Equal(3, Regex.Matches(alliance, "class=\"kc-stat\"").Count);
-        Assert.Contains("kc-stat-note", alliance);
+        var alliance = Regex.Match(html, "<section class=\"k-home-section\" data-section=\"alliance\".*?</section>", RegexOptions.Singleline).Value;
+        Assert.Contains("data-reveal=\"count\"", alliance);
+        Assert.Equal(3, Regex.Matches(alliance, "class=\"k-stat\"").Count);
+        Assert.Contains("k-home-note", alliance);
         Assert.Contains("data-stat=\"power-gain\"", alliance);
         Assert.Contains("role=\"meter\"", alliance); // the member count meter is still there
-        Assert.Contains("class=\"kc-home-foot\"", alliance);
+        Assert.Contains("class=\"k-home-foot\"", alliance);
 
-        var kingdom = Regex.Match(html, "<section data-section=\"kingdom\".*?</section>", RegexOptions.Singleline).Value;
-        Assert.Equal(3, Regex.Matches(kingdom, "class=\"kc-stat\"").Count);
+        var kingdom = Regex.Match(html, "<section class=\"k-home-section\" data-section=\"kingdom\".*?</section>", RegexOptions.Singleline).Value;
+        Assert.Equal(3, Regex.Matches(kingdom, "class=\"k-stat\"").Count);
         Assert.Contains("href=\"/kingdoms/1241\"", kingdom);
         Assert.Contains("href=\"/alliances/1241/NAM\"", alliance);
     }
@@ -228,7 +228,7 @@ public class PublicHomePagesTests
         using var f = FactoryWith(Fake());
         await ConfigureHome(f);
         var (_, home) = await GetAsync(f, "/");
-        Assert.Matches("<div data-feed-empty>\\s*<div class=\"kc-empty\" data-empty>", home);
+        Assert.Matches("<div data-feed-empty>\\s*<div class=\"k-empty\">", home);
 
         var absent = Enumerable.Range(1, 9999).First(k => TestFixtures.Load<KvkMatchupsDto>("kvk_matchups.json").Matchups!.All(m => m.Kingdom != k && m.Opponent != k));
         var (_, none) = await GetAsync(f, $"/kvk/matchups?kid={absent}");

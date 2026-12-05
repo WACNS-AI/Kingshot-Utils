@@ -1,28 +1,18 @@
 @using System.Globalization
+@using Kingshot_Utils.Components
 @using Kingshot_Utils.Features.Home
 @using Kingshot_Utils.Localization
 @using Kingshot_Utils.MightPulse
 @model HomeVm
-@{ PageModules.Use(Context, PageModules.Countdown); }
 @*
-    The War Room: what the home kingdom is doing now (a KvK prep line, the next event, or quiet), three countdowns and,
-    inside, the KvK panel. Countdowns are real times from the calendar or the events API; "None scheduled" when there is none.
+    The War Room: the home's hero. What the home kingdom is doing now (a KvK prep line, the next event, or quiet), three countdowns
+    (K/_Countdown tiles), a phase bar of the prep days while KvK prep is on, and, inside, the KvK panel. Countdowns are real times from
+    the calendar or the events API; "None scheduled" when there is none. The daily reset repeats (RepeatSeconds), so it keeps counting
+    and never reloads the page; an event's start is one-shot and reloads the page once when it arrives. The hero's tint follows the
+    site mood through [data-mood] selectors in 60-home.css.
 *@
-@functions {
-    private static string Iso(DateTime utc) =>
-        DateTime.SpecifyKind(utc, DateTimeKind.Utc).ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
-
-    private static string Left(DateTime until, DateTime now)
-    {
-        var span = until - now;
-        if (span < TimeSpan.Zero)
-            span = TimeSpan.Zero;
-        return $"{(int)span.TotalHours:00}:{span.Minutes:00}:{span.Seconds:00}";
-    }
-}
 @if (Model.WarRoom is { } wr)
 {
-    var now = DateTime.UtcNow;
     var statusText = wr.Mode switch
     {
         WarRoomMode.KvkPrep => L["HomeKc.Status.KvkPrep", wr.Day!.Value.ToString(CultureInfo.InvariantCulture), wr.DayCount!.Value.ToString(CultureInfo.InvariantCulture)].Value,
@@ -31,47 +21,57 @@
     };
     var subArgs = wr.SubArgs.Cast<object>().ToArray();
     var leadArgs = wr.LeadArgs.Cast<object>().ToArray();
-    <section class="kc-hero kc-sheen" id="war-room" data-section="war-room" aria-labelledby="war-room-title">
-        <div class="kc-ember-field" aria-hidden="true"><span class="kc-ember"></span><span class="kc-ember"></span><span class="kc-ember"></span></div>
-        <p class="kc-status"><span class="kc-live" aria-hidden="true"></span> <span>@statusText</span></p>
-        <h2 id="war-room-title" class="kc-hero-title">@L["HomeKc.WarRoom"]</h2>
-        <p class="kc-sub">
+    <k-card kind="hero" class="k-home-hero" id="war-room" data-section="war-room" data-mode="@wr.Mode.ToString().ToLowerInvariant()" aria-labelledby="war-room-title">
+        <p class="k-home-pill"><span class="k-home-live" aria-hidden="true"></span> <span>@statusText</span></p>
+        <h2 id="war-room-title" class="k-home-hero-title">@L["HomeKc.WarRoom"]</h2>
+        <p class="k-home-sub">
             <span>@L[wr.SubKey, subArgs]</span>
             @if (wr.LeadKey is { } leadKey)
             {
-                <span class="kc-lead">@L[leadKey, leadArgs]</span>
+                <span class="k-home-lead">@L[leadKey, leadArgs]</span>
             }
         </p>
-        <div class="kc-counts">
+        <div class="k-home-counts">
             @for (var i = 0; i < wr.Tiles.Count; i++)
             {
                 var tile = wr.Tiles[i];
                 var label = tile.LabelArg is null ? L[tile.LabelKey].Value : L[tile.LabelKey, tile.LabelArg].Value;
-                <div class="kc-count"@(tile.IsDailyReset ? " data-calendar-reset" : "")>
-                    <span class="kc-count-label">@label</span>
+                <div class="k-home-count"@(tile.IsDailyReset ? " data-calendar-reset" : "")>
+                    <span class="k-home-count-label">@label</span>
                     @if (tile.UntilUtc is { } until)
                     {
-                        <time class="kc-count-value" dir="ltr" data-countdown datetime="@Iso(until)">@Left(until, now)</time>
+                        // The daily reset repeats every 24 hours and keeps counting; an event's start reloads the page once at zero.
+                        var countdown = tile.IsDailyReset ? new KCountdownVm(until, true, label, 86400, false) : new KCountdownVm(until, false, label);
+                        <partial name="K/_Countdown" model="countdown" />
                     }
                     else if ((i == 1 || i == 2) && Model.Events is not { Model: not null })
                     {
-                        <partial name="_ApiProblem" model="Model.Events?.Status ?? MightPulseStatus.Unavailable" view-data="@FetchingViewData.For(ViewData, Model.Events?.FetchingKey)" />
+                        <partial name="K/_ApiProblem" model="Model.Events?.Status ?? MightPulseStatus.Unavailable" view-data="@FetchingViewData.For(ViewData, Model.Events?.FetchingKey)" />
                     }
                     else
                     {
-                        <span class="kc-count-value kc-count-none">@L["HomeKc.Tile.None"]</span>
+                        <span class="k-home-count-none">@L["HomeKc.Tile.None"]</span>
                     }
                     @if (tile.Name is { } name)
                     {
-                        <span class="kc-count-name" dir="auto">@EventNames.Display(L, name)</span>
+                        <span class="k-home-count-name" dir="auto">@EventNames.Display(L, name)</span>
                     }
                 </div>
             }
         </div>
+        @if (wr.Mode == WarRoomMode.KvkPrep && wr.Day is { } day && wr.DayCount is { } dayCount)
+        {
+            var steps = Enumerable.Range(1, dayCount)
+                .Select(n => new KPhaseStep(L["Kvk.DayN", n.ToString(CultureInfo.CurrentCulture)].Value, n < day ? "done" : n == day ? "now" : "next"))
+                .ToList();
+            <div class="k-home-phase" data-home-phase aria-label="@L["Kvk.PrepDays"]" role="group">
+                <partial name="K/_PhaseBar" model="new KPhaseBarVm(steps)" />
+            </div>
+        }
         @if (Model.CalendarVisible)
         {
-            <p class="kc-hero-link"><a href="/events">@L["HomeKc.CalendarLink"]</a></p>
+            <p class="k-home-hero-link"><k-button kind="plain" size="sm" href="/events">@L["HomeKc.CalendarLink"]</k-button></p>
         }
         <partial name="_WarRoomKvk" model="Model" />
-    </section>
+    </k-card>
 }
