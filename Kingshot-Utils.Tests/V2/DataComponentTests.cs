@@ -247,7 +247,7 @@ public class DataComponentTests
         Assert.False(closed.Open);
         var closedHtml = await RenderAsync(site, "K/_Fold", closed, "?sort=power&page=2&open=other");
         Assert.DoesNotContain(" open", Regex.Match(closedHtml, "<details[^>]*>").Value);
-        Assert.Contains("href=\"/roster?sort=power&amp;page=2&amp;open=history#history\"", closedHtml);
+        Assert.Contains("href=\"/roster?sort=power&amp;page=2&amp;open=other,history#history\"", closedHtml);
         Assert.DoesNotContain("id=\"rows\"", closedHtml);
         Assert.Contains("Show the list", closedHtml);
 
@@ -262,6 +262,37 @@ public class DataComponentTests
         Assert.Matches("<details id=\"history\" class=\"k-fold\" open=\"open\"", openHtml);
         Assert.Contains("id=\"rows\"", openHtml);
         Assert.DoesNotContain("data-fold-load", openHtml);
+    }
+
+    [Fact]
+    public async Task Fold_open_keys_form_a_comma_list()
+    {
+        using var site = new SiteFactory();
+        var body = new HtmlString("<p>rows</p>");
+        static QueryCollection Query(string open, string? other = null)
+        {
+            var d = new Dictionary<string, Microsoft.Extensions.Primitives.StringValues> { ["open"] = open };
+            if (other is not null)
+                d["tab"] = other;
+            return new QueryCollection(d);
+        }
+
+        // Opening a second closed fold keeps the first; no duplicates; other params kept; single key unchanged.
+        Assert.Equal("/p?open=signals,nodata#nodata", KFoldVm.OpenHref("/p", Query("signals"), "nodata", "nodata"));
+        Assert.Equal("/p?open=signals#signals", KFoldVm.OpenHref("/p", Query("signals"), "signals", "signals"));
+        Assert.Equal("/p?tab=a&open=signals,nodata", KFoldVm.OpenHref("/p", Query("signals", "a"), "nodata", null));
+        Assert.Equal("/p?open=history", KFoldVm.OpenHref("/p", new QueryCollection(), "history", null));
+
+        var both = Query("signals,nodata");
+        Assert.True(KFoldVm.IsRequested(both, "signals"));
+        Assert.True(KFoldVm.IsRequested(both, "nodata"));
+        Assert.False(KFoldVm.IsRequested(both, "signal"));
+
+        // A page can replace the generic hint.
+        var vm = new KFoldVm("f", "F", false, body, LoadKey: "f", LoadHint: "Signals load on request.");
+        var html = await RenderAsync(site, "K/_Fold", vm, "");
+        Assert.Contains("Signals load on request.", html);
+        Assert.DoesNotContain("This list is long", html);
     }
 
     [Fact]

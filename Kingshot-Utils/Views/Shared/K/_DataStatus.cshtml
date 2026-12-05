@@ -1,0 +1,130 @@
+@using System.Globalization
+@using System.Net
+@using Kingshot_Utils.MightPulse.Storage
+@model Kingshot_Utils.Features.DataStatusVm
+@inject RefreshService Refresher
+@inject Kingshot_Utils.Features.Access.IAccessService Access
+@inject Kingshot_Utils.Features.Accounts.AuthProviderStore AuthProviders
+@inject Kingshot_Utils.Localization.SafeSiteSettings SiteSettings
+@*
+    The v2 "last update" line (K/ version of _DataStatus, same model and behaviour): relative age, the absolute time in the viewer's
+    zone (data-local), a stale badge and the refresh control. Same hooks as the old partial: form.data-status-form, [data-refresh],
+    data-busy-label, [data-refresh-limit], [data-refresh-signin], [data-refresh-plan], [data-refresh-result] and the poller's
+    data-fetching-key attributes. Sits directly under K/_PageHeader. A model without ResourceKey has no refresh control.
+    Usage: <partial name="K/_DataStatus" model="data.DataStatus" />
+*@
+@{
+    string? age = null;
+    if (Model.AgeSeconds is int seconds && seconds >= 0)
+    {
+        var minutes = seconds / 60;
+        age = minutes switch
+        {
+            < 1 => L["Data.JustNow"].Value,
+            < 120 => L[Plural.Key("Data.UpdatedMinutes", minutes), minutes].Value,
+            < 2880 => L[Plural.Key("Data.UpdatedHours", minutes / 60), minutes / 60].Value,
+            _ => L[Plural.Key("Data.UpdatedDays", minutes / 1440), minutes / 1440].Value,
+        };
+    }
+
+    var decision = Model.Refresh;
+    if (decision is null && Model.ResourceKey is { } resourceKey)
+    {
+        decision = await Refresher.TryEvaluateAsync(resourceKey, Model.DataTime, Context.RequestAborted);
+    }
+
+    // The flag the refresh endpoint left in the URL. Shown once per page, on the first data block.
+    string? flash = null;
+    const string flashItem = "ks-refresh-flash-shown";
+    var flag = Context.Request.Query["refreshed"].ToString();
+    if (flag is "1" or "wait" or "cap" or "nokey" or "denied" or "pending" or "notfound" && !Context.Items.ContainsKey(flashItem))
+    {
+        Context.Items[flashItem] = true;
+        flash = flag;
+    }
+
+    // A refresh the visitor lane is still running when the Refresh button answered: the redirect left its key in TempData (read once).
+    // The result message then polls that key and the page fills itself in; without scripts the head reloads the page without the flag.
+    var stillUpdating = flash == "pending" && TempData[Kingshot_Utils.Features.Refresh.Controllers.RefreshController.StillUpdatingKey] is string { Length: > 0 } updatingKey
+        ? updatingKey
+        : null;
+
+    var returnUrl = Context.Request.PathBase + Context.Request.Path
+        + QueryString.Create(Context.Request.Query.Where(q => q.Key != "refreshed").SelectMany(q => q.Value.Select(v => new KeyValuePair<string, string?>(q.Key, v))));
+
+    // Written only for a refresh still running (a null attribute value would still render as an empty attribute). The same attributes
+    // the fetching notice carries, so the one poller (js/shared/poll.js) handles both.
+    var updatingAttributes = "";
+    if (stillUpdating is not null)
+    {
+        var polling = await SiteSettings.GetAsync();
+        updatingAttributes = $"data-fetching-key=\"{WebUtility.HtmlEncode(stillUpdating)}\" data-poll-seconds=\"{polling.LivePollSeconds}\" data-poll-max=\"{polling.LivePollMaxTries}\" "
+            + $"data-stalled-text=\"{WebUtility.HtmlEncode(L["Data.RefreshStalled"].Value)}\"";
+        // The layout writes the no-script reload into the head (the body is rendered before it), to this page without the flag.
+        Context.Items[FetchingViewData.ReloadUrlItem] = returnUrl.ToString();
+        Context.Items[FetchingViewData.ReloadSecondsItem] = polling.LivePollSeconds;
+        PageModules.Use(Context, PageModules.Refresh); // its code also follows a refresh that is still updating
+    }
+}
+@if (age is not null || Model.DataTime is not null || Model.IsStale || decision is not null || flash is not null)
+{
+    <div class="k-data-status@(Model.IsStale ? " k-data-status--stale" : "")">
+        @if (age is not null)
+        {
+            <span class="k-data-status__age">@age</span>
+        }
+        @if (Model.DataTime is { } dataTime)
+        {
+            <span class="k-data-status__last">@L["Data.LastUpdate"]: <time datetime="@dataTime.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture)" data-local="both">@dataTime.UtcDateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) UTC</time></span>
+        }
+        @if (Model.IsStale)
+        {
+            <span class="k-badge k-data-status__stale" data-status-stale>@L["Data.MayBeOutdated"]</span>
+        }
+        @if (decision is not null && Model.ResourceKey is { } key)
+        {
+            if (decision.Allowed)
+            {
+                PageModules.Use(Context, PageModules.Refresh);
+                <form method="post" action="/refresh" class="data-status-form k-data-status__form">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="resourceKey" value="@key" />
+                    <input type="hidden" name="returnUrl" value="@returnUrl" />
+                    <k-button type="submit" kind="glass" size="sm" class="k-data-status__refresh" data-refresh data-busy-label="@L["Data.Refreshing"]">@L["Data.Refresh"]</k-button>
+                </form>
+            }
+            else if (decision.Reason == RefreshBlock.NotAllowed && await Access.GateAsync(RefreshService.Feature, Context.RequestAborted) is { } refreshGate and not Kingshot_Utils.Features.Access.FeatureGate.Allowed)
+            {
+                @* The refresh button follows the "Refresh data" access setting: sign in, a plan, or nothing at all. *@
+                if (refreshGate is Kingshot_Utils.Features.Access.FeatureGate.NeedsSignIn)
+                {
+                    @* No sign-in provider is on: the link would go nowhere, so there is nothing to offer. *@
+                    if (AuthProviders.GetAll().Any(p => p.Enabled))
+                    {
+                        <k-button kind="glass" size="sm" class="k-data-status__refresh" data-refresh-signin href="/signin?returnUrl=@Uri.EscapeDataString(returnUrl)">@L["Data.RefreshSignIn"]</k-button>
+                    }
+                }
+                else if (refreshGate is Kingshot_Utils.Features.Access.FeatureGate.NeedsPlan needsPlan)
+                {
+                    <k-button kind="glass" size="sm" class="k-data-status__refresh" data-refresh-plan href="/plans" dir="auto">@string.Format(L["FeatureGate.Plan"].Value, needsPlan.PlanName)</k-button>
+                }
+            }
+            else
+            {
+                var reason = decision.Reason switch
+                {
+                    RefreshBlock.TooSoon => string.Format(CultureInfo.CurrentCulture, L["Data.RefreshWait"].Value,
+                        Math.Max(1, (int)Math.Ceiling((decision.Wait ?? TimeSpan.Zero).TotalMinutes))),
+                    RefreshBlock.HourlyCapReached => L["Data.RefreshCap"].Value,
+                    RefreshBlock.NoApiKeyAvailable => L["Data.RefreshBusy"].Value,
+                    _ => L["Data.RefreshNotAllowed"].Value,
+                };
+                <span class="k-data-status__limit" data-refresh-limit>@reason</span>
+            }
+        }
+        @if (flash is not null)
+        {
+            <span class="k-data-status__result" role="status" data-refresh-result="@flash" @Html.Raw(updatingAttributes)>@L["Data.RefreshResult." + (stillUpdating is null ? flash : "updating")]</span>
+        }
+    </div>
+}

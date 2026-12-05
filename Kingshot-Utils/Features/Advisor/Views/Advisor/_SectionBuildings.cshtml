@@ -6,44 +6,45 @@
     var filled = AdvisorFormView.Filled(a.TownCenter, a.Embassy, a.Range, a.Barracks, a.Stable, a.Academy, a.CommandCenter, a.UpgradeTarget, a.UpgradeEndsUtc, a.ConstructionSpeed);
     var open = a.TownCenter is null || AdvisorFormView.HasError(ViewData.ModelState, "Account.TownCenter", "Account.Embassy", "Account.Range", "Account.Barracks", "Account.Stable", "Account.Academy", "Account.CommandCenter", "Account.UpgradeTarget", "Account.UpgradeEndsUtc", "Account.ConstructionSpeed", "Account.BuilderAvailable");
 }
-<details class="kc-panel kc-fold" id="advisor-buildings" open="@open">
-    <partial name="Kc/_FoldHead" model='(L["Advisor.Section.Buildings"].Value, (string?)L["Advisor.Fold.Filled", filled, 10].Value)' />
-    <div class="kc-fold-body kc-stack">
-        <div class="kc-form-grid">
-            <kc-field label="@L["Advisor.Field.TownCenter"].Value">
+@{
+    Func<object?, IHtmlContent> body =
+        @<div class="adv-stack">
+        <div class="adv-grid">
+            <k-field label="@L["Advisor.Field.TownCenter"].Value">
                 <input asp-for="Account.TownCenter" type="number" min="0" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.Embassy"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.Embassy"].Value">
                 <input asp-for="Account.Embassy" type="number" min="0" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.Range"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.Range"].Value">
                 <input asp-for="Account.Range" type="number" min="0" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.Barracks"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.Barracks"].Value">
                 <input asp-for="Account.Barracks" type="number" min="0" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.Stable"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.Stable"].Value">
                 <input asp-for="Account.Stable" type="number" min="0" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.Academy"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.Academy"].Value">
                 <input asp-for="Account.Academy" type="number" min="0" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.CommandCenter"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.CommandCenter"].Value">
                 <input asp-for="Account.CommandCenter" type="number" min="0" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.UpgradeTarget"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.UpgradeTarget"].Value">
                 <input asp-for="Account.UpgradeTarget" type="number" min="0" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.UpgradeEndsUtc"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.UpgradeEndsUtc"].Value">
                 <input asp-for="Account.UpgradeEndsUtc" type="datetime-local" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.ConstructionSpeed"].Value" hint="@L["Advisor.Buildings.SpeedHelp"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.ConstructionSpeed"].Value" hint="@L["Advisor.Buildings.SpeedHelp"].Value">
                 <input asp-for="Account.ConstructionSpeed" type="number" min="0" step="0.01" />
-            </kc-field>
-            <div class="kc-check kc-span-all">
-                <input asp-for="Account.BuilderAvailable" class="kc-check-input" />
-                <label asp-for="Account.BuilderAvailable" class="kc-check-label">@L["Advisor.Field.BuilderAvailable"]</label>
+            </k-field>
+            <div class="adv-span">
+                <k-check id="Account_BuilderAvailable" name="Account.BuilderAvailable" value="true" label="@L["Advisor.Field.BuilderAvailable"].Value" checked="@(Model.Account.BuilderAvailable == true)" />
+                <input type="hidden" name="Account.BuilderAvailable" value="false" />
             </div>
         </div>
-    </div>
-</details>
+        </div>;
+}
+<partial name="K/_Fold" model='new KFoldVm("advisor-buildings", L["Advisor.Section.Buildings"].Value, open, body(null), L["Advisor.Fold.Filled", filled, 10].Value)' />

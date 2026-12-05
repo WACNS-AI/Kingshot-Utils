@@ -9,13 +9,7 @@
 }
 
 <div class="k-account-stack">
-    @* The lede carries the governor id in its own left-to-right span, so it is written as markup (the page header takes plain text). *@
-    <header class="k-page-header">
-        <div class="k-page-header-text">
-            <h1 class="k-page-title" dir="auto">@L["Claim.Title"]</h1>
-            <p class="k-page-lead">@(new HtmlString(ledeHtml))</p>
-        </div>
-    </header>
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Claim.Title"].Value, null, null, null, "claim-title", new HtmlString(ledeHtml))' />
 
     @if (Model.Error is { } error)
     {
