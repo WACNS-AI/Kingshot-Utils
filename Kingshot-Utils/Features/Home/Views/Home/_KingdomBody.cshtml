@@ -8,6 +8,12 @@
     private static string Inv(int n) => n.ToString(CultureInfo.InvariantCulture);
 
     private string Plain(long? value) => value is { } v ? Html.CompactPlain(v) : L["NotAvailable"].Value;
+
+    // The exact value, as the stat's tooltip (the figure itself is the short form).
+    private static string? Exact(long? value) => value is { } v ? Kingshot_Utils.Localization.NumberHtmlExtensions.Exact(v) : null;
+
+    // Every digit, for a count that is small enough to read whole.
+    private string Whole(long? value) => value is { } v ? Kingshot_Utils.Localization.NumberHtmlExtensions.Exact(v) : L["NotAvailable"].Value;
 }
 @{
     var kid = Inv(Model.Kid!.Value);
@@ -23,7 +29,7 @@
             <h3 id="home-alliance" class="k-home-title k-home-ally-head">
                 @if (a is not null)
                 {
-                    <span class="k-home-swatch" style="--k-swatch: var(--k-series-@((a.ColourIndex - 1) % 6 + 1))" aria-hidden="true"></span>
+                    <span class="k-home-swatch" style="--k-swatch: var(--k-series-@((Math.Max(a.ColourIndex, 1) - 1) % 6 + 1))" aria-hidden="true"></span>
                     <span dir="ltr">[@a.Tag]</span>
                     @if (!string.IsNullOrWhiteSpace(a.Name))
                     {
@@ -44,14 +50,14 @@
                 var members = a.MemberCount;
                 var cap = AllianceSummaryVm.MemberCap;
                 <div class="k-home-figures" data-reveal="count">
-                    <div>
+                    <div title="@Exact(a.Power)">
                         <partial name="K/_Stat" model='new KStatVm(L["Home.Power"].Value, Plain(a.Power), null, 0, null)' />
                         @if (a.PowerRank is > 0)
                         {
                             <p class="k-home-note">@Html.Rank(a.PowerRank) · @L["Home.RankInKingdom"]</p>
                         }
                     </div>
-                    <div>
+                    <div title="@Exact(a.Kills)">
                         <partial name="K/_Stat" model='new KStatVm(L["Home.Kills"].Value, Plain(a.Kills), null, 0, null)' />
                     </div>
                     <div data-stat="power-gain" data-value="@a.PowerGain7d?.ToString(CultureInfo.InvariantCulture)">
@@ -94,17 +100,17 @@
         else
         {
             <div class="k-home-figures" data-reveal="count">
-                <div>
+                <div title="@Exact(kd.Power)">
                     <partial name="K/_Stat" model='new KStatVm(L["Home.Power"].Value, Plain(kd.Power), null, 0, null)' />
                     @if (kd.PowerRank is > 0)
                     {
                         <p class="k-home-note">@Html.Rank(kd.PowerRank) · @L["Home.RankOverall"]</p>
                     }
                 </div>
-                <div>
-                    <partial name="K/_Stat" model='new KStatVm(L["Home.Players"].Value, Plain(kd.PlayerCount), null, 0, null)' />
+                <div data-stat="players">
+                    <partial name="K/_Stat" model='new KStatVm(L["Home.Players"].Value, Whole(kd.PlayerCount), null, 0, null)' />
                 </div>
-                <div>
+                <div title="@Exact(kd.PowerGain7d)">
                     <partial name="K/_Stat" model='new KStatVm(L["Home.PowerGain7d"].Value, Plain(kd.PowerGain7d), null, 0, null)' />
                 </div>
             </div>

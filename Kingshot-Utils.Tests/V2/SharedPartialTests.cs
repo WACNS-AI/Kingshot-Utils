@@ -175,6 +175,41 @@ public class SharedPartialTests
     }
 
     [Fact]
+    public async Task Row_image_hides_the_referrer_and_reserves_its_size()
+    {
+        using var site = new SiteFactory();
+
+        var html = await RenderAsync(site, "K/_Row", new KRowVm("/kingdoms/1", new KAvatarVm("https://cdn.example/b.png", "1", 44), "Kingdom 1", null, null, null));
+
+        Assert.Matches("<img [^>]*referrerpolicy=\"no-referrer\"", html);
+        Assert.Matches("<img [^>]*width=\"44\" height=\"44\"", html);
+    }
+
+    [Fact]
+    public async Task Row_trailing_value_carries_a_hidden_label_for_screen_readers()
+    {
+        using var site = new SiteFactory();
+
+        var labelled = await RenderAsync(site, "K/_Row", new KRowVm("/p/1", null, "Ann", null, "9.1M", null, null, "Power"));
+        var bare = await RenderAsync(site, "K/_Row", new KRowVm("/p/1", null, "Ann", null, "9.1M", null));
+
+        Assert.Matches(@"k-row__trailing[^>]*><span class=""k-sr""[^>]*>Power </span>9.1M</span>", labelled);
+        Assert.DoesNotContain("k-sr", bare);
+    }
+
+    [Fact]
+    public async Task PageHeader_title_content_replaces_the_plain_title_in_the_heading_only()
+    {
+        using var site = new SiteFactory();
+        var vm = new KPageHeaderVm("[ABC] Name", TitleContent: new HtmlString("<bdi dir=\"ltr\">[ABC]</bdi> <bdi dir=\"auto\">Name</bdi>"));
+
+        var html = await RenderAsync(site, "K/_PageHeader", vm);
+
+        Assert.Contains("dir=\"auto\"><bdi dir=\"ltr\">[ABC]</bdi> <bdi dir=\"auto\">Name</bdi></h1>", html);
+        Assert.DoesNotContain("[ABC] Name", html);
+    }
+
+    [Fact]
     public async Task PageHeader_rich_lead_replaces_the_plain_lead()
     {
         using var site = new SiteFactory();

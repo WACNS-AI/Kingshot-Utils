@@ -15,7 +15,7 @@ public sealed record KStatVm(string Label, string Value, string? Delta, int Delt
 /// <see cref="MetaHtml"/> is the line under the title when it carries markup (an isolated tag, say); the caller encodes it, and it
 /// wins over <see cref="Meta"/>.
 /// </summary>
-public sealed record KRowVm(string Href, KAvatarVm? Avatar, string Title, string? Meta, string? Trailing, string? TransitionKey, Microsoft.AspNetCore.Html.IHtmlContent? MetaHtml = null);
+public sealed record KRowVm(string Href, KAvatarVm? Avatar, string Title, string? Meta, string? Trailing, string? TransitionKey, Microsoft.AspNetCore.Html.IHtmlContent? MetaHtml = null, string? TrailingLabel = null);
 
 /// <summary>A notice. <see cref="Kind"/> is info, warn, error or success; error is read out at once, the others politely. <see cref="LinkLabel"/> names the link (null reads "Details").</summary>
 public sealed record KNoticeVm(string Kind, string Text, string? Href, string? LinkLabel = null);

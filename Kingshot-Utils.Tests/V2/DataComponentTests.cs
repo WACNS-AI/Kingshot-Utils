@@ -360,18 +360,17 @@ public class DataComponentTests
     }
 
     [Fact]
-    public void Stacked_table_keeps_the_sort_heads_reachable_and_hides_no_focusable_control()
+    public void Stacked_table_keeps_the_sort_heads_reachable_and_every_head_in_the_accessibility_tree()
     {
         var css = File.ReadAllText(Path.Combine(SourceDir, "40-table.css"));
         var stacked = css[css.IndexOf("@media (max-width: 639.98px)", StringComparison.Ordinal)..];
-        // The head becomes a visible bar of the sortable heads; only heads without a sort control are removed.
-        Assert.Contains(".k-table--stack thead th:not([aria-sort])", stacked);
-        Assert.DoesNotContain("clip", stacked);
-        Assert.DoesNotContain("position: absolute", stacked);
+        // The head becomes a visible bar of the sortable heads; a head without a sort control is hidden by sight only, so the
+        // cells keep their column header for a screen reader (display: none or visibility: hidden would drop it).
+        var rule = Regex.Match(stacked, @"\.k-table--stack thead th:not\(\[aria-sort\]\) \{(?<body>[^}]*)\}").Groups["body"].Value;
+        Assert.Contains("clip-path: inset(50%)", rule);
+        Assert.Contains("position: absolute", rule);
+        Assert.DoesNotContain("display: none", stacked);
         Assert.DoesNotContain("visibility: hidden", stacked);
-        var hidden = Regex.Matches(stacked, @"([^{}]+)\{[^}]*display: none");
-        Assert.Single(hidden);
-        Assert.Contains(":not([aria-sort])", hidden[0].Groups[1].Value);
     }
 
     [Fact]

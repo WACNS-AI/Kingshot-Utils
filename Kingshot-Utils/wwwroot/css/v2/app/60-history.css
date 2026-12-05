@@ -80,6 +80,15 @@
     }
   }
 
+  /* The 7-day change in a row's meta line: green up, red down (the sign and a hidden word say it too). */
+  .k-hist-change[data-sign="1"] {
+    color: var(--k-win);
+  }
+
+  .k-hist-change[data-sign="-1"] {
+    color: var(--k-loss);
+  }
+
   .k-quiet-row {
     display: grid;
     gap: var(--k-space-1);

@@ -144,8 +144,17 @@
       gap: var(--k-space-1) var(--k-space-3);
     }
 
+    /* A head that cannot be sorted is hidden visually only: hiding it outright would take it out of the accessibility tree and the
+       cells below would lose their column header. The cells also carry data-label, which the stylesheet shows. */
     .k-table--stack thead th:not([aria-sort]) {
-      display: none;
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
 
     .k-table--stack thead th {
