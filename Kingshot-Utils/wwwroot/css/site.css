@@ -3265,12 +3265,6 @@ th[aria-sort="descending"] .kc-sort-up {
   cursor: help;
 }
 
-.cell-sub {
-  display: block;
-  color: var(--ks-text-mute);
-  font-weight: 400;
-}
-
 /* The summary chevron. */
 .summary-chevron {
   flex: none;
@@ -4011,12 +4005,6 @@ summary.kc-btn::-webkit-details-marker {
   color: var(--ks-on-gold);
 }
 
-.kc-tile-icon--gold {
-  --kc-cat-top: var(--ks-cat-gold-top);
-  --kc-cat-bottom: var(--ks-cat-gold-bottom);
-  --kc-cat-edge: var(--ks-cat-gold-edge);
-}
-
 .kc-tile-icon--ember {
   --kc-cat-top: var(--ks-cat-ember-top);
   --kc-cat-bottom: var(--ks-cat-ember-bottom);
@@ -4027,12 +4015,6 @@ summary.kc-btn::-webkit-details-marker {
   --kc-cat-top: var(--ks-cat-sage-top);
   --kc-cat-bottom: var(--ks-cat-sage-bottom);
   --kc-cat-edge: var(--ks-cat-sage-edge);
-}
-
-.kc-tile-icon--crimson {
-  --kc-cat-top: var(--ks-cat-crimson-top);
-  --kc-cat-bottom: var(--ks-cat-crimson-bottom);
-  --kc-cat-edge: var(--ks-cat-crimson-edge);
 }
 
 .kc-tile-icon--teal {
@@ -4441,106 +4423,6 @@ summary.kc-btn::-webkit-details-marker {
 
 .kc-data-range {
   max-inline-size: 24rem;
-}
-}
-@layer pages {
-/* KvK pages (head to head, prep scores, result rows) */
-.kvk-hero { padding: 18px 16px 16px; }
-.kvk-hero--slim { padding-block: 14px; }
-.kvk-hero-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-block-end: 12px; }
-.kvk-hero-title { margin: 10px 0 4px; font-family: var(--ks-font-display); font-size: 1.35rem; color: var(--ks-gold-bright); }
-
-.kvk-sides { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; gap: 8px 10px; direction: ltr; }
-.kvk-side { display: grid; gap: 6px; min-inline-size: 0; }
-.kvk-side--opp { text-align: end; }
-.kvk-side-name { display: grid; align-content: start; gap: 2px; min-block-size: 44px; font-weight: 700; overflow-wrap: anywhere; text-decoration: none; }
-.kvk-side--home .kvk-side-name { color: var(--ks-gold-bright); }
-.kvk-side--opp .kvk-side-name { color: var(--ks-enemy-text); }
-.kvk-side-name:focus-visible { outline: 2px solid var(--ks-focus); outline-offset: 2px; }
-.kvk-side-name .cell-sub { color: var(--ks-text-mute); font-weight: 400; }
-.kvk-side-score { direction: ltr; unicode-bidi: isolate; font-family: var(--ks-font-mono); font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.15; }
-.kvk-side--home .kvk-side-score { color: var(--ks-gold-bright); }
-.kvk-side--opp .kvk-side-score { color: var(--ks-enemy-text); }
-.kvk-vs { align-self: center; font-family: var(--ks-font-display); font-size: var(--ks-text-xs); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ks-text-mute); }
-
-.kvk-verdict { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 14px 0 0; font-weight: 600; }
-.kvk-verdict-lead--ahead { color: var(--ks-win); }
-.kvk-verdict-lead--behind { color: var(--ks-enemy-text); }
-.kvk-hero .kc-split { margin-block: 12px 6px; }
-.kvk-countdown { margin-block-start: 12px; max-inline-size: 16rem; }
-.kvk-note, .kvk-updated { margin: 12px 0 0; color: var(--ks-text-mute); font-size: var(--ks-text-xs); }
-
-.kvk-prep { margin-block-start: 6px; }
-.kvk-days { display: grid; grid-template-columns: 1fr; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.prep-day { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 12px; padding: 12px; border: 1px solid var(--ks-line); border-radius: var(--ks-radius); background: var(--ks-panel); }
-.prep-day--win { border-color: color-mix(in srgb, var(--ks-win) 45%, transparent); background: color-mix(in srgb, var(--ks-win) 9%, var(--ks-panel)); }
-.prep-day--loss { border-color: color-mix(in srgb, var(--ks-enemy) 45%, transparent); background: color-mix(in srgb, var(--ks-enemy) 9%, var(--ks-panel)); }
-.prep-day--live { border-color: var(--ks-gold); box-shadow: 0 0 0 1px var(--ks-gold); }
-.prep-badge { display: grid; place-items: center; inline-size: 40px; block-size: 40px; border-radius: 12px; font-family: var(--ks-font-display); font-weight: 800; background: var(--ks-line); color: var(--ks-text-mute); }
-.prep-day--live .prep-badge { background: linear-gradient(180deg, var(--ks-cat-gold-top), var(--ks-cat-gold-bottom)); box-shadow: inset 0 -3px 0 var(--ks-cat-gold-edge); color: var(--ks-on-gold); }
-.prep-day--win .prep-badge { background: linear-gradient(180deg, var(--ks-cat-sage-top), var(--ks-cat-sage-bottom)); box-shadow: inset 0 -3px 0 var(--ks-cat-sage-edge); color: var(--ks-on-gold); }
-.prep-day--loss .prep-badge { background: linear-gradient(180deg, var(--ks-cat-crimson-top), var(--ks-cat-crimson-bottom)); box-shadow: inset 0 -3px 0 var(--ks-cat-crimson-edge); color: var(--ks-on-gold); }
-.prep-body { display: grid; gap: 6px; min-inline-size: 0; }
-.prep-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: var(--ks-text-xs); color: var(--ks-text-mute); }
-.prep-day--live .prep-status { color: var(--ks-gold-bright); }
-.prep-result { font-weight: 700; }
-.prep-result--win { color: var(--ks-win); }
-.prep-result--loss { color: var(--ks-enemy-text); }
-.prep-result--tie { color: var(--ks-text); }
-.prep-scores { display: flex; justify-content: space-between; gap: 8px; direction: ltr; font-family: var(--ks-font-mono); font-variant-numeric: tabular-nums; }
-.prep-score--lead { font-weight: 700; color: var(--ks-gold-bright); }
-.kvk-day-split { block-size: 6px; }
-.prep-when { margin: 0; }
-
-.h2h { display: grid; gap: 10px; }
-.h2h-help { margin: 0 0 8px; }
-.h2h-names { display: flex; justify-content: space-between; gap: 8px; direction: ltr; }
-.h2h-name { font-weight: 700; text-decoration: none; min-block-size: 44px; display: inline-flex; align-items: center; }
-.h2h-name--home { color: var(--ks-gold-bright); }
-.h2h-name--opp { color: var(--ks-enemy-text); }
-.h2h-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "label label" "hval oval" "hbar obar"; gap: 2px 6px; direction: ltr; }
-.h2h-label { grid-area: label; font-size: var(--ks-text-xs); color: var(--ks-text-mute); }
-.h2h-value { font-family: var(--ks-font-mono); font-variant-numeric: tabular-nums; direction: ltr; }
-.h2h-value--home { grid-area: hval; text-align: start; }
-.h2h-value--opp { grid-area: oval; text-align: end; }
-.h2h-track { display: flex; block-size: 8px; background: var(--ks-line); direction: ltr; }
-.h2h-track--home { grid-area: hbar; justify-content: flex-end; border-start-start-radius: 4px; border-end-start-radius: 4px; }
-.h2h-track--opp { grid-area: obar; justify-content: flex-start; border-start-end-radius: 4px; border-end-end-radius: 4px; }
-.h2h-bar { display: block; block-size: 100%; }
-.h2h-track--home .h2h-bar { background: linear-gradient(90deg, var(--ks-gold-deep), var(--ks-gold-bright)); border-start-start-radius: 4px; border-end-start-radius: 4px; }
-.h2h-track--opp .h2h-bar { background: linear-gradient(90deg, var(--ks-enemy), var(--ks-cat-crimson-bottom)); border-start-end-radius: 4px; border-end-end-radius: 4px; }
-
-.kvk-empty { display: grid; gap: 10px; padding: 18px 16px; }
-.kvk-empty-icon { inline-size: 48px; block-size: 48px; }
-.kvk-empty-title { margin: 0; font-family: var(--ks-font-display); font-size: 1.2rem; color: var(--ks-gold-bright); }
-
-/* In Arabic the display titles take Reem Kufi's real bold (it stops at 700) with room for the marks. */
-:lang(ar) .kvk-hero-title,
-:lang(ar) .kvk-empty-title {
-  font-weight: 700;
-  line-height: 1.5;
-}
-.kvk-empty-body, .kvk-empty-fact { margin: 0; color: var(--ks-text-mute); }
-.kvk-empty-fact { color: var(--ks-text); }
-.kvk-empty-tiles { margin-block-start: 12px; }
-
-.kvk-pairs { display: grid; gap: 8px; margin: 12px 0; padding: 0; list-style: none; }
-.kvk-pair { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid var(--ks-line); border-radius: var(--ks-radius); background: var(--ks-panel); }
-.kvk-pair--home { border-color: var(--ks-line-gold); background: color-mix(in srgb, var(--ks-gold) 8%, var(--ks-panel)); }
-.kvk-pair-side { display: grid; align-content: center; min-block-size: 44px; min-inline-size: 0; padding-inline: 6px; border-radius: 8px; color: var(--ks-text); text-decoration: none; }
-.kvk-pair-side:nth-child(3) { text-align: end; }
-.kvk-pair-side:hover { color: var(--ks-gold-bright); }
-.kvk-pair-side:focus-visible { outline: 2px solid var(--ks-focus); outline-offset: 2px; }
-.kvk-pair-kid { font-weight: 700; }
-.kvk-pair-bye { color: var(--ks-text-mute); text-align: end; }
-.kvk-pair-home { grid-column: 1 / -1; justify-self: start; }
-
-@media (min-width: 768px) {
-  .kvk-side-score { font-size: 1.75rem; }
-  .kvk-days { grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); }
-  .prep-day { grid-template-columns: 1fr; }
-  .h2h-row { grid-template-columns: 6rem 5.5rem minmax(0, 1fr) minmax(0, 1fr) 5.5rem; grid-template-areas: "label hval hbar obar oval"; align-items: center; }
-  .kvk-pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 }
 @layer pages {
@@ -5684,10 +5566,6 @@ ol.kc-feed {
 
 .kc-find-row > .kc-btn {
   flex: none;
-}
-
-.kc-find--narrow .kc-find-row > .kc-input {
-  max-inline-size: 12rem;
 }
 
 .kc-find-fields {
@@ -7196,8 +7074,7 @@ main[aria-busy="true"] .sc-stats::before {
 :lang(ar) .kc-more-heading,
 :lang(ar) .kc-page-eyebrow,
 :lang(ar) .kc-count-label,
-:lang(ar) .kc-live,
-:lang(ar) .kvk-vs {
+:lang(ar) .kc-live {
   letter-spacing: 0;
   text-transform: none;
 }
@@ -7213,10 +7090,7 @@ main[aria-busy="true"] .sc-stats::before {
 :lang(ar) .kc-day,
 :lang(ar) .kc-pager-link,
 :lang(ar) .sc-versus-tag,
-:lang(ar) .kc-ev-left,
-:lang(ar) .kvk-side-score,
-:lang(ar) .prep-scores,
-:lang(ar) .h2h-value {
+:lang(ar) .kc-ev-left {
   font-family: var(--ks-font);
   font-variant-numeric: tabular-nums;
 }

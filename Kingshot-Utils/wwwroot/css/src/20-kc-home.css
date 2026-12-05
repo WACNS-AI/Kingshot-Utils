@@ -470,10 +470,6 @@ ol.kc-feed {
   flex: none;
 }
 
-.kc-find--narrow .kc-find-row > .kc-input {
-  max-inline-size: 12rem;
-}
-
 .kc-find-fields {
   display: grid;
   grid-template-columns: minmax(0, 8rem) minmax(0, 1fr);

@@ -1,16 +1,8 @@
 @using Kingshot_Utils.Features
 @model KingdomGoFormVm
-<form class="kc-find kc-find--narrow" method="get" action="@Model.Action" role="search" novalidate>
-    <label class="kc-field-label" for="kvk-go-kid">@L["Kingdoms.GoLabel"]</label>
-    <div class="kc-find-row">
-        <input class="kc-input num" id="kvk-go-kid" name="kid" type="text"
-               inputmode="numeric" autocomplete="off" spellcheck="false" dir="ltr" maxlength="12"
-               value="@Model.Value" aria-describedby="@(Model.Invalid ? "kvk-go-error" : null)"
-               aria-invalid="@(Model.Invalid ? "true" : null)" />
-        <button type="submit" kc-button="primary">@L["Kingdoms.GoSubmit"]</button>
-    </div>
-    @if (Model.Invalid)
-    {
-        <p class="kc-field-error" id="kvk-go-error" data-validation="KingdomGo">@L["Validation.KingdomGo"]</p>
-    }
+<form class="k-kvk-form" method="get" action="@Model.Action" role="search" data-validation="@(Model.Invalid ? "KingdomGo" : null)" novalidate>
+    <k-field label="@L["Kingdoms.GoLabel"]" error="@(Model.Invalid ? L["Validation.KingdomGo"].Value : null)">
+        <input id="kvk-go-kid" name="kid" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" dir="ltr" maxlength="12" value="@Model.Value" />
+    </k-field>
+    <k-button type="submit">@L["Kingdoms.GoSubmit"]</k-button>
 </form>

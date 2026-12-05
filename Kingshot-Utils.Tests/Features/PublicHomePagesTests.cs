@@ -155,11 +155,14 @@ public class PublicHomePagesTests
     {
         using var f = FactoryWith(Fake());
         var (_, bad) = await GetAsync(f, "/kvk/matchups?kid=abc");
-        Assert.Matches("<input[^>]*id=\"matchup-kid\"[^>]*aria-describedby=\"filter-error\"[^>]*aria-invalid=\"true\"", bad);
-        Assert.Contains("<p class=\"kc-field-error\" id=\"filter-error\" data-validation=\"KingdomGo\">", bad);
+        Assert.Matches("<input[^>]*id=\"matchup-kid\"[^>]*aria-describedby=\"matchup-kid-error\"[^>]*aria-invalid=\"true\"", bad);
+        Assert.Matches("<form[^>]*data-validation=\"KingdomGo\"", bad);
+        Assert.Contains("<p class=\"k-field-error\" id=\"matchup-kid-error\">", bad);
 
         var (_, go) = await GetAsync(f, "/kvk/go?kid=abc");
-        Assert.Contains("<p class=\"kc-field-error\" id=\"kvk-go-error\" data-validation=\"KingdomGo\">", go);
+        Assert.Matches("<form[^>]*data-validation=\"KingdomGo\"", go);
+        Assert.Matches("<input[^>]*id=\"kvk-go-kid\"[^>]*aria-describedby=\"kvk-go-kid-error\"[^>]*aria-invalid=\"true\"", go);
+        Assert.Contains("<p class=\"k-field-error\" id=\"kvk-go-kid-error\">", go);
     }
 
     [Fact]
@@ -167,11 +170,11 @@ public class PublicHomePagesTests
     {
         using var f = FactoryWith(Fake());
         var (_, html) = await GetAsync(f, "/kvk/1241");
-        var fold = Regex.Match(html, "<details[^>]*data-block=\"head-to-head\".*?</details>", RegexOptions.Singleline).Value;
+        var fold = Regex.Match(html, "<details[^>]*id=\"head-to-head\".*?</details>", RegexOptions.Singleline).Value;
         Assert.NotEmpty(fold);
-        Assert.Contains("class=\"kc-chip kc-fold-count\"", fold);
+        Assert.Contains("class=\"k-fold-count\"", fold);
         Assert.Equal(6, Regex.Matches(fold, "data-h2h=\"").Count);
-        Assert.DoesNotContain("kc-panel", fold.Replace("<details class=\"kc-panel kc-fold\"", ""));
+        Assert.DoesNotContain("k-card", fold);
     }
 
     [Fact]
@@ -232,6 +235,6 @@ public class PublicHomePagesTests
 
         var absent = Enumerable.Range(1, 9999).First(k => TestFixtures.Load<KvkMatchupsDto>("kvk_matchups.json").Matchups!.All(m => m.Kingdom != k && m.Opponent != k));
         var (_, none) = await GetAsync(f, $"/kvk/matchups?kid={absent}");
-        Assert.Matches("<div data-kvk-nopair>\\s*<div class=\"kc-empty\" data-empty>", none);
+        Assert.Matches("<div data-kvk-nopair>\\s*<div class=\"k-empty\">", none);
     }
 }

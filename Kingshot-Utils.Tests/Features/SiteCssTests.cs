@@ -336,7 +336,7 @@ public class SiteCssTests
     {
         string[] areas =
         [
-            "20-kc-kvk.css", "20-kc-lists.css", "20-kc-admin-shell.css", "20-kc-events.css", "20-kc-home.css",
+            "20-kc-lists.css", "20-kc-admin-shell.css", "20-kc-events.css", "20-kc-home.css",
             "20-kc-scout.css", "20-kc-account-system.css", "20-kc-job-status.css", "20-admin-community.css", "20-admin-site.css",
             "80-utilities.css",
             "90-overrides.css",
@@ -485,24 +485,6 @@ public class SiteCssTests
         Assert.Matches(@"\.tabbar\s*\{[^}]*display:\s*none", MediaBody(SiteCss, desktop));
         var wide = MediaBody(block, desktop);
         Assert.Matches(@"\.admin-actionbar\s*\{[^}]*inset-block-end:\s*12px", wide);
-    }
-
-    private static string KvkBlock => Source("20-kc-kvk.css");
-
-    [Theory]
-    [InlineData(".kvk-sides")]
-    [InlineData(".h2h-names")]
-    [InlineData(".h2h-row")]
-    public void Kvk_side_rows_are_ltr_so_home_sits_left_in_both_languages(string selector)
-    {
-        // The split bar and the prep scores are LTR; these rows must match, or home flips to the right under Arabic.
-        Assert.Contains("direction: ltr;", RuleBody(KvkBlock, selector));
-    }
-
-    [Fact]
-    public void Kvk_block_uses_tokens_only()
-    {
-        Assert.DoesNotMatch(@"#[0-9A-Fa-f]{3,8}\b|\brgba?\(", Regex.Replace(KvkBlock, @"var\([^)]*\)", ""));
     }
 
     [Fact]

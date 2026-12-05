@@ -169,7 +169,7 @@ public class KvkEventsPagesTests
         Assert.Contains("In progress", html);
         Assert.True(
             html.IndexOf("data-block=\"scores\"", StringComparison.Ordinal)
-                < html.IndexOf("data-block=\"head-to-head\"", StringComparison.Ordinal)
+                < html.IndexOf("id=\"head-to-head\"", StringComparison.Ordinal)
         );
     }
 
@@ -206,9 +206,9 @@ public class KvkEventsPagesTests
         var (_, html) = await GetAsync(f, "/kvk/1241");
 
         var live = Regex.Match(html, "<li class=\"([^\"]*)\" data-prep-day=\"2\"[^>]*>").Value;
-        Assert.Contains("prep-day--live", live);
+        Assert.Contains("k-kvk-day--live", live);
         Assert.Contains("data-outcome=\"none\"", live);
-        Assert.DoesNotContain("prep-day--win", live);
+        Assert.DoesNotContain("k-kvk-day--win", live);
         Assert.DoesNotContain(": won", html);
         Assert.Contains("data-outcome=\"loss\"", html); // the ended day keeps its result
     }
