@@ -217,7 +217,9 @@ public class SiteCssTests
     [Fact]
     public void Fonts_are_lighter_than_before()
     {
-        var files = Directory.GetFiles(FontsDir, "*.woff2");
+        // Only the fonts the old site.css loads: the v2 fonts (Inter, Noto Sans Arabic) sit in the same folder and have their own budget test.
+        var files = FontFaceSrc.Matches(SiteCss).Select(m => Path.GetFileName(m.Groups[1].Value.Split('?', 2)[0])).Distinct()
+            .Select(name => Path.Combine(FontsDir, name)).ToList();
         Assert.NotEmpty(files);
         var total = files.Sum(f => new FileInfo(f).Length);
         Assert.True(total < 278_544, $"woff2 fonts total {total} bytes, not below the old 278,544-byte TTF");
