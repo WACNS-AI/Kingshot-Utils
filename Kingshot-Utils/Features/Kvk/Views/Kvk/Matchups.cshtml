@@ -29,104 +29,110 @@
     }
 }
 
-<partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Kvk.MatchupsTitle"].Value) { TitleId = "matchups-title", Status = seasonPage.DataStatus }' />
+<partial name="K/_PageHeader" model='new KPageHeaderVm(L["Kvk.MatchupsTitle"].Value, season is { } ls ? L["Kvk.MatchupsLede", ls.ToString(CultureInfo.CurrentCulture)].Value : null, null, null, "matchups-title")' />
+<partial name="K/_DataStatus" model="seasonPage.DataStatus" />
 
-<section class="kc-hero kvk-hero kvk-hero--slim kc-rise" aria-labelledby="matchups-title">
-    <span class="kc-sheen" aria-hidden="true"></span>
-    <div class="kvk-hero-top">
+@if (season is not null || !string.IsNullOrWhiteSpace(stage) || isOk)
+{
+    <div class="k-kvk-top">
         @if (season is { } s)
         {
-            <span class="kc-chip">@L["Kvk.Season", s.ToString(CultureInfo.CurrentCulture)]</span>
+            <span class="k-chip">@L["Kvk.Season", s.ToString(CultureInfo.CurrentCulture)]</span>
         }
         @if (!string.IsNullOrWhiteSpace(stage))
         {
-            <span class="kc-chip">@StageLabel(stage)</span>
+            <span class="k-chip">@StageLabel(stage)</span>
         }
         @if (isOk)
         {
-            <span class="kc-chip" id="matchups-count">@L["Kvk.PairingCount", total]</span>
+            <span class="k-chip" id="matchups-count">@L["Kvk.PairingCount", total]</span>
         }
     </div>
-    @if (season is { } ls)
-    {
-        <p class="kc-feed-meta">@L["Kvk.MatchupsLede", ls.ToString(CultureInfo.CurrentCulture)]</p>
-    }
-</section>
+}
 
-<partial name="_ApiProblem" model="seasonPage.Status" view-data="@FetchingViewData.For(ViewData, seasonPage.FetchingKey)" />
+<partial name="K/_ApiProblem" model="seasonPage.Status" view-data="@FetchingViewData.For(ViewData, seasonPage.FetchingKey)" />
 
 @if (isOk)
 {
-    <section class="kc-panel">
-        <form class="kc-find" method="get" action="/kvk/matchups" role="search" novalidate>
-            <label class="kc-field-label" for="matchup-kid">@L["Kvk.FilterLabel"]</label>
-            <div class="kc-find-row">
-                <input class="kc-input num" id="matchup-kid" name="kid" type="text"
-                       inputmode="numeric" autocomplete="off" spellcheck="false" dir="ltr" maxlength="12"
-                       value="@Model.FilterValue" aria-describedby="@(Model.FilterInvalid ? "filter-error" : null)"
-                       aria-invalid="@(Model.FilterInvalid ? "true" : null)" />
-                <button type="submit" kc-button="primary">@L["Kvk.FilterSubmit"]</button>
-                @if (Model.FilterKid is not null)
-                {
-                    <a kc-button="ghost" href="/kvk/matchups">@L["Kvk.FilterClear"]</a>
-                }
-            </div>
+    <k-card class="k-kvk-filter">
+        <form class="k-kvk-form" method="get" action="/kvk/matchups" role="search" novalidate>
             @if (Model.FilterInvalid)
             {
-                <p class="kc-field-error" id="filter-error" data-validation="KingdomGo">@L["Validation.KingdomGo"]</p>
+                <span hidden data-validation="KingdomGo"></span>
             }
+            <k-field label="@L["Kvk.FilterLabel"]" error="@(Model.FilterInvalid ? L["Validation.KingdomGo"].Value : null)">
+                <input id="matchup-kid" name="kid" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" dir="ltr" maxlength="12" value="@Model.FilterValue" />
+            </k-field>
+            <div class="k-kvk-form__actions">
+                <k-button type="submit">@L["Kvk.FilterSubmit"]</k-button>
+                @if (Model.FilterKid is not null)
+                {
+                    <k-button kind="plain" href="/kvk/matchups">@L["Kvk.FilterClear"]</k-button>
+                }
+            </div>
         </form>
-    </section>
+    </k-card>
 
     @if (rows.IsEmpty)
     {
         @if (Model.FilterKid is { } fk)
         {
             <div data-kvk-nopair>
-                <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["Kvk.NoMatchupsFor", Pg(fk)].Value) { Icon = EmptyIcon.Search }' />
+                <partial name="K/_Empty" model='new KEmptyVm(L["Kvk.NoMatchupsFor", Pg(fk)].Value, null, "/kvk/matchups", L["Kvk.FilterClear"].Value)' />
             </div>
         }
         else
         {
-            <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["Kvk.NoMatchups"].Value) { Icon = EmptyIcon.List }' />
+            <partial name="K/_Empty" model='new KEmptyVm(L["Kvk.NoMatchups"].Value, null, null, null)' />
         }
     }
     else
     {
-        <ul class="kvk-pairs" aria-describedby="matchups-count">
-        @foreach (var r in rows.Items)
-        {
-            var isHome = Model.HomeKid is { } h && (r.Kid == h || r.OpponentKid == h);
-            <li class="kvk-pair@(isHome ? " kvk-pair--home" : "")" data-pair="@Pg(r.Kid)">
-                <a class="kvk-pair-side" href="/kvk/@Pg(r.Kid)" aria-label="@L["Kvk.Pair.Open", Pg(r.Kid)]">
-                    <span class="kvk-pair-kid">@L["Players.KingdomLink", Pg(r.Kid)]</span>
-                    @if (!string.IsNullOrWhiteSpace(r.Name))
-                    {
-                        <span class="cell-sub">@Html.GameName(r.Name)</span>
-                    }
-                </a>
-                <span class="kvk-vs" aria-hidden="true">@L["Kvk.Versus"]</span>
-                @if (r.OpponentKid is { } opp)
+        <k-table class="k-kvk-pairs" caption="@L["Kvk.Matchups.Caption"].Value" aria-describedby="matchups-count">
+            <thead>
+                <tr>
+                    <th>@L["Kingdoms.Kingdom"]</th>
+                    <th>@L["Kvk.Opponent"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in rows.Items)
                 {
-                    <a class="kvk-pair-side" href="/kvk/@Pg(opp)" aria-label="@L["Kvk.Pair.Open", Pg(opp)]">
-                        <span class="kvk-pair-kid">@L["Players.KingdomLink", Pg(opp)]</span>
-                        @if (!string.IsNullOrWhiteSpace(r.OpponentName))
-                        {
-                            <span class="cell-sub">@Html.GameName(r.OpponentName)</span>
-                        }
-                    </a>
+                    var isHome = Model.HomeKid is { } h && (r.Kid == h || r.OpponentKid == h);
+                    <tr class="k-kvk-pair@(isHome ? " k-kvk-pair--home" : "")" data-pair="@Pg(r.Kid)">
+                        <td>
+                            <a class="k-kvk-pair__side" href="/kvk/@Pg(r.Kid)" aria-label="@L["Kvk.Pair.Open", Pg(r.Kid)]">
+                                <span class="k-kvk-pair__kid">@L["Players.KingdomLink", Pg(r.Kid)]</span>
+                                @if (!string.IsNullOrWhiteSpace(r.Name))
+                                {
+                                    <span class="k-kvk-sub" dir="auto">@Html.GameName(r.Name)</span>
+                                }
+                            </a>
+                            @if (isHome)
+                            {
+                                <span class="k-badge k-badge--info k-kvk-pair__home">@L["Kvk.HomeChip"]</span>
+                            }
+                        </td>
+                        <td>
+                            @if (r.OpponentKid is { } opp)
+                            {
+                                <a class="k-kvk-pair__side" href="/kvk/@Pg(opp)" aria-label="@L["Kvk.Pair.Open", Pg(opp)]">
+                                    <span class="k-kvk-pair__kid">@L["Players.KingdomLink", Pg(opp)]</span>
+                                    @if (!string.IsNullOrWhiteSpace(r.OpponentName))
+                                    {
+                                        <span class="k-kvk-sub" dir="auto">@Html.GameName(r.OpponentName)</span>
+                                    }
+                                </a>
+                            }
+                            else
+                            {
+                                <span class="k-kvk-pair__bye">@L["Kvk.Bye"]</span>
+                            }
+                        </td>
+                    </tr>
                 }
-                else
-                {
-                    <span class="kvk-pair-side kvk-pair-bye">@L["Kvk.Bye"]</span>
-                }
-                @if (isHome)
-                {
-                    <span class="kc-chip kvk-pair-home">@L["Kvk.HomeChip"]</span>
-                }
-            </li>
-        }
-        </ul>
-        <partial name="_Pager" model='PagerVm.For(rows, "page")' />
+            </tbody>
+        </k-table>
+        <partial name="K/_Pager" model='PagerVm.For(rows, "page")' />
     }
 }

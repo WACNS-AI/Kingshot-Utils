@@ -59,8 +59,7 @@
 :lang(ar) .kc-more-heading,
 :lang(ar) .kc-page-eyebrow,
 :lang(ar) .kc-count-label,
-:lang(ar) .kc-live,
-:lang(ar) .kvk-vs {
+:lang(ar) .kc-live {
   letter-spacing: 0;
   text-transform: none;
 }
@@ -79,10 +78,7 @@
 :lang(ar) .kc-day,
 :lang(ar) .kc-pager-link,
 :lang(ar) .sc-versus-tag,
-:lang(ar) .kc-ev-left,
-:lang(ar) .kvk-side-score,
-:lang(ar) .prep-scores,
-:lang(ar) .h2h-value {
+:lang(ar) .kc-ev-left {
   font-family: var(--ks-font);
   font-variant-numeric: tabular-nums;
 }

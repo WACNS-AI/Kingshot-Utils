@@ -386,6 +386,7 @@
   <data name="Kvk.NoMatchups" xml:space="preserve"><value>لا توجد مواجهات.</value></data>
   <data name="Kvk.PairingCount" xml:space="preserve"><value>عدد المواجهات: {0}</value></data>
   <data name="Kvk.Opponent" xml:space="preserve"><value>الخصم</value></data>
+  <data name="Kvk.Matchups.Caption" xml:space="preserve"><value>مواجهات الممالك في هذا الموسم</value></data>
   <data name="Events.Title" xml:space="preserve"><value>الفعاليات</value></data>
   <data name="Events.Lede" xml:space="preserve"><value>اعرف الفعاليات الجارية في مملكة ما ومتى تبدأ وتنتهي.</value></data>
   <data name="Events.GoTitle" xml:space="preserve"><value>فتح فعاليات مملكة</value></data>

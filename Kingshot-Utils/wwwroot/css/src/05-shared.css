@@ -164,12 +164,6 @@
   cursor: help;
 }
 
-.cell-sub {
-  display: block;
-  color: var(--ks-text-mute);
-  font-weight: 400;
-}
-
 /* The summary chevron. */
 .summary-chevron {
   flex: none;

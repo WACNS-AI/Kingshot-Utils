@@ -34,11 +34,6 @@ public class SiteCssClassUsageTests
         (@"kc-job-state--\w+", "kc-job-state--@", "JobDisplay"),
         // _AllianceTools.cshtml: kc-tile--@tile.Tone (gold, ember, sage, crimson, violet, teal).
         (@"kc-tile--\w+", "kc-tile--@", "the home tool tiles"),
-        // _Matchup.cshtml: kvk-verdict-lead--@(ahead | behind | level).
-        (@"kvk-verdict-lead--\w+", "kvk-verdict-lead--@", "the KvK lead"),
-        // _Matchup.cshtml: prep-day--@outcome and prep-result--@outcome, a KvkDayOutcome in lower case.
-        (@"prep-day--\w+", "prep-day--@", "KvkDayOutcome"),
-        (@"prep-result--\w+", "prep-result--@", "KvkDayOutcome"),
         // KcSortHeaderTagHelper writes SortHeaderRules.Icon("kc"), which builds $"{prefix}-sort-icon", -up and -down.
         (@"kc-sort-(?:icon|up|down)", "{prefix}-sort-icon", "SortHeaderRules.Icon(\"kc\")"),
         // Google's reCAPTCHA script adds its own badge element; no file of ours writes it.

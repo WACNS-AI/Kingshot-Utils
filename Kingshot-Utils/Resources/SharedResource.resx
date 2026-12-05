@@ -386,6 +386,7 @@
   <data name="Kvk.NoMatchups" xml:space="preserve"><value>No matchups found.</value></data>
   <data name="Kvk.PairingCount" xml:space="preserve"><value>Pairings: {0}</value></data>
   <data name="Kvk.Opponent" xml:space="preserve"><value>Opponent</value></data>
+  <data name="Kvk.Matchups.Caption" xml:space="preserve"><value>Kingdom pairings this season</value></data>
   <data name="Events.Title" xml:space="preserve"><value>Events</value></data>
   <data name="Events.Lede" xml:space="preserve"><value>See which events are running in a kingdom, and when they start and end.</value></data>
   <data name="Events.GoTitle" xml:space="preserve"><value>Open a kingdom's events</value></data>
