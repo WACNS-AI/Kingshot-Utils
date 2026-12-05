@@ -2672,340 +2672,174 @@
     margin-block-start: var(--k-space-3);
   }
 }
-/* Spotlight search: the buttons in the shell's search slots, the dialog with its combobox and results, and the /search page.
-   Colours are tokens only; every number that matters for touch is at least --k-tap. */
-@layer k-components {
-  /* --- Buttons: top bar on desktop, a round button above the tab bar on a phone --- */
-  .k-spot-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--k-space-2);
-    min-inline-size: var(--k-tap);
-    min-block-size: var(--k-tap);
-    padding-inline: var(--k-space-3);
-    border: 1px solid var(--k-line-strong);
-    border-radius: var(--k-radius-pill);
-    background: var(--k-surface);
-    color: var(--k-text);
-    font-size: var(--k-text-sm);
-    font-weight: 600;
-    text-decoration: none;
-    cursor: pointer;
-    transition:
-      background-color var(--k-dur-fast) var(--k-ease-out),
-      border-color var(--k-dur-fast) var(--k-ease-out);
-  }
-
-  .k-spot-btn:hover {
-    background: color-mix(in srgb, var(--k-accent) 14%, var(--k-surface));
-  }
-
-  .k-spot-btn:focus-visible,
-  .k-spot-close:focus-visible,
-  .k-spot-opt:focus-visible {
-    outline: var(--k-focus-width) solid var(--k-focus);
-    outline-offset: 2px;
-  }
-
-  .k-spot-kbd {
-    display: inline-grid;
-    place-items: center;
-    min-inline-size: 1.5rem;
-    padding-inline: var(--k-space-1);
-    border: 1px solid var(--k-line-strong);
-    border-radius: var(--k-radius-sm);
-    color: var(--k-text-2);
-    font-family: var(--k-font-mono);
-    font-size: var(--k-text-xs);
-  }
-
-  .k-spot-btn--tab {
-    padding: 0;
-    inline-size: var(--k-tap);
-    box-shadow: var(--k-shadow-1);
-  }
-
-  /* The top-bar button is for the desktop bar, the round one for the phone's tab bar (which is hidden from 1024px). */
-  @media (max-width: 63.98rem) {
-    .k-search-slot[data-slot="topbar"] {
-      display: none;
-    }
-  }
-
-  /* Narrow bars drop the word and the key hint; the word stays for screen readers (the name of the button). */
-  @media (max-width: 79.98rem) {
-    .k-spot-kbd {
-      display: none;
-    }
-
-    .k-spot-btn-text {
-      position: absolute;
-      inline-size: 1px;
-      block-size: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
-  }
-
-  /* --- Dialog --- */
-  .k-spot {
-    inline-size: min(40rem, calc(100% - 2 * var(--k-space-3)));
-    max-inline-size: none;
-    max-block-size: min(34rem, 80dvh);
-    margin-block: max(var(--k-space-4), env(safe-area-inset-top, 0px)) auto;
-    margin-inline: auto;
-    padding: 0;
-    overflow: hidden;
-    border: 1px solid var(--k-line);
-    border-radius: var(--k-radius-lg);
-    background: var(--k-surface);
-    color: var(--k-text);
-    box-shadow: var(--k-shadow-2);
-    opacity: 0;
-    transform: translateY(-1rem) scale(0.98);
-    transition:
-      opacity var(--k-dur-base) var(--k-ease-out),
-      transform var(--k-dur-base) var(--k-ease-out),
-      overlay var(--k-dur-base) allow-discrete,
-      display var(--k-dur-base) allow-discrete;
-  }
-
-  .k-spot[open] {
-    display: flex;
-    flex-direction: column;
-    opacity: 1;
-    transform: none;
-  }
-
-  @starting-style {
-    .k-spot[open] {
-      opacity: 0;
-      transform: translateY(-1rem) scale(0.98);
-    }
-  }
-
-  @media (min-width: 40rem) {
-    .k-spot {
-      margin-block-start: 12dvh;
-    }
-  }
-
-  .k-spot::backdrop {
-    background: color-mix(in srgb, var(--k-bg) 62%, transparent);
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
-  }
-
-  .k-spot-form {
-    display: flex;
-    align-items: center;
-    gap: var(--k-space-2);
-    padding: var(--k-space-2) var(--k-space-3);
-    border-block-end: 1px solid var(--k-line);
-  }
-
-  .k-spot-icon {
-    flex: none;
-    color: var(--k-text-2);
-  }
-
-  .k-spot-input {
-    flex: 1;
-    min-inline-size: 0;
-    min-block-size: var(--k-tap);
-    border: 0;
-    background: transparent;
-    color: var(--k-text);
-    font: inherit;
-    font-size: var(--k-text-lg);
-    appearance: none;
-  }
-
-  .k-spot-input::placeholder {
-    color: var(--k-text-2);
-  }
-
-  .k-spot-input:focus {
-    outline: 0;
-  }
-
-  /* The field has no edge of its own, so the focus ring sits on the whole bar. */
-  .k-spot-form:focus-within {
-    box-shadow: inset 0 -2px 0 var(--k-focus);
-  }
-
-  .k-spot-go {
-    min-block-size: var(--k-tap);
-    padding-inline: var(--k-space-3);
-    border: 0;
-    border-radius: var(--k-radius-pill);
-    background: linear-gradient(135deg, var(--k-accent), var(--k-accent-2));
-    color: var(--k-on-accent);
-    font: inherit;
-    font-size: var(--k-text-sm);
-    font-weight: 700;
-    cursor: pointer;
-  }
-
-  .k-spot-go:focus-visible {
-    outline: var(--k-focus-width) solid var(--k-focus);
-    outline-offset: 2px;
-  }
-
-  .k-spot-close {
+/* Advisor: layout of the plan, the events and the entry form. Everything else is a component (cards, stats, folds, fields). */
+@layer k-pages {
+  .adv,
+  .adv-results,
+  .adv-stack {
     display: grid;
-    place-items: center;
-    flex: none;
-    inline-size: var(--k-tap);
-    block-size: var(--k-tap);
-    border: 0;
-    border-radius: var(--k-radius-pill);
-    background: transparent;
-    color: var(--k-text-2);
-    cursor: pointer;
+    gap: var(--k-space-5);
+    min-inline-size: 0;
   }
 
-  .k-spot-close:hover {
-    color: var(--k-text);
+  .adv-stack {
+    gap: var(--k-space-4);
   }
 
-  .k-spot-results {
-    flex: 1;
-    min-block-size: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding: var(--k-space-2);
+  .adv-title {
+    margin-block-end: var(--k-space-3);
   }
 
-  .k-spot-fragment,
-  .k-spot-groups {
-    display: contents;
+  .adv-subtitle {
+    font-size: var(--k-text-lg);
   }
 
-  .k-spot-list[hidden],
-  .k-spot-hint[hidden] {
-    display: none;
+  .adv-jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--k-space-1) var(--k-space-2);
   }
 
-  .k-spot-hint {
-    margin: 0;
-    padding: var(--k-space-4) var(--k-space-3);
-    color: var(--k-text-2);
-    font-size: var(--k-text-sm);
-  }
-
-  .k-spot-gh {
-    margin: 0;
-    padding: var(--k-space-3) var(--k-space-3) var(--k-space-1);
+  .adv-label {
     color: var(--k-text-2);
     font-size: var(--k-text-xs);
-    font-weight: 700;
-    letter-spacing: 0.08em;
+    font-weight: 600;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
   }
 
-  :lang(ar) .k-spot-gh {
+  :lang(ar) .adv-label {
     letter-spacing: 0;
+    text-transform: none;
   }
 
-  .k-spot-opt {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--k-space-1) var(--k-space-3);
-    min-block-size: var(--k-tap);
-    padding: var(--k-space-2) var(--k-space-3);
-    border-radius: var(--k-radius-md);
-    color: var(--k-text);
-    text-decoration: none;
+  .adv-action {
+    font-size: var(--k-text-xl);
+    font-weight: 650;
   }
 
-  .k-spot-opt:hover,
-  .k-spot-opt[aria-selected="true"] {
-    background: color-mix(in srgb, var(--k-accent) 18%, var(--k-surface));
-  }
-
-  .k-spot-opt[aria-selected="true"] {
-    outline: 2px solid var(--k-focus);
-    outline-offset: -2px;
-  }
-
-  .k-spot-title {
-    min-inline-size: 0;
-    overflow-wrap: anywhere;
-    font-weight: 600;
-  }
-
-  .k-spot-meta {
+  .adv-note {
     color: var(--k-text-2);
     font-size: var(--k-text-sm);
-    font-variant-numeric: tabular-nums;
   }
 
-  .k-spot-opt--more .k-spot-title {
-    color: var(--k-accent-2);
-    font-weight: 600;
+  .adv p {
+    max-inline-size: 65ch;
   }
 
-  .k-spot-keys {
-    display: none;
+  .adv-when {
+    display: inline-block;
+    margin-inline-end: var(--k-space-2);
+  }
+
+  .adv-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-3);
+  }
+
+  .adv-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: var(--k-space-4);
+  }
+
+  .adv-checklist,
+  .adv-steps,
+  .adv-errors,
+  .adv-toc-list {
     margin: 0;
-    padding: var(--k-space-2) var(--k-space-4);
-    border-block-start: 1px solid var(--k-line);
-    color: var(--k-text-2);
-    font-size: var(--k-text-xs);
+    padding: 0;
+    list-style: none;
   }
 
-  @media (hover: hover) and (min-width: 40rem) {
-    .k-spot-keys {
-      display: block;
+  .adv-steps {
+    display: grid;
+    gap: var(--k-space-3);
+  }
+
+  .adv-checklist > li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--k-space-3);
+    min-block-size: var(--k-tap);
+    border-block-end: 1px solid var(--k-line);
+  }
+
+  .adv-event {
+    display: grid;
+    gap: var(--k-space-1);
+    padding-block-end: var(--k-space-3);
+    border-block-end: 1px solid var(--k-line);
+  }
+
+  /* The form: fields in a grid, a section's own fold from the components. */
+  .adv-form {
+    max-inline-size: var(--k-reading-max);
+  }
+
+  .adv-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+    gap: var(--k-space-4);
+  }
+
+  .adv-span {
+    grid-column: 1 / -1;
+  }
+
+  .adv-more {
+    padding-block-start: var(--k-space-4);
+    border-block-start: 1px solid var(--k-line);
+  }
+
+  /* The troops grid stays a table on a phone: four narrow columns fit 390px. */
+  .adv-troops .k-input {
+    min-inline-size: 4.5rem;
+    padding-inline: var(--k-space-2);
+  }
+
+  .adv-toc {
+    display: none;
+  }
+
+  @media (min-width: 64rem) {
+    .adv-results {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      align-items: start;
     }
   }
 
-  /* --- The /search page --- */
-  .k-search-form {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: var(--k-space-3);
-    margin-block-end: var(--k-space-5);
-  }
+  /* From 1280px the list of the form's sections stays in view beside it. */
+  @media (min-width: 80rem) {
+    .adv-account-layout {
+      display: grid;
+      grid-template-columns: minmax(0, var(--k-reading-max)) 14rem;
+      gap: var(--k-space-5);
+      align-items: start;
+    }
 
-  .k-search-form .k-field {
-    flex: 1 1 16rem;
-  }
+    .adv-toc {
+      display: block;
+      position: sticky;
+      inset-block-start: calc(var(--k-topbar-h) + var(--k-space-4));
+    }
 
-  .k-search-hint {
-    color: var(--k-text-2);
-  }
+    .adv-toc a {
+      display: flex;
+      align-items: center;
+      min-block-size: var(--k-tap);
+      padding-inline: var(--k-space-3);
+      border-inline-start: 2px solid var(--k-line);
+      color: var(--k-text-2);
+      text-decoration: none;
+    }
 
-  .k-search-group {
-    margin-block-end: var(--k-space-5);
-  }
-
-  .k-search-gh {
-    margin: 0 0 var(--k-space-2);
-    font-size: var(--k-text-lg);
-    font-weight: 700;
-  }
-
-  .k-search-rows {
-    display: grid;
-    gap: var(--k-space-1);
-  }
-
-  .k-search-more {
-    margin: var(--k-space-2) 0 0;
-    padding-inline: var(--k-space-4);
-  }
-
-  .k-search-more a {
-    display: inline-block;
-    padding-block: var(--k-space-2);
-    color: var(--k-accent-2);
-    font-weight: 600;
+    .adv-toc a:hover {
+      border-color: var(--k-accent);
+      color: var(--k-text);
+    }
   }
 }

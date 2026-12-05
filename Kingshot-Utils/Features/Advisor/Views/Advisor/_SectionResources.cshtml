@@ -6,55 +6,56 @@
     var filled = AdvisorFormView.Filled(a.Bread, a.Wood, a.Stone, a.Iron, a.BreadInChests, a.WoodInChests, a.StoneInChests, a.IronInChests, a.Gems, a.GeneralMinutes, a.ConstructionMinutes, a.ResearchMinutes, a.TrainingMinutes, a.HealingMinutes, a.Chests);
     var open = AdvisorFormView.HasError(ViewData.ModelState, "Account.Bread", "Account.Wood", "Account.Stone", "Account.Iron", "Account.BreadInChests", "Account.WoodInChests", "Account.StoneInChests", "Account.IronInChests", "Account.Gems", "Account.GeneralMinutes", "Account.ConstructionMinutes", "Account.ResearchMinutes", "Account.TrainingMinutes", "Account.HealingMinutes", "Account.Chests");
 }
-<details class="kc-panel kc-fold" id="advisor-resources" open="@open">
-    <partial name="Kc/_FoldHead" model='(L["Advisor.Section.Resources"].Value, (string?)L["Advisor.Fold.Filled", filled, 15].Value)' />
-    <div class="kc-fold-body kc-stack">
-        <div class="kc-form-grid">
-            <kc-field label="@L["Advisor.Field.Bread"].Value">
+@{
+    Func<object?, IHtmlContent> body =
+        @<div class="adv-stack">
+        <div class="adv-grid">
+            <k-field label="@L["Advisor.Field.Bread"].Value">
                 <input asp-for="Account.Bread" type="number" min="0" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.Wood"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.Wood"].Value">
                 <input asp-for="Account.Wood" type="number" min="0" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.Stone"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.Stone"].Value">
                 <input asp-for="Account.Stone" type="number" min="0" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.Iron"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.Iron"].Value">
                 <input asp-for="Account.Iron" type="number" min="0" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.BreadInChests"].Value" hint="@L["Advisor.Resources.ChestsHelp"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.BreadInChests"].Value" hint="@L["Advisor.Resources.ChestsHelp"].Value">
                 <input asp-for="Account.BreadInChests" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.WoodInChests"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.WoodInChests"].Value">
                 <input asp-for="Account.WoodInChests" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.StoneInChests"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.StoneInChests"].Value">
                 <input asp-for="Account.StoneInChests" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.IronInChests"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.IronInChests"].Value">
                 <input asp-for="Account.IronInChests" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.Gems"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.Gems"].Value">
                 <input asp-for="Account.Gems" type="number" min="0" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.GeneralMinutes"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.GeneralMinutes"].Value">
                 <input asp-for="Account.GeneralMinutes" type="number" min="0" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.ConstructionMinutes"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.ConstructionMinutes"].Value">
                 <input asp-for="Account.ConstructionMinutes" type="number" min="0" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.ResearchMinutes"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.ResearchMinutes"].Value">
                 <input asp-for="Account.ResearchMinutes" type="number" min="0" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.TrainingMinutes"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.TrainingMinutes"].Value">
                 <input asp-for="Account.TrainingMinutes" type="number" min="0" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.HealingMinutes"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.HealingMinutes"].Value">
                 <input asp-for="Account.HealingMinutes" type="number" min="0" />
-            </kc-field>
-            <kc-field class="kc-span-all" label="@L["Advisor.Field.Chests"].Value">
+            </k-field>
+            <k-field class="adv-span" label="@L["Advisor.Field.Chests"].Value">
                 <textarea asp-for="Account.Chests" rows="2"></textarea>
-            </kc-field>
+            </k-field>
         </div>
-    </div>
-</details>
+        </div>;
+}
+<partial name="K/_Fold" model='new KFoldVm("advisor-resources", L["Advisor.Section.Resources"].Value, open, body(null), L["Advisor.Fold.Filled", filled, 15].Value)' />
