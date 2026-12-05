@@ -73,6 +73,7 @@
   <data name="Admin.Tab.Status" xml:space="preserve"><value>Status</value></data>
   <data name="Admin.Tab.Password" xml:space="preserve"><value>Password</value></data>
   <data name="Admin.SignOut" xml:space="preserve"><value>Sign out</value></data>
+  <data name="Admin.BackToSite" xml:space="preserve"><value>Back to the site</value></data>
   <data name="Admin.Done.saved" xml:space="preserve"><value>Settings saved.</value></data>
   <data name="Admin.Done.cache" xml:space="preserve"><value>Memory cache cleared. Pages read the stored copies again.</value></data>
   <data name="Admin.Done.cached-on" xml:space="preserve"><value>Cached-only mode is on. The site now serves saved data and makes no live calls.</value></data>

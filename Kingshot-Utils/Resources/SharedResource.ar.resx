@@ -73,6 +73,7 @@
   <data name="Admin.Tab.Status" xml:space="preserve"><value>الحالة</value></data>
   <data name="Admin.Tab.Password" xml:space="preserve"><value>كلمة المرور</value></data>
   <data name="Admin.SignOut" xml:space="preserve"><value>تسجيل الخروج</value></data>
+  <data name="Admin.BackToSite" xml:space="preserve"><value>العودة إلى الموقع</value></data>
   <data name="Admin.Done.saved" xml:space="preserve"><value>تم حفظ الإعدادات.</value></data>
   <data name="Admin.Done.cache" xml:space="preserve"><value>تم مسح ذاكرة التخزين المؤقت. ستقرأ الصفحات النسخ المخزّنة من جديد.</value></data>
   <data name="Admin.Done.cached-on" xml:space="preserve"><value>وضع البيانات المحفوظة فقط مفعّل. يعرض الموقع الآن البيانات المخزّنة دون أي طلبات مباشرة.</value></data>
