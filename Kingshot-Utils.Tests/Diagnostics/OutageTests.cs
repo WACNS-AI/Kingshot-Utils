@@ -64,6 +64,7 @@ public class OutageTests
 
         Assert.Equal(HttpStatusCode.InternalServerError, res.StatusCode);
         Assert.Contains("id=\"main\"", html);
+        Assert.Contains("class=\"k-topbar\"", html); // the v2 shell, built from the defaults while settings cannot be read
         Assert.Contains("data-status-page=\"error\"", html);
     }
 
@@ -94,6 +95,23 @@ public class OutageTests
             res.Headers.TryGetValues("X-Frame-Options", out var frame) && frame.Contains("DENY"),
             "security headers on the error page"
         );
+    }
+
+    [Fact]
+    public async Task A_signed_in_visitor_still_gets_the_branded_error_page_when_the_database_goes_down()
+    {
+        var clock = new FakeTimeProvider(DateTimeOffset.UtcNow);
+        var outage = new Outage();
+        using var f = TestSignInStartupFilter.UseTestSignIn(Site(outage, clock));
+        var session = await UserSession.SignedInAsync(
+            f,
+            Kingshot_Utils.Tests.Accounts.SignInFlowTests.Id("Google", "outage-user", name: "Outage")
+        );
+        TakeDatabaseDown(outage, clock);
+
+        var res = await session.GetAsync("/");
+
+        await AssertBrandedErrorPageAsync(res);
     }
 
     [Fact]

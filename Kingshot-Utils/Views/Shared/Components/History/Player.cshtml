@@ -4,28 +4,26 @@
 @{
     string D(DateOnly d) => d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 }
-<section class="kc-panel kc-stack" aria-labelledby="history-title" data-history="player">
-    <header class="kc-panel-head"><h2 id="history-title" class="kc-panel-title">@L["History.Title"]</h2></header>
-    <p class="kc-small">@L["History.Span", D(Model.From), D(Model.To)]</p>
-    <partial name="_HistoryChanges" model="(Model.Change7d, Model.Change30d)" />
-    <partial name="_Trend" model="Model.Power" />
+<section class="k-hist" data-history="player">
+    <p class="k-hist-span">@L["History.Span", D(Model.From), D(Model.To)]</p>
+    <partial name="~/Views/Shared/Components/History/_HistoryChart.cshtml" model='(Model.Power, Model.Change7d, Model.Change30d, "history-power")' />
     @if (Model.AllianceMoves.Count > 0)
     {
-        <h3 class="kc-sub-title">@L["History.AllianceMoves"]</h3>
-        <ul class="kc-rank-list">
+        <h3 class="k-hist-sub">@L["History.AllianceMoves"]</h3>
+        <ul class="k-hist-list">
             @foreach (var m in Model.AllianceMoves)
             {
-                <li data-move><span dir="ltr" class="kc-small">@D(m.Day)</span> <bdi dir="auto">[@m.From]</bdi> → <bdi dir="auto">[@m.To]</bdi></li>
+                <li data-move><span dir="ltr" class="k-hist-day">@D(m.Day)</span> <bdi dir="auto">[@m.From]</bdi> → <bdi dir="auto">[@m.To]</bdi></li>
             }
         </ul>
     }
     @if (Model.NameChanges.Count > 0)
     {
-        <h3 class="kc-sub-title">@L["History.NameChanges"]</h3>
-        <ul class="kc-rank-list">
+        <h3 class="k-hist-sub">@L["History.NameChanges"]</h3>
+        <ul class="k-hist-list">
             @foreach (var m in Model.NameChanges)
             {
-                <li data-rename><span dir="ltr" class="kc-small">@D(m.Day)</span> @Html.GameName(m.From) → @Html.GameName(m.To)</li>
+                <li data-rename><span dir="ltr" class="k-hist-day">@D(m.Day)</span> @Html.GameName(m.From) → @Html.GameName(m.To)</li>
             }
         </ul>
     }

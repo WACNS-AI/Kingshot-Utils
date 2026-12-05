@@ -41,8 +41,8 @@
 </k-card>
 
 <h2 id="kingdoms-title" class="k-kingdom-section">@L["Kingdoms.ListTitle"]</h2>
-<partial name="_DataStatus" model="data.DataStatus" />
-<partial name="_ApiProblem" model="data.Status" view-data="@FetchingViewData.For(ViewData, data.FetchingKey)" />
+<partial name="K/_DataStatus" model="data.DataStatus" />
+<partial name="K/_ApiProblem" model="data.Status" view-data="@FetchingViewData.For(ViewData, data.FetchingKey)" />
 
 @if (list is not null)
 {
@@ -52,7 +52,7 @@
     }
     else
     {
-        <ul class="k-list" aria-labelledby="kingdoms-title">
+        <ul class="k-kingdom-list" aria-labelledby="kingdoms-title">
             @foreach (var k in list.Items)
             {
                 var kid = k.Kid.ToString(inv);
@@ -64,7 +64,7 @@
                     $"{L["Players.PowerRank"]} {RankText(k.PowerRank)}",
                 }.Where(part => part is not null));
                 <li data-kingdom-row="@kid">
-                    <partial name="K/_Row" model='new KRowVm("/kingdoms/" + kid, new KAvatarVm(k.BannerUrl, "K", 44), L["Players.KingdomLink", kid].Value, meta, Count(k.Power), "kingdom-" + kid)' />
+                    <partial name="K/_Row" model='new KRowVm("/kingdoms/" + kid, new KAvatarVm(k.BannerUrl, kid, 44), L["Players.KingdomLink", kid].Value, meta, Count(k.Power), "kingdom-" + kid)' />
                 </li>
             }
         </ul>

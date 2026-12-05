@@ -15,9 +15,8 @@
 
     // Header actions: back to the kingdom. The capture time is the page's freshness line.
     Func<object?, IHtmlContent> back = @<k-button kind="glass" size="sm" href="/kingdoms/@kid">@L["Kingdoms.BackToKingdom", kid]</k-button>;
-    string? captured = b?.CapturedAt is { } at
-        ? $"{L["Kingdoms.CapturedAt"]} {at.UtcDateTime.ToString("yyyy-MM-dd HH:mm", inv)} UTC"
-        : null;
+    Func<object?, IHtmlContent> capturedLine =
+        @<text>@L["Kingdoms.CapturedAt"] <time datetime="@b!.CapturedAt!.Value.UtcDateTime.ToString("O", inv)" data-local="both">@b!.CapturedAt!.Value.UtcDateTime.ToString("yyyy-MM-dd HH:mm", inv) UTC</time></text>;
 
     // The wool colour of an alliance as one of the six series tokens.
     string Swatch(int index) => $"--ally: var(--k-series-{(Math.Max(index, 1) - 1) % 6 + 1})";
@@ -29,8 +28,8 @@
     }
 }
 
-<partial name="K/_PageHeader" model='new KPageHeaderVm(boardName, null, captured, back(null))' />
-<partial name="_DataStatus" model="data.DataStatus" />
+<partial name="K/_PageHeader" model='new KPageHeaderVm(boardName, null, null, back(null), null, b?.CapturedAt is null ? null : capturedLine(null))' />
+<partial name="K/_DataStatus" model="data.DataStatus" />
 
 <k-card kind="glass" class="k-kingdom-lookup">
     <form class="k-kingdom-lookup__form" method="get" action="/kingdoms/@kid/boards">
@@ -46,7 +45,7 @@
     </form>
 </k-card>
 
-<partial name="_ApiProblem" model="data.Status" view-data="@FetchingViewData.For(ViewData, data.FetchingKey)" />
+<partial name="K/_ApiProblem" model="data.Status" view-data="@FetchingViewData.For(ViewData, data.FetchingKey)" />
 
 @if (b is not null && Model.Rows is { } rows)
 {
@@ -84,7 +83,7 @@
                             <td>
                                 @if (r.Tag is { } tag)
                                 {
-                                    <a class="k-board-name" href="/alliances/@r.Kid.ToString(inv)/@Uri.EscapeDataString(tag)" data-vt="alliance-@r.Kid.ToString(inv)-@tag">
+                                    <a class="k-board-name" href="/alliances/@r.Kid.ToString(inv)/@Uri.EscapeDataString(tag)">
                                         <span class="k-ally-swatch" data-ally-swatch style="@Swatch(r.ColourIndex)" aria-hidden="true"></span>
                                         <bdi dir="auto">[@tag]</bdi>
                                     </a>
@@ -115,7 +114,7 @@
                                 }
                                 else if (r.GovernorId is { } gid)
                                 {
-                                    <a class="k-board-name" href="/players/@gid" data-vt="player-@gid">@Html.GameName(r.Name ?? gid)</a>
+                                    <a class="k-board-name" href="/players/@gid">@Html.GameName(r.Name ?? gid)</a>
                                 }
                                 else
                                 {

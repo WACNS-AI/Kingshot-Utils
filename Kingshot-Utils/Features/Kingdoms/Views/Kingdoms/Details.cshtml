@@ -24,7 +24,7 @@
 @if (k is null)
 {
     <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Players.KingdomLink", kid].Value)' />
-    <partial name="_ApiProblem" model="data.Status" view-data="@FetchingViewData.For(ViewData, data.FetchingKey)" />
+    <partial name="K/_ApiProblem" model="data.Status" view-data="@FetchingViewData.For(ViewData, data.FetchingKey)" />
     <p><a href="/kingdoms">@L["Kingdoms.TryAnother"]</a></p>
     return;
 }
@@ -44,7 +44,7 @@
     var na = L["NotAvailable"].Value;
     string Count(long? n) => n is { } v ? Html.CompactPlain(v) : na;
     string RankText(int? r) => r is > 0 ? "#" + r.Value.ToString(CultureInfo.InvariantCulture) : na;
-    var copy = await Html.PartialAsync("_CopyButton", kid);
+    var copy = await Html.PartialAsync("K/_CopyButton", kid);
 }
 
 <k-card kind="hero" class="k-kingdom-hero" aria-labelledby="kingdom-title">
@@ -53,9 +53,9 @@
         {
             <partial name="_ProfileImage" model="@((k.BannerUrl, "k-kingdom-banner", Model.FullImageAllowed))" />
         }
-        <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Players.KingdomLink", kid].Value, string.IsNullOrWhiteSpace(k.Name) ? null : k.Name, null, copy)' />
+        <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Players.KingdomLink", kid].Value, string.IsNullOrWhiteSpace(k.Name) ? null : k.Name, null, copy, "kingdom-title")' />
     </div>
-    <partial name="_DataStatus" model="data.DataStatus" />
+    <partial name="K/_DataStatus" model="data.DataStatus" />
 
     <div class="k-kingdom-stats" role="group" aria-label="@L["Kingdoms.Stats"]">
         <div data-stat="power"><partial name="K/_Stat" model='new KStatVm(L["Players.Power"].Value, Count(k.Power), null, 0, null)' /></div>
@@ -69,7 +69,7 @@
 {
     <section class="k-kingdom-block" aria-labelledby="concentration-title" data-block="concentration-fetching">
         <h2 id="concentration-title" class="k-kingdom-section">@L["Kingdoms.Concentration"]</h2>
-        <partial name="_ApiProblem" model="MightPulseStatus.Pending" view-data="@FetchingViewData.For(ViewData, concentrationFetching.Key)" />
+        <partial name="K/_ApiProblem" model="MightPulseStatus.Pending" view-data="@FetchingViewData.For(ViewData, concentrationFetching.Key)" />
     </section>
 }
 else if (k.Concentration is { } c)
@@ -129,7 +129,7 @@ else if (k.Concentration is { } c)
 
 @{
     Func<object?, IHtmlContent> facts =
-        @<dl class="k-facts">
+        @<dl class="k-kingdom-facts">
             @foreach (var (label, cell) in new (string, Microsoft.AspNetCore.Html.IHtmlContent)[]
                       {
                           ("Kingdoms.GovPower", Html.CompactNumber(k.GovPower)),

@@ -25,7 +25,7 @@
     color: var(--k-text-2);
   }
 
-  .k-list {
+  .k-kingdom-list {
     display: grid;
     gap: var(--k-space-1);
     margin: 0;
@@ -82,6 +82,10 @@
     background: linear-gradient(90deg, var(--k-accent), var(--k-accent-2));
   }
 
+  [dir="rtl"] .k-meter-bar {
+    background: linear-gradient(270deg, var(--k-accent), var(--k-accent-2));
+  }
+
   .k-meter-value {
     text-align: end;
     font-weight: 600;
@@ -122,19 +126,19 @@
     color: var(--k-text-2);
   }
 
-  .k-facts {
+  .k-kingdom-facts {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
     gap: var(--k-space-3) var(--k-space-5);
     margin: 0;
   }
 
-  .k-facts dt {
+  .k-kingdom-facts dt {
     color: var(--k-text-2);
     font-size: var(--k-text-sm);
   }
 
-  .k-facts dd {
+  .k-kingdom-facts dd {
     margin: 0;
     font-weight: 600;
   }

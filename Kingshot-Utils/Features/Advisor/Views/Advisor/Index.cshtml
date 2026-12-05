@@ -4,18 +4,18 @@
 @model Kingshot_Utils.Features.Advisor.AdvisorPage
 @{
     ViewData["Title"] = L["Advisor.Title"].Value;
-    Func<object?, IHtmlContent> sections =
-        @<nav class="kc-advisor-jump" aria-label="@L["Advisor.Sections"]">
-            <a href="#plan">@L["Advisor.Nav.Plan"]</a>
-            <a href="#events">@L["Advisor.Nav.Events"]</a>
-            <a href="#account">@L["Advisor.Nav.Account"]</a>
+    Func<object?, IHtmlContent> jump =
+        @<nav class="adv-jump" aria-label="@L["Advisor.Sections"]">
+            <k-button kind="plain" size="sm" href="#plan">@L["Advisor.Nav.Plan"]</k-button>
+            <k-button kind="plain" size="sm" href="#events">@L["Advisor.Nav.Events"]</k-button>
+            <k-button kind="plain" size="sm" href="#account">@L["Advisor.Nav.Account"]</k-button>
         </nav>;
 }
 
-<partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Advisor.Title"].Value) { Lede = L["Advisor.Lede"].Value, Below = sections(null) }' />
+<partial name="K/_PageHeader" model='new KPageHeaderVm(L["Advisor.Title"].Value, L["Advisor.Lede"].Value, L["Advisor.Fresh"].Value, jump(null))' />
 
-<div class="kc-advisor">
-    <div class="kc-advisor-results">
+<div class="adv">
+    <div class="adv-results">
         <partial name="_Plan" model="Model" />
         <partial name="_Events" model="Model" />
     </div>
