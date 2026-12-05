@@ -131,7 +131,7 @@ public class StyleGuideTests
     public async Task The_switcher_marks_the_shown_theme_and_the_page_header_leads()
     {
         var all = await GetAsync("/admin/style?theme=all");
-        Assert.Contains("<header class=\"k-page-header\">", all);
+        Assert.Contains("<header class=\"k-page-header k-page-header--tuck\">", all);
         Assert.Matches("class=\"k-chip is-active\" href=\"\\?theme=all\" aria-current=\"true\"", all);
 
         var jade = await GetAsync("/admin/style?theme=jade");

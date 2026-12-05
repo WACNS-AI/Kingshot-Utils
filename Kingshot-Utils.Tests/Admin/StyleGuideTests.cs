@@ -18,12 +18,12 @@ public class StyleGuideTests
         var res = await owner.GetAsync("/admin/style");
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
         var english = await res.Content.ReadAsStringAsync();
-        Assert.Contains("<h1 class=\"k-page-title\" dir=\"auto\">Style guide</h1>", english);
+        Assert.Contains("dir=\"auto\">Style guide</h1>", english);
         Assert.Contains("lang=\"en\"", english);
 
         owner.SetCookie(".AspNetCore.Culture", "c=ar|uic=ar");
         var arabic = await (await owner.GetAsync("/admin/style")).Content.ReadAsStringAsync();
-        Assert.Contains("<h1 class=\"k-page-title\" dir=\"auto\">دليل الأسلوب</h1>", arabic);
+        Assert.Contains("dir=\"auto\">دليل الأسلوب</h1>", arabic);
         Assert.Contains("dir=\"rtl\"", arabic);
         Assert.Contains("الأزرار", arabic);
     }

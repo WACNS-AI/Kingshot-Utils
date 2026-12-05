@@ -398,12 +398,6 @@ summary.kc-btn::-webkit-details-marker {
   --kc-cat-edge: var(--ks-cat-crimson-edge);
 }
 
-.kc-tile-icon--violet {
-  --kc-cat-top: var(--ks-cat-violet-top);
-  --kc-cat-bottom: var(--ks-cat-violet-bottom);
-  --kc-cat-edge: var(--ks-cat-violet-edge);
-}
-
 .kc-tile-icon--teal {
   --kc-cat-top: var(--ks-cat-teal-top);
   --kc-cat-bottom: var(--ks-cat-teal-bottom);
