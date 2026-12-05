@@ -3,7 +3,7 @@
 // Usage: node render.cjs <repoRoot> <wordmarkFontFiles> [wordmarkFamily]
 // The share-card wordmark font is static TTF/OTF files (comma-separated, one per weight; the rasteriser reads no woff2 or variable axes); to change face, pass the files and family name,
 // and set font-family in og-default.svg to match. Default family: Inter.
-// img/brand (the old identity) is frozen until Wave 4: this script only writes img/k.
+// This script writes img/k (the old img/brand is gone).
 const fs = require('fs');
 const path = require('path');
 const { Resvg } = require('@resvg/resvg-js');

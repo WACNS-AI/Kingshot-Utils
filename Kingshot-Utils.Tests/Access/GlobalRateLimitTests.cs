@@ -99,7 +99,7 @@ public class GlobalRateLimitTests
         var client = f.CreateClient();
 
         for (var i = 0; i < 200; i++)
-            Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/css/site.css")).StatusCode);
+            Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/css/app.css")).StatusCode);
     }
 
     [Fact]

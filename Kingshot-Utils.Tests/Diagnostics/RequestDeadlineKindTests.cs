@@ -67,7 +67,7 @@ public class RequestDeadlineKindTests
         var assets = f
             .Services.GetRequiredService<EndpointDataSource>()
             .Endpoints.OfType<RouteEndpoint>()
-            .Where(e => e.RoutePattern.RawText is { } text && text.StartsWith("css/site.css", StringComparison.Ordinal))
+            .Where(e => e.RoutePattern.RawText is { } text && text.StartsWith("css/app.css", StringComparison.Ordinal))
             .ToList();
 
         Assert.NotEmpty(assets);

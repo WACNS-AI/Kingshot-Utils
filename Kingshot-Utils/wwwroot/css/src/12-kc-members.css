@@ -1,7 +1,0 @@
-@layer pages {
-/* The owner's members and access pages (users, claims, plans, access, providers, removals): only what is particular to them.
-   The stack, lede, actions, facts, form grid, inline form and item cards are components (04-components.css). */
-
-/* Several kc-confirm and form buttons in a table cell stay on one row when they fit. */
-
-}

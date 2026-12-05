@@ -1,4 +1,4 @@
-// Builds the stylesheets from wwwroot/css/src. Not part of the app (the csproj removes Build/** from Compile). Compiled twice: by MSBuild (RoslynCodeTaskFactory, see
+// Builds the stylesheets from wwwroot/css/v2. Not part of the app (the csproj removes Build/** from Compile). Compiled twice: by MSBuild (RoslynCodeTaskFactory, see
 // Kingshot-Utils.csproj) as the BuildSiteCss task, and by the test project (with SITE_CSS_NO_TASK) so the tests check
 // the committed files against the same code that wrote them.
 using System;
@@ -11,16 +11,7 @@ public static class SiteCss
     public const string Header =
         "/* GENERATED FILE: do not edit. Built from wwwroot/css/src (file order in _order.txt): edit the sources, then build. */\n\n";
 
-    /// <summary>The readable stylesheet: the header, then every source in _order.txt order, with LF line ends.</summary>
-    public static string Concat(string sourceDir)
-    {
-        var sb = new StringBuilder(Header);
-        foreach (var name in File.ReadAllLines(Path.Combine(sourceDir, "_order.txt")).Select(l => l.Trim()).Where(l => l.Length > 0))
-            sb.Append(File.ReadAllText(Path.Combine(sourceDir, name)).Replace("\r\n", "\n"));
-        return sb.ToString();
-    }
-
-    /// <summary>The same readable stylesheet from a folder: every *.css in it, in ordinal file-name order (no order file), same header, LF.</summary>
+    /// <summary>The readable stylesheet: the header, then every *.css in the folder in ordinal file-name order, LF line ends.</summary>
     public static string ConcatFolder(string dir)
     {
         var sb = new StringBuilder(Header);
@@ -97,12 +88,9 @@ public class BuildSiteCss : Microsoft.Build.Utilities.Task
     [Microsoft.Build.Framework.Required]
     public string MinifiedFile { get; set; }
 
-    /// <summary>True when SourceDir is a folder of NN-*.css files built with ConcatFolder instead of an _order.txt list.</summary>
-    public bool FromFolder { get; set; }
-
     public override bool Execute()
     {
-        var text = FromFolder ? SiteCss.ConcatFolder(SourceDir) : SiteCss.Concat(SourceDir);
+        var text = SiteCss.ConcatFolder(SourceDir);
         WriteIfChanged(OutputFile, text);
         WriteIfChanged(MinifiedFile, SiteCss.Minify(text));
         return true;

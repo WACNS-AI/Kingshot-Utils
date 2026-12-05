@@ -287,6 +287,10 @@
     letter-spacing: 0.06em;
   }
 
+  :lang(ar) .k-clock-zone {
+    letter-spacing: 0;
+  }
+
   .k-lang {
     display: flex;
     align-items: center;

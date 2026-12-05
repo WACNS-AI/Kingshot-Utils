@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 36" role="img" aria-label="Kingdom Command crest">
-  <!-- The crest on light grounds, and the same crest in the dark header (32 px tall). A dark shield with a gold edge bears a keep: crenellated tower and gate arch. No crown. -->
-  <path d="M16 2 L29 7 V17 C29 26 23 31 16 34 C9 31 3 26 3 17 V7 Z" fill="#1A1610" stroke="#E2B95B" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M10 27 V13 H12.4 V9.5 H15 V12.5 H17 V9.5 H19.6 V13 H22 V27 Z" fill="#E2B95B"/>
-  <rect x="15.4" y="15.5" width="1.2" height="3.5" fill="#1A1610"/>
-  <path d="M14 27 V23.4 C14 21.9 14.8 21 16 21 C17.2 21 18 21.9 18 23.4 V27 Z" fill="#1A1610"/>
-</svg>

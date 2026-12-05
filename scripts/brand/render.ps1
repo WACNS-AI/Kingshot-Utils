@@ -1,5 +1,5 @@
 # Rebuilds the Kingdom Command v2 brand rasters from their SVG sources.
-# NOTE: Kingshot-Utils/wwwroot/img/brand is FROZEN (old identity, kept until Wave 4, no longer regenerated). This writes img/k only.
+# This writes Kingshot-Utils/wwwroot/img/k (the old img/brand identity is gone).
 #
 # Sources (edit these, then run this script):
 #   Kingshot-Utils/wwwroot/img/k/mark.svg, mark-on-dark.svg, favicon.svg  (crest)

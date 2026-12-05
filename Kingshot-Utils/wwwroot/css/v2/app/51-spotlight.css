@@ -42,7 +42,7 @@
     border: 1px solid var(--k-line-strong);
     border-radius: var(--k-radius-sm);
     color: var(--k-text-2);
-    font-family: var(--k-font-mono);
+    font-family: var(--k-font-mono); /* Latin code */
     font-size: var(--k-text-xs);
   }
 

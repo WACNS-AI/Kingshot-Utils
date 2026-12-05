@@ -26,7 +26,7 @@ public class HeadersAndPreviewsTests
 
     [Theory]
     [InlineData("/privacy")]
-    [InlineData("/css/site.css")]
+    [InlineData("/css/app.css")]
     [InlineData("/no-such-page")]
     public async Task Every_response_carries_the_security_headers(string url)
     {
@@ -116,7 +116,7 @@ public class HeadersAndPreviewsTests
 
         var html = await (await Client(f).GetAsync("/players")).Content.ReadAsStringAsync();
         var local = Regex
-            .Matches(html, "(?:src|href)=\"(/(?:css|js|img/brand|fonts|favicon)[^\"]*)\"")
+            .Matches(html, "(?:src|href)=\"(/(?:css|js|img/k|fonts|favicon)[^\"]*)\"")
             .Select(m => m.Groups[1].Value)
             .ToList();
 

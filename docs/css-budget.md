@@ -1,16 +1,13 @@
 # Stylesheet budget
 
-`Kingshot-Utils/wwwroot/css/site.css` is built from `wwwroot/css/src/*.css` (order in `_order.txt`) by the `BuildSiteCss` MSBuild target, whose code is `Kingshot-Utils/Build/SiteCss.cs`. The same step writes `site.min.css`, the same rules without comments or spare whitespace, and that is the file the layout serves. `site.css` stays readable because the tests read it.
+`Kingshot-Utils/wwwroot/css/app.css` (public pages) and `admin.css` (admin) are built from `wwwroot/css/v2/app/*.css` and `wwwroot/css/v2/admin/*.css`, joined in file-name order, by the `BuildSiteCss` MSBuild target, whose code is `Kingshot-Utils/Build/SiteCss.cs`. The same step writes `app.min.css` and `admin.min.css`, the same rules without comments or spare whitespace, and those are the files the layouts serve. The readable files stay because the tests read them. Never edit the built files by hand: edit a source, then build.
 
-`BudgetTests.RecordedStylesheetBytes` is a ratchet on `site.min.css`: the file may not grow past it. Lower the number whenever the file shrinks.
+`BudgetTests.RecordedStylesheetBytes` is a ratchet on `app.min.css`: the file may not grow past it (plus a 2 KB slack). Lower the number whenever the file shrinks.
 
 ## Where it stands
 
-| | site.css (readable) | site.min.css (served) | served, Brotli |
-|---|---|---|---|
-| Stage 4 end | 193,888 bytes | none | about 34 KB |
-| Minified build | 193,888 bytes | 132,907 bytes | smaller still |
+| | app.css (readable) | app.min.css (served) |
+|---|---|---|
+| v2.0 (old site.css retired) | see the file | about 117 KB |
 
-## Follow-ups
-
-The stage 3 spec (section 6.3.1) set a 70 KB budget. Comment stripping and minifying are done. The rest of the way is fewer page-specific rules: the pages layer in `20-*.css` still carries rules that the components in `04-components.css` and `11-kc-components.css` should own. That work is folded into the v2.0 redesign, which builds components first and holds the 70 KB budget from the start.
+The old `site.css` build (`wwwroot/css/src`, `_order.txt`) is gone.

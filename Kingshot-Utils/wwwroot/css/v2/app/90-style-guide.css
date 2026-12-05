@@ -51,6 +51,11 @@
     text-transform: uppercase;
   }
 
+  :lang(ar) .k-sg-title {
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
   .k-sg-note {
     color: var(--k-text-2);
     font-size: var(--k-text-sm);
