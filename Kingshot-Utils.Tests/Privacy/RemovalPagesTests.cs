@@ -149,7 +149,9 @@ public class RemovalPagesTests
         var res = await f.CreateClient().GetAsync("/players/" + Uid);
 
         Assert.Equal(HttpStatusCode.Gone, res.StatusCode);
-        Assert.Contains("data-player-removed", await res.Content.ReadAsStringAsync());
+        var removedHtml = await res.Content.ReadAsStringAsync();
+        Assert.Contains("data-player-removed", removedHtml);
+        Assert.Contains("class=\"k-topbar\"", removedHtml);
         Assert.Equal(0, fake.TotalCalls);
     }
 

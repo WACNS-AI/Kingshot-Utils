@@ -269,51 +269,6 @@
   font-family: var(--ks-font-mono);
 }
 
-/* Status, error and gate pages */
-.kc7-status {
-  display: grid;
-  gap: var(--ks-space-4);
-  justify-items: center;
-  max-inline-size: 34rem;
-  margin-inline: auto;
-  text-align: center;
-}
-
-.kc7-status-code {
-  margin: 0;
-  font-family: var(--ks-font-mono);
-  font-size: clamp(4rem, 18vw, 7rem);
-  font-weight: 700;
-  line-height: 1;
-  color: var(--ks-gold-bright);
-  direction: ltr;
-}
-
-/* The page header of a status page reads centred like the rest of the card, the big code above the title. */
-.kc7-status > .kc-page-head {
-  justify-items: center;
-  inline-size: 100%;
-  margin-block-end: 0;
-  text-align: center;
-}
-
-.kc7-status .kc-page-above {
-  flex-direction: column;
-  justify-content: center;
-}
-
-.kc7-status .kc-page-lede {
-  margin-inline: auto;
-}
-
-.kc7-status-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--ks-space-2);
-  margin: 0;
-}
-
 /* History, Bear Hunt and sign-up lists: a plain list with a little air between lines, and ranking boxes in a grid */
 .kc-rank-list {
   display: grid;

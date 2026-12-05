@@ -23,6 +23,9 @@ public static class PageModules
     /// <summary>The v2 shell's bottom sheet (js/k/sheet.js). A name starting with <c>k/</c> is a v2 module outside js/features/.</summary>
     public const string KSheet = "k/sheet";
 
+    /// <summary>The v2 count-up and line-draw reveal (js/k/reveal.js), for pages with <c>data-reveal</c> markup.</summary>
+    public const string KReveal = "k/reveal";
+
     private const string KPrefix = "k/";
 
     private const string ItemsKey = "ks-page-modules";

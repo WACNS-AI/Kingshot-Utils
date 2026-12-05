@@ -60,39 +60,6 @@
     color: var(--k-accent-2);
   }
 
-  /* 429 and 503 pages: temporary minimal centred card until they take the error-page classes of task 2.14. */
-  .k-sp-status {
-    display: grid;
-    justify-items: center;
-    gap: var(--k-space-4);
-    text-align: center;
-  }
-
-  .k-sp-status .k-page-header,
-  .k-sp-status .k-page-header-text {
-    justify-content: center;
-    justify-items: center;
-    margin-block-end: 0;
-  }
-
-  .k-sp-status-code {
-    font-size: var(--k-text-4xl);
-    font-weight: 800;
-    direction: ltr;
-  }
-
-  .k-sp-status-actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: var(--k-space-2);
-  }
-
-  .k-sp-status-reload {
-    color: var(--k-text-2);
-    font-size: var(--k-text-sm);
-  }
-
   /* The gate: a lock chip over the notice text and its one action. */
   .k-gate-chip {
     margin-block-end: var(--k-space-3);

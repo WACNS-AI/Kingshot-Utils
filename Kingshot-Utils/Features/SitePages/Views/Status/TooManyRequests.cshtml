@@ -9,9 +9,9 @@
     <meta name="retry-after" content="@retry.ToString(CultureInfo.InvariantCulture)" />
 }
 
-<k-card kind="hero" class="k-sp-status" data-status-page="429">
-    <p class="k-sp-status-code k-num" aria-hidden="true">429</p>
+<section class="k-status" data-status-page="429">
+    <p class="k-status__code" aria-hidden="true">429</p>
     <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Status.TooMany.Title"].Value)' />
     <div data-problem="@MightPulseStatus.QuotaExhausted"><partial name="K/_Notice" model='new KNoticeVm("warn", L["Problem.QuotaExhausted"].Value, null)' /></div>
-    <p class="k-sp-status-reload">@L["Status.TooMany.Reload"]</p>
-</k-card>
+    <p class="k-status__ref">@L["Status.TooMany.Reload"]</p>
+</section>
