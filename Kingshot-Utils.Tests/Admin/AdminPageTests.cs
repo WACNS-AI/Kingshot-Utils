@@ -639,7 +639,7 @@ public class AdminPageTests
         var html = await res.Content.ReadAsStringAsync();
 
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
-        Assert.Contains("class=\"k-adm-stack\"", html);
+        Assert.Matches("<a[^>]*data-admin-nav=\"overview\"[^>]*aria-current=\"page\"", html);
         Assert.Contains("data-admin-cat=\"overview\"", html);
     }
 

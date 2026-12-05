@@ -65,10 +65,6 @@
   animation-name: ks-stitch-in-rtl;
 }
 
-.fill--high .fill-bar { background: var(--ks-ember); }
-
-.fill--full .fill-bar { background: var(--ks-enemy); }
-
 .fill-caption {
   display: flex;
   flex-wrap: wrap;
@@ -475,55 +471,4 @@ a.chip::after {
   font-variant-numeric: tabular-nums;
 }
 
-.traffic-table-view {
-  margin-block-start: 10px;
-}
-
-.traffic-table-view summary {
-  color: var(--ks-text-mute);
-  font-size: var(--ks-text-xs);
-  cursor: pointer;
-}
-
-.rank-rows {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.rank-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 2px 10px;
-  font-size: var(--ks-text-xs);
-}
-
-.rank-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.rank-figure {
-  color: var(--ks-text);
-  font-variant-numeric: tabular-nums;
-}
-
-.rank-track {
-  grid-column: 1 / -1;
-  display: block;
-  block-size: 6px;
-  border-radius: 3px;
-  background: var(--ks-line);
-}
-
-.rank-bar {
-  display: block;
-  block-size: 100%;
-  min-inline-size: 2px;
-  border-radius: 3px;
-  background: var(--ks-gold);
-}
 }

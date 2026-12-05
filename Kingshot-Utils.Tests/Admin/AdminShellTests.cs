@@ -42,9 +42,6 @@ public class AdminShellTests : IClassFixture<AdminShellFixture>
         return html[start..(end + close.Length)];
     }
 
-    private static string Rail(string html) => Between(html, "<nav class=\"admin-rail\"", "</nav>");
-
-    private static string Header(string html) => Between(html, "<header class=\"admin-top\">", "</header>");
 
     [Theory]
     [MemberData(nameof(OwnerPages))]
@@ -103,14 +100,12 @@ public class AdminShellTests : IClassFixture<AdminShellFixture>
         var owner = await AdminSession.SignedInAsync(_fixture.Factory);
 
         var html = await (await owner.GetAsync("/admin/usage")).Content.ReadAsStringAsync();
-        var rail = Rail(html);
+        var side = Between(html, "<aside class=\"k-adm-side\">", "</aside>");
 
-        Assert.Contains("data-admin-cat=\"datasources\" aria-current=true", rail);
-        Assert.Contains("href=\"/admin/usage\" aria-current=page", rail);
-        // The members category shows only its own link (which points at its first page) in the rail, not its other pages.
-        Assert.Single(Regex.Matches(rail, "href=\"/admin/users\""));
-        Assert.DoesNotContain("href=\"/admin/claims\"", rail);
-        Assert.DoesNotContain("href=\"/admin/plans\"", rail);
+        // The current area is open and names its page; the members area is closed, so its other pages are not in the way.
+        Assert.Matches("data-admin-cat=\"datasources\"[^>]* open", side);
+        Assert.Matches("href=\"/admin/usage\"[^>]*aria-current=\"page\"", side);
+        Assert.DoesNotMatch("data-admin-cat=\"members\"[^>]* open", side);
     }
 
     [Fact]
@@ -142,7 +137,7 @@ public class AdminShellTests : IClassFixture<AdminShellFixture>
         var owner = await AdminSession.SignedInAsync(_fixture.Factory);
 
         var html = await (await owner.GetAsync("/admin/usage")).Content.ReadAsStringAsync();
-        var header = Header(html);
+        var header = Between(html, "<header class=\"k-adm-top\">", "</header>");
 
         Assert.Single(Regex.Matches(html, "action=\"/admin/logout\""));
         Assert.Single(Regex.Matches(header, "action=\"/admin/logout\""));

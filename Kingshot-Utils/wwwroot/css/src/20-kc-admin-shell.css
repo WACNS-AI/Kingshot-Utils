@@ -45,30 +45,6 @@
   min-inline-size: 0;
 }
 
-/* A foldable group of settings inside a card. Closed groups say what they hold. */
-.admin-fold > summary {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-block-size: 52px;
-  padding-block: 8px;
-  list-style: none;
-  cursor: pointer;
-}
-
-.admin-fold > summary::-webkit-details-marker {
-  display: none;
-}
-
-.admin-fold > summary:focus-visible {
-  outline: 2px solid var(--ks-focus);
-  outline-offset: 2px;
-}
-
-.admin-fold[open] > summary .summary-chevron {
-  transform: rotate(90deg);
-}
-
 /* Shell placement: one column below 992px; a rail beside the page from 992px. */
 .admin {
   display: block;
@@ -310,18 +286,6 @@
 .admin-status-chip--warn { --status-tone: var(--ks-ember); }
 .admin-status-chip--bad { --status-tone: var(--ks-enemy-text); }
 .admin-status-chip--info { --status-tone: var(--ks-info); }
-
-/* Owner folds: a panel of their own; inside a card they go back to hairline rows. */
-.admin-fold {
-  padding: 0;
-  border: 1px solid var(--ks-line);
-  border-radius: var(--ks-radius);
-  background: var(--ks-panel);
-}
-
-.admin-fold > summary {
-  padding-inline: 14px;
-}
 
 /* Action bar: the page's save and cancel, kept in reach. Above the phone tab bar; 12px from the edge once the tab bar is hidden (1024px). */
 .admin-actionbar {

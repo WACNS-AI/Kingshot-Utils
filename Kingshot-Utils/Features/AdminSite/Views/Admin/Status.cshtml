@@ -16,8 +16,6 @@
     PageModules.Use(Context, PageModules.Refresh);
 
     string N(int n) => n.ToString("N0", NumberHtmlExtensions.DisplayFormat());
-    string Iso(DateTimeOffset d) => d.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
-    string Plain(DateTimeOffset d) => d.UtcDateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) + " UTC";
 
     // Daily and per-minute capacity of the first key, drawn as fill against the hard limit (the usage endpoint).
     // The per-key picture (last seen quota, breaker, blocks) is the key health list below.
@@ -41,30 +39,7 @@
             <k-button kind="plain" size="sm" href="/admin/keys">@L["Admin.Status.KeysMoved"]</k-button>
         </div>
 
-        @* The last usage check and the button that starts another. Rendering never waits for the provider. *@
-        <div class="k-data-status" data-usage-check>
-            @if (check.Last is { } last)
-            {
-                <span class="k-data-status__last" data-usage-checked>@L["Admin.Usage.CheckedAt"]: <time datetime="@Iso(last.CheckedUtc)" data-local>@Plain(last.CheckedUtc)</time></span>
-            }
-            else
-            {
-                <span class="k-data-status__last" data-usage-never>@L["Admin.Usage.NeverChecked"]</span>
-            }
-            @if (check.Checking)
-            {
-                <span class="k-data-status__result" role="status" data-usage-checking>@L["Admin.Usage.Checking"]</span>
-            }
-            else if (check.FailedUtc is { } failed)
-            {
-                <span class="k-data-status__limit" role="alert" data-usage-failed>@L["Admin.Usage.CheckFailed"] <time datetime="@Iso(failed)" data-local>@Plain(failed)</time></span>
-            }
-            <form method="post" action="/admin/usage/check" class="data-status-form k-data-status__form">
-                @Html.AntiForgeryToken()
-                <input type="hidden" name="returnUrl" value="/admin/status" />
-                <k-button type="submit" kind="glass" size="sm" disabled="@check.Checking">@L["Admin.Usage.CheckNow"]</k-button>
-            </form>
-        </div>
+        <partial name="K/_AdminUsageCheck" model='(check, "/admin/usage/check", "/admin/status")' />
 
         <dl class="k-adm-facts">
             <dt>@L["Admin.Status.KeyTier"]</dt>
@@ -123,48 +98,7 @@
             <ul class="k-adm-list">
                 @foreach (var h in Model.KeyPage!.Items)
                 {
-                    var latest = h.Latest;
-                    Func<object?, IHtmlContent> body =
-                        @<div class="k-adm-stack" data-key-health="@h.KeyId">
-                            <p>
-                                <span class="k-badge @(h.BreakerOpen ? "k-badge--loss" : "k-badge--win")" data-breaker="@(h.BreakerOpen ? "open" : "closed")">@L[h.BreakerOpen ? "Admin.Keys.Health.BreakerOpen" : "Admin.Keys.Health.BreakerClosed"]</span>
-                            </p>
-                            @if (h.BlockedUntil is { } until)
-                            {
-                                <p class="k-adm-mute" data-blocked-until="@until.UtcDateTime.ToString("O", CultureInfo.InvariantCulture)">@L["Admin.Keys.Health.BlockedUntil", until.UtcDateTime.ToString("HH:mm:ss", CultureInfo.InvariantCulture)]</p>
-                            }
-                            @if (latest?.RemainingDay is not null || latest?.RemainingMinute is not null)
-                            {
-                                <dl class="k-adm-facts">
-                                    @if (latest?.RemainingDay is { } remainingDay)
-                                    {
-                                        <dt>@L["Admin.Keys.Health.RemainingDay"]</dt>
-                                        <dd>
-                                            <strong class="k-num" data-remaining-day="@remainingDay">@N(remainingDay)</strong>
-                                            @if (latest.LimitDay is { } limitDay)
-                                            {
-                                                <span class="k-adm-mute">@L["Admin.Keys.Health.Of", N(limitDay)]</span>
-                                            }
-                                        </dd>
-                                    }
-                                    @if (latest?.RemainingMinute is { } remainingMinute)
-                                    {
-                                        <dt>@L["Admin.Keys.Health.RemainingMinute"]</dt>
-                                        <dd>
-                                            <strong class="k-num" data-remaining-minute="@remainingMinute">@N(remainingMinute)</strong>
-                                            @if (latest.LimitMinute is { } limitMinute)
-                                            {
-                                                <span class="k-adm-mute">@L["Admin.Keys.Health.Of", N(limitMinute)]</span>
-                                            }
-                                        </dd>
-                                    }
-                                </dl>
-                            }
-                            @if (latest is null)
-                            {
-                                <p class="k-adm-mute" data-quota-unknown>@L["Admin.Keys.Health.NotMeasured"]</p>
-                            }
-                        </div>;
+                    Func<object?, IHtmlContent> body = @<partial name="K/_AdminKeyHealth" model="h" />;
                     <li data-key-id="@h.KeyId">
                         <partial name="K/_Fold" model='new KFoldVm("status-key-" + h.KeyId, h.Label + " · kss_••••" + h.Last4, false, body(null), L[h.BreakerOpen ? "Admin.Keys.Breaker.Open" : "Admin.Keys.Breaker.Closed"].Value, null, 3)' />
                     </li>

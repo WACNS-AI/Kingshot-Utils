@@ -8,7 +8,6 @@
 05-shared.css
 11-kc-components.css
 12-kc-members.css
-12-kc-data.css
 20-kc-kvk.css
 20-kc-lists.css
 20-kc-admin-shell.css

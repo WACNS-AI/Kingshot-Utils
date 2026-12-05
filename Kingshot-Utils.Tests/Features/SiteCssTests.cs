@@ -425,15 +425,13 @@ public class SiteCssTests
     public void Fill_bars_are_not_pale_blue()
     {
         var css = SiteCss;
-        foreach (var selector in new[] { ".fill-bar", ".col-chart-bar", ".rank-bar" })
+        foreach (var selector in new[] { ".fill-bar", ".col-chart-bar" })
         {
             var body = RuleBody(css, selector);
             Assert.Contains("var(--ks-gold)", body);
             Assert.DoesNotContain("--ks-info", body);
             Assert.DoesNotContain("--ks-series-1", body);
         }
-        Assert.Contains("var(--ks-ember)", RuleBody(css, ".fill--high .fill-bar"));
-        Assert.Contains("var(--ks-enemy)", RuleBody(css, ".fill--full .fill-bar"));
     }
 
     [Fact]

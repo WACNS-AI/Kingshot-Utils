@@ -568,4 +568,13 @@
       margin-block-end: var(--k-space-3);
     }
   }
+
+  /* The site access choice is not live yet: every option is disabled, but the chosen one stays at full strength so it reads. */
+  .k-adm-access .k-seg-input:disabled + .k-seg-text {
+    opacity: 0.7;
+  }
+
+  .k-adm-access .k-seg-input:disabled:checked + .k-seg-text {
+    opacity: 1;
+  }
 }

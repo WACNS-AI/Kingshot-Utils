@@ -311,17 +311,13 @@
     </form>
 
     <k-card>
-        <fieldset class="k-adm-set k-adm-choices" disabled>
+        <fieldset class="k-adm-set k-adm-access" disabled>
             <legend>@L["Admin.Access.Title"]</legend>
-            <div class="k-check"><input class="k-check-input" type="radio" id="access-public" name="access" value="public" checked /><label class="k-check-label" for="access-public">@L["Admin.Access.Public"]</label></div>
-            <div class="k-adm-inline">
-                <div class="k-check"><input class="k-check-input" type="radio" id="access-alliance" name="access" value="alliance" /><label class="k-check-label" for="access-alliance">@L["Admin.Access.AllianceOnly"]</label></div>
-                <span class="k-badge k-badge--info">@L["Admin.ComingLater"]</span>
-            </div>
-            <div class="k-adm-inline">
-                <div class="k-check"><input class="k-check-input" type="radio" id="access-people" name="access" value="people" /><label class="k-check-label" for="access-people">@L["Admin.Access.SpecificPeople"]</label></div>
-                <span class="k-badge k-badge--info">@L["Admin.ComingLater"]</span>
-            </div>
+            <k-segmented name="access" label="@L["Admin.Access.Title"].Value">
+                <k-option value="public" checked="true" disabled="true">@L["Admin.Access.Public"]</k-option>
+                <k-option value="alliance" disabled="true">@L["Admin.Access.AllianceOnly"] <span class="k-badge k-badge--info">@L["Admin.ComingLater"]</span></k-option>
+                <k-option value="people" disabled="true">@L["Admin.Access.SpecificPeople"] <span class="k-badge k-badge--info">@L["Admin.ComingLater"]</span></k-option>
+            </k-segmented>
         </fieldset>
     </k-card>
 </div>

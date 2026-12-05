@@ -90,7 +90,7 @@
                                     <form method="post" action="/admin/users/@u.Id.ToString(inv)/ban">
                                         @Html.AntiForgeryToken()
                                         <input type="hidden" name="banned" value="false" />
-                                        <k-button type="submit" size="sm" class="k-danger">@L["Admin.Blocking.Unban"]</k-button>
+                                        <k-button type="submit" size="sm" kind="glass">@L["Admin.Blocking.Unban"]</k-button>
                                     </form>
                                 </k-confirm>
                             </div>
