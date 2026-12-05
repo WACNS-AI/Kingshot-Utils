@@ -190,8 +190,9 @@ public class AppShellTests
         var html = await ShellAsync(f);
 
         var modules = Regex.Matches(html, "<script type=\"module\" src=\"(/js/[^\"?]+)").Select(m => m.Groups[1].Value).ToList();
-        Assert.Equal("/js/k/core.js", modules[0]);
-        Assert.Contains("/js/k/sheet.js", modules);
+        // Optional layout hooks (K/_LayoutHook*) put their own modules before core.js; core still comes before the sheet.
+        var core = modules.IndexOf("/js/k/core.js");
+        Assert.True(core >= 0 && core < modules.IndexOf("/js/k/sheet.js"));
         Assert.DoesNotContain("/js/core.js", modules);
         Assert.Contains("<script src=\"/js/early.js?v=", html); // marks "js" before the first paint
     }
