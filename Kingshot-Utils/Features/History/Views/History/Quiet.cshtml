@@ -109,7 +109,7 @@ else if (!Model.HasRoster)
     </text>;
     <div data-quiet-group="@def.Id">
         <p class="k-hist-help">@L[def.HelpKey, days]</p>
-        <partial name="K/_Fold" model='new KFoldVm("quiet-" + def.Id, L[def.TitleKey].Value, g.Page is not null, rows(null), g.Total.ToString("N0", inv), def.Id)' />
+        <partial name="K/_Fold" model='new KFoldVm("quiet-" + def.Id, L[def.TitleKey].Value, g.Page is not null, rows(null), g.Total.ToString("N0", inv), def.Id, null, L["Quiet.Fold.LoadHint", g.Total.ToString(inv)].Value)' />
     </div>
 }
 }

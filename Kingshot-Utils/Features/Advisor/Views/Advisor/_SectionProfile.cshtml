@@ -6,97 +6,98 @@
     var filled = AdvisorFormView.Filled(a.AllianceTag, a.AllianceName, a.PreferredLanguage, a.GovernorOffice, a.GovernorSkins, a.Kills, a.TroopLosses, a.TroopPower, a.BuildingPower, a.ResearchPower, a.GovernorGearPower, a.HeroPower, a.Vip, a.TruegoldLevel, a.AllianceRank, a.PowerRank, a.KillsRank, a.TownCenterRank, a.MysticTrialsStage, a.MigrantScore, a.BattleVictories, a.BattleDefeats, a.AttackerVictories, a.AttackerDefeats, a.DefenderVictories, a.DefenderDefeats, a.SuccessfulScouts, a.MapX, a.MapY);
     var open = AdvisorFormView.HasError(ViewData.ModelState, "Account.AllianceTag", "Account.AllianceName", "Account.PreferredLanguage", "Account.GovernorOffice", "Account.GovernorSkins", "Account.Kills", "Account.TroopLosses", "Account.TroopPower", "Account.BuildingPower", "Account.ResearchPower", "Account.GovernorGearPower", "Account.HeroPower", "Account.Vip", "Account.TruegoldLevel", "Account.AllianceRank", "Account.PowerRank", "Account.KillsRank", "Account.TownCenterRank", "Account.MysticTrialsStage", "Account.MigrantScore", "Account.BattleVictories", "Account.BattleDefeats", "Account.AttackerVictories", "Account.AttackerDefeats", "Account.DefenderVictories", "Account.DefenderDefeats", "Account.SuccessfulScouts", "Account.MapX", "Account.MapY");
 }
-<details class="kc-panel kc-fold" id="advisor-profile" open="@open">
-    <partial name="Kc/_FoldHead" model='(L["Advisor.Section.Profile"].Value, (string?)L["Advisor.Fold.Filled", filled, 29].Value)' />
-    <div class="kc-fold-body kc-stack">
-        <div class="kc-form-grid">
-            <kc-field label="@L["Advisor.Field.AllianceTag"].Value">
+@{
+    Func<object?, IHtmlContent> body =
+        @<div class="adv-stack">
+        <div class="adv-grid">
+            <k-field label="@L["Advisor.Field.AllianceTag"].Value">
                 <input asp-for="Account.AllianceTag" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.AllianceName"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.AllianceName"].Value">
                 <input asp-for="Account.AllianceName" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.PreferredLanguage"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.PreferredLanguage"].Value">
                 <input asp-for="Account.PreferredLanguage" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.GovernorOffice"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.GovernorOffice"].Value">
                 <input asp-for="Account.GovernorOffice" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.GovernorSkins"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.GovernorSkins"].Value">
                 <input asp-for="Account.GovernorSkins" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.Kills"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.Kills"].Value">
                 <input asp-for="Account.Kills" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.TroopLosses"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.TroopLosses"].Value">
                 <input asp-for="Account.TroopLosses" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.TroopPower"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.TroopPower"].Value">
                 <input asp-for="Account.TroopPower" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.BuildingPower"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.BuildingPower"].Value">
                 <input asp-for="Account.BuildingPower" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.ResearchPower"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.ResearchPower"].Value">
                 <input asp-for="Account.ResearchPower" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.GovernorGearPower"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.GovernorGearPower"].Value">
                 <input asp-for="Account.GovernorGearPower" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.HeroPower"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.HeroPower"].Value">
                 <input asp-for="Account.HeroPower" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.Vip"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.Vip"].Value">
                 <input asp-for="Account.Vip" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.TruegoldLevel"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.TruegoldLevel"].Value">
                 <input asp-for="Account.TruegoldLevel" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.AllianceRank"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.AllianceRank"].Value">
                 <input asp-for="Account.AllianceRank" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.PowerRank"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.PowerRank"].Value">
                 <input asp-for="Account.PowerRank" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.KillsRank"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.KillsRank"].Value">
                 <input asp-for="Account.KillsRank" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.TownCenterRank"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.TownCenterRank"].Value">
                 <input asp-for="Account.TownCenterRank" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.MysticTrialsStage"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.MysticTrialsStage"].Value">
                 <input asp-for="Account.MysticTrialsStage" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.MigrantScore"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.MigrantScore"].Value">
                 <input asp-for="Account.MigrantScore" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.BattleVictories"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.BattleVictories"].Value">
                 <input asp-for="Account.BattleVictories" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.BattleDefeats"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.BattleDefeats"].Value">
                 <input asp-for="Account.BattleDefeats" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.AttackerVictories"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.AttackerVictories"].Value">
                 <input asp-for="Account.AttackerVictories" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.AttackerDefeats"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.AttackerDefeats"].Value">
                 <input asp-for="Account.AttackerDefeats" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.DefenderVictories"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.DefenderVictories"].Value">
                 <input asp-for="Account.DefenderVictories" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.DefenderDefeats"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.DefenderDefeats"].Value">
                 <input asp-for="Account.DefenderDefeats" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.SuccessfulScouts"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.SuccessfulScouts"].Value">
                 <input asp-for="Account.SuccessfulScouts" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.MapX"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.MapX"].Value">
                 <input asp-for="Account.MapX" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.MapY"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.MapY"].Value">
                 <input asp-for="Account.MapY" />
-            </kc-field>
+            </k-field>
         </div>
-    </div>
-</details>
+        </div>;
+}
+<partial name="K/_Fold" model='new KFoldVm("advisor-profile", L["Advisor.Section.Profile"].Value, open, body(null), L["Advisor.Fold.Filled", filled, 29].Value)' />

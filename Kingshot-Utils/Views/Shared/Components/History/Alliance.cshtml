@@ -14,73 +14,71 @@
                 .AppendHtml("</a>")
             : Html.GameName(m.Name ?? m.Uid.ToString(CultureInfo.InvariantCulture));
 }
-<section class="kc-panel kc-stack" aria-labelledby="history-title" data-history="alliance">
-    <header class="kc-panel-head"><h2 id="history-title" class="kc-panel-title">@L["History.Title"]</h2></header>
+<section class="k-hist" data-history="alliance">
     @if (Model.RenamedFrom is { } old)
     {
-        <p class="kc-small" data-renamed-from="@old">@L["History.RenamedFrom"] <bdi dir="auto">[@old]</bdi></p>
+        <p class="k-hist-span" data-renamed-from="@old">@L["History.RenamedFrom"] <bdi dir="auto">[@old]</bdi></p>
     }
-    <p class="kc-small">@L["History.Span", D(Model.From), D(Model.To)]</p>
-    <partial name="_HistoryChanges" model="(Model.Change7d, Model.Change30d)" />
-    <partial name="_Trend" model="Model.Power" />
+    <p class="k-hist-span">@L["History.Span", D(Model.From), D(Model.To)]</p>
+    <partial name="~/Views/Shared/Components/History/_HistoryChart.cshtml" model='(Model.Power, Model.Change7d, Model.Change30d, "history-power")' />
 
-    <div class="kc-rank-grid">
+    <div class="k-hist-ranks">
         @foreach (var w in Model.Rankings)
         {
             var days = w.Days.ToString(inv);
-            <div class="kc-rank-box" role="group" aria-label="@L["History.Gainers", days]">
-                <h3 class="kc-sub-title">@L["History.Gainers", days]</h3>
-                <ol class="kc-rank-list" data-gainers="@days">
+            <div class="k-hist-rank" role="group" aria-label="@L["History.Gainers", days]">
+                <h3 class="k-hist-sub">@L["History.Gainers", days]</h3>
+                <ol class="k-hist-list" data-gainers="@days">
                     @foreach (var c in w.Gainers)
                     {
-                        <li>@Who(c.Member) <partial name="_Change" model="(long?)c.Change" /></li>
+                        <li>@Who(c.Member) <partial name="~/Views/Shared/Components/History/_HistoryDelta.cshtml" model="(long?)c.Change" /></li>
                     }
-                    @if (w.Gainers.Count == 0) { <li class="kc-small">@L["History.NoneYet"]</li> }
+                    @if (w.Gainers.Count == 0) { <li class="k-hist-none">@L["History.NoneYet"]</li> }
                 </ol>
             </div>
-            <div class="kc-rank-box" role="group" aria-label="@L["History.Stallers", days]">
-                <h3 class="kc-sub-title">@L["History.Stallers", days]</h3>
-                <ol class="kc-rank-list" data-stallers="@days">
+            <div class="k-hist-rank" role="group" aria-label="@L["History.Stallers", days]">
+                <h3 class="k-hist-sub">@L["History.Stallers", days]</h3>
+                <ol class="k-hist-list" data-stallers="@days">
                     @foreach (var c in w.Stallers)
                     {
-                        <li>@Who(c.Member) <partial name="_Change" model="(long?)c.Change" /></li>
+                        <li>@Who(c.Member) <partial name="~/Views/Shared/Components/History/_HistoryDelta.cshtml" model="(long?)c.Change" /></li>
                     }
-                    @if (w.Stallers.Count == 0) { <li class="kc-small">@L["History.NoneYet"]</li> }
+                    @if (w.Stallers.Count == 0) { <li class="k-hist-none">@L["History.NoneYet"]</li> }
                 </ol>
             </div>
         }
     </div>
 
-    <h3 class="kc-sub-title">@L["History.RosterChanges"]</h3>
+    <h3 class="k-hist-sub">@L["History.RosterChanges"]</h3>
     @if (Model.RosterChanges.Count == 0)
     {
-        <p class="kc-small">@L["History.NoRosterChanges"]</p>
+        <p class="k-hist-none">@L["History.NoRosterChanges"]</p>
     }
     else
     {
-        <ul class="kc-rank-list">
+        <ul class="k-hist-list">
             @foreach (var c in Model.RosterChanges)
             {
                 if (c.Joined)
                 {
-                    <li data-joined><span dir="ltr" class="kc-small">@D(c.Day)</span> @L["History.Joined"]: @Who(c.Member)</li>
+                    <li data-joined><span dir="ltr" class="k-hist-day">@D(c.Day)</span> @L["History.Joined"]: @Who(c.Member)</li>
                 }
                 else
                 {
-                    <li data-left><span dir="ltr" class="kc-small">@D(c.Day)</span> @L["History.Left"]: @Who(c.Member)</li>
+                    <li data-left><span dir="ltr" class="k-hist-day">@D(c.Day)</span> @L["History.Left"]: @Who(c.Member)</li>
                 }
             }
         </ul>
     }
-    <h3 class="kc-sub-title">@L["History.PossiblyInactive", Model.InactiveDays.ToString(inv)]</h3>
-    <p class="kc-small">@L["History.InactiveHelp"]</p>
+    <h3 class="k-hist-sub">@L["History.PossiblyInactive", Model.InactiveDays.ToString(inv)]</h3>
+    <p class="k-hist-none">@L["History.InactiveHelp"]</p>
     @if (Model.PossiblyInactive.Count == 0)
     {
-        <p class="kc-small">@L["History.NoneYet"]</p>
+        <p class="k-hist-none">@L["History.NoneYet"]</p>
     }
     else
     {
-        <ul class="kc-rank-list" data-inactive>
+        <ul class="k-hist-list" data-inactive>
             @foreach (var m in Model.PossiblyInactive)
             {
                 <li>@Who(m)</li>

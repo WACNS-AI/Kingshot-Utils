@@ -1,0 +1,12 @@
+@using Kingshot_Utils.Features.History
+@model (TrendVm Power, string Label, IReadOnlyList<Point> Known)
+<svg class="k-hist-plot" data-reveal="draw" dir="ltr" viewBox="0 0 100 32" preserveAspectRatio="none" role="img" aria-label="@Model.Label" focusable="false">
+    @foreach (var line in TrendPath.Polylines(Model.Power.Points))
+    {
+        <polyline data-series="1" data-reveal-line points="@line" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
+    }
+</svg>
+@if (Model.Known.Count > 0)
+{
+    <p class="k-hist-axis"><span dir="ltr">@Model.Known[0].Day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)</span><span dir="ltr">@Model.Known[^1].Day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)</span></p>
+}
