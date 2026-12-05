@@ -482,7 +482,7 @@
     }
   }
 
-  .k-tab {
+  .k-tabbar .k-tab {
     flex: 1 1 0;
     display: flex;
     flex-direction: column;
@@ -501,11 +501,11 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  .k-tab[aria-current="page"] {
+  .k-tabbar .k-tab[aria-current="page"] {
     color: var(--k-text);
   }
 
-  .k-tab-ico {
+  .k-tabbar .k-tab-ico {
     display: grid;
     place-items: center;
     inline-size: 2.25rem;
@@ -514,17 +514,17 @@
     transition: background-color var(--k-dur-base) var(--k-ease-out);
   }
 
-  .k-tab-ico svg {
+  .k-tabbar .k-tab-ico svg {
     inline-size: 1.25rem;
     block-size: 1.25rem;
   }
 
-  .k-tab[aria-current="page"] .k-tab-ico {
+  .k-tabbar .k-tab[aria-current="page"] .k-tab-ico {
     background: linear-gradient(135deg, var(--k-accent), var(--k-accent-2));
     color: var(--k-on-accent);
   }
 
-  .k-tab-label {
+  .k-tabbar .k-tab-label {
     max-inline-size: 100%;
     overflow: hidden;
     text-overflow: ellipsis;

@@ -602,14 +602,6 @@ textarea.kc-input {
   font-variant-numeric: tabular-nums;
 }
 
-.kc-table-caption {
-  padding: var(--ks-space-3) var(--ks-space-3) 0;
-  color: var(--ks-text-mute);
-  font-size: var(--ks-text-xs);
-  text-align: start;
-  caption-side: top;
-}
-
 .kc-table th,
 .kc-table td {
   padding: 10px var(--ks-space-3);
@@ -725,11 +717,6 @@ th[aria-sort="descending"] .kc-sort-up {
   }
 
   /* The table is a block here, so the caption is too: full width, not squeezed to its longest word */
-  .kc-table-caption {
-    display: block;
-    padding: 0 0 var(--ks-space-2);
-  }
-
   .kc-table,
   .kc-table tbody,
   .kc-table tfoot,

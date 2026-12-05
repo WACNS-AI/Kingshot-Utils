@@ -22,7 +22,8 @@
   }
 
   .k-card--hero .k-stat__value {
-    font-size: var(--k-text-4xl);
+    /* Eleven digits still fit a phone-width card on one line. */
+    font-size: clamp(var(--k-text-3xl), 9vw, var(--k-text-4xl));
     color: var(--k-text);
     background-image: linear-gradient(100deg, var(--k-text) 15%, color-mix(in srgb, var(--k-accent-2) 65%, var(--k-text)) 100%);
     -webkit-background-clip: text;

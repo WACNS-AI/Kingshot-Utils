@@ -2,6 +2,8 @@
 @layer k-components {
   .k-row {
     display: flex;
+    /* On a narrow row the value drops under the title instead of squeezing it to a few letters. */
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--k-space-3);
     min-block-size: var(--k-tap);
@@ -35,7 +37,7 @@
   }
 
   .k-row__text {
-    flex: 1;
+    flex: 1 1 9rem;
     display: grid;
     min-inline-size: 0;
   }
@@ -57,6 +59,7 @@
 
   .k-row__trailing {
     flex: none;
+    margin-inline-start: auto;
     color: var(--k-text-2);
     font-size: var(--k-text-sm);
     font-weight: 600;

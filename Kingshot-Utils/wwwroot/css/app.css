@@ -1084,7 +1084,7 @@
     }
   }
 
-  .k-tab {
+  .k-tabbar .k-tab {
     flex: 1 1 0;
     display: flex;
     flex-direction: column;
@@ -1103,11 +1103,11 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  .k-tab[aria-current="page"] {
+  .k-tabbar .k-tab[aria-current="page"] {
     color: var(--k-text);
   }
 
-  .k-tab-ico {
+  .k-tabbar .k-tab-ico {
     display: grid;
     place-items: center;
     inline-size: 2.25rem;
@@ -1116,17 +1116,17 @@
     transition: background-color var(--k-dur-base) var(--k-ease-out);
   }
 
-  .k-tab-ico svg {
+  .k-tabbar .k-tab-ico svg {
     inline-size: 1.25rem;
     block-size: 1.25rem;
   }
 
-  .k-tab[aria-current="page"] .k-tab-ico {
+  .k-tabbar .k-tab[aria-current="page"] .k-tab-ico {
     background: linear-gradient(135deg, var(--k-accent), var(--k-accent-2));
     color: var(--k-on-accent);
   }
 
-  .k-tab-label {
+  .k-tabbar .k-tab-label {
     max-inline-size: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1496,6 +1496,13 @@
     border-inline-start: 2px solid var(--k-on-accent);
     transform: translateY(-1px) rotate(-45deg) scale(0);
     transition: transform var(--k-dur-fast) var(--k-ease-out);
+  }
+
+  /* The tick is a bottom and a start border turned -45deg: right to left the start border is the right one and the tick would
+     read mirrored, so there the bottom and the END border make it (the left one). */
+  .k-check-input:dir(rtl)::before {
+    border-inline-start: 0;
+    border-inline-end: 2px solid var(--k-on-accent);
   }
 
   .k-check-input:checked {
@@ -1905,7 +1912,16 @@
       radial-gradient(55% 60% at 90% 20%, var(--k-card-wash-2), transparent 70%),
       radial-gradient(60% 60% at 60% 100%, var(--k-card-wash-3), transparent 70%),
       var(--k-surface);
-    box-shadow: var(--k-shadow-2);
+    border-color: color-mix(in srgb, var(--k-aurora-2) 38%, var(--k-line));
+  }
+
+  /* Richness without touching text contrast: the washes inside stay faint because text sits on them, so the colour is spent
+     OUTSIDE the card, as box-shadow glow (shadows never paint inside the box), where there is no text by construction. */
+  .k-card--hero {
+    box-shadow:
+      var(--k-shadow-2),
+      0 -1.25rem 3.5rem -1.25rem color-mix(in srgb, var(--k-aurora-2) 60%, transparent),
+      0 1.5rem 4rem -1.5rem color-mix(in srgb, var(--k-aurora-3) 55%, transparent);
   }
 }
 /* Stat: a label, one big number, an optional change note and sparkline. On a hero card the number is filled with the aurora
@@ -1932,7 +1948,8 @@
   }
 
   .k-card--hero .k-stat__value {
-    font-size: var(--k-text-4xl);
+    /* Eleven digits still fit a phone-width card on one line. */
+    font-size: clamp(var(--k-text-3xl), 9vw, var(--k-text-4xl));
     color: var(--k-text);
     background-image: linear-gradient(100deg, var(--k-text) 15%, color-mix(in srgb, var(--k-accent-2) 65%, var(--k-text)) 100%);
     -webkit-background-clip: text;
@@ -2008,6 +2025,8 @@
 @layer k-components {
   .k-row {
     display: flex;
+    /* On a narrow row the value drops under the title instead of squeezing it to a few letters. */
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--k-space-3);
     min-block-size: var(--k-tap);
@@ -2041,7 +2060,7 @@
   }
 
   .k-row__text {
-    flex: 1;
+    flex: 1 1 9rem;
     display: grid;
     min-inline-size: 0;
   }
@@ -2063,6 +2082,7 @@
 
   .k-row__trailing {
     flex: none;
+    margin-inline-start: auto;
     color: var(--k-text-2);
     font-size: var(--k-text-sm);
     font-weight: 600;
@@ -2684,7 +2704,8 @@
     display: none;
   }
 
-  .k-tab {
+  /* Scoped to .k-tabs: the phone tab bar scopes its own .k-tab to .k-tabbar (10-shell.css). */
+  .k-tabs .k-tab {
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -2700,19 +2721,19 @@
     transition: color var(--k-dur-fast) var(--k-ease-out);
   }
 
-  .k-tab:hover,
-  .k-tab.is-active {
+  .k-tabs .k-tab:hover,
+  .k-tabs .k-tab.is-active {
     color: var(--k-text);
   }
 
-  .k-tab:focus-visible {
+  .k-tabs .k-tab:focus-visible {
     outline: var(--k-focus-width) solid var(--k-focus);
     outline-offset: -2px;
     border-radius: var(--k-radius-sm);
   }
 
   /* The open tab's underline is the accent gradient; it also marks it for people who cannot tell the two greys apart. */
-  .k-tab.is-active::after {
+  .k-tabs .k-tab.is-active::after {
     content: "";
     position: absolute;
     inset-inline: var(--k-space-3);
@@ -4810,5 +4831,170 @@
     justify-items: start;
     gap: var(--k-space-3);
     min-inline-size: 0;
+  }
+}
+/* The owner's style guide (/admin/style): a panel per theme, each holding every component. Only the stage and the spacing between
+   samples live here; the components bring their own look. A panel sets data-theme, so its tokens resolve inside it alone. */
+@layer k-pages {
+  .k-sg {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--k-space-5);
+  }
+
+  .k-sg-themes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--k-space-2);
+  }
+
+  .k-sg-panel {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--k-space-6);
+    padding: var(--k-space-5);
+    border: 1px solid var(--k-line);
+    border-radius: calc(var(--k-radius-lg) * 1.4);
+    background:
+      radial-gradient(70% 40% at 10% 0%, color-mix(in srgb, var(--k-aurora-1) 22%, transparent), transparent 70%),
+      radial-gradient(60% 35% at 95% 8%, color-mix(in srgb, var(--k-aurora-2) 16%, transparent), transparent 70%),
+      var(--k-bg);
+    color: var(--k-text);
+    scroll-margin-block-start: calc(var(--k-topbar-h) + var(--k-space-4));
+  }
+
+  .k-sg-panel-title {
+    font-size: var(--k-text-3xl);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .k-sg-section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--k-space-3);
+    min-inline-size: 0;
+    align-content: start;
+  }
+
+  .k-sg-title {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .k-sg-note {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-sg-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-3);
+  }
+
+  .k-sg-stack {
+    display: grid;
+    gap: var(--k-space-3);
+  }
+
+  .k-sg-grid {
+    display: grid;
+    gap: var(--k-space-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  }
+
+  .k-sg-form {
+    display: grid;
+    gap: var(--k-space-4);
+    max-inline-size: 30rem;
+  }
+
+  /* A colour blob behind the cards, so the glass card has something to frost. */
+  .k-sg-stage {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .k-sg-stage::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset-block: -15%;
+    inset-inline: 30% 25%;
+    border-radius: 50%;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--k-aurora-3) 70%, transparent), color-mix(in srgb, var(--k-aurora-2) 60%, transparent));
+    filter: blur(40px);
+  }
+
+  /* The sample chart is a short strip, not as tall as it is wide. */
+  .k-sg .k-chart-plot svg {
+    block-size: 9rem;
+  }
+
+  .k-sg-card-title {
+    margin-block-end: var(--k-space-1);
+    font-weight: 650;
+  }
+
+  .k-sg-crest {
+    --k-crest-size: 3rem;
+    display: inline-flex;
+  }
+
+  /* Colour tokens: a swatch is the colour with its name under it. */
+  .k-sg-swatches {
+    display: grid;
+    gap: var(--k-space-2);
+    grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+  }
+
+  .k-sg-swatch {
+    display: grid;
+    align-content: end;
+    min-block-size: 4.5rem;
+    padding: var(--k-space-2) var(--k-space-3);
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-radius-md);
+    background: linear-gradient(160deg, var(--sw), color-mix(in srgb, var(--sw) 55%, var(--k-bg)));
+  }
+
+  .k-sg-swatch > span {
+    justify-self: start;
+    padding: 0 var(--k-space-2);
+    border-radius: var(--k-radius-pill);
+    background: var(--k-surface-glass);
+    color: var(--k-text);
+    font-size: var(--k-text-xs);
+    font-weight: 600;
+  }
+
+  .k-sg-type {
+    display: grid;
+    gap: var(--k-space-1);
+    margin-block-start: var(--k-space-4);
+  }
+
+  .k-sg-type-display {
+    font-size: var(--k-text-3xl);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: var(--k-lh-tight);
+  }
+
+  .k-sg-type-title {
+    font-size: var(--k-text-xl);
+    font-weight: 650;
+  }
+
+  @media (min-width: 40rem) {
+    .k-sg-panel {
+      padding: var(--k-space-6);
+    }
   }
 }

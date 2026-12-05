@@ -7,14 +7,14 @@ namespace Kingshot_Utils.Journeys.Journeys;
 
 /// <summary>
 /// The owner opens the style guide and uses the components the way a visitor would: sorts the table by a column (the sort
-/// script on <c>kc-table</c>), opens a confirm, flips a switch. On a phone the table's rows are cards; nothing scrolls sideways.
+/// script on <c>k-table</c>), flips a switch, opens a sheet. On a phone the table's rows are cards; nothing scrolls sideways.
 /// </summary>
 [Collection(JourneyCollection.Name)]
 public sealed class ComponentsJourney(JourneySite site, Browser browser)
 {
     [JourneyTheory]
     [MemberData(nameof(JourneyLayouts.All), MemberType = typeof(JourneyLayouts))]
-    public Task Owner_sorts_the_table_opens_a_confirm_and_flips_a_switch(int width, string language) =>
+    public Task Owner_sorts_the_table_flips_a_switch_and_opens_a_sheet(int width, string language) =>
         JourneyPage.RunAsync(
             browser,
             site.BaseUrl,
@@ -33,7 +33,7 @@ public sealed class ComponentsJourney(JourneySite site, Browser browser)
                 await journey.GotoAsync("/admin/style");
                 await Expect(page.Locator("h1")).ToHaveTextAsync(journey.Pick("Style guide", "دليل الأسلوب"));
 
-                // The copy in the page's own language comes first.
+                // The first of the five theme panels (night) is enough: the others hold the same markup.
                 var table = page.Locator("section[data-sg='table']").First;
                 var rows = table.Locator("tbody tr");
                 var power = table.GetByRole(AriaRole.Button, new() { Name = journey.Pick("Power", "القوة"), Exact = true });
@@ -50,17 +50,6 @@ public sealed class ComponentsJourney(JourneySite site, Browser browser)
                 var display = await rows.First.EvaluateAsync<string>("row => getComputedStyle(row).display");
                 Assert.Equal(width < 640 ? "block" : "table-row", display);
 
-                // The confirm asks before it acts.
-                var confirm = page.Locator("section[data-sg='confirm']").First;
-                await confirm.Locator("summary", new() { HasText = journey.Pick("Remove alliance", "إزالة التحالف") }).ClickAsync();
-                await Expect(confirm.Locator(".kc-confirm--danger")).ToHaveAttributeAsync("open", "");
-                await Expect(confirm.GetByRole(AriaRole.Button, new() { Name = journey.Pick("Yes, remove", "نعم، أزِله"), Exact = true }))
-                    .ToBeVisibleAsync();
-                // Escape backs out, and the focus goes back to the confirm's own button.
-                await page.Keyboard.PressAsync("Escape");
-                await Expect(confirm.Locator(".kc-confirm--danger")).Not.ToHaveAttributeAsync("open", "");
-                await Expect(confirm.Locator(".kc-confirm--danger > summary")).ToBeFocusedAsync();
-
                 // The whole row of a switch is its target: pressing the label turns it off.
                 var check = page.Locator("section[data-sg='check']").First;
                 var publicRoster = check.GetByRole(
@@ -70,6 +59,13 @@ public sealed class ComponentsJourney(JourneySite site, Browser browser)
                 await Expect(publicRoster).ToBeCheckedAsync();
                 await check.GetByText(journey.Pick("Public roster", "قائمة الأعضاء علنية"), new() { Exact = true }).ClickAsync();
                 await Expect(publicRoster).Not.ToBeCheckedAsync();
+
+                // The sheet opens as a modal dialog from its trigger and the close button closes it.
+                var sheet = page.Locator("dialog#sg-night-sheet-demo");
+                await page.Locator("section[data-sg='sheet']").First.Locator("[data-k-sheet]").ClickAsync();
+                await Expect(sheet).ToBeVisibleAsync();
+                await sheet.GetByRole(AriaRole.Button, new() { Name = journey.Pick("Close", "إغلاق") }).ClickAsync();
+                await Expect(sheet).Not.ToBeVisibleAsync();
 
                 await journey.AssertCleanAsync();
             }
