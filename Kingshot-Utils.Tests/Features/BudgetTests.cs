@@ -30,6 +30,9 @@ public class BudgetTests
     /// <summary>Core and what it imports; what every page without a feature module downloads.</summary>
     private const int CoreOnlyScriptBytes = 15 * 1024;
 
+    /// <summary>Core plus the layout hooks every v2 page carries (spotlight, theme studio, transitions, sheet, aurora).</summary>
+    private const int CoreWithHooksScriptBytes = 36 * 1024;
+
     /// <summary>A page with feature modules (home carries the most): core, its helpers and the modules it names.</summary>
     private const int FeaturePageScriptBytes = 48 * 1024;
 
@@ -104,10 +107,17 @@ public class BudgetTests
 
         var modules = Regex.Matches(html, "<script type=\"module\" src=\"(/js/[^\"?]+)").Select(m => m.Groups[1].Value).ToList();
 
-        Assert.Equal(["/js/core.js"], modules);
+        // The v2 shell loads /js/k/core.js first, then only the layout hooks every page carries (aurora, theme studio, transitions, sheet,
+        // spotlight): no feature module (players, gifts, scout...) belongs on a page without feature modules.
+        string[] layoutHooks = ["/js/k/aurora.js", "/js/k/theme.js", "/js/k/transitions.js", "/js/k/spotlight.js", "/js/k/sheet.js"];
+        Assert.Equal("/js/k/core.js", modules.FirstOrDefault());
+        Assert.All(modules.Skip(1), m => Assert.Contains(m, layoutHooks));
+        // Core and what it imports stay inside the small-core budget; the layout hooks every page carries get their own ceiling.
+        var coreOnly = ScriptBytes("<script type=\"module\" src=\"/js/k/core.js\"></script>");
+        Assert.True(coreOnly <= CoreOnlyScriptBytes, $"core.js and its imports: {coreOnly} bytes of script, the budget is {CoreOnlyScriptBytes}");
         Assert.True(
-            ScriptBytes(html) <= CoreOnlyScriptBytes,
-            $"{url}: {ScriptBytes(html)} bytes of script, the budget is {CoreOnlyScriptBytes}"
+            ScriptBytes(html) <= CoreWithHooksScriptBytes,
+            $"{url}: {ScriptBytes(html)} bytes of script, the budget is {CoreWithHooksScriptBytes}"
         );
     }
 

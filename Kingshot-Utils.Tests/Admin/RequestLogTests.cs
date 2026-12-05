@@ -218,7 +218,7 @@ public class RequestLogTests
 
         var res = await f.CreateClient().SendAsync(req);
         Assert.Equal(HttpStatusCode.InternalServerError, res.StatusCode);
-        Assert.Contains("kc-code", await res.Content.ReadAsStringAsync());
+        Assert.Contains("k-status__code", await res.Content.ReadAsStringAsync()); // the v2 error page shows its status code in this element
 
         await f.Services.GetRequiredService<RequestLogWriter>().FlushAsync();
         var db = f.Services.GetRequiredService<IMySqlDb>();
