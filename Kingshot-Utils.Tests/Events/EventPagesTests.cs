@@ -28,8 +28,7 @@ public class EventPagesTests
             var html = await (await s.GetAsync(path)).Content.ReadAsStringAsync();
             Assert.Contains("/css/app.min.css", html);
             Assert.DoesNotContain("/css/site.min.css", html);
-            // The confirm component keeps its old name until it gets a k- version.
-            Assert.DoesNotMatch("(class|data)=\"[^\"]*\bkc-(?!confirm)", html);
+            Assert.DoesNotMatch(@"(class|data)=""[^""]*kc-", html);
         }
     }
 
@@ -43,7 +42,10 @@ public class EventPagesTests
         var html = await (await new UserSession(env.Site).GetAsync("/events")).Content.ReadAsStringAsync();
 
         // The daily reset, the hero event and the second event: one countdown each.
-        Assert.True(Regex.Matches(html, "data-k-countdown").Count >= 3);
+        var items = Regex.Matches(html, "<li[^>]*data-calendar-item[^>]*>.*?</li>", RegexOptions.Singleline);
+        Assert.Single(items); // the second event; the soonest is the hero block
+        Assert.All(items, m => Assert.Contains("data-k-countdown", m.Value));
+        Assert.Equal(3, Regex.Matches(html, "data-k-countdown").Count); // reset, hero, the one row
         Assert.Contains("data-repeat=\"86400\"", html);
     }
 
@@ -200,7 +202,7 @@ public class EventPagesTests
         var events = await (await s.GetAsync("/events")).Content.ReadAsStringAsync();
         Assert.Contains("data-game-calendar", events);
         Assert.Contains("data-k-countdown", events);
-        Assert.DoesNotContain("kc-", events.Replace("kc-confirm", ""));
+        Assert.DoesNotContain("kc-", events);
         Assert.Contains($"data-calendar-code=\"{second.Code}\"", events);
         Assert.DoesNotContain($"data-calendar-code=\"{first.Code}\"", events); // the soonest is the hero
     }

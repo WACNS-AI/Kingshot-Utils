@@ -4017,12 +4017,6 @@ summary.kc-btn::-webkit-details-marker {
   --kc-cat-edge: var(--ks-cat-gold-edge);
 }
 
-.kc-tile-icon--ember {
-  --kc-cat-top: var(--ks-cat-ember-top);
-  --kc-cat-bottom: var(--ks-cat-ember-bottom);
-  --kc-cat-edge: var(--ks-cat-ember-edge);
-}
-
 .kc-tile-icon--sage {
   --kc-cat-top: var(--ks-cat-sage-top);
   --kc-cat-bottom: var(--ks-cat-sage-bottom);
@@ -4033,12 +4027,6 @@ summary.kc-btn::-webkit-details-marker {
   --kc-cat-top: var(--ks-cat-crimson-top);
   --kc-cat-bottom: var(--ks-cat-crimson-bottom);
   --kc-cat-edge: var(--ks-cat-crimson-edge);
-}
-
-.kc-tile-icon--teal {
-  --kc-cat-top: var(--ks-cat-teal-top);
-  --kc-cat-bottom: var(--ks-cat-teal-bottom);
-  --kc-cat-edge: var(--ks-cat-teal-edge);
 }
 
 /* Chips, the live dot, and code */

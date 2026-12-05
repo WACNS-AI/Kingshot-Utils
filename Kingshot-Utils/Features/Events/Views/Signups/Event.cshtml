@@ -44,7 +44,7 @@
     {
         <div class="k-su-close">
             <span class="k-su-label">@L["KcEv.CloseIn"]</span>
-            <partial name="K/_Countdown" model='new KCountdownVm(ev.DeadlineUtc, false, L["KcEv.CloseIn"].Value)' />
+            <partial name="K/_Countdown" model='new KCountdownVm(ev.DeadlineUtc, false, L["KcEv.CloseIn"].Value, null, false)' />
         </div>
     }
 </k-card>
@@ -184,17 +184,12 @@
 
         @if (mine is not null)
         {
-            @* Kept as details.kc-confirm: k/core.js closes it on Escape and puts the focus back on its button. Drawn with k- classes. *@
-            <details class="kc-confirm k-su-confirm">
-                <summary class="k-btn k-btn--glass">@L["Signups.Withdraw"]</summary>
-                <div class="k-su-confirm__body">
-                    <p>@L["Signups.Withdraw.Ask"]</p>
-                    <form method="post" action="/sign-ups/@ev.Code/withdraw">
-                        @Html.AntiForgeryToken()
-                        <k-button type="submit" class="k-su-danger" data-signup-withdraw>@L["Signups.Withdraw"]</k-button>
-                    </form>
-                </div>
-            </details>
+            <k-confirm trigger="@L["Signups.Withdraw"].Value" question="@L["Signups.Withdraw.Ask"].Value">
+                <form method="post" action="/sign-ups/@ev.Code/withdraw">
+                    @Html.AntiForgeryToken()
+                    <k-button type="submit" kind="glass" class="k-danger" data-signup-withdraw>@L["Signups.Withdraw"]</k-button>
+                </form>
+            </k-confirm>
         }
     </k-card>
 }

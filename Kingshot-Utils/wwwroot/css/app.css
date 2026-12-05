@@ -4878,39 +4878,6 @@
     outline-offset: 2px;
   }
 
-  /* Withdraw: a details the shell script closes on Escape (details.kc-confirm); its summary is a button. */
-  .k-su-confirm {
-    display: grid;
-    gap: var(--k-space-3);
-    justify-items: start;
-  }
-
-  .k-su-confirm > summary {
-    list-style: none;
-    cursor: pointer;
-  }
-
-  .k-su-confirm > summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .k-su-confirm__body {
-    display: grid;
-    gap: var(--k-space-3);
-    padding: var(--k-space-4);
-    border: 1px solid var(--k-loss);
-    border-radius: var(--k-radius-md);
-  }
-
-  .k-su-confirm__body p {
-    margin: 0;
-  }
-
-  .k-su-danger {
-    background: var(--k-loss);
-    color: var(--k-on-accent);
-  }
-
   .k-su-share {
     display: grid;
     gap: var(--k-space-3);
@@ -4936,7 +4903,7 @@
     block-size: 11.25rem;
     border-radius: var(--k-radius-sm);
     padding: var(--k-space-2);
-    background: white;
+    background: var(--k-qr-bg);
   }
 
   /* Lineup */
