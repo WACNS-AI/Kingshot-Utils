@@ -278,7 +278,7 @@ public class RefreshEndpointTests
         var html = await Body(await s.GetAsync(Page));
         // The reason is readable text, not a disabled button.
         Assert.DoesNotMatch("<button[^>]*data-refresh", html);
-        Assert.Contains("<span class=\"data-status-limit\" data-refresh-limit>Data service busy</span>", html);
+        Assert.Contains("<span class=\"k-data-status__limit\" data-refresh-limit>Data service busy</span>", html);
     }
 
     [Fact]
@@ -523,7 +523,7 @@ public class RefreshEndpointTests
 
         var html = await Body(await s.GetAsync(Page));
 
-        Assert.Contains("<span class=\"data-status-limit\" data-refresh-limit>Next refresh in 20 min</span>", html);
+        Assert.Contains("<span class=\"k-data-status__limit\" data-refresh-limit>Next refresh in 20 min</span>", html);
         Assert.DoesNotMatch("data-refresh[^>]*disabled", html);
     }
 }

@@ -1,0 +1,31 @@
+@* One stat: a label, the one number, an optional change note and an optional sparkline. The value is plain text (never an
+   image). The change carries a word ("Up", "Down", "No change") for screen readers, since the arrow is only decoration; the
+   sparkline is hidden from them and its trend is said in words instead. Values are LTR so digits and signs keep their order
+   in Arabic (the direction sits on an inner span so the block itself still starts at the reading edge). Usage: <partial name="K/_Stat" model='new KStatVm(L["X"].Value, "1,204", "+12%", 1, series)' /> *@
+@model KStatVm
+@{
+    var spark = Model.Spark is { Count: > 0 } s ? s : null;
+    var word = Model.DeltaSign switch { > 0 => L["K.Stat.Up"].Value, < 0 => L["K.Stat.Down"].Value, _ => L["K.Stat.Flat"].Value };
+    var arrow = Model.DeltaSign switch { > 0 => "▲", < 0 => "▼", _ => "■" };
+}
+<div class="k-stat">
+    <p class="k-stat__label">@Model.Label</p>
+    <p class="k-stat__value k-num"><span dir="ltr">@Model.Value</span></p>
+    @if (!string.IsNullOrWhiteSpace(Model.Delta))
+    {
+        <p class="k-stat__delta" data-sign="@Math.Sign(Model.DeltaSign)">
+            <span class="k-stat__delta-in" dir="ltr">
+                <span aria-hidden="true">@arrow</span>
+                <span class="k-stat__sr">@word</span>
+                @Model.Delta
+            </span>
+        </p>
+    }
+    @if (spark is not null)
+    {
+        <svg class="k-spark" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <polyline points="@KSpark.Points(spark, 100, 24)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
+        </svg>
+        <span class="k-stat__sr">@string.Format(L["K.Spark.Alt"].Value, spark.Count, spark[0].ToString("0.##"), spark[^1].ToString("0.##"))</span>
+    }
+</div>

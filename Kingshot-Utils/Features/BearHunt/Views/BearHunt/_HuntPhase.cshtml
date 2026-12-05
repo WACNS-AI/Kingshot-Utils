@@ -1,0 +1,24 @@
+@* Where one hunt is: a countdown while it is still ahead, then the phase bar (scheduled, fought, results in). The phases come from
+   facts the page already has (the hunt time and whether results were entered), so no duration is assumed. Model: HuntSummary. *@
+@using Kingshot_Utils.Features.BearHunt
+@model HuntSummary
+@inject TimeProvider Clock
+@{
+    var hunt = Model.Hunt;
+    var upcoming = hunt.HuntUtc > Clock.GetUtcNow().UtcDateTime;
+    var hasResults = Model.TotalDamage is not null || Model.Marked > 0;
+    var waiting = !upcoming && !hasResults;
+    var steps = new List<KPhaseStep>
+    {
+        new(L["BearHunt.Phase.Scheduled"].Value, upcoming ? "now" : "done"),
+        new(L["BearHunt.Phase.Fought"].Value, upcoming ? "next" : "done"),
+        new(L[waiting ? "BearHunt.Phase.Waiting" : "BearHunt.Phase.Results"].Value, upcoming ? "next" : hasResults ? "done" : "now"),
+    };
+}
+<div class="k-bh-phase" data-hunt-phase="@(upcoming ? "upcoming" : hasResults ? "done" : "waiting")">
+    @if (upcoming)
+    {
+        <partial name="K/_Countdown" model='new KCountdownVm(hunt.HuntUtc, false, L["BearHunt.StartsIn"].Value)' />
+    }
+    <partial name="K/_PhaseBar" model="new KPhaseBarVm(steps)" />
+</div>

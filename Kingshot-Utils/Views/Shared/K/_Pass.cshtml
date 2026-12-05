@@ -1,0 +1,54 @@
+@* A pass card: the identity card of a player or an alliance. A gradient card with a slow sheen, the avatar, the name and tag
+   (dir="auto": a name in one script inside a page in the other keeps its own direction), the kingdom, one headline number and
+   a QR code to the page. The share button shares the link with the system share sheet, or copies it and says so in
+   #copy-status. Everything is in the server HTML; the sheen is decoration only.
+   Usage: <partial name="K/_Pass" model='new KPassVm("player", name, tag, kid, avatarUrl, "Power", "9.1M", "/players/7", "player-7")' /> *@
+@using Kingshot_Utils.Components
+@using Kingshot_Utils.Features.Events
+@model KPassVm
+@{
+    Html.UseModule(PageModules.KShare);
+    var request = Context.Request;
+    // The QR code and the share link need an absolute address: a site path is joined to this request's origin.
+    var absolute = Uri.TryCreate(Model.PageUrl, UriKind.Absolute, out var abs)
+        ? abs.AbsoluteUri
+        : $"{request.Scheme}://{request.Host}{request.PathBase}{(Model.PageUrl.StartsWith('/') ? "" : "/")}{Model.PageUrl}";
+    var vt = string.IsNullOrWhiteSpace(Model.VtKey)
+        ? HtmlString.Empty
+        : new HtmlString("data-vt=\"" + System.Text.Encodings.Web.HtmlEncoder.Default.Encode(Model.VtKey) + "\"");
+    // The shared-element names of the row-to-hero transition: the key is "kind-id", split at its first hyphen like transitions.js does.
+    string? vtAvatar = null, vtName = null;
+    if (!string.IsNullOrWhiteSpace(Model.VtKey) && Model.VtKey.IndexOf('-') is > 0 and var cut)
+    {
+        var hero = Kingshot_Utils.Features.Shell.VtNames.Hero(Model.VtKey[..cut], Model.VtKey[(cut + 1)..]);
+        vtAvatar = "view-transition-name:" + hero + Kingshot_Utils.Features.Shell.VtNames.AvatarSuffix;
+        vtName = "view-transition-name:" + hero + Kingshot_Utils.Features.Shell.VtNames.NameSuffix;
+    }
+    var qr = new HtmlString(QrCodes.Svg(absolute));
+}
+<article class="k-pass" data-kind="@Model.Kind" @vt>
+    <div class="k-pass__top">
+        <span class="k-pass__avatar" style="@vtAvatar"><partial name="K/_Avatar" model="new KAvatarVm(Model.AvatarUrl, Model.Title, 64)" /></span>
+        <div class="k-pass__who">
+            <h2 class="k-pass__name" dir="auto" style="@vtName">@Model.Title</h2>
+            <p class="k-pass__line">
+                @if (!string.IsNullOrWhiteSpace(Model.Tag))
+                {
+                    <span class="k-chip k-pass__tag" dir="auto">@Model.Tag</span>
+                }
+                @if (Model.Kid is { } kid)
+                {
+                    <span class="k-pass__kingdom">@string.Format(L["K.Pass.Kingdom"].Value, kid)</span>
+                }
+            </p>
+        </div>
+    </div>
+    <div class="k-pass__bottom">
+        <p class="k-pass__headline">
+            <span class="k-pass__label">@Model.HeadlineLabel</span>
+            <span class="k-pass__value k-num" dir="ltr">@Model.HeadlineValue</span>
+        </p>
+        <div class="k-pass__qr" role="img" aria-label="@L["K.Pass.Qr"]">@qr</div>
+    </div>
+    <k-button kind="glass" size="sm" class="k-pass__share" data-share="@absolute">@L["K.Pass.Share"]</k-button>
+</article>

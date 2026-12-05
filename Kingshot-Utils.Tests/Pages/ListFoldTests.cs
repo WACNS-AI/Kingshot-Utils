@@ -1,11 +1,11 @@
 using System.Net;
 using System.Text.RegularExpressions;
+using Kingshot_Utils.Data;
 using Kingshot_Utils.Features.Accounts;
 using Kingshot_Utils.Features.BearHunt;
-using Kingshot_Utils.Data;
 using Kingshot_Utils.Features.GiftCodes.Redeem;
-using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.Features.SitePages;
+using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.Settings;
 using Kingshot_Utils.Tests.Admin;
 using Kingshot_Utils.Tests.Events;
@@ -24,7 +24,9 @@ public class ListFoldTests
     private const string Png = "image/png";
 
     private static SiteFactory NewSite() =>
-        TestSignInStartupFilter.UseTestSignIn(new SiteFactory().ConfigureTestServices(s => s.AddSingleton<IMightPulseClient>(new FakeMightPulseClient())));
+        TestSignInStartupFilter.UseTestSignIn(
+            new SiteFactory().ConfigureTestServices(s => s.AddSingleton<IMightPulseClient>(new FakeMightPulseClient()))
+        );
 
     private static async Task SetFoldAsync(IServiceProvider services, int rows)
     {
@@ -43,8 +45,11 @@ public class ListFoldTests
     private static string Fold(string html, string marker)
     {
         var m = Regex.Match(html, "<details[^>]*" + Regex.Escape(marker) + "[^>]*>");
+        // A page may mark a wrapper element just above the fold instead (the v2 K/_Fold partial renders the details itself).
+        if (!m.Success)
+            m = Regex.Match(html, Regex.Escape(marker) + @"[^>]*>\s*(<details[^>]*>)");
         Assert.True(m.Success, $"no fold marked {marker}");
-        return m.Value;
+        return m.Groups.Count > 1 && m.Groups[1].Success ? m.Groups[1].Value : m.Value;
     }
 
     private static void AssertClosed(string html, string marker, string? id = null)
@@ -117,11 +122,11 @@ public class ListFoldTests
 
         await SetFoldAsync(f.Services, 1);
         var closed = await PageAsync(owner, "/admin/blocking");
-        AssertClosed(closed, "data-banned-fold", "blocking-accounts");
+        AssertClosed(closed, "id=\"blocking-accounts\"", "blocking-accounts");
         Assert.Contains("data-banned-user=", closed); // the rows are still there, one click away
 
         await SetFoldAsync(f.Services, 2);
-        AssertOpen(await PageAsync(owner, "/admin/blocking"), "data-banned-fold", "blocking-accounts");
+        AssertOpen(await PageAsync(owner, "/admin/blocking"), "id=\"blocking-accounts\"", "blocking-accounts");
     }
 
     // ------------------------------------------------------------------ claims --
@@ -131,7 +136,9 @@ public class ListFoldTests
     {
         using var f = NewSite();
         var owner = await AdminSession.SignedInAsync(f);
-        var claimant = (await UserSession.SignedInAsync(f, Accounts.SignInFlowTests.Id("Google", "folder", name: "Fold Claimant"))).UserId!.Value;
+        var claimant = (await UserSession.SignedInAsync(f, Accounts.SignInFlowTests.Id("Google", "folder", name: "Fold Claimant")))
+            .UserId!
+            .Value;
         var claims = f.Services.GetRequiredService<GovernorClaimStore>();
         byte[] png = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, .. new byte[64]];
         for (var i = 0; i < 2; i++)
@@ -179,10 +186,10 @@ public class ListFoldTests
         var owner = await AdminSession.SignedInAsync(f);
 
         await SetFoldAsync(f.Services, 1);
-        AssertClosed(await PageAsync(owner, "/admin/data/reset"), "data-reset-kept-fold", "reset-kept-title");
+        AssertClosed(await PageAsync(owner, "/admin/data/reset"), "id=\"reset-kept-title\"", "reset-kept-title");
 
         await SetFoldAsync(f.Services, SiteSettings.MaxListFoldRows);
-        AssertOpen(await PageAsync(owner, "/admin/data/reset"), "data-reset-kept-fold", "reset-kept-title");
+        AssertOpen(await PageAsync(owner, "/admin/data/reset"), "id=\"reset-kept-title\"", "reset-kept-title");
     }
 
     // ------------------------------------------------------------------ gift codes --
@@ -198,24 +205,27 @@ public class ListFoldTests
             Assert.True(await env.Codes.EndAsync((await env.Codes.FindAsync(code))!.Id));
         }
         for (var i = 0; i < 2; i++)
-            Assert.Equal(HttpStatusCode.Redirect, (await owner.PostFormAsync("/admin/gift-codes", "/admin/gift-codes/run", new())).StatusCode);
+            Assert.Equal(
+                HttpStatusCode.Redirect,
+                (await owner.PostFormAsync("/admin/gift-codes", "/admin/gift-codes/run", new())).StatusCode
+            );
 
         await SetFoldAsync(env.Site.Services, 1);
         var closed = await PageAsync(owner, "/admin/gift-codes");
-        AssertClosed(closed, "data-sources-fold", "sources");
-        AssertClosed(closed, "data-inactive-fold", "inactive-title");
-        AssertClosed(closed, "data-runs-fold", "runs-list");
+        AssertClosed(closed, "id=\"sources\"", "sources");
+        AssertClosed(closed, "id=\"inactive-title\"", "inactive-title");
+        AssertClosed(closed, "id=\"runs-list\"", "runs-list");
         Assert.Contains("id=\"runs\"", closed); // the anchor the check-now redirect uses is still there
         Assert.Contains("data-inactive-code=\"OLD00001\"", closed);
 
         // After a check the run list opens by itself, so the new run is in view.
-        AssertOpen(await PageAsync(owner, "/admin/gift-codes?done=checked"), "data-runs-fold", "runs-list");
+        AssertOpen(await PageAsync(owner, "/admin/gift-codes?done=checked"), "id=\"runs-list\"", "runs-list");
 
         await SetFoldAsync(env.Site.Services, 20);
         var open = await PageAsync(owner, "/admin/gift-codes");
-        AssertOpen(open, "data-sources-fold", "sources");
-        AssertOpen(open, "data-inactive-fold", "inactive-title");
-        AssertOpen(open, "data-runs-fold", "runs-list");
+        AssertOpen(open, "id=\"sources\"", "sources");
+        AssertOpen(open, "id=\"inactive-title\"", "inactive-title");
+        AssertOpen(open, "id=\"runs-list\"", "runs-list");
     }
 
     // ------------------------------------------------------------------ lists with something below them --
@@ -234,7 +244,7 @@ public class ListFoldTests
         AssertClosed(await PageAsync(owner, "/admin/blocking"), "id=\"blocks-fold\"", "blocks-fold");
         AssertClosed(await PageAsync(owner, "/admin/api-accounts"), "id=\"accounts-fold\"", "accounts-fold");
         var access = await PageAsync(owner, "/admin/access");
-        Assert.Matches("<details[^>]*id=\"access-group-[^\"]+\"[^>]*data-feature-group", access);
+        Assert.Matches("data-feature-group=\"[^\"]+\"[^>]*>\\s*<details[^>]*id=\"access-group-", access);
         Assert.DoesNotMatch("<details[^>]*id=\"access-group-[^\"]+\"[^>]*open=", access);
 
         await SetFoldAsync(f.Services, SiteSettings.MaxListFoldRows);
@@ -276,18 +286,18 @@ public class ListFoldTests
 
         await SetFoldAsync(env.Site.Services, 1);
         var closed = await PageAsync(owner, "/admin/gift-redeem");
-        AssertClosed(closed, "data-progress-fold", "progress-title");
-        AssertClosed(closed, "data-players-fold");
+        AssertClosed(closed, "id=\"progress-title\"", "progress-title");
+        AssertClosed(closed, "id=\"players-list\"");
         Assert.Contains("data-progress=\"VIP777\"", closed);
 
         await SetFoldAsync(env.Site.Services, 10);
         var open = await PageAsync(owner, "/admin/gift-redeem");
-        AssertOpen(open, "data-progress-fold", "progress-title");
-        AssertOpen(open, "data-players-fold");
+        AssertOpen(open, "id=\"progress-title\"", "progress-title");
+        AssertOpen(open, "id=\"players-list\"");
 
         // A filter opens the players fold whatever its length.
         await SetFoldAsync(env.Site.Services, 1);
-        AssertOpen(await PageAsync(owner, "/admin/gift-redeem?pq=1234"), "data-players-fold");
+        AssertOpen(await PageAsync(owner, "/admin/gift-redeem?pq=1234"), "id=\"players-list\"");
     }
 
     // ------------------------------------------------------------------ bear hunt import --
@@ -302,11 +312,15 @@ public class ListFoldTests
         var url = $"/admin/bear-hunt/{hunt.Id}/import";
         await SetFoldAsync(env.Site.Services, 1);
 
-        var clean = await (await owner.PostFormAsync(url, url, new() { ["text"] = "Name\tDamage\nAnn\t1.5B\nBo\t300M" })).Content.ReadAsStringAsync();
+        var clean = await (
+            await owner.PostFormAsync(url, url, new() { ["text"] = "Name\tDamage\nAnn\t1.5B\nBo\t300M" })
+        ).Content.ReadAsStringAsync();
         AssertClosed(clean, "data-preview-fold", "preview-title");
         Assert.Contains("data-import-row=\"2\"", clean);
 
-        var skipped = await (await owner.PostFormAsync(url, url, new() { ["text"] = "Name\tDamage\nAnn\t1.5B\nBo\t300M\nCy\tlots" })).Content.ReadAsStringAsync();
+        var skipped = await (
+            await owner.PostFormAsync(url, url, new() { ["text"] = "Name\tDamage\nAnn\t1.5B\nBo\t300M\nCy\tlots" })
+        ).Content.ReadAsStringAsync();
         AssertOpen(skipped, "data-preview-fold", "preview-title");
     }
 
@@ -359,7 +373,12 @@ public class ListFoldTests
         foreach (var gid in new[] { "123456789", "123456788" })
         {
             env.KnowPlayer(gid);
-            await env.Signups.SubmitAsync(ev, type, new Kingshot_Utils.Features.Events.SignupInput(gid, null, null, null, null, null), null);
+            await env.Signups.SubmitAsync(
+                ev,
+                type,
+                new Kingshot_Utils.Features.Events.SignupInput(gid, null, null, null, null, null),
+                null
+            );
         }
         await SetFoldAsync(env.Site.Services, 1);
         var url = $"/admin/events/{ev.Id}";
@@ -368,7 +387,12 @@ public class ListFoldTests
         AssertOpen(await PageAsync(owner, url + "?done=attendance"), "id=\"signups-fold\"", "signups-fold");
 
         env.MightPulse.Player.Returns(Kingshot_Utils.MightPulse.MightPulseStatus.Unavailable);
-        await env.Signups.SubmitAsync(ev, type, new Kingshot_Utils.Features.Events.SignupInput("123456787", null, null, null, null, null), null);
+        await env.Signups.SubmitAsync(
+            ev,
+            type,
+            new Kingshot_Utils.Features.Events.SignupInput("123456787", null, null, null, null, null),
+            null
+        );
         AssertOpen(await PageAsync(owner, url), "id=\"signups-fold\"", "signups-fold");
     }
 
@@ -378,12 +402,12 @@ public class ListFoldTests
         using var env = new GiftCodeEnv();
         var owner = await AdminSession.SignedInAsync(env.Site);
         await SetFoldAsync(env.Site.Services, 1);
-        AssertClosed(await PageAsync(owner, "/admin/gift-codes"), "data-sources-fold", "sources");
-        AssertOpen(await PageAsync(owner, "/admin/gift-codes?done=source-changed"), "data-sources-fold", "sources");
+        AssertClosed(await PageAsync(owner, "/admin/gift-codes"), "id=\"sources\"", "sources");
+        AssertOpen(await PageAsync(owner, "/admin/gift-codes?done=source-changed"), "id=\"sources\"", "sources");
 
         var source = (await env.Sources.AllAsync())[0];
         await env.Sources.RecordAsync(source.Id, Kingshot_Utils.Features.GiftCodes.SourceState.Failed, null, "boom");
-        AssertOpen(await PageAsync(owner, "/admin/gift-codes"), "data-sources-fold", "sources");
+        AssertOpen(await PageAsync(owner, "/admin/gift-codes"), "id=\"sources\"", "sources");
     }
 
     [Fact]
@@ -408,10 +432,10 @@ public class ListFoldTests
         await env.Players.RegisterSelfAsync("123456789");
         var owner = await AdminSession.SignedInAsync(env.Site);
         await SetFoldAsync(env.Site.Services, 1);
-        AssertClosed(await PageAsync(owner, "/admin/gift-redeem"), "data-progress-fold", "progress-title");
+        AssertClosed(await PageAsync(owner, "/admin/gift-redeem"), "id=\"progress-title\"", "progress-title");
 
         await env.Players.SetPausedAsync("123456789", true);
-        AssertOpen(await PageAsync(owner, "/admin/gift-redeem"), "data-progress-fold", "progress-title");
+        AssertOpen(await PageAsync(owner, "/admin/gift-redeem"), "id=\"progress-title\"", "progress-title");
     }
 
     [Fact]

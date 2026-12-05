@@ -69,14 +69,14 @@ public class RemovalPagesTests
         var badIdHtml = await badId.Content.ReadAsStringAsync();
         Assert.Contains("aria-invalid=\"true\"", System.Text.RegularExpressions.Regex.Match(badIdHtml, "<input[^>]*name=\"governorId\"[^>]*>").Value);
         Assert.Contains("data-validation=\"GovernorId\"", badIdHtml);
-        Assert.Contains("kc-field-error", badIdHtml);
+        Assert.Contains("k-field-error", badIdHtml);
 
         var longReason = await s.PostFormAsync("/privacy/remove-player", "/privacy/remove-player", Form(Gid, new string('x', 501)));
         Assert.Equal(HttpStatusCode.BadRequest, longReason.StatusCode);
         var longReasonHtml = await longReason.Content.ReadAsStringAsync();
         Assert.Contains("aria-invalid=\"true\"", System.Text.RegularExpressions.Regex.Match(longReasonHtml, "<textarea[^>]*name=\"reason\"[^>]*>").Value);
         Assert.Contains("data-validation=\"Reason\"", longReasonHtml);
-        Assert.Contains("kc-field-error", longReasonHtml);
+        Assert.Contains("k-field-error", longReasonHtml);
 
         Assert.Empty(await Removals(f).PendingAsync(CancellationToken.None));
     }
@@ -149,7 +149,9 @@ public class RemovalPagesTests
         var res = await f.CreateClient().GetAsync("/players/" + Uid);
 
         Assert.Equal(HttpStatusCode.Gone, res.StatusCode);
-        Assert.Contains("data-player-removed", await res.Content.ReadAsStringAsync());
+        var removedHtml = await res.Content.ReadAsStringAsync();
+        Assert.Contains("data-player-removed", removedHtml);
+        Assert.Contains("class=\"k-topbar\"", removedHtml);
         Assert.Equal(0, fake.TotalCalls);
     }
 
@@ -221,8 +223,8 @@ public class RemovalPagesTests
         Assert.Contains("href=\"/players/183828662\"", html); // rank 1 keeps its link
         Assert.Contains("href=\"/players/145329158\"", html); // rank 3 keeps its link
         // The removed player's row stays at rank 2, so the positions below it do not move.
-        // Scoped to one row (no closing li in between): the rank #2 and the removed marker share the row.
-        Assert.Matches(new Regex("""<li class="sc-row">(?:(?!</li>)[\s\S])*?#2(?:(?!</li>)[\s\S])*?data-removed-player"""), html);
+        // Scoped to one row (no closing tr in between): the rank #2 and the removed marker share the row.
+        Assert.Matches(new Regex("""<tr role="row" data-board-row>(?:(?!</tr>)[\s\S])*?#?2(?:(?!</tr>)[\s\S])*?data-removed-player"""), html);
     }
 
     [Fact]

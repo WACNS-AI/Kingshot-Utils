@@ -1,0 +1,36 @@
+@using Kingshot_Utils.Admin
+@using Kingshot_Utils.Features.AdminData
+@model AdminAllianceAccentPageModel
+@{
+    ViewData["Title"] = L["Admin.AllianceAccent.Title"].Value;
+    ViewData[AdminShellKeys.Section] = "data";
+    if (Model.Saved)
+    {
+        ViewData[AdminShellKeys.Done] = ("saved", "Admin.Done.saved");
+    }
+}
+
+<partial name="K/_PageHeader" model='new KPageHeaderVm(L["Admin.AllianceAccent.Title"].Value, L["Admin.AllianceAccent.Help"].Value)' />
+
+<div class="k-ad-panes">
+    @* An invalid hue is reported once, by the field's own error below (a second notice here would be read out twice). *@
+
+    <k-card class="k-ad-panel" role="region" aria-labelledby="accent-heading">
+            <h2 class="k-ad-title" id="accent-heading">@L["Admin.AllianceAccent.Heading"]</h2>
+            <dl class="k-ad-facts">
+                <dt>@L["Admin.AllianceAccent.Kingdom"]</dt>
+                <dd dir="ltr">@Model.Kid</dd>
+                <dt>@L["Admin.AllianceAccent.Tag"]</dt>
+                <dd dir="auto">@Model.Tag</dd>
+            </dl>
+            <form method="post" class="k-ad-form" data-alliance-accent>
+                @Html.AntiForgeryToken()
+                <k-field label="@L["Admin.AllianceAccent.Hue"].Value" hint="@L["Admin.AllianceAccent.HueHelp"].Value" error="@(Model.Invalid ? L["Admin.AllianceAccent.Invalid"].Value : null)">
+                    <input id="accent-hue" name="hue" type="number" inputmode="numeric" dir="ltr" min="0" max="359" value="@Model.Hue" />
+                </k-field>
+                <div class="k-ad-actions">
+                    <k-button type="submit">@L["Admin.Settings.Save"]</k-button>
+                </div>
+            </form>
+    </k-card>
+</div>

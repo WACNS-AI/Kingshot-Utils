@@ -3,40 +3,52 @@ using System.Text.RegularExpressions;
 namespace Kingshot_Utils.Tests.Features;
 
 /// <summary>
-/// The standards fixes of the shell redesign, pinned on the CSS sources: the Arabic Joining Rule wherever tracking is set, the
-/// 13px Arabic floor, and control edges that hold 3:1. Codes (gift codes, claim codes) are Latin in every language: a line
-/// marked <c>/* Latin code */</c> keeps its tracking and size under Arabic.
+/// The standards of the shell redesign, pinned on the v2 CSS sources: the Arabic Joining Rule wherever tracking is set, the
+/// 13px Arabic floor, no mono face under Arabic, and control edges that hold 3:1. Codes (gift codes, claim codes) are Latin in
+/// every language: a line marked <c>/* Latin code */</c> keeps its tracking, size and mono face under Arabic.
 /// </summary>
 public class StandardsCssTests
 {
     private const string LatinCode = "/* Latin code */";
 
-    private static readonly Regex Rule = new(@"([^{}]+)\{([^{}]*)\}", RegexOptions.Compiled);
-
-    private static IEnumerable<(string File, string Selector, string Body)> Rules()
+    /// <summary>Splits a selector list at its top-level commas (a comma inside :is(...) stays).</summary>
+    private static IEnumerable<string> TopLevel(string selector)
     {
-        foreach (var file in SiteCssTests.SourceOrder())
+        var depth = 0;
+        var start = 0;
+        for (var i = 0; i < selector.Length; i++)
         {
-            var css = SiteCssTests.Source(file);
-            foreach (Match m in Rule.Matches(css))
+            if (selector[i] == '(')
+                depth++;
+            else if (selector[i] == ')')
+                depth--;
+            else if (selector[i] == ',' && depth == 0)
             {
-                var selector = Regex.Replace(m.Groups[1].Value, @"/\*.*?\*/", "", RegexOptions.Singleline).Trim();
-                yield return (file, Regex.Replace(selector, @"\s+", " "), m.Groups[2].Value);
+                yield return selector[start..i].Trim();
+                start = i + 1;
             }
         }
+        yield return selector[start..].Trim();
     }
 
-    /// <summary>The selectors that the overrides layer resets under <c>:lang(ar)</c> (letter-spacing: 0).</summary>
-    private static HashSet<string> ArabicResets()
+    /// <summary>The selectors that a <c>:lang(ar)</c> rule sets by the given declaration pattern (a <c>:lang(ar) :is(a, b)</c> counts for a and b).</summary>
+    private static HashSet<string> ArabicRules(string declaration)
     {
         var resets = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var (_, selector, body) in Rules())
+        foreach (var (_, selector, body) in SiteCssTests.Rules())
         {
-            if (!Regex.IsMatch(body, @"letter-spacing:\s*0\s*;"))
+            if (!Regex.IsMatch(body, declaration))
                 continue;
-            foreach (var part in selector.Split(','))
+            foreach (var part in TopLevel(selector))
             {
-                var m = Regex.Match(part.Trim(), @"^:lang\(ar\)\s+(.+)$");
+                var inner = Regex.Match(part, @"^:lang\(ar\)\s+:is\((.+)\)$");
+                if (inner.Success)
+                {
+                    foreach (var name in TopLevel(inner.Groups[1].Value))
+                        resets.Add(name);
+                    continue;
+                }
+                var m = Regex.Match(part, @"^:lang\(ar\)\s+(.+)$");
                 if (m.Success)
                     resets.Add(m.Groups[1].Value.Trim());
             }
@@ -44,23 +56,31 @@ public class StandardsCssTests
         return resets;
     }
 
+    // Tightened tracking on numerals (Western digits in every language), not on words.
+    private static readonly string[] NumeralSelectors =
+        [".k-stat__value", ".k-cd__val", ".k-status__code", ".k-home-gift-count", ".k-plan-price"];
+
     [Fact]
     public void Every_rule_that_tracks_letters_is_reset_under_Arabic()
     {
-        var resets = ArabicResets();
+        var resets = ArabicRules(@"letter-spacing:\s*0\s*;");
         var missing = new List<string>();
-        foreach (var (file, selector, body) in Rules())
+        foreach (var (file, selector, body) in SiteCssTests.Rules())
         {
             if (selector.Contains(":lang(ar)", StringComparison.Ordinal))
                 continue;
-            var tracking = Regex.Matches(body, @"letter-spacing:\s*([^;]+);[^\n]*");
+            var tracking = Regex.Matches(body, @"letter-spacing:\s*([^;]+);[^
+]*");
             if (
                 tracking.Count == 0
-                || tracking.All(t => t.Value.Contains(LatinCode, StringComparison.Ordinal) || t.Groups[1].Value.Trim() is "0" or "normal")
+                || tracking.All(t =>
+                    t.Value.Contains(LatinCode, StringComparison.Ordinal)
+                    || Regex.IsMatch(t.Groups[1].Value.Trim(), @"^(0|normal|inherit)$")
+                )
             )
                 continue;
-            foreach (var part in selector.Split(',').Select(p => p.Trim()))
-                if (!resets.Contains(part))
+            foreach (var part in TopLevel(selector))
+                if (!resets.Contains(part) && !NumeralSelectors.Contains(part))
                     missing.Add($"{part} ({file})");
         }
 
@@ -68,67 +88,69 @@ public class StandardsCssTests
     }
 
     [Fact]
-    public void Arabic_captions_never_drop_below_13px()
+    public void Headings_and_display_titles_drop_their_tight_tracking_in_Arabic()
     {
-        // One caption size: the old 12px-in-Arabic step is folded into the caption token, which is 13px under lang=ar.
-        Assert.All(SiteCssTests.SourceOrder(), file => Assert.DoesNotContain("--ks-text-sm", SiteCssTests.Source(file)));
-        Assert.DoesNotContain("--ks-text-sm", SiteCssTests.SiteCss);
-        Assert.Matches(@":lang\(ar\)\s*\{[^}]*--ks-text-xs:\s*0\.8125rem;", SiteCssTests.Source("01-tokens.css"));
+        var resets = ArabicRules(@"letter-spacing:\s*0\s*;");
+        foreach (var name in new[] { "h1", "h2", "h3", "h4", "body", ".k-page-title", ".k-home-hero-title" })
+            Assert.Contains(name, resets);
+    }
 
-        // No fixed size under 13px outside the tokens, unless it is a Latin code.
+    [Fact]
+    public void Arabic_keeps_the_type_scale_floor()
+    {
+        // The smallest step is 0.75rem (12px) in Latin and 0.8125rem (13px) under :lang(ar); no other :lang(ar) rule lowers a text step.
+        var primitives = SiteCssTests.Source("01-primitives.css");
+        Assert.Matches(@":root\s*\{[^}]*--k-text-xs:\s*0\.75rem\s*;", primitives);
+        Assert.Matches(@":lang\(ar\)\s*\{\s*--k-text-xs:\s*0\.8125rem\s*;\s*\}", primitives);
+        var lowered = SiteCssTests
+            .Rules()
+            .Where(r => r.Selector.Contains(":lang(ar)", StringComparison.Ordinal))
+            .SelectMany(r => Regex.Matches(r.Body, @"--k-text-\w+:\s*([\d.]+)rem").Select(m => (r.File, Size: double.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture))))
+            .Where(x => x.Size < 0.8125)
+            .ToList();
+        Assert.Empty(lowered);
+    }
+
+    [Fact]
+    public void No_fixed_font_size_is_under_13px()
+    {
+        // Sizes come from the type scale (whose smallest step is 13px in Arabic); a fixed size under 13px fails, unless it is a Latin code.
         var small = new List<string>();
-        foreach (var (file, selector, body) in Rules())
+        foreach (var (file, selector, body) in SiteCssTests.Rules())
         {
-            if (file == "01-tokens.css")
+            if (file == "01-primitives.css")
                 continue;
-            foreach (Match size in Regex.Matches(body, @"font-size:\s*([^;]+);[^\n]*"))
+            foreach (Match size in Regex.Matches(body, @"font-size:\s*([^;]+);[^
+]*"))
             {
                 if (size.Value.Contains(LatinCode, StringComparison.Ordinal))
                     continue;
-                foreach (Match v in Regex.Matches(size.Groups[1].Value, @"(?<![\w.-])(\d*\.?\d+)(px|rem)\b"))
+                var value = size.Groups[1].Value.Trim();
+                foreach (Match v in Regex.Matches(value, @"(?<![\w.-])(\d*\.?\d+)(px|rem)"))
                 {
                     var px =
                         double.Parse(v.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture)
                         * (v.Groups[2].Value == "rem" ? 16 : 1);
                     if (px < 13)
-                        small.Add($"{selector} {size.Groups[1].Value.Trim()} ({file})");
+                        small.Add($"{selector} {value} ({file})");
                 }
             }
         }
         Assert.True(small.Count == 0, "font sizes under 13px: " + string.Join(", ", small));
-
-        // Sizes that are a fraction of their parent are held at 13px in Arabic.
-        var floor = SiteCssTests.Source("90-overrides.css");
-        Assert.Matches(
-            @":lang\(ar\) small,\s*:lang\(ar\) \.kc-chip\s*\{\s*font-size:\s*max\(0\.8125rem, 0\.875em\);",
-            floor
-        );
     }
 
     [Fact]
     public void Arabic_text_never_sits_in_the_mono_face()
     {
-        // JetBrains Mono has no Arabic: a mono element that can hold an Arabic word must switch to the body face under lang=ar.
-        var arabicBody = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var (_, selector, body) in Rules())
-        {
-            if (!Regex.IsMatch(body, @"font-family:\s*var\(--ks-font\)\s*;"))
-                continue;
-            foreach (var part in selector.Split(','))
-            {
-                var m = Regex.Match(part.Trim(), @"^:lang\(ar\)\s+(.+)$");
-                if (m.Success)
-                    arabicBody.Add(m.Groups[1].Value.Trim());
-            }
-        }
+        // JetBrains Mono has no Arabic: a mono element that can hold an Arabic word must switch to the text face under lang=ar.
+        var arabicBody = ArabicRules(@"font-family:\s*var\(--k-font-(?:text|sans)\)\s*;");
 
         var missing = new List<string>();
-        foreach (var (file, selector, body) in Rules())
+        foreach (var (file, selector, body) in SiteCssTests.Rules())
         {
-            if (file == "01-tokens.css" || selector.Contains(":lang(ar)", StringComparison.Ordinal))
+            if (file == "01-primitives.css" || selector.Contains(":lang(ar)", StringComparison.Ordinal))
                 continue;
-            var mono = Regex.Matches(body, @"font-family:\s*var\(--ks-font-mono\)\s*;[^
-]*");
+            var mono = Regex.Matches(body, @"font-family:\s*var\(--k-font-mono\)\s*;[^\n]*");
             if (mono.Count == 0 || mono.All(m => m.Value.Contains(LatinCode, StringComparison.Ordinal)))
                 continue;
             foreach (var part in selector.Split(',').Select(p => p.Trim()))
@@ -136,15 +158,14 @@ public class StandardsCssTests
                     missing.Add($"{part} ({file})");
         }
 
-        Assert.True(missing.Count == 0, "mono elements with no Arabic body-face rule: " + string.Join(", ", missing));
+        Assert.True(missing.Count == 0, "mono elements with no Arabic text-face rule: " + string.Join(", ", missing));
     }
 
     [Theory]
-    [InlineData("03-shell.css", ".lang-select")]
-    [InlineData("03-shell.css", ".lang-go")]
+    [InlineData("21-forms.css", ".k-input, .k-select")]
     public void Control_edges_use_the_three_to_one_line(string file, string selector)
     {
-        var body = Rules().First(r => r.File == file && r.Selector == selector).Body;
-        Assert.Matches(@"border:\s*1px solid var\(--ks-line-input\)", body);
+        var body = SiteCssTests.Rules().First(r => r.File == file && r.Selector == selector).Body;
+        Assert.Matches(@"border:\s*1px solid var\(--k-line-strong\)", body);
     }
 }

@@ -20,6 +20,7 @@
   <data name="Shell.YourTime" xml:space="preserve"><value>your time</value></data>
   <data name="Shell.Language" xml:space="preserve"><value>Language</value></data>
   <data name="Shell.ChangeLanguage" xml:space="preserve"><value>Change</value></data>
+  <data name="Shell.MoreClose" xml:space="preserve"><value>Close</value></data>
   <data name="Chronicle.Title" xml:space="preserve"><value>Chronicle · last 7 days</value></data>
   <data name="Chronicle.Kind.Info" xml:space="preserve"><value>Update</value></data>
   <data name="Chronicle.Kind.Loss" xml:space="preserve"><value>Loss</value></data>
@@ -72,6 +73,7 @@
   <data name="Admin.Tab.Status" xml:space="preserve"><value>Status</value></data>
   <data name="Admin.Tab.Password" xml:space="preserve"><value>Password</value></data>
   <data name="Admin.SignOut" xml:space="preserve"><value>Sign out</value></data>
+  <data name="Admin.BackToSite" xml:space="preserve"><value>Back to the site</value></data>
   <data name="Admin.Done.saved" xml:space="preserve"><value>Settings saved.</value></data>
   <data name="Admin.Done.cache" xml:space="preserve"><value>Memory cache cleared. Pages read the stored copies again.</value></data>
   <data name="Admin.Done.cached-on" xml:space="preserve"><value>Cached-only mode is on. The site now serves saved data and makes no live calls.</value></data>
@@ -124,6 +126,8 @@
   <data name="Admin.Settings.LivePollMaxTriesHelp" xml:space="preserve"><value>How many times a page that is still waiting for its data checks again before it offers a "try again" button.</value></data>
   <data name="Admin.Settings.StatusPollPermitsPerMinute" xml:space="preserve"><value>Status checks per visitor per minute</value></data>
   <data name="Admin.Settings.StatusPollPermitsPerMinuteHelp" xml:space="preserve"><value>How often one visitor's pages may ask whether their data is ready. Raise it if visitors with several tabs open see the fetching notice give up.</value></data>
+  <data name="Admin.Settings.SuggestionPermitsPerMinute" xml:space="preserve"><value>Searches per visitor per minute</value></data>
+  <data name="Admin.Settings.SuggestionPermitsPerMinuteHelp" xml:space="preserve"><value>How many search and suggestion requests one visitor may make per minute: the search page, the spotlight and the player and alliance suggestions share it. Raise it for visitors behind a shared connection who see too-many-requests pages.</value></data>
   <data name="Admin.Settings.VisitorLanePerVisitor" xml:space="preserve"><value>Fetches one visitor can have waiting</value></data>
   <data name="Admin.Settings.VisitorLanePerVisitorHelp" xml:space="preserve"><value>How many game-data fetches a single visitor can have waiting or running at once. Beyond this they are told the data is not available right now, and other visitors are not affected.</value></data>
   <data name="Admin.Settings.Save" xml:space="preserve"><value>Save settings</value></data>
@@ -288,6 +292,7 @@
   <data name="Alliances.Leader" xml:space="preserve"><value>Leader</value></data>
   <data name="Alliances.Members" xml:space="preserve"><value>Members</value></data>
   <data name="Alliances.Roster" xml:space="preserve"><value>Roster</value></data>
+  <data name="Alliances.AccentLink" xml:space="preserve"><value>Change this alliance's colour</value></data>
   <data name="Alliances.Rank" xml:space="preserve"><value>Rank</value></data>
   <data name="Alliances.NoRoster" xml:space="preserve"><value>No roster data for this alliance.</value></data>
   <data name="Alliances.Overview" xml:space="preserve"><value>Overview</value></data>
@@ -385,6 +390,7 @@
   <data name="Kvk.NoMatchups" xml:space="preserve"><value>No matchups found.</value></data>
   <data name="Kvk.PairingCount" xml:space="preserve"><value>Pairings: {0}</value></data>
   <data name="Kvk.Opponent" xml:space="preserve"><value>Opponent</value></data>
+  <data name="Kvk.Matchups.Caption" xml:space="preserve"><value>Kingdom pairings this season</value></data>
   <data name="Events.Title" xml:space="preserve"><value>Events</value></data>
   <data name="Events.Lede" xml:space="preserve"><value>See which events are running in a kingdom, and when they start and end.</value></data>
   <data name="Events.GoTitle" xml:space="preserve"><value>Open a kingdom's events</value></data>
@@ -477,6 +483,14 @@
   <data name="Admin.Keys.AccountGroupHelp" xml:space="preserve"><value>Use the same group name for keys from the same Discord account. Use a different name for each separate account. Existing keys start in “default”.</value></data>
   <data name="Admin.Keys.SaveGroup" xml:space="preserve"><value>Save group</value></data>
   <data name="Admin.Keys.Done.group-saved" xml:space="preserve"><value>Key account saved.</value></data>
+  <data name="Admin.AllianceAccent.Title" xml:space="preserve"><value>Alliance colour</value></data>
+  <data name="Admin.AllianceAccent.Heading" xml:space="preserve"><value>Alliance colour</value></data>
+  <data name="Admin.AllianceAccent.Help" xml:space="preserve"><value>The colour this alliance's pages wear. Pick a hue; each theme sets the brightness so text stays readable. Leave it empty to remove the colour.</value></data>
+  <data name="Admin.AllianceAccent.Kingdom" xml:space="preserve"><value>Kingdom</value></data>
+  <data name="Admin.AllianceAccent.Tag" xml:space="preserve"><value>Alliance tag</value></data>
+  <data name="Admin.AllianceAccent.Hue" xml:space="preserve"><value>Hue (0 to 359)</value></data>
+  <data name="Admin.AllianceAccent.HueHelp" xml:space="preserve"><value>0 is red, 120 green, 240 blue. Empty clears it.</value></data>
+  <data name="Admin.AllianceAccent.Invalid" xml:space="preserve"><value>The hue must be a whole number from 0 to 359, or empty.</value></data>
   <data name="Admin.Accounts.Title" xml:space="preserve"><value>API accounts</value></data>
   <data name="Admin.Accounts.ListTitle" xml:space="preserve"><value>Discord accounts</value></data>
   <data name="Admin.Accounts.Help" xml:space="preserve"><value>Create one account for each Discord account that owns MightPulse keys. Assign keys on the API keys page. Renaming an account does not change its quota.</value></data>
@@ -600,6 +614,15 @@
   <data name="Account.Plan.Default" xml:space="preserve"><value>Included with every account</value></data>
   <data name="Account.Plan.NoEnd" xml:space="preserve"><value>No end date</value></data>
   <data name="Account.Plan.SeeAll" xml:space="preserve"><value>Compare plans</value></data>
+  <data name="Account.Theme.Title" xml:space="preserve"><value>Theme</value></data>
+  <data name="Account.Theme.Help" xml:space="preserve"><value>Choose how the site looks for you. It is saved to your account and follows you to every device.</value></data>
+  <data name="Account.Theme.Apply" xml:space="preserve"><value>Apply theme</value></data>
+  <data name="Account.Theme.Name.auto" xml:space="preserve"><value>Automatic</value></data>
+  <data name="Account.Theme.Name.night" xml:space="preserve"><value>Night</value></data>
+  <data name="Account.Theme.Name.day" xml:space="preserve"><value>Day</value></data>
+  <data name="Account.Theme.Name.ember" xml:space="preserve"><value>Ember</value></data>
+  <data name="Account.Theme.Name.jade" xml:space="preserve"><value>Jade</value></data>
+  <data name="Account.Theme.Name.contrast" xml:space="preserve"><value>High contrast</value></data>
   <data name="Admin.Users.Title" xml:space="preserve"><value>Users</value></data>
   <data name="Admin.Users.ListTitle" xml:space="preserve"><value>Accounts</value></data>
   <data name="Admin.Users.Help" xml:space="preserve"><value>Search by display name or email. Emails are private and shown only here.</value></data>
@@ -1355,8 +1378,10 @@
   <data name="GiftCodes.Empty" xml:space="preserve"><value>There are no active codes right now. New codes appear here as soon as they are found.</value></data>
   <data name="GiftCodes.ListLabel" xml:space="preserve"><value>Active gift codes</value></data>
   <data name="GiftCodes.TapToCopy" xml:space="preserve"><value>Copy</value></data>
+  <data name="GiftCodes.CopyFailedHint" xml:space="preserve"><value>Select it to copy</value></data>
   <data name="GiftCodes.New" xml:space="preserve"><value>New</value></data>
   <data name="GiftCodes.Expires" xml:space="preserve"><value>Expires</value></data>
+  <data name="GiftCodes.Found" xml:space="preserve"><value>Found</value></data>
   <data name="GiftCodes.NoExpiry" xml:space="preserve"><value>No expiry announced</value></data>
   <data name="GiftCodes.RedeemHow" xml:space="preserve"><value>In the game: avatar, Settings, Gift Code. Or on the web:</value></data>
   <data name="GiftCodes.RedeemLink" xml:space="preserve"><value>official gift code page</value></data>
@@ -1994,7 +2019,6 @@
   <data name="Watch.Add" xml:space="preserve"><value>Add to watchlist</value></data>
   <data name="Watch.Remove" xml:space="preserve"><value>Remove from watchlist</value></data>
   <data name="Watchlist.Title" xml:space="preserve"><value>Watchlist</value></data>
-  <data name="Watchlist.Lede" xml:space="preserve"><value>Players and alliances the site follows every day, with their power and the change over the last 7 days.</value></data>
   <data name="Watchlist.Empty" xml:space="preserve"><value>Nothing is on the watchlist yet.</value></data>
   <data name="Watchlist.EmptyOwner" xml:space="preserve"><value>Nothing is on the watchlist yet. Use "Add to watchlist" on a player or alliance page.</value></data>
   <data name="Watchlist.Alliances" xml:space="preserve"><value>Alliances</value></data>
@@ -2008,6 +2032,7 @@
   <data name="History.Change30d" xml:space="preserve"><value>Change, 30 days</value></data>
   <data name="History.PowerTrend" xml:space="preserve"><value>Power over time</value></data>
   <data name="History.TrendLabel" xml:space="preserve"><value>{0}: {1} on {2}, {3} on {4}</value></data>
+  <data name="History.Column.Day" xml:space="preserve"><value>Day (UTC)</value></data>
   <data name="History.AllianceMoves" xml:space="preserve"><value>Alliance moves</value></data>
   <data name="History.NameChanges" xml:space="preserve"><value>Name changes</value></data>
   <data name="History.RenamedFrom" xml:space="preserve"><value>Renamed from</value></data>
@@ -2034,6 +2059,7 @@
   <data name="Quiet.Group.SignalsHelp" xml:space="preserve"><value>Something changed in the last {0} days.</value></data>
   <data name="Quiet.Group.NoData" xml:space="preserve"><value>Not enough data</value></data>
   <data name="Quiet.Group.NoDataHelp" xml:space="preserve"><value>Fewer than {0} days of snapshots, or none from the last day.</value></data>
+  <data name="Quiet.Fold.LoadHint" xml:space="preserve"><value>Show these {0} members</value></data>
   <data name="Quiet.Member" xml:space="preserve"><value>Member</value></data>
   <data name="Quiet.LastSignal" xml:space="preserve"><value>Last change seen (UTC day)</value></data>
   <data name="Quiet.Reliability" xml:space="preserve"><value>Event attendance</value></data>
@@ -2058,13 +2084,11 @@
   <data name="BearHunt.Window" xml:space="preserve"><value>Based on the latest {0} hunts.</value></data>
   <data name="BearHunt.Trend" xml:space="preserve"><value>Hunt strength (total damage per day)</value></data>
   <data name="BearHunt.Top" xml:space="preserve"><value>Top contributors</value></data>
-  <data name="BearHunt.InHunts" xml:space="preserve"><value>in {0} hunts</value></data>
   <data name="BearHunt.NoDamage" xml:space="preserve"><value>No damage entered yet.</value></data>
   <data name="BearHunt.Unreliable" xml:space="preserve"><value>Unreliable front-row players</value></data>
   <data name="BearHunt.UnreliableHelp" xml:space="preserve"><value>Placed in rows 1–{0} and joined less than {1}% of the time, after at least {2} counted hunts there.</value></data>
   <data name="BearHunt.Promotion" xml:space="preserve"><value>Promotion candidates</value></data>
   <data name="BearHunt.PromotionHelp" xml:space="preserve"><value>Not in the front row, joined at least {0}% of hunts and raised their damage by at least {1}%, after at least {2} counted hunts.</value></data>
-  <data name="BearHunt.JoinedCount" xml:space="preserve"><value>joined {0} of {1}</value></data>
   <data name="BearHunt.NobodyListed" xml:space="preserve"><value>Nobody right now.</value></data>
   <data name="BearHunt.Attendance" xml:space="preserve"><value>Attendance</value></data>
   <data name="BearHunt.AttendanceHelp" xml:space="preserve"><value>A hunt counts when the player was expected or joined and attendance was marked.</value></data>
@@ -2088,6 +2112,14 @@
   <data name="BearHunt.HuntTitle" xml:space="preserve"><value>Bear Hunt results</value></data>
   <data name="BearHunt.BackToReport" xml:space="preserve"><value>Back to the Bear Hunt report</value></data>
   <data name="BearHunt.NoResults" xml:space="preserve"><value>No results entered for this hunt yet.</value></data>
+  <data name="BearHunt.Phase.Scheduled" xml:space="preserve"><value>Scheduled</value></data>
+  <data name="BearHunt.Phase.Fought" xml:space="preserve"><value>Hunt</value></data>
+  <data name="BearHunt.Phase.Results" xml:space="preserve"><value>Results in</value></data>
+  <data name="BearHunt.Phase.Waiting" xml:space="preserve"><value>Waiting for results</value></data>
+  <data name="BearHunt.StartsIn" xml:space="preserve"><value>Hunt starts in</value></data>
+  <data name="BearHunt.Next" xml:space="preserve"><value>Next hunt</value></data>
+  <data name="BearHunt.HuntsCount" xml:space="preserve"><value>Hunts</value></data>
+  <data name="BearHunt.AverageDamage" xml:space="preserve"><value>Average damage (earlier to later)</value></data>
   <data name="Admin.BearHunt.Title" xml:space="preserve"><value>Bear Hunt</value></data>
   <data name="Admin.BearHunt.Help" xml:space="preserve"><value>Record each hunt, then enter or import its results. Members see the report on the public page.</value></data>
   <data name="Admin.BearHunt.PublicPage" xml:space="preserve"><value>Open the public page</value></data>
@@ -2252,6 +2284,21 @@
   <data name="Search.Suggest.None" xml:space="preserve"><value>No stored match for "{0}". Press the button to look it up.</value></data>
   <data name="Search.Suggest.Count" xml:space="preserve"><value>{0} suggestions</value></data>
   <data name="Search.Suggest.Hint" xml:space="preserve"><value>Type at least {0} letters of a name, or a governor ID.</value></data>
+  <data name="Search.Spot.Open" xml:space="preserve"><value>Search the site</value></data>
+  <data name="Search.Spot.Placeholder" xml:space="preserve"><value>Search players, alliances, kingdoms, pages</value></data>
+  <data name="Search.Spot.Close" xml:space="preserve"><value>Close search</value></data>
+  <data name="Search.Spot.Hint" xml:space="preserve"><value>Search players, alliances, kingdoms and pages. Press / to open search from any page.</value></data>
+  <data name="Search.Spot.TooShort" xml:space="preserve"><value>Keep typing: a search needs at least {0} characters.</value></data>
+  <data name="Search.Spot.Count.One" xml:space="preserve"><value>1 result</value></data>
+  <data name="Search.Spot.Count.Two" xml:space="preserve"><value>{0} results</value></data>
+  <data name="Search.Spot.Count.Few" xml:space="preserve"><value>{0} results</value></data>
+  <data name="Search.Spot.Count.Many" xml:space="preserve"><value>{0} results</value></data>
+  <data name="Search.Spot.Count.Other" xml:space="preserve"><value>{0} results</value></data>
+  <data name="Search.Spot.Results" xml:space="preserve"><value>Search results</value></data>
+  <data name="Search.Spot.Pages" xml:space="preserve"><value>Pages</value></data>
+  <data name="Search.Spot.Keys" xml:space="preserve"><value>Arrow keys to move, Enter to open, Escape to close</value></data>
+  <data name="Search.Spot.Page.Title" xml:space="preserve"><value>Search</value></data>
+  <data name="Search.Spot.Page.Lead" xml:space="preserve"><value>Players, alliances, kingdoms and pages the site already knows.</value></data>
   <data name="Admin.Crawler.Set.SuggestResults" xml:space="preserve"><value>Suggestions shown while typing</value></data>
   <data name="Admin.Crawler.Error.SuggestResults" xml:space="preserve"><value>Suggestions while typing must be 1 to 20.</value></data>
   <data name="Kvk.NoMatchup" xml:space="preserve"><value>Kingdom {0} has no KvK matchup on record this season. It may not be in a KvK yet, or the kingdom number may be wrong.</value></data>
@@ -2431,6 +2478,7 @@
   <data name="Admin.Error.LivePollSecondsRange" xml:space="preserve"><value>The seconds between checks must be a whole number from 1 to 30.</value></data>
   <data name="Admin.Error.LivePollMaxTriesRange" xml:space="preserve"><value>The number of checks must be a whole number from 1 to 120.</value></data>
   <data name="Admin.Error.StatusPollPermitsPerMinuteRange" xml:space="preserve"><value>The status checks per visitor per minute must be a whole number from 30 to 1200.</value></data>
+  <data name="Admin.Error.SuggestionPermitsPerMinuteRange" xml:space="preserve"><value>The searches per visitor per minute must be a whole number from 30 to 1200.</value></data>
   <data name="Admin.Error.VisitorLanePerVisitorRange" xml:space="preserve"><value>The fetches one visitor can have waiting must be a whole number from 1 to 50.</value></data>
   <data name="Admin.Error.TrafficWindowRange" xml:space="preserve"><value>The widest traffic range must be a whole number of days from 1 to 3650.</value></data>
   <data name="Pager.Label" xml:space="preserve"><value>Pages</value></data>
@@ -2444,6 +2492,14 @@
   <data name="Pager.Newer" xml:space="preserve"><value>Newer rows</value></data>
   <data name="Pager.Older" xml:space="preserve"><value>Older rows</value></data>
   <data name="Pager.GoTo" xml:space="preserve"><value>Page {0}</value></data>
+  <data name="Sheet.Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Studio.Title" xml:space="preserve"><value>Appearance</value></data>
+  <data name="Studio.Open" xml:space="preserve"><value>Appearance</value></data>
+  <data name="Studio.SaveFailed" xml:space="preserve"><value>The theme could not be saved. Try again, or use Apply.</value></data>
+  <data name="Studio.Apply" xml:space="preserve"><value>Apply</value></data>
+  <data name="Chart.ViewData" xml:space="preserve"><value>View as table</value></data>
+  <data name="Fold.Load" xml:space="preserve"><value>Show the list</value></data>
+  <data name="Fold.LoadHint" xml:space="preserve"><value>This list is long, so it stays closed until you ask for it.</value></data>
   <data name="Admin.Traffic.Clamped" xml:space="preserve"><value>The range was cut to the last {0} days. Change the limit in Admin → Settings → Lists and page weight.</value></data>
   <data name="Admin.Traffic.TooSlow" xml:space="preserve"><value>That summary took too long and was stopped to protect the server. Pick a shorter range or add a filter.</value></data>
   <data name="Admin.Traffic.AsOf" xml:space="preserve"><value>Summary as of {0} UTC</value></data>
@@ -2614,8 +2670,6 @@
   <data name="Scout.Kingdom.YourKingdom" xml:space="preserve"><value>Your kingdom</value></data>
   <data name="Scout.Roster.Open" xml:space="preserve"><value>Open profile</value></data>
   <data name="Scout.Fold.History" xml:space="preserve"><value>History</value></data>
-  <data name="Scout.History.Load" xml:space="preserve"><value>Load history</value></data>
-  <data name="Scout.History.Hint" xml:space="preserve"><value>History loads only when you ask for it, to keep this page light.</value></data>
   <data name="Scout.Roster.SortLabel" xml:space="preserve"><value>Sort members by</value></data>
   <data name="Scout.Roster.Name" xml:space="preserve"><value>Name</value></data>
   <data name="Scout.Compare.ShareLabel" xml:space="preserve"><value>Share of combined power: {0}% to {1}, {2}% to {3}</value></data>
@@ -2742,9 +2796,9 @@
   <data name="GiftCodes.Past.ListLabel" xml:space="preserve"><value>Past gift codes</value></data>
   <data name="GiftCodes.Me.CodesTitle" xml:space="preserve"><value>Your codes</value></data>
   <data name="GiftCodes.Me.Progress" xml:space="preserve"><value>{0} of {1} codes claimed</value></data>
+  <data name="Watchlist.Lede" xml:space="preserve"><value>Players and alliances the site follows every day, with their power and the change over the last 7 days.</value></data>
   <data name="Watchlist.Hero.Summary" xml:space="preserve"><value>Watching {0} alliances and {1} players</value></data>
   <data name="Watchlist.Rank" xml:space="preserve"><value>Power {0}</value></data>
-  <data name="Quiet.Fold.Load" xml:space="preserve"><value>Show these {0} members</value></data>
   <data name="Admin.GiftCodes.Set.ShowPast" xml:space="preserve"><value>Show past codes on the public page</value></data>
   <data name="Admin.GiftCodes.Set.ShowPastHelp" xml:space="preserve"><value>Adds a closed "Past codes" section below the list.</value></data>
 <!-- end kc batch 6 -->
@@ -2810,27 +2864,64 @@
   <data name="Admin.ListFold.Count" xml:space="preserve"><value>Rows: {0}</value></data>
   <data name="Admin.Settings.ListFoldRowsHelp" xml:space="preserve"><value>A secondary list on an admin page (inactive codes, sources, runs, decided claims and similar) starts closed when it has more rows than this, with the row count in its head. A shorter list stays open. A list also opens by itself while a filter or search is active, a form has an error, or something in it needs attention.</value></data>
   <data name="Admin.Error.ListFoldRowsRange" xml:space="preserve"><value>The number of rows after which a list folds must be a whole number from 1 to 200.</value></data>
+  <data name="Admin.Settings.ThemesTitle" xml:space="preserve"><value>Look and share cards</value></data>
+  <data name="Admin.Settings.EnabledThemes" xml:space="preserve"><value>Themes visitors can pick</value></data>
+  <data name="Admin.Settings.EnabledThemesHelp" xml:space="preserve"><value>Tick the themes the theme switch offers. At least one. Automatic (follows the device) is always available.</value></data>
+  <data name="Admin.Settings.DefaultTheme" xml:space="preserve"><value>Default theme</value></data>
+  <data name="Admin.Settings.DefaultThemeHelp" xml:space="preserve"><value>What a visitor sees until they pick a theme: Automatic, or one of the ticked themes.</value></data>
+  <data name="Admin.Settings.Theme.auto" xml:space="preserve"><value>Automatic</value></data>
+  <data name="Admin.Settings.Theme.night" xml:space="preserve"><value>Night</value></data>
+  <data name="Admin.Settings.Theme.day" xml:space="preserve"><value>Day</value></data>
+  <data name="Admin.Settings.Theme.ember" xml:space="preserve"><value>Ember</value></data>
+  <data name="Admin.Settings.Theme.jade" xml:space="preserve"><value>Jade</value></data>
+  <data name="Admin.Settings.Theme.contrast" xml:space="preserve"><value>High contrast</value></data>
+  <data name="Admin.Settings.KvkBattleStages" xml:space="preserve"><value>KvK stage names that mean battle</value></data>
+  <data name="Admin.Settings.KvkBattleStagesHelp" xml:space="preserve"><value>Comma-separated stage names (letter case does not matter) that turn the site mood to battle, for example the stage the data reports once the fighting starts. Empty means the mood never turns to battle.</value></data>
+  <data name="Admin.Settings.GiftMoodHours" xml:space="preserve"><value>Fresh gift code window (hours)</value></data>
+  <data name="Admin.Settings.GiftMoodHoursHelp" xml:space="preserve"><value>A gift code turns the background glow to the gift mood for this many hours after it is published. 1 to 168.</value></data>
+  <data name="Admin.Settings.MoodCacheSeconds" xml:space="preserve"><value>Keep the mood for (seconds)</value></data>
+  <data name="Admin.Settings.MoodCacheSecondsHelp" xml:space="preserve"><value>The site mood (the tint of the background glow) is reused for this long before it is worked out again. 10 to 3600.</value></data>
+  <data name="Admin.Settings.ShareCardCacheMb" xml:space="preserve"><value>Share card cache size (MB)</value></data>
+  <data name="Admin.Settings.ShareCardCacheMbHelp" xml:space="preserve"><value>How much disk the rendered share cards may use. 8 to 1024.</value></data>
+  <data name="Admin.Settings.ShareCardMaxAgeHours" xml:space="preserve"><value>Keep share cards for (hours)</value></data>
+  <data name="Admin.Settings.ShareCardMaxAgeHoursHelp" xml:space="preserve"><value>A rendered share card is drawn again after this many hours. 1 to 720.</value></data>
+  <data name="Admin.Settings.ShareCardRenderSlots" xml:space="preserve"><value>Share cards drawn at once</value></data>
+  <data name="Admin.Settings.ShareCardRenderSlotsHelp" xml:space="preserve"><value>How many share card images the server draws at the same time; other visitors wait for a free slot. 1 to 8.</value></data>
+  <data name="Admin.Error.EnabledThemesNone" xml:space="preserve"><value>Tick at least one theme.</value></data>
+  <data name="Admin.Error.DefaultThemeNotEnabled" xml:space="preserve"><value>The default theme must be Automatic or one of the ticked themes.</value></data>
+  <data name="Admin.Error.KvkBattleStagesInvalid" xml:space="preserve"><value>Use at most 10 stage names of up to 40 characters each.</value></data>
+  <data name="Admin.Error.GiftMoodHoursRange" xml:space="preserve"><value>The fresh gift code window must be a whole number of hours from 1 to 168.</value></data>
+  <data name="Admin.Error.MoodCacheSecondsRange" xml:space="preserve"><value>The mood cache time must be a whole number of seconds from 10 to 3600.</value></data>
+  <data name="Admin.Error.ShareCardCacheMbRange" xml:space="preserve"><value>The share card cache size must be a whole number of megabytes from 8 to 1024.</value></data>
+  <data name="Admin.Error.ShareCardMaxAgeHoursRange" xml:space="preserve"><value>The share card keep time must be a whole number of hours from 1 to 720.</value></data>
+  <data name="Admin.Error.ShareCardRenderSlotsRange" xml:space="preserve"><value>The share card slots must be a whole number from 1 to 8.</value></data>
   <data name="Admin.Error.ClaimResultShownMinutesRange" xml:space="preserve"><value>The minutes to show a finished claim must be a whole number from 1 to 120.</value></data>
-  <data name="Kc.Field.Required" xml:space="preserve"><value>Required</value></data>
-  <data name="Kc.Loading" xml:space="preserve"><value>Loading…</value></data>
+  <data name="K.Countdown.Days" xml:space="preserve"><value>Days</value></data>
+  <data name="K.Countdown.Hours" xml:space="preserve"><value>Hours</value></data>
+  <data name="K.Countdown.Minutes" xml:space="preserve"><value>Minutes</value></data>
+  <data name="K.Countdown.Seconds" xml:space="preserve"><value>Seconds</value></data>
+  <data name="K.Countdown.Sep" xml:space="preserve"><value>, </value></data>
+  <data name="K.Field.Required" xml:space="preserve"><value>Required</value></data>
+  <data name="K.Loading" xml:space="preserve"><value>Loading…</value></data>
+  <data name="K.Notice.More" xml:space="preserve"><value>Details</value></data>
+  <data name="K.Pass.Kingdom" xml:space="preserve"><value>Kingdom {0}</value></data>
+  <data name="K.Pass.Qr" xml:space="preserve"><value>QR code that opens this page</value></data>
+  <data name="K.Pass.Share" xml:space="preserve"><value>Share card</value></data>
+  <data name="K.Phase.Done" xml:space="preserve"><value>Done</value></data>
+  <data name="K.Phase.Now" xml:space="preserve"><value>Current</value></data>
+  <data name="K.Phase.Upcoming" xml:space="preserve"><value>Upcoming</value></data>
+  <data name="K.Spark.Alt" xml:space="preserve"><value>Trend over {0} readings: from {1} to {2}</value></data>
+  <data name="K.Stat.Down" xml:space="preserve"><value>Down</value></data>
+  <data name="K.Stat.Flat" xml:space="preserve"><value>No change</value></data>
+  <data name="K.Stat.Up" xml:space="preserve"><value>Up</value></data>
   <data name="StyleGuide.Title" xml:space="preserve"><value>Style guide</value></data>
-  <data name="StyleGuide.Eyebrow" xml:space="preserve"><value>Owner tools</value></data>
-  <data name="StyleGuide.Lede" xml:space="preserve"><value>Every shared component in its states, in both languages. Sample text only, no game data.</value></data>
+  <data name="StyleGuide.Lede" xml:space="preserve"><value>Every component of the new design in all five themes. Sample text only, no game data.</value></data>
   <data name="StyleGuide.Action.Admin" xml:space="preserve"><value>Back to admin</value></data>
-  <data name="StyleGuide.Action.Other" xml:space="preserve"><value>Show Arabic</value></data>
-  <data name="StyleGuide.OtherLanguage" xml:space="preserve"><value>The same components in Arabic</value></data>
-  <data name="StyleGuide.HeaderNote" xml:space="preserve"><value>Page header: the top of this page. Eyebrow, the page's only h1, a lede, actions at the end, and the data age line.</value></data>
   <data name="StyleGuide.Buttons" xml:space="preserve"><value>Buttons</value></data>
-  <data name="StyleGuide.Buttons.Note" xml:space="preserve"><value>Gold is the main action and the only one you press first. Secondary sits beside it, ghost on busy surfaces, danger removes. Hover lightens, keyboard focus shows a gold ring, a press drops the edge. Small buttons are drawn 36px tall and keep a 44px target.</value></data>
-  <data name="StyleGuide.Disabled.Note" xml:space="preserve"><value>Disabled: flat, dashed and muted, still readable.</value></data>
   <data name="StyleGuide.Btn.Primary" xml:space="preserve"><value>Claim</value></data>
   <data name="StyleGuide.Btn.Secondary" xml:space="preserve"><value>Export</value></data>
   <data name="StyleGuide.Btn.Ghost" xml:space="preserve"><value>Details</value></data>
-  <data name="StyleGuide.Btn.Danger" xml:space="preserve"><value>Remove</value></data>
   <data name="StyleGuide.Btn.Disabled" xml:space="preserve"><value>Not yet</value></data>
-  <data name="StyleGuide.Btn.Older" xml:space="preserve"><value>Older buttons, until their pages move to the components.</value></data>
-  <data name="StyleGuide.Btn.OldPrimary" xml:space="preserve"><value>Primary button</value></data>
-  <data name="StyleGuide.Btn.OldOutline" xml:space="preserve"><value>Outline button</value></data>
   <data name="StyleGuide.Fields" xml:space="preserve"><value>Fields</value></data>
   <data name="StyleGuide.Field.Name" xml:space="preserve"><value>Governor name</value></data>
   <data name="StyleGuide.Field.NameHint" xml:space="preserve"><value>As it shows in the game, in any script.</value></data>
@@ -2842,8 +2933,6 @@
   <data name="StyleGuide.Field.RoleR5" xml:space="preserve"><value>R5 leader</value></data>
   <data name="StyleGuide.Field.RoleR4" xml:space="preserve"><value>R4 officer</value></data>
   <data name="StyleGuide.Field.RoleMember" xml:space="preserve"><value>Member</value></data>
-  <data name="StyleGuide.Field.Note" xml:space="preserve"><value>Note</value></data>
-  <data name="StyleGuide.Field.NoteHint" xml:space="preserve"><value>Up to 280 characters.</value></data>
   <data name="StyleGuide.Field.Locked" xml:space="preserve"><value>Home kingdom</value></data>
   <data name="StyleGuide.Field.LockedHint" xml:space="preserve"><value>Set in Settings.</value></data>
   <data name="StyleGuide.Choices" xml:space="preserve"><value>Check boxes, radios and switches</value></data>
@@ -2851,9 +2940,6 @@
   <data name="StyleGuide.Check.AlertsHint" xml:space="preserve"><value>When a watched rival gains power fast.</value></data>
   <data name="StyleGuide.Check.Digest" xml:space="preserve"><value>Weekly summary</value></data>
   <data name="StyleGuide.Check.Locked" xml:space="preserve"><value>Owner only</value></data>
-  <data name="StyleGuide.Radio.Legend" xml:space="preserve"><value>Show times in</value></data>
-  <data name="StyleGuide.Radio.Utc" xml:space="preserve"><value>UTC (game time)</value></data>
-  <data name="StyleGuide.Radio.Local" xml:space="preserve"><value>My local time</value></data>
   <data name="StyleGuide.Switch.Public" xml:space="preserve"><value>Public roster</value></data>
   <data name="StyleGuide.Switch.PublicHint" xml:space="preserve"><value>Anyone with the link can see it.</value></data>
   <data name="StyleGuide.Switch.Checks" xml:space="preserve"><value>Gift code checks</value></data>
@@ -2874,82 +2960,85 @@
   <data name="StyleGuide.Table.Row1" xml:space="preserve"><value>Sample Lord</value></data>
   <data name="StyleGuide.Table.Row2" xml:space="preserve"><value>Second Sample</value></data>
   <data name="StyleGuide.Table.Row3" xml:space="preserve"><value>Third Sample</value></data>
-  <data name="StyleGuide.Panels" xml:space="preserve"><value>Panels</value></data>
-  <data name="StyleGuide.Panel.Title" xml:space="preserve"><value>Alliance roster</value></data>
-  <data name="StyleGuide.Panel.Body" xml:space="preserve"><value>A panel holds one form or one table. Panels never nest and never take a shadow.</value></data>
-  <data name="StyleGuide.Panel.Action" xml:space="preserve"><value>Open</value></data>
-  <data name="StyleGuide.Panel.Gold" xml:space="preserve"><value>Gold panel: the one thing on the page that matters most.</value></data>
   <data name="StyleGuide.Stats" xml:space="preserve"><value>Stats</value></data>
   <data name="StyleGuide.Stat.Power" xml:space="preserve"><value>Total power</value></data>
   <data name="StyleGuide.Stat.PowerNote" xml:space="preserve"><value>+4.2% this week</value></data>
   <data name="StyleGuide.Stat.Kills" xml:space="preserve"><value>Troops killed</value></data>
   <data name="StyleGuide.Stat.KillsNote" xml:space="preserve"><value>−1.1% this week</value></data>
   <data name="StyleGuide.Stat.Members" xml:space="preserve"><value>Members</value></data>
-  <data name="StyleGuide.Stat.Gear" xml:space="preserve"><value>Gear power</value></data>
   <data name="StyleGuide.Chips" xml:space="preserve"><value>Chips, live and codes</value></data>
   <data name="StyleGuide.Chip.Milestone" xml:space="preserve"><value>Milestone</value></data>
   <data name="StyleGuide.Chip.Win" xml:space="preserve"><value>Joined</value></data>
   <data name="StyleGuide.Chip.Info" xml:space="preserve"><value>New</value></data>
   <data name="StyleGuide.Chip.Stale" xml:space="preserve"><value>Outdated</value></data>
   <data name="StyleGuide.Chip.Loss" xml:space="preserve"><value>Lost</value></data>
-  <data name="StyleGuide.Chip.Mute" xml:space="preserve"><value>Paused</value></data>
-  <data name="StyleGuide.Live" xml:space="preserve"><value>Live</value></data>
   <data name="StyleGuide.Notices" xml:space="preserve"><value>Notices</value></data>
   <data name="StyleGuide.Notice.Info" xml:space="preserve"><value>The roster refreshes every hour.</value></data>
-  <data name="StyleGuide.Notice.Wait" xml:space="preserve"><value>Fetching the latest numbers…</value></data>
   <data name="StyleGuide.Notice.Warn" xml:space="preserve"><value>The game data service is busy. Showing saved data from 2 hours ago.</value></data>
   <data name="StyleGuide.Notice.WarnAction" xml:space="preserve"><value>Try again</value></data>
   <data name="StyleGuide.Notice.Error" xml:space="preserve"><value>That kingdom number does not exist.</value></data>
   <data name="StyleGuide.Empty" xml:space="preserve"><value>Empty states</value></data>
   <data name="StyleGuide.Empty.List" xml:space="preserve"><value>No one is on your watchlist yet.</value></data>
   <data name="StyleGuide.Empty.ListAction" xml:space="preserve"><value>Find a player</value></data>
-  <data name="StyleGuide.Empty.Search" xml:space="preserve"><value>No player has that name. Check the spelling, or search by ID.</value></data>
-  <data name="StyleGuide.Confirm" xml:space="preserve"><value>Confirm</value></data>
-  <data name="StyleGuide.Confirm.Note" xml:space="preserve"><value>The button opens the question beside the real action; press it again to back out.</value></data>
-  <data name="StyleGuide.Confirm.Trigger" xml:space="preserve"><value>Remove alliance</value></data>
-  <data name="StyleGuide.Confirm.Question" xml:space="preserve"><value>Remove Sample alliance from the watchlist? Its saved history stays.</value></data>
-  <data name="StyleGuide.Confirm.Yes" xml:space="preserve"><value>Yes, remove</value></data>
   <data name="StyleGuide.Skeleton" xml:space="preserve"><value>Loading</value></data>
   <data name="StyleGuide.Fold" xml:space="preserve"><value>Folds</value></data>
-  <data name="StyleGuide.Fold.Note" xml:space="preserve"><value>Native details, no script. A heavy section that starts closed renders a link that reloads the page with it open.</value></data>
   <data name="StyleGuide.Fold.Open" xml:space="preserve"><value>Open section</value></data>
   <data name="StyleGuide.Fold.Closed" xml:space="preserve"><value>Closed section</value></data>
   <data name="StyleGuide.Fold.Lazy" xml:space="preserve"><value>Heavy section</value></data>
   <data name="StyleGuide.Fold.Rows" xml:space="preserve"><value>Rows render here.</value></data>
   <data name="StyleGuide.Fold.Cheap" xml:space="preserve"><value>Light content that is always rendered.</value></data>
-  <data name="StyleGuide.Fold.Load" xml:space="preserve"><value>Load this section</value></data>
   <data name="StyleGuide.Pager" xml:space="preserve"><value>Pager</value></data>
   <data name="StyleGuide.Pager.Note" xml:space="preserve"><value>Two pagers on one page, each with its own parameter. The other query values survive every link.</value></data>
-  <data name="StyleGuide.Vocabulary" xml:space="preserve"><value>Kingdom Command pieces</value></data>
-  <data name="StyleGuide.Motion" xml:space="preserve"><value>All motion stops when the device asks for reduced motion.</value></data>
-  <data name="StyleGuide.Hero.Live" xml:space="preserve"><value>Live sample</value></data>
-  <data name="StyleGuide.Hero.Title" xml:space="preserve"><value>War Room</value></data>
-  <data name="StyleGuide.Hero.Text" xml:space="preserve"><value>Hero with a gold border, a sheen and embers.</value></data>
-  <data name="StyleGuide.Count.Reset" xml:space="preserve"><value>Daily reset</value></data>
-  <data name="StyleGuide.Count.Bear" xml:space="preserve"><value>Bear Hunt</value></data>
-  <data name="StyleGuide.Split.Label" xml:space="preserve"><value>Sample split: 55 percent to us</value></data>
-  <data name="StyleGuide.Split.Us" xml:space="preserve"><value>Us</value></data>
-  <data name="StyleGuide.Split.Them" xml:space="preserve"><value>Them</value></data>
-  <data name="StyleGuide.Feed.Gift" xml:space="preserve"><value>Sample gift code</value></data>
-  <data name="StyleGuide.Feed.GiftMeta" xml:space="preserve"><value>2 min ago · gift codes</value></data>
-  <data name="StyleGuide.Feed.Rival" xml:space="preserve"><value>Sample rival alert</value></data>
-  <data name="StyleGuide.Feed.RivalMeta" xml:space="preserve"><value>1 h ago · watchlist</value></data>
-  <data name="StyleGuide.Feed.Roster" xml:space="preserve"><value>Sample roster note</value></data>
-  <data name="StyleGuide.Feed.RosterMeta" xml:space="preserve"><value>signals, not login times</value></data>
-  <data name="StyleGuide.Feed.Event" xml:space="preserve"><value>Sample event</value></data>
-  <data name="StyleGuide.Feed.EventMeta" xml:space="preserve"><value>soon · events</value></data>
-  <data name="StyleGuide.Feed.Milestone" xml:space="preserve"><value>Sample milestone</value></data>
-  <data name="StyleGuide.Feed.MilestoneMeta" xml:space="preserve"><value>today · history</value></data>
-  <data name="StyleGuide.Tile.Roster" xml:space="preserve"><value>Roster</value></data>
-  <data name="StyleGuide.Tile.Signups" xml:space="preserve"><value>Sign-ups</value></data>
-  <data name="StyleGuide.Tile.Kvk" xml:space="preserve"><value>KvK</value></data>
-  <data name="StyleGuide.Tile.Watchlist" xml:space="preserve"><value>Watchlist</value></data>
-  <data name="StyleGuide.Tile.History" xml:space="preserve"><value>History</value></data>
-  <data name="StyleGuide.Confirm.OpenTrigger" xml:space="preserve"><value>Turn on checks</value></data>
-  <data name="StyleGuide.Confirm.OpenQuestion" xml:space="preserve"><value>Turn gift code checks on now? The first check runs within a minute.</value></data>
-  <data name="StyleGuide.Confirm.OpenYes" xml:space="preserve"><value>Yes, turn on</value></data>
   <data name="StyleGuide.Check.Rules" xml:space="preserve"><value>I have read the event rules</value></data>
   <data name="StyleGuide.Check.RulesError" xml:space="preserve"><value>Tick this box to sign up.</value></data>
+  <data name="StyleGuide.K.Themes" xml:space="preserve"><value>Theme</value></data>
+  <data name="StyleGuide.K.Theme.all" xml:space="preserve"><value>All five</value></data>
+  <data name="StyleGuide.K.Theme.night" xml:space="preserve"><value>Night</value></data>
+  <data name="StyleGuide.K.Theme.day" xml:space="preserve"><value>Day</value></data>
+  <data name="StyleGuide.K.Theme.ember" xml:space="preserve"><value>Ember</value></data>
+  <data name="StyleGuide.K.Theme.jade" xml:space="preserve"><value>Jade</value></data>
+  <data name="StyleGuide.K.Theme.contrast" xml:space="preserve"><value>High contrast</value></data>
+  <data name="StyleGuide.K.Tokens" xml:space="preserve"><value>Colour and type</value></data>
+  <data name="StyleGuide.K.Token.Accent" xml:space="preserve"><value>Accent</value></data>
+  <data name="StyleGuide.K.Token.Accent2" xml:space="preserve"><value>Accent 2</value></data>
+  <data name="StyleGuide.K.Token.Aurora" xml:space="preserve"><value>Aurora</value></data>
+  <data name="StyleGuide.K.Token.Win" xml:space="preserve"><value>Win</value></data>
+  <data name="StyleGuide.K.Token.Loss" xml:space="preserve"><value>Loss</value></data>
+  <data name="StyleGuide.K.Token.Warn" xml:space="preserve"><value>Warning</value></data>
+  <data name="StyleGuide.K.Token.Info" xml:space="preserve"><value>Info</value></data>
+  <data name="StyleGuide.K.Token.Series" xml:space="preserve"><value>Series</value></data>
+  <data name="StyleGuide.K.Type.Display" xml:space="preserve"><value>Display line</value></data>
+  <data name="StyleGuide.K.Type.Title" xml:space="preserve"><value>A title in the middle of a page</value></data>
+  <data name="StyleGuide.K.Type.Body" xml:space="preserve"><value>Body text is set to be read for a long time, at a comfortable size and line height.</value></data>
+  <data name="StyleGuide.K.Type.Quiet" xml:space="preserve"><value>Quiet text for notes and hints.</value></data>
+  <data name="StyleGuide.K.Btn.Link" xml:space="preserve"><value>Open page</value></data>
+  <data name="StyleGuide.K.Chip.Link" xml:space="preserve"><value>Filter link</value></data>
+  <data name="StyleGuide.K.Chip.Active" xml:space="preserve"><value>Selected</value></data>
+  <data name="StyleGuide.K.Badge.Info" xml:space="preserve"><value>Beta</value></data>
+  <data name="StyleGuide.K.Avatars" xml:space="preserve"><value>Avatars and crest</value></data>
+  <data name="StyleGuide.K.Cards" xml:space="preserve"><value>Cards</value></data>
+  <data name="StyleGuide.K.Card.Glass" xml:space="preserve"><value>Glass card</value></data>
+  <data name="StyleGuide.K.Card.GlassBody" xml:space="preserve"><value>Frosted where the browser can blur what is behind it; solid everywhere else.</value></data>
+  <data name="StyleGuide.K.Card.Solid" xml:space="preserve"><value>Solid card</value></data>
+  <data name="StyleGuide.K.Card.SolidBody" xml:space="preserve"><value>The everyday container for a block of content.</value></data>
+  <data name="StyleGuide.K.Stat.Flat" xml:space="preserve"><value>No change</value></data>
+  <data name="StyleGuide.K.Rows" xml:space="preserve"><value>List rows</value></data>
+  <data name="StyleGuide.K.Row.Meta" xml:space="preserve"><value>Sample alliance · rank 1</value></data>
+  <data name="StyleGuide.K.Notice.Success" xml:space="preserve"><value>Your changes are saved.</value></data>
+  <data name="StyleGuide.K.Empty.Body" xml:space="preserve"><value>Add someone and their power shows up here.</value></data>
+  <data name="StyleGuide.K.Tabs" xml:space="preserve"><value>Tabs</value></data>
+  <data name="StyleGuide.K.Tabs.Label" xml:space="preserve"><value>Sample sections</value></data>
+  <data name="StyleGuide.K.Tabs.Overview" xml:space="preserve"><value>Overview</value></data>
+  <data name="StyleGuide.K.Tabs.Members" xml:space="preserve"><value>Members</value></data>
+  <data name="StyleGuide.K.Tabs.History" xml:space="preserve"><value>History</value></data>
+  <data name="StyleGuide.K.Chart" xml:space="preserve"><value>Chart frame</value></data>
+  <data name="StyleGuide.K.Chart.Title" xml:space="preserve"><value>Power over eight weeks</value></data>
+  <data name="StyleGuide.K.Chart.Summary" xml:space="preserve"><value>Power rises, kills fall and members hold steady over eight weeks.</value></data>
+  <data name="StyleGuide.K.Chart.Table" xml:space="preserve"><value>The same numbers as a table go here.</value></data>
+  <data name="StyleGuide.K.Sheet" xml:space="preserve"><value>Sheet</value></data>
+  <data name="StyleGuide.K.Sheet.Open" xml:space="preserve"><value>Open the sheet</value></data>
+  <data name="StyleGuide.K.Sheet.Title" xml:space="preserve"><value>Sample sheet</value></data>
+  <data name="StyleGuide.K.Sheet.Body" xml:space="preserve"><value>A bottom sheet on a phone and a centred panel on a wide screen. Escape or a tap outside closes it.</value></data>
   <data name="Admin.Users.BanConfirm" xml:space="preserve"><value>Ban this account? Its owner will not be able to sign in.</value></data>
   <data name="Admin.Users.PlanEndConfirm" xml:space="preserve"><value>End this plan now? The account goes back to the default plan.</value></data>
   <data name="Admin.Plans.DeleteConfirm" xml:space="preserve"><value>Delete this plan? This cannot be undone.</value></data>
@@ -3176,6 +3265,7 @@
   <data name="Advisor.Field.Research" xml:space="preserve"><value>Research</value></data>
   <data name="Advisor.Field.AdditionalAccountDetails" xml:space="preserve"><value>Additional account details</value></data>
   <data name="Advisor.Lede" xml:space="preserve"><value>Your next steps, worked out from what you enter about your account. Fill in what you know and save; the plan updates.</value></data>
+  <data name="Advisor.Fresh" xml:space="preserve"><value>Worked out each time you open the page, from what you last saved.</value></data>
   <data name="Advisor.Sections" xml:space="preserve"><value>Advisor sections</value></data>
   <data name="Advisor.Nav.Plan" xml:space="preserve"><value>My plan</value></data>
   <data name="Advisor.Nav.Events" xml:space="preserve"><value>Upcoming events</value></data>

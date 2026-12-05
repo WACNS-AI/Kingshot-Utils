@@ -3,7 +3,7 @@
 const fs = require('fs'); const vm = require('vm');
 const { bundle } = require('./module-bundle');
 // argv[2] is the site's wwwroot/js folder; the modules a page with this feature loads, as the layout would.
-const src = bundle(process.argv[2], ["core.js"]);
+const src = bundle(process.argv[2], ["k/core.js"]);
 const store = {};
 const reloadKey = 'ks-auto-reload:/players/1';
 function pendingNotice() {

@@ -274,7 +274,7 @@ public class SiteRequestLogPageTests
         Assert.Contains("data-sitelog-total=\"1\"", list);
         Assert.Contains("https://mightpulse.com/api/kvk/scores/7", list);
         Assert.Contains("site_http_403", list);
-        Assert.Contains("href=\"/admin/site-log\" aria-current=page", list);
+        Assert.Matches("href=\"/admin/site-log\"[^>]*aria-current=\"page\"", list);
 
         var id = (await log.SearchAsync(new SiteRequestFilter(), KeysetRequest.FirstPage(50), default)).Rows[0].Id;
         var detail = await (await owner.GetAsync($"/admin/site-log/{id}")).Content.ReadAsStringAsync();

@@ -3,6 +3,7 @@ using System.Globalization;
 using Kingshot_Utils.Features.Accounts;
 using Kingshot_Utils.Audit;
 using Kingshot_Utils.Features.Input;
+using Kingshot_Utils.Features.Theming;
 using Kingshot_Utils.Localization;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.Paging;
@@ -24,7 +25,8 @@ public sealed class AccountController(
     SafeSiteSettings settings,
     IMightPulseClient mightPulse,
     GovernorLinkStore links,
-    GovernorClaimStore claims
+    GovernorClaimStore claims,
+    IUserPreferenceStore preferences
 ) : Controller
 {
     private const string ProviderItem = "provider";
@@ -148,7 +150,24 @@ public sealed class AccountController(
             target: $"provider={provider}"
         );
         await UserSignIn.SignInAsync(HttpContext, user, time);
+        await ApplySavedThemeAsync(user.Id, ct);
         return LocalRedirect(returnUrl);
+    }
+
+    /// <summary>Puts the account's saved theme on this browser, so the next page already shows it. A failed read leaves the cookie as it was.</summary>
+    private async Task ApplySavedThemeAsync(long userId, CancellationToken ct)
+    {
+        try
+        {
+            if (await preferences.GetThemeAsync(userId, ct) is { } saved)
+            {
+                ThemeCookie.Write(Response, Request, saved);
+            }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            // The theme is cosmetic; signing in must not fail because it could not be read.
+        }
     }
 
     private async Task<IActionResult> LinkCallbackAsync(string linkItem, ExternalIdentity identity, CancellationToken ct)

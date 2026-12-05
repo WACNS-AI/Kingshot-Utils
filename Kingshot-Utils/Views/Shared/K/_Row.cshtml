@@ -1,0 +1,43 @@
+@* A list row: the whole row is one link. An avatar (an image, or the first letter of the name when there is none), a title
+   and an optional line under it (both dir="auto": a name in one script inside a page in the other keeps its own direction),
+   an optional MetaHtml in its place (markup the caller has encoded), and an optional value at the end. TransitionKey becomes data-vt, the shared element of a view transition.
+   Usage: <partial name="K/_Row" model='new KRowVm("/players/7", avatar, name, meta, "9.1M", "player-7")' /> *@
+@model KRowVm
+@{
+    // Written only when there is a key: an empty data-vt would name a transition that nothing else matches.
+    var vt = string.IsNullOrWhiteSpace(Model.TransitionKey)
+        ? HtmlString.Empty
+        : new HtmlString("data-vt=\"" + System.Text.Encodings.Web.HtmlEncoder.Default.Encode(Model.TransitionKey) + "\"");
+}
+<a class="k-row" href="@Model.Href" @vt>
+    @if (Model.Avatar is { } avatar)
+    {
+        if (!string.IsNullOrWhiteSpace(avatar.Url))
+        {
+            <img class="k-avatar k-row__avatar" src="@avatar.Url" alt="" style="--k-avatar-size:@(avatar.Size)px" width="@avatar.Size" height="@avatar.Size" referrerpolicy="no-referrer" loading="lazy" decoding="async" />
+        }
+        else
+        {
+            // First letter as a whole character; a name that starts with half a surrogate pair (or is empty) shows "?" instead of failing.
+            var name = (avatar.Name ?? "").Trim();
+            var initial = name.Length > 0 && System.Text.Rune.TryGetRuneAt(name, 0, out var rune) ? rune.ToString().ToUpperInvariant() : "?";
+            <span class="k-avatar k-row__avatar" aria-hidden="true" style="--k-avatar-size:@(avatar.Size)px">@initial</span>
+        }
+    }
+    <span class="k-row__text">
+        <span class="k-row__title" dir="auto">@Model.Title</span>
+        @if (Model.MetaHtml is not null)
+        {
+            <span class="k-row__meta" dir="auto">@Model.MetaHtml</span>
+        }
+        else if (!string.IsNullOrWhiteSpace(Model.Meta))
+        {
+            <span class="k-row__meta" dir="auto">@Model.Meta</span>
+        }
+    </span>
+    @if (!string.IsNullOrWhiteSpace(Model.Trailing))
+    {
+        <span class="k-row__trailing k-num" dir="ltr">@if (!string.IsNullOrWhiteSpace(Model.TrailingLabel)) {<span class="k-sr" dir="auto">@Model.TrailingLabel </span>}@Model.Trailing</span>
+    }
+    <svg class="k-row__chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6" /></svg>
+</a>

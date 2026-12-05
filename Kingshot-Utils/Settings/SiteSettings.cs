@@ -91,6 +91,8 @@ public sealed record SiteSettings
     public const int MaxLivePollMaxTries = 120;
     public const int MinStatusPollPermitsPerMinute = 30;
     public const int MaxStatusPollPermitsPerMinute = 1200;
+    public const int MinSuggestionPermitsPerMinute = 30;
+    public const int MaxSuggestionPermitsPerMinute = 1200;
     public const int MinVisitorLanePerVisitor = 1;
     public const int MaxVisitorLanePerVisitor = 50;
 
@@ -132,6 +134,9 @@ public sealed record SiteSettings
 
     /// <summary>How many status checks one visitor's pages may make per minute (the fetching notice's polling).</summary>
     public int StatusPollPermitsPerMinute { get; init; } = 120;
+
+    /// <summary>How many search and suggestion requests one visitor may make per minute (the search page, the spotlight and the players and alliances suggestions share it).</summary>
+    public int SuggestionPermitsPerMinute { get; init; } = 120;
 
     /// <summary>How many visitor fetches one visitor may have waiting or running at once; beyond it the visitor is told the data is not available right now, and other visitors are not affected.</summary>
     public int VisitorLanePerVisitor { get; init; } = 10;
@@ -200,6 +205,64 @@ public sealed record SiteSettings
 
     /// <summary>A secondary list with more rows than this starts closed (a fold); a shorter one stays open. Every folded list reads it.</summary>
     public int ListFoldRows { get; init; } = 10;
+
+    // ---------------------------------------------------------------- look and share cards (Admin → Settings) --
+
+    /// <summary>The theme names a visitor can pick (the <c>data-theme</c> spelling). <c>auto</c> is not listed: it is always allowed.</summary>
+    public static readonly IReadOnlyList<string> AllThemes = ["night", "day", "ember", "jade", "contrast"];
+
+    /// <summary>The theme a visitor with no saved choice sees: <c>auto</c> or one of <see cref="EnabledThemes"/>.</summary>
+    public string DefaultTheme { get; init; } = "auto";
+
+    /// <summary>The themes visitors may choose between. At least one.</summary>
+    public IReadOnlyList<string> EnabledThemes { get; init; } = ["night", "day", "ember", "jade", "contrast"];
+
+    /// <summary>
+    /// KvK stage names (any letter case) that mean the battle is on, so the mood turns to battle. Empty until the owner has seen the
+    /// stage name in the data.
+    /// </summary>
+    public IReadOnlyList<string> KvkBattleStages { get; init; } = [];
+
+    public const int MaxKvkBattleStages = 10;
+
+    /// <summary>The longest one stage name may be.</summary>
+    public const int MaxKvkBattleStageLength = 40;
+
+    /// <summary>
+    /// The longest the stage list may be as typed: every stage at its longest, each followed by a comma and a space. The Settings
+    /// input's maxlength, so the browser never cuts a list the server accepts.
+    /// </summary>
+    public const int MaxKvkBattleStagesText = MaxKvkBattleStages * (MaxKvkBattleStageLength + 2);
+
+    public const int MinGiftMoodHours = 1;
+    public const int MaxGiftMoodHours = 168;
+
+    /// <summary>Hours a gift code counts as fresh on the mood line.</summary>
+    public int GiftMoodHours { get; init; } = 24;
+
+    public const int MinMoodCacheSeconds = 10;
+    public const int MaxMoodCacheSeconds = 3600;
+
+    /// <summary>Seconds the home mood line is reused before it is worked out again.</summary>
+    public int MoodCacheSeconds { get; init; } = 60;
+
+    public const int MinShareCardCacheMb = 8;
+    public const int MaxShareCardCacheMb = 1024;
+
+    /// <summary>Megabytes of rendered share cards kept on disk.</summary>
+    public int ShareCardCacheMb { get; init; } = 64;
+
+    public const int MinShareCardMaxAgeHours = 1;
+    public const int MaxShareCardMaxAgeHours = 720;
+
+    /// <summary>Hours a rendered share card is kept before it is drawn again.</summary>
+    public int ShareCardMaxAgeHours { get; init; } = 24;
+
+    public const int MinShareCardRenderSlots = 1;
+    public const int MaxShareCardRenderSlots = 8;
+
+    /// <summary>Share cards drawn at the same time; more visitors wait for a free slot.</summary>
+    public int ShareCardRenderSlots { get; init; } = 2;
 
     /// <summary>Seconds between the Home card's checks on a running claim.</summary>
     public int ClaimPollSeconds { get; init; } = 2;

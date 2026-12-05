@@ -3,66 +3,57 @@
 @model Kingshot_Utils.Features.Advisor.AdvisorPage
 @{
     var goal = Model.Plan.UpgradeGoal!;
+    Func<object?, IHtmlContent> steps =
+        @<ol class="adv-steps">
+            @foreach (var stage in goal.Stages)
+            {
+                <li>
+                    <strong>@stage.Label</strong>
+                    @if (stage.InProgress)
+                    {
+                        <span class="k-badge k-badge--warn">@L["Advisor.Plan.InProgress"]</span>
+                    }
+                    @if (stage.Starts is { } starts)
+                    {
+                        <span class="adv-when">@L["Advisor.Plan.StageStart", AdvisorText.When(starts)]</span>
+                    }
+                    @if (stage.Ends is { } ends)
+                    {
+                        <span class="adv-when">@L["Advisor.Plan.StageFinish", AdvisorText.When(ends)]</span>
+                    }
+                </li>
+            }
+        </ol>;
 }
-<section class="kc-panel" aria-labelledby="advisor-route-title">
-    <header class="kc-panel-head">
-        <h3 class="kc-panel-title" id="advisor-route-title">@L["Advisor.Plan.Route"]</h3>
-    </header>
-    <div class="kc-stack">
-        @if (Model.Plan.NextAction != goal.Advice)
-        {
-            <p>@goal.Advice</p>
-        }
-        @if (goal.Finish is { } finish && goal.Stages.Length > 0)
-        {
-            <dl class="kc-stats">
-                <div class="kc-stat">
-                    <dt class="kc-stat-label">@L["Advisor.Plan.EstimatedUnlock"]</dt>
-                    <dd class="kc-stat-value">@AdvisorText.When(finish)</dd>
-                </div>
-            </dl>
-            <p class="kc-small">@L["Advisor.Plan.Assumes"]</p>
-        }
-        @if (goal.DeadlineStatus is { } deadlineStatus)
-        {
-            <p>@deadlineStatus</p>
-        }
-        @if (goal.Stages.Length > 0)
-        {
-            <details class="kc-fold kc-advisor-steps">
-                <partial name="Kc/_FoldHead" model='(L["Advisor.Plan.ShowSteps", goal.Stages.Length].Value, (string?)null)' />
-                <div class="kc-fold-body">
-                    <ol>
-                        @foreach (var stage in goal.Stages)
-                        {
-                            <li>
-                                <strong>@stage.Label</strong>
-                                @if (stage.InProgress)
-                                {
-                                    <span class="kc-chip kc-chip--ember">@L["Advisor.Plan.InProgress"]</span>
-                                }
-                                @if (stage.Starts is { } starts)
-                                {
-                                    <span class="kc-advisor-when">@L["Advisor.Plan.StageStart", AdvisorText.When(starts)]</span>
-                                }
-                                @if (stage.Ends is { } ends)
-                                {
-                                    <span class="kc-advisor-when">@L["Advisor.Plan.StageFinish", AdvisorText.When(ends)]</span>
-                                }
-                            </li>
-                        }
-                    </ol>
-                </div>
-            </details>
-        }
-        @if (goal.Shortfalls.Length > 0)
-        {
-            <h4 class="kc-panel-title">@L["Advisor.Plan.NextShortfall"]</h4>
-            <partial name="_Shortfalls" model="goal.Shortfalls" />
-        }
-        <p class="kc-small">
-            @L["Advisor.Plan.CompareQuote"]
-            <a href="https://kingshotdata.com/buildings/town-center/">@L["Advisor.Plan.Requirements"]</a>
-        </p>
-    </div>
-</section>
+<k-card class="adv-stack" aria-labelledby="advisor-route-title" role="region">
+    <h3 class="adv-subtitle" id="advisor-route-title">@L["Advisor.Plan.Route"]</h3>
+    @if (Model.Plan.NextAction != goal.Advice)
+    {
+        <p>@goal.Advice</p>
+    }
+    @if (goal.Finish is { } finish && goal.Stages.Length > 0)
+    {
+        <div>
+            <p class="adv-label">@L["Advisor.Plan.EstimatedUnlock"]</p>
+            <p class="adv-action">@AdvisorText.When(finish)</p>
+        </div>
+        <p class="adv-note">@L["Advisor.Plan.Assumes"]</p>
+    }
+    @if (goal.DeadlineStatus is { } deadlineStatus)
+    {
+        <p>@deadlineStatus</p>
+    }
+    @if (goal.Stages.Length > 0)
+    {
+        <partial name="K/_Fold" model='new KFoldVm("advisor-steps", L["Advisor.Plan.ShowSteps", goal.Stages.Length].Value, false, steps(null))' />
+    }
+    @if (goal.Shortfalls.Length > 0)
+    {
+        <h4 class="adv-subtitle">@L["Advisor.Plan.NextShortfall"]</h4>
+        <partial name="_Shortfalls" model="goal.Shortfalls" />
+    }
+    <p class="adv-note">
+        @L["Advisor.Plan.CompareQuote"]
+        <a href="https://kingshotdata.com/buildings/town-center/">@L["Advisor.Plan.Requirements"]</a>
+    </p>
+</k-card>

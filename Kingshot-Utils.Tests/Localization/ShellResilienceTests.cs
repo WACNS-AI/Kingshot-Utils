@@ -72,7 +72,7 @@ public class ShellResilienceTests
 
         var html = await Client(f).GetStringAsync("/test/chronicle");
 
-        Assert.Contains("class=\"chronicle\"", html);
+        Assert.Contains("class=\"k-chronicle\"", html);
         Assert.DoesNotContain("javascript:", html);
         Assert.Contains("href=\"/kvk\"", html);
         Assert.Contains("href=\"https://example.com/x\"", html);
@@ -93,7 +93,7 @@ public class ShellResilienceTests
         var chronicle = html.IndexOf("id=\"chronicle-title\"", StringComparison.Ordinal);
         Assert.True(h1 >= 0 && chronicle > h1, $"chronicle heading at {chronicle}, page h1 at {h1}");
         Assert.True(chronicle < html.IndexOf("</main>", StringComparison.Ordinal), "the chronicle should sit in main, under the page header");
-        Assert.Single(System.Text.RegularExpressions.Regex.Matches(html, "class=\"chronicle\""));
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(html, "class=\"k-chronicle\""));
     }
 
     [Fact]
@@ -102,7 +102,7 @@ public class ShellResilienceTests
         using var f = new SiteFactory();
         var html = await Client(f).GetStringAsync("/");
 
-        Assert.DoesNotContain("class=\"chronicle\"", html);
+        Assert.DoesNotContain("class=\"k-chronicle\"", html);
     }
 }
 

@@ -12,11 +12,11 @@ function setup(input) {
     var form = input.form;
     var id = "suggest-" + (++seq);
     var box = document.createElement("div");
-    box.className = "suggest";
+    box.className = "suggest k-suggest";
     box.id = id;
     box.hidden = true;
     var status = document.createElement("p");
-    status.className = "visually-hidden";
+    status.className = "k-sr";
     status.setAttribute("role", "status");
     var anchor = input.closest(".id-form-row") || input;
     anchor.insertAdjacentElement("afterend", box);
@@ -60,9 +60,13 @@ function setup(input) {
     function move(step) {
         var list = options();
         if (!list.length) return;
-        if (active >= 0) list[active].classList.remove("is-active");
+        if (active >= 0) {
+            list[active].classList.remove("is-active");
+            list[active].removeAttribute("aria-selected");
+        }
         active = (active + step + list.length) % list.length;
         list[active].classList.add("is-active");
+        list[active].setAttribute("aria-selected", "true");
         list[active].scrollIntoView({ block: "nearest" });
         input.setAttribute("aria-activedescendant", list[active].id);
     }

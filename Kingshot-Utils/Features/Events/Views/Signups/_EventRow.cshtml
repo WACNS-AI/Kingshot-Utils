@@ -1,0 +1,40 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.Events
+@using Kingshot_Utils.Features
+@* A sign-up event row of the list: name, start (viewer's time), how many signed up, an open or closed badge and, for an open
+   event, the countdown to its deadline. Past rows (closed, no countdown) add a link to the lineup when it is published. *@
+@model (SignupListItem Item, bool Past)
+@{
+    var culture = CultureInfo.CurrentUICulture;
+    var item = Model.Item;
+    // The row's hook: past rows and upcoming rows are found by different attributes (written whole, so the other one is absent).
+    var hook = new HtmlString((Model.Past ? "data-past-row=\"" : "data-signup-event=\"") + System.Net.WebUtility.HtmlEncode(item.Event.Code) + "\"");
+}
+<li class="k-su-row" @hook>
+    <a class="k-su-row__link" href="/sign-ups/@item.Event.Code">
+        <span class="k-su-row__title" dir="auto">@item.Type.Name(culture)</span>
+        <span class="k-su-row__meta">
+            <span><span class="k-su-row__label">@L["Events.Starts"]</span> @Html.LocalTime(UtcTime.Iso(item.Event.StartsUtc))</span>
+            <span>@L["Signups.Count", item.Count.ToString("N0", NumberHtmlExtensions.DisplayFormat())]</span>
+            @if (!Model.Past)
+            {
+                @if (item.Open)
+                {
+                    <span class="k-badge k-badge--win">@L["Signups.Open"]</span>
+                }
+                else
+                {
+                    <span class="k-badge k-badge--info">@L["Signups.Closed"]</span>
+                }
+            }
+        </span>
+    </a>
+    @if (Model.Past && item.Event.LineupPublishedUtc is not null)
+    {
+        <a class="k-su-row__aside" href="/sign-ups/@item.Event.Code/lineup">@L["Signups.SeeLineup"]</a>
+    }
+    @if (!Model.Past && item.Open)
+    {
+        <div class="k-su-row__cd"><partial name="K/_Countdown" model='new KCountdownVm(item.Event.DeadlineUtc, false, L["KcEv.CloseIn"].Value, null, false)' /></div>
+    }
+</li>

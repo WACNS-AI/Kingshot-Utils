@@ -25,13 +25,13 @@
 @functions {
     private async Task Member(Signup s, LineupSlot? slot, string eventId, List<(string Value, string Label)> places, string current)
     {
-        <li class="kc-lineup-member" data-lineup-member="@s.GovernorId" data-lineup-place="@current">
-            <span><span dir="auto">@(s.Nickname ?? "—")</span> <span class="kc-small">@Html.CompactNumber(s.Power)</span></span>
-            <form method="post" action="/admin/events/@eventId/lineup/move" class="kc-lineup-move">
+        <li class="k-gx-member" data-lineup-member="@s.GovernorId" data-lineup-place="@current">
+            <span><span dir="auto">@(s.Nickname ?? "—")</span> <span class="k-gx-small">@Html.CompactNumber(s.Power)</span></span>
+            <form method="post" action="/admin/events/@eventId/lineup/move" class="k-gx-move">
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="governorId" value="@s.GovernorId" />
-                <label class="visually-hidden" for="mv-@s.Id.ToString(CultureInfo.InvariantCulture)">@L["Lineup.MoveTo"]</label>
-                <select class="kc-select" id="mv-@s.Id.ToString(CultureInfo.InvariantCulture)" name="place">
+                <label class="k-sr" for="mv-@s.Id.ToString(CultureInfo.InvariantCulture)">@L["Lineup.MoveTo"]</label>
+                <select class="k-select" id="mv-@s.Id.ToString(CultureInfo.InvariantCulture)" name="place">
                     @if (current == "")
                     {
                         <option value="" selected>—</option>
@@ -41,67 +41,67 @@
                         <option value="@p.Value" selected="@(p.Value == current)">@p.Label</option>
                     }
                 </select>
-                <button type="submit" kc-button="secondary" kc-size="sm">@L["Lineup.Move"]</button>
+                <k-button type="submit" kind="glass" size="sm">@L["Lineup.Move"]</k-button>
             </form>
         </li>
         await Task.CompletedTask;
     }
 }
 
-<section class="kc-panel kc-stack" aria-labelledby="lineup" data-admin-lineup>
-    <header class="kc-panel-head">
-        <h2 class="kc-panel-title" id="lineup">@L["Lineup.Title"]</h2>
+<section class="k-card k-gx-sec" aria-labelledby="lineup" data-admin-lineup>
+    <header class="k-gx-head">
+        <h2 class="k-gx-title" id="lineup">@L["Lineup.Title"]</h2>
     </header>
-    <p class="kc-panel-lede">@L["Lineup.OwnerHelp"]</p>
-    <div class="kc-actions">
+    <p class="k-gx-lede">@L["Lineup.OwnerHelp"]</p>
+    <div class="k-gx-actions">
         <form method="post" action="/admin/events/@id/lineup/suggest">
             @Html.AntiForgeryToken()
-            <button type="submit" kc-button="primary" kc-size="sm" data-lineup-suggest>@L["Lineup.Suggest"]</button>
+            <k-button type="submit" data-lineup-suggest kind="filled" size="sm">@L["Lineup.Suggest"]</k-button>
         </form>
         @if (!lineup.IsEmpty || ev.LineupPublishedUtc is not null)
         {
             <form method="post" action="/admin/events/@id/lineup/@(ev.LineupPublishedUtc is null ? "publish" : "unpublish")">
                 @Html.AntiForgeryToken()
-                <button type="submit" kc-button="secondary" kc-size="sm" data-lineup-publish>@L[ev.LineupPublishedUtc is null ? "Lineup.Publish" : "Lineup.Unpublish"]</button>
+                <k-button type="submit" data-lineup-publish kind="glass" size="sm">@L[ev.LineupPublishedUtc is null ? "Lineup.Publish" : "Lineup.Unpublish"]</k-button>
             </form>
         }
         @if (ev.LineupPublishedUtc is not null)
         {
-            <a kc-button="secondary" kc-size="sm" href="/sign-ups/@ev.Code/lineup" data-lineup-public>@L["Lineup.OpenPublic"]</a>
+            <k-button href="/sign-ups/@ev.Code/lineup" data-lineup-public kind="glass" size="sm">@L["Lineup.OpenPublic"]</k-button>
         }
     </div>
 
     @if (lineup.IsEmpty)
     {
         <div data-lineup-empty>
-            <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["Lineup.Empty"].Value) { Icon = EmptyIcon.List }' />
+            <partial name="K/_Empty" model='new KEmptyVm(L["Lineup.Empty"].Value, null, null, null)' />
         </div>
     }
     else
     {
-        <div class="kc-lineup-teams">
+        <div class="k-gx-teams">
             @foreach (var team in lineup.Teams)
             {
-                <section class="kc-lineup-team" data-lineup-team="@team.Number.ToString(inv)" aria-label="@L["Lineup.Team", team.Number.ToString(inv)]">
-                    <header class="kc-panel-head">
-                        <h3 class="kc-panel-title">@L["Lineup.Team", team.Number.ToString(inv)]</h3>
-                        <span class="kc-chip kc-chip--mute">@Html.CompactNumber(team.TotalPower)</span>
+                <section class="k-gx-team" data-lineup-team="@team.Number.ToString(inv)" aria-label="@L["Lineup.Team", team.Number.ToString(inv)]">
+                    <header class="k-gx-head">
+                        <h3 class="k-gx-sub">@L["Lineup.Team", team.Number.ToString(inv)]</h3>
+                        <span class="k-badge">@Html.CompactNumber(team.TotalPower)</span>
                     </header>
-                    <p class="kc-panel-lede">@L["Lineup.Captain"]</p>
-                    <ul class="kc-lineup-list">
+                    <p class="k-gx-lede">@L["Lineup.Captain"]</p>
+                    <ul class="k-gx-list">
                         @if (team.Captain is { } c)
                         {
                             await Member(c.Signup, c.Slot, id, places, Current(c.Slot));
                         }
                         else
                         {
-                            <li class="kc-small">—</li>
+                            <li class="k-gx-small">—</li>
                         }
                     </ul>
                     @for (var r = 0; r < team.Rows.Count; r++)
                     {
-                        <p class="kc-panel-lede">@L["Lineup.Row", (r + 1).ToString(inv)]</p>
-                        <ul class="kc-lineup-list">
+                        <p class="k-gx-lede">@L["Lineup.Row", (r + 1).ToString(inv)]</p>
+                        <ul class="k-gx-list">
                             @foreach (var m in team.Rows[r])
                             {
                                 await Member(m.Signup, m.Slot, id, places, Current(m.Slot));
@@ -113,8 +113,8 @@
         </div>
         @if (lineup.Bench.Count > 0)
         {
-            <h3 class="kc-panel-title">@L["Lineup.Bench"]</h3>
-            <ul class="kc-lineup-list">
+            <h3 class="k-gx-sub">@L["Lineup.Bench"]</h3>
+            <ul class="k-gx-list">
                 @foreach (var m in lineup.Bench)
                 {
                     await Member(m.Signup, m.Slot, id, places, Current(m.Slot));
@@ -124,8 +124,8 @@
     }
     @if (lineup.Unplaced.Count > 0 && !lineup.IsEmpty)
     {
-        <h3 class="kc-panel-title">@L["Lineup.Unplaced"]</h3>
-        <ul class="kc-lineup-list">
+        <h3 class="k-gx-sub">@L["Lineup.Unplaced"]</h3>
+        <ul class="k-gx-list">
             @foreach (var s in lineup.Unplaced)
             {
                 await Member(s, null, id, places, "");

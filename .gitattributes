@@ -1,5 +1,8 @@
 # Shell scripts run on Linux servers: always LF, even in a Windows checkout (CRLF breaks bash).
 *.sh text eol=lf
-# The stylesheet is generated from its sources with LF endings; a CRLF checkout would make the output differ from the sources.
-Kingshot-Utils/wwwroot/css/site.css text eol=lf
-Kingshot-Utils/wwwroot/css/src/* text eol=lf
+# The stylesheets are generated from their sources with LF endings; a CRLF checkout would make the output differ from the sources.
+Kingshot-Utils/wwwroot/css/v2/**/*.css text eol=lf
+Kingshot-Utils/wwwroot/css/app.css text eol=lf
+Kingshot-Utils/wwwroot/css/app.min.css text eol=lf
+Kingshot-Utils/wwwroot/css/admin.css text eol=lf
+Kingshot-Utils/wwwroot/css/admin.min.css text eol=lf

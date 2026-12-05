@@ -20,10 +20,31 @@ public static class PageModules
     public const string Admin = "admin";
     public const string Signups = "signups";
 
+    /// <summary>The v2 shell's bottom sheet (js/k/sheet.js). A name starting with <c>k/</c> is a v2 module outside js/features/.</summary>
+    public const string KSheet = "k/sheet";
+
+    /// <summary>The pass card's share button (js/k/share.js).</summary>
+    public const string KShare = "k/share";
+
+    /// <summary>The v2 count-up and line-draw reveal (js/k/reveal.js), for pages with <c>data-reveal</c> markup.</summary>
+    public const string KReveal = "k/reveal";
+
+    /// <summary>The v2 rolling countdown (js/k/countdown.js), named by K/_Countdown.</summary>
+    public const string KCountdown = "k/countdown";
+
+    /// <summary>The spotlight search (js/k/spotlight.js).</summary>
+    public const string KSpotlight = "k/spotlight";
+
+    private const string KPrefix = "k/";
+
     private const string ItemsKey = "ks-page-modules";
 
-    /// <summary>The file of a feature module under wwwroot (<c>/js/features/&lt;name&gt;.js</c>), as the layout links it.</summary>
-    public static string Path(string module) => $"~/js/features/{module}.js";
+    /// <summary>
+    /// The file of a feature module under wwwroot (<c>/js/features/&lt;name&gt;.js</c>), as the layout links it; a v2 module named
+    /// <c>k/&lt;name&gt;</c> is <c>/js/k/&lt;name&gt;.js</c>.
+    /// </summary>
+    public static string Path(string module) =>
+        module.StartsWith(KPrefix, StringComparison.Ordinal) ? $"~/js/{module}.js" : $"~/js/features/{module}.js";
 
     /// <summary>Marks a feature as needed by the page being rendered. Safe to call again (a partial rendered many times).</summary>
     public static void Use(HttpContext context, string module)
@@ -34,8 +55,7 @@ public static class PageModules
     }
 
     /// <summary>The features the page being rendered named, in a fixed order.</summary>
-    public static IReadOnlyCollection<string> Used(HttpContext context) =>
-        context.Items[ItemsKey] as SortedSet<string> ?? [];
+    public static IReadOnlyCollection<string> Used(HttpContext context) => context.Items[ItemsKey] as SortedSet<string> ?? [];
 
     /// <summary>For a view: <c>@{ Html.UseModule(PageModules.Sort); }</c>.</summary>
     public static void UseModule(this IHtmlHelper html, string module) => Use(html.ViewContext.HttpContext, module);

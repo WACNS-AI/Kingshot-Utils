@@ -56,14 +56,14 @@ public class Batch6AccessibilityTests(HistorySite env) : IClassFixture<HistorySi
         Assert.Contains("dir=\"rtl\"", html);
         if (url == "/gift-codes")
         {
-            var codes = Regex.Matches(html, "<code class=\"kc-code-text\"[^>]*>").Select(m => m.Value).ToList();
+            var codes = Regex.Matches(html, "<code class=\"k-code__text\"[^>]*>").Select(m => m.Value).ToList();
             Assert.Single(codes);
             Assert.All(codes, code => Assert.Contains("dir=\"ltr\"", code));
         }
         else
         {
             Assert.Contains("data-watchlist=\"player\"", html);
-            Assert.Contains("<span class=\"num\" dir=\"ltr\">183828662</span>", html);
+            Assert.Matches("<span class=\"k-row__title\" dir=\"auto\">183828662</span>", html);
         }
     }
 
@@ -78,7 +78,7 @@ public class Batch6AccessibilityTests(HistorySite env) : IClassFixture<HistorySi
         await SeedQuietAsync();
         var owner = await AdminSession.SignedInAsync(env.Site);
         var quietHtml = await Html(owner, "/history/quiet?a=1241/NAM");
-        Assert.Matches("data-quiet-group=\"quiet\" open>", quietHtml); // the Quiet fold is open with no JavaScript
+        Assert.Matches("data-quiet-group=\"quiet\"[^>]*>\\s*<p[^>]*>[^<]*</p>\\s*<details[^>]*\\sopen", quietHtml); // the Quiet fold is open with no JavaScript
         Assert.Contains("Still", quietHtml);
         Assert.DoesNotMatch("data-quiet-group=\"signals\"[^>]*\\sopen", quietHtml); // the other folds stay closed
     }
@@ -99,7 +99,7 @@ public class Batch6AccessibilityTests(HistorySite env) : IClassFixture<HistorySi
             var html = (await env.GetAsync("/watchlist?ap=2&pp=1")).Html;
 
             var playerPager = PagerBlock(html, "pp");
-            Assert.Contains("rel=\"next\" href=\"/watchlist?ap=2&amp;pp=2\"", playerPager);
+            Assert.Contains("href=\"/watchlist?ap=2&amp;pp=2\" rel=\"next\"", playerPager);
             foreach (var href in Hrefs(playerPager))
                 Assert.Contains("ap=2", href);
 

@@ -18,7 +18,7 @@ public class AdminShellScriptTests
     private static string Js(string file) => File.ReadAllText(Path.Combine(RepoRoot(), "Kingshot-Utils", "wwwroot", "js", file));
 
     private static string AllScripts =>
-        Js("core.js") + Js(Path.Combine("features", "admin.js")) + Js(Path.Combine("shared", "pending.js"));
+        Js(Path.Combine("k", "core.js")) + Js(Path.Combine("features", "admin.js")) + Js(Path.Combine("shared", "pending.js"));
 
     [Theory]
     [InlineData("admin-cats")]
@@ -32,7 +32,7 @@ public class AdminShellScriptTests
     [Fact]
     public void Scripts_still_opens_folds_on_invalid_fields_for_both_fold_kinds()
     {
-        Assert.Contains("details.admin-fold, details.kc-fold", Js("core.js"));
+        Assert.Contains("details.admin-fold, details.k-fold", Js(Path.Combine("k", "core.js")));
     }
 
     [Fact]

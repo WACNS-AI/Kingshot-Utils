@@ -32,7 +32,7 @@ public class CopyButtonTests
 
         var html = await GetAsync(f, "/players/183828662");
 
-        Assert.Contains("class=\"copy-btn\" data-copy=\"183828662\"", html);
+        Assert.Contains("class=\"k-copy\" data-copy=\"183828662\"", html);
         Assert.Contains("data-copy=\"X:470 Y:502\"", html);
         Assert.Contains("aria-label=\"Copy 183828662\"", html);
         Assert.Contains("id=\"copy-status\"", html);

@@ -2,15 +2,16 @@
 @using Kingshot_Utils.Features.Players
 @using Kingshot_Utils.MightPulse
 @model PlayerCompareRequestVm
-@{ PageModules.Use(Context, PageModules.Sort); }
 @{
     ViewData["Title"] = L["Players.CompareTitle"].Value;
     var data = Model.Page;
     var vm = data.Model;
     var reload = data.Status == MightPulseStatus.Pending || vm is { Pending.Count: > 0 };
+    var inv = CultureInfo.InvariantCulture;
     var listText = string.Join("\n", Model.Ids);
-    string Inv(long? v) => v?.ToString(CultureInfo.InvariantCulture) ?? "";
+    string Val(long? v) => v?.ToString(inv) ?? "";
     string Ids(IEnumerable<string> ids) => string.Join(", ", ids);
+    string Count(long? n) => n is { } v ? Html.CompactPlain(v) : L["NotAvailable"].Value;
 }
 @section Head {
     @if (reload)
@@ -19,117 +20,92 @@
     }
 }
 
-<section class="kc-hero kc-rise" aria-labelledby="compare-title">
-    <span class="kc-sheen" aria-hidden="true"></span>
-    @{
-        Func<object?, IHtmlContent> found = @<p class="kc-small sc-count">@L["Players.CompareFound", vm!.Rows.Count.ToString(CultureInfo.CurrentCulture), Model.Ids.Count.ToString(CultureInfo.CurrentCulture)]</p>;
-    }
-    <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Players.CompareTitle"].Value) { TitleId = "compare-title", Below = vm is null ? null : found(null), Status = vm is null ? null : data.DataStatus }' />
+<partial name="K/_PageHeader" model='new KPageHeaderVm(L["Players.CompareTitle"].Value, vm is null ? null : L["Players.CompareFound", vm.Rows.Count.ToString(CultureInfo.CurrentCulture), Model.Ids.Count.ToString(CultureInfo.CurrentCulture)].Value, null, null, "compare-title")' />
+<partial name="K/_DataStatus" model="data.DataStatus" />
 
-    @if (vm is null)
-    {
-        <partial name="_ApiProblem" model="data.Status" view-data="@FetchingViewData.For(ViewData, data.FetchingKey)" />
-    }
-    else
-    {
-
-        <dl class="kc-stats sc-stats" aria-label="@L["Players.CompareTitle"]">
-            <div class="kc-stat sc-stat--lead" data-stat="total-power">
-                <dt class="kc-stat-label">@L["Scout.Compare.TotalPower"]</dt>
-                <dd class="kc-stat-value">@Html.CompactNumber(vm.TotalPower, nullMark: true)</dd>
-            </div>
-            <div class="kc-stat sc-stat--lead" data-stat="total-kills">
-                <dt class="kc-stat-label">@L["Scout.Compare.TotalKills"]</dt>
-                <dd class="kc-stat-value">@Html.CompactNumber(vm.TotalKills, nullMark: true)</dd>
-            </div>
-        </dl>
-    }
-</section>
-
-@if (vm is not null)
+@if (vm is null)
 {
+    <partial name="K/_ApiProblem" model="data.Status" view-data="@FetchingViewData.For(ViewData, data.FetchingKey)" />
+}
+else
+{
+    <k-card kind="hero" class="k-compare-hero" aria-labelledby="compare-title">
+        <div class="k-compare-stats" role="group" aria-label="@L["Players.CompareTitle"]" data-reveal="count">
+            <div data-stat="total-power" title="@(vm.TotalPower is { } tp ? NumberHtmlExtensions.Exact(tp) : null)"><partial name="K/_Stat" model='new KStatVm(L["Scout.Compare.TotalPower"].Value, Count(vm.TotalPower), null, 0, null)' /></div>
+            <div data-stat="total-kills" title="@(vm.TotalKills is { } tk ? NumberHtmlExtensions.Exact(tk) : null)"><partial name="K/_Stat" model='new KStatVm(L["Scout.Compare.TotalKills"].Value, Count(vm.TotalKills), null, 0, null)' /></div>
+        </div>
+    </k-card>
+
     @if (vm.Pending.Count > 0)
     {
-        <div class="notice notice--wait" role="status" data-problem="Pending">
-            <span class="notice-swatch" aria-hidden="true"></span>
-            <p class="notice-text">@L["Players.PendingIds", Ids(vm.Pending)]</p>
-        </div>
+        <div data-problem="Pending"><partial name="K/_Notice" model='new KNoticeVm("info", L["Players.PendingIds", Ids(vm.Pending)].Value, null)' /></div>
     }
     @if (vm.NotFound.Count > 0)
     {
-        <div class="notice notice--error" role="status" data-problem="NotFound">
-            <span class="notice-swatch" aria-hidden="true"></span>
-            <p class="notice-text">@L["Players.NotFoundIds", Ids(vm.NotFound)]</p>
-        </div>
+        <div data-problem="NotFound"><partial name="K/_Notice" model='new KNoticeVm("error", L["Players.NotFoundIds", Ids(vm.NotFound)].Value, null)' /></div>
     }
     @if (vm.Failed.Count > 0)
     {
-        <div class="notice notice--warn" role="status" data-problem="LookupFailed">
-            <span class="notice-swatch" aria-hidden="true"></span>
-            <p class="notice-text">@L["Players.FailedIds", Ids(vm.Failed)]</p>
-        </div>
+        <div data-problem="LookupFailed"><partial name="K/_Notice" model='new KNoticeVm("warn", L["Players.FailedIds", Ids(vm.Failed)].Value, null)' /></div>
     }
 
     @if (vm.Rows.Count > 0)
     {
-        <p class="kc-small sc-hint" id="compare-hint">@L["Players.SortHint"]</p>
-        <div class="kc-table-wrap sc-table-wrap">
-            <table class="kc-table sc-compare-table" data-sortable aria-describedby="compare-hint">
-                <caption class="visually-hidden">@L["Players.CompareTitle"]</caption>
-                <thead>
+        <p class="k-players-note" id="compare-hint">@L["Players.SortHint"]</p>
+        <k-table caption="@L["Players.CompareTitle"].Value" data-sortable aria-describedby="compare-hint">
+            <thead>
+            <tr>
+                <k-sort-header kind="text">@L["Players.Player"]</k-sort-header>
+                <k-sort-header kind="text">@L["Players.Alliance"]</k-sort-header>
+                <k-sort-header kind="num" class="k-num">@L["Players.Power"]</k-sort-header>
+                <k-sort-header kind="num" class="k-num">@L["Players.Kills"]</k-sort-header>
+                <k-sort-header kind="num" class="k-num">@L["Players.TownCenter"]</k-sort-header>
+                <k-sort-header kind="num" first="ascending" class="k-num">@L["Players.PowerRank"]</k-sort-header>
+                <k-sort-header kind="num" first="ascending" class="k-num">@L["Players.KillsRank"]</k-sort-header>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var r in vm.Rows)
+            {
                 <tr>
-                    <th kc-sort="text">@L["Players.Player"]</th>
-                    <th kc-sort="text">@L["Players.Alliance"]</th>
-                    <th kc-sort="num" class="kc-num">@L["Players.Power"]</th>
-                    <th kc-sort="num" class="kc-num">@L["Players.Kills"]</th>
-                    <th kc-sort="num" class="kc-num">@L["Players.TownCenter"]</th>
-                    <th kc-sort="num" kc-sort-first="ascending" class="kc-num">@L["Players.PowerRank"]</th>
-                    <th kc-sort="num" kc-sort-first="ascending" class="kc-num">@L["Players.KillsRank"]</th>
+                    <th data-value="@(r.NickName ?? r.GovernorId)">
+                        <a href="/players/@r.GovernorId">@Html.GameName(r.NickName ?? r.GovernorId)</a>
+                        <span class="k-players-sub k-num" dir="ltr">@r.GovernorId</span>
+                    </th>
+                    <td data-value="@r.AllianceTag">
+                        @if (r.AllianceTag is { } tag && r.Kid is { } kid)
+                        {
+                            <a href="/alliances/@kid.ToString(inv)/@Uri.EscapeDataString(tag)" title="@r.AllianceName"><bdi dir="auto">[@tag]</bdi></a>
+                        }
+                        else
+                        {
+                            @Html.NotAvailable(mark: true)
+                        }
+                    </td>
+                    <td class="k-num" data-value="@Val(r.Power)">@Html.CompactNumber(r.Power, nullMark: true)</td>
+                    <td class="k-num" data-value="@Val(r.Kills)">@Html.CompactNumber(r.Kills, nullMark: true)</td>
+                    <td class="k-num" data-value="@Val(r.TownCenterLevel)">@Html.Number(r.TownCenterLevel, nullMark: true)</td>
+                    <td class="k-num" data-value="@Val(r.PowerRank)">@Html.Rank(r.PowerRank, nullMark: true)</td>
+                    <td class="k-num" data-value="@Val(r.KillsRank)">@Html.Rank(r.KillsRank, nullMark: true)</td>
                 </tr>
-                </thead>
-                <tbody>
-                @foreach (var r in vm.Rows)
-                {
-                    <tr>
-                        <th scope="row" data-value="@(r.NickName ?? r.GovernorId)">
-                            <a href="/players/@r.GovernorId">@Html.GameName(r.NickName ?? r.GovernorId)</a>
-                            <span class="kc-small num" dir="ltr">@r.GovernorId</span>
-                        </th>
-                        <td data-value="@r.AllianceTag" data-label="@L["Players.Alliance"]">
-                            @if (r.AllianceTag is { } tag && r.Kid is { } kid)
-                            {
-                                <a href="/alliances/@kid.ToString(CultureInfo.InvariantCulture)/@Uri.EscapeDataString(tag)" title="@r.AllianceName"><bdi dir="auto">[@tag]</bdi></a>
-                            }
-                            else
-                            {
-                                @Html.NotAvailable(mark: true)
-                            }
-                        </td>
-                        <td class="kc-num" data-value="@Inv(r.Power)" data-label="@L["Players.Power"]">@Html.CompactNumber(r.Power, nullMark: true)</td>
-                        <td class="kc-num" data-value="@Inv(r.Kills)" data-label="@L["Players.Kills"]">@Html.CompactNumber(r.Kills, nullMark: true)</td>
-                        <td class="kc-num" data-value="@Inv(r.TownCenterLevel)" data-label="@L["Players.TownCenter"]">@Html.Number(r.TownCenterLevel, nullMark: true)</td>
-                        <td class="kc-num" data-value="@Inv(r.PowerRank)" data-label="@L["Players.PowerRank"]">@Html.Rank(r.PowerRank, nullMark: true)</td>
-                        <td class="kc-num" data-value="@Inv(r.KillsRank)" data-label="@L["Players.KillsRank"]">@Html.Rank(r.KillsRank, nullMark: true)</td>
-                    </tr>
-                }
-                </tbody>
-                <tfoot>
-                <tr>
-                    <th scope="row">@L["Players.Total"]</th>
-                    <td></td>
-                    <td class="kc-num" data-label="@L["Players.Power"]">@Html.CompactNumber(vm.TotalPower, nullMark: true)</td>
-                    <td class="kc-num" data-label="@L["Players.Kills"]">@Html.CompactNumber(vm.TotalKills, nullMark: true)</td>
-                    <td colspan="3"></td>
-                </tr>
-                </tfoot>
-            </table>
-        </div>
+            }
+            </tbody>
+            <tfoot>
+            <tr>
+                <th>@L["Players.Total"]</th>
+                <td></td>
+                <td class="k-num">@Html.CompactNumber(vm.TotalPower, nullMark: true)</td>
+                <td class="k-num">@Html.CompactNumber(vm.TotalKills, nullMark: true)</td>
+                <td colspan="3"></td>
+            </tr>
+            </tfoot>
+        </k-table>
     }
 }
 
-<details class="kc-panel kc-fold sc-compare-edit" open="@(vm is null || vm.Rows.Count == 0 ? "open" : null)">
-    <partial name="Kc/_FoldHead" model='(L["Players.CompareAgain"].Value, (string?)null)' />
-    <div class="kc-fold-body">
-        <partial name="_CompareForm" model="new LookupFormVm(listText)" />
-    </div>
-</details>
+@{
+    var editBody = await Html.PartialAsync("_CompareForm", new LookupFormVm(listText));
+}
+<div class="k-compare-edit">
+    <partial name="K/_Fold" model='new KFoldVm("compare-edit", L["Players.CompareAgain"].Value, vm is null || vm.Rows.Count == 0, editBody)' />
+</div>

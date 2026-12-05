@@ -1,0 +1,15 @@
+@* The crest in the top bar, drawn for the ground it sits on: the on-dark mark on the dark themes, the plain mark on Day, and for
+   Auto (which follows the device) a picture that picks the on-dark mark under prefers-color-scheme: dark. Model: the page's ThemeId. *@
+@using Kingshot_Utils.Features.Theming
+@model ThemeId
+@if (Model == ThemeId.Auto)
+{
+    <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="@Url.Content("~/img/k/mark-on-dark.svg")"/>
+        <img class="k-brand-mark" src="~/img/k/mark.svg" alt="" width="32" height="32" asp-append-version="true"/>
+    </picture>
+}
+else
+{
+    <img class="k-brand-mark" src="~/img/k/@(Model == ThemeId.Day ? "mark.svg" : "mark-on-dark.svg")" alt="" width="32" height="32" asp-append-version="true"/>
+}

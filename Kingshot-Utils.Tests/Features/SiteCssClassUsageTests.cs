@@ -4,66 +4,13 @@ using Kingshot_Utils.Tests.Infrastructure;
 namespace Kingshot_Utils.Tests.Features;
 
 /// <summary>
-/// Every class the stylesheet styles is used somewhere: in a view or partial (Views/ and Features/*/Views), in C# that writes
-/// markup (tag helpers, HTML helpers, view components), or in a script under wwwroot/js. A rule for a class nothing writes is dead
-/// weight every visitor downloads, so it is deleted rather than kept "just in case". Classes whose name is put together at run time
-/// (a stem plus an enum value or a number) cannot be found by name; they are listed in <see cref="BuiltAtRunTime"/> with the code
-/// that builds them.
+/// The scan behind "every class app.css styles has a user" (<c>V2.AppCssClassUsageTests</c> asserts it): the text of every view,
+/// C# file and script under wwwroot/js that can write a class into a page, with comments removed, reduced to the places a class
+/// can be written. A rule for a class nothing writes is dead weight every visitor downloads, so it is deleted rather than kept
+/// "just in case". These tests keep the scan itself honest.
 /// </summary>
 public class SiteCssClassUsageTests
 {
-    /// <summary>
-    /// Classes built from a stem and a value, so the full name is never written out. Each entry names the stem that must still
-    /// appear in the code (so an entry goes stale, and fails, when its builder is deleted) and where the value comes from.
-    /// </summary>
-    private static readonly (string Pattern, string Stem, string Why)[] BuiltAtRunTime =
-    [
-        // AllianceColour.CssClass(index): $"ally-c{n}", n in 1..AllianceColour.Count.
-        (@"ally-c\d+", "ally-c{", "AllianceColour.CssClass"),
-        // _OverviewTile.cshtml: admin-item--@level, an AttentionLevel (Bad, Warn, Ok, Off, Unknown).
-        (@"admin-item--\w+", "admin-item--@", "AttentionLevel"),
-        // _AdminNav.cshtml: admin-status-chip--@status.Tone ("ok", "warn", "bad", "info" from the admin pages).
-        (@"admin-status-chip--\w+", "admin-status-chip--@", "AdminHeadStatus.Tone"),
-        // _Avatar.cshtml: avatar--@Model.Size ("sm" or "lg").
-        (@"avatar--\w+", "avatar--@", "the _Avatar size"),
-        // _Chronicle.cshtml: $"chip chip--{kind}", a ChronicleKind in lower case.
-        (@"chip--\w+", "chip--{kind}", "ChronicleKind"),
-        // _WarRoomKvk.cshtml: kc-day--@status and kc-day--@outcome (KvkDayStatus, KvkDayOutcome in lower case).
-        (@"kc-day--\w+", "kc-day--@", "KvkDayStatus and KvkDayOutcome"),
-        // _JobsPanel.cshtml: kc-job-state--@state, a JobDisplay.
-        (@"kc-job-state--\w+", "kc-job-state--@", "JobDisplay"),
-        // _AllianceTools.cshtml: kc-tile--@tile.Tone (gold, ember, sage, crimson, violet, teal).
-        (@"kc-tile--\w+", "kc-tile--@", "the home tool tiles"),
-        // _Matchup.cshtml: kvk-verdict-lead--@(ahead | behind | level).
-        (@"kvk-verdict-lead--\w+", "kvk-verdict-lead--@", "the KvK lead"),
-        // _Matchup.cshtml: prep-day--@outcome and prep-result--@outcome, a KvkDayOutcome in lower case.
-        (@"prep-day--\w+", "prep-day--@", "KvkDayOutcome"),
-        (@"prep-result--\w+", "prep-result--@", "KvkDayOutcome"),
-        // Google's reCAPTCHA script adds its own badge element; no file of ours writes it.
-        (@"grecaptcha-badge", "www.google.com/recaptcha/", "the reCAPTCHA script"),
-    ];
-
-    private static readonly Regex ClassInSelector = new(@"\.(-?[A-Za-z_][\w-]*)", RegexOptions.Compiled);
-
-    /// <summary>Every class named in a selector of site.css (not in declarations, strings, url() or attribute values).</summary>
-    internal static SortedSet<string> StylesheetClasses()
-    {
-        var css = Regex.Replace(SiteCssTests.SiteCss, @"/\*.*?\*/", " ", RegexOptions.Singleline);
-        css = Regex.Replace(css, "\"[^\"]*\"|'[^']*'", "\"\"");
-        var classes = new SortedSet<string>(StringComparer.Ordinal);
-        // A selector is the text before a "{" back to the previous "{", "}" or ";"; declarations never hold a "{".
-        foreach (Match prelude in Regex.Matches(css, @"(?<=^|[{};])[^{};]*(?=\{)"))
-        {
-            var text = prelude.Value.Trim();
-            if (text.StartsWith('@'))
-                continue;
-            text = Regex.Replace(text, @"\[[^\]]*\]", "");
-            foreach (Match m in ClassInSelector.Matches(text))
-                classes.Add(m.Groups[1].Value);
-        }
-        return classes;
-    }
-
     /// <summary>The text of every file that can write a class into a page, with comments removed (a comment is not a user).</summary>
     internal static IReadOnlyList<(string Path, string Text)> UserFiles()
     {
@@ -147,45 +94,24 @@ public class SiteCssClassUsageTests
     }
 
     [Fact]
-    public void Every_class_in_the_stylesheet_has_a_user()
+    public void The_scan_finds_the_shell_and_its_components_in_views_and_tag_helpers()
     {
-        var files = Evidence();
-        var runTime = BuiltAtRunTime.Select(b => new Regex("^(?:" + b.Pattern + ")$")).ToList();
-
-        var unused = StylesheetClasses().Where(c => !runTime.Any(r => r.IsMatch(c)) && !IsUsed(c, files)).ToList();
-
-        Assert.True(
-            unused.Count == 0,
-            $"{unused.Count} class(es) in site.css have no user in a view, C# or wwwroot/js: {string.Join(", ", unused)}. Delete their rules from wwwroot/css/src, or, if the name is built at run time, add it to BuiltAtRunTime with the code that builds it."
-        );
+        var evidence = Evidence();
+        Assert.True(IsUsed("k-card", evidence), "k-card should be written by a view or tag helper");
+        Assert.True(IsUsed("k-btn", evidence), "k-btn should be written by a tag helper");
     }
 
     [Fact]
-    public void Every_run_time_entry_still_has_its_builder_and_a_class_to_cover()
+    public void A_class_nothing_writes_is_not_found()
     {
-        var all = string.Concat(UserFiles().Select(f => f.Text));
-        var classes = StylesheetClasses();
-        foreach (var (pattern, stem, why) in BuiltAtRunTime)
-        {
-            Assert.True(
-                all.Contains(stem, StringComparison.Ordinal),
-                $"'{stem}' ({why}) is no longer in the code: remove the {pattern} entry"
-            );
-            Assert.True(
-                classes.Any(c => Regex.IsMatch(c, "^(?:" + pattern + ")$")),
-                $"no class in site.css matches {pattern}: remove the entry"
-            );
-        }
+        Assert.False(IsUsed("k-no-such-class-anywhere", Evidence()));
     }
 
     [Fact]
-    public void The_class_scan_reads_selectors_not_declarations()
+    public void The_scan_reads_source_files_and_skips_build_output()
     {
-        // The scan must see classes in compound, descendant and :not()/:is() selectors, and ignore url("x.woff2") and numbers.
-        var classes = StylesheetClasses();
-        Assert.Contains("kc-btn", classes);
-        Assert.Contains("kc-fold-title", classes);
-        Assert.DoesNotContain("woff2", classes);
-        Assert.DoesNotContain(classes, c => char.IsDigit(c[0]));
+        var files = UserFiles();
+        Assert.NotEmpty(files);
+        Assert.DoesNotContain(files, f => f.Path.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"));
     }
 }

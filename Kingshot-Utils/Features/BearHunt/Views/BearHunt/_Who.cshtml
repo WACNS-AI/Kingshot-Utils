@@ -1,0 +1,14 @@
+@* A player's name, a link to their page when the governor ID is known. Model: HuntPlayer. *@
+@using Kingshot_Utils.Features.BearHunt
+@model HuntPlayer
+@{
+    var name = Model.Name ?? Model.GovernorId ?? "—";
+}
+@if (Model.GovernorId is { } gid)
+{
+    <a href="/players/@gid">@Html.GameName(name)</a>
+}
+else
+{
+    @Html.GameName(name)
+}

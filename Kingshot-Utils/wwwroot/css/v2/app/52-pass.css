@@ -1,0 +1,180 @@
+/* Pass card: the identity card of a player or an alliance. Gradient card, a sheen that drifts across it (off with reduced
+   motion), avatar, name, tag chip, kingdom, one headline number and a QR code on its own light tile so it scans. */
+@layer k-components {
+  .k-pass {
+    position: relative;
+    display: grid;
+    gap: var(--k-space-5);
+    padding: var(--k-space-5);
+    overflow: hidden;
+    isolation: isolate;
+    border: 1px solid var(--k-line-strong);
+    border-radius: calc(var(--k-radius-lg) * 1.4);
+    color: var(--k-text);
+    background:
+      radial-gradient(70% 90% at 0% 0%, color-mix(in srgb, var(--k-aurora-1) 22%, transparent), transparent 70%),
+      radial-gradient(60% 80% at 100% 100%, color-mix(in srgb, var(--k-aurora-2) 16%, transparent), transparent 70%),
+      var(--k-surface);
+    box-shadow: var(--k-shadow-2);
+    max-inline-size: 28rem;
+  }
+
+  /* The sheen: a soft diagonal band; it sits behind the content. */
+  .k-pass::before {
+    content: "";
+    position: absolute;
+    inset-block: -20%;
+    inset-inline-start: -60%;
+    inline-size: 45%;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--k-text) 9%, transparent), transparent);
+    transform: skewX(-18deg);
+    animation: k-pass-sheen 9s var(--k-ease-out) infinite;
+  }
+
+  .k-pass:dir(rtl)::before {
+    animation-name: k-pass-sheen-rtl;
+  }
+
+  @keyframes k-pass-sheen {
+    0%,
+    55% {
+      transform: translateX(0) skewX(-18deg);
+    }
+
+    100% {
+      transform: translateX(520%) skewX(-18deg);
+    }
+  }
+
+  @keyframes k-pass-sheen-rtl {
+    0%,
+    55% {
+      transform: translateX(0) skewX(18deg);
+    }
+
+    100% {
+      transform: translateX(-520%) skewX(18deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .k-pass::before {
+      animation: none;
+      inset-inline-start: 10%;
+    }
+  }
+
+  .k-pass__avatar {
+    display: inline-flex;
+    flex: none;
+  }
+
+  .k-pass__top {
+    display: flex;
+    align-items: center;
+    gap: var(--k-space-4);
+    min-inline-size: 0;
+  }
+
+  .k-pass__who {
+    min-inline-size: 0;
+    display: grid;
+    gap: var(--k-space-2);
+  }
+
+  .k-pass__name {
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--k-text-2xl);
+    font-weight: 800;
+    line-height: var(--k-lh-snug);
+  }
+
+  .k-pass__line {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-2);
+    min-inline-size: 0;
+  }
+
+  .k-pass__tag {
+    max-inline-size: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .k-pass__kingdom {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-pass__bottom {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--k-space-4);
+  }
+
+  .k-pass__headline {
+    margin: 0;
+    display: grid;
+    min-inline-size: 0;
+  }
+
+  .k-pass__label {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  :lang(ar) .k-pass__label {
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .k-pass__value {
+    font-size: var(--k-text-4xl);
+    font-weight: 800;
+    line-height: 1.05;
+    background: linear-gradient(90deg, var(--k-accent), var(--k-accent-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: var(--k-accent);
+  }
+
+  .k-pass__qr {
+    flex: none;
+    inline-size: 6rem;
+    block-size: 6rem;
+    padding: var(--k-space-1);
+    border-radius: var(--k-radius-sm);
+    background: var(--k-qr-bg);
+    overflow: hidden;
+  }
+
+  .k-pass__qr svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .k-pass__share {
+    justify-self: start;
+  }
+
+  @media (forced-colors: active) {
+    .k-pass__value {
+      -webkit-text-fill-color: currentColor;
+      background: none;
+    }
+  }
+}

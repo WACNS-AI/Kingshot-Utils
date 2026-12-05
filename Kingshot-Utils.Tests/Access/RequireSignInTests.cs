@@ -64,6 +64,27 @@ public class RequireSignInTests
     }
 
     [Fact]
+    public async Task On_serves_share_cards_as_the_default_image_only()
+    {
+        using var f = new SiteFactory();
+        var features = f.Services.GetRequiredService<Kingshot_Utils.Features.Access.FeatureAccessStore>();
+        await features.SaveAsync("player.lookup", Kingshot_Utils.Features.Access.Audiences.Everyone);
+        var db = f.Services.GetRequiredService<Kingshot_Utils.Data.IMySqlDb>();
+        await db.ExecuteAsync("INSERT INTO search_players (governor_id, uid, nick_name, kid, alliance_tag, power, updated_utc) VALUES (7, 70, 'Nova', 12, 'ABC', 123400000, UTC_TIMESTAMP())");
+        var client = Anonymous(f);
+        var open = await (await GetAsync(client, "/og/player/7.png")).Content.ReadAsByteArrayAsync();
+
+        await TurnOn(f);
+        var res = await GetAsync(client, "/og/player/7.png");
+        var hidden = await res.Content.ReadAsByteArrayAsync();
+
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.Equal("image/png", res.Content.Headers.ContentType?.MediaType);
+        Assert.NotEqual(open, hidden); // the drawn card is not served
+        Assert.Equal(File.ReadAllBytes(Path.Combine(Kingshot_Utils.Tests.Features.SiteCssTests.RepoRoot(), "Kingshot-Utils", "wwwroot", "img", "k", "og-default.png")), hidden);
+    }
+
+    [Fact]
     public async Task On_answers_script_requests_with_401()
     {
         using var f = new SiteFactory();
@@ -86,8 +107,8 @@ public class RequireSignInTests
     [InlineData("/admin/login")]
     [InlineData("/Home/Error")]
     [InlineData("/site.webmanifest")]
-    [InlineData("/css/site.css")]
-    [InlineData("/img/brand/og-default.png")]
+    [InlineData("/css/app.css")]
+    [InlineData("/img/k/og-default.png")]
     [InlineData("/favicon.ico")]
     public async Task On_keeps_sign_in_and_public_pages_reachable(string url)
     {
@@ -108,7 +129,7 @@ public class RequireSignInTests
         var res = await GetAsync(Anonymous(f), "/status/404");
 
         Assert.Equal(HttpStatusCode.NotFound, res.StatusCode);
-        Assert.Contains("<header class=\"shell\">", await res.Content.ReadAsStringAsync());
+        Assert.Contains("<header class=\"k-topbar\">", await res.Content.ReadAsStringAsync());
     }
 
     [Fact]

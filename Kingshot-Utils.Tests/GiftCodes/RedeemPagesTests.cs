@@ -89,7 +89,7 @@ public class RedeemPagesTests
         var page = await (await s.GetAsync("/gift-codes/me")).Content.ReadAsStringAsync();
         Assert.Contains($"data-me-player=\"{Gid}\"", page);
         Assert.Contains("data-me-code=\"KS1025\" data-me-status=\"queued\"", page);
-        Assert.Contains("kc-code-card--claimed\" data-me-code=\"VIP777\" data-me-status=\"success\"", page);
+        Assert.Contains("k-code--claimed\" data-me-code=\"VIP777\" data-me-status=\"success\"", page);
         Assert.Equal(1, page.Split("data-me-redeem").Length - 1); // only the unclaimed code offers "redeem now"
         Assert.Equal("success", await env.StatusAsync(code, Gid));
     }
@@ -262,13 +262,16 @@ public class RedeemPagesTests
         var s = await env.PlayerAsync(Gid);
 
         var page = await (await s.GetAsync("/gift-codes/me")).Content.ReadAsStringAsync();
-        var remove = RenderedForm.One(page, "/gift-codes/me/remove");
-        Assert.True(remove.InsideConfirm, "removing the ID asks first");
+        Assert.Contains("action=\"/gift-codes/me/remove\"", page);
+        // The v2 confirm (k-confirm): the form sits inside a closed danger confirm, so the first press only asks.
         var removeAt = page.IndexOf("action=\"/gift-codes/me/remove\"", StringComparison.Ordinal);
         var start = page.LastIndexOf("<details", removeAt, StringComparison.Ordinal);
+        Assert.DoesNotContain("</details>", page[start..removeAt]);
         var tag = page[start..page.IndexOf('>', start)];
-        Assert.StartsWith("<details class=\"kc-confirm kc-confirm--danger\"", tag);
+        Assert.StartsWith("<details class=\"k-confirm k-confirm--danger\"", tag);
         Assert.DoesNotContain(" open", tag);
+        Assert.DoesNotContain("k-fold", page[start..removeAt]);
+        Assert.Contains("k-confirm-question", page[start..removeAt]);
     }
 
     [Fact]
@@ -742,7 +745,7 @@ public class RedeemPagesTests
         var owner = await AdminSession.SignedInAsync(env.Site);
         static string FoldTag(string html)
         {
-            var at = html.IndexOf("data-exits-fold", StringComparison.Ordinal);
+            var at = html.IndexOf("id=\"redeem-exits\"", StringComparison.Ordinal);
             Assert.True(at >= 0, "the Connections list is not a fold");
             var start = html.LastIndexOf("<details", at, StringComparison.Ordinal);
             return html[start..(html.IndexOf('>', at) + 1)];
@@ -750,7 +753,6 @@ public class RedeemPagesTests
 
         // The owner asked for this one by name: closed while none is resting, however few connections there are.
         var calm = FoldTag(await (await owner.GetAsync("/admin/gift-redeem")).Content.ReadAsStringAsync());
-        Assert.Contains("id=\"redeem-exits\"", calm);
         Assert.DoesNotContain(" open", calm);
 
         var s = await env.Get<ISiteSettingsService>().GetAsync();

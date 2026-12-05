@@ -1,13 +1,13 @@
 @using Kingshot_Utils.Features.Alliances
 @model AlliancesIndexVm
 @* The one message of the pair sits under both fields; each field names it as its description and is marked invalid. *@
-<form class="sc-lookup" method="get" action="/alliances/lookup" role="search" novalidate>
+<form class="k-ally-form" method="get" action="/alliances/lookup" role="search" novalidate>
     @if (Model.LookupInvalid)
     {
         <span hidden data-validation="AllianceLookup"></span>
     }
-    <div class="sc-lookup-fields">
-        <kc-field label="@L["Alliances.KingdomId"]">
+    <div class="k-ally-fields">
+        <k-field label="@L["Alliances.KingdomId"]">
             @if (Model.LookupInvalid)
             {
                 <input id="alliance-kid" name="kid" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" dir="ltr" maxlength="12" value="@Model.Kid" aria-describedby="lookup-error" aria-invalid="true" />
@@ -16,8 +16,8 @@
             {
                 <input id="alliance-kid" name="kid" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" dir="ltr" maxlength="12" value="@Model.Kid" />
             }
-        </kc-field>
-        <kc-field label="@L["Alliances.Tag"]" hint="@L["Alliances.TagHelp"]">
+        </k-field>
+        <k-field label="@L["Alliances.Tag"]" hint="@L["Alliances.TagHelp"]">
             @if (Model.LookupInvalid)
             {
                 <input id="alliance-tag" name="tag" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" maxlength="24" value="@Model.Tag" aria-describedby="lookup-error" aria-invalid="true" />
@@ -26,11 +26,11 @@
             {
                 <input id="alliance-tag" name="tag" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" maxlength="24" value="@Model.Tag" />
             }
-        </kc-field>
+        </k-field>
     </div>
     @if (Model.LookupInvalid)
     {
-        <p class="kc-field-error sc-pair-error" id="lookup-error">@L["Validation.AllianceLookup"]</p>
+        <p class="k-field-error" id="lookup-error">@L["Validation.AllianceLookup"]</p>
     }
-    <button type="submit" kc-button="primary" class="sc-lookup-go">@L["Alliances.LookupSubmit"]</button>
+    <k-button type="submit">@L["Alliances.LookupSubmit"]</k-button>
 </form>

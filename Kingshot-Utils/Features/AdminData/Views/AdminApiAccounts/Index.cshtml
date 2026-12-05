@@ -1,84 +1,81 @@
 @using System.Globalization
+@using Kingshot_Utils.Admin
 @using Kingshot_Utils.Features.AdminData
 @using Kingshot_Utils.Features.AdminData.Controllers
 @model AdminApiAccountsPageModel
-@{ var foldAt = await ListFolds.RowsAsync(); }
 @{
+    var foldAt = await ListFolds.RowsAsync();
     ViewData["Title"] = L["Admin.Accounts.Title"].Value;
+    if (Model.Done is { } done)
+    {
+        ViewData[AdminShellKeys.Done] = (done, $"Admin.Accounts.Done.{done}");
+    }
+
+    Func<object?, IHtmlContent> list = @<ul class="k-ad-items">
+        @foreach (var account in Model.Accounts)
+        {
+            <li class="k-ad-item" data-account-id="@account.Id">
+                <div class="k-ad-item-head">
+                    <strong class="k-ad-name" dir="auto">@account.Name</strong>
+                    <span class="k-badge">@L["Admin.Accounts.KeyCount", account.KeyCount]</span>
+                </div>
+                <div class="k-ad-item-actions">
+                    <form method="post" action="/admin/api-accounts/@account.Id/rename" class="k-ad-inline">
+                        @Html.AntiForgeryToken()
+                        <k-field label="@L["Admin.Accounts.Name"].Value">
+                            <input id="account-name-@account.Id" name="name" type="text" maxlength="@AdminApiAccountsController.NameMaxLength" required value="@account.Name" />
+                        </k-field>
+                        <k-button type="submit" kind="glass">@L["Admin.Accounts.Rename"]</k-button>
+                    </form>
+                    @if (account.GroupKey != "default" && account.KeyCount == 0)
+                    {
+                        <k-confirm trigger="@L["Admin.Accounts.Delete"].Value" trigger-label="@($"{L["Admin.Accounts.Delete"].Value}: {account.Name}")" question="@L["Admin.Accounts.DeleteConfirm"].Value">
+                            <form method="post" action="/admin/api-accounts/@account.Id/delete">
+                                @Html.AntiForgeryToken()
+                                <k-button type="submit" kind="glass" class="k-danger">@L["Admin.Accounts.Delete"]</k-button>
+                            </form>
+                        </k-confirm>
+                    }
+                </div>
+            </li>
+        }
+    </ul>;
+    var accountsFold = new KFoldVm(
+        "accounts-fold",
+        L["Admin.Accounts.ListTitle"].Value,
+        ListFolds.IsOpen(Model.Accounts.Count, foldAt, Model.Done is not null || Model.Errors.Count > 0),
+        list(null),
+        string.Format(CultureInfo.CurrentCulture, L["Admin.ListFold.Count"].Value, Model.Accounts.Count.ToString("N0", CultureInfo.CurrentCulture)));
 }
 
-<div class="admin">
-    <partial name="_AdminNav" model="@("apiaccounts")" />
+<partial name="K/_PageHeader" model='new KPageHeaderVm(L["Admin.Accounts.Title"].Value, L["Admin.Accounts.Help"].Value)' />
 
-    @if (Model.Done is { } done)
-    {
-        <div class="notice notice--info admin-flash" role="status" data-admin-done="@done">
-            <span class="notice-swatch" aria-hidden="true"></span>
-            <p class="notice-text">@L[$"Admin.Accounts.Done.{done}"]</p>
-        </div>
-    }
+<div class="k-ad-panes">
     @foreach (var error in Model.Errors)
     {
-        <div class="notice notice--error admin-flash" role="alert" data-admin-error="@error">
-            <span class="notice-swatch" aria-hidden="true"></span>
-            <p class="notice-text">@L[$"Admin.Accounts.Error.{error}"]</p>
+        <div data-admin-error="@error">
+            <partial name="K/_Notice" model='new KNoticeVm("error", L[$"Admin.Accounts.Error.{error}"].Value, null)' />
         </div>
     }
 
-    <div class="admin-panes">
-        <section class="kc-panel kc-data-panel" aria-labelledby="accounts-list">
-            <header class="kc-panel-head">
-                <h2 class="kc-panel-title" id="accounts-list">@L["Admin.Accounts.ListTitle"]</h2>
-                <a kc-button="ghost" kc-size="sm" href="/admin/keys">@L["Admin.Tab.Keys"]</a>
-            </header>
-            <p class="kc-panel-lede">@L["Admin.Accounts.Help"]</p>
-            <details class="kc-fold" id="accounts-fold" open="@ListFolds.IsOpen(Model.Accounts.Count, foldAt, Model.Done is not null || Model.Errors.Count > 0)" data-list-fold>
-<partial name="_AdminFold" model='(L["Admin.Accounts.ListTitle"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.ListFold.Count"].Value, (Model.Accounts.Count).ToString("N0", CultureInfo.CurrentCulture)))' />
-<div class="kc-fold-body">
-<ul class="kc-items">
-                @foreach (var account in Model.Accounts)
-                {
-                    <li class="kc-item" data-account-id="@account.Id">
-                        <div class="kc-item-head">
-                            <strong class="kc-item-name" dir="auto">@account.Name</strong>
-                            <span class="kc-chip kc-chip--mute">@L["Admin.Accounts.KeyCount", account.KeyCount]</span>
-                        </div>
-                        <div class="kc-data-item-actions">
-                            <form method="post" action="/admin/api-accounts/@account.Id/rename" class="kc-inline-form">
-                                @Html.AntiForgeryToken()
-                                <kc-field label="@L["Admin.Accounts.Name"].Value">
-                                    <input id="account-name-@account.Id" name="name" type="text" maxlength="@AdminApiAccountsController.NameMaxLength" required value="@account.Name" />
-                                </kc-field>
-                                <button type="submit" kc-button="secondary">@L["Admin.Accounts.Rename"]</button>
-                            </form>
-                            @if (account.GroupKey != "default" && account.KeyCount == 0)
-                            {
-                                <kc-confirm trigger="@L["Admin.Accounts.Delete"].Value" trigger-label="@($"{L["Admin.Accounts.Delete"].Value}: {account.Name}")" question="@L["Admin.Accounts.DeleteConfirm"].Value">
-                                    <form method="post" action="/admin/api-accounts/@account.Id/delete">
-                                        @Html.AntiForgeryToken()
-                                        <button type="submit" kc-button="danger">@L["Admin.Accounts.Delete"]</button>
-                                    </form>
-                                </kc-confirm>
-                            }
-                        </div>
-                    </li>
-                }
-            </ul>
-</div>
-</details>
-        </section>
+    <k-card class="k-ad-panel" role="region" aria-labelledby="accounts-list">
+        <header class="k-ad-head">
+            <h2 class="k-ad-title" id="accounts-list">@L["Admin.Accounts.ListTitle"]</h2>
+            <k-button href="/admin/keys" kind="plain" size="sm">@L["Admin.Tab.Keys"]</k-button>
+        </header>
+        <partial name="K/_Fold" model="accountsFold" />
+    </k-card>
 
-        <section class="kc-panel kc-data-panel" aria-labelledby="accounts-add">
-            <header class="kc-panel-head">
-                <h2 class="kc-panel-title" id="accounts-add">@L["Admin.Accounts.AddTitle"]</h2>
-            </header>
-            <form method="post" action="/admin/api-accounts/add" class="kc-inline-form" novalidate>
-                @Html.AntiForgeryToken()
-                <kc-field label="@L["Admin.Accounts.Name"].Value">
-                    <input id="new-account-name" name="name" type="text" maxlength="@AdminApiAccountsController.NameMaxLength" required value="@Model.Name" />
-                </kc-field>
-                <button type="submit" kc-button="primary">@L["Admin.Accounts.Add"]</button>
-            </form>
-        </section>
-    </div>
+    <k-card class="k-ad-panel" role="region" aria-labelledby="accounts-add">
+        <header class="k-ad-head">
+            <h2 class="k-ad-title" id="accounts-add">@L["Admin.Accounts.AddTitle"]</h2>
+        </header>
+        <form method="post" action="/admin/api-accounts/add" class="k-ad-inline" novalidate>
+            @Html.AntiForgeryToken()
+            <k-field label="@L["Admin.Accounts.Name"].Value">
+                <input id="new-account-name" name="name" type="text" maxlength="@AdminApiAccountsController.NameMaxLength" required value="@Model.Name" />
+            </k-field>
+            <k-button type="submit">@L["Admin.Accounts.Add"]</k-button>
+        </form>
+    </k-card>
 </div>

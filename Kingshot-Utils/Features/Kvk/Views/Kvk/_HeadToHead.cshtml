@@ -1,5 +1,7 @@
 @using System.Globalization
 @using Kingshot_Utils.Features.Kvk
+@using Kingshot_Utils.Components
+@using Microsoft.AspNetCore.Html
 @model KvkVm
 @functions {
     private static string W(double fill) => Math.Round(fill * 100, 2).ToString("0.##", CultureInfo.InvariantCulture);
@@ -7,35 +9,33 @@
 @if (Model.HeadToHeadFetching is { } fetching && Model.HeadToHead.Count == 0 && Model.OpponentKid is not null)
 {
     @* A kingdom behind the comparison is still being fetched: the section says so and fills in. *@
-    <section class="kc-panel" data-block="head-to-head-fetching" aria-labelledby="h2h-fetching-title">
-        <h3 id="h2h-fetching-title" class="kc-section-title">@L["Kvk.HeadToHead"]</h3>
-        <partial name="_ApiProblem" model="Kingshot_Utils.MightPulse.MightPulseStatus.Pending" view-data="@FetchingViewData.For(ViewData, fetching.Key)" />
+    <section class="k-kvk-section" data-block="head-to-head-fetching" aria-labelledby="h2h-fetching-title">
+        <h2 id="h2h-fetching-title" class="k-kvk-heading">@L["Kvk.HeadToHead"]</h2>
+        <partial name="K/_ApiProblem" model="Kingshot_Utils.MightPulse.MightPulseStatus.Pending" view-data="@FetchingViewData.For(ViewData, fetching.Key)" />
     </section>
 }
 else if (Model.HeadToHead.Count > 0 && Model.OpponentKid is not null)
 {
     var kid = Model.Kid.ToString(CultureInfo.InvariantCulture);
     var oppKid = Model.OpponentKid.Value.ToString(CultureInfo.InvariantCulture);
-    <details class="kc-panel kc-fold" data-block="head-to-head" open>
-        <partial name="Kc/_FoldHead" model='(L["Kvk.HeadToHead"].Value, (string?)L["Kvk.H2h.Count", Model.HeadToHead.Count.ToString(CultureInfo.CurrentCulture)].Value)' />
-        <div class="kc-fold-body">
-            <p class="meta h2h-help">@L["Kvk.HeadToHeadHelp"]</p>
-            <div class="h2h">
-                <div class="h2h-names">
-                    <a class="h2h-name h2h-name--home" href="/kingdoms/@kid">@L["Players.KingdomLink", kid]</a>
-                    <a class="h2h-name h2h-name--opp" href="/kingdoms/@oppKid">@L["Players.KingdomLink", oppKid]</a>
-                </div>
-                @foreach (var r in Model.HeadToHead)
-                {
-                    <div class="h2h-row" data-h2h="@r.Key">
-                        <span class="h2h-label">@L[$"Kvk.H2h.{r.Key}"]</span>
-                        <span class="h2h-value h2h-value--home">@Html.CompactNumber(r.Home)</span>
-                        <span class="h2h-track h2h-track--home" aria-hidden="true"><span class="h2h-bar" style="inline-size: @(W(r.HomeFill))%"></span></span>
-                        <span class="h2h-track h2h-track--opp" aria-hidden="true"><span class="h2h-bar" style="inline-size: @(W(r.OpponentFill))%"></span></span>
-                        <span class="h2h-value h2h-value--opp">@Html.CompactNumber(r.Opponent)</span>
-                    </div>
-                }
+    Func<object?, IHtmlContent> body = @<div data-block="head-to-head">
+        <p class="k-kvk-help">@L["Kvk.HeadToHeadHelp"]</p>
+        <div class="k-h2h">
+            <div class="k-h2h__names">
+                <a class="k-h2h__name k-h2h__name--home" href="/kingdoms/@kid">@L["Players.KingdomLink", kid]</a>
+                <a class="k-h2h__name k-h2h__name--opp" href="/kingdoms/@oppKid">@L["Players.KingdomLink", oppKid]</a>
             </div>
+            @foreach (var r in Model.HeadToHead)
+            {
+                <div class="k-h2h__row" data-h2h="@r.Key">
+                    <span class="k-h2h__label">@L[$"Kvk.H2h.{r.Key}"]</span>
+                    <span class="k-h2h__value k-h2h__value--home k-num">@Html.CompactNumber(r.Home)</span>
+                    <span class="k-h2h__track k-h2h__track--home" aria-hidden="true"><span class="k-h2h__bar" style="inline-size: @(W(r.HomeFill))%"></span></span>
+                    <span class="k-h2h__track k-h2h__track--opp" aria-hidden="true"><span class="k-h2h__bar" style="inline-size: @(W(r.OpponentFill))%"></span></span>
+                    <span class="k-h2h__value k-h2h__value--opp k-num">@Html.CompactNumber(r.Opponent)</span>
+                </div>
+            }
         </div>
-    </details>
+    </div>;
+    <partial name="K/_Fold" model='new KFoldVm("head-to-head", L["Kvk.HeadToHead"].Value, true, body(null), L["Kvk.H2h.Count", Model.HeadToHead.Count.ToString(CultureInfo.CurrentCulture)].Value, null, 2)' />
 }

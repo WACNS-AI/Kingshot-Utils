@@ -217,6 +217,11 @@ public sealed class AdminController(
         )
             errors.Add("StatusPollPermitsPerMinuteRange");
         if (
+            form.SuggestionPermitsPerMinute is { } suggestionPermitsPerMinute
+            && !InRange(suggestionPermitsPerMinute, SiteSettings.MinSuggestionPermitsPerMinute, SiteSettings.MaxSuggestionPermitsPerMinute)
+        )
+            errors.Add("SuggestionPermitsPerMinuteRange");
+        if (
             form.VisitorLanePerVisitor is { } visitorLanePerVisitor
             && !InRange(visitorLanePerVisitor, SiteSettings.MinVisitorLanePerVisitor, SiteSettings.MaxVisitorLanePerVisitor)
         )
@@ -281,6 +286,35 @@ public sealed class AdminController(
             errors.Add("HistoryCountsCacheSecondsRange");
         if (form.ListFoldRows is { } foldRows && !InRange(foldRows, SiteSettings.MinListFoldRows, SiteSettings.MaxListFoldRows))
             errors.Add("ListFoldRowsRange");
+        if (form.GiftMoodHours is { } giftMoodHours && !InRange(giftMoodHours, SiteSettings.MinGiftMoodHours, SiteSettings.MaxGiftMoodHours))
+            errors.Add("GiftMoodHoursRange");
+        if (form.MoodCacheSeconds is { } moodCacheSeconds && !InRange(moodCacheSeconds, SiteSettings.MinMoodCacheSeconds, SiteSettings.MaxMoodCacheSeconds))
+            errors.Add("MoodCacheSecondsRange");
+        if (form.ShareCardCacheMb is { } shareCardCacheMb && !InRange(shareCardCacheMb, SiteSettings.MinShareCardCacheMb, SiteSettings.MaxShareCardCacheMb))
+            errors.Add("ShareCardCacheMbRange");
+        if (form.ShareCardMaxAgeHours is { } shareCardMaxAgeHours && !InRange(shareCardMaxAgeHours, SiteSettings.MinShareCardMaxAgeHours, SiteSettings.MaxShareCardMaxAgeHours))
+            errors.Add("ShareCardMaxAgeHoursRange");
+        if (form.ShareCardRenderSlots is { } shareCardRenderSlots && !InRange(shareCardRenderSlots, SiteSettings.MinShareCardRenderSlots, SiteSettings.MaxShareCardRenderSlots))
+            errors.Add("ShareCardRenderSlotsRange");
+
+        // The theme boxes are only judged when the page posted them; unknown names are dropped, a form with none ticked is refused.
+        var enabledThemes = form.EnabledThemesPosted
+            ? SiteSettings.AllThemes.Where(t => form.EnabledThemes.Contains(t, StringComparer.Ordinal)).ToList()
+            : current.EnabledThemes.ToList();
+        if (enabledThemes.Count == 0)
+            errors.Add("EnabledThemesNone");
+        // Stage names: trimmed, lower-case, no repeats; a form without the field keeps the stored list, an empty field clears it.
+        var battleStages = form.KvkBattleStages is null
+            ? current.KvkBattleStages.ToList()
+            : form.KvkBattleStages.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Select(x => x.ToLowerInvariant())
+                .Distinct(StringComparer.Ordinal)
+                .ToList();
+        if (battleStages.Count > SiteSettings.MaxKvkBattleStages || battleStages.Any(x => x.Length > SiteSettings.MaxKvkBattleStageLength))
+            errors.Add("KvkBattleStagesInvalid");
+        var defaultTheme = string.IsNullOrWhiteSpace(form.DefaultTheme) ? current.DefaultTheme : form.DefaultTheme.Trim();
+        if (defaultTheme != "auto" && !enabledThemes.Contains(defaultTheme, StringComparer.Ordinal))
+            errors.Add("DefaultThemeNotEnabled");
 
         var cultures = (form.EnabledCultures ?? "")
             .Split(CultureSeparators, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
@@ -364,6 +398,14 @@ public sealed class AdminController(
                 OverviewWindowHours = form.OverviewWindowHours!.Value,
                 JobStallMinutes = form.JobStallMinutes ?? current.JobStallMinutes,
                 ListPageSize = form.ListPageSize ?? current.ListPageSize,
+                DefaultTheme = defaultTheme,
+                EnabledThemes = enabledThemes,
+                KvkBattleStages = battleStages,
+                GiftMoodHours = form.GiftMoodHours ?? current.GiftMoodHours,
+                MoodCacheSeconds = form.MoodCacheSeconds ?? current.MoodCacheSeconds,
+                ShareCardCacheMb = form.ShareCardCacheMb ?? current.ShareCardCacheMb,
+                ShareCardMaxAgeHours = form.ShareCardMaxAgeHours ?? current.ShareCardMaxAgeHours,
+                ShareCardRenderSlots = form.ShareCardRenderSlots ?? current.ShareCardRenderSlots,
                 AdminListPageSize = form.AdminListPageSize ?? current.AdminListPageSize,
                 SummaryCacheSeconds = form.SummaryCacheSeconds ?? current.SummaryCacheSeconds,
                 SummaryTimeoutSeconds = form.SummaryTimeoutSeconds ?? current.SummaryTimeoutSeconds,
@@ -375,6 +417,7 @@ public sealed class AdminController(
                 LivePollSeconds = form.LivePollSeconds ?? current.LivePollSeconds,
                 LivePollMaxTries = form.LivePollMaxTries ?? current.LivePollMaxTries,
                 StatusPollPermitsPerMinute = form.StatusPollPermitsPerMinute ?? current.StatusPollPermitsPerMinute,
+                SuggestionPermitsPerMinute = form.SuggestionPermitsPerMinute ?? current.SuggestionPermitsPerMinute,
                 VisitorLanePerVisitor = form.VisitorLanePerVisitor ?? current.VisitorLanePerVisitor,
                 TrafficMaxWindowDays = form.TrafficMaxWindowDays ?? current.TrafficMaxWindowDays,
                 RequestDeadlinePublicSeconds = form.RequestDeadlinePublicSeconds ?? current.RequestDeadlinePublicSeconds,

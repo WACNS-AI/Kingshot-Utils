@@ -1,97 +1,79 @@
 @using System.Globalization
+@using Kingshot_Utils.Admin
+@using Kingshot_Utils.Components
 @using Kingshot_Utils.Features.Access
 @using Kingshot_Utils.Features.AdminMembers
+@using Microsoft.AspNetCore.Html
 @model AdminAccessPageModel
-@{ var foldAt = await ListFolds.RowsAsync(); }
 @{
     ViewData["Title"] = L["Admin.AccessPanel.Title"].Value;
+    if (Model.Done is { } doneCode)
+        ViewData[AdminShellKeys.Done] = (doneCode, $"Admin.Access.Done.{doneCode}");
+    var foldAt = await ListFolds.RowsAsync();
 }
 
-<div class="admin">
-<partial name="_AdminNav" model="@("access")" />
+<div class="k-mem">
+<partial name="K/_PageHeader" model='new KPageHeaderVm(L["Admin.AccessPanel.Title"].Value, L["Admin.Access.Help"].Value)' />
 
-@if (Model.Done is { } done)
+@if (Model.Error is { } error)
 {
-    <div class="notice notice--info admin-flash" role="status" data-admin-done="@done">
-        <span class="notice-swatch" aria-hidden="true"></span>
-        <p class="notice-text">@L[$"Admin.Access.Done.{done}"]</p>
-    </div>
+    <div data-admin-error="@error"><partial name="K/_Notice" model='new KNoticeVm("error", L[$"Admin.Access.Error.{error}"].Value, null)' /></div>
 }
 
-<div class="admin-panes">
-    @if (Model.Error is { } error)
-    {
-        <div class="notice notice--error admin-flash" role="alert" data-admin-error="@error">
-            <span class="notice-swatch" aria-hidden="true"></span>
-            <p class="notice-text">@L[$"Admin.Access.Error.{error}"]</p>
-        </div>
-    }
+<section class="k-card k-mem-sec" aria-labelledby="access-signin" data-require-signin="@(Model.RequireSignIn ? "on" : "off")">
+    <header class="k-mem-head">
+        <h2 class="k-mem-title" id="access-signin">@L["Admin.Access.SignIn.Title"]</h2>
+        <span class="k-badge @(Model.RequireSignIn ? "k-badge--win" : "")">@L[Model.RequireSignIn ? "Admin.Controls.On" : "Admin.Controls.Off"]</span>
+    </header>
+    <p class="k-mem-lede">@L["Admin.Access.SignIn.Help"]</p>
+    <p class="k-mem-lede">@L["Admin.Access.SignIn.Public"]</p>
+    <partial name="K/_Notice" model='new KNoticeVm("warn", L["Admin.Access.SignIn.Warning"].Value, null)' />
+    <div class="k-mem-actions">
+        @if (Model.RequireSignIn)
+        {
+            <form method="post" action="/admin/access/sign-in">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="requireSignIn" value="false" />
+                <k-button type="submit">@L["Admin.Access.SignIn.TurnOff"]</k-button>
+            </form>
+        }
+        else
+        {
+            <k-confirm trigger="@L["Admin.Access.SignIn.TurnOn"].Value" question="@L["Admin.Access.SignIn.TurnOnConfirm"].Value" variant="primary">
+                <form method="post" action="/admin/access/sign-in">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="requireSignIn" value="true" />
+                    <k-button type="submit">@L["Admin.Access.SignIn.TurnOn"]</k-button>
+                </form>
+            </k-confirm>
+        }
+    </div>
+</section>
 
-    <section class="kc-panel" aria-labelledby="access-signin" data-require-signin="@(Model.RequireSignIn ? "on" : "off")">
-        <header class="kc-panel-head">
-            <h2 class="kc-panel-title" id="access-signin">@L["Admin.Access.SignIn.Title"]</h2>
-            <span class="kc-chip @(Model.RequireSignIn ? "" : "kc-chip--mute")">@L[Model.RequireSignIn ? "Admin.Controls.On" : "Admin.Controls.Off"]</span>
-        </header>
-        <div class="kc-stack">
-            <p class="kc-panel-lede">@L["Admin.Access.SignIn.Help"]</p>
-            <p class="kc-panel-lede">@L["Admin.Access.SignIn.Public"]</p>
-            <div class="notice notice--warn">
-                <span class="notice-swatch" aria-hidden="true"></span>
-                <p class="notice-text">@L["Admin.Access.SignIn.Warning"]</p>
-            </div>
-            <div class="kc-actions">
-                @if (Model.RequireSignIn)
-                {
-                    <form method="post" action="/admin/access/sign-in">
-                        @Html.AntiForgeryToken()
-                        <input type="hidden" name="requireSignIn" value="false" />
-                        <button type="submit" kc-button="primary">@L["Admin.Access.SignIn.TurnOff"]</button>
-                    </form>
-                }
-                else
-                {
-                    <kc-confirm trigger="@L["Admin.Access.SignIn.TurnOn"].Value" question="@L["Admin.Access.SignIn.TurnOnConfirm"].Value" variant="primary">
-                        <form method="post" action="/admin/access/sign-in">
-                            @Html.AntiForgeryToken()
-                            <input type="hidden" name="requireSignIn" value="true" />
-                            <button type="submit" kc-button="primary">@L["Admin.Access.SignIn.TurnOn"]</button>
-                        </form>
-                    </kc-confirm>
-                }
-            </div>
-        </div>
-    </section>
-
-    <section class="kc-panel" aria-labelledby="access-list">
-        <header class="kc-panel-head">
-            <h2 class="kc-panel-title" id="access-list">@L["Admin.Access.ListTitle"]</h2>
-        </header>
-        <p class="kc-panel-lede">@L["Admin.Access.Help"]</p>
-    </section>
-
+<section class="k-mem-stack" aria-labelledby="access-list">
+    <h2 class="k-mem-title" id="access-list">@L["Admin.Access.ListTitle"]</h2>
     @foreach (var group in Model.Features.GroupBy(x => x.Key.Split('.')[0]))
     {
         var groupTitle = L[$"Admin.Access.Group.{group.Key}"].ResourceNotFound ? group.Key : L[$"Admin.Access.Group.{group.Key}"].Value;
         @* With many features the groups start closed, one line each with its count; a short list stays open. *@
-        <details class="kc-panel kc-fold" id="access-group-@group.Key" open="@ListFolds.IsOpen(Model.Features.Count, foldAt, Model.Done is not null || group.Any(x => Audiences.PlanKeyOf(x.Audience) is { } pk && Model.Plans.All(p => p.Key != pk)))" data-feature-group="@group.Key">
-            <partial name="Kc/_FoldHeading" model='(groupTitle, string.Format(CultureInfo.CurrentCulture, L["Admin.ListFold.Count"].Value, group.Count().ToString("N0", CultureInfo.CurrentCulture)), 2)' />
-            <div class="kc-fold-body">
-            <ul class="kc-items">
+        var attention = Model.Done is not null || group.Any(x => Audiences.PlanKeyOf(x.Audience) is { } pk && Model.Plans.All(p => p.Key != pk));
+        Func<object?, IHtmlContent> groupBody =
+            @<ul class="k-mem-items">
                 @foreach (var feature in group)
                 {
                     var id = "audience-" + feature.Key.Replace('.', '-');
                     var planKey = Audiences.PlanKeyOf(feature.Audience);
                     var orphan = planKey is not null && Model.Plans.All(p => p.Key != planKey);
-                    <li class="kc-item" data-feature="@feature.Key" data-current="@feature.Audience">
-                        <div class="kc-item-head">
-                            <strong class="kc-item-name">@L[$"Feature.{feature.Key}.Name"]</strong>
+                    <li class="k-card k-mem-item" data-feature="@feature.Key" data-current="@feature.Audience">
+                        <div class="k-mem-head">
+                            <strong class="k-mem-name">@L[$"Feature.{feature.Key}.Name"]</strong>
                             <code dir="ltr">@feature.Key</code>
                         </div>
-                        <p class="kc-panel-lede">@L[$"Feature.{feature.Key}.Description"]</p>
-                        <form method="post" action="/admin/access/save" class="kc-inline-form">
+                        <p class="k-mem-lede">@L[$"Feature.{feature.Key}.Description"]</p>
+                        <form method="post" action="/admin/access/save" class="k-mem-inline">
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="featureKey" value="@feature.Key" />
-                            <kc-field label="@L["Admin.Access.Audience"].Value">
+                            <k-field label="@L["Admin.Access.Audience"].Value">
                                 <select id="@id" name="audience">
                                     <option value="everyone" selected="@(feature.Audience == Audiences.Everyone)">@L["Admin.Access.Audience.everyone"]</option>
                                     <option value="signed-in" selected="@(feature.Audience == Audiences.SignedIn)">@L["Admin.Access.Audience.signed-in"]</option>
@@ -106,14 +88,15 @@
                                     <option value="owner" selected="@(feature.Audience == Audiences.Owner)">@L["Admin.Access.Audience.owner"]</option>
                                     <option value="off" selected="@(feature.Audience == Audiences.Off)">@L["Admin.Access.Audience.off"]</option>
                                 </select>
-                            </kc-field>
-                            <button type="submit" kc-button="primary">@L["Admin.Access.Save"]</button>
+                            </k-field>
+                            <k-button type="submit">@L["Admin.Access.Save"]</k-button>
                         </form>
                     </li>
                 }
-            </ul>
-            </div>
-        </details>
+            </ul>;
+        <div data-feature-group="@group.Key">
+            <partial name="K/_Fold" model='KFoldVm.Folded("access-group-" + group.Key, groupTitle, Model.Features.Count, foldAt, groupBody(null), attention, string.Format(CultureInfo.CurrentCulture, L["Admin.ListFold.Count"].Value, group.Count().ToString("N0", CultureInfo.CurrentCulture)), null, 2)' />
+        </div>
     }
-</div>
+</section>
 </div>

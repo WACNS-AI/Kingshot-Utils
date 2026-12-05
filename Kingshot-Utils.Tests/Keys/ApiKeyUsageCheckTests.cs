@@ -95,7 +95,7 @@ public class ApiKeyUsageCheckTests
         await WaitIdleAsync(f.Services.GetRequiredService<ApiKeyUsageService>());
 
         var html = await (await owner.GetAsync("/admin/usage")).Content.ReadAsStringAsync();
-        Assert.Contains("1,000 <small>/ 10,000", html);
+        Assert.Contains("1,000 / 10,000", html);
         Assert.Contains("data-usage-checked", html);
     }
 
@@ -135,7 +135,7 @@ public class ApiKeyUsageCheckTests
         Assert.Same(first, usage.Last);
         Assert.NotNull(usage.FailedUtc);
         var html = await (await owner.GetAsync("/admin/usage")).Content.ReadAsStringAsync();
-        Assert.Contains("1,000 <small>/ 10,000", html);
+        Assert.Contains("1,000 / 10,000", html);
         Assert.Contains("data-usage-failed", html);
     }
 

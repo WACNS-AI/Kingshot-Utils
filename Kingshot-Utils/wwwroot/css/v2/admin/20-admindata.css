@@ -1,0 +1,365 @@
+/* Owner data pages (api accounts, keys, usage, crawler, data, history, reset, alliance accent): panels on k-card, with the small
+   pieces they share (facts, stat grids, item lists, form grids, a meter, bars and ranked lists). Tokens and logical properties
+   only; the controls themselves (fields, checks, buttons, confirm, fold, table, chart frame) come from the app bundle. */
+@layer k-pages {
+  .k-ad-panes {
+    display: grid;
+    gap: var(--k-space-5);
+    min-inline-size: 0;
+  }
+
+  .k-ad-panel {
+    display: grid;
+    gap: var(--k-space-4);
+    min-inline-size: 0;
+    align-content: start;
+  }
+
+  .k-ad-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--k-space-3);
+  }
+
+  .k-ad-title {
+    margin: 0;
+    font-size: var(--k-text-lg);
+    font-weight: 650;
+    line-height: var(--k-lh-snug);
+  }
+
+  .k-ad-lede,
+  .k-ad-mute {
+    margin: 0;
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-ad-lede {
+    max-inline-size: 60ch;
+  }
+
+  .k-ad-facts {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: var(--k-space-2) var(--k-space-4);
+    margin: 0;
+  }
+
+  .k-ad-facts dt {
+    color: var(--k-text-2);
+  }
+
+  .k-ad-facts dd {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-2);
+    min-inline-size: 0;
+  }
+
+  .k-ad-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: var(--k-space-4);
+  }
+
+  .k-ad-stats .k-stat {
+    padding: var(--k-space-3) var(--k-space-4);
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-radius-md);
+  }
+
+  .k-ad-stats .k-stat__value small {
+    color: var(--k-text-2);
+    font-size: 0.6em;
+    font-weight: 500;
+  }
+
+  .k-ad-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    gap: var(--k-space-3);
+  }
+
+  .k-ad-actions > form {
+    margin: 0;
+  }
+
+  .k-ad-form {
+    display: grid;
+    gap: var(--k-space-4);
+    margin: 0;
+  }
+
+  .k-ad-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: var(--k-space-4);
+    align-items: start;
+  }
+
+  .k-ad-span {
+    grid-column: 1 / -1;
+  }
+
+  .k-ad-stack {
+    display: grid;
+    gap: var(--k-space-3);
+  }
+
+  .k-ad-set {
+    display: grid;
+    gap: var(--k-space-3);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-inline-size: 0;
+  }
+
+  .k-ad-set > legend {
+    padding: 0;
+    margin-block-end: var(--k-space-2);
+    font-weight: 600;
+  }
+
+  .k-ad-inline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--k-space-3);
+    margin: 0;
+  }
+
+  .k-ad-inline > .k-field {
+    flex: 1 1 14rem;
+  }
+
+  .k-ad-code {
+    font-family: var(--k-font-mono);
+    font-size: var(--k-text-sm);
+    overflow-wrap: anywhere;
+  }
+
+  .k-ad-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--k-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* A list of owner items (keys, accounts): a bordered row with a head, notes and actions. */
+  .k-ad-items {
+    display: grid;
+    gap: var(--k-space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-ad-item {
+    display: grid;
+    gap: var(--k-space-3);
+    padding: var(--k-space-4);
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-radius-md);
+    background: var(--k-surface);
+  }
+
+  .k-ad-item-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-2) var(--k-space-3);
+  }
+
+  .k-ad-name {
+    font-weight: 650;
+    overflow-wrap: anywhere;
+  }
+
+  .k-ad-item-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--k-space-3);
+  }
+
+  .k-ad-item-actions form {
+    margin: 0;
+  }
+
+  /* One reset group: a box, its size and the tables it clears. */
+  .k-ad-group {
+    display: grid;
+    gap: var(--k-space-2);
+    padding: var(--k-space-3) var(--k-space-4);
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-radius-md);
+  }
+
+  .k-ad-group > p {
+    margin: 0;
+  }
+
+  /* The day's budget as a meter. */
+  .k-ad-meter {
+    display: grid;
+    gap: var(--k-space-2);
+  }
+
+  .k-ad-meter-cap {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--k-space-3);
+    margin: 0;
+    font-size: var(--k-text-sm);
+  }
+
+  .k-ad-meter-track {
+    block-size: 0.625rem;
+    border-radius: var(--k-radius-pill);
+    background: color-mix(in srgb, var(--k-text) 12%, transparent);
+    overflow: hidden;
+  }
+
+  .k-ad-meter-bar {
+    display: block;
+    block-size: 100%;
+    inline-size: var(--fill, 0%);
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--k-accent), var(--k-accent-2));
+  }
+
+  .k-ad-meter--high .k-ad-meter-bar {
+    background: var(--k-warn);
+  }
+
+  .k-ad-meter--full .k-ad-meter-bar {
+    background: var(--k-loss);
+  }
+
+  /* Calls per hour: one column per hour, tallest = the busiest hour. */
+  .k-ad-bars {
+    position: relative;
+    display: grid;
+    gap: var(--k-space-1);
+  }
+
+  .k-ad-bars-max {
+    color: var(--k-text-2);
+    font-size: var(--k-text-xs);
+  }
+
+  .k-ad-bars-list {
+    display: flex;
+    align-items: end;
+    gap: 2px;
+    block-size: 8rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-block-end: 1px solid var(--k-line-strong);
+  }
+
+  .k-ad-bars-slot {
+    flex: 1 1 0;
+    min-inline-size: 2px;
+    block-size: 100%;
+    display: flex;
+    align-items: end;
+  }
+
+  .k-ad-bars-slot:focus-visible {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: 1px;
+  }
+
+  .k-ad-bars-bar {
+    display: block;
+    inline-size: 100%;
+    border-start-start-radius: 2px;
+    border-start-end-radius: 2px;
+    background: var(--k-series-1);
+  }
+
+  .k-ad-bars-axis {
+    display: flex;
+    justify-content: space-between;
+    color: var(--k-text-2);
+    font-size: var(--k-text-xs);
+  }
+
+  /* Ranked lists (usage by source, kind, status, resource). */
+  .k-ad-ranks {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: var(--k-space-5);
+  }
+
+  .k-ad-rank {
+    display: grid;
+    gap: var(--k-space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-ad-rank-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--k-space-1) var(--k-space-3);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-ad-rank-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .k-ad-rank-track {
+    grid-column: 1 / -1;
+    block-size: 0.375rem;
+    border-radius: var(--k-radius-pill);
+    background: color-mix(in srgb, var(--k-text) 10%, transparent);
+    overflow: hidden;
+  }
+
+  .k-ad-rank-bar {
+    display: block;
+    block-size: 100%;
+    border-radius: inherit;
+    background: var(--k-series-1);
+  }
+
+  /* The "last check" line of the key usage. */
+  .k-ad-check {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-2) var(--k-space-4);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-ad-check__form {
+    margin: 0;
+  }
+
+  .k-ad-health {
+    display: grid;
+    gap: var(--k-space-2);
+  }
+
+  .k-ad-health p {
+    margin: 0;
+  }
+
+}

@@ -1,0 +1,112 @@
+/* Scout hub and the history component (Views/Shared/Components/History). Small on purpose: cards, rows, folds, the chart frame
+   and the table do the work; this only lays the pieces out. */
+@layer k-pages {
+  .k-scout {
+    display: grid;
+    /* minmax(0, 1fr) keeps the one column from growing past a 390px viewport when a child (input, row, fold) has a wide min-content. */
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--k-space-4);
+    margin-block-start: var(--k-space-5);
+  }
+
+  .k-scout-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--k-space-4);
+    justify-items: start;
+    min-inline-size: 0;
+  }
+
+  .k-scout-title {
+    font-size: var(--k-text-lg);
+    font-weight: 650;
+  }
+
+  .k-scout-form {
+    display: grid;
+    gap: var(--k-space-3);
+    inline-size: min(100%, 32rem);
+    min-inline-size: 0;
+  }
+
+  .k-scout-form .k-input {
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  .k-scout-jumps {
+    display: grid;
+    margin-inline: calc(var(--k-space-4) * -1);
+    inline-size: calc(100% + var(--k-space-4) * 2);
+  }
+
+  .k-scout-history {
+    min-inline-size: 0;
+  }
+
+  /* History */
+  .k-hist {
+    display: grid;
+    gap: var(--k-space-4);
+    min-inline-size: 0;
+  }
+
+  .k-hist-span,
+  .k-hist-none,
+  .k-hist-day,
+  .k-hist-axis {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-hist-changes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--k-space-3) var(--k-space-6);
+    margin: 0;
+  }
+
+  .k-hist-changes dt {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-hist-changes dd {
+    margin: 0;
+    font-size: var(--k-text-xl);
+    font-weight: 700;
+  }
+
+  .k-hist-delta[data-sign="1"] { color: var(--k-win); }
+  .k-hist-delta[data-sign="-1"] { color: var(--k-loss); }
+
+  .k-hist-plot {
+    display: block;
+    block-size: 8rem;
+  }
+
+  .k-hist-axis {
+    display: flex;
+    justify-content: space-between;
+    margin-block-start: var(--k-space-2);
+  }
+
+  .k-hist-ranks {
+    display: grid;
+    gap: var(--k-space-4);
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  }
+
+  .k-hist-sub {
+    font-size: var(--k-text-md);
+    font-weight: 650;
+  }
+
+  .k-hist-list {
+    display: grid;
+    gap: var(--k-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}

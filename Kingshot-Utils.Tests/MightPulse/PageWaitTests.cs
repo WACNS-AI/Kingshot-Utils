@@ -374,7 +374,7 @@ public class PageWaitTests
         var body = await res.Content.ReadAsStringAsync();
 
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
-        Assert.Contains("kvk-side-score", body); // the matchup and its scores are there
+        Assert.Contains("k-kvk-score", body); // the matchup and its scores are there
         Assert.DoesNotContain("data-block=\"head-to-head\"", body);
         Assert.Contains("data-block=\"head-to-head-fetching\"", body);
         Assert.Contains(Noticed(opponentKey), body);
@@ -412,7 +412,7 @@ public class PageWaitTests
         held.SetResult();
         Assert.True(await Eventually.UntilAsync(() => !e.Lane.InFlight(scoresKey)));
         var filled = await BodyAsync(e.GetAsync("/kvk/1241"));
-        Assert.Contains("kvk-side-score", filled);
+        Assert.Contains("k-kvk-score", filled);
         Assert.DoesNotContain("data-fetching-key", filled);
         Assert.DoesNotContain("data-problem", filled);
     }
@@ -438,7 +438,7 @@ public class PageWaitTests
 
         var body = await BodyAsync(e.GetAsync("/kvk/1241"));
 
-        Assert.Contains("kvk-side-score", body);
+        Assert.Contains("k-kvk-score", body);
         Assert.DoesNotContain("data-block=\"head-to-head", body);
         Assert.DoesNotContain("data-fetching-key", body);
         Assert.DoesNotContain("data-problem", body);

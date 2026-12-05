@@ -1,0 +1,47 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.Input
+@using Kingshot_Utils.MightPulse.Keys
+@* One key's health from the pool snapshot (v2 owner pages): circuit, block, and the last quota the API reported. Never shows a secret. *@
+@model ApiKeyHealth
+@{
+    var latest = Model.Latest;
+    string N(int n) => n.ToString("N0", NumberHtmlExtensions.DisplayFormat());
+}
+<div class="k-ad-health" data-key-health="@Model.KeyId">
+    <p><span class="k-badge @(Model.BreakerOpen ? "k-badge--loss" : "k-badge--win")" data-breaker="@(Model.BreakerOpen ? "open" : "closed")">@L[Model.BreakerOpen ? "Admin.Keys.Health.BreakerOpen" : "Admin.Keys.Health.BreakerClosed"]</span></p>
+    @if (Model.BlockedUntil is { } until)
+    {
+        <p class="k-ad-mute" data-blocked-until="@until.UtcDateTime.ToString("O", CultureInfo.InvariantCulture)">@L["Admin.Keys.Health.BlockedUntil", until.UtcDateTime.ToString("HH:mm:ss", CultureInfo.InvariantCulture)]</p>
+    }
+    @if (latest?.RemainingDay is not null || latest?.RemainingMinute is not null)
+    {
+        <dl class="k-ad-facts">
+            @if (latest?.RemainingDay is { } remainingDay)
+            {
+                <dt>@L["Admin.Keys.Health.RemainingDay"]</dt>
+                <dd>
+                    <strong class="k-num" data-remaining-day="@remainingDay">@N(remainingDay)</strong>
+                    @if (latest.LimitDay is { } limitDay)
+                    {
+                        <span class="k-ad-mute">@L["Admin.Keys.Health.Of", N(limitDay)]</span>
+                    }
+                </dd>
+            }
+            @if (latest?.RemainingMinute is { } minute)
+            {
+                <dt>@L["Admin.Keys.Health.RemainingMinute"]</dt>
+                <dd>
+                    <strong class="k-num" data-remaining-minute="@minute">@N(minute)</strong>
+                    @if (latest.LimitMinute is { } limitMinute)
+                    {
+                        <span class="k-ad-mute">@L["Admin.Keys.Health.Of", N(limitMinute)]</span>
+                    }
+                </dd>
+            }
+        </dl>
+    }
+    @if (latest is null)
+    {
+        <p class="k-ad-mute" data-quota-unknown>@L["Admin.Keys.Health.NotMeasured"]</p>
+    }
+</div>

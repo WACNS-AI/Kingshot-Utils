@@ -1,0 +1,11 @@
+@using Kingshot_Utils.Features.History
+@model (IReadOnlyList<Point> Points, string Name)
+<k-table caption="@Model.Name" stack-below="0">
+    <thead><tr><th>@L["History.Column.Day"]</th><th>@Model.Name</th></tr></thead>
+    <tbody>
+        @foreach (var p in Model.Points)
+        {
+            <tr><td dir="ltr">@p.Day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)</td><td class="k-num" dir="ltr">@Html.CompactNumber(p.Value)</td></tr>
+        }
+    </tbody>
+</k-table>

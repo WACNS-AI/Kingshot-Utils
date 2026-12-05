@@ -21,13 +21,18 @@ public sealed class JourneyPage
     private readonly IBrowserContext _context;
     private readonly List<string> _problems = [];
     private readonly int _width;
+    private readonly int _height;
 
     /// <summary>The width this visit runs at (<see cref="PhoneWidth"/>, <see cref="TabletWidth"/> or <see cref="DesktopWidth"/>).</summary>
     public int Width => _width;
+
+    /// <summary>The height of the viewport this visit runs at.</summary>
+    public int Height => _height;
     private string? _checkedUrl;
 
-    private JourneyPage(IBrowserContext context, IPage page, string baseUrl, int width, string language)
+    private JourneyPage(IBrowserContext context, IPage page, string baseUrl, int width, int height, string language)
     {
+        _height = height;
         _context = context;
         Page = page;
         BaseUrl = baseUrl;
@@ -99,7 +104,7 @@ public sealed class JourneyPage
         await context.Tracing.StartAsync(new TracingStartOptions { Screenshots = true, Snapshots = true });
 
         var page = await context.NewPageAsync();
-        var journeyPage = new JourneyPage(context, page, baseUrl, width, language);
+        var journeyPage = new JourneyPage(context, page, baseUrl, width, height, language);
         journeyPage.Watch(page);
         return journeyPage;
     }
@@ -128,7 +133,7 @@ public sealed class JourneyPage
     public async Task OpenTabAsync(string tabId, string pageSection)
     {
         var tab = VisibleIn($"[data-tab='{tabId}']");
-        var isLink = await tab.EvaluateAsync<bool>("element => element.tagName === 'A'");
+        var isLink = await tab.EvaluateAsync<bool>("element => element.tagName === 'A' && !element.hasAttribute('data-k-sheet')");
         await tab.ClickAsync();
         if (!isLink)
             await VisibleIn($"a[data-nav='{pageSection}']").ClickAsync();
@@ -181,8 +186,19 @@ public sealed class JourneyPage
         var clientWidth = await Page.EvaluateAsync<int>("document.documentElement.clientWidth");
         // One pixel of rounding is not sideways scrolling: a fraction of a pixel can make the two differ by one.
         if (scrollWidth > clientWidth + 1)
-            Record($"horizontal scroll on {url} at {_width}px: scrollWidth {scrollWidth} is wider than clientWidth {clientWidth}");
+        {
+            Record(
+                $"horizontal scroll on {url} at {_width}px: scrollWidth {scrollWidth} is wider than clientWidth {clientWidth} ({await WideElementsAsync()})"
+            );
+        }
     }
+
+    /// <summary>The first elements whose right edge passes the window and none of whose children do (the deepest culprits), named by tag, classes and edge, so a sideways-scroll failure points at its cause.</summary>
+    public Task<string> WideElementsAsync() =>
+        Page.EvaluateAsync<string>(
+            "() => [...document.body.querySelectorAll('*')].filter(e => e.getBoundingClientRect().right > document.documentElement.clientWidth + 1 && e.getBoundingClientRect().width > 0 && (![...e.children].some(c => c.getBoundingClientRect().right > document.documentElement.clientWidth + 1) || !e.parentElement.getBoundingClientRect() || e.parentElement.getBoundingClientRect().right <= document.documentElement.clientWidth + 1))"
+                + ".slice(0, 6).map(e => e.tagName.toLowerCase() + (e.className && e.className.baseVal === undefined ? '.' + String(e.className).trim().split(' ').join('.') : '') + ' left=' + Math.round(e.getBoundingClientRect().left) + ' right=' + Math.round(e.getBoundingClientRect().right)).join('; ')"
+        );
 
     /// <summary>The first element matching <paramref name="selector"/> that is shown; the phone and desktop menus both exist in the page.</summary>
     private ILocator VisibleIn(string selector) => Page.Locator(selector).Filter(new LocatorFilterOptions { Visible = true }).First;

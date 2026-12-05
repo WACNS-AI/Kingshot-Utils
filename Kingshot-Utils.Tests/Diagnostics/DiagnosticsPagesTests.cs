@@ -184,7 +184,7 @@ public class DiagnosticsPagesTests
         var html = await (await f.CreateClient().GetAsync("/__test/boom?page=2")).Content.ReadAsStringAsync();
 
         Assert.Contains("href=\"/\"", html);
-        Assert.Contains("data-error-retry href=\"/__test/boom?page=2\"", html);
+        Assert.Matches("""<a\b[^>]*\bdata-error-retry\b[^>]*\bhref="/__test/boom\?page=2"|<a\b[^>]*\bhref="/__test/boom\?page=2"[^>]*\bdata-error-retry""", html); // the v2 button writes its own attributes
     }
 
     [Fact]

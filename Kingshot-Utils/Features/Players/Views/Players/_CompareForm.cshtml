@@ -1,12 +1,12 @@
 @using Kingshot_Utils.Features.Players
 @model LookupFormVm
-<form class="sc-lookup" method="get" action="/players/compare" novalidate>
+<form class="k-scout-form" method="get" action="/players/compare" novalidate>
     @if (Model.Invalid)
     {
         <span hidden data-validation="CompareIds"></span>
     }
-    <kc-field label="@L["Players.CompareIds"]" hint="@L["Players.CompareHelp"]" error="@(Model.Invalid ? L["Validation.CompareIds"].Value : null)">
+    <k-field label="@L["Players.CompareIds"]" hint="@L["Players.CompareHelp"]" error="@(Model.Invalid ? L["Validation.CompareIds"].Value : null)">
         <textarea id="compare-ids" name="ids" rows="4" inputmode="numeric" autocomplete="off" spellcheck="false" dir="ltr" maxlength="2000">@Model.Input</textarea>
-    </kc-field>
-    <button type="submit" kc-button="primary" class="sc-lookup-go">@L["Players.CompareSubmit"]</button>
+    </k-field>
+    <k-button type="submit" class="k-scout-go">@L["Players.CompareSubmit"]</k-button>
 </form>

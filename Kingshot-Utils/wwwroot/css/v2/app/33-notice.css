@@ -1,0 +1,63 @@
+/* Notice: a tinted row with a tone dot, one message and an optional link. */
+@layer k-components {
+  .k-notice {
+    --k-notice-tone: var(--k-info);
+    display: flex;
+    align-items: center;
+    gap: var(--k-space-3);
+    padding: var(--k-space-3) var(--k-space-4);
+    border: 1px solid color-mix(in srgb, var(--k-notice-tone) 45%, var(--k-line));
+    border-radius: var(--k-radius-md);
+    background: color-mix(in srgb, var(--k-notice-tone) 12%, var(--k-surface));
+    color: var(--k-text);
+  }
+
+  .k-notice--info {
+    --k-notice-tone: var(--k-info);
+  }
+
+  .k-notice--warn {
+    --k-notice-tone: var(--k-warn);
+  }
+
+  .k-notice--error {
+    --k-notice-tone: var(--k-loss);
+  }
+
+  .k-notice--success {
+    --k-notice-tone: var(--k-win);
+  }
+
+  .k-notice__dot {
+    flex: none;
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+    border-radius: var(--k-radius-pill);
+    background: var(--k-notice-tone);
+  }
+
+  @media (forced-colors: active) {
+    .k-notice__dot {
+      forced-color-adjust: none;
+      background: Highlight;
+    }
+  }
+
+  .k-notice__text {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  .k-notice__link {
+    flex: none;
+    color: var(--k-text);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .k-notice__link:focus-visible {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: 2px;
+  }
+}

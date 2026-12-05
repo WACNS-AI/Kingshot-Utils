@@ -1,4 +1,5 @@
 @using System.Globalization
+@using Kingshot_Utils.Admin
 @using Kingshot_Utils.Features.Events
 @using Kingshot_Utils.Features.Events.Controllers
 @using Kingshot_Utils.Features
@@ -13,15 +14,20 @@
     bool Bad(string code) => Model.Errors.Contains(code);
     // A field only says it needs attention; the notice above says what is wrong.
     string? Err(string code) => Bad(code) ? L["Admin.Field.CheckValue"].Value : null;
+    if (Model.Done is { } done)
+        ViewData[AdminShellKeys.Done] = (done, $"Admin.Events.Done.{done}");
+    Func<object?, IHtmlContent> actions = @<text>
+        <k-button kind="glass" href="/sign-ups">@L["Admin.Events.PublicPage"]</k-button>
+        <k-button kind="glass" href="/admin/event-types" data-types-link>@L["Admin.Events.TypesLink"]</k-button>
+    </text>;
 }
-<div class="admin">
-<partial name="_AdminHead" model='("events", Model.Done is { } d ? $"Admin.Events.Done.{d}" : (string?)null)' />
-<div class="admin-panes kc-community">
+<div class="k-gx">
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Admin.Events.Title"].Value, L["Admin.Events.Help"].Value, null, actions(null))' />
     @if (Model.Errors.Count > 0)
     {
-        <div class="notice notice--error admin-flash" role="alert" data-admin-errors="@string.Join(' ', Model.Errors)">
-            <span class="notice-swatch" aria-hidden="true"></span>
-            <ul class="notice-text">
+        <div class="k-notice k-notice--error" role="alert" data-admin-errors="@string.Join(' ', Model.Errors)">
+            <span class="k-notice__dot" aria-hidden="true"></span>
+            <ul class="k-notice__text k-gx-list">
                 @foreach (var e in Model.Errors)
                 {
                     <li>@L[$"Admin.Events.Error.{e}"]</li>
@@ -30,29 +36,22 @@
         </div>
     }
 
-    <section class="kc-panel kc-stack" id="list" aria-labelledby="events-list-title">
-        <header class="kc-panel-head">
-            <h2 class="kc-panel-title" id="events-list-title">@L["Admin.Events.List"]</h2>
-        </header>
-        <p class="kc-panel-lede">@L["Admin.Events.Help"] <a href="/sign-ups">@L["Admin.Events.PublicPage"]</a> · <a href="/admin/event-types" data-types-link>@L["Admin.Events.TypesLink"]</a></p>
+    <section class="k-card k-gx-sec" id="list" aria-label="@L["Admin.Events.List"]">
         @if (Model.Events.Count == 0)
         {
             <div data-events-empty>
-                <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["Admin.Events.Empty"].Value) { Icon = EmptyIcon.Calendar }' />
+                <partial name="K/_Empty" model='new KEmptyVm(L["Admin.Events.Empty"].Value, null, null, null)' />
             </div>
         }
         else
         {
-            <details class="kc-fold" id="events-fold" open="@ListFolds.IsOpen(Model.Events.Count, foldAt, Model.Done is not null || Model.Errors.Count > 0)" data-list-fold>
-<partial name="_AdminFold" model='(L["Admin.Events.List"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.ListFold.Count"].Value, (Model.Events.Count).ToString("N0", CultureInfo.CurrentCulture)))' />
-<div class="kc-fold-body">
-<div class="kc-table-wrap" role="region" aria-labelledby="events-list-title" tabindex="0">
-                <table class="kc-table">
+            Func<object?, IHtmlContent> listBody = @<text>
+<k-table caption="@L["Admin.Events.List"].Value">
                     <thead>
                     <tr>
                         <th scope="col">@L["Admin.Events.Type"]</th>
                         <th scope="col">@L["Admin.Events.Starts"]</th>
-                        <th scope="col" class="kc-num">@L["Admin.Events.Signups"]</th>
+                        <th scope="col" class="k-num">@L["Admin.Events.Signups"]</th>
                         <th scope="col">@L["Admin.Events.State"]</th>
                     </tr>
                     </thead>
@@ -63,91 +62,89 @@
                         var state = e.Cancelled ? "cancelled" : e.Closed ? "closed" : e.FromRule ? "rule" : "open";
                         <tr data-admin-event="@e.Code">
                             <th scope="row" data-label="@L["Admin.Events.Type"]"><a href="/admin/events/@e.Id.ToString(inv)" dir="auto">@(r.Type?.Name(culture) ?? "—")</a></th>
-                            <td class="kc-mute" data-label="@L["Admin.Events.Starts"]">@Html.LocalTime(UtcTime.Iso(e.StartsUtc))</td>
-                            <td class="kc-num" data-label="@L["Admin.Events.Signups"]">@r.Count.ToString("N0", NumberHtmlExtensions.DisplayFormat())</td>
-                            <td data-label="@L["Admin.Events.State"]"><span class="kc-chip @(state switch { "cancelled" => "kc-chip--enemy", "closed" => "kc-chip--mute", "rule" => "kc-chip--info", _ => "kc-chip--win" })">@L[$"Admin.Events.State.{state}"]</span></td>
+                            <td class="k-gx-mute" data-label="@L["Admin.Events.Starts"]">@Html.LocalTime(UtcTime.Iso(e.StartsUtc))</td>
+                            <td class="k-num" data-label="@L["Admin.Events.Signups"]">@r.Count.ToString("N0", NumberHtmlExtensions.DisplayFormat())</td>
+                            <td data-label="@L["Admin.Events.State"]"><span class="k-badge @(state switch { "cancelled" => "k-badge--loss", "closed" => "", "rule" => "k-badge--info", _ => "k-badge--win" })">@L[$"Admin.Events.State.{state}"]</span></td>
                         </tr>
                     }
                     </tbody>
-                </table>
-            </div>
-</div>
-</details>
+                </k-table>
+            </text>;
+            <partial name="K/_Fold" model='new KFoldVm("events-fold", L["Admin.Events.List"].Value, ListFolds.IsOpen(Model.Events.Count, foldAt, Model.Done is not null || Model.Errors.Count > 0), listBody(null), string.Format(CultureInfo.CurrentCulture, L["Admin.ListFold.Count"].Value, Model.Events.Count.ToString("N0", CultureInfo.CurrentCulture)))' />
         }
     </section>
 
-    <details class="kc-panel kc-fold" id="create" open="@(Model.Events.Count == 0)">
-        <partial name="_AdminFold" model='(L["Admin.Events.Create"].Value, (string?)null)' />
-        <div class="kc-fold-body">
-            <form method="post" action="/admin/events" class="kc-form" data-event-create>
+    @{
+            Func<object?, IHtmlContent> createBody = @<text>
+<form method="post" action="/admin/events" class="k-gx-form" data-event-create>
                 @Html.AntiForgeryToken()
-                <kc-field label="@L["Admin.Events.Type"].Value">
+                <k-field label="@L["Admin.Events.Type"].Value">
                     <select id="ev-type" name="typeId" required>
                         @foreach (var t in Model.Types.Where(t => t.Enabled))
                         {
                             <option value="@t.Id.ToString(inv)">@t.Name(culture)</option>
                         }
                     </select>
-                </kc-field>
-                <kc-field label="@L["Admin.Events.StartsUtc"].Value" hint="@L["Admin.Events.StartsHelp"].Value">
+                </k-field>
+                <k-field label="@L["Admin.Events.StartsUtc"].Value" hint="@L["Admin.Events.StartsHelp"].Value">
                     <input id="ev-starts" name="starts" type="datetime-local" dir="ltr" required />
-                </kc-field>
-                <div class="kc-form-wide">
-                    <kc-field label="@L["Admin.Events.Note"].Value">
+                </k-field>
+                <div class="k-gx-wide">
+                    <k-field label="@L["Admin.Events.Note"].Value">
                         <textarea id="ev-note" name="note" rows="2" dir="auto" maxlength="500"></textarea>
-                    </kc-field>
+                    </k-field>
                 </div>
-                <div class="kc-form-actions">
-                    <button type="submit" kc-button="primary">@L["Admin.Events.CreateSubmit"]</button>
+                <div class="k-gx-actions">
+                    <k-button type="submit" kind="filled">@L["Admin.Events.CreateSubmit"]</k-button>
                 </div>
             </form>
-        </div>
-    </details>
+        </text>;
+        }
+        <partial name="K/_Fold" model='new KFoldVm("create", L["Admin.Events.Create"].Value, Model.Events.Count == 0, createBody(null), null)' />
 
-    <details class="kc-panel kc-fold" id="settings" open="@(Model.Errors.Count > 0)">
-        <partial name="_AdminFold" model='(L["Admin.Events.Settings"].Value, (string?)null)' />
-        <div class="kc-fold-body">
-            <form method="post" action="/admin/events/settings" class="kc-form" data-events-settings>
+    @{
+            Func<object?, IHtmlContent> settingsBody = @<text>
+<form method="post" action="/admin/events/settings" class="k-gx-form" data-events-settings>
                 @Html.AntiForgeryToken()
-                <kc-field label="@L["Admin.Events.Set.WhoMay"].Value" hint="@L["Admin.Events.Set.WhoMayHelp"].Value" error="@Err("WhoMay")">
+                <k-field label="@L["Admin.Events.Set.WhoMay"].Value" hint="@L["Admin.Events.Set.WhoMayHelp"].Value" error="@Err("WhoMay")">
                     <select id="es-who" name="whoMay">
                         @foreach (var a in Enum.GetValues<GiftRedeemAudience>())
                         {
                             <option value="@a" selected="@(f.WhoMay == a)">@L[$"Admin.Events.Set.WhoMay.{a}"]</option>
                         }
                     </select>
-                </kc-field>
-                <kc-field label="@L["Admin.Events.Set.Tags"].Value" hint="@L["Admin.Events.Set.TagsHelp"].Value" error="@Err("Tags")">
+                </k-field>
+                <k-field label="@L["Admin.Events.Set.Tags"].Value" hint="@L["Admin.Events.Set.TagsHelp"].Value" error="@Err("Tags")">
                     <input id="es-tags" name="allianceTags" type="text" dir="ltr" value="@f.AllianceTags" />
-                </kc-field>
-                <kc-field label="@L["Admin.Events.Set.Ahead"].Value" error="@Err("Ahead")">
+                </k-field>
+                <k-field label="@L["Admin.Events.Set.Ahead"].Value" error="@Err("Ahead")">
                     <input id="es-ahead" name="createAheadHours" type="number" min="1" max="1440" required value="@f.CreateAheadHours" />
-                </kc-field>
-                <kc-field label="@L["Admin.Events.Set.Reminder"].Value" error="@Err("Reminder")">
+                </k-field>
+                <k-field label="@L["Admin.Events.Set.Reminder"].Value" error="@Err("Reminder")">
                     <input id="es-remind" name="reminderMinutes" type="number" min="1" max="1440" required value="@f.ReminderMinutes" />
-                </kc-field>
-                <kc-field label="@L["Admin.Events.Set.Days"].Value" error="@Err("Days")">
+                </k-field>
+                <k-field label="@L["Admin.Events.Set.Days"].Value" error="@Err("Days")">
                     <input id="es-days" name="calendarDays" type="number" min="1" max="60" required value="@f.CalendarDays" />
-                </kc-field>
-                <kc-field label="@L["Admin.Events.Set.Reset"].Value" error="@Err("Reset")">
+                </k-field>
+                <k-field label="@L["Admin.Events.Set.Reset"].Value" error="@Err("Reset")">
                     <input id="es-reset" name="dailyReset" type="time" dir="ltr" required value="@f.DailyReset" />
-                </kc-field>
-                <kc-field label="@L["Admin.Events.Set.Reliability"].Value" error="@Err("Reliability")">
+                </k-field>
+                <k-field label="@L["Admin.Events.Set.Reliability"].Value" error="@Err("Reliability")">
                     <input id="es-rel" name="reliabilityMinEvents" type="number" min="1" max="100" required value="@f.ReliabilityMinEvents" />
-                </kc-field>
-                <div class="kc-form-wide">
-                    <kc-check kind="switch" id="es-captcha" name="recaptcha" value="true" checked="@f.Recaptcha" label="@L["Admin.Events.Set.Recaptcha"].Value" />
+                </k-field>
+                <div class="k-gx-wide">
+                    <k-check type="switch" id="es-captcha" name="recaptcha" value="true" checked="@f.Recaptcha" label="@L["Admin.Events.Set.Recaptcha"].Value" />
                 </div>
-                <div class="kc-form-wide">
-                    <kc-field label="@L["Admin.Events.Set.Intro"].Value" hint="@L["Admin.Events.Set.IntroHelp"].Value" error="@Err("Intro")">
+                <div class="k-gx-wide">
+                    <k-field label="@L["Admin.Events.Set.Intro"].Value" hint="@L["Admin.Events.Set.IntroHelp"].Value" error="@Err("Intro")">
                         <textarea id="es-intro" name="intro" dir="auto" rows="2" maxlength="@AdminEventsController.MaxIntro">@f.Intro</textarea>
-                    </kc-field>
+                    </k-field>
                 </div>
-                <div class="admin-actionbar">
-                    <button type="submit" kc-button="primary">@L["Admin.Settings.Save"]</button>
+                <div class="k-gx-actions k-gx-wide">
+                    <k-button type="submit" kind="filled">@L["Admin.Settings.Save"]</k-button>
                 </div>
             </form>
-        </div>
-    </details>
-</div>
+        </text>;
+        }
+        <partial name="K/_Fold" model='new KFoldVm("settings", L["Admin.Events.Settings"].Value, Model.Errors.Count > 0, settingsBody(null), null)' />
 </div>

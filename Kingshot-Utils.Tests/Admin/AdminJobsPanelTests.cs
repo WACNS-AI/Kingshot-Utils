@@ -222,7 +222,7 @@ public class AdminJobsPanelTests
         Assert.Contains("data-state=\"NotRun\"", Row(panel, "roster-sync"));
         var codes = Row(panel, "gift-codes");
         Assert.Contains("data-state=\"Failed\"", codes);
-        Assert.Contains("kc-fold", codes);
+        Assert.Contains("k-fold", codes);
         Assert.Contains("&lt;script&gt;", codes);
         Assert.DoesNotContain("<script>alert(1)", html);
         var rebuild = Row(panel, "search-rebuild");

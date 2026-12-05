@@ -1,0 +1,60 @@
+/* Primitives: values that do not change with the theme. Raw colours may live here and in 02-themes.css only. */
+@layer k-base {
+  :root {
+    --k-font-sans: "Inter", "Noto Sans Arabic", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --k-font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+    --k-text-xs: 0.75rem;
+    --k-text-sm: 0.875rem;
+    --k-text-md: 1rem;
+    --k-text-lg: 1.125rem;
+    --k-text-xl: 1.375rem;
+    --k-text-2xl: 1.75rem;
+    --k-text-3xl: 2.25rem;
+    --k-text-4xl: 3rem;
+
+    --k-lh-tight: 1.15;
+    --k-lh-snug: 1.3;
+    --k-lh-body: 1.55;
+
+    --k-space-1: 0.25rem;
+    --k-space-2: 0.5rem;
+    --k-space-3: 0.75rem;
+    --k-space-4: 1rem;
+    --k-space-5: 1.5rem;
+    --k-space-6: 2rem;
+    --k-space-7: 3rem;
+    --k-space-8: 4rem;
+
+    --k-radius-xs: 0.125rem;
+    --k-radius-sm: 0.5rem;
+    --k-radius-md: 0.875rem;
+    --k-radius-lg: 1.25rem;
+    --k-radius-pill: 999px;
+
+    --k-tap: 2.75rem;
+    --k-focus-width: 3px;
+    --k-blur: 24px;
+
+    /* The QR tile stays light in every theme: scanners need dark modules on a light ground. */
+    --k-qr-bg: #ffffff;
+
+    --k-dur-fast: 120ms;
+    --k-dur-base: 220ms;
+    --k-dur-slow: 480ms;
+    --k-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --k-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+    --k-z-nav: 100;
+    --k-z-sheet: 200;
+    --k-z-toast: 300;
+
+    --k-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.35), 0 4px 16px rgba(0, 0, 0, 0.25);
+    --k-shadow-2: 0 8px 40px rgba(0, 0, 0, 0.45);
+  }
+
+  /* Arabic never goes below 13px: the smallest step is one size up. */
+  :lang(ar) {
+    --k-text-xs: 0.8125rem;
+  }
+}

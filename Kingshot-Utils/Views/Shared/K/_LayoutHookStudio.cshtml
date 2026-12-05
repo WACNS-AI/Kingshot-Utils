@@ -1,0 +1,38 @@
+@* Layout hook (see _Layout): the theme studio's footer entry and its sheet, in the "body" slot (after the footer, so the entry
+   reads as the footer's last line); the module theme.js only in the "scripts" slot, which comes after core.js. The sheet follows
+   the K/_Sheet contract. *@
+@model string
+@using Kingshot_Utils.Components
+@using Kingshot_Utils.Features
+@using Kingshot_Utils.Features.Theming
+@using Kingshot_Utils.Localization
+@inject SafeSiteSettings Settings
+@inject IThemeResolver Resolver
+@inject Microsoft.Extensions.Logging.ILogger<Kingshot_Utils.Features.Theming.ThemeResolver> Logger
+@if (Model == "scripts")
+{
+    <script type="module" src="~/js/k/theme.js" asp-append-version="true"></script>
+}
+else if (Model == "body")
+{
+    var site = await Settings.GetAsync(Context.RequestAborted);
+    // The error pages carry this hook too: a theme that cannot be worked out only costs the theme, never the page.
+    var current = ThemeId.Auto;
+    try
+    {
+        current = await Resolver.ResolveAsync(Context, Context.RequestAborted);
+    }
+    catch (Exception ex) when (ex is not OperationCanceledException)
+    {
+        Logger.LogWarning(ex, "Theme unavailable for the studio; showing the automatic theme");
+    }
+    // Auto first, then the themes the owner has switched on, in the usual order.
+    var themes = ThemeIds.All.Where(t => ThemeResolver.IsAllowed(site, t)).ToList();
+    // Application-relative (the controller expands "~/"), so a site under a path base comes back to the same page.
+    var returnUrl = "~" + Context.Request.Path + Context.Request.QueryString;
+    var body = await Html.PartialAsync("K/_ThemeStudio", new ThemeStudioVm(themes, current, returnUrl));
+    <div class="k-studio-foot">
+        <a class="k-studio-open" href="#studio-sheet" data-k-sheet="studio-sheet" aria-haspopup="dialog">@L["Studio.Open"]</a>
+    </div>
+    @await Html.PartialAsync("K/_Sheet", new KSheetVm("studio-sheet", L["Studio.Title"].Value, body))
+}

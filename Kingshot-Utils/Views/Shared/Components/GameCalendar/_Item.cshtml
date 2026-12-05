@@ -1,0 +1,42 @@
+@using Kingshot_Utils.Features.Events
+@using Kingshot_Utils.Features
+@* One coming event in the game calendar: its name (a link to the sign-up when there is one), when it starts in the viewer's time,
+   chips for today, running and open sign-ups, and a countdown to its start while it has not begun. *@
+@model (CalendarItem Item, DateTime NowUtc, bool Signups)
+@{
+    var i = Model.Item;
+    var started = i.StartsUtc <= Model.NowUtc;
+    var today = i.StartsUtc.Date == Model.NowUtc.Date;
+    var linked = Model.Signups && i.Code is not null;
+}
+<li class="k-cal__item" data-calendar-item="@i.TypeSlug" data-calendar-code="@i.Code">
+    <div class="k-cal__text">
+        @if (linked)
+        {
+            <a class="k-cal__name" href="/sign-ups/@i.Code" dir="auto">@i.Name</a>
+        }
+        else
+        {
+            <span class="k-cal__name" dir="auto">@i.Name</span>
+        }
+        <span class="k-cal__meta">
+            @Html.LocalTime(UtcTime.Iso(i.StartsUtc))
+            @if (today)
+            {
+                <span class="k-badge k-badge--info">@L["Calendar.Today"]</span>
+            }
+            @if (started)
+            {
+                <span class="k-badge k-badge--win">@L["Calendar.Running"]</span>
+            }
+            @if (Model.Signups && i.Open)
+            {
+                <span class="k-badge k-badge--win">@L["Signups.Open"]</span>
+            }
+        </span>
+    </div>
+    @if (!started)
+    {
+        <div class="k-cal__cd"><partial name="K/_Countdown" model='new KCountdownVm(i.StartsUtc, false, i.Name + ": " + L["KcEv.StartsIn"].Value)' /></div>
+    }
+</li>

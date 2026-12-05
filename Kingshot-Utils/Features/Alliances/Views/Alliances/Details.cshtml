@@ -1,15 +1,26 @@
 @using System.Globalization
 @using Kingshot_Utils.Features.Alliances
 @using Kingshot_Utils.Features.Scout
+@using Kingshot_Utils.Features.Shell
 @using Kingshot_Utils.MightPulse
 @using Kingshot_Utils.Paging
 @model AllianceDetailsPageVm
 @inject Kingshot_Utils.Localization.SafeSiteSettings SiteSettings
 @inject Kingshot_Utils.Features.Access.IAccessService Access
+@inject Kingshot_Utils.Features.AllianceAccents.AllianceAccentStore Accents
+@inject Kingshot_Utils.Features.Accounts.CurrentVisitor Visitor
 @{
     var data = Model.Page;
     var a = data.Model;
     ViewData["Title"] = a is null ? $"[{Model.Tag}]" : $"[{a.Tag}] {a.Name}".TrimEnd();
+    // The tab title is plain text; the heading keeps the tag and the name in their own isolates so an Arabic name beside a Latin tag (or the reverse) cannot swap the brackets or the order.
+    static IHtmlContent TitleContent(string tag, string? name)
+    {
+        var html = new Microsoft.AspNetCore.Html.HtmlContentBuilder();
+        html.AppendHtml("<bdi dir=\"ltr\">[").Append(tag).AppendHtml("]</bdi>");
+        if (!string.IsNullOrWhiteSpace(name)) html.AppendHtml(" <bdi dir=\"auto\">").Append(name.Trim()).AppendHtml("</bdi>");
+        return html;
+    }
 }
 @section Head {
     @if (data.Status == MightPulseStatus.Pending)
@@ -20,15 +31,14 @@
 
 @if (a is null)
 {
-    Func<object?, IHtmlContent> tagTitle = @<bdi dir="auto">[@Model.Tag]</bdi>;
-    <partial name="Kc/_PageHeader" model='new PageHeaderVm($"[{Model.Tag}]") { TitleContent = tagTitle(null) }' />
-    <partial name="_ApiProblem" model="data.Status" view-data="@FetchingViewData.For(ViewData, data.FetchingKey)" />
+    <partial name="K/_PageHeader" model='new KPageHeaderVm($"[{Model.Tag}]")' />
+    <partial name="K/_ApiProblem" model="data.Status" view-data="@FetchingViewData.For(ViewData, data.FetchingKey)" />
     @if (data.Status == MightPulseStatus.NotFound)
     {
-        <section class="kc-panel sc-narrow" aria-labelledby="lookup-title">
-            <h2 id="lookup-title" class="kc-panel-title">@L["Alliances.TryAnother"]</h2>
+        <k-card kind="glass" class="k-ally-search" aria-labelledby="lookup-title">
+            <h2 id="lookup-title" class="k-ally-section">@L["Alliances.TryAnother"]</h2>
             <partial name="_LookupForm" model="new AlliancesIndexVm { Kid = Model.Kid.ToString(CultureInfo.InvariantCulture), Tag = Model.Tag }" />
-        </section>
+        </k-card>
     }
     return;
 }
@@ -38,62 +48,55 @@
         a.Power is { } previewPower ? L["Preview.Power", Html.CompactPlain(previewPower)].Value : null,
         a.MemberCount is { } previewMembers ? L["Preview.Members", previewMembers.ToString(CultureInfo.CurrentCulture)].Value : null,
         L["Players.KingdomLink", a.Kid.ToString(CultureInfo.InvariantCulture)].Value,
-    ], a.FlagUrl);
+    ], Kingshot_Utils.Features.ShareCards.ShareCardUrls.Alliance(a.Kid, a.Tag));
 
-    var kidText = a.Kid.ToString(CultureInfo.InvariantCulture);
+    var inv = CultureInfo.InvariantCulture;
+    var kidText = a.Kid.ToString(inv);
+    var tagPath = Uri.EscapeDataString(a.Tag);
+    var hue = await Accents.GetHueAsync(a.Kid, a.Tag, Context.RequestAborted);
+    var hero = VtNames.Hero("alliance", $"{kidText}-{a.Tag}");
     var compareAllowed = await Access.GateAsync("alliance.compare", Context.RequestAborted) is not Kingshot_Utils.Features.Access.FeatureGate.Hidden;
     var compareHref = "/scout?type=alliances&a=" + kidText + ":" + Uri.EscapeDataString(a.Tag) + "#compare";
-    var sortChips = new (string Key, string Label, RosterSort Sort)[]
-    {
-        ("power", "Players.Power", RosterSort.Power),
-        ("kills", "Players.Kills", RosterSort.Kills),
-        ("tc", "Players.TownCenter", RosterSort.TownCenter),
-        ("rank", "Alliances.Rank", RosterSort.Rank),
-        ("name", "Scout.Roster.Name", RosterSort.Name),
-    };
+    var showQuiet = (await SiteSettings.GetAsync(Context.RequestAborted)).QuietMembersAnyAlliance
+        && await Access.GateAsync(Kingshot_Utils.Features.History.HistoryFeatures.Quiet, Context.RequestAborted) is not Kingshot_Utils.Features.Access.FeatureGate.Hidden;
+    var avatarName = string.IsNullOrWhiteSpace(a.Name) ? a.Tag : a.Name;
+    var rankNa = L["NotAvailable"].Value;
 }
 
-<section class="kc-hero kc-rise @AllianceColour.CssClass(a.ColourIndex)" aria-labelledby="alliance-title">
-    <span class="kc-sheen" aria-hidden="true"></span>
+@functions {
+    private static IHtmlContent RankChip(string? label, IHtmlContent na) =>
+        string.IsNullOrEmpty(label)
+            ? na
+            : new HtmlString("<span class=\"k-chip\" dir=\"ltr\">" + System.Net.WebUtility.HtmlEncode(label) + "</span>");
+}
+
+<div class="k-ally-page" data-alliance-hue="@hue" style="@(hue is { } h ? "--k-alliance-hue:" + h.ToString(inv) : null)">
     @{
-        var showQuiet = (await SiteSettings.GetAsync(Context.RequestAborted)).QuietMembersAnyAlliance
-            && await Access.GateAsync(Kingshot_Utils.Features.History.HistoryFeatures.Quiet, Context.RequestAborted) is not Kingshot_Utils.Features.Access.FeatureGate.Hidden;
-        Func<object?, IHtmlContent> flagPicture = @<partial name="_ProfileImage" model="@((a.FlagUrl!, "profile-avatar alliance-flag", Model.FullImageAllowed))" />;
-        Func<object?, IHtmlContent> name =
-            @<text>
-                <span class="ally-swatch" aria-hidden="true"></span>
-                <bdi dir="auto">[@a.Tag]</bdi>
-                @if (!string.IsNullOrWhiteSpace(a.Name))
-                {
-                    @Html.GameName(a.Name)
-                }
-            </text>;
         Func<object?, IHtmlContent> facts =
             @<text>
-                <p class="sc-who">
-                    <a class="kc-chip" href="/kingdoms/@kidText">@L["Players.KingdomLink", kidText]</a>
-                    @if (!string.IsNullOrWhiteSpace(a.LeaderName))
-                    {
-                        <span>
-                            @L["Alliances.Leader"]
-                            @if (Model.IsRemoved(a.LeaderGovernorId))
-                            {
-                                <span data-removed-player>@L["Players.RemovedName"]</span>
-                            }
-                            else if (a.LeaderGovernorId is { } leaderId)
-                            {
-                                <a href="/players/@leaderId">@Html.GameName(a.LeaderName)</a>
-                            }
-                            else
-                            {
-                                @Html.GameName(a.LeaderName)
-                            }
-                        </span>
-                    }
-                </p>
+                <span class="k-ally-swatch" style="@AllianceColour.SwatchStyle(a.ColourIndex)" aria-hidden="true"></span>
+                <a class="k-chip" href="/kingdoms/@kidText">@L["Players.KingdomLink", kidText]</a>
+                @if (!string.IsNullOrWhiteSpace(a.LeaderName))
+                {
+                    <span class="k-ally-leader">
+                        @L["Alliances.Leader"]
+                        @if (Model.IsRemoved(a.LeaderGovernorId))
+                        {
+                            <span data-removed-player>@L["Players.RemovedName"]</span>
+                        }
+                        else if (a.LeaderGovernorId is { } leaderId)
+                        {
+                            <a href="/players/@leaderId">@Html.GameName(a.LeaderName)</a>
+                        }
+                        else
+                        {
+                            @Html.GameName(a.LeaderName)
+                        }
+                    </span>
+                }
                 @if (showQuiet)
                 {
-                    <p class="kc-small sc-quiet"><a href="/history/quiet?a=@Uri.EscapeDataString(kidText + "/" + a.Tag)" data-quiet-link>@L["Watch.QuietLink"]</a></p>
+                    <a class="k-ally-quiet" href="/history/quiet?a=@Uri.EscapeDataString(kidText + "/" + a.Tag)" data-quiet-link>@L["Watch.QuietLink"]</a>
                 }
             </text>;
         Func<object?, IHtmlContent> actions =
@@ -101,142 +104,91 @@
                 @await Component.InvokeAsync("WatchButton", new { kind = Kingshot_Utils.Features.History.WatchKind.Alliance, kid = a.Kid, tag = a.Tag, aid = a.Aid })
                 @if (compareAllowed)
                 {
-                    <a kc-button="ghost" class="sc-compare" href="@compareHref">@L["Alliances.CompareWith"]</a>
+                    <k-button kind="glass" class="k-ally-compare" href="@compareHref">@L["Alliances.CompareWith"]</k-button>
+                }
+                @if (Visitor.IsOwner)
+                {
+                    <k-button kind="plain" class="k-ally-accent" href="/admin/alliances/@kidText/@tagPath/accent" data-accent-link>@L["Alliances.AccentLink"]</k-button>
                 }
             </text>;
     }
-    <partial name="Kc/_PageHeader" model='new PageHeaderVm(ViewData["Title"] as string ?? a.Tag) { TitleId = "alliance-title", TitleContent = name(null), Media = a.FlagUrl is null ? null : flagPicture(null), Below = facts(null), Actions = actions(null), Status = data.DataStatus }' />
 
-    <dl class="kc-stats sc-stats" aria-label="@L["Alliances.Stats"]">
-        <div class="kc-stat sc-stat--lead" data-stat="power">
-            <dt class="kc-stat-label">@L["Players.Power"]</dt>
-            <dd class="kc-stat-value">@Html.CompactNumber(a.Power)</dd>
-        </div>
-        <div class="kc-stat" data-stat="power-rank">
-            <dt class="kc-stat-label">@L["Players.PowerRank"]</dt>
-            <dd class="kc-stat-value">@Html.Rank(a.PowerRank)</dd>
-        </div>
-        <div class="kc-stat" data-stat="members">
-            <dt class="kc-stat-label">@L["Alliances.Members"]</dt>
-            <dd class="kc-stat-value">@Html.Number(a.MemberCount)</dd>
-        </div>
-    </dl>
-</section>
-
-<section aria-labelledby="roster-title" class="sc-roster-section">
-    <h2 id="roster-title" class="kc-section-title">@L["Alliances.Roster"]</h2>
-    @if (a.Roster.Count == 0)
-    {
-        <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["Alliances.NoRoster"].Value) { Icon = EmptyIcon.List }' />
-    }
-    else if (Model.Members is { } members)
-    {
-        <nav class="sc-sort" aria-labelledby="roster-sort-label">
-            <p id="roster-sort-label" class="sc-sort-label">@L["Scout.Roster.SortLabel"]</p>
-            <ul class="sc-sort-list">
-                @foreach (var (key, label, chip) in sortChips)
-                {
-                    var active = chip == Model.Sort;
-                    // The active column flips direction; any other column starts in its default direction.
-                    var nextDescending = active ? !Model.Descending : RosterPaging.DefaultDescending(chip);
-                    <li>
-                        <a class="kc-chip" href="?sort=@key&dir=@(nextDescending ? "desc" : "asc")" aria-current="@(active ? "true" : null)">
-                            @L[label]
-                            @if (active)
-                            {
-                                <span class="sc-sort-dir" aria-hidden="true">@(Model.Descending ? "↓" : "↑")</span>
-                            }
-                        </a>
-                    </li>
-                }
-            </ul>
-        </nav>
-
-        <ul class="sc-roster" aria-labelledby="roster-title">
-            @foreach (var m in members.Items)
+    <k-card kind="hero" class="k-ally-hero" aria-labelledby="alliance-title">
+        <div class="k-ally-hero__id">
+            @if (a.FlagUrl is not null)
             {
-                var removedRow = Model.IsRemoved(m.GovernorId);
-                var shown = m.NickName ?? m.GovernorId;
-                <li>
-                    @if (removedRow)
+                <partial name="_ProfileImage" model="@((a.FlagUrl, "k-avatar k-ally-flag", Model.FullImageAllowed))" />
+            }
+            else
+            {
+                <span class="k-avatar k-avatar--initial k-ally-flag" aria-hidden="true" data-avatar-initials>@Kingshot_Utils.Features.Accounts.AvatarUrl.Initial(avatarName)</span>
+            }
+            <partial name="K/_PageHeader" model='new KPageHeaderVm(ViewData["Title"] as string ?? a.Tag, null, null, actions(null), "alliance-title", facts(null), hero + VtNames.NameSuffix, TitleContent(a.Tag, a.Name))' />
+        </div>
+        <partial name="K/_DataStatus" model="data.DataStatus" />
+        <partial name="K/_Pass" model='new KPassVm("alliance", avatarName, a.Tag, a.Kid, a.FlagUrl, L["Players.Power"].Value, a.Power is { } passPower ? Html.CompactPlain(passPower) : rankNa, $"/alliances/{kidText}/{tagPath}", null)' />
+
+        <div class="k-ally-stats" role="group" aria-label="@L["Alliances.Stats"]" data-reveal="count">
+            <div data-stat="power"><partial name="K/_Stat" model='new KStatVm(L["Players.Power"].Value, a.Power is { } power ? Html.CompactPlain(power) : rankNa, null, 0, null)' /></div>
+            <div data-stat="power-rank"><partial name="K/_Stat" model='new KStatVm(L["Players.PowerRank"].Value, a.PowerRank is > 0 ? "#" + a.PowerRank.Value.ToString(inv) : rankNa, null, 0, null)' /></div>
+            <div data-stat="members"><partial name="K/_Stat" model='new KStatVm(L["Alliances.Members"].Value, a.MemberCount is { } count ? count.ToString(inv) : rankNa, null, 0, null)' /></div>
+        </div>
+    </k-card>
+
+    <section aria-labelledby="roster-title" class="k-ally-block">
+        <h2 id="roster-title" class="k-ally-section">@L["Alliances.Roster"]</h2>
+        @if (a.Roster.Count == 0)
+        {
+            <partial name="K/_Empty" model='new KEmptyVm(L["Alliances.NoRoster"].Value, null, null, null)' />
+        }
+        else if (Model.Members is { } members)
+        {
+            <k-table caption="@L["Alliances.Roster"]" class="k-ally-roster">
+                <thead>
+                    <tr>
+                        <k-sort-header by="name" kind="text">@L["Scout.Roster.Name"]</k-sort-header>
+                        <k-sort-header by="rank" kind="num" first="ascending">@L["Alliances.Rank"]</k-sort-header>
+                        <k-sort-header by="power" kind="num" default class="k-num">@L["Players.Power"]</k-sort-header>
+                        <k-sort-header by="kills" kind="num" class="k-num">@L["Players.Kills"]</k-sort-header>
+                        <k-sort-header by="tc" kind="num" class="k-num">@L["Players.TownCenter"]</k-sort-header>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var m in members.Items)
                     {
-                        <div class="kc-panel sc-member sc-member--removed" data-removed-player>
-                            <div class="sc-member-head">
-                                <span class="sc-member-avatar sc-member-avatar--empty" aria-hidden="true"></span>
-                                <span class="sc-member-name sc-member-name--removed">@L["Players.RemovedName"]</span>
-                                <span class="sc-member-rank">
-                                    @if (!string.IsNullOrEmpty(m.AllianceRankLabel))
-                                    {
-                                        <span class="kc-chip kc-chip--mute" dir="ltr">@m.AllianceRankLabel</span>
-                                    }
-                                    else
-                                    {
-                                        @Html.NotAvailable(mark: true)
-                                    }
-                                </span>
-                                <span class="sc-member-power num">@Html.CompactNumber(m.Power, nullMark: true)</span>
-                                <span class="sc-member-stat num"><span class="sc-member-label">@L["Players.Kills"]</span> @Html.CompactNumber(m.Kills, nullMark: true)</span>
-                                <span class="sc-member-stat num"><span class="sc-member-label">@L["Players.TownCenter"]</span> @Html.Number(m.TownCenterLevel, nullMark: true)</span>
-                            </div>
-                        </div>
-                    }
-                    else
-                    {
-                        <details class="kc-panel kc-fold sc-member">
-                            <summary class="kc-fold-head sc-member-head">
-                                @if (!string.IsNullOrEmpty(m.AvatarUrl))
+                        var removedRow = Model.IsRemoved(m.GovernorId);
+                        var shown = m.NickName ?? m.GovernorId;
+                        <tr class="k-ally-member@(removedRow ? " k-ally-member--removed" : null)" @(removedRow ? new HtmlString("data-removed-player") : HtmlString.Empty)>
+                            <td>
+                                @if (removedRow)
                                 {
-                                    <img class="sc-member-avatar" src="@m.AvatarUrl" alt="" width="44" height="44" loading="lazy" decoding="async" />
+                                    <span class="k-ally-who">
+                                        <span class="k-avatar" aria-hidden="true" style="--k-avatar-size:36px"></span>
+                                        <span class="k-ally-name k-ally-name--removed">@L["Players.RemovedName"]</span>
+                                    </span>
                                 }
                                 else
                                 {
-                                    <span class="sc-member-avatar sc-member-initial" aria-hidden="true">@Kingshot_Utils.Features.Accounts.AvatarUrl.Initial(shown)</span>
+                                    <span class="k-ally-who">
+                                        <partial name="K/_Avatar" model='new KAvatarVm(m.AvatarUrl, shown, 36)' />
+                                        <span class="k-ally-ident">
+                                            <a class="k-ally-name" href="/players/@m.GovernorId">@Html.GameName(shown)</a>
+                                            <span class="k-ally-id"><span class="k-num" dir="ltr">@m.GovernorId</span><partial name="K/_CopyButton" model="@m.GovernorId" /></span>
+                                        </span>
+                                    </span>
                                 }
-                                <span class="sc-member-name">@Html.GameName(shown)</span>
-                                <span class="sc-member-rank">
-                                    @if (!string.IsNullOrEmpty(m.AllianceRankLabel))
-                                    {
-                                        <span class="kc-chip kc-chip--mute" dir="ltr">@m.AllianceRankLabel</span>
-                                    }
-                                    else
-                                    {
-                                        @Html.NotAvailable(mark: true)
-                                    }
-                                </span>
-                                <span class="sc-member-power num">@Html.CompactNumber(m.Power, nullMark: true)</span>
-                                <span class="sc-member-stat num"><span class="sc-member-label">@L["Players.Kills"]</span> @Html.CompactNumber(m.Kills, nullMark: true)</span>
-                                <span class="sc-member-stat num"><span class="sc-member-label">@L["Players.TownCenter"]</span> @Html.Number(m.TownCenterLevel, nullMark: true)</span>
-                                <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
-                            </summary>
-                            <div class="kc-fold-body">
-                                <dl class="kc-facts sc-member-facts">
-                                    <dt>@L["Players.Kills"]</dt>
-                                    <dd>@Html.CompactNumber(m.Kills, nullMark: true)</dd>
-                                    <dt>@L["Players.TownCenter"]</dt>
-                                    <dd>@Html.Number(m.TownCenterLevel, nullMark: true)</dd>
-                                    <dt>@L["Alliances.Rank"]</dt>
-                                    <dd>
-                                        @if (!string.IsNullOrEmpty(m.AllianceRankLabel))
-                                        {
-                                            <span class="kc-chip kc-chip--mute" dir="ltr">@m.AllianceRankLabel</span>
-                                        }
-                                        else
-                                        {
-                                            @Html.NotAvailable(mark: true)
-                                        }
-                                    </dd>
-                                    <dt>@L["Players.GovernorId"]</dt>
-                                    <dd><span class="num" dir="ltr">@m.GovernorId</span><partial name="_CopyButton" model="@m.GovernorId" /></dd>
-                                </dl>
-                                <a kc-button="ghost" class="sc-member-open" href="/players/@m.GovernorId">@L["Scout.Roster.Open"]</a>
-                            </div>
-                        </details>
+                            </td>
+                            <td>@RankChip(m.AllianceRankLabel, Html.NotAvailable(mark: true))</td>
+                            <td class="k-num" dir="ltr">@Html.CompactNumber(m.Power, nullMark: true)</td>
+                            <td class="k-num" dir="ltr">@Html.CompactNumber(m.Kills, nullMark: true)</td>
+                            <td class="k-num" dir="ltr">@Html.Number(m.TownCenterLevel, nullMark: true)</td>
+                        </tr>
                     }
-                </li>
-            }
-        </ul>
-        <partial name="_Pager" model="PagerVm.For(members)" />
-    }
-</section>
+                </tbody>
+            </k-table>
+            <partial name="K/_Pager" model="PagerVm.For(members)" />
+        }
+    </section>
 
-<partial name="~/Features/Scout/Views/Scout/_HistoryFold.cshtml" model='new HistoryFoldVm(Model.OpenHistory, "alliance", Kid: a.Kid, Tag: a.Tag, Aid: a.Aid)' />
+    <partial name="~/Features/Scout/Views/Scout/_HistoryFold.cshtml" model='new HistoryFoldVm(Model.OpenHistory, "alliance", Kid: a.Kid, Tag: a.Tag, Aid: a.Aid)' />
+</div>

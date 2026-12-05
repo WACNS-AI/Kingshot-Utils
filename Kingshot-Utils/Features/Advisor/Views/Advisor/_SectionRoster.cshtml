@@ -6,34 +6,35 @@
     var filled = AdvisorFormView.Filled(a.TrackedHeroes, a.TrackedGovernorGear, a.HeroSkills, a.HeroEquipment, a.GovernorCharms, a.Pets, a.Research, a.AdditionalAccountDetails);
     var open = AdvisorFormView.HasError(ViewData.ModelState, "Account.TrackedHeroes", "Account.TrackedGovernorGear", "Account.HeroSkills", "Account.HeroEquipment", "Account.GovernorCharms", "Account.Pets", "Account.Research", "Account.AdditionalAccountDetails");
 }
-<details class="kc-panel kc-fold" id="advisor-roster" open="@open">
-    <partial name="Kc/_FoldHead" model='(L["Advisor.Section.Roster"].Value, (string?)L["Advisor.Fold.Filled", filled, 8].Value)' />
-    <div class="kc-fold-body kc-stack">
-        <div class="kc-form-grid">
-            <kc-field class="kc-span-all" label="@L["Advisor.Field.TrackedHeroes"].Value">
+@{
+    Func<object?, IHtmlContent> body =
+        @<div class="adv-stack">
+        <div class="adv-grid">
+            <k-field class="adv-span" label="@L["Advisor.Field.TrackedHeroes"].Value">
                 <textarea asp-for="Account.TrackedHeroes" rows="3"></textarea>
-            </kc-field>
-            <kc-field class="kc-span-all" label="@L["Advisor.Field.TrackedGovernorGear"].Value">
+            </k-field>
+            <k-field class="adv-span" label="@L["Advisor.Field.TrackedGovernorGear"].Value">
                 <textarea asp-for="Account.TrackedGovernorGear" rows="3"></textarea>
-            </kc-field>
-            <kc-field class="kc-span-all" label="@L["Advisor.Field.HeroSkills"].Value">
+            </k-field>
+            <k-field class="adv-span" label="@L["Advisor.Field.HeroSkills"].Value">
                 <textarea asp-for="Account.HeroSkills" rows="3"></textarea>
-            </kc-field>
-            <kc-field class="kc-span-all" label="@L["Advisor.Field.HeroEquipment"].Value">
+            </k-field>
+            <k-field class="adv-span" label="@L["Advisor.Field.HeroEquipment"].Value">
                 <textarea asp-for="Account.HeroEquipment" rows="3"></textarea>
-            </kc-field>
-            <kc-field class="kc-span-all" label="@L["Advisor.Field.GovernorCharms"].Value">
+            </k-field>
+            <k-field class="adv-span" label="@L["Advisor.Field.GovernorCharms"].Value">
                 <textarea asp-for="Account.GovernorCharms" rows="3"></textarea>
-            </kc-field>
-            <kc-field class="kc-span-all" label="@L["Advisor.Field.Pets"].Value">
+            </k-field>
+            <k-field class="adv-span" label="@L["Advisor.Field.Pets"].Value">
                 <textarea asp-for="Account.Pets" rows="3"></textarea>
-            </kc-field>
-            <kc-field class="kc-span-all" label="@L["Advisor.Field.Research"].Value">
+            </k-field>
+            <k-field class="adv-span" label="@L["Advisor.Field.Research"].Value">
                 <textarea asp-for="Account.Research" rows="3"></textarea>
-            </kc-field>
-            <kc-field class="kc-span-all" label="@L["Advisor.Field.AdditionalAccountDetails"].Value">
+            </k-field>
+            <k-field class="adv-span" label="@L["Advisor.Field.AdditionalAccountDetails"].Value">
                 <textarea asp-for="Account.AdditionalAccountDetails" rows="3"></textarea>
-            </kc-field>
+            </k-field>
         </div>
-    </div>
-</details>
+        </div>;
+}
+<partial name="K/_Fold" model='new KFoldVm("advisor-roster", L["Advisor.Section.Roster"].Value, open, body(null), L["Advisor.Fold.Filled", filled, 8].Value)' />

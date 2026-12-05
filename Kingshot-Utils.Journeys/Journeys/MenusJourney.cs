@@ -31,11 +31,11 @@ public sealed class MenusJourney(JourneySite site, Browser browser)
                 var page = journey.Page;
                 await journey.GotoAsync("/");
 
-                var scoutButton = page.Locator(".topnav button[data-tab='scout']");
+                var scoutButton = page.Locator(".k-topnav button[data-tab='scout']");
                 var scout = page.Locator("#nav-pop-scout");
-                var moreButton = page.Locator(".topnav button[data-tab='more']");
+                var moreButton = page.Locator(".k-topnav button[data-tab='more']");
                 var more = page.Locator("#nav-pop-more");
-                var scoutLinks = scout.Locator("a.kc-pop-link");
+                var scoutLinks = scout.Locator("a.k-pop-link");
 
                 // Mouse: a click opens the menu and shows its links; a click elsewhere closes it.
                 await scoutButton.ClickAsync();
@@ -111,24 +111,24 @@ public sealed class MenusJourney(JourneySite site, Browser browser)
                 await SignInJourney.SignInAsSeededUserAsync(journey);
                 await journey.GotoAsync("/");
 
-                await Expect(page.Locator("nav.topnav")).ToBeVisibleAsync();
-                await Expect(page.Locator("nav.tabbar")).ToBeHiddenAsync();
-                await Expect(page.Locator(".kingdom-chip")).ToBeVisibleAsync();
+                await Expect(page.Locator("nav.k-topnav")).ToBeVisibleAsync();
+                await Expect(page.Locator("nav.k-tabbar")).ToBeHiddenAsync();
+                await Expect(page.Locator(".k-kchip")).ToBeVisibleAsync();
                 await Expect(page.Locator("#lang-select")).ToBeVisibleAsync();
-                await Expect(page.Locator(".acct-btn")).ToBeVisibleAsync();
+                await Expect(page.Locator(".k-acct-btn")).ToBeVisibleAsync();
 
                 // One row: the bar is no taller than the header, and the navigation ends before the tools begin.
-                var bar = await page.Locator(".shell-bar").BoundingBoxAsync();
+                var bar = await page.Locator(".k-topbar-in").BoundingBoxAsync();
                 Assert.True(bar!.Height <= 64, $"header bar is {bar.Height}px tall: it wrapped");
-                var nav = await page.Locator("nav.topnav").BoundingBoxAsync();
-                var tools = await page.Locator(".shell-tools").BoundingBoxAsync();
+                var nav = await page.Locator("nav.k-topnav").BoundingBoxAsync();
+                var tools = await page.Locator(".k-topbar-tools").BoundingBoxAsync();
                 var navEnd = language == "ar" ? nav!.X : nav!.X + nav.Width;
                 var toolsStart = language == "ar" ? tools!.X + tools.Width : tools!.X;
                 Assert.True(
                     language == "ar" ? navEnd >= toolsStart : navEnd <= toolsStart,
                     $"navigation ({navEnd}) runs into the tools ({toolsStart})"
                 );
-                var overflow = await page.Locator("nav.topnav").EvaluateAsync<bool>("n => n.scrollWidth > n.clientWidth + 1");
+                var overflow = await page.Locator("nav.k-topnav").EvaluateAsync<bool>("n => n.scrollWidth > n.clientWidth + 1");
                 Assert.False(overflow, "the tabs overflow the navigation");
 
                 await journey.AssertCleanAsync();
@@ -152,7 +152,7 @@ public sealed class MenusJourney(JourneySite site, Browser browser)
                 await SignInJourney.SignInAsSeededUserAsync(journey);
                 await journey.GotoAsync("/");
 
-                var button = page.Locator("button.acct-btn");
+                var button = page.Locator("button.k-acct-btn");
                 var account = page.Locator("#acct-pop");
                 var signOut = account.GetByRole(AriaRole.Button, new() { Name = journey.Pick("Sign out", "تسجيل الخروج"), Exact = true });
 

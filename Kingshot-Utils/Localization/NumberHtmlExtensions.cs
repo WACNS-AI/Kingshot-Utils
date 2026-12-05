@@ -75,7 +75,7 @@ public static class NumberHtmlExtensions
         dash.Attributes["aria-hidden"] = "true";
         dash.InnerHtml.Append("—");
         var words = new TagBuilder("span");
-        words.AddCssClass("visually-hidden");
+        words.AddCssClass("k-sr");
         words.InnerHtml.Append(text);
         span.InnerHtml.AppendHtml(dash);
         span.InnerHtml.AppendHtml(words);

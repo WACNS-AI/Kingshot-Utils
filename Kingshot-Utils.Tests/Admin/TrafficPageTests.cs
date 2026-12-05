@@ -79,10 +79,10 @@ public class TrafficPageTests
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
         Assert.Equal(25, RowMarker.Matches(html).Count);
         Assert.Contains("data-traffic-total=\"120\"", html);
-        Assert.Contains("kc-pager", html);
-        Assert.Equal(9, Regex.Matches(html, "class=\"kc-panel kc-fold\"[^>]*data-traffic-(list|routes)").Count); // the eight ranked lists and Slowest routes
-        Assert.DoesNotMatch("kc-fold\" open=\"open\"[^>]*data-traffic", html); // the ranked lists and Slowest routes start closed
-        Assert.DoesNotContain("class=\"rank-row\"", html);
+        Assert.Contains("k-pager", html);
+        Assert.Equal(9, Regex.Matches(html, "<details id=\"traffic-(list-[a-z]+|routes)\" class=\"k-fold\"").Count); // the eight ranked lists and Slowest routes
+        Assert.DoesNotMatch("<details id=\"traffic-(list-[a-z]+|routes)\" class=\"k-fold\" open", html); // the ranked lists and Slowest routes start closed
+        Assert.DoesNotContain("class=\"k-adm-rank-row\"", html);
         Assert.Contains("Show this list", html);
         Assert.Contains("Summary as of ", html);
         // totals + series (2), route report (1), count + ids + rows (3): no top list is queried while every fold is closed.
@@ -143,15 +143,15 @@ public class TrafficPageTests
 
         var html = await (await admin.GetAsync("/admin/traffic?open=paths")).Content.ReadAsStringAsync();
 
-        var folds = Regex.Split(html, "<details class=\"kc-panel kc-fold\"(?=[^>]*data-traffic-(?:list|routes))");
+        var folds = Regex.Split(html, "<details id=\"traffic-(?:list-[a-z]+|routes)\" class=\"k-fold\"");
         Assert.Equal(10, folds.Length); // the text before the first fold, Slowest routes, then the eight ranked lists
         // Split consumes the opening tag, so each block starts with the attributes after the class.
         var paths = folds[2];
         var countries = folds[3];
         Assert.StartsWith(" open=", paths);
-        Assert.Contains("class=\"rank-row\"", paths);
+        Assert.Contains("class=\"k-adm-rank-row\"", paths);
         Assert.False(countries.StartsWith(" open", StringComparison.Ordinal));
-        Assert.DoesNotContain("class=\"rank-row\"", countries);
+        Assert.DoesNotContain("class=\"k-adm-rank-row\"", countries);
         Assert.Contains("open=paths%2Ccountries", countries);
     }
 
@@ -167,13 +167,13 @@ public class TrafficPageTests
         var first = await (await admin.GetAsync("/admin/traffic?path=%2Fpage%2F&status=200")).Content.ReadAsStringAsync();
         Assert.Equal(25, RowMarker.Matches(first).Count);
         Assert.DoesNotContain("data-pager-newer", first);
-        var older = Regex.Match(first, "rel=\"next\" href=\"([^\"]+)\"").Groups[1].Value;
+        var older = Regex.Match(first, "href=\"([^\"]+)\"[^>]*rel=\"next\"").Groups[1].Value;
         Assert.Contains("status=200", older);
         Assert.Contains("before=", older);
 
         var second = await (await admin.GetAsync(System.Net.WebUtility.HtmlDecode(older))).Content.ReadAsStringAsync();
         Assert.Equal(25, RowMarker.Matches(second).Count);
-        var newer = Regex.Match(second, "rel=\"prev\" href=\"([^\"]+)\"").Groups[1].Value;
+        var newer = Regex.Match(second, "href=\"([^\"]+)\"[^>]*rel=\"prev\"").Groups[1].Value;
         Assert.Contains("status=200", newer);
         Assert.Contains("after=", newer);
         Assert.DoesNotContain("before=", newer);
@@ -430,7 +430,7 @@ public class TrafficPageTests
         var html = await (await admin.GetAsync("/admin/traffic")).Content.ReadAsStringAsync();
 
         Assert.DoesNotContain("data-traffic-too-slow", html); // the page-level notice is for the summary only
-        Assert.Matches("data-stat=\"requests\"[^>]*><dt class=\"kc-stat-label\">[^<]*</dt><dd class=\"kc-stat-value\">[0-9]", html);
+        Assert.Matches("data-stat=\"requests\"[^>]*>\\s*<div class=\"k-stat\">\\s*<p class=\"k-stat__label\">[^<]*</p>\\s*<p class=\"k-stat__value k-num\"><span dir=\"ltr\">[0-9]", html);
         Assert.Contains("data-traffic-routes-too-slow", html);
         Assert.Contains("This took too long for the chosen window", html);
         Assert.DoesNotContain("data-traffic-routes-empty", html); // not "no route has enough requests"

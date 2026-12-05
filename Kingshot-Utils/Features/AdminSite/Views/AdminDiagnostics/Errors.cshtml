@@ -1,4 +1,5 @@
 @using System.Globalization
+@using Kingshot_Utils.Admin
 @using Kingshot_Utils.Features.AdminSite
 @using Kingshot_Utils.Features.AdminSite.Controllers
 @using Kingshot_Utils.Diagnostics
@@ -6,82 +7,81 @@
 @model AdminErrorsPageModel
 @{
     ViewData["Title"] = L["Admin.Errors.Heading"].Value;
+    ViewData[AdminShellKeys.Section] = "errors";
+    if (Model.Done is not null)
+        ViewData[AdminShellKeys.Done] = ("saved", "Admin.Done.saved");
     string Iso(DateTime t) => t.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
     string Plain(DateTime t) => t.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) + " UTC";
     var pagerVm = PagerVm.ForKeyset(Model.Page);
 }
 
-<div class="admin">
-<partial name="_Head" model="@(("errors", Model.Done, Model.Error))" />
+<div class="k-adm-stack">
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Admin.Errors.Heading"].Value, L["Admin.Errors.Help"].Value, null, null, "errors-title")' />
 
-<div class="admin-panes kc-site">
-    <section class="kc-panel kc-stack" aria-labelledby="errors-title">
-        <header class="kc-panel-head">
-            <h2 class="kc-panel-title" id="errors-title">@L["Admin.Errors.Heading"]</h2>
-        </header>
-        <p class="kc-panel-lede">@L["Admin.Errors.Help"]</p>
+    @if (Model.Error is not null)
+    {
+        <div data-admin-error="range">
+            <partial name="K/_Notice" model='new KNoticeVm("error", L["Admin.Diag.RangeError"].Value, null)' />
+        </div>
+    }
 
-        <form method="get" action="/admin/errors" class="kc-filters" role="search">
-            <kc-field label="@L["Admin.Diag.Reference"].Value">
+    <k-card>
+        <form method="get" action="/admin/errors" class="k-adm-filters" role="search">
+            <k-field label="@L["Admin.Diag.Reference"].Value">
                 <input id="f-ref" name="ref" dir="ltr" maxlength="32" autocomplete="off" spellcheck="false" value="@Model.Ref" />
-            </kc-field>
-            <kc-field label="@L["Admin.Diag.Text"].Value">
+            </k-field>
+            <k-field label="@L["Admin.Diag.Text"].Value">
                 <input id="f-q" name="q" dir="auto" maxlength="200" autocomplete="off" value="@Model.Text" />
-            </kc-field>
-            <div class="kc-actions kc-filters-actions">
-                <button type="submit" kc-button="primary">@L["Admin.Log.Filter"]</button>
-                <a kc-button="secondary" href="/admin/errors">@L["Admin.Log.Clear"]</a>
+            </k-field>
+            <div class="k-adm-actions">
+                <k-button type="submit">@L["Admin.Log.Filter"]</k-button>
+                <k-button kind="glass" href="/admin/errors">@L["Admin.Log.Clear"]</k-button>
             </div>
         </form>
 
-        <p class="kc-small" data-errors-total="@Model.Page.Total">@string.Format(CultureInfo.CurrentCulture, L["Admin.Log.Total"].Value, Model.Page.Total.ToString("N0", CultureInfo.InvariantCulture))</p>
+        <p class="k-adm-small" data-errors-total="@Model.Page.Total">@string.Format(CultureInfo.CurrentCulture, L["Admin.Log.Total"].Value, Model.Page.Total.ToString("N0", CultureInfo.InvariantCulture))</p>
 
         @if (Model.Page.Rows.Count == 0)
         {
             <div data-errors-empty>
-                <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["Admin.Errors.None"].Value) { Icon = EmptyIcon.Inbox }' />
+                <partial name="K/_Empty" model='new KEmptyVm(L["Admin.Errors.None"].Value, null, null, null)' />
             </div>
         }
         else
         {
-            <div class="kc-table-wrap" role="region" aria-labelledby="errors-title" tabindex="0">
-                <table class="kc-table">
-                    <thead>
-                    <tr>
-                        <th scope="col">@L["Admin.Log.Time"]</th>
-                        <th scope="col">@L["Admin.Errors.Type"]</th>
-                        <th scope="col">@L["Admin.Errors.Where"]</th>
-                        <th scope="col">@L["Admin.Diag.Reference"]</th>
+            <k-table caption="@L["Admin.Errors.Heading"].Value">
+                <thead>
+                <tr>
+                    <th>@L["Admin.Log.Time"]</th>
+                    <th>@L["Admin.Errors.Type"]</th>
+                    <th>@L["Admin.Errors.Where"]</th>
+                    <th>@L["Admin.Diag.Reference"]</th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var e in Model.Page.Rows)
+                {
+                    <tr data-error-id="@e.Id">
+                        <td class="k-adm-mute"><time datetime="@Iso(e.Utc)" data-local="both">@Plain(e.Utc)</time></td>
+                        <td dir="ltr"><a href="/admin/errors/@e.Id">@e.ExceptionType</a><span class="k-adm-sub">@e.Message</span></td>
+                        <td dir="ltr">@(e.Path is null ? e.Source : $"{e.Method} {e.Path}")</td>
+                        <td dir="ltr"><a href="/admin/trace/@e.TraceId"><code>@e.TraceId[..8]</code></a></td>
                     </tr>
-                    </thead>
-                    <tbody>
-                    @foreach (var e in Model.Page.Rows)
-                    {
-                        <tr data-error-id="@e.Id">
-                            <td class="kc-mute" data-label="@L["Admin.Log.Time"]"><time datetime="@Iso(e.Utc)" data-local="both">@Plain(e.Utc)</time></td>
-                            <td dir="ltr" data-label="@L["Admin.Errors.Type"]"><a href="/admin/errors/@e.Id">@e.ExceptionType</a><span class="kc-small kc-site-sub">@e.Message</span></td>
-                            <td dir="ltr" data-label="@L["Admin.Errors.Where"]">@(e.Path is null ? e.Source : $"{e.Method} {e.Path}")</td>
-                            <td dir="ltr" data-label="@L["Admin.Diag.Reference"]"><a href="/admin/trace/@e.TraceId"><code>@e.TraceId[..8]</code></a></td>
-                        </tr>
-                    }
-                    </tbody>
-                </table>
-            </div>
+                }
+                </tbody>
+            </k-table>
         }
-        <partial name="_Pager" model="@pagerVm" />
-    </section>
+        <partial name="K/_Pager" model="@pagerVm" />
+    </k-card>
 
-    <section class="kc-panel kc-stack" aria-labelledby="errors-retention">
-        <header class="kc-panel-head">
-            <h2 class="kc-panel-title" id="errors-retention">@L["Admin.Log.Retention"]</h2>
-        </header>
-        <form method="post" action="/admin/errors/settings" class="kc-inline-form">
+    <k-card role="region" aria-labelledby="errors-retention">
+        <div class="k-adm-card-head"><h2 class="k-adm-card-title" id="errors-retention">@L["Admin.Log.Retention"]</h2></div>
+        <form method="post" action="/admin/errors/settings" class="k-adm-inline">
             @Html.AntiForgeryToken()
-            <kc-field label="@L["Admin.Log.RetentionDays"].Value" hint="@L["Admin.Log.RetentionHelp"].Value">
+            <k-field label="@L["Admin.Log.RetentionDays"].Value" hint="@L["Admin.Log.RetentionHelp"].Value">
                 <input id="retentionDays" name="retentionDays" type="number" min="0" max="@AdminDiagnosticsController.MaxRetentionDays" required value="@Model.RetentionDays" />
-            </kc-field>
-            <button type="submit" kc-button="primary">@L["Admin.Settings.Save"]</button>
+            </k-field>
+            <k-button type="submit">@L["Admin.Settings.Save"]</k-button>
         </form>
-    </section>
-</div>
+    </k-card>
 </div>

@@ -1,3 +1,4 @@
+@* Shares the spotlight's k-spot-* classes (51-spotlight.css). *@
 @* Suggestions under a search field, fetched while the visitor types (js/features/live-search.js). The root carries
    data-suggest-results so the script can tell this fragment from a gate or error page. *@
 @using System.Globalization
@@ -12,26 +13,26 @@
             ? string.Format(CultureInfo.CurrentCulture, L["Search.Suggest.None"].Value, Model.Query)
             : string.Format(CultureInfo.CurrentCulture, L["Search.Suggest.Count"].Value, count);
 }
-<div class="suggest-results" data-suggest-results data-suggest-count="@count" data-suggest-status="@status">
+<div class="suggest-results k-spot-fragment" data-suggest-results data-suggest-count="@count" data-suggest-status="@status">
     @if (Model.TooShort)
     {
         @if (Model.Kind == "players")
         {
-            <p class="suggest-hint">@string.Format(CultureInfo.CurrentCulture, L["Search.Suggest.Hint"].Value, Model.MinChars)</p>
+            <p class="suggest-hint k-spot-hint">@string.Format(CultureInfo.CurrentCulture, L["Search.Suggest.Hint"].Value, Model.MinChars)</p>
         }
     }
     else if (count == 0)
     {
-        <p class="suggest-hint" data-suggest-empty>@status</p>
+        <p class="suggest-hint k-spot-hint" data-suggest-empty>@status</p>
     }
     else
     {
-        <ul class="suggest-list" role="listbox" aria-label="@L[Model.Kind == "players" ? "Search.PlayersTitle" : "Search.AlliancesTitle"]">
+        <ul class="suggest-list k-spot-list" role="listbox" aria-label="@L[Model.Kind == "players" ? "Search.PlayersTitle" : "Search.AlliancesTitle"]">
             @if (Model.Shortcut is { } s)
             {
                 <li role="presentation">
-                    <a class="suggest-item suggest-item--shortcut" role="option" href="@s.Href">
-                        <span class="suggest-name">@string.Format(CultureInfo.CurrentCulture, L[s.LabelKey].Value, s.Value)</span>
+                    <a class="suggest-item suggest-item--shortcut k-spot-opt" role="option" href="@s.Href">
+                        <span class="suggest-name k-spot-title">@string.Format(CultureInfo.CurrentCulture, L[s.LabelKey].Value, s.Value)</span>
                     </a>
                 </li>
             }
@@ -39,9 +40,9 @@
             {
                 var gid = h.GovernorId.ToString(inv);
                 <li role="presentation">
-                    <a class="suggest-item" role="option" href="/players/@gid" data-suggest-player="@gid">
-                        <span class="suggest-name" dir="auto">@h.NickName</span>
-                        <span class="suggest-meta">
+                    <a class="suggest-item k-spot-opt" role="option" href="/players/@gid" data-suggest-player="@gid">
+                        <span class="suggest-name k-spot-title" dir="auto">@h.NickName</span>
+                        <span class="suggest-meta k-spot-meta">
                             @if (h.Kid is { } kid)
                             {
                                 <span class="num">@string.Format(CultureInfo.CurrentCulture, L["Search.Suggest.Kingdom"].Value, kid.ToString(inv))</span>
@@ -59,9 +60,9 @@
             {
                 var href = "/alliances/" + a.Kid.ToString(inv) + "/" + Uri.EscapeDataString(a.Tag);
                 <li role="presentation">
-                    <a class="suggest-item" role="option" href="@href" data-suggest-alliance="@a.Kid.ToString(inv)/@a.Tag">
-                        <span class="suggest-name"><span dir="ltr">[@a.Tag]</span> <span dir="auto">@a.Name</span></span>
-                        <span class="suggest-meta">
+                    <a class="suggest-item k-spot-opt" role="option" href="@href" data-suggest-alliance="@a.Kid.ToString(inv)/@a.Tag">
+                        <span class="suggest-name k-spot-title"><span dir="ltr">[@a.Tag]</span> <span dir="auto">@a.Name</span></span>
+                        <span class="suggest-meta k-spot-meta">
                             <span class="num">@string.Format(CultureInfo.CurrentCulture, L["Search.Suggest.Kingdom"].Value, a.Kid.ToString(inv))</span>
                             <span class="num">@Html.CompactNumber(a.Power, nullMark: true)</span>
                         </span>
@@ -71,7 +72,7 @@
             @if (Model.Count > 0)
             {
                 <li role="presentation">
-                    <a class="suggest-item suggest-item--more" role="option" href="@Model.MoreUrl">@L["Search.Suggest.All"]</a>
+                    <a class="suggest-item suggest-item--more k-spot-opt k-spot-opt--more" role="option" href="@Model.MoreUrl"><span class="suggest-name k-spot-title">@L["Search.Suggest.All"]</span></a>
                 </li>
             }
         </ul>

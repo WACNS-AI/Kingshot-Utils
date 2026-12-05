@@ -29,20 +29,18 @@
 }
 @if (tiles.Count > 0)
 {
-    <section class="kc-panel" aria-labelledby="tools-title">
-        <div class="kc-panel-head">
-            <h2 id="tools-title" class="kc-panel-title">@L["HomeKc.Tools.Title"]</h2>
-        </div>
-        <div class="kc-tiles">
+    <k-card kind="glass" class="k-home-panel" aria-labelledby="tools-title">
+        <h2 id="tools-title" class="k-home-title">@L["HomeKc.Tools.Title"]</h2>
+        <div class="k-home-tiles">
             @foreach (var tile in tiles)
             {
-                <a class="kc-tile kc-tile--@tile.Tone" href="@tile.Href">
-                    <span class="kc-tile-icon" aria-hidden="true">
+                <a class="k-home-tile" data-tone="@tile.Tone" href="@tile.Href">
+                    <span class="k-home-tile-icon" aria-hidden="true">
                         <svg viewBox="0 0 16 16" width="20" height="20" focusable="false"><path d="@tile.Icon" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
                     </span>
-                    <span class="kc-tile-label">@L[tile.Key]</span>
+                    <span class="k-home-tile-label">@L[tile.Key]</span>
                 </a>
             }
         </div>
-    </section>
+    </k-card>
 }

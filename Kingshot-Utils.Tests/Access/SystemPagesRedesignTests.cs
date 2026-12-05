@@ -21,8 +21,8 @@ public class SystemPagesRedesignTests
     /// <summary>The gate fragment only, so links elsewhere in the layout do not count.</summary>
     private static string GateSection(string html)
     {
-        var start = html.IndexOf("kc7-gate", StringComparison.Ordinal);
-        Assert.True(start >= 0, "kc7-gate section missing");
+        var start = html.IndexOf("k-gate", StringComparison.Ordinal);
+        Assert.True(start >= 0, "k-gate section missing");
         var end = html.IndexOf("</section>", start, StringComparison.Ordinal);
         return html[start..end];
     }
@@ -35,9 +35,10 @@ public class SystemPagesRedesignTests
         var html = await Body(res);
 
         Assert.Equal(HttpStatusCode.NotFound, res.StatusCode);
-        Assert.Contains("kc7-status", html);
+        Assert.Contains("k-status", html);
         Assert.Contains("data-status-page=\"404\"", html);
-        Assert.Contains("<header class=\"shell\">", html);
+        Assert.Contains("class=\"k-topbar\"", html);
+        Assert.DoesNotContain("kc7-status", html);
     }
 
     [Fact]
@@ -76,9 +77,37 @@ public class SystemPagesRedesignTests
         var html = await Body(res);
 
         Assert.Equal(HttpStatusCode.InternalServerError, res.StatusCode);
-        Assert.Contains("kc-code", html);
+        Assert.Contains("k-status__ref", html);
         Assert.Contains("data-copy=", html);
-        Assert.Contains("data-error-retry href=\"/__test/boom?page=2\"", html);
+        Assert.Contains("class=\"k-topbar\"", html);
+        Assert.Matches(@"<a[^>]*data-error-retry[^>]*href=""/__test/boom\?page=2""|<a[^>]*href=""/__test/boom\?page=2""[^>]*data-error-retry", html);
+    }
+
+    private sealed class ThrowingThemeResolver : Kingshot_Utils.Features.Theming.IThemeResolver
+    {
+        public Task<Kingshot_Utils.Features.Theming.ThemeId> ResolveAsync(Microsoft.AspNetCore.Http.HttpContext ctx, CancellationToken ct) =>
+            throw new InvalidOperationException("theme store down");
+    }
+
+    [Fact]
+    public async Task Error_page_still_renders_in_the_shell_when_the_theme_cannot_be_resolved()
+    {
+        using var f = new SiteFactory()
+            .WithEnvironment("Production")
+            .ConfigureTestServices(s =>
+            {
+                s.AddSingleton<IStartupFilter>(new FailingPagesStartupFilter("page-boom"));
+                s.AddControllersWithViews().AddApplicationPart(typeof(ThrowingPostController).Assembly);
+                s.AddSingleton<Kingshot_Utils.Features.Theming.IThemeResolver, ThrowingThemeResolver>();
+            });
+
+        var res = await f.CreateClient().GetAsync("/__test/boom?page=2");
+        var html = await Body(res);
+
+        Assert.Equal(HttpStatusCode.InternalServerError, res.StatusCode);
+        Assert.Contains("class=\"k-topbar\"", html);
+        Assert.Contains("data-theme=\"auto\"", html);
+        Assert.Contains("data-status-page=\"error\"", html);
     }
 
     [Fact]
@@ -94,9 +123,10 @@ public class SystemPagesRedesignTests
 
         var html = await Body(await new UserSession(f).GetAsync("/__test/gate/lookup"));
 
-        Assert.Contains("kc7-gate", html);
+        Assert.Contains("k-gate", html);
         Assert.Contains("data-feature-gate=\"signin\"", html);
-        Assert.Contains("kc-btn", html);
+        Assert.Contains("k-btn", html);
+        Assert.DoesNotContain("kc-", html);
     }
 
     [Fact]

@@ -4,14 +4,14 @@
     ViewData["Title"] = L["Status.TooMany.Title"].Value;
     var retry = int.TryParse(Context.Response.Headers.RetryAfter.ToString(), NumberStyles.None, CultureInfo.InvariantCulture, out var s) ? s : 60;
     ViewData[PageWidth.Key] = PageWidth.Reading;
-    Func<object?, IHtmlContent> code = @<p class="kc7-status-code" aria-hidden="true">429</p>;
 }
 @section Head {
     <meta name="retry-after" content="@retry.ToString(CultureInfo.InvariantCulture)" />
 }
 
-<div class="kc7-status kc-hero" data-status-page="429">
-    <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Status.TooMany.Title"].Value) { Above = code(null) }' />
-    <partial name="_ApiProblem" model="MightPulseStatus.QuotaExhausted" />
-    <p class="kc-small">@L["Status.TooMany.Reload"]</p>
-</div>
+<section class="k-status" data-status-page="429">
+    <p class="k-status__code" aria-hidden="true">429</p>
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Status.TooMany.Title"].Value)' />
+    <div data-problem="@MightPulseStatus.QuotaExhausted"><partial name="K/_Notice" model='new KNoticeVm("warn", L["Problem.QuotaExhausted"].Value, null)' /></div>
+    <p class="k-status__ref">@L["Status.TooMany.Reload"]</p>
+</section>

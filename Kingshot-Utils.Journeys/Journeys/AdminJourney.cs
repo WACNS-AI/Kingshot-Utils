@@ -49,10 +49,11 @@ public sealed class AdminJourney(JourneySite site, Browser browser)
     private static async Task ExpectOwnerPageAsync(JourneyPage journey, string title)
     {
         var page = journey.Page;
-        await Expect(page.Locator("[data-admin-title]")).ToHaveTextAsync(title);
+        // The page says which section it is, and the owner menu marks it as the open page.
+        await Expect(page.Locator("main h1").First).ToContainTextAsync(title);
+        Assert.True(await page.Locator("nav.k-adm-nav a[aria-current='page']").CountAsync() > 0, $"the owner menu does not mark {title} as the open page");
         if (journey.Width == JourneyPage.PhoneWidth)
-            await page.GetByText(journey.Pick("Owner menu", "قائمة المالك"), new() { Exact = true }).Filter(new LocatorFilterOptions { Visible = true }).First.ClickAsync();
-        var menuLabel = journey.Pick("Owner sections", "أقسام المالك");
-        await Expect(page.Locator($"nav[aria-label='{menuLabel}']").Filter(new LocatorFilterOptions { Visible = true }).First).ToBeVisibleAsync();
+            await page.GetByRole(AriaRole.Link, new() { Name = journey.Pick("Owner menu", "قائمة المالك"), Exact = true }).ClickAsync();
+        await Expect(page.Locator("nav.k-adm-nav").Filter(new LocatorFilterOptions { Visible = true }).First).ToBeVisibleAsync();
     }
 }

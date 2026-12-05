@@ -1,0 +1,12 @@
+@* The share block of a sign-up page or its lineup: the page's address with a copy button, its QR code and (sign-up page only) the
+   type's "next" link. Model: (page url, QR path, QR alt text, next-link path, next-link text, whether the sign-up page's extras show). *@
+@model (string Url, string Qr, string Alt, string NextHref, string NextText, bool Signup)
+<div class="k-su-share">
+    <p class="k-su-url"><a class="k-su-path" href="@Model.Url" dir="ltr">@Model.Url</a>
+        <k-button kind="glass" size="sm" data-copy="@Model.Url" aria-label="@L["Copy.Label", Model.Url]">@L["GiftCodes.TapToCopy"]</k-button></p>
+    <img class="k-su-qr" src="@Model.Qr" width="180" height="180" alt="@Model.Alt" loading="lazy" data-signup-qr />
+    @if (Model.Signup)
+    {
+        <p class="k-su-help"><a href="@Model.NextHref">@Model.NextText</a></p>
+    }
+</div>

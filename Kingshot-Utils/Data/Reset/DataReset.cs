@@ -53,6 +53,7 @@ public static class DataGroups
         "user_logins",
         "user_roles",
         "user_plans",
+        "user_preference",
         "governor_links",
         "governor_claims",
         "advisor_accounts",
@@ -71,6 +72,7 @@ public static class DataGroups
         "roles",
         "plans",
         "gift_code_sources",
+        "alliance_accent",
         "event_types",
         // Privacy
         "player_removals",

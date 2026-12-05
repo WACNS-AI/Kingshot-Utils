@@ -16,74 +16,28 @@
     }
 }
 
-@{
-    Func<object?, IHtmlContent> back = @<a href="/events"><span aria-hidden="true" class="kc-ev-arrow">←</span> @L["Nav.Events"]</a>;
-    Func<object?, IHtmlContent> localTimes = @<p class="kc-feed-meta">@L["Events.LocalTimes"]</p>;
-}
-<partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Events.ForKingdom", Model.Kid!.Value.ToString(inv)].Value) { Above = back(null), Below = e is null ? null : localTimes(null), Status = e is null ? null : data!.DataStatus }' />
+<partial name="K/_PageHeader" model='new KPageHeaderVm(L["Events.ForKingdom", Model.Kid!.Value.ToString(inv)].Value, e is null ? null : L["Events.LocalTimes"].Value)' />
 
 @if (e is null)
 {
-    <partial name="_ApiProblem" model="data.Status" view-data="@FetchingViewData.For(ViewData, data.FetchingKey)" />
-    <p class="kc-home-note"><a href="/events">@L["Kvk.TryAnother"]</a></p>
+    <partial name="K/_ApiProblem" model="data.Status" view-data="@FetchingViewData.For(ViewData, data.FetchingKey)" />
+    <p class="k-ev-back"><k-button kind="glass" href="/events">@L["Kvk.TryAnother"]</k-button></p>
     return;
 }
 
+<partial name="K/_DataStatus" model="data!.DataStatus" />
+<p class="k-ev-back"><a class="k-ev-backlink" href="/events"><span aria-hidden="true" class="k-ev-arrow">←</span> @L["Nav.Events"]</a></p>
 
 @if (e.Categories.Count == 0)
 {
-    <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["Events.None"].Value) { Icon = EmptyIcon.Calendar }' />
+    <partial name="K/_Empty" model='new KEmptyVm(L["Events.None"].Value, null, null, null)' />
 }
 
+<div class="k-ev">
 @foreach (var (cat, i) in e.Categories.Select((c, i) => (c, i)))
 {
-    <details class="kc-panel kc-fold kc-ev-fold" data-category @(i == 0 ? "open" : "")>
-        <partial name="Kc/_FoldHead" model='(EventNames.Display(L, cat.Name), (string?)cat.Events.Count.ToString(inv))' />
-        <div class="kc-fold-body">
-            <div class="kc-table-wrap" role="region" aria-label="@EventNames.Display(L, cat.Name)" tabindex="0">
-                <table class="kc-table" data-sortable>
-                    <thead>
-                    <tr>
-                        <th kc-sort="text">@L["Events.Col.Event"]</th>
-                        <th kc-sort="text">@L["Events.Starts"]</th>
-                        <th kc-sort="text">@L["Events.Ends"]</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    @foreach (var ev in cat.Events)
-                    {
-                        var timed = ev.BeginIso is not null || ev.EndIso is not null;
-                        <tr data-event>
-                            <th scope="row" data-label="@L["Events.Col.Event"]" dir="auto">@EventNames.Display(L, ev.Name)</th>
-                            <td data-label="@L["Events.Starts"]" data-value="@(ev.BeginIso ?? (timed ? "" : ev.When))">
-                                @if (timed)
-                                {
-                                    @Html.LocalTime(ev.BeginIso)
-                                }
-                                else if (!string.IsNullOrWhiteSpace(ev.When))
-                                {
-                                    <span class="num" dir="ltr">@ev.When</span>
-                                }
-                                else
-                                {
-                                    @Html.NotAvailable()
-                                }
-                            </td>
-                            <td data-label="@L["Events.Ends"]" data-value="@(ev.EndIso ?? "")">
-                                @if (timed)
-                                {
-                                    @Html.LocalTime(ev.EndIso)
-                                }
-                                else
-                                {
-                                    @Html.NotAvailable(true)
-                                }
-                            </td>
-                        </tr>
-                    }
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </details>
+    var title = EventNames.Display(L, cat.Name);
+    var table = await Html.PartialAsync("~/Features/Events/Views/Events/_CategoryTable.cshtml", (cat, title));
+    <partial name="K/_Fold" model='new KFoldVm("cat-" + i.ToString(inv), title, i == 0, table, cat.Events.Count.ToString(inv))' />
 }
+</div>

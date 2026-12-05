@@ -1,0 +1,40 @@
+/* Fonts: self-hosted woff2 subsets (SIL OFL 1.1; licence files beside them). Rebuild: scripts/fonts/subset.ps1
+   Inter for Latin and Noto Sans Arabic for Arabic are variable fonts pinned to wght 400-900 (Inter keeps its opsz 14-32 axis).
+   The ?v= hash is the one asp-append-version writes, so the page's preload of the same file is reused by these rules. */
+@font-face {
+  font-family: "Inter";
+  src: url("../fonts/Inter-Variable.woff2?v=Ikzpou4KT-6xV9kW0onI0B-FjORww147XMHCkqnsH5M") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Noto Sans Arabic";
+  src: url("../fonts/NotoSansArabic-Variable.woff2?v=xpCtFvHh7jFPd7xvZZTUMrqDa19uoeeSp7TwHACFqF4") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../fonts/JetBrainsMono-Variable.woff2?v=9rwLK5bV6gpPrumLFwP9zkMRWahsD1pPGSX6dZjgdT4") format("woff2");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Text, display and mono families. The root font (04-type) uses --k-font-text, which is the Latin stack from 01-primitives and Noto-first for Arabic. */
+@layer k-base {
+  :root {
+    --k-font-text: var(--k-font-sans);
+    --k-font-display: var(--k-font-text);
+    font-optical-sizing: auto;
+  }
+
+  :lang(ar) {
+    --k-font-text: "Noto Sans Arabic", "Inter", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+    --k-font-display: var(--k-font-text);
+  }
+}

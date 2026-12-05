@@ -26,7 +26,7 @@ public class HeadersAndPreviewsTests
 
     [Theory]
     [InlineData("/privacy")]
-    [InlineData("/css/site.css")]
+    [InlineData("/css/app.css")]
     [InlineData("/no-such-page")]
     public async Task Every_response_carries_the_security_headers(string url)
     {
@@ -76,7 +76,7 @@ public class HeadersAndPreviewsTests
         Assert.Matches("<meta name=\"description\" content=\"[^\"]+\"", html);
         Assert.Matches("<meta property=\"og:url\" content=\"http://localhost/players\"", html);
         // No image of its own: the brand card, shown large.
-        Assert.Matches("<meta property=\"og:image\" content=\"http://localhost/img/brand/og-default.png\\?v=[A-Za-z0-9_-]+\"", html);
+        Assert.Matches("<meta property=\"og:image\" content=\"http://localhost/img/k/og-default.png\\?v=[A-Za-z0-9_-]+\"", html);
         Assert.Contains("<meta name=\"twitter:card\" content=\"summary_large_image\"", html);
     }
 
@@ -87,9 +87,12 @@ public class HeadersAndPreviewsTests
         var client = Client(f);
 
         var html = await (await client.GetAsync("/players")).Content.ReadAsStringAsync();
-        Assert.Matches("<img class=\"brand-mark\" src=\"/img/brand/mark-on-dark.svg\\?v=[A-Za-z0-9_-]+\" alt=\"\"", html); // decorative: the name follows
-        Assert.Matches("<link rel=\"icon\" href=\"/img/brand/favicon.svg\\?v=[A-Za-z0-9_-]+\" type=\"image/svg\\+xml\"", html);
-        Assert.Matches("<link rel=\"apple-touch-icon\" href=\"/img/brand/apple-touch-icon.png\\?v=[A-Za-z0-9_-]+\"", html);
+        // The default theme is Auto, so the crest is a picture: the on-dark mark under a dark device, the plain mark otherwise.
+        // Decorative (alt=""): the site name follows it.
+        Assert.Contains("<source media=\"(prefers-color-scheme: dark)\" srcset=\"/img/k/mark-on-dark.svg\"", html);
+        Assert.Matches("<img class=\"k-brand-mark\" src=\"/img/k/mark.svg\\?v=[A-Za-z0-9_-]+\" alt=\"\"", html);
+        Assert.Matches("<link rel=\"icon\" href=\"/img/k/favicon.svg\\?v=[A-Za-z0-9_-]+\" type=\"image/svg\\+xml\"", html);
+        Assert.Matches("<link rel=\"apple-touch-icon\" href=\"/img/k/apple-touch-icon.png\\?v=[A-Za-z0-9_-]+\"", html);
         Assert.Contains("<link rel=\"manifest\" href=\"/site.webmanifest\"", html);
 
         // Every file the page and the manifest point to is served.
@@ -97,13 +100,13 @@ public class HeadersAndPreviewsTests
             var url in new[]
             {
                 "/favicon.ico",
-                "/img/brand/favicon.svg",
-                "/img/brand/mark.svg",
-                "/img/brand/mark-on-dark.svg",
-                "/img/brand/apple-touch-icon.png",
-                "/img/brand/icon-192.png",
-                "/img/brand/icon-512.png",
-                "/img/brand/og-default.png",
+                "/img/k/favicon.svg",
+                "/img/k/mark.svg",
+                "/img/k/mark-on-dark.svg",
+                "/img/k/apple-touch-icon.png",
+                "/img/k/icon-192.png",
+                "/img/k/icon-512.png",
+                "/img/k/og-default.png",
             }
         )
             Assert.Equal(HttpStatusCode.OK, (await client.GetAsync(url)).StatusCode);
@@ -115,10 +118,7 @@ public class HeadersAndPreviewsTests
         using var f = FactoryWith(new FakeMightPulseClient());
 
         var html = await (await Client(f).GetAsync("/players")).Content.ReadAsStringAsync();
-        var local = Regex
-            .Matches(html, "(?:src|href)=\"(/(?:css|js|img/brand|fonts|favicon)[^\"]*)\"")
-            .Select(m => m.Groups[1].Value)
-            .ToList();
+        var local = Regex.Matches(html, "(?:src|href)=\"(/(?:css|js|img/k|fonts|favicon)[^\"]*)\"").Select(m => m.Groups[1].Value).ToList();
 
         Assert.NotEmpty(local);
         Assert.All(local, url => Assert.Matches("\\?v=[A-Za-z0-9_-]+$", url));
@@ -130,9 +130,11 @@ public class HeadersAndPreviewsTests
         using var f = FactoryWith(new FakeMightPulseClient());
         using var client = Client(f);
         var html = await client.GetStringAsync("/players");
-        var css = await client.GetStringAsync("/css/site.css");
-        var preloads = Regex.Matches(html, "<link rel=\"preload\" href=\"(/fonts/[^\"]+)\"")
-            .Select(match => match.Groups[1].Value).ToList();
+        var css = await client.GetStringAsync("/css/app.min.css");
+        var preloads = Regex
+            .Matches(html, "<link rel=\"preload\" href=\"(/fonts/[^\"]+)\"")
+            .Select(match => match.Groups[1].Value)
+            .ToList();
 
         Assert.NotEmpty(preloads);
         Assert.All(preloads, url => Assert.Contains(".." + url, css));
@@ -144,14 +146,14 @@ public class HeadersAndPreviewsTests
         using var f = FactoryWith(new FakeMightPulseClient());
         var client = Client(f);
         var html = await (await client.GetAsync("/players")).Content.ReadAsStringAsync();
-        var css = Regex.Match(html, "href=\"(/css/site.css\\?v=[A-Za-z0-9_-]+)\"").Groups[1].Value;
+        var css = Regex.Match(html, "href=\"(/css/app.min.css\\?v=[A-Za-z0-9_-]+)\"").Groups[1].Value;
         Assert.NotEmpty(css);
 
         var versioned = await client.GetAsync(css);
         Assert.Equal(HttpStatusCode.OK, versioned.StatusCode);
         Assert.Equal(Kingshot_Utils.Security.VersionedAssetCaching.Immutable, Header(versioned, "Cache-Control"));
 
-        var plain = await client.GetAsync("/css/site.css");
+        var plain = await client.GetAsync("/css/app.min.css");
         Assert.Equal(HttpStatusCode.OK, plain.StatusCode);
         Assert.DoesNotContain("immutable", Header(plain, "Cache-Control"));
 
@@ -172,7 +174,7 @@ public class HeadersAndPreviewsTests
         Assert.Equal("application/manifest+json", res.Content.Headers.ContentType?.MediaType);
         using var json = System.Text.Json.JsonDocument.Parse(await res.Content.ReadAsStringAsync());
         Assert.Equal("NAM Hub", json.RootElement.GetProperty("name").GetString());
-        Assert.Equal("#0E0F14", json.RootElement.GetProperty("theme_color").GetString());
+        Assert.Equal("#000000", json.RootElement.GetProperty("theme_color").GetString());
         Assert.Contains(json.RootElement.GetProperty("icons").EnumerateArray(), i => i.GetProperty("sizes").GetString() == "512x512");
         Assert.All(
             json.RootElement.GetProperty("icons").EnumerateArray(),
@@ -192,9 +194,9 @@ public class HeadersAndPreviewsTests
         Assert.Contains("<meta property=\"og:title\" content=\"ManOfSteel\"", html);
         Assert.Contains("<meta property=\"og:description\" content=\"Power 1.03B · Kingdom 1241 · [ULU]\"", html);
         // Our own stored copy, as an absolute link; never the game's or the data provider's address.
-        Assert.Matches("<meta property=\"og:image\" content=\"http://localhost/img/[0-9a-f]{40}\"", html);
+        Assert.Matches("<meta property=\"og:image\" content=\"http://localhost/og/player/183828662.png\"", html);
         Assert.DoesNotContain("og-default.png", html); // the page's own image wins over the brand card
-        Assert.Contains("<meta name=\"twitter:card\" content=\"summary\"", html);
+        Assert.Contains("<meta name=\"twitter:card\" content=\"summary_large_image\"", html);
         Assert.DoesNotContain("akamaized", html);
     }
 
@@ -213,5 +215,20 @@ public class HeadersAndPreviewsTests
         Assert.Contains("1241", description);
         Assert.DoesNotContain("Power", description);
         Assert.DoesNotContain("Kingdom", description);
+    }
+
+    [Fact]
+    public async Task A_share_card_image_is_shown_large_with_its_size()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Alliance.Returns(TestFixtures.Load<Kingshot_Utils.MightPulse.Dtos.AllianceDto>("alliance_full.json"));
+        using var f = FactoryWith(fake);
+
+        var html = await (await Client(f).GetAsync("/alliances/1241/NAM")).Content.ReadAsStringAsync();
+
+        Assert.Contains("<meta property=\"og:image\" content=\"http://localhost/og/alliance/1241/NAM.png\"", html);
+        Assert.Contains("<meta property=\"og:image:width\" content=\"1200\"", html);
+        Assert.Contains("<meta property=\"og:image:height\" content=\"630\"", html);
+        Assert.Contains("<meta name=\"twitter:card\" content=\"summary_large_image\"", html);
     }
 }

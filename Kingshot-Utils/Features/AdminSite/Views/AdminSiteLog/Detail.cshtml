@@ -6,19 +6,15 @@
     var inv = CultureInfo.InvariantCulture;
 }
 
-<div class="admin">
-<partial name="_AdminNav" model='"sitelog"' />
+<div class="k-adm-stack">
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Admin.SiteLog.Detail"].Value, null, null, null, "sitelog-detail")' />
 
-<div class="admin-panes kc-site">
-    <section class="kc-panel kc-stack" aria-labelledby="sitelog-detail">
-        <header class="kc-panel-head">
-            <h2 class="kc-panel-title" id="sitelog-detail">@L["Admin.SiteLog.Detail"]</h2>
-        </header>
-        <dl class="kc-facts" data-sitelog-detail="@Model.Id">
+    <k-card>
+        <dl class="k-adm-facts" data-sitelog-detail="@Model.Id">
             <dt>@L["Admin.Log.Time"]</dt>
             <dd><time datetime="@Model.Utc.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", inv)" data-local="both">@Model.Utc.ToString("yyyy-MM-dd HH:mm:ss.fff", inv) UTC</time></dd>
             <dt>@L["Admin.SiteLog.Outcome"]</dt>
-            <dd dir="ltr"><span class="kc-chip @(Model.IsOk ? "kc-chip--win" : Model.Outcome == SiteOutcome.NotIndexed ? "kc-chip--mute" : "kc-chip--enemy")">@Model.Outcome</span></dd>
+            <dd dir="ltr"><span class="k-badge @(Model.IsOk ? "k-badge--win" : Model.Outcome == SiteOutcome.NotIndexed ? "" : "k-badge--loss")">@Model.Outcome</span></dd>
             <dt>@L["Admin.SiteLog.StatusCode"]</dt>
             <dd dir="ltr" data-sitelog-code>@(Model.StatusCode is { } sc ? sc.ToString(inv) + " " + Model.Reason : "—")</dd>
             @if (Model.StatusCode is null && Model.Reason is not null)
@@ -64,17 +60,16 @@
 
         @if (Model.ResponseHeaders is not null)
         {
-            <h3 class="kc-panel-title">@L["Admin.SiteLog.Headers"]</h3>
-            <pre dir="ltr" class="kc-site-pre" data-sitelog-headers>@Model.ResponseHeaders</pre>
+            <h3 class="k-adm-card-title">@L["Admin.SiteLog.Headers"]</h3>
+            <pre dir="ltr" class="k-adm-pre" data-sitelog-headers>@Model.ResponseHeaders</pre>
         }
         @if (Model.BodySample is not null)
         {
-            <h3 class="kc-panel-title">@L["Admin.SiteLog.Body"]</h3>
-            <pre dir="ltr" class="kc-site-pre" data-sitelog-body>@Model.BodySample</pre>
+            <h3 class="k-adm-card-title">@L["Admin.SiteLog.Body"]</h3>
+            <pre dir="ltr" class="k-adm-pre" data-sitelog-body>@Model.BodySample</pre>
         }
-        <div class="kc-actions">
-            <a kc-button="ghost" kc-size="sm" href="/admin/site-log">@L["Admin.SiteLog.Back"]</a>
+        <div class="k-adm-actions">
+            <k-button kind="plain" size="sm" href="/admin/site-log">@L["Admin.SiteLog.Back"]</k-button>
         </div>
-    </section>
-</div>
+    </k-card>
 </div>

@@ -41,6 +41,37 @@ public class GiftCodesPagesTests
     }
 
     [Fact]
+    public async Task Copy_button_has_idle_copied_and_failed_states_and_loads_its_module()
+    {
+        using var env = new GiftCodeEnv();
+        await env.Codes.AddByOwnerAsync("STATE01", null);
+
+        var html = await GetHtml(env, "/gift-codes");
+
+        Assert.Contains("class=\"k-code__copy\" data-copy=\"STATE01\"", html);
+        Assert.Contains("k-code__label--idle", html);
+        Assert.Contains("k-code__label--done", html);
+        Assert.Contains("k-code__label--failed", html);
+        Assert.Contains("/js/k/copy-state.js", html);
+        Assert.Contains("/js/k/core.js", html);
+        Assert.DoesNotContain("kc-", html); // no old classes
+    }
+
+    [Fact]
+    public async Task Each_code_says_when_it_was_found_and_the_page_says_how_fresh_it_is()
+    {
+        using var env = new GiftCodeEnv();
+        await env.Codes.AddByOwnerAsync("FOUND01", null);
+        env.Clock.Advance(TimeSpan.FromHours(3));
+
+        var html = await GetHtml(env, "/gift-codes");
+
+        Assert.Matches(@"k-code__found""[^>]*>\s*<span[^>]*>Found</span>\s*<time[^>]*data-local=""both""", html);
+        Assert.Contains("k-data-status__age", html);
+        Assert.Contains("Updated 3 hours ago", html);
+    }
+
+    [Fact]
     public async Task Missing_expiry_shows_dash()
     {
         using var env = new GiftCodeEnv();
@@ -94,7 +125,7 @@ public class GiftCodesPagesTests
         Assert.Contains("dir=\"rtl\"", html);
         Assert.Contains("رموز الهدايا", html);
         Assert.Contains("الرموز النشطة", html); // hero label
-        Assert.Contains("<code class=\"kc-code-text\" dir=\"ltr\" style=\"--kc-len:6\">VIP777</code>", html);
+        Assert.Contains("<code class=\"k-code__text\" dir=\"ltr\" style=\"--k-len:6\">VIP777</code>", html);
     }
 
     [Fact]
@@ -106,8 +137,8 @@ public class GiftCodesPagesTests
 
         var html = await GetHtml(env, "/gift-codes");
 
-        Assert.Contains("style=\"--kc-len:13\"", html);
-        Assert.Contains("style=\"--kc-len:40\"", html);
+        Assert.Contains("style=\"--k-len:13\"", html);
+        Assert.Contains("style=\"--k-len:40\"", html);
         Assert.DoesNotContain("giftcode-copy", html); // old markup gone
     }
 
@@ -141,12 +172,27 @@ public class GiftCodesPagesTests
         var closed = await GetHtml(env, "/gift-codes");
         Assert.Contains("data-giftcodes-past", closed);
         Assert.DoesNotContain("data-giftcode-past=\"OLD0001\"", closed);
-        Assert.Contains("href=\"/gift-codes?open=past\"", closed);
-        Assert.Contains("href=\"/gift-codes?page=2&amp;open=past\"", await GetHtml(env, "/gift-codes?page=2"));
+        Assert.Contains("href=\"/gift-codes?open=past#gift-past\"", closed);
+        Assert.Contains("href=\"/gift-codes?page=2&amp;open=past#gift-past\"", await GetHtml(env, "/gift-codes?page=2"));
 
         var open = await GetHtml(env, "/gift-codes?open=past");
         Assert.Contains("data-giftcode-past=\"OLD0001\"", open);
         Assert.DoesNotContain("data-giftcode=\"OLD0001\"", open);
+    }
+
+    [Fact]
+    public async Task A_past_code_says_when_it_was_found_once()
+    {
+        using var env = new GiftCodeEnv();
+        await env.Codes.AddByOwnerAsync("OLD0002", null);
+        var old = await env.Codes.FindAsync("OLD0002");
+        await env.Codes.EndAsync(old!.Id);
+
+        var open = await GetHtml(env, "/gift-codes?open=past");
+        var row = open[open.IndexOf("data-giftcode-past=\"OLD0002\"", StringComparison.Ordinal)..];
+        row = row[..row.IndexOf("</li>", StringComparison.Ordinal)];
+
+        Assert.Single(Regex.Matches(row, "k-code__found"));
     }
 
     [Fact]
@@ -170,7 +216,7 @@ public class GiftCodesPagesTests
         var html = await GetHtml(env, "/gift-codes");
 
         Assert.Contains("<time data-countdown datetime=\"2026-12-01T00:00:00Z\"", html);
-        Assert.Contains("<dd class=\"kc-stat-value\">2</dd>", html);
+        Assert.Matches("k-stat__value[^>]*><span dir=\"ltr\">2</span>", html);
     }
 
     [Fact]
@@ -181,7 +227,8 @@ public class GiftCodesPagesTests
 
         var html = await GetHtml(env, "/gift-codes");
 
-        Assert.Matches("kc-stat-value is-missing\">\\s*No expiry announced\\s*</dd>", html);
+        Assert.Matches("k-stat__value[^>]*><span dir=\"ltr\">—</span>", html);
+        Assert.Contains("data-giftcodes-none-expire>No expiry announced", html);
         Assert.DoesNotContain("data-countdown", html);
     }
 

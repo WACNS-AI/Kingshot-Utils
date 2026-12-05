@@ -1,0 +1,192 @@
+/* Themes: every semantic colour, once per theme. Selected by data-theme on <html> (or on any element: previews). Components
+   use these tokens only. Night is the default dark; auto is night until the device prefers light, then day. */
+@layer k-base {
+  [data-theme="night"],
+  [data-theme="auto"] {
+    color-scheme: dark;
+    --k-bg: #000000;
+    --k-surface: #111116;
+    --k-surface-glass: rgba(20, 20, 26, 0.78);
+    --k-line: rgba(255, 255, 255, 0.08);
+    --k-line-strong: rgba(255, 255, 255, 0.42);
+    --k-text: #f5f5f7;
+    --k-text-2: #8e8e96;
+    --k-accent: #7b5bff;
+    --k-accent-2: #00d4ff;
+    --k-on-accent: #000000;
+    --k-focus: #00d4ff;
+    --k-aurora-1: #5b2bff;
+    --k-aurora-2: #00c6ff;
+    --k-aurora-3: #b04bff;
+    --k-win: #30d158;
+    --k-loss: #ff453a;
+    --k-warn: #ff9f0a;
+    --k-info: #64d2ff;
+    --k-series-1: #7b5bff;
+    --k-series-2: #00d4ff;
+    --k-series-3: #30d158;
+    --k-series-4: #ff9f0a;
+    --k-series-5: #ff6bb5;
+    --k-series-6: #ffe14d;
+    --k-alliance-l: 0.78;
+    --k-alliance-c: 0.14;
+  }
+
+  [data-theme="day"] {
+    color-scheme: light;
+    --k-bg: #f5f5f7;
+    --k-surface: #ffffff;
+    --k-surface-glass: rgba(255, 255, 255, 0.78);
+    --k-line: rgba(0, 0, 0, 0.1);
+    --k-line-strong: rgba(0, 0, 0, 0.55);
+    --k-text: #1d1d1f;
+    --k-text-2: #5b5b63;
+    --k-accent: #5b3fe0;
+    --k-accent-2: #0071b8;
+    --k-on-accent: #ffffff;
+    --k-focus: #4b2fd0;
+    --k-aurora-1: #8d6bff;
+    --k-aurora-2: #5ccfff;
+    --k-aurora-3: #d08cff;
+    --k-win: #1a7f37;
+    --k-loss: #cf222e;
+    --k-warn: #8a5a00;
+    --k-info: #0a60c2;
+    --k-series-1: #5b3fe0;
+    --k-series-2: #0071b8;
+    --k-series-3: #1a7f37;
+    --k-series-4: #b45309;
+    --k-series-5: #c2227a;
+    --k-series-6: #727200;
+    --k-alliance-l: 0.48;
+    --k-alliance-c: 0.17;
+  }
+
+  @media (prefers-color-scheme: light) {
+    [data-theme="auto"] {
+      color-scheme: light;
+      --k-bg: #f5f5f7;
+      --k-surface: #ffffff;
+      --k-surface-glass: rgba(255, 255, 255, 0.78);
+      --k-line: rgba(0, 0, 0, 0.1);
+      --k-line-strong: rgba(0, 0, 0, 0.55);
+      --k-text: #1d1d1f;
+      --k-text-2: #5b5b63;
+      --k-accent: #5b3fe0;
+      --k-accent-2: #0071b8;
+      --k-on-accent: #ffffff;
+      --k-focus: #4b2fd0;
+      --k-aurora-1: #8d6bff;
+      --k-aurora-2: #5ccfff;
+      --k-aurora-3: #d08cff;
+      --k-win: #1a7f37;
+      --k-loss: #cf222e;
+      --k-warn: #8a5a00;
+      --k-info: #0a60c2;
+      --k-series-1: #5b3fe0;
+      --k-series-2: #0071b8;
+      --k-series-3: #1a7f37;
+      --k-series-4: #b45309;
+      --k-series-5: #c2227a;
+      --k-series-6: #727200;
+      --k-alliance-l: 0.48;
+      --k-alliance-c: 0.17;
+    }
+  }
+
+  [data-theme="ember"] {
+    color-scheme: dark;
+    --k-bg: #0c0605;
+    --k-surface: #1a0f0c;
+    --k-surface-glass: rgba(30, 16, 12, 0.78);
+    --k-line: rgba(255, 220, 200, 0.1);
+    --k-line-strong: rgba(255, 220, 200, 0.5);
+    --k-text: #fbf1ec;
+    --k-text-2: #b8a094;
+    --k-accent: #ff6a3d;
+    --k-accent-2: #ffb020;
+    --k-on-accent: #000000;
+    --k-focus: #ffb020;
+    --k-aurora-1: #ff3d2e;
+    --k-aurora-2: #ff8a00;
+    --k-aurora-3: #d6336c;
+    --k-win: #3dd68c;
+    --k-loss: #ff6b5e;
+    --k-warn: #ffc23d;
+    --k-info: #7cc4ff;
+    --k-series-1: #ff6a3d;
+    --k-series-2: #ffb020;
+    --k-series-3: #3dd68c;
+    --k-series-4: #7cc4ff;
+    --k-series-5: #ff6bb5;
+    --k-series-6: #c39bff;
+    --k-alliance-l: 0.76;
+    --k-alliance-c: 0.15;
+  }
+
+  [data-theme="jade"] {
+    color-scheme: dark;
+    --k-bg: #030a07;
+    --k-surface: #0c1612;
+    --k-surface-glass: rgba(10, 24, 18, 0.78);
+    --k-line: rgba(200, 255, 230, 0.1);
+    --k-line-strong: rgba(200, 255, 230, 0.5);
+    --k-text: #eef8f3;
+    --k-text-2: #8fb0a2;
+    --k-accent: #1fd18b;
+    --k-accent-2: #36c5f0;
+    --k-on-accent: #000000;
+    --k-focus: #36c5f0;
+    --k-aurora-1: #00b37a;
+    --k-aurora-2: #00d4c8;
+    --k-aurora-3: #7ad83a;
+    --k-win: #4ade80;
+    --k-loss: #ff6b6b;
+    --k-warn: #ffb84d;
+    --k-info: #6fd0ff;
+    --k-series-1: #1fd18b;
+    --k-series-2: #36c5f0;
+    --k-series-3: #ffb84d;
+    --k-series-4: #ff7a7a;
+    --k-series-5: #c39bff;
+    --k-series-6: #e6e65c;
+    --k-alliance-l: 0.78;
+    --k-alliance-c: 0.14;
+  }
+
+  [data-theme="contrast"] {
+    color-scheme: dark;
+    --k-bg: #000000;
+    --k-surface: #0a0a0a;
+    --k-surface-glass: rgba(0, 0, 0, 0.94);
+    --k-line: #bfbfbf;
+    --k-line-strong: #ffffff;
+    --k-text: #ffffff;
+    --k-text-2: #f2f2f2;
+    --k-accent: #ffe600;
+    --k-accent-2: #ffe600;
+    --k-on-accent: #000000;
+    --k-focus: #ffffff;
+    --k-aurora-1: #6a3dff;
+    --k-aurora-2: #00b8e6;
+    --k-aurora-3: #c04dff;
+    --k-win: #5cff7a;
+    --k-loss: #ff6b6b;
+    --k-warn: #ffc233;
+    --k-info: #66e0ff;
+    --k-series-1: #ffe600;
+    --k-series-2: #00e5ff;
+    --k-series-3: #5cff7a;
+    --k-series-4: #ff8a3d;
+    --k-series-5: #ff7ad1;
+    --k-series-6: #b8a2ff;
+    --k-alliance-l: 0.88;
+    --k-alliance-c: 0.16;
+  }
+
+  /* An alliance's page wrapper (or the html element) carries --k-alliance-hue: the accent follows the hue at the theme's own
+     lightness and chroma, so contrast holds for every hue. Must stay after the theme blocks. */
+  [style*="--k-alliance-hue"] {
+    --k-accent: oklch(var(--k-alliance-l) var(--k-alliance-c) var(--k-alliance-hue));
+  }
+}

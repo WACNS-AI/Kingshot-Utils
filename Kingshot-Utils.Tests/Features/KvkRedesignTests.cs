@@ -72,10 +72,12 @@ public class KvkRedesignTests
         var (status, html) = await GetAsync(f, "/kvk/1241");
 
         Assert.Equal(HttpStatusCode.OK, status);
-        Assert.Contains("kc-hero", html);
-        Assert.Contains("kc-split", html);
+        Assert.Contains("k-card--hero", html);
+        Assert.Contains("k-kvk-split", html);
+        Assert.Contains("k-phase", html);
+        Assert.Contains("data-reveal=\"count\"", html);
         Assert.Contains("Season 23", html);
-        Assert.DoesNotContain("data-countdown", html);
+        Assert.DoesNotContain("data-k-countdown", html);
     }
 
     [Fact]
@@ -109,8 +111,9 @@ public class KvkRedesignTests
 
         var (_, html) = await GetAsync(f, "/kvk/1241");
 
-        Assert.Contains("<time data-countdown datetime=\"", html);
-        Assert.Contains("kc-live", html);
+        Assert.Contains("data-k-countdown", html);
+        Assert.Contains("k-kvk-live", html);
+        Assert.Contains("aria-current=\"step\"", html);
         Assert.Contains("Day II ends in", html);
     }
 
@@ -143,9 +146,9 @@ public class KvkRedesignTests
         var (_, html) = await GetAsync(f, "/kvk/1241");
 
         var ended = Regex.Match(html, "<li class=\"[^\"]*\" data-prep-day=\"1\"[\\s\\S]*?</li>").Value;
-        Assert.Contains("prep-result--win", ended);
+        Assert.Contains("k-kvk-result--win", ended);
         var live = Regex.Match(html, "<li class=\"[^\"]*\" data-prep-day=\"2\"[\\s\\S]*?</li>").Value;
-        Assert.DoesNotContain("prep-result", live);
+        Assert.DoesNotContain("k-kvk-result", live);
     }
 
     [Fact]
@@ -155,7 +158,7 @@ public class KvkRedesignTests
 
         var (_, html) = await GetAsync(f, "/kvk/1241");
 
-        Assert.Contains("<details class=\"kc-panel kc-fold\" data-block=\"head-to-head\" open", html);
+        Assert.Matches("<details id=\"head-to-head\" class=\"k-fold\" open", html);
     }
 
     [Fact]
@@ -171,7 +174,7 @@ public class KvkRedesignTests
 
         Assert.Equal(HttpStatusCode.NotFound, status);
         Assert.Contains("data-kvk-none", html);
-        Assert.Contains("kvk-empty", html);
+        Assert.Contains("k-kvk-empty", html);
         Assert.Contains("data-kvk-draw", html);
         Assert.Contains($"href=\"/kingdoms/{kid}\"", html);
         Assert.Contains("href=\"/kvk/matchups\"", html);
@@ -245,7 +248,7 @@ public class KvkRedesignTests
         using var f = FactoryWith(new FakeMightPulseClient());
 
         var (_, html) = await GetAsync(f, "/kvk");
-        Assert.Contains("kc-hero", html);
+        Assert.Contains("k-card--hero", html);
         Assert.Contains("action=\"/kvk/go\"", html);
         Assert.Contains("kvk-go-kid", html);
 
@@ -309,8 +312,8 @@ public class KvkRedesignTests
 
         Assert.Equal(HttpStatusCode.OK, status);
         Assert.Equal(10, Regex.Matches(html, "data-pair=\"").Count);
-        Assert.Contains("kvk-pairs", html);
-        Assert.Contains("kc-pager", html);
+        Assert.Contains("k-kvk-pairs", html);
+        Assert.Contains("k-pager", html);
         Assert.Matches("<nav[^>]*aria-label=", html);
         Assert.Matches("href=\"[^\"]*[?&]page=2\"", html);
     }
@@ -362,8 +365,8 @@ public class KvkRedesignTests
 
         var (_, html) = await GetAsync(f, "/kvk/matchups");
 
-        var row = Regex.Match(html, "<li class=\"[^\"]*\" data-pair=\"1\"[\\s\\S]*?</li>").Value;
-        Assert.Contains("kvk-pair--home", row);
+        var row = Regex.Match(html, "<tr [^>]*data-pair=\"1\"[\\s\\S]*?</tr>").Value;
+        Assert.Contains("k-kvk-pair--home", row);
         Assert.Contains("Your kingdom", row);
     }
 

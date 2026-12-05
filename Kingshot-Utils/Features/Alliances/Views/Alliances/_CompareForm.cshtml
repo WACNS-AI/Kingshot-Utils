@@ -1,19 +1,19 @@
 @using Kingshot_Utils.Features.Alliances
 @model AlliancesIndexVm
 @* The one message of the pair sits under both fields; each field names it, and the help, as its description. *@
-<form class="sc-lookup" method="get" action="/alliances/compare" novalidate>
+<form class="k-ally-form" method="get" action="/alliances/compare" novalidate>
     @if (Model.CompareInvalid)
     {
         <span hidden data-validation="AllianceCompare"></span>
     }
-    <div class="sc-lookup-fields">
+    <div class="k-ally-fields">
         @foreach (var (name, id, label, value) in new[]
                   {
                       ("a", "compare-a", "Alliances.SideA", Model.CompareA),
                       ("b", "compare-b", "Alliances.SideB", Model.CompareB),
                   })
         {
-            <kc-field label="@L[label]">
+            <k-field label="@L[label]">
                 @if (Model.CompareInvalid)
                 {
                     <input id="@id" name="@name" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" maxlength="40" placeholder="1241:ABC" value="@value" aria-describedby="compare-error compare-help" aria-invalid="true" />
@@ -22,13 +22,13 @@
                 {
                     <input id="@id" name="@name" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" maxlength="40" placeholder="1241:ABC" value="@value" aria-describedby="compare-help" />
                 }
-            </kc-field>
+            </k-field>
         }
     </div>
     @if (Model.CompareInvalid)
     {
-        <p class="kc-field-error sc-pair-error" id="compare-error">@L["Validation.AllianceCompare"]</p>
+        <p class="k-field-error" id="compare-error">@L["Validation.AllianceCompare"]</p>
     }
-    <p class="kc-field-hint sc-pair-hint" id="compare-help">@L["Alliances.CompareHelp"]</p>
-    <button type="submit" kc-button="primary" class="sc-lookup-go">@L["Alliances.CompareSubmit"]</button>
+    <p class="k-field-hint" id="compare-help">@L["Alliances.CompareHelp"]</p>
+    <k-button type="submit">@L["Alliances.CompareSubmit"]</k-button>
 </form>

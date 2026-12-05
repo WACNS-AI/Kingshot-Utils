@@ -1,34 +1,33 @@
-@* What the visitor gets: the next step (gold, the one thing that matters most), what comes after it, and the parts of the plan
-   their entries reach: the upgrade route, the promotion comparison, or the TC26 checklist. *@
+@* What the visitor gets: the next step (a hero card, the one thing that matters most), what comes after it, and the parts of
+   the plan their entries reach: the upgrade route, the promotion comparison, or the TC26 checklist. *@
 @model Kingshot_Utils.Features.Advisor.AdvisorPage
 @{
     var plan = Model.Plan;
     var troops = Model.Account.Troops.SelectMany(tier => new[] { tier.Infantry, tier.Cavalry, tier.Archers }).ToArray();
 }
 <section id="plan" aria-labelledby="advisor-plan-title">
-    <h2 id="advisor-plan-title" class="kc-section-title">@L["Advisor.Plan.Title"]</h2>
-    <div class="kc-stack">
-        <div class="kc-panel kc-panel--gold kc-advisor-next">
-            <p class="kc-advisor-label">@L["Advisor.Plan.Next"]</p>
-            <p class="kc-advisor-action">@plan.NextAction</p>
+    <h2 id="advisor-plan-title" class="adv-title">@L["Advisor.Plan.Title"]</h2>
+    <div class="adv-stack">
+        <k-card kind="hero" class="adv-stack adv-next">
+            <p class="adv-label">@L["Advisor.Plan.Next"]</p>
+            <p class="adv-action">@plan.NextAction</p>
             @if (plan.FollowUp is { } followUp)
             {
-                <p class="kc-advisor-label">@L["Advisor.Plan.Then"]</p>
+                <p class="adv-label">@L["Advisor.Plan.Then"]</p>
                 <p>@followUp</p>
             }
             @if (troops.Any(count => count.HasValue))
             {
-                <dl class="kc-facts">
-                    <dt>@L["Advisor.Plan.RecordedTroops"]</dt>
-                    <dd>@Html.Number(troops.Sum(count => (long)(count ?? 0)))</dd>
-                </dl>
+                <div data-reveal="count">
+                    <partial name="K/_Stat" model='new KStatVm(L["Advisor.Plan.RecordedTroops"].Value, NumberHtmlExtensions.Exact(troops.Sum(count => (long)(count ?? 0))), null, 0, null)' />
+                </div>
             }
-            <div class="kc-actions">
-                <a kc-button="ghost" kc-size="sm" href="#advisor-preferences">@L["Advisor.Plan.ChangePreferences"]</a>
-                <a kc-button="ghost" kc-size="sm" href="#advisor-upgrade-goal">@L["Advisor.Plan.SetGoal"]</a>
-                <a kc-button="ghost" kc-size="sm" href="#advisor-promotion">@L["Advisor.Plan.ComparePromotion"]</a>
+            <div class="adv-actions">
+                <k-button kind="glass" size="sm" href="#advisor-preferences">@L["Advisor.Plan.ChangePreferences"]</k-button>
+                <k-button kind="glass" size="sm" href="#advisor-upgrade-goal">@L["Advisor.Plan.SetGoal"]</k-button>
+                <k-button kind="glass" size="sm" href="#advisor-promotion">@L["Advisor.Plan.ComparePromotion"]</k-button>
             </div>
-        </div>
+        </k-card>
         @if (plan.UpgradeGoal is { } goal)
         {
             <partial name="_PlanRoute" model="Model" />

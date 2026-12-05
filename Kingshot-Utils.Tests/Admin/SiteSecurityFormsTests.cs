@@ -93,6 +93,7 @@ public class SiteSecurityFormsTests
         "LivePollSeconds",
         "LivePollMaxTries",
         "StatusPollPermitsPerMinute",
+        "SuggestionPermitsPerMinute",
         "VisitorLanePerVisitor",
         "RequestDeadlinePublicSeconds",
         "RequestDeadlineAdminSeconds",
@@ -117,6 +118,11 @@ public class SiteSecurityFormsTests
         "RefreshLogRetentionDays",
         "OverviewWindowHours",
         "JobStallMinutes",
+        "GiftMoodHours",
+        "MoodCacheSeconds",
+        "ShareCardCacheMb",
+        "ShareCardMaxAgeHours",
+        "ShareCardRenderSlots",
     ];
 
     [Fact]
@@ -136,6 +142,10 @@ public class SiteSecurityFormsTests
             "Banner",
             "EnabledCultures",
             "DefaultCulture",
+            "DefaultTheme",
+            "EnabledThemes",
+            "EnabledThemesPosted",
+            "KvkBattleStages",
         ];
         Assert.Equal(Sorted([.. text, .. SettingsNumbers]), Sorted(form.Offered.ToArray()));
 

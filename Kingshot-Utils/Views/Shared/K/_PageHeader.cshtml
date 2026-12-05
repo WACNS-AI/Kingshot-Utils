@@ -1,0 +1,26 @@
+@model Kingshot_Utils.Components.KPageHeaderVm
+@* A page's head: the h1, a one-line lead, how fresh the data is and the page's actions. The title is a large display title; as the
+   page scrolls it tucks into a slim glass pill under the top bar (css/v2/app/53-large-title.css). The pill is a decorative copy
+   (aria-hidden), so the page keeps exactly one h1. *@
+<header class="k-page-header k-page-header--tuck">
+    <div class="k-title-bar" aria-hidden="true"><span class="k-title-bar-text" dir="auto">@(Model.TitleContent ?? (object)Model.Title)</span></div>
+    <div class="k-page-header-text">
+        <h1 class="k-page-title" id="@Model.TitleId" dir="auto" style="@(string.IsNullOrWhiteSpace(Model.TitleVtName) ? null : "view-transition-name:" + Model.TitleVtName)">@(Model.TitleContent ?? (object)Model.Title)</h1>
+        @if (Model.LeadContent is not null)
+        {
+            <p class="k-page-lead">@Model.LeadContent</p>
+        }
+        else if (!string.IsNullOrWhiteSpace(Model.Lead))
+        {
+            <p class="k-page-lead">@Model.Lead</p>
+        }
+        @if (!string.IsNullOrWhiteSpace(Model.Freshness))
+        {
+            <p class="k-page-fresh">@Model.Freshness</p>
+        }
+    </div>
+    @if (Model.Actions is not null)
+    {
+        <div class="k-page-actions">@Model.Actions</div>
+    }
+</header>

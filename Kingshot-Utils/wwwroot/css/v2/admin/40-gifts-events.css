@@ -1,0 +1,278 @@
+/* Gift codes, gift redeem, events and event types (owner pages): sections as cards, forms as a field grid, row actions, the
+   event page's lineup and heatmap. Components (cards, tables, folds, fields, buttons, badges, notices) come from app.css; this file
+   only lays them out. Tokens and logical properties only, so Arabic mirrors for free. */
+@layer k-pages {
+  .k-gx {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--k-space-5);
+    min-inline-size: 0;
+  }
+
+  .k-gx-sec {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--k-space-4);
+    min-inline-size: 0;
+  }
+
+  .k-gx-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--k-space-3);
+  }
+
+  .k-gx-title {
+    margin: 0;
+    font-size: var(--k-text-xl);
+    line-height: var(--k-lh-snug);
+  }
+
+  .k-gx-sub {
+    margin: 0;
+    font-size: var(--k-text-lg);
+    line-height: var(--k-lh-snug);
+  }
+
+  .k-gx-lede {
+    margin: 0;
+    color: var(--k-text-2);
+  }
+
+  .k-gx-mute {
+    color: var(--k-text-2);
+  }
+
+  .k-gx-small {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-gx-stack {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--k-space-3);
+    min-inline-size: 0;
+  }
+
+  .k-gx-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    gap: var(--k-space-4);
+  }
+
+  .k-gx-stats > div {
+    display: grid;
+    align-content: start;
+    gap: var(--k-space-1);
+    padding: var(--k-space-4);
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-radius-lg);
+    background: var(--k-surface);
+  }
+
+  .k-gx-list {
+    display: grid;
+    gap: var(--k-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-gx-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--k-space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-gx-chips > li {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-2);
+  }
+
+  /* A form: fields side by side where there is room; .k-gx-wide spans the row. */
+  .k-gx-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: var(--k-space-4);
+    align-items: start;
+  }
+
+  .k-gx-wide {
+    grid-column: 1 / -1;
+  }
+
+  .k-gx-choices {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-inline-size: 0;
+  }
+
+  .k-gx-choices > legend {
+    padding: 0;
+    margin-block-end: var(--k-space-2);
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+    font-weight: 600;
+  }
+
+  .k-gx-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-2);
+  }
+
+  .k-gx-actions > form {
+    display: contents;
+  }
+
+  /* Facts under the event heading: label above value, in a row where there is room. */
+  .k-gx-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: var(--k-space-3) var(--k-space-5);
+    margin: 0;
+  }
+
+  .k-gx-facts dt {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-gx-facts dd {
+    margin: 0;
+  }
+
+  .k-gx-qr {
+    inline-size: 11.25rem;
+    block-size: 11.25rem;
+    border-radius: var(--k-radius-md);
+    background: var(--k-qr-bg);
+    padding: var(--k-space-2);
+  }
+
+  .k-gx-hours {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(3.25rem, 1fr));
+    gap: var(--k-space-2);
+  }
+
+  .k-gx-hours label {
+    display: flex;
+    align-items: center;
+    gap: var(--k-space-1);
+    min-block-size: var(--k-tap);
+    padding-inline: var(--k-space-2);
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-radius-sm);
+  }
+
+  /* A table inside a fold (the sign-ups): tighter cells and wrapping heads so every column, the actions too, fits the card. */
+  .k-fold-body .k-table :is(th, td) {
+    padding-inline: var(--k-space-3);
+  }
+
+  .k-fold-body .k-table thead th {
+    white-space: normal;
+  }
+
+  .k-gx-attend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--k-space-2);
+  }
+
+  /* The lineup: teams side by side, each a short list of players with a move form. */
+  .k-gx-teams {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: var(--k-space-4);
+  }
+
+  .k-gx-team {
+    display: grid;
+    gap: var(--k-space-2);
+    align-content: start;
+    padding: var(--k-space-4);
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-radius-md);
+  }
+
+  .k-gx-member {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--k-space-2);
+    padding-block: var(--k-space-2);
+    border-block-end: 1px solid var(--k-line);
+  }
+
+  .k-gx-member:last-child {
+    border-block-end: 0;
+  }
+
+  .k-gx-move {
+    display: flex;
+    align-items: center;
+    gap: var(--k-space-2);
+  }
+
+  .k-gx-move .k-select {
+    inline-size: auto;
+    max-inline-size: 12rem;
+  }
+
+  /* The hour heatmap: 24 bars, the tallest is the busiest hour. */
+  .k-gx-bars {
+    display: grid;
+    grid-template-columns: repeat(24, minmax(0, 1fr));
+    align-items: end;
+    gap: 2px;
+    block-size: 8rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-gx-bar {
+    display: flex;
+    align-items: end;
+    block-size: 100%;
+    min-inline-size: 0;
+    border-radius: var(--k-radius-xs);
+  }
+
+  .k-gx-bar:focus-visible {
+    outline: 2px solid var(--k-focus);
+    outline-offset: 2px;
+  }
+
+  .k-gx-bar > span {
+    display: block;
+    inline-size: 100%;
+    border-radius: var(--k-radius-xs) var(--k-radius-xs) 0 0;
+    background: var(--k-series-1);
+  }
+
+  .k-gx-axis {
+    display: flex;
+    justify-content: space-between;
+    color: var(--k-text-2);
+    font-size: var(--k-text-xs);
+  }
+
+  .k-gx-code {
+    font-family: var(--k-font-mono);
+    unicode-bidi: isolate;
+  }
+}

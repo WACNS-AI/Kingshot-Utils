@@ -1,4 +1,5 @@
 @using System.Globalization
+@using Kingshot_Utils.Admin
 @using Kingshot_Utils.Features.AdminSite
 @using Kingshot_Utils.Features.AdminSite.Controllers
 @using Kingshot_Utils.Paging
@@ -22,7 +23,7 @@
         if (code == "-") return L["Admin.Traffic.Unknown"].Value;
         try { return new RegionInfo(code).DisplayName; } catch (ArgumentException) { return code; }
     }
-    string StatusChip(int st) => st >= 500 ? "kc-chip--enemy" : st >= 400 ? "kc-chip--ember" : st >= 300 ? "kc-chip--mute" : "kc-chip--win";
+    string StatusChip(int st) => st >= 500 ? "k-badge--loss" : st >= 400 ? "k-badge--warn" : st >= 300 ? "" : "k-badge--win";
     var maxBucket = Math.Max(1, sum.Series.Count == 0 ? 1 : sum.Series.Max(b => b.Count));
 
     // Each ranked list: its kind, title, how a row's name shows, and the filter a click applies (null: not filterable).
@@ -39,382 +40,360 @@
         (TrafficTopKind.Referers, "Admin.Traffic.Referers", n => n, null),
     };
     var openLists = AdminTrafficController.OpenKinds(f.Open);
+    if (Model.Done is not null)
+        ViewData[AdminShellKeys.Done] = ("saved", "Admin.Done.saved");
     var pagerVm = PagerVm.ForKeyset(Model.Rows);
+
+    var extraFilters = new object?[] { f.From, f.To, f.Ip, f.Path, f.Status, f.Country, f.User, f.Bot is "yes" or "no" ? f.Bot : null, f.Method, f.Static ? "y" : null }.Count(x => x is string str ? str.Length > 0 : x is not null);
+    var seriesTitle = L[sum.Hourly ? "Admin.Traffic.PerHour" : "Admin.Traffic.PerDay"].Value;
+
+    Func<object?, IHtmlContent> moreFiltersBody =
+        @<div class="k-adm-grid">
+            <k-field label="@L["Admin.Log.From"].Value">
+                <input id="f-from" name="from" type="date" value="@f.From" />
+            </k-field>
+            <k-field label="@L["Admin.Log.To"].Value">
+                <input id="f-to" name="to" type="date" value="@f.To" />
+            </k-field>
+            <k-field label="@L["Admin.Log.Ip"].Value">
+                <input id="f-ip" name="ip" dir="ltr" maxlength="45" autocomplete="off" value="@f.Ip" />
+            </k-field>
+            <k-field label="@L["Admin.Traffic.Path"].Value">
+                <input id="f-path" name="path" dir="ltr" maxlength="200" autocomplete="off" value="@f.Path" />
+            </k-field>
+            <k-field label="@L["Admin.Traffic.Status"].Value">
+                <input id="f-status" name="status" dir="ltr" maxlength="3" placeholder="404, 5xx" autocomplete="off" value="@f.Status" />
+            </k-field>
+            <k-field label="@L["Admin.Traffic.Country"].Value">
+                <input id="f-country" name="country" dir="ltr" maxlength="2" placeholder="SA" autocomplete="off" value="@f.Country" />
+            </k-field>
+            <k-field label="@L["Admin.Traffic.UserId"].Value">
+                <input id="f-user" name="user" type="number" min="1" dir="ltr" value="@f.User" />
+            </k-field>
+            <k-field label="@L["Admin.Traffic.Bots"].Value">
+                <select id="f-bot" name="bot">
+                    <option value="" selected="@(f.Bot is not ("yes" or "no"))">@L["Admin.Traffic.Bots.any"]</option>
+                    <option value="no" selected="@(f.Bot == "no")">@L["Admin.Traffic.Bots.no"]</option>
+                    <option value="yes" selected="@(f.Bot == "yes")">@L["Admin.Traffic.Bots.yes"]</option>
+                </select>
+            </k-field>
+            <k-field label="@L["Admin.Traffic.Method"].Value">
+                <select id="f-method" name="method">
+                    <option value="" selected="@string.IsNullOrEmpty(f.Method)">@L["Admin.Traffic.Bots.any"]</option>
+                    @foreach (var m in new[] { "GET", "POST", "HEAD" })
+                    {
+                        <option value="@m" selected="@(string.Equals(f.Method, m, StringComparison.OrdinalIgnoreCase))">@m</option>
+                    }
+                </select>
+            </k-field>
+            <div class="k-adm-span">
+                <k-check id="f-static" name="static" value="true" checked="@f.Static" label="@L["Admin.Traffic.IncludeStatic"].Value" />
+            </div>
+        </div>;
+
+    Func<object?, IHtmlContent> routesBody =
+        @<div class="k-adm-stack">
+            <p class="k-adm-small">@string.Format(CultureInfo.CurrentCulture, L["Admin.Traffic.Routes.Hint"].Value, s.RouteLatencyMinSamples, Plain(Model.Query.FromUtc), Plain(Model.Query.ToUtc))</p>
+            @if (Model.RoutesTooSlow || Model.TooSlow)
+            {
+                <p class="k-adm-small" data-traffic-routes-too-slow>@L["Admin.Traffic.Routes.TooSlow"]</p>
+            }
+            else if (Model.Routes.Count == 0)
+            {
+                <p class="k-adm-small" data-traffic-routes-empty>@L["Admin.Traffic.Routes.Empty"]</p>
+            }
+            else
+            {
+                <k-table caption="@L["Admin.Traffic.Routes.Title"].Value">
+                    <thead><tr><th>@L["Admin.Traffic.Routes.Route"]</th><th class="k-num">@L["Admin.Traffic.Routes.Samples"]</th><th class="k-num">@L["Admin.Traffic.Routes.P50"]</th><th class="k-num">@L["Admin.Traffic.Routes.P95"]</th><th class="k-num">@L["Admin.Traffic.Routes.Max"]</th></tr></thead>
+                    <tbody>
+                    @foreach (var route in Model.Routes)
+                    {
+                        <tr data-route-row>
+                            <th dir="ltr">@route.Route</th>
+                            <td class="k-num">@N(route.Samples)</td>
+                            <td class="k-num">@route.P50Ms.ToString(inv)</td>
+                            <td class="k-num">@route.P95Ms.ToString(inv)</td>
+                            <td class="k-num">@route.MaxMs.ToString(inv)</td>
+                        </tr>
+                    }
+                    </tbody>
+                </k-table>
+            }
+        </div>;
+
+    Func<object?, IHtmlContent> chartBody =
+        @<div class="k-adm-bars" role="img" aria-label="@seriesTitle">
+            <span class="k-adm-bars-max" aria-hidden="true">@N(maxBucket)</span>
+            <ol class="k-adm-bars-list">
+                @foreach (var b in sum.Series)
+                {
+                    var pct = b.Count == 0 ? 0 : Math.Max(1.5, b.Count * 100.0 / maxBucket);
+                    <li class="k-adm-bar" tabindex="0" title="@Bucket(b.StartUtc) · @N(b.Count)" aria-label="@Bucket(b.StartUtc): @N(b.Count)">
+                        <span style="block-size: @pct.ToString("0.##", inv)%"></span>
+                    </li>
+                }
+            </ol>
+            @if (sum.Series.Count > 0)
+            {
+                <div class="k-adm-bars-axis" aria-hidden="true">
+                    <span>@Bucket(sum.Series[0].StartUtc)</span>
+                    <span>@Bucket(sum.Series[^1].StartUtc)</span>
+                </div>
+            }
+        </div>;
+
+    Func<object?, IHtmlContent> chartTable =
+        @<k-table caption="@L["Admin.Traffic.AsTable"].Value">
+            <thead><tr><th>@L["Admin.Log.Time"] (UTC)</th><th class="k-num">@L["Admin.Traffic.Requests"]</th></tr></thead>
+            <tbody>
+            @foreach (var b in sum.Series)
+            {
+                <tr><th>@Bucket(b.StartUtc)</th><td class="k-num">@N(b.Count)</td></tr>
+            }
+            </tbody>
+        </k-table>;
 }
 
-<div class="admin">
-<partial name="_AdminNav" model='"traffic"' />
-@if (Model.Done is not null)
-{
-    <partial name="_AdminFlash" model='("saved", "Admin.Done.saved")' />
-}
+<div class="k-adm-stack">
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Admin.Traffic.Heading"].Value, null, null, null, "traffic-title")' />
 
-<div class="admin-panes kc-site">
     @if (Model.Error is not null)
     {
-        <div class="notice notice--error admin-flash" role="alert" data-admin-error="@Model.Error">
-            <span class="notice-swatch" aria-hidden="true"></span>
-            <p class="notice-text">@(Model.Error == "routeRange" ? L["Admin.Traffic.RouteRange"] : L["Admin.Audit.RetentionRange"])</p>
+        <div data-admin-error="@Model.Error">
+            <partial name="K/_Notice" model='new KNoticeVm("error", (Model.Error == "routeRange" ? L["Admin.Traffic.RouteRange"] : L["Admin.Audit.RetentionRange"]).Value, null)' />
         </div>
     }
     @if (Model.Clamped)
     {
-        <div class="notice notice--info admin-flash" role="status" data-traffic-clamped>
-            <span class="notice-swatch" aria-hidden="true"></span>
-            <p class="notice-text">@string.Format(CultureInfo.InvariantCulture, L["Admin.Traffic.Clamped"].Value, s.TrafficMaxWindowDays)</p>
+        <div data-traffic-clamped>
+            <partial name="K/_Notice" model='new KNoticeVm("info", string.Format(CultureInfo.InvariantCulture, L["Admin.Traffic.Clamped"].Value, s.TrafficMaxWindowDays), null)' />
         </div>
     }
     @if (Model.TooSlow)
     {
-        <div class="notice notice--error admin-flash" role="alert" data-traffic-too-slow>
-            <span class="notice-swatch" aria-hidden="true"></span>
-            <p class="notice-text">@L["Admin.Traffic.TooSlow"]</p>
+        <div data-traffic-too-slow>
+            <partial name="K/_Notice" model='new KNoticeVm("error", L["Admin.Traffic.TooSlow"].Value, null)' />
         </div>
     }
     @if (!s.RequestLogEnabled)
     {
-        <div class="notice notice--info admin-flash" role="status" data-traffic-off>
-            <span class="notice-swatch" aria-hidden="true"></span>
-            <p class="notice-text">@L["Admin.Traffic.Off"]</p>
+        <div data-traffic-off>
+            <partial name="K/_Notice" model='new KNoticeVm("info", L["Admin.Traffic.Off"].Value, null)' />
         </div>
     }
 
-    <section class="kc-panel kc-stack" aria-labelledby="traffic-title">
-        <header class="kc-panel-head">
-            <h2 class="kc-panel-title" id="traffic-title">@L["Admin.Traffic.Heading"]</h2>
-        </header>
-
-        <form method="get" action="/admin/traffic" class="kc-stack" role="search">
-            @{ var extraFilters = new object?[] { f.From, f.To, f.Ip, f.Path, f.Status, f.Country, f.User, f.Bot is "yes" or "no" ? f.Bot : null, f.Method, f.Static ? "y" : null }.Count(x => x is string str ? str.Length > 0 : x is not null); }
-            <div class="kc-filters">
-                <kc-field label="@L["Admin.Traffic.Range"].Value">
+    <k-card>
+        <form method="get" action="/admin/traffic" class="k-adm-form" role="search">
+            <div class="k-adm-filters">
+                <k-field label="@L["Admin.Traffic.Range"].Value">
                     <select id="f-range" name="range">
                         @foreach (var r in AdminTrafficController.Ranges)
                         {
                             <option value="@r" selected="@(f.Range == r)">@L[$"Admin.Traffic.Range.{r}"]</option>
                         }
                     </select>
-                </kc-field>
-                <div class="kc-actions kc-filters-actions">
-                    <button type="submit" kc-button="primary">@L["Admin.Log.Filter"]</button>
-                    <a kc-button="secondary" href="/admin/traffic">@L["Admin.Log.Clear"]</a>
+                </k-field>
+                <div class="k-adm-actions">
+                    <k-button type="submit">@L["Admin.Log.Filter"]</k-button>
+                    <k-button kind="glass" href="/admin/traffic">@L["Admin.Log.Clear"]</k-button>
                 </div>
             </div>
-            <details class="kc-panel kc-fold" open="@(extraFilters > 0)">
-                <partial name="_AdminFold" model='(L["Admin.Traffic.MoreFilters"].Value, extraFilters > 0 ? L["Admin.Traffic.FiltersActive", extraFilters.ToString(CultureInfo.InvariantCulture)].Value : null)' />
-                <div class="kc-fold-body">
-                    <div class="kc-form-grid">
-                        <kc-field label="@L["Admin.Log.From"].Value">
-                            <input id="f-from" name="from" type="date" value="@f.From" />
-                        </kc-field>
-                        <kc-field label="@L["Admin.Log.To"].Value">
-                            <input id="f-to" name="to" type="date" value="@f.To" />
-                        </kc-field>
-                        <kc-field label="@L["Admin.Log.Ip"].Value">
-                            <input id="f-ip" name="ip" dir="ltr" maxlength="45" autocomplete="off" value="@f.Ip" />
-                        </kc-field>
-                        <kc-field label="@L["Admin.Traffic.Path"].Value">
-                            <input id="f-path" name="path" dir="ltr" maxlength="200" autocomplete="off" value="@f.Path" />
-                        </kc-field>
-                        <kc-field label="@L["Admin.Traffic.Status"].Value">
-                            <input id="f-status" name="status" dir="ltr" maxlength="3" placeholder="404, 5xx" autocomplete="off" value="@f.Status" />
-                        </kc-field>
-                        <kc-field label="@L["Admin.Traffic.Country"].Value">
-                            <input id="f-country" name="country" dir="ltr" maxlength="2" placeholder="SA" autocomplete="off" value="@f.Country" />
-                        </kc-field>
-                        <kc-field label="@L["Admin.Traffic.UserId"].Value">
-                            <input id="f-user" name="user" type="number" min="1" dir="ltr" value="@f.User" />
-                        </kc-field>
-                        <kc-field label="@L["Admin.Traffic.Bots"].Value">
-                            <select id="f-bot" name="bot">
-                                <option value="" selected="@(f.Bot is not ("yes" or "no"))">@L["Admin.Traffic.Bots.any"]</option>
-                                <option value="no" selected="@(f.Bot == "no")">@L["Admin.Traffic.Bots.no"]</option>
-                                <option value="yes" selected="@(f.Bot == "yes")">@L["Admin.Traffic.Bots.yes"]</option>
-                            </select>
-                        </kc-field>
-                        <kc-field label="@L["Admin.Traffic.Method"].Value">
-                            <select id="f-method" name="method">
-                                <option value="" selected="@string.IsNullOrEmpty(f.Method)">@L["Admin.Traffic.Bots.any"]</option>
-                                @foreach (var m in new[] { "GET", "POST", "HEAD" })
-                                {
-                                    <option value="@m" selected="@(string.Equals(f.Method, m, StringComparison.OrdinalIgnoreCase))">@m</option>
-                                }
-                            </select>
-                        </kc-field>
-                        <div class="kc-span-all">
-                            <kc-check id="f-static" name="static" value="true" checked="@f.Static" label="@L["Admin.Traffic.IncludeStatic"].Value" />
-                        </div>
-                    </div>
-                </div>
-            </details>
+            <partial name="K/_Fold" model='new KFoldVm("traffic-filters", L["Admin.Traffic.MoreFilters"].Value, extraFilters > 0, moreFiltersBody(null), extraFilters > 0 ? L["Admin.Traffic.FiltersActive", extraFilters.ToString(CultureInfo.InvariantCulture)].Value : null, null, 2)' />
         </form>
+    </k-card>
 
-        <dl class="kc-stats" aria-label="@L["Admin.Traffic.Totals"]">
-            <div class="kc-stat" data-stat="requests"><dt class="kc-stat-label">@L["Admin.Traffic.Requests"]</dt><dd class="kc-stat-value">@N(t.Requests)</dd></div>
-            <div class="kc-stat" data-stat="ips"><dt class="kc-stat-label">@L["Admin.Traffic.UniqueIps"]</dt><dd class="kc-stat-value">@N(t.UniqueIps)</dd></div>
-            <div class="kc-stat" data-stat="users"><dt class="kc-stat-label">@L["Admin.Traffic.Users"]</dt><dd class="kc-stat-value">@N(t.Users)</dd></div>
-            <div class="kc-stat" data-stat="4xx"><dt class="kc-stat-label">@L["Admin.Traffic.ClientErrors"]</dt><dd class="kc-stat-value">@N(t.ClientErrors)</dd></div>
-            <div class="kc-stat" data-stat="5xx"><dt class="kc-stat-label">@L["Admin.Traffic.ServerErrors"]</dt><dd class="kc-stat-value">@N(t.ServerErrors)</dd></div>
-            <div class="kc-stat" data-stat="ms"><dt class="kc-stat-label">@L["Admin.Traffic.AvgTime"]</dt><dd class="kc-stat-value">@t.AvgMs.ToString("N0", inv) <small>ms</small></dd></div>
-        </dl>
+    <div class="k-adm-stats" role="group" aria-label="@L["Admin.Traffic.Totals"]">
+        <k-card data-stat="requests"><partial name="K/_Stat" model='new KStatVm(L["Admin.Traffic.Requests"].Value, N(t.Requests), null, 0, null)' /></k-card>
+        <k-card data-stat="ips"><partial name="K/_Stat" model='new KStatVm(L["Admin.Traffic.UniqueIps"].Value, N(t.UniqueIps), null, 0, null)' /></k-card>
+        <k-card data-stat="users"><partial name="K/_Stat" model='new KStatVm(L["Admin.Traffic.Users"].Value, N(t.Users), null, 0, null)' /></k-card>
+        <k-card data-stat="4xx"><partial name="K/_Stat" model='new KStatVm(L["Admin.Traffic.ClientErrors"].Value, N(t.ClientErrors), null, 0, null)' /></k-card>
+        <k-card data-stat="5xx"><partial name="K/_Stat" model='new KStatVm(L["Admin.Traffic.ServerErrors"].Value, N(t.ServerErrors), null, 0, null)' /></k-card>
+        <k-card data-stat="ms"><partial name="K/_Stat" model='new KStatVm(L["Admin.Traffic.AvgTime"].Value, t.AvgMs.ToString("N0", inv) + " ms", null, 0, null)' /></k-card>
+    </div>
 
-        <details class="kc-panel kc-fold" data-traffic-routes>
-            <partial name="_AdminFold" model='(L["Admin.Traffic.Routes.Title"].Value, (string?)null)' />
-            <div class="kc-fold-body kc-stack">
-                <p class="kc-small">@string.Format(CultureInfo.CurrentCulture, L["Admin.Traffic.Routes.Hint"].Value, s.RouteLatencyMinSamples, Plain(Model.Query.FromUtc), Plain(Model.Query.ToUtc))</p>
-                @if (Model.RoutesTooSlow || Model.TooSlow)
-                {
-                    <p class="kc-small" data-traffic-routes-too-slow>@L["Admin.Traffic.Routes.TooSlow"]</p>
-                }
-                else if (Model.Routes.Count == 0)
-                {
-                    <p class="kc-small" data-traffic-routes-empty>@L["Admin.Traffic.Routes.Empty"]</p>
-                }
-                else
-                {
-                    <div class="kc-table-wrap" role="region" aria-label="@L["Admin.Traffic.Routes.Title"]" tabindex="0">
-                        <table class="kc-table">
-                            <thead><tr><th scope="col">@L["Admin.Traffic.Routes.Route"]</th><th scope="col" class="kc-num">@L["Admin.Traffic.Routes.Samples"]</th><th scope="col" class="kc-num">@L["Admin.Traffic.Routes.P50"]</th><th scope="col" class="kc-num">@L["Admin.Traffic.Routes.P95"]</th><th scope="col" class="kc-num">@L["Admin.Traffic.Routes.Max"]</th></tr></thead>
-                            <tbody>
-                            @foreach (var route in Model.Routes)
-                            {
-                                <tr data-route-row>
-                                    <th scope="row" dir="ltr" data-label="@L["Admin.Traffic.Routes.Route"]">@route.Route</th>
-                                    <td class="kc-num" data-label="@L["Admin.Traffic.Routes.Samples"]">@N(route.Samples)</td>
-                                    <td class="kc-num" data-label="@L["Admin.Traffic.Routes.P50"]">@route.P50Ms.ToString(inv)</td>
-                                    <td class="kc-num" data-label="@L["Admin.Traffic.Routes.P95"]">@route.P95Ms.ToString(inv)</td>
-                                    <td class="kc-num" data-label="@L["Admin.Traffic.Routes.Max"]">@route.MaxMs.ToString(inv)</td>
-                                </tr>
-                            }
-                            </tbody>
-                        </table>
-                    </div>
-                }
-            </div>
-        </details>
+    <partial name="K/_Fold" model='new KFoldVm("traffic-routes", L["Admin.Traffic.Routes.Title"].Value, false, routesBody(null), null, null, 2)' />
 
-        <section class="traffic-chart kc-site-chart" aria-labelledby="chart-title">
-            <h3 id="chart-title" class="kc-panel-title">@L[sum.Hourly ? "Admin.Traffic.PerHour" : "Admin.Traffic.PerDay"]</h3>
-            <div class="col-chart" role="img" aria-label="@L[sum.Hourly ? "Admin.Traffic.PerHour" : "Admin.Traffic.PerDay"]">
-                <span class="col-chart-max" aria-hidden="true">@N(maxBucket)</span>
-                <ol class="col-chart-bars">
-                    @foreach (var b in sum.Series)
-                    {
-                        var pct = b.Count == 0 ? 0 : Math.Max(1.5, b.Count * 100.0 / maxBucket);
-                        <li class="col-chart-slot" tabindex="0" data-tip="@Bucket(b.StartUtc) · @N(b.Count)" aria-label="@Bucket(b.StartUtc): @N(b.Count)">
-                            <span class="col-chart-bar" style="block-size: @pct.ToString("0.##", inv)%"></span>
-                        </li>
-                    }
-                </ol>
-                @if (sum.Series.Count > 0)
-                {
-                    <div class="col-chart-axis" aria-hidden="true">
-                        <span>@Bucket(sum.Series[0].StartUtc)</span>
-                        <span>@Bucket(sum.Series[^1].StartUtc)</span>
-                    </div>
-                }
-            </div>
-            <details class="kc-panel kc-fold">
-                <partial name="_AdminFold" model='(L["Admin.Traffic.AsTable"].Value, (string?)null)' />
-                <div class="kc-fold-body">
-                    <div class="kc-table-wrap" role="region" aria-label="@L["Admin.Traffic.AsTable"]" tabindex="0">
-                        <table class="kc-table">
-                            <thead><tr><th scope="col">@L["Admin.Log.Time"] (UTC)</th><th scope="col" class="kc-num">@L["Admin.Traffic.Requests"]</th></tr></thead>
-                            <tbody>
-                            @foreach (var b in sum.Series)
-                            {
-                                <tr><th scope="row" data-label="@L["Admin.Log.Time"] (UTC)">@Bucket(b.StartUtc)</th><td class="kc-num" data-label="@L["Admin.Traffic.Requests"]">@N(b.Count)</td></tr>
-                            }
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </details>
-        </section>
+    <k-card>
+        <partial name="K/_ChartFrame" model='new KChartFrameVm("traffic-chart", seriesTitle, chartBody(null), null, chartTable(null))' />
+    </k-card>
 
-        <div class="rank-grid">
-            @foreach (var top in tops)
-            {
-                // Closed by default: its rows are not queried until the list is opened (?open=<kind>).
-                var isOpen = sum.Tops.ContainsKey(top.Kind);
-                IReadOnlyList<TrafficTop> rowsOfTop = sum.Tops.TryGetValue(top.Kind, out var loaded) ? loaded : Array.Empty<TrafficTop>();
-                var max = Math.Max(1, rowsOfTop.Count == 0 ? 1 : rowsOfTop.Max(r => r.Count));
-                var lazyHref = AdminTrafficController.Url(
-                    f,
-                    ("open", AdminTrafficController.OpenParam(new HashSet<TrafficTopKind>(openLists) { top.Kind })),
-                    ("page", null)
-                );
-                <details class="kc-panel kc-fold" open="@isOpen" data-traffic-list="@top.Kind.ToString().ToLowerInvariant()">
-                    <partial name="_AdminFold" model='(L[top.Title].Value, isOpen ? N(rowsOfTop.Count) : (string?)null)' />
-                    <div class="kc-fold-body">
-                        @if (!isOpen)
-                        {
-                            <p class="kc-small">@L["Admin.Traffic.LoadListHint"]</p>
-                            <div class="kc-actions"><a kc-button="secondary" kc-size="sm" href="@lazyHref">@L["Admin.Traffic.LoadList"]</a></div>
-                        }
-                        else if (rowsOfTop.Count == 0)
-                        {
-                            <p class="kc-small">@L["Admin.Traffic.None"]</p>
-                        }
-                        else
-                        {
-                            <ol class="rank-rows">
-                                @foreach (var r in rowsOfTop)
-                                {
-                                    var label = top.Label(r.Name);
-                                    <li class="rank-row">
-                                        <span class="rank-name" dir="auto" title="@r.Name">
-                                            @if (top.FilterKey is { } key)
-                                            {
-                                                <a href="@AdminTrafficController.Url(f, (key, r.Name), ("page", null))">@label</a>
-                                            }
-                                            else
-                                            {
-                                                @label
-                                            }
-                                        </span>
-                                        <span class="rank-figure">@N(r.Count)</span>
-                                        <span class="rank-track" aria-hidden="true"><span class="rank-bar" style="inline-size: @((r.Count * 100.0 / max).ToString("0.##", inv))%"></span></span>
-                                    </li>
-                                }
-                            </ol>
-                        }
-                    </div>
-                </details>
-            }
-        </div>
-
-        @if (!Model.TooSlow)
+    <div class="k-adm-ranks">
+        @foreach (var top in tops)
         {
-            <p class="kc-small" data-traffic-asof>@string.Format(CultureInfo.CurrentCulture, L["Admin.Traffic.AsOf"].Value, sum.AsOfUtc.ToString("yyyy-MM-dd HH:mm:ss", inv))</p>
+            // Closed by default: its rows are not queried until the list is opened (?open=<kind>).
+            var isOpen = sum.Tops.ContainsKey(top.Kind);
+            IReadOnlyList<TrafficTop> rowsOfTop = sum.Tops.TryGetValue(top.Kind, out var loaded) ? loaded : Array.Empty<TrafficTop>();
+            var max = Math.Max(1, rowsOfTop.Count == 0 ? 1 : rowsOfTop.Max(r => r.Count));
+            var lazyHref = AdminTrafficController.Url(
+                f,
+                ("open", AdminTrafficController.OpenParam(new HashSet<TrafficTopKind>(openLists) { top.Kind })),
+                ("page", null)
+            );
+            Func<object?, IHtmlContent> listBody =
+                @<div>
+                    @if (!isOpen)
+                    {
+                        <p class="k-adm-small">@L["Admin.Traffic.LoadListHint"]</p>
+                        <div class="k-adm-actions"><k-button kind="glass" size="sm" href="@lazyHref">@L["Admin.Traffic.LoadList"]</k-button></div>
+                    }
+                    else if (rowsOfTop.Count == 0)
+                    {
+                        <p class="k-adm-small">@L["Admin.Traffic.None"]</p>
+                    }
+                    else
+                    {
+                        <ol class="k-adm-rank">
+                            @foreach (var r in rowsOfTop)
+                            {
+                                var label = top.Label(r.Name);
+                                <li class="k-adm-rank-row">
+                                    <span class="k-adm-rank-name" dir="auto" title="@r.Name">
+                                        @if (top.FilterKey is { } key)
+                                        {
+                                            <a href="@AdminTrafficController.Url(f, (key, r.Name), ("page", null))">@label</a>
+                                        }
+                                        else
+                                        {
+                                            @label
+                                        }
+                                    </span>
+                                    <span class="k-adm-rank-figure">@N(r.Count)</span>
+                                    <span class="k-adm-rank-track" aria-hidden="true"><span style="inline-size: @((r.Count * 100.0 / max).ToString("0.##", inv))%"></span></span>
+                                </li>
+                            }
+                        </ol>
+                    }
+                </div>;
+            <partial name="K/_Fold" model='new KFoldVm("traffic-list-" + top.Kind.ToString().ToLowerInvariant(), L[top.Title].Value, isOpen, listBody(null), isOpen ? N(rowsOfTop.Count) : null, null, 2)' />
         }
-    </section>
+    </div>
 
-    <section class="kc-panel kc-stack" aria-labelledby="traffic-requests">
-        <header class="kc-panel-head">
-            <h2 class="kc-panel-title" id="traffic-requests">@L["Admin.Traffic.Requests"]</h2>
-        </header>
-        <p class="kc-small" data-traffic-total="@Model.Rows.Total">@string.Format(CultureInfo.CurrentCulture, L["Admin.Log.Total"].Value, N(Model.Rows.Total))</p>
+    @if (!Model.TooSlow)
+    {
+        <p class="k-adm-small" data-traffic-asof>@string.Format(CultureInfo.CurrentCulture, L["Admin.Traffic.AsOf"].Value, sum.AsOfUtc.ToString("yyyy-MM-dd HH:mm:ss", inv))</p>
+    }
+
+    <k-card role="region" aria-labelledby="traffic-requests">
+        <div class="k-adm-card-head"><h2 class="k-adm-card-title" id="traffic-requests">@L["Admin.Traffic.Requests"]</h2></div>
+        <p class="k-adm-small" data-traffic-total="@Model.Rows.Total">@string.Format(CultureInfo.CurrentCulture, L["Admin.Log.Total"].Value, N(Model.Rows.Total))</p>
 
         @if (Model.Rows.Items.Count == 0)
         {
             <div data-traffic-empty>
-                <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["Admin.Traffic.None"].Value) { Icon = EmptyIcon.Search }' />
+                <partial name="K/_Empty" model='new KEmptyVm(L["Admin.Traffic.None"].Value, null, null, null)' />
             </div>
-            <partial name="_Pager" model="@pagerVm" />
+            <partial name="K/_Pager" model="@pagerVm" />
         }
         else
         {
-            <partial name="_Pager" model="@pagerVm" />
-            <div class="kc-table-wrap" role="region" aria-labelledby="traffic-requests" tabindex="0">
-                <table class="kc-table kc-site-requests">
-                    <thead>
-                    <tr>
-                        <th scope="col">@L["Admin.Log.Time"]</th>
-                        <th scope="col">@L["Admin.Traffic.Request"]</th>
-                        <th scope="col">@L["Admin.Traffic.Status"]</th>
-                        <th scope="col">@L["Admin.Log.Ip"]</th>
-                        <th scope="col">@L["Admin.Traffic.Client"]</th>
-                        <th scope="col">@L["Admin.Traffic.Visitor"]</th>
+            <partial name="K/_Pager" model="@pagerVm" />
+            <k-table caption="@L["Admin.Traffic.Requests"].Value">
+                <thead>
+                <tr>
+                    <th>@L["Admin.Log.Time"]</th>
+                    <th>@L["Admin.Traffic.Request"]</th>
+                    <th>@L["Admin.Traffic.Status"]</th>
+                    <th>@L["Admin.Log.Ip"]</th>
+                    <th>@L["Admin.Traffic.Client"]</th>
+                    <th>@L["Admin.Traffic.Visitor"]</th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var r in Model.Rows.Items)
+                {
+                    <tr data-traffic-row data-request-path="@r.Path">
+                        <td class="k-adm-mute">
+                            <time datetime="@Iso(r.Utc)" data-local="both">@Plain(r.Utc)</time>
+                            <span class="k-adm-sub">@r.DurationMs.ToString(inv) ms</span>
+                            @if (r.TraceId is { } trace)
+                            {
+                                <a class="k-adm-sub" href="/admin/trace/@trace" dir="ltr"><code>@trace[..8]</code></a>
+                            }
+                        </td>
+                        <td dir="ltr" class="k-adm-code">
+                            <span class="k-adm-mute">@r.Method</span> @r.Path<span class="k-adm-mute">@r.Query</span>
+                            @if (r.Referer is not null)
+                            {
+                                <span class="k-adm-sub">← @r.Referer</span>
+                            }
+                        </td>
+                        <td><span class="k-badge @StatusChip(r.Status)">@r.Status</span></td>
+                        <td dir="ltr">
+                            @if (r.Ip is not null)
+                            {
+                                <a href="@AdminTrafficController.Url(f, ("ip", r.Ip), ("page", null))" data-filter-ip>@r.Ip</a>
+                                <a class="k-adm-sub" href="/admin/blocking?ip=@Uri.EscapeDataString(r.Ip)" data-block-ip>@L["Admin.Traffic.BlockIp"]</a>
+                            }
+                            @{
+                                var place = string.Join(", ", new[] { r.City, r.Region, r.Country is null ? null : CountryName(r.Country) }.Where(x => !string.IsNullOrEmpty(x)));
+                            }
+                            @if (place.Length > 0)
+                            {
+                                <span class="k-adm-sub" dir="auto">@place</span>
+                            }
+                        </td>
+                        <td>
+                            <span>@(L[$"Admin.Traffic.Device.{r.Device}"].ResourceNotFound ? r.Device : L[$"Admin.Traffic.Device.{r.Device}"].Value)</span>
+                            <span class="k-adm-sub">@string.Join(" · ", new[] { r.Os, r.Browser }.Where(x => x is not null))</span>
+                            @if (r.UserAgent is not null)
+                            {
+                                <details class="k-adm-trace"><summary>@L["Admin.Traffic.UserAgent"]</summary><span dir="ltr">@r.UserAgent</span></details>
+                            }
+                        </td>
+                        <td>
+                            @if (r.UserId is { } uid)
+                            {
+                                <a href="/admin/users?q=@uid.ToString(inv)">#@uid.ToString(inv)</a>
+                                <a class="k-adm-sub" href="@AdminTrafficController.Url(f, ("user", uid.ToString(inv)), ("page", null))">@L["Admin.Traffic.TheirRequests"]</a>
+                            }
+                            else if (r.IsOwner)
+                            {
+                                <span>@L["Admin.Traffic.Owner"]</span>
+                            }
+                            else
+                            {
+                                <span class="k-adm-mute">@L["Admin.Traffic.Guest"]</span>
+                            }
+                            @if (r.IsBot)
+                            {
+                                <span class="k-badge">@L["Admin.Traffic.Device.bot"]</span>
+                            }
+                        </td>
                     </tr>
-                    </thead>
-                    <tbody>
-                    @foreach (var r in Model.Rows.Items)
-                    {
-                        <tr data-traffic-row data-request-path="@r.Path">
-                            <td class="kc-mute" data-label="@L["Admin.Log.Time"]">
-                                <time datetime="@Iso(r.Utc)" data-local="both">@Plain(r.Utc)</time>
-                                <span class="kc-small kc-site-sub">@r.DurationMs.ToString(inv) ms</span>
-                                @if (r.TraceId is { } trace)
-                                {
-                                    <a class="kc-small kc-site-sub" href="/admin/trace/@trace" dir="ltr"><code>@trace[..8]</code></a>
-                                }
-                            </td>
-                            <td dir="ltr" class="kc-site-path" data-label="@L["Admin.Traffic.Request"]">
-                                <span class="kc-mute">@r.Method</span> @r.Path<span class="kc-mute">@r.Query</span>
-                                @if (r.Referer is not null)
-                                {
-                                    <span class="kc-small kc-site-sub kc-mute">← @r.Referer</span>
-                                }
-                            </td>
-                            <td data-label="@L["Admin.Traffic.Status"]"><span class="kc-chip @StatusChip(r.Status)">@r.Status</span></td>
-                            <td dir="ltr" data-label="@L["Admin.Log.Ip"]">
-                                @if (r.Ip is not null)
-                                {
-                                    <a href="@AdminTrafficController.Url(f, ("ip", r.Ip), ("page", null))" data-filter-ip>@r.Ip</a>
-                                    <a class="kc-small kc-site-sub" href="/admin/blocking?ip=@Uri.EscapeDataString(r.Ip)" data-block-ip>@L["Admin.Traffic.BlockIp"]</a>
-                                }
-                                @{
-                                    var place = string.Join(", ", new[] { r.City, r.Region, r.Country is null ? null : CountryName(r.Country) }.Where(x => !string.IsNullOrEmpty(x)));
-                                }
-                                @if (place.Length > 0)
-                                {
-                                    <span class="kc-small kc-site-sub kc-mute" dir="auto">@place</span>
-                                }
-                            </td>
-                            <td data-label="@L["Admin.Traffic.Client"]">
-                                <span>@(L[$"Admin.Traffic.Device.{r.Device}"].ResourceNotFound ? r.Device : L[$"Admin.Traffic.Device.{r.Device}"].Value)</span>
-                                <span class="kc-small kc-site-sub kc-mute">@string.Join(" · ", new[] { r.Os, r.Browser }.Where(x => x is not null))</span>
-                                @if (r.UserAgent is not null)
-                                {
-                                    <details class="kc-site-ua"><summary>@L["Admin.Traffic.UserAgent"]</summary><span dir="ltr">@r.UserAgent</span></details>
-                                }
-                            </td>
-                            <td data-label="@L["Admin.Traffic.Visitor"]">
-                                @if (r.UserId is { } uid)
-                                {
-                                    <a href="/admin/users?q=@uid.ToString(inv)">#@uid.ToString(inv)</a>
-                                    <a class="kc-small kc-site-sub" href="@AdminTrafficController.Url(f, ("user", uid.ToString(inv)), ("page", null))">@L["Admin.Traffic.TheirRequests"]</a>
-                                }
-                                else if (r.IsOwner)
-                                {
-                                    <span>@L["Admin.Traffic.Owner"]</span>
-                                }
-                                else
-                                {
-                                    <span class="kc-mute">@L["Admin.Traffic.Guest"]</span>
-                                }
-                                @if (r.IsBot)
-                                {
-                                    <span class="kc-chip kc-chip--mute">@L["Admin.Traffic.Device.bot"]</span>
-                                }
-                            </td>
-                        </tr>
-                    }
-                    </tbody>
-                </table>
-            </div>
-            <partial name="_Pager" model="@pagerVm" />
+                }
+                </tbody>
+            </k-table>
+            <partial name="K/_Pager" model="@pagerVm" />
         }
-    </section>
+    </k-card>
 
-    <section class="kc-panel kc-stack" aria-labelledby="traffic-settings">
-        <header class="kc-panel-head">
-            <h2 class="kc-panel-title" id="traffic-settings">@L["Admin.Traffic.Settings"]</h2>
-        </header>
-        <form method="post" action="/admin/traffic/settings" class="kc-form" data-traffic-settings>
+    <k-card role="region" aria-labelledby="traffic-settings">
+        <div class="k-adm-card-head"><h2 class="k-adm-card-title" id="traffic-settings">@L["Admin.Traffic.Settings"]</h2></div>
+        <form method="post" action="/admin/traffic/settings" class="k-adm-form" data-traffic-settings>
             @Html.AntiForgeryToken()
-            <div class="kc-choices">
-                <kc-check kind="switch" id="s-enabled" name="enabled" value="true" checked="@s.RequestLogEnabled" label="@L["Admin.Traffic.Set.Enabled"].Value" />
-                <kc-check kind="switch" id="s-static" name="staticFiles" value="true" checked="@s.RequestLogStaticFiles" label="@L["Admin.Traffic.Set.Static"].Value" />
-                <kc-check kind="switch" id="s-bots" name="bots" value="true" checked="@s.RequestLogBots" label="@L["Admin.Traffic.Set.Bots"].Value" />
-                <kc-check kind="switch" id="s-owner" name="owner" value="true" checked="@s.RequestLogOwner" label="@L["Admin.Traffic.Set.Owner"].Value" />
-                <kc-check kind="switch" id="s-query" name="queryStrings" value="true" checked="@s.RequestLogQueryStrings" label="@L["Admin.Traffic.Set.Query"].Value" />
+            <div class="k-adm-choices">
+                <k-check type="switch" id="s-enabled" name="enabled" value="true" checked="@s.RequestLogEnabled" label="@L["Admin.Traffic.Set.Enabled"].Value" />
+                <k-check type="switch" id="s-static" name="staticFiles" value="true" checked="@s.RequestLogStaticFiles" label="@L["Admin.Traffic.Set.Static"].Value" />
+                <k-check type="switch" id="s-bots" name="bots" value="true" checked="@s.RequestLogBots" label="@L["Admin.Traffic.Set.Bots"].Value" />
+                <k-check type="switch" id="s-owner" name="owner" value="true" checked="@s.RequestLogOwner" label="@L["Admin.Traffic.Set.Owner"].Value" />
+                <k-check type="switch" id="s-query" name="queryStrings" value="true" checked="@s.RequestLogQueryStrings" label="@L["Admin.Traffic.Set.Query"].Value" />
             </div>
-            <kc-field label="@L["Admin.Log.RetentionDays"].Value" hint="@L["Admin.Log.RetentionHelp"].Value">
-                <input id="s-retention" name="retentionDays" type="number" min="0" max="@AdminTrafficController.MaxRetentionDays" required value="@s.RequestLogRetentionDays" />
-            </kc-field>
-            <kc-field label="@L["Admin.Traffic.Set.RouteRows"].Value">
-                <input id="s-route-rows" name="routeLatencyRows" type="number" min="@SiteSettings.MinRouteLatencyRows" max="@SiteSettings.MaxRouteLatencyRows" required value="@s.RouteLatencyRows" />
-            </kc-field>
-            <kc-field label="@L["Admin.Traffic.Set.RouteMinSamples"].Value">
-                <input id="s-route-min" name="routeLatencyMinSamples" type="number" min="@SiteSettings.MinRouteLatencyMinSamples" max="@SiteSettings.MaxRouteLatencyMinSamples" required value="@s.RouteLatencyMinSamples" />
-            </kc-field>
-            <p class="kc-small kc-form-wide">@L["Admin.Traffic.LocationHelp"]</p>
-            <div class="kc-form-actions">
-                <button type="submit" kc-button="primary">@L["Admin.Settings.Save"]</button>
+            <div class="k-adm-grid">
+                <k-field label="@L["Admin.Log.RetentionDays"].Value" hint="@L["Admin.Log.RetentionHelp"].Value">
+                    <input id="s-retention" name="retentionDays" type="number" min="0" max="@AdminTrafficController.MaxRetentionDays" required value="@s.RequestLogRetentionDays" />
+                </k-field>
+                <k-field label="@L["Admin.Traffic.Set.RouteRows"].Value">
+                    <input id="s-route-rows" name="routeLatencyRows" type="number" min="@SiteSettings.MinRouteLatencyRows" max="@SiteSettings.MaxRouteLatencyRows" required value="@s.RouteLatencyRows" />
+                </k-field>
+                <k-field label="@L["Admin.Traffic.Set.RouteMinSamples"].Value">
+                    <input id="s-route-min" name="routeLatencyMinSamples" type="number" min="@SiteSettings.MinRouteLatencyMinSamples" max="@SiteSettings.MaxRouteLatencyMinSamples" required value="@s.RouteLatencyMinSamples" />
+                </k-field>
+            </div>
+            <p class="k-adm-small">@L["Admin.Traffic.LocationHelp"]</p>
+            <div class="k-adm-actionbar">
+                <k-button type="submit">@L["Admin.Settings.Save"]</k-button>
             </div>
         </form>
-    </section>
-</div>
+    </k-card>
 </div>

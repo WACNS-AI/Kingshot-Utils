@@ -127,15 +127,17 @@ public sealed class EveryRouteTests(EveryRouteSite env) : IClassFixture<EveryRou
         // The canonical address is the page's own path on this host with its query sorted (the samples carry no tracking tags).
         var expected = "http://localhost" + SortedQuery(RouteCatalog.UrlFor(sample, env.Site));
         var canonical = Regex.Matches(html, @"<link rel=""canonical"" href=""([^""]*)""/>").Select(m => System.Net.WebUtility.HtmlDecode(m.Groups[1].Value)).ToList();
-        Assert.True(
-            canonical.Count == 1 && canonical[0] == expected,
+        // Every owner page, the owner sign-in and the style guide are drawn in the admin shell (_AdminLayout), which carries no canonical link.
+        if (!template.StartsWith("admin", StringComparison.Ordinal))
+            Assert.True(
+                canonical.Count == 1 && canonical[0] == expected,
             $"{where}: canonical {string.Join(", ", canonical)}, expected one {expected}"
         );
         // Every page outside the owner's admin shell opens with the page header, which holds its h1.
         if (!InAdminShell(template))
             Assert.True(
-                Regex.IsMatch(html, @"<header class=""kc-page-head[^""]*"">(?:(?!</header>).)*<h1 class=""kc-page-title""", RegexOptions.Singleline),
-                $"{where}: the h1 is not in the page header (Kc/_PageHeader)"
+                Regex.IsMatch(html, @"<header class=""(?:kc-page-head|k-page-header)[^""]*"">(?:(?!</header>).)*<h1 class=""(?:kc-page-title|k-page-title)""", RegexOptions.Singleline),
+                $"{where}: the h1 is not in the page header (Kc/_PageHeader or K/_PageHeader)"
             );
         var dir = culture == "ar" ? "rtl" : "ltr";
         var tag = Regex.Match(html, @"<html[^>]*>").Value;

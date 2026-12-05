@@ -74,6 +74,8 @@ Kingshot_Utils.Features.AdminSite.JobControl
     Scoped Kingshot_Utils.Features.AdminSite.JobControl
 Kingshot_Utils.Features.Advisor.AdvisorAccountStore
     Singleton Kingshot_Utils.Features.Advisor.AdvisorAccountStore
+Kingshot_Utils.Features.AllianceAccents.AllianceAccentStore
+    Singleton Kingshot_Utils.Features.AllianceAccents.AllianceAccentStore
 Kingshot_Utils.Features.Alliances.AllianceService
     Scoped Kingshot_Utils.Features.Alliances.AllianceService
 Kingshot_Utils.Features.BearHunt.BearHuntService
@@ -164,14 +166,36 @@ Kingshot_Utils.Features.Kvk.KvkMatchupIndex
     Singleton Kingshot_Utils.Features.Kvk.KvkMatchupIndex
 Kingshot_Utils.Features.Kvk.KvkService
     Scoped Kingshot_Utils.Features.Kvk.KvkService
+Kingshot_Utils.Features.Mood.IMoodSources
+    Singleton Kingshot_Utils.Features.Mood.StoredMoodSources
+Kingshot_Utils.Features.Mood.SiteMood
+    Singleton Kingshot_Utils.Features.Mood.SiteMood
 Kingshot_Utils.Features.Plans.PlanService
     Singleton Kingshot_Utils.Features.Plans.PlanService
 Kingshot_Utils.Features.Players.PlayerService
     Scoped Kingshot_Utils.Features.Players.PlayerService
 Kingshot_Utils.Features.Scout.ScoutHubBuilder
     Scoped Kingshot_Utils.Features.Scout.ScoutHubBuilder
+Kingshot_Utils.Features.Search.SiteSearch
+    Scoped Kingshot_Utils.Features.Search.SiteSearch
+Kingshot_Utils.Features.ShareCards.IShareCardGate
+    Singleton Kingshot_Utils.Features.ShareCards.AnonymousShareCardGate
+Kingshot_Utils.Features.ShareCards.IShareCardPainter
+    Singleton factory
+Kingshot_Utils.Features.ShareCards.IShareCardSource
+    Singleton Kingshot_Utils.Features.ShareCards.SearchShareCardSource
+Kingshot_Utils.Features.ShareCards.ShareCardCache
+    Singleton factory
+Kingshot_Utils.Features.ShareCards.ShareCardProducer
+    Singleton Kingshot_Utils.Features.ShareCards.ShareCardProducer
+Kingshot_Utils.Features.ShareCards.ShareCardRenderer
+    Singleton factory
 Kingshot_Utils.Features.SitePages.PlayerRemovals
     Singleton Kingshot_Utils.Features.SitePages.PlayerRemovals
+Kingshot_Utils.Features.Theming.IThemeResolver
+    Singleton Kingshot_Utils.Features.Theming.ThemeResolver
+Kingshot_Utils.Features.Theming.IUserPreferenceStore
+    Singleton Kingshot_Utils.Features.Theming.UserPreferenceStore
 Kingshot_Utils.Jobs.IJobLeadership
     Singleton Kingshot_Utils.Jobs.MySqlJobLeadership
 Kingshot_Utils.Jobs.JobStatus

@@ -62,7 +62,8 @@ public class SearchPagesTests
 
         var html = await GetAsync(f, "/players/search?q=Zedd");
 
-        Assert.Contains("class=\"sc-row\"", html);
+        Assert.Contains("class=\"k-row\"", html);
+        Assert.Contains("data-vt=\"player-55555551\"", html);
         Assert.Contains("href=\"/players/55555551\"", html);
         Assert.False(Regex.IsMatch(html, "<a[^>]*>(?:(?!</a>).)*<a ", RegexOptions.Singleline), "links must not nest");
     }
@@ -75,8 +76,27 @@ public class SearchPagesTests
 
         var html = await GetAsync(f, "/players/search?q=Zedd");
 
-        Assert.Contains("kc-pager", html);
+        Assert.Contains("k-pager", html);
         Assert.Matches("href=\"/players/search\\?q=Zedd(&amp;|&)page=2\"", html);
+    }
+
+    [Fact]
+    public async Task Search_hit_keeps_the_copy_button_and_the_kingdom_and_alliance_links_outside_the_row_link()
+    {
+        using var f = new SiteFactory();
+        await Save(f, "alliance:1241:NAM", Fixture("alliance_full.json"));
+
+        var html = await GetAsync(f, "/players/search?q=Scorpio");
+
+        var hit = html[html.IndexOf("data-search-player=\"182042648\"", StringComparison.Ordinal)..];
+        hit = hit[..hit.IndexOf("</li>", StringComparison.Ordinal)];
+        var row = hit[hit.IndexOf("<a class=\"k-row\"", StringComparison.Ordinal)..];
+        row = row[..row.IndexOf("</a>", StringComparison.Ordinal)];
+        Assert.DoesNotContain("<a ", row[3..]); // no link inside the row link
+        Assert.Contains("data-copy=\"182042648\"", hit);
+        Assert.Matches("<a [^>]*href=\"/kingdoms/\\d+\"", hit);
+        Assert.Matches("<a [^>]*href=\"/alliances/\\d+/NAM\"", hit);
+        Assert.Matches("k-row__trailing[^>]*><span class=\"k-sr\"[^>]*>Power ", hit);
     }
 
     [Fact]
@@ -88,7 +108,7 @@ public class SearchPagesTests
         var html = await GetAsync(f, "/players/search?q=Scorpio");
 
         Assert.Contains("data-search-player=\"182042648\"", html);
-        Assert.DoesNotContain("kc-pager", html);
+        Assert.DoesNotContain("k-pager", html);
     }
 
     [Fact]
@@ -110,7 +130,7 @@ public class SearchPagesTests
 
         var html = await GetAsync(f, "/alliances/search?q=NewAge");
 
-        Assert.Contains("class=\"sc-row\"", html);
+        Assert.Contains("<a class=\"k-row\" href=\"/alliances/1241/NAM\"", html);
         Assert.Contains("data-search-alliance=\"1241:NAM\"", html);
         Assert.Contains("href=\"/players/search?q=NewAge\"", html);
     }
@@ -123,12 +143,12 @@ public class SearchPagesTests
 
         var players = await GetAsync(f, "/players/search?q=Scorpio", "ar");
         Assert.Contains("dir=\"rtl\"", players);
-        Assert.Matches("<a href=\"/alliances/1241/NAM\" dir=\"ltr\">\\[NAM\\]</a>", players);
+        Assert.Matches("<span class=\"k-row__meta\" dir=\"auto\">[^<]*<bdi dir=\"ltr\">\\[NAM\\]</bdi>", players);
 
         var alliances = await GetAsync(f, "/alliances/search?q=NewAge", "ar");
         Assert.Contains("dir=\"rtl\"", alliances);
-        Assert.Matches("<span dir=\"ltr\">\\[NAM\\]</span>", alliances);
-        Assert.Matches("<a class=\"sc-row-name\" href=\"/alliances/1241/NAM\"", alliances);
+        Assert.Matches("<a class=\"k-row\" href=\"/alliances/1241/NAM\"", alliances);
+        Assert.Contains("[NAM]", alliances);
     }
 
     [Fact]

@@ -4,7 +4,7 @@ namespace Kingshot_Utils.Tests.Js;
 
 /// <summary>
 /// The top navigation tabs and the account button are native popovers: the browser closes them on Escape and an outside
-/// click. core.js places a menu under its button where CSS anchor positioning is missing (both directions, kept on screen)
+/// click. k/core.js places a menu under its button (both directions, kept on screen)
 /// and closes it when Tab moves the focus out of it.
 /// </summary>
 public class CoreMenuTests
@@ -19,7 +19,7 @@ public class CoreMenuTests
     }
 
     [NodeFact]
-    public void Popover_menus_are_placed_without_anchoring_and_close_when_tab_leaves_in_a_stub_dom()
+    public void Popover_menus_are_placed_by_script_and_close_when_tab_leaves_in_a_stub_dom()
     {
         var node = NodeRuntime.Require();
         var harness = Path.Combine(RepoRoot(), "Kingshot-Utils.Tests", "Js", "menu-harness.js");

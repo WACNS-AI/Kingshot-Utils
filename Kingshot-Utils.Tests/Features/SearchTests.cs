@@ -139,7 +139,7 @@ public class SearchTests
         var players = await (await client.GetAsync("/players/search?q=Scorpio")).Content.ReadAsStringAsync();
         Assert.Contains("data-search-player=\"182042648\"", players);
         Assert.Contains("href=\"/players/182042648\"", players);
-        Assert.Contains("href=\"/alliances/1241/NAM\"", players);
+        Assert.Contains("[NAM]", players); // the player's alliance tag, set in its own left-to-right span
 
         var alliances = await (await client.GetAsync("/alliances/search?q=NewAge")).Content.ReadAsStringAsync();
         Assert.Contains("data-search-alliance=\"1241:NAM\"", alliances);
@@ -204,6 +204,10 @@ public class SearchTests
         var html = await (await f.CreateClient().GetAsync("/players/search?q=Compacto")).Content.ReadAsStringAsync();
 
         Assert.Contains("1.23B", html);
-        Assert.Contains("title=\"1,234,567,890\"", html);
+        // The v2 row shows the compact figure, left to right, after a screen-reader-only "Power" label.
+        Assert.Matches(
+            "<span class=\"k-row__trailing k-num\" dir=\"ltr\"><span class=\"k-sr\" dir=\"auto\">[^<]+</span>1.23B</span>",
+            html
+        );
     }
 }

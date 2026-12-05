@@ -45,6 +45,32 @@ public class ScoutProfileTests
     }
 
     [Fact]
+    public async Task Profile_names_its_share_image_and_the_pass_hero_parts_for_the_transition()
+    {
+        using var f = FactoryWith(FullFake());
+
+        var (status, html) = await GetAsync(f, Profile);
+
+        Assert.Equal(HttpStatusCode.OK, status);
+        Assert.Matches("og:image\" content=\"[^\"]*/og/player/183828662[.]png", html);
+        Assert.Contains("view-transition-name:k-hero-player-183828662-a", html);
+        Assert.Contains("view-transition-name:k-hero-player-183828662-n", html);
+    }
+
+    [Fact]
+    public async Task Profile_names_the_kingdom_ranks_once_and_wraps_the_footer_brand_in_bdi()
+    {
+        using var f = FactoryWith(FullFake());
+
+        var (_, html) = await GetAsync(f, Profile);
+
+        // The ranks card's caption is its title; the section carries no second visible heading.
+        Assert.Equal(1, Regex.Matches(html, @">\s*Kingdom ranks\s*<").Count);
+        Assert.DoesNotContain("id=\"ranks-title\"", html);
+        Assert.Contains("<bdi>Century Games</bdi>", html);
+    }
+
+    [Fact]
     public async Task Profile_hero_shows_headline_stats_and_keeps_hooks()
     {
         using var f = FactoryWith(FullFake());
@@ -52,12 +78,12 @@ public class ScoutProfileTests
         var (status, html) = await GetAsync(f, Profile);
 
         Assert.Equal(HttpStatusCode.OK, status);
-        Assert.Contains("kc-hero", html);
+        Assert.Contains("k-player-hero", html);
         Assert.Contains("data-stat=\"power\"", html);
         Assert.Contains("data-stat=\"kills\"", html);
         Assert.Contains("data-stat=\"town-center\"", html);
         Assert.Contains("data-stat=\"vip\"", html);
-        Assert.Contains("<dl class=\"kc-stats", html);
+        Assert.Contains("class=\"k-player-stat-grid", html);
         Assert.Contains("data-copy=\"183828662\"", html); // the id with its copy button
     }
 
@@ -68,9 +94,9 @@ public class ScoutProfileTests
 
         var (_, html) = await GetAsync(f, Profile);
 
-        Assert.Equal(HeroCount, Regex.Count(html, "<details class=\"kc-panel kc-fold sc-hero-row"));
-        Assert.DoesNotMatch("sc-hero-row[^>]*\\sopen", html);
-        Assert.DoesNotMatch("\\sopen[\\s>]", OpeningTag(html, "data-section=\"heroes\""));
+        Assert.Equal(HeroCount, Regex.Count(html, "<details class=\"k-fold k-hero-row"));
+        Assert.DoesNotMatch("k-hero-row[^>]*\\sopen", html);
+        Assert.DoesNotMatch("\\sopen[\\s>]", OpeningTag(html, "id=\"heroes\""));
         Assert.Contains("Long Fei", html); // the names stay in the HTML, inside the closed rows
     }
 
@@ -83,8 +109,8 @@ public class ScoutProfileTests
         var (_, html) = await GetAsync(f, Profile);
 
         Assert.DoesNotContain("Long Fei", html);
-        Assert.DoesNotContain("sc-hero-row", html);
-        Assert.DoesNotContain("data-section=\"heroes\"", html);
+        Assert.DoesNotContain("k-hero-row", html);
+        Assert.DoesNotContain("id=\"heroes\"", html);
     }
 
     [Fact]
@@ -139,7 +165,7 @@ public class ScoutProfileTests
 
         Assert.Equal(HttpStatusCode.OK, status);
         Assert.Equal(1, fake.PlayersBatch.Calls);
-        Assert.Contains("kc-hero", html);
+        Assert.Contains("k-compare-hero", html);
         Assert.Contains("data-stat=\"total-power\"", html);
         Assert.Contains("data-sortable", html);
         Assert.Contains("1,986,521,597", html);
@@ -158,7 +184,8 @@ public class ScoutProfileTests
 
         Assert.Equal(HttpStatusCode.Gone, status);
         Assert.Contains("data-player-removed", html);
-        Assert.Contains("kc-panel", html);
+        Assert.Contains("class=\"k-topbar\"", html);
+        Assert.Contains("k-status", html);
         Assert.Equal(0, fake.TotalCalls);
     }
 }
