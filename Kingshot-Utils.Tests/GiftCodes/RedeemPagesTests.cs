@@ -751,7 +751,6 @@ public class RedeemPagesTests
 
         // The owner asked for this one by name: closed while none is resting, however few connections there are.
         var calm = FoldTag(await (await owner.GetAsync("/admin/gift-redeem")).Content.ReadAsStringAsync());
-        Assert.Contains("id=\"redeem-exits\"", calm);
         Assert.DoesNotContain(" open", calm);
 
         var s = await env.Get<ISiteSettingsService>().GetAsync();

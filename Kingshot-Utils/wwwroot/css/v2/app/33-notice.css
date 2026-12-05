@@ -12,6 +12,10 @@
     color: var(--k-text);
   }
 
+  .k-notice--info {
+    --k-notice-tone: var(--k-info);
+  }
+
   .k-notice--warn {
     --k-notice-tone: var(--k-warn);
   }

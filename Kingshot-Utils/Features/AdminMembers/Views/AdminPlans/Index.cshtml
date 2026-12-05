@@ -1,95 +1,70 @@
+@using Kingshot_Utils.Admin
+@using Kingshot_Utils.Components
 @using Kingshot_Utils.Features.Accounts
 @using Kingshot_Utils.Features.Plans
 @using Kingshot_Utils.Features.AdminMembers
+@using Microsoft.AspNetCore.Html
 @model AdminPlansPageModel
 @{
     ViewData["Title"] = L["Admin.Plans.Title"].Value;
+    if (Model.Done is { } doneCode)
+        ViewData[AdminShellKeys.Done] = (doneCode, $"Admin.Plans.Done.{doneCode}");
     var blank = Model.NewPlan ?? new Plan(0, "", "", null, 30, 20, 0, false, true);
+
+    Func<object?, IHtmlContent> addBody =
+        @<form method="post" action="/admin/plans/add" class="k-mem-form" novalidate>
+            @Html.AntiForgeryToken()
+            <k-field label="@L["Admin.Plans.Key"].Value" hint="@L["Admin.Plans.KeyHelp"].Value">
+                <input id="plan-key-new" name="key" type="text" dir="ltr" maxlength="@PlanService.KeyMaxLength" autocomplete="off" required value="@blank.Key" />
+            </k-field>
+            <partial name="_PlanFields" model="@((blank, "new"))" />
+            <div class="k-mem-actions k-mem-wide">
+                <k-button type="submit">@L["Admin.Plans.Add"]</k-button>
+            </div>
+        </form>;
 }
 
-<div class="admin">
-<partial name="_AdminNav" model="@("plans")" />
+<div class="k-mem">
+<partial name="K/_PageHeader" model='new KPageHeaderVm(L["Admin.Plans.Title"].Value, L["Admin.Plans.Help"].Value)' />
 
-@if (Model.Done is { } done)
+@foreach (var code in Model.Errors)
 {
-    <div class="notice notice--info admin-flash" role="status" data-admin-done="@done">
-        <span class="notice-swatch" aria-hidden="true"></span>
-        <p class="notice-text">@L[$"Admin.Plans.Done.{done}"]</p>
-    </div>
+    <div data-admin-error="@code"><partial name="K/_Notice" model='new KNoticeVm("error", L[$"Admin.Plans.Error.{code}"].Value, null)' /></div>
 }
 
-<div class="admin-panes">
-    @foreach (var code in Model.Errors)
+@* ---- Each plan folds to one line: its name, key and whether it is shown. ---- *@
+<section class="k-mem-stack" aria-labelledby="plans-list">
+    <h2 class="k-mem-title" id="plans-list">@L["Admin.Plans.ListTitle"]</h2>
+    @foreach (var p in Model.Plans)
     {
-        <div class="notice notice--error admin-flash" role="alert" data-admin-error="@code">
-            <span class="notice-swatch" aria-hidden="true"></span>
-            <p class="notice-text">@L[$"Admin.Plans.Error.{code}"]</p>
+        Func<object?, IHtmlContent> planBody =
+            @<div class="k-mem-stack">
+                <form method="post" action="/admin/plans/@p.Id/save" class="k-mem-form" novalidate>
+                    @Html.AntiForgeryToken()
+                    <partial name="_PlanFields" model="@((p, p.Id.ToString()))" />
+                    <div class="k-mem-actions k-mem-wide">
+                        <k-button type="submit">@L["Admin.Plans.Save"]</k-button>
+                    </div>
+                </form>
+                @if (!p.IsDefault)
+                {
+                    <div class="k-mem-actions">
+                        <k-confirm trigger="@L["Admin.Plans.Delete"].Value" question="@L["Admin.Plans.DeleteConfirm"].Value">
+                            <form method="post" action="/admin/plans/@p.Id/delete">
+                                @Html.AntiForgeryToken()
+                                <k-button type="submit" kind="glass" class="k-danger">@L["Admin.Plans.Delete"]</k-button>
+                            </form>
+                        </k-confirm>
+                    </div>
+                }
+            </div>;
+        var hint = p.Key + (p.IsDefault ? " · " + L["Admin.Plans.Default"].Value : "") + " · " + L[p.Enabled ? "Admin.Plans.Shown" : "Admin.Plans.Hidden"].Value;
+        <div data-plan="@p.Key" data-plan-default="@(p.IsDefault ? "true" : "false")">
+            <partial name="K/_Fold" model='new KFoldVm("plan-" + p.Id, p.Name, Model.ErrorPlanId == p.Id, planBody(null), hint)' />
         </div>
     }
+</section>
 
-    @* ---- Each plan folds to one line: its name, key and whether it is shown. ---- *@
-    <section class="kc-panel" aria-labelledby="plans-list">
-        <header class="kc-panel-head">
-            <h2 class="kc-panel-title" id="plans-list">@L["Admin.Plans.ListTitle"]</h2>
-        </header>
-        <p class="kc-panel-lede">@L["Admin.Plans.Help"]</p>
-
-        <div class="kc-stack">
-            @foreach (var p in Model.Plans)
-            {
-                <details class="kc-panel kc-fold" data-plan="@p.Key" data-plan-default="@(p.IsDefault ? "true" : "false")" open="@(Model.ErrorPlanId == p.Id)">
-                    <summary class="kc-fold-head">
-                        <span class="kc-fold-title" dir="auto">@p.Name</span>
-                        <span class="kc-fold-tags">
-                            <code dir="ltr">@p.Key</code>
-                            @if (p.IsDefault)
-                            {
-                                <span class="kc-chip">@L["Admin.Plans.Default"]</span>
-                            }
-                            <span class="kc-chip @(p.Enabled ? "kc-chip--win" : "kc-chip--mute")">@L[p.Enabled ? "Admin.Plans.Shown" : "Admin.Plans.Hidden"]</span>
-                        </span>
-                        <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
-                    </summary>
-                    <div class="kc-fold-body kc-stack">
-                        <form method="post" action="/admin/plans/@p.Id/save" class="kc-form" novalidate>
-                            @Html.AntiForgeryToken()
-                            <partial name="_PlanFields" model="@((p, p.Id.ToString()))" />
-                            <div class="admin-actionbar kc-form-wide">
-                                <button type="submit" kc-button="primary">@L["Admin.Plans.Save"]</button>
-                            </div>
-                        </form>
-                        @if (!p.IsDefault)
-                        {
-                            <div class="kc-actions">
-                                <kc-confirm trigger="@L["Admin.Plans.Delete"].Value" question="@L["Admin.Plans.DeleteConfirm"].Value">
-                                    <form method="post" action="/admin/plans/@p.Id/delete">
-                                        @Html.AntiForgeryToken()
-                                        <button type="submit" kc-button="danger">@L["Admin.Plans.Delete"]</button>
-                                    </form>
-                                </kc-confirm>
-                            </div>
-                        }
-                    </div>
-                </details>
-            }
-        </div>
-    </section>
-
-    @* ---- New plan: closed until needed, open when the last try came back with errors. ---- *@
-    <details class="kc-panel kc-fold" open="@(Model.NewPlan is not null && Model.Errors.Count > 0)">
-        <partial name="Kc/_FoldHead" model='(L["Admin.Plans.AddTitle"].Value, (string?)null)' />
-        <div class="kc-fold-body">
-            <form method="post" action="/admin/plans/add" class="kc-form" novalidate>
-                @Html.AntiForgeryToken()
-                <kc-field label="@L["Admin.Plans.Key"].Value" hint="@L["Admin.Plans.KeyHelp"].Value">
-                    <input id="plan-key-new" name="key" type="text" dir="ltr" maxlength="@PlanService.KeyMaxLength" autocomplete="off" required value="@blank.Key" />
-                </kc-field>
-                <partial name="_PlanFields" model="@((blank, "new"))" />
-                <div class="admin-actionbar kc-form-wide">
-                    <button type="submit" kc-button="primary">@L["Admin.Plans.Add"]</button>
-                </div>
-            </form>
-        </div>
-    </details>
-</div>
+@* ---- New plan: closed until needed, open when the last try came back with errors. ---- *@
+<partial name="K/_Fold" model='new KFoldVm("plan-new", L["Admin.Plans.AddTitle"].Value, Model.NewPlan is not null && Model.Errors.Count > 0, addBody(null))' />
 </div>

@@ -96,7 +96,7 @@ public partial class RedeemListFilterTests
         Assert.Equal(pageSize, rows.Count);
         Assert.Equal("100000000", rows[0]);
         Assert.Contains("data-players-pager", first);
-        var older = Regex.Match(first, "rel=\"next\" href=\"(/admin/gift-redeem[?]before=[0-9]+-100000049#players)\"");
+        var older = Regex.Match(first, "<a(?=[^>]*rel=\"next\")[^>]*href=\"(/admin/gift-redeem[?]before=[0-9]+-100000049#players)\"");
         Assert.True(older.Success, "an Older link on the first page");
         Assert.DoesNotContain("data-pager-newer", first);
         Assert.Matches("<details id=\"players-list\" class=\"k-fold\">", first); // closed: no open attribute

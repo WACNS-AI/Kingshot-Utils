@@ -4227,20 +4227,6 @@ summary.kc-btn::-webkit-details-marker {
 /* The owner's members and access pages (users, claims, plans, access, providers, removals): only what is particular to them.
    The stack, lede, actions, facts, form grid, inline form and item cards are components (04-components.css). */
 
-.kc-facts-url {
-  display: block;
-  margin-block-start: var(--ks-space-1);
-  overflow-wrap: anywhere;
-}
-
-/* A fold's one-line hint beside its title: the key, the state chips. */
-.kc-fold-tags {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--ks-space-1) var(--ks-space-2);
-}
-
 /* Several kc-confirm and form buttons in a table cell stay on one row when they fit. */
 .kc-table .kc-actions {
   justify-content: flex-end;
@@ -4248,15 +4234,6 @@ summary.kc-btn::-webkit-details-marker {
 
 .kc-table .kc-actions .kc-confirm {
   text-align: start;
-}
-
-.kc-claim-shot-link {
-  justify-self: start;
-}
-
-.kc-claim-steps {
-  margin: 0;
-  padding-inline-start: var(--ks-space-5);
 }
 }
 @layer pages {
@@ -6571,10 +6548,7 @@ main[aria-busy="true"] .sc-stats::before {
 
 .signin-intro { margin-block: 0 16px; color: var(--ks-text-mute); max-inline-size: 65ch; }
 
-/* The account claim: the code to type in the game and the screenshot. */
-.acct-claim-code { font-size: var(--ks-text-xl); font-weight: 700; letter-spacing: 0.15em; /* Latin code */ font-variant-numeric: tabular-nums; }
 
-.claim-shot { max-inline-size: 100%; max-block-size: 480px; border: 1px solid var(--ks-line); border-radius: var(--ks-radius); }
 
 /* A panel that stacks its own parts: the stack's gap spaces the head, so the head brings no margin of its own */
 .kc-panel.kc-stack > .kc-panel-head {

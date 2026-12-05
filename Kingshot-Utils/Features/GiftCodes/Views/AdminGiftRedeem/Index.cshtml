@@ -612,7 +612,7 @@
                                 </tbody>
                             </k-table>
                     }
-                    <div data-players-pager><partial name="_Pager" model="Model.PlayerPager" /></div>
+                    <div data-players-pager><partial name="K/_Pager" model="Model.PlayerPager" /></div>
             </text>;
             <partial name="K/_Fold" model='new KFoldVm("players-list", L["Admin.GiftRedeem.RegisteredList"].Value, ListFolds.IsOpen(Model.Players, foldAt, pf.Any || Model.PlayerPage?.HasNewer == true), playersBody(null), string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.RegisteredHint"].Value, Num(Model.Players), Num(Model.PausedPlayers)))' />
         }

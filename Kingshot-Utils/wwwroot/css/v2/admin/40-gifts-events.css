@@ -153,7 +153,7 @@
     inline-size: 11.25rem;
     block-size: 11.25rem;
     border-radius: var(--k-radius-md);
-    background: white; /* a QR code needs a light ground in every theme */
+    background: var(--k-qr-bg);
     padding: var(--k-space-2);
   }
 
@@ -237,7 +237,7 @@
     align-items: end;
     block-size: 100%;
     min-inline-size: 0;
-    border-radius: 2px;
+    border-radius: var(--k-radius-xs);
   }
 
   .k-gx-bar:focus-visible {
@@ -248,7 +248,7 @@
   .k-gx-bar > span {
     display: block;
     inline-size: 100%;
-    border-radius: 2px 2px 0 0;
+    border-radius: var(--k-radius-xs) var(--k-radius-xs) 0 0;
     background: var(--k-series-1);
   }
 
