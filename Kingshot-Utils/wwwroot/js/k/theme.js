@@ -28,6 +28,8 @@ function init(form) {
     // was made (a second pick may have been made since).
     let confirmed = root.getAttribute("data-theme");
     let latest = 0;
+    // Saves go out one after another, so a quick second pick can never be overwritten by an earlier save that lands last.
+    let queue = Promise.resolve();
 
     form.addEventListener("change", (e) => {
         const input = e.target;
@@ -39,9 +41,12 @@ function init(form) {
         if (status) {
             status.textContent = "";
         }
-        save(form, input.value).then(
+        const value = input.value;
+        const saved = queue.then(() => save(form, value));
+        queue = saved.catch(() => {});
+        saved.then(
             () => {
-                confirmed = input.value;
+                confirmed = value;
             },
             () => {
                 if (pick !== latest) {

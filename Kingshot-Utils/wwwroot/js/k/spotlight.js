@@ -61,7 +61,8 @@ if (dialog && form && input && results && list && hint && typeof dialog.showModa
 
     async function search() {
         const text = input.value.trim();
-        if (!text || text.length < min) {
+        // A kingdom number (1 to 9 included) is searchable at any length, as the server allows; other text waits for the minimum.
+        if (!text || (text.length < min && !/^[1-9][0-9]*$/.test(text))) {
             // Below the setting nothing is asked of the server; the idle hint stays.
             reset();
             return;
