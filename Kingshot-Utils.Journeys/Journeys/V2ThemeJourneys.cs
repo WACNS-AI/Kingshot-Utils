@@ -1,12 +1,10 @@
-using System.Text.RegularExpressions;
-using Kingshot_Utils.Tests.Admin;
 using Microsoft.Playwright;
 using static Microsoft.Playwright.Assertions;
 
 namespace Kingshot_Utils.Journeys.Journeys;
 
 /// <summary>
-/// The theme studio on the owner-only style guide (the one v2 page so far): a visitor opens the sheet from the footer and picks
+/// The theme studio on the privacy page (a public page on the v2 shell): a visitor opens the sheet from the footer and picks
 /// Day, the page changes at once and is still Day after a reload; then a signed-in visitor picks Jade, loses every cookie of the
 /// browser, signs in again and still sees Jade, because the choice is kept on the account. Run at the phone and desktop widths in
 /// English and Arabic.
@@ -14,15 +12,6 @@ namespace Kingshot_Utils.Journeys.Journeys;
 [Collection(JourneyCollection.Name)]
 public sealed class V2ThemeJourneys(JourneySite site, Browser browser)
 {
-    private static async Task OwnerSignInAsync(JourneyPage journey)
-    {
-        var page = journey.Page;
-        await journey.GotoAsync("/admin/login");
-        await journey.PasswordField.FillAsync(AdminSession.OwnerPassword);
-        await page.GetByRole(AriaRole.Button, new() { Name = journey.Pick("Sign in", "تسجيل الدخول"), Exact = true }).ClickAsync();
-        await Expect(page).ToHaveURLAsync(new Regex("/admin$"));
-    }
-
     /// <summary>Opens the sheet from the footer entry, picks the tile of <paramref name="theme"/> and waits for the save.</summary>
     private static async Task PickAsync(JourneyPage journey, string theme)
     {
@@ -56,8 +45,7 @@ public sealed class V2ThemeJourneys(JourneySite site, Browser browser)
                 var accountTouched = false;
                 try
                 {
-                    await OwnerSignInAsync(journey);
-                    await journey.GotoAsync("/admin/style");
+                    await journey.GotoAsync("/privacy");
 
                     // A visitor picks Day: it applies at once and survives a reload.
                     await PickAsync(journey, "day");
@@ -68,7 +56,7 @@ public sealed class V2ThemeJourneys(JourneySite site, Browser browser)
                     // A signed-in visitor picks Jade: the account keeps it, so a fresh browser that signs in again gets it back.
                     await SignInJourney.SignInAsSeededUserAsync(journey);
                     accountTouched = true;
-                    await journey.GotoAsync("/admin/style");
+                    await journey.GotoAsync("/privacy");
                     // The seeded account keeps its choice between runs, so step away from Jade first: picking the theme that is
                     // already ticked changes nothing.
                     await PickAsync(journey, "ember");
@@ -77,11 +65,10 @@ public sealed class V2ThemeJourneys(JourneySite site, Browser browser)
                     await page.Context.AddCookiesAsync([
                         new Cookie { Name = ".AspNetCore.Culture", Value = language == "ar" ? "c%3Dar%7Cuic%3Dar" : "c%3Den%7Cuic%3Den", Url = journey.BaseUrl },
                     ]);
-                    await OwnerSignInAsync(journey);
-                    await journey.GotoAsync("/admin/style");
+                    await journey.GotoAsync("/privacy");
                     Assert.DoesNotContain(await page.Context.CookiesAsync(), c => c.Name == "k_theme");
                     await SignInJourney.SignInAsSeededUserAsync(journey);
-                    await journey.GotoAsync("/admin/style");
+                    await journey.GotoAsync("/privacy");
                     await Expect(page.Locator("html")).ToHaveAttributeAsync("data-theme", "jade");
 
                     // The account menu has the same entry: it closes the menu and opens the sheet.
@@ -103,7 +90,7 @@ public sealed class V2ThemeJourneys(JourneySite site, Browser browser)
                         try
                         {
                             await SignInJourney.SignInAsSeededUserAsync(journey);
-                            await journey.GotoAsync("/admin/style");
+                            await journey.GotoAsync("/privacy");
                             if (!await page.Locator("#studio-sheet input[value=auto]").IsCheckedAsync())
                                 await PickAsync(journey, "auto");
                         }
