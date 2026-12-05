@@ -1,0 +1,153 @@
+/* Data status (K/_DataStatus), the problem notice's script hooks (K/_ApiProblem) and the copy button (K/_CopyButton). */
+@layer k-components {
+  .k-data-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-2) var(--k-space-3);
+    margin-block: 0 var(--k-space-4);
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  /* Directly under the page header: tuck into its bottom margin so the line reads as part of the head. */
+  .k-page-header + .k-data-status {
+    margin-block-start: calc(-1 * var(--k-space-3));
+  }
+
+  .k-data-status__age {
+    color: var(--k-text);
+    font-weight: 600;
+  }
+
+  .k-data-status__last time {
+    color: var(--k-text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .k-data-status__stale {
+    padding-block: var(--k-space-1);
+    padding-inline: var(--k-space-3);
+    border-color: var(--k-warn);
+    color: var(--k-warn);
+  }
+
+  .k-data-status__form {
+    margin: 0;
+  }
+
+  /* Keeps the 44px height; wraps on a 360px screen rather than overflowing. */
+  .k-data-status__refresh {
+    max-inline-size: 100%;
+    white-space: normal;
+  }
+
+  .k-data-status__limit {
+    color: var(--k-text);
+  }
+
+  .k-data-status__result {
+    flex-basis: 100%;
+    color: var(--k-text);
+  }
+
+  .k-data-status__result:focus {
+    outline: none;
+  }
+
+  /* In-place refresh running (features/refresh.js): a small spinner before the busy label. */
+  .k-data-status__refresh.is-busy::before {
+    content: "";
+    display: inline-block;
+    inline-size: 0.8em;
+    block-size: 0.8em;
+    margin-inline-end: 0.4em;
+    border: 2px solid currentColor;
+    border-inline-end-color: transparent;
+    border-radius: 50%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .k-data-status__refresh.is-busy::before {
+      animation: k-data-spin 0.7s linear infinite;
+    }
+  }
+
+  @keyframes k-data-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* The poller (shared/poll.js) swaps the old notice tones on a notice it finishes; they map to the k-notice tones. */
+  .k-notice.notice--wait {
+    --k-notice-tone: var(--k-info);
+  }
+
+  .k-notice.notice--warn {
+    --k-notice-tone: var(--k-warn);
+  }
+
+  .k-notice.notice--error {
+    --k-notice-tone: var(--k-loss);
+  }
+
+  .k-notice__action {
+    flex: none;
+  }
+
+  .k-notice__action[hidden] {
+    display: none;
+  }
+
+  /* Copy button: a 44px target (the glyph stays small); idle shows the copy icon, copied (core.js sets data-copied) the tick. */
+  .k-copy {
+    display: inline-grid;
+    place-items: center;
+    inline-size: var(--k-tap);
+    block-size: var(--k-tap);
+    margin-inline-start: var(--k-space-1);
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--k-radius-sm);
+    background: transparent;
+    color: var(--k-text-2);
+    vertical-align: middle;
+    cursor: pointer;
+    transition:
+      color var(--k-dur-base) var(--k-ease-out),
+      border-color var(--k-dur-base) var(--k-ease-out);
+  }
+
+  .k-copy:hover {
+    border-color: var(--k-line-strong);
+    color: var(--k-text);
+  }
+
+  .k-copy:focus-visible {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: 2px;
+  }
+
+  .k-copy svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .k-copy__done,
+  .k-copy[data-copied] .k-copy__icon {
+    display: none;
+  }
+
+  .k-copy[data-copied] .k-copy__done {
+    display: inline;
+  }
+
+  .k-copy[data-copied] {
+    border-color: var(--k-win);
+    color: var(--k-win);
+  }
+}
