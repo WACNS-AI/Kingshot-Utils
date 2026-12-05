@@ -269,18 +269,6 @@
   font-family: var(--ks-font-mono);
 }
 
-/* Privacy, delete-data and remove-player pages */
-.kc7-legal {
-  display: grid;
-  gap: var(--ks-space-4);
-  line-height: 1.6;
-}
-
-.kc7-legal-list {
-  margin: 0;
-  padding-inline-start: 1.25rem;
-}
-
 /* Status, error and gate pages */
 .kc7-status {
   display: grid;
@@ -324,23 +312,6 @@
   justify-content: center;
   gap: var(--ks-space-2);
   margin: 0;
-}
-
-.kc7-gate {
-  display: grid;
-  gap: var(--ks-space-4);
-  max-inline-size: 40rem;
-}
-
-.kc7-gate-chip {
-  justify-self: start;
-}
-
-.kc-feature-gate-body {
-  display: grid;
-  gap: var(--ks-space-3);
-  justify-items: start;
-  min-inline-size: 0;
 }
 
 /* History, Bear Hunt and sign-up lists: a plain list with a little air between lines, and ranking boxes in a grid */

@@ -5,46 +5,31 @@
     ViewData["Title"] = L["DeleteData.Title"].Value;
     ViewData[PageWidth.Key] = PageWidth.Reading;
     var siteName = (await SafeSettings.GetAsync(Context.RequestAborted)).NameFor(CultureInfo.CurrentUICulture.Name);
+    IHtmlContent Text(string text) => new HtmlContentBuilder().AppendHtml("<p>").Append(text).AppendHtml("</p>");
+    Func<object?, IHtmlContent> trackedBody =
+        @<text>
+            <p>@L["DeleteData.Tracked.Body"]</p>
+            <div class="k-actions"><k-button kind="glass" href="@Url.Content("~/privacy/remove-player")" data-remove-player-link>@L["DeleteData.Tracked.Link"]</k-button></div>
+        </text>;
 }
 
-<article class="kc7-legal" aria-labelledby="delete-title">
-    <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["DeleteData.Title"].Value) { TitleId = "delete-title", Lede = L["DeleteData.Intro"].Value }' />
+<article class="k-legal" aria-labelledby="delete-title">
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(L["DeleteData.Title"].Value, L["DeleteData.Intro"].Value)' />
 
-    <section class="kc-panel kc-stack" aria-labelledby="delete-steps-title">
-        <header class="kc-panel-head"><h2 id="delete-steps-title" class="kc-panel-title">@L["DeleteData.Steps.Title"]</h2></header>
-        <ol class="kc7-steps" data-delete-steps>
+    <k-card kind="glass" aria-labelledby="delete-steps-title">
+        <h2 id="delete-steps-title" class="k-legal-title">@L["DeleteData.Steps.Title"]</h2>
+        <ol class="k-steps" data-delete-steps>
             <li>@L["DeleteData.Step1"]</li>
             <li>@L["DeleteData.Step2"]</li>
             <li>@L["DeleteData.Step3"]</li>
         </ol>
-        <div class="notice notice--warn" role="note">
-            <span class="notice-swatch" aria-hidden="true"></span>
-            <p class="notice-text">@L["Kc7.Delete.Irreversible"]</p>
-        </div>
-        <div class="kc-actions"><a kc-button="primary" href="~/account" data-delete-account-link>@L[Visitor.UserId is null ? "DeleteData.SignInLink" : "DeleteData.AccountLink"]</a></div>
-    </section>
+        <partial name="K/_Notice" model='new KNoticeVm("warn", L["Kc7.Delete.Irreversible"].Value, null)' />
+        <div class="k-actions"><k-button href="@Url.Content("~/account")" data-delete-account-link>@L[Visitor.UserId is null ? "DeleteData.SignInLink" : "DeleteData.AccountLink"]</k-button></div>
+    </k-card>
 
-    <details class="kc-panel kc-fold">
-        <partial name="Kc/_FoldHead" model='(L["DeleteData.Removed.Title"].Value, (string?)null)' />
-        <div class="kc-fold-body">
-            <p>@L["DeleteData.Removed.Body"]</p>
-        </div>
-    </details>
+    @await Html.PartialAsync("K/_Fold", new KFoldVm("delete-removed", L["DeleteData.Removed.Title"].Value, false, Text(L["DeleteData.Removed.Body"].Value)))
+    @await Html.PartialAsync("K/_Fold", new KFoldVm("delete-provider", L["DeleteData.Provider.Title"].Value, false, Text(L["DeleteData.Provider.Body", siteName].Value)))
+    @await Html.PartialAsync("K/_Fold", new KFoldVm("delete-tracked", L["DeleteData.Tracked.Title"].Value, false, trackedBody(null)))
 
-    <details class="kc-panel kc-fold">
-        <partial name="Kc/_FoldHead" model='(L["DeleteData.Provider.Title"].Value, (string?)null)' />
-        <div class="kc-fold-body">
-            <p>@L["DeleteData.Provider.Body", siteName]</p>
-        </div>
-    </details>
-
-    <details class="kc-panel kc-fold">
-        <partial name="Kc/_FoldHead" model='(L["DeleteData.Tracked.Title"].Value, (string?)null)' />
-        <div class="kc-fold-body">
-            <p>@L["DeleteData.Tracked.Body"]</p>
-            <div class="kc-actions"><a kc-button="secondary" href="~/privacy/remove-player" data-remove-player-link>@L["DeleteData.Tracked.Link"]</a></div>
-        </div>
-    </details>
-
-    <p class="kc-small"><a href="~/privacy">@L["DeleteData.BackToPrivacy"]</a></p>
+    <p class="k-legal-back"><a href="~/privacy">@L["DeleteData.BackToPrivacy"]</a></p>
 </article>

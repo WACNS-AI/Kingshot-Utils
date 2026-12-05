@@ -2672,3 +2672,114 @@
     margin-block-start: var(--k-space-3);
   }
 }
+/* Site pages: privacy, data deletion, removal request, status pages and the feature gate. */
+@layer k-pages {
+  .k-legal,
+  .k-gate {
+    display: grid;
+    gap: var(--k-space-4);
+    line-height: var(--k-lh-body);
+  }
+
+  .k-legal > .k-page-header,
+  .k-gate > .k-page-header {
+    margin-block-end: 0;
+  }
+
+  .k-legal-title {
+    margin-block-end: var(--k-space-3);
+    font-size: var(--k-text-xl);
+  }
+
+  .k-legal .k-card > p + p,
+  .k-legal .k-card > p + .k-notice,
+  .k-legal .k-card > ul,
+  .k-legal .k-card > ol,
+  .k-legal .k-card > .k-notice + .k-actions {
+    margin-block-start: var(--k-space-3);
+  }
+
+  .k-legal-list {
+    padding-inline-start: var(--k-space-5);
+  }
+
+  .k-legal-list > li + li {
+    margin-block-start: var(--k-space-2);
+  }
+
+  .k-steps {
+    display: grid;
+    gap: var(--k-space-2);
+    padding-inline-start: var(--k-space-5);
+  }
+
+  .k-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--k-space-2);
+    margin-block-start: var(--k-space-4);
+  }
+
+  .k-legal-form {
+    display: grid;
+    gap: var(--k-space-4);
+  }
+
+  .k-legal-back {
+    font-size: var(--k-text-sm);
+  }
+
+  .k-legal-back a {
+    color: var(--k-accent-2);
+  }
+
+  /* Status pages: the code large above the title, everything centred in one card. */
+  .k-status {
+    display: grid;
+    justify-items: center;
+    gap: var(--k-space-4);
+    padding-block: var(--k-space-7);
+    text-align: center;
+  }
+
+  .k-status .k-page-header {
+    justify-content: center;
+    margin-block-end: 0;
+  }
+
+  .k-status .k-page-header-text {
+    justify-items: center;
+  }
+
+  .k-status-code {
+    color: var(--k-accent-2);
+    font-size: clamp(4rem, 18vw, 7rem);
+    font-weight: 800;
+    line-height: 1;
+    direction: ltr;
+  }
+
+  .k-status-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--k-space-2);
+  }
+
+  .k-status-reload {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  /* The gate: a lock chip over the notice text and its one action. */
+  .k-gate-chip {
+    margin-block-end: var(--k-space-3);
+  }
+
+  .k-gate-notice {
+    display: grid;
+    justify-items: start;
+    gap: var(--k-space-3);
+    min-inline-size: 0;
+  }
+}

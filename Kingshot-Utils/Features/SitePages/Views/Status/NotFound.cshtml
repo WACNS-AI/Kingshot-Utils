@@ -1,13 +1,13 @@
 @{
     ViewData["Title"] = L["Status.NotFound.Title"].Value;
     ViewData[PageWidth.Key] = PageWidth.Reading;
-    Func<object?, IHtmlContent> code = @<p class="kc7-status-code" aria-hidden="true">404</p>;
 }
 
-<div class="kc7-status kc-hero" data-status-page="404">
-    <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Status.NotFound.Title"].Value) { Above = code(null), Lede = L["Status.NotFound.Body"].Value }' />
-    <p class="kc7-status-actions">
-        <a kc-button="primary" href="~/">@L["Status.NotFound.Home"]</a>
-        <a kc-button="secondary" href="~/players">@L["Kc7.Status.NotFound.Players"]</a>
+<k-card kind="hero" class="k-status" data-status-page="404">
+    <p class="k-status-code k-num" aria-hidden="true">404</p>
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Status.NotFound.Title"].Value, L["Status.NotFound.Body"].Value)' />
+    <p class="k-status-actions">
+        <k-button href="@Url.Content("~/")">@L["Status.NotFound.Home"]</k-button>
+        <k-button kind="glass" href="@Url.Content("~/players")">@L["Kc7.Status.NotFound.Players"]</k-button>
     </p>
-</div>
+</k-card>

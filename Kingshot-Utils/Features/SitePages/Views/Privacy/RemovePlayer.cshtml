@@ -6,46 +6,43 @@
     ViewData[PageWidth.Key] = PageWidth.Reading;
 }
 
-<article class="kc7-legal" aria-labelledby="remove-title">
-    <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["RemovePlayer.Title"].Value) { TitleId = "remove-title", Lede = L["RemovePlayer.Intro"].Value }' />
+<article class="k-legal" aria-labelledby="remove-title">
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(L["RemovePlayer.Title"].Value, L["RemovePlayer.Intro"].Value)' />
 
     @if (Model.Sent)
     {
-        <div class="notice notice--info" role="status" data-removal-sent>
-            <span class="notice-swatch" aria-hidden="true"></span>
-            <p class="notice-text">@L["RemovePlayer.Sent"]</p>
-        </div>
+        <div data-removal-sent><partial name="K/_Notice" model='new KNoticeVm("success", L["RemovePlayer.Sent"].Value, null)' /></div>
     }
     else
     {
-        <section class="kc-panel kc-stack" aria-labelledby="remove-what-title">
-            <header class="kc-panel-head"><h2 id="remove-what-title" class="kc-panel-title">@L["RemovePlayer.What.Title"]</h2></header>
+        <k-card kind="glass" aria-labelledby="remove-what-title">
+            <h2 id="remove-what-title" class="k-legal-title">@L["RemovePlayer.What.Title"]</h2>
             <p>@L["RemovePlayer.What.Body"]</p>
-        </section>
+        </k-card>
 
-        <form class="kc-panel kc-acct-form" method="post" action="/privacy/remove-player" novalidate data-removal-form aria-label="@L["RemovePlayer.Title"]">
+        <form class="k-card k-legal-form" method="post" action="/privacy/remove-player" novalidate data-removal-form aria-label="@L["RemovePlayer.Title"]">
             @Html.AntiForgeryToken()
             <div data-validation="@(Model.GovernorIdInvalid ? "GovernorId" : null)">
-            <kc-field label="@L["RemovePlayer.GovernorId"]" error="@(Model.GovernorIdInvalid ? L["Validation.GovernorId"].Value : null)">
+            <k-field label="@L["RemovePlayer.GovernorId"]" error="@(Model.GovernorIdInvalid ? L["Validation.GovernorId"].Value : null)">
                 <input id="rm-id" name="governorId" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" dir="ltr"
                        maxlength="20" required value="@Model.GovernorId" />
-            </kc-field>
+            </k-field>
             </div>
             <div data-validation="@(Model.ReasonInvalid ? "Reason" : null)">
-            <kc-field label="@L["RemovePlayer.Reason"]" hint="@L["RemovePlayer.ReasonHelp"]" error="@(Model.ReasonInvalid ? L["RemovePlayer.Error.Reason"].Value : null)">
+            <k-field label="@L["RemovePlayer.Reason"]" hint="@L["RemovePlayer.ReasonHelp"]" error="@(Model.ReasonInvalid ? L["RemovePlayer.Error.Reason"].Value : null)">
                 <textarea id="rm-reason" name="reason" dir="auto" rows="4" maxlength="@PlayerRemovals.MaxReason" required>@Model.Reason</textarea>
-            </kc-field>
+            </k-field>
             </div>
             <div data-validation="@(Model.ContactInvalid ? "Contact" : null)">
-            <kc-field label="@L["RemovePlayer.Contact"]" hint="@L["RemovePlayer.ContactHelp"]" error="@(Model.ContactInvalid ? L["RemovePlayer.Error.Contact"].Value : null)">
+            <k-field label="@L["RemovePlayer.Contact"]" hint="@L["RemovePlayer.ContactHelp"]" error="@(Model.ContactInvalid ? L["RemovePlayer.Error.Contact"].Value : null)">
                 <input id="rm-contact" name="contact" type="text" autocomplete="email" dir="auto" maxlength="@PlayerRemovals.MaxContact" value="@Model.Contact" />
-            </kc-field>
+            </k-field>
             </div>
-            <div class="kc-actions">
-                <button type="submit" kc-button="primary">@L["RemovePlayer.Submit"]</button>
+            <div class="k-actions">
+                <k-button type="submit">@L["RemovePlayer.Submit"]</k-button>
             </div>
         </form>
     }
 
-    <p class="kc-small"><a href="~/privacy">@L["DeleteData.BackToPrivacy"]</a></p>
+    <p class="k-legal-back"><a href="~/privacy">@L["DeleteData.BackToPrivacy"]</a></p>
 </article>

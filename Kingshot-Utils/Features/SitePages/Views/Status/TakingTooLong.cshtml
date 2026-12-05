@@ -2,20 +2,20 @@
 @{
     ViewData["Title"] = L["Status.TakingTooLong.Title"].Value;
     ViewData[PageWidth.Key] = PageWidth.Reading;
-    Func<object?, IHtmlContent> code = @<p class="kc7-status-code" aria-hidden="true">503</p>;
 }
 
-<div class="kc7-status kc-hero" data-status-page="503">
-    <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Status.TakingTooLong.Title"].Value) { Above = code(null), Lede = L["Status.TakingTooLong.Body"].Value }' />
-    <p class="kc7-status-actions">
+<k-card kind="hero" class="k-status" data-status-page="503">
+    <p class="k-status-code k-num" aria-hidden="true">503</p>
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Status.TakingTooLong.Title"].Value, L["Status.TakingTooLong.Body"].Value)' />
+    <p class="k-status-actions">
         @if (Model.RetryPath is { } retry)
         {
-            <a kc-button="primary" data-error-retry href="@retry">@L["Status.TakingTooLong.Retry"]</a>
-            <a kc-button="secondary" href="~/">@L["Error.Home"]</a>
+            <k-button href="@retry" data-error-retry>@L["Status.TakingTooLong.Retry"]</k-button>
+            <k-button kind="glass" href="@Url.Content("~/")">@L["Error.Home"]</k-button>
         }
         else
         {
-            <a kc-button="primary" href="~/">@L["Error.Home"]</a>
+            <k-button href="@Url.Content("~/")">@L["Error.Home"]</k-button>
         }
     </p>
-</div>
+</k-card>

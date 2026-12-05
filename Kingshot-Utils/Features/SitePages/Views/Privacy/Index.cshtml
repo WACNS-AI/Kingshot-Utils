@@ -4,20 +4,21 @@
     ViewData["Title"] = L["Privacy.Title"].Value;
     ViewData[PageWidth.Key] = PageWidth.Reading;
     var siteName = (await SafeSettings.GetAsync(Context.RequestAborted)).NameFor(CultureInfo.CurrentUICulture.Name);
+    IHtmlContent Text(string text) => new HtmlContentBuilder().AppendHtml("<p>").Append(text).AppendHtml("</p>");
 }
 
-<article class="kc7-legal" aria-labelledby="privacy-title">
-    <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Privacy.Title"].Value) { TitleId = "privacy-title", Lede = L["Privacy.Intro", siteName].Value }' />
+<article class="k-legal" aria-labelledby="privacy-title">
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Privacy.Title"].Value, L["Privacy.Intro", siteName].Value)' />
 
-    <section class="kc-panel kc-panel--gold kc-stack" aria-labelledby="privacy-summary-title">
-        <header class="kc-panel-head"><h2 id="privacy-summary-title" class="kc-panel-title">@L["Kc7.Privacy.Summary.Title"]</h2></header>
+    <k-card kind="hero" aria-labelledby="privacy-summary-title">
+        <h2 id="privacy-summary-title" class="k-legal-title">@L["Kc7.Privacy.Summary.Title"]</h2>
         <p>@L["Kc7.Privacy.Summary.Body"]</p>
-    </section>
+    </k-card>
 
-    <section class="kc-panel kc-stack" aria-labelledby="privacy-stored-title">
-        <header class="kc-panel-head"><h2 id="privacy-stored-title" class="kc-panel-title">@L["Privacy.Stored.Title"]</h2></header>
+    <k-card kind="glass" aria-labelledby="privacy-stored-title">
+        <h2 id="privacy-stored-title" class="k-legal-title">@L["Privacy.Stored.Title"]</h2>
         <p>@L["Privacy.Stored.Lead"]</p>
-        <ul class="kc7-legal-list" data-privacy-stored>
+        <ul class="k-legal-list" data-privacy-stored>
             <li>@L["Privacy.Stored.Name"]</li>
             <li>@L["Privacy.Stored.Avatar"]</li>
             <li>@L["Privacy.Stored.Email"]</li>
@@ -25,34 +26,17 @@
             <li>@L["Privacy.Stored.Times"]</li>
             <li>@L["Privacy.Stored.Refreshes"]</li>
         </ul>
-    </section>
+    </k-card>
 
-    <details class="kc-panel kc-fold">
-        <partial name="Kc/_FoldHead" model='(L["Privacy.NotStored.Title"].Value, (string?)null)' />
-        <div class="kc-fold-body">
-            <p>@L["Privacy.NotStored.Body"]</p>
-        </div>
-    </details>
-
-    <details class="kc-panel kc-fold">
-        <partial name="Kc/_FoldHead" model='(L["Privacy.Use.Title"].Value, (string?)null)' />
-        <div class="kc-fold-body">
-            <p>@L["Privacy.Use.Body"]</p>
-        </div>
-    </details>
-
-    <details class="kc-panel kc-fold">
-        <partial name="Kc/_FoldHead" model='(L["Privacy.Cookies.Title"].Value, (string?)null)' />
-        <div class="kc-fold-body">
-            <p>@L["Privacy.Cookies.Body"]</p>
-        </div>
-    </details>
-
-    <details class="kc-panel kc-fold">
-        <partial name="Kc/_FoldHead" model='(L["Privacy.Delete.Title"].Value, (string?)null)' />
-        <div class="kc-fold-body">
-            <p>@L["Privacy.Delete.Body"]</p>
-            <div class="kc-actions"><a kc-button="secondary" href="~/privacy/delete-data">@L["Privacy.Delete.Link"]</a></div>
-        </div>
-    </details>
+    @await Html.PartialAsync("K/_Fold", new KFoldVm("privacy-not-stored", L["Privacy.NotStored.Title"].Value, false, Text(L["Privacy.NotStored.Body"].Value)))
+    @await Html.PartialAsync("K/_Fold", new KFoldVm("privacy-use", L["Privacy.Use.Title"].Value, false, Text(L["Privacy.Use.Body"].Value)))
+    @await Html.PartialAsync("K/_Fold", new KFoldVm("privacy-cookies", L["Privacy.Cookies.Title"].Value, false, Text(L["Privacy.Cookies.Body"].Value)))
+    @{
+        Func<object?, IHtmlContent> deleteBody =
+            @<text>
+                <p>@L["Privacy.Delete.Body"]</p>
+                <div class="k-actions"><k-button kind="glass" href="@Url.Content("~/privacy/delete-data")">@L["Privacy.Delete.Link"]</k-button></div>
+            </text>;
+    }
+    @await Html.PartialAsync("K/_Fold", new KFoldVm("privacy-delete", L["Privacy.Delete.Title"].Value, false, deleteBody(null)))
 </article>

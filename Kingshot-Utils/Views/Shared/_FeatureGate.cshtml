@@ -1,4 +1,5 @@
-@* In-page notice for a gated spot. Model: FeatureGate. Allowed and Hidden render nothing. *@
+@* In-page notice for a gated spot. Model: FeatureGate. Allowed and Hidden render nothing.
+   Markup is k- only. A page still on the old layout shows it unstyled: a paragraph and a link, readable and usable. *@
 @using Kingshot_Utils.Features.Access
 @model FeatureGate
 @inject Kingshot_Utils.Features.Accounts.AuthProviderStore AuthProviders
@@ -9,24 +10,18 @@
 }
 @if (Model is FeatureGate.NeedsSignIn)
 {
-    <div class="notice notice--info" data-feature-gate="signin">
-        <span class="notice-swatch" aria-hidden="true"></span>
-        <div class="kc-feature-gate-body">
-            <p class="notice-text">@L["FeatureGate.SignIn"]</p>
-            @if (canSignIn)
-            {
-                <a kc-button="primary" href="/signin?returnUrl=@Uri.EscapeDataString(returnUrl)">@L["FeatureGate.SignInAction"]</a>
-            }
-        </div>
+    <div class="k-gate-notice" data-feature-gate="signin">
+        <p class="k-gate-text">@L["FeatureGate.SignIn"]</p>
+        @if (canSignIn)
+        {
+            <k-button href="/signin?returnUrl=@Uri.EscapeDataString(returnUrl)">@L["FeatureGate.SignInAction"]</k-button>
+        }
     </div>
 }
 else if (Model is FeatureGate.NeedsPlan needsPlan)
 {
-    <div class="notice notice--info" data-feature-gate="plan">
-        <span class="notice-swatch" aria-hidden="true"></span>
-        <div class="kc-feature-gate-body">
-            <p class="notice-text" dir="auto">@string.Format(L["FeatureGate.Plan"].Value, needsPlan.PlanName)</p>
-            <a kc-button="primary" href="/plans">@L["FeatureGate.PlanAction"]</a>
-        </div>
+    <div class="k-gate-notice" data-feature-gate="plan">
+        <p class="k-gate-text" dir="auto">@string.Format(L["FeatureGate.Plan"].Value, needsPlan.PlanName)</p>
+        <k-button href="/plans">@L["FeatureGate.PlanAction"]</k-button>
     </div>
 }

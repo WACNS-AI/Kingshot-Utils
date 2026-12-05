@@ -21,8 +21,8 @@ public class SystemPagesRedesignTests
     /// <summary>The gate fragment only, so links elsewhere in the layout do not count.</summary>
     private static string GateSection(string html)
     {
-        var start = html.IndexOf("kc7-gate", StringComparison.Ordinal);
-        Assert.True(start >= 0, "kc7-gate section missing");
+        var start = html.IndexOf("k-gate", StringComparison.Ordinal);
+        Assert.True(start >= 0, "k-gate section missing");
         var end = html.IndexOf("</section>", start, StringComparison.Ordinal);
         return html[start..end];
     }
@@ -35,9 +35,10 @@ public class SystemPagesRedesignTests
         var html = await Body(res);
 
         Assert.Equal(HttpStatusCode.NotFound, res.StatusCode);
-        Assert.Contains("kc7-status", html);
+        Assert.Contains("k-status", html);
         Assert.Contains("data-status-page=\"404\"", html);
-        Assert.Contains("<header class=\"shell\">", html);
+        Assert.Contains("<header class=\"k-topbar\">", html);
+        Assert.DoesNotContain("kc7-", html);
     }
 
     [Fact]
@@ -94,9 +95,10 @@ public class SystemPagesRedesignTests
 
         var html = await Body(await new UserSession(f).GetAsync("/__test/gate/lookup"));
 
-        Assert.Contains("kc7-gate", html);
+        Assert.Contains("k-gate", html);
         Assert.Contains("data-feature-gate=\"signin\"", html);
-        Assert.Contains("kc-btn", html);
+        Assert.Contains("k-btn", html);
+        Assert.DoesNotContain("kc-", html);
     }
 
     [Fact]
