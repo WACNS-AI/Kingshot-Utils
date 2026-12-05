@@ -1,50 +1,39 @@
 @using System.Globalization
+@using Kingshot_Utils.Admin
 @using Kingshot_Utils.Features.AdminData
 @using Kingshot_Utils.Features.AdminData.Controllers
 @model AdminDataPageModel
 @{
     ViewData["Title"] = L["Admin.Data.Title"].Value;
+    if (Model.Done is { } done)
+    {
+        ViewData[AdminShellKeys.Done] = (done, $"Admin.Data.Done.{done}");
+    }
 
     string Iso(DateTimeOffset t) => t.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
     string Plain(DateTimeOffset t) => t.UtcDateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) + " UTC";
 }
 
-<div class="admin">
-<partial name="_AdminNav" model="@("data")" />
+<partial name="K/_PageHeader" model='new KPageHeaderVm(L["Admin.Data.Title"].Value, L["Admin.Data.Help"].Value, L["Admin.Data.SummaryFreshness"].Value)' />
 
-@if (Model.Done is { } done)
-{
-    <div class="notice notice--info admin-flash" role="status" data-admin-done="@done">
-        <span class="notice-swatch" aria-hidden="true"></span>
-        <p class="notice-text">@L[$"Admin.Data.Done.{done}"]</p>
-    </div>
-}
-
-<div class="admin-panes">
+<div class="k-ad-panes">
     @if (Model.Error is { } error)
     {
-        <div class="notice notice--error admin-flash" role="alert" data-admin-error="@error">
-            <span class="notice-swatch" aria-hidden="true"></span>
-            <p class="notice-text">@L[$"Admin.Data.Error.{error}"]</p>
+        <div data-admin-error="@error">
+            <partial name="K/_Notice" model='new KNoticeVm("error", L[$"Admin.Data.Error.{error}"].Value, null)' />
         </div>
     }
 
-    <section class="kc-panel kc-data-panel" aria-labelledby="data-stored">
-        <header class="kc-panel-head">
-            <h2 class="kc-panel-title" id="data-stored">@L["Admin.Data.Heading"]</h2>
+    <k-card class="k-ad-panel" role="region" aria-labelledby="data-stored">
+        <header class="k-ad-head">
+            <h2 class="k-ad-title" id="data-stored">@L["Admin.Data.Heading"]</h2>
         </header>
-        <p class="kc-panel-lede">@L["Admin.Data.Help"]</p>
-        <p class="kc-mute">@L["Admin.Data.SummaryFreshness"]</p>
-
-        <dl class="kc-stats">
-            <div class="kc-stat" data-stored-count="@Model.Stats.Count">
-                <dt class="kc-stat-label">@L["Admin.Data.Copies"]</dt>
-                <dd class="kc-stat-value">@Model.Stats.Count.ToString("N0", CultureInfo.InvariantCulture)</dd>
-            </div>
-        </dl>
+        <div class="k-ad-stats">
+            <div data-stored-count="@Model.Stats.Count"><partial name="K/_Stat" model='new KStatVm(L["Admin.Data.Copies"].Value, Model.Stats.Count.ToString("N0", CultureInfo.InvariantCulture), null, 0, null)' /></div>
+        </div>
         @if (Model.Stats is { Oldest: { } oldest, Newest: { } newest })
         {
-            <dl class="kc-facts" data-stored-range>
+            <dl class="k-ad-facts" data-stored-range>
                 <dt>@L["Admin.Data.Oldest"]</dt>
                 <dd><time datetime="@Iso(oldest)" data-local="both">@Plain(oldest)</time></dd>
                 <dt>@L["Admin.Data.Newest"]</dt>
@@ -53,56 +42,54 @@
         }
         @if (Model.Stats.Kinds.Count > 0)
         {
-            <ul class="kc-data-kinds" aria-label="@L["Admin.Data.ByKind"]">
+            <ul class="k-ad-chips" aria-label="@L["Admin.Data.ByKind"]">
                 @foreach (var k in Model.Stats.Kinds)
                 {
-                    <li class="kc-chip" data-kind="@k.Kind" data-kind-count="@k.Count"><code dir="ltr">@k.Kind</code> <span>@k.Count.ToString("N0", CultureInfo.InvariantCulture)</span></li>
+                    <li class="k-chip" data-kind="@k.Kind" data-kind-count="@k.Count"><code dir="ltr">@k.Kind</code> <span class="k-num">@k.Count.ToString("N0", CultureInfo.InvariantCulture)</span></li>
                 }
             </ul>
         }
-    </section>
+    </k-card>
 
-    <section class="kc-panel kc-data-panel" aria-labelledby="data-home">
-        <header class="kc-panel-head">
-            <h2 class="kc-panel-title" id="data-home">@L["Admin.Data.HomeTitle"]</h2>
+    <k-card class="k-ad-panel" role="region" aria-labelledby="data-home">
+        <header class="k-ad-head">
+            <h2 class="k-ad-title" id="data-home">@L["Admin.Data.HomeTitle"]</h2>
         </header>
-        <p class="kc-panel-lede">@L[Model.HasHome ? "Admin.Data.HomeHelp" : "Admin.Data.HomeNone"]</p>
-        <div class="kc-actions">
+        <p class="k-ad-lede">@L[Model.HasHome ? "Admin.Data.HomeHelp" : "Admin.Data.HomeNone"]</p>
+        <div class="k-ad-actions">
             <form method="post" action="/admin/data/refresh-home">
                 @Html.AntiForgeryToken()
-                <button type="submit" kc-button="primary" disabled="@(!Model.HasHome)">@L["Admin.Data.HomeRefresh"]</button>
+                <k-button type="submit" disabled="@(!Model.HasHome)">@L["Admin.Data.HomeRefresh"]</k-button>
             </form>
         </div>
         @if (Model.HomeResults.Count > 0)
         {
-            <div class="kc-table-wrap" role="region" aria-label="@L["Admin.Data.HomeResults"]" tabindex="0">
-                <table class="kc-table">
-                    <thead>
-                        <tr>
-                            <th scope="col">@L["Admin.Data.HomeResults"]</th>
-                            <th scope="col"><span class="visually-hidden">@L["Admin.Data.HomeResults"]</span></th>
+            <k-table caption="@L["Admin.Data.HomeResults"].Value">
+                <thead>
+                    <tr>
+                        <th>@L["Admin.Data.HomeResults"]</th>
+                        <th><span class="k-sr">@L["Admin.Data.HomeResults"]</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var (key, outcome) in Model.HomeResults)
+                    {
+                        <tr data-home-result="@key" data-home-outcome="@outcome">
+                            <th scope="row"><code dir="ltr" class="k-ad-code">@key</code></th>
+                            <td><span class="k-badge @(outcome == "ok" ? "k-badge--win" : outcome is "pending" or "notfound" ? "" : "k-badge--loss")">@L[$"Admin.Data.Outcome.{outcome}"]</span></td>
                         </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var (key, outcome) in Model.HomeResults)
-                        {
-                            <tr data-home-result="@key" data-home-outcome="@outcome">
-                                <th scope="row" data-label="@L["Admin.Data.HomeResults"]"><code dir="ltr" class="kc-code">@key</code></th>
-                                <td data-label="@L["Admin.Data.HomeResults"]"><span class="kc-chip @(outcome == "ok" ? "kc-chip--win" : outcome is "pending" or "notfound" ? "kc-chip--mute" : "kc-chip--enemy")">@L[$"Admin.Data.Outcome.{outcome}"]</span></td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
+                    }
+                </tbody>
+            </k-table>
         }
-    </section>
+    </k-card>
 
-    <section class="kc-panel kc-data-panel" aria-labelledby="images-title" data-admin-images>
-        <header class="kc-panel-head">
-            <h2 class="kc-panel-title" id="images-title">@L["Admin.Images.Title"]</h2>
+    <k-card class="k-ad-panel" role="region" aria-labelledby="images-title" data-admin-images>
+        <header class="k-ad-head">
+            <h2 class="k-ad-title" id="images-title">@L["Admin.Images.Title"]</h2>
         </header>
-        <p class="kc-panel-lede">@L["Admin.Images.Help"]</p>
-        <p class="kc-mute" data-images-stats>@string.Format(
+        <p class="k-ad-lede">@L["Admin.Images.Help"]</p>
+        <p class="k-ad-mute k-num" data-images-stats>@string.Format(
             CultureInfo.CurrentCulture,
             L["Admin.Images.Stats"].Value,
             Model.Images.Stored.ToString("N0", CultureInfo.CurrentCulture),
@@ -110,51 +97,52 @@
             ((Model.Images.Bytes + 512) / 1024).ToString("N0", CultureInfo.CurrentCulture))</p>
         @if (Model.Error == "images")
         {
-            <p class="notice notice--error" role="alert"><span class="notice-text">@L["Admin.Images.Error"]</span></p>
+            <partial name="K/_Notice" model='new KNoticeVm("error", L["Admin.Images.Error"].Value, null)' />
         }
-        <form method="post" action="/admin/data/images" class="kc-form-grid" novalidate>
+        <form method="post" action="/admin/data/images" class="k-ad-form" novalidate>
             @Html.AntiForgeryToken()
-            <div class="kc-span-all">
-                <kc-field label="@L["Admin.Images.Hosts"].Value" hint="@L["Admin.Images.HostsHelp"].Value">
-                    <textarea id="img-hosts" name="hosts" rows="3" dir="ltr" spellcheck="false">@Model.ImageHosts</textarea>
-                </kc-field>
+            <div class="k-ad-grid">
+                <div class="k-ad-span">
+                    <k-field label="@L["Admin.Images.Hosts"].Value" hint="@L["Admin.Images.HostsHelp"].Value">
+                        <textarea id="img-hosts" name="hosts" rows="3" dir="ltr" spellcheck="false">@Model.ImageHosts</textarea>
+                    </k-field>
+                </div>
+                <k-field label="@L["Admin.Images.MaxKb"].Value">
+                    <input id="img-max" name="maxKilobytes" type="number" dir="ltr" min="1" max="16384" required value="@Model.ImageMaxKilobytes" />
+                </k-field>
+                <k-field label="@L["Admin.Images.RefreshDays"].Value" hint="@L["Admin.Images.RefreshDaysHelp"].Value">
+                    <input id="img-days" name="refreshDays" type="number" dir="ltr" min="0" max="3650" required value="@Model.ImageRefreshDays" />
+                </k-field>
             </div>
-            <kc-field label="@L["Admin.Images.MaxKb"].Value">
-                <input id="img-max" name="maxKilobytes" type="number" dir="ltr" min="1" max="16384" required value="@Model.ImageMaxKilobytes" />
-            </kc-field>
-            <kc-field label="@L["Admin.Images.RefreshDays"].Value" hint="@L["Admin.Images.RefreshDaysHelp"].Value">
-                <input id="img-days" name="refreshDays" type="number" dir="ltr" min="0" max="3650" required value="@Model.ImageRefreshDays" />
-            </kc-field>
-            <div class="kc-actions kc-span-all">
-                <button type="submit" kc-button="primary">@L["Admin.Images.Save"]</button>
+            <div class="k-ad-actions">
+                <k-button type="submit">@L["Admin.Images.Save"]</k-button>
             </div>
         </form>
-        <div class="kc-actions">
-            <kc-confirm trigger="@L["Admin.Images.Clear"].Value" question="@L["Admin.Images.ClearConfirm"].Value">
+        <div class="k-ad-actions">
+            <k-confirm trigger="@L["Admin.Images.Clear"].Value" question="@L["Admin.Images.ClearConfirm"].Value">
                 <form method="post" action="/admin/data/images-clear">
                     @Html.AntiForgeryToken()
-                    <button type="submit" kc-button="danger">@L["Admin.Images.Clear"]</button>
+                    <k-button type="submit" kind="glass" class="k-danger">@L["Admin.Images.Clear"]</k-button>
                 </form>
-            </kc-confirm>
+            </k-confirm>
         </div>
-    </section>
+    </k-card>
 
-    <section class="kc-panel kc-data-panel" aria-labelledby="data-delete-all">
-        <header class="kc-panel-head">
-            <h2 class="kc-panel-title" id="data-delete-all">@L["Admin.Data.DeleteAllTitle"]</h2>
+    <k-card class="k-ad-panel" role="region" aria-labelledby="data-delete-all">
+        <header class="k-ad-head">
+            <h2 class="k-ad-title" id="data-delete-all">@L["Admin.Data.DeleteAllTitle"]</h2>
         </header>
-        <p class="kc-panel-lede">@L["Admin.Data.DeleteAllHelp"]</p>
-        <div class="kc-actions">
-            <kc-confirm trigger="@L["Admin.Data.DeleteAll"].Value" question="@L["Admin.Data.DeleteAllConfirm"].Value" open="@(Model.Error == "confirm")">
-                <form method="post" action="/admin/data/delete-all" class="kc-stack" novalidate>
+        <p class="k-ad-lede">@L["Admin.Data.DeleteAllHelp"]</p>
+        <div class="k-ad-actions">
+            <k-confirm trigger="@L["Admin.Data.DeleteAll"].Value" question="@L["Admin.Data.DeleteAllConfirm"].Value" open="@(Model.Error == "confirm")">
+                <form method="post" action="/admin/data/delete-all" class="k-ad-stack" novalidate>
                     @Html.AntiForgeryToken()
-                    <kc-field label="@string.Format(L["Admin.Data.DeleteAllLabel"].Value, AdminDataController.DeleteAllWord)" error="@(Model.Error == "confirm" ? L["Admin.Data.Error.confirm"].Value : null)">
+                    <k-field label="@string.Format(L["Admin.Data.DeleteAllLabel"].Value, AdminDataController.DeleteAllWord)" error="@(Model.Error == "confirm" ? L["Admin.Data.Error.confirm"].Value : null)">
                         <input id="confirm" name="confirm" type="text" dir="ltr" autocomplete="off" spellcheck="false" required />
-                    </kc-field>
-                    <button type="submit" kc-button="danger">@L["Admin.Data.DeleteAll"]</button>
+                    </k-field>
+                    <k-button type="submit" kind="glass" class="k-danger">@L["Admin.Data.DeleteAll"]</k-button>
                 </form>
-            </kc-confirm>
+            </k-confirm>
         </div>
-    </section>
-</div>
+    </k-card>
 </div>

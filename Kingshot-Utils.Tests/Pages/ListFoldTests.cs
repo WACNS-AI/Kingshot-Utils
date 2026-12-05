@@ -179,10 +179,10 @@ public class ListFoldTests
         var owner = await AdminSession.SignedInAsync(f);
 
         await SetFoldAsync(f.Services, 1);
-        AssertClosed(await PageAsync(owner, "/admin/data/reset"), "data-reset-kept-fold", "reset-kept-title");
+        AssertClosed(await PageAsync(owner, "/admin/data/reset"), "id=\"reset-kept-title\"", "reset-kept-title");
 
         await SetFoldAsync(f.Services, SiteSettings.MaxListFoldRows);
-        AssertOpen(await PageAsync(owner, "/admin/data/reset"), "data-reset-kept-fold", "reset-kept-title");
+        AssertOpen(await PageAsync(owner, "/admin/data/reset"), "id=\"reset-kept-title\"", "reset-kept-title");
     }
 
     // ------------------------------------------------------------------ gift codes --

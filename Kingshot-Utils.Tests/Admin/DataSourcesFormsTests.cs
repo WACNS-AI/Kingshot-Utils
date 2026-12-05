@@ -469,8 +469,8 @@ public class DataSourcesFormsTests
         Assert.Equal(1, await db.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM stored_resources"));
         // After a refusal the page opens the question again with the field's message; otherwise it stays closed.
         var back = await PageAsync(owner, "/admin/data?error=confirm");
-        Assert.Contains("<details class=\"kc-confirm kc-confirm--danger\" open=\"open\">", back);
-        Assert.Contains("kc-field-error", back);
+        Assert.Contains("<details class=\"k-confirm k-confirm--danger\" open=\"open\">", back);
+        Assert.Contains("k-field-error", back);
         Assert.DoesNotContain("open=\"open\"", html);
         Assert.Equal(
             "/admin/data?done=deleted-all",

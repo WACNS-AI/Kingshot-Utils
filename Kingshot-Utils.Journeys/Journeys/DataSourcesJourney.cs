@@ -30,7 +30,7 @@ public sealed class DataSourcesJourney(JourneySite site, Browser browser)
                 await Expect(page).ToHaveURLAsync(new Regex("/admin$"));
 
                 await journey.GotoAsync("/admin/data/reset");
-                var confirm = page.Locator("form[data-reset-form] details.kc-confirm");
+                var confirm = page.Locator("form[data-reset-form] details.k-confirm");
                 await confirm.Locator("summary").ClickAsync();
                 await Expect(confirm.Locator("input[name='confirm']")).ToBeVisibleAsync();
                 await Expect(confirm.Locator("button[type='submit']")).ToBeVisibleAsync();
@@ -38,7 +38,7 @@ public sealed class DataSourcesJourney(JourneySite site, Browser browser)
                 Assert.False(await HasSidewaysScrollAsync(page));
 
                 await journey.GotoAsync("/admin/keys");
-                var key = page.Locator("li[data-key-id] details.kc-confirm").First;
+                var key = page.Locator("li[data-key-id] details.k-confirm").First;
                 await key.Locator("summary").ClickAsync();
                 await Expect(key.Locator("button[type='submit']")).ToBeVisibleAsync();
                 await SaveAsync(page, "admin-keys-confirm", width, language);
