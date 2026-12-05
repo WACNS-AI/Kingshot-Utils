@@ -18,10 +18,6 @@
     animation: none;
   }
 
-  .kc7-provider-btn {
-    transition: none;
-  }
-
   .admin-item,
   .admin-cat,
   .admin-sub,
@@ -71,9 +67,7 @@
    and tabular figures. Only Latin codes (gift codes) stay mono. */
 :lang(ar) .kingdom-chip,
 :lang(ar) .kc-count-value,
-:lang(ar) .kc7-plans .kc-facts dd,
 :lang(ar) .admin-item-count,
-:lang(ar) .kc-watch-power,
 :lang(ar) .kc-split-totals,
 :lang(ar) .kc-day,
 :lang(ar) .kc-pager-link,

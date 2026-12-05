@@ -61,6 +61,8 @@ public class MigrationRunnerTests
                 "job_status",
                 "claim_run_codes",
                 "claim_runs",
+                "user_preference",
+                "alliance_accent",
             }
         )
             await db.ExecuteAsync($"DROP TABLE {table}");
@@ -135,6 +137,8 @@ public class MigrationRunnerTests
                 "0047_claim_runs",
                 "0048_request_log_route",
                 "0049_keyset_paging_indexes",
+                "0050_user_preference",
+                "0051_alliance_accent",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );

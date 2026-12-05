@@ -7,11 +7,12 @@
     var hunt = Model.Hunt;
     var upcoming = hunt.HuntUtc > Clock.GetUtcNow().UtcDateTime;
     var hasResults = Model.TotalDamage is not null || Model.Marked > 0;
+    var waiting = !upcoming && !hasResults;
     var steps = new List<KPhaseStep>
     {
         new(L["BearHunt.Phase.Scheduled"].Value, upcoming ? "now" : "done"),
         new(L["BearHunt.Phase.Fought"].Value, upcoming ? "next" : "done"),
-        new(L["BearHunt.Phase.Results"].Value, upcoming ? "next" : hasResults ? "done" : "now"),
+        new(L[waiting ? "BearHunt.Phase.Waiting" : "BearHunt.Phase.Results"].Value, upcoming ? "next" : hasResults ? "done" : "now"),
     };
 }
 <div class="k-bh-phase" data-hunt-phase="@(upcoming ? "upcoming" : hasResults ? "done" : "waiting")">

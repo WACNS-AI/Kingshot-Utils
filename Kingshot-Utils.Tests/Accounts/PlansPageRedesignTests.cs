@@ -28,8 +28,8 @@ public class PlansPageRedesignTests
         using var f = NewFactory();
         var html = await Body(await new UserSession(f).GetAsync("/plans"));
 
-        Assert.Contains("kc-page-head", html);
-        Assert.Contains("kc7-plans", html);
+        Assert.Contains("k-page-header", html);
+        Assert.Contains("k-plans", html);
         Assert.Single(html.Split("data-plan=\"free\"", StringSplitOptions.None).Skip(1));
         Assert.Contains("data-plan-wait", html);
         Assert.Contains("data-plan-allowance", html);
@@ -43,7 +43,7 @@ public class PlansPageRedesignTests
         var html = await Body(await new UserSession(f).GetAsync("/plans"));
 
         var supporter = Card(html, "supporter");
-        Assert.Contains("<details class=\"kc-fold\"", supporter);
+        Assert.Contains("<details id=\"plan-perks-supporter\" class=\"k-fold\"", supporter);
         Assert.Contains("data-perk=\"player.heroes-gear\"", supporter);
         var details = supporter[supporter.IndexOf("<details", StringComparison.Ordinal)..];
         details = details[..details.IndexOf('>')];
@@ -82,11 +82,11 @@ public class PlansPageRedesignTests
 
         var html = await Body(await s.GetAsync("/plans"));
         var supporter = Card(html, "supporter");
-        Assert.Contains("kc-panel--gold", supporter);
+        Assert.Contains("k-plan--current", supporter);
         Assert.Contains("data-plan-current", supporter);
 
         var free = Card(html, "free");
-        Assert.DoesNotContain("kc-panel--gold", free);
+        Assert.DoesNotContain("k-plan--current", free);
         Assert.DoesNotContain("data-plan-current", free);
     }
 

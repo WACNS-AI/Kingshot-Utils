@@ -31,7 +31,7 @@
             }
             else
             {
-                <k-table caption="@L["BearHunt.Unreliable"].Value" stack-below="0">
+                <k-table class="k-bh-table" caption="@L["BearHunt.Unreliable"].Value">
                     <thead><tr><th>@L["BearHunt.Player"]</th><th class="k-num">@L["BearHunt.Rate"]</th><th class="k-num">@L["BearHunt.JoinedOfCounted"]</th></tr></thead>
                     <tbody>
                     @foreach (var u in Model.Unreliable.Items)
@@ -56,7 +56,7 @@
             }
             else
             {
-                <k-table caption="@L["BearHunt.Promotion"].Value" stack-below="0">
+                <k-table class="k-bh-table" caption="@L["BearHunt.Promotion"].Value">
                     <thead><tr><th>@L["BearHunt.Player"]</th><th class="k-num">@L["BearHunt.Rate"]</th><th class="k-num">@L["BearHunt.AverageDamage"]</th></tr></thead>
                     <tbody>
                     @foreach (var p in Model.Promotion.Items)
@@ -75,7 +75,7 @@
     Func<object?, IHtmlContent> attendanceBody =
         @<text>
             <p class="k-bh-note">@L["BearHunt.AttendanceHelp"]</p>
-            <k-table caption="@L["BearHunt.Attendance"].Value" data-bearhunt-attendance>
+            <k-table class="k-bh-table" caption="@L["BearHunt.Attendance"].Value" data-bearhunt-attendance>
                 <thead><tr><th>@L["BearHunt.Player"]</th><th class="k-num">@L["BearHunt.Rate"]</th><th class="k-num">@L["BearHunt.JoinedOfCounted"]</th></tr></thead>
                 <tbody>
                 @foreach (var a in Model.Attendance.Items)
@@ -124,7 +124,7 @@ else
         }
         else
         {
-            <k-table caption="@L["BearHunt.Top"].Value" stack-below="0">
+            <k-table class="k-bh-table" caption="@L["BearHunt.Top"].Value">
                 <thead><tr><th>@L["BearHunt.Player"]</th><th class="k-num">@L["BearHunt.TotalDamage"]</th><th class="k-num">@L["BearHunt.HuntsCount"]</th></tr></thead>
                 <tbody>
                 @foreach (var c in r.TopContributors)

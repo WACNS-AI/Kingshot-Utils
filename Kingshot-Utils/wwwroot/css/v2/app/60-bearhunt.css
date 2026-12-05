@@ -54,6 +54,18 @@
     gap: var(--k-space-3);
   }
 
+  /* The heading above each table already names it; the caption stays for screen readers only. */
+  .k-bh-table .k-table-caption {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
   .k-bh-note,
   .k-bh-trap {
     color: var(--k-text-2);

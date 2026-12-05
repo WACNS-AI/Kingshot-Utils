@@ -14,79 +14,56 @@
         ("signals", "Quiet.Group.Signals", "Quiet.Group.SignalsHelp", "sp"),
         ("nodata", "Quiet.Group.NoData", "Quiet.Group.NoDataHelp", "np"),
     };
-    // A closed fold's link: this URL with the fold added to open=, every other parameter (a, the page numbers) kept.
-    string LoadHref(string name)
-    {
-        var parts = new List<string>();
-        foreach (var (key, values) in Context.Request.Query)
-        {
-            if (key == "open")
-                continue;
-            foreach (var value in values)
-                parts.Add(Uri.EscapeDataString(key) + "=" + Uri.EscapeDataString(value ?? string.Empty));
-        }
-
-        var names = Context.Request.Query["open"].ToString()
-            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Append(name)
-            .Distinct(StringComparer.Ordinal);
-        parts.Add("open=" + string.Join(",", names.Select(Uri.EscapeDataString)));
-        return (Context.Request.PathBase + Context.Request.Path).Value + "?" + string.Join("&", parts);
-    }
     var total = Model.Groups.Sum(g => g.Total);
 }
 
-<partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Quiet.Title"].Value) { Lede = L["Quiet.Lede", days].Value }' />
-<div class="kc-stack">
-<partial name="Kc/_Notice" model='new NoticeVm(NoticeTone.Info, L["Quiet.SignalsNotLogins"].Value)' />
+<partial name="K/_PageHeader" model='new KPageHeaderVm(L["Quiet.Title"].Value, L["Quiet.Lede", days].Value)' />
+<div class="k-hist-stack">
+<partial name="K/_Notice" model='new KNoticeVm("info", L["Quiet.SignalsNotLogins"].Value, null)' />
 
 @if (Model.Options.Count == 0)
 {
     <div data-quiet-none>
-        <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["Quiet.NoAlliance"].Value) { Icon = EmptyIcon.Search }' />
+        <partial name="K/_Empty" model='new KEmptyVm(L["Quiet.NoAlliance"].Value, null, null, null)' />
     </div>
 }
 else
 {
 @if (Model.Options.Count > 1)
 {
-    <form method="get" action="/history/quiet" class="kc-panel kc-filters">
-        <kc-field label="@L["Quiet.Alliance"]">
+    <form method="get" action="/history/quiet" class="k-card k-hist-filter">
+        <k-field label="@L["Quiet.Alliance"]">
             <select id="quiet-a" name="a">
                 @foreach (var o in Model.Options)
                 {
                     <option value="@HistoryService.Key(o)" selected="@(o == Model.Selected)">[@o.Tag] #@o.Kid.ToString(inv)</option>
                 }
             </select>
-        </kc-field>
-        <div class="kc-filters-actions">
-            <button type="submit" kc-button="secondary">@L["Quiet.Show"]</button>
-        </div>
+        </k-field>
+        <k-button kind="glass" type="submit">@L["Quiet.Show"]</k-button>
     </form>
 }
 
 @if (Model.Selected is { } sel)
 {
-    <section class="kc-panel kc-stack" aria-labelledby="quiet-hero">
-        <header class="kc-panel-head">
-            <h2 id="quiet-hero" class="kc-panel-title"><a href="/alliances/@sel.Kid.ToString(inv)/@Uri.EscapeDataString(sel.Tag)"><bdi dir="auto">[@sel.Tag]</bdi></a></h2>
-        </header>
-        <dl class="kc-stats" data-quiet-summary>
-            <partial name="Kc/_Stat" model='new StatVm(L["Quiet.Group.Quiet"].Value, Model.Groups[0].Total.ToString("N0", inv))' />
-            <partial name="Kc/_Stat" model='new StatVm(L["Quiet.Group.Signals"].Value, Model.Groups[1].Total.ToString("N0", inv))' />
-            <partial name="Kc/_Stat" model='new StatVm(L["Quiet.Group.NoData"].Value, Model.Groups[2].Total.ToString("N0", inv))' />
-        </dl>
-    </section>
+    <k-card kind="glass" class="k-hist-stack" aria-labelledby="quiet-hero">
+        <h2 id="quiet-hero" class="k-hist-title"><a href="/alliances/@sel.Kid.ToString(inv)/@Uri.EscapeDataString(sel.Tag)"><bdi dir="auto">[@sel.Tag]</bdi></a></h2>
+        <div class="k-hist-stats" data-quiet-summary>
+            <partial name="K/_Stat" model='new KStatVm(L["Quiet.Group.Quiet"].Value, Model.Groups[0].Total.ToString("N0", inv), null, 0, null)' />
+            <partial name="K/_Stat" model='new KStatVm(L["Quiet.Group.Signals"].Value, Model.Groups[1].Total.ToString("N0", inv), null, 0, null)' />
+            <partial name="K/_Stat" model='new KStatVm(L["Quiet.Group.NoData"].Value, Model.Groups[2].Total.ToString("N0", inv), null, 0, null)' />
+        </div>
+    </k-card>
 }
 @if (total == 0)
 {
     <div data-quiet-empty>
-        <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["Quiet.NoMembers"].Value) { Icon = EmptyIcon.Inbox }' />
+        <partial name="K/_Empty" model='new KEmptyVm(L["Quiet.NoMembers"].Value, null, null, null)' />
     </div>
 }
 else if (!Model.HasRoster)
 {
-    <partial name="Kc/_Notice" model='new NoticeVm(NoticeTone.Warn, L["Quiet.NoRoster"].Value)' />
+    <partial name="K/_Notice" model='new KNoticeVm("warn", L["Quiet.NoRoster"].Value, null)' />
 }
 
 @foreach (var (g, def) in Model.Groups.Zip(groupDefs))
@@ -95,49 +72,45 @@ else if (!Model.HasRoster)
     {
         continue; // nothing to fold: the no-members line above covers an empty alliance
     }
-    <details class="kc-panel kc-fold" data-quiet-group="@def.Id" @(g.Page is not null ? "open" : "")>
-        <partial name="Kc/_FoldHead" model='(L[def.TitleKey].Value, g.Total.ToString("N0", inv))' />
-        <div class="kc-fold-body">
-            <p class="kc-small">@L[def.HelpKey, days]</p>
-            @if (g.Page is not { } page)
-            {
-                <a class="kc-fold-link" href="@LoadHref(def.Id)">@L["Quiet.Fold.Load", g.Total.ToString(inv)]</a>
-            }
-            else if (!page.IsEmpty)
-            {
-                <div class="kc-feed">
-                    @foreach (var m in page.Items)
-                    {
-                        <div class="kc-feed-row kc-quiet-row">
-                            @if (m.Member.GovernorId is { } gid)
+    Func<object?, IHtmlContent> rows = @<text>
+        @if (g.Page is { IsEmpty: false } page)
+        {
+            <div class="k-hist-list">
+                @foreach (var m in page.Items)
+                {
+                    <div class="k-quiet-row">
+                        @if (m.Member.GovernorId is { } gid)
+                        {
+                            <a class="k-quiet-name" href="/players/@gid.ToString(inv)">@Html.GameName(m.Member.Name ?? gid.ToString(inv))</a>
+                        }
+                        else
+                        {
+                            <span class="k-quiet-name">@Html.GameName(m.Member.Name ?? m.Member.Uid.ToString(inv))</span>
+                        }
+                        <span class="k-quiet-meta">
+                            @Html.CompactNumber(m.Power, nullMark: true)
+                            <span aria-hidden="true"> · </span>
+                            <span dir="ltr">@D(m.Result.LastSignalDay)</span>
+                            <span aria-hidden="true"> · </span>
+                            @if (m.Reliability is { } r)
                             {
-                                <a href="/players/@gid.ToString(inv)">@Html.GameName(m.Member.Name ?? gid.ToString(inv))</a>
+                                @L["Admin.Events.ReliabilityValue", r.Joined.ToString(inv), r.Marked.ToString(inv)]
                             }
                             else
                             {
-                                @Html.GameName(m.Member.Name ?? m.Member.Uid.ToString(inv))
+                                @Html.NotAvailable(mark: true)
                             }
-                            <span class="kc-quiet-meta">
-                                @Html.CompactNumber(m.Power, nullMark: true)
-                                <span aria-hidden="true"> · </span>
-                                <span dir="ltr">@D(m.Result.LastSignalDay)</span>
-                                <span aria-hidden="true"> · </span>
-                                @if (m.Reliability is { } r)
-                                {
-                                    @L["Admin.Events.ReliabilityValue", r.Joined.ToString(inv), r.Marked.ToString(inv)]
-                                }
-                                else
-                                {
-                                    @Html.NotAvailable(mark: true)
-                                }
-                            </span>
-                        </div>
-                    }
-                </div>
-                <partial name="_Pager" model='PagerVm.For(page, def.Param)' />
-            }
-        </div>
-    </details>
+                        </span>
+                    </div>
+                }
+            </div>
+            <partial name="K/_Pager" model='PagerVm.For(page, def.Param)' />
+        }
+    </text>;
+    <div data-quiet-group="@def.Id">
+        <p class="k-hist-help">@L[def.HelpKey, days]</p>
+        <partial name="K/_Fold" model='new KFoldVm("quiet-" + def.Id, L[def.TitleKey].Value, g.Page is not null, rows(null), g.Total.ToString("N0", inv), def.Id, null, L["Quiet.Fold.LoadHint", g.Total.ToString(inv)].Value)' />
+    </div>
 }
 }
 </div>

@@ -82,7 +82,7 @@ public class BearHuntPublicPagingTests
         Assert.Contains("href=\"/bear-hunt/" + hunt.Id + "?sort=rank\"", byDamage);
         // the total is over every line, not just the page on screen (1M + 2M + ... + 8M)
         Assert.Contains("data-hunt-total data-value=\"36000000\"", byDamage);
-        Assert.Contains("data-reveal=\"count\"", byDamage);
+        Assert.Matches("<div class=\"k-bh-stats\" data-reveal=\"count\">", byDamage);
     }
 
     [Fact]
@@ -207,5 +207,53 @@ public class BearHuntPublicPagingTests
         Assert.Contains("data-k-countdown", index);
         foreach (var html in new[] { upcoming, done, index })
             Assert.DoesNotContain("kc-", html);
+    }
+
+    private static string Phases(string html) =>
+        string.Join(",", Regex.Matches(html, @"k-phase__step"" data-state=""(\w+)""").Select(m => m.Groups[1].Value));
+
+    [Fact]
+    public async Task Phase_states_are_exact_for_upcoming_waiting_and_done_hunts()
+    {
+        using var env = new EventsEnv();
+        var store = env.Get<BearHuntStore>();
+        var s = await env.Get<ISiteSettingsService>().GetAsync();
+        var ahead = await store.CreateAsync(env.Now.AddHours(5), null, null, null);
+        var waiting = await store.CreateAsync(env.Now.AddDays(-2), null, null, null);
+        var done = await store.CreateAsync(env.Now.AddDays(-3), null, null, null);
+        await store.AddAsync(done.Id, "Ann", null, s);
+        var line = (await store.EntriesAsync(done.Id)).Single();
+        await store.SaveEntriesAsync(done, [new EntryEdit(line.Id, true, true, 5_000_000L, 1, 1)]);
+
+        var upcomingHtml = await GetAsync(env, $"/bear-hunt/{ahead.Id}");
+        var waitingHtml = await GetAsync(env, $"/bear-hunt/{waiting.Id}");
+        var doneHtml = await GetAsync(env, $"/bear-hunt/{done.Id}");
+
+        Assert.Equal("now,next,next", Phases(upcomingHtml));
+        Assert.Equal("done,done,now", Phases(waitingHtml));
+        Assert.Contains("Waiting for results", waitingHtml);
+        Assert.DoesNotContain("Results in", waitingHtml);
+        Assert.Equal("done,done,done", Phases(doneHtml));
+        Assert.Contains("data-hunt-phase=\"done\"", doneHtml);
+        Assert.DoesNotContain("data-k-countdown", doneHtml);
+        Assert.Matches("<p[^>]*data-hunt-updated>[^<]*<time[^>]*data-local", doneHtml);
+    }
+
+    [Fact]
+    public async Task Ranking_tables_stack_on_phones_and_hide_their_duplicate_caption()
+    {
+        using var env = new EventsEnv();
+        var store = env.Get<BearHuntStore>();
+        var s = await env.Get<ISiteSettingsService>().GetAsync();
+        var hunt = await store.CreateAsync(env.Now.AddDays(-1), null, null, null);
+        await store.AddAsync(hunt.Id, "A very long player name that keeps going", "100000001", s);
+        var line = (await store.EntriesAsync(hunt.Id)).Single();
+        await store.SaveEntriesAsync(hunt, [new EntryEdit(line.Id, true, true, 5_000_000L, 1, 1)]);
+
+        var html = await GetAsync(env, "/bear-hunt");
+
+        var top = Regex.Match(html, "<table[^>]*>(?:(?!</table>).)*data-top=", RegexOptions.Singleline).Value;
+        Assert.Contains("k-table--stack", top);
+        Assert.Contains("k-bh-table", top);
     }
 }

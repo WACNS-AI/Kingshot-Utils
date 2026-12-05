@@ -479,6 +479,14 @@
   <data name="Admin.Keys.AccountGroupHelp" xml:space="preserve"><value>استخدم اسم المجموعة نفسه لمفاتيح حساب Discord نفسه، واسمًا مختلفًا لكل حساب منفصل. تبدأ المفاتيح الحالية في مجموعة «default».</value></data>
   <data name="Admin.Keys.SaveGroup" xml:space="preserve"><value>حفظ المجموعة</value></data>
   <data name="Admin.Keys.Done.group-saved" xml:space="preserve"><value>حُفظ حساب المفتاح.</value></data>
+  <data name="Admin.AllianceAccent.Title" xml:space="preserve"><value>لون التحالف</value></data>
+  <data name="Admin.AllianceAccent.Heading" xml:space="preserve"><value>لون التحالف</value></data>
+  <data name="Admin.AllianceAccent.Help" xml:space="preserve"><value>اللون الذي تظهر به صفحات هذا التحالف. اختر درجة لونية، ويضبط كل مظهر السطوع ليبقى النص مقروءًا. اترك الحقل فارغًا لإزالة اللون.</value></data>
+  <data name="Admin.AllianceAccent.Kingdom" xml:space="preserve"><value>المملكة</value></data>
+  <data name="Admin.AllianceAccent.Tag" xml:space="preserve"><value>وسم التحالف</value></data>
+  <data name="Admin.AllianceAccent.Hue" xml:space="preserve"><value>الدرجة اللونية (من 0 إلى 359)</value></data>
+  <data name="Admin.AllianceAccent.HueHelp" xml:space="preserve"><value>0 أحمر و120 أخضر و240 أزرق. الفارغ يزيل اللون.</value></data>
+  <data name="Admin.AllianceAccent.Invalid" xml:space="preserve"><value>يجب أن تكون الدرجة اللونية عددًا صحيحًا من 0 إلى 359، أو فارغة.</value></data>
   <data name="Admin.Accounts.Title" xml:space="preserve"><value>حسابات API</value></data>
   <data name="Admin.Accounts.ListTitle" xml:space="preserve"><value>حسابات Discord</value></data>
   <data name="Admin.Accounts.Help" xml:space="preserve"><value>أنشئ حسابًا لكل حساب Discord يملك مفاتيح MightPulse. عيّن المفاتيح من صفحة مفاتيح API. تغيير اسم الحساب لا يغيّر حصته.</value></data>
@@ -602,6 +610,15 @@
   <data name="Account.Plan.Default" xml:space="preserve"><value>مشمولة مع كل حساب</value></data>
   <data name="Account.Plan.NoEnd" xml:space="preserve"><value>بلا تاريخ انتهاء</value></data>
   <data name="Account.Plan.SeeAll" xml:space="preserve"><value>قارن الخطط</value></data>
+  <data name="Account.Theme.Title" xml:space="preserve"><value>المظهر</value></data>
+  <data name="Account.Theme.Help" xml:space="preserve"><value>اختر شكل الموقع لك. يُحفظ في حسابك ويرافقك على كل أجهزتك.</value></data>
+  <data name="Account.Theme.Apply" xml:space="preserve"><value>تطبيق المظهر</value></data>
+  <data name="Account.Theme.Name.auto" xml:space="preserve"><value>تلقائي</value></data>
+  <data name="Account.Theme.Name.night" xml:space="preserve"><value>ليلي</value></data>
+  <data name="Account.Theme.Name.day" xml:space="preserve"><value>نهاري</value></data>
+  <data name="Account.Theme.Name.ember" xml:space="preserve"><value>جمري</value></data>
+  <data name="Account.Theme.Name.jade" xml:space="preserve"><value>يشمي</value></data>
+  <data name="Account.Theme.Name.contrast" xml:space="preserve"><value>تباين عالٍ</value></data>
   <data name="Admin.Users.Title" xml:space="preserve"><value>المستخدمون</value></data>
   <data name="Admin.Users.ListTitle" xml:space="preserve"><value>الحسابات</value></data>
   <data name="Admin.Users.Help" xml:space="preserve"><value>ابحث بالاسم الظاهر أو البريد. البريد خاص ويظهر هنا فقط.</value></data>
@@ -1996,7 +2013,6 @@
   <data name="Watch.Add" xml:space="preserve"><value>أضف إلى قائمة المتابعة</value></data>
   <data name="Watch.Remove" xml:space="preserve"><value>أزل من قائمة المتابعة</value></data>
   <data name="Watchlist.Title" xml:space="preserve"><value>قائمة المتابعة</value></data>
-  <data name="Watchlist.Lede" xml:space="preserve"><value>لاعبون وتحالفات يتابعها الموقع كل يوم، مع قوتهم والتغيّر خلال آخر 7 أيام.</value></data>
   <data name="Watchlist.Empty" xml:space="preserve"><value>لا شيء في قائمة المتابعة بعد.</value></data>
   <data name="Watchlist.EmptyOwner" xml:space="preserve"><value>لا شيء في قائمة المتابعة بعد. استخدم «أضف إلى قائمة المتابعة» في صفحة لاعب أو تحالف.</value></data>
   <data name="Watchlist.Alliances" xml:space="preserve"><value>التحالفات</value></data>
@@ -2037,6 +2053,7 @@
   <data name="Quiet.Group.SignalsHelp" xml:space="preserve"><value>تغيّر شيء خلال آخر {0} أيام.</value></data>
   <data name="Quiet.Group.NoData" xml:space="preserve"><value>بيانات غير كافية</value></data>
   <data name="Quiet.Group.NoDataHelp" xml:space="preserve"><value>أقل من {0} أيام من اللقطات، أو لا لقطة من اليوم الأخير.</value></data>
+  <data name="Quiet.Fold.LoadHint" xml:space="preserve"><value>عرض هؤلاء الأعضاء ({0})</value></data>
   <data name="Quiet.Member" xml:space="preserve"><value>العضو</value></data>
   <data name="Quiet.LastSignal" xml:space="preserve"><value>آخر تغيّر مرصود (يوم UTC)</value></data>
   <data name="Quiet.Reliability" xml:space="preserve"><value>حضور الفعاليات</value></data>
@@ -2061,13 +2078,11 @@
   <data name="BearHunt.Window" xml:space="preserve"><value>بناءً على آخر {0} من الصيدات.</value></data>
   <data name="BearHunt.Trend" xml:space="preserve"><value>قوة الصيد (إجمالي الضرر في اليوم)</value></data>
   <data name="BearHunt.Top" xml:space="preserve"><value>أعلى المساهمين</value></data>
-  <data name="BearHunt.InHunts" xml:space="preserve"><value>في {0} من الصيدات</value></data>
   <data name="BearHunt.NoDamage" xml:space="preserve"><value>لم يُدخل أي ضرر بعد.</value></data>
   <data name="BearHunt.Unreliable" xml:space="preserve"><value>لاعبو الصف الأمامي غير المنتظمين</value></data>
   <data name="BearHunt.UnreliableHelp" xml:space="preserve"><value>وُضعوا في الصفوف 1–{0} وحضروا أقل من {1}% من المرات، بعد {2} صيدات محسوبة على الأقل هناك.</value></data>
   <data name="BearHunt.Promotion" xml:space="preserve"><value>المرشحون للترقية</value></data>
   <data name="BearHunt.PromotionHelp" xml:space="preserve"><value>ليسوا في الصف الأمامي، حضروا {0}% من الصيدات على الأقل ورفعوا ضررهم بنسبة {1}% على الأقل، بعد {2} صيدات محسوبة على الأقل.</value></data>
-  <data name="BearHunt.JoinedCount" xml:space="preserve"><value>حضر {0} من {1}</value></data>
   <data name="BearHunt.NobodyListed" xml:space="preserve"><value>لا أحد حاليًا.</value></data>
   <data name="BearHunt.Attendance" xml:space="preserve"><value>الحضور</value></data>
   <data name="BearHunt.AttendanceHelp" xml:space="preserve"><value>يُحسب الصيد عندما يكون اللاعب متوقعًا أو حاضرًا وسُجّل الحضور.</value></data>
@@ -2094,6 +2109,7 @@
   <data name="BearHunt.Phase.Scheduled" xml:space="preserve"><value>مجدول</value></data>
   <data name="BearHunt.Phase.Fought" xml:space="preserve"><value>الصيد</value></data>
   <data name="BearHunt.Phase.Results" xml:space="preserve"><value>النتائج</value></data>
+  <data name="BearHunt.Phase.Waiting" xml:space="preserve"><value>بانتظار النتائج</value></data>
   <data name="BearHunt.StartsIn" xml:space="preserve"><value>يبدأ الصيد بعد</value></data>
   <data name="BearHunt.Next" xml:space="preserve"><value>الصيد القادم</value></data>
   <data name="BearHunt.HuntsCount" xml:space="preserve"><value>الصيدات</value></data>
@@ -2771,7 +2787,6 @@
   <data name="GiftCodes.Me.Progress" xml:space="preserve"><value>تمت المطالبة بـ {0} من {1} رمزًا</value></data>
   <data name="Watchlist.Hero.Summary" xml:space="preserve"><value>تتم متابعة {0} تحالفًا و{1} لاعبًا</value></data>
   <data name="Watchlist.Rank" xml:space="preserve"><value>القوة {0}</value></data>
-  <data name="Quiet.Fold.Load" xml:space="preserve"><value>عرض هؤلاء الأعضاء ({0})</value></data>
   <data name="Admin.GiftCodes.Set.ShowPast" xml:space="preserve"><value>عرض الرموز السابقة في الصفحة العامة</value></data>
   <data name="Admin.GiftCodes.Set.ShowPastHelp" xml:space="preserve"><value>يضيف قسمًا مطويًا بعنوان «الرموز السابقة» أسفل القائمة.</value></data>
 <!-- end kc batch 6 -->
@@ -2884,23 +2899,13 @@
   <data name="K.Stat.Flat" xml:space="preserve"><value>دون تغيير</value></data>
   <data name="K.Stat.Up" xml:space="preserve"><value>ارتفاع</value></data>
   <data name="StyleGuide.Title" xml:space="preserve"><value>دليل الأسلوب</value></data>
-  <data name="StyleGuide.Eyebrow" xml:space="preserve"><value>أدوات المالك</value></data>
-  <data name="StyleGuide.Lede" xml:space="preserve"><value>كل المكوّنات المشتركة بحالاتها وباللغتين. نصوص تجريبية فقط، بلا بيانات من اللعبة.</value></data>
+  <data name="StyleGuide.Lede" xml:space="preserve"><value>كل مكوّنات التصميم الجديد في الثيمات الخمسة. نصوص تجريبية فقط، بلا بيانات من اللعبة.</value></data>
   <data name="StyleGuide.Action.Admin" xml:space="preserve"><value>العودة إلى الإدارة</value></data>
-  <data name="StyleGuide.Action.Other" xml:space="preserve"><value>عرض الإنجليزية</value></data>
-  <data name="StyleGuide.OtherLanguage" xml:space="preserve"><value>المكوّنات نفسها بالإنجليزية</value></data>
-  <data name="StyleGuide.HeaderNote" xml:space="preserve"><value>ترويسة الصفحة هي أعلى هذه الصفحة: سطر تمهيدي، والعنوان الرئيسي الوحيد، ومقدّمة، وأزرار في الطرف، وسطر عمر البيانات.</value></data>
   <data name="StyleGuide.Buttons" xml:space="preserve"><value>الأزرار</value></data>
-  <data name="StyleGuide.Buttons.Note" xml:space="preserve"><value>الذهبي هو الإجراء الرئيسي. الثانوي بجانبه، والشفاف فوق الأسطح المزدحمة، والأحمر للحذف. يفتح المرور اللون، ويُظهر تركيز لوحة المفاتيح حلقة ذهبية، ويُنزل الضغطُ الحافة. الأزرار الصغيرة بارتفاع 36 بكسل ومساحة لمس 44.</value></data>
-  <data name="StyleGuide.Disabled.Note" xml:space="preserve"><value>المعطّل: مسطّح بإطار متقطّع ونص خافت، ويبقى مقروءًا.</value></data>
   <data name="StyleGuide.Btn.Primary" xml:space="preserve"><value>استلام</value></data>
   <data name="StyleGuide.Btn.Secondary" xml:space="preserve"><value>تصدير</value></data>
   <data name="StyleGuide.Btn.Ghost" xml:space="preserve"><value>التفاصيل</value></data>
-  <data name="StyleGuide.Btn.Danger" xml:space="preserve"><value>حذف</value></data>
   <data name="StyleGuide.Btn.Disabled" xml:space="preserve"><value>ليس بعد</value></data>
-  <data name="StyleGuide.Btn.Older" xml:space="preserve"><value>الأزرار القديمة، إلى أن تنتقل صفحاتها إلى المكوّنات.</value></data>
-  <data name="StyleGuide.Btn.OldPrimary" xml:space="preserve"><value>زر أساسي</value></data>
-  <data name="StyleGuide.Btn.OldOutline" xml:space="preserve"><value>زر بإطار</value></data>
   <data name="StyleGuide.Fields" xml:space="preserve"><value>الحقول</value></data>
   <data name="StyleGuide.Field.Name" xml:space="preserve"><value>اسم الحاكم</value></data>
   <data name="StyleGuide.Field.NameHint" xml:space="preserve"><value>كما يظهر في اللعبة، بأي لغة.</value></data>
@@ -2912,8 +2917,6 @@
   <data name="StyleGuide.Field.RoleR5" xml:space="preserve"><value>قائد R5</value></data>
   <data name="StyleGuide.Field.RoleR4" xml:space="preserve"><value>ضابط R4</value></data>
   <data name="StyleGuide.Field.RoleMember" xml:space="preserve"><value>عضو</value></data>
-  <data name="StyleGuide.Field.Note" xml:space="preserve"><value>ملاحظة</value></data>
-  <data name="StyleGuide.Field.NoteHint" xml:space="preserve"><value>حتى 280 حرفًا.</value></data>
   <data name="StyleGuide.Field.Locked" xml:space="preserve"><value>المملكة الأم</value></data>
   <data name="StyleGuide.Field.LockedHint" xml:space="preserve"><value>تُضبط من الإعدادات.</value></data>
   <data name="StyleGuide.Choices" xml:space="preserve"><value>مربعات الاختيار والخيارات والمفاتيح</value></data>
@@ -2921,9 +2924,6 @@
   <data name="StyleGuide.Check.AlertsHint" xml:space="preserve"><value>عندما ترتفع قوة خصم تراقبه بسرعة.</value></data>
   <data name="StyleGuide.Check.Digest" xml:space="preserve"><value>ملخّص أسبوعي</value></data>
   <data name="StyleGuide.Check.Locked" xml:space="preserve"><value>للمالك فقط</value></data>
-  <data name="StyleGuide.Radio.Legend" xml:space="preserve"><value>اعرض الأوقات بتوقيت</value></data>
-  <data name="StyleGuide.Radio.Utc" xml:space="preserve"><value>UTC (توقيت اللعبة)</value></data>
-  <data name="StyleGuide.Radio.Local" xml:space="preserve"><value>توقيتي المحلي</value></data>
   <data name="StyleGuide.Switch.Public" xml:space="preserve"><value>قائمة الأعضاء علنية</value></data>
   <data name="StyleGuide.Switch.PublicHint" xml:space="preserve"><value>يراها كل من لديه الرابط.</value></data>
   <data name="StyleGuide.Switch.Checks" xml:space="preserve"><value>فحص رموز الهدايا</value></data>
@@ -2944,82 +2944,85 @@
   <data name="StyleGuide.Table.Row1" xml:space="preserve"><value>حاكم تجريبي</value></data>
   <data name="StyleGuide.Table.Row2" xml:space="preserve"><value>عينة ثانية</value></data>
   <data name="StyleGuide.Table.Row3" xml:space="preserve"><value>عينة ثالثة</value></data>
-  <data name="StyleGuide.Panels" xml:space="preserve"><value>اللوحات</value></data>
-  <data name="StyleGuide.Panel.Title" xml:space="preserve"><value>أعضاء التحالف</value></data>
-  <data name="StyleGuide.Panel.Body" xml:space="preserve"><value>تحمل اللوحة نموذجًا واحدًا أو جدولًا واحدًا. لا تتداخل اللوحات ولا تحمل ظلًّا.</value></data>
-  <data name="StyleGuide.Panel.Action" xml:space="preserve"><value>فتح</value></data>
-  <data name="StyleGuide.Panel.Gold" xml:space="preserve"><value>اللوحة الذهبية: أهم ما في الصفحة.</value></data>
   <data name="StyleGuide.Stats" xml:space="preserve"><value>الأرقام</value></data>
   <data name="StyleGuide.Stat.Power" xml:space="preserve"><value>القوة الإجمالية</value></data>
   <data name="StyleGuide.Stat.PowerNote" xml:space="preserve"><value>⁦+4.2%⁩ هذا الأسبوع</value></data>
   <data name="StyleGuide.Stat.Kills" xml:space="preserve"><value>القوات المقتولة</value></data>
   <data name="StyleGuide.Stat.KillsNote" xml:space="preserve"><value>⁦−1.1%⁩ هذا الأسبوع</value></data>
   <data name="StyleGuide.Stat.Members" xml:space="preserve"><value>الأعضاء</value></data>
-  <data name="StyleGuide.Stat.Gear" xml:space="preserve"><value>قوة العتاد</value></data>
   <data name="StyleGuide.Chips" xml:space="preserve"><value>الشارات والبث المباشر والرموز</value></data>
   <data name="StyleGuide.Chip.Milestone" xml:space="preserve"><value>إنجاز</value></data>
   <data name="StyleGuide.Chip.Win" xml:space="preserve"><value>انضم</value></data>
   <data name="StyleGuide.Chip.Info" xml:space="preserve"><value>جديد</value></data>
   <data name="StyleGuide.Chip.Stale" xml:space="preserve"><value>قديم</value></data>
   <data name="StyleGuide.Chip.Loss" xml:space="preserve"><value>خسارة</value></data>
-  <data name="StyleGuide.Chip.Mute" xml:space="preserve"><value>متوقف</value></data>
-  <data name="StyleGuide.Live" xml:space="preserve"><value>مباشر</value></data>
   <data name="StyleGuide.Notices" xml:space="preserve"><value>الإشعارات</value></data>
   <data name="StyleGuide.Notice.Info" xml:space="preserve"><value>تتحدّث قائمة الأعضاء كل ساعة.</value></data>
-  <data name="StyleGuide.Notice.Wait" xml:space="preserve"><value>جارٍ جلب أحدث الأرقام…</value></data>
   <data name="StyleGuide.Notice.Warn" xml:space="preserve"><value>خدمة بيانات اللعبة مشغولة. نعرض بيانات محفوظة منذ ساعتين.</value></data>
   <data name="StyleGuide.Notice.WarnAction" xml:space="preserve"><value>حاول مجددًا</value></data>
   <data name="StyleGuide.Notice.Error" xml:space="preserve"><value>رقم المملكة هذا غير موجود.</value></data>
   <data name="StyleGuide.Empty" xml:space="preserve"><value>الحالات الفارغة</value></data>
   <data name="StyleGuide.Empty.List" xml:space="preserve"><value>لا أحد في قائمة المراقبة بعد.</value></data>
   <data name="StyleGuide.Empty.ListAction" xml:space="preserve"><value>ابحث عن لاعب</value></data>
-  <data name="StyleGuide.Empty.Search" xml:space="preserve"><value>لا يوجد لاعب بهذا الاسم. تحقّق من الكتابة أو ابحث بالمعرّف.</value></data>
-  <data name="StyleGuide.Confirm" xml:space="preserve"><value>التأكيد</value></data>
-  <data name="StyleGuide.Confirm.Note" xml:space="preserve"><value>يفتح الزر السؤال بجانب الإجراء الفعلي، واضغطه مرة أخرى للتراجع.</value></data>
-  <data name="StyleGuide.Confirm.Trigger" xml:space="preserve"><value>إزالة التحالف</value></data>
-  <data name="StyleGuide.Confirm.Question" xml:space="preserve"><value>إزالة التحالف التجريبي من قائمة المراقبة؟ يبقى سجلّه المحفوظ.</value></data>
-  <data name="StyleGuide.Confirm.Yes" xml:space="preserve"><value>نعم، أزِله</value></data>
   <data name="StyleGuide.Skeleton" xml:space="preserve"><value>التحميل</value></data>
   <data name="StyleGuide.Fold" xml:space="preserve"><value>الأقسام القابلة للطي</value></data>
-  <data name="StyleGuide.Fold.Note" xml:space="preserve"><value>عنصر details أصلي بلا سكربت. القسم الثقيل يبدأ مغلقًا ويعرض رابطًا يعيد تحميل الصفحة وهو مفتوح.</value></data>
   <data name="StyleGuide.Fold.Open" xml:space="preserve"><value>قسم مفتوح</value></data>
   <data name="StyleGuide.Fold.Closed" xml:space="preserve"><value>قسم مغلق</value></data>
   <data name="StyleGuide.Fold.Lazy" xml:space="preserve"><value>قسم ثقيل</value></data>
   <data name="StyleGuide.Fold.Rows" xml:space="preserve"><value>تظهر الصفوف هنا.</value></data>
   <data name="StyleGuide.Fold.Cheap" xml:space="preserve"><value>محتوى خفيف يُعرض دائمًا.</value></data>
-  <data name="StyleGuide.Fold.Load" xml:space="preserve"><value>تحميل هذا القسم</value></data>
   <data name="StyleGuide.Pager" xml:space="preserve"><value>التنقّل بين الصفحات</value></data>
   <data name="StyleGuide.Pager.Note" xml:space="preserve"><value>أداتا تنقّل في صفحة واحدة، لكلٍّ منهما معاملها، وتبقى قيم الاستعلام الأخرى في كل رابط.</value></data>
-  <data name="StyleGuide.Vocabulary" xml:space="preserve"><value>عناصر قيادة المملكة</value></data>
-  <data name="StyleGuide.Motion" xml:space="preserve"><value>تتوقف كل الحركة عندما يطلب الجهاز تقليلها.</value></data>
-  <data name="StyleGuide.Hero.Live" xml:space="preserve"><value>عينة مباشرة</value></data>
-  <data name="StyleGuide.Hero.Title" xml:space="preserve"><value>غرفة الحرب</value></data>
-  <data name="StyleGuide.Hero.Text" xml:space="preserve"><value>واجهة بإطار ذهبي ولمعة وجمرات.</value></data>
-  <data name="StyleGuide.Count.Reset" xml:space="preserve"><value>إعادة التعيين اليومية</value></data>
-  <data name="StyleGuide.Count.Bear" xml:space="preserve"><value>صيد الدب</value></data>
-  <data name="StyleGuide.Split.Label" xml:space="preserve"><value>عينة: 55 بالمئة لنا</value></data>
-  <data name="StyleGuide.Split.Us" xml:space="preserve"><value>نحن</value></data>
-  <data name="StyleGuide.Split.Them" xml:space="preserve"><value>هم</value></data>
-  <data name="StyleGuide.Feed.Gift" xml:space="preserve"><value>رمز هدية تجريبي</value></data>
-  <data name="StyleGuide.Feed.GiftMeta" xml:space="preserve"><value>قبل دقيقتين · الهدايا</value></data>
-  <data name="StyleGuide.Feed.Rival" xml:space="preserve"><value>تنبيه خصم تجريبي</value></data>
-  <data name="StyleGuide.Feed.RivalMeta" xml:space="preserve"><value>قبل ساعة · المراقبة</value></data>
-  <data name="StyleGuide.Feed.Roster" xml:space="preserve"><value>ملاحظة أعضاء تجريبية</value></data>
-  <data name="StyleGuide.Feed.RosterMeta" xml:space="preserve"><value>إشارات، لا أوقات دخول</value></data>
-  <data name="StyleGuide.Feed.Event" xml:space="preserve"><value>حدث تجريبي</value></data>
-  <data name="StyleGuide.Feed.EventMeta" xml:space="preserve"><value>قريبًا · الأحداث</value></data>
-  <data name="StyleGuide.Feed.Milestone" xml:space="preserve"><value>إنجاز تجريبي</value></data>
-  <data name="StyleGuide.Feed.MilestoneMeta" xml:space="preserve"><value>اليوم · السجل</value></data>
-  <data name="StyleGuide.Tile.Roster" xml:space="preserve"><value>الأعضاء</value></data>
-  <data name="StyleGuide.Tile.Signups" xml:space="preserve"><value>التسجيل</value></data>
-  <data name="StyleGuide.Tile.Kvk" xml:space="preserve"><value>KvK</value></data>
-  <data name="StyleGuide.Tile.Watchlist" xml:space="preserve"><value>المراقبة</value></data>
-  <data name="StyleGuide.Tile.History" xml:space="preserve"><value>السجل</value></data>
-  <data name="StyleGuide.Confirm.OpenTrigger" xml:space="preserve"><value>تشغيل الفحص</value></data>
-  <data name="StyleGuide.Confirm.OpenQuestion" xml:space="preserve"><value>تشغيل فحص رموز الهدايا الآن؟ يبدأ أول فحص خلال دقيقة.</value></data>
-  <data name="StyleGuide.Confirm.OpenYes" xml:space="preserve"><value>نعم، شغّله</value></data>
   <data name="StyleGuide.Check.Rules" xml:space="preserve"><value>قرأتُ قواعد الفعالية</value></data>
   <data name="StyleGuide.Check.RulesError" xml:space="preserve"><value>ضع علامة في هذا المربع لإتمام التسجيل.</value></data>
+  <data name="StyleGuide.K.Themes" xml:space="preserve"><value>الثيم</value></data>
+  <data name="StyleGuide.K.Theme.all" xml:space="preserve"><value>الخمسة كلها</value></data>
+  <data name="StyleGuide.K.Theme.night" xml:space="preserve"><value>ليلي</value></data>
+  <data name="StyleGuide.K.Theme.day" xml:space="preserve"><value>نهاري</value></data>
+  <data name="StyleGuide.K.Theme.ember" xml:space="preserve"><value>جمري</value></data>
+  <data name="StyleGuide.K.Theme.jade" xml:space="preserve"><value>يشمي</value></data>
+  <data name="StyleGuide.K.Theme.contrast" xml:space="preserve"><value>تباين عالٍ</value></data>
+  <data name="StyleGuide.K.Tokens" xml:space="preserve"><value>الألوان والخطوط</value></data>
+  <data name="StyleGuide.K.Token.Accent" xml:space="preserve"><value>التمييز</value></data>
+  <data name="StyleGuide.K.Token.Accent2" xml:space="preserve"><value>التمييز 2</value></data>
+  <data name="StyleGuide.K.Token.Aurora" xml:space="preserve"><value>الشفق</value></data>
+  <data name="StyleGuide.K.Token.Win" xml:space="preserve"><value>فوز</value></data>
+  <data name="StyleGuide.K.Token.Loss" xml:space="preserve"><value>خسارة</value></data>
+  <data name="StyleGuide.K.Token.Warn" xml:space="preserve"><value>تحذير</value></data>
+  <data name="StyleGuide.K.Token.Info" xml:space="preserve"><value>معلومة</value></data>
+  <data name="StyleGuide.K.Token.Series" xml:space="preserve"><value>سلسلة</value></data>
+  <data name="StyleGuide.K.Type.Display" xml:space="preserve"><value>سطر العنوان الكبير</value></data>
+  <data name="StyleGuide.K.Type.Title" xml:space="preserve"><value>عنوان في وسط الصفحة</value></data>
+  <data name="StyleGuide.K.Type.Body" xml:space="preserve"><value>نص المتن مضبوط على قراءة طويلة بحجم وتباعد مريحين.</value></data>
+  <data name="StyleGuide.K.Type.Quiet" xml:space="preserve"><value>نص هادئ للملاحظات والتلميحات.</value></data>
+  <data name="StyleGuide.K.Btn.Link" xml:space="preserve"><value>افتح الصفحة</value></data>
+  <data name="StyleGuide.K.Chip.Link" xml:space="preserve"><value>رابط تصفية</value></data>
+  <data name="StyleGuide.K.Chip.Active" xml:space="preserve"><value>محدد</value></data>
+  <data name="StyleGuide.K.Badge.Info" xml:space="preserve"><value>تجريبي</value></data>
+  <data name="StyleGuide.K.Avatars" xml:space="preserve"><value>الصور الرمزية والشعار</value></data>
+  <data name="StyleGuide.K.Cards" xml:space="preserve"><value>البطاقات</value></data>
+  <data name="StyleGuide.K.Card.Glass" xml:space="preserve"><value>بطاقة زجاجية</value></data>
+  <data name="StyleGuide.K.Card.GlassBody" xml:space="preserve"><value>مصنفرة حيث يستطيع المتصفح تمويه ما خلفها، ومصمتة في غير ذلك.</value></data>
+  <data name="StyleGuide.K.Card.Solid" xml:space="preserve"><value>بطاقة مصمتة</value></data>
+  <data name="StyleGuide.K.Card.SolidBody" xml:space="preserve"><value>الحاوية اليومية لكتلة من المحتوى.</value></data>
+  <data name="StyleGuide.K.Stat.Flat" xml:space="preserve"><value>دون تغيير</value></data>
+  <data name="StyleGuide.K.Rows" xml:space="preserve"><value>صفوف القوائم</value></data>
+  <data name="StyleGuide.K.Row.Meta" xml:space="preserve"><value>تحالف تجريبي · المرتبة 1</value></data>
+  <data name="StyleGuide.K.Notice.Success" xml:space="preserve"><value>تم حفظ تغييراتك.</value></data>
+  <data name="StyleGuide.K.Empty.Body" xml:space="preserve"><value>أضف لاعبًا وستظهر قوته هنا.</value></data>
+  <data name="StyleGuide.K.Tabs" xml:space="preserve"><value>التبويبات</value></data>
+  <data name="StyleGuide.K.Tabs.Label" xml:space="preserve"><value>أقسام تجريبية</value></data>
+  <data name="StyleGuide.K.Tabs.Overview" xml:space="preserve"><value>نظرة عامة</value></data>
+  <data name="StyleGuide.K.Tabs.Members" xml:space="preserve"><value>الأعضاء</value></data>
+  <data name="StyleGuide.K.Tabs.History" xml:space="preserve"><value>السجل</value></data>
+  <data name="StyleGuide.K.Chart" xml:space="preserve"><value>إطار الرسم البياني</value></data>
+  <data name="StyleGuide.K.Chart.Title" xml:space="preserve"><value>القوة على مدى ثمانية أسابيع</value></data>
+  <data name="StyleGuide.K.Chart.Summary" xml:space="preserve"><value>القوة ترتفع والقتلى ينخفضون والأعضاء ثابتون على مدى ثمانية أسابيع.</value></data>
+  <data name="StyleGuide.K.Chart.Table" xml:space="preserve"><value>تُعرض هنا الأرقام نفسها في جدول.</value></data>
+  <data name="StyleGuide.K.Sheet" xml:space="preserve"><value>اللوحة المنبثقة</value></data>
+  <data name="StyleGuide.K.Sheet.Open" xml:space="preserve"><value>افتح اللوحة</value></data>
+  <data name="StyleGuide.K.Sheet.Title" xml:space="preserve"><value>لوحة تجريبية</value></data>
+  <data name="StyleGuide.K.Sheet.Body" xml:space="preserve"><value>لوحة سفلية على الهاتف ولوحة في الوسط على الشاشة العريضة. يغلقها زر الهروب أو النقر خارجها.</value></data>
   <data name="Admin.Users.BanConfirm" xml:space="preserve"><value>حظر هذا الحساب؟ لن يتمكن صاحبه من تسجيل الدخول.</value></data>
   <data name="Admin.Users.PlanEndConfirm" xml:space="preserve"><value>إنهاء هذه الخطة الآن؟ سيعود الحساب إلى الخطة الافتراضية.</value></data>
   <data name="Admin.Plans.DeleteConfirm" xml:space="preserve"><value>حذف هذه الخطة؟ لا يمكن التراجع عن ذلك.</value></data>

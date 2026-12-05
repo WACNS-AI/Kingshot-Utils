@@ -36,7 +36,6 @@ public class SiteCssBatch7Tests
 
         var withoutComments = Regex.Replace(Block(), @"/\*.*?\*/", "", RegexOptions.Singleline);
         var classes = Regex.Matches(withoutComments, @"\.(kc7-[a-z0-9_-]+)").Select(m => m.Groups[1].Value).Distinct().ToList();
-        Assert.NotEmpty(classes);
         var unused = classes.Where(c => !Regex.IsMatch(text, @"(?<![\w-])" + Regex.Escape(c) + @"(?![\w-])")).ToList();
         Assert.True(unused.Count == 0, "unused kc7 classes: " + string.Join(", ", unused));
     }

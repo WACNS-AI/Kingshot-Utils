@@ -301,6 +301,14 @@ public sealed class SeededSite : IAsyncDisposable
         foreach (var gid in members.Take(3))
             await store.AddAsync(hunt.Id, null, gid, settings);
         HuntId = hunt.Id;
+
+        // A finished hunt with results and long names, so the ranking tables have rows (and phone layouts have something wide to hold).
+        var past = await store.CreateAsync(DateTime.UtcNow.AddDays(-3), 2, null, null);
+        string[] names = ["Seeded Example Player With A Very Long Display Name", "Another Example Name That Keeps On Going", "Short"];
+        foreach (var name in names)
+            await store.AddAsync(past.Id, name, null, settings);
+        var lines = await store.EntriesAsync(past.Id);
+        await store.SaveEntriesAsync(past, lines.Select((e, i) => new EntryEdit(e.Id, true, true, (3 - i) * 1_500_000_000L, i + 1, i + 1)).ToList());
     }
 
     private async Task SeedGiftCodeAndRunAsync()

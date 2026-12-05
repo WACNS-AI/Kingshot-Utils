@@ -54,14 +54,54 @@ public class AccountPageRedesignTests
         var s = await UserSession.SignedInAsync(f, Id("Google", "g1", "a@example.com", true, "Ada Lovelace"));
         var html = await PageAsync(s);
 
-        Assert.Contains("kc-hero", html);
-        var ids = new[] { "acct-player", "acct-home", "acct-plan", "acct-logins", "acct-delete" }
+        Assert.Contains("k-card--hero", html);
+        var main = html[html.IndexOf("<main", StringComparison.Ordinal)..html.IndexOf("</main>", StringComparison.Ordinal)];
+        Assert.DoesNotContain("kc-", main);
+        Assert.DoesNotContain("kc7-", main);
+        var ids = new[] { "acct-player", "acct-home", "acct-plan", "acct-theme", "acct-logins", "acct-delete" }
             .Select(id => (Id: id, At: html.IndexOf($"id=\"{id}\"", StringComparison.Ordinal)))
             .ToList();
         Assert.All(ids, x => Assert.True(x.At >= 0, $"{x.Id} missing"));
         Assert.True(ids.Single(x => x.Id == "acct-player").At < ids.Single(x => x.Id == "acct-home").At);
         Assert.True(ids.Single(x => x.Id == "acct-home").At < ids.Single(x => x.Id == "acct-logins").At);
         Assert.True(ids.Single(x => x.Id == "acct-logins").At < ids.Single(x => x.Id == "acct-delete").At);
+    }
+
+    [Fact]
+    public async Task Theme_section_posts_the_enabled_themes_to_the_theme_switch()
+    {
+        using var f = NewFactory();
+        var s = await UserSession.SignedInAsync(f, Id("Google", "g1"));
+        var theme = Section(await PageAsync(s), "acct-theme");
+
+        Assert.Contains("action=\"/theme\"", theme);
+        Assert.Contains("method=\"post\"", theme);
+        Assert.Contains("name=\"__RequestVerificationToken\"", theme);
+        Assert.Contains("name=\"returnUrl\" value=\"/account", theme);
+        // Automatic first, the current choice (the site default here) ticked.
+        var radios = System.Text.RegularExpressions.Regex.Matches(theme, "<input[^>]*type=\"radio\"[^>]*>").Select(m => m.Value).ToList();
+        Assert.True(radios.Count >= 1, "no theme radios");
+        Assert.Contains("value=\"auto\"", radios[0]);
+        Assert.Single(radios, r => r.Contains("checked", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Theme_section_offers_only_enabled_themes()
+    {
+        using var f = NewFactory();
+        await f.Services.GetRequiredService<Kingshot_Utils.Settings.ISiteSettingsService>()
+            .SaveAsync(new Kingshot_Utils.Settings.SiteSettings { EnabledThemes = ["night", "jade"], DefaultTheme = "night" });
+        var s = await UserSession.SignedInAsync(f, Id("Google", "g1"));
+        var theme = Section(await PageAsync(s), "acct-theme");
+
+        Assert.Contains("value=\"auto\"", theme);
+        Assert.Contains("value=\"night\"", theme);
+        Assert.Contains("value=\"jade\"", theme);
+        Assert.DoesNotContain("value=\"ember\"", theme);
+        Assert.DoesNotContain("value=\"day\"", theme);
+        var radios = System.Text.RegularExpressions.Regex.Matches(theme, "<input[^>]*type=\"radio\"[^>]*>").Select(m => m.Value).ToList();
+        Assert.Equal(3, radios.Count);
+        Assert.Contains("checked", radios.Single(r => r.Contains("value=\"night\"", StringComparison.Ordinal)));
     }
 
     [Fact]
@@ -77,11 +117,11 @@ public class AccountPageRedesignTests
 
         var from = html.IndexOf("data-login=\"Google\"", StringComparison.Ordinal);
         var li = html[from..html.IndexOf("</li>", from, StringComparison.Ordinal)];
-        Assert.Contains("kc-confirm kc-confirm--danger", li);
-        Assert.Contains("kc-btn--danger", li);
+        Assert.Contains("k-confirm k-confirm--danger", li);
+        Assert.Contains("k-danger", li);
         var action = li.IndexOf("action=\"/account/unlink/Google\"", StringComparison.Ordinal);
         Assert.True(action > 0, "unlink form missing");
-        Assert.True(li.LastIndexOf("<details class=\"kc-confirm", action, StringComparison.Ordinal) >= 0, "remove form is not inside a confirm");
+        Assert.True(li.LastIndexOf("<details class=\"k-confirm", action, StringComparison.Ordinal) >= 0, "remove form is not inside a confirm");
         Assert.True(li.IndexOf("</details>", action, StringComparison.Ordinal) > action, "remove form is not inside a confirm");
     }
 
@@ -93,7 +133,7 @@ public class AccountPageRedesignTests
         var logins = Section(await PageAsync(s), "acct-logins");
 
         Assert.DoesNotContain("/account/unlink/", logins);
-        Assert.DoesNotContain("kc-confirm", logins);
+        Assert.DoesNotContain("k-confirm", logins);
         Assert.Contains("cannot be removed", logins);
     }
 
@@ -104,10 +144,10 @@ public class AccountPageRedesignTests
         var s = await UserSession.SignedInAsync(f, Id("Google", "g1"));
         var danger = Section(await PageAsync(s), "acct-delete");
 
-        Assert.Contains("kc7-danger", danger);
-        Assert.Contains("kc-confirm kc-confirm--danger", danger);
+        Assert.Contains("k-account-danger", danger);
+        Assert.Contains("k-confirm k-confirm--danger", danger);
         Assert.Contains("action=\"/account/delete\"", danger);
-        Assert.Contains("kc-btn--danger", danger);
+        Assert.Contains("k-danger", danger);
         Assert.Contains("name=\"__RequestVerificationToken\"", danger);
         var details = TagWith(danger, "<details");
         Assert.DoesNotContain(" open", details);

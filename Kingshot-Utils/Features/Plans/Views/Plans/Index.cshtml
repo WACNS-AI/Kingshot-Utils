@@ -10,61 +10,52 @@
     var currentName = Model.Plans.FirstOrDefault(p => p.Id == Model.CurrentPlanId)?.Name;
 }
 
-@{
-    Func<object?, IHtmlContent> who =
-        @<text>
-            @if (Visitor.UserId is null)
-            {
-                <p class="kc-small">@L["Kc7.Plans.SignInHint"]</p>
-            }
-            else if (currentName is not null)
-            {
-                <p><span>@L["Kc7.Plans.YourPlan"]</span> <strong dir="auto">@currentName</strong></p>
-            }
-        </text>;
-}
-<partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Plans.Title"].Value) { TitleId = "plans-title", Lede = L["Plans.Intro", siteName].Value, Below = who(null) }' />
-<div class="kc-stack">
+<div class="k-plans-page">
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Plans.Title"].Value, L["Plans.Intro", siteName].Value)' />
 
-<ul class="kc7-plans">
-    @foreach (var plan in Model.Plans)
+    @if (Visitor.UserId is null)
     {
-        var current = Model.CurrentPlanId == plan.Id;
-        <li class="@(current ? "kc-panel kc-panel--gold" : "kc-panel")" data-plan="@plan.Key" aria-labelledby="plan-name-@plan.Id">
-            <header class="kc-panel-head">
-                <h2 id="plan-name-@plan.Id" class="kc-panel-title" dir="auto">@plan.Name</h2>
-                @if (current)
+        <p class="k-plans-who">@L["Kc7.Plans.SignInHint"]</p>
+    }
+    else if (currentName is not null)
+    {
+        <p class="k-plans-who"><span>@L["Kc7.Plans.YourPlan"]</span> <strong dir="auto">@currentName</strong></p>
+    }
+
+    <ul class="k-plans">
+        @foreach (var plan in Model.Plans)
+        {
+            var current = Model.CurrentPlanId == plan.Id;
+            <li class="@(current ? "k-card k-plan k-plan--current" : "k-card k-plan")" data-plan="@plan.Key" aria-labelledby="plan-name-@plan.Id">
+                <header class="k-plan-head">
+                    <h2 id="plan-name-@plan.Id" class="k-plan-name" dir="auto">@plan.Name</h2>
+                    @if (current)
+                    {
+                        <span class="k-chip" data-plan-current>@L["Plans.Current"]</span>
+                    }
+                </header>
+                <p class="k-plan-price k-num" dir="auto">@(plan.DisplayPrice ?? L["Plans.Free"].Value)</p>
+                <div class="k-plan-facts">
+                    <div data-plan-wait><partial name="K/_Stat" model='new KStatVm(L["Plans.RefreshWait"].Value, string.Format(L["Plans.Minutes"].Value, plan.RefreshMinAgeMinutes.ToString("N0", CultureInfo.CurrentCulture)), null, 0, null)' /></div>
+                    <div data-plan-allowance><partial name="K/_Stat" model='new KStatVm(L["Plans.RefreshAllowance"].Value, string.Format(L["Plans.PerHour"].Value, plan.RefreshesPerHour.ToString("N0", CultureInfo.CurrentCulture)), null, 0, null)' /></div>
+                </div>
+                @if (Model.PerkKeys.TryGetValue(plan.Id, out var perks) && perks.Count > 0)
                 {
-                    <span class="kc-chip" data-plan-current>@L["Plans.Current"]</span>
-                }
-            </header>
-            <p class="kc7-plan-price" dir="auto">@(plan.DisplayPrice ?? L["Plans.Free"].Value)</p>
-            <dl class="kc-facts">
-                <dt>@L["Plans.RefreshWait"]</dt>
-                <dd class="num" data-plan-wait>@string.Format(L["Plans.Minutes"].Value, plan.RefreshMinAgeMinutes.ToString("N0", CultureInfo.CurrentCulture))</dd>
-                <dt>@L["Plans.RefreshAllowance"]</dt>
-                <dd class="num" data-plan-allowance>@string.Format(L["Plans.PerHour"].Value, plan.RefreshesPerHour.ToString("N0", CultureInfo.CurrentCulture))</dd>
-            </dl>
-            @if (Model.PerkKeys.TryGetValue(plan.Id, out var perks) && perks.Count > 0)
-            {
-                <details class="kc-fold" data-plan-perks open="@(current ? "open" : null)">
-                    <partial name="Kc/_FoldHead" model='(string.Format(L["Kc7.Plans.UnlocksCount"].Value, perks.Count.ToString("N0", CultureInfo.CurrentCulture)), (string?)null)' />
-                    <div class="kc-fold-body">
-                        <div role="list" class="kc-chip-list">
+                    Func<object?, IHtmlContent> perkChips =
+                        @<div role="list" class="k-plan-perks">
                             @foreach (var perk in perks)
                             {
-                                <span role="listitem" class="kc-chip kc-chip--mute" data-perk="@perk">@L[$"Feature.{perk}.Name"]</span>
+                                <span role="listitem" class="k-chip" data-perk="@perk">@L[$"Feature.{perk}.Name"]</span>
                             }
-                        </div>
-                    </div>
-                </details>
-            }
-            @if (!plan.IsDefault)
-            {
-                <button type="button" kc-button="secondary" kc-disabled="true" data-plan-soon>@L["Plans.ComingSoon"]</button>
-            }
-        </li>
-    }
-</ul>
-<p class="kc-small">@L["Plans.Note"]</p>
+                        </div>;
+                    <partial name="K/_Fold" model='new KFoldVm("plan-perks-" + plan.Key, string.Format(L["Kc7.Plans.UnlocksCount"].Value, perks.Count.ToString("N0", CultureInfo.CurrentCulture)), current, perkChips(null))' />
+                }
+                @if (!plan.IsDefault)
+                {
+                    <k-button kind="glass" disabled="true" data-plan-soon>@L["Plans.ComingSoon"]</k-button>
+                }
+            </li>
+        }
+    </ul>
+    <p class="k-plans-note">@L["Plans.Note"]</p>
 </div>

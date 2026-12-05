@@ -3,6 +3,7 @@
 @using Kingshot_Utils.Features
 @using Kingshot_Utils.Paging
 @model BearHuntHuntVm
+@inject TimeProvider Clock
 @{
     Html.UseModule(PageModules.KReveal);
     ViewData["Title"] = L["BearHunt.HuntTitle"].Value;
@@ -12,6 +13,14 @@
     var sort = Model.Sort;
     string N(long n) => n.ToString("N0", NumberHtmlExtensions.DisplayFormat());
     string SortHref(string key) => key == "damage" ? "/bear-hunt/" + h.Id.ToString(inv) : "/bear-hunt/" + h.Id.ToString(inv) + "?sort=" + key;
+    var ageMinutes = (int)Math.Max(0, (Clock.GetUtcNow().UtcDateTime - h.UpdatedUtc).TotalMinutes);
+    var age = ageMinutes switch
+    {
+        < 1 => L["Data.JustNow"].Value,
+        < 120 => L[Plural.Key("Data.UpdatedMinutes", ageMinutes), ageMinutes].Value,
+        < 2880 => L[Plural.Key("Data.UpdatedHours", ageMinutes / 60), ageMinutes / 60].Value,
+        _ => L[Plural.Key("Data.UpdatedDays", ageMinutes / 1440), ageMinutes / 1440].Value,
+    };
     var totalText = s.TotalDamage is { } total ? Html.CompactPlain(total) : "—";
     var tabs = new KTabsVm(
         L["KcEv.SortBy"].Value,
@@ -39,6 +48,8 @@
         <p class="k-bh-note" dir="auto">@note</p>
     }
 
+    <p class="k-bh-note" data-hunt-updated>@age · @Html.LocalTime(UtcTime.Iso(h.UpdatedUtc))</p>
+
     <k-card kind="hero" class="k-bh-hero">
         <partial name="_HuntPhase" model="s" />
         <div class="k-bh-stats" data-reveal="count">
@@ -60,7 +71,7 @@
     }
     else
     {
-        <k-table caption="@L["BearHunt.HuntTitle"].Value" data-hunt-results>
+        <k-table class="k-bh-table" caption="@L["BearHunt.HuntTitle"].Value" data-hunt-results>
             <thead>
             <tr>
                 <th>@L["BearHunt.Player"]</th>

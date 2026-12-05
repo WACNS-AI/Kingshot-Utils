@@ -55,16 +55,16 @@ internal sealed class RenderedForm
                     form.Controls.AddRange(Parse(formAttributes, html.Remove(m.Index, m.Length), formId).Controls);
                 // Inside a confirm when the nearest confirm opened before this form has not been closed yet.
                 var before = html[..m.Index];
-                var open = before.LastIndexOf("<details class=\"kc-confirm", StringComparison.Ordinal);
+                var open = Math.Max(before.LastIndexOf("<details class=\"kc-confirm", StringComparison.Ordinal), before.LastIndexOf("<details class=\"k-confirm", StringComparison.Ordinal));
                 form.InsideConfirm = open >= 0 && !before[open..].Contains("</details>", StringComparison.Ordinal);
                 return form;
             })
             .ToList();
 
-    /// <summary>The inside of every <c>details.kc-confirm</c> on the page, closed or open, in page order (a confirm that holds the
+    /// <summary>The inside of every <c>details.kc-confirm</c> or <c>details.k-confirm</c> on the page, closed or open, in page order (a confirm that holds the
     /// typed word and the submit button of a form that encloses it).</summary>
     public static List<string> Confirms(string html) =>
-        Regex.Matches(html, "<details class=\"kc-confirm[^\"]*\"[^>]*>(.*?)</details>", RegexOptions.Singleline).Select(m => m.Groups[1].Value).ToList();
+        Regex.Matches(html, "<details class=\"(?:kc|k)-confirm[^\"]*\"[^>]*>(.*?)</details>", RegexOptions.Singleline).Select(m => m.Groups[1].Value).ToList();
 
     /// <summary>True when the form sits inside a <c>details.kc-confirm</c>, so the button asks before it acts.</summary>
     public bool InsideConfirm { get; private set; }
