@@ -362,21 +362,10 @@ public class SiteCssTests
     }
 
     [Fact]
-    public void Gifts_source_holds_the_gift_code_rules_and_is_listed_once()
+    public void Gifts_source_is_gone()
     {
-        Assert.Equal(1, SourceOrder().Count(n => n == "20-kc-gifts.css"));
-        Assert.Contains(".kc-code-text", Source("20-kc-gifts.css"));
-    }
-
-    [Fact]
-    public void Gift_code_text_never_wraps_and_cards_share_a_height()
-    {
-        var css = File.ReadAllText(CssPath);
-        var text = Regex.Match(css, @"\.kc-code-text\s*\{[^}]*\}").Value;
-        Assert.Contains("white-space: nowrap", text);
-        Assert.Contains("var(--kc-len", text);
-        Assert.DoesNotContain("overflow-wrap", text);
-        Assert.Contains("grid-auto-rows: 1fr", Regex.Match(css, @"\.kc-codes\s*\{[^}]*\}").Value);
+        // The gift and watchlist rules moved to the v2 stylesheet; nothing is left in the old one.
+        Assert.DoesNotContain("20-kc-gifts.css", SourceOrder());
     }
 
     [Fact]

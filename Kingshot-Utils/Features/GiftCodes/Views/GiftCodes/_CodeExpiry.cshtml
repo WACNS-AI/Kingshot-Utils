@@ -1,0 +1,15 @@
+@* The expiry line of a code: the label, then the time in the viewer's zone, or a dash that says "No expiry announced". Model: the expiry. *@
+@using System.Globalization
+@model DateTime?
+<span class="k-code__expiry">
+    <span class="k-code__expiry-label">@L["GiftCodes.Expires"]</span>
+    @if (Model is { } exp)
+    {
+        <time class="k-num" datetime="@exp.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture)" data-local="both">@exp.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) UTC</time>
+    }
+    else
+    {
+        <span data-giftcode-no-expiry title="@L["GiftCodes.NoExpiry"]">—</span>
+        <span class="k-sr">@L["GiftCodes.NoExpiry"]</span>
+    }
+</span>
