@@ -66,12 +66,21 @@ public sealed class GiftCodesController(
 
         var active = await codes.ActivePagedAsync(PageRequest.From(page, size), ct);
         var cards = new Paged<GiftCodeCard>(
-            active.Items.Select(c => new GiftCodeCard(c.Code, c.ExpiresUtc, IsNew(c))).ToList(),
+            active.Items.Select(c => new GiftCodeCard(c.Code, c.ExpiresUtc, IsNew(c), c.PublishedUtc ?? c.FirstSeenUtc)).ToList(),
             active.Page,
             active.Size,
             active.Total
         );
         var summary = await codes.ActiveSummaryAsync(ct);
+        // The page's freshness: how long ago the newest listed code was published.
+        var newest = await codes.LastPublishedUtcAsync(ct);
+        var freshness = new DataStatusVm(
+            false,
+            newest is { } n ? new DateTimeOffset(DateTime.SpecifyKind(n, DateTimeKind.Utc)) : null,
+            null,
+            null,
+            newest is { } n2 ? (int)Math.Max(0, (now - n2).TotalSeconds) : null
+        );
 
         var pastOpen = open == "past" || past is not null;
         Paged<GiftCodeCard>? pastCards = null;
@@ -79,7 +88,7 @@ public sealed class GiftCodesController(
         {
             var ended = await codes.PastPagedAsync(PageRequest.From(past, size), ct);
             pastCards = new Paged<GiftCodeCard>(
-                ended.Items.Select(c => new GiftCodeCard(c.Code, c.ExpiresUtc, false)).ToList(),
+                ended.Items.Select(c => new GiftCodeCard(c.Code, c.ExpiresUtc, false, c.PublishedUtc ?? c.FirstSeenUtc)).ToList(),
                 ended.Page,
                 ended.Size,
                 ended.Total
@@ -96,7 +105,8 @@ public sealed class GiftCodesController(
                 pastCards?.Total,
                 s.GiftCodeRedeemPageUrl,
                 string.IsNullOrWhiteSpace(s.GiftCodesIntro) ? null : s.GiftCodesIntro,
-                await access.CanAsync(GiftCodeFeatures.Redeem, ct)
+                await access.CanAsync(GiftCodeFeatures.Redeem, ct),
+                freshness
             )
         );
     }
