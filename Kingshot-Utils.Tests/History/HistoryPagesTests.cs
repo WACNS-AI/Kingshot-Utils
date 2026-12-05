@@ -99,6 +99,7 @@ public class HistoryPagesTests(HistorySite env) : IClassFixture<HistorySite>, IA
         Assert.Matches("data-change=\"7\"[^>]*>\\s*<span[^>]*>\\+<data class=\"num\"[^>]*value=\"7000000\"[^>]*>7M</data>", section);
         Assert.Contains("data-change=\"30\"", section);
         Assert.Contains("data-reveal=\"draw\"", section); // the line is drawn in by the reveal module
+        Assert.Contains("data-reveal-line", section);
         Assert.Contains("<figure class=\"k-chart\"", section); // inside the chart frame, with its table
         Assert.Contains("k-chart-data", section);
     }
@@ -243,9 +244,10 @@ public class HistoryPagesTests(HistorySite env) : IClassFixture<HistorySite>, IA
     {
         await SeedPlayerDays(8, 1_000_000_000, 1_000_000);
 
-        var section = Section((await env.GetAsync("/players/183828662?open=history", "ar")).Html, "player");
+        var html = (await env.GetAsync("/players/183828662?open=history", "ar")).Html;
+        var section = Section(html, "player");
 
-        Assert.Contains("السجل", section);
+        Assert.Contains("السجل", html); // the fold's title; the section itself no longer repeats it
         Assert.DoesNotContain("Power over", section);
         Assert.DoesNotContain("7 days", section);
     }

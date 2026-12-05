@@ -14,8 +14,7 @@
                 .AppendHtml("</a>")
             : Html.GameName(m.Name ?? m.Uid.ToString(CultureInfo.InvariantCulture));
 }
-<section class="k-hist" aria-labelledby="history-title" data-history="alliance">
-    <h2 id="history-title" class="k-sr">@L["History.Title"]</h2>
+<section class="k-hist" data-history="alliance">
     @if (Model.RenamedFrom is { } old)
     {
         <p class="k-hist-span" data-renamed-from="@old">@L["History.RenamedFrom"] <bdi dir="auto">[@old]</bdi></p>

@@ -12,9 +12,9 @@
     var summary = known.Count == 0
         ? name
         : L["History.TrendLabel", name, Html.CompactPlain(known[0].Value!.Value), D(known[0].Day), Html.CompactPlain(known[^1].Value!.Value), D(known[^1].Day)].Value;
-    var plot = await Html.PartialAsync("~/Views/Shared/Components/History/_HistoryPlot.cshtml", (Model.Power, summary));
+    var plot = await Html.PartialAsync("~/Views/Shared/Components/History/_HistoryPlot.cshtml", (Model.Power, summary, (IReadOnlyList<Point>)known));
     IHtmlContent? table = known.Count == 0 ? null : await Html.PartialAsync("~/Views/Shared/Components/History/_HistoryTable.cshtml", ((IReadOnlyList<Point>)known, name));
-    var chart = new KChartFrameVm(Model.Id, name, plot, null, table, [new KChartKeyVm(name, 1)]);
+    var chart = new KChartFrameVm(Model.Id, name, plot, null, table);
 }
 <dl class="k-hist-changes">
     <div><dt>@L["History.Change7d"]</dt><dd data-change="7"><partial name="~/Views/Shared/Components/History/_HistoryDelta.cshtml" model="Model.Change7d" /></dd></div>

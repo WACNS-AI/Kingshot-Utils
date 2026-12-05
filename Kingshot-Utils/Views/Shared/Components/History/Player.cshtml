@@ -4,8 +4,7 @@
 @{
     string D(DateOnly d) => d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 }
-<section class="k-hist" aria-labelledby="history-title" data-history="player">
-    <h2 id="history-title" class="k-sr">@L["History.Title"]</h2>
+<section class="k-hist" data-history="player">
     <p class="k-hist-span">@L["History.Span", D(Model.From), D(Model.To)]</p>
     <partial name="~/Views/Shared/Components/History/_HistoryChart.cshtml" model='(Model.Power, Model.Change7d, Model.Change30d, "history-power")' />
     @if (Model.AllianceMoves.Count > 0)
