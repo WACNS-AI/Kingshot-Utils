@@ -337,7 +337,7 @@ public class SiteCssTests
         string[] areas =
         [
             "20-kc-kvk.css", "20-kc-lists.css", "20-kc-admin-shell.css", "20-kc-events.css", "20-kc-home.css",
-            "20-kc-scout.css", "20-kc-account-system.css", "20-kc-gifts.css", "20-kc-job-status.css", "20-admin-community.css", "20-admin-site.css",
+            "20-kc-scout.css", "20-kc-account-system.css", "20-kc-job-status.css", "20-admin-community.css", "20-admin-site.css",
             "80-utilities.css",
             "90-overrides.css",
         ];
@@ -362,10 +362,10 @@ public class SiteCssTests
     }
 
     [Fact]
-    public void Gifts_source_is_listed_once()
+    public void Gifts_source_is_gone()
     {
-        Assert.Equal(1, SourceOrder().Count(n => n == "20-kc-gifts.css"));
-        Assert.Contains(".kc-watch-row", Source("20-kc-gifts.css"));
+        // The gift and watchlist rules moved to the v2 stylesheet; nothing is left in the old one.
+        Assert.DoesNotContain("20-kc-gifts.css", SourceOrder());
     }
 
     [Fact]
