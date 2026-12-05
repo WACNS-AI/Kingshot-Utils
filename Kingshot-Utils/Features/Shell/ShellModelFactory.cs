@@ -5,6 +5,7 @@ using Kingshot_Utils.Features.BearHunt;
 using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.GiftCodes;
 using Kingshot_Utils.Features.History;
+using Kingshot_Utils.Features.Mood;
 using Kingshot_Utils.Features.Theming;
 using Kingshot_Utils.Localization;
 using Microsoft.AspNetCore.Diagnostics;
@@ -21,7 +22,7 @@ namespace Kingshot_Utils.Features.Shell;
 /// </summary>
 public static class ShellModelFactory
 {
-    /// <summary>The mood until the SiteMood service (Wave 1) computes it.</summary>
+    /// <summary>The mood when none is worked out (the shell's default).</summary>
     public const string CalmMood = "calm";
 
     private static readonly string[] GatedSections = ["players", "alliances", "gift-codes", "sign-ups", "bear-hunt", "watchlist"];
@@ -79,7 +80,7 @@ public static class ShellModelFactory
             visitor.UserId is null && section != "signin" && services.GetRequiredService<AuthProviderStore>().GetAll().Any(p => p.Enabled);
 
         var theme = await services.GetRequiredService<IThemeResolver>().ResolveAsync(ctx, ct);
-        var mood = CalmMood;
+        var mood = (await services.GetRequiredService<SiteMood>().GetAsync(ct)).ToAttr();
         int? allianceHue = null;
 
         return new ShellModel(

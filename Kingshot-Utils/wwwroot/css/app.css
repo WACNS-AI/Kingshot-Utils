@@ -415,6 +415,148 @@
     }
   }
 }
+/* The living aurora: three huge soft glows on one fixed layer behind the page, drifting very slowly. Each glow is a radial
+   gradient that fades out on its own (so it is already "blurred"; no filter is ever animated or applied) and moves with
+   transform only, which the compositor does without repainting. Colours come from the theme's aurora tokens; the site mood
+   (data-mood on <html>) pulls them toward a state colour. Reduced motion, Save-Data (data-aurora="still") and the contrast theme
+   keep it still or off. */
+@layer k-components {
+  .k-aurora {
+    --_a1: var(--k-aurora-1);
+    --_a2: var(--k-aurora-2);
+    --_a3: var(--k-aurora-3);
+    --_t: 1;
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    contain: layout paint;
+  }
+
+  /* Event: cooler, toward the info colour. Gift: a warm gold-and-green. Prep: amber. Battle: red, and a little faster. */
+  [data-mood="event"] .k-aurora {
+    --_a1: color-mix(in oklab, var(--k-aurora-1) 55%, var(--k-info));
+    --_a2: color-mix(in oklab, var(--k-aurora-2) 40%, var(--k-info));
+    --_a3: color-mix(in oklab, var(--k-aurora-3) 70%, var(--k-info));
+  }
+
+  [data-mood="gift"] .k-aurora {
+    --_a1: color-mix(in oklab, var(--k-aurora-1) 40%, var(--k-warn));
+    --_a2: color-mix(in oklab, var(--k-aurora-2) 35%, var(--k-win));
+    --_a3: color-mix(in oklab, var(--k-aurora-3) 45%, var(--k-warn));
+  }
+
+  [data-mood="prep"] .k-aurora {
+    --_a1: color-mix(in oklab, var(--k-aurora-1) 35%, var(--k-warn));
+    --_a2: color-mix(in oklab, var(--k-aurora-2) 45%, var(--k-warn));
+    --_a3: color-mix(in oklab, var(--k-aurora-3) 30%, var(--k-warn));
+    --_t: 0.8;
+  }
+
+  [data-mood="battle"] .k-aurora {
+    --_a1: color-mix(in oklab, var(--k-aurora-1) 25%, var(--k-loss));
+    --_a2: color-mix(in oklab, var(--k-aurora-2) 35%, var(--k-loss));
+    --_a3: color-mix(in oklab, var(--k-aurora-3) 20%, var(--k-loss));
+    --_t: 0.65;
+  }
+
+  .k-aurora-blob {
+    position: absolute;
+    inline-size: 75vmax;
+    block-size: 75vmax;
+    border-radius: 50%;
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--_c) 62%, transparent) 0%,
+      color-mix(in srgb, var(--_c) 34%, transparent) 38%,
+      color-mix(in srgb, var(--_c) 12%, transparent) 68%,
+      transparent 100%
+    );
+    will-change: transform;
+    animation: k-aurora-drift-1 calc(70s * var(--_t)) ease-in-out infinite alternate;
+  }
+
+  .k-aurora-blob--1 {
+    --_c: var(--_a1);
+    inset-block-start: -28vmax;
+    inset-inline-start: -22vmax;
+  }
+
+  .k-aurora-blob--2 {
+    --_c: var(--_a2);
+    inset-block-end: -32vmax;
+    inset-inline-end: -18vmax;
+    animation-name: k-aurora-drift-2;
+    animation-duration: calc(90s * var(--_t));
+  }
+
+  .k-aurora-blob--3 {
+    --_c: var(--_a3);
+    inset-block-start: 18%;
+    inset-inline-start: 28%;
+    inline-size: 60vmax;
+    block-size: 60vmax;
+    animation-name: k-aurora-drift-3;
+    animation-duration: calc(110s * var(--_t));
+  }
+
+  /* The light on a pale page is a whisper, so text stays readable over it. */
+  [data-theme="day"] .k-aurora {
+    opacity: 0.55;
+  }
+
+  /* The contrast theme is for reading: plain ground, no light behind the text. */
+  [data-theme="contrast"] .k-aurora {
+    display: none;
+  }
+
+  @media (prefers-color-scheme: light) {
+    [data-theme="auto"] .k-aurora {
+      opacity: 0.55;
+    }
+  }
+
+  /* Still, not hidden: the glows stay where they start. */
+  @media (prefers-reduced-motion: reduce) {
+    .k-aurora-blob {
+      animation: none;
+      will-change: auto;
+    }
+  }
+
+  [data-aurora="still"] .k-aurora-blob {
+    animation: none;
+    will-change: auto;
+  }
+}
+
+@keyframes k-aurora-drift-1 {
+  from {
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
+  to {
+    transform: translate3d(14vmax, 10vmax, 0) scale(1.18) rotate(24deg);
+  }
+}
+
+@keyframes k-aurora-drift-2 {
+  from {
+    transform: translate3d(0, 0, 0) scale(1.1) rotate(0deg);
+  }
+  to {
+    transform: translate3d(-12vmax, -14vmax, 0) scale(0.92) rotate(-20deg);
+  }
+}
+
+@keyframes k-aurora-drift-3 {
+  from {
+    transform: translate3d(-8vmax, 6vmax, 0) scale(0.9) rotate(0deg);
+  }
+  to {
+    transform: translate3d(10vmax, -8vmax, 0) scale(1.15) rotate(30deg);
+  }
+}
 /* Shell: the page frame (_AppLayout). A slim glass top bar (brand, five destinations, tools) from 1024px; below that a floating
    glass pill tab bar with a More sheet. Everything sits on semantic tokens and logical properties, so Arabic mirrors for free. */
 @layer k-components {
