@@ -123,8 +123,6 @@
     --k-series-4: #ff9f0a;
     --k-series-5: #ff6bb5;
     --k-series-6: #ffe14d;
-    --k-alliance-l: 0.78;
-    --k-alliance-c: 0.14;
   }
 
   [data-theme="day"] {
@@ -153,8 +151,6 @@
     --k-series-4: #b45309;
     --k-series-5: #c2227a;
     --k-series-6: #727200;
-    --k-alliance-l: 0.48;
-    --k-alliance-c: 0.17;
   }
 
   @media (prefers-color-scheme: light) {
@@ -184,8 +180,6 @@
       --k-series-4: #b45309;
       --k-series-5: #c2227a;
       --k-series-6: #727200;
-      --k-alliance-l: 0.48;
-      --k-alliance-c: 0.17;
     }
   }
 
@@ -215,8 +209,6 @@
     --k-series-4: #7cc4ff;
     --k-series-5: #ff6bb5;
     --k-series-6: #c39bff;
-    --k-alliance-l: 0.76;
-    --k-alliance-c: 0.15;
   }
 
   [data-theme="jade"] {
@@ -245,8 +237,6 @@
     --k-series-4: #ff7a7a;
     --k-series-5: #c39bff;
     --k-series-6: #e6e65c;
-    --k-alliance-l: 0.78;
-    --k-alliance-c: 0.14;
   }
 
   [data-theme="contrast"] {
@@ -275,14 +265,6 @@
     --k-series-4: #ff8a3d;
     --k-series-5: #ff7ad1;
     --k-series-6: #b8a2ff;
-    --k-alliance-l: 0.88;
-    --k-alliance-c: 0.16;
-  }
-
-  /* An alliance's page wrapper (or the html element) carries --k-alliance-hue: the accent follows the hue at the theme's own
-     lightness and chroma, so contrast holds for every hue. Must stay after the theme blocks. */
-  [style*="--k-alliance-hue"] {
-    --k-accent: oklch(var(--k-alliance-l) var(--k-alliance-c) var(--k-alliance-hue));
   }
 }
 @layer k-reset {
@@ -3632,161 +3614,6 @@
     }
   }
 }
-/* Theme studio: the footer entry and the sheet's form (K/_ThemeStudio). Each preview tile is a mini card inside its own
-   data-theme, so it is drawn with that theme's tokens whatever theme the page is in. */
-@layer k-components {
-  .k-studio-foot {
-    max-inline-size: var(--k-page-max);
-    margin-inline: auto;
-    padding-inline: var(--k-gutter);
-    padding-block-end: var(--k-space-4);
-    text-align: start;
-  }
-
-  .k-studio-open {
-    min-block-size: var(--k-tap);
-    padding-inline: 0;
-    color: var(--k-text-2);
-    font: inherit;
-    font-size: var(--k-text-sm);
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-    cursor: pointer;
-  }
-
-  .k-studio-open:hover {
-    color: var(--k-text);
-  }
-
-  .k-studio {
-    display: grid;
-    gap: var(--k-space-5);
-  }
-
-  .k-studio-set {
-    min-inline-size: 0;
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-
-  .k-studio-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
-    gap: var(--k-space-3);
-  }
-
-  .k-studio-opt {
-    position: relative;
-    display: grid;
-    gap: var(--k-space-2);
-    justify-items: start;
-    cursor: pointer;
-  }
-
-  /* The real radio stays in the page (keyboard, screen readers, the form); the tile is its picture. */
-  .k-studio-radio {
-    position: absolute;
-    inset-block-start: 0;
-    inset-inline-start: 0;
-    inline-size: 100%;
-    block-size: 100%;
-    margin: 0;
-    opacity: 0;
-    cursor: pointer;
-  }
-
-  /* The frame carries the page's own tokens (a tile redraws them): a 3:1 edge when unticked, the accent when ticked. */
-  .k-studio-frame {
-    display: block;
-    inline-size: 100%;
-    padding: 3px;
-    border: 2px solid var(--k-line-strong);
-    border-radius: var(--k-radius-md);
-    transition:
-      border-color var(--k-dur-base) var(--k-ease-out),
-      transform var(--k-dur-fast) var(--k-ease-out);
-  }
-
-  .k-studio-opt:hover .k-studio-frame {
-    transform: translateY(-2px);
-  }
-
-  .k-studio-radio:checked + .k-studio-frame {
-    border-color: var(--k-accent);
-    box-shadow: 0 0 0 2px var(--k-accent);
-  }
-
-  .k-studio-radio:focus-visible + .k-studio-frame {
-    outline: var(--k-focus-width) solid var(--k-focus);
-    outline-offset: 3px;
-  }
-
-  .k-studio-tile {
-    display: grid;
-    aspect-ratio: 4 / 3;
-    padding: var(--k-space-2);
-    border-radius: calc(var(--k-radius-md) - 4px);
-    background: var(--k-bg);
-    color: var(--k-text);
-    overflow: hidden;
-  }
-
-  /* Automatic: the left half Night, the right half Day (flipped by the page direction). */
-  .k-studio-tile--auto {
-    grid-template-columns: 1fr 1fr;
-    padding: 0;
-  }
-
-  .k-studio-half {
-    display: grid;
-    align-items: center;
-    padding: var(--k-space-2);
-    background: var(--k-bg);
-    color: var(--k-text);
-  }
-
-  .k-studio-card {
-    display: grid;
-    align-content: center;
-    gap: var(--k-space-2);
-    padding: var(--k-space-2);
-    border: 1px solid var(--k-line);
-    border-radius: var(--k-radius-sm);
-    background: var(--k-surface);
-  }
-
-  .k-studio-line {
-    display: block;
-    block-size: 0.4rem;
-    border-radius: var(--k-radius-pill);
-    background: var(--k-text);
-  }
-
-  .k-studio-line--short {
-    inline-size: 60%;
-    background: var(--k-text-2);
-  }
-
-  .k-studio-chip {
-    display: block;
-    inline-size: 1.75rem;
-    block-size: 0.6rem;
-    border-radius: var(--k-radius-pill);
-    background: linear-gradient(90deg, var(--k-accent), var(--k-accent-2));
-  }
-
-  .k-studio-name {
-    font-size: var(--k-text-sm);
-    font-weight: 600;
-  }
-
-  .k-studio-status {
-    min-block-size: 1.4em;
-    color: var(--k-loss);
-    font-size: var(--k-text-sm);
-  }
-}
 /* Advisor: layout of the plan, the events and the entry form. Everything else is a component (cards, stats, folds, fields). */
 @layer k-pages {
   .adv,
@@ -4017,172 +3844,114 @@
     }
   }
 }
-/* Kingdoms pages: the list and lookup, the kingdom hero and its concentration meters, the board links and the board tables.
-   Rows, stats, cards, folds, tables and pager come from the shared components; this is only their arrangement here. */
+/* History pages (watchlist, quiet members) and the watch button. Small: cards, rows, folds and stats do the work. */
 @layer k-pages {
-  .k-kingdom-lookup {
-    margin-block: var(--k-space-4);
+  .k-hist-stack {
+    display: grid;
+    gap: var(--k-space-5);
+    align-content: start;
   }
 
-  .k-kingdom-lookup__form {
+  .k-hist-head {
     display: flex;
-    flex-wrap: wrap;
-    align-items: end;
+    align-items: center;
+    justify-content: space-between;
     gap: var(--k-space-3);
   }
 
-  .k-kingdom-lookup__form .k-field {
-    flex: 1 1 14rem;
+  .k-hist-title {
+    margin: 0;
+    font-size: var(--k-text-lg);
+    font-weight: 700;
   }
 
-  .k-kingdom-section {
-    margin-block: var(--k-space-6) var(--k-space-3);
+  .k-hist-title a {
+    color: inherit;
+    text-decoration: none;
   }
 
-  .k-kingdom-lede {
-    margin-block-end: var(--k-space-3);
+  .k-hist-help {
+    margin: 0 0 var(--k-space-3);
     color: var(--k-text-2);
+    font-size: var(--k-text-sm);
   }
 
-  .k-kingdom-list {
+  .k-hist-list {
     display: grid;
     gap: var(--k-space-1);
-    margin: 0;
-    padding: 0;
-    list-style: none;
   }
 
-  .k-kingdom-hero {
-    margin-block: var(--k-space-4);
+  .k-hist-stats {
     display: grid;
-    gap: var(--k-space-5);
-  }
-
-  .k-kingdom-hero__id {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
     gap: var(--k-space-4);
   }
 
-  .k-kingdom-banner {
-    inline-size: 4.5rem;
-    block-size: 4.5rem;
-    border-radius: var(--k-radius-md);
-    object-fit: cover;
-  }
-
-  .k-kingdom-stats {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-    gap: var(--k-space-5);
-  }
-
-  .k-meter-row {
-    display: grid;
-    grid-template-columns: 5.5rem 1fr 4rem;
-    align-items: center;
-    gap: var(--k-space-3);
-    padding-block: var(--k-space-2);
-  }
-
-  .k-meter {
-    block-size: 0.5rem;
-    overflow: hidden;
-    border-radius: var(--k-radius-pill);
-    background: var(--k-line);
-  }
-
-  .k-meter-bar {
-    display: block;
-    inline-size: var(--fill, 0%);
-    block-size: 100%;
-    border-radius: inherit;
-    background: linear-gradient(90deg, var(--k-accent), var(--k-accent-2));
-  }
-
-  [dir="rtl"] .k-meter-bar {
-    background: linear-gradient(270deg, var(--k-accent), var(--k-accent-2));
-  }
-
-  .k-meter-value {
-    text-align: end;
-    font-weight: 600;
-  }
-
-  .k-kingdom-folds {
-    display: grid;
-    gap: var(--k-space-3);
-    margin-block-start: var(--k-space-4);
-  }
-
-  .k-board-links {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
-    gap: var(--k-space-1) var(--k-space-4);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .k-board-link {
+  .k-hist-filter {
     display: flex;
-    justify-content: space-between;
-    gap: var(--k-space-3);
-    min-block-size: var(--k-tap);
-    align-items: center;
-    padding-inline: var(--k-space-2);
-    border-radius: var(--k-radius-sm);
-    color: var(--k-text);
-    text-decoration: none;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--k-space-4);
   }
 
-  .k-board-link:hover {
-    background: color-mix(in srgb, var(--k-text) 6%, transparent);
-  }
-
-  .k-board-link .k-num {
-    color: var(--k-text-2);
-  }
-
-  .k-kingdom-facts {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-    gap: var(--k-space-3) var(--k-space-5);
-    margin: 0;
-  }
-
-  .k-kingdom-facts dt {
-    color: var(--k-text-2);
-    font-size: var(--k-text-sm);
-  }
-
-  .k-kingdom-facts dd {
-    margin: 0;
-    font-weight: 600;
-  }
-
-  .k-board-name {
-    display: inline-flex;
+  /* A watched row: the whole row is the link; the remove form sits at its end, outside the link. */
+  .k-watch-item {
+    display: flex;
     align-items: center;
     gap: var(--k-space-2);
-    color: var(--k-text);
-    font-weight: 600;
-    text-decoration: none;
   }
 
-  .k-board-sub {
-    display: block;
+  .k-watch-item > .k-row {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  .k-watch-remove {
+    flex: none;
+    margin: 0;
+  }
+
+  /* A narrow phone: the remove button drops under the row instead of crushing the name. */
+  @media (max-width: 30rem) {
+    .k-watch-item {
+      flex-wrap: wrap;
+    }
+
+    .k-watch-item > .k-row {
+      flex-basis: 100%;
+    }
+
+    .k-watch-remove {
+      margin-inline-start: auto;
+    }
+  }
+
+  .k-quiet-row {
+    display: grid;
+    gap: var(--k-space-1);
+    min-block-size: var(--k-tap);
+    padding: var(--k-space-3) var(--k-space-4);
+    border-radius: var(--k-radius-md);
+  }
+
+  .k-quiet-name {
+    color: var(--k-text);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .k-quiet-meta {
     color: var(--k-text-2);
     font-size: var(--k-text-sm);
   }
 
-  .k-ally-swatch {
-    flex: none;
-    inline-size: 0.7em;
-    block-size: 0.7em;
-    border-radius: 2px;
-    background: var(--ally, var(--k-series-1));
+  .k-watch {
+    margin-block: 0 var(--k-space-3);
+  }
+
+  .k-watch-quiet {
+    margin: 0;
+    font-size: var(--k-text-sm);
   }
 }
 /* Scout hub and the history component (Views/Shared/Components/History). Small on purpose: cards, rows, folds, the chart frame
@@ -4285,79 +4054,5 @@
     margin: 0;
     padding: 0;
     list-style: none;
-  }
-}
-/* Site pages: privacy, data deletion, removal request, status pages and the feature gate. */
-@layer k-pages {
-  .k-legal,
-  .k-gate {
-    display: grid;
-    gap: var(--k-space-4);
-    line-height: var(--k-lh-body);
-  }
-
-  .k-legal > .k-page-header,
-  .k-gate > .k-page-header {
-    margin-block-end: 0;
-  }
-
-  .k-legal-title {
-    margin-block-end: var(--k-space-3);
-    font-size: var(--k-text-xl);
-  }
-
-  .k-legal .k-card > p + p,
-  .k-legal .k-card > p + .k-notice,
-  .k-legal .k-card > ul,
-  .k-legal .k-card > ol,
-  .k-legal .k-card > ol + .k-notice,
-  .k-legal .k-card > .k-notice + .k-actions {
-    margin-block-start: var(--k-space-3);
-  }
-
-  .k-legal-list {
-    padding-inline-start: var(--k-space-5);
-  }
-
-  .k-legal-list > li + li {
-    margin-block-start: var(--k-space-2);
-  }
-
-  .k-steps {
-    display: grid;
-    gap: var(--k-space-2);
-    padding-inline-start: var(--k-space-5);
-  }
-
-  .k-legal .k-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--k-space-2);
-    margin-block-start: var(--k-space-4);
-  }
-
-  .k-legal-form {
-    display: grid;
-    gap: var(--k-space-4);
-  }
-
-  .k-legal-back {
-    font-size: var(--k-text-sm);
-  }
-
-  .k-legal-back a {
-    color: var(--k-accent-2);
-  }
-
-  /* The gate: a lock chip over the notice text and its one action. */
-  .k-gate-chip {
-    margin-block-end: var(--k-space-3);
-  }
-
-  .k-gate-notice {
-    display: grid;
-    justify-items: start;
-    gap: var(--k-space-3);
-    min-inline-size: 0;
   }
 }

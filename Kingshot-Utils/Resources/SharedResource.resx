@@ -2004,7 +2004,6 @@
   <data name="Watch.Add" xml:space="preserve"><value>Add to watchlist</value></data>
   <data name="Watch.Remove" xml:space="preserve"><value>Remove from watchlist</value></data>
   <data name="Watchlist.Title" xml:space="preserve"><value>Watchlist</value></data>
-  <data name="Watchlist.Lede" xml:space="preserve"><value>Players and alliances the site follows every day, with their power and the change over the last 7 days.</value></data>
   <data name="Watchlist.Empty" xml:space="preserve"><value>Nothing is on the watchlist yet.</value></data>
   <data name="Watchlist.EmptyOwner" xml:space="preserve"><value>Nothing is on the watchlist yet. Use "Add to watchlist" on a player or alliance page.</value></data>
   <data name="Watchlist.Alliances" xml:space="preserve"><value>Alliances</value></data>
@@ -2045,6 +2044,7 @@
   <data name="Quiet.Group.SignalsHelp" xml:space="preserve"><value>Something changed in the last {0} days.</value></data>
   <data name="Quiet.Group.NoData" xml:space="preserve"><value>Not enough data</value></data>
   <data name="Quiet.Group.NoDataHelp" xml:space="preserve"><value>Fewer than {0} days of snapshots, or none from the last day.</value></data>
+  <data name="Quiet.Fold.LoadHint" xml:space="preserve"><value>Show these {0} members</value></data>
   <data name="Quiet.Member" xml:space="preserve"><value>Member</value></data>
   <data name="Quiet.LastSignal" xml:space="preserve"><value>Last change seen (UTC day)</value></data>
   <data name="Quiet.Reliability" xml:space="preserve"><value>Event attendance</value></data>
@@ -2772,7 +2772,6 @@
   <data name="GiftCodes.Me.Progress" xml:space="preserve"><value>{0} of {1} codes claimed</value></data>
   <data name="Watchlist.Hero.Summary" xml:space="preserve"><value>Watching {0} alliances and {1} players</value></data>
   <data name="Watchlist.Rank" xml:space="preserve"><value>Power {0}</value></data>
-  <data name="Quiet.Fold.Load" xml:space="preserve"><value>Show these {0} members</value></data>
   <data name="Admin.GiftCodes.Set.ShowPast" xml:space="preserve"><value>Show past codes on the public page</value></data>
   <data name="Admin.GiftCodes.Set.ShowPastHelp" xml:space="preserve"><value>Adds a closed "Past codes" section below the list.</value></data>
 <!-- end kc batch 6 -->
