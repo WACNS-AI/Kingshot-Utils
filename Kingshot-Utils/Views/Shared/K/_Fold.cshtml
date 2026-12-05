@@ -1,0 +1,31 @@
+@* A fold: a collapsible panel, a native details (no script). Model: KFoldVm. Its state is the page's decision, normally
+   KFoldVm.Folded(...), which asks ListFolds.IsOpen (longer than the owner's "fold lists longer than N rows" setting starts closed,
+   unless the page needs attention). A heavy section sets LoadKey: closed, the fold holds a link to ?open=KEY#ID (the rest of the
+   query kept) instead of its rows, and the page opens it when KFoldVm.IsRequested(Context.Request.Query, KEY). *@
+@model KFoldVm
+@{
+    var path = (Context.Request.PathBase + Context.Request.Path).ToUriComponent();
+    if (path.Length == 0)
+        path = "/";
+}
+<details id="@Model.Id" class="k-fold" open="@Model.Open">
+    <summary class="k-fold-head">
+        <span class="k-fold-title" dir="auto" role="@(Model.HeadingLevel is null ? null : "heading")" aria-level="@Model.HeadingLevel">@Model.Title</span>
+        @if (!string.IsNullOrWhiteSpace(Model.Hint))
+        {
+            <span class="k-fold-count" dir="auto">@Model.Hint</span>
+        }
+        <svg class="k-fold-chevron" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
+    </summary>
+    <div class="k-fold-body">
+        @if (Model.Open || Model.LoadKey is null)
+        {
+            @Model.Body
+        }
+        else
+        {
+            <p class="k-fold-note">@L["Fold.LoadHint"]</p>
+            <a class="k-fold-load" href="@KFoldVm.OpenHref(path, Context.Request.Query, Model.LoadKey, Model.Id)" data-fold-load>@L["Fold.Load"]</a>
+        }
+    </div>
+</details>

@@ -2444,6 +2444,10 @@
   <data name="Pager.Newer" xml:space="preserve"><value>سجلات أحدث</value></data>
   <data name="Pager.Older" xml:space="preserve"><value>سجلات أقدم</value></data>
   <data name="Pager.GoTo" xml:space="preserve"><value>الصفحة {0}</value></data>
+  <data name="Sheet.Close" xml:space="preserve"><value>إغلاق</value></data>
+  <data name="Chart.ViewData" xml:space="preserve"><value>عرض كجدول</value></data>
+  <data name="Fold.Load" xml:space="preserve"><value>عرض القائمة</value></data>
+  <data name="Fold.LoadHint" xml:space="preserve"><value>هذه القائمة طويلة، لذا تبقى مغلقة حتى تطلب عرضها.</value></data>
   <data name="Admin.Traffic.Clamped" xml:space="preserve"><value>تم اقتصار المدى على آخر {0} يومًا. غيّر الحد من الإدارة ← الإعدادات ← القوائم وثقل الصفحات.</value></data>
   <data name="Admin.Traffic.TooSlow" xml:space="preserve"><value>استغرق هذا الملخص وقتًا طويلًا فتم إيقافه لحماية الخادم. اختر مدى أقصر أو أضف مرشّحًا.</value></data>
   <data name="Admin.Traffic.AsOf" xml:space="preserve"><value>الملخص حتى {0} بالتوقيت العالمي</value></data>

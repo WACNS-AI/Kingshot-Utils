@@ -998,3 +998,670 @@
     filter: drop-shadow(0 0 0.75rem var(--k-accent));
   }
 }
+/* Table: .k-table inside .k-table-wrap, written by <k-table>. Cells carry data-label for the phone stacking; stacking happens
+   below 640px (or never: stack-below="0"), the values KTableTagHelper.StackWidths allows. */
+@layer k-components {
+  .k-table-wrap {
+    inline-size: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-radius-md);
+    background: var(--k-surface);
+  }
+
+  /* A sticky head sticks to the page, which a scrolling wrapper would stop. */
+  .k-table-wrap--sticky {
+    overflow: visible;
+  }
+
+  .k-table {
+    inline-size: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: var(--k-text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .k-table-caption {
+    padding: var(--k-space-4);
+    text-align: start;
+    font-size: var(--k-text-md);
+    font-weight: 650;
+    color: var(--k-text);
+  }
+
+  .k-table :is(th, td) {
+    padding-block: var(--k-space-3);
+    padding-inline: var(--k-space-4);
+    text-align: start;
+    vertical-align: middle;
+    border-block-end: 1px solid var(--k-line);
+  }
+
+  .k-table tbody tr:last-child > * {
+    border-block-end: 0;
+  }
+
+  .k-table thead th {
+    background: var(--k-surface);
+    color: var(--k-text-2);
+    font-size: var(--k-text-xs);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  :lang(ar) .k-table thead th {
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .k-table tbody th {
+    font-weight: 600;
+  }
+
+  .k-table tbody tr {
+    transition: background var(--k-dur-fast) var(--k-ease-out);
+  }
+
+  .k-table tbody tr:hover {
+    background: color-mix(in srgb, var(--k-accent) 8%, transparent);
+  }
+
+  /* A column of numbers lines up on its end edge. */
+  .k-table :is(th, td).k-num {
+    text-align: end;
+  }
+
+  .k-table--sticky thead th {
+    position: sticky;
+    inset-block-start: var(--k-sticky-top, 0);
+    z-index: 1;
+  }
+
+  /* Sortable heads (client sort and server sort): the control fills the cell and is at least a finger tall. */
+  .k-sort {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--k-space-2);
+    min-block-size: var(--k-tap);
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .k-sort:hover {
+    color: var(--k-text);
+  }
+
+  .k-sort:focus-visible {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: 2px;
+    border-radius: var(--k-radius-sm);
+  }
+
+  .k-sort-icon {
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .k-sort-up,
+  .k-sort-down {
+    opacity: 0.4;
+  }
+
+  [aria-sort="ascending"] .k-sort-up,
+  [aria-sort="descending"] .k-sort-down {
+    opacity: 1;
+    stroke: var(--k-accent-2);
+  }
+
+  [aria-sort="ascending"],
+  [aria-sort="descending"] {
+    color: var(--k-text);
+  }
+
+  /* stack-below (640): under 640px each row is a card and each cell names its column (data-label). The head stays as a compact
+     "sort by" bar made of the sortable heads only, so phone users can still sort and no focusable control is ever hidden. */
+  @media (max-width: 639.98px) {
+    .k-table--stack,
+    .k-table--stack :is(tbody, tfoot, tr, th, td) {
+      display: block;
+    }
+
+    .k-table--stack thead,
+    .k-table--stack thead tr {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--k-space-1) var(--k-space-3);
+    }
+
+    .k-table--stack thead th:not([aria-sort]) {
+      display: none;
+    }
+
+    .k-table--stack thead th {
+      border-block-end: 0;
+      padding-block: 0;
+    }
+
+    .k-table--stack tbody tr {
+      padding-block: var(--k-space-2);
+      border-block-start: 1px solid var(--k-line);
+    }
+
+    .k-table--stack tbody tr:last-child {
+      border-block-end: 0;
+    }
+
+    .k-table--stack tbody :is(th, td) {
+      border-block-end: 0;
+      padding-block: var(--k-space-2);
+    }
+
+    .k-table--stack td {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--k-space-4);
+      text-align: end;
+    }
+
+    .k-table--stack td[data-label]::before {
+      content: attr(data-label);
+      flex: none;
+      color: var(--k-text-2);
+      font-size: var(--k-text-xs);
+      font-weight: 600;
+      text-align: start;
+    }
+  }
+}
+/* Pager: nav.k-pager from K/_Pager. */
+@layer k-components {
+  .k-pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--k-space-3) var(--k-space-5);
+    margin-block-start: var(--k-space-4);
+  }
+
+  .k-pager-rows {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .k-pager-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-pager-link {
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: var(--k-tap);
+    min-block-size: var(--k-tap);
+    padding-inline: var(--k-space-2);
+    border: 1px solid var(--k-line-strong);
+    border-radius: var(--k-radius-pill);
+    color: var(--k-text);
+    font-size: var(--k-text-sm);
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+    transition:
+      background var(--k-dur-fast) var(--k-ease-out),
+      border-color var(--k-dur-fast) var(--k-ease-out);
+  }
+
+  a.k-pager-link:hover {
+    border-color: var(--k-line-strong);
+    background: color-mix(in srgb, var(--k-accent) 10%, transparent);
+  }
+
+  .k-pager-link:focus-visible {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: 2px;
+  }
+
+  .k-pager-link.is-current {
+    border-color: transparent;
+    background: linear-gradient(135deg, var(--k-accent), var(--k-accent-2));
+    color: var(--k-on-accent);
+    font-weight: 700;
+  }
+
+  .k-pager-link.is-disabled {
+    color: var(--k-text-2);
+    opacity: 0.5;
+  }
+
+  .k-pager-gap {
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: var(--k-space-5);
+    color: var(--k-text-2);
+  }
+
+  /* The arrows point the way the page runs: mirrored in right-to-left. */
+  :dir(rtl) .k-pager-flip {
+    transform: scaleX(-1);
+  }
+}
+/* Tabs (.k-tabs, link tabs) and folds (.k-fold, native details). */
+@layer k-components {
+  .k-tabs {
+    border-block-end: 1px solid var(--k-line);
+  }
+
+  .k-tabs-list {
+    display: flex;
+    gap: var(--k-space-2);
+    margin: 0;
+    padding: 0;
+    overflow-x: auto;
+    list-style: none;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+  }
+
+  .k-tabs-list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .k-tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--k-space-2);
+    min-block-size: var(--k-tap);
+    padding-inline: var(--k-space-4);
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+    scroll-snap-align: center;
+    transition: color var(--k-dur-fast) var(--k-ease-out);
+  }
+
+  .k-tab:hover,
+  .k-tab.is-active {
+    color: var(--k-text);
+  }
+
+  .k-tab:focus-visible {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: -2px;
+    border-radius: var(--k-radius-sm);
+  }
+
+  /* The open tab's underline is the accent gradient; it also marks it for people who cannot tell the two greys apart. */
+  .k-tab.is-active::after {
+    content: "";
+    position: absolute;
+    inset-inline: var(--k-space-3);
+    inset-block-end: 0;
+    block-size: 3px;
+    border-radius: var(--k-radius-pill);
+    background: linear-gradient(90deg, var(--k-accent), var(--k-accent-2));
+  }
+
+  .k-tab-count {
+    padding-inline: var(--k-space-2);
+    border-radius: var(--k-radius-pill);
+    background: color-mix(in srgb, var(--k-text) 10%, transparent);
+    font-size: var(--k-text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .k-fold {
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-radius-lg);
+    background: var(--k-surface-glass);
+    -webkit-backdrop-filter: blur(var(--k-blur));
+    backdrop-filter: blur(var(--k-blur));
+  }
+
+  .k-fold-head {
+    display: flex;
+    align-items: center;
+    gap: var(--k-space-3);
+    min-block-size: var(--k-tap);
+    padding-inline: var(--k-space-4);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .k-fold-head::-webkit-details-marker {
+    display: none;
+  }
+
+  .k-fold-head:focus-visible {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: -2px;
+    border-radius: var(--k-radius-lg);
+  }
+
+  .k-fold-title {
+    flex: 1;
+    min-inline-size: 0;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+  }
+
+  .k-fold-count {
+    padding-inline: var(--k-space-3);
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-radius-pill);
+    color: var(--k-text-2);
+    font-size: var(--k-text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .k-fold-chevron {
+    flex: none;
+    color: var(--k-text-2);
+    transition: transform var(--k-dur-base) var(--k-ease-out);
+  }
+
+  :dir(rtl) .k-fold-chevron {
+    transform: scaleX(-1);
+  }
+
+  .k-fold[open] > .k-fold-head .k-fold-chevron {
+    transform: rotate(90deg);
+  }
+
+  :dir(rtl) .k-fold[open] > .k-fold-head .k-fold-chevron {
+    transform: scaleX(-1) rotate(90deg);
+  }
+
+  .k-fold-body {
+    padding: var(--k-space-2) var(--k-space-4) var(--k-space-4);
+  }
+
+  .k-fold-note {
+    margin-block-end: var(--k-space-3);
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-fold-load {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--k-tap);
+    padding-inline: var(--k-space-4);
+    border: 1px solid var(--k-line-strong);
+    border-radius: var(--k-radius-pill);
+    color: var(--k-text);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .k-fold-load:hover {
+    background: color-mix(in srgb, var(--k-accent) 10%, transparent);
+  }
+
+  .k-fold-load:focus-visible {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: 2px;
+  }
+}
+/* Sheet: a native dialog.k-sheet from K/_Sheet. A bottom sheet on a phone, a centred panel from 40rem. It opens with
+   showModal() (invoker command or sheet.js); the browser puts it in the top layer, so it needs no z-index. */
+@layer k-components {
+  .k-sheet {
+    inline-size: 100%;
+    max-inline-size: 100%;
+    max-block-size: 88dvh;
+    margin-block: auto 0;
+    margin-inline: auto;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--k-line);
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+    border-start-start-radius: var(--k-radius-lg);
+    border-start-end-radius: var(--k-radius-lg);
+    background: var(--k-surface);
+    color: var(--k-text);
+    box-shadow: var(--k-shadow-2);
+    opacity: 0;
+    transform: translateY(2rem);
+    transition:
+      opacity var(--k-dur-base) var(--k-ease-out),
+      transform var(--k-dur-base) var(--k-ease-out),
+      overlay var(--k-dur-base) allow-discrete,
+      display var(--k-dur-base) allow-discrete;
+  }
+
+  .k-sheet[open] {
+    display: flex;
+    flex-direction: column;
+    opacity: 1;
+    transform: none;
+  }
+
+  @starting-style {
+    .k-sheet[open] {
+      opacity: 0;
+      transform: translateY(2rem);
+    }
+  }
+
+  .k-sheet::backdrop {
+    background: color-mix(in srgb, var(--k-bg) 62%, transparent);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    opacity: 0;
+    transition:
+      opacity var(--k-dur-base) var(--k-ease-out),
+      overlay var(--k-dur-base) allow-discrete,
+      display var(--k-dur-base) allow-discrete;
+  }
+
+  .k-sheet[open]::backdrop {
+    opacity: 1;
+  }
+
+  @starting-style {
+    .k-sheet[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  .k-sheet-head {
+    position: relative;
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--k-space-3);
+    padding-block: var(--k-space-2);
+    padding-inline: var(--k-space-5) var(--k-space-2);
+    border-block-end: 1px solid var(--k-line);
+  }
+
+  /* The grabber a phone user expects on a bottom sheet. */
+  .k-sheet-head::before {
+    content: "";
+    position: absolute;
+    inset-block-start: var(--k-space-1);
+    inset-inline: 0;
+    margin-inline: auto;
+    inline-size: 2.5rem;
+    block-size: 4px;
+    border-radius: var(--k-radius-pill);
+    background: var(--k-line-strong);
+    opacity: 0.5;
+  }
+
+  .k-sheet-title {
+    margin: 0;
+    font-size: var(--k-text-lg);
+    font-weight: 650;
+    overflow-wrap: anywhere;
+  }
+
+  .k-sheet-close-form {
+    display: contents;
+  }
+
+  .k-sheet-close {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    inline-size: var(--k-tap);
+    block-size: var(--k-tap);
+    border-radius: var(--k-radius-pill);
+    color: var(--k-text-2);
+    transition:
+      background var(--k-dur-fast) var(--k-ease-out),
+      color var(--k-dur-fast) var(--k-ease-out);
+  }
+
+  .k-sheet-close:hover {
+    background: color-mix(in srgb, var(--k-text) 10%, transparent);
+    color: var(--k-text);
+  }
+
+  .k-sheet-close:focus-visible {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: 2px;
+  }
+
+  .k-sheet-body {
+    padding: var(--k-space-5);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  @media (min-width: 40rem) {
+    .k-sheet {
+      inline-size: min(36rem, calc(100% - 2rem));
+      margin-block: auto;
+      border-radius: var(--k-radius-lg);
+      transform: translateY(1rem) scale(0.98);
+    }
+
+    @starting-style {
+      .k-sheet[open] {
+        transform: translateY(1rem) scale(0.98);
+      }
+    }
+
+    .k-sheet-head::before {
+      content: none;
+    }
+  }
+}
+/* Chart frame: figure.k-chart from K/_ChartFrame. The chart itself is the page's svg or canvas inside .k-chart-plot; series colours
+   come from --k-series-1..6, set on the legend keys and on any plot element carrying data-series. */
+@layer k-components {
+  .k-chart {
+    display: grid;
+    gap: var(--k-space-4);
+    padding: var(--k-space-5);
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-radius-lg);
+    background: var(--k-surface);
+  }
+
+  .k-chart-head {
+    display: grid;
+    gap: var(--k-space-1);
+  }
+
+  .k-chart-title {
+    font-size: var(--k-text-lg);
+    font-weight: 650;
+  }
+
+  .k-chart-summary {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-chart-plot {
+    min-inline-size: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .k-chart-plot :is(svg, canvas) {
+    inline-size: 100%;
+    block-size: auto;
+  }
+
+  .k-chart [data-series="1"] { --k-series: var(--k-series-1); }
+  .k-chart [data-series="2"] { --k-series: var(--k-series-2); }
+  .k-chart [data-series="3"] { --k-series: var(--k-series-3); }
+  .k-chart [data-series="4"] { --k-series: var(--k-series-4); }
+  .k-chart [data-series="5"] { --k-series: var(--k-series-5); }
+  .k-chart [data-series="6"] { --k-series: var(--k-series-6); }
+
+  .k-chart-plot [data-series] {
+    color: var(--k-series);
+  }
+
+  .k-chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--k-space-2) var(--k-space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-chart-key {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--k-space-2);
+  }
+
+  .k-chart-key::before {
+    content: "";
+    flex: none;
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+    border-radius: var(--k-radius-pill);
+    background: var(--k-series);
+  }
+
+  .k-chart-data-head {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--k-tap);
+    color: var(--k-accent-2);
+    font-size: var(--k-text-sm);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .k-chart-data-head:focus-visible {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: 2px;
+    border-radius: var(--k-radius-sm);
+  }
+
+  .k-chart-data-body {
+    margin-block-start: var(--k-space-3);
+  }
+}
