@@ -1,0 +1,59 @@
+@using System.Globalization
+@using Kingshot_Utils.Components
+@using Kingshot_Utils.Features.Search
+@model SpotlightVm
+@{
+    ViewData["Title"] = L["Search.Spot.Page.Title"].Value;
+    ViewData[PreviewKeys.Description] = L["Search.Spot.Page.Lead"].Value;
+    var header = new KPageHeaderVm(L["Search.Spot.Page.Title"].Value, L["Search.Spot.Page.Lead"].Value);
+    var empty = new KEmptyVm(string.Format(CultureInfo.CurrentCulture, L["Search.Suggest.None"].Value, Model.Query), L["Search.StoredOnly"].Value, null, null);
+    KRowVm RowOf(string kind, SpotlightHit hit) =>
+        new(Url.Content("~" + hit.Href), kind == SiteSearch.Pages ? null : new KAvatarVm(null, hit.Title, 40), hit.Title, hit.Meta, null, null);
+    string Heading(string kind) => kind switch
+    {
+        SiteSearch.Players => L["Nav.Players"].Value,
+        SiteSearch.Alliances => L["Nav.Alliances"].Value,
+        SiteSearch.Kingdoms => L["Nav.Kingdoms"].Value,
+        _ => L["Search.Spot.Pages"].Value,
+    };
+}
+@* The full search page. It is a plain GET form and plain links, so it works without scripts (the spotlight is the same search as a dialog). *@
+<partial name="K/_PageHeader" model="header" />
+
+<form class="k-search-form" method="get" action="~/search" role="search">
+    <k-field label="@L["Search.Spot.Open"]">
+        <input type="search" name="q" id="search-q" value="@Model.Query" dir="auto" maxlength="100" autocomplete="off" enterkeyhint="search" placeholder="@L["Search.Spot.Placeholder"]"/>
+    </k-field>
+    <k-button type="submit">@L["Search.Submit"]</k-button>
+</form>
+
+<div class="k-search-results" data-search-results>
+    @if (Model.TooShort)
+    {
+        <p class="k-search-hint">@L[Model.Query.Length == 0 ? "Search.Spot.Hint" : "Search.Spot.TooShort"]</p>
+    }
+    else if (Model.Count == 0)
+    {
+        <partial name="K/_Empty" model="empty" />
+    }
+    else
+    {
+        foreach (var group in Model.Groups)
+        {
+            var heading = Heading(group.Kind);
+            <section class="k-search-group" aria-labelledby="search-g-@group.Kind" data-search-group="@group.Kind">
+                <h2 class="k-search-gh" id="search-g-@group.Kind">@heading</h2>
+                <div class="k-search-rows">
+                    @foreach (var hit in group.Hits)
+                    {
+                        <partial name="K/_Row" model="RowOf(group.Kind, hit)" />
+                    }
+                </div>
+                @if (group.MoreHref is { } more)
+                {
+                    <p class="k-search-more"><a href="@Url.Content("~" + more)">@L["Search.Suggest.All"]<span class="k-sr"> (@heading)</span></a></p>
+                }
+            </section>
+        }
+    }
+</div>

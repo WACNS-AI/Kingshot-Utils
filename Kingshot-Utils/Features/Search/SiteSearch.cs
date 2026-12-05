@@ -1,0 +1,130 @@
+using System.Globalization;
+using Kingshot_Utils.Features.Accounts;
+using Kingshot_Utils.Features.Input;
+using Kingshot_Utils.Features.Shell;
+using Kingshot_Utils.Localization;
+using Kingshot_Utils.Search;
+using Kingshot_Utils.Settings;
+using Microsoft.Extensions.Localization;
+
+namespace Kingshot_Utils.Features.Search;
+
+/// <summary>One result: its title, an optional line under it (kingdom, tag, power) and where it goes.</summary>
+public sealed record SpotlightHit(string Title, string? Meta, string Href);
+
+/// <summary>One group of results. <paramref name="Kind"/> is players, alliances, kingdoms or pages; <paramref name="MoreHref"/> opens all results of the group.</summary>
+public sealed record SpotlightGroup(string Kind, IReadOnlyList<SpotlightHit> Hits, string? MoreHref);
+
+/// <summary>What the spotlight and the search page show for one query. A too-short query has no groups.</summary>
+public sealed record SpotlightVm(string Query, bool TooShort, IReadOnlyList<SpotlightGroup> Groups)
+{
+    public int Count => Groups.Sum(g => g.Hits.Count);
+}
+
+/// <summary>
+/// Site-wide search over what the site already holds: stored players and alliances (the search index), a kingdom by number and the
+/// menu's pages by their label. Never calls the game's API. A group whose feature the owner switched off is left out, the same
+/// way the menu leaves out its link (<see cref="ShellModelFactory.HiddenSectionsAsync"/>).
+/// </summary>
+public sealed class SiteSearch(
+    SearchIndex index,
+    ISiteSettingsService settings,
+    CurrentVisitor visitor,
+    IServiceProvider services,
+    ILogger<SiteSearch> log,
+    IStringLocalizer<SharedResource> L
+)
+{
+    public const string Players = "players";
+    public const string Alliances = "alliances";
+    public const string Kingdoms = "kingdoms";
+    public const string Pages = "pages";
+
+    /// <summary>The settings' suggestion count per group, for the fragment the spotlight fetches while typing.</summary>
+    public async Task<int> SuggestSizeAsync(CancellationToken ct) => Math.Max(1, (await settings.GetAsync(ct)).SearchSuggestResults);
+
+    /// <summary>The settings' result cap per group, for the search page.</summary>
+    public async Task<int> PageSizeAsync(CancellationToken ct) => Math.Max(1, (await settings.GetAsync(ct)).SearchMaxResults);
+
+    public async Task<SpotlightVm> SuggestAsync(string q, int perGroup, CancellationToken ct)
+    {
+        var text = SearchSuggestVm.Clean(q);
+        var min = (await settings.GetAsync(ct)).SearchMinChars;
+        if (text.Length == 0 || text.Length < min)
+            return new SpotlightVm(text, true, []);
+
+        var hidden = await ShellModelFactory.HiddenSectionsAsync(services, log, ct);
+        var inv = CultureInfo.InvariantCulture;
+        var groups = new List<SpotlightGroup>();
+        var more = Uri.EscapeDataString(text);
+
+        if (!hidden.Contains("players"))
+        {
+            var hits = new List<SpotlightHit>();
+            // A governor id is an exact address: offered first, whether or not the player is stored yet.
+            if (IdParsing.TryParseGovernorId(text, out var gid))
+                hits.Add(new SpotlightHit(string.Format(CultureInfo.CurrentCulture, L["Search.Suggest.OpenPlayer"].Value, gid), null, "/players/" + gid));
+            foreach (var h in await index.SearchPlayersAsync(text, perGroup, ct))
+            {
+                var gidText = h.GovernorId.ToString(inv);
+                if (hits.Any(x => x.Href == "/players/" + gidText))
+                    continue;
+                hits.Add(new SpotlightHit(h.NickName, Meta(h.Kid, h.AllianceTag is { Length: > 0 } t ? "[" + t + "]" : null, h.Power), "/players/" + gidText));
+            }
+            Add(groups, new SpotlightGroup(Players, Take(hits, perGroup), "/players/search?q=" + more));
+        }
+
+        if (!hidden.Contains("alliances"))
+        {
+            var hits = (await index.SearchAlliancesAsync(text, perGroup, ct))
+                .Select(a => new SpotlightHit(
+                    "[" + a.Tag + "] " + a.Name,
+                    Meta(a.Kid, null, a.Power),
+                    "/alliances/" + a.Kid.ToString(inv) + "/" + Uri.EscapeDataString(a.Tag)
+                ))
+                .ToList();
+            Add(groups, new SpotlightGroup(Alliances, Take(hits, perGroup), "/alliances/search?q=" + more));
+        }
+
+        if (text.All(char.IsAsciiDigit) && int.TryParse(text, NumberStyles.None, inv, out var kid) && kid > 0)
+        {
+            var number = kid.ToString(inv);
+            Add(groups, new SpotlightGroup(Kingdoms, [new SpotlightHit(string.Format(CultureInfo.CurrentCulture, L["Search.Suggest.Kingdom"].Value, number), null, "/kingdoms/" + number)], null));
+        }
+
+        var pages = new List<SpotlightHit>();
+        foreach (var tab in SiteNavigation.Build(hidden, visitor.IsOwner))
+        foreach (var link in tab.Links)
+        {
+            if (link.Section == "account" && !visitor.IsSignedIn)
+                continue;
+            var label = L[link.LabelKey].Value;
+            if (label.Contains(text, StringComparison.CurrentCultureIgnoreCase) && pages.All(p => p.Href != link.Href))
+                pages.Add(new SpotlightHit(label, null, link.Href));
+        }
+        Add(groups, new SpotlightGroup(Pages, Take(pages, perGroup), null));
+
+        return new SpotlightVm(text, false, groups);
+    }
+
+    private static void Add(List<SpotlightGroup> groups, SpotlightGroup group)
+    {
+        if (group.Hits.Count > 0)
+            groups.Add(group);
+    }
+
+    private static List<SpotlightHit> Take(List<SpotlightHit> hits, int perGroup) => hits.Count <= perGroup ? hits : hits.GetRange(0, perGroup);
+
+    /// <summary>"K1241 · [NAM] · 1.2M": the facts that tell two matches apart. Plain text, so it fits one line of a row.</summary>
+    private string? Meta(int? kingdom, string? tag, long? power)
+    {
+        var parts = new List<string>();
+        if (kingdom is { } k)
+            parts.Add(string.Format(CultureInfo.CurrentCulture, L["Search.Suggest.Kingdom"].Value, k.ToString(CultureInfo.InvariantCulture)));
+        if (tag is not null)
+            parts.Add(tag);
+        if (power is { } p)
+            parts.Add(NumberHtmlExtensions.CompactText(p, (key, number) => L[key, number].Value) ?? p.ToString("N0", CultureInfo.InvariantCulture));
+        return parts.Count == 0 ? null : string.Join(" · ", parts);
+    }
+}

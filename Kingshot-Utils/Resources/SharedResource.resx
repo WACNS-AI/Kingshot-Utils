@@ -2253,6 +2253,17 @@
   <data name="Search.Suggest.None" xml:space="preserve"><value>No stored match for "{0}". Press the button to look it up.</value></data>
   <data name="Search.Suggest.Count" xml:space="preserve"><value>{0} suggestions</value></data>
   <data name="Search.Suggest.Hint" xml:space="preserve"><value>Type at least {0} letters of a name, or a governor ID.</value></data>
+  <data name="Search.Spot.Open" xml:space="preserve"><value>Search the site</value></data>
+  <data name="Search.Spot.Placeholder" xml:space="preserve"><value>Search players, alliances, kingdoms, pages</value></data>
+  <data name="Search.Spot.Close" xml:space="preserve"><value>Close search</value></data>
+  <data name="Search.Spot.Hint" xml:space="preserve"><value>Search players, alliances, kingdoms and pages. Press / to open search from any page.</value></data>
+  <data name="Search.Spot.TooShort" xml:space="preserve"><value>Keep typing: a name needs a couple more letters.</value></data>
+  <data name="Search.Spot.Count" xml:space="preserve"><value>{0} results</value></data>
+  <data name="Search.Spot.Results" xml:space="preserve"><value>Search results</value></data>
+  <data name="Search.Spot.Pages" xml:space="preserve"><value>Pages</value></data>
+  <data name="Search.Spot.Keys" xml:space="preserve"><value>Arrow keys to move, Enter to open, Escape to close</value></data>
+  <data name="Search.Spot.Page.Title" xml:space="preserve"><value>Search</value></data>
+  <data name="Search.Spot.Page.Lead" xml:space="preserve"><value>Players, alliances, kingdoms and pages the site already knows.</value></data>
   <data name="Admin.Crawler.Set.SuggestResults" xml:space="preserve"><value>Suggestions shown while typing</value></data>
   <data name="Admin.Crawler.Error.SuggestResults" xml:space="preserve"><value>Suggestions while typing must be 1 to 20.</value></data>
   <data name="Kvk.NoMatchup" xml:space="preserve"><value>Kingdom {0} has no KvK matchup on record this season. It may not be in a KvK yet, or the kingdom number may be wrong.</value></data>
