@@ -1,0 +1,178 @@
+/* Advisor: layout of the plan, the events and the entry form. Everything else is a component (cards, stats, folds, fields). */
+@layer k-pages {
+  .adv,
+  .adv-results,
+  .adv-stack {
+    display: grid;
+    gap: var(--k-space-5);
+    min-inline-size: 0;
+  }
+
+  .adv-stack {
+    gap: var(--k-space-4);
+  }
+
+  .adv p,
+  .adv h2,
+  .adv h3,
+  .adv h4 {
+    margin: 0;
+  }
+
+  .adv-title {
+    margin-block-end: var(--k-space-3);
+  }
+
+  .adv-subtitle {
+    font-size: var(--k-text-lg);
+  }
+
+  .adv-jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--k-space-1) var(--k-space-2);
+  }
+
+  .adv-label {
+    color: var(--k-text-2);
+    font-size: var(--k-text-xs);
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  :lang(ar) .adv-label {
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .adv-action {
+    font-size: var(--k-text-xl);
+    font-weight: 650;
+  }
+
+  .adv-note {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .adv p {
+    max-inline-size: 65ch;
+  }
+
+  .adv-when {
+    display: inline-block;
+    margin-inline-end: var(--k-space-2);
+  }
+
+  .adv-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-3);
+  }
+
+  .adv-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: var(--k-space-4);
+  }
+
+  .adv-checklist,
+  .adv-steps,
+  .adv-errors,
+  .adv-toc-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .adv-steps {
+    display: grid;
+    gap: var(--k-space-3);
+  }
+
+  .adv-checklist > li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--k-space-3);
+    min-block-size: var(--k-tap);
+    border-block-end: 1px solid var(--k-line);
+  }
+
+  .adv-event {
+    display: grid;
+    gap: var(--k-space-1);
+    padding-block-end: var(--k-space-3);
+    border-block-end: 1px solid var(--k-line);
+  }
+
+  /* The form: fields in a grid, a section's own fold from the components. */
+  .adv-form {
+    max-inline-size: 44rem;
+  }
+
+  .adv-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+    gap: var(--k-space-4);
+  }
+
+  .adv-span {
+    grid-column: 1 / -1;
+  }
+
+  .adv-more {
+    padding-block-start: var(--k-space-4);
+    border-block-start: 1px solid var(--k-line);
+  }
+
+  /* The troops grid stays a table on a phone: four narrow columns fit 390px. */
+  .adv-troops .k-input {
+    min-inline-size: 4.5rem;
+    padding-inline: var(--k-space-2);
+  }
+
+  .adv-toc {
+    display: none;
+  }
+
+  @media (min-width: 64rem) {
+    .adv-results {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+
+  /* From 1280px the list of the form's sections stays in view beside it. */
+  @media (min-width: 80rem) {
+    .adv-account-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 44rem) 14rem;
+      gap: var(--k-space-5);
+      align-items: start;
+    }
+
+    .adv-toc {
+      display: block;
+      position: sticky;
+      inset-block-start: var(--k-space-6);
+    }
+
+    .adv-toc a {
+      display: flex;
+      align-items: center;
+      min-block-size: var(--k-tap);
+      padding-inline: var(--k-space-3);
+      border-inline-start: 2px solid var(--k-line);
+      color: var(--k-text-2);
+      text-decoration: none;
+    }
+
+    .adv-toc a:hover {
+      border-color: var(--k-accent);
+      color: var(--k-text);
+    }
+  }
+}

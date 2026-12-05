@@ -6,27 +6,28 @@
     var filled = AdvisorFormView.Filled(a.EventName, a.EventStartUtc, a.EventEndUtc);
     var open = AdvisorFormView.HasError(ViewData.ModelState, "Account.EventName", "Account.EventStartUtc", "Account.EventEndUtc", "Account.EventConfirmed", "Account.IsKvkPrep");
 }
-<details class="kc-panel kc-fold" id="advisor-event" open="@open">
-    <partial name="Kc/_FoldHead" model='(L["Advisor.Section.Event"].Value, (string?)L["Advisor.Fold.Filled", filled, 3].Value)' />
-    <div class="kc-fold-body kc-stack">
-        <div class="kc-form-grid">
-            <kc-field label="@L["Advisor.Field.EventName"].Value">
+@{
+    Func<object?, IHtmlContent> body =
+        @<div class="adv-stack">
+        <div class="adv-grid">
+            <k-field label="@L["Advisor.Field.EventName"].Value">
                 <input asp-for="Account.EventName" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.EventStartUtc"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.EventStartUtc"].Value">
                 <input asp-for="Account.EventStartUtc" type="datetime-local" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.EventEndUtc"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.EventEndUtc"].Value">
                 <input asp-for="Account.EventEndUtc" type="datetime-local" />
-            </kc-field>
-            <div class="kc-check kc-span-all">
-                <input asp-for="Account.EventConfirmed" class="kc-check-input" />
-                <label asp-for="Account.EventConfirmed" class="kc-check-label">@L["Advisor.Field.EventConfirmed"]</label>
+            </k-field>
+            <div class="adv-span">
+                <k-check id="Account_EventConfirmed" name="Account.EventConfirmed" value="true" label="@L["Advisor.Field.EventConfirmed"].Value" checked="@(Model.Account.EventConfirmed == true)" />
+                <input type="hidden" name="Account.EventConfirmed" value="false" />
             </div>
-            <div class="kc-check kc-span-all">
-                <input asp-for="Account.IsKvkPrep" class="kc-check-input" />
-                <label asp-for="Account.IsKvkPrep" class="kc-check-label">@L["Advisor.Field.IsKvkPrep"]</label>
+            <div class="adv-span">
+                <k-check id="Account_IsKvkPrep" name="Account.IsKvkPrep" value="true" label="@L["Advisor.Field.IsKvkPrep"].Value" checked="@(Model.Account.IsKvkPrep == true)" />
+                <input type="hidden" name="Account.IsKvkPrep" value="false" />
             </div>
         </div>
-    </div>
-</details>
+        </div>;
+}
+<partial name="K/_Fold" model='new KFoldVm("advisor-event", L["Advisor.Section.Event"].Value, open, body(null), L["Advisor.Fold.Filled", filled, 3].Value)' />

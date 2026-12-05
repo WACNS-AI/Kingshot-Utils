@@ -3213,6 +3213,7 @@
   <data name="Advisor.Field.Research" xml:space="preserve"><value>الأبحاث</value></data>
   <data name="Advisor.Field.AdditionalAccountDetails" xml:space="preserve"><value>تفاصيل إضافية عن الحساب</value></data>
   <data name="Advisor.Lede" xml:space="preserve"><value>خطواتك التالية، محسوبة مما تُدخله عن حسابك. أدخل ما تعرفه واحفظ، فتتحدّث الخطة.</value></data>
+  <data name="Advisor.Fresh" xml:space="preserve"><value>تُحسب في كل مرة تفتح فيها الصفحة، مما حفظته آخر مرة. لا يُقرأ شيء من اللعبة.</value></data>
   <data name="Advisor.Sections" xml:space="preserve"><value>أقسام المستشار</value></data>
   <data name="Advisor.Nav.Plan" xml:space="preserve"><value>خطتي</value></data>
   <data name="Advisor.Nav.Events" xml:space="preserve"><value>الفعاليات القادمة</value></data>

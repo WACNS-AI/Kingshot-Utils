@@ -1,4 +1,4 @@
-@* The promotion comparison: the advice, then the batch's numbers as stats (minutes carry their unit as a note, so the number
+@* The promotion comparison: the advice, then the batch's numbers as stats (minutes carry their unit in the label, so the number
    stays left to right and the word reads in the page's direction), and why saving helps a troop type short of T9. *@
 @using Kingshot_Utils.Features.Advisor
 @model Kingshot_Utils.Features.Advisor.AdvisorPage
@@ -6,48 +6,36 @@
     var promotion = Model.Plan.Promotion!;
     var account = Model.Account;
     var minutes = L["Advisor.Plan.Minutes"].Value;
+    var notAvailable = L["NotAvailable"].Value;
 }
-<section class="kc-panel" aria-labelledby="advisor-promotion-title">
-    <header class="kc-panel-head">
-        <h3 class="kc-panel-title" id="advisor-promotion-title">@L["Advisor.Plan.Promotion"]</h3>
-    </header>
-    <div class="kc-stack">
-        <p>@promotion.Advice</p>
-        @if (promotion.Points is { } points)
-        {
-            <dl class="kc-stats">
-                <div class="kc-stat">
-                    <dt class="kc-stat-label">@L["Advisor.Plan.BatchPoints"]</dt>
-                    <dd class="kc-stat-value">@Html.Number(points)</dd>
-                </div>
-                <div class="kc-stat">
-                    <dt class="kc-stat-label">@L["Advisor.Plan.PointsAfter"]</dt>
-                    <dd class="kc-stat-value">@Html.Number(promotion.PointsRemaining)</dd>
-                </div>
-                @if (promotion.MinimumTroops is > 0 and var minimum)
-                {
-                    <div class="kc-stat">
-                        <dt class="kc-stat-label">@L["Advisor.Plan.MinimumTroops"]</dt>
-                        <dd class="kc-stat-value">@Html.Number(minimum)</dd>
-                    </div>
-                }
-                @if (promotion.SpeedupMinutes is { } needed)
-                {
-                    <partial name="Kc/_Stat" model='new StatVm(L["Advisor.Plan.SpeedupsNeeded"].Value, NumberHtmlExtensions.Exact(needed)) { Note = minutes }' />
-                    <partial name="Kc/_Stat" model='new StatVm(L["Advisor.Plan.AboveReserves"].Value, promotion.MinutesAboveReserves is { } above ? NumberHtmlExtensions.Exact(above) : null) { Note = minutes }' />
-                }
-            </dl>
-        }
-        @if (account.Promotion?.TargetTier is < 9)
-        {
-            var (building, level) = account.Promotion.TroopType switch
+<k-card class="adv-stack" aria-labelledby="advisor-promotion-title" role="region">
+    <h3 class="adv-subtitle" id="advisor-promotion-title">@L["Advisor.Plan.Promotion"]</h3>
+    <p>@promotion.Advice</p>
+    @if (promotion.Points is { } points)
+    {
+        <div class="adv-stats" data-reveal="count">
+            <partial name="K/_Stat" model='new KStatVm(L["Advisor.Plan.BatchPoints"].Value, NumberHtmlExtensions.Exact(points), null, 0, null)' />
+            <partial name="K/_Stat" model='new KStatVm(L["Advisor.Plan.PointsAfter"].Value, promotion.PointsRemaining is { } remaining ? NumberHtmlExtensions.Exact(remaining) : notAvailable, null, 0, null)' />
+            @if (promotion.MinimumTroops is > 0 and var minimum)
             {
-                AdvisorTroopType.Infantry => (L["Advisor.Building.Barracks"].Value, account.Barracks),
-                AdvisorTroopType.Cavalry => (L["Advisor.Building.Stable"].Value, account.Stable),
-                _ => (L["Advisor.Building.Range"].Value, account.Range),
-            };
-            var unknown = L["Advisor.Plan.Unknown"].Value;
-            <p class="kc-small">@L["Advisor.Plan.T9Note", building, account.TownCenter?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? unknown, level?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? unknown]</p>
-        }
-    </div>
-</section>
+                <partial name="K/_Stat" model='new KStatVm(L["Advisor.Plan.MinimumTroops"].Value, NumberHtmlExtensions.Exact(minimum), null, 0, null)' />
+            }
+            @if (promotion.SpeedupMinutes is { } needed)
+            {
+                <partial name="K/_Stat" model='new KStatVm(L["Advisor.Plan.SpeedupsNeeded"].Value + " (" + minutes + ")", NumberHtmlExtensions.Exact(needed), null, 0, null)' />
+                <partial name="K/_Stat" model='new KStatVm(L["Advisor.Plan.AboveReserves"].Value + " (" + minutes + ")", promotion.MinutesAboveReserves is { } above ? NumberHtmlExtensions.Exact(above) : notAvailable, null, 0, null)' />
+            }
+        </div>
+    }
+    @if (account.Promotion?.TargetTier is < 9)
+    {
+        var (building, level) = account.Promotion.TroopType switch
+        {
+            AdvisorTroopType.Infantry => (L["Advisor.Building.Barracks"].Value, account.Barracks),
+            AdvisorTroopType.Cavalry => (L["Advisor.Building.Stable"].Value, account.Stable),
+            _ => (L["Advisor.Building.Range"].Value, account.Range),
+        };
+        var unknown = L["Advisor.Plan.Unknown"].Value;
+        <p class="adv-note">@L["Advisor.Plan.T9Note", building, account.TownCenter?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? unknown, level?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? unknown]</p>
+    }
+</k-card>

@@ -3213,6 +3213,7 @@
   <data name="Advisor.Field.Research" xml:space="preserve"><value>Research</value></data>
   <data name="Advisor.Field.AdditionalAccountDetails" xml:space="preserve"><value>Additional account details</value></data>
   <data name="Advisor.Lede" xml:space="preserve"><value>Your next steps, worked out from what you enter about your account. Fill in what you know and save; the plan updates.</value></data>
+  <data name="Advisor.Fresh" xml:space="preserve"><value>Worked out each time you open the page, from what you last saved. Nothing is read from the game.</value></data>
   <data name="Advisor.Sections" xml:space="preserve"><value>Advisor sections</value></data>
   <data name="Advisor.Nav.Plan" xml:space="preserve"><value>My plan</value></data>
   <data name="Advisor.Nav.Events" xml:space="preserve"><value>Upcoming events</value></data>
