@@ -108,6 +108,24 @@ public class ControlComponentTests
         Assert.Contains("role=\"link\"", html);
     }
 
+    [Fact]
+    public void Button_href_expands_app_relative_paths()
+    {
+        var plain = Output("k-button", new TagHelperAttributeList(), "Privacy");
+        new KButtonTagHelper { Href = "~/privacy", ViewContext = ViewContextWith() }.Process(Context(), plain);
+        Assert.Contains("href=\"/privacy\"", Html(plain));
+
+        var viewContext = ViewContextWith();
+        viewContext.HttpContext.Request.PathBase = "/app";
+        var based = Output("k-button", new TagHelperAttributeList(), "Privacy");
+        new KButtonTagHelper { Href = "~/privacy", ViewContext = viewContext }.Process(Context(), based);
+        Assert.Contains("href=\"/app/privacy\"", Html(based));
+
+        var absolute = Output("k-button", new TagHelperAttributeList(), "Players");
+        new KButtonTagHelper { Href = "/players", ViewContext = viewContext }.Process(Context(), absolute);
+        Assert.Contains("href=\"/players\"", Html(absolute));
+    }
+
     [Theory]
     [InlineData("outline", "md")]
     [InlineData("filled", "lg")]
