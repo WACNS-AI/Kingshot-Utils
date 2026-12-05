@@ -1,0 +1,37 @@
+@* A countdown in segmented tiles (days, hours, minutes, and seconds when asked). The server writes the value it has right now as
+   plain text in each tile, so the tiles read with no script; js/k/countdown.js (named below, loaded once per page) keeps them
+   current and rolls a digit when it changes. The tiles are hidden from screen readers and the ticking is never announced
+   (aria-live="off"): one polite line (never the seconds), "<label>: Days 2, Hours 4, Minutes 31", is rewritten once a minute instead. Digits stay Latin in
+   Arabic like the rest of the site, and the tiles are an LTR island so the order days, hours, minutes does not flip.
+   Usage: <partial name="K/_Countdown" model='new KCountdownVm(endsUtc, false, L["Ends in"].Value)' /> *@
+@model KCountdownVm
+@inject TimeProvider Clock
+@{
+    Html.UseModule(PageModules.KCountdown);
+    var target = DateTime.SpecifyKind(Model.TargetUtc, DateTimeKind.Utc);
+    var left = (long)Math.Max(0, Math.Floor((target - Clock.GetUtcNow().UtcDateTime).TotalSeconds));
+    var units = new List<(string Key, string Name, long Value)>
+    {
+        ("d", L["K.Countdown.Days"].Value, left / 86400),
+        ("h", L["K.Countdown.Hours"].Value, left / 3600 % 24),
+        ("m", L["K.Countdown.Minutes"].Value, left / 60 % 60),
+    };
+    if (Model.ShowSeconds)
+    {
+        units.Add(("s", L["K.Countdown.Seconds"].Value, left % 60));
+    }
+    var sep = L["K.Countdown.Sep"].Value;
+    var spoken = Model.Label + ": " + string.Join(sep, units.Where(u => u.Key != "s").Select(u => u.Name + " " + u.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+}
+<time class="k-cd" aria-live="off" dir="ltr" datetime="@target.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", System.Globalization.CultureInfo.InvariantCulture)" data-k-countdown data-label="@Model.Label" data-sep="@sep">
+    <span class="k-cd__tiles" aria-hidden="true">
+        @foreach (var u in units)
+        {
+            <span class="k-cd__tile">
+                <b class="k-cd__val k-num" data-k-cd-val="@u.Key">@u.Value.ToString("00", System.Globalization.CultureInfo.InvariantCulture)</b>
+                <small class="k-cd__unit" data-k-cd-unit>@u.Name</small>
+            </span>
+        }
+    </span>
+    <span class="k-sr" role="status" aria-live="polite" dir="auto" data-k-cd-sr>@spoken</span>
+</time>

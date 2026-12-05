@@ -1,0 +1,161 @@
+/* Countdown tiles and the phase bar. A tile is a frosted block with a big number over a small unit name (the approved
+   "segmented countdown"). The number is a strip of digit cells: when a digit changes, the old and the new one are stacked in
+   its cell and the strip slides up by one (translateY), then js collapses it back to the new digit. Without the script the
+   tiles still show the number the server wrote. */
+@layer k-components {
+  .k-cd {
+    --k-cd-digit-h: 1.1em;
+    display: inline-block;
+    max-inline-size: 100%;
+  }
+
+  .k-cd__tiles {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: center;
+    gap: var(--k-space-2);
+  }
+
+  .k-cd__tile {
+    display: grid;
+    justify-items: center;
+    gap: var(--k-space-1);
+    min-inline-size: 4.25rem;
+    padding: var(--k-space-3) var(--k-space-2) var(--k-space-2);
+    border: 1px solid var(--k-line-strong);
+    border-radius: var(--k-radius-lg);
+    background: var(--k-surface);
+    color: var(--k-text);
+    box-shadow: var(--k-shadow-1);
+  }
+
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .k-cd__tile {
+      background: var(--k-surface-glass);
+      -webkit-backdrop-filter: blur(var(--k-blur)) saturate(1.4);
+      backdrop-filter: blur(var(--k-blur)) saturate(1.4);
+    }
+  }
+
+  .k-cd__val {
+    display: inline-flex;
+    font-family: var(--k-font-display);
+    font-size: var(--k-text-2xl);
+    font-weight: 700;
+    line-height: var(--k-cd-digit-h);
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .k-cd__d {
+    display: block;
+    block-size: var(--k-cd-digit-h);
+    overflow: hidden;
+  }
+
+  .k-cd__s {
+    display: block;
+  }
+
+  .k-cd__s > i {
+    display: block;
+    block-size: var(--k-cd-digit-h);
+    font-style: normal;
+    text-align: center;
+  }
+
+  .k-cd__s[data-roll] {
+    animation: k-cd-roll var(--k-dur-base) var(--k-ease-out) forwards;
+  }
+
+  @keyframes k-cd-roll {
+    from {
+      transform: translateY(0);
+    }
+
+    to {
+      transform: translateY(-50%);
+    }
+  }
+
+  .k-cd__unit {
+    color: var(--k-text-2);
+    font-size: var(--k-text-xs);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  /* Arabic has no capitals and joins its letters: spacing them out would break the words. */
+  :lang(ar) .k-cd__unit {
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  /* Phase bar: a dot per phase joined by a line; the current one is ringed, the finished ones are filled. */
+  .k-phase {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-phase__step {
+    position: relative;
+    flex: 1 1 0;
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: var(--k-space-2);
+    min-inline-size: 0;
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+    text-align: center;
+  }
+
+  .k-phase__step:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 0.4375rem;
+    inset-inline-start: 50%;
+    inline-size: 100%;
+    block-size: 2px;
+    border-radius: var(--k-radius-pill);
+    background: var(--k-line-strong);
+  }
+
+  .k-phase__step[data-state="done"]:not(:last-child)::before {
+    background: var(--k-accent);
+  }
+
+  .k-phase__dot {
+    position: relative;
+    z-index: 1;
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+    border: 2px solid var(--k-line-strong);
+    border-radius: var(--k-radius-pill);
+    background: var(--k-bg);
+  }
+
+  .k-phase__step[data-state="done"] .k-phase__dot {
+    border-color: var(--k-accent);
+    background: var(--k-accent);
+  }
+
+  .k-phase__step[data-state="now"] .k-phase__dot {
+    border-color: var(--k-accent);
+    background: var(--k-bg);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--k-accent) 28%, transparent);
+  }
+
+  .k-phase__step[data-state="now"] {
+    color: var(--k-text);
+    font-weight: 600;
+  }
+
+  .k-phase__label {
+    padding-inline: var(--k-space-1);
+    overflow-wrap: anywhere;
+  }
+}
