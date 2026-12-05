@@ -464,6 +464,11 @@ public sealed class SeededSite : IAsyncDisposable
         Set("kvk/{kid:int}", "kid", I(KingdomId));
         Set("kvk/go", "kid", I(KingdomId));
         Set("players/{id}", "id", PlayerId);
+        Set("og/player/{id}.png", "id", PlayerId);
+        Set("og/alliance/{kid:int}/{tag}.png", "kid", I(KingdomId));
+        Set("og/alliance/{kid:int}/{tag}.png", "tag", AllianceTag);
+        Set("admin/alliances/{kid:int}/{tag}/accent", "kid", I(KingdomId));
+        Set("admin/alliances/{kid:int}/{tag}/accent", "tag", AllianceTag);
         Set("players/compare", "ids", $"{PlayerId},100000001");
         Set("players/lookup", "id", PlayerId);
         Set("players/search", "q", "Seed");

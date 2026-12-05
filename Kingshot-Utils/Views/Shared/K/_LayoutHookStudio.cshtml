@@ -8,6 +8,7 @@
 @using Kingshot_Utils.Localization
 @inject SafeSiteSettings Settings
 @inject IThemeResolver Resolver
+@inject Microsoft.Extensions.Logging.ILogger<Kingshot_Utils.Features.Theming.ThemeResolver> Logger
 @if (Model == "scripts")
 {
     <script type="module" src="~/js/k/theme.js" asp-append-version="true"></script>
@@ -15,7 +16,16 @@
 else if (Model == "body")
 {
     var site = await Settings.GetAsync(Context.RequestAborted);
-    var current = await Resolver.ResolveAsync(Context, Context.RequestAborted);
+    // The error pages carry this hook too: a theme that cannot be worked out only costs the theme, never the page.
+    var current = ThemeId.Auto;
+    try
+    {
+        current = await Resolver.ResolveAsync(Context, Context.RequestAborted);
+    }
+    catch (Exception ex) when (ex is not OperationCanceledException)
+    {
+        Logger.LogWarning(ex, "Theme unavailable for the studio; showing the automatic theme");
+    }
     // Auto first, then the themes the owner has switched on, in the usual order.
     var themes = ThemeIds.All.Where(t => ThemeResolver.IsAllowed(site, t)).ToList();
     // Application-relative (the controller expands "~/"), so a site under a path base comes back to the same page.

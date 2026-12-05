@@ -22,7 +22,7 @@ public class ScriptCachingTests
         using var f = new SiteFactory().ConfigureTestServices(s => s.AddSingleton<IMightPulseClient>(new FakeMightPulseClient()));
         var client = Client(f);
         var html = await client.GetStringAsync("/players");
-        var core = Regex.Match(html, @"src=""(/js/core\.js\?v=[A-Za-z0-9_-]+)""").Groups[1].Value;
+        var core = Regex.Match(html, @"src=""(/js/k/core\.js\?v=[A-Za-z0-9_-]+)""").Groups[1].Value;
         Assert.NotEmpty(core);
 
         var named = await client.GetAsync(core);

@@ -76,7 +76,7 @@ public class HeadersAndPreviewsTests
         Assert.Matches("<meta name=\"description\" content=\"[^\"]+\"", html);
         Assert.Matches("<meta property=\"og:url\" content=\"http://localhost/players\"", html);
         // No image of its own: the brand card, shown large.
-        Assert.Matches("<meta property=\"og:image\" content=\"http://localhost/img/brand/og-default.png\\?v=[A-Za-z0-9_-]+\"", html);
+        Assert.Matches("<meta property=\"og:image\" content=\"http://localhost/img/k/og-default.png\\?v=[A-Za-z0-9_-]+\"", html);
         Assert.Contains("<meta name=\"twitter:card\" content=\"summary_large_image\"", html);
     }
 
@@ -87,9 +87,9 @@ public class HeadersAndPreviewsTests
         var client = Client(f);
 
         var html = await (await client.GetAsync("/players")).Content.ReadAsStringAsync();
-        Assert.Matches("<img class=\"brand-mark\" src=\"/img/brand/mark-on-dark.svg\\?v=[A-Za-z0-9_-]+\" alt=\"\"", html); // decorative: the name follows
-        Assert.Matches("<link rel=\"icon\" href=\"/img/brand/favicon.svg\\?v=[A-Za-z0-9_-]+\" type=\"image/svg\\+xml\"", html);
-        Assert.Matches("<link rel=\"apple-touch-icon\" href=\"/img/brand/apple-touch-icon.png\\?v=[A-Za-z0-9_-]+\"", html);
+        Assert.Matches("<img class=\"k-brand-mark\" src=\"/img/k/mark-on-dark.svg\\?v=[A-Za-z0-9_-]+\" alt=\"\"", html); // decorative: the name follows
+        Assert.Matches("<link rel=\"icon\" href=\"/img/k/favicon.svg\\?v=[A-Za-z0-9_-]+\" type=\"image/svg\\+xml\"", html);
+        Assert.Matches("<link rel=\"apple-touch-icon\" href=\"/img/k/apple-touch-icon.png\\?v=[A-Za-z0-9_-]+\"", html);
         Assert.Contains("<link rel=\"manifest\" href=\"/site.webmanifest\"", html);
 
         // Every file the page and the manifest point to is served.
@@ -97,13 +97,13 @@ public class HeadersAndPreviewsTests
             var url in new[]
             {
                 "/favicon.ico",
-                "/img/brand/favicon.svg",
-                "/img/brand/mark.svg",
-                "/img/brand/mark-on-dark.svg",
-                "/img/brand/apple-touch-icon.png",
-                "/img/brand/icon-192.png",
-                "/img/brand/icon-512.png",
-                "/img/brand/og-default.png",
+                "/img/k/favicon.svg",
+                "/img/k/mark.svg",
+                "/img/k/mark-on-dark.svg",
+                "/img/k/apple-touch-icon.png",
+                "/img/k/icon-192.png",
+                "/img/k/icon-512.png",
+                "/img/k/og-default.png",
             }
         )
             Assert.Equal(HttpStatusCode.OK, (await client.GetAsync(url)).StatusCode);
@@ -130,7 +130,7 @@ public class HeadersAndPreviewsTests
         using var f = FactoryWith(new FakeMightPulseClient());
         using var client = Client(f);
         var html = await client.GetStringAsync("/players");
-        var css = await client.GetStringAsync("/css/site.min.css");
+        var css = await client.GetStringAsync("/css/app.min.css");
         var preloads = Regex.Matches(html, "<link rel=\"preload\" href=\"(/fonts/[^\"]+)\"")
             .Select(match => match.Groups[1].Value).ToList();
 
@@ -144,14 +144,14 @@ public class HeadersAndPreviewsTests
         using var f = FactoryWith(new FakeMightPulseClient());
         var client = Client(f);
         var html = await (await client.GetAsync("/players")).Content.ReadAsStringAsync();
-        var css = Regex.Match(html, "href=\"(/css/site.min.css\\?v=[A-Za-z0-9_-]+)\"").Groups[1].Value;
+        var css = Regex.Match(html, "href=\"(/css/app.min.css\\?v=[A-Za-z0-9_-]+)\"").Groups[1].Value;
         Assert.NotEmpty(css);
 
         var versioned = await client.GetAsync(css);
         Assert.Equal(HttpStatusCode.OK, versioned.StatusCode);
         Assert.Equal(Kingshot_Utils.Security.VersionedAssetCaching.Immutable, Header(versioned, "Cache-Control"));
 
-        var plain = await client.GetAsync("/css/site.min.css");
+        var plain = await client.GetAsync("/css/app.min.css");
         Assert.Equal(HttpStatusCode.OK, plain.StatusCode);
         Assert.DoesNotContain("immutable", Header(plain, "Cache-Control"));
 

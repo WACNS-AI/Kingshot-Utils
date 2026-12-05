@@ -83,6 +83,10 @@ public static class RouteCatalog
         new("plans", PageKind.Html, PageAccess.Anyone),
         new("players", PageKind.Html, PageAccess.Anyone),
         new("players/{id}", PageKind.Html, PageAccess.Anyone),
+        new("search", PageKind.Html, PageAccess.Anyone),
+        new("search/suggest", PageKind.Partial, PageAccess.Anyone),
+        new("og/player/{id}.png", PageKind.File, PageAccess.Anyone),
+        new("og/alliance/{kid:int}/{tag}.png", PageKind.File, PageAccess.Anyone),
         new("players/compare", PageKind.Html, PageAccess.Anyone),
         // A governor id redirects to the profile; a name goes to the search results.
         new("players/lookup", PageKind.Redirect, PageAccess.Anyone),
@@ -153,6 +157,7 @@ public static class RouteCatalog
         new("admin/providers", PageKind.Html, PageAccess.Owner),
         new("admin/removals", PageKind.Html, PageAccess.Owner),
         new("admin/settings", PageKind.Html, PageAccess.Owner),
+        new("admin/alliances/{kid:int}/{tag}/accent", PageKind.Html, PageAccess.Owner),
         new("admin/site-log", PageKind.Html, PageAccess.Owner),
         new("admin/site-log/{id:long}", PageKind.Html, PageAccess.Owner),
         new("admin/status", PageKind.Html, PageAccess.Owner),

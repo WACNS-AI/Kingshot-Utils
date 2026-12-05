@@ -108,7 +108,7 @@ public class RequireSignInTests
         var res = await GetAsync(Anonymous(f), "/status/404");
 
         Assert.Equal(HttpStatusCode.NotFound, res.StatusCode);
-        Assert.Contains("<header class=\"shell\">", await res.Content.ReadAsStringAsync());
+        Assert.Contains("<header class=\"k-topbar\">", await res.Content.ReadAsStringAsync());
     }
 
     [Fact]
