@@ -1,690 +1,133 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-12T17:01:40+00:00",
-  "title": "Design System: Kingshot Utils",
+  "generatedAt": "2026-12-05T12:00:00+00:00",
+  "title": "Design System: Kingdom Command",
   "extensions": {
     "colorMeta": {
-      "shell-indigo": {
-        "role": "neutral",
-        "displayName": "Shell Indigo",
-        "canonical": "oklch(29.7% 0.048 261)",
-        "tonalRamp": [
-          "#080B11",
-          "#202732",
-          "#3B4558",
-          "#586780",
-          "#7B8AA3",
-          "#A3AFC2",
-          "#C9D1DF",
-          "#EAEFF8"
-        ]
-      },
-      "shell-indigo-raised": {
-        "role": "neutral",
-        "displayName": "Raised Indigo",
-        "canonical": "oklch(35.2% 0.056 261)",
-        "tonalRamp": [
-          "#080B12",
-          "#1F2734",
-          "#39455A",
-          "#556784",
-          "#798AA6",
-          "#A1AFC5",
-          "#C8D2E1",
-          "#E9EFF9"
-        ]
-      },
-      "shell-marker": {
-        "role": "neutral",
-        "displayName": "Marker Indigo",
-        "canonical": "oklch(46.7% 0.053 263)",
-        "tonalRamp": [
-          "#080B11",
-          "#202733",
-          "#3A455A",
-          "#576683",
-          "#7B8AA5",
-          "#A3AEC4",
-          "#C9D1E1",
-          "#E9EFF9"
-        ]
-      },
-      "on-indigo": {
-        "role": "neutral",
-        "displayName": "Undyed Linen",
-        "canonical": "oklch(95.2% 0.016 92)",
-        "tonalRamp": [
-          "#0E0B04",
-          "#29261D",
-          "#48453B",
-          "#69665C",
-          "#8D897E",
-          "#B2AEA2",
-          "#D5D1C5",
-          "#F2EEE2"
-        ]
-      },
-      "on-indigo-muted": {
-        "role": "neutral",
-        "displayName": "Pale Woad",
-        "canonical": "oklch(81.2% 0.026 263)",
-        "tonalRamp": [
-          "#0A0B0E",
-          "#23272D",
-          "#40454F",
-          "#5F6674",
-          "#828997",
-          "#A8AEB9",
-          "#CDD1D9",
-          "#ECEEF3"
-        ]
-      },
-      "linen": {
-        "role": "neutral",
-        "displayName": "Flax Linen",
-        "canonical": "oklch(91.9% 0.007 124)",
-        "tonalRamp": [
-          "#0A0C09",
-          "#262723",
-          "#444642",
-          "#656762",
-          "#888A85",
-          "#ADAFAA",
-          "#D0D2CD",
-          "#EDEFEA"
-        ]
-      },
-      "linen-deep": {
-        "role": "neutral",
-        "displayName": "Deep Linen",
-        "canonical": "oklch(88.7% 0.011 123)",
-        "tonalRamp": [
-          "#0A0C07",
-          "#252721",
-          "#444640",
-          "#656760",
-          "#888A83",
-          "#ACAFA7",
-          "#CFD2CA",
-          "#EDF0E8"
-        ]
-      },
-      "card-linen": {
-        "role": "neutral",
-        "displayName": "Card Linen",
-        "canonical": "oklch(96.5% 0.005 118)",
-        "tonalRamp": [
-          "#0B0B09",
-          "#262724",
-          "#454542",
-          "#666663",
-          "#898A86",
-          "#ADAEAB",
-          "#D0D1CD",
-          "#EEEFEB"
-        ]
-      },
-      "hairline": {
-        "role": "neutral",
-        "displayName": "Hairline",
-        "canonical": "oklch(83.0% 0.014 125)",
-        "tonalRamp": [
-          "#0A0C06",
-          "#252820",
-          "#43463E",
-          "#64685F",
-          "#878B81",
-          "#ACB0A6",
-          "#CFD3C9",
-          "#ECF0E6"
-        ]
-      },
-      "stitch": {
-        "role": "neutral",
-        "displayName": "Stitch Grey",
-        "canonical": "oklch(64.9% 0.020 124)",
-        "tonalRamp": [
-          "#090D04",
-          "#24281E",
-          "#43473B",
-          "#63685C",
-          "#868B7E",
-          "#ABB0A3",
-          "#CED3C5",
-          "#EBF1E3"
-        ]
-      },
-      "track": {
-        "role": "neutral",
-        "displayName": "Track",
-        "canonical": "oklch(87.1% 0.013 122)",
-        "tonalRamp": [
-          "#0A0C07",
-          "#252721",
-          "#44463F",
-          "#65675F",
-          "#888A82",
-          "#ACAFA7",
-          "#CFD2C9",
-          "#EDF0E7"
-        ]
-      },
-      "ink": {
-        "role": "neutral",
-        "displayName": "Ink",
-        "canonical": "oklch(26.1% 0.030 265)",
-        "tonalRamp": [
-          "#090B0F",
-          "#23262E",
-          "#3F4551",
-          "#5E6677",
-          "#828999",
-          "#A8AEBB",
-          "#CDD1DA",
-          "#ECEEF4"
-        ]
-      },
-      "mute": {
-        "role": "neutral",
-        "displayName": "Mute",
-        "canonical": "oklch(46.4% 0.024 267)",
-        "tonalRamp": [
-          "#0A0B0E",
-          "#24262C",
-          "#41454E",
-          "#606673",
-          "#838996",
-          "#A9AEB8",
-          "#CED1D8",
-          "#ECEEF3"
-        ]
-      },
-      "wool-woad": {
-        "role": "primary",
-        "displayName": "Woad",
-        "canonical": "oklch(46.4% 0.091 250)",
-        "tonalRamp": [
-          "#040C15",
-          "#15283B",
-          "#294766",
-          "#3F6995",
-          "#658DB7",
-          "#93B1D2",
-          "#BED4EB",
-          "#E3F0FF"
-        ]
-      },
-      "woad-pressed": {
-        "role": "primary",
-        "displayName": "Pressed Woad",
-        "canonical": "oklch(40.0% 0.078 250)",
-        "tonalRamp": [
-          "#050C14",
-          "#182838",
-          "#2E4762",
-          "#45698E",
-          "#6B8CB0",
-          "#97B1CD",
-          "#C1D3E7",
-          "#E4F0FD"
-        ]
-      },
-      "wool-madder": {
-        "role": "secondary",
-        "displayName": "Madder",
-        "canonical": "oklch(49.5% 0.140 31)",
-        "tonalRamp": [
-          "#180503",
-          "#421710",
-          "#712C22",
-          "#A34435",
-          "#C76B5C",
-          "#E1998C",
-          "#F6C3B9",
-          "#FFE6DF"
-        ]
-      },
-      "wool-weld": {
-        "role": "secondary",
-        "displayName": "Weld",
-        "canonical": "oklch(74.7% 0.141 89)",
-        "tonalRamp": [
-          "#120A00",
-          "#342400",
-          "#5B4000",
-          "#846000",
-          "#A7841C",
-          "#C5AB6A",
-          "#E1D0A3",
-          "#F9EED2"
-        ]
-      },
-      "wool-sage": {
-        "role": "secondary",
-        "displayName": "Sage",
-        "canonical": "oklch(59.9% 0.093 130)",
-        "tonalRamp": [
-          "#080D03",
-          "#1F2B12",
-          "#3A4C25",
-          "#567039",
-          "#7A935F",
-          "#A2B68F",
-          "#C8D7BB",
-          "#E9F2E1"
-        ]
-      },
-      "wool-teal": {
-        "role": "tertiary",
-        "displayName": "Teal",
-        "canonical": "oklch(54.9% 0.067 187)",
-        "tonalRamp": [
-          "#030E0C",
-          "#112C29",
-          "#244D49",
-          "#37726C",
-          "#60958F",
-          "#90B7B2",
-          "#BDD8D4",
-          "#E2F3F0"
-        ]
-      },
-      "wool-indigo": {
-        "role": "tertiary",
-        "displayName": "Wool Indigo",
-        "canonical": "oklch(47.8% 0.083 270)",
-        "tonalRamp": [
-          "#080B15",
-          "#1F253B",
-          "#394365",
-          "#556493",
-          "#7887B5",
-          "#A1ADD0",
-          "#C8D0EA",
-          "#E8EEFE"
-        ]
-      },
-      "wool-buff": {
-        "role": "tertiary",
-        "displayName": "Buff",
-        "canonical": "oklch(69.6% 0.072 75)",
-        "tonalRamp": [
-          "#100A03",
-          "#312412",
-          "#554124",
-          "#7D6038",
-          "#A0845F",
-          "#C0AA8E",
-          "#DECFBB",
-          "#F7EDE0"
-        ]
-      },
-      "sage-ink": {
-        "role": "secondary",
-        "displayName": "Sage Ink",
-        "canonical": "oklch(47.1% 0.076 131)",
-        "tonalRamp": [
-          "#080D05",
-          "#202A17",
-          "#3B4B2C",
-          "#586F43",
-          "#7B9268",
-          "#A3B595",
-          "#C9D6BF",
-          "#EAF2E3"
-        ]
-      },
-      "weld-ink": {
-        "role": "secondary",
-        "displayName": "Weld Ink",
-        "canonical": "oklch(46.1% 0.087 86)",
-        "tonalRamp": [
-          "#100A02",
-          "#30250B",
-          "#54421A",
-          "#7B622A",
-          "#9D8653",
-          "#BEAC86",
-          "#DCD0B5",
-          "#F6EEDD"
-        ]
-      },
-      "tint-woad": {
-        "role": "tertiary",
-        "displayName": "Woad Tint",
-        "canonical": "oklch(92.0% 0.017 248)",
-        "tonalRamp": [
-          "#060C12",
-          "#20272F",
-          "#3E464E",
-          "#5F6770",
-          "#818A93",
-          "#A6AFB9",
-          "#C8D2DC",
-          "#E6F0FA"
-        ]
-      },
-      "tint-madder": {
-        "role": "tertiary",
-        "displayName": "Madder Tint",
-        "canonical": "oklch(91.5% 0.022 32)",
-        "tonalRamp": [
-          "#0E0A0A",
-          "#2B2523",
-          "#4D4240",
-          "#71625F",
-          "#948582",
-          "#B6ABA9",
-          "#D7CFCD",
-          "#F2EDEC"
-        ]
-      },
-      "tint-weld": {
-        "role": "tertiary",
-        "displayName": "Weld Tint",
-        "canonical": "oklch(93.1% 0.046 92)",
-        "tonalRamp": [
-          "#0D0B06",
-          "#2A261A",
-          "#4B4531",
-          "#6F664A",
-          "#91896E",
-          "#B4AE99",
-          "#D5D1C3",
-          "#F1EEE5"
-        ]
-      },
-      "tint-sage": {
-        "role": "tertiary",
-        "displayName": "Sage Tint",
-        "canonical": "oklch(92.1% 0.023 126)",
-        "tonalRamp": [
-          "#0A0C09",
-          "#252722",
-          "#43473D",
-          "#63685C",
-          "#868B7F",
-          "#ABB0A6",
-          "#CFD2CB",
-          "#EDEFEB"
-        ]
-      },
-      "tint-indigo": {
-        "role": "tertiary",
-        "displayName": "Indigo Tint",
-        "canonical": "oklch(91.7% 0.015 274)",
-        "tonalRamp": [
-          "#090B12",
-          "#24262E",
-          "#42454D",
-          "#63666F",
-          "#868993",
-          "#ABADB8",
-          "#CED0DB",
-          "#EBEEF9"
-        ]
-      }
+      "night-bg": { "role": "neutral", "displayName": "Obsidian", "canonical": "#000000", "tonalRamp": ["#000000", "#111116", "#1F1F27", "#33333D", "#52525C", "#8E8E96", "#C7C7CC", "#F5F5F7"] },
+      "night-surface": { "role": "neutral", "displayName": "Obsidian Glass", "canonical": "#111116", "tonalRamp": ["#000000", "#0B0B0F", "#111116", "#1B1B22", "#2A2A33", "#44444E", "#8E8E96", "#F5F5F7"] },
+      "night-text": { "role": "neutral", "displayName": "Night Text", "canonical": "#F5F5F7", "tonalRamp": ["#1D1D1F", "#3A3A3F", "#5B5B63", "#8E8E96", "#B4B4BA", "#D2D2D7", "#E8E8EC", "#F5F5F7"] },
+      "night-accent": { "role": "primary", "displayName": "Aurora Violet", "canonical": "#7B5BFF", "tonalRamp": ["#14093F", "#2A1580", "#3F22C2", "#5B3FE0", "#7B5BFF", "#A18BFF", "#C9BDFF", "#EEE9FF"] },
+      "night-accent-2": { "role": "secondary", "displayName": "Aurora Cyan", "canonical": "#00D4FF", "tonalRamp": ["#00222B", "#00495C", "#00708D", "#0097BD", "#00BCE6", "#00D4FF", "#7DE8FF", "#D6F8FF"] },
+      "day-bg": { "role": "neutral", "displayName": "Day Paper", "canonical": "#F5F5F7", "tonalRamp": ["#1D1D1F", "#3A3A3F", "#5B5B63", "#86868E", "#B4B4BA", "#D2D2D7", "#E8E8EC", "#F5F5F7"] },
+      "day-accent": { "role": "primary", "displayName": "Day Violet", "canonical": "#5B3FE0", "tonalRamp": ["#14093F", "#2A1580", "#3F22C2", "#5B3FE0", "#7B5BFF", "#A18BFF", "#C9BDFF", "#EEE9FF"] },
+      "ember-accent": { "role": "primary", "displayName": "Ember Flame", "canonical": "#FF6A3D", "tonalRamp": ["#3A0F04", "#6E1E08", "#A82F0E", "#E04A1A", "#FF6A3D", "#FF9570", "#FFC2AB", "#FFE8DF"] },
+      "jade-accent": { "role": "primary", "displayName": "Jade Signal", "canonical": "#1FD18B", "tonalRamp": ["#042A1B", "#085238", "#0E7B54", "#16A56F", "#1FD18B", "#6BE3B3", "#B0F0D6", "#E2FAF1"] },
+      "contrast-accent": { "role": "primary", "displayName": "Contrast Yellow", "canonical": "#FFE600", "tonalRamp": ["#332E00", "#665C00", "#998A00", "#CCB800", "#FFE600", "#FFEC4D", "#FFF3A3", "#FFFAD6"] }
     },
     "typographyMeta": {
-      "display": {
-        "displayName": "Display",
-        "purpose": "Page titles only; 1.75rem from 768px."
-      },
-      "headline": {
-        "displayName": "Headline",
-        "purpose": "KvK totals, the one number a screen is about; 1.5rem from 768px."
-      },
-      "title": {
-        "displayName": "Title",
-        "purpose": "Panel titles, admin group titles, stat-strip values."
-      },
-      "body": {
-        "displayName": "Body",
-        "purpose": "Running text and every data-table cell."
-      },
-      "label": {
-        "displayName": "Label",
-        "purpose": "Section heads and the chronicle title, uppercase and tracked in Latin scripts only."
-      },
-      "caption": {
-        "displayName": "Caption",
-        "purpose": "Data-status lines, stat labels, clock local time, brand subline."
-      }
+      "display": { "displayName": "Display", "purpose": "h1, the large page title; 2.25rem on phones, 3rem from 768px, tracking -0.02em." },
+      "headline": { "displayName": "Headline", "purpose": "h2, section titles." },
+      "title": { "displayName": "Title", "purpose": "h3 and card titles." },
+      "body": { "displayName": "Body", "purpose": "Reading text at 1rem, line-height 1.55." },
+      "label": { "displayName": "Label", "purpose": "Controls, chips and table heads." },
+      "caption": { "displayName": "Caption", "purpose": "Hints, data age and meta." },
+      "code": { "displayName": "Code", "purpose": "JetBrains Mono for governor ids, codes and coordinates." }
     },
     "shadows": [
-      {
-        "name": "raised",
-        "value": "0 6px 18px rgba(31, 45, 69, 0.18)",
-        "purpose": "Only floating elements: dropdowns, sign-in card, skip link."
-      },
-      {
-        "name": "scroll-edge",
-        "value": "linear-gradient(to left, rgb(31 45 69 / 0.16), rgb(31 45 69 / 0)) 14px wide at the end edge",
-        "purpose": "Wide tables while columns are cut off."
-      },
-      {
-        "name": "focus-ring",
-        "value": "outline: 2px solid #2E5C8A; outline-offset: 2px (weld #D1A72A on indigo)",
-        "purpose": "Every focusable element."
-      },
-      {
-        "name": "field-focus",
-        "value": "0 0 0 0.2rem rgba(46, 92, 138, 0.25)",
-        "purpose": "Inputs and selects on focus."
-      }
+      { "name": "shadow-1", "value": "0 1px 2px rgba(0,0,0,0.35), 0 4px 16px rgba(0,0,0,0.25)", "purpose": "Rest: cards and filled buttons." },
+      { "name": "shadow-2", "value": "0 8px 40px rgba(0,0,0,0.45)", "purpose": "Lift: pass cards, sheets, hovered filled buttons." },
+      { "name": "glass", "value": "backdrop-filter: blur(24px) saturate(1.4)", "purpose": "Top bar, tab bar and glass cards over the aurora; opaque surface where unsupported." },
+      { "name": "focus", "value": "3px solid var(--k-focus), offset 2px", "purpose": "Keyboard focus on every control." }
     ],
     "motion": [
-      {
-        "name": "ease-out",
-        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "All transitions and stitch-in animations."
-      },
-      {
-        "name": "stitch-in-chip",
-        "value": "900ms",
-        "purpose": "Dashed outline drawn around a newly arrived chronicle chip."
-      },
-      {
-        "name": "stitch-in-fill",
-        "value": "700ms",
-        "purpose": "Meters, alliance bars and KvK split bars revealed from the start edge, mirrored in RTL."
-      },
-      {
-        "name": "marker",
-        "value": "200ms",
-        "purpose": "Tab and nav marker colour and width changes."
-      },
-      {
-        "name": "reduced-motion",
-        "value": "none",
-        "purpose": "All stitch-in animations removed under prefers-reduced-motion."
-      }
+      { "name": "dur-fast", "value": "120ms", "purpose": "Presses." },
+      { "name": "dur-base", "value": "220ms", "purpose": "State changes and page fades." },
+      { "name": "dur-slow", "value": "480ms", "purpose": "Shared-element morphs between pages." },
+      { "name": "ease-out", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Default easing." },
+      { "name": "ease-in-out", "value": "cubic-bezier(0.65, 0, 0.35, 1)", "purpose": "Symmetric moves." },
+      { "name": "aurora-drift", "value": "70s, 90s, 110s alternate, transform only", "purpose": "The three aurora glows; held still under reduced motion and Save-Data." }
     ],
     "breakpoints": [
-      {
-        "name": "tiny",
-        "value": "380px (max)"
-      },
-      {
-        "name": "sm",
-        "value": "576px"
-      },
-      {
-        "name": "md",
-        "value": "768px"
-      },
-      {
-        "name": "lg",
-        "value": "992px"
-      },
-      {
-        "name": "xl",
-        "value": "1024px"
-      }
+      { "name": "table-stack", "value": "640px" },
+      { "name": "tablet", "value": "48rem" },
+      { "name": "top-bar", "value": "64rem" },
+      { "name": "wide", "value": "80rem" }
     ]
   },
   "components": [
     {
-      "name": "Primary Button",
+      "name": "Filled Button",
       "kind": "button",
-      "refersTo": "button-primary",
-      "description": "The pressable action: woad fill, 44px tall, 8px corners.",
-      "html": "<button class=\"ds-btn-primary\">Look up player</button>",
-      "css": ".ds-btn-primary{background:var(--ks-wool-woad,#2E5C8A);color:#fff;border:1px solid var(--ks-wool-woad,#2E5C8A);border-radius:8px;min-height:44px;padding:6px 18px;font:500 0.9375rem/1.5 'Readex Pro',system-ui,sans-serif;cursor:pointer;transition:background-color .15s}.ds-btn-primary:hover,.ds-btn-primary:active{background:#244A70;border-color:#244A70}.ds-btn-primary:focus-visible{outline:2px solid #2E5C8A;outline-offset:2px}.ds-btn-primary:disabled{background:#8C9184;border-color:#8C9184}"
+      "refersTo": "button-filled",
+      "description": "The one primary action on a screen: pill, accent gradient.",
+      "html": "<button class=\"ds-btn\">Find a player</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 24px; border: 1px solid transparent; border-radius: 999px; background-color: #7b5bff; background-image: linear-gradient(135deg, #7b5bff, #00d4ff); color: #000; font: 600 1rem/1.3 Inter, system-ui, sans-serif; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,0.35), 0 4px 16px rgba(0,0,0,0.25); transition: transform 120ms cubic-bezier(0.22,1,0.36,1), box-shadow 220ms cubic-bezier(0.22,1,0.36,1); } .ds-btn:hover { box-shadow: 0 8px 40px rgba(0,0,0,0.45), 0 0 0 1px #00d4ff; } .ds-btn:active { transform: scale(0.97); } .ds-btn:focus-visible { outline: 3px solid #00d4ff; outline-offset: 2px; }"
     },
     {
-      "name": "Outline Button",
+      "name": "Glass Button",
       "kind": "button",
-      "refersTo": "button-outline",
-      "description": "Secondary action: woad text and border, fills woad on hover.",
-      "html": "<button class=\"ds-btn-outline\">Compare</button>",
-      "css": ".ds-btn-outline{background:transparent;color:#2E5C8A;border:1px solid #2E5C8A;border-radius:8px;min-height:44px;padding:6px 18px;font:500 0.9375rem/1.5 'Readex Pro',system-ui,sans-serif;cursor:pointer;transition:background-color .15s,color .15s}.ds-btn-outline:hover{background:#2E5C8A;color:#fff}.ds-btn-outline:focus-visible{outline:2px solid #2E5C8A;outline-offset:2px}"
+      "refersTo": "button-filled",
+      "description": "A secondary action that sits over the aurora.",
+      "html": "<button class=\"ds-btn-glass\">Share card</button>",
+      "css": ".ds-btn-glass { min-height: 44px; padding: 8px 24px; border: 1px solid rgba(255,255,255,0.42); border-radius: 999px; background: rgba(20,20,26,0.78); color: #f5f5f7; font: 600 1rem/1.3 Inter, system-ui, sans-serif; cursor: pointer; backdrop-filter: blur(24px) saturate(1.4); } .ds-btn-glass:active { transform: scale(0.97); } .ds-btn-glass:focus-visible { outline: 3px solid #00d4ff; outline-offset: 2px; }"
     },
     {
-      "name": "Text Field",
+      "name": "Input",
       "kind": "input",
       "refersTo": "input",
-      "description": "Card-linen field with hairline border; woad border and halo on focus.",
-      "html": "<input class=\"ds-input\" placeholder=\"Player ID\">",
-      "css": ".ds-input{background:#F3F4F0;color:#1D2433;border:1px solid #C5C9BF;border-radius:8px;min-height:44px;padding:6px 12px;font:400 0.9375rem/1.5 'Readex Pro',system-ui,sans-serif}.ds-input:focus{outline:none;border-color:#2E5C8A;box-shadow:0 0 0 .2rem rgba(46,92,138,.25)}"
+      "description": "A 44px text field with a strong edge.",
+      "html": "<input class=\"ds-input\" placeholder=\"Governor name or id\" />",
+      "css": ".ds-input { box-sizing: border-box; width: 100%; min-height: 44px; padding: 8px 16px; border: 1px solid rgba(255,255,255,0.42); border-radius: 14px; background: #111116; color: #f5f5f7; font: 1rem Inter, system-ui, sans-serif; } .ds-input::placeholder { color: #8e8e96; } .ds-input:focus-visible { outline: 3px solid #00d4ff; outline-offset: 2px; }"
     },
     {
-      "name": "Event Chip",
+      "name": "Chip",
       "kind": "chip",
       "refersTo": "chip",
-      "description": "Chronicle chip: tone border, leading swatch, mute date; links into the event.",
-      "html": "<a class=\"ds-chip ds-chip--win\" href=\"#\"><span class=\"ds-chip-swatch\"></span><span class=\"ds-chip-when\">Nov 7</span><span class=\"ds-chip-text\">Prep day V won</span></a> <a class=\"ds-chip ds-chip--loss\" href=\"#\"><span class=\"ds-chip-swatch\"></span><span class=\"ds-chip-when\">Nov 6</span><span class=\"ds-chip-text\">Prep day IV lost</span></a>",
-      "css": ".ds-chip{--tone:#4B5A8C;display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:6px 10px;border:1.5px solid var(--tone);border-radius:4px;background:#F3F4F0;color:#1D2433;font:500 .75rem/1.2 'Readex Pro',system-ui,sans-serif;text-decoration:none;white-space:nowrap}.ds-chip--win{--tone:#6E8B4E}.ds-chip--loss{--tone:#A23B2C}.ds-chip-swatch{width:10px;height:10px;border-radius:2px;background:var(--tone)}.ds-chip-when{color:#535967}.ds-chip:hover{background:#fff}.ds-chip:hover .ds-chip-text{text-decoration:underline}.ds-chip:focus-visible{outline:2px solid #2E5C8A;outline-offset:2px}"
+      "description": "A small pill for a tag, filter or status.",
+      "html": "<span class=\"ds-chip\">Kingdom 1234</span>",
+      "css": ".ds-chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; border: 1px solid rgba(255,255,255,0.08); border-radius: 999px; background: #111116; color: #f5f5f7; font: 600 0.875rem/1.3 Inter, system-ui, sans-serif; }"
     },
     {
-      "name": "Panel",
+      "name": "Solid Card",
       "kind": "card",
-      "refersTo": "panel",
-      "description": "One flat card-linen surface per form or table; hairline, no shadow.",
-      "html": "<section class=\"ds-panel\"><h3 class=\"ds-panel-title\">Ranks</h3><p class=\"ds-meta\">Updated 11 minutes ago</p></section>",
-      "css": ".ds-panel{background:#F3F4F0;border:1px solid #C5C9BF;border-radius:8px;padding:16px;color:#1D2433;font:400 .9375rem/1.55 'Readex Pro',system-ui,sans-serif}.ds-panel-title{margin:0 0 12px;font-size:1.125rem;font-weight:600;line-height:1.3}.ds-meta{margin:0;color:#535967;font-size:.6875rem}"
+      "refersTo": "card-solid",
+      "description": "The container every content block sits in.",
+      "html": "<div class=\"ds-card\"><strong>Power</strong><p>9.1M</p></div>",
+      "css": ".ds-card { position: relative; padding: 24px; border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; background: #111116; color: #f5f5f7; box-shadow: 0 1px 2px rgba(0,0,0,0.35), 0 4px 16px rgba(0,0,0,0.25); font-family: Inter, system-ui, sans-serif; } .ds-card p { margin: 4px 0 0; font-size: 1.75rem; font-weight: 700; font-variant-numeric: tabular-nums; }"
     },
     {
-      "name": "Phone Tab Bar",
+      "name": "Tab Bar",
       "kind": "nav",
-      "refersTo": "tabbar",
-      "description": "Fixed indigo tab bar on phones; the weld marker widens on the current tab.",
-      "html": "<nav class=\"ds-tabbar\"><a class=\"ds-tab\" aria-current=\"page\" href=\"#\">Home</a><a class=\"ds-tab\" href=\"#\">Players</a><a class=\"ds-tab\" href=\"#\">Alliances</a><a class=\"ds-tab\" href=\"#\">KvK</a><a class=\"ds-tab\" href=\"#\">More</a></nav>",
-      "css": ".ds-tabbar{display:grid;grid-template-columns:repeat(5,1fr);height:64px;background:#1F2D45;border-top:3px solid #D1A72A;font-family:'Readex Pro',system-ui,sans-serif}.ds-tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#B9C2D3;font-size:.75rem;text-decoration:none}.ds-tab::before{content:'';width:22px;height:4px;border-radius:2px;background:#4A5A78;transition:background-color 200ms cubic-bezier(.16,1,.3,1),width 200ms cubic-bezier(.16,1,.3,1)}.ds-tab:hover,.ds-tab[aria-current=page]{color:#fff}.ds-tab[aria-current=page]::before{width:28px;background:#D1A72A}.ds-tab:focus-visible{outline:2px solid #D1A72A;outline-offset:-2px}"
-    },
-    {
-      "name": "Chronicle Band",
-      "kind": "custom",
-      "refersTo": "chronicle-band",
-      "description": "Signature: full-bleed deep-linen strip between stitch rules; a scrolling row of chips fading at the end edge.",
-      "html": "<section class=\"ds-chronicle\"><h2 class=\"ds-chronicle-title\">Chronicle · last 7 days</h2><div class=\"ds-chronicle-strip\"><span class=\"ds-cchip\" style=\"--tone:#6E8B4E\"><i></i>Nov 7 Prep day V won</span><span class=\"ds-cchip\" style=\"--tone:#A23B2C\"><i></i>Nov 6 Prep day IV lost</span><span class=\"ds-cchip\" style=\"--tone:#4B5A8C\"><i></i>Nov 5 Season 23 begins</span></div></section>",
-      "css": ".ds-chronicle{background:#D8DBD3;border-block:2px dashed #8C9184;padding:8px 0;font-family:'Readex Pro',system-ui,sans-serif}.ds-chronicle-title{margin:0 16px 6px;color:#535967;font-size:.6875rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase}.ds-chronicle-strip{display:flex;gap:10px;padding:6px 16px;overflow-x:auto;scrollbar-width:none;mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent)}.ds-cchip{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:6px 10px;border:1.5px solid var(--tone);border-radius:4px;background:#F3F4F0;color:#1D2433;font-size:.75rem;font-weight:500;white-space:nowrap}.ds-cchip i{width:10px;height:10px;border-radius:2px;background:var(--tone)}"
-    },
-    {
-      "name": "Fill Meter",
-      "kind": "custom",
-      "refersTo": "fill-meter",
-      "description": "Signature: capacity drawn as a fill against its hard limit, stitching in from the start edge.",
-      "html": "<div class=\"ds-fill-wrap\"><p class=\"ds-fill-cap\"><span>Members</span><span>83 of 100</span></p><div class=\"ds-fill\"><span class=\"ds-fill-bar\" style=\"--fill:83%\"></span></div></div>",
-      "css": ".ds-fill-wrap{font:400 .9375rem/1.4 'Readex Pro',system-ui,sans-serif;color:#1D2433}.ds-fill-cap{display:flex;justify-content:space-between;margin:0 0 4px;font-variant-numeric:tabular-nums}.ds-fill{height:14px;overflow:hidden;border:1px solid #C5C9BF;border-radius:3px;background:#D3D6CD}.ds-fill-bar{display:block;height:100%;width:var(--fill,0%);background:#3E7E78;animation:ds-stitch-in 700ms cubic-bezier(.16,1,.3,1) both}@keyframes ds-stitch-in{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}@media (prefers-reduced-motion:reduce){.ds-fill-bar{animation:none}}"
-    },
-    {
-      "name": "KvK Split Bar",
-      "kind": "custom",
-      "refersTo": "kvk-split",
-      "description": "Home share in woad against the opponent in madder, held between two stitch rules.",
-      "html": "<div class=\"ds-split\"><span class=\"ds-split-home\" style=\"width:43%\"></span><span class=\"ds-split-opp\"></span></div>",
-      "css": ".ds-split{display:flex;padding:3px 0;border-block:2px dashed #8C9184}.ds-split-home{flex:none;height:10px;background:#2E5C8A}.ds-split-opp{flex:1 1 auto;height:10px;background:#A23B2C}"
-    },
-    {
-      "name": "Data Table",
-      "kind": "custom",
-      "refersTo": "data-table-cell",
-      "description": "Tables at one size; mute 600 headers, tabular numbers end-aligned, ranked by weight.",
-      "html": "<table class=\"ds-table\"><thead><tr><th>Player</th><th class=\"n\">Power</th></tr></thead><tbody><tr><th>Aelis</th><td class=\"n\">412.6M</td></tr><tr><th>Bran</th><td class=\"n ds-na\">Not available</td></tr></tbody></table>",
-      "css": ".ds-table{width:100%;border-collapse:collapse;font:400 .9375rem/1.4 'Readex Pro',system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#1D2433;background:#F3F4F0}.ds-table th,.ds-table td{padding:9px 12px;border-bottom:1px solid #C5C9BF;text-align:start}.ds-table thead th{color:#535967;font-weight:600}.ds-table tbody th{font-weight:500}.ds-table .n{text-align:end}.ds-table .ds-na{color:#535967;font-weight:400}"
+      "refersTo": "button-filled",
+      "description": "The phone navigation: a floating glass pill with five destinations.",
+      "html": "<nav class=\"ds-tabbar\"><a class=\"ds-tab ds-tab-on\" href=\"#\">Home</a><a class=\"ds-tab\" href=\"#\">Scout</a><a class=\"ds-tab\" href=\"#\">KvK</a><a class=\"ds-tab\" href=\"#\">Events</a><a class=\"ds-tab\" href=\"#\">More</a></nav>",
+      "css": ".ds-tabbar { display: flex; justify-content: space-around; align-items: stretch; height: 64px; max-width: 448px; margin-inline: auto; padding-inline: 8px; border: 1px solid rgba(255,255,255,0.08); border-radius: 999px; background: rgba(20,20,26,0.78); backdrop-filter: blur(24px) saturate(1.6); font-family: Inter, system-ui, sans-serif; } .ds-tab { display: grid; place-items: center; min-width: 44px; padding-inline: 12px; color: #8e8e96; font-size: 0.75rem; font-weight: 600; text-decoration: none; } .ds-tab-on { color: #f5f5f7; } .ds-tab:focus-visible { outline: 3px solid #00d4ff; outline-offset: 2px; border-radius: 999px; }"
     }
   ],
   "narrative": {
-    "northStar": "Chronicle Thread",
-    "overview": "The kingdom's story stitched as it happens. The system borrows from a medieval embroidered chronicle: a cool flax-grey linen ground with a faint warp-and-weft texture, a deep woad-indigo shell bound by a weld-gold rule, and data coloured in seven dyed-wool hues. One element is woven: the chronicle band under the header, a stitched strip of recent events between two dashed rules. Everything else is clean, dense operating UI that players read in short bursts on cheap phones outdoors.\n\nDensity is high and calm. Cards are lighter linen on darker linen, separated by hairlines rather than shadows. Hierarchy comes from weight and colour, not from size jumps: data tables run at one type size, and numbers are always tabular. Arabic is a first-class reader. Every directional rule is written in logical properties, every stitch animation has a right-to-left twin, and tracked uppercase labels are switched off for Arabic, where they would break letter joining.\n\nThe world refuses two category defaults: the grey-white card grid with a single blue, and the dark-navy-and-gold fake-game panel. Warmth comes from the wool colours, never from a cream or beige ground. Official game or publisher branding is never imitated.",
+    "northStar": "The Night Window",
+    "overview": "A true-black ground with slow, soft light behind frosted glass. The light is the only decoration; it takes the colour of what is happening in the kingdom and never competes with the numbers. Phone first, mirrors cleanly for Arabic, one accent per theme.",
     "keyCharacteristics": [
-      "Woad-indigo shell with a 4px weld-gold rule; a matching 3px rule tops the phone tab bar.",
-      "Cool linen ground with a 3px warp/weft texture; lighter linen cards with a hairline.",
-      "Seven wool colours as the categorical palette; each alliance keeps one everywhere.",
-      "Dashed \"stitch\" rules only on woven elements: the chronicle band and the KvK split bars.",
-      "Readex Pro for Latin and Arabic in one family, tabular numerals throughout.",
-      "Fills drawn against a hard limit, revealed by a short stitch-in that respects reading direction."
+      "True black ground, frosted-glass surfaces, a slow drifting aurora.",
+      "Five themes plus Auto, all on the same semantic tokens.",
+      "One accent pair per theme; an alliance hue can replace the accent.",
+      "Inter for Latin, Noto Sans Arabic for Arabic, tabular figures for compared numbers.",
+      "Large radii, pill buttons, a floating pill tab bar on phones.",
+      "Transform and opacity only for motion; all ambient motion stops under reduced motion."
     ],
     "rules": [
-      {
-        "name": "The Woad Is Pressable Rule",
-        "body": "Woad on a link, button, focus ring or sort arrow means \"you can press this\". As a mark (home side, default meter fill) it is data, never text that looks like a link.",
-        "section": "colors"
-      },
-      {
-        "name": "The One Thread Per Alliance Rule",
-        "body": "An alliance's colour comes only from the series helper: its id maps to one of seven wool series (`ally-c1` to `ally-c7`, setting `--ally`), so it looks the same on every page. Two alliances shown side by side never share a colour; the second steps to the next series. Never assign an alliance a hex by hand.",
-        "section": "colors"
-      },
-      {
-        "name": "The Fixed State Rule",
-        "body": "Madder is loss or enemy, sage is win or joined, weld is milestone, stale or live. These meanings do not move between pages.",
-        "section": "colors"
-      },
-      {
-        "name": "The One Size Table Rule",
-        "body": "Data tables are set at body size throughout. Headers are mute at 600, row headers 500, totals 700 over an ink rule, unavailable values mute at 400. Rank is shown by weight, never by a bigger font.",
-        "section": "typography"
-      },
-      {
-        "name": "The Tabular Numbers Rule",
-        "body": "Every number, time and table uses tabular figures so columns and live scores do not jitter.",
-        "section": "typography"
-      },
-      {
-        "name": "The Arabic Joining Rule",
-        "body": "Under `lang=ar`, tracked uppercase labels drop their letter-spacing and case. Never track or transform Arabic text.",
-        "section": "typography"
-      },
-      {
-        "name": "The Logical Direction Rule",
-        "body": "Write every edge as inline/block start and end. Masks, scroll fades, chevrons, sticky-column hairlines and stitch animations each carry an explicit RTL variant.",
-        "section": "layout"
-      },
-      {
-        "name": "The Show The Age Rule",
-        "body": "Every data block ends with its data-status line (when it was updated, and a weld stale badge when old). Missing values render as a mute \"Not available\" (a dash with the words for screen readers in tables), never a zero.",
-        "section": "layout"
-      },
-      {
-        "name": "The Linen Not Shadow Rule",
-        "body": "Cards and panels never take a shadow. A shadow means the element floats over the page and will go away.",
-        "section": "elevation"
-      },
-      {
-        "name": "The Stitch Is Woven Rule",
-        "body": "Dashed rules belong to the chronicle band, the KvK split bars, a newly arrived chip's outline and the in-progress prep day. Everything else uses a plain hairline. The disabled pager link is the one non-woven dash, marking an absent target.",
-        "section": "shapes"
-      }
+      { "name": "The Semantic Only Rule", "body": "Components use --k- semantic tokens; raw colours live only in the primitives and theme files.", "section": "colors" },
+      { "name": "The One Accent Rule", "body": "Each theme has one accent pair, used for the primary action, focus and the current item.", "section": "colors" },
+      { "name": "The Contrast Rule", "body": "Text pairs 4.5:1 and control edges 3:1 in every theme, and for every alliance hue.", "section": "colors" },
+      { "name": "The Hue Only Rule", "body": "An alliance picks a hue only; the theme fixes lightness and chroma.", "section": "colors" },
+      { "name": "The Tabular Numbers Rule", "body": "Compared numbers use tabular figures.", "section": "typography" },
+      { "name": "The Glass Over Colour Rule", "body": "Glass only where there is colour behind it to frost.", "section": "elevation" },
+      { "name": "The Compositor Only Rule", "body": "Ambient motion uses transform and opacity only; no animated blur.", "section": "elevation" }
     ],
     "dos": [
-      "Do use woad (#2E5C8A) only for what can be pressed, plus the home side of a head-to-head and default meter fills.",
-      "Do colour alliances only through the series helper (`ally-cN` setting `--ally`), and give a pair two different threads.",
-      "Do keep data tables at body size (15px) and rank rows by weight; use tabular figures for every number and time.",
-      "Do draw capacities as a fill against the hard limit, with the count and limit in the caption.",
-      "Do end every data block with its age, and render missing values as \"Not available\", never 0.",
-      "Do write layout in logical properties and give every directional mask, chevron and animation an RTL twin.",
-      "Do keep every target at least 44px tall, and switch off tracking and uppercase under `lang=ar`.",
-      "Do remove every stitch-in and draw animation under reduced motion."
+      "Do use --k- semantic tokens for every colour and add new colours to all five themes at once.",
+      "Do keep every control at least 44px tall.",
+      "Do use logical properties so Arabic mirrors.",
+      "Do put a number's final value in the HTML and animate on top of it.",
+      "Do show data age, and Not available for a missing value."
     ],
     "donts": [
-      "Don't use a cream or beige ground; the ground is cool flax linen (#E3E5E0) and warmth comes from the wool.",
-      "Don't put shadows on cards or panels; reserve the raised shadow for things that float.",
-      "Don't use dashed stitch rules outside woven elements; plain hairlines everywhere else.",
-      "Don't use raw weld (#D1A72A) or raw sage for small text; use weld ink and sage ink.",
-      "Don't imitate official Kingshot or Century Games branding, and don't drift into a dark-navy-and-gold game-panel look.",
-      "Don't change a state colour's meaning between pages."
+      "Don't put a raw colour in a component stylesheet.",
+      "Don't use glass on a plain ground or animate a blur.",
+      "Don't let the mood change anything except the aurora's tint.",
+      "Don't imitate Century Games' or Kingshot's branding.",
+      "Don't use hover-only information or colour as the only signal."
     ]
   }
 }
