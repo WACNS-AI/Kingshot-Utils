@@ -6637,44 +6637,6 @@ main[aria-busy="true"] .sc-stats::before {
   grid-template-columns: minmax(0, 16rem);
 }
 
-/* A form on the account pages: fields, then one action row. The pair of home fields sits side by side from 480px. */
-.kc-acct-form {
-  display: grid;
-  gap: var(--ks-space-2);
-  max-inline-size: 32rem;
-}
-
-.kc-acct-form > .kc-field {
-  margin-block-end: var(--ks-space-2);
-}
-
-/* Claim steps: numbered tiles, two across and one across under 480px */
-.kc7-steps {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--ks-space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.kc7-steps > li {
-  display: grid;
-  gap: var(--ks-space-2);
-  align-content: start;
-  min-inline-size: 0;
-  padding: var(--ks-space-3);
-  border: 1px solid var(--ks-line);
-  border-radius: var(--ks-radius);
-  background: var(--ks-panel-raised);
-}
-
-@media (max-width: 479.98px) {
-  .kc7-steps {
-    grid-template-columns: 1fr;
-  }
-}
-
 /* History, Bear Hunt and sign-up lists: a plain list with a little air between lines, and ranking boxes in a grid */
 .kc-rank-list {
   display: grid;
