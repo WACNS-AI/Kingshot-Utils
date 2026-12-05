@@ -1,8 +1,13 @@
 @using System.Globalization
+@using Kingshot_Utils.Admin
 @using Kingshot_Utils.Features.AdminData
 @model AdminHistoryPageModel
 @{
     ViewData["Title"] = L["Admin.History.Title"].Value;
+    if (Model.Done is not null)
+    {
+        ViewData[AdminShellKeys.Done] = ("saved", "Admin.Done.saved");
+    }
     var f = Model.Form;
     var c = Model.Counts;
     var inv = CultureInfo.InvariantCulture;
@@ -23,68 +28,57 @@
     ];
 }
 
-<div class="admin">
-<partial name="_AdminNav" model="@("history")" />
+<partial name="K/_PageHeader" model='new KPageHeaderVm(L["Admin.History.Title"].Value, L["Admin.History.Help"].Value)' />
 
-@if (Model.Done is not null)
-{
-    <div class="notice notice--info admin-flash" role="status" data-admin-done="saved">
-        <span class="notice-swatch" aria-hidden="true"></span>
-        <p class="notice-text">@L["Admin.Done.saved"]</p>
-    </div>
-}
-
-<div class="admin-panes">
+<div class="k-ad-panes">
     @if (Model.Errors.Count > 0)
     {
-        <div class="notice notice--error admin-flash" role="alert" data-admin-errors="@string.Join(' ', Model.Errors)">
-            <span class="notice-swatch" aria-hidden="true"></span>
-            <p class="notice-text">@L["Admin.Usage.Invalid"]</p>
+        <div data-admin-errors="@string.Join(' ', Model.Errors)">
+            <partial name="K/_Notice" model='new KNoticeVm("error", L["Admin.Usage.Invalid"].Value, null)' />
         </div>
     }
 
-    <section class="kc-panel kc-data-panel" aria-labelledby="history-heading">
-        <header class="kc-panel-head">
-            <h2 class="kc-panel-title" id="history-heading">@L["Admin.History.Heading"]</h2>
+    <k-card class="k-ad-panel" role="region" aria-labelledby="history-heading">
+        <header class="k-ad-head">
+            <h2 class="k-ad-title" id="history-heading">@L["Admin.History.Heading"]</h2>
         </header>
-        <p class="kc-panel-lede">@L["Admin.History.Help"]</p>
-
-        <dl class="kc-stats" aria-label="@L["Admin.History.Heading"]">
-            <div class="kc-stat" data-stat="players"><dt class="kc-stat-label">@L["Admin.History.Players"]</dt><dd class="kc-stat-value">@N(c.Players)</dd></div>
-            <div class="kc-stat" data-stat="alliances"><dt class="kc-stat-label">@L["Admin.History.Alliances"]</dt><dd class="kc-stat-value">@N(c.Alliances)</dd></div>
-            <div class="kc-stat" data-stat="kingdoms"><dt class="kc-stat-label">@L["Admin.History.Kingdoms"]</dt><dd class="kc-stat-value">@N(c.Kingdoms)</dd></div>
-            <div class="kc-stat" data-stat="rosters"><dt class="kc-stat-label">@L["Admin.History.Rosters"]</dt><dd class="kc-stat-value">@N(c.RosterDays)</dd></div>
-        </dl>
-        <dl class="kc-facts">
+        <div class="k-ad-stats">
+            <div data-stat="players"><partial name="K/_Stat" model='new KStatVm(L["Admin.History.Players"].Value, N(c.Players), null, 0, null)' /></div>
+            <div data-stat="alliances"><partial name="K/_Stat" model='new KStatVm(L["Admin.History.Alliances"].Value, N(c.Alliances), null, 0, null)' /></div>
+            <div data-stat="kingdoms"><partial name="K/_Stat" model='new KStatVm(L["Admin.History.Kingdoms"].Value, N(c.Kingdoms), null, 0, null)' /></div>
+            <div data-stat="rosters"><partial name="K/_Stat" model='new KStatVm(L["Admin.History.Rosters"].Value, N(c.RosterDays), null, 0, null)' /></div>
+        </div>
+        <dl class="k-ad-facts">
             <dt>@L["Admin.History.Span"]</dt>
             <dd dir="ltr">@Day(c.Oldest) – @Day(c.Newest)</dd>
             <dt>@L["Admin.History.LastJob"]</dt>
             <dd dir="ltr" data-last-job>@Day(Model.LastJobDay)</dd>
         </dl>
-    </section>
+    </k-card>
 
-    <section class="kc-panel kc-data-panel" aria-labelledby="history-settings">
-        <header class="kc-panel-head">
-            <h2 class="kc-panel-title" id="history-settings">@L["Admin.History.Settings"]</h2>
+    <k-card class="k-ad-panel" role="region" aria-labelledby="history-settings">
+        <header class="k-ad-head">
+            <h2 class="k-ad-title" id="history-settings">@L["Admin.History.Settings"]</h2>
         </header>
-        <form method="post" action="/admin/history/settings" class="kc-form-grid" data-history-settings>
+        <form method="post" action="/admin/history/settings" class="k-ad-form" data-history-settings>
             @Html.AntiForgeryToken()
-            <div class="kc-stack kc-span-all">
-                <kc-check kind="switch" id="h-job" name="SnapshotJobEnabled" value="true" label="@L["Admin.History.Set.JobEnabled"].Value" checked="@f.SnapshotJobEnabled" />
-                <kc-check kind="checkbox" id="h-linked" name="SnapshotLinkedPlayers" value="true" label="@L["Admin.History.Set.Linked"].Value" checked="@f.SnapshotLinkedPlayers" />
-                <kc-check kind="checkbox" id="h-quiet-any" name="QuietMembersAnyAlliance" value="true" label="@L["Admin.History.Set.QuietAny"].Value" checked="@f.QuietMembersAnyAlliance" />
+            <div class="k-ad-stack">
+                <k-check type="switch" id="h-job" name="SnapshotJobEnabled" value="true" label="@L["Admin.History.Set.JobEnabled"].Value" checked="@f.SnapshotJobEnabled" />
+                <k-check id="h-linked" name="SnapshotLinkedPlayers" value="true" label="@L["Admin.History.Set.Linked"].Value" checked="@f.SnapshotLinkedPlayers" />
+                <k-check id="h-quiet-any" name="QuietMembersAnyAlliance" value="true" label="@L["Admin.History.Set.QuietAny"].Value" checked="@f.QuietMembersAnyAlliance" />
             </div>
-            @foreach (var (name, label, help) in numbers)
-            {
-                var (min, max) = HistorySettingsForm.Ranges[name];
-                <kc-field label="@L[label].Value" hint="@(help is null ? null : L[help].Value)" error="@RangeErr(name)">
-                    <input id="h-@name" name="@name" type="number" inputmode="numeric" dir="ltr" min="@min" max="@max" required value="@f.Value(name)?.ToString(inv)" />
-                </kc-field>
-            }
-            <div class="admin-actionbar kc-span-all">
-                <button type="submit" kc-button="primary">@L["Admin.Settings.Save"]</button>
+            <div class="k-ad-grid">
+                @foreach (var (name, label, help) in numbers)
+                {
+                    var (min, max) = HistorySettingsForm.Ranges[name];
+                    <k-field label="@L[label].Value" hint="@(help is null ? null : L[help].Value)" error="@RangeErr(name)">
+                        <input id="h-@name" name="@name" type="number" inputmode="numeric" dir="ltr" min="@min" max="@max" required value="@f.Value(name)?.ToString(inv)" />
+                    </k-field>
+                }
+            </div>
+            <div class="k-ad-actions">
+                <k-button type="submit">@L["Admin.Settings.Save"]</k-button>
             </div>
         </form>
-    </section>
-</div>
+    </k-card>
 </div>

@@ -1,4 +1,4 @@
-// Refresh in place: form.data-status-form.
+// Refresh in place: form.data-status-form or form[data-refresh-form].
 // The form posts to /refresh, which answers 303 to the same page with ?refreshed=<flag>. Instead of navigating, the
 // POST runs in the background (fetch follows the redirect), and the page's <main> is replaced with the one from the
 // answer, which already holds the fresh data and the result message. The address bar keeps its URL, so a reload does
@@ -17,7 +17,7 @@ if (first("refresh")) {
 
     document.addEventListener("submit", (e) => {
         const form = e.target;
-        if (!form || !form.classList || !form.classList.contains("data-status-form") || !window.fetch || !window.DOMParser) {
+        if (!form || !form.classList || !(form.classList.contains("data-status-form") || form.hasAttribute("data-refresh-form")) || !window.fetch || !window.DOMParser) {
             return;
         }
         e.preventDefault();

@@ -469,16 +469,6 @@ a.chip::after {
   font-variant-numeric: tabular-nums;
 }
 
-.traffic-table-view {
-  margin-block-start: 10px;
-}
-
-.traffic-table-view summary {
-  color: var(--ks-text-mute);
-  font-size: var(--ks-text-xs);
-  cursor: pointer;
-}
-
 .rank-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));

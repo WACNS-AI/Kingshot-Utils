@@ -1,49 +1,41 @@
+@using Kingshot_Utils.Admin
 @using Kingshot_Utils.Features.AdminData
 @model AdminAllianceAccentPageModel
 @{
     ViewData["Title"] = L["Admin.AllianceAccent.Title"].Value;
+    ViewData[AdminShellKeys.Section] = "data";
+    if (Model.Saved)
+    {
+        ViewData[AdminShellKeys.Done] = ("saved", "Admin.Done.saved");
+    }
 }
 
-<div class="admin">
-<partial name="_AdminNav" model='"data"' />
+<partial name="K/_PageHeader" model='new KPageHeaderVm(L["Admin.AllianceAccent.Title"].Value, L["Admin.AllianceAccent.Help"].Value)' />
 
-@if (Model.Saved)
-{
-    <div class="notice notice--info admin-flash" role="status" data-admin-done="saved">
-        <span class="notice-swatch" aria-hidden="true"></span>
-        <p class="notice-text">@L["Admin.Done.saved"]</p>
-    </div>
-}
-
-<div class="admin-panes">
+<div class="k-ad-panes">
     @if (Model.Invalid)
     {
-        <div class="notice notice--error admin-flash" role="alert" data-admin-errors="hue">
-            <span class="notice-swatch" aria-hidden="true"></span>
-            <p class="notice-text">@L["Admin.AllianceAccent.Invalid"]</p>
+        <div data-admin-errors="hue">
+            <partial name="K/_Notice" model='new KNoticeVm("error", L["Admin.AllianceAccent.Invalid"].Value, null)' />
         </div>
     }
 
-    <section class="kc-panel kc-data-panel" aria-labelledby="accent-heading">
-        <header class="kc-panel-head">
-            <h2 class="kc-panel-title" id="accent-heading">@L["Admin.AllianceAccent.Heading"]</h2>
-        </header>
-        <p class="kc-panel-lede">@L["Admin.AllianceAccent.Help"]</p>
-        <dl class="kc-facts">
-            <dt>@L["Admin.AllianceAccent.Kingdom"]</dt>
-            <dd dir="ltr">@Model.Kid</dd>
-            <dt>@L["Admin.AllianceAccent.Tag"]</dt>
-            <dd dir="auto">@Model.Tag</dd>
-        </dl>
-        <form method="post" class="kc-form-grid" data-alliance-accent>
-            @Html.AntiForgeryToken()
-            <kc-field label="@L["Admin.AllianceAccent.Hue"].Value" hint="@L["Admin.AllianceAccent.HueHelp"].Value" error="@(Model.Invalid ? L["Admin.AllianceAccent.Invalid"].Value : null)">
-                <input id="accent-hue" name="hue" type="number" inputmode="numeric" dir="ltr" min="0" max="359" value="@Model.Hue" />
-            </kc-field>
-            <div class="admin-actionbar kc-span-all">
-                <button type="submit" kc-button="primary">@L["Admin.Settings.Save"]</button>
-            </div>
-        </form>
-    </section>
-</div>
+    <k-card class="k-ad-panel" role="region" aria-labelledby="accent-heading">
+            <h2 class="k-ad-title" id="accent-heading">@L["Admin.AllianceAccent.Heading"]</h2>
+            <dl class="k-ad-facts">
+                <dt>@L["Admin.AllianceAccent.Kingdom"]</dt>
+                <dd dir="ltr">@Model.Kid</dd>
+                <dt>@L["Admin.AllianceAccent.Tag"]</dt>
+                <dd dir="auto">@Model.Tag</dd>
+            </dl>
+            <form method="post" class="k-ad-form" data-alliance-accent>
+                @Html.AntiForgeryToken()
+                <k-field label="@L["Admin.AllianceAccent.Hue"].Value" hint="@L["Admin.AllianceAccent.HueHelp"].Value" error="@(Model.Invalid ? L["Admin.AllianceAccent.Invalid"].Value : null)">
+                    <input id="accent-hue" name="hue" type="number" inputmode="numeric" dir="ltr" min="0" max="359" value="@Model.Hue" />
+                </k-field>
+                <div class="k-ad-actions">
+                    <k-button type="submit">@L["Admin.Settings.Save"]</k-button>
+                </div>
+            </form>
+    </k-card>
 </div>
