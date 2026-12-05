@@ -9,7 +9,7 @@ using Kingshot_Utils.MightPulse.Storage;
 using Kingshot_Utils.Settings;
 using Kingshot_Utils.Tests.Admin;
 using Kingshot_Utils.Tests.Infrastructure;
-using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -26,18 +26,29 @@ public class SiteMoodTests
         public bool EventOpen { get; set; }
         public DateTime? Gift { get; set; }
         public Exception? Throws { get; set; }
-        public int Calls { get; private set; }
+        public Task? Gate { get; set; }
+        public int Calls;
+        public IReadOnlyList<string> LastStages { get; private set; } = [];
+        public string? StageSeen { get; set; }
 
-        public Task<KvkPhase> KvkPhaseAsync(int kingdomId, CancellationToken ct) => Hit(Kvk);
+        public async Task<KvkPhase> KvkPhaseAsync(int kingdomId, IReadOnlyList<string> battleStages, CancellationToken ct)
+        {
+            LastStages = battleStages;
+            if (StageSeen is { } stage && battleStages.Contains(stage.Trim(), StringComparer.OrdinalIgnoreCase))
+                return KvkPhase.Battle;
+            return await Hit(Kvk);
+        }
 
         public Task<bool> EventOpenAsync(CancellationToken ct) => Hit(EventOpen);
 
         public Task<DateTime?> LastGiftPublishedUtcAsync(CancellationToken ct) => Hit(Gift);
 
-        private Task<T> Hit<T>(T value)
+        private async Task<T> Hit<T>(T value)
         {
-            Calls++;
-            return Throws is null ? Task.FromResult(value) : Task.FromException<T>(Throws);
+            Interlocked.Increment(ref Calls);
+            if (Gate is not null)
+                await Gate;
+            return Throws is null ? value : throw Throws;
         }
     }
 
@@ -50,11 +61,30 @@ public class SiteMoodTests
 
     private sealed class Clock(DateTime utc) : TimeProvider
     {
-        public override DateTimeOffset GetUtcNow() => new(utc, TimeSpan.Zero);
+        private DateTimeOffset _now = new(utc, TimeSpan.Zero);
+
+        public override DateTimeOffset GetUtcNow() => _now;
+
+        public void Advance(TimeSpan by) => _now += by;
     }
 
-    private static SiteMood Mood(Sources sources, SiteSettings? settings = null, IMemoryCache? cache = null) =>
-        new(sources, new Settings(settings ?? new SiteSettings { HomeKingdomId = 7 }), cache ?? new MemoryCache(new MemoryCacheOptions()), new Clock(Now), NullLogger<SiteMood>.Instance);
+    private sealed class CountingLog : ILogger<SiteMood>
+    {
+        public int Warnings;
+
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+        {
+            if (logLevel == LogLevel.Warning)
+                Interlocked.Increment(ref Warnings);
+        }
+    }
+
+    private static SiteMood Mood(Sources sources, SiteSettings? settings = null, Clock? clock = null, ILogger<SiteMood>? log = null) =>
+        new(sources, new Settings(settings ?? new SiteSettings { HomeKingdomId = 7 }), clock ?? new Clock(Now), log ?? NullLogger<SiteMood>.Instance);
 
     [Theory]
     [InlineData(KvkPhase.Battle, true, 1, MoodId.Battle)]
@@ -99,37 +129,84 @@ public class SiteMoodTests
     }
 
     [Fact]
-    public async Task Mood_does_not_swallow_a_cancelled_request()
+    public async Task Persistent_failure_costs_one_lookup_and_one_warning_per_interval()
     {
-        var sources = new Sources { Throws = new OperationCanceledException() };
+        var sources = new Sources { Throws = new InvalidOperationException("db down") };
+        var log = new CountingLog();
+        var clock = new Clock(Now);
+        var mood = Mood(sources, new SiteSettings { HomeKingdomId = 7, MoodCacheSeconds = 600 }, clock, log);
 
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => Mood(sources).GetAsync(default));
+        for (var i = 0; i < 50; i++)
+            Assert.Equal(MoodId.Calm, await mood.GetAsync(default));
+        var calls = sources.Calls;
+        Assert.Equal(1, log.Warnings);
+
+        // The failure is remembered for at most FailureSeconds (not the 600 s of a good answer), then tried once more.
+        clock.Advance(TimeSpan.FromSeconds(SiteMood.FailureSeconds + 1));
+        for (var i = 0; i < 50; i++)
+            await mood.GetAsync(default);
+        Assert.Equal(2, log.Warnings);
+        Assert.True(sources.Calls > calls);
     }
 
     [Fact]
-    public async Task Mood_is_cached()
+    public async Task Concurrent_requests_share_one_computation_and_a_cancelled_one_does_not_fail_the_others()
+    {
+        var gate = new TaskCompletionSource();
+        var sources = new Sources { Kvk = KvkPhase.Prep, Gate = gate.Task };
+        var mood = Mood(sources);
+        using var cancelFirst = new CancellationTokenSource();
+
+        var first = mood.GetAsync(cancelFirst.Token);
+        var others = Enumerable.Range(0, 20).Select(_ => mood.GetAsync(default)).ToArray();
+        cancelFirst.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => first);
+        gate.SetResult();
+
+        Assert.All(await Task.WhenAll(others), m => Assert.Equal(MoodId.Prep, m));
+        Assert.Equal(1, sources.Calls); // prep is decided by the KvK alone: one source call for all 21 requests
+        Assert.Equal(MoodId.Prep, await mood.GetAsync(default));
+        Assert.Equal(1, sources.Calls);
+    }
+
+    [Fact]
+    public async Task Mood_does_not_stop_when_the_first_caller_is_already_cancelled()
     {
         var sources = new Sources { Kvk = KvkPhase.Prep };
         var mood = Mood(sources);
+        using var cancelled = new CancellationTokenSource();
+        cancelled.Cancel();
 
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => mood.GetAsync(cancelled.Token));
+        // The shared computation went on without it and its answer is there for the next request.
         Assert.Equal(MoodId.Prep, await mood.GetAsync(default));
-        var first = sources.Calls;
-        sources.Kvk = KvkPhase.Battle;
-        Assert.Equal(MoodId.Prep, await mood.GetAsync(default));
-
-        Assert.Equal(first, sources.Calls);
     }
 
     [Fact]
-    public async Task Mood_expires_after_the_configured_seconds()
+    public async Task Mood_is_reused_until_the_configured_seconds_have_passed()
     {
         var sources = new Sources { Kvk = KvkPhase.Prep };
-        var cache = new MemoryCache(new MemoryCacheOptions());
-        var mood = Mood(sources, new SiteSettings { HomeKingdomId = 7, MoodCacheSeconds = 10 }, cache);
-        await mood.GetAsync(default);
+        var clock = new Clock(Now);
+        var mood = Mood(sources, new SiteSettings { HomeKingdomId = 7, MoodCacheSeconds = 60 }, clock);
 
-        Assert.True(cache.TryGetValue(SiteMood.CacheKey, out MoodId cached));
-        Assert.Equal(MoodId.Prep, cached);
+        Assert.Equal(MoodId.Prep, await mood.GetAsync(default));
+        sources.Kvk = KvkPhase.None;
+        clock.Advance(TimeSpan.FromSeconds(59));
+        Assert.Equal(MoodId.Prep, await mood.GetAsync(default)); // still the first answer
+
+        clock.Advance(TimeSpan.FromSeconds(2));
+        Assert.Equal(MoodId.Calm, await mood.GetAsync(default)); // worked out again
+    }
+
+    [Fact]
+    public async Task A_configured_battle_stage_gives_battle_whatever_its_letter_case()
+    {
+        var sources = new Sources { Kvk = KvkPhase.Prep, StageSeen = " Showdown " };
+
+        Assert.Equal(MoodId.Prep, await Mood(sources, new SiteSettings { HomeKingdomId = 7 }).GetAsync(default));
+        var configured = new SiteSettings { HomeKingdomId = 7, KvkBattleStages = ["showdown", " Other "] };
+        Assert.Equal(MoodId.Battle, await Mood(sources, configured).GetAsync(default));
+        Assert.Equal(["showdown", "other"], sources.LastStages);
     }
 
     // An IMightPulseClient that fails the test the moment anything touches it.
@@ -175,7 +252,7 @@ public class SiteMoodTests
         // A stored prep day in progress is read from the stored copy alone.
         await SaveAsync(f, new KvkScoresResource(7), PrepScores("In Progress"));
         var fresh = f.Services.GetRequiredService<IMoodSources>();
-        Assert.Equal(KvkPhase.Prep, await fresh.KvkPhaseAsync(7, default));
+        Assert.Equal(KvkPhase.Prep, await fresh.KvkPhaseAsync(7, [], default));
         Assert.Equal(before, touch.Touched);
     }
 
@@ -185,11 +262,11 @@ public class SiteMoodTests
         using var f = SiteWithTouchCounter(out _);
         var sources = f.Services.GetRequiredService<IMoodSources>();
         await SaveAsync(f, new KvkScoresResource(7), PrepScores("Ended"));
-        Assert.Equal(KvkPhase.None, await sources.KvkPhaseAsync(7, default));
+        Assert.Equal(KvkPhase.None, await sources.KvkPhaseAsync(7, [], default));
 
         await SaveAsync(f, new KvkScoresResource(7), PrepScores("In Progress"));
-        Assert.Equal(KvkPhase.Prep, await sources.KvkPhaseAsync(7, default));
-        Assert.Equal(KvkPhase.None, await sources.KvkPhaseAsync(8, default));
+        Assert.Equal(KvkPhase.Prep, await sources.KvkPhaseAsync(7, [], default));
+        Assert.Equal(KvkPhase.None, await sources.KvkPhaseAsync(8, [], default));
     }
 
     // --- The stylesheet and the page ---
@@ -246,6 +323,34 @@ public class SiteMoodTests
         Assert.Matches(@"<div class=""k-aurora"" aria-hidden=""true"">(\s*<i class=""k-aurora-blob k-aurora-blob--[123]""></i>){3}\s*</div>", html);
         // The script comes only in the shell's "scripts" slot (Task 1.3 renders it); the markup slot carries none.
         Assert.DoesNotContain("aurora.js", html);
+    }
+
+    [Fact]
+    public async Task Stored_stage_in_the_configured_battle_stages_is_battle()
+    {
+        using var f = SiteWithTouchCounter(out _);
+        var sources = f.Services.GetRequiredService<IMoodSources>();
+        await SaveAsync(f, new KvkResource(7), new KvkDto { Ok = true, Season = 23, Stage = "Showdown" });
+
+        Assert.Equal(KvkPhase.None, await sources.KvkPhaseAsync(7, ["armament"], default));
+        Assert.Equal(KvkPhase.Battle, await sources.KvkPhaseAsync(7, ["showdown"], default));
+    }
+
+    [Fact]
+    public void Text_stays_readable_over_the_strongest_battle_glow_in_night()
+    {
+        var themes = File.ReadAllText(Path.Combine(Features.SiteCssTests.RepoRoot(), "Kingshot-Utils", "wwwroot", "css", "v2", "app", "02-themes.css"));
+        var night = themes[themes.IndexOf("[data-theme=\"night\"]", StringComparison.Ordinal)..];
+        night = night[..night.IndexOf('}')];
+        string Token(string name) => Regex.Match(night, Regex.Escape(name) + @":\s*([^;]+);").Groups[1].Value.Trim();
+
+        // Battle mixes each aurora colour toward the loss colour, so the brightest ingredient, taken at full strength (glows
+        // overlapping), is a bound for any point of the layer.
+        var glows = new[] { "--k-aurora-1", "--k-aurora-2", "--k-aurora-3", "--k-loss" }.Select(Token).ToList();
+        var glass = Token("--k-surface-glass");
+        var text = Token("--k-text");
+        foreach (var glow in glows)
+            Assert.True(ContrastMath.Ratio(text, glass, glow) >= 4.5, $"text on glass over {glow}");
     }
 
     [Fact]

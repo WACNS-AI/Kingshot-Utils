@@ -7,14 +7,14 @@ using Kingshot_Utils.MightPulse.Dtos;
 using Kingshot_Utils.MightPulse.Keys;
 using Kingshot_Utils.MightPulse.Storage;
 using Kingshot_Utils.Settings;
-using Microsoft.Extensions.Caching.Memory;
 
 namespace Kingshot_Utils.Features.Mood;
 
 /// <summary>What the mood is worked out from. Each answer comes from data the site already holds; none reaches the outside API.</summary>
 public interface IMoodSources
 {
-    Task<KvkPhase> KvkPhaseAsync(int kingdomId, CancellationToken ct);
+    /// <summary>Where the kingdom's KvK is; <paramref name="battleStages"/> are the stage names (lower case) that mean the battle is on.</summary>
+    Task<KvkPhase> KvkPhaseAsync(int kingdomId, IReadOnlyList<string> battleStages, CancellationToken ct);
 
     Task<bool> EventOpenAsync(CancellationToken ct);
 
@@ -23,18 +23,21 @@ public interface IMoodSources
 }
 
 /// <summary>
-/// The mood of the site: battle, prep, a fresh gift code, an open event, else calm. Read once per <c>MoodCacheSeconds</c> for the
-/// whole site (every page asks, nobody waits on a lookup). Any failure is calm and a warning in the log, never an error page.
+/// The mood of the site: battle, prep, a fresh gift code, an open event, else calm. Worked out once per <c>MoodCacheSeconds</c> for
+/// the whole site: concurrent requests on a cold cache share one computation, which does not belong to any one request (a request
+/// that is cancelled only stops waiting). Any failure is calm and a warning in the log, remembered for at most
+/// <see cref="FailureSeconds"/> so a persistent failure costs one lookup and one warning per interval, not one per page.
 /// </summary>
-public sealed class SiteMood(
-    IMoodSources sources,
-    ISiteSettingsService settings,
-    IMemoryCache cache,
-    TimeProvider time,
-    ILogger<SiteMood> log
-)
+public sealed class SiteMood(IMoodSources sources, ISiteSettingsService settings, TimeProvider time, ILogger<SiteMood> log)
 {
-    public const string CacheKey = "site-mood";
+    /// <summary>The longest a failed (calm) answer is kept.</summary>
+    public const int FailureSeconds = 30;
+
+    private sealed record Entry(MoodId Mood, DateTimeOffset Until);
+
+    private readonly object _gate = new();
+    private volatile Entry? _entry;
+    private Task<MoodId>? _inflight;
 
     /// <summary>Priority: battle, then prep, then a fresh gift code, then an open event, else calm. A gift counts for exactly <paramref name="giftMoodHours"/> hours.</summary>
     public static MoodId Pick(KvkPhase kvk, bool eventOpen, DateTime? lastGiftPublishedUtc, DateTime nowUtc, int giftMoodHours)
@@ -48,27 +51,60 @@ public sealed class SiteMood(
         return eventOpen ? MoodId.Event : MoodId.Calm;
     }
 
-    public async Task<MoodId> GetAsync(CancellationToken ct)
+    public Task<MoodId> GetAsync(CancellationToken ct)
     {
-        if (cache.TryGetValue(CacheKey, out MoodId cached))
-            return cached;
-        try
+        if (Fresh() is { } hit)
+            return Task.FromResult(hit);
+        Task<MoodId> shared;
+        lock (_gate)
         {
-            var s = await settings.GetAsync(ct);
-            var mood = await ComputeAsync(s, ct);
-            cache.Set(CacheKey, mood, TimeSpan.FromSeconds(Math.Max(1, s.MoodCacheSeconds)));
-            return mood;
+            if (Fresh() is { } again)
+                return Task.FromResult(again);
+            shared = _inflight ??= Task.Run(RunAsync, CancellationToken.None);
         }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            log.LogWarning(ex, "The site mood could not be worked out; showing calm");
-            return MoodId.Calm;
-        }
+        return shared.WaitAsync(ct);
     }
 
-    private async Task<MoodId> ComputeAsync(SiteSettings s, CancellationToken ct)
+    private MoodId? Fresh() => _entry is { } e && time.GetUtcNow() < e.Until ? e.Mood : null;
+
+    private async Task<MoodId> RunAsync()
     {
-        var kvk = s.HomeKingdomId is { } kid ? await sources.KvkPhaseAsync(kid, ct) : KvkPhase.None;
+        MoodId mood;
+        var seconds = FailureSeconds;
+        try
+        {
+            var s = await settings.GetAsync(CancellationToken.None);
+            seconds = Math.Max(1, s.MoodCacheSeconds);
+            try
+            {
+                mood = await ComputeAsync(s);
+            }
+            catch (Exception ex)
+            {
+                log.LogWarning(ex, "The site mood could not be worked out; showing calm");
+                mood = MoodId.Calm;
+                seconds = Math.Min(seconds, FailureSeconds);
+            }
+        }
+        catch (Exception ex)
+        {
+            log.LogWarning(ex, "Site settings unavailable for the site mood; showing calm");
+            mood = MoodId.Calm;
+        }
+
+        lock (_gate)
+        {
+            _entry = new Entry(mood, time.GetUtcNow().AddSeconds(seconds));
+            _inflight = null;
+        }
+        return mood;
+    }
+
+    private async Task<MoodId> ComputeAsync(SiteSettings s)
+    {
+        var ct = CancellationToken.None;
+        var stages = s.KvkBattleStages.Select(x => x.Trim().ToLowerInvariant()).Where(x => x.Length > 0).ToList();
+        var kvk = s.HomeKingdomId is { } kid ? await sources.KvkPhaseAsync(kid, stages, ct) : KvkPhase.None;
         // Battle and prep outrank everything, so the other two are only looked up when the KvK says nothing.
         if (kvk != KvkPhase.None)
             return Pick(kvk, false, null, default, s.GiftMoodHours);
@@ -84,17 +120,10 @@ public sealed class SiteMood(
 /// </summary>
 public sealed class StoredMoodSources(StoredResourceStore store, GameCalendarService calendar, GiftCodeStore gifts) : IMoodSources
 {
-    /// <summary>
-    /// Stage names (lower case) that mean the battle is on. The stages seen in stored data and fixtures are "resurrection" and
-    /// "armament" (prep scores arrive during "armament"); none is known to mark the battle, so none is listed and
-    /// <see cref="KvkPhase.Battle"/> is never chosen yet. Add the name here once it is seen in a stored copy.
-    /// </summary>
-    internal static readonly string[] BattleStages = [];
-
-    public async Task<KvkPhase> KvkPhaseAsync(int kingdomId, CancellationToken ct)
+    public async Task<KvkPhase> KvkPhaseAsync(int kingdomId, IReadOnlyList<string> battleStages, CancellationToken ct)
     {
         var matchup = await ReadAsync<KvkDto>(new KvkResource(kingdomId).Key, ct);
-        if (matchup?.Stage is { } stage && BattleStages.Contains(stage.Trim().ToLowerInvariant()))
+        if (matchup?.Stage is { } stage && battleStages.Contains(stage.Trim(), StringComparer.OrdinalIgnoreCase))
             return KvkPhase.Battle;
         var scores = await ReadAsync<KvkScoresDto>(new KvkScoresResource(kingdomId).Key, ct);
         // The same reading the War Room uses: a prep day that is in progress.
@@ -104,11 +133,7 @@ public sealed class StoredMoodSources(StoredResourceStore store, GameCalendarSer
     public async Task<bool> EventOpenAsync(CancellationToken ct) =>
         (await calendar.GetAsync(CultureInfo.InvariantCulture, ct)).Items.Any(i => i.Open);
 
-    public async Task<DateTime?> LastGiftPublishedUtcAsync(CancellationToken ct)
-    {
-        var (_, newest) = await gifts.ActiveHeadAsync(1, ct);
-        return newest.FirstOrDefault()?.PublishedUtc;
-    }
+    public Task<DateTime?> LastGiftPublishedUtcAsync(CancellationToken ct) => gifts.LastPublishedUtcAsync(ct);
 
     private async Task<T?> ReadAsync<T>(string key, CancellationToken ct)
         where T : class
