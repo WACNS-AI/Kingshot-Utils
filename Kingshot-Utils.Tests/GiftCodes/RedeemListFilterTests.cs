@@ -56,7 +56,7 @@ public partial class RedeemListFilterTests
 
         var (all, rows) = await PlayersAsync(owner);
         Assert.Equal(["333111333", "222222222", "111111111"], rows); // newest first
-        Assert.Contains("data-players-fold", all);
+        Assert.Contains("id=\"players-list\"", all);
         Assert.Contains("data-players-matches=\"3\"", all);
         Assert.DoesNotContain("data-players-filter-clear", all);
 
@@ -150,7 +150,7 @@ public partial class RedeemListFilterTests
         Assert.Contains("data-proxies-stored=\"3\"", html); // the stored count is never filtered
         // Each list's form carries the other list's filter; clearing one keeps the other.
         Assert.Contains("<input type=\"hidden\" name=\"pq\" value=\"hero\" />", html);
-        Assert.Contains("href=\"/admin/gift-redeem?pq=hero#proxies\" data-proxies-filter-clear", html);
+        Assert.Matches("<a[^>]*data-proxies-filter-clear[^>]*href=\"/admin/gift-redeem[?]pq=hero#proxies\"", html);
         Assert.Contains("<input type=\"hidden\" name=\"xt\" value=\"socks4\" />", html);
     }
 
@@ -170,7 +170,7 @@ public partial class RedeemListFilterTests
         var html = await (await owner.GetAsync("/admin/gift-redeem?xt=socks5&before=1-100000000")).Content.ReadAsStringAsync();
         // The proxy filter form posts the cursor back, and clearing the proxy filter keeps it too.
         Assert.Contains("<input type=\"hidden\" name=\"before\" value=\"1-100000000\" />", html);
-        Assert.Contains("href=\"/admin/gift-redeem?before=1-100000000#proxies\" data-proxies-filter-clear", html);
+        Assert.Matches("<a[^>]*data-proxies-filter-clear[^>]*href=\"/admin/gift-redeem[?]before=1-100000000#proxies\"", html);
 
         var newer = await (await owner.GetAsync("/admin/gift-redeem?xt=socks5&after=1-100000000")).Content.ReadAsStringAsync();
         Assert.Contains("<input type=\"hidden\" name=\"after\" value=\"1-100000000\" />", newer);

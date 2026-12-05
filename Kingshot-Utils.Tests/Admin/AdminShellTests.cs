@@ -28,7 +28,9 @@ public class AdminShellTests : IClassFixture<AdminShellFixture>
     public static TheoryData<string> OwnerPages()
     {
         var data = new TheoryData<string>();
-        foreach (var section in AdminNavigation.Categories.SelectMany(c => c.Sections))
+        // These pages sit in the v2 admin layout (V2/AdminShellTests), not the old rail and sheet.
+        string[] onV2Layout = ["/admin/gift-codes", "/admin/gift-redeem", "/admin/events", "/admin/event-types"];
+        foreach (var section in AdminNavigation.Categories.SelectMany(c => c.Sections).Where(x => !onV2Layout.Contains(x.Href)))
             data.Add(section.Href);
         return data;
     }
