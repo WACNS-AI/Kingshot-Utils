@@ -51,15 +51,16 @@ Success means officers stop stitching together screenshots and spreadsheets, and
 ## Brand Commitments
 
 - **Name:** "Kingdom Command" (Arabic: قيادة المملكة). It's a generic community tool, not branded to one alliance. The address is unchanged (kingshot.wacns.com). The stored site name still reads "Kingshot Utils" until the owner changes it in Admin → Settings after the rebrand merges.
-- **Look:** dark and gold: a near-black ground with gold for actions and milestones (DESIGN.md, Colors). Not the grey-white card grid, and not a copy of the game's own panels.
-- **Logo:** a new gold crest on a dark shield, with no crown and no game artwork (DESIGN.md, Logo). It must not resemble the official Kingshot logo.
+- **Look:** "Aurora": a true-black ground with frosted-glass surfaces and slow, soft colour light behind them, one violet-to-cyan accent by default, large tight type. Five themes (Night, Day, Ember, Jade, High contrast) and Auto, picked by the visitor, with the default and the offered themes set by the owner (DESIGN.md, Colors; `docs/themes-moods-and-alliance-colours.md`). Not the grey-white card grid, not gold-on-dark, and not a copy of the game's own panels.
+- **Logo:** a silver-metal shield crest with a "K" and a soft glow in the current theme's accent, with no crown and no game artwork (DESIGN.md, Logo). It must not resemble the official Kingshot logo.
+- **Living with the game:** the site shows what is happening in the kingdom through its mood (a KvK battle, a KvK prep day, a fresh gift code, an open event), which tints the background light and nothing else. Alliances may carry their own accent hue, set by the owner.
 - **Game art:** the site leans on Kingshot game art (confirmed), for example hero portraits, gear and item icons, and event imagery, so it feels part of the game's world.
   - Sources: the icon URLs MightPulse returns, and community asset sets (kingshotdata.com, g2384/Kingshot-Data).
   - It's an unofficial fan tool. It must say so ("not affiliated with Century Games"), and must never imitate the official game's or publisher's branding, logo or site.
 
 ## Evidence on Hand
 
-- The logo is the gold crest (DESIGN.md, Logo), made for the Kingdom Command rebrand. The owner should compare it with the official logo before launch.
+- The logo is the silver crest (DESIGN.md, Logo), made for the v2 Aurora redesign. The owner should compare it with the official logo before launch.
 - There are no testimonials or usage numbers yet. Don't invent any.
 - Real game data is available live from the API.
 
