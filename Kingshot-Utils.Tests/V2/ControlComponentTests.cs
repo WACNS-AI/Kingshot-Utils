@@ -25,7 +25,8 @@ public class ControlComponentTests
     private static string ReadCss(string file) =>
         Regex.Replace(File.ReadAllText(Path.Combine(CssDir, file)).Replace("\r\n", "\n"), @"/\*.*?\*/", "", RegexOptions.Singleline);
 
-    private static string AllControlCss() => string.Concat(new[] { "20-buttons.css", "21-forms.css", "22-chips.css", "23-avatar.css" }.Select(ReadCss));
+    private static string AllControlCss() =>
+        string.Concat(new[] { "20-buttons.css", "21-forms.css", "22-chips.css", "23-avatar.css" }.Select(ReadCss));
 
     /// <summary>The declarations of the rule whose selector list contains exactly <paramref name="selector"/> (rule bodies hold no nested braces).</summary>
     private static string Rule(string css, string selector)
@@ -43,7 +44,8 @@ public class ControlComponentTests
     private static string Rules(string css, string selector)
     {
         return string.Concat(
-            Regex.Matches(css, @"([^{}]+)\{([^{}]*)\}")
+            Regex
+                .Matches(css, @"([^{}]+)\{([^{}]*)\}")
                 .Where(m => m.Groups[1].Value.Split(',').Select(x => Regex.Replace(x.Trim(), @"\s+", " ")).Contains(selector))
                 .Select(m => m.Groups[2].Value)
         );
@@ -108,6 +110,24 @@ public class ControlComponentTests
         Assert.Contains("role=\"link\"", html);
     }
 
+    [Fact]
+    public void Button_href_expands_app_relative_paths()
+    {
+        var plain = Output("k-button", new TagHelperAttributeList(), "Privacy");
+        new KButtonTagHelper { Href = "~/privacy", ViewContext = ViewContextWith() }.Process(Context(), plain);
+        Assert.Contains("href=\"/privacy\"", Html(plain));
+
+        var viewContext = ViewContextWith();
+        viewContext.HttpContext.Request.PathBase = "/app";
+        var based = Output("k-button", new TagHelperAttributeList(), "Privacy");
+        new KButtonTagHelper { Href = "~/privacy", ViewContext = viewContext }.Process(Context(), based);
+        Assert.Contains("href=\"/app/privacy\"", Html(based));
+
+        var absolute = Output("k-button", new TagHelperAttributeList(), "Players");
+        new KButtonTagHelper { Href = "/players", ViewContext = viewContext }.Process(Context(), absolute);
+        Assert.Contains("href=\"/players\"", Html(absolute));
+    }
+
     [Theory]
     [InlineData("outline", "md")]
     [InlineData("filled", "lg")]
@@ -124,9 +144,20 @@ public class ControlComponentTests
     public async Task Field_wires_hint_and_error_with_aria_describedby()
     {
         var html = await RenderFieldAsync(
-            new KFieldTagHelper(new KeyLocalizer()) { Label = "Kingdom", Hint = "1 to 9999.", Error = "Enter a whole number." },
+            new KFieldTagHelper(new KeyLocalizer())
+            {
+                Label = "Kingdom",
+                Hint = "1 to 9999.",
+                Error = "Enter a whole number.",
+            },
             "input",
-            new TagHelperAttributeList { { "id", "kid" }, { "name", "Kid" }, { "type", "number" }, new TagHelperAttribute("required") }
+            new TagHelperAttributeList
+            {
+                { "id", "kid" },
+                { "name", "Kid" },
+                { "type", "number" },
+                new TagHelperAttribute("required"),
+            }
         );
 
         Assert.StartsWith("<div class=\"k-field is-invalid\">", html);
@@ -175,9 +206,18 @@ public class ControlComponentTests
         var attributes = () => new TagHelperAttributeList { { "name", "Note" } };
         var k = await RenderFieldAsync(new KFieldTagHelper(new KeyLocalizer()) { Label = "Note" }, "input", attributes(), viewContext);
         var items = new Dictionary<object, object>();
-        var kcControl = new TagHelperOutput("input", attributes(), (_, _) => Task.FromResult<TagHelperContent>(new DefaultTagHelperContent()));
+        var kcControl = new TagHelperOutput(
+            "input",
+            attributes(),
+            (_, _) => Task.FromResult<TagHelperContent>(new DefaultTagHelperContent())
+        );
         new KcFieldControlTagHelper { ViewContext = viewContext }.Process(
-            new TagHelperContext("input", new TagHelperAttributeList(), new Dictionary<object, object> { [typeof(KcFieldState)] = new KcFieldState(null, null) }, "c"),
+            new TagHelperContext(
+                "input",
+                new TagHelperAttributeList(),
+                new Dictionary<object, object> { [typeof(KcFieldState)] = new KcFieldState(null, null) },
+                "c"
+            ),
             kcControl
         );
         Assert.Contains("id=\"f-Note\"", k);
@@ -201,8 +241,16 @@ public class ControlComponentTests
     public void Switch_is_a_checkbox_with_the_switch_role_and_its_hint_described()
     {
         var output = Output("k-check", new TagHelperAttributeList { { "data-x", "1" } });
-        new KCheckTagHelper { Type = "switch", Id = "pub", Name = "Public", Value = "true", Label = "Public roster", Hint = "Anyone with the link.", Checked = true }
-            .Process(Context(), output);
+        new KCheckTagHelper
+        {
+            Type = "switch",
+            Id = "pub",
+            Name = "Public",
+            Value = "true",
+            Label = "Public roster",
+            Hint = "Anyone with the link.",
+            Checked = true,
+        }.Process(Context(), output);
         var html = Html(output);
 
         Assert.StartsWith("<div class=\"k-check k-switch\">", html);
@@ -218,7 +266,12 @@ public class ControlComponentTests
     public void Checkbox_with_an_error_is_invalid_and_an_unknown_type_throws()
     {
         var output = Output("k-check", new TagHelperAttributeList());
-        new KCheckTagHelper { Id = "rules", Label = "I agree", Error = "Tick this box." }.Process(Context(), output);
+        new KCheckTagHelper
+        {
+            Id = "rules",
+            Label = "I agree",
+            Error = "Tick this box.",
+        }.Process(Context(), output);
         var html = Html(output);
         Assert.StartsWith("<div class=\"k-check\">", html);
         Assert.Contains("aria-invalid=\"true\"", html);
@@ -245,9 +298,17 @@ public class ControlComponentTests
                 var content = new DefaultTagHelperContent();
                 foreach (var (value, text, isChecked) in new[] { ("7", "7 days", false), ("30", "30 days", true) })
                 {
-                    var childContext = new TagHelperContext("k-option", new TagHelperAttributeList(), new Dictionary<object, object>(items), value);
+                    var childContext = new TagHelperContext(
+                        "k-option",
+                        new TagHelperAttributeList(),
+                        new Dictionary<object, object>(items),
+                        value
+                    );
                     var childOutput = Output("k-option", new TagHelperAttributeList(), text);
-                    new KSegmentedOptionTagHelper { Value = value, Checked = isChecked }.ProcessAsync(childContext, childOutput).GetAwaiter().GetResult();
+                    new KSegmentedOptionTagHelper { Value = value, Checked = isChecked }
+                        .ProcessAsync(childContext, childOutput)
+                        .GetAwaiter()
+                        .GetResult();
                     content.AppendHtml(Html(childOutput));
                 }
                 return Task.FromResult<TagHelperContent>(content);
@@ -259,7 +320,10 @@ public class ControlComponentTests
         Assert.StartsWith("<div role=\"radiogroup\" aria-label=\"Range\" class=\"k-seg\">", html);
         Assert.Equal(2, Regex.Matches(html, "type=\"radio\"").Count);
         Assert.Equal(2, Regex.Matches(html, "name=\"range\"").Count);
-        Assert.Contains("<label class=\"k-seg-opt\"><input checked=\"checked\" class=\"k-seg-input\" name=\"range\" type=\"radio\" value=\"30\" /><span class=\"k-seg-text\">30 days</span></label>", html);
+        Assert.Contains(
+            "<label class=\"k-seg-opt\"><input checked=\"checked\" class=\"k-seg-input\" name=\"range\" type=\"radio\" value=\"30\" /><span class=\"k-seg-text\">30 days</span></label>",
+            html
+        );
         Assert.Contains("value=\"7\" /><span class=\"k-seg-text\">7 days</span>", html);
     }
 
@@ -335,7 +399,10 @@ public class ControlComponentTests
         Assert.Matches(@"background-image:[^;]*var\(--k-accent\)", Rule(ReadCss("20-buttons.css"), ".k-btn--filled"));
         var forms = ReadCss("21-forms.css");
         Assert.Contains("@media (forced-colors: active)", forms);
-        Assert.Contains("Highlight", Rule(forms.Substring(forms.IndexOf("forced-colors", StringComparison.Ordinal)), ".k-seg-input:checked + .k-seg-text"));
+        Assert.Contains(
+            "Highlight",
+            Rule(forms.Substring(forms.IndexOf("forced-colors", StringComparison.Ordinal)), ".k-seg-input:checked + .k-seg-text")
+        );
         Assert.Contains("@media (forced-colors: active)", ReadCss("20-buttons.css"));
     }
 
@@ -343,7 +410,17 @@ public class ControlComponentTests
     public void Disabled_state_styled()
     {
         var css = AllControlCss();
-        foreach (var selector in new[] { ".k-btn:disabled", ".k-btn[aria-disabled=\"true\"]", ".k-input:disabled", ".k-select:disabled", ".k-check-input:disabled", ".k-seg-input:disabled" })
+        foreach (
+            var selector in new[]
+            {
+                ".k-btn:disabled",
+                ".k-btn[aria-disabled=\"true\"]",
+                ".k-input:disabled",
+                ".k-select:disabled",
+                ".k-check-input:disabled",
+                ".k-seg-input:disabled",
+            }
+        )
             Assert.Contains(selector, css);
         Assert.Matches(@"\.k-btn:disabled[^{]*\{[^}]*cursor:\s*not-allowed", css);
     }
