@@ -19,7 +19,7 @@ public sealed class AdminShellFixture : IDisposable
 public class AdminShellTests : IClassFixture<AdminShellFixture>
 {
     private const string ArabicCookie = "c%3Dar%7Cuic%3Dar";
-    private static readonly Regex DetailsKcFold = new("<details class=\"[^\"]*kc-fold");
+    private static readonly Regex DetailsKcFold = new("<details id=\"[^\"]*\" class=\"k-fold|<details class=\"k-fold");
 
     private readonly AdminShellFixture _fixture;
 
@@ -56,6 +56,14 @@ public class AdminShellTests : IClassFixture<AdminShellFixture>
         var html = await res.Content.ReadAsStringAsync();
 
         Assert.Equal(System.Net.HttpStatusCode.OK, res.StatusCode);
+        // The owner pages move to the v2 shell one area at a time; a page not moved yet still sits in the old one.
+        if (html.Contains("<header class=\"k-adm-top\">", StringComparison.Ordinal))
+        {
+            Assert.Contains("class=\"k-adm-side\"", html);
+            Assert.Contains("class=\"k-adm-nav\"", html);
+            Assert.Contains("<main id=\"main\" class=\"k-adm-main", html);
+            return;
+        }
         Assert.Contains("class=\"admin-side\"", html);
         Assert.Contains("class=\"admin-rail\"", html);
         Assert.Contains("class=\"admin-sheet\"", html);
@@ -121,8 +129,8 @@ public class AdminShellTests : IClassFixture<AdminShellFixture>
 
         var html = await (await owner.GetAsync("/admin/settings")).Content.ReadAsStringAsync();
 
-        Assert.True(DetailsKcFold.Matches(html).Count >= 5, "settings folds should carry kc-fold");
-        Assert.DoesNotMatch("<details class=\"admin-fold\"", html);
+        Assert.True(DetailsKcFold.Matches(html).Count >= 5, "settings folds should carry k-fold");
+        Assert.DoesNotMatch("<details class=\"[^\"]*kc-fold", html);
     }
 
     [Fact]
@@ -171,7 +179,7 @@ public class AdminShellTests : IClassFixture<AdminShellFixture>
         var owner = await AdminSession.SignedInAsync(f);
 
         var html = await (await owner.GetAsync(url)).Content.ReadAsStringAsync();
-        var bar = Between(html, "<div class=\"admin-actionbar\">", "</div>");
+        var bar = Between(html, "<div class=\"k-adm-actionbar\">", "</div>");
 
         Assert.Contains("type=\"submit\"", bar);
     }
@@ -183,7 +191,7 @@ public class AdminShellTests : IClassFixture<AdminShellFixture>
 
         var html = await (await new AdminSession(f).GetAsync("/admin/login")).Content.ReadAsStringAsync();
 
-        Assert.Contains("kc-panel", html);
+        Assert.Contains("k-adm-signin", html);
         Assert.True(html.Contains("data-login-unconfigured") || html.Contains("name=\"password\""));
     }
 }

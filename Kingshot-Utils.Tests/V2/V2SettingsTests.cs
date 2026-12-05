@@ -277,7 +277,7 @@ public class V2SettingsTests
         var html = await (await owner.GetAsync("/admin/settings")).Content.ReadAsStringAsync();
 
         foreach (var theme in AllThemes)
-            Assert.Matches($"<input[^>]*name=\"EnabledThemes\"[^>]*value=\"{theme}\"[^>]*checked", html);
+            Assert.Matches($"<input(?=[^>]*name=\"EnabledThemes\")(?=[^>]*value=\"{theme}\")[^>]*checked", html);
         Assert.Contains("name=\"DefaultTheme\"", html);
         Assert.Matches("id=\"GiftMoodHours\"[^>]*min=\"1\"[^>]*max=\"168\"", html);
         Assert.Matches("id=\"MoodCacheSeconds\"[^>]*min=\"10\"[^>]*max=\"3600\"", html);

@@ -167,13 +167,13 @@ public class TrafficPageTests
         var first = await (await admin.GetAsync("/admin/traffic?path=%2Fpage%2F&status=200")).Content.ReadAsStringAsync();
         Assert.Equal(25, RowMarker.Matches(first).Count);
         Assert.DoesNotContain("data-pager-newer", first);
-        var older = Regex.Match(first, "rel=\"next\" href=\"([^\"]+)\"").Groups[1].Value;
+        var older = Regex.Match(first, "href=\"([^\"]+)\"[^>]*rel=\"next\"").Groups[1].Value;
         Assert.Contains("status=200", older);
         Assert.Contains("before=", older);
 
         var second = await (await admin.GetAsync(System.Net.WebUtility.HtmlDecode(older))).Content.ReadAsStringAsync();
         Assert.Equal(25, RowMarker.Matches(second).Count);
-        var newer = Regex.Match(second, "rel=\"prev\" href=\"([^\"]+)\"").Groups[1].Value;
+        var newer = Regex.Match(second, "href=\"([^\"]+)\"[^>]*rel=\"prev\"").Groups[1].Value;
         Assert.Contains("status=200", newer);
         Assert.Contains("after=", newer);
         Assert.DoesNotContain("before=", newer);

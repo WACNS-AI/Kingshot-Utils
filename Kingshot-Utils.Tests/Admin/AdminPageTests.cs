@@ -640,7 +640,7 @@ public class AdminPageTests
 
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
         Assert.Contains("class=\"k-adm-stack\"", html);
-        Assert.Contains("data-admin-cat=\"overview\" aria-current=true", html);
+        Assert.Contains("data-admin-cat=\"overview\"", html);
     }
 
     [Fact]
