@@ -1,0 +1,7 @@
+@* When a code was found (published), in the viewer's zone. Model: the time. *@
+@using System.Globalization
+@model DateTime
+<span class="k-code__found">
+    <span class="k-code__expiry-label">@L["GiftCodes.Found"]</span>
+    <time class="k-num" datetime="@Model.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture)" data-local="both">@Model.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) UTC</time>
+</span>

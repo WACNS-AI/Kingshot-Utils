@@ -1374,8 +1374,10 @@
   <data name="GiftCodes.Empty" xml:space="preserve"><value>There are no active codes right now. New codes appear here as soon as they are found.</value></data>
   <data name="GiftCodes.ListLabel" xml:space="preserve"><value>Active gift codes</value></data>
   <data name="GiftCodes.TapToCopy" xml:space="preserve"><value>Copy</value></data>
+  <data name="GiftCodes.CopyFailedHint" xml:space="preserve"><value>Select it to copy</value></data>
   <data name="GiftCodes.New" xml:space="preserve"><value>New</value></data>
   <data name="GiftCodes.Expires" xml:space="preserve"><value>Expires</value></data>
+  <data name="GiftCodes.Found" xml:space="preserve"><value>Found</value></data>
   <data name="GiftCodes.NoExpiry" xml:space="preserve"><value>No expiry announced</value></data>
   <data name="GiftCodes.RedeemHow" xml:space="preserve"><value>In the game: avatar, Settings, Gift Code. Or on the web:</value></data>
   <data name="GiftCodes.RedeemLink" xml:space="preserve"><value>official gift code page</value></data>
