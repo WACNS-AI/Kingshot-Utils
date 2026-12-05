@@ -46,7 +46,11 @@ public class MeRenderedFormsTests
 
         var after = await (await s.GetAsync("/gift-codes/me")).Content.ReadAsStringAsync();
         var remove = RenderedForm.One(after, "/gift-codes/me/remove");
-        Assert.True(remove.InsideConfirm);
+        // No confirm component on v2 yet: the form sits in a closed fold, so the first press only opens it.
+        var removeAt = after.IndexOf("action=\"/gift-codes/me/remove\"", StringComparison.Ordinal);
+        var fold = after.LastIndexOf("<details", removeAt, StringComparison.Ordinal);
+        Assert.DoesNotContain("</details>", after[fold..removeAt]);
+        Assert.DoesNotContain(" open", after[fold..after.IndexOf('>', fold)]);
         Assert.Equal(Gid, remove.ValueOf("governorId"));
         var removed = await remove.SubmitAsync(s);
         Assert.Equal(HttpStatusCode.Redirect, removed.StatusCode);

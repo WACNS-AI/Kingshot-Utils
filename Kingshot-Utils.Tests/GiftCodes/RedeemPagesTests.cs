@@ -89,7 +89,7 @@ public class RedeemPagesTests
         var page = await (await s.GetAsync("/gift-codes/me")).Content.ReadAsStringAsync();
         Assert.Contains($"data-me-player=\"{Gid}\"", page);
         Assert.Contains("data-me-code=\"KS1025\" data-me-status=\"queued\"", page);
-        Assert.Contains("kc-code-card--claimed\" data-me-code=\"VIP777\" data-me-status=\"success\"", page);
+        Assert.Contains("k-code--claimed\" data-me-code=\"VIP777\" data-me-status=\"success\"", page);
         Assert.Equal(1, page.Split("data-me-redeem").Length - 1); // only the unclaimed code offers "redeem now"
         Assert.Equal("success", await env.StatusAsync(code, Gid));
     }
@@ -262,12 +262,13 @@ public class RedeemPagesTests
         var s = await env.PlayerAsync(Gid);
 
         var page = await (await s.GetAsync("/gift-codes/me")).Content.ReadAsStringAsync();
-        var remove = RenderedForm.One(page, "/gift-codes/me/remove");
-        Assert.True(remove.InsideConfirm, "removing the ID asks first");
+        Assert.Contains("action=\"/gift-codes/me/remove\"", page);
+        // No confirm component on v2 yet: the form sits inside a closed fold, so the first press only opens it.
         var removeAt = page.IndexOf("action=\"/gift-codes/me/remove\"", StringComparison.Ordinal);
         var start = page.LastIndexOf("<details", removeAt, StringComparison.Ordinal);
+        Assert.DoesNotContain("</details>", page[start..removeAt]);
         var tag = page[start..page.IndexOf('>', start)];
-        Assert.StartsWith("<details class=\"kc-confirm kc-confirm--danger\"", tag);
+        Assert.StartsWith("<details id=\"gift-me-remove\" class=\"k-fold\"", tag);
         Assert.DoesNotContain(" open", tag);
     }
 
