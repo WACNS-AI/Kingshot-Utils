@@ -53,7 +53,7 @@ public class SearchSuggestTests
         Assert.Contains("k-spot-opt", html);
         Assert.Contains("k-spot-title", html);
         Assert.Contains("k-spot-meta", html);
-        Assert.Contains("k-spot-opt--more", html);
+        Assert.Matches(@"k-spot-opt--more[^>]*>\s*<span class=""suggest-name k-spot-title"">", html);
     }
 
     [Fact]

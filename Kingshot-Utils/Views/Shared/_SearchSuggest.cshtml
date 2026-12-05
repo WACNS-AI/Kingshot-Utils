@@ -1,4 +1,6 @@
-@* Shares the spotlight's k-spot-* classes (51-spotlight.css) for the v2 shell; the suggest-* classes keep it styled on pages still on the old layout. Suggestions under a search field, fetched while the visitor types (js/features/live-search.js). The root carries
+@* Shares the spotlight's k-spot-* classes (51-spotlight.css) for the v2 shell; the suggest-* classes keep it styled on pages
+   still on the old layout. *@
+@* Suggestions under a search field, fetched while the visitor types (js/features/live-search.js). The root carries
    data-suggest-results so the script can tell this fragment from a gate or error page. *@
 @using System.Globalization
 @using Kingshot_Utils.Search
@@ -71,7 +73,7 @@
             @if (Model.Count > 0)
             {
                 <li role="presentation">
-                    <a class="suggest-item suggest-item--more k-spot-opt k-spot-opt--more" role="option" href="@Model.MoreUrl">@L["Search.Suggest.All"]</a>
+                    <a class="suggest-item suggest-item--more k-spot-opt k-spot-opt--more" role="option" href="@Model.MoreUrl"><span class="suggest-name k-spot-title">@L["Search.Suggest.All"]</span></a>
                 </li>
             }
         </ul>
