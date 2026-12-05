@@ -2846,6 +2846,9 @@
   <data name="Kc.Loading" xml:space="preserve"><value>جارٍ التحميل…</value></data>
   <data name="K.Loading" xml:space="preserve"><value>جارٍ التحميل…</value></data>
   <data name="K.Notice.More" xml:space="preserve"><value>التفاصيل</value></data>
+  <data name="K.Pass.Kingdom" xml:space="preserve"><value>المملكة {0}</value></data>
+  <data name="K.Pass.Qr" xml:space="preserve"><value>رمز QR يفتح هذه الصفحة</value></data>
+  <data name="K.Pass.Share" xml:space="preserve"><value>مشاركة البطاقة</value></data>
   <data name="K.Spark.Alt" xml:space="preserve"><value>الاتجاه عبر {0} قراءات: من {1} إلى {2}</value></data>
   <data name="K.Stat.Down" xml:space="preserve"><value>انخفاض</value></data>
   <data name="K.Stat.Flat" xml:space="preserve"><value>دون تغيير</value></data>

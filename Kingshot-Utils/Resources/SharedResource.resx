@@ -2846,6 +2846,9 @@
   <data name="Kc.Loading" xml:space="preserve"><value>Loading…</value></data>
   <data name="K.Loading" xml:space="preserve"><value>Loading…</value></data>
   <data name="K.Notice.More" xml:space="preserve"><value>Details</value></data>
+  <data name="K.Pass.Kingdom" xml:space="preserve"><value>Kingdom {0}</value></data>
+  <data name="K.Pass.Qr" xml:space="preserve"><value>QR code that opens this page</value></data>
+  <data name="K.Pass.Share" xml:space="preserve"><value>Share card</value></data>
   <data name="K.Spark.Alt" xml:space="preserve"><value>Trend over {0} readings: from {1} to {2}</value></data>
   <data name="K.Stat.Down" xml:space="preserve"><value>Down</value></data>
   <data name="K.Stat.Flat" xml:space="preserve"><value>No change</value></data>
