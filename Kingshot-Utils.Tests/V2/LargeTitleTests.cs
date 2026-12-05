@@ -75,11 +75,23 @@ public class LargeTitleTests
         Assert.Contains("animation-timeline: scroll(", gated);
         Assert.Contains("animation-range", gated);
 
-        // The ungated part is the fallback: the compact bar is always visible and the title just scrolls.
+        // The ungated part is the fallback: no animation and no pill; the title scrolls away and the shell's top bar stays.
         var fallback = css.Remove(supports, css.IndexOf('{', supports) - supports + gated.Length + 2);
         Assert.DoesNotContain("animation-timeline", fallback);
-        Assert.Contains(".k-title-bar {", fallback);
-        Assert.DoesNotMatch(@"\.k-title-bar\s*\{[^}]*opacity\s*:\s*0\b", fallback);
+        Assert.Matches(@"\.k-title-bar\s*\{[^}]*display\s*:\s*none", fallback);
+        Assert.DoesNotMatch(@"\.k-page-header--tuck\s*\{[^}]*padding", fallback);
+        // The pill only appears inside the gated block.
+        Assert.Matches(@"\.k-title-bar\s*\{[^}]*display\s*:\s*flex", gated);
+        // The compact bar copy truncates rather than wrapping or overflowing.
+        Assert.Matches(@"\.k-title-bar-text\s*\{[^}]*text-overflow\s*:\s*ellipsis", fallback);
+    }
+
+    [Fact]
+    public void Pill_offset_follows_a_topbar_of_guaranteed_height()
+    {
+        var css = Css();
+        Assert.Matches(@"\.k-topbar\s*\{[^}]*block-size\s*:\s*var\(--k-topbar-h\)", css);
+        Assert.Matches(@"inset-block-start\s*:\s*calc\(var\(--k-topbar-h\)", css);
     }
 
     [Fact]
