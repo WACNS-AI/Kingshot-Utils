@@ -1,5 +1,7 @@
-using Microsoft.AspNetCore.Mvc.TagHelpers;
 using System.Text.Encodings.Web;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Mvc.TagHelpers;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 
 namespace Kingshot_Utils.TagHelpers;
@@ -25,6 +27,10 @@ public sealed class KButtonTagHelper : TagHelper
 
     [HtmlAttributeName("disabled")]
     public bool Disabled { get; set; }
+
+    [ViewContext]
+    [HtmlAttributeNotBound]
+    public ViewContext? ViewContext { get; set; }
 
     public override void Process(TagHelperContext context, TagHelperOutput output)
     {
@@ -58,6 +64,15 @@ public sealed class KButtonTagHelper : TagHelper
             output.Attributes.SetAttribute("role", "link");
         }
         else
-            output.Attributes.SetAttribute("href", Href);
+            output.Attributes.SetAttribute("href", ResolveHref(Href));
+    }
+
+    /// <summary>Expands an app-relative <c>~/</c> href under the request's path base, as Url.Content does; any other href is kept.</summary>
+    private string ResolveHref(string href)
+    {
+        if (!href.StartsWith("~/", StringComparison.Ordinal))
+            return href;
+        var pathBase = ViewContext?.HttpContext.Request.PathBase.Value ?? "";
+        return pathBase.TrimEnd('/') + "/" + href[2..];
     }
 }
