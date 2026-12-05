@@ -390,6 +390,18 @@
     inline-size: 100%;
   }
 
+  /* The caption names the table for screen readers; the page title and chips already say it on screen. */
+  .k-kvk-pairs .k-table-caption {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
   .k-kvk-pair__side {
     display: inline-grid;
     align-content: center;
