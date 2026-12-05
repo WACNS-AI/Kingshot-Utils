@@ -25,11 +25,11 @@ if (first("claim-run")) {
             if (!button) {
                 return;
             }
-            if (form.dataset.kcSubmitted === "1") {
+            if (form.dataset.kSubmitted === "1") {
                 event.preventDefault();
                 return;
             }
-            form.dataset.kcSubmitted = "1";
+            form.dataset.kSubmitted = "1";
             button.setAttribute("aria-busy", "true");
             button.disabled = true;
         });
@@ -231,10 +231,10 @@ if (first("claim-run")) {
         if (!event.persisted) {
             return;
         }
-        var forms = document.querySelectorAll('form[action="/home/claim"][data-kc-submitted="1"]');
+        var forms = document.querySelectorAll('form[action="/home/claim"][data-k-submitted="1"]');
         Array.prototype.forEach.call(forms, function (form) {
             var button = claimButton(form);
-            delete form.dataset.kcSubmitted;
+            delete form.dataset.kSubmitted;
             if (button) {
                 button.removeAttribute("aria-busy");
                 button.disabled = false;

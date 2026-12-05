@@ -1,7 +1,0 @@
-@* The "done" flash of an owner page: the action's code is the marker (data-admin-done) that tests and scripts read, the key is the
-   message. Model: (code, resource key). *@
-@model (string Code, string Key)
-<div class="notice notice--info admin-flash" role="status" data-admin-done="@Model.Code">
-    <span class="notice-swatch" aria-hidden="true"></span>
-    <p class="notice-text">@L[Model.Key]</p>
-</div>

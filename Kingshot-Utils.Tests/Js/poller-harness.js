@@ -6,7 +6,7 @@
 const fs = require('fs'); const vm = require('vm');
 const { bundle } = require('./module-bundle');
 // argv[2] is the site's wwwroot/js folder; the modules a page with this feature loads, as the layout would.
-const src = bundle(process.argv[2], ["core.js", "features/poller.js", "features/refresh.js", "features/claim-run.js"]);
+const src = bundle(process.argv[2], ["k/core.js", "features/poller.js", "features/refresh.js", "features/claim-run.js"]);
 const none = { forEach() {} };
 const flush = async () => { for (let i = 0; i < 6; i++) await new Promise(r => setImmediate(r)); };
 

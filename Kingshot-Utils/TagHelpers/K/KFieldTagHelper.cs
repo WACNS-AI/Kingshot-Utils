@@ -154,3 +154,22 @@ internal sealed class KFieldState(string? hint, string? error)
 
     public static string ErrorId(string controlId) => controlId + "-error";
 }
+
+/// <summary>
+/// Made-up control ids, unique per request and so a page never writes the same id twice: the first <c>f-Name</c>, then <c>f-Name-2</c>, <c>f-Name-3</c>…
+/// </summary>
+internal static class FieldIds
+{
+    private static readonly object UsedIdsKey = new();
+
+    public static string Unique(Microsoft.AspNetCore.Http.HttpContext? http, string candidate)
+    {
+        if (http is null)
+            return candidate;
+        var used = http.Items[UsedIdsKey] as Dictionary<string, int> ?? new Dictionary<string, int>(StringComparer.Ordinal);
+        http.Items[UsedIdsKey] = used;
+        var count = used.TryGetValue(candidate, out var n) ? n + 1 : 1;
+        used[candidate] = count;
+        return count == 1 ? candidate : candidate + "-" + count;
+    }
+}

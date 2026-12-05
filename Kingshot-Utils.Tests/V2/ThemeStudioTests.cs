@@ -7,7 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Kingshot_Utils.Tests.V2;
 
-/// <summary>The theme studio: the sheet every v2 page carries, a form that posts to POST /theme. Read on the test-only page that uses _AppLayout.</summary>
+/// <summary>The theme studio: the sheet every v2 page carries, a form that posts to POST /theme. Read on the test-only page that uses _Layout.</summary>
 public class ThemeStudioTests
 {
     private static SiteFactory NewFactory() => new SiteFactory().ConfigureTestServices(s => s.AddShellProbes());

@@ -122,22 +122,10 @@ public class DataComponentTests
     }
 
     [Fact]
-    public async Task Sort_header_refuses_what_kc_sort_refuses()
+    public async Task Sort_header_refuses_unknown_kinds_and_directions()
     {
         await Assert.ThrowsAsync<InvalidOperationException>(() => RenderSortAsync(new KSortHeaderTagHelper { Kind = "date" }, ""));
         await Assert.ThrowsAsync<InvalidOperationException>(() => RenderSortAsync(new KSortHeaderTagHelper { First = "up" }, ""));
-    }
-
-    [Fact]
-    public async Task Kc_sort_keeps_its_exact_output_after_sharing_the_rules()
-    {
-        var output = Output("th", new TagHelperAttributeList(), "Power");
-        await new KcSortHeaderTagHelper { Kind = "num" }.ProcessAsync(Context(), output);
-        Assert.Equal(
-            "<button type=\"button\" class=\"kc-sort\"><span>Power</span><svg class=\"kc-sort-icon\" viewBox=\"0 0 10 14\" width=\"10\" height=\"14\" aria-hidden=\"true\" focusable=\"false\">"
-                + "<path class=\"kc-sort-up\" d=\"M1.5 5.5 5 2l3.5 3.5\"/><path class=\"kc-sort-down\" d=\"M1.5 8.5 5 12l3.5-3.5\"/></svg></button>",
-            Html(output.Content)
-        );
     }
 
     [Fact]

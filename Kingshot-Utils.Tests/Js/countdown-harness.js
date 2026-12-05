@@ -3,7 +3,7 @@
 const fs = require('fs'); const vm = require('vm');
 const { bundle } = require('./module-bundle');
 // argv[2] is the site's wwwroot/js folder; the modules a page with this feature loads, as the layout would.
-const src = bundle(process.argv[2], ["core.js", "features/countdown.js"]);
+const src = bundle(process.argv[2], ["k/core.js", "features/countdown.js"]);
 const none = { forEach() {} };
 const swapped = { textContent: '--:--:--', getAttribute: () => new Date(Date.now() + 3723000).toISOString(), setAttribute() {}, closest: () => null };
 let live = [];

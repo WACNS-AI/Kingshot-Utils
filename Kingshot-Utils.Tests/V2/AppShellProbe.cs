@@ -6,7 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Kingshot_Utils.Tests.V2;
 
 /// <summary>
-/// Test-only pages for the two v2 layouts (views in V2/Views, compiled into the test assembly): one on _AppLayout, and one on
+/// Test-only pages for the two v2 layouts (views in V2/Views, compiled into the test assembly): one on _Layout, and one on
 /// _AdminLayout (open to anyone, like the sign-in page that adopts it, with options for the flash, status chip and section).
 /// </summary>
 public sealed class ShellProbeController : Controller

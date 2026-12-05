@@ -5,7 +5,7 @@ using Kingshot_Utils.Features.Theming;
 namespace Kingshot_Utils.Features.Shell;
 
 /// <summary>
-/// Everything the page shell (<c>_AppLayout</c>) needs about the request, worked out once by <see cref="ShellModelFactory"/>:
+/// Everything the page shell (<c>_Layout</c>) needs about the request, worked out once by <see cref="ShellModelFactory"/>:
 /// the language, the menu (gated pages dropped), the theme and mood, the signed-in visitor and the home kingdom.
 /// </summary>
 public sealed record ShellModel(

@@ -41,22 +41,14 @@ else
         {
             var gid = h.GovernorId.ToString(inv);
             var name = (h.NickName ?? "").Trim();
-            var initial = name.Length > 0 && System.Text.Rune.TryGetRuneAt(name, 0, out var rune) ? rune.ToString().ToUpperInvariant() : "?";
             var kingdom = h.Kid is { } kid ? $"{L["Search.Kingdom"]} {kid.ToString(inv)}" : null;
-            // The row is written here, not through K/_Row, because the alliance tag needs its own ltr isolate: "[NAM]" keeps its order inside Arabic text.
+            // The line under the name is markup (not a plain string) because the alliance tag needs its own ltr isolate: "[NAM]" keeps its order inside Arabic text.
+            var metaHtml = new Microsoft.AspNetCore.Html.HtmlContentBuilder();
+            if (kingdom is not null) metaHtml.Append(kingdom).Append(" · ");
+            if (h.AllianceTag is { } tag) metaHtml.AppendHtml("<bdi dir=\"ltr\">[").Append(tag).AppendHtml("]</bdi>").Append(" · ");
+            metaHtml.Append(gid);
             <li data-search-player="@gid">
-                <a class="k-row" href="/players/@gid" data-vt="player-@gid">
-                    <span class="k-avatar k-row__avatar" aria-hidden="true" style="--k-avatar-size:44px">@initial</span>
-                    <span class="k-row__text">
-                        <span class="k-row__title" dir="auto">@h.NickName</span>
-                        <span class="k-row__meta" dir="auto">@kingdom@(kingdom is null ? "" : " · ")@if (h.AllianceTag is { } tag){<bdi dir="ltr">[@tag]</bdi><text> · </text>}@gid</span>
-                    </span>
-                    @if (h.Power is { } power)
-                    {
-                        <span class="k-row__trailing k-num" dir="ltr">@Html.CompactPlain(power)</span>
-                    }
-                    <svg class="k-row__chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6" /></svg>
-                </a>
+                <partial name="K/_Row" model='new KRowVm("/players/" + gid, new KAvatarVm(null, name, 44), h.NickName ?? "", null, h.Power is { } power ? Html.CompactPlain(power) : null, "player-" + gid, metaHtml)' />
             </li>
         }
     </ul>

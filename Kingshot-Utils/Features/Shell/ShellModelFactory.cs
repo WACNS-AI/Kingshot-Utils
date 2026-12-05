@@ -16,9 +16,8 @@ using Microsoft.AspNetCore.WebUtilities;
 namespace Kingshot_Utils.Features.Shell;
 
 /// <summary>
-/// Works out the <see cref="ShellModel"/> of a request. Deliberately a copy of the top block of the old <c>_Layout</c> (feature
-/// gates, menu, canonical address, home kingdom), plus the theme: it is deleted together with <c>_Layout</c> in Wave 4, and until
-/// then a fix to one side is a fix to both. Never throws for a failed settings, access or home lookup (the page still renders
+/// Works out the <see cref="ShellModel"/> of a request. The one place the shell's feature gates, menu, canonical address,
+/// home kingdom and theme are worked out, used by both page layouts (<c>_Layout</c> and <c>_AdminLayout</c>). Never throws for a failed settings, access or home lookup (the page still renders
 /// with fewer links); an aborted request is rethrown.
 /// </summary>
 public static class ShellModelFactory

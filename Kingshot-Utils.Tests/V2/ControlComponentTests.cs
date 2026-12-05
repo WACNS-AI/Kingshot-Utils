@@ -187,19 +187,14 @@ public class ControlComponentTests
     }
 
     [Fact]
-    public async Task A_kc_field_and_a_k_field_on_one_page_never_share_an_id()
+    public async Task Two_k_fields_with_one_name_on_one_page_never_share_an_id()
     {
         var viewContext = ViewContextWith();
         var attributes = () => new TagHelperAttributeList { { "name", "Note" } };
-        var k = await RenderFieldAsync(new KFieldTagHelper(new KeyLocalizer()) { Label = "Note" }, "input", attributes(), viewContext);
-        var items = new Dictionary<object, object>();
-        var kcControl = new TagHelperOutput("input", attributes(), (_, _) => Task.FromResult<TagHelperContent>(new DefaultTagHelperContent()));
-        new KcFieldControlTagHelper { ViewContext = viewContext }.Process(
-            new TagHelperContext("input", new TagHelperAttributeList(), new Dictionary<object, object> { [typeof(KcFieldState)] = new KcFieldState(null, null) }, "c"),
-            kcControl
-        );
-        Assert.Contains("id=\"f-Note\"", k);
-        Assert.Equal("f-Note-2", kcControl.Attributes["id"].Value);
+        var first = await RenderFieldAsync(new KFieldTagHelper(new KeyLocalizer()) { Label = "Note" }, "input", attributes(), viewContext);
+        var second = await RenderFieldAsync(new KFieldTagHelper(new KeyLocalizer()) { Label = "Note" }, "input", attributes(), viewContext);
+        Assert.Contains("id=\"f-Note\"", first);
+        Assert.Contains("id=\"f-Note-2\"", second);
     }
 
     [Fact]

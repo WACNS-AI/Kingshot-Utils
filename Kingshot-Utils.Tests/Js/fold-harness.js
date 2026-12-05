@@ -3,7 +3,7 @@
 // scrolled into view only when something opened.
 const vm = require('vm');
 const { bundle } = require('./module-bundle');
-const src = bundle(process.argv[2], ["core.js"]);
+const src = bundle(process.argv[2], ["k/core.js"]);
 
 function load(hash) {
   const listeners = {};
