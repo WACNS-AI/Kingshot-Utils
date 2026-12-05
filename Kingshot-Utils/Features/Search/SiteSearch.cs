@@ -11,15 +11,27 @@ using Microsoft.Extensions.Localization;
 namespace Kingshot_Utils.Features.Search;
 
 /// <summary>One result: its title, an optional line under it (kingdom, tag, power) and where it goes.</summary>
-public sealed record SpotlightHit(string Title, string? Meta, string Href);
+public sealed record SpotlightHit(string Title, string? Meta, string Href, string? Tag = null);
 
 /// <summary>One group of results. <paramref name="Kind"/> is players, alliances, kingdoms or pages; <paramref name="MoreHref"/> opens all results of the group.</summary>
 public sealed record SpotlightGroup(string Kind, IReadOnlyList<SpotlightHit> Hits, string? MoreHref);
 
 /// <summary>What the spotlight and the search page show for one query. A too-short query has no groups.</summary>
-public sealed record SpotlightVm(string Query, bool TooShort, IReadOnlyList<SpotlightGroup> Groups)
+public sealed record SpotlightVm(string Query, bool TooShort, IReadOnlyList<SpotlightGroup> Groups, int MinChars = 0)
 {
     public int Count => Groups.Sum(g => g.Hits.Count);
+}
+
+/// <summary>Markup for a search line: the text encoded, with each [TAG] set in its own left-to-right isolate so the brackets do not mirror in right-to-left text.</summary>
+public static class SpotlightText
+{
+    private static readonly System.Text.RegularExpressions.Regex Tag = new(@"\[[^\]]*\]", System.Text.RegularExpressions.RegexOptions.Compiled, TimeSpan.FromMilliseconds(100));
+
+    public static Microsoft.AspNetCore.Html.IHtmlContent Isolate(string? text) =>
+        new Microsoft.AspNetCore.Html.HtmlString(Tag.Replace(System.Net.WebUtility.HtmlEncode(text ?? ""), m => "<bdi dir=\"ltr\">" + m.Value + "</bdi>"));
+
+    /// <summary>"[TAG]" in its own isolate, for a title that carries an alliance tag.</summary>
+    public static Microsoft.AspNetCore.Html.IHtmlContent TagOf(string tag) => Isolate("[" + tag + "]");
 }
 
 /// <summary>
@@ -33,6 +45,7 @@ public sealed class SiteSearch(
     IAccessService access,
     CurrentVisitor visitor,
     IServiceProvider services,
+    BrowseOtherGate browse,
     ILogger<SiteSearch> log,
     IStringLocalizer<SharedResource> L
 )
@@ -75,15 +88,19 @@ public sealed class SiteSearch(
     {
         var text = SearchSuggestVm.Clean(q);
         var min = (await SettingsAsync(ct)).SearchMinChars;
-        if (text.Length == 0 || text.Length < min)
-            return new SpotlightVm(text, true, []);
+        var inv = CultureInfo.InvariantCulture;
+        // Digits only is a kingdom number: tested before the length check, so kingdoms 1-9 are found whatever the minimum is.
+        var kingdom = 0;
+        var isKingdom = text.Length > 0 && text.All(char.IsAsciiDigit) && int.TryParse(text, NumberStyles.None, inv, out kingdom) && kingdom > 0;
+        if (text.Length == 0 || (text.Length < min && !isKingdom))
+            return new SpotlightVm(text, true, [], min);
+        var tooShortForNames = text.Length < min;
 
         var hidden = await ShellModelFactory.HiddenSectionsAsync(services, log, ct);
-        var inv = CultureInfo.InvariantCulture;
         var groups = new List<SpotlightGroup>();
         var more = Uri.EscapeDataString(text);
 
-        if (await MayAsync("player.lookup", ct))
+        if (!tooShortForNames && await MayAsync("player.lookup", ct))
         {
             var hits = new List<SpotlightHit>();
             // A governor id is an exact address: offered first, whether or not the player is stored yet.
@@ -99,25 +116,28 @@ public sealed class SiteSearch(
             Add(groups, new SpotlightGroup(Players, Take(hits, perGroup), "/players/search?q=" + more));
         }
 
-        if (await MayAsync("alliance.lookup", ct))
+        if (!tooShortForNames && await MayAsync("alliance.lookup", ct))
         {
             var hits = (await index.SearchAlliancesAsync(text, perGroup, ct))
                 .Select(a => new SpotlightHit(
-                    "[" + a.Tag + "] " + a.Name,
+                    a.Name,
                     Meta(a.Kid, null, a.Power),
-                    "/alliances/" + a.Kid.ToString(inv) + "/" + Uri.EscapeDataString(a.Tag)
+                    "/alliances/" + a.Kid.ToString(inv) + "/" + Uri.EscapeDataString(a.Tag),
+                    a.Tag
                 ))
                 .ToList();
             Add(groups, new SpotlightGroup(Alliances, Take(hits, perGroup), "/alliances/search?q=" + more));
         }
 
-        if (text.All(char.IsAsciiDigit) && int.TryParse(text, NumberStyles.None, inv, out var kid) && kid > 0)
+        // A kingdom the visitor may not open (kingdom.browse-other) is left out: its link would lead to a gate page.
+        if (isKingdom && await browse.BlockedAsync(kingdom, ct) is null)
         {
-            var number = kid.ToString(inv);
+            var number = kingdom.ToString(inv);
             Add(groups, new SpotlightGroup(Kingdoms, [new SpotlightHit(string.Format(CultureInfo.CurrentCulture, L["Search.Suggest.Kingdom"].Value, number), null, "/kingdoms/" + number)], null));
         }
 
         var pages = new List<SpotlightHit>();
+        if (!tooShortForNames)
         foreach (var tab in SiteNavigation.Build(hidden, visitor.IsOwner))
         foreach (var link in tab.Links)
         {

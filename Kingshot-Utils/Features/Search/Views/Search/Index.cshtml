@@ -8,7 +8,21 @@
     var header = new KPageHeaderVm(L["Search.Spot.Page.Title"].Value, L["Search.Spot.Page.Lead"].Value);
     var empty = new KEmptyVm(string.Format(CultureInfo.CurrentCulture, L["Search.Suggest.None"].Value, Model.Query), L["Search.StoredOnly"].Value, null, null);
     KRowVm RowOf(string kind, SpotlightHit hit) =>
-        new(Url.Content("~" + hit.Href), kind == SiteSearch.Pages ? null : new KAvatarVm(null, hit.Title, 40), hit.Title, hit.Meta, null, null);
+        new(Url.Content("~" + hit.Href), kind == SiteSearch.Pages ? null : new KAvatarVm(null, hit.Title, 40), hit.Title, hit.Meta, null, null, MetaOf(hit));
+    // The line under the title: an alliance's [TAG] first, then the facts, with every [TAG] isolated for right-to-left text.
+    Microsoft.AspNetCore.Html.IHtmlContent? MetaOf(SpotlightHit hit)
+    {
+        if (hit.Tag is null && string.IsNullOrWhiteSpace(hit.Meta))
+            return null;
+        var b = new Microsoft.AspNetCore.Html.HtmlContentBuilder();
+        if (hit.Tag is { } tag)
+            b.AppendHtml(SpotlightText.TagOf(tag));
+        if (hit.Tag is not null && !string.IsNullOrWhiteSpace(hit.Meta))
+            b.Append(" · ");
+        if (!string.IsNullOrWhiteSpace(hit.Meta))
+            b.AppendHtml(SpotlightText.Isolate(hit.Meta));
+        return b;
+    }
     string Heading(string kind) => kind switch
     {
         SiteSearch.Players => L["Nav.Players"].Value,
@@ -33,7 +47,7 @@
 <div class="k-search-results" data-search-results>
     @if (Model.TooShort)
     {
-        <p class="k-search-hint">@L[Model.Query.Length == 0 ? "Search.Spot.Hint" : "Search.Spot.TooShort"]</p>
+        <p class="k-search-hint">@(Model.Query.Length == 0 ? L["Search.Spot.Hint"].Value : string.Format(CultureInfo.CurrentCulture, L["Search.Spot.TooShort"].Value, Model.MinChars))</p>
     }
     else if (Model.Count == 0)
     {

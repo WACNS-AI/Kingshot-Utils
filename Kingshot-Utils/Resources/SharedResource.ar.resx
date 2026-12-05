@@ -2288,8 +2288,12 @@
   <data name="Search.Spot.Placeholder" xml:space="preserve"><value>ابحث عن لاعب أو تحالف أو مملكة أو صفحة</value></data>
   <data name="Search.Spot.Close" xml:space="preserve"><value>إغلاق البحث</value></data>
   <data name="Search.Spot.Hint" xml:space="preserve"><value>ابحث عن اللاعبين والتحالفات والممالك والصفحات. اضغط / لفتح البحث من أي صفحة.</value></data>
-  <data name="Search.Spot.TooShort" xml:space="preserve"><value>تابع الكتابة: الاسم يحتاج إلى حرفين إضافيين على الأقل.</value></data>
-  <data name="Search.Spot.Count" xml:space="preserve"><value>{0} نتيجة</value></data>
+  <data name="Search.Spot.TooShort" xml:space="preserve"><value>تابع الكتابة: البحث يحتاج إلى {0} من الأحرف على الأقل.</value></data>
+  <data name="Search.Spot.Count.One" xml:space="preserve"><value>نتيجة واحدة</value></data>
+  <data name="Search.Spot.Count.Two" xml:space="preserve"><value>نتيجتان</value></data>
+  <data name="Search.Spot.Count.Few" xml:space="preserve"><value>{0} نتائج</value></data>
+  <data name="Search.Spot.Count.Many" xml:space="preserve"><value>{0} نتيجة</value></data>
+  <data name="Search.Spot.Count.Other" xml:space="preserve"><value>{0} نتيجة</value></data>
   <data name="Search.Spot.Results" xml:space="preserve"><value>نتائج البحث</value></data>
   <data name="Search.Spot.Pages" xml:space="preserve"><value>الصفحات</value></data>
   <data name="Search.Spot.Keys" xml:space="preserve"><value>الأسهم للتنقل، Enter للفتح، Escape للإغلاق</value></data>

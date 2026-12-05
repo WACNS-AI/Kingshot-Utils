@@ -2288,8 +2288,12 @@
   <data name="Search.Spot.Placeholder" xml:space="preserve"><value>Search players, alliances, kingdoms, pages</value></data>
   <data name="Search.Spot.Close" xml:space="preserve"><value>Close search</value></data>
   <data name="Search.Spot.Hint" xml:space="preserve"><value>Search players, alliances, kingdoms and pages. Press / to open search from any page.</value></data>
-  <data name="Search.Spot.TooShort" xml:space="preserve"><value>Keep typing: a name needs a couple more letters.</value></data>
-  <data name="Search.Spot.Count" xml:space="preserve"><value>{0} results</value></data>
+  <data name="Search.Spot.TooShort" xml:space="preserve"><value>Keep typing: a search needs at least {0} characters.</value></data>
+  <data name="Search.Spot.Count.One" xml:space="preserve"><value>1 result</value></data>
+  <data name="Search.Spot.Count.Two" xml:space="preserve"><value>{0} results</value></data>
+  <data name="Search.Spot.Count.Few" xml:space="preserve"><value>{0} results</value></data>
+  <data name="Search.Spot.Count.Many" xml:space="preserve"><value>{0} results</value></data>
+  <data name="Search.Spot.Count.Other" xml:space="preserve"><value>{0} results</value></data>
   <data name="Search.Spot.Results" xml:space="preserve"><value>Search results</value></data>
   <data name="Search.Spot.Pages" xml:space="preserve"><value>Pages</value></data>
   <data name="Search.Spot.Keys" xml:space="preserve"><value>Arrow keys to move, Enter to open, Escape to close</value></data>
