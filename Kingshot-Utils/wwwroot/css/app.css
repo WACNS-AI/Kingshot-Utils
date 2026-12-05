@@ -5345,6 +5345,13 @@
     font-size: var(--k-text-sm);
   }
 
+  .k-home-stat-link {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+    min-block-size: 44px;
+  }
+
   .k-home-note a {
     color: inherit;
   }
@@ -5873,29 +5880,6 @@
     background: linear-gradient(90deg, var(--k-accent), var(--k-accent-2));
   }
 
-  /* --- Compact calendar (the "not set up" page) --- */
-  .k-home-calendar-reset {
-    display: grid;
-    gap: var(--k-space-2);
-  }
-
-  .k-home-calendar {
-    display: grid;
-    margin: 0 calc(var(--k-space-4) * -1);
-  }
-
-  .k-home-calendar-row {
-    flex-wrap: wrap;
-  }
-
-  .k-home-calendar-row .k-cd__tile {
-    padding-block: var(--k-space-1);
-  }
-
-  .k-home-calendar-row .k-cd__unit {
-    display: none;
-  }
-
   /* --- Chronicle strip --- */
   .k-chronicle {
     display: grid;
@@ -6211,6 +6195,7 @@
 @layer k-pages {
   .k-scout {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--k-space-4);
     margin-block-start: var(--k-space-5);
   }

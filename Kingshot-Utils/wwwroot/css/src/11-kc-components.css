@@ -50,11 +50,6 @@
   z-index: var(--ks-z-raised);
 }
 
-.kc-hero > .kc-ember-field {
-  position: absolute;
-  z-index: var(--ks-z-base);
-}
-
 .kc-section-title {
   margin: 22px 2px 10px;
   font-family: var(--ks-font-display);
@@ -198,11 +193,6 @@ summary.kc-btn::-webkit-details-marker {
   transform: none;
 }
 
-.kc-btn:disabled > .kc-glint,
-.kc-btn[aria-disabled="true"] > .kc-glint {
-  display: none;
-}
-
 /* Countdowns: a <time data-countdown> inside .kc-count-value ticks once a second */
 .kc-count {
   display: grid;
@@ -298,14 +288,6 @@ summary.kc-btn::-webkit-details-marker {
 
 .kc-feed-icon--ember {
   --kc-tone: var(--ks-ember);
-}
-
-.kc-feed-icon--win {
-  --kc-tone: var(--ks-win);
-}
-
-.kc-feed-icon--enemy {
-  --kc-tone: var(--ks-enemy-text);
 }
 
 .kc-feed-icon--info {
@@ -477,18 +459,6 @@ summary.kc-btn::-webkit-details-marker {
   }
 }
 
-@keyframes kc-slide {
-  from {
-    opacity: 0.35;
-    transform: translateX(var(--kc-slide-x, -14px));
-  }
-
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 /* The band is 30% of the hero wide and starts and ends fully outside it, so the sweep crosses the whole hero. */
 @keyframes kc-sheen {
   0% {
@@ -520,59 +490,9 @@ summary.kc-btn::-webkit-details-marker {
   }
 }
 
-@keyframes kc-bob {
-  0%,
-  100% {
-    transform: translateY(0) rotate(0);
-  }
-
-  50% {
-    transform: translateY(-4px) rotate(-3deg);
-  }
-}
-
-/* Moves by transform only (no layout per frame). The band starts at -50% of the button and ends at 130%, which is
-   600% of its own 30% width. skewX stays in the keyframes because they replace the element's transform. */
-@keyframes kc-glint {
-  0% {
-    transform: translateX(0) skewX(-20deg);
-  }
-
-  55%,
-  100% {
-    transform: translateX(calc(var(--kc-glint-dir, 1) * 600%)) skewX(-20deg);
-  }
-}
-
-@keyframes kc-ember {
-  0% {
-    transform: translateY(0);
-    opacity: 0;
-  }
-
-  20% {
-    opacity: 0.9;
-  }
-
-  100% {
-    transform: translateY(-140px);
-    opacity: 0;
-  }
-}
-
 .kc-rise {
   animation: kc-rise 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   animation-delay: var(--kc-delay, 0ms);
-}
-
-.kc-slide {
-  --kc-slide-x: -14px;
-  animation: kc-slide 0.4s ease-out backwards;
-  animation-delay: var(--kc-delay, 0ms);
-}
-
-[dir="rtl"] .kc-slide {
-  --kc-slide-x: 14px;
 }
 
 .kc-sheen {
@@ -584,41 +504,4 @@ summary.kc-btn::-webkit-details-marker {
   --kc-sheen-dir: -1;
 }
 
-.kc-bob {
-  animation: kc-bob 2.4s ease-in-out infinite;
-}
-
-/* The glint sweeps across a .kc-btn, which clips it */
-.kc-glint {
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: -50%;
-  width: 30%;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ks-text) 60%, transparent), transparent);
-  transform: skewX(-20deg);
-  pointer-events: none;
-  animation: kc-glint 3.2s ease-in-out infinite;
-}
-
-[dir="rtl"] .kc-glint {
-  --kc-glint-dir: -1;
-}
-
-/* Decorative embers drift up inside .kc-ember-field, a positioned parent that ignores the pointer */
-.kc-ember-field {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.kc-ember {
-  position: absolute;
-  inline-size: 3px;
-  block-size: 3px;
-  border-radius: 50%;
-  background: var(--ks-ember);
-  opacity: 0; /* the animation raises it, so with animation off the dots vanish */
-  animation: kc-ember 5s linear infinite;
-}
 }

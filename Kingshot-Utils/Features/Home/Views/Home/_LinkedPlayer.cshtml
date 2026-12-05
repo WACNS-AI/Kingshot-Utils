@@ -61,8 +61,9 @@
             @if (giftsVisible && you.GiftCodesToRedeem is { } gifts)
             {
                 <div data-stat="you-gift-codes" data-count="@gifts.ToString(CultureInfo.InvariantCulture)">
-                    <partial name="K/_Stat" model='new KStatVm(L["Home.You.GiftCodes"].Value, gifts.ToString(CultureInfo.CurrentCulture), null, 0, null)' />
-                    <p class="k-home-note"><a href="/gift-codes/me?id=@you.GovernorId">@L["Home.You.GiftCodes"]</a></p>
+                    <a class="k-home-stat-link" href="/gift-codes/me?id=@you.GovernorId" aria-label="@L["Home.You.GiftCodes"]: @gifts.ToString(CultureInfo.CurrentCulture)">
+                        <partial name="K/_Stat" model='new KStatVm(L["Home.You.GiftCodes"].Value, gifts.ToString(CultureInfo.CurrentCulture), null, 0, null)' />
+                    </a>
                 </div>
             }
         </div>

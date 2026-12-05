@@ -251,7 +251,7 @@ public class SiteCssTests
     {
         var css = SiteCss;
         var keyframes = Regex.Matches(css, @"@keyframes (kc-[\w-]+)").Select(m => m.Groups[1].Value).ToList();
-        Assert.Equal(9, keyframes.Count); // kc-shimmer (the skeleton) is the ninth
+        Assert.Equal(5, keyframes.Count);
 
         foreach (var name in keyframes)
             Assert.Matches($@"animation(-name)?:[^;}}]*\b{name}\b", css);
@@ -265,7 +265,6 @@ public class SiteCssTests
 
     [Theory]
     [InlineData("kc-rise")]
-    [InlineData("kc-slide")]
     public void Entrance_keyframes_never_start_invisible(string name)
     {
         var css = SiteCss;
@@ -277,7 +276,6 @@ public class SiteCssTests
 
     [Theory]
     [InlineData("kc-rise")]
-    [InlineData("kc-slide")]
     public void Entrances_last_at_most_400_milliseconds(string name)
     {
         var match = Regex.Match(SiteCss, $@"animation:\s*{name}\s+([\d.]+)(ms|s)\b");
@@ -296,12 +294,6 @@ public class SiteCssTests
     }
 
     [Fact]
-    public void Slide_entrance_mirrors_under_rtl()
-    {
-        Assert.Matches(@"\[dir=""?rtl""?\]\s+\.kc-slide\s*\{[^}]*--kc-slide-x", SiteCss);
-    }
-
-    [Fact]
     public void Sheen_mirrors_under_rtl()
     {
         Assert.Matches(@"\[dir=""?rtl""?\]\s+\.kc-hero\s*\{[^}]*--kc-sheen-dir:\s*-1\s*;", SiteCss);
@@ -316,15 +308,6 @@ public class SiteCssTests
         Assert.Matches(@"opacity:\s*0\s*;", last);
     }
 
-    [Fact]
-    public void Glint_moves_by_transform_not_by_layout_properties()
-    {
-        var body = Regex.Match(SiteCss, @"@keyframes kc-glint\s*\{(.*?)\n\}", RegexOptions.Singleline).Groups[1].Value;
-        Assert.NotEmpty(body);
-        Assert.DoesNotContain("inset-inline-start", body);
-        Assert.Contains("transform", body);
-    }
-
     private static string BatchBlock => Source("20-kc-lists.css");
 
     /// <summary>
@@ -336,7 +319,7 @@ public class SiteCssTests
     {
         string[] areas =
         [
-            "20-kc-kvk.css", "20-kc-lists.css", "20-kc-admin-shell.css", "20-kc-events.css", "20-kc-home.css",
+            "20-kc-kvk.css", "20-kc-lists.css", "20-kc-admin-shell.css", "20-kc-events.css",
             "20-kc-scout.css", "20-kc-account-system.css", "20-kc-job-status.css", "20-admin-community.css", "20-admin-site.css",
             "80-utilities.css",
             "90-overrides.css",
@@ -512,29 +495,11 @@ public class SiteCssTests
         Assert.DoesNotMatch(@"#[0-9A-Fa-f]{3,8}\b|\brgba?\(", Regex.Replace(block, @"var\([^)]*\)", ""));
     }
 
-    private static string Batch2Block => Source("20-kc-home.css");
-
-    /// <summary>Every Razor view in Views/Home, as one string.</summary>
-    private static string HomeViews =>
-        string.Concat(
-            Infrastructure.RepoPaths.ViewRoots()
-                .Select(r => Path.Combine(r, "Home"))
-                .Where(Directory.Exists)
-                .SelectMany(d => Directory.GetFiles(d, "*.cshtml"))
-                .Select(File.ReadAllText)
-        );
-
     /// <summary>Every Razor view, as one string.</summary>
     private static string AllViews =>
         string.Concat(Infrastructure.RepoPaths.ViewFiles().Select(File.ReadAllText));
 
     private static bool HasSelector(string css, string className) => Regex.IsMatch(css, Regex.Escape("." + className) + @"(?![\w-])");
-
-    [Fact]
-    public void Home_source_is_listed_once()
-    {
-        Assert.Equal(1, SourceOrder().Count(n => n == "20-kc-home.css"));
-    }
 
     [Fact]
     public void No_selector_for_removed_home_markup()
@@ -560,50 +525,6 @@ public class SiteCssTests
             .Where(name => !Regex.IsMatch(views, @"(?<![\w-])" + Regex.Escape(name) + @"(?![\w-])"))
             .ToList();
         Assert.Empty(unused);
-    }
-
-    [Fact]
-    public void Every_kc_class_used_in_home_views_has_a_rule()
-    {
-        var css = SiteCss;
-        var tokens = Regex.Matches(HomeViews, "class=\"([^\"]*)\"")
-            .SelectMany(m => m.Groups[1].Value.Split(' ', StringSplitOptions.RemoveEmptyEntries))
-            .Where(t => t.StartsWith("kc-", StringComparison.Ordinal) && !t.Contains('@'))
-            .Distinct()
-            .ToList();
-        Assert.NotEmpty(tokens);
-        Assert.Empty(tokens.Where(t => !HasSelector(css, t)));
-    }
-
-    [Fact]
-    public void Dynamic_home_class_variants_have_rules()
-    {
-        var css = SiteCss;
-        string[] names =
-        [
-            "kc-tile--gold", "kc-tile--ember", "kc-tile--sage", "kc-tile--crimson", "kc-tile--violet", "kc-tile--teal",
-            "kc-feed-icon--win", "kc-feed-icon--ember", "kc-feed-icon--info",
-            "kc-day--soon", "kc-day--inprogress", "kc-day--ended", "kc-day--win", "kc-day--loss", "kc-day--tie",
-        ];
-        Assert.Empty(names.Where(n => !HasSelector(css, n)));
-    }
-
-    [Fact]
-    public void Batch_2_block_uses_tokens_and_logical_properties_only()
-    {
-        var code = Regex.Replace(Batch2Block, @"/\*.*?\*/", "", RegexOptions.Singleline);
-        Assert.DoesNotMatch(@"#[0-9A-Fa-f]{3,8}\b|\brgba?\(|\bhsla?\(", Regex.Replace(code, @"var\([^)]*\)", ""));
-        Assert.DoesNotMatch(@"\b(margin|padding|border|inset)-(left|right)\b|\b(left|right)\s*:", code);
-    }
-
-    [Fact]
-    public void Home_motion_stops_under_reduced_motion()
-    {
-        // The home entrances are switched off by the site's one reduced-motion block.
-        Assert.Matches(
-            @"@media \(prefers-reduced-motion: reduce\)\s*\{[\s\S]*?#war-room,\s*#gift-card,\s*\.kc-tiles > \.kc-tile\s*\{[^}]*animation:\s*none",
-            Source("90-overrides.css")
-        );
     }
 
     private static string Batch3Block => Source("20-kc-scout.css");

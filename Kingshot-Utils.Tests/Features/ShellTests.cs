@@ -50,7 +50,7 @@ public class ShellTests
     public async Task Bottom_bar_has_exactly_five_tabs_in_order()
     {
         using var f = new SiteFactory();
-        var html = await Page(f.CreateClient(), "/");
+        var html = await Page(f.CreateClient(), "/bear-hunt");
 
         Assert.Equal(5, Regex.Matches(html, "class=\"tab\"").Count);
         var ids = Regex.Matches(html, "<(?:a|summary) class=\"tab\"[^>]*data-tab=\"(\\w+)\"").Select(m => m.Groups[1].Value).ToArray();
@@ -73,8 +73,10 @@ public class ShellTests
         using var f = new SiteFactory();
         var client = f.CreateClient();
 
-        Assert.Contains("aria-current=\"page\"", TabTag(await Page(client, "/"), "home"));
-        Assert.DoesNotContain("aria-current=\"page\"", TabTag(await Page(client, "/privacy"), "home"));
+        // Home is on the v2 shell (k-tab); the privacy page is still on the old one (tab).
+        var home = await Page(client, "/");
+        Assert.Matches("<a class=\"k-tab\"[^>]*data-tab=\"home\" aria-current=\"page\"", home);
+        Assert.DoesNotContain("aria-current=\"page\"", TabTag(await Page(client, "/bear-hunt"), "home"));
     }
 
     [Fact]
@@ -91,7 +93,7 @@ public class ShellTests
     public async Task Desktop_menu_has_the_same_five_tabs_with_the_others_in_popovers()
     {
         using var f = new SiteFactory();
-        var nav = TopNav(await Page(f.CreateClient(), "/"));
+        var nav = TopNav(await Page(f.CreateClient(), "/bear-hunt"));
 
         foreach (var id in TabIds)
             Assert.Contains($"data-tab=\"{id}\"", nav);
@@ -103,7 +105,7 @@ public class ShellTests
     public async Task More_sheet_lists_more_links_and_signed_out_visitors_get_no_account_link()
     {
         using var f = new SiteFactory();
-        var html = await Page(new UserSession(f).Client, "/");
+        var html = await Page(new UserSession(f).Client, "/bear-hunt");
         var sheet = TabBar(html);
 
         Assert.Contains("id=\"more-sheet\"", sheet);
@@ -118,7 +120,7 @@ public class ShellTests
         using var f = PersonalHomeTests.NewSite(new FakeMightPulseClient());
         var player = await PersonalHomeTests.PlayerAsync(f);
 
-        var html = await (await player.GetAsync("/")).Content.ReadAsStringAsync();
+        var html = await (await player.GetAsync("/bear-hunt")).Content.ReadAsStringAsync();
         var sheet = TabBar(html);
 
         // Everything the account popover holds is also in the sheet, so it works in a browser without popovers.
@@ -141,7 +143,7 @@ public class ShellTests
     public async Task Guest_more_sheet_has_no_account_menu_group()
     {
         using var f = new SiteFactory();
-        var html = await Page(f.CreateClient(), "/");
+        var html = await Page(f.CreateClient(), "/bear-hunt");
 
         Assert.DoesNotContain("data-more-account", TabBar(html));
         Assert.DoesNotContain("action=\"/signout\"", html);
@@ -153,7 +155,7 @@ public class ShellTests
         using var f = new SiteFactory();
         await f.Services.GetRequiredService<FeatureAccessStore>().SaveAsync("giftcodes.list", "off");
 
-        var html = await Page(f.CreateClient(), "/");
+        var html = await Page(f.CreateClient(), "/bear-hunt");
 
         Assert.DoesNotContain("data-nav=\"gift-codes\"", html);
     }
@@ -162,7 +164,7 @@ public class ShellTests
     public async Task Arabic_page_is_right_to_left_with_the_five_tabs()
     {
         using var f = new SiteFactory();
-        var html = await Page(f.CreateClient(), "/", arabic: true);
+        var html = await Page(f.CreateClient(), "/bear-hunt", arabic: true);
 
         Assert.Contains("dir=\"rtl\"", html);
         Assert.Equal(5, Regex.Matches(html, "class=\"tab\"").Count);
@@ -176,7 +178,7 @@ public class ShellTests
         var player = await PersonalHomeTests.PlayerAsync(f);
         await PersonalHomeTests.SaveAsync(player, "1241");
 
-        var html = await (await player.GetAsync("/")).Content.ReadAsStringAsync();
+        var html = await (await player.GetAsync("/bear-hunt")).Content.ReadAsStringAsync();
 
         Assert.Contains("class=\"kingdom-chip\"", html);
         Assert.Contains("href=\"/kingdoms/1241\"", html);
@@ -190,7 +192,7 @@ public class ShellTests
     public async Task Phone_more_sheet_reaches_every_page_of_scout_and_events()
     {
         using var f = new SiteFactory();
-        var sheet = TabBar(await Page(f.CreateClient(), "/"));
+        var sheet = TabBar(await Page(f.CreateClient(), "/bear-hunt"));
 
         foreach (var section in new[] { "players", "alliances", "kingdoms", "events", "sign-ups", "bear-hunt" })
             Assert.Contains($"data-nav=\"{section}\"", sheet);
@@ -206,7 +208,7 @@ public class ShellTests
         await access.SaveAsync("player.lookup", "off");
         await access.SaveAsync("alliance.lookup", "off");
 
-        var html = await Page(f.CreateClient(), "/");
+        var html = await Page(f.CreateClient(), "/bear-hunt");
 
         Assert.DoesNotContain("id=\"kc-more-scout\"", html);
         Assert.DoesNotContain("data-nav=\"alliances\"", TabBar(html));
@@ -217,7 +219,7 @@ public class ShellTests
     public async Task Kingdom_chip_is_absent_when_there_is_no_home()
     {
         using var f = new SiteFactory();
-        var html = await Page(f.CreateClient(), "/");
+        var html = await Page(f.CreateClient(), "/bear-hunt");
 
         Assert.DoesNotContain("class=\"kingdom-chip\"", html);
     }
@@ -226,7 +228,7 @@ public class ShellTests
     public async Task Shell_has_no_jquery_script()
     {
         using var f = new SiteFactory();
-        var html = await Page(f.CreateClient(), "/");
+        var html = await Page(f.CreateClient(), "/bear-hunt");
 
         Assert.DoesNotContain("jquery", html, StringComparison.OrdinalIgnoreCase);
     }
@@ -235,7 +237,7 @@ public class ShellTests
     public async Task Desktop_tabs_with_several_links_are_native_popovers_and_no_framework_script_loads()
     {
         using var f = new SiteFactory();
-        var html = await Page(f.CreateClient(), "/");
+        var html = await Page(f.CreateClient(), "/bear-hunt");
         var nav = TopNav(html);
 
         // Each multi-link tab is a button that opens the popover holding its links; ids pair them up.
@@ -273,7 +275,7 @@ public class ShellTests
         using var f = PersonalHomeTests.NewSite(new FakeMightPulseClient());
         var player = await PersonalHomeTests.PlayerAsync(f);
 
-        var html = await (await player.GetAsync("/")).Content.ReadAsStringAsync();
+        var html = await (await player.GetAsync("/bear-hunt")).Content.ReadAsStringAsync();
 
         Assert.Matches(
             "<button type=\"button\" class=\"acct-btn\" popovertarget=\"acct-pop\" aria-controls=\"acct-pop\" aria-label=\"Account menu: [^\"]+\">",
@@ -293,7 +295,7 @@ public class ShellTests
     public async Task The_two_main_navigations_have_distinct_labels(bool arabic, string header, string tabBar)
     {
         using var f = new SiteFactory();
-        var html = await Page(f.CreateClient(), "/", arabic);
+        var html = await Page(f.CreateClient(), "/bear-hunt", arabic);
 
         Assert.Contains($"<nav class=\"topnav\" aria-label=\"{header}\">", html);
         Assert.Contains($"<nav class=\"tabbar\" aria-label=\"{tabBar}\">", html);

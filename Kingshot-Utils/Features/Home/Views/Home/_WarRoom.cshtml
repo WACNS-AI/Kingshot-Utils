@@ -1,5 +1,6 @@
 @using System.Globalization
 @using Kingshot_Utils.Components
+@using Kingshot_Utils.Features.Events
 @using Kingshot_Utils.Features.Home
 @using Kingshot_Utils.Localization
 @using Kingshot_Utils.MightPulse
@@ -41,7 +42,7 @@
                     @if (tile.UntilUtc is { } until)
                     {
                         // The daily reset repeats every 24 hours and keeps counting; an event's start reloads the page once at zero.
-                        var countdown = tile.IsDailyReset ? new KCountdownVm(until, true, label, 86400, false) : new KCountdownVm(until, false, label);
+                        var countdown = tile.IsDailyReset ? new KCountdownVm(until, true, label, GameCalendarService.ResetPeriodSeconds, false, false) : new KCountdownVm(until, false, label);
                         <partial name="K/_Countdown" model="countdown" />
                     }
                     else if ((i == 1 || i == 2) && Model.Events is not { Model: not null })
@@ -70,7 +71,7 @@
         }
         @if (Model.CalendarVisible)
         {
-            <p class="k-home-hero-link"><k-button kind="plain" size="sm" href="/events">@L["HomeKc.CalendarLink"]</k-button></p>
+            <p class="k-home-hero-link"><k-button kind="glass" size="sm" href="/events">@L["HomeKc.CalendarLink"]</k-button></p>
         }
         <partial name="_WarRoomKvk" model="Model" />
     </k-card>

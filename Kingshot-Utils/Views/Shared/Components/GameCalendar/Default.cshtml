@@ -18,7 +18,7 @@
     Func<object?, IHtmlContent> reset =
         @<div class="k-cal__block" data-calendar-reset>
             <span class="k-cal__label">@resetLabel</span>
-            <partial name="K/_Countdown" model='new KCountdownVm(Model.NextResetUtc, false, resetLabel, 86400, false)' />
+            <partial name="K/_Countdown" model='new KCountdownVm(Model.NextResetUtc, false, resetLabel, GameCalendarService.ResetPeriodSeconds, false, false)' />
             <span class="k-cal__meta"><span dir="ltr">(@Model.NextResetUtc.ToString("HH:mm", inv) UTC)</span></span>
         </div>;
 }

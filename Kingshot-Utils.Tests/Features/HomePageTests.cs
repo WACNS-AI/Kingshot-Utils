@@ -116,7 +116,7 @@ public class HomePageTests
         Assert.True(html.IndexOf("Bear Hunt", StringComparison.Ordinal) < html.IndexOf("Arena reset", StringComparison.Ordinal));
         Assert.DoesNotContain("class=\"k-chronicle\"", html);
         // Alliance card: the 7-day growth stat is held for snapshots and says so.
-        Assert.Matches(@"data-stat=""power-gain""[\s\S]*?Not available", html);
+        Assert.Matches(@"data-stat=""power-gain""[\s\S]*?k-stat__value[^>]*><span dir=""ltr"">Not available</span>", html);
         Assert.DoesNotContain("data-problem", html);
     }
 
@@ -151,7 +151,7 @@ public class HomePageTests
 
         var (_, html) = await GetAsync(f, "/");
 
-        Assert.Matches(@"data-stat=""power-gain""[\s\S]*?Not available", html);
+        Assert.Matches(@"data-stat=""power-gain""[\s\S]*?k-stat__value[^>]*><span dir=""ltr"">Not available</span>", html);
     }
 
     [Fact]
