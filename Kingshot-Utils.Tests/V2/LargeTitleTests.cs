@@ -95,6 +95,23 @@ public class LargeTitleTests
     }
 
     [Fact]
+    public void Pill_is_hidden_unless_the_scroll_animation_reveals_it()
+    {
+        var css = Css();
+        var supports = css.IndexOf("@supports (animation-timeline: scroll())", StringComparison.Ordinal);
+        var gated = BlockFrom(css, supports);
+        // The pill's own style is opacity 0; if the scroll timeline is inactive (viewport grown for a full-page shot) it must stay hidden.
+        Assert.Matches(@"\.k-title-bar\s*\{[^}]*opacity\s*:\s*0\s*;[^}]*animation-timeline", gated);
+        // The keyframes only reveal it (a "from" with opacity 0 would show the pill whenever the animation does not run).
+        var keyframes = BlockFrom(css, css.IndexOf("@keyframes k-title-tuck-in", StringComparison.Ordinal));
+        Assert.Matches(@"to\s*\{[^}]*opacity\s*:\s*1", keyframes);
+        Assert.DoesNotContain("from", keyframes);
+        // Hidden or shown, the pill is decorative and holds nothing focusable, so it never catches taps meant for what is under it.
+        Assert.Matches(@"\.k-title-bar\s*\{[^}]*pointer-events\s*:\s*none", css);
+        Assert.DoesNotContain("pointer-events: auto", css);
+    }
+
+    [Fact]
     public void Reduced_motion_disables_tuck()
     {
         var css = Css();
