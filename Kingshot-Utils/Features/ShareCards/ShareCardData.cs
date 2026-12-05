@@ -4,7 +4,11 @@ using Kingshot_Utils.Features.SitePages;
 namespace Kingshot_Utils.Features.ShareCards;
 
 /// <summary>Everything a card draws. Nothing else reaches the image, and the cache key hashes exactly these fields.</summary>
-public sealed record ShareCardFields(string Kind, string Title, string? Tag, int? Kid, string HeadlineLabel, string HeadlineValue);
+/// <summary>
+/// <see cref="EntityId"/> is the entity's canonical identity from its stored row (governor id; kid/tag as stored), never the
+/// request's spelling, so every spelling of one entity shares one cache file and one drawing.
+/// </summary>
+public sealed record ShareCardFields(string Kind, string EntityId, string Title, string? Tag, int? Kid, string HeadlineLabel, string HeadlineValue);
 
 /// <summary>Where cards get their data: the stored copies and the search index only, never a live MightPulse call.</summary>
 public interface IShareCardSource
@@ -47,7 +51,7 @@ public sealed class SearchShareCardSource(IMySqlDb db, PlayerRemovals removals) 
         );
         if (row is null || await removals.IsRemovedAsync(row.GovernorId, row.Uid, ct))
             return null;
-        return new ShareCardFields("player", row.NickName, row.AllianceTag, row.Kid, "Power", ShareCardRenderer.Compact(row.Power));
+        return new ShareCardFields("player", row.GovernorId.ToString(System.Globalization.CultureInfo.InvariantCulture), row.NickName, row.AllianceTag, row.Kid, "Power", ShareCardRenderer.Compact(row.Power));
     }
 
     public async Task<ShareCardFields?> AllianceAsync(int kid, string tag, CancellationToken ct)
@@ -60,6 +64,6 @@ public sealed class SearchShareCardSource(IMySqlDb db, PlayerRemovals removals) 
         );
         if (row is null)
             return null;
-        return new ShareCardFields("alliance", string.IsNullOrWhiteSpace(row.Name) ? row.Tag : row.Name!, row.Tag, kid, "Power", ShareCardRenderer.Compact(row.Power));
+        return new ShareCardFields("alliance", kid.ToString(System.Globalization.CultureInfo.InvariantCulture) + "/" + row.Tag, string.IsNullOrWhiteSpace(row.Name) ? row.Tag : row.Name!, row.Tag, kid, "Power", ShareCardRenderer.Compact(row.Power));
     }
 }

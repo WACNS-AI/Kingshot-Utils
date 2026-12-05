@@ -1,6 +1,9 @@
 using System.Net;
 using System.Text.RegularExpressions;
 using Kingshot_Utils.Components;
+using Kingshot_Utils.Data;
+using Kingshot_Utils.Features.Access;
+using Kingshot_Utils.Features.SitePages;
 using Kingshot_Utils.Features.ShareCards;
 using Kingshot_Utils.Localization;
 using Kingshot_Utils.Settings;
@@ -51,7 +54,46 @@ public sealed class ShareCardTests : IDisposable
         public Task<ShareCardFields?> AllianceAsync(int kid, string tag, CancellationToken ct)
         {
             Calls++;
-            return Task.FromResult(alliance is null ? null : alliance with { Title = tag });
+            return Task.FromResult(alliance is null ? null : alliance with { Title = tag, EntityId = kid + "/" + tag });
+        }
+    }
+
+    private sealed class FailingSource : IShareCardSource
+    {
+        public Task<ShareCardFields?> PlayerAsync(string governorId, CancellationToken ct) => throw new InvalidOperationException("db down");
+
+        public Task<ShareCardFields?> AllianceAsync(int kid, string tag, CancellationToken ct) => throw new InvalidOperationException("db down");
+    }
+
+    private sealed class ThrowingGate : IShareCardGate
+    {
+        public Task<bool> AnonymousAllowedAsync(string featureKey, CancellationToken ct) => throw new InvalidOperationException("store down");
+    }
+
+    /// <summary>Wraps the real painter: counts drawings and how many run at once; can hold a drawing until released.</summary>
+    private sealed class SpyPainter(IShareCardPainter inner) : IShareCardPainter
+    {
+        private int _count;
+        private int _running;
+        public int MaxRunning;
+        public readonly ManualResetEventSlim Release = new(true);
+        public int Count => Volatile.Read(ref _count);
+
+        public byte[] Render(ShareCardFields fields)
+        {
+            Interlocked.Increment(ref _count);
+            var now = Interlocked.Increment(ref _running);
+            int seen;
+            while ((seen = Volatile.Read(ref MaxRunning)) < now && Interlocked.CompareExchange(ref MaxRunning, now, seen) != seen) { }
+            try
+            {
+                Release.Wait();
+                return inner.Render(fields);
+            }
+            finally
+            {
+                Interlocked.Decrement(ref _running);
+            }
         }
     }
 
@@ -81,13 +123,17 @@ public sealed class ShareCardTests : IDisposable
 
     private static string DefaultPng => Path.Combine(WebRoot, "img", "k", "og-default.png");
 
-    private static readonly ShareCardFields Player = new("player", "Nova", "ABC", 12, "Power", "9.1M");
-    private static readonly ShareCardFields Alliance = new("alliance", "Alliance", "ABC", 12, "Power", "120M");
+    private static readonly ShareCardFields Player = new("player", "7", "Nova", "ABC", 12, "Power", "9.1M");
+    private static readonly ShareCardFields Alliance = new("alliance", "12/ABC", "Alliance", "ABC", 12, "Power", "120M");
 
-    private ShareCardController Controller(IShareCardSource source, bool gate = true)
+    private SpyPainter? _spy;
+    private SpyPainter Spy => _spy ??= new SpyPainter(_renderer);
+
+    private ShareCardController Controller(IShareCardSource source, bool gate = true, IShareCardGate? gateOverride = null)
     {
         var settings = new SafeSiteSettings(new FakeSettings(), NullLogger<SafeSiteSettings>.Instance);
-        return new ShareCardController(source, new FakeGate(gate), _renderer, new ShareCardCache(_cacheDir, _time), settings, new FakeEnv())
+        var producer = new ShareCardProducer(Spy, new ShareCardCache(_cacheDir, _time));
+        return new ShareCardController(source, gateOverride ?? new FakeGate(gate), producer, settings, new FakeEnv())
         {
             ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() },
         };
@@ -190,14 +236,12 @@ public sealed class ShareCardTests : IDisposable
     {
         var c = Controller(new FakeSource(Player, null));
         var first = AsPng(await c.Player("7", default));
-        var file = Assert.Single(Directory.GetFiles(_cacheDir));
-        var written = File.GetLastWriteTimeUtc(file);
 
         _time.Advance(TimeSpan.FromMinutes(5));
         var second = AsPng(await c.Player("7", default));
 
         Assert.Equal(first.FileContents, second.FileContents);
-        Assert.Equal(written, File.GetLastWriteTimeUtc(file)); // not drawn and written again
+        Assert.Equal(1, Spy.Count); // drawn once
         Assert.Single(Directory.GetFiles(_cacheDir));
     }
 
@@ -206,13 +250,140 @@ public sealed class ShareCardTests : IDisposable
     {
         var c = Controller(new FakeSource(Player, null));
         await c.Player("7", default);
-        var file = Assert.Single(Directory.GetFiles(_cacheDir));
-        var written = File.GetLastWriteTimeUtc(file);
 
         _time.Advance(TimeSpan.FromHours(new SiteSettings().ShareCardMaxAgeHours + 1));
         await c.Player("7", default);
 
-        Assert.True(File.GetLastWriteTimeUtc(file) > written);
+        Assert.Equal(2, Spy.Count);
+    }
+
+    [Fact]
+    public async Task Every_spelling_of_one_entity_shares_one_file_and_one_drawing()
+    {
+        // The store answers with the row's own identity whatever spelling was asked for.
+        var c = Controller(new FakeSource(Player, null));
+        foreach (var id in new[] { "7", "007", "0007" })
+            AsPng(await c.Player(id, default));
+        Assert.Equal(1, Spy.Count);
+        Assert.Single(Directory.GetFiles(_cacheDir));
+
+        var rowAlliance = Alliance with { Title = "Alliance" };
+        var fixedSource = new SameRowSource(rowAlliance);
+        var a = Controller(fixedSource);
+        foreach (var tag in new[] { "ABC", "abc", "ábc", "AbC" })
+            AsPng(await a.Alliance(12, tag, default));
+        Assert.Equal(2, Spy.Count); // the alliance once more
+        Assert.Equal(2, Directory.GetFiles(_cacheDir).Length);
+    }
+
+    private sealed class SameRowSource(ShareCardFields alliance) : IShareCardSource
+    {
+        public Task<ShareCardFields?> PlayerAsync(string governorId, CancellationToken ct) => Task.FromResult<ShareCardFields?>(null);
+
+        public Task<ShareCardFields?> AllianceAsync(int kid, string tag, CancellationToken ct) => Task.FromResult<ShareCardFields?>(alliance);
+    }
+
+    [Fact]
+    public async Task Simultaneous_misses_for_one_card_draw_it_once()
+    {
+        var cache = new ShareCardCache(_cacheDir, _time);
+        var producer = new ShareCardProducer(Spy, cache);
+        Spy.Release.Reset();
+
+        var requests = Enumerable.Range(0, 8).Select(_ => producer.GetAsync(Player, TimeSpan.FromHours(1), 1 << 20, 2, default)).ToArray();
+        await Task.Delay(300); // all eight are waiting on the one drawing
+        Spy.Release.Set();
+        var results = await Task.WhenAll(requests);
+
+        Assert.Equal(1, Spy.Count);
+        Assert.All(results, r => Assert.Equal(results[0], r));
+    }
+
+    [Fact]
+    public async Task Drawings_at_once_follow_the_slots_setting()
+    {
+        var producer = new ShareCardProducer(Spy, new ShareCardCache(_cacheDir, _time));
+        Spy.Release.Reset();
+
+        var requests = Enumerable.Range(0, 4).Select(i => producer.GetAsync(Player with { EntityId = "p" + i, Title = "P" + i }, TimeSpan.FromHours(1), 1 << 20, 1, default)).ToArray();
+        await Task.Delay(300);
+        Spy.Release.Set();
+        await Task.WhenAll(requests);
+
+        Assert.Equal(4, Spy.Count);
+        Assert.Equal(1, Spy.MaxRunning);
+    }
+
+    [Fact]
+    public async Task A_failing_store_or_gate_gets_the_default_image_not_a_500()
+    {
+        var bad = AsPng(await Controller(new FailingSource()).Player("7", default));
+        var badGate = AsPng(await Controller(new FakeSource(Player, null), gateOverride: new ThrowingGate()).Alliance(12, "ABC", default));
+
+        Assert.Equal(File.ReadAllBytes(DefaultPng), bad.FileContents);
+        Assert.Equal(File.ReadAllBytes(DefaultPng), badGate.FileContents);
+    }
+
+    [Fact]
+    public void Eviction_sweeps_stale_tmp_files()
+    {
+        Directory.CreateDirectory(_cacheDir);
+        var stale = Path.Combine(_cacheDir, "old.tmp");
+        var fresh = Path.Combine(_cacheDir, "new.tmp");
+        File.WriteAllBytes(stale, [1]);
+        File.WriteAllBytes(fresh, [1]);
+        File.SetLastWriteTimeUtc(stale, _time.GetUtcNow().UtcDateTime - TimeSpan.FromHours(3));
+        File.SetLastWriteTimeUtc(fresh, _time.GetUtcNow().UtcDateTime);
+
+        new ShareCardCache(_cacheDir, _time).Put("k", new byte[10], 1000);
+
+        Assert.False(File.Exists(stale));
+        Assert.True(File.Exists(fresh)); // a write in progress is left alone
+    }
+
+    [Fact]
+    public async Task The_anonymous_gate_follows_the_features_audience()
+    {
+        using var f = new SiteFactory();
+        var store = f.Services.GetRequiredService<FeatureAccessStore>();
+        var gate = new AnonymousShareCardGate(store);
+
+        await store.SaveAsync("player.lookup", Audiences.Everyone);
+        Assert.True(await gate.AnonymousAllowedAsync("player.lookup", default));
+        foreach (var audience in new[] { Audiences.SignedIn, Audiences.Owner, Audiences.Off })
+        {
+            await store.SaveAsync("player.lookup", audience);
+            Assert.False(await gate.AnonymousAllowedAsync("player.lookup", default), audience);
+        }
+
+        Assert.False(await gate.AnonymousAllowedAsync("no.such.feature", default));
+    }
+
+    [Fact]
+    public async Task The_search_source_finds_unknown_and_removed_and_odd_ids()
+    {
+        using var f = new SiteFactory();
+        var db = f.Services.GetRequiredService<IMySqlDb>();
+        await db.ExecuteAsync("INSERT INTO search_players (governor_id, uid, nick_name, kid, alliance_tag, power, updated_utc) VALUES (7, 70, 'Nova', 12, 'ABC', 123400000, UTC_TIMESTAMP()), (8, 80, 'Gone', 12, 'ABC', 5, UTC_TIMESTAMP())");
+        await db.ExecuteAsync("INSERT INTO search_alliances (kid, tag, aid, name, power, member_count, updated_utc) VALUES (12, 'ABC', 1, 'Alpha', 900000, 30, UTC_TIMESTAMP())");
+        await db.ExecuteAsync("INSERT INTO player_removals (governor_id, uid, removed_utc) VALUES ('8', '80', UTC_TIMESTAMP())");
+        var source = new SearchShareCardSource(db, f.Services.GetRequiredService<PlayerRemovals>());
+
+        var player = await source.PlayerAsync("007", default); // leading zeros: the same player
+        Assert.NotNull(player);
+        Assert.Equal("7", player!.EntityId);
+        Assert.Equal(("Nova", "ABC", 12, "123.4M"), (player.Title, player.Tag, player.Kid, player.HeadlineValue));
+        Assert.Null(await source.PlayerAsync("8", default)); // on the removal list
+        Assert.Null(await source.PlayerAsync("999", default)); // unknown
+        foreach (var odd in new[] { "", "abc", "-1", "7; DROP TABLE x", "99999999999999999999", "٧" })
+            Assert.Null(await source.PlayerAsync(odd, default));
+
+        var alliance = await source.AllianceAsync(12, "abc", default); // another spelling of the tag
+        Assert.NotNull(alliance);
+        Assert.Equal(("12/ABC", "Alpha"), (alliance!.EntityId, alliance.Title));
+        Assert.Null(await source.AllianceAsync(12, "NOPE", default));
+        Assert.Null(await source.AllianceAsync(13, "ABC", default));
+        Assert.Null(await source.AllianceAsync(12, "%", default));
     }
 
     [Fact]
@@ -236,7 +407,7 @@ public sealed class ShareCardTests : IDisposable
     public void Never_calls_mightpulse()
     {
         // Cards read stored copies and the search index only: nothing they are built from can reach MightPulse.
-        foreach (var type in new[] { typeof(ShareCardController), typeof(SearchShareCardSource), typeof(AnonymousShareCardGate), typeof(ShareCardRenderer), typeof(ShareCardCache) })
+        foreach (var type in new[] { typeof(ShareCardController), typeof(ShareCardProducer), typeof(SearchShareCardSource), typeof(AnonymousShareCardGate), typeof(ShareCardRenderer), typeof(ShareCardCache) })
         {
             foreach (var p in type.GetConstructors().SelectMany(c => c.GetParameters()))
                 Assert.False(p.ParameterType.Namespace?.StartsWith("Kingshot_Utils.MightPulse", StringComparison.Ordinal) == true, $"{type.Name} takes {p.ParameterType.Name}");

@@ -147,7 +147,7 @@
     block-size: 6rem;
     padding: var(--k-space-1);
     border-radius: var(--k-radius-sm);
-    background: white;
+    background: var(--k-qr-bg);
     overflow: hidden;
   }
 

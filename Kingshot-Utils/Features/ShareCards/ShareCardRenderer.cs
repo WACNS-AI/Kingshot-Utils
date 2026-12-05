@@ -10,7 +10,7 @@ namespace Kingshot_Utils.Features.ShareCards;
 /// the crest, the name, a tag chip, the kingdom and one headline number. Arabic names are shaped by HarfBuzz with Noto Sans
 /// Arabic; a character neither bundled font has is dropped rather than drawn as an empty box.
 /// </summary>
-public sealed class ShareCardRenderer : IDisposable
+public sealed class ShareCardRenderer : IShareCardPainter, IDisposable
 {
     public const int Width = 1200;
     public const int Height = 630;

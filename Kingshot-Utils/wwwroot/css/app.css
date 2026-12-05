@@ -79,6 +79,9 @@
     --k-focus-width: 3px;
     --k-blur: 24px;
 
+    /* The QR tile stays light in every theme: scanners need dark modules on a light ground. */
+    --k-qr-bg: #ffffff;
+
     --k-dur-fast: 120ms;
     --k-dur-base: 220ms;
     --k-dur-slow: 480ms;
@@ -2821,7 +2824,7 @@
     block-size: 6rem;
     padding: var(--k-space-1);
     border-radius: var(--k-radius-sm);
-    background: white;
+    background: var(--k-qr-bg);
     overflow: hidden;
   }
 

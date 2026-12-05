@@ -63,10 +63,12 @@ public class V2SettingsTests
         Assert.Equal(60, s.MoodCacheSeconds);
         Assert.Equal(64, s.ShareCardCacheMb);
         Assert.Equal(24, s.ShareCardMaxAgeHours);
+        Assert.Equal(2, s.ShareCardRenderSlots);
         Assert.Equal((1, 168), (SiteSettings.MinGiftMoodHours, SiteSettings.MaxGiftMoodHours));
         Assert.Equal((10, 3600), (SiteSettings.MinMoodCacheSeconds, SiteSettings.MaxMoodCacheSeconds));
         Assert.Equal((8, 1024), (SiteSettings.MinShareCardCacheMb, SiteSettings.MaxShareCardCacheMb));
         Assert.Equal((1, 720), (SiteSettings.MinShareCardMaxAgeHours, SiteSettings.MaxShareCardMaxAgeHours));
+        Assert.Equal((1, 8), (SiteSettings.MinShareCardRenderSlots, SiteSettings.MaxShareCardRenderSlots));
     }
 
     [Fact]
@@ -165,6 +167,8 @@ public class V2SettingsTests
     [InlineData("ShareCardCacheMb", "1025", "ShareCardCacheMbRange")]
     [InlineData("ShareCardMaxAgeHours", "0", "ShareCardMaxAgeHoursRange")]
     [InlineData("ShareCardMaxAgeHours", "721", "ShareCardMaxAgeHoursRange")]
+    [InlineData("ShareCardRenderSlots", "0", "ShareCardRenderSlotsRange")]
+    [InlineData("ShareCardRenderSlots", "9", "ShareCardRenderSlotsRange")]
     public async Task Out_of_range_values_are_refused(string field, string value, string code)
     {
         using var f = Factory();

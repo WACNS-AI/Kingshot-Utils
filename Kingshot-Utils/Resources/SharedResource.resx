@@ -2834,12 +2834,15 @@
   <data name="Admin.Settings.ShareCardCacheMbHelp" xml:space="preserve"><value>How much disk the rendered share cards may use. 8 to 1024.</value></data>
   <data name="Admin.Settings.ShareCardMaxAgeHours" xml:space="preserve"><value>Keep share cards for (hours)</value></data>
   <data name="Admin.Settings.ShareCardMaxAgeHoursHelp" xml:space="preserve"><value>A rendered share card is drawn again after this many hours. 1 to 720.</value></data>
+  <data name="Admin.Settings.ShareCardRenderSlots" xml:space="preserve"><value>Share cards drawn at once</value></data>
+  <data name="Admin.Settings.ShareCardRenderSlotsHelp" xml:space="preserve"><value>How many share card images the server draws at the same time; other visitors wait for a free slot. 1 to 8.</value></data>
   <data name="Admin.Error.EnabledThemesNone" xml:space="preserve"><value>Tick at least one theme.</value></data>
   <data name="Admin.Error.DefaultThemeNotEnabled" xml:space="preserve"><value>The default theme must be Automatic or one of the ticked themes.</value></data>
   <data name="Admin.Error.GiftMoodHoursRange" xml:space="preserve"><value>The fresh gift code window must be a whole number of hours from 1 to 168.</value></data>
   <data name="Admin.Error.MoodCacheSecondsRange" xml:space="preserve"><value>The mood line cache time must be a whole number of seconds from 10 to 3600.</value></data>
   <data name="Admin.Error.ShareCardCacheMbRange" xml:space="preserve"><value>The share card cache size must be a whole number of megabytes from 8 to 1024.</value></data>
   <data name="Admin.Error.ShareCardMaxAgeHoursRange" xml:space="preserve"><value>The share card keep time must be a whole number of hours from 1 to 720.</value></data>
+  <data name="Admin.Error.ShareCardRenderSlotsRange" xml:space="preserve"><value>The share card slots must be a whole number from 1 to 8.</value></data>
   <data name="Admin.Error.ClaimResultShownMinutesRange" xml:space="preserve"><value>The minutes to show a finished claim must be a whole number from 1 to 120.</value></data>
   <data name="Kc.Field.Required" xml:space="preserve"><value>Required</value></data>
   <data name="K.Field.Required" xml:space="preserve"><value>Required</value></data>

@@ -121,6 +121,7 @@ public class SiteSecurityFormsTests
         "MoodCacheSeconds",
         "ShareCardCacheMb",
         "ShareCardMaxAgeHours",
+        "ShareCardRenderSlots",
     ];
 
     [Fact]

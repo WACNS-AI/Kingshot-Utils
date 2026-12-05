@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Kingshot_Utils.Localization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -6,67 +7,54 @@ namespace Kingshot_Utils.Features.ShareCards;
 
 /// <summary>
 /// The 1200x630 link-preview images of a player and of an alliance. Data comes from the stored copies and the search index
-/// only. An unknown or removed entity, a feature an anonymous visitor may not open, or a bad id gets the site's default
-/// image (still a 200), so a link preview never breaks and a card never shows what its page would hide.
+/// only. An unknown or removed entity, a feature an anonymous visitor may not open, a bad id, or a failing store gets the
+/// site's default image (still a 200), so a link preview never breaks and a card never shows what its page would hide.
 /// </summary>
 [AllowAnonymous]
 public sealed class ShareCardController(
     IShareCardSource source,
     IShareCardGate gate,
-    ShareCardRenderer renderer,
-    ShareCardCache cache,
+    ShareCardProducer producer,
     SafeSiteSettings settings,
-    IWebHostEnvironment env
+    IWebHostEnvironment env,
+    ILogger<ShareCardController>? logger = null
 ) : Controller
 {
     private const string CacheControl = "public, max-age=3600";
-    private static readonly SemaphoreSlim RenderSlots = new(2, 2);
+    private static readonly ConcurrentDictionary<string, byte[]> DefaultImages = new(StringComparer.Ordinal);
 
     [HttpGet("/og/player/{id}.png")]
-    public async Task<IActionResult> Player(string id, CancellationToken ct)
-    {
-        if (!await gate.AnonymousAllowedAsync("player.lookup", ct))
-            return Default();
-        return await CardAsync("player", id, await source.PlayerAsync(id, ct), ct);
-    }
+    public Task<IActionResult> Player(string id, CancellationToken ct) =>
+        SafeAsync("player.lookup", () => source.PlayerAsync(id, ct), ct);
 
     [HttpGet("/og/alliance/{kid:int}/{tag}.png")]
-    public async Task<IActionResult> Alliance(int kid, string tag, CancellationToken ct)
-    {
-        if (!await gate.AnonymousAllowedAsync("alliance.lookup", ct))
-            return Default();
-        return await CardAsync("alliance", $"{kid}/{tag}", await source.AllianceAsync(kid, tag, ct), ct);
-    }
+    public Task<IActionResult> Alliance(int kid, string tag, CancellationToken ct) =>
+        SafeAsync("alliance.lookup", () => source.AllianceAsync(kid, tag, ct), ct);
 
-    private async Task<IActionResult> CardAsync(string kind, string id, ShareCardFields? fields, CancellationToken ct)
+    private async Task<IActionResult> SafeAsync(string feature, Func<Task<ShareCardFields?>> find, CancellationToken ct)
     {
-        if (fields is null)
-            return Default();
-        var s = await settings.GetAsync(ct);
-        var key = ShareCardCache.Key(kind, id, fields);
-        var png = cache.TryGet(key, TimeSpan.FromHours(s.ShareCardMaxAgeHours));
-        if (png is null)
+        try
         {
-            await RenderSlots.WaitAsync(ct);
-            try
-            {
-                png = renderer.Render(fields);
-            }
-            finally
-            {
-                RenderSlots.Release();
-            }
-
-            cache.Put(key, png, s.ShareCardCacheMb * 1024L * 1024L);
+            if (!await gate.AnonymousAllowedAsync(feature, ct))
+                return Default();
+            if (await find() is not { } fields)
+                return Default();
+            var s = await settings.GetAsync(ct);
+            var png = await producer.GetAsync(fields, TimeSpan.FromHours(s.ShareCardMaxAgeHours), s.ShareCardCacheMb * 1024L * 1024L, s.ShareCardRenderSlots, ct);
+            return Png(png);
         }
-
-        return Png(png);
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            // A link preview must not turn into a 500 because the store or the gate had a bad moment.
+            logger?.LogWarning(ex, "Share card for {Feature} failed; serving the default image", feature);
+            return Default();
+        }
     }
 
     private IActionResult Default()
     {
         var path = Path.Combine(env.WebRootPath ?? Path.Combine(env.ContentRootPath, "wwwroot"), "img", "k", "og-default.png");
-        return Png(System.IO.File.ReadAllBytes(path));
+        return Png(DefaultImages.GetOrAdd(path, System.IO.File.ReadAllBytes));
     }
 
     private IActionResult Png(byte[] bytes)

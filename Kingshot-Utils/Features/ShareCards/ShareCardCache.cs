@@ -12,9 +12,10 @@ public sealed class ShareCardCache(string directory, TimeProvider time, ILogger<
 {
     private readonly object _gate = new();
 
-    public static string Key(string kind, string id, ShareCardFields fields)
+    public static string Key(ShareCardFields fields)
     {
-        var entity = Hex(SHA256.HashData(Encoding.UTF8.GetBytes(kind + "\n" + id)), 8);
+        var kind = fields.Kind;
+        var entity = Hex(SHA256.HashData(Encoding.UTF8.GetBytes(kind + "\n" + fields.EntityId)), 8);
         var drawn = Hex(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join("\u001f", fields.Kind, fields.Title, fields.Tag, fields.Kid, fields.HeadlineLabel, fields.HeadlineValue))), 16);
         return $"{kind}-{entity}-{drawn}";
     }
@@ -63,7 +64,18 @@ public sealed class ShareCardCache(string directory, TimeProvider time, ILogger<
 
     private void Evict(long maxBytes)
     {
-        var files = new DirectoryInfo(directory).GetFiles("*.png").OrderBy(f => f.LastWriteTimeUtc).ThenBy(f => f.Name, StringComparer.Ordinal).ToList();
+        var dir = new DirectoryInfo(directory);
+        // A write that died half way leaves a .tmp behind; nothing reads those, so they only go.
+        foreach (var stale in dir.GetFiles("*.tmp").Where(f => time.GetUtcNow().UtcDateTime - f.LastWriteTimeUtc > TimeSpan.FromHours(1)))
+        {
+            try
+            {
+                stale.Delete();
+            }
+            catch (IOException) { }
+        }
+
+        var files = dir.GetFiles("*.png").OrderBy(f => f.LastWriteTimeUtc).ThenBy(f => f.Name, StringComparer.Ordinal).ToList();
         var total = files.Sum(f => f.Length);
         foreach (var f in files)
         {
