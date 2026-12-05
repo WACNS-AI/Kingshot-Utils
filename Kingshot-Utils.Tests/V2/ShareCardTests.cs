@@ -447,7 +447,8 @@ public sealed class ShareCardTests : IDisposable
 
         Assert.Contains("class=\"k-pass\"", html);
         Assert.Contains("data-vt=\"player-7\"", html);
-        Assert.Matches(@"<h2 class=""k-pass__name"" dir=""auto"">مريم</h2>", html);
+        Assert.Matches(@"<h2 class=""k-pass__name"" dir=""auto"" style=""view-transition-name:k-hero-player-7-n"">مريم</h2>", html);
+        Assert.Contains("view-transition-name:k-hero-player-7-a", html);
         Assert.Contains("ABC", html);
         Assert.Contains("9.1M", html);
         Assert.Contains("<svg", Regex.Match(html, @"<div class=""k-pass__qr"".*?</div>", RegexOptions.Singleline).Value);

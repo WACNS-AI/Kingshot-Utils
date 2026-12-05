@@ -45,6 +45,19 @@ public class ScoutProfileTests
     }
 
     [Fact]
+    public async Task Profile_names_its_share_image_and_the_pass_hero_parts_for_the_transition()
+    {
+        using var f = FactoryWith(FullFake());
+
+        var (status, html) = await GetAsync(f, Profile);
+
+        Assert.Equal(HttpStatusCode.OK, status);
+        Assert.Matches("og:image\" content=\"[^\"]*/og/player/183828662[.]png", html);
+        Assert.Contains("view-transition-name:k-hero-player-183828662-a", html);
+        Assert.Contains("view-transition-name:k-hero-player-183828662-n", html);
+    }
+
+    [Fact]
     public async Task Profile_hero_shows_headline_stats_and_keeps_hooks()
     {
         using var f = FactoryWith(FullFake());
