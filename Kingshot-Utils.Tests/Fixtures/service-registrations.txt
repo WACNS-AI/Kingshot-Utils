@@ -173,7 +173,9 @@ Kingshot_Utils.Features.Scout.ScoutHubBuilder
 Kingshot_Utils.Features.SitePages.PlayerRemovals
     Singleton Kingshot_Utils.Features.SitePages.PlayerRemovals
 Kingshot_Utils.Features.Theming.IThemeResolver
-    Singleton Kingshot_Utils.Features.Theming.DefaultThemeResolver
+    Singleton Kingshot_Utils.Features.Theming.ThemeResolver
+Kingshot_Utils.Features.Theming.IUserPreferenceStore
+    Singleton Kingshot_Utils.Features.Theming.UserPreferenceStore
 Kingshot_Utils.Jobs.IJobLeadership
     Singleton Kingshot_Utils.Jobs.MySqlJobLeadership
 Kingshot_Utils.Jobs.JobStatus

@@ -3,6 +3,7 @@
 @using Kingshot_Utils.Features.Input
 @using Kingshot_Utils.MightPulse
 @using Kingshot_Utils.Models
+@using Kingshot_Utils.Settings
 @model AdminPageModel
 @{
     ViewData["Title"] = L["Admin.Title"].Value;
@@ -219,6 +220,43 @@
                     </kc-field>
                     <kc-field label="@L["Admin.Settings.JobStall"].Value" hint="@L["Admin.Settings.JobStallHelp"].Value">
                         <input id="JobStallMinutes" name="JobStallMinutes" type="number" inputmode="numeric" min="5" max="1440" step="1" required value="@form.JobStallMinutes" />
+                    </kc-field>
+                </div>
+            </div>
+        </details>
+
+        <details class="kc-panel kc-fold" open="@openSettings">
+            <partial name="_AdminFold" model='(L["Admin.Settings.ThemesTitle"].Value, form.DefaultTheme is null ? null : L[$"Admin.Settings.Theme.{form.DefaultTheme}"].Value)' />
+            <div class="kc-fold-body">
+                <div class="kc-form-grid">
+                    <input type="hidden" name="EnabledThemesPosted" value="true" />
+                    <fieldset class="kc-field">
+                        <legend>@L["Admin.Settings.EnabledThemes"]</legend>
+                        @foreach (var theme in SiteSettings.AllThemes)
+                        {
+                            <label><input type="checkbox" name="EnabledThemes" value="@theme" checked="@form.EnabledThemes.Contains(theme)" /> @L[$"Admin.Settings.Theme.{theme}"]</label>
+                        }
+                        <small>@L["Admin.Settings.EnabledThemesHelp"]</small>
+                    </fieldset>
+                    <kc-field label="@L["Admin.Settings.DefaultTheme"].Value" hint="@L["Admin.Settings.DefaultThemeHelp"].Value">
+                        <select id="DefaultTheme" name="DefaultTheme">
+                            @foreach (var theme in new[] { "auto" }.Concat(SiteSettings.AllThemes))
+                            {
+                                <option value="@theme" selected="@(theme == form.DefaultTheme)">@L[$"Admin.Settings.Theme.{theme}"]</option>
+                            }
+                        </select>
+                    </kc-field>
+                    <kc-field label="@L["Admin.Settings.GiftMoodHours"].Value" hint="@L["Admin.Settings.GiftMoodHoursHelp"].Value">
+                        <input id="GiftMoodHours" name="GiftMoodHours" type="number" inputmode="numeric" min="1" max="168" step="1" required value="@form.GiftMoodHours" />
+                    </kc-field>
+                    <kc-field label="@L["Admin.Settings.MoodCacheSeconds"].Value" hint="@L["Admin.Settings.MoodCacheSecondsHelp"].Value">
+                        <input id="MoodCacheSeconds" name="MoodCacheSeconds" type="number" inputmode="numeric" min="10" max="3600" step="1" required value="@form.MoodCacheSeconds" />
+                    </kc-field>
+                    <kc-field label="@L["Admin.Settings.ShareCardCacheMb"].Value" hint="@L["Admin.Settings.ShareCardCacheMbHelp"].Value">
+                        <input id="ShareCardCacheMb" name="ShareCardCacheMb" type="number" inputmode="numeric" min="8" max="1024" step="1" required value="@form.ShareCardCacheMb" />
+                    </kc-field>
+                    <kc-field label="@L["Admin.Settings.ShareCardMaxAgeHours"].Value" hint="@L["Admin.Settings.ShareCardMaxAgeHoursHelp"].Value">
+                        <input id="ShareCardMaxAgeHours" name="ShareCardMaxAgeHours" type="number" inputmode="numeric" min="1" max="720" step="1" required value="@form.ShareCardMaxAgeHours" />
                     </kc-field>
                 </div>
             </div>
