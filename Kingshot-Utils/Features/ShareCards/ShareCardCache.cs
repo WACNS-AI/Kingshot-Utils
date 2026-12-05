@@ -16,7 +16,7 @@ public sealed class ShareCardCache(string directory, TimeProvider time, ILogger<
     {
         var kind = fields.Kind;
         var entity = Hex(SHA256.HashData(Encoding.UTF8.GetBytes(kind + "\n" + fields.EntityId)), 8);
-        var drawn = Hex(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join("\u001f", fields.Kind, fields.Title, fields.Tag, fields.Kid, fields.HeadlineLabel, fields.HeadlineValue))), 16);
+        var drawn = Hex(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join("\u001f", fields.Kind, fields.Title, fields.Tag, fields.Kid, fields.HeadlineLabel, fields.HeadlineValue, fields.SiteName))), 16);
         return $"{kind}-{entity}-{drawn}";
     }
 

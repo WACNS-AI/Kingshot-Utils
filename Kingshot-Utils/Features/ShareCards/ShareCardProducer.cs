@@ -19,14 +19,15 @@ public sealed class ShareCardProducer(IShareCardPainter painter, ShareCardCache 
     private readonly object _slotsGate = new();
     private (int Size, SemaphoreSlim Gate) _slots = (0, new SemaphoreSlim(1, 1));
 
-    public async Task<byte[]> GetAsync(ShareCardFields fields, TimeSpan maxAge, long maxBytes, int slots, CancellationToken ct)
+    public async Task<byte[]> GetAsync(ShareCardFields fields, TimeSpan maxAge, long maxBytes, int slots, CancellationToken ct, TimeSpan? wait = null)
     {
         var key = ShareCardCache.Key(fields);
         if (cache.TryGet(key, maxAge) is { } hit)
             return hit;
         var flight = _flights.GetOrAdd(key, k => new Lazy<Task<byte[]>>(() => Task.Run(() => ProduceAsync(k, fields, maxAge, maxBytes, slots), CancellationToken.None)));
         // A visitor who gives up stops waiting; the drawing goes on for the others and for the cache.
-        return await flight.Value.WaitAsync(ct);
+        // With a wait, a card that gets no drawing slot in time throws TimeoutException (the drawing carries on for the cache).
+        return wait is { } limit ? await flight.Value.WaitAsync(limit, ct) : await flight.Value.WaitAsync(ct);
     }
 
     private async Task<byte[]> ProduceAsync(string key, ShareCardFields fields, TimeSpan maxAge, long maxBytes, int slots)

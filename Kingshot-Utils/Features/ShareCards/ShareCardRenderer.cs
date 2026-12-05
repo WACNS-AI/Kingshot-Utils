@@ -56,7 +56,7 @@ public sealed class ShareCardRenderer : IShareCardPainter, IDisposable
         DrawCrest(c, 72, 56, 0.95f);
 
         using var brand = Paint(new SKColor(0x8E, 0x8E, 0x96));
-        DrawText(c, "Kingdom Command", 170, 118, 30, _inter800, brand, 520);
+        DrawText(c, string.IsNullOrWhiteSpace(f.SiteName) ? "Kingdom Command" : Clean(f.SiteName), 170, 118, 30, _inter800, brand, 520);
 
         var chipRight = 72f;
         // Name: large, shrunk to fit one line.
