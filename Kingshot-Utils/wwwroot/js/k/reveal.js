@@ -5,7 +5,7 @@
 //   data-reveal="draw"   on a .k-spark or a chart svg: its [data-reveal-line] lines (and a sparkline's polyline) draw in by
 //                        animating stroke-dashoffset (see 54-reveal.css).
 // The page never shows a wrong number for longer than the count itself: what is on screen at load starts counting inside init (the
-// module is deferred); what is below the fold is set to its zero form with the real value in aria-label and data-reveal-final;
+// module is deferred); what is below the fold is set to its zero form with the real value in a visually hidden sibling and data-reveal-final;
 // and every way the page can leave the screen (print, hide, unload) or never lay the element out puts the real text back.
 // Nothing happens under reduced motion, inside a table, or without IntersectionObserver: the server's markup is the page.
 const MAX_MS = 600;
@@ -122,7 +122,11 @@ function finish(it) {
     if (it.kind === "count") {
         it.node.textContent = it.finalText;
         it.el.removeAttribute("data-reveal-final");
-        it.node.removeAttribute("aria-label");
+        it.node.removeAttribute("aria-hidden");
+        if (it.sr) {
+            it.sr.remove();
+            it.sr = null;
+        }
     } else {
         it.lines.forEach((l) => l.removeAttribute("pathLength"));
         it.el.removeAttribute("data-reveal-state");
@@ -240,13 +244,22 @@ export function init(root = document) {
             it.lines.forEach((l) => l.setAttribute("pathLength", "1"));
             it.el.setAttribute("data-reveal-state", "armed");
         }
+        if (it.kind === "count") {
+            // A plain span's aria-label is ignored by screen readers, so the real value sits in a visually hidden sibling while the
+            // animated number is hidden from them; finish() removes both.
+            const sr = document.createElement("span");
+            sr.className = "k-stat__sr";
+            sr.textContent = it.finalText;
+            it.node.setAttribute("aria-hidden", "true");
+            it.node.after(sr);
+            it.sr = sr;
+        }
         if (shown(it.el)) {
             // On screen at load: no moment of the wrong number, it starts inside init.
             start(it);
         } else {
             if (it.kind === "count") {
                 it.el.setAttribute("data-reveal-final", it.finalText);
-                it.node.setAttribute("aria-label", it.finalText);
                 it.node.textContent = format(it.p, 0);
             }
             io.observe(it.el);

@@ -13,7 +13,9 @@ function run({ text, kind = 'count', inTable = false, reduced = false, noObserve
   const inner = {
     get textContent() { return current; }, set textContent(v) { current = v; writes.push(v); },
     setAttribute(k, v) { innerAttrs[k] = v; }, removeAttribute(k) { delete innerAttrs[k]; }, getAttribute: k => (k in innerAttrs ? innerAttrs[k] : null),
+    after(n) { siblings.push(n); },
   };
+  const siblings = [];
   const mkLine = () => ({ attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, removeAttribute(k) { delete this.attrs[k]; } });
   const lines = [mkLine()];
   const rect = { top, height, bottom: top + height };
@@ -26,6 +28,7 @@ function run({ text, kind = 'count', inTable = false, reduced = false, noObserve
   };
   const doc = {
     readyState: 'complete', hidden: false, documentElement: { clientHeight: 800 },
+    createElement: () => { const sr = { className: '', textContent: '', removed: false, remove() { this.removed = true; } }; return sr; },
     querySelectorAll: s => (s === '[data-reveal]' ? [el] : []),
     addEventListener: (t, f) => { (docEvents[t] = docEvents[t] || []).push(f); },
   };
@@ -46,7 +49,7 @@ function run({ text, kind = 'count', inTable = false, reduced = false, noObserve
   const fire = (events, t) => (events[t] || []).forEach(f => f({}));
   return {
     el, inner, lines, attrs, io, observers, intersect, play, timers, writes, rect, doc,
-    text: () => current, label: () => innerAttrs['aria-label'] ?? null, state: () => attrs['data-reveal-state'],
+    text: () => current, label: () => { const sr = siblings.find(x => !x.removed); return sr ? sr.textContent : null; }, hiddenAttr: () => innerAttrs['aria-hidden'] ?? null, srClass: () => (siblings[0] ? siblings[0].className : null), state: () => attrs['data-reveal-state'],
     win: t => fire(winEvents, t), docEvt: t => fire(docEvents, t), runTimers: () => timers.splice(0).forEach(t => t.f()),
   };
 }
@@ -65,8 +68,8 @@ switch (scenario) {
   case 'aboveFold': { const r = run({ text: '1,234,567', top: 100 }); out.afterInit = r.text(); out.watched = r.io.watched.length; out.frames = 'pending'; r.play(); out.final = r.text(); out.label = r.label(); break; }
   case 'belowFold': {
     const mk = () => run({ text: '1,234,567', top: 5000 });
-    const r = mk(); out.armedText = r.text(); out.label = r.label(); out.finalAttr = r.attrs['data-reveal-final']; out.watched = r.io.watched.length;
-    const restored = {}; for (const [name, f] of [['beforeprint', x => x.win('beforeprint')], ['pagehide', x => x.win('pagehide')], ['hidden', x => { x.doc.hidden = true; x.docEvt('visibilitychange'); }]]) { const x = mk(); f(x); restored[name] = { text: x.text(), label: x.label(), finalAttr: x.attrs['data-reveal-final'] ?? null }; }
+    const r = mk(); out.armedText = r.text(); out.label = r.label(); out.ariaHidden = r.hiddenAttr(); out.srClass = r.srClass(); out.finalAttr = r.attrs['data-reveal-final']; out.watched = r.io.watched.length;
+    const restored = {}; for (const [name, f] of [['beforeprint', x => x.win('beforeprint')], ['pagehide', x => x.win('pagehide')], ['hidden', x => { x.doc.hidden = true; x.docEvt('visibilitychange'); }]]) { const x = mk(); f(x); restored[name] = { text: x.text(), label: x.label(), ariaHidden: x.hiddenAttr() ?? null, finalAttr: x.attrs['data-reveal-final'] ?? null }; }
     out.restored = restored;
     const v = mk(); v.doc.hidden = false; v.docEvt('visibilitychange'); out.visibleKeepsArmed = v.text();
     const z = run({ text: '1,234', top: 5000, height: 0 }); z.runTimers(); out.zeroRectFallback = z.text(); out.zeroRectTimerDelay = 10000;
@@ -84,12 +87,12 @@ switch (scenario) {
   }
   case 'container': {
     // A wrapper (data-reveal=count) around two stat values, one of them in a table, one not a plain number.
-    const log = []; const mkVal = (text, inTable) => { let cur = text; const at = {}; const o = { text: () => cur, writes: [text], getAttribute: k => at[k] ?? null, setAttribute: (k, v) => { at[k] = v; }, removeAttribute: k => { delete at[k]; }, hasAttribute: k => k in at, matches: s => s === '.k-stat__value', closest: s => (s === 'table' && inTable ? {} : null), getBoundingClientRect: () => ({ top: 5000, height: 40, bottom: 5040 }), querySelector: () => null, querySelectorAll: () => [] }; Object.defineProperty(o, 'textContent', { get() { return cur; }, set(v) { cur = v; o.writes.push(v); } }); return o; };
+    const log = []; const mkVal = (text, inTable) => { let cur = text; const at = {}; const o = { after() {}, text: () => cur, writes: [text], getAttribute: k => at[k] ?? null, setAttribute: (k, v) => { at[k] = v; }, removeAttribute: k => { delete at[k]; }, hasAttribute: k => k in at, matches: s => s === '.k-stat__value', closest: s => (s === 'table' && inTable ? {} : null), getBoundingClientRect: () => ({ top: 5000, height: 40, bottom: 5040 }), querySelector: () => null, querySelectorAll: () => [] }; Object.defineProperty(o, 'textContent', { get() { return cur; }, set(v) { cur = v; o.writes.push(v); } }); return o; };
     const a = mkVal('1,234', false), b = mkVal('12:30', false), c = mkVal('99', true), d = mkVal('7.5K', false);
     const wrap = { attrs: { 'data-reveal': 'count' }, getAttribute(k) { return this.attrs[k] ?? null; }, setAttribute(k, v) { this.attrs[k] = v; }, hasAttribute(k) { return k in this.attrs; }, matches: () => false, closest: () => null, querySelectorAll: s => (s === '.k-stat__value' ? [a, b, c, d] : []), querySelector: () => null };
     const observers = []; class IO { constructor(cb) { this.cb = cb; this.watched = []; observers.push(this); } observe(t) { this.watched.push(t); } unobserve(t) { this.watched = this.watched.filter(x => x !== t); } }
     const frames = []; let now = 0;
-    const ctx = { document: { readyState: 'complete', hidden: false, documentElement: {}, querySelectorAll: s => (s === '[data-reveal]' ? [wrap] : []), addEventListener() {} }, window: { innerHeight: 800 }, performance: { now: () => now }, requestAnimationFrame: f => frames.push(f), setTimeout: () => 0, addEventListener() {}, getComputedStyle: () => ({ getPropertyValue: () => '600ms' }), matchMedia: () => ({ matches: false }), IntersectionObserver: IO, Number, Math, RegExp, Array, String, Map, parseFloat, Set, console };
+    const ctx = { document: { readyState: 'complete', hidden: false, documentElement: {}, createElement: () => ({ remove() {} }), querySelectorAll: s => (s === '[data-reveal]' ? [wrap] : []), addEventListener() {} }, window: { innerHeight: 800 }, performance: { now: () => now }, requestAnimationFrame: f => frames.push(f), setTimeout: () => 0, addEventListener() {}, getComputedStyle: () => ({ getPropertyValue: () => '600ms' }), matchMedia: () => ({ matches: false }), IntersectionObserver: IO, Number, Math, RegExp, Array, String, Map, parseFloat, Set, console };
     vm.runInNewContext(src, ctx);
     const io = observers[0];
     out.watched = io.watched.length; out.armed = [a.textContent, b.textContent, c.textContent, d.textContent];

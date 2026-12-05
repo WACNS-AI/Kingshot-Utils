@@ -122,14 +122,17 @@ public class RevealScriptTests
     {
         var r = Run("belowFold");
         Assert.Equal("0", r.GetProperty("armedText").GetString());
-        Assert.Equal("1,234,567", r.GetProperty("label").GetString());
+        Assert.Equal("1,234,567", r.GetProperty("label").GetString()); // the real value, in a visually hidden sibling
+        Assert.Equal("k-stat__sr", r.GetProperty("srClass").GetString());
+        Assert.Equal("true", r.GetProperty("ariaHidden").GetString()); // the animated number is hidden from screen readers
         Assert.Equal("1,234,567", r.GetProperty("finalAttr").GetString());
         Assert.Equal(1, r.GetProperty("watched").GetInt32());
         foreach (var name in new[] { "beforeprint", "pagehide", "hidden" })
         {
             var x = r.GetProperty("restored").GetProperty(name);
             Assert.Equal("1,234,567", x.GetProperty("text").GetString());
-            Assert.Equal(JsonValueKind.Null, x.GetProperty("label").ValueKind);
+            Assert.Equal(JsonValueKind.Null, x.GetProperty("label").ValueKind); // sibling removed: no duplicate announcement
+            Assert.Equal(JsonValueKind.Null, x.GetProperty("ariaHidden").ValueKind);
             Assert.Equal(JsonValueKind.Null, x.GetProperty("finalAttr").ValueKind);
         }
         Assert.Equal("0", r.GetProperty("visibleKeepsArmed").GetString());
