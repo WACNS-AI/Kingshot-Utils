@@ -52,4 +52,9 @@
     --k-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.35), 0 4px 16px rgba(0, 0, 0, 0.25);
     --k-shadow-2: 0 8px 40px rgba(0, 0, 0, 0.45);
   }
+
+  /* Arabic never goes below 13px: the smallest step is one size up. */
+  :lang(ar) {
+    --k-text-xs: 0.8125rem;
+  }
 }

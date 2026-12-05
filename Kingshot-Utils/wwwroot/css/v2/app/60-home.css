@@ -264,7 +264,7 @@
   }
 
   .k-home-count .k-cd__unit {
-    font-size: 0.625rem;
+    font-size: var(--k-text-xs);
     letter-spacing: 0.04em;
     overflow-wrap: normal;
   }

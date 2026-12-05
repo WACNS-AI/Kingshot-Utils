@@ -495,8 +495,11 @@
     gap: 0.15rem;
     min-inline-size: var(--k-tap);
     color: var(--k-text-2);
-    font-size: 0.6875rem;
+    font-size: var(--k-text-xs);
     font-weight: 600;
+    line-height: var(--k-lh-tight);
+    text-align: center;
+    overflow-wrap: anywhere;
     text-decoration: none;
     list-style: none;
     cursor: pointer;

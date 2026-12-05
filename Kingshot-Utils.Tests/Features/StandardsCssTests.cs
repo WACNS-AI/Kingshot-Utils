@@ -98,21 +98,23 @@ public class StandardsCssTests
     [Fact]
     public void Arabic_keeps_the_type_scale_floor()
     {
-        // v2 has one type scale for both scripts: its smallest step is 0.75rem (12px) and no :lang(ar) rule lowers any step.
-        // (The old site had a 13px Arabic step; v2 does not, so the 12px caption in Arabic is a design decision, noted in the PR.)
-        Assert.Matches(@"--k-text-xs:\s*0\.75rem\s*;", SiteCssTests.Source("01-primitives.css"));
+        // The smallest step is 0.75rem (12px) in Latin and 0.8125rem (13px) under :lang(ar); no other :lang(ar) rule lowers a text step.
+        var primitives = SiteCssTests.Source("01-primitives.css");
+        Assert.Matches(@":root\s*\{[^}]*--k-text-xs:\s*0\.75rem\s*;", primitives);
+        Assert.Matches(@":lang\(ar\)\s*\{\s*--k-text-xs:\s*0\.8125rem\s*;\s*\}", primitives);
         var lowered = SiteCssTests
             .Rules()
-            .Where(r => r.Selector.Contains(":lang(ar)", StringComparison.Ordinal) && Regex.IsMatch(r.Body, @"--k-text-(xs|sm)\s*:"))
+            .Where(r => r.Selector.Contains(":lang(ar)", StringComparison.Ordinal))
+            .SelectMany(r => Regex.Matches(r.Body, @"--k-text-\w+:\s*([\d.]+)rem").Select(m => (r.File, Size: double.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture))))
+            .Where(x => x.Size < 0.8125)
             .ToList();
         Assert.Empty(lowered);
     }
 
     [Fact]
-    public void Fixed_font_sizes_under_13px_are_only_the_two_known_ones()
+    public void No_fixed_font_size_is_under_13px()
     {
-        // Known gaps, not resized (the owner decides): selector AND value are pinned, so any other size on them, or any new small size, fails.
-        (string Selector, string Value)[] known = [(".k-tabbar .k-tab", "0.6875rem"), (".k-home-count .k-cd__unit", "0.625rem")];
+        // Sizes come from the type scale (whose smallest step is 13px in Arabic); a fixed size under 13px fails, unless it is a Latin code.
         var small = new List<string>();
         foreach (var (file, selector, body) in SiteCssTests.Rules())
         {
@@ -129,14 +131,12 @@ public class StandardsCssTests
                     var px =
                         double.Parse(v.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture)
                         * (v.Groups[2].Value == "rem" ? 16 : 1);
-                    if (px < 13 && !known.Contains((selector, value)))
+                    if (px < 13)
                         small.Add($"{selector} {value} ({file})");
                 }
             }
         }
         Assert.True(small.Count == 0, "font sizes under 13px: " + string.Join(", ", small));
-        foreach (var (selector, value) in known)
-            Assert.Contains(SiteCssTests.Rules(), r => r.Selector == selector && r.Body.Contains("font-size: " + value + ";"));
     }
 
     [Fact]

@@ -96,6 +96,11 @@
     --k-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.35), 0 4px 16px rgba(0, 0, 0, 0.25);
     --k-shadow-2: 0 8px 40px rgba(0, 0, 0, 0.45);
   }
+
+  /* Arabic never goes below 13px: the smallest step is one size up. */
+  :lang(ar) {
+    --k-text-xs: 0.8125rem;
+  }
 }
 /* Themes: every semantic colour, once per theme. Selected by data-theme on <html> (or on any element: previews). Components
    use these tokens only. Night is the default dark; auto is night until the device prefers light, then day. */
@@ -1102,8 +1107,11 @@
     gap: 0.15rem;
     min-inline-size: var(--k-tap);
     color: var(--k-text-2);
-    font-size: 0.6875rem;
+    font-size: var(--k-text-xs);
     font-weight: 600;
+    line-height: var(--k-lh-tight);
+    text-align: center;
+    overflow-wrap: anywhere;
     text-decoration: none;
     list-style: none;
     cursor: pointer;
@@ -5840,7 +5848,7 @@
   }
 
   .k-home-count .k-cd__unit {
-    font-size: 0.625rem;
+    font-size: var(--k-text-xs);
     letter-spacing: 0.04em;
     overflow-wrap: normal;
   }
