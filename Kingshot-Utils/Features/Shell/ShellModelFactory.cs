@@ -5,6 +5,7 @@ using Kingshot_Utils.Features.BearHunt;
 using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.GiftCodes;
 using Kingshot_Utils.Features.History;
+using Kingshot_Utils.Features.Mood;
 using Kingshot_Utils.Features.Theming;
 using Kingshot_Utils.Localization;
 using Microsoft.AspNetCore.Diagnostics;
@@ -21,7 +22,7 @@ namespace Kingshot_Utils.Features.Shell;
 /// </summary>
 public static class ShellModelFactory
 {
-    /// <summary>The mood until the SiteMood service (Wave 1) computes it.</summary>
+    /// <summary>The mood when none is worked out (the shell's default).</summary>
     public const string CalmMood = "calm";
 
     private static readonly string[] GatedSections = ["players", "alliances", "gift-codes", "sign-ups", "bear-hunt", "watchlist"];
@@ -38,24 +39,7 @@ public static class ShellModelFactory
         var section = (request.Path.Value ?? "/").Trim('/').Split('/')[0].ToLowerInvariant();
         var returnUrl = $"{request.PathBase}{request.Path}{request.QueryString}";
 
-        // A lookup the owner switched off is not worth a nav slot (a hidden gate means nobody gets in, not even with a sign-in or
-        // plan). If the access rules cannot be read, every gated link is hidden and the page still renders.
-        var hidden = new HashSet<string>(StringComparer.Ordinal);
-        var access = services.GetRequiredService<IAccessService>();
-        try
-        {
-            if (await access.GateAsync("player.lookup", ct) is FeatureGate.Hidden) hidden.Add("players");
-            if (await access.GateAsync("alliance.lookup", ct) is FeatureGate.Hidden) hidden.Add("alliances");
-            if (await access.GateAsync(GiftCodeFeatures.List, ct) is FeatureGate.Hidden) hidden.Add("gift-codes");
-            if (await access.GateAsync(EventFeatures.Signups, ct) is FeatureGate.Hidden) hidden.Add("sign-ups");
-            if (await access.GateAsync(BearHuntFeatures.View, ct) is FeatureGate.Hidden) hidden.Add("bear-hunt");
-            if (await access.GateAsync(HistoryFeatures.Watchlist, ct) is FeatureGate.Hidden) hidden.Add("watchlist");
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            log.LogWarning(ex, "Feature access unavailable; hiding the gated links");
-            hidden.UnionWith(GatedSections);
-        }
+        var hidden = await HiddenSectionsAsync(services, log, ct);
 
         // The five destinations; the owner's admin page sits in "More".
         var tabs = SiteNavigation.Build(hidden, visitor.IsOwner);
@@ -88,7 +72,8 @@ public static class ShellModelFactory
         {
             log.LogWarning(ex, "Theme unavailable; rendering with the automatic theme");
         }
-        var mood = CalmMood;
+        // SiteMood answers Calm itself when its sources fail.
+        var mood = (await services.GetRequiredService<SiteMood>().GetAsync(ct)).ToAttr();
         int? allianceHue = null;
 
         return new ShellModel(
@@ -118,6 +103,39 @@ public static class ShellModelFactory
     }
 
     /// <summary>
+    /// The sections whose feature gate is Hidden. A lookup the owner switched off is not worth a nav slot (a hidden gate means nobody
+    /// gets in, not even with a sign-in or plan). If the access rules cannot be read, every gated section is hidden and the page still
+    /// renders. Shared with search, so the spotlight hides what the menu hides.
+    /// </summary>
+    public static async Task<HashSet<string>> HiddenSectionsAsync(IServiceProvider services, ILogger log, CancellationToken ct)
+    {
+        var hidden = new HashSet<string>(StringComparer.Ordinal);
+        var access = services.GetRequiredService<IAccessService>();
+        try
+        {
+            if (await access.GateAsync("player.lookup", ct) is FeatureGate.Hidden)
+                hidden.Add("players");
+            if (await access.GateAsync("alliance.lookup", ct) is FeatureGate.Hidden)
+                hidden.Add("alliances");
+            if (await access.GateAsync(GiftCodeFeatures.List, ct) is FeatureGate.Hidden)
+                hidden.Add("gift-codes");
+            if (await access.GateAsync(EventFeatures.Signups, ct) is FeatureGate.Hidden)
+                hidden.Add("sign-ups");
+            if (await access.GateAsync(BearHuntFeatures.View, ct) is FeatureGate.Hidden)
+                hidden.Add("bear-hunt");
+            if (await access.GateAsync(HistoryFeatures.Watchlist, ct) is FeatureGate.Hidden)
+                hidden.Add("watchlist");
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            log.LogWarning(ex, "Feature access unavailable; hiding the gated links");
+            hidden.UnionWith(GatedSections);
+        }
+
+        return hidden;
+    }
+
+    /// <summary>
     /// The page's one address for search engines: scheme, host and path as the visitor asked for them and the query (it picks what a
     /// page shows), without tracking tags, the culture and the one-time refresh flag, sorted so the same page always names the same
     /// address. A status page shown in place of the page asked for (404, 429) names the address that was asked for.
@@ -136,7 +154,13 @@ public static class ShellModelFactory
             .OrderBy(q => q.Key, StringComparer.Ordinal)
             .SelectMany(q => q.Value.OrderBy(v => v, StringComparer.Ordinal).Select(v => new KeyValuePair<string, string?>(q.Key, v)));
         return reExecuted is not null
-            ? UriHelper.BuildAbsolute(request.Scheme, request.Host, reExecuted.OriginalPathBase, reExecuted.OriginalPath, QueryString.Create(kept))
+            ? UriHelper.BuildAbsolute(
+                request.Scheme,
+                request.Host,
+                reExecuted.OriginalPathBase,
+                reExecuted.OriginalPath,
+                QueryString.Create(kept)
+            )
             : UriHelper.BuildAbsolute(request.Scheme, request.Host, request.PathBase, request.Path, QueryString.Create(kept));
     }
 
@@ -151,6 +175,8 @@ public static class ShellModelFactory
         };
         var url = $"{request.Scheme}://{request.Host}{request.PathBase}{request.Path}";
         return url
-            + QueryString.Create(keys.Where(request.Query.ContainsKey).SelectMany(k => request.Query[k].Select(v => new KeyValuePair<string, string?>(k, v))));
+            + QueryString.Create(
+                keys.Where(request.Query.ContainsKey).SelectMany(k => request.Query[k].Select(v => new KeyValuePair<string, string?>(k, v)))
+            );
     }
 }
