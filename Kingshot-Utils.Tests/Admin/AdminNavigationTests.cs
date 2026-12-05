@@ -79,8 +79,8 @@ public class AdminNavigationTests
         using var factory = new Kingshot_Utils.Tests.Infrastructure.SiteFactory();
         var owner = await AdminSession.SignedInAsync(factory);
         var html = await (await owner.GetAsync("/admin/crawler")).Content.ReadAsStringAsync();
-        Assert.Contains("data-admin-cat=\"datasources\" aria-current=true", html);
-        Assert.Contains("href=\"/admin/crawler\" aria-current=page", html);
-        Assert.DoesNotContain("data-admin-cat=\"overview\" aria-current", html);
+        Assert.Matches("<details class=\"k-adm-cat\" data-admin-cat=\"datasources\" open", html);
+        Assert.Matches("href=\"/admin/crawler\"[^>]*aria-current=\"page\"", html);
+        Assert.DoesNotMatch("<details class=\"k-adm-cat\" data-admin-cat=\"overview\" open", html);
     }
 }

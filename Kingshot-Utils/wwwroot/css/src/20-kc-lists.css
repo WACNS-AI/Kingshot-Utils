@@ -141,21 +141,6 @@ details[open] > .kc-fold-head .kc-fold-chevron {
   transform: scaleX(-1) rotate(90deg);
 }
 
-.kc-fold-body {
-  padding: 0 14px 14px;
-}
-
 /* .kc-panel already pads 14px; the fold head and body add their own, so the panel itself must not pad twice. */
-.kc-panel.kc-fold {
-  padding: 0;
-}
 
-details[open] > .kc-fold-body {
-  animation: kc-fold-in 220ms var(--ks-ease-out) both;
-}
-
-@keyframes kc-fold-in {
-  from { opacity: 0; transform: translateY(-6px); }
-  to { opacity: 1; transform: none; }
-}
 }

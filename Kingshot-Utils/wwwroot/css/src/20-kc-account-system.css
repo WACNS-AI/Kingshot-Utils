@@ -20,10 +20,6 @@
   margin-block-end: 16px;
 }
 
-
 /* A panel that stacks its own parts: the stack's gap spaces the head, so the head brings no margin of its own */
-.kc-panel.kc-stack > .kc-panel-head {
-  margin-block-end: 0;
-}
 
 }

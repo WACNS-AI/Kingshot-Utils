@@ -2,111 +2,8 @@
 /* Scout: search, profiles, compare */
 
 /* Profile pictures (player, alliance flag, kingdom banner) and their tap-to-enlarge link. */
-.profile-avatar {
-  flex: none;
-  inline-size: 72px;
-  block-size: 72px;
-  border: 1px solid var(--ks-line);
-  border-radius: var(--ks-radius);
-  background: var(--ks-panel-raised);
-  object-fit: cover;
-}
 
 .profile-avatar-link { flex: none; display: block; line-height: 0; border-radius: var(--ks-radius); }
-
-.sc-count {
-  margin-block: 0 8px;
-}
-
-.sc-results {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.sc-row {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px;
-  min-block-size: 44px;
-  padding: 12px;
-  border: 1px solid var(--ks-line);
-  border-radius: var(--ks-radius);
-  background: var(--ks-panel);
-  color: var(--ks-text);
-}
-
-.sc-row:hover {
-  border-color: var(--ks-line-gold);
-}
-
-.sc-row-icon {
-  font-weight: 700;
-}
-
-.sc-row-body {
-  min-inline-size: 0;
-}
-
-.sc-row-name {
-  display: flex;
-  align-items: center;
-  min-block-size: 44px;
-  overflow-wrap: anywhere;
-  font-weight: 700;
-  color: var(--ks-text);
-  text-decoration: none;
-}
-
-.sc-row-name:hover {
-  color: var(--ks-gold);
-  text-decoration: underline;
-}
-
-.sc-row-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 12px;
-}
-
-.sc-row-meta a,
-.sc-cross a {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 44px;
-}
-
-.sc-row-aside {
-  direction: ltr;
-  font-weight: 700;
-  color: var(--ks-text);
-  white-space: nowrap;
-  justify-self: end;
-}
-
-.sc-row a:focus-visible,
-.sc-cross a:focus-visible {
-  outline: 2px solid var(--ks-focus);
-  outline-offset: 2px;
-  border-radius: 4px;
-}
-
-.sc-cross {
-  margin-block: 12px 0;
-}
-
-@media (max-width: 575.98px) {
-  .sc-row {
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-
-  .sc-row-aside {
-    grid-column: 2;
-    justify-self: start;
-  }
-}
 
 /* Lookup, search and compare forms: kc-field controls, then one button (full width on a phone) */
 .sc-lookup {
@@ -114,168 +11,22 @@
   min-inline-size: 0;
 }
 
-.sc-narrow,
 .sc-go {
   max-inline-size: 34rem;
   margin-block-start: var(--ks-space-4);
 }
 
-.sc-search {
-  margin-block-end: var(--ks-space-4);
-}
-
-.sc-note {
-  margin-block-start: 10px;
-}
-
 /* While a refresh runs the stats show as a placeholder, as the old strip did */
-main[aria-busy="true"] .sc-stats {
-  position: relative;
-}
-
-main[aria-busy="true"] .sc-stats::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: var(--ks-radius);
-  background: linear-gradient(90deg, transparent, var(--ks-shimmer), transparent) var(--ks-line);
-  background-size: 200% 100%;
-  opacity: 0.7;
-  animation: skeleton 1.2s linear infinite;
-  pointer-events: none;
-}
 
 /* Stats: the first numbers of a page lead in the display face */
-.sc-stats {
-  margin-block-start: var(--ks-space-4);
-}
-
-.sc-stat--lead .kc-stat-value {
-  color: var(--ks-gold-bright);
-  font-family: var(--ks-font-display);
-}
-
-.sc-stats .na {
-  font-size: var(--ks-text-md);
-  font-weight: 400;
-}
 
 /* The line under a profile name: id, kingdom, alliance */
-.sc-who {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px 14px;
-  margin: 0;
-  color: var(--ks-text-mute);
-}
-
-.sc-who a:not(.kc-chip) {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 44px;
-}
 
 /* Tables sit in a table wrap; in a fold the fold's own edge is enough */
-.sc-table-wrap {
-  margin-block-end: var(--ks-space-4);
-}
-
-.kc-fold-body .sc-table-wrap {
-  border: 0;
-  background: none;
-}
-
-.sc-hint {
-  margin-block: var(--ks-space-4) 6px;
-}
-
-.sc-compare-table tbody th a {
-  display: inline-block;
-  overflow-wrap: anywhere;
-}
-
-.sc-compare-table tbody th .kc-small {
-  display: block;
-}
-
-.sc-compare-table th,
-.sc-compare-table td {
-  white-space: normal;
-  overflow-wrap: break-word;
-}
 
 /* On a phone the measure column is as narrow as its words, so the alliance names get the width */
-@media (max-width: 639.98px) {
-  .sc-flat .sc-compare-table th,
-  .sc-flat .sc-compare-table td {
-    padding-inline: 8px;
-  }
-
-  .sc-flat .sc-compare-table tbody th {
-    inline-size: 1%;
-    white-space: nowrap;
-  }
-}
 
 /* A table that fits a phone stays a table there: the card layout of kc-table would only make three short columns tall */
-@media (max-width: 639.98px) {
-  .sc-flat.kc-table-wrap {
-    overflow: auto;
-    border: 1px solid var(--ks-line);
-    background: var(--ks-panel);
-  }
-
-  .sc-flat .kc-table {
-    display: table;
-  }
-
-  .sc-flat .kc-table thead {
-    position: static;
-    display: table-header-group;
-    inline-size: auto;
-    block-size: auto;
-    margin: 0;
-    overflow: visible;
-    clip-path: none;
-  }
-
-  .sc-flat .kc-table tbody {
-    display: table-row-group;
-  }
-
-  .sc-flat .kc-table tr {
-    display: table-row;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    background: none;
-  }
-
-  .sc-flat .kc-table th,
-  .sc-flat .kc-table td {
-    display: table-cell;
-    padding: 10px var(--ks-space-3);
-    border-block-end: 1px solid var(--ks-line);
-    text-align: start;
-  }
-
-  .sc-flat .kc-table .kc-num {
-    text-align: end;
-  }
-
-  .sc-flat .kc-table tbody th[scope="row"] {
-    font-weight: 500;
-  }
-
-  .sc-flat .kc-table td[data-label]::before {
-    content: none;
-  }
-
-  .sc-flat .kc-table tbody tr:last-child > * {
-    border-block-end: 0;
-  }
-}
 
 @media (min-width: 576px) {
   .sc-lookup-go {
@@ -285,9 +36,4 @@ main[aria-busy="true"] .sc-stats::before {
 
 }
 
-@media (min-width: 640px) {
-  .sc-compare-table tbody th {
-    min-inline-size: 9rem;
-  }
-}
 }

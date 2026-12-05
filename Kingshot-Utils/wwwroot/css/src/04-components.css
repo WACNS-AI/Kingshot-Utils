@@ -118,15 +118,6 @@
 }
 
 /* Inside a hero the hero is the frame: the page header drops its rule and sits flush at the top. */
-.kc-hero > .kc-page-head {
-  margin-block-end: var(--ks-space-4);
-  padding-block-end: 0;
-  border-block-end: 0;
-}
-
-.kc-hero > .kc-page-head:last-child {
-  margin-block-end: 0;
-}
 
 @media (min-width: 768px) {
   .kc-page-head {
@@ -476,20 +467,6 @@ textarea.kc-input {
 }
 
 /* A group of check boxes or radios under one legend */
-.kc-choices {
-  margin: var(--ks-space-2) 0 var(--ks-space-4);
-  padding: 0;
-  border: 0;
-  min-inline-size: 0;
-}
-
-.kc-choices > legend {
-  margin-block-end: var(--ks-space-1);
-  padding: 0;
-  color: var(--ks-text);
-  font-size: var(--ks-text-md);
-  font-weight: 600;
-}
 
 /* Segmented control: radios drawn as one row of options; the chosen one is the current place, so it is gold. */
 .kc-seg {
@@ -647,14 +624,6 @@ textarea.kc-input {
 }
 
 /* Quiet text, in a table or anywhere else. */
-.kc-mute {
-  color: var(--ks-text-mute);
-}
-
-.kc-table .kc-mute {
-  color: var(--ks-text-mute);
-  font-weight: 400;
-}
 
 /* Sort buttons: the whole head cell is the button; the active direction strokes gold (Gold Is Pressable). */
 .kc-sort {
@@ -855,14 +824,6 @@ th[aria-sort="descending"] .kc-sort-up {
 }
 
 /* Panel head: a panel's title and its one or two actions */
-.kc-panel-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--ks-space-2) var(--ks-space-3);
-  margin-block-end: var(--ks-space-3);
-}
 
 .kc-panel-title {
   margin: 0;
@@ -873,12 +834,6 @@ th[aria-sort="descending"] .kc-sort-up {
 }
 
 /* Stats: a label, the one number, and an optional note; a missing value reads "Not available" in mute, never 0. */
-.kc-stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
-  gap: var(--ks-space-2);
-  margin: 0;
-}
 
 .kc-stat {
   display: grid;
@@ -1069,17 +1024,6 @@ th[aria-sort="descending"] .kc-sort-up {
 
 /* Layout helpers shared by the owner pages: a stack of blocks, a lede, a row of actions, facts, a form grid. They only space
    components; they draw nothing of their own. */
-.kc-stack {
-  display: grid;
-  gap: var(--ks-space-3);
-  min-inline-size: 0;
-}
-
-.kc-panel-lede {
-  max-inline-size: 65ch;
-  margin: 0 0 var(--ks-space-3);
-  color: var(--ks-text-mute);
-}
 
 /* Small muted text inside a line or a table cell (a tag, an id, a note beside a value) */
 .kc-small {
@@ -1088,119 +1032,16 @@ th[aria-sort="descending"] .kc-sort-up {
 }
 
 /* Buttons that act together; the confirm components sit in the same row. */
-.kc-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: var(--ks-space-2);
-  margin: 0;
-}
-
-.kc-actions > form {
-  margin: 0;
-}
 
 /* Facts: a name and its value, side by side where there is room, stacked on a narrow phone. */
-.kc-facts {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  align-items: baseline;
-  gap: var(--ks-space-1) var(--ks-space-4);
-  margin: 0;
-}
-
-.kc-facts dt {
-  color: var(--ks-text-mute);
-  font-size: var(--ks-text-xs);
-  font-weight: 500;
-}
-
-.kc-facts dd {
-  min-inline-size: 0;
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
-@media (max-width: 479px) {
-  .kc-facts {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-  }
-
-  .kc-facts dd {
-    margin-block-end: var(--ks-space-2);
-  }
-}
 
 /* A form: one column on a phone, two from 768px. Wide things (a note, a text area, a group of boxes, the buttons) take both. */
-.kc-form {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  column-gap: var(--ks-space-4);
-  align-items: start;
-  min-inline-size: 0;
-}
-
-.kc-form > * {
-  min-inline-size: 0;
-}
-
-@media (min-width: 768px) {
-  .kc-form {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-.kc-form > .kc-form-wide,
-.kc-form > .kc-choices,
-.kc-form > .kc-form-actions,
-.kc-form > .kc-panel-lede,
-.kc-form > .admin-actionbar,
-.kc-form > .kc-fold {
-  grid-column: 1 / -1;
-}
-
-.kc-form > .kc-panel-lede {
-  margin-block-end: var(--ks-space-4);
-}
-
-.kc-form > input[type="hidden"] {
-  display: none;
-}
-
-.kc-form-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--ks-space-2) var(--ks-space-3);
-  margin-block-start: var(--ks-space-2);
-}
-
-.kc-form-actions > form {
-  margin: 0;
-}
 
 /* A filter: search and choices in a row, the button at the end */
-.kc-filters {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-  gap: 0 var(--ks-space-4);
-  align-items: end;
-}
 
 /* The filter's buttons line up with the fields' bottom edge */
-.kc-filters > .kc-filters-actions {
-  margin-block: 0 var(--ks-space-4);
-}
 
 /* A few short lines inside a table cell or a notice */
-.kc-plain-list {
-  display: grid;
-  gap: var(--ks-space-1);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
 
 /* A stat's "of the limit" part, in the same line as the number. */
 .kc-stat-value small {

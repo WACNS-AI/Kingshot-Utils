@@ -14,10 +14,6 @@
     transition: none;
   }
 
-  .fill-bar {
-    animation: none;
-  }
-
   .admin-cat,
   .admin-sub,
   .admin-sheet .summary-chevron {
@@ -25,13 +21,11 @@
   }
 
   #war-room,
-  #gift-card,
-  .kc-tiles > .kc-tile {
+  #gift-card{
     animation: none;
   }
 
   .kc-fold-chevron { transition: none; }
-  details[open] > .kc-fold-body { animation: none; }
 
 }
 
@@ -44,9 +38,7 @@
 :lang(ar) .admin-eyebrow,
 :lang(ar) .admin-sheet-label,
 :lang(ar) .kc-more-heading,
-:lang(ar) .kc-page-eyebrow,
-:lang(ar) .kc-count-label,
-:lang(ar) .kc-live {
+:lang(ar) .kc-page-eyebrow{
   letter-spacing: 0;
   text-transform: none;
 }
@@ -56,7 +48,6 @@
    (unit words after numbers, countdown fallbacks, plan limits, alliance tags) reads in the body face, which has Arabic
    and tabular figures. Only Latin codes (gift codes) stay mono. */
 :lang(ar) .kingdom-chip,
-:lang(ar) .kc-count-value,
 :lang(ar) .kc-pager-link {
   font-family: var(--ks-font);
   font-variant-numeric: tabular-nums;

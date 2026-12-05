@@ -11,16 +11,6 @@
 .ally-c6 { --ally: var(--ks-series-6); }
 .ally-c7 { --ally: var(--ks-series-7); }
 
-.ally-swatch {
-  display: inline-block;
-  flex: none;
-  inline-size: 0.7em;
-  block-size: 0.7em;
-  border-radius: 2px;
-  background: var(--ally, var(--ks-series-1));
-  vertical-align: baseline;
-}
-
 /* Meters: capacity drawn as fill against its hard limit (crawler, status, kingdom fold). */
 .fill {
   inline-size: 100%;
@@ -29,27 +19,6 @@
   border: 1px solid var(--ks-line);
   border-radius: 3px;
   background: var(--ks-line);
-}
-
-.fill-bar {
-  display: block;
-  inline-size: var(--fill, 0%);
-  block-size: 100%;
-  background: var(--ks-gold);
-  animation: ks-stitch-in 700ms var(--ks-ease-out) both;
-}
-
-.fill:dir(rtl) .fill-bar {
-  animation-name: ks-stitch-in-rtl;
-}
-
-.fill-caption {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 2px 12px;
-  inline-size: 100%;
-  margin: 0;
 }
 
 /* Shell: the brand mark, the header account control, the footer links, the clock on narrow phones. */
@@ -365,82 +334,6 @@ a.chip::after {
   margin-block-end: 16px;
 }
 
-.col-chart {
-  position: relative;
-  padding-block-start: 18px;
-}
-
-.col-chart-max {
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline-start: 0;
-  color: var(--ks-text-mute);
-  font-size: var(--ks-text-xs);
-  font-variant-numeric: tabular-nums;
-}
-
-.col-chart-bars {
-  display: flex;
-  align-items: flex-end;
-  gap: 2px;
-  block-size: 160px;
-  margin: 0;
-  padding: 0;
-  border-block-start: 1px solid var(--ks-line);
-  border-block-end: 1px solid var(--ks-line);
-  list-style: none;
-}
-
 /* The slot (full height) is the hit target; the bar inside is the mark. */
-.col-chart-slot {
-  position: relative;
-  display: flex;
-  flex: 1 1 0;
-  align-items: flex-end;
-  justify-content: center;
-  block-size: 100%;
-  min-inline-size: 2px;
-  outline-offset: 1px;
-}
-
-.col-chart-bar {
-  display: block;
-  inline-size: 100%;
-  max-inline-size: 24px;
-  border-radius: 4px 4px 0 0;
-  background: var(--ks-gold);
-}
-
-.col-chart-slot:hover .col-chart-bar,
-.col-chart-slot:focus-visible .col-chart-bar {
-  background: var(--ks-gold-bright);
-}
-
-.col-chart-slot:hover::after,
-.col-chart-slot:focus-visible::after {
-  content: attr(data-tip);
-  position: absolute;
-  inset-block-end: calc(100% + 4px);
-  inset-inline-start: 50%;
-  z-index: 2;
-  padding: 4px 8px;
-  border-radius: 4px;
-  background: var(--ks-panel);
-  color: var(--ks-text);
-  font-size: var(--ks-text-xs);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  translate: -50% 0;
-  pointer-events: none;
-}
-
-.col-chart-axis {
-  display: flex;
-  justify-content: space-between;
-  margin-block-start: 4px;
-  color: var(--ks-text-mute);
-  font-size: var(--ks-text-xs);
-  font-variant-numeric: tabular-nums;
-}
 
 }

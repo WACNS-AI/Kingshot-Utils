@@ -34,7 +34,7 @@ public class BudgetTests
     private const int CoreWithHooksScriptBytes = 36 * 1024;
 
     /// <summary>A page with feature modules (home carries the most): core, its helpers and the modules it names.</summary>
-    private const int FeaturePageScriptBytes = 48 * 1024;
+    private const int FeaturePageScriptBytes = 52 * 1024; // the v2 shell carries its layout hooks (aurora, theme, spotlight, sheet, reveal) on every page
 
     private const int MaxFontPreloads = 3;
 
@@ -148,7 +148,6 @@ public class BudgetTests
         Assert.DoesNotContain("/js/features/sort.js", await PageAsync(f, "/players"));
         var home = await PageAsync(f, "/");
         Assert.Contains("/js/features/live-search.js?v=", home);
-        Assert.Contains("/js/features/countdown.js?v=", home);
         Assert.DoesNotContain("/js/features/admin.js", home);
 
         var owner = await AdminSession.SignedInAsync(f);

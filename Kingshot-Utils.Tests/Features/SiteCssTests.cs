@@ -251,7 +251,7 @@ public class SiteCssTests
     {
         var css = SiteCss;
         var keyframes = Regex.Matches(css, @"@keyframes (kc-[\w-]+)").Select(m => m.Groups[1].Value).ToList();
-        Assert.Equal(5, keyframes.Count);
+        Assert.Single(keyframes); // only the loading shimmer is left; the old entrance, sheen, pulse and fold keyframes lost their users
 
         foreach (var name in keyframes)
             Assert.Matches($@"animation(-name)?:[^;}}]*\b{name}\b", css);
@@ -263,49 +263,12 @@ public class SiteCssTests
         Assert.Contains(block, Regex.Replace(css, @"\s+", " "));
     }
 
-    [Theory]
-    [InlineData("kc-rise")]
-    public void Entrance_keyframes_never_start_invisible(string name)
-    {
-        var css = SiteCss;
-        var from = Regex.Match(css, $@"@keyframes {name}\s*\{{\s*from\s*\{{([^}}]*)\}}").Groups[1].Value;
-        Assert.NotEmpty(from);
-        Assert.Matches(@"opacity:\s*0?\.35\s*;", from);
-        Assert.DoesNotMatch(@"opacity:\s*0(\.0+)?\s*;", from);
-    }
-
-    [Theory]
-    [InlineData("kc-rise")]
-    public void Entrances_last_at_most_400_milliseconds(string name)
-    {
-        var match = Regex.Match(SiteCss, $@"animation:\s*{name}\s+([\d.]+)(ms|s)\b");
-        Assert.True(match.Success, $"no animation rule with a duration for {name}");
-        var value = double.Parse(match.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
-        var milliseconds = match.Groups[2].Value == "s" ? value * 1000 : value;
-        Assert.True(milliseconds <= 400, $"{name} lasts {milliseconds}ms");
-    }
-
     [Fact]
     public void Danger_button_fill_is_flat_so_dark_ink_keeps_contrast()
     {
         var body = Regex.Match(SiteCss, @"\.kc-btn--danger\s*\{([^}]*)\}").Groups[1].Value;
         Assert.NotEmpty(body);
         Assert.DoesNotContain("gradient", body);
-    }
-
-    [Fact]
-    public void Sheen_mirrors_under_rtl()
-    {
-        Assert.Matches(@"\[dir=""?rtl""?\]\s+\.kc-hero\s*\{[^}]*--kc-sheen-dir:\s*-1\s*;", SiteCss);
-    }
-
-    [Fact]
-    public void Sheen_keyframes_fade_out_by_the_end_of_the_sweep()
-    {
-        var body = Regex.Match(SiteCss, @"@keyframes kc-sheen\s*\{(.*?)\n\}", RegexOptions.Singleline).Groups[1].Value;
-        Assert.NotEmpty(body);
-        var last = Regex.Match(body, @"100%\s*\{([^}]*)\}").Groups[1].Value;
-        Assert.Matches(@"opacity:\s*0\s*;", last);
     }
 
     private static string BatchBlock => Source("20-kc-lists.css");
@@ -358,24 +321,6 @@ public class SiteCssTests
         Assert.DoesNotContain(".giftcode-copy", css);
     }
 
-    [Fact]
-    public void Fold_has_reduced_motion_guard()
-    {
-        var block = BatchBlock;
-        Assert.Contains("kc-fold-in", block);
-        Assert.Matches(
-            @"@media \(prefers-reduced-motion: reduce\)\s*\{[^@]*details\[open\] > \.kc-fold-body\s*\{[^}]*animation:\s*none",
-            Source("90-overrides.css")
-        );
-    }
-
-    [Fact]
-    public void Fold_panel_has_no_padding_of_its_own()
-    {
-        // .kc-panel pads 14px and the fold head and body pad again; the folded panel must not add a third layer.
-        Assert.Matches(@"\.kc-panel\.kc-fold\s*\{\s*padding:\s*0\s*;?\s*\}", BatchBlock);
-    }
-
     private static string AdminBlock => Source("20-kc-admin-shell.css");
 
     /// <summary>The body of the first top-level rule whose selector is exactly <paramref name="selector"/>.</summary>
@@ -401,19 +346,6 @@ public class SiteCssTests
                 return css[(open + 1)..i];
         }
         throw new InvalidOperationException("unclosed @media block");
-    }
-
-    [Fact]
-    public void Fill_bars_are_not_pale_blue()
-    {
-        var css = SiteCss;
-        foreach (var selector in new[] { ".fill-bar", ".col-chart-bar" })
-        {
-            var body = RuleBody(css, selector);
-            Assert.Contains("var(--ks-gold)", body);
-            Assert.DoesNotContain("--ks-info", body);
-            Assert.DoesNotContain("--ks-series-1", body);
-        }
     }
 
     [Fact]
@@ -453,18 +385,6 @@ public class SiteCssTests
         var sheetBase = Regex.Match(block, @"\.admin-sheet\s*\{\s*display:\s*block").Index;
         Assert.True(railBase > 0 && railBase < query, "base .admin-rail { display: none } must precede the 992px query");
         Assert.True(sheetBase > 0 && sheetBase < query, "base .admin-sheet { display: block } must precede the 992px query");
-    }
-
-    [Fact]
-    public void Actionbar_sits_above_the_tab_bar_only_where_the_tab_bar_shows()
-    {
-        var block = AdminBlock;
-        var phone = Regex.Match(block, @"\.admin-actionbar\s*\{[^}]*inset-block-end:\s*calc\(var\(--ks-tabbar-h\)").Success;
-        Assert.True(phone, "phone offset must clear the tab bar");
-        var desktop = "(min-width: 1024px)";
-        Assert.Matches(@"\.tabbar\s*\{[^}]*display:\s*none", MediaBody(SiteCss, desktop));
-        var wide = MediaBody(block, desktop);
-        Assert.Matches(@"\.admin-actionbar\s*\{[^}]*inset-block-end:\s*12px", wide);
     }
 
     [Fact]
@@ -529,13 +449,4 @@ public class SiteCssTests
         Assert.Contains(global, Regex.Replace(Source("90-overrides.css"), @"\s+", " "));
     }
 
-    [Fact]
-    public void Scout_row_name_is_a_44px_flex_target()
-    {
-        var body = Regex.Match(Batch3Block, @"\.sc-row-name\s*\{([^}]*)\}").Groups[1].Value;
-        Assert.NotEmpty(body);
-        Assert.Matches(@"display:\s*flex\s*;", body);
-        Assert.Matches(@"align-items:\s*center\s*;", body);
-        Assert.Matches(@"min-block-size:\s*44px\s*;", body);
-    }
 }

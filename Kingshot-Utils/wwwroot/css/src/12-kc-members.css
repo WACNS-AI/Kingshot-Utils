@@ -3,11 +3,5 @@
    The stack, lede, actions, facts, form grid, inline form and item cards are components (04-components.css). */
 
 /* Several kc-confirm and form buttons in a table cell stay on one row when they fit. */
-.kc-table .kc-actions {
-  justify-content: flex-end;
-}
 
-.kc-table .kc-actions .kc-confirm {
-  text-align: start;
-}
 }

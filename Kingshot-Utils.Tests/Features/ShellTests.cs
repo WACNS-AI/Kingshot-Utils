@@ -30,20 +30,22 @@ public class ShellTests
 
     /// <summary>The opening tag of the bottom-bar tab (or its desktop twin) for one destination.</summary>
     private static string TabTag(string html, string id) =>
-        Regex.Match(html, $"<(?:a|summary|button) class=\"tab\"[^>]*data-tab=\"{id}\"[^>]*>").Value;
+        Regex.Match(html, $"<(?:a|button)\\b[^>]*class=\"k-tab\"[^>]*data-tab=\"{id}\"[^>]*>").Value;
 
     private static string TopNav(string html)
     {
-        var start = html.IndexOf("<nav class=\"topnav\"", StringComparison.Ordinal);
+        var start = html.IndexOf("<nav class=\"k-topnav\"", StringComparison.Ordinal);
         Assert.True(start >= 0, "no desktop nav");
         return html[start..html.IndexOf("</nav>", start, StringComparison.Ordinal)];
     }
 
+    /// <summary>The More sheet: a dialog that follows the tab bar (the bottom sheet contract of K/_Sheet).</summary>
     private static string TabBar(string html)
     {
-        var start = html.IndexOf("<nav class=\"tabbar\"", StringComparison.Ordinal);
-        Assert.True(start >= 0, "no bottom bar");
-        return html[start..html.IndexOf("</nav>", start, StringComparison.Ordinal)];
+        Assert.Contains("<nav class=\"k-tabbar\"", html);
+        var start = html.IndexOf("<dialog class=\"k-sheet\" id=\"more-sheet\"", StringComparison.Ordinal);
+        Assert.True(start >= 0, "no More sheet");
+        return html[start..html.IndexOf("</dialog>", start, StringComparison.Ordinal)];
     }
 
     [Fact]
@@ -52,8 +54,8 @@ public class ShellTests
         using var f = new SiteFactory();
         var html = await Page(f.CreateClient(), "/bear-hunt");
 
-        Assert.Equal(5, Regex.Matches(html, "class=\"tab\"").Count);
-        var ids = Regex.Matches(html, "<(?:a|summary) class=\"tab\"[^>]*data-tab=\"(\\w+)\"").Select(m => m.Groups[1].Value).ToArray();
+        Assert.Equal(5, Regex.Matches(html, "class=\"k-tab\"").Count);
+        var ids = Regex.Matches(html, "<(?:a|button)\\b[^>]*class=\"k-tab\"[^>]*data-tab=\"(\\w+)\"").Select(m => m.Groups[1].Value).ToArray();
         Assert.Equal(TabIds, ids);
     }
 
@@ -73,9 +75,8 @@ public class ShellTests
         using var f = new SiteFactory();
         var client = f.CreateClient();
 
-        // Home is on the v2 shell (k-tab); the privacy page is still on the old one (tab).
         var home = await Page(client, "/");
-        Assert.Matches("<a class=\"k-tab\"[^>]*data-tab=\"home\" aria-current=\"page\"", home);
+        Assert.Contains("aria-current=\"page\"", TabTag(home, "home"));
         Assert.DoesNotContain("aria-current=\"page\"", TabTag(await Page(client, "/bear-hunt"), "home"));
     }
 
@@ -125,7 +126,7 @@ public class ShellTests
 
         // Everything the account popover holds is also in the sheet, so it works in a browser without popovers.
         var menu = Regex
-            .Match(html, "<div class=\"kc-pop acct-pop\" id=\"acct-pop\" popover>.*?</div>\\s*</div>", RegexOptions.Singleline)
+            .Match(html, "<div class=\"k-pop k-pop--acct\" id=\"acct-pop\" popover>.*?</div>\\s*</div>", RegexOptions.Singleline)
             .Value;
         foreach (var href in Regex.Matches(menu, "<a [^>]*href=\"([^\"]+)\"").Select(m => m.Groups[1].Value))
             Assert.Contains($"href=\"{href}\"", sheet);
@@ -135,7 +136,7 @@ public class ShellTests
         var signOut = Regex
             .Match(sheet, "<form method=\"post\" action=\"/signout\">(?:(?!</form>).)*</form>", RegexOptions.Singleline)
             .Value;
-        Assert.Contains("<button type=\"submit\" class=\"kc-more-link\">Sign out</button>", signOut);
+        Assert.Contains("<button type=\"submit\" class=\"k-more-link\">Sign out</button>", signOut);
         Assert.Contains("name=\"__RequestVerificationToken\"", signOut);
     }
 
@@ -167,7 +168,7 @@ public class ShellTests
         var html = await Page(f.CreateClient(), "/bear-hunt", arabic: true);
 
         Assert.Contains("dir=\"rtl\"", html);
-        Assert.Equal(5, Regex.Matches(html, "class=\"tab\"").Count);
+        Assert.Equal(5, Regex.Matches(html, "class=\"k-tab\"").Count);
     }
 
     [Fact]
@@ -180,12 +181,12 @@ public class ShellTests
 
         var html = await (await player.GetAsync("/bear-hunt")).Content.ReadAsStringAsync();
 
-        Assert.Contains("class=\"kingdom-chip\"", html);
+        Assert.Contains("class=\"k-kchip\"", html);
         Assert.Contains("href=\"/kingdoms/1241\"", html);
         // The accessible name starts with the visible "#1241": no aria-label overrides the chip's text.
-        var chip = Regex.Match(html, "<a class=\"kingdom-chip\"[^>]*>").Value;
+        var chip = Regex.Match(html, "<a class=\"k-kchip\"[^>]*>").Value;
         Assert.DoesNotContain("aria-label", chip);
-        Assert.Contains("<span class=\"visually-hidden\">Kingdom</span>", html);
+        Assert.Contains("<span class=\"k-sr\">Kingdom</span>", html);
     }
 
     [Fact]
@@ -196,8 +197,8 @@ public class ShellTests
 
         foreach (var section in new[] { "players", "alliances", "kingdoms", "events", "sign-ups", "bear-hunt" })
             Assert.Contains($"data-nav=\"{section}\"", sheet);
-        Assert.Contains("id=\"kc-more-scout\"", sheet);
-        Assert.Contains("id=\"kc-more-events\"", sheet);
+        Assert.Contains("id=\"k-more-scout\"", sheet);
+        Assert.Contains("id=\"k-more-events\"", sheet);
     }
 
     [Fact]
@@ -210,9 +211,9 @@ public class ShellTests
 
         var html = await Page(f.CreateClient(), "/bear-hunt");
 
-        Assert.DoesNotContain("id=\"kc-more-scout\"", html);
+        Assert.DoesNotContain("id=\"k-more-scout\"", html);
         Assert.DoesNotContain("data-nav=\"alliances\"", TabBar(html));
-        Assert.Contains("id=\"kc-more-events\"", html);
+        Assert.Contains("id=\"k-more-events\"", html);
     }
 
     [Fact]
@@ -221,7 +222,7 @@ public class ShellTests
         using var f = new SiteFactory();
         var html = await Page(f.CreateClient(), "/bear-hunt");
 
-        Assert.DoesNotContain("class=\"kingdom-chip\"", html);
+        Assert.DoesNotContain("class=\"k-kchip\"", html);
     }
 
     [Fact]
@@ -244,18 +245,18 @@ public class ShellTests
         foreach (var id in new[] { "scout", "events", "more" })
         {
             Assert.Matches(
-                $"<button type=\"button\" class=\"topnav-link topnav-btn\" popovertarget=\"nav-pop-{id}\" aria-controls=\"nav-pop-{id}\" data-tab=\"{id}\"",
+                $"<button type=\"button\" class=\"k-topnav-link k-topnav-btn\" popovertarget=\"nav-pop-{id}\" aria-controls=\"nav-pop-{id}\" data-tab=\"{id}\"",
                 nav
             );
-            Assert.Matches($"<div class=\"kc-pop topnav-pop\" id=\"nav-pop-{id}\" popover>", nav);
+            Assert.Matches($"<div class=\"k-pop\" id=\"nav-pop-{id}\" popover>", nav);
         }
-        Assert.Contains("class=\"kc-pop-link\" href=\"/players\" data-nav=\"players\"", nav);
+        Assert.Contains("class=\"k-pop-link\" href=\"/players\" data-nav=\"players\"", nav);
         Assert.DoesNotContain("<details", nav);
         Assert.DoesNotContain("dropdown", html);
         Assert.DoesNotContain("data-bs-", html);
         Assert.DoesNotContain("bootstrap", html, StringComparison.OrdinalIgnoreCase);
         Assert.All(Regex.Matches(html, "<script (?:type=\"module\" )?src=\"([^\"?]+)").Select(m => m.Groups[1].Value), src => Assert.StartsWith("/js/", src)); // ours only
-        Assert.Contains("<script type=\"module\" src=\"/js/core.js?v=", html);
+        Assert.Contains("<script type=\"module\" src=\"/js/k/core.js?v=", html);
     }
 
     [Fact]
@@ -278,11 +279,11 @@ public class ShellTests
         var html = await (await player.GetAsync("/bear-hunt")).Content.ReadAsStringAsync();
 
         Assert.Matches(
-            "<button type=\"button\" class=\"acct-btn\" popovertarget=\"acct-pop\" aria-controls=\"acct-pop\" aria-label=\"Account menu: [^\"]+\">",
+            "<button type=\"button\" class=\"k-acct-btn\" popovertarget=\"acct-pop\" aria-controls=\"acct-pop\" aria-label=\"Account menu: [^\"]+\">",
             html
         );
         var menu = Regex
-            .Match(html, "<div class=\"kc-pop acct-pop\" id=\"acct-pop\" popover>.*?</div>\\s*</div>", RegexOptions.Singleline)
+            .Match(html, "<div class=\"k-pop k-pop--acct\" id=\"acct-pop\" popover>.*?</div>\\s*</div>", RegexOptions.Singleline)
             .Value;
         Assert.Contains("href=\"/account\"", menu);
         Assert.Contains("href=\"/advisor\"", menu);
@@ -297,8 +298,8 @@ public class ShellTests
         using var f = new SiteFactory();
         var html = await Page(f.CreateClient(), "/bear-hunt", arabic);
 
-        Assert.Contains($"<nav class=\"topnav\" aria-label=\"{header}\">", html);
-        Assert.Contains($"<nav class=\"tabbar\" aria-label=\"{tabBar}\">", html);
+        Assert.Contains($"<nav class=\"k-topnav\" aria-label=\"{header}\">", html);
+        Assert.Contains($"<nav class=\"k-tabbar\" aria-label=\"{tabBar}\">", html);
         Assert.NotEqual(header, tabBar);
     }
 

@@ -53,23 +53,15 @@ public class AdminShellTests : IClassFixture<AdminShellFixture>
         var html = await res.Content.ReadAsStringAsync();
 
         Assert.Equal(System.Net.HttpStatusCode.OK, res.StatusCode);
-        // Pages already on the v2 owner shell (_AdminLayout) carry its k-adm frame; the rest still carry the old chrome.
-        if (html.Contains("class=\"k-body k-adm\"", StringComparison.Ordinal))
-        {
-            Assert.Contains("class=\"k-adm-frame", html);
-            Assert.Contains("<header class=\"k-adm-top\">", html);
-            Assert.Contains("class=\"k-adm-side\"", html);
-            Assert.Contains("class=\"k-adm-nav\"", html);
-            Assert.Contains("<main id=\"main\" class=\"k-adm-main", html);
-            Assert.Contains("data-admin-where", html);
-            return;
-        }
-
-        Assert.Contains("class=\"admin-side\"", html);
-        Assert.Contains("class=\"admin-rail\"", html);
-        Assert.Contains("class=\"admin-sheet\"", html);
-        Assert.Contains("<header class=\"admin-top\">", html);
-        Assert.Contains("data-admin-title", html);
+        // Every owner page is on the v2 owner shell (_AdminLayout): its k-adm frame, top bar, side menu, navigation and main.
+        Assert.Contains("class=\"k-body k-adm\"", html);
+        Assert.Contains("class=\"k-adm-frame", html);
+        Assert.Contains("<header class=\"k-adm-top\">", html);
+        Assert.Contains("class=\"k-adm-side\"", html);
+        Assert.Contains("class=\"k-adm-nav\"", html);
+        Assert.Contains("<main id=\"main\" class=\"k-adm-main", html);
+        Assert.Contains("data-admin-where", html);
+        Assert.DoesNotContain("class=\"admin-rail\"", html);
     }
 
     public static TheoryData<string> V2OwnerPages() =>

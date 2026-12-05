@@ -111,7 +111,7 @@ public class SearchPagesTests
 
         var html = await GetAsync(f, "/alliances/search?q=NewAge");
 
-        Assert.Contains("class=\"sc-row\"", html);
+        Assert.Contains("<a class=\"k-row\" href=\"/alliances/1241/NAM\"", html);
         Assert.Contains("data-search-alliance=\"1241:NAM\"", html);
         Assert.Contains("href=\"/players/search?q=NewAge\"", html);
     }
@@ -128,8 +128,8 @@ public class SearchPagesTests
 
         var alliances = await GetAsync(f, "/alliances/search?q=NewAge", "ar");
         Assert.Contains("dir=\"rtl\"", alliances);
-        Assert.Matches("<span dir=\"ltr\">\\[NAM\\]</span>", alliances);
-        Assert.Matches("<a class=\"sc-row-name\" href=\"/alliances/1241/NAM\"", alliances);
+        Assert.Matches("<a class=\"k-row\" href=\"/alliances/1241/NAM\"", alliances);
+        Assert.Contains("[NAM]", alliances);
     }
 
     [Fact]

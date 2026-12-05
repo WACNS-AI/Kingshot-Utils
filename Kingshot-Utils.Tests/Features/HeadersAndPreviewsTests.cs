@@ -192,9 +192,9 @@ public class HeadersAndPreviewsTests
         Assert.Contains("<meta property=\"og:title\" content=\"ManOfSteel\"", html);
         Assert.Contains("<meta property=\"og:description\" content=\"Power 1.03B · Kingdom 1241 · [ULU]\"", html);
         // Our own stored copy, as an absolute link; never the game's or the data provider's address.
-        Assert.Matches("<meta property=\"og:image\" content=\"http://localhost/img/[0-9a-f]{40}\"", html);
+        Assert.Matches("<meta property=\"og:image\" content=\"http://localhost/og/player/183828662.png\"", html);
         Assert.DoesNotContain("og-default.png", html); // the page's own image wins over the brand card
-        Assert.Contains("<meta name=\"twitter:card\" content=\"summary\"", html);
+        Assert.Contains("<meta name=\"twitter:card\" content=\"summary_large_image\"", html);
         Assert.DoesNotContain("akamaized", html);
     }
 

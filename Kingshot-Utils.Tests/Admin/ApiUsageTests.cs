@@ -66,8 +66,8 @@ public class ApiUsageTests
 
         var html = await (await admin.GetAsync("/admin/usage")).Content.ReadAsStringAsync();
 
-        Assert.Contains("1,000 <small>/ 10,000", html);
-        Assert.Contains("10 <small>/ 100", html);
+        Assert.Contains("1,000 / 10,000", html);
+        Assert.Contains("10 / 100", html);
         Assert.Contains("data-usage-keys-reported=\"2\"", html);
         Assert.Contains("data-usage-key=\"3\"", html);
         Assert.Contains("Usage unavailable", html);
