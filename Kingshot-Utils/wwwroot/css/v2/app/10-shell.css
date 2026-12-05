@@ -531,11 +531,13 @@
     color: var(--k-on-accent);
   }
 
+  /* A long label (the KvK tab in Arabic) wraps onto a second line instead of truncating. */
   .k-tabbar .k-tab-label {
     max-inline-size: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.1;
+    text-wrap: balance;
   }
 
   .k-search-slot--tabbar {

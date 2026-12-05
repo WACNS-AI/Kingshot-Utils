@@ -263,12 +263,12 @@
     --k-bg: #000000;
     --k-surface: #0a0a0a;
     --k-surface-glass: rgba(0, 0, 0, 0.94);
-    --k-line: rgba(255, 255, 255, 0.6);
+    --k-line: #bfbfbf;
     --k-line-strong: #ffffff;
     --k-text: #ffffff;
-    --k-text-2: #e0e0e0;
+    --k-text-2: #f2f2f2;
     --k-accent: #ffe600;
-    --k-accent-2: #00e5ff;
+    --k-accent-2: #ffe600;
     --k-on-accent: #000000;
     --k-focus: #ffffff;
     --k-aurora-1: #6a3dff;
@@ -536,6 +536,21 @@
 
   /* The contrast theme is for reading: plain ground, no light behind the text. */
   [data-theme="contrast"] .k-aurora {
+    display: none;
+  }
+
+  /* ...and no glow anywhere else either: card washes, the hero's outer glow and the pass card's gradient become flat ground. */
+  [data-theme="contrast"] .k-card--hero {
+    background: var(--k-surface);
+    border-color: var(--k-line-strong);
+    box-shadow: none;
+  }
+
+  [data-theme="contrast"] .k-pass {
+    background: var(--k-surface);
+  }
+
+  [data-theme="contrast"] .k-pass::before {
     display: none;
   }
 
@@ -1143,11 +1158,13 @@
     color: var(--k-on-accent);
   }
 
+  /* A long label (the KvK tab in Arabic) wraps onto a second line instead of truncating. */
   .k-tabbar .k-tab-label {
     max-inline-size: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.1;
+    text-wrap: balance;
   }
 
   .k-search-slot--tabbar {
@@ -1610,6 +1627,7 @@
     flex: 1;
     align-items: center;
     justify-content: center;
+    gap: var(--k-space-2);
     padding-inline: var(--k-space-4);
     border-radius: var(--k-radius-pill);
     font-size: var(--k-text-sm);
@@ -1830,8 +1848,9 @@
     inline-size: var(--k-avatar-size, 2.5rem);
     block-size: var(--k-avatar-size, 2.5rem);
     border-radius: 50%;
-    border: 1px solid var(--k-line);
-    background-color: var(--k-surface);
+    border: 1px solid var(--k-line-strong);
+    /* A placeholder (no picture, or one still loading) must read on the page: a tint of the accent, not the page's own tone. */
+    background-color: color-mix(in srgb, var(--k-accent) 30%, var(--k-surface));
     object-fit: cover;
   }
 
@@ -2467,7 +2486,12 @@
     overflow-x: auto;
     border: 1px solid var(--k-line);
     border-radius: var(--k-radius-md);
-    background: var(--k-surface);
+    background:
+      linear-gradient(to right, var(--k-surface) 30%, transparent) left center / 2rem 100% no-repeat local,
+      linear-gradient(to left, var(--k-surface) 30%, transparent) right center / 2rem 100% no-repeat local,
+      radial-gradient(farthest-side at 0 50%, color-mix(in srgb, var(--k-text) 22%, transparent), transparent) left center / 0.75rem 100% no-repeat scroll,
+      radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, var(--k-text) 22%, transparent), transparent) right center / 0.75rem 100% no-repeat scroll,
+      var(--k-surface);
   }
 
   /* A sticky head sticks to the page, which a scrolling wrapper would stop. */
@@ -2596,6 +2620,12 @@
     .k-table--stack,
     .k-table--stack :is(tbody, tfoot, tr, th, td) {
       display: block;
+    }
+
+    /* A block table makes its caption a shrink-to-fit anonymous box: keep it the table's full width. */
+    .k-table--stack > .k-table-caption {
+      display: block;
+      inline-size: 100%;
     }
 
     .k-table--stack thead,
@@ -5771,6 +5801,10 @@
   }
 
   /* The mood tint: a soft glow in the hero's corner, in the colour the aurora behind the page is pulled toward. */
+  [data-theme="contrast"] .k-home-hero::before {
+    display: none;
+  }
+
   .k-home-hero::before {
     content: "";
     position: absolute;
@@ -7242,7 +7276,7 @@
   @media (min-width: 52rem) {
     .k-player-hero {
       grid-template-columns: minmax(16rem, 22rem) 1fr;
-      align-items: start;
+      align-items: center;
     }
 
     .k-player-body {

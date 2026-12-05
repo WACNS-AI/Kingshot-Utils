@@ -176,6 +176,15 @@
     border-radius: var(--k-radius-sm);
   }
 
+  /* A table inside a fold (the sign-ups): tighter cells and wrapping heads so every column, the actions too, fits the card. */
+  .k-fold-body .k-table :is(th, td) {
+    padding-inline: var(--k-space-3);
+  }
+
+  .k-fold-body .k-table thead th {
+    white-space: normal;
+  }
+
   .k-gx-attend {
     display: flex;
     flex-wrap: wrap;

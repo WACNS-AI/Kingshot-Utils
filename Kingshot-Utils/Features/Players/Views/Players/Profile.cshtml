@@ -138,8 +138,7 @@
 
 <div class="k-player-body">
     <div class="k-player-side">
-        <section aria-labelledby="ranks-title">
-            <h2 id="ranks-title" class="k-players-title">@L["Players.Ranks"]</h2>
+        <section aria-label="@L["Players.Ranks"].Value" data-player-ranks>
             @if (p.Ranks.Count > 0)
             {
                 <k-table caption="@L["Players.Ranks"].Value">
@@ -173,6 +172,7 @@
             }
             else
             {
+                <h2 class="k-players-title">@L["Players.Ranks"]</h2>
                 <partial name="K/_Empty" model='new KEmptyVm(L["Players.NoRanks"].Value, null, null, null)' />
             }
         </section>

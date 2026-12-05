@@ -70,7 +70,19 @@
   .k-mem-facts dd {
     margin: 0;
     min-inline-size: 0;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
+  }
+
+  /* Phones: label over value, so the value gets the card's full width and words (emails) are never squeezed mid-word. */
+  @media (max-width: 40rem) {
+    .k-mem-facts {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+
+    .k-mem-facts dd {
+      margin-block-end: var(--k-space-3);
+    }
   }
 
   .k-mem-mute {

@@ -94,6 +94,21 @@
     display: none;
   }
 
+  /* ...and no glow anywhere else either: card washes, the hero's outer glow and the pass card's gradient become flat ground. */
+  [data-theme="contrast"] .k-card--hero {
+    background: var(--k-surface);
+    border-color: var(--k-line-strong);
+    box-shadow: none;
+  }
+
+  [data-theme="contrast"] .k-pass {
+    background: var(--k-surface);
+  }
+
+  [data-theme="contrast"] .k-pass::before {
+    display: none;
+  }
+
   @media (prefers-color-scheme: light) {
     [data-theme="auto"] .k-aurora {
       opacity: 0.55;

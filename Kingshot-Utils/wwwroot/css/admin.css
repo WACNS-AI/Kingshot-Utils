@@ -824,7 +824,19 @@
   .k-mem-facts dd {
     margin: 0;
     min-inline-size: 0;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
+  }
+
+  /* Phones: label over value, so the value gets the card's full width and words (emails) are never squeezed mid-word. */
+  @media (max-width: 40rem) {
+    .k-mem-facts {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+
+    .k-mem-facts dd {
+      margin-block-end: var(--k-space-3);
+    }
   }
 
   .k-mem-mute {
@@ -1660,6 +1672,15 @@
     padding-inline: var(--k-space-2);
     border: 1px solid var(--k-line);
     border-radius: var(--k-radius-sm);
+  }
+
+  /* A table inside a fold (the sign-ups): tighter cells and wrapping heads so every column, the actions too, fits the card. */
+  .k-fold-body .k-table :is(th, td) {
+    padding-inline: var(--k-space-3);
+  }
+
+  .k-fold-body .k-table thead th {
+    white-space: normal;
   }
 
   .k-gx-attend {

@@ -226,7 +226,7 @@
   @media (min-width: 52rem) {
     .k-player-hero {
       grid-template-columns: minmax(16rem, 22rem) 1fr;
-      align-items: start;
+      align-items: center;
     }
 
     .k-player-body {

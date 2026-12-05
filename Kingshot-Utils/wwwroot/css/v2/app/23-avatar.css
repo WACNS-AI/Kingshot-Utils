@@ -6,8 +6,9 @@
     inline-size: var(--k-avatar-size, 2.5rem);
     block-size: var(--k-avatar-size, 2.5rem);
     border-radius: 50%;
-    border: 1px solid var(--k-line);
-    background-color: var(--k-surface);
+    border: 1px solid var(--k-line-strong);
+    /* A placeholder (no picture, or one still loading) must read on the page: a tint of the accent, not the page's own tone. */
+    background-color: color-mix(in srgb, var(--k-accent) 30%, var(--k-surface));
     object-fit: cover;
   }
 
