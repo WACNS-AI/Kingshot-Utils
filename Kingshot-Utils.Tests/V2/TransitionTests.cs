@@ -63,6 +63,34 @@ public class TransitionTests
     }
 
     [NodeFact]
+    public void An_aborted_transition_raises_no_unhandled_rejection()
+    {
+        var script = Path.Combine(SiteCssTests.RepoRoot(), "Kingshot-Utils", "wwwroot", "js", "k", "transitions.js");
+        var code =
+            "let bad=0; process.on('unhandledRejection',()=>bad++);"
+            + "import(`data:text/javascript;base64,${Buffer.from(require('fs').readFileSync(process.argv[1],'utf8')).toString('base64')}`).then(async m=>{"
+            + "const err=()=>Promise.reject(new Error('InvalidStateError: ViewTransition opt-in disabled'));"
+            + "m.swallow({ready:err(),finished:err(),updateCallbackDone:err()});"
+            + "m.swallow(null); m.swallow({});"
+            + "const t=()=>({skipped:0,ready:err(),finished:err(),updateCallbackDone:err(),skipTransition(){this.skipped++;}});"
+            + "const a=t(); m.onPageSwap({viewTransition:a}); m.onPageSwap({viewTransition:null}); m.onPageSwap({});"
+            + "const style={setProperty(){},removeProperty(){}}; m.name({style},'k-hero-x');"
+            + "const b=t(); m.onPageSwap({viewTransition:b});"
+            + "if(a.skipped!==1||b.skipped!==0) throw new Error('skip: '+a.skipped+','+b.skipped);"
+            + "await new Promise(r=>setTimeout(r,50)); console.log(bad);})";
+        var psi = new ProcessStartInfo(NodeRuntime.Require()) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
+        psi.ArgumentList.Add("-e");
+        psi.ArgumentList.Add(code);
+        psi.ArgumentList.Add(script);
+        using var p = Process.Start(psi)!;
+        var output = p.StandardOutput.ReadToEnd().Trim();
+        var err = p.StandardError.ReadToEnd();
+        Assert.True(p.WaitForExit(30_000));
+        Assert.True(p.ExitCode == 0, err);
+        Assert.Equal("0", output);
+    }
+
+    [NodeFact]
     public void The_script_names_rows_like_VtNames()
     {
         string[][] keys =
