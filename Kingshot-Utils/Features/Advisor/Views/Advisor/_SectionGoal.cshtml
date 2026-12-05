@@ -6,32 +6,33 @@
     var filled = AdvisorFormView.Filled(a.UpgradeGoal?.BuilderReadyUtc, a.UpgradeGoal?.SecondBuilderReadyUtc, a.UpgradeGoal?.DeadlineUtc);
     var open = AdvisorFormView.HasError(ViewData.ModelState, "Account.UpgradeGoal.Target", "Account.UpgradeGoal.TroopType", "Account.UpgradeGoal.Builders", "Account.UpgradeGoal.BuilderReadyUtc", "Account.UpgradeGoal.SecondBuilderReadyUtc", "Account.UpgradeGoal.DeadlineUtc");
 }
-<details class="kc-panel kc-fold" id="advisor-upgrade-goal" open="@open">
-    <partial name="Kc/_FoldHead" model='(L["Advisor.Section.Goal"].Value, (string?)L["Advisor.Fold.Filled", filled, 3].Value)' />
-    <div class="kc-fold-body kc-stack">
-        <p class="kc-panel-lede">@L["Advisor.Goal.Help"]</p>
-        <div class="kc-form-grid">
-            <kc-field label="@L["Advisor.Field.UpgradeGoal.Target"].Value">
+@{
+    Func<object?, IHtmlContent> body =
+        @<div class="adv-stack">
+        <p class="adv-note">@L["Advisor.Goal.Help"]</p>
+        <div class="adv-grid">
+            <k-field label="@L["Advisor.Field.UpgradeGoal.Target"].Value">
                 <select asp-for="Account.UpgradeGoal!.Target" asp-items="AdvisorFormView.Options<AdvisorGoalTarget>(L)"></select>
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.UpgradeGoal.TroopType"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.UpgradeGoal.TroopType"].Value">
                 <select asp-for="Account.UpgradeGoal!.TroopType" asp-items="AdvisorFormView.Options<AdvisorTroopType>(L)"></select>
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.UpgradeGoal.Builders"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.UpgradeGoal.Builders"].Value">
                 <input asp-for="Account.UpgradeGoal!.Builders" type="number" min="1" max="2" value="@(Model.Account.UpgradeGoal?.Builders ?? 1)" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.UpgradeGoal.BuilderReadyUtc"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.UpgradeGoal.BuilderReadyUtc"].Value">
                 <input asp-for="Account.UpgradeGoal!.BuilderReadyUtc" type="datetime-local" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.UpgradeGoal.SecondBuilderReadyUtc"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.UpgradeGoal.SecondBuilderReadyUtc"].Value">
                 <input asp-for="Account.UpgradeGoal!.SecondBuilderReadyUtc" type="datetime-local" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.UpgradeGoal.DeadlineUtc"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.UpgradeGoal.DeadlineUtc"].Value">
                 <input asp-for="Account.UpgradeGoal!.DeadlineUtc" type="datetime-local" />
-            </kc-field>
+            </k-field>
         </div>
-        <div class="kc-form-actions">
-            <button type="submit" kc-button="primary">@L["Advisor.Save.Route"]</button>
+        <div class="adv-actions">
+            <k-button type="submit" kind="filled">@L["Advisor.Save.Route"]</k-button>
         </div>
-    </div>
-</details>
+        </div>;
+}
+<partial name="K/_Fold" model='new KFoldVm("advisor-upgrade-goal", L["Advisor.Section.Goal"].Value, open, body(null), L["Advisor.Fold.Filled", filled, 3].Value)' />

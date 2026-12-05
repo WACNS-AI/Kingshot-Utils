@@ -164,12 +164,18 @@ Kingshot_Utils.Features.Kvk.KvkMatchupIndex
     Singleton Kingshot_Utils.Features.Kvk.KvkMatchupIndex
 Kingshot_Utils.Features.Kvk.KvkService
     Scoped Kingshot_Utils.Features.Kvk.KvkService
+Kingshot_Utils.Features.Mood.IMoodSources
+    Singleton Kingshot_Utils.Features.Mood.StoredMoodSources
+Kingshot_Utils.Features.Mood.SiteMood
+    Singleton Kingshot_Utils.Features.Mood.SiteMood
 Kingshot_Utils.Features.Plans.PlanService
     Singleton Kingshot_Utils.Features.Plans.PlanService
 Kingshot_Utils.Features.Players.PlayerService
     Scoped Kingshot_Utils.Features.Players.PlayerService
 Kingshot_Utils.Features.Scout.ScoutHubBuilder
     Scoped Kingshot_Utils.Features.Scout.ScoutHubBuilder
+Kingshot_Utils.Features.Search.SiteSearch
+    Scoped Kingshot_Utils.Features.Search.SiteSearch
 Kingshot_Utils.Features.ShareCards.IShareCardGate
     Singleton Kingshot_Utils.Features.ShareCards.AnonymousShareCardGate
 Kingshot_Utils.Features.ShareCards.IShareCardPainter

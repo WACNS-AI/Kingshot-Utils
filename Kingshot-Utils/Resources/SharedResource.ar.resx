@@ -2009,6 +2009,7 @@
   <data name="History.Change30d" xml:space="preserve"><value>التغيّر خلال 30 يومًا</value></data>
   <data name="History.PowerTrend" xml:space="preserve"><value>القوة عبر الزمن</value></data>
   <data name="History.TrendLabel" xml:space="preserve"><value>{0}: {1} في {2}، و{3} في {4}</value></data>
+  <data name="History.Column.Day" xml:space="preserve"><value>اليوم (UTC)</value></data>
   <data name="History.AllianceMoves" xml:space="preserve"><value>تنقلات بين التحالفات</value></data>
   <data name="History.NameChanges" xml:space="preserve"><value>تغييرات الاسم</value></data>
   <data name="History.RenamedFrom" xml:space="preserve"><value>الاسم السابق</value></data>
@@ -2253,6 +2254,17 @@
   <data name="Search.Suggest.None" xml:space="preserve"><value>لا توجد نتيجة مخزّنة لـ «{0}». اضغط الزر للبحث عنها.</value></data>
   <data name="Search.Suggest.Count" xml:space="preserve"><value>{0} اقتراحات</value></data>
   <data name="Search.Suggest.Hint" xml:space="preserve"><value>اكتب {0} أحرف على الأقل من الاسم، أو معرّف اللاعب.</value></data>
+  <data name="Search.Spot.Open" xml:space="preserve"><value>ابحث في الموقع</value></data>
+  <data name="Search.Spot.Placeholder" xml:space="preserve"><value>ابحث عن لاعب أو تحالف أو مملكة أو صفحة</value></data>
+  <data name="Search.Spot.Close" xml:space="preserve"><value>إغلاق البحث</value></data>
+  <data name="Search.Spot.Hint" xml:space="preserve"><value>ابحث عن اللاعبين والتحالفات والممالك والصفحات. اضغط / لفتح البحث من أي صفحة.</value></data>
+  <data name="Search.Spot.TooShort" xml:space="preserve"><value>تابع الكتابة: الاسم يحتاج إلى حرفين إضافيين على الأقل.</value></data>
+  <data name="Search.Spot.Count" xml:space="preserve"><value>{0} نتيجة</value></data>
+  <data name="Search.Spot.Results" xml:space="preserve"><value>نتائج البحث</value></data>
+  <data name="Search.Spot.Pages" xml:space="preserve"><value>الصفحات</value></data>
+  <data name="Search.Spot.Keys" xml:space="preserve"><value>الأسهم للتنقل، Enter للفتح، Escape للإغلاق</value></data>
+  <data name="Search.Spot.Page.Title" xml:space="preserve"><value>بحث</value></data>
+  <data name="Search.Spot.Page.Lead" xml:space="preserve"><value>اللاعبون والتحالفات والممالك والصفحات التي يعرفها الموقع بالفعل.</value></data>
   <data name="Admin.Crawler.Set.SuggestResults" xml:space="preserve"><value>الاقتراحات المعروضة أثناء الكتابة</value></data>
   <data name="Admin.Crawler.Error.SuggestResults" xml:space="preserve"><value>يجب أن تكون الاقتراحات أثناء الكتابة من 1 إلى 20.</value></data>
   <data name="Kvk.NoMatchup" xml:space="preserve"><value>لا توجد مواجهة حرب ممالك مسجّلة للمملكة {0} في هذا الموسم. ربما لم تدخل حرب الممالك بعد، أو أن رقم المملكة غير صحيح.</value></data>
@@ -2619,8 +2631,6 @@
   <data name="Scout.Kingdom.YourKingdom" xml:space="preserve"><value>مملكتك</value></data>
   <data name="Scout.Roster.Open" xml:space="preserve"><value>افتح الملف</value></data>
   <data name="Scout.Fold.History" xml:space="preserve"><value>السجل</value></data>
-  <data name="Scout.History.Load" xml:space="preserve"><value>عرض السجل</value></data>
-  <data name="Scout.History.Hint" xml:space="preserve"><value>لا يُحمَّل السجل إلا عند طلبه لتبقى هذه الصفحة خفيفة.</value></data>
   <data name="Scout.Roster.SortLabel" xml:space="preserve"><value>رتّب الأعضاء حسب</value></data>
   <data name="Scout.Roster.Name" xml:space="preserve"><value>الاسم</value></data>
   <data name="Scout.Compare.ShareLabel" xml:space="preserve"><value>حصة القوة المشتركة: {0}% لـ {1}، و{2}% لـ {3}</value></data>
@@ -2826,6 +2836,8 @@
   <data name="Admin.Settings.Theme.ember" xml:space="preserve"><value>جمري</value></data>
   <data name="Admin.Settings.Theme.jade" xml:space="preserve"><value>يشمي</value></data>
   <data name="Admin.Settings.Theme.contrast" xml:space="preserve"><value>تباين عالٍ</value></data>
+  <data name="Admin.Settings.KvkBattleStages" xml:space="preserve"><value>أسماء مراحل حرب الممالك التي تعني المعركة</value></data>
+  <data name="Admin.Settings.KvkBattleStagesHelp" xml:space="preserve"><value>أسماء المراحل مفصولة بفواصل (لا يهم حجم الأحرف) التي تحوّل حالة الموقع إلى المعركة، مثل المرحلة التي تعلنها البيانات عند بدء القتال. إن تُركت فارغة فلن تتحول الحالة إلى المعركة.</value></data>
   <data name="Admin.Settings.GiftMoodHours" xml:space="preserve"><value>مدة اعتبار رمز الهدية جديدًا (ساعات)</value></data>
   <data name="Admin.Settings.GiftMoodHoursHelp" xml:space="preserve"><value>يُعدّ رمز الهدية جديدًا في سطر الحالة بالصفحة الرئيسية خلال هذا العدد من الساعات. من 1 إلى 168.</value></data>
   <data name="Admin.Settings.MoodCacheSeconds" xml:space="preserve"><value>مدة حفظ سطر الحالة (ثوانٍ)</value></data>
@@ -2838,6 +2850,7 @@
   <data name="Admin.Settings.ShareCardRenderSlotsHelp" xml:space="preserve"><value>عدد صور بطاقات المشاركة التي يرسمها الخادم في الوقت نفسه، وينتظر بقية الزوار حتى يتوفر موضع. من 1 إلى 8.</value></data>
   <data name="Admin.Error.EnabledThemesNone" xml:space="preserve"><value>حدّد سمة واحدة على الأقل.</value></data>
   <data name="Admin.Error.DefaultThemeNotEnabled" xml:space="preserve"><value>يجب أن تكون السمة الافتراضية «تلقائي» أو إحدى السمات المحددة.</value></data>
+  <data name="Admin.Error.KvkBattleStagesInvalid" xml:space="preserve"><value>استخدم 10 أسماء مراحل على الأكثر، لا يزيد كل اسم عن 40 حرفًا.</value></data>
   <data name="Admin.Error.GiftMoodHoursRange" xml:space="preserve"><value>يجب أن تكون مدة اعتبار رمز الهدية جديدًا عددًا صحيحًا من الساعات من 1 إلى 168.</value></data>
   <data name="Admin.Error.MoodCacheSecondsRange" xml:space="preserve"><value>يجب أن تكون مدة حفظ سطر الحالة عددًا صحيحًا من الثواني من 10 إلى 3600.</value></data>
   <data name="Admin.Error.ShareCardCacheMbRange" xml:space="preserve"><value>يجب أن يكون حجم ذاكرة بطاقات المشاركة عددًا صحيحًا من الميغابايت من 8 إلى 1024.</value></data>
@@ -2845,6 +2858,11 @@
   <data name="Admin.Error.ShareCardRenderSlotsRange" xml:space="preserve"><value>يجب أن يكون عدد مواضع بطاقات المشاركة عددًا صحيحًا من 1 إلى 8.</value></data>
   <data name="Admin.Error.ClaimResultShownMinutesRange" xml:space="preserve"><value>يجب أن تكون دقائق عرض نتيجة الاستلام المنتهي عددًا صحيحًا من 1 إلى 120.</value></data>
   <data name="Kc.Field.Required" xml:space="preserve"><value>مطلوب</value></data>
+  <data name="K.Countdown.Days" xml:space="preserve"><value>أيام</value></data>
+  <data name="K.Countdown.Hours" xml:space="preserve"><value>ساعات</value></data>
+  <data name="K.Countdown.Minutes" xml:space="preserve"><value>دقائق</value></data>
+  <data name="K.Countdown.Seconds" xml:space="preserve"><value>ثوانٍ</value></data>
+  <data name="K.Countdown.Sep" xml:space="preserve"><value>، </value></data>
   <data name="K.Field.Required" xml:space="preserve"><value>مطلوب</value></data>
   <data name="Kc.Loading" xml:space="preserve"><value>جارٍ التحميل…</value></data>
   <data name="K.Loading" xml:space="preserve"><value>جارٍ التحميل…</value></data>
@@ -2852,6 +2870,9 @@
   <data name="K.Pass.Kingdom" xml:space="preserve"><value>المملكة {0}</value></data>
   <data name="K.Pass.Qr" xml:space="preserve"><value>رمز QR يفتح هذه الصفحة</value></data>
   <data name="K.Pass.Share" xml:space="preserve"><value>مشاركة البطاقة</value></data>
+  <data name="K.Phase.Done" xml:space="preserve"><value>منتهية</value></data>
+  <data name="K.Phase.Now" xml:space="preserve"><value>الحالية</value></data>
+  <data name="K.Phase.Upcoming" xml:space="preserve"><value>القادمة</value></data>
   <data name="K.Spark.Alt" xml:space="preserve"><value>الاتجاه عبر {0} قراءات: من {1} إلى {2}</value></data>
   <data name="K.Stat.Down" xml:space="preserve"><value>انخفاض</value></data>
   <data name="K.Stat.Flat" xml:space="preserve"><value>دون تغيير</value></data>
@@ -3219,6 +3240,7 @@
   <data name="Advisor.Field.Research" xml:space="preserve"><value>الأبحاث</value></data>
   <data name="Advisor.Field.AdditionalAccountDetails" xml:space="preserve"><value>تفاصيل إضافية عن الحساب</value></data>
   <data name="Advisor.Lede" xml:space="preserve"><value>خطواتك التالية، محسوبة مما تُدخله عن حسابك. أدخل ما تعرفه واحفظ، فتتحدّث الخطة.</value></data>
+  <data name="Advisor.Fresh" xml:space="preserve"><value>تُحسب في كل مرة تفتح فيها الصفحة، مما حفظته آخر مرة.</value></data>
   <data name="Advisor.Sections" xml:space="preserve"><value>أقسام المستشار</value></data>
   <data name="Advisor.Nav.Plan" xml:space="preserve"><value>خطتي</value></data>
   <data name="Advisor.Nav.Events" xml:space="preserve"><value>الفعاليات القادمة</value></data>

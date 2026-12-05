@@ -298,6 +298,15 @@ public sealed class AdminController(
             : current.EnabledThemes.ToList();
         if (enabledThemes.Count == 0)
             errors.Add("EnabledThemesNone");
+        // Stage names: trimmed, lower-case, no repeats; a form without the field keeps the stored list, an empty field clears it.
+        var battleStages = form.KvkBattleStages is null
+            ? current.KvkBattleStages.ToList()
+            : form.KvkBattleStages.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Select(x => x.ToLowerInvariant())
+                .Distinct(StringComparer.Ordinal)
+                .ToList();
+        if (battleStages.Count > SiteSettings.MaxKvkBattleStages || battleStages.Any(x => x.Length > 40))
+            errors.Add("KvkBattleStagesInvalid");
         var defaultTheme = string.IsNullOrWhiteSpace(form.DefaultTheme) ? current.DefaultTheme : form.DefaultTheme.Trim();
         if (defaultTheme != "auto" && !enabledThemes.Contains(defaultTheme, StringComparer.Ordinal))
             errors.Add("DefaultThemeNotEnabled");
@@ -386,6 +395,7 @@ public sealed class AdminController(
                 ListPageSize = form.ListPageSize ?? current.ListPageSize,
                 DefaultTheme = defaultTheme,
                 EnabledThemes = enabledThemes,
+                KvkBattleStages = battleStages,
                 GiftMoodHours = form.GiftMoodHours ?? current.GiftMoodHours,
                 MoodCacheSeconds = form.MoodCacheSeconds ?? current.MoodCacheSeconds,
                 ShareCardCacheMb = form.ShareCardCacheMb ?? current.ShareCardCacheMb,

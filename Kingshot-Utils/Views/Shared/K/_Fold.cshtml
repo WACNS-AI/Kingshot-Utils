@@ -1,6 +1,6 @@
 @* A fold: a collapsible panel, a native details (no script). Model: KFoldVm. Its state is the page's decision, normally
    KFoldVm.Folded(...), which asks ListFolds.IsOpen (longer than the owner's "fold lists longer than N rows" setting starts closed,
-   unless the page needs attention). A heavy section sets LoadKey: closed, the fold holds a link to ?open=KEY#ID (the rest of the
+   unless the page needs attention). A heavy section sets LoadKey: closed, the fold holds a link to ?open=KEY#ID (KEY joins any keys already in the open list; the rest of the
    query kept) instead of its rows, and the page opens it when KFoldVm.IsRequested(Context.Request.Query, KEY). *@
 @model KFoldVm
 @{
@@ -24,7 +24,7 @@
         }
         else
         {
-            <p class="k-fold-note">@L["Fold.LoadHint"]</p>
+            <p class="k-fold-note">@(string.IsNullOrWhiteSpace(Model.LoadHint) ? L["Fold.LoadHint"].Value : Model.LoadHint)</p>
             <a class="k-fold-load" href="@KFoldVm.OpenHref(path, Context.Request.Query, Model.LoadKey, Model.Id)" data-fold-load>@L["Fold.Load"]</a>
         }
     </div>

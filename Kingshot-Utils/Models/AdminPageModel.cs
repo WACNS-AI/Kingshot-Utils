@@ -60,6 +60,10 @@ public sealed class SettingsForm
     /// <summary>Hidden marker the settings page posts beside the theme boxes, so "none ticked" differs from "boxes not on the form".</summary>
     public bool EnabledThemesPosted { get; set; }
     public int? GiftMoodHours { get; set; }
+
+    /// <summary>Comma-separated stage names; null (a form without the field) keeps the stored list, an empty field clears it.</summary>
+    [System.ComponentModel.DataAnnotations.DisplayFormat(ConvertEmptyStringToNull = false)]
+    public string? KvkBattleStages { get; set; }
     public int? MoodCacheSeconds { get; set; }
     public int? ShareCardCacheMb { get; set; }
     public int? ShareCardMaxAgeHours { get; set; }
@@ -113,6 +117,7 @@ public sealed class SettingsForm
             EnabledThemes = s.EnabledThemes.ToList(),
             EnabledThemesPosted = true,
             GiftMoodHours = s.GiftMoodHours,
+            KvkBattleStages = string.Join(", ", s.KvkBattleStages),
             MoodCacheSeconds = s.MoodCacheSeconds,
             ShareCardCacheMb = s.ShareCardCacheMb,
             ShareCardMaxAgeHours = s.ShareCardMaxAgeHours,
