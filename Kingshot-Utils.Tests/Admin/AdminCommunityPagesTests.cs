@@ -90,7 +90,7 @@ public class AdminCommunityPagesTests(SeededSiteFixture fixture) : IClassFixture
             Assert.DoesNotContain("table-responsive", html);
             Assert.DoesNotContain("data-table log-table", html);
             // Every table body cell names its column for the phone cards, or is the row's actions.
-            foreach (Match table in Regex.Matches(html, "<table class=\"kc-table[ \"][^>]*>.*?</table>", RegexOptions.Singleline))
+            foreach (Match table in Regex.Matches(html, "<table class=\"(?:kc|k)-table[ \"][^>]*>.*?</table>", RegexOptions.Singleline))
             {
                 var body = Regex.Match(table.Value, "<tbody>.*?</tbody>", RegexOptions.Singleline).Value;
                 foreach (Match cell in Regex.Matches(body, "<(td|th)\\b([^>]*)>(.*?)</\\1>", RegexOptions.Singleline))
