@@ -21,28 +21,6 @@
   vertical-align: baseline;
 }
 
-.ally-bar {
-  display: block;
-  inline-size: 100%;
-  block-size: 8px;
-  margin-block-start: 4px;
-  overflow: hidden;
-  border-radius: 2px;
-  background: var(--ks-line);
-}
-
-.ally-bar-fill {
-  display: block;
-  inline-size: var(--fill, 0%);
-  block-size: 100%;
-  background: var(--ally, var(--ks-series-1));
-  animation: ks-stitch-in 700ms var(--ks-ease-out) both;
-}
-
-.ally-bar:dir(rtl) .ally-bar-fill {
-  animation-name: ks-stitch-in-rtl;
-}
-
 /* Meters: capacity drawn as fill against its hard limit (crawler, status, kingdom fold). */
 .fill {
   inline-size: 100%;

@@ -4458,6 +4458,221 @@
     }
   }
 }
+/* Alliances pages: the alliance hero and roster, the compare page, the search results and the lookup, search and compare forms
+   the Scout hub embeds. Cards, rows, stats, folds, tables and the pager do the work; this is only their arrangement here.
+   The page wrapper (.k-ally-page) may carry --k-alliance-hue, which recolours the accent (02-themes.css). */
+@layer k-pages {
+  .k-ally-form {
+    display: grid;
+    gap: var(--k-space-3);
+    justify-items: start;
+    inline-size: min(100%, 32rem);
+  }
+
+  .k-ally-fields {
+    display: grid;
+    gap: var(--k-space-3);
+    inline-size: 100%;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  }
+
+  .k-ally-search {
+    margin-block: var(--k-space-4);
+  }
+
+  .k-ally-lede,
+  .k-ally-count,
+  .k-ally-note,
+  .k-ally-hint {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-ally-list {
+    display: grid;
+    gap: var(--k-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-ally-cross {
+    margin-block-start: var(--k-space-4);
+  }
+
+  .k-ally-section {
+    margin-block: var(--k-space-6) var(--k-space-3);
+  }
+
+  .k-ally-block {
+    margin-block-end: var(--k-space-5);
+  }
+
+  .k-ally-hero {
+    margin-block: var(--k-space-4);
+    display: grid;
+    gap: var(--k-space-5);
+  }
+
+  .k-ally-hero__id {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-4);
+  }
+
+  .k-ally-hero__id > .k-page-header {
+    flex: 1 1 18rem;
+    min-inline-size: 0;
+  }
+
+  .k-ally-flag {
+    --k-avatar-size: 4.5rem;
+    inline-size: 4.5rem;
+    block-size: 4.5rem;
+    border-radius: var(--k-radius-md);
+    object-fit: cover;
+  }
+
+  .k-page-lead:has(.k-ally-leader) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-2) var(--k-space-4);
+  }
+
+  .k-ally-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: var(--k-space-5);
+  }
+
+  /* Roster */
+  .k-ally-who {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--k-space-3);
+    min-inline-size: 0;
+  }
+
+  .k-ally-ident {
+    display: grid;
+    min-inline-size: 0;
+  }
+
+  .k-ally-name {
+    color: var(--k-text);
+    font-weight: 600;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  a.k-ally-name:hover {
+    text-decoration: underline;
+  }
+
+  .k-ally-name--removed {
+    color: var(--k-text-2);
+    font-weight: 500;
+  }
+
+  .k-ally-id {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--k-space-1);
+    color: var(--k-text-2);
+    font-size: var(--k-text-xs);
+  }
+
+  .k-ally-member--removed {
+    opacity: 0.75;
+  }
+
+  /* Compare */
+  .k-ally-versus {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-3) var(--k-space-5);
+  }
+
+  .k-ally-versus__side {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--k-space-2);
+    min-block-size: var(--k-tap);
+    color: var(--k-text);
+    text-decoration: none;
+  }
+
+  .k-ally-versus__tag {
+    font-size: var(--k-text-xl);
+    font-weight: 700;
+  }
+
+  .k-ally-versus__name,
+  .k-ally-versus__mid {
+    color: var(--k-text-2);
+  }
+
+  .k-ally-split {
+    display: flex;
+    block-size: 0.75rem;
+    overflow: hidden;
+    border-radius: var(--k-radius-pill);
+    background: var(--k-line);
+  }
+
+  .k-ally-split__a {
+    flex: 0 0 var(--k-split, 50%);
+    background: var(--ally-a, var(--k-series-1));
+  }
+
+  .k-ally-split__b {
+    flex: 1 1 0;
+    background: var(--ally-b, var(--k-series-2));
+  }
+
+  .k-ally-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--k-space-2);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .k-ally-bar-cell {
+    min-inline-size: 7rem;
+  }
+
+  .k-ally-bar-count {
+    display: block;
+    font-weight: 600;
+  }
+
+  .k-ally-bar {
+    display: block;
+    block-size: 0.4rem;
+    margin-block-start: var(--k-space-1);
+    overflow: hidden;
+    border-radius: var(--k-radius-pill);
+    background: var(--k-line);
+  }
+
+  .k-ally-bar__fill {
+    display: block;
+    inline-size: var(--fill, 0%);
+    block-size: 100%;
+    border-radius: inherit;
+    background: var(--ally, var(--k-series-1));
+  }
+
+  .k-ally-folds {
+    display: grid;
+    gap: var(--k-space-3);
+    margin-block-start: var(--k-space-4);
+  }
+}
 /* Public Bear Hunt pages. Small on purpose: cards, stats, folds, the chart frame and the table do the work; this lays the pieces out. */
 @layer k-pages {
   .k-bh {

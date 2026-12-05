@@ -252,4 +252,23 @@ public class AllianceColourTests
             Assert.Contains($".ally-c{n} {{ --ally: var(--ks-series-{n}); }}", css);
         }
     }
+
+    [Fact]
+    public void Pair_never_yields_the_same_series_token_for_any_input()
+    {
+        for (long a = 0; a < 60; a++)
+        for (long b = 0; b < 60; b++)
+        {
+            var (ia, ib) = AllianceColour.Pair((a, "x"), (b, "y"));
+            Assert.InRange(ia, 1, AllianceColour.SeriesCount);
+            Assert.InRange(ib, 1, AllianceColour.SeriesCount);
+            Assert.NotEqual(AllianceColour.SeriesToken(ia), AllianceColour.SeriesToken(ib));
+        }
+
+        foreach (var tag in new[] { "NAM", "nam", "A&b", "" })
+        {
+            var (ia, ib) = AllianceColour.Pair((null, tag), (null, tag));
+            Assert.NotEqual(ia, ib);
+        }
+    }
 }

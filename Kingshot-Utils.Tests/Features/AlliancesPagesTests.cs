@@ -2,9 +2,9 @@ using System.Globalization;
 using System.Net;
 using System.Text.RegularExpressions;
 using Kingshot_Utils.Data;
+using Kingshot_Utils.Features.SitePages;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Dtos;
-using Kingshot_Utils.Features.SitePages;
 using Kingshot_Utils.Settings;
 using Kingshot_Utils.Tests.History;
 using Kingshot_Utils.Tests.Infrastructure;
@@ -94,17 +94,17 @@ public class AlliancesPagesTests
         var (_, html) = await GetAsync(f, "/alliances/1241/NAM");
 
         Assert.Contains("NewAgeMonarchs", html);
-        Assert.Contains("ally-c", html);
+        Assert.Contains("--ally: var(--k-series-", html);
         Assert.Contains("KungfuQwerty", html);
         Assert.DoesNotContain("last_active", html);
         Assert.DoesNotContain("data-sortable", html);
-        // Sort chips: the active one says so and its link flips the direction; Power is the default.
-        Assert.Contains("<a class=\"kc-chip\" href=\"?sort=power&dir=asc\" aria-current=\"true\"", html);
-        Assert.Contains("href=\"?sort=kills&dir=desc\"", html);
-        Assert.Contains("href=\"?sort=tc&dir=desc\"", html);
-        Assert.Contains("href=\"?sort=rank&dir=asc\"", html);
-        Assert.Contains("href=\"?sort=name&dir=asc\"", html);
-        // Kills and Town Center are in the member summary too (shown from 768px), with the exact value in a title.
+        // Sort heads: the active one says so (aria-sort) and its link flips the direction; Power is the default.
+        Assert.Matches("aria-sort=\"descending\"[^>]*><a class=\"k-sort\" href=\"/alliances/1241/NAM[?]sort=power&amp;dir=asc\"", html);
+        Assert.Contains("href=\"/alliances/1241/NAM?sort=kills&amp;dir=desc\"", html);
+        Assert.Contains("href=\"/alliances/1241/NAM?sort=tc&amp;dir=desc\"", html);
+        Assert.Contains("href=\"/alliances/1241/NAM?sort=rank&amp;dir=asc\"", html);
+        Assert.Contains("href=\"/alliances/1241/NAM?sort=name&amp;dir=asc\"", html);
+        // Kills and Town Center are columns of the roster, with the exact value in a title.
         Assert.Contains("title=\"110,591,010\" value=\"110591010\"", html);
         // Unknown numbers read "Not available", never 0. Null kills sort last in both directions, so they sit on the last page.
         var (_, lastPage) = await GetAsync(f, "/alliances/1241/NAM?sort=kills&dir=desc&page=4");
@@ -114,7 +114,7 @@ public class AlliancesPagesTests
     }
 
     [Fact]
-    public async Task Details_shows_a_member_fold_per_row()
+    public async Task Details_shows_a_roster_row_per_member()
     {
         var fake = new FakeMightPulseClient();
         fake.Alliance.Returns(Full());
@@ -122,8 +122,8 @@ public class AlliancesPagesTests
 
         var (_, html) = await GetAsync(f, "/alliances/1241/NAM");
 
-        // The default page size is 25, so the first 25 of the 97 fixture rows are folds.
-        Assert.Equal(25, Regex.Matches(html, "class=\"kc-panel kc-fold sc-member\"").Count);
+        // The default page size is 25, so the first 25 of the 97 fixture rows are shown.
+        Assert.Equal(25, Regex.Matches(html, "<tr[^>]* class=\"k-ally-member\"").Count);
         Assert.Contains("href=\"/players/134423818\"", html);
         Assert.Contains("KungfuQwerty", html);
         Assert.Contains("title=\"110,591,010\"", html);
@@ -139,10 +139,10 @@ public class AlliancesPagesTests
         await f.Services.GetRequiredService<ISiteSettingsService>().SaveAsync(new SiteSettings { ListPageSize = 5 });
 
         var (_, first) = await GetAsync(f, "/alliances/1241/NAM");
-        Assert.Equal(5, Regex.Matches(first, "class=\"kc-panel kc-fold sc-member\"").Count);
+        Assert.Equal(5, Regex.Matches(first, "<tr[^>]* class=\"k-ally-member\"").Count);
 
         var (_, third) = await GetAsync(f, "/alliances/1241/NAM?page=3");
-        Assert.Equal(2, Regex.Matches(third, "class=\"kc-panel kc-fold sc-member\"").Count);
+        Assert.Equal(2, Regex.Matches(third, "<tr[^>]* class=\"k-ally-member\"").Count);
 
         var past = await Client(f).GetAsync("/alliances/1241/NAM?page=9");
         Assert.Equal(HttpStatusCode.Redirect, past.StatusCode);
@@ -159,7 +159,7 @@ public class AlliancesPagesTests
 
         var (_, html) = await GetAsync(f, "/alliances/1241/NAM?sort=name&dir=asc");
 
-        var roster = html[html.IndexOf("class=\"sc-roster\"", StringComparison.Ordinal)..];
+        var roster = html[html.IndexOf("k-ally-roster", StringComparison.Ordinal)..];
         var names = new[] { "Artshort~THAi", "Eukato", "goldenbass", "KungfuQwerty", "MooTato" };
         var positions = names.Select(n => roster.IndexOf(n, StringComparison.Ordinal)).ToList();
         Assert.All(positions, p => Assert.True(p >= 0));
@@ -301,7 +301,7 @@ public class AlliancesPagesTests
         Assert.Contains("21–24", html);
         Assert.Contains("25–29", html);
         Assert.Contains("30&#x2B;", html); // Razor encodes the plus sign
-        Assert.Contains("ally-c", html);
+        Assert.Contains("--ally: var(--k-series-", html);
     }
 
     [Fact]
@@ -317,7 +317,7 @@ public class AlliancesPagesTests
         Assert.Contains("dir=\"rtl\"", html);
         Assert.Contains("href=\"/players/134423818\"", html);
         // The roster controls and the history fold carry their Arabic words.
-        Assert.Contains("رتّب الأعضاء حسب", html);
+        Assert.Contains("قائمة الأعضاء", html);
         Assert.Contains("السجل", html);
     }
 
@@ -330,7 +330,7 @@ public class AlliancesPagesTests
 
         var (_, html) = await GetAsync(both, "/alliances/compare?a=1241:NAM&b=1250:XyZ");
 
-        var m = Regex.Match(html, "--kc-split: ?([0-9.]+)%");
+        var m = Regex.Match(html, "--k-split: ?([0-9.]+)%");
         Assert.True(m.Success, "no split bar when both totals are known");
         Assert.InRange(double.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture), 0, 100);
 
@@ -340,6 +340,35 @@ public class AlliancesPagesTests
 
         var (_, noSplit) = await GetAsync(none, "/alliances/compare?a=1241:NAM&b=1250:XyZ");
 
-        Assert.DoesNotContain("--kc-split:", noSplit);
+        Assert.DoesNotContain("--k-split:", noSplit);
+    }
+
+    [Fact]
+    public async Task Details_has_a_share_card_image_and_a_pass()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Alliance.Returns(Full());
+        using var f = FactoryWith(fake);
+
+        var (_, html) = await GetAsync(f, "/alliances/1241/NAM");
+
+        Assert.Contains("<meta property=\"og:image\" content=\"http://localhost/og/alliance/1241/NAM.png\"", html);
+        Assert.Contains("class=\"k-pass\" data-kind=\"alliance\"", html);
+        Assert.Matches("data-share=\"http://localhost/alliances/1241/NAM\"", html);
+        Assert.Matches("k-pass__label\">Power</span>\\s*<span class=\"k-pass__value", html);
+    }
+
+    [Fact]
+    public async Task Details_encodes_a_special_character_tag_in_the_share_card_and_share_url()
+    {
+        var fake = new FakeMightPulseClient();
+        var full = Full();
+        fake.Alliance.Returns(full with { Tag = "A&b", Info = full.Info! with { Abbr = "A&b" } });
+        using var f = FactoryWith(fake);
+
+        var (_, html) = await GetAsync(f, "/alliances/1241/A%26b");
+
+        Assert.Contains("content=\"http://localhost/og/alliance/1241/A%26b.png\"", html);
+        Assert.Contains("data-share=\"http://localhost/alliances/1241/A%26b\"", html);
     }
 }
