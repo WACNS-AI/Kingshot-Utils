@@ -198,9 +198,9 @@ public class ThemeTests
         await using var site = await SeededSite.CreateAsync();
         var store = site.Factory.Services.GetRequiredService<IUserPreferenceStore>();
         await store.SetThemeAsync(site.UserId, ThemeId.Day, CancellationToken.None);
-        var db = site.Factory.Services.GetRequiredService<IMySqlDb>();
 
-        await db.ExecuteAsync("DELETE FROM users WHERE id = @id", new { id = site.UserId });
+        // Through the account service, as the account page's delete does, so the real delete flow is what removes the row.
+        await site.Factory.Services.GetRequiredService<Kingshot_Utils.Features.Accounts.AccountService>().DeleteAsync(site.UserId);
 
         Assert.Null(await store.GetThemeAsync(site.UserId, CancellationToken.None));
     }

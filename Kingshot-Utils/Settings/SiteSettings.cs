@@ -91,6 +91,8 @@ public sealed record SiteSettings
     public const int MaxLivePollMaxTries = 120;
     public const int MinStatusPollPermitsPerMinute = 30;
     public const int MaxStatusPollPermitsPerMinute = 1200;
+    public const int MinSuggestionPermitsPerMinute = 30;
+    public const int MaxSuggestionPermitsPerMinute = 1200;
     public const int MinVisitorLanePerVisitor = 1;
     public const int MaxVisitorLanePerVisitor = 50;
 
@@ -132,6 +134,9 @@ public sealed record SiteSettings
 
     /// <summary>How many status checks one visitor's pages may make per minute (the fetching notice's polling).</summary>
     public int StatusPollPermitsPerMinute { get; init; } = 120;
+
+    /// <summary>How many search and suggestion requests one visitor may make per minute (the search page, the spotlight and the players and alliances suggestions share it).</summary>
+    public int SuggestionPermitsPerMinute { get; init; } = 120;
 
     /// <summary>How many visitor fetches one visitor may have waiting or running at once; beyond it the visitor is told the data is not available right now, and other visitors are not affected.</summary>
     public int VisitorLanePerVisitor { get; init; } = 10;

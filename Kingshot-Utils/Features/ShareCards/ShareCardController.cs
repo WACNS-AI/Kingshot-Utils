@@ -1,7 +1,9 @@
 using System.Collections.Concurrent;
 using Kingshot_Utils.Localization;
 using Microsoft.AspNetCore.Authorization;
+using Kingshot_Utils.Features.Access;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Kingshot_Utils.Features.ShareCards;
 
@@ -11,6 +13,7 @@ namespace Kingshot_Utils.Features.ShareCards;
 /// site's default image (still a 200), so a link preview never breaks and a card never shows what its page would hide.
 /// </summary>
 [AllowAnonymous]
+[EnableRateLimiting(LiveApiRateLimiting.ImagesPolicyName)]
 public sealed class ShareCardController(
     IShareCardSource source,
     IShareCardGate gate,
@@ -35,13 +38,26 @@ public sealed class ShareCardController(
     {
         try
         {
-            if (!await gate.AnonymousAllowedAsync(feature, ct))
+            var s = await settings.GetAsync(ct);
+            // [AllowAnonymous] skips the site-wide sign-in policy, so the switch is honoured here: no data leaves a hidden site.
+            if (s.RequireSignIn || !await gate.AnonymousAllowedAsync(feature, ct))
                 return Default();
             if (await find() is not { } fields)
                 return Default();
-            var s = await settings.GetAsync(ct);
-            var png = await producer.GetAsync(fields, TimeSpan.FromHours(s.ShareCardMaxAgeHours), s.ShareCardCacheMb * 1024L * 1024L, s.ShareCardRenderSlots, ct);
+            var png = await producer.GetAsync(
+                fields with { SiteName = s.SiteName },
+                TimeSpan.FromHours(s.ShareCardMaxAgeHours),
+                s.ShareCardCacheMb * 1024L * 1024L,
+                s.ShareCardRenderSlots,
+                ct,
+                TimeSpan.FromSeconds(s.LiveWaitSeconds)
+            );
             return Png(png);
+        }
+        catch (TimeoutException)
+        {
+            // No drawing slot freed up in time: a busy site still answers the preview, and the drawing finishes for the cache.
+            return Default();
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

@@ -46,7 +46,21 @@ public sealed class AllianceSignUpJourney(JourneySite site, Browser browser)
 
             // The scripts the page loads for itself: the deadline counts down (k/countdown.js) and the page's address
             // copies with a press (core.js), the result spoken in the status line.
-            await Expect(page.Locator("time[data-k-countdown] [data-k-cd-val]").First).ToHaveTextAsync(new Regex(@"^\d{2,}$"));
+            // Every group is a number, and the countdown is alive: with the page's clock moved on by two minutes, the groups read differently.
+            // A group is one cell per digit; the newest face of each cell is the digit shown (a rolling cell holds the old one too).
+            const string readGroups = "vals => vals.map(v => [...v.querySelectorAll('.k-cd__d')].map(c => c.querySelector('.k-cd__s i:last-child')?.textContent ?? '').join(''))";
+            var groups = page.Locator("time[data-k-countdown]").First.Locator("[data-k-cd-val]");
+            await page.Clock.InstallAsync();
+            await page.ReloadAsync();
+            await Expect(groups.First).ToBeVisibleAsync();
+            var before = await groups.EvaluateAllAsync<string[]>(readGroups);
+            Assert.NotEmpty(before);
+            Assert.All(before, v => Assert.Matches(@"^\d{2,}$", v));
+            var spoken = page.Locator("time[data-k-countdown] [data-k-cd-sr]").First;
+            var spokenBefore = await spoken.TextContentAsync();
+            await page.Clock.FastForwardAsync(120_000);
+            await Expect(spoken).Not.ToHaveTextAsync(spokenBefore ?? "");
+            Assert.NotEqual(before, await groups.EvaluateAllAsync<string[]>(readGroups));
             await page.Locator("details.k-fold > summary").Last.ClickAsync(); // the share fold holds the address and its copy button
             var copy = page.Locator(".k-su-share button[data-copy]:visible").First;
             await copy.ClickAsync();

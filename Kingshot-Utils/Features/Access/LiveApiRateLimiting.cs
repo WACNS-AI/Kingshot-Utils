@@ -63,15 +63,7 @@ public static class LiveApiRateLimiting
                 }
             );
             o.AddPolicy(SuggestionsPolicyName, http =>
-                RateLimitPartition.GetFixedWindowLimiter(
-                    http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-                    _ => new FixedWindowRateLimiterOptions
-                    {
-                        PermitLimit = 120,
-                        Window = TimeSpan.FromMinutes(1),
-                        QueueLimit = 0,
-                        AutoReplenishment = true,
-                    }));
+                MinuteLimiter(http, http.RequestServices.GetRequiredService<SettingsSnapshot>().Current.SuggestionPermitsPerMinute, "suggest|"));
             // The fetching notice's polling has its own per-visitor allowance (an admin setting), so it cannot use up the page
             // allowance of that policy. It is NOT outside the site-wide limit: the global limiter above still counts every status
             // poll like any other request, so a visitor's polling also draws on the site-wide per-visitor limit.

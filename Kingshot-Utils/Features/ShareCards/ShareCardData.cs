@@ -8,7 +8,7 @@ namespace Kingshot_Utils.Features.ShareCards;
 /// <see cref="EntityId"/> is the entity's canonical identity from its stored row (governor id; kid/tag as stored), never the
 /// request's spelling, so every spelling of one entity shares one cache file and one drawing.
 /// </summary>
-public sealed record ShareCardFields(string Kind, string EntityId, string Title, string? Tag, int? Kid, string HeadlineLabel, string HeadlineValue);
+public sealed record ShareCardFields(string Kind, string EntityId, string Title, string? Tag, int? Kid, string HeadlineLabel, string HeadlineValue, string SiteName = "");
 
 /// <summary>Where cards get their data: the stored copies and the search index only, never a live MightPulse call.</summary>
 public interface IShareCardSource

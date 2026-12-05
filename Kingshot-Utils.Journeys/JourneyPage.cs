@@ -21,13 +21,18 @@ public sealed class JourneyPage
     private readonly IBrowserContext _context;
     private readonly List<string> _problems = [];
     private readonly int _width;
+    private readonly int _height;
 
     /// <summary>The width this visit runs at (<see cref="PhoneWidth"/>, <see cref="TabletWidth"/> or <see cref="DesktopWidth"/>).</summary>
     public int Width => _width;
+
+    /// <summary>The height of the viewport this visit runs at.</summary>
+    public int Height => _height;
     private string? _checkedUrl;
 
-    private JourneyPage(IBrowserContext context, IPage page, string baseUrl, int width, string language)
+    private JourneyPage(IBrowserContext context, IPage page, string baseUrl, int width, int height, string language)
     {
+        _height = height;
         _context = context;
         Page = page;
         BaseUrl = baseUrl;
@@ -99,7 +104,7 @@ public sealed class JourneyPage
         await context.Tracing.StartAsync(new TracingStartOptions { Screenshots = true, Snapshots = true });
 
         var page = await context.NewPageAsync();
-        var journeyPage = new JourneyPage(context, page, baseUrl, width, language);
+        var journeyPage = new JourneyPage(context, page, baseUrl, width, height, language);
         journeyPage.Watch(page);
         return journeyPage;
     }

@@ -1,5 +1,6 @@
 @using System.Globalization
 @using Kingshot_Utils.Features.Search
+@using Kingshot_Utils.Localization
 @model SpotlightVm
 @* The spotlight's results while the visitor types: one listbox of options in labelled groups. data-spot-fragment lets the script tell
    this fragment from a status or error page; data-spot-status is what a screen reader hears. *@
@@ -9,7 +10,7 @@
         ? ""
         : count == 0
             ? string.Format(CultureInfo.CurrentCulture, L["Search.Suggest.None"].Value, Model.Query)
-            : string.Format(CultureInfo.CurrentCulture, L["Search.Spot.Count"].Value, count);
+            : string.Format(CultureInfo.CurrentCulture, L[Plural.Key("Search.Spot.Count", count)].Value, count);
     var option = 0;
     string Heading(string kind) => kind switch
     {
@@ -22,7 +23,7 @@
 <div class="k-spot-fragment" data-spot-fragment data-spot-count="@count" data-spot-status="@status">
     @if (Model.TooShort)
     {
-        <p class="k-spot-hint">@L[Model.Query.Length == 0 ? "Search.Spot.Hint" : "Search.Spot.TooShort"]</p>
+        <p class="k-spot-hint">@(Model.Query.Length == 0 ? L["Search.Spot.Hint"].Value : string.Format(CultureInfo.CurrentCulture, L["Search.Spot.TooShort"].Value, Model.MinChars))</p>
     }
     else if (count == 0)
     {
@@ -39,10 +40,10 @@
                     @foreach (var hit in group.Hits)
                     {
                         <a class="k-spot-opt" role="option" id="k-spot-o-@(++option)" href="@Url.Content("~" + hit.Href)" aria-selected="false">
-                            <span class="k-spot-title" dir="auto">@hit.Title</span>
+                            <span class="k-spot-title" dir="auto">@if (hit.Tag is { } tag){<text>@SpotlightText.TagOf(tag) </text>}@hit.Title</span>
                             @if (!string.IsNullOrWhiteSpace(hit.Meta))
                             {
-                                <span class="k-spot-meta" dir="auto">@hit.Meta</span>
+                                <span class="k-spot-meta" dir="auto">@SpotlightText.Isolate(hit.Meta)</span>
                             }
                         </a>
                     }

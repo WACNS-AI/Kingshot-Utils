@@ -76,7 +76,7 @@ public sealed class ScreenshotTests(JourneySite site, Browser browser)
                                 // Animations, the live clocks and the countdowns (ticked by the countdown and clock scripts every second) change between runs; freezing or
                                 // masking them keeps before and after comparable.
                                 Animations = ScreenshotAnimations.Disabled,
-                                Mask = [journey.Page.Locator(".clock"), journey.Page.Locator("time[data-local]"), journey.Page.Locator("time[data-countdown], time[data-k-countdown]")],
+                                Mask = [journey.Page.Locator(".k-clock"), journey.Page.Locator("time[data-local]"), journey.Page.Locator("time[data-countdown], time[data-k-countdown]")],
                             }
                         );
                     }

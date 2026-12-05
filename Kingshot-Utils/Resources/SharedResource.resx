@@ -126,6 +126,8 @@
   <data name="Admin.Settings.LivePollMaxTriesHelp" xml:space="preserve"><value>How many times a page that is still waiting for its data checks again before it offers a "try again" button.</value></data>
   <data name="Admin.Settings.StatusPollPermitsPerMinute" xml:space="preserve"><value>Status checks per visitor per minute</value></data>
   <data name="Admin.Settings.StatusPollPermitsPerMinuteHelp" xml:space="preserve"><value>How often one visitor's pages may ask whether their data is ready. Raise it if visitors with several tabs open see the fetching notice give up.</value></data>
+  <data name="Admin.Settings.SuggestionPermitsPerMinute" xml:space="preserve"><value>Searches per visitor per minute</value></data>
+  <data name="Admin.Settings.SuggestionPermitsPerMinuteHelp" xml:space="preserve"><value>How many search and suggestion requests one visitor may make per minute: the search page, the spotlight and the player and alliance suggestions share it. Raise it for visitors behind a shared connection who see too-many-requests pages.</value></data>
   <data name="Admin.Settings.VisitorLanePerVisitor" xml:space="preserve"><value>Fetches one visitor can have waiting</value></data>
   <data name="Admin.Settings.VisitorLanePerVisitorHelp" xml:space="preserve"><value>How many game-data fetches a single visitor can have waiting or running at once. Beyond this they are told the data is not available right now, and other visitors are not affected.</value></data>
   <data name="Admin.Settings.Save" xml:space="preserve"><value>Save settings</value></data>
@@ -2286,8 +2288,12 @@
   <data name="Search.Spot.Placeholder" xml:space="preserve"><value>Search players, alliances, kingdoms, pages</value></data>
   <data name="Search.Spot.Close" xml:space="preserve"><value>Close search</value></data>
   <data name="Search.Spot.Hint" xml:space="preserve"><value>Search players, alliances, kingdoms and pages. Press / to open search from any page.</value></data>
-  <data name="Search.Spot.TooShort" xml:space="preserve"><value>Keep typing: a name needs a couple more letters.</value></data>
-  <data name="Search.Spot.Count" xml:space="preserve"><value>{0} results</value></data>
+  <data name="Search.Spot.TooShort" xml:space="preserve"><value>Keep typing: a search needs at least {0} characters.</value></data>
+  <data name="Search.Spot.Count.One" xml:space="preserve"><value>1 result</value></data>
+  <data name="Search.Spot.Count.Two" xml:space="preserve"><value>{0} results</value></data>
+  <data name="Search.Spot.Count.Few" xml:space="preserve"><value>{0} results</value></data>
+  <data name="Search.Spot.Count.Many" xml:space="preserve"><value>{0} results</value></data>
+  <data name="Search.Spot.Count.Other" xml:space="preserve"><value>{0} results</value></data>
   <data name="Search.Spot.Results" xml:space="preserve"><value>Search results</value></data>
   <data name="Search.Spot.Pages" xml:space="preserve"><value>Pages</value></data>
   <data name="Search.Spot.Keys" xml:space="preserve"><value>Arrow keys to move, Enter to open, Escape to close</value></data>
@@ -2472,6 +2478,7 @@
   <data name="Admin.Error.LivePollSecondsRange" xml:space="preserve"><value>The seconds between checks must be a whole number from 1 to 30.</value></data>
   <data name="Admin.Error.LivePollMaxTriesRange" xml:space="preserve"><value>The number of checks must be a whole number from 1 to 120.</value></data>
   <data name="Admin.Error.StatusPollPermitsPerMinuteRange" xml:space="preserve"><value>The status checks per visitor per minute must be a whole number from 30 to 1200.</value></data>
+  <data name="Admin.Error.SuggestionPermitsPerMinuteRange" xml:space="preserve"><value>The searches per visitor per minute must be a whole number from 30 to 1200.</value></data>
   <data name="Admin.Error.VisitorLanePerVisitorRange" xml:space="preserve"><value>The fetches one visitor can have waiting must be a whole number from 1 to 50.</value></data>
   <data name="Admin.Error.TrafficWindowRange" xml:space="preserve"><value>The widest traffic range must be a whole number of days from 1 to 3650.</value></data>
   <data name="Pager.Label" xml:space="preserve"><value>Pages</value></data>

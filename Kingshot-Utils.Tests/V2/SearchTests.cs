@@ -119,6 +119,76 @@ public class SearchTests
     }
 
     [Fact]
+    public async Task A_kingdom_number_is_found_whatever_the_minimum_length()
+    {
+        using var f = await WithAllianceAsync(); // SearchMinChars is 2 by default
+
+        var html = await GetAsync(f, "/search/suggest?q=9");
+
+        Assert.Contains("href=\"/kingdoms/9\"", html);
+        Assert.DoesNotContain("data-spot-group=\"players\"", html);
+        Assert.DoesNotContain("k-spot-hint", html);
+        // Letters that are too short are still too short.
+        Assert.Contains("k-spot-hint", await GetAsync(f, "/search/suggest?q=n"));
+    }
+
+    [Fact]
+    public async Task A_kingdom_hit_respects_the_browse_other_gate()
+    {
+        using var f = await WithAllianceAsync();
+        var settings = f.Services.GetRequiredService<Kingshot_Utils.Settings.ISiteSettingsService>();
+        await settings.SaveAsync((await settings.GetAsync()) with { HomeKingdomId = 1000 });
+        await f.Services.GetRequiredService<Kingshot_Utils.Features.Access.FeatureAccessStore>().SaveAsync("kingdom.browse-other", Kingshot_Utils.Features.Access.Audiences.Owner);
+
+        var other = await GetAsync(f, "/search/suggest?q=1241");
+        var home = await GetAsync(f, "/search/suggest?q=1000");
+
+        Assert.DoesNotContain("href=\"/kingdoms/1241\"", other); // the link would lead to a gate page
+        Assert.Contains("href=\"/kingdoms/1000\"", home); // the home kingdom is never "other"
+    }
+
+    [Fact]
+    public async Task The_result_count_is_plural_aware()
+    {
+        using var f = await WithAllianceAsync();
+        static async Task<string> Status(SiteFactory f, string url, string culture)
+        {
+            using var req = new HttpRequestMessage(HttpMethod.Get, url);
+            req.Headers.Add("Cookie", $".AspNetCore.Culture=c%3D{culture}%7Cuic%3D{culture}");
+            using var res = await f.CreateClient().SendAsync(req);
+            return Regex.Match(await res.Content.ReadAsStringAsync(), "data-spot-status=\"([^\"]*)\"").Groups[1].Value;
+        }
+
+        Assert.Equal("1 result", await Status(f, "/search/suggest?q=9", "en"));
+        Assert.Matches(@"^\d+ results$", await Status(f, "/search/suggest?q=nam", "en"));
+        var one = await Status(f, "/search/suggest?q=9", "ar");
+        Assert.DoesNotContain("1", one); // "one result" is a word in Arabic, not "1 <plural>"
+        Assert.NotEmpty(one);
+    }
+
+    [Fact]
+    public async Task The_too_short_text_uses_the_admin_minimum()
+    {
+        using var f = await WithAllianceAsync();
+        var settings = f.Services.GetRequiredService<Kingshot_Utils.Settings.ISiteSettingsService>();
+        await settings.SaveAsync((await settings.GetAsync()) with { SearchMinChars = 4 });
+
+        Assert.Contains("at least 4 characters", await GetAsync(f, "/search/suggest?q=abc"));
+        Assert.Contains("at least 4 characters", await GetAsync(f, "/search?q=abc"));
+    }
+
+    [Fact]
+    public async Task Alliance_tags_are_isolated_in_both_directions()
+    {
+        using var f = await WithAllianceAsync();
+
+        Assert.Contains("<bdi dir=\"ltr\">[NAM]</bdi>", await GetAsync(f, "/search/suggest?q=nam"));
+        Assert.Contains("<bdi dir=\"ltr\">[NAM]</bdi>", await GetAsync(f, "/search?q=nam"));
+        // A player's alliance tag in the line under the name too.
+        Assert.Contains("<bdi dir=\"ltr\">[NAM]</bdi>", await GetAsync(f, "/search/suggest?q=ungfu"));
+    }
+
+    [Fact]
     public async Task Hidden_feature_groups_are_omitted()
     {
         using var f = await WithAllianceAsync();
@@ -265,18 +335,21 @@ public class SearchTests
         Assert.Equal(0, cache.Duration);
 
         using var f = new SiteFactory();
+        var settings = f.Services.GetRequiredService<Kingshot_Utils.Settings.ISiteSettingsService>();
+        await settings.SaveAsync((await settings.GetAsync()) with { SuggestionPermitsPerMinute = Kingshot_Utils.Settings.SiteSettings.MinSuggestionPermitsPerMinute });
         using var client = f.CreateClient();
         using var first = await client.GetAsync("/search/suggest?q=ab");
         Assert.Equal(HttpStatusCode.OK, first.StatusCode);
         Assert.Contains("no-store", first.Headers.CacheControl?.ToString());
 
-        // The policy allows a fixed number a minute per client; the one after it is turned away.
-        HttpStatusCode last = first.StatusCode;
-        for (var i = 0; i < 130 && last != HttpStatusCode.TooManyRequests; i++)
+        // The setting is the allowance a minute per client: that many get through (the first is one of them), the next is turned away.
+        var allowed = Kingshot_Utils.Settings.SiteSettings.MinSuggestionPermitsPerMinute;
+        for (var i = 1; i < allowed; i++)
         {
-            using var res = await client.GetAsync("/search/suggest?q=ab");
-            last = res.StatusCode;
+            using var ok = await client.GetAsync("/search/suggest?q=ab");
+            Assert.Equal(HttpStatusCode.OK, ok.StatusCode);
         }
-        Assert.Equal(HttpStatusCode.TooManyRequests, last);
+        using var over = await client.GetAsync("/search/suggest?q=ab");
+        Assert.Equal(HttpStatusCode.TooManyRequests, over.StatusCode);
     }
 }

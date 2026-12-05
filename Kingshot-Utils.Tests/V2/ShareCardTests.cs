@@ -102,9 +102,9 @@ public sealed class ShareCardTests : IDisposable
         public Task<bool> AnonymousAllowedAsync(string featureKey, CancellationToken ct) => Task.FromResult(allowed);
     }
 
-    private sealed class FakeSettings : ISiteSettingsService
+    private sealed class FakeSettings(SiteSettings? settings = null) : ISiteSettingsService
     {
-        public Task<SiteSettings> GetAsync(CancellationToken ct = default) => Task.FromResult(new SiteSettings());
+        public Task<SiteSettings> GetAsync(CancellationToken ct = default) => Task.FromResult(settings ?? new SiteSettings());
 
         public Task SaveAsync(SiteSettings s, CancellationToken ct = default) => Task.CompletedTask;
     }
@@ -126,14 +126,15 @@ public sealed class ShareCardTests : IDisposable
     private static readonly ShareCardFields Player = new("player", "7", "Nova", "ABC", 12, "Power", "9.1M");
     private static readonly ShareCardFields Alliance = new("alliance", "12/ABC", "Alliance", "ABC", 12, "Power", "120M");
 
+    private ShareCardProducer? _producer;
     private SpyPainter? _spy;
     private SpyPainter Spy => _spy ??= new SpyPainter(_renderer);
 
-    private ShareCardController Controller(IShareCardSource source, bool gate = true, IShareCardGate? gateOverride = null)
+    private ShareCardController Controller(IShareCardSource source, bool gate = true, IShareCardGate? gateOverride = null, SiteSettings? siteSettings = null)
     {
-        var settings = new SafeSiteSettings(new FakeSettings(), NullLogger<SafeSiteSettings>.Instance);
-        var producer = new ShareCardProducer(Spy, new ShareCardCache(_cacheDir, _time));
-        return new ShareCardController(source, gateOverride ?? new FakeGate(gate), producer, settings, new FakeEnv())
+        var settings = new SafeSiteSettings(new FakeSettings(siteSettings), NullLogger<SafeSiteSettings>.Instance);
+        _producer ??= new ShareCardProducer(Spy, new ShareCardCache(_cacheDir, _time));
+        return new ShareCardController(source, gateOverride ?? new FakeGate(gate), _producer, settings, new FakeEnv())
         {
             ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() },
         };
@@ -199,6 +200,76 @@ public sealed class ShareCardTests : IDisposable
         Assert.Equal(File.ReadAllBytes(DefaultPng), alliance.FileContents);
         Assert.Equal(0, source.Calls); // gated data is never even read
         Assert.False(Directory.Exists(_cacheDir) && Directory.GetFiles(_cacheDir).Length > 0);
+    }
+
+    [Fact]
+    public async Task The_require_sign_in_switch_gives_the_default_image_and_reads_nothing()
+    {
+        var source = new FakeSource(Player, Alliance);
+        var c = Controller(source, siteSettings: new SiteSettings { RequireSignIn = true });
+
+        var player = AsPng(await c.Player("7", default));
+        var alliance = AsPng(await c.Alliance(12, "ABC", default));
+
+        Assert.Equal(File.ReadAllBytes(DefaultPng), player.FileContents);
+        Assert.Equal(File.ReadAllBytes(DefaultPng), alliance.FileContents);
+        Assert.Equal(0, source.Calls);
+        Assert.False(Directory.Exists(_cacheDir) && Directory.GetFiles(_cacheDir).Length > 0);
+    }
+
+    [Fact]
+    public async Task The_og_routes_are_rate_limited_with_the_images_policy()
+    {
+        foreach (var name in new[] { nameof(ShareCardController.Player), nameof(ShareCardController.Alliance) })
+        {
+            var attr = typeof(ShareCardController).GetMethod(name)!.GetCustomAttributes(true).OfType<Microsoft.AspNetCore.RateLimiting.EnableRateLimitingAttribute>().Concat(
+                typeof(ShareCardController).GetCustomAttributes(true).OfType<Microsoft.AspNetCore.RateLimiting.EnableRateLimitingAttribute>()).FirstOrDefault();
+            Assert.Equal(LiveApiRateLimiting.ImagesPolicyName, attr?.PolicyName);
+        }
+
+        await Task.CompletedTask;
+    }
+
+    [Fact]
+    public async Task The_card_draws_the_site_name_and_a_renamed_site_is_a_new_cache_entry()
+    {
+        var source = new FakeSource(Player, null);
+        var first = AsPng(await Controller(source, siteSettings: new SiteSettings { SiteName = "Alpha Hub" }).Player("7", default));
+        var again = AsPng(await Controller(source, siteSettings: new SiteSettings { SiteName = "Alpha Hub" }).Player("7", default));
+        var renamed = AsPng(await Controller(source, siteSettings: new SiteSettings { SiteName = "Beta Hub" }).Player("7", default));
+
+        Assert.Equal(first.FileContents, again.FileContents);
+        Assert.NotEqual(first.FileContents, renamed.FileContents);
+        Assert.Equal(2, Spy.Count);
+        Assert.Equal(2, Directory.GetFiles(_cacheDir).Length);
+    }
+
+    [Fact]
+    public async Task A_card_that_cannot_get_a_drawing_slot_in_time_gets_the_default_image()
+    {
+        // One slot, held by another drawing: the waiting visitor gets the default image instead of a pile-up.
+        var settings = new SiteSettings { ShareCardRenderSlots = 1, LiveWaitSeconds = 1 };
+        Spy.Release.Reset();
+        try
+        {
+            var busy = Controller(new FakeSource(Player with { EntityId = "other", Title = "Other" }, null), siteSettings: settings);
+            _ = busy.Player("1", default);
+            await Task.Delay(300);
+
+            var waiting = Controller(new FakeSource(Player, null), siteSettings: settings);
+            var started = DateTime.UtcNow;
+            var result = AsPng(await waiting.Player("7", default));
+
+            Assert.Equal(File.ReadAllBytes(DefaultPng), result.FileContents);
+            Assert.True(DateTime.UtcNow - started < TimeSpan.FromSeconds(5));
+        }
+        finally
+        {
+            Spy.Release.Set();
+            // The timed-out cards are still drawn for the cache; let them finish before the renderer is disposed.
+            for (var i = 0; i < 100 && (!Directory.Exists(_cacheDir) || Directory.GetFiles(_cacheDir, "*.png").Length < 2); i++)
+                await Task.Delay(50);
+        }
     }
 
     [Theory]
