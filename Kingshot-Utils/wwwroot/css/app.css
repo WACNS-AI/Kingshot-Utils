@@ -428,12 +428,12 @@
 
   .k-btn--glass {
     background-color: var(--k-surface);
-    border-color: var(--k-line);
+    border-color: var(--k-line-strong);
     color: var(--k-text);
   }
 
   .k-btn--glass:hover {
-    border-color: var(--k-line-strong);
+    border-color: var(--k-text);
   }
 
   .k-btn--plain {
@@ -466,6 +466,23 @@
     .k-btn--glass {
       background-color: var(--k-surface-glass);
       backdrop-filter: blur(var(--k-blur));
+    }
+  }
+
+  @media (forced-colors: active) {
+    .k-btn {
+      border-color: ButtonText;
+    }
+
+    .k-btn:focus-visible {
+      outline-color: Highlight;
+    }
+
+    .k-btn:disabled,
+    .k-btn[aria-disabled="true"] {
+      border-color: GrayText;
+      color: GrayText;
+      opacity: 1;
     }
   }
 }
@@ -753,6 +770,40 @@
       backdrop-filter: blur(var(--k-blur));
     }
   }
+
+  @media (forced-colors: active) {
+    .k-seg-input:checked + .k-seg-text {
+      background-color: Highlight;
+      background-image: none;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+
+    .k-check-input:checked {
+      border-color: Highlight;
+      background-color: Highlight;
+      background-image: none;
+    }
+
+    .k-check-input:checked::before {
+      border-color: HighlightText;
+    }
+
+    .k-switch .k-check-input::before {
+      background-color: CanvasText;
+    }
+
+    .k-switch .k-check-input:checked::before {
+      background-color: HighlightText;
+    }
+
+    .k-input:focus-visible,
+    .k-select:focus-visible,
+    .k-check-input:focus-visible,
+    .k-seg-input:focus-visible + .k-seg-text {
+      outline-color: Highlight;
+    }
+  }
 }
 /* Chips and badges: small pills. A chip that is a link or a button gets the 44px tap height; a plain one is a label. */
 @layer k-components {
@@ -785,9 +836,14 @@
     transition: border-color var(--k-dur-base) var(--k-ease-out);
   }
 
+  a.k-chip,
+  button.k-chip {
+    border-color: var(--k-line-strong);
+  }
+
   a.k-chip:hover,
   button.k-chip:hover {
-    border-color: var(--k-line-strong);
+    border-color: var(--k-text);
   }
 
   .k-chip[aria-pressed="true"],
@@ -855,6 +911,17 @@
 
     .k-badge--info {
       background-color: color-mix(in srgb, var(--k-info) 14%, transparent);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .k-chip.is-active,
+    .k-chip[aria-pressed="true"],
+    .k-chip[aria-current="true"] {
+      border-color: Highlight;
+      background-color: Highlight;
+      background-image: none;
+      color: HighlightText;
     }
   }
 }

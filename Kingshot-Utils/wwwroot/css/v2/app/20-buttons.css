@@ -51,12 +51,12 @@
 
   .k-btn--glass {
     background-color: var(--k-surface);
-    border-color: var(--k-line);
+    border-color: var(--k-line-strong);
     color: var(--k-text);
   }
 
   .k-btn--glass:hover {
-    border-color: var(--k-line-strong);
+    border-color: var(--k-text);
   }
 
   .k-btn--plain {
@@ -89,6 +89,23 @@
     .k-btn--glass {
       background-color: var(--k-surface-glass);
       backdrop-filter: blur(var(--k-blur));
+    }
+  }
+
+  @media (forced-colors: active) {
+    .k-btn {
+      border-color: ButtonText;
+    }
+
+    .k-btn:focus-visible {
+      outline-color: Highlight;
+    }
+
+    .k-btn:disabled,
+    .k-btn[aria-disabled="true"] {
+      border-color: GrayText;
+      color: GrayText;
+      opacity: 1;
     }
   }
 }

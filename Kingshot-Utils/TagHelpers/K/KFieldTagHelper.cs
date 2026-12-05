@@ -30,8 +30,8 @@ public sealed class KFieldTagHelper(IStringLocalizer<SharedResource> l) : TagHel
 
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
-        var state = new KcFieldState(string.IsNullOrWhiteSpace(Hint) ? null : Hint, string.IsNullOrWhiteSpace(Error) ? null : Error);
-        context.Items[typeof(KcFieldState)] = state;
+        var state = new KFieldState(string.IsNullOrWhiteSpace(Hint) ? null : Hint, string.IsNullOrWhiteSpace(Error) ? null : Error);
+        context.Items[typeof(KFieldState)] = state;
         var control = await output.GetChildContentAsync();
         if (state.ControlId is not { } id)
             throw new InvalidOperationException("k-field holds one input, select or textarea, directly inside it, with an id or a name.");
@@ -54,7 +54,7 @@ public sealed class KFieldTagHelper(IStringLocalizer<SharedResource> l) : TagHel
             var required = new TagBuilder("span");
             required.AddCssClass("k-field-req");
             required.Attributes["aria-hidden"] = "true";
-            required.InnerHtml.Append(l["Kc.Field.Required"].Value);
+            required.InnerHtml.Append(l["K.Field.Required"].Value);
             label.InnerHtml.AppendHtml(required);
         }
 
@@ -64,7 +64,7 @@ public sealed class KFieldTagHelper(IStringLocalizer<SharedResource> l) : TagHel
         {
             var p = new TagBuilder("p");
             p.AddCssClass("k-field-error");
-            p.Attributes["id"] = KcFieldState.ErrorId(id);
+            p.Attributes["id"] = KFieldState.ErrorId(id);
             p.InnerHtml.Append(error);
             output.Content.AppendHtml(p);
         }
@@ -72,7 +72,7 @@ public sealed class KFieldTagHelper(IStringLocalizer<SharedResource> l) : TagHel
         {
             var p = new TagBuilder("p");
             p.AddCssClass("k-field-hint");
-            p.Attributes["id"] = KcFieldState.HintId(id);
+            p.Attributes["id"] = KFieldState.HintId(id);
             p.InnerHtml.Append(hint);
             output.Content.AppendHtml(p);
         }
@@ -93,7 +93,7 @@ public sealed class KFieldControlTagHelper : TagHelper
 
     public override void Process(TagHelperContext context, TagHelperOutput output)
     {
-        if (!context.Items.TryGetValue(typeof(KcFieldState), out var item) || item is not KcFieldState state)
+        if (!context.Items.TryGetValue(typeof(KFieldState), out var item) || item is not KFieldState state)
             return;
         if (state.ControlId is not null)
             throw new InvalidOperationException("k-field holds exactly one control.");
@@ -123,11 +123,11 @@ public sealed class KFieldControlTagHelper : TagHelper
             describedBy.AddRange(existing.Split(' ', StringSplitOptions.RemoveEmptyEntries));
         if (state.Error is not null)
         {
-            describedBy.Insert(0, KcFieldState.ErrorId(id));
+            describedBy.Insert(0, KFieldState.ErrorId(id));
             output.Attributes.SetAttribute("aria-invalid", "true");
         }
         if (state.Hint is not null)
-            describedBy.Add(KcFieldState.HintId(id));
+            describedBy.Add(KFieldState.HintId(id));
         if (describedBy.Count > 0)
             output.Attributes.SetAttribute("aria-describedby", string.Join(' ', describedBy.Distinct()));
 
@@ -136,20 +136,21 @@ public sealed class KFieldControlTagHelper : TagHelper
             output.AddClass(output.TagName == "select" ? "k-select" : "k-input", HtmlEncoder.Default);
     }
 
-    /// <summary>A made-up id no other field of this request has: <c>f-Name</c>, then <c>f-Name-2</c>…</summary>
-    private string UniqueId(string candidate)
-    {
-        if (ViewContext?.HttpContext is not { } http)
-            return candidate;
-        var used = http.Items[UsedIdsKey] as Dictionary<string, int> ?? new Dictionary<string, int>(StringComparer.Ordinal);
-        http.Items[UsedIdsKey] = used;
-        var count = used.TryGetValue(candidate, out var n) ? n + 1 : 1;
-        used[candidate] = count;
-        return count == 1 ? candidate : candidate + "-" + count;
-    }
-
-    private static readonly object UsedIdsKey = new();
+    private string UniqueId(string candidate) => FieldIds.Unique(ViewContext?.HttpContext, candidate);
 
     private static string? Value(TagHelperOutput output, string name) =>
         output.Attributes.TryGetAttribute(name, out var attribute) ? attribute.Value?.ToString() : null;
+}
+
+/// <summary>What a <c>k-field</c> and its control share while the field renders.</summary>
+internal sealed class KFieldState(string? hint, string? error)
+{
+    public string? Hint { get; } = hint;
+    public string? Error { get; set; } = error;
+    public string? ControlId { get; set; }
+    public bool Required { get; set; }
+
+    public static string HintId(string controlId) => controlId + "-hint";
+
+    public static string ErrorId(string controlId) => controlId + "-error";
 }

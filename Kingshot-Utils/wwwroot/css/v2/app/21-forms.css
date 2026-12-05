@@ -282,4 +282,38 @@
       backdrop-filter: blur(var(--k-blur));
     }
   }
+
+  @media (forced-colors: active) {
+    .k-seg-input:checked + .k-seg-text {
+      background-color: Highlight;
+      background-image: none;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+
+    .k-check-input:checked {
+      border-color: Highlight;
+      background-color: Highlight;
+      background-image: none;
+    }
+
+    .k-check-input:checked::before {
+      border-color: HighlightText;
+    }
+
+    .k-switch .k-check-input::before {
+      background-color: CanvasText;
+    }
+
+    .k-switch .k-check-input:checked::before {
+      background-color: HighlightText;
+    }
+
+    .k-input:focus-visible,
+    .k-select:focus-visible,
+    .k-check-input:focus-visible,
+    .k-seg-input:focus-visible + .k-seg-text {
+      outline-color: Highlight;
+    }
+  }
 }

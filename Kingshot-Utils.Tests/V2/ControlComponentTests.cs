@@ -39,6 +39,16 @@ public class ControlComponentTests
         throw new Xunit.Sdk.XunitException("no rule for " + selector);
     }
 
+    /// <summary>The declarations of every rule whose selector list contains exactly <paramref name="selector"/>, joined.</summary>
+    private static string Rules(string css, string selector)
+    {
+        return string.Concat(
+            Regex.Matches(css, @"([^{}]+)\{([^{}]*)\}")
+                .Where(m => m.Groups[1].Value.Split(',').Select(x => Regex.Replace(x.Trim(), @"\s+", " ")).Contains(selector))
+                .Select(m => m.Groups[2].Value)
+        );
+    }
+
     // ---- k-button ----
 
     [Fact]
@@ -158,6 +168,33 @@ public class ControlComponentTests
         Assert.Contains("<p class=\"k-field-error\" id=\"res-error\">The reserve must be a whole number.</p>", html);
     }
 
+    [Fact]
+    public async Task A_kc_field_and_a_k_field_on_one_page_never_share_an_id()
+    {
+        var viewContext = ViewContextWith();
+        var attributes = () => new TagHelperAttributeList { { "name", "Note" } };
+        var k = await RenderFieldAsync(new KFieldTagHelper(new KeyLocalizer()) { Label = "Note" }, "input", attributes(), viewContext);
+        var items = new Dictionary<object, object>();
+        var kcControl = new TagHelperOutput("input", attributes(), (_, _) => Task.FromResult<TagHelperContent>(new DefaultTagHelperContent()));
+        new KcFieldControlTagHelper { ViewContext = viewContext }.Process(
+            new TagHelperContext("input", new TagHelperAttributeList(), new Dictionary<object, object> { [typeof(KcFieldState)] = new KcFieldState(null, null) }, "c"),
+            kcControl
+        );
+        Assert.Contains("id=\"f-Note\"", k);
+        Assert.Equal("f-Note-2", kcControl.Attributes["id"].Value);
+    }
+
+    [Fact]
+    public async Task Required_mark_uses_the_k_resource_key()
+    {
+        var html = await RenderFieldAsync(
+            new KFieldTagHelper(new KeyLocalizer()) { Label = "Name" },
+            "input",
+            new TagHelperAttributeList { { "name", "Name" }, new TagHelperAttribute("required") }
+        );
+        Assert.Contains("<span aria-hidden=\"true\" class=\"k-field-req\">K.Field.Required</span>", html);
+    }
+
     // ---- k-check ----
 
     [Fact]
@@ -268,12 +305,38 @@ public class ControlComponentTests
         Assert.True(rings.Count >= 5, "buttons, inputs, selects, checks and segmented options each need a focus ring");
         foreach (var ring in rings)
         {
-            Assert.Contains("var(--k-focus)", ring.Groups[2].Value);
-            Assert.Contains("var(--k-focus-width)", ring.Groups[2].Value);
+            var body = ring.Groups[2].Value.Trim();
+            if (body == "outline-color: Highlight;") // forced-colors: the system colour replaces the token, the token's width stays
+                continue;
+            Assert.Contains("var(--k-focus)", body);
+            Assert.Contains("var(--k-focus-width)", body);
         }
         Assert.DoesNotMatch(@"outline:\s*(none|0)\b", css);
         Assert.Contains(".k-btn:focus-visible", css);
         Assert.Contains(".k-seg-input:focus-visible", css);
+    }
+
+    [Theory]
+    [InlineData("20-buttons.css", ".k-btn--glass")]
+    [InlineData("21-forms.css", ".k-input")]
+    [InlineData("21-forms.css", ".k-select")]
+    [InlineData("21-forms.css", ".k-check-input")]
+    [InlineData("21-forms.css", ".k-seg")]
+    [InlineData("22-chips.css", "a.k-chip")]
+    [InlineData("22-chips.css", "button.k-chip")]
+    public void Interactive_control_edges_use_the_strong_line(string file, string selector)
+    {
+        Assert.Matches(@"border(-color)?:[^;]*var\(--k-line-strong\)", Rules(ReadCss(file), selector));
+    }
+
+    [Fact]
+    public void Filled_buttons_are_edged_by_their_accent_fill_and_forced_colors_keep_selection_visible()
+    {
+        Assert.Matches(@"background-image:[^;]*var\(--k-accent\)", Rule(ReadCss("20-buttons.css"), ".k-btn--filled"));
+        var forms = ReadCss("21-forms.css");
+        Assert.Contains("@media (forced-colors: active)", forms);
+        Assert.Contains("Highlight", Rule(forms.Substring(forms.IndexOf("forced-colors", StringComparison.Ordinal)), ".k-seg-input:checked + .k-seg-text"));
+        Assert.Contains("@media (forced-colors: active)", ReadCss("20-buttons.css"));
     }
 
     [Fact]

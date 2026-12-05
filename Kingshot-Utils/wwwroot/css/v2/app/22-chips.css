@@ -29,9 +29,14 @@
     transition: border-color var(--k-dur-base) var(--k-ease-out);
   }
 
+  a.k-chip,
+  button.k-chip {
+    border-color: var(--k-line-strong);
+  }
+
   a.k-chip:hover,
   button.k-chip:hover {
-    border-color: var(--k-line-strong);
+    border-color: var(--k-text);
   }
 
   .k-chip[aria-pressed="true"],
@@ -99,6 +104,17 @@
 
     .k-badge--info {
       background-color: color-mix(in srgb, var(--k-info) 14%, transparent);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .k-chip.is-active,
+    .k-chip[aria-pressed="true"],
+    .k-chip[aria-current="true"] {
+      border-color: Highlight;
+      background-color: Highlight;
+      background-image: none;
+      color: HighlightText;
     }
   }
 }
