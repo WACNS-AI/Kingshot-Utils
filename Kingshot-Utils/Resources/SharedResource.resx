@@ -2080,13 +2080,11 @@
   <data name="BearHunt.Window" xml:space="preserve"><value>Based on the latest {0} hunts.</value></data>
   <data name="BearHunt.Trend" xml:space="preserve"><value>Hunt strength (total damage per day)</value></data>
   <data name="BearHunt.Top" xml:space="preserve"><value>Top contributors</value></data>
-  <data name="BearHunt.InHunts" xml:space="preserve"><value>in {0} hunts</value></data>
   <data name="BearHunt.NoDamage" xml:space="preserve"><value>No damage entered yet.</value></data>
   <data name="BearHunt.Unreliable" xml:space="preserve"><value>Unreliable front-row players</value></data>
   <data name="BearHunt.UnreliableHelp" xml:space="preserve"><value>Placed in rows 1–{0} and joined less than {1}% of the time, after at least {2} counted hunts there.</value></data>
   <data name="BearHunt.Promotion" xml:space="preserve"><value>Promotion candidates</value></data>
   <data name="BearHunt.PromotionHelp" xml:space="preserve"><value>Not in the front row, joined at least {0}% of hunts and raised their damage by at least {1}%, after at least {2} counted hunts.</value></data>
-  <data name="BearHunt.JoinedCount" xml:space="preserve"><value>joined {0} of {1}</value></data>
   <data name="BearHunt.NobodyListed" xml:space="preserve"><value>Nobody right now.</value></data>
   <data name="BearHunt.Attendance" xml:space="preserve"><value>Attendance</value></data>
   <data name="BearHunt.AttendanceHelp" xml:space="preserve"><value>A hunt counts when the player was expected or joined and attendance was marked.</value></data>
@@ -2110,6 +2108,14 @@
   <data name="BearHunt.HuntTitle" xml:space="preserve"><value>Bear Hunt results</value></data>
   <data name="BearHunt.BackToReport" xml:space="preserve"><value>Back to the Bear Hunt report</value></data>
   <data name="BearHunt.NoResults" xml:space="preserve"><value>No results entered for this hunt yet.</value></data>
+  <data name="BearHunt.Phase.Scheduled" xml:space="preserve"><value>Scheduled</value></data>
+  <data name="BearHunt.Phase.Fought" xml:space="preserve"><value>Hunt</value></data>
+  <data name="BearHunt.Phase.Results" xml:space="preserve"><value>Results in</value></data>
+  <data name="BearHunt.Phase.Waiting" xml:space="preserve"><value>Waiting for results</value></data>
+  <data name="BearHunt.StartsIn" xml:space="preserve"><value>Hunt starts in</value></data>
+  <data name="BearHunt.Next" xml:space="preserve"><value>Next hunt</value></data>
+  <data name="BearHunt.HuntsCount" xml:space="preserve"><value>Hunts</value></data>
+  <data name="BearHunt.AverageDamage" xml:space="preserve"><value>Average damage (earlier to later)</value></data>
   <data name="Admin.BearHunt.Title" xml:space="preserve"><value>Bear Hunt</value></data>
   <data name="Admin.BearHunt.Help" xml:space="preserve"><value>Record each hunt, then enter or import its results. Members see the report on the public page.</value></data>
   <data name="Admin.BearHunt.PublicPage" xml:space="preserve"><value>Open the public page</value></data>

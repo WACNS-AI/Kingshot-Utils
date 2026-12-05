@@ -1,0 +1,20 @@
+@* The hunt-strength trend in a chart frame: the line is drawn on the server, with the same numbers as a table under "View as
+   table". Reuses the plot and table of the history component. Model: TrendVm. *@
+@using System.Globalization
+@using Kingshot_Utils.Features.History
+@model TrendVm
+@{
+    var inv = CultureInfo.InvariantCulture;
+    var known = Model.Points.Where(p => p.Value is not null).OrderBy(p => p.Day).ToList();
+    string D(DateOnly d) => d.ToString("yyyy-MM-dd", inv);
+    var name = L[Model.LabelKey].Value;
+    var summary = known.Count == 0
+        ? name
+        : L["History.TrendLabel", name, Html.CompactPlain(known[0].Value!.Value), D(known[0].Day), Html.CompactPlain(known[^1].Value!.Value), D(known[^1].Day)].Value;
+    IHtmlContent plot = known.Count == 0
+        ? new HtmlString("<p class=\"k-bh-note\">" + System.Net.WebUtility.HtmlEncode(L["BearHunt.NoDamage"].Value) + "</p>")
+        : await Html.PartialAsync("~/Views/Shared/Components/History/_HistoryPlot.cshtml", (Model, summary, (IReadOnlyList<Point>)known));
+    IHtmlContent? table = known.Count == 0 ? null : await Html.PartialAsync("~/Views/Shared/Components/History/_HistoryTable.cshtml", ((IReadOnlyList<Point>)known, name));
+    var chart = new KChartFrameVm("bh-trend", name, plot, null, table);
+}
+<partial name="K/_ChartFrame" model="chart" />

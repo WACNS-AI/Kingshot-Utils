@@ -4,7 +4,9 @@
 @using Kingshot_Utils.Features.History
 @using Kingshot_Utils.Paging
 @model BearHuntPageVm
+@inject TimeProvider Clock
 @{
+    Html.UseModule(PageModules.KReveal);
     ViewData["Title"] = L["BearHunt.Title"].Value;
     ViewData[PreviewKeys.Description] = L["BearHunt.Preview"].Value;
     var inv = CultureInfo.InvariantCulture;
@@ -13,126 +15,143 @@
     string N(long n) => n.ToString("N0", NumberHtmlExtensions.DisplayFormat());
     var trend = new TrendVm(r.Trend, "BearHunt.Trend");
     string P(int? p) => p is { } v ? v.ToString(inv) + "%" : "—";
-}
-@functions {
-    private Microsoft.AspNetCore.Html.IHtmlContent Who(HuntPlayer p)
-    {
-        var name = p.Name ?? p.GovernorId ?? "—";
-        var b = new Microsoft.AspNetCore.Html.HtmlContentBuilder();
-        if (p.GovernorId is { } gid)
-            b.AppendHtml($"<a href=\"/players/{System.Net.WebUtility.HtmlEncode(gid)}\">").AppendHtml(Html.GameName(name)).AppendHtml("</a>");
-        else
-            b.AppendHtml(Html.GameName(name));
-        return b;
-    }
-}
-
-@{
+    // The next hunt that is still ahead (hunts are listed newest first, so any upcoming one is on the first page).
+    var now = Clock.GetUtcNow().UtcDateTime;
+    var next = Model.Hunts.Page <= 1 ? Model.Hunts.Items.Where(x => x.Hunt.HuntUtc > now).OrderBy(x => x.Hunt.HuntUtc).FirstOrDefault() : null;
     // The owner's own intro replaces the standard lede; it is their text, so it reads in its own direction.
-    Func<object?, IHtmlContent> below =
+    Func<object?, IHtmlContent> intro = @<span dir="auto" data-bearhunt-intro>@Model.Intro</span>;
+    Func<object?, IHtmlContent> actions =
+        @<k-button kind="plain" href="/admin/bear-hunt" data-bearhunt-manage>@L["BearHunt.Manage"]</k-button>;
+    Func<object?, IHtmlContent> unreliableBody =
         @<text>
-            @if (Model.Intro is { } intro)
+            <p class="k-bh-note">@L["BearHunt.UnreliableHelp", rules.FrontRows.ToString(inv), rules.UnreliableBelowPercent.ToString(inv), rules.MinHunts.ToString(inv)]</p>
+            @if (Model.Unreliable.Total == 0)
             {
-                <p class="kc-page-lede" dir="auto" data-bearhunt-intro>@intro</p>
+                <p class="k-bh-note">@L["BearHunt.NobodyListed"]</p>
             }
-            @if (Model.CanManage)
+            else
             {
-                <p class="kc-small"><a href="/admin/bear-hunt" data-bearhunt-manage>@L["BearHunt.Manage"]</a></p>
+                <k-table class="k-bh-table" caption="@L["BearHunt.Unreliable"].Value">
+                    <thead><tr><th>@L["BearHunt.Player"]</th><th class="k-num">@L["BearHunt.Rate"]</th><th class="k-num">@L["BearHunt.JoinedOfCounted"]</th></tr></thead>
+                    <tbody>
+                    @foreach (var u in Model.Unreliable.Items)
+                    {
+                        <tr data-unreliable="@u.Player.Key">
+                            <th><partial name="_Who" model="u.Player" /></th>
+                            <td class="k-num">@P(u.RatePercent)</td>
+                            <td class="k-num">@N(u.FrontJoined) / @N(u.FrontCounted)</td>
+                        </tr>
+                    }
+                    </tbody>
+                </k-table>
             }
+            <partial name="K/_Pager" model='PagerVm.For(Model.Unreliable, "unreliable")' />
+        </text>;
+    Func<object?, IHtmlContent> promotionBody =
+        @<text>
+            <p class="k-bh-note">@L["BearHunt.PromotionHelp", rules.PromotionAttendancePercent.ToString(inv), rules.PromotionGrowthPercent.ToString(inv), rules.MinHunts.ToString(inv)]</p>
+            @if (Model.Promotion.Total == 0)
+            {
+                <p class="k-bh-note">@L["BearHunt.NobodyListed"]</p>
+            }
+            else
+            {
+                <k-table class="k-bh-table" caption="@L["BearHunt.Promotion"].Value">
+                    <thead><tr><th>@L["BearHunt.Player"]</th><th class="k-num">@L["BearHunt.Rate"]</th><th class="k-num">@L["BearHunt.AverageDamage"]</th></tr></thead>
+                    <tbody>
+                    @foreach (var p in Model.Promotion.Items)
+                    {
+                        <tr data-promotion="@p.Player.Key">
+                            <th><partial name="_Who" model="p.Player" /></th>
+                            <td class="k-num">@P(p.RatePercent)</td>
+                            <td class="k-num" dir="ltr">@Html.CompactNumber(p.EarlierAverage) → @Html.CompactNumber(p.LaterAverage) (@(p.GrowthPercent is { } g ? "+" + g.ToString(inv) + "%" : "—"))</td>
+                        </tr>
+                    }
+                    </tbody>
+                </k-table>
+            }
+            <partial name="K/_Pager" model='PagerVm.For(Model.Promotion, "promotion")' />
+        </text>;
+    Func<object?, IHtmlContent> attendanceBody =
+        @<text>
+            <p class="k-bh-note">@L["BearHunt.AttendanceHelp"]</p>
+            <k-table class="k-bh-table" caption="@L["BearHunt.Attendance"].Value" data-bearhunt-attendance>
+                <thead><tr><th>@L["BearHunt.Player"]</th><th class="k-num">@L["BearHunt.Rate"]</th><th class="k-num">@L["BearHunt.JoinedOfCounted"]</th></tr></thead>
+                <tbody>
+                @foreach (var a in Model.Attendance.Items)
+                {
+                    <tr data-attendance="@a.Player.Key">
+                        <th><partial name="_Who" model="a.Player" /></th>
+                        <td class="k-num">@P(a.RatePercent)</td>
+                        <td class="k-num">@(a.Counted == 0 ? "—" : $"{N(a.Joined)} / {N(a.Counted)}")</td>
+                    </tr>
+                }
+                </tbody>
+            </k-table>
+            <partial name="K/_Pager" model='PagerVm.For(Model.Attendance, "attendance")' />
         </text>;
 }
-<partial name="Kc/_PageHeader" model='new PageHeaderVm(L["BearHunt.Title"].Value) { Lede = Model.Intro is null ? L["BearHunt.Lede"].Value : null, Below = below(null) }' />
-<div class="kc-stack">
+<partial name="K/_PageHeader" model='new KPageHeaderVm(L["BearHunt.Title"].Value, Model.Intro is null ? L["BearHunt.Lede"].Value : null, null, Model.CanManage ? actions(null) : null, null, Model.Intro is null ? null : intro(null))' />
 
+<div class="k-bh">
 @if (r.Hunts.Count == 0 && Model.Hunts.Total == 0)
 {
     <div data-bearhunt-empty>
-        <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["BearHunt.NoHunts"].Value) { Icon = EmptyIcon.Inbox }' />
+        <partial name="K/_Empty" model='new KEmptyVm(L["BearHunt.NoHunts"].Value, null, null, null)' />
     </div>
 }
 else
 {
-    <p class="kc-small" data-bearhunt-window="@Model.Window.ToString(inv)">@L["BearHunt.Window", N(r.Hunts.Count)]</p>
+    @if (next is not null)
+    {
+        <k-card kind="hero" class="k-bh-hero" data-bearhunt-next>
+            <h2 class="k-bh-title"><a href="/bear-hunt/@next.Hunt.Id.ToString(inv)">@L["BearHunt.Next"]</a></h2>
+            <partial name="_HuntPhase" model="next" />
+        </k-card>
+    }
 
-    <section class="kc-panel kc-stack" aria-labelledby="bh-trend" data-bearhunt-trend>
-        <header class="kc-panel-head"><h2 id="bh-trend" class="kc-panel-title">@L["BearHunt.Trend"]</h2></header>
-        <partial name="_Trend" model="trend" />
+    <p class="k-bh-note" data-bearhunt-window="@Model.Window.ToString(inv)">@L["BearHunt.Window", N(r.Hunts.Count)]</p>
+
+    <section data-bearhunt-trend>
+        <partial name="_TrendChart" model="trend" />
     </section>
 
-    <section class="kc-panel kc-stack" aria-labelledby="bh-top" data-bearhunt-top>
-        <header class="kc-panel-head"><h2 id="bh-top" class="kc-panel-title">@L["BearHunt.Top"]</h2></header>
-        <ol class="kc-rank-list">
-            @foreach (var c in r.TopContributors)
-            {
-                <li data-top="@c.Player.Key">@Who(c.Player) · @Html.CompactNumber(c.TotalDamage) <span class="kc-small">@L["BearHunt.InHunts", N(c.Hunts)]</span></li>
-            }
-            @if (r.TopContributors.Count == 0) { <li class="kc-small">@L["BearHunt.NoDamage"]</li> }
-        </ol>
-    </section>
-
-    <details class="kc-panel kc-fold" open data-bearhunt-unreliable>
-        <partial name="Kc/_FoldHead" model='(L["BearHunt.Unreliable"].Value, N(Model.Unreliable.Total))' />
-        <div class="kc-fold-body">
-            <p class="kc-small">@L["BearHunt.UnreliableHelp", rules.FrontRows.ToString(inv), rules.UnreliableBelowPercent.ToString(inv), rules.MinHunts.ToString(inv)]</p>
-            <ul class="kc-rank-list">
-                @foreach (var u in Model.Unreliable.Items)
+    <section class="k-bh-section" aria-labelledby="bh-top" data-bearhunt-top>
+        <h2 id="bh-top" class="k-bh-title">@L["BearHunt.Top"]</h2>
+        @if (r.TopContributors.Count == 0)
+        {
+            <partial name="K/_Empty" model='new KEmptyVm(L["BearHunt.NoDamage"].Value, null, null, null)' />
+        }
+        else
+        {
+            <k-table class="k-bh-table" caption="@L["BearHunt.Top"].Value">
+                <thead><tr><th>@L["BearHunt.Player"]</th><th class="k-num">@L["BearHunt.TotalDamage"]</th><th class="k-num">@L["BearHunt.HuntsCount"]</th></tr></thead>
+                <tbody>
+                @foreach (var c in r.TopContributors)
                 {
-                    <li data-unreliable="@u.Player.Key">@Who(u.Player) · @P(u.RatePercent) <span class="kc-small">@L["BearHunt.JoinedCount", N(u.FrontJoined), N(u.FrontCounted)]</span></li>
-                }
-                @if (Model.Unreliable.Total == 0) { <li class="kc-small">@L["BearHunt.NobodyListed"]</li> }
-            </ul>
-            <partial name="_Pager" model='PagerVm.For(Model.Unreliable, "unreliable")' />
-        </div>
-    </details>
-
-    <details class="kc-panel kc-fold" open data-bearhunt-promotion>
-        <partial name="Kc/_FoldHead" model='(L["BearHunt.Promotion"].Value, N(Model.Promotion.Total))' />
-        <div class="kc-fold-body">
-            <p class="kc-small">@L["BearHunt.PromotionHelp", rules.PromotionAttendancePercent.ToString(inv), rules.PromotionGrowthPercent.ToString(inv), rules.MinHunts.ToString(inv)]</p>
-            <ul class="kc-rank-list">
-                @foreach (var p in Model.Promotion.Items)
-                {
-                    <li data-promotion="@p.Player.Key">@Who(p.Player) · @P(p.RatePercent) <span class="kc-small">@Html.CompactNumber(p.EarlierAverage) → @Html.CompactNumber(p.LaterAverage) (@(p.GrowthPercent is { } g ? "+" + g.ToString(inv) + "%" : "—"))</span></li>
-                }
-                @if (Model.Promotion.Total == 0) { <li class="kc-small">@L["BearHunt.NobodyListed"]</li> }
-            </ul>
-            <partial name="_Pager" model='PagerVm.For(Model.Promotion, "promotion")' />
-        </div>
-    </details>
-
-    <details id="attendance" class="kc-panel kc-fold"@(Model.Attendance.Page > 1 ? " open" : "") data-bearhunt-attendance>
-        <partial name="Kc/_FoldHead" model='(L["BearHunt.Attendance"].Value, N(Model.Attendance.Total))' />
-        <div class="kc-fold-body">
-            <p class="kc-small">@L["BearHunt.AttendanceHelp"]</p>
-            <div class="kc-table-wrap" role="region" aria-label="@L["BearHunt.Attendance"]" tabindex="0">
-                <table class="kc-table" data-bearhunt-attendance>
-                    <thead>
-                    <tr>
-                        <th scope="col">@L["BearHunt.Player"]</th>
-                        <th scope="col" class="kc-num">@L["BearHunt.Rate"]</th>
-                        <th scope="col" class="kc-num">@L["BearHunt.JoinedOfCounted"]</th>
+                    <tr data-top="@c.Player.Key">
+                        <th><partial name="_Who" model="c.Player" /></th>
+                        <td class="k-num">@Html.CompactNumber(c.TotalDamage)</td>
+                        <td class="k-num">@N(c.Hunts)</td>
                     </tr>
-                    </thead>
-                    <tbody>
-                    @foreach (var a in Model.Attendance.Items)
-                    {
-                        <tr data-attendance="@a.Player.Key">
-                            <th scope="row" data-label="@L["BearHunt.Player"]">@Who(a.Player)</th>
-                            <td class="kc-num" data-label="@L["BearHunt.Rate"]">@P(a.RatePercent)</td>
-                            <td class="kc-num" data-label="@L["BearHunt.JoinedOfCounted"]">@(a.Counted == 0 ? "—" : $"{N(a.Joined)} / {N(a.Counted)}")</td>
-                        </tr>
-                    }
-                    </tbody>
-                </table>
-            </div>
-            <partial name="_Pager" model='PagerVm.For(Model.Attendance, "attendance")' />
-        </div>
-    </details>
+                }
+                </tbody>
+            </k-table>
+        }
+    </section>
 
-    <section id="hunts" class="kc-panel kc-stack" aria-labelledby="bh-hunts">
-        <header class="kc-panel-head"><h2 class="kc-panel-title" id="bh-hunts">@L["BearHunt.Hunts"]</h2></header>
-        <partial name="_HuntTable" model="(Model.Hunts.Items, false)" />
-        <partial name="_Pager" model='PagerVm.For(Model.Hunts, "hunts")' />
+    <div data-bearhunt-unreliable>
+        <partial name="K/_Fold" model='new KFoldVm("unreliable", L["BearHunt.Unreliable"].Value, true, unreliableBody(null), N(Model.Unreliable.Total))' />
+    </div>
+    <div data-bearhunt-promotion>
+        <partial name="K/_Fold" model='new KFoldVm("promotion", L["BearHunt.Promotion"].Value, true, promotionBody(null), N(Model.Promotion.Total))' />
+    </div>
+    <partial name="K/_Fold" model='new KFoldVm("attendance", L["BearHunt.Attendance"].Value, Model.Attendance.Page > 1, attendanceBody(null), N(Model.Attendance.Total))' />
+
+    <section id="hunts" class="k-bh-section" aria-labelledby="bh-hunts">
+        <h2 class="k-bh-title" id="bh-hunts">@L["BearHunt.Hunts"]</h2>
+        <partial name="_Hunts" model="Model.Hunts.Items" />
+        <partial name="K/_Pager" model='PagerVm.For(Model.Hunts, "hunts")' />
     </section>
 }
 </div>
