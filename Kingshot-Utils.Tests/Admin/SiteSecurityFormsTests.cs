@@ -121,6 +121,7 @@ public class SiteSecurityFormsTests
         "MoodCacheSeconds",
         "ShareCardCacheMb",
         "ShareCardMaxAgeHours",
+        "ShareCardRenderSlots",
     ];
 
     [Fact]
@@ -143,6 +144,7 @@ public class SiteSecurityFormsTests
             "DefaultTheme",
             "EnabledThemes",
             "EnabledThemesPosted",
+            "KvkBattleStages",
         ];
         Assert.Equal(Sorted([.. text, .. SettingsNumbers]), Sorted(form.Offered.ToArray()));
 
