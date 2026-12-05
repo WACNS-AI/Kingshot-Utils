@@ -93,6 +93,11 @@
     text-transform: uppercase;
   }
 
+  :lang(ar) .k-kvk-vs {
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
   .k-kvk-verdict {
     display: flex;
     flex-wrap: wrap;

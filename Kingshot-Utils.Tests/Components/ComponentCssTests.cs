@@ -51,7 +51,7 @@ public class ComponentCssTests
     [InlineData("20-buttons.css", ".k-btn")]
     [InlineData("21-forms.css", ".k-input,\n  .k-select")]
     [InlineData("41-pager.css", ".k-pager-link")]
-    [InlineData("22-chips.css", ".k-chip--link")]
+    [InlineData("22-chips.css", "a.k-chip")]
     public void Controls_are_at_least_44_pixels_tall(string file, string selector)
     {
         var css = SiteCssTests.Source(file);
@@ -86,7 +86,7 @@ public class ComponentCssTests
         var disabled = Regex.Match(css, @"\.k-btn:disabled,\s*\.k-btn\[aria-disabled=""true""\]\s*\{([^}]*)\}").Groups[1].Value;
         Assert.Contains("cursor: not-allowed", disabled);
         Assert.Contains("box-shadow: none", disabled);
-        Assert.Contains("pointer-events: none", Rule(css, ".k-btn[aria-disabled=\"true\"]"));
+        Assert.Matches(@"\}\s*\.k-btn\[aria-disabled=""true""\]\s*\{[^}]*pointer-events: none", css);
         // Forced colours drop opacity and name the disabled colour instead.
         Assert.Contains("GrayText", css);
     }

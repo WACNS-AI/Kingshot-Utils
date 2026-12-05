@@ -83,7 +83,7 @@ public class SiteCssTests
     [Fact]
     public void Tap_size_is_44_pixels()
     {
-        Assert.Matches(@"--k-tap:\s*44px\s*;", Source("01-primitives.css"));
+        Assert.Matches(@"--k-tap:\s*2\.75rem\s*;", Source("01-primitives.css")); // 44px at the 16px root
     }
 
     [Fact]

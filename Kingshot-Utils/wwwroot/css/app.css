@@ -416,7 +416,7 @@
   kbd,
   samp,
   pre {
-    font-family: var(--k-font-mono);
+    font-family: var(--k-font-mono); /* Latin code */
     font-size: 0.9em;
   }
 
@@ -891,6 +891,10 @@
 
   .k-clock-zone {
     letter-spacing: 0.06em;
+  }
+
+  :lang(ar) .k-clock-zone {
+    letter-spacing: 0;
   }
 
   .k-lang {
@@ -3305,7 +3309,7 @@
     border: 1px solid var(--k-line-strong);
     border-radius: var(--k-radius-sm);
     color: var(--k-text-2);
-    font-family: var(--k-font-mono);
+    font-family: var(--k-font-mono); /* Latin code */
     font-size: var(--k-text-xs);
   }
 
@@ -3755,6 +3759,11 @@
     font-weight: 600;
     letter-spacing: 0.04em;
     text-transform: uppercase;
+  }
+
+  :lang(ar) .k-pass__label {
+    letter-spacing: 0;
+    text-transform: none;
   }
 
   .k-pass__value {
@@ -4217,7 +4226,7 @@
     border: 1px solid var(--k-line-strong);
     border-radius: var(--k-radius-sm);
     background: var(--k-surface);
-    font-family: var(--k-font-mono);
+    font-family: var(--k-font-mono); /* Latin code */
     font-size: var(--k-text-lg);
     overflow-wrap: anywhere;
   }
@@ -4798,7 +4807,7 @@
     border-radius: var(--k-radius-sm);
     background: var(--k-surface);
     color: var(--k-text);
-    font-family: var(--k-font-mono);
+    font-family: var(--k-font-mono); /* Latin code */
     overflow-wrap: anywhere;
   }
 
@@ -5348,13 +5357,13 @@
      and stays on one line. */
   .k-code__text {
     overflow: hidden;
-    font-family: var(--k-font-mono);
+    font-family: var(--k-font-mono); /* Latin code */
     font-variant-numeric: tabular-nums;
     font-weight: 600;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.02em; /* Latin code */
     /* Down to 11px the code shrinks to stay on one line; a 40-character code that still does not fit then breaks instead of shrinking past reading size. */
     overflow-wrap: anywhere;
-    font-size: clamp(0.6875rem, calc((100cqi - 3rem) / (var(--k-len, 12) * 0.64)), 1.375rem);
+    font-size: clamp(0.6875rem, calc((100cqi - 3rem) / (var(--k-len, 12) * 0.64)), 1.375rem); /* Latin code */
   }
 
   .k-code__hint {
@@ -5684,9 +5693,9 @@
     border-radius: var(--k-radius-sm);
     background: var(--k-surface);
     color: var(--k-text);
-    font-family: var(--k-font-mono);
+    font-family: var(--k-font-mono); /* Latin code */
     font-size: 0.95em;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.04em; /* Latin code */
   }
 
   .k-home-live {
@@ -5833,6 +5842,10 @@
     font-size: 0.625rem;
     letter-spacing: 0.04em;
     overflow-wrap: normal;
+  }
+
+  :lang(ar) .k-home-count .k-cd__unit {
+    letter-spacing: 0;
   }
 
   .k-home-count .k-cd__tile {
@@ -6518,6 +6531,11 @@
     font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
+  }
+
+  :lang(ar) .k-kvk-vs {
+    letter-spacing: 0;
+    text-transform: none;
   }
 
   .k-kvk-verdict {
@@ -7423,6 +7441,11 @@
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
+  }
+
+  :lang(ar) .k-sg-title {
+    letter-spacing: 0;
+    text-transform: none;
   }
 
   .k-sg-note {

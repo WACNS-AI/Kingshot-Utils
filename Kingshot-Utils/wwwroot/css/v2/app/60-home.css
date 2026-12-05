@@ -118,9 +118,9 @@
     border-radius: var(--k-radius-sm);
     background: var(--k-surface);
     color: var(--k-text);
-    font-family: var(--k-font-mono);
+    font-family: var(--k-font-mono); /* Latin code */
     font-size: 0.95em;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.04em; /* Latin code */
   }
 
   .k-home-live {
@@ -267,6 +267,10 @@
     font-size: 0.625rem;
     letter-spacing: 0.04em;
     overflow-wrap: normal;
+  }
+
+  :lang(ar) .k-home-count .k-cd__unit {
+    letter-spacing: 0;
   }
 
   .k-home-count .k-cd__tile {

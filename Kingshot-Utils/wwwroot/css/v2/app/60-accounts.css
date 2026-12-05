@@ -142,7 +142,7 @@
     border: 1px solid var(--k-line-strong);
     border-radius: var(--k-radius-sm);
     background: var(--k-surface);
-    font-family: var(--k-font-mono);
+    font-family: var(--k-font-mono); /* Latin code */
     font-size: var(--k-text-lg);
     overflow-wrap: anywhere;
   }
