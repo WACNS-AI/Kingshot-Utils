@@ -1,0 +1,8 @@
+/* GENERATED FILE: do not edit. Built from wwwroot/css/src (file order in _order.txt): edit the sources, then build. */
+
+/* Admin bundle: the real content comes with the admin redesign (Wave 3). */
+@layer k-pages {
+  .k-admin-placeholder {
+    color: var(--k-text);
+  }
+}

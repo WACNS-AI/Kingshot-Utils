@@ -1,0 +1,76 @@
+/* Type: Inter for Latin, Noto Sans Arabic for Arabic (the @font-face rules come with the font files). */
+@layer k-base {
+  html {
+    font-family: var(--k-font-sans);
+    font-size: 100%;
+    line-height: var(--k-lh-body);
+  }
+
+  body {
+    font-size: var(--k-text-md);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    line-height: var(--k-lh-tight);
+    text-wrap: balance;
+    letter-spacing: -0.02em;
+  }
+
+  /* Arabic has no letter-spacing: tracking breaks the joins between letters. */
+  :lang(ar) :is(h1, h2, h3, h4),
+  :lang(ar) body {
+    letter-spacing: 0;
+  }
+
+  h1 {
+    font-size: var(--k-text-3xl);
+    font-weight: 700;
+  }
+
+  h2 {
+    font-size: var(--k-text-2xl);
+    font-weight: 650;
+  }
+
+  h3 {
+    font-size: var(--k-text-xl);
+    font-weight: 600;
+  }
+
+  h4 {
+    font-size: var(--k-text-lg);
+    font-weight: 600;
+  }
+
+  small {
+    font-size: var(--k-text-sm);
+  }
+
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: var(--k-font-mono);
+    font-size: 0.9em;
+  }
+
+  /* Numbers that are compared sit in columns of equal width. */
+  .k-num,
+  table,
+  time {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .k-text-2 {
+    color: var(--k-text-2);
+  }
+
+  @media (min-width: 48rem) {
+    h1 {
+      font-size: var(--k-text-4xl);
+    }
+  }
+}

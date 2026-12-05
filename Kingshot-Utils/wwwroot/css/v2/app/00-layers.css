@@ -1,0 +1,2 @@
+/* Cascade order for the whole app bundle. Later layers win over earlier ones whatever the selector weight. */
+@layer k-reset, k-base, k-components, k-pages, k-utilities;
