@@ -136,6 +136,18 @@ public class ThemeTests
     }
 
     [Fact]
+    public async Task Post_theme_expands_an_application_relative_return_url()
+    {
+        var (site, user) = await UserAsync();
+        await using var _ = site;
+
+        var res = await user.PostFormAsync("/", "/theme", new() { ["theme"] = "night", ["returnUrl"] = "~/kingdoms" });
+
+        Assert.Equal(HttpStatusCode.SeeOther, res.StatusCode);
+        Assert.Equal("/kingdoms", res.Headers.Location?.OriginalString);
+    }
+
+    [Fact]
     public async Task Post_theme_requires_antiforgery()
     {
         var (site, user) = await UserAsync();

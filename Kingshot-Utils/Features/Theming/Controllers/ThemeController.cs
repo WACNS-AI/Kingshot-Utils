@@ -27,7 +27,7 @@ public sealed class ThemeController(SafeSiteSettings settings, IUserPreferenceSt
 
         // Only ever bounce back inside this site (303, so the browser follows with a GET).
         Response.StatusCode = StatusCodes.Status303SeeOther;
-        Response.Headers.Location = Url.IsLocalUrl(returnUrl) ? returnUrl : Url.Content("~/");
+        Response.Headers.Location = Url.IsLocalUrl(returnUrl) ? Url.Content(returnUrl!) : Url.Content("~/");
         return new EmptyResult();
     }
 }
