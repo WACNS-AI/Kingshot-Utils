@@ -1,0 +1,14 @@
+@* The skeleton: shimmering bars where content will be while it loads. The bars are hidden from screen readers; a status line
+   says "Loading…" instead. Model: the number of bars (3 when absent).
+   Usage: <partial name="K/_Skeleton" model="4" /> *@
+@model int?
+@{
+    var bars = Math.Clamp(Model ?? 3, 1, 12);
+}
+<div class="k-skel">
+    <p class="k-skel__sr" role="status">@L["K.Loading"]</p>
+    @for (var i = 0; i < bars; i++)
+    {
+        <span class="k-skel__bar" aria-hidden="true"></span>
+    }
+</div>

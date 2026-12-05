@@ -1,0 +1,319 @@
+/* Forms: field, input, select, checkbox, switch and the segmented pill. Edges use --k-line-strong (3:1), every control is 44px tall. */
+@layer k-components {
+  .k-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--k-space-2);
+  }
+
+  .k-field-label {
+    display: flex;
+    align-items: baseline;
+    gap: var(--k-space-2);
+    font-size: var(--k-text-sm);
+    font-weight: 600;
+    color: var(--k-text);
+  }
+
+  .k-field-req {
+    font-size: var(--k-text-xs);
+    font-weight: 500;
+    color: var(--k-text-2);
+  }
+
+  .k-field-hint,
+  .k-check-hint {
+    margin: 0;
+    font-size: var(--k-text-sm);
+    color: var(--k-text-2);
+  }
+
+  .k-field-error,
+  .k-check-error {
+    margin: 0;
+    font-size: var(--k-text-sm);
+    font-weight: 600;
+    color: var(--k-loss);
+  }
+
+  .k-input,
+  .k-select {
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: var(--k-tap);
+    padding-block: var(--k-space-2);
+    padding-inline: var(--k-space-4);
+    border: 1px solid var(--k-line-strong);
+    border-radius: var(--k-radius-md);
+    background-color: var(--k-surface);
+    color: var(--k-text);
+    font: inherit;
+    font-size: var(--k-text-md);
+    transition:
+      border-color var(--k-dur-base) var(--k-ease-out),
+      box-shadow var(--k-dur-base) var(--k-ease-out);
+  }
+
+  textarea.k-input {
+    min-block-size: calc(var(--k-tap) * 2);
+    resize: vertical;
+  }
+
+  .k-input::placeholder {
+    color: var(--k-text-2);
+  }
+
+  .k-select {
+    appearance: none;
+    padding-inline-end: var(--k-space-7);
+    background-image:
+      linear-gradient(45deg, transparent 50%, var(--k-text-2) 50%), linear-gradient(135deg, var(--k-text-2) 50%, transparent 50%);
+    background-position:
+      calc(100% - 1.4rem) 50%,
+      calc(100% - 1.05rem) 50%;
+    background-size:
+      0.35rem 0.35rem,
+      0.35rem 0.35rem;
+    background-repeat: no-repeat;
+  }
+
+  .k-select:dir(rtl) {
+    background-position:
+      1.05rem 50%,
+      1.4rem 50%;
+  }
+
+  .k-input:hover,
+  .k-select:hover {
+    border-color: var(--k-text-2);
+  }
+
+  .k-input:focus-visible,
+  .k-select:focus-visible {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: 1px;
+  }
+
+  .k-field.is-invalid .k-input,
+  .k-field.is-invalid .k-select,
+  .k-input[aria-invalid="true"],
+  .k-select[aria-invalid="true"] {
+    border-color: var(--k-loss);
+  }
+
+  .k-input:disabled,
+  .k-select:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* Check box and switch: the input and its label share a 44px row; the label is the big tap target. */
+  .k-check {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: var(--k-space-3);
+    min-block-size: var(--k-tap);
+  }
+
+  .k-check-label {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--k-tap);
+    font-size: var(--k-text-md);
+    color: var(--k-text);
+    cursor: pointer;
+  }
+
+  .k-check-hint,
+  .k-check-error {
+    grid-column: 2;
+  }
+
+  .k-check-input {
+    appearance: none;
+    position: relative;
+    display: grid;
+    place-content: center;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    margin: 0;
+    border: 2px solid var(--k-line-strong);
+    border-radius: var(--k-radius-sm);
+    background-color: var(--k-surface);
+    cursor: pointer;
+    transition:
+      background-color var(--k-dur-base) var(--k-ease-out),
+      border-color var(--k-dur-base) var(--k-ease-out);
+  }
+
+  .k-check-input::before {
+    content: "";
+    inline-size: 0.75rem;
+    block-size: 0.4rem;
+    border-block-end: 2px solid var(--k-on-accent);
+    border-inline-start: 2px solid var(--k-on-accent);
+    transform: translateY(-1px) rotate(-45deg) scale(0);
+    transition: transform var(--k-dur-fast) var(--k-ease-out);
+  }
+
+  .k-check-input:checked {
+    border-color: var(--k-accent);
+    background-color: var(--k-accent);
+    background-image: linear-gradient(135deg, var(--k-accent), var(--k-accent-2));
+  }
+
+  .k-check-input:checked::before {
+    transform: translateY(-1px) rotate(-45deg) scale(1);
+  }
+
+  .k-switch .k-check-input {
+    inline-size: 3rem;
+    block-size: 1.75rem;
+    border-radius: var(--k-radius-pill);
+    place-content: center start;
+  }
+
+  .k-switch .k-check-input::before {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    border: 0;
+    border-radius: 50%;
+    background-color: var(--k-text);
+    transform: translateX(0.125rem);
+    transition: transform var(--k-dur-base) var(--k-ease-out);
+  }
+
+  .k-switch .k-check-input:checked::before {
+    background-color: var(--k-on-accent);
+    transform: translateX(1.375rem);
+  }
+
+  .k-switch .k-check-input:dir(rtl)::before {
+    transform: translateX(-0.125rem);
+  }
+
+  .k-switch .k-check-input:dir(rtl):checked::before {
+    transform: translateX(-1.375rem);
+  }
+
+  .k-check-input:focus-visible {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: 2px;
+  }
+
+  .k-check-input:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .k-check-input:disabled + .k-check-label {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  /* Segmented: one pill; the chosen option is a filled accent pill. The radio inputs are visually hidden but stay focusable. */
+  .k-seg {
+    display: inline-flex;
+    max-inline-size: 100%;
+    padding: var(--k-space-1);
+    gap: var(--k-space-1);
+    border: 1px solid var(--k-line-strong);
+    border-radius: var(--k-radius-pill);
+    background-color: var(--k-surface);
+  }
+
+  .k-seg-opt {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    min-block-size: var(--k-tap);
+    cursor: pointer;
+  }
+
+  .k-seg-input {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: 0;
+    opacity: 0;
+    overflow: hidden;
+  }
+
+  .k-seg-text {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    padding-inline: var(--k-space-4);
+    border-radius: var(--k-radius-pill);
+    font-size: var(--k-text-sm);
+    font-weight: 600;
+    color: var(--k-text-2);
+    white-space: nowrap;
+    transition:
+      background-color var(--k-dur-base) var(--k-ease-out),
+      color var(--k-dur-base) var(--k-ease-out);
+  }
+
+  .k-seg-opt:hover .k-seg-text {
+    color: var(--k-text);
+  }
+
+  .k-seg-input:checked + .k-seg-text {
+    background-color: var(--k-accent);
+    background-image: linear-gradient(135deg, var(--k-accent), var(--k-accent-2));
+    color: var(--k-on-accent);
+  }
+
+  .k-seg-input:focus-visible + .k-seg-text {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: 2px;
+  }
+
+  .k-seg-input:disabled + .k-seg-text {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  @supports (backdrop-filter: blur(1px)) {
+    .k-seg {
+      background-color: var(--k-surface-glass);
+      backdrop-filter: blur(var(--k-blur));
+    }
+  }
+
+  @media (forced-colors: active) {
+    .k-seg-input:checked + .k-seg-text {
+      background-color: Highlight;
+      background-image: none;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+
+    .k-check-input:checked {
+      border-color: Highlight;
+      background-color: Highlight;
+      background-image: none;
+    }
+
+    .k-check-input:checked::before {
+      border-color: HighlightText;
+    }
+
+    .k-switch .k-check-input::before {
+      background-color: CanvasText;
+    }
+
+    .k-switch .k-check-input:checked::before {
+      background-color: HighlightText;
+    }
+
+    .k-input:focus-visible,
+    .k-select:focus-visible,
+    .k-check-input:focus-visible,
+    .k-seg-input:focus-visible + .k-seg-text {
+      outline-color: Highlight;
+    }
+  }
+}

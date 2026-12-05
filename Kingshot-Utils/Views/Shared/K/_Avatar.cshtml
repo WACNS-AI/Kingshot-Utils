@@ -1,0 +1,17 @@
+@* The v2 avatar: the provider's picture when it is a safe https URL, otherwise the name's first letter on an accent disc.
+   Usage: <partial name="K/_Avatar" model='new KAvatarVm(url, name, 40)' /> *@
+@using Kingshot_Utils.Components
+@using Kingshot_Utils.Features.Accounts
+@model KAvatarVm
+@{
+    var url = AvatarUrl.Safe(Model.Url);
+    var size = Math.Max(16, Model.Size);
+}
+@if (url is not null)
+{
+    <img class="k-avatar" src="@url" alt="" width="@size" height="@size" style="--k-avatar-size:@(size)px" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+}
+else
+{
+    <span class="k-avatar k-avatar--initial" aria-hidden="true" style="--k-avatar-size:@(size)px" data-avatar-initials>@AvatarUrl.Initial(Model.Name)</span>
+}

@@ -213,64 +213,69 @@
             <span class="k-tab-label">@L[tab.LabelKey]</span>
         </a>
     }
-    @* "More" opens a native dialog (the bottom sheet contract of K/_Sheet): browsers with invoker commands need no script; sheet.js
-       covers the others and light-dismisses on the backdrop. *@
+    @* "More" opens the dialog after this nav (the bottom sheet contract of K/_Sheet): browsers with invoker commands need no
+       script; sheet.js covers the others. *@
     @if (moreTab is not null)
     {
         <button type="button" class="k-tab" data-tab="more" data-k-sheet="more-sheet" commandfor="more-sheet" command="show-modal" aria-haspopup="dialog" aria-current="@(shell.ActiveTab == "more" ? "page" : null)">
             <span class="k-tab-ico"><partial name="_NavIcon" model="@moreTab.IconId"/></span>
             <span class="k-tab-label">@L[moreTab.LabelKey]</span>
         </button>
-        <dialog class="k-sheet" id="more-sheet" aria-labelledby="more-sheet-title" closedby="any" data-k-sheet-dialog>
-            <header class="k-sheet-head">
-                <h2 class="k-sheet-title" id="more-sheet-title">@L[moreTab.LabelKey]</h2>
-                <form method="dialog" class="k-sheet-close-form">
-                    <button type="submit" class="k-sheet-close" aria-label="@L["Shell.MoreClose"]">
-                        <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
-                    </button>
-                </form>
-            </header>
-            <div class="k-sheet-body k-more">
-                @* Pages of the other tabs that have more than one page: each gets a labelled group, so the phone can reach them. *@
-                @foreach (var group in shell.Tabs.Where(t => t.Id is not ("home" or "more") && shell.Visible(t).Count() > 1))
-                {
-                    <section class="k-more-group" aria-labelledby="k-more-@group.Id">
-                        <h3 id="k-more-@group.Id" class="k-more-heading">@L[group.LabelKey]</h3>
-                        <ul class="k-more-list">
-                            @foreach (var item in shell.Visible(group))
-                            {
-                                <li><a class="k-more-link" href="@Url.Content("~" + item.Href)" data-nav="@item.Section" aria-current="@shell.Current(item.Section)">@L[item.LabelKey]</a></li>
-                            }
-                        </ul>
-                    </section>
-                }
-                <ul class="k-more-list">
-                    @foreach (var item in shell.Visible(moreTab))
-                    {
-                        <li><a class="k-more-link" href="@Url.Content("~" + item.Href)" data-nav="@item.Section" aria-current="@shell.Current(item.Section)">@L[item.LabelKey]</a></li>
-                    }
-                </ul>
-                @* The account menu's links that More does not already hold (Account and Admin are in its list above), so every link
-                   of the header's popovers is also reachable here, in a browser without popovers too. *@
-                @if (shell.SignedIn)
-                {
-                    <section class="k-more-group" aria-labelledby="k-more-account" data-more-account>
-                        <h3 id="k-more-account" class="k-more-heading">@L["Auth.Nav.Menu"]</h3>
-                        <ul class="k-more-list">
-                            <li><a class="k-more-link" href="~/advisor">@L["Advisor.Title"]</a></li>
-                            <li>
-                                <form method="post" action="~/signout">
-                                    @Html.AntiForgeryToken()
-                                    <button type="submit" class="k-more-link">@L["Auth.Nav.SignOut"]</button>
-                                </form>
-                            </li>
-                        </ul>
-                    </section>
-                }
-            </div>
-        </dialog>
     }
 </nav>
+
+@* The More sheet is a dialog (top layer), so it sits after the tab bar, not inside it. *@
+@if (moreTab is not null)
+{
+    <dialog class="k-sheet" id="more-sheet" aria-labelledby="more-sheet-title" closedby="any" data-k-sheet-dialog>
+        <header class="k-sheet-head">
+            <h2 class="k-sheet-title" id="more-sheet-title">@L[moreTab.LabelKey]</h2>
+            <form method="dialog" class="k-sheet-close-form">
+                <button type="submit" class="k-sheet-close" aria-label="@L["Shell.MoreClose"]">
+                    <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                </button>
+            </form>
+        </header>
+        <div class="k-sheet-body k-more">
+            @* Pages of the other tabs that have more than one page: each gets a labelled group, so the phone can reach them. *@
+            @foreach (var group in shell.Tabs.Where(t => t.Id is not ("home" or "more") && shell.Visible(t).Count() > 1))
+            {
+                <section class="k-more-group" aria-labelledby="k-more-@group.Id">
+                    <h3 id="k-more-@group.Id" class="k-more-heading">@L[group.LabelKey]</h3>
+                    <ul class="k-more-list">
+                        @foreach (var item in shell.Visible(group))
+                        {
+                            <li><a class="k-more-link" href="@Url.Content("~" + item.Href)" data-nav="@item.Section" aria-current="@shell.Current(item.Section)">@L[item.LabelKey]</a></li>
+                        }
+                    </ul>
+                </section>
+            }
+            <ul class="k-more-list">
+                @foreach (var item in shell.Visible(moreTab))
+                {
+                    <li><a class="k-more-link" href="@Url.Content("~" + item.Href)" data-nav="@item.Section" aria-current="@shell.Current(item.Section)">@L[item.LabelKey]</a></li>
+                }
+            </ul>
+            @* The account menu's links that More does not already hold (Account and Admin are in its list above), so every link
+               of the header's popovers is also reachable here, in a browser without popovers too. *@
+            @if (shell.SignedIn)
+            {
+                <section class="k-more-group" aria-labelledby="k-more-account" data-more-account>
+                    <h3 id="k-more-account" class="k-more-heading">@L["Auth.Nav.Menu"]</h3>
+                    <ul class="k-more-list">
+                        <li><a class="k-more-link" href="~/advisor">@L["Advisor.Title"]</a></li>
+                        <li>
+                            <form method="post" action="~/signout">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="k-more-link">@L["Auth.Nav.SignOut"]</button>
+                            </form>
+                        </li>
+                    </ul>
+                </section>
+            }
+        </div>
+    </dialog>
+}
 
 @* Optional pieces other features add by creating a hook partial (nothing renders while the file does not exist). *@
 <div class="k-search-slot k-search-slot--dialog" data-slot="dialog">@await Html.PartialIfExistsAsync("K/_LayoutHookSpotlight", "dialog")</div>

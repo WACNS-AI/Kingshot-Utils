@@ -195,11 +195,30 @@ public class BudgetTests
             .GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)
             .Where(x => x.IsLiteral)
             .Select(x => (string)x.GetRawConstantValue()!)
-            .Where(name => !name.StartsWith("k/", StringComparison.Ordinal)) // v2 modules live in js/k/ (AppShellTests)
+            .Where(name => !name.StartsWith("k/", StringComparison.Ordinal)) // v2 modules: Every_k_module_has_a_file_in_js_k
             .Order()
             .ToList();
 
         Assert.Equal(files, names);
+    }
+
+    [Fact]
+    public void Every_k_module_has_a_file_in_js_k()
+    {
+        var kNames = typeof(PageModules)
+            .GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)
+            .Where(x => x.IsLiteral && x.FieldType == typeof(string))
+            .Select(x => (string)x.GetRawConstantValue()!)
+            .Where(name => name.StartsWith("k/", StringComparison.Ordinal))
+            .ToList();
+
+        Assert.NotEmpty(kNames);
+        foreach (var name in kNames)
+        {
+            var file = Path.Combine(Wwwroot, "js", name.Replace('/', Path.DirectorySeparatorChar) + ".js");
+            Assert.True(File.Exists(file), $"PageModules name '{name}' has no file at {file}");
+            Assert.Equal($"~/js/{name}.js", PageModules.Path(name));
+        }
     }
 
     [Fact]

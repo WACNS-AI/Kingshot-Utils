@@ -147,22 +147,7 @@ public sealed class KcFieldControlTagHelper : TagHelper
             output.AddClass(output.TagName == "select" ? "kc-select" : "kc-input", HtmlEncoder.Default);
     }
 
-    /// <summary>
-    /// A made-up id that no other field of this request has: the first <c>f-Name</c>, then <c>f-Name-2</c>, <c>f-Name-3</c>…
-    /// Two fields with the same name (a form repeated per row) would otherwise share a label target and hint and error ids.
-    /// </summary>
-    private string UniqueId(string candidate)
-    {
-        if (ViewContext?.HttpContext is not { } http)
-            return candidate;
-        var used = http.Items[UsedIdsKey] as Dictionary<string, int> ?? new Dictionary<string, int>(StringComparer.Ordinal);
-        http.Items[UsedIdsKey] = used;
-        var count = used.TryGetValue(candidate, out var n) ? n + 1 : 1;
-        used[candidate] = count;
-        return count == 1 ? candidate : candidate + "-" + count;
-    }
-
-    private static readonly object UsedIdsKey = new();
+    private string UniqueId(string candidate) => FieldIds.Unique(ViewContext?.HttpContext, candidate);
 
     private static string? Value(TagHelperOutput output, string name) =>
         output.Attributes.TryGetAttribute(name, out var attribute) ? attribute.Value?.ToString() : null;
@@ -179,4 +164,24 @@ internal sealed class KcFieldState(string? hint, string? error)
     public static string HintId(string controlId) => controlId + "-hint";
 
     public static string ErrorId(string controlId) => controlId + "-error";
+}
+
+/// <summary>
+/// Made-up control ids, unique per request and shared by the kc-field and k-field helpers, so a page that holds both never
+/// writes the same id twice: the first <c>f-Name</c>, then <c>f-Name-2</c>, <c>f-Name-3</c>…
+/// </summary>
+internal static class FieldIds
+{
+    private static readonly object UsedIdsKey = new();
+
+    public static string Unique(Microsoft.AspNetCore.Http.HttpContext? http, string candidate)
+    {
+        if (http is null)
+            return candidate;
+        var used = http.Items[UsedIdsKey] as Dictionary<string, int> ?? new Dictionary<string, int>(StringComparer.Ordinal);
+        http.Items[UsedIdsKey] = used;
+        var count = used.TryGetValue(candidate, out var n) ? n + 1 : 1;
+        used[candidate] = count;
+        return count == 1 ? candidate : candidate + "-" + count;
+    }
 }

@@ -2,6 +2,46 @@
 
 /* Cascade order for the whole app bundle. Later layers win over earlier ones whatever the selector weight. */
 @layer k-reset, k-base, k-components, k-pages, k-utilities;
+/* Fonts: self-hosted woff2 subsets (SIL OFL 1.1; licence files beside them). Rebuild: scripts/fonts/subset.ps1
+   Inter for Latin and Noto Sans Arabic for Arabic are variable fonts pinned to wght 400-900 (Inter keeps its opsz 14-32 axis).
+   The ?v= hash is the one asp-append-version writes, so the page's preload of the same file is reused by these rules. */
+@font-face {
+  font-family: "Inter";
+  src: url("../fonts/Inter-Variable.woff2?v=Ikzpou4KT-6xV9kW0onI0B-FjORww147XMHCkqnsH5M") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Noto Sans Arabic";
+  src: url("../fonts/NotoSansArabic-Variable.woff2?v=xpCtFvHh7jFPd7xvZZTUMrqDa19uoeeSp7TwHACFqF4") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../fonts/JetBrainsMono-Variable.woff2?v=9rwLK5bV6gpPrumLFwP9zkMRWahsD1pPGSX6dZjgdT4") format("woff2");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Text, display and mono families. The root font (04-type) uses --k-font-text, which is the Latin stack from 01-primitives and Noto-first for Arabic. */
+@layer k-base {
+  :root {
+    --k-font-text: var(--k-font-sans);
+    --k-font-display: var(--k-font-text);
+    font-optical-sizing: auto;
+  }
+
+  :lang(ar) {
+    --k-font-text: "Noto Sans Arabic", "Inter", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+    --k-font-display: var(--k-font-text);
+  }
+}
 /* Primitives: values that do not change with the theme. Raw colours may live here and in 02-themes.css only. */
 @layer k-base {
   :root {
@@ -302,7 +342,7 @@
 /* Type: Inter for Latin, Noto Sans Arabic for Arabic (the @font-face rules come with the font files). */
 @layer k-base {
   html {
-    font-family: var(--k-font-sans);
+    font-family: var(--k-font-text);
     font-size: 100%;
     line-height: var(--k-lh-body);
   }
@@ -483,8 +523,25 @@
       clip-path: inset(50%);
     }
 
+    .k-topbar-in {
+      gap: var(--k-space-2);
+    }
+
     .k-lang-select {
-      max-inline-size: 6.5rem;
+      max-inline-size: 5rem;
+      padding-inline: var(--k-space-2);
+    }
+
+    .k-signin {
+      padding-inline: var(--k-space-2);
+    }
+
+    .k-kchip {
+      padding-inline: var(--k-space-2);
+    }
+
+    .k-kchip-tag {
+      display: none;
     }
   }
 
@@ -628,14 +685,19 @@
     color: var(--k-text-2);
   }
 
+  /* The game clock (UTC) shows at every width; the visitor's own time only from 1024px. */
   .k-clock {
-    display: none;
+    display: flex;
     flex-direction: column;
     color: var(--k-text-2);
     font-size: var(--k-text-xs);
     line-height: 1.25;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
+  }
+
+  .k-clock-local {
+    display: none;
   }
 
   .k-clock-zone {
@@ -937,8 +999,8 @@
       gap: var(--k-space-1);
     }
 
-    .k-clock {
-      display: flex;
+    .k-clock-local {
+      display: inline;
     }
 
     .k-signin-text {
@@ -979,5 +1041,1634 @@
     .k-body {
       padding-block-end: calc(var(--k-tabbar-h) + var(--k-space-6) + var(--k-safe-bottom));
     }
+  }
+}
+/* Buttons: filled (accent gradient), glass, plain. Every size keeps the 44px tap height; "sm" only tightens the padding. */
+@layer k-components {
+  .k-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--k-space-2);
+    min-block-size: var(--k-tap);
+    padding-block: var(--k-space-2);
+    padding-inline: var(--k-space-5);
+    border: 1px solid transparent;
+    border-radius: var(--k-radius-pill);
+    font: inherit;
+    font-size: var(--k-text-md);
+    font-weight: 600;
+    line-height: var(--k-lh-snug);
+    text-decoration: none;
+    text-align: center;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      transform var(--k-dur-fast) var(--k-ease-out),
+      box-shadow var(--k-dur-base) var(--k-ease-out),
+      background-color var(--k-dur-base) var(--k-ease-out),
+      border-color var(--k-dur-base) var(--k-ease-out);
+  }
+
+  .k-btn:active {
+    transform: scale(0.97);
+  }
+
+  .k-btn--sm {
+    padding-inline: var(--k-space-4);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-btn--filled {
+    background-color: var(--k-accent);
+    background-image: linear-gradient(135deg, var(--k-accent), var(--k-accent-2));
+    color: var(--k-on-accent);
+    box-shadow: var(--k-shadow-1);
+  }
+
+  .k-btn--filled:hover {
+    box-shadow:
+      var(--k-shadow-2),
+      0 0 0 1px var(--k-accent-2);
+  }
+
+  .k-btn--glass {
+    background-color: var(--k-surface);
+    border-color: var(--k-line-strong);
+    color: var(--k-text);
+  }
+
+  .k-btn--glass:hover {
+    border-color: var(--k-text);
+  }
+
+  .k-btn--plain {
+    background-color: transparent;
+    color: var(--k-text);
+  }
+
+  .k-btn--plain:hover {
+    background-color: var(--k-line);
+  }
+
+  .k-btn:focus-visible {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: 2px;
+  }
+
+  .k-btn:disabled,
+  .k-btn[aria-disabled="true"] {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+  }
+
+  .k-btn[aria-disabled="true"] {
+    pointer-events: none;
+  }
+
+  @supports (backdrop-filter: blur(1px)) {
+    .k-btn--glass {
+      background-color: var(--k-surface-glass);
+      backdrop-filter: blur(var(--k-blur));
+    }
+  }
+
+  @media (forced-colors: active) {
+    .k-btn {
+      border-color: ButtonText;
+    }
+
+    .k-btn:focus-visible {
+      outline-color: Highlight;
+    }
+
+    .k-btn:disabled,
+    .k-btn[aria-disabled="true"] {
+      border-color: GrayText;
+      color: GrayText;
+      opacity: 1;
+    }
+  }
+}
+/* Forms: field, input, select, checkbox, switch and the segmented pill. Edges use --k-line-strong (3:1), every control is 44px tall. */
+@layer k-components {
+  .k-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--k-space-2);
+  }
+
+  .k-field-label {
+    display: flex;
+    align-items: baseline;
+    gap: var(--k-space-2);
+    font-size: var(--k-text-sm);
+    font-weight: 600;
+    color: var(--k-text);
+  }
+
+  .k-field-req {
+    font-size: var(--k-text-xs);
+    font-weight: 500;
+    color: var(--k-text-2);
+  }
+
+  .k-field-hint,
+  .k-check-hint {
+    margin: 0;
+    font-size: var(--k-text-sm);
+    color: var(--k-text-2);
+  }
+
+  .k-field-error,
+  .k-check-error {
+    margin: 0;
+    font-size: var(--k-text-sm);
+    font-weight: 600;
+    color: var(--k-loss);
+  }
+
+  .k-input,
+  .k-select {
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: var(--k-tap);
+    padding-block: var(--k-space-2);
+    padding-inline: var(--k-space-4);
+    border: 1px solid var(--k-line-strong);
+    border-radius: var(--k-radius-md);
+    background-color: var(--k-surface);
+    color: var(--k-text);
+    font: inherit;
+    font-size: var(--k-text-md);
+    transition:
+      border-color var(--k-dur-base) var(--k-ease-out),
+      box-shadow var(--k-dur-base) var(--k-ease-out);
+  }
+
+  textarea.k-input {
+    min-block-size: calc(var(--k-tap) * 2);
+    resize: vertical;
+  }
+
+  .k-input::placeholder {
+    color: var(--k-text-2);
+  }
+
+  .k-select {
+    appearance: none;
+    padding-inline-end: var(--k-space-7);
+    background-image:
+      linear-gradient(45deg, transparent 50%, var(--k-text-2) 50%), linear-gradient(135deg, var(--k-text-2) 50%, transparent 50%);
+    background-position:
+      calc(100% - 1.4rem) 50%,
+      calc(100% - 1.05rem) 50%;
+    background-size:
+      0.35rem 0.35rem,
+      0.35rem 0.35rem;
+    background-repeat: no-repeat;
+  }
+
+  .k-select:dir(rtl) {
+    background-position:
+      1.05rem 50%,
+      1.4rem 50%;
+  }
+
+  .k-input:hover,
+  .k-select:hover {
+    border-color: var(--k-text-2);
+  }
+
+  .k-input:focus-visible,
+  .k-select:focus-visible {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: 1px;
+  }
+
+  .k-field.is-invalid .k-input,
+  .k-field.is-invalid .k-select,
+  .k-input[aria-invalid="true"],
+  .k-select[aria-invalid="true"] {
+    border-color: var(--k-loss);
+  }
+
+  .k-input:disabled,
+  .k-select:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* Check box and switch: the input and its label share a 44px row; the label is the big tap target. */
+  .k-check {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: var(--k-space-3);
+    min-block-size: var(--k-tap);
+  }
+
+  .k-check-label {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--k-tap);
+    font-size: var(--k-text-md);
+    color: var(--k-text);
+    cursor: pointer;
+  }
+
+  .k-check-hint,
+  .k-check-error {
+    grid-column: 2;
+  }
+
+  .k-check-input {
+    appearance: none;
+    position: relative;
+    display: grid;
+    place-content: center;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    margin: 0;
+    border: 2px solid var(--k-line-strong);
+    border-radius: var(--k-radius-sm);
+    background-color: var(--k-surface);
+    cursor: pointer;
+    transition:
+      background-color var(--k-dur-base) var(--k-ease-out),
+      border-color var(--k-dur-base) var(--k-ease-out);
+  }
+
+  .k-check-input::before {
+    content: "";
+    inline-size: 0.75rem;
+    block-size: 0.4rem;
+    border-block-end: 2px solid var(--k-on-accent);
+    border-inline-start: 2px solid var(--k-on-accent);
+    transform: translateY(-1px) rotate(-45deg) scale(0);
+    transition: transform var(--k-dur-fast) var(--k-ease-out);
+  }
+
+  .k-check-input:checked {
+    border-color: var(--k-accent);
+    background-color: var(--k-accent);
+    background-image: linear-gradient(135deg, var(--k-accent), var(--k-accent-2));
+  }
+
+  .k-check-input:checked::before {
+    transform: translateY(-1px) rotate(-45deg) scale(1);
+  }
+
+  .k-switch .k-check-input {
+    inline-size: 3rem;
+    block-size: 1.75rem;
+    border-radius: var(--k-radius-pill);
+    place-content: center start;
+  }
+
+  .k-switch .k-check-input::before {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    border: 0;
+    border-radius: 50%;
+    background-color: var(--k-text);
+    transform: translateX(0.125rem);
+    transition: transform var(--k-dur-base) var(--k-ease-out);
+  }
+
+  .k-switch .k-check-input:checked::before {
+    background-color: var(--k-on-accent);
+    transform: translateX(1.375rem);
+  }
+
+  .k-switch .k-check-input:dir(rtl)::before {
+    transform: translateX(-0.125rem);
+  }
+
+  .k-switch .k-check-input:dir(rtl):checked::before {
+    transform: translateX(-1.375rem);
+  }
+
+  .k-check-input:focus-visible {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: 2px;
+  }
+
+  .k-check-input:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .k-check-input:disabled + .k-check-label {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  /* Segmented: one pill; the chosen option is a filled accent pill. The radio inputs are visually hidden but stay focusable. */
+  .k-seg {
+    display: inline-flex;
+    max-inline-size: 100%;
+    padding: var(--k-space-1);
+    gap: var(--k-space-1);
+    border: 1px solid var(--k-line-strong);
+    border-radius: var(--k-radius-pill);
+    background-color: var(--k-surface);
+  }
+
+  .k-seg-opt {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    min-block-size: var(--k-tap);
+    cursor: pointer;
+  }
+
+  .k-seg-input {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: 0;
+    opacity: 0;
+    overflow: hidden;
+  }
+
+  .k-seg-text {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    padding-inline: var(--k-space-4);
+    border-radius: var(--k-radius-pill);
+    font-size: var(--k-text-sm);
+    font-weight: 600;
+    color: var(--k-text-2);
+    white-space: nowrap;
+    transition:
+      background-color var(--k-dur-base) var(--k-ease-out),
+      color var(--k-dur-base) var(--k-ease-out);
+  }
+
+  .k-seg-opt:hover .k-seg-text {
+    color: var(--k-text);
+  }
+
+  .k-seg-input:checked + .k-seg-text {
+    background-color: var(--k-accent);
+    background-image: linear-gradient(135deg, var(--k-accent), var(--k-accent-2));
+    color: var(--k-on-accent);
+  }
+
+  .k-seg-input:focus-visible + .k-seg-text {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: 2px;
+  }
+
+  .k-seg-input:disabled + .k-seg-text {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  @supports (backdrop-filter: blur(1px)) {
+    .k-seg {
+      background-color: var(--k-surface-glass);
+      backdrop-filter: blur(var(--k-blur));
+    }
+  }
+
+  @media (forced-colors: active) {
+    .k-seg-input:checked + .k-seg-text {
+      background-color: Highlight;
+      background-image: none;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+
+    .k-check-input:checked {
+      border-color: Highlight;
+      background-color: Highlight;
+      background-image: none;
+    }
+
+    .k-check-input:checked::before {
+      border-color: HighlightText;
+    }
+
+    .k-switch .k-check-input::before {
+      background-color: CanvasText;
+    }
+
+    .k-switch .k-check-input:checked::before {
+      background-color: HighlightText;
+    }
+
+    .k-input:focus-visible,
+    .k-select:focus-visible,
+    .k-check-input:focus-visible,
+    .k-seg-input:focus-visible + .k-seg-text {
+      outline-color: Highlight;
+    }
+  }
+}
+/* Chips and badges: small pills. A chip that is a link or a button gets the 44px tap height; a plain one is a label. */
+@layer k-components {
+  .k-chip,
+  .k-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--k-space-1);
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-radius-pill);
+    background-color: var(--k-surface);
+    color: var(--k-text);
+    font: inherit;
+    font-size: var(--k-text-sm);
+    line-height: var(--k-lh-snug);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .k-chip {
+    padding-block: var(--k-space-1);
+    padding-inline: var(--k-space-3);
+  }
+
+  a.k-chip,
+  button.k-chip {
+    min-block-size: var(--k-tap);
+    padding-inline: var(--k-space-4);
+    cursor: pointer;
+    transition: border-color var(--k-dur-base) var(--k-ease-out);
+  }
+
+  a.k-chip,
+  button.k-chip {
+    border-color: var(--k-line-strong);
+  }
+
+  a.k-chip:hover,
+  button.k-chip:hover {
+    border-color: var(--k-text);
+  }
+
+  .k-chip[aria-pressed="true"],
+  .k-chip[aria-current="true"],
+  .k-chip.is-active {
+    border-color: transparent;
+    background-color: var(--k-accent);
+    background-image: linear-gradient(135deg, var(--k-accent), var(--k-accent-2));
+    color: var(--k-on-accent);
+  }
+
+  a.k-chip:focus-visible,
+  button.k-chip:focus-visible {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: 2px;
+  }
+
+  .k-chip:disabled,
+  .k-chip[aria-disabled="true"] {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .k-badge {
+    padding-block: 0.125rem;
+    padding-inline: var(--k-space-2);
+    font-size: var(--k-text-xs);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--k-text-2);
+  }
+
+  .k-badge--win {
+    color: var(--k-win);
+    border-color: currentcolor;
+  }
+
+  .k-badge--loss {
+    color: var(--k-loss);
+    border-color: currentcolor;
+  }
+
+  .k-badge--warn {
+    color: var(--k-warn);
+    border-color: currentcolor;
+  }
+
+  .k-badge--info {
+    color: var(--k-info);
+    border-color: currentcolor;
+  }
+
+  @supports (background-color: color-mix(in srgb, red 10%, transparent)) {
+    .k-badge--win {
+      background-color: color-mix(in srgb, var(--k-win) 14%, transparent);
+    }
+
+    .k-badge--loss {
+      background-color: color-mix(in srgb, var(--k-loss) 14%, transparent);
+    }
+
+    .k-badge--warn {
+      background-color: color-mix(in srgb, var(--k-warn) 14%, transparent);
+    }
+
+    .k-badge--info {
+      background-color: color-mix(in srgb, var(--k-info) 14%, transparent);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .k-chip.is-active,
+    .k-chip[aria-pressed="true"],
+    .k-chip[aria-current="true"] {
+      border-color: Highlight;
+      background-color: Highlight;
+      background-image: none;
+      color: HighlightText;
+    }
+  }
+}
+/* Avatar and crest. Size an avatar with --k-avatar-size (the partial sets it); the crest with --k-crest-size. */
+@layer k-components {
+  .k-avatar {
+    flex: none;
+    box-sizing: border-box;
+    inline-size: var(--k-avatar-size, 2.5rem);
+    block-size: var(--k-avatar-size, 2.5rem);
+    border-radius: 50%;
+    border: 1px solid var(--k-line);
+    background-color: var(--k-surface);
+    object-fit: cover;
+  }
+
+  .k-avatar--initial {
+    display: inline-grid;
+    place-items: center;
+    border-color: transparent;
+    background-color: var(--k-accent);
+    background-image: linear-gradient(135deg, var(--k-accent), var(--k-accent-2));
+    color: var(--k-on-accent);
+    font-size: calc(var(--k-avatar-size, 2.5rem) * 0.42);
+    font-weight: 700;
+    line-height: 1;
+    user-select: none;
+  }
+
+  .k-crest {
+    flex: none;
+    inline-size: var(--k-crest-size, 2rem);
+    block-size: auto;
+    filter: drop-shadow(0 0 0.75rem var(--k-accent));
+  }
+}
+/* Cards: the container every content block sits in. Solid is an opaque surface; glass is frosted where the browser can blur
+   what is behind it and stays opaque everywhere else; hero is the big feature card with an aurora wash. */
+@layer k-components {
+  .k-card {
+    position: relative;
+    padding: var(--k-space-5);
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-radius-lg);
+    background: var(--k-surface);
+    color: var(--k-text);
+    box-shadow: var(--k-shadow-1);
+  }
+
+  .k-card--glass {
+    background: var(--k-surface);
+  }
+
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .k-card--glass {
+      background: var(--k-surface-glass);
+      -webkit-backdrop-filter: blur(var(--k-blur)) saturate(1.4);
+      backdrop-filter: blur(var(--k-blur)) saturate(1.4);
+    }
+  }
+
+  .k-card--hero {
+    /* Kept faint on purpose: the text on a hero (label, number, change) must stay at 4.5:1 over the strongest wash, in every
+       theme (ContentComponentTests checks this from these numbers). */
+    --k-card-wash-1: color-mix(in srgb, var(--k-aurora-1) 8%, transparent);
+    --k-card-wash-2: color-mix(in srgb, var(--k-aurora-2) 6%, transparent);
+    --k-card-wash-3: color-mix(in srgb, var(--k-aurora-3) 6%, transparent);
+    padding: var(--k-space-6);
+    overflow: hidden;
+    border-radius: calc(var(--k-radius-lg) * 1.4);
+    background:
+      radial-gradient(60% 70% at 15% 10%, var(--k-card-wash-1), transparent 70%),
+      radial-gradient(55% 60% at 90% 20%, var(--k-card-wash-2), transparent 70%),
+      radial-gradient(60% 60% at 60% 100%, var(--k-card-wash-3), transparent 70%),
+      var(--k-surface);
+    box-shadow: var(--k-shadow-2);
+  }
+}
+/* Stat: a label, one big number, an optional change note and sparkline. On a hero card the number is filled with the aurora
+   gradient. The sparkline is drawn on the server; it only needs its colour and size here. */
+@layer k-components {
+  .k-stat {
+    display: grid;
+    gap: var(--k-space-1);
+    min-inline-size: 0;
+  }
+
+  .k-stat__label {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+    line-height: var(--k-lh-snug);
+  }
+
+  .k-stat__value {
+    font-size: var(--k-text-2xl);
+    font-weight: 700;
+    line-height: var(--k-lh-tight);
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+  }
+
+  .k-card--hero .k-stat__value {
+    font-size: var(--k-text-4xl);
+    color: var(--k-text);
+    background-image: linear-gradient(100deg, var(--k-text) 15%, color-mix(in srgb, var(--k-accent-2) 65%, var(--k-text)) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .k-stat__delta {
+    justify-self: start;
+    text-align: start;
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .k-stat__delta-in {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--k-space-1);
+  }
+
+  .k-stat__delta[data-sign="1"] {
+    color: var(--k-win);
+  }
+
+  .k-stat__delta[data-sign="-1"] {
+    color: var(--k-loss);
+  }
+
+  /* On a hero the change colour is pulled toward the text colour so it stays readable over the aurora wash. */
+  .k-card--hero .k-stat__delta[data-sign="1"] {
+    color: color-mix(in srgb, var(--k-win) 70%, var(--k-text));
+  }
+
+  .k-card--hero .k-stat__delta[data-sign="-1"] {
+    color: color-mix(in srgb, var(--k-loss) 70%, var(--k-text));
+  }
+
+  .k-stat__delta > [aria-hidden="true"] {
+    font-size: 0.7em;
+  }
+
+  .k-spark {
+    inline-size: 100%;
+    max-inline-size: 8rem;
+    block-size: 1.75rem;
+    margin-block-start: var(--k-space-2);
+    color: var(--k-accent-2);
+    overflow: visible;
+  }
+
+  .k-stat__sr {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media (forced-colors: active) {
+    .k-card--hero .k-stat__value {
+      background-image: none;
+      -webkit-text-fill-color: currentColor;
+      color: CanvasText;
+    }
+  }
+}
+/* Row: a whole-row link in a list. The avatar here is a minimal stand-in (an image or an initial). */
+@layer k-components {
+  .k-row {
+    display: flex;
+    align-items: center;
+    gap: var(--k-space-3);
+    min-block-size: var(--k-tap);
+    padding: var(--k-space-3) var(--k-space-4);
+    border-radius: var(--k-radius-md);
+    color: var(--k-text);
+    text-decoration: none;
+    transition: background-color var(--k-dur-fast) var(--k-ease-out);
+  }
+
+  .k-row:hover {
+    background: color-mix(in srgb, var(--k-text) 6%, transparent);
+  }
+
+  .k-row:focus-visible {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: 2px;
+  }
+
+  .k-row__avatar {
+    flex: none;
+    display: grid;
+    place-items: center;
+    inline-size: var(--k-avatar-size, 2.5rem);
+    block-size: var(--k-avatar-size, 2.5rem);
+    border-radius: var(--k-radius-sm);
+    background: color-mix(in srgb, var(--k-accent) 22%, var(--k-surface));
+    color: var(--k-text);
+    font-weight: 700;
+    object-fit: cover;
+  }
+
+  .k-row__text {
+    flex: 1;
+    display: grid;
+    min-inline-size: 0;
+  }
+
+  .k-row__title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+  }
+
+  .k-row__meta {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-row__trailing {
+    flex: none;
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+    font-weight: 600;
+  }
+
+  .k-row__chevron {
+    flex: none;
+    color: var(--k-text-2);
+  }
+
+  /* The chevron points the way the reading direction goes. */
+  [dir="rtl"] .k-row__chevron {
+    transform: scaleX(-1);
+  }
+}
+/* Notice: a tinted row with a tone dot, one message and an optional link. */
+@layer k-components {
+  .k-notice {
+    --k-notice-tone: var(--k-info);
+    display: flex;
+    align-items: center;
+    gap: var(--k-space-3);
+    padding: var(--k-space-3) var(--k-space-4);
+    border: 1px solid color-mix(in srgb, var(--k-notice-tone) 45%, var(--k-line));
+    border-radius: var(--k-radius-md);
+    background: color-mix(in srgb, var(--k-notice-tone) 12%, var(--k-surface));
+    color: var(--k-text);
+  }
+
+  .k-notice--warn {
+    --k-notice-tone: var(--k-warn);
+  }
+
+  .k-notice--error {
+    --k-notice-tone: var(--k-loss);
+  }
+
+  .k-notice--success {
+    --k-notice-tone: var(--k-win);
+  }
+
+  .k-notice__dot {
+    flex: none;
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+    border-radius: var(--k-radius-pill);
+    background: var(--k-notice-tone);
+  }
+
+  @media (forced-colors: active) {
+    .k-notice__dot {
+      forced-color-adjust: none;
+      background: Highlight;
+    }
+  }
+
+  .k-notice__text {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  .k-notice__link {
+    flex: none;
+    color: var(--k-text);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .k-notice__link:focus-visible {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: 2px;
+  }
+}
+/* Empty state: centred, quiet, one optional action. */
+@layer k-components {
+  .k-empty {
+    display: grid;
+    justify-items: center;
+    gap: var(--k-space-2);
+    padding: var(--k-space-7) var(--k-space-5);
+    text-align: center;
+  }
+
+  .k-empty__icon {
+    display: grid;
+    place-items: center;
+    inline-size: 3.5rem;
+    block-size: 3.5rem;
+    margin-block-end: var(--k-space-2);
+    border-radius: var(--k-radius-lg);
+    background: color-mix(in srgb, var(--k-accent) 16%, var(--k-surface));
+    color: var(--k-accent-2);
+  }
+
+  .k-empty__title {
+    font-size: var(--k-text-lg);
+    font-weight: 600;
+  }
+
+  .k-empty__body {
+    max-inline-size: 28rem;
+    color: var(--k-text-2);
+  }
+
+  .k-empty__action {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--k-tap);
+    margin-block-start: var(--k-space-3);
+    padding-inline: var(--k-space-5);
+    border-radius: var(--k-radius-pill);
+    background: var(--k-accent);
+    color: var(--k-on-accent);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .k-empty__action:focus-visible {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: 3px;
+  }
+}
+/* Skeleton: bars with a soft shimmer where content will be. */
+@layer k-components {
+  .k-skel {
+    display: grid;
+    gap: var(--k-space-3);
+  }
+
+  .k-skel__bar {
+    display: block;
+    block-size: 1rem;
+    border-radius: var(--k-radius-sm);
+    background-color: color-mix(in srgb, var(--k-text) 8%, transparent);
+    background-image: linear-gradient(90deg, transparent, color-mix(in srgb, var(--k-text) 10%, transparent), transparent);
+    background-repeat: no-repeat;
+    background-size: 50% 100%;
+    animation: k-skel-shimmer 1.4s var(--k-ease-in-out) infinite;
+  }
+
+  .k-skel__bar:nth-of-type(3n + 2) {
+    inline-size: 80%;
+  }
+
+  .k-skel__bar:nth-of-type(3n) {
+    inline-size: 60%;
+  }
+
+  .k-skel__sr {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @keyframes k-skel-shimmer {
+    from {
+      background-position: -100% 0;
+    }
+    to {
+      background-position: 200% 0;
+    }
+  }
+
+  /* Forced colours drop backgrounds: outline the bars so they stay visible. */
+  @media (forced-colors: active) {
+    .k-skel__bar {
+      border: 1px solid CanvasText;
+      background: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .k-skel__bar {
+      animation: none;
+    }
+  }
+}
+/* Table: .k-table inside .k-table-wrap, written by <k-table>. Cells carry data-label for the phone stacking; stacking happens
+   below 640px (or never: stack-below="0"), the values KTableTagHelper.StackWidths allows. */
+@layer k-components {
+  .k-table-wrap {
+    inline-size: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-radius-md);
+    background: var(--k-surface);
+  }
+
+  /* A sticky head sticks to the page, which a scrolling wrapper would stop. */
+  .k-table-wrap--sticky {
+    overflow: visible;
+  }
+
+  .k-table {
+    inline-size: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: var(--k-text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .k-table-caption {
+    padding: var(--k-space-4);
+    text-align: start;
+    font-size: var(--k-text-md);
+    font-weight: 650;
+    color: var(--k-text);
+  }
+
+  .k-table :is(th, td) {
+    padding-block: var(--k-space-3);
+    padding-inline: var(--k-space-4);
+    text-align: start;
+    vertical-align: middle;
+    border-block-end: 1px solid var(--k-line);
+  }
+
+  .k-table tbody tr:last-child > * {
+    border-block-end: 0;
+  }
+
+  .k-table thead th {
+    background: var(--k-surface);
+    color: var(--k-text-2);
+    font-size: var(--k-text-xs);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  :lang(ar) .k-table thead th {
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .k-table tbody th {
+    font-weight: 600;
+  }
+
+  .k-table tbody tr {
+    transition: background var(--k-dur-fast) var(--k-ease-out);
+  }
+
+  .k-table tbody tr:hover {
+    background: color-mix(in srgb, var(--k-accent) 8%, transparent);
+  }
+
+  /* A column of numbers lines up on its end edge. */
+  .k-table :is(th, td).k-num {
+    text-align: end;
+  }
+
+  .k-table--sticky thead th {
+    position: sticky;
+    inset-block-start: var(--k-sticky-top, 0);
+    z-index: 1;
+  }
+
+  /* Sortable heads (client sort and server sort): the control fills the cell and is at least a finger tall. */
+  .k-sort {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--k-space-2);
+    min-block-size: var(--k-tap);
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .k-sort:hover {
+    color: var(--k-text);
+  }
+
+  .k-sort:focus-visible {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: 2px;
+    border-radius: var(--k-radius-sm);
+  }
+
+  .k-sort-icon {
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .k-sort-up,
+  .k-sort-down {
+    opacity: 0.4;
+  }
+
+  [aria-sort="ascending"] .k-sort-up,
+  [aria-sort="descending"] .k-sort-down {
+    opacity: 1;
+    stroke: var(--k-accent-2);
+  }
+
+  [aria-sort="ascending"],
+  [aria-sort="descending"] {
+    color: var(--k-text);
+  }
+
+  /* stack-below (640): under 640px each row is a card and each cell names its column (data-label). The head stays as a compact
+     "sort by" bar made of the sortable heads only, so phone users can still sort and no focusable control is ever hidden. */
+  @media (max-width: 639.98px) {
+    .k-table--stack,
+    .k-table--stack :is(tbody, tfoot, tr, th, td) {
+      display: block;
+    }
+
+    .k-table--stack thead,
+    .k-table--stack thead tr {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--k-space-1) var(--k-space-3);
+    }
+
+    .k-table--stack thead th:not([aria-sort]) {
+      display: none;
+    }
+
+    .k-table--stack thead th {
+      border-block-end: 0;
+      padding-block: 0;
+    }
+
+    .k-table--stack tbody tr {
+      padding-block: var(--k-space-2);
+      border-block-start: 1px solid var(--k-line);
+    }
+
+    .k-table--stack tbody tr:last-child {
+      border-block-end: 0;
+    }
+
+    .k-table--stack tbody :is(th, td) {
+      border-block-end: 0;
+      padding-block: var(--k-space-2);
+    }
+
+    .k-table--stack td {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--k-space-4);
+      text-align: end;
+    }
+
+    .k-table--stack td[data-label]::before {
+      content: attr(data-label);
+      flex: none;
+      color: var(--k-text-2);
+      font-size: var(--k-text-xs);
+      font-weight: 600;
+      text-align: start;
+    }
+  }
+}
+/* Pager: nav.k-pager from K/_Pager. */
+@layer k-components {
+  .k-pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--k-space-3) var(--k-space-5);
+    margin-block-start: var(--k-space-4);
+  }
+
+  .k-pager-rows {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .k-pager-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-pager-link {
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: var(--k-tap);
+    min-block-size: var(--k-tap);
+    padding-inline: var(--k-space-2);
+    border: 1px solid var(--k-line-strong);
+    border-radius: var(--k-radius-pill);
+    color: var(--k-text);
+    font-size: var(--k-text-sm);
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+    transition:
+      background var(--k-dur-fast) var(--k-ease-out),
+      border-color var(--k-dur-fast) var(--k-ease-out);
+  }
+
+  a.k-pager-link:hover {
+    border-color: var(--k-line-strong);
+    background: color-mix(in srgb, var(--k-accent) 10%, transparent);
+  }
+
+  .k-pager-link:focus-visible {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: 2px;
+  }
+
+  .k-pager-link.is-current {
+    border-color: transparent;
+    background: linear-gradient(135deg, var(--k-accent), var(--k-accent-2));
+    color: var(--k-on-accent);
+    font-weight: 700;
+  }
+
+  .k-pager-link.is-disabled {
+    color: var(--k-text-2);
+    opacity: 0.5;
+  }
+
+  .k-pager-gap {
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: var(--k-space-5);
+    color: var(--k-text-2);
+  }
+
+  /* The arrows point the way the page runs: mirrored in right-to-left. */
+  :dir(rtl) .k-pager-flip {
+    transform: scaleX(-1);
+  }
+}
+/* Tabs (.k-tabs, link tabs) and folds (.k-fold, native details). */
+@layer k-components {
+  .k-tabs {
+    border-block-end: 1px solid var(--k-line);
+  }
+
+  .k-tabs-list {
+    display: flex;
+    gap: var(--k-space-2);
+    margin: 0;
+    padding: 0;
+    overflow-x: auto;
+    list-style: none;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+  }
+
+  .k-tabs-list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .k-tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--k-space-2);
+    min-block-size: var(--k-tap);
+    padding-inline: var(--k-space-4);
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+    scroll-snap-align: center;
+    transition: color var(--k-dur-fast) var(--k-ease-out);
+  }
+
+  .k-tab:hover,
+  .k-tab.is-active {
+    color: var(--k-text);
+  }
+
+  .k-tab:focus-visible {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: -2px;
+    border-radius: var(--k-radius-sm);
+  }
+
+  /* The open tab's underline is the accent gradient; it also marks it for people who cannot tell the two greys apart. */
+  .k-tab.is-active::after {
+    content: "";
+    position: absolute;
+    inset-inline: var(--k-space-3);
+    inset-block-end: 0;
+    block-size: 3px;
+    border-radius: var(--k-radius-pill);
+    background: linear-gradient(90deg, var(--k-accent), var(--k-accent-2));
+  }
+
+  .k-tab-count {
+    padding-inline: var(--k-space-2);
+    border-radius: var(--k-radius-pill);
+    background: color-mix(in srgb, var(--k-text) 10%, transparent);
+    font-size: var(--k-text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .k-fold {
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-radius-lg);
+    background: var(--k-surface-glass);
+    -webkit-backdrop-filter: blur(var(--k-blur));
+    backdrop-filter: blur(var(--k-blur));
+  }
+
+  .k-fold-head {
+    display: flex;
+    align-items: center;
+    gap: var(--k-space-3);
+    min-block-size: var(--k-tap);
+    padding-inline: var(--k-space-4);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .k-fold-head::-webkit-details-marker {
+    display: none;
+  }
+
+  .k-fold-head:focus-visible {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: -2px;
+    border-radius: var(--k-radius-lg);
+  }
+
+  .k-fold-title {
+    flex: 1;
+    min-inline-size: 0;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+  }
+
+  .k-fold-count {
+    padding-inline: var(--k-space-3);
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-radius-pill);
+    color: var(--k-text-2);
+    font-size: var(--k-text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .k-fold-chevron {
+    flex: none;
+    color: var(--k-text-2);
+    transition: transform var(--k-dur-base) var(--k-ease-out);
+  }
+
+  :dir(rtl) .k-fold-chevron {
+    transform: scaleX(-1);
+  }
+
+  .k-fold[open] > .k-fold-head .k-fold-chevron {
+    transform: rotate(90deg);
+  }
+
+  :dir(rtl) .k-fold[open] > .k-fold-head .k-fold-chevron {
+    transform: scaleX(-1) rotate(90deg);
+  }
+
+  .k-fold-body {
+    padding: var(--k-space-2) var(--k-space-4) var(--k-space-4);
+  }
+
+  .k-fold-note {
+    margin-block-end: var(--k-space-3);
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-fold-load {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--k-tap);
+    padding-inline: var(--k-space-4);
+    border: 1px solid var(--k-line-strong);
+    border-radius: var(--k-radius-pill);
+    color: var(--k-text);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .k-fold-load:hover {
+    background: color-mix(in srgb, var(--k-accent) 10%, transparent);
+  }
+
+  .k-fold-load:focus-visible {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: 2px;
+  }
+}
+/* Sheet: a native dialog.k-sheet from K/_Sheet. A bottom sheet on a phone, a centred panel from 40rem. It opens with
+   showModal() (invoker command or sheet.js); the browser puts it in the top layer, so it needs no z-index. */
+@layer k-components {
+  .k-sheet {
+    inline-size: 100%;
+    max-inline-size: 100%;
+    max-block-size: 88dvh;
+    margin-block: auto 0;
+    margin-inline: auto;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--k-line);
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+    border-start-start-radius: var(--k-radius-lg);
+    border-start-end-radius: var(--k-radius-lg);
+    background: var(--k-surface);
+    color: var(--k-text);
+    box-shadow: var(--k-shadow-2);
+    opacity: 0;
+    transform: translateY(2rem);
+    transition:
+      opacity var(--k-dur-base) var(--k-ease-out),
+      transform var(--k-dur-base) var(--k-ease-out),
+      overlay var(--k-dur-base) allow-discrete,
+      display var(--k-dur-base) allow-discrete;
+  }
+
+  .k-sheet[open] {
+    display: flex;
+    flex-direction: column;
+    opacity: 1;
+    transform: none;
+  }
+
+  @starting-style {
+    .k-sheet[open] {
+      opacity: 0;
+      transform: translateY(2rem);
+    }
+  }
+
+  .k-sheet::backdrop {
+    background: color-mix(in srgb, var(--k-bg) 62%, transparent);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    opacity: 0;
+    transition:
+      opacity var(--k-dur-base) var(--k-ease-out),
+      overlay var(--k-dur-base) allow-discrete,
+      display var(--k-dur-base) allow-discrete;
+  }
+
+  .k-sheet[open]::backdrop {
+    opacity: 1;
+  }
+
+  @starting-style {
+    .k-sheet[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  .k-sheet-head {
+    position: relative;
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--k-space-3);
+    padding-block: var(--k-space-2);
+    padding-inline: var(--k-space-5) var(--k-space-2);
+    border-block-end: 1px solid var(--k-line);
+  }
+
+  /* The grabber a phone user expects on a bottom sheet. */
+  .k-sheet-head::before {
+    content: "";
+    position: absolute;
+    inset-block-start: var(--k-space-1);
+    inset-inline: 0;
+    margin-inline: auto;
+    inline-size: 2.5rem;
+    block-size: 4px;
+    border-radius: var(--k-radius-pill);
+    background: var(--k-line-strong);
+    opacity: 0.5;
+  }
+
+  .k-sheet-title {
+    margin: 0;
+    font-size: var(--k-text-lg);
+    font-weight: 650;
+    overflow-wrap: anywhere;
+  }
+
+  .k-sheet-close-form {
+    display: contents;
+  }
+
+  .k-sheet-close {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    inline-size: var(--k-tap);
+    block-size: var(--k-tap);
+    border-radius: var(--k-radius-pill);
+    color: var(--k-text-2);
+    transition:
+      background var(--k-dur-fast) var(--k-ease-out),
+      color var(--k-dur-fast) var(--k-ease-out);
+  }
+
+  .k-sheet-close:hover {
+    background: color-mix(in srgb, var(--k-text) 10%, transparent);
+    color: var(--k-text);
+  }
+
+  .k-sheet-close:focus-visible {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: 2px;
+  }
+
+  .k-sheet-body {
+    padding: var(--k-space-5);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  @media (min-width: 40rem) {
+    .k-sheet {
+      inline-size: min(36rem, calc(100% - 2rem));
+      margin-block: auto;
+      border-radius: var(--k-radius-lg);
+      transform: translateY(1rem) scale(0.98);
+    }
+
+    @starting-style {
+      .k-sheet[open] {
+        transform: translateY(1rem) scale(0.98);
+      }
+    }
+
+    .k-sheet-head::before {
+      content: none;
+    }
+  }
+}
+/* Chart frame: figure.k-chart from K/_ChartFrame. The chart itself is the page's svg or canvas inside .k-chart-plot; series colours
+   come from --k-series-1..6, set on the legend keys and on any plot element carrying data-series. */
+@layer k-components {
+  .k-chart {
+    display: grid;
+    gap: var(--k-space-4);
+    padding: var(--k-space-5);
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-radius-lg);
+    background: var(--k-surface);
+  }
+
+  .k-chart-head {
+    display: grid;
+    gap: var(--k-space-1);
+  }
+
+  .k-chart-title {
+    font-size: var(--k-text-lg);
+    font-weight: 650;
+  }
+
+  .k-chart-summary {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-chart-plot {
+    min-inline-size: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .k-chart-plot :is(svg, canvas) {
+    inline-size: 100%;
+    block-size: auto;
+  }
+
+  .k-chart [data-series="1"] { --k-series: var(--k-series-1); }
+  .k-chart [data-series="2"] { --k-series: var(--k-series-2); }
+  .k-chart [data-series="3"] { --k-series: var(--k-series-3); }
+  .k-chart [data-series="4"] { --k-series: var(--k-series-4); }
+  .k-chart [data-series="5"] { --k-series: var(--k-series-5); }
+  .k-chart [data-series="6"] { --k-series: var(--k-series-6); }
+
+  .k-chart-plot [data-series] {
+    color: var(--k-series);
+  }
+
+  .k-chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--k-space-2) var(--k-space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-chart-key {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--k-space-2);
+  }
+
+  .k-chart-key::before {
+    content: "";
+    flex: none;
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+    border-radius: var(--k-radius-pill);
+    background: var(--k-series);
+  }
+
+  .k-chart-data-head {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--k-tap);
+    color: var(--k-accent-2);
+    font-size: var(--k-text-sm);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .k-chart-data-head:focus-visible {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: 2px;
+    border-radius: var(--k-radius-sm);
+  }
+
+  .k-chart-data-body {
+    margin-block-start: var(--k-space-3);
   }
 }

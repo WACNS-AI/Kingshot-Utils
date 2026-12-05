@@ -7,6 +7,9 @@ using Kingshot_Utils.Features.Theming;
 using Kingshot_Utils.Tests.Admin;
 using Kingshot_Utils.Tests.Infrastructure;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Mvc.ViewEngines;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Kingshot_Utils.Tests.V2;
@@ -71,10 +74,14 @@ public class AppShellTests
         var bar = Between(html, "<nav class=\"k-tabbar\"", "</nav>");
         var ids = Regex.Matches(bar, "class=\"k-tab\"[^>]*data-tab=\"(\\w+)\"").Select(m => m.Groups[1].Value).ToArray();
         Assert.Equal(TabIds, ids);
-        Assert.Contains("<dialog class=\"k-sheet\" id=\"more-sheet\"", bar);
+        // The trigger is in the bar; the sheet is a dialog right after it, not inside it.
         Assert.Contains("data-k-sheet=\"more-sheet\" commandfor=\"more-sheet\" command=\"show-modal\"", bar);
-        Assert.Contains("data-nav=\"plans\"", bar);
-        Assert.Contains("data-nav=\"admin\"", bar); // the owner's page is behind More
+        Assert.DoesNotContain("<dialog", bar);
+        var afterBar = html[(html.IndexOf("</nav>", html.IndexOf("<nav class=\"k-tabbar\"", StringComparison.Ordinal), StringComparison.Ordinal) + 6)..];
+        Assert.StartsWith("<dialog class=\"k-sheet\" id=\"more-sheet\"", afterBar.TrimStart());
+        var sheet = Between(html, "<dialog class=\"k-sheet\" id=\"more-sheet\"", "</dialog>");
+        Assert.Contains("data-nav=\"plans\"", sheet);
+        Assert.Contains("data-nav=\"admin\"", sheet); // the owner's page is behind More
     }
 
     [Fact]
@@ -198,6 +205,36 @@ public class AppShellTests
         Assert.DoesNotContain("LayoutHook", html);
         foreach (var slot in new[] { "topbar", "tabbar", "dialog" })
             Assert.Matches($"data-slot=\"{slot}\"></div>", html); // the slot is there and empty
+    }
+
+    /// <summary>A view engine that only knows one hook partial; it writes the model it was given, so the slot name shows in the page.</summary>
+    private sealed class HookEngine : IViewEngine
+    {
+        private sealed class HookView : IView
+        {
+            public string Path => "K/_LayoutHookSpotlight";
+
+            public async Task RenderAsync(ViewContext context) => await context.Writer.WriteAsync($"<i data-hook=\"{context.ViewData.Model}\"></i>");
+        }
+
+        public ViewEngineResult FindView(ActionContext context, string viewName, bool isMainPage) =>
+            viewName == "K/_LayoutHookSpotlight" ? ViewEngineResult.Found(viewName, new HookView()) : ViewEngineResult.NotFound(viewName, []);
+
+        public ViewEngineResult GetView(string? executingFilePath, string viewPath, bool isMainPage) => ViewEngineResult.NotFound(viewPath, []);
+    }
+
+    [Fact]
+    public async Task An_existing_hook_partial_renders_in_each_search_slot_with_the_slot_name()
+    {
+        using var f = new SiteFactory().ConfigureTestServices(s =>
+            s.Configure<MvcViewOptions>(o => o.ViewEngines.Insert(0, new HookEngine()))
+        );
+        var html = await ShellAsync(f);
+
+        foreach (var slot in new[] { "topbar", "tabbar", "dialog" })
+            Assert.Contains($"data-slot=\"{slot}\"><i data-hook=\"{slot}\"></i></div>", html);
+        // The hooks that do not exist still render nothing.
+        Assert.DoesNotContain("LayoutHookAurora", html);
     }
 
     [Fact]

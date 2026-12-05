@@ -106,8 +106,25 @@
       clip-path: inset(50%);
     }
 
+    .k-topbar-in {
+      gap: var(--k-space-2);
+    }
+
     .k-lang-select {
-      max-inline-size: 6.5rem;
+      max-inline-size: 5rem;
+      padding-inline: var(--k-space-2);
+    }
+
+    .k-signin {
+      padding-inline: var(--k-space-2);
+    }
+
+    .k-kchip {
+      padding-inline: var(--k-space-2);
+    }
+
+    .k-kchip-tag {
+      display: none;
     }
   }
 
@@ -251,14 +268,19 @@
     color: var(--k-text-2);
   }
 
+  /* The game clock (UTC) shows at every width; the visitor's own time only from 1024px. */
   .k-clock {
-    display: none;
+    display: flex;
     flex-direction: column;
     color: var(--k-text-2);
     font-size: var(--k-text-xs);
     line-height: 1.25;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
+  }
+
+  .k-clock-local {
+    display: none;
   }
 
   .k-clock-zone {
@@ -560,8 +582,8 @@
       gap: var(--k-space-1);
     }
 
-    .k-clock {
-      display: flex;
+    .k-clock-local {
+      display: inline;
     }
 
     .k-signin-text {

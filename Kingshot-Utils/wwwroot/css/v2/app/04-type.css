@@ -1,7 +1,7 @@
 /* Type: Inter for Latin, Noto Sans Arabic for Arabic (the @font-face rules come with the font files). */
 @layer k-base {
   html {
-    font-family: var(--k-font-sans);
+    font-family: var(--k-font-text);
     font-size: 100%;
     line-height: var(--k-lh-body);
   }
