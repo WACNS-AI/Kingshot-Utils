@@ -375,3 +375,609 @@
     }
   }
 }
+/* Shell: the page frame (_AppLayout). A slim glass top bar (brand, five destinations, tools) from 1024px; below that a floating
+   glass pill tab bar with a More sheet. Everything sits on semantic tokens and logical properties, so Arabic mirrors for free. */
+@layer k-components {
+  :root {
+    --k-topbar-h: 3.5rem;
+    --k-tabbar-h: 4rem;
+    --k-gutter: var(--k-space-4);
+    --k-safe-bottom: env(safe-area-inset-bottom, 0px);
+    --k-page-max: 80rem;
+    --k-reading-max: 48rem;
+  }
+
+  .k-body {
+    /* The floating tab bar never covers the last of a page. */
+    padding-block-end: calc(var(--k-tabbar-h) + var(--k-space-6) + var(--k-safe-bottom));
+  }
+
+  .k-sr {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .k-skip {
+    position: absolute;
+    inset-inline-start: var(--k-space-3);
+    inset-block-start: var(--k-space-3);
+    z-index: calc(var(--k-z-toast) + 1);
+    padding: var(--k-space-2) var(--k-space-4);
+    border-radius: var(--k-radius-pill);
+    background: var(--k-accent);
+    color: var(--k-on-accent);
+    font-weight: 600;
+    text-decoration: none;
+    transform: translateY(-200%);
+  }
+
+  .k-skip:focus {
+    transform: none;
+  }
+
+  /* --- Top bar --- */
+  .k-topbar {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: var(--k-z-nav);
+    background: var(--k-surface);
+    border-block-end: 1px solid var(--k-line);
+  }
+
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .k-topbar {
+      background: var(--k-surface-glass);
+      -webkit-backdrop-filter: saturate(160%) blur(var(--k-blur));
+      backdrop-filter: saturate(160%) blur(var(--k-blur));
+    }
+  }
+
+  .k-topbar-in {
+    display: flex;
+    align-items: center;
+    gap: var(--k-space-4);
+    min-block-size: var(--k-topbar-h);
+    max-inline-size: var(--k-page-max);
+    margin-inline: auto;
+    padding-inline: max(var(--k-gutter), env(safe-area-inset-left, 0px)) max(var(--k-gutter), env(safe-area-inset-right, 0px));
+  }
+
+  .k-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--k-space-2);
+    min-block-size: var(--k-tap);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .k-brand-mark {
+    inline-size: 2rem;
+    block-size: 2rem;
+  }
+
+  .k-topbar-tools {
+    display: flex;
+    align-items: center;
+    gap: var(--k-space-2);
+    min-inline-size: 0;
+    margin-inline-start: auto;
+  }
+
+  /* On a phone the crest alone is the brand: the name, language and sign-in must fit one row at 360px. */
+  @media (max-width: 47.98rem) {
+    .k-brand-name {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .k-lang-select {
+      max-inline-size: 6.5rem;
+    }
+  }
+
+  .k-topnav {
+    display: none;
+  }
+
+  .k-topnav-item {
+    position: relative;
+  }
+
+  .k-topnav-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--k-space-1);
+    min-block-size: var(--k-tap);
+    padding-inline: var(--k-space-3);
+    border-radius: var(--k-radius-pill);
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color var(--k-dur-fast) ease, background-color var(--k-dur-fast) ease;
+  }
+
+  .k-topnav-link:hover,
+  .k-topnav-link[aria-current="page"] {
+    color: var(--k-text);
+  }
+
+  .k-topnav-link:hover {
+    background: var(--k-line);
+  }
+
+  /* The current destination carries the accent gradient as an underline. */
+  .k-topnav-link[aria-current="page"]::after {
+    content: "";
+    position: absolute;
+    inset-inline: var(--k-space-3);
+    inset-block-end: 0.35rem;
+    block-size: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--k-accent), var(--k-accent-2));
+  }
+
+  .k-topnav-caret {
+    inline-size: 0.4rem;
+    block-size: 0.4rem;
+    margin-block-start: -0.2rem;
+    border-inline-end: 2px solid currentColor;
+    border-block-end: 2px solid currentColor;
+    transform: rotate(45deg);
+  }
+
+  .k-topnav-btn[aria-expanded="true"] .k-topnav-caret {
+    margin-block-start: 0.2rem;
+    transform: rotate(225deg);
+  }
+
+  /* --- Menus (native popovers; core.js sets --k-pop-top / --k-pop-start / --k-pop-end under the button) --- */
+  .k-pop {
+    position: fixed;
+    inset: auto;
+    inset-block-start: var(--k-pop-top, calc(var(--k-topbar-h) + 4px));
+    inset-inline-start: var(--k-pop-start, var(--k-gutter));
+    inset-inline-end: auto;
+    margin: 0;
+    min-inline-size: 12rem;
+    max-inline-size: calc(100vw - 2 * var(--k-space-2));
+    padding: var(--k-space-2);
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-radius-md);
+    background: var(--k-surface);
+    color: var(--k-text);
+    box-shadow: var(--k-shadow-2);
+  }
+
+  .k-pop--acct {
+    inset-inline-start: auto;
+    inset-inline-end: var(--k-pop-end, var(--k-gutter));
+  }
+
+  .k-pop-head {
+    padding: var(--k-space-2) var(--k-space-3);
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+    overflow-wrap: anywhere;
+  }
+
+  .k-pop-list,
+  .k-more-list {
+    display: grid;
+    gap: var(--k-space-1);
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-pop-link,
+  .k-more-link {
+    display: flex;
+    align-items: center;
+    inline-size: 100%;
+    min-block-size: var(--k-tap);
+    padding-inline: var(--k-space-3);
+    border-radius: var(--k-radius-sm);
+    font-size: var(--k-text-sm);
+    font-weight: 500;
+    text-align: start;
+    text-decoration: none;
+  }
+
+  .k-pop-link:hover,
+  .k-more-link:hover {
+    background: var(--k-line);
+  }
+
+  .k-pop-link[aria-current="page"],
+  .k-more-link[aria-current="page"] {
+    color: var(--k-accent-2);
+    font-weight: 700;
+  }
+
+  /* --- Tools: kingdom chip, clock, language, account --- */
+  .k-kchip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--k-space-1);
+    min-block-size: var(--k-tap);
+    padding-inline: var(--k-space-3);
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-radius-pill);
+    font-size: var(--k-text-sm);
+    font-weight: 600;
+    text-decoration: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .k-kchip-tag {
+    color: var(--k-text-2);
+  }
+
+  .k-clock {
+    display: none;
+    flex-direction: column;
+    color: var(--k-text-2);
+    font-size: var(--k-text-xs);
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .k-clock-zone {
+    letter-spacing: 0.06em;
+  }
+
+  .k-lang {
+    display: flex;
+    align-items: center;
+    gap: var(--k-space-2);
+  }
+
+  .k-lang-select {
+    min-block-size: var(--k-tap);
+    max-inline-size: 8.5rem;
+    padding-inline: var(--k-space-3);
+    border: 1px solid var(--k-line-strong);
+    border-radius: var(--k-radius-pill);
+    background: var(--k-surface);
+    color: var(--k-text);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-lang-go {
+    min-block-size: var(--k-tap);
+    padding-inline: var(--k-space-3);
+    border: 1px solid var(--k-line-strong);
+    border-radius: var(--k-radius-pill);
+    font-size: var(--k-text-sm);
+  }
+
+  /* With scripts the select submits itself; the button only shows after a keyboard change. */
+  .js .k-lang-go:not([data-shown]) {
+    display: none;
+  }
+
+  .k-acct-btn,
+  .k-signin {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--k-space-2);
+    min-inline-size: var(--k-tap);
+    min-block-size: var(--k-tap);
+    border-radius: var(--k-radius-pill);
+    font-size: var(--k-text-sm);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .k-signin {
+    padding-inline: var(--k-space-3);
+    border: 1px solid var(--k-line-strong);
+  }
+
+  .k-signin-text {
+    display: none;
+  }
+
+  .k-avatar {
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .k-avatar--initial {
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, var(--k-accent), var(--k-accent-2));
+    color: var(--k-on-accent);
+    font-weight: 700;
+  }
+
+  /* An empty slot takes no room; a feature's hook partial fills it. */
+  .k-search-slot:empty {
+    display: none;
+  }
+
+  /* --- Page --- */
+  .k-banner {
+    max-inline-size: var(--k-page-max);
+    margin-inline: auto;
+    padding: var(--k-space-3) var(--k-gutter) 0;
+  }
+
+  .k-banner p {
+    padding: var(--k-space-3) var(--k-space-4);
+    border: 1px solid var(--k-line);
+    border-inline-start: 3px solid var(--k-info);
+    border-radius: var(--k-radius-md);
+    background: var(--k-surface);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-page {
+    max-inline-size: var(--k-page-max);
+    margin-inline: auto;
+    padding-block: var(--k-space-5);
+    padding-inline: max(var(--k-gutter), env(safe-area-inset-left, 0px)) max(var(--k-gutter), env(safe-area-inset-right, 0px));
+  }
+
+  .k-page:focus {
+    outline: none;
+  }
+
+  .k-page--reading {
+    max-inline-size: var(--k-reading-max);
+  }
+
+  .k-page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--k-space-4);
+    margin-block-end: var(--k-space-5);
+  }
+
+  .k-page-header-text {
+    display: grid;
+    gap: var(--k-space-2);
+    min-inline-size: 0;
+  }
+
+  .k-page-title {
+    overflow-wrap: anywhere;
+    letter-spacing: -0.03em;
+  }
+
+  .k-page-lead {
+    max-inline-size: 40rem;
+    color: var(--k-text-2);
+    font-size: var(--k-text-lg);
+  }
+
+  .k-page-fresh {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .k-page-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--k-space-2);
+  }
+
+  .k-footer {
+    display: grid;
+    gap: var(--k-space-2);
+    max-inline-size: var(--k-page-max);
+    margin-inline: auto;
+    padding: var(--k-space-5) var(--k-gutter);
+    border-block-start: 1px solid var(--k-line);
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-footer a {
+    display: inline-block;
+    padding-block: var(--k-space-2);
+  }
+
+  /* --- Phone tab bar: a floating glass pill. The pill's glass is a pseudo-element, so the More sheet inside the nav
+     still positions against the screen (a backdrop-filter on the nav itself would trap it). --- */
+  .k-tabbar {
+    position: fixed;
+    inset-inline: max(var(--k-space-3), env(safe-area-inset-left, 0px)) max(var(--k-space-3), env(safe-area-inset-right, 0px));
+    inset-block-end: calc(var(--k-space-3) + var(--k-safe-bottom));
+    z-index: var(--k-z-nav);
+    display: flex;
+    align-items: stretch;
+    justify-content: space-around;
+    block-size: var(--k-tabbar-h);
+    max-inline-size: 28rem;
+    margin-inline: auto;
+    padding-inline: var(--k-space-2);
+    border-radius: var(--k-radius-pill);
+    isolation: isolate;
+  }
+
+  .k-tabbar::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border: 1px solid var(--k-line);
+    border-radius: inherit;
+    background: var(--k-surface);
+    box-shadow: var(--k-shadow-2);
+  }
+
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .k-tabbar::before {
+      background: var(--k-surface-glass);
+      -webkit-backdrop-filter: saturate(160%) blur(var(--k-blur));
+      backdrop-filter: saturate(160%) blur(var(--k-blur));
+    }
+  }
+
+  .k-tab {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.15rem;
+    min-inline-size: var(--k-tap);
+    color: var(--k-text-2);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    text-decoration: none;
+    list-style: none;
+    cursor: pointer;
+    border: 0;
+    background: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .k-tab[aria-current="page"] {
+    color: var(--k-text);
+  }
+
+  .k-tab-ico {
+    display: grid;
+    place-items: center;
+    inline-size: 2.25rem;
+    block-size: 1.75rem;
+    border-radius: var(--k-radius-pill);
+    transition: background-color var(--k-dur-base) var(--k-ease-out);
+  }
+
+  .k-tab-ico svg {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+  }
+
+  .k-tab[aria-current="page"] .k-tab-ico {
+    background: linear-gradient(135deg, var(--k-accent), var(--k-accent-2));
+    color: var(--k-on-accent);
+  }
+
+  .k-tab-label {
+    max-inline-size: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .k-search-slot--tabbar {
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block-end: calc(100% + var(--k-space-2));
+  }
+
+  /* --- More sheet: the dialog.k-sheet frame is 43-sheet.css; this is what sits inside it --- */
+  .k-more {
+    display: grid;
+    gap: var(--k-space-3);
+  }
+
+  .k-more form {
+    display: contents;
+  }
+
+  .k-more-group {
+    display: grid;
+    gap: var(--k-space-1);
+  }
+
+  .k-more-heading {
+    padding-inline: var(--k-space-3);
+    color: var(--k-text-2);
+    font-size: var(--k-text-xs);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  :lang(ar) .k-more-heading {
+    letter-spacing: 0;
+  }
+
+  /* --- Desktop: the top bar takes the destinations --- */
+  @media (min-width: 64rem) {
+    .k-body {
+      padding-block-end: 0;
+    }
+
+    .k-tabbar {
+      display: none;
+    }
+
+    .k-topnav {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: var(--k-space-1);
+    }
+
+    .k-clock {
+      display: flex;
+    }
+
+    .k-signin-text {
+      display: inline;
+    }
+
+    .k-page {
+      padding-block: var(--k-space-6);
+    }
+  }
+
+  /* 1024 to 1279px: the secondary pieces step aside so the bar keeps one row in both languages. */
+  @media (min-width: 64rem) and (max-width: 79.98rem) {
+    .k-brand-name {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .k-kchip-tag,
+    .k-clock-local {
+      display: none;
+    }
+  }
+
+  /* Without popovers the desktop menus cannot open: the tab bar stays so its More sheet still reaches every page. */
+  @supports not selector(:popover-open) {
+    .k-pop {
+      display: none;
+    }
+
+    .k-tabbar {
+      display: flex;
+    }
+
+    .k-body {
+      padding-block-end: calc(var(--k-tabbar-h) + var(--k-space-6) + var(--k-safe-bottom));
+    }
+  }
+}

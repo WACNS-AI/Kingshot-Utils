@@ -195,6 +195,7 @@ public class BudgetTests
             .GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)
             .Where(x => x.IsLiteral)
             .Select(x => (string)x.GetRawConstantValue()!)
+            .Where(name => !name.StartsWith("k/", StringComparison.Ordinal)) // v2 modules live in js/k/ (AppShellTests)
             .Order()
             .ToList();
 

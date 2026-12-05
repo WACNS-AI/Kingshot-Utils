@@ -1,0 +1,259 @@
+using System.Net;
+using System.Text.RegularExpressions;
+using Kingshot_Utils.Features;
+using Kingshot_Utils.Features.Access;
+using Kingshot_Utils.Features.Shell;
+using Kingshot_Utils.Features.Theming;
+using Kingshot_Utils.Tests.Admin;
+using Kingshot_Utils.Tests.Infrastructure;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Kingshot_Utils.Tests.V2;
+
+/// <summary>
+/// The v2 page shell (_AppLayout). The only page that uses it so far is the owner-only style guide, so the shell is read through
+/// an owner session. The same cases as the old layout's tests (landmarks, hidden features, canonical address, Arabic) hold.
+/// </summary>
+public class AppShellTests
+{
+    private const string ArabicCookie = "c=ar|uic=ar";
+    private static readonly string[] TabIds = ["home", "scout", "kvk", "events", "more"];
+
+    private sealed class FixedTheme(ThemeId theme) : IThemeResolver
+    {
+        public Task<ThemeId> ResolveAsync(HttpContext ctx, CancellationToken ct) => Task.FromResult(theme);
+    }
+
+    private static async Task<string> ShellAsync(SiteFactory f, bool arabic = false, string path = "/admin/style")
+    {
+        var owner = await AdminSession.SignedInAsync(f);
+        if (arabic)
+            owner.SetCookie(".AspNetCore.Culture", ArabicCookie);
+        var res = await owner.GetAsync(path);
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        return await res.Content.ReadAsStringAsync();
+    }
+
+    private static string Between(string html, string open, string close)
+    {
+        var start = html.IndexOf(open, StringComparison.Ordinal);
+        Assert.True(start >= 0, $"no {open}");
+        return html[start..html.IndexOf(close, start, StringComparison.Ordinal)];
+    }
+
+    [Fact]
+    public async Task Layout_has_landmarks()
+    {
+        using var f = new SiteFactory();
+        var html = await ShellAsync(f);
+
+        Assert.Single(Regex.Matches(html, "<main[ >]"));
+        Assert.Contains("<main id=\"main\" class=\"k-page\" tabindex=\"-1\">", html);
+        Assert.Single(Regex.Matches(html, "<header class=\"k-topbar\">"));
+        Assert.Contains("<nav class=\"k-topnav\" aria-label=\"Main menu\">", html);
+        Assert.Contains("<nav class=\"k-tabbar\" aria-label=\"Tab bar\">", html);
+        Assert.Contains("<footer class=\"k-footer\">", html);
+        // Every nav is labelled, and the two labels differ.
+        Assert.All(Regex.Matches(html, "<nav [^>]*>").Select(m => m.Value), tag => Assert.Contains("aria-label=\"", tag));
+        // The skip link is the first thing in the body and points at main.
+        var body = html[(html.IndexOf("<body", StringComparison.Ordinal))..];
+        var firstLink = Regex.Match(body, "<a [^>]*>").Value;
+        Assert.Contains("class=\"k-skip\"", firstLink);
+        Assert.Contains("href=\"#main\"", firstLink);
+        // Language form, clocks and the spoken copy result keep working as in the old shell.
+        Assert.Contains("action=\"/language/set\"", html);
+        Assert.Contains("id=\"utc-clock\"", html);
+        Assert.Contains("id=\"local-clock\"", html);
+        Assert.Contains("id=\"copy-status\"", html);
+        Assert.Contains("data-copied=\"Copied\"", html);
+        // Five tabs in the bar, in order.
+        var bar = Between(html, "<nav class=\"k-tabbar\"", "</nav>");
+        var ids = Regex.Matches(bar, "class=\"k-tab\"[^>]*data-tab=\"(\\w+)\"").Select(m => m.Groups[1].Value).ToArray();
+        Assert.Equal(TabIds, ids);
+        Assert.Contains("<dialog class=\"k-sheet\" id=\"more-sheet\"", bar);
+        Assert.Contains("data-k-sheet=\"more-sheet\" commandfor=\"more-sheet\" command=\"show-modal\"", bar);
+        Assert.Contains("data-nav=\"plans\"", bar);
+        Assert.Contains("data-nav=\"admin\"", bar); // the owner's page is behind More
+    }
+
+    [Fact]
+    public async Task Desktop_menu_has_the_same_five_destinations_with_the_others_in_popovers()
+    {
+        using var f = new SiteFactory();
+        var nav = Between(await ShellAsync(f), "<nav class=\"k-topnav\"", "</nav>");
+
+        foreach (var id in TabIds)
+            Assert.Contains($"data-tab=\"{id}\"", nav);
+        foreach (var id in new[] { "scout", "events", "more" })
+        {
+            Assert.Contains($"popovertarget=\"nav-pop-{id}\"", nav);
+            Assert.Contains($"<div class=\"k-pop\" id=\"nav-pop-{id}\" popover>", nav);
+        }
+        Assert.Contains("data-nav=\"players\"", nav);
+    }
+
+    [Fact]
+    public async Task Html_carries_theme_and_mood()
+    {
+        using var f = new SiteFactory().ConfigureTestServices(s => s.AddSingleton<IThemeResolver>(new FixedTheme(ThemeId.Ember)));
+        var html = await ShellAsync(f);
+
+        Assert.Matches("<html lang=\"en\" dir=\"ltr\" data-theme=\"ember\" data-mood=\"calm\">", html);
+        Assert.DoesNotContain("--k-alliance-hue", html);
+        // One theme-color meta with the theme's ground colour, no media query.
+        Assert.Equal(
+            ["<meta name=\"theme-color\" content=\"#0c0605\"/>"],
+            Regex.Matches(html, "<meta name=\"theme-color\"[^>]*>").Select(m => m.Value)
+        );
+    }
+
+    [Fact]
+    public async Task Auto_theme_renders_both_schemes_without_script()
+    {
+        using var f = new SiteFactory(); // the default resolver follows the device
+        var html = await ShellAsync(f);
+
+        Assert.Contains("data-theme=\"auto\"", html);
+        var metas = Regex.Matches(html, "<meta name=\"theme-color\"[^>]*>").Select(m => m.Value).ToList();
+        Assert.Equal(2, metas.Count);
+        Assert.Contains("<meta name=\"theme-color\" content=\"#000000\" media=\"(prefers-color-scheme: dark)\"/>", metas);
+        Assert.Contains("<meta name=\"theme-color\" content=\"#f5f5f7\" media=\"(prefers-color-scheme: light)\"/>", metas);
+        // The server already chose the attribute: no script sets or reads a theme on the way in.
+        var inline = Regex.Matches(html, "<script(?![^>]*\\bsrc=)[^>]*>.*?</script>", RegexOptions.Singleline);
+        Assert.Empty(inline);
+        Assert.DoesNotContain("localStorage", html);
+    }
+
+    [Fact]
+    public async Task Hidden_features_drop_nav_links()
+    {
+        using var f = new SiteFactory();
+        var access = f.Services.GetRequiredService<FeatureAccessStore>();
+        await access.SaveAsync("giftcodes.list", "off");
+        await access.SaveAsync("player.lookup", "off");
+        await access.SaveAsync("alliance.lookup", "off");
+
+        var html = await ShellAsync(f);
+
+        Assert.DoesNotContain("data-nav=\"gift-codes\"", html);
+        Assert.DoesNotContain("data-nav=\"players\"", html);
+        Assert.DoesNotContain("data-nav=\"alliances\"", html);
+        // Scout keeps Kingdoms; the other groups are untouched.
+        Assert.Contains("data-nav=\"kingdoms\"", html);
+        Assert.Contains("id=\"k-more-events\"", html);
+        Assert.Contains("data-nav=\"bear-hunt\"", html);
+    }
+
+    [Fact]
+    public async Task Rtl_sets_dir_and_arabic_preload()
+    {
+        using var f = new SiteFactory();
+        var html = await ShellAsync(f, arabic: true);
+
+        Assert.Contains("<html lang=\"ar\" dir=\"rtl\"", html);
+        Assert.Contains("aria-label=\"القائمة الرئيسية\"", html);
+        Assert.Contains("aria-label=\"شريط التنقل السفلي\"", html);
+        var preloads = Regex
+            .Matches(html, "<link rel=\"preload\" href=\"([^\"?]+)[^\"]*\" as=\"font\"")
+            .Select(m => m.Groups[1].Value)
+            .ToList();
+        Assert.Equal(V2Fonts.Preloads(true).Select(p => p.StartsWith('/') ? p : "/" + p), preloads);
+        Assert.True(preloads.Count <= 2, "at most two font preloads");
+    }
+
+    [Fact]
+    public async Task Serves_app_min_css_versioned()
+    {
+        using var f = new SiteFactory();
+        var html = await ShellAsync(f);
+
+        var href = Regex.Match(html, "<link rel=\"stylesheet\" href=\"(/css/app\\.min\\.css\\?v=[^\"]+)\"[^>]*>").Groups[1].Value;
+        Assert.NotEmpty(href);
+        Assert.DoesNotContain("site.min.css", html);
+        using var res = await f.CreateClient().GetAsync(href);
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.Equal("text/css", res.Content.Headers.ContentType?.MediaType);
+    }
+
+    [Fact]
+    public async Task Scripts_are_modules_core_first_then_the_sheet()
+    {
+        using var f = new SiteFactory();
+        var html = await ShellAsync(f);
+
+        var modules = Regex.Matches(html, "<script type=\"module\" src=\"(/js/[^\"?]+)").Select(m => m.Groups[1].Value).ToList();
+        Assert.Equal("/js/k/core.js", modules[0]);
+        Assert.Contains("/js/k/sheet.js", modules);
+        Assert.DoesNotContain("/js/core.js", modules);
+        Assert.Contains("<script src=\"/js/early.js?v=", html); // marks "js" before the first paint
+    }
+
+    [Fact]
+    public async Task Missing_hook_partials_render_nothing()
+    {
+        using var f = new SiteFactory();
+        var html = await ShellAsync(f);
+
+        Assert.DoesNotContain("LayoutHook", html);
+        foreach (var slot in new[] { "topbar", "tabbar", "dialog" })
+            Assert.Matches($"data-slot=\"{slot}\"></div>", html); // the slot is there and empty
+    }
+
+    [Fact]
+    public async Task Link_preview_names_an_absolute_default_image_and_the_canonical_address()
+    {
+        using var f = new SiteFactory();
+        var html = await ShellAsync(f, path: "/admin/style?b=2&a=1&utm_source=x");
+
+        Assert.Matches("<meta property=\"og:image\" content=\"http://localhost/img/k/og-default\\.png(\\?v=[^\"]+)?\"/>", html);
+        Assert.Contains("<meta name=\"twitter:card\" content=\"summary_large_image\"/>", html);
+        Assert.Contains("<link rel=\"canonical\" href=\"http://localhost/admin/style?a=1&amp;b=2\"/>", html);
+        Assert.Contains("<meta property=\"og:url\" content=\"http://localhost/admin/style\"/>", html);
+    }
+
+    [Fact]
+    public void Core_script_under_15_KB()
+    {
+        var total = Features
+            .BudgetTests.ScriptFiles("<script type=\"module\" src=\"/js/k/core.js\"></script>")
+            .Sum(file => System.Text.Encoding.UTF8.GetByteCount(File.ReadAllText(file).Replace("\r\n", "\n")));
+
+        Assert.True(total <= 15 * 1024, $"js/k/core.js and what it imports are {total} bytes; the budget is {15 * 1024}");
+    }
+
+    [Fact]
+    public void Theme_colours_match_the_theme_sheet()
+    {
+        var css = File.ReadAllText(
+            Path.Combine(Features.SiteCssTests.RepoRoot(), "Kingshot-Utils", "wwwroot", "css", "v2", "app", "02-themes.css")
+        );
+        foreach (var theme in ThemeIds.All)
+        {
+            var attr = ThemeIds.ToAttr(theme);
+            var rule = Regex.Match(
+                css,
+                "\\[data-theme=\"" + attr + "\"\\][^{]*\\{[^}]*?--k-bg:\\s*(#[0-9a-fA-F]{6})",
+                RegexOptions.Singleline
+            );
+            Assert.True(rule.Success, $"no --k-bg for {attr}");
+            Assert.Equal(rule.Groups[1].Value, ThemeColors.Ground(theme), ignoreCase: true);
+        }
+    }
+
+    [Fact]
+    public void Only_auto_gets_two_theme_colour_metas()
+    {
+        foreach (var theme in ThemeIds.All)
+            Assert.Equal(theme == ThemeId.Auto ? 2 : 1, ThemeColors.Metas(theme).Count);
+        Assert.All(ThemeColors.Metas(ThemeId.Day), m => Assert.Null(m.Media));
+    }
+
+    [Fact]
+    public void K_modules_live_under_js_k_and_old_ones_stay_in_features()
+    {
+        Assert.Equal("~/js/k/sheet.js", PageModules.Path(PageModules.KSheet));
+        Assert.Equal("~/js/features/sort.js", PageModules.Path(PageModules.Sort));
+        Assert.True(File.Exists(Path.Combine(Features.SiteCssTests.RepoRoot(), "Kingshot-Utils", "wwwroot", "js", "k", "sheet.js")));
+    }
+}
