@@ -1,7 +1,7 @@
-using Kingshot_Utils.Features.Access;
 using Kingshot_Utils.Admin;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.Diagnostics;
+using Kingshot_Utils.Features.Access;
 using Kingshot_Utils.Features.Accounts;
 using Kingshot_Utils.Features.AdminSite;
 using Kingshot_Utils.Features.Advisor;
@@ -12,9 +12,11 @@ using Kingshot_Utils.Features.History;
 using Kingshot_Utils.Features.Home;
 using Kingshot_Utils.Features.Images;
 using Kingshot_Utils.Features.Kvk;
+using Kingshot_Utils.Features.Mood;
 using Kingshot_Utils.Features.Plans;
 using Kingshot_Utils.Features.Refresh;
 using Kingshot_Utils.Features.Scout;
+using Kingshot_Utils.Features.Search;
 using Kingshot_Utils.Features.Theming;
 using Kingshot_Utils.Localization;
 using Kingshot_Utils.MightPulse;
@@ -59,6 +61,8 @@ services.AddAccounts();
 services.AddPlans();
 services.AddAdvisor();
 services.AddTheming();
+services.AddSiteSearch();
+services.AddMood();
 
 // History's job starts before the platform's maintenance jobs, so it is registered first.
 services.AddHistory();
@@ -95,6 +99,7 @@ AdminPasswordGuard.Check(
 _ = app.Services.GetRequiredService<Kingshot_Utils.Secrets.MasterKey>();
 
 var providerStore = app.Services.GetRequiredService<AuthProviderStore>();
+
 // Start-up database work (migrations, seeding, the caches the first request reads) takes the background pool and its
 // 120 s command timeout, not a page's 30 s. The lane ends with this block.
 {
@@ -106,7 +111,9 @@ var providerStore = app.Services.GetRequiredService<AuthProviderStore>();
         app.Lifetime.ApplicationStopping
     );
     await app.Services.GetRequiredService<MigrationRunner>().ApplyPendingAsync(app.Lifetime.ApplicationStopping);
-    await app.Services.GetRequiredService<Kingshot_Utils.MightPulse.Keys.ApiKeyImporter>().ImportIfEmptyAsync(app.Lifetime.ApplicationStopping);
+    await app
+        .Services.GetRequiredService<Kingshot_Utils.MightPulse.Keys.ApiKeyImporter>()
+        .ImportIfEmptyAsync(app.Lifetime.ApplicationStopping);
     await app.Services.GetRequiredService<Kingshot_Utils.MightPulse.Keys.ApiKeyPool>().ReloadAsync(app.Lifetime.ApplicationStopping);
     await providerStore.ImportFromConfigurationAsync(app.Lifetime.ApplicationStopping);
     await providerStore.LoadAsync(app.Lifetime.ApplicationStopping); // the sync reads (GetAll, IsEnabled, GetCredentials) need the cache filled before the first request
@@ -219,7 +226,9 @@ app.UseMiddleware<Kingshot_Utils.Features.Access.HomeLimitExemptionMiddleware>()
 app.UseRateLimiter();
 
 // Files are served at the client's pace, so a slow link must not be cut off by the page deadline.
-app.MapStaticAssets().AllowAnonymous().WithMetadata(new Kingshot_Utils.Diagnostics.RequestDeadlineAttribute(Kingshot_Utils.Diagnostics.DeadlineKind.None));
+app.MapStaticAssets()
+    .AllowAnonymous()
+    .WithMetadata(new Kingshot_Utils.Diagnostics.RequestDeadlineAttribute(Kingshot_Utils.Diagnostics.DeadlineKind.None));
 
 app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}").WithStaticAssets();
 

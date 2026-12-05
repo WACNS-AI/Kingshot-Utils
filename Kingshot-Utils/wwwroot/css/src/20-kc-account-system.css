@@ -351,31 +351,6 @@
   padding-inline-start: 1.25em;
 }
 
-.kc-rank-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-  gap: var(--ks-space-3);
-}
-
-.kc-rank-box {
-  min-inline-size: 0;
-  padding: var(--ks-space-3);
-  border: 1px solid var(--ks-line);
-  border-radius: var(--ks-radius);
-  background: var(--ks-panel-raised);
-}
-
-.kc-sub-title {
-  margin: var(--ks-space-2) 0 0;
-  color: var(--ks-text);
-  font-size: var(--ks-text-md);
-  font-weight: 600;
-}
-
-.kc-rank-box > .kc-sub-title {
-  margin-block: 0 var(--ks-space-2);
-}
-
 /* The sign-up form's hours show their local time under each hour; the line is empty until the script fills it */
 .kc-hour-local {
   display: block;

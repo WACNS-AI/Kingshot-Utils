@@ -6,16 +6,17 @@
     var filled = AdvisorFormView.Filled(a.Heroes, a.Gear);
     var open = AdvisorFormView.HasError(ViewData.ModelState, "Account.Heroes", "Account.Gear");
 }
-<details class="kc-panel kc-fold" id="advisor-heroes" open="@open">
-    <partial name="Kc/_FoldHead" model='(L["Advisor.Section.Heroes"].Value, (string?)L["Advisor.Fold.Filled", filled, 2].Value)' />
-    <div class="kc-fold-body kc-stack">
-        <div class="kc-form-grid">
-            <kc-field class="kc-span-all" label="@L["Advisor.Field.Heroes"].Value">
+@{
+    Func<object?, IHtmlContent> body =
+        @<div class="adv-stack">
+        <div class="adv-grid">
+            <k-field class="adv-span" label="@L["Advisor.Field.Heroes"].Value">
                 <textarea asp-for="Account.Heroes" rows="2"></textarea>
-            </kc-field>
-            <kc-field class="kc-span-all" label="@L["Advisor.Field.Gear"].Value">
+            </k-field>
+            <k-field class="adv-span" label="@L["Advisor.Field.Gear"].Value">
                 <textarea asp-for="Account.Gear" rows="2"></textarea>
-            </kc-field>
+            </k-field>
         </div>
-    </div>
-</details>
+        </div>;
+}
+<partial name="K/_Fold" model='new KFoldVm("advisor-heroes", L["Advisor.Section.Heroes"].Value, open, body(null), L["Advisor.Fold.Filled", filled, 2].Value)' />

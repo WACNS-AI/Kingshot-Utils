@@ -2009,6 +2009,7 @@
   <data name="History.Change30d" xml:space="preserve"><value>Change, 30 days</value></data>
   <data name="History.PowerTrend" xml:space="preserve"><value>Power over time</value></data>
   <data name="History.TrendLabel" xml:space="preserve"><value>{0}: {1} on {2}, {3} on {4}</value></data>
+  <data name="History.Column.Day" xml:space="preserve"><value>Day (UTC)</value></data>
   <data name="History.AllianceMoves" xml:space="preserve"><value>Alliance moves</value></data>
   <data name="History.NameChanges" xml:space="preserve"><value>Name changes</value></data>
   <data name="History.RenamedFrom" xml:space="preserve"><value>Renamed from</value></data>
@@ -2253,6 +2254,17 @@
   <data name="Search.Suggest.None" xml:space="preserve"><value>No stored match for "{0}". Press the button to look it up.</value></data>
   <data name="Search.Suggest.Count" xml:space="preserve"><value>{0} suggestions</value></data>
   <data name="Search.Suggest.Hint" xml:space="preserve"><value>Type at least {0} letters of a name, or a governor ID.</value></data>
+  <data name="Search.Spot.Open" xml:space="preserve"><value>Search the site</value></data>
+  <data name="Search.Spot.Placeholder" xml:space="preserve"><value>Search players, alliances, kingdoms, pages</value></data>
+  <data name="Search.Spot.Close" xml:space="preserve"><value>Close search</value></data>
+  <data name="Search.Spot.Hint" xml:space="preserve"><value>Search players, alliances, kingdoms and pages. Press / to open search from any page.</value></data>
+  <data name="Search.Spot.TooShort" xml:space="preserve"><value>Keep typing: a name needs a couple more letters.</value></data>
+  <data name="Search.Spot.Count" xml:space="preserve"><value>{0} results</value></data>
+  <data name="Search.Spot.Results" xml:space="preserve"><value>Search results</value></data>
+  <data name="Search.Spot.Pages" xml:space="preserve"><value>Pages</value></data>
+  <data name="Search.Spot.Keys" xml:space="preserve"><value>Arrow keys to move, Enter to open, Escape to close</value></data>
+  <data name="Search.Spot.Page.Title" xml:space="preserve"><value>Search</value></data>
+  <data name="Search.Spot.Page.Lead" xml:space="preserve"><value>Players, alliances, kingdoms and pages the site already knows.</value></data>
   <data name="Admin.Crawler.Set.SuggestResults" xml:space="preserve"><value>Suggestions shown while typing</value></data>
   <data name="Admin.Crawler.Error.SuggestResults" xml:space="preserve"><value>Suggestions while typing must be 1 to 20.</value></data>
   <data name="Kvk.NoMatchup" xml:space="preserve"><value>Kingdom {0} has no KvK matchup on record this season. It may not be in a KvK yet, or the kingdom number may be wrong.</value></data>
@@ -2619,8 +2631,6 @@
   <data name="Scout.Kingdom.YourKingdom" xml:space="preserve"><value>Your kingdom</value></data>
   <data name="Scout.Roster.Open" xml:space="preserve"><value>Open profile</value></data>
   <data name="Scout.Fold.History" xml:space="preserve"><value>History</value></data>
-  <data name="Scout.History.Load" xml:space="preserve"><value>Load history</value></data>
-  <data name="Scout.History.Hint" xml:space="preserve"><value>History loads only when you ask for it, to keep this page light.</value></data>
   <data name="Scout.Roster.SortLabel" xml:space="preserve"><value>Sort members by</value></data>
   <data name="Scout.Roster.Name" xml:space="preserve"><value>Name</value></data>
   <data name="Scout.Compare.ShareLabel" xml:space="preserve"><value>Share of combined power: {0}% to {1}, {2}% to {3}</value></data>
@@ -2826,6 +2836,8 @@
   <data name="Admin.Settings.Theme.ember" xml:space="preserve"><value>Ember</value></data>
   <data name="Admin.Settings.Theme.jade" xml:space="preserve"><value>Jade</value></data>
   <data name="Admin.Settings.Theme.contrast" xml:space="preserve"><value>High contrast</value></data>
+  <data name="Admin.Settings.KvkBattleStages" xml:space="preserve"><value>KvK stage names that mean battle</value></data>
+  <data name="Admin.Settings.KvkBattleStagesHelp" xml:space="preserve"><value>Comma-separated stage names (letter case does not matter) that turn the site mood to battle, for example the stage the data reports once the fighting starts. Empty means the mood never turns to battle.</value></data>
   <data name="Admin.Settings.GiftMoodHours" xml:space="preserve"><value>Fresh gift code window (hours)</value></data>
   <data name="Admin.Settings.GiftMoodHoursHelp" xml:space="preserve"><value>A gift code counts as fresh on the home mood line for this many hours. 1 to 168.</value></data>
   <data name="Admin.Settings.MoodCacheSeconds" xml:space="preserve"><value>Keep the mood line for (seconds)</value></data>
@@ -2836,16 +2848,25 @@
   <data name="Admin.Settings.ShareCardMaxAgeHoursHelp" xml:space="preserve"><value>A rendered share card is drawn again after this many hours. 1 to 720.</value></data>
   <data name="Admin.Error.EnabledThemesNone" xml:space="preserve"><value>Tick at least one theme.</value></data>
   <data name="Admin.Error.DefaultThemeNotEnabled" xml:space="preserve"><value>The default theme must be Automatic or one of the ticked themes.</value></data>
+  <data name="Admin.Error.KvkBattleStagesInvalid" xml:space="preserve"><value>Use at most 10 stage names of up to 40 characters each.</value></data>
   <data name="Admin.Error.GiftMoodHoursRange" xml:space="preserve"><value>The fresh gift code window must be a whole number of hours from 1 to 168.</value></data>
   <data name="Admin.Error.MoodCacheSecondsRange" xml:space="preserve"><value>The mood line cache time must be a whole number of seconds from 10 to 3600.</value></data>
   <data name="Admin.Error.ShareCardCacheMbRange" xml:space="preserve"><value>The share card cache size must be a whole number of megabytes from 8 to 1024.</value></data>
   <data name="Admin.Error.ShareCardMaxAgeHoursRange" xml:space="preserve"><value>The share card keep time must be a whole number of hours from 1 to 720.</value></data>
   <data name="Admin.Error.ClaimResultShownMinutesRange" xml:space="preserve"><value>The minutes to show a finished claim must be a whole number from 1 to 120.</value></data>
   <data name="Kc.Field.Required" xml:space="preserve"><value>Required</value></data>
+  <data name="K.Countdown.Days" xml:space="preserve"><value>Days</value></data>
+  <data name="K.Countdown.Hours" xml:space="preserve"><value>Hours</value></data>
+  <data name="K.Countdown.Minutes" xml:space="preserve"><value>Minutes</value></data>
+  <data name="K.Countdown.Seconds" xml:space="preserve"><value>Seconds</value></data>
+  <data name="K.Countdown.Sep" xml:space="preserve"><value>, </value></data>
   <data name="K.Field.Required" xml:space="preserve"><value>Required</value></data>
   <data name="Kc.Loading" xml:space="preserve"><value>Loading…</value></data>
   <data name="K.Loading" xml:space="preserve"><value>Loading…</value></data>
   <data name="K.Notice.More" xml:space="preserve"><value>Details</value></data>
+  <data name="K.Phase.Done" xml:space="preserve"><value>Done</value></data>
+  <data name="K.Phase.Now" xml:space="preserve"><value>Current</value></data>
+  <data name="K.Phase.Upcoming" xml:space="preserve"><value>Upcoming</value></data>
   <data name="K.Spark.Alt" xml:space="preserve"><value>Trend over {0} readings: from {1} to {2}</value></data>
   <data name="K.Stat.Down" xml:space="preserve"><value>Down</value></data>
   <data name="K.Stat.Flat" xml:space="preserve"><value>No change</value></data>
@@ -3201,6 +3222,7 @@
   <data name="Advisor.Field.Research" xml:space="preserve"><value>Research</value></data>
   <data name="Advisor.Field.AdditionalAccountDetails" xml:space="preserve"><value>Additional account details</value></data>
   <data name="Advisor.Lede" xml:space="preserve"><value>Your next steps, worked out from what you enter about your account. Fill in what you know and save; the plan updates.</value></data>
+  <data name="Advisor.Fresh" xml:space="preserve"><value>Worked out each time you open the page, from what you last saved.</value></data>
   <data name="Advisor.Sections" xml:space="preserve"><value>Advisor sections</value></data>
   <data name="Advisor.Nav.Plan" xml:space="preserve"><value>My plan</value></data>
   <data name="Advisor.Nav.Events" xml:space="preserve"><value>Upcoming events</value></data>

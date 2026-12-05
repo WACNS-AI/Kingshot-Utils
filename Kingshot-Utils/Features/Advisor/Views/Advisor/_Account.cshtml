@@ -13,36 +13,36 @@
     string[] optional = ["Heroes", "Profile", "City", "Inventory", "Bonuses", "Roster"];
 }
 <section id="account" aria-labelledby="advisor-account-title">
-    <h2 id="advisor-account-title" class="kc-section-title">@L["Advisor.Account.Title"]</h2>
-    <div class="kc-advisor-account-layout">
-        <form method="post" asp-controller="Advisor" asp-action="Save" class="kc-stack kc-advisor-form">
-            <p class="kc-panel-lede">@L["Advisor.Account.Lede"]</p>
+    <h2 id="advisor-account-title" class="adv-title">@L["Advisor.Account.Title"]</h2>
+    <div class="adv-account-layout">
+        <form method="post" asp-controller="Advisor" asp-action="Save" class="adv-stack adv-form">
+            <p class="adv-note">@L["Advisor.Account.Lede"]</p>
             @if (!ViewData.ModelState.IsValid)
             {
-                <partial name="Kc/_Notice" model='new NoticeVm(NoticeTone.Error, L["Advisor.Account.Invalid"].Value)' />
+                <partial name="K/_Notice" model='new KNoticeVm("error", L["Advisor.Account.Invalid"].Value, null)' />
             }
             @if (TempData["AdvisorRefresh"] is string refreshStatus)
             {
-                <partial name="Kc/_Notice" model='new NoticeVm(NoticeTone.Info, refreshStatus)' />
+                <partial name="K/_Notice" model='new KNoticeVm("info", refreshStatus, null)' />
             }
             @foreach (var (_, key) in planned)
             {
                 <partial name="@("_Section" + key)" model="Model" />
             }
-            <div class="kc-stack kc-advisor-more" id="advisor-more">
-                <h3 class="kc-panel-title">@L["Advisor.Account.More"]</h3>
-                <p class="kc-small">@L["Advisor.Account.MoreLede"]</p>
+            <div class="adv-stack adv-more" id="advisor-more">
+                <h3 class="adv-subtitle">@L["Advisor.Account.More"]</h3>
+                <p class="adv-note">@L["Advisor.Account.MoreLede"]</p>
             </div>
             @foreach (var key in optional)
             {
                 <partial name="@("_Section" + key)" model="Model" />
             }
-            <div class="kc-form-actions">
-                <button type="submit" kc-button="primary">@L["Advisor.Save.Plan"]</button>
+            <div class="adv-actions">
+                <k-button type="submit" kind="filled">@L["Advisor.Save.Plan"]</k-button>
             </div>
         </form>
-        <nav class="kc-advisor-toc" aria-label="@L["Advisor.Account.SectionsNav"]">
-            <ul class="kc-plain-list">
+        <nav class="adv-toc" aria-label="@L["Advisor.Account.SectionsNav"]">
+            <ul class="adv-toc-list">
                 @foreach (var (id, key) in planned)
                 {
                     <li><a href="#advisor-@id">@L["Advisor.Section." + key]</a></li>
