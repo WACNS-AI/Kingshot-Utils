@@ -14,12 +14,14 @@
     {
         if (!string.IsNullOrWhiteSpace(avatar.Url))
         {
-            <img class="k-avatar k-row__avatar" src="@avatar.Url" alt="" width="@avatar.Size" height="@avatar.Size" loading="lazy" decoding="async" />
+            <img class="k-avatar k-row__avatar" src="@avatar.Url" alt="" style="--k-avatar-size:@(avatar.Size)px" loading="lazy" decoding="async" />
         }
         else
         {
-            var initial = (avatar.Name ?? "").Trim() is { Length: > 0 } n ? char.ConvertFromUtf32(char.ConvertToUtf32(n, 0)).ToUpperInvariant() : "?";
-            <span class="k-avatar k-row__avatar" aria-hidden="true" style="inline-size:@(avatar.Size)px;block-size:@(avatar.Size)px">@initial</span>
+            // First letter as a whole character; a name that starts with half a surrogate pair (or is empty) shows "?" instead of failing.
+            var name = (avatar.Name ?? "").Trim();
+            var initial = name.Length > 0 && System.Text.Rune.TryGetRuneAt(name, 0, out var rune) ? rune.ToString().ToUpperInvariant() : "?";
+            <span class="k-avatar k-row__avatar" aria-hidden="true" style="--k-avatar-size:@(avatar.Size)px">@initial</span>
         }
     }
     <span class="k-row__text">

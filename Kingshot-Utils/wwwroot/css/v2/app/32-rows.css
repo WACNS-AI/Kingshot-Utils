@@ -25,8 +25,8 @@
     flex: none;
     display: grid;
     place-items: center;
-    inline-size: 2.5rem;
-    block-size: 2.5rem;
+    inline-size: var(--k-avatar-size, 2.5rem);
+    block-size: var(--k-avatar-size, 2.5rem);
     border-radius: var(--k-radius-sm);
     background: color-mix(in srgb, var(--k-accent) 22%, var(--k-surface));
     color: var(--k-text);

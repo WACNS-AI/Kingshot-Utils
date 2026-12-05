@@ -1,7 +1,7 @@
 @* One stat: a label, the one number, an optional change note and an optional sparkline. The value is plain text (never an
    image). The change carries a word ("Up", "Down", "No change") for screen readers, since the arrow is only decoration; the
    sparkline is hidden from them and its trend is said in words instead. Values are LTR so digits and signs keep their order
-   in Arabic. Usage: <partial name="K/_Stat" model='new KStatVm(L["X"].Value, "1,204", "+12%", 1, series)' /> *@
+   in Arabic (the direction sits on an inner span so the block itself still starts at the reading edge). Usage: <partial name="K/_Stat" model='new KStatVm(L["X"].Value, "1,204", "+12%", 1, series)' /> *@
 @model KStatVm
 @{
     var spark = Model.Spark is { Count: > 0 } s ? s : null;
@@ -10,13 +10,15 @@
 }
 <div class="k-stat">
     <p class="k-stat__label">@Model.Label</p>
-    <p class="k-stat__value k-num" dir="ltr">@Model.Value</p>
+    <p class="k-stat__value k-num"><span dir="ltr">@Model.Value</span></p>
     @if (!string.IsNullOrWhiteSpace(Model.Delta))
     {
-        <p class="k-stat__delta" data-sign="@Math.Sign(Model.DeltaSign)" dir="ltr">
-            <span aria-hidden="true">@arrow</span>
-            <span class="k-stat__sr">@word</span>
-            @Model.Delta
+        <p class="k-stat__delta" data-sign="@Math.Sign(Model.DeltaSign)">
+            <span class="k-stat__delta-in" dir="ltr">
+                <span aria-hidden="true">@arrow</span>
+                <span class="k-stat__sr">@word</span>
+                @Model.Delta
+            </span>
         </p>
     }
     @if (spark is not null)

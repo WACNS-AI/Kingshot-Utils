@@ -401,9 +401,11 @@
   }
 
   .k-card--hero {
-    --k-card-wash-1: color-mix(in srgb, var(--k-aurora-1) 38%, transparent);
-    --k-card-wash-2: color-mix(in srgb, var(--k-aurora-2) 28%, transparent);
-    --k-card-wash-3: color-mix(in srgb, var(--k-aurora-3) 24%, transparent);
+    /* Kept faint on purpose: the text on a hero (label, number, change) must stay at 4.5:1 over the strongest wash, in every
+       theme (ContentComponentTests checks this from these numbers). */
+    --k-card-wash-1: color-mix(in srgb, var(--k-aurora-1) 8%, transparent);
+    --k-card-wash-2: color-mix(in srgb, var(--k-aurora-2) 6%, transparent);
+    --k-card-wash-3: color-mix(in srgb, var(--k-aurora-3) 6%, transparent);
     padding: var(--k-space-6);
     overflow: hidden;
     border-radius: calc(var(--k-radius-lg) * 1.4);
@@ -441,19 +443,24 @@
   .k-card--hero .k-stat__value {
     font-size: var(--k-text-4xl);
     color: var(--k-text);
-    background-image: linear-gradient(100deg, var(--k-text) 10%, var(--k-accent-2) 55%, var(--k-accent) 100%);
+    background-image: linear-gradient(100deg, var(--k-text) 15%, color-mix(in srgb, var(--k-accent-2) 65%, var(--k-text)) 100%);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
   }
 
   .k-stat__delta {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--k-space-1);
+    justify-self: start;
+    text-align: start;
     color: var(--k-text-2);
     font-size: var(--k-text-sm);
     font-variant-numeric: tabular-nums;
+  }
+
+  .k-stat__delta-in {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--k-space-1);
   }
 
   .k-stat__delta[data-sign="1"] {
@@ -462,6 +469,15 @@
 
   .k-stat__delta[data-sign="-1"] {
     color: var(--k-loss);
+  }
+
+  /* On a hero the change colour is pulled toward the text colour so it stays readable over the aurora wash. */
+  .k-card--hero .k-stat__delta[data-sign="1"] {
+    color: color-mix(in srgb, var(--k-win) 70%, var(--k-text));
+  }
+
+  .k-card--hero .k-stat__delta[data-sign="-1"] {
+    color: color-mix(in srgb, var(--k-loss) 70%, var(--k-text));
   }
 
   .k-stat__delta > [aria-hidden="true"] {
@@ -524,8 +540,8 @@
     flex: none;
     display: grid;
     place-items: center;
-    inline-size: 2.5rem;
-    block-size: 2.5rem;
+    inline-size: var(--k-avatar-size, 2.5rem);
+    block-size: var(--k-avatar-size, 2.5rem);
     border-radius: var(--k-radius-sm);
     background: color-mix(in srgb, var(--k-accent) 22%, var(--k-surface));
     color: var(--k-text);
@@ -603,6 +619,13 @@
     block-size: 0.625rem;
     border-radius: var(--k-radius-pill);
     background: var(--k-notice-tone);
+  }
+
+  @media (forced-colors: active) {
+    .k-notice__dot {
+      forced-color-adjust: none;
+      background: Highlight;
+    }
   }
 
   .k-notice__text {
@@ -714,6 +737,14 @@
     }
     to {
       background-position: 200% 0;
+    }
+  }
+
+  /* Forced colours drop backgrounds: outline the bars so they stay visible. */
+  @media (forced-colors: active) {
+    .k-skel__bar {
+      border: 1px solid CanvasText;
+      background: none;
     }
   }
 

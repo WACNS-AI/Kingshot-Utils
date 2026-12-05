@@ -24,19 +24,24 @@
   .k-card--hero .k-stat__value {
     font-size: var(--k-text-4xl);
     color: var(--k-text);
-    background-image: linear-gradient(100deg, var(--k-text) 10%, var(--k-accent-2) 55%, var(--k-accent) 100%);
+    background-image: linear-gradient(100deg, var(--k-text) 15%, color-mix(in srgb, var(--k-accent-2) 65%, var(--k-text)) 100%);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
   }
 
   .k-stat__delta {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--k-space-1);
+    justify-self: start;
+    text-align: start;
     color: var(--k-text-2);
     font-size: var(--k-text-sm);
     font-variant-numeric: tabular-nums;
+  }
+
+  .k-stat__delta-in {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--k-space-1);
   }
 
   .k-stat__delta[data-sign="1"] {
@@ -45,6 +50,15 @@
 
   .k-stat__delta[data-sign="-1"] {
     color: var(--k-loss);
+  }
+
+  /* On a hero the change colour is pulled toward the text colour so it stays readable over the aurora wash. */
+  .k-card--hero .k-stat__delta[data-sign="1"] {
+    color: color-mix(in srgb, var(--k-win) 70%, var(--k-text));
+  }
+
+  .k-card--hero .k-stat__delta[data-sign="-1"] {
+    color: color-mix(in srgb, var(--k-loss) 70%, var(--k-text));
   }
 
   .k-stat__delta > [aria-hidden="true"] {

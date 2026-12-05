@@ -13,8 +13,8 @@ public sealed record KStatVm(string Label, string Value, string? Delta, int Delt
 /// <summary>A list row that is one link to <see cref="Href"/>. <see cref="TransitionKey"/> names the shared element for view transitions.</summary>
 public sealed record KRowVm(string Href, KAvatarVm? Avatar, string Title, string? Meta, string? Trailing, string? TransitionKey);
 
-/// <summary>A notice. <see cref="Kind"/> is info, warn, error or success; error is read out at once, the others politely.</summary>
-public sealed record KNoticeVm(string Kind, string Text, string? Href);
+/// <summary>A notice. <see cref="Kind"/> is info, warn, error or success; error is read out at once, the others politely. <see cref="LinkLabel"/> names the link (null reads "Details").</summary>
+public sealed record KNoticeVm(string Kind, string Text, string? Href, string? LinkLabel = null);
 
 /// <summary>An empty state: a title, an optional line of help and at most one action (link and label together).</summary>
 public sealed record KEmptyVm(string Title, string? Body, string? ActionHref, string? ActionLabel);

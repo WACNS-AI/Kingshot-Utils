@@ -32,6 +32,13 @@
     background: var(--k-notice-tone);
   }
 
+  @media (forced-colors: active) {
+    .k-notice__dot {
+      forced-color-adjust: none;
+      background: Highlight;
+    }
+  }
+
   .k-notice__text {
     flex: 1;
     min-inline-size: 0;

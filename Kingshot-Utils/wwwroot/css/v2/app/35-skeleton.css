@@ -43,6 +43,14 @@
     }
   }
 
+  /* Forced colours drop backgrounds: outline the bars so they stay visible. */
+  @media (forced-colors: active) {
+    .k-skel__bar {
+      border: 1px solid CanvasText;
+      background: none;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .k-skel__bar {
       animation: none;

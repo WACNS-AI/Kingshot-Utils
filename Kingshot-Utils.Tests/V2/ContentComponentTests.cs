@@ -33,6 +33,17 @@ public sealed class ContentProbeController : Controller
     [HttpGet("/__test/k/notice-error")]
     public IActionResult NoticeError() => PartialView("K/_Notice", new KNoticeVm("error", "Could not load", "/retry"));
 
+    [HttpGet("/__test/k/notice-label")]
+    public IActionResult NoticeLabel() => PartialView("K/_Notice", new KNoticeVm("warn", "Stale", "/retry", "Retry now"));
+
+    [HttpGet("/__test/k/row-surrogate")]
+    public IActionResult RowSurrogate() =>
+        PartialView("K/_Row", new KRowVm("/p/1", new KAvatarVm(null, "\uD800x", 40), "x", null, null, null));
+
+    [HttpGet("/__test/k/row-astral")]
+    public IActionResult RowAstral() =>
+        PartialView("K/_Row", new KRowVm("/p/2", new KAvatarVm(null, "\U0001D4D0b", 40), "x", null, null, null));
+
     [HttpGet("/__test/k/notice-info")]
     public IActionResult NoticeInfo() => PartialView("K/_Notice", new KNoticeVm("info", "Heads up", null));
 
@@ -71,13 +82,13 @@ public class ContentComponentTests
     public async Task Stat_value_is_text_and_delta_has_a_word_for_screen_readers()
     {
         var up = await RenderAsync("/__test/k/stat-up");
-        Assert.Matches(@"<[^>]*class=""[^""]*\bk-num\b[^""]*""[^>]*>\s*1,204,300\s*<", up);
+        Assert.Matches(@"<p class=""k-stat__value k-num""><span dir=""ltr"">1,204,300</span></p>", up);
         Assert.Contains("class=\"k-stat\"", up);
         // The arrow is decoration; the word carries the direction.
-        Assert.Matches(@"k-stat__delta[^>]*data-sign=""1""[^>]*>\s*<span aria-hidden=""true"">[^<]+</span>\s*<span class=""k-stat__sr"">Up</span>\s*\+12%", up);
+        Assert.Matches(@"k-stat__delta""[^>]*data-sign=""1""[^>]*>\s*<span class=""k-stat__delta-in"" dir=""ltr"">\s*<span aria-hidden=""true"">[^<]+</span>\s*<span class=""k-stat__sr"">Up</span>\s*\+12%", up);
 
         var down = await RenderAsync("/__test/k/stat-down");
-        Assert.Matches(@"data-sign=""-1""[^>]*>\s*<span aria-hidden=""true"">[^<]+</span>\s*<span class=""k-stat__sr"">Down</span>\s*-3%", down);
+        Assert.Matches(@"data-sign=""-1""[^>]*>\s*<span class=""k-stat__delta-in"" dir=""ltr"">\s*<span aria-hidden=""true"">[^<]+</span>\s*<span class=""k-stat__sr"">Down</span>\s*-3%", down);
         Assert.DoesNotContain("<svg", down);
 
         var plain = await RenderAsync("/__test/k/stat-plain");
@@ -112,8 +123,39 @@ public class ContentComponentTests
         Assert.Matches(@"<span class=""k-avatar k-row__avatar""[^>]*aria-hidden=""true""", html);
 
         var image = await RenderAsync("/__test/k/row-image");
-        Assert.Matches(@"<img class=""k-avatar k-row__avatar""[^>]*src=""/img/a.png""[^>]*alt=""""", image);
+        Assert.Matches(@"<img class=""k-avatar k-row__avatar""[^>]*src=""/img/a.png""[^>]*alt=""""[^>]*style=""--k-avatar-size:40px""", image);
         Assert.DoesNotContain("data-vt", image);
+    }
+
+    [Fact]
+    public async Task Row_with_half_a_surrogate_pair_in_the_name_still_renders()
+    {
+        var html = await RenderAsync("/__test/k/row-surrogate");
+        Assert.Matches(@"<span class=""k-avatar k-row__avatar""[^>]*>\?</span>", html);
+        // A name that starts with a whole character outside the BMP keeps it whole.
+        Assert.Matches(@"<span class=""k-avatar k-row__avatar""[^>]*>" + char.ConvertFromUtf32(0x1D4D0) + "</span>", await RenderAsync("/__test/k/row-astral"));
+    }
+
+    [Fact]
+    public async Task Stat_blocks_keep_the_reading_edge_in_arabic()
+    {
+        using var f = NewFactory();
+        var session = new UserSession(f);
+        session.SetCookie(".AspNetCore.Culture", "c=ar|uic=ar");
+        var html = WebUtility.HtmlDecode(await (await session.GetAsync("/__test/k/stat-up")).Content.ReadAsStringAsync());
+        // The page is read right to left; the number and the change are LTR islands inside blocks that are not themselves LTR.
+        Assert.Matches(@"<p class=""k-stat__value k-num""><span dir=""ltr"">1,204,300</span></p>", html);
+        Assert.DoesNotMatch(@"<p [^>]*dir=""ltr""", html);
+        Assert.Contains("ارتفاع", html);
+        var css = File.ReadAllText(Path.Combine(CssDir, "31-stat.css"));
+        Assert.Matches(@"\.k-stat__delta\s*\{[^}]*text-align:\s*start", css);
+    }
+
+    [Fact]
+    public async Task Notice_link_label_defaults_to_details_and_can_be_named()
+    {
+        Assert.Contains(">Details</a>", await RenderAsync("/__test/k/notice-error"));
+        Assert.Contains(">Retry now</a>", await RenderAsync("/__test/k/notice-label"));
     }
 
     [Fact]
@@ -187,6 +229,90 @@ public class ContentComponentTests
         var supported = glass[glass.IndexOf("@supports", StringComparison.Ordinal)..];
         Assert.Contains("var(--k-surface-glass)", supported);
         Assert.Contains("backdrop-filter", supported);
+    }
+
+    [Fact]
+    public void Forced_colours_keep_the_skeleton_bars_and_the_notice_dot_visible()
+    {
+        var skel = File.ReadAllText(Path.Combine(CssDir, "35-skeleton.css"));
+        Assert.Matches(@"@media \(forced-colors: active\)\s*\{\s*\.k-skel__bar\s*\{[^}]*border:[^;]*CanvasText", skel);
+        var notice = File.ReadAllText(Path.Combine(CssDir, "33-notice.css"));
+        Assert.Matches(@"@media \(forced-colors: active\)\s*\{\s*\.k-notice__dot\s*\{[^}]*forced-color-adjust:\s*none[^}]*Highlight", notice);
+    }
+
+    private static readonly string[] AllThemes = ["night", "day", "ember", "jade", "contrast"];
+
+    private static Dictionary<string, string> ThemeTokens(string css, string id)
+    {
+        var m = Regex.Match(css, @"\[data-theme=""" + id + @"""\][^{]*\{([^}]*)\}");
+        Assert.True(m.Success, "no theme " + id);
+        return m.Groups[1].Value.Split(';').Select(d => d.Split(':', 2)).Where(p => p.Length == 2)
+            .ToDictionary(p => p[0].Trim(), p => p[1].Trim());
+    }
+
+    private static (double R, double G, double B) Rgb(string hex)
+    {
+        var h = hex.TrimStart('#');
+        return (Convert.ToInt32(h[..2], 16), Convert.ToInt32(h[2..4], 16), Convert.ToInt32(h[4..6], 16));
+    }
+
+    private static string Over((double R, double G, double B) top, double alpha, (double R, double G, double B) under) =>
+        $"#{(int)Math.Round(top.R * alpha + under.R * (1 - alpha)):x2}{(int)Math.Round(top.G * alpha + under.G * (1 - alpha)):x2}{(int)Math.Round(top.B * alpha + under.B * (1 - alpha)):x2}";
+
+    [Fact]
+    public void Hero_text_clears_4_5_to_1_over_the_strongest_wash_in_every_theme()
+    {
+        var cards = File.ReadAllText(Path.Combine(CssDir, "30-cards.css"));
+        var stat = File.ReadAllText(Path.Combine(CssDir, "31-stat.css"));
+        var app = File.ReadAllText(Path.Combine(CssDir, "..", "..", "app.css"));
+        // The strengths of the three washes, read from the CSS itself.
+        var washes = Regex.Matches(cards, @"--k-card-wash-\d:\s*color-mix\(in srgb,\s*var\(--k-(aurora-\d)\)\s*(\d+)%").Select(m => (Token: "--k-" + m.Groups[1].Value, Alpha: int.Parse(m.Groups[2].Value) / 100d)).ToList();
+        Assert.Equal(3, washes.Count);
+        // The gradient stops that paint the number, and the other text colours a hero shows.
+        var gradient = Regex.Match(stat, @"\.k-card--hero \.k-stat__value\s*\{[^}]*?background-image:\s*(linear-gradient\([^;]*\));").Groups[1].Value;
+        // Stops are plain tokens or a colour-mix of two tokens (read here and mixed the same way the browser does, in sRGB).
+        var stopColours = new List<Func<Dictionary<string, string>, string>>();
+        foreach (Match stop in Regex.Matches(gradient, @"color-mix\(in srgb,\s*var\((--k-[a-z0-9-]+)\)\s*(\d+)%,\s*var\((--k-[a-z0-9-]+)\)\)|var\((--k-[a-z0-9-]+)\)"))
+        {
+            var m = stop;
+            stopColours.Add(t => m.Groups[4].Success ? t[m.Groups[4].Value] : Over(Rgb(t[m.Groups[1].Value]), int.Parse(m.Groups[2].Value) / 100d, Rgb(t[m.Groups[3].Value])));
+        }
+        Assert.Equal(2, stopColours.Count);
+        var texts = new List<Func<Dictionary<string, string>, string>>(stopColours);
+        // The change colours a hero uses (its own rules), mixed the same way.
+        var heroDeltas = Regex.Matches(stat, @"\.k-card--hero \.k-stat__delta[^{]*\{\s*color:\s*color-mix\(in srgb,\s*var\((--k-[a-z0-9-]+)\)\s*(\d+)%,\s*var\((--k-[a-z0-9-]+)\)\)");
+        Assert.Equal(2, heroDeltas.Count);
+        foreach (Match delta in heroDeltas)
+        {
+            var d = delta;
+            texts.Add(t => Over(Rgb(t[d.Groups[1].Value]), int.Parse(d.Groups[2].Value) / 100d, Rgb(t[d.Groups[3].Value])));
+        }
+        foreach (var token in new[] { "--k-text", "--k-text-2" })
+        {
+            var tk = token;
+            texts.Add(t => t[tk]);
+        }
+
+        foreach (var id in AllThemes)
+        {
+            var t = ThemeTokens(app, id);
+            // Page-level heroes sit straight on the page; cards sit on the surface. The card is opaque, so the surface is
+            // what is under the wash either way, but both are checked.
+            foreach (var ground in new[] { "--k-surface", "--k-bg" })
+            {
+                // Worst case: all three washes at full strength on top of each other at one spot.
+                var blend = Rgb(t[ground]);
+                foreach (var (token, alpha) in washes)
+                    blend = Rgb(Over(Rgb(t[token]), alpha, blend));
+                var bg = $"#{(int)blend.R:x2}{(int)blend.G:x2}{(int)blend.B:x2}";
+                foreach (var text in texts)
+                {
+                    var colour = text(t);
+                    var ratio = ContrastMath.Ratio(colour, bg);
+                    Assert.True(ratio >= 4.5, $"{id}: {colour} over the hero wash on {ground} ({bg}) is {ratio:0.00}:1, below 4.5:1");
+                }
+            }
+        }
     }
 
     [Fact]

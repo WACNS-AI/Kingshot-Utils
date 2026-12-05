@@ -24,9 +24,11 @@
   }
 
   .k-card--hero {
-    --k-card-wash-1: color-mix(in srgb, var(--k-aurora-1) 38%, transparent);
-    --k-card-wash-2: color-mix(in srgb, var(--k-aurora-2) 28%, transparent);
-    --k-card-wash-3: color-mix(in srgb, var(--k-aurora-3) 24%, transparent);
+    /* Kept faint on purpose: the text on a hero (label, number, change) must stay at 4.5:1 over the strongest wash, in every
+       theme (ContentComponentTests checks this from these numbers). */
+    --k-card-wash-1: color-mix(in srgb, var(--k-aurora-1) 8%, transparent);
+    --k-card-wash-2: color-mix(in srgb, var(--k-aurora-2) 6%, transparent);
+    --k-card-wash-3: color-mix(in srgb, var(--k-aurora-3) 6%, transparent);
     padding: var(--k-space-6);
     overflow: hidden;
     border-radius: calc(var(--k-radius-lg) * 1.4);
