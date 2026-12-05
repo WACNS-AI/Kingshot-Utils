@@ -180,14 +180,12 @@ public class AdminShellTests
         }
     }
 
+    // What an owner downloads is the minified file; BudgetTests holds its bound (the readable admin.css carries the comments and is not served).
     [Fact]
     public void Admin_bundle_within_40_KB()
     {
-        foreach (var file in new[] { "admin.css", "admin.min.css" })
-        {
-            var size = new FileInfo(Path.Combine(CssDir, file)).Length;
-            Assert.True(size <= 40 * 1024, $"{file} is {size} bytes");
-        }
+        var size = new FileInfo(Path.Combine(CssDir, "admin.min.css")).Length;
+        Assert.True(size <= 40 * 1024, $"admin.min.css is {size} bytes");
     }
 
     [Fact]
