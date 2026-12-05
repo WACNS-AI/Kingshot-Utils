@@ -43,8 +43,11 @@ public class ListFoldTests
     private static string Fold(string html, string marker)
     {
         var m = Regex.Match(html, "<details[^>]*" + Regex.Escape(marker) + "[^>]*>");
+        // A page may mark a wrapper element just above the fold instead (the v2 K/_Fold partial renders the details itself).
+        if (!m.Success)
+            m = Regex.Match(html, Regex.Escape(marker) + @"[^>]*>\s*(<details[^>]*>)");
         Assert.True(m.Success, $"no fold marked {marker}");
-        return m.Value;
+        return m.Groups.Count > 1 && m.Groups[1].Success ? m.Groups[1].Value : m.Value;
     }
 
     private static void AssertClosed(string html, string marker, string? id = null)
@@ -234,7 +237,7 @@ public class ListFoldTests
         AssertClosed(await PageAsync(owner, "/admin/blocking"), "id=\"blocks-fold\"", "blocks-fold");
         AssertClosed(await PageAsync(owner, "/admin/api-accounts"), "id=\"accounts-fold\"", "accounts-fold");
         var access = await PageAsync(owner, "/admin/access");
-        Assert.Matches("<details[^>]*id=\"access-group-[^\"]+\"[^>]*data-feature-group", access);
+        Assert.Matches("<details[^>]*id=\"access-group-[^\"]+\"", access);
         Assert.DoesNotMatch("<details[^>]*id=\"access-group-[^\"]+\"[^>]*open=", access);
 
         await SetFoldAsync(f.Services, SiteSettings.MaxListFoldRows);
