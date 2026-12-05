@@ -34,7 +34,7 @@ public class ScoutHubTests
 
         Assert.Equal(HttpStatusCode.OK, status);
         Assert.Contains("action=\"/players/lookup\"", html);
-        Assert.Contains("class=\"sc-switch\"", html);
+        Assert.Contains("class=\"k-tabs\"", html);
         Assert.Contains("aria-current=\"page\"", html);
         Assert.Equal(0, fake.TotalCalls);
     }
@@ -63,7 +63,7 @@ public class ScoutHubTests
 
         var (_, invalid) = await GetAsync(f, "/kingdoms/go?kid=abc");
         Assert.Contains("data-validation=\"KingdomGo\"", invalid);
-        Assert.Contains("class=\"sc-switch\"", invalid);
+        Assert.Contains("class=\"k-tabs\"", invalid);
     }
 
     [Fact]
@@ -111,18 +111,18 @@ public class ScoutHubTests
         using var f = FactoryWith(new FakeMightPulseClient());
 
         var (_, hub) = await GetAsync(f, "/scout");
-        Assert.Contains("href=\"/scout?type=players&compare=1#compare-ids\"", hub);
-        Assert.Contains("href=\"/scout?type=alliances&compare=1#compare\"", hub);
+        Assert.Contains("href=\"/scout?type=players&amp;compare=1#compare-ids\"", hub);
+        Assert.Contains("href=\"/scout?type=alliances&amp;compare=1#compare\"", hub);
 
         var (_, players) = await GetAsync(f, "/scout?type=players&compare=1");
-        Assert.Contains("sc-fold\" open>", players);
+        Assert.Matches("<details id=\"compare-players\" class=\"k-fold\" open=\"open\">", players);
 
         var (_, alliances) = await GetAsync(f, "/scout?type=alliances&compare=1");
-        Assert.Contains("id=\"compare\" open>", alliances);
+        Assert.Matches("<details id=\"compare\" class=\"k-fold\" open=\"open\">", alliances);
 
         var (_, closed) = await GetAsync(f, "/scout?type=alliances");
-        Assert.DoesNotContain("id=\"compare\" open>", closed);
-        Assert.Contains("id=\"compare\">", closed);
+        Assert.DoesNotContain("<details id=\"compare\" class=\"k-fold\" open", closed);
+        Assert.Contains("<details id=\"compare\" class=\"k-fold\">", closed);
     }
 
     [Fact]
@@ -132,15 +132,15 @@ public class ScoutHubTests
 
         var (_, players) = await GetAsync(f, "/players");
         Assert.Contains("action=\"/players/compare\"", players);
-        Assert.Contains("class=\"sc-switch\"", players);
+        Assert.Contains("class=\"k-tabs\"", players);
 
         var (_, alliances) = await GetAsync(f, "/alliances");
         Assert.Contains("action=\"/alliances/compare\"", alliances);
-        Assert.Contains("class=\"sc-switch\"", alliances);
+        Assert.Contains("class=\"k-tabs\"", alliances);
 
         var (_, invalid) = await GetAsync(f, "/players/lookup?id=%25%25");
         Assert.Contains("data-validation=\"GovernorId\"", invalid);
-        Assert.Contains("class=\"sc-switch\"", invalid);
+        Assert.Contains("class=\"k-tabs\"", invalid);
     }
 
     [Fact]

@@ -98,6 +98,9 @@ public class HistoryPagesTests(HistorySite env) : IClassFixture<HistorySite>, IA
         Assert.Contains("role=\"img\"", section);
         Assert.Matches("data-change=\"7\"[^>]*>\\s*<span[^>]*>\\+<data class=\"num\"[^>]*value=\"7000000\"[^>]*>7M</data>", section);
         Assert.Contains("data-change=\"30\"", section);
+        Assert.Contains("data-reveal=\"draw\"", section); // the line is drawn in by the reveal module
+        Assert.Contains("<figure class=\"k-chart\"", section); // inside the chart frame, with its table
+        Assert.Contains("k-chart-data", section);
     }
 
     [Fact]
@@ -213,13 +216,13 @@ public class HistoryPagesTests(HistorySite env) : IClassFixture<HistorySite>, IA
 
         var fold = Regex.Match(closed, "<details[^>]*id=\"history\"[^>]*>").Value;
         Assert.NotEmpty(fold);
-        Assert.DoesNotMatch("\\sopen[\\s>]", fold);
+        Assert.DoesNotMatch("\\sopen[\\s>=]", fold);
         Assert.DoesNotContain("data-history=\"kingdom\"", closed);
         Assert.Contains("href=\"/kingdoms/1241?open=history#history\"", closed);
 
         var opened = (await env.GetAsync("/kingdoms/1241?open=history")).Html;
 
-        Assert.Matches("<details[^>]*id=\"history\"[^>]*\\sopen[\\s>]", opened);
+        Assert.Matches("<details[^>]*id=\"history\"[^>]*\\sopen[\\s>=]", opened);
         Assert.Contains("data-history=\"kingdom\"", opened);
     }
 

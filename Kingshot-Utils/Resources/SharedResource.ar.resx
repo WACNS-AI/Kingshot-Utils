@@ -2009,6 +2009,7 @@
   <data name="History.Change30d" xml:space="preserve"><value>التغيّر خلال 30 يومًا</value></data>
   <data name="History.PowerTrend" xml:space="preserve"><value>القوة عبر الزمن</value></data>
   <data name="History.TrendLabel" xml:space="preserve"><value>{0}: {1} في {2}، و{3} في {4}</value></data>
+  <data name="History.Column.Day" xml:space="preserve"><value>اليوم (UTC)</value></data>
   <data name="History.AllianceMoves" xml:space="preserve"><value>تنقلات بين التحالفات</value></data>
   <data name="History.NameChanges" xml:space="preserve"><value>تغييرات الاسم</value></data>
   <data name="History.RenamedFrom" xml:space="preserve"><value>الاسم السابق</value></data>
@@ -2619,8 +2620,6 @@
   <data name="Scout.Kingdom.YourKingdom" xml:space="preserve"><value>مملكتك</value></data>
   <data name="Scout.Roster.Open" xml:space="preserve"><value>افتح الملف</value></data>
   <data name="Scout.Fold.History" xml:space="preserve"><value>السجل</value></data>
-  <data name="Scout.History.Load" xml:space="preserve"><value>عرض السجل</value></data>
-  <data name="Scout.History.Hint" xml:space="preserve"><value>لا يُحمَّل السجل إلا عند طلبه لتبقى هذه الصفحة خفيفة.</value></data>
   <data name="Scout.Roster.SortLabel" xml:space="preserve"><value>رتّب الأعضاء حسب</value></data>
   <data name="Scout.Roster.Name" xml:space="preserve"><value>الاسم</value></data>
   <data name="Scout.Compare.ShareLabel" xml:space="preserve"><value>حصة القوة المشتركة: {0}% لـ {1}، و{2}% لـ {3}</value></data>
