@@ -1374,8 +1374,10 @@
   <data name="GiftCodes.Empty" xml:space="preserve"><value>لا توجد رموز فعّالة الآن. تظهر الرموز الجديدة هنا فور العثور عليها.</value></data>
   <data name="GiftCodes.ListLabel" xml:space="preserve"><value>رموز الهدايا الفعّالة</value></data>
   <data name="GiftCodes.TapToCopy" xml:space="preserve"><value>نسخ</value></data>
+  <data name="GiftCodes.CopyFailedHint" xml:space="preserve"><value>حدّده ثم انسخه</value></data>
   <data name="GiftCodes.New" xml:space="preserve"><value>جديد</value></data>
   <data name="GiftCodes.Expires" xml:space="preserve"><value>ينتهي</value></data>
+  <data name="GiftCodes.Found" xml:space="preserve"><value>عُثر عليه</value></data>
   <data name="GiftCodes.NoExpiry" xml:space="preserve"><value>لم يُعلن تاريخ انتهاء</value></data>
   <data name="GiftCodes.RedeemHow" xml:space="preserve"><value>داخل اللعبة: الصورة الرمزية ثم الإعدادات ثم رمز الهدية. أو عبر الويب:</value></data>
   <data name="GiftCodes.RedeemLink" xml:space="preserve"><value>صفحة رموز الهدايا الرسمية</value></data>
@@ -2867,6 +2869,8 @@
   <data name="Admin.Settings.ShareCardCacheMbHelp" xml:space="preserve"><value>مقدار مساحة القرص التي يمكن لبطاقات المشاركة المرسومة استخدامها. من 8 إلى 1024.</value></data>
   <data name="Admin.Settings.ShareCardMaxAgeHours" xml:space="preserve"><value>مدة حفظ بطاقات المشاركة (ساعات)</value></data>
   <data name="Admin.Settings.ShareCardMaxAgeHoursHelp" xml:space="preserve"><value>تُرسم بطاقة المشاركة من جديد بعد هذا العدد من الساعات. من 1 إلى 720.</value></data>
+  <data name="Admin.Settings.ShareCardRenderSlots" xml:space="preserve"><value>بطاقات المشاركة المرسومة معًا</value></data>
+  <data name="Admin.Settings.ShareCardRenderSlotsHelp" xml:space="preserve"><value>عدد صور بطاقات المشاركة التي يرسمها الخادم في الوقت نفسه، وينتظر بقية الزوار حتى يتوفر موضع. من 1 إلى 8.</value></data>
   <data name="Admin.Error.EnabledThemesNone" xml:space="preserve"><value>حدّد سمة واحدة على الأقل.</value></data>
   <data name="Admin.Error.DefaultThemeNotEnabled" xml:space="preserve"><value>يجب أن تكون السمة الافتراضية «تلقائي» أو إحدى السمات المحددة.</value></data>
   <data name="Admin.Error.KvkBattleStagesInvalid" xml:space="preserve"><value>استخدم 10 أسماء مراحل على الأكثر، لا يزيد كل اسم عن 40 حرفًا.</value></data>
@@ -2874,6 +2878,7 @@
   <data name="Admin.Error.MoodCacheSecondsRange" xml:space="preserve"><value>يجب أن تكون مدة حفظ سطر الحالة عددًا صحيحًا من الثواني من 10 إلى 3600.</value></data>
   <data name="Admin.Error.ShareCardCacheMbRange" xml:space="preserve"><value>يجب أن يكون حجم ذاكرة بطاقات المشاركة عددًا صحيحًا من الميغابايت من 8 إلى 1024.</value></data>
   <data name="Admin.Error.ShareCardMaxAgeHoursRange" xml:space="preserve"><value>يجب أن تكون مدة حفظ بطاقات المشاركة عددًا صحيحًا من الساعات من 1 إلى 720.</value></data>
+  <data name="Admin.Error.ShareCardRenderSlotsRange" xml:space="preserve"><value>يجب أن يكون عدد مواضع بطاقات المشاركة عددًا صحيحًا من 1 إلى 8.</value></data>
   <data name="Admin.Error.ClaimResultShownMinutesRange" xml:space="preserve"><value>يجب أن تكون دقائق عرض نتيجة الاستلام المنتهي عددًا صحيحًا من 1 إلى 120.</value></data>
   <data name="Kc.Field.Required" xml:space="preserve"><value>مطلوب</value></data>
   <data name="K.Countdown.Days" xml:space="preserve"><value>أيام</value></data>
@@ -2885,6 +2890,9 @@
   <data name="Kc.Loading" xml:space="preserve"><value>جارٍ التحميل…</value></data>
   <data name="K.Loading" xml:space="preserve"><value>جارٍ التحميل…</value></data>
   <data name="K.Notice.More" xml:space="preserve"><value>التفاصيل</value></data>
+  <data name="K.Pass.Kingdom" xml:space="preserve"><value>المملكة {0}</value></data>
+  <data name="K.Pass.Qr" xml:space="preserve"><value>رمز QR يفتح هذه الصفحة</value></data>
+  <data name="K.Pass.Share" xml:space="preserve"><value>مشاركة البطاقة</value></data>
   <data name="K.Phase.Done" xml:space="preserve"><value>منتهية</value></data>
   <data name="K.Phase.Now" xml:space="preserve"><value>الحالية</value></data>
   <data name="K.Phase.Upcoming" xml:space="preserve"><value>القادمة</value></data>

@@ -67,6 +67,7 @@ public sealed class SettingsForm
     public int? MoodCacheSeconds { get; set; }
     public int? ShareCardCacheMb { get; set; }
     public int? ShareCardMaxAgeHours { get; set; }
+    public int? ShareCardRenderSlots { get; set; }
 
     public static SettingsForm From(SiteSettings s) =>
         new()
@@ -120,6 +121,7 @@ public sealed class SettingsForm
             MoodCacheSeconds = s.MoodCacheSeconds,
             ShareCardCacheMb = s.ShareCardCacheMb,
             ShareCardMaxAgeHours = s.ShareCardMaxAgeHours,
+            ShareCardRenderSlots = s.ShareCardRenderSlots,
         };
 }
 

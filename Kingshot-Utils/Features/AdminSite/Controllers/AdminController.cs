@@ -289,6 +289,8 @@ public sealed class AdminController(
             errors.Add("ShareCardCacheMbRange");
         if (form.ShareCardMaxAgeHours is { } shareCardMaxAgeHours && !InRange(shareCardMaxAgeHours, SiteSettings.MinShareCardMaxAgeHours, SiteSettings.MaxShareCardMaxAgeHours))
             errors.Add("ShareCardMaxAgeHoursRange");
+        if (form.ShareCardRenderSlots is { } shareCardRenderSlots && !InRange(shareCardRenderSlots, SiteSettings.MinShareCardRenderSlots, SiteSettings.MaxShareCardRenderSlots))
+            errors.Add("ShareCardRenderSlotsRange");
 
         // The theme boxes are only judged when the page posted them; unknown names are dropped, a form with none ticked is refused.
         var enabledThemes = form.EnabledThemesPosted
@@ -398,6 +400,7 @@ public sealed class AdminController(
                 MoodCacheSeconds = form.MoodCacheSeconds ?? current.MoodCacheSeconds,
                 ShareCardCacheMb = form.ShareCardCacheMb ?? current.ShareCardCacheMb,
                 ShareCardMaxAgeHours = form.ShareCardMaxAgeHours ?? current.ShareCardMaxAgeHours,
+                ShareCardRenderSlots = form.ShareCardRenderSlots ?? current.ShareCardRenderSlots,
                 AdminListPageSize = form.AdminListPageSize ?? current.AdminListPageSize,
                 SummaryCacheSeconds = form.SummaryCacheSeconds ?? current.SummaryCacheSeconds,
                 SummaryTimeoutSeconds = form.SummaryTimeoutSeconds ?? current.SummaryTimeoutSeconds,
