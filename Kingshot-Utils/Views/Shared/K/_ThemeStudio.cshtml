@@ -1,0 +1,30 @@
+@* The theme studio form: one radio per theme the owner has enabled, Auto first, each with a preview tile (a mini card drawn inside
+   its own data-theme). It is a plain form that posts to POST /theme, so it works without a script; k/theme.js only previews the
+   choice on the page at once and posts it with fetch. Model: ThemeStudioVm. *@
+@using Kingshot_Utils.Features.Theming
+@model ThemeStudioVm
+<form class="k-studio" method="post" action="/theme" data-theme-studio>
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="returnUrl" value="@Model.ReturnUrl"/>
+    <fieldset class="k-studio-set">
+        <legend class="k-sr">@L["Studio.Title"]</legend>
+        <div class="k-studio-grid">
+            @foreach (var theme in Model.Themes)
+            {
+                var attr = ThemeIds.ToAttr(theme);
+                <label class="k-studio-opt">
+                    <input class="k-studio-radio" type="radio" name="theme" value="@attr" checked="@(theme == Model.Current)"/>
+                    <span class="k-studio-tile" data-theme="@attr" aria-hidden="true">
+                        <span class="k-studio-card">
+                            <span class="k-studio-line"></span>
+                            <span class="k-studio-line k-studio-line--short"></span>
+                            <span class="k-studio-chip"></span>
+                        </span>
+                    </span>
+                    <span class="k-studio-name">@L["Admin.Settings.Theme." + attr]</span>
+                </label>
+            }
+        </div>
+    </fieldset>
+    <k-button type="submit" kind="filled">@L["Studio.Apply"]</k-button>
+</form>

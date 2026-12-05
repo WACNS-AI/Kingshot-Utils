@@ -1,0 +1,88 @@
+using System.Net;
+using System.Text.RegularExpressions;
+using Kingshot_Utils.Settings;
+using Kingshot_Utils.Tests.Admin;
+using Kingshot_Utils.Tests.Infrastructure;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Kingshot_Utils.Tests.V2;
+
+/// <summary>The theme studio: the sheet every v2 page carries, a form that posts to POST /theme. Read on the owner-only style guide.</summary>
+public class ThemeStudioTests
+{
+    private static async Task<string> PageAsync(SiteFactory f)
+    {
+        var owner = await AdminSession.SignedInAsync(f);
+        var res = await owner.GetAsync("/admin/style");
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        return await res.Content.ReadAsStringAsync();
+    }
+
+    private static string Studio(string html)
+    {
+        var start = html.IndexOf("id=\"studio-sheet\"", StringComparison.Ordinal);
+        Assert.True(start >= 0, "no studio sheet");
+        return html[start..html.IndexOf("</dialog>", start, StringComparison.Ordinal)];
+    }
+
+    private static List<string> Values(string studio) =>
+        Regex.Matches(studio, "<input[^>]*type=\"radio\"[^>]*value=\"([a-z]+)\"").Select(m => m.Groups[1].Value).ToList();
+
+    [Fact]
+    public async Task Only_enabled_themes_listed()
+    {
+        using var f = new SiteFactory();
+        var settings = f.Services.GetRequiredService<ISiteSettingsService>();
+        await settings.SaveAsync((await settings.GetAsync()) with { EnabledThemes = ["night", "jade"] });
+
+        var studio = Studio(await PageAsync(f));
+
+        Assert.Equal(["auto", "night", "jade"], Values(studio));
+        // One preview tile per theme, each a mini card carrying its own data-theme.
+        Assert.Equal(3, Regex.Matches(studio, "class=\"k-studio-tile\" data-theme=\"").Count);
+    }
+
+    [Fact]
+    public async Task Auto_is_first()
+    {
+        using var f = new SiteFactory();
+
+        var values = Values(Studio(await PageAsync(f)));
+
+        Assert.Equal("auto", values[0]);
+        Assert.Equal(["auto", "night", "day", "ember", "jade", "contrast"], values);
+    }
+
+    [Fact]
+    public async Task Works_without_js()
+    {
+        using var f = new SiteFactory();
+        var owner = await AdminSession.SignedInAsync(f);
+        var html = await (await owner.GetAsync("/admin/style")).Content.ReadAsStringAsync();
+        var studio = Studio(html);
+
+        // A plain form: posts to /theme, carries the token and the page to come back to, and has its own submit button.
+        Assert.Matches("<form[^>]*method=\"post\"[^>]*action=\"/theme\"", studio);
+        Assert.Contains("name=\"__RequestVerificationToken\"", studio);
+        Assert.Matches("name=\"returnUrl\" value=\"/admin/style\"", studio);
+        Assert.Matches("<button[^>]*type=\"submit\"", studio);
+        // The current theme is already ticked, so the form is right without a script.
+        Assert.Single(Regex.Matches(studio, "<input[^>]*type=\"radio\"[^>]*checked"));
+
+        var res = await owner.PostFormAsync("/admin/style", "/theme", new() { ["theme"] = "day", ["returnUrl"] = "/admin/style" });
+
+        Assert.Equal(HttpStatusCode.SeeOther, res.StatusCode);
+        Assert.Equal("/admin/style", res.Headers.Location?.OriginalString);
+        Assert.Contains("k_theme=day", string.Join("\n", res.Headers.GetValues("Set-Cookie")));
+    }
+
+    [Fact]
+    public async Task The_footer_entry_opens_the_sheet()
+    {
+        using var f = new SiteFactory();
+
+        var html = await PageAsync(f);
+
+        Assert.Matches("<button[^>]*data-k-sheet=\"studio-sheet\"[^>]*commandfor=\"studio-sheet\"", html);
+    }
+}
