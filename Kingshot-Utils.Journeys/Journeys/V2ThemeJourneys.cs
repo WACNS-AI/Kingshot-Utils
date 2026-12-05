@@ -1,3 +1,5 @@
+using Kingshot_Utils.Features.Theming;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Playwright;
 using static Microsoft.Playwright.Assertions;
 
@@ -30,6 +32,16 @@ public sealed class V2ThemeJourneys(JourneySite site, Browser browser)
         await Expect(sheet).Not.ToBeVisibleAsync();
     }
 
+    /// <summary>
+    /// The seeded account is shared with the other journeys: put its saved theme back on Automatic through the store, in setup and
+    /// again at the end, so a failed run cannot leave later journeys on Jade or Ember. (Before anyone has signed in there is no account.)
+    /// </summary>
+    private async Task ResetSeededThemeAsync()
+    {
+        if (site.Seeded.UserId != 0)
+            await site.Seeded.Factory.Services.GetRequiredService<IUserPreferenceStore>().SetThemeAsync(site.Seeded.UserId, ThemeId.Auto, CancellationToken.None);
+    }
+
     [JourneyTheory]
     [MemberData(nameof(JourneyLayouts.All), MemberType = typeof(JourneyLayouts))]
     public Task A_chosen_theme_stays_after_a_reload_and_after_signing_in_again(int width, string language) =>
@@ -42,7 +54,7 @@ public sealed class V2ThemeJourneys(JourneySite site, Browser browser)
             async journey =>
             {
                 var page = journey.Page;
-                var accountTouched = false;
+                await ResetSeededThemeAsync();
                 try
                 {
                     await journey.GotoAsync("/privacy");
@@ -55,7 +67,6 @@ public sealed class V2ThemeJourneys(JourneySite site, Browser browser)
 
                     // A signed-in visitor picks Jade: the account keeps it, so a fresh browser that signs in again gets it back.
                     await SignInJourney.SignInAsSeededUserAsync(journey);
-                    accountTouched = true;
                     await journey.GotoAsync("/privacy");
                     // The seeded account keeps its choice between runs, so step away from Jade first: picking the theme that is
                     // already ticked changes nothing.
@@ -84,21 +95,7 @@ public sealed class V2ThemeJourneys(JourneySite site, Browser browser)
                 }
                 finally
                 {
-                    // The seeded account is shared with the other journeys: leave it on Automatic, not Jade.
-                    if (accountTouched)
-                    {
-                        try
-                        {
-                            await SignInJourney.SignInAsSeededUserAsync(journey);
-                            await journey.GotoAsync("/privacy");
-                            if (!await page.Locator("#studio-sheet input[value=auto]").IsCheckedAsync())
-                                await PickAsync(journey, "auto");
-                        }
-                        catch (Exception)
-                        {
-                            // Restoring is best effort; the journey's own failure (if any) is the one to report.
-                        }
-                    }
+                    await ResetSeededThemeAsync();
                 }
             }
         );

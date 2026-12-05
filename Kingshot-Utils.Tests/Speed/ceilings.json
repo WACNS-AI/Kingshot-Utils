@@ -172,7 +172,7 @@
     "ms": 250
   },
   "admin/usage": {
-    "queries": 15,
+    "queries": 12,
     "ms": 250
   },
   "admin/users": {

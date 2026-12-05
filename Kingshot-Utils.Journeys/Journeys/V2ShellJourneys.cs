@@ -6,7 +6,7 @@ using static Microsoft.Playwright.Assertions;
 namespace Kingshot_Utils.Journeys.Journeys;
 
 /// <summary>
-/// The v2 page shell, read on the owner-only style guide (the one page that uses it so far): a floating tab bar on a phone, the
+/// The v2 page shell, read on the public privacy page: a floating tab bar on a phone, the
 /// top bar from 1024px, and on a phone the More sheet opens, Escape closes it and the focus goes back to the More tab. Run at the
 /// phone and desktop widths in English and Arabic. Set <c>KS_SHELL_SHOTS</c> to a folder to also keep a screenshot of each layout.
 /// </summary>
@@ -55,7 +55,7 @@ public sealed class V2ShellJourneys(JourneySite site, Browser browser)
                     // The bar floats above the page: clear of the bottom edge, inside both side edges.
                     var box = await tabbar.BoundingBoxAsync();
                     Assert.NotNull(box);
-                    Assert.True(box.Y + box.Height < 844 - 4, "the tab bar floats clear of the bottom edge");
+                    Assert.True(box.Y + box.Height < journey.Height - 4, "the tab bar floats clear of the bottom edge");
                     Assert.True(box.X > 0 && box.X + box.Width < width, "the tab bar floats inside both side edges");
                     Assert.Equal(5, await tabbar.Locator(".k-tab").CountAsync());
 
