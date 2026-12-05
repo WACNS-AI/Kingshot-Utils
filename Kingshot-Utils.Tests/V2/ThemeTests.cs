@@ -122,7 +122,7 @@ public class ThemeTests
     [Theory]
     [InlineData("https://evil.example/x")]
     [InlineData("//evil.example")]
-    [InlineData("/\evil.example")]
+    [InlineData("/\\evil.example")]
     [InlineData("javascript:alert(1)")]
     public async Task Post_theme_rejects_foreign_return_url(string returnUrl)
     {
