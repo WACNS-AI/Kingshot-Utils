@@ -1,0 +1,11 @@
+@using Kingshot_Utils.Features.Events
+@using Kingshot_Utils.Paging
+@* The body of the lineup's bench fold: the members that did not make a team, paged. *@
+@model LineupPageVm
+<ul class="k-lineup__list">
+    @foreach (var m in Model.Bench.Items)
+    {
+        <partial name="~/Features/Events/Views/Signups/_LineupMember.cshtml" model="m" />
+    }
+</ul>
+<partial name="K/_Pager" model='PagerVm.For(Model.Bench, "bench")' />

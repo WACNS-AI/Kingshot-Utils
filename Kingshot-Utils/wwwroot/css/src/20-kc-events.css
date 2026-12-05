@@ -4,38 +4,8 @@
 /* Sign-up hours. */
 .signup-hours { margin: 0; padding: 0; border: 0; }
 
-.kc-ev-counts { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-block: 12px; }
-.kc-ev-left { margin-inline-start: auto; font-family: var(--ks-font-mono); font-variant-numeric: tabular-nums; color: var(--ks-gold-bright); white-space: nowrap; }
-.kc-feed-row.kc-ev-row--plain { cursor: default; }
-.kc-feed-icon--sage { --kc-tone: var(--ks-cat-sage-edge); }
-.kc-ev-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; color: var(--ks-text-mute); font-size: var(--ks-text-xs); }
 .kc-ev-sortbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-block: 8px; }
 .kc-ev-sortbar a { min-block-size: 44px; display: inline-flex; align-items: center; padding-inline: 12px; border: 1px solid var(--ks-line); border-radius: 999px; color: var(--ks-text); text-decoration: none; }
 .kc-ev-sortbar a[aria-current="true"] { border-color: var(--ks-line-gold); color: var(--ks-gold-bright); }
 .kc-ev-sortbar a:focus-visible { outline: 2px solid var(--ks-gold); outline-offset: 2px; }
-.kc-ev-note { border: 1px solid color-mix(in srgb, var(--ks-info) 40%, var(--ks-line)); background: color-mix(in srgb, var(--ks-info) 8%, var(--ks-panel)); }
-[dir="rtl"] .kc-ev-arrow { display: inline-block; transform: scaleX(-1); }
-
-/* A kingdom's events: one fold per category, each a small table (event, starts, ends). The fold is the frame, so the table
-   sits in it without a second box; on a phone each row is a card, so the wrap shows no frame and no inner scroll. */
-.kc-ev-fold {
-  --kc-pad: 14px; /* the padding of .kc-fold-body, which a flush table cancels */
-  --kc-table-max: none;
-}
-
-.kc-ev-fold .kc-table-wrap {
-  border: 0;
-  background: none;
-}
-
-.kc-ev-fold .kc-table thead th {
-  background: var(--ks-panel);
-}
-
-@media (min-width: 640px) {
-  .kc-ev-fold .kc-fold-body > .kc-table-wrap {
-    margin-inline: calc(var(--kc-pad) * -1);
-    border-block-start: 1px solid var(--ks-line);
-  }
-}
 }

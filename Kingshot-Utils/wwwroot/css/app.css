@@ -3844,6 +3844,470 @@
     }
   }
 }
+/* Events hub, a kingdom's events, sign-ups and lineups, and the game calendar component (Views/Shared/Components/GameCalendar).
+   Small on purpose: cards, badges, folds, the table and the countdown do the work; this only lays the pieces out. */
+@layer k-pages {
+  .k-ev,
+  .k-su {
+    display: grid;
+    gap: var(--k-space-4);
+    margin-block-start: var(--k-space-5);
+  }
+
+  .k-ev-back {
+    margin-block: var(--k-space-3) 0;
+  }
+
+  .k-ev-backlink,
+  .k-su-back a {
+    color: var(--k-text-2);
+    text-decoration: none;
+  }
+
+  .k-su-back {
+    margin-block: 0;
+  }
+
+  [dir="rtl"] .k-ev-arrow {
+    display: inline-block;
+    transform: scaleX(-1);
+  }
+
+  .k-ev-note {
+    border-color: color-mix(in srgb, var(--k-info) 40%, var(--k-line));
+  }
+
+  /* Hub tiles */
+  .k-ev-tiles {
+    display: grid;
+    gap: var(--k-space-3);
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  }
+
+  .k-ev-tile {
+    display: flex;
+    align-items: center;
+    gap: var(--k-space-3);
+    min-block-size: var(--k-tap);
+    color: var(--k-text);
+    text-decoration: none;
+    transition: border-color var(--k-dur-fast) var(--k-ease-out), transform var(--k-dur-fast) var(--k-ease-out);
+  }
+
+  .k-ev-tile:hover {
+    border-color: var(--k-line-strong);
+    transform: translateY(-2px);
+  }
+
+  .k-ev-tile:focus-visible {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: 2px;
+  }
+
+  .k-ev-tile__icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    border-radius: var(--k-radius-md);
+    background: color-mix(in srgb, var(--k-accent) 18%, var(--k-surface));
+    color: var(--k-accent);
+  }
+
+  .k-ev-tile__text {
+    display: grid;
+    min-inline-size: 0;
+  }
+
+  .k-ev-tile__title {
+    font-weight: 650;
+  }
+
+  .k-ev-tile__meta {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  /* The fold's title already names the table; its caption stays for screen readers only. */
+  .k-ev .k-table-caption {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .k-ev-go {
+    display: grid;
+    gap: var(--k-space-3);
+    inline-size: min(100%, 24rem);
+  }
+
+  /* Game calendar */
+  .k-cal {
+    display: grid;
+    gap: var(--k-space-4);
+    justify-items: start;
+  }
+
+  .k-cal__title {
+    margin: 0;
+    font-family: var(--k-font-display);
+    font-size: clamp(var(--k-text-2xl), 6vw, var(--k-text-3xl));
+    font-weight: 750;
+    letter-spacing: -0.02em;
+  }
+
+  .k-cal__title--sm {
+    font-size: var(--k-text-xl);
+  }
+
+  .k-cal__counts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--k-space-5);
+    inline-size: 100%;
+  }
+
+  .k-cal__block {
+    display: grid;
+    gap: var(--k-space-2);
+    justify-items: start;
+    min-inline-size: 0;
+  }
+
+  .k-cal__label,
+  .k-su-label {
+    margin: 0;
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+    font-weight: 600;
+  }
+
+  .k-cal__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-2) var(--k-space-3);
+    margin: 0;
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-cal__list,
+  .k-su-list,
+  .k-lineup__list {
+    display: grid;
+    gap: var(--k-space-2);
+    inline-size: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-cal__item,
+  .k-su-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--k-space-3);
+    padding: var(--k-space-3) var(--k-space-4);
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-radius-md);
+    background: color-mix(in srgb, var(--k-text) 3%, transparent);
+  }
+
+  .k-cal__text {
+    display: grid;
+    gap: var(--k-space-1);
+    min-inline-size: 0;
+  }
+
+  .k-cal__name {
+    color: var(--k-text);
+    font-weight: 650;
+  }
+
+  a.k-cal__name {
+    text-decoration: none;
+  }
+
+  a.k-cal__name:hover {
+    text-decoration: underline;
+  }
+
+  /* A countdown beside a row is the same tiles, smaller. */
+  .k-cal__cd .k-cd__tile,
+  .k-su-row__cd .k-cd__tile {
+    flex-basis: 2.75rem;
+    max-inline-size: 3.75rem;
+    padding-block: var(--k-space-2) var(--k-space-1);
+  }
+
+  .k-cal__cd .k-cd__val,
+  .k-su-row__cd .k-cd__val {
+    font-size: var(--k-text-lg);
+  }
+
+  /* Sign-ups */
+  .k-su-section {
+    display: grid;
+    gap: var(--k-space-3);
+  }
+
+  .k-su-heading {
+    margin: 0;
+    font-size: var(--k-text-lg);
+    font-weight: 650;
+  }
+
+  .k-su-help {
+    margin: 0;
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-su-row__link {
+    display: grid;
+    gap: var(--k-space-1);
+    flex: 1 1 14rem;
+    min-inline-size: 0;
+    color: var(--k-text);
+    text-decoration: none;
+  }
+
+  .k-su-row__title {
+    font-weight: 650;
+  }
+
+  .k-su-row__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-2) var(--k-space-3);
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-su-row__link:focus-visible,
+  .k-su-next__link:focus-visible {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: 2px;
+  }
+
+  .k-su-next {
+    display: grid;
+    gap: var(--k-space-3);
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  }
+
+  .k-su-next__link {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--k-tap);
+    color: var(--k-text);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .k-su-facts {
+    display: grid;
+    gap: var(--k-space-3);
+  }
+
+  .k-su-deadline {
+    margin: 0;
+  }
+
+  .k-su-close {
+    display: grid;
+    gap: var(--k-space-2);
+    justify-items: start;
+  }
+
+  .k-su-mine,
+  .k-su-formcard {
+    display: grid;
+    gap: var(--k-space-4);
+  }
+
+  .k-su-form {
+    display: grid;
+    gap: var(--k-space-4);
+  }
+
+  .k-su-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--k-space-3);
+  }
+
+  .k-su-hours {
+    display: grid;
+    gap: var(--k-space-2);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .k-su-hours legend {
+    padding: 0;
+    font-size: var(--k-text-sm);
+    font-weight: 600;
+  }
+
+  .k-hours {
+    display: grid;
+    gap: var(--k-space-2);
+    grid-template-columns: repeat(auto-fill, minmax(3.5rem, 1fr));
+  }
+
+  .k-hour {
+    position: relative;
+    display: block;
+  }
+
+  .k-hour__input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .k-hour__cell {
+    display: grid;
+    place-items: center;
+    min-block-size: var(--k-tap);
+    border: 1px solid var(--k-line-strong);
+    border-radius: var(--k-radius-sm);
+    background: var(--k-surface);
+    color: var(--k-text);
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .k-hour__cell small {
+    color: var(--k-text-2);
+    font-size: var(--k-text-xs);
+    font-weight: 500;
+  }
+
+  .k-hour__input:checked + .k-hour__cell {
+    border-color: var(--k-accent);
+    background: var(--k-accent);
+    color: var(--k-on-accent);
+  }
+
+  .k-hour-local {
+    display: block;
+  }
+
+  .k-hour-local:empty {
+    display: none;
+  }
+
+  .k-hour__input:checked + .k-hour__cell small {
+    color: inherit;
+  }
+
+  .k-hour__input:focus-visible + .k-hour__cell {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: 2px;
+  }
+
+  /* Withdraw: a details the shell script closes on Escape (details.kc-confirm); its summary is a button. */
+  .k-su-confirm {
+    display: grid;
+    gap: var(--k-space-3);
+    justify-items: start;
+  }
+
+  .k-su-confirm > summary {
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .k-su-confirm > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .k-su-confirm__body {
+    display: grid;
+    gap: var(--k-space-3);
+    padding: var(--k-space-4);
+    border: 1px solid var(--k-loss);
+    border-radius: var(--k-radius-md);
+  }
+
+  .k-su-confirm__body p {
+    margin: 0;
+  }
+
+  .k-su-danger {
+    background: var(--k-loss);
+    color: var(--k-on-accent);
+  }
+
+  .k-su-share {
+    display: grid;
+    gap: var(--k-space-3);
+    justify-items: start;
+  }
+
+  .k-su-url {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-2) var(--k-space-3);
+    margin: 0;
+    min-inline-size: 0;
+  }
+
+  .k-su-path {
+    overflow-wrap: anywhere;
+    color: var(--k-text);
+  }
+
+  .k-su-qr {
+    inline-size: 11.25rem;
+    block-size: 11.25rem;
+    border-radius: var(--k-radius-sm);
+    padding: var(--k-space-2);
+    background: white;
+  }
+
+  /* Lineup */
+  .k-lineup {
+    display: grid;
+    gap: var(--k-space-4);
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  }
+
+  .k-lineup__team {
+    display: grid;
+    gap: var(--k-space-3);
+    align-content: start;
+  }
+
+  .k-lineup__member {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--k-space-2);
+    padding-block: var(--k-space-2);
+    border-block-end: 1px solid var(--k-line);
+  }
+
+  .k-lineup__name {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+}
 /* Scout hub and the history component (Views/Shared/Components/History). Small on purpose: cards, rows, folds, the chart frame
    and the table do the work; this only lays the pieces out. */
 @layer k-pages {

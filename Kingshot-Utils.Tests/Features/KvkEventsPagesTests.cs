@@ -316,19 +316,19 @@ public class KvkEventsPagesTests
 
         var (_, html) = await GetAsync(f, "/events/1241");
 
-        var folds = Regex.Matches(html, "<details[^>]*data-category[^>]*>").Select(m => m.Value).ToList();
+        var folds = Regex.Matches(html, "<details id=\"cat-[0-9]+\"[^>]*>").Select(m => m.Value).ToList();
         Assert.Equal(2, folds.Count);
-        Assert.Matches("<details class=\"kc-panel kc-fold kc-ev-fold\" data-category\\s+open>", folds[0]);
+        Assert.Matches("<details id=\"cat-0\" class=\"k-fold\" open=\"open\">", folds[0]);
         Assert.DoesNotMatch("\\sopen[\\s>]", folds[1]);
-        Assert.Contains("kc-fold-head", html);
-        Assert.Contains("kc-fold-body", html);
+        Assert.Contains("k-fold-head", html);
+        Assert.Contains("k-fold-body", html);
         // Each category's events are a sortable table (event, starts, ends) whose rows read as cards on a phone.
-        Assert.Equal(2, Regex.Matches(html, "<table class=\"kc-table\" data-sortable").Count);
+        Assert.Equal(2, Regex.Matches(html, "<table data-sortable class=\"k-table ").Count);
         Assert.Equal(2, Regex.Matches(html, "<tr[^>]*data-event>").Count);
         Assert.Equal(6, Regex.Matches(html, "<th[^>]*data-sort=\"text\"").Count); // three sortable columns in each of the two tables
         foreach (var column in new[] { "Event", "Starts", "Ends" })
             Assert.Contains($"data-label=\"{column}\"", html);
-        Assert.DoesNotContain("class=\"kc-feed\"", html);
+        Assert.DoesNotContain("class=\"kc-table\"", html);
         Assert.Contains("<time data-local=", html);
     }
 

@@ -138,7 +138,7 @@ public class LineupTests
     /// <summary>The governor IDs listed in the bench fold of a published lineup page.</summary>
     private static List<string> BenchIds(string html)
     {
-        var fold = Regex.Match(html, "<details[^>]*data-lineup-bench[^>]*>.*?</details>", RegexOptions.Singleline).Value;
+        var fold = Regex.Match(html, "<div data-lineup-bench>.*?</details>", RegexOptions.Singleline).Value;
         return Regex.Matches(fold, "data-lineup-member=\"([^\"]+)\"").Select(m => m.Groups[1].Value).ToList();
     }
 

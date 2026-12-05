@@ -201,7 +201,7 @@ public class PublicHomePagesTests
         using var f = FactoryWith(Fake());
         var (_, html) = await GetAsync(f, "/events/1241");
 
-        var table = Regex.Match(html, "<table class=\"kc-table\" data-sortable.*?</table>", RegexOptions.Singleline).Value;
+        var table = Regex.Match(html, "<table data-sortable class=\"k-table .*?</table>", RegexOptions.Singleline).Value;
         Assert.NotEmpty(table);
         Assert.Equal(3, Regex.Matches(table, "<th[^>]*data-sort=\"text\"").Count);
         var row = Regex.Match(table, "<tr[^>]*data-event>.*?</tr>", RegexOptions.Singleline).Value;
