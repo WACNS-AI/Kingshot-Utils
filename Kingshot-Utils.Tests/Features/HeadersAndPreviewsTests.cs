@@ -87,7 +87,10 @@ public class HeadersAndPreviewsTests
         var client = Client(f);
 
         var html = await (await client.GetAsync("/players")).Content.ReadAsStringAsync();
-        Assert.Matches("<img class=\"k-brand-mark\" src=\"/img/k/mark-on-dark.svg\\?v=[A-Za-z0-9_-]+\" alt=\"\"", html); // decorative: the name follows
+        // The default theme is Auto, so the crest is a picture: the on-dark mark under a dark device, the plain mark otherwise.
+        // Decorative (alt=""): the site name follows it.
+        Assert.Contains("<source media=\"(prefers-color-scheme: dark)\" srcset=\"/img/k/mark-on-dark.svg\"", html);
+        Assert.Matches("<img class=\"k-brand-mark\" src=\"/img/k/mark.svg\\?v=[A-Za-z0-9_-]+\" alt=\"\"", html);
         Assert.Matches("<link rel=\"icon\" href=\"/img/k/favicon.svg\\?v=[A-Za-z0-9_-]+\" type=\"image/svg\\+xml\"", html);
         Assert.Matches("<link rel=\"apple-touch-icon\" href=\"/img/k/apple-touch-icon.png\\?v=[A-Za-z0-9_-]+\"", html);
         Assert.Contains("<link rel=\"manifest\" href=\"/site.webmanifest\"", html);
@@ -115,10 +118,7 @@ public class HeadersAndPreviewsTests
         using var f = FactoryWith(new FakeMightPulseClient());
 
         var html = await (await Client(f).GetAsync("/players")).Content.ReadAsStringAsync();
-        var local = Regex
-            .Matches(html, "(?:src|href)=\"(/(?:css|js|img/k|fonts|favicon)[^\"]*)\"")
-            .Select(m => m.Groups[1].Value)
-            .ToList();
+        var local = Regex.Matches(html, "(?:src|href)=\"(/(?:css|js|img/k|fonts|favicon)[^\"]*)\"").Select(m => m.Groups[1].Value).ToList();
 
         Assert.NotEmpty(local);
         Assert.All(local, url => Assert.Matches("\\?v=[A-Za-z0-9_-]+$", url));
@@ -131,8 +131,10 @@ public class HeadersAndPreviewsTests
         using var client = Client(f);
         var html = await client.GetStringAsync("/players");
         var css = await client.GetStringAsync("/css/app.min.css");
-        var preloads = Regex.Matches(html, "<link rel=\"preload\" href=\"(/fonts/[^\"]+)\"")
-            .Select(match => match.Groups[1].Value).ToList();
+        var preloads = Regex
+            .Matches(html, "<link rel=\"preload\" href=\"(/fonts/[^\"]+)\"")
+            .Select(match => match.Groups[1].Value)
+            .ToList();
 
         Assert.NotEmpty(preloads);
         Assert.All(preloads, url => Assert.Contains(".." + url, css));

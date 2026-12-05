@@ -204,6 +204,10 @@ public class SearchTests
         var html = await (await f.CreateClient().GetAsync("/players/search?q=Compacto")).Content.ReadAsStringAsync();
 
         Assert.Contains("1.23B", html);
-        Assert.Contains("<span class=\"k-row__trailing k-num\" dir=\"ltr\">1.23B</span>", html); // the v2 row shows the compact figure, left to right
+        // The v2 row shows the compact figure, left to right, after a screen-reader-only "Power" label.
+        Assert.Matches(
+            "<span class=\"k-row__trailing k-num\" dir=\"ltr\"><span class=\"k-sr\" dir=\"auto\">[^<]+</span>1.23B</span>",
+            html
+        );
     }
 }
