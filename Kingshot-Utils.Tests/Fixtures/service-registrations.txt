@@ -74,6 +74,8 @@ Kingshot_Utils.Features.AdminSite.JobControl
     Scoped Kingshot_Utils.Features.AdminSite.JobControl
 Kingshot_Utils.Features.Advisor.AdvisorAccountStore
     Singleton Kingshot_Utils.Features.Advisor.AdvisorAccountStore
+Kingshot_Utils.Features.AllianceAccents.AllianceAccentStore
+    Singleton Kingshot_Utils.Features.AllianceAccents.AllianceAccentStore
 Kingshot_Utils.Features.Alliances.AllianceService
     Scoped Kingshot_Utils.Features.Alliances.AllianceService
 Kingshot_Utils.Features.BearHunt.BearHuntService
