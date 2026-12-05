@@ -80,9 +80,25 @@
             </div>
         </div>
         <div class="k-account-stats">
-            <partial name="K/_Stat" model='new KStatVm(L["Kc7.Account.Summary.Player"].Value, Model.Player?.GovernorId ?? notSet, null, 0, null)' />
+            @{
+                var playerStat = new KStatVm(L["Kc7.Account.Summary.Player"].Value, Model.Player?.GovernorId ?? notSet, null, 0, null);
+            }
+            @if (Model.Player is { } statPlayer)
+            {
+                <a class="k-account-stat k-account-stat-link" href="/players/@statPlayer.GovernorId"><partial name="K/_Stat" model="playerStat" /></a>
+            }
+            else
+            {
+                <partial name="K/_Stat" model="playerStat" />
+            }
             <partial name="K/_Stat" model='new KStatVm(L["Kc7.Account.Summary.Home"].Value, homeValue, null, 0, null)' />
-            <partial name="K/_Stat" model='new KStatVm(L["Kc7.Account.Summary.Plan"].Value, Model.Plan.Name, null, 0, null)' />
+            <div class="k-account-stat">
+                <partial name="K/_Stat" model='new KStatVm(L["Kc7.Account.Summary.Plan"].Value, Model.Plan.Name, null, 0, null)' />
+                @if (planEnds is { } summaryEnds)
+                {
+                    <p class="k-account-help" dir="ltr">@summaryEnds.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)</p>
+                }
+            </div>
         </div>
     </k-card>
 
@@ -107,7 +123,11 @@
             <div class="k-account-held" data-account-player-held="@heldId">
                 @if (Model.ClaimsOpen)
                 {
-                    <partial name="K/_Notice" model='new KNoticeVm("info", L["Account.Player.Contact"].Value + " " + Model.ContactGovernorId, null)' />
+                    @* The notice carries a number in its own left-to-right span, so it is the notice's markup rather than its plain-text model. *@
+                    <div class="k-notice k-notice--info" role="status">
+                        <span class="k-notice__dot" aria-hidden="true"></span>
+                        <p class="k-notice__text">@L["Account.Player.Contact"] <span dir="ltr" class="k-num">@Model.ContactGovernorId</span></p>
+                    </div>
                     <k-button kind="glass" size="sm" href="/account/claim?id=@heldId" data-account-claim-link>@L["Account.Player.ClaimIt"]</k-button>
                 }
                 else

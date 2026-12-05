@@ -1,59 +1,5 @@
-/* Account pages: sign-in, email in use, claim and the account page itself. The confirm ("are you sure") is a component; the rest is
-   page layout. Cards, buttons, chips, fields, stats, folds and notices come from the shared components. */
-@layer k-components {
-  .k-confirm {
-    position: relative;
-    display: inline-block;
-    max-inline-size: 100%;
-  }
-
-  .k-confirm > summary {
-    list-style: none;
-  }
-
-  .k-confirm > summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .k-confirm[open] > summary {
-    margin-block-end: var(--k-space-2);
-  }
-
-  .k-confirm-body {
-    display: grid;
-    gap: var(--k-space-3);
-    max-inline-size: 24rem;
-    padding: var(--k-space-4);
-    border: 1px solid var(--k-line-strong);
-    border-radius: var(--k-radius-md);
-    background: var(--k-surface);
-  }
-
-  .k-confirm--danger > .k-confirm-body {
-    border-color: color-mix(in srgb, var(--k-loss) 50%, var(--k-line));
-    background: color-mix(in srgb, var(--k-loss) 10%, var(--k-surface));
-  }
-
-  .k-confirm-question {
-    margin: 0;
-    color: var(--k-text);
-  }
-
-  .k-confirm-body > form {
-    margin: 0;
-  }
-
-  /* A button that does something that cannot be undone: the same glass button with a warning edge and text. */
-  .k-btn.k-danger {
-    border-color: color-mix(in srgb, var(--k-loss) 55%, var(--k-line-strong));
-    color: color-mix(in srgb, var(--k-loss) 70%, var(--k-text));
-  }
-
-  .k-btn.k-danger:hover {
-    border-color: var(--k-loss);
-  }
-}
-
+/* Account pages: sign-in, email in use, claim and the account page itself. The confirm lives in 24-confirm.css; this is page
+   layout. Cards, buttons, chips, fields, stats, folds and notices come from the shared components. */
 @layer k-pages {
   .k-account-stack,
   .k-auth {
@@ -74,6 +20,29 @@
     display: flex;
     align-items: center;
     gap: var(--k-space-4);
+  }
+
+  .k-account-stat {
+    display: grid;
+    gap: var(--k-space-1);
+    align-content: start;
+    min-inline-size: 0;
+  }
+
+  a.k-account-stat-link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  a.k-account-stat-link:hover .k-stat__value {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  a.k-account-stat-link:focus-visible {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: 4px;
+    border-radius: var(--k-radius-sm);
   }
 
   .k-account-contact {

@@ -58,7 +58,9 @@ public sealed class KConfirmTagHelper : TagHelper
 
         output.TagName = "details";
         output.TagMode = TagMode.StartTagAndEndTag;
-        output.Attributes.SetAttribute("class", danger ? "k-confirm k-confirm--danger" : "k-confirm");
+        output.AddClass("k-confirm", System.Text.Encodings.Web.HtmlEncoder.Default);
+        if (danger)
+            output.AddClass("k-confirm--danger", System.Text.Encodings.Web.HtmlEncoder.Default);
         if (Open)
             output.Attributes.SetAttribute("open", "open");
         output.Content.SetHtmlContent(summary);
