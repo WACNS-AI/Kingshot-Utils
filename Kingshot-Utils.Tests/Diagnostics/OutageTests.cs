@@ -98,6 +98,23 @@ public class OutageTests
     }
 
     [Fact]
+    public async Task A_signed_in_visitor_still_gets_the_branded_error_page_when_the_database_goes_down()
+    {
+        var clock = new FakeTimeProvider(DateTimeOffset.UtcNow);
+        var outage = new Outage();
+        using var f = TestSignInStartupFilter.UseTestSignIn(Site(outage, clock));
+        var session = await UserSession.SignedInAsync(
+            f,
+            Kingshot_Utils.Tests.Accounts.SignInFlowTests.Id("Google", "outage-user", name: "Outage")
+        );
+        TakeDatabaseDown(outage, clock);
+
+        var res = await session.GetAsync("/");
+
+        await AssertBrandedErrorPageAsync(res);
+    }
+
+    [Fact]
     public async Task Database_down_does_not_block_healthz()
     {
         var clock = new FakeTimeProvider(DateTimeOffset.UtcNow);

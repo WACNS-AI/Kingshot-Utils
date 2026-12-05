@@ -115,6 +115,19 @@ public class StatusPagesTests
     }
 
     [Fact]
+    public async Task The_404_page_links_home_and_to_players_with_plain_paths()
+    {
+        using var f = new SiteFactory();
+        var (_, html) = await GetAsync(f.CreateClient(), "/no/such/page/here");
+        var actions = html[html.IndexOf("k-status__actions", StringComparison.Ordinal)..];
+        actions = actions[..actions.IndexOf("</div>", StringComparison.Ordinal)];
+
+        Assert.Contains("href=\"/\"", actions);
+        Assert.Contains("href=\"/players\"", actions);
+        Assert.DoesNotContain("~", actions);
+    }
+
+    [Fact]
     public async Task Missing_static_file_stays_a_bare_404()
     {
         using var f = new SiteFactory();

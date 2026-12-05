@@ -2,14 +2,13 @@
     Layout = "_AppLayout"; // reached from any route, so it never relies on a folder's _ViewStart
     ViewData["Title"] = L["Status.NotFound.Title"].Value;
     ViewData[PageWidth.Key] = PageWidth.Reading;
-    Func<object?, IHtmlContent> actions =
-        @<text>
-            <k-button href="~/">@L["Status.NotFound.Home"]</k-button>
-            <k-button kind="glass" href="~/players">@L["Kc7.Status.NotFound.Players"]</k-button>
-        </text>;
 }
 
 <section class="k-status" data-status-page="404">
     <p class="k-status__code" aria-hidden="true">404</p>
-    <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Status.NotFound.Title"].Value, L["Status.NotFound.Body"].Value, null, actions(null))' />
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Status.NotFound.Title"].Value, L["Status.NotFound.Body"].Value)' />
+    <div class="k-status__actions">
+        <k-button href="~/">@L["Status.NotFound.Home"]</k-button>
+        <k-button kind="glass" href="~/players">@L["Kc7.Status.NotFound.Players"]</k-button>
+    </div>
 </section>
