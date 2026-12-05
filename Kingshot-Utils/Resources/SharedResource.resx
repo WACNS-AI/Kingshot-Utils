@@ -2870,9 +2870,9 @@
   <data name="Admin.Settings.KvkBattleStages" xml:space="preserve"><value>KvK stage names that mean battle</value></data>
   <data name="Admin.Settings.KvkBattleStagesHelp" xml:space="preserve"><value>Comma-separated stage names (letter case does not matter) that turn the site mood to battle, for example the stage the data reports once the fighting starts. Empty means the mood never turns to battle.</value></data>
   <data name="Admin.Settings.GiftMoodHours" xml:space="preserve"><value>Fresh gift code window (hours)</value></data>
-  <data name="Admin.Settings.GiftMoodHoursHelp" xml:space="preserve"><value>A gift code counts as fresh on the home mood line for this many hours. 1 to 168.</value></data>
-  <data name="Admin.Settings.MoodCacheSeconds" xml:space="preserve"><value>Keep the mood line for (seconds)</value></data>
-  <data name="Admin.Settings.MoodCacheSecondsHelp" xml:space="preserve"><value>The home mood line is reused for this long before it is worked out again. 10 to 3600.</value></data>
+  <data name="Admin.Settings.GiftMoodHoursHelp" xml:space="preserve"><value>A gift code turns the background glow to the gift mood for this many hours after it is published. 1 to 168.</value></data>
+  <data name="Admin.Settings.MoodCacheSeconds" xml:space="preserve"><value>Keep the mood for (seconds)</value></data>
+  <data name="Admin.Settings.MoodCacheSecondsHelp" xml:space="preserve"><value>The site mood (the tint of the background glow) is reused for this long before it is worked out again. 10 to 3600.</value></data>
   <data name="Admin.Settings.ShareCardCacheMb" xml:space="preserve"><value>Share card cache size (MB)</value></data>
   <data name="Admin.Settings.ShareCardCacheMbHelp" xml:space="preserve"><value>How much disk the rendered share cards may use. 8 to 1024.</value></data>
   <data name="Admin.Settings.ShareCardMaxAgeHours" xml:space="preserve"><value>Keep share cards for (hours)</value></data>
@@ -2883,7 +2883,7 @@
   <data name="Admin.Error.DefaultThemeNotEnabled" xml:space="preserve"><value>The default theme must be Automatic or one of the ticked themes.</value></data>
   <data name="Admin.Error.KvkBattleStagesInvalid" xml:space="preserve"><value>Use at most 10 stage names of up to 40 characters each.</value></data>
   <data name="Admin.Error.GiftMoodHoursRange" xml:space="preserve"><value>The fresh gift code window must be a whole number of hours from 1 to 168.</value></data>
-  <data name="Admin.Error.MoodCacheSecondsRange" xml:space="preserve"><value>The mood line cache time must be a whole number of seconds from 10 to 3600.</value></data>
+  <data name="Admin.Error.MoodCacheSecondsRange" xml:space="preserve"><value>The mood cache time must be a whole number of seconds from 10 to 3600.</value></data>
   <data name="Admin.Error.ShareCardCacheMbRange" xml:space="preserve"><value>The share card cache size must be a whole number of megabytes from 8 to 1024.</value></data>
   <data name="Admin.Error.ShareCardMaxAgeHoursRange" xml:space="preserve"><value>The share card keep time must be a whole number of hours from 1 to 720.</value></data>
   <data name="Admin.Error.ShareCardRenderSlotsRange" xml:space="preserve"><value>The share card slots must be a whole number from 1 to 8.</value></data>
