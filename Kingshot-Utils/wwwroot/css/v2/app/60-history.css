@@ -65,6 +65,21 @@
     margin: 0;
   }
 
+  /* A narrow phone: the remove button drops under the row instead of crushing the name. */
+  @media (max-width: 30rem) {
+    .k-watch-item {
+      flex-wrap: wrap;
+    }
+
+    .k-watch-item > .k-row {
+      flex-basis: 100%;
+    }
+
+    .k-watch-remove {
+      margin-inline-start: auto;
+    }
+  }
+
   .k-quiet-row {
     display: grid;
     gap: var(--k-space-1);

@@ -176,7 +176,7 @@ public class WatchlistTests(WatchlistSite site) : IClassFixture<WatchlistSite>, 
         var html = (await Env.GetAsync("/watchlist")).Html;
 
         Assert.Contains("&#x2B;500K", html);
-        Assert.Matches("OnlyToday</span>\\s*<span class=\"k-row__meta\" dir=\"auto\">—<", html);
+        Assert.Matches("OnlyToday</span>\\s*<span class=\"k-row__meta\" dir=\"auto\">[^<]*Not available<", html);
     }
 
     [Fact]

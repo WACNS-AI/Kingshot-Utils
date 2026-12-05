@@ -2749,7 +2749,6 @@
   <data name="GiftCodes.Me.Progress" xml:space="preserve"><value>تمت المطالبة بـ {0} من {1} رمزًا</value></data>
   <data name="Watchlist.Hero.Summary" xml:space="preserve"><value>تتم متابعة {0} تحالفًا و{1} لاعبًا</value></data>
   <data name="Watchlist.Rank" xml:space="preserve"><value>القوة {0}</value></data>
-  <data name="Quiet.Fold.Load" xml:space="preserve"><value>عرض هؤلاء الأعضاء ({0})</value></data>
   <data name="Admin.GiftCodes.Set.ShowPast" xml:space="preserve"><value>عرض الرموز السابقة في الصفحة العامة</value></data>
   <data name="Admin.GiftCodes.Set.ShowPastHelp" xml:space="preserve"><value>يضيف قسمًا مطويًا بعنوان «الرموز السابقة» أسفل القائمة.</value></data>
 <!-- end kc batch 6 -->

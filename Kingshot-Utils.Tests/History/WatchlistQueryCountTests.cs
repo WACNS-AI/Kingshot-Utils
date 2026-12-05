@@ -116,10 +116,10 @@ public sealed class WatchlistQueryCountTests : IDisposable
         }
 
         // The 7-day change and the latest power as the page prints them.
-        Assert.Equal("P Player1 +1.2M Power 2.3M", players[1]);
-        Assert.Equal("P Player9 +2.8M Power 4.7M", players[9]);
-        Assert.Equal("A [AL1] Alliance1 #1241 · +15K Power 25K", alliances[1]);
-        Assert.Equal("A [AL9] Alliance9 #1241 · +135K Power 225K", alliances[9]);
+        Assert.Equal("P Player1 Power 2.3M · +1.2M", players[1]);
+        Assert.Equal("P Player9 Power 4.7M · +2.8M", players[9]);
+        Assert.Equal("A [AL1] Alliance1 #1241 · Power 25K · +15K", alliances[1]);
+        Assert.Equal("A [AL9] Alliance9 #1241 · Power 225K · +135K", alliances[9]);
 
         Assert.Equal(few, many);
         Assert.True(many <= 12, $"the watchlist ran {many} SQL commands for 10 players and 10 alliances");

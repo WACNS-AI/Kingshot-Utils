@@ -73,7 +73,6 @@ else if (!Model.HasRoster)
         continue; // nothing to fold: the no-members line above covers an empty alliance
     }
     Func<object?, IHtmlContent> rows = @<text>
-        <p class="k-hist-help">@L[def.HelpKey, days]</p>
         @if (g.Page is { IsEmpty: false } page)
         {
             <div class="k-hist-list">
@@ -109,6 +108,7 @@ else if (!Model.HasRoster)
         }
     </text>;
     <div data-quiet-group="@def.Id">
+        <p class="k-hist-help">@L[def.HelpKey, days]</p>
         <partial name="K/_Fold" model='new KFoldVm("quiet-" + def.Id, L[def.TitleKey].Value, g.Page is not null, rows(null), g.Total.ToString("N0", inv), def.Id)' />
     </div>
 }

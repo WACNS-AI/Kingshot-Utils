@@ -78,7 +78,7 @@ public class Batch6AccessibilityTests(HistorySite env) : IClassFixture<HistorySi
         await SeedQuietAsync();
         var owner = await AdminSession.SignedInAsync(env.Site);
         var quietHtml = await Html(owner, "/history/quiet?a=1241/NAM");
-        Assert.Matches("data-quiet-group=\"quiet\"[^>]*>\\s*<details[^>]*\\sopen", quietHtml); // the Quiet fold is open with no JavaScript
+        Assert.Matches("data-quiet-group=\"quiet\"[^>]*>\\s*<p[^>]*>[^<]*</p>\\s*<details[^>]*\\sopen", quietHtml); // the Quiet fold is open with no JavaScript
         Assert.Contains("Still", quietHtml);
         Assert.DoesNotMatch("data-quiet-group=\"signals\"[^>]*\\sopen", quietHtml); // the other folds stay closed
     }
