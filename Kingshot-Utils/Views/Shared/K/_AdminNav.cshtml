@@ -1,0 +1,26 @@
+@* The owner menu of the v2 shell: every area as a fold, the pages of the current area open. One nav lives in the sidebar (wide
+   screens) and the same markup in the phone's menu sheet, so a page and its links are never reached only by one of them.
+   Model: (current section id or null, whether this is the sheet copy). A null or unknown id marks nothing and opens every area. *@
+@using Kingshot_Utils.Admin
+@model (string? Section, bool Sheet)
+@{
+    var current = Model.Section is null ? null : AdminNavigation.Categories.FirstOrDefault(c => c.Sections.Any(s => s.Id == Model.Section));
+}
+<nav class="k-adm-nav@(Model.Sheet ? " k-adm-nav--sheet" : "")" aria-label="@(Model.Sheet ? L["Admin.Menu.Open"] : L["Admin.Tabs"])">
+    @foreach (var c in AdminNavigation.Categories)
+    {
+        var here = c == current;
+        <details class="k-adm-cat" data-admin-cat="@c.Id" open="@(here || current is null)">
+            <summary class="k-adm-cat-head">
+                <span class="k-adm-cat-name">@L[c.LabelKey]</span>
+                <svg class="k-adm-cat-chevron" aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
+            </summary>
+            <ul class="k-adm-pages">
+                @foreach (var s in c.Sections)
+                {
+                    <li><a class="k-adm-link" href="@Url.Content("~" + s.Href)" data-admin-nav="@s.Id" aria-current="@(s.Id == Model.Section ? "page" : null)">@L[s.LabelKey]</a></li>
+                }
+            </ul>
+        </details>
+    }
+</nav>

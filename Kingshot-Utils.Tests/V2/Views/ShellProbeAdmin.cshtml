@@ -1,0 +1,19 @@
+@using Kingshot_Utils.Admin
+@using Kingshot_Utils.Features.AdminSite
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Probe";
+    if (Context.Request.Query.ContainsKey("done"))
+    {
+        ViewData[AdminShellKeys.Done] = ("probe-saved", "Admin.Done.saved");
+    }
+    if (Context.Request.Query.ContainsKey("status"))
+    {
+        ViewData[AdminHeadStatus.ViewDataKey] = new AdminHeadStatus("All good", "ok");
+    }
+    if (Context.Request.Query["section"].ToString() is { Length: > 0 } section)
+    {
+        ViewData[AdminShellKeys.Section] = section;
+    }
+}
+<h1>Probe page</h1>

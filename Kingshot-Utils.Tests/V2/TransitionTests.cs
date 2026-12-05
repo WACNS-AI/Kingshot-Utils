@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using System.Diagnostics;
 using System.Net;
 using System.Text.Json;
@@ -101,9 +102,9 @@ public class TransitionTests
     [Fact]
     public async Task The_shell_loads_the_script_as_a_module_without_inline_script()
     {
-        using var f = new SiteFactory();
+        using var f = new SiteFactory().ConfigureTestServices(s => s.AddShellProbes());
         var owner = await AdminSession.SignedInAsync(f);
-        var res = await owner.GetAsync("/admin/style");
+        var res = await owner.GetAsync("/__test/k/app-shell");
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
         var html = await res.Content.ReadAsStringAsync();
         Assert.Matches(@"<script type=""module"" src=""/js/k/transitions\.js\?v=", html);

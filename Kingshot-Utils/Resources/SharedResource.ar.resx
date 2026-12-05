@@ -73,6 +73,7 @@
   <data name="Admin.Tab.Status" xml:space="preserve"><value>الحالة</value></data>
   <data name="Admin.Tab.Password" xml:space="preserve"><value>كلمة المرور</value></data>
   <data name="Admin.SignOut" xml:space="preserve"><value>تسجيل الخروج</value></data>
+  <data name="Admin.BackToSite" xml:space="preserve"><value>العودة إلى الموقع</value></data>
   <data name="Admin.Done.saved" xml:space="preserve"><value>تم حفظ الإعدادات.</value></data>
   <data name="Admin.Done.cache" xml:space="preserve"><value>تم مسح ذاكرة التخزين المؤقت. ستقرأ الصفحات النسخ المخزّنة من جديد.</value></data>
   <data name="Admin.Done.cached-on" xml:space="preserve"><value>وضع البيانات المحفوظة فقط مفعّل. يعرض الموقع الآن البيانات المخزّنة دون أي طلبات مباشرة.</value></data>
@@ -2458,6 +2459,10 @@
   <data name="Pager.Older" xml:space="preserve"><value>سجلات أقدم</value></data>
   <data name="Pager.GoTo" xml:space="preserve"><value>الصفحة {0}</value></data>
   <data name="Sheet.Close" xml:space="preserve"><value>إغلاق</value></data>
+  <data name="Studio.Title" xml:space="preserve"><value>المظهر</value></data>
+  <data name="Studio.Open" xml:space="preserve"><value>المظهر</value></data>
+  <data name="Studio.SaveFailed" xml:space="preserve"><value>تعذّر حفظ المظهر. حاول مرة أخرى أو استخدم زر تطبيق.</value></data>
+  <data name="Studio.Apply" xml:space="preserve"><value>تطبيق</value></data>
   <data name="Chart.ViewData" xml:space="preserve"><value>عرض كجدول</value></data>
   <data name="Fold.Load" xml:space="preserve"><value>عرض القائمة</value></data>
   <data name="Fold.LoadHint" xml:space="preserve"><value>هذه القائمة طويلة، لذا تبقى مغلقة حتى تطلب عرضها.</value></data>

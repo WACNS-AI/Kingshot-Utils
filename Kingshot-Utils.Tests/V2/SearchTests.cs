@@ -230,9 +230,9 @@ public class SearchTests
     [Fact]
     public async Task Shell_hosts_the_spotlight_in_its_three_slots()
     {
-        using var f = new SiteFactory();
+        using var f = new SiteFactory().ConfigureTestServices(s => s.AddShellProbes());
         var owner = await AdminSession.SignedInAsync(f);
-        var html = await (await owner.GetAsync("/admin/style")).Content.ReadAsStringAsync();
+        var html = await (await owner.GetAsync("/__test/k/app-shell")).Content.ReadAsStringAsync();
 
         Assert.Single(Regex.Matches(html, "<dialog class=\"k-spot\" id=\"k-spotlight\""));
         Assert.Equal(2, Regex.Matches(html, "data-k-spotlight-open").Count); // top bar and tab bar

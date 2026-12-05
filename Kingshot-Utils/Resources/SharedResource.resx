@@ -73,6 +73,7 @@
   <data name="Admin.Tab.Status" xml:space="preserve"><value>Status</value></data>
   <data name="Admin.Tab.Password" xml:space="preserve"><value>Password</value></data>
   <data name="Admin.SignOut" xml:space="preserve"><value>Sign out</value></data>
+  <data name="Admin.BackToSite" xml:space="preserve"><value>Back to the site</value></data>
   <data name="Admin.Done.saved" xml:space="preserve"><value>Settings saved.</value></data>
   <data name="Admin.Done.cache" xml:space="preserve"><value>Memory cache cleared. Pages read the stored copies again.</value></data>
   <data name="Admin.Done.cached-on" xml:space="preserve"><value>Cached-only mode is on. The site now serves saved data and makes no live calls.</value></data>
@@ -2458,6 +2459,10 @@
   <data name="Pager.Older" xml:space="preserve"><value>Older rows</value></data>
   <data name="Pager.GoTo" xml:space="preserve"><value>Page {0}</value></data>
   <data name="Sheet.Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Studio.Title" xml:space="preserve"><value>Appearance</value></data>
+  <data name="Studio.Open" xml:space="preserve"><value>Appearance</value></data>
+  <data name="Studio.SaveFailed" xml:space="preserve"><value>The theme could not be saved. Try again, or use Apply.</value></data>
+  <data name="Studio.Apply" xml:space="preserve"><value>Apply</value></data>
   <data name="Chart.ViewData" xml:space="preserve"><value>View as table</value></data>
   <data name="Fold.Load" xml:space="preserve"><value>Show the list</value></data>
   <data name="Fold.LoadHint" xml:space="preserve"><value>This list is long, so it stays closed until you ask for it.</value></data>
