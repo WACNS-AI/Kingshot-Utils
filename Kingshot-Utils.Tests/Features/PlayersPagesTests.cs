@@ -95,7 +95,7 @@ public class PlayersPagesTests
         Assert.Contains("This is being fetched for the first time", html);
         // What core.js shows once its automatic reloads stop: the stalled sentence and a hidden Reload button.
         Assert.Contains("data-stalled-text=\"This is taking longer than usual. Reload the page to check again.\"", html);
-        Assert.Matches("<button type=\"button\"[^>]*data-reload hidden>Reload</button>", html);
+        Assert.Matches("<button[^>]*data-reload[^>]*hidden[^>]*>[ \t\r\n]*Reload[ \t\r\n]*</button>", html);
         Assert.DoesNotContain("data-problem=\"NotFound\"", html);
     }
 
@@ -128,12 +128,16 @@ public class PlayersPagesTests
         Assert.Contains("Long Fei", html);
         Assert.Contains("Immortal&#x27;s Flask", html);
         Assert.Contains(
-            Kingshot_Utils.Features.Images.ImageStore.PathPrefix + Kingshot_Utils.Features.Images.ImageStore.Hash("https://api.mightpulse.com/assets/icons/hero_headpic_50024.png"),
+            Kingshot_Utils.Features.Images.ImageStore.PathPrefix
+                + Kingshot_Utils.Features.Images.ImageStore.Hash("https://api.mightpulse.com/assets/icons/hero_headpic_50024.png"),
             html
         );
         Assert.DoesNotContain("mightpulse", html, StringComparison.OrdinalIgnoreCase); // no image address, credit or link
         Assert.Contains("data-stat=\"vip\"", html);
-        Assert.Matches("data-stat=\"vip\"[^>]*>\\s*<dt[^>]*>[^<]*</dt>\\s*<dd[^>]*>\\s*<span class=\"na\">Not available</span>", html);
+        Assert.Matches(
+            "data-stat=\"vip\"[^>]*>\\s*<div class=\"k-stat\">\\s*<p class=\"k-stat__label\">[^<]*</p>\\s*<p class=\"k-stat__value k-num\"><span dir=\"ltr\">Not available</span>",
+            html
+        );
         Assert.Contains("Hidden by the player", html);
         Assert.Contains("1,032,701,402", html); // exact value stays available beside the compact one
         Assert.DoesNotContain("<meta name=\"retry-after\"", html);

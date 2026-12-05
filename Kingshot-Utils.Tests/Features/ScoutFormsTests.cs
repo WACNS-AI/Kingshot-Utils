@@ -160,7 +160,7 @@ public class ScoutFormsTests(SeededSiteFixture fixture) : IClassFixture<SeededSi
         var player = await PageAsync("/players/lookup?id=%2312");
         Assert.Contains("data-validation=\"GovernorId\"", player);
         Assert.Contains("aria-invalid=\"true\"", player);
-        Assert.Contains("class=\"kc-field-error\"", player);
+        Assert.Contains("class=\"k-field-error\"", player);
         Assert.Equal("#12", RenderedForm.One(player, "/players/lookup").ValueOf("id"));
 
         var kingdom = await PageAsync("/kingdoms/go?kid=abc");
@@ -239,7 +239,7 @@ public class ScoutFormsTests(SeededSiteFixture fixture) : IClassFixture<SeededSi
             Assert.DoesNotContain(empty, html);
 
         // Phones draw each row as a card: a body cell with no data-label would show a value with no name.
-        foreach (Match table in Regex.Matches(html, "<table class=\"kc-table[^>]*>.*?</table>", RegexOptions.Singleline))
+        foreach (Match table in Regex.Matches(html, "<table class=\"k?c?-?table[^>]*>.*?</table>", RegexOptions.Singleline))
         {
             var body = Regex.Match(table.Value, "<tbody.*?</tbody>", RegexOptions.Singleline).Value;
             foreach (Match cell in Regex.Matches(body, "<td\\b([^>]*)>"))

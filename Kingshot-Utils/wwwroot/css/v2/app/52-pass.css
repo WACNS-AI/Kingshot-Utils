@@ -66,6 +66,11 @@
     }
   }
 
+  .k-pass__avatar {
+    display: inline-flex;
+    flex: none;
+  }
+
   .k-pass__top {
     display: flex;
     align-items: center;

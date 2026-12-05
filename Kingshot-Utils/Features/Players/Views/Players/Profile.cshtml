@@ -2,6 +2,7 @@
 @using Kingshot_Utils.Features.Access
 @using Kingshot_Utils.Features.Players
 @using Kingshot_Utils.Features.Scout
+@using Kingshot_Utils.Features.ShareCards
 @using Kingshot_Utils.MightPulse
 @model PlayerProfilePageVm
 @{
@@ -19,235 +20,217 @@
 
 @if (p is null)
 {
-    Func<object?, IHtmlContent> idTitle = @<span dir="ltr" class="num">@governorTitle</span>;
-    <partial name="Kc/_PageHeader" model='new PageHeaderVm(governorTitle) { TitleContent = idTitle(null) }' />
-    <partial name="_ApiProblem" model="data.Status" view-data="@FetchingViewData.For(ViewData, data.FetchingKey)" />
+    Func<object?, IHtmlContent> idTitle = @<span dir="ltr" class="k-num">@governorTitle</span>;
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(governorTitle, null, null, null, null, idTitle(null))' />
+    <partial name="K/_ApiProblem" model="data.Status" view-data="@FetchingViewData.For(ViewData, data.FetchingKey)" />
     @if (data.Status == MightPulseStatus.NotFound)
     {
-        <section class="kc-panel sc-narrow" aria-labelledby="lookup-title">
-            <h2 id="lookup-title" class="kc-panel-title">@L["Players.TryAnother"]</h2>
+        <k-card class="k-players-search" aria-labelledby="lookup-title">
+            <h2 id="lookup-title" class="k-players-title">@L["Players.TryAnother"]</h2>
             <partial name="_LookupForm" model="new LookupFormVm()" />
-        </section>
+        </k-card>
     }
     return;
 }
 
 @{
+    var inv = CultureInfo.InvariantCulture;
     LinkPreview.Set(ViewData, [
         p.Power is { } previewPower ? L["Preview.Power", Html.CompactPlain(previewPower)].Value : null,
-        p.Kid is { } previewKid ? L["Players.KingdomLink", previewKid.ToString(CultureInfo.InvariantCulture)].Value : null,
+        p.Kid is { } previewKid ? L["Players.KingdomLink", previewKid.ToString(inv)].Value : null,
         p.Alliance is { } previewAlliance ? $"[{previewAlliance.Tag}]" : null,
-    ], p.AvatarUrl);
+    ], ShareCardUrls.Player(p.GovernorId));
 
     var heroCount = p.Heroes.Count.ToString(CultureInfo.CurrentCulture);
     var gearCount = p.GovGear is { Hidden: false } gear ? gear.Items.Count.ToString(CultureInfo.CurrentCulture) : null;
     var gearShown = Model.HeroesGate is null;
+    var name = p.NickName ?? governorTitle;
+    var na = L["NotAvailable"].Value;
+    string Count(long? n) => n is { } v ? Html.CompactPlain(v) : na;
+    string? Exact(long? n) => n is { } v ? NumberHtmlExtensions.Exact(v) : null;
+    var copyId = await Html.PartialAsync("K/_CopyButton", p.GovernorId);
 }
 
-<section class="kc-hero kc-rise" aria-labelledby="profile-title">
-    <span class="kc-sheen" aria-hidden="true"></span>
-    @{
-        Func<object?, IHtmlContent> picture = @<partial name="_ProfileImage" model="@((p.AvatarUrl!, "profile-avatar", Model.FullImageAllowed))" />;
-        Func<object?, IHtmlContent> name = @<text>@Html.GameName(p.NickName ?? governorTitle)</text>;
-        Func<object?, IHtmlContent> facts =
-            @<text>
-            <p class="sc-who">
-                <span>@L["Players.Id"] <span class="num" dir="ltr">@p.GovernorId</span><partial name="_CopyButton" model="@p.GovernorId.ToString()" /></span>
+@{
+    Func<object?, IHtmlContent> facts =
+        @<text>
+            <span class="k-player-facts">
+                <span>@L["Players.Id"] <span class="k-num" dir="ltr">@p.GovernorId</span>@copyId</span>
                 @if (p.Kid is { } kid)
                 {
-                    <a class="kc-chip" href="/kingdoms/@kid.ToString(CultureInfo.InvariantCulture)">@L["Players.KingdomLink", kid.ToString(CultureInfo.InvariantCulture)]</a>
+                    <a class="k-chip" href="/kingdoms/@kid.ToString(inv)">@L["Players.KingdomLink", kid.ToString(inv)]</a>
                 }
                 @if (p.Alliance is { } a && p.Kid is { } akid)
                 {
-                    <a class="kc-chip" href="/alliances/@akid.ToString(CultureInfo.InvariantCulture)/@Uri.EscapeDataString(a.Tag)"><bdi dir="auto">[@a.Tag]</bdi> @Html.GameName(a.Name)</a>
+                    <a class="k-chip" href="/alliances/@akid.ToString(inv)/@Uri.EscapeDataString(a.Tag)"><bdi dir="auto">[@a.Tag]</bdi> @Html.GameName(a.Name)</a>
                     @if (!string.IsNullOrEmpty(a.RankLabel))
                     {
-                        <span class="kc-chip kc-chip--mute" dir="ltr">@a.RankLabel</span>
+                        <span class="k-chip" dir="ltr">@a.RankLabel</span>
                     }
                 }
                 else if (p.Alliance is { } plain)
                 {
                     @* Without a kingdom there is no alliance page to link to: show the tag as text. *@
-                    <span class="kc-chip">
+                    <span class="k-chip">
                         <bdi dir="auto">[@plain.Tag]</bdi> @Html.GameName(plain.Name)
                         @if (!string.IsNullOrEmpty(plain.RankLabel))
                         {
-                            <span class="kc-chip kc-chip--mute" dir="ltr">@plain.RankLabel</span>
+                            <span class="k-chip" dir="ltr">@plain.RankLabel</span>
                         }
                     </span>
                 }
                 else
                 {
-                    <span class="kc-small">@L["Players.NoAlliance"]</span>
+                    <span class="k-players-sub">@L["Players.NoAlliance"]</span>
                 }
-            </p>
-            </text>;
-        Func<object?, IHtmlContent> watch =
-            @<text>
-                @if (long.TryParse(p.GovernorId, NumberStyles.None, CultureInfo.InvariantCulture, out var watchGid))
-                {
-                    @await Component.InvokeAsync("WatchButton", new { kind = Kingshot_Utils.Features.History.WatchKind.Player, governorId = watchGid, uid = p.Uid })
-                }
-            </text>;
-    }
-    <partial name="Kc/_PageHeader" model='new PageHeaderVm(p.NickName ?? governorTitle) { TitleId = "profile-title", TitleContent = name(null), Media = p.AvatarUrl is null ? null : picture(null), Below = facts(null), Actions = watch(null), Status = data.DataStatus }' />
+            </span>
+        </text>;
+    Func<object?, IHtmlContent> watch =
+        @<text>
+            @if (long.TryParse(p.GovernorId, NumberStyles.None, inv, out var watchGid))
+            {
+                @await Component.InvokeAsync("WatchButton", new { kind = Kingshot_Utils.Features.History.WatchKind.Player, governorId = watchGid, uid = p.Uid })
+            }
+        </text>;
+}
+<partial name="K/_PageHeader" model='new KPageHeaderVm(name, null, null, watch(null), "profile-title", facts(null))' />
+<partial name="K/_DataStatus" model="data.DataStatus" />
 
-    <dl class="kc-stats sc-stats" aria-label="@L["Players.Stats"]">
-        <div class="kc-stat sc-stat--lead" data-stat="power">
-            <dt class="kc-stat-label">@L["Players.Power"]</dt>
-            <dd class="kc-stat-value">@Html.CompactNumber(p.Power)</dd>
-        </div>
-        <div class="kc-stat sc-stat--lead" data-stat="kills">
-            <dt class="kc-stat-label">@L["Players.Kills"]</dt>
-            <dd class="kc-stat-value">@Html.CompactNumber(p.Kills)</dd>
-        </div>
-        <div class="kc-stat sc-stat--lead" data-stat="town-center">
-            <dt class="kc-stat-label">@L["Players.TownCenter"]</dt>
-            <dd class="kc-stat-value">@Html.Number(p.TownCenterLevel)</dd>
-        </div>
-        <div class="kc-stat" data-stat="vip">
-            <dt class="kc-stat-label">@L["Players.Vip"]</dt>
-            <dd class="kc-stat-value">@Html.Number(p.Vip)</dd>
+<section class="k-player-hero" aria-labelledby="profile-title">
+    <div class="k-player-pass">
+        <partial name="K/_Pass" model='new KPassVm("player", name, p.Alliance is { } passAlliance ? "[" + passAlliance.Tag + "]" : null, p.Kid is { } passKid ? (int)passKid : null, p.AvatarUrl, L["Players.Power"].Value, Count(p.Power), "/players/" + Uri.EscapeDataString(p.GovernorId), "player-" + p.GovernorId)' />
+        @if (p.AvatarUrl is { } fullImage && Model.FullImageAllowed)
+        {
+            <k-button kind="plain" size="sm" href="@fullImage" target="_blank" rel="noopener noreferrer" data-full-image>@L["Image.ViewFull"]</k-button>
+        }
+    </div>
+
+    <k-card kind="glass" class="k-player-stats">
+        <div class="k-player-stat-grid" role="group" aria-label="@L["Players.Stats"]" data-reveal="count">
+            <div data-stat="power" title="@Exact(p.Power)"><partial name="K/_Stat" model='new KStatVm(L["Players.Power"].Value, Count(p.Power), null, 0, null)' /></div>
+            <div data-stat="kills" title="@Exact(p.Kills)"><partial name="K/_Stat" model='new KStatVm(L["Players.Kills"].Value, Count(p.Kills), null, 0, null)' /></div>
+            <div data-stat="town-center"><partial name="K/_Stat" model='new KStatVm(L["Players.TownCenter"].Value, p.TownCenterLevel is { } tc ? tc.ToString(inv) : na, null, 0, null)' /></div>
+            <div data-stat="vip"><partial name="K/_Stat" model='new KStatVm(L["Players.Vip"].Value, p.Vip is { } vip ? vip.ToString(inv) : na, null, 0, null)' /></div>
         </div>
         @if (Model.LocationGate is not FeatureGate.Hidden)
         {
-            <div class="kc-stat sc-stat--wide" data-stat="coordinates" data-gated="@(Model.LocationGate is null ? "false" : "true")">
-                <dt class="kc-stat-label">@L["Players.Coordinates"]</dt>
-                <dd class="kc-stat-value sc-stat-free">
+            <div class="k-stat k-player-coords" data-stat="coordinates" data-gated="@(Model.LocationGate is null ? "false" : "true")">
+                <p class="k-stat__label">@L["Players.Coordinates"]</p>
+                <div class="k-player-coords__value">
                     @if (Model.LocationGate is { } locationGate)
                     {
                         <partial name="_FeatureGate" model="locationGate" />
                     }
                     else if (p.X is { } x && p.Y is { } y)
                     {
-                        <span class="num" dir="ltr">X @x.ToString(CultureInfo.InvariantCulture) · Y @y.ToString(CultureInfo.InvariantCulture)</span>
-                        <partial name="_CopyButton" model="@($"X:{x.ToString(CultureInfo.InvariantCulture)} Y:{y.ToString(CultureInfo.InvariantCulture)}")" />
+                        <span class="k-num" dir="ltr">X @x.ToString(inv) · Y @y.ToString(inv)</span>
+                        <partial name="K/_CopyButton" model="@($"X:{x.ToString(inv)} Y:{y.ToString(inv)}")" />
                     }
                     else
                     {
                         @Html.NotAvailable()
                     }
-                </dd>
+                </div>
             </div>
         }
-    </dl>
+    </k-card>
 </section>
 
-<div class="sc-profile-body">
-    <div class="sc-profile-side">
+<div class="k-player-body">
+    <div class="k-player-side">
         <section aria-labelledby="ranks-title">
-            <h2 id="ranks-title" class="kc-section-title">@L["Players.Ranks"]</h2>
+            <h2 id="ranks-title" class="k-players-title">@L["Players.Ranks"]</h2>
             @if (p.Ranks.Count > 0)
             {
-                <div class="kc-table-wrap sc-table-wrap sc-flat">
-                    <table class="kc-table">
-                        <thead>
+                <k-table caption="@L["Players.Ranks"].Value">
+                    <thead>
+                    <tr>
+                        <th>@L["Players.Board"]</th>
+                        <th class="k-num">@L["Players.Value"]</th>
+                        <th class="k-num">@L["Players.Rank"]</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var r in p.Ranks)
+                    {
                         <tr>
-                            <th scope="col">@L["Players.Board"]</th>
-                            <th scope="col" class="kc-num">@L["Players.Value"]</th>
-                            <th scope="col" class="kc-num">@L["Players.Rank"]</th>
+                            <th>@(r.BoardSlug is { } slug ? L[$"Board.{slug}"].Value : r.ApiName ?? na)</th>
+                            <td class="k-num">
+                                @if (!string.IsNullOrWhiteSpace(r.ValueLabel))
+                                {
+                                    <span class="k-num" dir="ltr" title="@Exact(r.Value)">@r.ValueLabel</span>
+                                }
+                                else
+                                {
+                                    @Html.CompactNumber(r.Value)
+                                }
+                            </td>
+                            <td class="k-num@(r.KingdomRank is >= 1 and <= 3 ? " k-rank--top" : "")">@Html.Rank(r.KingdomRank)</td>
                         </tr>
-                        </thead>
-                        <tbody>
-                        @foreach (var r in p.Ranks)
-                        {
-                            <tr>
-                                <th scope="row">@(r.BoardSlug is { } slug ? L[$"Board.{slug}"].Value : r.ApiName ?? L["NotAvailable"].Value)</th>
-                                <td class="kc-num" data-label="@L["Players.Value"]">
-                                    @if (!string.IsNullOrWhiteSpace(r.ValueLabel))
-                                    {
-                                        <span class="num" dir="ltr" title="@(r.Value is { } v ? NumberHtmlExtensions.Exact(v) : null)">@r.ValueLabel</span>
-                                    }
-                                    else
-                                    {
-                                        @Html.CompactNumber(r.Value)
-                                    }
-                                </td>
-                                <td class="kc-num sc-rank@(r.KingdomRank is >= 1 and <= 3 ? " sc-rank--top" : "")" data-label="@L["Players.Rank"]">@Html.Rank(r.KingdomRank)</td>
-                            </tr>
-                        }
-                        </tbody>
-                    </table>
-                </div>
+                    }
+                    </tbody>
+                </k-table>
             }
             else
             {
-                <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["Players.NoRanks"].Value) { Icon = EmptyIcon.List }' />
+                <partial name="K/_Empty" model='new KEmptyVm(L["Players.NoRanks"].Value, null, null, null)' />
             }
         </section>
 
         @if (gearShown)
         {
-            <details class="kc-panel kc-fold sc-section-fold" data-section="govgear">
-                <summary class="kc-fold-head">
-                    <span class="kc-fold-title" id="govgear-title">@L["Scout.Profile.GearFold"]</span>
-                    @if (gearCount is not null)
-                    {
-                        <span class="kc-chip kc-fold-count num" dir="ltr">@gearCount</span>
-                    }
-                    <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
-                </summary>
-                <div class="kc-fold-body">
+            Func<object?, IHtmlContent> gearBody =
+                @<text>
                     @if (p.GovGear is null)
                     {
-                        <p class="kc-small">@Html.NotAvailable()</p>
+                        <p class="k-players-sub">@Html.NotAvailable()</p>
                     }
                     else if (p.GovGear.Hidden)
                     {
-                        <p class="kc-small" data-govgear="hidden">@L["Players.GovGearHidden"]</p>
+                        <p class="k-players-sub" data-govgear="hidden">@L["Players.GovGearHidden"]</p>
                     }
                     else if (p.GovGear.Items.Count == 0)
                     {
-                        <p class="kc-small">@L["Players.GovGearEmpty"]</p>
+                        <p class="k-players-sub">@L["Players.GovGearEmpty"]</p>
                     }
                     else
                     {
-                        <div class="kc-table-wrap sc-table-wrap sc-flat">
-                            <table class="kc-table">
-                                <thead>
+                        <k-table caption="@L["Scout.Profile.GearFold"].Value">
+                            <thead>
+                            <tr>
+                                <th>@L["Players.GearSlot"]</th>
+                                <th>@L["Players.GearItem"]</th>
+                                <th class="k-num">@L["Players.Enhancement"]</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            @foreach (var item in p.GovGear.Items)
+                            {
                                 <tr>
-                                    <th scope="col">@L["Players.GearSlot"]</th>
-                                    <th scope="col">@L["Players.GearItem"]</th>
-                                    <th scope="col" class="kc-num">@L["Players.Enhancement"]</th>
+                                    <th dir="auto">@(item.Slot ?? na)</th>
+                                    <td dir="auto">@(item.Name ?? na)</td>
+                                    <td class="k-num">@Html.Number(item.Level)</td>
                                 </tr>
-                                </thead>
-                                <tbody>
-                                @foreach (var item in p.GovGear.Items)
-                                {
-                                    <tr>
-                                        <th scope="row" dir="auto">@(item.Slot ?? L["NotAvailable"].Value)</th>
-                                        <td dir="auto" data-label="@L["Players.GearItem"]">@(item.Name ?? L["NotAvailable"].Value)</td>
-                                        <td class="kc-num" data-label="@L["Players.Enhancement"]">@Html.Number(item.Level)</td>
-                                    </tr>
-                                }
-                                </tbody>
-                            </table>
-                        </div>
+                            }
+                            </tbody>
+                        </k-table>
                     }
-                </div>
-            </details>
+                </text>;
+            <partial name="K/_Fold" model='new KFoldVm("govgear", L["Scout.Profile.GearFold"].Value, false, gearBody(null), gearCount)' />
         }
     </div>
 
     @if (Model.HeroesGate is not FeatureGate.Hidden)
     {
-        <details class="kc-panel kc-fold sc-section-fold sc-heroes" data-section="heroes">
-            <summary class="kc-fold-head">
-                <span class="kc-fold-title" id="heroes-title">@L["Scout.Profile.HeroesFold"]</span>
-                @if (Model.HeroesGate is null)
-                {
-                    <span class="kc-chip kc-fold-count num" dir="ltr">@heroCount</span>
-                }
-                <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
-            </summary>
-            <div class="kc-fold-body">
+        Func<object?, IHtmlContent> heroesBody =
+            @<text>
                 @if (Model.HeroesGate is { } heroesGate)
                 {
                     <partial name="_FeatureGate" model="heroesGate" />
                 }
                 else if (p.Heroes.Count > 0)
                 {
-                    <ul class="sc-hero-list">
+                    <ul class="k-hero-list">
                         @foreach (var hero in p.Heroes)
                         {
                             <li>
@@ -258,14 +241,16 @@
                 }
                 else
                 {
-                    <p class="kc-small">@L["Players.NoHeroes"]</p>
+                    <p class="k-players-sub">@L["Players.NoHeroes"]</p>
                 }
-            </div>
-        </details>
+            </text>;
+        <div class="k-player-heroes">
+            <partial name="K/_Fold" model='new KFoldVm("heroes", L["Scout.Profile.HeroesFold"].Value, false, heroesBody(null), Model.HeroesGate is null ? heroCount : null)' />
+        </div>
     }
 </div>
 
-@if (long.TryParse(p.GovernorId, NumberStyles.None, CultureInfo.InvariantCulture, out var historyGid))
+@if (long.TryParse(p.GovernorId, NumberStyles.None, inv, out var historyGid))
 {
     <partial name="~/Features/Scout/Views/Scout/_HistoryFold.cshtml" model='new HistoryFoldVm(Model.OpenHistory, "player", GovernorId: historyGid, Uid: p.Uid)' />
 }
