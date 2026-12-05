@@ -29,6 +29,8 @@
                             <p class="k-code__meta">
                                 <span class="k-badge" data-giftcode-ended>@L["GiftCodes.Past.Ended"]</span>
                                 <partial name="_CodeExpiry" model="c.ExpiresUtc" />
+                    <partial name="_CodeFound" model="c.FoundUtc" />
+                                <partial name="_CodeFound" model="c.FoundUtc" />
                             </p>
                         </li>
                     }
@@ -40,6 +42,7 @@
 }
 
 <partial name="K/_PageHeader" model='new KPageHeaderVm(L["GiftCodes.Title"].Value, Model.Intro is null ? L["GiftCodes.Lede"].Value : null)' />
+<partial name="K/_DataStatus" model="Model.Freshness" />
 <div class="k-gifts">
 
 @if (Model.Intro is not null)
@@ -60,9 +63,13 @@
         }
         else
         {
-            <partial name="K/_Stat" model='new KStatVm(L["GiftCodes.Hero.Soonest"].Value!, L["GiftCodes.Hero.NoneExpire"].Value!, null, 0, null)' />
+            <partial name="K/_Stat" model='new KStatVm(L["GiftCodes.Hero.Soonest"].Value!, "—", null, 0, null)' />
         }
     </div>
+    @if (Model.Summary.SoonestExpiryUtc is null)
+    {
+        <p class="k-gifts__note" data-giftcodes-none-expire>@L["GiftCodes.Hero.NoneExpire"]</p>
+    }
 </k-card>
 
 @if (Model.Codes.Total == 0)
@@ -84,6 +91,7 @@ else
                         <span class="k-badge k-badge--win" data-giftcode-new>@L["GiftCodes.New"]</span>
                     }
                     <partial name="_CodeExpiry" model="c.ExpiresUtc" />
+                    <partial name="_CodeFound" model="c.FoundUtc" />
                 </p>
             </li>
         }

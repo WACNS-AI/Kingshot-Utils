@@ -59,6 +59,7 @@ public class V2SettingsTests
 
         Assert.Equal("auto", s.DefaultTheme);
         Assert.Equal(AllThemes, s.EnabledThemes);
+        Assert.Empty(s.KvkBattleStages);
         Assert.Equal(24, s.GiftMoodHours);
         Assert.Equal(60, s.MoodCacheSeconds);
         Assert.Equal(64, s.ShareCardCacheMb);
@@ -135,6 +136,27 @@ public class V2SettingsTests
         Assert.Equal("ember", s.DefaultTheme);
         Assert.Equal(["night", "ember", "jade"], s.EnabledThemes);
         Assert.Equal((48, 90, 100, 12), (s.GiftMoodHours, s.MoodCacheSeconds, s.ShareCardCacheMb, s.ShareCardMaxAgeHours));
+    }
+
+    [Fact]
+    public async Task Battle_stage_names_are_trimmed_lower_cased_and_kept_without_repeats_and_cleared_by_an_empty_field()
+    {
+        using var f = Factory();
+        var owner = await AdminSession.SignedInAsync(f);
+
+        var res = await owner.PostFormPairsAsync(
+            "/admin/settings",
+            "/admin/settings",
+            Form(AllThemes, overrides: new Dictionary<string, string> { ["KvkBattleStages"] = " Showdown , war,SHOWDOWN,, " })
+        );
+        Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
+        Assert.Equal(["showdown", "war"], (await Settings(f)).KvkBattleStages);
+
+        // A form without the field leaves them; an empty field clears them.
+        await owner.PostFormPairsAsync("/admin/settings", "/admin/settings", Form(AllThemes));
+        Assert.Equal(["showdown", "war"], (await Settings(f)).KvkBattleStages);
+        await owner.PostFormPairsAsync("/admin/settings", "/admin/settings", Form(AllThemes, overrides: new Dictionary<string, string> { ["KvkBattleStages"] = "" }));
+        Assert.Empty((await Settings(f)).KvkBattleStages);
     }
 
     [Fact]

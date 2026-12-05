@@ -110,8 +110,9 @@
     font-variant-numeric: tabular-nums;
     font-weight: 600;
     letter-spacing: 0.02em;
-    white-space: nowrap;
-    font-size: clamp(0.45rem, calc((100cqi - 3rem) / (var(--k-len, 12) * 0.64)), 1.375rem);
+    /* Down to 11px the code shrinks to stay on one line; a 40-character code that still does not fit then breaks instead of shrinking past reading size. */
+    overflow-wrap: anywhere;
+    font-size: clamp(0.6875rem, calc((100cqi - 3rem) / (var(--k-len, 12) * 0.64)), 1.375rem);
   }
 
   .k-code__hint {
@@ -198,7 +199,8 @@
     margin: 0;
   }
 
-  .k-code__expiry {
+  .k-code__expiry,
+  .k-code__found {
     display: inline-flex;
     flex-wrap: wrap;
     align-items: baseline;

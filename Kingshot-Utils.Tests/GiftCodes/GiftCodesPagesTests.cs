@@ -58,6 +58,20 @@ public class GiftCodesPagesTests
     }
 
     [Fact]
+    public async Task Each_code_says_when_it_was_found_and_the_page_says_how_fresh_it_is()
+    {
+        using var env = new GiftCodeEnv();
+        await env.Codes.AddByOwnerAsync("FOUND01", null);
+        env.Clock.Advance(TimeSpan.FromHours(3));
+
+        var html = await GetHtml(env, "/gift-codes");
+
+        Assert.Matches(@"k-code__found""[^>]*>\s*<span[^>]*>Found</span>\s*<time[^>]*data-local=""both""", html);
+        Assert.Contains("k-data-status__age", html);
+        Assert.Contains("Updated 3 hours ago", html);
+    }
+
+    [Fact]
     public async Task Missing_expiry_shows_dash()
     {
         using var env = new GiftCodeEnv();
@@ -198,7 +212,8 @@ public class GiftCodesPagesTests
 
         var html = await GetHtml(env, "/gift-codes");
 
-        Assert.Matches("k-stat__value[^>]*><span dir=\"ltr\">No expiry announced</span>", html);
+        Assert.Matches("k-stat__value[^>]*><span dir=\"ltr\">—</span>", html);
+        Assert.Contains("data-giftcodes-none-expire>No expiry announced", html);
         Assert.DoesNotContain("data-countdown", html);
     }
 

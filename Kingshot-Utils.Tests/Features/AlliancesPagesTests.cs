@@ -181,13 +181,13 @@ public class AlliancesPagesTests
 
         var fold = Regex.Match(closed, "<details[^>]*id=\"history\"[^>]*>").Value;
         Assert.NotEmpty(fold);
-        Assert.DoesNotMatch("\\sopen[\\s>]", fold);
+        Assert.DoesNotMatch("\\sopen[\\s>=]", fold);
         Assert.DoesNotContain("data-history=\"alliance\"", closed);
         Assert.Contains("href=\"/alliances/1241/NAM?open=history#history\"", closed);
 
         var (_, opened) = await GetAsync(f, "/alliances/1241/NAM?open=history");
 
-        Assert.Matches("<details[^>]*id=\"history\"[^>]*\\sopen[\\s>]", opened);
+        Assert.Matches("<details[^>]*id=\"history\"[^>]*\\sopen[\\s>=]", opened);
         Assert.Contains("data-history=\"alliance\"", opened);
     }
 

@@ -1,31 +1,27 @@
 @model ErrorViewModel
 @{
+    Layout = "_AppLayout"; // the error page is reached from any route, so it never relies on a folder's _ViewStart
     ViewData["Title"] = L["Error.Title"].Value;
     ViewData[PageWidth.Key] = PageWidth.Reading;
-    Func<object?, IHtmlContent> code =
-        @<text>
-            <p class="kc7-status-code" aria-hidden="true">@Context.Response.StatusCode</p>
-            <p class="kc-small">@L["Kc7.Status.Code", Context.Response.StatusCode]</p>
-        </text>;
 }
 
-<div class="kc7-status kc-hero" data-status-page="error">
-    <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Error.Title"].Value) { Above = code(null), Lede = L["Error.Body"].Value }' />
+<section class="k-status" data-status-page="error">
+    <p class="k-status__code" aria-hidden="true">@Context.Response.StatusCode</p>
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Error.Title"].Value, L["Error.Body"].Value)' />
+    <div class="k-status__actions">
+        <k-button href="~/">@L["Error.Home"]</k-button>
+        @if (Model.RetryPath is { } retry)
+        {
+            <k-button kind="glass" data-error-retry href="@retry">@L["Error.Retry"]</k-button>
+        }
+    </div>
 
     @if (Model.ShowRequestId)
     {
-        <p class="kc-small">
-            @L["Error.RequestId"]
-            <code class="kc-code" dir="ltr">@Model.RequestId</code>
-            <partial name="_CopyButton" model="Model.RequestId" />
+        <p class="k-status__ref">
+            <span>@L["Error.RequestId"]</span>
+            <code dir="ltr">@Model.RequestId</code>
+            <k-button kind="glass" size="sm" data-copy="@Model.RequestId">@L["Copy.Label", Model.RequestId!]</k-button>
         </p>
     }
-
-    <p class="kc7-status-actions">
-        <a kc-button="primary" href="/">@L["Error.Home"]</a>
-        @if (Model.RetryPath is { } retry)
-        {
-            <a kc-button="secondary" data-error-retry href="@retry">@L["Error.Retry"]</a>
-        }
-    </p>
-</div>
+</section>
