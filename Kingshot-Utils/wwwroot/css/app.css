@@ -1626,6 +1626,61 @@
     filter: drop-shadow(0 0 0.75rem var(--k-accent));
   }
 }
+/* Confirm: an "are you sure" without script, a details whose summary is a glass button (k-btn, so it keeps the 44px target and the
+   focus ring). The danger variant asks on a warning tint; k-danger gives a button a warning edge and text. */
+@layer k-components {
+  .k-confirm {
+    position: relative;
+    display: inline-block;
+    max-inline-size: 100%;
+  }
+
+  .k-confirm > summary {
+    list-style: none;
+  }
+
+  .k-confirm > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .k-confirm[open] > summary {
+    margin-block-end: var(--k-space-2);
+  }
+
+  .k-confirm-body {
+    display: grid;
+    gap: var(--k-space-3);
+    max-inline-size: 24rem;
+    padding: var(--k-space-4);
+    border: 1px solid var(--k-line-strong);
+    border-radius: var(--k-radius-md);
+    background: var(--k-surface);
+  }
+
+  .k-confirm--danger > .k-confirm-body {
+    border-color: color-mix(in srgb, var(--k-loss) 50%, var(--k-line));
+    background: color-mix(in srgb, var(--k-loss) 10%, var(--k-surface));
+  }
+
+  .k-confirm-question {
+    margin: 0;
+    color: var(--k-text);
+  }
+
+  .k-confirm-body > form {
+    margin: 0;
+  }
+
+  /* A button that does something that cannot be undone: the same glass button with a warning edge and text. */
+  .k-btn.k-danger {
+    border-color: color-mix(in srgb, var(--k-loss) 55%, var(--k-line-strong));
+    color: color-mix(in srgb, var(--k-loss) 70%, var(--k-text));
+  }
+
+  .k-btn.k-danger:hover {
+    border-color: var(--k-loss);
+  }
+}
 /* Cards: the container every content block sits in. Solid is an opaque surface; glass is frosted where the browser can blur
    what is behind it and stays opaque everywhere else; hero is the big feature card with an aurora wash. */
 @layer k-components {
@@ -2702,5 +2757,291 @@
       stroke-dashoffset: 0;
       opacity: 1;
     }
+  }
+}
+/* Account pages: sign-in, email in use, claim and the account page itself. The confirm lives in 24-confirm.css; this is page
+   layout. Cards, buttons, chips, fields, stats, folds and notices come from the shared components. */
+@layer k-pages {
+  .k-account-stack,
+  .k-auth {
+    display: grid;
+    gap: var(--k-space-5);
+  }
+
+  .k-auth > .k-page-header {
+    margin-block-end: 0;
+  }
+
+  .k-account-hero {
+    display: grid;
+    gap: var(--k-space-5);
+  }
+
+  .k-account-who {
+    display: flex;
+    align-items: center;
+    gap: var(--k-space-4);
+  }
+
+  .k-account-stat {
+    display: grid;
+    gap: var(--k-space-1);
+    align-content: start;
+    min-inline-size: 0;
+  }
+
+  .k-account-stat--link {
+    position: relative;
+  }
+
+  .k-account-stat-cover {
+    position: absolute;
+    inset: calc(var(--k-space-2) * -1);
+    border-radius: var(--k-radius-sm);
+  }
+
+  .k-account-stat--link:hover .k-stat__value {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  .k-account-stat-cover:focus-visible {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: 2px;
+  }
+
+  .k-account-contact {
+    display: grid;
+    gap: var(--k-space-2);
+    justify-items: start;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .k-account-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: var(--k-space-4);
+  }
+
+  .k-account-sec {
+    display: grid;
+    gap: var(--k-space-4);
+    align-content: start;
+  }
+
+  .k-account-title {
+    font-size: var(--k-text-xl);
+  }
+
+  .k-account-help {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-account-form {
+    display: grid;
+    gap: var(--k-space-4);
+  }
+
+  .k-account-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: var(--k-space-4);
+  }
+
+  .k-account-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--k-space-2);
+    margin: 0;
+  }
+
+  .k-account-held {
+    display: grid;
+    gap: var(--k-space-3);
+    justify-items: start;
+  }
+
+  .k-account-danger {
+    border-color: color-mix(in srgb, var(--k-loss) 45%, var(--k-line));
+  }
+
+  .k-account-sec .k-seg {
+    justify-self: start;
+    flex-wrap: wrap;
+  }
+
+  .k-claims,
+  .k-logins,
+  .k-steps {
+    display: grid;
+    gap: var(--k-space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-claim {
+    display: grid;
+    gap: var(--k-space-2);
+    justify-items: start;
+    padding-block-end: var(--k-space-3);
+    border-block-end: 1px solid var(--k-line);
+  }
+
+  .k-claim-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-2);
+  }
+
+  .k-code {
+    padding: var(--k-space-2) var(--k-space-3);
+    border: 1px solid var(--k-line-strong);
+    border-radius: var(--k-radius-sm);
+    background: var(--k-surface);
+    font-family: var(--k-font-mono);
+    font-size: var(--k-text-lg);
+    overflow-wrap: anywhere;
+  }
+
+  .k-login {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--k-space-3);
+  }
+
+  .k-login-main,
+  .k-login-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-2);
+    min-inline-size: 0;
+  }
+
+  .k-login-email {
+    overflow-wrap: anywhere;
+  }
+
+  .k-login-actions form {
+    margin: 0;
+  }
+
+  .k-steps li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--k-space-2);
+  }
+
+  .k-provider-list {
+    display: grid;
+    gap: var(--k-space-3);
+  }
+
+  .k-provider-list form {
+    margin: 0;
+  }
+
+  .k-provider-btn {
+    inline-size: 100%;
+    justify-content: flex-start;
+    gap: var(--k-space-3);
+  }
+
+  .k-provider-mark {
+    flex: none;
+  }
+
+  .k-auth-card {
+    display: grid;
+    gap: var(--k-space-4);
+  }
+
+  .k-auth-lede {
+    color: var(--k-text);
+  }
+
+  .k-auth-note {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+}
+/* Plans: one card per plan, the visitor's own plan lifted with an accent edge. */
+@layer k-pages {
+  .k-plans-page {
+    display: grid;
+    gap: var(--k-space-4);
+  }
+
+  .k-plans-page > .k-page-header {
+    margin-block-end: 0;
+  }
+
+  .k-plans-who,
+  .k-plans-note {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-plans {
+    display: grid;
+    gap: var(--k-space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-plan {
+    display: grid;
+    gap: var(--k-space-4);
+    align-content: start;
+  }
+
+  .k-plan--current {
+    border-color: var(--k-accent);
+    box-shadow:
+      var(--k-shadow-2),
+      0 0 0 1px var(--k-accent);
+  }
+
+  .k-plan-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--k-space-2);
+  }
+
+  .k-plan-name {
+    font-size: var(--k-text-xl);
+  }
+
+  .k-plan-price {
+    font-size: var(--k-text-2xl);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .k-plan-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: var(--k-space-4);
+  }
+
+  .k-plan-perks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--k-space-2);
+  }
+
+  .k-plan .k-btn {
+    justify-self: start;
   }
 }

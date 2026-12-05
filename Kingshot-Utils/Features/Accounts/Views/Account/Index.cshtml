@@ -85,7 +85,11 @@
             }
             @if (Model.Player is { } statPlayer)
             {
-                <a class="k-account-stat k-account-stat-link" href="/players/@statPlayer.GovernorId"><partial name="K/_Stat" model="playerStat" /></a>
+                <div class="k-account-stat k-account-stat--link">
+                    <partial name="K/_Stat" model="playerStat" />
+                    @* The whole stat is the link: an empty anchor stretched over it, with its own name and left-to-right id. *@
+                    <a class="k-account-stat-cover" dir="ltr" href="/players/@statPlayer.GovernorId" aria-label="@(L["Account.Player.Linked"].Value) @statPlayer.GovernorId"></a>
+                </div>
             }
             else
             {
