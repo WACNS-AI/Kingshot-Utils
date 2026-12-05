@@ -20,6 +20,7 @@
   <data name="Shell.YourTime" xml:space="preserve"><value>بتوقيتك</value></data>
   <data name="Shell.Language" xml:space="preserve"><value>اللغة</value></data>
   <data name="Shell.ChangeLanguage" xml:space="preserve"><value>تغيير</value></data>
+  <data name="Shell.MoreClose" xml:space="preserve"><value>إغلاق</value></data>
   <data name="Chronicle.Title" xml:space="preserve"><value>سجلّ المملكة · آخر 7 أيام</value></data>
   <data name="Chronicle.Kind.Info" xml:space="preserve"><value>مستجدّ</value></data>
   <data name="Chronicle.Kind.Loss" xml:space="preserve"><value>خسارة</value></data>

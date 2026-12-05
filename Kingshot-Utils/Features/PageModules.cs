@@ -20,10 +20,19 @@ public static class PageModules
     public const string Admin = "admin";
     public const string Signups = "signups";
 
+    /// <summary>The v2 shell's bottom sheet (js/k/sheet.js). A name starting with <c>k/</c> is a v2 module outside js/features/.</summary>
+    public const string KSheet = "k/sheet";
+
+    private const string KPrefix = "k/";
+
     private const string ItemsKey = "ks-page-modules";
 
-    /// <summary>The file of a feature module under wwwroot (<c>/js/features/&lt;name&gt;.js</c>), as the layout links it.</summary>
-    public static string Path(string module) => $"~/js/features/{module}.js";
+    /// <summary>
+    /// The file of a feature module under wwwroot (<c>/js/features/&lt;name&gt;.js</c>), as the layout links it; a v2 module named
+    /// <c>k/&lt;name&gt;</c> is <c>/js/k/&lt;name&gt;.js</c>.
+    /// </summary>
+    public static string Path(string module) =>
+        module.StartsWith(KPrefix, StringComparison.Ordinal) ? $"~/js/{module}.js" : $"~/js/features/{module}.js";
 
     /// <summary>Marks a feature as needed by the page being rendered. Safe to call again (a partial rendered many times).</summary>
     public static void Use(HttpContext context, string module)
