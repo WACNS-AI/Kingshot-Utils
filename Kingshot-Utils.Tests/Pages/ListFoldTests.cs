@@ -212,20 +212,20 @@ public class ListFoldTests
 
         await SetFoldAsync(env.Site.Services, 1);
         var closed = await PageAsync(owner, "/admin/gift-codes");
-        AssertClosed(closed, "data-sources-fold", "sources");
-        AssertClosed(closed, "data-inactive-fold", "inactive-title");
-        AssertClosed(closed, "data-runs-fold", "runs-list");
+        AssertClosed(closed, "id=\"sources\"", "sources");
+        AssertClosed(closed, "id=\"inactive-title\"", "inactive-title");
+        AssertClosed(closed, "id=\"runs-list\"", "runs-list");
         Assert.Contains("id=\"runs\"", closed); // the anchor the check-now redirect uses is still there
         Assert.Contains("data-inactive-code=\"OLD00001\"", closed);
 
         // After a check the run list opens by itself, so the new run is in view.
-        AssertOpen(await PageAsync(owner, "/admin/gift-codes?done=checked"), "data-runs-fold", "runs-list");
+        AssertOpen(await PageAsync(owner, "/admin/gift-codes?done=checked"), "id=\"runs-list\"", "runs-list");
 
         await SetFoldAsync(env.Site.Services, 20);
         var open = await PageAsync(owner, "/admin/gift-codes");
-        AssertOpen(open, "data-sources-fold", "sources");
-        AssertOpen(open, "data-inactive-fold", "inactive-title");
-        AssertOpen(open, "data-runs-fold", "runs-list");
+        AssertOpen(open, "id=\"sources\"", "sources");
+        AssertOpen(open, "id=\"inactive-title\"", "inactive-title");
+        AssertOpen(open, "id=\"runs-list\"", "runs-list");
     }
 
     // ------------------------------------------------------------------ lists with something below them --
@@ -286,18 +286,18 @@ public class ListFoldTests
 
         await SetFoldAsync(env.Site.Services, 1);
         var closed = await PageAsync(owner, "/admin/gift-redeem");
-        AssertClosed(closed, "data-progress-fold", "progress-title");
-        AssertClosed(closed, "data-players-fold");
+        AssertClosed(closed, "id=\"progress-title\"", "progress-title");
+        AssertClosed(closed, "id=\"players-list\"");
         Assert.Contains("data-progress=\"VIP777\"", closed);
 
         await SetFoldAsync(env.Site.Services, 10);
         var open = await PageAsync(owner, "/admin/gift-redeem");
-        AssertOpen(open, "data-progress-fold", "progress-title");
-        AssertOpen(open, "data-players-fold");
+        AssertOpen(open, "id=\"progress-title\"", "progress-title");
+        AssertOpen(open, "id=\"players-list\"");
 
         // A filter opens the players fold whatever its length.
         await SetFoldAsync(env.Site.Services, 1);
-        AssertOpen(await PageAsync(owner, "/admin/gift-redeem?pq=1234"), "data-players-fold");
+        AssertOpen(await PageAsync(owner, "/admin/gift-redeem?pq=1234"), "id=\"players-list\"");
     }
 
     // ------------------------------------------------------------------ bear hunt import --
@@ -402,12 +402,12 @@ public class ListFoldTests
         using var env = new GiftCodeEnv();
         var owner = await AdminSession.SignedInAsync(env.Site);
         await SetFoldAsync(env.Site.Services, 1);
-        AssertClosed(await PageAsync(owner, "/admin/gift-codes"), "data-sources-fold", "sources");
-        AssertOpen(await PageAsync(owner, "/admin/gift-codes?done=source-changed"), "data-sources-fold", "sources");
+        AssertClosed(await PageAsync(owner, "/admin/gift-codes"), "id=\"sources\"", "sources");
+        AssertOpen(await PageAsync(owner, "/admin/gift-codes?done=source-changed"), "id=\"sources\"", "sources");
 
         var source = (await env.Sources.AllAsync())[0];
         await env.Sources.RecordAsync(source.Id, Kingshot_Utils.Features.GiftCodes.SourceState.Failed, null, "boom");
-        AssertOpen(await PageAsync(owner, "/admin/gift-codes"), "data-sources-fold", "sources");
+        AssertOpen(await PageAsync(owner, "/admin/gift-codes"), "id=\"sources\"", "sources");
     }
 
     [Fact]
@@ -432,10 +432,10 @@ public class ListFoldTests
         await env.Players.RegisterSelfAsync("123456789");
         var owner = await AdminSession.SignedInAsync(env.Site);
         await SetFoldAsync(env.Site.Services, 1);
-        AssertClosed(await PageAsync(owner, "/admin/gift-redeem"), "data-progress-fold", "progress-title");
+        AssertClosed(await PageAsync(owner, "/admin/gift-redeem"), "id=\"progress-title\"", "progress-title");
 
         await env.Players.SetPausedAsync("123456789", true);
-        AssertOpen(await PageAsync(owner, "/admin/gift-redeem"), "data-progress-fold", "progress-title");
+        AssertOpen(await PageAsync(owner, "/admin/gift-redeem"), "id=\"progress-title\"", "progress-title");
     }
 
     [Fact]

@@ -70,6 +70,7 @@
     --k-space-7: 3rem;
     --k-space-8: 4rem;
 
+    --k-radius-xs: 0.125rem;
     --k-radius-sm: 0.5rem;
     --k-radius-md: 0.875rem;
     --k-radius-lg: 1.25rem;
@@ -2113,6 +2114,10 @@
     border-radius: var(--k-radius-md);
     background: color-mix(in srgb, var(--k-notice-tone) 12%, var(--k-surface));
     color: var(--k-text);
+  }
+
+  .k-notice--info {
+    --k-notice-tone: var(--k-info);
   }
 
   .k-notice--warn {

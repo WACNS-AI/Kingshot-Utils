@@ -56,7 +56,7 @@ public partial class RedeemListFilterTests
 
         var (all, rows) = await PlayersAsync(owner);
         Assert.Equal(["333111333", "222222222", "111111111"], rows); // newest first
-        Assert.Contains("data-players-fold", all);
+        Assert.Contains("id=\"players-list\"", all);
         Assert.Contains("data-players-matches=\"3\"", all);
         Assert.DoesNotContain("data-players-filter-clear", all);
 
@@ -77,7 +77,7 @@ public partial class RedeemListFilterTests
         Assert.Contains("data-players-none-match", none);
         Assert.Contains("data-players-filter-clear", none);
         // A filtered list opens its fold.
-        Assert.Matches("<details class=\"kc-panel kc-fold\" open=\"open\" data-players-fold", none);
+        Assert.Matches("<details id=\"players-list\" class=\"k-fold\" open=\"open\"", none);
 
         // Unknown values are ignored: the whole list.
         Assert.Equal(3, (await PlayersAsync(owner, "?ps=gone&psrc=robot&before=-4")).Rows.Count);
@@ -96,10 +96,10 @@ public partial class RedeemListFilterTests
         Assert.Equal(pageSize, rows.Count);
         Assert.Equal("100000000", rows[0]);
         Assert.Contains("data-players-pager", first);
-        var older = Regex.Match(first, "rel=\"next\" href=\"(/admin/gift-redeem[?]before=[0-9]+-100000049#players)\"");
+        var older = Regex.Match(first, "<a(?=[^>]*rel=\"next\")[^>]*href=\"(/admin/gift-redeem[?]before=[0-9]+-100000049#players)\"");
         Assert.True(older.Success, "an Older link on the first page");
         Assert.DoesNotContain("data-pager-newer", first);
-        Assert.Matches("<details class=\"kc-panel kc-fold\" data-players-fold", first); // closed: no open attribute
+        Assert.Matches("<details id=\"players-list\" class=\"k-fold\">", first); // closed: no open attribute
 
         var (second, rows2) = await PlayersAsync(owner, older.Groups[1].Value["/admin/gift-redeem".Length..].Replace("#players", ""));
         Assert.Equal(5, rows2.Count);
@@ -150,7 +150,7 @@ public partial class RedeemListFilterTests
         Assert.Contains("data-proxies-stored=\"3\"", html); // the stored count is never filtered
         // Each list's form carries the other list's filter; clearing one keeps the other.
         Assert.Contains("<input type=\"hidden\" name=\"pq\" value=\"hero\" />", html);
-        Assert.Contains("href=\"/admin/gift-redeem?pq=hero#proxies\" data-proxies-filter-clear", html);
+        Assert.Matches("<a[^>]*data-proxies-filter-clear[^>]*href=\"/admin/gift-redeem[?]pq=hero#proxies\"", html);
         Assert.Contains("<input type=\"hidden\" name=\"xt\" value=\"socks4\" />", html);
     }
 
@@ -170,7 +170,7 @@ public partial class RedeemListFilterTests
         var html = await (await owner.GetAsync("/admin/gift-redeem?xt=socks5&before=1-100000000")).Content.ReadAsStringAsync();
         // The proxy filter form posts the cursor back, and clearing the proxy filter keeps it too.
         Assert.Contains("<input type=\"hidden\" name=\"before\" value=\"1-100000000\" />", html);
-        Assert.Contains("href=\"/admin/gift-redeem?before=1-100000000#proxies\" data-proxies-filter-clear", html);
+        Assert.Matches("<a[^>]*data-proxies-filter-clear[^>]*href=\"/admin/gift-redeem[?]before=1-100000000#proxies\"", html);
 
         var newer = await (await owner.GetAsync("/admin/gift-redeem?xt=socks5&after=1-100000000")).Content.ReadAsStringAsync();
         Assert.Contains("<input type=\"hidden\" name=\"after\" value=\"1-100000000\" />", newer);

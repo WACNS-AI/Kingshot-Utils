@@ -2890,7 +2890,6 @@ th[aria-sort="descending"] .kc-sort-up {
 
 .kc-form > .kc-form-wide,
 .kc-form > .kc-choices,
-.kc-form > .kc-form-title,
 .kc-form > .kc-form-actions,
 .kc-form > .kc-panel-lede,
 .kc-form > .admin-actionbar,
@@ -2904,23 +2903,6 @@ th[aria-sort="descending"] .kc-sort-up {
 
 .kc-form > input[type="hidden"] {
   display: none;
-}
-
-/* A group inside a long form: its own small title */
-.kc-form-title {
-  margin: var(--ks-space-3) 0;
-  padding-block-start: var(--ks-space-4);
-  border-block-start: 1px solid var(--ks-line);
-  color: var(--ks-text);
-  font-size: var(--ks-text-lg);
-  font-weight: 600;
-  line-height: 1.3;
-}
-
-.kc-form > .kc-form-title:first-child {
-  margin-block-start: 0;
-  padding-block-start: 0;
-  border-block-start: 0;
 }
 
 .kc-form-actions {
@@ -2943,39 +2925,9 @@ th[aria-sort="descending"] .kc-sort-up {
   align-items: end;
 }
 
-.kc-filters > .kc-field-wide {
-  grid-column: 1 / -1;
-}
-
-@media (min-width: 768px) {
-  .kc-filters > .kc-field-wide {
-    grid-column: span 2;
-  }
-}
-
 /* The filter's buttons line up with the fields' bottom edge */
 .kc-filters > .kc-filters-actions {
   margin-block: 0 var(--ks-space-4);
-}
-
-/* A row of small chips with a button each (inactive codes, synced alliances) */
-.kc-chip-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ks-space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.kc-chip-list > li {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ks-space-2);
-}
-
-.kc-chip-list form {
-  margin: 0;
 }
 
 /* A few short lines inside a table cell or a notice */
@@ -4877,9 +4829,6 @@ details[open] > .kc-fold-body {
 @layer pages {
 /* Event pages */
 
-/* Sign-up hours. */
-.signup-hours { margin: 0; padding: 0; border: 0; }
-
 .kc-ev-counts { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-block: 12px; }
 .kc-ev-left { margin-inline-start: auto; font-family: var(--ks-font-mono); font-variant-numeric: tabular-nums; color: var(--ks-gold-bright); white-space: nowrap; }
 .kc-feed-row.kc-ev-row--plain { cursor: default; }
@@ -6407,8 +6356,7 @@ main[aria-busy="true"] .sc-stats::before {
 
 /* A table row's actions sit at the end of the card on a phone */
 @media (max-width: 639.98px) {
-  .kc-community .kc-table td > .kc-actions,
-  .kc-community .kc-table td > .kc-attendance {
+  .kc-community .kc-table td > .kc-actions {
     justify-content: flex-end;
   }
 }
@@ -6442,14 +6390,6 @@ main[aria-busy="true"] .sc-stats::before {
   overflow: hidden;
   text-indent: 100%;
   white-space: nowrap;
-}
-
-/* An attendance form: three small buttons in a row */
-.kc-attendance {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ks-space-2);
-  margin: 0;
 }
 
 /* The lineup: teams side by side, each member a row with the move form beside the name */
@@ -6489,19 +6429,6 @@ main[aria-busy="true"] .sc-stats::before {
   border: 1px solid var(--ks-line);
   border-radius: var(--ks-radius);
   background: var(--ks-panel);
-}
-
-.kc-lineup-move {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ks-space-2);
-  align-items: center;
-  margin: 0;
-}
-
-.kc-lineup-move > .kc-select {
-  flex: 1 1 var(--kc-move-min);
-  inline-size: auto;
 }
 
 /* The sign-up QR on the share panel */
@@ -6575,16 +6502,9 @@ main[aria-busy="true"] .sc-stats::before {
   outline-offset: 2px;
 }
 
-/* The import log: a closed line inside a notice */
-.kc-import-lines > summary {
-  min-block-size: 44px;
-  cursor: pointer;
-}
-
 /* A confirm beside other small buttons (a table row, a row of actions, a chip): the summary is small like them, and a removal
    asks from an outlined button, so a column of "Remove" does not shout. The question and its real button keep the danger look. */
 .kc-community .kc-actions > .kc-confirm > summary,
-.kc-community .kc-chip-list > li > .kc-confirm > summary,
 .kc-community .kc-table td > .kc-confirm > summary {
   overflow: visible;
   min-block-size: var(--kc-small-height);
@@ -6594,7 +6514,6 @@ main[aria-busy="true"] .sc-stats::before {
 }
 
 .kc-community .kc-actions > .kc-confirm > summary::before,
-.kc-community .kc-chip-list > li > .kc-confirm > summary::before,
 .kc-community .kc-table td > .kc-confirm > summary::before {
   content: "";
   position: absolute;
@@ -6603,7 +6522,6 @@ main[aria-busy="true"] .sc-stats::before {
 }
 
 .kc-community .kc-actions > .kc-confirm--danger > summary,
-.kc-community .kc-chip-list > li > .kc-confirm--danger > summary,
 .kc-community .kc-table td > .kc-confirm--danger > summary {
   border: 1px solid color-mix(in srgb, var(--ks-enemy) 55%, transparent);
   background: var(--ks-panel-raised);
@@ -6612,26 +6530,10 @@ main[aria-busy="true"] .sc-stats::before {
 }
 
 .kc-community .kc-actions > .kc-confirm--danger > summary:hover,
-.kc-community .kc-chip-list > li > .kc-confirm--danger > summary:hover,
 .kc-community .kc-table td > .kc-confirm--danger > summary:hover {
   border-color: var(--ks-enemy);
   color: var(--ks-enemy-text);
   filter: none;
-}
-
-/* A name cell that holds a name, a tag, an id and chips: wide enough that the name does not wrap letter by letter */
-.kc-table th.kc-cell-name {
-  min-inline-size: var(--kc-name-min);
-}
-
-.kc-table th.kc-cell-name .kc-chip {
-  white-space: nowrap;
-}
-
-/* A table with many short number columns: the heads may wrap so every column stays on screen */
-.kc-table--wrap thead th {
-  white-space: normal;
-  vertical-align: bottom;
 }
 
 /* A state chip in a table cell stays on one line on a wide table; on a phone card it may wrap */

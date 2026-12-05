@@ -1,35 +1,34 @@
 @using System.Globalization
+@using Kingshot_Utils.Admin
 @using Kingshot_Utils.Features.Events
 @model AdminEventTypesVm
 @{
     ViewData["Title"] = L["Admin.EventTypes.Title"].Value;
     var inv = CultureInfo.InvariantCulture;
+    if (Model.Done is { } done)
+        ViewData[AdminShellKeys.Done] = (done, $"Admin.EventTypes.Done.{done}");
+    Func<object?, IHtmlContent> actions = @<text>
+        <k-button kind="glass" href="/admin/events">@L["Admin.Events.Back"]</k-button>
+        <k-button kind="filled" href="/admin/event-types/new" data-type-new>@L["Admin.EventTypes.Add"]</k-button>
+    </text>;
 }
-<div class="admin">
-<partial name="_AdminHead" model='("eventtypes", Model.Done is { } d ? $"Admin.EventTypes.Done.{d}" : (string?)null)' />
-<div class="admin-panes kc-community">
+<div class="k-gx">
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Admin.EventTypes.Title"].Value, L["Admin.EventTypes.Help"].Value, null, actions(null))' />
     @if (Model.Error is { } error)
     {
-        <div class="notice notice--error admin-flash" role="alert" data-admin-errors="@error">
-            <span class="notice-swatch" aria-hidden="true"></span>
-            <p class="notice-text">@L[$"Admin.EventTypes.Error.{error}"]</p>
+        <div class="k-notice k-notice--error" role="alert" data-admin-errors="@error">
+            <span class="k-notice__dot" aria-hidden="true"></span>
+            <p class="k-notice__text">@L[$"Admin.EventTypes.Error.{error}"]</p>
         </div>
     }
-    <p class="kc-panel-lede"><a href="/admin/events">@L["Admin.Events.Back"]</a></p>
-    <section class="kc-panel kc-stack" aria-labelledby="types-title">
-        <header class="kc-panel-head">
-            <h2 class="kc-panel-title" id="types-title">@L["Admin.EventTypes.Title"]</h2>
-            <a kc-button="primary" kc-size="sm" href="/admin/event-types/new" data-type-new>@L["Admin.EventTypes.Add"]</a>
-        </header>
-        <p class="kc-panel-lede">@L["Admin.EventTypes.Help"]</p>
-        <div class="kc-table-wrap" role="region" aria-labelledby="types-title" tabindex="0">
-            <table class="kc-table">
+    <section class="k-card k-gx-sec" aria-label="@L["Admin.EventTypes.Title"]">
+        <k-table caption="@L["Admin.EventTypes.Title"].Value">
                 <thead>
                 <tr>
                     <th scope="col">@L["Admin.EventTypes.Name"]</th>
                     <th scope="col">@L["Admin.EventTypes.Shape"]</th>
                     <th scope="col">@L["Admin.EventTypes.Repeat"]</th>
-                    <th scope="col"><span class="visually-hidden">@L["Admin.EventTypes.Actions"]</span></th>
+                    <th scope="col"><span class="k-sr">@L["Admin.EventTypes.Actions"]</span></th>
                 </tr>
                 </thead>
                 <tbody>
@@ -41,10 +40,10 @@
                             {
                                 <div lang="@c.Name" dir="auto">@(t.Names.GetValueOrDefault(c.Name) ?? "—")</div>
                             }
-                            <code class="kc-small" dir="ltr">@t.Slug</code>
-                            @if (!t.Enabled) { <span class="kc-chip kc-chip--mute">@L["Admin.EventTypes.Disabled"]</span> }
+                            <code class="k-gx-small" dir="ltr">@t.Slug</code>
+                            @if (!t.Enabled) { <span class="k-badge">@L["Admin.EventTypes.Disabled"]</span> }
                         </th>
-                        <td class="kc-mute" data-label="@L["Admin.EventTypes.Shape"]">
+                        <td class="k-gx-mute" data-label="@L["Admin.EventTypes.Shape"]">
                             @if (t.HasTeams)
                             {
                                 @L["Admin.EventTypes.ShapeTeams", t.Teams.ToString(inv), t.RowsPerTeam.ToString(inv), t.RowSize.ToString(inv)]
@@ -54,7 +53,7 @@
                                 @L["Admin.EventTypes.ShapeList"]
                             }
                         </td>
-                        <td class="kc-mute" data-label="@L["Admin.EventTypes.Repeat"]">
+                        <td class="k-gx-mute" data-label="@L["Admin.EventTypes.Repeat"]">
                             @if (t.Repeat is { } r)
                             {
                                 @L["Admin.EventTypes.RepeatEvery", r.EveryDays.ToString(inv), r.FirstUtc.ToString("HH:mm", inv)]
@@ -65,21 +64,19 @@
                             }
                         </td>
                         <td>
-                            <div class="kc-actions">
-                                <a kc-button="secondary" kc-size="sm" href="/admin/event-types/@t.Id.ToString(inv)" data-type-edit>@L["Admin.EventTypes.Edit"]</a>
-                                <kc-confirm trigger="@L["Admin.EventTypes.Remove"].Value" trigger-label="@($"{L["Admin.EventTypes.Remove"].Value} {t.Slug}")" question="@L["Admin.EventTypes.RemoveQuestion"].Value">
+                            <div class="k-gx-actions">
+                                <k-button href="/admin/event-types/@t.Id.ToString(inv)" data-type-edit kind="glass" size="sm">@L["Admin.EventTypes.Edit"]</k-button>
+                                <k-confirm trigger="@L["Admin.EventTypes.Remove"].Value" trigger-label="@($"{L["Admin.EventTypes.Remove"].Value} {t.Slug}")" question="@L["Admin.EventTypes.RemoveQuestion"].Value">
                                     <form method="post" action="/admin/event-types/@t.Id.ToString(inv)/remove">
                                         @Html.AntiForgeryToken()
-                                        <button type="submit" kc-button="danger" kc-size="sm" data-type-remove>@L["Admin.EventTypes.Remove"]</button>
+                                        <k-button type="submit" data-type-remove kind="glass" size="sm" class="k-danger">@L["Admin.EventTypes.Remove"]</k-button>
                                     </form>
-                                </kc-confirm>
+                                </k-confirm>
                             </div>
                         </td>
                     </tr>
                 }
                 </tbody>
-            </table>
-        </div>
+            </k-table>
     </section>
-</div>
 </div>

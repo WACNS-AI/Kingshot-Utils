@@ -743,7 +743,7 @@ public class RedeemPagesTests
         var owner = await AdminSession.SignedInAsync(env.Site);
         static string FoldTag(string html)
         {
-            var at = html.IndexOf("data-exits-fold", StringComparison.Ordinal);
+            var at = html.IndexOf("id=\"redeem-exits\"", StringComparison.Ordinal);
             Assert.True(at >= 0, "the Connections list is not a fold");
             var start = html.LastIndexOf("<details", at, StringComparison.Ordinal);
             return html[start..(html.IndexOf('>', at) + 1)];
@@ -751,7 +751,6 @@ public class RedeemPagesTests
 
         // The owner asked for this one by name: closed while none is resting, however few connections there are.
         var calm = FoldTag(await (await owner.GetAsync("/admin/gift-redeem")).Content.ReadAsStringAsync());
-        Assert.Contains("id=\"redeem-exits\"", calm);
         Assert.DoesNotContain(" open", calm);
 
         var s = await env.Get<ISiteSettingsService>().GetAsync();

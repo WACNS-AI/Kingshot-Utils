@@ -8,35 +8,30 @@
     var id = Model.Event.Id.ToString(inv);
     ViewData["Title"] = t.Name(CultureInfo.CurrentUICulture);
     var hours = s.Hours.ToHashSet();
+    Func<object?, IHtmlContent> actions = @<text><k-button kind="glass" href="/admin/events/@id#signups">@L["Admin.Events.BackToEvent"]</k-button></text>;
 }
-<div class="admin">
-<partial name="_AdminHead" model='("events", (string?)null)' />
-<div class="admin-panes kc-community">
+<div class="k-gx">
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(s.Nickname ?? s.GovernorId, null, null, actions(null))' />
     @if (Model.Invalid)
     {
-        <div class="notice notice--error admin-flash" role="alert" data-admin-errors="invalid-answer">
-            <span class="notice-swatch" aria-hidden="true"></span>
-            <p class="notice-text">@L["Admin.Events.Error.invalid-answer"]</p>
+        <div class="k-notice k-notice--error" role="alert" data-admin-errors="invalid-answer">
+            <span class="k-notice__dot" aria-hidden="true"></span>
+            <p class="k-notice__text">@L["Admin.Events.Error.invalid-answer"]</p>
         </div>
     }
-    <p class="kc-panel-lede"><a href="/admin/events/@id#signups">@L["Admin.Events.BackToEvent"]</a></p>
-    <section class="kc-panel kc-stack" aria-labelledby="signup-title">
-        <header class="kc-panel-head">
-            <h2 class="kc-panel-title" id="signup-title"><span dir="auto">@(s.Nickname ?? "—")</span> <span class="kc-small" dir="ltr">@s.GovernorId</span></h2>
-        </header>
-
-        <form method="post" action="/admin/events/@id/signups/@s.Id.ToString(inv)" class="kc-form" data-signup-edit>
+    <section class="k-card k-gx-sec" aria-label="@(s.Nickname ?? s.GovernorId)">
+        <form method="post" action="/admin/events/@id/signups/@s.Id.ToString(inv)" class="k-gx-form" data-signup-edit>
             @Html.AntiForgeryToken()
             @if (t.AskAvailability)
             {
-                <fieldset class="kc-choices signup-hours">
+                <fieldset class="k-gx-choices k-gx-wide">
                     <legend>@L["Signups.Hours"]</legend>
-                    <div class="kc-hours" dir="ltr">
+                    <div class="k-gx-hours" dir="ltr">
                         @for (var h = 0; h < 24; h++)
                         {
                             <label>
                                 <input type="checkbox" name="hours" value="@h.ToString(inv)" checked="@hours.Contains(h)" />
-                                <span class="num">@h.ToString("00", inv)</span>
+                                <span class="k-num">@h.ToString("00", inv)</span>
                             </label>
                         }
                     </div>
@@ -44,7 +39,7 @@
             }
             @if (t.AskTroopType)
             {
-                <kc-field label="@L["Signups.TroopType"].Value">
+                <k-field label="@L["Signups.TroopType"].Value">
                     <select id="ae-troop" name="troopType">
                         <option value="">—</option>
                         @foreach (var tt in SignupService.TroopTypes)
@@ -52,11 +47,11 @@
                             <option value="@tt" selected="@(s.TroopType == tt)">@L[$"Signups.Troop.{tt}"]</option>
                         }
                     </select>
-                </kc-field>
+                </k-field>
             }
             @if (t.AskTroopTier)
             {
-                <kc-field label="@L["Signups.TroopTier"].Value">
+                <k-field label="@L["Signups.TroopTier"].Value">
                     <select id="ae-tier" name="troopTier" dir="ltr">
                         <option value="">—</option>
                         @for (var i = t.TroopTierMax; i >= 1; i--)
@@ -64,11 +59,11 @@
                             <option value="@i.ToString(inv)" selected="@(s.TroopTier == i)">T@(i.ToString(inv))</option>
                         }
                     </select>
-                </kc-field>
+                </k-field>
             }
             @if (t.AskTruegold)
             {
-                <kc-field label="@L["Signups.Truegold"].Value">
+                <k-field label="@L["Signups.Truegold"].Value">
                     <select id="ae-tg" name="truegold" dir="ltr">
                         <option value="">—</option>
                         @for (var i = t.TruegoldMax; i >= 0; i--)
@@ -76,20 +71,19 @@
                             <option value="@i.ToString(inv)" selected="@(s.Truegold == i)">@i.ToString(inv)</option>
                         }
                     </select>
-                </kc-field>
+                </k-field>
             }
             @if (t.AskNote)
             {
-                <div class="kc-form-wide">
-                    <kc-field label="@L["Signups.Note"].Value">
+                <div class="k-gx-wide">
+                    <k-field label="@L["Signups.Note"].Value">
                         <textarea id="ae-note" name="note" rows="2" dir="auto" maxlength="@SignupService.MaxNote">@s.Note</textarea>
-                    </kc-field>
+                    </k-field>
                 </div>
             }
-            <div class="admin-actionbar">
-                <button type="submit" kc-button="primary">@L["Admin.Settings.Save"]</button>
+            <div class="k-gx-actions k-gx-wide">
+                <k-button type="submit" kind="filled">@L["Admin.Settings.Save"]</k-button>
             </div>
         </form>
     </section>
-</div>
 </div>
