@@ -18,7 +18,7 @@ public static class AccentColour
     public static double Lightness(ThemeId theme) =>
         theme switch
         {
-            ThemeId.Day => 0.5,
+            ThemeId.Day => 0.48,
             ThemeId.Ember => 0.76,
             ThemeId.Contrast => 0.88,
             _ => 0.78,

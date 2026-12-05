@@ -1,10 +1,15 @@
 using Kingshot_Utils.Data;
+using Kingshot_Utils.Localization;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace Kingshot_Utils.Features.AllianceAccents;
 
 /// <summary>The owner-chosen hue per alliance (<c>alliance_accent</c>, keyed like the search index: kingdom and case-sensitive tag).</summary>
-public sealed class AllianceAccentStore(IMySqlDb db)
+public sealed class AllianceAccentStore(IMySqlDb db, IMemoryCache cache, SafeSiteSettings settings)
 {
+    // Bumped on every change, so members cached under the old number are looked up again. Per process, like the cache.
+    private int _version;
+
     /// <summary>The widest tag the search index holds.</summary>
     public const int MaxTagLength = 20;
 
@@ -36,29 +41,56 @@ public sealed class AllianceAccentStore(IMySqlDb db)
                 new { kid, tag, hue },
                 ct
             );
+        Interlocked.Increment(ref _version);
     }
+
+    /// <summary>Whether the search index knows this alliance (the owner can only colour alliances that exist).</summary>
+    public async Task<bool> AllianceExistsAsync(int kid, string tag, CancellationToken ct) =>
+        await db.ExecuteScalarAsync<int>(
+            "SELECT EXISTS (SELECT 1 FROM search_alliances WHERE kid = @kid AND tag = @tag)",
+            new { kid, tag },
+            ct
+        ) == 1;
 
     /// <summary>
     /// The hue of the alliance a signed-in member belongs to: the alliance of the governor they hold through an approved claim
     /// (as the search index last saw it). Null for a visitor who is signed out, has no approved claim, or whose alliance has no
     /// colour.
     /// </summary>
-    public Task<int?> GetHueForMemberAsync(long? userId, CancellationToken ct) =>
-        userId is not { } id
-            ? Task.FromResult<int?>(null)
-            : db.QuerySingleOrDefaultAsync<int?>(
-                """
-                SELECT a.hue
-                FROM governor_claims c
-                JOIN governor_links l ON l.governor_id = c.governor_id AND l.user_id = c.claimant_user_id
-                JOIN search_players p ON p.governor_id = c.governor_id
-                JOIN alliance_accent a ON a.kingdom_id = p.kid AND a.tag = p.alliance_tag COLLATE utf8mb4_bin
-                WHERE c.claimant_user_id = @id AND c.status = 'approved'
-                ORDER BY c.decided_utc DESC
-                LIMIT 1
-                """,
-                new { id },
-                readOnly: true,
-                ct: ct
-            );
+    public async Task<int?> GetHueForMemberAsync(long? userId, CancellationToken ct)
+    {
+        if (userId is not { } id)
+            return null;
+        var key = $"alliance-accent:member:{Volatile.Read(ref _version)}:{id}";
+        if (cache.TryGetValue(key, out int? cached))
+            return cached;
+
+        var hue = await QueryMemberHueAsync(id, ct);
+        var seconds = (await settings.GetAsync(ct)).MoodCacheSeconds;
+        cache.Set(key, hue, TimeSpan.FromSeconds(seconds));
+        return hue;
+    }
+
+    /// <summary>
+    /// The uncached lookup. governor_claims.governor_id is text and search_players.governor_id a number: the number is derived
+    /// from the claim row (already narrowed to one member by claimant_user_id), so search_players is read by its primary key.
+    /// </summary>
+    internal Task<int?> QueryMemberHueAsync(long id, CancellationToken ct) =>
+        db.QuerySingleOrDefaultAsync<int?>(
+            MemberHueSql,
+            new { id },
+            readOnly: true,
+            ct: ct
+        );
+
+    internal const string MemberHueSql = """
+        SELECT a.hue
+        FROM governor_claims c
+        JOIN governor_links l ON l.governor_id = c.governor_id AND l.user_id = c.claimant_user_id
+        JOIN search_players p ON p.governor_id = CAST(c.governor_id AS UNSIGNED)
+        JOIN alliance_accent a ON a.kingdom_id = p.kid AND a.tag = p.alliance_tag COLLATE utf8mb4_bin
+        WHERE c.claimant_user_id = @id AND c.status = 'approved'
+        ORDER BY c.decided_utc DESC
+        LIMIT 1
+        """;
 }

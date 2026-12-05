@@ -10,8 +10,14 @@ namespace Kingshot_Utils.Tests.V2;
 /// </summary>
 internal static class ContrastMath
 {
-    public static double Ratio(string fg, string bg, string? groundForAlpha = null)
+    /// <param name="gamutMap">
+    /// How an <c>oklch()</c> colour outside sRGB is shown: false clips each channel (what an old or simple renderer does), true
+    /// follows the CSS Color 4 gamut-mapping algorithm (reduce chroma in OKLCH until the clipped colour is within a just
+    /// noticeable difference), which is what current browsers do on an sRGB display.
+    /// </param>
+    public static double Ratio(string fg, string bg, string? groundForAlpha = null, bool gamutMap = false)
     {
+        _gamutMap = gamutMap;
         var ground = groundForAlpha is null ? (0d, 0d, 0d) : Flatten(Parse(groundForAlpha), (0d, 0d, 0d));
         var back = Flatten(Parse(bg), ground);
         var front = Flatten(Parse(fg), back);
@@ -20,6 +26,10 @@ internal static class ContrastMath
         var (hi, lo) = a >= b ? (a, b) : (b, a);
         return (hi + 0.05) / (lo + 0.05);
     }
+
+    // Set per call by Ratio; each test thread has its own copy.
+    [ThreadStatic]
+    private static bool _gamutMap;
 
     // sRGB channels 0..1 plus alpha.
     private readonly record struct Rgba(double R, double G, double B, double A);
@@ -70,20 +80,93 @@ internal static class ContrastMath
 
     private static double Alpha(string p) => p.EndsWith('%') ? double.Parse(p[..^1], CultureInfo.InvariantCulture) / 100 : double.Parse(p, CultureInfo.InvariantCulture);
 
-    private static Rgba Oklch(double l, double c, double hDeg, double a)
+    private static (double R, double G, double B) OklchToLinear(double l, double c, double hDeg)
     {
         var h = hDeg * Math.PI / 180;
         var (la, lb) = (c * Math.Cos(h), c * Math.Sin(h));
         var l_ = Math.Pow(l + 0.3963377774 * la + 0.2158037573 * lb, 3);
         var m_ = Math.Pow(l - 0.1055613458 * la - 0.0638541728 * lb, 3);
         var s_ = Math.Pow(l - 0.0894841775 * la - 1.2914855480 * lb, 3);
-        double Clamp(double v) => Math.Clamp(Gamma(Math.Clamp(v, 0, 1)), 0, 1);
-        return new Rgba(
-            Clamp(4.0767416621 * l_ - 3.3077115913 * m_ + 0.2309699292 * s_),
-            Clamp(-1.2684380046 * l_ + 2.6097574011 * m_ - 0.3413193965 * s_),
-            Clamp(-0.0041960863 * l_ - 0.7034186147 * m_ + 1.7076147010 * s_),
-            a
+        return (
+            4.0767416621 * l_ - 3.3077115913 * m_ + 0.2309699292 * s_,
+            -1.2684380046 * l_ + 2.6097574011 * m_ - 0.3413193965 * s_,
+            -0.0041960863 * l_ - 0.7034186147 * m_ + 1.7076147010 * s_
         );
+    }
+
+    private static (double L, double A, double B) LinearToOklab((double R, double G, double B) c)
+    {
+        var l = Math.Cbrt(0.4122214708 * c.R + 0.5363325363 * c.G + 0.0514459929 * c.B);
+        var m = Math.Cbrt(0.2119034982 * c.R + 0.6806995451 * c.G + 0.1073969566 * c.B);
+        var s = Math.Cbrt(0.0883024619 * c.R + 0.2817188376 * c.G + 0.6299787005 * c.B);
+        return (
+            0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+            1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+            0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s
+        );
+    }
+
+    private static bool InGamut((double R, double G, double B) c) =>
+        c.R is >= -1e-6 and <= 1 + 1e-6 && c.G is >= -1e-6 and <= 1 + 1e-6 && c.B is >= -1e-6 and <= 1 + 1e-6;
+
+    private static (double R, double G, double B) ClipLinear((double R, double G, double B) c) =>
+        (Math.Clamp(c.R, 0, 1), Math.Clamp(c.G, 0, 1), Math.Clamp(c.B, 0, 1));
+
+    private static double DeltaEOk((double L, double A, double B) x, (double L, double A, double B) y) =>
+        Math.Sqrt(Math.Pow(x.L - y.L, 2) + Math.Pow(x.A - y.A, 2) + Math.Pow(x.B - y.B, 2));
+
+    /// <summary>CSS Color 4 "gamut mapping in OKLCH" (binary search on chroma, local clip, JND 0.02, epsilon 0.0001).</summary>
+    private static (double R, double G, double B) GamutMapLinear(double l, double c, double h)
+    {
+        const double jnd = 0.02;
+        const double epsilon = 0.0001;
+        if (l >= 1)
+            return (1, 1, 1);
+        if (l <= 0)
+            return (0, 0, 0);
+        var origin = OklchToLinear(l, c, h);
+        if (InGamut(origin))
+            return origin;
+        var clipped = ClipLinear(origin);
+        var e = DeltaEOk(LinearToOklab(clipped), LinearToOklab(origin));
+        if (e < jnd)
+            return clipped;
+        double min = 0,
+            max = c;
+        var minInGamut = true;
+        while (max - min > epsilon)
+        {
+            var chroma = (min + max) / 2;
+            var current = OklchToLinear(l, chroma, h);
+            if (minInGamut && InGamut(current))
+            {
+                min = chroma;
+                continue;
+            }
+
+            clipped = ClipLinear(current);
+            e = DeltaEOk(LinearToOklab(clipped), LinearToOklab(current));
+            if (e < jnd)
+            {
+                if (jnd - e < epsilon)
+                    return clipped;
+                minInGamut = false;
+                min = chroma;
+            }
+            else
+            {
+                max = chroma;
+            }
+        }
+
+        return clipped;
+    }
+
+    private static Rgba Oklch(double l, double c, double hDeg, double a)
+    {
+        var lin = _gamutMap ? GamutMapLinear(l, c, hDeg) : OklchToLinear(l, c, hDeg);
+        double Clamp(double v) => Math.Clamp(Gamma(Math.Clamp(v, 0, 1)), 0, 1);
+        return new Rgba(Clamp(lin.R), Clamp(lin.G), Clamp(lin.B), a);
     }
 }
 

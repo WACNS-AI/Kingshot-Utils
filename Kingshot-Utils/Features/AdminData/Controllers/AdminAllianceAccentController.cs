@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Kingshot_Utils.Features.AdminData.Controllers;
 
-/// <summary>Owner-only: the colour (a hue, 0-359) an alliance's pages wear. An empty hue clears it.</summary>
+/// <summary>Owner-only: the colour (a hue, 0-359) an alliance's pages wear. An empty hue clears it. Only alliances the search index knows can be coloured (anything else is a 404).</summary>
 [Route("admin/alliances/{kid:int}/{tag}/accent")]
 [Authorize(Policy = AdminAuth.OwnerPolicy)]
 public sealed class AdminAllianceAccentController(AllianceAccentStore accents) : Controller
@@ -15,7 +15,7 @@ public sealed class AdminAllianceAccentController(AllianceAccentStore accents) :
     [HttpGet("")]
     public async Task<IActionResult> Index(int kid, string tag, bool saved, CancellationToken ct)
     {
-        if (!ValidTag(tag))
+        if (!ValidTag(tag) || !await accents.AllianceExistsAsync(kid, tag, ct))
             return NotFound();
         var hue = await accents.GetHueAsync(kid, tag, ct);
         return View(new AdminAllianceAccentPageModel(kid, tag, hue?.ToString(CultureInfo.InvariantCulture), false, saved));
@@ -25,7 +25,7 @@ public sealed class AdminAllianceAccentController(AllianceAccentStore accents) :
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Save(int kid, string tag, [FromForm] string? hue, CancellationToken ct)
     {
-        if (!ValidTag(tag))
+        if (!ValidTag(tag) || !await accents.AllianceExistsAsync(kid, tag, ct))
             return NotFound();
         var typed = hue?.Trim();
         int? value = null;
