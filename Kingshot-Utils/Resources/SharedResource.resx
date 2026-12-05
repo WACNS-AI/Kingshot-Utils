@@ -2815,6 +2815,31 @@
   <data name="Admin.ListFold.Count" xml:space="preserve"><value>Rows: {0}</value></data>
   <data name="Admin.Settings.ListFoldRowsHelp" xml:space="preserve"><value>A secondary list on an admin page (inactive codes, sources, runs, decided claims and similar) starts closed when it has more rows than this, with the row count in its head. A shorter list stays open. A list also opens by itself while a filter or search is active, a form has an error, or something in it needs attention.</value></data>
   <data name="Admin.Error.ListFoldRowsRange" xml:space="preserve"><value>The number of rows after which a list folds must be a whole number from 1 to 200.</value></data>
+  <data name="Admin.Settings.ThemesTitle" xml:space="preserve"><value>Look and share cards</value></data>
+  <data name="Admin.Settings.EnabledThemes" xml:space="preserve"><value>Themes visitors can pick</value></data>
+  <data name="Admin.Settings.EnabledThemesHelp" xml:space="preserve"><value>Tick the themes the theme switch offers. At least one. Automatic (follows the device) is always available.</value></data>
+  <data name="Admin.Settings.DefaultTheme" xml:space="preserve"><value>Default theme</value></data>
+  <data name="Admin.Settings.DefaultThemeHelp" xml:space="preserve"><value>What a visitor sees until they pick a theme: Automatic, or one of the ticked themes.</value></data>
+  <data name="Admin.Settings.Theme.auto" xml:space="preserve"><value>Automatic</value></data>
+  <data name="Admin.Settings.Theme.night" xml:space="preserve"><value>Night</value></data>
+  <data name="Admin.Settings.Theme.day" xml:space="preserve"><value>Day</value></data>
+  <data name="Admin.Settings.Theme.ember" xml:space="preserve"><value>Ember</value></data>
+  <data name="Admin.Settings.Theme.jade" xml:space="preserve"><value>Jade</value></data>
+  <data name="Admin.Settings.Theme.contrast" xml:space="preserve"><value>High contrast</value></data>
+  <data name="Admin.Settings.GiftMoodHours" xml:space="preserve"><value>Fresh gift code window (hours)</value></data>
+  <data name="Admin.Settings.GiftMoodHoursHelp" xml:space="preserve"><value>A gift code counts as fresh on the home mood line for this many hours. 1 to 168.</value></data>
+  <data name="Admin.Settings.MoodCacheSeconds" xml:space="preserve"><value>Keep the mood line for (seconds)</value></data>
+  <data name="Admin.Settings.MoodCacheSecondsHelp" xml:space="preserve"><value>The home mood line is reused for this long before it is worked out again. 10 to 3600.</value></data>
+  <data name="Admin.Settings.ShareCardCacheMb" xml:space="preserve"><value>Share card cache size (MB)</value></data>
+  <data name="Admin.Settings.ShareCardCacheMbHelp" xml:space="preserve"><value>How much disk the rendered share cards may use. 8 to 1024.</value></data>
+  <data name="Admin.Settings.ShareCardMaxAgeHours" xml:space="preserve"><value>Keep share cards for (hours)</value></data>
+  <data name="Admin.Settings.ShareCardMaxAgeHoursHelp" xml:space="preserve"><value>A rendered share card is drawn again after this many hours. 1 to 720.</value></data>
+  <data name="Admin.Error.EnabledThemesNone" xml:space="preserve"><value>Tick at least one theme.</value></data>
+  <data name="Admin.Error.DefaultThemeNotEnabled" xml:space="preserve"><value>The default theme must be Automatic or one of the ticked themes.</value></data>
+  <data name="Admin.Error.GiftMoodHoursRange" xml:space="preserve"><value>The fresh gift code window must be a whole number of hours from 1 to 168.</value></data>
+  <data name="Admin.Error.MoodCacheSecondsRange" xml:space="preserve"><value>The mood line cache time must be a whole number of seconds from 10 to 3600.</value></data>
+  <data name="Admin.Error.ShareCardCacheMbRange" xml:space="preserve"><value>The share card cache size must be a whole number of megabytes from 8 to 1024.</value></data>
+  <data name="Admin.Error.ShareCardMaxAgeHoursRange" xml:space="preserve"><value>The share card keep time must be a whole number of hours from 1 to 720.</value></data>
   <data name="Admin.Error.ClaimResultShownMinutesRange" xml:space="preserve"><value>The minutes to show a finished claim must be a whole number from 1 to 120.</value></data>
   <data name="Kc.Field.Required" xml:space="preserve"><value>Required</value></data>
   <data name="K.Field.Required" xml:space="preserve"><value>Required</value></data>

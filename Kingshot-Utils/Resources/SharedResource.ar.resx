@@ -2815,6 +2815,31 @@
   <data name="Admin.ListFold.Count" xml:space="preserve"><value>الصفوف: {0}</value></data>
   <data name="Admin.Settings.ListFoldRowsHelp" xml:space="preserve"><value>تبدأ القائمة الثانوية في صفحات الإدارة (الرموز غير الفعّالة، المصادر، التشغيلات، الطلبات المحسومة وغيرها) مطويّة إذا زادت صفوفها عن هذا العدد، ويظهر عدد الصفوف في رأسها. أما القائمة الأقصر فتبقى مفتوحة. وتُفتح القائمة تلقائيًا عند وجود تصفية أو بحث أو خطأ في نموذج أو أمر يحتاج إلى انتباه.</value></data>
   <data name="Admin.Error.ListFoldRowsRange" xml:space="preserve"><value>يجب أن يكون عدد الصفوف الذي تُطوى بعده القائمة عددًا صحيحًا من 1 إلى 200.</value></data>
+  <data name="Admin.Settings.ThemesTitle" xml:space="preserve"><value>المظهر وبطاقات المشاركة</value></data>
+  <data name="Admin.Settings.EnabledThemes" xml:space="preserve"><value>السمات التي يمكن للزوار اختيارها</value></data>
+  <data name="Admin.Settings.EnabledThemesHelp" xml:space="preserve"><value>حدّد السمات التي يعرضها مبدّل السمات. سمة واحدة على الأقل. الخيار التلقائي (يتبع الجهاز) متاح دائمًا.</value></data>
+  <data name="Admin.Settings.DefaultTheme" xml:space="preserve"><value>السمة الافتراضية</value></data>
+  <data name="Admin.Settings.DefaultThemeHelp" xml:space="preserve"><value>ما يراه الزائر قبل اختيار سمة: التلقائي أو إحدى السمات المحددة.</value></data>
+  <data name="Admin.Settings.Theme.auto" xml:space="preserve"><value>تلقائي</value></data>
+  <data name="Admin.Settings.Theme.night" xml:space="preserve"><value>ليلي</value></data>
+  <data name="Admin.Settings.Theme.day" xml:space="preserve"><value>نهاري</value></data>
+  <data name="Admin.Settings.Theme.ember" xml:space="preserve"><value>جمري</value></data>
+  <data name="Admin.Settings.Theme.jade" xml:space="preserve"><value>يشمي</value></data>
+  <data name="Admin.Settings.Theme.contrast" xml:space="preserve"><value>تباين عالٍ</value></data>
+  <data name="Admin.Settings.GiftMoodHours" xml:space="preserve"><value>مدة اعتبار رمز الهدية جديدًا (ساعات)</value></data>
+  <data name="Admin.Settings.GiftMoodHoursHelp" xml:space="preserve"><value>يُعدّ رمز الهدية جديدًا في سطر الحالة بالصفحة الرئيسية خلال هذا العدد من الساعات. من 1 إلى 168.</value></data>
+  <data name="Admin.Settings.MoodCacheSeconds" xml:space="preserve"><value>مدة حفظ سطر الحالة (ثوانٍ)</value></data>
+  <data name="Admin.Settings.MoodCacheSecondsHelp" xml:space="preserve"><value>يُعاد استخدام سطر الحالة في الصفحة الرئيسية طوال هذه المدة قبل حسابه من جديد. من 10 إلى 3600.</value></data>
+  <data name="Admin.Settings.ShareCardCacheMb" xml:space="preserve"><value>حجم ذاكرة بطاقات المشاركة (ميغابايت)</value></data>
+  <data name="Admin.Settings.ShareCardCacheMbHelp" xml:space="preserve"><value>مقدار مساحة القرص التي يمكن لبطاقات المشاركة المرسومة استخدامها. من 8 إلى 1024.</value></data>
+  <data name="Admin.Settings.ShareCardMaxAgeHours" xml:space="preserve"><value>مدة حفظ بطاقات المشاركة (ساعات)</value></data>
+  <data name="Admin.Settings.ShareCardMaxAgeHoursHelp" xml:space="preserve"><value>تُرسم بطاقة المشاركة من جديد بعد هذا العدد من الساعات. من 1 إلى 720.</value></data>
+  <data name="Admin.Error.EnabledThemesNone" xml:space="preserve"><value>حدّد سمة واحدة على الأقل.</value></data>
+  <data name="Admin.Error.DefaultThemeNotEnabled" xml:space="preserve"><value>يجب أن تكون السمة الافتراضية «تلقائي» أو إحدى السمات المحددة.</value></data>
+  <data name="Admin.Error.GiftMoodHoursRange" xml:space="preserve"><value>يجب أن تكون مدة اعتبار رمز الهدية جديدًا عددًا صحيحًا من الساعات من 1 إلى 168.</value></data>
+  <data name="Admin.Error.MoodCacheSecondsRange" xml:space="preserve"><value>يجب أن تكون مدة حفظ سطر الحالة عددًا صحيحًا من الثواني من 10 إلى 3600.</value></data>
+  <data name="Admin.Error.ShareCardCacheMbRange" xml:space="preserve"><value>يجب أن يكون حجم ذاكرة بطاقات المشاركة عددًا صحيحًا من الميغابايت من 8 إلى 1024.</value></data>
+  <data name="Admin.Error.ShareCardMaxAgeHoursRange" xml:space="preserve"><value>يجب أن تكون مدة حفظ بطاقات المشاركة عددًا صحيحًا من الساعات من 1 إلى 720.</value></data>
   <data name="Admin.Error.ClaimResultShownMinutesRange" xml:space="preserve"><value>يجب أن تكون دقائق عرض نتيجة الاستلام المنتهي عددًا صحيحًا من 1 إلى 120.</value></data>
   <data name="Kc.Field.Required" xml:space="preserve"><value>مطلوب</value></data>
   <data name="K.Field.Required" xml:space="preserve"><value>مطلوب</value></data>
