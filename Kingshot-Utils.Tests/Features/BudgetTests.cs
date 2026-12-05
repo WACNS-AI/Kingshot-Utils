@@ -17,24 +17,29 @@ namespace Kingshot_Utils.Tests.Features;
 public class BudgetTests
 {
     /// <summary>
-    /// The served stylesheet's size today (site.min.css, the minified build output). A ratchet, not a target: it fails when the
+    /// The served visitor stylesheet's size today (app.min.css, the minified build output). A ratchet, not a target: it fails when the
     /// file grows more than <see cref="StylesheetSlackBytes"/> past this value, and is lowered whenever rules are deleted.
     /// </summary>
-    // Stage 4 task 7 deleted every unused rule (SiteCssClassUsageTests keeps it that way): 213,375 to 193,827 bytes of site.css.
-    // Serving the minified output (no comments or spare whitespace) took what a visitor downloads to 132,907 bytes. The rest of the
-    // way to 70 KB is fewer page-specific rules: see docs/css-budget.md.
-    private const int RecordedStylesheetBytes = 132_950;
+    // The v2 spec (section 6.3.1) wants 70 KB; docs/css-budget.md says why the file is not there yet and what it would take.
+    // The style guide's rules moved to admin.css (only /admin/style uses them): 117,421 to 114,683 bytes.
+    private const int RecordedStylesheetBytes = 114_700;
+
+    /// <summary>The owner bundle (admin.min.css), which only the admin layout loads on top of app.min.css.</summary>
+    private const int AdminStylesheetBytes = 40_000;
 
     private const int StylesheetSlackBytes = 2 * 1024;
 
-    /// <summary>Core and what it imports; what every page without a feature module downloads.</summary>
+    /// <summary>Core and what it imports; what every page without a feature module downloads (14,611 bytes today).</summary>
     private const int CoreOnlyScriptBytes = 15 * 1024;
 
-    /// <summary>Core plus the layout hooks every v2 page carries (spotlight, theme studio, transitions, sheet, aurora).</summary>
-    private const int CoreWithHooksScriptBytes = 36 * 1024;
+    /// <summary>
+    /// Core plus the layout hooks every v2 page carries (spotlight, theme studio, transitions, sheet, aurora): 32,734 bytes today.
+    /// Each hook is a feature of the shell, so the ceiling follows what they weigh (about 1 KB spare) rather than forcing one out.
+    /// </summary>
+    private const int CoreWithHooksScriptBytes = 33 * 1024;
 
-    /// <summary>A page with feature modules (home carries the most): core, its helpers and the modules it names.</summary>
-    private const int FeaturePageScriptBytes = 52 * 1024; // the v2 shell carries its layout hooks (aurora, theme, spotlight, sheet, reveal) on every page
+    /// <summary>A page with feature modules (home carries the most, 49,305 bytes today): core, hooks, helpers and the modules it names.</summary>
+    private const int FeaturePageScriptBytes = 50 * 1024;
 
     private const int MaxFontPreloads = 3;
 
@@ -89,12 +94,20 @@ public class BudgetTests
     [Fact]
     public void The_stylesheet_does_not_grow()
     {
-        var bytes = LfBytes(Path.Combine(Wwwroot, "css", "site.min.css"));
+        var bytes = LfBytes(Path.Combine(Wwwroot, "css", "app.min.css"));
 
         Assert.True(
             bytes <= RecordedStylesheetBytes + StylesheetSlackBytes,
-            $"site.min.css is {bytes} bytes; the recorded size is {RecordedStylesheetBytes} (+{StylesheetSlackBytes} allowed). Delete or share rules rather than add them, and lower RecordedStylesheetBytes when the file shrinks."
+            $"app.min.css is {bytes} bytes; the recorded size is {RecordedStylesheetBytes} (+{StylesheetSlackBytes} allowed). Delete or share rules rather than add them, and lower RecordedStylesheetBytes when the file shrinks."
         );
+    }
+
+    [Fact]
+    public void The_owner_stylesheet_stays_inside_its_bound()
+    {
+        var bytes = LfBytes(Path.Combine(Wwwroot, "css", "admin.min.css"));
+
+        Assert.True(bytes <= AdminStylesheetBytes, $"admin.min.css is {bytes} bytes; the bound is {AdminStylesheetBytes}");
     }
 
     [Theory]
@@ -114,7 +127,10 @@ public class BudgetTests
         Assert.All(modules.Skip(1), m => Assert.Contains(m, layoutHooks));
         // Core and what it imports stay inside the small-core budget; the layout hooks every page carries get their own ceiling.
         var coreOnly = ScriptBytes("<script type=\"module\" src=\"/js/k/core.js\"></script>");
-        Assert.True(coreOnly <= CoreOnlyScriptBytes, $"core.js and its imports: {coreOnly} bytes of script, the budget is {CoreOnlyScriptBytes}");
+        Assert.True(
+            coreOnly <= CoreOnlyScriptBytes,
+            $"core.js and its imports: {coreOnly} bytes of script, the budget is {CoreOnlyScriptBytes}"
+        );
         Assert.True(
             ScriptBytes(html) <= CoreWithHooksScriptBytes,
             $"{url}: {ScriptBytes(html)} bytes of script, the budget is {CoreWithHooksScriptBytes}"
@@ -132,7 +148,11 @@ public class BudgetTests
         {
             var html = await PageAsync(f, url);
             // Pages already moved to the v2 shell (Scout: /players) load its core script instead of the old layout's.
-            Assert.True(html.Contains("<script type=\"module\" src=\"/js/core.js?v=") || html.Contains("<script type=\"module\" src=\"/js/k/core.js?v="), url);
+            Assert.True(
+                html.Contains("<script type=\"module\" src=\"/js/core.js?v=")
+                    || html.Contains("<script type=\"module\" src=\"/js/k/core.js?v="),
+                url
+            );
             Assert.True(ScriptBytes(html) <= FeaturePageScriptBytes, $"{url}: {ScriptBytes(html)} bytes of script");
         }
     }
