@@ -4,10 +4,10 @@
     ViewData[PageWidth.Key] = PageWidth.Reading;
 }
 
-<k-card kind="hero" class="k-status" data-status-page="503">
-    <p class="k-status-code k-num" aria-hidden="true">503</p>
+<k-card kind="hero" class="k-sp-status" data-status-page="503">
+    <p class="k-sp-status-code k-num" aria-hidden="true">503</p>
     <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Status.TakingTooLong.Title"].Value, L["Status.TakingTooLong.Body"].Value)' />
-    <p class="k-status-actions">
+    <p class="k-sp-status-actions">
         @if (Model.RetryPath is { } retry)
         {
             <k-button href="@retry" data-error-retry>@L["Status.TakingTooLong.Retry"]</k-button>

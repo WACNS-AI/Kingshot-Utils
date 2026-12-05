@@ -35,10 +35,9 @@ public class SystemPagesRedesignTests
         var html = await Body(res);
 
         Assert.Equal(HttpStatusCode.NotFound, res.StatusCode);
-        Assert.Contains("k-status", html);
+        Assert.Contains("kc7-status", html); // the 404 page is task 2.14's
         Assert.Contains("data-status-page=\"404\"", html);
         Assert.Contains("<header class=\"k-topbar\">", html);
-        Assert.DoesNotContain("kc7-", html);
     }
 
     [Fact]

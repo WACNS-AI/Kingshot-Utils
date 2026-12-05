@@ -4,10 +4,15 @@
     ViewData["Title"] = L["Privacy.Title"].Value;
     ViewData[PageWidth.Key] = PageWidth.Reading;
     var siteName = (await SafeSettings.GetAsync(Context.RequestAborted)).NameFor(CultureInfo.CurrentUICulture.Name);
+    Func<object?, IHtmlContent> deleteBody =
+        @<text>
+            <p>@L["Privacy.Delete.Body"]</p>
+            <div class="k-actions"><k-button kind="glass" href="@Url.Content("~/privacy/delete-data")">@L["Privacy.Delete.Link"]</k-button></div>
+        </text>;
     IHtmlContent Text(string text) => new HtmlContentBuilder().AppendHtml("<p>").Append(text).AppendHtml("</p>");
 }
 
-<article class="k-legal" aria-labelledby="privacy-title">
+<article class="k-legal">
     <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Privacy.Title"].Value, L["Privacy.Intro", siteName].Value)' />
 
     <k-card kind="hero" aria-labelledby="privacy-summary-title">
@@ -31,12 +36,5 @@
     @await Html.PartialAsync("K/_Fold", new KFoldVm("privacy-not-stored", L["Privacy.NotStored.Title"].Value, false, Text(L["Privacy.NotStored.Body"].Value)))
     @await Html.PartialAsync("K/_Fold", new KFoldVm("privacy-use", L["Privacy.Use.Title"].Value, false, Text(L["Privacy.Use.Body"].Value)))
     @await Html.PartialAsync("K/_Fold", new KFoldVm("privacy-cookies", L["Privacy.Cookies.Title"].Value, false, Text(L["Privacy.Cookies.Body"].Value)))
-    @{
-        Func<object?, IHtmlContent> deleteBody =
-            @<text>
-                <p>@L["Privacy.Delete.Body"]</p>
-                <div class="k-actions"><k-button kind="glass" href="@Url.Content("~/privacy/delete-data")">@L["Privacy.Delete.Link"]</k-button></div>
-            </text>;
-    }
     @await Html.PartialAsync("K/_Fold", new KFoldVm("privacy-delete", L["Privacy.Delete.Title"].Value, false, deleteBody(null)))
 </article>

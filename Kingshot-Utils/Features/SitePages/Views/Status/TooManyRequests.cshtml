@@ -9,13 +9,9 @@
     <meta name="retry-after" content="@retry.ToString(CultureInfo.InvariantCulture)" />
 }
 
-<k-card kind="hero" class="k-status" data-status-page="429">
-    <p class="k-status-code k-num" aria-hidden="true">429</p>
+<k-card kind="hero" class="k-sp-status" data-status-page="429">
+    <p class="k-sp-status-code k-num" aria-hidden="true">429</p>
     <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Status.TooMany.Title"].Value)' />
-    @* Drawn here, not with _ApiProblem: that partial still wears the old notice classes, and this page is the quota-exhausted case only. *@
-    <div class="k-notice k-notice--warn" role="alert" data-problem="@MightPulseStatus.QuotaExhausted">
-        <span class="k-notice__dot" aria-hidden="true"></span>
-        <p class="k-notice__text">@L["Problem.QuotaExhausted"]</p>
-    </div>
-    <p class="k-status-reload">@L["Status.TooMany.Reload"]</p>
+    <div data-problem="@MightPulseStatus.QuotaExhausted"><partial name="K/_Notice" model='new KNoticeVm("warn", L["Problem.QuotaExhausted"].Value, null)' /></div>
+    <p class="k-sp-status-reload">@L["Status.TooMany.Reload"]</p>
 </k-card>
