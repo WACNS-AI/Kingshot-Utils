@@ -56,8 +56,9 @@ public class StatusPagesTests
         Assert.True(res.Headers.Contains("Retry-After"));
         Assert.True(int.Parse(res.Headers.GetValues("Retry-After").Single()) > 0);
         Assert.Equal("text/html", res.Content.Headers.ContentType!.MediaType);
-        Assert.Contains("<header class=\"shell\">", html);
-        Assert.Contains("class=\"tabbar\"", html);
+        Assert.Contains("class=\"k-topbar\"", html);
+        Assert.Contains("class=\"k-tabbar\"", html);
+        Assert.Contains("data-status-page=\"429\"", html);
         Assert.Contains(htmlAttr, html);
         Assert.Contains("data-problem=\"QuotaExhausted\"", html);
         Assert.Contains(message, html);

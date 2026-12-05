@@ -3946,3 +3946,77 @@
     list-style: none;
   }
 }
+/* Site pages: privacy, data deletion, removal request, status pages and the feature gate. */
+@layer k-pages {
+  .k-legal,
+  .k-gate {
+    display: grid;
+    gap: var(--k-space-4);
+    line-height: var(--k-lh-body);
+  }
+
+  .k-legal > .k-page-header,
+  .k-gate > .k-page-header {
+    margin-block-end: 0;
+  }
+
+  .k-legal-title {
+    margin-block-end: var(--k-space-3);
+    font-size: var(--k-text-xl);
+  }
+
+  .k-legal .k-card > p + p,
+  .k-legal .k-card > p + .k-notice,
+  .k-legal .k-card > ul,
+  .k-legal .k-card > ol,
+  .k-legal .k-card > ol + .k-notice,
+  .k-legal .k-card > .k-notice + .k-actions {
+    margin-block-start: var(--k-space-3);
+  }
+
+  .k-legal-list {
+    padding-inline-start: var(--k-space-5);
+  }
+
+  .k-legal-list > li + li {
+    margin-block-start: var(--k-space-2);
+  }
+
+  .k-steps {
+    display: grid;
+    gap: var(--k-space-2);
+    padding-inline-start: var(--k-space-5);
+  }
+
+  .k-legal .k-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--k-space-2);
+    margin-block-start: var(--k-space-4);
+  }
+
+  .k-legal-form {
+    display: grid;
+    gap: var(--k-space-4);
+  }
+
+  .k-legal-back {
+    font-size: var(--k-text-sm);
+  }
+
+  .k-legal-back a {
+    color: var(--k-accent-2);
+  }
+
+  /* The gate: a lock chip over the notice text and its one action. */
+  .k-gate-chip {
+    margin-block-end: var(--k-space-3);
+  }
+
+  .k-gate-notice {
+    display: grid;
+    justify-items: start;
+    gap: var(--k-space-3);
+    min-inline-size: 0;
+  }
+}
