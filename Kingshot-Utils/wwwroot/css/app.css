@@ -1,4 +1,4 @@
-/* GENERATED FILE: do not edit. Built from wwwroot/css/src (file order in _order.txt): edit the sources, then build. */
+/* GENERATED FILE: do not edit. Built from the *.css files of wwwroot/css/v2/app (app.css) or wwwroot/css/v2/admin (admin.css), in file-name order: edit the sources, then build. */
 
 /* Cascade order for the whole app bundle. Later layers win over earlier ones whatever the selector weight. */
 @layer k-reset, k-base, k-components, k-pages, k-utilities;
@@ -696,7 +696,8 @@
     min-block-size: var(--k-topbar-h);
     max-inline-size: var(--k-page-max);
     margin-inline: auto;
-    padding-inline: max(var(--k-gutter), env(safe-area-inset-left, 0px)) max(var(--k-gutter), env(safe-area-inset-right, 0px));
+    padding-left: max(var(--k-gutter), env(safe-area-inset-left, 0px));
+    padding-right: max(var(--k-gutter), env(safe-area-inset-right, 0px));
   }
 
   .k-brand {
@@ -1011,7 +1012,8 @@
     max-inline-size: var(--k-page-max);
     margin-inline: auto;
     padding-block: var(--k-space-5);
-    padding-inline: max(var(--k-gutter), env(safe-area-inset-left, 0px)) max(var(--k-gutter), env(safe-area-inset-right, 0px));
+    padding-left: max(var(--k-gutter), env(safe-area-inset-left, 0px));
+    padding-right: max(var(--k-gutter), env(safe-area-inset-right, 0px));
   }
 
   .k-page:focus {
@@ -1080,7 +1082,8 @@
      still positions against the screen (a backdrop-filter on the nav itself would trap it). --- */
   .k-tabbar {
     position: fixed;
-    inset-inline: max(var(--k-space-3), env(safe-area-inset-left, 0px)) max(var(--k-space-3), env(safe-area-inset-right, 0px));
+    left: max(var(--k-space-3), env(safe-area-inset-left, 0px));
+    right: max(var(--k-space-3), env(safe-area-inset-right, 0px));
     inset-block-end: calc(var(--k-space-3) + var(--k-safe-bottom));
     z-index: var(--k-z-nav);
     display: flex;
@@ -1534,7 +1537,7 @@
 
   /* The tick is a bottom and a start border turned -45deg: right to left the start border is the right one and the tick would
      read mirrored, so there the bottom and the END border make it (the left one). */
-  .k-check-input:dir(rtl)::before {
+  [dir="rtl"] .k-check-input::before {
     border-inline-start: 0;
     border-inline-end: 2px solid var(--k-on-accent);
   }
@@ -1571,11 +1574,12 @@
     transform: translateX(1.375rem);
   }
 
-  .k-switch .k-check-input:dir(rtl)::before {
+  /* [dir="rtl"] on an ancestor (the page's html), not :dir(): older browsers lack :dir() and would slide the thumb out of the track. */
+  [dir="rtl"] .k-switch .k-check-input::before {
     transform: translateX(-0.125rem);
   }
 
-  .k-switch .k-check-input:dir(rtl):checked::before {
+  [dir="rtl"] .k-switch .k-check-input:checked::before {
     transform: translateX(-1.375rem);
   }
 
@@ -2931,7 +2935,8 @@
   }
 }
 /* Sheet: a native dialog.k-sheet from K/_Sheet. A bottom sheet on a phone, a centred panel from 40rem. It opens with
-   showModal() (invoker command or sheet.js); the browser puts it in the top layer, so it needs no z-index. */
+   showModal() (sheet.js); the browser puts it in the top layer, so it needs no z-index. Without scripts its trigger is a link to
+   #id and the :target rule below shows the same dialog, fixed to the screen (no top layer, so it gets a z-index and its own scrim). */
 @layer k-components {
   .k-sheet {
     inline-size: 100%;
@@ -3026,10 +3031,6 @@
     overflow-wrap: anywhere;
   }
 
-  .k-sheet-close-form {
-    display: contents;
-  }
-
   .k-sheet-close {
     display: inline-grid;
     flex: none;
@@ -3038,9 +3039,24 @@
     block-size: var(--k-tap);
     border-radius: var(--k-radius-pill);
     color: var(--k-text-2);
+    text-decoration: none;
     transition:
       background var(--k-dur-fast) var(--k-ease-out),
       color var(--k-dur-fast) var(--k-ease-out);
+  }
+
+  .k-sheet:target:not([open]) {
+    position: fixed;
+    inset-block-end: 0;
+    inset-inline: 0;
+    z-index: var(--k-z-sheet);
+    display: flex;
+    flex-direction: column;
+    opacity: 1;
+    transform: none;
+    box-shadow:
+      var(--k-shadow-2),
+      0 0 0 100vmax color-mix(in srgb, var(--k-bg) 62%, transparent);
   }
 
   .k-sheet-close:hover {
@@ -3071,6 +3087,12 @@
       .k-sheet[open] {
         transform: translateY(1rem) scale(0.98);
       }
+    }
+
+    .k-sheet:target:not([open]) {
+      inset-block: 0;
+      block-size: fit-content;
+      transform: none;
     }
 
     .k-sheet-head::before {

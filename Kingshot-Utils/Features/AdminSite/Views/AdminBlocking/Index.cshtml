@@ -85,7 +85,7 @@
                                 <span class="k-adm-sub"><time datetime="@Iso(u.BannedUtc)" data-local="both">@Plain(u.BannedUtc)</time></span>
                             </div>
                             <div class="k-adm-actions">
-                                <k-button kind="glass" size="sm" href="/admin/traffic?range=30d&amp;user=@u.Id.ToString(inv)">@L["Admin.Blocking.Requests"]</k-button>
+                                <k-button kind="glass" size="sm" href="@($"/admin/traffic?range=30d&user={u.Id.ToString(inv)}")">@L["Admin.Blocking.Requests"]</k-button>
                                 <k-confirm trigger="@L["Admin.Blocking.Unban"].Value" trigger-label="@($"{L["Admin.Blocking.Unban"].Value} {u.DisplayName}")" question="@L["Admin.Blocking.UnbanQuestion"].Value">
                                     <form method="post" action="/admin/users/@u.Id.ToString(inv)/ban">
                                         @Html.AntiForgeryToken()

@@ -12,7 +12,7 @@
         @if (!Model.IsConfigured)
         {
             <div data-login-unconfigured>
-                <partial name="K/_Notice" model='new KNoticeVm("error", L["Admin.NotConfigured"].Value, null)' />
+                <partial name="K/_Notice" model='new KNoticeVm("warn", L["Admin.NotConfigured"].Value, null)' />
             </div>
         }
         else

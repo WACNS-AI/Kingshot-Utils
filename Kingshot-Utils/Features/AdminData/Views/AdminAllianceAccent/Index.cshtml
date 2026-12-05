@@ -13,12 +13,7 @@
 <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Admin.AllianceAccent.Title"].Value, L["Admin.AllianceAccent.Help"].Value)' />
 
 <div class="k-ad-panes">
-    @if (Model.Invalid)
-    {
-        <div data-admin-errors="hue">
-            <partial name="K/_Notice" model='new KNoticeVm("error", L["Admin.AllianceAccent.Invalid"].Value, null)' />
-        </div>
-    }
+    @* An invalid hue is reported once, by the field's own error below (a second notice here would be read out twice). *@
 
     <k-card class="k-ad-panel" role="region" aria-labelledby="accent-heading">
             <h2 class="k-ad-title" id="accent-heading">@L["Admin.AllianceAccent.Heading"]</h2>

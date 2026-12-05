@@ -443,6 +443,33 @@ public class ControlComponentTests
         }
     }
 
+    [Theory]
+    [InlineData("k-num", "k-num k-input")]
+    [InlineData("k-input", "k-input")]
+    [InlineData("k-input k-num", "k-input k-num")]
+    public async Task Only_the_component_class_stops_the_helper_adding_it(string given, string expected)
+    {
+        var html = await RenderFieldAsync(
+            new KFieldTagHelper(new KeyLocalizer()) { Label = "Kingdom" },
+            "input",
+            new TagHelperAttributeList { { "id", "kid" }, { "name", "Kid" }, { "class", given } },
+            ViewContextWith()
+        );
+        Assert.Contains($"class=\"{expected}\"", html);
+    }
+
+    [Fact]
+    public async Task A_select_with_a_utility_class_still_gets_k_select()
+    {
+        var html = await RenderFieldAsync(
+            new KFieldTagHelper(new KeyLocalizer()) { Label = "Zone" },
+            "select",
+            new TagHelperAttributeList { { "id", "zone" }, { "name", "Zone" }, { "class", "k-wide" } },
+            ViewContextWith()
+        );
+        Assert.Contains("class=\"k-wide k-select\"", html);
+    }
+
     // ---- helpers ----
 
     private static async Task<string> RenderFieldAsync(

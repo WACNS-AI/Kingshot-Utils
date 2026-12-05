@@ -305,7 +305,7 @@ public sealed class AdminController(
                 .Select(x => x.ToLowerInvariant())
                 .Distinct(StringComparer.Ordinal)
                 .ToList();
-        if (battleStages.Count > SiteSettings.MaxKvkBattleStages || battleStages.Any(x => x.Length > 40))
+        if (battleStages.Count > SiteSettings.MaxKvkBattleStages || battleStages.Any(x => x.Length > SiteSettings.MaxKvkBattleStageLength))
             errors.Add("KvkBattleStagesInvalid");
         var defaultTheme = string.IsNullOrWhiteSpace(form.DefaultTheme) ? current.DefaultTheme : form.DefaultTheme.Trim();
         if (defaultTheme != "auto" && !enabledThemes.Contains(defaultTheme, StringComparer.Ordinal))

@@ -69,7 +69,8 @@
     min-block-size: var(--k-topbar-h);
     max-inline-size: var(--k-page-max);
     margin-inline: auto;
-    padding-inline: max(var(--k-gutter), env(safe-area-inset-left, 0px)) max(var(--k-gutter), env(safe-area-inset-right, 0px));
+    padding-left: max(var(--k-gutter), env(safe-area-inset-left, 0px));
+    padding-right: max(var(--k-gutter), env(safe-area-inset-right, 0px));
   }
 
   .k-brand {
@@ -384,7 +385,8 @@
     max-inline-size: var(--k-page-max);
     margin-inline: auto;
     padding-block: var(--k-space-5);
-    padding-inline: max(var(--k-gutter), env(safe-area-inset-left, 0px)) max(var(--k-gutter), env(safe-area-inset-right, 0px));
+    padding-left: max(var(--k-gutter), env(safe-area-inset-left, 0px));
+    padding-right: max(var(--k-gutter), env(safe-area-inset-right, 0px));
   }
 
   .k-page:focus {
@@ -453,7 +455,8 @@
      still positions against the screen (a backdrop-filter on the nav itself would trap it). --- */
   .k-tabbar {
     position: fixed;
-    inset-inline: max(var(--k-space-3), env(safe-area-inset-left, 0px)) max(var(--k-space-3), env(safe-area-inset-right, 0px));
+    left: max(var(--k-space-3), env(safe-area-inset-left, 0px));
+    right: max(var(--k-space-3), env(safe-area-inset-right, 0px));
     inset-block-end: calc(var(--k-space-3) + var(--k-safe-bottom));
     z-index: var(--k-z-nav);
     display: flex;

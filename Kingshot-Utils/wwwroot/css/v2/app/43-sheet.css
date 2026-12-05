@@ -1,5 +1,6 @@
 /* Sheet: a native dialog.k-sheet from K/_Sheet. A bottom sheet on a phone, a centred panel from 40rem. It opens with
-   showModal() (invoker command or sheet.js); the browser puts it in the top layer, so it needs no z-index. */
+   showModal() (sheet.js); the browser puts it in the top layer, so it needs no z-index. Without scripts its trigger is a link to
+   #id and the :target rule below shows the same dialog, fixed to the screen (no top layer, so it gets a z-index and its own scrim). */
 @layer k-components {
   .k-sheet {
     inline-size: 100%;
@@ -94,10 +95,6 @@
     overflow-wrap: anywhere;
   }
 
-  .k-sheet-close-form {
-    display: contents;
-  }
-
   .k-sheet-close {
     display: inline-grid;
     flex: none;
@@ -106,9 +103,24 @@
     block-size: var(--k-tap);
     border-radius: var(--k-radius-pill);
     color: var(--k-text-2);
+    text-decoration: none;
     transition:
       background var(--k-dur-fast) var(--k-ease-out),
       color var(--k-dur-fast) var(--k-ease-out);
+  }
+
+  .k-sheet:target:not([open]) {
+    position: fixed;
+    inset-block-end: 0;
+    inset-inline: 0;
+    z-index: var(--k-z-sheet);
+    display: flex;
+    flex-direction: column;
+    opacity: 1;
+    transform: none;
+    box-shadow:
+      var(--k-shadow-2),
+      0 0 0 100vmax color-mix(in srgb, var(--k-bg) 62%, transparent);
   }
 
   .k-sheet-close:hover {
@@ -139,6 +151,12 @@
       .k-sheet[open] {
         transform: translateY(1rem) scale(0.98);
       }
+    }
+
+    .k-sheet:target:not([open]) {
+      inset-block: 0;
+      block-size: fit-content;
+      transform: none;
     }
 
     .k-sheet-head::before {

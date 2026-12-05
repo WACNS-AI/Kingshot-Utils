@@ -128,8 +128,9 @@ public class ComponentCssTests
     public void Switch_knob_mirrors_right_to_left()
     {
         var css = SiteCssTests.Source("21-forms.css");
-        Assert.Contains(".k-switch .k-check-input:dir(rtl)::before", css);
-        Assert.Contains(".k-switch .k-check-input:dir(rtl):checked::before", css);
+        // An [dir="rtl"] ancestor, not :dir(): a browser without :dir() would slide the knob out of its track.
+        Assert.Contains("[dir=\"rtl\"] .k-switch .k-check-input::before", css);
+        Assert.Contains("[dir=\"rtl\"] .k-switch .k-check-input:checked::before", css);
     }
 
     [Fact]
