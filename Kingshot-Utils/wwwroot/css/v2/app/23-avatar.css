@@ -1,0 +1,33 @@
+/* Avatar and crest. Size an avatar with --k-avatar-size (the partial sets it); the crest with --k-crest-size. */
+@layer k-components {
+  .k-avatar {
+    flex: none;
+    box-sizing: border-box;
+    inline-size: var(--k-avatar-size, 2.5rem);
+    block-size: var(--k-avatar-size, 2.5rem);
+    border-radius: 50%;
+    border: 1px solid var(--k-line);
+    background-color: var(--k-surface);
+    object-fit: cover;
+  }
+
+  .k-avatar--initial {
+    display: inline-grid;
+    place-items: center;
+    border-color: transparent;
+    background-color: var(--k-accent);
+    background-image: linear-gradient(135deg, var(--k-accent), var(--k-accent-2));
+    color: var(--k-on-accent);
+    font-size: calc(var(--k-avatar-size, 2.5rem) * 0.42);
+    font-weight: 700;
+    line-height: 1;
+    user-select: none;
+  }
+
+  .k-crest {
+    flex: none;
+    inline-size: var(--k-crest-size, 2rem);
+    block-size: auto;
+    filter: drop-shadow(0 0 0.75rem var(--k-accent));
+  }
+}

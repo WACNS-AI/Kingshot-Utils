@@ -1,0 +1,49 @@
+/* Empty state: centred, quiet, one optional action. */
+@layer k-components {
+  .k-empty {
+    display: grid;
+    justify-items: center;
+    gap: var(--k-space-2);
+    padding: var(--k-space-7) var(--k-space-5);
+    text-align: center;
+  }
+
+  .k-empty__icon {
+    display: grid;
+    place-items: center;
+    inline-size: 3.5rem;
+    block-size: 3.5rem;
+    margin-block-end: var(--k-space-2);
+    border-radius: var(--k-radius-lg);
+    background: color-mix(in srgb, var(--k-accent) 16%, var(--k-surface));
+    color: var(--k-accent-2);
+  }
+
+  .k-empty__title {
+    font-size: var(--k-text-lg);
+    font-weight: 600;
+  }
+
+  .k-empty__body {
+    max-inline-size: 28rem;
+    color: var(--k-text-2);
+  }
+
+  .k-empty__action {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--k-tap);
+    margin-block-start: var(--k-space-3);
+    padding-inline: var(--k-space-5);
+    border-radius: var(--k-radius-pill);
+    background: var(--k-accent);
+    color: var(--k-on-accent);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .k-empty__action:focus-visible {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: 3px;
+  }
+}

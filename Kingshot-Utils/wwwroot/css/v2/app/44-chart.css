@@ -1,0 +1,94 @@
+/* Chart frame: figure.k-chart from K/_ChartFrame. The chart itself is the page's svg or canvas inside .k-chart-plot; series colours
+   come from --k-series-1..6, set on the legend keys and on any plot element carrying data-series. */
+@layer k-components {
+  .k-chart {
+    display: grid;
+    gap: var(--k-space-4);
+    padding: var(--k-space-5);
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-radius-lg);
+    background: var(--k-surface);
+  }
+
+  .k-chart-head {
+    display: grid;
+    gap: var(--k-space-1);
+  }
+
+  .k-chart-title {
+    font-size: var(--k-text-lg);
+    font-weight: 650;
+  }
+
+  .k-chart-summary {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-chart-plot {
+    min-inline-size: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .k-chart-plot :is(svg, canvas) {
+    inline-size: 100%;
+    block-size: auto;
+  }
+
+  .k-chart [data-series="1"] { --k-series: var(--k-series-1); }
+  .k-chart [data-series="2"] { --k-series: var(--k-series-2); }
+  .k-chart [data-series="3"] { --k-series: var(--k-series-3); }
+  .k-chart [data-series="4"] { --k-series: var(--k-series-4); }
+  .k-chart [data-series="5"] { --k-series: var(--k-series-5); }
+  .k-chart [data-series="6"] { --k-series: var(--k-series-6); }
+
+  .k-chart-plot [data-series] {
+    color: var(--k-series);
+  }
+
+  .k-chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--k-space-2) var(--k-space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-chart-key {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--k-space-2);
+  }
+
+  .k-chart-key::before {
+    content: "";
+    flex: none;
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+    border-radius: var(--k-radius-pill);
+    background: var(--k-series);
+  }
+
+  .k-chart-data-head {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--k-tap);
+    color: var(--k-accent-2);
+    font-size: var(--k-text-sm);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .k-chart-data-head:focus-visible {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: 2px;
+    border-radius: var(--k-radius-sm);
+  }
+
+  .k-chart-data-body {
+    margin-block-start: var(--k-space-3);
+  }
+}

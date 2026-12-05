@@ -1,0 +1,59 @@
+/* Skeleton: bars with a soft shimmer where content will be. */
+@layer k-components {
+  .k-skel {
+    display: grid;
+    gap: var(--k-space-3);
+  }
+
+  .k-skel__bar {
+    display: block;
+    block-size: 1rem;
+    border-radius: var(--k-radius-sm);
+    background-color: color-mix(in srgb, var(--k-text) 8%, transparent);
+    background-image: linear-gradient(90deg, transparent, color-mix(in srgb, var(--k-text) 10%, transparent), transparent);
+    background-repeat: no-repeat;
+    background-size: 50% 100%;
+    animation: k-skel-shimmer 1.4s var(--k-ease-in-out) infinite;
+  }
+
+  .k-skel__bar:nth-of-type(3n + 2) {
+    inline-size: 80%;
+  }
+
+  .k-skel__bar:nth-of-type(3n) {
+    inline-size: 60%;
+  }
+
+  .k-skel__sr {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @keyframes k-skel-shimmer {
+    from {
+      background-position: -100% 0;
+    }
+    to {
+      background-position: 200% 0;
+    }
+  }
+
+  /* Forced colours drop backgrounds: outline the bars so they stay visible. */
+  @media (forced-colors: active) {
+    .k-skel__bar {
+      border: 1px solid CanvasText;
+      background: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .k-skel__bar {
+      animation: none;
+    }
+  }
+}

@@ -1,0 +1,19 @@
+@* In-page tabs: each tab is a link to a view of the same page, so the address says which one is open and no script is needed.
+   Model: KTabsVm. The active tab carries aria-current="page". *@
+@model KTabsVm
+<nav class="k-tabs" aria-label="@Model.Label">
+    <ul class="k-tabs-list">
+        @foreach (var tab in Model.Items)
+        {
+            <li>
+                <a class="k-tab@(tab.Active ? " is-active" : "")" href="@tab.Href" aria-current="@(tab.Active ? "page" : null)">
+                    <span class="k-tab-label" dir="auto">@tab.Label</span>
+                    @if (tab.Count is { } count)
+                    {
+                        <span class="k-tab-count">@count.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)</span>
+                    }
+                </a>
+            </li>
+        }
+    </ul>
+</nav>

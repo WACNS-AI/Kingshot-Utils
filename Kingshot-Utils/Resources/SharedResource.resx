@@ -2444,6 +2444,10 @@
   <data name="Pager.Newer" xml:space="preserve"><value>Newer rows</value></data>
   <data name="Pager.Older" xml:space="preserve"><value>Older rows</value></data>
   <data name="Pager.GoTo" xml:space="preserve"><value>Page {0}</value></data>
+  <data name="Sheet.Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Chart.ViewData" xml:space="preserve"><value>View as table</value></data>
+  <data name="Fold.Load" xml:space="preserve"><value>Show the list</value></data>
+  <data name="Fold.LoadHint" xml:space="preserve"><value>This list is long, so it stays closed until you ask for it.</value></data>
   <data name="Admin.Traffic.Clamped" xml:space="preserve"><value>The range was cut to the last {0} days. Change the limit in Admin → Settings → Lists and page weight.</value></data>
   <data name="Admin.Traffic.TooSlow" xml:space="preserve"><value>That summary took too long and was stopped to protect the server. Pick a shorter range or add a filter.</value></data>
   <data name="Admin.Traffic.AsOf" xml:space="preserve"><value>Summary as of {0} UTC</value></data>
@@ -2837,7 +2841,14 @@
   <data name="Admin.Error.ShareCardMaxAgeHoursRange" xml:space="preserve"><value>The share card keep time must be a whole number of hours from 1 to 720.</value></data>
   <data name="Admin.Error.ClaimResultShownMinutesRange" xml:space="preserve"><value>The minutes to show a finished claim must be a whole number from 1 to 120.</value></data>
   <data name="Kc.Field.Required" xml:space="preserve"><value>Required</value></data>
+  <data name="K.Field.Required" xml:space="preserve"><value>Required</value></data>
   <data name="Kc.Loading" xml:space="preserve"><value>Loading…</value></data>
+  <data name="K.Loading" xml:space="preserve"><value>Loading…</value></data>
+  <data name="K.Notice.More" xml:space="preserve"><value>Details</value></data>
+  <data name="K.Spark.Alt" xml:space="preserve"><value>Trend over {0} readings: from {1} to {2}</value></data>
+  <data name="K.Stat.Down" xml:space="preserve"><value>Down</value></data>
+  <data name="K.Stat.Flat" xml:space="preserve"><value>No change</value></data>
+  <data name="K.Stat.Up" xml:space="preserve"><value>Up</value></data>
   <data name="StyleGuide.Title" xml:space="preserve"><value>Style guide</value></data>
   <data name="StyleGuide.Eyebrow" xml:space="preserve"><value>Owner tools</value></data>
   <data name="StyleGuide.Lede" xml:space="preserve"><value>Every shared component in its states, in both languages. Sample text only, no game data.</value></data>
