@@ -1197,9 +1197,9 @@
     inset-block-end: calc(100% + var(--k-space-2));
   }
 
-  /* The floating search button never covers a field: it hides while a field has focus and on pages with their own search field. */
-  body:has(:is(input, textarea, select):focus) .k-search-slot--tabbar,
-  body:has([data-page-search]) .k-search-slot--tabbar {
+  /* The floating search button never covers a field while someone types in it: it hides while a page field has focus. The
+     spotlight's own field is not counted, because closing the spotlight returns the focus to this button. */
+  body:has(:is(input, textarea, select):focus):not(:has(.k-spot :focus)) .k-search-slot--tabbar {
     display: none;
   }
 

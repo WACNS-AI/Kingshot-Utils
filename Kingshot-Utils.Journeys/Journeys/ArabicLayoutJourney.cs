@@ -43,7 +43,9 @@ public sealed class ArabicLayoutJourney(JourneySite site, Browser browser)
     /// </summary>
     private const string OneLineScript = """
         (scope) => {
-          const selector = '.k-num, .k-pass__value, .k-cd__unit, .k-tab-label, [data-nowrap]';
+          // .k-num itself is not here yet: column headers (th.k-num) and two-score cells may wrap by design, and a countdown digit
+          // (.k-cd__val) is a roll strip that stacks two digits. Making every number one line is S8-f's rule R2.
+          const selector = '.k-pass__value, .k-cd__unit, .k-tab-label, [data-nowrap]';
           const lines = (el) => {
             const range = document.createRange();
             range.selectNodeContents(el);
