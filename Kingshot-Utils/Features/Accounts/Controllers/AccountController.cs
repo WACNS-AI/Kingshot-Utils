@@ -26,7 +26,9 @@ public sealed class AccountController(
     IMightPulseClient mightPulse,
     GovernorLinkStore links,
     GovernorClaimStore claims,
-    IUserPreferenceStore preferences
+    IUserPreferenceStore preferences,
+    ViewAs.ViewAsStore viewAsStore,
+    ViewAs.ViewAsService viewAs
 ) : Controller
 {
     private const string ProviderItem = "provider";
@@ -197,8 +199,16 @@ public sealed class AccountController(
     [AllowAnonymous] // reachable while the site is behind sign-in (SiteSettings.RequireSignIn)
     [Audit("auth.signout")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> SignOutUser()
+    public async Task<IActionResult> SignOutUser(CancellationToken ct)
     {
+        // While the owner views as a user, "sign out" ends the view; the owner's own sign-in stays as it was.
+        if (ViewAs.ViewAsState.Of(HttpContext) is not null)
+        {
+            await viewAs.StopAsync(HttpContext, ct);
+            return Redirect("/admin/users");
+        }
+
+        await viewAs.EndAllForSignOutAsync(HttpContext, ct); // an owner signing out ends any view they left open
         await HttpContext.SignOutAsync(AuthSchemes.User);
         await HttpContext.SignOutAsync(Kingshot_Utils.Admin.AdminAuth.Scheme); // "Sign out" means out of both cookies
         return Redirect("/");
@@ -238,6 +248,7 @@ public sealed class AccountController(
                 ClaimsOpen = ClaimsOpen(s),
                 ContactGovernorId = s.ClaimContactGovernorId,
                 ClaimsPage = await claims.ForClaimantPagedAsync(user.Id, PageRequest.From(claimsPage, s.ListPageSize), ct),
+                ViewedByOwnerUtc = s.ViewAsNotifyUser ? await viewAsStore.LastViewedAsync(user.Id, ct) : null,
                 MovedAway = await claims.MovedAwayFromAsync(
                     user.Id,
                     time.GetUtcNow().UtcDateTime.AddDays(-s.ClaimNoticeDays),

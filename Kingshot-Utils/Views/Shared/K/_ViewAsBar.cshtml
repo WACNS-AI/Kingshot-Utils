@@ -1,0 +1,23 @@
+@* The "viewing as" bar of the owner's view-as session: who, in which mode, how long is left, and Stop. It sits inside the sticky top
+   bar of _Layout, so it is on every page for as long as the session lasts. Stop is a POST (antiforgery) that ends the session.
+   Usage: <partial name="K/_ViewAsBar" model="viewing" /> with the ViewAsState of the request. *@
+@using Kingshot_Utils.Features.ViewAs
+@model ViewAsState
+@inject TimeProvider Time
+@{
+    var minutes = Math.Max(1, (int)Math.Ceiling((Model.Session.ExpiresUtc - Time.GetUtcNow().UtcDateTime).TotalMinutes));
+    var mode = ViewAsModes.Key(Model.Session.Mode);
+}
+<div class="k-viewas" role="status" aria-label="@L["ViewAs.Bar.Label"]" data-viewas="@mode" data-viewas-user="@Model.Target.Id">
+    <div class="k-viewas__in">
+        <p class="k-viewas__text">
+            @L["ViewAs.Bar.Viewing"] <strong class="k-viewas__name" dir="auto"><bdi>@Model.Target.DisplayName</bdi></strong>
+            <span aria-hidden="true">·</span> <span data-viewas-mode>@L[$"ViewAs.Bar.Mode.{mode}"]</span>
+            <span aria-hidden="true">·</span> <span data-viewas-ends>@string.Format(System.Globalization.CultureInfo.CurrentCulture, L["ViewAs.Bar.Ends"].Value, minutes)</span>
+        </p>
+        <form method="post" action="~/view-as/stop">
+            @Html.AntiForgeryToken()
+            <k-button type="submit" kind="glass" size="sm" data-viewas-stop>@L["ViewAs.Bar.Stop"]</k-button>
+        </form>
+    </div>
+</div>

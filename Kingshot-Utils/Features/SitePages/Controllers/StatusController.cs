@@ -18,6 +18,9 @@ public sealed class StatusController : Controller
         if (code is < 400 or > 599)
             code = StatusCodes.Status404NotFound;
         Response.StatusCode = code;
+        // A request the view-as policy refused: say why, in the owner's own words (Features/ViewAs/ViewAsPolicy.cs).
+        if (code == StatusCodes.Status403Forbidden && HttpContext.Items[ViewAs.ViewAsState.BlockItemKey] is ViewAs.ViewAsBlock block)
+            return View("ViewAsBlocked", block);
         return code switch
         {
             StatusCodes.Status404NotFound => View("NotFound"),

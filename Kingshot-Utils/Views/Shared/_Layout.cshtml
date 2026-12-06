@@ -71,6 +71,11 @@
 <a class="k-skip" href="#main">@L["Site.SkipToContent"]</a>
 
 <header class="k-topbar">
+    @* While the owner views as a user (Features/ViewAs): who, which mode, time left, Stop. Inside the sticky bar, so always in view. *@
+    @if (Kingshot_Utils.Features.ViewAs.ViewAsState.Of(Context) is { } viewing)
+    {
+        <partial name="K/_ViewAsBar" model="viewing"/>
+    }
     <div class="k-topbar-in">
         <a class="k-brand" href="~/">
             <partial name="K/_BrandMark" model="shell.Theme"/>
@@ -189,6 +194,14 @@
         </div>
     </div>
 </header>
+
+@if (Context.Items[Kingshot_Utils.Features.ViewAs.ViewAsState.EndedItemKey] is string viewEnded)
+{
+    @* The owner's view-as session ended on its own (time, target, switch): said once, in the owner's own view. *@
+    <div class="k-banner" role="status" data-viewas-ended="@viewEnded">
+        <p dir="auto">@L[$"ViewAs.Ended.{viewEnded}"]</p>
+    </div>
+}
 
 @if (!string.IsNullOrWhiteSpace(shell.Banner))
 {

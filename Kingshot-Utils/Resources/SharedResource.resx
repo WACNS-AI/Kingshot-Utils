@@ -3443,4 +3443,44 @@
   <data name="Advisor.Enum.AdvisorTroopType.Cavalry" xml:space="preserve"><value>Cavalry</value></data>
   <data name="Advisor.Enum.AdvisorTroopType.Archers" xml:space="preserve"><value>Archers</value></data>
   <!-- end advisor -->
+  <!-- view as user -->
+  <data name="Account.ViewedByOwner" xml:space="preserve"><value>The site owner viewed your account on {0}.</value></data>
+  <data name="ViewAs.Bar.Label" xml:space="preserve"><value>Viewing as another account</value></data>
+  <data name="ViewAs.Bar.Viewing" xml:space="preserve"><value>Viewing as</value></data>
+  <data name="ViewAs.Bar.Mode.readonly" xml:space="preserve"><value>Read-only</value></data>
+  <data name="ViewAs.Bar.Mode.full" xml:space="preserve"><value>Full access</value></data>
+  <data name="ViewAs.Bar.Ends" xml:space="preserve"><value>ends in {0} min</value></data>
+  <data name="ViewAs.Bar.Stop" xml:space="preserve"><value>Stop</value></data>
+  <data name="ViewAs.Blocked.ReadOnly" xml:space="preserve"><value>Read-only view: actions are off</value></data>
+  <data name="ViewAs.Blocked.Forbidden" xml:space="preserve"><value>Not available while viewing as a user</value></data>
+  <data name="ViewAs.Blocked.Hint" xml:space="preserve"><value>Stop viewing to go back to your own account.</value></data>
+  <data name="ViewAs.Ended.expired" xml:space="preserve"><value>The view-as session ended: its time ran out.</value></data>
+  <data name="ViewAs.Ended.target-ineligible" xml:space="preserve"><value>The view-as session ended: that account can no longer be viewed.</value></data>
+  <data name="ViewAs.Ended.disabled" xml:space="preserve"><value>The view-as session ended: the feature was switched off.</value></data>
+  <data name="ViewAs.Ended.full-access-off" xml:space="preserve"><value>The view-as session ended: full access was switched off.</value></data>
+  <data name="Admin.Users.ViewAs.Summary" xml:space="preserve"><value>View as this user</value></data>
+  <data name="Admin.Users.ViewAs.Help" xml:space="preserve"><value>Opens the site as this person sees it. It needs your admin password again, and every page you open is written to the audit log.</value></data>
+  <data name="Admin.Users.ViewAs.Password" xml:space="preserve"><value>Your admin password</value></data>
+  <data name="Admin.Users.ViewAs.Mode" xml:space="preserve"><value>Mode</value></data>
+  <data name="Admin.Users.ViewAs.ModeReadOnly" xml:space="preserve"><value>Read-only: nothing can be changed</value></data>
+  <data name="Admin.Users.ViewAs.ModeFull" xml:space="preserve"><value>Full access: you can act as this user</value></data>
+  <data name="Admin.Users.ViewAs.Button" xml:space="preserve"><value>View as this user</value></data>
+  <data name="Admin.Users.ViewAs.Settings" xml:space="preserve"><value>View as user</value></data>
+  <data name="Admin.Users.ViewAs.SettingsHelp" xml:space="preserve"><value>The owner can open the site as a user sees it, to look into a problem. Full access is off unless you turn it on here.</value></data>
+  <data name="Admin.Users.ViewAs.Set.Enabled" xml:space="preserve"><value>Allow viewing as a user</value></data>
+  <data name="Admin.Users.ViewAs.Set.Full" xml:space="preserve"><value>Offer full access (the owner can act as the user)</value></data>
+  <data name="Admin.Users.ViewAs.Set.Minutes" xml:space="preserve"><value>Session length (minutes)</value></data>
+  <data name="Admin.Users.ViewAs.Set.MinutesHelp" xml:space="preserve"><value>Between 5 and 120. The session ends by itself after this time.</value></data>
+  <data name="Admin.Users.ViewAs.Set.Notify" xml:space="preserve"><value>Tell the user on their account page that the owner viewed it</value></data>
+  <data name="Admin.Users.ViewAs.Set.MaxStarts" xml:space="preserve"><value>Most sessions started per hour</value></data>
+  <data name="Admin.Users.ViewAs.Set.MaxStartsHelp" xml:space="preserve"><value>Between 1 and 200.</value></data>
+  <data name="Admin.Users.Done.viewas-saved" xml:space="preserve"><value>View-as settings saved.</value></data>
+  <data name="Admin.Users.Error.viewas-off" xml:space="preserve"><value>Viewing as a user is switched off.</value></data>
+  <data name="Admin.Users.Error.viewas-full" xml:space="preserve"><value>Full access is switched off, or the mode was not recognised.</value></data>
+  <data name="Admin.Users.Error.viewas-busy" xml:space="preserve"><value>A view-as session is already open.</value></data>
+  <data name="Admin.Users.Error.viewas-target" xml:space="preserve"><value>That account cannot be viewed: it is missing, banned or an owner.</value></data>
+  <data name="Admin.Users.Error.viewas-rate" xml:space="preserve"><value>Too many view-as sessions were started this hour. Try again later.</value></data>
+  <data name="Admin.Users.Error.viewas-locked" xml:space="preserve"><value>Too many wrong passwords. Try again in a few minutes.</value></data>
+  <data name="Admin.Users.Error.viewas-password" xml:space="preserve"><value>The password was wrong. No session was started.</value></data>
+  <data name="Admin.Users.Error.viewas-range" xml:space="preserve"><value>Nothing was saved: the session length is 5 to 120 minutes and the hourly limit 1 to 200.</value></data>
 </root>

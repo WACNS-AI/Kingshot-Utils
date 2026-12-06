@@ -33,6 +33,9 @@ public sealed record AccountModel(
 
     public IReadOnlyList<GovernorClaim> Claims => ClaimsPage.Items;
 
+    /// <summary>When the site owner last viewed this account, to tell the person (null: never, or the notice is switched off).</summary>
+    public DateTime? ViewedByOwnerUtc { get; init; }
+
     /// <summary>Approved claims that recently took this account's player.</summary>
     public IReadOnlyList<GovernorClaim> MovedAway { get; init; } = [];
 }

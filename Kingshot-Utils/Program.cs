@@ -225,7 +225,9 @@ app.Use(
         await next();
     }
 );
+app.UseMiddleware<Kingshot_Utils.Features.ViewAs.ViewAsMiddleware>(); // "View as user": the one place the visitor is swapped (Features/ViewAs)
 app.UseAuthorization();
+app.UseMiddleware<Kingshot_Utils.Features.ViewAs.ViewAsReassertMiddleware>(); // a scheme-named [Authorize] re-reads the owner's cookie; put the target back
 app.UseMiddleware<Kingshot_Utils.Features.Access.HomeLimitExemptionMiddleware>(); // before the limiter: it awaits the reads the live-API partitioner must not block on
 app.UseRateLimiter();
 

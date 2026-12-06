@@ -1,0 +1,13 @@
+@using Kingshot_Utils.Features.ViewAs
+@model ViewAsBlock
+@{
+    // A request refused while the owner views as a user: read-only mode, or a page that is never available while viewing.
+    var key = Model == ViewAsBlock.ReadOnly ? "ViewAs.Blocked.ReadOnly" : "ViewAs.Blocked.Forbidden";
+    ViewData["Title"] = L[key].Value;
+    ViewData[PageWidth.Key] = PageWidth.Reading;
+}
+
+<section class="k-status" data-status-page="403" data-viewas-blocked="@(Model == ViewAsBlock.ReadOnly ? "readonly" : "forbidden")">
+    <p class="k-status__code" aria-hidden="true">403</p>
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(L[key].Value, L["ViewAs.Blocked.Hint"].Value)' />
+</section>

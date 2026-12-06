@@ -680,8 +680,9 @@ public sealed class AdminController(
 
     [HttpPost("logout")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Logout()
+    public async Task<IActionResult> Logout(CancellationToken ct)
     {
+        await HttpContext.RequestServices.GetRequiredService<Kingshot_Utils.Features.ViewAs.ViewAsService>().EndAllForSignOutAsync(HttpContext, ct);
         await HttpContext.SignOutAsync(AdminAuth.Scheme);
         return Redirect("/");
     }

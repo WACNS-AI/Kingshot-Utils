@@ -17,6 +17,7 @@ public class MigrationRunnerTests
         foreach (
             var table in new[]
             {
+                "view_as_sessions",
                 "advisor_accounts",
                 "site_requests",
                 "governor_claims",
@@ -139,6 +140,7 @@ public class MigrationRunnerTests
                 "0049_keyset_paging_indexes",
                 "0050_user_preference",
                 "0051_alliance_accent",
+                "0052_view_as_user",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );

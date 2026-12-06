@@ -3,6 +3,8 @@ using System.Globalization;
 using Kingshot_Utils.Features.Accounts;
 using Kingshot_Utils.Admin;
 using Kingshot_Utils.Features.AdminMembers;
+using Kingshot_Utils.Features.ViewAs;
+using Kingshot_Utils.Settings;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -16,11 +18,31 @@ public sealed class AdminUsersController(
     UserDirectory directory,
     PlanService plans,
     CurrentVisitor visitor,
-    TimeProvider time
+    TimeProvider time,
+    ViewAsService viewAs,
+    ISiteSettingsService settings
 ) : Controller
 {
-    private static readonly string[] DoneCodes = ["banned", "unbanned", "planned", "planended", "deleted", "owner"];
-    private static readonly string[] ErrorCodes = ["owner", "missing", "date", "plan", "note", "confirm", "transfer", "deleteowner"];
+    private static readonly string[] DoneCodes = ["banned", "unbanned", "planned", "planended", "deleted", "owner", "viewas-saved"];
+    private static readonly string[] ErrorCodes =
+    [
+        "owner",
+        "missing",
+        "date",
+        "plan",
+        "note",
+        "confirm",
+        "transfer",
+        "deleteowner",
+        "viewas-off",
+        "viewas-full",
+        "viewas-busy",
+        "viewas-target",
+        "viewas-rate",
+        "viewas-locked",
+        "viewas-password",
+        "viewas-range",
+    ];
 
     public const string TransferWord = "TRANSFER";
 
@@ -42,9 +64,64 @@ public sealed class AdminUsersController(
                 Whitelist(error, ErrorCodes),
                 visitor.UserId,
                 viewerIsOwnerAccount,
-                time.GetUtcNow().UtcDateTime
+                time.GetUtcNow().UtcDateTime,
+                await settings.GetAsync(ct)
             )
         );
+    }
+
+    /// <summary>
+    /// Starts "view as this user" (read-only, or full access while that setting is on). Needs the owner's password again; the
+    /// password is checked by the same credential check and per-IP throttle as /admin/login. The password field is masked in the audit row.
+    /// </summary>
+    [HttpPost("{id:long}/view-as")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> StartViewAs(
+        long id,
+        [FromForm] string? password,
+        [FromForm] string? mode,
+        [FromForm] string? q,
+        [FromForm] int page,
+        CancellationToken ct
+    )
+    {
+        if (!ViewAsModes.TryParse(string.IsNullOrEmpty(mode) ? "readonly" : mode, out var chosen))
+            return Back(q, page, error: "viewas-full");
+
+        return await viewAs.StartAsync(HttpContext, id, chosen, password, ct) switch
+        {
+            ViewAsStartResult.Started => Redirect("/"),
+            ViewAsStartResult.Disabled => Back(q, page, error: "viewas-off"),
+            ViewAsStartResult.FullNotAllowed => Back(q, page, error: "viewas-full"),
+            ViewAsStartResult.AlreadyViewing => Back(q, page, error: "viewas-busy"),
+            ViewAsStartResult.TargetInvalid => Back(q, page, error: "viewas-target"),
+            ViewAsStartResult.RateLimited => Back(q, page, error: "viewas-rate"),
+            ViewAsStartResult.LockedOut => Back(q, page, error: "viewas-locked"),
+            _ => Back(q, page, error: "viewas-password"),
+        };
+    }
+
+    /// <summary>The four "view as user" switches and numbers (audited like every owner POST).</summary>
+    [HttpPost("view-as-settings")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SaveViewAsSettings([FromForm] ViewAsSettingsForm form, CancellationToken ct)
+    {
+        if (!form.IsValid)
+            return Back(null, 1, error: "viewas-range");
+
+        var current = await settings.GetAsync(ct);
+        await settings.SaveAsync(
+            current with
+            {
+                ViewAsEnabled = form.ViewAsEnabled,
+                ViewAsFullAccessEnabled = form.ViewAsFullAccessEnabled,
+                ViewAsMinutes = form.ViewAsMinutes!.Value,
+                ViewAsNotifyUser = form.ViewAsNotifyUser,
+                ViewAsMaxStartsPerHour = form.ViewAsMaxStartsPerHour!.Value,
+            },
+            ct
+        );
+        return Back(null, 1, done: "viewas-saved");
     }
 
     [HttpPost("{id:long}/ban")]

@@ -84,42 +84,99 @@ public sealed class AuditLog(IMySqlDb db, ISiteSettingsService settings, TimePro
             var adminCookie = false;
             if (context is not null)
             {
-                var visitor = context.RequestServices.GetService<CurrentVisitor>();
-                actorId = context.Items[ActorIdItem] as long? ?? visitor?.UserId;
-                actorName = context.Items[ActorNameItem] as string ?? visitor?.DisplayName;
-                adminCookie = context.User.Identities.Any(i => i.IsAuthenticated && i.AuthenticationType == AdminAuth.Scheme);
-                if (actorName is null && adminCookie)
-                    actorName = "owner (password)";
+                if (Features.ViewAs.ViewAsState.Of(context) is { } viewing)
+                {
+                    // Viewing as a user: the principal is the user's, but the actor is the owner behind it, and the row says so.
+                    actorId = viewing.Session.OwnerUserId;
+                    actorName = Cap($"owner (viewing as {viewing.Target.DisplayName})", 100);
+                    adminCookie = true;
+                    details = context.Items[DetailsItem] as string ?? details;
+                    details = $"as owner {viewing.Session.OwnerUserId?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "(password)"} viewing {viewing.Target.Id}"
+                        + (details is null ? "" : "; " + details);
+                }
+                else
+                {
+                    actorId = context.Items[ActorIdItem] as long?;
+                    actorName = context.Items[ActorNameItem] as string;
+                    if (actorId is null || actorName is null)
+                    {
+                        var visitor = context.RequestServices.GetService<CurrentVisitor>();
+                        actorId ??= visitor?.UserId;
+                        actorName ??= visitor?.DisplayName;
+                    }
+
+                    adminCookie = context.User.Identities.Any(i => i.IsAuthenticated && i.AuthenticationType == AdminAuth.Scheme);
+                    if (actorName is null && adminCookie)
+                        actorName = "owner (password)";
+                    details = context.Items[DetailsItem] as string ?? details;
+                }
+
                 target = context.Items[TargetItem] as string ?? target;
-                details = context.Items[DetailsItem] as string ?? details;
                 outcome = context.Items[OutcomeItem] as string ?? outcome;
             }
 
-            var now = time.GetUtcNow().UtcDateTime;
-            await db.ExecuteAsync(
-                "INSERT INTO audit_log (utc, actor_user_id, actor_name, actor_admin_cookie, ip, action, target, details, outcome, trace_id) "
-                    + "VALUES (@now, @actorId, @actorName, @adminCookie, @ip, @action, @target, @details, @outcome, @traceId)",
-                new
-                {
-                    now,
-                    actorId,
-                    actorName = Cap(actorName, 100),
-                    adminCookie,
-                    ip = ClientIp.Of(context),
-                    action = Cap(action, 80)!,
-                    target = Cap(target, 200),
-                    details = Cap(details, MaxDetails),
-                    outcome = Cap(outcome, 80),
-                    traceId = context is null ? Diagnostics.TraceRef.Ambient() : Diagnostics.TraceRef.Current(context),
-                },
-                CancellationToken.None
-            );
-            await PruneAsync(now);
+            await InsertAsync(context, actorId, actorName, adminCookie, action, target, details, outcome);
         }
         catch (Exception ex)
         {
             logger?.LogWarning(ex, "Writing the audit log for {Action} failed", action);
         }
+    }
+
+    /// <summary>
+    /// Records an action of the owner (null id: the break-glass owner) without resolving the request's <see cref="CurrentVisitor"/>.
+    /// The view-as middleware writes through this before it has swapped the user, so nothing may cache the owner as the visitor.
+    /// </summary>
+    public async Task WriteForOwnerAsync(
+        HttpContext context,
+        long? ownerUserId,
+        string action,
+        string? target = null,
+        string? details = null,
+        string? outcome = null
+    )
+    {
+        try
+        {
+            await InsertAsync(context, ownerUserId, ownerUserId is null ? "owner (password)" : "owner", true, action, target, details, outcome);
+        }
+        catch (Exception ex)
+        {
+            logger?.LogWarning(ex, "Writing the audit log for {Action} failed", action);
+        }
+    }
+
+    private async Task InsertAsync(
+        HttpContext? context,
+        long? actorId,
+        string? actorName,
+        bool adminCookie,
+        string action,
+        string? target,
+        string? details,
+        string? outcome
+    )
+    {
+        var now = time.GetUtcNow().UtcDateTime;
+        await db.ExecuteAsync(
+            "INSERT INTO audit_log (utc, actor_user_id, actor_name, actor_admin_cookie, ip, action, target, details, outcome, trace_id) "
+                + "VALUES (@now, @actorId, @actorName, @adminCookie, @ip, @action, @target, @details, @outcome, @traceId)",
+            new
+            {
+                now,
+                actorId,
+                actorName = Cap(actorName, 100),
+                adminCookie,
+                ip = ClientIp.Of(context),
+                action = Cap(action, 80)!,
+                target = Cap(target, 200),
+                details = Cap(details, MaxDetails),
+                outcome = Cap(outcome, 80),
+                traceId = context is null ? Diagnostics.TraceRef.Ambient() : Diagnostics.TraceRef.Current(context),
+            },
+            CancellationToken.None
+        );
+        await PruneAsync(now);
     }
 
     public async Task<KeysetPage<AuditEntry>> SearchAsync(AuditQuery q, KeysetRequest request, CancellationToken ct = default)
