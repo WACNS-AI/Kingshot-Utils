@@ -196,6 +196,12 @@ Kingshot_Utils.Features.Theming.IThemeResolver
     Singleton Kingshot_Utils.Features.Theming.ThemeResolver
 Kingshot_Utils.Features.Theming.IUserPreferenceStore
     Singleton Kingshot_Utils.Features.Theming.UserPreferenceStore
+Kingshot_Utils.Features.ViewAs.ViewAsService
+    Scoped Kingshot_Utils.Features.ViewAs.ViewAsService
+Kingshot_Utils.Features.ViewAs.ViewAsStore
+    Singleton Kingshot_Utils.Features.ViewAs.ViewAsStore
+Kingshot_Utils.Features.ViewAs.ViewAsTicketCodec
+    Singleton Kingshot_Utils.Features.ViewAs.ViewAsTicketCodec
 Kingshot_Utils.Jobs.IJobLeadership
     Singleton Kingshot_Utils.Jobs.MySqlJobLeadership
 Kingshot_Utils.Jobs.JobStatus

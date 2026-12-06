@@ -12,6 +12,9 @@ namespace Kingshot_Utils.Journeys;
 /// </summary>
 public sealed class JourneySite : IAsyncLifetime
 {
+    private readonly CancellationTokenSource _stop = new();
+    private Task _leases = Task.CompletedTask;
+
     public SeededSite Seeded { get; private set; } = null!;
 
     /// <summary>The site's address, for example <c>http://127.0.0.1:51234</c>, without a trailing slash.</summary>
@@ -42,10 +45,32 @@ public sealed class JourneySite : IAsyncLifetime
                 ImagePerIpPermitsPerMinute = SiteSettings.MaxImagePerIpPermitsPerMinute,
             }
         );
+
+        // The seeded claim run is queued and its lease lasts two minutes; the worker interrupts it after that. Journeys run in an order
+        // that depends on which classes exist, so the one that follows the run must not depend on how soon it starts: keep the lease alive.
+        _leases = KeepSeededRunLeasedAsync(_stop.Token);
+    }
+
+    private async Task KeepSeededRunLeasedAsync(CancellationToken stop)
+    {
+        var store = Seeded.Factory.Services.GetRequiredService<Kingshot_Utils.Features.GiftCodes.Runs.ClaimRunStore>();
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(20));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(stop))
+                await store.ExtendLeaseAsync(Seeded.ClaimRunId, stop);
+        }
+        catch (OperationCanceledException)
+        {
+            // the site is shutting down
+        }
     }
 
     public async Task DisposeAsync()
     {
+        await _stop.CancelAsync();
+        await _leases;
+        _stop.Dispose();
         await Seeded.DisposeAsync();
     }
 

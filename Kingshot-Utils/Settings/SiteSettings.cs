@@ -775,6 +775,28 @@ public sealed record SiteSettings
     /// <summary>An account that lost its player to an approved claim is told so on its account page for this many days.</summary>
     public int ClaimNoticeDays { get; init; } = 30;
 
+    // ---------------------------------------------------------------- View as user (Admin → Users) --
+
+    public const int MinViewAsMinutes = 5;
+    public const int MaxViewAsMinutes = 120;
+    public const int MinViewAsMaxStartsPerHour = 1;
+    public const int MaxViewAsMaxStartsPerHour = 200;
+
+    /// <summary>The owner may start a "view as user" session from Admin → Users. Off ends every open session at its next request.</summary>
+    public bool ViewAsEnabled { get; init; } = true;
+
+    /// <summary>Offer the full-access mode (the owner can act as the user). Off by default; read-only is always what is left.</summary>
+    public bool ViewAsFullAccessEnabled { get; init; } = false;
+
+    /// <summary>How long a "view as user" session lasts before it ends by itself.</summary>
+    public int ViewAsMinutes { get; init; } = 15;
+
+    /// <summary>Show the user "The site owner viewed your account on {date}" on their account page.</summary>
+    public bool ViewAsNotifyUser { get; init; } = true;
+
+    /// <summary>The most "view as user" sessions that may be started in one hour (the owner's own guard against a stolen session).</summary>
+    public int ViewAsMaxStartsPerHour { get; init; } = 20;
+
     // ---------------------------------------------------------------- Bear Hunt (Admin → Bear Hunt) --
 
     /// <summary>The Bear Hunt views look at this many of the latest hunts.</summary>

@@ -116,6 +116,17 @@
         <div data-account-error="@error"><partial name="K/_Notice" model='new KNoticeVm("error", L[$"Account.Error.{error}"].Value, null)' /></div>
     }
 
+    @if (Model.ViewedByOwnerUtc is { } viewedAt)
+    {
+        @* The site owner opened this account through Admin → Users → View as user (switched off by the owner's setting). *@
+        var viewedIso = viewedAt.ToString("O", CultureInfo.InvariantCulture);
+        var viewedTime = $"<time datetime=\"{viewedIso}\" data-local=\"date\" dir=\"ltr\">{viewedAt.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}</time>";
+        <div class="k-notice k-notice--info" role="status" data-account-viewed="@viewedIso">
+            <span class="k-notice__dot" aria-hidden="true"></span>
+            <p class="k-notice__text">@Html.Raw(string.Format(CultureInfo.CurrentCulture, Html.Encode(L["Account.ViewedByOwner"].Value), viewedTime))</p>
+        </div>
+    }
+
     <section id="acct-player" class="k-card k-account-sec" aria-labelledby="acct-player-title" data-account-player="@(Model.Player is null ? "none" : "linked")">
         <h2 id="acct-player-title" class="k-account-title">@L["Account.Player.Title"]</h2>
         @foreach (var moved in Model.MovedAway)

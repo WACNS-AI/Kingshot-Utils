@@ -7574,3 +7574,27 @@
     min-inline-size: 0;
   }
 }
+/* "Viewing as" bar: the owner's view-as session, inside the sticky top bar. Tokens only; logical properties keep it RTL-safe. */
+@layer k-components {
+  .k-viewas {
+    border-block-end: 1px solid var(--k-warn);
+    background: color-mix(in srgb, var(--k-warn) 14%, var(--k-surface));
+    font-size: var(--k-text-sm);
+  }
+
+  .k-viewas__in {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--k-space-2) var(--k-space-4);
+    max-inline-size: var(--k-page-max);
+    margin-inline: auto;
+    padding: var(--k-space-2) var(--k-gutter);
+  }
+
+  .k-viewas__text {
+    flex: 1;
+    min-inline-size: 0;
+  }
+}

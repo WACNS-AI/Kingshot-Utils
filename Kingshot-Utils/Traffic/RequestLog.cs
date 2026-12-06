@@ -115,7 +115,8 @@ public sealed partial class RequestLogMiddleware(
         if (info.IsBot && !s.RequestLogBots)
             return null;
 
-        var (userId, isOwner) = Who(context.User);
+        // Pages the owner opens while viewing as a user are the owner's traffic, not the user's.
+        var (userId, isOwner) = Features.ViewAs.ViewAsState.Of(context) is { } viewing ? (viewing.Session.OwnerUserId, true) : Who(context.User);
         if (isOwner && !s.RequestLogOwner)
             return null;
 

@@ -6,6 +6,7 @@
 @using Kingshot_Utils.Features.AdminMembers
 @using Kingshot_Utils.Features.AdminMembers.Controllers
 @using Kingshot_Utils.Paging
+@using Kingshot_Utils.Settings
 @using Microsoft.AspNetCore.Html
 @model AdminUsersPageModel
 @{
@@ -24,6 +25,34 @@
 {
     <div data-admin-error="@error"><partial name="K/_Notice" model='new KNoticeVm("error", L[$"Admin.Users.Error.{error}"].Value, null)' /></div>
 }
+
+<section class="k-card k-mem-sec" aria-labelledby="viewas-settings" data-view-as-settings>
+    <header class="k-mem-head">
+        <h2 class="k-mem-title" id="viewas-settings">@L["Admin.Users.ViewAs.Settings"]</h2>
+    </header>
+    <form method="post" action="/admin/users/view-as-settings" class="k-mem-form" novalidate>
+        @Html.AntiForgeryToken()
+        <p class="k-mem-lede k-mem-wide">@L["Admin.Users.ViewAs.SettingsHelp"]</p>
+        <div class="k-mem-wide">
+            <k-check type="switch" id="va-enabled" name="ViewAsEnabled" value="true" checked="@Model.Settings.ViewAsEnabled" label="@L["Admin.Users.ViewAs.Set.Enabled"].Value" />
+        </div>
+        <div class="k-mem-wide">
+            <k-check type="switch" id="va-full" name="ViewAsFullAccessEnabled" value="true" checked="@Model.Settings.ViewAsFullAccessEnabled" label="@L["Admin.Users.ViewAs.Set.Full"].Value" />
+        </div>
+        <div class="k-mem-wide">
+            <k-check type="switch" id="va-notify" name="ViewAsNotifyUser" value="true" checked="@Model.Settings.ViewAsNotifyUser" label="@L["Admin.Users.ViewAs.Set.Notify"].Value" />
+        </div>
+        <k-field label="@L["Admin.Users.ViewAs.Set.Minutes"].Value" hint="@L["Admin.Users.ViewAs.Set.MinutesHelp"].Value">
+            <input id="va-minutes" name="ViewAsMinutes" type="number" inputmode="numeric" dir="ltr" min="@SiteSettings.MinViewAsMinutes" max="@SiteSettings.MaxViewAsMinutes" required value="@Model.Settings.ViewAsMinutes.ToString(CultureInfo.InvariantCulture)" />
+        </k-field>
+        <k-field label="@L["Admin.Users.ViewAs.Set.MaxStarts"].Value" hint="@L["Admin.Users.ViewAs.Set.MaxStartsHelp"].Value">
+            <input id="va-starts" name="ViewAsMaxStartsPerHour" type="number" inputmode="numeric" dir="ltr" min="@SiteSettings.MinViewAsMaxStartsPerHour" max="@SiteSettings.MaxViewAsMaxStartsPerHour" required value="@Model.Settings.ViewAsMaxStartsPerHour.ToString(CultureInfo.InvariantCulture)" />
+        </k-field>
+        <div class="k-mem-actions k-mem-wide">
+            <k-button type="submit">@L["Admin.Settings.Save"]</k-button>
+        </div>
+    </form>
+</section>
 
 <section class="k-card k-mem-sec" aria-labelledby="users-list">
     <header class="k-mem-head">
@@ -104,6 +133,28 @@
                         </div>
                         <div class="k-mem-actions k-mem-wide">
                             <k-button type="submit">@L["Admin.Users.MakeOwnerButton"]</k-button>
+                        </div>
+                    </form>;
+                Func<object?, IHtmlContent> viewAsBody =
+                    @<form method="post" action="/admin/users/@u.Id/view-as" class="k-mem-form" autocomplete="off" novalidate data-view-as-form>
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="q" value="@q" />
+                        <input type="hidden" name="page" value="@users.Page" />
+                        <p class="k-mem-lede k-mem-wide">@L["Admin.Users.ViewAs.Help"]</p>
+                        <k-field label="@L["Admin.Users.ViewAs.Password"].Value">
+                            <input id="viewas-pw-@u.Id" name="password" type="password" dir="ltr" autocomplete="current-password" required />
+                        </k-field>
+                        <k-field label="@L["Admin.Users.ViewAs.Mode"].Value">
+                            <select id="viewas-mode-@u.Id" name="mode">
+                                <option value="readonly" selected="selected">@L["Admin.Users.ViewAs.ModeReadOnly"]</option>
+                                @if (Model.Settings.ViewAsFullAccessEnabled)
+                                {
+                                    <option value="full">@L["Admin.Users.ViewAs.ModeFull"]</option>
+                                }
+                            </select>
+                        </k-field>
+                        <div class="k-mem-actions k-mem-wide">
+                            <k-button type="submit">@L["Admin.Users.ViewAs.Button"]</k-button>
                         </div>
                     </form>;
                 <li class="k-card k-mem-item" data-user-row="@u.Id" data-user-banned="@(u.BannedUtc is null ? "false" : "true")" data-user-plan="@(plan?.Key ?? "")">
@@ -189,6 +240,13 @@
                             }
                         }
                     </div>
+
+                    @if (Model.Settings.ViewAsEnabled && !u.IsOwner && u.BannedUtc is null)
+                    {
+                        <div data-user-view-as>
+                            <partial name="K/_Fold" model='new KFoldVm("user-viewas-" + u.Id, L["Admin.Users.ViewAs.Summary"].Value, false, viewAsBody(null))' />
+                        </div>
+                    }
 
                     <div data-user-plan-form>
                         <partial name="K/_Fold" model='new KFoldVm("user-plan-" + u.Id, L["Admin.Users.PlanSummary"].Value, false, planBody(null))' />

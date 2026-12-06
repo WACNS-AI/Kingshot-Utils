@@ -3443,4 +3443,44 @@
   <data name="Advisor.Enum.AdvisorTroopType.Cavalry" xml:space="preserve"><value>فرسان</value></data>
   <data name="Advisor.Enum.AdvisorTroopType.Archers" xml:space="preserve"><value>رماة</value></data>
   <!-- end advisor -->
+  <!-- view as user -->
+  <data name="Account.ViewedByOwner" xml:space="preserve"><value>اطّلع مالك الموقع على حسابك بتاريخ {0}.</value></data>
+  <data name="ViewAs.Bar.Label" xml:space="preserve"><value>عرض بصفة حساب آخر</value></data>
+  <data name="ViewAs.Bar.Viewing" xml:space="preserve"><value>تعرض الموقع بصفة</value></data>
+  <data name="ViewAs.Bar.Mode.readonly" xml:space="preserve"><value>للقراءة فقط</value></data>
+  <data name="ViewAs.Bar.Mode.full" xml:space="preserve"><value>وصول كامل</value></data>
+  <data name="ViewAs.Bar.Ends" xml:space="preserve"><value>ينتهي خلال {0} د</value></data>
+  <data name="ViewAs.Bar.Stop" xml:space="preserve"><value>إيقاف</value></data>
+  <data name="ViewAs.Blocked.ReadOnly" xml:space="preserve"><value>عرض للقراءة فقط: الإجراءات متوقفة</value></data>
+  <data name="ViewAs.Blocked.Forbidden" xml:space="preserve"><value>غير متاح أثناء العرض بصفة مستخدم</value></data>
+  <data name="ViewAs.Blocked.Hint" xml:space="preserve"><value>أوقف العرض للعودة إلى حسابك.</value></data>
+  <data name="ViewAs.Ended.expired" xml:space="preserve"><value>انتهت جلسة العرض بصفة مستخدم: انتهى وقتها.</value></data>
+  <data name="ViewAs.Ended.target-ineligible" xml:space="preserve"><value>انتهت جلسة العرض: لم يعد هذا الحساب متاحًا للعرض.</value></data>
+  <data name="ViewAs.Ended.disabled" xml:space="preserve"><value>انتهت جلسة العرض: أُوقفت الميزة.</value></data>
+  <data name="ViewAs.Ended.full-access-off" xml:space="preserve"><value>انتهت جلسة العرض: أُوقف الوصول الكامل.</value></data>
+  <data name="Admin.Users.ViewAs.Summary" xml:space="preserve"><value>عرض الموقع بصفة هذا المستخدم</value></data>
+  <data name="Admin.Users.ViewAs.Help" xml:space="preserve"><value>يفتح الموقع كما يراه هذا الشخص. يطلب كلمة مرور المدير مرة أخرى، وتُسجَّل كل صفحة تفتحها في سجل التدقيق.</value></data>
+  <data name="Admin.Users.ViewAs.Password" xml:space="preserve"><value>كلمة مرور المدير</value></data>
+  <data name="Admin.Users.ViewAs.Mode" xml:space="preserve"><value>الوضع</value></data>
+  <data name="Admin.Users.ViewAs.ModeReadOnly" xml:space="preserve"><value>للقراءة فقط: لا يمكن تغيير شيء</value></data>
+  <data name="Admin.Users.ViewAs.ModeFull" xml:space="preserve"><value>وصول كامل: يمكنك التصرف بصفة هذا المستخدم</value></data>
+  <data name="Admin.Users.ViewAs.Button" xml:space="preserve"><value>عرض بصفة هذا المستخدم</value></data>
+  <data name="Admin.Users.ViewAs.Settings" xml:space="preserve"><value>العرض بصفة مستخدم</value></data>
+  <data name="Admin.Users.ViewAs.SettingsHelp" xml:space="preserve"><value>يستطيع المالك فتح الموقع كما يراه المستخدم للتحقق من مشكلة. الوصول الكامل متوقف ما لم تفعّله هنا.</value></data>
+  <data name="Admin.Users.ViewAs.Set.Enabled" xml:space="preserve"><value>السماح بالعرض بصفة مستخدم</value></data>
+  <data name="Admin.Users.ViewAs.Set.Full" xml:space="preserve"><value>إتاحة الوصول الكامل (يتصرف المالك بصفة المستخدم)</value></data>
+  <data name="Admin.Users.ViewAs.Set.Minutes" xml:space="preserve"><value>مدة الجلسة (بالدقائق)</value></data>
+  <data name="Admin.Users.ViewAs.Set.MinutesHelp" xml:space="preserve"><value>بين 5 و120. تنتهي الجلسة تلقائيًا بعد هذه المدة.</value></data>
+  <data name="Admin.Users.ViewAs.Set.Notify" xml:space="preserve"><value>إبلاغ المستخدم في صفحة حسابه بأن المالك اطّلع عليه</value></data>
+  <data name="Admin.Users.ViewAs.Set.MaxStarts" xml:space="preserve"><value>أقصى عدد جلسات تبدأ في الساعة</value></data>
+  <data name="Admin.Users.ViewAs.Set.MaxStartsHelp" xml:space="preserve"><value>بين 1 و200.</value></data>
+  <data name="Admin.Users.Done.viewas-saved" xml:space="preserve"><value>حُفظت إعدادات العرض بصفة مستخدم.</value></data>
+  <data name="Admin.Users.Error.viewas-off" xml:space="preserve"><value>العرض بصفة مستخدم متوقف.</value></data>
+  <data name="Admin.Users.Error.viewas-full" xml:space="preserve"><value>الوصول الكامل متوقف، أو لم يُعرف الوضع.</value></data>
+  <data name="Admin.Users.Error.viewas-busy" xml:space="preserve"><value>توجد جلسة عرض مفتوحة بالفعل.</value></data>
+  <data name="Admin.Users.Error.viewas-target" xml:space="preserve"><value>لا يمكن عرض هذا الحساب: غير موجود أو محظور أو مالك.</value></data>
+  <data name="Admin.Users.Error.viewas-rate" xml:space="preserve"><value>بدأت جلسات عرض كثيرة في هذه الساعة. حاول لاحقًا.</value></data>
+  <data name="Admin.Users.Error.viewas-locked" xml:space="preserve"><value>كلمات مرور خاطئة كثيرة. حاول بعد دقائق.</value></data>
+  <data name="Admin.Users.Error.viewas-password" xml:space="preserve"><value>كلمة المرور خاطئة. لم تبدأ أي جلسة.</value></data>
+  <data name="Admin.Users.Error.viewas-range" xml:space="preserve"><value>لم يُحفظ شيء: مدة الجلسة من 5 إلى 120 دقيقة والحد في الساعة من 1 إلى 200.</value></data>
 </root>

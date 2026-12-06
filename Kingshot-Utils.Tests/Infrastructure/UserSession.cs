@@ -29,6 +29,9 @@ public sealed class UserSession
 
     public bool HasCookie(string name) => _cookies.ContainsKey(name);
 
+    /// <summary>The value the client holds for <paramref name="name"/> (what a browser would send), or null.</summary>
+    public string? CookieValue(string name) => _cookies.GetValueOrDefault(name);
+
     /// <summary>Sends <paramref name="name"/>=<paramref name="value"/> with every later request (a culture cookie, say).</summary>
     public void SetCookie(string name, string value) => _cookies[name] = value;
 
