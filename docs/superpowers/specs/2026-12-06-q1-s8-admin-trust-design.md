@@ -11,6 +11,8 @@
 
 ---
 
+> **Changed by the design critique fix plan** (`2026-12-06-design-critique-fix-plan.md`): (1) **S8-a** splits the overloaded "Site & security" category into **Monitoring** (Status, Traffic, Errors, Logs, Site log, Audit) and **Settings** (Settings, All settings, Controls, Password, Blocking, Languages, Style guide); "Data sources" is renamed **Data and history** (History stays there); the `plans` section is labelled **Plans and tiers** (fix plan §2.11). Size unchanged. (2) **S8-f** runs the fix plan's Arabic layout journey (`ArabicLayoutJourney`) on every route in `RouteCatalog`, adds the R1, R2 and R6 checks to its bidi source scan, and lists the reusable Arabic rule set R1 to R10 on the Languages page; DC-2 (ship-now) has already fixed what users see and added the CSS lint `ArabicCssRulesTests` (fix plan §4.3, §4.4). (3) The privacy catalog (S8-e) lists the fix plan's cookie `kc_last` (Cookie, group browser, retention `nav.recall_days`, user-clearable on `/appearance`).
+
 ## 1. Goal and success checks
 
 When this ships:
@@ -66,7 +68,8 @@ Two levels as today (category row, section row). Section `id` is the nav id; lab
 | Category | Section (id, href) | Added by |
 |---|---|---|
 | **Overview** | Overview (`overview`, `/admin`) | existing |
-| | Status (`status`, `/admin/status`) | existing |
+| **Monitoring** (new, fix plan §2.11) | Status (`status`, `/admin/status`) | existing (moved) |
+| | Traffic, Errors, Logs, Site log, Audit | existing (moved from Site & security) |
 | **Community** | Events (`events`, `/admin/events`) | existing |
 | | Event types (`eventtypes`, `/admin/event-types`) | existing |
 | | Schedule mapping (`schedulemapping`, `/admin/schedule-mapping`) | S2 |
@@ -81,7 +84,7 @@ Two levels as today (category row, section row). Section `id` is the nav id; lab
 | | Verification (`claims`, `/admin/claims`, label changes from "Claims") | S8-d |
 | | Feature access (`access`) | existing (S1 extends) |
 | | Eligibility (`eligibility`, `/admin/eligibility`) | S1 |
-| | Plans (`plans`), Sign-in providers (`providers`) | existing |
+| | Plans and tiers (`plans`; label changed, fix plan §2.11), Sign-in providers (`providers`) | existing |
 | | Privacy requests (`removals`, `/admin/removals`, label changes from "Removals") | S8-e |
 | **Game data** (new) | Tables (`gamedata`, `/admin/game-data`) | S2 |
 | **Notifications** (new) | Channels (`notifications`, `/admin/notifications`) | S6-1 (S8-a only creates the category) |
@@ -91,9 +94,9 @@ Two levels as today (category row, section row). Section `id` is the nav id; lab
 | | Alliance channels (`notifytargets`, `/admin/notifications/targets`) | S6-5 |
 | | Send log (`notifylog`, `/admin/notifications/log`) | S6-1 |
 | | Calendar feeds (`notifycalendar`, `/admin/notifications/calendar`) | S6-7 |
-| **Data sources** | Key accounts, Keys, Usage, Crawler, Data, Data reset, History | existing (History gains S2's Insights group and S4's "Intel" section; no new page) |
+| **Data and history** (was "Data sources", fix plan §2.11) | Key accounts, Keys, Usage, Crawler, Data, Data reset, History | existing (History gains S2's Insights group and S4's "Intel" section; no new page) |
 | | Quota planner (`quota`, `/admin/quota`) | S2 |
-| **Site & security** | Settings (`settings`), Controls, Password, Traffic, Blocking, Audit, Errors, Logs, Site log | existing |
+| **Settings** (was "Site & security", fix plan §2.11) | Settings (`settings`), Controls, Password, Blocking | existing (Traffic, Audit, Errors, Logs and Site log moved to Monitoring) |
 | | All settings (`settingsall`, `/admin/settings/all`) | S2 |
 | | Languages (`languages`, `/admin/languages`) | S8-f |
 | | Style guide (`style`, `/admin/style`) | S8-a (menu entry only) |
@@ -759,13 +762,13 @@ One PR per feature; the Codex review loop on each; the owner merges.
 
 | # | PR | Size | Depends on | Migration |
 |---|---|---|---|---|
-| S8-a | **K2 admin menu**: final categories and entries, Alliance colours list page, style guide entry, Find a page, test rewrite | S | none | none |
+| S8-a | **K2 admin menu**: final categories and entries (with the fix plan's Monitoring and Settings split), Alliance colours list page, style guide entry, Find a page, test rewrite | S | none | none |
 | S8-b | **K3 redeem split**: four controllers, partials, forms, tile links, tests | M | none (do before S8-c: both touch Overview tile links) | none |
 | S8-c | **K1 queue**: sources interface and service, claims, privacy, codes, sources, redeem sources, snoozes, card, badge. Later sources: schedule (S2 `IScheduleMappingQueue`) and quota (S2 verdict) are written here once S2-5 and S2-6 exist (else by the later of the two), review (S8-d), language (S8-f), notifications (S6-5, `INotifyHealth`) | M | S8-a, S8-b | `0060_admin_queue_snoozes` |
 | S8-d | **M1 rename check**: attempts and images tables, claim columns, `IVerificationService` rename path, `/account/verify` (rename card; screenshot card shows "coming soon" or the old claim upload), claim-flow choice, admin Verification page (Needs a look, Open, Decided, Settings), Users column and buttons, sweep job (images, attempts, claim screenshots), `ApiCallSource.Verify`, quota consumer, queue source | M | S8-c; S1-1 (`IGovernorVerification`) and S1-2 (Me, ladder, `IsStrong`); S2-1 (settings) and S2-6 (quota consumer interface) | `0065_verification_attempts` (both tables and the claim columns) |
 | S8-g | **M1 screenshot reading**: `IScreenshotReader`, `TesseractCliReader`, `ScreenshotMatcher`, the screenshot card and its states, review path with saved images, `Ocr:*` deploy config, **Dockerfile** (Tesseract packages, `OMP_THREAD_LIMIT`) and **`image.yml`** (`setup-qemu-action`) | M | S8-d | none |
 | S8-e | **M2 privacy**: catalog, tests, `/privacy`, `/account/privacy`, receipts and status page, admin note and counts, retention job | M | S8-d; S1-7 (`IOptOutService`, receipt token columns). S8-e writes descriptors for every store that exists when it merges, siblings' included; PRs merged later add their own | `0070_removal_receipts` |
-| S8-f | **I1 languages**: number styles middleware and JS, bidi helpers and CSS, audit and sources, Languages page, resx health tests, queue source | M | S2 settings mechanism; S8-c for the queue source (optional) | none |
+| S8-f | **I1 languages**: number styles middleware and JS, bidi helpers and CSS, the fix plan's `ArabicLayoutJourney` on every route and the R1, R2, R6 checks, audit and sources, Languages page, resx health tests, queue source | M | S2 settings mechanism; S8-c for the queue source (optional) | none |
 
 Merge order: S8-a, S8-b in parallel; S8-c; S8-d; then S8-e and S8-g in either order; S8-f any time after S2's settings PR. S8-g changes the image every deploy uses, so merge it on its own and watch the first arm64 build. (Split from S8-d at review: S8-d was L and mixed the rename path with an image and CI change.) Their places in the global order are in `2026-12-06-q1-index.md`. Every sibling PR that adds a store adds one `StoreDescriptor` per table, cookie or browser key (S1 §5.7, S2 §9, S3 §9, S4 §9, S5 §9, S6 §5.7, S7 §5.4 list them) and registers an `IPrivacyStore` where the store is user-clearable and, for stored per-language text, an `ILocalizedTextSource` (S2 `gamedata`, S3 `changelog`, S6 `notify.templates`, S7 `signups.presets`).
 

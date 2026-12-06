@@ -16,6 +16,8 @@
 
 ---
 
+> **Changed by the design critique fix plan** (`2026-12-06-design-critique-fix-plan.md`, §2.6, §2.10, §3): (1) The **Welcome** mode is the plan's first screen (a hero line, "Which kingdom are you in?" with one field, the public gift codes card, the daily reset countdown and the search field); DC-5 ships an interim version of it on today's Home before this spec is built. (2) **KingdomBriefing** also covers a signed-out visitor whose device remembers a kingdom (cookie `kc_last`); the kingdom comes from the plan's `IEntryContext` (user, remembered, site), so S9 reads the kingdom through it rather than "`MeContext.Kingdom.Kid`, else the site home kingdom". **S9-a depends on DC-5 and DC-6.** (3) The Home tab is labelled **Today** (`Nav.Tab.Today`; the page title stays "My Command"). (4) The War Room's live KvK view moves to the KvK tab as S5-b2's war room; Home's "KvK now" card links there. (5) My player's portrait and any hero art use the plan's `K/_GameArt` when DC-9 is merged (it is, long before S9-a). (6) `K/_Ring` may already exist from S5-c (whichever lands first creates it; this spec still owns its design).
+
 ## 1. Goal and success checks
 
 Home stops being a kingdom dashboard and becomes the member's own briefing. It answers "what needs me right now?" in five seconds, on a phone, without one live API call.
@@ -83,7 +85,7 @@ Success checks (testable, detailed in section 11):
 
 | Old part | New home | Deleted in |
 |---|---|---|
-| War Room status line ("KvK prep day 3 of 5", "Next: Bear Hunt") | The hero pill of the briefing (section 4.2) | S9-c |
+| War Room status line ("KvK prep day 3 of 5", "Next: Bear Hunt") | The hero pill of the briefing (section 4.2); the live KvK view itself is the KvK tab's war room (S5-b2, fix plan §3.5) | S9-c |
 | Countdown tile "Daily reset" | S7 header strip (C5), on every page | S9-c (after S7-b) |
 | Countdown tiles "Next event", "Then" | Briefing `event` cards and the strip chips; `/schedule` | S9-c |
 | Countdown tile "KvK day N" and the phase bar | KvK now day pills and the `kvk` briefing card | S9-c |
@@ -113,8 +115,8 @@ One route, `GET /` (`HomeController.Index`). The controller picks one **mode** f
 |---|---|---|
 | `Command` | Signed in, `me.dashboard` Allowed, a governor linked | Notices row, Briefing (hero), My player, KvK now, Alerts from my targets, Gift codes, Alliance pulse, Push prompt |
 | `FirstRun` | Signed in, `me.dashboard` Allowed or `NeedsLink`, no governor linked | First-run hero (one field), then the kingdom briefing of the site home kingdom (if set) |
-| `KingdomBriefing` | Signed out with a site home kingdom (wall off); or signed in when `me.dashboard` is `Hidden`, `NeedsVerification`, `NeedsRole` or `NeedsPlan` | Kingdom briefing card, Coming up, Gift codes (public), Kingdom watch (Featured). For the signed-in cases the S1 gate notice for `me.dashboard` sits above. Kingdom = `MeContext.Kingdom.Kid`, else the site home kingdom |
-| `Welcome` | Signed out, no site home kingdom | Hero "Kingdom Command" with the S3 search field and "Sign in to make it yours" |
+| `KingdomBriefing` | Signed out with a site home kingdom **or a remembered kingdom** (`kc_last`, fix plan §2.6) (wall off); or signed in when `me.dashboard` is `Hidden`, `NeedsVerification`, `NeedsRole` or `NeedsPlan` | Kingdom briefing card, Coming up, Gift codes (public), Kingdom watch (Featured). For the signed-in cases the S1 gate notice for `me.dashboard` sits above. Kingdom = `IEntryContext.KingdomAsync` (fix plan §2.6: the user's kingdom, else the remembered one, else the site home kingdom) |
+| `Welcome` | Signed out, no site home kingdom and no remembered kingdom (design: fix plan §2.10: hero line, "Which kingdom are you in?" field, public gift codes, reset countdown, search) | Hero "Kingdom Command" with the S3 search field and "Sign in to make it yours" |
 | `NotConfigured` | The owner, no site home kingdom and no linked governor | Existing notice `Home.NotConfigured` with the link to admin, then the S3 search field |
 
 Rules:
@@ -795,7 +797,7 @@ One PR per feature, stacked. Sizes: S (under a day), M (one to two days), L (thr
 
 | PR | What | Size | Depends on | Migration | Tier |
 |---|---|---|---|---|---|
-| **S9-a** Home frame, My player, gift card, first run, signed-out briefing | `IMyCommand`/`MyCommandService` with modes, sections, `StoredOnly` and the memo; `K/_Ring`, `K/_BriefCard`, `25-icon-tile.css`, `38-brief.css`, `39-ring.css` and `/admin/style` entries; `_MyPlayer` (with the Advisor step); `_GiftCard` on S7's model; `_FirstRun`, `POST /home/link` and `GovernorLinkFlow` (Account uses it too); `_KingdomBriefing`, Welcome, NotConfigured; consumers `home.page` and `home.first-run-link`; `HomeSettings` (all keys except brief, alerts, pulse, push); `me.dashboard` catalog row if missing; find-a-player box removed. The War Room is still drawn. | L | S1-2, S1-3, S1-4, S2-1, S2-3, S2-6, S3-a, S3-c, S7-h | none | Essential |
+| **S9-a** Home frame, My player, gift card, first run, signed-out briefing | `IMyCommand`/`MyCommandService` with modes, sections, `StoredOnly` and the memo; `K/_Ring`, `K/_BriefCard`, `25-icon-tile.css`, `38-brief.css`, `39-ring.css` and `/admin/style` entries; `_MyPlayer` (with the Advisor step); `_GiftCard` on S7's model; `_FirstRun`, `POST /home/link` and `GovernorLinkFlow` (Account uses it too); `_KingdomBriefing`, Welcome, NotConfigured; consumers `home.page` and `home.first-run-link`; `HomeSettings` (all keys except brief, alerts, pulse, push); `me.dashboard` catalog row if missing; find-a-player box removed. The War Room is still drawn. | L | S1-2, S1-3, S1-4, S2-1, S2-3, S2-6, S3-a, S3-c, S7-h, DC-5, DC-6 | none | Essential |
 | **S9-b** Briefing cards and ranking | Seven `IBriefingSource`s, `BriefingRanker`, hero pill, greeting and lead, `home.brief.*` settings, the admin "Card preview" panel | M | S9-a, S2-4, S5-b, S7-d (S7-e for the waitlist branch, off until then), S4-k for the `target` source (returns nothing until then) | none | Essential |
 | **S9-c** KvK now and War Room removal | `_KvkNow`; delete `WarRoom.cs`, `_WarRoom`, `_WarRoomKvk`, `_AllianceTools`, `_KingdomFold`, `_KingdomBody`, `UpcomingEvents`, `EventItemVm` and the old `HomeService`; retire `home.war_room.*`; `60-home.css` clean-up; tests deleted or rewritten | S | S9-b, S5-b, S7-b (the strip carries the reset countdown) | none | Essential |
 | **S9-d** Alerts from my targets and last visit | `_TargetAlerts`, `37-feed.css` (or only `.k-feed__since` if S4 added the file), `IHomeVisits`, `user_home_visit`, privacy store descriptor, cache handler for `TargetAlertRaised`; `HomeFeedService` reduced to Featured rows | M | S9-a, S4-h, S4-k, S8-e (privacy catalog) | `0089_user_home_visit` | Essential |

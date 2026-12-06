@@ -7,6 +7,8 @@
 - `2026-12-06-q1-s1-me-and-access-design.md`: `MeContext` (home alliance, home kingdom), the `preview` audience, feature keys, per-user rate keys.
 - `2026-12-06-q1-s2-schedule-insights-quota-settings-design.md`: the quota planner (J5) and the settings sweep (J7).
 
+> **Changed by the design critique fix plan** (`2026-12-06-design-critique-fix-plan.md`, §2): the tab plan below is replaced by the plan's job-based menu: **Today, Codes, Alliance, Scout, KvK** on the phone bar and desktop top bar, with Account, Appearance and language, What's new, Privacy and Admin in a **Me** menu at the end of the header. The tab and item tree, the route mapping, the remembered kingdom (`IEntryContext`, cookie `kc_last`), the page catalog for the spotlight and the `/appearance` page are defined in the fix plan §2.3 to §2.7; this spec keeps its mechanisms (the `NavItem` table, longest-prefix active item, legacy redirects, unified search, dots, CI). **S3-a moves to the ship-now lane** (row 9 of the index): it depends on DC-6 instead of S1-2, its `/alliance` resolver reads `IEntryContext`, and its menu gates use `GateAsync` until S1-3 swaps in `CanOpenAsync`. Labels: the Intel tab and page are labelled **Scout** (URLs `/intel/**` unchanged); item keys `intel.*` become `scout.*`, `kvk.matchup` becomes `kvk.warroom`. S3-c also hosts the fix plan's `PageCatalog` as the Pages group.
+
 **Used by:** S4 (Intel: My targets, Compare, alliance tabs), S5 (KvK menu entries), S6 (Notifications entry in the avatar menu), S7 (Schedule page), S8 (admin placement of the Changelog page).
 
 ---
@@ -15,7 +17,7 @@
 
 When this ships a visitor can:
 
-1. See five tabs on every screen: **Home**, **Intel**, **KvK**, **Alliance**, **Tools**. On a phone they are the bottom bar; no "More" sheet remains.
+1. See five tabs on every screen: **Today**, **Codes**, **Alliance**, **Scout**, **KvK** (fix plan §2.3; this list replaced Home, Intel, KvK, Alliance, Tools). On a phone they are the bottom bar; no "More" sheet remains; account, appearance and language are in the **Me** menu.
 2. Find a player, alliance or kingdom from one place: the search button (or `/`, or `Ctrl/Cmd+K`) opens a quick dialog, and `/intel` is the full page with type chips and filters.
 3. Type a governor ID that the site has never stored and open it live with one tap.
 4. Open any old link (`/scout`, `/players/search?q=x`, `/events/go?kid=240`, ...) and land on the right new page.
@@ -37,9 +39,9 @@ The owner can write changelog entries in admin (in every enabled language), and 
 
 | # | Decision |
 |---|---|
-| D1 | Tab labels: Home, Intel, KvK, Alliance, Tools. The Home page title is "My Command"; the tab label stays "Home" so it fits a 5-slot bar. Arabic: الرئيسية، استخبارات، KvK، التحالف، الأدوات. The KvK **tab** uses a new short key `Nav.Tab.Kvk` = "KvK" in every language, wrapped in `bdi dir=ltr`, so it fits the 5-slot bar; page titles and the desktop popover heading keep the existing `Nav.Kvk` ("حرب الممالك" in Arabic). |
+| D1 | *Superseded by the fix plan §2.2 (N1 to N6): tabs Today, Codes, Alliance, Scout, KvK. The KvK Latin rule below still holds.* Old text: Tab labels: Home, Intel, KvK, Alliance, Tools. The Home page title is "My Command"; the tab label stays "Home" so it fits a 5-slot bar. Arabic: الرئيسية، استخبارات، KvK، التحالف، الأدوات. The KvK **tab** uses a new short key `Nav.Tab.Kvk` = "KvK" in every language, wrapped in `bdi dir=ltr`, so it fits the 5-slot bar; page titles and the desktop popover heading keep the existing `Nav.Kvk` ("حرب الممالك" in Arabic). |
 | D2 | No hub pages. A tab link goes to its first visible page. On phones the sibling pages are reached through a **sub-nav strip** (horizontal chips under the header), because the "More" sheet is gone. |
-| D3 | Account, Notifications (S6), Privacy, Appearance, What's new and Admin live in the avatar menu (signed in) and the footer (everyone). Signed-out phones get a Sign in button in the header and the footer links at the bottom. |
+| D3 | *Updated by the fix plan §2.3 and §2.12:* the avatar menu is the **Me** menu, shown to everyone (signed out: Sign in, Appearance and language, What's new, Privacy, Help localize); Appearance and language is the page `/appearance`; the header language select becomes a language button. Old text: Account, Notifications (S6), Privacy, Appearance, What's new and Admin live in the avatar menu (signed in) and the footer (everyone). Signed-out phones get a Sign in button in the header and the footer links at the bottom. |
 | D4 | Old URLs: **301** when the target is fixed and permanent, **302** when the target depends on who is asking or the target page is not final. A setting can force all to 302 (section 8). |
 | D5 | Menu items are data (one table in `SiteNavigation.cs`), each with a stable key, a feature gate key and path prefixes. Siblings add their entries by adding one row. |
 | D6 | Search is one service, three faces: the spotlight dialog (quick), `/intel` (full, with filters), and a kingdom picker partial (KvK and Schedule use it). |
@@ -103,6 +105,8 @@ None exist (`grep -ri changelog` finds nothing). Admin has no page for it. User 
 
 ### 4.1 The menu tree
 
+> **Superseded.** The final tree is in the design critique fix plan §2.3 (tabs Today, Codes, Alliance, Scout, KvK; item keys `home.*`, `codes.list`, `alliance.*`, `scout.*`, `kvk.*`; Me menu; footer) and every route's place is in its §2.4. The table below is kept only as the record of the earlier plan; build from the fix plan.
+
 Each row is a menu item: key, label (English), path, gate key (feature key whose `Hidden` state removes the item), owner of the page.
 
 | Tab (key, href) | Item key | Label | Path | Gate | Built by |
@@ -149,13 +153,15 @@ Each row is a menu item: key, label (English), path, gate key (feature key whose
 
 ### 4.3 Phone bottom bar and header
 
+*Updated by the fix plan §2.3:* the five slots are Today, Codes, Alliance, Scout, KvK; the header carries crest, kingdom chip, search, language button and Me (the language select is gone on every width); the tab and header chrome use the near-opaque `--k-surface-chrome` (fix plan §1).
+
 **Bottom bar (below 1024 px):** five equal slots in tab order, mirrored in right-to-left. Each slot: icon (24 px) over a label (12 px, one line, ellipsis). Minimum hit area 48 by 56 px. Safe-area inset padding. The round **search button** stays above the bar at the inline end (existing `k-search-slot--tabbar`), and the header also carries a search icon. Active tab: icon and a 2 px indicator in the accent colour (`--k-accent`; v2's default Night theme has no gold). The "new" dot is a 8 px circle at the top inline-end corner of the icon.
 
 **Header (phone):** brand, kingdom chip (existing), clock (collapses to UTC only below 380 px), search icon, avatar or Sign in. The language select moves into the avatar menu below 640 px (signed-out phones: into the footer) so the header does not overflow. Desktop header keeps it.
 
 **Sub-nav strip:** under the header, only when the active tab has two or more visible items and width is below 1024 px. A horizontally scrollable row of chips (`K/_Tabs` component), the active chip is scrolled into view, `aria-label` is the tab name. Desktop uses the existing popovers.
 
-**Desktop top bar:** Home, Intel, KvK, Alliance, Tools; tabs with more than one item open the existing native popover. Dots appear next to the label and on each popover row.
+**Desktop top bar:** Today, Codes, Alliance, Scout, KvK (fix plan §2.3; was Home, Intel, KvK, Alliance, Tools); tabs with more than one item open the existing native popover. Dots appear next to the label and on each popover row.
 
 ### 4.4 Old route table
 
@@ -199,7 +205,7 @@ The table was checked against every attribute route in `Features/**/Controllers`
 - **Links to previewable pages use `IAccessService.CanOpenAsync` (S1 §6.2), not `CanAsync`.** `CanOpenAsync` is true for `Allowed` or `Preview`, so a menu item, quick chip, Home field or search box that leads to a previewable page (player, alliance, kingdom, KvK pairings, sign-ups) stays visible to a signed-out visitor when its key is at `preview`. `HiddenGatesAsync` hides an item only when `CanOpenAsync` is false. `CanAsync` stays for actions that need full access.
 - `ShellModel`: drops `More` and `Section`/`SectionInMenu`; adds `ActiveItem`, `NewDots` (set of item keys), `ChangelogDot` (bool).
 - `_Layout.cshtml`: remove the More sheet and `moreTab`; add the sub-nav strip; avatar popover holds the account links; footer links change; tab bar loops over all tabs.
-- `_NavIcon.cshtml`: add `intel`, `alliance`, `tools`; delete `scout`, `events`, `more`.
+- `_NavIcon.cshtml`: add `gift` and `alliance`; keep `home`, `scout`, `kvk`; delete `events`, `more` (fix plan §2.3).
 - **Move first, then delete.** `Features/Scout/` holds two pieces that live pages still use: `Views/Scout/_HistoryFold.cshtml` with `HistoryFoldVm.cs` (drawn by `Players/Views/Players/Profile.cshtml`, `Alliances/Views/Alliances/Details.cshtml` and `Kingdoms/Views/Kingdoms/Details.cshtml`) and `ScoutHubBuilder` (injected into `PlayersController`, `AlliancesController`, `KingdomsController`). S3-c2 moves `_HistoryFold` and `HistoryFoldVm` to `Features/History/` (views referenced by the new path) and removes the `ScoutHubBuilder` parameter from the three controllers once their index/search actions are gone. `_LookupForm` is still drawn on the player profile (not-found state) and on alliance details; both are replaced by a small `Intel/_SearchField` partial (one field posting to `/intel`) in the same PR.
 - Then delete: `Features/Scout/**`, `Events/Views/Events/Hub.cshtml` and `_KingdomGo.cshtml` (when S7 lands), `Kvk/_KvkGo` and `Features/KingdomGoFormVm.cs` (after the kingdom picker replaces both uses on `Kvk/Index.cshtml`), the `Go`, `Lookup`, `Search`, `Suggest` actions and their views (`Players/_LookupForm`, `Players/Search`, `Alliances/_LookupForm`, `_SearchForm`, `Search`, `Views/Shared/_SearchSuggest.cshtml`), `Scout.*`/`Nav.Scout`/`Nav.Events`/`Nav.More` resource keys. Delete `Fixtures` and tests that assert them (section 11). A build-time check (the existing view-compilation in Release) catches any partial left pointing at a deleted path.
 - `PlansController`: when `nav.plans_page_enabled` is false, 302 to `/account`; the footer link goes away either way. Admin plan assignment is untouched.
@@ -210,7 +216,8 @@ The table was checked against every attribute route in `Features/**/Controllers`
 | Key | Text |
 |---|---|
 | `Nav.Home` | Home |
-| `Nav.Intel` | Intel |
+| `Nav.Tab.Today`, `Nav.Tab.Codes`, `Nav.Tab.Alliance`, `Nav.Me`, `Nav.WarRoom`, `Nav.MemberActivity`, `Nav.Appearance` | see the fix plan §2.13 (English and Arabic) |
+| `Nav.Intel` | Intel (not used as a tab label; the tab is `Nav.Scout` "Scout") |
 | `Nav.Kvk` | KvK (existing key; Arabic stays "حرب الممالك") |
 | `Nav.Tab.Kvk` | KvK (same in every language; tab bar only) |
 | `Nav.Alliance` | Alliance |
@@ -317,7 +324,7 @@ The debounce is `search.debounce_ms` (default 150), passed to the script as `dat
 
 | Key | Text |
 |---|---|
-| `Intel.Title` | Intel |
+| `Intel.Title` | Scout (fix plan N4) |
 | `Intel.Lede` | Find any player, alliance or kingdom. |
 | `Search.Placeholder` | Name, tag, governor ID or kingdom number |
 | `Search.Type.All` / `.Players` / `.Alliances` / `.Kingdoms` | All / Players / Alliances / Kingdoms |
@@ -617,9 +624,9 @@ The one place a call can happen is the live ID row, which opens `/players/{id}`.
 ## 13. Acceptance checks
 
 **Navigation**
-- The layout shows exactly Home, Intel, KvK, Alliance, Tools (hidden gates and empty tabs excepted) on desktop and phone, in English and Arabic (mirrored).
+- The layout shows exactly Today, Codes, Alliance, Scout, KvK (fix plan §2.15; hidden gates and empty tabs excepted) on desktop and phone, in English and Arabic (mirrored).
 - No element with `#more-sheet` exists; no link to `/scout`, `/events` hub, `/plans`, `/watchlist` or `/history/quiet` remains in the shell.
-- `/kvk/matchups` marks KvK > Pairings; `/alliances/12/NAM` marks Intel; `/alliance`, `/sign-ups`, `/bear-hunt` mark Alliance.
+- `/kvk/matchups` marks KvK > Pairings; `/alliances/12/NAM` marks Scout, or Alliance when it is the resolved alliance (fix plan §2.4); `/alliance`, `/sign-ups`, `/bear-hunt` mark Alliance.
 - Every Active row of the redirect table returns the stated status with one `Location`, keeps `utm_*`, and a signed-out visitor on a `RequireSignIn` site is sent to sign-in with the **new** URL as `returnUrl`.
 - With `nav.legacy_redirect_mode = temporary`, every legacy redirect is 302 (the 308 suggest ones stay 308).
 - `/plans` goes to `/account` while `nav.plans_page_enabled` is false.
@@ -669,7 +676,7 @@ Migrations chain only inside search and changelog, so those stack; navigation do
 
 | # | PR | Size | Depends on | Contents |
 |---|---|---|---|---|
-| 1 | **S3-a: new navigation shell** | M | S1 `MeContext` merged (for `/alliance`) | `SiteNavigation` rewrite, layout, sub-nav strip, icons, avatar menu and footer, `/alliance` action, `/intel/compare` shell page (existing compare forms), `PlansController` switch, menu settings, the `me.dashboard` row in `FeatureCatalog` if S9-a has not added it (§9), resx EN and AR. The menu item for Search points at `/intel`, which in this PR is a thin page hosting the old search form (so nothing breaks) |
+| 1 | **S3-a: new navigation shell** (re-scoped by the fix plan §2: menu by job, Me menu, language button, `/appearance`, sub-nav on every page, `NavCoverageTests`) | M | DC-6 (`IEntryContext`; was S1 `MeContext`) | `SiteNavigation` rewrite, layout, sub-nav strip, icons, avatar menu and footer, `/alliance` action, `/intel/compare` shell page (existing compare forms), `PlansController` switch, menu settings, the `me.dashboard` row in `FeatureCatalog` if S9-a has not added it (§9), resx EN and AR. The menu item for Search points at `/intel`, which in this PR is a thin page hosting the old search form (so nothing breaks) |
 | 2 | **S3-b: legacy redirects** | S | S3-a | `LegacyRedirects`, middleware, request-log route tag, active rows for scout, players, alliances, search, kvk/go, kingdoms/go; pending rows for events, watchlist, history/quiet. Deletes nothing: the middleware runs before routing, so the old actions are simply no longer reached; S3-c2 deletes them |
 | 3 | **S3-c: unified search** | L | S3-a, S3-b; S2 quota planner entry (can follow) | migrations 0071 (`search_filters`) and 0072 (`user_recent_search`), `UnifiedSearch`, `/intel`, `/intel/suggest`, `/intel/recent`, recents table, spotlight JS and CSS changes, kingdom picker, live row, Home's single field, TC from rosters in `SearchIndex`; one-time "Rebuild search" noted in the PR |
 | 3b | **S3-c2: retire the old search paths** | M | S3-c | move `_HistoryFold`/`HistoryFoldVm` to `Features/History/`, `Intel/_SearchField` replaces `_LookupForm` on profile and alliance details, drop `ScoutHubBuilder` from three controllers, delete the 8 old paths, `Features/Scout/**`, `_KvkGo`, `KingdomGoFormVm` and their tests, move the matching redirect rows to Active. Split from S3-c so the big feature PR and the big deletion PR are reviewed separately; either can be reverted alone |
@@ -693,6 +700,17 @@ Merge order: S3-a, S3-b, S3-c, S3-c2 and S3-d (d can go in parallel with c and c
 | S6 | Notifications page route and link in the avatar menu, `IInboxCounter` for the unread count; handler `NotifyOnChangelogPublished` (type `site.changelog`, push off by default) | menu |
 | S7 | `/schedule` route with a `kingdom` query value, `/alliance/officers` row, `/sign-ups/mine` link, `DayStrip` on the shell model | redirects, Tools and Alliance tabs |
 | S8 | places the admin Changelog page in the restructured admin; lists `kc_seen`, recents and nav-seen on the privacy page | admin, privacy |
+
+## 15a. Changed by the design critique fix plan
+
+| What | Change |
+|---|---|
+| Tabs | Today, Codes, Alliance, Scout, KvK (fix plan §2.3), replacing Home, Intel, KvK, Alliance, Tools |
+| Account | Me menu for everyone; `/appearance` page; language button replaces the select |
+| `/alliance` and kingdom entries | read `IEntryContext` (user, remembered `kc_last`, site) |
+| Search | `UnifiedSearch` gains the Pages group from `PageCatalog` (fix plan §2.7) |
+| S3-a | ship-now lane, depends on DC-6 only |
+| Labels | Intel page and tab read "Scout"; URLs unchanged |
 
 ## 16. Owner check
 
