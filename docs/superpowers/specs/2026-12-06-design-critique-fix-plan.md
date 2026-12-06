@@ -346,6 +346,13 @@ Search words (EN / AR): Gift codes "code, codes, gift, redeem, rewards / كود,
 
 **Where.** One place, `MightPulse/ResilientMightPulseClient.cs`, in the branches that return a failure instead of a live answer: cached-only mode (`:373`), no key (`:526`), breaker open (`:524`) and a visitor-lane deadline that ends in `TimedOut` (`:513`). Before returning the failure, the client reads `StoredResourceStore.GetAsync(key)` (`MightPulse/Storage/StoredResourceStore.cs:68`). If a copy exists and is no older than `api.saved_copy_max_age_days`, it returns `Ok` with that value, `IsStale = true`, `AgeSeconds` and `DataTime` from the copy, and `ErrorCode = "saved:" + reason` (`limit`, `paused`, `busy`, `slow`). `StoredOnly` paths are untouched (they already read stored copies only). The background refresh still queues as today, so the page updates by itself when the service is back.
 
+**The stored-hit path too.** Most visitor reads on a bad day never reach those failure branches. `Run<T>` first serves a memory hit or a stored copy through `ServedAsync` (`ResilientMightPulseClient.cs:342-363`, and the memory hit at `:572`). `ServedAsync` only marks `IsStale` when the site is in fallback (cached-only, API off, or no key available for this priority), with no reason code and no age limit. DC-4 therefore changes `ServedAsync` as well:
+- When `fallback` is true, it sets `ErrorCode = "saved:" + reason` from the same cause: `CachedOnlyMode` → `paused`, `!MightPulseApiEnabled` → `paused`, no key available → `limit`.
+- It applies the same `api.saved_copy_max_age_days` limit. A copy older than the limit is returned as `Unavailable` with `ErrorCode = "saved:too-old"`, so `K/_ApiProblem` shows its next step instead of very old data.
+- Out of fallback (normal days), `ServedAsync` is unchanged: no code and no age limit, because the refresh-on-view rules already decide freshness.
+
+Both paths, the failure branches and `ServedAsync`, use one helper, `SavedCopyPolicy.Apply(result, reason, settings)`, so the codes, the age limit and the notice match whichever branch served the page. Acceptance checks for 2.8 cover each path: a memory hit, a stored hit, cached-only mode, no key, breaker open and visitor timeout. Each must render the reason-specific line, and a copy older than the limit must render the no-copy next step.
+
 **What the page shows.** `K/_DataStatus` (already on every data page) renders one line for a `saved:*` result, and `K/_ApiProblem` renders nothing for an `Ok` result, so the "Data service busy" plus warning pair cannot both show:
 
 | Reason | English | Arabic |
@@ -800,7 +807,7 @@ The Motion section adds: "Day bars and head-to-head bars fill from the centre on
 - two rule blocks in different files whose selector is the same bare class (the A1 class of bug), unless listed in an allow file.
 
 **B. Layout journey, `ArabicLayoutJourney`** (`Kingshot-Utils.Journeys/Journeys/`), at 390 x 844 and 1280 x 800, Arabic and English, on a route list. In-page checks:
-1. every `.k-num`, `.k-pass__value`, `.k-cd__unit`, `.k-tab-label` and `[data-nowrap]` element has exactly one line box (`getClientRects().length === 1`);
+1. every `.k-num`, `.k-pass__value`, `.k-cd__unit`, `.k-tab-label` and `[data-nowrap]` element's text sits on exactly one line. Measure the text, not the element: `Element.getClientRects()` returns one rectangle for a block or grid item (`.k-cd__unit` is a grid item) even when its text wraps. The check builds a `Range` over the element's contents (`range.selectNodeContents(el)`), takes `range.getClientRects()`, drops zero-width fragments, and groups the rest into lines by rounded `top` (fragments within 2px count as one line). There must be exactly one group. A fixture page in the journey with a deliberately wrapping `.k-cd__unit` proves the check fails when it should;
 2. every `.k-cd__tile` of a countdown has the same `offsetTop` (one row) at 360 px and wider;
 3. no element whose own text contains an Arabic letter has a computed `letter-spacing` other than `0px` or a computed font family starting with "JetBrains Mono";
 4. the footer paragraph's last line holds more than one word;
