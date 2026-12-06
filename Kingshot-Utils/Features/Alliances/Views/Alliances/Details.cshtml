@@ -16,10 +16,10 @@
     // The tab title is plain text; the heading keeps the tag and the name in their own isolates so an Arabic name beside a Latin tag (or the reverse) cannot swap the brackets or the order.
     static IHtmlContent TitleContent(string tag, string? name)
     {
-        var html = new Microsoft.AspNetCore.Html.HtmlContentBuilder();
-        html.AppendHtml("<bdi dir=\"ltr\">[").Append(tag).AppendHtml("]</bdi>");
-        if (!string.IsNullOrWhiteSpace(name)) html.AppendHtml(" <bdi dir=\"auto\">").Append(name.Trim()).AppendHtml("</bdi>");
-        return html;
+        var enc = System.Text.Encodings.Web.HtmlEncoder.Default;
+        var html = "<bdi dir=\"ltr\">[" + enc.Encode(tag) + "]</bdi>";
+        if (!string.IsNullOrWhiteSpace(name)) html += " <bdi dir=\"auto\">" + enc.Encode(name.Trim()) + "</bdi>";
+        return new Microsoft.AspNetCore.Html.HtmlString(html);
     }
 }
 @section Head {
@@ -143,7 +143,7 @@
         }
         else if (Model.Members is { } members)
         {
-            <k-table caption="@L["Alliances.Roster"]" class="k-ally-roster">
+            <k-table caption="@L["Alliances.Roster"]" caption-hidden="true" class="k-ally-roster">
                 <thead>
                     <tr>
                         <k-sort-header by="name" kind="text">@L["Scout.Roster.Name"]</k-sort-header>

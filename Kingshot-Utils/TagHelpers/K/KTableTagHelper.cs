@@ -23,6 +23,10 @@ public sealed partial class KTableTagHelper : TagHelper
     [HtmlAttributeName("caption")]
     public string? Caption { get; set; }
 
+    /// <summary>Keeps the caption for screen readers only (a visible heading above the table already says the same).</summary>
+    [HtmlAttributeName("caption-hidden")]
+    public bool CaptionHidden { get; set; }
+
     [HtmlAttributeName("sticky")]
     public bool Sticky { get; set; }
 
@@ -54,7 +58,7 @@ public sealed partial class KTableTagHelper : TagHelper
 
         var inner = (await output.GetChildContentAsync()).GetContent();
         output.Content.SetHtmlContent(
-            "<caption class=\"k-table-caption\">" + HtmlEncoder.Default.Encode(Caption) + "</caption>" + AddRoles(Annotate(inner))
+            "<caption class=\"k-table-caption" + (CaptionHidden ? " k-table-caption--sr" : "") + "\">" + HtmlEncoder.Default.Encode(Caption) + "</caption>" + AddRoles(Annotate(inner))
         );
     }
 
