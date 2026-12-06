@@ -210,6 +210,23 @@ public class SharedPartialTests
     }
 
     [Fact]
+    public async Task PageHeader_writes_a_builder_title_into_the_tuck_bar_and_the_heading()
+    {
+        using var site = new SiteFactory();
+        var builder = new Microsoft.AspNetCore.Html.HtmlContentBuilder();
+        builder.AppendHtml("<bdi dir=\"ltr\">[").Append("ABC").AppendHtml("]</bdi> <bdi dir=\"auto\">").Append("Name").AppendHtml("</bdi>");
+        var vm = new KPageHeaderVm("[ABC] Name", TitleContent: builder);
+
+        var html = await RenderAsync(site, "K/_PageHeader", vm);
+
+        var bar = System.Text.RegularExpressions.Regex.Match(html, "k-title-bar-text\"[^>]*>(.*?)</span></div>", System.Text.RegularExpressions.RegexOptions.Singleline);
+        var h1 = System.Text.RegularExpressions.Regex.Match(html, "<h1[^>]*>(.*?)</h1>", System.Text.RegularExpressions.RegexOptions.Singleline);
+        Assert.Contains("ABC", bar.Groups[1].Value);
+        Assert.Contains("Name", bar.Groups[1].Value);
+        Assert.Equal(bar.Groups[1].Value, h1.Groups[1].Value);
+    }
+
+    [Fact]
     public async Task PageHeader_rich_lead_replaces_the_plain_lead()
     {
         using var site = new SiteFactory();

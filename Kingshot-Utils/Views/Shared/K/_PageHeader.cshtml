@@ -2,10 +2,20 @@
 @* A page's head: the h1, a one-line lead, how fresh the data is and the page's actions. The title is a large display title; as the
    page scrolls it tucks into a slim glass pill under the top bar (css/v2/app/53-large-title.css). The pill is a decorative copy
    (aria-hidden), so the page keeps exactly one h1. *@
+@{
+    // The title is written twice (tuck bar and h1). Razor moves an IHtmlContentContainer (e.g. HtmlContentBuilder) into the page buffer, so a second write would be empty: render it once to an HtmlString.
+    object titleHtml = Model.Title;
+    if (Model.TitleContent is { } titleContent)
+    {
+        using var titleWriter = new System.IO.StringWriter();
+        titleContent.WriteTo(titleWriter, System.Text.Encodings.Web.HtmlEncoder.Default);
+        titleHtml = new Microsoft.AspNetCore.Html.HtmlString(titleWriter.ToString());
+    }
+}
 <header class="k-page-header k-page-header--tuck">
-    <div class="k-title-bar" aria-hidden="true"><span class="k-title-bar-text" dir="auto">@(Model.TitleContent ?? (object)Model.Title)</span></div>
+    <div class="k-title-bar" aria-hidden="true"><span class="k-title-bar-text" dir="auto">@titleHtml</span></div>
     <div class="k-page-header-text">
-        <h1 class="k-page-title" id="@Model.TitleId" dir="auto" style="@(string.IsNullOrWhiteSpace(Model.TitleVtName) ? null : "view-transition-name:" + Model.TitleVtName)">@(Model.TitleContent ?? (object)Model.Title)</h1>
+        <h1 class="k-page-title" id="@Model.TitleId" dir="auto" style="@(string.IsNullOrWhiteSpace(Model.TitleVtName) ? null : "view-transition-name:" + Model.TitleVtName)">@titleHtml</h1>
         @if (Model.LeadContent is not null)
         {
             <p class="k-page-lead">@Model.LeadContent</p>

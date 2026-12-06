@@ -644,7 +644,8 @@
     padding-block-end: calc(var(--k-tabbar-h) + var(--k-space-6) + var(--k-safe-bottom));
   }
 
-  .k-sr {
+  .k-sr,
+  .k-table > .k-table-caption--sr {
     position: absolute;
     inline-size: 1px;
     block-size: 1px;
@@ -2629,7 +2630,7 @@
     }
 
     /* A block table makes its caption a shrink-to-fit anonymous box: keep it the table's full width. */
-    .k-table--stack > .k-table-caption {
+    .k-table--stack > .k-table-caption:not(.k-table-caption--sr) {
       display: block;
       inline-size: 100%;
     }
