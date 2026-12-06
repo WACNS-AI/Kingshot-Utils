@@ -269,7 +269,7 @@ A player not in our records shows `Preview.NotStored`. Compare, targets and boar
 8. **Boards**: the four groups from `kingdom.board_groups` (S2 setting, default the current four); boards in no group fall into "Other".
 9. Facts fold (existing).
 
-Data cost: top players come from the same `personal_power` board read the page already makes for concentration; top alliances come from the `alliance_power` board, one more stored-copy read (section 7).
+Data cost: none extra. The kingdom copy the page already reads (`kingdom:{kid}`, `KingdomResource`, always fetched with its boards) carries all 26 boards x 100 rows (fixture `kingdom_boards.json`), so top players and top alliances come from its `personal_power` and `alliance_power` boards. The concentration block switches to the same board and drops today's separate `GetRanksAsync(kid, "personal_power")` call in `KingdomService.GetAsync` (one call less per kingdom view).
 
 **Kingdom list** `GET /kingdoms`:
 
@@ -282,7 +282,7 @@ Data cost: top players come from the same `personal_power` board read the page a
 
 Rows: banner, "Kingdom 240", name, power and rank, players, alliances, age, 7d growth percent, active 30d percent, a chip "pairs with K241" while a KvK pairing exists (stored `kvk_matchups`, no call), Track. Phone: cards; filters in a sheet. The "go to kingdom" form is gone (S3); the search field handles numbers.
 
-Data source: the stored `kingdom_snapshots` latest day per kingdom (columns added in section 5). When fewer than `kingdoms.list_min_rows` (default 20) kingdoms are stored (crawler off), the list falls back to the live API page (today's behaviour) with the notice "Sorting and filters need our stored data, which is still being built." States: empty filter result "No kingdom matches these filters." with Clear; stale data: `K/_DataStatus` shows the snapshot day.
+Data source: the stored `kingdom_snapshots` latest day per kingdom (columns added in section 5). Performance (review fix): the list model is built by one latest-per-kingdom query plus one query for the rows about 7 days earlier (for growth), kept in memory for `kingdoms.list_cache_seconds` (300) and rebuilt by the first request after it expires; every filter, sort and page is then done in C# on about 1,500 rows. No per-request latest-per-group query. When fewer than `kingdoms.list_min_rows` (default 20) kingdoms are stored (crawler off), the list falls back to the live API page (today's behaviour) with the notice "Sorting and filters need our stored data, which is still being built." States: empty filter result "No kingdom matches these filters." with Clear; stale data: `K/_DataStatus` shows the snapshot day.
 
 ### 4.11 Leaderboards (A17)
 
@@ -298,7 +298,7 @@ Data source: the stored `kingdom_snapshots` latest day per kingdom (columns adde
 
 ## 5. Data model
 
-Migration numbers are the global Q1 numbers from `2026-12-06-q1-index.md` (head before Q1 is 0051). S4-d also adds `0077_kingdom_offices_table.sql`, which inserts the empty `kingdom-offices` game table (S2 `game_tables` row, columns `id`, `name_<culture>`) used by 4.5.2. S4-h's `0083_user_targets.sql` also copies the stored audience of `history.watchlist` into `intel.targets` (only when no row exists). All tables use `utf8mb4` and `utf8mb4_0900_ai_ci` like `0025_history.sql`.
+Migration numbers are the global Q1 numbers from `2026-12-06-q1-index.md` (head before Q1 is 0051). S4-d also adds `0077_kingdom_offices_table.sql`, which inserts the empty `kingdom-offices` game table (S2 `game_tables` row, columns `id`, `name_<culture>`) used by 4.5.2. S4-h's `0083_user_targets.sql` does **not** copy any audience (review fix): `history.watchlist` keeps its own meaning (the public Featured list, section 8.5) and `intel.targets` starts at S1's default. Any migration that writes `feature_access` must set `updated_utc` (the column is `NOT NULL` with no default). All tables use `utf8mb4` and `utf8mb4_0900_ai_ci` like `0025_history.sql`.
 
 ### 5.1 `0068_intel_snapshot_columns.sql` (S4-a)
 
@@ -306,7 +306,15 @@ Migration numbers are the global Q1 numbers from `2026-12-06-q1-index.md` (head 
 ALTER TABLE player_snapshots
     ADD COLUMN alliance_rank TINYINT NULL AFTER alliance_tag,
     ADD COLUMN loc_hash INT UNSIGNED NULL AFTER tc_level,
-    ADD KEY ix_player_snapshots_data (data_utc);
+    ADD COLUMN recorded_utc DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+    ADD KEY ix_player_snapshots_recorded (recorded_utc, uid, day),
+    ALGORITHM=INPLACE, LOCK=NONE;
+ALTER TABLE alliance_snapshots
+    ADD COLUMN recorded_utc DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+    ADD KEY ix_alliance_snapshots_recorded (recorded_utc, aid, day);
+ALTER TABLE alliance_roster_complete
+    ADD COLUMN recorded_utc DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+    ADD KEY ix_alliance_roster_complete_recorded (recorded_utc, aid, day);
 ALTER TABLE kingdom_snapshots
     ADD COLUMN name VARCHAR(100) NULL,
     ADD COLUMN age_days INT NULL,
@@ -314,8 +322,11 @@ ALTER TABLE kingdom_snapshots
     ADD COLUMN active_30d BIGINT NULL,
     ADD COLUMN power_gain_7d BIGINT NULL,
     ADD COLUMN tc_pushers_7d BIGINT NULL,
-    ADD COLUMN power_rank INT NULL;
+    ADD COLUMN power_rank INT NULL,
+    ADD COLUMN recorded_utc DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6);
 ```
+**Why `recorded_utc` (review fix).** `data_utc` is the time the *data* was current (`StoredCopy.DataTime`), not the time we wrote the row. The crawler and batch reads often store copies whose data time is older than rows already written, so a watermark on `data_utc` would skip them for ever. `recorded_utc` is the server's write time; MySQL bumps it only when a column value really changes, so an older-data upsert that changes nothing does not re-trigger detection. Existing rows all get the migration time. The watermark starts empty, so the first runs walk the whole stored history in keyset chunks and **back-fill the change feed** (feeds and chart markers are full on day one). Back-filled events never alert: `TargetAlertMatcher` ignores events whose `day` is older than `targets.alert_max_age_days` (2), which also covers a detector that was switched off for a while. `player_snapshots` is the largest table: the column and index are added online (`ALGORITHM=INPLACE, LOCK=NONE`); the PR notes the row count and the measured migration time on the test copy of production data.
+
 S2 adds the composition columns and `active_players`; S3 adds `ix_kingdom_snapshots_day_power`. `loc_hash` is `CRC32(CONCAT(x, ':', y))` computed in C# before the insert; coordinates never reach the table (D2). `SnapshotRecorder` fills `alliance_rank` from `RosterMemberDto.AllianceRank` and `PlayerAllianceDto.Rank`, and `loc_hash` from `PlayerBaseDto.X/Y`, with the same newer-data-wins guards. The recorder also learns the `kingdoms:{page}:{size}` copy (a `KingdomPage`) and upserts one `kingdom_snapshots` row per listed kingdom with the new columns. Existing rows stay null (shown "not available"). Retention is the existing `SnapshotRetentionDays` (default 365).
 
 ### 5.2 `0069_change_events.sql` (S4-a)
@@ -342,7 +353,7 @@ CREATE TABLE change_events (
     KEY ix_change_events_day (day, id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 ```
-Retention: `changes.keep_days` (default 400, so a 365-day chart can mark events). Deleted by the daily snapshot job's prune step. Players who opt out: rows deleted by the `PlayerOptedOut` handler (section 9). Event rows hold names only as `value_from/value_to` for renames; they are deleted with the player.
+Retention: `changes.keep_days` (default 400, so a 365-day chart can mark events). Deleted by the daily snapshot job's prune step in batches (`DELETE ... WHERE day < @cut ORDER BY day LIMIT 5000`, repeated until none left, on `ix_change_events_day`), so a large first prune never holds a long lock; `board_captures` and `target_alerts` are pruned the same way. Players who opt out: rows deleted by the `PlayerOptedOut` handler (section 9). Event rows hold names only as `value_from/value_to` for renames; they are deleted with the player.
 
 ### 5.3 `0073_player_troops.sql` (S4-c)
 
@@ -387,6 +398,9 @@ CREATE TABLE user_targets (
     updated_utc DATETIME(6) NOT NULL,
     UNIQUE KEY ux_user_targets (user_id, kind, target_key),
     KEY ix_user_targets_kind (kind, target_key),
+    KEY ix_user_targets_uid (uid),
+    KEY ix_user_targets_aid (aid),
+    KEY ix_user_targets_kid (kind, kid),
     KEY ix_user_targets_group (user_id, group_id),
     CONSTRAINT fk_user_targets_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
     CONSTRAINT fk_user_targets_group FOREIGN KEY (group_id) REFERENCES user_target_groups (id) ON DELETE SET NULL
@@ -418,7 +432,7 @@ CREATE TABLE board_captures (
     PRIMARY KEY (kid, slug, day)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 ```
-One row per kingdom, board and day, written when a board copy is stored (passively on views and by the capture job). About 3 KB each. Scope and retention are settings (`boards.capture_kingdoms_max` 10, `boards.keep_days` 30). Rows of opted-out players are scrubbed (id and name nulled) by the opt-out handler and masked at read time. The three tables are added to `Data/Reset/DataReset.cs` classification (history-like, cleared by a data reset; `user_*` tables kept) and to the privacy page list.
+One row per kingdom, board and day, written when a kingdom copy (all boards) or a single-board copy is stored for a kingdom in scope (passively on views, and by the snapshot job's kingdom step). About 3 KB each; with all 26 boards that is about 80 KB per kingdom per day, so 10 kingdoms for 30 days is about 24 MB. Which boards are kept is `boards.capture_slugs` (default all). Scope and retention are settings (`boards.capture_kingdoms_max` 10, `boards.keep_days` 30). Rows of opted-out players are scrubbed (id and name nulled) by the opt-out handler and masked at read time. The three tables are added to `Data/Reset/DataReset.cs` classification (history-like, cleared by a data reset; `user_*` tables kept) and to the privacy page list.
 
 ---
 
@@ -428,13 +442,24 @@ New folder structure under `Features/Intel/` (`Targets/`, `Changes/`, `Compare/`
 
 ### 6.1 Change detection (`ChangeDetector`, `ChangeDetectionJob`)
 
-Job `ChangeDetectionJob` (leader only through `IJobLeadership`, tick `changes.job_minutes` = 30, can be switched off with `changes.enabled`). Watermarks live in `crawl_state` (`changes.player.watermark`, `changes.alliance.watermark`), as `SnapshotJob` keeps its day.
+Job `ChangeDetectionJob` (leader only through `IJobLeadership`, tick `changes.job_minutes` = 30, can be switched off with `changes.enabled`; registered in `Jobs/JobStatus.cs` `JobNames` as `change-detection` so the admin Jobs page shows it and its stall state). Watermarks live in `crawl_state` (`changes.player.watermark`, `changes.alliance.watermark`), as `SnapshotJob` keeps its day. A watermark is a keyset position `(recorded_utc, uid, day)` (alliances: `(recorded_utc, aid, day)`) on the **write time** column `recorded_utc` (5.1), never on `data_utc`.
 
-**Players.** Read rows with `data_utc > watermark` in chunks of `changes.batch_rows` (2000), oldest first, with the previous row of the same `uid` (`LAG` over `uid` ordered by day, restricted to `day >= cur.day - changes.max_gap_days`). For each pair (prev, cur), `gap = cur.day - prev.day` days, emit:
+**Players.** Each tick reads rows whose `(recorded_utc, uid, day)` is after the watermark minus `changes.overlap_minutes` (5; rows written by a transaction that committed late are caught on the next tick, and re-reading is harmless because writes are idempotent), in keyset chunks of `changes.batch_rows` (2000) on `ix_player_snapshots_recorded`, at most `changes.max_chunks_per_tick` (50) chunks per tick. The previous row of each chunk row is found with one `LATERAL` join on the primary key (MySQL 8.0.14 or later, which production runs):
+
+```sql
+SELECT cur.*, prev.day AS prev_day, prev.nick_name AS prev_name, ... 
+FROM (SELECT * FROM player_snapshots
+      WHERE (recorded_utc, uid, day) > (@ts, @uid, @day) ORDER BY recorded_utc, uid, day LIMIT @take) cur
+LEFT JOIN LATERAL (SELECT * FROM player_snapshots p
+      WHERE p.uid = cur.uid AND p.day < cur.day AND p.day >= cur.day - INTERVAL @maxGap DAY
+      ORDER BY p.day DESC LIMIT 1) prev ON TRUE;
+```
+
+This touches only the chunk and one primary-key probe per row; it never scans the table or uses a window function over it. For each pair (prev, cur), `gap = cur.day - prev.day` days, emit:
 
 | Kind | Rule |
 |---|---|
-| `power_up`, `power_down` | gap at most `insights.anomaly_max_gap_days` (3); `abs(pct) >= changes.power_pct` (5) and `abs(delta) >= changes.power_min` (300,000). Severity 2 when it meets S2's anomaly thresholds (`InsightMath.IsAnomaly`), else 1 |
+| `power_up`, `power_down` | gap at most `insights.anomaly_max_gap_days` (3); `abs(pct) >= changes.power_pct` (5) and `abs(delta) >= changes.power_min` (300,000). Severity 2 when the pair meets S2's anomaly drop or jump thresholds (`insights.anomaly_drop_percent`, `insights.anomaly_jump_percent` and their power floors; S2 `InsightMath` exposes the pair test as `InsightMath.IsAnomalyPair(prev, cur, gapDays, rules)`; the robust-z part needs a series and is left to the verdict lines), else 1 |
 | `kills_jump` | `pct >= changes.kills_pct` (10) and `delta >= changes.kills_min` (100,000), gap at most 3 |
 | `tc_up` | `cur.tc_level > prev.tc_level`, any gap up to `changes.max_gap_days` (7) |
 | `rename` | `nick_name` differs, both non-empty |
@@ -444,13 +469,13 @@ Job `ChangeDetectionJob` (leader only through `IJobLeadership`, tick `changes.jo
 
 A player's row with a gap above `changes.max_gap_days` produces no event of any kind (an old comparison would mislabel history). `pct = delta / prev * 100` to two decimals. The first row ever seen of a player produces nothing.
 
-**Alliances.** From complete rosters (`alliance_roster_complete`): for each new roster day with a previous complete roster within `changes.max_gap_days`, `HistoryMath.RosterDiff` gives `member_joined` / `member_left` events (`subject_uid`). From the member rows' `alliance_rank` on the two days: `member_promoted` / `member_demoted` for members present on both days. From `alliance_snapshots`: `alliance_renamed` when tag or name differs (aid is the key, as today), and `power_swing` when `abs(pct) >= changes.alliance_power_pct` (3) and `abs(delta) >= changes.alliance_power_min` (5,000,000) with gap at most 3 days.
+**Alliances.** Same watermark scheme on `alliance_roster_complete.recorded_utc` and `alliance_snapshots.recorded_utc` (5.1). From complete rosters (`alliance_roster_complete`): for each new or rewritten roster day with a previous complete roster within `changes.max_gap_days`, `HistoryMath.RosterDiff` gives `member_joined` / `member_left` events (`subject_uid`). From the member rows' `alliance_rank` on the two days: `member_promoted` / `member_demoted` for members present on both days. From `alliance_snapshots`: `alliance_renamed` when tag or name differs (aid is the key, as today), and `power_swing` when `abs(pct) >= changes.alliance_power_pct` (3) and `abs(delta) >= changes.alliance_power_min` (5,000,000) with gap at most 3 days.
 
 Idempotence: `INSERT ... ON DUPLICATE KEY UPDATE` on `ux_change_events` rewrites the payload with the newest data, so a snapshot corrected later the same day changes the event and never duplicates it. New rows raise `ChangeEventRecorded(Id, EntityKind, EntityId, SubjectUid, Kind, Severity)` in batches (published after the commit; failures are logged and never block detection).
 
 Opted-out players: the detector skips any uid on the removal list (`IPlayerPrivacy.OptedOutGovernorIdsAsync` plus uid check) and never writes events about them.
 
-Cost: SQL only, no MightPulse calls. Work bound: rows written since the last tick (the crawler writes at most its daily call budget of rows).
+Cost: SQL only, no MightPulse calls. Work bound: rows recorded since the last tick. One alliance or kingdom-list copy writes up to 100 rows, so rows per day are a multiple of the call count; a tick handles at most `changes.batch_rows x changes.max_chunks_per_tick` rows (100,000 by default) and the next tick continues. The admin History page shows "Changes up to {time}" from the watermark.
 
 ### 6.2 Reading the feed (`IChangeFeed`)
 
@@ -489,8 +514,10 @@ public interface ITargetStats                        // used by S2 QuotaFacts.Ta
 Rules:
 - `AddAsync` requires `intel.targets` allowed and a signed-in user. It refuses a player on the removal list (same rule as `WatchlistStore.AddPlayerAsync`), a kind/key that does not validate (`IdParsing`), a duplicate (returns the existing target), and more than the user's cap: `targets.max_per_user`, or the larger value for the user's plan from `targets.max_per_user_by_plan` (a JSON map plan key to number). The note is trimmed, control characters stripped, HTML-encoded on output.
 - Player targets store `governor_id` and, when known, `uid`; the uid is filled the first time a snapshot exists.
-- **Snapshotting** (`SnapshotJob` change): the tracked set is the union of the home alliance, Featured entries and distinct user targets. User targets are ordered by watcher count, then oldest snapshot, and cut at `targets.tracked_players_cap` (300), `targets.tracked_alliances_cap` (40) and `targets.tracked_kingdoms_cap` (20) distinct entities in total, so the daily call budget is bounded and visible in the quota planner. Targets beyond the cap still work from whatever the crawler or visitors stored; the page marks them "Not refreshed daily".
-- **Alerts**: `TargetAlertMatcher` handles `ChangeEventRecorded`. For each event it finds targets by entity (player: `uid`; alliance: `aid`; for `member_*` and `power_swing` alliance events, alliance targets; for `transfer`, kingdom targets of either side, and the player target) with `alert_enabled`, then applies the user's rules:
+- `POST /intel/targets/add-many` (roster selection bar) takes at most `targets.add_many_max` (50) ids per post, validates each, adds until the user's cap and answers "Added {n}. {m} were already tracked. {k} did not fit under your limit."
+- **Snapshotting** (`SnapshotJob` change): the tracked set is the union of what the job already covers (the home alliance, Featured entries, linked players when `SnapshotLinkedPlayers` is on, and members who left a tracked alliance within `DepartedTrackDays`) and the distinct user targets. Only user targets are capped. User targets are ordered by watcher count, then oldest snapshot, and cut at `targets.tracked_players_cap` (300), `targets.tracked_alliances_cap` (40) and `targets.tracked_kingdoms_cap` (20) distinct entities in total, so the daily call budget is bounded and visible in the quota planner. Targets beyond the cap still work from whatever the crawler or visitors stored; the page marks them "Not refreshed daily".
+- **Kingdom step** (new in the job, after players): one `KingdomResource` refresh (`GET /kingdoms/{kid}?include=boards`, one call, all 26 boards) per scoped kingdom not yet recorded today: the home kingdom, the KvK opponent (`IKvkOpponent`), then kingdom targets by watcher count, up to `targets.tracked_kingdoms_cap`. The one copy feeds the kingdom snapshot (with S2's composition columns), the board captures (6.6) and the kingdom page's top lists, so there is no separate board call.
+- **Alerts**: `TargetAlertMatcher` handles `ChangeEventRecorded`. It keeps an in-memory tracked set (uids, aids, kids that have at least one alert-enabled target), rebuilt on `TargetAdded` / `TargetRemoved` and at most every `targets.tracked_cache_seconds` (60), so the many events about untracked entities cost no query. The detection job publishes a chunk's events together and the matcher resolves the tracked ones with one query per chunk on the `uid` / `aid` / `kid` indexes (5.4). For each matching event it finds targets by entity (player: `uid`; alliance: `aid`; for `member_*` and `power_swing` alliance events, alliance targets; for `transfer`, kingdom targets of either side, and the player target) with `alert_enabled`, then applies the user's rules:
 
   | Alert kind (bit) | Matches |
   |---|---|
@@ -517,12 +544,12 @@ Sort `delta7` and `tier` put nulls last in both directions (existing `RosterPagi
 
 ### 6.5 Alliance compare, player compare (`CompareService`)
 
-`PlayerCompare.Build(sides)` and `AllianceCompareBuilder.Build(sides)` are pure. Winner rule: for each numeric row the highest value wins (lowest for rank rows); fewer than 2 non-null values means no winner; equal top values mean no winner. The verdict comes from S2 `IInsightEngine.Compare`. Data: players by one batch call `GetPlayersAsync(ids, PlayerIncludes.All)` (the same shape as stored copies today, so stored copies serve it), alliances by one `GetAllianceAsync` per side (existing), plus stored series from `HistoryStore.PowerOfAsync` for the trend overlay and `player_troops` for tiers. The `Compare` page of both kinds keeps the existing `NotFound`/`Pending`/`Failed` handling of `PlayerService.CompareAsync`.
+`PlayerCompare.Build(sides)` and `AllianceCompareBuilder.Build(sides)` are pure. Winner rule: for each numeric row the highest value wins (lowest for rank rows); fewer than 2 non-null values means no winner; equal top values mean no winner. The verdict comes from S2 `IInsightEngine.Compare`. Data (review fix): a batch copy is stored under the sorted id set (`players:{ids}`), so a new combination of players would always be a live call. Instead, players are read from their own stored copies (`player:governor:{id}` through `StoredResourceStore.GetManyAsync`, S5); only the ids with no copy or a copy older than the refresh policy go into one `PlayerBatch.RefreshAsync` call (at most 6 ids; the helper gains a `CallPriority` parameter, today it is fixed to `Background`, and compare passes `Interactive`), which saves one copy per player as it does today. Alliances by one `GetAllianceAsync` per side (existing), plus stored series from `HistoryStore.PowerOfAsync` for the trend overlay and `player_troops` for tiers. The `Compare` page of both kinds keeps the existing `NotFound`/`Pending`/`Failed` handling of `PlayerService.CompareAsync`.
 
-### 6.6 Boards (`BoardCaptureService`, `BoardCaptureJob`, `BoardDelta`)
+### 6.6 Boards (`BoardCaptureService`, `BoardDelta`)
 
-- Passive capture: when a `ranks:{kid}:{slug}` copy is stored for a kingdom in scope, `SnapshotRecorder` (new case `ranks`) writes or overwrites that day's `board_captures` row if its `captured_utc` is newer. Scope = home kingdom, kingdoms with any target, the KvK opponent (`IKvkOpponent`), up to `boards.capture_kingdoms_max`, ordered by that priority.
-- Scheduled capture: `BoardCaptureJob` (leader only, once per UTC day from `boards.capture_hour_utc` = 4) refreshes the boards in `boards.refresh_slugs` (default `personal_power,alliance_power,kills`) for each kingdom in scope through the normal background lane (`CallPriority.Background`, `ApiCallSource.Use("boards")`), one call per board, skipping those already captured today.
+- Passive capture: when a `kingdom:{kid}` copy (all 26 boards) or a `ranks:{kid}:{slug}` copy is stored for a kingdom in scope, `SnapshotRecorder` (cases `kingdom` and new `ranks`) writes or overwrites that day's `board_captures` row of each board in `boards.capture_slugs` if its `captured_utc` is newer. Scope = home kingdom, the KvK opponent (`IKvkOpponent`), kingdoms with any target, up to `boards.capture_kingdoms_max`, ordered by that priority.
+- Scheduled capture (review fix): no separate job and no per-board calls. The snapshot job's kingdom step (6.3) refreshes each scoped kingdom once a day with one `KingdomResource` call in the background lane (`CallPriority.Background`, source `ApiCallSource.SnapshotJob`), which captures every board at once. A kingdom already recorded today (a visitor opened it) costs nothing.
 - `BoardDelta.Compute(current, previous)`: match rows by id (governor id or aid); `rankDelta = prev.rank - cur.rank`, `scoreDelta = cur.score - prev.score`; a row not in the previous capture is "new"; rows are compared only when `previous.captured_utc <= current.captured_utc - boards.delta_min_hours`.
 - Reading for the kingdom page lists reuses the board copy the page already holds; Δ is looked up in one query for the two captures.
 
@@ -563,9 +590,9 @@ Every line below has an `IQuotaConsumer` (S2 rule: an architecture test fails th
 |---|---|---|---|---|
 | `intel.troops` (A2) | `GET /players/{id}`, `GET /players?ids=`, members_full answers | add `include=troops` to the includes already sent (`PlayerIncludes.Troops = 16`, part of `All`) | with every existing player read (visitors, crawler, snapshot job); no extra request | **0 extra** if the API does not charge more for the include. If the first PR's measurement (section 11, check 4) shows a surcharge, the planner line becomes `players read per day x surcharge` and `api.include_troops` lets the owner switch it off |
 | `intel.targets-refresh` (A24) | `GET /players?ids=` (50 ids per call), `GET /alliances/{kid}/{tag}?include=info,roster`, `GET /kingdoms/{kid}` | `max_age` = `BackgroundMaxAgeMinutes`, background lane | once per UTC day by `SnapshotJob`, only for tracked entities not already recorded that day (passive visits count) | players: `ceil(P/50)` calls when the cost kind is per call, `P` when per id (S2 default for `players_batch`); alliances `A`; kingdoms `K`. With caps 300 / 40 / 20 the worst case is 360 calls a day (per-id cost). Typical early use: about 40 |
-| `intel.members-full` (A19) | `GET /alliances/{kid}/{tag}?include=info,members_full` | background lane | every `alliance.members_full_hours` (24) at hour `alliance.members_full_hour_utc` (5), only for the home alliance and alliances with at least `alliance.members_full_min_watchers` (1) target watchers, at most `alliance.members_full_max_alliances` (5) | `trackedAlliances x 24 / hours x costFactor(members)`: 5 x 1 x 1 = 5 calls if one request covers the alliance, up to 500 if the API charges per member. The planner's observed cost (S2 `quota.use_observed_cost`) replaces the assumption after 20 calls. Off by default (`alliance.members_full_enabled` = false) until the owner has seen the planner line |
-| `kingdom.page-boards` (A14) | `GET /kingdoms/{kid}/ranks?board=alliance_power&limit=100` (and the existing `personal_power`) | stored-copy read; the call happens only when the stored copy is older than the refresh policy | on kingdom page views | observed; at most one call per kingdom per refresh window. Planning default: 0.4 per daily user, so 300 users cost about 120 calls, mostly served from stored copies (`CostClass` charged only on a miss) |
-| `boards.capture` (A17) | `GET /kingdoms/{kid}/ranks?board={slug}&limit=100` | `boards.refresh_slugs` (3 boards), scope kingdoms (at most 10) | once a day | `slugs x kingdoms` = 3 x 10 = **30**; passive captures cost nothing |
+| `intel.members-full` (A19) | `GET /alliances/{kid}/{tag}?include=info,members_full` | background lane | every `alliance.members_full_hours` (24) at hour `alliance.members_full_hour_utc` (5), only for the home alliance and alliances with at least `alliance.members_full_min_watchers` (1) target watchers, at most `alliance.members_full_max_alliances` (5) | `trackedAlliances x 24 / hours` = 5 calls a day: the recorded answer (`AllianceMembersDto`, fixture `alliance_members_full.json`, checked live 2026-11-16) is **one request for the whole alliance** (S2 default `quota.cost.alliance_members_full` = `PerCall`). The planner's observed cost (S2 `quota.use_observed_cost`) replaces the assumption after 20 calls, so a future per-member charge shows up. Off by default (`alliance.members_full_enabled` = false) until the owner has seen the planner line |
+| `kingdom.page-boards` (A14) | none new: the existing `GET /kingdoms/{kid}?include=boards` read | top lists and concentration read the boards inside the kingdom copy | on kingdom page views | **negative**: drops the existing `GET /kingdoms/{kid}/ranks?board=personal_power` call per kingdom view (about 0.4 per daily user today) |
+| `boards.capture` (A17) | `GET /kingdoms/{kid}?include=boards` (`KingdomResource`) | background lane, one call per scoped kingdom | once a day, in the snapshot job's kingdom step, skipped when the kingdom was already recorded that day | at most `boards.capture_kingdoms_max` = **10** a day, covering all 26 boards; passive captures cost nothing |
 | `kingdoms.list-record` (A16) | none | the recorder reads the `kingdoms:{page}:{size}` copies the crawler already stores | n/a | 0 |
 | `intel.player-page` (existing) | `GET /players/{id}` | `include=base,heroes,ranks,gov_gear,troops` | per profile view on a miss | existing observed line; unchanged |
 
@@ -608,6 +635,8 @@ All keys are registered in S2's settings catalog (`SettingsCatalog`, one static 
 | `changes.alliance_power_pct` / `changes.alliance_power_min` | Targets and feeds | decimal / int | 3 / 5000000 | Alliance power swing |
 | `changes.alliance_window_days` | Targets and feeds | int 7-365 | 30 | Alliance Changes tab window |
 | `changes.keep_days` | Targets and feeds | int 30-1100 | 400 | Retention |
+| `changes.overlap_minutes` | Targets and feeds | int 0-60 | 5 | Re-read window behind the watermark (late commits) |
+| `changes.max_chunks_per_tick` | Targets and feeds | int 1-500 | 50 | Chunks per tick before the job yields |
 
 ### 8.3 Alliance, kingdom, boards
 
@@ -627,9 +656,9 @@ All keys are registered in S2's settings catalog (`SettingsCatalog`, one static 
 | `kingdom.board_rows_shown`, `kingdom.board_groups`, `kingdom.concentration_cutoffs`, `ranking.power_board_slug` | (S2 sweep keys) | | | Read here, defined by S2 |
 | `kingdoms.list_min_rows` | History > Intel | int 1-500 | 20 | Stored kingdoms needed before the list uses sorting |
 | `kingdoms.growth_basis` | History > Intel | enum `snapshots`/`api` | snapshots | Where 7-day growth comes from when both exist |
+| `kingdoms.list_cache_seconds` | History > Intel | int 30-3600 | 300 | How long the sortable kingdom list is kept in memory |
 | `boards.capture_kingdoms_max` | Targets and feeds | int 0-50 | 10 | Kingdoms whose boards are kept daily (0 turns Δ columns off) |
-| `boards.refresh_slugs` | Targets and feeds | text list | personal_power,alliance_power,kills | Boards the job refreshes daily |
-| `boards.capture_hour_utc` | Targets and feeds | int 0-23 | 4 | Job start |
+| `boards.capture_slugs` | Targets and feeds | text list | all 26 slugs of `LeaderboardCatalog.All` | Boards whose daily capture is kept (all come in the one kingdom call) |
 | `boards.delta_min_hours` | Targets and feeds | int 1-168 | 20 | Minimum age of the earlier capture used for Δ |
 | `boards.keep_days` | Targets and feeds | int 2-365 | 30 | Retention |
 
@@ -646,6 +675,9 @@ All keys are registered in S2's settings catalog (`SettingsCatalog`, one static 
 | `targets.alert_roster_max_per_day` | Targets and feeds | int 1-100 | 10 | Roster alert rows per alliance per day |
 | `targets.alerts_per_user_per_day` | Targets and feeds | int 1-500 | 30 | Pushed alerts per user per day |
 | `targets.alerts_keep_days` | Targets and feeds | int 1-365 | 30 | Alert retention |
+| `targets.alert_max_age_days` | Targets and feeds | int 1-14 | 2 | Events about older days never alert (back-fill, catch-up) |
+| `targets.add_many_max` | Targets and feeds | int 1-200 | 50 | Most ids one "Track selected" post may add |
+| `targets.tracked_cache_seconds` | Targets and feeds | int 10-3600 | 60 | Life of the alert matcher's tracked-entity set |
 | `targets.dead_after_days` | Targets and feeds | int 7-365 | 30 | Days without data before "No data" chip |
 | `compare.players_max` / `compare.alliances_max` | History > Intel | int 2-10 / 2-6 | 6 / 4 | Slots |
 | `compare.alliance_top_add` | History > Intel | int 1-10 | 3 | Members added by the "My alliance" chip in player mode |
@@ -658,7 +690,7 @@ All keys are registered in S2's settings catalog (`SettingsCatalog`, one static 
 | `player.troops` | signed-in | Troop badges and the roster Tier column; can be tier-assigned |
 | `history.changes` | signed-in | Change feeds on player and alliance pages |
 | `alliance.roster-export` | signed-in | CSV download |
-| existing: `history.view`, `history.watchlist`, `history.quiet`, `player.heroes-gear`, `player.location`, `player.compare`, `alliance.compare`, `kingdom.browse-other` | unchanged | `history.watchlist` is retired into `intel.targets` (S1); its stored audience is copied once by the migration |
+| existing: `history.view`, `history.watchlist`, `history.quiet`, `player.heroes-gear`, `player.location`, `player.compare`, `alliance.compare`, `kingdom.browse-other` | unchanged | `history.watchlist` is **kept** (review fix) and now means "the Featured list": the Home feed source for signed-out visitors (`HomeFeedService`) and the read-only Featured list. It is not copied into `intel.targets`, which is a different, personal tool with its own default |
 | from S1: `player.shield-burn`, `alliance.shield-burn`, `kingdom.view`, `intel.targets`, `alliance.officer-views` | S1 defaults | used as described |
 | from S2: `insights.verdicts`, `insights.percentiles`, `insights.projections`, `insights.anomalies` | S2 defaults | used as described |
 
@@ -670,7 +702,7 @@ Each new key gets `Feature.<key>.Name` and `.Description` in English and Arabic.
 
 | Thing | Rule |
 |---|---|
-| Opt-out (M3) | Every list in this spec carries `[ListsPlayers(...)]` and takes `IPlayerPrivacy`: `ChangeFeed` (Feed, drop), `RosterTool` (Roster, mask: row stays in totals, shows "Hidden player", cannot be selected, exported or linked), `RosterCsvExporter` (Export, drop), `KingdomPageService` top players (Board, mask), `BoardDeltaService` (Board, mask), `CompareService` (Target, drop with the "{n} hidden" line), `TargetStore` (Target, drop), `ProfilePeers` (Profile, drop). S1's `PrivacyCoverageTests` must pass with these. The detector never writes events about an opted-out uid; the `PlayerOptedOut` handler deletes stored events, troops, targets, alerts and scrubs board captures. |
+| Opt-out (M3) | Every list in this spec carries `[ListsPlayers(...)]` and takes `IPlayerPrivacy`: `ChangeFeed` (Feed, drop), `RosterTool` (Roster, mask: row stays in totals, shows "Hidden player", cannot be selected, exported or linked), `RosterCsvExporter` (Export, drop), `KingdomPageService` top players (Board, mask), `BoardDeltaService` (Board, mask), `CompareService` (Compare, drop with the "{n} hidden" line), `TargetStore` (Target, drop), `ProfilePeers` (Profile, drop). S1's `PrivacyCoverageTests` must pass with these. The detector never writes events about an opted-out uid; the `PlayerOptedOut` handler deletes stored events, troops, targets, alerts and scrubs board captures. |
 | Sensitive data | Shield and burn only through `ISensitiveData` with the key of the surface (`player.shield-burn` profile, `alliance.shield-burn` roster); the view model holds a `ShieldState`, never raw times. Location only behind `player.location`, including the `moved_city` event. Share cards, CSV, the copy summaries, alerts text, push and Discord output never carry shield, burn or location (the builders use `PublicPlayer.From`). |
 | Preview | Section 4.9. No roster, feed, chart data, shield, troops or targets in a preview. Stored data only; no API call. |
 | Targets | Private to the user. Notes are never shown to others. Featured entries are public by design (the owner chose them). Officer-shared target groups are Q2 (A25). |
@@ -765,18 +797,19 @@ Sizes: S up to 2 days, M up to a week, L up to 3 weeks. The owner merges; mergin
 
 | # | PR | Size | Depends on | Contents |
 |---|---|---|---|---|
-| 1 | **S4-a: snapshot columns and change detection** (A3, A4 backend) | M | S2 settings catalog and insight math | migrations 5.1 and 5.2, recorder changes (alliance rank, location hash, kingdom list copies, kingdom columns), `ChangeDetector`, job, `IChangeFeed`, opt-out handler (needs S1 PR 7 event), Admin > History status line, tests. Migration chain starts here |
+| 1 | **S4-a: snapshot columns and change detection** (A3, A4 backend) | M | S2 settings catalog and insight math | migrations 5.1 and 5.2 (including the `recorded_utc` columns, measured on a production-size copy), recorder changes (alliance rank, location hash, kingdom list copies, kingdom columns), `ChangeDetector` with the keyset and `LATERAL` reads, job (in `JobNames`), `IChangeFeed`, opt-out handler (needs S1 PR 7 event), Admin > History status line, tests. Migration chain starts here |
 | 2 | **S4-b: chart component** (A5) | M | PR 1 for markers (works without) | `Intel/_Chart`, fragments, settings, script, history tabs, replaces `HistoryViewComponent` charts on all three pages |
 | 3 | **S4-c: troops** (A2) | S | S1 (key), PR 1 migration order | `PlayerIncludes.Troops`, `TroopsDto`, fixture capture and cost measurement, `player_troops` migration 5.3, badges, `api.include_troops`, quota consumer |
 | 4 | **S4-d: player profile** (A1, A6, A9, A11) | L | S1 (sensitive, privacy, preview), S2 engine, PRs 1 to 3 | verdict block, rank chips, badges (shield, office, language, troops), peers, hero lineup and gear completion, history and changes sections, name history, actions row, preview content, `kingdom-offices` table, settings |
 | 5 | **S4-e: alliance tabs and roster tool** (A19, A20) | L | PRs 1 to 3, 4 for shared parts, S2 engine | tabs, roster query, columns, selection bar, CSV, copy summary, Quiet absorbed, Growth tab, settings for buckets, S3 redirect row `/history/quiet` moved to Active |
 | 6 | **S4-f: kingdom page and list** (A14, A16) | L | PR 1 (columns), S2 engine, S5 `IKvkOpponent` (chip hidden until then) | top lists, composition bar, health verdict, chart, list from stored rows with fallback, filters, preview content |
-| 7 | **S4-g: boards with changes** (A17) | M | PR 6 | migration 5.5, capture service and job, Δ columns, search and filters in board, quota consumer |
-| 8 | **S4-h: My targets** (A24) | L | S1 (`intel.targets`), PR 1, S3 shell | migration 5.4, store, `IMyTargets`, `ITargetStats`, Track button and `_RowActions`, `/intel/targets`, snapshot job union and caps, alert matcher, `TargetAlertRaised`, Featured menu item, Home alerts source, S3 redirect row `/watchlist` moved to Active, quota consumer |
-| 9 | **S4-i: compare** (A23) | M | PRs 3, 5, 8 for chips | `/intel/compare` for players and alliances, picker, winners, overlay chart, redirects of the old compare routes |
+| 7 | **S4-g: boards with changes** (A17) | S | PR 6 | migration 5.5, capture from kingdom copies (passive) and the snapshot job's kingdom step for the home kingdom and KvK opponent (kingdom targets join with PR 8), Δ columns, search and filters in board, quota consumer |
+| 8 | **S4-h: My targets** (A24) | M | S1 (`intel.targets`), PR 1, S3 shell | migration 5.4 (all three tables), store, `IMyTargets` (without alerts), `ITargetStats`, Track button and `_RowActions`, `/intel/targets` list, notes and groups, snapshot job union and caps (players, alliances, kingdoms), Featured menu item, S3 redirect row `/watchlist` moved to Active, quota consumer |
+| 8b | **S4-k: target alerts** (A24, split out in review: PR 8 was too large for one review) | M | PR 8 | `TargetAlertMatcher` with the tracked set, `target_alerts` writes and prune, `TargetAlertRaised`, alert settings in the edit sheet, alerts panel, kingdom power alerts, `IMyTargets.AlertsAsync`, Home alerts source |
+| 9 | **S4-i: compare** (A23) | M | PRs 3, 5, 8 for chips; S5-c (`GetManyAsync`) | `/intel/compare` for players and alliances, picker, winners, overlay chart, redirects of the old compare routes |
 | 10 | **S4-j: scheduled members_full** | S | PR 5 | `AllianceMembersRefreshJob`, settings, quota consumer; roster extras read the stored copies. Off by default |
 
-Merge order: 1, then 2 and 3 in parallel, 4, 5, 6, then 7 and 8 in parallel, 9, 10. These are S4-a to S4-j in the global order of `2026-12-06-q1-index.md`. Migrations: S4-a 0068 and 0069, S4-c 0073, S4-d 0077, S4-h 0083, S4-g 0086 (S4-h is numbered before S4-g because it is ready first in the global order; renumber at merge only if the order changes).
+Merge order: 1, then 2 and 3 in parallel, 4, 5, 6, then 7 and 8 in parallel, 8b, 9, 10. These are S4-a to S4-k in the global order of `2026-12-06-q1-index.md` (S4-k is new from the review and needs an index row after S4-h; S6's `NotifyOnTargetAlertRaised` depends on S4-k, not S4-h). S4-k adds no migration. Migrations: S4-a 0068 and 0069, S4-c 0073, S4-d 0077, S4-h 0083, S4-g 0086 (S4-h is numbered before S4-g because it is ready first in the global order; renumber at merge only if the order changes).
 
 ---
 
@@ -791,7 +824,7 @@ One item, and only because it is a game fact I cannot verify from the repo: **co
 | `IMyTargets`, `TargetSummary`, `ITargetStats`, `TargetAlertRaised`, route `/intel/targets`, `Intel/_RowActions`, `Intel/_ComparePicker`, `/intel/compare` | S4 | S3 (Intel page, menu), S2 (quota facts), S6 (alert handler), Home (batch I) |
 | `Intel/_Chart`, `Intel/_VerdictLines`, `Intel/_ChangeFeed`, composition bar partial, `BoardDelta` | S4 | S5 (dossier and prep boards may reuse) |
 | `IChangeFeed` (incl. `ByIdAsync`), `ChangeEventRecorded` | S4 | S6 (alert text), S5 (dossier "recent changes", optional) |
-| `IInsightEngine`, `InsightMath.IsAnomaly`, `ISettings`, `IQuotaConsumer`, `IGameData` | S2 | S4 |
+| `IInsightEngine`, `InsightMath.IsAnomalyPair` (pair test of the drop/jump rule), `ISettings`, `IQuotaConsumer`, `IGameData` | S2 | S4 |
 | `IMeAccessor`, `IAccessService`, `[Previewable]`, `PreviewContent`, `ISensitiveData`, `IPlayerPrivacy`, `[ListsPlayers]`, `PlayerOptedOut` | S1 | S4 |
 | `UnifiedSearch` suggest endpoint, `/intel/compare` shell, redirect rows | S3 | S4 (moves rows `/watchlist`, `/history/quiet` to Active) |
 | `IKvkOpponent`, `StoredResourceStore.GetManyAsync` | S5 | S4 |

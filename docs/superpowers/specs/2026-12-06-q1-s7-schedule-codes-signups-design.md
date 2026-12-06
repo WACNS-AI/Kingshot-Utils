@@ -190,7 +190,7 @@ Reset in 04:12:33 (00:00 UTC)  |  Today:  ● Bear Hunt 20:00   Clash 21:30   +2
 - No items: "No events today". No game calendar data: only the reset block shows. Nothing is ever an error state in the strip.
 - Hidden on `strip.hide_paths` (`/schedule`, `/admin`, `/signin`), and when `strip.enabled` is off, and when the visitor cannot use `events.calendar`.
 - Dismiss: the `x` stores `ks_strip_hidden=<unix time>` in `localStorage` (not a cookie); the strip returns after `strip.dismiss_hours` (24; 0 means it cannot be dismissed).
-- Data comes from `IScheduleService.GetAsync` (stored reads only), cached in memory `strip.cache_seconds` (30) per kingdom and culture. Zero API calls.
+- Data comes from `IScheduleService.GetAsync` (stored reads only), cached in memory `strip.cache_seconds` (30) per kingdom and culture. Zero API calls. Kingdom: `MeContext.Kingdom.Kid` when known, else the site's home kingdom (`HomeKingdomId`); with neither, only the reset block shows.
 - RTL: the strip mirrors; countdown digits stay `dir="ltr"`.
 
 | Key | English |
@@ -214,7 +214,7 @@ S2 owns the mapping table, the job, the admin page and the `events.origin` colum
 
 ### 4.4 Sign-up page `/sign-ups/{code}` (D1)
 
-Existing route, new layout. Sections top to bottom: facts card (deadline countdown, count, cap, "N waiting"), organiser note, "Moved" notice, **my entry or the join card**, lineup link when published.
+Existing route, new layout. Sections top to bottom: facts card (deadline countdown, a fill meter "18 of 30 places" drawn as a bar that turns gold when full, "N waiting" beside it, and the first five avatars of who is in when names may be shown; a full event therefore reads at a glance), organiser note, "Moved" notice, **my entry or the join card**, lineup link when published.
 
 **Join card, signed in and linked (quick join):**
 
@@ -274,7 +274,7 @@ Route is a literal, so it wins over `{code}`. Nav: a link "My sign-ups" at the t
 - Tabs: `Upcoming` and `Past` (last `events.my_past_days`, 90, paged with `ListPageSize`).
 - Row: event name, local start time (UTC small), my state (`In`, `Waitlist #3`, `Team B, row 3` once a lineup is published, `Attended` / `No-show` in the past tab), buttons `Open`, `Change`, `Withdraw`.
 - Which rows: `user_id = me`, plus legacy rows whose `governor_id` is my governor when I am **Verified** (so an old unbound entry shows up once the link is proven). Linked-only users see only rows bound to their account.
-- **Adopting old entries:** new entry cookies move from path `/sign-ups/{code}` to `/sign-ups` and are renamed `ks_sv_{code}` (the old `ks_su_` cookie is still read). When a signed-in visitor opens an event page or `/sign-ups/mine` and a token matches a row with `user_id IS NULL`, the row is bound to the account (`events.my_signups_adopt_cookies`, on).
+- **Adopting old entries:** new entry cookies move from path `/sign-ups/{code}` to `/sign-ups` and are renamed `ks_sv_{code}` (the old `ks_su_` cookie is still read). A browser sends an old `ks_su_{code}` cookie only to its own event page (`Path=/sign-ups/{code}`), never to `/sign-ups/mine`; so when an event page sees an old cookie with a valid token it re-issues it as `ks_sv_{code}` and deletes the old one. When a signed-in visitor opens an event page or `/sign-ups/mine` and a `ks_sv_` token matches a row with `user_id IS NULL`, the row is bound to the account (`events.my_signups_adopt_cookies`, on) **only when the row's `governor_id` is the governor linked to that account** (review fix: on a shared phone a second person must not take over the first person's entries). After binding, the cookie is deleted (the account now carries the edit right), which also keeps the cookie header on `/sign-ups` small. Rows of other governors stay cookie-only and are listed under "Remembered on this device".
 - Signed out: a notice "Sign in to see your sign-ups on any phone." and, below, the entries this device remembers (from the `ks_sv_` cookies), read-only links to each event page.
 - Empty: "You have no sign-ups yet. See open events." (link to `/sign-ups`).
 
@@ -402,7 +402,7 @@ Panel "Claimed for you" on `/gift-codes`, signed in and registered, when `giftco
 ### 4.10 Officer views `/alliance/officers` (D10)
 
 - Route `/alliance/officers`, feature key `alliance.officer-views` (S1, audience `officer`). S3 gets one nav row in the Alliance tab, "Officer views", gated by that key (hidden for everyone else). The public Bear Hunt page shows officers a link "Officer views" in its header actions.
-- Scope: the visitor is the owner, or `IMeAccessor.IsOfficer(me)` and `me.Alliance.Tag` is in the home alliance set (`SignupService.HomeAllianceTags`: home tag plus `EventAllianceTags`), controlled by `officer.views.scope` (`home_alliances` or `any_officer`). Bear Hunts have no alliance column in Q1, so "home alliances" is the owner's hunts' alliance. Q2 workspaces (D11) replace this with a per-hunt alliance.
+- Scope: the visitor is the owner, or `IMeAccessor.IsOfficer(me)` and `me.Alliance.Tag` is in the home alliance set (`SignupService.HomeAllianceTags`: home tag plus `EventAllianceTags`) **and** `me.Kingdom.Kid` equals the home kingdom (`HomeKingdomId`; review fix: tags are only unique inside a kingdom, so an R4 of a same-tag alliance elsewhere must not pass), controlled by `officer.views.scope` (`home_alliances` or `any_officer`). With `any_officer` the page shows only hunts linked to events of the officer's own alliance, which in Q1 means none unless it is a home alliance, so `home_alliances` stays the default. Bear Hunts have no alliance column in Q1, so "home alliances" is the owner's hunts' alliance. Q2 workspaces (D11) replace this with a per-hunt alliance.
 - Three panels (tabs on phones, stacked on desktop):
 
 | Panel | Rule | Columns |
@@ -412,7 +412,7 @@ Panel "Claimed for you" on `/gift-codes`, signed in and registered, when `giftco
 | Zero-pointers | New rule, 6.6 | Player, hunts counted, hunts with zero, last hunt date |
 
 - The public `/bear-hunt` loses the Unreliable and Promotion sections and their pagers (`BearHuntPageVm` loses two slices). Attendance stays public unless `bearhunt.public_attendance` is turned off.
-- Opted-out players are left out of all three lists and a footnote says "{0} players are hidden because they opted out." (`IPlayerPrivacy`).
+- Opted-out players are left out of all three lists (`OfficerViewsBuilder` carries `[ListsPlayers(PrivacySurface.Signup)]`, S1's surface for sign-up and attendance lists; rows are dropped, not masked) and a footnote says "{0} players are hidden because they opted out." (`IPlayerPrivacy`).
 - Headers: `Cache-Control: private, no-store`, `X-Robots-Tag: noindex`.
 - Empty: "Nobody is listed. That is good news." No access: S1 `NeedsRole` ("Only alliance officers (R4 and above) can use this.") or, for an officer of another alliance, "These views are for officers of {0}."
 - Extension point: `IOfficerPanel` (6.7) lets S5 add the KvK prep zero-pointer list (B3) as a fourth panel.
@@ -446,13 +446,13 @@ ALTER TABLE events
   ADD COLUMN rescheduled_from_utc DATETIME(6) NULL,
   ADD COLUMN rescheduled_utc DATETIME(6) NULL;
 -- 0075_schedule_view_audience.sql (S7-a): copy the events.calendar audience into schedule.view, only when no row exists
-INSERT INTO feature_access (feature_key, audience)
-SELECT 'schedule.view', audience FROM feature_access
+INSERT INTO feature_access (feature_key, audience, updated_utc)
+SELECT 'schedule.view', audience, UTC_TIMESTAMP(6) FROM feature_access
 WHERE feature_key = 'events.calendar'
   AND NOT EXISTS (SELECT 1 FROM feature_access WHERE feature_key = 'schedule.view');
 ```
 
-The column names of `feature_access` are checked against the live schema when the PR is written (only the two values matter).
+`feature_access` is `(feature_key VARCHAR(60) PK, audience VARCHAR(40), updated_utc DATETIME(6) NOT NULL)` (`0010_feature_access.sql`); `updated_utc` has no default, so it must be supplied (review fix: without it the migration fails at deploy).
 
 ### 5.2 `0081_signup_waitlist.sql` (PR e)
 
@@ -484,7 +484,7 @@ CREATE TABLE gift_receipt_seen (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 ```
 
-Existing rows get `via = 'queue'` by default (history before the change cannot be told apart; the receipts panel only reads rows newer than `receipts_days`, so the mistake ages out in 30 days). `GiftRedeemService.RedeemNowAsync` called from a claim run or the Redeem-now button sets `via = 'run'`; the owner's inline redeem sets `owner`.
+Existing rows get `via = 'queue'` by default, then the migration back-fills `via = 'run'` for every `(code_id, governor_id)` found in `claim_run_codes` joined to `claim_runs` (0047 records every Claim all and Redeem now press), so recent button presses do not show as "Claimed automatically". `GiftRedeemService.RedeemNowAsync` (used by the Redeem-now button and by `ClaimRunWorker`) writes `via = 'run'` in its upsert unless the row is already `success`/`already`; the owner's inline redeem writes `owner`. `SetRowAsync` sets `redeemed_utc = now` when it writes `success`. `DueAsync` returns `via` with each due row, so the redeemer knows whether a final transition is a queue result (6.5).
 
 ### 5.4 Retention and privacy classification
 
@@ -561,6 +561,8 @@ Task<bool> AdoptAsync(long eventId, string token, long userId, CancellationToken
 5. Answers: `LastAnswersAsync` filtered to the questions the type asks. If the type asks for hours and none are found: re-render with the form open and notice `pick-hours`.
 6. `SubmitAsync(..., actor)`: name, kid, alliance tag and power come from `MeContext`; **no MightPulse call**. If the stored copy is missing (`Governor.Nickname is null`) the service falls back to the existing live lookup. `PlayerRemovals.IsRemovedAsync` still decides whether name and tag are stored.
 
+**Lock rule (review fix).** `InsertAsync` already takes `SELECT id FROM events WHERE id = @e FOR UPDATE`; `WithdrawAsync`, `RemoveAsync` (owner removal), "Promote now", the sweep and the type-cap change do not today. From PR e, **every write that changes who is `in`** takes that same row lock first and only then touches `event_signups` and `event_lineup_slots` (one lock order everywhere, so no deadlock), and runs `PromoteAsync` inside the same transaction. The pre-lock shortcut in `SubmitAsync` (`CountAsync(...) >= MaxSignups` returns `Full` before the lock, line 300) is removed: the decision is made only under the lock.
+
 **Submit with cap (replaces the `Full` dead end), in one transaction with `SELECT ... FROM events WHERE id = @id FOR UPDATE`:**
 
 ```
@@ -571,7 +573,7 @@ else if type.waitlist_enabled and waitCount < type.waitlist_max (0 = no limit)
 else                                    -> Full
 ```
 
-**Waitlist position:** `1 + COUNT(*) WHERE state = 'waitlist' AND (waitlisted_utc, id) < (mine.waitlisted_utc, mine.id)`.
+**Waitlist position:** the place in the configured promotion order (`events.waitlist_order`). For `first_come`: `1 + COUNT(*) WHERE event_id = @e AND state = 'waitlist' AND (waitlisted_utc, id) < (mine.waitlisted_utc, mine.id)`. For `strongest` the same count uses the promotion order key (`power IS NULL, power DESC, waitlisted_utc, id`), so the number shown is the number that will be promoted first; the page then says "#3 by power" instead of "#3".
 
 **Promotion** (`PromoteAsync`), run inside the same lock:
 
@@ -587,7 +589,25 @@ Triggers: member withdraw, owner removal, owner "Promote now", `max_signups` rai
 
 Withdrawing and joining again puts the member at the back. Cancelling an event leaves rows as they are.
 
-**Lineups, counts, reports:** these must read `state = 'in'` only: `SignupService.ListAsync`, `ListByGovernorsAsync`, `CountAsync`, `CountsAsync`, `ReliabilityAsync` (waitlist rows have no attendance anyway), `LineupService.PlacedAsync/BenchPageAsync`, `SignupReports`, the admin sign-up list and CSV (CSV lists both with a `state` column). A promoted member after a lineup is published lands on the bench.
+**Every reader of `event_signups` (review: confirmed by grep of `event_signups` and of all `SignupService` callers on 2026-12-06).** PR e changes each one as listed; a test fails if a new query on `event_signups` has no `state` condition (an architecture test greps the SQL strings of `Features/Events` and `Features/BearHunt`).
+
+| Reader (file:line today) | Used for | Rule after PR e |
+|---|---|---|
+| `SignupService.ListAsync` (`SignupService.cs:152`) | lineup builder input (`LineupService.cs:114`), "may place" check (`LineupService.cs:189`), Bear Hunt record from sign-ups (`AdminBearHuntController.cs:163` `FromSignupsAsync`), admin list (`AdminEventsController.cs:197`), CSV (`:248`) | `state = 'in'`. The admin list and CSV switch to the new `ListAllAsync` (both states, `state` column, waitlist ordered by position) |
+| `SignupService.ListByGovernorsAsync` (`:164`) | published lineup page (`SignupsController.cs:244`) | `state = 'in'` |
+| `SignupService.CountAsync` (`:184`) | sign-up page facts (`SignupsController.cs:297`), today's pre-lock cap check (`:300`, removed) | `state = 'in'`; new `CountWaitingAsync` for "N waiting" |
+| `SignupService.CountsAsync` (`:187`) | `/sign-ups` list (`SignupsController.cs:101`), admin event list (`AdminEventsController.cs:82`), admin Bear Hunt list (`AdminBearHuntController.cs:73`) | returns `(In, Waiting)` per event; every caller shows `In` as "signed up" and `Waiting` separately |
+| cap count inside `InsertAsync` (`:470`) | cap under the lock | `state = 'in'` |
+| `SignupService.ExistsAsync` (`:417`) | duplicate check | **both states** (one entry per governor per event) |
+| `GetAsync` (`:200`), `FindByTokenAsync` (`:203`) | edit, withdraw, owner actions | both states |
+| `ReliabilityAsync` (`:398`) | admin list, `HistoryService` quiet members (`HistoryService.cs:449`) | unchanged; `SetAttendanceAsync` refuses rows in `waitlist`, so they never carry attendance |
+| `LineupService` placed count (`LineupService.cs:63`) and bench page (`:72`) | lineup page | join adds `s.state = 'in'` |
+| `RemoveAsync` lineup-slot delete (`:363`) | withdraw / remove | unchanged (deletes by id) |
+| Sibling S6: `lineup.published` targeting and the "Signed up" reminder audience (S6 §6, `event_signups` joined to `governor_links`) | notifications | `state = 'in'` (waitlisted members get `signup.waitlisted` / `signup.promoted` instead). Listed for S6 in the review |
+
+A promoted member after a lineup is published lands on the bench.
+
+**Quick join and reCAPTCHA:** `/join` needs a signed-in account with a linked player, so it skips `EventSignupRecaptcha` (the sign-in is the bot check); the typed-ID form keeps it.
 
 **Cookies:** new entry cookies are `ks_sv_{code}`, `Path=/sign-ups`, expiring `events.edit_cookie_keep_days` (S2 sweep key, 30, was hardcoded) after the event ends. Both prefixes are read.
 
@@ -635,7 +655,7 @@ public sealed record ZeroPointer(HuntPlayer Player, int Counted, int ZeroHunts, 
 
 ```
 take the last W = officer.zero.window_hunts hunts by date
-a hunt is "filled" when at least P% (officer.zero.min_filled_percent, 50) of its entries have damage entered
+a hunt is "filled" when at least P% (officer.zero.min_filled_percent, 50) of its joined entries (`joined = true`) have damage entered
 for each player: counted = filled hunts where Joined == true
                  zero    = those counted hunts where Damage is null or 0
 listed when zero >= officer.zero.min_zero_hunts (2)
@@ -681,7 +701,7 @@ S7 adds **no recurring job calls**, never reads `online`, `last_active_at` or `l
 | One-tap sign-up | none | | | 0 | none |
 | Schedule page, header strip, gift-code page, officer views | none (stored reads and SQL only) | | | 0 | none |
 
-The fetch button is a `POST /schedule/fetch?kingdom=` with antiforgery, the existing `LiveApiRateLimiting` policy and the S1 per-user rate key. It is refused (notice "Try again later.") when the daily cap is reached, and hidden when `schedule.fetch_enabled` is off. The old page called the API on every view; this is on demand only. Because one-tap sign-ups skip the lookup, API use falls as more members link a player.
+The fetch button is a `POST /schedule/fetch?kingdom=` with antiforgery, the existing `LiveApiRateLimiting` policy and the S1 per-user rate key. It is refused (notice "Try again later.") when the daily cap is reached, and hidden when `schedule.fetch_enabled` is off. The cap is counted from `api_calls` rows of a new source `ApiCallSource.ScheduleFetch` (`"schedule-fetch"`, interactive, not part of the background budget) for the current UTC day, so it survives restarts and works on every node. The old page called the API on every view; this is on demand only. Because one-tap sign-ups skip the lookup, API use falls as more members link a player.
 
 ---
 
@@ -794,7 +814,7 @@ Privacy rules:
 - **Opt-out (M3):** names in lineups, My sign-ups and officer lists go through `IPlayerPrivacy`; an opted-out player is shown as "A player who opted out" in lineups (as the sign-up insert already stores no name) and left out of officer lists with a count. The schedule shows no names at all. Gift receipts show only the account owner's own rows. Claim counts are aggregates.
 - **Sensitive:** no shield, burn or location data anywhere in S7. Officer views are `private, no-store` and `noindex`, and the lists are never in any share card, sitemap or search.
 - **Preview:** signed-out visitors can read the schedule fully (it is public game data plus event times); sign-up names are never shown; the gift-code preview is limited (4.8).
-- **Account binding:** a token cookie proves control of one entry only; adopting it grants edit rights to that entry, nothing more. Binding never reads or changes the governor link.
+- **Account binding:** a token cookie proves control of one entry only; adopting it grants edit rights to that entry, nothing more, and only when the entry's governor is the account's linked governor (4.6). Binding never reads or changes the governor link.
 - **Server-side checks:** quick join, claim all, register, redeem and officer pages re-check eligibility and feature gates on every request; posted governor IDs are ignored on routes that act on "my" player (the owner's `?id=` override on gift codes stays).
 - **Rate limits:** per-user keys (S1) on join, withdraw, claim-all, fetch and remind.
 
@@ -816,7 +836,7 @@ Privacy rules:
 | Two people take the last place | The `events` row lock serialises them; the loser lands on the waitlist (or `Full`). |
 | Double tap on "I'm in" | Unique key `(event_id, governor_id)` plus `INSERT IGNORE`; second tap shows `already`. |
 | Cap raised, lowered | Raised: sweep promotes. Lowered below count: nobody demoted. |
-| Waitlisted member unlinks, opts out or deletes the account | Entry stays by governor; notification is skipped when no account is found; opt-out clears name and tag. `user_id` becomes NULL on account delete. |
+| Waitlisted member unlinks, opts out or deletes the account | Entry stays by governor; notification is skipped when no account is found; `user_id` becomes NULL on account delete. Opt-out: today `PlayerRemovals.AcceptAsync` does **not** touch `event_signups` (only snapshots, search rows, stored copies, hunt entries, gift players and the watchlist), so S7-d adds `SignupsOptOutHandler : IDomainEventHandler<PlayerOptedOut>` (S1 event) that sets `nickname = NULL, alliance_tag = NULL` on every row of that governor; lineups and lists then show "A player who opted out". |
 | Member promoted but the lineup is published | They appear on the bench. |
 | Cleared cookie, new phone | Signed-in: entry found by `user_id`. Signed out: cannot edit (as today); the edit link still works. |
 | Governor changes alliance or kingdom (transfer) | Sign-up rows keep the tag snapshot taken at sign-up. Officer rights follow the current stored alliance and rank (S1); an officer who moved loses the page at the next request. |
@@ -854,6 +874,11 @@ Sign-ups:
 - 20 concurrent joins on an event with cap 10 give exactly 10 `in` and the rest waiting (up to the waitlist size) with no duplicates.
 - My sign-ups lists entries bound to my account across events, with waitlist and lineup state; a cleared cookie does not lose edit rights; old cookie entries are adopted once.
 - Unverified-linked users do not see legacy unbound rows that merely share their governor ID; verified users do.
+- A `ks_sv_` cookie of another governor's entry is not adopted by a signed-in visitor (shared-phone test); an old `ks_su_` cookie on its event page is re-issued as `ks_sv_` and the old one deleted.
+- 10 withdrawals racing 10 joins on a full event with a waitlist never leave more than `cap` rows `in` and never leave a free place while someone waits (lock rule in 6.2).
+- The Bear Hunt record built from sign-ups, the `/sign-ups` and admin counts, the lineup builder and the published lineup ignore waitlist rows; the admin list and CSV show both with a state column.
+- Opting a player out clears name and tag on their sign-up rows.
+- An R4 of an alliance with the home tag in another kingdom is refused on officer views.
 
 Officer views:
 - R3 and R4 of another alliance get the gate; verified R4 of the home alliance and the owner see the page; the public Bear Hunt page has no Unreliable or Promotion section; opted-out players are absent with a count.
@@ -884,8 +909,8 @@ All: every new string exists in English and Arabic; pages pass the RTL check; no
 | a | **Schedule page** (C1): controller, three views, chips, kingdom switch, fetch button, reminders hook, delete Events hub and `EventsService`, `schedule.view` audience copy, S3 menu row `tools.schedule` gated by `schedule.view` and redirect rows `/events*` moved to Active | L | S2-4 (schedule model), S3-a and S3-b (nav and redirects), S1-2 (`MeContext`); the Remind me button appears once S6-6 has merged | `0075_schedule_view_audience` (data) |
 | b | **Header strip** (C5): `DayStripBuilder`, layout partial, dismiss script, settings | S | a, S3 shell model | none |
 | c | **API event surfacing** (C10): reschedule note, badges, mapping hint, journey test | S | a, S2-5 (mapping and reminders) | `0080_event_rescheduled` |
-| d | **One-tap sign-up and local-time grid** (D1): quick join, `LastAnswersAsync`, presets, grid, `ISignupsQuery`, cookie rename, `user_id` | M | S1-4 (`IEligibility`), S1-2 (`IMeAccessor`) | `0076_signup_accounts` |
-| e | **Waitlist** (D2): state column, submit and promote logic, sweep job, admin waitlist and type fields, events | M | d | `0081_signup_waitlist` |
+| d | **One-tap sign-up and local-time grid** (D1): quick join, `LastAnswersAsync`, presets, grid, fill meter, `ISignupsQuery`, cookie rename and re-issue of old cookies, `user_id`, `SignupsOptOutHandler` | M | S1-4 (`IEligibility`), S1-2 (`IMeAccessor`) | `0076_signup_accounts` |
+| e | **Waitlist** (D2): state column, lock rule on every `in`-changing write, submit and promote logic, every reader in the 6.2 table, `ListAllAsync`, `CountWaitingAsync`, the SQL-grep architecture test, sweep job, admin waitlist and type fields, events | M | d | `0081_signup_waitlist` |
 | f | **My sign-ups** (D3): `/sign-ups/mine`, adoption, Verified legacy rows | S | d | none |
 | g | **Officer views** (D10): `/alliance/officers`, zero-pointers, public page cleanup, `IOfficerPanel`, nav row | S | S1-3 (feature key), S1-7 (`IPlayerPrivacy`), S3-a (nav; this PR adds the `alliance.officers` row) | none |
 | h | **Gift codes on one page** (F1, F2): merged page, my panel, status, expiry, counts, copy all, claim all, reasons component, `/me` redirect, `HomeClaimService` on `IEligibility` | L | S1 `IEligibility` (and the S1 PR that deletes `MayRegister`) | none |
