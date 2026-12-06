@@ -507,6 +507,19 @@ public sealed class ShareCardTests : IDisposable
         Assert.Equal((1200, 630), Size(withName));
     }
 
+    [Theory]
+    [InlineData("/players/7", "https://kingshot.example/players/7")]
+    [InlineData("players/7", "https://kingshot.example/players/7")]
+    [InlineData("file:///players/7", "https://kingshot.example/file:///players/7")] // how Linux parses "/players/7": never kept
+    [InlineData("https://other.example/x", "https://other.example/x")]
+    [InlineData("http://other.example/x", "http://other.example/x")]
+    public void Share_links_keep_only_web_addresses_and_join_site_paths_to_the_origin(string pageUrl, string expected) =>
+        Assert.Equal(expected, ShareLinks.Absolute(pageUrl, "https", "kingshot.example", ""));
+
+    [Fact]
+    public void Share_links_respect_the_path_base() =>
+        Assert.Equal("https://kingshot.example/app/players/7", ShareLinks.Absolute("/players/7", "https", "kingshot.example", "/app"));
+
     [Fact]
     public async Task Pass_card_renders_name_tag_headline_qr_and_share_button()
     {
