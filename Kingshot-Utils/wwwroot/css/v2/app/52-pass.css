@@ -141,7 +141,9 @@
   }
 
   .k-pass__value {
-    font-size: var(--k-text-4xl);
+    font-size: clamp(2rem, 9vw, var(--k-text-4xl));
+    white-space: nowrap;
+    unicode-bidi: isolate;
     font-weight: 800;
     line-height: 1.05;
     background: linear-gradient(90deg, var(--k-accent), var(--k-accent-2));

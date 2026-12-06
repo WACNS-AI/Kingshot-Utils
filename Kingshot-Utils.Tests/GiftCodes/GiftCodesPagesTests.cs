@@ -72,14 +72,15 @@ public class GiftCodesPagesTests
     }
 
     [Fact]
-    public async Task Missing_expiry_shows_dash()
+    public async Task Missing_expiry_says_no_expiry_known_in_words()
     {
         using var env = new GiftCodeEnv();
         await env.Codes.AddByOwnerAsync("NOEXP01", null);
 
         var html = await GetHtml(env, "/gift-codes");
 
-        Assert.Contains("data-giftcode-no-expiry title=\"No expiry announced\">—</span>", html);
+        Assert.Contains("<span data-giftcode-no-expiry>No expiry known</span>", html);
+        Assert.DoesNotContain(">—</span>", html.Split("data-giftcode-no-expiry")[1].Split("</li>")[0]);
     }
 
     [Fact]

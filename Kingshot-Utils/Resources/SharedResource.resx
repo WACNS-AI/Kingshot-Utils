@@ -12,6 +12,7 @@
   <data name="Nav.Alliances" xml:space="preserve"><value>Alliances</value></data>
   <data name="Nav.Kingdoms" xml:space="preserve"><value>Kingdoms</value></data>
   <data name="Nav.Kvk" xml:space="preserve"><value>KvK</value></data>
+  <data name="Nav.Tab.Kvk" xml:space="preserve"><value>KvK</value></data>
   <data name="Nav.Events" xml:space="preserve"><value>Events</value></data>
   <data name="Nav.More" xml:space="preserve"><value>More</value></data>
   <data name="Nav.Scout" xml:space="preserve"><value>Scout</value></data>
@@ -27,7 +28,7 @@
   <data name="Chronicle.Kind.Win" xml:space="preserve"><value>Win</value></data>
   <data name="Chronicle.Kind.Join" xml:space="preserve"><value>Joined</value></data>
   <data name="Chronicle.Kind.Milestone" xml:space="preserve"><value>Milestone</value></data>
-  <data name="Footer.Unofficial" xml:space="preserve"><value>Unofficial fan tool — not affiliated with Century Games.</value></data>
+  <data name="Footer.Unofficial" xml:space="preserve"><value>Unofficial fan tool, not affiliated with {0}.</value></data>
   <data name="Home.Title" xml:space="preserve"><value>Your kingdom at a glance</value></data>
   <data name="NotAvailable" xml:space="preserve"><value>Not available</value></data>
   <data name="Data.JustNow" xml:space="preserve"><value>Updated just now</value></data>
@@ -1382,7 +1383,7 @@
   <data name="GiftCodes.New" xml:space="preserve"><value>New</value></data>
   <data name="GiftCodes.Expires" xml:space="preserve"><value>Expires</value></data>
   <data name="GiftCodes.Found" xml:space="preserve"><value>Found</value></data>
-  <data name="GiftCodes.NoExpiry" xml:space="preserve"><value>No expiry announced</value></data>
+  <data name="GiftCodes.NoExpiry" xml:space="preserve"><value>No expiry known</value></data>
   <data name="GiftCodes.RedeemHow" xml:space="preserve"><value>In the game: avatar, Settings, Gift Code. Or on the web:</value></data>
   <data name="GiftCodes.RedeemLink" xml:space="preserve"><value>official gift code page</value></data>
   <data name="Admin.Tab.GiftCodes" xml:space="preserve"><value>Gift codes</value></data>

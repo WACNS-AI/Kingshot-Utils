@@ -177,8 +177,9 @@
     inline-size: 0.4rem;
     block-size: 0.4rem;
     margin-block-start: -0.2rem;
-    border-inline-end: 2px solid currentColor;
-    border-block-end: 2px solid currentColor;
+    /* A down caret has no reading direction: physical sides, so it points down in RTL too. */
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
     transform: rotate(45deg);
   }
 
@@ -446,6 +447,15 @@
     font-size: var(--k-text-sm);
   }
 
+  /* A Latin brand name inside a translated sentence: one isolate that never breaks. */
+  .k-nowrap {
+    white-space: nowrap;
+  }
+
+  .k-footer p {
+    text-wrap: balance;
+  }
+
   .k-footer a {
     display: inline-block;
     padding-block: var(--k-space-2);
@@ -502,7 +512,7 @@
     font-weight: 600;
     line-height: var(--k-lh-tight);
     text-align: center;
-    overflow-wrap: anywhere;
+    overflow-wrap: normal;
     text-decoration: none;
     list-style: none;
     cursor: pointer;
@@ -534,19 +544,26 @@
     color: var(--k-on-accent);
   }
 
-  /* A long label (the KvK tab in Arabic) wraps onto a second line instead of truncating. */
+  /* A tab label never wraps: it stays on one line and is cut with an ellipsis if it ever does not fit. */
   .k-tabbar .k-tab-label {
     max-inline-size: 100%;
-    white-space: normal;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    overflow-wrap: normal;
     line-height: 1.1;
-    text-wrap: balance;
   }
 
   .k-search-slot--tabbar {
     position: absolute;
     inset-inline-end: 0;
     inset-block-end: calc(100% + var(--k-space-2));
+  }
+
+  /* The floating search button never covers a field: it hides while a field has focus and on pages with their own search field. */
+  body:has(:is(input, textarea, select):focus) .k-search-slot--tabbar,
+  body:has([data-page-search]) .k-search-slot--tabbar {
+    display: none;
   }
 
   /* --- More sheet: the dialog.k-sheet frame is 43-sheet.css; this is what sits inside it --- */
@@ -575,6 +592,7 @@
 
   :lang(ar) .k-more-heading {
     letter-spacing: 0;
+    text-transform: none;
   }
 
   /* --- Desktop: the top bar takes the destinations --- */

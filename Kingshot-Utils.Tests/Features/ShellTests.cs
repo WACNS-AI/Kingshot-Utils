@@ -304,6 +304,28 @@ public class ShellTests
     }
 
     [Theory]
+    [InlineData(false, "Unofficial fan tool, not affiliated with <bdi dir=\"ltr\" class=\"k-nowrap\">Century Games</bdi>.</p>")]
+    [InlineData(true, "ولا علاقة لها بشركة <bdi dir=\"ltr\" class=\"k-nowrap\">Century Games</bdi>.</p>")]
+    public async Task The_footer_name_is_one_isolate_with_the_full_stop_outside(bool arabic, string expected)
+    {
+        using var f = new SiteFactory();
+        var html = await Page(f.CreateClient(), "/privacy", arabic);
+
+        Assert.Contains(expected, html);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task The_kvk_tab_label_stays_latin_in_every_language(bool arabic)
+    {
+        using var f = new SiteFactory();
+        var html = await Page(f.CreateClient(), "/privacy", arabic);
+
+        Assert.Matches(@"data-tab=""kvk""[^>]*>\s*<span class=""k-tab-ico"">.*?</span>\s*<span class=""k-tab-label""><bdi dir=""ltr"">KvK</bdi></span>", html.ReplaceLineEndings(" "));
+    }
+
+    [Theory]
     [InlineData("/", "http://localhost/")]
     [InlineData("/players/search?q=abc&page=2", "http://localhost/players/search?page=2&q=abc")]
     [InlineData("/scout?utm_source=chat&type=alliances&fbclid=x1&gclid=y2&utm_medium=post", "http://localhost/scout?type=alliances")]

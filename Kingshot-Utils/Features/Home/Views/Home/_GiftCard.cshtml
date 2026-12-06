@@ -30,7 +30,7 @@
     </span> <span>@countText</span></p>
     @if (gift.NewestCode is { } newest)
     {
-        <p class="k-home-meta">@L["HomeKc.Gift.Newest"] <span class="k-code" dir="ltr">@newest</span><partial name="K/_CopyButton" model="newest" /></p>
+        <p class="k-home-meta">@L["HomeKc.Gift.Newest"] <span class="k-code-chip" dir="ltr">@newest</span><partial name="K/_CopyButton" model="newest" /></p>
     }
     <div class="k-home-gift-action">
         @if (run is { Active: true })

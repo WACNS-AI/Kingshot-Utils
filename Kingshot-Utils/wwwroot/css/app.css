@@ -392,7 +392,7 @@
   /* Arabic has no letter-spacing: tracking breaks the joins between letters. */
   :lang(ar) :is(h1, h2, h3, h4),
   :lang(ar) body,
-  :lang(ar) :is(.k-brand, .k-page-title, .k-cal__title, .k-home-title, .k-home-hero-title, .k-sg-panel-title, .k-sg-type-display) {
+  :lang(ar) :is(.k-sg-panel-title, .k-sg-type-display) {
     letter-spacing: 0;
   }
 
@@ -443,6 +443,14 @@
     h1 {
       font-size: var(--k-text-4xl);
     }
+  }
+}
+
+/* The same reset for the headings and numbers that component and page rules track (a later layer wins whatever the selector weight, so
+   a reset in k-base would lose to them). */
+@layer k-utilities {
+  :lang(ar) :is(.k-brand, .k-page-title, .k-cal__title, .k-home-title, .k-home-hero-title, .k-stat__value, .k-home-gift-count, .k-plan-price) {
+    letter-spacing: 0;
   }
 }
 /* The living aurora: three huge soft glows on one fixed layer behind the page, drifting very slowly. Each glow is a radial
@@ -806,8 +814,9 @@
     inline-size: 0.4rem;
     block-size: 0.4rem;
     margin-block-start: -0.2rem;
-    border-inline-end: 2px solid currentColor;
-    border-block-end: 2px solid currentColor;
+    /* A down caret has no reading direction: physical sides, so it points down in RTL too. */
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
     transform: rotate(45deg);
   }
 
@@ -1075,6 +1084,15 @@
     font-size: var(--k-text-sm);
   }
 
+  /* A Latin brand name inside a translated sentence: one isolate that never breaks. */
+  .k-nowrap {
+    white-space: nowrap;
+  }
+
+  .k-footer p {
+    text-wrap: balance;
+  }
+
   .k-footer a {
     display: inline-block;
     padding-block: var(--k-space-2);
@@ -1131,7 +1149,7 @@
     font-weight: 600;
     line-height: var(--k-lh-tight);
     text-align: center;
-    overflow-wrap: anywhere;
+    overflow-wrap: normal;
     text-decoration: none;
     list-style: none;
     cursor: pointer;
@@ -1163,19 +1181,26 @@
     color: var(--k-on-accent);
   }
 
-  /* A long label (the KvK tab in Arabic) wraps onto a second line instead of truncating. */
+  /* A tab label never wraps: it stays on one line and is cut with an ellipsis if it ever does not fit. */
   .k-tabbar .k-tab-label {
     max-inline-size: 100%;
-    white-space: normal;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    overflow-wrap: normal;
     line-height: 1.1;
-    text-wrap: balance;
   }
 
   .k-search-slot--tabbar {
     position: absolute;
     inset-inline-end: 0;
     inset-block-end: calc(100% + var(--k-space-2));
+  }
+
+  /* The floating search button never covers a field: it hides while a field has focus and on pages with their own search field. */
+  body:has(:is(input, textarea, select):focus) .k-search-slot--tabbar,
+  body:has([data-page-search]) .k-search-slot--tabbar {
+    display: none;
   }
 
   /* --- More sheet: the dialog.k-sheet frame is 43-sheet.css; this is what sits inside it --- */
@@ -1204,6 +1229,7 @@
 
   :lang(ar) .k-more-heading {
     letter-spacing: 0;
+    text-transform: none;
   }
 
   /* --- Desktop: the top bar takes the destinations --- */
@@ -3201,22 +3227,31 @@
 @layer k-components {
   .k-cd {
     --k-cd-digit-h: 1.1em;
-    display: inline-block;
+    display: block;
+    inline-size: 100%;
     max-inline-size: 100%;
+    container-type: inline-size;
   }
 
   .k-cd__tiles {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     justify-content: center;
     gap: var(--k-space-2);
+  }
+
+  /* Only a really narrow countdown (under 15rem) may wrap its tiles. */
+  @container (inline-size < 15rem) {
+    .k-cd__tiles {
+      flex-wrap: wrap;
+    }
   }
 
   .k-cd__tile {
     /* The tiles share the row and shrink with it (320 px, zoomed text, three-digit days); when even that is too tight they wrap
        to a second row rather than spill out. */
-    flex: 1 1 3.5rem;
-    min-inline-size: 0;
+    flex: 1 1 0;
+    min-inline-size: 3.75rem;
     max-inline-size: 6rem;
     display: grid;
     justify-items: center;
@@ -3243,7 +3278,7 @@
     font-size: clamp(var(--k-text-lg), 7vw, var(--k-text-2xl));
     font-weight: 700;
     line-height: var(--k-cd-digit-h);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.02em; /* Latin digits only */
     font-variant-numeric: tabular-nums;
   }
 
@@ -3282,10 +3317,11 @@
     color: var(--k-text-2);
     font-size: var(--k-text-xs);
     font-weight: 600;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.06em; /* Latin unit names; the Arabic reset is below */
     text-transform: uppercase;
     text-align: center;
-    overflow-wrap: anywhere;
+    overflow-wrap: normal;
+    white-space: nowrap;
   }
 
   /* Arabic has no capitals and joins its letters: spacing them out would break the words. */
@@ -3358,7 +3394,8 @@
 
   .k-phase__label {
     padding-inline: var(--k-space-1);
-    overflow-wrap: anywhere;
+    overflow-wrap: normal;
+    text-wrap: balance;
   }
 }
 /* Spotlight search: the buttons in the shell's search slots, the dialog with its combobox and results, and the /search page.
@@ -3603,6 +3640,7 @@
 
   :lang(ar) .k-spot-gh {
     letter-spacing: 0;
+    text-transform: none;
   }
 
   .k-spot-opt {
@@ -3863,7 +3901,9 @@
   }
 
   .k-pass__value {
-    font-size: var(--k-text-4xl);
+    font-size: clamp(2rem, 9vw, var(--k-text-4xl));
+    white-space: nowrap;
+    unicode-bidi: isolate;
     font-weight: 800;
     line-height: 1.05;
     background: linear-gradient(90deg, var(--k-accent), var(--k-accent-2));
@@ -4317,19 +4357,9 @@
     gap: var(--k-space-2);
   }
 
-  .k-code {
-    padding: var(--k-space-2) var(--k-space-3);
-    border: 1px solid var(--k-line-strong);
-    border-radius: var(--k-radius-sm);
-    background: var(--k-surface);
-    font-family: var(--k-font-mono); /* Latin code */
-    font-size: var(--k-text-lg);
-    overflow-wrap: anywhere;
-  }
-
   /* The inline chip keeps its code on one line (never squeezed to a column of letters); only a code wider than its line breaks. */
-  span.k-code,
-  code.k-code {
+  span.k-code-chip,
+  code.k-code-chip {
     display: inline-block;
     max-inline-size: 100%;
     white-space: nowrap;
@@ -4881,7 +4911,7 @@
     font-size: clamp(4.5rem, 22vw, 9rem);
     font-weight: 800;
     line-height: 1;
-    letter-spacing: -0.05em;
+    letter-spacing: -0.05em; /* Latin digits only (the status code) */
     font-variant-numeric: tabular-nums;
     background: linear-gradient(135deg, var(--k-aurora-1), var(--k-accent-2));
     -webkit-background-clip: text;
@@ -5405,7 +5435,7 @@
     padding: 0;
   }
 
-  /* li only: the bare .k-code is also the inline code chip (home, claim run), which must not become a size-contained card. */
+  /* li only: the inline code chip is the separate .k-code-chip; the card is the only .k-code and uses the text font (only .k-code__text is mono). */
   li.k-code {
     container-type: inline-size;
     display: flex;
@@ -5569,6 +5599,20 @@
   .k-code__expiry-label {
     color: var(--k-text-2);
     font-size: var(--k-text-sm);
+  }
+
+  /* The auto-redeem notice takes the row; the link keeps its size instead of squeezing the message. */
+  [data-giftcodes-auto] .k-notice {
+    flex-wrap: wrap;
+  }
+
+  [data-giftcodes-auto] .k-notice__text {
+    flex: 1 1 18rem;
+    min-inline-size: 0;
+  }
+
+  [data-giftcodes-auto] .k-notice__link {
+    flex: none;
   }
 }
 /* History pages (watchlist, quiet members) and the watch button. Small: cards, rows, folds and stats do the work. */
@@ -5803,7 +5847,8 @@
     border-radius: var(--k-radius-md);
   }
 
-  .k-code {
+  /* The inline code chip (home, claim run, account). The gift card is the separate .k-code. */
+  .k-code-chip {
     display: inline-block;
     padding: 0.1em 0.5em;
     border: 1px solid var(--k-line-strong);

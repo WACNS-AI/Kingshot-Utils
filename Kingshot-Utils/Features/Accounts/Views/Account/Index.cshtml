@@ -41,7 +41,7 @@
                         @if (c.Status == GovernorClaimStatus.Open)
                         {
                             <p class="k-account-help">@L["Account.Claims.SendCode", Model.ContactGovernorId ?? ""]</p>
-                            <code class="k-code" dir="ltr" data-claim-code>@c.Code</code>
+                            <code class="k-code-chip" dir="ltr" data-claim-code>@c.Code</code>
                             <p class="k-account-help">@L["Account.Claims.Waiting"]</p>
                             <k-confirm trigger="@L["Account.Claims.Withdraw"].Value" question="@L["Account.Claims.Withdraw.Ask"].Value">
                                 <form method="post" action="/account/claim/@c.Id/withdraw">

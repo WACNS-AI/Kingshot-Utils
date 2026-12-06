@@ -92,7 +92,7 @@
                 </form>
                 <form class="k-home-form" method="get" action="/alliances/search" role="search">
                     <k-field label="@L["Alliances.SearchLabel"]">
-                        <input id="alliance-q-box" name="q" type="search" data-suggest-url="/alliances/suggest" autocomplete="off" spellcheck="false" dir="auto" maxlength="100" required />
+                        <input id="alliance-q-box" name="q" type="search" data-page-search data-suggest-url="/alliances/suggest" autocomplete="off" spellcheck="false" dir="auto" maxlength="100" required />
                     </k-field>
                     <k-button type="submit" kind="glass">@L["Search.Submit"]</k-button>
                 </form>
@@ -159,7 +159,7 @@
         <h2 id="home-find-title" class="k-home-title">@L["Home.FindTitle"]</h2>
         <form class="k-home-form" method="get" action="/players/lookup" role="search">
             <k-field label="@L["Players.IdOrName"]">
-                <input id="home-find" name="id" type="search" autocomplete="off" spellcheck="false" dir="auto"
+                <input id="home-find" name="id" type="search" data-page-search autocomplete="off" spellcheck="false" dir="auto"
                        maxlength="100" required placeholder="@L["Home.FindPlaceholder"]" data-suggest-url="/players/suggest" />
             </k-field>
             <k-button type="submit">@L["Players.LookupSubmit"]</k-button>

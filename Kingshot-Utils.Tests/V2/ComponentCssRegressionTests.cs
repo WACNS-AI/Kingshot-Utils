@@ -65,16 +65,16 @@ public class ComponentCssRegressionTests
     [Fact]
     public void The_inline_code_chip_stays_on_one_line_and_is_not_a_size_contained_card()
     {
-        // .k-code is also the gift card (an li with container-type: inline-size); on the home page's inline chip that containment
-        // squeezed KINGDOM2026 to one character per line. The card rule is scoped to li, the chip is nowrap.
+        // .k-code is the gift card only (an li with container-type: inline-size); the inline chip is .k-code-chip (it used to share the
+        // class, and that containment on the home page's chip squeezed KINGDOM2026 to one character per line. The card rule is scoped to li, the chip is nowrap.
         var gifts = Css("60-gifts.css");
         Assert.DoesNotMatch(@"(?<![\w.-])\.k-code\s*\{[^}]*container-type", gifts);
         Assert.Matches(@"li\.k-code\s*\{[^}]*container-type:\s*inline-size", gifts);
-        Assert.Matches(@"span\.k-code,\s*code\.k-code\s*\{[^}]*white-space:\s*nowrap", Css("60-accounts.css"));
+        Assert.Matches(@"span\.k-code-chip,\s*code\.k-code-chip\s*\{[^}]*white-space:\s*nowrap", Css("60-accounts.css"));
 
         var built = Built("app.css");
         Assert.Matches(@"li\.k-code\s*\{[^}]*container-type:\s*inline-size", built);
-        Assert.Matches(@"span\.k-code,\s*code\.k-code\s*\{[^}]*white-space:\s*nowrap", built);
+        Assert.Matches(@"span\.k-code-chip,\s*code\.k-code-chip\s*\{[^}]*white-space:\s*nowrap", built);
     }
 
     [Fact]
@@ -136,14 +136,15 @@ public class ComponentCssRegressionTests
     }
 
     [Fact]
-    public void Tab_bar_labels_wrap_instead_of_truncating()
+    public void Tab_bar_labels_stay_on_one_line_and_are_cut_with_an_ellipsis()
     {
         var css = Css("10-shell.css");
         var m = Regex.Match(css, @"\.k-tabbar \.k-tab-label\s*\{[^}]*\}");
         Assert.True(m.Success);
-        Assert.Contains("white-space: normal", m.Value);
-        Assert.DoesNotContain("ellipsis", m.Value);
-        Assert.DoesNotContain("nowrap", m.Value);
+        // R8: a label in a small box breaks only between words; KvK stays Latin so none needs two lines (DC-2).
+        Assert.Contains("white-space: nowrap", m.Value);
+        Assert.Contains("text-overflow: ellipsis", m.Value);
+        Assert.DoesNotContain("anywhere", m.Value);
     }
 
     [Fact]

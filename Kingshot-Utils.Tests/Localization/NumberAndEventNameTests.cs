@@ -43,8 +43,8 @@ public class NumberAndEventNameTests
     [InlineData("en")]
     public void Compact_numbers_use_a_point_for_decimals(string culture)
     {
-        Assert.Equal("4.47 Num.Billion", InCulture(culture, () => NumberHtmlExtensions.CompactText(4_470_000_000, Scale)));
-        Assert.Equal("94.8 Num.Million", InCulture(culture, () => NumberHtmlExtensions.CompactText(94_800_000, Scale)));
+        Assert.Equal("4.47 Num.Billion", InCulture(culture, () => NumberHtmlExtensions.CompactText(4_470_000_000, Scale)));
+        Assert.Equal("94.8 Num.Million", InCulture(culture, () => NumberHtmlExtensions.CompactText(94_800_000, Scale)));
         Assert.Null(InCulture(culture, () => NumberHtmlExtensions.CompactText(9_999, Scale)));
     }
 

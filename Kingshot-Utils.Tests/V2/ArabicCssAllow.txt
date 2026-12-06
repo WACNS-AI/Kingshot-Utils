@@ -1,0 +1,11 @@
+# Bare classes that may be styled in more than one file under wwwroot/css/v2/app (one selector per line, e.g. .k-foo).
+# Prefer renaming one of them: a class styled in two places means every element that uses it inherits both.
+
+# Found when the scan was added (DC-2). Each is a base rule in one file and a context override in another; none changes text direction or font.
+# Follow-up: fold each pair into one file (not part of DC-2).
+.k-topbar
+.k-topbar-in
+.k-avatar
+.k-avatar--initial
+.k-steps
+.k-hist-list

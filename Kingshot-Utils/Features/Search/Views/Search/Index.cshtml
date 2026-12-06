@@ -39,7 +39,7 @@
 
 <form class="k-search-form" method="get" action="~/search" role="search">
     <k-field label="@L["Search.Spot.Open"]">
-        <input type="search" name="q" id="search-q" value="@Model.Query" dir="auto" maxlength="100" autocomplete="off" enterkeyhint="search" placeholder="@L["Search.Spot.Placeholder"]"/>
+        <input type="search" data-page-search name="q" id="search-q" value="@Model.Query" dir="auto" maxlength="100" autocomplete="off" enterkeyhint="search" placeholder="@L["Search.Spot.Placeholder"]"/>
     </k-field>
     <k-button type="submit">@L["Search.Submit"]</k-button>
 </form>

@@ -121,7 +121,8 @@ public static class NumberHtmlExtensions
             }
 
             var number = (value < 0 ? "-" : "") + text.ToString(format, DisplayFormat());
-            return scale(key, number);
+            // Number and unit never part at a line break: a no-break space in every language.
+            return scale(key, number).Replace(' ', ' ');
         }
 
         return null;

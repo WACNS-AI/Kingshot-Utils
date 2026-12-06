@@ -47,7 +47,7 @@
     padding: 0;
   }
 
-  /* li only: the bare .k-code is also the inline code chip (home, claim run), which must not become a size-contained card. */
+  /* li only: the inline code chip is the separate .k-code-chip; the card is the only .k-code and uses the text font (only .k-code__text is mono). */
   li.k-code {
     container-type: inline-size;
     display: flex;
@@ -211,5 +211,19 @@
   .k-code__expiry-label {
     color: var(--k-text-2);
     font-size: var(--k-text-sm);
+  }
+
+  /* The auto-redeem notice takes the row; the link keeps its size instead of squeezing the message. */
+  [data-giftcodes-auto] .k-notice {
+    flex-wrap: wrap;
+  }
+
+  [data-giftcodes-auto] .k-notice__text {
+    flex: 1 1 18rem;
+    min-inline-size: 0;
+  }
+
+  [data-giftcodes-auto] .k-notice__link {
+    flex: none;
   }
 }

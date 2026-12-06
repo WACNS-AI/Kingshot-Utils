@@ -240,6 +240,7 @@
 
   :lang(ar) .k-spot-gh {
     letter-spacing: 0;
+    text-transform: none;
   }
 
   .k-spot-opt {
