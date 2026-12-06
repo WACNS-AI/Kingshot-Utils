@@ -10,9 +10,7 @@
     Html.UseModule(PageModules.KShare);
     var request = Context.Request;
     // The QR code and the share link need an absolute address: a site path is joined to this request's origin.
-    var absolute = Uri.TryCreate(Model.PageUrl, UriKind.Absolute, out var abs)
-        ? abs.AbsoluteUri
-        : $"{request.Scheme}://{request.Host}{request.PathBase}{(Model.PageUrl.StartsWith('/') ? "" : "/")}{Model.PageUrl}";
+    var absolute = Kingshot_Utils.Features.ShareCards.ShareLinks.Absolute(Model.PageUrl, request.Scheme, request.Host.ToString(), request.PathBase.ToString());
     var vt = string.IsNullOrWhiteSpace(Model.VtKey)
         ? HtmlString.Empty
         : new HtmlString("data-vt=\"" + System.Text.Encodings.Web.HtmlEncoder.Default.Encode(Model.VtKey) + "\"");
