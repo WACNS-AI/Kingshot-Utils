@@ -50,6 +50,8 @@ public static class RouteCatalog
         new("account", PageKind.Html, PageAccess.User),
         // Seeded: claims on, another account holds the id, so the form renders (otherwise it redirects to /account).
         new("account/claim", PageKind.Html, PageAccess.User),
+        // The sample is a well-formed token that matches no link: the page answers with the "link not valid" page (404).
+        new("account/set-password/{token}", PageKind.Html, PageAccess.Anyone),
         new("advisor", PageKind.Html, PageAccess.User),
         new("alliances", PageKind.Html, PageAccess.Anyone),
         new("alliances/{kid:int}/{tag}", PageKind.Html, PageAccess.Anyone),
@@ -217,5 +219,6 @@ public static class RouteCatalog
     }
 
     /// <summary>The status a sample answers with: 200, except the error page, which answers the code in its address.</summary>
-    public static int ExpectedStatus(RouteSample sample) => sample.Template == "status/{code:int}" ? 404 : 200;
+    public static int ExpectedStatus(RouteSample sample) =>
+        sample.Template is "status/{code:int}" or "account/set-password/{token}" ? 404 : 200;
 }

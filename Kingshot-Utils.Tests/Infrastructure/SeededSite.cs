@@ -488,6 +488,8 @@ public sealed class SeededSite : IAsyncDisposable
         Set("sign-ups/{code}/qr.svg", "code", SignupCode);
         Set("sign-ups/next/{slug}", "slug", EventSlug);
         Set("status/{code:int}", "code", "404");
+        // A well-formed set-password token (43 URL-safe characters) that no link has: the page shows "link not valid".
+        Set("account/set-password/{token}", "token", new string('A', 43));
         Set("account/claim", "id", HeldPlayerId);
 
         Set("admin/bear-hunt/{id:long}", "id", I(HuntId));
