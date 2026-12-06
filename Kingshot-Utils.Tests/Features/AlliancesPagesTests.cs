@@ -85,6 +85,24 @@ public class AlliancesPagesTests
     }
 
     [Fact]
+    public async Task Details_heading_has_the_tag_and_name_and_the_roster_name_is_not_doubled()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Alliance.Returns(Full());
+        using var f = FactoryWith(fake);
+
+        var (_, html) = await GetAsync(f, "/alliances/1241/NAM");
+
+        var h1 = Regex.Match(html, "<h1[^>]*id=\"alliance-title\"[^>]*>(.*?)</h1>", RegexOptions.Singleline);
+        Assert.True(h1.Success);
+        var text = Regex.Replace(h1.Groups[1].Value, "<[^>]+>", "").Trim();
+        Assert.Contains("NAM", text);
+        Assert.Contains("NewAgeMonarchs", text);
+        // The roster's table caption is read by screen readers only; the h2 is the one visible "Roster".
+        Assert.Contains("class=\"k-table-caption k-table-caption--sr\"", html);
+    }
+
+    [Fact]
     public async Task Details_shows_info_and_a_sortable_roster()
     {
         var fake = new FakeMightPulseClient();

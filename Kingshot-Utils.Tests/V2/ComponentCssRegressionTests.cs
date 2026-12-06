@@ -119,7 +119,11 @@ public class ComponentCssRegressionTests
         Assert.Matches(@"\.k-fold-body \.k-table thead th\s*\{[^}]*white-space:\s*normal", Admin("40-gifts-events.css"));
         var table = Css("40-table.css");
         Assert.Matches(@"\.k-table-wrap\s*\{[^}]*local", table);
-        Assert.Matches(@"\.k-table--stack > \.k-table-caption\s*\{[^}]*display:\s*block[^}]*inline-size:\s*100%", table);
+        // A visible caption keeps its width when stacked; a screen-reader-only caption (k-table-caption--sr) stays hidden.
+        Assert.Matches(
+            @"\.k-table--stack > \.k-table-caption:not\(\.k-table-caption--sr\)\s*\{[^}]*display:\s*block[^}]*inline-size:\s*100%",
+            table
+        );
     }
 
     [Fact]

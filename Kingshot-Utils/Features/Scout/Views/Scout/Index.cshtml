@@ -68,7 +68,7 @@ else
         {
             <partial name="K/_Row" model='new KRowVm("/scout?type=players&compare=1#compare-ids", null, L["Scout.Jump.ComparePlayers"].Value, null, null, null)' />
         }
-        @if (Model.CompareAlliances)
+        @if (Model.CompareAlliances && Model.Type != "alliances")
         {
             <partial name="K/_Row" model='new KRowVm("/scout?type=alliances&compare=1#compare", null, L["Scout.Jump.CompareAlliances"].Value, null, null, null)' />
         }
