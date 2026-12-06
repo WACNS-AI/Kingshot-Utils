@@ -55,6 +55,8 @@ public static class DataGroups
         "user_plans",
         "user_preference",
         "view_as_sessions",
+        "user_passwords",
+        "password_links",
         "governor_links",
         "governor_claims",
         "advisor_accounts",

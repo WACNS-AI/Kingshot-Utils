@@ -32,6 +32,8 @@ public static class ViewAsPolicy
         "/account/link",
         "/account/unlink",
         "/account/primary-email",
+        "/account/password", // change or remove the email sign-in password
+        "/account/set-password", // a set-password link: its token is a credential
         "/account/delete",
         "/account/claim", // the governor claim / verify flow
         "/privacy/delete-data",

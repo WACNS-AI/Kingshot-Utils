@@ -3483,4 +3483,103 @@
   <data name="Admin.Users.Error.viewas-locked" xml:space="preserve"><value>كلمات مرور خاطئة كثيرة. حاول بعد دقائق.</value></data>
   <data name="Admin.Users.Error.viewas-password" xml:space="preserve"><value>كلمة المرور خاطئة. لم تبدأ أي جلسة.</value></data>
   <data name="Admin.Users.Error.viewas-range" xml:space="preserve"><value>لم يُحفظ شيء: مدة الجلسة من 5 إلى 120 دقيقة والحد في الساعة من 1 إلى 200.</value></data>
+  <data name="Auth.Password.Title" xml:space="preserve"><value>البريد الإلكتروني وكلمة المرور</value></data>
+  <data name="Auth.Password.Or" xml:space="preserve"><value>أو سجّل الدخول ببريدك الإلكتروني</value></data>
+  <data name="Auth.Password.Email" xml:space="preserve"><value>عنوان البريد الإلكتروني</value></data>
+  <data name="Auth.Password.Password" xml:space="preserve"><value>كلمة المرور</value></data>
+  <data name="Auth.Password.Confirm" xml:space="preserve"><value>تأكيد كلمة المرور</value></data>
+  <data name="Auth.Password.Rule" xml:space="preserve"><value>{0} أحرف على الأقل. تجنّب كلمات المرور الشائعة.</value></data>
+  <data name="Auth.Password.Submit" xml:space="preserve"><value>تسجيل الدخول بالبريد</value></data>
+  <data name="Auth.Password.Error.invalid" xml:space="preserve"><value>البريد الإلكتروني أو كلمة المرور غير صحيحة. بعد عدة محاولات خاطئة يتوقف تسجيل الدخول لهذا البريد لبعض الوقت.</value></data>
+  <data name="Auth.Password.Error.ip" xml:space="preserve"><value>محاولات كثيرة من هذا الاتصال. انتظر بضع دقائق ثم حاول مجددًا.</value></data>
+  <data name="Auth.Password.Error.banned" xml:space="preserve"><value>لا يُسمح لهذا الحساب بتسجيل الدخول.</value></data>
+  <data name="Auth.Password.SignUp.Title" xml:space="preserve"><value>إنشاء حساب ببريدك الإلكتروني</value></data>
+  <data name="Auth.Password.SignUp.Name" xml:space="preserve"><value>الاسم (اختياري)</value></data>
+  <data name="Auth.Password.SignUp.Submit" xml:space="preserve"><value>إنشاء الحساب</value></data>
+  <data name="Auth.Password.SignUp.Note" xml:space="preserve"><value>لا يمكننا التحقق بعد من أن هذا العنوان لك، لذلك لا يُستخدم لربطه بحسابات أخرى.</value></data>
+  <data name="Auth.Password.SignUp.Error.invalid" xml:space="preserve"><value>هذا لا يبدو عنوان بريد إلكتروني.</value></data>
+  <data name="Auth.Password.SignUp.Error.name" xml:space="preserve"><value>لا يمكن استخدام هذا الاسم. استخدم حتى 100 حرف أو رقم.</value></data>
+  <data name="Auth.Password.SignUp.Error.taken" xml:space="preserve"><value>لا يمكن استخدام هذا البريد لإنشاء حساب.</value></data>
+  <data name="Auth.Password.SignUp.Error.mismatch" xml:space="preserve"><value>كلمتا المرور غير متطابقتين.</value></data>
+  <data name="Auth.Password.SignUp.Error.ip" xml:space="preserve"><value>محاولات كثيرة من هذا الاتصال. انتظر بضع دقائق ثم حاول مجددًا.</value></data>
+  <data name="Auth.Password.SignUp.Error.weak.TooShort" xml:space="preserve"><value>كلمة المرور هذه قصيرة جدًا.</value></data>
+  <data name="Auth.Password.SignUp.Error.weak.TooLong" xml:space="preserve"><value>كلمة المرور هذه طويلة جدًا (128 حرفًا كحد أقصى).</value></data>
+  <data name="Auth.Password.SignUp.Error.weak.Common" xml:space="preserve"><value>كلمة المرور هذه شائعة جدًا. اختر غيرها.</value></data>
+  <data name="Auth.Password.SignUp.Error.weak.SameAsEmail" xml:space="preserve"><value>لا يمكن أن تكون كلمة المرور هي بريدك الإلكتروني.</value></data>
+  <data name="Auth.SetPassword.Title" xml:space="preserve"><value>تعيين كلمة المرور</value></data>
+  <data name="Auth.SetPassword.For" xml:space="preserve"><value>اختر كلمة مرور لـ</value></data>
+  <data name="Auth.SetPassword.New" xml:space="preserve"><value>كلمة المرور الجديدة</value></data>
+  <data name="Auth.SetPassword.Submit" xml:space="preserve"><value>حفظ كلمة المرور</value></data>
+  <data name="Auth.SetPassword.Done" xml:space="preserve"><value>تم حفظ كلمة المرور.</value></data>
+  <data name="Auth.SetPassword.DoneOff" xml:space="preserve"><value>تسجيل الدخول بالبريد متوقف على الموقع حاليًا. حاول لاحقًا أو اسأل مالك الموقع.</value></data>
+  <data name="Auth.SetPassword.InvalidTitle" xml:space="preserve"><value>هذا الرابط لا يعمل</value></data>
+  <data name="Auth.SetPassword.Invalid" xml:space="preserve"><value>لم يعد هذا الرابط صالحًا. ربما انتهت مدته أو استُخدم من قبل أو استُبدل. اطلب رابطًا جديدًا من مالك الموقع.</value></data>
+  <data name="Auth.SetPassword.Error.mismatch" xml:space="preserve"><value>كلمتا المرور غير متطابقتين. لم يُحفظ شيء.</value></data>
+  <data name="Auth.SetPassword.Error.weak.TooShort" xml:space="preserve"><value>كلمة المرور هذه قصيرة جدًا. لم يُحفظ شيء.</value></data>
+  <data name="Auth.SetPassword.Error.weak.TooLong" xml:space="preserve"><value>كلمة المرور هذه طويلة جدًا (128 حرفًا كحد أقصى). لم يُحفظ شيء.</value></data>
+  <data name="Auth.SetPassword.Error.weak.Common" xml:space="preserve"><value>كلمة المرور هذه شائعة جدًا. اختر غيرها. لم يُحفظ شيء.</value></data>
+  <data name="Auth.SetPassword.Error.weak.SameAsEmail" xml:space="preserve"><value>لا يمكن أن تكون كلمة المرور هي بريدك الإلكتروني. لم يُحفظ شيء.</value></data>
+  <data name="Account.Password.Title" xml:space="preserve"><value>تسجيل الدخول بالبريد</value></data>
+  <data name="Account.Password.On" xml:space="preserve"><value>تسجيل الدخول بالبريد مفعّل للعنوان</value></data>
+  <data name="Account.Password.Pending" xml:space="preserve"><value>تسجيل الدخول بالبريد مُعدّ للعنوان أدناه، لكن لم تُعيَّن كلمة مرور بعد. اطلب رابطًا من مالك الموقع:</value></data>
+  <data name="Account.Password.Current" xml:space="preserve"><value>كلمة المرور الحالية</value></data>
+  <data name="Account.Password.New" xml:space="preserve"><value>كلمة المرور الجديدة</value></data>
+  <data name="Account.Password.Change" xml:space="preserve"><value>تغيير كلمة المرور</value></data>
+  <data name="Account.Password.Remove" xml:space="preserve"><value>إزالة كلمة المرور</value></data>
+  <data name="Account.Password.Remove.Ask" xml:space="preserve"><value>إزالة تسجيل الدخول بالبريد من هذا الحساب؟</value></data>
+  <data name="Account.Password.Remove.Body" xml:space="preserve"><value>ستسجّل الدخول عبر مزوّدي الدخول المرتبطين فقط، وسيُسجَّل خروجك من الأجهزة الأخرى.</value></data>
+  <data name="Account.Password.Remove.Confirm" xml:space="preserve"><value>إزالة كلمة المرور</value></data>
+  <data name="Account.Password.Last" xml:space="preserve"><value>هذه طريقتك الوحيدة لتسجيل الدخول، لذلك لا يمكن إزالة كلمة المرور. اربط طريقة دخول أخرى أولًا.</value></data>
+  <data name="Account.Done.passwordset" xml:space="preserve"><value>تم حفظ كلمة المرور وسُجّل دخولك.</value></data>
+  <data name="Account.Done.passwordchanged" xml:space="preserve"><value>تم تغيير كلمة المرور، وسُجّل خروجك من الأجهزة الأخرى.</value></data>
+  <data name="Account.Done.passwordremoved" xml:space="preserve"><value>تمت إزالة كلمة المرور، وسُجّل خروجك من الأجهزة الأخرى.</value></data>
+  <data name="Account.Error.passwordwrong" xml:space="preserve"><value>كلمة المرور الحالية غير صحيحة. لم يتغيّر شيء.</value></data>
+  <data name="Account.Error.passwordweak" xml:space="preserve"><value>كلمة المرور الجديدة قصيرة جدًا أو شائعة جدًا. لم يتغيّر شيء.</value></data>
+  <data name="Account.Error.passwordmismatch" xml:space="preserve"><value>كلمتا المرور الجديدتان غير متطابقتين. لم يتغيّر شيء.</value></data>
+  <data name="Account.Error.passwordlocked" xml:space="preserve"><value>كلمات مرور خاطئة كثيرة. انتظر قليلًا ثم حاول مجددًا.</value></data>
+  <data name="Account.Error.passwordlast" xml:space="preserve"><value>كلمة المرور هي طريقتك الوحيدة لتسجيل الدخول، لذلك لا يمكن إزالتها.</value></data>
+  <data name="Admin.Users.Pw.Settings" xml:space="preserve"><value>تسجيل الدخول بالبريد</value></data>
+  <data name="Admin.Users.Pw.SettingsHelp" xml:space="preserve"><value>تسجيل الدخول بالبريد وكلمة المرور متوقف حتى تفعّله. تستطيع الحسابات التي أنشأها المالك تسجيل الدخول بعد تفعيله.</value></data>
+  <data name="Admin.Users.Pw.Set.Signin" xml:space="preserve"><value>السماح بتسجيل الدخول بالبريد وكلمة المرور</value></data>
+  <data name="Admin.Users.Pw.Set.Signup" xml:space="preserve"><value>السماح لأي شخص بإنشاء حساب ببريده (لا يمكن التحقق من البريد بعد)</value></data>
+  <data name="Admin.Users.Pw.Set.MinLength" xml:space="preserve"><value>أقصر كلمة مرور</value></data>
+  <data name="Admin.Users.Pw.Set.MinLengthHelp" xml:space="preserve"><value>بين 8 و64 حرفًا.</value></data>
+  <data name="Admin.Users.Pw.Set.Attempts" xml:space="preserve"><value>كلمات المرور الخاطئة قبل قفل الحساب</value></data>
+  <data name="Admin.Users.Pw.Set.AttemptsHelp" xml:space="preserve"><value>بين 3 و20، تُحسب خلال مدة القفل أدناه.</value></data>
+  <data name="Admin.Users.Pw.Set.LockMinutes" xml:space="preserve"><value>مدة القفل (بالدقائق)</value></data>
+  <data name="Admin.Users.Pw.Set.LockMinutesHelp" xml:space="preserve"><value>بين 1 و1440. وهي أيضًا المدة التي تُحسب فيها كلمات المرور الخاطئة.</value></data>
+  <data name="Admin.Users.Pw.Set.LinkHours" xml:space="preserve"><value>مدة صلاحية رابط تعيين كلمة المرور (بالساعات)</value></data>
+  <data name="Admin.Users.Pw.Set.LinkHoursHelp" xml:space="preserve"><value>بين 1 و168. يعمل الرابط مرة واحدة.</value></data>
+  <data name="Admin.Users.Pw.Create" xml:space="preserve"><value>إنشاء حساب</value></data>
+  <data name="Admin.Users.Pw.CreateHelp" xml:space="preserve"><value>لا تختار كلمة المرور. تحصل على رابط تسلّمه للشخص ليعيّن كلمة مروره بنفسه.</value></data>
+  <data name="Admin.Users.Pw.Name" xml:space="preserve"><value>الاسم المعروض</value></data>
+  <data name="Admin.Users.Pw.Email" xml:space="preserve"><value>عنوان البريد الإلكتروني</value></data>
+  <data name="Admin.Users.Pw.RoleNote" xml:space="preserve"><value>يحصل الحساب على دور المستخدم العادي. تنتقل الملكية فقط عبر «جعله المالك».</value></data>
+  <data name="Admin.Users.Pw.CreateButton" xml:space="preserve"><value>إنشاء الحساب والحصول على الرابط</value></data>
+  <data name="Admin.Users.Pw.Summary" xml:space="preserve"><value>تسجيل الدخول بالبريد</value></data>
+  <data name="Admin.Users.Pw.AddHelp" xml:space="preserve"><value>امنح هذا الحساب تسجيل دخول بالبريد. تحصل على رابط لمرة واحدة تسلّمه ليعيّن الشخص كلمة مرور.</value></data>
+  <data name="Admin.Users.Pw.AddButton" xml:space="preserve"><value>إضافة تسجيل الدخول بالبريد</value></data>
+  <data name="Admin.Users.Pw.StateOn" xml:space="preserve"><value>تسجيل الدخول بالبريد مفعّل:</value></data>
+  <data name="Admin.Users.Pw.StatePending" xml:space="preserve"><value>في انتظار أن يعيّن الشخص كلمة مرور:</value></data>
+  <data name="Admin.Users.Pw.LinkUntil" xml:space="preserve"><value>يعمل الرابط حتى</value></data>
+  <data name="Admin.Users.Pw.NewLink" xml:space="preserve"><value>رابط جديد لتعيين كلمة المرور</value></data>
+  <data name="Admin.Users.Pw.Revoke" xml:space="preserve"><value>إلغاء الرابط</value></data>
+  <data name="Admin.Users.Pw.Remove" xml:space="preserve"><value>إزالة كلمة المرور</value></data>
+  <data name="Admin.Users.Pw.RemoveConfirm" xml:space="preserve"><value>إزالة تسجيل الدخول بالبريد من هذا الحساب؟ يُرفض ذلك إن كان الطريقة الوحيدة للدخول.</value></data>
+  <data name="Admin.Users.Pw.LinkTitle" xml:space="preserve"><value>رابط تعيين كلمة المرور</value></data>
+  <data name="Admin.Users.Pw.LinkOnce" xml:space="preserve"><value>يظهر هذا الرابط مرة واحدة فقط ولا يمكن عرضه مجددًا. انسخه الآن وأرسله للشخص. الرابط الجديد يحلّ محل هذا.</value></data>
+  <data name="Admin.Users.Pw.LinkLabel" xml:space="preserve"><value>الرابط لمرة واحدة</value></data>
+  <data name="Admin.Users.Pw.LinkHelp" xml:space="preserve"><value>من يفتحه أولًا يستطيع تعيين كلمة المرور.</value></data>
+  <data name="Admin.Users.Pw.LinkCopy" xml:space="preserve"><value>نسخ الرابط</value></data>
+  <data name="Admin.Users.Pw.LinkBack" xml:space="preserve"><value>العودة إلى المستخدمين</value></data>
+  <data name="Admin.Users.Done.pw-settings" xml:space="preserve"><value>تم حفظ إعدادات تسجيل الدخول بالبريد.</value></data>
+  <data name="Admin.Users.Done.pw-revoked" xml:space="preserve"><value>تم إلغاء الرابط.</value></data>
+  <data name="Admin.Users.Done.pw-removed" xml:space="preserve"><value>أُزيل تسجيل الدخول بالبريد من ذلك الحساب.</value></data>
+  <data name="Admin.Users.Error.pw-email" xml:space="preserve"><value>هذا لا يبدو عنوان بريد إلكتروني.</value></data>
+  <data name="Admin.Users.Error.pw-name" xml:space="preserve"><value>أدخل اسمًا معروضًا حتى 100 حرف.</value></data>
+  <data name="Admin.Users.Error.pw-taken" xml:space="preserve"><value>حساب آخر يستخدم هذا البريد لتسجيل الدخول.</value></data>
+  <data name="Admin.Users.Error.pw-range" xml:space="preserve"><value>لم يُحفظ شيء: الحد الأدنى للطول من 8 إلى 64، وكلمات المرور الخاطئة من 3 إلى 20، ومدة القفل من 1 إلى 1440 دقيقة، وصلاحية الرابط من 1 إلى 168 ساعة.</value></data>
+  <data name="Admin.Users.Error.pw-none" xml:space="preserve"><value>ليس لهذا الحساب تسجيل دخول بالبريد.</value></data>
+  <data name="Admin.Users.Error.pw-last" xml:space="preserve"><value>هي الطريقة الوحيدة لدخول ذلك الحساب، لذلك أُبقيت. احذف الحساب إن أردت إزالته.</value></data>
+  <data name="Admin.Users.Error.pw-have" xml:space="preserve"><value>لهذا الحساب تسجيل دخول بالبريد بالفعل. أصدر رابطًا جديدًا بدلًا من ذلك.</value></data>
 </root>

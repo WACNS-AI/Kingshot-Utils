@@ -54,6 +54,57 @@
     </form>
 </section>
 
+<section class="k-card k-mem-sec" aria-labelledby="pw-settings" data-password-settings>
+    <header class="k-mem-head">
+        <h2 class="k-mem-title" id="pw-settings">@L["Admin.Users.Pw.Settings"]</h2>
+    </header>
+    <form method="post" action="/admin/users/password-settings" class="k-mem-form" novalidate>
+        @Html.AntiForgeryToken()
+        <p class="k-mem-lede k-mem-wide">@L["Admin.Users.Pw.SettingsHelp"]</p>
+        <div class="k-mem-wide">
+            <k-check type="switch" id="pw-signin" name="PasswordSigninEnabled" value="true" checked="@Model.Settings.PasswordSigninEnabled" label="@L["Admin.Users.Pw.Set.Signin"].Value" />
+        </div>
+        <div class="k-mem-wide">
+            <k-check type="switch" id="pw-signup" name="PasswordSignupEnabled" value="true" checked="@Model.Settings.PasswordSignupEnabled" label="@L["Admin.Users.Pw.Set.Signup"].Value" />
+        </div>
+        <k-field label="@L["Admin.Users.Pw.Set.MinLength"].Value" hint="@L["Admin.Users.Pw.Set.MinLengthHelp"].Value">
+            <input id="pw-minlen" name="PasswordMinLength" type="number" inputmode="numeric" dir="ltr" min="@SiteSettings.MinPasswordMinLength" max="@SiteSettings.MaxPasswordMinLength" required value="@Model.Settings.PasswordMinLength.ToString(CultureInfo.InvariantCulture)" />
+        </k-field>
+        <k-field label="@L["Admin.Users.Pw.Set.Attempts"].Value" hint="@L["Admin.Users.Pw.Set.AttemptsHelp"].Value">
+            <input id="pw-attempts" name="PasswordLockoutAttempts" type="number" inputmode="numeric" dir="ltr" min="@SiteSettings.MinPasswordLockoutAttempts" max="@SiteSettings.MaxPasswordLockoutAttempts" required value="@Model.Settings.PasswordLockoutAttempts.ToString(CultureInfo.InvariantCulture)" />
+        </k-field>
+        <k-field label="@L["Admin.Users.Pw.Set.LockMinutes"].Value" hint="@L["Admin.Users.Pw.Set.LockMinutesHelp"].Value">
+            <input id="pw-lockmin" name="PasswordLockoutMinutes" type="number" inputmode="numeric" dir="ltr" min="@SiteSettings.MinPasswordLockoutMinutes" max="@SiteSettings.MaxPasswordLockoutMinutes" required value="@Model.Settings.PasswordLockoutMinutes.ToString(CultureInfo.InvariantCulture)" />
+        </k-field>
+        <k-field label="@L["Admin.Users.Pw.Set.LinkHours"].Value" hint="@L["Admin.Users.Pw.Set.LinkHoursHelp"].Value">
+            <input id="pw-linkhours" name="SetPasswordLinkHours" type="number" inputmode="numeric" dir="ltr" min="@SiteSettings.MinSetPasswordLinkHours" max="@SiteSettings.MaxSetPasswordLinkHours" required value="@Model.Settings.SetPasswordLinkHours.ToString(CultureInfo.InvariantCulture)" />
+        </k-field>
+        <div class="k-mem-actions k-mem-wide">
+            <k-button type="submit">@L["Admin.Settings.Save"]</k-button>
+        </div>
+    </form>
+</section>
+
+<section class="k-card k-mem-sec" aria-labelledby="pw-create" data-create-account>
+    <header class="k-mem-head">
+        <h2 class="k-mem-title" id="pw-create">@L["Admin.Users.Pw.Create"]</h2>
+    </header>
+    <form method="post" action="/admin/users/create-account" class="k-mem-form" autocomplete="off" novalidate>
+        @Html.AntiForgeryToken()
+        <p class="k-mem-lede k-mem-wide">@L["Admin.Users.Pw.CreateHelp"]</p>
+        <k-field label="@L["Admin.Users.Pw.Name"].Value">
+            <input id="pw-name" name="displayName" type="text" maxlength="@PasswordAccountService.DisplayNameMaxLength" dir="auto" autocomplete="off" required />
+        </k-field>
+        <k-field label="@L["Admin.Users.Pw.Email"].Value">
+            <input id="pw-create-email" name="email" type="email" maxlength="254" dir="ltr" autocomplete="off" required />
+        </k-field>
+        <p class="k-mem-lede k-mem-wide">@L["Admin.Users.Pw.RoleNote"]</p>
+        <div class="k-mem-actions k-mem-wide">
+            <k-button type="submit">@L["Admin.Users.Pw.CreateButton"]</k-button>
+        </div>
+    </form>
+</section>
+
 <section class="k-card k-mem-sec" aria-labelledby="users-list">
     <header class="k-mem-head">
         <h2 class="k-mem-title" id="users-list">@L["Admin.Users.ListTitle"]</h2>
@@ -157,6 +208,61 @@
                             <k-button type="submit">@L["Admin.Users.ViewAs.Button"]</k-button>
                         </div>
                     </form>;
+                Func<object?, IHtmlContent> emailSignInBody =
+                    @<div class="k-mem-stack">
+                        @if (u.PasswordEmail is null)
+                        {
+                            <form method="post" action="/admin/users/@u.Id/email-signin" class="k-mem-form" autocomplete="off" novalidate data-email-signin-add>
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="q" value="@q" />
+                                <input type="hidden" name="page" value="@users.Page" />
+                                <p class="k-mem-lede k-mem-wide">@L["Admin.Users.Pw.AddHelp"]</p>
+                                <k-field label="@L["Admin.Users.Pw.Email"].Value">
+                                    <input id="pw-add-@u.Id" name="email" type="email" maxlength="254" dir="ltr" autocomplete="off" required value="@u.Email" />
+                                </k-field>
+                                <div class="k-mem-actions k-mem-wide">
+                                    <k-button type="submit">@L["Admin.Users.Pw.AddButton"]</k-button>
+                                </div>
+                            </form>
+                        }
+                        else
+                        {
+                            <p class="k-mem-lede" data-email-signin-state="@(u.HasPassword ? "on" : "pending")">
+                                @L[u.HasPassword ? "Admin.Users.Pw.StateOn" : "Admin.Users.Pw.StatePending"]
+                                <span dir="ltr">@u.PasswordEmail</span>
+                                @if (u.PasswordLinkExpiresUtc is { } linkEnds)
+                                {
+                                    <span>·</span> @L["Admin.Users.Pw.LinkUntil"]
+                                    <time datetime="@linkEnds.ToString("O", CultureInfo.InvariantCulture)" data-local="both">@linkEnds.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) UTC</time>
+                                }
+                            </p>
+                            <div class="k-mem-actions">
+                                <form method="post" action="/admin/users/@u.Id/password-link">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="q" value="@q" />
+                                    <input type="hidden" name="page" value="@users.Page" />
+                                    <k-button type="submit" kind="glass" data-action="new-link">@L["Admin.Users.Pw.NewLink"]</k-button>
+                                </form>
+                                @if (u.PasswordLinkExpiresUtc is not null)
+                                {
+                                    <form method="post" action="/admin/users/@u.Id/password-link/revoke">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="q" value="@q" />
+                                        <input type="hidden" name="page" value="@users.Page" />
+                                        <k-button type="submit" kind="glass" data-action="revoke-link">@L["Admin.Users.Pw.Revoke"]</k-button>
+                                    </form>
+                                }
+                                <k-confirm trigger="@L["Admin.Users.Pw.Remove"].Value" question="@L["Admin.Users.Pw.RemoveConfirm"].Value">
+                                    <form method="post" action="/admin/users/@u.Id/password/remove">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="q" value="@q" />
+                                        <input type="hidden" name="page" value="@users.Page" />
+                                        <k-button type="submit" kind="glass" class="k-danger" data-action="remove-password">@L["Admin.Users.Pw.Remove"]</k-button>
+                                    </form>
+                                </k-confirm>
+                            </div>
+                        }
+                    </div>;
                 <li class="k-card k-mem-item" data-user-row="@u.Id" data-user-banned="@(u.BannedUtc is null ? "false" : "true")" data-user-plan="@(plan?.Key ?? "")">
                     <div class="k-mem-head">
                         <partial name="K/_Avatar" model="new KAvatarVm(u.AvatarUrl, u.DisplayName, 40)" />
@@ -247,6 +353,10 @@
                             <partial name="K/_Fold" model='new KFoldVm("user-viewas-" + u.Id, L["Admin.Users.ViewAs.Summary"].Value, false, viewAsBody(null))' />
                         </div>
                     }
+
+                    <div data-user-email-signin>
+                        <partial name="K/_Fold" model='new KFoldVm("user-pw-" + u.Id, L["Admin.Users.Pw.Summary"].Value, false, emailSignInBody(null))' />
+                    </div>
 
                     <div data-user-plan-form>
                         <partial name="K/_Fold" model='new KFoldVm("user-plan-" + u.Id, L["Admin.Users.PlanSummary"].Value, false, planBody(null))' />

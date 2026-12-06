@@ -45,7 +45,7 @@ public sealed partial class AuditFilter(AuditLog audit) : IAsyncActionFilter
             ' ',
             context
                 .RouteData.Values.Where(v => v.Key is not ("controller" or "action") && v.Value is not null)
-                .Select(v => $"{v.Key}={v.Value}")
+                .Select(v => $"{v.Key}={(SecretField().IsMatch(v.Key) ? "***" : v.Value)}")
         );
 
         var executed = await next();

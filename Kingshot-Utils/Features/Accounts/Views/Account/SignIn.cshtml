@@ -3,6 +3,32 @@
 @{
     ViewData["Title"] = L["Auth.SignIn.Title"].Value;
     ViewData[PageWidth.Key] = PageWidth.Reading;
+    var pw = Model.Password;
+
+    // Creating an account with an email: only while the owner has switched it on. Open again after a refusal so the message is seen.
+    Func<object?, IHtmlContent> signUpBody =
+        @<form method="post" action="/signin/password/new" class="k-auth-form" data-password-signup-form novalidate>
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+            @if (pw!.SignUpError is { } signUpError)
+            {
+                <div data-password-signup-error="@signUpError"><partial name="K/_Notice" model='new KNoticeVm("error", L[$"Auth.Password.SignUp.Error.{signUpError}"].Value, null)' /></div>
+            }
+            <k-field label="@L["Auth.Password.SignUp.Name"].Value">
+                <input id="su-name" name="displayName" type="text" maxlength="100" dir="auto" autocomplete="nickname" value="@pw.SignUpName" />
+            </k-field>
+            <k-field label="@L["Auth.Password.Email"].Value">
+                <input id="su-email" name="email" type="email" maxlength="254" dir="ltr" autocomplete="email" required value="@pw.SignUpEmail" />
+            </k-field>
+            <k-field label="@L["Auth.Password.Password"].Value" hint="@string.Format(L["Auth.Password.Rule"].Value, pw.MinLength)">
+                <input id="su-password" name="password" type="password" minlength="@pw.MinLength" maxlength="128" dir="ltr" autocomplete="new-password" required />
+            </k-field>
+            <k-field label="@L["Auth.Password.Confirm"].Value">
+                <input id="su-confirm" name="confirmPassword" type="password" maxlength="128" dir="ltr" autocomplete="new-password" required />
+            </k-field>
+            <p class="k-auth-note">@L["Auth.Password.SignUp.Note"]</p>
+            <k-button type="submit">@L["Auth.Password.SignUp.Submit"]</k-button>
+        </form>;
 }
 
 <section class="k-auth">
@@ -13,21 +39,53 @@
         <div data-signin-error="@error"><partial name="K/_Notice" model='new KNoticeVm("error", L[$"Auth.SignIn.Error.{error}"].Value, null)' /></div>
     }
 
-    @if (Model.Providers.Count == 0)
+    @if (Model.Providers.Count == 0 && pw is null)
     {
         <div data-no-providers><partial name="K/_Notice" model='new KNoticeVm("warn", L["Auth.SignIn.None"].Value, null)' /></div>
     }
     else
     {
         <k-card kind="hero" class="k-auth-card">
-            <p class="k-auth-lede">@L["Auth.SignIn.Intro"]</p>
-            <div class="k-provider-list">
-                @foreach (var provider in Model.Providers)
+            @if (Model.Providers.Count > 0)
+            {
+                <p class="k-auth-lede">@L["Auth.SignIn.Intro"]</p>
+                <div class="k-provider-list">
+                    @foreach (var provider in Model.Providers)
+                    {
+                        <partial name="_ProviderButton" model="@(provider, $"/signin/{provider}", "Auth.SignIn.Continue", Model.ReturnUrl)"/>
+                    }
+                </div>
+            }
+
+            @if (pw is not null)
+            {
+                <form method="post" action="/signin/password" class="k-auth-form" data-password-form novalidate>
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+                    <h2 class="k-auth-lede"><strong>@L[Model.Providers.Count > 0 ? "Auth.Password.Or" : "Auth.Password.Title"]</strong></h2>
+                    @if (pw.SignInError is { } signInError)
+                    {
+                        <div data-password-error="@signInError"><partial name="K/_Notice" model='new KNoticeVm("error", L[$"Auth.Password.Error.{signInError}"].Value, null)' /></div>
+                    }
+                    <k-field label="@L["Auth.Password.Email"].Value">
+                        <input id="pw-email" name="email" type="email" maxlength="254" dir="ltr" autocomplete="username" required value="@pw.Email" />
+                    </k-field>
+                    <k-field label="@L["Auth.Password.Password"].Value">
+                        <input id="pw-password" name="password" type="password" maxlength="128" dir="ltr" autocomplete="current-password" required />
+                    </k-field>
+                    <k-button type="submit">@L["Auth.Password.Submit"]</k-button>
+                </form>
+                @if (pw.SignUpEnabled)
                 {
-                    <partial name="_ProviderButton" model="@(provider, $"/signin/{provider}", "Auth.SignIn.Continue", Model.ReturnUrl)"/>
+                    <div data-password-signup>
+                        <partial name="K/_Fold" model='new KFoldVm("pw-signup", L["Auth.Password.SignUp.Title"].Value, pw.SignUpError is not null, signUpBody(null))' />
+                    </div>
                 }
-            </div>
-            <p class="k-auth-note">@L["Kc7.SignIn.NoPassword"]</p>
+            }
+            else
+            {
+                <p class="k-auth-note">@L["Kc7.SignIn.NoPassword"]</p>
+            }
         </k-card>
     }
 </section>

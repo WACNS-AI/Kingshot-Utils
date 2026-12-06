@@ -1,3 +1,4 @@
+using Kingshot_Utils.Audit;
 using Kingshot_Utils.Features.Plans;
 using System.Globalization;
 using Kingshot_Utils.Features.Accounts;
@@ -20,10 +21,11 @@ public sealed class AdminUsersController(
     CurrentVisitor visitor,
     TimeProvider time,
     ViewAsService viewAs,
-    ISiteSettingsService settings
+    ISiteSettingsService settings,
+    PasswordAccountService passwords
 ) : Controller
 {
-    private static readonly string[] DoneCodes = ["banned", "unbanned", "planned", "planended", "deleted", "owner", "viewas-saved"];
+    private static readonly string[] DoneCodes = ["banned", "unbanned", "planned", "planended", "deleted", "owner", "viewas-saved", "pw-settings", "pw-revoked", "pw-removed"];
     private static readonly string[] ErrorCodes =
     [
         "owner",
@@ -42,6 +44,13 @@ public sealed class AdminUsersController(
         "viewas-locked",
         "viewas-password",
         "viewas-range",
+        "pw-email",
+        "pw-name",
+        "pw-taken",
+        "pw-range",
+        "pw-none",
+        "pw-last",
+        "pw-have",
     ];
 
     public const string TransferWord = "TRANSFER";
@@ -278,6 +287,120 @@ public sealed class AdminUsersController(
 
         var stillOwner = hasAdminCookie || (visitor.UserId == id);
         return stillOwner ? Back(q, page, done: "owner") : Redirect("/account?r=transferred");
+    }
+
+    // ------------------------------------------------------- email sign-in --
+    /// <summary>The "Email sign-in" switches and numbers (audited like every owner POST).</summary>
+    [HttpPost("password-settings")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SavePasswordSettings([FromForm] PasswordSettingsForm form, CancellationToken ct)
+    {
+        if (!form.IsValid)
+            return Back(null, 1, error: "pw-range");
+
+        var current = await settings.GetAsync(ct);
+        await settings.SaveAsync(
+            current with
+            {
+                PasswordSigninEnabled = form.PasswordSigninEnabled,
+                PasswordSignupEnabled = form.PasswordSignupEnabled,
+                PasswordMinLength = form.PasswordMinLength!.Value,
+                PasswordLockoutAttempts = form.PasswordLockoutAttempts!.Value,
+                PasswordLockoutMinutes = form.PasswordLockoutMinutes!.Value,
+                SetPasswordLinkHours = form.SetPasswordLinkHours!.Value,
+            },
+            ct
+        );
+        return Back(null, 1, done: "pw-settings");
+    }
+
+    /// <summary>
+    /// Creates an account that signs in by email, with no password: the owner types a name and an email, and gets a one-time link
+    /// to hand over. The only role is the ordinary user role; ownership moves only through the transfer. The audit row never holds the email.
+    /// </summary>
+    [HttpPost("create-account")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CreateAccount([FromForm] string? displayName, [FromForm] string? email, CancellationToken ct)
+    {
+        AuditLog.Annotate(HttpContext, details: "role=user");
+        var result = await passwords.CreateAccountAsync(displayName, email, visitor.UserId, ct);
+        if (result.Status != CreateAccountStatus.Created)
+            return Back(null, 1, error: ErrorFor(result.Status));
+
+        AuditLog.Annotate(HttpContext, outcome: "created", target: $"user={result.UserId}");
+        return LinkPage(displayName!.Trim(), email!, result.Link!, created: true);
+    }
+
+    /// <summary>Gives an existing account an email sign-in and its first set-password link.</summary>
+    [HttpPost("{id:long}/email-signin")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> AddEmailSignIn(long id, [FromForm] string? email, [FromForm] string? q, [FromForm] int page, CancellationToken ct)
+    {
+        AuditLog.Annotate(HttpContext, details: "email sign-in added");
+        var result = await passwords.AddEmailSignInAsync(id, email, visitor.UserId, ct);
+        if (result.Status != CreateAccountStatus.Created)
+            return Back(q, page, error: ErrorFor(result.Status));
+
+        AuditLog.Annotate(HttpContext, outcome: "link-issued");
+        var account = await accounts.GetAsync(id, ct);
+        return LinkPage(account?.DisplayName ?? "", email!.Trim(), result.Link!, created: false);
+    }
+
+    /// <summary>Issues a new set-password link (the old one stops working). Shown once, on the response to this POST.</summary>
+    [HttpPost("{id:long}/password-link")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> NewPasswordLink(long id, [FromForm] string? q, [FromForm] int page, CancellationToken ct)
+    {
+        AuditLog.Annotate(HttpContext, details: "link issued");
+        if (await passwords.IssueLinkAsync(id, visitor.UserId, ct) is not { } link)
+            return Back(q, page, error: "pw-none");
+
+        AuditLog.Annotate(HttpContext, outcome: "link-issued");
+        var status = await passwords.GetStatusAsync(id, ct);
+        var account = await accounts.GetAsync(id, ct);
+        return LinkPage(account?.DisplayName ?? "", status?.Email ?? "", link, created: false);
+    }
+
+    [HttpPost("{id:long}/password-link/revoke")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> RevokePasswordLink(long id, [FromForm] string? q, [FromForm] int page, CancellationToken ct)
+    {
+        var count = await passwords.RevokeLinksAsync(id, ct);
+        AuditLog.Annotate(HttpContext, outcome: count > 0 ? "revoked" : "none-open", details: $"links={count}");
+        return Back(q, page, done: "pw-revoked");
+    }
+
+    /// <summary>Removes an account's email sign-in. Refused when it would leave the account no way to sign in.</summary>
+    [HttpPost("{id:long}/password/remove")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> RemovePassword(long id, [FromForm] string? q, [FromForm] int page, CancellationToken ct)
+    {
+        AuditLog.Annotate(HttpContext, details: "removed");
+        return await passwords.RemovePasswordAsync(id, ct) switch
+        {
+            RemovePasswordStatus.Removed => Back(q, page, done: "pw-removed"),
+            RemovePasswordStatus.LastSignInMethod => Back(q, page, error: "pw-last"),
+            _ => Back(q, page, error: "pw-none"),
+        };
+    }
+
+    private static string ErrorFor(CreateAccountStatus status) =>
+        status switch
+        {
+            CreateAccountStatus.InvalidEmail => "pw-email",
+            CreateAccountStatus.InvalidName => "pw-name",
+            CreateAccountStatus.EmailTaken => "pw-taken",
+            CreateAccountStatus.AlreadyHasEmailSignIn => "pw-have",
+            _ => "missing",
+        };
+
+    /// <summary>The page that shows a link once. It is the answer to the POST itself (no redirect, no query string) and is never stored.</summary>
+    private ViewResult LinkPage(string displayName, string email, IssuedLink link, bool created)
+    {
+        Response.Headers.CacheControl = "no-store";
+        Response.Headers["Referrer-Policy"] = "no-referrer";
+        var url = $"{Request.Scheme}://{Request.Host}{Request.PathBase}/account/set-password/{link.Token}";
+        return View("PasswordLink", new PasswordLinkModel(displayName, email, url, link.ExpiresUtc, created));
     }
 
     private IActionResult Back(string? q, int page, string? done = null, string? error = null)

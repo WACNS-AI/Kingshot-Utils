@@ -38,6 +38,7 @@ public static class AccountsServiceCollectionExtensions
         services.AddSingleton<GovernorClaimStore>();
         services.AddScoped<HomeKingdomResolver>();
         services.AddSingleton<AccountService>();
+        services.AddSingleton<PasswordAccountService>();
         return services;
     }
 }

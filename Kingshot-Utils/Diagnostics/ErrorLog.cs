@@ -49,7 +49,7 @@ public sealed class ErrorLog(IMySqlDb db, ISiteSettingsService settings, TimePro
                     traceId,
                     source = Cap(source, 200),
                     method = request?.Method,
-                    path = Cap(request is null ? null : request.PathBase.Add(request.Path).Value, 500),
+                    path = Cap(request is null ? null : SensitivePaths.Redact(request.PathBase.Add(request.Path).Value), 500),
                     query = keepQuery ? Cap(RequestLogMiddleware.RedactQuery(request!.QueryString.Value), 1000) : null,
                     userId = context is null ? null : RequestLogMiddleware.Who(context.User).UserId,
                     ip = context is null ? null : ClientIp.Of(context),

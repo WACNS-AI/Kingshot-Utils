@@ -22,7 +22,14 @@ public static class Telemetry
             .ConfigureResource(r => r.AddService(SourceName))
             .WithTracing(t =>
             {
-                t.AddSource(SourceName).AddSource("MySqlConnector").AddAspNetCoreInstrumentation().AddHttpClientInstrumentation();
+                t.AddSource(SourceName).AddSource("MySqlConnector").AddAspNetCoreInstrumentation(o =>
+                        o.EnrichWithHttpRequest = (activity, request) =>
+                        {
+                            // A set-password link carries its token in the path; the span must not.
+                            if (SensitivePaths.Redact(request.Path.Value) is { } path && path != request.Path.Value)
+                                activity.SetTag("url.path", path);
+                        }
+                    ).AddHttpClientInstrumentation();
                 if (!string.IsNullOrWhiteSpace(endpoint))
                     t.AddOtlpExporter();
             });

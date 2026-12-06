@@ -15,7 +15,10 @@ public sealed record UserListRow(
     string Providers,
     int? PlanId,
     DateTime? PlanEndsUtc,
-    int Refreshes24h = 0
+    int Refreshes24h = 0,
+    string? PasswordEmail = null,
+    bool HasPassword = false,
+    DateTime? PasswordLinkExpiresUtc = null
 );
 
 public sealed record UserPage(IReadOnlyList<UserListRow> Rows, int Total, int Page, int PageSize)
@@ -43,6 +46,9 @@ public sealed class UserDirectory(IMySqlDb db, TimeProvider time)
         public int? PlanId { get; set; }
         public DateTime? PlanEndsUtc { get; set; }
         public int Refreshes24h { get; set; }
+        public string? PasswordEmail { get; set; }
+        public bool HasPassword { get; set; }
+        public DateTime? PasswordLinkExpiresUtc { get; set; }
     }
 
     /// <summary>Accounts whose display name, primary email or any login email contains <paramref name="query"/> (all of them when blank), newest first.</summary>
@@ -54,7 +60,8 @@ public sealed class UserDirectory(IMySqlDb db, TimeProvider time)
 
         const string where =
             "(@pattern IS NULL OR u.display_name LIKE @pattern OR u.email LIKE @pattern "
-            + "OR EXISTS (SELECT 1 FROM user_logins sl WHERE sl.user_id = u.id AND sl.email LIKE @pattern))";
+            + "OR EXISTS (SELECT 1 FROM user_logins sl WHERE sl.user_id = u.id AND sl.email LIKE @pattern) "
+            + "OR EXISTS (SELECT 1 FROM user_passwords sp WHERE sp.user_id = u.id AND sp.email LIKE @pattern))";
 
         var total = await db.ExecuteScalarAsync<int>($"SELECT COUNT(*) FROM users u WHERE {where}", new { pattern }, ct);
         page = Math.Clamp(page, 1, Math.Max(1, (total + PageSize - 1) / PageSize));
@@ -64,8 +71,11 @@ public sealed class UserDirectory(IMySqlDb db, TimeProvider time)
                 + "EXISTS (SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = u.id AND r.role_key = 'owner') AS IsOwner, "
                 + "(SELECT GROUP_CONCAT(l.provider ORDER BY l.provider SEPARATOR ',') FROM user_logins l WHERE l.user_id = u.id) AS Providers, "
                 + "up.plan_id AS PlanId, up.ends_utc AS PlanEndsUtc, "
+                + "pw.email AS PasswordEmail, pw.password_hash IS NOT NULL AS HasPassword, "
+                + "(SELECT MAX(l.expires_utc) FROM password_links l WHERE l.user_id = u.id AND l.used_utc IS NULL AND l.revoked_utc IS NULL AND l.expires_utc > @now) AS PasswordLinkExpiresUtc, "
                 + $"(SELECT COUNT(*) FROM refresh_log rl WHERE rl.user_id = u.id AND rl.requested_utc > @since AND rl.outcome IN {Kingshot_Utils.MightPulse.Storage.RefreshService.CountedOutcomesSql}) AS Refreshes24h "
                 + "FROM users u LEFT JOIN user_plans up ON up.user_id = u.id AND up.starts_utc <= @now AND (up.ends_utc IS NULL OR up.ends_utc > @now) "
+                + "LEFT JOIN user_passwords pw ON pw.user_id = u.id "
                 + $"WHERE {where} ORDER BY u.id DESC LIMIT @take OFFSET @skip",
             new
             {
@@ -92,7 +102,10 @@ public sealed class UserDirectory(IMySqlDb db, TimeProvider time)
                     r.Providers ?? "",
                     r.PlanId,
                     r.PlanEndsUtc,
-                    r.Refreshes24h
+                    r.Refreshes24h,
+                    r.PasswordEmail,
+                    r.HasPassword,
+                    r.PasswordLinkExpiresUtc
                 ))
                 .ToList(),
             total,

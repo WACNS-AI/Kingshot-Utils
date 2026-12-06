@@ -103,7 +103,7 @@ public sealed class RequestDeadlineMiddleware(RequestDelegate next, SafeSiteSett
             logger.LogInformation(
                 "{Method} {Path} passed its {Seconds}s {Kind} deadline after the response had started; connection aborted",
                 context.Request.Method,
-                context.Request.Path.Value,
+                SensitivePaths.Redact(context.Request.Path.Value),
                 seconds,
                 kind
             );
@@ -114,7 +114,7 @@ public sealed class RequestDeadlineMiddleware(RequestDelegate next, SafeSiteSett
         logger.LogWarning(
             "{Method} {Path} passed its {Seconds}s {Kind} deadline; answered 503",
             context.Request.Method,
-            context.Request.Path.Value,
+            SensitivePaths.Redact(context.Request.Path.Value),
             seconds,
             kind
         );
