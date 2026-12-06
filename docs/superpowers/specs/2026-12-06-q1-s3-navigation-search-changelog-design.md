@@ -37,7 +37,7 @@ The owner can write changelog entries in admin (in every enabled language), and 
 
 | # | Decision |
 |---|---|
-| D1 | Tab labels: Home, Intel, KvK, Alliance, Tools. The Home page title is "My Command"; the tab label stays "Home" so it fits a 5-slot bar. Arabic: الرئيسية، استخبارات، حرب المملكة (KvK stays "KvK" in a `bdi`), التحالف، الأدوات. |
+| D1 | Tab labels: Home, Intel, KvK, Alliance, Tools. The Home page title is "My Command"; the tab label stays "Home" so it fits a 5-slot bar. Arabic: الرئيسية، استخبارات، KvK، التحالف، الأدوات. The KvK **tab** uses a new short key `Nav.Tab.Kvk` = "KvK" in every language, wrapped in `bdi dir=ltr`, so it fits the 5-slot bar; page titles and the desktop popover heading keep the existing `Nav.Kvk` ("حرب الممالك" in Arabic). |
 | D2 | No hub pages. A tab link goes to its first visible page. On phones the sibling pages are reached through a **sub-nav strip** (horizontal chips under the header), because the "More" sheet is gone. |
 | D3 | Account, Notifications (S6), Privacy, Appearance, What's new and Admin live in the avatar menu (signed in) and the footer (everyone). Signed-out phones get a Sign in button in the header and the footer links at the bottom. |
 | D4 | Old URLs: **301** when the target is fixed and permanent, **302** when the target depends on who is asking or the target page is not final. A setting can force all to 302 (section 8). |
@@ -74,12 +74,12 @@ Tests that assert the current menu: `Kingshot-Utils.Tests/Features/SiteNavigatio
 | 2 | `/search` full page | `Features/Search/Controllers/SearchController.cs` (`Index`), `Features/Search/Views/Search/Index.cshtml` |
 | 3 | Spotlight dialog and `/search/suggest` | `Views/Shared/K/_LayoutHookSpotlight.cshtml`, `wwwroot/js/k/spotlight.js`, `wwwroot/css/v2/app/51-spotlight.css`, `SearchController.Suggest`, `Features/Search/Views/Search/_Suggest.cshtml`, `Features/Search/SiteSearch.cs` |
 | 4 | Scout hub tabs (`/scout`, and `/players`, `/alliances` index pages that reuse it) | `Features/Scout/Controllers/ScoutController.cs`, `Features/Scout/ScoutHubBuilder.cs`, `ScoutViewModels.cs`, `Features/Scout/Views/Scout/Index.cshtml`, `_KingdomGo.cshtml` |
-| 5 | `/players/search`, `/players/lookup`, `/players/suggest` | `Features/Players/Controllers/PlayersController.cs`; views `_LookupForm`, `_SearchSuggest`, search results view |
+| 5 | `/players/search`, `/players/lookup`, `/players/suggest` | `Features/Players/Controllers/PlayersController.cs`; views `Players/_LookupForm`, `Players/Search`, and the shared `Views/Shared/_SearchSuggest.cshtml` (also used by alliances) |
 | 6 | `/alliances/search`, `/alliances/suggest` | `Features/Alliances/Controllers/AlliancesController.cs`; views `_SearchForm` |
 | 7 | `/alliances/lookup` (exact kingdom plus tag) | `AlliancesController.Lookup`, `Alliances/Views/Alliances/_LookupForm.cshtml` |
 | 8 | `/kingdoms/go` | `Features/Kingdoms/Controllers/KingdomsController.cs` (`Go`), `Kingdoms/Views/Kingdoms/Index.cshtml` (form at about line 31), `Scout/_KingdomGo.cshtml` |
 
-Two more of the same kind that the plan does not count, folded in here: `/events/go` (`EventsController.Go`, `Events/Views/Events/_KingdomGo.cshtml`, `Hub.cshtml`) and `/kvk/go` (`KvkController.Go`, `Kvk/Views/Kvk/_KvkGo`, used on `Kvk/Index.cshtml`). Shared pieces: `Search/SearchIndex.cs`, `Search/SearchSuggest.cs` (`SearchSuggestVm`), `Search/SearchBackfill.cs`, `Search/SearchRebuildJob.cs`.
+Two more of the same kind that the plan does not count, folded in here: `/events/go` (`EventsController.Go`, `Events/Views/Events/_KingdomGo.cshtml`, `Hub.cshtml`) and `/kvk/go` (`KvkController.Go`, `Kvk/Views/Kvk/_KvkGo`, used on `Kvk/Index.cshtml`). Shared pieces (root folder `Kingshot-Utils/Search/`, not under `Features/`): `SearchIndex.cs`, `SearchSuggest.cs` (`SearchSuggestVm`), `SearchBackfill.cs`, `SearchRebuildJob.cs`. Pages that are not search but draw search pieces: `Players/Profile.cshtml` and `Alliances/Details.cshtml` (`_LookupForm`), and the three detail pages that draw `Scout/_HistoryFold.cshtml` (see 4.5).
 
 **What is wrong:**
 - Two different engines: `SiteSearch` (spotlight, full page) and `SearchIndex` called directly by two controllers. Different limits and different gate checks.
@@ -159,7 +159,9 @@ Each row is a menu item: key, label (English), path, gate key (feature key whose
 
 ### 4.4 Old route table
 
-All redirects apply to GET and HEAD only. Query strings are mapped as stated; unknown keys are kept (so `utm_*` survive). Status "auto" means: 301 normally, 302 if the setting `nav.legacy_redirect_mode` is `temporary`.
+All redirects apply to GET and HEAD only. Each rule matches the **exact path** shown (case-insensitive, one optional trailing slash), never a prefix: `/watchlist` does not catch `POST /watchlist/add` or `/watchlist/remove` (those stay until S4-h removes them), and `/events/{kid}` matches only an all-digit segment, so `/events/go` has its own rule. Query strings are mapped as stated; unknown keys are kept (so `utm_*` survive). Status "auto" means: 301 normally, 302 if the setting `nav.legacy_redirect_mode` is `temporary`.
+
+The table was checked against every attribute route in `Features/**/Controllers` and the conventional route `{controller=Home}/{action=Index}/{id?}` in `Program.cs` on 2026-12-06. Public GET routes that are neither redirected nor in the kept list below are infrastructure and are untouched: `/signin`, `/signin/callback`, `/account/claim`, `/claims/run/{id}`, `/gift-codes/me`, `/kingdoms/{kid}/boards/{slug}`, `/refresh/status`, `/status/{code}`, `/img/{hash}`, `/site.webmanifest`, `/privacy/delete-data`, `/privacy/remove-player`, `/healthz`, and the conventional `/Home/Index`, `/Home/Error`. POST-only routes (`/language/set`, `/theme`, `/home/claim`, `/refresh`, `/advisor`, account and sign-up posts) are never redirected.
 
 | Old URL | New URL | Status | Live from |
 |---|---|---|---|
@@ -188,7 +190,7 @@ All redirects apply to GET and HEAD only. Query strings are mapped as stated; un
 
 **Rows not live yet.** The table lives in code as two lists: `Active` and `Pending`. A pending row is not served; the sibling PR that creates the target moves the row to `Active` in the same PR. A unit test fails if a pending row's target route now exists (so nobody forgets). Until then the old page keeps working and the menu item points at the old path (the "Until S7 ships" cells above).
 
-**Mechanism:** `LegacyRedirectMiddleware` in `Features/Shell/`, registered after static files and forwarded-headers, **before** the sign-in wall and endpoint routing. So an old link shared with a signed-out visitor goes to the new URL first, then through the wall with the right `returnUrl`. Rules are pure functions `(path, query) -> target or null` (unit-testable). Each hit writes one line to the existing site request log with route `legacy:<old pattern>`, so the owner can see in Admin Traffic which old URLs are still used before deleting a rule. Targets are built from constants and validated tokens (kingdom ints, tags escaped with `Uri.EscapeDataString`); no user-supplied host or path is ever used, so there is no open redirect.
+**Mechanism:** `LegacyRedirectMiddleware` in `Features/Shell/`, registered in `Program.cs` right after `SiteRequestLocalizationMiddleware` and **before** `app.UseRouting()` (static files are endpoints there, `MapStaticAssets`, so they are not in the way). The site's sign-in wall is the authorization fallback policy (`SiteAccessRequirement`), which runs at `UseAuthorization`, so an old link shared with a signed-out visitor goes to the new URL first, then through the wall with the right `returnUrl`. Rules are pure functions `(path, query) -> target or null` (unit-testable). Each hit is tagged for the existing request log: `RequestLog.RouteOf` (`Traffic/RequestLog.cs`) today reads the route only from the matched endpoint, and a request answered before routing has none, so S3-b adds one `HttpContext.Items` key `RequestLog.RouteOverride` that `RouteOf` reads first; the middleware sets it to `legacy:<old pattern>`. The owner sees in Admin Traffic which old URLs are still used before deleting a rule. Targets are built from constants and validated tokens (kingdom ints, tags escaped with `Uri.EscapeDataString`); no user-supplied host or path is ever used, so there is no open redirect.
 
 ### 4.5 Code changes in navigation
 
@@ -197,7 +199,8 @@ All redirects apply to GET and HEAD only. Query strings are mapped as stated; un
 - `ShellModel`: drops `More` and `Section`/`SectionInMenu`; adds `ActiveItem`, `NewDots` (set of item keys), `ChangelogDot` (bool).
 - `_Layout.cshtml`: remove the More sheet and `moreTab`; add the sub-nav strip; avatar popover holds the account links; footer links change; tab bar loops over all tabs.
 - `_NavIcon.cshtml`: add `intel`, `alliance`, `tools`; delete `scout`, `events`, `more`.
-- Delete: `Features/Scout/**`, `Events/Views/Events/Hub.cshtml` and `_KingdomGo.cshtml` (when S7 lands), `Kvk/_KvkGo`, the `Go`, `Lookup`, `Search`, `Suggest` actions and their views, `Scout.*`/`Nav.Scout`/`Nav.Events`/`Nav.More` resource keys. Delete `Fixtures` and tests that assert them (section 10).
+- **Move first, then delete.** `Features/Scout/` holds two pieces that live pages still use: `Views/Scout/_HistoryFold.cshtml` with `HistoryFoldVm.cs` (drawn by `Players/Views/Players/Profile.cshtml`, `Alliances/Views/Alliances/Details.cshtml` and `Kingdoms/Views/Kingdoms/Details.cshtml`) and `ScoutHubBuilder` (injected into `PlayersController`, `AlliancesController`, `KingdomsController`). S3-c2 moves `_HistoryFold` and `HistoryFoldVm` to `Features/History/` (views referenced by the new path) and removes the `ScoutHubBuilder` parameter from the three controllers once their index/search actions are gone. `_LookupForm` is still drawn on the player profile (not-found state) and on alliance details; both are replaced by a small `Intel/_SearchField` partial (one field posting to `/intel`) in the same PR.
+- Then delete: `Features/Scout/**`, `Events/Views/Events/Hub.cshtml` and `_KingdomGo.cshtml` (when S7 lands), `Kvk/_KvkGo` and `Features/KingdomGoFormVm.cs` (after the kingdom picker replaces both uses on `Kvk/Index.cshtml`), the `Go`, `Lookup`, `Search`, `Suggest` actions and their views (`Players/_LookupForm`, `Players/Search`, `Alliances/_LookupForm`, `_SearchForm`, `Search`, `Views/Shared/_SearchSuggest.cshtml`), `Scout.*`/`Nav.Scout`/`Nav.Events`/`Nav.More` resource keys. Delete `Fixtures` and tests that assert them (section 11). A build-time check (the existing view-compilation in Release) catches any partial left pointing at a deleted path.
 - `PlansController`: when `nav.plans_page_enabled` is false, 302 to `/account`; the footer link goes away either way. Admin plan assignment is untouched.
 - Home (until batch I): replace the three search panels with one `<form action="/intel" method="get">` search field and the existing War Room; keep everything else.
 
@@ -207,7 +210,8 @@ All redirects apply to GET and HEAD only. Query strings are mapped as stated; un
 |---|---|
 | `Nav.Home` | Home |
 | `Nav.Intel` | Intel |
-| `Nav.Kvk` | KvK |
+| `Nav.Kvk` | KvK (existing key; Arabic stays "حرب الممالك") |
+| `Nav.Tab.Kvk` | KvK (same in every language; tab bar only) |
 | `Nav.Alliance` | Alliance |
 | `Nav.Tools` | Tools |
 | `Nav.Search` | Search |
@@ -347,15 +351,15 @@ Migration numbers are the global Q1 numbers from `2026-12-06-q1-index.md` (head 
 ALTER TABLE search_players
     ADD COLUMN tc_level INT NULL AFTER power,
     ADD KEY ix_search_players_kid_power (kid, power),
-    ADD KEY ix_search_players_tag (kid, alliance_tag),
-    ADD KEY ix_search_players_power (power);
-ALTER TABLE search_alliances
-    ADD KEY ix_search_alliances_power (power);
+    ADD KEY ix_search_players_tag_power (alliance_tag, power),
+    DROP KEY ix_search_players_kid;
 ALTER TABLE kingdom_snapshots
     ADD KEY ix_kingdom_snapshots_day_power (day, power);
 ```
 
-`SearchIndex.AddPlayer` reads the player's town-center level (`PlayerDto.TownCenterLevel`) into `PlayerRow.Tc`. The upsert uses `tc_level = COALESCE(new.tc_level, search_players.tc_level)`, so board and roster rows (which carry no TC) never clear a known value. Existing rows fill as stored copies are re-indexed; after deploy the owner presses **Rebuild search** once (existing admin button, `SearchRebuildJob`) to backfill from stored copies. No API call is made. Until a row has a value, TC-filtered searches skip it and say so (section 5.6).
+Index choice: a filter-only search is always scoped by kingdom or alliance tag (5.4), so `(kid, power)` serves "kingdom, by power" and `(alliance_tag, power)` serves "tag, by power" (tag alone or tag plus kingdom). No bare `power` index: nothing unscoped sorts by power, and `search_players` is the most-written table (every stored copy upserts into it), so every extra index costs on each write. The existing `ix_search_players_kid (kid)` becomes redundant and is dropped in the same migration. `search_alliances` gets no new index (its primary key `(kid, tag)` already serves the kingdom filter; alliances are never filter-only).
+
+`SearchIndex.AddPlayer` reads the player's town-center level (`PlayerDto.TownCenterLevel`) into a new `PlayerRow.Tc`, and the `"alliance"` case of `SearchIndex.Collect` reads it for every roster member (`RosterMemberDto.TownCenterLevel`, filled by the `members_full` roster call), which is where most TC values come from. Board rows (`ranks`, `kingdom`) carry no TC. The upsert uses `tc_level = COALESCE(new.tc_level, search_players.tc_level)`, so a row without TC never clears a known value. Existing rows fill as stored copies are re-indexed; after deploy the owner presses **Rebuild search** once (existing admin button, `SearchRebuildJob`) to backfill from stored copies. No API call is made. Until a row has a value, TC-filtered searches skip it and say so (section 5.6).
 
 ### 6.2 `0072_user_recent_search.sql`
 
@@ -384,11 +388,14 @@ CREATE TABLE changelog_entries (
     kind VARCHAR(16) NOT NULL,               -- a value from setting changelog.kinds
     nav_item VARCHAR(40) NULL,               -- menu item key that gets a dot, or NULL
     link_href VARCHAR(200) NULL,             -- internal path starting with "/", validated
-    texts JSON NOT NULL,                     -- {"en":{"title":"..","body":".."},"ar":{...}}
+    titles JSON NOT NULL,                    -- {"en":"..","ar":".."}
+    bodies JSON NOT NULL,                    -- {"en":"..","ar":".."}
+    announced_utc DATETIME(6) NULL,          -- set once when ChangelogEntryPublished is raised
     created_by BIGINT NULL,
     created_utc DATETIME(6) NOT NULL,
     updated_utc DATETIME(6) NOT NULL,
     KEY ix_changelog_published (is_published, published_utc, id),
+    KEY ix_changelog_announce (is_published, announced_utc, published_utc),
     KEY ix_changelog_nav (nav_item, published_utc)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
@@ -401,9 +408,9 @@ CREATE TABLE user_nav_seen (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 ```
 
-`texts` follows the stored-text pattern already used for event type names and `LocalizedSiteNames`: a dictionary keyed by culture, picked with the existing `LocalizedText.Pick` fallback (current culture, then language, then default culture, then English). Any language in `EnabledCultures` can have text; the admin form shows one tab per enabled language. The migration seeds one published entry ("A new menu and one search", English and Arabic, `nav_item = intel.search`) so the dot can be seen on first deploy. No entry text is hardcoded in views.
+`titles` and `bodies` follow the stored-text pattern already used for event type names and `LocalizedSiteNames`: two flat dictionaries keyed by culture (two maps, not one nested map, so each is passed straight to the existing `LocalizedText.Pick(IReadOnlyDictionary<string,string>, CultureInfo)` in `Features/Events/EventType.cs`), picked with its fallback (current culture, then language, then default culture, then English). Any language in `EnabledCultures` can have text; the admin form shows one tab per enabled language. The migration seeds one published entry ("A new menu and one search", English and Arabic, `nav_item = intel.search`) so the dot can be seen on first deploy. No entry text is hardcoded in views.
 
-Signed-out visitors: cookie `kc_seen` (path `/`, `SameSite=Lax`, one year, not HttpOnly is not needed so HttpOnly **on**), value `key:epochMinutes;key:epochMinutes`, at most 20 keys and 600 bytes (oldest dropped). It stores nothing personal. It is listed on the privacy page by S8.
+Signed-out visitors: cookie `kc_seen` (path `/`, `SameSite=Lax`, `Secure`, one year, `HttpOnly`: only the server reads it), value `key:epochMinutes;key:epochMinutes`, at most 20 keys and 600 bytes (oldest dropped). It stores nothing personal. It is listed on the privacy page by S8.
 
 ---
 
@@ -446,7 +453,7 @@ Rules:
 
 An item key `K` has a dot for a visitor when there is at least one entry with `is_published`, `nav_item = K`, `published_utc <= now`, `published_utc >= now - changelog.dot_days` (default 14), and `published_utc > seen(K)`, where `seen(K)` is the visitor's `user_nav_seen` row (or cookie value). A tab shows a dot when any of its items does. The **What's new** link (avatar menu and footer) shows a dot when any published entry has `published_utc > seen("changelog")` within the same window.
 
-Clearing: when a full HTML GET returns 200 for a page whose active item is `K`, the shell upserts `seen(K) = now`. The dot is still drawn on **that** response (so the visitor sees it once more on arrival, then it is gone next time). Visiting `/changelog` sets `seen("changelog") = now`. Prefetches, HEAD requests and fragment fetches never clear. One cheap query per page: entries within the window, cached per request and for 60 seconds in memory (setting `changelog.cache_seconds`).
+Clearing: when a full HTML GET returns 200 for a page whose active item is `K` **and `K` currently has a dot**, the shell upserts `seen(K) = now` (or rewrites the cookie). A page without a dot writes nothing, so a normal page view costs no write. The dot is still drawn on **that** response (so the visitor sees it once more on arrival, then it is gone next time). Visiting `/changelog` sets `seen("changelog") = now`. Prefetches, HEAD requests and fragment fetches never clear. One cheap query per page: entries within the window, cached per request and for 60 seconds in memory (setting `changelog.cache_seconds`).
 
 ### 7.4 Domain events
 
@@ -455,7 +462,7 @@ Clearing: when a full HTML GET returns 200 for a page whose active item is `K`, 
 | `ChangelogEntryPublished(id, kind, navItem)` | `ChangelogService` when an entry becomes visible (on save with a past date, and by a minute-tick job for scheduled entries) | S6 `Notifier` may offer an optional "What's new" push (off by default); S3 itself handles it by clearing the dot cache |
 | `SiteSettingsChanged` (existing) | settings save | clears the nav and search settings snapshot |
 
-A small job `ChangelogPublishJob` (every minute, existing job host) finds entries with `is_published = 1` whose `published_utc` just passed and raises the event once (marker column not needed: it keeps `last_announced_id` in the job status table `job_status`).
+A small job `ChangelogPublishJob` (leader only, every minute, existing job host and a `job_status` row like the other jobs) finds entries with `is_published = 1 AND announced_utc IS NULL AND published_utc <= now`, and for each runs `UPDATE changelog_entries SET announced_utc = now WHERE id = @id AND announced_utc IS NULL`; only when that changes one row does it raise the event. This marker is race-free on two nodes and handles entries scheduled out of id order (`job_status` has fixed columns and no place for a high-water mark). Saving with a past date uses the same claim-then-raise step at once. Un-publishing and re-publishing an entry does not announce it again.
 
 ### 7.5 Changelog page `/changelog`
 
@@ -545,7 +552,11 @@ The per-IP limiter (`SuggestionPermitsPerMinute`, existing) keeps limiting `/int
 
 `RUN_TESTS` is `false` today. It is switched on only after all of this:
 
-1. **Dry-run switch.** `image.yml` gains a `workflow_dispatch` input `force_tests` (boolean). The test job condition becomes `(vars.RUN_TESTS != 'false' || inputs.force_tests)`. The `deploy` condition is unchanged (a run from a branch never deploys because of `github.ref == 'refs/heads/main'`). This lets the branch prove itself without flipping the repository variable.
+1. **Dry-run switch.** `image.yml` gains a `workflow_dispatch` input `force_tests` (boolean, default false). Three conditions change:
+   - `test`: `(vars.RUN_TESTS != 'false' || inputs.force_tests)` added to its `if`.
+   - `build`: today any manual run pushes the image, because the push flag is `github.event_name != 'pull_request'` (a branch run pushes `:sha-…` and `:unpublished`, a main run pushes `:latest`). The `docker/build-push-action` `push:` becomes `${{ github.event_name != 'pull_request' && !inputs.force_tests }}`, so a forced test run builds but never publishes an image.
+   - `deploy`: `&& !inputs.force_tests` is added, so a forced run started on `main` by mistake can never deploy.
+   For `push` and `pull_request` events `inputs.force_tests` is empty (false), so nothing else changes; the `changes` job already counts a manual run as code. This lets the branch prove itself without flipping the repository variable.
 2. **Fix the stale tests** of removed or moved pages (list below) so the main suite is green.
 3. **Main suite green, three forced runs in a row** on the PR branch (`dotnet test Kingshot-Utils.Tests -c Release`, two threads). Includes the `[NodeFact]` script tests (Node 22).
 4. **Journeys green, three times in a row**, phone and desktop, English and Arabic (`Kingshot-Utils.Journeys`).
@@ -635,7 +646,8 @@ The one place a call can happen is the live ID row, which opens `/players/{id}`.
 
 **CI**
 - The workflow still passes `actionlint` style checks and the docs-only skip logic is unchanged.
-- A manual run with `force_tests = true` runs the test job while `RUN_TESTS` is `false`.
+- A manual run with `force_tests = true` runs the test job while `RUN_TESTS` is `false`, pushes no image to the registry, and skips `deploy` even when started on `main`.
+- The legacy-redirect middleware's hits show in Admin Traffic with route `legacy:<pattern>` (not empty).
 
 ### Test plan
 
@@ -656,14 +668,15 @@ Migrations chain only inside search and changelog, so those stack; navigation do
 | # | PR | Size | Depends on | Contents |
 |---|---|---|---|---|
 | 1 | **S3-a: new navigation shell** | M | S1 `MeContext` merged (for `/alliance`) | `SiteNavigation` rewrite, layout, sub-nav strip, icons, avatar menu and footer, `/alliance` action, `/intel/compare` shell page (existing compare forms), `PlansController` switch, menu settings, resx EN and AR. The menu item for Search points at `/intel`, which in this PR is a thin page hosting the old search form (so nothing breaks) |
-| 2 | **S3-b: legacy redirects** | S | S3-a | `LegacyRedirects`, middleware, request-log route tag, active rows for scout, players, alliances, search, kvk/go, kingdoms/go; pending rows for events, watchlist, history/quiet; delete `Features/Scout/**` and the dead actions after search lands |
-| 3 | **S3-c: unified search** | L | S3-a, S3-b; S2 quota planner entry (can follow) | migrations 0071 (`search_filters`) and 0072 (`user_recent_search`), `UnifiedSearch`, `/intel`, `/intel/suggest`, `/intel/recent`, recents table, spotlight JS and CSS changes, kingdom picker, live row, Home's single field, delete the 8 old paths and their tests; one-time "Rebuild search" noted in the PR |
+| 2 | **S3-b: legacy redirects** | S | S3-a | `LegacyRedirects`, middleware, request-log route tag, active rows for scout, players, alliances, search, kvk/go, kingdoms/go; pending rows for events, watchlist, history/quiet. Deletes nothing: the middleware runs before routing, so the old actions are simply no longer reached; S3-c2 deletes them |
+| 3 | **S3-c: unified search** | L | S3-a, S3-b; S2 quota planner entry (can follow) | migrations 0071 (`search_filters`) and 0072 (`user_recent_search`), `UnifiedSearch`, `/intel`, `/intel/suggest`, `/intel/recent`, recents table, spotlight JS and CSS changes, kingdom picker, live row, Home's single field, TC from rosters in `SearchIndex`; one-time "Rebuild search" noted in the PR |
+| 3b | **S3-c2: retire the old search paths** | M | S3-c | move `_HistoryFold`/`HistoryFoldVm` to `Features/History/`, `Intel/_SearchField` replaces `_LookupForm` on profile and alliance details, drop `ScoutHubBuilder` from three controllers, delete the 8 old paths, `Features/Scout/**`, `_KvkGo`, `KingdomGoFormVm` and their tests, move the matching redirect rows to Active. Split from S3-c so the big feature PR and the big deletion PR are reviewed separately; either can be reverted alone |
 | 4 | **S3-d: changelog and dots** | M | S3-a | migration 0067 (`changelog_entries`, `user_nav_seen`), `ChangelogService`, `/changelog`, admin page, publish job, `NavDots`, cookie, seeded entry |
-| 5 | **S3-e: CI tests back on** | S | S3-c merged (so the stale tests are gone); runs last | `force_tests` input in `image.yml`, test fixes list, the PR-template checklist line "Lists players? The class carries `[ListsPlayers]` and takes `IPlayerPrivacy` (S1)", three green forced runs, then the variable flip (done by the owner or on the owner's word) |
+| 5 | **S3-e: CI tests back on** | S | S3-c2 merged (so the stale tests are gone); runs last | `force_tests` input in `image.yml`, test fixes list, the PR-template checklist line "Lists players? The class carries `[ListsPlayers]` and takes `IPlayerPrivacy` (S1)", three green forced runs, then the variable flip (done by the owner or on the owner's word) |
 
 Sibling PRs move pending redirect rows to Active: S7-a (events), S4-h (watchlist), S4-e (quiet), and add menu rows: S5-c (`kvk.opponent`, `kvk.prep`), S7-g (`alliance.officers`), S7-f (My sign-ups in the avatar menu), S6-2 (Notifications link in the avatar menu). Global IDs, order and migration numbers: `2026-12-06-q1-index.md`.
 
-Merge order: S3-a, S3-b, S3-c and S3-d (d can go in parallel with c), then S3-e. The owner merges; merging deploys.
+Merge order: S3-a, S3-b, S3-c, S3-c2 and S3-d (d can go in parallel with c and c2), then S3-e. The owner merges; merging deploys.
 
 ---
 

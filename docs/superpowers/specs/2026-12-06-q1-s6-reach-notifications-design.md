@@ -42,15 +42,15 @@ Non-goals (Q1): email delivery (G6, Q2), our own Discord and Telegram bots (G4/G
 | Handlers | `QueueOnGiftCodePublished` (`Features/GiftCodes/Redeem/GiftCodeRedeemJobs.cs`) queues auto-redeem. `SettingsSnapshot` handles `SiteSettingsChanged`. | `EventScheduled`, `EventStartingSoon`, `LineupPublished`, `BearHuntResultsSaved`, `RemovalRequested` have **no handler**. `EventStartingSoon` is raised once a minute by `EventScheduleJob` and goes nowhere. |
 | Raise points | `GiftCodeStore` (3 places), `EventStore.CreateAsync`, `EventScheduleJob.TickAsync`, `LineupService.SetPublishedAsync` (raises every time the lineup is published, even a re-publish), `BearHuntStore` (every write that changes results), `PlayerRemovals`. | `EventScheduled` has no "created by repeat rule" flag, so a handler cannot skip the daily auto-created ones. Re-publish and repeated hunt edits would spam without dedup. |
 | Auto-redeem outcome | `gift_code_redemptions.status` (`queued, success, already, invalid_id, rejected, failed, manual`) written by `GiftRedeemService.SetRowAsync`. | No event when a row reaches a final status, so no receipt. |
-| Claims | `GovernorClaims.ApproveAsync` and `RejectAsync` | No event; the user must come back to the page to learn the result. |
-| Web app manifest | `BrandController` serves `/site.webmanifest` from code (name from site settings, 192 and 512 icons, `purpose "any maskable"` on both, theme colour). Layout links it (`Views/Shared/_Layout.cshtml` line 37). | No service worker, no offline page, no maskable-safe icon, no shortcuts, no `id`, `lang`, `dir`. The browser does not offer install. |
+| Claims | `GovernorClaimStore.ApproveAsync` and `RejectAsync` (`Features/Accounts/GovernorClaims.cs`) | No event; the user must come back to the page to learn the result. |
+| Web app manifest | `BrandController` (`Features/SitePages/Controllers/BrandController.cs`, `[AllowAnonymous]`, `ResponseCache` 1 h) serves `/site.webmanifest` from code (name from site settings, 192 and 512 icons, `purpose "any maskable"` on both, theme colour). Layout links it (`Views/Shared/_Layout.cshtml` line 37). | No service worker, no offline page, no maskable-safe icon, no shortcuts, no `id`, `lang`, `dir`. The browser does not offer install. |
 | Static files | `wwwroot/img/k/icon-192.png`, `icon-512.png`, `apple-touch-icon.png`, `favicon.svg`, `mark.svg`. `Program.cs` uses `MapStaticAssets()`; `VersionedAssetCaching` marks `?v=` files immutable. | A service worker file must NOT be immutable and must be served from the root. |
 | CSP | `Security/SecurityHeaders.cs`: `script-src 'self'`, `connect-src 'self'`, no inline scripts. | Fine for a same-origin service worker. No change except none. The page has no inline script, so registration lives in a module file. |
 | Discord | Only an OAuth sign-in provider (`Features/Accounts/ProviderOptionsSetup.cs`). | No webhook code. |
-| Secrets | `Secrets/SecretProtector.cs` with `SecretPurposes` (`MightPulseKey`, `OAuthClientSecret`, `RecaptchaSecret`, `GiftRedeemProxies`). | Right tool for VAPID private key and webhook URLs; needs new purposes. |
+| Secrets | `Secrets/SecretProtector.cs` with `SecretPurposes` (`MightPulseKey`, `OAuthClientSecret`, `RecaptchaSecret`, `GiftRedeemProxies`). | Right tool for VAPID private key and webhook URLs; needs four new purposes, one per kind of secret so a leak of one key purpose cannot open another: `PushVapidPrivate` (`secret.push-vapid`), `PushEndpoint` (`secret.push-endpoint`, endpoint and keys), `NotifyTargetSecret` (`secret.notify-target`, webhook URLs and later bot channel credentials), `CalendarFeedToken` (`secret.calendar-token`). |
 | Calendar | None (`grep` finds no `.ics`). | |
 | Copy button | `Views/Shared/K/_CopyButton.cshtml` copies one value (`data-copy`) for a governor ID or coordinates. | No formatted multi-line share for chat apps. |
-| Request log | `Traffic/RequestLog.cs` stores the raw request path. | A calendar feed token in the path would be logged. Must be redacted. |
+| Logs that see URLs | `Traffic/RequestLog.cs` stores the raw request path; `Diagnostics/ErrorLog.cs` stores the path of a failed request; `Diagnostics/RequestDeadline.cs` logs `Request.Path` in its warnings; `Diagnostics/DbLoggerProvider.cs` stores every log line at Information and above in `app_log` after `Redact.Text`; `IHttpClientFactory` logs "Start processing HTTP request {method} {uri}" at Information (appsettings `Default: Information`; .NET hides the query, not the path); `Diagnostics/Telemetry.cs` adds `AddHttpClientInstrumentation()` and `AddAspNetCoreInstrumentation()` (span attributes `url.full`, `url.path`). `Diagnostics/Redact.cs` hides query-string and credential forms only. | A calendar token in an incoming path, and a Discord webhook token or push endpoint in an outgoing URL, would all be stored in clear. Section 6.14 fixes all of these. |
 | Time zone | S1 adds `user_locale.time_zone_id`. | Quiet hours need it; nothing uses it yet. |
 
 ---
@@ -103,7 +103,7 @@ This is the complete list of event types in code today, plus the new ones this s
 | `KvkDayEnded` (S2) | S2 | `NotifyOnKvkDayEnded` | `kvk.day.ended` | Users whose `MeContext.Kingdom.Kid` equals the event kingdom; targets with that kingdom. | "KvK day {day} ended: {won/lost}, {home} to {opponent}." |
 | `KvkRanksCaptured` (S5) | S5 | `NotifyOnKvkRanksCaptured` (only when `Final`) | `kvk.ranks.final` | Same as above. Off by default for push; on for in-app. | "Final standings for day {day} are in." |
 | `TargetAlertRaised(UserId, TargetId, EventId, AlertKind, EntityKind, Key)` (S4, raised by `TargetAlertMatcher`; ids and keys only, no text) | no (S4-h) | `NotifyOnTargetAlertRaised` | `target.alert` | The one user. The handler reads the change with S4's `IChangeFeed.ByIdAsync(EventId)` (one row); null (deleted or opted out) means no message. Push is skipped past S4's `targets.alerts_per_user_per_day`. | The change sentence from S4 §4.3 with the target's name, e.g. "{name}: power fell 12% (-190M)". Batched into "3 of your targets changed". |
-| `ClaimDecided(ClaimId, UserId, GovernorId, Approved, OccurredUtc)` (new, raised in `GovernorClaims.ApproveAsync` and `RejectAsync`) | no | `NotifyOnClaimDecided` | `claim.decided` | The claimant. | "Your claim was approved." / "Your claim was not approved: {note}." The note is the owner's own text; shown only in the inbox, never in push (push says "Your claim has an answer"). |
+| `ClaimDecided(ClaimId, UserId, GovernorId, Approved, OccurredUtc)` (new, raised in `GovernorClaimStore.ApproveAsync` and `RejectAsync`) | no | `NotifyOnClaimDecided` | `claim.decided` | The claimant. | "Your claim was approved." / "Your claim was not approved: {note}." The note is the owner's own text; shown only in the inbox, never in push (push says "Your claim has an answer"). |
 | `GovernorVerified` (S1) | S1 | `NotifyOnGovernorVerified` | `account.verified` | The user. In-app only by default. | "Your player is verified." |
 | `GovernorLinked` (S1) | S1 | `NotifyOnGovernorLinked` | `account.welcome` | The user, once (dedupe `welcome:{userId}`), only if they have no push device. In-app. | "You can now get alerts. Turn them on." |
 | `SignupPromoted(EventId, Code, TypeSlug, GovernorId, UserId?, StartsUtc, OccurredUtc)` (S7, raised by `SignupService.PromoteAsync` after commit) | no (S7-e) | `NotifyOnSignupPromoted` | `signup.promoted` | `UserId` when the row is bound to an account, else the account linked to `GovernorId`; none means no message (the page shows it). | "A place opened. You are in {event}." |
@@ -140,7 +140,8 @@ Routes (controller `NotificationsController`, folder `Features/Notifications/`):
 | `GET /notifications/settings` | Settings tab. |
 | `POST /notifications/settings` | Save toggles, quiet hours, scope, lock-screen privacy. |
 | `GET /notifications/push/config` | JSON: `{enabled, publicKey}` for the page script. |
-| `POST /notifications/push/subscribe`, `POST /notifications/push/unsubscribe`, `POST /notifications/push/test` | Device management. |
+| `POST /notifications/push/subscribe`, `POST /notifications/push/unsubscribe`, `POST /notifications/push/test` | Device management (antiforgery header, 6.8). |
+| `POST /notifications/push/renew` | Service-worker renewal, authorised by the old endpoint (6.8). |
 | `GET /notifications/alliance` | Alliance channels (officers). |
 | `POST /notifications/alliance/targets`, `.../{id}/edit`, `.../{id}/test`, `.../{id}/delete` | Webhook management. |
 | `POST /notifications/calendar/{regenerate,revoke,options}` | Feed token. |
@@ -194,10 +195,10 @@ Saving: a normal form post with a "Saved" notice. Errors from validation show ne
 Page `/notifications/alliance` for the officer's own alliance (`IMeAccessor.IsOfficerOf(me, me.Alliance.Aid)`), or the owner (who can pick any alliance in admin, 8.2).
 
 - List of targets: name, kind ("Discord webhook"), language(s), alerts it receives (chips), last success ("worked 2 h ago" or "failed 3 h ago: webhook not found"), buttons "Send test", "Edit", "Delete".
-- **Add webhook** form: Name (free text, 40 chars), Webhook URL, Language (one, or "English and Arabic"), Alerts (checkboxes of types that allow alliance targets), Event types filter (optional multi-select; empty means all), Mention role id (optional, off by default), Failover group (optional text, see 6.5).
+- **Add webhook** form: Name (free text, 40 chars), Webhook URL, Language (one, or "English and Arabic"), Alerts (checkboxes of types that allow alliance targets), Event types filter (optional multi-select; empty means all), Mention role id (optional, off by default). There is no failover field: pairing with a later bot in the same Discord channel is automatic (6.5).
 - Help text: "In Discord: Server settings, Integrations, Webhooks, New webhook. Copy the URL and paste it here. Anyone with this URL can post to your channel, so we store it encrypted and never show it again."
-- After save the URL is shown masked (`discord.com/api/webhooks/1234…/••••`). The save does a read-only `GET` on the webhook (no post) to check it exists; if it fails the form shows "Discord did not accept this webhook. Check that it is complete and not deleted." and nothing is saved.
-- Only hosts on `notify.discord.allowed_hosts` are accepted; the URL must be `https`, path `/api/webhooks/{numeric id}/{token}`.
+- After save the URL is shown masked (`discord.com/api/webhooks/1234…/••••`). The save does a read-only `GET` on the webhook (no post) to check it exists; if it fails the form shows "Discord did not accept this webhook. Check that it is complete and not deleted." and nothing is saved. The `GET` answer names the Discord server and channel (`guild_id`, `channel_id`, `name`); they are stored in plain columns (not secret) and the list shows "Posts to #{channel name}".
+- Only hosts on `notify.discord.allowed_hosts` are accepted; the URL must be `https`, no port, no user info, path `/api/webhooks/{numeric id}/{token}` or `/api/v{n}/webhooks/{numeric id}/{token}`, no query. The stored form is normalised to `https://discord.com/api/webhooks/{id}/{token}`.
 - No access: gate notice "Only verified R4 and R5 members of your alliance can set this up." Signed-in but not linked: "Link and verify your player first." (S1 gates).
 - Empty: "No channels yet. Add a Discord webhook to post codes, reminders and lineups for your alliance."
 
@@ -268,6 +269,7 @@ CREATE TABLE notification_delivery (
     args JSON NULL,                                -- per-recipient arguments (slot, status, rank)
     subject_governor_id VARCHAR(20) NULL,
     status ENUM('queued','deferred','sent','failed','skipped') NOT NULL,
+    priority TINYINT NOT NULL DEFAULT 5,          -- copied from notify.type.<key>.priority at fan-out
     skip_reason VARCHAR(30) NULL,                  -- quiet, cap, expired, no_device, opted_out, off, permanent
     deliver_after_utc DATETIME(6) NOT NULL,        -- batch window and quiet-hours end
     attempts INT NOT NULL DEFAULT 0,
@@ -275,16 +277,18 @@ CREATE TABLE notification_delivery (
     sent_utc DATETIME(6) NULL,
     read_utc DATETIME(6) NULL,                     -- inapp only
     created_utc DATETIME(6) NOT NULL,
-    KEY ix_delivery_due (status, deliver_after_utc),
+    KEY ix_delivery_due (status, deliver_after_utc, priority),
+    KEY ix_delivery_cap (user_id, channel, sent_utc),
     KEY ix_delivery_inbox (user_id, channel, id),
     KEY ix_delivery_message (message_id),
     KEY ix_delivery_target (target_id, created_utc),
     KEY ix_delivery_subject (subject_governor_id),
     CONSTRAINT fk_delivery_message FOREIGN KEY (message_id) REFERENCES notification_message (id) ON DELETE CASCADE
 );
--- One delivery per message, channel and recipient: the unique key is the dedup guard for fan-out retries.
+-- One delivery per message, channel, recipient and subject player: the unique key is the dedup guard for fan-out retries.
+-- The subject is part of the key so one account holding two governors gets one receipt (or lineup slot) per governor.
 ALTER TABLE notification_delivery
-    ADD COLUMN recipient_key VARCHAR(40) AS (COALESCE(CONCAT('u', user_id), CONCAT('t', target_id))) STORED,
+    ADD COLUMN recipient_key VARCHAR(64) AS (COALESCE(CONCAT('u', user_id, ':', COALESCE(subject_governor_id, '')), CONCAT('t', target_id))) STORED,
     ADD UNIQUE KEY ux_delivery_once (message_id, channel, recipient_key);
 
 CREATE TABLE notification_pref (            -- sparse: only what the user changed
@@ -338,15 +342,17 @@ A subscription whose endpoint answers 404 or 410 is deleted at once (the browser
 ```sql
 CREATE TABLE notify_target (
     id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    kind VARCHAR(24) NOT NULL,                 -- discord_webhook now; discord_bot, telegram_chat later
-    scope ENUM('alliance','site') NOT NULL,    -- 'site' = owner-run channel for the whole site
+    kind VARCHAR(24) NOT NULL,                 -- discord_webhook now; discord_bot, telegram_bot later
+    scope VARCHAR(16) NOT NULL,                -- alliance | kingdom | site (checked in code; Q1 UI creates alliance and site)
+    external_space_id VARCHAR(32) NULL,        -- Discord guild id / Telegram chat id (not secret)
+    external_channel_id VARCHAR(32) NULL,      -- Discord channel id / Telegram topic id (not secret)
+    external_name VARCHAR(100) NULL,           -- channel name shown in the UI
     aid BIGINT NULL, kid INT NULL, tag VARCHAR(20) COLLATE utf8mb4_bin NULL,   -- snapshot, refreshed when an officer opens the page
     name VARCHAR(40) NOT NULL,
     secret_protected TEXT NOT NULL,            -- webhook URL (or bot channel id + token reference later)
     secret_hint VARCHAR(60) NOT NULL,          -- masked text shown in the UI
     cultures VARCHAR(20) NOT NULL,             -- "en" or "en,ar" (at most 2)
     mention_role_id VARCHAR(24) NULL,
-    failover_group VARCHAR(20) NULL,
     event_type_ids JSON NULL,                  -- null or [] = all event types
     enabled BOOLEAN NOT NULL DEFAULT TRUE,
     created_by_user_id BIGINT NULL,
@@ -355,7 +361,8 @@ CREATE TABLE notify_target (
     last_error VARCHAR(200) NULL,
     last_error_utc DATETIME(6) NULL,
     fail_count INT NOT NULL DEFAULT 0,
-    KEY ix_notify_target_aid (aid), KEY ix_notify_target_kid (kid)
+    KEY ix_notify_target_aid (aid), KEY ix_notify_target_kid (kid),
+    KEY ix_notify_target_channel (external_channel_id, kind)
 );
 CREATE TABLE notify_target_type (
     target_id BIGINT NOT NULL, type_key VARCHAR(40) NOT NULL,
@@ -364,7 +371,7 @@ CREATE TABLE notify_target_type (
 );
 ```
 
-`kind` is a free string checked against registered `INotificationChannel` keys, so adding Telegram or the Discord bot adds no migration. A bot-kind row would store the Discord channel id in `secret_protected` payload JSON and may carry `via_webhook_target_id` inside that JSON when the bot posts through an existing webhook.
+`kind` and `scope` are free strings checked against registered `INotificationChannel` keys and the scope list, so adding Telegram, the Discord bot or kingdom-wide servers adds no migration. **Bot-ready by design:** a Q3 bot target is a row with `kind = discord_bot`, the same `external_space_id`/`external_channel_id` columns (filled from the bot's own install or slash command, `created_by_user_id` may be null) and `secret_protected` holding only what is secret for that kind (nothing for our own bot, whose token is a site secret; the bot token for a Telegram chat link). Because a webhook target already records its `channel_id` (from the save-time `GET`), the bot can find every existing webhook in a channel it joins with one indexed lookup, and pairing is automatic (6.5). Each kind has its own admin switch (`notify.channel.<kind>.enabled`), and each target its own `enabled`, so bots and webhooks are toggled separately and can work together.
 
 ### 5.4 `0087_calendar_feed.sql` (S6-7)
 
@@ -466,7 +473,10 @@ public interface INotifier
 {
     /// <summary>Writes one message row and returns. Idempotent on (TypeKey, DedupeKey) inside the type's dedupe window.</summary>
     Task<NotifyResult> PublishAsync(NotificationIntent intent, CancellationToken ct = default);
-    Task CancelAsync(Func<NotificationIntent, bool> match, CancellationToken ct = default); // used by opt-out and cancelled events
+    // Cancels run as single SQL deletes of queued/deferred rows (no predicate delegates, which would load every pending row):
+    Task<int> CancelBySubjectAsync(string governorId, CancellationToken ct = default);                  // PlayerOptedOut
+    Task<int> CancelForUserAsync(long userId, string typeKey, string? governorId, CancellationToken ct = default); // GovernorUnlinked
+    Task<int> CancelByDedupeAsync(string typeKey, string dedupeKey, CancellationToken ct = default);   // cancelled events
     /// <summary>Get-or-creates the message for (TypeKey, DedupeKey) with scope User and inserts that user's deliveries with
     /// per-recipient args, skipping fan-out. Used by receipts and other one-user types fired in bulk.</summary>
     Task<NotifyResult> PublishToUserAsync(NotificationIntent intent, long userId,
@@ -530,7 +540,7 @@ Defaults per type and channel, TTL, batch seconds, dedupe minutes, quiet-hours b
 
 Each handler is `IDomainEventHandler<T>` registered scoped, builds one `NotificationIntent`, and calls `INotifier.PublishAsync`. No handler reads many rows. Handlers that need per-recipient data (lineup slots, bear entries) put the *source id* in `ScopeRef` and the fan-out step reads the rows.
 
-Dedupe keys: `code:{CodeId}`; `code-exp:{CodeId}:{leadHours}`; `claim:{ClaimId}`; `evt-new:{EventId}`; `starting:{EventId or ItemKey}:{LeadMinutes}`; `resched:{EventId}:{NewStartsUtc:unix}`; `lineup:{EventId}` (30-minute window, so a re-publish after edits within 30 minutes is silent and a later one goes out as the same type); `bear:{HuntId}` (window `notify.dedupe.bear_results_minutes`); `kvk-day:{Kid}:{Season}:{Day}`; `welcome:{UserId}`; `redeem:{CodeId}:{GovernorId}` (message per code, delivery per user, section 6.3); `alert:{TargetId}:{EventId}`; `promoted:{EventId}:{GovernorId}`; `waitlisted:{EventId}:{GovernorId}`.
+Dedupe keys: `code:{CodeId}`; `code-exp:{CodeId}:{leadHours}`; `claim:{ClaimId}`; `evt-new:{EventId}`; `starting:{EventId or ItemKey}:{LeadMinutes}`; `resched:{EventId}:{NewStartsUtc:unix}`; `lineup:{EventId}` (30-minute window, so a re-publish after edits within 30 minutes is silent and a later one goes out as the same type); `bear:{HuntId}` (window `notify.dedupe.bear_results_minutes`); `kvk-day:{Kid}:{Season}:{Day}`; `welcome:{UserId}`; `redeem:{CodeId}` (one message per code; one delivery per user and governor, because `recipient_key` includes the subject governor; section 6.3); `alert:{TargetId}:{EventId}`; `promoted:{EventId}:{GovernorId}`; `waitlisted:{EventId}:{GovernorId}`.
 
 `NotifyOnGiftCodePublished` runs after `QueueOnGiftCodePublished`; order does not matter (they are independent), and a failure in one is logged and the other still runs (existing publisher behaviour).
 
@@ -539,11 +549,14 @@ Dedupe keys: `code:{CodeId}`; `code-exp:{CodeId}:{leadHours}`; `claim:{ClaimId}`
 Leader only (`IJobLeadership`), every `notify.fanout.tick_seconds` (default 5), takes up to `notify.fanout.batch` messages (default 20) in state `pending`.
 
 1. **Resolve recipients** by scope:
-   - `Users`: select user ids who pass the type's `FeatureKey` gate (`IAccessService.GateForAsync(key, me)`, evaluated from a cached per-user `MeContext` snapshot, not a request), who are not banned, and for whom the effective preference for each available channel is on. Query in pages of `notify.fanout.page_size` (default 500) by user id, so memory stays flat.
+   - `Users`: select user ids who pass the type's `FeatureKey` gate, who are not banned, and for whom the effective preference for each available channel is on. Query in pages of `notify.fanout.page_size` (default 500) by user id, so memory stays flat. The gate is applied by audience kind, not user by user: `everyone`/`signed-in` need no check; `plan:<key>` is a join to `user_plans`; `owner` is a join to `user_roles`; only `verified`/`officer` audiences fall back to `IAccessService.GateForAsync(key, me)` per user from the cached `MeContext` snapshot. `off` skips the message.
+   - **Who gets which row.** An **in-app** row is created only for users seen within `notify.fanout.inapp_active_days` (default 45, from `users.last_seen_utc`); an account that has not opened the site for longer finds nothing it missed, which is fine for codes and news that expire anyway. Personal types (`User` scope: receipts, lineups, claims, reminders) ignore this filter. A **push** row is created only for users with at least one `push_subscription` (a join, not a later `skipped(no_device)`). This keeps a new code at roughly "active users + devices" rows instead of one row per account ever made.
    - Type-specific narrowing: `schedule.*` by scope (6.4); `lineup.published` from `event_lineup_slots` and `event_signups` joined to `governor_links`; `bear.results` from `bear_hunt_entries` joined to `governor_links`; `kvk.*` by `MeContext.Kingdom.Kid`; `gift.code.new` drops users with an active auto-redeem registration (`gift_code_players` joined to `governor_links`, not paused) when `notify.giftcode.suppress_when_auto_claim` is on.
    - `User`: the one user. `Owner`: users with `Roles.Owner`.
    - `Targets`: see 6.5.
 2. **Opt-out**: remove any recipient whose `subject_governor_id` is opted out (`IPlayerPrivacy.IsOptedOutAsync`, surface `Notification`).
+
+**Missed events (reconcile).** Domain events are in-process (`InProcessDomainEventPublisher`): a restart between the database commit and the handler loses the event. For the one alert people rely on most, the fan-out job also runs a cheap sweep once a minute: active gift codes (`gift_codes.status = 'active'`) with `published_utc` in the last `notify.giftcode.reconcile_minutes` (default 60) that have no `notification_message` with `(gift.code.new, code:{id})` get one published now (the unique key makes a race with the real handler harmless). Other types are not swept: a missed lineup or reminder is visible on its page.
 3. **Effective preference** = user's `notification_pref` row, else the type's admin default for that channel. `UserSelectable=false` types ignore user rows.
 4. **Insert delivery rows** (`INSERT IGNORE` on `ux_delivery_once`) with `status='queued'` and `deliver_after_utc = now + batch seconds`. The in-app row is always created when the type's in-app default or user pref is on.
 5. Mark the message `fanned`.
@@ -582,7 +595,7 @@ Target resolution for a message with `Targets` scope:
 
 1. Load enabled `notify_target` rows that have the type in `notify_target_type`, whose channel kind is available (admin switch), and whose filters match: kingdom/alliance per 6.4, `event_type_ids` contains the event's type id (or is empty).
 2. Opt-out: a message with a player subject never goes to targets.
-3. Group by `(aid or kid, failover_group)`. Targets with no group are all used. In a group, targets are ordered by id; the first is tried; if its delivery ends `failed` with `Permanent` or after the last retry, the next in the group gets a fresh delivery (`skip_reason` on the failed one explains). This is how a Q3 Discord bot and a plain webhook for the same channel work together: same group means "bot first, webhook as fallback", different or no group means "both post".
+3. **Same channel, one post.** Targets that share `external_channel_id` (the same Discord channel) form a group; targets without a channel id are their own group. In a group, targets are ordered by `notify.target.kind_order` (default `discord_bot,discord_webhook`, then id); the first enabled one is tried; if its delivery ends `failed` with `Permanent` or after the last retry, the next in the group gets a fresh delivery (`skip_reason` on the failed one explains). So in Q3 a bot and an existing webhook in the same channel never double-post: the bot posts, the webhook is the automatic fallback. Targets in different channels all post. The owner can turn grouping off (`notify.target.group_by_channel`, default on) to make every target post.
 4. One delivery per target. Rate: at most `notify.target.max_per_minute` (default 20) posts per target; a gift-code wave is coalesced (batch seconds) before that applies.
 
 ### 6.6 Delivery (`NotificationDeliveryJob`)
@@ -613,12 +626,14 @@ In-app rows need no send step: they are `sent` the moment they are due (`sent_ut
 
 ### 6.8 Web push (G2)
 
-- **Library**: a maintained Web Push implementation (the `WebPush` NuGet package) behind `IWebPushSender`, so tests use a fake and the library can be swapped. PR 3 starts with a spike to confirm it runs on .NET 10; if not, a small in-house RFC 8291 and RFC 8292 implementation using `System.Security.Cryptography` replaces it behind the same interface.
+- **Implementation (decided): in-house, no third-party package**, behind `IWebPushSender` so tests use a fake. The `WebPush` NuGet package (web-push-csharp) was rejected: unmaintained since 2021 and it pulls `Portable.BouncyCastle` 1.9 (deprecated, flagged by NuGet audit for known CVEs) plus Newtonsoft. .NET 10 has every piece in the box: `ECDiffieHellman` (P-256) for the per-message key agreement, `HKDF` for RFC 8291 key derivation, `AesGcm` for the `aes128gcm` content coding (RFC 8188, one record), and `ECDsa.SignData` (default IEEE P1363 output, which is the JWS ES256 form) for VAPID (RFC 8292). About 200 lines in `Features/Notifications/Push/WebPushCrypto.cs`, unit-tested against the worked example in RFC 8291 Appendix A. Outgoing posts use a named `HttpClient` `push` (section 6.14).
+- **VAPID JWT**: header `{"typ":"JWT","alg":"ES256"}`, claims `aud` = the endpoint's origin (scheme and host), `exp` = now + 12 h (push services reject more than 24 h), `sub` = the subject setting. The signed token is cached per origin until 1 h before `exp`. Header `Authorization: vapid t={jwt}, k={public key}`.
 - **VAPID keys**: ECDSA P-256. Admin → Notifications → Web push has "Generate keys" (server side). The public key is stored as a setting; the private key is encrypted with `SecretPurposes.PushVapidPrivate` and never shown, exported, logged or sent to the browser. Nothing is in the repo or appsettings. Subject (`mailto:` or `https:`) is the setting `notify.push.vapid_subject`; when empty the site's public URL is used.
 - **Key change**: the key fingerprint is stored with each subscription. After a regenerate, old subscriptions are marked stale, the admin page shows how many ("37 devices need to turn alerts on again"), and a signed-in user's page script compares `subscription.options.applicationServerKey` with `/notifications/push/config` and re-subscribes silently if permission is still granted.
+- **CSRF**: `subscribe`, `unsubscribe` and `test` are `fetch` posts from `pwa.js`/the page script; they send the antiforgery token in the `RequestVerificationToken` header (read from the form token the page already renders) and are `[ValidateAntiForgeryToken]` like every other signed-in post. The service worker's `pushsubscriptionchange` has no page and no token, so it does **not** call `subscribe`; it posts to `POST /notifications/push/renew` with `{oldEndpoint, subscription}`. `renew` is not cookie-authenticated (no antiforgery needed, cookies ignored): it is authorised by the old endpoint itself, a capability secret, matched by `endpoint_hash`; it replaces that row's endpoint and keys for the same user, and answers 404 with no detail when the old endpoint is unknown. Rate limit per address `notify.push.subscribe_per_hour`.
 - **Subscribe endpoint** validates: `https`, port 443, host is not an IP literal and ends with an entry of `notify.push.allowed_hosts` (default `fcm.googleapis.com`, `updates.push.services.mozilla.com`, `push.apple.com`, `notify.windows.com`, subdomains allowed), endpoint length ≤ 2000, keys decode to the right sizes. Rate limit `RateKeys.For` with policy `notify-push` (`notify.push.subscribe_per_hour`, default 20). This blocks using the server to send requests to arbitrary hosts.
 - **Payload** (encrypted, ≤ 3.5 KB): `{title, body, url, tag, lang, dir, icon, badge, ts}`. `tag` is the dedupe key so a repeat replaces the older banner. `url` is site-relative only. TTL header = `min(message expiry, notify.push.max_ttl_seconds)` (default 86400). Urgency `normal` (`notify.push.urgency`).
-- **Service worker** handlers: `push` shows the notification (`registration.showNotification`); a push with no payload shows the generic text. `notificationclick` focuses a window already on that URL, else opens it. `pushsubscriptionchange` re-posts the new subscription to `/notifications/push/subscribe` with credentials.
+- **Service worker** handlers: `push` shows the notification (`registration.showNotification`); a push with no payload shows the generic text. `notificationclick` focuses a window already on that URL, else opens it. `pushsubscriptionchange` posts the new subscription and the old endpoint to `/notifications/push/renew` (see CSRF above).
 - **Test**: "Send a test" posts a real push to the user's devices through the normal path, one per minute per user.
 
 ### 6.9 PWA (G1)
@@ -627,7 +642,7 @@ In-app rows need no send step: they are `sent` the moment they are due (`sent_ut
 
 | Route | Notes |
 |---|---|
-| `GET /site.webmanifest` | Moves from `BrandController` (keep the route and class name; extend it). Adds `id` (`/`), `lang` (default culture), `dir`, `description`, `categories` (`games`, `utilities`), `start_url` `/?source=pwa`, `shortcuts` (Gift codes, Schedule, Notifications; labels are localized resources, URLs are the routes from S3), and separate icon entries: `any` (192, 512) and **`maskable`** (512, new). Cached 1 h. |
+| `GET /site.webmanifest` | Stays in `BrandController` (`Features/SitePages/Controllers/BrandController.cs`, already `[AllowAnonymous]`); S6-3 extends it rather than moving it. The other two routes are in the new `PwaController`. Adds `id` (`/`), `lang` (default culture), `dir`, `description`, `categories` (`games`, `utilities`), `start_url` `/?source=pwa`, `shortcuts` (Gift codes, Schedule, Notifications; labels are localized resources; a shortcut is listed only when its route exists and its gate is not `Hidden` for everyone, so S6-3 can ship before S7-a and S6-2 and the list grows as they land), and separate icon entries: `any` (192, 512) and **`maskable`** (512, new). Cached 1 h. |
 | `GET /sw.js` | Generated from a template with a config object (`cacheVersion` = content hash of the template and settings, `offlineUrl`, `networkTimeoutMs`). Headers `Content-Type: text/javascript`, `Cache-Control: no-cache`, `Service-Worker-Allowed: /`. |
 | `GET /offline` | Static localized page. |
 
@@ -637,7 +652,7 @@ Caching strategy in the service worker:
 
 | Request | Strategy |
 |---|---|
-| Navigation (HTML) | Network first with a timeout (`pwa.network_timeout_ms`, default 4000). On failure or timeout show the cached `/offline`. **HTML is never stored**, so a shared phone never shows another person's page. |
+| Navigation (HTML) | Network only, with the cached `/offline` shown **only when the fetch fails** (no network). There is no timeout by default (`pwa.network_timeout_ms` = 0): on a slow but working connection the page keeps loading instead of being replaced by "You're offline". The owner may set a timeout (for example 15000) if users report hangs. **HTML is never stored**, so a shared phone never shows another person's page. |
 | `/css`, `/js`, `/fonts`, `/img` with `?v=` | Cache first (they are immutable by URL), cache name = `static-{cacheVersion}`, at most `pwa.max_static_entries` (default 120). |
 | `/img/k/*` icons and `/offline` | Precached on install. |
 | API and `POST`, `/admin`, `/account`, `/notifications`, `/me`, `/sw.js` | Network only, never cached. |
@@ -661,9 +676,9 @@ public interface ICalendarService
 
 Format (`IcsWriter`, RFC 5545): `BEGIN:VCALENDAR`, `VERSION:2.0`, `PRODID:-//{host}//Schedule//EN`, `CALSCALE:GREGORIAN`, `METHOD:PUBLISH`, `X-WR-CALNAME` (localized site name plus "schedule"), `REFRESH-INTERVAL;VALUE=DURATION:PT{n}M` and `X-PUBLISHED-TTL` from `calendar.feed.refresh_minutes` (default 60). Each item is a `VEVENT`: `UID:{ScheduleItem.Key}@{host}` (stable, so updates replace), `DTSTAMP` now, `DTSTART:{yyyyMMddTHHmmssZ}` in UTC, `DTEND` from `EndsUtc` or start plus S2's `schedule.default_duration_minutes` (60, the same rule the schedule uses for state), `SUMMARY` (localized title), `DESCRIPTION` (type, link, "Sign up: {url}" when open, the user's own slot "Team B, row 3" in the feed), `URL`, `CATEGORIES`, `STATUS` (`CONFIRMED`, `TENTATIVE` for `Predicted`, `CANCELLED` for cancelled items, which are kept for `calendar.feed.cancelled_keep_hours` = 24 so clients remove them), optional `VALARM` (`TRIGGER:-PT{n}M`, `ACTION:DISPLAY`). All times UTC, so no `VTIMEZONE` is needed. Lines are folded at 75 octets with CRLF; text is escaped (`\\`, `\;`, `\,`, newline as `\n`); non-ASCII is UTF-8. Window: from now minus 1 day to now plus `calendar.feed.days_ahead` (45); at most `calendar.feed.max_items` (500) events. Items come from `IScheduleService.GetAsync(new ScheduleQuery(...)).Items` (S2; `Partial` is logged) filtered by the feed kinds, plus the user's sign-ups and lineups.
 
-HTTP: strong `ETag` (hash of the body), `Cache-Control: private, max-age=900` (`calendar.feed.cache_seconds`), `304` when `If-None-Match` matches. Unknown or revoked token: `404` with `Cache-Control: no-store`, same body for both (no oracle). Rate limit: policy `calendar-feed` by token and by address (`calendar.feed.per_hour`, default 60). `last_used_utc` is updated at most once per 10 minutes.
+HTTP: strong `ETag` (hash of the body), `Cache-Control: private, max-age=900` (`calendar.feed.cache_seconds`), `304` when `If-None-Match` matches. Unknown or revoked token: `404` with `Cache-Control: no-store`, same body for both (no oracle). Rate limit: policy `calendar-feed` keyed **by token only** (`calendar.feed.per_hour`, default 60 per token). Not by address: Google, Apple and Outlook fetch every subscriber's feed from a few shared addresses, so an address limit would cut off all their users at once. Guessing is stopped separately: requests whose token is unknown or revoked count against the address (`calendar.feed.bad_token_per_hour`, default 30), and past that the address gets `429` for unknown tokens only. A 256-bit token cannot be guessed anyway; the limit just keeps the noise out of the logs. `last_used_utc` is updated at most once per 10 minutes.
 
-**Token safety**: the token is the only credential, so it is redacted from the request log (`RequestLog` rewrites a path starting `/me/calendar/` to `/me/calendar/{token}.ics`, via a small `SensitivePaths` list in code with the pattern, because it is a route shape, not a rule) and from exception messages; it is never put in a query string, a referrer-bearing link, or the audit log. The reverse proxy's own access log is the owner's to configure (note in the admin help text).
+**Token safety**: the token is the only credential. It is generated from `RandomNumberGenerator` (256 bits), looked up by SHA-256 hash (a fast hash is right for a random token), and stored encrypted (`SecretPurposes.CalendarFeedToken`) only so the page can show the link again. Every place that records a request path redacts it through one shared `SensitivePaths.Redact(path)` (section 6.14): request log, error log, deadline warnings, and the OpenTelemetry span. It is never put in a query string, a referrer-bearing link, or the audit log. "Add to Google Calendar" hands the URL to Google by design (Google fetches the feed); the card says so. The reverse proxy's own access log is the owner's to configure (note in the admin help text).
 
 ### 6.11 Copy-for-chat services
 
@@ -698,10 +713,20 @@ All follow the pattern of `EventScheduleJob` (`DbLane.RunInBackgroundAsync`, `IJ
 | Event | Raised by | Handled by |
 |---|---|---|
 | `GiftCodeExpiringSoon(CodeId, Code, ExpiresUtc, LeadHours, OccurredUtc)` | `GiftCodeExpiryReminderJob` | S6 |
-| `ClaimDecided(ClaimId, UserId, GovernorId, Approved, OccurredUtc)` | `GovernorClaims.ApproveAsync/RejectAsync` | S6 |
+| `ClaimDecided(ClaimId, UserId, GovernorId, Approved, OccurredUtc)` | `GovernorClaimStore.ApproveAsync/RejectAsync` (after commit) | S6 |
 | `NotificationDeliveryFailed(TargetId, Error, OccurredUtc)` | delivery job on a permanent target error | S8 queue (optional) |
 
 Raised by siblings and handled here: S4 `TargetAlertRaised`; S7 `SignupPromoted`, `SignupWaitlisted`, `GiftCodeAutoClaimed`; S1 `GovernorVerified`, `GovernorLinked`, `GovernorUnlinked`, `PlayerOptedOut`; S2 `ScheduleItemStartingSoon`, `EventRescheduled`, `KvkDayEnded`; S3 `ChangelogEntryPublished`; S5 `KvkRanksCaptured`. (`GiftCodeRedeemed` from an earlier draft is dropped: S7's `GiftCodeAutoClaimed` is the one receipt event.)
+
+### 6.14 Keeping secrets out of logs and traces
+
+Four kinds of secret travel in URLs here: the calendar token (incoming path), the Discord webhook token (outgoing path), push endpoints (outgoing URL, a capability) and, later, bot tokens. Today several places would store them in clear (section 2). S6-1 adds the guard once, and each later PR registers its pattern:
+
+- `Diagnostics/SensitivePaths.cs`: a small list of compiled patterns with timeouts, like `Redact` (`/me/calendar/[^/]+` to `/me/calendar/***.ics`; `/api/(v\d+/)?webhooks/(\d+)/[^/?\s]+` to `/api/webhooks/$2/***`; any URL whose host is on `notify.push.allowed_hosts` to `https://{host}/***`). `Redact.Text` calls it, so `app_log` (`DbLoggerProvider`), `error_log` (`ErrorLog`), job errors (`JobStatus`) are covered; `RequestLog` and `ErrorLog` run the stored path through it; `RequestDeadline` logs the redacted path.
+- Named `HttpClient`s `push` and `discord` are registered with `RemoveAllLoggers()` (no "Start processing HTTP request {uri}" lines) and `AllowAutoRedirect = false`, timeout `notify.http.timeout_seconds`. They log their own line with the target **id** (subscription id or target id), never the URL.
+- OpenTelemetry (`Diagnostics/Telemetry.cs`): `AddHttpClientInstrumentation` gets a filter that drops spans for the `push` and `discord` clients' hosts, and `AddAspNetCoreInstrumentation` an enrich step that rewrites `url.path`/`http.route` for `/me/calendar/` through `SensitivePaths`.
+- Exceptions from the channels are wrapped so `ex.Message` never contains the URL (`HttpRequestException` messages can include it).
+- A test feeds each pattern through every sink (request log row, error log row, `app_log` line, span) and asserts the secret part is gone.
 
 ---
 
@@ -741,13 +766,21 @@ New admin category **Notifications** (S8 §4.1 creates the category; each page b
 | `notify.enabled` | Channels | bool | on | Master switch for fan-out and delivery. |
 | `notify.channel.inapp.enabled` | Channels | bool | on | In-app inbox. |
 | `notify.channel.push.enabled` | Channels | bool | off until keys exist | Web push. Cannot be turned on without VAPID keys. |
-| `notify.channel.discord_webhook.enabled` | Channels | bool | on | Discord webhooks. |
+| `notify.channel.discord_webhook.enabled` | Channels | bool | on | Discord webhooks. Q3 adds `notify.channel.discord_bot.enabled` and `notify.channel.telegram_bot.enabled` the same way. |
 | `notify.jobs.<fanout|delivery|reminder|code_expiring|retention>.enabled` | Channels | bool | on | Each job. |
 | `notify.fanout.tick_seconds`, `notify.delivery.tick_seconds` | Channels | int 1..60 | 5 | Job ticks. |
 | `notify.fanout.batch` | Channels | int 1..200 | 20 | Messages per fan-out tick. |
 | `notify.fanout.page_size` | Channels | int 50..5000 | 500 | Users per query page. |
 | `notify.delivery.batch` | Channels | int 10..2000 | 200 | Deliveries per tick. |
 | `notify.holder_cache_seconds` | Channels | int 0..600 | 60 | Cache for governor to account lookup (receipts). |
+| `notify.fanout.inapp_active_days` | Channels | int 0..365 | 45 | Broadcast in-app rows only for users seen this recently (0 = everyone). Personal types ignore it. |
+| `notify.giftcode.reconcile_minutes` | Alert types | int 0..1440 | 60 | Sweep for active codes with no "new code" message (lost events); 0 = off. |
+| `notify.http.timeout_seconds` | Channels | int 2..60 | 10 | Timeout for push and Discord posts. |
+| `notify.jobs.*` ticks: `notify.reminder.tick_seconds`, `notify.code_expiring.tick_minutes`, `notify.retention.tick_minutes` | Channels | int | 60 s, 10 min, 60 min | Job intervals. |
+| `notify.reminder.retention_days` | Channels | int 1..30 | 2 | Sent or past reminders kept. |
+| `notify.calendar.stale_seconds` | Calendar | int 0..86400 | 3600 | Serve the last good feed copy from memory this long when the schedule read fails. |
+| `notify.target.kind_order` | Channels | text list | discord_bot,discord_webhook | Which target in one Discord channel posts first (6.5). |
+| `notify.target.group_by_channel` | Channels | bool | on | One post per Discord channel; off = every target posts. |
 | `notify.push.vapid_public_key` | Web push | text | empty | Generated in admin. |
 | `notify.push.vapid_private_key_protected` | Web push | secret | empty | Encrypted with the master key. Never exported. |
 | `notify.push.vapid_subject` | Web push | text | empty (site URL) | `mailto:` or `https:` contact for push services. |
@@ -791,14 +824,15 @@ New admin category **Notifications** (S8 §4.1 creates the category; each page b
 | `notify.log.retention_days` | Channels | int 1..90 | 14 | |
 | `notify.retention.batch_size` | Channels | int 100..10000 | 1000 | |
 | `pwa.enabled` | Channels | bool | on | Manifest link and service worker. |
-| `pwa.network_timeout_ms` | Channels | int 500..15000 | 4000 | Wait before showing the offline page. |
+| `pwa.network_timeout_ms` | Channels | int 0..30000 | 0 | 0 = show the offline page only when there is no network; above 0 = also after this wait. |
 | `pwa.max_static_entries` | Channels | int 20..500 | 120 | |
 | `calendar.feed.enabled` | Calendar | bool | on | Feed and per-item `.ics`. |
 | `calendar.feed.days_ahead` | Calendar | int 1..365 | 45 | |
 | `calendar.feed.max_items` | Calendar | int 10..2000 | 500 | |
 | `calendar.feed.refresh_minutes` | Calendar | int 15..1440 | 60 | Hint for clients. |
 | `calendar.feed.cache_seconds` | Calendar | int 0..3600 | 900 | |
-| `calendar.feed.per_hour` | Limits | int 1..600 | 60 | |
+| `calendar.feed.per_hour` | Limits | int 1..600 | 60 | Fetches per feed token (never per address). |
+| `calendar.feed.bad_token_per_hour` | Limits | int 1..600 | 30 | Unknown or revoked token fetches per address before 429. |
 | `calendar.feed.default_alarm_minutes` | Calendar | int 0..1440 | 15 | 0 = none. |
 | `calendar.feed.alarm_choices` | Calendar | int list | 0,5,15,30,60 | |
 | `calendar.feed.cancelled_keep_hours` | Calendar | int 0..168 | 24 | |
@@ -829,7 +863,7 @@ Privacy rules:
 
 - **Sensitive data never in messages** (D5). A test renders every type with a fixture and fails if the output contains a governor ID pattern, an email, the words in the shield/burn resource keys, or a location pair.
 - **Opt-out (M3)**: `IPlayerPrivacy` surfaces `Notification` and `Export` are always "drop". Target-moved, lineup and bear results skip opted-out players; the fan-out stage re-checks at send time, and `PlayerOptedOut` cancels queued deliveries (`CancelOnPlayerOptedOut` deletes rows by `subject_governor_id`, including the recipient's own derived messages). Lineup chat text drops opted-out names. Alliance posts never contain player names.
-- **Credentials**: webhook URLs and push endpoints and keys are encrypted at rest, masked in UI, excluded from backup export, and never logged. Calendar tokens are stored hashed (and protected for re-display), redacted in request logs, and revocable.
+- **Credentials**: webhook URLs and push endpoints and keys are encrypted at rest, masked in UI, excluded from backup export, and never logged or traced (section 6.14 lists every sink and how it is guarded). Calendar tokens are stored hashed (and protected for re-display), redacted in request logs, and revocable.
 - **SSRF**: the server only posts to Discord hosts and push-service hosts on the allow lists, over `https`, no redirects followed, 10 s timeout (`notify.http.timeout_seconds`, default 10).
 - **Abuse**: webhook creation is limited per alliance and per user; Discord mentions are always suppressed except one explicit role id; an officer who loses the officer role can no longer edit targets, and the owner can disable any target.
 - **Lock screen**: the "hide details" switch.
@@ -851,7 +885,7 @@ Privacy rules:
 | Discord webhook deleted (404) | Delivery `failed(permanent)` with "webhook not found"; target stays enabled and shown red with its error; appears in S8's "Needs you". |
 | Discord 429 | Wait `Retry-After`, then retry; other targets are not blocked. |
 | Discord 5xx or network | Retry per delays. |
-| Same message to two targets of one failover group | Second only after the first fails. |
+| Same message to two targets in the same Discord channel | One post: the second target is tried only after the first fails (6.5). |
 | Gift code published twice (a source re-finds it) | Unique `(type_key, dedupe_key)` makes the second a no-op. |
 | Lineup re-published | Silent inside 30 minutes; after that a new message. |
 | Event rescheduled after reminders sent | `EventRescheduled` notifies signed-up users; unsent explicit reminders move; a sent one is not re-sent. |
@@ -892,6 +926,11 @@ Privacy rules:
 - VAPID private key is never in any response, log line, export or `appsettings`.
 - The Discord save rejects a non-allowed host and a URL that Discord does not accept; the stored URL cannot be read back from any page.
 - `allowed_mentions.parse` is always empty.
+- After a Discord post, a push send and a calendar fetch, no row of `app_log`, `error_log`, `request_log` and no exported span contains the webhook token, the push endpoint path or the calendar token (6.14).
+- 200 calendar fetches for 200 different tokens from one address all succeed; the 31st unknown-token fetch from one address in an hour gets 429.
+- The service worker's `pushsubscriptionchange` renews a subscription through `/notifications/push/renew` without an antiforgery token; `subscribe` without the token is refused.
+- A user holding two governors gets two auto-claim receipts for one code (one per governor), not one.
+- On a throttled connection (page takes 8 s), a navigation shows the page, not `/offline`, with default settings.
 - The calendar feed: valid token returns a parseable `.ics` (RFC 5545 line folding, escaping, UTC times); revoked or unknown token returns the same 404; regenerate invalidates the old URL; `If-None-Match` returns 304; the token never appears in `request_log`.
 - `.ics` for one item has a stable `UID`, correct `DTSTART`, and a `VALARM` when asked.
 - Copy for chat gives, for each format, text without markdown characters for LINE and Kakao, with `*bold*` for WhatsApp, `**bold**` for Discord, and includes UTC plus the sender's zone.
@@ -902,7 +941,7 @@ Privacy rules:
 
 ### Test plan
 
-- **Unit:** `NotificationCatalog` completeness; quiet-hours math (wrap over midnight, DST, equal start and end, bad zone); batching merge; cap; dedupe key builders; `IcsWriter` (folding at 75 octets, escaping, UTC); `ChatFormatter` per format including RTL marker and truncation; Discord URL validator; push endpoint validator; renderer fallbacks; failover group ordering; template placeholder handling; token generation and hash.
+- **Unit:** `NotificationCatalog` completeness; quiet-hours math (wrap over midnight, DST, equal start and end, bad zone); batching merge; cap; dedupe key builders; `IcsWriter` (folding at 75 octets, escaping, UTC); `ChatFormatter` per format including RTL marker and truncation; Discord URL validator; push endpoint validator; renderer fallbacks; same-channel grouping and kind order; template placeholder handling; token generation and hash.
 - **Integration (MySQL test schema):** handler to message to fan-out to delivery with fake channels; unique-key idempotence; opt-out cancel; `ReminderDispatchJob` with a moved item; retention job; migrations apply on a copy of `kingshot_test`; calendar controller 304 and 404; push subscribe and unsubscribe with a fake `IWebPushSender`; Discord channel against a local stub server (429, 404, 500).
 - **Architecture:** all handled events; `INotificationChannel` implementations registered; no `HttpClient` use outside the two channel classes and the ICS-free controllers; classes marked `[ListsPlayers]` take `IPlayerPrivacy`; no `IMightPulseClient` in `Features/Notifications`, `Calendar`, `Pwa`, `ShareChat`.
 - **Journeys (Playwright):** sign in, open Notifications, toggle a type, save quiet hours; subscribe with a mocked push permission; offline page with network blocked; copy-for-chat sheet copies the expected text (clipboard read in the test); create, copy and revoke the calendar link; officer adds a webhook against a stub; Arabic RTL screenshot of the settings and inbox.
@@ -914,17 +953,18 @@ Privacy rules:
 
 | # | PR | Size | Depends on | Migration |
 |---|---|---|---|---|
-| 1 | **Notifier core**: catalog, `notification_message`/`delivery`/`pref`/`user_settings`/`template`, `INotifier`, fan-out and delivery jobs, in-app channel, renderer, retention job, settings registration, admin Channels + Alert types + Templates + Send log, handlers for the existing events (`GiftCodePublished`, `EventStartingSoon`, `EventScheduled` with `FromRule`, `LineupPublished`, `BearHuntResultsSaved`, `RemovalRequested`), new events `ClaimDecided`, `GiftCodeExpiringSoon` and their raise points, the handled and ignored event lists, architecture test. Ships with push and Discord off. | L | S1-2 (Me context), S2-1 (settings catalog) | `0064_notifications_core` |
+| 1 | **Notifier core**: catalog, `notification_message`/`delivery`/`pref`/`user_settings`/`template`, `INotifier`, fan-out and delivery jobs, in-app channel, renderer, retention job, `SensitivePaths` and the log/trace guard (6.14), settings registration, admin Channels and Alert types, the handled and ignored event lists with the architecture test (every existing event starts on the ignore list with a "moves in S6-1b" note), one handler end to end (`NotifyOnGiftCodePublished` plus the reconcile sweep) so the pipeline is proven. Ships with push and Discord off. | L | S1-2 (Me context), S2-1 (settings catalog) | `0064_notifications_core` |
+| 1b | **Handlers for existing events**: `NotifyOnEventStartingSoon`, `NotifyOnEventScheduled` (with the new `FromRule` flag), `NotifyOnLineupPublished`, `NotifyOnBearHuntResults`, `NotifyOnRemovalRequested`; new events `ClaimDecided` and `GiftCodeExpiringSoon` with their raise points and `GiftCodeExpiryReminderJob`; admin Templates and Send log. Moves those rows from the ignore list to the handled list. Split from PR 1 so the infrastructure and the per-event behaviour are reviewed apart (PR 1 alone is already L). | M | 1 | none |
 | 2 | **Notifications page and inbox**: `/notifications` inbox and settings, quiet hours, scope, unread count in the shell, avatar-menu link wiring with S3. | M | 1, S3 menu PR | none (uses 1) |
 | 3 | **PWA** (G1): manifest changes, `sw.js`, offline page, maskable icon, `pwa.js`, admin switch, layout line, anonymous routes. | M | none | none |
-| 4 | **Web push** (G2): VAPID keys admin, `push_subscription`, subscribe endpoints, push channel, service worker push handlers, device UI, tests with fake sender. | M | 1, 2, 3 | `0074_push_subscription` |
-| 5 | **Discord webhooks** (G3): `notify_target`, channel, officer page, admin alliance channels, failover groups, health. | M | 1, S1 (officer gate) | `0079_notify_targets` |
+| 4 | **Web push** (G2): in-house `WebPushCrypto` (RFC 8291/8292, tested on the RFC vectors), VAPID keys admin, `push_subscription`, subscribe/renew endpoints, push channel, service worker push handlers, device UI, tests with fake sender. | L | 1, 2, 3 | `0074_push_subscription` |
+| 5 | **Discord webhooks** (G3): `notify_target`, channel, officer page, admin alliance channels, same-channel grouping (`external_channel_id`), health. | M | 1, S1 (officer gate) | `0079_notify_targets` |
 | 6 | **Schedule alerts and reminders** (C2 reminders): handlers for `ScheduleItemStartingSoon`, `EventRescheduled`, `KvkDayEnded`, `KvkRanksCaptured`, `IReminderService`, `user_reminder`, `ReminderDispatchJob`. | M | 1, S2 PR 4 and 5 | `0085_user_reminder` |
-| 7 | **Calendar** (C2): `IcsWriter`, per-item `.ics`, feed with tokens, card on settings, request-log redaction. | M | 2, S2 PR 4 | `0087_calendar_feed` |
-| 8 | **Copy for chat** (G7): formatter, endpoint, partial, `user_preference.chat_format`, sources for codes, schedule, lineup, bear results. | S | none (needs S7 hooks for placement) | `0088_user_pref_chat_format` |
-| 9 | **Code alerts and receipts** (F4 delivery): `NotifyOnGiftCodeAutoClaimed` (per-user coalescing), `CancelOnGovernorUnlinked`, auto-claim suppression, expiry reminder job, `S7` page links. | S | 1, 4, S7-i (raises `GiftCodeAutoClaimed`) | none |
+| 7 | **Calendar** (C2): `IcsWriter`, per-item `.ics`, feed with tokens, card on settings, registers the calendar pattern in `SensitivePaths` (6.14), token-only rate limit. | M | 2, S2 PR 4 | `0087_calendar_feed` |
+| 8 | **Copy for chat** (G7): formatter, endpoint, partial, `user_preference.chat_format`, sources for codes, schedule, lineup, bear results. | S | S2-4 for the schedule sources (codes, lineup and bear sources need nothing); S7 places the buttons | `0088_user_pref_chat_format` |
+| 9 | **Code alerts and receipts** (F4 delivery): `NotifyOnGiftCodeAutoClaimed` (per-user coalescing), `CancelOnGovernorUnlinked`, auto-claim suppression, `S7` page links. | S | 1, 1b, 4, S7-i (raises `GiftCodeAutoClaimed`) | none |
 
-Order: 3 can start at once; 1 then 2; 4 to 9 follow. Migrations chain 1, 4, 5, 6, 7, 8, so those stack. These are S6-1 to S6-9 in the global order of `2026-12-06-q1-index.md` (which also fixes the migration numbers). Each PR goes through the Codex review loop; none is merged by an agent.
+Order: 3 can start at once; 1, then 1b and 2 (in either order); 4 to 9 follow (9 needs 1b for the expiry job). Migrations chain 1, 4, 5, 6, 7, 8, so those stack. These are S6-1 to S6-9 in the global order of `2026-12-06-q1-index.md` (which also fixes the migration numbers); 1b is new in the 2026-12-06 review and needs a row in the index right after S6-1 (no migration). Each PR goes through the Codex review loop; none is merged by an agent.
 
 ---
 
