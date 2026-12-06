@@ -197,6 +197,7 @@
   .k-cal__cd .k-cd__tile,
   .k-su-row__cd .k-cd__tile {
     flex-basis: 2.75rem;
+    min-inline-size: 2.75rem;
     max-inline-size: 3.75rem;
     padding-block: var(--k-space-2) var(--k-space-1);
   }
