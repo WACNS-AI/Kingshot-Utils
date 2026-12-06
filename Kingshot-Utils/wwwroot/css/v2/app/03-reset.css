@@ -16,9 +16,11 @@
     color: var(--k-text);
   }
 
+  /* The ground colour lives on <html> only. The body stays transparent: an opaque body would paint over the fixed aurora
+     layer (.k-aurora, z-index -1) and hide the glow and the site mood on every page. */
   body {
     min-block-size: 100dvh;
-    background: var(--k-bg);
+    background: transparent;
     color: var(--k-text);
     -webkit-font-smoothing: antialiased;
   }

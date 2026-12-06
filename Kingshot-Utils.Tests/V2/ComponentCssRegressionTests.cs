@@ -16,7 +16,28 @@ public class ComponentCssRegressionTests
         // so there the end (left) border is used instead.
         var css = Css("21-forms.css");
         Assert.Matches(@"\.k-check-input::before\s*\{[^}]*border-inline-start:\s*2px solid", css);
-        Assert.Matches(@"\[dir=""rtl""\] \.k-check-input::before\s*\{[^}]*border-inline-start:\s*0;[^}]*border-inline-end:\s*2px solid", css);
+        Assert.Matches(
+            @"\[dir=""rtl""\] \.k-check-input::before\s*\{[^}]*border-inline-start:\s*0;[^}]*border-inline-end:\s*2px solid",
+            css
+        );
+    }
+
+    [Fact]
+    public void Only_html_paints_the_ground_so_the_aurora_shows_through_the_body()
+    {
+        // The aurora is a fixed layer at z-index -1. With <html> painting the ground, an opaque body background paints over
+        // that layer, and every visitor sees flat black with no glow or site mood (found in the 2026-12-06 critique).
+        var reset = Css("03-reset.css");
+        Assert.Matches(@"\bhtml\s*\{[^}]*background:\s*var\(--k-bg\)", reset);
+        var body = Regex.Match(reset, @"\bbody\s*\{([^}]*)\}").Groups[1].Value;
+        Assert.Matches(@"background:\s*transparent", body);
+        Assert.Matches(@"\.k-aurora\s*\{[^}]*position:\s*fixed;[^}]*z-index:\s*-1", Css("05-aurora.css"));
+
+        // No other v2 file may give body an opaque background again.
+        var dir = Path.Combine(SiteCssTests.RepoRoot(), "Kingshot-Utils", "wwwroot", "css", "v2", "app");
+        foreach (var file in Directory.GetFiles(dir, "*.css"))
+        foreach (Match m in Regex.Matches(File.ReadAllText(file), @"(?<![\w.#-])body\s*\{([^}]*)\}"))
+            Assert.DoesNotMatch(@"background(?:-color)?:(?!\s*(?:transparent|none)\b)", m.Groups[1].Value);
     }
 
     [Fact]
@@ -133,7 +154,9 @@ public class ComponentCssRegressionTests
         Assert.DoesNotContain("--k-line: rgba", block);
         Assert.Matches(@"--k-line:\s*#[0-9a-fA-F]{6};", block);
         Assert.Matches(@"--k-text-2:\s*#f[0-9a-f]f[0-9a-f]f[0-9a-f];", block);
-        var tokens = Regex.Matches(block, @"--(k-[\w-]+):\s*(#[0-9a-fA-F]{6})").ToDictionary(x => x.Groups[1].Value, x => x.Groups[2].Value);
+        var tokens = Regex
+            .Matches(block, @"--(k-[\w-]+):\s*(#[0-9a-fA-F]{6})")
+            .ToDictionary(x => x.Groups[1].Value, x => x.Groups[2].Value);
         Assert.True(ContrastMath.Ratio(tokens["k-text-2"], tokens["k-surface"], tokens["k-bg"]) >= 7);
         Assert.True(ContrastMath.Ratio(tokens["k-line"], tokens["k-surface"], tokens["k-bg"]) >= 3);
         var aurora = Css("05-aurora.css");
