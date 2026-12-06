@@ -258,7 +258,7 @@ this year.
 | G5 | Telegram bot (same commands; popular with players who avoid Discord) | M | Q3 |
 | G6 | Email: magic-link sign-in, email + password sign-in (reset/verify), and a weekly digest | M | Q2 |
 | G7 | Share helpers: "copy for chat" everywhere, formatted for WhatsApp/LINE/KakaoTalk | S | Q1 |
-| G8 | ~~Public read API~~: **dropped by owner (2026-12-06), stays closed.** Embeddable share cards only | — | — |
+| G8 | Public read API **foundation, built but disabled**: versioned read endpoints, API keys issued in admin, per-key rate limits and quotas, attribution field, request logging, and only data we are allowed to share. A master switch in admin is **off by default**, so every request is refused until the owner turns it on | L | Q4 |
 | G9 | Calendar subscriptions per alliance | S | Q2 |
 
 ### H. Content, database and SEO
@@ -378,7 +378,7 @@ screenshot. Calculators cover every KvK day.
 ### Q4, September to November 2027: "Be the reference"
 - **Sep:** Kingdom ratings (B6), castle/King history (B7), the post-KvK report (B17), the battle day board
   (B11), rally and garrison planners (B12, B13), Swordland and Sanctuary planners (B18, B20).
-- **Oct:** The recruitment board (D16), multi-alliance (D22), global top
+- **Oct:** The recruitment board (D16), multi-alliance (D22), the public API foundation, disabled (G8), global top
   lists (A18), achievements (E16), the patch-note tracker (H7), new languages: wave 2 (Portuguese, Korean,
   Russian).
 - **Nov:** Simulators beta (E14) if a credible formula source exists, alliance tier (L2), a year-end recap
@@ -437,7 +437,9 @@ The overhaul plan's four answers are in its §9.
    page collects community translations for admin review.
 4. **Supporter tier (L1):** **yes, later, via Ko-fi/Patreon.** Gated features (shield status first) can be
    assigned to the tier in admin.
-5. **Public API (G8):** **kept closed.** G8 is dropped.
+5. **Public API (G8):** **closed for now, but build the foundation.** Endpoints, keys, rate limits and logging are
+   built behind an admin master switch that is **off by default**. Opening it later is a setting, not a project.
+   Check MightPulse's terms before switching it on.
 6. **Recaps (H1):** **public** as SEO pages, with an admin toggle per recap type.
 
 Design detail is decided during build and logged in `decisions.md`, per the standing rule.
