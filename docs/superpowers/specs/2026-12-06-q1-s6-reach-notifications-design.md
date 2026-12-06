@@ -4,7 +4,7 @@
 - **Roadmap IDs:** G1 (PWA), G2 (web push), G3 (Discord webhooks, bot-ready), G7 (copy for chat), C2 (remind me, `.ics`, calendar feed), F4 delivery side (new-code alerts, "auto-claimed for you" receipts). Prepares G4/G5 (Q3 bots) and G6 (Q2 email) by making them extra channels.
 - **Overhaul plan sections:** §3 F2 (notifications layer), §4.9 (remind me, add to calendar), §4.10 (lineup notice), §4.12 (code notices), §5 (admin "Notifications"), §9 decisions on bots and webhooks.
 - **Depends on:** `2026-12-06-q1-s1-me-and-access-design.md` (`IMeAccessor`/`MeContext`, `IPlayerPrivacy`, feature keys, `RateKeys`), `2026-12-06-q1-s2-schedule-insights-quota-settings-design.md` (`IScheduleService`, `ScheduleItem`, `ISettings` catalog, schedule events), `2026-12-06-q1-s3-navigation-search-changelog-design.md` (Notifications link in the avatar menu, `ChangelogEntryPublished`).
-- **Used by:** S4 (raises `TargetAlertRaised`, registers chat sources), S5 (`KvkRanksCaptured`), S7 (reminder button via `IReminderService`, `.ics` link, copy-for-chat button, raises `SignupPromoted`, `SignupWaitlisted`, `GiftCodeAutoClaimed`), S8 (admin "Needs you" reads broken channels through `INotifyHealth`).
+- **Used by:** S9 Home (push prompt reads `PushSubscriptionStore.CountForUserAsync`, links to `/notifications/settings`), S4 (raises `TargetAlertRaised`, registers chat sources), S5 (`KvkRanksCaptured`), S7 (reminder button via `IReminderService`, `.ics` link, copy-for-chat button, raises `SignupPromoted`, `SignupWaitlisted`, `GiftCodeAutoClaimed`), S8 (admin "Needs you" reads broken channels through `INotifyHealth`).
 
 ---
 
@@ -635,6 +635,7 @@ In-app rows need no send step: they are `sent` the moment they are due (`sent_ut
 - **Payload** (encrypted, ≤ 3.5 KB): `{title, body, url, tag, lang, dir, icon, badge, ts}`. `tag` is the dedupe key so a repeat replaces the older banner. `url` is site-relative only. TTL header = `min(message expiry, notify.push.max_ttl_seconds)` (default 86400). Urgency `normal` (`notify.push.urgency`).
 - **Service worker** handlers: `push` shows the notification (`registration.showNotification`); a push with no payload shows the generic text. `notificationclick` focuses a window already on that URL, else opens it. `pushsubscriptionchange` posts the new subscription and the old endpoint to `/notifications/push/renew` (see CSRF above).
 - **Test**: "Send a test" posts a real push to the user's devices through the normal path, one per minute per user.
+- **Device count (for S9 Home)**: `PushSubscriptionStore.CountForUserAsync(long userId, CancellationToken ct = default)` returns `Task<int>`, the number of the user's `push_subscription` rows whose `key_fingerprint` matches the current VAPID key (stale rows after a key change do not count, so Home asks again). One indexed `COUNT(*)` on `ix_push_user`. S9's push prompt shows only when it is 0. Part of S6-4.
 
 ### 6.9 PWA (G1)
 
@@ -957,7 +958,7 @@ Privacy rules:
 | 1b | **Handlers for existing events**: `NotifyOnEventStartingSoon`, `NotifyOnEventScheduled` (with the new `FromRule` flag), `NotifyOnLineupPublished`, `NotifyOnBearHuntResults`, `NotifyOnRemovalRequested`; new events `ClaimDecided` and `GiftCodeExpiringSoon` with their raise points and `GiftCodeExpiryReminderJob`; admin Templates and Send log. Moves those rows from the ignore list to the handled list. Split from PR 1 so the infrastructure and the per-event behaviour are reviewed apart (PR 1 alone is already L). | M | 1 | none |
 | 2 | **Notifications page and inbox**: `/notifications` inbox and settings, quiet hours, scope, unread count in the shell, avatar-menu link wiring with S3. | M | 1, S3 menu PR | none (uses 1) |
 | 3 | **PWA** (G1): manifest changes, `sw.js`, offline page, maskable icon, `pwa.js`, admin switch, layout line, anonymous routes. | M | none | none |
-| 4 | **Web push** (G2): in-house `WebPushCrypto` (RFC 8291/8292, tested on the RFC vectors), VAPID keys admin, `push_subscription`, subscribe/renew endpoints, push channel, service worker push handlers, device UI, tests with fake sender. | L | 1, 2, 3 | `0074_push_subscription` |
+| 4 | **Web push** (G2): in-house `WebPushCrypto` (RFC 8291/8292, tested on the RFC vectors), VAPID keys admin, `push_subscription`, subscribe/renew endpoints, push channel, service worker push handlers, device UI, `PushSubscriptionStore.CountForUserAsync` (6.8, for S9 Home), tests with fake sender. | L | 1, 2, 3 | `0074_push_subscription` |
 | 5 | **Discord webhooks** (G3): `notify_target`, channel, officer page, admin alliance channels, same-channel grouping (`external_channel_id`), health. | M | 1, S1 (officer gate) | `0079_notify_targets` |
 | 6 | **Schedule alerts and reminders** (C2 reminders): handlers for `ScheduleItemStartingSoon`, `EventRescheduled`, `KvkDayEnded`, `KvkRanksCaptured`, `IReminderService`, `user_reminder`, `ReminderDispatchJob`. | M | 1, S2 PR 4 and 5 | `0085_user_reminder` |
 | 7 | **Calendar** (C2): `IcsWriter`, per-item `.ics`, feed with tokens, card on settings, registers the calendar pattern in `SensitivePaths` (6.14), token-only rate limit. | M | 2, S2 PR 4 | `0087_calendar_feed` |

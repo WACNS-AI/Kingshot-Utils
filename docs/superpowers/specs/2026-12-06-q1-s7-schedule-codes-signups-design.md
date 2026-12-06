@@ -289,12 +289,12 @@ Route is a literal, so it wins over `{code}`. Nav: a link "My sign-ups" at the t
 
 ### 4.7 Inline reasons component (F2, used by sign-ups and gift codes)
 
-Partial `Views/Shared/K/_ActionWithReason.cshtml`, model `ActionVm(string Label, string FormAction, bool Allowed, IReadOnlyList<string> Reasons, EligibilityStep NextStep, ...)`.
+Partial `Views/Shared/K/_ActionWithReason.cshtml`, model `ActionVm(string Label, string FormAction, bool Allowed, IReadOnlyList<string> Reasons, EligibilityStep NextStep, ..., IReadOnlyDictionary<EligibilityReason, string>? ReasonOverrides = null)`. `ReasonOverrides` maps an S1 `EligibilityReason` to the resource key shown instead of `Eligibility.Reason.<Reason>`; a reason not in the map uses S1's text, and the call-to-action link by `NextStep` is unchanged. Each caller passes its own map: `/gift-codes` passes `{ NotVerified: GiftCodes.Reason.ClaimAllNotVerified }`, S9's Home gift card passes `{ NotVerified: Home.Gift.Reason.NotVerified }`.
 
 - Allowed: a normal submit button.
 - Not allowed: the button is `aria-disabled="true"` (focusable, not the `disabled` attribute) and has `aria-describedby` pointing at the reason line. Pressing it does nothing. The reason line shows the first reason; "and {0} more" opens the rest in a small fold. A call-to-action link follows the first reason by `NextStep`: SignIn gives "Sign in", Link gives "Link my player" (`/account#acct-player`), Verify gives "Verify" (`/account#verify`, S1 ladder), `ContactOfficer` and `None` give no link.
 - Reason text comes from S1's `Eligibility.Reason.<Reason>` resources. Data-state reasons that are not eligibility have S7 keys (4.8).
-- One action-specific override: when Claim all is refused with `NotVerified` (the player is linked but not verified), the reason line reads **"Claim all needs a verified player."** (S7 key `GiftCodes.Reason.ClaimAllNotVerified`, EN and AR) instead of S1's generic "Verify your player to do this."; the Verify link follows as usual. `ActionVm` takes an optional map from S1 reason to an override key for this.
+- One action-specific override: when Claim all is refused with `NotVerified` (the player is linked but not verified), the reason line reads **"Claim all needs a verified player."** (S7 key `GiftCodes.Reason.ClaimAllNotVerified`, EN and AR) instead of S1's generic "Verify your player to do this."; the Verify link follows as usual. This goes through `ActionVm.ReasonOverrides` above, so other pages (S9 Home) can pass their own wording without a second rule.
 
 ### 4.8 Gift codes: one page `/gift-codes` (F1, F2)
 
@@ -335,6 +335,8 @@ Partial `Views/Shared/K/_ActionWithReason.cshtml`, model `ActionVm(string Label,
 Data-state reasons (S7 keys): `GiftCodes.Reason.NotRegistered` "Register your player first.", `.RunsPaused` "Redeeming is paused right now. Use the official page.", `.PlayerPaused` "Your player is paused: {0}.", `.NothingToClaim` "You have claimed every active code.", `.RunActive` "A claim is already running.". Hint under Claim all: "Claims up to {0} codes at a time." (existing `HomeClaimMaxCodes`).
 
 Claim all calls `HomeClaimService.StartAsync` (kept; its verification part is replaced by `IEligibility(GiftCodesClaimAll)`, its pause and registration checks stay as data state). The Home card posts to the same service, so both pages agree by construction. `/home/claim` stays.
+
+**Gift card model outside `/gift-codes` (for S9 Home).** The "My panel" answer is built by `IGiftCardBuilder.BuildAsync(MeContext me, GiftCardOptions options, CancellationToken ct)` in `Features/GiftCodes/`, returning `GiftCardVm(GiftPanelState State, string? GovernorId, string? Name, int Active, int Claimed, GiftCodeHead? Newest, DateTimeOffset? SoonestUnclaimedExpiryUtc, ActionVm ClaimAll, ClaimRunVm? Run)`. It reads only SQL and stored copies (no MightPulse call, safe under `StoredOnly`), runs `IEligibility(GiftCodesClaimAll)` and then the data-state checks above in the same order, and fills `ClaimAll` with the caller's `GiftCardOptions.ReasonOverrides` and `FormAction` (`/gift-codes/claim-all` or `/home/claim`). `GiftCodePagePlanner` uses it for My panel, so the page and Home cannot drift. Delivered in S7-h.
 
 **Code row:**
 
@@ -621,7 +623,11 @@ A promoted member after a lineup is published lands on the bench.
 ```csharp
 public sealed record SignupSummary(long EventId, int InCount, int WaitCount, int? Cap, bool Open, bool WaitlistAllowed,
                                    SignupState? Mine, int? MyWaitlistPosition);
-public sealed record MySignup(Signup Signup, EventInstance Event, EventType Type, int? WaitlistPosition, LineupSlot? Slot);
+public sealed record MySignup(Signup Signup, EventInstance Event, EventType Type, int? WaitlistPosition, MySlot? Slot);
+// My place in the published lineup; null until the lineup is published. Labels are ready to show (S9 Home's lineup card, 4.6 rows).
+public sealed record MySlot(int Team, int Row, bool Captain, bool Bench,
+    string TeamLabel,   // "Team 2" (existing Lineup.Team text), "Bench" when Team is 0
+    string RowLabel);   // "3", or "captain" when Captain (Row 0); empty on the bench
 
 public interface ISignupsQuery
 {
@@ -631,7 +637,7 @@ public interface ISignupsQuery
 }
 ```
 
-"Mine" rows: `user_id = me.UserId`, or (`governor_id = me.Governor.GovernorId` and `me.Level == Verified`). Home's "my next sign-up" (batch I) and the schedule page both use it.
+"Mine" rows: `user_id = me.UserId`, or (`governor_id = me.Governor.GovernorId` and `me.Level == Verified`). Home's "my next sign-up" and lineup card (S9) and the schedule page both use it. `MySlot` is built from the existing `LineupSlot` (`Features/Events/LineupBuilder.cs`) of the published lineup, with the labels resolved in the viewer's culture.
 
 ### 6.4 Header strip
 
@@ -916,11 +922,11 @@ All: every new string exists in English and Arabic; pages pass the RTL check; no
 | a | **Schedule page** (C1): controller, three views, chips, kingdom switch, fetch button, reminders hook, delete Events hub and `EventsService`, `schedule.view` audience copy, S3 menu row `tools.schedule` gated by `schedule.view` and redirect rows `/events*` moved to Active | L | S2-4 (schedule model), S3-a and S3-b (nav and redirects), S1-2 (`MeContext`); the Remind me button appears once S6-6 has merged | `0075_schedule_view_audience` (data) |
 | b | **Header strip** (C5): `DayStripBuilder`, layout partial, dismiss script, settings | S | a, S3 shell model | none |
 | c | **API event surfacing** (C10): reschedule note, badges, mapping hint, journey test | S | a, S2-5 (mapping and reminders) | `0080_event_rescheduled` |
-| d | **One-tap sign-up and local-time grid** (D1): quick join, `LastAnswersAsync`, presets, grid, fill meter, `ISignupsQuery`, cookie rename and re-issue of old cookies, `user_id`, `SignupsOptOutHandler` | M | S1-4 (`IEligibility`), S1-2 (`IMeAccessor`) | `0076_signup_accounts` |
+| d | **One-tap sign-up and local-time grid** (D1): quick join, `LastAnswersAsync`, presets, grid, fill meter, `ISignupsQuery` (with `MySignup.Slot` as `MySlot`), cookie rename and re-issue of old cookies, `user_id`, `SignupsOptOutHandler` | M | S1-4 (`IEligibility`), S1-2 (`IMeAccessor`) | `0076_signup_accounts` |
 | e | **Waitlist** (D2): state column, lock rule on every `in`-changing write, submit and promote logic, every reader in the 6.2 table, `ListAllAsync`, `CountWaitingAsync`, the SQL-grep architecture test, sweep job, admin waitlist and type fields, events | M | d | `0081_signup_waitlist` |
 | f | **My sign-ups** (D3): `/sign-ups/mine`, adoption, Verified legacy rows | S | d | none |
 | g | **Officer views** (D10): `/alliance/officers`, zero-pointers, public page cleanup, `IOfficerPanel`, nav row | S | S1-3 (feature key), S1-7 (`IPlayerPrivacy`), S3-a (nav; this PR adds the `alliance.officers` row) | none |
-| h | **Gift codes on one page** (F1, F2): merged page, my panel, status, expiry, counts, copy all, claim all, reasons component, `/me` redirect, `HomeClaimService` on `IEligibility` | L | S1 `IEligibility` (and the S1 PR that deletes `MayRegister`) | none |
+| h | **Gift codes on one page** (F1, F2): merged page, my panel, status, expiry, counts, copy all, claim all, reasons component with `ReasonOverrides`, `IGiftCardBuilder` (the card model S9 Home reuses), `/me` redirect, `HomeClaimService` on `IEligibility` | L | S1 `IEligibility` (and the S1 PR that deletes `MayRegister`) | none |
 | i | **Receipts** (F4 UI): migration, `via`, event, panel, seen | S | h; S6-9 consumes the event | `0082_gift_receipts` |
 
 Order: a, b, c; d, e, f; g; h, i. Groups can run in parallel as stacked PRs where migrations chain (d, e). These are S7-a to S7-i in the global order of `2026-12-06-q1-index.md`. Each PR goes through the Codex review loop; no agent merges (merge deploys).
@@ -945,3 +951,5 @@ None. Decisions the owner may veto: the public attendance table stays public (`b
 | S3 | `K/_KingdomPicker`, redirects for `/events*`, shell model hook for `DayStrip`, the nav row "Officer views" (`alliance.officers`, `/alliance/officers`, key `alliance.officer-views`; in S3 §4.1), `tools.schedule` gated by `schedule.view` (S3 §4.1), and "My sign-ups" in the avatar menu | Navigation |
 | S6 | `IReminderService` (`GetAsync`, `SetAsync`, `ClearAsync`) behind `POST /notifications/reminders`; `GET /calendar/item.ics?key=`; `K/_CopyForChat`; handlers `NotifyOnSignupPromoted`, `NotifyOnSignupWaitlisted`, `NotifyOnGiftCodeAutoClaimed` (coalesced per user), `NotifyOnEventRescheduled` | Delivery |
 | S5 | Optional `IOfficerPanel` implementation for prep zero-pointers | B3 later |
+
+Provided to S9 Home (`2026-12-06-q1-s9-home-my-command-design.md`): the header strip (S7-b, carries the reset countdown the War Room loses), `K/_ActionWithReason` with `ReasonOverrides` and `IGiftCardBuilder` (S7-h), `ISignupsQuery.MineAsync` with `MySignup.Slot` (S7-d). Because S9-a to S9-c are Essential, S7-b (with S7-a), S7-d and S7-h are Essential in the global order.

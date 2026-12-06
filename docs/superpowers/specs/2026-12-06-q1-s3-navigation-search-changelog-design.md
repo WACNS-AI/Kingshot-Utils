@@ -107,7 +107,7 @@ Each row is a menu item: key, label (English), path, gate key (feature key whose
 
 | Tab (key, href) | Item key | Label | Path | Gate | Built by |
 |---|---|---|---|---|---|
-| **Home** (`home`, `/`) | `home` | Home (page title "My Command") | `/` | none | batch I (today's Home until then) |
+| **Home** (`home`, `/`) | `home` | Home (page title "My Command") | `/` | none | S9 (`2026-12-06-q1-s9-home-my-command-design.md`; today's Home until then) |
 | **Intel** (`intel`, `/intel`) | `intel.search` | Search | `/intel` | `player.lookup` or `alliance.lookup` (hidden only if both hidden) | S3 |
 | | `intel.kingdoms` | Kingdoms | `/kingdoms` | none | existing |
 | | `intel.compare` | Compare | `/intel/compare` | `player.compare` or `alliance.compare` | S3 shell page, S4 fills it |
@@ -517,7 +517,7 @@ The per-IP limiter (`SuggestionPermitsPerMinute`, existing) keeps limiting `/int
 
 | Thing | Rule |
 |---|---|
-| New feature keys | `intel.search`, `search.live-lookup`, `changelog.view` (added to `FeatureCatalog` with `Feature.<key>.Name/.Description` resource keys). Menu items use the item's `GateKey`. |
+| New feature keys | `intel.search`, `search.live-lookup`, `changelog.view` (added to `FeatureCatalog` with `Feature.<key>.Name/.Description` resource keys). Menu items use the item's `GateKey`. `me.dashboard` (S1 key table, owner S3, default `signed-in`, not previewable; gates S9's personal Home) is added to `FeatureCatalog` by **whichever of S3-a or S9-a lands first**; the other PR checks the row exists and adds nothing. The Home tab itself stays ungated (`none`). |
 | Audiences | `everyone`, `signed-in`, `owner`, `off`, `plan:<key>` (so the live row can sit behind a supporter tier later), and S1's `preview` for the changelog |
 | Opt-out (M3) | Every player list (results, suggestions, recents, pinned) goes through S1's `IPlayerPrivacy`: `UnifiedSearch` carries `[ListsPlayers(PrivacySurface.Search)]` (and `Suggest` for the spotlight) and keeps the `VisiblePlayer` SQL guard; `RecentSearches` uses surface `Search`. A removed player's recent is deleted when seen. A live lookup of a removed ID is refused. |
 | Sensitive data | Results show no shield, burn or location data. |
@@ -669,7 +669,7 @@ Migrations chain only inside search and changelog, so those stack; navigation do
 
 | # | PR | Size | Depends on | Contents |
 |---|---|---|---|---|
-| 1 | **S3-a: new navigation shell** | M | S1 `MeContext` merged (for `/alliance`) | `SiteNavigation` rewrite, layout, sub-nav strip, icons, avatar menu and footer, `/alliance` action, `/intel/compare` shell page (existing compare forms), `PlansController` switch, menu settings, resx EN and AR. The menu item for Search points at `/intel`, which in this PR is a thin page hosting the old search form (so nothing breaks) |
+| 1 | **S3-a: new navigation shell** | M | S1 `MeContext` merged (for `/alliance`) | `SiteNavigation` rewrite, layout, sub-nav strip, icons, avatar menu and footer, `/alliance` action, `/intel/compare` shell page (existing compare forms), `PlansController` switch, menu settings, the `me.dashboard` row in `FeatureCatalog` if S9-a has not added it (§9), resx EN and AR. The menu item for Search points at `/intel`, which in this PR is a thin page hosting the old search form (so nothing breaks) |
 | 2 | **S3-b: legacy redirects** | S | S3-a | `LegacyRedirects`, middleware, request-log route tag, active rows for scout, players, alliances, search, kvk/go, kingdoms/go; pending rows for events, watchlist, history/quiet. Deletes nothing: the middleware runs before routing, so the old actions are simply no longer reached; S3-c2 deletes them |
 | 3 | **S3-c: unified search** | L | S3-a, S3-b; S2 quota planner entry (can follow) | migrations 0071 (`search_filters`) and 0072 (`user_recent_search`), `UnifiedSearch`, `/intel`, `/intel/suggest`, `/intel/recent`, recents table, spotlight JS and CSS changes, kingdom picker, live row, Home's single field, TC from rosters in `SearchIndex`; one-time "Rebuild search" noted in the PR |
 | 3b | **S3-c2: retire the old search paths** | M | S3-c | move `_HistoryFold`/`HistoryFoldVm` to `Features/History/`, `Intel/_SearchField` replaces `_LookupForm` on profile and alliance details, drop `ScoutHubBuilder` from three controllers, delete the 8 old paths, `Features/Scout/**`, `_KvkGo`, `KingdomGoFormVm` and their tests, move the matching redirect rows to Active. Split from S3-c so the big feature PR and the big deletion PR are reviewed separately; either can be reverted alone |

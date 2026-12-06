@@ -10,7 +10,7 @@
 - `2026-12-06-q1-s5-kvk-design.md`: `IKvkOpponent` (kingdom page link), `StoredResourceStore.GetManyAsync`.
 - `2026-12-06-q1-s6-reach-notifications-design.md`: the copy-for-chat partial `K/_CopyForChat` (model `ChatShareRef(Kind, Key)`) and `IChatShareSource` (S6 §6.11), and S6's handler `NotifyOnTargetAlertRaised` for this spec's `TargetAlertRaised`.
 
-**Used by:** S3 (`IMyTargets` for pinned targets, row actions, compare picker), S2 (`ITargetStats` for `QuotaFacts.TargetsTotal`), S6 (alert handler), batch I Home (alerts feed), S5 (the same board and composition partials).
+**Used by:** S3 (`IMyTargets` for pinned targets, row actions, compare picker), S2 (`ITargetStats` for `QuotaFacts.TargetsTotal`), S6 (alert handler), S9 Home (alerts feed through `IMyTargets.AlertsAsync`, the `TargetAlert` record and `Intel/_ChangeRow`), S5 (the same board and composition partials).
 
 ---
 
@@ -85,7 +85,8 @@ All user text goes through `L[...]` with English and Arabic keys added in the sa
 | `K/_VerdictLines` | Takes `IReadOnlyList<Verdict>` (S2). Renders up to `insights.max_verdicts` lines, each with a severity dot (Good, Neutral, Warn, Bad) and text built from the verdict's resource key and typed args. Hidden when the key `insights.verdicts` (S2) is not allowed or `Status` is `NoData`. States: `Thin` shows the one line "Not enough history yet ({days} days stored)". |
 | `Intel/_StatTile` | `K/_Stat` plus a rank chip "#12 in K240" and an optional Δ chip. Rank chip is a link to the board when the slug is known. |
 | `Intel/_Chart` | The chart (4.2). |
-| `Intel/_ChangeFeed` | A timeline list of `change_events` (4.3). |
+| `Intel/_ChangeFeed` | A timeline list of `change_events` (4.3), drawn as a list of `Intel/_ChangeRow`. |
+| `Intel/_ChangeRow` | One row of the feed, reusable on its own (S9 Home's alert rows): model `ChangeRowVm(ChangeEventVm? Change, TargetAlert? Alert, bool LinkNames, bool ShowDay)`; draws the icon tile by tone, the `Change.*` sentence, linked names, tags and numbers `dir="ltr"` and the time at the inline end. Markup is the shared timeline component `.k-feed__row[data-tone]` (`wwwroot/css/v2/app/37-feed.css`, layer `k-components`), the same classes S9 uses. Created by whichever of S4-d (`_ChangeFeed`) or S4-k (alerts panel) lands first; S9-d only adds `.k-feed__since`. |
 | `Intel/_TroopBadges` | Per type "Inf T11 · TG3" chips (4.4). |
 | `Intel/_ShieldBadge` | Shield / burn chip with "as of" (4.5). |
 | `Intel/_TrackButton` | Track / Tracking menu on player, alliance and kingdom pages (4.7). Replaces `WatchButton`. |
@@ -410,10 +411,12 @@ CREATE TABLE target_alerts (
     id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
     user_id BIGINT NOT NULL,
     target_id BIGINT NOT NULL,
-    event_id BIGINT NOT NULL,
+    event_id BIGINT NULL,                     -- the change_events row; NULL for a kingdom power move (no event row)
+    kingdom_day DATE NULL, pct DECIMAL(7,2) NULL, delta BIGINT NULL,   -- set only for a kingdom power move
     created_utc DATETIME(6) NOT NULL,
     read_utc DATETIME(6) NULL,
     UNIQUE KEY ux_target_alerts (target_id, event_id),
+    UNIQUE KEY ux_target_alerts_kday (target_id, kingdom_day),   -- one kingdom move per target per day (NULLs do not clash)
     KEY ix_target_alerts_user (user_id, read_utc, id),
     CONSTRAINT fk_target_alerts_target FOREIGN KEY (target_id) REFERENCES user_targets (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
@@ -506,6 +509,14 @@ public interface IMyTargets                          // used by S3 (pinned), Hom
     Task<TargetResult> AddAsync(TargetRequest request, CancellationToken ct = default);               // limits, privacy, dedupe
     Task<IReadOnlyList<TargetAlert>> AlertsAsync(DateTimeOffset? since, int take, CancellationToken ct = default);
 }
+// One alert, as AlertsAsync returns it (S4-k; S9 Home renders it with Intel/_ChangeRow). Newest first; opted-out subjects dropped.
+public sealed record TargetAlert(
+    long Id, long TargetId, DateTimeOffset CreatedUtc, DateTimeOffset? ReadUtc,
+    TargetKind EntityKind, string Key, string Title,   // the target as TargetSummary names it
+    int AlertKind,                                     // the bit of the alert-kind table below
+    ChangeEventVm? Change,                             // the change_events row it concerns; null for a kingdom power move
+    decimal? Pct, long? Delta, int? Kid,               // kingdom power move only (from kingdom_snapshots)
+    int Severity);                                     // Change.Severity, or 1 for a kingdom move; 2 = anomaly (S9's `target` card)
 public interface ITargetStats                        // used by S2 QuotaFacts.TargetsTotal
 {
     Task<TargetCounts> DistinctTrackedAsync(CancellationToken ct = default);   // distinct players, alliances, kingdoms; featured included
@@ -530,7 +541,7 @@ Rules:
   | 64 Power swing | alliance `power_swing`; kingdom power moves from kingdom snapshots (checked daily by the job: `abs(pct) >= alert_pct`) |
 
   Mask 0 means all kinds. One alert row per (target, event), unique. The matcher skips opted-out entities, then raises `TargetAlertRaised(UserId, TargetId, EventId, AlertKind, EntityKind, Key)` (resource keys and ids only, no text) for S6's notifier and inserts `target_alerts`. A per-user ceiling `targets.alerts_per_user_per_day` (30) stops floods; the overflow is kept on the page but not pushed.
-- Kingdom targets: kingdom power move from `kingdom_snapshots` (daily), no event table row (the matcher computes it after the snapshot job's kingdom step).
+- Kingdom targets: kingdom power move from `kingdom_snapshots` (daily), no event table row (the matcher computes it after the snapshot job's kingdom step); the alert row stores `event_id` NULL with `kingdom_day`, `pct` and `delta`, and `TargetAlertRaised.EventId` is null for it.
 - Featured: the existing owner controls move to a "Feature on Home" menu item; `WatchlistController` keeps `add` and `remove` for the owner and `/watchlist` redirects to `/intel/targets` (S3 row moved to Active in this PR). `HomeFeedService.WatchRowsAsync` keeps reading Featured for signed-out visitors and reads `IMyTargets.AlertsAsync` for signed-in ones.
 
 ### 6.4 Roster tool (`RosterQuery`, `RosterTool`)
@@ -817,7 +828,7 @@ Sizes: S up to 2 days, M up to a week, L up to 3 weeks. The owner merges; mergin
 | 6 | **S4-f: kingdom page and list** (A14, A16) | L | PR 1 (columns), S2 engine, S5 `IKvkOpponent` (chip hidden until then) | top lists, composition bar, health verdict, chart, list from stored rows with fallback, filters, preview content |
 | 7 | **S4-g: boards with changes** (A17) | S | PR 6 | migration 5.5, capture from kingdom copies (passive) and the snapshot job's kingdom step for the home kingdom and KvK opponent (kingdom targets join with PR 8), Δ columns, search and filters in board, quota consumer |
 | 8 | **S4-h: My targets** (A24) | M | S1 (`intel.targets`), PR 1, S3 shell | migration 5.4 (all three tables), store, `IMyTargets` (without alerts), `ITargetStats`, Track button and `_RowActions`, `/intel/targets` list, notes and groups, snapshot job union and caps (players, alliances, kingdoms), Featured menu item, S3 redirect row `/watchlist` moved to Active, quota consumer |
-| 8b | **S4-k: target alerts** (A24, split out in review: PR 8 was too large for one review) | M | PR 8 | `TargetAlertMatcher` with the tracked set, `target_alerts` writes and prune, `TargetAlertRaised`, alert settings in the edit sheet, alerts panel, kingdom power alerts, `IMyTargets.AlertsAsync`, Home alerts source |
+| 8b | **S4-k: target alerts** (A24, split out in review: PR 8 was too large for one review) | M | PR 8 | `TargetAlertMatcher` with the tracked set, `target_alerts` writes and prune, `TargetAlertRaised`, alert settings in the edit sheet, alerts panel, kingdom power alerts, `IMyTargets.AlertsAsync` returning the `TargetAlert` record (6.3), `Intel/_ChangeRow` if S4-d has not added it, Home alerts source |
 | 9 | **S4-i: compare** (A23) | M | PRs 3, 5, 8 for chips; S5-c (`GetManyAsync`) | `/intel/compare` for players and alliances, picker, winners, overlay chart, redirects of the old compare routes |
 | 10 | **S4-j: scheduled members_full** | S | PR 5 | `AllianceMembersRefreshJob`, settings, quota consumer; roster extras read the stored copies. Off by default |
 
@@ -835,6 +846,7 @@ One item, and only because it is a game fact I cannot verify from the repo: **co
 |---|---|---|
 | `IMyTargets`, `TargetSummary`, `ITargetStats`, `TargetAlertRaised`, route `/intel/targets`, `Intel/_RowActions`, `Intel/_ComparePicker`, `/intel/compare` | S4 | S3 (Intel page, menu), S2 (quota facts), S6 (alert handler), Home (batch I) |
 | `Intel/_Chart`, `Intel/_VerdictLines`, `Intel/_ChangeFeed`, composition bar partial, `BoardDelta` | S4 | S5 (dossier and prep boards may reuse) |
+| `TargetAlert` (6.3), `Intel/_ChangeRow` and the `.k-feed` timeline classes (4.1) | S4 (S4-k; `_ChangeRow` from S4-d or S4-k) | S9 Home (S9-d alerts section) |
 | `IChangeFeed` (incl. `ByIdAsync`), `ChangeEventRecorded` | S4 | S6 (alert text), S5 (dossier "recent changes", optional) |
 | `IInsightEngine`, `InsightMath.IsAnomalyPair` (pair test of the drop/jump rule), `ISettings`, `IQuotaConsumer`, `IGameData` | S2 | S4 |
 | `IMeAccessor`, `IAccessService`, `[Previewable]`, `PreviewContent`, `ISensitiveData`, `IPlayerPrivacy`, `[ListsPlayers]`, `PlayerOptedOut` | S1 | S4 |

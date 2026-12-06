@@ -99,7 +99,7 @@ Success checks (testable, detailed in section 11):
 | Find-a-player box | Header search and `/intel` (S3) | S9-a |
 | Unconfigured three forms | First run (signed in) or Welcome (signed out) | S9-a |
 | `WarRoomBuilder`, `UpcomingEvents`, `EventItemVm`, `CountdownTileVm`, `WarRoomMode` | `IScheduleService` (S2) | S9-c |
-| S2 sweep keys `home.war_room.mode_order`, `.tile_order`, `.kvk_soon_hours` | Retired with the War Room (removed from the catalog) | S9-c |
+| S2 sweep keys `home.war_room.mode_order`, `.tile_order`, `.kvk_soon_hours` | Retired with the War Room by S2's retired-key rule (S2 §6.4): marked `Retired`, purged at startup, removed from the catalog one release later | S9-c |
 
 ---
 
@@ -531,7 +531,7 @@ The same table is a unit test (exact scores to 0.1).
 ### 6.4 My player logic
 
 - Tiles: Power = `MeContext.Governor.Power` (stored copy); 7-day delta and sparkline from `PlayerInsight.Series["power"]` (`Delta7`, `Spark`); percent = `Delta7 / (Latest − Delta7)`.
-- 30 days: `Delta30 / (Latest − Delta30)`, null when either is null ("Not available").
+- 30 days: `Delta30 / (Latest − Delta30)`, null when either is null ("Not available"). The comparison line reads `PlayerInsight.Series["power"].Rel30` (S2 §6.2 `KingdomRelative`): `Label` Faster, Slower or Inline picks `Home.Me.Faster`/`.Slower`/`.Inline`; null gives `Home.Me.Plain`.
 - Ring: from `PlayerInsight.Percentile` with S2's display rule (`top = max(1, ceil(100 − pct))`, "top" when `top ≤ insights.percentile_top_cutoff`, else "above"). The ring's value is `pct` (so a top-8% player shows a 92% fill).
 - Verdicts: `PlayerInsight.Verdicts.Take(home.me.max_verdicts)`; already ordered by S2 priority.
 - Advisor: if `advisor.use` is not Hidden and the saved JSON parses, `AdvisorPlan.Build(account, now, next)`; `next` comes from the stored events copy of my kingdom (no call). A parse failure is logged and shows the "Tell the Advisor..." line.
@@ -540,7 +540,7 @@ The same table is a unit test (exact scores to 0.1).
 
 - Members: stored alliance copy `MemberCount`.
 - Power 7d: `AllianceInsight.Series["power"].Delta7` over the value 7 days ago, as a percent.
-- Median: the kingdom median alliance growth for 7 days (see "Interfaces expected", item 1).
+- Median: the kingdom median alliance growth for 7 days, `AllianceInsight.Series["power"].Rel7.KingdomMedianPctWeek` (S2 §6.2); null leaves the tile out.
 - Gainers: `AllianceHistoryVm.Rankings` row with `Days = 7`, `Gainers.Take(home.pulse.gainers)`, privacy-filtered.
 - Quiet: `HistoryService.QuietMembersAsync` for `{kid}/{tag}`, the `Quiet` group total (today's `HomeFeedService.QuietRowsAsync` logic, moved here).
 - Joined/left: count of `member_joined` / `member_left` events with `Day ≥ today − 7`.
@@ -569,7 +569,7 @@ MySQL applies the `UPDATE` assignments left to right, so `previous_utc` reads th
 
 ### 6.7 Gift card logic
 
-`GiftCardSection` builds S7's card model: `IEligibility.EvaluateAsync(new(GiftCodesClaimAll, null))` for the claim, then S7's data-state checks in S7's order (registered, player paused, runs paused, nothing to claim, run active). The Home override map is `{ NotVerified: "Home.Gift.Reason.NotVerified" }`. `POST /home/claim` is unchanged (S7 keeps it; its eligibility is S7's `HomeClaimService` on `IEligibility`). The old `ClaimCase` enum goes when S7-h lands; this spec does not keep a second rule.
+`GiftCardSection` calls S7's `IGiftCardBuilder.BuildAsync(me, new GiftCardOptions(FormAction: "/home/claim", ReasonOverrides: { NotVerified: "Home.Gift.Reason.NotVerified" }))` (S7 §4.8), which runs `IEligibility(GiftCodesClaimAll)` and then S7's data-state checks in S7's order (registered, player paused, runs paused, nothing to claim, run active), the same builder `/gift-codes` uses for My panel. `POST /home/claim` is unchanged (S7 keeps it; its eligibility is S7's `HomeClaimService` on `IEligibility`). The old `ClaimCase` enum goes when S7-h lands; this spec does not keep a second rule.
 
 ### 6.8 Caching
 
@@ -685,7 +685,7 @@ All through S2's catalog (`SettingDef` list `HomeSettings` in `Features/Home/Hom
 |---|---|---|
 | `home.alliance_member_cap` (S2 sweep) | catalog | Members tile tooltip "of {cap}" |
 | `home.upcoming_events_shown` (S2 sweep) | catalog | Signed-out "Coming up" rows |
-| `home.war_room.mode_order`, `home.war_room.tile_order`, `home.war_room.kvk_soon_hours` (S2 sweep) | catalog | **Retired** in S9-c with the War Room: removed from `SettingsCatalog`; any stored override row for these three keys is cleared by a small idempotent startup step (`Features/Home/RetiredHomeSettings.cs`, which calls `ISettings.ResetAsync` for each key; reset deletes the override row, S2 §6.4). No migration number. |
+| `home.war_room.mode_order`, `home.war_room.tile_order`, `home.war_room.kvk_soon_hours` (S2 sweep) | catalog | **Retired** in S9-c with the War Room, by S2's retired-key rule (S2 §6.4 "Retired keys"): S9-c sets `Retired = true` on the three `SettingDef`s (it does not delete them, so `ResetAsync` still finds them); they disappear from All settings and the Home group form; S2's startup sweep `RetiredSettingsSweep` deletes any stored override row; the entries are removed from the catalog one release later. No Home-specific startup step and no migration number. |
 | `kvk.live_refresh_seconds` (S2/S5) | catalog | Home auto-reload while a prep day is live |
 | `giftcodes.expiry_soon_hours` (S7) | catalog | "Soon" badge on the gift card |
 | `insights.percentile_top_cutoff`, `insights.max_verdicts` (S2) | catalog | Ring wording; verdicts are capped by both |
@@ -705,7 +705,7 @@ No new admin page. Admin > Site > **Home** (the existing section under S8's K2 m
 
 | Feature key | Default | Effect on Home |
 |---|---|---|
-| `me.dashboard` (S1 table; owner S3; S9-a adds the `FeatureCatalog` row if S3 has not) | `signed-in` | Command and FirstRun modes. Hidden: everyone gets KingdomBriefing. `NeedsVerification`/`NeedsRole`/`NeedsPlan`: KingdomBriefing plus S1's gate notice. Not previewable. |
+| `me.dashboard` (S1 table; owner S3; the `FeatureCatalog` row is added by whichever of S3-a or S9-a lands first, as S3 §9 also says) | `signed-in` | Command and FirstRun modes. Hidden: everyone gets KingdomBriefing. `NeedsVerification`/`NeedsRole`/`NeedsPlan`: KingdomBriefing plus S1's gate notice. Not previewable. |
 | `insights.verdicts`, `insights.percentiles`, `insights.anomalies` (S2) | as S2 | Verdict lines; the ring; the `target` card kind |
 | `advisor.use` (S1) | `signed-in` | Advisor next step |
 | `intel.targets` (S4) | `signed-in` | Alerts section and the `target` card |
@@ -813,6 +813,8 @@ None. Decisions the owner may veto without changing the design: Home behind the 
 ---
 
 ## Interfaces this spec expects from siblings
+
+All seven were added to the owning specs at the index pass of 2026-12-06: S2 §5.3 and §6.2 (`SeriesInsight.Rel7`/`Rel30`, `KingdomRelative.KingdomMedianPctWeek`, `RelLabel`), S4 §4.1 and §6.3 (`Intel/_ChangeRow`, `TargetAlert`), S6 §6.8 (`PushSubscriptionStore.CountForUserAsync`), S7 §4.7, §4.8 and §6.3 (`ActionVm.ReasonOverrides`, `IGiftCardBuilder`, `MySlot`), S5 §6.1 (verdict under `StoredOnly`), S3 §9 (`me.dashboard` row). The "If missing" column is kept for the build order only.
 
 | # | From | Expected | Why | If missing |
 |---|---|---|---|---|

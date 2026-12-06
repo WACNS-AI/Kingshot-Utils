@@ -5,7 +5,7 @@
 - Roadmap IDs: J1 (schedule half), J2, J5, J7, E4 (start), C10 (mapping data and job), A6/A7/A26 (math only)
 - Overhaul plan sections: §3 F3, F4, F6, §6; touches §4.9 and §4.13 as data providers only
 - Depends on: `2026-12-06-q1-s1-me-and-access-design.md` (Me context, opt-out filter, feature keys, access levels)
-- Used by: S3 (search reads settings), S4 (insights, quota consumers, game data), S5 (insights, schedule KvK days, quota), S6 (schedule domain events), S7 (schedule pages read `IScheduleService`), S8 (needs-you queue reads unmapped events and quota status)
+- Used by: S9 Home (`SeriesInsight` kingdom comparison, schedule, settings; retires `home.war_room.*` by the §6.4 retired-key rule), S3 (search reads settings), S4 (insights, quota consumers, game data), S5 (insights, schedule KvK days, quota), S6 (schedule domain events), S7 (schedule pages read `IScheduleService`), S8 (needs-you queue reads unmapped events and quota status)
 
 This spec is the foundation under four later specs. It builds engines and data, not pages. The only new
 pages are admin pages (quota planner, all settings, game data, schedule mapping).
@@ -242,8 +242,9 @@ Label rules, first match wins:
 5. `Flat` otherwise.
 6. `Unknown` when the quality gate fails.
 
-Relative framing (alliance and kingdom): when the baseline table has a median for the same kingdom and
-metric (`insight_baselines`, §6.2), add a comparison: `rel = g − median_g`. Wording: "faster than the kingdom
+Relative framing (player, alliance and kingdom; players added for S9 Home): when the baseline table has a median for the same kingdom,
+entity kind and metric (`insight_baselines`, §6.2), add a comparison: `rel = g − median_g`. The same rule runs for the 7-day and the
+30-day window (`g` and `median_g` both over that window, `window_days` 7 or 30) and is exposed on `SeriesInsight` (§6.2). Wording: "faster than the kingdom
 median (+1.4 points)" when `rel ≥ [insights.relative_margin_points]` = 0.5; "slower…" when `rel ≤ −margin`;
 "in line with the kingdom" otherwise. A median is used only when its `sample_count ≥ [insights.median_min_samples]` = 5.
 
@@ -616,7 +617,13 @@ public sealed record PlayerInsight(
     AnomalyInsight? Anomaly,
     DataCoverage Coverage);                // first day, last day, points, age of newest point
 public sealed record SeriesInsight(string Metric, long? Latest, long? Delta7, long? Delta30,
-    double? GrowthPctWeek, TrendLabel Trend, IReadOnlyList<Point> Spark);
+    double? GrowthPctWeek, TrendLabel Trend, IReadOnlyList<Point> Spark,
+    KingdomRelative? Rel7 = null, KingdomRelative? Rel30 = null);   // added for S9 Home; null when no usable median
+public enum RelLabel { Faster, Slower, Inline }
+public sealed record KingdomRelative(int WindowDays,              // 7 or 30
+    double GrowthPctWeek,                                         // this entity, compound weekly rate over the window (§5.2)
+    double KingdomMedianPctWeek,                                  // insight_baselines.median_growth_pct, same kid, kind, metric, window
+    double RelPoints, RelLabel Label);                           // rel = growth − median; label by insights.relative_margin_points (§5.3)
 public sealed record Verdict(string Id, VerdictSeverity Severity, string TextKey,
     IReadOnlyDictionary<string, object?> Args, int Priority, string? Metric);
 ```
@@ -634,6 +641,13 @@ public static class VerdictFactory
 ```
 `args` null becomes an empty dictionary; `id` must be unique within one list (used as the stable sort tie-break).
 `AllianceInsight` and `KingdomInsight` carry the same members that apply to them.
+
+**Kingdom comparison on every series (S9 Home asks for it).** `Rel7` and `Rel30` are filled for players, alliances
+and kingdoms alike, for the metrics that have baseline rows (`power`, `kills`). The baseline job therefore writes the
+`player` rows as well as the `alliance` and `kingdom` rows, for `window_days` 7 and 30 (14 stays for the trend label).
+A side is null when the entity's own growth for that window is null or the median row fails
+`insights.median_min_samples`; consumers then leave the comparison out (Home's "in the last 30 days" line, its median
+tile). The verdict wording of §5.3 uses the same values, so a page and Home never disagree.
 
 Layers:
 - `InsightMath` (static, pure): growth, label, quantile lookup, projection, anomaly (including the public pair test
@@ -894,6 +908,18 @@ property into the catalog later is one PR that copies the stored value into `app
 and keeps the old JSON key ignored on read. (5) Code that needs both (for example `QuotaContext`) receives both
 objects; nothing reads `site_settings` JSON directly.
 
+**Retired keys (one rule for every spec).** A catalog key is never deleted in the PR that stops using it, because
+`ResetAsync` and the purge below need its `SettingDef`. Instead:
+1. The PR that stops using a key marks its entry retired: `SettingDef` gains `bool Retired = false`, set to `true`.
+2. A retired key is hidden from All settings, the group forms, export and import (an imported value for it is ignored
+   and listed as "retired" in the diff); `SetAsync` refuses it; `GetAsync`/`Current` still return the default.
+3. A startup sweep, `RetiredSettingsSweep` (part of S2-1, idempotent, runs once per start, no migration number), deletes
+   the `app_settings` row of every retired key through `ResetAsync(key, "system:retired")`, so the audit shows the purge.
+4. The entry is removed from the catalog one release later (the next PR that touches that feature's settings, or a
+   clean-up PR), once every server has run the sweep. A catalog test fails if a retired key is still read by code
+   (no `SettingKey<T>` for it outside the catalog list).
+S9-c uses this rule for `home.war_room.mode_order`, `home.war_room.tile_order` and `home.war_room.kvk_soon_hours`.
+
 ### 6.5 Game-data tables (start of E4/F6)
 
 #### Model
@@ -1122,7 +1148,7 @@ anything a product owner could reasonably want different.
 |---|---|---|---|
 | `AllianceSummaryVm.MemberCap = 100` (`Features/Home/HomeViewModels.cs:28`, `_KingdomBody.cshtml:51`) | `home.alliance_member_cap` | 100 (10–500) | |
 | `UpcomingEvents.Take = 5` (`HomeViewModels.cs:147`) | `home.upcoming_events_shown` | 5 (1–20) | |
-| War Room mode logic (`WarRoom.cs`: KvK live, else next event, else quiet; tiles reset, next, KvK day or "then") | `home.war_room.mode_order` (list: `kvk,event,quiet`); `home.war_room.tile_order` (`reset,next,then`); `home.war_room.kvk_soon_hours` (0 = no limit) | as listed | KvK soon day takes tile 3 only within this many hours |
+| War Room mode logic (`WarRoom.cs`: KvK live, else next event, else quiet; tiles reset, next, KvK day or "then") | `home.war_room.mode_order` (list: `kvk,event,quiet`); `home.war_room.tile_order` (`reset,next,then`); `home.war_room.kvk_soon_hours` (0 = no limit) | as listed | KvK soon day takes tile 3 only within this many hours. Retired by S9-c with the War Room (§6.4 retired keys) |
 | TC buckets ≤20/21–24/25–29/30+ (`AllianceCompare.cs:5–12`) | `alliance.tc_bucket_bounds` (int list) | 20,24,29 | Labels derived from bounds ("≤20", "21–24", "25–29", "30+") |
 | `PowerBandCount = 10` (`AllianceCompare.cs:14`) | `alliance.power_band_count` | 10 (4–20) | |
 | `ColourIndex` 1..7, `AllianceColour.SeriesCount = 6` | kept in code | 6 | Equals the CSS tokens `--series-1..6`; a design constant, not a rule |
@@ -1363,3 +1389,4 @@ anomaly sizes (§5.6), and "no free-website discount until measured" in the quot
 - S7: pages on `IScheduleService`; deletes `EventsService` and the Events hub; `events.availability_group_hours`;
   reads `ScheduleResult.Partial` and `SourceAges` for its notices.
 - S8: admin menu placement, the "Needs you" queue reading `IScheduleMappingQueue` and the quota verdict.
+- S9: nothing new; S9 reads `SeriesInsight.Rel7`/`Rel30` (§6.2) and retires the `home.war_room.*` keys by §6.4.
