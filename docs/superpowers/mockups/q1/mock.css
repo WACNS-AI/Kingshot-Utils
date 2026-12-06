@@ -1,0 +1,203 @@
+/* Q1 mockups: the only CSS that is not the real app.css. Two parts.
+   1. mock-*  the frame around a mockup (label bar, phone frames, state panels). Never built.
+   2. kx-*    proposed components the Q1 specs ask for that v2 does not have yet (verdict lines, day bars, feed, meters...).
+              Built from --k- tokens only (Semantic Only Rule), logical properties only (RTL mirrors), so a builder can lift
+              them into css/v2/app as k- components. */
+
+/* ---------- 1. Mockup frame ---------- */
+.mock-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--k-space-2) var(--k-space-4);
+  padding: var(--k-space-2) var(--k-space-4);
+  border-block-end: 1px dashed var(--k-line-strong);
+  background: var(--k-surface); color: var(--k-text-2); font-size: var(--k-text-sm);
+}
+.mock-bar strong { color: var(--k-text); }
+.mock-bar a { color: var(--k-text); }
+.mock-bar select { min-block-size: 2rem; border-radius: var(--k-radius-sm); background: var(--k-bg); color: var(--k-text); border: 1px solid var(--k-line-strong); }
+.mock-ref { color: var(--k-text-2); font-size: var(--k-text-xs); font-weight: 400; letter-spacing: 0; text-transform: none; }
+.mock-wrap { max-inline-size: var(--k-page-max); margin-inline: auto; padding: var(--k-space-6) var(--k-gutter); display: grid; gap: var(--k-space-5); }
+.mock-h { font-size: var(--k-text-xl); font-weight: 650; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--k-space-3); }
+.mock-phones { display: flex; flex-wrap: wrap; gap: var(--k-space-6); align-items: flex-start; }
+.mock-phone { margin: 0; display: grid; gap: var(--k-space-2); justify-items: center; }
+.mock-phone iframe {
+  inline-size: 390px; block-size: 844px; border: 10px solid var(--k-surface); border-radius: 48px;
+  box-shadow: 0 0 0 1px var(--k-line-strong), var(--k-shadow-2); background: var(--k-bg);
+}
+.mock-phone figcaption { color: var(--k-text-2); font-size: var(--k-text-sm); }
+.mock-states { display: grid; gap: var(--k-space-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); align-items: start; }
+.mock-state { position: relative; display: grid; gap: var(--k-space-3); padding: var(--k-space-6) var(--k-space-4) var(--k-space-4); border: 1.5px dashed var(--k-line-strong); border-radius: var(--k-radius-lg); }
+.mock-tag {
+  position: absolute; inset-block-start: calc(-1 * var(--k-space-3)); inset-inline-start: var(--k-space-4);
+  padding: 0.125rem var(--k-space-3); border-radius: var(--k-radius-pill);
+  background: var(--k-text); color: var(--k-bg); font-size: var(--k-text-xs); font-weight: 700; letter-spacing: 0.04em;
+}
+html.mock-framed .mock-only { display: none !important; }
+
+/* ---------- 2. Proposed components ---------- */
+
+/* Header day strip (S7 C5): 36px desktop, 32px phone, chips scroll sideways, reset first. */
+.kx-strip { padding-inline: var(--k-space-2); border-block-end: 1px solid var(--k-line); background: var(--k-surface-glass); font-size: var(--k-text-xs); }
+.kx-strip-in { display: flex; align-items: center; gap: var(--k-space-3); min-block-size: 36px; padding-block: var(--k-space-1); max-inline-size: var(--k-page-max); margin-inline: auto; padding-inline: var(--k-gutter); overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
+.kx-strip b { font-variant-numeric: tabular-nums; color: var(--k-text); }
+.kx-strip a { color: var(--k-text); text-decoration: none; display: inline-flex; align-items: center; gap: var(--k-space-1); }
+.kx-strip-sep { inline-size: 1px; block-size: 1rem; background: var(--k-line-strong); flex: none; }
+.kx-dot { inline-size: 0.5rem; block-size: 0.5rem; border-radius: 50%; background: var(--k-text-2); flex: none; display: inline-block; }
+.kx-dot--live { background: var(--k-win); box-shadow: 0 0 0 3px color-mix(in srgb, var(--k-win) 25%, transparent); }
+.kx-strip-x { margin-inline-start: auto; color: var(--k-text-2) !important; }
+@media (max-width: 63.98rem) { .kx-strip-in { min-block-size: 32px; } }
+
+/* Verdict lines (S4 K/_VerdictLines, S2 Verdict): dot + icon per severity, never colour alone. */
+.kx-verdicts { display: grid; gap: var(--k-space-2); margin: 0; padding: 0; list-style: none; }
+.kx-verdict { display: flex; align-items: baseline; gap: var(--k-space-2); font-weight: 550; }
+.kx-sev { flex: none; display: inline-grid; place-items: center; inline-size: 1.25rem; block-size: 1.25rem; border-radius: 50%; font-size: var(--k-text-xs); font-weight: 800; color: var(--k-bg); background: var(--k-text-2); transform: translateY(0.15em); }
+.kx-sev[data-sev="good"] { background: var(--k-win); }
+.kx-sev[data-sev="warn"] { background: var(--k-warn); }
+.kx-sev[data-sev="bad"] { background: var(--k-loss); }
+.kx-verdict small { color: var(--k-text-2); font-weight: 400; }
+
+/* Ranked action cards (overhaul 4.1 briefing strip). */
+.kx-brief { display: grid; gap: var(--k-space-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); margin: 0; padding: 0; list-style: none; }
+.kx-brief-card { --kx-tone: var(--k-accent-2); position: relative; display: grid; gap: var(--k-space-2); align-content: start; padding: var(--k-space-4); border: 1px solid var(--k-line); border-radius: var(--k-radius-lg); background: linear-gradient(160deg, color-mix(in srgb, var(--kx-tone) 8%, var(--k-surface)), var(--k-surface) 60%); color: var(--k-text); text-decoration: none; overflow: hidden; }
+.kx-brief-card::after { content: ""; position: absolute; inset-inline-start: 0; inset-block: var(--k-space-4); inline-size: 3px; border-radius: var(--k-radius-pill); background: var(--kx-tone); }
+.kx-brief-card[data-tone="gift"] { --kx-tone: var(--k-warn); }
+.kx-brief-card[data-tone="battle"] { --kx-tone: var(--k-loss); }
+.kx-brief-card[data-tone="win"] { --kx-tone: var(--k-win); }
+.kx-brief-card[data-tone="info"] { --kx-tone: var(--k-info); }
+.kx-brief-top { display: flex; align-items: center; justify-content: space-between; gap: var(--k-space-2); color: var(--k-text-2); font-size: var(--k-text-xs); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+:lang(ar) .kx-brief-top { letter-spacing: 0; text-transform: none; }
+.kx-brief-title { font-size: var(--k-text-lg); font-weight: 700; line-height: var(--k-lh-snug); }
+.kx-brief-meta { color: var(--k-text-2); font-size: var(--k-text-sm); }
+.kx-brief-go { margin-block-start: auto; justify-self: start; }
+.kx-ico { display: inline-grid; place-items: center; inline-size: 2.25rem; block-size: 2.25rem; border-radius: var(--k-radius-md); background: color-mix(in srgb, var(--kx-tone, var(--k-accent)) 22%, transparent); color: var(--kx-tone, var(--k-text)); flex: none; }
+.kx-ico svg { inline-size: 1.25rem; block-size: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Meter: a share or progress bar. --kx-v = fill, optional --kx-m = median marker. */
+.kx-meter { position: relative; block-size: 0.5rem; border-radius: var(--k-radius-pill); background: var(--k-line); overflow: visible; }
+.kx-meter > i { display: block; block-size: 100%; inline-size: var(--kx-v, 0%); border-radius: inherit; background: linear-gradient(90deg, var(--k-accent), var(--k-accent-2)); }
+.kx-meter[data-tone="win"] > i { background: var(--k-win); }
+.kx-meter[data-tone="warn"] > i { background: var(--k-warn); }
+.kx-meter--thin { block-size: 0.3125rem; }
+.kx-meter[style*="--kx-m"]::after { content: ""; position: absolute; inset-block: -3px; inset-inline-start: var(--kx-m); inline-size: 2px; background: var(--k-text); }
+
+/* Ring: conic progress (claimed codes, percentile). */
+.kx-ring { --kx-v: 0; display: inline-grid; place-items: center; inline-size: 5.5rem; block-size: 5.5rem; border-radius: 50%; flex: none;
+  background: conic-gradient(var(--k-accent-2) calc(var(--kx-v) * 1%), var(--k-line) 0); }
+/* The figure sits on its own solid disc, so its contrast never depends on the ring colour. */
+.kx-ring b { display: grid; place-content: center; inline-size: 80%; block-size: 80%; border-radius: 50%; background: var(--k-surface); color: var(--k-text); font-size: var(--k-text-xl); font-weight: 750; font-variant-numeric: tabular-nums; line-height: 1; text-align: center; }
+.kx-ring small { display: block; color: var(--k-text-2); font-size: var(--k-text-xs); font-weight: 600; }
+
+/* Two-sided duel bar (S5 day bars, KvK split): us from inline-start in series-1, them in series-2. */
+.kx-days { display: grid; gap: var(--k-space-3); margin: 0; padding: 0; list-style: none; }
+.kx-day { display: grid; gap: var(--k-space-2); padding: var(--k-space-3) var(--k-space-4); border: 1px solid var(--k-line); border-radius: var(--k-radius-lg); background: var(--k-surface); min-block-size: 72px; }
+.kx-day[data-status="live"] { border-color: var(--k-accent); box-shadow: 0 0 0 1px var(--k-accent); }
+.kx-day--total { background: transparent; border-style: dashed; }
+.kx-day-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--k-space-2) var(--k-space-3); }
+.kx-day-head .k-kvk-day__badge { inline-size: 2.25rem; block-size: 2.25rem; }
+.kx-day[data-status="live"] .k-kvk-day__badge { background: var(--k-accent); color: var(--k-on-accent); }
+.kx-day-theme { font-weight: 650; }
+.kx-day-row { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr) 4.5rem 5rem; align-items: center; gap: var(--k-space-3); font-variant-numeric: tabular-nums; }
+.kx-day-row > :first-child { text-align: end; }
+.kx-day-row .kx-win { font-weight: 800; }
+.kx-margin { text-align: end; font-weight: 700; }
+.kx-margin[data-sign="1"] { color: var(--k-win); }
+.kx-margin[data-sign="-1"] { color: var(--k-loss); }
+.kx-duel { position: relative; display: flex; gap: 2px; block-size: 0.875rem; }
+.kx-duel > i { display: block; block-size: 100%; }
+.kx-duel__us { inline-size: var(--kx-us, 50%); background: var(--k-series-1); border-start-start-radius: var(--k-radius-pill); border-end-start-radius: var(--k-radius-pill); }
+.kx-duel__them { flex: 1; background: var(--k-series-2); border-start-end-radius: var(--k-radius-pill); border-end-end-radius: var(--k-radius-pill); }
+.kx-duel--soon { border: 1.5px dashed var(--k-line-strong); border-radius: var(--k-radius-pill); }
+.kx-duel__tick { position: absolute; inset-block: -4px; inset-inline-start: var(--kx-tick); inline-size: 2px; background: var(--k-text); }
+@media (max-width: 44.98rem) {
+  .kx-day-row { grid-template-columns: 1fr 1fr; grid-template-areas: "bar bar" "us them" "m m"; row-gap: var(--k-space-1); }
+  .kx-day-row > :nth-child(1) { grid-area: us; text-align: start; }
+  .kx-day-row > :nth-child(2) { grid-area: bar; }
+  .kx-day-row > :nth-child(3) { grid-area: them; text-align: end; }
+  .kx-day-row > :nth-child(4) { grid-area: m; text-align: center; }
+  .kx-duel { block-size: 12px; }
+}
+
+/* Change feed timeline (S4 Intel/_ChangeFeed). */
+.kx-feed { display: grid; gap: var(--k-space-1); margin: 0; padding: 0; list-style: none; }
+.kx-feed-day { margin-block-start: var(--k-space-3); color: var(--k-text-2); font-size: var(--k-text-xs); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+:lang(ar) .kx-feed-day { letter-spacing: 0; text-transform: none; }
+.kx-feed-row { --kx-tone: var(--k-text-2); position: relative; display: grid; grid-template-columns: 2.25rem minmax(0, 1fr) auto; align-items: center; gap: var(--k-space-3); padding-block: var(--k-space-2); }
+.kx-feed-row::before { content: ""; position: absolute; inset-inline-start: calc(1.125rem - 1px); inset-block: 0; inline-size: 2px; background: var(--k-line); z-index: -1; }
+.kx-feed-row[data-tone="win"] { --kx-tone: var(--k-win); }
+.kx-feed-row[data-tone="loss"] { --kx-tone: var(--k-loss); }
+.kx-feed-row[data-tone="info"] { --kx-tone: var(--k-info); }
+.kx-feed-row[data-tone="warn"] { --kx-tone: var(--k-warn); }
+.kx-feed-row .kx-ico { border-radius: 50%; background: color-mix(in srgb, var(--kx-tone) 22%, var(--k-surface)); }
+.kx-feed-when { color: var(--k-text-2); font-size: var(--k-text-xs); white-space: nowrap; }
+.kx-feed-new { display: flex; align-items: center; gap: var(--k-space-2); color: var(--k-accent-2); font-size: var(--k-text-xs); font-weight: 700; }
+.kx-feed-new::before, .kx-feed-new::after { content: ""; flex: 1; block-size: 1px; background: currentColor; opacity: 0.5; }
+
+/* Chart (S4 Intel/_Chart): server SVG 320x140. */
+.kx-chart-svg { display: block; inline-size: 100%; block-size: auto; overflow: visible; }
+.kx-chart-svg .grid { stroke: var(--k-line); stroke-width: 1; }
+.kx-chart-svg .line { fill: none; stroke: var(--k-series-1); stroke-width: 2.25; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.kx-chart-svg .line--2 { stroke: var(--k-series-2); stroke-dasharray: 5 4; }
+.kx-chart-svg .area { fill: color-mix(in srgb, var(--k-series-1) 16%, transparent); }
+.kx-chart-svg .mark { fill: var(--k-bg); stroke: var(--k-accent-2); stroke-width: 2; }
+.kx-chart-svg text { fill: var(--k-text-2); font-size: 8px; font-family: var(--k-font-sans); }
+.kx-ranges { display: flex; flex-wrap: wrap; gap: var(--k-space-2); }
+.kx-ranges .k-chip { min-block-size: 2.25rem; }
+.kx-ranges, .kx-scroll { overflow-x: auto; scrollbar-width: none; }
+@media (max-width: 39.98rem) { .kx-ranges, .kx-scroll { flex-wrap: nowrap; } }
+
+/* Chip rows that scroll on phones (badges row, filters). */
+.kx-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--k-space-2); }
+@media (max-width: 39.98rem) { .kx-row.kx-scroll { flex-wrap: nowrap; padding-block-end: var(--k-space-1); } }
+.kx-troop { display: inline-flex; align-items: center; gap: var(--k-space-1); padding: 0.125rem var(--k-space-3); border: 1px solid var(--k-line-strong); border-radius: var(--k-radius-pill); font-size: var(--k-text-sm); white-space: nowrap; }
+.kx-troop b { font-variant-numeric: tabular-nums; }
+.kx-troop[data-top] { border-color: var(--k-accent-2); box-shadow: inset 0 0 0 1px var(--k-accent-2); }
+.kx-chip-muted { opacity: 0.75; border-style: dashed !important; }
+
+/* Hero lineup strip (S4 4.5 item 6): grid on desktop, snap strip on phone. */
+.kx-heroes { display: grid; gap: var(--k-space-3); grid-template-columns: repeat(5, minmax(9.5rem, 1fr)); margin: 0; padding: 0; list-style: none; }
+@media (max-width: 63.98rem) { .kx-heroes { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 10.5rem; overflow-x: auto; scroll-snap-type: x mandatory; padding-block-end: var(--k-space-2); } .kx-heroes > li { scroll-snap-align: start; } }
+.kx-hero { --kx-tone: var(--k-info); display: grid; gap: var(--k-space-2); padding: var(--k-space-3); border: 1px solid var(--k-line); border-radius: var(--k-radius-lg); background: linear-gradient(180deg, color-mix(in srgb, var(--kx-tone) 8%, var(--k-surface)), var(--k-surface) 45%); }
+.kx-hero[data-q="mythic"] { --kx-tone: var(--k-warn); }
+.kx-hero[data-q="epic"] { --kx-tone: var(--k-series-5); }
+.kx-hero-face { display: grid; place-items: center; inline-size: 4.5rem; block-size: 4.5rem; border-radius: var(--k-radius-md); background: color-mix(in srgb, var(--kx-tone) 30%, var(--k-bg)); font-size: var(--k-text-2xl); font-weight: 800; color: var(--k-text); border: 1px solid color-mix(in srgb, var(--kx-tone) 60%, transparent); }
+.kx-hero-name { font-weight: 700; }
+.kx-stars { color: var(--k-warn); letter-spacing: 1px; font-size: var(--k-text-sm); }
+
+/* Stat tile extras (S4 Intel/_StatTile): rank chip + delta chip under a K/_Stat. */
+.kx-tiles { display: grid; gap: var(--k-space-3); grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 63.98rem) { .kx-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.kx-tile { display: grid; gap: var(--k-space-2); align-content: start; padding: var(--k-space-4); }
+.kx-tile .k-stat__value { font-size: var(--k-text-2xl); }
+
+/* Locked panel (gate, S1 4.4 / S5 4.3.1). */
+.kx-lock { display: grid; gap: var(--k-space-3); justify-items: start; padding: var(--k-space-5); border: 1px dashed var(--k-line-strong); border-radius: var(--k-radius-lg); background: var(--k-surface); }
+
+/* Sticky selection bar (S4 roster). */
+.kx-selbar { position: sticky; inset-block-end: var(--k-space-4); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: var(--k-space-2) var(--k-space-3); padding: var(--k-space-2) var(--k-space-2) var(--k-space-2) var(--k-space-4); border: 1px solid var(--k-line-strong); border-radius: var(--k-radius-pill); background: var(--k-surface-glass); -webkit-backdrop-filter: blur(var(--k-blur)); backdrop-filter: blur(var(--k-blur)); box-shadow: var(--k-shadow-2); }
+@media (max-width: 63.98rem) { .kx-selbar { inset-block-end: calc(4rem + 1.5rem); } }
+
+/* Phone action row (S4 4.5): primary action plus a More sheet below 640px. */
+.kx-phone-only { display: none !important; }
+@media (max-width: 39.98rem) { .kx-wide-only { display: none !important; } .kx-phone-only { display: inline-flex !important; } }
+
+/* Generic layout helpers for the mockups' new sections. */
+.kx-grid2 { display: grid; gap: var(--k-space-5); align-items: start; }
+@media (min-width: 64rem) { .kx-grid2 { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } .kx-grid2--even { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.kx-stack { display: grid; gap: var(--k-space-4); align-content: start; min-inline-size: 0; }
+.kx-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--k-space-2) var(--k-space-3); }
+.kx-h2 { font-size: var(--k-text-lg); font-weight: 650; display: flex; align-items: center; gap: var(--k-space-2); }
+.kx-muted { color: var(--k-text-2); font-size: var(--k-text-sm); }
+.kx-reason { display: flex; flex-wrap: wrap; gap: var(--k-space-1) var(--k-space-2); color: var(--k-text-2); font-size: var(--k-text-sm); }
+.kx-reason a { color: var(--k-accent-2); font-weight: 600; }
+.kx-big { font-size: clamp(var(--k-text-2xl), 5vw, var(--k-text-4xl)); font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; line-height: 1; }
+.kx-check { inline-size: 1.25rem; block-size: 1.25rem; accent-color: var(--k-accent); }
+.kx-member { display: flex; align-items: center; gap: var(--k-space-3); min-inline-size: 0; }
+.kx-member a { color: var(--k-text); font-weight: 650; text-decoration: none; }
+.kx-cell-bar { display: grid; gap: var(--k-space-1); min-inline-size: 7rem; }
+
+/* Gift code card text. v2 has two .k-code rules: the inline code pill (60-home, mono, 0.04em tracking) and the code card
+   (60-gifts, li.k-code). The card inherits the pill's mono font and tracking, so its status lines would be set in mono.
+   Only the code itself should be mono. Builder: rename one of the two. */
+li.k-code > :not(.k-code__copy) { font-family: var(--k-font-sans); letter-spacing: 0; }
+
+/* Mock tab panels use the hidden attribute; keep it stronger than inline display. */
+[hidden] { display: none !important; }
