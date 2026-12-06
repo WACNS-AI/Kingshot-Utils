@@ -3,6 +3,8 @@
    its cell and the strip slides up by one (translateY), then js collapses it back to the new digit. Without the script the
    tiles still show the number the server wrote. */
 @layer k-components {
+  /* No size containment here: a countdown often sits in a shrink-to-fit wrapper (calendar rows, sign-up rows) that takes its
+     width from the tiles, and inline-size containment would collapse that wrapper. */
   .k-cd {
     --k-cd-digit-h: 1.1em;
     display: inline-block;
@@ -17,10 +19,11 @@
   }
 
   .k-cd__tile {
-    /* The tiles share the row and shrink with it (320 px, zoomed text, three-digit days); when even that is too tight they wrap
-       to a second row rather than spill out. */
-    flex: 1 1 3.5rem;
-    min-inline-size: 0;
+    /* Each tile starts at its minimum and grows to share the row. The row breaks only when the tiles' minimum widths plus the
+       gaps no longer fit (four tiles need 4 x 3.75rem + 3 gaps), so a countdown stays on one row wherever it fits and never
+       spills out of a narrow container. Unit names do not wrap (below), so a tile is never narrower than its label. */
+    flex: 1 0 3.75rem;
+    min-inline-size: 3.75rem;
     max-inline-size: 6rem;
     display: grid;
     justify-items: center;
@@ -47,7 +50,7 @@
     font-size: clamp(var(--k-text-lg), 7vw, var(--k-text-2xl));
     font-weight: 700;
     line-height: var(--k-cd-digit-h);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.02em; /* Latin digits only */
     font-variant-numeric: tabular-nums;
   }
 
@@ -86,10 +89,11 @@
     color: var(--k-text-2);
     font-size: var(--k-text-xs);
     font-weight: 600;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.06em; /* Latin unit names; the Arabic reset is below */
     text-transform: uppercase;
     text-align: center;
-    overflow-wrap: anywhere;
+    overflow-wrap: normal;
+    white-space: nowrap;
   }
 
   /* Arabic has no capitals and joins its letters: spacing them out would break the words. */
@@ -162,6 +166,7 @@
 
   .k-phase__label {
     padding-inline: var(--k-space-1);
-    overflow-wrap: anywhere;
+    overflow-wrap: normal;
+    text-wrap: balance;
   }
 }

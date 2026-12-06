@@ -202,7 +202,7 @@
 </main>
 
 <footer class="k-footer">
-    <p>@Html.Raw(Html.Encode(L["Footer.Unofficial"].Value).Replace("Century Games", "<bdi>Century Games</bdi>"))</p>
+    <p>@Html.Raw(string.Format(CultureInfo.CurrentCulture, Html.Encode(L["Footer.Unofficial"].Value), "<bdi dir=\"ltr\" class=\"k-nowrap\">Century Games</bdi>"))</p>
     <p class="k-footer-links"><a href="~/plans">@L["Nav.Plans"]</a> <span aria-hidden="true">·</span> <a href="~/privacy">@L["Footer.Privacy"]</a></p>
 </footer>
 
@@ -212,7 +212,16 @@
     {
         <a class="k-tab" href="@Url.Content("~" + tab.Href)" data-tab="@tab.Id" aria-current="@(tab.Id == shell.ActiveTab ? "page" : null)">
             <span class="k-tab-ico"><partial name="_NavIcon" model="@tab.IconId"/></span>
-            <span class="k-tab-label">@L[tab.LabelKey]</span>
+            @* A game term with its own tab key (Nav.Tab.{id}, e.g. KvK) stays Latin in every language, isolated left to right. *@
+            @{ var tabOwn = L[$"Nav.Tab.{char.ToUpperInvariant(tab.Id[0])}{tab.Id[1..]}"]; }
+            @if (!tabOwn.ResourceNotFound)
+            {
+                <span class="k-tab-label"><bdi dir="ltr">@tabOwn.Value</bdi></span>
+            }
+            else
+            {
+                <span class="k-tab-label">@L[tab.LabelKey]</span>
+            }
         </a>
     }
     @* "More" is a link to the dialog after this nav (the bottom sheet contract of K/_Sheet): without scripts the #more-sheet

@@ -203,9 +203,12 @@ public class AppCssTests
         // The one allowed case: a safe-area inset is a physical edge of the device (the notch is on the left or right whichever way
         // the text runs), so its env(safe-area-inset-left|right) declarations are physical on purpose.
         var safeArea = new Regex(@"[^;{}]*:[^;{}]*safe-area-inset-(left|right)[^;{}]*;");
+        // The other: a down caret is drawn with its right and bottom borders turned 45 degrees; it has no reading direction and must
+        // not mirror in right-to-left (ArabicCssRulesTests checks that caret rules use no logical side).
+        var caret = new Regex(@"[^{};]*caret[^{};]*\{[^{}]*\}");
         foreach (var file in V2Files())
         {
-            var m = physical.Match(safeArea.Replace(StripComments(File.ReadAllText(file)), ""));
+            var m = physical.Match(caret.Replace(safeArea.Replace(StripComments(File.ReadAllText(file)), ""), ""));
             Assert.False(m.Success, $"{Path.GetRelativePath(CssDir, file)} uses a physical direction ({m.Value.Trim()}); use the logical property");
         }
     }

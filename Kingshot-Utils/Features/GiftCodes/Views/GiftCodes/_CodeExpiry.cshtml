@@ -1,4 +1,4 @@
-@* The expiry line of a code: the label, then the time in the viewer's zone, or a dash that says "No expiry announced". Model: the expiry. *@
+@* The expiry line of a code: the label, then the time in the viewer's zone, or the words "No expiry known". Model: the expiry. *@
 @using System.Globalization
 @model DateTime?
 <span class="k-code__expiry">
@@ -9,7 +9,6 @@
     }
     else
     {
-        <span data-giftcode-no-expiry title="@L["GiftCodes.NoExpiry"]">—</span>
-        <span class="k-sr">@L["GiftCodes.NoExpiry"]</span>
+        <span data-giftcode-no-expiry>@L["GiftCodes.NoExpiry"]</span>
     }
 </span>

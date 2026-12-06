@@ -159,9 +159,14 @@ public class CountdownTests
         var css = File.ReadAllText(Path.Combine(Features.SiteCssTests.RepoRoot(), "Kingshot-Utils", "wwwroot", "css", "v2", "app", "50-countdown.css"));
         Assert.Contains("translateY", css);
         Assert.Contains("@keyframes k-cd-roll", css);
-        // Tiles share the row and may shrink (320 px, zoom, long Arabic unit names) or wrap; they never keep a fixed minimum width.
-        Assert.Matches(@"\.k-cd__tile\s*\{[^}]*flex:\s*1 1 [^;]+;[^}]*min-inline-size:\s*0", css);
-        Assert.Contains("flex-wrap: wrap", css);
+        // Tiles start at a floor (a unit name never breaks mid-word) and grow to share the row; the row breaks only when the floors
+        // plus the gaps no longer fit. No size containment: shrink-to-fit wrappers (calendar and sign-up rows) take their width
+        // from the tiles, and containment would collapse them.
+        Assert.Matches(@"\.k-cd__tile\s*\{[^}]*flex:\s*1 0 3\.75rem;[^}]*min-inline-size:\s*3\.75rem", css);
+        Assert.Matches(@"\.k-cd__tiles\s*\{[^}]*flex-wrap:\s*wrap", css);
+        Assert.DoesNotContain("container-type", css);
+        Assert.DoesNotContain("@container", css);
+        Assert.Matches(@"\.k-cd__unit\s*\{[^}]*overflow-wrap:\s*normal;[^}]*white-space:\s*nowrap", css);
         // The roll's fallback timer reads the animation's duration (the --k-dur-base token) instead of its own number.
         var js = File.ReadAllText(Path.Combine(Features.SiteCssTests.RepoRoot(), "Kingshot-Utils", "wwwroot", "js", "k", "countdown.js"));
         Assert.Contains("animationDuration", js);

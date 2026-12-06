@@ -137,19 +137,9 @@
     gap: var(--k-space-2);
   }
 
-  .k-code {
-    padding: var(--k-space-2) var(--k-space-3);
-    border: 1px solid var(--k-line-strong);
-    border-radius: var(--k-radius-sm);
-    background: var(--k-surface);
-    font-family: var(--k-font-mono); /* Latin code */
-    font-size: var(--k-text-lg);
-    overflow-wrap: anywhere;
-  }
-
   /* The inline chip keeps its code on one line (never squeezed to a column of letters); only a code wider than its line breaks. */
-  span.k-code,
-  code.k-code {
+  span.k-code-chip,
+  code.k-code-chip {
     display: inline-block;
     max-inline-size: 100%;
     white-space: nowrap;

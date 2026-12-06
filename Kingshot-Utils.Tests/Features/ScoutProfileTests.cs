@@ -67,7 +67,7 @@ public class ScoutProfileTests
         // The ranks card's caption is its title; the section carries no second visible heading.
         Assert.Equal(1, Regex.Matches(html, @">\s*Kingdom ranks\s*<").Count);
         Assert.DoesNotContain("id=\"ranks-title\"", html);
-        Assert.Contains("<bdi>Century Games</bdi>", html);
+        Assert.Contains("<bdi dir=\"ltr\" class=\"k-nowrap\">Century Games</bdi>.", html);
     }
 
     [Fact]

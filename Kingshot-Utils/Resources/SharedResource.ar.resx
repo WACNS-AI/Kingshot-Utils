@@ -12,6 +12,7 @@
   <data name="Nav.Alliances" xml:space="preserve"><value>التحالفات</value></data>
   <data name="Nav.Kingdoms" xml:space="preserve"><value>الممالك</value></data>
   <data name="Nav.Kvk" xml:space="preserve"><value>حرب الممالك</value></data>
+  <data name="Nav.Tab.Kvk" xml:space="preserve"><value>KvK</value></data>
   <data name="Nav.Events" xml:space="preserve"><value>الفعاليات</value></data>
   <data name="Nav.More" xml:space="preserve"><value>المزيد</value></data>
   <data name="Nav.Scout" xml:space="preserve"><value>استطلاع</value></data>
@@ -27,7 +28,7 @@
   <data name="Chronicle.Kind.Win" xml:space="preserve"><value>فوز</value></data>
   <data name="Chronicle.Kind.Join" xml:space="preserve"><value>انضمام</value></data>
   <data name="Chronicle.Kind.Milestone" xml:space="preserve"><value>إنجاز</value></data>
-  <data name="Footer.Unofficial" xml:space="preserve"><value>أداة غير رسمية صنعها لاعبون، ولا علاقة لها بشركة Century Games.</value></data>
+  <data name="Footer.Unofficial" xml:space="preserve"><value>أداة غير رسمية صنعها لاعبون، ولا علاقة لها بشركة {0}.</value></data>
   <data name="Home.Title" xml:space="preserve"><value>مملكتك في لمحة</value></data>
   <data name="NotAvailable" xml:space="preserve"><value>غير متاح</value></data>
   <data name="Data.JustNow" xml:space="preserve"><value>حُدِّثت للتو</value></data>
@@ -1382,7 +1383,7 @@
   <data name="GiftCodes.New" xml:space="preserve"><value>جديد</value></data>
   <data name="GiftCodes.Expires" xml:space="preserve"><value>ينتهي</value></data>
   <data name="GiftCodes.Found" xml:space="preserve"><value>عُثر عليه</value></data>
-  <data name="GiftCodes.NoExpiry" xml:space="preserve"><value>لم يُعلن تاريخ انتهاء</value></data>
+  <data name="GiftCodes.NoExpiry" xml:space="preserve"><value>لا يُعرف تاريخ الانتهاء</value></data>
   <data name="GiftCodes.RedeemHow" xml:space="preserve"><value>داخل اللعبة: الصورة الرمزية ثم الإعدادات ثم رمز الهدية. أو عبر الويب:</value></data>
   <data name="GiftCodes.RedeemLink" xml:space="preserve"><value>صفحة رموز الهدايا الرسمية</value></data>
   <data name="Admin.Tab.GiftCodes" xml:space="preserve"><value>رموز الهدايا</value></data>

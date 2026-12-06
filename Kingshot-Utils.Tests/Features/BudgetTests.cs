@@ -22,7 +22,8 @@ public class BudgetTests
     /// </summary>
     // The v2 spec (section 6.3.1) wants 70 KB; docs/css-budget.md says why the file is not there yet and what it would take.
     // The style guide's rules moved to admin.css (only /admin/style uses them): 117,421 to 114,683 bytes.
-    private const int RecordedStylesheetBytes = 115_400;
+    // DC-2 (Arabic and wrapping fixes) adds about 0.5 KB: the Arabic resets, the countdown container query, the search-button hide rule.
+    private const int RecordedStylesheetBytes = 115_900;
 
     /// <summary>The owner bundle (admin.min.css), which only the admin layout loads on top of app.min.css.</summary>
     private const int AdminStylesheetBytes = 40_000;

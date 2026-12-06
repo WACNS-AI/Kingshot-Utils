@@ -22,7 +22,7 @@
   /* Arabic has no letter-spacing: tracking breaks the joins between letters. */
   :lang(ar) :is(h1, h2, h3, h4),
   :lang(ar) body,
-  :lang(ar) :is(.k-brand, .k-page-title, .k-cal__title, .k-home-title, .k-home-hero-title, .k-sg-panel-title, .k-sg-type-display) {
+  :lang(ar) :is(.k-sg-panel-title, .k-sg-type-display) {
     letter-spacing: 0;
   }
 
@@ -73,5 +73,13 @@
     h1 {
       font-size: var(--k-text-4xl);
     }
+  }
+}
+
+/* The same reset for the headings and numbers that component and page rules track (a later layer wins whatever the selector weight, so
+   a reset in k-base would lose to them). */
+@layer k-utilities {
+  :lang(ar) :is(.k-brand, .k-page-title, .k-cal__title, .k-home-title, .k-home-hero-title, .k-stat__value, .k-home-gift-count, .k-plan-price) {
+    letter-spacing: 0;
   }
 }

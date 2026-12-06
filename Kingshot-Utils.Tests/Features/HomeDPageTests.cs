@@ -161,7 +161,7 @@ public class HomeDPageTests
         Assert.Contains("id=\"gift-card\"", html);
         Assert.Contains("1 free gift code", html);
         Assert.Contains("Newest:", html);
-        Assert.Contains("<span class=\"k-code\" dir=\"ltr\">GIFT01</span>", html);
+        Assert.Contains("<span class=\"k-code-chip\" dir=\"ltr\">GIFT01</span>", html);
     }
 
     [Fact]
@@ -331,7 +331,7 @@ public class HomeDPageTests
         Assert.Contains("غرفة العمليات", html);
         Assert.Contains("موجز المعلومات", html);
         Assert.Matches("<time [^>]*dir=\"ltr\"[^>]*data-k-countdown", html);
-        Assert.Contains("<span class=\"k-code\" dir=\"ltr\">GIFT01</span>", html);
+        Assert.Contains("<span class=\"k-code-chip\" dir=\"ltr\">GIFT01</span>", html);
     }
 
     [Fact]
