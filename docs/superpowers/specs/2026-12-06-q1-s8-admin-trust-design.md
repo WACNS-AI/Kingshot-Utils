@@ -4,7 +4,7 @@
 **Roadmap IDs:** K1, K2, K3, M1, M2, I1
 **Overhaul plan sections:** §5 (admin restructure), §4.18 (Account: verification entry), §4.22 (privacy and site pages), §4.12 (the redeem admin split), §6 (settings), §9 decision 3 (screenshot reading)
 **Depends on:**
-- `2026-12-06-q1-s1-me-and-access-design.md`: `IGovernorVerification`, `IOptOutService`, `IPlayerPrivacy`, `IMeAccessor`, `RateKeys.For`, the verification ladder partial, the Eligibility admin page.
+- `2026-12-06-q1-s1-me-and-access-design.md`: `IGovernorVerification`, `IOptOutService`, `IPlayerPrivacy`, `IMeAccessor` (incl. `IsStrong`, setting `me.officer_methods`), the verification ladder partial, the Eligibility admin page. (S8-d does not need `RateKeys.For`: its caps count the user's own attempt rows.)
 - `2026-12-06-q1-s2-schedule-insights-quota-settings-design.md`: the settings catalog (`SettingDef`, `ISettings`), `IQuotaConsumer`, the quota verdict, `IScheduleMappingQueue`, the four new admin pages.
 - `2026-12-06-q1-s3-navigation-search-changelog-design.md`: the Changelog admin page, stores `user_recent_search`, `user_nav_seen`, cookie `kc_seen`, local key `kc.recents.v1`.
 - Siblings that add admin pages or stores and register with this spec: S4 (My targets store), S5 (`2026-12-06-q1-s5-kvk-design.md`), S6 (notifications), S7 (sign-ups, redeem registrations). S4, S6 and S7 are referenced by spec name only.
@@ -49,8 +49,9 @@ Out of scope: the full Account split into sub-pages (Profile, Notifications, Con
 | D2 | The queue replaces the Claims and Codes tiles. Health tiles (keys, accounts, redeem, proxies, errors, crawler, database, jobs) stay as they are. |
 | D3 | The menu stays a static list in `AdminNavigation.cs`. K2 sets the final structure and categories; each sibling PR adds its own one line. A category with no sections is not drawn. Tests check uniqueness, labels in every enabled language, and that each href has a route. |
 | D4 | The redeem page is split into four controllers and views under the same route prefix, with an in-page tab strip. The menu keeps **one** "Redeem" entry. |
-| D5 | Rename-code check is the strong proof (the name is read from game data). The screenshot path is the fallback. A screenshot can be edited, so a screenshot pass auto-grants only for an ID nobody else holds. A contested claim always goes to the owner, with the OCR result as help. |
+| D5 | Rename-code check is the strong proof (the name is read from game data). The screenshot path is the fallback. A screenshot can be edited, so a screenshot pass auto-grants only for an ID nobody else holds, and the grant has method `screenshot`, which S1 does not count as strong: it does not make the player an officer, and it does not allow an instant opt-out (S1 `me.officer_methods`, `privacy.auto_accept_methods`). A contested claim always goes to the owner, with the OCR result as help. |
 | D6 | Screenshots are read in memory, never written to disk. They are written to the database only when a human must look (review, contested claim) or when the owner sets a non-zero keep time. |
+| D9 | The OCR program ships **inside the site's Docker image** (the live site is a container on an arm64 Oracle Ampere A1 server; a program installed on the host is not visible to it). Its path is deploy configuration, not a web setting. |
 | D7 | The privacy page is generated from a catalog (`PrivacyCatalog`). A test fails when a table, cookie or browser key exists that the catalog does not list. |
 | D8 | Number style per language is an admin setting applied once, by cloning the request culture, so all existing `ToString("N0")` calls become consistent without editing them. |
 
@@ -70,7 +71,7 @@ Two levels as today (category row, section row). Section `id` is the nav id; lab
 | | Event types (`eventtypes`, `/admin/event-types`) | existing |
 | | Schedule mapping (`schedulemapping`, `/admin/schedule-mapping`) | S2 |
 | | Bear Hunt (`bearhunt`, `/admin/bear-hunt`) | existing |
-| | Alliance colours (`allianceaccents`, `/admin/alliance-accents`) | S8-a (new list page) |
+| | Alliance colours (`allianceaccents`, `/admin/alliances`) | S8-a (new list page; the path is the parent of the existing `/admin/alliances/{kid}/{tag}/accent`, so `AdminSectionLocator` marks both) |
 | | Changelog (`changelog`, `/admin/changelog`) | S3 |
 | | Targets and feeds (`targetsfeeds`, `/admin/targets-feeds`; setting groups `targets`, `changes`, `boards` and the tracked-set status) | S4 |
 | | Lineup weights, Announcements | later (S7 and Q2); not reserved as ids |
@@ -99,7 +100,7 @@ Two levels as today (category row, section row). Section `id` is the nav id; lab
 
 S5 (`2026-12-06-q1-s5-kvk-design.md`) adds no admin page; its "KvK" settings group shows on All settings and in the S2 quota panel. S7 adds no page either: its groups are sections of existing pages (Schedule mapping "Pages", Settings "Navigation" for the strip, Events settings, Gift redeem "Page", Bear Hunt "Officer views") and the waitlist table on the admin event page. S1's Feature access and Plans pages are extended in place. Every admin page any Q1 spec adds is in the table above (cross-checked against all eight specs; the canonical list is in `2026-12-06-q1-index.md`).
 
-**Alliance colours page** (`/admin/alliance-accents`, owner policy). New list page in front of the existing per-alliance page. A table of rows in `alliance_accent` (kingdom, tag, colour swatch, updated), 50 per page by the existing `AdminListPageSize`, and a form "Kingdom number" + "Tag" + "Open". Open goes to the existing page; if the alliance is not in the search index the page says "That alliance is not in the search index yet, so it cannot be coloured." Needs `AllianceAccentStore.ListAsync(PageRequest)`. Empty: "No alliance has a colour yet."
+**Alliance colours page** (`/admin/alliances`, owner policy). New list page in front of the existing per-alliance page. A table of rows in `alliance_accent` (kingdom, tag, colour swatch, updated), 50 per page by the existing `AdminListPageSize`, and a form "Kingdom number" + "Tag" + "Open". Open goes to the existing page; if the alliance is not in the search index the page says "That alliance is not in the search index yet, so it cannot be coloured." Needs `AllianceAccentStore.ListAsync(PageRequest)`. Empty: "No alliance has a colour yet."
 
 **Find a page.** A search box at the top of the admin menu (setting `admin.menu.find`, default on). It filters the section list on the client by label text in the current language (data from the same `AdminNavigation` list, rendered as `data-find` attributes). Enter opens the first match. No server call.
 
@@ -119,7 +120,7 @@ Example rows (English):
 |---|---|---|
 | `claims.open` | "3 ownership claims are waiting. Oldest: 2 days." | Review |
 | `claims.review` | "2 screenshots could not be read by the machine." | Review |
-| `removals.pending` | "1 privacy request is waiting. Oldest: 9 days (target 14)." | Open |
+| `removals.pending` | "1 privacy request is waiting. Oldest: 9 days (target 7)." | Open |
 | `codes.pending` | "4 gift codes wait for approval." | Approve |
 | `sources.failing` | "Gift code source 'Example' has failed for 31 hours." / "MightPulse API: 62% of calls failed in the last hour." | Open |
 | `redeem.failed` | "14 redeems failed in the last 24 hours (35%)." | Open |
@@ -197,13 +198,13 @@ Rules:
 
 **Screenshot flow.** Same page, second card. Steps (editable): "Open your governor profile in the game. Type your code in any chat or mail box. Upload up to two screenshots: one showing your governor ID and name, one showing the code. One screenshot is fine if it shows all three." Form: file inputs (PNG, JPEG, WEBP, checked by their first bytes with `ClaimScreenshot.ContentTypeOf`), size limit `verify.screenshot.max_kb`. Result states: "Read and verified", "We could not read it clearly; the owner will look (kept for {n} hours, then deleted)", "The ID on the picture is not your ID.", "We could not find the code.", "Busy, try again in a minute", "Screenshot reading is off."
 
-Wording shown near the upload: "We read the picture on our server. Unless the owner has to look at it, we delete it right after reading."
+Wording shown near the upload: "We read the picture on our server. Unless the owner has to look at it, we delete it right after reading." The page also says: "A screenshot verifies you for most things. Officer tools need the quick rename check." Reason: D5.
 
 ### 4.5 M1: admin Verification page (`/admin/claims`, label "Verification")
 
 Sections: **Needs a look** (verification attempts with status `review` and contested claims; each with the image, the OCR flags "ID found / code found / name close", Approve and Reject with a note), **Open claims** (existing list; each now shows the auto result badge when a rename or OCR check ran), **Decided** (existing), **Settings** (the existing claim settings plus the `verify.*` group embedded from the S2 settings page).
 
-Admin Users page: a "Verification" column ("Verified by rename-code on 2026-12-01", "Linked", "None") and two owner buttons, "Mark verified" (needs a reason) and "Remove verification". They call `IGovernorVerification.GrantAsync(..., method: "owner")` and `RevokeAsync(..., reason: "owner")`. Audited `verification.grant` and `verification.revoke` (names from S1).
+Admin Users page: a "Verification" column ("Verified by rename-code on 2026-12-01", "Linked", "None") and two owner buttons, "Mark verified" (needs a reason) and "Remove verification". They call `IGovernorVerification.GrantAsync(..., method: "owner")` and `RevokeAsync(..., reason: "owner")`. Audited `verification.grant` and `verification.revoke` (names from S1); the owner's reason is written into the audit entry text (the verification row has no reason column).
 
 ### 4.6 M2: privacy pages
 
@@ -221,7 +222,7 @@ Retention text is computed from the live settings ("30 days", "until you delete 
 
 States: signed out (redirect to sign-in with return), loading (server-rendered), empty store ("Nothing stored."), clear confirmation ("Cleared 12 items."), error ("We could not clear that. Nothing was changed.").
 
-**Removal receipt.** After the request is filed, the page shows once: "Request received. Keep this private link: `/privacy/removal/{token}`. Anyone with the link can see the status." (also a Copy button). The status page `/privacy/removal/{token}`:
+**Removal receipt.** After the request is filed, the POST response itself (not a redirect, so the token never travels in a `Location` header or query string; `Cache-Control: no-store`) shows once: "Request received. Keep this private link: `/privacy/removal/{token}`. Anyone with the link can see the status." (also a Copy button). The status page `/privacy/removal/{token}`:
 
 | Status | Text |
 |---|---|
@@ -230,7 +231,9 @@ States: signed out (redirect to sign-in with return), loading (server-rendered),
 | rejected | "Not accepted on {date}. {decision note}" |
 | unknown token | A plain 404 page (same text for malformed and unknown tokens). |
 
-The page shows no name, only the dates, the status, the owner's note and the deleted counts. It sends `noindex` and `Referrer-Policy: no-referrer`.
+The page shows no name, only the dates, the status, the owner's note and the deleted counts. It sends `noindex`, `Referrer-Policy: no-referrer` and `Cache-Control: no-store`.
+
+**Token in logs.** `Traffic/RequestLog.cs` writes the raw path to `request_log` (only query strings are redacted today). S8-e adds a short list of secret path prefixes to `RequestLog` (`/privacy/removal/`) and the same rule to the error log's path field: the part after the prefix is stored as `***`. Without it, every status visit would leave the capability in the logs for `RequestLogRetentionDays`.
 
 Admin Privacy requests page: the existing pending and removed lists, plus an optional "Note to the requester" field on accept and reject, and the deleted counts on each decided row.
 
@@ -250,9 +253,9 @@ Click a cell to list the problems (source, key or name, problem, link to fix, fi
 
 **Number and bidi polish (all languages).**
 
-- One setting `i18n.number_styles` (section 8) holds per language: digits (`latin` or `native`), decimal separator, group separator, negative sign. Default for `ar`: Latin digits, "." and ",", "-" (today's behaviour, now applied everywhere). Languages without an entry use the .NET culture as it is.
+- One setting `i18n.number_styles` (section 8) holds per language: digits, decimal separator, group separator, negative sign. **Q1 ships `latin` digits only.** `native` would reach only the display helpers, while the ~60 raw `ToString("N0")` calls would stay Latin, so a page would mix digit shapes. The option is listed as "later" in the editor and rejected on save. Default for `ar`: Latin digits, "." and ",", "-" (today's behaviour, now applied everywhere). Languages without an entry use the .NET culture as it is.
 - `NumberStyleMiddleware` runs right after request localization. It sets `CultureInfo.CurrentCulture` to a cached clone of the request culture with that style (cache key: culture name + settings instance). All existing `ToString("N0")`, `"P0"` calls then print the same way without edits. `DisplayFormat()` reads the same style, so there is a single source.
-- `native` digits apply only to display numbers (`<data class="num">` content and the script formatter), never to IDs, codes, inputs or URLs.
+- When `native` digits come later, they apply only to display numbers (`<data class="num">` content and the script formatter), never to IDs, codes, inputs or URLs, and only after every raw format call goes through the helpers.
 - `core.js` reads `<html data-num-digits data-num-decimal data-num-group>` instead of the fixed `numberingSystem: "latn"`.
 - CSS: `.num, data.num { direction: ltr; unicode-bidi: isolate; }` so `#4`, `-5%`, `+3` and `07:33 UTC` never flip. The rank helper keeps its text.
 - New helper `Html.PlayerName(name)` renders `<bdi dir="auto">`; `Html.AllianceTag(tag)` renders `<bdi dir="ltr">[TAG]</bdi>`. A source-scan test fails when a `.cshtml` prints a raw `NickName`/`Nickname`/`AllianceTag` property outside these helpers (allow list file for exceptions).
@@ -274,6 +277,9 @@ CREATE TABLE admin_queue_snoozes (
     snoozed_by VARCHAR(60) NULL,
     created_utc DATETIME(6) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- The redeem queue source reads one time window; without this it scans every redemption ever made.
+CREATE INDEX ix_gift_code_redemptions_updated ON gift_code_redemptions (updated_utc, status);
 ```
 
 Retention: expired rows deleted by the daily maintenance job. Classified in `DataGroups.Kept` (site setup).
@@ -388,10 +394,10 @@ Sources built in S8-c (queries use existing indexes, capped counts like `AdminOv
 |---|---|---|
 | claims | `governor_claims WHERE status='open'` (count, min created) | Warn at any; Bad when oldest older than `claim_bad_hours` (72) |
 | verification review (S8-d) | `verification_attempts WHERE status='review'` | Warn; Bad over `review_warn_hours` x 2 |
-| privacy | `player_removal_requests WHERE status='pending'` | Warn; Bad when oldest older than `removal_due_days` (14) |
+| privacy | `player_removal_requests WHERE status='pending'` | Warn; Bad when oldest is older than `privacy.removal.review_target_days` (7), the same number the status page promises |
 | codes | `gift_codes WHERE status='pending'` | Warn |
 | sources | `GiftCodeSourceStore` rows `Failed` or `Unavailable` with `LastOkUtc` older than `source_stale_hours` (24); MightPulse API and website scraper: share of failed rows in `api_calls` for the last `api_fail_window_minutes` with at least `api_fail_min_calls` calls (website rows are those whose `error` starts with `site`) | Warn at or above `api_fail_percent` (50); Bad when every enabled source of a kind is failing |
-| redeem | `gift_code_redemptions WHERE status IN ('failed','rejected')` updated in the last `redeem_window_hours` | Warn at `redeem_fail_min` (10); Bad at `redeem_fail_percent` (30) of attempts |
+| redeem | `gift_code_redemptions WHERE updated_utc >= window start` grouped by status (failed = `failed`, `rejected`), through the new index `ix_gift_code_redemptions_updated` (section 5.1); window `redeem_window_hours` | Warn at `redeem_fail_min` (10); Bad at `redeem_fail_percent` (30) of attempts in the window |
 | schedule (S2) | `IScheduleMappingQueue.CountUnmappedAsync` | Warn |
 | language (S8-f) | `ILocalizationAudit.CountProblemsAsync` per enabled culture, blank and missing only | Info up to `i18n_warn_count` (20), Warn above |
 | quota (S2) | `IQuotaPlanner.BuildAsync(null, ct)` (S2 real method; cached facts plus the queue cache, so it runs at most once per cache period) | Warn on Tight, Bad on Over |
@@ -425,27 +431,27 @@ public interface IScreenshotReader
 }
 ```
 
-**Code.** `RandomNumberGenerator.GetString` over the same alphabet as claims (`GovernorClaimStore.CodeAlphabet`, no 0, O, 1, I, L), length `verify.rename.code_length` (4). Four characters from 31 give 923,521 values; with the per-attempt limits that is enough, because a code only counts for one user, one governor, one attempt and `verify.rename.ttl_minutes`.
+**Code.** `RandomNumberGenerator.GetString` over the same alphabet as claims (`GovernorClaimStore.CodeAlphabet`, today `private`; S8-d makes it `internal`; no 0, O, 1, I, L), length `verify.rename.code_length` (4). Four characters from 31 give 923,521 values; with the per-attempt limits that is enough, because a code only counts for one user, one governor, one attempt and `verify.rename.ttl_minutes`.
 
-**Start.** Requires a signed-in user with a link (`IMeAccessor`, level at least Linked) and not already verified for that pair. Creates or returns the open `rename-code` attempt (one open attempt per user and method). Counts toward `verify.attempts_per_day` (via `RateKeys.For`).
+**Start.** Requires a signed-in user with a link (`IMeAccessor`, level at least Linked) and not already verified for that pair. Creates or returns the open `rename-code` attempt (one open attempt per user and method). Counts toward `verify.attempts_per_day`: the cap is the number of the user's own `verification_attempts` rows created in the last 24 hours (`ix_va_user` covers it), so it needs no rate-key helper and survives restarts and several nodes.
 
 **Check algorithm** (`CheckRenameAsync`):
 
 1. Load the attempt; it must belong to the user, be `open`, and not past `expires_utc` (else mark `expired`). The link must still be the same pair (else `cancelled`). `checks < verify.rename.max_checks`.
-2. Rate: `verify.rename.checks_per_hour` per user.
-3. Read: `IMightPulseRefresher.RefreshAsync(new PlayerResource(governorId, PlayerIdType.GovernorId), CallPriority.Interactive, userId, ct)`. This is a live read (`max_age` = `verify.rename.max_age_seconds`, never below the API minimum 60). Only an Ok answer replaces the stored copy (existing rule, which already honours the opt-out list).
+2. Rate: `verify.rename.checks_per_hour` per user, counted as the sum of `checks` on the user's attempts with `last_check_utc` in the last hour (same table, no limiter).
+3. Read: inside `ApiCallSource.Use(ApiCallSource.Verify)` (new constant `"verify"`, so `api_calls` and the quota planner can count these calls; it is not a background source), call `IMightPulseRefresher.RefreshAsync(new PlayerResource(governorId, PlayerIdType.GovernorId), CallPriority.Interactive, userId, ct)`. This is a live read; `RefreshAsync` always sends `max_age=60` (the API minimum), so there is no setting for it. Only an Ok answer replaces the stored copy (existing rule, which already honours the opt-out list).
 4. `checks++`, `last_check_utc`.
 5. If Ok: the answer's governor id must equal the attempt's, and its uid must equal the known uid when we have one. Normalise both the name and the code: Unicode NFKC, remove spaces and common separators, upper-case. **Pass** when the normalised name contains the normalised code. Otherwise, if `Fresh` is false and `CachedAtUtc` is older than the attempt start: result `not-fresh`; else `name-missing`.
 6. NotFound: `not-found`. Any other status: `api-down`. Neither consumes a check beyond the counter above.
 7. **Pass**: in one transaction set the attempt `passed`, then:
    - **Own free ID** (nobody else holds it): `IGovernorVerification.GrantAsync(userId, governorId, method: "rename-code", sourceClaimId: null)`.
-   - **Held by another account** (the user came through the claim flow, so `claim_id` is set; the claim row is created with `method='rename-code'` and no screenshot): apply `verify.rename.claim_over_verified` when the holder is Verified, else `verify.rename.auto_approve_claims`. `auto` means `GovernorClaimStore.ApproveAsync(claimId, "auto: rename-code")` (moves the link; S1 revokes the old holder's verification) then `GrantAsync` with method `rename-code`. `queue` leaves the claim `open` with `auto_result='rename-code passed'` for the owner (the queue shows it as Warn). `refuse` rejects it.
+   - **Held by another account** (the user came through the claim flow, so `claim_id` is set; the claim row is created with `method='rename-code'`, no screenshot, and a normal 6-character claim code from `GovernorClaimStore.NewCode()`, because `governor_claims.code` is `CHAR(6) NOT NULL`): apply `verify.rename.claim_over_verified` when the holder is **strongly** verified (S1 `IsStrong`: method in `me.officer_methods`), else `verify.rename.auto_approve_claims`. A holder verified only by screenshot does not block a rename proof, because the rename proof is the stronger one. `auto` means `GovernorClaimStore.ApproveAsync(claimId, "auto: rename-code")` (moves the link; S1 revokes the old holder's verification) then `GrantAsync` with method `rename-code`. `queue` leaves the claim `open` with `auto_result='rename-code passed'` for the owner (the queue shows it as Warn). `refuse` rejects it.
    
    `GrantAsync` must be an idempotent upsert on `(user_id, governor_id)`: calling it after `ApproveAsync` changes the stored method from `claim` to `rename-code`. S1 §6.1a defines it exactly so.
 
 **Screenshots** (`SubmitScreenshotsAsync`):
 
-1. Gates: `verify.screenshot.mode` is not `off`, reader `Available`, per-user `verify.screenshot.per_day`, count at most `verify.screenshot.max_images`, each at most `verify.screenshot.max_kb`, type by first bytes, decoded pixel count at most `ocr.max_pixels` (checked from the header before decoding, so a decompression bomb is refused).
+1. Gates: `verify.screenshot.mode` is not `off`, reader `Available`, per-user `verify.screenshot.per_day` (counted from the user's `screenshot` attempt rows in the last 24 hours), count at most `verify.screenshot.max_images`, each at most `verify.screenshot.max_kb`, type by first bytes, decoded pixel count at most `ocr.max_pixels` (read from the header with `SKCodec.Create(...).Info` before decoding, so a decompression bomb is refused). The submit action carries `[RequestDeadline(DeadlineKind.Long)]`: the public deadline (10 s by default) is shorter than two reads plus a wait for a free reader.
 2. The images stay in memory. Each is read by `IScreenshotReader`.
 3. `ScreenshotMatcher.Evaluate(lines, governorId, code, storedNickname)` is a pure function:
    - ID found: some digit run (after converting Arabic-Indic digits to Latin) equals the governor ID within `verify.screenshot.id_max_edits` (0).
@@ -460,7 +466,16 @@ public interface IScreenshotReader
    - `id-mismatch` or `code-missing` with enough text read: attempt `failed`; images dropped at once.
 5. When the images are not saved, nothing about them exists after the request ends. If `verify.screenshot.keep_minutes_after_read` is above 0, they are saved with that delete time even on pass or fail.
 
-**OCR engine.** `TesseractCliReader` starts the `tesseract` program (path `ocr.exe_path`, data `ocr.data_path`, languages `ocr.languages`, default `eng+ara`) as a child process, writes the image to its standard input and reads text from its standard output, so no file touches the disk. Before that, SkiaSharp (already a dependency) decodes, scales to at most `ocr.max_edge_px` on the long side and converts to grey. At most `ocr.max_parallel` (1) reads run at once; more than `ocr.max_queue` waiting get "busy". A read longer than `ocr.timeout_seconds` is killed. `Available` is false when the program or data is missing; the admin page shows "Screenshot reading: not installed" and the feature falls back to `review` for every upload. The binary and language data are installed on the server (deploy notes), never committed.
+**OCR engine.** `TesseractCliReader` runs the `tesseract` program as a child process. SkiaSharp (already a dependency, used for share cards) first decodes the upload, scales it so the long side is at most `ocr.max_edge_px`, converts it to grey and **re-encodes it as a fresh PNG**. Only that PNG goes to Tesseract, on standard input (`tesseract stdin stdout -l <langs> --psm <psm>`), and the text comes back on standard output. So no file touches the disk, and Tesseract's own image parsers never see the user's bytes. Arguments go through `ProcessStartInfo.ArgumentList`, never a built string. Concurrency: at most `ocr.max_parallel` (1) reads at once. A request waits at most `ocr.max_wait_seconds` (30) for a free reader. More than `ocr.max_queue` waiting get "busy". A read longer than `ocr.timeout_seconds` is killed (whole process tree). On save, the catalog checks `ocr.timeout_seconds x verify.screenshot.max_images + ocr.max_wait_seconds` is at most `RequestDeadlineLongSeconds - 10`. `Available` is false when the program or the language data is missing (checked once at start and on the admin page with `tesseract --list-langs`). Then the admin page shows "Screenshot reading: not installed" and every upload goes to `review`.
+
+**Where Tesseract comes from (D9).** The live site is the Docker image built by `.github/workflows/image.yml` from `Dockerfile`, for `linux/arm64` (the Oracle Ampere A1 server) and `linux/amd64`. Today the final stage has no `RUN` step, so arm64 needs no emulation. S8-g changes three things:
+- `Dockerfile` final stage, before `USER $APP_UID`: `RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng tesseract-ocr-ara && rm -rf /var/lib/apt/lists/*`, and `ENV OMP_THREAD_LIMIT=1` (Tesseract would otherwise use every core of the 2-OCPU server).
+- `image.yml` adds `docker/setup-qemu-action@v3` before buildx, because that `RUN` now executes for arm64. The GitHub Actions layer cache keeps it to the first build after a base-image change.
+- The image grows by about 30 to 40 MB. Memory per read at 1800 px is well under 200 MB, inside the app's `mem_limit: 3g`.
+
+Nothing is installed on the host and nothing is committed except those lines. The language data comes from the distribution packages (`tessdata_fast` models); `Ocr:DataPath` empty means the package default.
+
+**Deploy configuration, not web settings.** The program path and data folder are `Ocr:ExePath` (default `tesseract`) and `Ocr:DataPath` (default empty) in `appsettings.json` and environment variables. A web setting that names a program to run would let a stolen owner session run anything in the container. The admin Verification page shows both values read-only, with the detected version and languages. `ocr.languages` and `ocr.psm` stay web settings. `ocr.languages` must match `^[a-z_]{3,}(\+[a-z_]{3,})*$` and name only installed languages.
 
 **Sweep.** `VerificationSweepJob` (name `verification-sweep`, added to `JobNames`, leader only, every `verify.sweep.interval_minutes`): deletes images past `delete_after_utc`, marks open attempts past `expires_utc` as `expired`, deletes attempts older than `verify.attempt.keep_days`, and prunes claim screenshots older than `ClaimScreenshotKeepDays` (today this runs only when the owner opens the Claims page). It logs the counts. It never calls the API.
 
@@ -513,7 +528,7 @@ The admin cookie `.KingshotUtils.Admin` is listed under browser, audience "the s
 
 **Receipts.** S1-7 makes `PlayerRemovals.RequestAsync` and `IOptOutService.RequestAsync` return `RemovalReceipt(long RequestId, string Token)` (S1 §6.6; token generated there, hash stored in `receipt_hash`). S8-e shows the token once as the private link. `AcceptAsync` captures each statement's affected-row count into `cleared_json` and the optional note into `decision_note`. For an instant self-service accept (S1), the receipt is created the same way with `source='self'` and status `accepted`.
 
-**Status page** `GET /privacy/removal/{token}`: hash the token, look up by `receipt_hash`; rate limited per address (`privacy.status.per_ip_per_minute`); constant-time compare is not needed for a hashed lookup; unknown or malformed token returns the same 404.
+**Status page** `GET /privacy/removal/{token}`: hash the token, look up by `receipt_hash`; rate limited per address (`privacy.status.per_ip_per_minute`, its own limiter policy `removal-status`); constant-time compare is not needed for a hashed lookup; unknown or malformed token returns the same 404; the path is redacted in the logs (above).
 
 ### 6.5 I1: languages
 
@@ -535,7 +550,7 @@ public interface ILocalizationAudit
 
 Resx reading: `ResourceManager.GetResourceSet(culture, createIfNotExists: true, tryParents: false)` for each enabled culture and the default. Problems: `missing`, `blank`, `placeholder-mismatch` (set of `{n}` indexes differs), `plural-incomplete` (a key family ends in one of `.One .Two .Few .Many .Other` and not all five exist), `same-as-default` (value equals the default text, contains a letter, and the key does not start with a prefix in `i18n.audit.same_as_english_ok`). `same-as-default` is Info, the rest count toward the queue.
 
-`NumberStyleMiddleware` and `NumberStyles` (section 4.7) live in `Localization/`. `NumberStyles.For(CultureInfo, settings)` returns a cached read-only clone. Digits `native` use `culture.NumberFormat.NativeDigits` in the display helpers only.
+`NumberStyleMiddleware` and `NumberStyles` (section 4.7) live in `Localization/`. `NumberStyles.For(CultureInfo, settings)` returns a cached read-only clone. The clone also changes how forms parse decimals in that language (model binding uses `CurrentCulture`), which is intended: inputs use the same separators the page shows.
 
 Adding a language (the "any number of languages" path): enable the code in Settings, add the resx file (or, later, I2's stored translations behind the same `ILocalizedTextSource` idea). The Languages page, the queue item, the number styles and the CSV export need no change.
 
@@ -569,7 +584,6 @@ All keys are registered in the S2 catalog (`SettingDef` lists in `AdminQueueSett
 | `admin.queue.groups_off` | Overview | text list | empty | Groups hidden from the queue. |
 | `admin.queue.claim_bad_hours` | Overview | int 1..720 | 72 | A claim older than this is Bad. |
 | `admin.queue.review_warn_hours` | Overview | int 1..720 | 24 | A screenshot review older than this is Warn (twice this: Bad). |
-| `admin.queue.removal_due_days` | Overview | int 1..90 | 14 | A privacy request older than this is Bad. |
 | `admin.queue.source_stale_hours` | Overview | int 1..720 | 24 | A failing gift code source counts after this long without success. |
 | `admin.queue.api_fail_percent` | Overview | int 1..100 | 50 | Failed share of API or website calls that raises an item. |
 | `admin.queue.api_fail_min_calls` | Overview | int 1..1000 | 10 | Fewest calls in the window before the share counts. |
@@ -587,7 +601,6 @@ All keys are registered in the S2 catalog (`SettingDef` lists in `AdminQueueSett
 | `verify.rename.poll_seconds` | Verification | int 10..120 | 20 | Gap between automatic checks. |
 | `verify.rename.checks_per_hour` | Verification | int 1..120 | 12 | Checks per user per hour. |
 | `verify.attempts_per_day` | Verification | int 1..50 | 5 | New codes per user per day. |
-| `verify.rename.max_age_seconds` | Verification | int 60..3600 | 60 | `max_age` sent with the live read (never below 60). |
 | `verify.rename.claim_over_verified` | Verification | enum queue/auto/refuse | queue | What a passed rename does to a claim when the holder is verified. |
 | `verify.rename.auto_approve_claims` | Verification | bool | on | Approve the claim at once when the holder is not verified. |
 | `verify.rename.plan_attempts_per_day` | Verification | int 0..10000 | 40 | Planning figure for the quota planner. |
@@ -608,9 +621,10 @@ All keys are registered in the S2 catalog (`SettingDef` lists in `AdminQueueSett
 | `verify.sweep.interval_minutes` | Verification | int 1..60 | 5 | Sweep job tick. |
 | `verify.help.rename_steps` | Verification | localized text | empty (resx default) | Steps text per language. |
 | `verify.help.screenshot_steps` | Verification | localized text | empty (resx default) | Steps text per language. |
-| `ocr.exe_path` | Verification | text | `tesseract` | Program to run. |
-| `ocr.data_path` | Verification | text | empty | Language data folder. |
-| `ocr.languages` | Verification | text | `eng+ara` | Languages to read. |
+| `ocr.languages` | Verification | text, pattern-checked, installed languages only | `eng+ara` | Languages to read. |
+| `ocr.psm` | Verification | int 3..13 | 11 | Tesseract page segmentation mode (11: sparse text, suits game screens). |
+| `ocr.max_wait_seconds` | Verification | int 0..60 | 30 | Longest wait for a free reader before "busy". |
+| (deploy config) `Ocr:ExePath`, `Ocr:DataPath` | Verification (read-only display) | text | `tesseract`, empty | Program and language data. Not editable on the web (D9). |
 | `ocr.max_parallel` | Verification | int 1..4 | 1 | Reads at the same time. |
 | `ocr.max_queue` | Verification | int 0..20 | 4 | Waiting reads before "busy". |
 | `ocr.timeout_seconds` | Verification | int 3..120 | 20 | Time limit for one read. |
@@ -645,7 +659,7 @@ New admin pages: Alliance colours, Languages (menu in 4.1); the Verification pag
 | Codes | Random, single use, bound to user, governor and attempt, short life. Logged by attempt id only; the code is never written to the request log or audit text. |
 | Receipts | The token is a capability: random, only its hash is stored, shown once, status page is `noindex`, no referrer, same 404 for unknown and malformed. |
 | Privacy page | Generated from the catalog, so the list cannot hide a store. It contains no secrets and no per-user data when signed out. |
-| Repo | No keys, no tessdata, no secrets in the repository. The OCR program path and data folder are admin settings. |
+| Repo | No keys, no tessdata, no secrets in the repository. The OCR program comes from distribution packages in the image; its path and data folder are deploy configuration (D9), never web settings. |
 
 ---
 
@@ -660,11 +674,13 @@ New admin pages: Alliance colours, Languages (menu in 4.1); the Verification pag
 | Player renames back before we read | The name no longer has the code; `name-missing`. They try again. |
 | Name contains the code by chance | A 4-character code from a 31-character alphabet appears by accident with probability about 1 in 900,000 per position; the code is also issued per attempt, so a stale name cannot match a new code. |
 | Screenshot edited | Mode `auto` only for a free ID; contested claims always reach the owner. A verified holder keeps protection from automatic claims (`claim_over_verified`). |
-| OCR engine missing, crashes or times out | `Available` false or the read fails: the upload becomes a review item (images saved for `review_keep_hours`). The process is killed at the timeout; a crash never takes the site down (child process). |
+| OCR engine missing, crashes or times out | `Available` false or the read fails: the upload becomes a review item (images saved for `review_keep_hours`). The process tree is killed at the timeout; a crash never takes the site down (child process). |
+| Image built without Tesseract (old image, or S8-g not merged) | `Available` false; screenshots go to the owner's review; the rename path is unaffected. |
+| Forged screenshot of someone else's free ID | May pass in `auto` mode, but the grant is method `screenshot`: no officer tools, no instant opt-out (S1), and a later rename proof by the real player wins the claim at once. |
 | Many uploads at once | More than `ocr.max_queue` waiting get "busy". |
 | App restarts mid-attempt | Attempts live in the database; images were never on disk; the sweep removes expired rows. |
 | Linked ID changes during an attempt | Attempt `cancelled`. |
-| Verified user unlinks | S1 revokes verification; open attempts cancelled by the sweep. |
+| Verified user unlinks | S1 keeps the verification row but it stops counting (linking back restores it, S1 §5.1); open attempts are cancelled by the sweep because the pair no longer matches. |
 | Queue source slow or failing | One Info item "Could not check {group}"; the page still loads in about the timeout. |
 | Snoozed item grows | Reappears when the count exceeds the count at snooze. |
 | Quota verdict unavailable (S2) | The quota source returns no item; the planner page shows why. |
@@ -686,7 +702,7 @@ New admin pages: Alliance colours, Languages (menu in 4.1); the Verification pag
 - Snoozing hides an item; it comes back when the count rises or the time ends.
 - The header badge shows the Warn and Bad count and hides at zero.
 - The menu has every section in 4.1 that exists at that PR; no category is drawn empty; each href returns 200 for the owner; labels exist in English and Arabic.
-- `/admin/alliance-accents` lists colours and opens the existing page; `/admin/style` is in the menu.
+- `/admin/alliances` lists colours and opens the existing page; on the existing per-alliance page the menu marks Alliance colours; `/admin/style` is in the menu.
 - Find a page filters by the current language and Enter opens the first match.
 
 **K3**
@@ -695,7 +711,11 @@ New admin pages: Alliance colours, Languages (menu in 4.1); the Verification pag
 - Overview tiles link to the new pages.
 
 **M1**
-- Start returns the same open attempt on a second press; a code expires after `ttl_minutes`.
+- Start returns the same open attempt on a second press; a code expires after `ttl_minutes`; a sixth new code in 24 hours is refused (counted from `verification_attempts`).
+- Rename checks are logged in `api_calls` with source `verify`.
+- A rename pass on an ID held by an account verified only by screenshot approves the claim at once (with `auto_approve_claims` on).
+- A screenshot submit with a 15-second fake read finishes without a 503 (long deadline).
+- The built image (both architectures) answers `tesseract --list-langs` with `eng` and `ara`; the admin page shows the version read-only; there is no web field for the program path.
 - A name containing the code passes: the user becomes Verified with method `rename-code` and Me shows it at once.
 - `name-missing`, `not-fresh`, `api-down`, `not-found` show their own text; none grants.
 - After `max_checks` the attempt is used up.
@@ -710,7 +730,8 @@ New admin pages: Alliance colours, Languages (menu in 4.1); the Verification pag
 - Every table is classified; adding a table without a descriptor fails the build; so does a new cookie or browser key.
 - `/privacy` shows all groups with retention text taken from the settings; changing `RequestLogRetentionDays` changes the text.
 - `/account/privacy` shows counts and Clear removes recents, nav marks and refresh history for the user only.
-- A removal request shows a private link once; the status page shows pending, then accepted with the deleted counts or rejected with the note; an unknown token gives 404; contact and address are removed after `contact_keep_days`.
+- A removal request shows a private link once, in the POST response (no redirect); the status page shows pending, then accepted with the deleted counts or rejected with the note; an unknown token gives 404; contact and address are removed after `contact_keep_days`.
+- After a status-page visit, `request_log.path` holds `/privacy/removal/***`, not the token.
 
 **I1**
 - In Arabic, a count printed with `ToString("N0")`, a compact number and a script-formatted number all use the same separators and digits, on a Windows and a Linux host.
@@ -741,11 +762,12 @@ One PR per feature; the Codex review loop on each; the owner merges.
 | S8-a | **K2 admin menu**: final categories and entries, Alliance colours list page, style guide entry, Find a page, test rewrite | S | none | none |
 | S8-b | **K3 redeem split**: four controllers, partials, forms, tile links, tests | M | none (do before S8-c: both touch Overview tile links) | none |
 | S8-c | **K1 queue**: sources interface and service, claims, privacy, codes, sources, redeem sources, snoozes, card, badge. Later sources: schedule (S2 `IScheduleMappingQueue`) and quota (S2 verdict) are written here once S2-5 and S2-6 exist (else by the later of the two), review (S8-d), language (S8-f), notifications (S6-5, `INotifyHealth`) | M | S8-a, S8-b | `0060_admin_queue_snoozes` |
-| S8-d | **M1 verification**: attempts, images, claim columns, services, OCR reader, pages, admin Verification page, Users buttons, sweep job, quota consumer, queue source | L | S8-c; S1-1 (`IGovernorVerification`) and S1-2 (Me, ladder); S2-1 (settings) and S2-6 (quota consumer interface) | `0065_verification_attempts` (both tables and the claim columns) |
+| S8-d | **M1 rename check**: attempts and images tables, claim columns, `IVerificationService` rename path, `/account/verify` (rename card; screenshot card shows "coming soon" or the old claim upload), claim-flow choice, admin Verification page (Needs a look, Open, Decided, Settings), Users column and buttons, sweep job (images, attempts, claim screenshots), `ApiCallSource.Verify`, quota consumer, queue source | M | S8-c; S1-1 (`IGovernorVerification`) and S1-2 (Me, ladder, `IsStrong`); S2-1 (settings) and S2-6 (quota consumer interface) | `0065_verification_attempts` (both tables and the claim columns) |
+| S8-g | **M1 screenshot reading**: `IScreenshotReader`, `TesseractCliReader`, `ScreenshotMatcher`, the screenshot card and its states, review path with saved images, `Ocr:*` deploy config, **Dockerfile** (Tesseract packages, `OMP_THREAD_LIMIT`) and **`image.yml`** (`setup-qemu-action`) | M | S8-d | none |
 | S8-e | **M2 privacy**: catalog, tests, `/privacy`, `/account/privacy`, receipts and status page, admin note and counts, retention job | M | S8-d; S1-7 (`IOptOutService`, receipt token columns). S8-e writes descriptors for every store that exists when it merges, siblings' included; PRs merged later add their own | `0070_removal_receipts` |
 | S8-f | **I1 languages**: number styles middleware and JS, bidi helpers and CSS, audit and sources, Languages page, resx health tests, queue source | M | S2 settings mechanism; S8-c for the queue source (optional) | none |
 
-Merge order: S8-a, S8-b in parallel; S8-c; S8-d; S8-e; S8-f any time after S2's settings PR. Their places in the global order are in `2026-12-06-q1-index.md`. Every sibling PR that adds a store adds one `StoreDescriptor` per table, cookie or browser key (S1 §5.7, S2 §9, S3 §9, S4 §9, S5 §9, S6 §5.7, S7 §5.4 list them) and registers an `IPrivacyStore` where the store is user-clearable and, for stored per-language text, an `ILocalizedTextSource` (S2 `gamedata`, S3 `changelog`, S6 `notify.templates`, S7 `signups.presets`).
+Merge order: S8-a, S8-b in parallel; S8-c; S8-d; then S8-e and S8-g in either order; S8-f any time after S2's settings PR. S8-g changes the image every deploy uses, so merge it on its own and watch the first arm64 build. (Split from S8-d at review: S8-d was L and mixed the rename path with an image and CI change.) Their places in the global order are in `2026-12-06-q1-index.md`. Every sibling PR that adds a store adds one `StoreDescriptor` per table, cookie or browser key (S1 §5.7, S2 §9, S3 §9, S4 §9, S5 §9, S6 §5.7, S7 §5.4 list them) and registers an `IPrivacyStore` where the store is user-clearable and, for stored per-language text, an `ILocalizedTextSource` (S2 `gamedata`, S3 `changelog`, S6 `notify.templates`, S7 `signups.presets`).
 
 ---
 
@@ -759,7 +781,7 @@ None. Every call above (code length, time limits, thresholds, default modes) is 
 |---|---|---|
 | S1 | `IGovernorVerification.GrantAsync(userId, governorId, method, sourceClaimId?)` as an **idempotent upsert** (a later call replaces the method), `RevokeAsync(userId, governorId, reason)`, `IsVerifiedAsync`, `GetAsync` (defined in S1 §6.1a); events `GovernorVerified`, `GovernorVerificationRevoked` | M1 grant, Users buttons |
 | S1 | `IOptOutService.RequestAsync(userId?, governorId, reason, contact)` returning `RemovalReceipt(long RequestId, string Token)`, `UndoAsync(userId, governorId)` (defined in S1 §6.6; token columns in S1's 0055); `PlayerOptedOut` | M2 receipts and the opt-out block |
-| S1 | `IMeAccessor`, `RateKeys.For`, ladder partial `K/_VerificationLadder` (step 2 links to `/account/verify`), feature keys `account.verify`, `account.privacy` | pages, limits |
+| S1 | `IMeAccessor` (incl. `IsStrong`), settings `me.officer_methods` and `privacy.auto_accept_methods`, ladder partial `K/_VerificationLadder` (step 2 links to `/account/verify`), feature keys `account.verify`, `account.privacy` | pages, D5 |
 | S2 | `ISettings`, `SettingDef` catalog; `IQuotaConsumer`; `IQuotaPlanner.BuildAsync(null, ct)` (exists); verdict and percent read from its `QuotaPlan`; `IScheduleMappingQueue.CountUnmappedAsync`; admin pages Quota planner, All settings, Schedule mapping, Game data | queue, menu, settings |
 | S3 | Admin Changelog page (`changelog`); stores `user_recent_search`, `user_nav_seen`, cookie `kc_seen`, key `kc.recents.v1` (descriptors added by S3's PRs); `ILocalizedTextSource` for changelog texts | menu, privacy, languages |
 | S4, S6, S7 | Their stores and admin pages: `StoreDescriptor` plus `IPrivacyStore`, `ILocalizedTextSource` for templates and names, menu lines under the categories in 4.1 (S6 owns the Notifications entries) | privacy, languages, menu |
