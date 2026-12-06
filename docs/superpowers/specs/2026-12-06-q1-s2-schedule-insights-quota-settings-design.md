@@ -76,8 +76,8 @@ about 100 lines of range checks). Problems:
 
 ### 2.5 Game data
 `Features/Advisor/AdvisorUpgradeCatalog.cs` (138 lines) holds Town Center 25–30, Embassy, Academy and
-training-building cost tables, checked 2026-11-27 from kingshotdata.com. `AdvisorPlan.cs` lines 54–73 hold
-the 100,000,000 / 21,000,000 / 5,200,000 Town Center 26 gap. `AdvisorStrategy.KvkActivities` and the
+training-building cost tables, checked 2026-11-27 from kingshotdata.com. `AdvisorPlan.cs` lines 74–77 hold
+the 100,000,000 / 21,000,000 / 5,200,000 Town Center 26 gap (line 54 holds `KvkStages = 5`). `AdvisorStrategy.KvkActivities` and the
 `Advisor.KvkStage.1–5` strings hold KvK day themes. `AdvisorAccount.Troops` is `Range(1, 11)`. Updating any
 number needs a code change and deploy.
 
@@ -128,7 +128,7 @@ Desktop layout, top to bottom:
 | Feature | Name (resource), switch state |
 | Calls | Endpoint and parameters, for example `GET /kingdoms/{kid}/kvk/scores` |
 | Runs | "every 5 min while a battle day runs, every 6 h otherwise" |
-| Est. per day | Number, with "observed 7 d: 188" beside it |
+| Est. per day | Two numbers, "normal day" and "KvK prep day", with "observed 7 d: 188" beside them |
 | Cost | Charged, Free, or Free follow-up |
 | Share | % of daily capacity |
 
@@ -161,7 +161,8 @@ If the result is Over, the button reads "Switch on anyway" and a note says it wi
 log. The panel is `Views/Shared/_QuotaCheck.cshtml`, filled by `IQuotaGate` (§6.3).
 
 ### 4.3 Admin → Site & security → All settings (`/admin/settings/all`)
-- A search box (matches key, label, help, in EN and AR).
+- A search box (matches key, label, help, in EN and AR). It covers catalog keys and the legacy `SiteSettings`
+  properties (§6.4 "Two stores, one rule"); a legacy row is read-only and shows "Edit on {page}".
 - Groups (Home, Alliances, Kingdoms, History, KvK, Schedule, Events, Insights, Quota, Game, API, Admin lists…)
   as folds.
 - Each row: label, key (small, monospace), input by type, default beside it, "modified" dot, "Reset to
@@ -252,7 +253,10 @@ Goal: "top 4% of Kingdom 240 by power".
 Source order (first that qualifies; the chosen one is returned as `Basis`):
 1. **Snapshots.** `insight_baselines.value_quantiles` (101 numbers, q0..q100) for `(kid, 'player', metric, latest day)`,
    valid when its `coverage = sample_count / kingdom player_count ≥ [insights.percentile_min_coverage]` = 0.6
-   and the baseline day is at most `[insights.percentile_max_age_days]` = 3 old.
+   and the baseline day is at most `[insights.percentile_max_age_days]` = 3 old. The sample is each player's latest
+   `player_snapshots` row within the last `[insights.percentile_sample_days]` = 7 days whose `kid` is this kingdom
+   (not one single day: the snapshot job only covers the home and watched alliances, and the crawler spreads a kingdom
+   over several days, so one day alone would almost never reach the coverage bar). Opted-out players are left out.
    `pct` = linear interpolation of the entity's value in the quantile array (0 to 100).
 2. **Board.** The kingdom's stored `personal_power` board (setting `ranking.power_board_slug`) holds the top
    100. If the player is on it at rank `r` and `N = player_count`: `pct = 100 × (1 − (r − 0.5) / N)` (mid-rank).
@@ -290,6 +294,8 @@ For each pair of consecutive usable points with gap `g ≤ [insights.anomaly_max
   `z = (Δ − median(Δ)) / (1.4826 × MAD(Δ)) `, `|z| ≥ [insights.anomaly_min_z]` = 3. With too little history, the
   percentage rule alone applies.
 - Cause hint: if `kid` changed that day → `Transfer`; if `alliance_aid` changed → `AllianceMove`; else `Unknown`.
+  (`HistoryStore.PlayerAsync` does not read `kid` today; S2-3 adds `kid AS Kid` to its query and a `Kid` member to
+  `PlayerDay`.)
   A transfer is returned as a "moved kingdom" event, not as an anomaly.
 - Only the newest anomaly within `[insights.anomaly_show_days]` = 14 days is returned, newest first.
 - Alliance power swings: flag when `|pct| ≥ [insights.anomaly_alliance_percent]` = 8 and member count changed by
@@ -312,7 +318,11 @@ Alliance active ratio: members who are not `Quiet` per `HistoryMath.Quietness` o
 latest day. It is built from snapshot movement, not logins.
 
 Kingdom active ratio: `KingdomDto.ActivePlayers / player_count` from the kingdom copy (this is a kingdom
-statistic, not one of the stale per-player fields).
+statistic, not one of the stale per-player fields). The data source computes it, so the verdict text names it as
+the source's figure ("{n} active players by MightPulse's count"), never as our own judgement.
+
+Kingdom candidates that need columns S4-a records (`tc_pushers_7d`, list-page rows) are skipped while those values
+are null; they appear without code change once S4-a lands.
 
 Verdict record: `{ Id, Severity (Good|Neutral|Warn|Bad), TextKey, Args, Priority, Metric }`. `Args` are
 typed values (numbers, dates, names, tags) so the view formats them per culture.
@@ -458,6 +468,15 @@ to UTC and logs a warning (never throws on a page). Existing rows convert as
 `EveryNDays`, `Every = repeat_every_days`, `LocalTime = time(repeat_first_utc)`, `ZoneId = "UTC"`,
 `StartDate = date(repeat_first_utc)`, so behaviour is identical.
 
+**Admin editor (in S2-4).** No sibling builds a UI for the new fields, so S2-4 replaces the two repeat fields of the
+existing event-type form (`AdminEventTypesViewModels`, Admin → Community → Event types) with a recurrence block:
+"Repeats" (Never / Every N days / Weekly / Monthly), "Every" (number), weekday chips (Weekly), day of month with a
+"Last day" choice (Monthly), local time, time zone (a searchable list of IANA ids, default UTC),
+start and end date. Under it a live preview lists the next 5 starts in the chosen zone and in UTC, server rendered on
+"Preview". Validation: Weekly needs at least one weekday; day of month 0–28; an unknown zone is refused on save (the
+runtime UTC fallback is only for zones that disappear later). Wording: "Repeats every week on Saturday at 20:00
+(Asia/Riyadh). Next: Sat 13 Dec, 17:00 UTC."
+
 #### Tables (global numbers from `2026-12-06-q1-index.md`: the `ALTER TABLE events` and `event_types` part is `0057_schedule_recurrence.sql` in S2-4; the three new tables are `0063_schedule_mapping.sql` in S2-5)
 ```sql
 -- API event name -> owner event type
@@ -485,15 +504,17 @@ CREATE TABLE schedule_unmapped (
   dismissed BOOLEAN NOT NULL DEFAULT FALSE,
   PRIMARY KEY (name_key, kid)
 );
--- reminder bookkeeping for items that are not owner events
+-- reminder bookkeeping for items that are not owner events (also the once-only marker of KvkDayEnded)
 CREATE TABLE schedule_reminders_sent (
-  item_key VARCHAR(160) NOT NULL, lead_minutes INT NOT NULL, sent_utc DATETIME(6) NOT NULL,
+  item_key VARCHAR(255) NOT NULL, lead_minutes INT NOT NULL, sent_utc DATETIME(6) NOT NULL,
   PRIMARY KEY (item_key, lead_minutes), KEY ix_sched_rem_sent (sent_utc));
 -- changes to existing tables
 ALTER TABLE events
   ADD COLUMN origin ENUM('owner','rule','api') NOT NULL DEFAULT 'owner' AFTER from_rule,
   ADD COLUMN api_name_key VARCHAR(160) NULL,
-  ADD COLUMN api_kid INT NULL;
+  ADD COLUMN api_kid INT NULL,
+  ADD COLUMN reminder_minutes INT NULL,          -- per-event lead; NULL = SiteSettings.EventReminderMinutes (as today)
+  ADD KEY ix_events_api (api_kid, api_name_key, starts_utc);
 UPDATE events SET origin = 'rule' WHERE from_rule = TRUE;
 ALTER TABLE event_types
   ADD COLUMN recur_kind ENUM('none','every_n_days','weekly','monthly') NOT NULL DEFAULT 'none',
@@ -516,14 +537,20 @@ owner can pause it. Tick every `[schedule.mapping_tick_minutes]` = 5 (min 1).
 2. For each API event with a start time in the next `[schedule.mapping_ahead_days]` = 14 days: find the first
    enabled mapping (ordered by `sort_order`) that matches; none → upsert `schedule_unmapped` (or bump
    `last_seen_utc`, `seen_count`) and continue.
-3. Mapped and `create_event`: `EventStore.CreateAsync(type, start, note, origin: Api, apiNameKey, apiKid)`.
-   Idempotent through the existing unique key `(type_id, starts_utc)`. The event's deadline and end come from
-   the type (`DeadlineMinutes`, `DurationMinutes`), or the API `end_ts` when `[schedule.api_time_wins]`.
-4. Mapped and `create_hunt` and the type is the Bear Hunt kind: create `bear_hunts` with `event_id` set, if
-   none exists for that event.
-5. If an existing `origin = 'api'` event's API start moved: update `starts_utc`, `deadline_utc`, `ends_utc`,
-   clear `reminded_utc`, and raise `EventRescheduled`. A manual edit by the owner sets `origin = 'owner'`, which
-   stops the job from changing it.
+3. Mapped and `create_event`: first look for an event to **adopt**: any non-cancelled event of the same type
+   whose start is within `[schedule.dedupe_tolerance_minutes]` of the API start (typically one the repeat rule
+   already made). If found, set its `api_name_key` and `api_kid` (origin unchanged) and create nothing, so members
+   never see two sign-up pages for one game event. Otherwise
+   `EventStore.CreateAsync(type, start, note, origin: Api, apiNameKey, apiKid, reminderMinutes: mapping.lead_minutes)`.
+   Idempotent through the existing unique key `ux_events_type_start (type_id, starts_utc)`. The event's deadline and
+   end come from the type (`deadline_minutes`, `duration_minutes`), or the API `end_ts` when `[schedule.api_time_wins]`.
+4. Mapped and `create_hunt`: create `bear_hunts` (`hunt_utc` = start, `event_id` set) if none exists for that event.
+5. **Moved starts.** API events carry no id, so an API occurrence is matched to an existing `origin = 'api'` event by
+   the same `(api_kid, api_name_key)` and the nearest `starts_utc` within `[schedule.reschedule_match_hours]` = 12
+   that no other occurrence of this tick has claimed (index `ix_events_api`). If the start differs: update
+   `starts_utc`, `deadline_utc`, `ends_utc`, clear `reminded_utc`, raise `EventRescheduled`. If another event of the
+   same type already sits on the new start (`ux_events_type_start` would fail), the move is skipped and logged once;
+   the owner resolves it. A manual edit by the owner sets `origin = 'owner'`, which stops the job from changing it.
 6. An API event that disappears from the copy: no deletion (the game may just have rotated it out); the event
    stays. Owner can cancel it.
 
@@ -535,12 +562,15 @@ The Bear Hunt event type is recognised by the mapping's `create_hunt` flag, not 
 | `EventStartingSoon` (existing) | `EventScheduleJob` (unchanged) | S6 |
 | `ScheduleItemStartingSoon(ItemKey, Kind, Title, StartsUtc, LeadMinutes, EventTypeId?, OccurredUtc)` | `ScheduleReminderJob` for API events and KvK days (owner events keep `EventStartingSoon`) | S6 |
 | `EventRescheduled(EventId, Code, OldStartsUtc, NewStartsUtc, OccurredUtc)` | `ScheduleMappingJob`, and owner edits of start time | S6 (notify sign-ups) |
-| `KvkDayEnded(Kid, Season, Day, Outcome, HomeScore, OpponentScore, OccurredUtc)` | `ScheduleReminderJob`, when a day's status changes from `InProgress` to `Ended` in the stored scores copy | S6 (F2 "KvK day ended"); S5 may add detail |
+| `KvkDayEnded(Kid, Season, Day, Outcome, HomeScore, OpponentScore, OccurredUtc)` | `ScheduleReminderJob`, the first tick that sees a day `Ended` in the stored scores copy (within 24 h of its `end_ts`) with no marker row `kvkend:{kid}:{season}:{day}` (lead 0) in `schedule_reminders_sent`; the marker is written in the same step, so restarts neither lose nor repeat it | S6 (F2 "KvK day ended"); S5 may add detail |
 | `UnmappedApiEventSeen(NameKey, Kid, OccurredUtc)` | `ScheduleMappingJob`, first time only | S8 queue (also readable through `IScheduleMappingQueue`) |
 
 `ScheduleReminderJob` (leader only, tick 1 minute, same pattern as `EventScheduleJob`) raises
 `ScheduleItemStartingSoon` once per `(item_key, lead)` using `schedule_reminders_sent`. Lead minutes come from
 `[schedule.reminder_minutes.api]` = 30, `[schedule.reminder_minutes.kvk_day]` = 60, or the mapping's override.
+Owner events keep `EventScheduleJob`; its `EventStore.DueForReminderAsync` now uses
+`COALESCE(events.reminder_minutes, SiteSettings.EventReminderMinutes)` so a mapping's `lead_minutes` reaches the
+events it created. In item keys the name part is cut to 120 characters, so a key always fits `VARCHAR(255)`.
 Each job failure goes to the log; none of these jobs pauses itself.
 
 Queue interface (S2-5), read by S7's owner hint and S8's "Needs you" source:
@@ -629,6 +659,8 @@ CREATE TABLE insight_baselines (
   PRIMARY KEY (kid, entity_kind, metric, day, window_days),
   KEY ix_insight_baselines_day (day)
 );
+-- per-kingdom player samples (percentiles, medians, S5 TC counts) read by kid; today only uid and day are indexed
+ALTER TABLE player_snapshots ADD KEY ix_player_snapshots_kid_day (kid, day);
 -- the kingdom page needs composition and activity history
 ALTER TABLE kingdom_snapshots
   ADD COLUMN hero_power BIGINT NULL, ADD COLUMN troop_power BIGINT NULL, ADD COLUMN building_power BIGINT NULL,
@@ -637,8 +669,11 @@ ALTER TABLE kingdom_snapshots
 ```
 Migration `0056_insight_baselines.sql` (S2-3). `SnapshotRecorder` records the new kingdom columns from `KingdomDto`
 (`HeroPower`, `TroopPower`, `BuildingPower`, `ResearchPower`, `PetPower`, `MasterPower`, `ActivePlayers`).
-Cost of the job: SQL only, no API calls. Work bound: players of tracked kingdoms only; quantiles via
-`PERCENT_RANK` over the latest `player_snapshots` day, in chunks of 50,000 rows. Retention of
+Cost of the job: SQL only, no API calls. Work bound: one kingdom at a time; for each, one query reads each
+player's latest row in the sample window (`WHERE kid = @kid AND day >= @from`, index `ix_player_snapshots_kid_day`,
+newest row per `uid`), opted-out players removed, and the 101 quantiles, medians and p10/p90 are computed in C#
+(a kingdom is at most a few thousand rows). Kingdoms with fewer than `[insights.median_min_samples]` sampled players
+are skipped. Retention of
 `insight_baselines`: `[insights.baseline_keep_days]` = 120 days.
 
 Percentile stays honest when the crawler only knows part of a kingdom: below the coverage threshold the
@@ -652,8 +687,9 @@ public interface IQuotaConsumer                    // one per feature; implement
     string FeatureKey { get; }                     // consumer id, e.g. "kvk.live-ranks": unique among consumers, at most 60 chars
                                                    // (quota_plan_days.consumer_key); equals a FeatureCatalog key only when one exists
     string LabelKey { get; }                       // resource key, EN + AR
-    string EnabledSettingKey { get; }              // the switch the owner flips; catalog key or SiteSettings property name
-    IReadOnlyList<QuotaLine> Estimate(QuotaContext ctx);   // pure, no I/O
+    string EnabledSettingKey { get; }              // the switch the owner flips: a catalog key, or "site.<Property>" for a legacy SiteSettings switch (§6.4)
+    IReadOnlyList<string> SourceTags { get; }      // ApiCallSource values its calls run under (observed calls, background lane)
+    IReadOnlyList<QuotaLine> Estimate(QuotaContext ctx);   // pure, no I/O; called once per scenario
 }
 public sealed record QuotaLine(
     string Endpoint,            // "GET /kingdoms/{kid}/kvk/ranks"
@@ -663,12 +699,15 @@ public sealed record QuotaLine(
     CostClass Cost,             // Charged | Free | FreeFollowUp
     int BurstCalls,             // calls fired together (checked against per-minute capacity)
     bool MightyOnly,
-    string CostKind);           // "player", "players_batch", "alliance", "alliance_members_full", "kingdom", "kvk", "kvk_scores", "ranks", "events", "kvk_ranks", "event_scores", "outposts"
-public sealed record QuotaContext(SiteSettings Site, ISettingsView Settings, QuotaFacts Facts);
+    string CostKind);           // the resource-key prefix, exactly as api_calls.kind stores it (table below)
+public enum QuotaScenario { NormalDay, KvkPrepDay }   // a KvK prep day is the peak: several jobs speed up on it
+public sealed record QuotaContext(SiteSettings Site, ISettingsView Settings, QuotaFacts Facts, QuotaScenario Scenario);
 public sealed record QuotaFacts(
     int HomeAllianceMembers, int WatchedAlliances, int WatchedPlayers, int LinkedPlayers, int DepartedTracked,
-    int CrawlerKingdoms, int TargetsTotal /* from S4 */, int ActiveKeys, int PerMinuteCapacity, int DailyCapacity,
-    IReadOnlyDictionary<string, ObservedCost> Observed /* by CostKind: calls, charged, site-source hit ratio, 7-day avg and max */);
+    int CrawlerKingdoms, int TargetsTotal /* from S4 */, int ActiveKeys, int MightyKeys,
+    int PerMinuteCapacity, int DailyCapacity, int BackgroundDailyCapacity, int MightyBackgroundDailyCapacity,
+    double KvkPrepDayMinutes /* average prep-day length from the stored scores copy; 1440 if none */,
+    IReadOnlyDictionary<string, ObservedCost> Observed /* by CostKind: calls, cost factor, site-source hit ratio, 7-day avg and max */);
 
 public interface IQuotaPlanner
 {
@@ -681,25 +720,65 @@ public interface IQuotaGate
 ```
 `QuotaFacts` is loaded once and cached `[quota.facts_cache_minutes]` = 5.
 
-**Rule for every feature:** a feature that adds a MightPulse call must ship an `IQuotaConsumer`. An
-architecture test fails the build if a class in `MightPulse/` or a `CallPriority.Background` caller references
-an endpoint with no consumer in its `CostKind` map. Free reads (stored copies only) declare `CallsPerDay = 0`
-and `Cost = Free` so they show in the table.
+**Rule for every feature:** a feature that adds a MightPulse call must ship an `IQuotaConsumer`. Free reads
+(stored copies only) declare `CallsPerDay = 0` and `Cost = Free` so they show in the table.
+
+**Rule for every job (source tags).** A job wraps its calls in `ApiCallSource.Use(tag)`. Every tag is a constant in
+`ApiCallSource` (at most 20 characters, the width of `api_calls.source`), and every job tag is added to
+`ApiCallSource.Background`. Today that array is `[auto, home, snapshot]`; a tag outside it is invisible to the
+existing background budget guard (`CallsTodayAsync(ApiCallSource.Background) < BackgroundMaxCallsPerDay`) and to the
+planner's background lane. A job that must not share the background budget (the crawler is the only one today)
+says so in its consumer and has its own cap setting.
+
+**Architecture test (buildable form).** (1) Every `MightPulseResource` subclass's key prefix has a `quota.cost.<kind>`
+setting and at least one consumer line with that `CostKind`. (2) Every public constant of `ApiCallSource` other than
+`visitor`, `refresh`, `admin` is listed in some consumer's `SourceTags`. (3) Every tag in `SourceTags` used by a
+`BackgroundService` is in `ApiCallSource.Background` unless the consumer is marked `OwnBudget`.
+
+**Cost kinds (decision).** `CostKind` is the resource-key prefix, which is what `api_calls.kind` stores
+(`ApiCall.Kind => ResourceKey.Split(':')[0]`), so observed costs join without a mapping table:
+
+| Kind | Resource | Default `quota.cost.<kind>` |
+|---|---|---|
+| `player` | `PlayerResource` | `PerCall` |
+| `players` | `PlayersBatchResource` (≤ 50 ids) | `PerId` |
+| `alliance` | `AllianceResource` | `PerCall` |
+| `alliancefull` | `AllianceMembersResource` (`members_full`) | `PerCall` |
+| `kingdom` | `KingdomResource` (26 boards inside) | `PerCall` |
+| `kingdoms` | kingdom list pages | `PerCall` |
+| `ranks` | `RanksResource` | `PerCall` |
+| `events` | `EventsResource` | `PerCall` |
+| `kvk`, `kvkscores`, `kvkmatchups` | KvK resources | `PerCall` |
+| `kvkranks` | S5 `KvkRanksResource` (added by S5-e) | `PerCall` |
+| `eventscores`, `outposts` | Q2 | `PerCall` |
+
+The website source uses its own kind names (`SiteSettings.SiteSourceKinds` = `player`, `alliance`, `kvk_scores`);
+the planner maps `kvk_scores` → `kvkscores` when it applies the free-site discount.
 
 **Cost model (decision).** The sources disagree on the cost of `members_full` (the roadmap says one request per
-member; the live check on 2026-11-16 says one request for the whole alliance), and batch calls may charge per
-id. So the planner never hardcodes it: per `CostKind` setting `[quota.cost.<kind>]` = `PerCall` | `PerId` |
-`PerMember`, defaulting to the measured values (`players_batch` = `PerId`, every other kind `PerCall`), and
-`[quota.use_observed_cost]` = true replaces the default with `charged / calls` from the last 7 days of
-`api_calls` once a kind has at least `[quota.observed_min_calls]` = 20 calls. The page shows which basis was
-used ("assumed" or "observed").
+member; the live check on 2026-11-16 says one request for the whole alliance), and nothing in the repo has measured
+whether a batch is charged per id. So the planner never hardcodes it: per kind setting `[quota.cost.<kind>]` =
+`PerCall` | `PerId` | `PerMember`, defaulting to the table above (`players` = `PerId` is the safe assumption until
+measured, not a measurement), and `[quota.use_observed_cost]` = true replaces the default with the observed factor
+once a kind has at least `[quota.observed_min_calls]` = 20 calls in 7 days.
 
-**Free-site discount.** For kinds listed in `SiteSourceKinds` (`player`, `alliance`, `kvk_scores`) the line is
-multiplied by `(1 − hit)`, where `hit` is the observed website-source hit ratio for that kind over 7 days when
-the sample is at least 50 requests (`ApiCallLog.SiteCallsTodayAsync` has the counts), else
-`[quota.assume_site_hit_percent]` = 0 (no discount until measured, the safe default).
+The observed factor is **not** today's "Charged" column: `ApiCallLog.WithCharged` gives each call 0 or 1 (whether
+`remaining_day` dropped at all), so it can never show that one batch cost 50. S2-6 adds a second expression next
+to it, `spent = GREATEST(0, LAG(remaining_day) OVER (PARTITION BY key_id, DATE(utc) ORDER BY id) − remaining_day)`,
+and the factor is `Σ spent / calls` per kind. Calls that run in parallel on one key can shift a few units of spend
+between neighbouring rows, so the page labels it "observed (approximate)" and also shows the assumed figure.
 
-**Totals.**
+**Free-site discount.** For kinds served by the website source the line is multiplied by `(1 − hit)`, where `hit`
+is the observed website-source hit ratio for that kind over 7 days when the sample is at least 50 requests (from
+`api_calls` rows with `key_id IS NULL AND error LIKE 'site%'`, the rows `ApiCallLog.SiteCallsTodayAsync` counts),
+else `[quota.assume_site_hit_percent]` = 0 (no discount until measured, the safe default).
+
+**Scenarios.** Every consumer is estimated twice: `NormalDay` and `KvkPrepDay`. The KvK peak is real and large:
+`HomeRefreshJob.KvkRunning` treats each stored prep-day window (24 h each, widened by `KvkGraceMinutes`) as running,
+so the home KvK scores refresh every `HomeScoresRefreshMinutes` (5) all day on a prep day, and S5's boards only run
+then. The page shows both columns; the verdict uses the worse one.
+
+**Totals (per scenario).**
 ```
 planned_features   = Σ enabled consumers, Σ lines CallsPerDay × costFactor × (1 − hit) over Cost = Charged
 visitors_expected  = max(avg7(visitor + refresh), [quota.visitor_floor]) , floor default 500
@@ -707,14 +786,19 @@ background_cap     = SiteSettings.BackgroundMaxCallsPerDay
 crawler_cap        = CrawlerEnabled ? CrawlerMaxCallsPerDay (or the auto-scale figure) : 0
 planned_total      = visitors_expected + min(background_planned, background_cap) + crawler + planned_features_not_in_background
 capacity           = Σ DailyLimit of enabled keys (from /v1/usage), 0 if unknown
+background_capacity= Σ over keys of max(0, DailyLimit_k − InteractiveDailyReserve)   // QuotaGovernor keeps the reserve per key
+mighty_capacity    = the same sum over Mighty keys only
 ```
 Features that run as background jobs are counted inside the background lane (and cut by its cap), so they
 are not counted twice. The planner shows both the line estimate and "limited by the background cap of {n}"
 when the cap bites.
 
 **Verdict:** `percent = planned_total / capacity × 100`. `Fits` if `percent ≤ [quota.warn_percent]` = 70;
-`Tight` if `≤ [quota.headroom_percent]` = 85; `Over` above that. The same rule on the burst: `Tight` if a
-consumer's `BurstCalls > PerMinuteCapacity × [quota.burst_share_percent]/100` (default 50%).
+`Tight` if `≤ [quota.headroom_percent]` = 85; `Over` above that. Two more checks can only make it worse:
+background lines against `background_capacity` (same thresholds), and `MightyOnly` lines against `mighty_capacity`
+(a free key cannot serve them; no Mighty key at all makes any enabled Mighty-only line `Over`, with the text "Needs a
+Mighty key"). The same rule on the burst: `Tight` if a consumer's `BurstCalls > PerMinuteCapacity ×
+[quota.burst_share_percent]/100` (default 50%).
 
 **Gate.** `CheckSwitchAsync` rebuilds the plan with the change applied and returns `Before`, `After`, the
 added lines and the verdict. Controllers that save a switch call it; on `Over` without the
@@ -780,9 +864,31 @@ public interface ISettings
 - A test iterates the catalog: each default is inside its range; each key has an English and an Arabic label
   and help; keys are unique, lower-case, dotted; `Sensitive` keys are never exported or written to the audit
   value (the audit stores "changed").
-- The repo is public: defaults carry no secrets; sensitive values keep using `SecretPurposes` encryption.
+- The repo is public: defaults carry no secrets. A `Sensitive` value is encrypted with `SecretPurposes` before
+  it is written, so `value_json` holds `{"enc": "<ciphertext>"}`, never the plain value.
 - Siblings S3–S8 register their keys with this mechanism. They may keep a few legacy `SiteSettings` properties
   for existing pages; new keys go through the catalog.
+
+**Two stores, one rule (decision).** After S2-1 the site has two settings stores side by side. To keep them from
+being confused:
+
+| | Legacy store | New store |
+|---|---|---|
+| Table | `site_settings` (one JSON row, id 1) | `app_settings` (one row per overridden key) |
+| Code | `SiteSettings` record, `ISiteSettingsService`, `SettingsSnapshot` | `SettingKey<T>`, `ISettings`, `SettingsCatalog` |
+| Change event | `SiteSettingsChanged` | `SettingChanged(Key, Old, New)` |
+| Key in admin, audit, quota consumers | `site.<PropertyName>` (for example `site.HomeDataRefreshMinutes`) | dotted lower case (for example `insights.min_points`) |
+| Edited on | its own admin page, as today | the generic group form, embedded on its page, and All settings |
+
+Rules: (1) A value lives in exactly one store. A new value never gets a `SiteSettings` property; a swept constant
+never gets one either. (2) All settings lists **both**: catalog keys are editable in place; legacy properties are
+listed read-only by reflection over `SiteSettings` (label from the existing admin label key when there is one,
+else the property name; `Sensitive` ones masked), with "Edit on {page}" linking to the page that owns them. So the
+owner finds any setting from one page (goal 5) without a mass migration. (3) A test fails if a catalog key's
+`site.`-stripped name equals a `SiteSettings` property, or a catalog key starts with `site.`. (4) Moving a legacy
+property into the catalog later is one PR that copies the stored value into `app_settings`, deletes the property,
+and keeps the old JSON key ignored on read. (5) Code that needs both (for example `QuotaContext`) receives both
+objects; nothing reads `site_settings` JSON directly.
 
 ### 6.5 Game-data tables (start of E4/F6)
 
@@ -815,8 +921,12 @@ CREATE TABLE game_row_history (
 Migration `0059_game_data.sql` (S2-7) creates the tables and **seeds** them from the current C# catalog: tables
 `building-costs` (row keys `{building}:{level}`, columns bread, wood, stone, iron, seconds; from
 `AdvisorUpgradeCatalog`), `town-center-prerequisites` (level → required building; from
-`TownCenterPrerequisite`), `kvk-prep-days` (day, activity key, theme text key; from `KvkActivities` and
-`Advisor.KvkStage.1–5`). Source text and `checked_on = 2026-11-27` are copied from the code comment, so the
+`TownCenterPrerequisite`), `kvk-prep-days` (row keys `day:{n}`; columns `day`, `activity` (from `KvkActivities`:
+`Building`, `Research`, `HeroesAndPets`, `Training`, `Gear`), `theme_name_key` and `advice_key`). The existing
+`Advisor.KvkStage.1–5` strings are full advice sentences ("Construction — compare build speedups…"), so they become
+`advice_key` only. `theme_name_key` points at new short names `Kvk.Theme.Building` "Construction",
+`Kvk.Theme.Research` "Research", `Kvk.Theme.HeroesAndPets` "Heroes and pets", `Kvk.Theme.Training` "Training",
+`Kvk.Theme.Gear` "Gear" (EN + AR added in S2-7), which S5 uses in "today is {theme} day". Source text and `checked_on = 2026-11-27` are copied from the code comment, so the
 seeded tables carry the same source they have today. The seed runs as C# (`GameDataSeeder`, run once, guarded by
 a `crawl_state` flag) so the rows are generated from the catalog and compared by a test, instead of a
 hand-typed SQL copy.
@@ -857,8 +967,8 @@ Existing calls re-described as consumers (so the planner is useful on day one). 
 
 | Consumer | Endpoint | Parameters | Runs | Est. calls/day (default settings) |
 |---|---|---|---|---|
-| Home refresh | `/kingdoms/{kid}`, `/alliances/{kid}/{tag}`, `/kingdoms/{kid}/kvk`, `/kingdoms/{kid}/events` | defaults | every `HomeDataRefreshMinutes` (60) | `4 × 1440/60 = 96` |
-| Home KvK scores | `/kingdoms/{kid}/kvk/scores` | none | every 5 min in battle hours, every 360 min otherwise | `battleHours×12 + 4` (battle hours assumed `[quota.assume_kvk_battle_hours]` = 6 → 76) |
+| Home refresh | `/kingdoms/{kid}`, `/alliances/{kid}/{tag}`, `/kingdoms/{kid}/kvk`, `/kingdoms/{kid}/events` | defaults | every `HomeDataRefreshMinutes` (60) | `4 × 1440/60 = 96` (3 × 24 = 72 without a home tag) |
+| Home KvK scores | `/kingdoms/{kid}/kvk/scores` | none | every `HomeScoresRefreshMinutes` (5) while a stored prep-day window ± `KvkGraceMinutes` (60) covers now, else every `HomeScoresIdleMinutes` (360) | Normal day `1440/360 = 4`; KvK prep day `1440/5 = 288` (plus up to 12 more on the first and last day from the grace) |
 | Snapshot job | `/alliances/...`, `/players?ids=` | batches of 50 | once a day | `A + ceil(P/50)` calls, `P` ids if batch cost is `PerId` |
 | Roster sync | `/alliances/...` | `include=info,roster` | every `GiftRedeemSyncHours` (24) | `syncedAlliances × 24/h` |
 | Refresh on view | players, alliances | `max_age=BackgroundMaxAgeMinutes` | on views | observed, cap `BackgroundMaxCallsPerDay` |
@@ -880,15 +990,20 @@ unused-API table; each owning spec states endpoint, parameters and frequency its
 | `X-Free-Followup`, `max_age` | all | headers and params | n/a | already used by the crawler; planner shows `FreeFollowUp` lines at 0 charged |
 
 Priority: calls from jobs stay `CallPriority.Background`; the planner assumes the existing reserve
-`InteractiveDailyReserve` is never planned away (`planned_total` is compared with `capacity − reserve` for
-`Tight`/`Over`, written as a note on the page).
+`InteractiveDailyReserve` is never planned away. The reserve is kept **per key** by `QuotaGovernor`, so background
+lines are compared with `background_capacity` (§6.3), written as a note on the page ("3 keys keep 3,000 each for
+visitors").
+
+Note on the numbers: cost kinds below are the resource-key prefixes of §6.3. Sibling specs that still write
+`players_batch`, `alliance_members_full`, `kvk_ranks` or `kvk_scores` mean `players`, `alliancefull`, `kvkranks` and
+`kvkscores`.
 
 **Every Q1 consumer (the planner's list on day one).** Each spec ships its own `IQuotaConsumer`; this table is the
 cross-check (the architecture test above enforces it in code):
 
 | Consumer id | Spec, PR | Endpoint | Est. calls/day at defaults | Switch |
 |---|---|---|---|---|
-| `home.refresh`, `home.kvk-scores`, `snapshot.job`, `roster.sync`, `refresh.on-view`, `crawler` | S2-6 (existing calls above) | as above | as above | existing settings |
+| `home.refresh`, `home.kvk-scores`, `snapshot.job`, `roster.sync`, `refresh.on-view`, `crawler` | S2-6 (existing calls above) | as above | as above (`home.kvk-scores`: 4 normal, 288 on a prep day) | existing settings (`site.<Property>` keys) |
 | `me.freshness` | S1 (line inside `snapshot.job`) | `GET /players/{id}` (batched by the snapshot job) | about 1 per linked account | none (part of the snapshot job) |
 | `search.live-lookup` | S3-c | `GET /players/{id}` on a user's tap | about 0.15 per daily user (45 at 300 users) | `search.live_lookup_enabled` |
 | `intel.player-page` | S4 (existing line) | `GET /players/{id}` with `troops` added | observed | n/a |
@@ -931,6 +1046,7 @@ Free stored-data features (insights, schedule, search suggestions, notifications
 | `schedule.reminder_minutes.api` | int 1–1440 | 30 | Lead for `ScheduleItemStartingSoon` on API events |
 | `schedule.reminder_minutes.kvk_day` | int 1–1440 | 60 | Lead for KvK days |
 | `schedule.unmapped_keep_days` | int 7–365 | 90 | Keep unmapped names this long |
+| `schedule.reschedule_match_hours` | int 1–72 | 12 | How far an API start may move and still be the same event |
 
 **Insights** (group "Insights" on All settings, embedded on Data sources → History; no page of its own)
 | Key | Type | Default | Meaning |
@@ -939,9 +1055,10 @@ Free stored-data features (insights, schedule, search suggestions, notifications
 | `insights.min_points` | int 2–30 | 4 | Points needed for a trend |
 | `insights.min_span_days` | int 2–60 | 7 | Days the points must span |
 | `insights.trend_window_days` | int 7–60 | 14 | Window for the trend rate |
-| `insights.trend.player.surge/grow/drop` | decimal | 4.0 / 1.0 / −2.0 | Percent per week thresholds (§5.3) |
-| `insights.trend.alliance.surge/grow/drop` | decimal | 2.5 / 0.5 / −1.5 | Same, alliances |
-| `insights.trend.kingdom.surge/grow/drop` | decimal | 1.5 / 0.3 / −1.0 | Same, kingdoms |
+| `insights.trend.player.surge`, `insights.trend.player.grow`, `insights.trend.player.drop` | decimal −50–50 | 4.0, 1.0, −2.0 | Percent per week thresholds (§5.3); a catalog rule requires drop < grow ≤ surge |
+| `insights.trend.alliance.surge`, `insights.trend.alliance.grow`, `insights.trend.alliance.drop` | decimal −50–50 | 2.5, 0.5, −1.5 | Same, alliances |
+| `insights.trend.kingdom.surge`, `insights.trend.kingdom.grow`, `insights.trend.kingdom.drop` | decimal −50–50 | 1.5, 0.3, −1.0 | Same, kingdoms |
+| `insights.percentile_sample_days` | int 1–30 | 7 | Each player's latest snapshot within this many days forms the kingdom sample (§5.4) |
 | `insights.relative_margin_points` | decimal 0–10 | 0.5 | "Faster/slower than median" margin |
 | `insights.median_min_samples` | int 2–100 | 5 | Entities needed for a median |
 | `insights.percentile_min_coverage` | decimal 0.1–1 | 0.6 | Share of kingdom players we must track |
@@ -975,8 +1092,7 @@ Free stored-data features (insights, schedule, search suggestions, notifications
 | `quota.use_observed_cost` | bool | true | Replace assumed costs with observed |
 | `quota.observed_min_calls` | int 1–1000 | 20 | Samples before observed cost is used |
 | `quota.assume_site_hit_percent` | int 0–100 | 0 | Free-website hit ratio assumed until measured |
-| `quota.assume_kvk_battle_hours` | int 0–24 | 6 | Battle hours a day in estimates |
-| `quota.cost.<kind>` (12 kinds) | enum | per call (`players_batch` per id) | How many calls one request counts as |
+| `quota.cost.<kind>` (one per kind in §6.3: `player`, `players`, `alliance`, `alliancefull`, `kingdom`, `kingdoms`, `ranks`, `events`, `kvk`, `kvkscores`, `kvkmatchups`, `kvkranks`; Q2 adds its own) | enum `PerCall`, `PerId`, `PerMember` | `PerCall` (`players` = `PerId`) | How many calls one request counts as |
 | `quota.facts_cache_minutes` | int 0–60 | 5 | Planner input cache |
 | `quota.plan_keep_days` | int 14–730 | 180 | Plan history retention |
 
@@ -1134,6 +1250,12 @@ Schedule
   a fixed clock.
 - A mapped API event "Bear Hunt" at T creates one event (origin `api`) and one Hunt; running the job twice
   creates no second one.
+- When the repeat rule already made an event of that type at T + 3 minutes, the mapping adopts it (sets
+  `api_name_key`) and creates nothing.
+- An API start that moves by 2 hours moves the matched event once and raises one `EventRescheduled`; a move onto a
+  start already taken by the same type is skipped and logged.
+- A mapping with `lead_minutes` 15 makes `EventStartingSoon` fire 15 minutes before its events.
+- The event-type form saves a Weekly Saturday 20:00 Asia/Riyadh rule and previews the next 5 starts.
 - An API item and an owner item of the same type within 5 minutes become one item with `AlsoFrom` set.
 - A weekly 20:00 `Asia/Riyadh` recurrence yields 17:00 UTC all year; a 20:00 `Europe/London` one yields 20:00
   UTC in winter and 19:00 UTC in summer; the spring-forward gap time is moved forward.
@@ -1155,12 +1277,21 @@ Quota
 - Planned total equals the sum of line estimates after caps; a feature in the background lane is not counted twice.
 - Switch-on of a feature that pushes the plan over `headroom_percent` returns the check panel and does not save
   until `overrideQuota=1`; the override writes an audit row.
-- Observed cost replaces assumed cost only after 20 calls.
+- Observed cost replaces assumed cost only after 20 calls, and a fixture where one `players` call lowers
+  `remaining_day` by 50 yields a factor near 50 (not 1).
+- With a stored scores copy whose prep day covers now, `home.kvk-scores` estimates 288 in the KvK scenario and 4 in
+  the normal one; the verdict uses the worse scenario.
+- With 3 keys of 10,000 and `InteractiveDailyReserve` 3,000, `background_capacity` is 21,000.
+- An enabled Mighty-only line with no Mighty key gives `Over` and "Needs a Mighty key".
+- The architecture test fails when a new job tag is missing from `ApiCallSource.Background` or a resource kind has
+  no `quota.cost.*` setting.
 - Nothing in the planner changes a setting by itself.
 - A new class that calls an unregistered endpoint fails the architecture test.
 
 Settings
 - Every catalog default is in range and has EN and AR text.
+- All settings finds a legacy property (for example "HomeDataRefreshMinutes") as a read-only row linking to its page.
+- A `Sensitive` key's row in `app_settings` holds only ciphertext.
 - Overriding then resetting a key restores the default; changing the default in code changes un-overridden keys.
 - Two concurrent saves of different keys both persist.
 - The swept constant names no longer appear in the source.
@@ -1186,19 +1317,28 @@ Game data
 
 | # | PR | Size | Depends on | Migration |
 |---|---|---|---|---|
-| 1 | **Settings catalog and store** (`ISettings`, `app_settings`, generic form, All settings page, export/import, tests) | M | none | 0053 |
-| 2 | **Settings sweep** (§8.2 A and B: move values, delete constants, architecture test) | M | 1 | none |
-| 3 | **Insight engine** (math, loader, engine, baseline job, kingdom snapshot columns, verdict resource keys EN+AR) | L | 1 | 0056 |
-| 4 | **Schedule model** (types, sources, service, `Recurrence`, adapters for calendar, War Room, mood) | L | 1 | 0057 (`schedule_recurrence`: event_types, events columns) |
-| 5 | **Schedule mapping and reminders** (mapping tables, job, admin page, domain events) | M | 4 | 0063 (`schedule_mapping`) |
-| 6 | **Quota planner** (consumers for existing calls, planner, gate, admin page, plan record job, architecture test) | L | 1 | 0058 |
-| 7 | **Game-data tables** (tables, seeder, admin, `IGameData`, Advisor switched over, `AdvisorUpgradeCatalog.cs` deleted) | L | 1 | 0059 |
+The first draft had seven PRs, three of them L with four or five features each. S2-1 blocks every sibling spec, so
+its size slowed all of Q1. Review decision: split the big ones so the part others wait on lands first and small.
 
-Order: 1, then 2 to 7 can run in parallel as stacked PRs where migrations chain (4 → 5). S3–S8 depend on PR 1
-for their settings and on PRs 3, 4, 6 for their engines. These are S2-1 to S2-7 in the global order of
-`2026-12-06-q1-index.md`, which also fixes the migration numbers above (renumber at merge only if the merge order
-changes, and update the index). Each PR goes through the Codex review loop, none is merged by an agent
-(merge deploys).
+| # | PR | Size | Depends on | Migration |
+|---|---|---|---|---|
+| 1 | **S2-1 Settings store and catalog** (`ISettings`, `SettingKey<T>`, `SettingDef`, `SettingsCatalog`, `app_settings`, cache and `SettingChanged`, sensitive encryption, the generic group form and `<settings-group>` tag helper, catalog tests) | M | none | 0053 |
+| 2 | **S2-1b All settings page** (`/admin/settings/all`: search, legacy read-only rows, modified filter, reset, export/import with diff) | M | 1 | none |
+| 3 | **S2-2 Settings sweep, overhaul §6 list** (§8.2 A) | M | 1 | none |
+| 4 | **S2-2b Settings sweep, grep list** (§8.2 B, mostly `MightPulse/` and admin lists; `NoSweptConstantsTests`) | M | 1 | none |
+| 5 | **S2-3 Insight engine** (math, loader, engine, baseline job, kingdom snapshot columns, `kid` index, verdict resource keys EN+AR) | L | 1 | 0056 |
+| 6 | **S2-4 Schedule model** (types, sources, service, `Recurrence`, event-type recurrence editor, adapters for calendar, War Room, mood) | L | 1 | 0057 (`schedule_recurrence`: event_types, events columns incl. `reminder_minutes`) |
+| 7 | **S2-5 Schedule mapping and reminders** (mapping tables, job, admin page, domain events) | M | 6 | 0063 (`schedule_mapping`) |
+| 8 | **S2-6 Quota planner** (`IQuotaConsumer`, consumers for existing calls, cost kinds, observed spend, scenarios, planner page, plan record job, `ApiCallSource.Background` rule, architecture test) | M | 1 | 0058 |
+| 9 | **S2-6b Switch-on gate** (`IQuotaGate`, `_QuotaCheck` panel wired into the generic group form and legacy switch forms, override audit) | S | 8 | none |
+| 10 | **S2-7 Game-data tables, read side** (tables, seeder, `IGameData`, `Kvk.Theme.*` names, Advisor switched over, `AdvisorUpgradeCatalog.cs` deleted) | M | 1 | 0059 |
+| 11 | **S2-7b Game-data admin** (`/admin/game-data` grid, CSV import/export with preview, history view) | M | 10 | none |
+
+Order: 1 first, then everything else can run in parallel as stacked PRs where migrations chain (6 → 7).
+S3–S8 depend on PR 1 for their settings and on PRs 5, 6, 8 for their engines; only features with a switch need 9;
+S4-d and S5-b need 10, not 11. The global order in `2026-12-06-q1-index.md` must add S2-1b, S2-2b, S2-6b and S2-7b
+(none adds a migration, so no migration number moves). Each PR goes through the Codex review loop, none is merged
+by an agent (merge deploys).
 
 ---
 

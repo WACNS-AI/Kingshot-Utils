@@ -37,7 +37,7 @@ Success checks (also in section 11):
 
 | What | Where | Problem |
 |---|---|---|
-| Verdict | `Features/Kvk/Views/Kvk/_Matchup.cshtml` lines 88–113 (`data-kvk-verdict`), strings `Kvk.Tally` ("Won {0} of {1} prep days"), `Kvk.Ahead`/`Kvk.Behind`/`Kvk.Level` | Only two facts: days won and total lead. No day theme, no "points to win today", no estimate, not a sentence. `KvkVm.DaysWon`, `DaysEnded`, `Lead` are the inputs. |
+| Verdict | `Features/Kvk/Views/Kvk/_Matchup.cshtml` around line 93 (`<p class="k-kvk-verdict" data-kvk-verdict>`), strings `Kvk.Tally` ("Won {0} of {1} prep days"), `Kvk.Ahead`/`Kvk.Behind`/`Kvk.Level` | Only two facts: days won and total lead. No day theme, no "points to win today", no estimate, not a sentence. `KvkVm.DaysWon`, `DaysEnded`, `Lead` are the inputs. |
 | Day list | same file lines 157–209 (`<ol class="k-kvk-days">`), `KvkViewModels.cs` (`PrepDays.Build`, `KvkDayVm`) | Each day shows both numbers as plain text and a tiny share bar. The bar has no numbers beside it and does not read as a chart. No day theme (what scores that day). |
 | Live refresh | `KvkRefresh.LiveSeconds = 300` in `KvkViewModels.cs:233` | Hardcoded. S2's sweep moves it to `kvk.live_refresh_seconds`. This spec reads the key. |
 | Head-to-head | `HeadToHead.Metrics` in `KvkViewModels.cs:136`, `_HeadToHead.cshtml` | Hardcoded metric list. S2 moves it to `kvk.head_to_head_metrics`. Reused by the dossier. |
@@ -64,7 +64,7 @@ What is already good and must stay: `KvkService.GetAsync` (matchup first, then s
 
 Decisions:
 
-- **D1.** Pages read stored data. Only background jobs (and one capped, optional "Refresh shields" button) spend calls. This keeps preview and signed-out paths free (S1 `StoredOnly`).
+- **D1.** Pages read stored data. New calls come only from background jobs and one capped, optional "Refresh shields" button. The one exception is not new: the dossier reads the opponent kingdom through `GetKingdomAsync(opp)` exactly as the matchup page already does (a cache hit after a matchup view, else the same single visitor-lane call). Preview and signed-out paths stay free (S1 `StoredOnly`).
 - **D2.** `kvk.prep-board` is `everyone`, `kvk.dossier` is `signed-in`, `kvk.shield-status` is `signed-in` (S1 defaults). None is `Previewable` except the existing `kvk.matchups`. The owner can change any of them in Feature access.
 - **D3.** No new feature keys. The refresh button rides on `kvk.dossier`.
 - **D4.** In Q1 "rating" in the pairings list means **power rank**. A real rating (Elo, B6, Q4) plugs into the same column and the favourite rule through `IKvkStrength` (section 6.6). The page text says "Power rank", not "Rating", until B6 exists.
@@ -99,7 +99,7 @@ Examples (English):
 Parts:
 
 1. **Tally** (always when any day has ended): `Kvk.Verdict.Lead` "we lead {w}–{l}", `Kvk.Verdict.Trail` "we trail {w}–{l}", `Kvk.Verdict.Level` "level at {w}–{l}". Ties on a day count for neither side. "Prep:" is the label prefix (`Kvk.Verdict.Prefix`). No ended day: `Kvk.Verdict.Started` "Prep has started" (a day is live) or `Kvk.Verdict.NotStarted` "Prep starts in {when}" (the countdown partial supplies the live number).
-2. **Day theme** (setting `kvk.verdict.show_theme`, default on): `Kvk.Verdict.Theme` "today is {theme} day", where `{theme}` comes from `IGameData.RowAsync("kvk-prep-days", "day:{n}")` (S2). If the row is missing, this part is left out; nothing is invented. Between days: `Kvk.Verdict.Next` "next is Day {numeral}, {theme} day, starts in {when}".
+2. **Day theme** (setting `kvk.verdict.show_theme`, default on): `Kvk.Verdict.Theme` "today is {theme} day", where `{theme}` is the text of the row's `theme_name_key` from `IGameData.RowAsync("kvk-prep-days", "day:{n}")` (S2: short names `Kvk.Theme.Building` "Construction", `Kvk.Theme.Research` "Research", and so on). The row's `advice_key` (`Advisor.KvkStage.N`) is a full advice sentence and is never put in this line. If the row or its name key is missing, this part is left out; nothing is invented. Between days: `Kvk.Verdict.Next` "next is Day {numeral}, {theme} day, starts in {when}".
 3. **Points to win today** (only while a day is live): `need = InsightMath.PointsToWin(homeDayScore, oppDayScore)` (S2 §5.8) = `max(0, opp − home + 1)`. If `need > 0`: `Kvk.Verdict.Need` "need +{points} points to win today". If we lead: `Kvk.Verdict.LeadingToday` "leading today by {points}". Points use the compact number formatter (`Html.CompactNumber`). This part is a plain difference of two published numbers, so it is **not** marked experimental.
 4. **Pace estimate** (setting `kvk.verdict.show_pace`, default on): `InsightMath.PaceProjection(score, elapsedFraction, dayLength)` (S2 §5.8) for both sides. Shown only if (a) it returned a value (`elapsedFraction ≥ insights.kvk_min_elapsed_percent`, S2 default 15%), (b) the stored scores are no older than `kvk.verdict.stale_minutes`, and (c) the projected winner differs from today's current leader (if they agree the part adds nothing). Text: `Kvk.Verdict.Pace.Short` "on pace to finish {points} short" or `Kvk.Verdict.Pace.Ahead` "on pace to finish {points} ahead". It carries an `Estimate` chip (`Kvk.Verdict.Estimate`, tooltip `Kvk.Verdict.Estimate.Help`: "Based on today's pace so far. Scoring is not even through the day, so this can be wrong."). The chip is the "experimental" mark required by overhaul §4.8; S2 already forces `Experimental = true` on this value.
 
@@ -254,7 +254,7 @@ Shield state per row is `ISensitiveData.ShieldOf(player, grants, now)` (S1) from
 
 Row: rank in kingdom, name (link), alliance tag, power, shield chip, and "as of" age. Header note: "Based on stored data as of {time}. Shields change fast, so refresh before you attack." (`Kvk.Targets.Note`).
 
-**Refresh shields** button (setting `kvk.dossier.refresh_enabled`, default on; needs the shield grant): fetches `GET /players?ids=` for the first `kvk.dossier.refresh_players` (default 25) candidates of the pool (confirmed first, then unconfirmed), one batch call, through the existing visitor lane's rules and `PlayerBatch.RefreshAsync` (source tag `refresh`). Limits: one refresh per opponent kingdom per `kvk.dossier.refresh_cooldown_minutes` (default 15) for **everyone** (a shared cooldown, so ten users cannot spend ten batches); a site-wide cap of `kvk.dossier.refresh_daily_cap` (default 12) refreshes a day; each signed-in user at most `kvk.dossier.refresh_user_daily` (default 3). When blocked the button is disabled with the reason: "Refreshed 4 min ago. Try again in 11 min." or "Today's refreshes are used up." (`Kvk.Refresh.Cooldown`, `Kvk.Refresh.CapReached`). The POST is rate limited by `RateKeys.For` (S1). Opted-out ids are removed before the call. After the call the page reloads with the new copies.
+**Refresh shields** button (setting `kvk.dossier.refresh_enabled`, default on; needs the shield grant): fetches `GET /players?ids=` for the first `kvk.dossier.refresh_players` (default 25) candidates of the pool (confirmed first, then unconfirmed), one batch call, through `PlayerBatch.RefreshAsync` (source tag `refresh`). The call sends `max_age=60` (the API minimum, `MightPulseHttpClient.MinMaxAgeSeconds`) and `wait=kvk.dossier.refresh_wait_seconds` (default 15, at most 60): without them MightPulse may answer from its own copy up to an hour old (its default `max_age` is 3600 s), and a "refresh" would show stale shields. `PlayerBatch.RefreshAsync` has no such parameters today; S5-d adds optional `maxAgeSeconds` and `waitSeconds` and passes them through the refresher. A player that still comes back `fresh: false` keeps its old chip with "updating…"; the follow-up read within 10 minutes is free (`X-Free-Followup`), so the next page view picks it up. Limits: one refresh per opponent kingdom per `kvk.dossier.refresh_cooldown_minutes` (default 15) for **everyone** (a shared cooldown, so ten users cannot spend ten batches); a site-wide cap of `kvk.dossier.refresh_daily_cap` (default 12) refreshes a day; each signed-in user at most `kvk.dossier.refresh_user_daily` (default 3). When blocked the button is disabled with the reason: "Refreshed 4 min ago. Try again in 11 min." or "Today's refreshes are used up." (`Kvk.Refresh.Cooldown`, `Kvk.Refresh.CapReached`). The POST is rate limited by `RateKeys.For` (S1). Opted-out ids are removed before the call. After the call the page reloads with the new copies.
 
 Phone: who-to-hit rows are 64 px cards (name and tag over power; chip and age under). The refresh button is a full-width sticky bar above the tab bar while the section is in view.
 
@@ -265,7 +265,7 @@ Phone: who-to-hit rows are 64 px cards (name and tag over power; chip and age un
 | No opponent (bye) | "Kingdom {kid} has no opponent this season." |
 | Kingdom not in the draw | The existing empty facts text (`Kvk.Empty.NotDrawn`) |
 | Opponent kingdom call fails or pending | Existing `_ApiProblem` / fetching note at the top; sections that need the copy say "Not loaded yet"; stored sections (growth, composition from snapshots) still show |
-| No stored player copies for the opponent | Top players table without TC level; shield chips all "Unknown"; who to hit shows "No confirmed targets: we have no recent data on their players. Press Refresh shields." |
+| No stored player copies for the opponent | Top players table without TC level; shield chips all "Unknown"; who to hit leads with the button, not the gap: a panel "Check their top {n} now" with the Refresh shields button as its main action, and the small line "No confirmed targets yet: our data on their players is older than {hours} h." (This is the usual first view while `kvk.opponent_refresh_enabled` is off, so it must invite the action.) |
 | Opponent is also the visitor's kingdom (same kid) | Not possible; page returns 404 |
 | Signed out | Sign-in gate notice |
 | Signed in, no shield grant | Everything except shield column and who to hit |
@@ -355,7 +355,9 @@ All text is a resource key in `SharedResource.resx` and `.ar.resx` (existing mec
 | `Kvk.Targets.Locked` | Who to hit is locked |
 | `Kvk.Targets.Note` | Based on stored data as of {0}. Shields change fast, so refresh before you attack. |
 | `Kvk.Targets.Unconfirmed` | Unconfirmed ({0}): data older than {1} h |
-| `Kvk.Targets.None` | No confirmed targets: we have no recent data on their players. Press Refresh shields. |
+| `Kvk.Targets.None` | No confirmed targets yet: our data on their players is older than {0} h. |
+| `Kvk.Targets.CheckNow` | Check their top {0} now |
+| `Kvk.Shield.Updating` | updating… |
 | `Kvk.Refresh.Button` | Refresh shields |
 | `Kvk.Refresh.Cooldown` | Refreshed {0} ago. Try again in {1}. |
 | `Kvk.Refresh.CapReached` | Today's refreshes are used up. |
@@ -384,7 +386,8 @@ CREATE TABLE kvk_prep_ranks (
     day TINYINT NOT NULL,
     kind ENUM('player','alliance') NOT NULL,
     kid INT NOT NULL,                          -- the kingdom the row belongs to
-    `rank` INT NOT NULL,                       -- the API's rank
+    position SMALLINT NOT NULL,                -- 1-based order of the row in the API response (ties share a rank, never a position)
+    `rank` INT NOT NULL,                       -- the API's rank, stored as given (ties allowed)
     uid BIGINT NULL,
     governor_id VARCHAR(20) NULL,              -- governor ids are strings, as in governor_links
     aid BIGINT NULL,
@@ -393,7 +396,7 @@ CREATE TABLE kvk_prep_ranks (
     member_count INT NULL,
     score BIGINT NOT NULL,
     hidden TINYINT(1) NOT NULL DEFAULT 0,      -- opted-out: identity cleared, rank and score kept
-    PRIMARY KEY (season, day, kind, kid, `rank`),
+    PRIMARY KEY (season, day, kind, kid, position),
     KEY ix_kvk_prep_ranks_uid (uid),
     KEY ix_kvk_prep_ranks_gid (governor_id),
     KEY ix_kvk_prep_ranks_aid (aid)
@@ -462,7 +465,7 @@ public static class KvkVerdictBuilder
     public static KvkVerdictVm Build(
         KvkVm kvk,                                   // existing: Days, HomeScore, OpponentScore, UpdatedAt, DaysWon...
         DateTimeOffset now,
-        Func<int, string?> themeOfDay,               // from IGameData "kvk-prep-days", day number to theme text key
+        Func<int, string?> themeOfDay,               // from IGameData "kvk-prep-days", day number to its theme_name_key (Kvk.Theme.*)
         KvkVerdictSettings s);                       // show_theme, show_pace, stale_minutes, min_elapsed_percent
 }
 ```
@@ -496,7 +499,7 @@ The day bar view model gets two new fields on `KvkDayVm`: `ThemeKey` (string?) a
 
 ### 6.2 Prep boards: capture job (B2)
 
-`KvkRanksJob : BackgroundService` (new, `Features/Kvk/KvkRanksJob.cs`), built like `HomeRefreshJob`: `JobLoop.RunAsync("kvk-ranks", Tick = 1 minute, …)`, leader only (`IJobLeadership`), source tag `ApiCallSource.Use("kvkranks")` (8 characters; `api_calls.source` allows 20), `CallPriority.Background`.
+`KvkRanksJob : BackgroundService` (new, `Features/Kvk/KvkRanksJob.cs`), built like `HomeRefreshJob`: `JobLoop.RunAsync("kvk-ranks", Tick = 1 minute, …)`, leader only (`IJobLeadership`), source tag `ApiCallSource.Use(ApiCallSource.KvkRanks)` (new constant `"kvkranks"`, 8 characters; `api_calls.source` allows 20), `CallPriority.Background`. Per S2 §6.3 the new constant is added to `ApiCallSource.Background`; without that the background budget guard in step 5 would not count these calls at all (today the array is only `auto`, `home`, `snapshot`).
 
 Tracked subjects: the site home kingdom (`SiteSettings.HomeKingdomId`) plus `kvk.ranks_extra_kingdoms` (default none, at most 5). With scope `pair` one call per lane returns both kingdoms of the subject's pairing. With scope `home` (setting `kvk.ranks_scope`) the call returns the subject only; the job then also asks for the opponent as a second subject, which doubles the calls (the quota consumer reads the same setting).
 
@@ -562,7 +565,7 @@ Implementation `KvkOpponentService`: `KvkMatchupIndex.FindAsync(kid)` (existing)
 1. Opponent resolution as above. The opponent's `KingdomDto` and boards come from `IMightPulseClient.GetKingdomAsync(opp)` exactly as `KvkService.GetAsync` calls it today (cached by the resilient client: if the matchup page was viewed, this is a cache hit and costs nothing; if not, it is the same single call the matchup page would make).
 2. Alliances: top N rows of `alliance_power`; per tag, `IInsightEngine.AllianceAsync(kid, tag)` for growth (reads `alliance_snapshots`, stored). Power share = alliance power / kingdom power.
 3. Players: top M rows of `personal_power`. Stored player copies via a new `StoredResourceStore.GetManyAsync(IEnumerable<string> keys)` (one `IN` query, up to 100 keys; added if not present) for TC level, shield and burn fields. The class carries `[ListsPlayers(PrivacySurface.Board)]`; players pass through `IPlayerPrivacy.FilterAsync`. The "who to hit" part uses surface `Target` (drop).
-4. Composition: concentration and spread from the boards and kingdom power; TC counts from `player_snapshots` for the latest day of that kingdom (`SELECT tc_level, COUNT(*) … GROUP BY tc_level`), excluding opted-out via the existing guard (`NOT EXISTS … player_removals`).
+4. Composition: concentration and spread from the boards and kingdom power; TC counts from each player's latest `player_snapshots` row within `insights.percentile_sample_days` (S2, default 7) whose `kid` is that kingdom (index `ix_player_snapshots_kid_day`, S2-3), then `tc_level` counted in C#, excluding opted-out via the existing guard (`NOT EXISTS … player_removals`). One single day would cover only the players fetched that day.
 5. Growth: `IInsightEngine.KingdomAsync(opp)` and `KingdomAsync(kid)`; compare `Delta30`-based percent over `kvk.dossier.growth_days` (S2 series, window parameter `insights.*`; if the engine only exposes 7 and 30, the nearest available window is used and the heading shows the real number of days).
 6. Shield: `grants = await sensitive.GrantsAsync("kvk.shield-status")`; if `grants.ShieldBurn` is false, `ShieldOf` is never called and the shield fields are not put in the view model at all (S1 rule 2: redact in the model builder, before the view exists).
 
@@ -576,7 +579,7 @@ Background refresh for the dossier (all optional switches, section 7): `KvkOppon
 - the opponent's top `kvk.dossier.alliance_refresh_count` (default 3) alliances `AllianceResource`, every `kvk.opponent_alliance_refresh_hours` (default 12);
 - a `PlayersBatchResource` of the opponent's top `kvk.dossier.watch_players` (default 30; 0 turns it off) by power, every `kvk.dossier.player_refresh_minutes` (default 360).
 
-All three use `CallPriority.Background`, source tag `kvkopp`, the existing background budget guard, and the retry guard; failures are logged and never pause the job.
+All three use `CallPriority.Background`, source tag `ApiCallSource.KvkOpponent` (new constant `"kvkopp"`, added to `ApiCallSource.Background` so the existing background budget guard counts it), and the retry guard; failures are logged and never pause the job.
 
 ### 6.5 Pairings
 
@@ -603,7 +606,9 @@ public interface IKvkStrength
 }
 ```
 
-`PowerRankStrength` (the Q1 implementation) reads, for the page's kingdoms only (at most `2 x page size`), the latest `kingdom_snapshots` row per kingdom (`WHERE (kid, day) IN (SELECT kid, MAX(day) …)`), and the rank as `1 + COUNT(rows of the same day with higher power)` (S3's formula and index). One query for powers, one for ranks. B6 later registers a second implementation that fills `Rating`; the page needs no change.
+`PowerRankStrength` (the Q1 implementation) reads, for the page's kingdoms only (at most `2 x page size`), the latest `kingdom_snapshots` row per kingdom (`WHERE (kid, day) IN (SELECT kid, MAX(day) …)`). Rank: the stored `power_rank` column (the API's own rank, recorded from kingdom list pages by S4-a) when present; else `1 + COUNT(rows of the same day with higher power)` (S3's formula and index), shown with the tooltip "Rank among the kingdoms we track", because it only counts kingdoms we have stored. One query for powers and stored ranks, one for computed ranks. B6 later registers a second implementation that fills `Rating`; the page needs no change.
+
+Coverage: today `kingdom_snapshots` is written only from `kingdom:{kid}` detail copies (`SnapshotRecorder.KingdomAsync`), so most of the roughly 1,000 paired kingdoms have no power row. S4-a teaches the recorder the `kingdoms:{page}:{size}` list copies, which fills power and `power_rank` for every listed kingdom. S5-a therefore lands after S4-a (global order already has it later); before that the columns show "–" and "No data".
 
 Sorting: `kid` = `ORDER BY LEAST(kid, opponent_kid)`; `power` and `close` need strengths for every row, so they run on the full deduplicated set in two steps: SQL returns the pair list (about 1,000 rows at most; the table is replaced whole and tiny) with a join to the latest power per kingdom, sorting is done in SQL by `power_a + power_b DESC` or `ABS(power_a - power_b) / LEAST(power_a, power_b) ASC` (nulls last), then `LIMIT/OFFSET`. Rank is added after paging.
 
@@ -639,11 +644,13 @@ Everything below is registered with S2's planner: one `IQuotaConsumer` per featu
 
 | Consumer (`FeatureKey`) | Endpoint | Parameters | Runs | Est. calls per day at defaults | Cost kind | Switch |
 |---|---|---|---|---|---|---|
-| `kvk.live-ranks` | `GET /kingdoms/{kid}/kvk/ranks` (Mighty key) | `day`, `kind` in {players, alliances}, `scope=pair`, `limit=100` | Only while a prep day is live, plus one start capture, one final capture per day; every 30 min, every 10 min in the last 2 h | **116 on a live prep day, 0 on other days** (formula below) | `kvk_ranks`, Charged, `MightyOnly` | `kvk.ranks_enabled` (default **off**) |
+| `kvk.live-ranks` | `GET /kingdoms/{kid}/kvk/ranks` (Mighty key) | `day`, `kind` in {players, alliances}, `scope=pair`, `limit=100` | Only while a prep day is live, plus one final capture per day; every 30 min, every 10 min in the last 2 h | **about 116 on a 24 h prep day (up to about 154 on a longer final day), 0 on other days** (formula below); planner scenario `KvkPrepDay` | `kvkranks`, Charged, `MightyOnly` | `kvk.ranks_enabled` (default **off**) |
 | `kvk.opponent-refresh` (kingdom) | `GET /kingdoms/{opp}` (with boards) | defaults | every 120 min | 12 | `kingdom`, Charged | `kvk.opponent_refresh_enabled` (default **off**) |
 | `kvk.opponent-refresh` (alliances) | `GET /alliances/{opp}/{tag}` | defaults | 3 alliances every 12 h | 6 | `alliance`, Charged | same switch |
-| `kvk.opponent-refresh` (players) | `GET /players?ids=` | up to 30 ids | every 360 min | 4 if a batch is one call; 120 if the planner's cost for `players_batch` is `PerId` (S2 default is `PerId`, so the planner shows 120) | `players_batch` | same switch, and `kvk.dossier.watch_players` > 0 |
-| `kvk.dossier-refresh` (button) | `GET /players?ids=` | up to 25 ids | on demand, capped | up to 12 (cap) if one call; up to 300 if `PerId` | `players_batch` | `kvk.dossier.refresh_enabled` (default on), with the caps above |
+| `kvk.opponent-refresh` (players) | `GET /players?ids=` | up to 30 ids | every 360 min | 4 if a batch is one call; 120 if the planner's cost for `players` is `PerId` (S2 default is `PerId` until measured, so the planner shows 120) | `players` | same switch, and `kvk.dossier.watch_players` > 0 |
+| `kvk.dossier-refresh` (button) | `GET /players?ids=` | up to 25 ids, `max_age=60`, `wait` | on demand, capped | up to 12 (cap) if one call; up to 300 if `PerId` | `players` | `kvk.dossier.refresh_enabled` (default on), with the caps above |
+
+Source tags (S2 §6.3): `kvk.live-ranks` claims `kvkranks`, `kvk.opponent-refresh` claims `kvkopp`, both in `ApiCallSource.Background`; the button runs under the existing `refresh` tag (visitor-initiated, capped by its own limits).
 | Verdict and day bars (B1) | none (reads the stored `kvkscores` copy, which Home refresh already updates every 5 min in a battle day) | n/a | per view | 0 extra | n/a (Free line) | n/a |
 | Pairings (B15) | none new: `GET /kvk/matchups` as today, cached by the resilient client, parsed into `kvk_matchups` | n/a | per view, cached | 0 extra (existing line) | n/a | n/a |
 | `previous_season` | field of `GET /kingdoms/{kid}/kvk`, already fetched | n/a | n/a | 0; not shown in Q1 (B5 is Q2) | n/a | n/a |
@@ -654,14 +661,16 @@ Everything below is registered with S2's planner: one `IQuotaConsumer` per featu
 lanes        = 2                                         // players, alliances
 subjectsx    = 1 + count(kvk.ranks_extra_kingdoms)
 scopeFactor  = scope == pair ? 1 : 2                     // 'home' needs a second call for the opponent
-dayMinutes   = average day length from the stored scores copy (default assumption 1440)
-base         = (dayMinutes - sprint) / kvk.ranks_refresh_minutes            // (1440 - 120) / 30 = 44
-sprint       = kvk.ranks_sprint_minutes / kvk.ranks_sprint_refresh_minutes  // 120 / 10 = 12
-perLane      = base + sprint + 1 (start capture) + 1 (final capture)        // 58
-callsOnLiveDay = perLane x lanes x subjects x scopeFactor                   // 58 x 2 = 116
+dayMinutes   = QuotaFacts.KvkPrepDayMinutes (average prep-day length from the stored scores copy; 1440 if none)
+base         = (dayMinutes - kvk.ranks_sprint_minutes) / kvk.ranks_refresh_minutes   // (1440 - 120) / 30 = 44
+sprint       = kvk.ranks_sprint_minutes / kvk.ranks_sprint_refresh_minutes         // 120 / 10 = 12
+perLane      = base + sprint + 1 (final capture) + 1 (slack for retries)           // 58
+callsOnLiveDay = perLane x lanes x subjects x scopeFactor                          // 58 x 2 = 116
 ```
 
-Planner presentation: `CallsPerDay = 116` with the frequency text "while a prep day is live; 0 on other days". `BurstCalls = 2` (the two lanes fire together). `Cost = Charged`, `MightyOnly = true`. Across a season with five live days that is about 580 calls plus up to 10 backfill calls, which is about 1% of one Mighty key's daily limit (10,000) on a live day. If `scope=pair` turns out to return only one kingdom, the setting `kvk.ranks_scope=home` doubles it to 232. The check text from S2 §4.2 is produced by `IQuotaGate` from this consumer (S2's example panel quotes these 116 calls).
+The first live capture (5 minutes after the start) is part of `base`, so there is no separate start capture; the "+1 slack" keeps the estimate on the safe side (a simulated day makes 57 per lane, 114). The recorded fixture `kvk_scores.json` shows that the last prep day can be longer (day V runs 34 h there): (2040 − 120) / 30 + 12 + 2 = 78 per lane, about 156 that day. The planner uses the real day lengths, so it shows the higher figure when the stored copy has one.
+
+Planner presentation: `CallsPerDay = 116` in the `KvkPrepDay` scenario and 0 in `NormalDay`, with the frequency text "while a prep day is live; 0 on other days". `BurstCalls = 2` (the two lanes fire together). `Cost = Charged`, `MightyOnly = true` (checked against Mighty-key capacity, S2 §6.3). Across a season with five live days that is about 620 calls plus up to 10 backfill calls, which is about 1.2% of one Mighty key's daily limit (10,000) on a live day. If `scope=pair` turns out to return only one kingdom, the setting `kvk.ranks_scope=home` doubles it to 232. The check text from S2 §4.2 is produced by `IQuotaGate` from this consumer (S2's example panel quotes these 116 calls).
 
 Default totals with all three switches on: **about 138 calls on a live prep day** (116 + 12 + 6 + 4), up to **about 254** if batches are charged per id (116 + 12 + 6 + 120), plus at most 12 button refreshes (12, or 300 if per id). Outside prep days: 22 to 138 a day (the opponent refresh only).
 
@@ -724,6 +733,7 @@ All keys are registered in the S2 settings catalog (`SettingDef`), group **KvK**
 | `kvk.dossier.show_burning` | bool | on | Keep burning players in the list |
 | `kvk.dossier.refresh_enabled` | bool | on | Show the "Refresh shields" button |
 | `kvk.dossier.refresh_players` | int 5–50 | 25 | Players per button refresh |
+| `kvk.dossier.refresh_wait_seconds` | int 0–60 | 15 | How long the button's call lets MightPulse finish a fresh read (`wait`) |
 | `kvk.dossier.refresh_cooldown_minutes` | int 1–240 | 15 | Shared cooldown per opponent kingdom |
 | `kvk.dossier.refresh_daily_cap` | int 0–200 | 12 | Site-wide button refreshes a day (0 = button off) |
 | `kvk.dossier.refresh_user_daily` | int 0–50 | 3 | Button refreshes per user per day |
@@ -740,7 +750,7 @@ All keys are registered in the S2 settings catalog (`SettingDef`), group **KvK**
 | `kvk.favourite_even_percent` | decimal 0–50 | 5 | Power gap at or below which a fight is "even" |
 | `kvk.favourite_clear_percent` | decimal 1–500 | 25 | Power gap at or above which a favourite is "clear" |
 
-**Owned by S2 and read here (not redefined):** `kvk.live_refresh_seconds` (300, replaces `KvkRefresh.LiveSeconds`), `kvk.head_to_head_metrics`, `insights.kvk_min_elapsed_percent` (15), `insights.max_verdicts`, `quota.assume_kvk_battle_hours`. **Owned by S1 and read here:** the audience of `kvk.prep-board`, `kvk.dossier`, `kvk.shield-status`, `kvk.matchups` (and S2's `insights.verdicts`); `sensitive.shield_max_age_minutes`; `privacy.surface.board` and `privacy.surface.target`; `preview.max_verdicts`.
+**Owned by S2 and read here (not redefined):** `kvk.live_refresh_seconds` (300, replaces `KvkRefresh.LiveSeconds`), `kvk.head_to_head_metrics`, `insights.kvk_min_elapsed_percent` (15), `insights.max_verdicts`, `insights.percentile_sample_days` (7, for the TC counts). **Owned by S1 and read here:** the audience of `kvk.prep-board`, `kvk.dossier`, `kvk.shield-status`, `kvk.matchups` (and S2's `insights.verdicts`); `sensitive.shield_max_age_minutes`; `privacy.surface.board` and `privacy.surface.target`; `preview.max_verdicts`.
 
 **Admin pages:** no new page. The group "KvK" appears in All settings; the quota panel (S2) lists the two consumers; Feature access (S1) lists the three keys. The Admin → Stored data page (existing) lists the new `kvkranks:*` copies.
 
@@ -775,8 +785,9 @@ All keys are registered in the S2 settings catalog (`SettingDef`), group **KvK**
 | MightPulse down, scores copy exists | Verdict and bars from the stored copy; `DataStatus` banner shows its age; pace dropped when older than `kvk.verdict.stale_minutes` |
 | Ranks call fails or is `mighty_required` | Old rows stay; retry after `kvk.ranks_retry_minutes`; one log line per failure; the page shows the "last update was … ago" strip once older than `kvk.ranks_stale_minutes`; the job never turns itself off |
 | Ranks endpoint returns fewer than 100 rows, or one side missing | Stored as is; missing side shows "No data for Kingdom {kid} yet" |
-| Duplicate rows or a repeated rank | Keep the first per `(kind, kid, rank)`; later duplicates are skipped and logged once |
-| Rank missing in a row | Row skipped (rank is part of the key) |
+| Repeated rank (a tie) | Both rows kept with the API rank; `position` keeps them apart |
+| The same player or alliance twice in one board | Keep the first by `position`; later duplicates are skipped and logged once |
+| Rank missing in a row | Row skipped (logged once per capture) |
 | Day number outside the scores copy (1 to day count) | Capture refused, logged |
 | Season changes mid-job | Rows are keyed by `season`; the new season starts empty; pages pick the season of the stored scores copy; old seasons age out after `kvk.ranks_keep_seasons` |
 | Job was off for days | `kvk.ranks_backfill_days` captures each ended day once (at most 5 days x 2 lanes = 10 calls). Days older than the window show "We did not capture this day." |
@@ -787,7 +798,7 @@ All keys are registered in the S2 settings catalog (`SettingDef`), group **KvK**
 | Kingdom transfer (player moves kingdom) | A board row belongs to the kingdom it was captured under; the dossier lists only players currently on the opponent's board; TC counts use the latest snapshot day for the kingdom, so a moved player appears in one place only |
 | Bye, or kingdom not in the draw | Prep and dossier pages show the specific empty text (4.2, 4.3.2); no jobs run for it |
 | Opponent not yet announced (no matchups document) | `IKvkOpponent` returns null; S3 hides the chips; dossier shows "No opponent yet" |
-| Same two kingdoms in `kvk_matchups` twice (bad data) | Dedup clause keeps one row; the other is hidden by `kid < opponent_kid` |
+| Upstream lists a kingdom twice (bad data) | `kvk_matchups.kid` is the primary key and `KvkMatchupIndex.Rows` keeps the first per kingdom, so a pair is stored at most twice (once per side) and the dedup clause shows it once |
 | Shield timestamps | Unit (seconds or milliseconds) and the future-days cap come from `ISensitiveData` (S1 rule 4); a bad value reads as "Unknown", not "No shield" |
 | Player copy missing or old | "Unknown" or "may have changed"; never shown as a confirmed target |
 | Button pressed during cooldown or at the cap | Disabled with the reason; a forged POST returns the same message with HTTP 429 and spends no call |
@@ -817,6 +828,8 @@ B2:
 - A day that ended while the job was off is captured once if within 7 days.
 - The planner shows `kvk.live-ranks` at 116 calls on a live day (defaults) and the switch-on panel appears when the owner enables it.
 - An opted-out player's row shows "Hidden player", keeps its rank, and the player's name is nowhere in `kvk_prep_ranks`.
+- Two rows tied on rank are both stored and shown with the same rank.
+- `kvkranks` calls count against `BackgroundMaxCallsPerDay` (the tag is in `ApiCallSource.Background`).
 - The viewer's own governor and alliance rows are highlighted; "not in the top 100" shows when absent.
 - Failures keep old rows, log, and never change `kvk.ranks_enabled`.
 
@@ -824,7 +837,7 @@ B9:
 - Signed out: sign-in notice. Signed in without the shield grant: no Shield column, a locked "Who to hit" panel, everything else present.
 - With the grant: shield chips per the table in 4.3.1, and "Who to hit" lists only players with a fresh copy and no shield (burning ones flagged), ordered by power, at most `kvk.dossier.targets_shown`.
 - No stored copy: "Unknown" and the "No confirmed targets" text.
-- Refresh button obeys the shared cooldown, the daily cap and the per-user cap, and removes opted-out ids.
+- Refresh button obeys the shared cooldown, the daily cap and the per-user cap, removes opted-out ids, and sends `max_age=60` and `wait` (fake client asserts the query).
 - Composition and growth sections show their coverage and "as of" lines; growth uses S2's engine and shows "Not enough history" under 7 stored days.
 - `IKvkOpponent.ForAsync(kid)` returns the opponent and its top alliance from stored data, and null for a bye.
 
@@ -858,7 +871,7 @@ General:
 - `/kvk/{kid}/opponent` for anonymous, signed-in, and signed-in with grant (audience changed in the test store); verifies shield strings are absent from the HTML when not granted.
 - `POST …/refresh`: success, cooldown (429), cap, forged without grant.
 - `/kvk/matchups` page contents, sort, filter, preview mode (asserts no outgoing API call).
-- `KvkRanksJob.RunOnceAsync(now)` with a fake clock and a fake client: call counts per tick across a simulated live day equal 116.
+- `KvkRanksJob.RunOnceAsync(now)` with a fake clock and a fake client: call counts across a simulated 24 h live day are 114 (57 per lane) and never above the planner's 116; a 34 h day stays at or under 156.
 
 **Journey tests** (`Kingshot-Utils.Journeys`, desktop 1280 and phone 390 viewports, English and Arabic):
 1. Signed-out visitor opens a shared `/kvk/{kid}` link: sees verdict and bars; the opponent link leads to sign-in.
@@ -877,11 +890,11 @@ None of these is merged by an agent (merge deploys). Each goes through the Codex
 
 | # | PR | Size | Depends on | Migration | Contents |
 |---|---|---|---|---|---|
-| 1 | **S5-a: Pairings (B15)** | S | S2 settings catalog (PR 1 of S2), S1 `kvk.matchups` preview | none | Dedup queries, `IKvkStrength` + `PowerRankStrength`, `KvkFavourite`, sort and "Your pairing" card, preview content, EN/AR text, tests. Also the KvK menu row `kvk.pairings` unchanged. |
-| 2 | **S5-b: Verdict and day bars (B1)** | S | S2 insight engine (PR 3) and `InsightMath` helpers; S2 game data (PR 7) for themes (the theme part is simply absent until that PR lands); S2 `kvk.live_refresh_seconds` | none | `KvkVerdictBuilder`, `_DayBars` partial, `KvkVm.Verdict`, `insights.verdicts` fallback, text, tests |
+| 1 | **S5-a: Pairings (B15)** | S | S2-1 settings catalog, S1 `kvk.matchups` preview, S4-a (kingdom list pages recorded into `kingdom_snapshots`, `power_rank`; without it most rows show "No data") | none | Dedup queries, `IKvkStrength` + `PowerRankStrength`, `KvkFavourite`, sort and "Your pairing" card, preview content, EN/AR text, tests. Also the KvK menu row `kvk.pairings` unchanged. |
+| 2 | **S5-b: Verdict and day bars (B1)** | S | S2-3 insight engine and `InsightMath` helpers; S2-7 game data read side for `Kvk.Theme.*` names (the theme part is simply absent until that PR lands; S2-7b is not needed); S2-2 for `kvk.live_refresh_seconds` | none | `KvkVerdictBuilder`, `_DayBars` partial, `KvkVm.Verdict`, `insights.verdicts` fallback, text, tests |
 | 3 | **S5-c: Opponent dossier core (B9, without shield data)** | M | PR 2 not needed; S1 (`IPlayerPrivacy`, keys `kvk.dossier`), S2 insight engine | none | `IKvkOpponent`, `KvkDossierService`, `/kvk/{kid}/opponent`, head-to-head, growth, alliances, players (no shield), composition, menu rows `kvk.opponent` and `kvk.prep` (prep row hidden until PR 6), `StoredResourceStore.GetManyAsync`, tests. S3 quick chips work after this PR. |
-| 4 | **S5-d: Shield status and Who to hit** | M | PR 3, S1 `ISensitiveData` and `kvk.shield-status` | `0078_kvk_dossier_refresh_log.sql` | Shield chips, `KvkTargets`, locked panel, refresh POST and limits, `kvk-refresh` rate policy, `KvkOpponentRefreshJob`, quota consumers `kvk.opponent-refresh` and `kvk.dossier-refresh`, tests |
-| 5 | **S5-e: Prep ranks collection (B2, data side)** | M | S2 quota planner (PR 6) and settings catalog; PR 4 only for migration order | `0084_kvk_prep_ranks.sql` (stacked after PR 4) | Fixture recording, `KvkRanksDto`, client method, `KvkRanksResource`, store, `KvkRanksJob`, `KvkRanksSchedule`, opt-out handler, retention job, `kvk.live-ranks` quota consumer, event `KvkRanksCaptured`, tests. Ships switched **off**. |
+| 4 | **S5-d: Shield status and Who to hit** | M | PR 3, S1 `ISensitiveData` and `kvk.shield-status` | `0078_kvk_dossier_refresh_log.sql` | Shield chips, `KvkTargets`, locked panel, refresh POST and limits, `maxAgeSeconds`/`waitSeconds` on `PlayerBatch.RefreshAsync`, `kvk-refresh` rate policy, `KvkOpponentRefreshJob` and the `ApiCallSource.KvkOpponent` constant (in `Background`), quota consumers `kvk.opponent-refresh` and `kvk.dossier-refresh` (needs S2-6; the switch-on panel needs S2-6b), tests |
+| 5 | **S5-e: Prep ranks collection (B2, data side)** | M | S2-6 quota planner, S2-6b switch-on gate, S2-1 settings catalog; PR 4 only for migration order | `0084_kvk_prep_ranks.sql` (stacked after PR 4) | Fixture recording, `KvkRanksDto`, client method, `KvkRanksResource`, store, `KvkRanksJob`, the `ApiCallSource.KvkRanks` constant (in `Background`), `KvkRanksSchedule`, opt-out handler, retention job, `kvk.live-ranks` quota consumer, event `KvkRanksCaptured`, tests. Ships switched **off**. |
 | 6 | **S5-f: Prep boards page (B2, UI)** | M | PR 5 | none | `KvkPrepBoardService`, `/kvk/{kid}/prep`, tables, me card, states, text, journey tests, menu row visible |
 
 Order: 1 and 2 are independent and can run in parallel; 3 then 4 (stacked); 5 stacks on 4 so migration numbers stay in order; 6 on 5. Total: 2 x S and 4 x M. These are S5-a to S5-f in the global order of `2026-12-06-q1-index.md`.
@@ -907,5 +920,5 @@ One item, and it is a switch rather than a design question: after PRs 4 and 5 ar
 | Expects | From |
 |---|---|
 | `IMeAccessor`/`MeContext` (kingdom, governor, alliance), `IPlayerPrivacy`, `[ListsPlayers]`, `ISensitiveData`, `FeatureGate`, `[Previewable]`, `PreviewContent`, feature keys `kvk.prep-board`, `kvk.dossier`, `kvk.shield-status`, `RateKeys.For` | S1 |
-| `IInsightEngine.KingdomAsync/AllianceAsync`, `InsightMath.Lead/PointsToWin/PaceProjection`, `VerdictFactory` (S2 §6.2), `IGameData` table `kvk-prep-days` with rows `day:{n}` carrying a theme text key, settings catalog, `IQuotaConsumer`/`IQuotaGate`, settings `kvk.live_refresh_seconds` and `kvk.head_to_head_metrics`, feature key `insights.verdicts` | S2 |
+| `IInsightEngine.KingdomAsync/AllianceAsync`, `InsightMath.Lead/PointsToWin/PaceProjection`, `VerdictFactory` (S2 §6.2), `IGameData` table `kvk-prep-days` with rows `day:{n}` carrying `theme_name_key` (`Kvk.Theme.*` short names, added by S2-7) and `advice_key`, `ApiCallSource.Background` rule and resource-key cost kinds (S2 §6.3), settings catalog, `IQuotaConsumer`/`IQuotaGate`, settings `kvk.live_refresh_seconds` and `kvk.head_to_head_metrics`, feature key `insights.verdicts` | S2 |
 | Five-tab menu with the KvK tab accepting the rows above; PR template line for `[ListsPlayers]` | S3 |
