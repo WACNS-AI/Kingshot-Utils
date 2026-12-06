@@ -10,6 +10,8 @@
 - `2026-12-06-q1-s5-kvk-design.md`: `IKvkOpponent` (kingdom page link), `StoredResourceStore.GetManyAsync`.
 - `2026-12-06-q1-s6-reach-notifications-design.md`: the copy-for-chat partial `K/_CopyForChat` (model `ChatShareRef(Kind, Key)`) and `IChatShareSource` (S6 §6.11), and S6's handler `NotifyOnTargetAlertRaised` for this spec's `TargetAlertRaised`.
 
+> **Changed by the design critique fix plan** (`2026-12-06-design-critique-fix-plan.md`): (1) the player profile's hero lineup draws portraits and gear with the plan's `K/_GameArt` (DC-9; 64 px portraits, 32 px gear, monogram fallback, never an empty square), so **S4-d depends on DC-9**; power is shown once (§4.5 item 4 is the only power tile) and an all-"Not available" gear column collapses to one line. (2) The alliance page keeps DC-10's layout (one hero with flag, real `h1`, scoreboard row of power, members and 7-day change; roster directly under it; all members shown up to `alliance.roster_show_all_max`, default 150, with `alliance.roster_page_size` used only above it), adds the **pulse strip** (movers, stalling, growth) above the tabs, and carries the roster's `sort` and `dir` into the CSV, copy-summary and share links, so **S4-e depends on DC-10**. (3) The kingdom page shows the top-10 concentration as `K/_Ring` and the town-centre **division strip** (`K/_DivisionStrip`, created by S5-c; divisions from `alliance.tc_bucket_bounds`). (4) New PR **S4-l "New this week"** (fix plan §3.8). (5) The Intel page and tab are labelled **Scout** (S3, fix plan N4). Details: fix plan §3.3, §3.6 to §3.8 and §5.
+
 **Used by:** S3 (`IMyTargets` for pinned targets, row actions, compare picker), S2 (`ITargetStats` for `QuotaFacts.TargetsTotal`), S6 (alert handler), S9 Home (alerts feed through `IMyTargets.AlertsAsync`, the `TargetAlert` record and `Intel/_ChangeRow`), S5 (the same board and composition partials).
 
 ---
@@ -158,7 +160,7 @@ Route `GET /players/{id}` (existing). Desktop (at least 1024 px), top to bottom:
 3. **Status badges row**, in this order: shield / burn (4.5.1), Office, Language, then the troop chips (4.4). At most 5 chips are drawn; the rest fold into a "+n" chip that opens the full list (`K/_Sheet` on phones). There is never an "Opted out" badge (opted-out players have no page).
 4. **Stat tiles** (`Intel/_StatTile`): Power, Kills, Town Center, VIP. Each shows its kingdom rank chip from `Ranks` (slugs `personal_power`, `kills`, `town_center`) and a 7-day Δ chip from the insight series. Coordinates tile as today, behind `player.location`.
 5. **Peers** (A6): "Players like you": up to `insights.neighbour_count` (2) on each side by power, as small rows with the rank gap ("3 places above"). Needs `insights.percentiles`. Opted-out players are never listed (S2 does it; the view trusts S2 but also runs `IPlayerPrivacy.FilterAsync` with surface `Profile`... no: surface `Board`, mask not allowed here, so the surface used is `Profile` which always drops).
-6. **Heroes lineup** (A9, key `player.heroes-gear` as today): the top `profile.hero_lineup_count` (5) heroes by `HeroDto.Power` as a card row: icon, name, level, stars, power, quality chip, gear completion bar ("Gear 3/4 slots complete"). Tap a hero to open its existing detail card (`_HeroCard`) with gear folded inside. "All heroes" fold below keeps the rest. Hero power or quality null: the card shows "Not available", the sort puts it last.
+6. **Heroes lineup** (A9, key `player.heroes-gear` as today): the top `profile.hero_lineup_count` (5) heroes by `HeroDto.Power` as a card row: 64 px portrait through `K/_GameArt` (fix plan §3.3: API icon, then the `heroes` game table, then a monogram), name, level, stars, power, quality chip, gear completion bar ("Gear 3/4 slots complete"). Tap a hero to open its existing detail card (`_HeroCard`) with gear folded inside. "All heroes" fold below keeps the rest. Hero power or quality null: the card shows "Not available", the sort puts it last.
 7. **History** (open by default): the chart (4.2) then the **Changes** timeline (4.3).
 8. **Ranks table** (existing) and **Governor gear** fold (existing, behind `player.heroes-gear`).
 9. **Name history** (A11): a compact line "Also known as: Old1 (until 3 Dec), Old2" from the `rename` events and `HistoryMath.Renames` over the stored window; up to `profile.aka_shown` (5) names, then "and {n} more" opening the changes list. Names of opted-out players do not exist (the page is gone).
@@ -188,7 +190,7 @@ The profile's live refresh button (`data.refresh`) is the way to get a fresher r
 
 Route `GET /alliances/{kid}/{tag}` (existing) with `?tab=roster|changes|quiet|growth|history` (default roster). Tabs are `K/_Tabs` links (full page loads; the active tab's data only is queried). Unknown tab value falls back to roster. Tab registry `AllianceTabs.All` is a list of `(key, labelKey, gateKey)`; a hidden gate removes the tab.
 
-**Header (all tabs):** flag, name, tag, kingdom chip, leader, Track, Compare with..., Copy roster summary, and the verdict lines from `IInsightEngine.AllianceAsync` (growth versus the kingdom median, power share of the kingdom, active ratio, strongest and fastest-growing member). Stat tiles: Power (with power rank chip), Members, 7d Δ, Top-20 power (the figure the Alliance Championship counts; `alliance.top_n_power` = 20).
+**Header (all tabs):** the DC-10 hero (fix plan §5.2: 56 px flag, the real `h1` with tag and name isolates, kingdom chip, leader, scoreboard row Power / Members / 7 days, one age line, one actions row), then the **pulse strip** (fix plan §3.6: movers, stalling, growth versus the kingdom), then the tabs. Actions: Track, Compare with..., Copy roster summary, and the verdict lines from `IInsightEngine.AllianceAsync` (growth versus the kingdom median, power share of the kingdom, active ratio, strongest and fastest-growing member). Stat tiles: Power (with power rank chip), Members, 7d Δ, Top-20 power (the figure the Alliance Championship counts; `alliance.top_n_power` = 20).
 
 **Roster tab (the tool).** Filters row (GET form, `role="search"`):
 
@@ -200,19 +202,19 @@ Route `GET /alliances/{kid}/{tag}` (existing) with `?tab=roster|changes|quiet|gr
 | Troops | `tier=11` | members whose best troop tier is at least this (needs `player.troops`) |
 | Flags | `only=quiet\|joined\|new` | quiet per `HistoryMath.Quietness`; joined within `alliance.joined_badge_days` (7); "new" = first seen in the roster within that window |
 | Sort | `sort=name\|rank\|power\|kills\|tc\|delta7\|tier`, `dir` | existing `RosterSort` plus `Delta7` and `Tier` |
-| Page | `page` | size `alliance.roster_page_size` (50) |
+| Page | `page` | every member is shown up to `alliance.roster_show_all_max` (150, fix plan §5.5); above it, pages of `alliance.roster_page_size` (50) |
 
 Table columns: select checkbox, member (avatar, name, ID copy, badges Joined / Quiet / New), R-rank chip, Power with a bar scaled to the strongest member in the filtered set (that member's bar is full width; width = power / top power, so the bars stay readable in a 100-member roster where each share would be tiny) and a thin **median line** marker at the median's position on the same scale, 7d Δ (signed compact number and percent; "n/a" when no baseline), Kills, TC, Troops (best tier chip "T11", full badges on a tap), Shield (only with `alliance.shield-burn`; the "as of" shown in the column header tooltip). On phones the table becomes cards: name and badges line, then power bar, Δ, TC and tier in a 3-column strip; the filter form becomes a "Filters (n)" button opening a `K/_Sheet`.
 
 Selection bar (sticky bottom when 1+ rows are selected): "{n} selected: Compare ({2 to 6}) · Track · Clear". Compare goes to `/intel/compare?type=players&ids=...`; selecting more than `compare.players_max` disables the button with "Pick at most 6". Track posts the ids to `POST /intel/targets/add-many` (existing limits apply).
 
-Exports: "Download CSV" (`GET /alliances/{kid}/{tag}/roster.csv` with the same filters; key `alliance.roster-export`, default `signed-in`; columns: governor id, name, rank, power, kills, TC, best troop tier, 7d Δ; never shield, burn or location; opted-out members dropped) and "Copy roster summary" (S6 `K/_CopyForChat`, source kind `alliance-roster`, section 6.9; text from `RosterSummaryBuilder`: header line, member count, total power, top 5 by power, quiet count).
+Exports: "Download CSV" (`GET /alliances/{kid}/{tag}/roster.csv` with the same filters **and the same `sort` and `dir`**, so the file is in the order on screen; key `alliance.roster-export`, default `signed-in`; columns: governor id, name, rank, power, kills, TC, best troop tier, 7d Δ; never shield, burn or location; opted-out members dropped) and "Copy roster summary" (S6 `K/_CopyForChat`, source kind `alliance-roster`, section 6.9; text from `RosterSummaryBuilder`: header line, member count, total power, top 5 by power, quiet count).
 
 **Changes tab:** `Intel/_ChangeFeed` for the alliance, window `changes.alliance_window_days` (30), filter chips: All, Joins and leaves, Promotions, Power. Gate `history.changes`.
 
-**Quiet tab:** absorbs `/history/quiet` through the existing `HistoryService.QuietMembersAsync` for this alliance (three groups: Quiet, Recent signals, Not enough data, each paged as today). Gate `history.quiet` (default `owner`; the owner may set it to `officer`, S1). The old selector of alliances disappears; `QuietMembersAnyAlliance` keeps its meaning for non-home alliances. `/history/quiet?a=K/TAG` redirects here (S3 row moved to Active in this PR).
+**Quiet tab:** the target of DC-10's "Quiet: n" chip in the roster head row (fix plan §5.2). It absorbs `/history/quiet` through the existing `HistoryService.QuietMembersAsync` for this alliance (three groups: Quiet, Recent signals, Not enough data, each paged as today). Gate `history.quiet` (default `owner`; the owner may set it to `officer`, S1). The old selector of alliances disappears; `QuietMembersAnyAlliance` keeps its meaning for non-home alliances. `/history/quiet?a=K/TAG` redirects here (S3 row moved to Active in this PR).
 
-**Growth tab:** gainers and stallers for each window of `history.windows_days` (7, 30), `history.ranking_size` (5) rows each (the existing `Rankings`), a **power pyramid** (members per power band, `alliance.power_band_count` bands) and **TC spread** (buckets from `alliance.tc_bucket_bounds`, 20,24,29), both reusing `AllianceCompare.Summarize` with settings in place of constants.
+**Growth tab:** gainers and stallers for each window of `history.windows_days` (7, 30), `history.ranking_size` (5) rows each (the existing `Rankings`), a **power pyramid** (members per power band, `alliance.power_band_count` bands) and **TC spread** drawn as the `K/_DivisionStrip` (fix plan §3.7; buckets from `alliance.tc_bucket_bounds`, 20,24,29), both reusing `AllianceCompare.Summarize` with settings in place of constants.
 
 **History tab:** chart (Power, Members) and renames (`RenamedFrom`).
 
@@ -265,7 +267,8 @@ A player not in our records shows `Preview.NotStored`. Compare, targets and boar
 3. Stat tiles: Power (+ rank), Players, Alliances, Active 7d / 30d, 7d power Δ.
 4. **Top alliances** (5, `kingdom.top_alliances_shown`) and **Top players** (10, `kingdom.top_players_shown`): two lists side by side on desktop, stacked on phone. Rows: rank, avatar or flag, name, tag, score, Δ since the last capture (from board history, when present). "See all" links go to the boards. Player rows are masked per the `Board` surface for opted-out players.
 5. **Power composition** bar: a stacked bar of hero, troop, building, research, pet and master power (D10), each segment with label, compact value and percent; below it a one-line caption "Parts total {x}; kingdom power {y}". A missing part is skipped and named in the caption ("Pet power not available").
-6. **Concentration** (existing): top 1 / 10 / 20 share, cut-offs from `kingdom.concentration_cutoffs`.
+6. **Concentration** (existing figures, new look): the top-`kingdom.concentration_ring_top` (10) share as `K/_Ring` with the top-1 and top-20 shares as chips (fix plan §3.7), cut-offs from `kingdom.concentration_cutoffs`; below it the town-centre **division strip** (`K/_DivisionStrip`) of the kingdom's stored players with its coverage line. Rank ranges such as "8-9" always carry their unit ("#8 to #9 by power").
+6a. **New this week** (S4-l, fix plan §3.8): moved in, new strong alliances, new in the top 10, new gift codes.
 7. **History**: chart (Power, Players) and, when the composition columns exist, a 30-day composition mini-trend.
 8. **Boards**: the four groups from `kingdom.board_groups` (S2 setting, default the current four); boards in no group fall into "Other".
 9. Facts fold (existing).
@@ -665,10 +668,13 @@ All keys are registered in S2's settings catalog (`SettingsCatalog`, one static 
 
 | Key | Page | Type | Default | Meaning |
 |---|---|---|---|---|
-| `alliance.roster_page_size` | History > Intel | int 10-200 | 50 | Roster rows per page |
+| `alliance.roster_page_size` | History > Intel | int 10-200 | 50 | Roster rows per page, used only when the roster is larger than `alliance.roster_show_all_max` (fix plan §5.5) |
+| `alliance.pulse.*` (`enabled`, `window_days` 7, `movers_shown` 3, `stall_percent` 0.5, `min_days` 3) | History > Intel | | | Pulse strip (fix plan §3.11) |
+| `kingdom.concentration_ring_top` | History > Intel | int 5-50 | 10 | N for the concentration ring (fix plan §3.11) |
+| `intel.new_week_enabled`, `intel.new_week_days` (7), `intel.new_week_rows` (5) | History > Intel | | | "New this week" (S4-l, fix plan §3.11) |
 | `alliance.joined_badge_days` | History > Intel | int 1-60 | 7 | How long "Joined" and "New" show |
 | `alliance.top_n_power` | History > Intel | int 5-100 | 20 | N for the top-N power figure (Alliance Championship counts 20) |
-| `alliance.tc_bucket_bounds` | History > Intel | int list | 20,24,29 | Upper bounds of the TC buckets (labels derived) |
+| `alliance.tc_bucket_bounds` | History > Intel | int list | 20,24,29 | Upper bounds of the TC buckets (labels derived); every `K/_DivisionStrip` on the site reads it (fix plan §3.7) |
 | `alliance.power_band_count` | History > Intel | int 4-20 | 10 | Bands in the power pyramid |
 | `alliance.members_full_enabled` | Data sources > API | bool | false | Scheduled members_full pulls |
 | `alliance.members_full_hours` | Data sources > API | int 1-168 | 24 | Interval |
@@ -823,18 +829,28 @@ Sizes: S up to 2 days, M up to a week, L up to 3 weeks. The owner merges; mergin
 | 1 | **S4-a: snapshot columns and change detection** (A3, A4 backend) | M | S2 settings catalog and insight math | migrations 5.1 and 5.2 (including the `recorded_utc` columns, measured on a production-size copy), recorder changes (alliance rank, location hash, kingdom list copies, kingdom columns), `ChangeDetector` with the keyset and `LATERAL` reads, job (in `JobNames`), `IChangeFeed`, opt-out handler (needs S1 PR 7 event), Admin > History status line, tests. Migration chain starts here |
 | 2 | **S4-b: chart component** (A5) | M | PR 1 for markers (works without) | `Intel/_Chart`, fragments, settings, script, history tabs, replaces `HistoryViewComponent` charts on all three pages |
 | 3 | **S4-c: troops** (A2) | S | S1 (key), PR 1 migration order | `PlayerIncludes.Troops`, `TroopsDto`, fixture capture and cost measurement, `player_troops` migration 5.3, badges, `api.include_troops`, quota consumer |
-| 4 | **S4-d: player profile** (A1, A6, A9, A11) | L | S1 (sensitive, privacy, preview), S2 engine, PRs 1 to 3 | verdict block, rank chips, badges (shield, office, language, troops), peers, hero lineup and gear completion, history and changes sections, name history, actions row, preview content, `kingdom-offices` table, settings |
-| 5 | **S4-e: alliance tabs and roster tool** (A19, A20) | L | PRs 1 to 3, 4 for shared parts, S2 engine | tabs, roster query, columns, selection bar, CSV, copy summary, Quiet absorbed, Growth tab, settings for buckets, S3 redirect row `/history/quiet` moved to Active |
+| 4 | **S4-d: player profile** (A1, A6, A9, A11) | L | S1 (sensitive, privacy, preview), S2 engine, PRs 1 to 3, **DC-9** (game art) | verdict block, rank chips, badges (shield, office, language, troops), peers, hero lineup and gear completion, history and changes sections, name history, actions row, preview content, `kingdom-offices` table, settings |
+| 5 | **S4-e: alliance tabs and roster tool** (A19, A20) | L | PRs 1 to 3, 4 for shared parts, S2 engine, **DC-10** (hero and roster-first layout) | pulse strip (fix plan §3.6), sort carried into CSV and copy summary, tabs, roster query, columns, selection bar, CSV, copy summary, Quiet absorbed, Growth tab, settings for buckets, S3 redirect row `/history/quiet` moved to Active |
 | 6 | **S4-f: kingdom page and list** (A14, A16) | L | PR 1 (columns), S2 engine, S5 `IKvkOpponent` (chip hidden until then) | top lists, composition bar, health verdict, chart, list from stored rows with fallback, filters, preview content |
+| 6b | **S4-l: New this week** (fix plan §3.8) | S | PR 6, PR 1 (S4-g optional: the "new in the top 10" group shows once board captures exist) | kingdom page section, sources, opt-out, settings `intel.new_week_*`, tests; no migration, no API call. Can slip |
 | 7 | **S4-g: boards with changes** (A17) | S | PR 6 | migration 5.5, capture from kingdom copies (passive) and the snapshot job's kingdom step for the home kingdom and KvK opponent (kingdom targets join with PR 8), Δ columns, search and filters in board, quota consumer |
 | 8 | **S4-h: My targets** (A24) | M | S1 (`intel.targets`), PR 1, S3 shell | migration 5.4 (all three tables), store, `IMyTargets` (without alerts), `ITargetStats`, Track button and `_RowActions`, `/intel/targets` list, notes and groups, snapshot job union and caps (players, alliances, kingdoms), Featured menu item, S3 redirect row `/watchlist` moved to Active, quota consumer |
 | 8b | **S4-k: target alerts** (A24, split out in review: PR 8 was too large for one review) | M | PR 8 | `TargetAlertMatcher` with the tracked set, `target_alerts` writes and prune, `TargetAlertRaised`, alert settings in the edit sheet, alerts panel, kingdom power alerts, `IMyTargets.AlertsAsync` returning the `TargetAlert` record (6.3), `Intel/_ChangeRow` if S4-d has not added it, Home alerts source |
 | 9 | **S4-i: compare** (A23) | M | PRs 3, 5, 8 for chips; S5-c (`GetManyAsync`) | `/intel/compare` for players and alliances, picker, winners, overlay chart, redirects of the old compare routes |
 | 10 | **S4-j: scheduled members_full** | S | PR 5 | `AllianceMembersRefreshJob`, settings, quota consumer; roster extras read the stored copies. Off by default |
 
-Merge order: 1, then 2 and 3 in parallel, 4, 5, 6, then 7 and 8 in parallel, 8b, 9, 10. These are S4-a to S4-k in the global order of `2026-12-06-q1-index.md` (S4-k is new from the review and has its index row after S4-h; S6's `NotifyOnTargetAlertRaised` is PR S6-10, which depends on S4-k, not S4-h). S4-k adds no migration. Migrations: S4-a 0068 and 0069, S4-c 0073, S4-d 0077, S4-h 0083, S4-g 0086 (S4-h is numbered before S4-g because it is ready first in the global order; renumber at merge only if the order changes).
+Merge order: 1, then 2 and 3 in parallel, 4, 5, 6, 6b (S4-l, any time after 6), then 7 and 8 in parallel, 8b, 9, 10. These are S4-a to S4-l in the global order of `2026-12-06-q1-index.md` (S4-k is new from the review and has its index row after S4-h; S6's `NotifyOnTargetAlertRaised` is PR S6-10, which depends on S4-k, not S4-h). S4-k adds no migration. Migrations: S4-a 0068 and 0069, S4-c 0073, S4-d 0077, S4-h 0083, S4-g 0086 (S4-h is numbered before S4-g because it is ready first in the global order; renumber at merge only if the order changes).
 
 ---
+
+## 12a. Changed by the design critique fix plan
+
+| PR | Change |
+|---|---|
+| S4-d | portraits and gear through `K/_GameArt` (DC-9 dependency); power once; gear column collapses when all "Not available" |
+| S4-e | DC-10 hero and roster-first layout kept (DC-10 dependency); pulse strip; sort carried into CSV, copy summary and share; Quiet tab is the target of the roster's "Quiet: n" chip; TC spread as `K/_DivisionStrip` |
+| S4-f | concentration ring (`K/_Ring`), division strip, rank ranges with units |
+| S4-l (new) | "New this week", S, Can slip, after S4-f |
 
 ## 13. Owner check
 
