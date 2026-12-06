@@ -254,11 +254,11 @@ this year.
 | G1 | PWA: install, offline shell, app icon, fast repeat visits | M | Q1 |
 | G2 | Web push with per-event toggles and quiet hours | M | Q1 |
 | G3 | Discord webhooks per alliance (codes, reminders, lineups, KvK results, reports) | M | Q1 |
-| G4 | **Discord bot**: `/player`, `/alliance`, `/kvk`, `/codes`, `/next`, `/signup`, with replies linking to the site | L | Q3 |
+| G4 | **Discord bot** (own bot and webhooks side by side, each toggled per server in admin; the bot can post through a webhook): `/player`, `/alliance`, `/kvk`, `/codes`, `/next`, `/signup`, with replies linking to the site | L | Q3 |
 | G5 | Telegram bot (same commands; popular with players who avoid Discord) | M | Q3 |
-| G6 | Email: magic-link sign-in and a weekly digest | M | Q2 |
+| G6 | Email: magic-link sign-in, email + password sign-in (reset/verify), and a weekly digest | M | Q2 |
 | G7 | Share helpers: "copy for chat" everywhere, formatted for WhatsApp/LINE/KakaoTalk | S | Q1 |
-| G8 | Our own public read API and embeddable widgets (with attribution, rate-limited) | L | Q4 |
+| G8 | ~~Public read API~~: **dropped by owner (2026-12-06), stays closed.** Embeddable share cards only | — | — |
 | G9 | Calendar subscriptions per alliance | S | Q2 |
 
 ### H. Content, database and SEO
@@ -277,7 +277,7 @@ this year.
 | ID | Idea | Size | Q |
 |---|---|---|---|
 | I1 | Arabic polish: number formats, admin "both languages filled" checks | S | Q1 |
-| I2 | More languages: Turkish and Spanish, then Portuguese, Korean and Russian (community translators, admin review) | L | Q3–Q4 |
+| I2 | **Every language**: any locale can be added in admin; a public **"Help localize in your language"** page where players suggest translations, which go live after admin review | L | Q3–Q4 |
 | I3 | Translation dashboard in admin (missing keys per language, coverage %) | M | Q3 |
 | I4 | Read-only preview for shared links when sign-in is required | M | Q1 |
 | I5 | Accessibility audit pass (WCAG 2.2 AA) | M | Q2 |
@@ -313,7 +313,7 @@ this year.
 ### L. Sustainability (optional, owner's call)
 | ID | Idea | Size | Q |
 |---|---|---|---|
-| L1 | Supporter tier (donation): cosmetic badge, higher refresh limits, more targets. The core stays free | M | Q3 |
+| L1 | Supporter tier via **Ko-fi/Patreon** (approved, later): cosmetic badge, higher refresh limits, more targets; any gated feature (e.g. shield status) can be assigned to the tier in admin. The core stays free | M | Q3 |
 | L2 | Alliance tier: more webhooks, hourly roster snapshots, bigger history | M | Q4 |
 | L3 | Honest plans page, back once L1 exists | S | Q3 |
 
@@ -369,7 +369,7 @@ the site. Every KvK prep day has a coach page.
   (A29), code submissions (F8), moderation (K7).
 - **Aug:** Hero gear and governor gear/charm optimizers (E7, E8), pets/shards/widgets and other calculators
   (E11, E12), goal tracker and me-vs-top-10 (E15, E17), the game database (H4), guides (H3), new languages:
-  wave 1 (I2: Turkish, Spanish), the translation dashboard (I3), low-data mode (I6), supporter tier if wanted
+  the "Help localize" page and open locales (I2), the translation dashboard (I3), low-data mode (I6), supporter tier if wanted
   (L1, L3).
 
 Exit check: the site lives inside alliances' Discord and Telegram groups. Officers enter results by
@@ -378,7 +378,7 @@ screenshot. Calculators cover every KvK day.
 ### Q4, September to November 2027: "Be the reference"
 - **Sep:** Kingdom ratings (B6), castle/King history (B7), the post-KvK report (B17), the battle day board
   (B11), rally and garrison planners (B12, B13), Swordland and Sanctuary planners (B18, B20).
-- **Oct:** The recruitment board (D16), multi-alliance (D22), the public API and widgets (G8), global top
+- **Oct:** The recruitment board (D16), multi-alliance (D22), global top
   lists (A18), achievements (E16), the patch-note tracker (H7), new languages: wave 2 (Portuguese, Korean,
   Russian).
 - **Nov:** Simulators beta (E14) if a credible formula source exists, alliance tier (L2), a year-end recap
@@ -426,15 +426,18 @@ The numbers are targets to steer by, not promises. The baseline is measured in D
 
 ---
 
-## 8. Owner decisions (in addition to the overhaul plan's four)
+## 8. Owner decisions (answered 2026-12-06)
 
-1. **Alliance workspaces (D11):** let any verified R4/R5 claim their alliance, or approve each one by hand?
-2. **Bots (G4/G5):** host our own Discord and Telegram bot (recommended), or webhooks only?
-3. **More languages (I2):** which ones first? The proposal is Turkish and Spanish, then Portuguese, Korean
-   and Russian.
-4. **Supporter tier (L1):** yes or no, and how (Patreon, Ko-fi or direct)?
-5. **Public API (G8):** open our data to other sites, with attribution, or keep it closed? Check MightPulse's
-   terms first, since much of it is their data.
-6. **Recaps (H1):** publish publicly as SEO pages even while the site requires sign-in?
+The overhaul plan's four answers are in its §9.
+
+1. **Alliance workspaces (D11):** any **verified R4/R5** claims their alliance right away; admin can revoke.
+2. **Bots (G4/G5):** support **both** our own Discord/Telegram bots **and** plain webhooks. Each is toggled in admin
+   and per server, and they work together (for example, bot commands plus webhook alerts in the same server).
+3. **Languages (I2):** **all languages.** Locales are added in admin, and a public "Help localize in your language"
+   page collects community translations for admin review.
+4. **Supporter tier (L1):** **yes, later, via Ko-fi/Patreon.** Gated features (shield status first) can be
+   assigned to the tier in admin.
+5. **Public API (G8):** **kept closed.** G8 is dropped.
+6. **Recaps (H1):** **public** as SEO pages, with an admin toggle per recap type.
 
 Design detail is decided during build and logged in `decisions.md`, per the standing rule.

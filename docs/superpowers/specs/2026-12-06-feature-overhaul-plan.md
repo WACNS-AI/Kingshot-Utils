@@ -415,13 +415,15 @@ owner merges.
 
 ---
 
-## 9. Owner decisions needed
+## 9. Owner decisions (answered 2026-12-06)
 
-1. **Sign-in wall:** keep `RequireSignIn` but add the read-only *preview* for shared links (recommended), or
-   keep everything locked?
-2. **Shield/burn status:** show it to everyone signed in (recommended), to verified users only, or to
-   officers only?
-3. **Screenshot OCR for Bear Hunt:** acceptable to process screenshots server-side?
-4. **Email magic-link sign-in:** needs an email sender (SMTP or a provider). OK to add?
+1. **Sign-in wall:** keep `RequireSignIn`, and add the read-only **preview** for shared links (F7).
+2. **Shield/burn status:** visibility is a **configurable access level** per feature key, set in admin like every
+   other gated feature (M4). It must be able to sit behind a future **subscription tier** (L1). Until a tier
+   exists, admin picks the audience (all signed in / verified / officers).
+3. **Screenshot OCR:** **yes, server-side.** Screenshots are read on our server and deleted after reading. The
+   retention time is set in admin.
+4. **Email sign-in:** add **both** a passwordless magic link **and** email + password (hashed with reset and
+   verify flows). The email provider, its key and the sender identity are set in admin, never committed.
 
 Detail design calls (sizes, wording, thresholds) are made during build and logged in `decisions.md`.
