@@ -1,5 +1,7 @@
 # One-year roadmap: December 2026 to November 2027
 
+> Q1 detailed specs: see the Q1 index, [`2026-12-06-q1-index.md`](2026-12-06-q1-index.md) (eight specs, interfaces, events, global build order).
+
 This is the long view. `2026-12-06-feature-overhaul-plan.md` is the first quarter in detail, and this document
 is the whole year around it: every idea we have, grouped, sized, and placed on a timeline.
 `docs/advisor-roadmap.md` stays the detailed Advisor plan; its items appear here as E13.

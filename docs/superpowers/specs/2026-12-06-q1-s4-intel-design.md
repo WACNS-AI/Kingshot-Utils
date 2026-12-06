@@ -4,11 +4,11 @@
 **Roadmap IDs:** A1, A2, A3, A4, A5, A6, A9, A11, A14, A16, A17, A19, A20, A23, A24 (My targets).
 **Overhaul-plan sections:** §4.3 (player profile), §4.4 (alliance page), §4.5 (kingdom page), §4.6 (My targets), §4.7 (compare), §4.2 (what Intel links to), §6 (hardcoded values of Alliances, Kingdoms, History), §3 F4 (verdict lines are shown here).
 **Depends on:**
-- `2026-12-06-q1-s1-me-and-access-design.md`: `IMeAccessor` / `MeContext`, `IAccessService` and the audience grammar, `[Previewable]` and `PreviewContent`, `ISensitiveData` / `SensitiveGrants` / `ShieldState`, `IPlayerPrivacy`, `[ListsPlayers]`, feature keys `player.shield-burn`, `alliance.shield-burn`, `kingdom.view`, `intel.targets`, `intel.verdicts`, `alliance.officer-views`, events `PlayerOptedOut`, `PlayerOptOutReverted`.
+- `2026-12-06-q1-s1-me-and-access-design.md`: `IMeAccessor` / `MeContext`, `IAccessService` and the audience grammar, `[Previewable]` and `PreviewContent`, `ISensitiveData` / `SensitiveGrants` / `ShieldState`, `IPlayerPrivacy`, `[ListsPlayers]`, feature keys `player.shield-burn`, `alliance.shield-burn`, `kingdom.view`, `intel.targets`, `alliance.officer-views` (the key table in S1 §6.3 also lists this spec's own keys), events `PlayerOptedOut`, `PlayerOptOutReverted`.
 - `2026-12-06-q1-s2-schedule-insights-quota-settings-design.md`: `IInsightEngine` (`PlayerAsync`, `AllianceAsync`, `KingdomAsync`, `Compare`), `ISettings` and the settings catalog, `IQuotaConsumer`, `IGameData`, feature keys `insights.*`.
 - `2026-12-06-q1-s3-navigation-search-changelog-design.md`: routes `/intel`, `/intel/compare` (shell page), `/intel/suggest`, `Intel/_RowActions`, the pending redirect rows `/watchlist` and `/history/quiet`, `UnifiedSearch`.
 - `2026-12-06-q1-s5-kvk-design.md`: `IKvkOpponent` (kingdom page link), `StoredResourceStore.GetManyAsync`.
-- S6 (provisional, from S6): the copy-for-chat helper `K/_CopyForChat` (takes one string), and handlers for `TargetAlertRaised`.
+- `2026-12-06-q1-s6-reach-notifications-design.md`: the copy-for-chat partial `K/_CopyForChat` (model `ChatShareRef(Kind, Key)`) and `IChatShareSource` (S6 §6.11), and S6's handler `NotifyOnTargetAlertRaised` for this spec's `TargetAlertRaised`.
 
 **Used by:** S3 (`IMyTargets` for pinned targets, row actions, compare picker), S2 (`ITargetStats` for `QuotaFacts.TargetsTotal`), S6 (alert handler), batch I Home (alerts feed), S5 (the same board and composition partials).
 
@@ -82,7 +82,7 @@ All user text goes through `L[...]` with English and Arabic keys added in the sa
 
 | Component | Purpose |
 |---|---|
-| `K/_VerdictLines` | Takes `IReadOnlyList<Verdict>` (S2). Renders up to `insights.max_verdicts` lines, each with a severity dot (Good, Neutral, Warn, Bad) and text built from the verdict's resource key and typed args. Hidden when the key `intel.verdicts` is not allowed or `Status` is `NoData`. States: `Thin` shows the one line "Not enough history yet ({days} days stored)". |
+| `K/_VerdictLines` | Takes `IReadOnlyList<Verdict>` (S2). Renders up to `insights.max_verdicts` lines, each with a severity dot (Good, Neutral, Warn, Bad) and text built from the verdict's resource key and typed args. Hidden when the key `insights.verdicts` (S2) is not allowed or `Status` is `NoData`. States: `Thin` shows the one line "Not enough history yet ({days} days stored)". |
 | `Intel/_StatTile` | `K/_Stat` plus a rank chip "#12 in K240" and an optional Δ chip. Rank chip is a link to the board when the slug is known. |
 | `Intel/_Chart` | The chart (4.2). |
 | `Intel/_ChangeFeed` | A timeline list of `change_events` (4.3). |
@@ -146,13 +146,13 @@ States: empty "No changes recorded in the last {days} days." (the number is the 
 
 ### 4.4 Troops (A2)
 
-`Intel/_TroopBadges` shows, per troop type from the stored player copy: type icon, tier, Truegold level. Example "Infantry T11 · TG3". Types and their order come from the setting `game.troop_types` (default `infantry,cavalry,archer`, the same list S7 uses as `events.troop_types`; labels are `Troop.<key>`). The tier ceiling for the "top tier" highlight is `game.troop_tier_max` (S2). Where the data is missing, the badge row is replaced by "Troop tiers not available yet" (never zero). Gated by feature key `player.troops` (new, default `signed-in`).
+`Intel/_TroopBadges` shows, per troop type from the stored player copy: type icon, tier, Truegold level. Example "Infantry T11 · TG3". Types and their order come from the setting `game.troop_types` (S2's Game data key, default `infantry,cavalry,archer`, the same key S7's sign-up troop question reads; labels are `Troop.<key>`). The tier ceiling for the "top tier" highlight is `game.troop_tier_max` (S2). Where the data is missing, the badge row is replaced by "Troop tiers not available yet" (never zero). Gated by feature key `player.troops` (new, default `signed-in`).
 
 ### 4.5 Player profile (A1, A6, A9, A11)
 
 Route `GET /players/{id}` (existing). Desktop (at least 1024 px), top to bottom:
 
-1. **Header** (`K/_PageHeader`): name, ID with copy button, kingdom chip, alliance chip with R-rank. Actions row: Track, Compare with me (when `MeContext` has a governor and it is not this player), Compare with... (opens the picker), Share card (existing `ShareCardUrls.Player`), Copy summary (S6 helper; text built by `PlayerSummaryBuilder`: "Name [TAG] K240 · Power 1.4B (#12 in K240) · TC 25 · Kills 210M").
+1. **Header** (`K/_PageHeader`): name, ID with copy button, kingdom chip, alliance chip with R-rank. Actions row: Track, Compare with me (when `MeContext` has a governor and it is not this player), Compare with... (opens the picker), Share card (existing `ShareCardUrls.Player`), Copy summary (S6 `K/_CopyForChat` with source kind `player-card`, section 6.9; text built by `PlayerSummaryBuilder`: "Name [TAG] K240 · Power 1.4B (#12 in K240) · TC 25 · Kills 210M").
 2. **Verdict lines** (`K/_VerdictLines`) from `IInsightEngine.PlayerAsync`. Percentile line only when `insights.percentiles` is allowed, projection only with `insights.projections`, anomaly only with `insights.anomalies` (S2 keys). Beside them a trend label chip (Surging, Growing, Flat, Stalling, Dropping).
 3. **Status badges row**: shield / burn (4.5.1), Office, Language, troop badges, "Opted out"? (never; opted-out players have no page).
 4. **Stat tiles** (`Intel/_StatTile`): Power, Kills, Town Center, VIP. Each shows its kingdom rank chip from `Ranks` (slugs `personal_power`, `kills`, `town_center`) and a 7-day Δ chip from the insight series. Coordinates tile as today, behind `player.location`.
@@ -174,7 +174,7 @@ Built in the controller before the view exists (the pattern `Profile` uses for l
 | Shield active and data fresh | "Shield until 14:20 UTC" with a live local-time tooltip and "as of 12 min ago" |
 | Burning, fresh | "Burning until 15:05 UTC" |
 | None, fresh | "No shield" |
-| Copy older than `sensitive.shieldMaxAgeMinutes` (S1) | "Shield status may have changed" and the age |
+| Copy older than `sensitive.shield_max_age_minutes` (S1) | "Shield status may have changed" and the age |
 | No stored copy or unreadable times | nothing |
 
 The profile's live refresh button (`data.refresh`) is the way to get a fresher read; the badge never triggers a call by itself.
@@ -205,7 +205,7 @@ Table columns: select checkbox, member (avatar, name, ID copy, badges Joined / Q
 
 Selection bar (sticky bottom when 1+ rows are selected): "{n} selected: Compare ({2 to 6}) · Track · Clear". Compare goes to `/intel/compare?type=players&ids=...`; selecting more than `compare.players_max` disables the button with "Pick at most 6". Track posts the ids to `POST /intel/targets/add-many` (existing limits apply).
 
-Exports: "Download CSV" (`GET /alliances/{kid}/{tag}/roster.csv` with the same filters; key `alliance.roster-export`, default `signed-in`; columns: governor id, name, rank, power, kills, TC, best troop tier, 7d Δ; never shield, burn or location; opted-out members dropped) and "Copy roster summary" (S6 helper; text from `RosterSummaryBuilder`: header line, member count, total power, top 5 by power, quiet count).
+Exports: "Download CSV" (`GET /alliances/{kid}/{tag}/roster.csv` with the same filters; key `alliance.roster-export`, default `signed-in`; columns: governor id, name, rank, power, kills, TC, best troop tier, 7d Δ; never shield, burn or location; opted-out members dropped) and "Copy roster summary" (S6 `K/_CopyForChat`, source kind `alliance-roster`, section 6.9; text from `RosterSummaryBuilder`: header line, member count, total power, top 5 by power, quiet count).
 
 **Changes tab:** `Intel/_ChangeFeed` for the alliance, window `changes.alliance_window_days` (30), filter chips: All, Joins and leaves, Promotions, Power. Gate `history.changes`.
 
@@ -241,7 +241,7 @@ Route `GET /intel/compare?type=players|alliances` (S3 created the shell page; S4
 
 **Alliances result:** rows: power, power rank, members, active ratio, top-`compare.top_n_power` (20) power, average power, kills, TC spread (bucket counts), 7d growth. Above the table a **verdict** from `IInsightEngine.Compare` ("Even fight" within `insights.even_fight_percent`, else "[A] favoured by power and active members"). The verdict text says "by stored data" and shows the data age.
 
-Actions: Copy summary (S6 helper), Copy link, "Track all". States: fewer than 2 valid sides: picker only with "Pick at least 2 to compare."; id not found or pending (the existing `NotFound`, `Pending`, `Failed` notices are kept); API down with stored copies: shown with the stale notice; opted-out players are dropped from the list with the line "{n} players are hidden at their request."
+Actions: Copy summary (S6 `K/_CopyForChat`, source kind `compare`), Copy link, "Track all". States: fewer than 2 valid sides: picker only with "Pick at least 2 to compare."; id not found or pending (the existing `NotFound`, `Pending`, `Failed` notices are kept); API down with stored copies: shown with the stale notice; opted-out players are dropped from the list with the line "{n} players are hidden at their request."
 
 ### 4.9 Previews for signed-out visitors
 
@@ -298,9 +298,9 @@ Data source: the stored `kingdom_snapshots` latest day per kingdom (columns adde
 
 ## 5. Data model
 
-Migration names are the contract; numbers are assigned at PR time after the highest on `main` (S1, S2, S3 and S5 add migrations too). All tables use `utf8mb4` and `utf8mb4_0900_ai_ci` like `0025_history.sql`.
+Migration numbers are the global Q1 numbers from `2026-12-06-q1-index.md` (head before Q1 is 0051). S4-d also adds `0077_kingdom_offices_table.sql`, which inserts the empty `kingdom-offices` game table (S2 `game_tables` row, columns `id`, `name_<culture>`) used by 4.5.2. S4-h's `0083_user_targets.sql` also copies the stored audience of `history.watchlist` into `intel.targets` (only when no row exists). All tables use `utf8mb4` and `utf8mb4_0900_ai_ci` like `0025_history.sql`.
 
-### 5.1 `NNNN_intel_snapshot_columns.sql`
+### 5.1 `0068_intel_snapshot_columns.sql` (S4-a)
 
 ```sql
 ALTER TABLE player_snapshots
@@ -318,7 +318,7 @@ ALTER TABLE kingdom_snapshots
 ```
 S2 adds the composition columns and `active_players`; S3 adds `ix_kingdom_snapshots_day_power`. `loc_hash` is `CRC32(CONCAT(x, ':', y))` computed in C# before the insert; coordinates never reach the table (D2). `SnapshotRecorder` fills `alliance_rank` from `RosterMemberDto.AllianceRank` and `PlayerAllianceDto.Rank`, and `loc_hash` from `PlayerBaseDto.X/Y`, with the same newer-data-wins guards. The recorder also learns the `kingdoms:{page}:{size}` copy (a `KingdomPage`) and upserts one `kingdom_snapshots` row per listed kingdom with the new columns. Existing rows stay null (shown "not available"). Retention is the existing `SnapshotRetentionDays` (default 365).
 
-### 5.2 `NNNN_change_events.sql`
+### 5.2 `0069_change_events.sql` (S4-a)
 
 ```sql
 CREATE TABLE change_events (
@@ -344,7 +344,7 @@ CREATE TABLE change_events (
 ```
 Retention: `changes.keep_days` (default 400, so a 365-day chart can mark events). Deleted by the daily snapshot job's prune step. Players who opt out: rows deleted by the `PlayerOptedOut` handler (section 9). Event rows hold names only as `value_from/value_to` for renames; they are deleted with the player.
 
-### 5.3 `NNNN_player_troops.sql`
+### 5.3 `0073_player_troops.sql` (S4-c)
 
 ```sql
 CREATE TABLE player_troops (
@@ -359,7 +359,7 @@ CREATE TABLE player_troops (
 ```
 Latest values only (no history in Q1). Written by `SnapshotRecorder` whenever a stored player copy carries a troops block, newer data wins. If `game.troop_types` gains a type, a follow-up migration adds columns (the three-type shape is the Q1 game; a test fails if the setting lists a type the table lacks). The exact JSON shape of `include=troops` is not recorded in the repo yet: the mapper (`TroopsDto` with raw `JsonElement`, like `GovGearDto`) reads per-type objects by name and skips what it cannot read, and PR S4-d starts by saving one real response as a test fixture; mapping names are confirmed against it before merge.
 
-### 5.4 `NNNN_user_targets.sql`
+### 5.4 `0083_user_targets.sql` (S4-h)
 
 ```sql
 CREATE TABLE user_target_groups (
@@ -376,7 +376,7 @@ CREATE TABLE user_targets (
     user_id BIGINT NOT NULL,
     kind ENUM('player','alliance','kingdom') NOT NULL,
     target_key VARCHAR(40) NOT NULL,          -- governor id | "kid/TAG" | kid
-    governor_id BIGINT NULL, uid BIGINT NULL,
+    governor_id VARCHAR(20) NULL, uid BIGINT NULL,   -- governor ids are strings, as in governor_links
     kid INT NULL, tag VARCHAR(20) COLLATE utf8mb4_bin NULL, aid BIGINT NULL,
     group_id BIGINT NULL,
     note VARCHAR(300) NULL,
@@ -406,7 +406,7 @@ CREATE TABLE target_alerts (
 ```
 Notes, groups and alerts are personal data: deleted with the account (cascade), listed on the privacy page (S8), and included in "my data" export (J10). Alerts older than `targets.alerts_keep_days` (30) are deleted by the daily prune. The old `watchlist` table is untouched and becomes **Featured**.
 
-### 5.5 `NNNN_board_captures.sql`
+### 5.5 `0086_board_captures.sql` (S4-g)
 
 ```sql
 CREATE TABLE board_captures (
@@ -462,6 +462,7 @@ public interface IChangeFeed
     Task<IReadOnlyList<ChangeEventVm>> ForPlayerAsync(long uid, long? beforeId, int take, CancellationToken ct);
     Task<IReadOnlyList<ChangeEventVm>> ForAllianceAsync(long aid, long? beforeId, int take, ChangeFilter filter, CancellationToken ct);
     Task<IReadOnlyList<ChangeEventVm>> MarkersAsync(string entityKind, long entityId, DateOnly from, CancellationToken ct); // chart dots
+    Task<ChangeEventVm?> ByIdAsync(long id, CancellationToken ct);   // one event, null when deleted or about an opted-out player (S6 alert text)
 }
 ```
 `ChangeFeed` carries `[ListsPlayers(PrivacySurface.Feed)]`, drops events whose subject or entity is opted out, drops `moved_city` unless `player.location` is allowed, and drops severity-2 power events when `insights.anomalies` is not allowed for the visitor (the dot stays a plain "power move" of severity 1 instead).
@@ -529,12 +530,25 @@ Sort `delta7` and `tier` put nulls last in both directions (existing `RosterPagi
 
 S4 never computes trends, percentiles, projections or anomalies itself. Controllers call `IInsightEngine`, pass the result to the views, and gate parts by S2's keys (`insights.verdicts`, `insights.percentiles`, `insights.projections`, `insights.anomalies`). When `insights.enabled` is off or `Status` is `NoData`, pages simply omit the verdict block. S4 supplies S2 with nothing but `ITargetStats`.
 
-### 6.8 Domain events
+### 6.9 Copy-for-chat sources (S6 `IChatShareSource`)
+
+S4 registers four sources; the buttons are S6's `K/_CopyForChat` partial with `ChatShareRef(Kind, Key)`:
+
+| Kind | Key | Feature gate | Builder | Privacy |
+|---|---|---|---|---|
+| `player-card` | governor id | `player.lookup` | `PlayerSummaryBuilder` | opted-out player: `BuildAsync` returns null (no button) |
+| `alliance-roster` | `kid/TAG` | `alliance.lookup` | `RosterSummaryBuilder` (top 5 names) | `[ListsPlayers(PrivacySurface.Export)]`, opted-out names dropped |
+| `kingdom-card` | kid | `kingdom.view` | `KingdomSummaryBuilder` | no player names |
+| `compare` | the compare query string | `player.compare` / `alliance.compare` | `CompareSummaryBuilder` | `[ListsPlayers(PrivacySurface.Export)]` |
+
+All read stored data only (S6 runs them inside `StoredOnly`) and never carry shield, burn or location (`PublicPlayer.From`).
+
+### 6.10 Domain events
 
 | Event | Raised by | Handled by |
 |---|---|---|
-| `ChangeEventRecorded` | `ChangeDetectionJob` | `TargetAlertMatcher` |
-| `TargetAlertRaised` | `TargetAlertMatcher` | S6 notifier (push, Discord, digest), Home feed cache |
+| `ChangeEventRecorded(Id, EntityKind, EntityId, SubjectUid, Kind, Severity)` | `ChangeDetectionJob` | `TargetAlertMatcher` (S6 ignores it: alerts go out only through `TargetAlertRaised`) |
+| `TargetAlertRaised(UserId, TargetId, EventId, AlertKind, EntityKind, Key)` | `TargetAlertMatcher` | S6 `NotifyOnTargetAlertRaised` (type `target.alert`; reads the change through `IChangeFeed.ByIdAsync`), Home feed cache |
 | `TargetAdded`, `TargetRemoved` (user, kind, key) | `TargetStore` | the snapshot job's tracked-set cache; S2 quota facts cache |
 | `PlayerOptedOut` (S1) | `PlayerRemovals` | `IntelOptOutHandler`: deletes `change_events` for the uid (entity and subject), `player_troops`, the player's `user_targets` and `target_alerts`, scrubs `board_captures` rows, and drops chart caches |
 | `PlayerOptOutReverted` (S1) | `PlayerRemovals` | nothing (deleted data is not restored) |
@@ -561,7 +575,7 @@ Site-only features (change detection, charts, roster tool, compare math, kingdom
 
 ## 8. Admin settings
 
-All keys are registered in S2's settings catalog (`SettingsCatalog`, one static list in `Features/Intel/IntelSettings.cs`), each with English and Arabic label and help, a range and a default, and appear on **Admin > Site & security > All settings** and embedded on **Admin > Data sources > History** (existing page, gains an "Intel" section) and on a new **Admin > Community > Targets and feeds** page that only embeds the groups `targets`, `changes`, `boards`.
+All keys are registered in S2's settings catalog (`SettingsCatalog`, one static list in `Features/Intel/IntelSettings.cs`), each with English and Arabic label and help, a range and a default, and appear on **Admin > Site & security > All settings** and embedded on **Admin > Data sources > History** (existing page, gains an "Intel" section) and on a new **Admin > Community > Targets and feeds** page (`/admin/targets-feeds`, nav id `targetsfeeds`, label `Admin.Tab.TargetsFeeds`, S4-h; S8 §4.1 lists it) that embeds the groups `targets`, `changes`, `boards` and shows "N tracked, cap M".
 
 ### 8.1 Profile, charts, troops
 
@@ -577,7 +591,7 @@ All keys are registered in S2's settings catalog (`SettingsCatalog`, one static 
 | `chart.max_points` | History > Intel | int 30-400 | 120 | Points drawn before bucketing |
 | `chart.show_markers` | History > Intel | bool | true | Event dots on charts |
 | `api.include_troops` | Data sources > API | bool | true | Add `include=troops` to player reads (off removes all troop badges) |
-| `game.troop_types` | Game data | text list | infantry,cavalry,archer | Troop types shown, in order (shared with S7) |
+| `game.troop_types` | Game data | (S2 key) | | Defined by S2 §8.1; read here for badge order and table columns |
 | `game.troop_tier_max`, `game.tc_level_max` | Game data | int | 11 / 30 | S2's keys; used for the top-tier highlight and the TC filter ceiling |
 | `intel.office_table` | Game data | text | `kingdom-offices` | Slug of the table that names office ids |
 
@@ -645,7 +659,7 @@ All keys are registered in S2's settings catalog (`SettingsCatalog`, one static 
 | `history.changes` | signed-in | Change feeds on player and alliance pages |
 | `alliance.roster-export` | signed-in | CSV download |
 | existing: `history.view`, `history.watchlist`, `history.quiet`, `player.heroes-gear`, `player.location`, `player.compare`, `alliance.compare`, `kingdom.browse-other` | unchanged | `history.watchlist` is retired into `intel.targets` (S1); its stored audience is copied once by the migration |
-| from S1: `player.shield-burn`, `alliance.shield-burn`, `kingdom.view`, `intel.targets`, `intel.verdicts`, `alliance.officer-views` | S1 defaults | used as described |
+| from S1: `player.shield-burn`, `alliance.shield-burn`, `kingdom.view`, `intel.targets`, `alliance.officer-views` | S1 defaults | used as described |
 | from S2: `insights.verdicts`, `insights.percentiles`, `insights.projections`, `insights.anomalies` | S2 defaults | used as described |
 
 Each new key gets `Feature.<key>.Name` and `.Description` in English and Arabic. `FeatureDefinition` metadata (group Intel; none previewable; `player.troops` no sensitivity).
@@ -663,6 +677,7 @@ Each new key gets `Feature.<key>.Name` and `.Description` in English and Arabic.
 | Anomaly wording | Neutral ("troops lost, or the account was reset"). Anomaly flags are gated by `insights.anomalies`. |
 | Names in the feed | Former names appear only on the page of a player who has not opted out. |
 | Data stored | New personal-ish stores: `change_events` (public game facts), `player_troops` (public game facts), `user_targets`, `user_target_groups`, `target_alerts` (personal, cascade-deleted with the account), `board_captures` (public rank facts). All listed for the privacy page (S8) and the data-reset classification. |
+| Privacy catalog (S8 M2) | Each PR adds its `StoreDescriptor`s: S4-a `change_events` (Table, group players, retention `setting:changes.keep_days`); S4-c `player_troops` (players, until-removed); S4-g `board_captures` (players, `setting:boards.keep_days`); S4-h `user_targets`, `user_target_groups`, `target_alerts` (Table, group activity, SignedIn, retention account and `setting:targets.alerts_keep_days` for alerts, `UserClearable` true, `InExport` true) with one `IPrivacyStore` `TargetsPrivacyStore` that counts and clears all three for a user. The old `watchlist` table stays as the owner's Featured list (descriptor "not personal": the owner's own public picks). Stored user text: target notes and group names are the user's own text, not translated, so no `ILocalizedTextSource`; `targets.suggested_groups` uses resource keys. |
 | Abuse | Add, edit and remove are POST with antiforgery, per-user limits (`RateKeys.For`), cap enforced server side, ids validated. CSV cells beginning with `=`, `+`, `-`, `@` are prefixed with `'` (formula injection). Fragments are rate limited. |
 
 ---
@@ -703,7 +718,7 @@ Each new key gets `Feature.<key>.Name` and `.Description` in English and Arabic.
 Profile and charts
 1. A player with 30 days of snapshots shows one to three verdict lines, a trend chip, a kingdom rank beside Power, Kills and TC, and the chart on Power by default; Kills and TC tabs switch; a 365-day chip is hidden when retention is 90.
 2. A series with 300 points draws at most `chart.max_points` points and keeps the minimum and maximum of every bucket.
-3. A player with shield data and an audience that allows it sees "Shield until HH:MM UTC" with "as of"; a visitor below the audience sees no timestamp anywhere in the HTML (view source test); a copy older than `sensitive.shieldMaxAgeMinutes` shows "may have changed".
+3. A player with shield data and an audience that allows it sees "Shield until HH:MM UTC" with "as of"; a visitor below the audience sees no timestamp anywhere in the HTML (view source test); a copy older than `sensitive.shield_max_age_minutes` shows "may have changed".
 4. Troop badges render from a recorded real `include=troops` fixture; with `api.include_troops` off no badge and no include is sent (fake client asserts the query string). **Measure**: a one-off test run against the live API records the call cost with and without the include; the result is written in the PR and, if different, in the quota consumer.
 5. The hero lineup shows the top 5 by power, null power last, and gear completion "3/4 slots" for a fixture with three slots at or above `profile.gear_full_enhancement`.
 6. A rename, an alliance move and a transfer in fixtures produce exactly one event each, once, and the profile feed lists them; `moved_city` is hidden without `player.location`.
@@ -761,7 +776,7 @@ Sizes: S up to 2 days, M up to a week, L up to 3 weeks. The owner merges; mergin
 | 9 | **S4-i: compare** (A23) | M | PRs 3, 5, 8 for chips | `/intel/compare` for players and alliances, picker, winners, overlay chart, redirects of the old compare routes |
 | 10 | **S4-j: scheduled members_full** | S | PR 5 | `AllianceMembersRefreshJob`, settings, quota consumer; roster extras read the stored copies. Off by default |
 
-Merge order: 1, then 2 and 3 in parallel, 4, 5, 6, then 7 and 8 in parallel, 9, 10. Migration chain: 1 (5.1, 5.2), 3 (5.3), 7 (5.5), 8 (5.4); renumber on rebase.
+Merge order: 1, then 2 and 3 in parallel, 4, 5, 6, then 7 and 8 in parallel, 9, 10. These are S4-a to S4-j in the global order of `2026-12-06-q1-index.md`. Migrations: S4-a 0068 and 0069, S4-c 0073, S4-d 0077, S4-h 0083, S4-g 0086 (S4-h is numbered before S4-g because it is ready first in the global order; renumber at merge only if the order changes).
 
 ---
 
@@ -775,9 +790,9 @@ One item, and only because it is a game fact I cannot verify from the repo: **co
 |---|---|---|
 | `IMyTargets`, `TargetSummary`, `ITargetStats`, `TargetAlertRaised`, route `/intel/targets`, `Intel/_RowActions`, `Intel/_ComparePicker`, `/intel/compare` | S4 | S3 (Intel page, menu), S2 (quota facts), S6 (alert handler), Home (batch I) |
 | `Intel/_Chart`, `Intel/_VerdictLines`, `Intel/_ChangeFeed`, composition bar partial, `BoardDelta` | S4 | S5 (dossier and prep boards may reuse) |
-| `IChangeFeed`, `ChangeEventRecorded` | S4 | S6 (digests), S5 (dossier "recent changes") |
+| `IChangeFeed` (incl. `ByIdAsync`), `ChangeEventRecorded` | S4 | S6 (alert text), S5 (dossier "recent changes", optional) |
 | `IInsightEngine`, `InsightMath.IsAnomaly`, `ISettings`, `IQuotaConsumer`, `IGameData` | S2 | S4 |
 | `IMeAccessor`, `IAccessService`, `[Previewable]`, `PreviewContent`, `ISensitiveData`, `IPlayerPrivacy`, `[ListsPlayers]`, `PlayerOptedOut` | S1 | S4 |
 | `UnifiedSearch` suggest endpoint, `/intel/compare` shell, redirect rows | S3 | S4 (moves rows `/watchlist`, `/history/quiet` to Active) |
 | `IKvkOpponent`, `StoredResourceStore.GetManyAsync` | S5 | S4 |
-| copy-for-chat partial `K/_CopyForChat` (provisional, from S6) | S6 | S4 |
+| `K/_CopyForChat` (`ChatShareRef`), `IChatShareSource` (S4 registers `player-card`, `alliance-roster`, `kingdom-card`, `compare`), handler for `TargetAlertRaised` | S6 | S4 |

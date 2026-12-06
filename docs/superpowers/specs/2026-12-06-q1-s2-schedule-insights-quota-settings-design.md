@@ -153,8 +153,9 @@ States:
 When the owner turns on a feature (or lowers an interval) the form first shows a panel before saving:
 
 > **Quota check for "Live KvK prep boards"**
-> Adds about **288 calls a day** (`GET /kingdoms/{kid}/kvk/ranks`, every 5 minutes during battle hours).
-> Plan after: **61%** of capacity (was 48%). [Switch on] [Cancel]
+> Adds about **116 calls on a live prep day, 0 on other days** (`GET /kingdoms/{kid}/kvk/ranks`, two lanes, every
+> 30 minutes and every 10 minutes in the last 2 hours of a prep day; S5 consumer `kvk.live-ranks`).
+> Plan after: **49%** of capacity (was 48%). [Switch on] [Cancel]
 
 If the result is Over, the button reads "Switch on anyway" and a note says it will be written to the audit
 log. The panel is `Views/Shared/_QuotaCheck.cshtml`, filled by `IQuotaGate` (§6.3).
@@ -387,12 +388,19 @@ public sealed record ScheduleItem(
 
 public sealed record ScheduleQuery(
     DateTime FromUtc, DateTime ToUtc, IReadOnlySet<ScheduleKind>? Kinds = null,
-    int? Kid = null, long? Aid = null, long? GovernorId = null /* "Mine" filter, from S1 MeContext */,
+    int? Kid = null, long? Aid = null,
+    string? GovernorId = null /* "Mine" filter: items with a sign-up of this governor (ids are strings, as in governor_links) */,
     int? Limit = null, bool IncludeEnded = false);
+
+public sealed record ScheduleResult(
+    IReadOnlyList<ScheduleItem> Items,
+    bool Partial,                                                   // at least one source failed; Items holds the rest
+    IReadOnlyDictionary<ScheduleKind, DateTimeOffset?> SourceAges); // data time of the stored copy behind each source
 
 public interface IScheduleService
 {
-    Task<IReadOnlyList<ScheduleItem>> GetAsync(ScheduleQuery q, CancellationToken ct);
+    Task<ScheduleResult> GetAsync(ScheduleQuery q, CancellationToken ct);
+    Task<ScheduleItem?> FindAsync(string itemKey, CancellationToken ct);   // one item by its stable Key, or null (gone, unknown)
     Task<ScheduleItem?> NextAsync(ScheduleKind? kind, int? kid, CancellationToken ct);
     Task<ScheduleItem?> LiveNowAsync(int? kid, CancellationToken ct);
 }
@@ -403,7 +411,10 @@ public interface IScheduleSource   // one per kind
     Task<IReadOnlyList<ScheduleItem>> GetAsync(ScheduleQuery q, CancellationToken ct);
 }
 ```
-The service takes all `IScheduleSource`s from DI, runs them in parallel, merges, sorts and applies state.
+The service takes all `IScheduleSource`s from DI, runs them in parallel, merges, sorts and applies state. A source that
+throws is logged and left out, and `ScheduleResult.Partial` is set (pages never fail because one source did).
+`FindAsync` parses the key's kind and time from the key itself (`api:`, `evt:`, `hunt:`, `kvk:`, `reset:`) and asks only
+that source for a one-day window around it; S6 uses it to re-check a reminder before sending.
 
 #### Sources
 | Source | Reads | Notes |
@@ -447,7 +458,7 @@ to UTC and logs a warning (never throws on a page). Existing rows convert as
 `EveryNDays`, `Every = repeat_every_days`, `LocalTime = time(repeat_first_utc)`, `ZoneId = "UTC"`,
 `StartDate = date(repeat_first_utc)`, so behaviour is identical.
 
-#### Tables (migration `0052_schedule_mapping.sql`; numbers are provisional, renumber at merge)
+#### Tables (global numbers from `2026-12-06-q1-index.md`: the `ALTER TABLE events` and `event_types` part is `0057_schedule_recurrence.sql` in S2-4; the three new tables are `0063_schedule_mapping.sql` in S2-5)
 ```sql
 -- API event name -> owner event type
 CREATE TABLE schedule_mappings (
@@ -532,7 +543,18 @@ The Bear Hunt event type is recognised by the mapping's `create_hunt` flag, not 
 `[schedule.reminder_minutes.api]` = 30, `[schedule.reminder_minutes.kvk_day]` = 60, or the mapping's override.
 Each job failure goes to the log; none of these jobs pauses itself.
 
-Interface S8 expects from this spec: `IScheduleMappingQueue.CountUnmappedAsync(ct)` and `ListUnmappedAsync(page, ct)`.
+Queue interface (S2-5), read by S7's owner hint and S8's "Needs you" source:
+```csharp
+public sealed record UnmappedEvent(string NameKey, int Kid, DateTime FirstSeenUtc, DateTime LastSeenUtc, int SeenCount);
+public interface IScheduleMappingQueue
+{
+    Task<int> CountUnmappedAsync(CancellationToken ct);                                   // not dismissed, seen in the last 30 days
+    Task<Paged<UnmappedEvent>> ListUnmappedAsync(PageRequest page, CancellationToken ct);
+}
+```
+
+Internal events of this spec (no notification): `SettingChanged(Key, Old, New)` (§6.4, settings caches; S5 verdict cache) and
+`GameTableChanged(Slug)` (§6.5, game-data cache). Both are on S6's ignore list.
 
 #### Migration of existing callers (in the S2 schedule PR, no visible change)
 `GameCalendarService.GetAsync` is rewritten to call `IScheduleService` and keep its `GameCalendarVm` shape;
@@ -566,6 +588,18 @@ public sealed record Verdict(string Id, VerdictSeverity Severity, string TextKey
     IReadOnlyDictionary<string, object?> Args, int Priority, string? Metric);
 ```
 `Spark` reuses `HistoryMath.Point` and the server-drawn `TrendPath` (100×32 viewBox, a design constant).
+
+Verdicts are made through one factory, so every builder (this engine, S5's `KvkVerdictBuilder`) produces the same shape:
+```csharp
+public enum VerdictSeverity { Good, Neutral, Warn, Bad }
+public static class VerdictFactory
+{
+    // textKey is a resource key; args are typed values formatted by the view in the visitor's culture.
+    public static Verdict Create(string id, VerdictSeverity severity, string textKey,
+        IReadOnlyDictionary<string, object?>? args = null, int priority = 50, string? metric = null);
+}
+```
+`args` null becomes an empty dictionary; `id` must be unique within one list (used as the stable sort tie-break).
 `AllianceInsight` and `KingdomInsight` carry the same members that apply to them.
 
 Layers:
@@ -601,7 +635,7 @@ ALTER TABLE kingdom_snapshots
   ADD COLUMN research_power BIGINT NULL, ADD COLUMN pet_power BIGINT NULL, ADD COLUMN master_power BIGINT NULL,
   ADD COLUMN active_players BIGINT NULL;
 ```
-Migration `0053_insight_baselines.sql`. `SnapshotRecorder` records the new kingdom columns from `KingdomDto`
+Migration `0056_insight_baselines.sql` (S2-3). `SnapshotRecorder` records the new kingdom columns from `KingdomDto`
 (`HeroPower`, `TroopPower`, `BuildingPower`, `ResearchPower`, `PetPower`, `MasterPower`, `ActivePlayers`).
 Cost of the job: SQL only, no API calls. Work bound: players of tracked kingdoms only; quantiles via
 `PERCENT_RANK` over the latest `player_snapshots` day, in chunks of 50,000 rows. Retention of
@@ -615,7 +649,8 @@ engine does not show a snapshot percentile (§5.4).
 ```csharp
 public interface IQuotaConsumer                    // one per feature; implemented in the feature's own folder
 {
-    string FeatureKey { get; }                     // "kvk.live-ranks"
+    string FeatureKey { get; }                     // consumer id, e.g. "kvk.live-ranks": unique among consumers, at most 60 chars
+                                                   // (quota_plan_days.consumer_key); equals a FeatureCatalog key only when one exists
     string LabelKey { get; }                       // resource key, EN + AR
     string EnabledSettingKey { get; }              // the switch the owner flips; catalog key or SiteSettings property name
     IReadOnlyList<QuotaLine> Estimate(QuotaContext ctx);   // pure, no I/O
@@ -697,7 +732,7 @@ CREATE TABLE quota_plan_days (
 `observed_*` come from `api_calls` grouped by the consumer's `ApiCallSource` values. Needs a source tag per
 consumer: the call site wraps its work in `ApiCallSource.Use("<feature key prefix>")`, as `SnapshotJob` and
 `HomeRefreshJob` do today. `api_calls.source` is `VARCHAR(20)`, so consumer source tags are at most 20 chars.
-Retention `[quota.plan_keep_days]` = 180. Migration `0054_quota_plan_days.sql`.
+Retention `[quota.plan_keep_days]` = 180. Migration `0058_quota_plan_days.sql` (S2-6).
 
 ### 6.4 Settings mechanism
 
@@ -712,7 +747,7 @@ CREATE TABLE app_settings (
   value_json  JSON NOT NULL,
   updated_utc DATETIME(6) NOT NULL,
   updated_by  VARCHAR(60) NULL
-);   -- migration 0055_app_settings.sql
+);   -- migration 0053_app_settings.sql (S2-1)
 ```
 Only overridden keys have a row. "Reset to default" deletes the row; changing a default in code reaches every
 key that was never overridden.
@@ -777,7 +812,7 @@ CREATE TABLE game_row_history (
   old_json JSON NULL, new_json JSON NULL, changed_utc DATETIME(6) NOT NULL, changed_by VARCHAR(60) NULL,
   KEY ix_game_row_history (table_id, id));
 ```
-Migration `0056_game_data.sql` creates the tables and **seeds** them from the current C# catalog: tables
+Migration `0059_game_data.sql` (S2-7) creates the tables and **seeds** them from the current C# catalog: tables
 `building-costs` (row keys `{building}:{level}`, columns bread, wood, stone, iron, seconds; from
 `AdvisorUpgradeCatalog`), `town-center-prerequisites` (level → required building; from
 `TownCenterPrerequisite`), `kvk-prep-days` (day, activity key, theme text key; from `KvkActivities` and
@@ -835,7 +870,7 @@ unused-API table; each owning spec states endpoint, parameters and frequency its
 | Unused capability | Owner | Endpoint and parameters | Suggested frequency | Estimate formula |
 |---|---|---|---|---|
 | Troop tiers | S4 (A2) | `include=troops` on players and alliance members | with existing player and roster reads, no extra calls when the include is added to calls already made | `0` extra if folded into existing calls, else `players × refreshes/day` |
-| KvK ranks | S5 (B2) | `/kingdoms/{kid}/kvk/ranks` (players and alliances, per day) | every `[kvk.ranks_refresh_minutes]` in battle hours | `battleHours × 60 / interval × lanes` (lanes = 2: players, alliances) |
+| KvK ranks | S5 (B2) | `/kingdoms/{kid}/kvk/ranks` (players and alliances, per day) | while a prep day is live: every `[kvk.ranks_refresh_minutes]` (30), every `[kvk.ranks_sprint_refresh_minutes]` (10) in the last `[kvk.ranks_sprint_minutes]` (120), plus a start and a final capture | S5 §7 formula, consumer `kvk.live-ranks`: 116 on a live prep day at defaults, 0 on other days |
 | `previous_season` | S5 | `/kingdoms/{kid}/kvk` field | already inside the KvK call | 0 |
 | Kingdom/player event scores | Q2 | `/players/{id}/event-scores` | on view | observed |
 | Outposts | Q2 | `/kingdoms/{kid}/outposts` | every 5–10 min if on | `1440/interval` |
@@ -847,6 +882,32 @@ unused-API table; each owning spec states endpoint, parameters and frequency its
 Priority: calls from jobs stay `CallPriority.Background`; the planner assumes the existing reserve
 `InteractiveDailyReserve` is never planned away (`planned_total` is compared with `capacity − reserve` for
 `Tight`/`Over`, written as a note on the page).
+
+**Every Q1 consumer (the planner's list on day one).** Each spec ships its own `IQuotaConsumer`; this table is the
+cross-check (the architecture test above enforces it in code):
+
+| Consumer id | Spec, PR | Endpoint | Est. calls/day at defaults | Switch |
+|---|---|---|---|---|
+| `home.refresh`, `home.kvk-scores`, `snapshot.job`, `roster.sync`, `refresh.on-view`, `crawler` | S2-6 (existing calls above) | as above | as above | existing settings |
+| `me.freshness` | S1 (line inside `snapshot.job`) | `GET /players/{id}` (batched by the snapshot job) | about 1 per linked account | none (part of the snapshot job) |
+| `search.live-lookup` | S3-c | `GET /players/{id}` on a user's tap | about 0.15 per daily user (45 at 300 users) | `search.live_lookup_enabled` |
+| `intel.player-page` | S4 (existing line) | `GET /players/{id}` with `troops` added | observed | n/a |
+| `intel.troops` | S4-c | `include=troops` on existing reads | 0 extra unless the include is charged | `api.include_troops` |
+| `intel.targets-refresh` | S4-h | `GET /players?ids=`, alliances, kingdoms | about 40 typical, 360 worst case (per-id) | `targets.tracked_*_cap` |
+| `intel.members-full` | S4-j | `GET /alliances/{kid}/{tag}?include=info,members_full` | 5 to 500 (cost model) | `alliance.members_full_enabled` (off) |
+| `kingdom.page-boards` | S4-f | `GET /kingdoms/{kid}/ranks?board=alliance_power` | observed, about 120 at 300 users | n/a |
+| `boards.capture` | S4-g | `GET /kingdoms/{kid}/ranks?board={slug}` | 30 | `boards.capture_kingdoms_max` |
+| `kingdoms.list-record` | S4-a | none (stored copies) | 0 | n/a |
+| `kvk.live-ranks` | S5-e | `GET /kingdoms/{kid}/kvk/ranks` | 116 on a live prep day, 0 otherwise | `kvk.ranks_enabled` (off) |
+| `kvk.opponent-refresh` | S5-d | `GET /kingdoms/{opp}`, `/alliances/...`, `/players?ids=` | 22 (138 if batches are per id) | `kvk.opponent_refresh_enabled` (off) |
+| `kvk.dossier-refresh` | S5-d | `GET /players?ids=` on a button | up to 12 (300 per id) | `kvk.dossier.refresh_enabled` |
+| `signups.typed-lookup` | S7-d | `GET /players/{id}` for typed IDs | about 60 | n/a |
+| `giftcodes.register-lookup` | S7-h | `GET /players/{id}` when no stored copy | about 20 | n/a |
+| `schedule.other-kingdom-fetch` | S7-a | `GET /kingdoms/{kid}/events` on a button | about 40, cap 300 | `schedule.fetch_enabled` |
+| `verify.rename` | S8-d | `GET /players/{id}?max_age=60` | 80 | `verify.rename.enabled` |
+
+Free stored-data features (insights, schedule, search suggestions, notifications, calendar, copy for chat) declare
+`CallsPerDay = 0` lines only where a spec says so; S6 adds no MightPulse call at all.
 
 ---
 
@@ -871,7 +932,7 @@ Priority: calls from jobs stay `CallPriority.Background`; the planner assumes th
 | `schedule.reminder_minutes.kvk_day` | int 1–1440 | 60 | Lead for KvK days |
 | `schedule.unmapped_keep_days` | int 7–365 | 90 | Keep unmapped names this long |
 
-**Insights** (page: Insights, under Data sources)
+**Insights** (group "Insights" on All settings, embedded on Data sources → History; no page of its own)
 | Key | Type | Default | Meaning |
 |---|---|---|---|
 | `insights.enabled` | bool | true | Master switch; off returns `NoData` (pages hide verdicts) |
@@ -928,6 +989,7 @@ Priority: calls from jobs stay `CallPriority.Background`; the planner assumes th
 | `gamedata.history_keep_days` | int 30–3650 | 730 | Change history retention |
 | `game.troop_tier_max` | int 1–30 | 11 | Highest troop tier (was `Range(1, 11)` in `AdvisorAccount`) |
 | `game.tc_level_max` | int 1–60 | 30 | Highest Town Center level in forms |
+| `game.troop_types` | text list | infantry,cavalry,archer | Troop types in order: sign-up troop question (S7) and troop badges and table columns (S4). Replaces `SignupService.TroopTypes` |
 
 ### 8.2 The sweep: every hardcoded value found
 
@@ -956,7 +1018,7 @@ anything a product owner could reasonably want different.
 | Prep-day count (`AdvisorPlan.KvkStages = 5`, `KvkActivities`) | derived | row count of game table `kvk-prep-days` | No separate key |
 | `GameCalendarService.MaxItems = 30`, clamp 1–60 | `schedule.max_items`, `schedule.window_days_max` | 30, 60 | §8.1 |
 | Sign-up horizon 60 days (`SignupsController.cs:60,112`) | `events.signup_horizon_days` | 60 (7–365) | |
-| `SignupService.TroopTypes` (`:95`) | `events.troop_types` (list) | infantry,cavalry,archer | Each needs `Troop.<key>` text in all enabled languages (admin check) |
+| `SignupService.TroopTypes` (`:95`) | `game.troop_types` (list, group Game data, §8.1) | infantry,cavalry,archer | One key for sign-ups (S7) and troop badges (S4). Each needs `Troop.<key>` text in all enabled languages (admin check) |
 | 24-hour grid (`SignupReports.cs:17`, views) | kept: 24 | | Hours in a day; the availability mask is 24 bits. Grouping is S7's `events.availability_group_hours` (4) |
 | Advisor cost tables, KvK day activities, tier ranges | game-data tables, `game.troop_tier_max`, `game.tc_level_max` | §6.5 | |
 | Gift-code parser kinds | deferred to F5 (Q2) | | Not in Q1 scope; no value moved |
@@ -998,10 +1060,12 @@ Kestrel limits (deployment config in `appsettings`).
 A test (`NoSweptConstantsTests`) searches the source for each swept constant name and fails if one reappears.
 
 ### 8.3 New admin pages
-`/admin/quota`, `/admin/settings/all`, `/admin/schedule-mapping`, `/admin/game-data` (§4). Menu entries:
-Data sources → Quota planner; Site & security → All settings; Community → Schedule mapping; a new top
-category "Game data" is S8's call (K2). Until S8 lands, they are added to the existing categories in
-`Admin/AdminNavigation.cs`. Each gets an `AdminSection` id and an `Admin.Tab.*` label in EN and AR.
+`/admin/quota`, `/admin/settings/all`, `/admin/schedule-mapping`, `/admin/game-data` (§4). Menu entries (final
+places from S8 §4.1): Data sources → Quota planner (`quota`); Site & security → All settings (`settingsall`);
+Community → Schedule mapping (`schedulemapping`); the new category Game data → Tables (`gamedata`). If S8-a has not
+merged yet, the PR adds its line to the nearest existing category and S8-a moves it. Each gets an `AdminSection` id and
+an `Admin.Tab.*` label in EN and AR. The Insights, Quota and Game data setting groups are also embedded on their pages
+(Insights on Data sources → History).
 
 ---
 
@@ -1019,7 +1083,7 @@ Audiences follow S1's model, including "preview" for signed-out shared links, an
 a tier. The admin pages need the owner login only.
 
 Privacy rules:
-- **Opt-out (M3).** The loader asks S1's opt-out filter (`PlayerVisibility`, or whatever name S1 gives it) and
+- **Opt-out (M3).** The loader asks S1's opt-out filter (`IPlayerPrivacy`; `InsightSeriesLoader` carries `[ListsPlayers(PrivacySurface.Board)]`) and
   excludes hidden players from neighbours, "strongest member", top gainers, quantile inputs and medians. A hidden
   player's own insight returns `Status = Removed` with no numbers. Existing `PlayerRemovals` is the source until
   S1 lands.
@@ -1028,6 +1092,11 @@ Privacy rules:
 - **Schedule.** Alliance and owner events list only the title, time and sign-up link; no sign-up names.
 - **Quota and settings pages** show no key values. `Sensitive` settings are never exported.
 - Game data is owner-entered; `license_note` is shown to the owner and the source is shown to users.
+- **Privacy catalog (S8 M2).** Each PR adds its `StoreDescriptor`s: `app_settings`, `insight_baselines`,
+  `quota_plan_days`, `schedule_mappings`, `schedule_unmapped`, `schedule_reminders_sent`, `game_tables`, `game_rows`,
+  `game_row_history` are "not personal" (site setup or public game facts; `game_row_history.changed_by` is the owner's
+  admin name). Game tables with per-language names (`names`, `descriptions`) register an `ILocalizedTextSource`
+  (`gamedata`) so S8's Languages page lists missing translations.
 
 ---
 
@@ -1117,17 +1186,18 @@ Game data
 
 | # | PR | Size | Depends on | Migration |
 |---|---|---|---|---|
-| 1 | **Settings catalog and store** (`ISettings`, `app_settings`, generic form, All settings page, export/import, tests) | M | none | 0055 (renumber at merge) |
+| 1 | **Settings catalog and store** (`ISettings`, `app_settings`, generic form, All settings page, export/import, tests) | M | none | 0053 |
 | 2 | **Settings sweep** (§8.2 A and B: move values, delete constants, architecture test) | M | 1 | none |
-| 3 | **Insight engine** (math, loader, engine, baseline job, kingdom snapshot columns, verdict resource keys EN+AR) | L | 1 | 0053 |
-| 4 | **Schedule model** (types, sources, service, `Recurrence`, adapters for calendar, War Room, mood) | L | 1 | 0052 (part: event_types, events columns) |
-| 5 | **Schedule mapping and reminders** (mapping tables, job, admin page, domain events) | M | 4 | 0052b |
-| 6 | **Quota planner** (consumers for existing calls, planner, gate, admin page, plan record job, architecture test) | L | 1 | 0054 |
-| 7 | **Game-data tables** (tables, seeder, admin, `IGameData`, Advisor switched over, `AdvisorUpgradeCatalog.cs` deleted) | L | 1 | 0056 |
+| 3 | **Insight engine** (math, loader, engine, baseline job, kingdom snapshot columns, verdict resource keys EN+AR) | L | 1 | 0056 |
+| 4 | **Schedule model** (types, sources, service, `Recurrence`, adapters for calendar, War Room, mood) | L | 1 | 0057 (`schedule_recurrence`: event_types, events columns) |
+| 5 | **Schedule mapping and reminders** (mapping tables, job, admin page, domain events) | M | 4 | 0063 (`schedule_mapping`) |
+| 6 | **Quota planner** (consumers for existing calls, planner, gate, admin page, plan record job, architecture test) | L | 1 | 0058 |
+| 7 | **Game-data tables** (tables, seeder, admin, `IGameData`, Advisor switched over, `AdvisorUpgradeCatalog.cs` deleted) | L | 1 | 0059 |
 
 Order: 1, then 2 to 7 can run in parallel as stacked PRs where migrations chain (4 → 5). S3–S8 depend on PR 1
-for their settings and on PRs 3, 4, 6 for their engines. Migration numbers are provisional: renumber on rebase
-(S1, S3–S8 also add migrations). Each PR goes through the Codex review loop, none is merged by an agent
+for their settings and on PRs 3, 4, 6 for their engines. These are S2-1 to S2-7 in the global order of
+`2026-12-06-q1-index.md`, which also fixes the migration numbers above (renumber at merge only if the merge order
+changes, and update the index). Each PR goes through the Codex review loop, none is merged by an agent
 (merge deploys).
 
 ---
@@ -1138,11 +1208,14 @@ None. Decisions made here that the owner may want to veto later: the default tre
 anomaly sizes (§5.6), and "no free-website discount until measured" in the quota planner.
 
 ## Interfaces this spec expects from siblings
-- S1: the opt-out filter (`PlayerVisibility` here), `MeContext` for the "Mine" schedule filter, feature-key
+- S1: the opt-out filter (`IPlayerPrivacy`), `MeContext` for the "Mine" schedule filter, feature-key
   audiences including "preview".
 - S4: counts of targets for `QuotaFacts.TargetsTotal`, and the quota consumers for troops, targets refresh and
   `members_full`.
-- S5: the KvK quota consumer, and `KvkInsightInput` data; S5 builds the KvK sentence with `VerdictFactory`.
-- S6: handlers for `ScheduleItemStartingSoon`, `EventRescheduled`, `KvkDayEnded`.
-- S7: pages on `IScheduleService`; deletes `EventsService` and the Events hub; `events.availability_group_hours`.
+- S5: the KvK quota consumers (`kvk.live-ranks` replaces the old "288 a day" example), and S5 builds the KvK sentence
+  with `VerdictFactory` (defined in §6.2).
+- S6: handlers for `ScheduleItemStartingSoon`, `EventRescheduled`, `KvkDayEnded`; S6 uses `IScheduleService.FindAsync`
+  for reminders and `GetAsync(...).Items` for the calendar feed.
+- S7: pages on `IScheduleService`; deletes `EventsService` and the Events hub; `events.availability_group_hours`;
+  reads `ScheduleResult.Partial` and `SourceAges` for its notices.
 - S8: admin menu placement, the "Needs you" queue reading `IScheduleMappingQueue` and the quota verdict.

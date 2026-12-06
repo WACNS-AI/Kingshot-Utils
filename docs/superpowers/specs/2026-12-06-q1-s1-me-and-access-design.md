@@ -63,7 +63,7 @@ Five parts, built in this order (each its own PR, section 12):
 | **Linked** | The account holds a governor ID (`governor_links`). Unproven. |
 | **Verified** | The account proved it controls that ID: an approved claim, or (S8, M1) a rename-code check, or an owner grant. Stored in `governor_verifications`. Only counts while the ID is still the linked one. |
 | **Alliance role** | R1 to R5 read from the stored copy of the linked player's alliance block. Unknown when unreadable. |
-| **Officer** | Verified and role at least the admin setting `me.officerMinRank` (default 4). |
+| **Officer** | Verified and role at least the admin setting `me.officer_min_rank` (default 4). |
 | **Preview** | Read-only page for a signed-out visitor: header, up to 3 verdict lines, share card, one sign-in panel. No live calls. |
 | **Tier** | A row in `plans` (`supporter` exists). A gate may add "or this tier". |
 
@@ -110,7 +110,7 @@ English text (all keys go through `L[...]`, resource names `Me.*`, Arabic added 
 - Forms with `data-me-field="governorId"` read `localStorage["ku.me.governor"]` (a governor ID only, never a name). The key is written after a successful look-up, a sign-up or a registration, only if the visitor ticks nothing (it is the same ID they just typed; IDs are public on every roster).
 - It is used for prefill only. The server never trusts it and never receives it before a form submit.
 - After sign-in, if the account has no link and the hint exists, the account page shows one banner: "Save {name} to your account?" with "Link" and "Not me". "Not me" clears the hint.
-- Admin setting `me.deviceHint.enabled` (default on). Off removes the script and the key.
+- Admin setting `me.device_hint.enabled` (default on). Off removes the script and the key.
 
 ### 4.3 Preview pages (I4)
 
@@ -143,7 +143,7 @@ Technical rules:
 - `X-Robots-Tag: noindex` unless the setting `preview.indexable` is on (default off; SEO pages are a separate owner switch).
 - Link unfurl: the preview sets `og:title`, `og:description` (`LinkPreview.Set`) and `og:image` (the existing share card URL). Unfurl bots are anonymous, so this is what makes a link look right.
 - Reads are `StoredOnly.Use()`: no visitor lane, no refresh-on-view, no API call. Quota cost: zero.
-- Limit: `preview.perIpPerMinute` (default 30), a separate limiter policy `preview`.
+- Limit: `preview.per_ip_per_minute` (default 30), a separate limiter policy `preview`.
 - The preview model is built by the page's own controller, using `PreviewContent` below. S4 and S5 define what goes in their preview; S1 defines the frame.
 
 ### 4.4 Gate notices (no access)
@@ -175,9 +175,9 @@ The page keeps its table (one row per key) with changes:
 
 ## 5. Data model
 
-Migration file names (numbers are assigned at PR time, after the highest number on `main`; current head is 0051):
+Migration numbers are the global Q1 numbers from `2026-12-06-q1-index.md` (head before Q1 is 0051). If PRs merge in a different order, renumber at merge to the next free number and update the index.
 
-### 5.1 `NNNN_governor_verifications.sql`
+### 5.1 `0052_governor_verifications.sql` (S1-1)
 
 ```sql
 CREATE TABLE governor_verifications (
@@ -207,10 +207,10 @@ Rules:
 - "Verified" means a row exists, `revoked_utc IS NULL`, and the pair equals the current `governor_links` row. Relinking to another ID does not delete the row, but it stops counting (the pair no longer matches). Linking back restores it only if `revoked_utc` is still null.
 - `GovernorClaimStore.ApproveAsync` also revokes the previous holder's row (`claimed-away`) in the same transaction and inserts the claimant's row.
 - `GovernorLinkStore.UnlinkAsync` sets `revoked_utc` with `unlinked`.
-- Owner can grant or revoke from Admin → Users (S8 adds the button; S1 ships the service method `IGovernorVerification.GrantAsync/RevokeAsync`).
+- Owner can grant or revoke from Admin → Users (S8 adds the button; S1 ships the service methods `IGovernorVerification.GrantAsync/RevokeAsync`, section 6.1a).
 - Retention: rows live as long as the account (cascade). Included in "my data" export (J10) and privacy page (M2).
 
-### 5.2 `NNNN_user_locale.sql`
+### 5.2 `0054_user_locale.sql` (S1-2)
 
 ```sql
 CREATE TABLE user_locale (
@@ -224,7 +224,7 @@ CREATE TABLE user_locale (
 
 Why a new table: `user_preference` belongs to theming. Language today lives only in a cookie (`LanguageController`); after this change a signed-in choice is also saved here and applied on a new device. The time zone is detected once in the browser (`Intl.DateTimeFormat().resolvedOptions().timeZone`), posted to `POST /me/locale` after sign-in if empty, and editable on Account. S6 reads it for quiet hours.
 
-### 5.3 `NNNN_feature_access_grammar.sql`
+### 5.3 `0061_feature_access_grammar.sql` (S1-3)
 
 ```sql
 ALTER TABLE feature_access MODIFY audience VARCHAR(120) NOT NULL;
@@ -232,7 +232,7 @@ ALTER TABLE feature_access MODIFY audience VARCHAR(120) NOT NULL;
 
 Old values stay valid and no rows are rewritten. In the new grammar a bare `plan:<key>` is read as `owner|plan:<key>`, which is exactly today's behaviour (the owner always passes; a signed-in user passes with the plan). The builder must not add an `UPDATE`.
 
-### 5.4 `NNNN_eligibility_rules.sql`
+### 5.4 `0062_eligibility_rules.sql` (S1-4)
 
 ```sql
 CREATE TABLE eligibility_rules (
@@ -265,7 +265,7 @@ Migration copies `GiftRedeemWhoMayRegister`, `GiftRedeemAllianceTags`, `EventSig
 
 Decision on defaults: `giftcodes.redeem-now` is "linked" for own ID, so a linked ID can register and redeem (overhaul F1). `claim-all` and `auto-redeem` need "verified". `/giftcodes/me` and the Home card both call `IEligibility`, so they agree by construction.
 
-### 5.5 `NNNN_plans_rate_multiplier.sql`
+### 5.5 `0066_plans_rate_multiplier.sql` (S1-6)
 
 ```sql
 ALTER TABLE plans ADD COLUMN rate_multiplier_percent INT NOT NULL DEFAULT 100;
@@ -274,17 +274,23 @@ UPDATE plans SET rate_multiplier_percent = 200 WHERE plan_key = 'supporter';
 
 The live-API and global limits are multiplied by the account's plan. Admin edits it on the existing Plans page. Range 50 to 1000.
 
-### 5.6 Opt-out change: `NNNN_player_removals_source.sql`
+### 5.6 Opt-out change: `0055_player_removals_self_service.sql` (S1-7)
 
 ```sql
 ALTER TABLE player_removals ADD COLUMN source VARCHAR(12) NOT NULL DEFAULT 'owner'; -- owner | self
+-- Receipt token for IOptOutService.RequestAsync (section 6.6). S8-e builds the status page on it.
+ALTER TABLE player_removal_requests
+    ADD COLUMN receipt_hash CHAR(64) NULL,                    -- SHA-256 of the token; the token itself is never stored
+    ADD COLUMN source VARCHAR(12) NOT NULL DEFAULT 'form',    -- form | self
+    ADD COLUMN user_id BIGINT NULL,
+    ADD UNIQUE KEY ux_removal_receipt (receipt_hash);
 ```
 
-`self` marks an opt-out accepted automatically because the requester is the verified holder (section 6.6). Nothing else about the table changes; the delete-everything behaviour of `PlayerRemovals.AcceptAsync` is reused.
+`self` marks an opt-out accepted automatically because the requester is the verified holder (section 6.6). Nothing else about `player_removals` changes; the delete-everything behaviour of `PlayerRemovals.AcceptAsync` is reused. The three request columns live here (not in S8-e) because S1-7 already returns the receipt token; S8-e adds `decision_note` and `cleared_json` and the status page.
 
 ### 5.7 Data-reset and export classification
 
-`Data/Reset/DataReset.cs` `Kept` list gains `governor_verifications`, `user_locale`, `eligibility_rules`. There is an existing test that every table is classified; it must pass. The privacy page (S8) lists these stores.
+`Data/Reset/DataReset.cs` `Kept` list gains `governor_verifications`, `user_locale`, `eligibility_rules`. There is an existing test that every table is classified; it must pass. The privacy page (S8) lists these stores: `governor_verifications` and `user_locale` are `StoreDescriptor`s in group `account` (S1-1 and S1-2 add them, with an `IPrivacyStore` that counts rows; neither is user-clearable), `eligibility_rules` is "not personal", and the browser key `ku.me.governor` is a `BrowserKey` descriptor (S1-2).
 
 ---
 
@@ -316,7 +322,7 @@ public sealed record MeContext(
     IReadOnlyList<MeGovernor> Governors,     // Q1: zero or one. E18 (multi-account, Q2) fills it.
     MeKingdom? Kingdom, MeAlliance? Alliance, AllianceRole Role,
     string Culture, string TimeZoneId,
-    bool DataStale);                         // player copy older than me.staleHours
+    bool DataStale);                         // player copy older than me.stale_hours
 
 public interface IMeAccessor
 {
@@ -328,18 +334,40 @@ public interface IMeAccessor
 
 How it is built (one pass, no new API call):
 
-1. Anonymous: `MeContext` with `Visitor=Anonymous`, culture from the request, time zone `me.defaultTimeZone`.
+1. Anonymous: `MeContext` with `Visitor=Anonymous`, culture from the request, time zone `me.default_time_zone`.
 2. Read in parallel: `GovernorLinkStore.GetAsync`, `IGovernorVerification.IsVerifiedAsync`, `UserHomeStore.GetAsync`, `user_locale`.
 3. If linked: read the stored player copy `player:governor:{id}` from `StoredResourceStore` (stored only). Fill nickname, kid, alliance (`Alliance.Aid/Abbr/Name`), role. If the copy is missing, `Governor` has only the ID and `DataStale=true`. If `PlayerRemovals.IsRemovedAsync` is true: `Governor.OptedOut=true` and name/alliance are left empty.
-4. Role: parse `RankLabel` with `^R([1-5])$` (case-insensitive). If that fails and `Rank` is 1 to 5, use it. Otherwise `Unknown`. (Admin setting `me.rankMap` can override: a map from the API's raw rank value to R1..R5, default empty. This is the escape hatch if MightPulse's numbering ever differs.)
+4. Role: parse `RankLabel` with `^R([1-5])$` (case-insensitive). If that fails and `Rank` is 1 to 5, use it. Otherwise `Unknown`. (Admin setting `me.rank_map` can override: a map from the API's raw rank value to R1..R5, default empty. This is the escape hatch if MightPulse's numbering ever differs.)
 5. Kingdom: `Kingdom.Kid = personal home` if the user chose one, else the governor's `OwnKid`, else the site home (`HomeKingdomResolver`). `MovedSinceChosen = personal is set && OwnKid is set && OwnKid != personal`.
-6. `DataStale = DataTime older than me.staleHours`.
+6. `DataStale = DataTime older than me.stale_hours`.
 
-Cache: the scoped `MeAccessor` memoizes per request. A per-user memory snapshot lives `me.cacheSeconds` (default 60) and is dropped on these domain events: `GovernorLinked`, `GovernorUnlinked`, `GovernorVerified`, `GovernorVerificationRevoked`, `PlayerOptedOut`, `PlayerOptOutReverted`, `SiteSettingsChanged`, `UserLocaleChanged`. All are new `IDomainEvent` records raised by the stores listed in section 6.7, and handled by `MeSnapshotCache : IDomainEventHandler<...>`.
+Cache: the scoped `MeAccessor` memoizes per request. A per-user memory snapshot lives `me.cache_seconds` (default 60) and is dropped on these domain events: `GovernorLinked`, `GovernorUnlinked`, `GovernorVerified`, `GovernorVerificationRevoked`, `PlayerOptedOut`, `PlayerOptOutReverted`, `SiteSettingsChanged`, `UserLocaleChanged`. All are new `IDomainEvent` records raised by the stores listed in section 6.7, and handled by `MeSnapshotCache : IDomainEventHandler<...>`.
 
 How pages read it: controllers take `IMeAccessor`; the shell model factory (S3) puts a slim `MeChip` (name, avatar, level, tag) on the shell so the header and nav can show it without each page loading it. Views never query the stores.
 
 Prefill contract for siblings: `MePrefill.For(me)` returns `{ GovernorId, Nickname, Kid, AllianceTag }`, used by sign-up forms, Bear Hunt "my results", Advisor and compare "add me".
+
+### 6.1a Verification service (`Features/Me/GovernorVerification.cs`, S1-1)
+
+```csharp
+public static class VerificationMethods { public const string Claim = "claim", RenameCode = "rename-code", Screenshot = "screenshot", Owner = "owner"; }
+public sealed record VerificationInfo(string GovernorId, string Method, long? SourceClaimId, DateTimeOffset VerifiedUtc);
+
+public interface IGovernorVerification
+{
+    // True when a row exists for the pair, revoked_utc IS NULL, and the pair is the account's current governor_links row.
+    Task<bool> IsVerifiedAsync(long userId, string governorId, CancellationToken ct = default);
+    Task<VerificationInfo?> GetAsync(long userId, CancellationToken ct = default);           // for the current link; null when not verified
+    // Idempotent upsert on (user_id, governor_id): inserts, or replaces method and source_claim_id, sets verified_utc = now
+    // and clears revoked_utc / revoked_reason. Calling it twice is harmless. Raises GovernorVerified(UserId, GovernorId, Method)
+    // after commit, also when an existing row only changed its method (S8: ApproveAsync writes 'claim', then GrantAsync 'rename-code').
+    Task GrantAsync(long userId, string governorId, string method, long? sourceClaimId = null, CancellationToken ct = default);
+    // Sets revoked_utc and revoked_reason (unlinked | claimed-away | owner | opt-out). No-op when no active row. Raises GovernorVerificationRevoked.
+    Task RevokeAsync(long userId, string governorId, string reason, CancellationToken ct = default);
+}
+```
+
+`GovernorClaimStore.ApproveAsync` and `GovernorLinkStore.UnlinkAsync` call these methods inside their own transaction (section 5.1 rules). S8 calls `GrantAsync(userId, governorId, VerificationMethods.RenameCode | Screenshot | Owner, sourceClaimId)` and `RevokeAsync(userId, governorId, "owner")`.
 
 ### 6.2 Audience grammar (replaces the audience strings)
 
@@ -404,34 +432,49 @@ public sealed record FeatureDefinition(
     FeatureSensitivity Sensitivity = FeatureSensitivity.None);   // None | Location | ShieldBurn
 ```
 
-Existing 18 keys keep their audiences. Metadata: `player.lookup`, `alliance.lookup`, `kingdom.browse-other`, `kvk.matchups` and `giftcodes.list` are `Previewable`; `player.location` is `Sensitivity.Location`.
+Existing 18 keys keep their audiences. Metadata: `player.lookup`, `alliance.lookup`, `kingdom.browse-other`, `kvk.matchups`, `giftcodes.list` and `events.signups` are `Previewable`; `player.location` is `Sensitivity.Location`. (`events.signups` is previewable because sign-up links are the links most often shared in alliance chats; S7 §4.4 defines its preview: event name, time, count and the sign-in panel, never names. Its default audience stays `everyone`.) `history.watchlist` is retired into `intel.targets` by S4-h: its stored audience is copied once and the key is then removed from the catalog.
 
-New keys (the full Q1 list; sibling specs must use these names and may add more through the same list, each needing English and Arabic `Feature.<key>.Name` and `.Description`):
+This is the one key table for Q1. Every feature key any Q1 spec uses is listed here with its owner spec and default audience; a spec that needs a new key adds a row here (and English and Arabic `Feature.<key>.Name` and `.Description`). The "Owner" spec defines what the key gates. S1-3 adds the rows whose owner is S1 (and the metadata of existing keys); every other row is added to `FeatureCatalog` by the owner spec's first PR that uses the key.
 
-| Key | Group | Default | Previewable | Used by |
-|---|---|---|---|---|
-| `player.shield-burn` | Intel | `signed-in` | no | S4 player profile. Sensitivity ShieldBurn. |
-| `alliance.shield-burn` | Intel | `signed-in` | no | S4 alliance roster column. ShieldBurn. |
-| `kvk.shield-status` | KvK | `signed-in` | no | S5 dossier "who to hit". ShieldBurn. |
-| `kingdom.view` | Intel | `everyone` | yes | S4 kingdom page (preview-able shared link) |
-| `intel.search` | Intel | `everyone` | no | S3 unified search |
-| `intel.targets` | Intel | `signed-in` | no | S4 My targets (per-user list) |
-| `intel.verdicts` | Intel | `everyone` | no | S4 verdict lines (lets the owner switch them off if wrong) |
-| `kvk.dossier` | KvK | `signed-in` | no | S5 |
-| `kvk.prep-board` | KvK | `everyone` | no | S5 |
-| `advisor.use` | Tools | `signed-in` | no | Advisor (now visible) |
-| `calculators.use` | Tools | `everyone` | no | Calculators (later) |
-| `schedule.view` | Tools | `everyone` | no | S7 |
-| `schedule.personal` | Tools | `signed-in` | no | S7 "my events" |
-| `schedule.feed` | Tools | `signed-in` | no | S6 `.ics` feed |
-| `notifications.manage` | Account | `signed-in` | no | S6 |
-| `claims.submit` | Account | `signed-in` | no | the claim card (S8) |
-| `me.dashboard` | Account | `signed-in` | no | S3 Home "My Command" |
-| `alliance.officer-views` | Alliance | `officer` | no | S4/S7 (D10: unreliable, promotion candidates) |
-| `signups.manage` | Alliance | `officer` | no | S7 lineup tools |
-| `bearhunt.manage` | Alliance | `officer` | no | S7/Q2 Bear Hunt |
-| `giftcodes.alliance-redeem` | Alliance | `officer` | no | S7/Q2 |
-| `recaps.view` | Intel | `everyone` | yes | H1 recaps (public with an admin toggle per recap type, S2/Q3) |
+| Key | Group | Default | Previewable | Owner | Used for |
+|---|---|---|---|---|---|
+| `player.shield-burn` | Intel | `signed-in` | no | S1 (S4 uses) | S4 player profile shield/burn badge. Sensitivity ShieldBurn. |
+| `alliance.shield-burn` | Intel | `signed-in` | no | S1 (S4 uses) | S4 alliance roster column. ShieldBurn. |
+| `kvk.shield-status` | KvK | `signed-in` | no | S1 (S5 uses) | S5 dossier shield column and "who to hit". ShieldBurn. |
+| `kingdom.view` | Intel | `everyone` | yes | S4 | S4 kingdom page (previewable shared link) |
+| `intel.search` | Intel | `everyone` | no | S3 | `/intel` unified search (type results still follow `player.lookup` / `alliance.lookup`) |
+| `search.live-lookup` | Intel | `signed-in` | no | S3 | Live governor-ID row in search |
+| `intel.targets` | Intel | `signed-in` | no | S4 | My targets (replaces `history.watchlist`) |
+| `insights.verdicts` | Intel | `everyone` | no | S2 | Verdict lines and sparklines on player, alliance, kingdom and KvK pages (S4, S5) |
+| `insights.percentiles` | Intel | `signed-in` | no | S2 | Percentile and neighbours (S4) |
+| `insights.projections` | Intel | `everyone` | no | S2 | Projections (S4) |
+| `insights.anomalies` | Intel | `signed-in` | no | S2 | Anomaly flags (S4) |
+| `player.troops` | Intel | `signed-in` | no | S4 | Troop badges and the roster Tier column |
+| `history.changes` | Intel | `signed-in` | no | S4 | Change feeds on player and alliance pages |
+| `alliance.roster-export` | Alliance | `signed-in` | no | S4 | Roster CSV download |
+| `kvk.dossier` | KvK | `signed-in` | no | S5 | `/kvk/{kid}/opponent` and its refresh POST |
+| `kvk.prep-board` | KvK | `everyone` | no | S5 | `/kvk/{kid}/prep` |
+| `advisor.use` | Tools | `signed-in` | no | S1 | Advisor (now gated and visible in Tools) |
+| `calculators.use` | Tools | `everyone` | no | S1 | Calculators (later; Tools row added when the page exists) |
+| `schedule.view` | Tools | `everyone` | no | S2 (S7 pages) | `/schedule`; S7-a copies the `events.calendar` audience into it |
+| `schedule.personal` | Tools | `signed-in` | no | S7 | Remind me, "Mine" chip |
+| `schedule.feed` | Tools | `signed-in` | no | S6 | Personal `.ics` feed |
+| `notifications.manage` | Account | `signed-in` | no | S6 | Inbox and alert settings |
+| `notifications.push` | Account | `signed-in` | no | S6 | Subscribe a device to web push |
+| `notifications.alliance-channels` | Alliance | `officer` | no | S6 | Discord webhooks for one's own alliance |
+| `share.chat` | Tools | `everyone` | no | S6 | Copy for chat |
+| `changelog.view` | Site | `preview` | yes | S3 | `/changelog` |
+| `account.verify` | Account | `signed-in` | no | S8 | `/account/verify` (rename code, screenshot) |
+| `account.privacy` | Account | `signed-in` | no | S8 | `/account/privacy` |
+| `claims.submit` | Account | `signed-in` | no | S8 | The claim card |
+| `me.dashboard` | Account | `signed-in` | no | S3 | Home "My Command" (batch I) |
+| `alliance.officer-views` | Alliance | `officer` | no | S7 | `/alliance/officers` (D10: unreliable, promotion candidates, zero-pointers) |
+| `signups.manage` | Alliance | `officer` | no | S7 | Lineup tools, "Hunt record ready" link |
+| `bearhunt.manage` | Alliance | `officer` | no | S7/Q2 | Bear Hunt officer tools |
+| `giftcodes.alliance-redeem` | Alliance | `officer` | no | S7/Q2 | Alliance redeem |
+| `recaps.view` | Intel | `everyone` | yes | Q3 (H1) | Recaps (public with an admin toggle per recap type) |
+
+Existing keys used by Q1 specs (unchanged defaults): `player.location` (S4), `player.lookup` (S1 preview, S3, S4), `player.compare` and `alliance.compare` (S3 menu, S4), `player.heroes-gear` (S4), `player.full-image`, `alliance.lookup` (S3, S4), `kingdom.browse-other` (S3, S4), `kvk.matchups` (S3, S5), `data.refresh` (S4 refresh button), `giftcodes.list` and `giftcodes.redeem` (S3, S7), `events.signups` (S3, S7), `events.calendar` (S7 header strip and Home calendar card), `history.view` (S4 charts), `history.quiet` (S4 Quiet tab), `bearhunt.view` (S3). `history.watchlist` is retired (above).
 
 Existing owner-only policies `EventManager`, `HistoryManager`, `BearHuntManager` stay as they are for admin pages. Officer features use feature keys, not policies, so the owner can open or close them in one place. (Decision: do not add an `Officer` auth policy; keys are the single switch.)
 
@@ -449,7 +492,7 @@ Existing owner-only policies `EventManager`, `HistoryManager`, `BearHuntManager`
 ```csharp
 public sealed record PreviewContent(
     string Title, string? Subtitle, string? ShareCardUrl,
-    IReadOnlyList<string> VerdictLines,          // from S2 IInsightEngine, at most preview.maxVerdicts
+    IReadOnlyList<string> VerdictLines,          // from S2 IInsightEngine, at most preview.max_verdicts
     string PanelTextKey,                         // e.g. Preview.Panel.Roster
     bool NotStored);
 public static class PreviewMode { public const string Key = "Kingshot.Preview"; public static bool IsOn(HttpContext c); }
@@ -568,7 +611,7 @@ public interface IPlayerPrivacy
 }
 ```
 
-Behaviour per surface (admin setting `privacy.surface.<Surface>`, values `drop` or `mask`; defaults: Board and Roster `mask` because the rank and totals stay true and the existing views already do this; everything else `drop`; Profile, Notification, Bot, Export, Recap, Feed are always `drop` and cannot be changed, listed read-only in admin). Masked rows keep rank and numbers in totals but show "Hidden player" (`Privacy.HiddenPlayer`) with no link.
+Behaviour per surface (admin setting `privacy.surface.<surface>`, the surface name in lower case, e.g. `privacy.surface.board`; values `drop` or `mask`; defaults: Board and Roster `mask` because the rank and totals stay true and the existing views already do this; everything else `drop`; Profile, Notification, Bot, Export, Recap, Feed are always `drop` and cannot be changed, listed read-only in admin). Masked rows keep rank and numbers in totals but show "Hidden player" (`Privacy.HiddenPlayer`) with no link.
 
 Enforcement:
 
@@ -578,8 +621,21 @@ Enforcement:
 
 Self-service opt-out (instant for a verified holder):
 
-- `PlayerRemovals.RequestAsync` (existing) is wrapped by `IOptOutService.RequestAsync(userId?, governorId, reason, contact)`.
-- If the setting `privacy.autoAcceptVerified` is on (default on) and the requester is signed in and `IsVerifiedAsync(userId, governorId)` is true, the request is accepted at once with `source='self'` (calls `AcceptAsync`, which deletes the stored copies as today). Raises `PlayerOptedOut`.
+- `PlayerRemovals.RequestAsync` (existing) is wrapped by `IOptOutService`:
+
+```csharp
+public sealed record RemovalReceipt(long RequestId, string Token);   // Token: 32 random bytes, base64url, returned once; only SHA-256 stored (receipt_hash)
+public interface IOptOutService
+{
+    // Files a request (source 'form', or 'self' when auto-accepted below) and always returns a receipt.
+    Task<RemovalReceipt> RequestAsync(long? userId, string governorId, string? reason, string? contact, CancellationToken ct = default);
+    // Opt back in; only for source='self' removals of the caller's verified governor, or by the owner. False when not allowed.
+    Task<bool> UndoAsync(long userId, string governorId, CancellationToken ct = default);
+}
+```
+
+  `PlayerRemovals.RequestAsync` itself now also returns `RemovalReceipt` (token generated there, hash stored in `player_removal_requests.receipt_hash`, section 5.6); `IOptOutService` passes it through. S8-e shows the token as the private status link.
+- If the setting `privacy.auto_accept_verified` is on (default on) and the requester is signed in and `IsVerifiedAsync(userId, governorId)` is true, the request is accepted at once with `source='self'` (calls `AcceptAsync`, which deletes the stored copies as today). Raises `PlayerOptedOut`.
 - Otherwise it stays a pending request for the owner as today.
 - Undo: a verified holder can opt back in from Account → Privacy (`PlayerRemovals.UndoAsync`, only for `source='self'` or by the owner). Raises `PlayerOptOutReverted`. Deleted copies are not restored (existing rule).
 - S8 owns the page, wording and receipts (M2); S1 owns the service.
@@ -608,8 +664,8 @@ Rules:
 1. Location always uses key `player.location`. Shield/burn uses the key of the surface: `player.shield-burn` (profile), `alliance.shield-burn` (roster), `kvk.shield-status` (dossier). Three keys, so a tier can later unlock one without the others.
 2. Redaction happens in the model builder, before the view exists (the pattern `PlayersController.Profile` already uses). The central `Redact` replaces the hand-written lines. Views must not receive the raw fields when not granted.
 3. Surfaces that have no user context never carry sensitive data: share cards, the calendar feed, web push, Discord webhooks, the bot, the public API foundation and recaps. Enforced by the `ISensitiveData` type not being injectable in those projects' builders (they take `PlayerBaseDto` after calling `Redact(.., SensitiveGrants.None)` in one shared helper `PublicPlayer.From(dto)`), and by a test.
-4. Interpreting the timestamps: `ShieldEndtime` and `BurnEndtime` are API epoch values. The unit (seconds or milliseconds) is detected once by magnitude: a value above 10^11 is read as milliseconds, else seconds. A value in the past or zero means "none". A value more than `sensitive.maxFutureDays` (default 30) ahead is treated as bad data and ignored. The detection and the cap are covered by unit tests with recorded samples.
-5. "Data as of" must be shown next to any shield state (the stored copy's `DataTime`), because shields drop and renew. If the copy is older than `sensitive.shieldMaxAgeMinutes` (default 60) the UI shows "may have changed" instead of "active" (S4 and S5 own the wording; S1 supplies `ShieldState.IsFresh(now)`).
+4. Interpreting the timestamps: `ShieldEndtime` and `BurnEndtime` are API epoch values. The unit (seconds or milliseconds) is detected once by magnitude: a value above 10^11 is read as milliseconds, else seconds. A value in the past or zero means "none". A value more than `sensitive.max_future_days` (default 30) ahead is treated as bad data and ignored. The detection and the cap are covered by unit tests with recorded samples.
+5. "Data as of" must be shown next to any shield state (the stored copy's `DataTime`), because shields drop and renew. If the copy is older than `sensitive.shield_max_age_minutes` (default 60) the UI shows "may have changed" instead of "active" (S4 and S5 own the wording; S1 supplies `ShieldState.IsFresh(now)`).
 6. Admin: Feature access page has the bulk action "Apply to all shield/burn keys". With `verified|plan:supporter` on those keys the tier gate works with no code change.
 
 ### 6.8 Per-user rate keys (F7)
@@ -622,7 +678,7 @@ public static class RateKeys { public static RateKey For(HttpContext http); }
 ```
 
 - `For` reads the principal only (no database): signed-in site account gives `u:{userId}`, else `ip:{address}`. The plan multiplier comes from an in-memory snapshot of plans (`PlanRateSnapshot`, refreshed on plan changes and every 60 s; a user not in the snapshot gets 100). This keeps the partition function database-free, as the file's comment requires.
-- `LiveApiRateLimiting.MinuteLimiter` becomes a chained pair for signed-in users: the user bucket at `limit * multiplier / 100` and an IP ceiling bucket at `limit * rate.ipCeilingMultiplier` (default 5), so one person with many accounts is still capped per address. Anonymous visitors keep one IP bucket.
+- `LiveApiRateLimiting.MinuteLimiter` becomes a chained pair for signed-in users: the user bucket at `limit * multiplier / 100` and an IP ceiling bucket at `limit * rate.ip_ceiling_multiplier` (default 5), so one person with many accounts is still capped per address. Anonymous visitors keep one IP bucket.
 - The limit stays part of the partition key (existing trick), so saving a setting takes effect at once.
 - Applies to the global limiter and the `live-api`, `stored-suggestions`, `refresh-status` and new `preview` policies. The `images` policy stays by IP (images are loaded by anonymous browsers and link bots).
 - `VisitorKey.For` stays for the visitor lane and daily caps; `RateKeys.For` reuses its owner-exempt rule (owner: no limit).
@@ -633,16 +689,16 @@ All implement `IDomainEvent` (`OccurredUtc`). Published through `IDomainEventPub
 
 | Event | Raised by | Handled by |
 |---|---|---|
-| `GovernorLinked(UserId, GovernorId)` | `GovernorLinkStore.LinkAsync` | `MeSnapshotCache`; S6 notifications (welcome), S8 verification prompts |
-| `GovernorUnlinked(UserId, GovernorId)` | `UnlinkAsync`, `ApproveAsync` (loser) | `MeSnapshotCache`, `GovernorVerification` (revoke) |
-| `GovernorVerified(UserId, GovernorId, Method)` | `GrantAsync` | `MeSnapshotCache`; S6 ("verified" notice) |
+| `GovernorLinked(UserId, GovernorId)` | `GovernorLinkStore.LinkAsync` | `MeSnapshotCache`; S6 `NotifyOnGovernorLinked` (welcome) |
+| `GovernorUnlinked(UserId, GovernorId)` | `UnlinkAsync`, `ApproveAsync` (loser) | `MeSnapshotCache`, `GovernorVerification` (revoke); S6 `CancelOnGovernorUnlinked` (drops queued receipts for that governor) |
+| `GovernorVerified(UserId, GovernorId, Method)` | `GrantAsync` | `MeSnapshotCache`; S6 `NotifyOnGovernorVerified` |
 | `GovernorVerificationRevoked(UserId, GovernorId, Reason)` | `RevokeAsync` | `MeSnapshotCache` |
-| `PlayerOptedOut(GovernorId, Source)` | `PlayerRemovals.AcceptAsync` | `MeSnapshotCache`, search suggest cache, S6 (cancel pending pushes about the player) |
-| `PlayerOptOutReverted(GovernorId)` | `UndoAsync` | `MeSnapshotCache` |
+| `PlayerOptedOut(GovernorId, Source)` | `PlayerRemovals.AcceptAsync` | `MeSnapshotCache`, search suggest cache; S4 `IntelOptOutHandler`; S5 `KvkPrepRanksOptOutHandler`; S6 `CancelOnPlayerOptedOut` |
+| `PlayerOptOutReverted(GovernorId)` | `UndoAsync` | `MeSnapshotCache` (S4, S5: nothing; deleted data is not restored) |
 | `EligibilityRuleChanged(ActionKey)` | admin save | rule cache |
 | `UserLocaleChanged(UserId)` | `user_locale` save | `MeSnapshotCache` |
 
-(`RemovalRequested` already exists and is unchanged.)
+(`RemovalRequested` already exists and is unchanged; S6 notifies the owner on it. The canonical list of every Q1 event and its handlers is in `2026-12-06-q1-index.md`.)
 
 ### 6.10 Background jobs
 
@@ -667,25 +723,25 @@ When MightPulse is down: Me still works from stored copies; role may be `Unknown
 
 ## 8. Admin settings
 
-New settings (all in `SiteSettings`, edited in admin; section names are the existing pages unless noted). Nothing is hardcoded: the officer rank, cache times, limits and every rule are here.
+New settings (all registered in S2's settings catalog, `SettingDef` list `MeSettings`, keys follow the catalog rule: lower case, dotted, words joined by `_`; edited on the named admin page and on All settings). Nothing is hardcoded: the officer rank, cache times, limits and every rule are here.
 
 | Key | Admin page | Type | Default | Meaning |
 |---|---|---|---|---|
-| `me.officerMinRank` | Settings → Members | int 1..5 | 4 | Lowest alliance role that counts as officer. |
-| `me.rankMap` | Settings → Members | map int to R1..R5 | empty | Override if the API's raw rank numbers differ. |
-| `me.staleHours` | Settings → Members | int 1..720 | 72 | A player copy older than this marks `DataStale`. |
-| `me.cacheSeconds` | Settings → Members | int 0..600 | 60 | Per-user Me snapshot lifetime. 0 turns it off. |
-| `me.defaultTimeZone` | Settings → Members | IANA id | `UTC` | Time zone for users who have none. |
-| `me.deviceHint.enabled` | Settings → Members | bool | on | Remember a governor ID on the device for prefill. |
+| `me.officer_min_rank` | Settings → Members | int 1..5 | 4 | Lowest alliance role that counts as officer. |
+| `me.rank_map` | Settings → Members | map int to R1..R5 | empty | Override if the API's raw rank numbers differ. |
+| `me.stale_hours` | Settings → Members | int 1..720 | 72 | A player copy older than this marks `DataStale`. |
+| `me.cache_seconds` | Settings → Members | int 0..600 | 60 | Per-user Me snapshot lifetime. 0 turns it off. |
+| `me.default_time_zone` | Settings → Members | IANA id | `UTC` | Time zone for users who have none. |
+| `me.device_hint.enabled` | Settings → Members | bool | on | Remember a governor ID on the device for prefill. |
 | `me.sweep.enabled` | Settings → Members | bool | on | Hourly verification safety sweep. |
-| `preview.perIpPerMinute` | Settings → Limits | int 1..600 | 30 | Preview request limit per address. |
-| `preview.maxVerdicts` | Settings → Members | int 0..5 | 3 | Verdict lines on a preview. |
+| `preview.per_ip_per_minute` | Settings → Limits | int 1..600 | 30 | Preview request limit per address. |
+| `preview.max_verdicts` | Settings → Members | int 0..5 | 3 | Verdict lines on a preview. |
 | `preview.indexable` | Settings → SEO/Members | bool | off | Let search engines index previews. |
-| `rate.ipCeilingMultiplier` | Settings → Limits | int 1..20 | 5 | Address ceiling for signed-in users, times the normal limit. |
-| `privacy.autoAcceptVerified` | Settings → Privacy (Removals page) | bool | on | A verified holder's opt-out is accepted at once. |
-| `privacy.surface.<Surface>` | Removals page | `drop`/`mask` | see 6.6 | What each list does with an opted-out player (only Board and Roster are editable). |
-| `sensitive.shieldMaxAgeMinutes` | Settings → Members | int 1..1440 | 60 | Older copies show shield status as "may have changed". |
-| `sensitive.maxFutureDays` | Settings → Members | int 1..365 | 30 | Shield/burn end times further ahead are ignored as bad data. |
+| `rate.ip_ceiling_multiplier` | Settings → Limits | int 1..20 | 5 | Address ceiling for signed-in users, times the normal limit. |
+| `privacy.auto_accept_verified` | Members → Privacy requests (S8 renames the Removals page) | bool | on | A verified holder's opt-out is accepted at once. |
+| `privacy.surface.<surface>` (e.g. `privacy.surface.board`) | Members → Privacy requests | `drop`/`mask` | see 6.6 | What each list does with an opted-out player (only Board and Roster are editable). |
+| `sensitive.shield_max_age_minutes` | Settings → Members | int 1..1440 | 60 | Older copies show shield status as "may have changed". |
+| `sensitive.max_future_days` | Settings → Members | int 1..365 | 30 | Shield/burn end times further ahead are ignored as bad data. |
 | feature audience per key | Members → Feature access | grammar (6.2) | catalog default | Who may use each feature. New levels: Officers, Verified, Preview, plus "or plan". |
 | plan `rate_multiplier_percent` | Members → Plans | int 50..1000 | 100 (supporter 200) | Multiplies a user's rate limits. |
 | eligibility rule per action | Members → **Eligibility** (new page) | row fields from 5.4 | seed table | Level, scope, role, unknown-data policy, alliance list for each action. |
@@ -715,7 +771,7 @@ Admin Feature access page changes are in section 4.5.
 | Case | Behaviour |
 |---|---|
 | MightPulse down, no stored copy of my player | Me shows the linked ID only, `DataStale=true`, role `Unknown`. Officer features need a known role, so they show `NeedsRole`-style "We cannot read your role right now" (reason `DataUnknownDenied` for rules with `on_unknown=deny`). |
-| Stored copy old | `DataStale` chip "Role as of N days ago". Gates still use the last known role (no sudden lockout); the owner can lower `me.staleHours` impact by setting rules to `deny`. |
+| Stored copy old | `DataStale` chip "Role as of N days ago". Gates still use the last known role (no sudden lockout); the owner can lower `me.stale_hours` impact by setting rules to `deny`. |
 | Governor renamed | Me reads the nickname from the next stored copy. Verification is by ID, so it survives a rename. |
 | Governor transfers kingdoms | `OwnKid` changes with the next copy. If the user had chosen a personal home, `MovedSinceChosen` shows "Your player moved to kingdom {0}. Follow it?" once; the choice is never changed silently. |
 | Player leaves the alliance or is demoted | Role changes at the next copy (at most one day, from the daily snapshot). Officer gates follow. |
@@ -728,7 +784,7 @@ Admin Feature access page changes are in section 4.5.
 | Preview requested for a key that is not `preview` | Wall behaviour as today (sign-in). |
 | Preview for an unknown player | `NotStored` message, no fetch. |
 | Spoofed forwarded headers | Rate keys use the connection address set by the trusted-proxy middleware only (existing). |
-| Many accounts from one address | IP ceiling bucket applies (`rate.ipCeilingMultiplier`). |
+| Many accounts from one address | IP ceiling bucket applies (`rate.ip_ceiling_multiplier`). |
 | Shield timestamp unit wrong | Magnitude rule plus the future cap; garbage is ignored, never shown as active. |
 | Cache after save | Feature audience, eligibility rules and Me snapshots drop on their events; other nodes within 60 s (existing node-cache pattern). |
 | Language change while signed in | Cookie and `user_locale` both set; a new device picks up the saved culture. |
@@ -741,7 +797,7 @@ Admin Feature access page changes are in section 4.5.
 
 - A signed-in user with a linked governor sees prefilled governor ID, nickname and alliance tag on the sign-up and Advisor forms.
 - `IMeAccessor.GetAsync` makes no MightPulse call and at most one DB round per store when the memory snapshot is cold.
-- Role parsing: label "R4" gives R4; label missing and rank 5 gives R5; rank 9 gives Unknown; `me.rankMap` overrides.
+- Role parsing: label "R4" gives R4; label missing and rank 5 gives R5; rank 9 gives Unknown; `me.rank_map` overrides.
 - A verified user sees "Verified"; relinking to another ID drops it to Linked; linking back restores it.
 - The backfill gives every account with an approved claim on its current link a verification row.
 - With `giftcodes.claim-all` at default, a linked-only user is refused with reason `NotVerified` and next step Verify; a verified user passes. Home card and `/giftcodes/me` show the same answer.
@@ -751,7 +807,7 @@ Admin Feature access page changes are in section 4.5.
 - With `RequireSignIn` on and `player.lookup` at `preview`, an anonymous `GET /players/{id}` returns 200 with the preview, `noindex`, correct `og:image`, and zero MightPulse calls; a signed-in user gets the full page; with the key at `signed-in` the anonymous visitor is redirected to sign-in as today.
 - Preview HTML never contains roster rows, coordinates or shield/burn.
 - An opted-out player is absent from search, suggestions, boards (masked per setting), rosters (masked), compare, targets, sign-up lists, share cards, recaps, notifications and the bot (tests per surface that exists; stub tests for surfaces that arrive later are in their own specs).
-- A verified holder's opt-out with `privacy.autoAcceptVerified` on is accepted at once with `source='self'` and stored copies are deleted; an unverified requester stays pending.
+- A verified holder's opt-out with `privacy.auto_accept_verified` on is accepted at once with `source='self'` and stored copies are deleted; an unverified requester stays pending.
 - Shield/burn: a user below the key's audience gets a profile HTML without shield text and without the timestamps in any serialized state; share cards and feeds never carry them.
 - Two signed-in users behind one IP each get their own bucket; an anonymous visitor shares the IP bucket; a supporter's limit is doubled; the IP ceiling still caps many accounts from one address.
 - Arabic strings exist for every new key; the ladder and preview render RTL without clipped text.
@@ -770,17 +826,17 @@ Admin Feature access page changes are in section 4.5.
 
 | # | PR | Size | Depends on | Notes |
 |---|---|---|---|---|
-| 1 | Verification store: `governor_verifications` + backfill, `IGovernorVerification`, claim and unlink hooks, events | M | none | Migration chain starts here. |
-| 2 | Me context: `IMeAccessor`, `MeContext`, `user_locale`, locale endpoint, device hint script, ladder partial, Account banner | L | 1 | Migration stacks on 1. Replaces direct `links.GetAsync` reads in Home and Gift codes `/me`. |
+| 1 | Verification store: `governor_verifications` + backfill, `IGovernorVerification`, claim and unlink hooks, events | M | none | Migration 0052. |
+| 2 | Me context: `IMeAccessor`, `MeContext`, `user_locale`, locale endpoint, device hint script, ladder partial, Account banner | L | 1 | Migration 0054. Replaces direct `links.GetAsync` reads in Home and Gift codes `/me`. |
 | 3 | Audience grammar + gates: parser, evaluator, new `FeatureGate` cases, `_FeatureGate` text, catalog metadata and the new keys, admin Feature access changes | L | 2 | Widens `feature_access.audience`. Existing pages behave the same. |
 | 4 | Eligibility rule: `IEligibility`, `eligibility_rules` + seed from old settings, admin Eligibility page, switch of `GiftCodePlayers.MayRegister`, `HomeClaimService`, `GiftCodesController.Me`, `SignupService.MayTakePartAsync` | L | 2 | Sibling S7 builds its UI on this; PR 4 must land before S7's gift-code and sign-up PRs. |
 | 5 | Remove the four old gate settings after one release (`GiftRedeemWhoMayRegister`, `GiftRedeemAllianceTags`, `EventSignupWhoMay`, `EventAllianceTags`) | S | 4 | Follow-up cleanup. |
-| 6 | Per-user rate keys + plan multiplier + `preview` policy | M | 3 | Migration adds `plans.rate_multiplier_percent`. |
-| 7 | Opt-out facade: `IPlayerPrivacy`, `[ListsPlayers]`, move the 14 call sites, coverage tests, `source` column, self-service accept, events | M | 1 | Behaviour-preserving. |
+| 6 | Per-user rate keys + plan multiplier + `preview` policy | M | 3 | Migration 0066 adds `plans.rate_multiplier_percent`. |
+| 7 | Opt-out facade: `IPlayerPrivacy`, `[ListsPlayers]`, move the 14 call sites, coverage tests, `source` columns, receipt token (`IOptOutService`, `RemovalReceipt`), self-service accept, events | M | 1 | Migration 0055. Behaviour-preserving. S8-e builds on it. |
 | 8 | Preview: `[Previewable]`, wall rule, `PreviewContent`, `_PreviewPanel`, stored-only middleware, unfurl tags; wired onto player, alliance, kingdom and KvK matchup pages with a minimal model (sibling specs enrich) | M | 3, 6, 7 | Needs S2 `IInsightEngine` for verdict lines; ships first with none if S2 is late. |
 | 9 | Sensitive data: `ISensitiveData`, move `player.location` stripping, shield/burn state and keys, bulk admin action, tests | S | 3 | S4 and S5 consume it. |
 
-Order of merge: 1, 2, 3, then 4, 6, 7 in parallel, then 8, 9, then 5. The owner merges (merge deploys).
+Order of merge: 1, 2, 3, then 4, 6, 7 in parallel, then 8, 9, then 5. In the global order (`2026-12-06-q1-index.md`) these are S1-1 to S1-9; PR 3 is 0061 and PR 4 is 0062. The owner merges (merge deploys).
 
 ---
 
@@ -796,8 +852,10 @@ None. Every design call above (officer rank 4, default limits, preview contents,
 | `IEligibility`, `EligibilityActions`, `EligibilityDecision` | S1 | S7 (codes, sign-ups), S8 (verification prompts) |
 | `IAccessService.GateAsync`, new `FeatureGate` cases, `[RequireFeature]`, `[Previewable]`, `PreviewContent` | S1 | all page specs |
 | `ISensitiveData`, `SensitiveGrants`, `ShieldState` | S1 | S4, S5 |
-| `IPlayerPrivacy`, `[ListsPlayers]`, `PrivacySurface` | S1 | S3 (search), S4, S5, S6, S8 |
-| `IGovernorVerification.GrantAsync/RevokeAsync/IsVerifiedAsync` | S1 | S8 (M1 rename-code check calls `GrantAsync(method: "rename-code")`) |
+| `IPlayerPrivacy`, `[ListsPlayers]`, `PrivacySurface` | S1 | S2 (insight loader), S3 (search), S4, S5, S6, S7, S8 |
+| `IGovernorVerification` (`GrantAsync(userId, governorId, method, sourceClaimId?)` idempotent upsert, `RevokeAsync`, `IsVerifiedAsync`, `GetAsync`; section 6.1a) | S1 | S8 (M1 rename-code and screenshot grants, Users buttons) |
+| `IOptOutService.RequestAsync` returning `RemovalReceipt(RequestId, Token)`, `UndoAsync` (section 6.6) | S1 | S8 (M2 receipts, `/account/privacy`) |
+| Feature-key table (section 6.3), `events.signups` previewable | S1 | all; S7 sign-up preview |
 | `RateKeys.For` | S1 | S6 (push endpoints), any new limiter policy |
 | Expected from S2 | `IInsightEngine` (verdict lines for previews), quota planner line "Me freshness" | S1 |
 | Expected from S3 | Shell model carries `MeChip`; PR template line for `[ListsPlayers]` | S1 |

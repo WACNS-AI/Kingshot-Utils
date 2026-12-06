@@ -111,23 +111,26 @@ Each row is a menu item: key, label (English), path, gate key (feature key whose
 | **Intel** (`intel`, `/intel`) | `intel.search` | Search | `/intel` | `player.lookup` or `alliance.lookup` (hidden only if both hidden) | S3 |
 | | `intel.kingdoms` | Kingdoms | `/kingdoms` | none | existing |
 | | `intel.compare` | Compare | `/intel/compare` | `player.compare` or `alliance.compare` | S3 shell page, S4 fills it |
-| | `intel.targets` | My targets | `/intel/targets` (until S4 ships: `/watchlist`) | `history.watchlist` | S4 |
+| | `intel.targets` | My targets | `/intel/targets` (until S4-h ships: `/watchlist`) | `intel.targets` (until S4-h: `history.watchlist`) | S4 |
 | **KvK** (`kvk`, `/kvk`) | `kvk.matchup` | Matchup | `/kvk` | none | existing, S5 reworks |
 | | `kvk.pairings` | Pairings | `/kvk/matchups` | `kvk.matchups` | existing |
-| | `kvk.opponent`, `kvk.prep`, `kvk.history` | Opponent, Prep planner, Season history | `/kvk/{kid}/opponent`, `/kvk/{kid}/prep`, `/kvk/history` | keys defined by S5 | S5 adds the rows |
+| | `kvk.opponent` | Opponent | `/kvk/{kid}/opponent` (`kid` = `MeContext.Kingdom.Kid`, else the site home kingdom) | `kvk.dossier` | S5-c adds the row |
+| | `kvk.prep` | Prep | `/kvk/{kid}/prep` (same `kid` rule) | `kvk.prep-board` | S5-c adds the row, hidden until S5-f |
+| | `kvk.history` | Season history | `/kvk/history` | not in Q1 (B5 is Q2; no row is added in Q1) | Q2 |
 | **Alliance** (`alliance`, `/alliance`) | `alliance.mine` | My alliance | `/alliance` (resolves, see 4.2) | none | S3 |
 | | `alliance.signups` | Sign-ups | `/sign-ups` | `events.signups` | existing |
 | | `alliance.bear` | Bear Hunt | `/bear-hunt` | `bearhunt.view` | existing |
-| **Tools** (`tools`, first visible item) | `tools.schedule` | Schedule | `/schedule` (until S7 ships: `/events`) | `events.calendar` | S7 |
+| | `alliance.officers` | Officer views | `/alliance/officers` | `alliance.officer-views` (hidden for everyone else) | S7-g adds the row |
+| **Tools** (`tools`, first visible item) | `tools.schedule` | Schedule | `/schedule` (until S7-a ships: `/events`) | `schedule.view` (until S7-a: `events.calendar`) | S7 |
 | | `tools.codes` | Gift codes | `/gift-codes` | `giftcodes.list` | existing, S7 reworks |
-| | `tools.advisor` | Advisor | `/advisor` | feature key from S1 | existing |
-| | `tools.calculators` | Calculators | `/tools/calculators` | key from batch H | later; the row is added when the page exists |
+| | `tools.advisor` | Advisor | `/advisor` | `advisor.use` (S1) | existing |
+| | `tools.calculators` | Calculators | `/tools/calculators` | `calculators.use` (S1) | later; the row is added when the page exists |
 
 **Not in the tabs:**
 
 | Where | Items |
 |---|---|
-| Avatar menu (signed in) | Account, Notifications (S6), What's new, Appearance (opens the theme control on `/account`), Privacy, Admin (owner only), Sign out |
+| Avatar menu (signed in) | Account, My sign-ups (S7-f, `/sign-ups/mine`), Notifications (S6-2), What's new, Appearance (opens the theme control on `/account`), Privacy, Admin (owner only), Sign out |
 | Footer (everyone) | Privacy, What's new, plus links sibling specs add (Help localize) |
 | Removed from the menu | Players, Alliances (their search is Intel), Events, Scout, More, Quiet members, Watchlist (becomes My targets), Plans |
 
@@ -270,7 +273,7 @@ With **filters and no text** the search is allowed ("TC 25+ in K240, power over 
 
 ### 5.5 Live ID lookup
 
-Shown only when all hold: the text is a valid governor ID; no stored row matches it; the player is not on the removal list (`PlayerRemovals.IsRemovedAsync`); gate `player.lookup` is Allowed; feature `search.live-lookup` is Allowed for the visitor; the setting `search.live_lookup_enabled` is on. The row links to the existing profile `/players/{id}`, which already does the live fetch through `PlayerService` with `LiveApiRateLimiting.PolicyName` and the interactive daily reserve. If the player is on the removal list the row reads "This player asked to be removed." and links nowhere.
+Shown only when all hold: the text is a valid governor ID; no stored row matches it; the player is not opted out (`IPlayerPrivacy.IsOptedOutAsync`, S1); gate `player.lookup` is Allowed; feature `search.live-lookup` is Allowed for the visitor; the setting `search.live_lookup_enabled` is on. The row links to the existing profile `/players/{id}`, which already does the live fetch through `PlayerService` with `LiveApiRateLimiting.PolicyName` and the interactive daily reserve. If the player is on the removal list the row reads "This player asked to be removed." and links nowhere.
 
 ### 5.6 States
 
@@ -336,9 +339,9 @@ The debounce is `search.debounce_ms` (default 150), passed to the script as `dat
 
 ## 6. Data model
 
-Migrations take the next free numbers at build time (last on this branch is `0051`); S1, S2 and others add migrations too, so names, not numbers, are the contract.
+Migration numbers are the global Q1 numbers from `2026-12-06-q1-index.md` (head before Q1 is `0051`): `0071_search_filters.sql` and `0072_user_recent_search.sql` (S3-c), `0067_changelog.sql` (S3-d, both tables of 6.3).
 
-### 6.1 `search_filters` (changes to existing search tables)
+### 6.1 `0071_search_filters.sql` (changes to existing search tables)
 
 ```sql
 ALTER TABLE search_players
@@ -354,7 +357,7 @@ ALTER TABLE kingdom_snapshots
 
 `SearchIndex.AddPlayer` reads the player's town-center level (`PlayerDto.TownCenterLevel`) into `PlayerRow.Tc`. The upsert uses `tc_level = COALESCE(new.tc_level, search_players.tc_level)`, so board and roster rows (which carry no TC) never clear a known value. Existing rows fill as stored copies are re-indexed; after deploy the owner presses **Rebuild search** once (existing admin button, `SearchRebuildJob`) to backfill from stored copies. No API call is made. Until a row has a value, TC-filtered searches skip it and say so (section 5.6).
 
-### 6.2 `user_recent_search`
+### 6.2 `0072_user_recent_search.sql`
 
 ```sql
 CREATE TABLE user_recent_search (
@@ -371,7 +374,7 @@ CREATE TABLE user_recent_search (
 
 Written by `POST /intel/recent` (antiforgery, rate limited, body: kind, ref_key) when the visitor opens a result; the server re-reads the label from the index (never trusts the client's text). Trimmed to `search.recents_max` rows per user on write. Deleted with the account (cascade) and by "Clear all". Retention: rows older than `search.recents_retention_days` (default 90) are deleted by the existing daily maintenance job. Signed-out visitors keep the same list in `localStorage` key `kc.recents.v1` (same cap, never sent to the server). At display time every player recent is re-checked against the removal list (opt-out, M3): a removed player's recent is dropped from the list and deleted.
 
-### 6.3 `changelog_entries` and `user_nav_seen`
+### 6.3 `0067_changelog.sql`: `changelog_entries` and `user_nav_seen`
 
 ```sql
 CREATE TABLE changelog_entries (
@@ -466,7 +469,7 @@ Reverse chronological list, grouped by month ("December 2026"). Entry: kind badg
 
 ## 8. Admin settings
 
-All stored in `SiteSettings` (admin **Settings**, new section "Navigation, search and changelog") unless noted. Existing keys keep their place.
+New keys are registered in S2's settings catalog (`SettingDef` list `NavSearchSettings`, catalog naming: lower case, dotted, `_` between words) and shown on admin **Settings**, new section "Navigation, search and changelog", and on All settings. Rows marked "existing" are today's `SiteSettings` properties; they keep their place and name in code (the dotted name is only their label here).
 
 | Key | Admin page | Type | Default | Meaning |
 |---|---|---|---|---|
@@ -507,9 +510,10 @@ The per-IP limiter (`SuggestionPermitsPerMinute`, existing) keeps limiting `/int
 |---|---|
 | New feature keys | `intel.search`, `search.live-lookup`, `changelog.view` (added to `FeatureCatalog` with `Feature.<key>.Name/.Description` resource keys). Menu items use the item's `GateKey`. |
 | Audiences | `everyone`, `signed-in`, `owner`, `off`, `plan:<key>` (so the live row can sit behind a supporter tier later), and S1's `preview` for the changelog |
-| Opt-out (M3) | Every player list (results, suggestions, recents, pinned) goes through `VisiblePlayer` or `PlayerRemovals`. A removed player's recent is deleted when seen. A live lookup of a removed ID is refused. |
+| Opt-out (M3) | Every player list (results, suggestions, recents, pinned) goes through S1's `IPlayerPrivacy`: `UnifiedSearch` carries `[ListsPlayers(PrivacySurface.Search)]` (and `Suggest` for the spotlight) and keeps the `VisiblePlayer` SQL guard; `RecentSearches` uses surface `Search`. A removed player's recent is deleted when seen. A live lookup of a removed ID is refused. |
 | Sensitive data | Results show no shield, burn or location data. |
-| Personal data stored | `user_recent_search` (what the user opened), `user_nav_seen` (which pages they saw), cookie `kc_seen`. All deleted with the account; all listed on the privacy page (S8). Recents are never read by anyone else and never used for analytics. |
+| Personal data stored | `user_recent_search` (what the user opened), `user_nav_seen` (which pages they saw), cookie `kc_seen`, browser key `kc.recents.v1`. All deleted with the account. Recents are never read by anyone else and never used for analytics. |
+| Privacy catalog (S8 M2) | S3-c adds `StoreDescriptor`s `user_recent_search` (Table, group activity, retention `setting:search.recents_retention_days`, user-clearable, `IPrivacyStore` `RecentSearchesPrivacyStore`) and `kc.recents.v1` (BrowserKey, browser, cleared by "Clear all"); S3-d adds `user_nav_seen` (Table, activity, retention account, user-clearable, `IPrivacyStore` `NavSeenPrivacyStore`), `kc_seen` (Cookie, browser, one year) and `changelog_entries` ("not personal"). `search_players.tc_level` is a column of an existing "players" store. S3-d also registers an `ILocalizedTextSource` `changelog` (title and body per enabled language of every published entry) for S8's Languages page. |
 | Abuse | `/intel/recent` is POST with antiforgery, rate limited, accepts only `kind` and `ref_key` and re-reads the label. `link_href` is validated server side. Changelog text is HTML-encoded on output. Redirect targets are built from constants. |
 
 ---
@@ -585,7 +589,7 @@ New tests in this spec avoid the known causes: no real-time sleeps (use the fake
 
 **No new endpoints and no new scheduled calls.** Suggestions, results, filters, kingdom previews, recents and the changelog read only stored data (`search_*`, `kingdom_snapshots`, `kvk_matchups`).
 
-The one place a call can happen is the live ID row, which opens `/players/{id}`. That is the existing `GET /player/{id}` path through `PlayerService` (an interactive visitor lane call, also taken by the player page today), limited by `LiveApiRateLimiting.PolicyName`, `InteractiveDailyReserve` and the cache (a stored copy is served without a call). It is registered with the quota planner (S2, J5) as feature `search.live-lookup`:
+The one place a call can happen is the live ID row, which opens `/players/{id}`. That is the existing `GET /players/{id}` path through `PlayerService` (an interactive visitor lane call, also taken by the player page today), limited by `LiveApiRateLimiting.PolicyName`, `InteractiveDailyReserve` and the cache (a stored copy is served without a call). It is registered with the quota planner (S2, J5) as feature `search.live-lookup`:
 
 | Item | Value |
 |---|---|
@@ -653,11 +657,11 @@ Migrations chain only inside search and changelog, so those stack; navigation do
 |---|---|---|---|---|
 | 1 | **S3-a: new navigation shell** | M | S1 `MeContext` merged (for `/alliance`) | `SiteNavigation` rewrite, layout, sub-nav strip, icons, avatar menu and footer, `/alliance` action, `/intel/compare` shell page (existing compare forms), `PlansController` switch, menu settings, resx EN and AR. The menu item for Search points at `/intel`, which in this PR is a thin page hosting the old search form (so nothing breaks) |
 | 2 | **S3-b: legacy redirects** | S | S3-a | `LegacyRedirects`, middleware, request-log route tag, active rows for scout, players, alliances, search, kvk/go, kingdoms/go; pending rows for events, watchlist, history/quiet; delete `Features/Scout/**` and the dead actions after search lands |
-| 3 | **S3-c: unified search** | L | S3-a, S3-b; S2 quota planner entry (can follow) | migration (`search_filters`), `UnifiedSearch`, `/intel`, `/intel/suggest`, `/intel/recent`, recents table, spotlight JS and CSS changes, kingdom picker, live row, Home's single field, delete the 8 old paths and their tests; one-time "Rebuild search" noted in the PR |
-| 4 | **S3-d: changelog and dots** | M | S3-a | migration (`changelog_entries`, `user_nav_seen`), `ChangelogService`, `/changelog`, admin page, publish job, `NavDots`, cookie, seeded entry |
-| 5 | **S3-e: CI tests back on** | S | S3-c merged (so the stale tests are gone); runs last | `force_tests` input in `image.yml`, test fixes list, three green forced runs, then the variable flip (done by the owner or on the owner's word) |
+| 3 | **S3-c: unified search** | L | S3-a, S3-b; S2 quota planner entry (can follow) | migrations 0071 (`search_filters`) and 0072 (`user_recent_search`), `UnifiedSearch`, `/intel`, `/intel/suggest`, `/intel/recent`, recents table, spotlight JS and CSS changes, kingdom picker, live row, Home's single field, delete the 8 old paths and their tests; one-time "Rebuild search" noted in the PR |
+| 4 | **S3-d: changelog and dots** | M | S3-a | migration 0067 (`changelog_entries`, `user_nav_seen`), `ChangelogService`, `/changelog`, admin page, publish job, `NavDots`, cookie, seeded entry |
+| 5 | **S3-e: CI tests back on** | S | S3-c merged (so the stale tests are gone); runs last | `force_tests` input in `image.yml`, test fixes list, the PR-template checklist line "Lists players? The class carries `[ListsPlayers]` and takes `IPlayerPrivacy` (S1)", three green forced runs, then the variable flip (done by the owner or on the owner's word) |
 
-Sibling PRs move pending redirect rows to Active: S7 (events), S4 (watchlist, quiet), and add menu rows: S5 (KvK items), S6 (Notifications link in the avatar menu).
+Sibling PRs move pending redirect rows to Active: S7-a (events), S4-h (watchlist), S4-e (quiet), and add menu rows: S5-c (`kvk.opponent`, `kvk.prep`), S7-g (`alliance.officers`), S7-f (My sign-ups in the avatar menu), S6-2 (Notifications link in the avatar menu). Global IDs, order and migration numbers: `2026-12-06-q1-index.md`.
 
 Merge order: S3-a, S3-b, S3-c and S3-d (d can go in parallel with c), then S3-e. The owner merges; merging deploys.
 
@@ -670,9 +674,9 @@ Merge order: S3-a, S3-b, S3-c and S3-d (d can go in parallel with c), then S3-e.
 | S1 | `MeContext` (home kingdom, home alliance tag), audience value `preview`, feature keys for Advisor and calculators, per-user rate keys | `/alliance` resolution, quick chips, changelog audience, limiter |
 | S2 | quota planner registration call for `search.live-lookup`; settings sweep conventions (key naming and the admin settings section) | section 12 and 8 |
 | S4 | `IMyTargets` (top 5 for the Intel page), the route `/intel/targets`, alliance page `?tab=quiet`, row-action partial content, name-picker content for `/intel/compare` | menu, redirects, Intel page |
-| S5 | `IKvkOpponent` (opponent kingdom and top alliance for a kingdom), menu rows for dossier, prep and history | Intel quick chips, KvK tab |
-| S6 | Notifications page route and link in the avatar menu; optional handler for `ChangelogEntryPublished` | menu |
-| S7 | `/schedule` route with a `kingdom` query value | redirects, Tools tab |
+| S5 | `IKvkOpponent` (opponent kingdom and top alliance for a kingdom), menu rows `kvk.opponent` and `kvk.prep` (no `kvk.history` in Q1) | Intel quick chips, KvK tab |
+| S6 | Notifications page route and link in the avatar menu, `IInboxCounter` for the unread count; handler `NotifyOnChangelogPublished` (type `site.changelog`, push off by default) | menu |
+| S7 | `/schedule` route with a `kingdom` query value, `/alliance/officers` row, `/sign-ups/mine` link, `DayStrip` on the shell model | redirects, Tools and Alliance tabs |
 | S8 | places the admin Changelog page in the restructured admin; lists `kc_seen`, recents and nav-seen on the privacy page | admin, privacy |
 
 ## 16. Owner check

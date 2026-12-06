@@ -4,7 +4,7 @@
 - **Roadmap IDs:** G1 (PWA), G2 (web push), G3 (Discord webhooks, bot-ready), G7 (copy for chat), C2 (remind me, `.ics`, calendar feed), F4 delivery side (new-code alerts, "auto-claimed for you" receipts). Prepares G4/G5 (Q3 bots) and G6 (Q2 email) by making them extra channels.
 - **Overhaul plan sections:** §3 F2 (notifications layer), §4.9 (remind me, add to calendar), §4.10 (lineup notice), §4.12 (code notices), §5 (admin "Notifications"), §9 decisions on bots and webhooks.
 - **Depends on:** `2026-12-06-q1-s1-me-and-access-design.md` (`IMeAccessor`/`MeContext`, `IPlayerPrivacy`, feature keys, `RateKeys`), `2026-12-06-q1-s2-schedule-insights-quota-settings-design.md` (`IScheduleService`, `ScheduleItem`, `ISettings` catalog, schedule events), `2026-12-06-q1-s3-navigation-search-changelog-design.md` (Notifications link in the avatar menu, `ChangelogEntryPublished`).
-- **Used by:** S4 (raises `TargetMoved`), S5 (`KvkRanksCaptured`), S7 (reminder button, sign-up and gift-code events, copy-for-chat button), S8 (admin "Needs you" reads broken channels).
+- **Used by:** S4 (raises `TargetAlertRaised`, registers chat sources), S5 (`KvkRanksCaptured`), S7 (reminder button via `IReminderService`, `.ics` link, copy-for-chat button, raises `SignupPromoted`, `SignupWaitlisted`, `GiftCodeAutoClaimed`), S8 (admin "Needs you" reads broken channels through `INotifyHealth`).
 
 ---
 
@@ -91,29 +91,41 @@ This is the complete list of event types in code today, plus the new ones this s
 
 | Event (owner) | Exists | Handler (new, in `Features/Notifications/Handlers/`) | Type key | Recipients | Message (English default) |
 |---|---|---|---|---|---|
-| `GiftCodePublished` (GiftCodes) | yes | `NotifyOnGiftCodePublished` (the existing `QueueOnGiftCodePublished` stays) | `gift.code.new` | Every user who has the type on for a channel, except users with active auto-redeem when `notify.giftcode.suppressWhenAutoClaim` is on. Alliance targets with the type on. | Title "New gift code". Body "{code} · expires {when}" (or "no expiry listed"). Link `/gift-codes`. Several codes within the batch window become "3 new gift codes: A, B, C". |
+| `GiftCodePublished` (GiftCodes) | yes | `NotifyOnGiftCodePublished` (the existing `QueueOnGiftCodePublished` stays) | `gift.code.new` | Every user who has the type on for a channel, except users with active auto-redeem when `notify.giftcode.suppress_when_auto_claim` is on. Alliance targets with the type on. | Title "New gift code". Body "{code} · expires {when}" (or "no expiry listed"). Link `/gift-codes`. Several codes within the batch window become "3 new gift codes: A, B, C". |
 | `GiftCodeExpiringSoon` (new, raised by `GiftCodeExpiryReminderJob`) | no | `NotifyOnGiftCodeExpiring` | `gift.code.expiring` | Users with the type on who have not claimed it (no `success` or `already` redemption for their governor). | "Code {code} expires in {n} h." |
-| `GiftCodeRedeemed(CodeId, Code, GovernorId, Status, OccurredUtc)` (new, raised by `GiftRedeemService.SetRowAsync` when a row leaves `queued`) | no | `NotifyOnGiftCodeRedeemed` | `gift.autoclaimed` | The account that holds the governor (`GovernorLinkStore.HolderOfAsync`). None if nobody holds it. | `success`: "Claimed {code} for you." `already` (only if `notify.receipts.includeAlready`): "{code} was already claimed." `invalid_id`: "We could not claim {code}: check your governor ID." `rejected`/`failed`/`manual`: "Could not claim {code} automatically: {reason}. Open the page to try." Batched: "Auto-claimed 3 codes for you: A, B, C". |
-| `EventScheduled` (Events) | yes, add `FromRule` flag | `NotifyOnEventScheduled` | `event.new` | Per scope setting (section 4.2). Skipped when `FromRule` and `notify.eventNew.includeRuleCreated` is off (default off). | "New event: {name}, {when}. Sign up." |
+| `GiftCodeAutoClaimed(GovernorId, CodeId, Code, Outcome, OccurredUtc)` (S7, raised by the redeemer once per code and governor when a **queue** redemption reaches a final status: `success`, `already`, `rejected`, `invalid_id`, `manual`) | no (S7-i) | `NotifyOnGiftCodeAutoClaimed` | `gift.autoclaimed` | The account that holds the governor (`GovernorLinkStore.HolderOfAsync`). None if nobody holds it. **Coalesced per user**: one message per code, one delivery per user, merged across codes by the type's batch window (`notify.type.gift.autoclaimed.batch_seconds`, 300), because one new code can finish thousands of rows in a few minutes. | `success`: "Claimed {code} for you." `already` (only if `notify.receipts.include_already`): "{code} was already claimed." `invalid_id`: "We could not claim {code}: check your governor ID." `rejected`/`manual`: "Could not claim {code} automatically: {reason}. Open the page to try." Batched: "Auto-claimed 3 codes for you: A, B, C". |
+| `EventScheduled` (Events) | yes, add `FromRule` flag | `NotifyOnEventScheduled` | `event.new` | Per scope setting (section 4.2). Skipped when `FromRule` and `notify.event_new.include_rule_created` is off (default off). | "New event: {name}, {when}. Sign up." |
 | `EventStartingSoon` (Events, `EventScheduleJob`) | yes | `NotifyOnEventStartingSoon` | `schedule.starting` | Members signed up for the event, plus users whose scope setting includes it, plus alliance targets. | "{name} starts in {n} min." Link to sign-up page. |
 | `ScheduleItemStartingSoon` (S2, `ScheduleReminderJob`) | S2 | `NotifyOnScheduleItemStartingSoon` | `schedule.starting` | Scope by `ScheduleItem.Kid` and `Aid`; see 6.4. | Same text, title from the item. |
 | `EventRescheduled` (S2) | S2 | `NotifyOnEventRescheduled` | `schedule.rescheduled` | Members signed up for the event, and holders of explicit reminders for it (their reminder is moved). | "{name} moved to {new time}." |
 | `LineupPublished` (Events) | yes | `NotifyOnLineupPublished` | `lineup.published` | Each placed member with a linked account: their own slot. Signed-up members who are not placed: "not placed". Alliance targets: link only, no names. | "Lineup posted for {name}. You're in Team {team}, row {row}." (captain: "You're captain of Team {team}."). Not placed: "Lineup posted for {name}. You are not in it this time." |
-| `BearHuntResultsSaved` (BearHunt) | yes | `NotifyOnBearHuntResults` | `bear.results` | Users whose governor has an entry in the hunt (expected or joined): "Results are in. Your rank: {n}" (rank only if present). Alliance targets: "Bear Hunt results: {joined} joined, total damage {n}". | Deduped per hunt for `notify.dedupe.bearResultsMinutes` (default 120) because every edit raises the event. |
+| `BearHuntResultsSaved` (BearHunt) | yes | `NotifyOnBearHuntResults` | `bear.results` | Users whose governor has an entry in the hunt (expected or joined): "Results are in. Your rank: {n}" (rank only if present). Alliance targets: "Bear Hunt results: {joined} joined, total damage {n}". | Deduped per hunt for `notify.dedupe.bear_results_minutes` (default 120) because every edit raises the event. |
 | `KvkDayEnded` (S2) | S2 | `NotifyOnKvkDayEnded` | `kvk.day.ended` | Users whose `MeContext.Kingdom.Kid` equals the event kingdom; targets with that kingdom. | "KvK day {day} ended: {won/lost}, {home} to {opponent}." |
 | `KvkRanksCaptured` (S5) | S5 | `NotifyOnKvkRanksCaptured` (only when `Final`) | `kvk.ranks.final` | Same as above. Off by default for push; on for in-app. | "Final standings for day {day} are in." |
-| `TargetMoved(UserId, TargetKind, Name, Metric, PercentChange, OccurredUtc)` (new, raised by S4 My targets) | no (S4) | `NotifyOnTargetMoved` | `target.moved` | The one user. Skipped when the target player is opted out (`IPlayerPrivacy`). | "{name}: {metric} {+/-}{x}% since yesterday." Batched into "3 of your targets moved". |
+| `TargetAlertRaised(UserId, TargetId, EventId, AlertKind, EntityKind, Key)` (S4, raised by `TargetAlertMatcher`; ids and keys only, no text) | no (S4-h) | `NotifyOnTargetAlertRaised` | `target.alert` | The one user. The handler reads the change with S4's `IChangeFeed.ByIdAsync(EventId)` (one row); null (deleted or opted out) means no message. Push is skipped past S4's `targets.alerts_per_user_per_day`. | The change sentence from S4 §4.3 with the target's name, e.g. "{name}: power fell 12% (-190M)". Batched into "3 of your targets changed". |
 | `ClaimDecided(ClaimId, UserId, GovernorId, Approved, OccurredUtc)` (new, raised in `GovernorClaims.ApproveAsync` and `RejectAsync`) | no | `NotifyOnClaimDecided` | `claim.decided` | The claimant. | "Your claim was approved." / "Your claim was not approved: {note}." The note is the owner's own text; shown only in the inbox, never in push (push says "Your claim has an answer"). |
 | `GovernorVerified` (S1) | S1 | `NotifyOnGovernorVerified` | `account.verified` | The user. In-app only by default. | "Your player is verified." |
 | `GovernorLinked` (S1) | S1 | `NotifyOnGovernorLinked` | `account.welcome` | The user, once (dedupe `welcome:{userId}`), only if they have no push device. In-app. | "You can now get alerts. Turn them on." |
-| `SignupPromoted(EventId, UserId or GovernorId)` (new, raised by S7 waitlist) | no (S7) | `NotifyOnSignupPromoted` | `signup.promoted` | The promoted member. | "A place opened. You are in {event}." |
+| `SignupPromoted(EventId, Code, TypeSlug, GovernorId, UserId?, StartsUtc, OccurredUtc)` (S7, raised by `SignupService.PromoteAsync` after commit) | no (S7-e) | `NotifyOnSignupPromoted` | `signup.promoted` | `UserId` when the row is bound to an account, else the account linked to `GovernorId`; none means no message (the page shows it). | "A place opened. You are in {event}." |
+| `SignupWaitlisted(EventId, Code, GovernorId, UserId?, Position, OccurredUtc)` (S7, raised by `SignupService.SubmitAsync`) | no (S7-e) | `NotifyOnSignupWaitlisted` | `signup.waitlisted` | Same resolution as above. Type off by default (`notify.type.signup.waitlisted.enabled` = off). | "You are #{position} on the waitlist for {event}." |
 | `ChangelogEntryPublished` (S3) | S3 | `NotifyOnChangelogPublished` | `site.changelog` | Everyone with the type on. Off for push by default. | "What's new: {title}." |
 | `RemovalRequested` (SitePages) | yes | `NotifyOnRemovalRequested` | `admin.removal` | Users with role `owner` (`Roles.Owner`) who turned it on. Push and in-app only. Never to alliance targets. | "A player asked to be removed. Open the queue." (no governor ID in the message) |
 | `PlayerOptedOut` (S1) | S1 | `CancelOnPlayerOptedOut` | none | No message. Deletes queued deliveries whose `subject_governor_id` matches. | |
-| `SiteSettingsChanged` (Settings) | yes | none | none | Internal cache event; it does not notify anyone. Listed so the catalog is complete. | |
-| `UnmappedApiEventSeen` (S2) | S2 | none (S8 owns the queue) | none | | |
+| `GovernorUnlinked` (S1) | S1 | `CancelOnGovernorUnlinked` | none | No message. Deletes queued `gift.autoclaimed` deliveries for that user about that governor. | |
 
-Rule: a new event type needs a catalog row in the same PR. An architecture test (section 11) fails when a class implementing `IDomainEvent` is in neither the table of handled events (`NotificationCatalog.HandledEvents`) nor the explicit ignore list (`SiteSettingsChanged`, `UnmappedApiEventSeen`, `PlayerOptedOut` handled separately).
+Events with no notification. They are handled inside their own spec and form the architecture test's ignore list (`NotificationCatalog.IgnoredEvents`); each entry names its real handler:
+
+| Event (owner) | Handled by |
+|---|---|
+| `SiteSettingsChanged` (existing) | `SettingsSnapshot` and the S1, S3 caches |
+| `SettingChanged`, `GameTableChanged` (S2) | settings and game-data caches (S2), S5 verdict cache |
+| `UnmappedApiEventSeen` (S2) | S8 "Needs you" (through `IScheduleMappingQueue`) |
+| `GovernorVerificationRevoked`, `PlayerOptOutReverted`, `EligibilityRuleChanged`, `UserLocaleChanged` (S1) | S1 caches (`MeSnapshotCache`, rule cache) |
+| `ChangeEventRecorded`, `TargetAdded`, `TargetRemoved` (S4) | S4 `TargetAlertMatcher` and tracked-set caches (alerts go out through `TargetAlertRaised`) |
+| `NotificationDeliveryFailed` (this spec) | S8 `NeedsYouCache` |
+| `VerificationNeedsReview`, `VerificationAttemptPassed`, `VerificationAttemptFailed`, `ClaimFiled` (S8) | S8 `NeedsYouCache` (the user notice comes from S1's `GovernorVerified`) |
+
+Rule: a new event type needs a row in one of the two tables above in the same PR. An architecture test (section 11) fails when a class implementing `IDomainEvent` is in neither `NotificationCatalog.HandledEvents` nor `NotificationCatalog.IgnoredEvents`. The canonical cross-spec list (event, raiser, handlers) is in `2026-12-06-q1-index.md`; a row whose raiser has not merged yet is registered by the raiser's PR.
 
 ### 4.2 Page: Notifications (`/notifications`)
 
@@ -123,7 +135,7 @@ Routes (controller `NotificationsController`, folder `Features/Notifications/`):
 
 | Route | Purpose |
 |---|---|
-| `GET /notifications` | Inbox (default tab). Keyset-paged, 20 per page (`notify.inbox.pageSize`). |
+| `GET /notifications` | Inbox (default tab). Keyset-paged, 20 per page (`notify.inbox.page_size`). |
 | `POST /notifications/read` | Mark one or all read. |
 | `GET /notifications/settings` | Settings tab. |
 | `POST /notifications/settings` | Save toggles, quiet hours, scope, lock-screen privacy. |
@@ -133,7 +145,7 @@ Routes (controller `NotificationsController`, folder `Features/Notifications/`):
 | `POST /notifications/alliance/targets`, `.../{id}/edit`, `.../{id}/test`, `.../{id}/delete` | Webhook management. |
 | `POST /notifications/calendar/{regenerate,revoke,options}` | Feed token. |
 
-The avatar-menu row "Notifications" (S3) shows a small unread count: `IInboxCounter.UnreadAsync(userId)` (cached 30 s, `notify.inbox.countCacheSeconds`), added to the shell model by this spec's PR 2 (one line in `ShellModelFactory`).
+The avatar-menu row "Notifications" (S3) shows a small unread count: `IInboxCounter.UnreadAsync(userId)` (cached 30 s, `notify.inbox.count_cache_seconds`), added to the shell model by this spec's PR 2 (one line in `ShellModelFactory`).
 
 **Desktop layout (settings tab).** Two columns, 8/4. Left: "Choose your alerts". Right: "This device", "Quiet hours", "Calendar".
 
@@ -148,7 +160,7 @@ Sections and wording (English; all text is resource keys `Notify.*`, with Arabic
      - Not asked: button "Turn on alerts on this device". Tapping first shows our own sheet "Pick what you want, then allow it in your browser." with the default toggles, and only then calls `Notification.requestPermission()`.
      - Blocked: "Alerts are blocked in your browser settings. Allow them for this site, then come back."
      - On: "Alerts are on for this device." Buttons "Send a test" and "Turn off".
-   - "Your devices" list: label (browser and OS, never the IP), "last worked {date}", "Remove". Max `notify.push.maxPerUser` devices (default 5); the oldest is replaced.
+   - "Your devices" list: label (browser and OS, never the IP), "last worked {date}", "Remove". Max `notify.push.max_per_user` devices (default 5); the oldest is replaced.
    - "Install app" button when the browser fired `beforeinstallprompt`; hidden once installed.
 2. **Choose your alerts**: rows grouped as Gift codes, Events and schedule, Sign-ups and lineups, KvK, Bear Hunt, My targets, Account, Site. Columns: **In app**, **Push**. Q3 adds "Discord DM", "Telegram"; Q2 adds "Email". A column shows only when its channel is switched on in admin. A row shows only when the user can use the related feature (gate `Allowed`). Each row has a one-line help text. Rows with an extra choice show an inline select: `schedule.starting` and `event.new` have **Scope**: "Only events I signed up for" (default), "My kingdom", "All events".
 3. **Quiet hours**: switch "Pause push during quiet hours", two time fields "From" (default 23:00) and "To" (default 07:00), and the line "Time zone: {zone} (change in Account)". Help: "In-app alerts still arrive. Push waits until quiet hours end and is skipped if it is out of date by then."
@@ -169,7 +181,7 @@ Saving: a normal form post with a "Saved" notice. Errors from validation show ne
 | Signed in, no access to a type | The row is hidden. |
 | All channels off by owner | Page shows "Alerts are switched off on this site for now." and the inbox of past items still shows. |
 
-**Inbox row**: icon by type, title, body, relative time ("5 min ago") with the full time in the user's zone and UTC as a tooltip, unread dot, the whole row is a link to the target page and marks read on open. Footer: "Alerts are kept for {n} days." (`notify.inbox.retentionDays`). Button "Mark all read".
+**Inbox row**: icon by type, title, body, relative time ("5 min ago") with the full time in the user's zone and UTC as a tooltip, unread dot, the whole row is a link to the target page and marks read on open. Footer: "Alerts are kept for {n} days." (`notify.inbox.retention_days`). Button "Mark all read".
 
 ### 4.3 Install and the offline page
 
@@ -185,11 +197,11 @@ Page `/notifications/alliance` for the officer's own alliance (`IMeAccessor.IsOf
 - **Add webhook** form: Name (free text, 40 chars), Webhook URL, Language (one, or "English and Arabic"), Alerts (checkboxes of types that allow alliance targets), Event types filter (optional multi-select; empty means all), Mention role id (optional, off by default), Failover group (optional text, see 6.5).
 - Help text: "In Discord: Server settings, Integrations, Webhooks, New webhook. Copy the URL and paste it here. Anyone with this URL can post to your channel, so we store it encrypted and never show it again."
 - After save the URL is shown masked (`discord.com/api/webhooks/1234…/••••`). The save does a read-only `GET` on the webhook (no post) to check it exists; if it fails the form shows "Discord did not accept this webhook. Check that it is complete and not deleted." and nothing is saved.
-- Only hosts on `notify.discord.allowedHosts` are accepted; the URL must be `https`, path `/api/webhooks/{numeric id}/{token}`.
+- Only hosts on `notify.discord.allowed_hosts` are accepted; the URL must be `https`, path `/api/webhooks/{numeric id}/{token}`.
 - No access: gate notice "Only verified R4 and R5 members of your alliance can set this up." Signed-in but not linked: "Link and verify your player first." (S1 gates).
 - Empty: "No channels yet. Add a Discord webhook to post codes, reminders and lineups for your alliance."
 
-Discord message format (embed): title, description (2 to 4 short lines), URL, colour from `notify.discord.embedColour` (default the site's gold), footer = site name, timestamp. Times use Discord tags `<t:UNIX:F>` and `<t:UNIX:R>`, which every reader sees in their own zone. `allowed_mentions: {parse: []}` always, plus `roles: [id]` only when a role id is set. Arabic text gets an RLM at the start of each line when the target language is RTL.
+Discord message format (embed): title, description (2 to 4 short lines), URL, colour from `notify.discord.embed_colour` (default the site's gold), footer = site name, timestamp. Times use Discord tags `<t:UNIX:F>` and `<t:UNIX:R>`, which every reader sees in their own zone. `allowed_mentions: {parse: []}` always, plus `roles: [id]` only when a role id is set. Arabic text gets an RLM at the start of each line when the target language is RTL.
 
 ### 4.5 Calendar: `.ics` and the personal feed (C2)
 
@@ -197,15 +209,15 @@ Discord message format (embed): title, description (2 to 4 short lines), URL, co
 - **Feed card** on the Notifications settings tab (feature `schedule.feed`):
   - State none: button "Create my calendar link". Text: "Subscribe once and your calendar app keeps the times up to date."
   - State active: the URL in a read-only field with Copy (`_CopyButton`), buttons "Open in calendar app" (`webcal://` link), "Add to Google Calendar" (`https://calendar.google.com/calendar/r?cid=` plus the webcal URL, encoded), "Create a new link (the old one stops working)", "Turn off".
-  - Options: what the feed includes (checkboxes: My sign-ups and lineups [always on], KvK days of my kingdom, Kingdom events, Bear Hunt, Daily reset), and "Alarm before start" select (None, 5, 15, 30, 60 min; default `calendar.feed.defaultAlarmMinutes` = 15).
+  - Options: what the feed includes (checkboxes: My sign-ups and lineups [always on], KvK days of my kingdom, Kingdom events, Bear Hunt, Daily reset), and "Alarm before start" select (None, 5, 15, 30, 60 min; default `calendar.feed.default_alarm_minutes` = 15).
   - Warning line: "Anyone with this link can see your schedule. It never shows your name or ID."
 - Routes: `GET /me/calendar/{token}.ics` (anonymous, token is the credential), `GET /me/calendar.ics` (signed-in, downloads a one-off copy).
 
 ### 4.6 Copy for chat (G7)
 
 - Partial `Views/Shared/K/_CopyForChat.cshtml` takes `ChatShareRef(Kind, Key)`. It renders a button "Copy for chat". It opens the existing sheet (`K/_Sheet`) with choices **WhatsApp**, **LINE**, **KakaoTalk**, **Plain text**, **Discord**, and **Share…** (only where `navigator.share` exists). The last choice is remembered in `localStorage` and in `user_preference.chat_format` for signed-in users (new column, section 5.6).
-- Tapping a choice fetches `GET /share/chat/{kind}/{key}?format=whatsapp` (JSON `{text, length}`), copies it, and shows "Copied. Paste it in WhatsApp." Extra buttons "Open WhatsApp" (`https://wa.me/?text=`) and "Open LINE" (`https://line.me/R/msg/text/?`) appear when the encoded text is under `share.chat.maxUrlLength` (default 1800); otherwise only Copy. KakaoTalk is copy only (no text link exists).
-- Kinds built in Q1: `giftcodes` (all active codes), `giftcode` (one), `schedule-item`, `schedule-day`, `lineup` (names of placed players, opted-out players dropped), `bear-results` (summary). S4 and S5 register `kvk-dossier`, `player-card` etc. through `IChatShareSource` (section 6.9).
+- Tapping a choice fetches `GET /share/chat/{kind}/{key}?format=whatsapp` (JSON `{text, length}`), copies it, and shows "Copied. Paste it in WhatsApp." Extra buttons "Open WhatsApp" (`https://wa.me/?text=`) and "Open LINE" (`https://line.me/R/msg/text/?`) appear when the encoded text is under `share.chat.max_url_length` (default 1800); otherwise only Copy. KakaoTalk is copy only (no text link exists).
+- Kinds built in Q1: `giftcodes` (all active codes), `giftcode` (one), `schedule-item`, `schedule-day`, `lineup` (names of placed players, opted-out players dropped), `bear-results` (summary). S4 registers `player-card`, `alliance-roster`, `kingdom-card` and `compare` through `IChatShareSource` (section 6.11; S4 §6.9). S5 adds no source in Q1.
 - States: loading (button spinner, 3 s timeout), error "Could not prepare the text. Try again.", no access (the button is not shown when the source's gate is not `Allowed`; anonymous visitors only see kinds whose feature is `everyone`).
 
 Format rules (`ChatFormatter`, one class, table-driven):
@@ -216,17 +228,17 @@ Format rules (`ChatFormatter`, one class, table-driven):
 | LINE | none (plain) | `・` | bare URL | Title in a line of its own, then a divider of `—` (24 chars); no markdown characters, because LINE shows them raw |
 | KakaoTalk | none (plain) | `- ` | bare URL | Keep lines under 40 characters where possible; blank line between blocks |
 | Plain | none | `- ` | bare URL | |
-| Discord | `**text**` | `- ` | `<URL>` hides the embed when `share.chat.discordSuppressEmbed` is on | Times as `<t:UNIX:F>` |
+| Discord | `**text**` | `- ` | `<URL>` hides the embed when `share.chat.discord_suppress_embed` is on | Times as `<t:UNIX:F>` |
 
-Time text in chat apps cannot convert zones, so every time line shows UTC and each zone in `share.chat.timeZones` (default `UTC` and the sender's zone), for example "Sat 6 Dec, 18:00 UTC · 20:00 Cairo". RTL: when the culture is RTL each line starts with U+200F. Length: each format has a max (`share.chat.maxLength.<format>`, default 3500); a longer text is cut at a line break with "… and {n} more, see {url}". Every message ends with the canonical short link and the site name.
+Time text in chat apps cannot convert zones, so every time line shows UTC and each zone in `share.chat.time_zones` (default `UTC` and the sender's zone), for example "Sat 6 Dec, 18:00 UTC · 20:00 Cairo". RTL: when the culture is RTL each line starts with U+200F. Length: each format has a max (`share.chat.max_length.<format>`, default 3500); a longer text is cut at a line break with "… and {n} more, see {url}". Every message ends with the canonical short link and the site name.
 
 ---
 
 ## 5. Data model
 
-Migrations take the next free numbers at build time (last on this branch is `0051`; S1, S2, S3 add theirs). Names are the contract. All tables `ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci`, times `DATETIME(6)` UTC.
+Migration numbers are the global Q1 numbers from `2026-12-06-q1-index.md` (head before Q1 is `0051`). All tables `ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci`, times `DATETIME(6)` UTC.
 
-### 5.1 `NNNN_notifications_core.sql`
+### 5.1 `0064_notifications_core.sql` (S6-1)
 
 ```sql
 CREATE TABLE notification_message (
@@ -298,7 +310,7 @@ CREATE TABLE notification_user_settings (
 
 The default start and end shown to the user come from settings (6.8); the column defaults only apply when a user saves the form without touching them, and the service always writes explicit values.
 
-### 5.2 `NNNN_push_subscription.sql`
+### 5.2 `0074_push_subscription.sql` (S6-4)
 
 ```sql
 CREATE TABLE push_subscription (
@@ -321,7 +333,7 @@ CREATE TABLE push_subscription (
 
 A subscription whose endpoint answers 404 or 410 is deleted at once (the browser removed it; this is the push service's own signal, not self-pausing). Others only count failures; they are never auto-deleted for failures other than 404/410. Removing an account deletes its subscriptions (cascade).
 
-### 5.3 `NNNN_notify_targets.sql` (alliance channels, bot-ready)
+### 5.3 `0079_notify_targets.sql` (S6-5; alliance channels, bot-ready)
 
 ```sql
 CREATE TABLE notify_target (
@@ -354,7 +366,7 @@ CREATE TABLE notify_target_type (
 
 `kind` is a free string checked against registered `INotificationChannel` keys, so adding Telegram or the Discord bot adds no migration. A bot-kind row would store the Discord channel id in `secret_protected` payload JSON and may carry `via_webhook_target_id` inside that JSON when the bot posts through an existing webhook.
 
-### 5.4 `NNNN_calendar_feed.sql`
+### 5.4 `0087_calendar_feed.sql` (S6-7)
 
 ```sql
 CREATE TABLE calendar_feed (
@@ -373,9 +385,9 @@ CREATE TABLE calendar_feed (
 );
 ```
 
-Token: 32 random bytes from `RandomNumberGenerator`, base64url (43 characters). Regenerate = insert a new row and set `revoked_utc` on the old one. Revoked rows are deleted by the retention job after `calendar.feed.revokedRetentionDays` (default 7).
+Token: 32 random bytes from `RandomNumberGenerator`, base64url (43 characters). Regenerate = insert a new row and set `revoked_utc` on the old one. Revoked rows are deleted by the retention job after `calendar.feed.revoked_retention_days` (default 7).
 
-### 5.5 `NNNN_user_reminder.sql`
+### 5.5 `0085_user_reminder.sql` (S6-6)
 
 ```sql
 CREATE TABLE user_reminder (
@@ -395,22 +407,40 @@ CREATE TABLE user_reminder (
 
 ### 5.6 Other changes
 
-- `user_preference` gets `chat_format VARCHAR(12) NULL` (migration `NNNN_user_pref_chat_format.sql`, `ALGORITHM=INSTANT`).
+- `user_preference` gets `chat_format VARCHAR(12) NULL` (migration `0088_user_pref_chat_format.sql`, S6-8, `ALGORITHM=INSTANT`).
 - `EventScheduled` record gets `bool FromRule = false` (last parameter, default value, so existing callers compile); `EventStore.CreateAsync` passes `fromRule`.
-- `notification_template` (admin overrides), in `NNNN_notifications_core.sql`: `(type_key, culture, title VARCHAR(120), body VARCHAR(300), updated_utc)` with primary key `(type_key, culture)`. Empty = use the resource default.
+- `notification_template` (admin overrides), in `0064_notifications_core.sql`: `(type_key, culture, title VARCHAR(120), body VARCHAR(300), updated_utc)` with primary key `(type_key, culture)`. Empty = use the resource default.
 - Vapid keys and channel settings live in the settings catalog (S2 `ISettings`), the private key encrypted with `SecretPurposes.PushVapidPrivate`.
 
 ### 5.7 Retention
 
 | Data | Kept | Setting |
 |---|---|---|
-| Inbox deliveries (in-app) | 30 days | `notify.inbox.retentionDays` |
-| Sent, failed and skipped deliveries (send log) | 14 days | `notify.log.retentionDays` |
+| Inbox deliveries (in-app) | 30 days | `notify.inbox.retention_days` |
+| Sent, failed and skipped deliveries (send log) | 14 days | `notify.log.retention_days` |
 | Messages with no delivery left | deleted with the last delivery | |
-| Expired reminders (`sent_utc` older than 2 days or start past) | 2 days | `notify.reminder.retentionDays` |
+| Expired reminders (`sent_utc` older than 2 days or start past) | 2 days | `notify.reminder.retention_days` |
 | Dead push subscriptions | removed at 404/410 | |
 
-A job `NotificationRetentionJob` (leader, hourly) deletes in batches of 1000 (`notify.retention.batchSize`). Data-reset and export classification (`Data/Reset`): `push_subscription`, `calendar_feed`, `notify_target` secrets are **excluded from backup exports** (they are credentials); counts only.
+A job `NotificationRetentionJob` (leader, hourly) deletes in batches of 1000 (`notify.retention.batch_size`). Data-reset and export classification (`Data/Reset`): `push_subscription`, `calendar_feed`, `notify_target` secrets are **excluded from backup exports** (they are credentials); counts only.
+
+**Privacy catalog (S8 M2).** Each PR adds its `StoreDescriptor`s, and an `IPrivacyStore` for the user-clearable ones:
+
+| Store | Kind, group | Retention | User-clearable (`IPrivacyStore`) |
+|---|---|---|---|
+| `notification_message` | Table, activity | with its last delivery | no (holds no user id) |
+| `notification_delivery` | Table, activity | `setting:notify.inbox.retention_days` (inbox), `setting:notify.log.retention_days` (log) | yes: "Clear my alerts" deletes the user's in-app rows (`InboxPrivacyStore`) |
+| `notification_pref`, `notification_user_settings` | Table, account | account | no (edited on the page) |
+| `notification_template` | Table, not personal | | |
+| `push_subscription` | Table, account | until removed (404/410) or account | yes: removes the user's devices (`PushDevicesPrivacyStore`) |
+| `notify_target`, `notify_target_type` | Table, activity (alliance credential, `created_by_user_id`) | until deleted | no (officer page) |
+| `user_reminder` | Table, activity | `setting:notify.reminder.retention_days` | yes (`RemindersPrivacyStore`) |
+| `calendar_feed` | Table, account | until revoked, then `setting:calendar.feed.revoked_retention_days` | yes: revokes the feed (`CalendarFeedPrivacyStore`) |
+| `user_preference.chat_format` | column of an existing account store | account | no |
+| `ku.chat.format` | BrowserKey (localStorage), browser | until cleared | client side |
+| `static-{version}` cache | BrowserKey (service-worker Cache Storage; static assets only, never HTML) | replaced on each worker update | client side |
+
+`notification_template` (title and body per type and language) registers an `ILocalizedTextSource` `notify.templates` so S8's Languages page lists missing translations.
 
 ---
 
@@ -437,6 +467,10 @@ public interface INotifier
     /// <summary>Writes one message row and returns. Idempotent on (TypeKey, DedupeKey) inside the type's dedupe window.</summary>
     Task<NotifyResult> PublishAsync(NotificationIntent intent, CancellationToken ct = default);
     Task CancelAsync(Func<NotificationIntent, bool> match, CancellationToken ct = default); // used by opt-out and cancelled events
+    /// <summary>Get-or-creates the message for (TypeKey, DedupeKey) with scope User and inserts that user's deliveries with
+    /// per-recipient args, skipping fan-out. Used by receipts and other one-user types fired in bulk.</summary>
+    Task<NotifyResult> PublishToUserAsync(NotificationIntent intent, long userId,
+        IReadOnlyDictionary<string, object?> recipientArgs, CancellationToken ct = default);
 }
 
 public interface INotificationChannel
@@ -479,10 +513,11 @@ Defaults per type and channel, TTL, batch seconds, dedupe minutes, quiet-hours b
 | `schedule.rescheduled` | on | on | on | 0 | 10 | until new start | no |
 | `lineup.published` | on | on | on | 0 | 30 | until event end | no |
 | `signup.promoted` | on | on | off | 0 | forever | until start | no |
+| `signup.waitlisted` | off | off | off | 0 | forever | until start | no |
 | `kvk.day.ended` | on | off | on | 0 | forever | 24 h | no |
 | `kvk.ranks.final` | on | off | on | 0 | forever | 24 h | no |
 | `bear.results` | on | on | on | 0 | 120 | 24 h | no |
-| `target.moved` | on | off | off | 900 | 360 | 24 h | no |
+| `target.alert` | on | off | off | 900 | 360 | 24 h | no |
 | `claim.decided` | on | on | off | 0 | forever | 7 d | no |
 | `account.verified` | on | off | off | 0 | forever | 7 d | no |
 | `account.welcome` | on | off | off | 0 | forever | 30 d | no |
@@ -495,17 +530,17 @@ Defaults per type and channel, TTL, batch seconds, dedupe minutes, quiet-hours b
 
 Each handler is `IDomainEventHandler<T>` registered scoped, builds one `NotificationIntent`, and calls `INotifier.PublishAsync`. No handler reads many rows. Handlers that need per-recipient data (lineup slots, bear entries) put the *source id* in `ScopeRef` and the fan-out step reads the rows.
 
-Dedupe keys: `code:{CodeId}`; `code-exp:{CodeId}:{leadHours}`; `claim:{ClaimId}`; `evt-new:{EventId}`; `starting:{EventId or ItemKey}:{LeadMinutes}`; `resched:{EventId}:{NewStartsUtc:unix}`; `lineup:{EventId}` (30-minute window, so a re-publish after edits within 30 minutes is silent and a later one goes out as the same type); `bear:{HuntId}` (window `notify.dedupe.bearResultsMinutes`); `kvk-day:{Kid}:{Season}:{Day}`; `welcome:{UserId}`; `redeem:{CodeId}:{GovernorId}` (message per code, delivery per user, section 6.3).
+Dedupe keys: `code:{CodeId}`; `code-exp:{CodeId}:{leadHours}`; `claim:{ClaimId}`; `evt-new:{EventId}`; `starting:{EventId or ItemKey}:{LeadMinutes}`; `resched:{EventId}:{NewStartsUtc:unix}`; `lineup:{EventId}` (30-minute window, so a re-publish after edits within 30 minutes is silent and a later one goes out as the same type); `bear:{HuntId}` (window `notify.dedupe.bear_results_minutes`); `kvk-day:{Kid}:{Season}:{Day}`; `welcome:{UserId}`; `redeem:{CodeId}:{GovernorId}` (message per code, delivery per user, section 6.3); `alert:{TargetId}:{EventId}`; `promoted:{EventId}:{GovernorId}`; `waitlisted:{EventId}:{GovernorId}`.
 
 `NotifyOnGiftCodePublished` runs after `QueueOnGiftCodePublished`; order does not matter (they are independent), and a failure in one is logged and the other still runs (existing publisher behaviour).
 
 ### 6.3 Fan-out (`NotificationFanoutJob`)
 
-Leader only (`IJobLeadership`), every `notify.fanout.tickSeconds` (default 5), takes up to `notify.fanout.batch` messages (default 20) in state `pending`.
+Leader only (`IJobLeadership`), every `notify.fanout.tick_seconds` (default 5), takes up to `notify.fanout.batch` messages (default 20) in state `pending`.
 
 1. **Resolve recipients** by scope:
-   - `Users`: select user ids who pass the type's `FeatureKey` gate (`IAccessService.GateForAsync(key, me)`, evaluated from a cached per-user `MeContext` snapshot, not a request), who are not banned, and for whom the effective preference for each available channel is on. Query in pages of `notify.fanout.pageSize` (default 500) by user id, so memory stays flat.
-   - Type-specific narrowing: `schedule.*` by scope (6.4); `lineup.published` from `event_lineup_slots` and `event_signups` joined to `governor_links`; `bear.results` from `bear_hunt_entries` joined to `governor_links`; `kvk.*` by `MeContext.Kingdom.Kid`; `gift.code.new` drops users with an active auto-redeem registration (`gift_code_players` joined to `governor_links`, not paused) when `notify.giftcode.suppressWhenAutoClaim` is on.
+   - `Users`: select user ids who pass the type's `FeatureKey` gate (`IAccessService.GateForAsync(key, me)`, evaluated from a cached per-user `MeContext` snapshot, not a request), who are not banned, and for whom the effective preference for each available channel is on. Query in pages of `notify.fanout.page_size` (default 500) by user id, so memory stays flat.
+   - Type-specific narrowing: `schedule.*` by scope (6.4); `lineup.published` from `event_lineup_slots` and `event_signups` joined to `governor_links`; `bear.results` from `bear_hunt_entries` joined to `governor_links`; `kvk.*` by `MeContext.Kingdom.Kid`; `gift.code.new` drops users with an active auto-redeem registration (`gift_code_players` joined to `governor_links`, not paused) when `notify.giftcode.suppress_when_auto_claim` is on.
    - `User`: the one user. `Owner`: users with `Roles.Owner`.
    - `Targets`: see 6.5.
 2. **Opt-out**: remove any recipient whose `subject_governor_id` is opted out (`IPlayerPrivacy.IsOptedOutAsync`, surface `Notification`).
@@ -513,7 +548,7 @@ Leader only (`IJobLeadership`), every `notify.fanout.tickSeconds` (default 5), t
 4. **Insert delivery rows** (`INSERT IGNORE` on `ux_delivery_once`) with `status='queued'` and `deliver_after_utc = now + batch seconds`. The in-app row is always created when the type's in-app default or user pref is on.
 5. Mark the message `fanned`.
 
-Receipts (`gift.autoclaimed`) are different: `NotifyOnGiftCodeRedeemed` runs for each redemption row. It finds the account via `GovernorLinkStore.HolderOfAsync` (an in-memory cache of 60 s, `notify.holderCacheSeconds`), then calls `INotifier.PublishToUserAsync` which get-or-creates the one message `redeem:{CodeId}` (scope `user`, in-memory cache of the message id) and inserts delivery rows for that user with `args = {status, governorId}`. No per-player message rows. Final statuses only; `queued` is never announced.
+Receipts (`gift.autoclaimed`) are different: `NotifyOnGiftCodeAutoClaimed` runs for each `GiftCodeAutoClaimed` (S7: one per code and governor, queue redemptions only). It finds the account via `GovernorLinkStore.HolderOfAsync` (an in-memory cache of 60 s, `notify.holder_cache_seconds`), then calls `INotifier.PublishToUserAsync` which get-or-creates the one message `redeem:{CodeId}` (scope `user`, in-memory cache of the message id) and inserts delivery rows for that user with `args = {outcome, governorId}`. No per-player message rows. Final statuses only; `queued` is never announced.
 
 ### 6.4 Schedule scope and explicit reminders
 
@@ -524,9 +559,9 @@ For `schedule.starting` and `event.new` the audience is the union of:
 3. **By scope setting** (`notification_user_settings.schedule_scope`): `mine` adds nothing; `kingdom` adds items whose `ScheduleItem.Kid` equals the user's kingdom or is null; `all` adds every item.
    An item with `Aid` set reaches only members of that alliance (and targets of it). An item with `Aid` null reaches targets whose `kid` equals `Kid` or when `Kid` is null.
 
-The generic path and an explicit reminder for the same item dedupe by `recipient_key + (item_key, ~30 min)`: `ReminderDispatchJob` writes the delivery with dedupe `starting:{ItemKey}:{leadMinutes}`; the generic one uses the S2 lead; if both exist for one user within `notify.reminder.dedupeMinutes` (default 15) the later one is `skipped(duplicate)`.
+The generic path and an explicit reminder for the same item dedupe by `recipient_key + (item_key, ~30 min)`: `ReminderDispatchJob` writes the delivery with dedupe `starting:{ItemKey}:{leadMinutes}`; the generic one uses the S2 lead; if both exist for one user within `notify.reminder.dedupe_minutes` (default 15) the later one is `skipped(duplicate)`.
 
-**`ReminderDispatchJob`** (leader, tick 60 s `notify.reminder.tickSeconds`): select `user_reminder` where `sent_utc IS NULL AND starts_utc - lead <= now AND starts_utc > now - graceMinutes` (`notify.reminder.graceMinutes` = 5). For each, re-read the item from `IScheduleService` (provisional, from S2; call `GetAsync` with the key's own time window). If the item is gone or cancelled, send nothing and set `sent_utc`. If its start changed, update `starts_utc` and wait. Otherwise publish an intent of type `schedule.starting` scoped to the user, set `sent_utc`. Limit per user: `notify.reminder.maxPerUser` (default 50 open reminders).
+**`ReminderDispatchJob`** (leader, tick 60 s `notify.reminder.tick_seconds`): select `user_reminder` where `sent_utc IS NULL AND starts_utc - lead <= now AND starts_utc > now - graceMinutes` (`notify.reminder.grace_minutes` = 5). For each, re-read the item with `IScheduleService.FindAsync(itemKey)` (S2 §6.1). If the item is gone or cancelled, send nothing and set `sent_utc`. If its start changed, update `starts_utc` and wait. Otherwise publish an intent of type `schedule.starting` scoped to the user, set `sent_utc`. Limit per user: `notify.reminder.max_per_user` (default 50 open reminders).
 
 Service for S7's button:
 
@@ -534,12 +569,12 @@ Service for S7's button:
 public interface IReminderService
 {
     Task<ReminderState> GetAsync(long userId, string itemKey, CancellationToken ct);       // for button state
-    Task<ReminderResult> SetAsync(long userId, string itemKey, int leadMinutes, CancellationToken ct); // lead must be in notify.reminder.leadChoices
+    Task<ReminderResult> SetAsync(long userId, string itemKey, int leadMinutes, CancellationToken ct); // lead must be in notify.reminder.lead_choices
     Task ClearAsync(long userId, string itemKey, int? leadMinutes, CancellationToken ct);
 }
 ```
 
-Endpoint `POST /notifications/reminders` (antiforgery, signed in, `RateKeys.For`) with `{itemKey, leadMinutes}`. Button text: "Remind me" then a small menu "5 min before, 15 min, 30 min, 1 hour" (`notify.reminder.leadChoices`, default `5,15,30,60`). After setting: "Reminder set for {when}". If the user has no push and no in-app on: the button also shows "Turn on alerts" link. Reminders for past items are refused ("This already started").
+Endpoint `POST /notifications/reminders` (antiforgery, signed in, `RateKeys.For`) with `{itemKey, leadMinutes}`. Button text: "Remind me" then a small menu "5 min before, 15 min, 30 min, 1 hour" (`notify.reminder.lead_choices`, default `5,15,30,60`). After setting: "Reminder set for {when}". If the user has no push and no in-app on: the button also shows "Turn on alerts" link. Reminders for past items are refused ("This already started").
 
 ### 6.5 Targets and failover (bot-ready)
 
@@ -548,20 +583,20 @@ Target resolution for a message with `Targets` scope:
 1. Load enabled `notify_target` rows that have the type in `notify_target_type`, whose channel kind is available (admin switch), and whose filters match: kingdom/alliance per 6.4, `event_type_ids` contains the event's type id (or is empty).
 2. Opt-out: a message with a player subject never goes to targets.
 3. Group by `(aid or kid, failover_group)`. Targets with no group are all used. In a group, targets are ordered by id; the first is tried; if its delivery ends `failed` with `Permanent` or after the last retry, the next in the group gets a fresh delivery (`skip_reason` on the failed one explains). This is how a Q3 Discord bot and a plain webhook for the same channel work together: same group means "bot first, webhook as fallback", different or no group means "both post".
-4. One delivery per target. Rate: at most `notify.target.maxPerMinute` (default 20) posts per target; a gift-code wave is coalesced (batch seconds) before that applies.
+4. One delivery per target. Rate: at most `notify.target.max_per_minute` (default 20) posts per target; a gift-code wave is coalesced (batch seconds) before that applies.
 
 ### 6.6 Delivery (`NotificationDeliveryJob`)
 
-Leader only, every `notify.delivery.tickSeconds` (default 5). Each tick takes due rows `status IN ('queued','deferred') AND deliver_after_utc <= now`, up to `notify.delivery.batch` (default 200), ordered by message priority then id. Steps per row group:
+Leader only, every `notify.delivery.tick_seconds` (default 5). Each tick takes due rows `status IN ('queued','deferred') AND deliver_after_utc <= now`, up to `notify.delivery.batch` (default 200), ordered by message priority then id. Steps per row group:
 
 1. **Expiry**: if `now > message.expires_utc`, `skipped(expired)`.
 2. **Channel availability**: if the channel is off in admin, `skipped(off)`. (The row is kept for the log; turning the channel on later does not resend.)
-3. **Quiet hours** (user channels except `inapp`): compute the user's local time from `user_locale.time_zone_id` (S1), else `me.defaultTimeZone`, using `TimeZoneInfo` with IANA ids. If quiet is enabled and `local ∈ [start, end)` (wrapping over midnight when start > end): unless the type ignores quiet, set `deliver_after_utc` to the next end of the window and `status='deferred'`. At wake-up the expiry check in step 1 drops it if it is out of date. Spec edge: start equal to end means "no quiet hours".
-4. **Daily cap** (push, bots): count of `sent` rows in the last 24 h for the user and channel; at or over `notify.cap.<channel>.perUserPerDay` (default push 20) the row becomes `skipped(cap)`; the in-app copy remains.
-5. **Batching**: rows for the same user, channel and type that are due in this tick are merged: if the type has `ManyBodyKey` and more than one row, render one message with `count` and the first `notify.batch.maxItems` (default 5) items and "and {n} more"; all merged rows get the same status. Rows with `batch seconds = 0` are never merged.
+3. **Quiet hours** (user channels except `inapp`): compute the user's local time from `user_locale.time_zone_id` (S1), else `me.default_time_zone`, using `TimeZoneInfo` with IANA ids. If quiet is enabled and `local ∈ [start, end)` (wrapping over midnight when start > end): unless the type ignores quiet, set `deliver_after_utc` to the next end of the window and `status='deferred'`. At wake-up the expiry check in step 1 drops it if it is out of date. Spec edge: start equal to end means "no quiet hours".
+4. **Daily cap** (push, bots): count of `sent` rows in the last 24 h for the user and channel; at or over `notify.cap.<channel>.per_user_per_day` (default push 20) the row becomes `skipped(cap)`; the in-app copy remains.
+5. **Batching**: rows for the same user, channel and type that are due in this tick are merged: if the type has `ManyBodyKey` and more than one row, render one message with `count` and the first `notify.batch.max_items` (default 5) items and "and {n} more"; all merged rows get the same status. Rows with `batch seconds = 0` are never merged.
 6. **Render** (section 6.7) and **send** through the channel. Push: for each of the user's subscriptions. The delivery is `sent` if at least one subscription accepted it, `failed` if all failed.
-7. **Result handling**: `Sent` sets `sent_utc`; `Retry` increments `attempts` and sets `deliver_after_utc = now + delay[attempts]` (`notify.retry.delaysMinutes`, default `1,5,30`; max `notify.retry.maxAttempts` default 4; honours `Retry-After`); `Permanent` sets `failed` with the error; `Gone` deletes the subscription and counts as a skipped device.
-8. **Targets**: update `notify_target.last_ok_utc` or `last_error`, `fail_count`. No automatic disabling. If a target's last 5 deliveries failed permanently, the "Needs you" feed (S8) lists it via `INotifyHealth.BrokenTargetsAsync` (threshold `notify.health.targetFailures`, default 5).
+7. **Result handling**: `Sent` sets `sent_utc`; `Retry` increments `attempts` and sets `deliver_after_utc = now + delay[attempts]` (`notify.retry.delays_minutes`, default `1,5,30`; max `notify.retry.max_attempts` default 4; honours `Retry-After`); `Permanent` sets `failed` with the error; `Gone` deletes the subscription and counts as a skipped device.
+8. **Targets**: update `notify_target.last_ok_utc` or `last_error`, `fail_count`. No automatic disabling. If a target's last 5 deliveries failed permanently, the "Needs you" feed (S8) lists it via `INotifyHealth.BrokenTargetsAsync` (threshold `notify.health.target_failures`, default 5).
 
 In-app rows need no send step: they are `sent` the moment they are due (`sent_utc` = `deliver_after_utc`) so the inbox shows them in order.
 
@@ -571,18 +606,18 @@ In-app rows need no send step: they are `sent` the moment they are due (`sent_ut
 
 - Title and body come from the template override (`notification_template`) for `(type, culture)` if non-empty, else the resource keys in `SharedResource` (English and Arabic ship together; a test checks every type has both). Placeholders are `{name}` style filled from args; unknown placeholders are left out, never shown raw.
 - Times: `RenderedMessage` carries `EventUtc`. In-app and push format it in the user's zone and culture; Discord uses `<t:UNIX:F>`.
-- `hideDetails` (user lock-screen setting, or admin default `notify.push.hideDetailsDefault`): push title becomes the site name and the body "You have a new alert"; the real text stays in the inbox.
-- Length limits per channel: push title 60 and body 140 characters (`notify.push.maxBody`), Discord embed per Discord limits. Cut at a word, add "…".
+- `hideDetails` (user lock-screen setting, or admin default `notify.push.hide_details_default`): push title becomes the site name and the body "You have a new alert"; the real text stays in the inbox.
+- Length limits per channel: push title 60 and body 140 characters (`notify.push.max_body`), Discord embed per Discord limits. Cut at a word, add "…".
 - Arabic: `dir="rtl"` in the inbox, push payload carries `lang` and `dir`, Discord lines start with RLM when the target culture is RTL. Numbers follow the site's existing number formatting (`NumberHtmlExtensions`).
 - A render error (missing arg) falls back to the type's plain title and logs; a delivery is never lost to a template mistake.
 
 ### 6.8 Web push (G2)
 
 - **Library**: a maintained Web Push implementation (the `WebPush` NuGet package) behind `IWebPushSender`, so tests use a fake and the library can be swapped. PR 3 starts with a spike to confirm it runs on .NET 10; if not, a small in-house RFC 8291 and RFC 8292 implementation using `System.Security.Cryptography` replaces it behind the same interface.
-- **VAPID keys**: ECDSA P-256. Admin → Notifications → Web push has "Generate keys" (server side). The public key is stored as a setting; the private key is encrypted with `SecretPurposes.PushVapidPrivate` and never shown, exported, logged or sent to the browser. Nothing is in the repo or appsettings. Subject (`mailto:` or `https:`) is the setting `notify.push.vapidSubject`; when empty the site's public URL is used.
+- **VAPID keys**: ECDSA P-256. Admin → Notifications → Web push has "Generate keys" (server side). The public key is stored as a setting; the private key is encrypted with `SecretPurposes.PushVapidPrivate` and never shown, exported, logged or sent to the browser. Nothing is in the repo or appsettings. Subject (`mailto:` or `https:`) is the setting `notify.push.vapid_subject`; when empty the site's public URL is used.
 - **Key change**: the key fingerprint is stored with each subscription. After a regenerate, old subscriptions are marked stale, the admin page shows how many ("37 devices need to turn alerts on again"), and a signed-in user's page script compares `subscription.options.applicationServerKey` with `/notifications/push/config` and re-subscribes silently if permission is still granted.
-- **Subscribe endpoint** validates: `https`, port 443, host is not an IP literal and ends with an entry of `notify.push.allowedHosts` (default `fcm.googleapis.com`, `updates.push.services.mozilla.com`, `push.apple.com`, `notify.windows.com`, subdomains allowed), endpoint length ≤ 2000, keys decode to the right sizes. Rate limit `RateKeys.For` with policy `notify-push` (`notify.push.subscribePerHour`, default 20). This blocks using the server to send requests to arbitrary hosts.
-- **Payload** (encrypted, ≤ 3.5 KB): `{title, body, url, tag, lang, dir, icon, badge, ts}`. `tag` is the dedupe key so a repeat replaces the older banner. `url` is site-relative only. TTL header = `min(message expiry, notify.push.maxTtlSeconds)` (default 86400). Urgency `normal` (`notify.push.urgency`).
+- **Subscribe endpoint** validates: `https`, port 443, host is not an IP literal and ends with an entry of `notify.push.allowed_hosts` (default `fcm.googleapis.com`, `updates.push.services.mozilla.com`, `push.apple.com`, `notify.windows.com`, subdomains allowed), endpoint length ≤ 2000, keys decode to the right sizes. Rate limit `RateKeys.For` with policy `notify-push` (`notify.push.subscribe_per_hour`, default 20). This blocks using the server to send requests to arbitrary hosts.
+- **Payload** (encrypted, ≤ 3.5 KB): `{title, body, url, tag, lang, dir, icon, badge, ts}`. `tag` is the dedupe key so a repeat replaces the older banner. `url` is site-relative only. TTL header = `min(message expiry, notify.push.max_ttl_seconds)` (default 86400). Urgency `normal` (`notify.push.urgency`).
 - **Service worker** handlers: `push` shows the notification (`registration.showNotification`); a push with no payload shows the generic text. `notificationclick` focuses a window already on that URL, else opens it. `pushsubscriptionchange` re-posts the new subscription to `/notifications/push/subscribe` with credentials.
 - **Test**: "Send a test" posts a real push to the user's devices through the normal path, one per minute per user.
 
@@ -602,8 +637,8 @@ Caching strategy in the service worker:
 
 | Request | Strategy |
 |---|---|
-| Navigation (HTML) | Network first with a timeout (`pwa.networkTimeoutMs`, default 4000). On failure or timeout show the cached `/offline`. **HTML is never stored**, so a shared phone never shows another person's page. |
-| `/css`, `/js`, `/fonts`, `/img` with `?v=` | Cache first (they are immutable by URL), cache name = `static-{cacheVersion}`, at most `pwa.maxStaticEntries` (default 120). |
+| Navigation (HTML) | Network first with a timeout (`pwa.network_timeout_ms`, default 4000). On failure or timeout show the cached `/offline`. **HTML is never stored**, so a shared phone never shows another person's page. |
+| `/css`, `/js`, `/fonts`, `/img` with `?v=` | Cache first (they are immutable by URL), cache name = `static-{cacheVersion}`, at most `pwa.max_static_entries` (default 120). |
 | `/img/k/*` icons and `/offline` | Precached on install. |
 | API and `POST`, `/admin`, `/account`, `/notifications`, `/me`, `/sw.js` | Network only, never cached. |
 | Cross-origin images (MightPulse CDN) | Network only. |
@@ -624,9 +659,9 @@ public interface ICalendarService
 }
 ```
 
-Format (`IcsWriter`, RFC 5545): `BEGIN:VCALENDAR`, `VERSION:2.0`, `PRODID:-//{host}//Schedule//EN`, `CALSCALE:GREGORIAN`, `METHOD:PUBLISH`, `X-WR-CALNAME` (localized site name plus "schedule"), `REFRESH-INTERVAL;VALUE=DURATION:PT{n}M` and `X-PUBLISHED-TTL` from `calendar.feed.refreshMinutes` (default 60). Each item is a `VEVENT`: `UID:{ScheduleItem.Key}@{host}` (stable, so updates replace), `DTSTAMP` now, `DTSTART:{yyyyMMddTHHmmssZ}` in UTC, `DTEND` from `EndsUtc` or start plus `calendar.defaultDurationMinutes` (30), `SUMMARY` (localized title), `DESCRIPTION` (type, link, "Sign up: {url}" when open, the user's own slot "Team B, row 3" in the feed), `URL`, `CATEGORIES`, `STATUS` (`CONFIRMED`, `TENTATIVE` for `Predicted`, `CANCELLED` for cancelled items, which are kept for `calendar.feed.cancelledKeepHours` = 24 so clients remove them), optional `VALARM` (`TRIGGER:-PT{n}M`, `ACTION:DISPLAY`). All times UTC, so no `VTIMEZONE` is needed. Lines are folded at 75 octets with CRLF; text is escaped (`\\`, `\;`, `\,`, newline as `\n`); non-ASCII is UTF-8. Window: from now minus 1 day to now plus `calendar.feed.daysAhead` (45); at most `calendar.feed.maxItems` (500) events. Items come from `IScheduleService.GetAsync(new ScheduleQuery(...))` (S2) filtered by the feed kinds, plus the user's sign-ups and lineups.
+Format (`IcsWriter`, RFC 5545): `BEGIN:VCALENDAR`, `VERSION:2.0`, `PRODID:-//{host}//Schedule//EN`, `CALSCALE:GREGORIAN`, `METHOD:PUBLISH`, `X-WR-CALNAME` (localized site name plus "schedule"), `REFRESH-INTERVAL;VALUE=DURATION:PT{n}M` and `X-PUBLISHED-TTL` from `calendar.feed.refresh_minutes` (default 60). Each item is a `VEVENT`: `UID:{ScheduleItem.Key}@{host}` (stable, so updates replace), `DTSTAMP` now, `DTSTART:{yyyyMMddTHHmmssZ}` in UTC, `DTEND` from `EndsUtc` or start plus S2's `schedule.default_duration_minutes` (60, the same rule the schedule uses for state), `SUMMARY` (localized title), `DESCRIPTION` (type, link, "Sign up: {url}" when open, the user's own slot "Team B, row 3" in the feed), `URL`, `CATEGORIES`, `STATUS` (`CONFIRMED`, `TENTATIVE` for `Predicted`, `CANCELLED` for cancelled items, which are kept for `calendar.feed.cancelled_keep_hours` = 24 so clients remove them), optional `VALARM` (`TRIGGER:-PT{n}M`, `ACTION:DISPLAY`). All times UTC, so no `VTIMEZONE` is needed. Lines are folded at 75 octets with CRLF; text is escaped (`\\`, `\;`, `\,`, newline as `\n`); non-ASCII is UTF-8. Window: from now minus 1 day to now plus `calendar.feed.days_ahead` (45); at most `calendar.feed.max_items` (500) events. Items come from `IScheduleService.GetAsync(new ScheduleQuery(...)).Items` (S2; `Partial` is logged) filtered by the feed kinds, plus the user's sign-ups and lineups.
 
-HTTP: strong `ETag` (hash of the body), `Cache-Control: private, max-age=900` (`calendar.feed.cacheSeconds`), `304` when `If-None-Match` matches. Unknown or revoked token: `404` with `Cache-Control: no-store`, same body for both (no oracle). Rate limit: policy `calendar-feed` by token and by address (`calendar.feed.perHour`, default 60). `last_used_utc` is updated at most once per 10 minutes.
+HTTP: strong `ETag` (hash of the body), `Cache-Control: private, max-age=900` (`calendar.feed.cache_seconds`), `304` when `If-None-Match` matches. Unknown or revoked token: `404` with `Cache-Control: no-store`, same body for both (no oracle). Rate limit: policy `calendar-feed` by token and by address (`calendar.feed.per_hour`, default 60). `last_used_utc` is updated at most once per 10 minutes.
 
 **Token safety**: the token is the only credential, so it is redacted from the request log (`RequestLog` rewrites a path starting `/me/calendar/` to `/me/calendar/{token}.ics`, via a small `SensitivePaths` list in code with the pattern, because it is a route shape, not a rule) and from exception messages; it is never put in a query string, a referrer-bearing link, or the audit log. The reverse proxy's own access log is the owner's to configure (note in the admin help text).
 
@@ -644,17 +679,17 @@ public sealed record ChatBlock(ChatBlockKind Kind, string? Heading, IReadOnlyLis
 public interface IChatFormatter { string Render(ChatDoc doc, ChatFormat format, ChatContext ctx); }
 ```
 
-`ChatContext` has culture, time zones for time lines (`share.chat.timeZones` plus the user's from `MeContext`), and the user's `IPlayerPrivacy`. Sources that list players are marked `[ListsPlayers(PrivacySurface.Export)]` (S1) and take `IPlayerPrivacy`, so the architecture test in S1 covers them. The endpoint is `GET /share/chat/{kind}/{key}` with policy `share-chat` (`share.chat.perMinute`, default 30 per `RateKeys`). It makes **no MightPulse call**: it only reads stored data (`StoredOnly` scope).
+`ChatContext` has culture, time zones for time lines (`share.chat.time_zones` plus the user's from `MeContext`), and the user's `IPlayerPrivacy`. Sources that list players are marked `[ListsPlayers(PrivacySurface.Export)]` (S1) and take `IPlayerPrivacy`, so the architecture test in S1 covers them. The endpoint is `GET /share/chat/{kind}/{key}` with policy `share-chat` (`share.chat.per_minute`, default 30 per `RateKeys`). It makes **no MightPulse call**: it only reads stored data (`StoredOnly` scope).
 
 ### 6.12 Background jobs summary
 
 | Job | Schedule | Leader only | Setting for tick |
 |---|---|---|---|
-| `NotificationFanoutJob` | 5 s | yes | `notify.fanout.tickSeconds` |
-| `NotificationDeliveryJob` | 5 s | yes | `notify.delivery.tickSeconds` |
-| `ReminderDispatchJob` | 60 s | yes | `notify.reminder.tickSeconds` |
-| `GiftCodeExpiryReminderJob` | 10 min | yes | `notify.codeExpiring.tickMinutes`; raises `GiftCodeExpiringSoon` once per code and lead (`notify.codeExpiring.leadHours`, default `6`), from `gift_codes.expires_utc` |
-| `NotificationRetentionJob` | 60 min | yes | `notify.retention.tickMinutes` |
+| `NotificationFanoutJob` | 5 s | yes | `notify.fanout.tick_seconds` |
+| `NotificationDeliveryJob` | 5 s | yes | `notify.delivery.tick_seconds` |
+| `ReminderDispatchJob` | 60 s | yes | `notify.reminder.tick_seconds` |
+| `GiftCodeExpiryReminderJob` | 10 min | yes | `notify.code_expiring.tick_minutes`; raises `GiftCodeExpiringSoon` once per code and lead (`notify.code_expiring.lead_hours`, default `6`), from `gift_codes.expires_utc` |
+| `NotificationRetentionJob` | 60 min | yes | `notify.retention.tick_minutes` |
 
 All follow the pattern of `EventScheduleJob` (`DbLane.RunInBackgroundAsync`, `IJobLeadership`, failures logged, `JobStatus` row for the admin Jobs page). None pauses itself. Each has an owner on/off setting `notify.jobs.<name>.enabled` (default on); the master switch `notify.enabled` (default on) stops fan-out and delivery but keeps writing messages, so switching it on later does not lose the in-app history.
 
@@ -662,12 +697,11 @@ All follow the pattern of `EventScheduleJob` (`DbLane.RunInBackgroundAsync`, `IJ
 
 | Event | Raised by | Handled by |
 |---|---|---|
-| `GiftCodeRedeemed(CodeId, Code, GovernorId, Status, OccurredUtc)` | `GiftRedeemService` when a redemption leaves `queued` | S6 receipts (S7 may show the same data in its page) |
 | `GiftCodeExpiringSoon(CodeId, Code, ExpiresUtc, LeadHours, OccurredUtc)` | `GiftCodeExpiryReminderJob` | S6 |
 | `ClaimDecided(ClaimId, UserId, GovernorId, Approved, OccurredUtc)` | `GovernorClaims.ApproveAsync/RejectAsync` | S6 |
 | `NotificationDeliveryFailed(TargetId, Error, OccurredUtc)` | delivery job on a permanent target error | S8 queue (optional) |
 
-Expected from siblings: S4 raises `TargetMoved`; S7 raises `SignupPromoted`; S1 `GovernorVerified`, `GovernorLinked`, `PlayerOptedOut`; S2 `ScheduleItemStartingSoon`, `EventRescheduled`, `KvkDayEnded`; S3 `ChangelogEntryPublished`; S5 `KvkRanksCaptured`.
+Raised by siblings and handled here: S4 `TargetAlertRaised`; S7 `SignupPromoted`, `SignupWaitlisted`, `GiftCodeAutoClaimed`; S1 `GovernorVerified`, `GovernorLinked`, `GovernorUnlinked`, `PlayerOptedOut`; S2 `ScheduleItemStartingSoon`, `EventRescheduled`, `KvkDayEnded`; S3 `ChangelogEntryPublished`; S5 `KvkRanksCaptured`. (`GiftCodeRedeemed` from an earlier draft is dropped: S7's `GiftCodeAutoClaimed` is the one receipt event.)
 
 ---
 
@@ -679,8 +713,8 @@ External calls this spec adds (outside the quota planner, each with its own admi
 
 | Service | Endpoint | Frequency | Daily cost estimate | Limit |
 |---|---|---|---|---|
-| Browser push services | `POST` to each subscription endpoint | once per delivered push | users × messages; about 5,000 devices × 6 pushes = 30,000 | `notify.cap.push.perUserPerDay`, `notify.delivery.batch` |
-| Discord webhook | `POST https://discord.com/api/webhooks/{id}/{token}` | once per target message; one `GET` on save | 20 targets × 15 posts = 300 | `notify.target.maxPerMinute`, honours 429 `Retry-After` |
+| Browser push services | `POST` to each subscription endpoint | once per delivered push | users × messages; about 5,000 devices × 6 pushes = 30,000 | `notify.cap.push.per_user_per_day`, `notify.delivery.batch` |
+| Discord webhook | `POST https://discord.com/api/webhooks/{id}/{token}` | once per target message; one `GET` on save | 20 targets × 15 posts = 300 | `notify.target.max_per_minute`, honours 429 `Retry-After` |
 
 ---
 
@@ -690,15 +724,15 @@ All keys register through the S2 `ISettings` catalog (`SettingDef`, group "Notif
 
 ### 8.1 Admin pages
 
-New admin section **Notifications** (nav id `notifications`, `Admin.Tab.Notifications`; S8 places it in the restructured menu under Community, as the overhaul plan §5 says):
+New admin category **Notifications** (S8 §4.1 creates the category; each page below is a section with its own nav id and `Admin.Tab.*` label, added by the S6 PR that builds it):
 
-1. **Channels** (`/admin/notifications`): one card per registered channel (In-app, Web push, Discord webhook; later Discord bot, Telegram bot, Email) with an on/off switch, status ("ready", "needs keys"), 24-hour counts (sent, failed, skipped), and last error.
-2. **Web push**: public key (copy), "Generate keys" (confirm text: "This turns off every device's alerts until they reopen the site. Continue?"), subject, allowed hosts, counts (devices, stale devices), and a "Send test to me".
-3. **Alert types**: a table of every type: on/off master, default In app, default Push, batch seconds, dedupe minutes, TTL, daily cap, ignores quiet hours, allows targets. "Reset to default" per row.
-4. **Templates**: per type and language title and body overrides with a live preview (rendered with sample args) and a warning when one language is empty (matches overhaul §4.10).
-5. **Alliance channels**: all targets (alliance, name, kind, enabled, last result), with "Send test", "Disable" and "Delete", and "Add for site" (owner-run channel with scope `site`: gets every type). Secrets masked.
-6. **Send log**: filter by type, channel, status, user, last 14 days; columns time, type, channel, recipient (user id or target name), status, reason, attempts. Export CSV of the filtered rows without secrets.
-7. **Calendar feeds**: counts and a "Revoke all feeds" button (confirm).
+1. **Channels** (`notifications`, `/admin/notifications`, S6-1): one card per registered channel (In-app, Web push, Discord webhook; later Discord bot, Telegram bot, Email) with an on/off switch, status ("ready", "needs keys"), 24-hour counts (sent, failed, skipped), and last error.
+2. **Web push** (`notifypush`, `/admin/notifications/push`, S6-4): public key (copy), "Generate keys" (confirm text: "This turns off every device's alerts until they reopen the site. Continue?"), subject, allowed hosts, counts (devices, stale devices), and a "Send test to me".
+3. **Alert types** (`notifytypes`, `/admin/notifications/types`, S6-1): a table of every type: on/off master, default In app, default Push, batch seconds, dedupe minutes, TTL, daily cap, ignores quiet hours, allows targets. "Reset to default" per row.
+4. **Templates** (`notifytemplates`, `/admin/notifications/templates`, S6-1): per type and language title and body overrides with a live preview (rendered with sample args) and a warning when one language is empty (matches overhaul §4.10).
+5. **Alliance channels** (`notifytargets`, `/admin/notifications/targets`, S6-5): all targets (alliance, name, kind, enabled, last result), with "Send test", "Disable" and "Delete", and "Add for site" (owner-run channel with scope `site`: gets every type). Secrets masked.
+6. **Send log** (`notifylog`, `/admin/notifications/log`, S6-1): filter by type, channel, status, user, last 14 days; columns time, type, channel, recipient (user id or target name), status, reason, attempts. Export CSV of the filtered rows without secrets.
+7. **Calendar feeds** (`notifycalendar`, `/admin/notifications/calendar`, S6-7): counts and a "Revoke all feeds" button (confirm).
 
 ### 8.2 Settings table
 
@@ -707,76 +741,75 @@ New admin section **Notifications** (nav id `notifications`, `Admin.Tab.Notifica
 | `notify.enabled` | Channels | bool | on | Master switch for fan-out and delivery. |
 | `notify.channel.inapp.enabled` | Channels | bool | on | In-app inbox. |
 | `notify.channel.push.enabled` | Channels | bool | off until keys exist | Web push. Cannot be turned on without VAPID keys. |
-| `notify.channel.discordWebhook.enabled` | Channels | bool | on | Discord webhooks. |
-| `notify.jobs.<fanout|delivery|reminder|codeExpiring|retention>.enabled` | Channels | bool | on | Each job. |
-| `notify.fanout.tickSeconds`, `notify.delivery.tickSeconds` | Channels | int 1..60 | 5 | Job ticks. |
+| `notify.channel.discord_webhook.enabled` | Channels | bool | on | Discord webhooks. |
+| `notify.jobs.<fanout|delivery|reminder|code_expiring|retention>.enabled` | Channels | bool | on | Each job. |
+| `notify.fanout.tick_seconds`, `notify.delivery.tick_seconds` | Channels | int 1..60 | 5 | Job ticks. |
 | `notify.fanout.batch` | Channels | int 1..200 | 20 | Messages per fan-out tick. |
-| `notify.fanout.pageSize` | Channels | int 50..5000 | 500 | Users per query page. |
+| `notify.fanout.page_size` | Channels | int 50..5000 | 500 | Users per query page. |
 | `notify.delivery.batch` | Channels | int 10..2000 | 200 | Deliveries per tick. |
-| `notify.holderCacheSeconds` | Channels | int 0..600 | 60 | Cache for governor to account lookup (receipts). |
-| `notify.push.vapidPublicKey` | Web push | text | empty | Generated in admin. |
-| `notify.push.vapidPrivateKeyProtected` | Web push | secret | empty | Encrypted with the master key. Never exported. |
-| `notify.push.vapidSubject` | Web push | text | empty (site URL) | `mailto:` or `https:` contact for push services. |
-| `notify.push.allowedHosts` | Web push | text list | the four push-service suffixes | Hosts an endpoint may use. |
-| `notify.push.maxPerUser` | Web push | int 1..20 | 5 | Devices per account. |
-| `notify.push.subscribePerHour` | Limits | int 1..200 | 20 | Subscribe calls per user and address. |
-| `notify.push.maxTtlSeconds` | Web push | int 60..2592000 | 86400 | Longest a push may wait at the push service. |
+| `notify.holder_cache_seconds` | Channels | int 0..600 | 60 | Cache for governor to account lookup (receipts). |
+| `notify.push.vapid_public_key` | Web push | text | empty | Generated in admin. |
+| `notify.push.vapid_private_key_protected` | Web push | secret | empty | Encrypted with the master key. Never exported. |
+| `notify.push.vapid_subject` | Web push | text | empty (site URL) | `mailto:` or `https:` contact for push services. |
+| `notify.push.allowed_hosts` | Web push | text list | the four push-service suffixes | Hosts an endpoint may use. |
+| `notify.push.max_per_user` | Web push | int 1..20 | 5 | Devices per account. |
+| `notify.push.subscribe_per_hour` | Limits | int 1..200 | 20 | Subscribe calls per user and address. |
+| `notify.push.max_ttl_seconds` | Web push | int 60..2592000 | 86400 | Longest a push may wait at the push service. |
 | `notify.push.urgency` | Web push | enum | normal | `very-low`, `low`, `normal`, `high`. |
-| `notify.push.maxBody` | Web push | int 40..400 | 140 | Body length. |
-| `notify.push.hideDetailsDefault` | Web push | bool | off | Default for the lock-screen privacy switch. |
-| `notify.quiet.defaultStart`, `notify.quiet.defaultEnd` | Alert types | TimeOfDay | 23:00, 07:00 | Shown when a user turns quiet hours on. |
+| `notify.push.max_body` | Web push | int 40..400 | 140 | Body length. |
+| `notify.push.hide_details_default` | Web push | bool | off | Default for the lock-screen privacy switch. |
+| `notify.quiet.default_start`, `notify.quiet.default_end` | Alert types | TimeOfDay | 23:00, 07:00 | Shown when a user turns quiet hours on. |
 | `notify.type.<key>.enabled` | Alert types | bool | on | Master per type. |
 | `notify.type.<key>.default.inapp` / `.push` | Alert types | bool | table in 6.1 | Default per channel. |
-| `notify.type.<key>.batchSeconds` | Alert types | int 0..3600 | table in 6.1 | Merge window. |
-| `notify.type.<key>.dedupeMinutes` | Alert types | int 0..10080 | table in 6.1 | 0 = never repeat for the same key. |
-| `notify.type.<key>.ttlHours` | Alert types | int 1..720 | table in 6.1 | Message lifetime when the source gives none. |
-| `notify.type.<key>.ignoresQuiet` | Alert types | bool | off | Bypasses quiet hours. |
-| `notify.type.<key>.allowsTargets` | Alert types | bool | table in 6.1 | Alliance channels may receive it. |
+| `notify.type.<key>.batch_seconds` | Alert types | int 0..3600 | table in 6.1 | Merge window. |
+| `notify.type.<key>.dedupe_minutes` | Alert types | int 0..10080 | table in 6.1 | 0 = never repeat for the same key. |
+| `notify.type.<key>.ttl_hours` | Alert types | int 1..720 | table in 6.1 | Message lifetime when the source gives none. |
+| `notify.type.<key>.ignores_quiet` | Alert types | bool | off | Bypasses quiet hours. |
+| `notify.type.<key>.allows_targets` | Alert types | bool | table in 6.1 | Alliance channels may receive it. |
 | `notify.type.<key>.priority` | Alert types | int 0..9 | 5 | Delivery order. |
-| `notify.cap.push.perUserPerDay` | Limits | int 0..500 | 20 | 0 = no cap. |
-| `notify.batch.maxItems` | Alert types | int 1..20 | 5 | Items listed in a merged message. |
-| `notify.retry.maxAttempts` | Channels | int 1..10 | 4 | |
-| `notify.retry.delaysMinutes` | Channels | int list | 1,5,30 | |
-| `notify.target.maxPerMinute` | Limits | int 1..120 | 20 | Posts per target per minute. |
-| `notify.target.maxPerAlliance` | Limits | int 1..20 | 3 | Targets one alliance may add. |
-| `notify.discord.allowedHosts` | Channels | text list | `discord.com`, `discordapp.com`, `ptb.discord.com`, `canary.discord.com` | Webhook URL hosts. |
-| `notify.discord.embedColour` | Channels | colour | site gold | Embed stripe. |
-| `notify.health.targetFailures` | Channels | int 1..50 | 5 | Failures before a target shows in "Needs you". |
-| `notify.giftcode.suppressWhenAutoClaim` | Alert types | bool | on | No "new code" alert for users whose codes are auto-claimed. |
-| `notify.receipts.includeAlready` | Alert types | bool | off | Receipt for "already claimed". |
-| `notify.eventNew.includeRuleCreated` | Alert types | bool | off | Alert for events made by a repeat rule. |
-| `notify.dedupe.bearResultsMinutes` | Alert types | int | 120 | |
-| `notify.codeExpiring.leadHours` | Alert types | int list | 6 | When to remind before a code expires. |
-| `notify.reminder.leadChoices` | Alert types | int list | 5,15,30,60 | Choices on "Remind me". |
-| `notify.reminder.graceMinutes` | Alert types | int 0..60 | 5 | A reminder due this long ago still goes out. |
-| `notify.reminder.maxPerUser` | Limits | int 1..500 | 50 | |
-| `notify.reminder.dedupeMinutes` | Alert types | int 0..120 | 15 | |
-| `notify.inbox.pageSize` | Channels | int 5..100 | 20 | |
-| `notify.inbox.retentionDays` | Channels | int 1..365 | 30 | |
-| `notify.inbox.countCacheSeconds` | Channels | int 0..300 | 30 | |
-| `notify.log.retentionDays` | Channels | int 1..90 | 14 | |
-| `notify.retention.batchSize` | Channels | int 100..10000 | 1000 | |
+| `notify.cap.push.per_user_per_day` | Limits | int 0..500 | 20 | 0 = no cap. |
+| `notify.batch.max_items` | Alert types | int 1..20 | 5 | Items listed in a merged message. |
+| `notify.retry.max_attempts` | Channels | int 1..10 | 4 | |
+| `notify.retry.delays_minutes` | Channels | int list | 1,5,30 | |
+| `notify.target.max_per_minute` | Limits | int 1..120 | 20 | Posts per target per minute. |
+| `notify.target.max_per_alliance` | Limits | int 1..20 | 3 | Targets one alliance may add. |
+| `notify.discord.allowed_hosts` | Channels | text list | `discord.com`, `discordapp.com`, `ptb.discord.com`, `canary.discord.com` | Webhook URL hosts. |
+| `notify.discord.embed_colour` | Channels | colour | site gold | Embed stripe. |
+| `notify.health.target_failures` | Channels | int 1..50 | 5 | Failures before a target shows in "Needs you". |
+| `notify.giftcode.suppress_when_auto_claim` | Alert types | bool | on | No "new code" alert for users whose codes are auto-claimed. |
+| `notify.receipts.include_already` | Alert types | bool | off | Receipt for "already claimed". |
+| `notify.event_new.include_rule_created` | Alert types | bool | off | Alert for events made by a repeat rule. |
+| `notify.dedupe.bear_results_minutes` | Alert types | int | 120 | |
+| `notify.code_expiring.lead_hours` | Alert types | int list | 6 | When to remind before a code expires. |
+| `notify.reminder.lead_choices` | Alert types | int list | 5,15,30,60 | Choices on "Remind me". |
+| `notify.reminder.grace_minutes` | Alert types | int 0..60 | 5 | A reminder due this long ago still goes out. |
+| `notify.reminder.max_per_user` | Limits | int 1..500 | 50 | |
+| `notify.reminder.dedupe_minutes` | Alert types | int 0..120 | 15 | |
+| `notify.inbox.page_size` | Channels | int 5..100 | 20 | |
+| `notify.inbox.retention_days` | Channels | int 1..365 | 30 | |
+| `notify.inbox.count_cache_seconds` | Channels | int 0..300 | 30 | |
+| `notify.log.retention_days` | Channels | int 1..90 | 14 | |
+| `notify.retention.batch_size` | Channels | int 100..10000 | 1000 | |
 | `pwa.enabled` | Channels | bool | on | Manifest link and service worker. |
-| `pwa.networkTimeoutMs` | Channels | int 500..15000 | 4000 | Wait before showing the offline page. |
-| `pwa.maxStaticEntries` | Channels | int 20..500 | 120 | |
+| `pwa.network_timeout_ms` | Channels | int 500..15000 | 4000 | Wait before showing the offline page. |
+| `pwa.max_static_entries` | Channels | int 20..500 | 120 | |
 | `calendar.feed.enabled` | Calendar | bool | on | Feed and per-item `.ics`. |
-| `calendar.feed.daysAhead` | Calendar | int 1..365 | 45 | |
-| `calendar.feed.maxItems` | Calendar | int 10..2000 | 500 | |
-| `calendar.feed.refreshMinutes` | Calendar | int 15..1440 | 60 | Hint for clients. |
-| `calendar.feed.cacheSeconds` | Calendar | int 0..3600 | 900 | |
-| `calendar.feed.perHour` | Limits | int 1..600 | 60 | |
-| `calendar.feed.defaultAlarmMinutes` | Calendar | int 0..1440 | 15 | 0 = none. |
-| `calendar.feed.alarmChoices` | Calendar | int list | 0,5,15,30,60 | |
-| `calendar.feed.cancelledKeepHours` | Calendar | int 0..168 | 24 | |
-| `calendar.feed.revokedRetentionDays` | Calendar | int 0..90 | 7 | |
-| `calendar.defaultDurationMinutes` | Calendar | int 5..720 | 30 | For items with no end. |
+| `calendar.feed.days_ahead` | Calendar | int 1..365 | 45 | |
+| `calendar.feed.max_items` | Calendar | int 10..2000 | 500 | |
+| `calendar.feed.refresh_minutes` | Calendar | int 15..1440 | 60 | Hint for clients. |
+| `calendar.feed.cache_seconds` | Calendar | int 0..3600 | 900 | |
+| `calendar.feed.per_hour` | Limits | int 1..600 | 60 | |
+| `calendar.feed.default_alarm_minutes` | Calendar | int 0..1440 | 15 | 0 = none. |
+| `calendar.feed.alarm_choices` | Calendar | int list | 0,5,15,30,60 | |
+| `calendar.feed.cancelled_keep_hours` | Calendar | int 0..168 | 24 | |
+| `calendar.feed.revoked_retention_days` | Calendar | int 0..90 | 7 | |
 | `share.chat.enabled` | Channels | bool | on | Copy for chat. |
 | `share.chat.formats` | Channels | text list | whatsapp,line,kakao,plain,discord | Formats offered. |
-| `share.chat.timeZones` | Channels | text list | UTC | Extra zones in time lines (the sender's zone is added). |
-| `share.chat.maxLength.<format>` | Channels | int | 3500 | |
-| `share.chat.maxUrlLength` | Channels | int | 1800 | Longest encoded text for "Open WhatsApp/LINE". |
-| `share.chat.perMinute` | Limits | int | 30 | |
-| `share.chat.discordSuppressEmbed` | Channels | bool | on | `<url>` form. |
+| `share.chat.time_zones` | Channels | text list | UTC | Extra zones in time lines (the sender's zone is added). |
+| `share.chat.max_length.<format>` | Channels | int | 3500 | |
+| `share.chat.max_url_length` | Channels | int | 1800 | Longest encoded text for "Open WhatsApp/LINE". |
+| `share.chat.per_minute` | Limits | int | 30 | |
+| `share.chat.discord_suppress_embed` | Channels | bool | on | `<url>` form. |
 | Template overrides | Templates | text per type and language | empty | Replace default text. |
 | Feature audiences | Members → Feature access | grammar | see section 9 | `notifications.manage`, `notifications.push`, `notifications.alliance-channels`, `schedule.feed`, `share.chat`. |
 
@@ -797,7 +830,7 @@ Privacy rules:
 - **Sensitive data never in messages** (D5). A test renders every type with a fixture and fails if the output contains a governor ID pattern, an email, the words in the shield/burn resource keys, or a location pair.
 - **Opt-out (M3)**: `IPlayerPrivacy` surfaces `Notification` and `Export` are always "drop". Target-moved, lineup and bear results skip opted-out players; the fan-out stage re-checks at send time, and `PlayerOptedOut` cancels queued deliveries (`CancelOnPlayerOptedOut` deletes rows by `subject_governor_id`, including the recipient's own derived messages). Lineup chat text drops opted-out names. Alliance posts never contain player names.
 - **Credentials**: webhook URLs and push endpoints and keys are encrypted at rest, masked in UI, excluded from backup export, and never logged. Calendar tokens are stored hashed (and protected for re-display), redacted in request logs, and revocable.
-- **SSRF**: the server only posts to Discord hosts and push-service hosts on the allow lists, over `https`, no redirects followed, 10 s timeout (`notify.http.timeoutSeconds`, default 10).
+- **SSRF**: the server only posts to Discord hosts and push-service hosts on the allow lists, over `https`, no redirects followed, 10 s timeout (`notify.http.timeout_seconds`, default 10).
 - **Abuse**: webhook creation is limited per alliance and per user; Discord mentions are always suppressed except one explicit role id; an officer who loses the officer role can no longer edit targets, and the owner can disable any target.
 - **Lock screen**: the "hide details" switch.
 - **Unsubscribe**: every push can be turned off from the device and the Notifications page; deleting an account deletes its subscriptions, preferences, reminders and feed.
@@ -823,9 +856,9 @@ Privacy rules:
 | Lineup re-published | Silent inside 30 minutes; after that a new message. |
 | Event rescheduled after reminders sent | `EventRescheduled` notifies signed-up users; unsent explicit reminders move; a sent one is not re-sent. |
 | Event cancelled | Unsent reminders are cleared at dispatch (item missing or cancelled); the feed keeps `STATUS:CANCELLED` for 24 h. |
-| Item list from S2 is empty or fails | The feed returns the sign-ups part only and a `X-Partial` comment line is not added; the failure is logged. Never a 500 for a calendar client (returns last good ETag copy for `notify.calendar.staleSeconds`, default 3600, from memory). |
+| Item list from S2 is empty or fails | The feed returns the sign-ups part only and a `X-Partial` comment line is not added; the failure is logged. Never a 500 for a calendar client (returns last good ETag copy for `notify.calendar.stale_seconds`, default 3600, from memory). |
 | User changes time zone | Quiet hours use the stored zone at send time; a change takes effect for the next tick. |
-| Invalid or unknown time zone id | Fall back to `me.defaultTimeZone`; log once. |
+| Invalid or unknown time zone id | Fall back to `me.default_time_zone`; log once. |
 | DST change | `TimeZoneInfo` conversion; a window that does not exist on that day starts at the next valid minute. |
 | Quiet window ends while the message is expired | Dropped as `skipped(expired)`, never sent late. |
 | Banned user | Excluded at fan-out; existing subscriptions are skipped. |
@@ -849,11 +882,11 @@ Privacy rules:
 
 - Every `IDomainEvent` type in the assembly is in the handled table or the ignore list (architecture test); `EventStartingSoon`, `LineupPublished`, `EventScheduled`, `BearHuntResultsSaved`, `RemovalRequested` each produce a message in tests.
 - A gift code published creates exactly one message and one delivery per opted-in user and channel; a second publish of the same code creates none.
-- With `notify.giftcode.suppressWhenAutoClaim` on, a user with active auto-redeem gets the receipt but not "new code".
+- With `notify.giftcode.suppress_when_auto_claim` on, a user with active auto-redeem gets the receipt but not "new code".
 - Three codes published within the batch window produce one merged push per user.
 - Quiet hours 23:00 to 07:00 in `Africa/Cairo`: a push due at 02:00 local is deferred to 07:00 local, and dropped if it expired before then. In-app is delivered at once.
 - A lineup publish tells each placed member their team and row, tells signed-up unplaced members they are not placed, posts a link-only message to targets, and contains no player name.
-- Opted-out players get no `target.moved` and are dropped from chat lineups; `PlayerOptedOut` cancels queued deliveries.
+- Opted-out players get no `target.alert` and are dropped from chat lineups; `PlayerOptedOut` cancels queued deliveries.
 - A push endpoint returning 410 deletes the subscription.
 - Subscribe rejects an endpoint on a host outside the allow list and a non-https endpoint.
 - VAPID private key is never in any response, log line, export or `appsettings`.
@@ -881,17 +914,17 @@ Privacy rules:
 
 | # | PR | Size | Depends on | Migration |
 |---|---|---|---|---|
-| 1 | **Notifier core**: catalog, `notification_message`/`delivery`/`pref`/`user_settings`/`template`, `INotifier`, fan-out and delivery jobs, in-app channel, renderer, retention job, settings registration, admin Channels + Alert types + Templates + Send log, handlers for the existing events (`GiftCodePublished`, `EventStartingSoon`, `EventScheduled` with `FromRule`, `LineupPublished`, `BearHuntResultsSaved`, `RemovalRequested`), new events `GiftCodeRedeemed`, `ClaimDecided`, `GiftCodeExpiringSoon` and their raise points, architecture test. Ships with push and Discord off. | L | S1 PR 2 (Me context), S2 PR 1 (settings catalog) | `notifications_core` |
+| 1 | **Notifier core**: catalog, `notification_message`/`delivery`/`pref`/`user_settings`/`template`, `INotifier`, fan-out and delivery jobs, in-app channel, renderer, retention job, settings registration, admin Channels + Alert types + Templates + Send log, handlers for the existing events (`GiftCodePublished`, `EventStartingSoon`, `EventScheduled` with `FromRule`, `LineupPublished`, `BearHuntResultsSaved`, `RemovalRequested`), new events `ClaimDecided`, `GiftCodeExpiringSoon` and their raise points, the handled and ignored event lists, architecture test. Ships with push and Discord off. | L | S1-2 (Me context), S2-1 (settings catalog) | `0064_notifications_core` |
 | 2 | **Notifications page and inbox**: `/notifications` inbox and settings, quiet hours, scope, unread count in the shell, avatar-menu link wiring with S3. | M | 1, S3 menu PR | none (uses 1) |
 | 3 | **PWA** (G1): manifest changes, `sw.js`, offline page, maskable icon, `pwa.js`, admin switch, layout line, anonymous routes. | M | none | none |
-| 4 | **Web push** (G2): VAPID keys admin, `push_subscription`, subscribe endpoints, push channel, service worker push handlers, device UI, tests with fake sender. | M | 1, 2, 3 | `push_subscription` (stacked on 1) |
-| 5 | **Discord webhooks** (G3): `notify_target`, channel, officer page, admin alliance channels, failover groups, health. | M | 1, S1 (officer gate) | `notify_targets` (stacked on 4) |
-| 6 | **Schedule alerts and reminders** (C2 reminders): handlers for `ScheduleItemStartingSoon`, `EventRescheduled`, `KvkDayEnded`, `KvkRanksCaptured`, `IReminderService`, `user_reminder`, `ReminderDispatchJob`. | M | 1, S2 PR 4 and 5 | `user_reminder` (stacked on 5) |
-| 7 | **Calendar** (C2): `IcsWriter`, per-item `.ics`, feed with tokens, card on settings, request-log redaction. | M | 2, S2 PR 4 | `calendar_feed` (stacked on 6) |
-| 8 | **Copy for chat** (G7): formatter, endpoint, partial, `user_preference.chat_format`, sources for codes, schedule, lineup, bear results. | S | none (needs S7 hooks for placement) | `user_pref_chat_format` (stacked on 7) |
-| 9 | **Code alerts and receipts polish** (F4 delivery): auto-claim suppression, receipts batching, expiry reminder job, `S7` page links. | S | 1, 4 | none |
+| 4 | **Web push** (G2): VAPID keys admin, `push_subscription`, subscribe endpoints, push channel, service worker push handlers, device UI, tests with fake sender. | M | 1, 2, 3 | `0074_push_subscription` |
+| 5 | **Discord webhooks** (G3): `notify_target`, channel, officer page, admin alliance channels, failover groups, health. | M | 1, S1 (officer gate) | `0079_notify_targets` |
+| 6 | **Schedule alerts and reminders** (C2 reminders): handlers for `ScheduleItemStartingSoon`, `EventRescheduled`, `KvkDayEnded`, `KvkRanksCaptured`, `IReminderService`, `user_reminder`, `ReminderDispatchJob`. | M | 1, S2 PR 4 and 5 | `0085_user_reminder` |
+| 7 | **Calendar** (C2): `IcsWriter`, per-item `.ics`, feed with tokens, card on settings, request-log redaction. | M | 2, S2 PR 4 | `0087_calendar_feed` |
+| 8 | **Copy for chat** (G7): formatter, endpoint, partial, `user_preference.chat_format`, sources for codes, schedule, lineup, bear results. | S | none (needs S7 hooks for placement) | `0088_user_pref_chat_format` |
+| 9 | **Code alerts and receipts** (F4 delivery): `NotifyOnGiftCodeAutoClaimed` (per-user coalescing), `CancelOnGovernorUnlinked`, auto-claim suppression, expiry reminder job, `S7` page links. | S | 1, 4, S7-i (raises `GiftCodeAutoClaimed`) | none |
 
-Order: 3 can start at once; 1 then 2; 4 to 9 follow. Migrations chain 1, 4, 5, 6, 7, 8, so those stack. Each PR goes through the Codex review loop; none is merged by an agent.
+Order: 3 can start at once; 1 then 2; 4 to 9 follow. Migrations chain 1, 4, 5, 6, 7, 8, so those stack. These are S6-1 to S6-9 in the global order of `2026-12-06-q1-index.md` (which also fixes the migration numbers). Each PR goes through the Codex review loop; none is merged by an agent.
 
 ---
 
@@ -906,9 +939,9 @@ None. All design calls above are decisions; the owner can change any default fro
 | From | Needs |
 |---|---|
 | S1 | `IMeAccessor` (`TimeZoneId`, `Kingdom.Kid`, `Alliance.Aid`, `IsOfficerOf`), `IPlayerPrivacy` + `PrivacySurface.Notification`/`Export`, `IAccessService.GateForAsync`, `RateKeys.For`, feature keys `notifications.manage`, `schedule.feed`, events `GovernorLinked`, `GovernorVerified`, `GovernorUnlinked`, `PlayerOptedOut`. |
-| S2 | `IScheduleService`, `ScheduleItem.Key/Kid/Aid`, `ISettings` catalog, events `ScheduleItemStartingSoon`, `EventRescheduled`, `KvkDayEnded`. |
+| S2 | `IScheduleService` (`GetAsync` returning `ScheduleResult`, `FindAsync`), `ScheduleItem.Key/Kid/Aid`, `ISettings` catalog, `schedule.default_duration_minutes`, events `ScheduleItemStartingSoon`, `EventRescheduled`, `KvkDayEnded`. |
 | S3 | Avatar menu row for Notifications, `ChangelogEntryPublished`. |
-| S4 | Raise `TargetMoved`; register chat sources. |
+| S4 | Raise `TargetAlertRaised`; `IChangeFeed.ByIdAsync` for the alert text; register chat sources (`player-card`, `alliance-roster`, `kingdom-card`, `compare`). |
 | S5 | `KvkRanksCaptured` (handled here, final only). |
-| S7 | Place the Remind me, Add to calendar and Copy for chat buttons; raise `SignupPromoted`; show receipts from `GiftCodeRedeemed`. |
-| S8 | Place the Notifications admin section; read `INotifyHealth.BrokenTargetsAsync`; handle `ClaimDecided` raise points in the claims flow it owns (this spec adds only the event raise). |
+| S7 | Place the Remind me (calls `IReminderService` through `POST /notifications/reminders`), Add to calendar (`GET /calendar/item.ics?key=`) and Copy for chat buttons; raise `SignupPromoted`, `SignupWaitlisted` and `GiftCodeAutoClaimed`; show receipts from its own `gift_code_redemptions` query. |
+| S8 | Create the Notifications admin category (sections are added by S6 PRs); read `INotifyHealth.BrokenTargetsAsync`; handle `ClaimDecided` raise points in the claims flow it owns (this spec adds only the event raise). |

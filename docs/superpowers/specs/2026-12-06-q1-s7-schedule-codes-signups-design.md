@@ -8,7 +8,7 @@
   - `2026-12-06-q1-s1-me-and-access-design.md`: `IMeAccessor`/`MeContext`/`MePrefill`, `IEligibility` (must be merged before the PRs marked "S1" in section 12), `EligibilityActions`, feature keys `schedule.view`, `schedule.personal`, `alliance.officer-views`, `signups.manage`, `IPlayerPrivacy`, `[Previewable]`, `Eligibility.Reason.*` resources, `_VerificationLadder`.
   - `2026-12-06-q1-s2-schedule-insights-quota-settings-design.md`: `IScheduleService`, `ScheduleItem`, `ScheduleQuery`, schedule mappings and `ScheduleMappingJob`, `EventRescheduled`, `ISettings`/`SettingsCatalog`, quota planner `IQuotaConsumer`.
   - `2026-12-06-q1-s3-navigation-search-changelog-design.md`: nav rows, `LegacyRedirectMiddleware`, `K/_KingdomPicker`, sub-nav strip, shell model.
-  - `2026-12-06-q1-s6-reach-notifications-design.md` (still being written): handlers for the domain events raised here. Until it exists this spec calls it `INotificationService` (**provisional**).
+  - `2026-12-06-q1-s6-reach-notifications-design.md`: `IReminderService` and `POST /notifications/reminders` (Remind me), `GET /calendar/item.ics?key=` (Add to calendar), `K/_CopyForChat` and `IChatShareSource`, and the handlers for the domain events raised here (`NotifyOnSignupPromoted`, `NotifyOnSignupWaitlisted`, `NotifyOnGiftCodeAutoClaimed`, `NotifyOnEventRescheduled`).
   - `2026-12-06-q1-s5-kvk-design.md`: only the optional officer panel for prep zero-pointers (B3, Q2) through `IOfficerPanel` (section 6.7).
 
 Stay inside scope: S2 owns the schedule data model, the mapping tables, the mapping job and the admin mapping page. S6 owns delivery (push, Discord, `.ics`). S7 owns the pages, the sign-up service changes and the gift-code page.
@@ -95,7 +95,7 @@ Access: feature key `schedule.view` (S1, default everyone). Personal actions nee
 | Kingdom events | `ApiEvent` (and merged items that came from it) |
 | Mine | items whose `EventId` is in my sign-ups (`ISignupsQuery.MyEventIdsAsync`) or whose `Aid` is my alliance |
 
-   "Mine" is computed by S7, so S7 does not use `ScheduleQuery.GovernorId` (S2 types it `long?`, governor IDs here are strings; see "Interfaces expected").
+   "Mine" is computed by S7 (it also includes my alliance's items, which `ScheduleQuery.GovernorId` does not cover), so S7 leaves `ScheduleQuery.GovernorId` (S2, `string?`) null.
 4. Freshness line (`K/_DataStatus`): "Game calendar updated 40 minutes ago."
 5. The list (below). Then, for the owner only, the hint "3 game events have no event type. Map them" linking to `/admin/schedule-mapping` (`schedule.page.show_mapping_hint`).
 
@@ -131,8 +131,9 @@ Day boundaries use `MeContext.TimeZoneId` (signed in) or UTC (signed out), with 
 | Deadline passed | disabled | Closed |
 | No sign-up for the item | none | |
 
-- "Remind me": toggles a reminder through `INotificationService` (provisional): `SetReminderAsync(userId, itemKey, leadMinutes?, on)`. The route `POST /schedule/remind` is S7's; the service is S6's. Signed out: the button links to sign-in.
-- "Calendar": link to the `.ics` for the item. The route and file builder are S6 (C2), provisional `GET /calendar/item.ics?key=`.
+- "Remind me": S6's reminder button flow. The button posts `{itemKey, leadMinutes}` to S6's `POST /notifications/reminders`, which calls `IReminderService.SetAsync(userId, itemKey, leadMinutes)` (lead from `notify.reminder.lead_choices`); "Reminder on" opens the same menu with "Turn off" (`IReminderService.ClearAsync`). The row state comes from `IReminderService.GetAsync` (one call per page for the shown keys). Signed out: the button links to sign-in. Needs `schedule.personal`.
+- "Calendar": link to S6's `GET /calendar/item.ics?key={ScheduleItem.Key}` (S6 §4.5, C2).
+- "Copy for chat": S6's `K/_CopyForChat` with `ChatShareRef("schedule-item", Key)` (and `schedule-day` on the day heading). The gift-code page puts `ChatShareRef("giftcodes", "active")` next to Copy all, and the lineup page `ChatShareRef("lineup", code)`. The sources are S6's (S6 §4.6).
 - Phones: the row shows the primary sign-up button only. The other actions sit in a "More" button that opens `K/_Sheet`.
 
 **States:**
@@ -241,7 +242,7 @@ Troop: Cavalry T9
 
 **My entry card** (`You're in`): name, ID, power, state. If waitlisted: "You are #3 on the waitlist. We will tell you if a place opens." plus the nudge to link a player if the entry has no account. Buttons: Change, Withdraw. Edit rights: the account (`user_id`) or the token cookie (4.6).
 
-**States:** closed ("Sign-ups are closed"), cancelled (404 as today), full with waitlist ("This event is full. Join the waitlist; you move up when someone withdraws."), full without waitlist (existing notice), no access (S1 gate), signed-out preview when `events.signups` is set to preview (S1 must mark it previewable; the preview shows name, time, count and the sign-in panel, never names).
+**States:** closed ("Sign-ups are closed"), cancelled (404 as today), full with waitlist ("This event is full. Join the waitlist; you move up when someone withdraws."), full without waitlist (existing notice), no access (S1 gate), signed-out preview when `events.signups` is set to preview (S1 §6.3 marks it previewable; the preview shows name, time, count and the sign-in panel, never names).
 
 | Key | English |
 |---|---|
@@ -430,24 +431,30 @@ Panel "Claimed for you" on `/gift-codes`, signed in and registered, when `giftco
 
 ## 5. Data model
 
-Migration numbers are provisional (`NNNN`); renumber at merge (S1 to S8 all add migrations).
+Migration numbers are the global Q1 numbers from `2026-12-06-q1-index.md` (head before Q1 is 0051): S7-a `0075_schedule_view_audience.sql` (copies the `events.calendar` audience into `schedule.view` only when no row exists), S7-d `0076_signup_accounts.sql`, S7-c `0080_event_rescheduled.sql`, S7-e `0081_signup_waitlist.sql`, S7-i `0082_gift_receipts.sql`.
 
-### 5.1 `NNNN_signup_accounts.sql` (PR d)
+### 5.1 `0076_signup_accounts.sql` (PR d), `0080_event_rescheduled.sql` (PR c), `0075_schedule_view_audience.sql` (PR a)
 
 ```sql
+-- 0076_signup_accounts.sql (S7-d)
 ALTER TABLE event_signups
   ADD COLUMN user_id BIGINT NULL AFTER governor_id,
   ADD KEY ix_event_signups_user (user_id, event_id),
   ADD CONSTRAINT fk_event_signups_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE SET NULL;
+-- 0080_event_rescheduled.sql (S7-c)
 ALTER TABLE events
   ADD COLUMN rescheduled_from_utc DATETIME(6) NULL,
   ADD COLUMN rescheduled_utc DATETIME(6) NULL;
-INSERT INTO feature_access ... -- copy events.calendar audience into schedule.view (same migration, only when no row exists)
+-- 0075_schedule_view_audience.sql (S7-a): copy the events.calendar audience into schedule.view, only when no row exists
+INSERT INTO feature_access (feature_key, audience)
+SELECT 'schedule.view', audience FROM feature_access
+WHERE feature_key = 'events.calendar'
+  AND NOT EXISTS (SELECT 1 FROM feature_access WHERE feature_key = 'schedule.view');
 ```
 
-`rescheduled_*` belong to PR c; they are listed in that PR's own migration `NNNN_event_rescheduled.sql`. The feature-access copy is in PR a.
+The column names of `feature_access` are checked against the live schema when the PR is written (only the two values matter).
 
-### 5.2 `NNNN_signup_waitlist.sql` (PR e)
+### 5.2 `0081_signup_waitlist.sql` (PR e)
 
 ```sql
 ALTER TABLE event_signups
@@ -462,7 +469,7 @@ ALTER TABLE event_types
 
 Every existing query on `event_signups` that feeds lineups, counts, reports and the CSV must filter `state = 'in'` (list in 6.2). The CSV export gains a `state` column.
 
-### 5.3 `NNNN_gift_receipts.sql` (PR i)
+### 5.3 `0082_gift_receipts.sql` (PR i)
 
 ```sql
 ALTER TABLE gift_code_redemptions
@@ -490,6 +497,8 @@ Existing rows get `via = 'queue'` by default (history before the change cannot b
 | strip dismiss | browser `localStorage` only | listed on the privacy page by S8 |
 
 No new table for schedule pages, the strip, or officer views.
+
+**Privacy catalog (S8 M2).** Each PR adds its `StoreDescriptor`s: S7-d updates the existing `event_signups` descriptor (now holds `user_id`; group activity, user-clearable stays no: withdraw from each event instead) and replaces the browser cookie `ks_su_<code>` with `ks_sv_<code>` (Cookie, browser, path `/sign-ups`, `setting:events.edit_cookie_keep_days` after the event; the old name stays listed until the last old cookie has expired); S7-b adds the BrowserKey `ks_strip_hidden` (localStorage, browser, until cleared); S7-i adds `gift_receipt_seen` (Table, activity, account, user-clearable, `IPrivacyStore` `ReceiptSeenPrivacyStore`) and notes that receipts are rows of the existing `gift_code_redemptions` store. Stored per-language text: the availability presets (`events.availability_presets`, a label per language) register an `ILocalizedTextSource` `signups.presets` (S7-d) for S8's Languages page.
 
 ---
 
@@ -580,9 +589,9 @@ Withdrawing and joining again puts the member at the back. Cancelling an event l
 
 **Lineups, counts, reports:** these must read `state = 'in'` only: `SignupService.ListAsync`, `ListByGovernorsAsync`, `CountAsync`, `CountsAsync`, `ReliabilityAsync` (waitlist rows have no attendance anyway), `LineupService.PlacedAsync/BenchPageAsync`, `SignupReports`, the admin sign-up list and CSV (CSV lists both with a `state` column). A promoted member after a lineup is published lands on the bench.
 
-**Cookies:** new entry cookies are `ks_sv_{code}`, `Path=/sign-ups`, expiring `events.signup_cookie_days_after_end` (30, was hardcoded) after the event ends. Both prefixes are read.
+**Cookies:** new entry cookies are `ks_sv_{code}`, `Path=/sign-ups`, expiring `events.edit_cookie_keep_days` (S2 sweep key, 30, was hardcoded) after the event ends. Both prefixes are read.
 
-**Sign-up horizon:** the hardcoded 60 days in `SignupsController.Index` becomes `events.signup_horizon_days` (60).
+**Sign-up horizon:** the hardcoded 60 days in `SignupsController.Index` becomes `events.signup_horizon_days` (S2 sweep key, 60).
 
 ### 6.3 `ISignupsQuery` (new, `Features/Events/`)
 
@@ -611,7 +620,7 @@ public interface ISignupsQuery
 - `GiftRedeemService.ReceiptsAsync(governorId, sinceUtc, limit, includeAttention)`: rows with `via = 'queue'` and (`status = 'success'` and `redeemed_utc >= since`, or, when attention is on, `status IN ('manual','invalid_id','rejected')` and `updated_utc >= since`), newest first.
 - `GiftCodePagePlanner` builds the page model: status per code through the existing `ResultsForAsync(governorId, codeIds)`, progress through `ClaimProgressAsync`, and the actions through `IEligibility` (one call per action, rules cached 60 s by S1).
 - `HomeClaimService.EligibilityAsync` is rewritten on `IEligibility(GiftCodesClaimAll)` and keeps the data-state cases (`NotRegistered`, `PlayerPaused`). `GiftCodePlayers.MayRegister` is removed (S1 PR deletes it); `RegisterSelfAsync` takes `GovernorFacts` from the stored copy when available.
-- **New domain event** `GiftCodeAutoClaimed(string GovernorId, long CodeId, string Code, string Outcome, DateTime OccurredUtc)`, raised from the redeemer once per `(code, governor)` when a **queue** redemption reaches a final status (`success`, `already`, `rejected`, `invalid_id`, `manual`). It is raised from the SQL transition (`UPDATE ... WHERE status = 'queued'` affected one row), so a retry cannot raise it twice. S6 resolves governor to account (reverse lookup of the link) and sends "auto-claimed for you" (F4 delivery), coalescing per user over `notify.coalesce_minutes` because one new code can finish thousands of rows over a few minutes. S7 does not send anything.
+- **New domain event** `GiftCodeAutoClaimed(string GovernorId, long CodeId, string Code, string Outcome, DateTime OccurredUtc)`, raised from the redeemer once per `(code, governor)` when a **queue** redemption reaches a final status (`success`, `already`, `rejected`, `invalid_id`, `manual`). It is raised from the SQL transition (`UPDATE ... WHERE status = 'queued'` affected one row), so a retry cannot raise it twice. S6's `NotifyOnGiftCodeAutoClaimed` resolves governor to account (reverse lookup of the link) and sends "auto-claimed for you" (F4 delivery), coalesced per user by the type's batch window (`notify.type.gift.autoclaimed.batch_seconds`, default 300 s) because one new code can finish thousands of rows over a few minutes. S7 does not send anything. This is the only receipt event (S6 dropped its draft `GiftCodeRedeemed`).
 
 ### 6.6 Officer views logic
 
@@ -650,10 +659,10 @@ Any registered panel renders as an extra tab after the three built-in ones. S5 m
 
 | Event | Raised by | Handled by |
 |---|---|---|
-| `SignupWaitlisted(EventId, Code, GovernorId, UserId?, Position, OccurredUtc)` | `SignupService.SubmitAsync` | S6 (optional "you are on the waitlist" notice; off by default) |
-| `SignupPromoted(EventId, Code, TypeSlug, GovernorId, UserId?, StartsUtc, OccurredUtc)` | `PromoteAsync` | S6: sends "A place opened. You are in {event}." through `INotificationService` (provisional) to the bound account, else to the account linked to that governor; no account means no notice (the page shows it) |
-| `GiftCodeAutoClaimed(...)` | redeemer (6.5) | S6 |
-| `EventRescheduled` (S2) | S2 | S7 `RescheduleNoteHandler`; S6 |
+| `SignupWaitlisted(EventId, Code, GovernorId, UserId?, Position, OccurredUtc)` | `SignupService.SubmitAsync` | S6 `NotifyOnSignupWaitlisted` (type `signup.waitlisted`, off by default) |
+| `SignupPromoted(EventId, Code, TypeSlug, GovernorId, UserId?, StartsUtc, OccurredUtc)` | `PromoteAsync` | S6 `NotifyOnSignupPromoted` (type `signup.promoted`): "A place opened. You are in {event}." to the bound account, else to the account linked to that governor; no account means no notice (the page shows it) |
+| `GiftCodeAutoClaimed(GovernorId, CodeId, Code, Outcome, OccurredUtc)` | redeemer (6.5) | S6 `NotifyOnGiftCodeAutoClaimed` (coalesced per user) |
+| `EventRescheduled` (S2) | S2 | S7 `RescheduleNoteHandler`; S6 `NotifyOnEventRescheduled` |
 | `GovernorLinked` (S1) | S1 | none needed: legacy rows appear through the governor match for Verified users |
 
 Handlers run after commit and never throw into the request.
@@ -726,8 +735,7 @@ All keys go through S2's `ISettings` and `SettingsCatalog` (group shown, edited 
 | `events.waitlist_sweep_minutes` | int 1 to 60 | 5 | Sweep interval |
 | `events.my_past_days` | int 7 to 365 | 90 | History in My sign-ups |
 | `events.my_signups_adopt_cookies` | bool | true | Bind remembered entries to the account |
-| `events.signup_cookie_days_after_end` | int 0 to 365 | 30 | Entry cookie life after the event |
-| `events.signup_horizon_days` | int 1 to 365 | 60 | How far ahead the list looks (was hardcoded) |
+| `events.edit_cookie_keep_days`, `events.signup_horizon_days` | (S2 sweep keys) | 30, 60 | Defined by S2 §8.2; read here for the entry cookie life and the list horizon |
 
 Per event type, on the existing type edit page: `waitlist_enabled` (bool, default on) and `waitlist_max` (int 0 to 500, default 20).
 
@@ -773,7 +781,7 @@ Admin text for presets and event type names is per language; saving with an empt
 | `schedule.view` (S1) | everyone | `/schedule` |
 | `schedule.personal` (S1) | signed-in | Remind me, Mine chip |
 | `events.calendar` (existing) | as today | Header strip, Home calendar card |
-| `events.signups` (existing) | as today | Sign-up pages, My sign-ups. S1 should mark it Previewable (asked in "Interfaces expected") |
+| `events.signups` (existing) | as today | Sign-up pages, My sign-ups. Previewable (S1 §6.3) |
 | `giftcodes.list` (existing, Previewable in S1) | everyone | `/gift-codes` list and preview |
 | `giftcodes.redeem` (existing) | as today | Status, claim all, receipts |
 | `alliance.officer-views` (S1) | officer | `/alliance/officers` |
@@ -873,17 +881,17 @@ All: every new string exists in English and Arabic; pages pass the RTL check; no
 
 | # | PR | Size | Depends on | Migration |
 |---|---|---|---|---|
-| a | **Schedule page** (C1): controller, three views, chips, kingdom switch, fetch button, reminders hook, delete Events hub and `EventsService`, `schedule.view` audience copy | L | S2 schedule model (PR 4), S3-a nav and redirects, S1 `MeContext` | audience copy only (data) |
+| a | **Schedule page** (C1): controller, three views, chips, kingdom switch, fetch button, reminders hook, delete Events hub and `EventsService`, `schedule.view` audience copy, S3 menu row `tools.schedule` gated by `schedule.view` and redirect rows `/events*` moved to Active | L | S2-4 (schedule model), S3-a and S3-b (nav and redirects), S1-2 (`MeContext`); the Remind me button appears once S6-6 has merged | `0075_schedule_view_audience` (data) |
 | b | **Header strip** (C5): `DayStripBuilder`, layout partial, dismiss script, settings | S | a, S3 shell model | none |
-| c | **API event surfacing** (C10): reschedule note, badges, mapping hint, journey test | S | a, S2 mapping and reminders (PR 5) | `NNNN_event_rescheduled.sql` |
-| d | **One-tap sign-up and local-time grid** (D1): quick join, `LastAnswersAsync`, presets, grid, `ISignupsQuery`, cookie rename, `user_id` | M | S1 `IEligibility` and `IMeAccessor` | 5.1 (`user_id`) |
-| e | **Waitlist** (D2): state column, submit and promote logic, sweep job, admin waitlist and type fields, events | M | d | 5.2 |
+| c | **API event surfacing** (C10): reschedule note, badges, mapping hint, journey test | S | a, S2-5 (mapping and reminders) | `0080_event_rescheduled` |
+| d | **One-tap sign-up and local-time grid** (D1): quick join, `LastAnswersAsync`, presets, grid, `ISignupsQuery`, cookie rename, `user_id` | M | S1-4 (`IEligibility`), S1-2 (`IMeAccessor`) | `0076_signup_accounts` |
+| e | **Waitlist** (D2): state column, submit and promote logic, sweep job, admin waitlist and type fields, events | M | d | `0081_signup_waitlist` |
 | f | **My sign-ups** (D3): `/sign-ups/mine`, adoption, Verified legacy rows | S | d | none |
-| g | **Officer views** (D10): `/alliance/officers`, zero-pointers, public page cleanup, `IOfficerPanel`, nav row | S | S1 feature key and `IPlayerPrivacy`, S3 nav | none |
+| g | **Officer views** (D10): `/alliance/officers`, zero-pointers, public page cleanup, `IOfficerPanel`, nav row | S | S1-3 (feature key), S1-7 (`IPlayerPrivacy`), S3-a (nav; this PR adds the `alliance.officers` row) | none |
 | h | **Gift codes on one page** (F1, F2): merged page, my panel, status, expiry, counts, copy all, claim all, reasons component, `/me` redirect, `HomeClaimService` on `IEligibility` | L | S1 `IEligibility` (and the S1 PR that deletes `MayRegister`) | none |
-| i | **Receipts** (F4 UI): migration, `via`, event, panel, seen | S | h; S6 consumes the event | 5.3 |
+| i | **Receipts** (F4 UI): migration, `via`, event, panel, seen | S | h; S6-9 consumes the event | `0082_gift_receipts` |
 
-Order: a, b, c; d, e, f; g; h, i. Groups can run in parallel as stacked PRs where migrations chain (d, e). Each PR goes through the Codex review loop; no agent merges (merge deploys).
+Order: a, b, c; d, e, f; g; h, i. Groups can run in parallel as stacked PRs where migrations chain (d, e). These are S7-a to S7-i in the global order of `2026-12-06-q1-index.md`. Each PR goes through the Codex review loop; no agent merges (merge deploys).
 
 ---
 
@@ -898,10 +906,10 @@ None. Decisions the owner may veto: the public attendance table stays public (`b
 | From | Expected | Why |
 |---|---|---|
 | S1 | `IMeAccessor`, `MeContext`, `IEligibility`, `EligibilityActions.SignupsJoin`/`GiftCodes*`, `Eligibility.Reason.*`, `IPlayerPrivacy`, `RateKeys.For` | One-tap, reasons, opt-out, limits |
-| S1 | Mark `events.signups` as Previewable (shared sign-up links) | 4.4 preview |
+| S1 | `events.signups` is Previewable (S1 §6.3, done) | 4.4 preview |
 | S1 | Seed rules as in its 5.4 (register: linked or none, claim-all and auto-redeem: verified) | Matches overhaul F1 |
 | S2 | `IScheduleService`, `ScheduleItem`, `IScheduleMappingQueue.CountUnmappedAsync`, `EventRescheduled`, `ISettings`, `IQuotaConsumer` | Pages, hint, notes, settings, planner |
-| S2 | Note: `ScheduleQuery.GovernorId` is `long?` but governor IDs here are strings; S7 does not use it. Please change it to `string?` or drop it. | Mismatch |
-| S3 | `K/_KingdomPicker`, redirects for `/events*`, shell model hook for `DayStrip`, a nav row "Officer views" (`/alliance/officers`, key `alliance.officer-views`), and `tools.schedule` gated by `schedule.view` instead of `events.calendar` once S7 ships | Navigation |
-| S6 | `INotificationService` (provisional) with `SetReminderAsync`; the `.ics` route; handlers for `SignupPromoted`, `SignupWaitlisted`, `GiftCodeAutoClaimed`, `EventRescheduled` with per-user coalescing | Delivery |
+| S2 | `ScheduleResult.Partial` and `SourceAges` (page notices); `ScheduleQuery.GovernorId` is now `string?` (S7 leaves it null); sweep keys `events.edit_cookie_keep_days`, `events.signup_horizon_days`, `game.troop_types` | Pages, settings |
+| S3 | `K/_KingdomPicker`, redirects for `/events*`, shell model hook for `DayStrip`, the nav row "Officer views" (`alliance.officers`, `/alliance/officers`, key `alliance.officer-views`; in S3 §4.1), `tools.schedule` gated by `schedule.view` (S3 §4.1), and "My sign-ups" in the avatar menu | Navigation |
+| S6 | `IReminderService` (`GetAsync`, `SetAsync`, `ClearAsync`) behind `POST /notifications/reminders`; `GET /calendar/item.ics?key=`; `K/_CopyForChat`; handlers `NotifyOnSignupPromoted`, `NotifyOnSignupWaitlisted`, `NotifyOnGiftCodeAutoClaimed` (coalesced per user), `NotifyOnEventRescheduled` | Delivery |
 | S5 | Optional `IOfficerPanel` implementation for prep zero-pointers | B3 later |
