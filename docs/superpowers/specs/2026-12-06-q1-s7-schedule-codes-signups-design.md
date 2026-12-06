@@ -118,7 +118,7 @@ Day boundaries use `MeContext.TimeZoneId` (signed in) or UTC (signed out), with 
 
 - Time block: local time big, UTC small below (hidden when `schedule.page.show_utc` is off).
 - Title (already localized by S2), kind badge, provenance badge "From the game calendar" when `AlsoFrom` has `ApiEvent`.
-- State: `Live` shows a gold dot and "ends in 41m"; `Upcoming` shows a countdown (existing `countdown.js` via `K/_Countdown`); `Cancelled` is struck through with "Cancelled".
+- State: `Live` shows an accent dot (`--k-accent`, the v2 Night theme's violet-to-cyan accent; v2 has no gold) and "ends in 41m"; `Upcoming` shows a countdown (existing `countdown.js` via `K/_Countdown`); `Cancelled` is struck through with "Cancelled".
 - Sign-up button state, from `ISignupsQuery.SummariesAsync`:
 
 | State | Button | Text |
@@ -186,7 +186,7 @@ Reset in 04:12:33 (00:00 UTC)  |  Today:  ● Bear Hunt 20:00   Clash 21:30   +2
 
 - Height 36 px desktop, 32 px phone, text 12 to 13 px. Phone: one line, the chips scroll sideways; the reset block always comes first.
 - Reset countdown rolls over every 24 hours with the existing `K/_Countdown` (period 86400 s).
-- Chips: up to `strip.max_items` (3) live or upcoming items of the current game day, kinds from `strip.include_kinds`. A live item has a gold dot. "+N more" and every chip link to `/schedule?view=today`.
+- Chips: up to `strip.max_items` (3) live or upcoming items of the current game day, kinds from `strip.include_kinds`. A live item has an accent dot (`--k-accent`, as in 4.1). "+N more" and every chip link to `/schedule?view=today`.
 - No items: "No events today". No game calendar data: only the reset block shows. Nothing is ever an error state in the strip.
 - Hidden on `strip.hide_paths` (`/schedule`, `/admin`, `/signin`), and when `strip.enabled` is off, and when the visitor cannot use `events.calendar`.
 - Dismiss: the `x` stores `ks_strip_hidden=<unix time>` in `localStorage` (not a cookie); the strip returns after `strip.dismiss_hours` (24; 0 means it cannot be dismissed).
@@ -214,7 +214,7 @@ S2 owns the mapping table, the job, the admin page and the `events.origin` colum
 
 ### 4.4 Sign-up page `/sign-ups/{code}` (D1)
 
-Existing route, new layout. Sections top to bottom: facts card (deadline countdown, a fill meter "18 of 30 places" drawn as a bar that turns gold when full, "N waiting" beside it, and the first five avatars of who is in when names may be shown; a full event therefore reads at a glance), organiser note, "Moved" notice, **my entry or the join card**, lineup link when published.
+Existing route, new layout. Sections top to bottom: facts card (deadline countdown, a fill meter "18 of 30 places" drawn as a bar that turns to the accent colour (`--k-accent`) when full, "N waiting" beside it, and the first five avatars of who is in when names may be shown; a full event therefore reads at a glance), organiser note, "Moved" notice, **my entry or the join card**, lineup link when published.
 
 **Join card, signed in and linked (quick join):**
 
@@ -294,8 +294,11 @@ Partial `Views/Shared/K/_ActionWithReason.cshtml`, model `ActionVm(string Label,
 - Allowed: a normal submit button.
 - Not allowed: the button is `aria-disabled="true"` (focusable, not the `disabled` attribute) and has `aria-describedby` pointing at the reason line. Pressing it does nothing. The reason line shows the first reason; "and {0} more" opens the rest in a small fold. A call-to-action link follows the first reason by `NextStep`: SignIn gives "Sign in", Link gives "Link my player" (`/account#acct-player`), Verify gives "Verify" (`/account#verify`, S1 ladder), `ContactOfficer` and `None` give no link.
 - Reason text comes from S1's `Eligibility.Reason.<Reason>` resources. Data-state reasons that are not eligibility have S7 keys (4.8).
+- One action-specific override: when Claim all is refused with `NotVerified` (the player is linked but not verified), the reason line reads **"Claim all needs a verified player."** (S7 key `GiftCodes.Reason.ClaimAllNotVerified`, EN and AR) instead of S1's generic "Verify your player to do this."; the Verify link follows as usual. `ActionVm` takes an optional map from S1 reason to an override key for this.
 
 ### 4.8 Gift codes: one page `/gift-codes` (F1, F2)
+
+**CSS class (from the mockups).** v2 has two `.k-code` rules: the inline code pill (`span.k-code`, `code.k-code`, used on Home) and the gift-code card (`li.k-code`, `app.css` around line 5407), and the card inherits the pill's mono font and tracking. PR S7-h renames the card class to `.k-giftcode` (with `.k-giftcode__copy`, `.k-giftcode--new`) in the views, `app.css` and the scripts that query it, so `.k-code` means only the inline pill.
 
 `/gift-codes/me` becomes a redirect (302, then 301 after one release) to `/gift-codes`, keeping `done`, `run`, `page` and (owner only) `id`. The POST routes `/gift-codes/me/register`, `/me/remove`, `/me/redeem` stay so existing forms and tests keep working. New: `POST /gift-codes/claim-all`, `POST /gift-codes/receipts/seen`.
 
@@ -640,6 +643,8 @@ public interface ISignupsQuery
 - `GiftRedeemService.ReceiptsAsync(governorId, sinceUtc, limit, includeAttention)`: rows with `via = 'queue'` and (`status = 'success'` and `redeemed_utc >= since`, or, when attention is on, `status IN ('manual','invalid_id','rejected')` and `updated_utc >= since`), newest first.
 - `GiftCodePagePlanner` builds the page model: status per code through the existing `ResultsForAsync(governorId, codeIds)`, progress through `ClaimProgressAsync`, and the actions through `IEligibility` (one call per action, rules cached 60 s by S1).
 - `HomeClaimService.EligibilityAsync` is rewritten on `IEligibility(GiftCodesClaimAll)` and keeps the data-state cases (`NotRegistered`, `PlayerPaused`). `GiftCodePlayers.MayRegister` is removed (S1 PR deletes it); `RegisterSelfAsync` takes `GovernorFacts` from the stored copy when available.
+- With `MayRegister` gone, the redeem-time re-check in `GiftRedeemService` (the queue redeemer re-checks each registered player before it redeems) calls `IEligibility.EvaluateForAsync(new(EligibilityActions.GiftCodesRegister, governorId, facts), MeContext.Anonymous)` (S1 §6.5 caller table: same action as the register form, `GovernorFacts` from the result it just fetched; it runs in a job with no request). A refused player is skipped with the reason logged, as `MayRegister` did.
+- Officer actions (lineup tools with `SignupsManage`, alliance redeem) pass an `EligibilityRequest` with `GovernorId = null` and `Facts` describing the event's alliance (kingdom, tag), never a governor ID, so `min_role` is always checked against the visitor's own role. `IMeAccessor.IsOfficer` and `IsOfficerOf` now need a strong verification method (`me.officer_methods`, S1): a player verified only by screenshot is Verified but not an officer, so officer views and lineup tools stay closed to them.
 - **New domain event** `GiftCodeAutoClaimed(string GovernorId, long CodeId, string Code, string Outcome, DateTime OccurredUtc)`, raised from the redeemer once per `(code, governor)` when a **queue** redemption reaches a final status (`success`, `already`, `rejected`, `invalid_id`, `manual`). It is raised from the SQL transition (`UPDATE ... WHERE status = 'queued'` affected one row), so a retry cannot raise it twice. S6's `NotifyOnGiftCodeAutoClaimed` resolves governor to account (reverse lookup of the link) and sends "auto-claimed for you" (F4 delivery), coalesced per user by the type's batch window (`notify.type.gift.autoclaimed.batch_seconds`, default 300 s) because one new code can finish thousands of rows over a few minutes. S7 does not send anything. This is the only receipt event (S6 dropped its draft `GiftCodeRedeemed`).
 
 ### 6.6 Officer views logic
@@ -702,6 +707,8 @@ S7 adds **no recurring job calls**, never reads `online`, `last_active_at` or `l
 | Schedule page, header strip, gift-code page, officer views | none (stored reads and SQL only) | | | 0 | none |
 
 The fetch button is a `POST /schedule/fetch?kingdom=` with antiforgery, the existing `LiveApiRateLimiting` policy and the S1 per-user rate key. It is refused (notice "Try again later.") when the daily cap is reached, and hidden when `schedule.fetch_enabled` is off. The cap is counted from `api_calls` rows of a new source `ApiCallSource.ScheduleFetch` (`"schedule-fetch"`, interactive, not part of the background budget) for the current UTC day, so it survives restarts and works on every node. The old page called the API on every view; this is on demand only. Because one-tap sign-ups skip the lookup, API use falls as more members link a player.
+
+Cost kinds (S2 §6.3, the resource-key prefixes that `api_calls.kind` stores): the two lookups are kind `player`; the other-kingdom fetch is kind `events`. The fetch consumer lists `schedule-fetch` in `SourceTags`; the two lookups run under the existing `visitor` source.
 
 ---
 

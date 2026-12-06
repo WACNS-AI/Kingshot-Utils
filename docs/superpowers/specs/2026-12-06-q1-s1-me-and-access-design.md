@@ -350,7 +350,7 @@ How it is built (one pass, no new API call):
 5. Kingdom: `Kingdom.Kid = personal home` if the user chose one, else the governor's `OwnKid`, else the site home (`HomeKingdomResolver`). `MovedSinceChosen = personal is set && OwnKid is set && OwnKid != personal`.
 6. `DataStale = DataTime older than me.stale_hours`.
 
-Cache: the scoped `MeAccessor` memoizes per request. A per-user memory snapshot lives `me.cache_seconds` (default 60) and is dropped on these domain events: `GovernorLinked`, `GovernorUnlinked`, `GovernorVerified`, `GovernorVerificationRevoked`, `PlayerOptedOut`, `PlayerOptOutReverted`, `SiteSettingsChanged`, `UserLocaleChanged`. All are new `IDomainEvent` records raised by the stores listed in section 6.7, and handled by `MeSnapshotCache : IDomainEventHandler<...>`.
+Cache: the scoped `MeAccessor` memoizes per request. A per-user memory snapshot lives `me.cache_seconds` (default 60) and is dropped on these domain events: `GovernorLinked`, `GovernorUnlinked`, `GovernorVerified`, `GovernorVerificationRevoked`, `PlayerOptedOut`, `PlayerOptOutReverted`, `SiteSettingsChanged`, `UserLocaleChanged`, and S2's `SettingChanged` when the key starts with `me.` (catalog settings such as `me.cache_seconds` and `me.officer_methods` live in `app_settings`, which does not raise `SiteSettingsChanged`). Apart from the two settings events, all are new `IDomainEvent` records raised by the stores listed in section 6.7, and handled by `MeSnapshotCache : IDomainEventHandler<...>`.
 
 How pages read it: controllers take `IMeAccessor`; the shell model factory (S3) puts a slim `MeChip` (name, avatar, level, tag) on the shell so the header and nav can show it without each page loading it. Views never query the stores.
 
@@ -443,7 +443,7 @@ public sealed record FeatureDefinition(
     FeatureSensitivity Sensitivity = FeatureSensitivity.None);   // None | Location | ShieldBurn
 ```
 
-Existing 18 keys keep their audiences. Metadata: `player.lookup`, `alliance.lookup`, `kingdom.browse-other`, `kvk.matchups`, `giftcodes.list` and `events.signups` are `Previewable`; `player.location` is `Sensitivity.Location`. (`events.signups` is previewable because sign-up links are the links most often shared in alliance chats; S7 §4.4 defines its preview: event name, time, count and the sign-in panel, never names. Its default audience stays `everyone`.) `history.watchlist` is retired into `intel.targets` by S4-h: its stored audience is copied once and the key is then removed from the catalog.
+Existing 18 keys keep their audiences. Metadata: `player.lookup`, `alliance.lookup`, `kingdom.browse-other`, `kvk.matchups`, `giftcodes.list` and `events.signups` are `Previewable`; `player.location` is `Sensitivity.Location`. (`events.signups` is previewable because sign-up links are the links most often shared in alliance chats; S7 §4.4 defines its preview: event name, time, count and the sign-in panel, never names. Its default audience stays `everyone`.) `history.watchlist` is **kept** (review follow-up from S4): it now gates the public Featured list (the signed-out Home feed source in `HomeFeedService` and the read-only Featured list, S4 §8.5). It is not retired and its audience is not copied into `intel.targets`, which is a separate personal tool that starts at its own default.
 
 This is the one key table for Q1. Every feature key any Q1 spec uses is listed here with its owner spec and default audience; a spec that needs a new key adds a row here (and English and Arabic `Feature.<key>.Name` and `.Description`). The "Owner" spec defines what the key gates. S1-3 adds the rows whose owner is S1 (and the metadata of existing keys); every other row is added to `FeatureCatalog` by the owner spec's first PR that uses the key.
 
@@ -455,7 +455,7 @@ This is the one key table for Q1. Every feature key any Q1 spec uses is listed h
 | `kingdom.view` | Intel | `everyone` | yes | S4 | S4 kingdom page (previewable shared link) |
 | `intel.search` | Intel | `everyone` | no | S3 | `/intel` unified search (type results still follow `player.lookup` / `alliance.lookup`) |
 | `search.live-lookup` | Intel | `signed-in` | no | S3 | Live governor-ID row in search |
-| `intel.targets` | Intel | `signed-in` | no | S4 | My targets (replaces `history.watchlist`) |
+| `intel.targets` | Intel | `signed-in` | no | S4 | My targets (personal; `history.watchlist` stays as the Featured list gate) |
 | `insights.verdicts` | Intel | `everyone` | no | S2 | Verdict lines and sparklines on player, alliance, kingdom and KvK pages (S4, S5) |
 | `insights.percentiles` | Intel | `signed-in` | no | S2 | Percentile and neighbours (S4) |
 | `insights.projections` | Intel | `everyone` | no | S2 | Projections (S4) |
@@ -485,7 +485,7 @@ This is the one key table for Q1. Every feature key any Q1 spec uses is listed h
 | `giftcodes.alliance-redeem` | Alliance | `officer` | no | S7/Q2 | Alliance redeem |
 | `recaps.view` | Intel | `everyone` | yes | Q3 (H1) | Recaps (public with an admin toggle per recap type) |
 
-Existing keys used by Q1 specs (unchanged defaults): `player.location` (S4), `player.lookup` (S1 preview, S3, S4), `player.compare` and `alliance.compare` (S3 menu, S4), `player.heroes-gear` (S4), `player.full-image`, `alliance.lookup` (S3, S4), `kingdom.browse-other` (S3, S4), `kvk.matchups` (S3, S5), `data.refresh` (S4 refresh button), `giftcodes.list` and `giftcodes.redeem` (S3, S7), `events.signups` (S3, S7), `events.calendar` (S7 header strip and Home calendar card), `history.view` (S4 charts), `history.quiet` (S4 Quiet tab), `bearhunt.view` (S3). `history.watchlist` is retired (above).
+Existing keys used by Q1 specs (unchanged defaults): `player.location` (S4), `player.lookup` (S1 preview, S3, S4), `player.compare` and `alliance.compare` (S3 menu, S4), `player.heroes-gear` (S4), `player.full-image`, `alliance.lookup` (S3, S4), `kingdom.browse-other` (S3, S4), `kvk.matchups` (S3, S5), `data.refresh` (S4 refresh button), `giftcodes.list` and `giftcodes.redeem` (S3, S7), `events.signups` (S3, S7), `events.calendar` (S7 header strip and Home calendar card), `history.view` (S4 charts), `history.quiet` (S4 Quiet tab), `bearhunt.view` (S3), `history.watchlist` (S4 Featured list, kept; above).
 
 Existing owner-only policies `EventManager`, `HistoryManager`, `BearHuntManager` stay as they are for admin pages. Officer features use feature keys, not policies, so the owner can open or close them in one place. (Decision: do not add an `Officer` auth policy; keys are the single switch.)
 

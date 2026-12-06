@@ -98,11 +98,11 @@ This is the complete list of event types in code today, plus the new ones this s
 | `EventStartingSoon` (Events, `EventScheduleJob`) | yes | `NotifyOnEventStartingSoon` | `schedule.starting` | Members signed up for the event, plus users whose scope setting includes it, plus alliance targets. | "{name} starts in {n} min." Link to sign-up page. |
 | `ScheduleItemStartingSoon` (S2, `ScheduleReminderJob`) | S2 | `NotifyOnScheduleItemStartingSoon` | `schedule.starting` | Scope by `ScheduleItem.Kid` and `Aid`; see 6.4. | Same text, title from the item. |
 | `EventRescheduled` (S2) | S2 | `NotifyOnEventRescheduled` | `schedule.rescheduled` | Members signed up for the event, and holders of explicit reminders for it (their reminder is moved). | "{name} moved to {new time}." |
-| `LineupPublished` (Events) | yes | `NotifyOnLineupPublished` | `lineup.published` | Each placed member with a linked account: their own slot. Signed-up members who are not placed: "not placed". Alliance targets: link only, no names. | "Lineup posted for {name}. You're in Team {team}, row {row}." (captain: "You're captain of Team {team}."). Not placed: "Lineup posted for {name}. You are not in it this time." |
+| `LineupPublished` (Events) | yes | `NotifyOnLineupPublished` | `lineup.published` | Each placed member with a linked account: their own slot. Signed-up members who are not placed (`event_signups.state = 'in'` from S7-e on): "not placed". Alliance targets: link only, no names. | "Lineup posted for {name}. You're in Team {team}, row {row}." (captain: "You're captain of Team {team}."). Not placed: "Lineup posted for {name}. You are not in it this time." |
 | `BearHuntResultsSaved` (BearHunt) | yes | `NotifyOnBearHuntResults` | `bear.results` | Users whose governor has an entry in the hunt (expected or joined): "Results are in. Your rank: {n}" (rank only if present). Alliance targets: "Bear Hunt results: {joined} joined, total damage {n}". | Deduped per hunt for `notify.dedupe.bear_results_minutes` (default 120) because every edit raises the event. |
 | `KvkDayEnded` (S2) | S2 | `NotifyOnKvkDayEnded` | `kvk.day.ended` | Users whose `MeContext.Kingdom.Kid` equals the event kingdom; targets with that kingdom. | "KvK day {day} ended: {won/lost}, {home} to {opponent}." |
 | `KvkRanksCaptured` (S5) | S5 | `NotifyOnKvkRanksCaptured` (only when `Final`) | `kvk.ranks.final` | Same as above. Off by default for push; on for in-app. | "Final standings for day {day} are in." |
-| `TargetAlertRaised(UserId, TargetId, EventId, AlertKind, EntityKind, Key)` (S4, raised by `TargetAlertMatcher`; ids and keys only, no text) | no (S4-h) | `NotifyOnTargetAlertRaised` | `target.alert` | The one user. The handler reads the change with S4's `IChangeFeed.ByIdAsync(EventId)` (one row); null (deleted or opted out) means no message. Push is skipped past S4's `targets.alerts_per_user_per_day`. | The change sentence from S4 §4.3 with the target's name, e.g. "{name}: power fell 12% (-190M)". Batched into "3 of your targets changed". |
+| `TargetAlertRaised(UserId, TargetId, EventId, AlertKind, EntityKind, Key)` (S4, raised by `TargetAlertMatcher`; ids and keys only, no text) | no (S4-k) | `NotifyOnTargetAlertRaised` (PR S6-10) | `target.alert` | The one user. The handler reads the change with S4's `IChangeFeed.ByIdAsync(EventId)` (one row); null (deleted or opted out) means no message. Push is skipped past S4's `targets.alerts_per_user_per_day`. | The change sentence from S4 §4.3 with the target's name, e.g. "{name}: power fell 12% (-190M)". Batched into "3 of your targets changed". |
 | `ClaimDecided(ClaimId, UserId, GovernorId, Approved, OccurredUtc)` (new, raised in `GovernorClaimStore.ApproveAsync` and `RejectAsync`) | no | `NotifyOnClaimDecided` | `claim.decided` | The claimant. | "Your claim was approved." / "Your claim was not approved: {note}." The note is the owner's own text; shown only in the inbox, never in push (push says "Your claim has an answer"). |
 | `GovernorVerified` (S1) | S1 | `NotifyOnGovernorVerified` | `account.verified` | The user. In-app only by default. | "Your player is verified." |
 | `GovernorLinked` (S1) | S1 | `NotifyOnGovernorLinked` | `account.welcome` | The user, once (dedupe `welcome:{userId}`), only if they have no push device. In-app. | "You can now get alerts. Turn them on." |
@@ -192,7 +192,7 @@ Saving: a normal form post with a "Saved" notice. Errors from validation show ne
 
 ### 4.4 Alliance channels (G3)
 
-Page `/notifications/alliance` for the officer's own alliance (`IMeAccessor.IsOfficerOf(me, me.Alliance.Aid)`), or the owner (who can pick any alliance in admin, 8.2).
+Page `/notifications/alliance` for the officer's own alliance (`IMeAccessor.IsOfficerOf(me, me.Alliance.Aid)`), or the owner (who can pick any alliance in admin, 8.2). Note (S1 review): `IsOfficer` and `IsOfficerOf` now also need a strong verification method (`me.officer_methods`); a player verified only by screenshot is Verified but not an officer, so this page and alliance Discord targets stay closed to them.
 
 - List of targets: name, kind ("Discord webhook"), language(s), alerts it receives (chips), last success ("worked 2 h ago" or "failed 3 h ago: webhook not found"), buttons "Send test", "Edit", "Delete".
 - **Add webhook** form: Name (free text, 40 chars), Webhook URL, Language (one, or "English and Arabic"), Alerts (checkboxes of types that allow alliance targets), Event types filter (optional multi-select; empty means all), Mention role id (optional, off by default). There is no failover field: pairing with a later bot in the same Discord channel is automatic (6.5).
@@ -202,7 +202,7 @@ Page `/notifications/alliance` for the officer's own alliance (`IMeAccessor.IsOf
 - No access: gate notice "Only verified R4 and R5 members of your alliance can set this up." Signed-in but not linked: "Link and verify your player first." (S1 gates).
 - Empty: "No channels yet. Add a Discord webhook to post codes, reminders and lineups for your alliance."
 
-Discord message format (embed): title, description (2 to 4 short lines), URL, colour from `notify.discord.embed_colour` (default the site's gold), footer = site name, timestamp. Times use Discord tags `<t:UNIX:F>` and `<t:UNIX:R>`, which every reader sees in their own zone. `allowed_mentions: {parse: []}` always, plus `roles: [id]` only when a role id is set. Arabic text gets an RLM at the start of each line when the target language is RTL.
+Discord message format (embed): title, description (2 to 4 short lines), URL, colour from `notify.discord.embed_colour` (default the v2 accent colour, the hex value of `--k-accent` in the default Night theme; v2 has no gold), footer = site name, timestamp. Times use Discord tags `<t:UNIX:F>` and `<t:UNIX:R>`, which every reader sees in their own zone. `allowed_mentions: {parse: []}` always, plus `roles: [id]` only when a role id is set. Arabic text gets an RLM at the start of each line when the target language is RTL.
 
 ### 4.5 Calendar: `.ics` and the personal feed (C2)
 
@@ -551,7 +551,7 @@ Leader only (`IJobLeadership`), every `notify.fanout.tick_seconds` (default 5), 
 1. **Resolve recipients** by scope:
    - `Users`: select user ids who pass the type's `FeatureKey` gate, who are not banned, and for whom the effective preference for each available channel is on. Query in pages of `notify.fanout.page_size` (default 500) by user id, so memory stays flat. The gate is applied by audience kind, not user by user: `everyone`/`signed-in` need no check; `plan:<key>` is a join to `user_plans`; `owner` is a join to `user_roles`; only `verified`/`officer` audiences fall back to `IAccessService.GateForAsync(key, me)` per user from the cached `MeContext` snapshot. `off` skips the message.
    - **Who gets which row.** An **in-app** row is created only for users seen within `notify.fanout.inapp_active_days` (default 45, from `users.last_seen_utc`); an account that has not opened the site for longer finds nothing it missed, which is fine for codes and news that expire anyway. Personal types (`User` scope: receipts, lineups, claims, reminders) ignore this filter. A **push** row is created only for users with at least one `push_subscription` (a join, not a later `skipped(no_device)`). This keeps a new code at roughly "active users + devices" rows instead of one row per account ever made.
-   - Type-specific narrowing: `schedule.*` by scope (6.4); `lineup.published` from `event_lineup_slots` and `event_signups` joined to `governor_links`; `bear.results` from `bear_hunt_entries` joined to `governor_links`; `kvk.*` by `MeContext.Kingdom.Kid`; `gift.code.new` drops users with an active auto-redeem registration (`gift_code_players` joined to `governor_links`, not paused) when `notify.giftcode.suppress_when_auto_claim` is on.
+   - Type-specific narrowing: `schedule.*` by scope (6.4); `lineup.published` from `event_lineup_slots` and `event_signups` joined to `governor_links` (from S7-e on, only `event_signups.state = 'in'`: waitlisted and withdrawn rows get no lineup notice); `bear.results` from `bear_hunt_entries` joined to `governor_links`; `kvk.*` by `MeContext.Kingdom.Kid`; `gift.code.new` drops users with an active auto-redeem registration (`gift_code_players` joined to `governor_links`, not paused) when `notify.giftcode.suppress_when_auto_claim` is on.
    - `User`: the one user. `Owner`: users with `Roles.Owner`.
    - `Targets`: see 6.5.
 2. **Opt-out**: remove any recipient whose `subject_governor_id` is opted out (`IPlayerPrivacy.IsOptedOutAsync`, surface `Notification`).
@@ -568,7 +568,7 @@ Receipts (`gift.autoclaimed`) are different: `NotifyOnGiftCodeAutoClaimed` runs 
 For `schedule.starting` and `event.new` the audience is the union of:
 
 1. **Explicit**: users with a `user_reminder` for the item (handled by `ReminderDispatchJob`, below, not by the generic path, so they get their own lead time and no duplicate).
-2. **Signed up**: users whose linked governor has an `event_signups` row for the event (owner events) or a hunt entry. Always included when the user has the type on.
+2. **Signed up**: users whose linked governor has an `event_signups` row with `state = 'in'` for the event (owner events; the filter applies from S7-e, which adds the column) or a hunt entry. Always included when the user has the type on.
 3. **By scope setting** (`notification_user_settings.schedule_scope`): `mine` adds nothing; `kingdom` adds items whose `ScheduleItem.Kid` equals the user's kingdom or is null; `all` adds every item.
    An item with `Aid` set reaches only members of that alliance (and targets of it). An item with `Aid` null reaches targets whose `kid` equals `Kid` or when `Kid` is null.
 
@@ -807,7 +807,7 @@ New admin category **Notifications** (S8 §4.1 creates the category; each page b
 | `notify.target.max_per_minute` | Limits | int 1..120 | 20 | Posts per target per minute. |
 | `notify.target.max_per_alliance` | Limits | int 1..20 | 3 | Targets one alliance may add. |
 | `notify.discord.allowed_hosts` | Channels | text list | `discord.com`, `discordapp.com`, `ptb.discord.com`, `canary.discord.com` | Webhook URL hosts. |
-| `notify.discord.embed_colour` | Channels | colour | site gold | Embed stripe. |
+| `notify.discord.embed_colour` | Channels | colour | the Night theme's `--k-accent` hex | Embed stripe. |
 | `notify.health.target_failures` | Channels | int 1..50 | 5 | Failures before a target shows in "Needs you". |
 | `notify.giftcode.suppress_when_auto_claim` | Alert types | bool | on | No "new code" alert for users whose codes are auto-claimed. |
 | `notify.receipts.include_already` | Alert types | bool | off | Receipt for "already claimed". |
@@ -963,8 +963,9 @@ Privacy rules:
 | 7 | **Calendar** (C2): `IcsWriter`, per-item `.ics`, feed with tokens, card on settings, registers the calendar pattern in `SensitivePaths` (6.14), token-only rate limit. | M | 2, S2 PR 4 | `0087_calendar_feed` |
 | 8 | **Copy for chat** (G7): formatter, endpoint, partial, `user_preference.chat_format`, sources for codes, schedule, lineup, bear results. | S | S2-4 for the schedule sources (codes, lineup and bear sources need nothing); S7 places the buttons | `0088_user_pref_chat_format` |
 | 9 | **Code alerts and receipts** (F4 delivery): `NotifyOnGiftCodeAutoClaimed` (per-user coalescing), `CancelOnGovernorUnlinked`, auto-claim suppression, `S7` page links. | S | 1, 1b, 4, S7-i (raises `GiftCodeAutoClaimed`) | none |
+| 10 | **Target alert notices**: `NotifyOnTargetAlertRaised` (type `target.alert`, text through `IChangeFeed.ByIdAsync`, push cap `targets.alerts_per_user_per_day`), moves `TargetAlertRaised` from the ignore list to the handled list. Added at the index pass: S4 split its alerts into S4-k, and the handler needed a PR that waits for it. | S | 1, S4-k (raises `TargetAlertRaised`) | none |
 
-Order: 3 can start at once; 1, then 1b and 2 (in either order); 4 to 9 follow (9 needs 1b for the expiry job). Migrations chain 1, 4, 5, 6, 7, 8, so those stack. These are S6-1 to S6-9 in the global order of `2026-12-06-q1-index.md` (which also fixes the migration numbers); 1b is new in the 2026-12-06 review and needs a row in the index right after S6-1 (no migration). Each PR goes through the Codex review loop; none is merged by an agent.
+Order: 3 can start at once; 1, then 1b and 2 (in either order); 4 to 9 follow (9 needs 1b for the expiry job). Migrations chain 1, 4, 5, 6, 7, 8, so those stack. These are S6-1 to S6-10 in the global order of `2026-12-06-q1-index.md` (which also fixes the migration numbers); 1b is new in the 2026-12-06 review and has its index row right after S6-1 (no migration); 10 was added at the index pass. Each PR goes through the Codex review loop; none is merged by an agent.
 
 ---
 

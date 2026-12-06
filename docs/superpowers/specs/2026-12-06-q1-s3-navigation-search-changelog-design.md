@@ -149,7 +149,7 @@ Each row is a menu item: key, label (English), path, gate key (feature key whose
 
 ### 4.3 Phone bottom bar and header
 
-**Bottom bar (below 1024 px):** five equal slots in tab order, mirrored in right-to-left. Each slot: icon (24 px) over a label (12 px, one line, ellipsis). Minimum hit area 48 by 56 px. Safe-area inset padding. The round **search button** stays above the bar at the inline end (existing `k-search-slot--tabbar`), and the header also carries a search icon. Active tab: gold icon and a 2 px indicator. The "new" dot is a 8 px circle at the top inline-end corner of the icon.
+**Bottom bar (below 1024 px):** five equal slots in tab order, mirrored in right-to-left. Each slot: icon (24 px) over a label (12 px, one line, ellipsis). Minimum hit area 48 by 56 px. Safe-area inset padding. The round **search button** stays above the bar at the inline end (existing `k-search-slot--tabbar`), and the header also carries a search icon. Active tab: icon and a 2 px indicator in the accent colour (`--k-accent`; v2's default Night theme has no gold). The "new" dot is a 8 px circle at the top inline-end corner of the icon.
 
 **Header (phone):** brand, kingdom chip (existing), clock (collapses to UTC only below 380 px), search icon, avatar or Sign in. The language select moves into the avatar menu below 640 px (signed-out phones: into the footer) so the header does not overflow. Desktop header keeps it.
 
@@ -196,6 +196,7 @@ The table was checked against every attribute route in `Features/**/Controllers`
 
 - `SiteNavigation`: new record `NavItem(Key, Href, LabelKey, GateKey, Prefixes[])` and `NavTab(Id, Href, LabelKey, IconId, Items[])`. Active item = longest matching prefix of the request path (so `/kvk/matchups` marks Pairings and `/alliances/12/NAM` marks Intel Search, while `/alliance` marks Alliance). `TabOfSection` and `IsKnownSection` are replaced by `Resolve(path) -> (tabId, itemKey)?`.
 - `ShellModelFactory.HiddenSectionsAsync` becomes `HiddenGatesAsync` and returns gate keys; `SiteSearch` no longer calls it (search checks gates itself, section 5.6). On failure the gated items are hidden, as today.
+- **Links to previewable pages use `IAccessService.CanOpenAsync` (S1 §6.2), not `CanAsync`.** `CanOpenAsync` is true for `Allowed` or `Preview`, so a menu item, quick chip, Home field or search box that leads to a previewable page (player, alliance, kingdom, KvK pairings, sign-ups) stays visible to a signed-out visitor when its key is at `preview`. `HiddenGatesAsync` hides an item only when `CanOpenAsync` is false. `CanAsync` stays for actions that need full access.
 - `ShellModel`: drops `More` and `Section`/`SectionInMenu`; adds `ActiveItem`, `NewDots` (set of item keys), `ChangelogDot` (bool).
 - `_Layout.cshtml`: remove the More sheet and `moreTab`; add the sub-nav strip; avatar popover holds the account links; footer links change; tab bar loops over all tabs.
 - `_NavIcon.cshtml`: add `intel`, `alliance`, `tools`; delete `scout`, `events`, `more`.
@@ -431,7 +432,8 @@ public interface IUnifiedSearch { Task<SearchResult> RunAsync(SearchRequest requ
 ```
 
 Rules:
-- **Gates:** per type, `IAccessService.GateAsync`: Allowed, show; SignIn or Plan needed, add a `SignInPrompt` instead of results; Hidden, skip. An unreadable gate is closed (as today).
+- **Gates:** per type, `IAccessService.GateAsync`: Allowed, show; SignIn or Plan needed, add a `SignInPrompt` instead of results; Hidden, skip. An unreadable gate is closed (as today). Whether the search box itself is drawn uses `CanOpenAsync` (section 4.5).
+- **`preview` on a search key (note for the owner).** Search, suggest, compare and lookup are not `[Previewable]` actions (S1 §6.4: only endpoints with `[Previewable(key)]` run the preview path). So setting `player.lookup` (or `alliance.lookup`) to `preview` lets a signed-out visitor open a shared player page as a preview, but their search and suggest for that type return the sign-in prompt (`NeedsSignIn`). The admin Feature access page shows this line under the two keys.
 - **Size:** `Suggest` returns `search.suggest_per_group` hits per group (existing `SearchSuggestResults`, default 8); `Page` uses `ListPageSize` rows per page and the existing reach cap `SearchMaxResults` (100). In "All" page mode each group shows `search.all_group_size` (default 5) with a "See all {n}" link that switches the chip.
 - **Group order for All:** governor-ID-shaped query: Players, Alliances, Kingdoms; kingdom-number-shaped: Kingdoms, Players, Alliances; alliance-exact form: Alliances, Players, Kingdoms; otherwise Players, Alliances, Kingdoms.
 - **Player SQL** keeps the existing `PlayerOrder` ranking and `VisiblePlayer` clause (opt-out and removals are checked at read time). Filters add `AND kid = @kid AND alliance_tag = @tag COLLATE utf8mb4_0900_ai_ci AND power BETWEEN @pmin AND @pmax AND tc_level BETWEEN @tmin AND @tmax`; filter-only searches order by `power DESC, governor_id`. All values are parameters.
@@ -604,7 +606,7 @@ The one place a call can happen is the live ID row, which opens `/players/{id}`.
 
 | Item | Value |
 |---|---|
-| Endpoint | player by governor ID (existing call) |
+| Endpoint | player by governor ID (existing call); cost kind `player` (S2 §6.3 resource-key prefix) |
 | Parameters | `id`; `wait` and `max_age` as set for the interactive lane |
 | Frequency | only on a user's tap on a live row, for an ID not in the index |
 | Estimated daily cost | `active_users x live_taps_per_user`; planning default 0.15 taps per daily user, so 300 daily users cost about 45 calls; the planner shows this beside `InteractiveDailyReserve` and the setting `search.live_lookup_enabled` lets the owner switch it off if the plan is tight |

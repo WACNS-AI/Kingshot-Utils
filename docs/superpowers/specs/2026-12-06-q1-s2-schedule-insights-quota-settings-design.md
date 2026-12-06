@@ -298,6 +298,9 @@ For each pair of consecutive usable points with gap `g ≤ [insights.anomaly_max
   `PlayerDay`.)
   A transfer is returned as a "moved kingdom" event, not as an anomaly.
 - Only the newest anomaly within `[insights.anomaly_show_days]` = 14 days is returned, newest first.
+- The pair test is public so S4's change detection uses the same rule: `InsightMath.IsAnomalyPair(prev, cur, gapDays, rules)`
+  returns `Drop`, `Jump` or `None` for one pair (the gap, percentage and absolute-size checks above; the robust z
+  check needs the series and stays inside the engine). `rules` is an `AnomalyRules` record read from the settings above.
 - Alliance power swings: flag when `|pct| ≥ [insights.anomaly_alliance_percent]` = 8 and member count changed by
   at least 10% the same day, cause `MembershipChange`.
 
@@ -633,7 +636,8 @@ public static class VerdictFactory
 `AllianceInsight` and `KingdomInsight` carry the same members that apply to them.
 
 Layers:
-- `InsightMath` (static, pure): growth, label, quantile lookup, projection, anomaly, robust z. Fully unit tested.
+- `InsightMath` (static, pure): growth, label, quantile lookup, projection, anomaly (including the public pair test
+  `IsAnomalyPair(prev, cur, gapDays, rules)` that S4 reuses, §5.6), robust z. Fully unit tested.
 - `InsightSeriesLoader`: reads `HistoryStore` (`PlayerAsync`, `AllianceAsync`, `KingdomAsync`, `MemberPowerAsync`…).
   It excludes opted-out players from every list and aggregate (§9).
 - `InsightEngine`: composes, applies settings, builds verdicts. Result cache: `IMemoryCache`, key
@@ -1009,7 +1013,7 @@ cross-check (the architecture test above enforces it in code):
 | `intel.player-page` | S4 (existing line) | `GET /players/{id}` with `troops` added | observed | n/a |
 | `intel.troops` | S4-c | `include=troops` on existing reads | 0 extra unless the include is charged | `api.include_troops` |
 | `intel.targets-refresh` | S4-h | `GET /players?ids=`, alliances, kingdoms | about 40 typical, 360 worst case (per-id) | `targets.tracked_*_cap` |
-| `intel.members-full` | S4-j | `GET /alliances/{kid}/{tag}?include=info,members_full` | 5 to 500 (cost model) | `alliance.members_full_enabled` (off) |
+| `intel.members-full` | S4-j | `GET /alliances/{kid}/{tag}?include=info,members_full` | 5 (one request per alliance, as recorded on 2026-11-16; the observed cost guards it) | `alliance.members_full_enabled` (off) |
 | `kingdom.page-boards` | S4-f | `GET /kingdoms/{kid}/ranks?board=alliance_power` | observed, about 120 at 300 users | n/a |
 | `boards.capture` | S4-g | `GET /kingdoms/{kid}/ranks?board={slug}` | 30 | `boards.capture_kingdoms_max` |
 | `kingdoms.list-record` | S4-a | none (stored copies) | 0 | n/a |
@@ -1019,7 +1023,7 @@ cross-check (the architecture test above enforces it in code):
 | `signups.typed-lookup` | S7-d | `GET /players/{id}` for typed IDs | about 60 | n/a |
 | `giftcodes.register-lookup` | S7-h | `GET /players/{id}` when no stored copy | about 20 | n/a |
 | `schedule.other-kingdom-fetch` | S7-a | `GET /kingdoms/{kid}/events` on a button | about 40, cap 300 | `schedule.fetch_enabled` |
-| `verify.rename` | S8-d | `GET /players/{id}?max_age=60` | 80 | `verify.rename.enabled` |
+| `verify.rename` | S8-d | `GET /players/{id}?max_age=60`, calls tagged with the new source `verify` (`ApiCallSource.Verify`) | 80 | `verify.rename.enabled` |
 
 Free stored-data features (insights, schedule, search suggestions, notifications, calendar, copy for chat) declare
 `CallsPerDay = 0` lines only where a spec says so; S6 adds no MightPulse call at all.
@@ -1336,8 +1340,8 @@ its size slowed all of Q1. Review decision: split the big ones so the part other
 
 Order: 1 first, then everything else can run in parallel as stacked PRs where migrations chain (6 → 7).
 S3–S8 depend on PR 1 for their settings and on PRs 5, 6, 8 for their engines; only features with a switch need 9;
-S4-d and S5-b need 10, not 11. The global order in `2026-12-06-q1-index.md` must add S2-1b, S2-2b, S2-6b and S2-7b
-(none adds a migration, so no migration number moves). Each PR goes through the Codex review loop, none is merged
+S4-d and S5-b need 10, not 11. The global order in `2026-12-06-q1-index.md` now carries S2-1b, S2-2b, S2-6b and S2-7b
+(none adds a migration, so no migration number moved). Each PR goes through the Codex review loop, none is merged
 by an agent (merge deploys).
 
 ---
