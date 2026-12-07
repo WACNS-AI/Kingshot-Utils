@@ -63,15 +63,10 @@
         && await Access.GateAsync(Kingshot_Utils.Features.History.HistoryFeatures.Quiet, Context.RequestAborted) is not Kingshot_Utils.Features.Access.FeatureGate.Hidden;
     var avatarName = string.IsNullOrWhiteSpace(a.Name) ? a.Tag : a.Name;
     var rankNa = L["NotAvailable"].Value;
-    var change7d = await History.AllianceChange7dAsync(a.Kid, a.Tag, a.Aid, Context.RequestAborted);
-    // The quiet count beside the roster: only when the quiet list is on and it is really this alliance's list that came back.
-    int? quietCount = null;
-    if (showQuiet)
-    {
-        var quiet = await History.QuietMembersAsync(kidText + "/" + a.Tag, new Kingshot_Utils.Features.History.QuietPaging(null, null, null, new HashSet<string>(), 1), Context.RequestAborted);
-        if (quiet is { HasRoster: true, Selected: { } picked, Groups.Count: > 0 } && picked.Kid == a.Kid && string.Equals(picked.Tag, a.Tag, StringComparison.OrdinalIgnoreCase))
-            quietCount = (int)quiet.Groups[0].Total;
-    }
+    // The 7-day change and the quiet count come from the stored history; a history failure leaves them out, never fails the page.
+    var heroHistory = await History.AllianceHeroAsync(a.Kid, a.Tag, a.Aid, showQuiet, Context.RequestAborted);
+    var change7d = heroHistory.Change7d;
+    int? quietCount = heroHistory.QuietCount;
 
     // The share link keeps the roster's order, so a link shared from a sorted roster opens sorted the same way.
     var shareQuery = RosterPaging.SortQuery(Model.Sort, Model.Descending);

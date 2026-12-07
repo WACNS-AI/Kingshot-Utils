@@ -4727,13 +4727,15 @@
 
   .k-ally-board .k-stat__value {
     font-size: var(--k-text-xl);
-    background: none;
+    background-image: none;
     -webkit-text-fill-color: currentColor;
   }
 
   .k-ally-board [data-stat="power"] .k-stat__value {
     font-size: var(--k-text-2xl);
     background-image: linear-gradient(100deg, var(--k-text) 15%, color-mix(in srgb, var(--k-accent-2) 65%, var(--k-text)) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
     -webkit-text-fill-color: transparent;
   }
 

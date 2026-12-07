@@ -78,6 +78,10 @@ public sealed class ScoutPagesJourney(JourneySite site, Browser browser)
                 await journey.GotoAsync($"/alliances/{SeededSite.KingdomId}/{SeededSite.AllianceTag}");
                 Assert.Equal(1, await page.Locator("[data-stat=power]").CountAsync());
                 Assert.Equal(0, await page.Locator(".k-pass").CountAsync());
+                // The power figure is painted text, not a filled rectangle: its clip is "text" and it has width.
+                var clip = await page.Locator("[data-stat=power] .k-stat__value").EvaluateAsync<string>("e => getComputedStyle(e).backgroundClip");
+                Assert.Equal("text", clip);
+                Assert.True(await page.Locator("[data-stat=power] .k-stat__value").IsVisibleAsync());
                 var title = (await page.Locator("h1#alliance-title").InnerTextAsync()).Trim();
                 Assert.False(string.IsNullOrWhiteSpace(title));
                 if (width <= JourneyPage.PhoneWidth)
