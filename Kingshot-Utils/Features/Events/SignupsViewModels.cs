@@ -35,7 +35,7 @@ public sealed record SignupsIndexVm(
 public sealed record DeviceEntry(EventInstance Event, EventType Type, Signup Signup);
 
 /// <summary>My sign-ups page. <see cref="Entries"/> is one page of the account's entries; <see cref="Device"/> lists the cookie-only ones.</summary>
-public sealed record MySignupsVm(bool SignedIn, bool Past, Paged<MySignup> Entries, IReadOnlyList<DeviceEntry> Device, DateTime NowUtc);
+public sealed record MySignupsVm(bool SignedIn, long? UserId, bool Past, Paged<MySignup> Entries, IReadOnlyList<DeviceEntry> Device, DateTime NowUtc);
 
 /// <summary>The one-tap card of a signed-in member with a linked player.</summary>
 /// <param name="Answers">Last time's answers (hours as UTC hours), or an empty input when there are none.</param>

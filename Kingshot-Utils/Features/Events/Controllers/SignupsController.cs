@@ -157,7 +157,7 @@ public sealed class SignupsController(
         var entries = me.IsSignedIn
             ? await signupsQuery.MineAsync(me, past, PageRequest.From(page, size), ct)
             : Paged<MySignup>.Of([], 0, PageRequest.From(page, size));
-        return View(new MySignupsVm(me.IsSignedIn, past, entries, device.OrderBy(d => d.Event.StartsUtc).ToList(), Now));
+        return View(new MySignupsVm(me.IsSignedIn, me.UserId, past, entries, device.OrderBy(d => d.Event.StartsUtc).ToList(), Now));
     }
 
     /// <summary>Binds the visitor's cookie-only entry to their account when it is their own linked player's; drops the cookie when it does.</summary>
@@ -349,17 +349,20 @@ public sealed class SignupsController(
 
     [HttpPost("{code}/withdraw")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Withdraw(string code, CancellationToken ct)
+    public async Task<IActionResult> Withdraw(string code, [FromForm] bool account, CancellationToken ct)
     {
         if (await LoadAsync(code, ct) is not ({ } ev, { } type))
             return NotFound();
         var token = TokenOf(ev);
         var me = await meAccessor.GetAsync(ct);
-        switch (await signups.WithdrawAsync(ev, token, me.UserId, ct))
+        // From My sign-ups the target is the account's own entry, never a cookie entry of another player this browser remembers.
+        if (account && me.UserId is null)
+            return Redirect($"/sign-ups/{ev.Code}");
+        switch (await signups.WithdrawAsync(ev, account ? null : token, me.UserId, ct))
         {
             case SignupResult.Updated:
-                Response.Cookies.Delete(CookieName(ev), new CookieOptions { Path = CookiePath });
-                Response.Cookies.Delete(LegacyCookieName(ev), new CookieOptions { Path = PagePath(ev) });
+                if (!account)
+                    DropCookies(ev);
                 return Redirect($"/sign-ups/{ev.Code}?done=withdrawn");
             case SignupResult.Closed:
                 return await PageAsync(ev, type, token, "closed", null, ct);
