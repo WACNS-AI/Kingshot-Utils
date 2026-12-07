@@ -35,6 +35,27 @@ public sealed class NotifierPipelineTests
     }
 
     [Fact]
+    public async Task A_supplied_expiry_is_kept_even_when_it_is_already_past()
+    {
+        using var k = new NotifyKit();
+        var past = Now.AddHours(-1);
+        await k.Notifier.PublishAsync(NotifyKit.Intent(NotifyTypes.GiftCodeNew, "code:99", item: "GONE", expires: past));
+        Assert.Equal(past, Assert.Single(await MessagesAsync(k)).ExpiresUtc);
+    }
+
+    [Fact]
+    public async Task The_reconcile_sweep_skips_codes_that_have_already_expired()
+    {
+        using var k = new NotifyKit();
+        await k.Db.ExecuteAsync(
+            "INSERT INTO gift_codes (code, status, first_seen_utc, published_utc, expires_utc, origin) VALUES ('DEAD1', 'active', @now, @now, @past, 'owner')",
+            new { now = Now, past = Now.AddMinutes(-5) }
+        );
+        Assert.Equal(0, await k.Get<GiftCodeReconciler>().RunOnceAsync(CancellationToken.None));
+        Assert.Equal(0, await k.MessageCountAsync());
+    }
+
+    [Fact]
     public async Task A_code_with_no_expiry_lives_for_the_types_ttl()
     {
         using var k = new NotifyKit();

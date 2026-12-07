@@ -608,7 +608,7 @@
   <data name="Nav.Plans" xml:space="preserve"><value>الخطط</value></data>
   <data name="Footer.Privacy" xml:space="preserve"><value>الخصوصية</value></data>
   <data name="Admin.Tab.Users" xml:space="preserve"><value>المستخدمون</value></data>
-  <data name="Admin.Tab.Plans" xml:space="preserve"><value>الخطط</value></data>
+  <data name="Admin.Tab.Plans" xml:space="preserve"><value>الخطط والمستويات</value></data>
   <data name="Account.Done.transferred" xml:space="preserve"><value>نُقلت الملكية. أصبح حسابك حسابًا عاديًا.</value></data>
   <data name="Account.Plan.Title" xml:space="preserve"><value>خطتك</value></data>
   <data name="Account.Plan.Until" xml:space="preserve"><value>سارية حتى</value></data>
@@ -2526,8 +2526,8 @@
   <data name="Admin.Cat.Community" xml:space="preserve"><value>المجتمع</value></data>
   <data name="Admin.Cat.GiftCodes" xml:space="preserve"><value>رموز الهدايا</value></data>
   <data name="Admin.Cat.Members" xml:space="preserve"><value>الأعضاء والصلاحيات</value></data>
-  <data name="Admin.Cat.DataSources" xml:space="preserve"><value>مصادر البيانات</value></data>
-  <data name="Admin.Cat.SiteSecurity" xml:space="preserve"><value>الموقع والأمان</value></data>
+  <data name="Admin.Cat.DataSources" xml:space="preserve"><value>البيانات والسجل</value></data>
+  <data name="Admin.Cat.SiteSecurity" xml:space="preserve"><value>الإعدادات</value></data>
   <data name="Admin.Menu.Open" xml:space="preserve"><value>قائمة الإدارة</value></data>
   <data name="Admin.Tab.Overview" xml:space="preserve"><value>نظرة عامة</value></data>
   <data name="Admin.Tab.EventTypes" xml:space="preserve"><value>أنواع الفعاليات</value></data>
@@ -3610,6 +3610,27 @@
   <data name="Admin.Users.Done.manager-removed" xml:space="preserve"><value>أُزيل دور المدير.</value></data>
   <data name="Admin.Users.Error.manager-owner" xml:space="preserve"><value>لا يمكن تعيين حساب المالك كمدير.</value></data>
   <data name="Admin.Users.Error.manager-banned" xml:space="preserve"><value>لا يمكن تعيين حساب محظور كمدير.</value></data>
+<!-- s8a admin menu -->
+  <data name="Admin.Cat.Monitoring" xml:space="preserve"><value>المراقبة</value></data>
+  <data name="Admin.Cat.GameData" xml:space="preserve"><value>بيانات اللعبة</value></data>
+  <data name="Admin.Cat.Notifications" xml:space="preserve"><value>الإشعارات</value></data>
+  <data name="Admin.Tab.AllianceAccents" xml:space="preserve"><value>ألوان التحالفات</value></data>
+  <data name="Admin.Tab.Style" xml:space="preserve"><value>دليل الأسلوب</value></data>
+  <data name="Admin.AllianceAccents.Title" xml:space="preserve"><value>ألوان التحالفات</value></data>
+  <data name="Admin.AllianceAccents.Help" xml:space="preserve"><value>امنح تحالفًا لونًا تظهر به صفحاته. افتح تحالفًا برقم مملكته ووسمه، أو اختر من التحالفات الملوّنة.</value></data>
+  <data name="Admin.AllianceAccents.OpenTitle" xml:space="preserve"><value>فتح تحالف</value></data>
+  <data name="Admin.AllianceAccents.Open" xml:space="preserve"><value>فتح</value></data>
+  <data name="Admin.AllianceAccents.ListTitle" xml:space="preserve"><value>التحالفات الملوّنة</value></data>
+  <data name="Admin.AllianceAccents.Empty" xml:space="preserve"><value>لا يوجد تحالف ملوّن بعد.</value></data>
+  <data name="Admin.AllianceAccents.RowMeta" xml:space="preserve"><value>المملكة {0} · آخر تغيير {1} بالتوقيت العالمي</value></data>
+  <data name="Admin.AllianceAccents.Unknown" xml:space="preserve"><value>هذا التحالف ليس في فهرس البحث بعد، لذلك لا يمكن تلوينه.</value></data>
+  <data name="Admin.AllianceAccents.Invalid" xml:space="preserve"><value>أدخل رقم المملكة ووسم التحالف.</value></data>
+  <data name="Admin.Menu.Find" xml:space="preserve"><value>ابحث عن صفحة</value></data>
+  <data name="Admin.Menu.FindPlaceholder" xml:space="preserve"><value>ابحث عن صفحة</value></data>
+  <data name="Admin.Menu.FindNone" xml:space="preserve"><value>لا توجد صفحة مطابقة.</value></data>
+  <data name="Admin.Menu.FindCount" xml:space="preserve"><value>{0} صفحات مطابقة.</value></data>
+  <data name="Admin.Settings.MenuFind" xml:space="preserve"><value>إظهار «ابحث عن صفحة» في قائمة الإدارة</value></data>
+  <data name="Admin.Settings.MenuFindHelp" xml:space="preserve"><value>مربع بحث فوق قائمة الإدارة يصفّي الصفحات بالاسم.</value></data>
   <data name="Me.Ladder.Title" xml:space="preserve"><value>ما الذي يفتحه حسابك</value></data>
   <data name="Me.Ladder.Link.Title" xml:space="preserve"><value>1. اربط لاعبك</value></data>
   <data name="Me.Ladder.Link.Unlocks" xml:space="preserve"><value>تسجيلات معبأة مسبقًا، وصفحة حالتك، وصفحة رئيسية شخصية.</value></data>
@@ -3709,6 +3730,8 @@
   <data name="Page.admin-settings.Words" xml:space="preserve"><value>إعدادات, اسم, مملكة, تكوين</value></data>
   <data name="Page.admin-controls.Words" xml:space="preserve"><value>تحكم, مفاتيح, صيانة, إيقاف, تشغيل</value></data>
   <data name="Page.admin-password.Words" xml:space="preserve"><value>كلمة المرور, تغيير, أمان</value></data>
+  <data name="Page.admin-allianceaccents.Words" xml:space="preserve"><value>ألوان التحالفات, لون, تحالف, وسم</value></data>
+  <data name="Page.admin-style.Words" xml:space="preserve"><value>دليل التصميم, مكونات, تصميم, ألوان</value></data>
   <data name="Page.admin-traffic.Words" xml:space="preserve"><value>زيارات, زوار, طلبات, إحصاءات</value></data>
   <data name="Page.admin-blocking.Words" xml:space="preserve"><value>حظر, منع, عنوان, حد</value></data>
   <data name="Page.admin-audit.Words" xml:space="preserve"><value>سجل التدقيق, تغييرات, من فعل</value></data>
@@ -3852,7 +3875,6 @@
   <data name="Notify.Type.admin.removal.Body" xml:space="preserve"><value>طلب لاعب إزالة بياناته. افتح قائمة الانتظار.</value></data>
   <data name="Notify.Type.admin.removal.Many" xml:space="preserve"><value>طلب {count} لاعبين إزالة بياناتهم. افتح قائمة الانتظار.</value></data>
   <data name="Notify.Type.gift.code.new.Body.NoTime" xml:space="preserve"><value>{code} · بلا تاريخ انتهاء معلن</value></data>
-  <data name="Admin.Cat.Notifications" xml:space="preserve"><value>الإشعارات</value></data>
   <data name="Admin.Tab.Notifications" xml:space="preserve"><value>القنوات</value></data>
   <data name="Admin.Tab.NotifyTypes" xml:space="preserve"><value>أنواع التنبيهات</value></data>
   <data name="Page.admin-notifications.Words" xml:space="preserve"><value>إشعارات, تنبيهات, قنوات, دفع, ديسكورد, صندوق</value></data>

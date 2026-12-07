@@ -50,9 +50,10 @@ public sealed class GiftCodeReconciler(NotificationStore store, INotifier notifi
         var minutes = await settings.GetAsync(NotifySettings.GiftCodeReconcileMinutes, ct).ConfigureAwait(false);
         if (minutes <= 0)
             return 0;
-        var since = time.GetUtcNow().UtcDateTime.AddMinutes(-minutes);
+        var now = time.GetUtcNow().UtcDateTime;
+        var since = now.AddMinutes(-minutes);
         var published = 0;
-        foreach (var missed in await store.CodesWithoutMessageAsync(since, PerSweep, ct).ConfigureAwait(false))
+        foreach (var missed in await store.CodesWithoutMessageAsync(since, now, PerSweep, ct).ConfigureAwait(false))
             if ((await notifier.PublishAsync(GiftCodeNotifications.NewCode(missed.CodeId, missed.Code, missed.ExpiresUtc), ct).ConfigureAwait(false)).Created)
                 published++;
         return published;

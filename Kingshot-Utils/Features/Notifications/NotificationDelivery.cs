@@ -90,29 +90,45 @@ public sealed class NotificationDelivery(
             var type = catalog.Find(rows[0].TypeKey);
             var cfg = configs[rows[0].TypeKey];
 
-            if (rows[0].UserId is { } uid && sentToday.TryGetValue(channel.Key, out var counts) && counts.Cap > 0)
-            {
-                var used = counts.Sent.GetValueOrDefault(uid) + inTick.GetValueOrDefault((uid, channel.Key));
-                if (used >= counts.Cap)
-                {
-                    foreach (var r in rows)
-                        outcomes.Skip(SkipReasons.Cap, r.Id);
-                    continue;
-                }
-
-                inTick[(uid, channel.Key)] = inTick.GetValueOrDefault((uid, channel.Key)) + 1;
-            }
-
             var merge = rows.Count > 1 && cfg.BatchSeconds > 0 && type?.ManyBodyKey is not null && channel.Kind == ChannelKind.User;
+            // The daily cap counts outgoing messages: one for a merged batch, one for each row that is sent alone.
             if (merge)
-                await SendGroupAsync(rows, channel, users, site, outcomes, now, ct).ConfigureAwait(false);
+                await SendCappedAsync(rows, channel, sentToday, inTick, users, site, outcomes, now, ct).ConfigureAwait(false);
             else
                 foreach (var row in rows)
-                    await SendGroupAsync([row], channel, users, site, outcomes, now, ct).ConfigureAwait(false);
+                    await SendCappedAsync([row], channel, sentToday, inTick, users, site, outcomes, now, ct).ConfigureAwait(false);
         }
 
         await WriteAsync(outcomes, now, ct).ConfigureAwait(false);
         return due.Count;
+    }
+
+    private async Task SendCappedAsync(
+        List<DueDelivery> group,
+        INotificationChannel channel,
+        Dictionary<string, (int Cap, IReadOnlyDictionary<long, int> Sent)> sentToday,
+        Dictionary<(long, string), int> inTick,
+        IReadOnlyDictionary<long, UserDeliveryInfo> users,
+        SiteSettings site,
+        Outcomes outcomes,
+        DateTime now,
+        CancellationToken ct
+    )
+    {
+        if (group[0].UserId is { } uid && sentToday.TryGetValue(channel.Key, out var counts) && counts.Cap > 0)
+        {
+            var used = counts.Sent.GetValueOrDefault(uid) + inTick.GetValueOrDefault((uid, channel.Key));
+            if (used >= counts.Cap)
+            {
+                foreach (var r in group)
+                    outcomes.Skip(SkipReasons.Cap, r.Id);
+                return;
+            }
+
+            inTick[(uid, channel.Key)] = inTick.GetValueOrDefault((uid, channel.Key)) + 1;
+        }
+
+        await SendGroupAsync(group, channel, users, site, outcomes, now, ct).ConfigureAwait(false);
     }
 
     private static DateTime? QuietEnd(UserDeliveryInfo? user, SiteSettings site, DateTime now) =>

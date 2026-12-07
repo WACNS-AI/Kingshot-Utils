@@ -443,16 +443,16 @@ public sealed class NotificationStore(IMySqlDb db)
 
     // ---- reconcile (lost gift-code events) ----
 
-    public Task<IReadOnlyList<MissedCode>> CodesWithoutMessageAsync(DateTime since, int limit, CancellationToken ct) =>
+    public Task<IReadOnlyList<MissedCode>> CodesWithoutMessageAsync(DateTime since, DateTime now, int limit, CancellationToken ct) =>
         db.QueryAsync<MissedCode>(
             """
             SELECT c.id AS CodeId, c.code AS Code, c.expires_utc AS ExpiresUtc
             FROM gift_codes c
-            WHERE c.status = 'active' AND c.published_utc >= @since
+            WHERE c.status = 'active' AND c.published_utc >= @since AND (c.expires_utc IS NULL OR c.expires_utc > @now)
               AND NOT EXISTS (SELECT 1 FROM notification_message m WHERE m.type_key = 'gift.code.new' AND m.dedupe_key = CONCAT('code:', c.id))
             ORDER BY c.id LIMIT @limit
             """,
-            new { since, limit },
+            new { since, now, limit },
             ct: ct
         );
 }

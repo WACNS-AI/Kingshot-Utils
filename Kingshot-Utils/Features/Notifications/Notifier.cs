@@ -137,9 +137,9 @@ public sealed class Notifier(
         return (type, await typeSettings.GetAsync(type.Key, ct).ConfigureAwait(false));
     }
 
-    /// <summary>The source's own expiry when it is still ahead, else the type's lifetime from now.</summary>
+    /// <summary>The source's own expiry, kept even when it is already past (the message is then dropped as expired); the type's lifetime from now only when none is given.</summary>
     private static DateTime ExpiresOf(NotificationIntent intent, TypeConfig cfg, DateTime now) =>
-        intent.ExpiresUtc is { } e && e > now ? e : now.AddHours(cfg.TtlHours);
+        intent.ExpiresUtc ?? now.AddHours(cfg.TtlHours);
 
     public static string ScopeName(NotifyScope scope) =>
         scope switch
