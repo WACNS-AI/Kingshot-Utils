@@ -148,7 +148,11 @@ public static class RouteCatalog
         new("admin/gift-codes", PageKind.Html, PageAccess.Owner),
         new("admin/gift-redeem", PageKind.Html, PageAccess.Owner),
         new("admin/gift-redeem/code/{codeId:long}/claims", PageKind.Html, PageAccess.Owner),
+        new("admin/gift-redeem/exits", PageKind.Html, PageAccess.Owner),
+        new("admin/gift-redeem/limits", PageKind.Html, PageAccess.Owner),
+        new("admin/gift-redeem/proxies", PageKind.Html, PageAccess.Owner),
         new("admin/gift-redeem/proxies/status", PageKind.Json, PageAccess.Owner),
+        new("admin/gift-redeem/settings", PageKind.Redirect, PageAccess.Owner),
         new("admin/history", PageKind.Html, PageAccess.Owner),
         new("admin/keys", PageKind.Html, PageAccess.Owner),
         // Open to anyone: a guest gets the login form (see Admin_login_and_claim_answer_as_pinned for an owner).

@@ -60,11 +60,13 @@ public static class DataGroups
         "manager_switches",
         "governor_links",
         "governor_claims",
+        "governor_verifications",
         "advisor_accounts",
         "watchlist",
         "gift_code_players",
         // Site setup
         "site_settings",
+        "app_settings",
         "admin_credentials",
         "api_keys",
         "api_key_accounts",
