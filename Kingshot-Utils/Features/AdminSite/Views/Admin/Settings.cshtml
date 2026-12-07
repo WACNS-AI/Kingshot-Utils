@@ -217,6 +217,33 @@
                     <k-field label="@L["Admin.Settings.KvkEntryLiveRows"].Value" hint="@L["Admin.Settings.KvkEntryLiveRowsHelp"].Value">
                         <input id="KvkEntryLiveRows" name="KvkEntryLiveRows" type="number" inputmode="numeric" min="@SiteSettings.MinKvkEntryLiveRows" max="@SiteSettings.MaxKvkEntryLiveRows" step="1" required value="@form.KvkEntryLiveRows" />
                     </k-field>
+                    <k-field label="@L["Admin.Settings.CodesTabBadge"].Value" hint="@L["Admin.Settings.CodesTabBadgeHelp"].Value">
+                        <select id="CodesTabBadge" name="CodesTabBadge">
+                            <option value="true" selected="@(form.CodesTabBadge != false)">@L["Admin.Settings.On"]</option>
+                            <option value="false" selected="@(form.CodesTabBadge == false)">@L["Admin.Settings.Off"]</option>
+                        </select>
+                    </k-field>
+                    <k-field label="@L["Admin.Settings.CodesBadgeFreshHours"].Value" hint="@L["Admin.Settings.CodesBadgeFreshHoursHelp"].Value">
+                        <input id="CodesBadgeFreshHours" name="CodesBadgeFreshHours" type="number" inputmode="numeric" min="@SiteSettings.MinCodesBadgeFreshHours" max="@SiteSettings.MaxCodesBadgeFreshHours" step="1" required value="@form.CodesBadgeFreshHours" />
+                    </k-field>
+                    <k-field label="@L["Admin.Settings.LanguageButton"].Value" hint="@L["Admin.Settings.LanguageButtonHelp"].Value">
+                        <select id="LanguageButton" name="LanguageButton">
+                            <option value="true" selected="@(form.LanguageButton != false)">@L["Admin.Settings.On"]</option>
+                            <option value="false" selected="@(form.LanguageButton == false)">@L["Admin.Settings.Off"]</option>
+                        </select>
+                    </k-field>
+                    <k-field label="@L["Admin.Settings.SubnavStrip"].Value" hint="@L["Admin.Settings.SubnavStripHelp"].Value">
+                        <select id="SubnavStrip" name="SubnavStrip">
+                            <option value="true" selected="@(form.SubnavStrip != false)">@L["Admin.Settings.On"]</option>
+                            <option value="false" selected="@(form.SubnavStrip == false)">@L["Admin.Settings.Off"]</option>
+                        </select>
+                    </k-field>
+                    <k-field label="@L["Admin.Settings.TabbarSearchButton"].Value" hint="@L["Admin.Settings.TabbarSearchButtonHelp"].Value">
+                        <select id="TabbarSearchButton" name="TabbarSearchButton">
+                            <option value="true" selected="@(form.TabbarSearchButton != false)">@L["Admin.Settings.On"]</option>
+                            <option value="false" selected="@(form.TabbarSearchButton == false)">@L["Admin.Settings.Off"]</option>
+                        </select>
+                    </k-field>
                 </div>
             </div>
         </details>

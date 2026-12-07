@@ -295,6 +295,11 @@ public sealed class AdminController(
             && !InRange(liveRows, SiteSettings.MinKvkEntryLiveRows, SiteSettings.MaxKvkEntryLiveRows)
         )
             errors.Add("KvkEntryLiveRowsRange");
+        if (
+            form.CodesBadgeFreshHours is { } badgeHours
+            && !InRange(badgeHours, SiteSettings.MinCodesBadgeFreshHours, SiteSettings.MaxCodesBadgeFreshHours)
+        )
+            errors.Add("CodesBadgeFreshHoursRange");
         if (form.GiftMoodHours is { } giftMoodHours && !InRange(giftMoodHours, SiteSettings.MinGiftMoodHours, SiteSettings.MaxGiftMoodHours))
             errors.Add("GiftMoodHoursRange");
         if (form.MoodCacheSeconds is { } moodCacheSeconds && !InRange(moodCacheSeconds, SiteSettings.MinMoodCacheSeconds, SiteSettings.MaxMoodCacheSeconds))
@@ -444,6 +449,11 @@ public sealed class AdminController(
                 RecallEnabled = form.RecallEnabled ?? current.RecallEnabled,
                 RecallDays = form.RecallDays ?? current.RecallDays,
                 KvkEntryLiveRows = form.KvkEntryLiveRows ?? current.KvkEntryLiveRows,
+                CodesTabBadge = form.CodesTabBadge ?? current.CodesTabBadge,
+                CodesBadgeFreshHours = form.CodesBadgeFreshHours ?? current.CodesBadgeFreshHours,
+                LanguageButton = form.LanguageButton ?? current.LanguageButton,
+                SubnavStrip = form.SubnavStrip ?? current.SubnavStrip,
+                TabbarSearchButton = form.TabbarSearchButton ?? current.TabbarSearchButton,
             },
             ct
         );

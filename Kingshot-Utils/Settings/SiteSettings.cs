@@ -223,6 +223,24 @@ public sealed record SiteSettings
     /// <summary>Catalog key <c>nav.kvk_entry_live_rows</c>: pairings listed under "Live now" on the KvK page when no kingdom is known. 0 hides the list.</summary>
     public int KvkEntryLiveRows { get; init; } = 10;
 
+    public const int MinCodesBadgeFreshHours = 1;
+    public const int MaxCodesBadgeFreshHours = 168;
+
+    /// <summary>Catalog key <c>nav.codes_badge</c>: a count badge on the Codes tab when fresh gift codes are listed.</summary>
+    public bool CodesTabBadge { get; init; } = true;
+
+    /// <summary>Catalog key <c>codes.badge_fresh_hours</c>: a listed code counts toward the Codes badge for this many hours after it was published.</summary>
+    public int CodesBadgeFreshHours { get; init; } = 48;
+
+    /// <summary>Catalog key <c>nav.language_button</c>: the header language button. Off: language is chosen on the Appearance page only.</summary>
+    public bool LanguageButton { get; init; } = true;
+
+    /// <summary>Catalog key <c>nav.subnav_strip</c>: the row of the active tab's pages under the header on phones.</summary>
+    public bool SubnavStrip { get; init; } = true;
+
+    /// <summary>Catalog key <c>nav.tabbar_search_button</c>: the round search button above the phone tab bar.</summary>
+    public bool TabbarSearchButton { get; init; } = true;
+
     // ---------------------------------------------------------------- look and share cards (Admin → Settings) --
 
     /// <summary>The theme names a visitor can pick (the <c>data-theme</c> spelling). <c>auto</c> is not listed: it is always allowed.</summary>

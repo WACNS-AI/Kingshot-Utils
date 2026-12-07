@@ -108,6 +108,7 @@ public class SiteSecurityFormsTests
         "HistoryCountsCacheSeconds",
         "ListFoldRows",
         "RecallDays",
+        "CodesBadgeFreshHours",
         "KvkEntryLiveRows",
         "ListPageSize",
         "AdminListPageSize",
@@ -149,6 +150,10 @@ public class SiteSecurityFormsTests
             "EnabledThemesPosted",
             "KvkBattleStages",
             "RecallEnabled",
+            "CodesTabBadge",
+            "LanguageButton",
+            "SubnavStrip",
+            "TabbarSearchButton",
         ];
         Assert.Equal(Sorted([.. text, .. SettingsNumbers]), Sorted(form.Offered.ToArray()));
 
