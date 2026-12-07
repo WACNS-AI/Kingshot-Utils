@@ -6727,7 +6727,6 @@
     margin-block-end: 0.25rem;
     font-size: var(--k-text-xs);
     font-weight: 800;
-    letter-spacing: 0.04em;
   }
 
   .k-kvk-tally {
@@ -6754,10 +6753,6 @@
     gap: 0 var(--k-space-2);
   }
 
-  .k-kvk-part__mark {
-    font-size: var(--k-text-xs);
-  }
-
   .k-kvk-part--good {
     color: var(--k-win);
   }
@@ -6775,10 +6770,6 @@
     color: var(--k-text-2);
     font-size: var(--k-text-sm);
     font-weight: 400;
-  }
-
-  .k-kvk-estimate {
-    cursor: help;
   }
 
   .k-kvk-verdict-lead--ahead {
@@ -6904,10 +6895,6 @@
   .k-kvk-day--live {
     border-color: var(--k-accent);
     box-shadow: 0 0 0 1px var(--k-accent);
-  }
-
-  .k-kvk-day--total {
-    background: var(--k-surface-glass);
   }
 
   .k-kvk-day__id {
@@ -7078,11 +7065,6 @@
     color: var(--k-on-accent);
   }
 
-  .k-shield--tied,
-  .k-shield--soon {
-    --k-shield-c: var(--k-text-2);
-  }
-
   @media (prefers-reduced-motion: no-preference) {
     .k-shield__dot {
       animation: k-kvk-pulse 1.6s var(--k-ease-in-out) infinite;
@@ -7125,7 +7107,6 @@
     color: var(--k-text-2);
     font-size: var(--k-text-xs);
     text-align: center;
-    overflow-wrap: anywhere;
   }
 
   .k-h2h__side {
