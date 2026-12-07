@@ -76,6 +76,7 @@ public static class JobRows
         {
             JobNames.Crawler or JobNames.SearchRebuild => "/admin/crawler",
             JobNames.GiftCodes => "/admin/gift-codes",
+            JobNames.ChangeDetection => "/admin/history",
             _ => "/admin/gift-redeem",
         };
 
@@ -125,6 +126,7 @@ public static class JobRows
             JobNames.RosterSync => GiftCodeRosterSync.Tick,
             JobNames.GiftCodes => GiftCodeJob.Tick,
             JobNames.GiftRedeem => GiftCodeRedeemJob.Tick,
+            JobNames.ChangeDetection => Features.Intel.Changes.ChangeDetectionJob.Tick,
             _ => TimeSpan.Zero,
         };
         var twice = wake * 2;
