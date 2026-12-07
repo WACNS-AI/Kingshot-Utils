@@ -3727,4 +3727,86 @@
   <data name="Settings.Error.NotAllowed" xml:space="preserve"><value>Choose one of: {0}.</value></data>
   <data name="Settings.Error.UnknownKey" xml:space="preserve"><value>This setting does not exist.</value></data>
   <data name="Settings.Error.Retired" xml:space="preserve"><value>This setting is retired and cannot be changed.</value></data>
+  <!-- S1-4 eligibility rule -->
+  <data name="Eligibility.Reason.SignedOut" xml:space="preserve"><value>Sign in first.</value></data>
+  <data name="Eligibility.Reason.NoGovernorLinked" xml:space="preserve"><value>Link your player first.</value></data>
+  <data name="Eligibility.Reason.NotVerified" xml:space="preserve"><value>Verify your player to do this.</value></data>
+  <data name="Eligibility.Reason.NotYourGovernor" xml:space="preserve"><value>This ID is not your linked player.</value></data>
+  <data name="Eligibility.Reason.GovernorNotFound" xml:space="preserve"><value>We could not find that player.</value></data>
+  <data name="Eligibility.Reason.OutOfScopeKingdom" xml:space="preserve"><value>This is open to kingdom {0} only.</value></data>
+  <data name="Eligibility.Reason.OutOfScopeAlliance" xml:space="preserve"><value>This is open to certain alliances only.</value></data>
+  <data name="Eligibility.Reason.RoleTooLow" xml:space="preserve"><value>Only R{0} and above can do this.</value></data>
+  <data name="Eligibility.Reason.ActionOff" xml:space="preserve"><value>This is switched off right now.</value></data>
+  <data name="Eligibility.Reason.DataUnknownDenied" xml:space="preserve"><value>We cannot check your player right now. Try again later.</value></data>
+  <data name="Eligibility.Action.giftcodes.register" xml:space="preserve"><value>Register for gift codes</value></data>
+  <data name="Eligibility.Action.giftcodes.redeem-now" xml:space="preserve"><value>Redeem a code now</value></data>
+  <data name="Eligibility.Action.giftcodes.claim-all" xml:space="preserve"><value>Claim all codes at once</value></data>
+  <data name="Eligibility.Action.giftcodes.auto-redeem" xml:space="preserve"><value>Auto-redeem new codes</value></data>
+  <data name="Eligibility.Action.giftcodes.alliance-redeem" xml:space="preserve"><value>Redeem codes for your alliance</value></data>
+  <data name="Eligibility.Action.signups.join" xml:space="preserve"><value>Sign up for events</value></data>
+  <data name="Eligibility.Action.signups.manage" xml:space="preserve"><value>Manage sign-ups and lineups</value></data>
+  <data name="Eligibility.Ladder.Join" xml:space="preserve"><value>, </value></data>
+  <data name="Eligibility.Ladder.Unlocks" xml:space="preserve"><value>Unlocks: {0}.</value></data>
+  <data name="Eligibility.Ladder.OfficerUnlocks" xml:space="preserve"><value>Unlocks: {0}. Needs R{1} or higher, read from the game.</value></data>
+  <data name="Settings.Eligibility.CacheSeconds" xml:space="preserve"><value>Eligibility rule cache</value></data>
+  <data name="Settings.Eligibility.CacheSecondsHelp" xml:space="preserve"><value>How long the rules are kept in memory before they are read again. A saved rule applies at once on this server; others catch up within this time. 0 turns the cache off.</value></data>
+  <data name="Admin.Tab.Eligibility" xml:space="preserve"><value>Eligibility</value></data>
+  <data name="Page.admin-eligibility.Words" xml:space="preserve"><value>eligibility, who may, rules, register, claim all, sign up, verified, linked, scope</value></data>
+  <data name="Admin.Eligibility.Title" xml:space="preserve"><value>Eligibility</value></data>
+  <data name="Admin.Eligibility.Help" xml:space="preserve"><value>One rule for each thing a member may do: who has to be signed in, linked or verified, which kingdom or alliance may do it, and what happens when we cannot read the player. Gift codes, sign-ups and the Home card all ask these rules.</value></data>
+  <data name="Admin.Eligibility.Done.saved" xml:space="preserve"><value>Rule saved.</value></data>
+  <data name="Admin.Eligibility.Error.MinLevel" xml:space="preserve"><value>Choose a level for your own player.</value></data>
+  <data name="Admin.Eligibility.Error.OtherMinLevel" xml:space="preserve"><value>Choose a level for other players.</value></data>
+  <data name="Admin.Eligibility.Error.Scope" xml:space="preserve"><value>Choose who the rule covers.</value></data>
+  <data name="Admin.Eligibility.Error.MinRole" xml:space="preserve"><value>The role must be a number from 1 to 5, or empty.</value></data>
+  <data name="Admin.Eligibility.Error.OnUnknown" xml:space="preserve"><value>Choose what happens when the player cannot be read.</value></data>
+  <data name="Admin.Eligibility.Error.Alliances" xml:space="preserve"><value>The alliance list is too long.</value></data>
+  <data name="Admin.Eligibility.Missing" xml:space="preserve"><value>The rule for {0} is missing, so it is refused for everyone. Restart the site to add it back.</value></data>
+  <data name="Admin.Eligibility.PreviewTitle" xml:space="preserve"><value>Preview this rule</value></data>
+  <data name="Admin.Eligibility.PreviewAction" xml:space="preserve"><value>Action</value></data>
+  <data name="Admin.Eligibility.PreviewAs" xml:space="preserve"><value>As</value></data>
+  <data name="Admin.Eligibility.PreviewId" xml:space="preserve"><value>Visitor's governor ID</value></data>
+  <data name="Admin.Eligibility.PreviewIdHelp" xml:space="preserve"><value>The player the visitor has linked. Not needed for a visitor who is not signed in.</value></data>
+  <data name="Admin.Eligibility.PreviewTarget" xml:space="preserve"><value>Acting on this ID</value></data>
+  <data name="Admin.Eligibility.PreviewTargetHelp" xml:space="preserve"><value>Leave empty to act on their own player.</value></data>
+  <data name="Admin.Eligibility.PreviewRun" xml:space="preserve"><value>Check</value></data>
+  <data name="Admin.Eligibility.PreviewNoCopy" xml:space="preserve"><value>We have no stored copy of that player, so kingdom, alliance and role are unknown.</value></data>
+  <data name="Admin.Eligibility.As.visitor" xml:space="preserve"><value>a visitor who is not signed in</value></data>
+  <data name="Admin.Eligibility.As.linked" xml:space="preserve"><value>a signed-in user with this player linked</value></data>
+  <data name="Admin.Eligibility.As.verified" xml:space="preserve"><value>a verified user (by the owner)</value></data>
+  <data name="Admin.Eligibility.Result.Allowed" xml:space="preserve"><value>Allowed.</value></data>
+  <data name="Admin.Eligibility.Result.Unverified" xml:space="preserve"><value>Allowed, because the player could not be read and the rule allows that.</value></data>
+  <data name="Admin.Eligibility.Result.Refused" xml:space="preserve"><value>Refused. In the order to fix them:</value></data>
+  <data name="Admin.Eligibility.Next.None" xml:space="preserve"><value>Nothing the visitor can do themselves.</value></data>
+  <data name="Admin.Eligibility.Next.SignIn" xml:space="preserve"><value>Next step: sign in.</value></data>
+  <data name="Admin.Eligibility.Next.Link" xml:space="preserve"><value>Next step: link a player.</value></data>
+  <data name="Admin.Eligibility.Next.Verify" xml:space="preserve"><value>Next step: verify the player.</value></data>
+  <data name="Admin.Eligibility.Next.ContactOfficer" xml:space="preserve"><value>Next step: ask an alliance officer.</value></data>
+  <data name="Admin.Eligibility.RulesTitle" xml:space="preserve"><value>Rules</value></data>
+  <data name="Admin.Eligibility.Legacy" xml:space="preserve"><value>This rule still follows the old setting (Gift codes or Events settings). Saving it here makes this page the source and the old setting stops applying.</value></data>
+  <data name="Admin.Eligibility.Enabled" xml:space="preserve"><value>Switched on (off refuses everyone)</value></data>
+  <data name="Admin.Eligibility.OwnOnly" xml:space="preserve"><value>Only the visitor's own linked player</value></data>
+  <data name="Admin.Eligibility.MinLevel" xml:space="preserve"><value>Needed for their own player</value></data>
+  <data name="Admin.Eligibility.OtherMinLevel" xml:space="preserve"><value>Needed for someone else's ID</value></data>
+  <data name="Admin.Eligibility.OtherMinLevelHelp" xml:space="preserve"><value>Only used when the rule allows other IDs.</value></data>
+  <data name="Admin.Eligibility.Level.none" xml:space="preserve"><value>Nothing (anyone)</value></data>
+  <data name="Admin.Eligibility.Level.linked" xml:space="preserve"><value>A linked player</value></data>
+  <data name="Admin.Eligibility.Level.verified" xml:space="preserve"><value>A verified player</value></data>
+  <data name="Admin.Eligibility.Scope" xml:space="preserve"><value>Which players</value></data>
+  <data name="Admin.Eligibility.Scope.anyone" xml:space="preserve"><value>Anyone</value></data>
+  <data name="Admin.Eligibility.Scope.home-kingdom" xml:space="preserve"><value>The home kingdom</value></data>
+  <data name="Admin.Eligibility.Scope.home-alliances" xml:space="preserve"><value>The home alliances</value></data>
+  <data name="Admin.Eligibility.Scope.my-kingdom" xml:space="preserve"><value>The visitor's own kingdom</value></data>
+  <data name="Admin.Eligibility.Scope.my-alliance" xml:space="preserve"><value>The visitor's own alliance</value></data>
+  <data name="Admin.Eligibility.MinRole" xml:space="preserve"><value>Lowest alliance role</value></data>
+  <data name="Admin.Eligibility.MinRoleHelp" xml:space="preserve"><value>1 to 5 (R1 to R5), or empty for no role needed. A role needs a strong verification and is read from the game.</value></data>
+  <data name="Admin.Eligibility.OnUnknown" xml:space="preserve"><value>When the player cannot be read</value></data>
+  <data name="Admin.Eligibility.OnUnknownHelp" xml:space="preserve"><value>Allow keeps things working when the game data is down (the entry is marked unverified); Refuse is stricter.</value></data>
+  <data name="Admin.Eligibility.Unknown.allow" xml:space="preserve"><value>Allow</value></data>
+  <data name="Admin.Eligibility.Unknown.deny" xml:space="preserve"><value>Refuse</value></data>
+  <data name="Admin.Eligibility.Alliances" xml:space="preserve"><value>Extra alliance tags</value></data>
+  <data name="Admin.Eligibility.AlliancesHelp" xml:space="preserve"><value>Comma separated. Used by the home alliances scope, next to the home alliance. Empty means the whole kingdom.</value></data>
+  <data name="Admin.Eligibility.Save" xml:space="preserve"><value>Save rule</value></data>
+  <data name="Admin.Eligibility.Off" xml:space="preserve"><value>off</value></data>
+  <data name="Admin.Eligibility.SettingsTitle" xml:space="preserve"><value>Settings</value></data>
 </root>

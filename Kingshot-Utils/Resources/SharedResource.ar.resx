@@ -3727,4 +3727,86 @@
   <data name="Settings.Error.NotAllowed" xml:space="preserve"><value>اختر واحدًا من: {0}.</value></data>
   <data name="Settings.Error.UnknownKey" xml:space="preserve"><value>هذا الإعداد غير موجود.</value></data>
   <data name="Settings.Error.Retired" xml:space="preserve"><value>هذا الإعداد متقاعد ولا يمكن تغييره.</value></data>
+  <!-- S1-4 eligibility rule -->
+  <data name="Eligibility.Reason.SignedOut" xml:space="preserve"><value>سجّل الدخول أولاً.</value></data>
+  <data name="Eligibility.Reason.NoGovernorLinked" xml:space="preserve"><value>اربط لاعبك أولاً.</value></data>
+  <data name="Eligibility.Reason.NotVerified" xml:space="preserve"><value>وثّق لاعبك للقيام بذلك.</value></data>
+  <data name="Eligibility.Reason.NotYourGovernor" xml:space="preserve"><value>هذا المعرّف ليس لاعبك المربوط.</value></data>
+  <data name="Eligibility.Reason.GovernorNotFound" xml:space="preserve"><value>لم نعثر على هذا اللاعب.</value></data>
+  <data name="Eligibility.Reason.OutOfScopeKingdom" xml:space="preserve"><value>هذا متاح للمملكة {0} فقط.</value></data>
+  <data name="Eligibility.Reason.OutOfScopeAlliance" xml:space="preserve"><value>هذا متاح لتحالفات محددة فقط.</value></data>
+  <data name="Eligibility.Reason.RoleTooLow" xml:space="preserve"><value>فقط الرتبة R{0} وما فوق يمكنها ذلك.</value></data>
+  <data name="Eligibility.Reason.ActionOff" xml:space="preserve"><value>هذا الخيار متوقف حالياً.</value></data>
+  <data name="Eligibility.Reason.DataUnknownDenied" xml:space="preserve"><value>لا يمكننا فحص لاعبك الآن. حاول لاحقاً.</value></data>
+  <data name="Eligibility.Action.giftcodes.register" xml:space="preserve"><value>التسجيل في أكواد الهدايا</value></data>
+  <data name="Eligibility.Action.giftcodes.redeem-now" xml:space="preserve"><value>استخدام كود الآن</value></data>
+  <data name="Eligibility.Action.giftcodes.claim-all" xml:space="preserve"><value>استلام كل الأكواد دفعة واحدة</value></data>
+  <data name="Eligibility.Action.giftcodes.auto-redeem" xml:space="preserve"><value>الاستخدام التلقائي للأكواد الجديدة</value></data>
+  <data name="Eligibility.Action.giftcodes.alliance-redeem" xml:space="preserve"><value>استخدام الأكواد لتحالفك</value></data>
+  <data name="Eligibility.Action.signups.join" xml:space="preserve"><value>التسجيل في الفعاليات</value></data>
+  <data name="Eligibility.Action.signups.manage" xml:space="preserve"><value>إدارة التسجيلات والتشكيلات</value></data>
+  <data name="Eligibility.Ladder.Join" xml:space="preserve"><value>، </value></data>
+  <data name="Eligibility.Ladder.Unlocks" xml:space="preserve"><value>يتيح: {0}.</value></data>
+  <data name="Eligibility.Ladder.OfficerUnlocks" xml:space="preserve"><value>يتيح: {0}. يتطلب الرتبة R{1} أو أعلى، تُقرأ من اللعبة.</value></data>
+  <data name="Settings.Eligibility.CacheSeconds" xml:space="preserve"><value>مدة تخزين قواعد الأهلية</value></data>
+  <data name="Settings.Eligibility.CacheSecondsHelp" xml:space="preserve"><value>المدة التي تُحفظ فيها القواعد في الذاكرة قبل قراءتها من جديد. القاعدة المحفوظة تُطبّق فوراً على هذا الخادم، وغيره يلحق بها خلال هذه المدة. 0 يوقف التخزين.</value></data>
+  <data name="Admin.Tab.Eligibility" xml:space="preserve"><value>الأهلية</value></data>
+  <data name="Page.admin-eligibility.Words" xml:space="preserve"><value>أهلية, من يحق له, قواعد, تسجيل, استلام الكل, اشتراك, موثق, مربوط, نطاق</value></data>
+  <data name="Admin.Eligibility.Title" xml:space="preserve"><value>الأهلية</value></data>
+  <data name="Admin.Eligibility.Help" xml:space="preserve"><value>قاعدة واحدة لكل ما يمكن للعضو فعله: من يجب أن يكون مسجلاً أو مربوطاً أو موثقاً، وأي مملكة أو تحالف يحق له ذلك، وماذا يحدث عندما لا نستطيع قراءة اللاعب. أكواد الهدايا والتسجيلات وبطاقة الرئيسية تسأل هذه القواعد.</value></data>
+  <data name="Admin.Eligibility.Done.saved" xml:space="preserve"><value>تم حفظ القاعدة.</value></data>
+  <data name="Admin.Eligibility.Error.MinLevel" xml:space="preserve"><value>اختر مستوى للاعبك.</value></data>
+  <data name="Admin.Eligibility.Error.OtherMinLevel" xml:space="preserve"><value>اختر مستوى للاعبين الآخرين.</value></data>
+  <data name="Admin.Eligibility.Error.Scope" xml:space="preserve"><value>اختر من تشمله القاعدة.</value></data>
+  <data name="Admin.Eligibility.Error.MinRole" xml:space="preserve"><value>يجب أن تكون الرتبة رقماً من 1 إلى 5 أو فارغة.</value></data>
+  <data name="Admin.Eligibility.Error.OnUnknown" xml:space="preserve"><value>اختر ما يحدث عندما لا يمكن قراءة اللاعب.</value></data>
+  <data name="Admin.Eligibility.Error.Alliances" xml:space="preserve"><value>قائمة التحالفات طويلة جداً.</value></data>
+  <data name="Admin.Eligibility.Missing" xml:space="preserve"><value>قاعدة {0} مفقودة، لذلك يُرفض الطلب للجميع. أعد تشغيل الموقع لإضافتها من جديد.</value></data>
+  <data name="Admin.Eligibility.PreviewTitle" xml:space="preserve"><value>معاينة هذه القاعدة</value></data>
+  <data name="Admin.Eligibility.PreviewAction" xml:space="preserve"><value>الإجراء</value></data>
+  <data name="Admin.Eligibility.PreviewAs" xml:space="preserve"><value>بصفة</value></data>
+  <data name="Admin.Eligibility.PreviewId" xml:space="preserve"><value>معرّف لاعب الزائر</value></data>
+  <data name="Admin.Eligibility.PreviewIdHelp" xml:space="preserve"><value>اللاعب الذي ربطه الزائر. غير مطلوب لزائر غير مسجل.</value></data>
+  <data name="Admin.Eligibility.PreviewTarget" xml:space="preserve"><value>على هذا المعرّف</value></data>
+  <data name="Admin.Eligibility.PreviewTargetHelp" xml:space="preserve"><value>اتركه فارغاً للتصرف على لاعبه نفسه.</value></data>
+  <data name="Admin.Eligibility.PreviewRun" xml:space="preserve"><value>افحص</value></data>
+  <data name="Admin.Eligibility.PreviewNoCopy" xml:space="preserve"><value>لا توجد نسخة محفوظة لهذا اللاعب، لذلك المملكة والتحالف والرتبة غير معروفة.</value></data>
+  <data name="Admin.Eligibility.As.visitor" xml:space="preserve"><value>زائر غير مسجل</value></data>
+  <data name="Admin.Eligibility.As.linked" xml:space="preserve"><value>مستخدم مسجل ربط هذا اللاعب</value></data>
+  <data name="Admin.Eligibility.As.verified" xml:space="preserve"><value>مستخدم موثق (من المالك)</value></data>
+  <data name="Admin.Eligibility.Result.Allowed" xml:space="preserve"><value>مسموح.</value></data>
+  <data name="Admin.Eligibility.Result.Unverified" xml:space="preserve"><value>مسموح، لأن اللاعب لم يُقرأ والقاعدة تسمح بذلك.</value></data>
+  <data name="Admin.Eligibility.Result.Refused" xml:space="preserve"><value>مرفوض. بترتيب المعالجة:</value></data>
+  <data name="Admin.Eligibility.Next.None" xml:space="preserve"><value>لا شيء يستطيع الزائر فعله بنفسه.</value></data>
+  <data name="Admin.Eligibility.Next.SignIn" xml:space="preserve"><value>الخطوة التالية: تسجيل الدخول.</value></data>
+  <data name="Admin.Eligibility.Next.Link" xml:space="preserve"><value>الخطوة التالية: ربط لاعب.</value></data>
+  <data name="Admin.Eligibility.Next.Verify" xml:space="preserve"><value>الخطوة التالية: توثيق اللاعب.</value></data>
+  <data name="Admin.Eligibility.Next.ContactOfficer" xml:space="preserve"><value>الخطوة التالية: اطلب من أحد ضباط التحالف.</value></data>
+  <data name="Admin.Eligibility.RulesTitle" xml:space="preserve"><value>القواعد</value></data>
+  <data name="Admin.Eligibility.Legacy" xml:space="preserve"><value>هذه القاعدة ما زالت تتبع الإعداد القديم (إعدادات أكواد الهدايا أو الفعاليات). حفظها هنا يجعل هذه الصفحة هي المصدر ويتوقف الإعداد القديم.</value></data>
+  <data name="Admin.Eligibility.Enabled" xml:space="preserve"><value>مفعّلة (الإيقاف يرفض الجميع)</value></data>
+  <data name="Admin.Eligibility.OwnOnly" xml:space="preserve"><value>لاعب الزائر المربوط فقط</value></data>
+  <data name="Admin.Eligibility.MinLevel" xml:space="preserve"><value>المطلوب للاعبه</value></data>
+  <data name="Admin.Eligibility.OtherMinLevel" xml:space="preserve"><value>المطلوب لمعرّف شخص آخر</value></data>
+  <data name="Admin.Eligibility.OtherMinLevelHelp" xml:space="preserve"><value>يُستخدم فقط عندما تسمح القاعدة بمعرّفات أخرى.</value></data>
+  <data name="Admin.Eligibility.Level.none" xml:space="preserve"><value>لا شيء (أي شخص)</value></data>
+  <data name="Admin.Eligibility.Level.linked" xml:space="preserve"><value>لاعب مربوط</value></data>
+  <data name="Admin.Eligibility.Level.verified" xml:space="preserve"><value>لاعب موثق</value></data>
+  <data name="Admin.Eligibility.Scope" xml:space="preserve"><value>أي اللاعبين</value></data>
+  <data name="Admin.Eligibility.Scope.anyone" xml:space="preserve"><value>أي لاعب</value></data>
+  <data name="Admin.Eligibility.Scope.home-kingdom" xml:space="preserve"><value>المملكة الرئيسية</value></data>
+  <data name="Admin.Eligibility.Scope.home-alliances" xml:space="preserve"><value>التحالفات الرئيسية</value></data>
+  <data name="Admin.Eligibility.Scope.my-kingdom" xml:space="preserve"><value>مملكة الزائر نفسه</value></data>
+  <data name="Admin.Eligibility.Scope.my-alliance" xml:space="preserve"><value>تحالف الزائر نفسه</value></data>
+  <data name="Admin.Eligibility.MinRole" xml:space="preserve"><value>أدنى رتبة في التحالف</value></data>
+  <data name="Admin.Eligibility.MinRoleHelp" xml:space="preserve"><value>من 1 إلى 5 (R1 إلى R5)، أو فارغ إن لم تكن الرتبة مطلوبة. الرتبة تتطلب توثيقاً قوياً وتُقرأ من اللعبة.</value></data>
+  <data name="Admin.Eligibility.OnUnknown" xml:space="preserve"><value>عندما لا يمكن قراءة اللاعب</value></data>
+  <data name="Admin.Eligibility.OnUnknownHelp" xml:space="preserve"><value>السماح يُبقي الأمور تعمل عند تعطل بيانات اللعبة (يُعلَّم الإدخال غير موثق)، والرفض أشد.</value></data>
+  <data name="Admin.Eligibility.Unknown.allow" xml:space="preserve"><value>السماح</value></data>
+  <data name="Admin.Eligibility.Unknown.deny" xml:space="preserve"><value>الرفض</value></data>
+  <data name="Admin.Eligibility.Alliances" xml:space="preserve"><value>وسوم تحالفات إضافية</value></data>
+  <data name="Admin.Eligibility.AlliancesHelp" xml:space="preserve"><value>مفصولة بفواصل. تُستخدم مع نطاق التحالفات الرئيسية بجانب التحالف الرئيسي. الفارغ يعني المملكة كلها.</value></data>
+  <data name="Admin.Eligibility.Save" xml:space="preserve"><value>حفظ القاعدة</value></data>
+  <data name="Admin.Eligibility.Off" xml:space="preserve"><value>متوقفة</value></data>
+  <data name="Admin.Eligibility.SettingsTitle" xml:space="preserve"><value>الإعدادات</value></data>
 </root>

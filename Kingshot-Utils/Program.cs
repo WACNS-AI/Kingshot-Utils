@@ -7,6 +7,7 @@ using Kingshot_Utils.Features.AdminSite;
 using Kingshot_Utils.Features.Advisor;
 using Kingshot_Utils.Features.BearHunt;
 using Kingshot_Utils.Features.Events;
+using Kingshot_Utils.Features.Eligibility;
 using Kingshot_Utils.Features.GiftCodes;
 using Kingshot_Utils.Features.History;
 using Kingshot_Utils.Features.Home;
@@ -60,6 +61,7 @@ services.AddSiteForwardedHeaders(builder.Configuration);
 
 // Features that start no background job.
 services.AddAccounts();
+services.AddEligibility(); // one rule for who may register, redeem, claim, sign up (after Me; the gift-code, sign-up and Home services call it)
 services.AddPlans();
 services.AddAdvisor();
 services.AddTheming();
