@@ -23,6 +23,23 @@ public sealed class GameDataEditor(GameDataStore store, IDomainEventPublisher ev
 {
     public const int MaxTextLength = 300;
 
+    // One edit at a time per table: each edit reads the whole table and writes it back, so two overlapping edits would undo each other.
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, SemaphoreSlim> _locks = new(StringComparer.Ordinal);
+
+    private async Task<GameEditResult> LockedAsync(string slug, Func<Task<GameEditResult>> work, CancellationToken ct)
+    {
+        var gate = _locks.GetOrAdd(slug, _ => new SemaphoreSlim(1, 1));
+        await gate.WaitAsync(ct);
+        try
+        {
+            return await work();
+        }
+        finally
+        {
+            gate.Release();
+        }
+    }
+
     public static GameRowDraft ToDraft(GameRow row, IReadOnlyList<GameColumn> columns) =>
         new(row.RowKey, columns.ToDictionary(c => c.Key, c => Value(row, c), StringComparer.Ordinal));
 
@@ -43,7 +60,10 @@ public sealed class GameDataEditor(GameDataStore store, IDomainEventPublisher ev
         };
     }
 
-    public async Task<GameEditResult> SaveSourceAsync(string slug, GameSourceEdit edit, string? by, CancellationToken ct)
+    public Task<GameEditResult> SaveSourceAsync(string slug, GameSourceEdit edit, string? by, CancellationToken ct) =>
+        LockedAsync(slug, () => SaveSourceCoreAsync(slug, edit, by, ct), ct);
+
+    private async Task<GameEditResult> SaveSourceCoreAsync(string slug, GameSourceEdit edit, string? by, CancellationToken ct)
     {
         if (await store.LoadAsync(slug, ct) is not { } table)
             return GameEditResult.Failed(new GameCellError("", "NoTable"));
@@ -82,7 +102,10 @@ public sealed class GameDataEditor(GameDataStore store, IDomainEventPublisher ev
     }
 
     /// <summary>Adds a row (<paramref name="originalKey"/> null) or changes one (its key stays). Cells are the form's text, checked by the column types.</summary>
-    public async Task<GameEditResult> SaveRowAsync(string slug, string? originalKey, string? key, IReadOnlyDictionary<string, string?> cells, string? by, CancellationToken ct)
+    public Task<GameEditResult> SaveRowAsync(string slug, string? originalKey, string? key, IReadOnlyDictionary<string, string?> cells, string? by, CancellationToken ct) =>
+        LockedAsync(slug, () => SaveRowCoreAsync(slug, originalKey, key, cells, by, ct), ct);
+
+    private async Task<GameEditResult> SaveRowCoreAsync(string slug, string? originalKey, string? key, IReadOnlyDictionary<string, string?> cells, string? by, CancellationToken ct)
     {
         if (await store.LoadAsync(slug, ct) is not { } table)
             return GameEditResult.Failed(new GameCellError("", "NoTable"));
@@ -124,7 +147,10 @@ public sealed class GameDataEditor(GameDataStore store, IDomainEventPublisher ev
         return GameEditResult.Saved;
     }
 
-    public async Task<GameEditResult> DeleteRowAsync(string slug, string key, string? by, CancellationToken ct)
+    public Task<GameEditResult> DeleteRowAsync(string slug, string key, string? by, CancellationToken ct) =>
+        LockedAsync(slug, () => DeleteRowCoreAsync(slug, key, by, ct), ct);
+
+    private async Task<GameEditResult> DeleteRowCoreAsync(string slug, string key, string? by, CancellationToken ct)
     {
         if (await store.LoadAsync(slug, ct) is not { } table)
             return GameEditResult.Failed(new GameCellError("", "NoTable"));
@@ -146,11 +172,20 @@ public sealed class GameDataEditor(GameDataStore store, IDomainEventPublisher ev
     /// <summary>Checks the CSV again and saves it when every row is valid; otherwise saves nothing and returns the preview.</summary>
     public async Task<GameImportPreview> ApplyImportAsync(string slug, string csv, int maxRows, string? by, CancellationToken ct)
     {
-        var (_, preview) = await PreviewAsync(slug, csv, maxRows, ct);
-        if (!preview.CanApply)
+        var gate = _locks.GetOrAdd(slug, _ => new SemaphoreSlim(1, 1));
+        await gate.WaitAsync(ct);
+        try
+        {
+            var (_, preview) = await PreviewAsync(slug, csv, maxRows, ct);
+            if (!preview.CanApply)
+                return preview;
+            await SaveAsync(preview.Draft!, by, ct);
             return preview;
-        await SaveAsync(preview.Draft!, by, ct);
-        return preview;
+        }
+        finally
+        {
+            gate.Release();
+        }
     }
 
     private async Task SaveAsync(GameTableDraft draft, string? by, CancellationToken ct)

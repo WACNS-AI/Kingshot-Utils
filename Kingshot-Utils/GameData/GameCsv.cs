@@ -116,10 +116,13 @@ public static class GameCsv
     }
 
     /// <summary>Puts an apostrophe in front of a value a spreadsheet would run as a formula.</summary>
-    public static string Safe(string value) => value.Length > 0 && Array.IndexOf(Dangerous, value[0]) >= 0 ? "'" + value : value;
+    public static string Safe(string value) => StartsDangerous(value.TrimStart('\'')) ? "'" + value : value;
 
     /// <summary>Undoes <see cref="Safe"/>: an apostrophe in front of a formula character is a marker, not part of the value.</summary>
-    public static string Unsafe(string value) => value.Length > 1 && value[0] == '\'' && Array.IndexOf(Dangerous, value[1]) >= 0 ? value[1..] : value;
+    public static string Unsafe(string value) =>
+        value.Length > 1 && value[0] == '\'' && StartsDangerous(value[1..].TrimStart('\'')) ? value[1..] : value;
+
+    private static bool StartsDangerous(string value) => value.Length > 0 && Array.IndexOf(Dangerous, value[0]) >= 0;
 
     private static string Quote(string value) =>
         value.IndexOfAny([',', '"', '\n', '\r']) >= 0 ? "\"" + value.Replace("\"", "\"\"") + "\"" : value;

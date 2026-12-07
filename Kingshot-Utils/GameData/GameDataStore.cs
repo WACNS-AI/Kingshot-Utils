@@ -145,7 +145,7 @@ public sealed class GameDataStore(IMySqlDb db, TimeProvider clock)
         }, ct);
     }
 
-    private sealed record ListRow(string Slug, string Names, string? Source_Text, string? Source_Url, DateTime? Checked_On, DateTime Updated_Utc, int Row_Count);
+    private sealed record ListRow(string Slug, string Names, string? Source_Text, string? Source_Url, DateTime? Checked_On, DateTime Updated_Utc, long Row_Count);
 
     private sealed record HistoryDbRow(long Id, string Row_Key, string? Old_Json, string? New_Json, DateTime Changed_Utc, string? Changed_By);
 
@@ -159,7 +159,7 @@ public sealed class GameDataStore(IMySqlDb db, TimeProvider clock)
             ct: ct);
         return rows.Select(r => new GameTableSummary(
             r.Slug, ParseMap(r.Names) ?? new Dictionary<string, string>(), r.Source_Text, r.Source_Url,
-            r.Checked_On is { } on ? DateOnly.FromDateTime(on) : null, r.Row_Count, DateTime.SpecifyKind(r.Updated_Utc, DateTimeKind.Utc))).ToList();
+            r.Checked_On is { } on ? DateOnly.FromDateTime(on) : null, (int)r.Row_Count, DateTime.SpecifyKind(r.Updated_Utc, DateTimeKind.Utc))).ToList();
     }
 
     /// <summary>The latest <paramref name="take"/> changes to a table's rows, newest first.</summary>

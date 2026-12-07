@@ -123,4 +123,17 @@ public sealed class GameCsvImportTests
         Assert.Equal("NotLong", p.Rows[1].Errors.Single().Code);
         Assert.Equal(GameImportStatus.Added, p.Rows[2].Status);
     }
+
+    [Theory]
+    [InlineData("'=SUM(1)")]
+    [InlineData("''+x")]
+    [InlineData("'plain")]
+    [InlineData("=x")]
+    public void A_value_with_a_literal_apostrophe_survives_export_and_import(string text)
+    {
+        Assert.Equal(text, GameCsv.Unsafe(GameCsv.Safe(text)));
+        var table = Table((text, 1, text, null, null));
+        var preview = GameImport.Plan(table, GameCsv.Write(table), 100);
+        Assert.Equal(GameImportStatus.Unchanged, Assert.Single(preview.Rows).Status);
+    }
 }
