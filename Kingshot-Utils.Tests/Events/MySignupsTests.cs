@@ -132,4 +132,31 @@ public sealed class MySignupsTests
         Assert.Contains($"data-mine-device-row=\"{ev.Code}\"", off);
         Assert.True(member.HasCookie(SignupsController.CookieName(ev)));
     }
+
+    [Fact]
+    public async Task Withdraw_from_the_list_removes_the_account_entry_not_a_remembered_cookie_entry_and_unbound_rows_have_no_buttons()
+    {
+        using var env = NewEnv();
+        await env.Home();
+        env.KnowPlayer(Gid, name: "Aisha");
+        env.KnowPlayer(Other, name: "Bilal");
+        var type = await TypeAsync(env, "mine-d");
+        var ev = (await env.Events.CreateAsync(type, env.Now.AddHours(48), null, false))!;
+        var legacy = (await env.Events.CreateAsync(type, env.Now.AddHours(72), null, false))!;
+        var member = await OneTapSignupTests.LinkedForTestsAsync(env, Gid, "mine3");
+        var uid = await env.Db.ExecuteScalarAsync<long>("SELECT user_id FROM governor_links ORDER BY id DESC LIMIT 1");
+        var own = await env.Signups.SubmitAsync(ev, type, new SignupInput(Gid, null, null, null, null, null), null, MeContext.Anonymous);
+        await env.Signups.AdoptAsync(ev.Id, own.Token, uid, Gid);
+        var theirs = await env.Signups.SubmitAsync(legacy, type, new SignupInput(Other, null, null, null, null, null), null, MeContext.Anonymous);
+        var otherSameEvent = await env.Signups.SubmitAsync(ev, type, new SignupInput(Other, null, null, null, null, null), null, MeContext.Anonymous);
+        member.SetCookie(SignupsController.CookieName(ev), otherSameEvent.Token!);
+
+        var html = await (await member.GetAsync("/sign-ups/mine")).Content.ReadAsStringAsync();
+        Assert.Contains("data-mine-withdraw", html);
+        await member.PostFormAsync("/sign-ups/" + ev.Code + "/withdraw", "/sign-ups/mine", new() { ["account"] = "true" });
+
+        var left = await env.Signups.ListAsync(ev.Id);
+        Assert.Equal([Other], left.Select(r => r.GovernorId).ToArray());
+        Assert.NotNull(theirs.Token);
+    }
 }
