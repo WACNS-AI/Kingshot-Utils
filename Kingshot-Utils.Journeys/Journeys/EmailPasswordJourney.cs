@@ -95,9 +95,9 @@ public sealed class EmailPasswordJourney(JourneySite site, Browser browser)
                     await Expect(page.Locator("[data-account-done='passwordset']")).ToBeVisibleAsync();
                     await journey.CheckPageAsync();
 
-                    // Sign out, then sign in with the email and the password.
+                    // Sign out (the Me button, named after the person, opens the Me sheet), then sign in with the email and the password.
                     await page.GetByRole(
-                            AriaRole.Button,
+                            AriaRole.Link,
                             new() { Name = journey.Pick($"Account menu: {name}", $"قائمة الحساب: {name}"), Exact = true }
                         )
                         .ClickAsync();
