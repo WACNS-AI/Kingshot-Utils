@@ -2380,6 +2380,23 @@
     font-weight: 600;
   }
 
+  /* The saved-copy line: why live data is not shown, and the copy's date and age. */
+  .k-data-status__saved {
+    color: var(--k-warn);
+    font-weight: 600;
+    flex-basis: 100%;
+  }
+
+  .k-data-status__saved time {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .k-notice__next {
+    display: block;
+    margin-block-start: var(--k-space-1);
+    color: var(--k-text-2);
+  }
+
   .k-data-status__last time {
     color: var(--k-text);
     font-variant-numeric: tabular-nums;

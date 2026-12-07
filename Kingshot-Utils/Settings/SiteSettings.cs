@@ -492,6 +492,15 @@ public sealed record SiteSettings
     /// <summary>Refresh a stored copy in the background when someone views it and it is older than its popularity allows.</summary>
     public bool RefreshOnView { get; init; } = true;
 
+    public const int MinSavedCopyMaxAgeDays = 1;
+    public const int MaxSavedCopyMaxAgeDays = 365;
+
+    /// <summary>When live data cannot run (limit used up, service paused or busy, too slow), show the newest saved copy marked as saved instead of an error.</summary>
+    public bool SavedCopyFallback { get; init; } = true;
+
+    /// <summary>The oldest saved copy shown in place of live data, in days. An older copy shows the error with its next step.</summary>
+    public int SavedCopyMaxAgeDays { get; init; } = 30;
+
     /// <summary>Viewed at least this many times in the last 24 hours: "popular".</summary>
     public int RefreshHotViews { get; init; } = 3;
 

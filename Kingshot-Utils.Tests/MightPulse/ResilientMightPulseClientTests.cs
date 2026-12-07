@@ -995,4 +995,116 @@ public class ResilientMightPulseClientTests : IClassFixture<SiteFactory>
         Assert.Contains(lines, l => l.Contains("Authorization")); // the header is logged, but redacted
         Assert.DoesNotContain(lines, l => l.Contains("SECRET-KEY-123"));
     }
+
+    // ---- DC-4: a saved copy stands in when live data cannot run ----
+
+    private async Task SaveCopyAsync(int ageSeconds = 600)
+    {
+        _inner.Player.Result = new(MightPulseStatus.Ok, new PlayerDto(), AgeSeconds: ageSeconds);
+        await _client.GetPlayerAsync("1");
+    }
+
+    [Fact]
+    public async Task Saved_copy_is_marked_paused_in_cached_only_mode_from_memory_and_store_without_a_call()
+    {
+        await SaveCopyAsync();
+        _time.Advance(TimeSpan.FromHours(3));
+        _settings.Current = new SiteSettings { CachedOnlyMode = true };
+
+        foreach (var r in new[] { await _client.GetPlayerAsync("1"), await NewInstance().GetPlayerAsync("1") })
+        {
+            Assert.True(r.IsOk);
+            Assert.True(r.IsStale);
+            Assert.Equal("saved:paused", r.ErrorCode);
+            Assert.Equal(3 * 3600 + 600, r.AgeSeconds);
+            Assert.NotNull(r.DataTime);
+        }
+
+        Assert.Equal(1, _inner.Player.Calls);
+    }
+
+    [Fact]
+    public async Task Saved_copy_is_marked_limit_with_no_key_and_busy_with_the_breaker_open()
+    {
+        await SaveCopyAsync();
+        Gov.Block(TimeSpan.FromMinutes(5));
+        var limit = await NewInstance().GetPlayerAsync("1");
+        Assert.True(limit.IsOk);
+        Assert.Equal("saved:limit", limit.ErrorCode);
+        _time.Advance(TimeSpan.FromMinutes(6));
+
+        _inner.Player.Result = new(MightPulseStatus.Unavailable);
+        for (var i = 0; i < 5; i++)
+            await _client.GetPlayerAsync("x" + i);
+        Assert.True(Brk.IsOpen);
+        var busy = await NewInstance().GetPlayerAsync("1");
+        Assert.True(busy.IsOk);
+        Assert.Equal("saved:busy", busy.ErrorCode);
+    }
+
+    [Fact]
+    public async Task Saved_copy_older_than_the_limit_is_unavailable_with_too_old()
+    {
+        await SaveCopyAsync();
+        _settings.Current = new SiteSettings { CachedOnlyMode = true, SavedCopyMaxAgeDays = 30 };
+        _time.Advance(TimeSpan.FromDays(31));
+
+        var r = await NewInstance().GetPlayerAsync("1");
+
+        Assert.Equal(MightPulseStatus.Unavailable, r.Status);
+        Assert.Null(r.Value);
+        Assert.Equal("saved:too-old", r.ErrorCode);
+        Assert.Equal(1, _inner.Player.Calls);
+    }
+
+    [Fact]
+    public async Task Saved_copy_setting_off_keeps_the_old_behaviour_with_no_code_and_no_age_limit()
+    {
+        await SaveCopyAsync();
+        _settings.Current = new SiteSettings { CachedOnlyMode = true, SavedCopyFallback = false, SavedCopyMaxAgeDays = 1 };
+        _time.Advance(TimeSpan.FromDays(60));
+
+        var r = await NewInstance().GetPlayerAsync("1");
+
+        Assert.True(r.IsOk);
+        Assert.True(r.IsStale);
+        Assert.Null(r.ErrorCode);
+    }
+
+    [Fact]
+    public async Task No_saved_copy_still_returns_the_quota_error_without_a_call()
+    {
+        _settings.Current = new SiteSettings { CachedOnlyMode = true };
+        var r = await _client.GetPlayerAsync("1");
+        Assert.Equal(MightPulseStatus.QuotaExhausted, r.Status);
+        Assert.Equal("cached_only", r.ErrorCode);
+        Assert.Equal(0, _inner.Player.Calls);
+    }
+
+    [Fact]
+    public async Task A_normal_day_serves_the_stored_copy_without_a_saved_code()
+    {
+        await SaveCopyAsync();
+        var r = await NewInstance().GetPlayerAsync("1");
+        Assert.False(r.IsStale);
+        Assert.Null(r.ErrorCode);
+    }
+
+    [Theory]
+    [InlineData(MightPulseStatus.QuotaExhausted, "cached_only", "paused")]
+    [InlineData(MightPulseStatus.Unavailable, "api_off", "paused")]
+    [InlineData(MightPulseStatus.QuotaExhausted, "no_key", "limit")]
+    [InlineData(MightPulseStatus.QuotaExhausted, "http_429", "limit")]
+    [InlineData(MightPulseStatus.Unavailable, "timeout", "slow")]
+    [InlineData(MightPulseStatus.Unavailable, "circuit_open", "busy")]
+    [InlineData(MightPulseStatus.Unavailable, "busy", "busy")]
+    [InlineData(MightPulseStatus.Unavailable, "http_503", "busy")]
+    [InlineData(MightPulseStatus.LookupFailed, null, "busy")]
+    [InlineData(MightPulseStatus.Unavailable, "bot", null)]
+    [InlineData(MightPulseStatus.Unavailable, "stored_only", null)]
+    [InlineData(MightPulseStatus.NotFound, null, null)]
+    [InlineData(MightPulseStatus.Pending, "fetching", null)]
+    [InlineData(MightPulseStatus.Ok, null, null)]
+    public void Failure_codes_map_to_a_saved_copy_reason(MightPulseStatus status, string? code, string? reason) =>
+        Assert.Equal(reason, SavedCopyPolicy.ReasonFor(status, code));
 }

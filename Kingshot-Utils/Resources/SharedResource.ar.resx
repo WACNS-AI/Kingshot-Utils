@@ -3701,6 +3701,32 @@
   <data name="Appearance.Device" xml:space="preserve"><value>هذا الجهاز يتذكر المملكة {0} و[{1}].</value></data>
   <data name="Appearance.DeviceKingdom" xml:space="preserve"><value>هذا الجهاز يتذكر المملكة {0}.</value></data>
   <data name="Appearance.Forget" xml:space="preserve"><value>انسَ</value></data>
+  <data name="Admin.Usage.Group.Saved" xml:space="preserve"><value>النسخة المحفوظة عند تعذّر البيانات المباشرة</value></data>
+  <data name="Admin.Usage.Set.SavedOn" xml:space="preserve"><value>عرض النسخة المحفوظة عند تعذّر البيانات المباشرة (نفاد الحد، أو إيقاف الخدمة أو انشغالها، أو البطء)</value></data>
+  <data name="Admin.Usage.Set.SavedDays" xml:space="preserve"><value>أقدم نسخة محفوظة تُعرض (بالأيام)</value></data>
+  <data name="Admin.Usage.Set.SavedHelp" xml:space="preserve"><value>تُعرض النسخة المحفوظة مع تاريخها. وتظهر رسالة الخطأ مع الخطوة التالية بدلًا من نسخة أقدم. لا يُجري هذا أي استدعاء إضافي.</value></data>
+  <data name="Data.Saved.limit" xml:space="preserve"><value>البيانات المباشرة متوقفة مؤقتًا: نفد حد البيانات لليوم. نعرض نسختنا المحفوظة من {0} (قبل {1}).</value></data>
+  <data name="Data.Saved.paused" xml:space="preserve"><value>أوقف مالك الموقع البيانات المباشرة مؤقتًا. نعرض نسختنا المحفوظة من {0} (قبل {1}).</value></data>
+  <data name="Data.Saved.busy" xml:space="preserve"><value>خدمة بيانات اللعبة مشغولة. نعرض نسختنا المحفوظة من {0} (قبل {1}). ستُحدَّث عند عودة الخدمة.</value></data>
+  <data name="Problem.TryAfter" xml:space="preserve"><value>حاول مجددًا بعد {0} بالتوقيت العالمي.</value></data>
+  <data name="Problem.WorksWithout" xml:space="preserve"><value>هذه الأقسام تعمل دون بيانات مباشرة:</value></data>
+  <data name="Problem.LinkPairings" xml:space="preserve"><value>مواجهات حرب الممالك</value></data>
+  <data name="Problem.LinkSearch" xml:space="preserve"><value>البحث</value></data>
+  <data name="Data.SavedAgeMinutes.One" xml:space="preserve"><value>دقيقة</value></data>
+  <data name="Data.SavedAgeMinutes.Two" xml:space="preserve"><value>دقيقتين</value></data>
+  <data name="Data.SavedAgeMinutes.Few" xml:space="preserve"><value>{0} دقائق</value></data>
+  <data name="Data.SavedAgeMinutes.Many" xml:space="preserve"><value>{0} دقيقة</value></data>
+  <data name="Data.SavedAgeMinutes.Other" xml:space="preserve"><value>{0} دقيقة</value></data>
+  <data name="Data.SavedAgeHours.One" xml:space="preserve"><value>ساعة</value></data>
+  <data name="Data.SavedAgeHours.Two" xml:space="preserve"><value>ساعتين</value></data>
+  <data name="Data.SavedAgeHours.Few" xml:space="preserve"><value>{0} ساعات</value></data>
+  <data name="Data.SavedAgeHours.Many" xml:space="preserve"><value>{0} ساعة</value></data>
+  <data name="Data.SavedAgeHours.Other" xml:space="preserve"><value>{0} ساعة</value></data>
+  <data name="Data.SavedAgeDays.One" xml:space="preserve"><value>يوم</value></data>
+  <data name="Data.SavedAgeDays.Two" xml:space="preserve"><value>يومين</value></data>
+  <data name="Data.SavedAgeDays.Few" xml:space="preserve"><value>{0} أيام</value></data>
+  <data name="Data.SavedAgeDays.Many" xml:space="preserve"><value>{0} يومًا</value></data>
+  <data name="Data.SavedAgeDays.Other" xml:space="preserve"><value>{0} يوم</value></data>
   <data name="Page.Advisor" xml:space="preserve"><value>المستشار</value></data>
   <data name="Page.Pairings" xml:space="preserve"><value>مواجهات حرب الممالك</value></data>
   <data name="Page.ComparePlayers" xml:space="preserve"><value>مقارنة اللاعبين</value></data>

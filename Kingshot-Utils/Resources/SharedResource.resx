@@ -3701,6 +3701,32 @@
   <data name="Appearance.Device" xml:space="preserve"><value>This device remembers kingdom {0} and [{1}].</value></data>
   <data name="Appearance.DeviceKingdom" xml:space="preserve"><value>This device remembers kingdom {0}.</value></data>
   <data name="Appearance.Forget" xml:space="preserve"><value>Forget</value></data>
+  <data name="Admin.Usage.Group.Saved" xml:space="preserve"><value>Saved copy when live data cannot run</value></data>
+  <data name="Admin.Usage.Set.SavedOn" xml:space="preserve"><value>Show the saved copy when live data cannot run (limit used up, service paused or busy, too slow)</value></data>
+  <data name="Admin.Usage.Set.SavedDays" xml:space="preserve"><value>Oldest saved copy to show (days)</value></data>
+  <data name="Admin.Usage.Set.SavedHelp" xml:space="preserve"><value>A saved copy is marked with its date. An older copy shows the error with what to do next instead. This never makes an extra call.</value></data>
+  <data name="Data.Saved.limit" xml:space="preserve"><value>Live data is paused: today's data limit is used up. Showing our saved copy from {0} ({1} old).</value></data>
+  <data name="Data.Saved.paused" xml:space="preserve"><value>Live data is paused by the site owner. Showing our saved copy from {0} ({1} old).</value></data>
+  <data name="Data.Saved.busy" xml:space="preserve"><value>The game data service is busy. Showing our saved copy from {0} ({1} old). It updates when the service is back.</value></data>
+  <data name="Problem.TryAfter" xml:space="preserve"><value>Try again after {0} UTC.</value></data>
+  <data name="Problem.WorksWithout" xml:space="preserve"><value>These still work without live data:</value></data>
+  <data name="Problem.LinkPairings" xml:space="preserve"><value>KvK pairings</value></data>
+  <data name="Problem.LinkSearch" xml:space="preserve"><value>Search</value></data>
+  <data name="Data.SavedAgeMinutes.One" xml:space="preserve"><value>1 minute</value></data>
+  <data name="Data.SavedAgeMinutes.Two" xml:space="preserve"><value>{0} minutes</value></data>
+  <data name="Data.SavedAgeMinutes.Few" xml:space="preserve"><value>{0} minutes</value></data>
+  <data name="Data.SavedAgeMinutes.Many" xml:space="preserve"><value>{0} minutes</value></data>
+  <data name="Data.SavedAgeMinutes.Other" xml:space="preserve"><value>{0} minutes</value></data>
+  <data name="Data.SavedAgeHours.One" xml:space="preserve"><value>1 hour</value></data>
+  <data name="Data.SavedAgeHours.Two" xml:space="preserve"><value>{0} hours</value></data>
+  <data name="Data.SavedAgeHours.Few" xml:space="preserve"><value>{0} hours</value></data>
+  <data name="Data.SavedAgeHours.Many" xml:space="preserve"><value>{0} hours</value></data>
+  <data name="Data.SavedAgeHours.Other" xml:space="preserve"><value>{0} hours</value></data>
+  <data name="Data.SavedAgeDays.One" xml:space="preserve"><value>1 day</value></data>
+  <data name="Data.SavedAgeDays.Two" xml:space="preserve"><value>{0} days</value></data>
+  <data name="Data.SavedAgeDays.Few" xml:space="preserve"><value>{0} days</value></data>
+  <data name="Data.SavedAgeDays.Many" xml:space="preserve"><value>{0} days</value></data>
+  <data name="Data.SavedAgeDays.Other" xml:space="preserve"><value>{0} days</value></data>
   <data name="Page.Advisor" xml:space="preserve"><value>Advisor</value></data>
   <data name="Page.Pairings" xml:space="preserve"><value>KvK pairings</value></data>
   <data name="Page.ComparePlayers" xml:space="preserve"><value>Compare players</value></data>

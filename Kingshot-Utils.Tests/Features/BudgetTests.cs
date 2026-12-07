@@ -28,6 +28,7 @@ public class BudgetTests
     // Me adds the verification ladder card (62-me.css, about 0.8 KB minified: the one card, three steps, logical properties).
     private const int RecordedStylesheetBytes = 119_191;
     private const int RecordedStylesheetBytes = 118_722;
+    private const int RecordedStylesheetBytes = 118_597;
 
     /// <summary>The owner bundle (admin.min.css), which only the admin layout loads on top of app.min.css.</summary>
     private const int AdminStylesheetBytes = 40_000;

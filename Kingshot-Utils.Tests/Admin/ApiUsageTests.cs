@@ -193,6 +193,8 @@ public class ApiUsageTests
             ["RefreshHotMinutes"] = "90",
             ["RefreshWarmDays"] = "3",
             ["RefreshWarmHours"] = "12",
+            ["SavedCopyFallback"] = "true",
+            ["SavedCopyMaxAgeDays"] = "14",
             ["AutoRefreshAgeHours"] = "96",
             ["AutoRefreshBatchSeconds"] = "8",
             ["HomeScoresRefreshMinutes"] = "10",
@@ -218,6 +220,10 @@ public class ApiUsageTests
         var ok = await admin.PostFormAsync("/admin/usage", "/admin/usage/settings", form);
         Assert.Contains("done=saved", ok.Headers.Location!.OriginalString);
         var s = await f.Services.GetRequiredService<ISiteSettingsService>().GetAsync();
+        Assert.True(s.SavedCopyFallback);
+        Assert.Equal(14, s.SavedCopyMaxAgeDays);
+        var tooBig = await admin.PostFormAsync("/admin/usage", "/admin/usage/settings", new(form) { ["SavedCopyMaxAgeDays"] = "400" });
+        Assert.Contains("data-admin-errors=\"SavedCopyMaxAgeDays\"", await tooBig.Content.ReadAsStringAsync());
         Assert.Equal(
             (0, 2500, 800, 45, 120, true, 4, 90, 3, 12, 96, 8, 10, 0, 30, 120, false, false),
             (
@@ -265,6 +271,7 @@ public class ApiUsageTests
             ["RefreshHotMinutes"] = "60",
             ["RefreshWarmDays"] = "7",
             ["RefreshWarmHours"] = "6",
+            ["SavedCopyMaxAgeDays"] = "30",
             ["AutoRefreshAgeHours"] = "0",
             ["AutoRefreshBatchSeconds"] = "5",
             ["HomeScoresRefreshMinutes"] = "15",

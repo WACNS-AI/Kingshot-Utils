@@ -93,6 +93,8 @@ public sealed class AdminUsageController(ApiCallLog calls, ApiKeyUsageService ke
                 BackgroundMaxAgeMinutes = form.BackgroundMaxAgeMinutes!.Value,
                 RefreshButtonMaxAgeSeconds = form.RefreshButtonMaxAgeSeconds!.Value,
                 RefreshOnView = form.RefreshOnView,
+                SavedCopyFallback = form.SavedCopyFallback,
+                SavedCopyMaxAgeDays = form.SavedCopyMaxAgeDays!.Value,
                 RefreshHotViews = form.RefreshHotViews!.Value,
                 RefreshHotMinutes = form.RefreshHotMinutes!.Value,
                 RefreshWarmDays = form.RefreshWarmDays!.Value,

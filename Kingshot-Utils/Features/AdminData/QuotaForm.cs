@@ -14,6 +14,8 @@ public sealed class QuotaForm
     public int? BackgroundMaxAgeMinutes { get; set; }
     public int? RefreshButtonMaxAgeSeconds { get; set; }
     public bool RefreshOnView { get; set; }
+    public bool SavedCopyFallback { get; set; }
+    public int? SavedCopyMaxAgeDays { get; set; }
     public int? RefreshHotViews { get; set; }
     public int? RefreshHotMinutes { get; set; }
     public int? RefreshWarmDays { get; set; }
@@ -47,6 +49,8 @@ public sealed class QuotaForm
             BackgroundMaxAgeMinutes = s.BackgroundMaxAgeMinutes,
             RefreshButtonMaxAgeSeconds = s.RefreshButtonMaxAgeSeconds,
             RefreshOnView = s.RefreshOnView,
+            SavedCopyFallback = s.SavedCopyFallback,
+            SavedCopyMaxAgeDays = s.SavedCopyMaxAgeDays,
             RefreshHotViews = s.RefreshHotViews,
             RefreshHotMinutes = s.RefreshHotMinutes,
             RefreshWarmDays = s.RefreshWarmDays,
@@ -102,6 +106,7 @@ public sealed class QuotaForm
         [nameof(BackgroundMaxCallsPerDay)] = (0, 1_000_000),
         [nameof(BackgroundMaxAgeMinutes)] = (1, 1440),
         [nameof(RefreshButtonMaxAgeSeconds)] = (60, 3600),
+        [nameof(SavedCopyMaxAgeDays)] = (SiteSettings.MinSavedCopyMaxAgeDays, SiteSettings.MaxSavedCopyMaxAgeDays),
         [nameof(RefreshHotViews)] = (1, 1000),
         [nameof(RefreshHotMinutes)] = (5, 1440),
         [nameof(RefreshWarmDays)] = (1, 90),
