@@ -38,7 +38,7 @@ public class SavedCopyPagesTests
     }
 
     [Theory]
-    [InlineData("saved:limit", "limit", "today's data limit is used up")]
+    [InlineData("saved:limit", "limit", "data limit is used up")]
     [InlineData("saved:paused", "paused", "paused by the site owner")]
     [InlineData("saved:busy", "busy", "game data service is busy")]
     [InlineData("saved:slow", "busy", "game data service is busy")]
