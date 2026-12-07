@@ -16,7 +16,8 @@ public sealed class BearHuntController(
     IAuthorizationService authorization,
     ISiteSettingsService settings,
     Kingshot_Utils.Features.Events.GameCalendarService calendar,
-    TimeProvider time
+    TimeProvider time,
+    IAccessService access
 )
     : Controller
 {
@@ -28,7 +29,7 @@ public sealed class BearHuntController(
         var pageHunts = await bearHunt.HuntsPageAsync(PageRequest.From(hunts, size), ct);
         var now = time.GetUtcNow().UtcDateTime;
         DateTime? nextHunt = pageHunts.Items.Where(x => x.Hunt.HuntUtc > now).Select(x => (DateTime?)x.Hunt.HuntUtc).OrderBy(x => x).FirstOrDefault();
-        if (nextHunt is null && pageHunts.Total == 0)
+        if (nextHunt is null && pageHunts.Total == 0 && await access.CanAsync(Kingshot_Utils.Features.Events.EventFeatures.Calendar, ct))
         {
             // No hunt is stored: the next calendar event named like a bear hunt (the schedule's own words), if any.
             try

@@ -116,4 +116,24 @@ public class WelcomeFirstScreenTests
         var (_, html) = await GetAsync(f, "/", cookie: $"{KcLastCookie.Name}={KcLastCookie.Format(241, null)}");
         Assert.Contains("data-welcome", html);
     }
+
+    [Theory]
+    [InlineData("everyone", true)]
+    [InlineData("off", false)]
+    [InlineData("signed-in", false)]
+    [InlineData("plan:supporter", false)]
+    public async Task A_remembered_alliance_loads_on_home_only_where_the_alliance_page_would_open(string access, bool shown)
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Alliance.Returns(TestFixtures.Load<AllianceDto>("alliance_full.json"));
+        fake.Kingdom.Returns(TestFixtures.Load<KingdomDetailDto>("kingdom_boards.json"));
+        fake.Events.Returns(new KingdomEventsDto { Kid = 1241, Categories = [] });
+        using var f = Site(fake);
+        await f.Services.GetRequiredService<Kingshot_Utils.Features.Access.FeatureAccessStore>().SaveAsync("alliance.lookup", access);
+
+        var (_, html) = await GetAsync(f, "/", cookie: $"{KcLastCookie.Name}={KcLastCookie.Format(1241, (1241, "NAM"))}");
+
+        Assert.Contains("data-home-remembered", html);
+        Assert.Equal(shown, html.Contains("data-section=\"alliance\"", StringComparison.Ordinal));
+    }
 }

@@ -131,6 +131,9 @@ public sealed class HomeService(
             return await homes.ResolveAsync(ct) is { } h ? (h.Kid, h.Tag, h.Personal, h.Personal ? EntrySource.Personal : EntrySource.Site) : null;
 
         var alliance = await entry.AllianceAsync(ct);
+        // A cookie-remembered alliance is loaded only where the alliance page itself would open for this visitor (the site's and the player's own are exempt).
+        if (alliance is { Source: EntrySource.Remembered } && (access is null || !await access.CanAsync("alliance.lookup", ct)))
+            alliance = null;
         return (k.Kid, alliance is { } a && a.Kid == k.Kid ? a.Tag : null, k.Source == EntrySource.Personal, k.Source);
     }
 
