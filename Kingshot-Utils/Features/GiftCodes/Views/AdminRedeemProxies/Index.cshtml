@@ -1,0 +1,21 @@
+@{ Layout = "_AdminLayout"; }
+@using Kingshot_Utils.Features.GiftCodes
+@model RedeemProxiesPageModel
+@{
+    PageModules.Use(Context, PageModules.Admin);
+    ViewData["Title"] = L["Admin.GiftRedeem.Title.Proxies"].Value;
+}
+
+<div class="k-gx">
+    <partial name="_RedeemHeader" model='(RedeemTab.Proxies, Model.Notices)' />
+    <section class="k-card k-gx-sec" aria-labelledby="proxies" data-redeem-proxies>
+        <header class="k-gx-head">
+            <h2 class="k-gx-title" id="proxies">@L["Admin.GiftRedeem.Proxies"]</h2>
+        </header>
+        <p class="k-gx-lede">@L["Admin.GiftRedeem.ProxiesHelp"]</p>
+        <partial name="_ProxyRun" model="Model" />
+        <partial name="_ProxyList" model="Model" />
+        <partial name="_ProxyImport" model="Model" />
+    </section>
+    <partial name="_ProxySettings" model="Model" />
+</div>

@@ -96,6 +96,9 @@ public class AdminCommunityPagesTests(SeededSiteFixture fixture) : IClassFixture
             $"/admin/bear-hunt/{Site.HuntId}/import",
             "/admin/gift-codes",
             "/admin/gift-redeem",
+            "/admin/gift-redeem/proxies",
+            "/admin/gift-redeem/exits",
+            "/admin/gift-redeem/limits",
             $"/admin/gift-redeem/code/{Site.GiftCodeId}/claims?status=success",
         ];
         foreach (var page in pages)

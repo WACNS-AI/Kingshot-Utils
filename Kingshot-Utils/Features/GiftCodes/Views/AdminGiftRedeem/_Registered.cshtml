@@ -1,0 +1,117 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.GiftCodes.Controllers
+@using Kingshot_Utils.Settings
+@using Kingshot_Utils.Features.GiftCodes
+@using Kingshot_Utils.Features.GiftCodes.Redeem
+@using static Kingshot_Utils.Features.GiftCodes.RedeemViewHelpers
+@model AdminGiftRedeemPageModel
+@{
+    var inv = CultureInfo.InvariantCulture;
+    var foldAt = await ListFolds.RowsAsync();
+    var pf = Model.PlayerFilter;
+}
+    <section class="k-card k-gx-sec" aria-labelledby="players">
+        <header class="k-gx-head">
+            <h2 class="k-gx-title" id="players">@L["Admin.GiftRedeem.Registered"]</h2>
+        </header>
+        @if (Model.Players == 0)
+        {
+            <div data-players-empty>
+                <partial name="K/_Empty" model='new KEmptyVm(L["Admin.GiftRedeem.NoPlayers"].Value, null, null, null)' />
+            </div>
+        }
+        else
+        {
+            Func<object?, IHtmlContent> playersBody = @<text>
+<form method="get" action="/admin/gift-redeem#players" class="k-gx-form" role="search" data-players-filter>
+                        <div class="k-gx-wide">
+                            <k-field label="@L["Admin.GiftRedeem.Filter.Search"].Value">
+                                <input id="plf-q" name="pq" type="search" dir="auto" maxlength="@PlayerListFilter.MaxQuery" autocomplete="off" value="@pf.Q" placeholder="@L["Admin.GiftRedeem.Filter.PlayerHint"]" />
+                            </k-field>
+                        </div>
+                        <k-field label="@L["Admin.GiftCodes.SourceState"].Value">
+                            <select id="plf-s" name="ps">
+                                <option value="">@L["Admin.GiftRedeem.Filter.All"]</option>
+                                @foreach (var st in PlayerListFilter.States)
+                                {
+                                    <option value="@st" selected="@(pf.State == st)">@L[$"Admin.GiftRedeem.Filter.Player.{st}"]</option>
+                                }
+                            </select>
+                        </k-field>
+                        <k-field label="@L["Admin.GiftRedeem.Source"].Value">
+                            <select id="plf-src" name="psrc">
+                                <option value="">@L["Admin.GiftRedeem.Filter.All"]</option>
+                                @foreach (var src in PlayerListFilter.Sources)
+                                {
+                                    <option value="@src" selected="@(pf.Source == src)">@L[$"Admin.GiftRedeem.Source.{src}"]</option>
+                                }
+                            </select>
+                        </k-field>
+                        <div class="k-gx-actions">
+                            <k-button type="submit" kind="filled">@L["Admin.GiftRedeem.Filter.Apply"]</k-button>
+                            @if (pf.Any)
+                            {
+                                <k-button href="/admin/gift-redeem#players" data-players-filter-clear kind="plain">@L["Admin.GiftRedeem.Filter.Clear"]</k-button>
+                            }
+                        </div>
+                    </form>
+                    <p class="k-gx-lede" data-players-matches="@Model.PlayerMatches">@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.Filter.Matches"].Value, Num(Model.PlayerMatches), Num(Model.Players))</p>
+                    @if (Model.Recent.Count == 0)
+                    {
+                        <div data-players-none-match>
+                            <partial name="K/_Empty" model='new KEmptyVm(L["Admin.GiftRedeem.Filter.NoPlayers"].Value, null, null, null)' />
+                        </div>
+                    }
+                    else
+                    {
+                        <k-table caption="@L["Admin.GiftRedeem.RegisteredList"].Value">
+                                <thead>
+                                <tr>
+                                    <th scope="col">@L["Admin.Removals.GovernorId"]</th>
+                                    <th scope="col">@L["Admin.GiftRedeem.Name"]</th>
+                                    <th scope="col">@L["Admin.GiftRedeem.Source"]</th>
+                                    <th scope="col">@L["Admin.GiftCodes.SourceState"]</th>
+                                    <th scope="col"><span class="k-sr">@L["Admin.GiftCodes.SourceActions"]</span></th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                @foreach (var p in Model.Recent)
+                                {
+                                    <tr data-player="@p.GovernorId">
+                                        <th scope="row" dir="ltr" data-label="@L["Admin.Removals.GovernorId"]"><a href="/gift-codes/me?id=@p.GovernorId"><code>@p.GovernorId</code></a></th>
+                                        <td dir="auto" data-label="@L["Admin.GiftRedeem.Name"]">@(p.Nickname ?? "—")@if (p.AllianceTag is { } tag) { <span class="k-gx-small" dir="ltr"> [@tag]</span> }@if (p.Kid is { } kid) { <span class="k-gx-small" dir="ltr"> #@kid.ToString(inv)</span> }</td>
+                                        <td data-label="@L["Admin.GiftRedeem.Source"]">@L[$"Admin.GiftRedeem.Source.{p.Source}"]</td>
+                                        <td data-label="@L["Admin.GiftCodes.SourceState"]">
+                                            @if (p.Paused)
+                                            {
+                                                <span class="k-badge k-badge--loss">@L[$"GiftCodes.Me.Paused.{p.PausedReason ?? "owner"}"]</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="k-badge k-badge--win">@L["Admin.GiftRedeem.Active"]</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <div class="k-gx-actions">
+                                                <form method="post" action="/admin/gift-redeem/players/@p.GovernorId/@(p.Paused ? "resume" : "pause")">
+                                                    @Html.AntiForgeryToken()
+                                                    <k-button type="submit" kind="glass" size="sm">@L[p.Paused ? "Admin.GiftRedeem.Resume" : "Admin.GiftRedeem.Pause"]</k-button>
+                                                </form>
+                                                <k-confirm trigger="@L["Admin.GiftCodes.Remove"].Value" trigger-label="@($"{L["Admin.GiftCodes.Remove"].Value} {p.GovernorId}")" question="@L["Admin.GiftRedeem.PlayerRemoveQuestion"].Value">
+                                                    <form method="post" action="/admin/gift-redeem/players/@p.GovernorId/remove">
+                                                        @Html.AntiForgeryToken()
+                                                        <k-button type="submit" kind="glass" size="sm" class="k-danger">@L["Admin.GiftCodes.Remove"]</k-button>
+                                                    </form>
+                                                </k-confirm>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                                </tbody>
+                            </k-table>
+                    }
+                    <div data-players-pager><partial name="K/_Pager" model="Model.PlayerPager" /></div>
+            </text>;
+            <partial name="K/_Fold" model='new KFoldVm("players-list", L["Admin.GiftRedeem.RegisteredList"].Value, ListFolds.IsOpen(Model.Players, foldAt, pf.Any || Model.PlayerPage?.HasNewer == true), playersBody(null), string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.RegisteredHint"].Value, Num(Model.Players), Num(Model.PausedPlayers)))' />
+        }
+    </section>
