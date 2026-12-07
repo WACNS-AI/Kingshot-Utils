@@ -92,7 +92,7 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach (var label in AllianceCompare.TcBucketLabels)
+                @foreach (var label in vm.TcBucketLabels)
                 {
                     <tr>
                         <th><span dir="ltr" class="k-num">@label</span></th>
@@ -120,10 +120,10 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @for (var i = 0; i < AllianceCompare.PowerBandCount; i++)
+                    @for (var i = 0; i < vm.PowerBandCount; i++)
                     {
-                        var from = i * 100 / AllianceCompare.PowerBandCount;
-                        var to = (i + 1) * 100 / AllianceCompare.PowerBandCount;
+                        var from = i * 100 / vm.PowerBandCount;
+                        var to = (i + 1) * 100 / vm.PowerBandCount;
                         <tr>
                             <th><span dir="ltr" class="k-num">@from–@to%</span></th>
                             @foreach (var s in sides)

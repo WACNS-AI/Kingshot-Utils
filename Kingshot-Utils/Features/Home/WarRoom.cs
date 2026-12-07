@@ -1,6 +1,7 @@
 using System.Globalization;
 using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.Kvk;
+using Kingshot_Utils.Settings;
 
 namespace Kingshot_Utils.Features.Home;
 
@@ -26,11 +27,26 @@ public sealed record WarRoomVm(
     IReadOnlyList<CountdownTileVm> Tiles
 );
 
+/// <summary>
+/// The War Room's rules, from the <c>home.war_room.*</c> settings: which situation wins (<see cref="ModeOrder"/>: kvk, event, quiet), the order of the three
+/// tiles (<see cref="TileOrder"/>: reset, next, then) and how soon a coming KvK day may take the third tile (<see cref="KvkSoonHours"/>, 0 = no limit).
+/// </summary>
+public sealed record WarRoomOptions(IReadOnlyList<string> ModeOrder, IReadOnlyList<string> TileOrder, int KvkSoonHours)
+{
+    public static WarRoomOptions From(ISettings? settings) =>
+        new(
+            settings.ValueOf(HomeSettings.WarRoomModeOrder),
+            settings.ValueOf(HomeSettings.WarRoomTileOrder),
+            settings.ValueOf(HomeSettings.WarRoomKvkSoonHours)
+        );
+}
+
 /// <summary>The War Room card on Home: what the kingdom is doing now and three countdowns. Pure; the caller supplies the clock.</summary>
 public static class WarRoomBuilder
 {
-    public static WarRoomVm Build(int kid, KvkVm? kvk, GameCalendarVm? calendar, IReadOnlyList<EventItemVm> apiEvents, DateTime nowUtc)
+    public static WarRoomVm Build(int kid, KvkVm? kvk, GameCalendarVm? calendar, IReadOnlyList<EventItemVm> apiEvents, DateTime nowUtc, WarRoomOptions? options = null)
     {
+        options ??= WarRoomOptions.From(null);
         var kidText = kid.ToString(CultureInfo.InvariantCulture);
 
         var calendarFuture = (calendar?.Items ?? [])
@@ -52,10 +68,19 @@ public static class WarRoomBuilder
         var tileTwoEvent = soonest;
 
         var inProgress = kvk?.Days.FirstOrDefault(d => d.Status == KvkDayStatus.InProgress);
-        var mode =
-            inProgress is not null ? WarRoomMode.KvkPrep
-            : soonest is not null ? WarRoomMode.NextEvent
-            : WarRoomMode.Quiet;
+        var mode = WarRoomMode.Quiet;
+        foreach (var candidate in options.ModeOrder)
+        {
+            var found =
+                candidate == "kvk" && inProgress is not null ? WarRoomMode.KvkPrep
+                : candidate == "event" && soonest is not null ? WarRoomMode.NextEvent
+                : (WarRoomMode?)null;
+            if (found is { } picked)
+            {
+                mode = picked;
+                break;
+            }
+        }
 
         var hasMatchup = kvk is { Bye: false, OpponentKid: not null };
         string subKey;
@@ -107,7 +132,7 @@ public static class WarRoomBuilder
         var kvkSoon = (kvk?.Days ?? [])
             .Where(d => d.Status == KvkDayStatus.Soon)
             .Select(d => new SoonDay(d, UpcomingEvents.Parse(d.BeginIso)?.UtcDateTime ?? DateTime.MinValue))
-            .Where(s => s.Utc > nowUtc)
+            .Where(s => s.Utc > nowUtc && (options.KvkSoonHours == 0 || s.Utc - nowUtc <= TimeSpan.FromHours(options.KvkSoonHours)))
             .OrderBy(s => s.Utc)
             .FirstOrDefault();
 
@@ -131,7 +156,7 @@ public static class WarRoomBuilder
             subArgs,
             leadKey,
             leadArgs,
-            [resetTile, nextTile, thirdTile]
+            options.TileOrder.Select(t => t switch { "reset" => resetTile, "next" => nextTile, _ => thirdTile }).ToList()
         );
     }
 

@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using Kingshot_Utils.Settings;
 
 namespace Kingshot_Utils.Features.Events;
 
@@ -21,11 +22,11 @@ public static class SignupReports
     }
 
     /// <summary>Troop type × tier counts; members who gave no troop type are counted under "" (shown as "—").</summary>
-    public static IReadOnlyList<TierGridRow> TierGrid(IEnumerable<Signup> signups, int maxTier)
+    public static IReadOnlyList<TierGridRow> TierGrid(IEnumerable<Signup> signups, int maxTier, IReadOnlyList<string>? troopTypes = null)
     {
         var rows = new List<TierGridRow>();
         var list = signups.ToList();
-        foreach (var type in SignupService.TroopTypes.Append(""))
+        foreach (var type in (troopTypes ?? EventSettings.TroopTypes.DefaultOf()).Append(""))
         {
             var mine = list.Where(s => (s.TroopType ?? "") == type).ToList();
             if (mine.Count == 0)

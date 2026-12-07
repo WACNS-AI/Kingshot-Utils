@@ -1,7 +1,9 @@
 using System.Globalization;
 using Kingshot_Utils.Features.Events;
+using Kingshot_Utils.Features.Kingdoms;
 using Kingshot_Utils.Features.Kvk;
 using Kingshot_Utils.MightPulse;
+using Kingshot_Utils.Settings;
 
 namespace Kingshot_Utils.Features.Home;
 
@@ -24,8 +26,8 @@ public sealed record AllianceSummaryVm(
     /// <summary>The alliance's permanent id, which its history follows.</summary>
     public long? Aid { get; init; }
 
-    /// <summary>The game's member limit for an alliance; the members bar is drawn against it.</summary>
-    public const int MemberCap = 100;
+    /// <summary>The alliance member limit the members bar is drawn against (the <c>home.alliance_member_cap</c> setting).</summary>
+    public int MemberCap { get; init; } = HomeSettings.AllianceMemberCap.DefaultOf();
 }
 
 /// <summary>
@@ -44,7 +46,7 @@ public sealed record YouVm(string GovernorId)
     public long? PowerChange7d { get; init; }
     public int? GiftCodesToRedeem { get; init; }
 
-    public static YouVm From(string governorId, Players.PlayerProfileVm p) =>
+    public static YouVm From(string governorId, Players.PlayerProfileVm p, string? powerBoardSlug = null) =>
         new(governorId)
         {
             Uid = p.Uid,
@@ -53,7 +55,7 @@ public sealed record YouVm(string GovernorId)
             Kid = p.Kid,
             AllianceTag = p.Alliance?.Tag,
             Power = p.Power,
-            PowerRank = p.Ranks.FirstOrDefault(r => r.BoardSlug == "personal_power")?.KingdomRank,
+            PowerRank = p.Ranks.FirstOrDefault(r => r.BoardSlug == (powerBoardSlug ?? KingdomSettings.PowerBoardSlug.DefaultOf()))?.KingdomRank,
         };
 }
 
@@ -112,7 +114,10 @@ public sealed record HomeVm(
     /// <summary>Whether the visitor may see the game calendar. When false, the War Room keeps only the daily reset.</summary>
     public bool CalendarVisible { get; init; }
 
-    /// <summary>The next events (at most <see cref="UpcomingEvents.Take"/>), empty when the events call failed.</summary>
+    /// <summary>Seconds between reloads during a live KvK prep day (the <c>kvk.live_refresh_seconds</c> setting).</summary>
+    public int KvkLiveSeconds { get; init; } = KvkSettings.LiveRefreshSeconds.DefaultOf();
+
+    /// <summary>The next events (at most <c>home.upcoming_events_shown</c>), empty when the events call failed.</summary>
     public IReadOnlyList<EventItemVm> UpcomingEvents => Events?.Model ?? [];
 
     /// <summary>
@@ -134,7 +139,7 @@ public sealed record HomeVm(
                 .ToList();
             if (pending.Count > 0)
                 return pending.Min();
-            return KvkRefresh.Seconds(Kvk, headToHeadShown: false); // the home page has no head-to-head
+            return KvkRefresh.Seconds(Kvk, headToHeadShown: false, liveSeconds: KvkLiveSeconds); // the home page has no head-to-head
         }
     }
 
@@ -144,10 +149,8 @@ public sealed record HomeVm(
 /// <summary>Picks the next events of a kingdom from its categories.</summary>
 public static class UpcomingEvents
 {
-    public const int Take = 5;
-
-    /// <summary>Events starting at or after <paramref name="now"/>, soonest first, at most <paramref name="take"/>. Events without a start time are skipped.</summary>
-    public static IReadOnlyList<EventItemVm> Select(EventsVm events, DateTimeOffset now, int take = Take) =>
+    /// <summary>Events starting at or after <paramref name="now"/>, soonest first, at most <paramref name="take"/> (default: <c>home.upcoming_events_shown</c>). Events without a start time are skipped.</summary>
+    public static IReadOnlyList<EventItemVm> Select(EventsVm events, DateTimeOffset now, int? take = null) =>
         events
             .Categories.SelectMany(c => c.Events.Select(e => (Category: c.Name, Event: e)))
             .Select(x => (x.Category, x.Event, Begin: Parse(x.Event.BeginIso)))
@@ -155,7 +158,7 @@ public static class UpcomingEvents
             .OrderBy(x => x.Begin)
             .ThenBy(x => x.Event.Name, StringComparer.Ordinal)
             .DistinctBy(x => (x.Event.Name, x.Begin))
-            .Take(take)
+            .Take(take ?? HomeSettings.UpcomingEventsShown.DefaultOf())
             .Select(x => new EventItemVm(
                 x.Event.Name,
                 string.IsNullOrWhiteSpace(x.Category) ? null : x.Category,

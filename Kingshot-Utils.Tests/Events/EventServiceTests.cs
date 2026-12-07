@@ -395,7 +395,7 @@ public class EventServiceTests
 
         var cal = await env.Get<GameCalendarService>().GetAsync(CultureInfo.GetCultureInfo("en"));
 
-        Assert.Equal(GameCalendarService.MaxItems, cal.Items.Count);
+        Assert.Equal(EventSettings.ScheduleMaxItems.DefaultOf(), cal.Items.Count);
     }
 
     [Fact]

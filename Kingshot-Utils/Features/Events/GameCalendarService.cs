@@ -12,10 +12,8 @@ public sealed record CalendarItem(long TypeId, string TypeSlug, string Name, Dat
 public sealed record GameCalendarVm(DateTime NowUtc, DateTime NextResetUtc, IReadOnlyList<CalendarItem> Items);
 
 /// <summary>The daily reset (UTC, time set in admin) and the coming events: created ones plus the owner's repeat rules.</summary>
-public sealed class GameCalendarService(EventTypeStore types, EventStore events, ISiteSettingsService settings, TimeProvider time)
+public sealed class GameCalendarService(EventTypeStore types, EventStore events, ISiteSettingsService settings, TimeProvider time, ISettings? catalog = null)
 {
-    public const int MaxItems = 30;
-
     /// <summary>The daily reset repeats every this many seconds (24 hours); the countdowns repeat by it too.</summary>
     public const int ResetPeriodSeconds = 86400;
 
@@ -23,13 +21,14 @@ public sealed class GameCalendarService(EventTypeStore types, EventStore events,
     {
         var now = time.GetUtcNow().UtcDateTime;
         var s = await settings.GetAsync(ct);
-        var until = now.AddDays(Math.Clamp(s.EventCalendarDays, 1, 60));
+        var maxItems = catalog.ValueOf(EventSettings.ScheduleMaxItems);
+        var until = now.AddDays(Math.Clamp(s.EventCalendarDays, 1, catalog.ValueOf(EventSettings.ScheduleWindowDaysMax)));
         var all = await types.AllAsync(ct);
         var byId = all.ToDictionary(t => t.Id);
 
         var items = new List<CalendarItem>();
         var known = (await events.CancelledStartsAsync(now, until, ct)).ToHashSet();
-        foreach (var e in await events.UpcomingAsync(now, until, MaxItems, ct))
+        foreach (var e in await events.UpcomingAsync(now, until, maxItems, ct))
         {
             if (!byId.TryGetValue(e.TypeId, out var t))
                 continue;
@@ -41,12 +40,12 @@ public sealed class GameCalendarService(EventTypeStore types, EventStore events,
         {
             if (!t.Enabled || t.Repeat is not { } rule)
                 continue;
-            foreach (var start in rule.Occurrences(now, until).Take(MaxItems))
+            foreach (var start in rule.Occurrences(now, until).Take(maxItems))
                 if (!known.Contains((t.Id, start)))
                     items.Add(new CalendarItem(t.Id, t.Slug, t.Name(culture), start, start.AddMinutes(t.DurationMinutes), null, false));
         }
 
-        return new GameCalendarVm(now, NextReset(now, s.GameDailyResetUtc), items.OrderBy(i => i.StartsUtc).Take(MaxItems).ToList());
+        return new GameCalendarVm(now, NextReset(now, s.GameDailyResetUtc), items.OrderBy(i => i.StartsUtc).Take(maxItems).ToList());
     }
 
     /// <summary>The next daily reset after <paramref name="now"/>; an unreadable time counts as 00:00.</summary>
