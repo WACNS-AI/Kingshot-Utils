@@ -37,7 +37,7 @@ user:/
 /sign-ups/{code}/lineup
 /privacy/delete-data
 /privacy/remove-player
-user:/gift-codes/me
+user:/gift-codes
 owner:/watchlist
 owner:/history/quiet
 user:/account

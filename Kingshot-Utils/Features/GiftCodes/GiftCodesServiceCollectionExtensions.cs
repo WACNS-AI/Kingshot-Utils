@@ -44,6 +44,9 @@ public static class GiftCodesServiceCollectionExtensions
             .ConfigurePrimaryHttpMessageHandler(RedeemProxySources.PublicOnlyHandler);
         services.AddSingleton<GiftRedeemService>();
         services.AddSingleton<GiftCodePlayers>();
+        // The gift-codes page: its card (shared with Home) and the planner that builds the whole page.
+        services.AddScoped<IGiftCardBuilder, GiftCardBuilder>();
+        services.AddScoped<GiftCodePagePlanner>();
         return services;
     }
 

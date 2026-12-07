@@ -3832,4 +3832,54 @@
   <data name="Admin.Eligibility.Save" xml:space="preserve"><value>Save rule</value></data>
   <data name="Admin.Eligibility.Off" xml:space="preserve"><value>off</value></data>
   <data name="Admin.Eligibility.SettingsTitle" xml:space="preserve"><value>Settings</value></data>
+  <data name="Action.Cta.SignIn" xml:space="preserve"><value>Sign in</value></data>
+  <data name="Action.Cta.Link" xml:space="preserve"><value>Link my player</value></data>
+  <data name="Action.Cta.Verify" xml:space="preserve"><value>Verify</value></data>
+  <data name="Action.More" xml:space="preserve"><value>and {0} more</value></data>
+  <data name="GiftCodes.My.Title" xml:space="preserve"><value>My codes</value></data>
+  <data name="GiftCodes.My.SignIn" xml:space="preserve"><value>Sign in to see which codes you have claimed.</value></data>
+  <data name="GiftCodes.My.Link" xml:space="preserve"><value>Link your player to track and claim codes.</value></data>
+  <data name="GiftCodes.My.Register" xml:space="preserve"><value>Register {0} to claim codes from here.</value></data>
+  <data name="GiftCodes.My.Progress" xml:space="preserve"><value>{0} of {1} active codes claimed</value></data>
+  <data name="GiftCodes.My.LoadFailed" xml:space="preserve"><value>We could not load your status right now. The list below is still correct.</value></data>
+  <data name="GiftCodes.My.OwnerNotRegistered" xml:space="preserve"><value>not registered for auto-redeem.</value></data>
+  <data name="GiftCodes.ClaimAll" xml:space="preserve"><value>Claim all ({0})</value></data>
+  <data name="GiftCodes.ClaimAll.Plain" xml:space="preserve"><value>Claim all</value></data>
+  <data name="GiftCodes.CopyAll" xml:space="preserve"><value>Copy all ({0})</value></data>
+  <data name="GiftCodes.CopyUnclaimed" xml:space="preserve"><value>Copy unclaimed ({0})</value></data>
+  <data name="GiftCodes.OpenOfficial" xml:space="preserve"><value>Open the official page</value></data>
+  <data name="GiftCodes.Status.None" xml:space="preserve"><value>Not claimed yet</value></data>
+  <data name="GiftCodes.Status.Queued" xml:space="preserve"><value>In line</value></data>
+  <data name="GiftCodes.ExpiresIn" xml:space="preserve"><value>Expires in {0}</value></data>
+  <data name="GiftCodes.ExpiresSoon" xml:space="preserve"><value>Soon</value></data>
+  <data name="GiftCodes.Expired" xml:space="preserve"><value>Expired</value></data>
+  <data name="GiftCodes.StillWorks" xml:space="preserve"><value>Still works (checked {0} ago)</value></data>
+  <data name="GiftCodes.Ago.Minutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="GiftCodes.Ago.Hours" xml:space="preserve"><value>{0} h</value></data>
+  <data name="GiftCodes.ClaimedBy" xml:space="preserve"><value>Claimed by {0} members here</value></data>
+  <data name="GiftCodes.Reason.NotRegistered" xml:space="preserve"><value>Register your player first.</value></data>
+  <data name="GiftCodes.Reason.RunsPaused" xml:space="preserve"><value>Redeeming is paused right now. Use the official page.</value></data>
+  <data name="GiftCodes.Reason.PlayerPaused" xml:space="preserve"><value>Your player is paused: {0}.</value></data>
+  <data name="GiftCodes.Reason.NothingToClaim" xml:space="preserve"><value>You have claimed every active code.</value></data>
+  <data name="GiftCodes.Reason.RunActive" xml:space="preserve"><value>A claim is already running.</value></data>
+  <data name="GiftCodes.Reason.MaxPerRun" xml:space="preserve"><value>Claims up to {0} codes at a time.</value></data>
+  <data name="GiftCodes.Reason.ClaimAllNotVerified" xml:space="preserve"><value>Claim all needs a verified player.</value></data>
+  <data name="GiftCodes.Me.Notice.nothing" xml:space="preserve"><value>You have claimed every active code.</value></data>
+  <data name="Admin.GiftCodes.PageSettingsTitle" xml:space="preserve"><value>Gift codes page</value></data>
+  <data name="Settings.GiftCodes.ExpirySoonHours" xml:space="preserve"><value>Show "Soon" when a code ends within</value></data>
+  <data name="Settings.GiftCodes.ExpirySoonHoursHelp" xml:space="preserve"><value>A code that ends within this many hours gets a warning tone and the word Soon.</value></data>
+  <data name="Settings.GiftCodes.ExpiryUrgentMinutes" xml:space="preserve"><value>Urgent tone when a code ends within</value></data>
+  <data name="Settings.GiftCodes.ExpiryUrgentMinutesHelp" xml:space="preserve"><value>Inside this many minutes the expiry turns red. It never exceeds the Soon limit.</value></data>
+  <data name="Settings.GiftCodes.CheckedShowHours" xml:space="preserve"><value>Show "Still works" for a check made within</value></data>
+  <data name="Settings.GiftCodes.CheckedShowHoursHelp" xml:space="preserve"><value>The last expiry check is shown on a code when it is this recent. 0 turns it off.</value></data>
+  <data name="Settings.GiftCodes.ShowClaimCounts" xml:space="preserve"><value>Show how many members claimed each code</value></data>
+  <data name="Settings.GiftCodes.ShowClaimCountsHelp" xml:space="preserve"><value>Only a count, never names.</value></data>
+  <data name="Settings.GiftCodes.ClaimCountMin" xml:space="preserve"><value>Smallest claim count shown</value></data>
+  <data name="Settings.GiftCodes.ClaimCountMinHelp" xml:space="preserve"><value>A count below this is hidden, so a single claim never points at one person.</value></data>
+  <data name="Settings.GiftCodes.ActivePageSize" xml:space="preserve"><value>Active codes per page</value></data>
+  <data name="Settings.GiftCodes.ActivePageSizeHelp" xml:space="preserve"><value>The list is split into pages only above this many codes.</value></data>
+  <data name="Settings.GiftCodes.CopyAllMax" xml:space="preserve"><value>Most codes Copy all takes</value></data>
+  <data name="Settings.GiftCodes.CopyAllMaxHelp" xml:space="preserve"><value>Copy all and Copy unclaimed stop at this many codes.</value></data>
+  <data name="Settings.GiftCodes.CopyAllSeparator" xml:space="preserve"><value>Separator between copied codes</value></data>
+  <data name="Settings.GiftCodes.CopyAllSeparatorHelp" xml:space="preserve"><value>newline puts one code on each line, comma or space puts them on one line.</value></data>
 </root>

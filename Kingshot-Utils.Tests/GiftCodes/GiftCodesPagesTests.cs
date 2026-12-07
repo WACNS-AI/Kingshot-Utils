@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using Kingshot_Utils.Features.Access;
 using Kingshot_Utils.Features.GiftCodes;
 using Kingshot_Utils.Features.GiftCodes.Redeem;
+using Kingshot_Utils.Settings;
 using Kingshot_Utils.Tests.Admin;
 using Microsoft.AspNetCore.Mvc.Testing;
 using static Kingshot_Utils.Tests.GiftCodes.GiftCodeEnv;
@@ -48,10 +49,10 @@ public class GiftCodesPagesTests
 
         var html = await GetHtml(env, "/gift-codes");
 
-        Assert.Contains("class=\"k-code__copy\" data-copy=\"STATE01\"", html);
-        Assert.Contains("k-code__label--idle", html);
-        Assert.Contains("k-code__label--done", html);
-        Assert.Contains("k-code__label--failed", html);
+        Assert.Contains("class=\"k-giftcode__copy\" data-copy=\"STATE01\"", html);
+        Assert.Contains("k-giftcode__label--idle", html);
+        Assert.Contains("k-giftcode__label--done", html);
+        Assert.Contains("k-giftcode__label--failed", html);
         Assert.Contains("/js/k/copy-state.js", html);
         Assert.Contains("/js/k/core.js", html);
         Assert.DoesNotContain("kc-", html); // no old classes
@@ -66,7 +67,7 @@ public class GiftCodesPagesTests
 
         var html = await GetHtml(env, "/gift-codes");
 
-        Assert.Matches(@"k-code__found""[^>]*>\s*<span[^>]*>Found</span>\s*<time[^>]*data-local=""both""", html);
+        Assert.Matches(@"k-giftcode__found""[^>]*>\s*<span[^>]*>Found</span>\s*<time[^>]*data-local=""both""", html);
         Assert.Contains("k-data-status__age", html);
         Assert.Contains("Updated 3 hours ago", html);
     }
@@ -126,7 +127,7 @@ public class GiftCodesPagesTests
         Assert.Contains("dir=\"rtl\"", html);
         Assert.Contains("رموز الهدايا", html);
         Assert.Contains("الرموز النشطة", html); // hero label
-        Assert.Contains("<code class=\"k-code__text\" dir=\"ltr\" style=\"--k-len:6\">VIP777</code>", html);
+        Assert.Contains("<code class=\"k-giftcode__text\" dir=\"ltr\" style=\"--k-len:6\">VIP777</code>", html);
     }
 
     [Fact]
@@ -144,10 +145,10 @@ public class GiftCodesPagesTests
     }
 
     [Fact]
-    public async Task Active_codes_are_paged_by_the_list_page_size()
+    public async Task Active_codes_are_paged_by_the_active_page_size_setting()
     {
         using var env = new GiftCodeEnv();
-        await env.Configure(s => s with { ListPageSize = 5 });
+        Assert.True((await env.Get<ISettings>().SetAsync("giftcodes.page.active_page_size", "5", "test")).Ok);
         for (var i = 1; i <= 12; i++)
         {
             env.Clock.Advance(TimeSpan.FromMinutes(1));
@@ -193,7 +194,7 @@ public class GiftCodesPagesTests
         var row = open[open.IndexOf("data-giftcode-past=\"OLD0002\"", StringComparison.Ordinal)..];
         row = row[..row.IndexOf("</li>", StringComparison.Ordinal)];
 
-        Assert.Single(Regex.Matches(row, "k-code__found"));
+        Assert.Single(Regex.Matches(row, "k-giftcode__found"));
     }
 
     [Fact]

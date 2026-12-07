@@ -68,7 +68,8 @@ public static class RouteCatalog
         // A valid kingdom id redirects to its events; an invalid one would render the hub with a notice.
         new("events/go", PageKind.Redirect, PageAccess.Anyone),
         new("gift-codes", PageKind.Html, PageAccess.Anyone),
-        new("gift-codes/me", PageKind.Html, PageAccess.User),
+        // The old per-player page forwards to /gift-codes (it is one page now).
+        new("gift-codes/me", PageKind.Redirect, PageAccess.Anyone),
         // Owner only until the owner opens it to others: everyone else is told there is no such page (404).
         new("history/quiet", PageKind.Html, PageAccess.Owner),
         new("img/{hash}", PageKind.File, PageAccess.Anyone),

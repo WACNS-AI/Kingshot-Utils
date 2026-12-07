@@ -204,6 +204,49 @@ public sealed partial class GiftCodeStore(IMySqlDb db, TimeProvider time, IDomai
         return new ActiveSummary(row?.Total ?? 0, Utc(row?.SoonestExpiry));
     }
 
+    private sealed class ClaimCountRow
+    {
+        public long CodeId { get; set; }
+        public long N { get; set; }
+    }
+
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<long, (long Count, DateTime AtUtc)> claimCounts = new();
+    private const int ClaimCountCacheSeconds = 60;
+
+    /// <summary>
+    /// How many players claimed each code (<c>success</c> or <c>already</c>), for the codes asked about; a code nobody claimed is 0.
+    /// An aggregate only: no names. Remembered for 60 seconds, so a busy page does not count the same rows on every view.
+    /// </summary>
+    public async Task<IReadOnlyDictionary<long, long>> ClaimCountsAsync(IReadOnlyCollection<long> codeIds, CancellationToken ct = default)
+    {
+        var now = Now;
+        var result = new Dictionary<long, long>();
+        var missing = new List<long>();
+        foreach (var id in codeIds.Distinct())
+        {
+            if (claimCounts.TryGetValue(id, out var hit) && (now - hit.AtUtc).TotalSeconds < ClaimCountCacheSeconds)
+                result[id] = hit.Count;
+            else
+                missing.Add(id);
+        }
+        if (missing.Count > 0)
+        {
+            var rows = await db.QueryAsync<ClaimCountRow>(
+                "SELECT code_id AS CodeId, COUNT(*) AS N FROM gift_code_redemptions WHERE code_id IN @ids AND status IN ('success','already') GROUP BY code_id",
+                new { ids = missing.ToArray() },
+                ct: ct
+            );
+            var found = rows.ToDictionary(r => r.CodeId, r => r.N);
+            foreach (var id in missing)
+            {
+                var n = found.GetValueOrDefault(id);
+                claimCounts[id] = (n, now);
+                result[id] = n;
+            }
+        }
+        return result;
+    }
+
     /// <summary>
     /// Counts the matching rows, pulls a page number past the end back to the last page, then reads that page.
     /// <paramref name="where"/> and <paramref name="order"/> are fixed SQL fragments from this class, never input.

@@ -236,11 +236,7 @@
     "ms": 250
   },
   "gift-codes": {
-    "queries": 6,
-    "ms": 250
-  },
-  "gift-codes/me": {
-    "queries": 6,
+    "queries": 12,
     "ms": 250
   },
   "history/quiet": {
