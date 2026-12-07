@@ -287,6 +287,8 @@ Kingshot_Utils.Features.Quota.IQuotaConsumer
     Singleton Kingshot_Utils.MightPulse.Storage.HomeKvkScoresQuotaConsumer
     Singleton Kingshot_Utils.MightPulse.Storage.HomeRefreshQuotaConsumer
     Singleton Kingshot_Utils.MightPulse.Storage.RefreshOnViewQuotaConsumer
+Kingshot_Utils.Features.Quota.IQuotaGate
+    Singleton Kingshot_Utils.Features.Quota.QuotaGate
 Kingshot_Utils.Features.Quota.IQuotaPlanner
     Singleton Kingshot_Utils.Features.Quota.QuotaPlanner
 Kingshot_Utils.Features.Quota.QuotaFactsService

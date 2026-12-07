@@ -4052,6 +4052,18 @@
   <data name="Settings.GameData.HistoryKeepDays.Help" xml:space="preserve"><value>Older lines of the change history of game-table rows are deleted when the site starts.</value></data>
   <data name="Settings.GameData.KvkPrepDays" xml:space="preserve"><value>Days in the KvK prep window</value></data>
   <data name="Settings.GameData.KvkPrepDays.Help" xml:space="preserve"><value>How many days the Advisor treats as KvK preparation. A day with no row in the KvK prep days table simply has no advice.</value></data>
+  <data name="Quota.Gate.Page" xml:space="preserve"><value>Quota check</value></data>
+  <data name="Quota.Gate.Title" xml:space="preserve"><value>Quota check for "{0}"</value></data>
+  <data name="Quota.Gate.TitleMany" xml:space="preserve"><value>Quota check for this change</value></data>
+  <data name="Quota.Gate.Adds" xml:space="preserve"><value>Adds about {0} calls on a KvK prep day and {1} on other days.</value></data>
+  <data name="Quota.Gate.Plan" xml:space="preserve"><value>Plan after: {0}% of capacity (was {1}%).</value></data>
+  <data name="Quota.Gate.PlanUnknown" xml:space="preserve"><value>The key capacity is not known, so the plan cannot be compared with it.</value></data>
+  <data name="Quota.Gate.OverNote" xml:space="preserve"><value>This puts the plan over budget. If you go on anyway, it is written to the audit log.</value></data>
+  <data name="Quota.Gate.SwitchOn" xml:space="preserve"><value>Switch on</value></data>
+  <data name="Quota.Gate.SwitchOnAnyway" xml:space="preserve"><value>Switch on anyway</value></data>
+  <data name="Quota.Gate.Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Quota.Gate.SaveAnyway" xml:space="preserve"><value>Save anyway</value></data>
+  <data name="Quota.Gate.Cancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="Page.my-alliance.Words" xml:space="preserve"><value>my alliance, alliance, guild, tag, members</value></data>
   <data name="Page.scout-search.Words" xml:space="preserve"><value>search, find, scout, player, players, alliance, governor, lookup</value></data>
   <data name="Page.compare.Words" xml:space="preserve"><value>compare, versus, vs, side by side, players, alliances</value></data>
