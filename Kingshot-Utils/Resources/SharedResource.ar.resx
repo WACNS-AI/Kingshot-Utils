@@ -4394,4 +4394,9 @@
   <data name="Admin.Notify.Log.Status.sent" xml:space="preserve"><value>أُرسل</value></data>
   <data name="Admin.Notify.Log.Status.failed" xml:space="preserve"><value>فشل</value></data>
   <data name="Admin.Notify.Log.Status.skipped" xml:space="preserve"><value>تم تخطيه</value></data>
+  <data name="Admin.Settings.NavLegacyTitle" xml:space="preserve"><value>التنقل والروابط القديمة</value></data>
+  <data name="Settings.Nav.LegacyRedirectMode.Label" xml:space="preserve"><value>إعادة توجيه الروابط القديمة</value></data>
+  <data name="Settings.Nav.LegacyRedirectMode.Help" xml:space="preserve"><value>تلقائي: الصفحات التي انتقلت نهائيًا تردّ بالرمز 301 (تتذكره المتصفحات ومحركات البحث). مؤقت: يردّ كل منها بالرمز 302 بدلًا من ذلك، وهو خيار آمن للأسبوع الأول بعد النقل.</value></data>
+  <data name="Settings.Nav.PlansPageEnabled.Label" xml:space="preserve"><value>صفحة الباقات</value></data>
+  <data name="Settings.Nav.PlansPageEnabled.Help" xml:space="preserve"><value>إيقاف: العنوان القديم /plans ينقل إلى صفحة الحساب ولا ترتبط به صفحة الحساب. تشغيل: تُفتح صفحة الباقات كما كانت.</value></data>
 </root>

@@ -223,10 +223,6 @@
     "queries": 12,
     "ms": 250
   },
-  "alliances": {
-    "queries": 3,
-    "ms": 250
-  },
   "alliances/compare": {
     "queries": 3,
     "ms": 250
@@ -287,14 +283,6 @@
     "queries": 3,
     "ms": 250
   },
-  "plans": {
-    "queries": 4,
-    "ms": 250
-  },
-  "players": {
-    "queries": 3,
-    "ms": 250
-  },
   "players/compare": {
     "queries": 3,
     "ms": 250
@@ -328,10 +316,6 @@
     "ms": 250
   },
   "privacy/remove-player": {
-    "queries": 3,
-    "ms": 250
-  },
-  "scout": {
     "queries": 3,
     "ms": 250
   },
