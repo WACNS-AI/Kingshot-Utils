@@ -176,6 +176,9 @@ public sealed class SiteSearch(
                 var home = await HomeAsync(ct);
                 if (home is null)
                     continue;
+                // The home kingdom is always open; any other is subject to kingdom.browse-other, as on the page itself.
+                if (await browse.BlockedAsync(home.Value, ct) is not null)
+                    continue;
                 href = href.Replace("{kid}", home.Value.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
             }
 

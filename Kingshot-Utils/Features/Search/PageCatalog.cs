@@ -21,7 +21,7 @@ public enum PageAudience
 /// <summary>
 /// One user-facing page the spotlight can offer.
 /// <paramref name="Key"/> names the search-words resource <c>Page.{Key}.Words</c> (a comma list, one per language).
-/// <paramref name="Href"/> may hold <c>{kid}</c>, filled from the visitor's home kingdom (no home, no row).
+/// <paramref name="Href"/> may hold <c>{kid}</c>, filled from the visitor's home kingdom (no home, no row; the row is then checked with <c>BrowseOtherGate</c> for that kingdom, not by a feature gate).
 /// <paramref name="Gate"/> is the feature key whose gate must not be Hidden (null: no gate).
 /// <paramref name="MetaKey"/> is an optional resource key for the line under the label (admin rows say "Admin").
 /// </summary>
@@ -63,7 +63,7 @@ public static class PageCatalog
         new("pairings", "/kvk/matchups", "Page.Pairings", "kvk.matchups"),
         new("compare-players", "/players/compare", "Page.ComparePlayers", "player.compare"),
         new("compare-alliances", "/alliances/compare", "Page.CompareAlliances", "alliance.compare"),
-        new("boards", "/kingdoms/{kid}/boards", "Page.Boards", "kingdom.browse-other"),
+        new("boards", "/kingdoms/{kid}/boards/personal_power", "Page.Boards"),
         new("signin", "/signin", "Auth.Nav.SignIn", null, PageAudience.SignedOut),
     ];
 

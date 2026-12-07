@@ -129,4 +129,15 @@ public class PageCatalogTests
         Assert.True(PageCatalog.AudienceAllows(staff.Audience, true, true, false));
         Assert.False(PageCatalog.AudienceAllows(staff.Audience, true, false, false));
     }
+
+    [Fact]
+    public void The_leaderboards_row_opens_a_real_board_and_has_no_browse_other_gate()
+    {
+        var row = PageCatalog.Rows.Single(r => r.Key == "boards");
+        var slug = row.Href.Split('/')[^1];
+        Assert.Contains(Kingshot_Utils.MightPulse.LeaderboardCatalog.All, b => b.Slug == slug);
+        Assert.Equal("/kingdoms/{kid}/boards/" + slug, row.Href);
+        // The home kingdom is exempt from kingdom.browse-other, so the row is checked per kingdom in SiteSearch, not by a feature gate.
+        Assert.Null(row.Gate);
+    }
 }
