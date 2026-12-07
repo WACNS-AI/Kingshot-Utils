@@ -24,6 +24,7 @@ public sealed class AdminSiteLogController(SiteRequestLog log, ISiteSettingsServ
         ApiCallSource.Crawler,
         ApiCallSource.Admin,
         ApiCallSource.SnapshotJob,
+        ApiCallSource.RosterSync,
     ];
 
     [HttpGet("admin/site-log")]

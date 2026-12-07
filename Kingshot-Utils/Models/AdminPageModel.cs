@@ -28,6 +28,7 @@ public sealed class SettingsForm
     public int? JobStallMinutes { get; set; }
     public int? ListPageSize { get; set; }
     public int? AdminListPageSize { get; set; }
+    public int? RosterShowAllMax { get; set; }
     public bool? AdminMenuFind { get; set; }
     public int? SummaryCacheSeconds { get; set; }
     public int? SummaryTimeoutSeconds { get; set; }
@@ -41,6 +42,12 @@ public sealed class SettingsForm
     public int? LivePollMaxTries { get; set; }
     public int? StatusPollPermitsPerMinute { get; set; }
     public int? SuggestionPermitsPerMinute { get; set; }
+
+    /// <summary>The "install the site" switch. Only meaningful when <see cref="PwaPosted"/> is set (a form without the box keeps the stored value).</summary>
+    public bool PwaEnabled { get; set; }
+    public bool PwaPosted { get; set; }
+    public int? PwaNetworkTimeoutMs { get; set; }
+    public int? PwaMaxStaticEntries { get; set; }
     public int? VisitorLanePerVisitor { get; set; }
     public int? RequestDeadlinePublicSeconds { get; set; }
     public int? RequestDeadlineAdminSeconds { get; set; }
@@ -54,6 +61,15 @@ public sealed class SettingsForm
     public int? ClaimResultShownMinutes { get; set; }
     public int? HistoryCountsCacheSeconds { get; set; }
     public int? ListFoldRows { get; set; }
+    public bool? RecallEnabled { get; set; }
+    public int? RecallDays { get; set; }
+    public int? KvkEntryLiveRows { get; set; }
+    public int? WelcomeCodesShown { get; set; }
+    public bool? CodesTabBadge { get; set; }
+    public int? CodesBadgeFreshHours { get; set; }
+    public bool? LanguageButton { get; set; }
+    public bool? SubnavStrip { get; set; }
+    public bool? TabbarSearchButton { get; set; }
     public string? DefaultTheme { get; set; }
 
     /// <summary>The ticked theme boxes. Only meaningful when <see cref="EnabledThemesPosted"/> is set (a form that did not carry the boxes keeps the stored list).</summary>
@@ -91,6 +107,7 @@ public sealed class SettingsForm
             JobStallMinutes = s.JobStallMinutes,
             ListPageSize = s.ListPageSize,
             AdminListPageSize = s.AdminListPageSize,
+            RosterShowAllMax = s.RosterShowAllMax,
             AdminMenuFind = s.AdminMenuFind,
             SummaryCacheSeconds = s.SummaryCacheSeconds,
             SummaryTimeoutSeconds = s.SummaryTimeoutSeconds,
@@ -104,6 +121,10 @@ public sealed class SettingsForm
             LivePollMaxTries = s.LivePollMaxTries,
             StatusPollPermitsPerMinute = s.StatusPollPermitsPerMinute,
             SuggestionPermitsPerMinute = s.SuggestionPermitsPerMinute,
+            PwaEnabled = s.PwaEnabled,
+            PwaPosted = true,
+            PwaNetworkTimeoutMs = s.PwaNetworkTimeoutMs,
+            PwaMaxStaticEntries = s.PwaMaxStaticEntries,
             VisitorLanePerVisitor = s.VisitorLanePerVisitor,
             RequestDeadlinePublicSeconds = s.RequestDeadlinePublicSeconds,
             RequestDeadlineAdminSeconds = s.RequestDeadlineAdminSeconds,
@@ -117,6 +138,15 @@ public sealed class SettingsForm
             ClaimResultShownMinutes = s.ClaimResultShownMinutes,
             HistoryCountsCacheSeconds = s.HistoryCountsCacheSeconds,
             ListFoldRows = s.ListFoldRows,
+            RecallEnabled = s.RecallEnabled,
+            RecallDays = s.RecallDays,
+            KvkEntryLiveRows = s.KvkEntryLiveRows,
+            WelcomeCodesShown = s.WelcomeCodesShown,
+            CodesTabBadge = s.CodesTabBadge,
+            CodesBadgeFreshHours = s.CodesBadgeFreshHours,
+            LanguageButton = s.LanguageButton,
+            SubnavStrip = s.SubnavStrip,
+            TabbarSearchButton = s.TabbarSearchButton,
             DefaultTheme = s.DefaultTheme,
             EnabledThemes = s.EnabledThemes.ToList(),
             EnabledThemesPosted = true,

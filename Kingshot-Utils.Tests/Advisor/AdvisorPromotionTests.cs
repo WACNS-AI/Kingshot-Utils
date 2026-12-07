@@ -47,10 +47,10 @@ public sealed class AdvisorPromotionTests
     {
         var account = Example();
         account.Priority = AdvisorPriority.EventRewards;
-        Assert.StartsWith("Promote 100 archers", AdvisorPlan.Build(account, Now).NextAction);
-        Assert.DoesNotContain("Promote 100 archers", AdvisorPlan.Build(account, Now.AddMinutes(-30)).NextAction);
+        Assert.StartsWith("Promote 100 archers", AdvisorPlan.Build(account, Now, SeededAdvisorData.Value).NextAction);
+        Assert.DoesNotContain("Promote 100 archers", AdvisorPlan.Build(account, Now.AddMinutes(-30), SeededAdvisorData.Value).NextAction);
         account.Priority = AdvisorPriority.Balanced;
-        Assert.DoesNotContain("Promote 100 archers", AdvisorPlan.Build(account, Now).NextAction);
+        Assert.DoesNotContain("Promote 100 archers", AdvisorPlan.Build(account, Now, SeededAdvisorData.Value).NextAction);
     }
 
     private static AdvisorAccount Example()

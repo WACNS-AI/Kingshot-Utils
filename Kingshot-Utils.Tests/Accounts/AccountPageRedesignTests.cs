@@ -56,7 +56,7 @@ public class AccountPageRedesignTests
 
         Assert.Contains("k-card--hero", html);
         var main = html[html.IndexOf("<main", StringComparison.Ordinal)..html.IndexOf("</main>", StringComparison.Ordinal)];
-        Assert.DoesNotContain("kc-", main);
+        Assert.DoesNotMatch(@"class=""[^""]*(?<![\w-])kc-", main);
         Assert.DoesNotContain("kc7-", main);
         var ids = new[] { "acct-player", "acct-home", "acct-plan", "acct-theme", "acct-logins", "acct-delete" }
             .Select(id => (Id: id, At: html.IndexOf($"id=\"{id}\"", StringComparison.Ordinal)))

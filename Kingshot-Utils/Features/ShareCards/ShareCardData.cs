@@ -1,3 +1,4 @@
+using Kingshot_Utils.Features.Privacy;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.Features.SitePages;
 
@@ -19,7 +20,8 @@ public interface IShareCardSource
     Task<ShareCardFields?> AllianceAsync(int kid, string tag, CancellationToken ct);
 }
 
-public sealed class SearchShareCardSource(IMySqlDb db, PlayerRemovals removals) : IShareCardSource
+[ListsPlayers(PrivacySurface.ShareCard)]
+public sealed class SearchShareCardSource(IMySqlDb db, Kingshot_Utils.Features.Privacy.IPlayerPrivacy privacy) : IShareCardSource
 {
     private sealed class PlayerRow
     {
@@ -49,7 +51,7 @@ public sealed class SearchShareCardSource(IMySqlDb db, PlayerRemovals removals) 
             readOnly: true,
             ct: ct
         );
-        if (row is null || await removals.IsRemovedAsync(row.GovernorId, row.Uid, ct))
+        if (row is null || await privacy.IsOptedOutAsync(row.GovernorId, row.Uid, ct))
             return null;
         return new ShareCardFields("player", row.GovernorId.ToString(System.Globalization.CultureInfo.InvariantCulture), row.NickName, row.AllianceTag, row.Kid, "Power", ShareCardRenderer.Compact(row.Power));
     }

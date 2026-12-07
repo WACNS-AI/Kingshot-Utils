@@ -33,6 +33,7 @@ public class BrandAssetTests
     [Theory]
     [InlineData("icon-192.png", 192, 192)]
     [InlineData("icon-512.png", 512, 512)]
+    [InlineData("icon-maskable-512.png", 512, 512)]
     [InlineData("apple-touch-icon.png", 180, 180)]
     [InlineData("og-default.png", 1200, 630)]
     public void Pngs_have_the_named_sizes(string file, int w, int h) => Assert.Equal((w, h), PngSize(file));

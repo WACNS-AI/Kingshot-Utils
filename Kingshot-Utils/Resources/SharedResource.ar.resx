@@ -129,6 +129,12 @@
   <data name="Admin.Settings.StatusPollPermitsPerMinuteHelp" xml:space="preserve"><value>عدد المرات التي يمكن لصفحات الزائر الواحد أن تسأل فيها عن جاهزية بياناتها. ارفعه إذا توقفت رسالة الجلب عن المتابعة لدى زوار يفتحون عدة تبويبات.</value></data>
   <data name="Admin.Settings.SuggestionPermitsPerMinute" xml:space="preserve"><value>عمليات البحث لكل زائر في الدقيقة</value></data>
   <data name="Admin.Settings.SuggestionPermitsPerMinuteHelp" xml:space="preserve"><value>عدد طلبات البحث والاقتراحات التي يمكن للزائر الواحد إرسالها في الدقيقة، وتشترك فيه صفحة البحث والبحث السريع واقتراحات اللاعبين والتحالفات. ارفعه إذا ظهرت صفحة كثرة الطلبات لزوار يتشاركون اتصالًا واحدًا.</value></data>
+  <data name="Admin.Settings.PwaEnabled" xml:space="preserve"><value>السماح للزوار بتثبيت الموقع</value></data>
+  <data name="Admin.Settings.PwaEnabledHelp" xml:space="preserve"><value>يضيف ملف التطبيق (manifest) وعامل الخدمة، فيستطيع الهاتف أو الحاسوب تثبيت الموقع وتظهر صفحة غير متصل عند انقطاع الاتصال. عند الإيقاف يزيل العامل نفسه من كل جهاز عند فحصه التالي.</value></data>
+  <data name="Admin.Settings.PwaNetworkTimeoutMs" xml:space="preserve"><value>إظهار صفحة غير متصل بعد (بالمللي ثانية)</value></data>
+  <data name="Admin.Settings.PwaNetworkTimeoutMsHelp" xml:space="preserve"><value>القيمة 0 تظهر الصفحة فقط عند انعدام الشبكة تمامًا. وأي رقم أكبر من 0 يظهرها أيضًا إذا تأخرت الصفحة في البدء أكثر من ذلك (مثلًا 15000). من 0 إلى 30000.</value></data>
+  <data name="Admin.Settings.PwaMaxStaticEntries" xml:space="preserve"><value>عدد الملفات التي يحتفظ بها الموقع المثبّت</value></data>
+  <data name="Admin.Settings.PwaMaxStaticEntriesHelp" xml:space="preserve"><value>أكبر عدد من ملفات الأنماط والسكربتات والخطوط والصور يحتفظ بها الجهاز الواحد لتحميل أسرع. لا تُحفظ الصفحات ولا أي شيء شخصي. من 20 إلى 500.</value></data>
   <data name="Admin.Settings.VisitorLanePerVisitor" xml:space="preserve"><value>عدد عمليات الجلب المنتظرة للزائر الواحد</value></data>
   <data name="Admin.Settings.VisitorLanePerVisitorHelp" xml:space="preserve"><value>عدد عمليات جلب بيانات اللعبة التي يمكن أن تكون في الانتظار أو قيد التنفيذ لزائر واحد في الوقت نفسه. عند تجاوزه يُبلَّغ الزائر بأن البيانات غير متاحة الآن، ولا يتأثر باقي الزوار.</value></data>
   <data name="Admin.Settings.Save" xml:space="preserve"><value>حفظ الإعدادات</value></data>
@@ -295,7 +301,7 @@
   <data name="Alliances.Roster" xml:space="preserve"><value>قائمة الأعضاء</value></data>
   <data name="Alliances.AccentLink" xml:space="preserve"><value>غيّر لون هذا التحالف</value></data>
   <data name="Alliances.Rank" xml:space="preserve"><value>الرتبة</value></data>
-  <data name="Alliances.NoRoster" xml:space="preserve"><value>لا توجد بيانات أعضاء لهذا التحالف.</value></data>
+  <data name="Alliances.NoRoster" xml:space="preserve"><value>ليست لدينا قائمة أعضاء لهذا التحالف بعد.</value></data>
   <data name="Alliances.Overview" xml:space="preserve"><value>نظرة عامة</value></data>
   <data name="Alliances.Measure" xml:space="preserve"><value>المقياس</value></data>
   <data name="Alliances.TotalPower" xml:space="preserve"><value>إجمالي القوة</value></data>
@@ -402,7 +408,6 @@
   <data name="Events.Ends" xml:space="preserve"><value>تنتهي</value></data>
   <data name="Home.SearchTitle" xml:space="preserve"><value>ابحث عن لاعب أو تحالف أو مملكة</value></data>
   <data name="Home.NotConfigured" xml:space="preserve"><value>لم تُحدَّد المملكة الرئيسية بعد، لذلك لا توجد لوحة متابعة لعرضها. يمكنك البحث من الأسفل.</value></data>
-  <data name="Home.NotConfiguredVisitor" xml:space="preserve"><value>لم يُجهَّز هذا الموقع بعد. عُد إليه قريبًا.</value></data>
   <data name="Home.SetUpLink" xml:space="preserve"><value>مالك الموقع: حدِّدها من لوحة الإدارة.</value></data>
   <data name="Home.SearchPlayer" xml:space="preserve"><value>ابحث عن لاعب</value></data>
   <data name="Home.SearchAlliance" xml:space="preserve"><value>ابحث عن تحالف</value></data>
@@ -607,6 +612,14 @@
   <data name="Account.Error.owner" xml:space="preserve"><value>لا يمكن حذف حساب المالك. انقل الملكية إلى حساب آخر أولًا.</value></data>
   <data name="Nav.Plans" xml:space="preserve"><value>الخطط</value></data>
   <data name="Footer.Privacy" xml:space="preserve"><value>الخصوصية</value></data>
+  <data name="Pwa.Offline.Title" xml:space="preserve"><value>أنت غير متصل بالإنترنت</value></data>
+  <data name="Pwa.Offline.Body" xml:space="preserve"><value>تحتاج رموز الهدايا والمواعيد والتشكيلات إلى اتصال. حاول مرة أخرى عندما تعود إلى الاتصال.</value></data>
+  <data name="Pwa.Offline.Retry" xml:space="preserve"><value>حاول مرة أخرى</value></data>
+  <data name="Pwa.Install.Button" xml:space="preserve"><value>تثبيت التطبيق</value></data>
+  <data name="Pwa.Manifest.Description" xml:space="preserve"><value>أدوات اللاعبين والتحالفات والممالك في Kingshot: رموز الهدايا وحرب الممالك والفعاليات وغيرها.</value></data>
+  <data name="Pwa.Shortcut.GiftCodes" xml:space="preserve"><value>رموز الهدايا</value></data>
+  <data name="Pwa.Shortcut.Schedule" xml:space="preserve"><value>الجدول</value></data>
+  <data name="Pwa.Shortcut.Notifications" xml:space="preserve"><value>الإشعارات</value></data>
   <data name="Admin.Tab.Users" xml:space="preserve"><value>المستخدمون</value></data>
   <data name="Admin.Tab.Plans" xml:space="preserve"><value>الخطط والمستويات</value></data>
   <data name="Account.Done.transferred" xml:space="preserve"><value>نُقلت الملكية. أصبح حسابك حسابًا عاديًا.</value></data>
@@ -1772,7 +1785,7 @@
   <data name="Signups.Preview" xml:space="preserve"><value>سجّل في فعاليات التحالف بمعرّف الحاكم الخاص بك.</value></data>
   <data name="Signups.EventPreview" xml:space="preserve"><value>سجّل في {0} بمعرّف الحاكم الخاص بك.</value></data>
   <data name="Signups.Lede" xml:space="preserve"><value>اختر فعالية وسجّل بمعرّف الحاكم. يمكنك تعديل تسجيلك أو سحبه حتى الموعد النهائي.</value></data>
-  <data name="Signups.Empty" xml:space="preserve"><value>لا توجد فعاليات مفتوحة للتسجيل حاليًا.</value></data>
+  <data name="Signups.Empty" xml:space="preserve"><value>لا يوجد تسجيل مفتوح الآن.</value></data>
   <data name="Signups.ListLabel" xml:space="preserve"><value>الفعاليات</value></data>
   <data name="Signups.Count" xml:space="preserve"><value>{0} مسجّل</value></data>
   <data name="Signups.Cap" xml:space="preserve"><value>{0} مقعدًا</value></data>
@@ -2034,7 +2047,7 @@
   <data name="Watch.Add" xml:space="preserve"><value>أضف إلى قائمة المتابعة</value></data>
   <data name="Watch.Remove" xml:space="preserve"><value>أزل من قائمة المتابعة</value></data>
   <data name="Watchlist.Title" xml:space="preserve"><value>قائمة المتابعة</value></data>
-  <data name="Watchlist.Empty" xml:space="preserve"><value>لا شيء في قائمة المتابعة بعد.</value></data>
+  <data name="Watchlist.Empty" xml:space="preserve"><value>لا أحد في قائمة المتابعة بعد.</value></data>
   <data name="Watchlist.EmptyOwner" xml:space="preserve"><value>لا شيء في قائمة المتابعة بعد. استخدم «أضف إلى قائمة المتابعة» في صفحة لاعب أو تحالف.</value></data>
   <data name="Watchlist.Alliances" xml:space="preserve"><value>التحالفات</value></data>
   <data name="Watchlist.Players" xml:space="preserve"><value>اللاعبون</value></data>
@@ -2092,7 +2105,7 @@
   <data name="Feature.bearhunt.view.Description" xml:space="preserve"><value>تقرير صيد الدب (الحضور، أعلى المساهمين، اتجاه القوة، قوائم الصف الأمامي والترقية) ونتائج كل صيد.</value></data>
   <data name="BearHunt.Title" xml:space="preserve"><value>صيد الدب</value></data>
   <data name="BearHunt.Preview" xml:space="preserve"><value>حضور صيد الدب والضرر والاتجاهات للتحالف.</value></data>
-  <data name="BearHunt.Lede" xml:space="preserve"><value>من حضر، ومن أحدث أكبر ضرر، وكيف تسير صيدات التحالف. يُدخل مالك الموقع النتائج.</value></data>
+  <data name="BearHunt.Lede" xml:space="preserve"><value>من شارك، ومن ألحق أكبر ضرر، وكيف تتطور صيدات التحالف.</value></data>
   <data name="BearHunt.Manage" xml:space="preserve"><value>تسجيل الصيدات والنتائج</value></data>
   <data name="BearHunt.ManageHunt" xml:space="preserve"><value>تعديل هذا الصيد</value></data>
   <data name="BearHunt.NoHunts" xml:space="preserve"><value>لم يُسجَّل أي صيد بعد.</value></data>
@@ -2494,6 +2507,8 @@
   <data name="Admin.Error.LivePollMaxTriesRange" xml:space="preserve"><value>يجب أن يكون عدد الفحوص عددًا صحيحًا من 1 إلى 120.</value></data>
   <data name="Admin.Error.StatusPollPermitsPerMinuteRange" xml:space="preserve"><value>يجب أن يكون عدد فحوص الحالة لكل زائر في الدقيقة عددًا صحيحًا من 30 إلى 1200.</value></data>
   <data name="Admin.Error.SuggestionPermitsPerMinuteRange" xml:space="preserve"><value>يجب أن يكون عدد عمليات البحث لكل زائر في الدقيقة عددًا صحيحًا من 30 إلى 1200.</value></data>
+  <data name="Admin.Error.PwaNetworkTimeoutMsRange" xml:space="preserve"><value>يجب أن تكون مدة الانتظار قبل صفحة غير متصل عددًا صحيحًا من المللي ثانية من 0 إلى 30000.</value></data>
+  <data name="Admin.Error.PwaMaxStaticEntriesRange" xml:space="preserve"><value>يجب أن يكون عدد الملفات التي يحتفظ بها الموقع المثبّت عددًا صحيحًا من 20 إلى 500.</value></data>
   <data name="Admin.Error.VisitorLanePerVisitorRange" xml:space="preserve"><value>يجب أن يكون عدد عمليات الجلب المنتظرة للزائر الواحد عددًا صحيحًا من 1 إلى 50.</value></data>
   <data name="Admin.Error.TrafficWindowRange" xml:space="preserve"><value>يجب أن يكون أوسع مدى للزيارات عددًا صحيحًا من الأيام من 1 إلى 3650.</value></data>
   <data name="Pager.Label" xml:space="preserve"><value>الصفحات</value></data>
@@ -2818,7 +2833,7 @@
   <data name="Admin.GiftCodes.Set.ShowPastHelp" xml:space="preserve"><value>يضيف قسمًا مطويًا بعنوان «الرموز السابقة» أسفل القائمة.</value></data>
 <!-- end kc batch 6 -->
 <!-- kc batch 4 -->
-  <data name="Kvk.Pick.Title" xml:space="preserve"><value>حرب الممالك لأي مملكة؟</value></data>
+  <data name="Kvk.Pick.Title" xml:space="preserve"><value>في أي مملكة أنت؟</value></data>
   <data name="Kvk.Live" xml:space="preserve"><value>مباشر الآن</value></data>
   <data name="Kvk.HomeChip" xml:space="preserve"><value>مملكتك</value></data>
   <data name="Kvk.Countdown.EndsIn" xml:space="preserve"><value>ينتهي اليوم {0} بعد</value></data>
@@ -3682,6 +3697,151 @@
   <data name="Admin.Users.Me.Sweep" xml:space="preserve"><value>فحص السلامة الساعي للتوثيق</value></data>
   <data name="Admin.Users.Done.me-saved" xml:space="preserve"><value>حُفظت إعدادات هويتي.</value></data>
   <data name="Admin.Users.Error.me-range" xml:space="preserve"><value>لم يُحفظ شيء: تحقق من رتبة الضابط (1 إلى 5) والساعات (1 إلى 720) والثواني (0 إلى 600) واسم المنطقة الزمنية والطرق وخريطة الرتب.</value></data>
+  <data name="RemovePlayer.Done" xml:space="preserve"><value>تم. أُزيل هذا اللاعب من الموقع وحُذفت بياناته المحفوظة.</value></data>
+  <data name="Admin.Removals.Source" xml:space="preserve"><value>المصدر</value></data>
+  <data name="Admin.Removals.Source.self" xml:space="preserve"><value>اللاعب نفسه (موثّق)</value></data>
+  <data name="Admin.Removals.Source.owner" xml:space="preserve"><value>أنت</value></data>
+  <data name="Admin.Removals.Rules" xml:space="preserve"><value>قواعد الانسحاب</value></data>
+  <data name="Admin.Removals.RulesHelp" xml:space="preserve"><value>كيف يتعامل الموقع مع لاعب ينسحب. يستطيع صاحب الحساب الموثّق إزالة لاعبه فورًا، وغيره ينتظر موافقتك.</value></data>
+  <data name="Admin.Removals.AutoAccept" xml:space="preserve"><value>إزالة لاعب صاحب الحساب الموثّق فورًا</value></data>
+  <data name="Admin.Removals.AutoMethods" xml:space="preserve"><value>طرق التوثيق المعتمدة</value></data>
+  <data name="Admin.Removals.AutoMethodsHelp" xml:space="preserve"><value>الإزالة تحذف البيانات المحفوظة فورًا، لذلك لقطة الشاشة (التي يمكن تزويرها) معطّلة افتراضيًا. من وُثّق بطريقة أخرى ينتظر موافقتك.</value></data>
+  <data name="Admin.Removals.Method.claim" xml:space="preserve"><value>مطالبة معتمدة</value></data>
+  <data name="Admin.Removals.Method.rename-code" xml:space="preserve"><value>رمز تغيير الاسم</value></data>
+  <data name="Admin.Removals.Method.screenshot" xml:space="preserve"><value>لقطة شاشة</value></data>
+  <data name="Admin.Removals.Method.owner" xml:space="preserve"><value>منحه المالك</value></data>
+  <data name="Admin.Removals.SurfaceBoard" xml:space="preserve"><value>لوحات المملكة</value></data>
+  <data name="Admin.Removals.SurfaceRoster" xml:space="preserve"><value>قوائم التحالف</value></data>
+  <data name="Admin.Removals.SurfaceHelp" xml:space="preserve"><value>الإخفاء يُبقي الترتيب والمجاميع ويعرض «لاعب مخفي»؛ والإزالة تحذف الصف.</value></data>
+  <data name="Admin.Removals.Mode.mask" xml:space="preserve"><value>إخفاء اللاعب (إبقاء الصف)</value></data>
+  <data name="Admin.Removals.Mode.drop" xml:space="preserve"><value>إزالة الصف</value></data>
+  <data name="Admin.Removals.SurfaceFixed" xml:space="preserve"><value>البحث والاقتراحات والملفات والمقارنة والتسجيل وبطاقات المشاركة وغيرها تستثني اللاعب المنسحب دائمًا.</value></data>
+  <data name="Admin.Removals.Done.saved" xml:space="preserve"><value>تم حفظ قواعد الانسحاب.</value></data>
+  <data name="Admin.Removals.Error.invalid" xml:space="preserve"><value>هذا الاختيار غير صالح. لم يُحفظ شيء.</value></data>
+  <data name="Admin.Settings.NavTitle" xml:space="preserve"><value>التنقل</value></data>
+  <data name="Admin.Settings.NavHint" xml:space="preserve"><value>تُحفظ {0} يومًا؛ {1} مواجهة مباشرة</value></data>
+  <data name="Admin.Settings.On" xml:space="preserve"><value>مفعّل</value></data>
+  <data name="Admin.Settings.Off" xml:space="preserve"><value>متوقف</value></data>
+  <data name="Admin.Settings.RecallEnabled" xml:space="preserve"><value>تذكّر آخر مملكة وتحالف</value></data>
+  <data name="Admin.Settings.RecallEnabledHelp" xml:space="preserve"><value>عند التفعيل يتذكّر جهاز الزائر آخر مملكة (وتحالف) عرضتها الصفحات، في ملف تعريف صغير لا يحمل سوى رقم المملكة العام ووسم التحالف، وتفتح صفحات الدخول إلى حرب الممالك والممالك والتحالف عندها. عند الإيقاف لا يُكتب شيء ولا يُقرأ.</value></data>
+  <data name="Admin.Settings.RecallDays" xml:space="preserve"><value>مدة التذكّر (أيام)</value></data>
+  <data name="Admin.Settings.RecallDaysHelp" xml:space="preserve"><value>المدة التي يحتفظ فيها الجهاز بالمملكة المحفوظة بعد آخر زيارة لصفحة مملكة. من 1 إلى 400 يوم.</value></data>
+  <data name="Admin.Settings.KvkEntryLiveRows" xml:space="preserve"><value>المواجهات المباشرة في صفحة حرب الممالك</value></data>
+  <data name="Admin.Settings.KvkEntryLiveRowsHelp" xml:space="preserve"><value>حين لا يعرف الموقع في أي مملكة الزائر، تعرض صفحة حرب الممالك حتى هذا العدد من مواجهات الموسم الحالي. القيمة 0 تُخفي القائمة. من 0 إلى 30.</value></data>
+  <data name="Admin.Error.RecallDaysRange" xml:space="preserve"><value>يجب أن يكون عدد أيام التذكّر عددًا صحيحًا من 1 إلى 400.</value></data>
+  <data name="Admin.Error.KvkEntryLiveRowsRange" xml:space="preserve"><value>يجب أن يكون عدد المواجهات المباشرة عددًا صحيحًا من 0 إلى 30.</value></data>
+  <data name="Kvk.Pick.LiveNow" xml:space="preserve"><value>مباشر الآن</value></data>
+  <data name="Kvk.Pick.Pairing" xml:space="preserve"><value>{0} ضد {1}</value></data>
+  <data name="Kingdoms.YourKingdom" xml:space="preserve"><value>مملكتك: K{0}</value></data>
+  <data name="Entry.Remembered" xml:space="preserve"><value>آخر مملكة شاهدتها</value></data>
+  <data name="Appearance.Device" xml:space="preserve"><value>هذا الجهاز يتذكر المملكة {0} و[{1}].</value></data>
+  <data name="Appearance.DeviceKingdom" xml:space="preserve"><value>هذا الجهاز يتذكر المملكة {0}.</value></data>
+  <data name="Appearance.Forget" xml:space="preserve"><value>انسَ</value></data>
+  <data name="Admin.Usage.Group.Saved" xml:space="preserve"><value>النسخة المحفوظة عند تعذّر البيانات المباشرة</value></data>
+  <data name="Admin.Usage.Set.SavedOn" xml:space="preserve"><value>عرض النسخة المحفوظة عند تعذّر البيانات المباشرة (نفاد الحد، أو إيقاف الخدمة أو انشغالها، أو البطء)</value></data>
+  <data name="Admin.Usage.Set.SavedDays" xml:space="preserve"><value>أقدم نسخة محفوظة تُعرض (بالأيام)</value></data>
+  <data name="Admin.Usage.Set.SavedHelp" xml:space="preserve"><value>تُعرض النسخة المحفوظة مع تاريخها. وتظهر رسالة الخطأ مع الخطوة التالية بدلًا من نسخة أقدم. لا يُجري هذا أي استدعاء إضافي.</value></data>
+  <data name="Data.Saved.limit" xml:space="preserve"><value>البيانات المباشرة متوقفة مؤقتًا: نفد حد البيانات لليوم. نعرض نسختنا المحفوظة من {0} (قبل {1}).</value></data>
+  <data name="Data.Saved.paused" xml:space="preserve"><value>أوقف مالك الموقع البيانات المباشرة مؤقتًا. نعرض نسختنا المحفوظة من {0} (قبل {1}).</value></data>
+  <data name="Data.Saved.busy" xml:space="preserve"><value>خدمة بيانات اللعبة مشغولة. نعرض نسختنا المحفوظة من {0} (قبل {1}). ستُحدَّث عند عودة الخدمة.</value></data>
+  <data name="Problem.TryAfter" xml:space="preserve"><value>حاول مجددًا بعد {0} بالتوقيت العالمي.</value></data>
+  <data name="Problem.WorksWithout" xml:space="preserve"><value>هذه الأقسام تعمل دون بيانات مباشرة:</value></data>
+  <data name="Problem.LinkPairings" xml:space="preserve"><value>مواجهات حرب الممالك</value></data>
+  <data name="Problem.LinkSearch" xml:space="preserve"><value>البحث</value></data>
+  <data name="Data.SavedAgeMinutes.One" xml:space="preserve"><value>دقيقة</value></data>
+  <data name="Data.SavedAgeMinutes.Two" xml:space="preserve"><value>دقيقتين</value></data>
+  <data name="Data.SavedAgeMinutes.Few" xml:space="preserve"><value>{0} دقائق</value></data>
+  <data name="Data.SavedAgeMinutes.Many" xml:space="preserve"><value>{0} دقيقة</value></data>
+  <data name="Data.SavedAgeMinutes.Other" xml:space="preserve"><value>{0} دقيقة</value></data>
+  <data name="Data.SavedAgeHours.One" xml:space="preserve"><value>ساعة</value></data>
+  <data name="Data.SavedAgeHours.Two" xml:space="preserve"><value>ساعتين</value></data>
+  <data name="Data.SavedAgeHours.Few" xml:space="preserve"><value>{0} ساعات</value></data>
+  <data name="Data.SavedAgeHours.Many" xml:space="preserve"><value>{0} ساعة</value></data>
+  <data name="Data.SavedAgeHours.Other" xml:space="preserve"><value>{0} ساعة</value></data>
+  <data name="Data.SavedAgeDays.One" xml:space="preserve"><value>يوم</value></data>
+  <data name="Data.SavedAgeDays.Two" xml:space="preserve"><value>يومين</value></data>
+  <data name="Data.SavedAgeDays.Few" xml:space="preserve"><value>{0} أيام</value></data>
+  <data name="Data.SavedAgeDays.Many" xml:space="preserve"><value>{0} يومًا</value></data>
+  <data name="Data.SavedAgeDays.Other" xml:space="preserve"><value>{0} يوم</value></data>
+  <data name="Admin.Settings.RosterShowAllMax" xml:space="preserve"><value>قائمة أعضاء التحالف: عرض كل الأعضاء حتى</value></data>
+  <data name="Admin.Settings.RosterShowAllMaxHelp" xml:space="preserve"><value>تعرض صفحة التحالف كل الأعضاء إذا لم يزد عددهم على هذا الرقم، وتُقسَّم القائمة الأكبر إلى صفحات. من 25 إلى 500.</value></data>
+  <data name="Admin.Error.RosterShowAllMaxRange" xml:space="preserve"><value>يجب أن يكون حد عرض كل الأعضاء عددًا صحيحًا من 25 إلى 500.</value></data>
+  <data name="Alliances.Members.Heading" xml:space="preserve"><value>الأعضاء ({0})</value></data>
+  <data name="Alliances.Quiet.Chip" xml:space="preserve"><value>خاملون: {0}</value></data>
+  <data name="Alliances.SortedBy" xml:space="preserve"><value>مرتّب حسب {0}</value></data>
+  <data name="Alliances.Change7d" xml:space="preserve"><value>7 أيام</value></data>
+  <data name="Alliances.ColourChip" xml:space="preserve"><value>لون التحالف</value></data>
+  <data name="Alliances.MembersOfCap" xml:space="preserve"><value>{0}/{1}</value></data>
+  <data name="Alliances.More" xml:space="preserve"><value>المزيد</value></data>
+  <data name="Alliances.RankInKingdom" xml:space="preserve"><value>#{0} في K{1}</value></data>
+  <data name="Alliances.Share" xml:space="preserve"><value>مشاركة</value></data>
+  <data name="Alliances.MoreTitle" xml:space="preserve"><value>مزيد من الإجراءات</value></data>
+  <data name="Home.Welcome.Title" xml:space="preserve"><value>Kingdom Command</value></data>
+  <data name="Home.Welcome.Lede" xml:space="preserve"><value>رموز الهدايا وحرب الممالك ومعلومات التحالفات في Kingshot، على هاتفك.</value></data>
+  <data name="Home.Welcome.Kingdom" xml:space="preserve"><value>في أي مملكة أنت؟</value></data>
+  <data name="Home.Welcome.Open" xml:space="preserve"><value>افتح مملكتي</value></data>
+  <data name="Home.Welcome.AllCodes" xml:space="preserve"><value>كل الرموز</value></data>
+  <data name="Home.Welcome.Reset" xml:space="preserve"><value>إعادة الضبط اليومية بعد</value></data>
+  <data name="Home.Welcome.NextEvent" xml:space="preserve"><value>الفعالية القادمة: {0}</value></data>
+  <data name="Home.Welcome.SearchTitle" xml:space="preserve"><value>ابحث عن شيء</value></data>
+  <data name="Home.Welcome.SearchLabel" xml:space="preserve"><value>لاعب أو تحالف أو مملكة</value></data>
+  <data name="Home.Whose.Remembered" xml:space="preserve"><value>المملكة {0}، آخر مملكة شاهدتها.</value></data>
+  <data name="Admin.Settings.WelcomeTitle" xml:space="preserve"><value>الشاشة الأولى</value></data>
+  <data name="Admin.Settings.WelcomeCodesShown" xml:space="preserve"><value>رموز الهدايا في الشاشة الأولى</value></data>
+  <data name="Admin.Settings.WelcomeCodesShownHelp" xml:space="preserve"><value>حين لا يعرف الموقع في أي مملكة الزائر، تعرض الشاشة الأولى حتى هذا العدد من رموز الهدايا الفعالة مع أزرار النسخ. القيمة 0 تُخفي البطاقة. من 0 إلى 10.</value></data>
+  <data name="Empty.SeeSchedule" xml:space="preserve"><value>شاهد الجدول</value></data>
+  <data name="Signups.Empty.Body" xml:space="preserve"><value>يفتحه الضباط قبل كل فعالية.</value></data>
+  <data name="Signups.Empty.Open" xml:space="preserve"><value>افتح تسجيلًا</value></data>
+  <data name="BearHunt.Empty.Title" xml:space="preserve"><value>لا توجد نتائج لصيد الدب بعد.</value></data>
+  <data name="BearHunt.Empty.Next" xml:space="preserve"><value>الصيد القادم {0}.</value></data>
+  <data name="BearHunt.Empty.NoneScheduled" xml:space="preserve"><value>لا يوجد صيد مجدول بعد.</value></data>
+  <data name="BearHunt.Empty.Small" xml:space="preserve"><value>تُضاف النتائج بعد كل صيد.</value></data>
+  <data name="Watchlist.Empty.Find" xml:space="preserve"><value>ابحث عن لاعب</value></data>
+  <data name="Alliances.NoRoster.Body" xml:space="preserve"><value>ستُقرأ في التحديث القادم.</value></data>
+  <data name="Alliances.NoRoster.Refresh" xml:space="preserve"><value>حدّث الآن</value></data>
+  <data name="Kingdoms.NotStored" xml:space="preserve"><value>لم نحفظ هذه المملكة بعد.</value></data>
+  <data name="Kingdoms.LoadNow" xml:space="preserve"><value>حمّله الآن</value></data>
+  <data name="Kingdoms.TryAgainAfter" xml:space="preserve"><value>حاول مجددًا بعد {0} بتوقيت UTC</value></data>
+  <data name="Nav.Tab.Today" xml:space="preserve"><value>اليوم</value></data>
+  <data name="Nav.Tab.Codes" xml:space="preserve"><value>الهدايا</value></data>
+  <data name="Nav.Tab.Alliance" xml:space="preserve"><value>التحالف</value></data>
+  <data name="Nav.Me" xml:space="preserve"><value>أنا</value></data>
+  <data name="Nav.MyCommand" xml:space="preserve"><value>قيادتي</value></data>
+  <data name="Nav.Schedule" xml:space="preserve"><value>الجدول</value></data>
+  <data name="Nav.Advisor" xml:space="preserve"><value>المستشار</value></data>
+  <data name="Nav.MyAlliance" xml:space="preserve"><value>تحالفي</value></data>
+  <data name="Nav.MemberActivity" xml:space="preserve"><value>نشاط الأعضاء</value></data>
+  <data name="Nav.Search" xml:space="preserve"><value>بحث</value></data>
+  <data name="Nav.Compare" xml:space="preserve"><value>مقارنة</value></data>
+  <data name="Nav.Targets" xml:space="preserve"><value>أهدافي</value></data>
+  <data name="Nav.WarRoom" xml:space="preserve"><value>غرفة الحرب</value></data>
+  <data name="Nav.Pairings" xml:space="preserve"><value>المواجهات</value></data>
+  <data name="Nav.Appearance" xml:space="preserve"><value>المظهر واللغة</value></data>
+  <data name="Nav.Main.SubNav" xml:space="preserve"><value>صفحات {0}</value></data>
+  <data name="Nav.Codes.Badge.One" xml:space="preserve"><value>رمز جديد واحد</value></data>
+  <data name="Nav.Codes.Badge.Two" xml:space="preserve"><value>رمزان جديدان</value></data>
+  <data name="Nav.Codes.Badge.Few" xml:space="preserve"><value>{0} رموز جديدة</value></data>
+  <data name="Nav.Codes.Badge.Many" xml:space="preserve"><value>{0} رمزًا جديدًا</value></data>
+  <data name="Nav.Codes.Badge.Other" xml:space="preserve"><value>{0} رمز جديد</value></data>
+  <data name="Alliance.Pick.Title" xml:space="preserve"><value>اختر تحالفك</value></data>
+  <data name="Alliance.Pick.Body" xml:space="preserve"><value>اختر تحالفك لتفتح هذا التبويب. ابحث عنه أدناه ثم عيّنه كتحالفك من حسابك.</value></data>
+  <data name="Alliance.Pick.Set" xml:space="preserve"><value>افتح حسابي</value></data>
+  <data name="Appearance.Lede" xml:space="preserve"><value>اختر شكل الموقع ولغته. يتغيّر هذا على هذا الجهاز فقط.</value></data>
+  <data name="Appearance.Theme" xml:space="preserve"><value>المظهر</value></data>
+  <data name="Appearance.Language" xml:space="preserve"><value>اللغة</value></data>
+  <data name="Appearance.DeviceTitle" xml:space="preserve"><value>هذا الجهاز</value></data>
+  <data name="Appearance.DeviceNone" xml:space="preserve"><value>لم يتذكّر هذا الجهاز مملكة بعد. يتذكّر آخر مملكة تشاهدها.</value></data>
+  <data name="Admin.Settings.CodesTabBadge" xml:space="preserve"><value>العدّاد على تبويب الهدايا</value></data>
+  <data name="Admin.Settings.CodesTabBadgeHelp" xml:space="preserve"><value>اعرض عدد رموز الهدايا الجديدة على تبويب الهدايا.</value></data>
+  <data name="Admin.Settings.CodesBadgeFreshHours" xml:space="preserve"><value>يُعدّ الرمز جديدًا لمدة (ساعات)</value></data>
+  <data name="Admin.Settings.CodesBadgeFreshHoursHelp" xml:space="preserve"><value>المدة بعد نشر رمز هدية مدرج يُحتسب خلالها في رقم تبويب الهدايا. من 1 إلى 168 ساعة.</value></data>
+  <data name="Admin.Settings.LanguageButton" xml:space="preserve"><value>زر اللغة في الترويسة</value></data>
+  <data name="Admin.Settings.LanguageButtonHelp" xml:space="preserve"><value>إيقاف: تُختار اللغة من صفحة المظهر واللغة فقط.</value></data>
+  <data name="Admin.Settings.SubnavStrip" xml:space="preserve"><value>شريط الصفحات على الهاتف</value></data>
+  <data name="Admin.Settings.SubnavStripHelp" xml:space="preserve"><value>صف صفحات التبويب الحالي تحت الترويسة على الهاتف.</value></data>
+  <data name="Admin.Settings.TabbarSearchButton" xml:space="preserve"><value>زر البحث فوق شريط التبويبات في الهاتف</value></data>
+  <data name="Admin.Settings.TabbarSearchButtonHelp" xml:space="preserve"><value>زر البحث الدائري الذي يطفو فوق شريط التبويبات على الهاتف.</value></data>
+  <data name="Admin.Error.CodesBadgeFreshHoursRange" xml:space="preserve"><value>يجب أن يكون عدد ساعات اعتبار الرمز جديدًا عددًا صحيحًا من 1 إلى 168.</value></data>
   <data name="Page.Advisor" xml:space="preserve"><value>المستشار</value></data>
   <data name="Page.Pairings" xml:space="preserve"><value>مواجهات حرب الممالك</value></data>
   <data name="Page.ComparePlayers" xml:space="preserve"><value>مقارنة اللاعبين</value></data>
@@ -3730,6 +3890,7 @@
   <data name="Page.admin-settings.Words" xml:space="preserve"><value>إعدادات, اسم, مملكة, تكوين</value></data>
   <data name="Page.admin-controls.Words" xml:space="preserve"><value>تحكم, مفاتيح, صيانة, إيقاف, تشغيل</value></data>
   <data name="Page.admin-password.Words" xml:space="preserve"><value>كلمة المرور, تغيير, أمان</value></data>
+  <data name="Page.admin-quota.Words" xml:space="preserve"><value>الحصة, مخطط, ميزانية, طلبات, إنفاق, ماذا لو</value></data>
   <data name="Page.admin-allianceaccents.Words" xml:space="preserve"><value>ألوان التحالفات, لون, تحالف, وسم</value></data>
   <data name="Page.admin-style.Words" xml:space="preserve"><value>دليل التصميم, مكونات, تصميم, ألوان</value></data>
   <data name="Page.admin-traffic.Words" xml:space="preserve"><value>زيارات, زوار, طلبات, إحصاءات</value></data>
@@ -3750,4 +3911,150 @@
   <data name="Settings.Error.NotAllowed" xml:space="preserve"><value>اختر واحدًا من: {0}.</value></data>
   <data name="Settings.Error.UnknownKey" xml:space="preserve"><value>هذا الإعداد غير موجود.</value></data>
   <data name="Settings.Error.Retired" xml:space="preserve"><value>هذا الإعداد متقاعد ولا يمكن تغييره.</value></data>
+  <data name="Admin.Tab.Quota" xml:space="preserve"><value>مخطط الحصة</value></data>
+  <data name="Admin.Usage.Source.roster" xml:space="preserve"><value>مزامنة قوائم الأعضاء</value></data>
+  <data name="Admin.Quota.Title" xml:space="preserve"><value>مخطط الحصة</value></data>
+  <data name="Admin.Quota.Help" xml:space="preserve"><value>كم تكلّف كل ميزة تستدعي MightPulse في اليوم مقارنةً بما تسمح به المفاتيح. هذه الصفحة لا تستدعي MightPulse ولا تغيّر شيئًا في طريقة صرف الاستدعاءات.</value></data>
+  <data name="Admin.Quota.State.Loading" xml:space="preserve"><value>جارٍ قراءة حدود المفاتيح…</value></data>
+  <data name="Admin.Quota.State.FailedLast" xml:space="preserve"><value>تعذّرت قراءة حدود المفاتيح. تُعرض آخر سعة معروفة من {0}.</value></data>
+  <data name="Admin.Quota.State.Failed" xml:space="preserve"><value>تعذّرت قراءة حدود المفاتيح.</value></data>
+  <data name="Admin.Quota.State.NoKeys" xml:space="preserve"><value>لا يوجد مفتاح API نشط. تُعرض التقديرات لكن لا يمكن مقارنة شيء بالسعة.</value></data>
+  <data name="Admin.Quota.State.ApiOff" xml:space="preserve"><value>واجهة MightPulse API متوقفة. الاستدعاءات المخططة لا تُصرف.</value></data>
+  <data name="Admin.Quota.State.WhatIf" xml:space="preserve"><value>هذه محاكاة: الخطة أدناه تستخدم الميزات التي حددتها. لا يُحفظ شيء.</value></data>
+  <data name="Admin.Quota.State.Counted" xml:space="preserve"><value>محسوبة ضمن الزوار</value></data>
+  <data name="Admin.Quota.Capacity" xml:space="preserve"><value>سعة المفاتيح</value></data>
+  <data name="Admin.Quota.OpenUsage" xml:space="preserve"><value>استهلاك API وحدود الصرف</value></data>
+  <data name="Admin.Quota.Stat.Keys" xml:space="preserve"><value>المفاتيح</value></data>
+  <data name="Admin.Quota.Stat.Mighty" xml:space="preserve"><value>Mighty</value></data>
+  <data name="Admin.Quota.Stat.PerMinute" xml:space="preserve"><value>استدعاءات في الدقيقة</value></data>
+  <data name="Admin.Quota.Stat.PerDay" xml:space="preserve"><value>استدعاءات في اليوم</value></data>
+  <data name="Admin.Quota.Stat.BackgroundCapacity" xml:space="preserve"><value>المتاح للعمل الخلفي</value></data>
+  <data name="Admin.Quota.CheckedAt" xml:space="preserve"><value>قُرئت الحدود في {0}.</value></data>
+  <data name="Admin.Quota.ReserveNote" xml:space="preserve"><value>يُحتفظ بـ {0} استدعاء يوميًا للزوار (الاحتياطي على كل مفتاح).</value></data>
+  <data name="Admin.Quota.Budget" xml:space="preserve"><value>ميزانية اليوم</value></data>
+  <data name="Admin.Quota.Scenario.Normal" xml:space="preserve"><value>يوم عادي</value></data>
+  <data name="Admin.Quota.Scenario.KvkPrep" xml:space="preserve"><value>يوم تحضير KvK</value></data>
+  <data name="Admin.Quota.HeadroomMark" xml:space="preserve"><value>حد الهامش: {0}% من السعة</value></data>
+  <data name="Admin.Quota.Lane.Visitors" xml:space="preserve"><value>الزوار</value></data>
+  <data name="Admin.Quota.Lane.Background" xml:space="preserve"><value>الأعمال الخلفية</value></data>
+  <data name="Admin.Quota.Lane.Own" xml:space="preserve"><value>ميزانية خاصة (الزاحف)</value></data>
+  <data name="Admin.Quota.Lane.Other" xml:space="preserve"><value>ميزات أخرى</value></data>
+  <data name="Admin.Quota.BudgetHelp" xml:space="preserve"><value>يعرض كل شريط الاستدعاءات المخططة كنسبة من سعة اليوم؛ ويشير الخط إلى حد الهامش. يحسم الأسوأ من اليومين الحكم.</value></data>
+  <data name="Admin.Quota.Verdict.Fits" xml:space="preserve"><value>الخطة مناسبة: {0} من {1} استدعاء يوميًا ({2}%).</value></data>
+  <data name="Admin.Quota.Verdict.Tight" xml:space="preserve"><value>ضيّق: {0}% من السعة. يحتفظ الزوار بـ {1} استدعاء.</value></data>
+  <data name="Admin.Quota.Verdict.Over" xml:space="preserve"><value>تجاوز الميزانية بمقدار {0} استدعاء يوميًا. لا يزال بإمكانك تشغيلها؛ يُسجَّل ذلك.</value></data>
+  <data name="Admin.Quota.Verdict.OverOther" xml:space="preserve"><value>تجاوز الميزانية (انظر الأسباب أدناه). لا يزال بإمكانك تشغيلها؛ يُسجَّل ذلك.</value></data>
+  <data name="Admin.Quota.Verdict.Unknown" xml:space="preserve"><value>لا يمكن المقارنة: حدود المفاتيح غير معروفة.</value></data>
+  <data name="Admin.Quota.Finding.EstimateFailed" xml:space="preserve"><value>تعذّر حساب تقديرها وهي تُحتسب صفرًا.</value></data>
+  <data name="Admin.Quota.Finding.BackgroundCap" xml:space="preserve"><value>الاستدعاءات الخلفية محدودة بسقف العمل الخلفي وقدره {0} في اليوم.</value></data>
+  <data name="Admin.Quota.Finding.BackgroundLane" xml:space="preserve"><value>تستهلك الاستدعاءات الخلفية والزاحف ({0}) حصة كبيرة من المتاح لها في المفاتيح ({1}).</value></data>
+  <data name="Admin.Quota.Finding.NeedsMighty" xml:space="preserve"><value>تحتاج إلى مفتاح Mighty.</value></data>
+  <data name="Admin.Quota.Finding.MightyCapacity" xml:space="preserve"><value>تستهلك استدعاءات Mighty فقط ({0}) حصة كبيرة من المتاح في مفاتيح Mighty ({1}).</value></data>
+  <data name="Admin.Quota.Finding.Burst" xml:space="preserve"><value>تُطلق {0} استدعاء معًا؛ تسمح المفاتيح بـ {1} في الدقيقة.</value></data>
+  <data name="Admin.Quota.Plan" xml:space="preserve"><value>الخطة حسب الميزة</value></data>
+  <data name="Admin.Quota.Col.Feature" xml:space="preserve"><value>الميزة</value></data>
+  <data name="Admin.Quota.Col.Calls" xml:space="preserve"><value>الاستدعاءات</value></data>
+  <data name="Admin.Quota.Col.Runs" xml:space="preserve"><value>التشغيل</value></data>
+  <data name="Admin.Quota.Col.Estimate" xml:space="preserve"><value>التقدير في اليوم</value></data>
+  <data name="Admin.Quota.Col.Cost" xml:space="preserve"><value>التكلفة</value></data>
+  <data name="Admin.Quota.Col.Share" xml:space="preserve"><value>الحصة من السعة</value></data>
+  <data name="Admin.Quota.PlanHelp" xml:space="preserve"><value>تستخدم التقديرات الإعدادات الحالية وتكلفة كل نوع استدعاء، وعند توفر سجل كافٍ ما أظهرته الأيام السبعة الماضية (تقريبي). الأسطر المجانية لا تكلّف شيئًا.</value></data>
+  <data name="Admin.Quota.Switch.On" xml:space="preserve"><value>مفعّلة</value></data>
+  <data name="Admin.Quota.Switch.Off" xml:space="preserve"><value>متوقفة</value></data>
+  <data name="Admin.Quota.Switch.Changed" xml:space="preserve"><value>تغيّرت في هذه المحاكاة</value></data>
+  <data name="Admin.Quota.MightyOnly" xml:space="preserve"><value>Mighty فقط</value></data>
+  <data name="Admin.Quota.NoCalls" xml:space="preserve"><value>لا استدعاءات</value></data>
+  <data name="Admin.Quota.Clipped" xml:space="preserve"><value>(محدودة بالمتاح المتبقي)</value></data>
+  <data name="Admin.Quota.Cost.Free" xml:space="preserve"><value>مجاني</value></data>
+  <data name="Admin.Quota.Cost.FreeFollowUp" xml:space="preserve"><value>متابعة مجانية</value></data>
+  <data name="Admin.Quota.Cost.Charged" xml:space="preserve"><value>محتسب</value></data>
+  <data name="Admin.Quota.Cost.ChargedObserved" xml:space="preserve"><value>محتسب (×{0} للطلب، مرصود، تقريبي)</value></data>
+  <data name="Admin.Quota.Cost.ChargedAssumed" xml:space="preserve"><value>محتسب (×{0} للطلب، مفترض)</value></data>
+  <data name="Admin.Quota.Observed7d" xml:space="preserve"><value>المرصود في 7 أيام: {0}</value></data>
+  <data name="Admin.Quota.WhatIf" xml:space="preserve"><value>ماذا لو</value></data>
+  <data name="Admin.Quota.WhatIf.Help" xml:space="preserve"><value>حدّد الميزات التي تريد تشغيلها ثم أعد الحساب. تتحدث الأشرطة والحكم؛ ولا يُحفظ شيء.</value></data>
+  <data name="Admin.Quota.WhatIf.Recalculate" xml:space="preserve"><value>إعادة الحساب</value></data>
+  <data name="Admin.Quota.WhatIf.Reset" xml:space="preserve"><value>العودة إلى الخطة الفعلية</value></data>
+  <data name="Admin.Quota.History" xml:space="preserve"><value>آخر {0} يومًا: المخطط والمرصود</value></data>
+  <data name="Admin.Quota.History.None" xml:space="preserve"><value>لم تُسجَّل أي أيام بعد. تُسجَّل الخطة كل يوم بعد 00:10 بالتوقيت العالمي.</value></data>
+  <data name="Admin.Quota.History.Day" xml:space="preserve"><value>اليوم (UTC)</value></data>
+  <data name="Admin.Quota.History.Planned" xml:space="preserve"><value>المخطط</value></data>
+  <data name="Admin.Quota.History.Observed" xml:space="preserve"><value>الاستدعاءات المرصودة</value></data>
+  <data name="Admin.Quota.History.Charged" xml:space="preserve"><value>المرصود المحتسب</value></data>
+  <data name="Admin.Quota.Settings" xml:space="preserve"><value>إعدادات المخطط</value></data>
+  <data name="Admin.Quota.Settings.Help" xml:space="preserve"><value>تحدد هذه الإعدادات العتبات وطريقة قراءة التكاليف. ولا تغيّر طريقة صرف الاستدعاءات (هذا في صفحة استهلاك API). يمكن للمالك وحده حفظها.</value></data>
+  <data name="Admin.Quota.Freq.EveryMinutes" xml:space="preserve"><value>كل {0} دقيقة</value></data>
+  <data name="Admin.Quota.Freq.KvkScores" xml:space="preserve"><value>كل {0} دقيقة أثناء يوم المعركة، وكل {1} دقيقة في غير ذلك</value></data>
+  <data name="Admin.Quota.Freq.OnceADay" xml:space="preserve"><value>مرة في اليوم</value></data>
+  <data name="Admin.Quota.Freq.EveryHours" xml:space="preserve"><value>كل {0} ساعة</value></data>
+  <data name="Admin.Quota.Freq.OnView" xml:space="preserve"><value>عند فتح الزوار للصفحات (مرصود، بحد أقصى {0} يوميًا)</value></data>
+  <data name="Admin.Quota.Freq.CrawlerAuto" xml:space="preserve"><value>يستخدم ما يتركه احتياطي الزوار ({0} يوميًا كحد أقصى)</value></data>
+  <data name="Admin.Quota.Freq.CrawlerCap" xml:space="preserve"><value>حتى {0} يوميًا</value></data>
+  <data name="Admin.Quota.Freq.Visitors" xml:space="preserve"><value>عند تصفح الزوار (مرصود)</value></data>
+  <data name="Quota.Consumer.Visitors" xml:space="preserve"><value>تحميل الزوار للصفحات</value></data>
+  <data name="Quota.Consumer.HomeRefresh" xml:space="preserve"><value>تحديث المملكة الرئيسية</value></data>
+  <data name="Quota.Consumer.HomeKvkScores" xml:space="preserve"><value>نتائج KvK للمملكة الرئيسية</value></data>
+  <data name="Quota.Consumer.Snapshot" xml:space="preserve"><value>لقطة السجل اليومية</value></data>
+  <data name="Quota.Consumer.RosterSync" xml:space="preserve"><value>مزامنة قوائم أعضاء رموز الهدايا</value></data>
+  <data name="Quota.Consumer.RefreshOnView" xml:space="preserve"><value>التحديث عند العرض</value></data>
+  <data name="Quota.Consumer.Crawler" xml:space="preserve"><value>الزاحف</value></data>
+  <data name="Settings.Quota.WarnPercent.Label" xml:space="preserve"><value>ضيّق عند تجاوز (نسبة من السعة)</value></data>
+  <data name="Settings.Quota.WarnPercent.Help" xml:space="preserve"><value>تُوسم الخطة بأنها ضيقة عندما تتجاوز هذه النسبة من استدعاءات اليوم.</value></data>
+  <data name="Settings.Quota.HeadroomPercent.Label" xml:space="preserve"><value>تجاوز عند (نسبة من السعة)</value></data>
+  <data name="Settings.Quota.HeadroomPercent.Help" xml:space="preserve"><value>تُوسم الخطة بأنها متجاوزة عندما تتجاوز هذه النسبة. يظل تشغيل الميزة مسموحًا؛ ويُسجَّل ذلك.</value></data>
+  <data name="Settings.Quota.BurstSharePercent.Label" xml:space="preserve"><value>حد الدفعة (نسبة من سعة الدقيقة)</value></data>
+  <data name="Settings.Quota.BurstSharePercent.Help" xml:space="preserve"><value>تُوسم الميزة التي تُطلق استدعاءات معًا أكثر من هذه النسبة من سماح المفاتيح في الدقيقة بأنها ضيقة.</value></data>
+  <data name="Settings.Quota.VisitorFloor.Label" xml:space="preserve"><value>أقل عدد استدعاءات للزوار في الخطة</value></data>
+  <data name="Settings.Quota.VisitorFloor.Help" xml:space="preserve"><value>تحتسب الخطة هذا العدد من الاستدعاءات يوميًا للزوار على الأقل حتى قبل وجود سجل.</value></data>
+  <data name="Settings.Quota.UseObservedCost.Label" xml:space="preserve"><value>استخدام التكلفة المرصودة</value></data>
+  <data name="Settings.Quota.UseObservedCost.Help" xml:space="preserve"><value>استبدال التكلفة المفترضة لنوع الاستدعاء بما أظهرته الأيام الأخيرة عند توفر عدد كافٍ من الاستدعاءات.</value></data>
+  <data name="Settings.Quota.ObservedMinCalls.Label" xml:space="preserve"><value>عدد الاستدعاءات اللازم لاستخدام التكلفة المرصودة</value></data>
+  <data name="Settings.Quota.ObservedMinCalls.Help" xml:space="preserve"><value>إذا قلّت الاستدعاءات عن هذا العدد في 7 أيام تبقى التكلفة المفترضة.</value></data>
+  <data name="Settings.Quota.AssumeSiteHitPercent.Label" xml:space="preserve"><value>نسبة إصابة الموقع المجاني المفترضة</value></data>
+  <data name="Settings.Quota.AssumeSiteHitPercent.Help" xml:space="preserve"><value>نسبة الاستدعاءات التي يُفترض أن يجيب عنها الموقع مجانًا إلى حين القياس. 0 يعني بلا خصم.</value></data>
+  <data name="Settings.Quota.FactsCacheMinutes.Label" xml:space="preserve"><value>مدة تخزين مدخلات المخطط (دقائق)</value></data>
+  <data name="Settings.Quota.FactsCacheMinutes.Help" xml:space="preserve"><value>المدة التي تُعاد فيها استخدام الأعداد والاستدعاءات المرصودة قبل قراءتها من جديد.</value></data>
+  <data name="Settings.Quota.PlanKeepDays.Label" xml:space="preserve"><value>مدة حفظ سجل الخطة (أيام)</value></data>
+  <data name="Settings.Quota.PlanKeepDays.Help" xml:space="preserve"><value>تُحذف سجلات الخطة اليومية الأقدم من هذا.</value></data>
+  <data name="Settings.Quota.Cost.Help" xml:space="preserve"><value>كم استدعاءً من الحصة اليومية يُحتسب الطلب الواحد: PerCall (واحد)، PerId (واحد لكل معرّف في الدفعة)، PerMember (واحد لكل عضو في التحالف). تحل التكلفة المرصودة محل هذا عند توفر سجل كافٍ.</value></data>
+  <data name="Settings.Quota.Cost.player.Label" xml:space="preserve"><value>تكلفة قراءات اللاعبين</value></data>
+  <data name="Settings.Quota.Cost.players.Label" xml:space="preserve"><value>تكلفة قراءات دفعات اللاعبين</value></data>
+  <data name="Settings.Quota.Cost.alliance.Label" xml:space="preserve"><value>تكلفة قراءات التحالفات</value></data>
+  <data name="Settings.Quota.Cost.alliancefull.Label" xml:space="preserve"><value>تكلفة قراءات التحالف مع كل الأعضاء</value></data>
+  <data name="Settings.Quota.Cost.kingdom.Label" xml:space="preserve"><value>تكلفة قراءات المملكة</value></data>
+  <data name="Settings.Quota.Cost.kingdoms.Label" xml:space="preserve"><value>تكلفة صفحات قائمة الممالك</value></data>
+  <data name="Settings.Quota.Cost.ranks.Label" xml:space="preserve"><value>تكلفة قراءات التصنيفات</value></data>
+  <data name="Settings.Quota.Cost.events.Label" xml:space="preserve"><value>تكلفة قراءات الأحداث</value></data>
+  <data name="Settings.Quota.Cost.kvk.Label" xml:space="preserve"><value>تكلفة قراءات KvK</value></data>
+  <data name="Settings.Quota.Cost.kvkscores.Label" xml:space="preserve"><value>تكلفة قراءات نتائج KvK</value></data>
+  <data name="Settings.Quota.Cost.kvkmatchups.Label" xml:space="preserve"><value>تكلفة قراءات مواجهات KvK</value></data>
+  <data name="Settings.Quota.Cost.kvkranks.Label" xml:space="preserve"><value>تكلفة قراءات تصنيفات KvK</value></data>
+  <data name="Settings.Quota.Cost.eventscores.Label" xml:space="preserve"><value>تكلفة قراءات نتائج الأحداث</value></data>
+  <data name="Settings.Quota.Cost.outposts.Label" xml:space="preserve"><value>تكلفة قراءات المواقع المتقدمة</value></data>
+  <data name="GameData.Column.Building" xml:space="preserve"><value>المبنى</value></data>
+  <data name="GameData.Column.Level" xml:space="preserve"><value>المستوى</value></data>
+  <data name="GameData.Column.BuildTime" xml:space="preserve"><value>وقت البناء الأساسي</value></data>
+  <data name="GameData.Column.RequiredBuilding" xml:space="preserve"><value>المبنى المطلوب</value></data>
+  <data name="GameData.Column.Day" xml:space="preserve"><value>اليوم</value></data>
+  <data name="GameData.Column.Activity" xml:space="preserve"><value>النشاط</value></data>
+  <data name="GameData.Column.ThemeNameKey" xml:space="preserve"><value>نص اسم الموضوع</value></data>
+  <data name="GameData.Column.AdviceKey" xml:space="preserve"><value>نص النصيحة</value></data>
+  <data name="Kvk.Theme.Building" xml:space="preserve"><value>البناء</value></data>
+  <data name="Kvk.Theme.Research" xml:space="preserve"><value>البحث</value></data>
+  <data name="Kvk.Theme.HeroesAndPets" xml:space="preserve"><value>الأبطال والحيوانات الأليفة</value></data>
+  <data name="Kvk.Theme.Training" xml:space="preserve"><value>التدريب</value></data>
+  <data name="Kvk.Theme.Gear" xml:space="preserve"><value>العتاد</value></data>
+  <data name="Advisor.Goal.NoCostData" xml:space="preserve"><value>لا توجد بيانات تكلفة لهذا المستوى بعد، لذلك لا يمكن تقدير وقت خطة الترقية. يمكن للمالك إضافتها من بيانات اللعبة.</value></data>
+  <data name="Advisor.Plan.NoCostData" xml:space="preserve"><value>لا توجد بيانات تكلفة لمركز المدينة 26، لذلك لا يظهر النقص في الموارد.</value></data>
+  <data name="Settings.GameData.StaleAfterDays" xml:space="preserve"><value>التحذير عندما يكون آخر فحص لجدول اللعبة أقدم من هذه المدة</value></data>
+  <data name="Settings.GameData.StaleAfterDays.Help" xml:space="preserve"><value>الجدول الذي يكون تاريخ "آخر فحص" فيه أقدم من هذا العدد من الأيام يظهر بجانب مصدره تحذير.</value></data>
+  <data name="Settings.GameData.HistoryKeepDays" xml:space="preserve"><value>مدة حفظ سجل تغييرات جداول اللعبة</value></data>
+  <data name="Settings.GameData.HistoryKeepDays.Help" xml:space="preserve"><value>تُحذف الأسطر الأقدم من سجل تغييرات صفوف جداول اللعبة عند تشغيل الموقع.</value></data>
+  <data name="Settings.GameData.KvkPrepDays" xml:space="preserve"><value>عدد أيام نافذة التحضير لحرب المملكات</value></data>
+  <data name="Settings.GameData.KvkPrepDays.Help" xml:space="preserve"><value>عدد الأيام التي يعدّها المستشار تحضيراً لحرب المملكات. اليوم الذي لا صف له في جدول أيام التحضير لا تظهر له نصيحة.</value></data>
+  <data name="Page.my-alliance.Words" xml:space="preserve"><value>تحالفي، التحالف، نقابة، أعضاء</value></data>
+  <data name="Page.scout-search.Words" xml:space="preserve"><value>بحث، ابحث، استطلاع، لاعب، لاعبين، تحالف، حاكم</value></data>
+  <data name="Page.compare.Words" xml:space="preserve"><value>مقارنة، قارن، مقابل، لاعبين، تحالفات</value></data>
+  <data name="Page.appearance.Words" xml:space="preserve"><value>المظهر، اللغة، مظهر، لغة، داكن، فاتح، ليلي، عربي، انجليزي، الجهاز، انسَ</value></data>
+  <data name="Shell.LanguageButton" xml:space="preserve"><value>اللغة: {0} ({1})</value></data>
 </root>

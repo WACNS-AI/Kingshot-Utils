@@ -145,6 +145,15 @@ public sealed partial class GiftCodeStore(IMySqlDb db, TimeProvider time, IDomai
         return (total, rows.Select(r => r.ToCode()).ToList());
     }
 
+    /// <summary>How many codes on the public list were published within the last <paramref name="hours"/> hours (the Codes tab badge).</summary>
+    public async Task<int> FreshCountAsync(int hours, CancellationToken ct = default) =>
+        (int)
+            await db.QuerySingleOrDefaultAsync<long>(
+                "SELECT COUNT(*) FROM gift_codes WHERE status = 'active' AND (expires_utc IS NULL OR expires_utc > @now) AND published_utc >= @since",
+                new { now = Now, since = Now.AddHours(-Math.Clamp(hours, 1, 24 * 400)) },
+                ct: ct
+            );
+
     /// <summary>When the newest publish time among the public list's codes was; null when no listed code has one. One small query (the mood line asks on every refresh).</summary>
     public async Task<DateTime?> LastPublishedUtcAsync(CancellationToken ct = default) =>
         Utc(

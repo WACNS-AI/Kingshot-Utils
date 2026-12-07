@@ -39,6 +39,30 @@ public static class RosterPaging
 
     public static bool DefaultDescending(RosterSort sort) => sort is RosterSort.Power or RosterSort.Kills or RosterSort.TownCenter;
 
+    /// <summary>The query-string spelling of a sort column (the inverse of <see cref="ParseSort"/>).</summary>
+    public static string SortKey(RosterSort sort) =>
+        sort switch
+        {
+            RosterSort.Kills => "kills",
+            RosterSort.TownCenter => "tc",
+            RosterSort.Rank => "rank",
+            RosterSort.Name => "name",
+            _ => "power",
+        };
+
+    /// <summary>
+    /// The request that shows a whole roster on one page when it has at most <paramref name="showAllMax"/> members (an alliance
+    /// holds 100 at most in the game); above that the normal page request applies and the pager returns.
+    /// </summary>
+    public static PageRequest RequestFor(int rosterCount, int showAllMax, int? page, int pageSize) =>
+        rosterCount > 0 && rosterCount <= showAllMax ? new PageRequest(1, rosterCount) : PageRequest.From(page, pageSize);
+
+    /// <summary>
+    /// The query that reproduces the current order on a link (share, copy): empty when the order is the default (power, high to low).
+    /// </summary>
+    public static string SortQuery(RosterSort sort, bool descending) =>
+        sort == RosterSort.Power && descending ? "" : "?sort=" + SortKey(sort) + "&dir=" + (descending ? "desc" : "asc");
+
     public static Paged<AllianceMemberVm> Page(
         IReadOnlyList<AllianceMemberVm> roster,
         RosterSort sort,

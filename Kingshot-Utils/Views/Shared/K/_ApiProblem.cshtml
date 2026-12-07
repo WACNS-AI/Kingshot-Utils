@@ -2,6 +2,8 @@
 @using Kingshot_Utils.MightPulse
 @model MightPulseStatus
 @inject Kingshot_Utils.Localization.SafeSiteSettings SiteSettings
+@inject Kingshot_Utils.MightPulse.Keys.ApiKeyPool KeyPool
+@inject TimeProvider Clock
 @*
     The v2 explanation for a MightPulse call that produced no usable data (K/ version of _ApiProblem; same model, same data-problem
     and polling hooks). Uses the K/_Notice look (k-notice classes) but carries the script attributes a plain notice cannot.
@@ -31,11 +33,33 @@
         Context.Items[FetchingViewData.ReloadSecondsItem] = polling.LivePollSeconds;
     }
 
+    // The next step when there is no saved copy to show: when the limit lifts (the soonest reset any key reported), and what works without live data.
+    DateTimeOffset? retryAt = null;
+    if (Model == MightPulseStatus.QuotaExhausted)
+    {
+        var now = Clock.GetUtcNow();
+        // Per key: the later of its Retry-After block and its quota reset (both must pass); then the earliest across keys.
+        retryAt = Kingshot_Utils.MightPulse.RetryTime.Earliest(
+            KeyPool.UsageLeases().Select(l => Kingshot_Utils.MightPulse.RetryTime.ForKey(l.Governor.BlockedUntil, l.Governor.Latest, now)));
+    }
+    var showSteps = Model is MightPulseStatus.QuotaExhausted or MightPulseStatus.Unavailable && !pending;
+
     <div class="k-notice k-notice--@kTone notice--@tone" role="@(pending ? "status" : "alert")" data-problem="@Model"
          data-stalled-text="@(pending ? L["Problem.PendingStalled"].Value : null)"
          @Html.Raw(pollingAttributes)>
         <span class="k-notice__dot" aria-hidden="true"></span>
-        <p class="k-notice__text notice-text">@(polling is null ? L[$"Problem.{Model}"] : L["Problem.Fetching"])</p>
+        <p class="k-notice__text notice-text">@(polling is null ? L[$"Problem.{Model}"] : L["Problem.Fetching"])
+            @if (showSteps)
+            {
+                <span class="k-notice__next" data-next-step>
+                    @if (retryAt is { } when)
+                    {
+                        <span data-try-after>@string.Format(L["Problem.TryAfter"].Value, when.UtcDateTime.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture))</span>
+                    }
+                    @L["Problem.WorksWithout"] <a href="/kvk/matchups">@L["Problem.LinkPairings"]</a>, <a href="/search">@L["Problem.LinkSearch"]</a>
+                </span>
+            }
+        </p>
         @if (pending)
         {
             <k-button kind="glass" size="sm" class="k-notice__action" data-reload hidden>@L["Problem.Reload"]</k-button>

@@ -169,6 +169,11 @@ public sealed class AdminController(
         )
             errors.Add("AdminListPageSizeRange");
         if (
+            form.RosterShowAllMax is { } rosterShowAll
+            && !InRange(rosterShowAll, SiteSettings.MinRosterShowAllMax, SiteSettings.MaxRosterShowAllMax)
+        )
+            errors.Add("RosterShowAllMaxRange");
+        if (
             form.SummaryCacheSeconds is { } cacheSeconds
             && !InRange(cacheSeconds, SiteSettings.MinSummaryCacheSeconds, SiteSettings.MaxSummaryCacheSeconds)
         )
@@ -223,6 +228,10 @@ public sealed class AdminController(
             && !InRange(suggestionPermitsPerMinute, SiteSettings.MinSuggestionPermitsPerMinute, SiteSettings.MaxSuggestionPermitsPerMinute)
         )
             errors.Add("SuggestionPermitsPerMinuteRange");
+        if (form.PwaNetworkTimeoutMs is { } pwaTimeout && !InRange(pwaTimeout, SiteSettings.MinPwaNetworkTimeoutMs, SiteSettings.MaxPwaNetworkTimeoutMs))
+            errors.Add("PwaNetworkTimeoutMsRange");
+        if (form.PwaMaxStaticEntries is { } pwaEntries && !InRange(pwaEntries, SiteSettings.MinPwaMaxStaticEntries, SiteSettings.MaxPwaMaxStaticEntries))
+            errors.Add("PwaMaxStaticEntriesRange");
         if (
             form.VisitorLanePerVisitor is { } visitorLanePerVisitor
             && !InRange(visitorLanePerVisitor, SiteSettings.MinVisitorLanePerVisitor, SiteSettings.MaxVisitorLanePerVisitor)
@@ -288,6 +297,23 @@ public sealed class AdminController(
             errors.Add("HistoryCountsCacheSecondsRange");
         if (form.ListFoldRows is { } foldRows && !InRange(foldRows, SiteSettings.MinListFoldRows, SiteSettings.MaxListFoldRows))
             errors.Add("ListFoldRowsRange");
+        if (form.RecallDays is { } recallDays && !InRange(recallDays, SiteSettings.MinRecallDays, SiteSettings.MaxRecallDays))
+            errors.Add("RecallDaysRange");
+        if (
+            form.KvkEntryLiveRows is { } liveRows
+            && !InRange(liveRows, SiteSettings.MinKvkEntryLiveRows, SiteSettings.MaxKvkEntryLiveRows)
+        )
+            errors.Add("KvkEntryLiveRowsRange");
+        if (
+            form.WelcomeCodesShown is { } welcomeCodes
+            && !InRange(welcomeCodes, SiteSettings.MinWelcomeCodesShown, SiteSettings.MaxWelcomeCodesShown)
+        )
+            errors.Add("WelcomeCodesShownRange");
+        if (
+            form.CodesBadgeFreshHours is { } badgeHours
+            && !InRange(badgeHours, SiteSettings.MinCodesBadgeFreshHours, SiteSettings.MaxCodesBadgeFreshHours)
+        )
+            errors.Add("CodesBadgeFreshHoursRange");
         if (form.GiftMoodHours is { } giftMoodHours && !InRange(giftMoodHours, SiteSettings.MinGiftMoodHours, SiteSettings.MaxGiftMoodHours))
             errors.Add("GiftMoodHoursRange");
         if (form.MoodCacheSeconds is { } moodCacheSeconds && !InRange(moodCacheSeconds, SiteSettings.MinMoodCacheSeconds, SiteSettings.MaxMoodCacheSeconds))
@@ -409,6 +435,7 @@ public sealed class AdminController(
                 ShareCardMaxAgeHours = form.ShareCardMaxAgeHours ?? current.ShareCardMaxAgeHours,
                 ShareCardRenderSlots = form.ShareCardRenderSlots ?? current.ShareCardRenderSlots,
                 AdminListPageSize = form.AdminListPageSize ?? current.AdminListPageSize,
+                RosterShowAllMax = form.RosterShowAllMax ?? current.RosterShowAllMax,
                 AdminMenuFind = form.AdminMenuFind ?? current.AdminMenuFind,
                 SummaryCacheSeconds = form.SummaryCacheSeconds ?? current.SummaryCacheSeconds,
                 SummaryTimeoutSeconds = form.SummaryTimeoutSeconds ?? current.SummaryTimeoutSeconds,
@@ -421,6 +448,9 @@ public sealed class AdminController(
                 LivePollMaxTries = form.LivePollMaxTries ?? current.LivePollMaxTries,
                 StatusPollPermitsPerMinute = form.StatusPollPermitsPerMinute ?? current.StatusPollPermitsPerMinute,
                 SuggestionPermitsPerMinute = form.SuggestionPermitsPerMinute ?? current.SuggestionPermitsPerMinute,
+                PwaEnabled = form.PwaPosted ? form.PwaEnabled : current.PwaEnabled,
+                PwaNetworkTimeoutMs = form.PwaNetworkTimeoutMs ?? current.PwaNetworkTimeoutMs,
+                PwaMaxStaticEntries = form.PwaMaxStaticEntries ?? current.PwaMaxStaticEntries,
                 VisitorLanePerVisitor = form.VisitorLanePerVisitor ?? current.VisitorLanePerVisitor,
                 TrafficMaxWindowDays = form.TrafficMaxWindowDays ?? current.TrafficMaxWindowDays,
                 RequestDeadlinePublicSeconds = form.RequestDeadlinePublicSeconds ?? current.RequestDeadlinePublicSeconds,
@@ -435,6 +465,15 @@ public sealed class AdminController(
                 ClaimResultShownMinutes = form.ClaimResultShownMinutes ?? current.ClaimResultShownMinutes,
                 HistoryCountsCacheSeconds = form.HistoryCountsCacheSeconds ?? current.HistoryCountsCacheSeconds,
                 ListFoldRows = form.ListFoldRows ?? current.ListFoldRows,
+                RecallEnabled = form.RecallEnabled ?? current.RecallEnabled,
+                RecallDays = form.RecallDays ?? current.RecallDays,
+                KvkEntryLiveRows = form.KvkEntryLiveRows ?? current.KvkEntryLiveRows,
+                WelcomeCodesShown = form.WelcomeCodesShown ?? current.WelcomeCodesShown,
+                CodesTabBadge = form.CodesTabBadge ?? current.CodesTabBadge,
+                CodesBadgeFreshHours = form.CodesBadgeFreshHours ?? current.CodesBadgeFreshHours,
+                LanguageButton = form.LanguageButton ?? current.LanguageButton,
+                SubnavStrip = form.SubnavStrip ?? current.SubnavStrip,
+                TabbarSearchButton = form.TabbarSearchButton ?? current.TabbarSearchButton,
             },
             ct
         );

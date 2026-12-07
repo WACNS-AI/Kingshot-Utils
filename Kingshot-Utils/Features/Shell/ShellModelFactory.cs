@@ -25,7 +25,20 @@ public static class ShellModelFactory
     /// <summary>The mood when none is worked out (the shell's default).</summary>
     public const string CalmMood = "calm";
 
-    private static readonly string[] GatedSections = ["players", "alliances", "gift-codes", "sign-ups", "bear-hunt", "watchlist"];
+    /// <summary>The item keys a feature gate can hide: all of them hide when the access rules cannot be read.</summary>
+    private static readonly string[] GatedItems =
+    [
+        "home.schedule",
+        "codes.list",
+        "alliance.mine",
+        "alliance.activity",
+        "alliance.signups",
+        "alliance.bear",
+        "scout.search",
+        "scout.compare",
+        "scout.targets",
+        "kvk.pairings",
+    ];
 
     public static async Task<ShellModel> BuildAsync(HttpContext ctx, CancellationToken ct)
     {
@@ -44,22 +57,45 @@ public static class ShellModelFactory
 
         var hidden = await HiddenSectionsAsync(services, log, ct);
 
-        // The five destinations; the owner's admin page sits in "More".
-        var tabs = SiteNavigation.Build(hidden, visitor.IsOwner);
-        // Pages outside the menu (sign-in, errors) mark no tab; the empty section is the home page and marks Home.
-        var sectionInMenu = SiteNavigation.IsKnownSection(section);
-        var activeTab = sectionInMenu ? SiteNavigation.TabFor(section) : null;
+        // The five destinations (Today, Codes, Alliance, Scout, KvK); account, appearance and admin are the Me menu.
+        var tabs = SiteNavigation.Build(hidden, visitor.IsOwner, visitor.UserId is not null);
 
         // The player's own home kingdom (or the site's); no home means no chip. A failed lookup only costs the chip.
         HomeChoice? home = null;
+        Entry.EntryAlliance? myAlliance = null;
         try
         {
-            home = await services.GetRequiredService<HomeKingdomResolver>().ResolveAsync(ct);
+            var entry = services.GetRequiredService<Entry.IEntryContext>();
+            myAlliance = await entry.AllianceAsync(ct);
+            if (await entry.KingdomAsync(ct) is { } kingdom)
+            {
+                var alliance = myAlliance;
+                home = new HomeChoice(
+                    kingdom.Kid,
+                    alliance is not null && alliance.Kid == kingdom.Kid ? alliance.Tag : null,
+                    kingdom.Source == Entry.EntrySource.Personal,
+                    kingdom.Source == Entry.EntrySource.Remembered
+                );
+            }
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             log.LogWarning(ex, "Home kingdom unavailable; rendering without the kingdom chip");
         }
+
+        // Which tab and page this request marks. An alliance page marks Alliance only when it is the visitor's own (the resolved alliance).
+        var active = SiteNavigation.Resolve(
+            request.Path.Value,
+            (kid, tag) => SiteNavigation.IsMyAlliance(myAlliance, kid, Uri.UnescapeDataString(tag)),
+            pickingAlliance: string.Equals(request.Query["pick"], "mine", StringComparison.OrdinalIgnoreCase)
+        );
+        var activeTab = active is { } found && tabs.Any(t => t.Id == found.TabId) ? found.TabId : null;
+        var activeItem = activeTab is null ? null : active!.ItemKey;
+
+        // The count on the Codes tab (a failed read only costs the badge).
+        var codesBadge = 0;
+        if (site.CodesTabBadge && tabs.Any(t => t.Id == SiteNavigation.CodesTab))
+            codesBadge = await services.GetRequiredService<GiftCodes.CodesBadge>().CountAsync(site.CodesBadgeFreshHours, ct);
 
         // Offer sign-in only while there is a provider to sign in with, and not on the sign-in pages themselves.
         var showSignIn =
@@ -95,11 +131,11 @@ public static class ShellModelFactory
             CanonicalOf(ctx),
             tabs,
             activeTab,
+            activeItem,
             theme,
             mood,
             allianceHue,
             section,
-            sectionInMenu,
             returnUrl,
             PageUrlOf(request),
             site.Banner,
@@ -110,14 +146,18 @@ public static class ShellModelFactory
             visitor.IsOwner,
             visitor.DisplayName,
             visitor.AvatarUrl,
-            DateTime.UtcNow
+            DateTime.UtcNow,
+            new ShellOptions(site.LanguageButton, site.SubnavStrip, site.TabbarSearchButton, site.CodesTabBadge),
+            SiteNavigation.MeMenu(visitor.UserId is not null, visitor.IsOwner),
+            codesBadge
         );
     }
 
     /// <summary>
-    /// The sections whose feature gate is Hidden. A lookup the owner switched off is not worth a nav slot (a hidden gate means nobody
-    /// gets in, not even with a sign-in or plan). If the access rules cannot be read, every gated section is hidden and the page still
-    /// renders. Shared with search, so the spotlight hides what the menu hides.
+    /// The menu item keys whose feature gate is Hidden. A lookup the owner switched off is not worth a menu slot (a hidden gate means nobody
+    /// gets in, not even with a sign-in or plan). An item that stands for two features (Search: player and alliance lookup; Compare) hides only
+    /// when both are hidden. If the access rules cannot be read, every gated item is hidden and the page still renders. Shared with search, so
+    /// the spotlight hides what the menu hides. (S1-3 swaps <c>GateAsync</c> for <c>CanOpenAsync</c> here.)
     /// </summary>
     public static async Task<HashSet<string>> HiddenSectionsAsync(IServiceProvider services, ILogger log, CancellationToken ct)
     {
@@ -125,23 +165,37 @@ public static class ShellModelFactory
         var access = services.GetRequiredService<IAccessService>();
         try
         {
-            if (await access.GateAsync("player.lookup", ct) is FeatureGate.Hidden)
-                hidden.Add("players");
-            if (await access.GateAsync("alliance.lookup", ct) is FeatureGate.Hidden)
-                hidden.Add("alliances");
-            if (await access.GateAsync(GiftCodeFeatures.List, ct) is FeatureGate.Hidden)
-                hidden.Add("gift-codes");
-            if (await access.GateAsync(EventFeatures.Signups, ct) is FeatureGate.Hidden)
-                hidden.Add("sign-ups");
-            if (await access.GateAsync(BearHuntFeatures.View, ct) is FeatureGate.Hidden)
-                hidden.Add("bear-hunt");
-            if (await access.GateAsync(HistoryFeatures.Watchlist, ct) is FeatureGate.Hidden)
-                hidden.Add("watchlist");
+            async Task<bool> Off(string feature) => await access.GateAsync(feature, ct) is FeatureGate.Hidden;
+
+            var playerOff = await Off("player.lookup");
+            var allianceOff = await Off("alliance.lookup");
+            if (await Off(EventFeatures.Calendar))
+                hidden.Add("home.schedule");
+            if (await Off(GiftCodeFeatures.List))
+                hidden.Add("codes.list");
+            if (allianceOff)
+                hidden.Add("alliance.mine");
+            if (await Off(HistoryFeatures.Quiet))
+                hidden.Add("alliance.activity");
+            if (await Off(EventFeatures.Signups))
+                hidden.Add("alliance.signups");
+            if (await Off(BearHuntFeatures.View))
+                hidden.Add("alliance.bear");
+            if (playerOff && allianceOff)
+                hidden.Add("scout.search");
+            var playerCompareOff = playerOff || await Off("player.compare");
+            var allianceCompareOff = allianceOff || await Off("alliance.compare");
+            if (playerCompareOff && allianceCompareOff)
+                hidden.Add("scout.compare");
+            if (await Off(HistoryFeatures.Watchlist))
+                hidden.Add("scout.targets");
+            if (await Off("kvk.matchups"))
+                hidden.Add("kvk.pairings");
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             log.LogWarning(ex, "Feature access unavailable; hiding the gated links");
-            hidden.UnionWith(GatedSections);
+            hidden.UnionWith(GatedItems);
         }
 
         return hidden;

@@ -302,6 +302,8 @@ public sealed class GiftCodeRosterSync(
 
             return false;
         }
+        // The scheduled run is background work: its calls count toward the background budget and show up under their own source.
+        using var source = ApiCallSource.Use(ApiCallSource.RosterSync);
         await SyncNowAsync(s, CallPriority.Background, ct).ConfigureAwait(false);
         return true;
     }

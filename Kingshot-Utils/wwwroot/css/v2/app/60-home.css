@@ -22,8 +22,7 @@
   }
 
   .k-home-main,
-  .k-home-side,
-  .k-home-search {
+  .k-home-side {
     display: grid;
     gap: var(--k-space-5);
     align-content: start;
@@ -32,11 +31,6 @@
   @media (min-width: 64rem) {
     .k-home-cols {
       grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    }
-
-    .k-home-search {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      align-items: start;
     }
   }
 
@@ -68,12 +62,6 @@
   .k-home-form {
     display: grid;
     gap: var(--k-space-3);
-  }
-
-  .k-home-pair {
-    display: grid;
-    gap: var(--k-space-3);
-    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
   }
 
   .k-home-form > .k-btn {
@@ -549,31 +537,13 @@
     outline-offset: 2px;
   }
 
-  .k-home-tile[data-tone="gold"] {
-    --_tone: var(--k-warn);
-  }
-
-  .k-home-tile[data-tone="ember"],
-  .k-home-tile[data-tone="crimson"] {
-    --_tone: var(--k-loss);
-  }
-
-  .k-home-tile[data-tone="sage"],
-  .k-home-tile[data-tone="teal"] {
-    --_tone: var(--k-win);
-  }
-
-  .k-home-tile[data-tone="violet"] {
-    --_tone: var(--k-series-1);
-  }
-
   .k-home-tile-icon {
     display: grid;
     place-items: center;
     inline-size: 2.25rem;
     block-size: 2.25rem;
     border-radius: var(--k-radius-sm);
-    background: color-mix(in srgb, var(--_tone) 22%, var(--k-surface));
+    background: linear-gradient(135deg, color-mix(in srgb, var(--k-accent) 16%, var(--k-surface)), color-mix(in srgb, var(--k-accent-2) 16%, var(--k-surface)));
   }
 
   /* --- Kingdom and alliance fold --- */
@@ -698,5 +668,64 @@
     max-inline-size: 22rem;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  /* --- Welcome (the first screen when no kingdom is known): hero with the kingdom field, then codes and the reset side by side --- */
+  .k-welcome-hero {
+    max-inline-size: 100%;
+  }
+
+  .k-welcome-hero .k-home-hero-title {
+    font-size: clamp(var(--k-text-3xl), 9vw, var(--k-text-4xl));
+  }
+
+  .k-welcome-go {
+    display: grid;
+    gap: var(--k-space-3);
+    align-items: end;
+    max-inline-size: 32rem;
+  }
+
+  .k-welcome-go > .k-btn {
+    justify-self: start;
+  }
+
+  .k-welcome-row {
+    display: grid;
+    gap: var(--k-space-5);
+    align-items: start;
+  }
+
+  .k-welcome-row > * {
+    min-inline-size: 0;
+  }
+
+  .k-welcome-code-list {
+    display: grid;
+    gap: var(--k-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-welcome-code-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-2);
+  }
+
+  @media (min-width: 48rem) {
+    .k-welcome-go {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .k-welcome-go > .k-btn {
+      justify-self: stretch;
+    }
+
+    .k-welcome-row:has(> :nth-child(2)) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 }

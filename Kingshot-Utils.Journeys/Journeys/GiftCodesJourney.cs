@@ -16,7 +16,7 @@ public sealed class GiftCodesJourney(JourneySite site, Browser browser)
         {
             var page = journey.Page;
             await journey.GotoAsync("/");
-            await journey.OpenTabAsync("more", "gift-codes");
+            await journey.OpenTabAsync("codes", "codes.list");
 
             await Expect(page).ToHaveURLAsync(new Regex("/gift-codes$"));
             await Expect(page.GetByRole(AriaRole.Heading, new() { Name = journey.Pick("Gift codes", "رموز الهدايا"), Exact = true }))

@@ -90,7 +90,14 @@ public sealed class KvkService(IMightPulseClient client, KvkMatchupIndex? index 
             scoresOk ? scores.AgeSeconds ?? matchup.AgeSeconds : matchup.AgeSeconds,
             scores.Status == MightPulseStatus.Pending ? scores.RetryAfter : matchup.RetryAfter,
             scoresOk ? scores.ResourceKey : matchup.ResourceKey,
-            scoresOk ? scores.DataTime : matchup.DataTime
+            scoresOk ? scores.DataTime : matchup.DataTime,
+            // The oldest saved copy among what the page shows decides the saved line.
+            SavedCopyPolicy.OldestCode(
+                (matchup.ErrorCode, matchup.AgeSeconds),
+                (scoresOk ? scores.ErrorCode : null, scores.AgeSeconds),
+                (home.Status == MightPulseStatus.Ok ? home.ErrorCode : null, home.AgeSeconds),
+                (opp.Status == MightPulseStatus.Ok ? opp.ErrorCode : null, opp.AgeSeconds)
+            )
         );
     }
 
@@ -110,6 +117,25 @@ public sealed class KvkService(IMightPulseClient client, KvkMatchupIndex? index 
         await matchupIndex.SyncAsync(result.Value, result.DataTime ?? DateTimeOffset.UtcNow, ct);
         var rows = await matchupIndex.PageAsync(request, filterKid, ct);
         return new KvkMatchupsPageResult(season, rows);
+    }
+
+    /// <summary>
+    /// The "Live now" list on the KvK entry page: stored pairings only, so the page spends no API call. Empty when there are none
+    /// or the table cannot be read (logged as a warning).
+    /// </summary>
+    public async Task<IReadOnlyList<KvkMatchupRowVm>> LiveNowAsync(int limit, CancellationToken ct)
+    {
+        if (limit <= 0)
+            return [];
+        try
+        {
+            return await RequireIndex().LiveAsync(limit, ct);
+        }
+        catch (DbException ex)
+        {
+            log?.LogWarning(ex, "KvK live pairings could not be read from the matchup table");
+            return [];
+        }
     }
 
     /// <summary>

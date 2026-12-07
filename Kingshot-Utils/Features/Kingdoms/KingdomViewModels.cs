@@ -110,7 +110,9 @@ public sealed record KingdomsIndexVm(
 );
 
 /// <summary>The viewer's home kingdom, shown as a chip on the kingdoms list.</summary>
-public sealed record KingdomHome(int Kid);
+/// <param name="Remembered">True when the kingdom is the one this device viewed last (so the card says so and offers Forget).</param>
+/// <param name="Tag">The remembered alliance tag of that kingdom, when there is one.</param>
+public sealed record KingdomHome(int Kid, bool Remembered = false, string? Tag = null);
 
 /// <param name="OpenHistory">True when the URL asks for the history (<c>?open=history</c>); the history query runs only then.</param>
 public sealed record KingdomDetailsPageVm(
@@ -118,7 +120,11 @@ public sealed record KingdomDetailsPageVm(
     PageResult<KingdomDetailsVm> Page,
     bool FullImageAllowed = false,
     bool OpenHistory = false
-);
+) : Kingshot_Utils.Features.Entry.IRememberVisit
+{
+    public int? RememberKid => Page.Model is null ? null : Kid;
+    public (int Kid, string Tag)? RememberAlliance => null;
+}
 
 /// <param name="RemovedIds">Governor IDs on the removal list: their board rows keep the rank but show no name or link.</param>
 /// <param name="Rows">The one page of rows shown, sliced from <c>Page.Model.Rows</c>; null when there is no board.</param>

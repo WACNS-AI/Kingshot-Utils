@@ -66,7 +66,7 @@
     @if (Model.Entries.Total == 0)
     {
         <div data-entries-empty>
-            <partial name="K/_Empty" model='new KEmptyVm(L["BearHunt.NoResults"].Value, null, null, null)' />
+            <partial name="K/_Empty" model='new KEmptyVm(L["BearHunt.NoResults"].Value, null, "/bear-hunt", L["BearHunt.BackToReport"].Value)' />
         </div>
     }
     else

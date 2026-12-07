@@ -11,7 +11,7 @@
 
     @if (Model.Sent)
     {
-        <div data-removal-sent><partial name="K/_Notice" model='new KNoticeVm("success", L["RemovePlayer.Sent"].Value, null)' /></div>
+        <div data-removal-sent><partial name="K/_Notice" model='new KNoticeVm("success", (Model.Done ? L["RemovePlayer.Done"] : L["RemovePlayer.Sent"]).Value, null)' /></div>
     }
     else
     {

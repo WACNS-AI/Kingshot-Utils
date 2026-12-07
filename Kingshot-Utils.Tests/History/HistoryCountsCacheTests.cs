@@ -51,10 +51,12 @@ public sealed class HistoryCountsCacheTests : IDisposable
         await store.CountsAsync(default); // warms the settings read
         clock.Advance(TimeSpan.FromSeconds(301)); // the cached count has expired, so the next caller starts the shared count
 
-        using var first = new CancellationTokenSource();
-        var cancelled = store.CountsAsync(first.Token);
-        var other = store.CountsAsync(default); // joins the count the first caller started
-        await first.CancelAsync();
+        // No race on how fast the database answers: one caller starts the shared count, and a caller whose token is already
+        // cancelled stops waiting at once. The count runs on no caller's token, so the first still gets its answer.
+        var other = store.CountsAsync(default);
+        using var gone = new CancellationTokenSource();
+        await gone.CancelAsync();
+        var cancelled = store.CountsAsync(gone.Token);
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => cancelled);
         Assert.Equal(1, (await other).Players);

@@ -27,15 +27,16 @@ public class EventsTabTests
     private static int Count(string html, string needle) => Regex.Matches(html, Regex.Escape(needle)).Count;
 
     [Fact]
-    public async Task Every_events_page_marks_the_events_tab()
+    public async Task Every_events_page_marks_its_tab()
     {
         using var env = new EventsEnv();
         await env.Home();
 
-        foreach (var path in new[] { "/events", "/sign-ups", "/bear-hunt" })
+        // The schedule is Today's; sign-ups and the Bear Hunt are the Alliance tab's.
+        foreach (var (path, tab) in new[] { ("/events", "home"), ("/sign-ups", "alliance"), ("/bear-hunt", "alliance") })
         {
             var html = await GetAsync(env, path);
-            Assert.Matches("data-tab=\"events\"[^>]*aria-current=\"page\"|aria-current=\"page\"[^>]*data-tab=\"events\"", html);
+            Assert.Matches($"data-tab=\"{tab}\"[^>]*aria-current=\"page\"|aria-current=\"page\"[^>]*data-tab=\"{tab}\"", html);
         }
     }
 

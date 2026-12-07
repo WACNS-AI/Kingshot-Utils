@@ -12,11 +12,6 @@
 
     string Count(long? n) => n is { } v ? Html.CompactPlain(v) : na;
     string RankText(int? r) => r is > 0 ? "#" + r.Value.ToString(inv) : na;
-
-    Func<object?, IHtmlContent> homeChip =
-        @<a class="k-chip" href="/kingdoms/@Model.Home!.Kid.ToString(inv)">
-            @L["Scout.Kingdom.YourKingdom"] <span class="k-num" dir="ltr">@Model.Home!.Kid.ToString(inv)</span>
-        </a>;
 }
 @section Head {
     @if (data.Status == MightPulseStatus.Pending)
@@ -25,7 +20,20 @@
     }
 }
 
-<partial name="K/_PageHeader" model='new KPageHeaderVm(L["Kingdoms.Title"].Value, L["Kingdoms.Lede"].Value, null, Model.Home is null ? null : homeChip(null))' />
+<partial name="K/_PageHeader" model='new KPageHeaderVm(L["Kingdoms.Title"].Value, L["Kingdoms.Lede"].Value)' />
+
+@if (Model.Home is { } home)
+{
+    var homeKid = home.Kid.ToString(inv);
+    <k-card kind="glass" class="k-kingdom-pinned" data-kingdom-pinned data-remembered="@(home.Remembered ? "true" : "false")">
+        <a class="k-kingdom-pinned__link" href="/kingdoms/@homeKid" dir="auto">@L["Kingdoms.YourKingdom", homeKid]</a>
+        @if (home.Remembered)
+        {
+            <p class="k-kingdom-pinned__note">@L["Entry.Remembered"]</p>
+            <partial name="_ForgetDevice" model='new Kingshot_Utils.Features.Entry.ForgetDeviceVm(home.Kid, home.Tag, "/kingdoms")' />
+        }
+    </k-card>
+}
 
 <k-card kind="glass" class="k-kingdom-lookup">
     <form class="k-kingdom-lookup__form" method="get" action="/kingdoms/go" role="search" novalidate>

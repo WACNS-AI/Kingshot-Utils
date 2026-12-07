@@ -6,6 +6,7 @@ using Kingshot_Utils.Features.Accounts;
 using Kingshot_Utils.Features.AdminSite;
 using Kingshot_Utils.Features.Advisor;
 using Kingshot_Utils.Features.BearHunt;
+using Kingshot_Utils.Features.Entry;
 using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.GiftCodes;
 using Kingshot_Utils.Features.History;
@@ -14,11 +15,13 @@ using Kingshot_Utils.Features.Images;
 using Kingshot_Utils.Features.Kvk;
 using Kingshot_Utils.Features.Mood;
 using Kingshot_Utils.Features.Plans;
+using Kingshot_Utils.Features.Quota;
 using Kingshot_Utils.Features.Refresh;
 using Kingshot_Utils.Features.Scout;
 using Kingshot_Utils.Features.AllianceAccents;
 using Kingshot_Utils.Features.ShareCards;
 using Kingshot_Utils.Features.Search;
+using Kingshot_Utils.GameData;
 using Kingshot_Utils.Features.Theming;
 using Kingshot_Utils.Localization;
 using Kingshot_Utils.MightPulse;
@@ -60,7 +63,9 @@ services.AddSiteForwardedHeaders(builder.Configuration);
 
 // Features that start no background job.
 services.AddAccounts();
+services.AddEntry(); // the remembered kingdom (kc_last); reads the personal home from Accounts
 services.AddPlans();
+services.AddGameData();
 services.AddAdvisor();
 services.AddTheming();
 services.AddAllianceAccents();
@@ -82,6 +87,7 @@ services.AddBearHunt();
 services.AddMightPulse(builder.Configuration);
 services.AddMightPulseKeys();
 services.AddRefresh();
+services.AddQuota(); // the planner, its consumers and the daily plan record (its job starts after the refresh jobs)
 
 // Admin, then the pages that read the stored data.
 services.AddAdminSite();

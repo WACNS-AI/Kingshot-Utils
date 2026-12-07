@@ -635,8 +635,9 @@
     navigation: none;
   }
 }
-/* Shell: the page frame (_Layout). A slim glass top bar (brand, five destinations, tools) from 1024px; below that a floating
-   glass pill tab bar with a More sheet. Everything sits on semantic tokens and logical properties, so Arabic mirrors for free. */
+/* Shell: the page frame (_Layout). A slim glass top bar (brand, five destinations by job, tools) from 1024px; below that a floating
+   glass pill tab bar (Today, Codes, Alliance, Scout, KvK) and a strip of the active tab's pages. The Me menu is a sheet. Everything
+   sits on semantic tokens and logical properties, so Arabic mirrors for free. */
 @layer k-components {
   :root {
     --k-topbar-h: 3.5rem;
@@ -749,13 +750,9 @@
       gap: var(--k-space-2);
     }
 
-    .k-lang-select {
-      max-inline-size: 5rem;
-      padding-inline: var(--k-space-2);
-    }
-
-    .k-signin {
-      padding-inline: var(--k-space-2);
+    /* The phone header is crest, kingdom chip, search, language and Me: the clock waits for a wider screen. */
+    .k-clock {
+      display: none;
     }
 
     .k-kchip {
@@ -849,13 +846,6 @@
     inset-inline-end: var(--k-pop-end, var(--k-gutter));
   }
 
-  .k-pop-head {
-    padding: var(--k-space-2) var(--k-space-3);
-    color: var(--k-text-2);
-    font-size: var(--k-text-sm);
-    overflow-wrap: anywhere;
-  }
-
   .k-pop-list,
   .k-more-list {
     display: grid;
@@ -931,38 +921,56 @@
     letter-spacing: 0;
   }
 
-  .k-lang {
+  /* The language button: a pill with a globe and the short name ("EN", "ع"). Its list is a popover; where popovers do not exist
+     the link next to it (to /appearance#language) takes its place. */
+  .k-langbtn-wrap {
+    position: relative;
     display: flex;
-    align-items: center;
-    gap: var(--k-space-2);
   }
 
-  .k-lang-select {
+  .k-langbtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--k-space-1);
+    min-inline-size: var(--k-tap);
     min-block-size: var(--k-tap);
-    max-inline-size: 8.5rem;
     padding-inline: var(--k-space-3);
     border: 1px solid var(--k-line-strong);
     border-radius: var(--k-radius-pill);
-    background: var(--k-surface);
+    background: transparent;
     color: var(--k-text);
     font-size: var(--k-text-sm);
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
   }
 
-  .k-lang-go {
-    min-block-size: var(--k-tap);
-    padding-inline: var(--k-space-3);
-    border: 1px solid var(--k-line-strong);
-    border-radius: var(--k-radius-pill);
-    font-size: var(--k-text-sm);
+  .k-langbtn:hover {
+    background: var(--k-line);
   }
 
-  /* With scripts the select submits itself; the button only shows after a keyboard change. */
-  .js .k-lang-go:not([data-shown]) {
+  .k-langbtn-globe {
+    flex: none;
+  }
+
+  .k-langbtn-link {
     display: none;
   }
 
-  .k-acct-btn,
-  .k-signin {
+  .k-pop-list button.k-pop-link {
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .k-pop-link[aria-current="true"] {
+    color: var(--k-accent-2);
+    font-weight: 700;
+  }
+
+  .k-acct-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -975,13 +983,13 @@
     text-decoration: none;
   }
 
-  .k-signin {
-    padding-inline: var(--k-space-3);
+  .k-me-btn {
     border: 1px solid var(--k-line-strong);
+    color: var(--k-text);
   }
 
-  .k-signin-text {
-    display: none;
+  .k-me-btn:hover {
+    background: var(--k-line);
   }
 
   .k-avatar {
@@ -1172,6 +1180,36 @@
     transition: background-color var(--k-dur-base) var(--k-ease-out);
   }
 
+  .k-tabbar .k-tab-ico {
+    position: relative;
+  }
+
+  /* The count on the Codes tab: a small pill on the icon's top end corner (the number is text, never colour alone). */
+  .k-tab-badge {
+    position: absolute;
+    inset-block-start: -0.2rem;
+    inset-inline-end: -0.1rem;
+    display: grid;
+    place-items: center;
+    min-inline-size: 1.1rem;
+    block-size: 1.1rem;
+    padding-inline: 0.25rem;
+    border: 2px solid var(--k-surface);
+    border-radius: var(--k-radius-pill);
+    background: var(--k-accent);
+    color: var(--k-on-accent);
+    font-size: 0.65rem;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .k-topnav-link .k-tab-badge {
+    position: static;
+    margin-inline-start: var(--k-space-1);
+    border: 0;
+  }
+
   .k-tabbar .k-tab-ico svg {
     inline-size: 1.25rem;
     block-size: 1.25rem;
@@ -1204,7 +1242,18 @@
     display: none;
   }
 
-  /* --- More sheet: the dialog.k-sheet frame is 43-sheet.css; this is what sits inside it --- */
+  /* --- The pages of the active tab, as a strip under the header on phones (desktop has the tab's popover) --- */
+  .k-subnav {
+    max-inline-size: var(--k-page-max);
+    margin-inline: auto;
+    padding-inline: var(--k-gutter);
+  }
+
+  .k-subnav .k-tabs {
+    margin-block-start: var(--k-space-2);
+  }
+
+  /* --- Me menu and other sheet lists: the dialog.k-sheet frame is 43-sheet.css; this is what sits inside it --- */
   .k-more {
     display: grid;
     gap: var(--k-space-3);
@@ -1214,27 +1263,45 @@
     display: contents;
   }
 
-  .k-more-group {
-    display: grid;
-    gap: var(--k-space-1);
-  }
-
-  .k-more-heading {
-    padding-inline: var(--k-space-3);
-    color: var(--k-text-2);
-    font-size: var(--k-text-xs);
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  :lang(ar) .k-more-heading {
-    letter-spacing: 0;
-    text-transform: none;
-  }
-
   /* --- Desktop: the top bar takes the destinations --- */
   @media (min-width: 64rem) {
+    .k-subnav {
+      display: none;
+    }
+
+    .k-clock {
+      display: flex;
+    }
+
+    /* The Me menu hangs under its button like a popover (still a dialog: a focus trap, Escape and a click outside close it). */
+    .k-sheet--me {
+      inset-block: calc(var(--k-topbar-h) + 4px) auto;
+      inset-inline: auto max(var(--k-gutter), calc((100vw - var(--k-page-max)) / 2 + var(--k-gutter)));
+      margin: 0;
+      inline-size: 17rem;
+      max-block-size: calc(100dvh - var(--k-topbar-h) - 1rem);
+      border-radius: var(--k-radius-md);
+      transform: translateY(-0.5rem);
+    }
+
+    .k-sheet--me::backdrop {
+      background: transparent;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    .k-sheet--me .k-sheet-head {
+      padding-block: 0;
+    }
+
+    .k-sheet--me .k-sheet-title {
+      font-size: var(--k-text-base, 1rem);
+    }
+
+    .k-sheet--me .k-sheet-body {
+      padding: var(--k-space-2);
+    }
+
     .k-body {
       padding-block-end: 0;
     }
@@ -1251,10 +1318,6 @@
     }
 
     .k-clock-local {
-      display: inline;
-    }
-
-    .k-signin-text {
       display: inline;
     }
 
@@ -1279,10 +1342,18 @@
     }
   }
 
-  /* Without popovers the desktop menus cannot open: the tab bar stays so its More sheet still reaches every page. */
+  /* Without popovers the desktop menus cannot open: the tab bar stays, with the strip of the tab's pages under the header. */
   @supports not selector(:popover-open) {
     .k-pop {
       display: none;
+    }
+
+    .k-langbtn[popovertarget] {
+      display: none;
+    }
+
+    .k-langbtn-link {
+      display: inline-flex;
     }
 
     .k-tabbar {
@@ -1291,6 +1362,10 @@
 
     .k-body {
       padding-block-end: calc(var(--k-tabbar-h) + var(--k-space-6) + var(--k-safe-bottom));
+    }
+
+    .k-subnav {
+      display: block;
     }
   }
 }
@@ -2294,6 +2369,31 @@
     text-decoration: none;
   }
 
+  button.k-empty__action {
+    border: 0;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .k-empty__form {
+    display: contents;
+  }
+
+  .k-empty__second {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--k-tap);
+    color: var(--k-accent-2);
+    font-weight: 600;
+  }
+
+  .k-empty__small {
+    max-inline-size: 28rem;
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
   .k-empty__action:focus-visible {
     outline: var(--k-focus-width) solid var(--k-focus);
     outline-offset: 3px;
@@ -2378,6 +2478,23 @@
   .k-data-status__age {
     color: var(--k-text);
     font-weight: 600;
+  }
+
+  /* The saved-copy line: why live data is not shown, and the copy's date and age. */
+  .k-data-status__saved {
+    color: var(--k-warn);
+    font-weight: 600;
+    flex-basis: 100%;
+  }
+
+  .k-data-status__saved time {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .k-notice__next {
+    display: block;
+    margin-block-start: var(--k-space-1);
+    color: var(--k-text-2);
   }
 
   .k-data-status__last time {
@@ -4063,32 +4180,9 @@
     }
   }
 }
-/* Theme studio: the footer entry and the sheet's form (K/_ThemeStudio). Each preview tile is a mini card inside its own
+/* Theme studio: the form on the Appearance page (K/_ThemeStudio). Each preview tile is a mini card inside its own
    data-theme, so it is drawn with that theme's tokens whatever theme the page is in. */
 @layer k-components {
-  .k-studio-foot {
-    max-inline-size: var(--k-page-max);
-    margin-inline: auto;
-    padding-inline: var(--k-gutter);
-    padding-block-end: var(--k-space-4);
-    text-align: start;
-  }
-
-  .k-studio-open {
-    min-block-size: var(--k-tap);
-    padding-inline: 0;
-    color: var(--k-text-2);
-    font: inherit;
-    font-size: var(--k-text-sm);
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-    cursor: pointer;
-  }
-
-  .k-studio-open:hover {
-    color: var(--k-text);
-  }
-
   .k-studio {
     display: grid;
     gap: var(--k-space-5);
@@ -4667,20 +4761,20 @@
 
   .k-ally-hero__id {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: var(--k-space-4);
+    gap: var(--k-space-3);
   }
 
   .k-ally-hero__id > .k-page-header {
-    flex: 1 1 18rem;
+    flex: 1 1 0;
     min-inline-size: 0;
   }
 
   .k-ally-flag {
-    --k-avatar-size: 4.5rem;
-    inline-size: 4.5rem;
-    block-size: 4.5rem;
+    --k-avatar-size: 3.5rem;
+    inline-size: 3.5rem;
+    block-size: 3.5rem;
+    flex: none;
     border-radius: var(--k-radius-md);
     object-fit: cover;
   }
@@ -4692,13 +4786,144 @@
     gap: var(--k-space-2) var(--k-space-4);
   }
 
-  .k-ally-stats {
+  /* The hero: identity, then a scoreboard row of three, then the age line and the actions. */
+  .k-ally-hero {
+    gap: var(--k-space-2);
+    padding-block: var(--k-space-3);
+  }
+
+  .k-ally-hero__id > .k-page-header {
+    margin-block-end: 0;
+    align-items: center;
+  }
+
+  .k-ally-hero .k-page-title {
+    font-size: var(--k-text-2xl);
+  }
+
+  .k-ally-hero .k-page-lead {
+    font-size: var(--k-text-sm);
+  }
+
+  .k-ally-colour-chip {
+    gap: var(--k-space-2);
+  }
+
+  .k-ally-colour-chip__dot {
+    display: inline-block;
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+    border-radius: 50%;
+    background: var(--k-accent);
+  }
+
+  .k-ally-board {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-    gap: var(--k-space-5);
+    grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr));
+    gap: var(--k-space-3);
+    align-items: start;
+  }
+
+  .k-ally-board .k-stat__value {
+    font-size: var(--k-text-xl);
+    background-image: none;
+    -webkit-text-fill-color: currentColor;
+  }
+
+  .k-ally-board [data-stat="power"] .k-stat__value {
+    font-size: var(--k-text-2xl);
+    background-image: linear-gradient(100deg, var(--k-text) 15%, color-mix(in srgb, var(--k-accent-2) 65%, var(--k-text)) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .k-ally-board__sub {
+    margin: 0;
+  }
+
+  .k-ally-actions {
+    display: grid;
+    gap: var(--k-space-3);
+  }
+
+  .k-ally-actions .k-page-actions {
+    flex-wrap: wrap;
+  }
+
+  /* Phone: Compare and the owner's colour link live in the More sheet; wide screens show them in the row. */
+  .k-ally-actions__wide {
+    display: none;
+  }
+
+  @media (min-width: 40rem) {
+    .k-ally-actions__wide {
+      display: contents;
+    }
+
+    .k-ally-more {
+      display: none;
+    }
+
+    .k-ally-board [data-stat="power"] .k-stat__value {
+      font-size: var(--k-text-3xl);
+    }
+
+    .k-ally-board .k-stat__value {
+      font-size: var(--k-text-2xl);
+    }
+  }
+
+  @media (min-width: 72rem) {
+    .k-ally-hero {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
+      align-items: center;
+    }
+
+    .k-ally-actions {
+      justify-items: end;
+    }
+
+    .k-ally-actions .k-page-actions {
+      justify-content: flex-end;
+    }
+  }
+
+  /* The roster's heading row: "Members (98)", the quiet chip and the sort note. */
+  .k-ally-roster-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-2) var(--k-space-3);
+    margin-block: var(--k-space-4) var(--k-space-3);
+  }
+
+  .k-ally-roster-head .k-ally-section {
+    margin: 0;
+  }
+
+  .k-ally-sorted {
+    margin-inline-start: auto;
   }
 
   /* Roster */
+  @media (max-width: 639.98px) {
+    /* On a phone each member is a name line and two columns of figures, so the first screen holds two members. */
+    .k-ally-roster.k-table--stack tbody tr {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: var(--k-space-4);
+    }
+
+    .k-ally-roster.k-table--stack tbody td:first-child {
+      grid-column: 1 / -1;
+    }
+
+    .k-ally-roster.k-table--stack tbody td {
+      padding-block: var(--k-space-1);
+    }
+  }
+
   .k-ally-who {
     display: inline-flex;
     align-items: center;
@@ -4822,6 +5047,73 @@
     display: grid;
     gap: var(--k-space-3);
     margin-block-start: var(--k-space-4);
+  }
+}
+/* Appearance and language (/appearance): three cards, each one choice for this device. */
+@layer k-components {
+  .k-appearance {
+    display: grid;
+    gap: var(--k-space-5);
+  }
+
+  .k-appearance-sec {
+    display: grid;
+    gap: var(--k-space-4);
+  }
+
+  .k-appearance-title {
+    font-size: var(--k-text-lg);
+    font-weight: 650;
+  }
+
+  .k-appearance-lang {
+    display: grid;
+    gap: var(--k-space-4);
+    justify-items: start;
+  }
+
+  .k-appearance-set {
+    display: grid;
+    gap: var(--k-space-2);
+    inline-size: 100%;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  /* One large row per language, in its own name: the whole row is the target. */
+  .k-appearance-opt {
+    display: flex;
+    align-items: center;
+    gap: var(--k-space-3);
+    min-block-size: 3rem;
+    padding-inline: var(--k-space-4);
+    border: 1px solid var(--k-line-strong);
+    border-radius: var(--k-radius-md);
+    font-size: var(--k-text-lg);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .k-appearance-opt:has(input:checked) {
+    border-color: var(--k-accent);
+    box-shadow: 0 0 0 1px var(--k-accent);
+  }
+
+  .k-appearance-opt:has(input:focus-visible) {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: 2px;
+  }
+
+  .k-appearance-opt input {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    accent-color: var(--k-accent);
+  }
+
+  .k-appearance-note {
+    color: var(--k-text-2);
   }
 }
 /* Public Bear Hunt pages. Small on purpose: cards, stats, folds, the chart frame and the table do the work; this lays the pieces out. */
@@ -5764,8 +6056,7 @@
   }
 
   .k-home-main,
-  .k-home-side,
-  .k-home-search {
+  .k-home-side {
     display: grid;
     gap: var(--k-space-5);
     align-content: start;
@@ -5774,11 +6065,6 @@
   @media (min-width: 64rem) {
     .k-home-cols {
       grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    }
-
-    .k-home-search {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      align-items: start;
     }
   }
 
@@ -5810,12 +6096,6 @@
   .k-home-form {
     display: grid;
     gap: var(--k-space-3);
-  }
-
-  .k-home-pair {
-    display: grid;
-    gap: var(--k-space-3);
-    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
   }
 
   .k-home-form > .k-btn {
@@ -6291,31 +6571,13 @@
     outline-offset: 2px;
   }
 
-  .k-home-tile[data-tone="gold"] {
-    --_tone: var(--k-warn);
-  }
-
-  .k-home-tile[data-tone="ember"],
-  .k-home-tile[data-tone="crimson"] {
-    --_tone: var(--k-loss);
-  }
-
-  .k-home-tile[data-tone="sage"],
-  .k-home-tile[data-tone="teal"] {
-    --_tone: var(--k-win);
-  }
-
-  .k-home-tile[data-tone="violet"] {
-    --_tone: var(--k-series-1);
-  }
-
   .k-home-tile-icon {
     display: grid;
     place-items: center;
     inline-size: 2.25rem;
     block-size: 2.25rem;
     border-radius: var(--k-radius-sm);
-    background: color-mix(in srgb, var(--_tone) 22%, var(--k-surface));
+    background: linear-gradient(135deg, color-mix(in srgb, var(--k-accent) 16%, var(--k-surface)), color-mix(in srgb, var(--k-accent-2) 16%, var(--k-surface)));
   }
 
   /* --- Kingdom and alliance fold --- */
@@ -6441,12 +6703,96 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
+
+  /* --- Welcome (the first screen when no kingdom is known): hero with the kingdom field, then codes and the reset side by side --- */
+  .k-welcome-hero {
+    max-inline-size: 100%;
+  }
+
+  .k-welcome-hero .k-home-hero-title {
+    font-size: clamp(var(--k-text-3xl), 9vw, var(--k-text-4xl));
+  }
+
+  .k-welcome-go {
+    display: grid;
+    gap: var(--k-space-3);
+    align-items: end;
+    max-inline-size: 32rem;
+  }
+
+  .k-welcome-go > .k-btn {
+    justify-self: start;
+  }
+
+  .k-welcome-row {
+    display: grid;
+    gap: var(--k-space-5);
+    align-items: start;
+  }
+
+  .k-welcome-row > * {
+    min-inline-size: 0;
+  }
+
+  .k-welcome-code-list {
+    display: grid;
+    gap: var(--k-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-welcome-code-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-2);
+  }
+
+  @media (min-width: 48rem) {
+    .k-welcome-go {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .k-welcome-go > .k-btn {
+      justify-self: stretch;
+    }
+
+    .k-welcome-row:has(> :nth-child(2)) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
 }
 /* Kingdoms pages: the list and lookup, the kingdom hero and its concentration meters, the board links and the board tables.
    Rows, stats, cards, folds, tables and pager come from the shared components; this is only their arrangement here. */
 @layer k-pages {
   .k-kingdom-lookup {
     margin-block: var(--k-space-4);
+  }
+
+  /* The pinned "Your kingdom" card above the lookup (Remembered adds a note and Forget). */
+  .k-kingdom-pinned {
+    margin-block: var(--k-space-4);
+    display: grid;
+    gap: var(--k-space-2);
+  }
+
+  .k-kingdom-pinned__link {
+    font-size: var(--k-text-lg);
+    font-weight: 650;
+  }
+
+  .k-kingdom-pinned__note,
+  .k-forget-device__text {
+    color: var(--k-text-2);
+    margin: 0;
+  }
+
+  .k-forget-device {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-2) var(--k-space-3);
   }
 
   .k-kingdom-lookup__form {
@@ -7000,6 +7346,15 @@
   .k-kvk-links {
     display: grid;
     margin-block-start: var(--k-space-4);
+  }
+
+  /* "Live now" on the KvK pick page: a heading over the pairing rows. */
+  .k-kvk-live {
+    margin-block-start: var(--k-space-5);
+  }
+
+  .k-kvk-live .k-kvk-links {
+    margin-block-start: 0;
   }
 
   /* Pairings table. */

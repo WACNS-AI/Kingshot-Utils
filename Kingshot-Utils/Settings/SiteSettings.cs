@@ -93,11 +93,21 @@ public sealed record SiteSettings
     public const int MaxStatusPollPermitsPerMinute = 1200;
     public const int MinSuggestionPermitsPerMinute = 30;
     public const int MaxSuggestionPermitsPerMinute = 1200;
+    public const int MinPwaNetworkTimeoutMs = 0;
+    public const int MaxPwaNetworkTimeoutMs = 30_000;
+    public const int MinPwaMaxStaticEntries = 20;
+    public const int MaxPwaMaxStaticEntries = 500;
     public const int MinVisitorLanePerVisitor = 1;
     public const int MaxVisitorLanePerVisitor = 50;
 
     /// <summary>Rows per page on public lists before they split into pages.</summary>
     public int ListPageSize { get; init; } = 25;
+
+    public const int MinRosterShowAllMax = 25;
+    public const int MaxRosterShowAllMax = 500;
+
+    /// <summary>An alliance page shows every member up to this many; a larger roster falls back to the pager.</summary>
+    public int RosterShowAllMax { get; init; } = 150;
 
     /// <summary>Rows per page on admin lists.</summary>
     public int AdminListPageSize { get; init; } = 50;
@@ -140,6 +150,15 @@ public sealed record SiteSettings
 
     /// <summary>How many search and suggestion requests one visitor may make per minute (the search page, the spotlight and the players and alliances suggestions share it).</summary>
     public int SuggestionPermitsPerMinute { get; init; } = 120;
+
+    /// <summary>Install support (S6-3): the manifest link and the service worker. Off, /sw.js serves a worker that removes itself and clears its caches.</summary>
+    public bool PwaEnabled { get; init; } = true;
+
+    /// <summary>0 shows the offline page only when the network fails; above 0 it also shows after this many ms of waiting on a page.</summary>
+    public int PwaNetworkTimeoutMs { get; init; } = 0;
+
+    /// <summary>The most static files (CSS, scripts, fonts, images) the service worker keeps at once.</summary>
+    public int PwaMaxStaticEntries { get; init; } = 120;
 
     /// <summary>How many visitor fetches one visitor may have waiting or running at once; beyond it the visitor is told the data is not available right now, and other visitors are not affected.</summary>
     public int VisitorLanePerVisitor { get; init; } = 10;
@@ -208,6 +227,41 @@ public sealed record SiteSettings
 
     /// <summary>A secondary list with more rows than this starts closed (a fold); a shorter one stays open. Every folded list reads it.</summary>
     public int ListFoldRows { get; init; } = 10;
+
+    // ---------------------------------------------------------------- remembered kingdom (Admin → Settings) --
+
+    /// <summary>Catalog key <c>nav.recall_enabled</c>: write and read the <c>kc_last</c> cookie that remembers the last kingdom and alliance viewed.</summary>
+    public bool RecallEnabled { get; init; } = true;
+
+    public const int MinRecallDays = 1;
+    public const int MaxRecallDays = 400;
+
+    /// <summary>Catalog key <c>nav.recall_days</c>: how long the <c>kc_last</c> cookie lives.</summary>
+    public int RecallDays { get; init; } = 180;
+
+    public const int MinKvkEntryLiveRows = 0;
+    public const int MaxKvkEntryLiveRows = 30;
+
+    /// <summary>Catalog key <c>nav.kvk_entry_live_rows</c>: pairings listed under "Live now" on the KvK page when no kingdom is known. 0 hides the list.</summary>
+    public int KvkEntryLiveRows { get; init; } = 10;
+
+    public const int MinWelcomeCodesShown = 0;
+    public const int MaxWelcomeCodesShown = 10;
+
+    /// <summary>Catalog key <c>home.welcome_codes_shown</c>: active gift codes on the Welcome first screen (shown when no kingdom is known). 0 hides the card.</summary>
+    public int WelcomeCodesShown { get; init; } = 3;
+    public const int MinCodesBadgeFreshHours = 1;
+    public const int MaxCodesBadgeFreshHours = 168;
+    /// <summary>Catalog key <c>nav.codes_badge</c>: a count badge on the Codes tab when fresh gift codes are listed.</summary>
+    public bool CodesTabBadge { get; init; } = true;
+    /// <summary>Catalog key <c>codes.badge_fresh_hours</c>: a listed code counts toward the Codes badge for this many hours after it was published.</summary>
+    public int CodesBadgeFreshHours { get; init; } = 48;
+    /// <summary>Catalog key <c>nav.language_button</c>: the header language button. Off: language is chosen on the Appearance page only.</summary>
+    public bool LanguageButton { get; init; } = true;
+    /// <summary>Catalog key <c>nav.subnav_strip</c>: the row of the active tab's pages under the header on phones.</summary>
+    public bool SubnavStrip { get; init; } = true;
+    /// <summary>Catalog key <c>nav.tabbar_search_button</c>: the round search button above the phone tab bar.</summary>
+    public bool TabbarSearchButton { get; init; } = true;
 
     // ---------------------------------------------------------------- look and share cards (Admin → Settings) --
 
@@ -477,6 +531,15 @@ public sealed record SiteSettings
 
     /// <summary>Refresh a stored copy in the background when someone views it and it is older than its popularity allows.</summary>
     public bool RefreshOnView { get; init; } = true;
+
+    public const int MinSavedCopyMaxAgeDays = 1;
+    public const int MaxSavedCopyMaxAgeDays = 365;
+
+    /// <summary>When live data cannot run (limit used up, service paused or busy, too slow), show the newest saved copy marked as saved instead of an error.</summary>
+    public bool SavedCopyFallback { get; init; } = true;
+
+    /// <summary>The oldest saved copy shown in place of live data, in days. An older copy shows the error with its next step.</summary>
+    public int SavedCopyMaxAgeDays { get; init; } = 30;
 
     /// <summary>Viewed at least this many times in the last 24 hours: "popular".</summary>
     public int RefreshHotViews { get; init; } = 3;
@@ -897,6 +960,20 @@ public sealed record SiteSettings
 
     /// <summary>Owner text at the top of the public Bear Hunt page; null shows the built-in localized line.</summary>
     public string? BearHuntIntro { get; init; }
+
+    // ---------------------------------------------------------------- opt-out (Admin → Removals) --
+
+    /// <summary>Catalog key <c>privacy.auto_accept_verified</c>: a verified holder's own opt-out is accepted at once.</summary>
+    public bool PrivacyAutoAcceptVerified { get; init; } = true;
+
+    /// <summary>Catalog key <c>privacy.auto_accept_methods</c>: the verification methods that may opt out at once (a screenshot can be forged, and this path deletes data).</summary>
+    public IReadOnlyList<string> PrivacyAutoAcceptMethods { get; init; } = ["claim", "rename-code", "owner"];
+
+    /// <summary>Catalog key <c>privacy.surface.board</c>: <c>mask</c> keeps an opted-out player's row as "Hidden player"; <c>drop</c> removes it.</summary>
+    public string PrivacySurfaceBoard { get; init; } = "mask";
+
+    /// <summary>Catalog key <c>privacy.surface.roster</c>: as <see cref="PrivacySurfaceBoard"/>, for alliance rosters.</summary>
+    public string PrivacySurfaceRoster { get; init; } = "mask";
 }
 
 /// <summary>reCAPTCHA key kinds: <see cref="Checkbox"/> is v2 "I'm not a robot"; <see cref="Score"/> is v3 (invisible, scored).</summary>

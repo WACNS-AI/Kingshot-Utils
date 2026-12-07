@@ -1,29 +1,6 @@
-/* Theme studio: the footer entry and the sheet's form (K/_ThemeStudio). Each preview tile is a mini card inside its own
+/* Theme studio: the form on the Appearance page (K/_ThemeStudio). Each preview tile is a mini card inside its own
    data-theme, so it is drawn with that theme's tokens whatever theme the page is in. */
 @layer k-components {
-  .k-studio-foot {
-    max-inline-size: var(--k-page-max);
-    margin-inline: auto;
-    padding-inline: var(--k-gutter);
-    padding-block-end: var(--k-space-4);
-    text-align: start;
-  }
-
-  .k-studio-open {
-    min-block-size: var(--k-tap);
-    padding-inline: 0;
-    color: var(--k-text-2);
-    font: inherit;
-    font-size: var(--k-text-sm);
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-    cursor: pointer;
-  }
-
-  .k-studio-open:hover {
-    color: var(--k-text);
-  }
-
   .k-studio {
     display: grid;
     gap: var(--k-space-5);

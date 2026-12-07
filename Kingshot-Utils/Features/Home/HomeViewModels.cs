@@ -77,6 +77,12 @@ public sealed record GiftCardVm(long ActiveCount, string? NewestCode, ClaimCase 
     public ClaimAllResult? Notice { get; init; }
 }
 
+/// <summary>
+/// The Welcome first screen: the newest active gift codes (empty when the list is hidden or the setting is 0), how many are active,
+/// the next daily reset and the next scheduled event (null when none or the calendar is hidden).
+/// </summary>
+public sealed record WelcomeVm(IReadOnlyList<string> Codes, long ActiveCount, DateTime NextResetUtc, string? NextEventName, DateTime? NextEventUtc);
+
 /// <summary>One upcoming event. Times are UTC ISO-8601 with Z.</summary>
 public sealed record EventItemVm(string Name, string? Category, string BeginIso, string? EndIso);
 
@@ -96,6 +102,12 @@ public sealed record HomeVm(
 )
 {
     public static HomeVm NotConfigured { get; } = new(false, null, null, null, null, null, null);
+
+    /// <summary>Where the kingdom came from (the player's own, this device's last view, or the site's); null when none is known.</summary>
+    public Entry.EntrySource? Source { get; init; }
+
+    /// <summary>The first screen's content when no kingdom is known (<see cref="Configured"/> is false); null otherwise.</summary>
+    public WelcomeVm? Welcome { get; init; }
 
     /// <summary>The signed-in player's own governor; null when they are signed out or have not linked one.</summary>
     public PageResult<YouVm>? You { get; init; }

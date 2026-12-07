@@ -1,0 +1,96 @@
+using Kingshot_Utils.Settings;
+
+namespace Kingshot_Utils.Features.Quota;
+
+/// <summary>The cost kinds of §6.3: the resource-key prefixes <c>api_calls.kind</c> stores, with the default way each is billed.</summary>
+public static class QuotaKinds
+{
+    public static readonly IReadOnlyList<(string Kind, string DefaultMode)> All =
+    [
+        ("player", CostMode.PerCall),
+        ("players", CostMode.PerId), // the safe assumption until a batch's charge is measured, not a measurement
+        ("alliance", CostMode.PerCall),
+        ("alliancefull", CostMode.PerCall), // recorded 2026-11-16: one request for the whole alliance; the observed cost guards it
+        ("kingdom", CostMode.PerCall),
+        ("kingdoms", CostMode.PerCall),
+        ("ranks", CostMode.PerCall),
+        ("events", CostMode.PerCall),
+        ("kvk", CostMode.PerCall),
+        ("kvkscores", CostMode.PerCall),
+        ("kvkmatchups", CostMode.PerCall),
+        ("kvkranks", CostMode.PerCall), // S5-e adds the resource
+        ("eventscores", CostMode.PerCall), // Q2
+        ("outposts", CostMode.PerCall), // Q2
+    ];
+
+    public static bool IsKnown(string kind) => All.Any(k => k.Kind == kind);
+
+    /// <summary>The website source's own kind names differ from the resource prefixes for one kind (<c>kvk_scores</c> is <c>kvkscores</c>).</summary>
+    public static string SiteName(string kind) => kind == "kvkscores" ? "kvk_scores" : kind;
+
+    /// <summary>The call a kind stands for, as shown in the plan table.</summary>
+    public static string Endpoint(string kind) =>
+        kind switch
+        {
+            "player" => "GET /players/{id}",
+            "players" => "GET /players?ids=",
+            "alliance" => "GET /alliances/{kid}/{tag}",
+            "alliancefull" => "GET /alliances/{kid}/{tag}?include=info,members_full",
+            "kingdom" => "GET /kingdoms/{kid}",
+            "kingdoms" => "GET /kingdoms",
+            "ranks" => "GET /kingdoms/{kid}/ranks",
+            "events" => "GET /kingdoms/{kid}/events",
+            "kvk" => "GET /kingdoms/{kid}/kvk",
+            "kvkscores" => "GET /kingdoms/{kid}/kvk/scores",
+            "kvkmatchups" => "GET /kvk/matchups",
+            "kvkranks" => "GET /kingdoms/{kid}/kvk/ranks",
+            "eventscores" => "GET /players/{id}/event-scores",
+            "outposts" => "GET /kingdoms/{kid}/outposts",
+            _ => "GET /" + kind,
+        };
+}
+
+/// <summary>The quota planner's settings (group "quota"; the page is Admin, Data sources, Quota planner).</summary>
+public static class QuotaSettings
+{
+    public const string Group = "quota";
+
+    public static readonly SettingKey<int> WarnPercent = new("quota.warn_percent");
+    public static readonly SettingKey<int> HeadroomPercent = new("quota.headroom_percent");
+    public static readonly SettingKey<int> BurstSharePercent = new("quota.burst_share_percent");
+    public static readonly SettingKey<int> VisitorFloor = new("quota.visitor_floor");
+    public static readonly SettingKey<bool> UseObservedCost = new("quota.use_observed_cost");
+    public static readonly SettingKey<int> ObservedMinCalls = new("quota.observed_min_calls");
+    public static readonly SettingKey<int> AssumeSiteHitPercent = new("quota.assume_site_hit_percent");
+    public static readonly SettingKey<int> FactsCacheMinutes = new("quota.facts_cache_minutes");
+    public static readonly SettingKey<int> PlanKeepDays = new("quota.plan_keep_days");
+
+    public static SettingKey<string> Cost(string kind) => new("quota.cost." + kind);
+
+    [SettingDefinitions]
+    public static IEnumerable<SettingDef> Definitions()
+    {
+        yield return Int(WarnPercent.Key, 70, 10, 100, "WarnPercent", "%");
+        yield return Int(HeadroomPercent.Key, 85, 10, 100, "HeadroomPercent", "%");
+        yield return Int(BurstSharePercent.Key, 50, 5, 100, "BurstSharePercent", "%");
+        yield return Int(VisitorFloor.Key, 500, 0, 1_000_000, "VisitorFloor", null);
+        yield return new SettingDef(UseObservedCost.Key, SettingType.Bool, true, Group, "Settings.Quota.UseObservedCost.Label", "Settings.Quota.UseObservedCost.Help");
+        yield return Int(ObservedMinCalls.Key, 20, 1, 1000, "ObservedMinCalls", null);
+        yield return Int(AssumeSiteHitPercent.Key, 0, 0, 100, "AssumeSiteHitPercent", "%");
+        foreach (var (kind, mode) in QuotaKinds.All)
+            yield return new SettingDef(
+                Cost(kind).Key,
+                SettingType.Enum,
+                mode,
+                Group,
+                "Settings.Quota.Cost." + kind + ".Label",
+                "Settings.Quota.Cost.Help",
+                Allowed: CostMode.All
+            );
+        yield return Int(FactsCacheMinutes.Key, 5, 0, 60, "FactsCacheMinutes", "min");
+        yield return Int(PlanKeepDays.Key, 180, 14, 730, "PlanKeepDays", "days");
+    }
+
+    private static SettingDef Int(string key, int def, int min, int max, string name, string? unit) =>
+        new(key, SettingType.Int, def, Group, $"Settings.Quota.{name}.Label", $"Settings.Quota.{name}.Help", Min: min, Max: max, Unit: unit);
+}

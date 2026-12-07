@@ -1,3 +1,4 @@
+using Kingshot_Utils.Features.Privacy;
 using Dapper;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.MightPulse;
@@ -60,13 +61,14 @@ public enum RedeemNowResult
 /// next exit (all runs pause only when every exit is cooling down); a captcha answer pauses them until the owner
 /// resumes. Nothing here throws into a page: callers get an outcome.
 /// </summary>
+[ListsPlayers(PrivacySurface.Code)]
 public sealed class GiftRedeemService(
     IMySqlDb db,
     IGiftCodeRedeemer redeemer,
     IRedeemExits exits,
     GiftCodeStore codes,
     IMightPulseClient mightPulse,
-    PlayerRemovals removals,
+    Kingshot_Utils.Features.Privacy.IPlayerPrivacy privacy,
     ISiteSettingsService settings,
     TimeProvider time,
     ILogger<GiftRedeemService>? logger = null
@@ -459,8 +461,8 @@ public sealed class GiftRedeemService(
                 return new LookupResult.Ineligible();
         }
 
-        var removed = await removals
-            .IsRemovedAsync(governorId, result.Value.Uid?.ToString(System.Globalization.CultureInfo.InvariantCulture), ct)
+        var removed = await privacy
+            .IsOptedOutAsync(governorId, result.Value.Uid?.ToString(System.Globalization.CultureInfo.InvariantCulture), ct)
             .ConfigureAwait(false);
         await db.ExecuteAsync(
                 "UPDATE gift_code_players SET kid = @kid, nickname = @nick, alliance_tag = @tag, updated_utc = @now WHERE governor_id = @governorId",

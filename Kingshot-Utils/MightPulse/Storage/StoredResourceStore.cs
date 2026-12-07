@@ -1,3 +1,4 @@
+using Kingshot_Utils.Features.Privacy;
 using Kingshot_Utils.Data;
 
 namespace Kingshot_Utils.MightPulse.Storage;
@@ -24,10 +25,11 @@ public sealed record KindCount(string Kind, int Count);
 /// The stored copies of MightPulse data: the source of truth the pages are served from. Every saved copy also feeds the
 /// name-search index and the daily history (when they are registered). A copy of a player on the removal list (when one is registered) is not saved.
 /// </summary>
+[ListsPlayers(PrivacySurface.Profile)]
 public sealed class StoredResourceStore(
     IMySqlDb db,
     Search.SearchIndex? searchIndex = null,
-    Kingshot_Utils.Features.SitePages.PlayerRemovals? removals = null,
+    Kingshot_Utils.Features.Privacy.IPlayerPrivacy? privacy = null,
     Kingshot_Utils.Features.History.SnapshotRecorder? snapshots = null
 )
 {
@@ -87,7 +89,7 @@ public sealed class StoredResourceStore(
 
     public async Task SaveAsync(StoredCopy copy, CancellationToken ct = default)
     {
-        if (removals is not null && await IsRemovedPlayerAsync(copy.Key, removals, ct))
+        if (privacy is not null && await IsRemovedPlayerAsync(copy.Key, privacy, ct))
             return;
         await SaveRowAsync(copy, ct);
         if (searchIndex is not null)
@@ -97,15 +99,15 @@ public sealed class StoredResourceStore(
     }
 
     /// <summary>True for a single-player key (<c>player:governor:{id}</c> or <c>player:uid:{id}</c>) whose player is on the list.</summary>
-    private static Task<bool> IsRemovedPlayerAsync(string key, Kingshot_Utils.Features.SitePages.PlayerRemovals removals, CancellationToken ct)
+    private static Task<bool> IsRemovedPlayerAsync(string key, Kingshot_Utils.Features.Privacy.IPlayerPrivacy privacy, CancellationToken ct)
     {
         var parts = key.Split(':', 3);
         if (parts.Length != 3 || parts[0] != "player")
             return Task.FromResult(false);
         return parts[1] switch
         {
-            "governor" => removals.IsRemovedAsync(parts[2], null, ct),
-            "uid" => removals.IsRemovedAsync(null, parts[2], ct),
+            "governor" => privacy.IsOptedOutAsync(parts[2], null, ct).AsTask(),
+            "uid" => privacy.IsOptedOutAsync(null, parts[2], ct).AsTask(),
             _ => Task.FromResult(false),
         };
     }

@@ -46,6 +46,39 @@ public sealed class DataSourcesJourney(JourneySite site, Browser browser)
             }
         );
 
+    /// <summary>The quota planner: the plan table lists every consumer, the what-if recalculates without saving, and nothing scrolls sideways on a phone.</summary>
+    [JourneyTheory]
+    [MemberData(nameof(JourneyLayouts.All), MemberType = typeof(JourneyLayouts))]
+    public Task Owner_opens_the_quota_planner_and_runs_a_what_if(int width, string language) =>
+        JourneyPage.RunAsync(
+            browser,
+            site.BaseUrl,
+            width,
+            language,
+            nameof(DataSourcesJourney),
+            async journey =>
+            {
+                var page = journey.Page;
+                await journey.GotoAsync("/admin/login");
+                await journey.PasswordField.FillAsync(AdminSession.OwnerPassword);
+                await page.GetByRole(AriaRole.Button, new() { Name = journey.Pick("Sign in", "تسجيل الدخول"), Exact = true }).ClickAsync();
+                await Expect(page).ToHaveURLAsync(new Regex("/admin$"));
+
+                await journey.GotoAsync("/admin/quota");
+                await Expect(page.Locator("[data-quota-consumer='home.refresh']")).ToBeVisibleAsync();
+                await Expect(page.Locator("[data-quota-consumer='crawler']")).ToBeVisibleAsync();
+                await SaveAsync(page, "admin-quota", width, language);
+                Assert.False(await HasSidewaysScrollAsync(page));
+
+                await page.Locator("form[data-quota-whatif] input[name='on'][value='crawler']").CheckAsync(new() { Force = true });
+                await page.Locator("form[data-quota-whatif] button[type='submit']").ClickAsync();
+                await Expect(page).ToHaveURLAsync(new Regex("whatif=1"));
+                await Expect(page.Locator("[data-quota-state='what-if']")).ToBeVisibleAsync();
+                await SaveAsync(page, "admin-quota-what-if", width, language);
+                Assert.False(await HasSidewaysScrollAsync(page));
+            }
+        );
+
     private static Task<bool> HasSidewaysScrollAsync(IPage page) =>
         page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1");
 

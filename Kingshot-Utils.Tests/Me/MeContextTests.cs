@@ -112,7 +112,7 @@ public sealed class MeContextTests : IDisposable
             sp.GetRequiredService<UserHomeStore>(),
             sp.GetRequiredService<UserLocaleStore>(),
             sp.GetRequiredService<StoredResourceStore>(),
-            sp.GetRequiredService<PlayerRemovals>(),
+            sp.GetRequiredService<Kingshot_Utils.Features.Privacy.IPlayerPrivacy>(),
             sp.GetRequiredService<MeSnapshotCache>(),
             sp.GetRequiredService<TimeProvider>()
         );
