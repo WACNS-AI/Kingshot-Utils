@@ -103,10 +103,19 @@ public sealed class InboxStore(IMySqlDb db)
     }
 
     /// <summary>
-    /// Replaces the user's switches for the given (type, channel) cells in one transaction: a cell the user set to its default is removed
-    /// (the table stays sparse), the others are written. Rows for cells not listed (types the page hid) are left alone.
+    /// Saves the user's switches and settings in ONE transaction, so a failure leaves neither half applied. A cell the user set to its
+    /// default is removed (the table stays sparse), the others are written; rows for cells not listed (types the page hid) are left alone.
+    /// The quiet times are always written explicitly.
     /// </summary>
-    public Task SavePrefsAsync(long userId, IReadOnlyCollection<(string TypeKey, string Channel, bool Enabled, bool IsDefault)> cells, CancellationToken ct) =>
+    public Task SaveAsync(
+        long userId,
+        IReadOnlyCollection<(string TypeKey, string Channel, bool Enabled, bool IsDefault)> cells,
+        UserNotifySettings s,
+        int quietStartMin,
+        int quietEndMin,
+        DateTime now,
+        CancellationToken ct
+    ) =>
         db.InTransactionAsync(
             async (conn, tx) =>
             {
@@ -124,6 +133,26 @@ public sealed class InboxStore(IMySqlDb db)
                             tx
                         );
                 }
+
+                await conn.ExecuteAsync(
+                    """
+                    INSERT INTO notification_user_settings (user_id, quiet_enabled, quiet_start_min, quiet_end_min, hide_details, schedule_scope, updated_utc)
+                    VALUES (@userId, @quiet, @start, @end, @hide, @scope, @now)
+                    ON DUPLICATE KEY UPDATE quiet_enabled = VALUES(quiet_enabled), quiet_start_min = VALUES(quiet_start_min), quiet_end_min = VALUES(quiet_end_min),
+                        hide_details = VALUES(hide_details), schedule_scope = VALUES(schedule_scope), updated_utc = VALUES(updated_utc)
+                    """,
+                    new
+                    {
+                        userId,
+                        quiet = s.QuietEnabled,
+                        start = quietStartMin,
+                        end = quietEndMin,
+                        hide = s.HideDetails,
+                        scope = s.ScheduleScope,
+                        now,
+                    },
+                    tx
+                );
             },
             ct
         );
@@ -141,27 +170,6 @@ public sealed class InboxStore(IMySqlDb db)
         return row is null ? UserNotifySettings.Default : new UserNotifySettings(row.QuietEnabled, row.QuietStartMin, row.QuietEndMin, row.HideDetails, row.ScheduleScope);
     }
 
-    /// <summary>Saves the user's settings; the quiet times are always written explicitly.</summary>
-    public Task SaveSettingsAsync(long userId, UserNotifySettings s, int quietStartMin, int quietEndMin, DateTime now, CancellationToken ct) =>
-        db.ExecuteAsync(
-            """
-            INSERT INTO notification_user_settings (user_id, quiet_enabled, quiet_start_min, quiet_end_min, hide_details, schedule_scope, updated_utc)
-            VALUES (@userId, @quiet, @start, @end, @hide, @scope, @now)
-            ON DUPLICATE KEY UPDATE quiet_enabled = VALUES(quiet_enabled), quiet_start_min = VALUES(quiet_start_min), quiet_end_min = VALUES(quiet_end_min),
-                hide_details = VALUES(hide_details), schedule_scope = VALUES(schedule_scope), updated_utc = VALUES(updated_utc)
-            """,
-            new
-            {
-                userId,
-                quiet = s.QuietEnabled,
-                start = quietStartMin,
-                end = quietEndMin,
-                hide = s.HideDetails,
-                scope = s.ScheduleScope,
-                now,
-            },
-            ct
-        );
 
     private sealed class SettingsRow
     {

@@ -80,12 +80,20 @@ public sealed class NotifyPreferences(InboxStore store, NotificationRouting rout
                 cells.Add((type.Key, ch, on, on == cfg.DefaultFor(ch)));
             }
 
-        await store.SavePrefsAsync(userId, cells, ct).ConfigureAwait(false);
         // A choice the page did not post (no scope row was shown; quiet times left blank while switched off) keeps what is stored.
+        // Everything is read first and then written in one transaction, so a failed save changes nothing.
         var stored = await store.SettingsAsync(userId, ct).ConfigureAwait(false);
         var scope = UserNotifySettings.Scopes.Contains(settings.ScheduleScope) ? settings.ScheduleScope : stored.ScheduleScope;
         await store
-            .SaveSettingsAsync(userId, settings with { ScheduleScope = scope }, quietStartMin ?? stored.QuietStartMin ?? defaultStartMin, quietEndMin ?? stored.QuietEndMin ?? defaultEndMin, time.GetUtcNow().UtcDateTime, ct)
+            .SaveAsync(
+                userId,
+                cells,
+                settings with { ScheduleScope = scope },
+                quietStartMin ?? stored.QuietStartMin ?? defaultStartMin,
+                quietEndMin ?? stored.QuietEndMin ?? defaultEndMin,
+                time.GetUtcNow().UtcDateTime,
+                ct
+            )
             .ConfigureAwait(false);
     }
 
