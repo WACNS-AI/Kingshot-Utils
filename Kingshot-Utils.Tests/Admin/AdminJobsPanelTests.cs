@@ -132,6 +132,8 @@ public class AdminJobsPanelTests
             sp.GetRequiredService<CrawlerJob>(),
             jobs,
             sp.GetRequiredService<ISiteSettingsService>(),
+            sp.GetRequiredService<Kingshot_Utils.Features.AdminSite.INeedsYouService>(),
+            sp.GetRequiredService<Kingshot_Utils.Settings.ISettings>(),
             time,
             NullLogger<AdminOverviewService>.Instance
         );
