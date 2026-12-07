@@ -109,6 +109,7 @@ public class SiteSecurityFormsTests
         "ListFoldRows",
         "ListPageSize",
         "AdminListPageSize",
+        "RosterShowAllMax",
         "SummaryCacheSeconds",
         "SummaryTimeoutSeconds",
         "TrafficMaxWindowDays",

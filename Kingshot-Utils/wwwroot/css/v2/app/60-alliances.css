@@ -56,20 +56,20 @@
 
   .k-ally-hero__id {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: var(--k-space-4);
+    gap: var(--k-space-3);
   }
 
   .k-ally-hero__id > .k-page-header {
-    flex: 1 1 18rem;
+    flex: 1 1 0;
     min-inline-size: 0;
   }
 
   .k-ally-flag {
-    --k-avatar-size: 4.5rem;
-    inline-size: 4.5rem;
-    block-size: 4.5rem;
+    --k-avatar-size: 3.5rem;
+    inline-size: 3.5rem;
+    block-size: 3.5rem;
+    flex: none;
     border-radius: var(--k-radius-md);
     object-fit: cover;
   }
@@ -81,13 +81,142 @@
     gap: var(--k-space-2) var(--k-space-4);
   }
 
-  .k-ally-stats {
+  /* The hero: identity, then a scoreboard row of three, then the age line and the actions. */
+  .k-ally-hero {
+    gap: var(--k-space-2);
+    padding-block: var(--k-space-3);
+  }
+
+  .k-ally-hero__id > .k-page-header {
+    margin-block-end: 0;
+    align-items: center;
+  }
+
+  .k-ally-hero .k-page-title {
+    font-size: var(--k-text-2xl);
+  }
+
+  .k-ally-hero .k-page-lead {
+    font-size: var(--k-text-sm);
+  }
+
+  .k-ally-colour-chip {
+    gap: var(--k-space-2);
+  }
+
+  .k-ally-colour-chip__dot {
+    display: inline-block;
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+    border-radius: 50%;
+    background: var(--k-accent);
+  }
+
+  .k-ally-board {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-    gap: var(--k-space-5);
+    grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr));
+    gap: var(--k-space-3);
+    align-items: start;
+  }
+
+  .k-ally-board .k-stat__value {
+    font-size: var(--k-text-xl);
+    background: none;
+    -webkit-text-fill-color: currentColor;
+  }
+
+  .k-ally-board [data-stat="power"] .k-stat__value {
+    font-size: var(--k-text-2xl);
+    background-image: linear-gradient(100deg, var(--k-text) 15%, color-mix(in srgb, var(--k-accent-2) 65%, var(--k-text)) 100%);
+    -webkit-text-fill-color: transparent;
+  }
+
+  .k-ally-board__sub {
+    margin: 0;
+  }
+
+  .k-ally-actions {
+    display: grid;
+    gap: var(--k-space-3);
+  }
+
+  .k-ally-actions .k-page-actions {
+    flex-wrap: wrap;
+  }
+
+  /* Phone: Compare and the owner's colour link live in the More sheet; wide screens show them in the row. */
+  .k-ally-actions__wide {
+    display: none;
+  }
+
+  @media (min-width: 40rem) {
+    .k-ally-actions__wide {
+      display: contents;
+    }
+
+    .k-ally-more {
+      display: none;
+    }
+
+    .k-ally-board [data-stat="power"] .k-stat__value {
+      font-size: var(--k-text-3xl);
+    }
+
+    .k-ally-board .k-stat__value {
+      font-size: var(--k-text-2xl);
+    }
+  }
+
+  @media (min-width: 72rem) {
+    .k-ally-hero {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
+      align-items: center;
+    }
+
+    .k-ally-actions {
+      justify-items: end;
+    }
+
+    .k-ally-actions .k-page-actions {
+      justify-content: flex-end;
+    }
+  }
+
+  /* The roster's heading row: "Members (98)", the quiet chip and the sort note. */
+  .k-ally-roster-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-2) var(--k-space-3);
+    margin-block: var(--k-space-4) var(--k-space-3);
+  }
+
+  .k-ally-roster-head .k-ally-section {
+    margin: 0;
+  }
+
+  .k-ally-sorted {
+    margin-inline-start: auto;
   }
 
   /* Roster */
+  @media (max-width: 639.98px) {
+    /* On a phone each member is a name line and two columns of figures, so the first screen holds two members. */
+    .k-ally-roster.k-table--stack tbody tr {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: var(--k-space-4);
+    }
+
+    .k-ally-roster.k-table--stack tbody td:first-child {
+      grid-column: 1 / -1;
+    }
+
+    .k-ally-roster.k-table--stack tbody td {
+      padding-block: var(--k-space-1);
+    }
+  }
+
   .k-ally-who {
     display: inline-flex;
     align-items: center;

@@ -85,6 +85,30 @@ public class RosterPagingTests
         Assert.Equal(4, page.Pages);
     }
 
+    [Theory]
+    [InlineData(99, 150, 1, 5, 99)]
+    [InlineData(150, 150, 3, 5, 99)]
+    [InlineData(151, 150, 1, 25, 25)]
+    public void RequestFor_shows_all_up_to_the_limit_and_pages_above_it(int count, int max, int page, int pageSize, int expectedSize)
+    {
+        var request = RosterPaging.RequestFor(count, max, page, pageSize);
+
+        if (count <= max)
+            Assert.Equal(new PageRequest(1, count), request);
+        else
+            Assert.Equal(expectedSize, request.Size);
+    }
+
+    [Fact]
+    public void SortQuery_is_empty_for_the_default_order_and_spells_the_rest()
+    {
+        Assert.Equal("", RosterPaging.SortQuery(RosterSort.Power, true));
+        Assert.Equal("?sort=power&dir=asc", RosterPaging.SortQuery(RosterSort.Power, false));
+        Assert.Equal("?sort=kills&dir=desc", RosterPaging.SortQuery(RosterSort.Kills, true));
+        Assert.Equal("?sort=tc&dir=asc", RosterPaging.SortQuery(RosterSort.TownCenter, false));
+        Assert.Equal("?sort=name&dir=asc", RosterPaging.SortQuery(RosterSort.Name, false));
+    }
+
     [Fact]
     public void ParseSort_unknown_is_power()
     {

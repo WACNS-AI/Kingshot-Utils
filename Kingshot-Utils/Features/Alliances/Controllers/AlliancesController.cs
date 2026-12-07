@@ -126,7 +126,9 @@ public sealed class AlliancesController(
         Paged<AllianceMemberVm>? members = null;
         if (data.Model is { } alliance)
         {
-            var request = PageRequest.From(page, (await settings.GetAsync(ct)).ListPageSize);
+            var siteSettings = await settings.GetAsync(ct);
+            // A roster up to the show-all limit is one page with every member; a larger one is paged.
+            var request = RosterPaging.RequestFor(alliance.Roster.Count, siteSettings.RosterShowAllMax, page, siteSettings.ListPageSize);
             // A removed member keeps its place in the order, but its name must not decide where it sits.
             var roster = alliance.Roster.Select(m => removed.Contains(m.GovernorId) ? m with { NickName = null } : m).ToList();
             members = RosterPaging.Page(roster, rosterSort, descending, request);

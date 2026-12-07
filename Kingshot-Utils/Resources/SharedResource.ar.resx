@@ -3597,4 +3597,17 @@
   <data name="Admin.Users.Done.manager-removed" xml:space="preserve"><value>أُزيل دور المدير.</value></data>
   <data name="Admin.Users.Error.manager-owner" xml:space="preserve"><value>لا يمكن تعيين حساب المالك كمدير.</value></data>
   <data name="Admin.Users.Error.manager-banned" xml:space="preserve"><value>لا يمكن تعيين حساب محظور كمدير.</value></data>
+  <data name="Admin.Settings.RosterShowAllMax" xml:space="preserve"><value>قائمة أعضاء التحالف: عرض كل الأعضاء حتى</value></data>
+  <data name="Admin.Settings.RosterShowAllMaxHelp" xml:space="preserve"><value>تعرض صفحة التحالف كل الأعضاء إذا لم يزد عددهم على هذا الرقم، وتُقسَّم القائمة الأكبر إلى صفحات. من 25 إلى 500.</value></data>
+  <data name="Admin.Error.RosterShowAllMaxRange" xml:space="preserve"><value>يجب أن يكون حد عرض كل الأعضاء عددًا صحيحًا من 25 إلى 500.</value></data>
+  <data name="Alliances.Members.Heading" xml:space="preserve"><value>الأعضاء ({0})</value></data>
+  <data name="Alliances.Quiet.Chip" xml:space="preserve"><value>خاملون: {0}</value></data>
+  <data name="Alliances.SortedBy" xml:space="preserve"><value>مرتّب حسب {0}</value></data>
+  <data name="Alliances.Change7d" xml:space="preserve"><value>7 أيام</value></data>
+  <data name="Alliances.ColourChip" xml:space="preserve"><value>لون التحالف</value></data>
+  <data name="Alliances.MembersOfCap" xml:space="preserve"><value>{0}/{1}</value></data>
+  <data name="Alliances.More" xml:space="preserve"><value>المزيد</value></data>
+  <data name="Alliances.RankInKingdom" xml:space="preserve"><value>#{0} في K{1}</value></data>
+  <data name="Alliances.Share" xml:space="preserve"><value>مشاركة</value></data>
+  <data name="Alliances.MoreTitle" xml:space="preserve"><value>مزيد من الإجراءات</value></data>
 </root>

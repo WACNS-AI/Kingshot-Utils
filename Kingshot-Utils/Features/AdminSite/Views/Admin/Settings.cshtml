@@ -188,6 +188,9 @@
                     <k-field label="@L["Admin.Settings.AdminListPageSize"].Value" hint="@L["Admin.Settings.AdminListPageSizeHelp"].Value">
                         <input id="AdminListPageSize" name="AdminListPageSize" type="number" inputmode="numeric" min="5" max="100" step="1" required value="@form.AdminListPageSize" />
                     </k-field>
+                    <k-field label="@L["Admin.Settings.RosterShowAllMax"].Value" hint="@L["Admin.Settings.RosterShowAllMaxHelp"].Value">
+                        <input id="RosterShowAllMax" name="RosterShowAllMax" type="number" inputmode="numeric" min="25" max="500" step="1" required value="@form.RosterShowAllMax" />
+                    </k-field>
                     <k-field label="@L["Admin.Settings.SummaryCacheSeconds"].Value" hint="@L["Admin.Settings.SummaryCacheSecondsHelp"].Value">
                         <input id="SummaryCacheSeconds" name="SummaryCacheSeconds" type="number" inputmode="numeric" min="0" max="3600" step="1" required value="@form.SummaryCacheSeconds" />
                     </k-field>

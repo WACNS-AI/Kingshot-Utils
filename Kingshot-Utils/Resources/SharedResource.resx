@@ -3597,4 +3597,17 @@
   <data name="Admin.Users.Done.manager-removed" xml:space="preserve"><value>The manager role was removed.</value></data>
   <data name="Admin.Users.Error.manager-owner" xml:space="preserve"><value>The owner account cannot be made a manager.</value></data>
   <data name="Admin.Users.Error.manager-banned" xml:space="preserve"><value>A banned account cannot be made a manager.</value></data>
+  <data name="Admin.Settings.RosterShowAllMax" xml:space="preserve"><value>Alliance roster: show every member up to</value></data>
+  <data name="Admin.Settings.RosterShowAllMaxHelp" xml:space="preserve"><value>An alliance page lists every member when the roster has this many or fewer; a larger roster is split into pages. 25 to 500.</value></data>
+  <data name="Admin.Error.RosterShowAllMaxRange" xml:space="preserve"><value>The roster show-all limit must be a whole number from 25 to 500.</value></data>
+  <data name="Alliances.Members.Heading" xml:space="preserve"><value>Members ({0})</value></data>
+  <data name="Alliances.Quiet.Chip" xml:space="preserve"><value>Quiet: {0}</value></data>
+  <data name="Alliances.SortedBy" xml:space="preserve"><value>Sorted by {0}</value></data>
+  <data name="Alliances.Change7d" xml:space="preserve"><value>7 days</value></data>
+  <data name="Alliances.ColourChip" xml:space="preserve"><value>Alliance colour</value></data>
+  <data name="Alliances.MembersOfCap" xml:space="preserve"><value>{0}/{1}</value></data>
+  <data name="Alliances.More" xml:space="preserve"><value>More</value></data>
+  <data name="Alliances.RankInKingdom" xml:space="preserve"><value>#{0} in K{1}</value></data>
+  <data name="Alliances.Share" xml:space="preserve"><value>Share</value></data>
+  <data name="Alliances.MoreTitle" xml:space="preserve"><value>More actions</value></data>
 </root>

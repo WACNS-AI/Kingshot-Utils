@@ -61,4 +61,37 @@ public sealed class ScoutPagesJourney(JourneySite site, Browser browser)
                 await journey.AssertCleanAsync();
             }
         );
+
+    /// <summary>On a phone the alliance roster starts in the first screen, under one hero that shows the power once.</summary>
+    [JourneyTheory]
+    [MemberData(nameof(JourneyLayouts.All), MemberType = typeof(JourneyLayouts))]
+    public Task Alliance_page_leads_with_its_roster(int width, string language) =>
+        JourneyPage.RunAsync(
+            browser,
+            site.BaseUrl,
+            width,
+            language,
+            nameof(ScoutPagesJourney) + "Alliance",
+            async journey =>
+            {
+                var page = journey.Page;
+                await journey.GotoAsync($"/alliances/{SeededSite.KingdomId}/{SeededSite.AllianceTag}");
+                Assert.Equal(1, await page.Locator("[data-stat=power]").CountAsync());
+                Assert.Equal(0, await page.Locator(".k-pass").CountAsync());
+                var title = (await page.Locator("h1#alliance-title").InnerTextAsync()).Trim();
+                Assert.False(string.IsNullOrWhiteSpace(title));
+                if (width <= JourneyPage.PhoneWidth)
+                {
+                    var viewport = page.ViewportSize!.Height;
+                    var headTop = await page.Locator("#roster-title").EvaluateAsync<double>("e => e.getBoundingClientRect().top");
+                    var rowTop = await page.Locator("tr.k-ally-member").Nth(1).EvaluateAsync<double>("e => e.getBoundingClientRect().top");
+                    Assert.True(headTop < viewport, $"roster heading at {headTop}px, viewport {viewport}px");
+                    Assert.True(rowTop < viewport, $"second member row at {rowTop}px, viewport {viewport}px");
+                    var heroBottom = await page.Locator(".k-ally-hero").EvaluateAsync<double>("e => e.getBoundingClientRect().height");
+                    Assert.True(heroBottom <= 360, $"hero is {heroBottom}px tall");
+                }
+
+                await journey.AssertCleanAsync();
+            }
+        );
 }

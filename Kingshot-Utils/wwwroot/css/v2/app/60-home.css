@@ -549,31 +549,13 @@
     outline-offset: 2px;
   }
 
-  .k-home-tile[data-tone="gold"] {
-    --_tone: var(--k-warn);
-  }
-
-  .k-home-tile[data-tone="ember"],
-  .k-home-tile[data-tone="crimson"] {
-    --_tone: var(--k-loss);
-  }
-
-  .k-home-tile[data-tone="sage"],
-  .k-home-tile[data-tone="teal"] {
-    --_tone: var(--k-win);
-  }
-
-  .k-home-tile[data-tone="violet"] {
-    --_tone: var(--k-series-1);
-  }
-
   .k-home-tile-icon {
     display: grid;
     place-items: center;
     inline-size: 2.25rem;
     block-size: 2.25rem;
     border-radius: var(--k-radius-sm);
-    background: color-mix(in srgb, var(--_tone) 22%, var(--k-surface));
+    background: linear-gradient(135deg, color-mix(in srgb, var(--k-accent) 16%, var(--k-surface)), color-mix(in srgb, var(--k-accent-2) 16%, var(--k-surface)));
   }
 
   /* --- Kingdom and alliance fold --- */

@@ -169,6 +169,11 @@ public sealed class AdminController(
         )
             errors.Add("AdminListPageSizeRange");
         if (
+            form.RosterShowAllMax is { } rosterShowAll
+            && !InRange(rosterShowAll, SiteSettings.MinRosterShowAllMax, SiteSettings.MaxRosterShowAllMax)
+        )
+            errors.Add("RosterShowAllMaxRange");
+        if (
             form.SummaryCacheSeconds is { } cacheSeconds
             && !InRange(cacheSeconds, SiteSettings.MinSummaryCacheSeconds, SiteSettings.MaxSummaryCacheSeconds)
         )
@@ -409,6 +414,7 @@ public sealed class AdminController(
                 ShareCardMaxAgeHours = form.ShareCardMaxAgeHours ?? current.ShareCardMaxAgeHours,
                 ShareCardRenderSlots = form.ShareCardRenderSlots ?? current.ShareCardRenderSlots,
                 AdminListPageSize = form.AdminListPageSize ?? current.AdminListPageSize,
+                RosterShowAllMax = form.RosterShowAllMax ?? current.RosterShowAllMax,
                 SummaryCacheSeconds = form.SummaryCacheSeconds ?? current.SummaryCacheSeconds,
                 SummaryTimeoutSeconds = form.SummaryTimeoutSeconds ?? current.SummaryTimeoutSeconds,
                 UsageCheckSeconds = form.UsageCheckSeconds ?? current.UsageCheckSeconds,
