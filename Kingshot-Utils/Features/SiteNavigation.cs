@@ -164,6 +164,15 @@ public static class SiteNavigation
     ];
 
     /// <summary>
+    /// Whether <paramref name="alliance"/> is the visitor's own for the person-aware Alliance tab. Only an alliance the player chose
+    /// (Personal) or their claimed governor's (Linked) counts; a remembered or site alliance never does, so the tab does not flip on reload.
+    /// </summary>
+    public static bool IsMyAlliance(Entry.EntryAlliance? alliance, int kid, string tag) =>
+        alliance is { Source: Entry.EntrySource.Personal or Entry.EntrySource.Linked } a
+        && a.Kid == kid
+        && string.Equals(a.Tag, tag, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
     /// Which tab and item a GET path marks, or null for a page in no tab. The home page marks Today. <paramref name="isMyAlliance"/> is the
     /// person-aware rule: an alliance page (<c>/alliances/{kid}/{tag}</c>) that is the visitor's own marks Alliance, any other marks Scout.
     /// A KvK page for a kingdom (<c>/kvk/{kid}/opponent</c>, <c>/kvk/{kid}/prep</c>) marks KvK and its own item when the menu has one.

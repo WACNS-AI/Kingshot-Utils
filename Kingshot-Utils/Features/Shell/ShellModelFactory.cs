@@ -86,7 +86,7 @@ public static class ShellModelFactory
         // Which tab and page this request marks. An alliance page marks Alliance only when it is the visitor's own (the resolved alliance).
         var active = SiteNavigation.Resolve(
             request.Path.Value,
-            (kid, tag) => myAlliance is { } a && a.Kid == kid && string.Equals(a.Tag, Uri.UnescapeDataString(tag), StringComparison.OrdinalIgnoreCase),
+            (kid, tag) => SiteNavigation.IsMyAlliance(myAlliance, kid, Uri.UnescapeDataString(tag)),
             pickingAlliance: string.Equals(request.Query["pick"], "mine", StringComparison.OrdinalIgnoreCase)
         );
         var activeTab = active is { } found && tabs.Any(t => t.Id == found.TabId) ? found.TabId : null;
