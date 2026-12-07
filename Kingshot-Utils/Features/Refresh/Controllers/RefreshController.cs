@@ -1,3 +1,4 @@
+using Kingshot_Utils.Features.Privacy;
 using Kingshot_Utils.Features.Access;
 using Kingshot_Utils.Features.Accounts;
 using Kingshot_Utils.MightPulse;
@@ -14,12 +15,13 @@ namespace Kingshot_Utils.Features.Refresh.Controllers;
 /// with the outcome in <c>?refreshed=</c>. The refresh runs in the visitor lane: a refresh that does not finish within the page's wait
 /// is answered <c>pending</c> and the page it goes back to fills itself in when the data is ready.
 /// </summary>
+[ListsPlayers(PrivacySurface.Profile)]
 public sealed class RefreshController(
     RefreshService refresh,
     ResilientMightPulseClient fetches,
     IAccessService access,
     BrowseOtherGate browse,
-    PlayerRemovals removals,
+    Kingshot_Utils.Features.Privacy.IPlayerPrivacy privacy,
     CurrentVisitor visitor,
     GovernorLinkStore links,
     HomeKingdomResolver homes,
@@ -96,7 +98,7 @@ public sealed class RefreshController(
         {
             // The profile page (players/{id}, governor ids only) needs player.lookup and refuses a removed player; the Home page
             // also shows the signed-in visitor's own linked player without that feature.
-            PlayerResource { IdType: PlayerIdType.GovernorId } p => !await removals.IsRemovedAsync(p.Id, p.Id, ct)
+            PlayerResource { IdType: PlayerIdType.GovernorId } p => !await privacy.IsOptedOutAsync(p.Id, p.Id, ct)
                 && (await access.CanAsync("player.lookup", ct) || await IsOwnLinkedPlayerAsync(p.Id, ct)),
             // The compare page needs player.compare and never fetches a batch that holds a removed player (it filters them out).
             PlayersBatchResource b => await access.CanAsync("player.compare", ct) && !await AnyRemovedAsync(b.Ids, ct),
@@ -174,7 +176,7 @@ public sealed class RefreshController(
     {
         foreach (var id in ids)
         {
-            if (await removals.IsRemovedAsync(id, id, ct))
+            if (await privacy.IsOptedOutAsync(id, id, ct))
                 return true;
         }
 

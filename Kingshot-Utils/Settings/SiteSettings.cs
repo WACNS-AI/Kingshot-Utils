@@ -857,6 +857,20 @@ public sealed record SiteSettings
 
     /// <summary>Owner text at the top of the public Bear Hunt page; null shows the built-in localized line.</summary>
     public string? BearHuntIntro { get; init; }
+
+    // ---------------------------------------------------------------- opt-out (Admin → Removals) --
+
+    /// <summary>Catalog key <c>privacy.auto_accept_verified</c>: a verified holder's own opt-out is accepted at once.</summary>
+    public bool PrivacyAutoAcceptVerified { get; init; } = true;
+
+    /// <summary>Catalog key <c>privacy.auto_accept_methods</c>: the verification methods that may opt out at once (a screenshot can be forged, and this path deletes data).</summary>
+    public IReadOnlyList<string> PrivacyAutoAcceptMethods { get; init; } = ["claim", "rename-code", "owner"];
+
+    /// <summary>Catalog key <c>privacy.surface.board</c>: <c>mask</c> keeps an opted-out player's row as "Hidden player"; <c>drop</c> removes it.</summary>
+    public string PrivacySurfaceBoard { get; init; } = "mask";
+
+    /// <summary>Catalog key <c>privacy.surface.roster</c>: as <see cref="PrivacySurfaceBoard"/>, for alliance rosters.</summary>
+    public string PrivacySurfaceRoster { get; init; } = "mask";
 }
 
 /// <summary>reCAPTCHA key kinds: <see cref="Checkbox"/> is v2 "I'm not a robot"; <see cref="Score"/> is v3 (invisible, scored).</summary>

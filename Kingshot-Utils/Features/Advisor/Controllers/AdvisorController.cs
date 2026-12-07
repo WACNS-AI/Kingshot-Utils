@@ -1,3 +1,4 @@
+using Kingshot_Utils.Features.Privacy;
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.Reflection;
@@ -23,9 +24,10 @@ namespace Kingshot_Utils.Features.Advisor.Controllers;
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 [Route("advisor")]
 [EnableRateLimiting(LiveApiRateLimiting.PolicyName)]
+[ListsPlayers(PrivacySurface.Profile)]
 public sealed class AdvisorController(
     AdvisorAccountStore accounts, CurrentVisitor visitor, UserHomeStore home, GameCalendarService calendar, TimeProvider time,
-    GovernorLinkStore links, IMightPulseClient mightPulse, RefreshService refresh, IAccessService access, BrowseOtherGate browse, PlayerRemovals removals,
+    GovernorLinkStore links, IMightPulseClient mightPulse, RefreshService refresh, IAccessService access, BrowseOtherGate browse, Kingshot_Utils.Features.Privacy.IPlayerPrivacy privacy,
     IStringLocalizer<SharedResource> l
 ) : Controller
 {
@@ -167,7 +169,7 @@ public sealed class AdvisorController(
     }
 
     private async Task<bool> MayImportAsync(string governorId, CancellationToken ct) =>
-        await access.CanAsync("player.lookup", ct) && !await removals.IsRemovedAsync(governorId, governorId, ct);
+        await access.CanAsync("player.lookup", ct) && !await privacy.IsOptedOutAsync(governorId, governorId, ct);
 
     private async Task ApplyVisibleProfileAsync(AdvisorAccount account, PlayerDto profile, CancellationToken ct)
     {

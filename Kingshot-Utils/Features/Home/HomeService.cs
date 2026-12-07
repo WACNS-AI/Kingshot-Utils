@@ -1,3 +1,4 @@
+using Kingshot_Utils.Features.Privacy;
 using System.Globalization;
 using Kingshot_Utils.Features.Access;
 using Kingshot_Utils.Features.Accounts;
@@ -17,6 +18,7 @@ namespace Kingshot_Utils.Features.Home;
 /// status: a failing (or throwing) section becomes that section's problem, never the page's. The War Room, the intel feed
 /// and the gift card are optional sections: each is nothing when its service is not wired or it fails.
 /// </summary>
+[ListsPlayers(PrivacySurface.Profile)]
 public sealed class HomeService(
     Accounts.HomeKingdomResolver homes,
     AllianceService alliances,
@@ -36,7 +38,7 @@ public sealed class HomeService(
     HomeClaimService? claim = null,
     ISiteSettingsService? settings = null,
     IAccessService? access = null,
-    Kingshot_Utils.Features.SitePages.PlayerRemovals? removals = null
+    Kingshot_Utils.Features.Privacy.IPlayerPrivacy? privacy = null
 )
 {
     public async Task<HomeVm> GetAsync(CancellationToken ct)
@@ -190,7 +192,7 @@ public sealed class HomeService(
             return null;
 
         var gid = link.GovernorId;
-        if (removals is not null && await removals.IsRemovedAsync(gid, gid, ct))
+        if (privacy is not null && await privacy.IsOptedOutAsync(gid, gid, ct))
             return null;
 
         var page = await Guard("you", async () => Map(await players.GetProfileAsync(gid, ct), p => YouVm.From(gid, p)));

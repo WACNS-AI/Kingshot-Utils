@@ -127,7 +127,7 @@ public sealed class AdvisorPageTests
         Assert.DoesNotMatch("""name="Account.MapX"[^>]*value="912" """.TrimEnd(), restricted);
 
         var removals = site.Services.GetRequiredService<PlayerRemovals>();
-        var removal = await removals.RequestAsync("183828662", null, "Remove the test governor", null);
+        var removal = (await removals.RequestAsync("183828662", null, "Remove the test governor", null)).RequestId;
         Assert.True(await removals.AcceptAsync(removal, null));
         var removed = await (await player.GetAsync("/advisor")).Content.ReadAsStringAsync();
         Assert.DoesNotContain("Test Governor", removed);

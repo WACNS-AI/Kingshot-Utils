@@ -1,3 +1,4 @@
+using Kingshot_Utils.Features.Privacy;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.DomainEvents;
 using Kingshot_Utils.Features.Events;
@@ -18,7 +19,8 @@ public sealed record EntryEdit(long Id, bool Expected, bool? Joined, long? Damag
 /// Hunts and their per-player lines. Players on the removal list are never added. Every write that changes results
 /// raises <see cref="BearHuntResultsSaved"/>.
 /// </summary>
-public sealed class BearHuntStore(IMySqlDb db, IDomainEventPublisher events, TimeProvider time, PlayerRemovals removals)
+[ListsPlayers(PrivacySurface.Board)]
+public sealed class BearHuntStore(IMySqlDb db, IDomainEventPublisher events, TimeProvider time, Kingshot_Utils.Features.Privacy.IPlayerPrivacy privacy)
 {
     public const int MaxNote = 500;
     public const int MaxName = 64;
@@ -371,7 +373,7 @@ public sealed class BearHuntStore(IMySqlDb db, IDomainEventPublisher events, Tim
             if (match is not null)
             {
                 var resolvedId = match.GovernorId ?? gid;
-                if (resolvedId is not null && await removals.IsRemovedAsync(resolvedId, null, ct))
+                if (resolvedId is not null && await privacy.IsOptedOutAsync(resolvedId, null, ct))
                     continue;
                 var joined = r.Joined ?? joinedFromDamage ?? match.Joined;
                 var next = match with
@@ -458,7 +460,7 @@ public sealed class BearHuntStore(IMySqlDb db, IDomainEventPublisher events, Tim
     {
         if (governorId is null && name is null)
             return false;
-        if (governorId is not null && await removals.IsRemovedAsync(governorId, null, ct))
+        if (governorId is not null && await privacy.IsOptedOutAsync(governorId, null, ct))
             return false;
         var now = Now;
         return await db.ExecuteAsync(

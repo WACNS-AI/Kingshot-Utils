@@ -1,3 +1,4 @@
+using Kingshot_Utils.Features.Privacy;
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
@@ -30,11 +31,13 @@ public sealed record AllianceHit(int Kid, string Tag, long? Aid, string? Name, l
 /// <c>search_players</c> / <c>search_alliances</c>. Indexing never fails the save that triggered it. Players on the removal
 /// list (when one is registered) get no row, wherever they appear (a roster, a batch, a board).
 /// </summary>
+[ListsPlayers(PrivacySurface.Search)]
+[ListsPlayers(PrivacySurface.Suggest)]
 public sealed class SearchIndex(
     IMySqlDb db,
     TimeProvider time,
     ILogger<SearchIndex>? logger = null,
-    Kingshot_Utils.Features.SitePages.PlayerRemovals? removals = null
+    Kingshot_Utils.Features.Privacy.IPlayerPrivacy? privacy = null
 )
 {
     private const string PowerBoardPlayers = "personal_power";
@@ -53,8 +56,8 @@ public sealed class SearchIndex(
             var players = new List<PlayerRow>();
             var alliances = new List<AllianceRow>();
             Collect(copy.Key.Split(':', 2)[0], copy.Json, players, alliances);
-            if (removals is not null)
-                players = await WithoutRemovedAsync(players, removals, ct);
+            if (privacy is not null)
+                players = await WithoutRemovedAsync(players, privacy, ct);
             await UpsertPlayersAsync(players, ct);
             await UpsertAlliancesAsync(alliances, ct);
         }
@@ -66,14 +69,14 @@ public sealed class SearchIndex(
 
     private static async Task<List<PlayerRow>> WithoutRemovedAsync(
         List<PlayerRow> rows,
-        Kingshot_Utils.Features.SitePages.PlayerRemovals removals,
+        Kingshot_Utils.Features.Privacy.IPlayerPrivacy privacy,
         CancellationToken ct
     )
     {
         var kept = new List<PlayerRow>(rows.Count);
         foreach (var r in rows)
         {
-            if (!await removals.IsRemovedAsync(r.GovernorId, r.Uid, ct))
+            if (!await privacy.IsOptedOutAsync(r.GovernorId, r.Uid, ct))
                 kept.Add(r);
         }
 

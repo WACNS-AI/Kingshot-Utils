@@ -2,6 +2,9 @@
 @using Kingshot_Utils.Admin
 @using Kingshot_Utils.Components
 @using Kingshot_Utils.Features.AdminMembers
+@using Kingshot_Utils.Features.Me
+@using Kingshot_Utils.Features.Privacy
+@using Kingshot_Utils.Features.SitePages
 @using Microsoft.AspNetCore.Html
 @model AdminRemovalsPageModel
 @{
@@ -30,6 +33,7 @@
                         <th>@L["Admin.Removals.GovernorId"]</th>
                         <th>@L["Admin.Removals.Uid"]</th>
                         <th>@L["Admin.Removals.Since"]</th>
+                        <th>@L["Admin.Removals.Source"]</th>
                         <th><span class="k-sr">@L["Admin.Removals.Undo"]</span></th>
                     </tr>
                     </thead>
@@ -49,6 +53,7 @@
                                 }
                             </td>
                             <td class="k-mem-mute"><time datetime="@Iso(p.RemovedUtc)" data-local="both">@Plain(p.RemovedUtc)</time></td>
+                            <td data-removal-source="@p.Source">@(p.Source == RemovalSources.Self ? L["Admin.Removals.Source.self"] : L["Admin.Removals.Source.owner"])</td>
                             <td>
                                 <form method="post" action="/admin/removals/undo">
                                     @Html.AntiForgeryToken()
@@ -134,6 +139,40 @@
         </k-table>
     }
 </section>
+
+@if (Model.Rules is { } rules)
+{
+    <section class="k-card k-mem-sec" aria-labelledby="removals-rules" data-privacy-rules>
+        <header class="k-mem-head"><h2 class="k-mem-title" id="removals-rules">@L["Admin.Removals.Rules"]</h2></header>
+        <p class="k-mem-lede">@L["Admin.Removals.RulesHelp"]</p>
+        <form method="post" action="/admin/removals/settings" class="k-mem-stack">
+            @Html.AntiForgeryToken()
+            <k-check type="checkbox" id="rule-auto" name="autoAccept" value="true" checked="@rules.AutoAccept" label="@L["Admin.Removals.AutoAccept"].Value" />
+            <fieldset class="k-mem-stack">
+                <legend>@L["Admin.Removals.AutoMethods"]</legend>
+                <p class="k-mem-mute">@L["Admin.Removals.AutoMethodsHelp"]</p>
+                @foreach (var method in VerificationMethods.All)
+                {
+                    <k-check type="checkbox" id="rule-method-@method" name="methods" value="@method" checked="@rules.Methods.Contains(method)" label="@L["Admin.Removals.Method." + method].Value" />
+                }
+            </fieldset>
+            <k-field label="@L["Admin.Removals.SurfaceBoard"].Value" hint="@L["Admin.Removals.SurfaceHelp"].Value">
+                <select id="rule-board" name="board">
+                    <option value="mask" selected="@(rules.Board == PrivacyModes.Mask)">@L["Admin.Removals.Mode.mask"]</option>
+                    <option value="drop" selected="@(rules.Board == PrivacyModes.Drop)">@L["Admin.Removals.Mode.drop"]</option>
+                </select>
+            </k-field>
+            <k-field label="@L["Admin.Removals.SurfaceRoster"].Value" hint="@L["Admin.Removals.SurfaceHelp"].Value">
+                <select id="rule-roster" name="roster">
+                    <option value="mask" selected="@(rules.Roster == PrivacyModes.Mask)">@L["Admin.Removals.Mode.mask"]</option>
+                    <option value="drop" selected="@(rules.Roster == PrivacyModes.Drop)">@L["Admin.Removals.Mode.drop"]</option>
+                </select>
+            </k-field>
+            <p class="k-mem-mute" data-privacy-fixed>@L["Admin.Removals.SurfaceFixed"]</p>
+            <div><k-button type="submit" data-privacy-rules-save>@L["Admin.Settings.Save"]</k-button></div>
+        </form>
+    </section>
+}
 
 <div data-removed-fold>
     <partial name="K/_Fold" model='KFoldVm.Folded("removals-removed", L["Admin.Removals.Removed"].Value, Model.Removed.Count, foldAt, removedBody(null), hint: string.Format(CultureInfo.CurrentCulture, L["Admin.Removals.RemovedHint"].Value, Model.Removed.Count.ToString("N0", CultureInfo.CurrentCulture)), headingLevel: 2)' />

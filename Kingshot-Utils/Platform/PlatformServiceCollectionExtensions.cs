@@ -86,6 +86,8 @@ public static class PlatformServiceCollectionExtensions
     {
         services.AddSingleton<Kingshot_Utils.Search.SearchIndex>();
         services.AddSingleton<Kingshot_Utils.Features.SitePages.PlayerRemovals>();
+        services.AddSingleton<Kingshot_Utils.Features.Privacy.IPlayerPrivacy, Kingshot_Utils.Features.Privacy.PlayerPrivacy>();
+        services.AddSingleton<Kingshot_Utils.Features.Privacy.IOptOutService, Kingshot_Utils.Features.Privacy.OptOutService>();
         services.AddHostedService<Kingshot_Utils.Search.SearchBackfill>();
 
         // Several nodes may share the database: background jobs run only on the node holding the job lock.

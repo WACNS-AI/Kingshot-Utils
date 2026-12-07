@@ -1,3 +1,4 @@
+using Kingshot_Utils.Features.Privacy;
 using System.Globalization;
 using Dapper;
 using Kingshot_Utils.Data;
@@ -59,10 +60,11 @@ internal sealed record SyncedRoster(int Kid, string Tag, HashSet<string> Members
 /// on the removal list may still register themselves, but their name and alliance are not stored, and roster
 /// registration skips them.
 /// </summary>
+[ListsPlayers(PrivacySurface.Code)]
 public sealed class GiftCodePlayers(
     IMySqlDb db,
     IMightPulseClient mightPulse,
-    PlayerRemovals removals,
+    Kingshot_Utils.Features.Privacy.IPlayerPrivacy privacy,
     GiftRedeemService queue,
     ISiteSettingsService settings,
     TimeProvider time,
@@ -207,7 +209,7 @@ public sealed class GiftCodePlayers(
         if (player is not null && !MayRegister(player, await settings.GetAsync(ct)))
             return new RegisterOutcome(RegisterResult.NotAllowed, governorId, true);
 
-        var removed = await removals.IsRemovedAsync(governorId, player?.Uid?.ToString(CultureInfo.InvariantCulture), ct);
+        var removed = await privacy.IsOptedOutAsync(governorId, player?.Uid?.ToString(CultureInfo.InvariantCulture), ct);
         await InsertAsync(
             governorId,
             player?.Kid is { } kid ? (int)kid : null,
@@ -282,7 +284,7 @@ public sealed class GiftCodePlayers(
             }
 
             var player = found is { IsOk: true } ? found.Value : null;
-            var removed = await removals.IsRemovedAsync(governorId, player?.Uid?.ToString(CultureInfo.InvariantCulture), ct);
+            var removed = await privacy.IsOptedOutAsync(governorId, player?.Uid?.ToString(CultureInfo.InvariantCulture), ct);
             if (
                 await InsertAsync(
                     governorId,
@@ -382,7 +384,7 @@ public sealed class GiftCodePlayers(
                 continue;
             var governorId = gidValue.ToString(CultureInfo.InvariantCulture);
             members.Add(governorId);
-            if (await removals.IsRemovedAsync(gidValue, member.Uid, ct))
+            if (await privacy.IsOptedOutAsync(gidValue, member.Uid, ct))
             {
                 skipped++;
                 continue;

@@ -148,6 +148,7 @@ public class MigrationRunnerTests
                 "0053_password_signin",
                 "0054_manager_role",
                 "0055_governor_verifications",
+                "0058_player_removals_self_service",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );
