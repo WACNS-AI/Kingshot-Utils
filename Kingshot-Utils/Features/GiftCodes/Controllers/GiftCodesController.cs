@@ -117,6 +117,12 @@ public sealed class GiftCodesController(
                 notice = "not-yours";
         }
 
+        if (!ownerView && Request.Query.ContainsKey("id"))
+        {
+            // Only the owner's view reads an ID; for anyone else it shows nothing, so no link, form or canonical address on the page echoes it.
+            Request.QueryString = QueryString.Create(Request.Query.Where(q => !q.Key.Equals("id", StringComparison.OrdinalIgnoreCase)));
+        }
+
         var (followed, runNotice) = await FollowedRunAsync(runId, governorId, ct);
         notice = runNotice ?? notice;
         var vm = await planner.BuildAsync(new GiftPageRequest(await meAccessor.GetAsync(ct), page, governorId, ownerView, notice, past, open, ownerView && followed is { } fr ? new ClaimRunVm(fr.Id, fr.Status, fr.Active, fr.Codes.Count(c => c.Result is not null), fr.Codes.Count, null) : null), ct);

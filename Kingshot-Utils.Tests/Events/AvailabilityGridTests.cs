@@ -128,7 +128,9 @@ public class AvailabilityGridTests
     public void The_sign_up_settings_are_sound_in_the_catalog()
     {
         Assert.Empty(SettingsCatalogTests.Problems(EventSettings.Definitions.ToList()));
-        Assert.All(EventSettings.Definitions, d => Assert.StartsWith("events.", d.Key));
+        // The sign-up keys (S7-d) and S2-2's schedule and game keys share this class; each key sits in its own group.
+        Assert.All(EventSettings.Definitions, d => Assert.StartsWith(d.Group + ".", d.Key));
+        Assert.Contains(EventSettings.Definitions, d => d.Key.StartsWith("events.", StringComparison.Ordinal));
         // Every group size the admin may pick divides the day.
         Assert.All(EventSettings.GroupHourChoices, c => Assert.Equal(0, 24 % int.Parse(c, CultureInfo.InvariantCulture)));
     }

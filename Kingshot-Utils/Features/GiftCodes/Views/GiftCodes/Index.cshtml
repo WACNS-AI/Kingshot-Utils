@@ -92,7 +92,8 @@
         <k-button kind="glass" size="sm" data-claim-reload hidden>@L["Problem.Reload"]</k-button>
     </div>
 }
-else if (Model.Notice is { } notice)
+@* "busy" is said while a run is active, so a notice shows beside the run's progress, not instead of it. *@
+@if (Model.Notice is { } notice && (run is not { Active: true } || notice == "busy"))
 {
     <div data-me-notice="@notice">
         <partial name="K/_Notice" model='new KNoticeVm(bad ? "error" : "info", L[$"GiftCodes.Me.Notice.{notice}"].Value!, null)' />
