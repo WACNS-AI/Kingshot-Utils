@@ -102,10 +102,9 @@ public class PublicHomePagesTests
         var (_, html) = await GetAsync(f, "/");
 
         // One search field: a text box that posts to the Intel page, not the three old lookup forms.
-        var search = RenderedForm.One(html, "/intel");
+        var search = RenderedForm.With(html, "/intel").First(f => f.Offered.SequenceEqual(["q"]));
         Assert.Equal("get", search.Method);
         Assert.Equal(["q"], search.Offered);
-        Assert.DoesNotContain("data-suggest-url", html);
     }
 
     [Fact]
@@ -115,7 +114,7 @@ public class PublicHomePagesTests
         await ConfigureHome(f);
         var (_, html) = await GetAsync(f, "/");
 
-        var form = RenderedForm.One(html, "/intel");
+        var form = RenderedForm.With(html, "/intel").Single(f => f.Offered.Contains("type"));
         Assert.Equal(["q", "type"], form.Offered);
         Assert.Equal("players", form.ValueOf("type"));
         Assert.Contains("data-home-find", html);

@@ -253,28 +253,28 @@ public class AlliancesPagesTests
     }
 
     [Fact]
-    public async Task Bad_tag_shows_validation_without_api_call()
+    public async Task Bad_tag_goes_to_the_search_page_without_api_call()
     {
         var fake = new FakeMightPulseClient();
         using var f = FactoryWith(fake);
 
-        var (status, html) = await GetAsync(f, "/alliances/1241/AVERYLONGTAGNAME");
+        var res = await Client(f).GetAsync("/alliances/1241/AVERYLONGTAGNAME");
 
-        Assert.Equal(HttpStatusCode.OK, status);
-        Assert.Contains("data-validation=\"AllianceLookup\"", html);
+        Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
+        Assert.Equal("/intel?type=alliances&q=1241%20AVERYLONGTAGNAME", res.Headers.Location!.OriginalString);
         Assert.Equal(0, fake.TotalCalls);
     }
 
     [Fact]
-    public async Task Compare_with_bad_param_shows_validation()
+    public async Task Compare_with_bad_param_goes_back_to_the_compare_page()
     {
         var fake = new FakeMightPulseClient();
         using var f = FactoryWith(fake);
 
-        var (status, html) = await GetAsync(f, "/alliances/compare?a=foo&b=1250:XyZ");
+        var res = await Client(f).GetAsync("/alliances/compare?a=foo&b=1250:XyZ");
 
-        Assert.Equal(HttpStatusCode.OK, status);
-        Assert.Contains("data-validation=\"AllianceCompare\"", html);
+        Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
+        Assert.Equal("/intel/compare?type=alliances&bad=1&a=foo&b=1250%3AXyZ#compare-a", res.Headers.Location!.OriginalString);
         Assert.Equal(0, fake.TotalCalls);
     }
 

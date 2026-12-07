@@ -213,7 +213,7 @@ public class LegacyRedirectRuleTests
     }
 }
 
-/// <summary>The seeded site with the legacy redirects on (the test host has them off by default; see <see cref="SiteFactory"/>).</summary>
+/// <summary>The seeded site with the legacy redirects on (the Plans page setting is left at its default, off).</summary>
 public sealed class LegacyRedirectSite : IAsyncLifetime
 {
     public SeededSite Site { get; private set; } = null!;
@@ -221,7 +221,7 @@ public sealed class LegacyRedirectSite : IAsyncLifetime
 
     public async Task InitializeAsync()
     {
-        Site = await SeededSite.CreateAsync();
+        Site = await SeededSite.CreateAsync(f => f.WithPlansPageAtDefault());
         Guest = Site.Guest();
     }
 
@@ -324,7 +324,7 @@ public class LegacyRedirectMiddlewareTests(LegacyRedirectSite env) : IClassFixtu
 
     [Theory]
     [InlineData("/players/compare?ids=183828662,183828663")]
-    [InlineData("/alliances/compare")]
+    [InlineData("/alliances/compare?a=1241:NAM&b=1250:XyZ")]
     [InlineData("/kingdoms")]
     [InlineData("/kvk/matchups")]
     [InlineData("/intel")]

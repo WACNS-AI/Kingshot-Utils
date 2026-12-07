@@ -65,15 +65,15 @@ public class PlayersPagesTests
     }
 
     [Fact]
-    public async Task Invalid_profile_id_shows_validation_and_makes_no_api_call()
+    public async Task Invalid_profile_id_goes_to_the_search_page_and_makes_no_api_call()
     {
         var fake = new FakeMightPulseClient();
         using var f = FactoryWith(fake);
 
-        var (status, html) = await GetAsync(f, "/players/12ab");
+        var res = await Client(f).GetAsync("/players/12ab");
 
-        Assert.Equal(HttpStatusCode.OK, status);
-        Assert.Contains("Enter a governor ID (5 to 12 digits) or at least two letters of a name.", html);
+        Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
+        Assert.Equal("/intel?type=players&q=12ab", res.Headers.Location!.OriginalString);
         Assert.Equal(0, fake.TotalCalls);
     }
 
@@ -237,15 +237,15 @@ public class PlayersPagesTests
     }
 
     [Fact]
-    public async Task Compare_with_no_valid_ids_shows_validation_and_makes_no_call()
+    public async Task Compare_with_no_valid_ids_goes_back_to_the_compare_page_and_makes_no_call()
     {
         var fake = new FakeMightPulseClient();
         using var f = FactoryWith(fake);
 
-        var (status, html) = await GetAsync(f, "/players/compare?ids=abc%2C%2312");
+        var res = await Client(f).GetAsync("/players/compare?ids=abc%2C%2312");
 
-        Assert.Equal(HttpStatusCode.OK, status);
-        Assert.Contains("Paste at least one governor ID", html);
+        Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
+        Assert.Equal("/intel/compare?type=players&bad=1&ids=abc%2C%2312#compare-ids", res.Headers.Location!.OriginalString);
         Assert.Equal(0, fake.TotalCalls);
     }
 

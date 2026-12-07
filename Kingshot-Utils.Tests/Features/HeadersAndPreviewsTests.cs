@@ -74,7 +74,7 @@ public class HeadersAndPreviewsTests
         Assert.Contains("<meta property=\"og:site_name\" content=\"Kingdom Command\"", html);
         Assert.Contains("<meta property=\"og:title\" content=\"Scout\"", html);
         Assert.Matches("<meta name=\"description\" content=\"[^\"]+\"", html);
-        Assert.Matches("<meta property=\"og:url\" content=\"http://localhost/players\"", html);
+        Assert.Matches("<meta property=\"og:url\" content=\"http://localhost/intel\"", html);
         // No image of its own: the brand card, shown large.
         Assert.Matches("<meta property=\"og:image\" content=\"http://localhost/img/k/og-default.png\\?v=[A-Za-z0-9_-]+\"", html);
         Assert.Contains("<meta name=\"twitter:card\" content=\"summary_large_image\"", html);

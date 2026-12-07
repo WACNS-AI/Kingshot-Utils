@@ -59,6 +59,18 @@ public sealed class SiteFactory : WebApplicationFactory<Program>
         return this;
     }
 
+    private bool _plansPageAtDefault;
+
+    /// <summary>
+    /// Leaves <c>nav.plans_page_enabled</c> at its default (off), so <c>/plans</c> redirects to <c>/account</c>. Every other test site switches the
+    /// setting on, so the Plans page itself (which many tests open) is reachable behind the legacy redirects.
+    /// </summary>
+    public SiteFactory WithPlansPageAtDefault()
+    {
+        _plansPageAtDefault = true;
+        return this;
+    }
+
     public SiteFactory ConfigureTestServices(Action<IServiceCollection> configure)
     {
         _configureTestServices += configure;
@@ -144,6 +156,12 @@ public sealed class SiteFactory : WebApplicationFactory<Program>
                     + "Tests must never touch a real database."
             );
         }
+
+        if (!_plansPageAtDefault)
+            host.Services.GetRequiredService<Kingshot_Utils.Settings.ISettings>()
+                .SetAsync(Kingshot_Utils.Features.Shell.LegacyRedirectSettings.PlansPageEnabled.Key, "true", "test")
+                .GetAwaiter()
+                .GetResult();
 
         // The site's file providers are not the container's to dispose, so ASP.NET leaves them (and any file watcher they
         // started) behind when the site shuts down. Remembered here, disposed with the factory.
