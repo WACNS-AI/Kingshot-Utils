@@ -60,6 +60,7 @@ public static class DataGroups
         "manager_switches",
         "governor_links",
         "governor_claims",
+        "governor_verifications",
         "advisor_accounts",
         "watchlist",
         "gift_code_players",

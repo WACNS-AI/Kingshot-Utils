@@ -170,6 +170,10 @@ Kingshot_Utils.Features.Kvk.KvkMatchupIndex
     Singleton Kingshot_Utils.Features.Kvk.KvkMatchupIndex
 Kingshot_Utils.Features.Kvk.KvkService
     Scoped Kingshot_Utils.Features.Kvk.KvkService
+Kingshot_Utils.Features.Me.GovernorVerification
+    Singleton Kingshot_Utils.Features.Me.GovernorVerification
+Kingshot_Utils.Features.Me.IGovernorVerification
+    Singleton factory
 Kingshot_Utils.Features.Mood.IMoodSources
     Singleton Kingshot_Utils.Features.Mood.StoredMoodSources
 Kingshot_Utils.Features.Mood.SiteMood
