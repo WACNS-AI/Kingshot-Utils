@@ -150,6 +150,7 @@ public class AdminOverviewServiceTests
                 sp.GetRequiredService<Kingshot_Utils.Features.GiftCodes.GiftCodeStore>(),
                 sp.GetRequiredService<IMightPulseClient>(),
                 sp.GetRequiredService<Kingshot_Utils.Features.SitePages.PlayerRemovals>(),
+                sp.GetRequiredService<Kingshot_Utils.Features.Eligibility.IEligibility>(),
                 settings,
                 TimeProvider.System,
                 NullLogger<GiftRedeemService>.Instance

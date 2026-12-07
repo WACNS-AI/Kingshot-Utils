@@ -143,6 +143,10 @@
     "queries": 5,
     "ms": 250
   },
+  "admin/eligibility": {
+    "queries": 5,
+    "ms": 250
+  },
   "admin/password": {
     "queries": 3,
     "ms": 250

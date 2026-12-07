@@ -1,8 +1,10 @@
 using Kingshot_Utils.Features.Access;
 using Kingshot_Utils.Features.Accounts;
+using Kingshot_Utils.Features.Eligibility;
 using Kingshot_Utils.Features.GiftCodes;
 using Kingshot_Utils.Features.GiftCodes.Redeem;
 using Kingshot_Utils.Features.GiftCodes.Runs;
+using Kingshot_Utils.Features.Me;
 using Kingshot_Utils.Settings;
 
 namespace Kingshot_Utils.Features.Home;
@@ -48,7 +50,8 @@ public sealed record ClaimStart(long? RunId, ClaimStop Refused);
 /// </summary>
 public sealed class HomeClaimService(
     GovernorLinkStore links,
-    GovernorClaimStore claims,
+    IGovernorVerification verifications,
+    IEligibility eligibility,
     GiftCodePlayers players,
     GiftCodeStore codes,
     ISiteSettingsService settings,
@@ -63,7 +66,22 @@ public sealed class HomeClaimService(
             return new ClaimEligibility(ClaimCase.SignedOut, null);
         if ((await links.GetAsync(uid, ct).ConfigureAwait(false))?.GovernorId is not { } gid)
             return new ClaimEligibility(ClaimCase.NoGovernor, null);
-        if (!await claims.HasApprovedAsync(uid, gid, ct).ConfigureAwait(false))
+
+        // The one rule (giftcodes.claim-all): the Home card, /gift-codes/me and the claim POST all ask it. This service is given a user, not a
+        // request, so it states who that user is: the linked ID and how it was verified, from the stores.
+        var proof = await verifications.GetAsync(uid, ct).ConfigureAwait(false);
+        var me = MeContext.Anonymous with
+        {
+            Visitor = MeVisitor.User,
+            UserId = uid,
+            Level = proof is null ? VerificationLevel.Linked : VerificationLevel.Verified,
+            VerificationMethod = proof?.Method,
+            Governor = new MeGovernor(gid, null, null, null, null, null, null, false, null),
+        };
+        var decision = await eligibility
+            .EvaluateForAsync(new EligibilityRequest(EligibilityActions.GiftCodesClaimAll, null), me, ct)
+            .ConfigureAwait(false);
+        if (!decision.Allowed)
             return new ClaimEligibility(ClaimCase.NotApproved, gid);
         if (await players.GetAsync(gid, ct).ConfigureAwait(false) is not { } player)
             return new ClaimEligibility(ClaimCase.NotRegistered, gid);

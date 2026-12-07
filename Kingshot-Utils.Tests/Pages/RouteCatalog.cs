@@ -152,6 +152,7 @@ public static class RouteCatalog
         new("admin/gift-redeem/limits", PageKind.Html, PageAccess.Owner),
         new("admin/gift-redeem/proxies", PageKind.Html, PageAccess.Owner),
         new("admin/gift-redeem/proxies/status", PageKind.Json, PageAccess.Owner),
+        new("admin/eligibility", PageKind.Html, PageAccess.Owner),
         new("admin/gift-redeem/settings", PageKind.Redirect, PageAccess.Owner),
         new("admin/history", PageKind.Html, PageAccess.Owner),
         new("admin/keys", PageKind.Html, PageAccess.Owner),

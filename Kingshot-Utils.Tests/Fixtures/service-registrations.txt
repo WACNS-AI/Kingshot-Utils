@@ -32,6 +32,8 @@ Kingshot_Utils.Diagnostics.DbLogWriter
     Singleton Kingshot_Utils.Diagnostics.DbLogWriter
 Kingshot_Utils.Diagnostics.ErrorLog
     Singleton Kingshot_Utils.Diagnostics.ErrorLog
+Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.Eligibility.EligibilityRuleChanged>
+    Singleton factory
 Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.GiftCodes.GiftCodePublished>
     Scoped Kingshot_Utils.Features.GiftCodes.Redeem.QueueOnGiftCodePublished
 Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.Me.GovernorLinked>
@@ -45,6 +47,7 @@ Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.Me.Gov
 Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.Me.UserLocaleChanged>
     Singleton factory
 Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Settings.SiteSettingsChanged>
+    Singleton factory
     Singleton factory
     Singleton factory
 Kingshot_Utils.DomainEvents.IDomainEventPublisher
@@ -97,6 +100,16 @@ Kingshot_Utils.Features.BearHunt.BearHuntService
     Singleton Kingshot_Utils.Features.BearHunt.BearHuntService
 Kingshot_Utils.Features.BearHunt.BearHuntStore
     Singleton Kingshot_Utils.Features.BearHunt.BearHuntStore
+Kingshot_Utils.Features.Eligibility.EligibilityPreview
+    Singleton Kingshot_Utils.Features.Eligibility.EligibilityPreview
+Kingshot_Utils.Features.Eligibility.EligibilityRuleStore
+    Singleton Kingshot_Utils.Features.Eligibility.EligibilityRuleStore
+Kingshot_Utils.Features.Eligibility.EligibilityService
+    Singleton Kingshot_Utils.Features.Eligibility.EligibilityService
+Kingshot_Utils.Features.Eligibility.GovernorFactsReader
+    Singleton Kingshot_Utils.Features.Eligibility.GovernorFactsReader
+Kingshot_Utils.Features.Eligibility.IEligibility
+    Singleton factory
 Kingshot_Utils.Features.Events.EventScheduleJob
     Singleton Kingshot_Utils.Features.Events.EventScheduleJob
 Kingshot_Utils.Features.Events.EventStore

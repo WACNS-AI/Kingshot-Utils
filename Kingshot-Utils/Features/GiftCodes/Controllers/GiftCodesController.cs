@@ -1,4 +1,6 @@
 using Kingshot_Utils.Features.Access;
+using Kingshot_Utils.Features.Eligibility;
+using Kingshot_Utils.Features.Me;
 using Kingshot_Utils.Features.Input;
 using Kingshot_Utils.Features.GiftCodes;
 using Kingshot_Utils.Features.Home;
@@ -25,7 +27,9 @@ public sealed class GiftCodesController(
     Accounts.CurrentVisitor visitor,
     Accounts.GovernorLinkStore links,
     ClaimRunStore runs,
-    ClaimRunWorker runWorker
+    ClaimRunWorker runWorker,
+    IEligibility eligibility,
+    IMeAccessor meAccessor
 ) : Controller
 {
     private static readonly string[] Notices =
@@ -180,8 +184,12 @@ public sealed class GiftCodesController(
             (claimed, totalActive) = await redeem.ClaimProgressAsync(player.GovernorId, ct);
         }
 
+        // The decisions the page, the Home card and the POSTs share (the owner looking at someone else's player is not asked).
+        var asking = own && governorId is not null && !visitor.IsOwner;
         var vm = new GiftCodeMeVm(governorId, player, codesPage, null, notice, false, false, s.GiftCodeRedeemPageUrl)
         {
+            RedeemNow = asking ? await eligibility.EvaluateAsync(new EligibilityRequest(EligibilityActions.GiftCodesRedeemNow, governorId), ct) : null,
+            ClaimAll = asking ? await eligibility.EvaluateAsync(new EligibilityRequest(EligibilityActions.GiftCodesClaimAll, governorId), ct) : null,
             NeedsLink = needsLink,
             Own = own,
             Claimed = claimed,
@@ -210,7 +218,7 @@ public sealed class GiftCodesController(
         if (!await recaptcha.PassesAsync(Request.Form[RecaptchaValidator.FormField], ClientIp.Of(HttpContext), RecaptchaValidator.ActionRegister, ct))
             return await MePageAsync(own, "captcha", ct);
 
-        var outcome = await players.RegisterSelfAsync(own, ct);
+        var outcome = await players.RegisterSelfAsync(own, await meAccessor.GetAsync(ct), ct);
         return outcome.Result switch
         {
             RegisterResult.Registered => Redirect(MeUrl(outcome.Verified ? "registered" : "registered-unverified")),
@@ -251,6 +259,10 @@ public sealed class GiftCodesController(
         var url = visitor.IsOwner && gid != await OwnIdAsync(ct) ? $"/gift-codes/me?id={gid}&" : "/gift-codes/me?";
         if (visitor.UserId is not { } userId)
             return await RedeemInlineAsync(gid, codeId, url, ct); // the owner's Admin cookie alone has no account to own a run
+
+        // The same rule the page showed: a linked player redeems their own code (rule giftcodes.redeem-now).
+        if (!(await eligibility.EvaluateAsync(new EligibilityRequest(EligibilityActions.GiftCodesRedeemNow, gid), ct)).Allowed)
+            return Redirect(url + "done=not-allowed");
 
         var now = time.GetUtcNow().UtcDateTime;
         if (await codes.GetAsync(codeId, ct) is not { Status: GiftCodeStatus.Active } code || code.ExpiresUtc is { } expires && expires <= now)

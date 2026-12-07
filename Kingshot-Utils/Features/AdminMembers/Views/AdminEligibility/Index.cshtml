@@ -1,0 +1,148 @@
+@using Kingshot_Utils.Admin
+@using Kingshot_Utils.Components
+@using Kingshot_Utils.Features.Eligibility
+@using Kingshot_Utils.Features.AdminMembers
+@using Microsoft.AspNetCore.Html
+@model AdminEligibilityPageModel
+@{
+    ViewData["Title"] = L["Admin.Eligibility.Title"].Value;
+    if (Model.Done is { } doneCode)
+        ViewData[AdminShellKeys.Done] = (doneCode, $"Admin.Eligibility.Done.{doneCode}");
+}
+
+<div class="k-mem">
+<partial name="K/_PageHeader" model='new KPageHeaderVm(L["Admin.Eligibility.Title"].Value, L["Admin.Eligibility.Help"].Value)' />
+
+@foreach (var code in Model.Errors)
+{
+    <div data-admin-error="@code"><partial name="K/_Notice" model='new KNoticeVm("error", L[$"Admin.Eligibility.Error.{code}"].Value, null)' /></div>
+}
+@foreach (var missing in Model.Missing)
+{
+    <div data-eligibility-missing="@missing"><partial name="K/_Notice" model='new KNoticeVm("error", string.Format(L["Admin.Eligibility.Missing"].Value, missing), null)' /></div>
+}
+
+@* ---- Preview: what would this rule say to a visitor? ---- *@
+<section class="k-mem-stack" aria-labelledby="elig-preview">
+    <h2 class="k-mem-title" id="elig-preview">@L["Admin.Eligibility.PreviewTitle"]</h2>
+    <form method="get" action="/admin/eligibility" class="k-mem-form" data-eligibility-preview-form>
+        <k-field label="@L["Admin.Eligibility.PreviewAction"].Value">
+            <select id="elig-pv-action" name="action">
+                @foreach (var r in Model.Rules)
+                {
+                    <option value="@r.ActionKey" selected="@(r.ActionKey == Model.PreviewAction)">@LadderText.Label(r.ActionKey, L)</option>
+                }
+            </select>
+        </k-field>
+        <k-field label="@L["Admin.Eligibility.PreviewAs"].Value">
+            <select id="elig-pv-as" name="as">
+                @foreach (var v in EligibilityPreview.Visitors)
+                {
+                    <option value="@v" selected="@(v == Model.PreviewAs)">@L[$"Admin.Eligibility.As.{v}"]</option>
+                }
+            </select>
+        </k-field>
+        <k-field label="@L["Admin.Eligibility.PreviewId"].Value" hint="@L["Admin.Eligibility.PreviewIdHelp"].Value">
+            <input id="elig-pv-id" name="id" type="text" inputmode="numeric" dir="ltr" maxlength="12" autocomplete="off" value="@Model.PreviewId" />
+        </k-field>
+        <k-field label="@L["Admin.Eligibility.PreviewTarget"].Value" hint="@L["Admin.Eligibility.PreviewTargetHelp"].Value">
+            <input id="elig-pv-target" name="target" type="text" inputmode="numeric" dir="ltr" maxlength="12" autocomplete="off" value="@Model.PreviewTarget" />
+        </k-field>
+        <div class="k-mem-actions k-mem-wide">
+            <k-button type="submit">@L["Admin.Eligibility.PreviewRun"]</k-button>
+        </div>
+    </form>
+    @if (Model.Preview is { } pv)
+    {
+        <div data-eligibility-result="@(pv.Decision.Allowed ? "allowed" : "refused")">
+            <partial name="K/_Notice" model='new KNoticeVm(pv.Decision.Allowed ? "success" : "info", pv.Decision.Allowed ? L[pv.Decision.Unverified ? "Admin.Eligibility.Result.Unverified" : "Admin.Eligibility.Result.Allowed"].Value : L["Admin.Eligibility.Result.Refused"].Value, null)' />
+            @if (!pv.Decision.Allowed)
+            {
+                <ul class="k-mem-items" data-eligibility-reasons>
+                    @foreach (var reason in pv.Decision.Reasons)
+                    {
+                        <li data-reason="@reason">@L[$"Eligibility.Reason.{reason}", pv.Decision.ArgFor(reason)]</li>
+                    }
+                </ul>
+                <p class="k-mem-mute" data-eligibility-next="@pv.Decision.NextStep">@L[$"Admin.Eligibility.Next.{pv.Decision.NextStep}"]</p>
+            }
+            @if (pv.As != "visitor" && !pv.PlayerKnown)
+            {
+                <p class="k-mem-mute">@L["Admin.Eligibility.PreviewNoCopy"]</p>
+            }
+        </div>
+    }
+</section>
+
+@* ---- One fold per action. ---- *@
+<section class="k-mem-stack" aria-labelledby="elig-rules">
+    <h2 class="k-mem-title" id="elig-rules">@L["Admin.Eligibility.RulesTitle"]</h2>
+    @foreach (var r in Model.Rules)
+    {
+        var id = r.ActionKey.Replace('.', '-');
+        Func<object?, IHtmlContent> body =
+            @<form method="post" action="/admin/eligibility/save" class="k-mem-form" novalidate>
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="actionKey" value="@r.ActionKey" />
+                @if (r.LegacyScope)
+                {
+                    <p class="k-mem-lede k-mem-wide" data-eligibility-legacy>@L["Admin.Eligibility.Legacy"]</p>
+                }
+                <div class="k-mem-wide">
+                    <k-check type="checkbox" id="@("elig-on-" + id)" name="enabled" value="true" checked="@r.Enabled" label="@L["Admin.Eligibility.Enabled"].Value" />
+                    <k-check type="checkbox" id="@("elig-own-" + id)" name="ownOnly" value="true" checked="@r.OwnOnly" label="@L["Admin.Eligibility.OwnOnly"].Value" />
+                </div>
+                <k-field label="@L["Admin.Eligibility.MinLevel"].Value">
+                    <select id="@("elig-min-" + id)" name="minLevel">
+                        @foreach (var lv in EligibilityRule.Levels)
+                        {
+                            <option value="@lv" selected="@(r.MinLevel == lv)">@L[$"Admin.Eligibility.Level.{lv}"]</option>
+                        }
+                    </select>
+                </k-field>
+                <k-field label="@L["Admin.Eligibility.OtherMinLevel"].Value" hint="@L["Admin.Eligibility.OtherMinLevelHelp"].Value">
+                    <select id="@("elig-other-" + id)" name="otherMinLevel">
+                        @foreach (var lv in EligibilityRule.Levels)
+                        {
+                            <option value="@lv" selected="@(r.OtherMinLevel == lv)">@L[$"Admin.Eligibility.Level.{lv}"]</option>
+                        }
+                    </select>
+                </k-field>
+                <k-field label="@L["Admin.Eligibility.Scope"].Value">
+                    <select id="@("elig-scope-" + id)" name="scope">
+                        @foreach (var sc in EligibilityRule.Scopes)
+                        {
+                            <option value="@sc" selected="@(r.Scope == sc)">@L[$"Admin.Eligibility.Scope.{sc}"]</option>
+                        }
+                    </select>
+                </k-field>
+                <k-field label="@L["Admin.Eligibility.MinRole"].Value" hint="@L["Admin.Eligibility.MinRoleHelp"].Value">
+                    <input id="@("elig-role-" + id)" name="minRole" type="number" inputmode="numeric" min="1" max="5" dir="ltr" value="@r.MinRole" />
+                </k-field>
+                <k-field label="@L["Admin.Eligibility.OnUnknown"].Value" hint="@L["Admin.Eligibility.OnUnknownHelp"].Value">
+                    <select id="@("elig-unknown-" + id)" name="onUnknown">
+                        @foreach (var u in EligibilityRule.Unknowns)
+                        {
+                            <option value="@u" selected="@(r.OnUnknown == u)">@L[$"Admin.Eligibility.Unknown.{u}"]</option>
+                        }
+                    </select>
+                </k-field>
+                <k-field label="@L["Admin.Eligibility.Alliances"].Value" hint="@L["Admin.Eligibility.AlliancesHelp"].Value">
+                    <input id="@("elig-tags-" + id)" name="alliances" type="text" dir="ltr" maxlength="@EligibilityRule.AlliancesMaxLength" autocomplete="off" value="@r.ScopeAlliances" />
+                </k-field>
+                <div class="k-mem-actions k-mem-wide">
+                    <k-button type="submit">@L["Admin.Eligibility.Save"]</k-button>
+                </div>
+            </form>;
+        var hint = r.ActionKey + (r.Enabled ? "" : " · " + L["Admin.Eligibility.Off"].Value);
+        <div data-eligibility-rule="@r.ActionKey">
+            <partial name="K/_Fold" model='new KFoldVm("elig-" + id, LadderText.Label(r.ActionKey, L), Model.Attempted?.ActionKey == r.ActionKey, body(null), hint)' />
+        </div>
+    }
+</section>
+
+<section class="k-mem-stack" aria-labelledby="elig-settings">
+    <h2 class="k-mem-title" id="elig-settings">@L["Admin.Eligibility.SettingsTitle"]</h2>
+    <settings-group group="eligibility" return-url="/admin/eligibility" />
+</section>
+</div>

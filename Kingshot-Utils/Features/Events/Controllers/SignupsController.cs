@@ -23,7 +23,8 @@ public sealed class SignupsController(
     LineupService lineups,
     RecaptchaValidator recaptcha,
     SafeSiteSettings settings,
-    TimeProvider time
+    TimeProvider time,
+    Me.IMeAccessor meAccessor
 ) : Controller
 {
     public const string CookiePrefix = "ks_su_";
@@ -178,7 +179,7 @@ public sealed class SignupsController(
                 return await PageAsync(ev, type, token, "captcha", input, ct);
         }
 
-        var outcome = await signups.SubmitAsync(ev, type, input, editing ? token : null, ct);
+        var outcome = await signups.SubmitAsync(ev, type, input, editing ? token : null, await meAccessor.GetAsync(ct), ct);
         switch (outcome.Result)
         {
             case SignupResult.Saved:
