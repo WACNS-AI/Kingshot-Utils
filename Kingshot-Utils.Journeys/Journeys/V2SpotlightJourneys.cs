@@ -91,4 +91,24 @@ public sealed class V2SpotlightJourneys(JourneySite site, Browser browser)
                 await journey.AssertCleanAsync();
             }
         );
+
+    [JourneyTheory]
+    [MemberData(nameof(JourneyLayouts.All), MemberType = typeof(JourneyLayouts))]
+    public Task Typing_kvk_in_the_spotlight_offers_the_KvK_page_in_either_language(int width, string language) =>
+        JourneyPage.RunAsync(
+            browser,
+            site.BaseUrl,
+            width,
+            language,
+            nameof(V2SpotlightJourneys),
+            async journey =>
+            {
+                var page = journey.Page;
+                await journey.GotoAsync("/search");
+                await OpenAsync(journey);
+                await page.Locator("#k-spot-input").PressSequentiallyAsync("kvk");
+                await Expect(page.Locator("#k-spotlight a[role=option][href$='/kvk']").First).ToBeVisibleAsync();
+                await journey.AssertCleanAsync();
+            }
+        );
 }
