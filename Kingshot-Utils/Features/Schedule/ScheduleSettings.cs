@@ -14,6 +14,17 @@ public static class ScheduleSettings
     public static readonly SettingKey<bool> ApiTimeWins = new("schedule.api_time_wins");
     public static readonly SettingKey<IReadOnlyList<string>> KindOrder = new("schedule.kind_order");
     public static readonly SettingKey<int> ResetItems = new("schedule.reset_items");
+    public static readonly SettingKey<IReadOnlyList<int>> MappedKingdoms = new("schedule.mapped_kingdoms");
+    public static readonly SettingKey<int> MappingTickMinutes = new("schedule.mapping_tick_minutes");
+    public static readonly SettingKey<int> MappingAheadDays = new("schedule.mapping_ahead_days");
+    public static readonly SettingKey<int> ReminderMinutesApi = new("schedule.reminder_minutes.api");
+    public static readonly SettingKey<int> ReminderMinutesKvkDay = new("schedule.reminder_minutes.kvk_day");
+    public static readonly SettingKey<int> UnmappedKeepDays = new("schedule.unmapped_keep_days");
+    public static readonly SettingKey<int> RescheduleMatchHours = new("schedule.reschedule_match_hours");
+    public static readonly SettingKey<int> UnmappedWindowDays = new("schedule.unmapped_window_days");
+    public static readonly SettingKey<int> MappingCacheSeconds = new("schedule.mapping_cache_seconds");
+    public static readonly SettingKey<int> RemindersKeepDays = new("schedule.reminders_keep_days");
+    public static readonly SettingKey<int> KvkEndGraceHours = new("schedule.kvk_end_grace_hours");
 
     /// <summary>The tokens of <see cref="KindOrder"/> and the kind each names.</summary>
     public static readonly IReadOnlyDictionary<string, ScheduleKind> KindTokens = new Dictionary<string, ScheduleKind>(StringComparer.Ordinal)
@@ -44,6 +55,44 @@ public static class ScheduleSettings
             "Settings.Schedule.KindOrder", "Settings.Schedule.KindOrderHelp", Validate: ValidKindOrder
         ),
         new("schedule.reset_items", SettingType.Int, 2, Group, "Settings.Schedule.ResetItems", "Settings.Schedule.ResetItemsHelp", Min: 0, Max: 7),
+        new(
+            "schedule.mapped_kingdoms", SettingType.IntList, Array.Empty<int>(), Group,
+            "Settings.Schedule.MappedKingdoms", "Settings.Schedule.MappedKingdomsHelp", Min: 1, Max: 99999
+        ),
+        new(
+            "schedule.mapping_tick_minutes", SettingType.Int, 5, Group,
+            "Settings.Schedule.MappingTickMinutes", "Settings.Schedule.MappingTickMinutesHelp", Min: 1, Max: 60
+        ),
+        new("schedule.mapping_ahead_days", SettingType.Int, 14, Group, "Settings.Schedule.MappingAheadDays", "Settings.Schedule.MappingAheadDaysHelp", Min: 1, Max: 60),
+        new(
+            "schedule.reminder_minutes.api", SettingType.Int, 30, Group,
+            "Settings.Schedule.ReminderMinutesApi", "Settings.Schedule.ReminderMinutesApiHelp", Min: 1, Max: 1440
+        ),
+        new(
+            "schedule.reminder_minutes.kvk_day", SettingType.Int, 60, Group,
+            "Settings.Schedule.ReminderMinutesKvkDay", "Settings.Schedule.ReminderMinutesKvkDayHelp", Min: 1, Max: 1440
+        ),
+        new("schedule.unmapped_keep_days", SettingType.Int, 90, Group, "Settings.Schedule.UnmappedKeepDays", "Settings.Schedule.UnmappedKeepDaysHelp", Min: 7, Max: 365),
+        new(
+            "schedule.reschedule_match_hours", SettingType.Int, 12, Group,
+            "Settings.Schedule.RescheduleMatchHours", "Settings.Schedule.RescheduleMatchHoursHelp", Min: 1, Max: 72
+        ),
+        new(
+            "schedule.unmapped_window_days", SettingType.Int, 30, Group,
+            "Settings.Schedule.UnmappedWindowDays", "Settings.Schedule.UnmappedWindowDaysHelp", Min: 1, Max: 365
+        ),
+        new(
+            "schedule.mapping_cache_seconds", SettingType.Int, 15, Group,
+            "Settings.Schedule.MappingCacheSeconds", "Settings.Schedule.MappingCacheSecondsHelp", Min: 0, Max: 300
+        ),
+        new(
+            "schedule.reminders_keep_days", SettingType.Int, 7, Group,
+            "Settings.Schedule.RemindersKeepDays", "Settings.Schedule.RemindersKeepDaysHelp", Min: 2, Max: 90
+        ),
+        new(
+            "schedule.kvk_end_grace_hours", SettingType.Int, 24, Group,
+            "Settings.Schedule.KvkEndGraceHours", "Settings.Schedule.KvkEndGraceHoursHelp", Min: 1, Max: 168
+        ),
     ];
 
     /// <summary>The order must name each kind once.</summary>

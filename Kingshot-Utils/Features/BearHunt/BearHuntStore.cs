@@ -97,6 +97,23 @@ public sealed class BearHuntStore(IMySqlDb db, IDomainEventPublisher events, Tim
         return (await GetAsync(id, ct))!;
     }
 
+    /// <summary>True when a hunt is already recorded at exactly this time (the mapping makes an unlinked hunt only once).</summary>
+    public async Task<bool> ExistsAtAsync(DateTime huntUtc, CancellationToken ct = default) =>
+        await db.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM bear_hunts WHERE hunt_utc = @huntUtc", new { huntUtc = Utc(huntUtc) }, ct) > 0;
+
+    /// <summary>The hunt linked to an event follows the event's new start.</summary>
+    public async Task<bool> MoveLinkedAsync(long eventId, DateTime huntUtc, CancellationToken ct = default) =>
+        await db.ExecuteAsync(
+            "UPDATE bear_hunts SET hunt_utc = @huntUtc, updated_utc = @now WHERE event_id = @eventId",
+            new
+            {
+                eventId,
+                huntUtc = Utc(huntUtc),
+                now = Now,
+            },
+            ct
+        ) > 0;
+
     public async Task<Hunt?> GetAsync(long id, CancellationToken ct = default) =>
         (await db.QuerySingleOrDefaultAsync<HuntRow>($"SELECT {HuntColumns} FROM bear_hunts WHERE id = @id", new { id }, ct: ct))?.ToHunt();
 

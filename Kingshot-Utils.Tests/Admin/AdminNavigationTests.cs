@@ -21,7 +21,7 @@ public class AdminNavigationTests
     {
         var ids = AdminNavigation.Categories.SelectMany(c => c.Sections).Select(s => s.Id).ToList();
         Assert.Equal(ids.Count, ids.Distinct().Count());
-        Assert.Equal(32, ids.Count); // S8-a's 31 plus the quota planner
+        Assert.Equal(33, ids.Count); // S8-a's 31 plus the quota planner and the schedule mapping
     }
 
     [Theory]
@@ -34,6 +34,7 @@ public class AdminNavigationTests
     [InlineData("style", "site")]
     [InlineData("eventtypes", "community")]
     [InlineData("bearhunt", "community")]
+    [InlineData("schedulemapping", "community")]
     [InlineData("giftredeem", "giftcodes")]
     [InlineData("claims", "members")]
     [InlineData("plans", "members")]

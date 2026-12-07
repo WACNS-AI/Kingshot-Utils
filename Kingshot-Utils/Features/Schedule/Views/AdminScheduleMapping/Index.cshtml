@@ -1,0 +1,233 @@
+@using System.Globalization
+@using Kingshot_Utils.Admin
+@using Kingshot_Utils.Features.Schedule
+@using Kingshot_Utils.Paging
+@model AdminScheduleMappingVm
+@{
+    ViewData["Title"] = L["Admin.ScheduleMapping.Title"].Value;
+    ViewData[AdminShellKeys.Section] = "schedulemapping";
+    if (Model.Done is { } done)
+        ViewData[AdminShellKeys.Done] = (done, $"Admin.ScheduleMapping.Done.{done}");
+    var inv = CultureInfo.InvariantCulture;
+    var culture = CultureInfo.CurrentUICulture;
+    var f = Model.Form;
+    bool Bad(string code) => Model.Errors.Contains(code);
+    string? Err(params string[] codes) => codes.Any(Bad) ? L["Admin.Field.CheckValue"].Value : null;
+    var action = Model.Editing is { } editId ? $"/admin/schedule-mapping/{editId.ToString(inv)}" : "/admin/schedule-mapping";
+}
+<div class="k-gx">
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Admin.ScheduleMapping.Title"].Value, L["Admin.ScheduleMapping.Help"].Value)' />
+    @if (Model.Errors.Count > 0)
+    {
+        <div class="k-notice k-notice--error" role="alert" data-admin-errors="@string.Join(' ', Model.Errors)">
+            <span class="k-notice__dot" aria-hidden="true"></span>
+            <ul class="k-notice__text k-gx-list">
+                @foreach (var e in Model.Errors)
+                {
+                    <li>@L[$"Admin.ScheduleMapping.Error.{e}"]</li>
+                }
+            </ul>
+        </div>
+    }
+
+    <section class="k-card k-gx-sec" aria-label="@L["Admin.ScheduleMapping.Mappings"]">
+        <h2 class="k-gx-sub">@L["Admin.ScheduleMapping.Mappings"]</h2>
+        @if (Model.Mappings.Count == 0)
+        {
+            <div data-mappings-empty>
+                <partial name="K/_Empty" model='new KEmptyVm(L["Admin.ScheduleMapping.Empty"].Value, null, null, null)' />
+            </div>
+        }
+        else
+        {
+            <k-table caption="@L["Admin.ScheduleMapping.Mappings"].Value">
+                <thead>
+                <tr>
+                    <th scope="col">@L["Admin.ScheduleMapping.Pattern"]</th>
+                    <th scope="col">@L["Admin.ScheduleMapping.Category"]</th>
+                    <th scope="col">@L["Admin.ScheduleMapping.Type"]</th>
+                    <th scope="col">@L["Admin.ScheduleMapping.Makes"]</th>
+                    <th scope="col">@L["Admin.ScheduleMapping.Lead"]</th>
+                    <th scope="col"><span class="k-sr">@L["Admin.ScheduleMapping.Actions"]</span></th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var m in Model.Mappings)
+                {
+                    var id = m.Id.ToString(inv);
+                    <tr id="mapping-@id" data-mapping="@id">
+                        <th scope="row" data-label="@L["Admin.ScheduleMapping.Pattern"]">
+                            <code dir="ltr">@m.Pattern</code>
+                            <span class="k-badge">@L[$"Admin.ScheduleMapping.Kind.{ScheduleMappingForm.KindName(m.MatchKind)}"]</span>
+                            @if (!m.Enabled) { <span class="k-badge">@L["Admin.ScheduleMapping.Disabled"]</span> }
+                        </th>
+                        <td class="k-gx-mute" data-label="@L["Admin.ScheduleMapping.Category"]">@(string.IsNullOrWhiteSpace(m.Category) ? "—" : m.Category)</td>
+                        <td data-label="@L["Admin.ScheduleMapping.Type"]">@Model.TypeName(m.EventTypeId, culture)</td>
+                        <td class="k-gx-mute" data-label="@L["Admin.ScheduleMapping.Makes"]">
+                            @if (m.CreateEvent) { <span>@L["Admin.ScheduleMapping.MakesEvent"]</span> }
+                            @if (m.CreateHunt) { <span>@L["Admin.ScheduleMapping.MakesHunt"]</span> }
+                            @if (!m.CreateEvent && !m.CreateHunt) { <span>—</span> }
+                        </td>
+                        <td class="k-gx-mute" data-label="@L["Admin.ScheduleMapping.Lead"]">@(m.LeadMinutes is { } lead ? L["Admin.ScheduleMapping.LeadMinutes", lead.ToString(inv)].Value : "—")</td>
+                        <td>
+                            <div class="k-gx-actions">
+                                <form method="post" action="/admin/schedule-mapping/@id/move">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="direction" value="up" />
+                                    <k-button type="submit" kind="glass" size="sm" data-mapping-up>@L["Admin.ScheduleMapping.Up"]</k-button>
+                                </form>
+                                <form method="post" action="/admin/schedule-mapping/@id/move">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="direction" value="down" />
+                                    <k-button type="submit" kind="glass" size="sm" data-mapping-down>@L["Admin.ScheduleMapping.Down"]</k-button>
+                                </form>
+                                <k-button href="/admin/schedule-mapping?edit=@id#mapping-form" kind="glass" size="sm" data-mapping-edit>@L["Admin.ScheduleMapping.Edit"]</k-button>
+                                <k-confirm trigger="@L["Admin.ScheduleMapping.Remove"].Value" trigger-label="@($"{L["Admin.ScheduleMapping.Remove"].Value} {m.Pattern}")" question="@L["Admin.ScheduleMapping.RemoveQuestion"].Value">
+                                    <form method="post" action="/admin/schedule-mapping/@id/remove">
+                                        @Html.AntiForgeryToken()
+                                        <k-button type="submit" data-mapping-remove kind="glass" size="sm" class="k-danger">@L["Admin.ScheduleMapping.Remove"]</k-button>
+                                    </form>
+                                </k-confirm>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </k-table>
+        }
+    </section>
+
+    <section class="k-card k-gx-sec" id="mapping-form" aria-label="@(Model.Editing is null ? L["Admin.ScheduleMapping.FormAdd"].Value : L["Admin.ScheduleMapping.FormEdit"].Value)">
+        <h2 class="k-gx-sub">@(Model.Editing is null ? L["Admin.ScheduleMapping.FormAdd"] : L["Admin.ScheduleMapping.FormEdit"])</h2>
+        <form method="post" action="@action" class="k-gx-form" data-mapping-form>
+            @Html.AntiForgeryToken()
+            <k-field label="@L["Admin.ScheduleMapping.Pattern"].Value" hint="@L["Admin.ScheduleMapping.PatternHelp"].Value" error="@Err("Pattern", "Regex")">
+                <input id="sm-pattern" name="Pattern" type="text" dir="auto" maxlength="@MappingMatcher.MaxPattern" required value="@f.Pattern" />
+            </k-field>
+            <k-field label="@L["Admin.ScheduleMapping.MatchKind"].Value" error="@Err("Kind")">
+                <select id="sm-kind" name="MatchKind">
+                    @foreach (var kind in new[] { "exact", "contains", "regex" })
+                    {
+                        <option value="@kind" selected="@(f.MatchKind == kind)">@L[$"Admin.ScheduleMapping.Kind.{kind}"]</option>
+                    }
+                </select>
+            </k-field>
+            <k-field label="@L["Admin.ScheduleMapping.Category"].Value" hint="@L["Admin.ScheduleMapping.CategoryHelp"].Value" error="@Err("Category")">
+                <input id="sm-category" name="Category" type="text" dir="auto" maxlength="@MappingMatcher.MaxCategory" value="@f.Category" />
+            </k-field>
+            <k-field label="@L["Admin.ScheduleMapping.Type"].Value" error="@Err("Type")">
+                <select id="sm-type" name="EventTypeId" required>
+                    @foreach (var t in Model.Types)
+                    {
+                        <option value="@t.Id.ToString(inv)" selected="@(f.EventTypeId == t.Id)">@t.Name(culture)</option>
+                    }
+                </select>
+            </k-field>
+            <k-field label="@L["Admin.ScheduleMapping.Lead"].Value" hint="@L["Admin.ScheduleMapping.LeadHelp"].Value" error="@Err("Lead")">
+                <input id="sm-lead" name="LeadMinutes" type="number" min="1" max="1440" inputmode="numeric" dir="ltr" value="@f.LeadMinutes" />
+            </k-field>
+            <div class="k-gx-wide">
+                <k-check type="switch" id="sm-event" name="CreateEvent" value="true" checked="@f.CreateEvent" label="@L["Admin.ScheduleMapping.CreateEvent"].Value" />
+                <k-check type="switch" id="sm-hunt" name="CreateHunt" value="true" checked="@f.CreateHunt" label="@L["Admin.ScheduleMapping.CreateHunt"].Value" />
+                <k-check type="switch" id="sm-enabled" name="Enabled" value="true" checked="@f.Enabled" label="@L["Admin.ScheduleMapping.Enabled"].Value" />
+            </div>
+            <div class="k-gx-actions k-gx-wide">
+                <k-button type="submit" kind="filled" data-mapping-save>@L["Admin.ScheduleMapping.Save"]</k-button>
+                @if (Model.Editing is not null)
+                {
+                    <k-button href="/admin/schedule-mapping" kind="glass">@L["Admin.ScheduleMapping.Cancel"]</k-button>
+                }
+            </div>
+        </form>
+    </section>
+
+    <section class="k-card k-gx-sec" aria-label="@L["Admin.ScheduleMapping.TestTitle"]">
+        <h2 class="k-gx-sub">@L["Admin.ScheduleMapping.TestTitle"]</h2>
+        <p class="k-gx-lede">@L["Admin.ScheduleMapping.TestHelp"]</p>
+        <form method="get" action="/admin/schedule-mapping" class="k-gx-form" data-mapping-test>
+            <k-field label="@L["Admin.ScheduleMapping.TestName"].Value">
+                <input id="sm-test" name="test" type="text" dir="auto" maxlength="@MappingMatcher.MaxPattern" value="@Model.Test?.Name" />
+            </k-field>
+            <k-field label="@L["Admin.ScheduleMapping.Category"].Value">
+                <input id="sm-test-category" name="testCategory" type="text" dir="auto" maxlength="@MappingMatcher.MaxCategory" value="@Model.Test?.Category" />
+            </k-field>
+            <div class="k-gx-actions k-gx-wide">
+                <k-button type="submit" kind="glass">@L["Admin.ScheduleMapping.TestRun"]</k-button>
+            </div>
+        </form>
+        @if (Model.Test is { } test)
+        {
+            <p class="k-gx-lede" role="status" data-mapping-test-result="@(test.Match is null ? "none" : "match")">
+                @if (test.Match is { } hit)
+                {
+                    @L["Admin.ScheduleMapping.TestMatch", hit.Pattern, Model.TypeName(hit.EventTypeId, culture)]
+                }
+                else
+                {
+                    @L["Admin.ScheduleMapping.TestNone"]
+                }
+            </p>
+        }
+    </section>
+
+    <section class="k-card k-gx-sec" id="unmapped" aria-label="@L["Admin.ScheduleMapping.UnmappedTitle"]">
+        <details class="k-fold" open="@(!Model.Unmapped.IsEmpty)">
+            <summary class="k-fold-head">
+                <span class="k-fold-title" dir="auto">@L["Admin.ScheduleMapping.UnmappedTitle"]</span>
+                <span class="k-fold-count">@Model.Unmapped.Total.ToString("N0", culture)</span>
+                <svg class="k-fold-chevron" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
+            </summary>
+            <div class="k-fold-body">
+            <p class="k-gx-lede">@L["Admin.ScheduleMapping.UnmappedHelp"]</p>
+            @if (Model.Unmapped.IsEmpty)
+            {
+                <div data-unmapped-empty>
+                    <partial name="K/_Empty" model='new KEmptyVm(L["Admin.ScheduleMapping.UnmappedEmpty"].Value, null, null, null)' />
+                </div>
+            }
+            else
+            {
+                <k-table caption="@L["Admin.ScheduleMapping.UnmappedTitle"].Value">
+                    <thead>
+                    <tr>
+                        <th scope="col">@L["Admin.ScheduleMapping.Name"]</th>
+                        <th scope="col">@L["Admin.ScheduleMapping.Kingdom"]</th>
+                        <th scope="col">@L["Admin.ScheduleMapping.Seen"]</th>
+                        <th scope="col">@L["Admin.ScheduleMapping.LastSeen"]</th>
+                        <th scope="col"><span class="k-sr">@L["Admin.ScheduleMapping.Actions"]</span></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var u in Model.Unmapped.Items)
+                    {
+                        <tr data-unmapped="@u.NameKey">
+                            <th scope="row" data-label="@L["Admin.ScheduleMapping.Name"]"><code dir="auto">@u.NameKey</code></th>
+                            <td class="k-gx-mute" data-label="@L["Admin.ScheduleMapping.Kingdom"]" dir="ltr">@u.Kid.ToString(inv)</td>
+                            <td class="k-gx-mute" data-label="@L["Admin.ScheduleMapping.Seen"]">@u.SeenCount.ToString("N0", culture)</td>
+                            <td class="k-gx-mute" data-label="@L["Admin.ScheduleMapping.LastSeen"]" dir="ltr">@u.LastSeenUtc.ToString("yyyy-MM-dd HH:mm", inv) UTC</td>
+                            <td>
+                                <div class="k-gx-actions">
+                                    <k-button href="/admin/schedule-mapping?pattern=@Uri.EscapeDataString(u.NameKey)#mapping-form" kind="glass" size="sm" data-unmapped-add>@L["Admin.ScheduleMapping.AddMapping"]</k-button>
+                                    <form method="post" action="/admin/schedule-mapping/unmapped/dismiss">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="nameKey" value="@u.NameKey" />
+                                        <input type="hidden" name="kid" value="@u.Kid.ToString(inv)" />
+                                        <k-button type="submit" kind="glass" size="sm" data-unmapped-dismiss>@L["Admin.ScheduleMapping.Dismiss"]</k-button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </k-table>
+                <partial name="K/_Pager" model='PagerVm.For(Model.Unmapped, "page")' />
+            }
+            </div>
+        </details>
+    </section>
+
+    <section class="k-card k-gx-sec" aria-label="@L["Admin.ScheduleMapping.SettingsTitle"]">
+        <h2 class="k-gx-sub">@L["Admin.ScheduleMapping.SettingsTitle"]</h2>
+        <settings-group group="schedule" return-url="/admin/schedule-mapping" />
+    </section>
+</div>

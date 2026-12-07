@@ -4103,4 +4103,89 @@
   <data name="Settings.Schedule.KindOrderHelp" xml:space="preserve"><value>كلمة في كل سطر، تُستخدم كل واحدة مرة: kvk وapi وowner وhunt وreset. تُعرض العناصر التي تبدأ معًا بهذا الترتيب.</value></data>
   <data name="Settings.Schedule.ResetItems" xml:space="preserve"><value>عدد عمليات إعادة التعيين المعروضة</value></data>
   <data name="Settings.Schedule.ResetItemsHelp" xml:space="preserve"><value>عدد عمليات إعادة التعيين اليومية القادمة التي يعرضها الجدول. القيمة 0 تخفيها.</value></data>
+  <data name="Settings.Schedule.MappedKingdoms" xml:space="preserve"><value>الممالك التي يُربط تقويمها في اللعبة</value></data>
+  <data name="Settings.Schedule.MappedKingdomsHelp" xml:space="preserve"><value>أرقام الممالك، رقم في كل سطر. إذا تُركت فارغة فالمملكة الرئيسية فقط.</value></data>
+  <data name="Settings.Schedule.MappingTickMinutes" xml:space="preserve"><value>تشغيل الربط كل (دقائق)</value></data>
+  <data name="Settings.Schedule.MappingTickMinutesHelp" xml:space="preserve"><value>كم مرة تحوّل المهمة تقويم اللعبة المخزَّن إلى فعاليات.</value></data>
+  <data name="Settings.Schedule.MappingAheadDays" xml:space="preserve"><value>ربط فعاليات اللعبة مسبقًا بمدة (أيام)</value></data>
+  <data name="Settings.Schedule.MappingAheadDaysHelp" xml:space="preserve"><value>تُربط فعاليات اللعبة التي تبدأ خلال هذا العدد من الأيام.</value></data>
+  <data name="Settings.Schedule.ReminderMinutesApi" xml:space="preserve"><value>مدة التذكير بفعالية اللعبة قبل بدئها (دقائق)</value></data>
+  <data name="Settings.Schedule.ReminderMinutesApiHelp" xml:space="preserve"><value>قبل كم دقيقة من بدء فعالية في تقويم اللعبة (ليست فعالية المالك) يُرسل التذكير.</value></data>
+  <data name="Settings.Schedule.ReminderMinutesKvkDay" xml:space="preserve"><value>مدة التذكير بيوم KvK قبل بدئه (دقائق)</value></data>
+  <data name="Settings.Schedule.ReminderMinutesKvkDayHelp" xml:space="preserve"><value>قبل كم دقيقة من بدء يوم KvK يُرسل التذكير.</value></data>
+  <data name="Settings.Schedule.UnmappedKeepDays" xml:space="preserve"><value>مدة الاحتفاظ بالأسماء غير المربوطة (أيام)</value></data>
+  <data name="Settings.Schedule.UnmappedKeepDaysHelp" xml:space="preserve"><value>اسم فعالية لم يظهر خلال هذه المدة يُحذف من قائمة غير المربوطة.</value></data>
+  <data name="Settings.Schedule.RescheduleMatchHours" xml:space="preserve"><value>نفس فعالية اللعبة إذا انتقلت ضمن (ساعات)</value></data>
+  <data name="Settings.Schedule.RescheduleMatchHoursHelp" xml:space="preserve"><value>فعالية اللعبة التي انتقل موعدها بأقل من هذه المدة تُعدّ نفسها، وتنتقل فعاليتك معها.</value></data>
+  <data name="Settings.Schedule.UnmappedWindowDays" xml:space="preserve"><value>نافذة قائمة غير المربوطة (أيام)</value></data>
+  <data name="Settings.Schedule.UnmappedWindowDaysHelp" xml:space="preserve"><value>تُعرض وتُحسب فقط الأسماء التي ظهرت خلال هذا العدد من الأيام.</value></data>
+  <data name="Settings.Schedule.MappingCacheSeconds" xml:space="preserve"><value>مدة تخزين قائمة الربط مؤقتًا (ثوانٍ)</value></data>
+  <data name="Settings.Schedule.MappingCacheSecondsHelp" xml:space="preserve"><value>المدة التي يحتفظ فيها الجدول بقائمة الربط في الذاكرة. القيمة 0 تقرؤها في كل مرة.</value></data>
+  <data name="Settings.Schedule.RemindersKeepDays" xml:space="preserve"><value>مدة الاحتفاظ بسجلات التذكير (أيام)</value></data>
+  <data name="Settings.Schedule.RemindersKeepDaysHelp" xml:space="preserve"><value>يُحذف سجل إرسال التذكير بعد هذه المدة.</value></data>
+  <data name="Settings.Schedule.KvkEndGraceHours" xml:space="preserve"><value>الإبلاغ عن انتهاء يوم KvK خلال (ساعات)</value></data>
+  <data name="Settings.Schedule.KvkEndGraceHoursHelp" xml:space="preserve"><value>يوم KvK انتهى قبل أكثر من هذه المدة لا يُعلن عن انتهائه.</value></data>
+  <data name="Admin.Tab.ScheduleMapping" xml:space="preserve"><value>ربط الجدول</value></data>
+  <data name="Page.admin-schedulemapping.Words" xml:space="preserve"><value>تقويم اللعبة, فعاليات الواجهة, ربط, غير مربوط, تذكير, صيد</value></data>
+  <data name="Admin.Jobs.Name.schedule-mapping" xml:space="preserve"><value>ربط الجدول</value></data>
+  <data name="Admin.ScheduleMapping.Title" xml:space="preserve"><value>ربط الجدول</value></data>
+  <data name="Admin.ScheduleMapping.Help" xml:space="preserve"><value>الربط يحوّل فعالية من تقويم اللعبة إلى أحد أنواع فعالياتك، فتُنشأ لك صفحة التسجيل وسجل الصيد تلقائيًا.</value></data>
+  <data name="Admin.ScheduleMapping.Mappings" xml:space="preserve"><value>قواعد الربط</value></data>
+  <data name="Admin.ScheduleMapping.Empty" xml:space="preserve"><value>لا توجد قواعد ربط بعد. الفعاليات غير المربوطة مدرجة أدناه.</value></data>
+  <data name="Admin.ScheduleMapping.Pattern" xml:space="preserve"><value>الاسم</value></data>
+  <data name="Admin.ScheduleMapping.PatternHelp" xml:space="preserve"><value>اسم الفعالية في تقويم اللعبة. لا يهم حجم الأحرف ولا المسافات الزائدة.</value></data>
+  <data name="Admin.ScheduleMapping.MatchKind" xml:space="preserve"><value>نوع المطابقة</value></data>
+  <data name="Admin.ScheduleMapping.Kind.exact" xml:space="preserve"><value>مطابقة تامة</value></data>
+  <data name="Admin.ScheduleMapping.Kind.contains" xml:space="preserve"><value>يحتوي على</value></data>
+  <data name="Admin.ScheduleMapping.Kind.regex" xml:space="preserve"><value>تعبير نمطي</value></data>
+  <data name="Admin.ScheduleMapping.Category" xml:space="preserve"><value>الفئة</value></data>
+  <data name="Admin.ScheduleMapping.CategoryHelp" xml:space="preserve"><value>اختياري. تُطابَق فقط فعاليات هذه الفئة في اللعبة.</value></data>
+  <data name="Admin.ScheduleMapping.Type" xml:space="preserve"><value>نوع الفعالية</value></data>
+  <data name="Admin.ScheduleMapping.Makes" xml:space="preserve"><value>ينشئ</value></data>
+  <data name="Admin.ScheduleMapping.MakesEvent" xml:space="preserve"><value>فعالية تسجيل</value></data>
+  <data name="Admin.ScheduleMapping.MakesHunt" xml:space="preserve"><value>صيد</value></data>
+  <data name="Admin.ScheduleMapping.Lead" xml:space="preserve"><value>مدة التذكير</value></data>
+  <data name="Admin.ScheduleMapping.LeadHelp" xml:space="preserve"><value>اختياري. عدد الدقائق قبل البدء؛ إذا تُرك فارغًا تُستخدم القيمة الافتراضية للموقع.</value></data>
+  <data name="Admin.ScheduleMapping.LeadMinutes" xml:space="preserve"><value>{0} د</value></data>
+  <data name="Admin.ScheduleMapping.CreateEvent" xml:space="preserve"><value>إنشاء فعالية تسجيل</value></data>
+  <data name="Admin.ScheduleMapping.CreateHunt" xml:space="preserve"><value>إنشاء سجل صيد</value></data>
+  <data name="Admin.ScheduleMapping.Enabled" xml:space="preserve"><value>مفعّل</value></data>
+  <data name="Admin.ScheduleMapping.Disabled" xml:space="preserve"><value>متوقف</value></data>
+  <data name="Admin.ScheduleMapping.Actions" xml:space="preserve"><value>الإجراءات</value></data>
+  <data name="Admin.ScheduleMapping.Up" xml:space="preserve"><value>أعلى</value></data>
+  <data name="Admin.ScheduleMapping.Down" xml:space="preserve"><value>أسفل</value></data>
+  <data name="Admin.ScheduleMapping.Edit" xml:space="preserve"><value>تعديل</value></data>
+  <data name="Admin.ScheduleMapping.Remove" xml:space="preserve"><value>حذف</value></data>
+  <data name="Admin.ScheduleMapping.RemoveQuestion" xml:space="preserve"><value>حذف قاعدة الربط هذه؟ الفعاليات التي أنشأتها تبقى.</value></data>
+  <data name="Admin.ScheduleMapping.FormAdd" xml:space="preserve"><value>إضافة قاعدة ربط</value></data>
+  <data name="Admin.ScheduleMapping.FormEdit" xml:space="preserve"><value>تعديل قاعدة الربط</value></data>
+  <data name="Admin.ScheduleMapping.Save" xml:space="preserve"><value>حفظ</value></data>
+  <data name="Admin.ScheduleMapping.Cancel" xml:space="preserve"><value>إلغاء</value></data>
+  <data name="Admin.ScheduleMapping.TestTitle" xml:space="preserve"><value>اختبار اسم</value></data>
+  <data name="Admin.ScheduleMapping.TestHelp" xml:space="preserve"><value>اكتب اسم فعالية لترى أي قاعدة تطابقه. لا يُحفظ شيء.</value></data>
+  <data name="Admin.ScheduleMapping.TestName" xml:space="preserve"><value>اسم الفعالية</value></data>
+  <data name="Admin.ScheduleMapping.TestRun" xml:space="preserve"><value>اختبار</value></data>
+  <data name="Admin.ScheduleMapping.TestMatch" xml:space="preserve"><value>يطابق قاعدة الربط "{0}" لنوع الفعالية {1}.</value></data>
+  <data name="Admin.ScheduleMapping.TestNone" xml:space="preserve"><value>لا توجد قاعدة ربط تطابق هذا الاسم.</value></data>
+  <data name="Admin.ScheduleMapping.UnmappedTitle" xml:space="preserve"><value>فعاليات الواجهة غير المربوطة</value></data>
+  <data name="Admin.ScheduleMapping.UnmappedHelp" xml:space="preserve"><value>أسماء من تقويم اللعبة خلال الأيام الأخيرة لا تطابقها أي قاعدة ربط.</value></data>
+  <data name="Admin.ScheduleMapping.UnmappedEmpty" xml:space="preserve"><value>كل فعاليات الواجهة التي ظهرت مربوطة.</value></data>
+  <data name="Admin.ScheduleMapping.Name" xml:space="preserve"><value>الاسم</value></data>
+  <data name="Admin.ScheduleMapping.Kingdom" xml:space="preserve"><value>المملكة</value></data>
+  <data name="Admin.ScheduleMapping.Seen" xml:space="preserve"><value>مرات الظهور</value></data>
+  <data name="Admin.ScheduleMapping.LastSeen" xml:space="preserve"><value>آخر ظهور</value></data>
+  <data name="Admin.ScheduleMapping.AddMapping" xml:space="preserve"><value>إضافة ربط</value></data>
+  <data name="Admin.ScheduleMapping.Dismiss" xml:space="preserve"><value>تجاهل</value></data>
+  <data name="Admin.ScheduleMapping.SettingsTitle" xml:space="preserve"><value>إعدادات الجدول</value></data>
+  <data name="Admin.ScheduleMapping.Done.added" xml:space="preserve"><value>أُضيفت قاعدة الربط.</value></data>
+  <data name="Admin.ScheduleMapping.Done.saved" xml:space="preserve"><value>حُفظت قاعدة الربط.</value></data>
+  <data name="Admin.ScheduleMapping.Done.moved" xml:space="preserve"><value>تغيّر الترتيب.</value></data>
+  <data name="Admin.ScheduleMapping.Done.removed" xml:space="preserve"><value>حُذفت قاعدة الربط.</value></data>
+  <data name="Admin.ScheduleMapping.Done.dismissed" xml:space="preserve"><value>تم تجاهل الاسم.</value></data>
+  <data name="Admin.ScheduleMapping.Error.Kind" xml:space="preserve"><value>اختر طريقة مطابقة الاسم.</value></data>
+  <data name="Admin.ScheduleMapping.Error.Pattern" xml:space="preserve"><value>أدخل اسمًا (حتى 200 حرف).</value></data>
+  <data name="Admin.ScheduleMapping.Error.Regex" xml:space="preserve"><value>هذا التعبير النمطي غير صالح.</value></data>
+  <data name="Admin.ScheduleMapping.Error.Category" xml:space="preserve"><value>الفئة طويلة جدًا.</value></data>
+  <data name="Admin.ScheduleMapping.Error.Type" xml:space="preserve"><value>اختر نوع فعالية موجودًا.</value></data>
+  <data name="Admin.ScheduleMapping.Error.Lead" xml:space="preserve"><value>يجب أن تكون مدة التذكير بين 1 و1440 دقيقة.</value></data>
 </root>

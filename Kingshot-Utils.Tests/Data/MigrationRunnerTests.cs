@@ -44,6 +44,9 @@ public class MigrationRunnerTests
                 "event_lineup_slots",
                 "event_signups",
                 "events",
+                "schedule_reminders_sent",
+                "schedule_unmapped",
+                "schedule_mappings",
                 "event_types",
                 "gift_redeem_state",
                 "gift_code_redemptions",
@@ -160,6 +163,7 @@ public class MigrationRunnerTests
                 "0060_schedule_recurrence",
                 "0061_quota_plan_days",
                 "0062_game_data",
+                "0066_schedule_mapping",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );

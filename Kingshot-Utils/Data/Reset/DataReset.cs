@@ -43,7 +43,7 @@ public static class DataGroups
         ],
         [DataGroup.Logs] = ["request_log", "error_log", "app_log", "audit_log", "api_calls", "quota_plan_days", "site_requests", "login_failures", "job_status"],
         [DataGroup.GiftCodes] = ["gift_codes", "gift_code_runs", "gift_code_redemptions", "gift_redeem_state", "claim_runs", "claim_run_codes"],
-        [DataGroup.Events] = ["events", "event_signups", "event_lineup_slots", "bear_hunts", "bear_hunt_entries"],
+        [DataGroup.Events] = ["events", "event_signups", "event_lineup_slots", "bear_hunts", "bear_hunt_entries", "schedule_unmapped", "schedule_reminders_sent"],
     }.ToFrozenDictionary();
 
     public static readonly IReadOnlyList<string> Kept =
@@ -85,6 +85,7 @@ public static class DataGroups
         "gift_code_sources",
         "alliance_accent",
         "event_types",
+        "schedule_mappings",
         // Privacy
         "player_removals",
         "player_removal_requests",

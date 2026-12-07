@@ -175,6 +175,156 @@ public sealed class EventStore(IMySqlDb db, IDomainEventPublisher events, TimePr
         return created;
     }
 
+    /// <summary>
+    /// Creates the event the API-event mapping makes for a game-calendar occurrence: origin <c>api</c>, remembering the normalized name and kingdom
+    /// it came from, with the mapping's own reminder lead and the times the caller worked out. Null when the type already has an event at that start.
+    /// </summary>
+    public async Task<EventInstance?> CreateMappedAsync(
+        EventType type,
+        DateTime startsUtc,
+        DateTime deadlineUtc,
+        DateTime endsUtc,
+        string apiNameKey,
+        int apiKid,
+        int? reminderMinutes,
+        CancellationToken ct = default
+    )
+    {
+        startsUtc = Utc(startsUtc);
+        var code = NewCode();
+        try
+        {
+            var added = await db.ExecuteAsync(
+                """
+                INSERT IGNORE INTO events (code, type_id, starts_utc, deadline_utc, ends_utc, from_rule, origin, api_name_key, api_kid, reminder_minutes, created_utc)
+                VALUES (@code, @typeId, @starts, @deadline, @ends, FALSE, 'api', @apiNameKey, @apiKid, @reminderMinutes, @now)
+                """,
+                new
+                {
+                    code,
+                    typeId = type.Id,
+                    starts = startsUtc,
+                    deadline = Utc(deadlineUtc),
+                    ends = Utc(endsUtc),
+                    apiNameKey,
+                    apiKid,
+                    reminderMinutes,
+                    now = Now,
+                },
+                ct
+            );
+            if (added == 0)
+                return null;
+        }
+        catch (MySqlException ex) when (ex.ErrorCode == MySqlErrorCode.DuplicateKeyEntry)
+        {
+            return null;
+        }
+
+        var created = await GetByCodeAsync(code, ct);
+        if (created is not null)
+            await events.PublishAsync(new EventScheduled(created.Id, created.Code, type.Id, type.Slug, created.StartsUtc, Now), ct);
+        return created;
+    }
+
+    /// <summary>
+    /// The not-cancelled events linked to this game name and kingdom that start in the window, by start: the ones the mapping made, and the ones
+    /// it adopted or the owner has edited since (only <c>origin = 'api'</c> ones are ever moved).
+    /// </summary>
+    public async Task<IReadOnlyList<EventInstance>> MappedForNameAsync(int kid, string nameKey, DateTime fromUtc, DateTime toUtc, CancellationToken ct = default) =>
+        (
+            await db.QueryAsync<Row>(
+                $"SELECT {Columns} FROM events WHERE api_kid = @kid AND api_name_key = @nameKey AND cancelled = FALSE "
+                    + "AND starts_utc >= @fromUtc AND starts_utc < @toUtc ORDER BY starts_utc, id",
+                new
+                {
+                    kid,
+                    nameKey,
+                    fromUtc,
+                    toUtc,
+                },
+                ct: ct
+            )
+        )
+            .Select(r => r.ToEvent())
+            .ToList();
+
+    /// <summary>
+    /// Events of the type, cancelled ones too, with no game name linked yet, that start within <paramref name="toleranceMinutes"/> of
+    /// <paramref name="startsUtc"/>: what the mapping may adopt. Nearest first.
+    /// </summary>
+    public async Task<IReadOnlyList<EventInstance>> UnlinkedNearAsync(long typeId, DateTime startsUtc, int toleranceMinutes, CancellationToken ct = default) =>
+        (
+            await db.QueryAsync<Row>(
+                $"SELECT {Columns} FROM events WHERE type_id = @typeId AND api_name_key IS NULL "
+                    + "AND starts_utc >= DATE_SUB(@startsUtc, INTERVAL @toleranceMinutes MINUTE) AND starts_utc <= DATE_ADD(@startsUtc, INTERVAL @toleranceMinutes MINUTE) "
+                    + "ORDER BY ABS(TIMESTAMPDIFF(SECOND, starts_utc, @startsUtc)), id",
+                new
+                {
+                    typeId,
+                    startsUtc = Utc(startsUtc),
+                    toleranceMinutes,
+                },
+                ct: ct
+            )
+        )
+            .Select(r => r.ToEvent())
+            .ToList();
+
+    /// <summary>
+    /// Links an existing event to a game name and kingdom (its origin stays), and gives it the mapping's reminder lead when there is one.
+    /// False when it is gone or already linked.
+    /// </summary>
+    public async Task<bool> AdoptAsync(long id, string apiNameKey, int apiKid, int? reminderMinutes, CancellationToken ct = default) =>
+        await db.ExecuteAsync(
+            "UPDATE events SET api_name_key = @apiNameKey, api_kid = @apiKid, reminder_minutes = COALESCE(@reminderMinutes, reminder_minutes) WHERE id = @id AND api_name_key IS NULL",
+            new
+            {
+                id,
+                apiNameKey,
+                apiKid,
+                reminderMinutes,
+            },
+            ct
+        ) > 0;
+
+    public enum MoveOutcome
+    {
+        Moved,
+
+        /// <summary>The type already has an event at the new start (<c>ux_events_type_start</c>); nothing changed.</summary>
+        Conflict,
+
+        /// <summary>The event is gone, cancelled, or no longer owned by the mapping.</summary>
+        Gone,
+    }
+
+    /// <summary>Moves an event the mapping owns (origin <c>api</c>, not cancelled) to a new start; its reminder is armed again.</summary>
+    public async Task<MoveOutcome> MoveMappedAsync(long id, DateTime startsUtc, DateTime deadlineUtc, DateTime endsUtc, CancellationToken ct = default)
+    {
+        try
+        {
+            return await db.ExecuteAsync(
+                "UPDATE events SET starts_utc = @startsUtc, deadline_utc = @deadlineUtc, ends_utc = @endsUtc, reminded_utc = NULL "
+                    + "WHERE id = @id AND origin = 'api' AND cancelled = FALSE",
+                new
+                {
+                    id,
+                    startsUtc = Utc(startsUtc),
+                    deadlineUtc = Utc(deadlineUtc),
+                    endsUtc = Utc(endsUtc),
+                },
+                ct
+            ) > 0
+                ? MoveOutcome.Moved
+                : MoveOutcome.Gone;
+        }
+        catch (MySqlException ex) when (ex.ErrorCode == MySqlErrorCode.DuplicateKeyEntry)
+        {
+            return MoveOutcome.Conflict;
+        }
+    }
+
     public async Task<EventInstance?> GetAsync(long id, CancellationToken ct = default) =>
         (await db.QuerySingleOrDefaultAsync<Row>($"SELECT {Columns} FROM events WHERE id = @id", new { id }, ct: ct))?.ToEvent();
 
