@@ -1,0 +1,130 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.Verification
+@model VerifyPageModel
+@{
+    ViewData["Title"] = L["Verify.Title"].Value;
+    ViewData[PageWidth.Key] = PageWidth.Reading;
+    var inv = CultureInfo.CurrentCulture;
+    var attempt = Model.Attempt;
+    var ledeHtml = Model.GovernorId is { } gid
+        ? string.Format(System.Net.WebUtility.HtmlEncode(L["Verify.Lede"].Value), $"<span dir=\"ltr\" class=\"k-num\">{System.Net.WebUtility.HtmlEncode(gid)}</span>")
+        : System.Net.WebUtility.HtmlEncode(L["Verify.LedeNone"].Value);
+    var steps = (Model.StepsText ?? "").Replace("{code}", attempt?.Code ?? "K7M2").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    if (Model.State == VerifyPageModel.Code)
+    {
+        Html.UseModule(Kingshot_Utils.Features.PageModules.Verify);
+        Html.UseModule(Kingshot_Utils.Features.PageModules.Countdown);
+    }
+}
+
+<div class="k-account-stack" data-verify-state="@Model.State">
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Verify.Title"].Value, null, null, null, "verify-title", new HtmlString(ledeHtml))' />
+
+    @if (Model.Message is { } message && Model.State != VerifyPageModel.Code)
+    {
+        <div data-verify-message="@message.Kind"><partial name="K/_Notice" model='new KNoticeVm(message.Kind == "ok" ? "ok" : message.Kind == "error" ? "error" : "info", message.Text, null)' /></div>
+    }
+
+    @switch (Model.State)
+    {
+        case VerifyPageModel.SignedOut:
+            <section class="k-card k-account-sec" aria-labelledby="verify-signin">
+                <h2 id="verify-signin" class="k-account-title">@L["Verify.State.SignedOut"]</h2>
+                <div class="k-account-actions">
+                    <k-button href="/signin?returnUrl=%2Faccount%2Fverify">@L["Verify.SignIn"]</k-button>
+                </div>
+            </section>
+            break;
+        case VerifyPageModel.NotLinked:
+            <section class="k-card k-account-sec" aria-labelledby="verify-link">
+                <h2 id="verify-link" class="k-account-title">@L["Verify.State.NotLinked"]</h2>
+                <div class="k-account-actions">
+                    <k-button href="/account#acct-player">@L["Verify.LinkFirst"]</k-button>
+                </div>
+            </section>
+            break;
+        case VerifyPageModel.Verified_:
+            <section class="k-card k-account-sec" aria-labelledby="verify-done" data-verify-verified>
+                <h2 id="verify-done" class="k-account-title">@L["Verify.State.AlreadyVerifiedTitle"]</h2>
+                @if (Model.Verified is { } v)
+                {
+                    <p class="k-account-help">@string.Format(L["Verify.State.AlreadyVerified"].Value, v.VerifiedUtc.UtcDateTime.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), L["Verify.Method." + v.Method].Value)</p>
+                }
+            </section>
+            break;
+        case VerifyPageModel.Off:
+            <section class="k-card k-account-sec" aria-labelledby="verify-off" data-verify-off>
+                <h2 id="verify-off" class="k-account-title">@L["Verify.State.OffTitle"]</h2>
+                <p class="k-account-help">@L[Model.RenameOn ? "Verify.State.Off" : "Verify.State.RenameOff"]</p>
+                @if (Model.ClaimGovernorId is { } offClaim)
+                {
+                    <div class="k-account-actions"><k-button href="@($"/account/claim?id={offClaim}")">@L["Verify.ClaimWithScreenshot"]</k-button></div>
+                }
+            </section>
+            break;
+        default:
+            <section class="k-card k-account-sec" aria-labelledby="verify-rename" data-verify-rename>
+                <h2 id="verify-rename" class="k-account-title">@L["Verify.Rename.Title"] <span class="k-chip">@L["Verify.Rename.Recommended"]</span></h2>
+                @if (Model.OptedOut)
+                {
+                    <p class="k-account-help" data-verify-optedout>@L["Verify.OptedOutNote"]</p>
+                }
+
+                @if (Model.State == VerifyPageModel.Ready)
+                {
+                    <p class="k-account-help">@string.Format(L["Verify.Rename.Intro"].Value, Model.TtlMinutes.ToString(inv))</p>
+                    <form method="post" action="/account/verify/start" class="k-account-actions">
+                        @Html.AntiForgeryToken()
+                        @if (Model.ClaimGovernorId is not null)
+                        {
+                            <input type="hidden" name="id" value="@Model.ClaimGovernorId" />
+                        }
+                        <k-button type="submit" data-verify-start>@L["Verify.Rename.Get"]</k-button>
+                    </form>
+                }
+                else if (attempt is not null)
+                {
+                    <p class="k-verify-code" dir="ltr" data-verify-code>@attempt.Code</p>
+                    <p class="k-account-help" data-verify-valid>
+                        @L["Verify.Rename.ValidFor"]
+                        <time datetime="@attempt.ExpiresUtc.ToString("O", CultureInfo.InvariantCulture)" data-countdown class="k-num">@attempt.ExpiresUtc.ToString("HH:mm", CultureInfo.InvariantCulture) UTC</time>
+                    </p>
+                    <ol class="k-steps">
+                        @for (var i = 0; i < steps.Length; i++)
+                        {
+                            <li><span class="k-chip">@string.Format(L["Kc7.Claim.Step"].Value, (i + 1).ToString(inv))</span> <span dir="auto">@steps[i]</span></li>
+                        }
+                    </ol>
+                    <p class="k-verify-status" role="status" aria-live="polite" data-verify-status>@(Model.Message?.Text ?? string.Format(L["Verify.Rename.Remaining"].Value, Math.Max(0, Model.MaxChecks - attempt.Checks).ToString(inv)))</p>
+                    <form method="post" action="/account/verify/check" class="k-account-actions" data-verify-form data-poll="@Model.PollSeconds" data-max="@Model.MaxChecks" data-checks="@attempt.Checks" data-checking="@L["Verify.Rename.Checking"].Value">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="attemptId" value="@attempt.Id" />
+                        @if (Model.ClaimGovernorId is not null)
+                        {
+                            <input type="hidden" name="id" value="@Model.ClaimGovernorId" />
+                        }
+                        <k-button type="submit" data-verify-check>@L["Verify.Rename.Check"]</k-button>
+                    </form>
+                    <form method="post" action="/account/verify/cancel" class="k-account-actions">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="attemptId" value="@attempt.Id" />
+                        @if (Model.ClaimGovernorId is not null)
+                        {
+                            <input type="hidden" name="id" value="@Model.ClaimGovernorId" />
+                        }
+                        <k-button type="submit" kind="plain">@L["Verify.Rename.Cancel"]</k-button>
+                    </form>
+                }
+            </section>
+
+            <section class="k-card k-account-sec" aria-labelledby="verify-shot" data-verify-screenshot>
+                <h2 id="verify-shot" class="k-account-title">@L["Verify.Screenshot.Title"]</h2>
+                <p class="k-account-help">@L["Verify.Screenshot.Soon"]</p>
+                @if (Model.ClaimGovernorId is { } shotClaim)
+                {
+                    <div class="k-account-actions"><k-button kind="plain" href="@($"/account/claim?id={shotClaim}")">@L["Verify.ClaimWithScreenshot"]</k-button></div>
+                }
+            </section>
+            break;
+    }
+</div>
