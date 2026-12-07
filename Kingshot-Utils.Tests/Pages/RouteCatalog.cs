@@ -142,6 +142,7 @@ public static class RouteCatalog
         new("admin/claim", PageKind.Redirect, PageAccess.Anyone),
         new("admin/claims", PageKind.Html, PageAccess.Owner),
         new("admin/claims/{id:long}/screenshot", PageKind.File, PageAccess.Owner),
+        new("admin/claims/attempts/{id:long}/image/{imageId:long}", PageKind.File, PageAccess.Owner),
         new("admin/controls", PageKind.Html, PageAccess.Owner),
         new("admin/crawler", PageKind.Html, PageAccess.Owner),
         new("admin/crawler/rebuild-status", PageKind.Json, PageAccess.Owner),

@@ -8027,9 +8027,9 @@
     border: 1px dashed var(--k-line);
     border-radius: var(--k-radius-lg);
     background: var(--k-surface);
-    font-family: var(--k-font-mono, ui-monospace, monospace);
+    font-family: var(--k-font-mono); /* Latin code */
     font-size: var(--k-text-3xl, 2rem);
-    letter-spacing: 0.25em;
+    letter-spacing: 0.25em; /* Latin code */
     text-align: center;
     user-select: all;
   }

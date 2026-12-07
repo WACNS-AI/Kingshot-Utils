@@ -88,7 +88,7 @@ public sealed class VerifyPageTests : IDisposable
         Assert.Contains(code, page.Split("data-verify-form")[0]); // the steps show the code in the example name
 
         // The name does not have the code yet: the answer is in the page script's JSON.
-        var attemptId = Regex.Match(page, "name=\"attemptId\" type=\"hidden\" value=\"(\\d+)\"").Groups[1].Value;
+        var attemptId = Regex.Match(page, "type=\"hidden\" name=\"attemptId\" value=\"(\\d+)\"").Groups[1].Value;
         var missing = await CheckJsonAsync(s, attemptId);
         Assert.Equal("info", missing.GetProperty("kind").GetString());
         Assert.False(missing.GetProperty("done").GetBoolean());

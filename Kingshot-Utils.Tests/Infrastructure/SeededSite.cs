@@ -194,7 +194,25 @@ public sealed class SeededSite : IAsyncDisposable
         await SeedFixtureImagesAsync();
         var claimId = await SeedClaimAsync();
         await SeedRemovalsAsync();
-        BuildRouteValues(imageHash, claimId);
+        var (attemptId, attemptImageId) = await SeedVerificationImageAsync();
+        BuildRouteValues(imageHash, claimId, attemptId, attemptImageId);
+    }
+
+    /// <summary>A finished (not waiting) verification attempt with one saved picture, so the owner-only image route has a file to serve and the queue stays as it was.</summary>
+    private async Task<(long AttemptId, long ImageId)> SeedVerificationImageAsync()
+    {
+        var db = Get<Kingshot_Utils.Data.IMySqlDb>();
+        var attempt = await db.ExecuteScalarAsync<long>(
+            "INSERT INTO verification_attempts (user_id, governor_id, method, code, status, created_utc, expires_utc, decided_utc) "
+                + "VALUES (@u, '100000001', 'screenshot', 'SEED', 'passed', UTC_TIMESTAMP(6), DATE_ADD(UTC_TIMESTAMP(6), INTERVAL 1 DAY), UTC_TIMESTAMP(6)); SELECT LAST_INSERT_ID();",
+            new { u = UserId }
+        );
+        var image = await db.ExecuteScalarAsync<long>(
+            "INSERT INTO verification_images (attempt_id, ord, content_type, bytes, created_utc, delete_after_utc) "
+                + "VALUES (@a, 0, 'image/png', @b, UTC_TIMESTAMP(6), DATE_ADD(UTC_TIMESTAMP(6), INTERVAL 1 DAY)); SELECT LAST_INSERT_ID();",
+            new { a = attempt, b = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==") }
+        );
+        return (attempt, image);
     }
 
     private void KnowPlayer(string governorId, string name, long power) =>
@@ -443,7 +461,7 @@ public sealed class SeededSite : IAsyncDisposable
         return claim.Id;
     }
 
-    private void BuildRouteValues(string imageHash, long claimId)
+    private void BuildRouteValues(string imageHash, long claimId, long attemptId, long attemptImageId)
     {
         string I(long v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
         var v = _routeValues;
@@ -495,6 +513,8 @@ public sealed class SeededSite : IAsyncDisposable
         Set("admin/bear-hunt/{id:long}", "id", I(HuntId));
         Set("admin/bear-hunt/{id:long}/import", "id", I(HuntId));
         Set("admin/claims/{id:long}/screenshot", "id", I(claimId));
+        Set("admin/claims/attempts/{id:long}/image/{imageId:long}", "id", I(attemptId));
+        Set("admin/claims/attempts/{id:long}/image/{imageId:long}", "imageId", I(attemptImageId));
         Set("admin/errors/{id:long}", "id", I(ErrorId));
         Set("admin/event-types/{id:long}", "id", I(1));
         Set("admin/events/{id:long}", "id", I(EventId));
