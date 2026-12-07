@@ -83,6 +83,22 @@
     "queries": 4,
     "ms": 250
   },
+  "admin/notifications": {
+    "queries": 14,
+    "ms": 250
+  },
+  "admin/notifications/log": {
+    "queries": 14,
+    "ms": 250
+  },
+  "admin/notifications/templates": {
+    "queries": 14,
+    "ms": 250
+  },
+  "admin/notifications/types": {
+    "queries": 14,
+    "ms": 250
+  },
   "admin/event-types/new": {
     "queries": 3,
     "ms": 250
@@ -135,6 +151,10 @@
     "queries": 5,
     "ms": 250
   },
+  "admin/languages": {
+    "queries": 8,
+    "ms": 250
+  },
   "admin/login": {
     "queries": 3,
     "ms": 250
@@ -159,12 +179,28 @@
     "queries": 3,
     "ms": 250
   },
+  "admin/game-data": {
+    "queries": 6,
+    "ms": 250
+  },
+  "admin/game-data/{slug}": {
+    "queries": 6,
+    "ms": 250
+  },
+  "admin/game-data/{slug}/import": {
+    "queries": 4,
+    "ms": 250
+  },
   "admin/quota": {
     "queries": 5,
     "ms": 250
   },
   "admin/removals": {
     "queries": 5,
+    "ms": 250
+  },
+  "admin/schedule-mapping": {
+    "queries": 10,
     "ms": 250
   },
   "admin/settings": {
@@ -209,10 +245,6 @@
   },
   "advisor": {
     "queries": 12,
-    "ms": 250
-  },
-  "alliances": {
-    "queries": 3,
     "ms": 250
   },
   "alliances/compare": {
@@ -271,24 +303,12 @@
     "queries": 3,
     "ms": 250
   },
-  "plans": {
-    "queries": 4,
-    "ms": 250
-  },
-  "players": {
-    "queries": 3,
-    "ms": 250
-  },
   "players/compare": {
     "queries": 3,
     "ms": 250
   },
   "players/search": {
     "queries": 5,
-    "ms": 250
-  },
-  "search": {
-    "queries": 2,
     "ms": 250
   },
   "admin/alliances": {
@@ -312,10 +332,6 @@
     "ms": 250
   },
   "privacy/remove-player": {
-    "queries": 3,
-    "ms": 250
-  },
-  "scout": {
     "queries": 3,
     "ms": 250
   },
@@ -353,6 +369,22 @@
   },
   "appearance": {
     "queries": 3,
+    "ms": 250
+  },
+  "changelog": {
+    "queries": 14,
+    "ms": 250
+  },
+  "admin/changelog": {
+    "queries": 14,
+    "ms": 250
+  },
+  "admin/changelog/{id:long}": {
+    "queries": 14,
+    "ms": 250
+  },
+  "admin/changelog/new": {
+    "queries": 14,
     "ms": 250
   }
 }

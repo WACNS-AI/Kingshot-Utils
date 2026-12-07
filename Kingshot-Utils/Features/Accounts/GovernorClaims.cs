@@ -44,6 +44,12 @@ public enum ClaimDecisionResult
     NotOpen,
 }
 
+/// <summary>
+/// The owner approved or rejected a claim (not a withdrawal: the claimant did that themselves). Raised after the decision is saved; it carries
+/// ids only, the decision note is read when the notice is built.
+/// </summary>
+public sealed record ClaimDecided(long ClaimId, long UserId, string GovernorId, bool Approved, DateTime OccurredUtc) : IDomainEvent;
+
 /// <summary>The image kinds a claim screenshot may be, told by the file's first bytes (never by its name or header).</summary>
 public static class ClaimScreenshot
 {
@@ -351,22 +357,30 @@ public sealed class GovernorClaimStore(IMySqlDb db, TimeProvider time, GovernorV
         if (claimantPrevious is not null && claimantPrevious != governorId)
             await events.PublishAsync(new GovernorUnlinked(claimant, claimantPrevious, now), ct);
         await verification.PublishGrantedAsync(claimant, governorId, grantedMethod, superseded, ct);
+        await events.PublishAsync(new ClaimDecided(id, claimant, governorId, true, now), ct);
         return result;
     }
 
-    public async Task<ClaimDecisionResult> RejectAsync(long id, string? decisionNote, CancellationToken ct = default) =>
-        await db.ExecuteAsync(
-            "UPDATE governor_claims SET status = 'rejected', decided_utc = @now, decision_note = @note WHERE id = @id AND status = 'open'",
-            new
-            {
-                id,
-                now = time.GetUtcNow().UtcDateTime,
-                note = Trim(decisionNote),
-            },
-            ct
-        ) > 0
-            ? ClaimDecisionResult.Done
-            : ClaimDecisionResult.NotOpen;
+    public async Task<ClaimDecisionResult> RejectAsync(long id, string? decisionNote, CancellationToken ct = default)
+    {
+        var now = time.GetUtcNow().UtcDateTime;
+        var changed =
+            await db.ExecuteAsync(
+                "UPDATE governor_claims SET status = 'rejected', decided_utc = @now, decision_note = @note WHERE id = @id AND status = 'open'",
+                new
+                {
+                    id,
+                    now,
+                    note = Trim(decisionNote),
+                },
+                ct
+            ) > 0;
+        if (!changed)
+            return ClaimDecisionResult.NotOpen;
+        if (await db.QuerySingleOrDefaultAsync<OpenRow>("SELECT governor_id AS GovernorId, claimant_user_id AS ClaimantUserId FROM governor_claims WHERE id = @id", new { id }, ct: ct) is { } c)
+            await events.PublishAsync(new ClaimDecided(id, c.ClaimantUserId, c.GovernorId, false, now), ct);
+        return ClaimDecisionResult.Done;
+    }
 
     /// <summary>The claimant takes back their own open claim.</summary>
     public async Task<bool> WithdrawAsync(long id, long claimantUserId, CancellationToken ct = default) =>

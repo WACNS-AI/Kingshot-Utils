@@ -1,0 +1,84 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.Events
+@using Kingshot_Utils.Features.Schedule
+@model AdminEventTypeEditVm
+@{
+    var inv = CultureInfo.InvariantCulture;
+    var f = Model.Form;
+    bool Bad(string code) => Model.Errors.Contains(code);
+    string? Err(params string[] codes) => codes.FirstOrDefault(Bad) is not null ? L["Admin.Field.CheckValue"].Value : null;
+    var kind = string.IsNullOrWhiteSpace(f.RepeatKind) ? "none" : f.RepeatKind;
+    var previewAction = Model.Id is { } pid ? $"/admin/event-types/preview?id={pid.ToString(inv)}" : "/admin/event-types/preview";
+    var culture = CultureInfo.CurrentUICulture;
+}
+<h3 class="k-gx-sub k-gx-wide">@L["Admin.EventTypes.Repeat"]</h3>
+<k-field label="@L["Admin.EventTypes.Repeat"].Value" error="@Err("Repeat")">
+    <select id="et-rkind" name="RepeatKind">
+        @foreach (var k in RecurrenceForm.Kinds)
+        {
+            <option value="@k" selected="@(k == kind)">@L[$"Admin.EventTypes.Recur.Kind.{k}"]</option>
+        }
+    </select>
+</k-field>
+<k-field label="@L["Admin.EventTypes.Recur.Every"].Value" hint="@L["Admin.EventTypes.Recur.EveryHelp"].Value" error="@Err("Repeat")">
+    <input id="et-revery" name="RepeatEvery" type="number" min="1" max="90" value="@f.RepeatEvery" />
+</k-field>
+<fieldset class="k-gx-wide">
+    <legend>@L["Admin.EventTypes.Recur.Days"]</legend>
+    @foreach (var d in new[] { DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday })
+    {
+        <k-check type="checkbox" id="@($"et-rday-{(int)d}")" name="RepeatDays" value="@(((int)d).ToString(inv))" checked="@f.RepeatDays.Contains((int)d)" label="@culture.DateTimeFormat.GetDayName(d)" />
+    }
+</fieldset>
+<k-field label="@L["Admin.EventTypes.Recur.DayOfMonth"].Value" error="@Err("RepeatDay")">
+    <select id="et-rdom" name="RepeatDayOfMonth">
+        <option value="" selected="@(f.RepeatDayOfMonth is null)">—</option>
+        <option value="0" selected="@(f.RepeatDayOfMonth == 0)">@L["Admin.EventTypes.Recur.LastDay"]</option>
+        @for (var n = 1; n <= 28; n++)
+        {
+            <option value="@n" selected="@(f.RepeatDayOfMonth == n)">@n.ToString(culture)</option>
+        }
+    </select>
+</k-field>
+<k-field label="@L["Admin.EventTypes.Recur.Time"].Value" error="@Err("Repeat")">
+    <input id="et-rtime" name="RepeatTime" type="time" dir="ltr" value="@f.RepeatTime" />
+</k-field>
+<k-field label="@L["Admin.EventTypes.Recur.Zone"].Value" hint="@L["Admin.EventTypes.Recur.ZoneHelp"].Value" error="@Err("RepeatZone")">
+    <input id="et-rzone" name="RepeatZone" type="text" dir="ltr" list="et-zones" autocomplete="off" maxlength="64" value="@f.RepeatZone" />
+    <datalist id="et-zones">
+        @foreach (var z in ScheduleZones.Ids)
+        {
+            <option value="@z"></option>
+        }
+    </datalist>
+</k-field>
+<k-field label="@L["Admin.EventTypes.Recur.Start"].Value" error="@Err("Repeat")">
+    <input id="et-rstart" name="RepeatStart" type="date" dir="ltr" value="@f.RepeatStart" />
+</k-field>
+<k-field label="@L["Admin.EventTypes.Recur.End"].Value" error="@Err("RepeatEnd")">
+    <input id="et-rend" name="RepeatEnd" type="date" dir="ltr" value="@f.RepeatEnd" />
+</k-field>
+<p class="k-gx-lede k-gx-wide">@L["Admin.EventTypes.RepeatHelp"]</p>
+<div class="k-gx-wide">
+    <k-button type="submit" kind="glass" formaction="@previewAction" formnovalidate data-recur-preview>@L["Admin.EventTypes.Recur.Preview"]</k-button>
+</div>
+@if (Model.Preview is { } preview)
+{
+    <div class="k-gx-wide" data-recur-result>
+        <p class="k-gx-lede">@RecurrenceForm.Summary(preview.Rule, L, culture)</p>
+        @if (preview.Starts.Count == 0)
+        {
+            <p class="k-gx-lede">@L["Admin.EventTypes.Recur.PreviewNone"]</p>
+        }
+        else
+        {
+            <ul class="k-gx-list">
+                @foreach (var start in preview.Starts)
+                {
+                    var (local, utc) = RecurrenceForm.Line(preview.Rule, start, culture);
+                    <li><span dir="ltr">@L["Admin.EventTypes.Recur.PreviewLine", local, preview.Rule.ZoneId, utc]</span></li>
+                }
+            </ul>
+        }
+    </div>
+}

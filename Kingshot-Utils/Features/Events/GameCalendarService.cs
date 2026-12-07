@@ -1,4 +1,5 @@
 using System.Globalization;
+using Kingshot_Utils.Features.Schedule;
 using Kingshot_Utils.Settings;
 
 namespace Kingshot_Utils.Features.Events;
@@ -11,41 +12,35 @@ public sealed record CalendarItem(long TypeId, string TypeSlug, string Name, Dat
 
 public sealed record GameCalendarVm(DateTime NowUtc, DateTime NextResetUtc, IReadOnlyList<CalendarItem> Items);
 
-/// <summary>The daily reset (UTC, time set in admin) and the coming events: created ones plus the owner's repeat rules.</summary>
-public sealed class GameCalendarService(EventTypeStore types, EventStore events, ISiteSettingsService settings, TimeProvider time, ISettings? catalog = null)
+/// <summary>
+/// The daily reset (UTC, time set in admin) and the coming owner events: created ones plus the owner's repeat rules. The list itself comes from
+/// <see cref="IScheduleService"/> (owner events only, so what members see is unchanged); this class keeps the calendar's shape.
+/// </summary>
+public sealed class GameCalendarService(IScheduleService schedule, EventTypeStore types, ISiteSettingsService settings, TimeProvider time)
 {
     /// <summary>The daily reset repeats every this many seconds (24 hours); the countdowns repeat by it too.</summary>
     public const int ResetPeriodSeconds = 86400;
+
+    private static readonly HashSet<ScheduleKind> OwnerOnly = [ScheduleKind.OwnerEvent];
 
     public async Task<GameCalendarVm> GetAsync(CultureInfo culture, CancellationToken ct = default)
     {
         var now = time.GetUtcNow().UtcDateTime;
         var s = await settings.GetAsync(ct);
-        var maxItems = catalog.ValueOf(EventSettings.ScheduleMaxItems);
-        var until = now.AddDays(Math.Clamp(s.EventCalendarDays, 1, catalog.ValueOf(EventSettings.ScheduleWindowDaysMax)));
-        var all = await types.AllAsync(ct);
-        var byId = all.ToDictionary(t => t.Id);
+        // The window is the owner's calendar-days setting; the schedule clamps it to schedule.window_days_max and cuts to schedule.max_items.
+        var until = now.AddDays(Math.Max(1, s.EventCalendarDays));
+        var byId = (await types.AllAsync(ct)).ToDictionary(t => t.Id);
 
+        var result = await schedule.GetAsync(new ScheduleQuery(now, until, OwnerOnly), ct);
         var items = new List<CalendarItem>();
-        var known = (await events.CancelledStartsAsync(now, until, ct)).ToHashSet();
-        foreach (var e in await events.UpcomingAsync(now, until, maxItems, ct))
+        foreach (var i in result.Items)
         {
-            if (!byId.TryGetValue(e.TypeId, out var t))
+            if (i.EventTypeId is not { } typeId || !byId.TryGetValue(typeId, out var t))
                 continue;
-            known.Add((e.TypeId, e.StartsUtc));
-            items.Add(new CalendarItem(t.Id, t.Slug, t.Name(culture), e.StartsUtc, e.EndsUtc, e.Code, e.IsOpen(now)));
+            items.Add(new CalendarItem(t.Id, t.Slug, t.Name(culture), i.StartsUtc, i.EndsUtc ?? i.StartsUtc.AddMinutes(t.DurationMinutes), i.SignupCode, i.SignupOpen));
         }
 
-        foreach (var t in all)
-        {
-            if (!t.Enabled || t.Repeat is not { } rule)
-                continue;
-            foreach (var start in rule.Occurrences(now, until).Take(maxItems))
-                if (!known.Contains((t.Id, start)))
-                    items.Add(new CalendarItem(t.Id, t.Slug, t.Name(culture), start, start.AddMinutes(t.DurationMinutes), null, false));
-        }
-
-        return new GameCalendarVm(now, NextReset(now, s.GameDailyResetUtc), items.OrderBy(i => i.StartsUtc).Take(maxItems).ToList());
+        return new GameCalendarVm(now, NextReset(now, s.GameDailyResetUtc), items);
     }
 
     /// <summary>The next daily reset after <paramref name="now"/>; an unreadable time counts as 00:00.</summary>

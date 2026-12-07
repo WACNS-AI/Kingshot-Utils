@@ -26,6 +26,7 @@ public class AppCssTests
         "--k-accent", "--k-accent-2", "--k-on-accent", "--k-focus", "--k-aurora-1", "--k-aurora-2", "--k-aurora-3",
         "--k-win", "--k-loss", "--k-warn", "--k-info",
         "--k-series-1", "--k-series-2", "--k-series-3", "--k-series-4", "--k-series-5", "--k-series-6",
+        "--k-tier-1", "--k-tier-2", "--k-tier-3", "--k-tier-4", "--k-tier-5",
     ];
 
     // The declarations of the first rule whose selector is exactly [data-theme="x"] (top level only).

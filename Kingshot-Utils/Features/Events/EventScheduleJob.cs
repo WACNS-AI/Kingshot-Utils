@@ -56,9 +56,9 @@ public sealed class EventScheduleJob(
         var ahead = now.AddHours(Math.Clamp(s.EventCreateAheadHours, 1, 24 * 60));
         foreach (var type in await types.AllAsync(ct).ConfigureAwait(false))
         {
-            if (!type.Enabled || type.Repeat is not { } rule)
+            if (!type.Enabled || type.Recurrence is not { } rule)
                 continue;
-            foreach (var start in rule.Occurrences(now, ahead).Take(100))
+            foreach (var start in rule.Occurrences(now, ahead, logger).Take(100))
             {
                 if (await events.CreateAsync(type, start, null, fromRule: true, ct).ConfigureAwait(false) is not null)
                     created++;
@@ -66,9 +66,8 @@ public sealed class EventScheduleJob(
         }
 
         var reminded = 0;
-        var window = now.AddMinutes(Math.Clamp(s.EventReminderMinutes, 1, 24 * 60));
         var byId = (await types.AllAsync(ct).ConfigureAwait(false)).ToDictionary(t => t.Id);
-        foreach (var e in await events.DueForReminderAsync(now, window, ct).ConfigureAwait(false))
+        foreach (var e in await events.DueForReminderAsync(now, Math.Clamp(s.EventReminderMinutes, 1, 24 * 60), ct).ConfigureAwait(false))
         {
             if (!await events.MarkRemindedAsync(e.Id, ct).ConfigureAwait(false))
                 continue;

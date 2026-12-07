@@ -30,6 +30,8 @@ public static class AdminNavigation
             new("eventtypes", "/admin/event-types", "Admin.Tab.EventTypes", true),
             new("bearhunt", "/admin/bear-hunt", "Admin.Tab.BearHunt", true),
             new("allianceaccents", "/admin/alliances", "Admin.Tab.AllianceAccents", true),
+            new("schedulemapping", "/admin/schedule-mapping", "Admin.Tab.ScheduleMapping"),
+            new("changelog", "/admin/changelog", "Admin.Tab.Changelog", true),
         ]),
         new("giftcodes", "Admin.Cat.GiftCodes", [
             new("giftcodes", "/admin/gift-codes", "Admin.Tab.GiftCodes", true),
@@ -45,8 +47,12 @@ public static class AdminNavigation
             new("removals", "/admin/removals", "Admin.Tab.Removals"),
         ]),
         // Reserved categories: sibling PRs add their pages here (Game data: S2; Notifications: S6). A category with no page is not drawn.
-        new("gamedata", "Admin.Cat.GameData", []),
-        new("notifications", "Admin.Cat.Notifications", []),
+        new("notifications", "Admin.Cat.Notifications", [
+            new("notifications", "/admin/notifications", "Admin.Tab.Notifications", true),
+            new("notifytypes", "/admin/notifications/types", "Admin.Tab.NotifyTypes", true),
+            new("notifytemplates", "/admin/notifications/templates", "Admin.Tab.NotifyTemplates", true),
+            new("notifylog", "/admin/notifications/log", "Admin.Tab.NotifyLog", true),
+        ]),
         new("datasources", "Admin.Cat.DataSources", [
             new("apiaccounts", "/admin/api-accounts", "Admin.Tab.ApiAccounts"),
             new("keys", "/admin/keys", "Admin.Tab.Keys"),
@@ -57,12 +63,16 @@ public static class AdminNavigation
             new("datareset", "/admin/data/reset", "Admin.Tab.DataReset"),
             new("history", "/admin/history", "Admin.Tab.History", true),
         ]),
+        new("gamedata", "Admin.Cat.GameData", [
+            new("gamedata", "/admin/game-data", "Admin.Tab.GameData", true),
+        ]),
         new("site", "Admin.Cat.SiteSecurity", [
             new("settings", "/admin/settings", "Admin.Tab.Settings", true),
             new("allsettings", "/admin/settings/all", "Admin.Tab.AllSettings", true),
             new("controls", "/admin/controls", "Admin.Tab.Controls", true),
             new("password", "/admin/password", "Admin.Tab.Password"),
             new("blocking", "/admin/blocking", "Admin.Tab.Blocking"),
+            new("languages", "/admin/languages", "Admin.Tab.Languages"),
             new("style", "/admin/style", "Admin.Tab.Style", true),
         ]),
     ];

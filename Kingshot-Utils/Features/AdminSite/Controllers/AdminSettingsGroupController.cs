@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Kingshot_Utils.Admin;
 using Kingshot_Utils.Features.Accounts;
+using Kingshot_Utils.Features.Quota;
 using Kingshot_Utils.Settings;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -13,7 +14,7 @@ namespace Kingshot_Utils.Features.AdminSite.Controllers;
 /// </summary>
 [Route("admin/settings/group")]
 [Authorize(Policy = AdminAuth.OwnerPolicy)]
-public sealed class AdminSettingsGroupController(SettingsGroupService groups, ISettings settings, CurrentVisitor visitor) : Controller
+public sealed class AdminSettingsGroupController(SettingsGroupService groups, ISettings settings, CurrentVisitor visitor, IQuotaGate gate) : Controller
 {
     public const string SavedKey = "settings.group.saved";
     public const string ErrorsKey = "settings.group.errors";
@@ -32,6 +33,18 @@ public sealed class AdminSettingsGroupController(SettingsGroupService groups, IS
         foreach (var def in defs)
             if (Request.Form.TryGetValue(SettingsGroupService.FieldPrefix + def.Key, out var values) && values.Count > 0)
                 posted[def.Key] = values[^1] ?? "";
+
+        // A change that adds MightPulse calls (a feature switched on, an interval lowered) is checked against the quota plan first (§4.2).
+        var pending = new Dictionary<string, object>();
+        foreach (var def in defs.Where(d => !d.Sensitive && posted.ContainsKey(d.Key)))
+        {
+            var (json, error) = SettingFormCodec.ToJson(def, posted[def.Key]);
+            if (error is null && SettingValues.Parse(def, json!) is { Error: null, Value: { } value })
+                pending[def.Key] = value;
+        }
+
+        if (pending.Count > 0 && await gate.GuardAsync(HttpContext, new SettingsChange(Settings: pending), ct) is { } check)
+            return this.QuotaCheckPage(check, target);
 
         var result = await groups.SaveAsync(group, posted, visitor.DisplayName ?? "owner", ct);
         TempData[group + ":" + SavedKey] = result.Ok ? result.Saved.ToString() : null;

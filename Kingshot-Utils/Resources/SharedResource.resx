@@ -1995,7 +1995,7 @@
   <data name="Admin.EventTypes.Error.Duration" xml:space="preserve"><value>The length is between 1 and 20160 minutes.</value></data>
   <data name="Admin.EventTypes.Error.TierMax" xml:space="preserve"><value>The highest tier is between 1 and 30.</value></data>
   <data name="Admin.EventTypes.Error.TruegoldMax" xml:space="preserve"><value>The highest Truegold level is between 1 and 30.</value></data>
-  <data name="Admin.EventTypes.Error.Repeat" xml:space="preserve"><value>A repeat rule needs every 1–90 days and a first start.</value></data>
+  <data name="Admin.EventTypes.Error.Repeat" xml:space="preserve"><value>A repeat rule needs a valid "every" number, a start time and a first date.</value></data>
   <data name="Lineup.Title" xml:space="preserve"><value>Lineup</value></data>
   <data name="Lineup.OwnerHelp" xml:space="preserve"><value>Suggest a lineup from the sign-ups (captains and rows by power), move players where you want them, then publish it.</value></data>
   <data name="Lineup.Suggest" xml:space="preserve"><value>Suggest a lineup</value></data>
@@ -4052,7 +4052,7 @@
   <data name="Admin.Quota.Lane.Visitors" xml:space="preserve"><value>Visitors</value></data>
   <data name="Admin.Quota.Lane.Background" xml:space="preserve"><value>Background jobs</value></data>
   <data name="Admin.Quota.Lane.Own" xml:space="preserve"><value>Own budget (crawler)</value></data>
-  <data name="Admin.Quota.Lane.Other" xml:space="preserve"><value>Other features</value></data>
+  <data name="Admin.Quota.Lane.OtherFeatures" xml:space="preserve"><value>Other features</value></data>
   <data name="Admin.Quota.BudgetHelp" xml:space="preserve"><value>Each bar shows planned calls as a share of the day's capacity; the line marks the headroom limit. The worse of the two days decides the verdict.</value></data>
   <data name="Admin.Quota.Verdict.Fits" xml:space="preserve"><value>Plan fits: {0} of {1} calls a day ({2}%).</value></data>
   <data name="Admin.Quota.Verdict.Tight" xml:space="preserve"><value>Tight: {0}% of capacity. Visitors keep {1} calls.</value></data>
@@ -4166,6 +4166,130 @@
   <data name="Settings.GameData.HistoryKeepDays.Help" xml:space="preserve"><value>Older lines of the change history of game-table rows are deleted when the site starts.</value></data>
   <data name="Settings.GameData.KvkPrepDays" xml:space="preserve"><value>Days in the KvK prep window</value></data>
   <data name="Settings.GameData.KvkPrepDays.Help" xml:space="preserve"><value>How many days the Advisor treats as KvK preparation. A day with no row in the KvK prep days table simply has no advice.</value></data>
+  <data name="Quota.Gate.Page" xml:space="preserve"><value>Quota check</value></data>
+  <data name="Quota.Gate.Title" xml:space="preserve"><value>Quota check for "{0}"</value></data>
+  <data name="Quota.Gate.TitleMany" xml:space="preserve"><value>Quota check for this change</value></data>
+  <data name="Quota.Gate.Adds" xml:space="preserve"><value>Adds about {0} calls on a KvK prep day and {1} on other days.</value></data>
+  <data name="Quota.Gate.Plan" xml:space="preserve"><value>Plan after: {0}% of capacity (was {1}%).</value></data>
+  <data name="Quota.Gate.PlanUnknown" xml:space="preserve"><value>The key capacity is not known, so the plan cannot be compared with it.</value></data>
+  <data name="Quota.Gate.OverNote" xml:space="preserve"><value>This puts the plan over budget. If you go on anyway, it is written to the audit log.</value></data>
+  <data name="Quota.Gate.SwitchOn" xml:space="preserve"><value>Switch on</value></data>
+  <data name="Quota.Gate.SwitchOnAnyway" xml:space="preserve"><value>Switch on anyway</value></data>
+  <data name="Quota.Gate.Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Quota.Gate.SaveAnyway" xml:space="preserve"><value>Save anyway</value></data>
+  <data name="Quota.Gate.Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Admin.Tab.GameData" xml:space="preserve"><value>Tables</value></data>
+  <data name="Page.admin-gamedata.Words" xml:space="preserve"><value>game data, tables, building costs, csv, import, export, source, checked on</value></data>
+  <data name="Admin.GameData.Title" xml:space="preserve"><value>Game data</value></data>
+  <data name="Admin.GameData.Help" xml:space="preserve"><value>The tables the Advisor and the calculators read: costs, prerequisites and KvK days. Look at a table, check where its figures come from and, as the owner, correct or import them.</value></data>
+  <data name="Admin.GameData.Tables" xml:space="preserve"><value>Tables</value></data>
+  <data name="Admin.GameData.NoTables" xml:space="preserve"><value>There are no game-data tables yet. They are created when the site starts.</value></data>
+  <data name="Admin.GameData.Col.Name" xml:space="preserve"><value>Table</value></data>
+  <data name="Admin.GameData.Col.Rows" xml:space="preserve"><value>Rows</value></data>
+  <data name="Admin.GameData.Col.Source" xml:space="preserve"><value>Source</value></data>
+  <data name="Admin.GameData.Col.CheckedOn" xml:space="preserve"><value>Checked on</value></data>
+  <data name="Admin.GameData.Col.Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Admin.GameData.Status.Ok" xml:space="preserve"><value>Ok</value></data>
+  <data name="Admin.GameData.Status.Never" xml:space="preserve"><value>Never checked</value></data>
+  <data name="Admin.GameData.Status.Older" xml:space="preserve"><value>Older than {0} days</value></data>
+  <data name="Admin.GameData.Settings" xml:space="preserve"><value>Game data settings</value></data>
+  <data name="Admin.GameData.Settings.Help" xml:space="preserve"><value>Limits for the tables, their imports and their change history.</value></data>
+  <data name="Admin.GameData.TableHelp" xml:space="preserve"><value>Edit a row, add one by hand, or import a CSV. Every change is kept in the history below.</value></data>
+  <data name="Admin.GameData.Back" xml:space="preserve"><value>Back to all tables</value></data>
+  <data name="Admin.GameData.Export" xml:space="preserve"><value>Export CSV</value></data>
+  <data name="Admin.GameData.Import" xml:space="preserve"><value>Import CSV</value></data>
+  <data name="Admin.GameData.Stale" xml:space="preserve"><value>This table was last checked more than {0} days ago. Check its figures against the source and update the date.</value></data>
+  <data name="Admin.GameData.NeverChecked" xml:space="preserve"><value>This table has never been checked against its source. Set the date when you have.</value></data>
+  <data name="Admin.GameData.SourceHeading" xml:space="preserve"><value>Source</value></data>
+  <data name="Admin.GameData.SourceText" xml:space="preserve"><value>Source</value></data>
+  <data name="Admin.GameData.SourceUrl" xml:space="preserve"><value>Source link</value></data>
+  <data name="Admin.GameData.CheckedOn" xml:space="preserve"><value>Checked on</value></data>
+  <data name="Admin.GameData.License" xml:space="preserve"><value>Licence note</value></data>
+  <data name="Admin.GameData.LicenseHelp" xml:space="preserve"><value>Only you see this. Pages show the source and the date, not the licence note.</value></data>
+  <data name="Admin.GameData.SaveSource" xml:space="preserve"><value>Save source</value></data>
+  <data name="Admin.GameData.AddRowHeading" xml:space="preserve"><value>Add a row</value></data>
+  <data name="Admin.GameData.EditRow" xml:space="preserve"><value>Edit row {0}</value></data>
+  <data name="Admin.GameData.AddRow" xml:space="preserve"><value>Add row</value></data>
+  <data name="Admin.GameData.SaveRow" xml:space="preserve"><value>Save row</value></data>
+  <data name="Admin.GameData.CancelEdit" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Admin.GameData.RowKey" xml:space="preserve"><value>Row key</value></data>
+  <data name="Admin.GameData.RowKeyHelp" xml:space="preserve"><value>Names the row, for example townCenter:26. It cannot change after the row is added.</value></data>
+  <data name="Admin.GameData.Yes" xml:space="preserve"><value>Yes</value></data>
+  <data name="Admin.GameData.No" xml:space="preserve"><value>No</value></data>
+  <data name="Admin.GameData.Rows" xml:space="preserve"><value>Rows</value></data>
+  <data name="Admin.GameData.Empty" xml:space="preserve"><value>This table has no rows. Import a CSV or add rows by hand.</value></data>
+  <data name="Admin.GameData.Actions" xml:space="preserve"><value>Actions</value></data>
+  <data name="Admin.GameData.Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Admin.GameData.Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Admin.GameData.Delete.Ask" xml:space="preserve"><value>Delete the row {0}? The change is kept in the history.</value></data>
+  <data name="Admin.GameData.History" xml:space="preserve"><value>History (latest changes)</value></data>
+  <data name="Admin.GameData.History.None" xml:space="preserve"><value>No row of this table has changed yet.</value></data>
+  <data name="Admin.GameData.History.When" xml:space="preserve"><value>When</value></data>
+  <data name="Admin.GameData.History.Who" xml:space="preserve"><value>Who</value></data>
+  <data name="Admin.GameData.History.Change" xml:space="preserve"><value>Change</value></data>
+  <data name="Admin.GameData.History.Added" xml:space="preserve"><value>Added</value></data>
+  <data name="Admin.GameData.History.Changed" xml:space="preserve"><value>Changed</value></data>
+  <data name="Admin.GameData.History.Removed" xml:space="preserve"><value>Removed</value></data>
+  <data name="Admin.GameData.Done.source" xml:space="preserve"><value>Source saved.</value></data>
+  <data name="Admin.GameData.Done.added" xml:space="preserve"><value>Row added.</value></data>
+  <data name="Admin.GameData.Done.saved" xml:space="preserve"><value>Row saved.</value></data>
+  <data name="Admin.GameData.Done.deleted" xml:space="preserve"><value>Row deleted.</value></data>
+  <data name="Admin.GameData.Done.missing" xml:space="preserve"><value>That row was already gone.</value></data>
+  <data name="Admin.GameData.Done.imported" xml:space="preserve"><value>CSV imported.</value></data>
+  <data name="Admin.GameData.Err.Required" xml:space="preserve"><value>This value is required.</value></data>
+  <data name="Admin.GameData.Err.NotInt" xml:space="preserve"><value>Enter a whole number.</value></data>
+  <data name="Admin.GameData.Err.NotLong" xml:space="preserve"><value>Enter a whole number (digits only).</value></data>
+  <data name="Admin.GameData.Err.NotBool" xml:space="preserve"><value>Use true or false.</value></data>
+  <data name="Admin.GameData.Err.Negative" xml:space="preserve"><value>A duration cannot be negative.</value></data>
+  <data name="Admin.GameData.Err.KeyTooLong" xml:space="preserve"><value>The row key is too long (80 characters at most).</value></data>
+  <data name="Admin.GameData.Err.KeyBad" xml:space="preserve"><value>The row key cannot hold control characters.</value></data>
+  <data name="Admin.GameData.Err.KeyTaken" xml:space="preserve"><value>A row with this key already exists.</value></data>
+  <data name="Admin.GameData.Err.DuplicateKey" xml:space="preserve"><value>This key appears more than once in the file.</value></data>
+  <data name="Admin.GameData.Err.CellCount" xml:space="preserve"><value>The row has a different number of cells than the header.</value></data>
+  <data name="Admin.GameData.Err.NoRow" xml:space="preserve"><value>That row does not exist any more.</value></data>
+  <data name="Admin.GameData.Err.NoTable" xml:space="preserve"><value>That table does not exist.</value></data>
+  <data name="Admin.GameData.Err.TooLong" xml:space="preserve"><value>Too long (300 characters at most).</value></data>
+  <data name="Admin.GameData.Err.BadUrl" xml:space="preserve"><value>Enter a link that starts with http:// or https://.</value></data>
+  <data name="Admin.GameData.Err.BadDate" xml:space="preserve"><value>Enter a date as year-month-day.</value></data>
+  <data name="Admin.GameData.ImportTitle" xml:space="preserve"><value>Import a CSV</value></data>
+  <data name="Admin.GameData.BackToTable" xml:space="preserve"><value>Back to the table</value></data>
+  <data name="Admin.GameData.ImportUpload" xml:space="preserve"><value>Choose the file</value></data>
+  <data name="Admin.GameData.ImportHelp" xml:space="preserve"><value>A UTF-8 CSV with a header row, up to {0} rows and {1} KB. Rows are matched by row key: a new key adds a row, a known key changes it, and rows the file leaves out stay. Nothing is saved until you check the preview and apply it. The header must be:</value></data>
+  <data name="Admin.GameData.ImportFile" xml:space="preserve"><value>CSV file</value></data>
+  <data name="Admin.GameData.ImportCheck" xml:space="preserve"><value>Check the file</value></data>
+  <data name="Admin.GameData.ImportPreview" xml:space="preserve"><value>Preview</value></data>
+  <data name="Admin.GameData.Count.Added" xml:space="preserve"><value>Added</value></data>
+  <data name="Admin.GameData.Count.Changed" xml:space="preserve"><value>Changed</value></data>
+  <data name="Admin.GameData.Count.Unchanged" xml:space="preserve"><value>Unchanged</value></data>
+  <data name="Admin.GameData.Count.Invalid" xml:space="preserve"><value>Invalid</value></data>
+  <data name="Admin.GameData.ImportBlocked" xml:space="preserve"><value>Nothing was saved. Fix the rows below in the file and upload it again: a file is applied only when every row is valid.</value></data>
+  <data name="Admin.GameData.ImportInvalidRows" xml:space="preserve"><value>Invalid rows</value></data>
+  <data name="Admin.GameData.ImportProblems" xml:space="preserve"><value>Problems</value></data>
+  <data name="Admin.GameData.Line" xml:space="preserve"><value>Line</value></data>
+  <data name="Admin.GameData.ImportMore" xml:space="preserve"><value>{0} more invalid rows are not listed.</value></data>
+  <data name="Admin.GameData.ImportAgain" xml:space="preserve"><value>Choose another file</value></data>
+  <data name="Admin.GameData.ImportNoRows" xml:space="preserve"><value>The file has a header but no rows.</value></data>
+  <data name="Admin.GameData.ImportApplyHelp" xml:space="preserve"><value>Every row is valid. Applying saves the added and changed rows and writes each change to the history.</value></data>
+  <data name="Admin.GameData.ImportApply" xml:space="preserve"><value>Apply the import</value></data>
+  <data name="Admin.GameData.ImportError.NoFile" xml:space="preserve"><value>Choose a CSV file first.</value></data>
+  <data name="Admin.GameData.ImportError.TooLarge" xml:space="preserve"><value>The file is larger than {1} KB.</value></data>
+  <data name="Admin.GameData.ImportError.Expired" xml:space="preserve"><value>That upload is no longer held. Upload the file again.</value></data>
+  <data name="Admin.GameData.ImportError.BadQuote" xml:space="preserve"><value>A quoted cell is never closed.</value></data>
+  <data name="Admin.GameData.ImportError.Empty" xml:space="preserve"><value>The file is empty.</value></data>
+  <data name="Admin.GameData.ImportError.TooManyRows" xml:space="preserve"><value>The file has more than {0} rows.</value></data>
+  <data name="Admin.GameData.ImportError.DuplicateColumn" xml:space="preserve"><value>The header names the column {0} twice.</value></data>
+  <data name="Admin.GameData.ImportError.NoKeyColumn" xml:space="preserve"><value>The header has no row_key column.</value></data>
+  <data name="Admin.GameData.ImportError.MissingColumn" xml:space="preserve"><value>The header is missing the column {0}.</value></data>
+  <data name="Admin.GameData.ImportError.UnknownColumn" xml:space="preserve"><value>The header has a column this table does not have: {0}.</value></data>
+  <data name="Admin.GameData.ImportError.NoTable" xml:space="preserve"><value>That table does not exist.</value></data>
+  <data name="Settings.GameData.ImportMaxRows" xml:space="preserve"><value>Most rows in a game-data CSV import</value></data>
+  <data name="Settings.GameData.ImportMaxRows.Help" xml:space="preserve"><value>A file with more rows is refused before anything is checked.</value></data>
+  <data name="Settings.GameData.ImportMaxKb" xml:space="preserve"><value>Largest game-data CSV file</value></data>
+  <data name="Settings.GameData.ImportMaxKb.Help" xml:space="preserve"><value>A bigger upload is refused without being read.</value></data>
+  <data name="Settings.GameData.GridPageRows" xml:space="preserve"><value>Rows per page in the game-data grid</value></data>
+  <data name="Settings.GameData.GridPageRows.Help" xml:space="preserve"><value>How many rows the table page shows at once.</value></data>
+  <data name="Settings.GameData.HistoryShown" xml:space="preserve"><value>Changes shown in a table's history</value></data>
+  <data name="Settings.GameData.HistoryShown.Help" xml:space="preserve"><value>How many of the latest row changes the table page lists.</value></data>
   <data name="Page.my-alliance.Words" xml:space="preserve"><value>my alliance, alliance, guild, tag, members</value></data>
   <data name="Page.scout-search.Words" xml:space="preserve"><value>search, find, scout, player, players, alliance, governor, lookup</value></data>
   <data name="Page.compare.Words" xml:space="preserve"><value>compare, versus, vs, side by side, players, alliances</value></data>
@@ -4208,10 +4332,6 @@
   <data name="Settings.Def.kvk.head_to_head_metrics.Help" xml:space="preserve"><value>The rows of the KvK head-to-head, in order, one per line. Choose from active_players, gov_power, kills, troop_power, migrant_score and mystic_trial.</value></data>
   <data name="Settings.Def.events.signup_horizon_days.Label" xml:space="preserve"><value>Sign-up horizon</value></data>
   <data name="Settings.Def.events.signup_horizon_days.Help" xml:space="preserve"><value>How far ahead sign-up events are listed and linked, in days.</value></data>
-  <data name="Settings.Def.schedule.max_items.Label" xml:space="preserve"><value>Calendar items</value></data>
-  <data name="Settings.Def.schedule.max_items.Help" xml:space="preserve"><value>The most items the game calendar returns.</value></data>
-  <data name="Settings.Def.schedule.window_days_max.Label" xml:space="preserve"><value>Calendar window limit</value></data>
-  <data name="Settings.Def.schedule.window_days_max.Help" xml:space="preserve"><value>The widest calendar window, in days, that the site will use.</value></data>
   <data name="Settings.Def.game.troop_types.Label" xml:space="preserve"><value>Troop types</value></data>
   <data name="Settings.Def.game.troop_types.Help" xml:space="preserve"><value>The troop types in order, one per line, lower case. Each needs a Signups.Troop text in every language. Used by the sign-up troop question and the troop reports.</value></data>
   <data name="Settings.Error.ListLength" xml:space="preserve"><value>This list has too few or too many entries.</value></data>
@@ -4509,4 +4629,648 @@
   <data name="Settings.Events.MyPastDays" xml:space="preserve"><value>History in My sign-ups</value></data>
   <data name="Settings.Events.MyPastDaysHelp" xml:space="preserve"><value>Past entries newer than this many days show in a member's list of their own sign-ups.</value></data>
   <data name="Settings.Events.Presets.Invalid" xml:space="preserve"><value>The chips must be a list of 1 to 12 entries, each with a unique id, a start hour 0 to 23, an end hour 0 to 24 (not equal to the start) and labels that include English.</value></data>
+  <data name="Admin.EventTypes.ScheduleSettings" xml:space="preserve"><value>Schedule settings</value></data>
+  <data name="Admin.EventTypes.Recur.Kind.none" xml:space="preserve"><value>Never (one-off events you create by hand)</value></data>
+  <data name="Admin.EventTypes.Recur.Kind.every_n_days" xml:space="preserve"><value>Every N days</value></data>
+  <data name="Admin.EventTypes.Recur.Kind.weekly" xml:space="preserve"><value>Weekly, on chosen weekdays</value></data>
+  <data name="Admin.EventTypes.Recur.Kind.monthly" xml:space="preserve"><value>Monthly, on one day</value></data>
+  <data name="Admin.EventTypes.Recur.Every" xml:space="preserve"><value>Every</value></data>
+  <data name="Admin.EventTypes.Recur.EveryHelp" xml:space="preserve"><value>Days, weeks or months, by the choice above.</value></data>
+  <data name="Admin.EventTypes.Recur.Days" xml:space="preserve"><value>On these weekdays (weekly)</value></data>
+  <data name="Admin.EventTypes.Recur.DayOfMonth" xml:space="preserve"><value>Day of the month (monthly)</value></data>
+  <data name="Admin.EventTypes.Recur.LastDay" xml:space="preserve"><value>Last day</value></data>
+  <data name="Admin.EventTypes.Recur.Time" xml:space="preserve"><value>Start time (in the time zone below)</value></data>
+  <data name="Admin.EventTypes.Recur.Zone" xml:space="preserve"><value>Time zone</value></data>
+  <data name="Admin.EventTypes.Recur.ZoneHelp" xml:space="preserve"><value>A name like Asia/Riyadh or UTC. Start typing to search. The start time follows this zone through daylight saving.</value></data>
+  <data name="Admin.EventTypes.Recur.Start" xml:space="preserve"><value>First date</value></data>
+  <data name="Admin.EventTypes.Recur.End" xml:space="preserve"><value>Last date (optional)</value></data>
+  <data name="Admin.EventTypes.Recur.Preview" xml:space="preserve"><value>Preview next starts</value></data>
+  <data name="Admin.EventTypes.Recur.PreviewNone" xml:space="preserve"><value>No upcoming starts.</value></data>
+  <data name="Admin.EventTypes.Recur.PreviewLine" xml:space="preserve"><value>{0} ({1}) · {2} UTC</value></data>
+  <data name="Admin.EventTypes.Recur.Sum.Days.Single" xml:space="preserve"><value>Repeats every day at {0} ({1}).</value></data>
+  <data name="Admin.EventTypes.Recur.Sum.Days" xml:space="preserve"><value>Repeats every {0} days at {1} ({2}).</value></data>
+  <data name="Admin.EventTypes.Recur.Sum.Week.Single" xml:space="preserve"><value>Repeats every week on {0} at {1} ({2}).</value></data>
+  <data name="Admin.EventTypes.Recur.Sum.Week" xml:space="preserve"><value>Repeats every {0} weeks on {1} at {2} ({3}).</value></data>
+  <data name="Admin.EventTypes.Recur.Sum.Month.Single" xml:space="preserve"><value>Repeats every month on day {0} at {1} ({2}).</value></data>
+  <data name="Admin.EventTypes.Recur.Sum.Month" xml:space="preserve"><value>Repeats every {0} months on day {1} at {2} ({3}).</value></data>
+  <data name="Admin.EventTypes.Recur.Sum.MonthLast.Single" xml:space="preserve"><value>Repeats every month on the last day at {0} ({1}).</value></data>
+  <data name="Admin.EventTypes.Recur.Sum.MonthLast" xml:space="preserve"><value>Repeats every {0} months on the last day at {1} ({2}).</value></data>
+  <data name="Admin.EventTypes.Error.RepeatWeekdays" xml:space="preserve"><value>A weekly repeat needs at least one weekday.</value></data>
+  <data name="Admin.EventTypes.Error.RepeatDay" xml:space="preserve"><value>The day of the month is 1 to 28, or the last day.</value></data>
+  <data name="Admin.EventTypes.Error.RepeatZone" xml:space="preserve"><value>That time zone is not known. Use a name like Asia/Riyadh or UTC.</value></data>
+  <data name="Admin.EventTypes.Error.RepeatEnd" xml:space="preserve"><value>The last date cannot be before the first date.</value></data>
+  <data name="Schedule.Reset.Item" xml:space="preserve"><value>Daily reset</value></data>
+  <data name="Kvk.Day.Item" xml:space="preserve"><value>KvK prep day {0}</value></data>
+  <data name="Settings.Schedule.MaxItems" xml:space="preserve"><value>Most schedule items per query</value></data>
+  <data name="Settings.Schedule.MaxItemsHelp" xml:space="preserve"><value>How many items a schedule list returns when the caller does not ask for a number.</value></data>
+  <data name="Settings.Schedule.WindowDaysMax" xml:space="preserve"><value>Widest schedule window (days)</value></data>
+  <data name="Settings.Schedule.WindowDaysMaxHelp" xml:space="preserve"><value>The longest stretch of days one schedule query may cover; a wider request is cut to this.</value></data>
+  <data name="Settings.Schedule.DefaultDurationMinutes" xml:space="preserve"><value>Length of an item with no end time (minutes)</value></data>
+  <data name="Settings.Schedule.DefaultDurationMinutesHelp" xml:space="preserve"><value>How long an item counts as live when the game or the owner gave no end time.</value></data>
+  <data name="Settings.Schedule.DedupeToleranceMinutes" xml:space="preserve"><value>Same-event gap (minutes)</value></data>
+  <data name="Settings.Schedule.DedupeToleranceMinutesHelp" xml:space="preserve"><value>An owner event and a game-calendar event of the same type that start this close together are listed as one.</value></data>
+  <data name="Settings.Schedule.ApiTimeWins" xml:space="preserve"><value>The game calendar sets the time</value></data>
+  <data name="Settings.Schedule.ApiTimeWinsHelp" xml:space="preserve"><value>When an owner event and a game-calendar event are listed as one, use the game's start and end times.</value></data>
+  <data name="Settings.Schedule.KindOrder" xml:space="preserve"><value>Order of kinds at the same time</value></data>
+  <data name="Settings.Schedule.KindOrderHelp" xml:space="preserve"><value>One word per line, each used once: kvk, api, owner, hunt, reset. Items that start together are listed in this order.</value></data>
+  <data name="Settings.Schedule.ResetItems" xml:space="preserve"><value>Daily resets listed</value></data>
+  <data name="Settings.Schedule.ResetItemsHelp" xml:space="preserve"><value>How many of the next daily resets the schedule lists. 0 hides them.</value></data>
+  <data name="Settings.Schedule.MappedKingdoms" xml:space="preserve"><value>Kingdoms whose game calendar is mapped</value></data>
+  <data name="Settings.Schedule.MappedKingdomsHelp" xml:space="preserve"><value>Kingdom numbers, one per line. Empty means the home kingdom only.</value></data>
+  <data name="Settings.Schedule.MappingTickMinutes" xml:space="preserve"><value>Mapping run every (minutes)</value></data>
+  <data name="Settings.Schedule.MappingTickMinutesHelp" xml:space="preserve"><value>How often the job turns the stored game calendar into events.</value></data>
+  <data name="Settings.Schedule.MappingAheadDays" xml:space="preserve"><value>Map game events this far ahead (days)</value></data>
+  <data name="Settings.Schedule.MappingAheadDaysHelp" xml:space="preserve"><value>Game events that start within this many days are mapped.</value></data>
+  <data name="Settings.Schedule.ReminderMinutesApi" xml:space="preserve"><value>Game event reminder lead (minutes)</value></data>
+  <data name="Settings.Schedule.ReminderMinutesApiHelp" xml:space="preserve"><value>How long before a game-calendar event that is not an owner event its reminder is raised.</value></data>
+  <data name="Settings.Schedule.ReminderMinutesKvkDay" xml:space="preserve"><value>KvK day reminder lead (minutes)</value></data>
+  <data name="Settings.Schedule.ReminderMinutesKvkDayHelp" xml:space="preserve"><value>How long before a KvK day starts its reminder is raised.</value></data>
+  <data name="Settings.Schedule.UnmappedKeepDays" xml:space="preserve"><value>Keep unmapped names (days)</value></data>
+  <data name="Settings.Schedule.UnmappedKeepDaysHelp" xml:space="preserve"><value>A game event name not seen for this long leaves the unmapped list.</value></data>
+  <data name="Settings.Schedule.RescheduleMatchHours" xml:space="preserve"><value>Same game event if it moved within (hours)</value></data>
+  <data name="Settings.Schedule.RescheduleMatchHoursHelp" xml:space="preserve"><value>A game event whose start moved by less than this is the same event, and its event moves with it.</value></data>
+  <data name="Settings.Schedule.UnmappedWindowDays" xml:space="preserve"><value>Unmapped list window (days)</value></data>
+  <data name="Settings.Schedule.UnmappedWindowDaysHelp" xml:space="preserve"><value>Only names seen within this many days are listed and counted.</value></data>
+  <data name="Settings.Schedule.MappingCacheSeconds" xml:space="preserve"><value>Mapping list cache (seconds)</value></data>
+  <data name="Settings.Schedule.MappingCacheSecondsHelp" xml:space="preserve"><value>How long the schedule keeps the mapping list in memory. 0 reads it every time.</value></data>
+  <data name="Settings.Schedule.RemindersKeepDays" xml:space="preserve"><value>Keep reminder records (days)</value></data>
+  <data name="Settings.Schedule.RemindersKeepDaysHelp" xml:space="preserve"><value>The record that a reminder was sent is deleted after this long.</value></data>
+  <data name="Settings.Schedule.KvkEndGraceHours" xml:space="preserve"><value>Report an ended KvK day within (hours)</value></data>
+  <data name="Settings.Schedule.KvkEndGraceHoursHelp" xml:space="preserve"><value>A KvK day that ended longer ago than this is not announced as ended.</value></data>
+  <data name="Admin.Tab.ScheduleMapping" xml:space="preserve"><value>Schedule mapping</value></data>
+  <data name="Page.admin-schedulemapping.Words" xml:space="preserve"><value>game calendar, api events, mapping, unmapped, reminders, hunt</value></data>
+  <data name="Admin.Jobs.Name.schedule-mapping" xml:space="preserve"><value>Schedule mapping</value></data>
+  <data name="Admin.ScheduleMapping.Title" xml:space="preserve"><value>Schedule mapping</value></data>
+  <data name="Admin.ScheduleMapping.Help" xml:space="preserve"><value>A mapping turns an event from the game's calendar into one of your event types, so its sign-up page and its Hunt record are created for you.</value></data>
+  <data name="Admin.ScheduleMapping.Mappings" xml:space="preserve"><value>Mappings</value></data>
+  <data name="Admin.ScheduleMapping.Empty" xml:space="preserve"><value>No mappings yet. Unmapped events are listed below.</value></data>
+  <data name="Admin.ScheduleMapping.Pattern" xml:space="preserve"><value>Name</value></data>
+  <data name="Admin.ScheduleMapping.PatternHelp" xml:space="preserve"><value>The event name in the game's calendar. Capitals and extra spaces do not matter.</value></data>
+  <data name="Admin.ScheduleMapping.MatchKind" xml:space="preserve"><value>Match</value></data>
+  <data name="Admin.ScheduleMapping.Kind.exact" xml:space="preserve"><value>Exactly</value></data>
+  <data name="Admin.ScheduleMapping.Kind.contains" xml:space="preserve"><value>Contains</value></data>
+  <data name="Admin.ScheduleMapping.Kind.regex" xml:space="preserve"><value>Regex</value></data>
+  <data name="Admin.ScheduleMapping.Category" xml:space="preserve"><value>Category</value></data>
+  <data name="Admin.ScheduleMapping.CategoryHelp" xml:space="preserve"><value>Optional. Only events of this game category match.</value></data>
+  <data name="Admin.ScheduleMapping.Type" xml:space="preserve"><value>Event type</value></data>
+  <data name="Admin.ScheduleMapping.Makes" xml:space="preserve"><value>Creates</value></data>
+  <data name="Admin.ScheduleMapping.MakesEvent" xml:space="preserve"><value>Sign-up event</value></data>
+  <data name="Admin.ScheduleMapping.MakesHunt" xml:space="preserve"><value>Hunt</value></data>
+  <data name="Admin.ScheduleMapping.Lead" xml:space="preserve"><value>Reminder lead</value></data>
+  <data name="Admin.ScheduleMapping.LeadHelp" xml:space="preserve"><value>Optional. Minutes before the start; empty uses the site's default.</value></data>
+  <data name="Admin.ScheduleMapping.LeadMinutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="Admin.ScheduleMapping.CreateEvent" xml:space="preserve"><value>Create a sign-up event</value></data>
+  <data name="Admin.ScheduleMapping.CreateHunt" xml:space="preserve"><value>Create a Hunt record</value></data>
+  <data name="Admin.ScheduleMapping.Enabled" xml:space="preserve"><value>Enabled</value></data>
+  <data name="Admin.ScheduleMapping.Disabled" xml:space="preserve"><value>Off</value></data>
+  <data name="Admin.ScheduleMapping.Actions" xml:space="preserve"><value>Actions</value></data>
+  <data name="Admin.ScheduleMapping.Up" xml:space="preserve"><value>Move up</value></data>
+  <data name="Admin.ScheduleMapping.Down" xml:space="preserve"><value>Move down</value></data>
+  <data name="Admin.ScheduleMapping.Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Admin.ScheduleMapping.Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Admin.ScheduleMapping.RemoveQuestion" xml:space="preserve"><value>Remove this mapping? Events it already made stay.</value></data>
+  <data name="Admin.ScheduleMapping.FormAdd" xml:space="preserve"><value>Add a mapping</value></data>
+  <data name="Admin.ScheduleMapping.FormEdit" xml:space="preserve"><value>Edit the mapping</value></data>
+  <data name="Admin.ScheduleMapping.Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Admin.ScheduleMapping.Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Admin.ScheduleMapping.TestTitle" xml:space="preserve"><value>Test a name</value></data>
+  <data name="Admin.ScheduleMapping.TestHelp" xml:space="preserve"><value>Type an event name to see which mapping it matches. Nothing is saved.</value></data>
+  <data name="Admin.ScheduleMapping.TestName" xml:space="preserve"><value>Event name</value></data>
+  <data name="Admin.ScheduleMapping.TestRun" xml:space="preserve"><value>Test</value></data>
+  <data name="Admin.ScheduleMapping.TestMatch" xml:space="preserve"><value>Matches the mapping "{0}" for the event type {1}.</value></data>
+  <data name="Admin.ScheduleMapping.TestNone" xml:space="preserve"><value>No mapping matches this name.</value></data>
+  <data name="Admin.ScheduleMapping.UnmappedTitle" xml:space="preserve"><value>Unmapped API events</value></data>
+  <data name="Admin.ScheduleMapping.UnmappedHelp" xml:space="preserve"><value>Names from the game's calendar in the last days that no mapping matches.</value></data>
+  <data name="Admin.ScheduleMapping.UnmappedEmpty" xml:space="preserve"><value>Every API event seen is mapped.</value></data>
+  <data name="Admin.ScheduleMapping.Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Admin.ScheduleMapping.Kingdom" xml:space="preserve"><value>Kingdom</value></data>
+  <data name="Admin.ScheduleMapping.Seen" xml:space="preserve"><value>Times seen</value></data>
+  <data name="Admin.ScheduleMapping.LastSeen" xml:space="preserve"><value>Last seen</value></data>
+  <data name="Admin.ScheduleMapping.AddMapping" xml:space="preserve"><value>Add mapping</value></data>
+  <data name="Admin.ScheduleMapping.Dismiss" xml:space="preserve"><value>Dismiss</value></data>
+  <data name="Admin.ScheduleMapping.SettingsTitle" xml:space="preserve"><value>Schedule settings</value></data>
+  <data name="Admin.ScheduleMapping.Done.added" xml:space="preserve"><value>Mapping added.</value></data>
+  <data name="Admin.ScheduleMapping.Done.saved" xml:space="preserve"><value>Mapping saved.</value></data>
+  <data name="Admin.ScheduleMapping.Done.moved" xml:space="preserve"><value>Order changed.</value></data>
+  <data name="Admin.ScheduleMapping.Done.removed" xml:space="preserve"><value>Mapping removed.</value></data>
+  <data name="Admin.ScheduleMapping.Done.dismissed" xml:space="preserve"><value>Name dismissed.</value></data>
+  <data name="Admin.ScheduleMapping.Error.Kind" xml:space="preserve"><value>Choose how the name is matched.</value></data>
+  <data name="Admin.ScheduleMapping.Error.Pattern" xml:space="preserve"><value>Enter a name (up to 200 characters).</value></data>
+  <data name="Admin.ScheduleMapping.Error.Regex" xml:space="preserve"><value>This regular expression is not valid.</value></data>
+  <data name="Admin.ScheduleMapping.Error.Category" xml:space="preserve"><value>The category is too long.</value></data>
+  <data name="Admin.ScheduleMapping.Error.Type" xml:space="preserve"><value>Choose an event type that exists.</value></data>
+  <data name="Admin.ScheduleMapping.Error.Lead" xml:space="preserve"><value>The reminder lead must be between 1 and 1440 minutes.</value></data>
+  <!-- S6-1: notifier core -->
+  <data name="Notify.Setting.Enabled" xml:space="preserve"><value>Send alerts</value></data>
+  <data name="Notify.Setting.Enabled.Help" xml:space="preserve"><value>The master switch. Off: alerts are still written down, but nothing is fanned out or sent until you switch it on again.</value></data>
+  <data name="Notify.Setting.JobFanout" xml:space="preserve"><value>Fan-out job</value></data>
+  <data name="Notify.Setting.JobFanout.Help" xml:space="preserve"><value>Turns new alerts into one delivery per recipient and channel.</value></data>
+  <data name="Notify.Setting.JobDelivery" xml:space="preserve"><value>Delivery job</value></data>
+  <data name="Notify.Setting.JobDelivery.Help" xml:space="preserve"><value>Sends the deliveries that are due.</value></data>
+  <data name="Notify.Setting.JobRetention" xml:space="preserve"><value>Clean-up job</value></data>
+  <data name="Notify.Setting.JobRetention.Help" xml:space="preserve"><value>Deletes old inbox items and send-log rows.</value></data>
+  <data name="Notify.Setting.FanoutTick" xml:space="preserve"><value>Fan-out every</value></data>
+  <data name="Notify.Setting.FanoutTick.Help" xml:space="preserve"><value>How often new alerts are fanned out.</value></data>
+  <data name="Notify.Setting.DeliveryTick" xml:space="preserve"><value>Delivery every</value></data>
+  <data name="Notify.Setting.DeliveryTick.Help" xml:space="preserve"><value>How often due deliveries are sent.</value></data>
+  <data name="Notify.Setting.RetentionTick" xml:space="preserve"><value>Clean-up every</value></data>
+  <data name="Notify.Setting.RetentionTick.Help" xml:space="preserve"><value>How often old rows are deleted.</value></data>
+  <data name="Notify.Setting.FanoutBatch" xml:space="preserve"><value>Alerts per fan-out</value></data>
+  <data name="Notify.Setting.FanoutBatch.Help" xml:space="preserve"><value>How many new alerts one fan-out pass takes.</value></data>
+  <data name="Notify.Setting.FanoutPageSize" xml:space="preserve"><value>Users per page</value></data>
+  <data name="Notify.Setting.FanoutPageSize.Help" xml:space="preserve"><value>How many users are read at once while fanning out. Smaller keeps memory low.</value></data>
+  <data name="Notify.Setting.InAppActiveDays" xml:space="preserve"><value>In-app only for users seen within</value></data>
+  <data name="Notify.Setting.InAppActiveDays.Help" xml:space="preserve"><value>Broadcast alerts reach the inbox only of users who visited this recently (0 = everyone). Personal alerts ignore this.</value></data>
+  <data name="Notify.Setting.DeliveryBatch" xml:space="preserve"><value>Deliveries per pass</value></data>
+  <data name="Notify.Setting.DeliveryBatch.Help" xml:space="preserve"><value>How many due deliveries one pass sends.</value></data>
+  <data name="Notify.Setting.HttpTimeout" xml:space="preserve"><value>Wait for push and Discord</value></data>
+  <data name="Notify.Setting.HttpTimeout.Help" xml:space="preserve"><value>How long to wait for a push service or Discord before giving up on one post.</value></data>
+  <data name="Notify.Setting.RetryMax" xml:space="preserve"><value>Send attempts</value></data>
+  <data name="Notify.Setting.RetryMax.Help" xml:space="preserve"><value>How many times a failing send is tried before it is marked failed.</value></data>
+  <data name="Notify.Setting.RetryDelays" xml:space="preserve"><value>Wait between attempts</value></data>
+  <data name="Notify.Setting.RetryDelays.Help" xml:space="preserve"><value>Minutes to wait before each new attempt, in order (the last one repeats). Separate with commas.</value></data>
+  <data name="Notify.Setting.CapPush" xml:space="preserve"><value>Push per user per day</value></data>
+  <data name="Notify.Setting.CapPush.Help" xml:space="preserve"><value>The most push messages one user gets in 24 hours (0 = no limit). Their inbox still has everything.</value></data>
+  <data name="Notify.Setting.InboxRetention" xml:space="preserve"><value>Keep inbox items</value></data>
+  <data name="Notify.Setting.InboxRetention.Help" xml:space="preserve"><value>How long inbox items are kept.</value></data>
+  <data name="Notify.Setting.LogRetention" xml:space="preserve"><value>Keep the send log</value></data>
+  <data name="Notify.Setting.LogRetention.Help" xml:space="preserve"><value>How long sent, failed and skipped deliveries are kept.</value></data>
+  <data name="Notify.Setting.RetentionBatch" xml:space="preserve"><value>Delete in batches of</value></data>
+  <data name="Notify.Setting.RetentionBatch.Help" xml:space="preserve"><value>How many rows one delete statement removes.</value></data>
+  <data name="Notify.Setting.ChannelInApp" xml:space="preserve"><value>In-app inbox</value></data>
+  <data name="Notify.Setting.ChannelInApp.Help" xml:space="preserve"><value>Switch the in-app inbox on or off.</value></data>
+  <data name="Notify.Setting.ChannelPush" xml:space="preserve"><value>Web push</value></data>
+  <data name="Notify.Setting.ChannelPush.Help" xml:space="preserve"><value>Switch web push on or off. It cannot work until push keys exist.</value></data>
+  <data name="Notify.Setting.ChannelDiscordWebhook" xml:space="preserve"><value>Discord webhooks</value></data>
+  <data name="Notify.Setting.ChannelDiscordWebhook.Help" xml:space="preserve"><value>Switch posting to Discord webhooks on or off.</value></data>
+  <data name="Notify.Setting.GiftReconcile" xml:space="preserve"><value>Check for missed code alerts</value></data>
+  <data name="Notify.Setting.GiftReconcile.Help" xml:space="preserve"><value>Every minute, active codes published within this many minutes that have no alert get one (a restart can lose it). 0 = off.</value></data>
+  <data name="Notify.Setting.GiftSuppress" xml:space="preserve"><value>No new-code alert when auto-claimed</value></data>
+  <data name="Notify.Setting.GiftSuppress.Help" xml:space="preserve"><value>Players whose codes are claimed for them get the receipt instead of a new-code alert.</value></data>
+  <data name="Notify.Setting.BatchMaxItems" xml:space="preserve"><value>Items in a merged alert</value></data>
+  <data name="Notify.Setting.BatchMaxItems.Help" xml:space="preserve"><value>How many items a merged alert lists before saying 'and N more'.</value></data>
+  <data name="Notify.Setting.QuietStart" xml:space="preserve"><value>Quiet hours start (suggested)</value></data>
+  <data name="Notify.Setting.QuietStart.Help" xml:space="preserve"><value>Shown when a user turns quiet hours on.</value></data>
+  <data name="Notify.Setting.QuietEnd" xml:space="preserve"><value>Quiet hours end (suggested)</value></data>
+  <data name="Notify.Setting.QuietEnd.Help" xml:space="preserve"><value>Shown when a user turns quiet hours on.</value></data>
+  <data name="Notify.Field.enabled" xml:space="preserve"><value>On</value></data>
+  <data name="Notify.Field.enabled.Help" xml:space="preserve"><value>The type is sent at all. Off: nothing of this type is written or sent.</value></data>
+  <data name="Notify.Field.default_inapp" xml:space="preserve"><value>In app</value></data>
+  <data name="Notify.Field.default_inapp.Help" xml:space="preserve"><value>On by default in the inbox, for users who have not chosen.</value></data>
+  <data name="Notify.Field.default_push" xml:space="preserve"><value>Push</value></data>
+  <data name="Notify.Field.default_push.Help" xml:space="preserve"><value>On by default as a push message, for users who have not chosen.</value></data>
+  <data name="Notify.Field.allows_targets" xml:space="preserve"><value>Alliance channels</value></data>
+  <data name="Notify.Field.allows_targets.Help" xml:space="preserve"><value>Alliance and site channels (Discord) may receive this type.</value></data>
+  <data name="Notify.Field.batch_seconds" xml:space="preserve"><value>Merge window</value></data>
+  <data name="Notify.Field.batch_seconds.Help" xml:space="preserve"><value>Seconds to wait so several alerts of this type become one (0 = send at once).</value></data>
+  <data name="Notify.Field.dedupe_minutes" xml:space="preserve"><value>Repeat window</value></data>
+  <data name="Notify.Field.dedupe_minutes.Help" xml:space="preserve"><value>Minutes in which the same alert is not sent again (0 = never again for the same key).</value></data>
+  <data name="Notify.Field.ttl_hours" xml:space="preserve"><value>Lifetime</value></data>
+  <data name="Notify.Field.ttl_hours.Help" xml:space="preserve"><value>Hours an alert stays worth sending when its source gives no end time.</value></data>
+  <data name="Notify.Field.ignores_quiet" xml:space="preserve"><value>Ignores quiet hours</value></data>
+  <data name="Notify.Field.ignores_quiet.Help" xml:space="preserve"><value>Push is sent even inside the user's quiet hours.</value></data>
+  <data name="Notify.Field.priority" xml:space="preserve"><value>Priority</value></data>
+  <data name="Notify.Field.priority.Help" xml:space="preserve"><value>0 to 9. Higher numbers are sent first.</value></data>
+  <data name="Notify.Group.giftcodes" xml:space="preserve"><value>Gift codes</value></data>
+  <data name="Notify.Group.events" xml:space="preserve"><value>Events and schedule</value></data>
+  <data name="Notify.Group.signups" xml:space="preserve"><value>Sign-ups and lineups</value></data>
+  <data name="Notify.Group.kvk" xml:space="preserve"><value>KvK</value></data>
+  <data name="Notify.Group.bear" xml:space="preserve"><value>Bear Hunt</value></data>
+  <data name="Notify.Group.targets" xml:space="preserve"><value>My targets</value></data>
+  <data name="Notify.Group.account" xml:space="preserve"><value>Account</value></data>
+  <data name="Notify.Group.site" xml:space="preserve"><value>Site</value></data>
+  <data name="Notify.Channel.inapp" xml:space="preserve"><value>In-app inbox</value></data>
+  <data name="Notify.Channel.push" xml:space="preserve"><value>Web push</value></data>
+  <data name="Notify.Channel.discord_webhook" xml:space="preserve"><value>Discord webhook</value></data>
+  <data name="Notify.HideDetails.Body" xml:space="preserve"><value>You have a new alert</value></data>
+  <data name="Notify.Batch.More" xml:space="preserve"><value>and {n} more</value></data>
+  <data name="Notify.Type.gift.code.new.Title" xml:space="preserve"><value>New gift code</value></data>
+  <data name="Notify.Type.gift.code.new.Body" xml:space="preserve"><value>{code} · expires {when}</value></data>
+  <data name="Notify.Type.gift.code.new.Grouped" xml:space="preserve"><value>{count} new gift codes: {items}{more}</value></data>
+  <data name="Notify.Type.gift.code.expiring.Title" xml:space="preserve"><value>Gift code expiring</value></data>
+  <data name="Notify.Type.gift.code.expiring.Body" xml:space="preserve"><value>Code {code} expires in {n} h.</value></data>
+  <data name="Notify.Type.gift.autoclaimed.Title" xml:space="preserve"><value>Gift code claimed</value></data>
+  <data name="Notify.Type.gift.autoclaimed.Body" xml:space="preserve"><value>Claimed {code} for you.</value></data>
+  <data name="Notify.Type.gift.autoclaimed.Grouped" xml:space="preserve"><value>Auto-claimed {count} codes for you: {items}{more}</value></data>
+  <data name="Notify.Type.event.new.Title" xml:space="preserve"><value>New event</value></data>
+  <data name="Notify.Type.event.new.Body" xml:space="preserve"><value>New event: {name}, {when}. Sign up.</value></data>
+  <data name="Notify.Type.schedule.starting.Title" xml:space="preserve"><value>Starting soon</value></data>
+  <data name="Notify.Type.schedule.starting.Body" xml:space="preserve"><value>{name} starts in {n} min.</value></data>
+  <data name="Notify.Type.schedule.rescheduled.Title" xml:space="preserve"><value>Event moved</value></data>
+  <data name="Notify.Type.schedule.rescheduled.Body" xml:space="preserve"><value>{name} moved to {when}.</value></data>
+  <data name="Notify.Type.lineup.published.Title" xml:space="preserve"><value>Lineup posted</value></data>
+  <data name="Notify.Type.lineup.published.Body" xml:space="preserve"><value>Lineup posted for {name}.</value></data>
+  <data name="Notify.Type.signup.promoted.Title" xml:space="preserve"><value>A place opened</value></data>
+  <data name="Notify.Type.signup.promoted.Body" xml:space="preserve"><value>A place opened. You are in {name}.</value></data>
+  <data name="Notify.Type.signup.waitlisted.Title" xml:space="preserve"><value>On the waitlist</value></data>
+  <data name="Notify.Type.signup.waitlisted.Body" xml:space="preserve"><value>You are #{position} on the waitlist for {name}.</value></data>
+  <data name="Notify.Type.kvk.day.ended.Title" xml:space="preserve"><value>KvK day ended</value></data>
+  <data name="Notify.Type.kvk.day.ended.Body" xml:space="preserve"><value>KvK day {day} ended.</value></data>
+  <data name="Notify.Type.kvk.ranks.final.Title" xml:space="preserve"><value>Final standings</value></data>
+  <data name="Notify.Type.kvk.ranks.final.Body" xml:space="preserve"><value>Final standings for day {day} are in.</value></data>
+  <data name="Notify.Type.bear.results.Title" xml:space="preserve"><value>Bear Hunt results</value></data>
+  <data name="Notify.Type.bear.results.Body" xml:space="preserve"><value>Results are in.</value></data>
+  <data name="Notify.Type.target.alert.Title" xml:space="preserve"><value>Target update</value></data>
+  <data name="Notify.Type.target.alert.Body" xml:space="preserve"><value>{text}</value></data>
+  <data name="Notify.Type.target.alert.Grouped" xml:space="preserve"><value>{count} of your targets changed</value></data>
+  <data name="Notify.Type.claim.decided.Title" xml:space="preserve"><value>Your claim has an answer</value></data>
+  <data name="Notify.Type.claim.decided.Body" xml:space="preserve"><value>Your claim has an answer.</value></data>
+  <data name="Notify.Type.account.verified.Title" xml:space="preserve"><value>Player verified</value></data>
+  <data name="Notify.Type.account.verified.Body" xml:space="preserve"><value>Your player is verified.</value></data>
+  <data name="Notify.Type.account.welcome.Title" xml:space="preserve"><value>Alerts are ready</value></data>
+  <data name="Notify.Type.account.welcome.Body" xml:space="preserve"><value>You can now get alerts. Turn them on.</value></data>
+  <data name="Notify.Type.site.changelog.Title" xml:space="preserve"><value>What's new</value></data>
+  <data name="Notify.Type.site.changelog.Body" xml:space="preserve"><value>What's new: {title}.</value></data>
+  <data name="Notify.Type.admin.removal.Title" xml:space="preserve"><value>Removal request</value></data>
+  <data name="Notify.Type.admin.removal.Body" xml:space="preserve"><value>A player asked to be removed. Open the queue.</value></data>
+  <data name="Notify.Type.admin.removal.Grouped" xml:space="preserve"><value>{count} players asked to be removed. Open the queue.</value></data>
+  <data name="Notify.Type.gift.code.new.Body.NoTime" xml:space="preserve"><value>{code} · no expiry listed</value></data>
+  <data name="Admin.Tab.Notifications" xml:space="preserve"><value>Channels</value></data>
+  <data name="Admin.Tab.NotifyTypes" xml:space="preserve"><value>Alert types</value></data>
+  <data name="Page.admin-notifications.Words" xml:space="preserve"><value>notifications, alerts, channels, push, discord, inbox</value></data>
+  <data name="Page.admin-notifytypes.Words" xml:space="preserve"><value>alert types, notification types, defaults, batch, quiet hours</value></data>
+  <data name="Admin.Notify.Channels.Title" xml:space="preserve"><value>Notification channels</value></data>
+  <data name="Admin.Notify.Channels.Heading" xml:space="preserve"><value>Notification channels</value></data>
+  <data name="Admin.Notify.Channels.Help" xml:space="preserve"><value>Each channel has its own switch. The system never switches a channel off by itself: failures are shown here and in the log.</value></data>
+  <data name="Admin.Notify.MasterOff" xml:space="preserve"><value>Alerts are switched off for the whole site. New alerts are still written down, but nothing is sent until you switch them on.</value></data>
+  <data name="Admin.Notify.Status.off" xml:space="preserve"><value>Off</value></data>
+  <data name="Admin.Notify.Status.ready" xml:space="preserve"><value>Ready</value></data>
+  <data name="Admin.Notify.Status.setup" xml:space="preserve"><value>Needs setup</value></data>
+  <data name="Admin.Notify.Counts24h" xml:space="preserve"><value>Last 24 hours</value></data>
+  <data name="Admin.Notify.Sent" xml:space="preserve"><value>sent</value></data>
+  <data name="Admin.Notify.Failed" xml:space="preserve"><value>failed</value></data>
+  <data name="Admin.Notify.Skipped" xml:space="preserve"><value>skipped</value></data>
+  <data name="Admin.Notify.Queued" xml:space="preserve"><value>waiting</value></data>
+  <data name="Admin.Notify.LastError" xml:space="preserve"><value>Last error</value></data>
+  <data name="Admin.Notify.ChannelOn" xml:space="preserve"><value>This channel is on</value></data>
+  <data name="Admin.Notify.Settings" xml:space="preserve"><value>Notifier settings</value></data>
+  <data name="Admin.Notify.Types.Title" xml:space="preserve"><value>Alert types</value></data>
+  <data name="Admin.Notify.Types.Heading" xml:space="preserve"><value>Alert types</value></data>
+  <data name="Admin.Notify.Types.Help" xml:space="preserve"><value>What each alert type does by default: whether it is on, which channels it uses, how long it waits to merge, repeat and lifetime. Users can change their own choices where the type allows it.</value></data>
+  <data name="Admin.Notify.Types.Type" xml:space="preserve"><value>Type</value></data>
+  <data name="Admin.Notify.Types.Reset" xml:space="preserve"><value>Reset to default</value></data>
+  <data name="Admin.Notify.Alerts" xml:space="preserve"><value>Alert rules</value></data>
+  <data name="Admin.Notify.Done.reset" xml:space="preserve"><value>Reset to the defaults.</value></data>
+  <data name="Notify.Setting.JobCodeExpiring" xml:space="preserve"><value>Code-expiring job</value></data>
+  <data name="Notify.Setting.JobCodeExpiring.Help" xml:space="preserve"><value>Raises one reminder for each active gift code that is close to its end.</value></data>
+  <data name="Notify.Setting.CodeExpiringTick" xml:space="preserve"><value>Code-expiring check every</value></data>
+  <data name="Notify.Setting.CodeExpiringTick.Help" xml:space="preserve"><value>How often active codes are checked for an approaching end.</value></data>
+  <data name="Notify.Setting.LogPageSize" xml:space="preserve"><value>Send log rows per page</value></data>
+  <data name="Notify.Setting.LogPageSize.Help" xml:space="preserve"><value>How many deliveries one page of the send log shows.</value></data>
+  <data name="Notify.Setting.LogExportMax" xml:space="preserve"><value>Send log export size</value></data>
+  <data name="Notify.Setting.LogExportMax.Help" xml:space="preserve"><value>The most rows one CSV export of the send log holds.</value></data>
+  <data name="Notify.Setting.EventNewRule" xml:space="preserve"><value>New-event alert for repeat-rule events</value></data>
+  <data name="Notify.Setting.EventNewRule.Help" xml:space="preserve"><value>Off: only events you create by hand get a new-event alert. A repeat rule makes events ahead of time and would alert every time.</value></data>
+  <data name="Notify.Setting.CodeExpiringLead" xml:space="preserve"><value>Remind before a code ends</value></data>
+  <data name="Notify.Setting.CodeExpiringLead.Help" xml:space="preserve"><value>Hours before a code ends at which to remind, separated by commas (for example 24, 6). Each lead gives one reminder per code.</value></data>
+  <data name="Notify.Type.lineup.published.Body.placed" xml:space="preserve"><value>Lineup posted for {name}. You're in Team {team}, row {row}.</value></data>
+  <data name="Notify.Type.lineup.published.Body.captain" xml:space="preserve"><value>Lineup posted for {name}. You're captain of Team {team}.</value></data>
+  <data name="Notify.Type.lineup.published.Body.bench" xml:space="preserve"><value>Lineup posted for {name}. You are not in it this time.</value></data>
+  <data name="Notify.Type.bear.results.Body.rank" xml:space="preserve"><value>Results are in. Your rank: {rank}</value></data>
+  <data name="Notify.Type.claim.decided.Body.approved" xml:space="preserve"><value>Your claim was approved.</value></data>
+  <data name="Notify.Type.claim.decided.Body.rejected" xml:space="preserve"><value>Your claim was not approved: {inbox_note}.</value></data>
+  <data name="Notify.Type.claim.decided.Body.rejected_nonote" xml:space="preserve"><value>Your claim was not approved.</value></data>
+  <data name="Admin.Tab.NotifyTemplates" xml:space="preserve"><value>Templates</value></data>
+  <data name="Admin.Tab.NotifyLog" xml:space="preserve"><value>Send log</value></data>
+  <data name="Page.admin-notifytemplates.Words" xml:space="preserve"><value>templates, text, wording, title, body, preview, language</value></data>
+  <data name="Page.admin-notifylog.Words" xml:space="preserve"><value>send log, deliveries, failed, sent, skipped, export, csv</value></data>
+  <data name="Admin.Notify.Templates.Title" xml:space="preserve"><value>Alert templates</value></data>
+  <data name="Admin.Notify.Templates.Heading" xml:space="preserve"><value>Alert templates</value></data>
+  <data name="Admin.Notify.Templates.Help" xml:space="preserve"><value>Write your own title and text for any alert type and language. Leave a box empty to keep the built-in text. Use {name}-style placeholders; one that nothing fills is left out. The sample under each box is what people would read.</value></data>
+  <data name="Admin.Notify.Templates.Done.saved" xml:space="preserve"><value>Saved.</value></data>
+  <data name="Admin.Notify.Templates.Done.reset" xml:space="preserve"><value>Back to the built-in text.</value></data>
+  <data name="Admin.Notify.Templates.Error.title" xml:space="preserve"><value>A title is longer than 120 characters. Nothing was saved.</value></data>
+  <data name="Admin.Notify.Templates.Error.body" xml:space="preserve"><value>A text is longer than 300 characters. Nothing was saved.</value></data>
+  <data name="Admin.Notify.Templates.Gap" xml:space="preserve"><value>One language has your text and another still uses the built-in text. People who read that language see different wording.</value></data>
+  <data name="Admin.Notify.Templates.TitleField" xml:space="preserve"><value>Title</value></data>
+  <data name="Admin.Notify.Templates.BodyField" xml:space="preserve"><value>Text</value></data>
+  <data name="Admin.Notify.Templates.Preview" xml:space="preserve"><value>Sample</value></data>
+  <data name="Admin.Notify.Templates.Unknown" xml:space="preserve"><value>Nothing fills these, so they are left out</value></data>
+  <data name="Admin.Notify.Templates.PreviewButton" xml:space="preserve"><value>Preview</value></data>
+  <data name="Admin.Notify.Templates.ResetButton" xml:space="preserve"><value>Use the built-in text</value></data>
+  <data name="Admin.Notify.Log.Title" xml:space="preserve"><value>Send log</value></data>
+  <data name="Admin.Notify.Log.Heading" xml:space="preserve"><value>Send log</value></data>
+  <data name="Admin.Notify.Log.Help" xml:space="preserve"><value>Every alert delivery of the last {0} days: what was sent, to whom, and how it ended. It holds no message text.</value></data>
+  <data name="Admin.Notify.Log.Type" xml:space="preserve"><value>Type</value></data>
+  <data name="Admin.Notify.Log.Channel" xml:space="preserve"><value>Channel</value></data>
+  <data name="Admin.Notify.Log.Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Admin.Notify.Log.User" xml:space="preserve"><value>User ID</value></data>
+  <data name="Admin.Notify.Log.Any" xml:space="preserve"><value>Any</value></data>
+  <data name="Admin.Notify.Log.Export" xml:space="preserve"><value>Export CSV</value></data>
+  <data name="Admin.Notify.Log.Empty" xml:space="preserve"><value>No deliveries match.</value></data>
+  <data name="Admin.Notify.Log.Recipient" xml:space="preserve"><value>Recipient</value></data>
+  <data name="Admin.Notify.Log.Reason" xml:space="preserve"><value>Reason</value></data>
+  <data name="Admin.Notify.Log.Attempts" xml:space="preserve"><value>Attempts</value></data>
+  <data name="Admin.Notify.Log.Status.queued" xml:space="preserve"><value>Waiting</value></data>
+  <data name="Admin.Notify.Log.Status.deferred" xml:space="preserve"><value>Deferred</value></data>
+  <data name="Admin.Notify.Log.Status.sent" xml:space="preserve"><value>Sent</value></data>
+  <data name="Admin.Notify.Log.Status.failed" xml:space="preserve"><value>Failed</value></data>
+  <data name="Admin.Notify.Log.Status.skipped" xml:space="preserve"><value>Skipped</value></data>
+  <data name="Admin.Settings.NavLegacyTitle" xml:space="preserve"><value>Navigation and old links</value></data>
+  <data name="Settings.Nav.LegacyRedirectMode.Label" xml:space="preserve"><value>Old-link redirects</value></data>
+  <data name="Settings.Nav.LegacyRedirectMode.Help" xml:space="preserve"><value>auto: pages that moved for good answer 301 (browsers and search engines remember it). temporary: every one of them answers 302 instead, a safe choice for the first week after a move.</value></data>
+  <data name="Settings.Nav.PlansPageEnabled.Label" xml:space="preserve"><value>Plans page</value></data>
+  <data name="Settings.Nav.PlansPageEnabled.Help" xml:space="preserve"><value>Off: the old /plans address goes to the account page and the account page does not link to it. On: the Plans page opens as before.</value></data>
+  <data name="Intel.Title" xml:space="preserve"><value>Scout</value></data>
+  <data name="Intel.Lede" xml:space="preserve"><value>Find any player, alliance or kingdom.</value></data>
+  <data name="Search.Placeholder" xml:space="preserve"><value>Name, tag, governor ID or kingdom number</value></data>
+  <data name="Search.Type.Label" xml:space="preserve"><value>What to search</value></data>
+  <data name="Search.Type.All" xml:space="preserve"><value>All</value></data>
+  <data name="Search.Type.Players" xml:space="preserve"><value>Players</value></data>
+  <data name="Search.Type.Alliances" xml:space="preserve"><value>Alliances</value></data>
+  <data name="Search.Type.Kingdoms" xml:space="preserve"><value>Kingdoms</value></data>
+  <data name="Search.Filters" xml:space="preserve"><value>Filters</value></data>
+  <data name="Search.Filters.Clear" xml:space="preserve"><value>Clear filters</value></data>
+  <data name="Search.Filters.Remove" xml:space="preserve"><value>remove filter</value></data>
+  <data name="Search.Filter.Kingdom" xml:space="preserve"><value>Kingdom</value></data>
+  <data name="Search.Filter.Alliance" xml:space="preserve"><value>Alliance tag</value></data>
+  <data name="Search.Filter.PowerFrom" xml:space="preserve"><value>Power from</value></data>
+  <data name="Search.Filter.PowerTo" xml:space="preserve"><value>Power to</value></data>
+  <data name="Search.Filter.TcFrom" xml:space="preserve"><value>TC from</value></data>
+  <data name="Search.Filter.TcTo" xml:space="preserve"><value>TC to</value></data>
+  <data name="Search.Filter.NotForType" xml:space="preserve"><value>Not used for {0}</value></data>
+  <data name="Search.Filter.NeedScope" xml:space="preserve"><value>Add a kingdom or an alliance tag to search by filters alone.</value></data>
+  <data name="Search.Recents" xml:space="preserve"><value>Recent searches</value></data>
+  <data name="Search.Recents.Clear" xml:space="preserve"><value>Clear all</value></data>
+  <data name="Search.Recents.Remove" xml:space="preserve"><value>Remove {0} from recent searches</value></data>
+  <data name="Search.Live.Row" xml:space="preserve"><value>Not in our records yet. Look up ID {0} live</value></data>
+  <data name="Search.Live.Badge" xml:space="preserve"><value>Live</value></data>
+  <data name="Search.Live.Removed" xml:space="preserve"><value>This player asked to be removed.</value></data>
+  <data name="Search.OpenAlliance" xml:space="preserve"><value>Open [{0}] in kingdom {1}</value></data>
+  <data name="Search.Empty" xml:space="preserve"><value>No match for "{0}". Check the spelling, search by governor ID, or remove filters.</value></data>
+  <data name="Search.NoTc" xml:space="preserve"><value>{0} players have no stored TC level and are hidden while a TC filter is on.</value></data>
+  <data name="Search.SignInFor" xml:space="preserve"><value>Sign in to search {0}</value></data>
+  <data name="Search.Error" xml:space="preserve"><value>Search is having trouble. Try again in a moment.</value></data>
+  <data name="Search.Retry" xml:space="preserve"><value>Retry</value></data>
+  <data name="Search.SeeAll" xml:space="preserve"><value>See all results and filters</value></data>
+  <data name="Search.AsOf" xml:space="preserve"><value>as of {0}</value></data>
+  <data name="Search.Meta.Kd" xml:space="preserve"><value>K{0}</value></data>
+  <data name="Search.Meta.Tc" xml:space="preserve"><value>TC {0}</value></data>
+  <data name="Search.Meta.Members" xml:space="preserve"><value>{0} members</value></data>
+  <data name="Search.Kingdom.Rank" xml:space="preserve"><value>#{0} by power</value></data>
+  <data name="Search.Kingdom.Players" xml:space="preserve"><value>{0} players</value></data>
+  <data name="Search.Kingdom.Vs" xml:space="preserve"><value>vs K{0} (KvK)</value></data>
+  <data name="Search.Chip.MyAlliance" xml:space="preserve"><value>My alliance</value></data>
+  <data name="Search.Chip.MyKingdom" xml:space="preserve"><value>My kingdom</value></data>
+  <data name="Search.Quick" xml:space="preserve"><value>Quick filters</value></data>
+  <data name="Search.Hint.Idle" xml:space="preserve"><value>Type at least {0} characters, or a governor ID.</value></data>
+  <data name="Search.CatchingUp" xml:space="preserve"><value>Search is catching up: results may be fewer than usual for a few minutes.</value></data>
+  <data name="Feature.intel.search.Name" xml:space="preserve"><value>Intel search page</value></data>
+  <data name="Feature.intel.search.Description" xml:space="preserve"><value>Opening the search page and its suggestions. Players and alliances in the results still follow Player lookup and Alliance lookup.</value></data>
+  <data name="Feature.search.live-lookup.Name" xml:space="preserve"><value>Live ID lookup in search</value></data>
+  <data name="Feature.search.live-lookup.Description" xml:space="preserve"><value>The row that offers to look up a governor ID that is not stored yet. It opens the player page, which asks the game for the player.</value></data>
+  <data name="Admin.Settings.SearchTitle" xml:space="preserve"><value>Search</value></data>
+  <data name="Settings.Search.AllGroupSize.Label" xml:space="preserve"><value>Rows per group in All</value></data>
+  <data name="Settings.Search.AllGroupSize.Help" xml:space="preserve"><value>How many players, alliances and kingdoms the All view of the search page shows before "See all".</value></data>
+  <data name="Settings.Search.DebounceMs.Label" xml:space="preserve"><value>Typing delay</value></data>
+  <data name="Settings.Search.DebounceMs.Help" xml:space="preserve"><value>How long the search box waits after the last key before it asks for suggestions.</value></data>
+  <data name="Settings.Search.RecentsMax.Label" xml:space="preserve"><value>Recent searches kept</value></data>
+  <data name="Settings.Search.RecentsMax.Help" xml:space="preserve"><value>Per signed-in visitor, and in the browser of a signed-out one. 0 turns recent searches off.</value></data>
+  <data name="Settings.Search.RecentsRetentionDays.Label" xml:space="preserve"><value>Recent searches kept for</value></data>
+  <data name="Settings.Search.RecentsRetentionDays.Help" xml:space="preserve"><value>Older recent searches are deleted. 0 keeps them.</value></data>
+  <data name="Settings.Search.FiltersEnabled.Label" xml:space="preserve"><value>Filters</value></data>
+  <data name="Settings.Search.FiltersEnabled.Help" xml:space="preserve"><value>Show the filters (kingdom, alliance tag, power, TC) on the search page.</value></data>
+  <data name="Settings.Search.FilterTcCeiling.Label" xml:space="preserve"><value>Highest TC level in a filter</value></data>
+  <data name="Settings.Search.FilterTcCeiling.Help" xml:space="preserve"><value>A town-center level above this is treated as this.</value></data>
+  <data name="Settings.Search.FilterOnlyNeedsScope.Label" xml:space="preserve"><value>Filters alone need a kingdom or tag</value></data>
+  <data name="Settings.Search.FilterOnlyNeedsScope.Help" xml:space="preserve"><value>On: a search by filters with no text must name a kingdom or an alliance tag, so the search stays fast.</value></data>
+  <data name="Settings.Search.LiveLookupEnabled.Label" xml:space="preserve"><value>Live ID row</value></data>
+  <data name="Settings.Search.LiveLookupEnabled.Help" xml:space="preserve"><value>Offer to look up a governor ID that is not stored yet. Each tap can use one game API call, so switch it off if the quota is tight.</value></data>
+  <data name="Settings.Search.KingdomPreviewMaxAgeDays.Label" xml:space="preserve"><value>Kingdom preview age limit</value></data>
+  <data name="Settings.Search.KingdomPreviewMaxAgeDays.Help" xml:space="preserve"><value>A kingdom snapshot older than this shows "as of" and its date.</value></data>
+  <data name="Settings.Search.SkeletonDelayMs.Label" xml:space="preserve"><value>Loading rows delay</value></data>
+  <data name="Settings.Search.SkeletonDelayMs.Help" xml:space="preserve"><value>How long a search request may take before placeholder rows show.</value></data>
+  <data name="Nav.WhatsNew" xml:space="preserve"><value>What's new</value></data>
+  <data name="Nav.NewDot" xml:space="preserve"><value>New</value></data>
+  <data name="Page.whats-new.Words" xml:space="preserve"><value>what's new, changelog, news, updates, release notes, new</value></data>
+  <data name="Page.admin-changelog.Words" xml:space="preserve"><value>changelog, what's new, release notes, news, updates</value></data>
+  <data name="Admin.Tab.Changelog" xml:space="preserve"><value>Changelog</value></data>
+  <data name="Feature.changelog.view.Name" xml:space="preserve"><value>What's new page</value></data>
+  <data name="Feature.changelog.view.Description" xml:space="preserve"><value>The changelog page that lists what changed on the site, and its link in the Me menu and the footer.</value></data>
+  <data name="Settings.Changelog.Enabled" xml:space="preserve"><value>What's new page and dots</value></data>
+  <data name="Settings.Changelog.EnabledHelp" xml:space="preserve"><value>Turns the page, its links and the new-item dots on or off.</value></data>
+  <data name="Settings.Changelog.Kinds" xml:space="preserve"><value>Entry kinds</value></data>
+  <data name="Settings.Changelog.KindsHelp" xml:space="preserve"><value>The kinds an entry can have, one per line (lower case letters, digits and dashes). Each one's label is the text Changelog.Kind.&lt;kind&gt;; one without a label shows its own word.</value></data>
+  <data name="Settings.Changelog.KindsInvalid" xml:space="preserve"><value>Each kind must be 1 to 16 lower case letters, digits or dashes, start with a letter, and appear once.</value></data>
+  <data name="Settings.Changelog.DotDays" xml:space="preserve"><value>Dot lifetime</value></data>
+  <data name="Settings.Changelog.DotDaysHelp" xml:space="preserve"><value>How long after publishing an entry can show a dot. 0 turns the dots off.</value></data>
+  <data name="Settings.Changelog.PageSize" xml:space="preserve"><value>Entries per page</value></data>
+  <data name="Settings.Changelog.PageSizeHelp" xml:space="preserve"><value>How many entries the What's new page shows at once.</value></data>
+  <data name="Settings.Changelog.CacheSeconds" xml:space="preserve"><value>Dot cache</value></data>
+  <data name="Settings.Changelog.CacheSecondsHelp" xml:space="preserve"><value>How long the list of recent entries is kept in memory for the dots. 0 reads it on every page.</value></data>
+  <data name="Changelog.Title" xml:space="preserve"><value>What's new</value></data>
+  <data name="Changelog.Lede" xml:space="preserve"><value>What changed on the site, newest first.</value></data>
+  <data name="Changelog.Empty" xml:space="preserve"><value>Nothing here yet. Check back soon.</value></data>
+  <data name="Changelog.FilterLabel" xml:space="preserve"><value>Filter by kind</value></data>
+  <data name="Changelog.Filter.All" xml:space="preserve"><value>All</value></data>
+  <data name="Changelog.Kind.new" xml:space="preserve"><value>New</value></data>
+  <data name="Changelog.Kind.improved" xml:space="preserve"><value>Improved</value></data>
+  <data name="Changelog.Kind.fixed" xml:space="preserve"><value>Fixed</value></data>
+  <data name="Changelog.Kind.removed" xml:space="preserve"><value>Removed</value></data>
+  <data name="Changelog.TryIt" xml:space="preserve"><value>Try it</value></data>
+  <data name="Changelog.Permalink" xml:space="preserve"><value>Link to this update: {0}</value></data>
+  <data name="Admin.Changelog.Title" xml:space="preserve"><value>Changelog</value></data>
+  <data name="Admin.Changelog.Help" xml:space="preserve"><value>What's new entries: write them in each language, publish now or schedule them, and pick the menu item that gets a dot.</value></data>
+  <data name="Admin.Changelog.Add" xml:space="preserve"><value>New entry</value></data>
+  <data name="Admin.Changelog.Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Admin.Changelog.Back" xml:space="preserve"><value>Back to the changelog</value></data>
+  <data name="Admin.Changelog.Empty" xml:space="preserve"><value>No entries here yet.</value></data>
+  <data name="Admin.Changelog.FilterLabel" xml:space="preserve"><value>Filter by status</value></data>
+  <data name="Admin.Changelog.Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Admin.Changelog.Status.All" xml:space="preserve"><value>All</value></data>
+  <data name="Admin.Changelog.Status.Draft" xml:space="preserve"><value>Draft</value></data>
+  <data name="Admin.Changelog.Status.Scheduled" xml:space="preserve"><value>Scheduled</value></data>
+  <data name="Admin.Changelog.Status.Published" xml:space="preserve"><value>Published</value></data>
+  <data name="Admin.Changelog.Entry" xml:space="preserve"><value>Entry</value></data>
+  <data name="Admin.Changelog.Kind" xml:space="preserve"><value>Kind</value></data>
+  <data name="Admin.Changelog.NavItem" xml:space="preserve"><value>Menu item with a dot</value></data>
+  <data name="Admin.Changelog.NavItemHelp" xml:space="preserve"><value>The menu item that shows a dot until a visitor opens it. None means only the What's new link gets one.</value></data>
+  <data name="Admin.Changelog.NavNone" xml:space="preserve"><value>None</value></data>
+  <data name="Admin.Changelog.Actions" xml:space="preserve"><value>Actions</value></data>
+  <data name="Admin.Changelog.Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Admin.Changelog.DeleteQuestion" xml:space="preserve"><value>Delete this entry? This cannot be undone.</value></data>
+  <data name="Admin.Changelog.PublishAt" xml:space="preserve"><value>Publish at (UTC)</value></data>
+  <data name="Admin.Changelog.PublishAtHelp" xml:space="preserve"><value>A time in the future keeps a published entry hidden until then.</value></data>
+  <data name="Admin.Changelog.PublishNow" xml:space="preserve"><value>Publish now (ignore the time above)</value></data>
+  <data name="Admin.Changelog.Link" xml:space="preserve"><value>Try it link</value></data>
+  <data name="Admin.Changelog.LinkHelp" xml:space="preserve"><value>An address on this site, starting with a single / (for example /intel). Leave empty for no button.</value></data>
+  <data name="Admin.Changelog.TitleIn" xml:space="preserve"><value>Title ({0})</value></data>
+  <data name="Admin.Changelog.BodyIn" xml:space="preserve"><value>Text ({0})</value></data>
+  <data name="Admin.Changelog.BodyHelp" xml:space="preserve"><value>A blank line starts a new paragraph; a line starting with - is a bullet. No HTML.</value></data>
+  <data name="Admin.Changelog.Publish" xml:space="preserve"><value>Publish</value></data>
+  <data name="Admin.Changelog.SaveDraft" xml:space="preserve"><value>Save as draft</value></data>
+  <data name="Admin.Changelog.MissingLanguage" xml:space="preserve"><value>{0} text is empty; {0} visitors will see the other language instead.</value></data>
+  <data name="Admin.Changelog.Settings" xml:space="preserve"><value>Changelog settings</value></data>
+  <data name="Admin.Changelog.Done.saved" xml:space="preserve"><value>Draft saved.</value></data>
+  <data name="Admin.Changelog.Done.published" xml:space="preserve"><value>Entry saved and published.</value></data>
+  <data name="Admin.Changelog.Done.removed" xml:space="preserve"><value>Entry deleted.</value></data>
+  <data name="Admin.Changelog.Error.missing" xml:space="preserve"><value>That entry no longer exists.</value></data>
+  <data name="Admin.Changelog.Error.Kind" xml:space="preserve"><value>Pick one of the allowed kinds.</value></data>
+  <data name="Admin.Changelog.Error.NavItem" xml:space="preserve"><value>Pick a menu item from the list, or none.</value></data>
+  <data name="Admin.Changelog.Error.Link" xml:space="preserve"><value>The link must be an address on this site starting with a single / and at most 200 characters, with no spaces.</value></data>
+  <data name="Admin.Changelog.Error.Date" xml:space="preserve"><value>The publish time must look like 2026-12-31 14:30.</value></data>
+  <data name="Admin.Changelog.Error.Title" xml:space="preserve"><value>Write a title in at least one language.</value></data>
+  <data name="Admin.Changelog.Error.TitleLength" xml:space="preserve"><value>A title is at most 120 characters.</value></data>
+  <data name="Admin.Changelog.Error.BodyLength" xml:space="preserve"><value>A text is at most 4000 characters.</value></data>
+  <data name="GameArt.Tier.1" xml:space="preserve"><value>Common</value></data>
+  <data name="GameArt.Tier.2" xml:space="preserve"><value>Uncommon</value></data>
+  <data name="GameArt.Tier.3" xml:space="preserve"><value>Rare</value></data>
+  <data name="GameArt.Tier.4" xml:space="preserve"><value>Epic</value></data>
+  <data name="GameArt.Tier.5" xml:space="preserve"><value>Legendary</value></data>
+  <data name="GameArt.UnknownHero" xml:space="preserve"><value>Unknown hero</value></data>
+  <data name="GameArt.Unknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="GameArt.Hero.amadeus" xml:space="preserve"><value>Amadeus</value></data>
+  <data name="GameArt.Hero.saul" xml:space="preserve"><value>Saul</value></data>
+  <data name="GameArt.Hero.helga" xml:space="preserve"><value>Helga</value></data>
+  <data name="GameArt.Hero.jabel" xml:space="preserve"><value>Jabel</value></data>
+  <data name="GameArt.Hero.chenko" xml:space="preserve"><value>Chenko</value></data>
+  <data name="GameArt.Hero.amane" xml:space="preserve"><value>Amane</value></data>
+  <data name="GameArt.Hero.yeonwoo" xml:space="preserve"><value>Yeonwoo</value></data>
+  <data name="GameArt.Hero.zoe" xml:space="preserve"><value>Zoe</value></data>
+  <data name="GameArt.Hero.diana" xml:space="preserve"><value>Diana</value></data>
+  <data name="GameArt.Hero.hilde" xml:space="preserve"><value>Hilde</value></data>
+  <data name="GameArt.Hero.marlin" xml:space="preserve"><value>Marlin</value></data>
+  <data name="GameArt.Hero.petra" xml:space="preserve"><value>Petra</value></data>
+  <data name="GameArt.Slot.cap" xml:space="preserve"><value>Cap</value></data>
+  <data name="GameArt.Slot.watch" xml:space="preserve"><value>Watch</value></data>
+  <data name="GameArt.Slot.coat" xml:space="preserve"><value>Coat</value></data>
+  <data name="GameArt.Slot.pants" xml:space="preserve"><value>Pants</value></data>
+  <data name="GameArt.Column.HeroId" xml:space="preserve"><value>Hero id</value></data>
+  <data name="GameArt.Column.NameKey" xml:space="preserve"><value>Name (resource key)</value></data>
+  <data name="GameArt.Column.PortraitUrl" xml:space="preserve"><value>Portrait link</value></data>
+  <data name="GameArt.Column.Quality" xml:space="preserve"><value>Quality (1 to 5)</value></data>
+  <data name="GameArt.Column.Source" xml:space="preserve"><value>Source of the art</value></data>
+  <data name="GameArt.Column.CheckedOn" xml:space="preserve"><value>Checked on</value></data>
+  <data name="GameArt.Column.Slot" xml:space="preserve"><value>Gear slot</value></data>
+  <data name="GameArt.Column.IconUrl" xml:space="preserve"><value>Icon link</value></data>
+  <data name="Settings.GameArt.Enabled" xml:space="preserve"><value>Show game art</value></data>
+  <data name="Settings.GameArt.Enabled.Help" xml:space="preserve"><value>When off, every hero and gear piece is drawn as a monogram and nothing is fetched.</value></data>
+  <data name="Settings.GameArt.RemoteFetchEnabled" xml:space="preserve"><value>Fetch game art from outside</value></data>
+  <data name="Settings.GameArt.RemoteFetchEnabled.Help" xml:space="preserve"><value>When on, a hero or gear link is copied once into the site's own image store, then served from there. When off, only art already stored shows.</value></data>
+  <data name="Admin.GameArt.Title" xml:space="preserve"><value>Game art</value></data>
+  <data name="Admin.GameArt.Help" xml:space="preserve"><value>Hero portraits and gear icons. Links are set per row in the heroes and gear icons game tables; a row with no link is drawn as a monogram.</value></data>
+  <data name="StyleGuide.K.GameArt" xml:space="preserve"><value>Game art</value></data>
+  <data name="StyleGuide.K.GameArt.Sample" xml:space="preserve"><value>Sample hero</value></data>
+  <data name="StyleGuide.K.GameArt.Gear" xml:space="preserve"><value>Sample gear</value></data>
+  <data name="Admin.Jobs.Done.queue-snoozed" xml:space="preserve"><value>Snoozed. It comes back when the time passes or when more of it is waiting.</value></data>
+  <data name="Queue.Heading" xml:space="preserve"><value>Needs you</value></data>
+  <data name="Queue.Empty" xml:space="preserve"><value>Nothing needs you. Checked at {0} UTC.</value></data>
+  <data name="Queue.Oldest" xml:space="preserve"><value>Oldest: {0}.</value></data>
+  <data name="Queue.Age.Minutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="Queue.Age.Hours" xml:space="preserve"><value>{0} h</value></data>
+  <data name="Queue.Age.Days" xml:space="preserve"><value>{0} d</value></data>
+  <data name="Queue.Level.Bad" xml:space="preserve"><value>Problem</value></data>
+  <data name="Queue.Level.Warn" xml:space="preserve"><value>Check</value></data>
+  <data name="Queue.Level.Info" xml:space="preserve"><value>Note</value></data>
+  <data name="Queue.Action.Review" xml:space="preserve"><value>Review</value></data>
+  <data name="Queue.Action.Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Queue.Action.Approve" xml:space="preserve"><value>Approve</value></data>
+  <data name="Queue.Snooze" xml:space="preserve"><value>Snooze</value></data>
+  <data name="Queue.Snooze.Hours" xml:space="preserve"><value>{0} hours</value></data>
+  <data name="Queue.Snooze.Days" xml:space="preserve"><value>{0} days</value></data>
+  <data name="Queue.SnoozedFold" xml:space="preserve"><value>{0} snoozed</value></data>
+  <data name="Queue.CheckFailed" xml:space="preserve"><value>Could not check {0}.</value></data>
+  <data name="Queue.TryAgain" xml:space="preserve"><value>Try again</value></data>
+  <data name="Queue.BadgeLabel" xml:space="preserve"><value>{0} items need you</value></data>
+  <data name="Queue.Group.claims" xml:space="preserve"><value>ownership claims</value></data>
+  <data name="Queue.Group.privacy" xml:space="preserve"><value>privacy requests</value></data>
+  <data name="Queue.Group.codes" xml:space="preserve"><value>gift codes</value></data>
+  <data name="Queue.Group.sources" xml:space="preserve"><value>data sources</value></data>
+  <data name="Queue.Group.redeem" xml:space="preserve"><value>redeems</value></data>
+  <data name="Queue.Claims.Open" xml:space="preserve"><value>Ownership claims waiting: {0}.</value></data>
+  <data name="Queue.Removals.Pending" xml:space="preserve"><value>Privacy requests waiting: {0}. Promised review time: {1} days.</value></data>
+  <data name="Queue.Codes.Pending" xml:space="preserve"><value>Gift codes waiting for approval: {0}.</value></data>
+  <data name="Queue.Sources.Gift.Failing" xml:space="preserve"><value>Gift code source "{0}" has failed for {1} hours.</value></data>
+  <data name="Queue.Sources.Gift.NeverRead" xml:space="preserve"><value>Gift code source "{0}" has never been read successfully.</value></data>
+  <data name="Queue.Sources.Api.Failing" xml:space="preserve"><value>MightPulse API: {0}% of {1} calls failed in the last {2} minutes.</value></data>
+  <data name="Queue.Sources.Site.Failing" xml:space="preserve"><value>Website reader: {0}% of {1} reads failed in the last {2} minutes.</value></data>
+  <data name="Queue.Redeem.Failed" xml:space="preserve"><value>{0} redeems failed in the last {1} hours ({2}%).</value></data>
+  <data name="Settings.AdminQueue.Enabled" xml:space="preserve"><value>Show the Needs you card</value></data>
+  <data name="Settings.AdminQueue.EnabledHelp" xml:space="preserve"><value>Off brings back the old Claims and Codes tiles on the Overview.</value></data>
+  <data name="Settings.AdminQueue.CacheSeconds" xml:space="preserve"><value>Queue cache time</value></data>
+  <data name="Settings.AdminQueue.CacheSecondsHelp" xml:space="preserve"><value>How long the queue is kept before it is checked again. 0 checks on every page.</value></data>
+  <data name="Settings.AdminQueue.SourceTimeoutMs" xml:space="preserve"><value>Time limit per check</value></data>
+  <data name="Settings.AdminQueue.SourceTimeoutMsHelp" xml:space="preserve"><value>A check that takes longer shows "Could not check" and the rest of the queue still appears.</value></data>
+  <data name="Settings.AdminQueue.HeaderBadge" xml:space="preserve"><value>Count in the admin header</value></data>
+  <data name="Settings.AdminQueue.HeaderBadgeHelp" xml:space="preserve"><value>Show a small count next to the site name when something needs a look.</value></data>
+  <data name="Settings.AdminQueue.SnoozeHours" xml:space="preserve"><value>Snooze choices</value></data>
+  <data name="Settings.AdminQueue.SnoozeHoursHelp" xml:space="preserve"><value>Hours, separated by commas. A snoozed item stays hidden until the time passes or more of it is waiting.</value></data>
+  <data name="Settings.AdminQueue.GroupsOff" xml:space="preserve"><value>Hidden groups</value></data>
+  <data name="Settings.AdminQueue.GroupsOffHelp" xml:space="preserve"><value>One group per line (claims, privacy, codes, sources, redeem). These never appear in the queue.</value></data>
+  <data name="Settings.AdminQueue.ClaimBadHours" xml:space="preserve"><value>A claim is a problem after</value></data>
+  <data name="Settings.AdminQueue.ClaimBadHoursHelp" xml:space="preserve"><value>An ownership claim waiting longer than this turns red.</value></data>
+  <data name="Settings.AdminQueue.ReviewWarnHours" xml:space="preserve"><value>A screenshot review needs a look after</value></data>
+  <data name="Settings.AdminQueue.ReviewWarnHoursHelp" xml:space="preserve"><value>Used when screenshot checks arrive. Twice this long turns red.</value></data>
+  <data name="Settings.AdminQueue.SourceStaleHours" xml:space="preserve"><value>A failing source counts after</value></data>
+  <data name="Settings.AdminQueue.SourceStaleHoursHelp" xml:space="preserve"><value>A gift code source that is failing is listed once it has gone this long without a good read.</value></data>
+  <data name="Settings.AdminQueue.ApiFailPercent" xml:space="preserve"><value>Failed calls that raise an item</value></data>
+  <data name="Settings.AdminQueue.ApiFailPercentHelp" xml:space="preserve"><value>The share of MightPulse API or website calls that failed in the window.</value></data>
+  <data name="Settings.AdminQueue.ApiFailMinCalls" xml:space="preserve"><value>Fewest calls before the share counts</value></data>
+  <data name="Settings.AdminQueue.ApiFailMinCallsHelp" xml:space="preserve"><value>With fewer calls than this in the window, the failed share is ignored.</value></data>
+  <data name="Settings.AdminQueue.ApiFailWindowMinutes" xml:space="preserve"><value>Window for failed calls</value></data>
+  <data name="Settings.AdminQueue.ApiFailWindowMinutesHelp" xml:space="preserve"><value>How far back the failed share looks.</value></data>
+  <data name="Settings.AdminQueue.RedeemFailMin" xml:space="preserve"><value>Failed redeems that raise a check</value></data>
+  <data name="Settings.AdminQueue.RedeemFailMinHelp" xml:space="preserve"><value>At least this many failed redeems in the window put an item in the queue.</value></data>
+  <data name="Settings.AdminQueue.RedeemFailPercent" xml:space="preserve"><value>Failed share that turns red</value></data>
+  <data name="Settings.AdminQueue.RedeemFailPercentHelp" xml:space="preserve"><value>When this share of the redeems in the window failed, the item is a problem instead of a check.</value></data>
+  <data name="Settings.AdminQueue.RedeemWindowHours" xml:space="preserve"><value>Window for failed redeems</value></data>
+  <data name="Settings.AdminQueue.RedeemWindowHoursHelp" xml:space="preserve"><value>How far back failed redeems are counted.</value></data>
+  <data name="Settings.AdminQueue.I18nWarnCount" xml:space="preserve"><value>Missing texts that raise a check</value></data>
+  <data name="Settings.AdminQueue.I18nWarnCountHelp" xml:space="preserve"><value>Used when the language check arrives. Above this many missing texts the item is a check, not a note.</value></data>
+  <data name="Settings.Privacy.RemovalReviewTargetDays" xml:space="preserve"><value>Days promised for a privacy request</value></data>
+  <data name="Settings.Privacy.RemovalReviewTargetDaysHelp" xml:space="preserve"><value>The review time promised to someone who asks to be removed. A request older than this turns red in the queue.</value></data>
+  <data name="Admin.Tab.Languages" xml:space="preserve"><value>Languages</value></data>
+  <data name="Page.admin-languages.Words" xml:space="preserve"><value>languages, translations, arabic, missing, resx, numbers, digits, rtl</value></data>
+  <data name="Admin.Languages.Title" xml:space="preserve"><value>Languages</value></data>
+  <data name="Admin.Languages.Heading" xml:space="preserve"><value>Languages</value></data>
+  <data name="Admin.Languages.Help" xml:space="preserve"><value>What is missing or wrong in each language the site offers. A tick means the language is complete for that source; a number is how many texts need work. Select a cell to see them.</value></data>
+  <data name="Admin.Languages.NoFile" xml:space="preserve"><value>There is no translation file for '{0}'. Pages show the default language.</value></data>
+  <data name="Admin.Languages.Source.resx" xml:space="preserve"><value>Interface text</value></data>
+  <data name="Admin.Languages.Source.sitename" xml:space="preserve"><value>Site name</value></data>
+  <data name="Admin.Languages.Source.eventtypes" xml:space="preserve"><value>Event types</value></data>
+  <data name="Admin.Languages.Col.Source" xml:space="preserve"><value>Source</value></data>
+  <data name="Admin.Languages.Col.Item" xml:space="preserve"><value>Text</value></data>
+  <data name="Admin.Languages.Col.Problem" xml:space="preserve"><value>Problem</value></data>
+  <data name="Admin.Languages.Col.Default" xml:space="preserve"><value>Default language</value></data>
+  <data name="Admin.Languages.Col.Fix" xml:space="preserve"><value>Fix</value></data>
+  <data name="Admin.Languages.Fix" xml:space="preserve"><value>Fix</value></data>
+  <data name="Admin.Languages.Default" xml:space="preserve"><value>default</value></data>
+  <data name="Admin.Languages.Ok" xml:space="preserve"><value>Complete</value></data>
+  <data name="Admin.Languages.Csv" xml:space="preserve"><value>Download missing as CSV</value></data>
+  <data name="Admin.Languages.Recheck" xml:space="preserve"><value>Check again</value></data>
+  <data name="Admin.Languages.CheckedAt" xml:space="preserve"><value>Checked</value></data>
+  <data name="Admin.Languages.Done.rechecked" xml:space="preserve"><value>Checked again.</value></data>
+  <data name="Admin.Languages.Detail.Heading" xml:space="preserve"><value>{0} in {1}</value></data>
+  <data name="Admin.Languages.Detail.Empty" xml:space="preserve"><value>Nothing to show here.</value></data>
+  <data name="Admin.Languages.Truncated" xml:space="preserve"><value>Showing the first {0} of {1}. The CSV has them all.</value></data>
+  <data name="Admin.Languages.Filter" xml:space="preserve"><value>Filter by problem</value></data>
+  <data name="Admin.Languages.Filter.All" xml:space="preserve"><value>All</value></data>
+  <data name="Admin.Languages.Problem.missing" xml:space="preserve"><value>Missing</value></data>
+  <data name="Admin.Languages.Problem.blank" xml:space="preserve"><value>Blank</value></data>
+  <data name="Admin.Languages.Problem.placeholder-mismatch" xml:space="preserve"><value>Placeholders differ</value></data>
+  <data name="Admin.Languages.Problem.plural-incomplete" xml:space="preserve"><value>Plural forms incomplete</value></data>
+  <data name="Admin.Languages.Problem.same-as-default" xml:space="preserve"><value>Same as default (information)</value></data>
+  <data name="Admin.Languages.Settings.Heading" xml:space="preserve"><value>Language settings</value></data>
+  <data name="Admin.Languages.Rules.Heading" xml:space="preserve"><value>Arabic and wrapping rules</value></data>
+  <data name="Admin.Languages.Rules.Help" xml:space="preserve"><value>Every page follows these ten rules. Tests check them on every page, in Arabic and in English, at phone and desktop width.</value></data>
+  <data name="Admin.Languages.Rule.R1" xml:space="preserve"><value>Names and tags are isolates. Player and alliance names keep their own direction; tags are always left to right.</value></data>
+  <data name="Admin.Languages.Rule.R2" xml:space="preserve"><value>Numbers are isolated and whole. A number never wraps away from its unit, sign or percent mark, and uses Latin digits in every language.</value></data>
+  <data name="Admin.Languages.Rule.R3" xml:space="preserve"><value>No letter spacing in Arabic. Spacing is allowed only on Latin-only text.</value></data>
+  <data name="Admin.Languages.Rule.R4" xml:space="preserve"><value>No monospace font in Arabic. It is only for codes, IDs and coordinates, which are left to right.</value></data>
+  <data name="Admin.Languages.Rule.R5" xml:space="preserve"><value>No upper-case transform in Arabic, which has no capital letters.</value></data>
+  <data name="Admin.Languages.Rule.R6" xml:space="preserve"><value>Game terms stay Latin: KvK, R1 to R5, UTC, TC, VIP and alliance tags, each isolated left to right.</value></data>
+  <data name="Admin.Languages.Rule.R7" xml:space="preserve"><value>Direction-neutral glyphs do not mirror: down and up carets, play icons and clocks. Back and next arrows do.</value></data>
+  <data name="Admin.Languages.Rule.R8" xml:space="preserve"><value>Labels in small boxes break only between words: tabs, tiles, chips and countdown units.</value></data>
+  <data name="Admin.Languages.Rule.R9" xml:space="preserve"><value>A Latin name inside a translated sentence is a placeholder shown left to right; the punctuation stays in the sentence.</value></data>
+  <data name="Admin.Languages.Rule.R10" xml:space="preserve"><value>Arabic uses the Arabic typeface, for headings and text alike; digits stay in the Latin typeface.</value></data>
+  <data name="Setting.i18n.number_styles.Label" xml:space="preserve"><value>Number style per language</value></data>
+  <data name="Setting.i18n.number_styles.Help" xml:space="preserve"><value>One entry per language code: digits (latin only for now), decimal separator, group separator and minus sign. A language with no entry uses its own format. Native digits come later.</value></data>
+  <data name="Setting.i18n.number_styles.Native" xml:space="preserve"><value>Native digits are not available yet. Use latin.</value></data>
+  <data name="Setting.i18n.number_styles.Shape" xml:space="preserve"><value>Use an object of language codes, each with digits, decimal, group and negative, and a different decimal and group separator.</value></data>
+  <data name="Setting.i18n.audit.same_as_english_ok.Label" xml:space="preserve"><value>Keys allowed to match the default text</value></data>
+  <data name="Setting.i18n.audit.same_as_english_ok.Help" xml:space="preserve"><value>Resource keys that start with one of these may be the same as the default language (names, numbers, language names).</value></data>
+  <data name="Setting.i18n.audit.cache_minutes.Label" xml:space="preserve"><value>Language check cache</value></data>
+  <data name="Setting.i18n.audit.cache_minutes.Help" xml:space="preserve"><value>How long the Languages page reuses its last check. 0 checks every time.</value></data>
+  <data name="Setting.i18n.audit.in_queue.Label" xml:space="preserve"><value>Show missing texts in the Needs you list</value></data>
+  <data name="Setting.i18n.audit.in_queue.Help" xml:space="preserve"><value>Lets the Needs you list count missing and blank texts per language.</value></data>
 </root>

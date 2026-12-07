@@ -52,7 +52,7 @@
                         <p class="k-ladder__fact" data-ladder-governor>
                             @if (g.Nickname is { } nick)
                             {
-                                <strong>@nick</strong>
+                                <strong>@Html.PlayerName(nick)</strong>
                             }
                             <span dir="ltr" class="k-num">@g.GovernorId</span>
                             @if (me.Kingdom?.OwnKid is { } kid)
@@ -61,7 +61,7 @@
                             }
                             @if (me.Alliance?.Tag is { } tag)
                             {
-                                <span dir="ltr">[@tag]</span>
+                                @Html.AllianceTag(tag)
                             }
                         </p>
                     }

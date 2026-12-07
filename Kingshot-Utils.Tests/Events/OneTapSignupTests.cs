@@ -46,7 +46,7 @@ public sealed class OneTapSignupTests
                 AskTruegold: false,
                 TruegoldMax: 0,
                 AskNote: true,
-                Repeat: null
+                Recurrence: null
             )
         );
         return (await env.Types.GetAsync(id!.Value))!;

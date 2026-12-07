@@ -1,5 +1,4 @@
 using System.Globalization;
-using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.Kvk;
 using Kingshot_Utils.Settings;
 
@@ -44,26 +43,13 @@ public sealed record WarRoomOptions(IReadOnlyList<string> ModeOrder, IReadOnlyLi
 /// <summary>The War Room card on Home: what the kingdom is doing now and three countdowns. Pure; the caller supplies the clock.</summary>
 public static class WarRoomBuilder
 {
-    public static WarRoomVm Build(int kid, KvkVm? kvk, GameCalendarVm? calendar, IReadOnlyList<EventItemVm> apiEvents, DateTime nowUtc, WarRoomOptions? options = null)
+    /// <param name="upcoming">The merged schedule (owner events and the game's calendar), soonest first; what already started is skipped here.</param>
+    public static WarRoomVm Build(int kid, KvkVm? kvk, IReadOnlyList<Schedule.ScheduleItem> upcoming, DateTime? nextResetUtc, DateTime nowUtc, WarRoomOptions? options = null)
     {
         options ??= WarRoomOptions.From(null);
         var kidText = kid.ToString(CultureInfo.InvariantCulture);
 
-        var calendarFuture = (calendar?.Items ?? [])
-            .Where(i => i.StartsUtc > nowUtc)
-            .Select(i => new Upcoming(i.Name, i.StartsUtc))
-            .OrderBy(u => u.Utc)
-            .ThenBy(u => u.Name, StringComparer.Ordinal)
-            .ToList();
-
-        var apiFuture = apiEvents
-            .Select(e => new Upcoming(e.Name, UpcomingEvents.Parse(e.BeginIso)?.UtcDateTime ?? DateTime.MinValue))
-            .Where(u => u.Utc > nowUtc)
-            .OrderBy(u => u.Utc)
-            .ThenBy(u => u.Name, StringComparer.Ordinal)
-            .ToList();
-
-        var allFuture = calendarFuture.Concat(apiFuture).OrderBy(u => u.Utc).ToList();
+        var allFuture = upcoming.Where(i => i.StartsUtc > nowUtc).Select(i => new Upcoming(i.Title, i.StartsUtc)).OrderBy(u => u.Utc).ToList();
         var soonest = allFuture.FirstOrDefault();
         var tileTwoEvent = soonest;
 
@@ -126,7 +112,7 @@ public static class WarRoomBuilder
             }
         }
 
-        var resetTile = new CountdownTileVm("HomeKc.Tile.Reset", null, null, calendar?.NextResetUtc, true);
+        var resetTile = new CountdownTileVm("HomeKc.Tile.Reset", null, null, nextResetUtc, true);
         var nextTile = new CountdownTileVm("HomeKc.Tile.NextEvent", null, tileTwoEvent?.Name, tileTwoEvent?.Utc, false);
 
         var kvkSoon = (kvk?.Days ?? [])

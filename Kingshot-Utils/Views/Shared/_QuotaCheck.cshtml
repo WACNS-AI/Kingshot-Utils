@@ -1,0 +1,71 @@
+@* The switch-on quota check (§4.2): what a change adds, the plan after it, and a form that posts the same fields again with the confirmation.
+   Model: QuotaCheck. ViewData["CancelUrl"]: where Cancel goes. Over budget: the button says "anyway" and the override is audited. *@
+@using System.Globalization
+@using Kingshot_Utils.Features.Quota
+@model QuotaCheck
+@{
+    var inv = CultureInfo.InvariantCulture;
+    var cancel = ViewData["CancelUrl"] as string ?? "/admin/quota";
+    var over = Model.RequiresOverride;
+    string N(double v) => Math.Round(v).ToString("N0", inv);
+    string P(double? v) => v is { } x ? Math.Round(x).ToString("N0", inv) : "-";
+    string Fmt(string key, params object[] args) => string.Format(CultureInfo.CurrentCulture, L[key].Value, args);
+    string Name(IQuotaConsumer c) => L[c.LabelKey].ResourceNotFound ? c.FeatureKey : L[c.LabelKey].Value;
+    string Freq(QuotaLine l) => Fmt(l.Frequency, (l.FrequencyArgs ?? []).Cast<object>().ToArray());
+    var title = Model.Items.Count == 1 ? Fmt("Quota.Gate.Title", Name(Model.Items[0].Consumer)) : L["Quota.Gate.TitleMany"].Value;
+    var label = Model.TurnsSomethingOn ? (over ? "Quota.Gate.SwitchOnAnyway" : "Quota.Gate.SwitchOn") : (over ? "Quota.Gate.SaveAnyway" : "Quota.Gate.Save");
+    var posted = Context.Request.HasFormContentType
+        ? Context.Request.Form.Where(f => f.Key != QuotaGate.ConfirmField && f.Key != QuotaGate.OverrideField).ToList()
+        : [];
+}
+<section class="k-ad-panel" role="region" aria-labelledby="quota-gate-title" data-quota-gate="@(over ? "over" : "ok")">
+    <h2 class="k-ad-title" id="quota-gate-title">@title</h2>
+    @foreach (var item in Model.Items)
+    {
+        <div data-quota-gate-item="@item.Consumer.FeatureKey">
+            @if (Model.Items.Count > 1)
+            {
+                <h3>@Name(item.Consumer)</h3>
+            }
+            <p>@Fmt("Quota.Gate.Adds", N(item.AddedKvkPrep), N(item.AddedNormal))</p>
+            <ul>
+                @foreach (var l in item.Lines)
+                {
+                    <li><code>@l.Line.Endpoint</code> @Freq(l.Line)</li>
+                }
+            </ul>
+        </div>
+    }
+    @if (Model.CapacityKnown)
+    {
+        <p data-quota-gate="plan">@Fmt("Quota.Gate.Plan", P(Model.After.Percent), P(Model.Before.Percent))</p>
+    }
+    else
+    {
+        <p data-quota-gate="plan">@L["Quota.Gate.PlanUnknown"]</p>
+    }
+    @foreach (var f in Model.Findings)
+    {
+        <p class="k-ad-mute">@Fmt(f.Key, (f.Args ?? []).Cast<object>().ToArray())</p>
+    }
+    @if (over)
+    {
+        <partial name="K/_Notice" model='new KNoticeVm("error", L["Quota.Gate.OverNote"].Value, null)' />
+    }
+    <form method="post" action="@Context.Request.Path">
+        @foreach (var f in posted)
+        {
+            foreach (var v in f.Value)
+            {
+                <input type="hidden" name="@f.Key" value="@v" />
+            }
+        }
+        <input type="hidden" name="@QuotaGate.ConfirmField" value="1" />
+        @if (over)
+        {
+            <input type="hidden" name="@QuotaGate.OverrideField" value="1" />
+        }
+        <k-button type="submit">@L[label]</k-button>
+        <k-button href="@cancel" kind="plain">@L["Quota.Gate.Cancel"]</k-button>
+    </form>
+</section>

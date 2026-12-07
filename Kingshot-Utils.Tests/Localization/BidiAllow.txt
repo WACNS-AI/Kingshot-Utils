@@ -1,0 +1,3 @@
+# Lines of a .cshtml that print a nickname or an alliance tag without Html.PlayerName / Html.AllianceTag (rule R1).
+# Format: path under Kingshot-Utils | text found on the line | reason. A line that stays here must still exist (the test fails on a stale entry).
+Features/History/Views/History/Quiet.cshtml | <option | an option label is plain text; a select cannot hold an isolate element

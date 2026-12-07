@@ -84,7 +84,7 @@ public sealed class SignupsController(
         foreach (var t in all.Values.Where(t => t.Enabled))
         {
             // A type is listed when it repeats or has an event that has not ended and starts within the sign-up horizon.
-            if (t.Repeat is null && !await HasUpcomingAsync(t.Id, now, horizon, ct))
+            if (t.Recurrence is null && !await HasUpcomingAsync(t.Id, now, horizon, ct))
                 continue;
             next.Add(new SignupNextLink(t.Slug, t.Name(culture)));
         }

@@ -40,6 +40,13 @@
         </div>
     }
 
+    @foreach (var noFile in Kingshot_Utils.Localization.Audit.ResxTextSource.WithoutFile(SiteCultures.Enabled(settings)))
+    {
+        <div data-language-no-file="@noFile">
+            <partial name="K/_Notice" model='new KNoticeVm("error", L["Admin.Languages.NoFile", noFile].Value, null)' />
+        </div>
+    }
+
     <form method="post" action="/admin/settings" k-owner-only class="k-adm-form" novalidate>
         @Html.AntiForgeryToken()
 
@@ -222,7 +229,7 @@
         </details>
 
         <details class="k-fold" open="@openSettings">
-            @foldHead((L["Admin.Settings.NavTitle"].Value, form.RecallDays is null ? null : L["Admin.Settings.NavHint", N(form.RecallDays), N(form.KvkEntryLiveRows)].Value))
+            @foldHead((L["Admin.Settings.NavLegacyTitle"].Value, form.RecallDays is null ? null : L["Admin.Settings.NavHint", N(form.RecallDays), N(form.KvkEntryLiveRows)].Value))
             <div class="k-fold-body">
                 <div class="k-adm-grid">
                     <k-field label="@L["Admin.Settings.RecallEnabled"].Value" hint="@L["Admin.Settings.RecallEnabledHelp"].Value">
@@ -410,6 +417,16 @@
                 </div>
             </details>
         }
+    </k-card>
+
+    <k-card>
+        <div class="k-adm-card-head"><h2 class="k-adm-card-title" dir="auto">@L["Admin.Settings.NavLegacyTitle"]</h2></div>
+        <settings-group group="nav" return-url="/admin/settings" />
+    </k-card>
+
+    <k-card>
+        <div class="k-adm-card-head"><h2 class="k-adm-card-title" dir="auto">@L["Admin.Settings.SearchTitle"]</h2></div>
+        <settings-group group="search" return-url="/admin/settings" />
     </k-card>
 
     <k-card>

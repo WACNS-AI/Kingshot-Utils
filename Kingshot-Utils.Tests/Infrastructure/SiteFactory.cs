@@ -95,6 +95,9 @@ public sealed class SiteFactory : WebApplicationFactory<Program>
             ["MightPulse:ApiKey"] = "test-key",
             ["Admin:InitialPassword"] = "owner-pass",
             ["Secrets:MasterKey"] = TestMasterKey,
+            // The old actions behind the legacy redirects (S3-b) are deleted by S3-c2 together with their tests; until then those tests
+            // reach them with the redirects off. The redirect tests and EveryRouteTests turn them on with WithConfig.
+            ["Navigation:LegacyRedirects"] = "false",
         };
         foreach (var (key, value) in _extraConfig)
             config[key] = value; // WithConfig overrides the defaults

@@ -1995,7 +1995,7 @@
   <data name="Admin.EventTypes.Error.Duration" xml:space="preserve"><value>المدة بين 1 و20160 دقيقة.</value></data>
   <data name="Admin.EventTypes.Error.TierMax" xml:space="preserve"><value>أعلى مستوى بين 1 و30.</value></data>
   <data name="Admin.EventTypes.Error.TruegoldMax" xml:space="preserve"><value>أعلى مستوى للذهب الحقيقي بين 1 و30.</value></data>
-  <data name="Admin.EventTypes.Error.Repeat" xml:space="preserve"><value>تحتاج قاعدة التكرار إلى فترة من 1 إلى 90 يومًا ووقت بدء أول.</value></data>
+  <data name="Admin.EventTypes.Error.Repeat" xml:space="preserve"><value>تحتاج قاعدة التكرار إلى رقم «كل» صالح ووقت بدء وأول تاريخ.</value></data>
   <data name="Lineup.Title" xml:space="preserve"><value>التشكيلة</value></data>
   <data name="Lineup.OwnerHelp" xml:space="preserve"><value>اقترح تشكيلة من المسجّلين (القادة والصفوف حسب القوة)، وانقل اللاعبين حيث تريد، ثم انشرها.</value></data>
   <data name="Lineup.Suggest" xml:space="preserve"><value>اقترح تشكيلة</value></data>
@@ -4052,7 +4052,7 @@
   <data name="Admin.Quota.Lane.Visitors" xml:space="preserve"><value>الزوار</value></data>
   <data name="Admin.Quota.Lane.Background" xml:space="preserve"><value>الأعمال الخلفية</value></data>
   <data name="Admin.Quota.Lane.Own" xml:space="preserve"><value>ميزانية خاصة (الزاحف)</value></data>
-  <data name="Admin.Quota.Lane.Other" xml:space="preserve"><value>ميزات أخرى</value></data>
+  <data name="Admin.Quota.Lane.OtherFeatures" xml:space="preserve"><value>ميزات أخرى</value></data>
   <data name="Admin.Quota.BudgetHelp" xml:space="preserve"><value>يعرض كل شريط الاستدعاءات المخططة كنسبة من سعة اليوم؛ ويشير الخط إلى حد الهامش. يحسم الأسوأ من اليومين الحكم.</value></data>
   <data name="Admin.Quota.Verdict.Fits" xml:space="preserve"><value>الخطة مناسبة: {0} من {1} استدعاء يوميًا ({2}%).</value></data>
   <data name="Admin.Quota.Verdict.Tight" xml:space="preserve"><value>ضيّق: {0}% من السعة. يحتفظ الزوار بـ {1} استدعاء.</value></data>
@@ -4166,6 +4166,130 @@
   <data name="Settings.GameData.HistoryKeepDays.Help" xml:space="preserve"><value>تُحذف الأسطر الأقدم من سجل تغييرات صفوف جداول اللعبة عند تشغيل الموقع.</value></data>
   <data name="Settings.GameData.KvkPrepDays" xml:space="preserve"><value>عدد أيام نافذة التحضير لحرب المملكات</value></data>
   <data name="Settings.GameData.KvkPrepDays.Help" xml:space="preserve"><value>عدد الأيام التي يعدّها المستشار تحضيراً لحرب المملكات. اليوم الذي لا صف له في جدول أيام التحضير لا تظهر له نصيحة.</value></data>
+  <data name="Quota.Gate.Page" xml:space="preserve"><value>فحص الحصة</value></data>
+  <data name="Quota.Gate.Title" xml:space="preserve"><value>فحص الحصة لـ «{0}»</value></data>
+  <data name="Quota.Gate.TitleMany" xml:space="preserve"><value>فحص الحصة لهذا التغيير</value></data>
+  <data name="Quota.Gate.Adds" xml:space="preserve"><value>يضيف نحو {0} استدعاء في يوم تحضير حرب المملكات و{1} في الأيام الأخرى.</value></data>
+  <data name="Quota.Gate.Plan" xml:space="preserve"><value>الخطة بعد التغيير: {0}% من السعة (كانت {1}%).</value></data>
+  <data name="Quota.Gate.PlanUnknown" xml:space="preserve"><value>سعة المفاتيح غير معروفة، فلا يمكن مقارنة الخطة بها.</value></data>
+  <data name="Quota.Gate.OverNote" xml:space="preserve"><value>هذا يتجاوز ميزانية الخطة. إن تابعت رغم ذلك سيُسجَّل في سجل التدقيق.</value></data>
+  <data name="Quota.Gate.SwitchOn" xml:space="preserve"><value>تشغيل</value></data>
+  <data name="Quota.Gate.SwitchOnAnyway" xml:space="preserve"><value>التشغيل رغم ذلك</value></data>
+  <data name="Quota.Gate.Save" xml:space="preserve"><value>حفظ</value></data>
+  <data name="Quota.Gate.SaveAnyway" xml:space="preserve"><value>الحفظ رغم ذلك</value></data>
+  <data name="Quota.Gate.Cancel" xml:space="preserve"><value>إلغاء</value></data>
+  <data name="Admin.Tab.GameData" xml:space="preserve"><value>الجداول</value></data>
+  <data name="Page.admin-gamedata.Words" xml:space="preserve"><value>بيانات اللعبة, جداول, تكاليف المباني, csv, استيراد, تصدير, المصدر, تاريخ التحقق</value></data>
+  <data name="Admin.GameData.Title" xml:space="preserve"><value>بيانات اللعبة</value></data>
+  <data name="Admin.GameData.Help" xml:space="preserve"><value>الجداول التي يقرأها المستشار والحاسبات: التكاليف والمتطلبات وأيام حرب الممالك. اطلع على الجدول وتحقق من مصدر أرقامه، ويمكن للمالك تصحيحها أو استيرادها.</value></data>
+  <data name="Admin.GameData.Tables" xml:space="preserve"><value>الجداول</value></data>
+  <data name="Admin.GameData.NoTables" xml:space="preserve"><value>لا توجد جداول بيانات للعبة بعد. تُنشأ عند بدء تشغيل الموقع.</value></data>
+  <data name="Admin.GameData.Col.Name" xml:space="preserve"><value>الجدول</value></data>
+  <data name="Admin.GameData.Col.Rows" xml:space="preserve"><value>الصفوف</value></data>
+  <data name="Admin.GameData.Col.Source" xml:space="preserve"><value>المصدر</value></data>
+  <data name="Admin.GameData.Col.CheckedOn" xml:space="preserve"><value>تاريخ التحقق</value></data>
+  <data name="Admin.GameData.Col.Status" xml:space="preserve"><value>الحالة</value></data>
+  <data name="Admin.GameData.Status.Ok" xml:space="preserve"><value>سليم</value></data>
+  <data name="Admin.GameData.Status.Never" xml:space="preserve"><value>لم يُتحقق منه</value></data>
+  <data name="Admin.GameData.Status.Older" xml:space="preserve"><value>أقدم من {0} يومًا</value></data>
+  <data name="Admin.GameData.Settings" xml:space="preserve"><value>إعدادات بيانات اللعبة</value></data>
+  <data name="Admin.GameData.Settings.Help" xml:space="preserve"><value>حدود الجداول واستيرادها وسجل تغييراتها.</value></data>
+  <data name="Admin.GameData.TableHelp" xml:space="preserve"><value>عدّل صفًا أو أضف صفًا يدويًا أو استورد ملف CSV. كل تغيير يُحفظ في السجل أدناه.</value></data>
+  <data name="Admin.GameData.Back" xml:space="preserve"><value>العودة إلى كل الجداول</value></data>
+  <data name="Admin.GameData.Export" xml:space="preserve"><value>تصدير CSV</value></data>
+  <data name="Admin.GameData.Import" xml:space="preserve"><value>استيراد CSV</value></data>
+  <data name="Admin.GameData.Stale" xml:space="preserve"><value>آخر تحقق من هذا الجدول كان قبل أكثر من {0} يومًا. قارن أرقامه بالمصدر وحدّث التاريخ.</value></data>
+  <data name="Admin.GameData.NeverChecked" xml:space="preserve"><value>لم يُتحقق من هذا الجدول مقابل مصدره قط. حدّد التاريخ عند التحقق.</value></data>
+  <data name="Admin.GameData.SourceHeading" xml:space="preserve"><value>المصدر</value></data>
+  <data name="Admin.GameData.SourceText" xml:space="preserve"><value>المصدر</value></data>
+  <data name="Admin.GameData.SourceUrl" xml:space="preserve"><value>رابط المصدر</value></data>
+  <data name="Admin.GameData.CheckedOn" xml:space="preserve"><value>تاريخ التحقق</value></data>
+  <data name="Admin.GameData.License" xml:space="preserve"><value>ملاحظة الترخيص</value></data>
+  <data name="Admin.GameData.LicenseHelp" xml:space="preserve"><value>أنت وحدك ترى هذا. تعرض الصفحات المصدر والتاريخ دون ملاحظة الترخيص.</value></data>
+  <data name="Admin.GameData.SaveSource" xml:space="preserve"><value>حفظ المصدر</value></data>
+  <data name="Admin.GameData.AddRowHeading" xml:space="preserve"><value>إضافة صف</value></data>
+  <data name="Admin.GameData.EditRow" xml:space="preserve"><value>تعديل الصف {0}</value></data>
+  <data name="Admin.GameData.AddRow" xml:space="preserve"><value>إضافة الصف</value></data>
+  <data name="Admin.GameData.SaveRow" xml:space="preserve"><value>حفظ الصف</value></data>
+  <data name="Admin.GameData.CancelEdit" xml:space="preserve"><value>إلغاء</value></data>
+  <data name="Admin.GameData.RowKey" xml:space="preserve"><value>مفتاح الصف</value></data>
+  <data name="Admin.GameData.RowKeyHelp" xml:space="preserve"><value>يسمّي الصف، مثل townCenter:26. لا يمكن تغييره بعد إضافة الصف.</value></data>
+  <data name="Admin.GameData.Yes" xml:space="preserve"><value>نعم</value></data>
+  <data name="Admin.GameData.No" xml:space="preserve"><value>لا</value></data>
+  <data name="Admin.GameData.Rows" xml:space="preserve"><value>الصفوف</value></data>
+  <data name="Admin.GameData.Empty" xml:space="preserve"><value>لا توجد صفوف في هذا الجدول. استورد ملف CSV أو أضف صفوفًا يدويًا.</value></data>
+  <data name="Admin.GameData.Actions" xml:space="preserve"><value>الإجراءات</value></data>
+  <data name="Admin.GameData.Edit" xml:space="preserve"><value>تعديل</value></data>
+  <data name="Admin.GameData.Delete" xml:space="preserve"><value>حذف</value></data>
+  <data name="Admin.GameData.Delete.Ask" xml:space="preserve"><value>حذف الصف {0}؟ يبقى التغيير مسجلًا في السجل.</value></data>
+  <data name="Admin.GameData.History" xml:space="preserve"><value>السجل (آخر التغييرات)</value></data>
+  <data name="Admin.GameData.History.None" xml:space="preserve"><value>لم يتغير أي صف في هذا الجدول بعد.</value></data>
+  <data name="Admin.GameData.History.When" xml:space="preserve"><value>الوقت</value></data>
+  <data name="Admin.GameData.History.Who" xml:space="preserve"><value>بواسطة</value></data>
+  <data name="Admin.GameData.History.Change" xml:space="preserve"><value>التغيير</value></data>
+  <data name="Admin.GameData.History.Added" xml:space="preserve"><value>أُضيف</value></data>
+  <data name="Admin.GameData.History.Changed" xml:space="preserve"><value>عُدّل</value></data>
+  <data name="Admin.GameData.History.Removed" xml:space="preserve"><value>حُذف</value></data>
+  <data name="Admin.GameData.Done.source" xml:space="preserve"><value>تم حفظ المصدر.</value></data>
+  <data name="Admin.GameData.Done.added" xml:space="preserve"><value>تمت إضافة الصف.</value></data>
+  <data name="Admin.GameData.Done.saved" xml:space="preserve"><value>تم حفظ الصف.</value></data>
+  <data name="Admin.GameData.Done.deleted" xml:space="preserve"><value>تم حذف الصف.</value></data>
+  <data name="Admin.GameData.Done.missing" xml:space="preserve"><value>هذا الصف محذوف بالفعل.</value></data>
+  <data name="Admin.GameData.Done.imported" xml:space="preserve"><value>تم استيراد ملف CSV.</value></data>
+  <data name="Admin.GameData.Err.Required" xml:space="preserve"><value>هذه القيمة مطلوبة.</value></data>
+  <data name="Admin.GameData.Err.NotInt" xml:space="preserve"><value>أدخل عددًا صحيحًا.</value></data>
+  <data name="Admin.GameData.Err.NotLong" xml:space="preserve"><value>أدخل عددًا صحيحًا (أرقام فقط).</value></data>
+  <data name="Admin.GameData.Err.NotBool" xml:space="preserve"><value>استخدم true أو false.</value></data>
+  <data name="Admin.GameData.Err.Negative" xml:space="preserve"><value>لا يمكن أن تكون المدة سالبة.</value></data>
+  <data name="Admin.GameData.Err.KeyTooLong" xml:space="preserve"><value>مفتاح الصف طويل جدًا (80 حرفًا كحد أقصى).</value></data>
+  <data name="Admin.GameData.Err.KeyBad" xml:space="preserve"><value>لا يمكن أن يحتوي مفتاح الصف على محارف تحكم.</value></data>
+  <data name="Admin.GameData.Err.KeyTaken" xml:space="preserve"><value>يوجد صف بهذا المفتاح بالفعل.</value></data>
+  <data name="Admin.GameData.Err.DuplicateKey" xml:space="preserve"><value>يظهر هذا المفتاح أكثر من مرة في الملف.</value></data>
+  <data name="Admin.GameData.Err.CellCount" xml:space="preserve"><value>عدد خلايا الصف يختلف عن عدد خلايا العنوان.</value></data>
+  <data name="Admin.GameData.Err.NoRow" xml:space="preserve"><value>هذا الصف لم يعد موجودًا.</value></data>
+  <data name="Admin.GameData.Err.NoTable" xml:space="preserve"><value>هذا الجدول غير موجود.</value></data>
+  <data name="Admin.GameData.Err.TooLong" xml:space="preserve"><value>طويل جدًا (300 حرف كحد أقصى).</value></data>
+  <data name="Admin.GameData.Err.BadUrl" xml:space="preserve"><value>أدخل رابطًا يبدأ بـ http:// أو https://.</value></data>
+  <data name="Admin.GameData.Err.BadDate" xml:space="preserve"><value>أدخل التاريخ بصيغة سنة-شهر-يوم.</value></data>
+  <data name="Admin.GameData.ImportTitle" xml:space="preserve"><value>استيراد ملف CSV</value></data>
+  <data name="Admin.GameData.BackToTable" xml:space="preserve"><value>العودة إلى الجدول</value></data>
+  <data name="Admin.GameData.ImportUpload" xml:space="preserve"><value>اختر الملف</value></data>
+  <data name="Admin.GameData.ImportHelp" xml:space="preserve"><value>ملف CSV بترميز UTF-8 وصف عنوان، حتى {0} صف و{1} كيلوبايت. تُطابق الصفوف بمفتاح الصف: المفتاح الجديد يضيف صفًا والمعروف يعدّله، والصفوف غير المذكورة في الملف تبقى. لا يُحفظ شيء قبل أن تراجع المعاينة وتطبّقها. يجب أن يكون العنوان:</value></data>
+  <data name="Admin.GameData.ImportFile" xml:space="preserve"><value>ملف CSV</value></data>
+  <data name="Admin.GameData.ImportCheck" xml:space="preserve"><value>فحص الملف</value></data>
+  <data name="Admin.GameData.ImportPreview" xml:space="preserve"><value>المعاينة</value></data>
+  <data name="Admin.GameData.Count.Added" xml:space="preserve"><value>مضافة</value></data>
+  <data name="Admin.GameData.Count.Changed" xml:space="preserve"><value>معدّلة</value></data>
+  <data name="Admin.GameData.Count.Unchanged" xml:space="preserve"><value>دون تغيير</value></data>
+  <data name="Admin.GameData.Count.Invalid" xml:space="preserve"><value>غير صالحة</value></data>
+  <data name="Admin.GameData.ImportBlocked" xml:space="preserve"><value>لم يُحفظ شيء. صحّح الصفوف أدناه في الملف وارفعه مرة أخرى: لا يُطبّق الملف إلا إذا كانت كل صفوفه صالحة.</value></data>
+  <data name="Admin.GameData.ImportInvalidRows" xml:space="preserve"><value>الصفوف غير الصالحة</value></data>
+  <data name="Admin.GameData.ImportProblems" xml:space="preserve"><value>المشكلات</value></data>
+  <data name="Admin.GameData.Line" xml:space="preserve"><value>السطر</value></data>
+  <data name="Admin.GameData.ImportMore" xml:space="preserve"><value>{0} صفوف غير صالحة أخرى غير معروضة.</value></data>
+  <data name="Admin.GameData.ImportAgain" xml:space="preserve"><value>اختر ملفًا آخر</value></data>
+  <data name="Admin.GameData.ImportNoRows" xml:space="preserve"><value>يحتوي الملف على عنوان دون أي صفوف.</value></data>
+  <data name="Admin.GameData.ImportApplyHelp" xml:space="preserve"><value>كل الصفوف صالحة. التطبيق يحفظ الصفوف المضافة والمعدّلة ويسجل كل تغيير في السجل.</value></data>
+  <data name="Admin.GameData.ImportApply" xml:space="preserve"><value>تطبيق الاستيراد</value></data>
+  <data name="Admin.GameData.ImportError.NoFile" xml:space="preserve"><value>اختر ملف CSV أولًا.</value></data>
+  <data name="Admin.GameData.ImportError.TooLarge" xml:space="preserve"><value>الملف أكبر من {1} كيلوبايت.</value></data>
+  <data name="Admin.GameData.ImportError.Expired" xml:space="preserve"><value>لم يعد هذا الرفع محفوظًا. ارفع الملف مرة أخرى.</value></data>
+  <data name="Admin.GameData.ImportError.BadQuote" xml:space="preserve"><value>توجد خلية بين علامتي اقتباس لم تُغلق.</value></data>
+  <data name="Admin.GameData.ImportError.Empty" xml:space="preserve"><value>الملف فارغ.</value></data>
+  <data name="Admin.GameData.ImportError.TooManyRows" xml:space="preserve"><value>يحتوي الملف على أكثر من {0} صف.</value></data>
+  <data name="Admin.GameData.ImportError.DuplicateColumn" xml:space="preserve"><value>يذكر العنوان العمود {0} مرتين.</value></data>
+  <data name="Admin.GameData.ImportError.NoKeyColumn" xml:space="preserve"><value>لا يحتوي العنوان على العمود row_key.</value></data>
+  <data name="Admin.GameData.ImportError.MissingColumn" xml:space="preserve"><value>العمود {0} غير موجود في العنوان.</value></data>
+  <data name="Admin.GameData.ImportError.UnknownColumn" xml:space="preserve"><value>يحتوي العنوان على عمود ليس في هذا الجدول: {0}.</value></data>
+  <data name="Admin.GameData.ImportError.NoTable" xml:space="preserve"><value>هذا الجدول غير موجود.</value></data>
+  <data name="Settings.GameData.ImportMaxRows" xml:space="preserve"><value>أقصى عدد صفوف في استيراد CSV لبيانات اللعبة</value></data>
+  <data name="Settings.GameData.ImportMaxRows.Help" xml:space="preserve"><value>يُرفض الملف الذي فيه صفوف أكثر قبل فحص أي شيء.</value></data>
+  <data name="Settings.GameData.ImportMaxKb" xml:space="preserve"><value>أكبر حجم لملف CSV لبيانات اللعبة</value></data>
+  <data name="Settings.GameData.ImportMaxKb.Help" xml:space="preserve"><value>يُرفض الملف الأكبر دون قراءته.</value></data>
+  <data name="Settings.GameData.GridPageRows" xml:space="preserve"><value>عدد الصفوف في كل صفحة من جدول بيانات اللعبة</value></data>
+  <data name="Settings.GameData.GridPageRows.Help" xml:space="preserve"><value>عدد الصفوف التي تعرضها صفحة الجدول دفعة واحدة.</value></data>
+  <data name="Settings.GameData.HistoryShown" xml:space="preserve"><value>عدد التغييرات المعروضة في سجل الجدول</value></data>
+  <data name="Settings.GameData.HistoryShown.Help" xml:space="preserve"><value>عدد آخر تغييرات الصفوف التي تعرضها صفحة الجدول.</value></data>
   <data name="Page.my-alliance.Words" xml:space="preserve"><value>تحالفي، التحالف، نقابة، أعضاء</value></data>
   <data name="Page.scout-search.Words" xml:space="preserve"><value>بحث، ابحث، استطلاع، لاعب، لاعبين، تحالف، حاكم</value></data>
   <data name="Page.compare.Words" xml:space="preserve"><value>مقارنة، قارن، مقابل، لاعبين، تحالفات</value></data>
@@ -4208,10 +4332,6 @@
   <data name="Settings.Def.kvk.head_to_head_metrics.Help" xml:space="preserve"><value>صفوف المواجهة المباشرة في الحرب بين الممالك، بالترتيب، واحد في كل سطر. اختر من active_players وgov_power وkills وtroop_power وmigrant_score وmystic_trial.</value></data>
   <data name="Settings.Def.events.signup_horizon_days.Label" xml:space="preserve"><value>أفق التسجيل</value></data>
   <data name="Settings.Def.events.signup_horizon_days.Help" xml:space="preserve"><value>إلى أي مدى تُعرض فعاليات التسجيل وتُربط، بالأيام.</value></data>
-  <data name="Settings.Def.schedule.max_items.Label" xml:space="preserve"><value>عناصر التقويم</value></data>
-  <data name="Settings.Def.schedule.max_items.Help" xml:space="preserve"><value>أكبر عدد من العناصر يعيده تقويم اللعبة.</value></data>
-  <data name="Settings.Def.schedule.window_days_max.Label" xml:space="preserve"><value>حد نافذة التقويم</value></data>
-  <data name="Settings.Def.schedule.window_days_max.Help" xml:space="preserve"><value>أوسع نافذة للتقويم بالأيام يستخدمها الموقع.</value></data>
   <data name="Settings.Def.game.troop_types.Label" xml:space="preserve"><value>أنواع القوات</value></data>
   <data name="Settings.Def.game.troop_types.Help" xml:space="preserve"><value>أنواع القوات بالترتيب، واحد في كل سطر، بأحرف صغيرة. كل نوع يحتاج نص Signups.Troop في كل لغة. تستخدمها أسئلة القوات في التسجيل وتقارير القوات.</value></data>
   <data name="Settings.Error.ListLength" xml:space="preserve"><value>هذه القائمة فيها عدد قليل جدًا أو كبير جدًا من العناصر.</value></data>
@@ -4509,4 +4629,648 @@
   <data name="Settings.Events.MyPastDays" xml:space="preserve"><value>السجل في صفحة تسجيلاتي</value></data>
   <data name="Settings.Events.MyPastDaysHelp" xml:space="preserve"><value>تظهر التسجيلات السابقة الأحدث من هذا العدد من الأيام في قائمة تسجيلات العضو.</value></data>
   <data name="Settings.Events.Presets.Invalid" xml:space="preserve"><value>يجب أن تكون الأزرار قائمة من 1 إلى 12 عنصرًا، لكل منها معرّف فريد وساعة بداية من 0 إلى 23 وساعة نهاية من 0 إلى 24 (تختلف عن البداية) وعناوين تتضمن الإنجليزية.</value></data>
+  <data name="Admin.EventTypes.ScheduleSettings" xml:space="preserve"><value>إعدادات الجدول</value></data>
+  <data name="Admin.EventTypes.Recur.Kind.none" xml:space="preserve"><value>أبدًا (فعاليات منفردة تنشئها يدويًا)</value></data>
+  <data name="Admin.EventTypes.Recur.Kind.every_n_days" xml:space="preserve"><value>كل عدد من الأيام</value></data>
+  <data name="Admin.EventTypes.Recur.Kind.weekly" xml:space="preserve"><value>أسبوعيًا، في أيام محددة</value></data>
+  <data name="Admin.EventTypes.Recur.Kind.monthly" xml:space="preserve"><value>شهريًا، في يوم واحد</value></data>
+  <data name="Admin.EventTypes.Recur.Every" xml:space="preserve"><value>كل</value></data>
+  <data name="Admin.EventTypes.Recur.EveryHelp" xml:space="preserve"><value>أيام أو أسابيع أو أشهر بحسب الاختيار أعلاه.</value></data>
+  <data name="Admin.EventTypes.Recur.Days" xml:space="preserve"><value>في هذه الأيام من الأسبوع (أسبوعيًا)</value></data>
+  <data name="Admin.EventTypes.Recur.DayOfMonth" xml:space="preserve"><value>يوم الشهر (شهريًا)</value></data>
+  <data name="Admin.EventTypes.Recur.LastDay" xml:space="preserve"><value>آخر يوم</value></data>
+  <data name="Admin.EventTypes.Recur.Time" xml:space="preserve"><value>وقت البدء (بالمنطقة الزمنية أدناه)</value></data>
+  <data name="Admin.EventTypes.Recur.Zone" xml:space="preserve"><value>المنطقة الزمنية</value></data>
+  <data name="Admin.EventTypes.Recur.ZoneHelp" xml:space="preserve"><value>اسم مثل Asia/Riyadh أو UTC. ابدأ بالكتابة للبحث. يتبع وقت البدء هذه المنطقة عبر تغيير التوقيت الصيفي.</value></data>
+  <data name="Admin.EventTypes.Recur.Start" xml:space="preserve"><value>أول تاريخ</value></data>
+  <data name="Admin.EventTypes.Recur.End" xml:space="preserve"><value>آخر تاريخ (اختياري)</value></data>
+  <data name="Admin.EventTypes.Recur.Preview" xml:space="preserve"><value>معاينة البدايات القادمة</value></data>
+  <data name="Admin.EventTypes.Recur.PreviewNone" xml:space="preserve"><value>لا توجد بدايات قادمة.</value></data>
+  <data name="Admin.EventTypes.Recur.PreviewLine" xml:space="preserve"><value>{0} ({1}) · {2} بالتوقيت العالمي</value></data>
+  <data name="Admin.EventTypes.Recur.Sum.Days.Single" xml:space="preserve"><value>يتكرر كل يوم عند {0} ({1}).</value></data>
+  <data name="Admin.EventTypes.Recur.Sum.Days" xml:space="preserve"><value>يتكرر كل {0} أيام عند {1} ({2}).</value></data>
+  <data name="Admin.EventTypes.Recur.Sum.Week.Single" xml:space="preserve"><value>يتكرر كل أسبوع يوم {0} عند {1} ({2}).</value></data>
+  <data name="Admin.EventTypes.Recur.Sum.Week" xml:space="preserve"><value>يتكرر كل {0} أسابيع يوم {1} عند {2} ({3}).</value></data>
+  <data name="Admin.EventTypes.Recur.Sum.Month.Single" xml:space="preserve"><value>يتكرر كل شهر في اليوم {0} عند {1} ({2}).</value></data>
+  <data name="Admin.EventTypes.Recur.Sum.Month" xml:space="preserve"><value>يتكرر كل {0} أشهر في اليوم {1} عند {2} ({3}).</value></data>
+  <data name="Admin.EventTypes.Recur.Sum.MonthLast.Single" xml:space="preserve"><value>يتكرر كل شهر في آخر يوم عند {0} ({1}).</value></data>
+  <data name="Admin.EventTypes.Recur.Sum.MonthLast" xml:space="preserve"><value>يتكرر كل {0} أشهر في آخر يوم عند {1} ({2}).</value></data>
+  <data name="Admin.EventTypes.Error.RepeatWeekdays" xml:space="preserve"><value>التكرار الأسبوعي يحتاج إلى يوم واحد على الأقل.</value></data>
+  <data name="Admin.EventTypes.Error.RepeatDay" xml:space="preserve"><value>يوم الشهر من 1 إلى 28 أو آخر يوم.</value></data>
+  <data name="Admin.EventTypes.Error.RepeatZone" xml:space="preserve"><value>المنطقة الزمنية غير معروفة. استخدم اسمًا مثل Asia/Riyadh أو UTC.</value></data>
+  <data name="Admin.EventTypes.Error.RepeatEnd" xml:space="preserve"><value>لا يمكن أن يسبق آخر تاريخ أول تاريخ.</value></data>
+  <data name="Schedule.Reset.Item" xml:space="preserve"><value>إعادة التعيين اليومية</value></data>
+  <data name="Kvk.Day.Item" xml:space="preserve"><value>يوم تحضير حرب الممالك {0}</value></data>
+  <data name="Settings.Schedule.MaxItems" xml:space="preserve"><value>أكبر عدد من عناصر الجدول في الطلب الواحد</value></data>
+  <data name="Settings.Schedule.MaxItemsHelp" xml:space="preserve"><value>عدد العناصر التي تعيدها قائمة الجدول حين لا يطلب المستدعي عددًا محددًا.</value></data>
+  <data name="Settings.Schedule.WindowDaysMax" xml:space="preserve"><value>أوسع نافذة للجدول (أيام)</value></data>
+  <data name="Settings.Schedule.WindowDaysMaxHelp" xml:space="preserve"><value>أطول مدة بالأيام يغطيها طلب جدول واحد؛ يُقصَّر الطلب الأوسع إليها.</value></data>
+  <data name="Settings.Schedule.DefaultDurationMinutes" xml:space="preserve"><value>مدة العنصر بلا وقت انتهاء (دقائق)</value></data>
+  <data name="Settings.Schedule.DefaultDurationMinutesHelp" xml:space="preserve"><value>المدة التي يُعد فيها العنصر جاريًا حين لا توجد له نهاية من اللعبة أو المالك.</value></data>
+  <data name="Settings.Schedule.DedupeToleranceMinutes" xml:space="preserve"><value>الفارق الزمني للفعالية نفسها (دقائق)</value></data>
+  <data name="Settings.Schedule.DedupeToleranceMinutesHelp" xml:space="preserve"><value>تُعرض فعالية المالك وفعالية تقويم اللعبة من النوع نفسه كعنصر واحد إذا كان بين بدايتيهما هذا الفارق أو أقل.</value></data>
+  <data name="Settings.Schedule.ApiTimeWins" xml:space="preserve"><value>تقويم اللعبة يحدد الوقت</value></data>
+  <data name="Settings.Schedule.ApiTimeWinsHelp" xml:space="preserve"><value>حين تُعرض فعالية المالك وفعالية تقويم اللعبة كعنصر واحد، تُستخدم أوقات البدء والانتهاء من اللعبة.</value></data>
+  <data name="Settings.Schedule.KindOrder" xml:space="preserve"><value>ترتيب الأنواع عند تطابق الوقت</value></data>
+  <data name="Settings.Schedule.KindOrderHelp" xml:space="preserve"><value>كلمة في كل سطر، تُستخدم كل واحدة مرة: kvk وapi وowner وhunt وreset. تُعرض العناصر التي تبدأ معًا بهذا الترتيب.</value></data>
+  <data name="Settings.Schedule.ResetItems" xml:space="preserve"><value>عدد عمليات إعادة التعيين المعروضة</value></data>
+  <data name="Settings.Schedule.ResetItemsHelp" xml:space="preserve"><value>عدد عمليات إعادة التعيين اليومية القادمة التي يعرضها الجدول. القيمة 0 تخفيها.</value></data>
+  <data name="Settings.Schedule.MappedKingdoms" xml:space="preserve"><value>الممالك التي يُربط تقويمها في اللعبة</value></data>
+  <data name="Settings.Schedule.MappedKingdomsHelp" xml:space="preserve"><value>أرقام الممالك، رقم في كل سطر. إذا تُركت فارغة فالمملكة الرئيسية فقط.</value></data>
+  <data name="Settings.Schedule.MappingTickMinutes" xml:space="preserve"><value>تشغيل الربط كل (دقائق)</value></data>
+  <data name="Settings.Schedule.MappingTickMinutesHelp" xml:space="preserve"><value>كم مرة تحوّل المهمة تقويم اللعبة المخزَّن إلى فعاليات.</value></data>
+  <data name="Settings.Schedule.MappingAheadDays" xml:space="preserve"><value>ربط فعاليات اللعبة مسبقًا بمدة (أيام)</value></data>
+  <data name="Settings.Schedule.MappingAheadDaysHelp" xml:space="preserve"><value>تُربط فعاليات اللعبة التي تبدأ خلال هذا العدد من الأيام.</value></data>
+  <data name="Settings.Schedule.ReminderMinutesApi" xml:space="preserve"><value>مدة التذكير بفعالية اللعبة قبل بدئها (دقائق)</value></data>
+  <data name="Settings.Schedule.ReminderMinutesApiHelp" xml:space="preserve"><value>قبل كم دقيقة من بدء فعالية في تقويم اللعبة (ليست فعالية المالك) يُرسل التذكير.</value></data>
+  <data name="Settings.Schedule.ReminderMinutesKvkDay" xml:space="preserve"><value>مدة التذكير بيوم KvK قبل بدئه (دقائق)</value></data>
+  <data name="Settings.Schedule.ReminderMinutesKvkDayHelp" xml:space="preserve"><value>قبل كم دقيقة من بدء يوم KvK يُرسل التذكير.</value></data>
+  <data name="Settings.Schedule.UnmappedKeepDays" xml:space="preserve"><value>مدة الاحتفاظ بالأسماء غير المربوطة (أيام)</value></data>
+  <data name="Settings.Schedule.UnmappedKeepDaysHelp" xml:space="preserve"><value>اسم فعالية لم يظهر خلال هذه المدة يُحذف من قائمة غير المربوطة.</value></data>
+  <data name="Settings.Schedule.RescheduleMatchHours" xml:space="preserve"><value>نفس فعالية اللعبة إذا انتقلت ضمن (ساعات)</value></data>
+  <data name="Settings.Schedule.RescheduleMatchHoursHelp" xml:space="preserve"><value>فعالية اللعبة التي انتقل موعدها بأقل من هذه المدة تُعدّ نفسها، وتنتقل فعاليتك معها.</value></data>
+  <data name="Settings.Schedule.UnmappedWindowDays" xml:space="preserve"><value>نافذة قائمة غير المربوطة (أيام)</value></data>
+  <data name="Settings.Schedule.UnmappedWindowDaysHelp" xml:space="preserve"><value>تُعرض وتُحسب فقط الأسماء التي ظهرت خلال هذا العدد من الأيام.</value></data>
+  <data name="Settings.Schedule.MappingCacheSeconds" xml:space="preserve"><value>مدة تخزين قائمة الربط مؤقتًا (ثوانٍ)</value></data>
+  <data name="Settings.Schedule.MappingCacheSecondsHelp" xml:space="preserve"><value>المدة التي يحتفظ فيها الجدول بقائمة الربط في الذاكرة. القيمة 0 تقرؤها في كل مرة.</value></data>
+  <data name="Settings.Schedule.RemindersKeepDays" xml:space="preserve"><value>مدة الاحتفاظ بسجلات التذكير (أيام)</value></data>
+  <data name="Settings.Schedule.RemindersKeepDaysHelp" xml:space="preserve"><value>يُحذف سجل إرسال التذكير بعد هذه المدة.</value></data>
+  <data name="Settings.Schedule.KvkEndGraceHours" xml:space="preserve"><value>الإبلاغ عن انتهاء يوم KvK خلال (ساعات)</value></data>
+  <data name="Settings.Schedule.KvkEndGraceHoursHelp" xml:space="preserve"><value>يوم KvK انتهى قبل أكثر من هذه المدة لا يُعلن عن انتهائه.</value></data>
+  <data name="Admin.Tab.ScheduleMapping" xml:space="preserve"><value>ربط الجدول</value></data>
+  <data name="Page.admin-schedulemapping.Words" xml:space="preserve"><value>تقويم اللعبة, فعاليات الواجهة, ربط, غير مربوط, تذكير, صيد</value></data>
+  <data name="Admin.Jobs.Name.schedule-mapping" xml:space="preserve"><value>ربط الجدول</value></data>
+  <data name="Admin.ScheduleMapping.Title" xml:space="preserve"><value>ربط الجدول</value></data>
+  <data name="Admin.ScheduleMapping.Help" xml:space="preserve"><value>الربط يحوّل فعالية من تقويم اللعبة إلى أحد أنواع فعالياتك، فتُنشأ لك صفحة التسجيل وسجل الصيد تلقائيًا.</value></data>
+  <data name="Admin.ScheduleMapping.Mappings" xml:space="preserve"><value>قواعد الربط</value></data>
+  <data name="Admin.ScheduleMapping.Empty" xml:space="preserve"><value>لا توجد قواعد ربط بعد. الفعاليات غير المربوطة مدرجة أدناه.</value></data>
+  <data name="Admin.ScheduleMapping.Pattern" xml:space="preserve"><value>الاسم</value></data>
+  <data name="Admin.ScheduleMapping.PatternHelp" xml:space="preserve"><value>اسم الفعالية في تقويم اللعبة. لا يهم حجم الأحرف ولا المسافات الزائدة.</value></data>
+  <data name="Admin.ScheduleMapping.MatchKind" xml:space="preserve"><value>نوع المطابقة</value></data>
+  <data name="Admin.ScheduleMapping.Kind.exact" xml:space="preserve"><value>مطابقة تامة</value></data>
+  <data name="Admin.ScheduleMapping.Kind.contains" xml:space="preserve"><value>يحتوي على</value></data>
+  <data name="Admin.ScheduleMapping.Kind.regex" xml:space="preserve"><value>تعبير نمطي</value></data>
+  <data name="Admin.ScheduleMapping.Category" xml:space="preserve"><value>الفئة</value></data>
+  <data name="Admin.ScheduleMapping.CategoryHelp" xml:space="preserve"><value>اختياري. تُطابَق فقط فعاليات هذه الفئة في اللعبة.</value></data>
+  <data name="Admin.ScheduleMapping.Type" xml:space="preserve"><value>نوع الفعالية</value></data>
+  <data name="Admin.ScheduleMapping.Makes" xml:space="preserve"><value>ينشئ</value></data>
+  <data name="Admin.ScheduleMapping.MakesEvent" xml:space="preserve"><value>فعالية تسجيل</value></data>
+  <data name="Admin.ScheduleMapping.MakesHunt" xml:space="preserve"><value>صيد</value></data>
+  <data name="Admin.ScheduleMapping.Lead" xml:space="preserve"><value>مدة التذكير</value></data>
+  <data name="Admin.ScheduleMapping.LeadHelp" xml:space="preserve"><value>اختياري. عدد الدقائق قبل البدء؛ إذا تُرك فارغًا تُستخدم القيمة الافتراضية للموقع.</value></data>
+  <data name="Admin.ScheduleMapping.LeadMinutes" xml:space="preserve"><value>{0} د</value></data>
+  <data name="Admin.ScheduleMapping.CreateEvent" xml:space="preserve"><value>إنشاء فعالية تسجيل</value></data>
+  <data name="Admin.ScheduleMapping.CreateHunt" xml:space="preserve"><value>إنشاء سجل صيد</value></data>
+  <data name="Admin.ScheduleMapping.Enabled" xml:space="preserve"><value>مفعّل</value></data>
+  <data name="Admin.ScheduleMapping.Disabled" xml:space="preserve"><value>متوقف</value></data>
+  <data name="Admin.ScheduleMapping.Actions" xml:space="preserve"><value>الإجراءات</value></data>
+  <data name="Admin.ScheduleMapping.Up" xml:space="preserve"><value>أعلى</value></data>
+  <data name="Admin.ScheduleMapping.Down" xml:space="preserve"><value>أسفل</value></data>
+  <data name="Admin.ScheduleMapping.Edit" xml:space="preserve"><value>تعديل</value></data>
+  <data name="Admin.ScheduleMapping.Remove" xml:space="preserve"><value>حذف</value></data>
+  <data name="Admin.ScheduleMapping.RemoveQuestion" xml:space="preserve"><value>حذف قاعدة الربط هذه؟ الفعاليات التي أنشأتها تبقى.</value></data>
+  <data name="Admin.ScheduleMapping.FormAdd" xml:space="preserve"><value>إضافة قاعدة ربط</value></data>
+  <data name="Admin.ScheduleMapping.FormEdit" xml:space="preserve"><value>تعديل قاعدة الربط</value></data>
+  <data name="Admin.ScheduleMapping.Save" xml:space="preserve"><value>حفظ</value></data>
+  <data name="Admin.ScheduleMapping.Cancel" xml:space="preserve"><value>إلغاء</value></data>
+  <data name="Admin.ScheduleMapping.TestTitle" xml:space="preserve"><value>اختبار اسم</value></data>
+  <data name="Admin.ScheduleMapping.TestHelp" xml:space="preserve"><value>اكتب اسم فعالية لترى أي قاعدة تطابقه. لا يُحفظ شيء.</value></data>
+  <data name="Admin.ScheduleMapping.TestName" xml:space="preserve"><value>اسم الفعالية</value></data>
+  <data name="Admin.ScheduleMapping.TestRun" xml:space="preserve"><value>اختبار</value></data>
+  <data name="Admin.ScheduleMapping.TestMatch" xml:space="preserve"><value>يطابق قاعدة الربط "{0}" لنوع الفعالية {1}.</value></data>
+  <data name="Admin.ScheduleMapping.TestNone" xml:space="preserve"><value>لا توجد قاعدة ربط تطابق هذا الاسم.</value></data>
+  <data name="Admin.ScheduleMapping.UnmappedTitle" xml:space="preserve"><value>فعاليات الواجهة غير المربوطة</value></data>
+  <data name="Admin.ScheduleMapping.UnmappedHelp" xml:space="preserve"><value>أسماء من تقويم اللعبة خلال الأيام الأخيرة لا تطابقها أي قاعدة ربط.</value></data>
+  <data name="Admin.ScheduleMapping.UnmappedEmpty" xml:space="preserve"><value>كل فعاليات الواجهة التي ظهرت مربوطة.</value></data>
+  <data name="Admin.ScheduleMapping.Name" xml:space="preserve"><value>الاسم</value></data>
+  <data name="Admin.ScheduleMapping.Kingdom" xml:space="preserve"><value>المملكة</value></data>
+  <data name="Admin.ScheduleMapping.Seen" xml:space="preserve"><value>مرات الظهور</value></data>
+  <data name="Admin.ScheduleMapping.LastSeen" xml:space="preserve"><value>آخر ظهور</value></data>
+  <data name="Admin.ScheduleMapping.AddMapping" xml:space="preserve"><value>إضافة ربط</value></data>
+  <data name="Admin.ScheduleMapping.Dismiss" xml:space="preserve"><value>تجاهل</value></data>
+  <data name="Admin.ScheduleMapping.SettingsTitle" xml:space="preserve"><value>إعدادات الجدول</value></data>
+  <data name="Admin.ScheduleMapping.Done.added" xml:space="preserve"><value>أُضيفت قاعدة الربط.</value></data>
+  <data name="Admin.ScheduleMapping.Done.saved" xml:space="preserve"><value>حُفظت قاعدة الربط.</value></data>
+  <data name="Admin.ScheduleMapping.Done.moved" xml:space="preserve"><value>تغيّر الترتيب.</value></data>
+  <data name="Admin.ScheduleMapping.Done.removed" xml:space="preserve"><value>حُذفت قاعدة الربط.</value></data>
+  <data name="Admin.ScheduleMapping.Done.dismissed" xml:space="preserve"><value>تم تجاهل الاسم.</value></data>
+  <data name="Admin.ScheduleMapping.Error.Kind" xml:space="preserve"><value>اختر طريقة مطابقة الاسم.</value></data>
+  <data name="Admin.ScheduleMapping.Error.Pattern" xml:space="preserve"><value>أدخل اسمًا (حتى 200 حرف).</value></data>
+  <data name="Admin.ScheduleMapping.Error.Regex" xml:space="preserve"><value>هذا التعبير النمطي غير صالح.</value></data>
+  <data name="Admin.ScheduleMapping.Error.Category" xml:space="preserve"><value>الفئة طويلة جدًا.</value></data>
+  <data name="Admin.ScheduleMapping.Error.Type" xml:space="preserve"><value>اختر نوع فعالية موجودًا.</value></data>
+  <data name="Admin.ScheduleMapping.Error.Lead" xml:space="preserve"><value>يجب أن تكون مدة التذكير بين 1 و1440 دقيقة.</value></data>
+  <!-- S6-1: notifier core -->
+  <data name="Notify.Setting.Enabled" xml:space="preserve"><value>إرسال التنبيهات</value></data>
+  <data name="Notify.Setting.Enabled.Help" xml:space="preserve"><value>المفتاح الرئيسي. عند الإيقاف تُسجَّل التنبيهات لكن لا يُوزَّع شيء ولا يُرسَل حتى تعيد تشغيله.</value></data>
+  <data name="Notify.Setting.JobFanout" xml:space="preserve"><value>مهمة التوزيع</value></data>
+  <data name="Notify.Setting.JobFanout.Help" xml:space="preserve"><value>تحوّل التنبيهات الجديدة إلى تسليم واحد لكل مستلم وقناة.</value></data>
+  <data name="Notify.Setting.JobDelivery" xml:space="preserve"><value>مهمة التسليم</value></data>
+  <data name="Notify.Setting.JobDelivery.Help" xml:space="preserve"><value>ترسل التسليمات المستحقة.</value></data>
+  <data name="Notify.Setting.JobRetention" xml:space="preserve"><value>مهمة التنظيف</value></data>
+  <data name="Notify.Setting.JobRetention.Help" xml:space="preserve"><value>تحذف عناصر البريد الوارد القديمة وسجلات الإرسال.</value></data>
+  <data name="Notify.Setting.FanoutTick" xml:space="preserve"><value>التوزيع كل</value></data>
+  <data name="Notify.Setting.FanoutTick.Help" xml:space="preserve"><value>عدد مرات توزيع التنبيهات الجديدة.</value></data>
+  <data name="Notify.Setting.DeliveryTick" xml:space="preserve"><value>التسليم كل</value></data>
+  <data name="Notify.Setting.DeliveryTick.Help" xml:space="preserve"><value>عدد مرات إرسال التسليمات المستحقة.</value></data>
+  <data name="Notify.Setting.RetentionTick" xml:space="preserve"><value>التنظيف كل</value></data>
+  <data name="Notify.Setting.RetentionTick.Help" xml:space="preserve"><value>عدد مرات حذف الصفوف القديمة.</value></data>
+  <data name="Notify.Setting.FanoutBatch" xml:space="preserve"><value>تنبيهات لكل توزيع</value></data>
+  <data name="Notify.Setting.FanoutBatch.Help" xml:space="preserve"><value>عدد التنبيهات الجديدة في كل دورة توزيع.</value></data>
+  <data name="Notify.Setting.FanoutPageSize" xml:space="preserve"><value>مستخدمون في الصفحة</value></data>
+  <data name="Notify.Setting.FanoutPageSize.Help" xml:space="preserve"><value>عدد المستخدمين الذين يُقرؤون دفعة واحدة أثناء التوزيع. الأصغر يوفّر الذاكرة.</value></data>
+  <data name="Notify.Setting.InAppActiveDays" xml:space="preserve"><value>داخل التطبيق لمن شوهد خلال</value></data>
+  <data name="Notify.Setting.InAppActiveDays.Help" xml:space="preserve"><value>تصل التنبيهات العامة إلى صندوق من زار الموقع خلال هذه المدة فقط (0 = الجميع). التنبيهات الشخصية لا تتأثر.</value></data>
+  <data name="Notify.Setting.DeliveryBatch" xml:space="preserve"><value>تسليمات لكل دورة</value></data>
+  <data name="Notify.Setting.DeliveryBatch.Help" xml:space="preserve"><value>عدد التسليمات المستحقة في كل دورة.</value></data>
+  <data name="Notify.Setting.HttpTimeout" xml:space="preserve"><value>مهلة الدفع وديسكورد</value></data>
+  <data name="Notify.Setting.HttpTimeout.Help" xml:space="preserve"><value>مدة الانتظار لخدمة الدفع أو ديسكورد قبل التخلي عن إرسال واحد.</value></data>
+  <data name="Notify.Setting.RetryMax" xml:space="preserve"><value>محاولات الإرسال</value></data>
+  <data name="Notify.Setting.RetryMax.Help" xml:space="preserve"><value>عدد محاولات الإرسال الفاشل قبل وسمه بالفشل.</value></data>
+  <data name="Notify.Setting.RetryDelays" xml:space="preserve"><value>الانتظار بين المحاولات</value></data>
+  <data name="Notify.Setting.RetryDelays.Help" xml:space="preserve"><value>دقائق الانتظار قبل كل محاولة جديدة بالترتيب (الأخيرة تتكرر). افصل بفواصل.</value></data>
+  <data name="Notify.Setting.CapPush" xml:space="preserve"><value>إشعارات الدفع لكل مستخدم يوميًا</value></data>
+  <data name="Notify.Setting.CapPush.Help" xml:space="preserve"><value>أقصى عدد إشعارات دفع يتلقاها مستخدم في 24 ساعة (0 = بلا حد). صندوقه يحتفظ بكل شيء.</value></data>
+  <data name="Notify.Setting.InboxRetention" xml:space="preserve"><value>مدة حفظ الصندوق</value></data>
+  <data name="Notify.Setting.InboxRetention.Help" xml:space="preserve"><value>المدة التي تُحفظ فيها عناصر الصندوق.</value></data>
+  <data name="Notify.Setting.LogRetention" xml:space="preserve"><value>مدة حفظ سجل الإرسال</value></data>
+  <data name="Notify.Setting.LogRetention.Help" xml:space="preserve"><value>المدة التي تُحفظ فيها التسليمات المرسلة والفاشلة والمتخطاة.</value></data>
+  <data name="Notify.Setting.RetentionBatch" xml:space="preserve"><value>الحذف على دفعات من</value></data>
+  <data name="Notify.Setting.RetentionBatch.Help" xml:space="preserve"><value>عدد الصفوف التي يحذفها أمر حذف واحد.</value></data>
+  <data name="Notify.Setting.ChannelInApp" xml:space="preserve"><value>صندوق التطبيق</value></data>
+  <data name="Notify.Setting.ChannelInApp.Help" xml:space="preserve"><value>تشغيل صندوق التطبيق أو إيقافه.</value></data>
+  <data name="Notify.Setting.ChannelPush" xml:space="preserve"><value>إشعارات الدفع</value></data>
+  <data name="Notify.Setting.ChannelPush.Help" xml:space="preserve"><value>تشغيل إشعارات الدفع أو إيقافها. لا تعمل قبل وجود مفاتيح الدفع.</value></data>
+  <data name="Notify.Setting.ChannelDiscordWebhook" xml:space="preserve"><value>ويب هوك ديسكورد</value></data>
+  <data name="Notify.Setting.ChannelDiscordWebhook.Help" xml:space="preserve"><value>تشغيل النشر على ويب هوك ديسكورد أو إيقافه.</value></data>
+  <data name="Notify.Setting.GiftReconcile" xml:space="preserve"><value>فحص تنبيهات الأكواد الفائتة</value></data>
+  <data name="Notify.Setting.GiftReconcile.Help" xml:space="preserve"><value>كل دقيقة، الأكواد الفعالة المنشورة خلال هذه المدة وليس لها تنبيه يُنشأ لها تنبيه (قد يضيع بعد إعادة التشغيل). 0 = متوقف.</value></data>
+  <data name="Notify.Setting.GiftSuppress" xml:space="preserve"><value>لا تنبيه بكود جديد عند المطالبة التلقائية</value></data>
+  <data name="Notify.Setting.GiftSuppress.Help" xml:space="preserve"><value>اللاعبون الذين تُطالب أكوادهم تلقائيًا يتلقون الإيصال بدل تنبيه الكود الجديد.</value></data>
+  <data name="Notify.Setting.BatchMaxItems" xml:space="preserve"><value>عناصر في التنبيه المدمج</value></data>
+  <data name="Notify.Setting.BatchMaxItems.Help" xml:space="preserve"><value>عدد العناصر التي يسردها التنبيه المدمج قبل عبارة «و N أخرى».</value></data>
+  <data name="Notify.Setting.QuietStart" xml:space="preserve"><value>بداية ساعات الهدوء (مقترحة)</value></data>
+  <data name="Notify.Setting.QuietStart.Help" xml:space="preserve"><value>تظهر عندما يفعّل المستخدم ساعات الهدوء.</value></data>
+  <data name="Notify.Setting.QuietEnd" xml:space="preserve"><value>نهاية ساعات الهدوء (مقترحة)</value></data>
+  <data name="Notify.Setting.QuietEnd.Help" xml:space="preserve"><value>تظهر عندما يفعّل المستخدم ساعات الهدوء.</value></data>
+  <data name="Notify.Field.enabled" xml:space="preserve"><value>مفعّل</value></data>
+  <data name="Notify.Field.enabled.Help" xml:space="preserve"><value>النوع يُرسل أصلًا. عند الإيقاف لا يُكتب شيء من هذا النوع ولا يُرسل.</value></data>
+  <data name="Notify.Field.default_inapp" xml:space="preserve"><value>داخل التطبيق</value></data>
+  <data name="Notify.Field.default_inapp.Help" xml:space="preserve"><value>مفعّل افتراضيًا في الصندوق لمن لم يختر.</value></data>
+  <data name="Notify.Field.default_push" xml:space="preserve"><value>الدفع</value></data>
+  <data name="Notify.Field.default_push.Help" xml:space="preserve"><value>مفعّل افتراضيًا كإشعار دفع لمن لم يختر.</value></data>
+  <data name="Notify.Field.allows_targets" xml:space="preserve"><value>قنوات التحالف</value></data>
+  <data name="Notify.Field.allows_targets.Help" xml:space="preserve"><value>يمكن لقنوات التحالف والموقع (ديسكورد) استقبال هذا النوع.</value></data>
+  <data name="Notify.Field.batch_seconds" xml:space="preserve"><value>نافذة الدمج</value></data>
+  <data name="Notify.Field.batch_seconds.Help" xml:space="preserve"><value>ثوانٍ تُنتظر ليصير عدة تنبيهات من هذا النوع تنبيهًا واحدًا (0 = أرسل فورًا).</value></data>
+  <data name="Notify.Field.dedupe_minutes" xml:space="preserve"><value>نافذة التكرار</value></data>
+  <data name="Notify.Field.dedupe_minutes.Help" xml:space="preserve"><value>دقائق لا يُرسل فيها التنبيه نفسه مرة أخرى (0 = لا يتكرر لنفس المفتاح أبدًا).</value></data>
+  <data name="Notify.Field.ttl_hours" xml:space="preserve"><value>مدة الصلاحية</value></data>
+  <data name="Notify.Field.ttl_hours.Help" xml:space="preserve"><value>ساعات يبقى فيها التنبيه صالحًا للإرسال عندما لا يحدد مصدره وقت نهاية.</value></data>
+  <data name="Notify.Field.ignores_quiet" xml:space="preserve"><value>يتجاوز ساعات الهدوء</value></data>
+  <data name="Notify.Field.ignores_quiet.Help" xml:space="preserve"><value>يُرسل الدفع حتى داخل ساعات هدوء المستخدم.</value></data>
+  <data name="Notify.Field.priority" xml:space="preserve"><value>الأولوية</value></data>
+  <data name="Notify.Field.priority.Help" xml:space="preserve"><value>من 0 إلى 9. الأعلى يُرسل أولًا.</value></data>
+  <data name="Notify.Group.giftcodes" xml:space="preserve"><value>أكواد الهدايا</value></data>
+  <data name="Notify.Group.events" xml:space="preserve"><value>الفعاليات والجدول</value></data>
+  <data name="Notify.Group.signups" xml:space="preserve"><value>التسجيل والتشكيلات</value></data>
+  <data name="Notify.Group.kvk" xml:space="preserve"><value>حرب المملكات</value></data>
+  <data name="Notify.Group.bear" xml:space="preserve"><value>صيد الدب</value></data>
+  <data name="Notify.Group.targets" xml:space="preserve"><value>أهدافي</value></data>
+  <data name="Notify.Group.account" xml:space="preserve"><value>الحساب</value></data>
+  <data name="Notify.Group.site" xml:space="preserve"><value>الموقع</value></data>
+  <data name="Notify.Channel.inapp" xml:space="preserve"><value>صندوق التطبيق</value></data>
+  <data name="Notify.Channel.push" xml:space="preserve"><value>إشعارات الدفع</value></data>
+  <data name="Notify.Channel.discord_webhook" xml:space="preserve"><value>ويب هوك ديسكورد</value></data>
+  <data name="Notify.HideDetails.Body" xml:space="preserve"><value>لديك تنبيه جديد</value></data>
+  <data name="Notify.Batch.More" xml:space="preserve"><value>و{n} أخرى</value></data>
+  <data name="Notify.Type.gift.code.new.Title" xml:space="preserve"><value>رمز هدية جديد</value></data>
+  <data name="Notify.Type.gift.code.new.Body" xml:space="preserve"><value>{code} · ينتهي {when}</value></data>
+  <data name="Notify.Type.gift.code.new.Grouped" xml:space="preserve"><value>{count} رموز هدايا جديدة: {items}{more}</value></data>
+  <data name="Notify.Type.gift.code.expiring.Title" xml:space="preserve"><value>رمز هدية يوشك على الانتهاء</value></data>
+  <data name="Notify.Type.gift.code.expiring.Body" xml:space="preserve"><value>الرمز {code} ينتهي بعد {n} ساعة.</value></data>
+  <data name="Notify.Type.gift.autoclaimed.Title" xml:space="preserve"><value>تمت المطالبة برمز الهدية</value></data>
+  <data name="Notify.Type.gift.autoclaimed.Body" xml:space="preserve"><value>طالبنا بالرمز {code} نيابةً عنك.</value></data>
+  <data name="Notify.Type.gift.autoclaimed.Grouped" xml:space="preserve"><value>تمت المطالبة تلقائيًا بـ {count} رموز نيابةً عنك: {items}{more}</value></data>
+  <data name="Notify.Type.event.new.Title" xml:space="preserve"><value>فعالية جديدة</value></data>
+  <data name="Notify.Type.event.new.Body" xml:space="preserve"><value>فعالية جديدة: {name}، {when}. سجّل الآن.</value></data>
+  <data name="Notify.Type.schedule.starting.Title" xml:space="preserve"><value>تبدأ قريبًا</value></data>
+  <data name="Notify.Type.schedule.starting.Body" xml:space="preserve"><value>{name} تبدأ بعد {n} دقيقة.</value></data>
+  <data name="Notify.Type.schedule.rescheduled.Title" xml:space="preserve"><value>تم تغيير موعد الفعالية</value></data>
+  <data name="Notify.Type.schedule.rescheduled.Body" xml:space="preserve"><value>تم نقل {name} إلى {when}.</value></data>
+  <data name="Notify.Type.lineup.published.Title" xml:space="preserve"><value>نُشرت التشكيلة</value></data>
+  <data name="Notify.Type.lineup.published.Body" xml:space="preserve"><value>نُشرت تشكيلة {name}.</value></data>
+  <data name="Notify.Type.signup.promoted.Title" xml:space="preserve"><value>أُتيح مكان</value></data>
+  <data name="Notify.Type.signup.promoted.Body" xml:space="preserve"><value>أُتيح مكان. أنت ضمن {name}.</value></data>
+  <data name="Notify.Type.signup.waitlisted.Title" xml:space="preserve"><value>في قائمة الانتظار</value></data>
+  <data name="Notify.Type.signup.waitlisted.Body" xml:space="preserve"><value>ترتيبك #{position} في قائمة انتظار {name}.</value></data>
+  <data name="Notify.Type.kvk.day.ended.Title" xml:space="preserve"><value>انتهى يوم حرب المملكات</value></data>
+  <data name="Notify.Type.kvk.day.ended.Body" xml:space="preserve"><value>انتهى اليوم {day} من حرب المملكات.</value></data>
+  <data name="Notify.Type.kvk.ranks.final.Title" xml:space="preserve"><value>الترتيب النهائي</value></data>
+  <data name="Notify.Type.kvk.ranks.final.Body" xml:space="preserve"><value>صدر الترتيب النهائي لليوم {day}.</value></data>
+  <data name="Notify.Type.bear.results.Title" xml:space="preserve"><value>نتائج صيد الدب</value></data>
+  <data name="Notify.Type.bear.results.Body" xml:space="preserve"><value>صدرت النتائج.</value></data>
+  <data name="Notify.Type.target.alert.Title" xml:space="preserve"><value>تحديث على هدف</value></data>
+  <data name="Notify.Type.target.alert.Body" xml:space="preserve"><value>{text}</value></data>
+  <data name="Notify.Type.target.alert.Grouped" xml:space="preserve"><value>تغيّر {count} من أهدافك</value></data>
+  <data name="Notify.Type.claim.decided.Title" xml:space="preserve"><value>مطالبتك لها رد</value></data>
+  <data name="Notify.Type.claim.decided.Body" xml:space="preserve"><value>مطالبتك لها رد.</value></data>
+  <data name="Notify.Type.account.verified.Title" xml:space="preserve"><value>تم توثيق اللاعب</value></data>
+  <data name="Notify.Type.account.verified.Body" xml:space="preserve"><value>تم توثيق لاعبك.</value></data>
+  <data name="Notify.Type.account.welcome.Title" xml:space="preserve"><value>التنبيهات جاهزة</value></data>
+  <data name="Notify.Type.account.welcome.Body" xml:space="preserve"><value>يمكنك الآن تلقي التنبيهات. فعّلها.</value></data>
+  <data name="Notify.Type.site.changelog.Title" xml:space="preserve"><value>الجديد</value></data>
+  <data name="Notify.Type.site.changelog.Body" xml:space="preserve"><value>الجديد: {title}.</value></data>
+  <data name="Notify.Type.admin.removal.Title" xml:space="preserve"><value>طلب إزالة</value></data>
+  <data name="Notify.Type.admin.removal.Body" xml:space="preserve"><value>طلب لاعب إزالة بياناته. افتح قائمة الانتظار.</value></data>
+  <data name="Notify.Type.admin.removal.Grouped" xml:space="preserve"><value>طلب {count} لاعبين إزالة بياناتهم. افتح قائمة الانتظار.</value></data>
+  <data name="Notify.Type.gift.code.new.Body.NoTime" xml:space="preserve"><value>{code} · بلا تاريخ انتهاء معلن</value></data>
+  <data name="Admin.Tab.Notifications" xml:space="preserve"><value>القنوات</value></data>
+  <data name="Admin.Tab.NotifyTypes" xml:space="preserve"><value>أنواع التنبيهات</value></data>
+  <data name="Page.admin-notifications.Words" xml:space="preserve"><value>إشعارات, تنبيهات, قنوات, دفع, ديسكورد, صندوق</value></data>
+  <data name="Page.admin-notifytypes.Words" xml:space="preserve"><value>أنواع التنبيهات, الإعدادات الافتراضية, دمج, ساعات الهدوء</value></data>
+  <data name="Admin.Notify.Channels.Title" xml:space="preserve"><value>قنوات الإشعارات</value></data>
+  <data name="Admin.Notify.Channels.Heading" xml:space="preserve"><value>قنوات الإشعارات</value></data>
+  <data name="Admin.Notify.Channels.Help" xml:space="preserve"><value>لكل قناة مفتاحها. لا يوقف النظام أي قناة من تلقاء نفسه: تظهر الأخطاء هنا وفي السجل.</value></data>
+  <data name="Admin.Notify.MasterOff" xml:space="preserve"><value>التنبيهات متوقفة لكل الموقع. تُسجَّل التنبيهات الجديدة لكن لا يُرسل شيء حتى تشغّلها.</value></data>
+  <data name="Admin.Notify.Status.off" xml:space="preserve"><value>متوقفة</value></data>
+  <data name="Admin.Notify.Status.ready" xml:space="preserve"><value>جاهزة</value></data>
+  <data name="Admin.Notify.Status.setup" xml:space="preserve"><value>تحتاج إعدادًا</value></data>
+  <data name="Admin.Notify.Counts24h" xml:space="preserve"><value>آخر 24 ساعة</value></data>
+  <data name="Admin.Notify.Sent" xml:space="preserve"><value>مرسل</value></data>
+  <data name="Admin.Notify.Failed" xml:space="preserve"><value>فاشل</value></data>
+  <data name="Admin.Notify.Skipped" xml:space="preserve"><value>متخطى</value></data>
+  <data name="Admin.Notify.Queued" xml:space="preserve"><value>بالانتظار</value></data>
+  <data name="Admin.Notify.LastError" xml:space="preserve"><value>آخر خطأ</value></data>
+  <data name="Admin.Notify.ChannelOn" xml:space="preserve"><value>هذه القناة مفعّلة</value></data>
+  <data name="Admin.Notify.Settings" xml:space="preserve"><value>إعدادات المُرسِل</value></data>
+  <data name="Admin.Notify.Types.Title" xml:space="preserve"><value>أنواع التنبيهات</value></data>
+  <data name="Admin.Notify.Types.Heading" xml:space="preserve"><value>أنواع التنبيهات</value></data>
+  <data name="Admin.Notify.Types.Help" xml:space="preserve"><value>ما يفعله كل نوع تنبيه افتراضيًا: هل هو مفعّل، وأي القنوات يستخدم، ومدة الانتظار للدمج والتكرار والصلاحية. يمكن للمستخدمين تغيير اختياراتهم حيث يسمح النوع.</value></data>
+  <data name="Admin.Notify.Types.Type" xml:space="preserve"><value>النوع</value></data>
+  <data name="Admin.Notify.Types.Reset" xml:space="preserve"><value>إعادة إلى الافتراضي</value></data>
+  <data name="Admin.Notify.Alerts" xml:space="preserve"><value>قواعد التنبيهات</value></data>
+  <data name="Admin.Notify.Done.reset" xml:space="preserve"><value>أُعيدت إلى الافتراضيات.</value></data>
+  <data name="Notify.Setting.JobCodeExpiring" xml:space="preserve"><value>مهمة قرب انتهاء الأكواد</value></data>
+  <data name="Notify.Setting.JobCodeExpiring.Help" xml:space="preserve"><value>تُصدر تذكيرًا واحدًا لكل كود هدية فعّال يقترب من نهايته.</value></data>
+  <data name="Notify.Setting.CodeExpiringTick" xml:space="preserve"><value>فحص قرب انتهاء الأكواد كل</value></data>
+  <data name="Notify.Setting.CodeExpiringTick.Help" xml:space="preserve"><value>كم مرة تُفحص الأكواد الفعّالة بحثًا عن نهاية قريبة.</value></data>
+  <data name="Notify.Setting.LogPageSize" xml:space="preserve"><value>عدد صفوف سجل الإرسال في الصفحة</value></data>
+  <data name="Notify.Setting.LogPageSize.Help" xml:space="preserve"><value>كم عملية إرسال تعرضها صفحة واحدة من سجل الإرسال.</value></data>
+  <data name="Notify.Setting.LogExportMax" xml:space="preserve"><value>حجم تصدير سجل الإرسال</value></data>
+  <data name="Notify.Setting.LogExportMax.Help" xml:space="preserve"><value>أكبر عدد صفوف يحتويه ملف CSV واحد من سجل الإرسال.</value></data>
+  <data name="Notify.Setting.EventNewRule" xml:space="preserve"><value>تنبيه فعالية جديدة للفعاليات المتكررة</value></data>
+  <data name="Notify.Setting.EventNewRule.Help" xml:space="preserve"><value>متوقف: تحصل على تنبيه الفعالية الجديدة الفعاليات التي تنشئها يدويًا فقط. القاعدة المتكررة تنشئ الفعاليات مسبقًا وكانت ستنبّه في كل مرة.</value></data>
+  <data name="Notify.Setting.CodeExpiringLead" xml:space="preserve"><value>التذكير قبل انتهاء الكود</value></data>
+  <data name="Notify.Setting.CodeExpiringLead.Help" xml:space="preserve"><value>عدد الساعات قبل انتهاء الكود للتذكير، مفصولة بفواصل (مثل 24, 6). كل مدة تعطي تذكيرًا واحدًا لكل كود.</value></data>
+  <data name="Notify.Type.lineup.published.Body.placed" xml:space="preserve"><value>نُشرت التشكيلة لـ {name}. أنت في الفريق {team}، الصف {row}.</value></data>
+  <data name="Notify.Type.lineup.published.Body.captain" xml:space="preserve"><value>نُشرت التشكيلة لـ {name}. أنت قائد الفريق {team}.</value></data>
+  <data name="Notify.Type.lineup.published.Body.bench" xml:space="preserve"><value>نُشرت التشكيلة لـ {name}. لست فيها هذه المرة.</value></data>
+  <data name="Notify.Type.bear.results.Body.rank" xml:space="preserve"><value>النتائج جاهزة. ترتيبك: {rank}</value></data>
+  <data name="Notify.Type.claim.decided.Body.approved" xml:space="preserve"><value>تمت الموافقة على مطالبتك.</value></data>
+  <data name="Notify.Type.claim.decided.Body.rejected" xml:space="preserve"><value>لم تتم الموافقة على مطالبتك: {inbox_note}.</value></data>
+  <data name="Notify.Type.claim.decided.Body.rejected_nonote" xml:space="preserve"><value>لم تتم الموافقة على مطالبتك.</value></data>
+  <data name="Admin.Tab.NotifyTemplates" xml:space="preserve"><value>القوالب</value></data>
+  <data name="Admin.Tab.NotifyLog" xml:space="preserve"><value>سجل الإرسال</value></data>
+  <data name="Page.admin-notifytemplates.Words" xml:space="preserve"><value>قوالب, نص, صياغة, عنوان, محتوى, معاينة, لغة</value></data>
+  <data name="Page.admin-notifylog.Words" xml:space="preserve"><value>سجل الإرسال, عمليات الإرسال, فشل, أُرسل, تخطي, تصدير, csv</value></data>
+  <data name="Admin.Notify.Templates.Title" xml:space="preserve"><value>قوالب التنبيهات</value></data>
+  <data name="Admin.Notify.Templates.Heading" xml:space="preserve"><value>قوالب التنبيهات</value></data>
+  <data name="Admin.Notify.Templates.Help" xml:space="preserve"><value>اكتب عنوانك ونصك الخاص لأي نوع تنبيه ولغة. اترك الخانة فارغة للإبقاء على النص المضمّن. استخدم عناصر نائبة مثل {name}؛ وما لا قيمة له يُحذف. العينة تحت كل خانة هي ما سيقرؤه الناس.</value></data>
+  <data name="Admin.Notify.Templates.Done.saved" xml:space="preserve"><value>تم الحفظ.</value></data>
+  <data name="Admin.Notify.Templates.Done.reset" xml:space="preserve"><value>عاد النص المضمّن.</value></data>
+  <data name="Admin.Notify.Templates.Error.title" xml:space="preserve"><value>عنوان أطول من 120 حرفًا. لم يُحفظ شيء.</value></data>
+  <data name="Admin.Notify.Templates.Error.body" xml:space="preserve"><value>نص أطول من 300 حرف. لم يُحفظ شيء.</value></data>
+  <data name="Admin.Notify.Templates.Gap" xml:space="preserve"><value>لغة فيها نصك ولغة أخرى ما زالت تستخدم النص المضمّن. من يقرأ تلك اللغة سيرى صياغة مختلفة.</value></data>
+  <data name="Admin.Notify.Templates.TitleField" xml:space="preserve"><value>العنوان</value></data>
+  <data name="Admin.Notify.Templates.BodyField" xml:space="preserve"><value>النص</value></data>
+  <data name="Admin.Notify.Templates.Preview" xml:space="preserve"><value>عينة</value></data>
+  <data name="Admin.Notify.Templates.Unknown" xml:space="preserve"><value>لا قيمة لهذه العناصر فتُحذف</value></data>
+  <data name="Admin.Notify.Templates.PreviewButton" xml:space="preserve"><value>معاينة</value></data>
+  <data name="Admin.Notify.Templates.ResetButton" xml:space="preserve"><value>استخدام النص المضمّن</value></data>
+  <data name="Admin.Notify.Log.Title" xml:space="preserve"><value>سجل الإرسال</value></data>
+  <data name="Admin.Notify.Log.Heading" xml:space="preserve"><value>سجل الإرسال</value></data>
+  <data name="Admin.Notify.Log.Help" xml:space="preserve"><value>كل عمليات إرسال التنبيهات في آخر {0} يومًا: ما أُرسل ولمن وكيف انتهى. لا يحتوي نص الرسائل.</value></data>
+  <data name="Admin.Notify.Log.Type" xml:space="preserve"><value>النوع</value></data>
+  <data name="Admin.Notify.Log.Channel" xml:space="preserve"><value>القناة</value></data>
+  <data name="Admin.Notify.Log.Status" xml:space="preserve"><value>الحالة</value></data>
+  <data name="Admin.Notify.Log.User" xml:space="preserve"><value>معرّف المستخدم</value></data>
+  <data name="Admin.Notify.Log.Any" xml:space="preserve"><value>الكل</value></data>
+  <data name="Admin.Notify.Log.Export" xml:space="preserve"><value>تصدير CSV</value></data>
+  <data name="Admin.Notify.Log.Empty" xml:space="preserve"><value>لا توجد عمليات إرسال مطابقة.</value></data>
+  <data name="Admin.Notify.Log.Recipient" xml:space="preserve"><value>المستلم</value></data>
+  <data name="Admin.Notify.Log.Reason" xml:space="preserve"><value>السبب</value></data>
+  <data name="Admin.Notify.Log.Attempts" xml:space="preserve"><value>المحاولات</value></data>
+  <data name="Admin.Notify.Log.Status.queued" xml:space="preserve"><value>بالانتظار</value></data>
+  <data name="Admin.Notify.Log.Status.deferred" xml:space="preserve"><value>مؤجَّل</value></data>
+  <data name="Admin.Notify.Log.Status.sent" xml:space="preserve"><value>أُرسل</value></data>
+  <data name="Admin.Notify.Log.Status.failed" xml:space="preserve"><value>فشل</value></data>
+  <data name="Admin.Notify.Log.Status.skipped" xml:space="preserve"><value>تم تخطيه</value></data>
+  <data name="Admin.Settings.NavLegacyTitle" xml:space="preserve"><value>التنقل والروابط القديمة</value></data>
+  <data name="Settings.Nav.LegacyRedirectMode.Label" xml:space="preserve"><value>إعادة توجيه الروابط القديمة</value></data>
+  <data name="Settings.Nav.LegacyRedirectMode.Help" xml:space="preserve"><value>تلقائي: الصفحات التي انتقلت نهائيًا تردّ بالرمز 301 (تتذكره المتصفحات ومحركات البحث). مؤقت: يردّ كل منها بالرمز 302 بدلًا من ذلك، وهو خيار آمن للأسبوع الأول بعد النقل.</value></data>
+  <data name="Settings.Nav.PlansPageEnabled.Label" xml:space="preserve"><value>صفحة الباقات</value></data>
+  <data name="Settings.Nav.PlansPageEnabled.Help" xml:space="preserve"><value>إيقاف: العنوان القديم /plans ينقل إلى صفحة الحساب ولا ترتبط به صفحة الحساب. تشغيل: تُفتح صفحة الباقات كما كانت.</value></data>
+  <data name="Intel.Title" xml:space="preserve"><value>استكشاف</value></data>
+  <data name="Intel.Lede" xml:space="preserve"><value>ابحث عن أي لاعب أو تحالف أو مملكة.</value></data>
+  <data name="Search.Placeholder" xml:space="preserve"><value>الاسم أو الوسم أو معرّف الحاكم أو رقم المملكة</value></data>
+  <data name="Search.Type.Label" xml:space="preserve"><value>ما الذي تبحث عنه</value></data>
+  <data name="Search.Type.All" xml:space="preserve"><value>الكل</value></data>
+  <data name="Search.Type.Players" xml:space="preserve"><value>اللاعبون</value></data>
+  <data name="Search.Type.Alliances" xml:space="preserve"><value>التحالفات</value></data>
+  <data name="Search.Type.Kingdoms" xml:space="preserve"><value>الممالك</value></data>
+  <data name="Search.Filters" xml:space="preserve"><value>عوامل التصفية</value></data>
+  <data name="Search.Filters.Clear" xml:space="preserve"><value>مسح عوامل التصفية</value></data>
+  <data name="Search.Filters.Remove" xml:space="preserve"><value>إزالة عامل التصفية</value></data>
+  <data name="Search.Filter.Kingdom" xml:space="preserve"><value>المملكة</value></data>
+  <data name="Search.Filter.Alliance" xml:space="preserve"><value>وسم التحالف</value></data>
+  <data name="Search.Filter.PowerFrom" xml:space="preserve"><value>القوة من</value></data>
+  <data name="Search.Filter.PowerTo" xml:space="preserve"><value>القوة إلى</value></data>
+  <data name="Search.Filter.TcFrom" xml:space="preserve"><value>مستوى المركز من</value></data>
+  <data name="Search.Filter.TcTo" xml:space="preserve"><value>مستوى المركز إلى</value></data>
+  <data name="Search.Filter.NotForType" xml:space="preserve"><value>لا يُستخدم مع {0}</value></data>
+  <data name="Search.Filter.NeedScope" xml:space="preserve"><value>أضف مملكة أو وسم تحالف للبحث بعوامل التصفية وحدها.</value></data>
+  <data name="Search.Recents" xml:space="preserve"><value>عمليات البحث الأخيرة</value></data>
+  <data name="Search.Recents.Clear" xml:space="preserve"><value>مسح الكل</value></data>
+  <data name="Search.Recents.Remove" xml:space="preserve"><value>إزالة {0} من عمليات البحث الأخيرة</value></data>
+  <data name="Search.Live.Row" xml:space="preserve"><value>غير موجود في سجلاتنا بعد. ابحث عن المعرّف {0} مباشرة</value></data>
+  <data name="Search.Live.Badge" xml:space="preserve"><value>مباشر</value></data>
+  <data name="Search.Live.Removed" xml:space="preserve"><value>طلب هذا اللاعب إزالته.</value></data>
+  <data name="Search.OpenAlliance" xml:space="preserve"><value>افتح [{0}] في المملكة {1}</value></data>
+  <data name="Search.Empty" xml:space="preserve"><value>لا نتيجة لـ "{0}". تحقق من الإملاء أو ابحث بمعرّف الحاكم أو أزل عوامل التصفية.</value></data>
+  <data name="Search.NoTc" xml:space="preserve"><value>{0} لاعبين ليس لهم مستوى مركز مخزّن، وهم مخفيون ما دامت تصفية المركز مفعّلة.</value></data>
+  <data name="Search.SignInFor" xml:space="preserve"><value>سجّل الدخول للبحث في {0}</value></data>
+  <data name="Search.Error" xml:space="preserve"><value>البحث يواجه مشكلة. حاول مرة أخرى بعد قليل.</value></data>
+  <data name="Search.Retry" xml:space="preserve"><value>أعد المحاولة</value></data>
+  <data name="Search.SeeAll" xml:space="preserve"><value>عرض كل النتائج وعوامل التصفية</value></data>
+  <data name="Search.AsOf" xml:space="preserve"><value>حتى {0}</value></data>
+  <data name="Search.Meta.Kd" xml:space="preserve"><value>م{0}</value></data>
+  <data name="Search.Meta.Tc" xml:space="preserve"><value>مركز {0}</value></data>
+  <data name="Search.Meta.Members" xml:space="preserve"><value>{0} عضوًا</value></data>
+  <data name="Search.Kingdom.Rank" xml:space="preserve"><value>المركز {0} بالقوة</value></data>
+  <data name="Search.Kingdom.Players" xml:space="preserve"><value>{0} لاعبًا</value></data>
+  <data name="Search.Kingdom.Vs" xml:space="preserve"><value>ضد م{0} (حرب الممالك)</value></data>
+  <data name="Search.Chip.MyAlliance" xml:space="preserve"><value>تحالفي</value></data>
+  <data name="Search.Chip.MyKingdom" xml:space="preserve"><value>مملكتي</value></data>
+  <data name="Search.Quick" xml:space="preserve"><value>مرشحات سريعة</value></data>
+  <data name="Search.Hint.Idle" xml:space="preserve"><value>اكتب {0} أحرف على الأقل، أو معرّف حاكم.</value></data>
+  <data name="Search.CatchingUp" xml:space="preserve"><value>البحث يُحدَّث الآن: قد تكون النتائج أقل من المعتاد لبضع دقائق.</value></data>
+  <data name="Feature.intel.search.Name" xml:space="preserve"><value>صفحة البحث (استكشاف)</value></data>
+  <data name="Feature.intel.search.Description" xml:space="preserve"><value>فتح صفحة البحث واقتراحاتها. تبقى نتائج اللاعبين والتحالفات تتبع بحث اللاعبين وبحث التحالفات.</value></data>
+  <data name="Feature.search.live-lookup.Name" xml:space="preserve"><value>البحث المباشر بالمعرّف</value></data>
+  <data name="Feature.search.live-lookup.Description" xml:space="preserve"><value>الصف الذي يعرض البحث عن معرّف حاكم غير مخزّن بعد. يفتح صفحة اللاعب التي تسأل اللعبة عنه.</value></data>
+  <data name="Admin.Settings.SearchTitle" xml:space="preserve"><value>البحث</value></data>
+  <data name="Settings.Search.AllGroupSize.Label" xml:space="preserve"><value>عدد الصفوف لكل مجموعة في «الكل»</value></data>
+  <data name="Settings.Search.AllGroupSize.Help" xml:space="preserve"><value>كم لاعبًا وتحالفًا ومملكة يعرض عرض «الكل» قبل «عرض كل النتائج».</value></data>
+  <data name="Settings.Search.DebounceMs.Label" xml:space="preserve"><value>تأخير الكتابة</value></data>
+  <data name="Settings.Search.DebounceMs.Help" xml:space="preserve"><value>مدة انتظار مربع البحث بعد آخر مفتاح قبل طلب الاقتراحات.</value></data>
+  <data name="Settings.Search.RecentsMax.Label" xml:space="preserve"><value>عدد عمليات البحث الأخيرة المحفوظة</value></data>
+  <data name="Settings.Search.RecentsMax.Help" xml:space="preserve"><value>لكل زائر مسجّل، وفي متصفح الزائر غير المسجّل. القيمة 0 تعطّل عمليات البحث الأخيرة.</value></data>
+  <data name="Settings.Search.RecentsRetentionDays.Label" xml:space="preserve"><value>مدة حفظ عمليات البحث الأخيرة</value></data>
+  <data name="Settings.Search.RecentsRetentionDays.Help" xml:space="preserve"><value>تُحذف عمليات البحث الأقدم. القيمة 0 تبقيها.</value></data>
+  <data name="Settings.Search.FiltersEnabled.Label" xml:space="preserve"><value>عوامل التصفية</value></data>
+  <data name="Settings.Search.FiltersEnabled.Help" xml:space="preserve"><value>إظهار عوامل التصفية (المملكة ووسم التحالف والقوة ومستوى المركز) في صفحة البحث.</value></data>
+  <data name="Settings.Search.FilterTcCeiling.Label" xml:space="preserve"><value>أعلى مستوى مركز في التصفية</value></data>
+  <data name="Settings.Search.FilterTcCeiling.Help" xml:space="preserve"><value>يُعامل أي مستوى مركز أعلى من هذه القيمة كأنه هذه القيمة.</value></data>
+  <data name="Settings.Search.FilterOnlyNeedsScope.Label" xml:space="preserve"><value>التصفية وحدها تتطلب مملكة أو وسمًا</value></data>
+  <data name="Settings.Search.FilterOnlyNeedsScope.Help" xml:space="preserve"><value>مفعّل: البحث بعوامل التصفية دون نص يجب أن يحدد مملكة أو وسم تحالف ليبقى البحث سريعًا.</value></data>
+  <data name="Settings.Search.LiveLookupEnabled.Label" xml:space="preserve"><value>صف البحث المباشر بالمعرّف</value></data>
+  <data name="Settings.Search.LiveLookupEnabled.Help" xml:space="preserve"><value>عرض البحث عن معرّف حاكم غير مخزّن بعد. قد تستهلك كل نقرة استدعاءً واحدًا من واجهة اللعبة، فعطّله إذا كانت الحصة ضيقة.</value></data>
+  <data name="Settings.Search.KingdomPreviewMaxAgeDays.Label" xml:space="preserve"><value>حد عمر معاينة المملكة</value></data>
+  <data name="Settings.Search.KingdomPreviewMaxAgeDays.Help" xml:space="preserve"><value>تعرض لقطة المملكة الأقدم من هذه المدة عبارة «حتى» وتاريخها.</value></data>
+  <data name="Settings.Search.SkeletonDelayMs.Label" xml:space="preserve"><value>تأخير صفوف التحميل</value></data>
+  <data name="Settings.Search.SkeletonDelayMs.Help" xml:space="preserve"><value>كم يستغرق طلب البحث قبل ظهور صفوف مؤقتة.</value></data>
+  <data name="Nav.WhatsNew" xml:space="preserve"><value>ما الجديد</value></data>
+  <data name="Nav.NewDot" xml:space="preserve"><value>جديد</value></data>
+  <data name="Page.whats-new.Words" xml:space="preserve"><value>ما الجديد, جديد, سجل التغييرات, أخبار, تحديثات</value></data>
+  <data name="Page.admin-changelog.Words" xml:space="preserve"><value>سجل التغييرات, ما الجديد, أخبار, تحديثات</value></data>
+  <data name="Admin.Tab.Changelog" xml:space="preserve"><value>سجل التغييرات</value></data>
+  <data name="Feature.changelog.view.Name" xml:space="preserve"><value>صفحة ما الجديد</value></data>
+  <data name="Feature.changelog.view.Description" xml:space="preserve"><value>صفحة سجل التغييرات التي تعرض ما تغير في الموقع، ورابطها في قائمتي وتذييل الصفحة.</value></data>
+  <data name="Settings.Changelog.Enabled" xml:space="preserve"><value>صفحة ما الجديد والنقاط</value></data>
+  <data name="Settings.Changelog.EnabledHelp" xml:space="preserve"><value>يشغّل الصفحة وروابطها ونقاط العناصر الجديدة أو يوقفها.</value></data>
+  <data name="Settings.Changelog.Kinds" xml:space="preserve"><value>أنواع المدخلات</value></data>
+  <data name="Settings.Changelog.KindsHelp" xml:space="preserve"><value>الأنواع التي يمكن أن يحملها المدخل، نوع في كل سطر (أحرف صغيرة وأرقام وشرطات). تسمية كل نوع هي النص Changelog.Kind.&lt;النوع&gt;، والنوع بلا تسمية يظهر بكلمته.</value></data>
+  <data name="Settings.Changelog.KindsInvalid" xml:space="preserve"><value>يجب أن يكون كل نوع من 1 إلى 16 حرفًا صغيرًا أو رقمًا أو شرطة، يبدأ بحرف، ولا يتكرر.</value></data>
+  <data name="Settings.Changelog.DotDays" xml:space="preserve"><value>مدة بقاء النقطة</value></data>
+  <data name="Settings.Changelog.DotDaysHelp" xml:space="preserve"><value>المدة بعد النشر التي يمكن أن يظهر فيها المدخل نقطة. القيمة 0 توقف النقاط.</value></data>
+  <data name="Settings.Changelog.PageSize" xml:space="preserve"><value>عدد المدخلات في الصفحة</value></data>
+  <data name="Settings.Changelog.PageSizeHelp" xml:space="preserve"><value>عدد المدخلات التي تعرضها صفحة ما الجديد دفعة واحدة.</value></data>
+  <data name="Settings.Changelog.CacheSeconds" xml:space="preserve"><value>تخزين النقاط المؤقت</value></data>
+  <data name="Settings.Changelog.CacheSecondsHelp" xml:space="preserve"><value>المدة التي تُحفظ فيها قائمة المدخلات الحديثة في الذاكرة للنقاط. القيمة 0 تقرؤها في كل صفحة.</value></data>
+  <data name="Changelog.Title" xml:space="preserve"><value>ما الجديد</value></data>
+  <data name="Changelog.Lede" xml:space="preserve"><value>ما تغيّر في الموقع، الأحدث أولًا.</value></data>
+  <data name="Changelog.Empty" xml:space="preserve"><value>لا شيء هنا بعد. عد إلينا قريبًا.</value></data>
+  <data name="Changelog.FilterLabel" xml:space="preserve"><value>التصفية حسب النوع</value></data>
+  <data name="Changelog.Filter.All" xml:space="preserve"><value>الكل</value></data>
+  <data name="Changelog.Kind.new" xml:space="preserve"><value>جديد</value></data>
+  <data name="Changelog.Kind.improved" xml:space="preserve"><value>تحسين</value></data>
+  <data name="Changelog.Kind.fixed" xml:space="preserve"><value>إصلاح</value></data>
+  <data name="Changelog.Kind.removed" xml:space="preserve"><value>إزالة</value></data>
+  <data name="Changelog.TryIt" xml:space="preserve"><value>جرّبه</value></data>
+  <data name="Changelog.Permalink" xml:space="preserve"><value>رابط هذا التحديث: {0}</value></data>
+  <data name="Admin.Changelog.Title" xml:space="preserve"><value>سجل التغييرات</value></data>
+  <data name="Admin.Changelog.Help" xml:space="preserve"><value>مدخلات ما الجديد: اكتبها بكل لغة، وانشرها الآن أو جدولها، واختر عنصر القائمة الذي يحمل نقطة.</value></data>
+  <data name="Admin.Changelog.Add" xml:space="preserve"><value>مدخل جديد</value></data>
+  <data name="Admin.Changelog.Edit" xml:space="preserve"><value>تعديل</value></data>
+  <data name="Admin.Changelog.Back" xml:space="preserve"><value>العودة إلى سجل التغييرات</value></data>
+  <data name="Admin.Changelog.Empty" xml:space="preserve"><value>لا توجد مدخلات هنا بعد.</value></data>
+  <data name="Admin.Changelog.FilterLabel" xml:space="preserve"><value>التصفية حسب الحالة</value></data>
+  <data name="Admin.Changelog.Status" xml:space="preserve"><value>الحالة</value></data>
+  <data name="Admin.Changelog.Status.All" xml:space="preserve"><value>الكل</value></data>
+  <data name="Admin.Changelog.Status.Draft" xml:space="preserve"><value>مسودة</value></data>
+  <data name="Admin.Changelog.Status.Scheduled" xml:space="preserve"><value>مجدول</value></data>
+  <data name="Admin.Changelog.Status.Published" xml:space="preserve"><value>منشور</value></data>
+  <data name="Admin.Changelog.Entry" xml:space="preserve"><value>المدخل</value></data>
+  <data name="Admin.Changelog.Kind" xml:space="preserve"><value>النوع</value></data>
+  <data name="Admin.Changelog.NavItem" xml:space="preserve"><value>عنصر القائمة الذي يحمل نقطة</value></data>
+  <data name="Admin.Changelog.NavItemHelp" xml:space="preserve"><value>عنصر القائمة الذي تظهر عليه نقطة حتى يفتحه الزائر. «بلا» يعني أن رابط ما الجديد وحده يحمل نقطة.</value></data>
+  <data name="Admin.Changelog.NavNone" xml:space="preserve"><value>بلا</value></data>
+  <data name="Admin.Changelog.Actions" xml:space="preserve"><value>إجراءات</value></data>
+  <data name="Admin.Changelog.Delete" xml:space="preserve"><value>حذف</value></data>
+  <data name="Admin.Changelog.DeleteQuestion" xml:space="preserve"><value>حذف هذا المدخل؟ لا يمكن التراجع عن ذلك.</value></data>
+  <data name="Admin.Changelog.PublishAt" xml:space="preserve"><value>وقت النشر (UTC)</value></data>
+  <data name="Admin.Changelog.PublishAtHelp" xml:space="preserve"><value>الوقت في المستقبل يُبقي المدخل المنشور مخفيًا حتى حلوله.</value></data>
+  <data name="Admin.Changelog.PublishNow" xml:space="preserve"><value>انشر الآن (تجاهل الوقت أعلاه)</value></data>
+  <data name="Admin.Changelog.Link" xml:space="preserve"><value>رابط «جرّبه»</value></data>
+  <data name="Admin.Changelog.LinkHelp" xml:space="preserve"><value>عنوان في هذا الموقع يبدأ بشرطة مائلة واحدة / (مثل /intel). اتركه فارغًا ليختفي الزر.</value></data>
+  <data name="Admin.Changelog.TitleIn" xml:space="preserve"><value>العنوان ({0})</value></data>
+  <data name="Admin.Changelog.BodyIn" xml:space="preserve"><value>النص ({0})</value></data>
+  <data name="Admin.Changelog.BodyHelp" xml:space="preserve"><value>السطر الفارغ يبدأ فقرة جديدة، والسطر الذي يبدأ بـ - نقطة في قائمة. لا يُقبل HTML.</value></data>
+  <data name="Admin.Changelog.Publish" xml:space="preserve"><value>نشر</value></data>
+  <data name="Admin.Changelog.SaveDraft" xml:space="preserve"><value>حفظ كمسودة</value></data>
+  <data name="Admin.Changelog.MissingLanguage" xml:space="preserve"><value>نص {0} فارغ؛ سيرى زوار {0} اللغة الأخرى بدلًا منه.</value></data>
+  <data name="Admin.Changelog.Settings" xml:space="preserve"><value>إعدادات سجل التغييرات</value></data>
+  <data name="Admin.Changelog.Done.saved" xml:space="preserve"><value>تم حفظ المسودة.</value></data>
+  <data name="Admin.Changelog.Done.published" xml:space="preserve"><value>تم حفظ المدخل ونشره.</value></data>
+  <data name="Admin.Changelog.Done.removed" xml:space="preserve"><value>تم حذف المدخل.</value></data>
+  <data name="Admin.Changelog.Error.missing" xml:space="preserve"><value>هذا المدخل لم يعد موجودًا.</value></data>
+  <data name="Admin.Changelog.Error.Kind" xml:space="preserve"><value>اختر نوعًا من الأنواع المسموحة.</value></data>
+  <data name="Admin.Changelog.Error.NavItem" xml:space="preserve"><value>اختر عنصر قائمة من القائمة، أو بلا.</value></data>
+  <data name="Admin.Changelog.Error.Link" xml:space="preserve"><value>يجب أن يكون الرابط عنوانًا في هذا الموقع يبدأ بشرطة مائلة واحدة / ولا يزيد عن 200 حرف ولا يحوي مسافات.</value></data>
+  <data name="Admin.Changelog.Error.Date" xml:space="preserve"><value>يجب أن يكون وقت النشر بالشكل 2026-12-31 14:30.</value></data>
+  <data name="Admin.Changelog.Error.Title" xml:space="preserve"><value>اكتب عنوانًا بلغة واحدة على الأقل.</value></data>
+  <data name="Admin.Changelog.Error.TitleLength" xml:space="preserve"><value>العنوان لا يزيد عن 120 حرفًا.</value></data>
+  <data name="Admin.Changelog.Error.BodyLength" xml:space="preserve"><value>النص لا يزيد عن 4000 حرف.</value></data>
+  <data name="GameArt.Tier.1" xml:space="preserve"><value>عادي</value></data>
+  <data name="GameArt.Tier.2" xml:space="preserve"><value>غير شائع</value></data>
+  <data name="GameArt.Tier.3" xml:space="preserve"><value>نادر</value></data>
+  <data name="GameArt.Tier.4" xml:space="preserve"><value>ملحمي</value></data>
+  <data name="GameArt.Tier.5" xml:space="preserve"><value>أسطوري</value></data>
+  <data name="GameArt.UnknownHero" xml:space="preserve"><value>بطل غير معروف</value></data>
+  <data name="GameArt.Unknown" xml:space="preserve"><value>غير معروف</value></data>
+  <data name="GameArt.Hero.amadeus" xml:space="preserve"><value>أماديوس</value></data>
+  <data name="GameArt.Hero.saul" xml:space="preserve"><value>شاول</value></data>
+  <data name="GameArt.Hero.helga" xml:space="preserve"><value>هيلغا</value></data>
+  <data name="GameArt.Hero.jabel" xml:space="preserve"><value>جابيل</value></data>
+  <data name="GameArt.Hero.chenko" xml:space="preserve"><value>تشينكو</value></data>
+  <data name="GameArt.Hero.amane" xml:space="preserve"><value>أمان</value></data>
+  <data name="GameArt.Hero.yeonwoo" xml:space="preserve"><value>يونوو</value></data>
+  <data name="GameArt.Hero.zoe" xml:space="preserve"><value>زوي</value></data>
+  <data name="GameArt.Hero.diana" xml:space="preserve"><value>ديانا</value></data>
+  <data name="GameArt.Hero.hilde" xml:space="preserve"><value>هيلدا</value></data>
+  <data name="GameArt.Hero.marlin" xml:space="preserve"><value>مارلين</value></data>
+  <data name="GameArt.Hero.petra" xml:space="preserve"><value>بيترا</value></data>
+  <data name="GameArt.Slot.cap" xml:space="preserve"><value>القبعة</value></data>
+  <data name="GameArt.Slot.watch" xml:space="preserve"><value>الساعة</value></data>
+  <data name="GameArt.Slot.coat" xml:space="preserve"><value>المعطف</value></data>
+  <data name="GameArt.Slot.pants" xml:space="preserve"><value>السروال</value></data>
+  <data name="GameArt.Column.HeroId" xml:space="preserve"><value>معرّف البطل</value></data>
+  <data name="GameArt.Column.NameKey" xml:space="preserve"><value>الاسم (مفتاح النص)</value></data>
+  <data name="GameArt.Column.PortraitUrl" xml:space="preserve"><value>رابط الصورة</value></data>
+  <data name="GameArt.Column.Quality" xml:space="preserve"><value>الجودة (1 إلى 5)</value></data>
+  <data name="GameArt.Column.Source" xml:space="preserve"><value>مصدر الصورة</value></data>
+  <data name="GameArt.Column.CheckedOn" xml:space="preserve"><value>تاريخ التحقق</value></data>
+  <data name="GameArt.Column.Slot" xml:space="preserve"><value>خانة العتاد</value></data>
+  <data name="GameArt.Column.IconUrl" xml:space="preserve"><value>رابط الأيقونة</value></data>
+  <data name="Settings.GameArt.Enabled" xml:space="preserve"><value>عرض صور اللعبة</value></data>
+  <data name="Settings.GameArt.Enabled.Help" xml:space="preserve"><value>عند الإيقاف يُرسم كل بطل وقطعة عتاد بحروفه الأولى ولا يُجلب شيء.</value></data>
+  <data name="Settings.GameArt.RemoteFetchEnabled" xml:space="preserve"><value>جلب صور اللعبة من الخارج</value></data>
+  <data name="Settings.GameArt.RemoteFetchEnabled.Help" xml:space="preserve"><value>عند التشغيل يُنسخ رابط البطل أو العتاد مرة واحدة إلى مخزن صور الموقع ثم يُعرض منه. عند الإيقاف تظهر الصور المخزّنة فقط.</value></data>
+  <data name="Admin.GameArt.Title" xml:space="preserve"><value>صور اللعبة</value></data>
+  <data name="Admin.GameArt.Help" xml:space="preserve"><value>صور الأبطال وأيقونات العتاد. تُضبط الروابط لكل صف في جدولي الأبطال وأيقونات العتاد؛ والصف بلا رابط يُرسم بحروفه الأولى.</value></data>
+  <data name="StyleGuide.K.GameArt" xml:space="preserve"><value>صور اللعبة</value></data>
+  <data name="StyleGuide.K.GameArt.Sample" xml:space="preserve"><value>بطل تجريبي</value></data>
+  <data name="StyleGuide.K.GameArt.Gear" xml:space="preserve"><value>عتاد تجريبي</value></data>
+  <data name="Admin.Jobs.Done.queue-snoozed" xml:space="preserve"><value>تم التأجيل. سيعود عندما ينتهي الوقت أو عندما يزداد عدد العناصر المنتظرة.</value></data>
+  <data name="Queue.Heading" xml:space="preserve"><value>بانتظارك</value></data>
+  <data name="Queue.Empty" xml:space="preserve"><value>لا شيء بانتظارك. آخر فحص عند {0} بتوقيت UTC.</value></data>
+  <data name="Queue.Oldest" xml:space="preserve"><value>الأقدم: {0}.</value></data>
+  <data name="Queue.Age.Minutes" xml:space="preserve"><value>{0} دقيقة</value></data>
+  <data name="Queue.Age.Hours" xml:space="preserve"><value>{0} ساعة</value></data>
+  <data name="Queue.Age.Days" xml:space="preserve"><value>{0} يوم</value></data>
+  <data name="Queue.Level.Bad" xml:space="preserve"><value>مشكلة</value></data>
+  <data name="Queue.Level.Warn" xml:space="preserve"><value>للمراجعة</value></data>
+  <data name="Queue.Level.Info" xml:space="preserve"><value>ملاحظة</value></data>
+  <data name="Queue.Action.Review" xml:space="preserve"><value>مراجعة</value></data>
+  <data name="Queue.Action.Open" xml:space="preserve"><value>فتح</value></data>
+  <data name="Queue.Action.Approve" xml:space="preserve"><value>اعتماد</value></data>
+  <data name="Queue.Snooze" xml:space="preserve"><value>تأجيل</value></data>
+  <data name="Queue.Snooze.Hours" xml:space="preserve"><value>{0} ساعة</value></data>
+  <data name="Queue.Snooze.Days" xml:space="preserve"><value>{0} يوم</value></data>
+  <data name="Queue.SnoozedFold" xml:space="preserve"><value>{0} مؤجَّل</value></data>
+  <data name="Queue.CheckFailed" xml:space="preserve"><value>تعذّر فحص: {0}.</value></data>
+  <data name="Queue.TryAgain" xml:space="preserve"><value>حاول مجددًا</value></data>
+  <data name="Queue.BadgeLabel" xml:space="preserve"><value>{0} عنصر بانتظارك</value></data>
+  <data name="Queue.Group.claims" xml:space="preserve"><value>طلبات الملكية</value></data>
+  <data name="Queue.Group.privacy" xml:space="preserve"><value>طلبات الخصوصية</value></data>
+  <data name="Queue.Group.codes" xml:space="preserve"><value>رموز الهدايا</value></data>
+  <data name="Queue.Group.sources" xml:space="preserve"><value>مصادر البيانات</value></data>
+  <data name="Queue.Group.redeem" xml:space="preserve"><value>عمليات الاسترداد</value></data>
+  <data name="Queue.Claims.Open" xml:space="preserve"><value>طلبات ملكية بانتظار المراجعة: {0}.</value></data>
+  <data name="Queue.Removals.Pending" xml:space="preserve"><value>طلبات خصوصية بانتظار القرار: {0}. مدة المراجعة الموعودة: {1} يومًا.</value></data>
+  <data name="Queue.Codes.Pending" xml:space="preserve"><value>رموز هدايا بانتظار الاعتماد: {0}.</value></data>
+  <data name="Queue.Sources.Gift.Failing" xml:space="preserve"><value>مصدر رموز الهدايا "{0}" يفشل منذ {1} ساعة.</value></data>
+  <data name="Queue.Sources.Gift.NeverRead" xml:space="preserve"><value>مصدر رموز الهدايا "{0}" لم يُقرأ بنجاح من قبل.</value></data>
+  <data name="Queue.Sources.Api.Failing" xml:space="preserve"><value>واجهة MightPulse: فشل {0}% من {1} طلبًا في آخر {2} دقيقة.</value></data>
+  <data name="Queue.Sources.Site.Failing" xml:space="preserve"><value>قارئ الموقع: فشل {0}% من {1} قراءة في آخر {2} دقيقة.</value></data>
+  <data name="Queue.Redeem.Failed" xml:space="preserve"><value>فشلت {0} عملية استرداد في آخر {1} ساعة ({2}%).</value></data>
+  <data name="Settings.AdminQueue.Enabled" xml:space="preserve"><value>إظهار بطاقة «بانتظارك»</value></data>
+  <data name="Settings.AdminQueue.EnabledHelp" xml:space="preserve"><value>عند الإيقاف تعود بلاطتا الطلبات والرموز القديمتان في نظرة عامة.</value></data>
+  <data name="Settings.AdminQueue.CacheSeconds" xml:space="preserve"><value>مدة تخزين القائمة مؤقتًا</value></data>
+  <data name="Settings.AdminQueue.CacheSecondsHelp" xml:space="preserve"><value>المدة التي تبقى فيها القائمة قبل فحصها من جديد. القيمة 0 تفحص عند كل صفحة.</value></data>
+  <data name="Settings.AdminQueue.SourceTimeoutMs" xml:space="preserve"><value>المهلة لكل فحص</value></data>
+  <data name="Settings.AdminQueue.SourceTimeoutMsHelp" xml:space="preserve"><value>الفحص الذي يستغرق أكثر يظهر كـ «تعذّر الفحص» وتبقى بقية القائمة ظاهرة.</value></data>
+  <data name="Settings.AdminQueue.HeaderBadge" xml:space="preserve"><value>العدد في رأس الإدارة</value></data>
+  <data name="Settings.AdminQueue.HeaderBadgeHelp" xml:space="preserve"><value>إظهار عدد صغير بجانب اسم الموقع عندما يحتاج شيء إلى نظرة.</value></data>
+  <data name="Settings.AdminQueue.SnoozeHours" xml:space="preserve"><value>خيارات التأجيل</value></data>
+  <data name="Settings.AdminQueue.SnoozeHoursHelp" xml:space="preserve"><value>ساعات تفصل بينها فواصل. يبقى العنصر المؤجَّل مخفيًا حتى ينتهي الوقت أو يزداد عدده.</value></data>
+  <data name="Settings.AdminQueue.GroupsOff" xml:space="preserve"><value>المجموعات المخفية</value></data>
+  <data name="Settings.AdminQueue.GroupsOffHelp" xml:space="preserve"><value>مجموعة في كل سطر (claims، privacy، codes، sources، redeem). لا تظهر هذه في القائمة.</value></data>
+  <data name="Settings.AdminQueue.ClaimBadHours" xml:space="preserve"><value>يصبح الطلب مشكلة بعد</value></data>
+  <data name="Settings.AdminQueue.ClaimBadHoursHelp" xml:space="preserve"><value>طلب الملكية الذي ينتظر أكثر من هذه المدة يتحول إلى الأحمر.</value></data>
+  <data name="Settings.AdminQueue.ReviewWarnHours" xml:space="preserve"><value>تحتاج مراجعة لقطة الشاشة إلى نظرة بعد</value></data>
+  <data name="Settings.AdminQueue.ReviewWarnHoursHelp" xml:space="preserve"><value>تُستخدم عند وصول فحص لقطات الشاشة. ضعف هذه المدة يتحول إلى الأحمر.</value></data>
+  <data name="Settings.AdminQueue.SourceStaleHours" xml:space="preserve"><value>يُحتسب المصدر الفاشل بعد</value></data>
+  <data name="Settings.AdminQueue.SourceStaleHoursHelp" xml:space="preserve"><value>يُدرج مصدر رموز الهدايا الفاشل بعد مرور هذه المدة دون قراءة ناجحة.</value></data>
+  <data name="Settings.AdminQueue.ApiFailPercent" xml:space="preserve"><value>نسبة الطلبات الفاشلة التي تُظهر عنصرًا</value></data>
+  <data name="Settings.AdminQueue.ApiFailPercentHelp" xml:space="preserve"><value>نسبة طلبات واجهة MightPulse أو الموقع التي فشلت في النافذة الزمنية.</value></data>
+  <data name="Settings.AdminQueue.ApiFailMinCalls" xml:space="preserve"><value>أقل عدد من الطلبات قبل احتساب النسبة</value></data>
+  <data name="Settings.AdminQueue.ApiFailMinCallsHelp" xml:space="preserve"><value>إذا كان عدد الطلبات في النافذة أقل من هذا تُتجاهل نسبة الفشل.</value></data>
+  <data name="Settings.AdminQueue.ApiFailWindowMinutes" xml:space="preserve"><value>نافذة الطلبات الفاشلة</value></data>
+  <data name="Settings.AdminQueue.ApiFailWindowMinutesHelp" xml:space="preserve"><value>المدة التي تنظر إليها نسبة الفشل إلى الوراء.</value></data>
+  <data name="Settings.AdminQueue.RedeemFailMin" xml:space="preserve"><value>عمليات الاسترداد الفاشلة التي تُظهر تنبيهًا</value></data>
+  <data name="Settings.AdminQueue.RedeemFailMinHelp" xml:space="preserve"><value>عدد الفاشلة في النافذة يساوي هذا الرقم أو أكثر يضع عنصرًا في القائمة.</value></data>
+  <data name="Settings.AdminQueue.RedeemFailPercent" xml:space="preserve"><value>نسبة الفشل التي تتحول إلى الأحمر</value></data>
+  <data name="Settings.AdminQueue.RedeemFailPercentHelp" xml:space="preserve"><value>عندما تفشل هذه النسبة من عمليات الاسترداد في النافذة يصبح العنصر مشكلة بدل أن يكون للمراجعة.</value></data>
+  <data name="Settings.AdminQueue.RedeemWindowHours" xml:space="preserve"><value>نافذة عمليات الاسترداد الفاشلة</value></data>
+  <data name="Settings.AdminQueue.RedeemWindowHoursHelp" xml:space="preserve"><value>المدة التي تُحتسب فيها عمليات الاسترداد الفاشلة.</value></data>
+  <data name="Settings.AdminQueue.I18nWarnCount" xml:space="preserve"><value>النصوص الناقصة التي تُظهر تنبيهًا</value></data>
+  <data name="Settings.AdminQueue.I18nWarnCountHelp" xml:space="preserve"><value>تُستخدم عند وصول فحص اللغات. فوق هذا العدد من النصوص الناقصة يصبح العنصر للمراجعة لا ملاحظة.</value></data>
+  <data name="Settings.Privacy.RemovalReviewTargetDays" xml:space="preserve"><value>الأيام الموعودة لطلب الخصوصية</value></data>
+  <data name="Settings.Privacy.RemovalReviewTargetDaysHelp" xml:space="preserve"><value>مدة المراجعة الموعودة لمن يطلب الإزالة. الطلب الأقدم منها يتحول إلى الأحمر في القائمة.</value></data>
+  <data name="Admin.Tab.Languages" xml:space="preserve"><value>اللغات</value></data>
+  <data name="Page.admin-languages.Words" xml:space="preserve"><value>اللغات, الترجمات, العربية, ناقص, الأرقام, اتجاه الكتابة</value></data>
+  <data name="Admin.Languages.Title" xml:space="preserve"><value>اللغات</value></data>
+  <data name="Admin.Languages.Heading" xml:space="preserve"><value>اللغات</value></data>
+  <data name="Admin.Languages.Help" xml:space="preserve"><value>ما الناقص أو الخاطئ في كل لغة يعرضها الموقع. العلامة تعني أن اللغة مكتملة لهذا المصدر، والرقم هو عدد النصوص التي تحتاج إلى عمل. اختر خلية لعرضها.</value></data>
+  <data name="Admin.Languages.NoFile" xml:space="preserve"><value>لا يوجد ملف ترجمة للغة '{0}'. تعرض الصفحات اللغة الافتراضية.</value></data>
+  <data name="Admin.Languages.Source.resx" xml:space="preserve"><value>نصوص الواجهة</value></data>
+  <data name="Admin.Languages.Source.sitename" xml:space="preserve"><value>اسم الموقع</value></data>
+  <data name="Admin.Languages.Source.eventtypes" xml:space="preserve"><value>أنواع الفعاليات</value></data>
+  <data name="Admin.Languages.Col.Source" xml:space="preserve"><value>المصدر</value></data>
+  <data name="Admin.Languages.Col.Item" xml:space="preserve"><value>النص</value></data>
+  <data name="Admin.Languages.Col.Problem" xml:space="preserve"><value>المشكلة</value></data>
+  <data name="Admin.Languages.Col.Default" xml:space="preserve"><value>اللغة الافتراضية</value></data>
+  <data name="Admin.Languages.Col.Fix" xml:space="preserve"><value>إصلاح</value></data>
+  <data name="Admin.Languages.Fix" xml:space="preserve"><value>إصلاح</value></data>
+  <data name="Admin.Languages.Default" xml:space="preserve"><value>افتراضية</value></data>
+  <data name="Admin.Languages.Ok" xml:space="preserve"><value>مكتملة</value></data>
+  <data name="Admin.Languages.Csv" xml:space="preserve"><value>تنزيل الناقص بصيغة CSV</value></data>
+  <data name="Admin.Languages.Recheck" xml:space="preserve"><value>فحص من جديد</value></data>
+  <data name="Admin.Languages.CheckedAt" xml:space="preserve"><value>آخر فحص</value></data>
+  <data name="Admin.Languages.Done.rechecked" xml:space="preserve"><value>تم الفحص من جديد.</value></data>
+  <data name="Admin.Languages.Detail.Heading" xml:space="preserve"><value>{0} في {1}</value></data>
+  <data name="Admin.Languages.Detail.Empty" xml:space="preserve"><value>لا شيء لعرضه هنا.</value></data>
+  <data name="Admin.Languages.Truncated" xml:space="preserve"><value>يعرض أول {0} من {1}. ملف CSV يحتوي عليها كلها.</value></data>
+  <data name="Admin.Languages.Filter" xml:space="preserve"><value>تصفية حسب المشكلة</value></data>
+  <data name="Admin.Languages.Filter.All" xml:space="preserve"><value>الكل</value></data>
+  <data name="Admin.Languages.Problem.missing" xml:space="preserve"><value>ناقص</value></data>
+  <data name="Admin.Languages.Problem.blank" xml:space="preserve"><value>فارغ</value></data>
+  <data name="Admin.Languages.Problem.placeholder-mismatch" xml:space="preserve"><value>العناصر النائبة مختلفة</value></data>
+  <data name="Admin.Languages.Problem.plural-incomplete" xml:space="preserve"><value>صيغ الجمع ناقصة</value></data>
+  <data name="Admin.Languages.Problem.same-as-default" xml:space="preserve"><value>مطابق للافتراضي (للعلم)</value></data>
+  <data name="Admin.Languages.Settings.Heading" xml:space="preserve"><value>إعدادات اللغات</value></data>
+  <data name="Admin.Languages.Rules.Heading" xml:space="preserve"><value>قواعد العربية والتفاف النص</value></data>
+  <data name="Admin.Languages.Rules.Help" xml:space="preserve"><value>تتبع كل صفحة هذه القواعد العشر. تفحصها الاختبارات في كل صفحة، بالعربية والإنجليزية، بعرض الهاتف وسطح المكتب.</value></data>
+  <data name="Admin.Languages.Rule.R1" xml:space="preserve"><value>الأسماء والوسوم معزولة. تحتفظ أسماء اللاعبين والتحالفات باتجاهها، وتُكتب الوسوم دائماً من اليسار إلى اليمين.</value></data>
+  <data name="Admin.Languages.Rule.R2" xml:space="preserve"><value>الأرقام معزولة وكاملة. لا ينفصل الرقم عن وحدته أو إشارته أو علامة النسبة، ويستخدم الأرقام اللاتينية في كل اللغات.</value></data>
+  <data name="Admin.Languages.Rule.R3" xml:space="preserve"><value>لا تباعد بين الحروف في العربية. التباعد مسموح فقط للنص اللاتيني.</value></data>
+  <data name="Admin.Languages.Rule.R4" xml:space="preserve"><value>لا خط أحادي المسافات في العربية. يُستعمل فقط للرموز والمعرّفات والإحداثيات، وهي من اليسار إلى اليمين.</value></data>
+  <data name="Admin.Languages.Rule.R5" xml:space="preserve"><value>لا تحويل إلى الأحرف الكبيرة في العربية لأنها بلا أحرف كبيرة.</value></data>
+  <data name="Admin.Languages.Rule.R6" xml:space="preserve"><value>مصطلحات اللعبة تبقى لاتينية: KvK وR1 إلى R5 وUTC وTC وVIP ووسوم التحالفات، كلٌّ منها معزول من اليسار إلى اليمين.</value></data>
+  <data name="Admin.Languages.Rule.R7" xml:space="preserve"><value>الرموز المحايدة اتجاهياً لا تنعكس: أسهم الأعلى والأسفل وأيقونات التشغيل والساعات. أما أسهم الرجوع والتالي فتنعكس.</value></data>
+  <data name="Admin.Languages.Rule.R8" xml:space="preserve"><value>تُقسَم التسميات في الصناديق الصغيرة بين الكلمات فقط: التبويبات والبلاطات والشارات ووحدات العد التنازلي.</value></data>
+  <data name="Admin.Languages.Rule.R9" xml:space="preserve"><value>الاسم اللاتيني داخل جملة مترجمة عنصر نائب يُعرض من اليسار إلى اليمين، وتبقى علامات الترقيم في الجملة.</value></data>
+  <data name="Admin.Languages.Rule.R10" xml:space="preserve"><value>تستخدم العربية الخط العربي للعناوين والنص معاً، وتبقى الأرقام بالخط اللاتيني.</value></data>
+  <data name="Setting.i18n.number_styles.Label" xml:space="preserve"><value>نمط الأرقام لكل لغة</value></data>
+  <data name="Setting.i18n.number_styles.Help" xml:space="preserve"><value>إدخال لكل رمز لغة: الأرقام (لاتينية فقط حالياً)، والفاصلة العشرية، وفاصل الآلاف، وإشارة السالب. اللغة بلا إدخال تستخدم تنسيقها الخاص. الأرقام المحلية قادمة لاحقاً.</value></data>
+  <data name="Setting.i18n.number_styles.Native" xml:space="preserve"><value>الأرقام المحلية غير متاحة بعد. استخدم latin.</value></data>
+  <data name="Setting.i18n.number_styles.Shape" xml:space="preserve"><value>استخدم كائناً برموز اللغات، لكلٍّ منها digits وdecimal وgroup وnegative، مع فاصلة عشرية وفاصل آلاف مختلفين.</value></data>
+  <data name="Setting.i18n.audit.same_as_english_ok.Label" xml:space="preserve"><value>مفاتيح يُسمح أن تطابق النص الافتراضي</value></data>
+  <data name="Setting.i18n.audit.same_as_english_ok.Help" xml:space="preserve"><value>المفاتيح التي تبدأ بإحدى هذه البدايات يجوز أن تطابق اللغة الافتراضية (أسماء وأرقام وأسماء اللغات).</value></data>
+  <data name="Setting.i18n.audit.cache_minutes.Label" xml:space="preserve"><value>مدة حفظ فحص اللغات</value></data>
+  <data name="Setting.i18n.audit.cache_minutes.Help" xml:space="preserve"><value>المدة التي تعيد فيها صفحة اللغات استخدام آخر فحص. 0 يعني الفحص في كل مرة.</value></data>
+  <data name="Setting.i18n.audit.in_queue.Label" xml:space="preserve"><value>إظهار النصوص الناقصة في قائمة ما يحتاجك</value></data>
+  <data name="Setting.i18n.audit.in_queue.Help" xml:space="preserve"><value>تسمح لقائمة ما يحتاجك بعدّ النصوص الناقصة والفارغة لكل لغة.</value></data>
 </root>

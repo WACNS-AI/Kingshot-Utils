@@ -20,6 +20,8 @@ public sealed class AdminOverviewService(
     CrawlerJob crawler,
     JobStatus jobStatus,
     ISiteSettingsService settings,
+    INeedsYouService queue,
+    ISettings catalog,
     TimeProvider time,
     ILogger<AdminOverviewService> logger
 )
@@ -33,8 +35,13 @@ public sealed class AdminOverviewService(
         Task<IReadOnlyList<ApiKeyHealth>>? keys = null;
         Task<RedeemState>? redeemState = null; // read once: the redeem tile and the jobs panel both need it
 
-        items.Add(await RunAsync("claims", "/admin/claims", async () => AttentionRules.Claims(await store.OpenClaimCountAsync(ct))));
-        items.Add(await RunAsync("codes", "/admin/gift-codes", async () => AttentionRules.Codes(await store.PendingCodeCountAsync(ct))));
+        // With the queue on, the Needs you card carries claims and codes; the two tiles come back only when the queue is off.
+        var queueOn = await catalog.GetAsync(AdminQueueSettings.Enabled, ct);
+        if (!queueOn)
+        {
+            items.Add(await RunAsync("claims", "/admin/claims", async () => AttentionRules.Claims(await store.OpenClaimCountAsync(ct))));
+            items.Add(await RunAsync("codes", "/admin/gift-codes", async () => AttentionRules.Codes(await store.PendingCodeCountAsync(ct))));
+        }
         items.Add(await RunAsync("keys", "/admin/keys", async () => AttentionRules.Keys(await (keys ??= KeysAsync(ct)), now)));
         items.Add(await RunAsync("accounts", "/admin/api-accounts", async () => AttentionRules.Accounts(await (keys ??= KeysAsync(ct)), now)));
         items.Add(
@@ -78,7 +85,21 @@ public sealed class AdminOverviewService(
             if (AttentionRules.Job(row) is { } jobItem)
                 items.Add(jobItem);
 
-        return new AdminOverview(items, jobs);
+        var queueResult = queueOn ? await QueueAsync() : null;
+        return new AdminOverview(items, jobs, queueResult);
+
+        async Task<NeedsYouResult?> QueueAsync()
+        {
+            try
+            {
+                return await queue.GetAsync(ct);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                logger.LogWarning(ex, "Overview could not read the Needs you queue");
+                return null;
+            }
+        }
 
         async Task<JobsPanel> JobsAsync()
         {

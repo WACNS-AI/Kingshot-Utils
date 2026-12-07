@@ -25,7 +25,6 @@ public sealed record AvailabilityPreset(string Id, int Start, int End, IReadOnly
 public static partial class EventSettings
 {
     public const string Group = "events";
-    public const string ScheduleGroup = "schedule";
     public const string GameGroup = "game";
 
     public const int MaxPresets = 12;
@@ -37,8 +36,6 @@ public static partial class EventSettings
     public static readonly SettingKey<JsonElement> AvailabilityPresets = new("events.availability_presets");
     public static readonly SettingKey<int> EditCookieKeepDays = new("events.edit_cookie_keep_days");
     public static readonly SettingKey<int> SignupHorizonDays = new("events.signup_horizon_days");
-    public static readonly SettingKey<int> ScheduleMaxItems = new("schedule.max_items");
-    public static readonly SettingKey<int> ScheduleWindowDaysMax = new("schedule.window_days_max");
 
     /// <summary>The troop types in order: the sign-up troop question and its report columns. Each needs a <c>Signups.Troop.{type}</c> text.</summary>
     public static readonly SettingKey<IReadOnlyList<string>> TroopTypes = new("game.troop_types");
@@ -114,10 +111,9 @@ public static partial class EventSettings
                 Max: 365,
                 Unit: "d"
             ),
-            // events.signup_horizon_days is defined once, by S2-2 (the sweep), not again by S7-d.
+            // events.signup_horizon_days is defined once, by S2-2 (the sweep), not again by S7-d; schedule.max_items and
+            // schedule.window_days_max are defined once, by S2-4 (ScheduleSettings).
             SweepDefs.Int(SignupHorizonDays.Key, 60, Group, 7, 365, "days"),
-            SweepDefs.Int(ScheduleMaxItems.Key, 30, ScheduleGroup, 5, 200),
-            SweepDefs.Int(ScheduleWindowDaysMax.Key, 60, ScheduleGroup, 1, 120, "days"),
             SweepDefs.TextList(
                 TroopTypes.Key,
                 ["infantry", "cavalry", "archer"],

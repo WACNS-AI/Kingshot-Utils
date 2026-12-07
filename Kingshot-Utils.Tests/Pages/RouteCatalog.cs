@@ -59,7 +59,8 @@ public static class RouteCatalog
         new("appearance", PageKind.Html, PageAccess.Anyone),
         // The seeded site has a home alliance, so /alliance goes to its page (without one it goes to the pick panel on /intel).
         new("alliance", PageKind.Redirect, PageAccess.Anyone),
-        new("alliances", PageKind.Html, PageAccess.Anyone),
+        // S3-b: a legacy address, answered by LegacyRedirectMiddleware with a redirect to the page that replaced it.
+        new("alliances", PageKind.Redirect, PageAccess.Anyone),
         new("alliances/{kid:int}/{tag}", PageKind.Html, PageAccess.Anyone),
         new("alliances/compare", PageKind.Html, PageAccess.Anyone),
         // A valid kingdom id and tag redirect to the alliance page; an invalid one would render the form again.
@@ -68,6 +69,7 @@ public static class RouteCatalog
         new("alliances/suggest", PageKind.Partial, PageAccess.Anyone),
         new("bear-hunt", PageKind.Html, PageAccess.Anyone),
         new("bear-hunt/{id:long}", PageKind.Html, PageAccess.Anyone),
+        new("changelog", PageKind.Html, PageAccess.Anyone),
         new("claims/run/{id:long}", PageKind.Json, PageAccess.User),
         new("events", PageKind.Html, PageAccess.Anyone),
         new("events/{kid:int}", PageKind.Html, PageAccess.Anyone),
@@ -91,11 +93,13 @@ public static class RouteCatalog
         new("kvk/{kid:int}", PageKind.Html, PageAccess.Anyone),
         new("kvk/go", PageKind.Redirect, PageAccess.Anyone),
         new("kvk/matchups", PageKind.Html, PageAccess.Anyone),
-        new("plans", PageKind.Html, PageAccess.Anyone),
-        new("players", PageKind.Html, PageAccess.Anyone),
+        // S3-b: goes to /account while nav.plans_page_enabled is off (its default); the Plans page itself is unchanged behind that setting.
+        new("plans", PageKind.Redirect, PageAccess.Anyone),
+        // S3-b: a legacy address, answered by LegacyRedirectMiddleware with a redirect to the page that replaced it.
+        new("players", PageKind.Redirect, PageAccess.Anyone),
         new("players/{id}", PageKind.Html, PageAccess.Anyone),
-        new("search", PageKind.Html, PageAccess.Anyone),
-        new("search/suggest", PageKind.Partial, PageAccess.Anyone),
+        new("intel/suggest", PageKind.Partial, PageAccess.Anyone),
+        new("intel/recents", PageKind.Partial, PageAccess.Anyone),
         new("og/player/{id}.png", PageKind.File, PageAccess.Anyone),
         new("og/alliance/{kid:int}/{tag}.png", PageKind.File, PageAccess.Anyone),
         new("players/compare", PageKind.Html, PageAccess.Anyone),
@@ -107,7 +111,8 @@ public static class RouteCatalog
         new("privacy/delete-data", PageKind.Html, PageAccess.Anyone),
         new("privacy/remove-player", PageKind.Html, PageAccess.Anyone),
         new("refresh/status", PageKind.Json, PageAccess.Anyone),
-        new("scout", PageKind.Html, PageAccess.Anyone),
+        // S3-b: a legacy address, answered by LegacyRedirectMiddleware with a redirect to the page that replaced it.
+        new("scout", PageKind.Redirect, PageAccess.Anyone),
         new("sign-ups", PageKind.Html, PageAccess.Anyone),
         new("sign-ups/{code}", PageKind.Html, PageAccess.Anyone),
         new("sign-ups/{code}/lineup", PageKind.Html, PageAccess.Anyone),
@@ -136,6 +141,9 @@ public static class RouteCatalog
         new("admin/bear-hunt/{id:long}", PageKind.Html, PageAccess.Owner),
         new("admin/bear-hunt/{id:long}/import", PageKind.Html, PageAccess.Owner),
         new("admin/blocking", PageKind.Html, PageAccess.Owner),
+        new("admin/changelog", PageKind.Html, PageAccess.Owner),
+        new("admin/changelog/{id:long}", PageKind.Html, PageAccess.Owner),
+        new("admin/changelog/new", PageKind.Html, PageAccess.Owner),
         // Open to anyone, but the owner's password is already set, so the claim form is closed: a guest is sent on (see
         // Admin_login_and_claim_answer_as_pinned).
         new("admin/claim", PageKind.Redirect, PageAccess.Anyone),
@@ -150,6 +158,11 @@ public static class RouteCatalog
         new("admin/errors", PageKind.Html, PageAccess.Owner),
         new("admin/errors/{id:long}", PageKind.Html, PageAccess.Owner),
         new("admin/event-types", PageKind.Html, PageAccess.Owner),
+        new("admin/notifications", PageKind.Html, PageAccess.Owner),
+        new("admin/notifications/types", PageKind.Html, PageAccess.Owner),
+        new("admin/notifications/templates", PageKind.Html, PageAccess.Owner),
+        new("admin/notifications/log", PageKind.Html, PageAccess.Owner),
+        new("admin/notifications/log.csv", PageKind.File, PageAccess.Owner),
         new("admin/event-types/{id:long}", PageKind.Html, PageAccess.Owner),
         new("admin/event-types/new", PageKind.Html, PageAccess.Owner),
         new("admin/events", PageKind.Html, PageAccess.Owner),
@@ -167,6 +180,9 @@ public static class RouteCatalog
         new("admin/gift-redeem/settings", PageKind.Redirect, PageAccess.Owner),
         new("admin/history", PageKind.Html, PageAccess.Owner),
         new("admin/keys", PageKind.Html, PageAccess.Owner),
+        new("admin/languages", PageKind.Html, PageAccess.Owner),
+        // The missing texts as a download.
+        new("admin/languages/missing.csv", PageKind.File, PageAccess.Owner),
         // Open to anyone: a guest gets the login form (see Admin_login_and_claim_answer_as_pinned for an owner).
         new("admin/login", PageKind.Html, PageAccess.Anyone),
         new("admin/logs", PageKind.Html, PageAccess.Owner),
@@ -174,6 +190,7 @@ public static class RouteCatalog
         new("admin/plans", PageKind.Html, PageAccess.Owner),
         new("admin/providers", PageKind.Html, PageAccess.Owner),
         new("admin/removals", PageKind.Html, PageAccess.Owner),
+        new("admin/schedule-mapping", PageKind.Html, PageAccess.Owner),
         new("admin/settings", PageKind.Html, PageAccess.Owner),
         new("admin/settings/all", PageKind.Html, PageAccess.Owner),
         new("admin/alliances", PageKind.Html, PageAccess.Owner),
@@ -187,6 +204,10 @@ public static class RouteCatalog
         new("admin/traffic", PageKind.Html, PageAccess.Owner),
         new("admin/usage", PageKind.Html, PageAccess.Owner),
         new("admin/quota", PageKind.Html, PageAccess.Owner),
+        new("admin/game-data", PageKind.Html, PageAccess.Owner),
+        new("admin/game-data/{slug}", PageKind.Html, PageAccess.Owner),
+        new("admin/game-data/{slug}/import", PageKind.Html, PageAccess.Owner),
+        new("admin/game-data/{slug}/export.csv", PageKind.File, PageAccess.Owner),
         new("admin/users", PageKind.Html, PageAccess.Owner),
     ];
 
@@ -200,6 +221,7 @@ public static class RouteCatalog
         ["alliances/suggest"] = "q={q}",
         ["events/go"] = "kid={kid}",
         ["history/quiet"] = "a={a}",
+        ["intel/suggest"] = "q={q}",
         ["kingdoms/{kid:int}/boards"] = "slug={slug}",
         ["kingdoms/go"] = "kid={kid}",
         ["kvk/go"] = "kid={kid}",

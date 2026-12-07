@@ -1,7 +1,8 @@
 // Spotlight search: the dialog #k-spotlight (Views/Shared/K/_LayoutHookSpotlight). Opens from [data-k-spotlight-open] (links to the
-// /search page, so without this script they still work), from "/" when no field has the focus, and from Ctrl/Cmd+K. While the
-// visitor types it fetches the HTML fragment of /search/suggest and shows it as the options of a combobox (aria-activedescendant,
-// arrows, Enter, Escape). Closing returns the focus to where it was.
+// /intel page, so without this script they still work), from "/" when no field has the focus, and from Ctrl/Cmd+K. While the
+// visitor types it fetches the HTML fragment of /intel/suggest and shows it as the options of a combobox (aria-activedescendant,
+// arrows, Enter, Escape). Closing returns the focus to where it was. What a quick jump does not need on every page (recent searches,
+// loading rows, the retry line, Home/End/Delete, the back gesture) is in spotlight-extras.js, loaded the first time the dialog opens.
 const dialog = document.getElementById("k-spotlight");
 const form = dialog && dialog.querySelector("[data-spot-form]");
 const input = dialog && dialog.querySelector("[data-spot-input]");
@@ -14,7 +15,10 @@ if (dialog && form && input && results && list && hint && typeof dialog.showModa
     const suggestUrl = form.getAttribute("data-suggest-url");
     const idleHint = hint.getAttribute("data-idle") || hint.textContent;
     const min = Math.max(1, Number(form.getAttribute("data-min")) || 1);
-    const delay = 150;
+    const delay = Math.max(0, Number(form.getAttribute("data-delay")) || 150); // search.debounce_ms
+    // What spotlight-extras.js replaces once it has loaded; until then (or if it fails to load) the plain behaviour stays.
+    const hooks = { busy() {}, idle() {}, failed: () => show("", 0, idleHint, ""), remember() {}, opened() {} };
+    let extras = null;
     let opener = null;
     let timer = 0;
     let controller = null;
@@ -39,6 +43,7 @@ if (dialog && form && input && results && list && hint && typeof dialog.showModa
 
     // Shows a list of options (groupsHtml) or, with none, a hint line. The listbox element itself never goes away.
     function show(groupsHtml, count, hintText, message) {
+        hooks.busy(false);
         list.innerHTML = count > 0 ? groupsHtml : "";
         list.hidden = count === 0;
         hint.hidden = count > 0;
@@ -57,6 +62,7 @@ if (dialog && form && input && results && list && hint && typeof dialog.showModa
         }
         sequence += 1;
         show("", 0, idleHint, "");
+        hooks.idle();
     }
 
     async function search() {
@@ -72,6 +78,7 @@ if (dialog && form && input && results && list && hint && typeof dialog.showModa
         }
         controller = new AbortController();
         const mine = ++sequence;
+        hooks.busy(true);
         try {
             const res = await fetch(suggestUrl + "?q=" + encodeURIComponent(text), {
                 headers: { "X-Requested-With": "fetch" },
@@ -85,9 +92,12 @@ if (dialog && form && input && results && list && hint && typeof dialog.showModa
             const holder = document.createElement("template");
             holder.innerHTML = body;
             const fragment = holder.content.querySelector("[data-spot-fragment]");
-            if (!res.ok || !fragment) {
-                // A busy (429) or failed answer is not a result: old options are cleared and the form still submits to the full page.
-                show("", 0, idleHint, "");
+            if (res.status === 404 || (res.ok && !fragment)) {
+                show("", 0, idleHint, ""); // the search page is switched off: nothing to offer
+                return;
+            }
+            if (!res.ok) {
+                hooks.failed(); // a busy (429) or failed answer is not a result; the form still submits to the full page
                 return;
             }
             const count = Number(fragment.getAttribute("data-spot-count")) || 0;
@@ -97,9 +107,14 @@ if (dialog && form && input && results && list && hint && typeof dialog.showModa
             if (e && e.name === "AbortError") {
                 return;
             }
-            show("", 0, idleHint, "");
+            if (mine === sequence) {
+                hooks.failed();
+            }
         }
     }
+
+    // What the extras module works with: this file's own pieces, so there is one source of truth for the options and the dialog.
+    const ctx = { dialog, form, input, results, list, hint, hooks, show, reset, search, setActive, active, options, idleHint, getController: () => controller, abort: () => controller && controller.abort(), bump: () => ++sequence, current: () => sequence };
 
     function open(from) {
         if (dialog.open) {
@@ -109,6 +124,8 @@ if (dialog && form && input && results && list && hint && typeof dialog.showModa
         dialog.showModal();
         input.focus();
         input.select();
+        extras = extras || import("./spotlight-extras.js").then((m) => m.default(ctx)).catch(() => null);
+        hooks.opened();
     }
 
     document.addEventListener("click", (e) => {
@@ -175,6 +192,7 @@ if (dialog && form && input && results && list && hint && typeof dialog.showModa
             const current = active();
             if (current) {
                 e.preventDefault();
+                hooks.remember(current);
                 window.location.assign(current.href);
             }
             // With nothing chosen the form submits to the full search page.
@@ -184,6 +202,13 @@ if (dialog && form && input && results && list && hint && typeof dialog.showModa
     dialog.addEventListener("click", (e) => {
         if (e.target.closest && e.target.closest("[data-spot-close]")) {
             dialog.close();
+        }
+    });
+
+    list.addEventListener("click", (e) => {
+        const option = e.target && e.target.closest && e.target.closest('[role="option"]');
+        if (option) {
+            hooks.remember(option);
         }
     });
 

@@ -1,5 +1,6 @@
 using Kingshot_Utils.Features.GiftCodes;
 using Kingshot_Utils.Features.GiftCodes.Redeem;
+using Kingshot_Utils.Features.Schedule;
 using Kingshot_Utils.Jobs;
 
 namespace Kingshot_Utils.Features.AdminSite;
@@ -77,6 +78,7 @@ public static class JobRows
             JobNames.Crawler or JobNames.SearchRebuild => "/admin/crawler",
             JobNames.GiftCodes => "/admin/gift-codes",
             JobNames.ChangeDetection => "/admin/history",
+            JobNames.ScheduleMapping => "/admin/schedule-mapping",
             _ => "/admin/gift-redeem",
         };
 
@@ -127,6 +129,7 @@ public static class JobRows
             JobNames.GiftCodes => GiftCodeJob.Tick,
             JobNames.GiftRedeem => GiftCodeRedeemJob.Tick,
             JobNames.ChangeDetection => Features.Intel.Changes.ChangeDetectionJob.Tick,
+            JobNames.ScheduleMapping => ScheduleMappingJob.Tick,
             _ => TimeSpan.Zero,
         };
         var twice = wake * 2;

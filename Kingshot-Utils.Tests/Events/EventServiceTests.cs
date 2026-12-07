@@ -108,7 +108,7 @@ public class EventServiceTests
     {
         using var env = new EventsEnv();
         var bear = await env.TypeAsync("bear-hunt");
-        await env.Types.SaveAsync(bear with { Repeat = new RepeatRule(2, env.Now.AddHours(3)) });
+        await env.Types.SaveAsync(bear with { Recurrence = new RepeatRule(2, env.Now.AddHours(3)).ToRecurrence() });
         await env.Configure(s => s with { EventCreateAheadHours = 72 });
 
         var job = env.NewJob();
@@ -406,7 +406,7 @@ public class EventServiceTests
 
         var cal = await env.Get<GameCalendarService>().GetAsync(CultureInfo.GetCultureInfo("en"));
 
-        Assert.Equal(EventSettings.ScheduleMaxItems.DefaultOf(), cal.Items.Count);
+        Assert.Equal(Kingshot_Utils.Features.Schedule.ScheduleSettings.MaxItems.DefaultOf(), cal.Items.Count);
     }
 
     [Fact]
@@ -415,7 +415,7 @@ public class EventServiceTests
         using var env = new EventsEnv();
         await env.Configure(s => s with { EventCalendarDays = 7 });
         var bear = await env.TypeAsync("bear-hunt");
-        await env.Types.SaveAsync(bear with { Repeat = new RepeatRule(2, env.Now.AddHours(1)) });
+        await env.Types.SaveAsync(bear with { Recurrence = new RepeatRule(2, env.Now.AddHours(1)).ToRecurrence() });
         await env.EventAsync("bear-hunt", inHours: 1); // the first one exists already
         await env.EventAsync(inHours: 30);
 

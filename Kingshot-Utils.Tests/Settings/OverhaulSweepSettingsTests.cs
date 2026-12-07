@@ -190,9 +190,32 @@ public class OverhaulSweepSettingsTests
     private static KvkDayVm KvkDay(int day, KvkDayStatus status, string? begin = null) =>
         new(day, RomanNumeral.Of(day), status, null, null, null, KvkDayOutcome.None, begin, null);
 
-    private static GameCalendarVm Calendar(params CalendarItem[] items) => new(Now, Now.AddHours(12), items);
+    // The war room takes the merged schedule (S2-4): owner events as schedule items, soonest first.
+    private static IReadOnlyList<Kingshot_Utils.Features.Schedule.ScheduleItem> Calendar(params Kingshot_Utils.Features.Schedule.ScheduleItem[] items) =>
+        items.OrderBy(i => i.StartsUtc).ToList();
 
-    private static CalendarItem Item(string name, DateTime starts) => new(1, "slug", name, starts, starts.AddHours(1), null, false);
+    private static readonly DateTime? Reset = Now.AddHours(12);
+
+    private static Kingshot_Utils.Features.Schedule.ScheduleItem Item(string name, DateTime starts) =>
+        new(
+            name + starts.Ticks,
+            Kingshot_Utils.Features.Schedule.ScheduleKind.OwnerEvent,
+            [],
+            name,
+            null,
+            null,
+            starts,
+            null,
+            Kingshot_Utils.Features.Schedule.ScheduleState.Upcoming,
+            Kingshot_Utils.Features.Schedule.ScheduleConfidence.Confirmed,
+            null,
+            null,
+            null,
+            null,
+            false,
+            null,
+            null
+        );
 
     [Fact]
     public void War_room_mode_order_decides_between_a_live_kvk_day_and_the_next_event()
@@ -200,11 +223,11 @@ public class OverhaulSweepSettingsTests
         var kvk = new KvkVm { Kid = 1, Days = [KvkDay(1, KvkDayStatus.InProgress)] };
         var calendar = Calendar(Item("Foo", Now.AddHours(3)));
 
-        Assert.Equal(WarRoomMode.KvkPrep, WarRoomBuilder.Build(1, kvk, calendar, [], Now).Mode);
+        Assert.Equal(WarRoomMode.KvkPrep, WarRoomBuilder.Build(1, kvk, calendar, Reset, Now).Mode);
         var eventFirst = new WarRoomOptions(["event", "kvk", "quiet"], HomeSettings.WarRoomTileOrder.DefaultOf(), 0);
-        Assert.Equal(WarRoomMode.NextEvent, WarRoomBuilder.Build(1, kvk, calendar, [], Now, eventFirst).Mode);
+        Assert.Equal(WarRoomMode.NextEvent, WarRoomBuilder.Build(1, kvk, calendar, Reset, Now, eventFirst).Mode);
         var noEvents = new WarRoomOptions(["quiet"], HomeSettings.WarRoomTileOrder.DefaultOf(), 0);
-        Assert.Equal(WarRoomMode.Quiet, WarRoomBuilder.Build(1, kvk, calendar, [], Now, noEvents).Mode);
+        Assert.Equal(WarRoomMode.Quiet, WarRoomBuilder.Build(1, kvk, calendar, Reset, Now, noEvents).Mode);
     }
 
     [Fact]
@@ -213,7 +236,7 @@ public class OverhaulSweepSettingsTests
         var calendar = Calendar(Item("Foo", Now.AddHours(3)));
         var options = new WarRoomOptions(HomeSettings.WarRoomModeOrder.DefaultOf(), ["then", "next", "reset"], 0);
 
-        var tiles = WarRoomBuilder.Build(1, null, calendar, [], Now, options).Tiles;
+        var tiles = WarRoomBuilder.Build(1, null, calendar, Reset, Now, options).Tiles;
 
         Assert.Equal(["HomeKc.Tile.Then", "HomeKc.Tile.NextEvent", "HomeKc.Tile.Reset"], tiles.Select(t => t.LabelKey));
     }
@@ -226,9 +249,9 @@ public class OverhaulSweepSettingsTests
         var modes = HomeSettings.WarRoomModeOrder.DefaultOf();
         var tiles = HomeSettings.WarRoomTileOrder.DefaultOf();
 
-        Assert.Equal("HomeKc.Tile.KvkDay", WarRoomBuilder.Build(1, kvk, calendar, [], Now, new WarRoomOptions(modes, tiles, 0)).Tiles[2].LabelKey);
-        Assert.Equal("HomeKc.Tile.KvkDay", WarRoomBuilder.Build(1, kvk, calendar, [], Now, new WarRoomOptions(modes, tiles, 48)).Tiles[2].LabelKey);
-        Assert.Equal("HomeKc.Tile.Then", WarRoomBuilder.Build(1, kvk, calendar, [], Now, new WarRoomOptions(modes, tiles, 24)).Tiles[2].LabelKey);
+        Assert.Equal("HomeKc.Tile.KvkDay", WarRoomBuilder.Build(1, kvk, calendar, Reset, Now, new WarRoomOptions(modes, tiles, 0)).Tiles[2].LabelKey);
+        Assert.Equal("HomeKc.Tile.KvkDay", WarRoomBuilder.Build(1, kvk, calendar, Reset, Now, new WarRoomOptions(modes, tiles, 48)).Tiles[2].LabelKey);
+        Assert.Equal("HomeKc.Tile.Then", WarRoomBuilder.Build(1, kvk, calendar, Reset, Now, new WarRoomOptions(modes, tiles, 24)).Tiles[2].LabelKey);
     }
 
     [Fact]

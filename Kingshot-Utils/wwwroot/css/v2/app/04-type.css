@@ -65,6 +65,21 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* R2: a number is isolated and whole, so "#4", "-5%", "+3" and "07:33 UTC" never flip or part from their sign in Arabic. */
+  .num,
+  data.num {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  data.num {
+    white-space: nowrap;
+  }
+
+  .k-num {
+    unicode-bidi: isolate;
+  }
+
   .k-text-2 {
     color: var(--k-text-2);
   }
@@ -79,7 +94,7 @@
 /* The same reset for the headings and numbers that component and page rules track (a later layer wins whatever the selector weight, so
    a reset in k-base would lose to them). */
 @layer k-utilities {
-  :lang(ar) :is(.k-brand, .k-page-title, .k-cal__title, .k-home-title, .k-home-hero-title, .k-stat__value, .k-home-gift-count, .k-plan-price) {
+  :lang(ar) :is(.k-brand, .k-page-title, .k-cal__title, .k-home-title, .k-home-hero-title, .k-stat__value, .k-home-gift-count, .k-plan-price, .k-gameart__mark) {
     letter-spacing: 0;
   }
 }

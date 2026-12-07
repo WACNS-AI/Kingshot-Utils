@@ -30,7 +30,7 @@
                 @if (a is not null)
                 {
                     <span class="k-home-swatch" style="--k-swatch: var(--k-series-@((Math.Max(a.ColourIndex, 1) - 1) % 6 + 1))" aria-hidden="true"></span>
-                    <span dir="ltr">[@a.Tag]</span>
+                    @Html.AllianceTag(a.Tag)
                     @if (!string.IsNullOrWhiteSpace(a.Name))
                     {
                         @Html.GameName(a.Name)
@@ -38,7 +38,7 @@
                 }
                 else
                 {
-                    <span dir="ltr">[@Model.Tag]</span>
+                    @Html.AllianceTag(Model.Tag)
                 }
             </h3>
             @if (a is null)

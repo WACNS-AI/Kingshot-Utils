@@ -1,6 +1,7 @@
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using Kingshot_Utils.Data;
+using Kingshot_Utils.Features.Schedule;
 
 namespace Kingshot_Utils.Features.Events;
 
@@ -39,6 +40,14 @@ public sealed class EventTypeStore(IMySqlDb db, TimeProvider time)
         public bool AskNote { get; set; }
         public int? RepeatEveryDays { get; set; }
         public DateTime? RepeatFirstUtc { get; set; }
+        public string RecurKind { get; set; } = "none";
+        public int? RecurEvery { get; set; }
+        public int? RecurDow { get; set; }
+        public int? RecurDom { get; set; }
+        public TimeSpan? RecurLocalTime { get; set; }
+        public string RecurZone { get; set; } = Recurrence.Utc;
+        public DateTime? RecurStart { get; set; }
+        public DateTime? RecurEnd { get; set; }
 
         public EventType ToType() =>
             new(
@@ -62,10 +71,31 @@ public sealed class EventTypeStore(IMySqlDb db, TimeProvider time)
                 AskTruegold,
                 TruegoldMax,
                 AskNote,
-                RepeatEveryDays is { } every && RepeatFirstUtc is { } first
-                    ? new RepeatRule(every, DateTime.SpecifyKind(first, DateTimeKind.Utc))
-                    : null
+                ToRecurrence()
             );
+
+        private Recurrence? ToRecurrence()
+        {
+            var kind = RecurKind switch
+            {
+                "every_n_days" => RecurrenceKind.EveryNDays,
+                "weekly" => RecurrenceKind.Weekly,
+                "monthly" => RecurrenceKind.Monthly,
+                _ => (RecurrenceKind?)null,
+            };
+            if (kind is null || RecurEvery is not { } every || RecurLocalTime is not { } time || RecurStart is not { } start)
+                return null;
+            return new Recurrence(
+                kind.Value,
+                every,
+                (byte)(RecurDow ?? 0),
+                RecurDom,
+                TimeOnly.FromTimeSpan(time),
+                RecurZone,
+                DateOnly.FromDateTime(start),
+                RecurEnd is { } end ? DateOnly.FromDateTime(end) : null
+            );
+        }
     }
 
     private static IReadOnlyDictionary<string, string> Texts(string? json)
@@ -94,7 +124,9 @@ public sealed class EventTypeStore(IMySqlDb db, TimeProvider time)
         + "deadline_minutes AS DeadlineMinutes, duration_minutes AS DurationMinutes, ask_availability AS AskAvailability, "
         + "ask_troop_type AS AskTroopType, ask_troop_tier AS AskTroopTier, troop_tier_max AS TroopTierMax, "
         + "ask_truegold AS AskTruegold, truegold_max AS TruegoldMax, ask_note AS AskNote, "
-        + "repeat_every_days AS RepeatEveryDays, repeat_first_utc AS RepeatFirstUtc";
+        + "repeat_every_days AS RepeatEveryDays, repeat_first_utc AS RepeatFirstUtc, recur_kind AS RecurKind, recur_every AS RecurEvery, "
+        + "recur_dow AS RecurDow, recur_dom AS RecurDom, recur_local_time AS RecurLocalTime, recur_zone AS RecurZone, "
+        + "recur_start AS RecurStart, recur_end AS RecurEnd";
 
     public async Task<IReadOnlyList<EventType>> AllAsync(CancellationToken ct = default) =>
         (await db.QueryAsync<Row>($"SELECT {Columns} FROM event_types ORDER BY sort_order, id", ct: ct)).Select(r => r.ToType()).ToList();
@@ -104,6 +136,15 @@ public sealed class EventTypeStore(IMySqlDb db, TimeProvider time)
 
     public async Task<EventType?> FindBySlugAsync(string slug, CancellationToken ct = default) =>
         (await db.QuerySingleOrDefaultAsync<Row>($"SELECT {Columns} FROM event_types WHERE slug = @slug", new { slug }, ct: ct))?.ToType();
+
+    private static string KindName(RecurrenceKind? kind) =>
+        kind switch
+        {
+            RecurrenceKind.EveryNDays => "every_n_days",
+            RecurrenceKind.Weekly => "weekly",
+            RecurrenceKind.Monthly => "monthly",
+            _ => "none",
+        };
 
     private static object Params(EventType t, DateTime now) =>
         new
@@ -128,8 +169,17 @@ public sealed class EventTypeStore(IMySqlDb db, TimeProvider time)
             t.AskTruegold,
             t.TruegoldMax,
             t.AskNote,
+            // The legacy columns are still written (for the old shape only) so an old node during a rolling deploy reads the same rule.
             every = t.Repeat?.EveryDays,
             first = t.Repeat?.FirstUtc,
+            recurKind = KindName(t.Recurrence?.Kind),
+            recurEvery = t.Recurrence?.Every,
+            recurDow = t.Recurrence is { Kind: RecurrenceKind.Weekly } w ? (int?)w.DaysOfWeek : null,
+            recurDom = t.Recurrence is { Kind: RecurrenceKind.Monthly } m ? m.DayOfMonth : null,
+            recurTime = t.Recurrence?.LocalTime.ToTimeSpan(),
+            recurZone = t.Recurrence?.ZoneId ?? Recurrence.Utc,
+            recurStart = t.Recurrence?.StartDate.ToDateTime(TimeOnly.MinValue),
+            recurEnd = t.Recurrence?.EndDate?.ToDateTime(TimeOnly.MinValue),
             now,
         };
 
@@ -142,10 +192,12 @@ public sealed class EventTypeStore(IMySqlDb db, TimeProvider time)
             """
             INSERT INTO event_types (slug, names, descriptions, enabled, sort_order, has_teams, teams, rows_per_team, row_size,
               max_signups, deadline_minutes, duration_minutes, ask_availability, ask_troop_type, ask_troop_tier, troop_tier_max,
-              ask_truegold, truegold_max, ask_note, repeat_every_days, repeat_first_utc, created_utc, updated_utc)
+              ask_truegold, truegold_max, ask_note, repeat_every_days, repeat_first_utc, recur_kind, recur_every, recur_dow, recur_dom,
+              recur_local_time, recur_zone, recur_start, recur_end, created_utc, updated_utc)
             VALUES (@Slug, @names, @descriptions, @Enabled, @SortOrder, @HasTeams, @Teams, @RowsPerTeam, @RowSize,
               @MaxSignups, @DeadlineMinutes, @DurationMinutes, @AskAvailability, @AskTroopType, @AskTroopTier, @TroopTierMax,
-              @AskTruegold, @TruegoldMax, @AskNote, @every, @first, @now, @now)
+              @AskTruegold, @TruegoldMax, @AskNote, @every, @first, @recurKind, @recurEvery, @recurDow, @recurDom,
+              @recurTime, @recurZone, @recurStart, @recurEnd, @now, @now)
             """,
             Params(t, Now),
             ct
@@ -165,7 +217,9 @@ public sealed class EventTypeStore(IMySqlDb db, TimeProvider time)
                   max_signups = @MaxSignups, deadline_minutes = @DeadlineMinutes, duration_minutes = @DurationMinutes,
                   ask_availability = @AskAvailability, ask_troop_type = @AskTroopType, ask_troop_tier = @AskTroopTier,
                   troop_tier_max = @TroopTierMax, ask_truegold = @AskTruegold, truegold_max = @TruegoldMax, ask_note = @AskNote,
-                  repeat_every_days = @every, repeat_first_utc = @first, updated_utc = @now
+                  repeat_every_days = @every, repeat_first_utc = @first, recur_kind = @recurKind, recur_every = @recurEvery,
+                  recur_dow = @recurDow, recur_dom = @recurDom, recur_local_time = @recurTime, recur_zone = @recurZone,
+                  recur_start = @recurStart, recur_end = @recurEnd, updated_utc = @now
                 WHERE id = @Id
                 """,
                 Params(t, Now),

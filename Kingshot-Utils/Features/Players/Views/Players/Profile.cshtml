@@ -62,7 +62,7 @@
                 }
                 @if (p.Alliance is { } a && p.Kid is { } akid)
                 {
-                    <a class="k-chip" href="/alliances/@akid.ToString(inv)/@Uri.EscapeDataString(a.Tag)"><bdi dir="auto">[@a.Tag]</bdi> @Html.GameName(a.Name)</a>
+                    <a class="k-chip" href="/alliances/@akid.ToString(inv)/@Uri.EscapeDataString(a.Tag)">@Html.AllianceTag(a.Tag) @Html.GameName(a.Name)</a>
                     @if (!string.IsNullOrEmpty(a.RankLabel))
                     {
                         <span class="k-chip" dir="ltr">@a.RankLabel</span>
@@ -72,7 +72,7 @@
                 {
                     @* Without a kingdom there is no alliance page to link to: show the tag as text. *@
                     <span class="k-chip">
-                        <bdi dir="auto">[@plain.Tag]</bdi> @Html.GameName(plain.Name)
+                        @Html.AllianceTag(plain.Tag) @Html.GameName(plain.Name)
                         @if (!string.IsNullOrEmpty(plain.RankLabel))
                         {
                             <span class="k-chip" dir="ltr">@plain.RankLabel</span>

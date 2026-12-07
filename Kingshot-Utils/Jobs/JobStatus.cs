@@ -23,8 +23,9 @@ public static class JobNames
     public const string GiftCodes = "gift-codes";
     public const string SearchRebuild = "search-rebuild";
     public const string ChangeDetection = "change-detection";
+    public const string ScheduleMapping = "schedule-mapping";
 
-    public static readonly IReadOnlyList<string> All = [Crawler, RosterSync, GiftRedeem, GiftCodes, SearchRebuild, ChangeDetection];
+    public static readonly IReadOnlyList<string> All = [Crawler, RosterSync, GiftRedeem, GiftCodes, SearchRebuild, ChangeDetection, ScheduleMapping];
 
     /// <summary>Jobs that only run when the owner starts them: they have no schedule and are never "stalled" while idle.</summary>
     public static bool IsOnDemand(string job) => job == SearchRebuild;
@@ -223,6 +224,13 @@ public sealed partial class JobStatus(IMySqlDb db, TimeProvider time, ILogger<Jo
             },
             ct
         );
+
+    /// <summary>The state a job last reported, or null when it never reported. Throws when the database does.</summary>
+    public async Task<JobState?> StateOfAsync(string job, CancellationToken ct = default) =>
+        await db.QuerySingleOrDefaultAsync<string>("SELECT state FROM job_status WHERE job = @job", new { job }, ct: ct) is { } state
+        && Enum.TryParse<JobState>(state, out var parsed)
+            ? parsed
+            : null;
 
     /// <summary>Every job that has ever reported. Throws when the database does, so the Overview can say it could not check.</summary>
     public async Task<IReadOnlyList<JobStatusRow>> AllAsync(CancellationToken ct = default) => (

@@ -1,0 +1,98 @@
+/* What's new (/changelog) and the "new" dot that menu items carry. Cards, chips and the pager do most of the work. */
+@layer k-components {
+  /* The dot: a small accent circle next to a label, or on the corner of an icon button. The spoken word is a .k-sr next to it. */
+  .k-dot {
+    display: inline-block;
+    flex: none;
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    margin-inline-start: var(--k-space-1);
+    border-radius: var(--k-radius-pill);
+    background: var(--k-accent);
+    vertical-align: middle;
+  }
+
+  .k-dot--corner {
+    position: absolute;
+    inset-block-start: 0.1rem;
+    inset-inline-end: 0.1rem;
+    box-sizing: content-box;
+    margin: 0;
+    border: 2px solid var(--k-surface);
+  }
+}
+
+@layer k-pages {
+  .k-chlog {
+    display: grid;
+    gap: var(--k-space-4);
+    align-content: start;
+  }
+
+  .k-chlog-month {
+    margin: var(--k-space-3) 0 0;
+    font-size: var(--k-text-lg);
+    font-weight: 700;
+  }
+
+  .k-chlog-list {
+    display: grid;
+    gap: var(--k-space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-chlog-entry {
+    display: grid;
+    gap: var(--k-space-2);
+    scroll-margin-block-start: 5rem;
+  }
+
+  .k-chlog-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-2);
+  }
+
+  .k-chlog-date {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-chlog-anchor {
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+    margin-inline-start: auto;
+    color: var(--k-text-2);
+    text-decoration: none;
+  }
+
+  .k-chlog-title {
+    margin: 0;
+    font-size: var(--k-text-lg);
+    font-weight: 650;
+  }
+
+  .k-chlog-body {
+    display: grid;
+    gap: var(--k-space-2);
+    overflow-wrap: anywhere;
+  }
+
+  .k-chlog-body p,
+  .k-chlog-body ul {
+    margin: 0;
+  }
+
+  .k-chlog-body ul {
+    padding-inline-start: var(--k-space-4);
+  }
+
+  .k-chlog-try {
+    margin: 0;
+  }
+}

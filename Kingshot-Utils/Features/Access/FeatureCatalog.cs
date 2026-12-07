@@ -63,6 +63,9 @@ public static class FeatureCatalog
         new("alliance.shield-burn", "signed-in", FeatureGroups.Intel, Sensitivity: FeatureSensitivity.ShieldBurn),
         new("kvk.shield-status", "signed-in", FeatureGroups.KvK, Sensitivity: FeatureSensitivity.ShieldBurn),
         new("advisor.use", "signed-in", FeatureGroups.Tools),
+        new("intel.search", "everyone", FeatureGroups.Intel),
+        new("search.live-lookup", "signed-in", FeatureGroups.Intel),
+        new("changelog.view", "everyone", FeatureGroups.Site),
     ];
 
     public static FeatureDefinition? Find(string? key) => All.FirstOrDefault(f => string.Equals(f.Key, key, StringComparison.Ordinal));

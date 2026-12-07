@@ -38,7 +38,7 @@
                     }
                     @if (you.AllianceTag is { } yt && you.Kid is { } ak)
                     {
-                        <a href="/alliances/@ak.ToString(CultureInfo.InvariantCulture)/@Uri.EscapeDataString(yt)" dir="ltr">[@yt]</a>
+                        <a href="/alliances/@ak.ToString(CultureInfo.InvariantCulture)/@Uri.EscapeDataString(yt)" >@Html.AllianceTag(yt)</a>
                     }
                 </p>
             </div>

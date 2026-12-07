@@ -19,7 +19,7 @@ public class AdminJobsPanelTests
     private static readonly DateTimeOffset Now = new(2026, 11, 29, 12, 0, 0, TimeSpan.Zero);
     private static readonly TimeSpan Stall = TimeSpan.FromMinutes(30);
 
-    private static readonly string[] Order = [JobNames.Crawler, JobNames.RosterSync, JobNames.GiftRedeem, JobNames.GiftCodes, JobNames.SearchRebuild, JobNames.ChangeDetection];
+    private static readonly string[] Order = [JobNames.Crawler, JobNames.RosterSync, JobNames.GiftRedeem, JobNames.GiftCodes, JobNames.SearchRebuild, JobNames.ChangeDetection, JobNames.ScheduleMapping];
 
     private static JobStatusRow Row(string job, JobState state, DateTimeOffset? updated = null, string? error = null) =>
         new(job, state, null, Now.AddMinutes(-5), error, null, null, null, updated ?? Now);
@@ -54,7 +54,7 @@ public class AdminJobsPanelTests
         );
 
         Assert.Equal(
-            [JobDisplay.Stalled, JobDisplay.Failed, JobDisplay.Paused, JobDisplay.Off, JobDisplay.Idle, JobDisplay.NotRun],
+            [JobDisplay.Stalled, JobDisplay.Failed, JobDisplay.Paused, JobDisplay.Off, JobDisplay.Idle, JobDisplay.NotRun, JobDisplay.NotRun],
             rows.Select(r => r.State)
         );
     }
@@ -132,6 +132,8 @@ public class AdminJobsPanelTests
             sp.GetRequiredService<CrawlerJob>(),
             jobs,
             sp.GetRequiredService<ISiteSettingsService>(),
+            sp.GetRequiredService<Kingshot_Utils.Features.AdminSite.INeedsYouService>(),
+            sp.GetRequiredService<Kingshot_Utils.Settings.ISettings>(),
             time,
             NullLogger<AdminOverviewService>.Instance
         );
@@ -157,7 +159,7 @@ public class AdminJobsPanelTests
         Assert.False(overview.Jobs!.Unknown);
         Assert.Equal(Order, overview.Jobs.Rows.Select(r => r.Job));
         Assert.Equal(
-            [JobDisplay.NotRun, JobDisplay.Failed, JobDisplay.Idle, JobDisplay.Stalled, JobDisplay.NotRun, JobDisplay.NotRun],
+            [JobDisplay.NotRun, JobDisplay.Failed, JobDisplay.Idle, JobDisplay.Stalled, JobDisplay.NotRun, JobDisplay.NotRun, JobDisplay.NotRun],
             overview.Jobs.Rows.Select(r => r.State)
         );
         Assert.Equal(4, overview.Jobs.Rows[2].Backlog);

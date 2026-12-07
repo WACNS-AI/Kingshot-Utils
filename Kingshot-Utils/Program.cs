@@ -6,6 +6,7 @@ using Kingshot_Utils.Features.Accounts;
 using Kingshot_Utils.Features.AdminSite;
 using Kingshot_Utils.Features.Advisor;
 using Kingshot_Utils.Features.BearHunt;
+using Kingshot_Utils.Features.Changelog;
 using Kingshot_Utils.Features.Entry;
 using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.Eligibility;
@@ -17,9 +18,11 @@ using Kingshot_Utils.Features.Insights;
 using Kingshot_Utils.Features.Intel.Changes;
 using Kingshot_Utils.Features.Kvk;
 using Kingshot_Utils.Features.Mood;
+using Kingshot_Utils.Features.Notifications;
 using Kingshot_Utils.Features.Plans;
 using Kingshot_Utils.Features.Quota;
 using Kingshot_Utils.Features.Refresh;
+using Kingshot_Utils.Features.Schedule;
 using Kingshot_Utils.Features.Scout;
 using Kingshot_Utils.Features.AllianceAccents;
 using Kingshot_Utils.Features.ShareCards;
@@ -27,6 +30,7 @@ using Kingshot_Utils.Features.Search;
 using Kingshot_Utils.GameData;
 using Kingshot_Utils.Features.Theming;
 using Kingshot_Utils.Localization;
+using Kingshot_Utils.Localization.Audit;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.Platform;
 using Kingshot_Utils.Security;
@@ -89,7 +93,10 @@ services.AddGiftCodes();
 services.AddImages(); // game images are stored in the database and served from /img/<hash>; browsers never load them from elsewhere
 services.AddGiftCodeWorkers();
 services.AddEvents();
+services.AddNotifications(); // fan-out, delivery and retention jobs; after the features whose events it listens to
 services.AddBearHunt();
+services.AddSchedule();
+services.AddChangelog(); // what's new, the "new" dots, and the job that announces scheduled entries
 services.AddMightPulse(builder.Configuration);
 services.AddMightPulseKeys();
 services.AddRefresh();
@@ -97,6 +104,7 @@ services.AddQuota(); // the planner, its consumers and the daily plan record (it
 
 // Admin, then the pages that read the stored data.
 services.AddAdminSite();
+services.AddLanguageAudit(); // /admin/languages: resource, site name and event type texts per language (Localization/Audit)
 services.AddScout();
 services.AddKvk();
 services.AddHome();
@@ -212,6 +220,8 @@ app.Use(
     }
 );
 app.UseMiddleware<SiteRequestLocalizationMiddleware>();
+app.UseMiddleware<Kingshot_Utils.Features.Shell.LegacyRedirectMiddleware>(); // old, moved addresses answer with a redirect before routing (Features/Shell/LegacyRedirects.cs)
+app.UseMiddleware<NumberStyleMiddleware>(); // the language's number style on CurrentCulture, so every ToString("N0") prints like the helpers (Localization/LanguageNumberStyles.cs)
 app.UseRouting();
 app.UseMiddleware<Kingshot_Utils.Diagnostics.RequestDeadlineMiddleware>(); // a request that runs past its deadline is answered 503 (Diagnostics/RequestDeadline.cs)
 app.UseVersionedAssetCaching(); // ?v= files: cached for a year (Security/VersionedAssetCaching.cs)

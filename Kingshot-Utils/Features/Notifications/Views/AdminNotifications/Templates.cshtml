@@ -1,0 +1,75 @@
+@using Kingshot_Utils.Features.Notifications
+@using Kingshot_Utils.Features.Notifications.Controllers
+@model TemplatesPage
+@{
+    ViewData["Title"] = L["Admin.Notify.Templates.Title"].Value;
+    var doneKey = Context.Request.Query["done"].ToString();
+    if (doneKey is "saved" or "reset")
+        ViewData[Kingshot_Utils.Admin.AdminShellKeys.Done] = (doneKey, "Admin.Notify.Templates.Done." + doneKey);
+}
+
+<div class="k-adm-stack">
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Admin.Notify.Templates.Heading"].Value, L["Admin.Notify.Templates.Help"].Value, null, null, "notify-templates-title")' />
+
+    @if (Model.Error is { } error)
+    {
+        <div data-template-error="@error">
+            <partial name="K/_Notice" model='new KNoticeVm("error", L["Admin.Notify.Templates.Error." + error].Value, null)' />
+        </div>
+    }
+
+    @foreach (var row in Model.Rows)
+    {
+        var t = row.Type;
+        <k-card data-type="@t.Key" id="t-@t.Key.Replace('.', '-')">
+            <form method="post" action="/admin/notifications/templates/@t.Key" class="k-adm-stack" k-owner-only>
+                @Html.AntiForgeryToken()
+                <h2 class="k-adm-card-title">
+                    <span dir="auto">@L[t.TitleKey]</span>
+                    <span class="k-adm-sub"><code dir="ltr">@t.Key</code> · @L["Notify.Group." + t.Group]</span>
+                    @if (row.Modified)
+                    {
+                        <span class="k-badge" data-template-modified>@L["Settings.Field.Modified"]</span>
+                    }
+                </h2>
+
+                @if (row.Gap)
+                {
+                    <div data-template-gap>
+                        <partial name="K/_Notice" model='new KNoticeVm("warn", L["Admin.Notify.Templates.Gap"].Value, null)' />
+                    </div>
+                }
+
+                @foreach (var lang in row.Languages)
+                {
+                    <fieldset class="k-adm-stack" data-language="@lang.Language">
+                        <legend dir="auto">@System.Globalization.CultureInfo.GetCultureInfo(lang.Language).NativeName (@lang.Language)</legend>
+                        <k-field label="@L["Admin.Notify.Templates.TitleField"].Value" hint="@lang.DefaultTitle">
+                            <input id="title-@t.Key-@lang.Language" name="title-@lang.Language" dir="@(lang.Rtl ? "rtl" : "ltr")" maxlength="@NotifyTemplatePreview.MaxTitle" autocomplete="off" value="@lang.Title" />
+                        </k-field>
+                        <k-field label="@L["Admin.Notify.Templates.BodyField"].Value" hint="@lang.DefaultBody">
+                            <textarea id="body-@t.Key-@lang.Language" name="body-@lang.Language" rows="2" dir="@(lang.Rtl ? "rtl" : "ltr")" maxlength="@NotifyTemplatePreview.MaxBody">@lang.Body</textarea>
+                        </k-field>
+                        <p class="k-adm-small" data-template-preview dir="@(lang.Rtl ? "rtl" : "ltr")">
+                            <span class="k-adm-mute">@L["Admin.Notify.Templates.Preview"]:</span>
+                            <b>@lang.PreviewTitle</b> · @lang.PreviewBody
+                        </p>
+                        @if (lang.Unknown.Count > 0)
+                        {
+                            <p class="k-adm-small" data-template-unknown>@L["Admin.Notify.Templates.Unknown"]: <code dir="ltr">@string.Join(", ", lang.Unknown.Select(u => "{" + u + "}"))</code></p>
+                        }
+                    </fieldset>
+                }
+
+                <div class="k-adm-actions">
+                    <k-button type="submit" name="action" value="save">@L["Settings.Group.Save"]</k-button>
+                    <k-button type="submit" kind="glass" name="action" value="preview">@L["Admin.Notify.Templates.PreviewButton"]</k-button>
+                    @if (row.Modified)
+                    {
+                        <k-button type="submit" kind="glass" name="action" value="reset" formnovalidate>@L["Admin.Notify.Templates.ResetButton"]</k-button>
+                    }
+                </div>
+            </form>
+        </k-card>
+    }
+</div>

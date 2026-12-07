@@ -1,17 +1,24 @@
 @using Kingshot_Utils.Features
 @model string?
 @inject Kingshot_Utils.Localization.SafeSiteSettings Site
+@inject Kingshot_Utils.Settings.ISettings Settings
+@inject Kingshot_Utils.Features.Accounts.CurrentVisitor Visitor
 @* The spotlight search, drawn in the shell's three search slots: a button in the top bar ("topbar", desktop), a round button above the
-   tab bar ("tabbar", phone) and the dialog itself ("dialog"). The buttons are links to /search, so without scripts they open the
-   full search page; js/k/spotlight.js turns them into the dialog. The dialog is a combobox over the results of /search/suggest.    Any other slot (the layout's "scripts" pass) renders nothing: the module is named through PageModules. *@
+   tab bar ("tabbar", phone) and the dialog itself ("dialog"). The buttons are links to /intel, so without scripts they open the
+   full search page; js/k/spotlight.js turns them into the dialog. The dialog is a combobox over the results of /intel/suggest.
+   Any other slot (the layout's "scripts" pass) renders nothing: the module is named through PageModules. *@
 @{
     Html.UseModule(PageModules.KSpotlight);
     var label = L["Search.Spot.Open"].Value;
+    var recentsMax = Settings.Current(Kingshot_Utils.Features.Search.SearchSettings.RecentsMax);
+    var recents = recentsMax <= 0 ? "off" : Visitor.UserId is not null ? "server" : "local";
 }
 @if (Model == "dialog")
 {
     <dialog class="k-spot" id="k-spotlight" aria-label="@label" closedby="any" data-k-spotlight-dialog>
-        <form class="k-spot-form" method="get" action="~/search" role="search" data-spot-form data-min="@((await Site.GetAsync(Context.RequestAborted)).SearchMinChars)" data-suggest-url="@Url.Content("~/search/suggest")">
+        <form class="k-spot-form" method="get" action="~/intel" role="search" data-spot-form data-min="@((await Site.GetAsync(Context.RequestAborted)).SearchMinChars)" data-suggest-url="@Url.Content("~/intel/suggest")"
+              data-recents-url="@Url.Content("~/intel/recents")" data-recents="@recents" data-recents-max="@recentsMax"
+              data-delay="@Settings.Current(Kingshot_Utils.Features.Search.SearchSettings.DebounceMs)" data-skeleton="@Settings.Current(Kingshot_Utils.Features.Search.SearchSettings.SkeletonDelayMs)">
             <svg class="k-spot-icon" aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
             <input class="k-spot-input" id="k-spot-input" type="search" name="q" dir="auto" maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"
                    role="combobox" aria-expanded="false" aria-controls="k-spot-list" aria-autocomplete="list" aria-haspopup="listbox"
@@ -25,7 +32,18 @@
             <p class="k-spot-hint" data-spot-hint data-idle="@L["Search.Spot.Hint"]">@L["Search.Spot.Hint"]</p>
             @* Always here, so the input's aria-controls never points at nothing; the script fills it. *@
             <div class="k-spot-list" id="k-spot-list" role="listbox" aria-label="@L["Search.Spot.Results"]" data-spot-list hidden></div>
+            @* Three rows shown while a request is out for longer than the skeleton delay; aria-busy is set on the results region meanwhile. *@
+            <div class="k-spot-skeleton" aria-hidden="true" data-spot-skeleton hidden><span></span><span></span><span></span></div>
+            <p class="k-spot-hint k-spot-error" data-spot-error hidden>@L["Search.Error"] <button type="button" class="k-spot-retry" data-spot-retry>@L["Search.Retry"]</button></p>
         </div>
+        <p class="k-spot-all"><a href="~/intel" data-spot-all>@L["Search.SeeAll"]</a></p>
+        @if (recents == "server")
+        {
+            <form method="post" action="~/intel/recent" data-spot-recent hidden>
+                <input type="hidden" name="kind" value=""/>
+                <input type="hidden" name="ref_key" value=""/>
+            </form>
+        }
         <p class="k-spot-keys" aria-hidden="true">@L["Search.Spot.Keys"]</p>
         <p class="k-sr" role="status" aria-live="polite" data-spot-status></p>
     </dialog>
@@ -33,7 +51,7 @@
 else if (Model is null or "topbar" or "tabbar")
 {
     var tab = Model == "tabbar";
-    <a class="k-spot-btn@(tab ? " k-spot-btn--tab" : "")" href="~/search" data-k-spotlight-open aria-haspopup="dialog" aria-keyshortcuts="/ Control+K Meta+K" aria-label="@(tab ? label : null)">
+    <a class="k-spot-btn@(tab ? " k-spot-btn--tab" : "")" href="~/intel" data-k-spotlight-open aria-haspopup="dialog" aria-keyshortcuts="/ Control+K Meta+K" aria-label="@(tab ? label : null)">
         <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         @if (!tab)
         {
