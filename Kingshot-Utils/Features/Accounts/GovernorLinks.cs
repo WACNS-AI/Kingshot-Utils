@@ -1,10 +1,12 @@
 using Dapper;
 using Kingshot_Utils.Data;
+using Kingshot_Utils.DomainEvents;
+using Kingshot_Utils.Features.Me;
 using MySqlConnector;
 
 namespace Kingshot_Utils.Features.Accounts;
 
-/// <summary>An account's own governor. Never verified: it is shown as "Your player", never as proof of ownership.</summary>
+/// <summary>An account's own governor. A link is not proof of ownership; that is a row in <c>governor_verifications</c> (<see cref="IGovernorVerification"/>).</summary>
 public sealed record GovernorLink(long UserId, string GovernorId, DateTime LinkedUtc);
 
 public enum GovernorLinkResult
@@ -20,7 +22,7 @@ public enum GovernorLinkResult
 /// One governor per account and one account per governor (<c>governor_links</c>). Linking replaces the account's
 /// previous player; an ID another account holds is refused, never taken.
 /// </summary>
-public sealed class GovernorLinkStore(IMySqlDb db, TimeProvider time)
+public sealed class GovernorLinkStore(IMySqlDb db, TimeProvider time, IDomainEventPublisher events)
 {
     public Task<GovernorLink?> GetAsync(long userId, CancellationToken ct = default) =>
         db.QuerySingleOrDefaultAsync<GovernorLink>(
@@ -46,12 +48,14 @@ public sealed class GovernorLinkStore(IMySqlDb db, TimeProvider time)
     public async Task<GovernorLinkResult> LinkAsync(long userId, string governorId, CancellationToken ct = default)
     {
         var result = GovernorLinkResult.Linked;
+        string? replaced = null;
         try
         {
             await db.InTransactionAsync(
                 async (conn, tx) =>
                 {
                     result = GovernorLinkResult.Linked;
+                    replaced = null;
                     var holder = await conn.ExecuteScalarAsync<long?>(
                         new CommandDefinition(
                             "SELECT user_id FROM governor_links WHERE governor_id = @governorId FOR UPDATE",
@@ -61,12 +65,24 @@ public sealed class GovernorLinkStore(IMySqlDb db, TimeProvider time)
                         )
                     );
                     if (holder == userId)
+                    {
+                        replaced = governorId; // already linked: nothing changes, no events
                         return;
+                    }
                     if (holder is not null)
                     {
                         result = GovernorLinkResult.HeldByOther;
                         return;
                     }
+
+                    replaced = await conn.ExecuteScalarAsync<string?>(
+                        new CommandDefinition(
+                            "SELECT governor_id FROM governor_links WHERE user_id = @userId FOR UPDATE",
+                            new { userId },
+                            tx,
+                            cancellationToken: ct
+                        )
+                    );
 
                     // Delete then insert (not an upsert): with two unique keys an upsert could touch the other account's row.
                     // A duplicate on the insert rolls the delete back too.
@@ -101,9 +117,40 @@ public sealed class GovernorLinkStore(IMySqlDb db, TimeProvider time)
             return GovernorLinkResult.HeldByOther;
         }
 
+        if (result == GovernorLinkResult.Linked && !string.Equals(replaced, governorId, StringComparison.Ordinal))
+        {
+            var now = time.GetUtcNow().UtcDateTime;
+            if (replaced is not null)
+                await events.PublishAsync(new GovernorUnlinked(userId, replaced, now), ct);
+            await events.PublishAsync(new GovernorLinked(userId, governorId, now), ct);
+        }
+
         return result;
     }
 
-    public Task UnlinkAsync(long userId, CancellationToken ct = default) =>
-        db.ExecuteAsync("DELETE FROM governor_links WHERE user_id = @userId", new { userId }, ct);
+    /// <summary>Removes the account's link. Verification is not touched: linking back to the same ID restores it.</summary>
+    public async Task UnlinkAsync(long userId, CancellationToken ct = default)
+    {
+        string? previous = null;
+        await db.InTransactionAsync(
+            async (conn, tx) =>
+            {
+                previous = await conn.ExecuteScalarAsync<string?>(
+                    new CommandDefinition(
+                        "SELECT governor_id FROM governor_links WHERE user_id = @userId FOR UPDATE",
+                        new { userId },
+                        tx,
+                        cancellationToken: ct
+                    )
+                );
+                if (previous is not null)
+                    await conn.ExecuteAsync(
+                        new CommandDefinition("DELETE FROM governor_links WHERE user_id = @userId", new { userId }, tx, cancellationToken: ct)
+                    );
+            },
+            ct
+        );
+        if (previous is not null)
+            await events.PublishAsync(new GovernorUnlinked(userId, previous, time.GetUtcNow().UtcDateTime), ct);
+    }
 }
