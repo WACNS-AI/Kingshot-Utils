@@ -20,6 +20,9 @@ public static class PageModules
     public const string Admin = "admin";
     public const string Signups = "signups";
 
+    /// <summary>The Intel page (js/features/intel.js): the "/" key, the autofocus, the type chips and the signed-out visitor's recents.</summary>
+    public const string Intel = "intel";
+
     /// <summary>The v2 shell's bottom sheet (js/k/sheet.js). A name starting with <c>k/</c> is a v2 module outside js/features/.</summary>
     public const string KSheet = "k/sheet";
 
