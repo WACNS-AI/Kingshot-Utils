@@ -26,7 +26,11 @@ function isStaticAsset(url) {
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(STATIC_CACHE)
-      .then(cache => Promise.all(CONFIG.precache.map(u => cache.add(new Request(u, { credentials: 'omit' })).catch(() => {}))))
+      .then(cache => Promise.all(CONFIG.precache.map(u => {
+        const added = cache.add(new Request(u, { credentials: 'omit' }));
+        // The offline page must be saved or the install fails (and is retried); the brand images are optional.
+        return u === CONFIG.offlineUrl ? added : added.catch(() => {});
+      })))
       .then(() => self.skipWaiting())
   );
 });
@@ -60,13 +64,14 @@ function trim(cache) {
   });
 }
 
-function cacheFirst(request) {
+function cacheFirst(event, request) {
   return caches.open(STATIC_CACHE).then(cache =>
     cache.match(request).then(hit => {
       if (hit) return hit;
       return fetch(request).then(response => {
         if (response.ok && response.type === 'basic') {
-          cache.put(request, response.clone()).then(() => trim(cache)).catch(() => {});
+          // Keep the worker alive until the copy is saved and the cache trimmed.
+          event.waitUntil(cache.put(request, response.clone()).then(() => trim(cache)).catch(() => {}));
         }
         return response;
       });
@@ -79,10 +84,10 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return; // posts and everything else go straight to the network
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return; // other sites (the MightPulse image CDN): network only
+  if (isNever(url.pathname)) return; // personal, admin and sign-in paths: never answered by the worker, not even with the offline page
   if (request.mode === 'navigate') {
     event.respondWith(navigate(request)); // the page itself is never stored
     return;
   }
-  if (isNever(url.pathname)) return;
-  if (isStaticAsset(url)) event.respondWith(cacheFirst(request));
+  if (isStaticAsset(url)) event.respondWith(cacheFirst(event, request));
 });

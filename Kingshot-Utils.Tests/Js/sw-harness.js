@@ -51,15 +51,58 @@ async function lifecycle(scope, type) {
 // Replays a fetch; returns { handled, response }.
 async function replay(scope, req) {
   let answer; let handled = false;
-  scope.dispatch('fetch', { request: Object.assign({ method: 'GET', mode: 'no-cors' }, req), respondWith: p => { handled = true; answer = p; } });
-  return { handled, response: handled ? await answer : null };
+  const waits = [];
+  scope.dispatch('fetch', { request: Object.assign({ method: 'GET', mode: 'no-cors' }, req), respondWith: p => { handled = true; answer = p; }, waitUntil: p => { waits.push(p); } });
+  return { handled, waits, response: handled ? await answer : null };
 }
 
 const fail = m => { console.error('FAIL: ' + m); process.exit(1); };
 const ok = (c, m) => { if (!c) fail(m); };
 const okRes = (url, extra) => Object.assign({ ok: true, type: 'basic', url, clone() { return this; } }, extra || {});
 
-(async () => {
+const mode = process.argv[3] || 'all';
+
+async function installMode() {
+  // The offline page must be saved or the install fails; a missing brand image does not fail it.
+  const failing = u => Promise.reject(new Error('down'));
+  const bad = makeScope(function (u) { return failing(u); });
+  // cache.add in the stub never rejects, so make it reject for chosen urls.
+  const mk = reject => {
+    const sc = makeScope(() => Promise.resolve(okRes('x')));
+    const open = sc.ctx.caches.open;
+    sc.ctx.caches.open = n => open(n).then(c => Object.assign({}, c, { add: r => (reject(r.url) ? Promise.reject(new Error('add')) : c.add(r)) }));
+    return sc;
+  };
+  let failed = false;
+  const a = mk(u => u.endsWith('/offline'));
+  let p = null; a.dispatch('install', { waitUntil: x => { p = x; } });
+  await p.catch(() => { failed = true; });
+  ok(failed, 'install fails when /offline cannot be cached');
+  const b = mk(u => u.includes('/img/'));
+  p = null; b.dispatch('install', { waitUntil: x => { p = x; } });
+  await p; // must resolve
+}
+
+async function neverMode() {
+  const scope = makeScope(() => Promise.reject(new Error('offline')));
+  await lifecycle(scope, 'install');
+  for (const path of ['/signin/callback', '/account/x', '/admin', '/notifications', '/me/calendar.ics'])
+    ok(!(await replay(scope, { url: ORIGIN + path, mode: 'navigate' })).handled, path + ' navigation is never answered by the worker');
+  ok((await replay(scope, { url: ORIGIN + '/players', mode: 'navigate' })).handled, 'an ordinary page still gets the offline fallback');
+}
+
+async function waitUntilMode() {
+  const scope = makeScope(u => Promise.resolve(okRes(u.url)));
+  await lifecycle(scope, 'install');
+  const r = await replay(scope, { url: ORIGIN + '/css/a.css?v=1' });
+  ok(r.handled && r.waits.length === 1, 'the cache write is tied to the fetch event with waitUntil');
+  await Promise.all(r.waits);
+}
+
+if (mode === 'install') installMode().then(() => console.log('ok')).catch(e => fail(e && e.stack || String(e)));
+else if (mode === 'never') neverMode().then(() => console.log('ok')).catch(e => fail(e && e.stack || String(e)));
+else if (mode === 'waituntil') waitUntilMode().then(() => console.log('ok')).catch(e => fail(e && e.stack || String(e)));
+else (async () => {
   const hits = [];
   let online = true;
   const scope = makeScope(u => { hits.push(u.url || u); return online ? Promise.resolve(okRes(u.url || u, { fromNetwork: true })) : Promise.reject(new Error('offline')); });

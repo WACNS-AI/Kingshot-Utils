@@ -23,7 +23,18 @@ public class ServiceWorkerScriptTests
         new("/offline", ["/offline", "/img/k/mark-on-dark.svg?v=a", "/img/k/icon-192.png?v=b"], timeout, max);
 
     [NodeFact]
-    public void The_worker_keeps_only_static_files_and_the_offline_page()
+    public void The_worker_keeps_only_static_files_and_the_offline_page() => RunHarness(null);
+
+    [NodeFact]
+    public void Install_fails_when_the_offline_page_cannot_be_saved_but_not_for_brand_images() => RunHarness("install");
+
+    [NodeFact]
+    public void Excluded_paths_are_never_answered_with_the_offline_page() => RunHarness("never");
+
+    [NodeFact]
+    public void The_cache_write_is_tied_to_the_fetch_event_with_waitUntil() => RunHarness("waituntil");
+
+    private static void RunHarness(string? mode)
     {
         var node = NodeRuntime.Require();
         var sw = Path.Combine(Path.GetTempPath(), $"ks-sw-{Guid.NewGuid():N}.js");
@@ -33,6 +44,8 @@ public class ServiceWorkerScriptTests
             var psi = new ProcessStartInfo(node) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
             psi.ArgumentList.Add(Path.Combine(RepoRoot(), "Kingshot-Utils.Tests", "Js", "sw-harness.js"));
             psi.ArgumentList.Add(sw);
+            if (mode is not null)
+                psi.ArgumentList.Add(mode);
             using var p = Process.Start(psi)!;
             var output = p.StandardOutput.ReadToEnd() + p.StandardError.ReadToEnd();
             Assert.True(p.WaitForExit(30_000));
