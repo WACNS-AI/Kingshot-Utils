@@ -111,7 +111,7 @@ public sealed class GiftCodePagePlanner(
                     IsNew(c),
                     status,
                     GiftCodeDisplay.ToneOf(c.ExpiresUtc, now, soonHours, urgentMinutes),
-                    GiftCodeDisplay.ShowChecked(c.ExpiryCheckedUtc, now, checkedHours) ? c.ExpiryCheckedUtc : null,
+                    GiftCodeDisplay.CheckSucceeded(c.ExpiryCheckNote) && GiftCodeDisplay.ShowChecked(c.ExpiryCheckedUtc, now, checkedHours) ? c.ExpiryCheckedUtc : null,
                     count is { } n3 && GiftCodeDisplay.ShowClaimCount(n3, showCounts, countMin) ? n3 : null,
                     redeemNow
                 );
@@ -172,7 +172,7 @@ public sealed class GiftCodePagePlanner(
             var (claimed, total) = await redeem.ClaimProgressAsync(other, ct);
             var state = player is null ? GiftPanelState.NotRegistered : player.Paused ? GiftPanelState.Paused : GiftPanelState.Registered;
             var off = new ActionVm(l["GiftCodes.ClaimAll.Plain"].Value, "/gift-codes/claim-all", false, [], EligibilityStep.None);
-            card = new GiftCardVm(state, other, player?.Nickname, (int)total, (int)claimed, null, null, off, null) { PausedReason = player?.Paused == true ? player.PausedReason ?? "owner" : null };
+            card = new GiftCardVm(state, other, player?.Nickname, (int)total, (int)claimed, null, null, off, req.OwnerRun) { PausedReason = player?.Paused == true ? player.PausedReason ?? "owner" : null };
         }
         else
         {

@@ -115,4 +115,13 @@ public class GiftCodeDisplayTests
         Assert.All(defs.Values, d => Assert.Equal("giftcodes", d.Group));
         Assert.All(defs.Values.Where(d => d.Type == SettingType.Enum), d => Assert.Contains((string)d.Default, d.Allowed!));
     }
+
+    [Theory]
+    [InlineData("Success: SUCCESS", true)]
+    [InlineData("AlreadyRedeemed", true)]
+    [InlineData("InvalidId: bad", false)]
+    [InlineData("NeedsManual", false)]
+    [InlineData("Failed: timeout", false)]
+    [InlineData(null, false)]
+    public void Only_a_game_acceptance_counts_as_still_works(string? note, bool works) => Assert.Equal(works, GiftCodeDisplay.CheckSucceeded(note));
 }

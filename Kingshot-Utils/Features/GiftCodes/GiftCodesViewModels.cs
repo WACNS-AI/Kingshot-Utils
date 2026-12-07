@@ -151,7 +151,7 @@ public sealed record GiftPanelVm(
 );
 
 /// <summary>What the page needs to know about the visitor's request (the controller reads the query string).</summary>
-public sealed record GiftPageRequest(Kingshot_Utils.Features.Me.MeContext Me, int? Page, string? GovernorId, bool OwnerView, string? Notice, int? PastPage = null, string? Open = null)
+public sealed record GiftPageRequest(Kingshot_Utils.Features.Me.MeContext Me, int? Page, string? GovernorId, bool OwnerView, string? Notice, int? PastPage = null, string? Open = null, ClaimRunVm? OwnerRun = null)
 {
     public bool Own => !OwnerView;
 }

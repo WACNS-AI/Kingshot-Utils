@@ -117,9 +117,9 @@ public sealed class GiftCodesController(
                 notice = "not-yours";
         }
 
-        var (_, runNotice) = await FollowedRunAsync(runId, governorId, ct);
+        var (followed, runNotice) = await FollowedRunAsync(runId, governorId, ct);
         notice = runNotice ?? notice;
-        var vm = await planner.BuildAsync(new GiftPageRequest(await meAccessor.GetAsync(ct), page, governorId, ownerView, notice, past, open), ct);
+        var vm = await planner.BuildAsync(new GiftPageRequest(await meAccessor.GetAsync(ct), page, governorId, ownerView, notice, past, open, ownerView && followed is { } fr ? new ClaimRunVm(fr.Id, fr.Status, fr.Active, fr.Codes.Count(c => c.Result is not null), fr.Codes.Count, null) : null), ct);
         if (vm.Panel is { Register.Allowed: true, CanRegister: true })
         {
             var siteKey = await recaptcha.WidgetAsync(ct);

@@ -231,7 +231,7 @@ if (first("claim-run")) {
         if (!event.persisted) {
             return;
         }
-        var forms = document.querySelectorAll('form[action="/home/claim"][data-k-submitted="1"]');
+        var forms = document.querySelectorAll('form[action="/home/claim"][data-k-submitted="1"], form[action="/gift-codes/claim-all"][data-k-submitted="1"]');
         Array.prototype.forEach.call(forms, function (form) {
             var button = claimButton(form);
             delete form.dataset.kSubmitted;

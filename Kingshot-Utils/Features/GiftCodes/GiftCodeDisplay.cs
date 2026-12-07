@@ -51,6 +51,10 @@ public static class GiftCodeDisplay
     public static bool ShowChecked(DateTime? checkedUtc, DateTime nowUtc, int showHours) =>
         showHours > 0 && checkedUtc is { } c && c <= nowUtc.AddMinutes(1) && nowUtc - c < TimeSpan.FromHours(showHours);
 
+    /// <summary>An expiry check says a code works only when the game accepted it (or said it was already redeemed); a refused ID or captcha is not that.</summary>
+    public static bool CheckSucceeded(string? note) =>
+        note is not null && (note.StartsWith("Success", StringComparison.Ordinal) || note.StartsWith("AlreadyRedeemed", StringComparison.Ordinal));
+
     /// <summary>The claimed-by count shows when the owner turned it on and it reaches the minimum (so a count of one never names a person by elimination).</summary>
     public static bool ShowClaimCount(long count, bool enabled, int min) => enabled && count >= Math.Max(1, min);
 }
