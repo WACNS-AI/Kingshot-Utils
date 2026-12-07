@@ -178,6 +178,9 @@ public static class RouteCatalog
         new("admin/gift-redeem/settings", PageKind.Redirect, PageAccess.Owner),
         new("admin/history", PageKind.Html, PageAccess.Owner),
         new("admin/keys", PageKind.Html, PageAccess.Owner),
+        new("admin/languages", PageKind.Html, PageAccess.Owner),
+        // The missing texts as a download.
+        new("admin/languages/missing.csv", PageKind.File, PageAccess.Owner),
         // Open to anyone: a guest gets the login form (see Admin_login_and_claim_answer_as_pinned for an owner).
         new("admin/login", PageKind.Html, PageAccess.Anyone),
         new("admin/logs", PageKind.Html, PageAccess.Owner),

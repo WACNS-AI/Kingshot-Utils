@@ -4,8 +4,16 @@
 import { pollable, reloadKey, showStalled } from "../shared/pending.js";
 
 const lang = document.documentElement.lang || undefined;
-// Latin digits everywhere, as the server renders them (for Arabic too: "." decimals, "," grouping, as Intl en-US).
-const digits = { numberingSystem: "latn" };
+// The digit set the server renders with (<html data-num-digits>, with data-num-decimal and data-num-group for the separators): Latin
+// in Q1, for Arabic too. "native" would use the language's own digits; it only ever reaches display numbers, never IDs, codes or inputs.
+const root = document.documentElement;
+const attr = (name) => (typeof root.getAttribute === "function" ? root.getAttribute(name) : null);
+const numberStyle = {
+    digits: attr("data-num-digits") || "latin",
+    decimal: attr("data-num-decimal") || ".",
+    group: attr("data-num-group") || ","
+};
+const digits = numberStyle.digits === "native" ? {} : { numberingSystem: "latn" };
 
 function fmt(options) {
     try {

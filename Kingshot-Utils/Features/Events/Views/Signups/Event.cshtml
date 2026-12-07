@@ -87,7 +87,7 @@
     <k-card kind="hero" class="k-su-mine" aria-labelledby="signup-mine" data-signup-mine="@mine.GovernorId">
         <h2 class="k-su-heading" id="signup-mine">@L["Signups.YouAreIn"]</h2>
         <p>
-            <span dir="auto">@(mine.Nickname ?? L["Signups.NoName"].Value)</span>
+            @Html.PlayerName(mine.Nickname ?? L["Signups.NoName"].Value)
             <span class="k-su-help" dir="ltr">· @mine.GovernorId</span>
             @if (mine.Power is { } power)
             {

@@ -142,8 +142,8 @@
                         var who = s.Nickname ?? s.GovernorId;
                         <tr data-admin-signup="@s.GovernorId">
                             <th scope="row" data-label="@L["Admin.Events.Player"]">
-                                <span dir="auto">@(s.Nickname ?? "—")</span>
-                                @if (s.AllianceTag is { } tag) { <span class="k-gx-small" dir="ltr">[@tag]</span> }
+                                @Html.PlayerName(s.Nickname ?? "—")
+                                @if (s.AllianceTag is { } tag) { <span class="k-gx-small">@Html.AllianceTag(tag)</span> }
                                 <br/><span class="k-gx-small" dir="ltr">@s.GovernorId</span>
                                 @if (!s.Verified) { <span class="k-badge k-badge--warn" data-unverified>@L["Admin.Events.Unverified"]</span> }
                                 @if (s.Source == SignupService.SourceOwner) { <span class="k-badge">@L["Admin.Events.AddedByOwner"]</span> }

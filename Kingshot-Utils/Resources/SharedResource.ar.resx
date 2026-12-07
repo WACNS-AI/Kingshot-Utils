@@ -4771,4 +4771,58 @@
   <data name="Settings.AdminQueue.I18nWarnCountHelp" xml:space="preserve"><value>تُستخدم عند وصول فحص اللغات. فوق هذا العدد من النصوص الناقصة يصبح العنصر للمراجعة لا ملاحظة.</value></data>
   <data name="Settings.Privacy.RemovalReviewTargetDays" xml:space="preserve"><value>الأيام الموعودة لطلب الخصوصية</value></data>
   <data name="Settings.Privacy.RemovalReviewTargetDaysHelp" xml:space="preserve"><value>مدة المراجعة الموعودة لمن يطلب الإزالة. الطلب الأقدم منها يتحول إلى الأحمر في القائمة.</value></data>
+  <data name="Admin.Tab.Languages" xml:space="preserve"><value>اللغات</value></data>
+  <data name="Page.admin-languages.Words" xml:space="preserve"><value>اللغات, الترجمات, العربية, ناقص, الأرقام, اتجاه الكتابة</value></data>
+  <data name="Admin.Languages.Title" xml:space="preserve"><value>اللغات</value></data>
+  <data name="Admin.Languages.Heading" xml:space="preserve"><value>اللغات</value></data>
+  <data name="Admin.Languages.Help" xml:space="preserve"><value>ما الناقص أو الخاطئ في كل لغة يعرضها الموقع. العلامة تعني أن اللغة مكتملة لهذا المصدر، والرقم هو عدد النصوص التي تحتاج إلى عمل. اختر خلية لعرضها.</value></data>
+  <data name="Admin.Languages.NoFile" xml:space="preserve"><value>لا يوجد ملف ترجمة للغة '{0}'. تعرض الصفحات اللغة الافتراضية.</value></data>
+  <data name="Admin.Languages.Source.resx" xml:space="preserve"><value>نصوص الواجهة</value></data>
+  <data name="Admin.Languages.Source.sitename" xml:space="preserve"><value>اسم الموقع</value></data>
+  <data name="Admin.Languages.Source.eventtypes" xml:space="preserve"><value>أنواع الفعاليات</value></data>
+  <data name="Admin.Languages.Col.Source" xml:space="preserve"><value>المصدر</value></data>
+  <data name="Admin.Languages.Col.Item" xml:space="preserve"><value>النص</value></data>
+  <data name="Admin.Languages.Col.Problem" xml:space="preserve"><value>المشكلة</value></data>
+  <data name="Admin.Languages.Col.Default" xml:space="preserve"><value>اللغة الافتراضية</value></data>
+  <data name="Admin.Languages.Col.Fix" xml:space="preserve"><value>إصلاح</value></data>
+  <data name="Admin.Languages.Fix" xml:space="preserve"><value>إصلاح</value></data>
+  <data name="Admin.Languages.Default" xml:space="preserve"><value>افتراضية</value></data>
+  <data name="Admin.Languages.Ok" xml:space="preserve"><value>مكتملة</value></data>
+  <data name="Admin.Languages.Csv" xml:space="preserve"><value>تنزيل الناقص بصيغة CSV</value></data>
+  <data name="Admin.Languages.Recheck" xml:space="preserve"><value>فحص من جديد</value></data>
+  <data name="Admin.Languages.CheckedAt" xml:space="preserve"><value>آخر فحص</value></data>
+  <data name="Admin.Languages.Done.rechecked" xml:space="preserve"><value>تم الفحص من جديد.</value></data>
+  <data name="Admin.Languages.Detail.Heading" xml:space="preserve"><value>{0} في {1}</value></data>
+  <data name="Admin.Languages.Detail.Empty" xml:space="preserve"><value>لا شيء لعرضه هنا.</value></data>
+  <data name="Admin.Languages.Truncated" xml:space="preserve"><value>يعرض أول {0} من {1}. ملف CSV يحتوي عليها كلها.</value></data>
+  <data name="Admin.Languages.Filter" xml:space="preserve"><value>تصفية حسب المشكلة</value></data>
+  <data name="Admin.Languages.Filter.All" xml:space="preserve"><value>الكل</value></data>
+  <data name="Admin.Languages.Problem.missing" xml:space="preserve"><value>ناقص</value></data>
+  <data name="Admin.Languages.Problem.blank" xml:space="preserve"><value>فارغ</value></data>
+  <data name="Admin.Languages.Problem.placeholder-mismatch" xml:space="preserve"><value>العناصر النائبة مختلفة</value></data>
+  <data name="Admin.Languages.Problem.plural-incomplete" xml:space="preserve"><value>صيغ الجمع ناقصة</value></data>
+  <data name="Admin.Languages.Problem.same-as-default" xml:space="preserve"><value>مطابق للافتراضي (للعلم)</value></data>
+  <data name="Admin.Languages.Settings.Heading" xml:space="preserve"><value>إعدادات اللغات</value></data>
+  <data name="Admin.Languages.Rules.Heading" xml:space="preserve"><value>قواعد العربية والتفاف النص</value></data>
+  <data name="Admin.Languages.Rules.Help" xml:space="preserve"><value>تتبع كل صفحة هذه القواعد العشر. تفحصها الاختبارات في كل صفحة، بالعربية والإنجليزية، بعرض الهاتف وسطح المكتب.</value></data>
+  <data name="Admin.Languages.Rule.R1" xml:space="preserve"><value>الأسماء والوسوم معزولة. تحتفظ أسماء اللاعبين والتحالفات باتجاهها، وتُكتب الوسوم دائماً من اليسار إلى اليمين.</value></data>
+  <data name="Admin.Languages.Rule.R2" xml:space="preserve"><value>الأرقام معزولة وكاملة. لا ينفصل الرقم عن وحدته أو إشارته أو علامة النسبة، ويستخدم الأرقام اللاتينية في كل اللغات.</value></data>
+  <data name="Admin.Languages.Rule.R3" xml:space="preserve"><value>لا تباعد بين الحروف في العربية. التباعد مسموح فقط للنص اللاتيني.</value></data>
+  <data name="Admin.Languages.Rule.R4" xml:space="preserve"><value>لا خط أحادي المسافات في العربية. يُستعمل فقط للرموز والمعرّفات والإحداثيات، وهي من اليسار إلى اليمين.</value></data>
+  <data name="Admin.Languages.Rule.R5" xml:space="preserve"><value>لا تحويل إلى الأحرف الكبيرة في العربية لأنها بلا أحرف كبيرة.</value></data>
+  <data name="Admin.Languages.Rule.R6" xml:space="preserve"><value>مصطلحات اللعبة تبقى لاتينية: KvK وR1 إلى R5 وUTC وTC وVIP ووسوم التحالفات، كلٌّ منها معزول من اليسار إلى اليمين.</value></data>
+  <data name="Admin.Languages.Rule.R7" xml:space="preserve"><value>الرموز المحايدة اتجاهياً لا تنعكس: أسهم الأعلى والأسفل وأيقونات التشغيل والساعات. أما أسهم الرجوع والتالي فتنعكس.</value></data>
+  <data name="Admin.Languages.Rule.R8" xml:space="preserve"><value>تُقسَم التسميات في الصناديق الصغيرة بين الكلمات فقط: التبويبات والبلاطات والشارات ووحدات العد التنازلي.</value></data>
+  <data name="Admin.Languages.Rule.R9" xml:space="preserve"><value>الاسم اللاتيني داخل جملة مترجمة عنصر نائب يُعرض من اليسار إلى اليمين، وتبقى علامات الترقيم في الجملة.</value></data>
+  <data name="Admin.Languages.Rule.R10" xml:space="preserve"><value>تستخدم العربية الخط العربي للعناوين والنص معاً، وتبقى الأرقام بالخط اللاتيني.</value></data>
+  <data name="Setting.i18n.number_styles.Label" xml:space="preserve"><value>نمط الأرقام لكل لغة</value></data>
+  <data name="Setting.i18n.number_styles.Help" xml:space="preserve"><value>إدخال لكل رمز لغة: الأرقام (لاتينية فقط حالياً)، والفاصلة العشرية، وفاصل الآلاف، وإشارة السالب. اللغة بلا إدخال تستخدم تنسيقها الخاص. الأرقام المحلية قادمة لاحقاً.</value></data>
+  <data name="Setting.i18n.number_styles.Native" xml:space="preserve"><value>الأرقام المحلية غير متاحة بعد. استخدم latin.</value></data>
+  <data name="Setting.i18n.number_styles.Shape" xml:space="preserve"><value>استخدم كائناً برموز اللغات، لكلٍّ منها digits وdecimal وgroup وnegative، مع فاصلة عشرية وفاصل آلاف مختلفين.</value></data>
+  <data name="Setting.i18n.audit.same_as_english_ok.Label" xml:space="preserve"><value>مفاتيح يُسمح أن تطابق النص الافتراضي</value></data>
+  <data name="Setting.i18n.audit.same_as_english_ok.Help" xml:space="preserve"><value>المفاتيح التي تبدأ بإحدى هذه البدايات يجوز أن تطابق اللغة الافتراضية (أسماء وأرقام وأسماء اللغات).</value></data>
+  <data name="Setting.i18n.audit.cache_minutes.Label" xml:space="preserve"><value>مدة حفظ فحص اللغات</value></data>
+  <data name="Setting.i18n.audit.cache_minutes.Help" xml:space="preserve"><value>المدة التي تعيد فيها صفحة اللغات استخدام آخر فحص. 0 يعني الفحص في كل مرة.</value></data>
+  <data name="Setting.i18n.audit.in_queue.Label" xml:space="preserve"><value>إظهار النصوص الناقصة في قائمة ما يحتاجك</value></data>
+  <data name="Setting.i18n.audit.in_queue.Help" xml:space="preserve"><value>تسمح لقائمة ما يحتاجك بعدّ النصوص الناقصة والفارغة لكل لغة.</value></data>
 </root>

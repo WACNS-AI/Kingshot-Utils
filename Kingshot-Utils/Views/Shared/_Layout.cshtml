@@ -24,7 +24,7 @@
     PageModules.Use(Context, PageModules.KSheet);
 }
 <!DOCTYPE html>
-<html lang="@shell.Culture" dir="@(rtl ? "rtl" : "ltr")" data-theme="@ThemeIds.ToAttr(shell.Theme)" data-mood="@shell.Mood" style="@(shell.AllianceHue is { } hue ? $"--k-alliance-hue:{hue.ToString(CultureInfo.InvariantCulture)}" : null)">
+<html lang="@shell.Culture" dir="@(rtl ? "rtl" : "ltr")" data-theme="@ThemeIds.ToAttr(shell.Theme)" data-mood="@shell.Mood" data-num-digits="latin" data-num-decimal="@CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator" data-num-group="@CultureInfo.CurrentCulture.NumberFormat.NumberGroupSeparator" style="@(shell.AllianceHue is { } hue ? $"--k-alliance-hue:{hue.ToString(CultureInfo.InvariantCulture)}" : null)">
 <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
@@ -131,7 +131,7 @@
                     <span class="k-kchip-kid">#@shell.HomeKid</span>
                     @if (!string.IsNullOrWhiteSpace(shell.Home.Tag))
                     {
-                        <span class="k-kchip-tag">[@shell.Home.Tag.Trim()]</span>
+                        @Html.AllianceTag(shell.Home.Tag, "k-kchip-tag")
                     }
                 </a>
             }

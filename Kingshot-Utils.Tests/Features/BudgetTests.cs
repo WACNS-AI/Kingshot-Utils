@@ -32,7 +32,8 @@ public class BudgetTests
     // S3-c (unified search) adds the Intel page (type chips, filters, active-filter chips, recents) and the dialog's recents, loading rows and retry line (about 2.8 KB minified).
     // S3-d (changelog) adds the What's new page, its admin editor and the new-item dots (about 1.3 KB minified).
     // DC-9 (game art) adds the art frame and its monogram fallback (about 1.7 KB minified).
-    private const int RecordedStylesheetBytes = 129_817;
+    // S8-f (languages) adds the Arabic number and bidi type rules (about 0.1 KB minified).
+    private const int RecordedStylesheetBytes = 129_922;
 
     /// <summary>The owner bundle (admin.min.css), which only the admin layout loads on top of app.min.css.</summary>
     private const int AdminStylesheetBytes = 40_000;
