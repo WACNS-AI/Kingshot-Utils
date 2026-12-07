@@ -20,7 +20,7 @@ using MySqlConnector;
 namespace Kingshot_Utils.Features.AdminSite.Controllers;
 
 [Route("admin")]
-[Authorize(Policy = AdminAuth.OwnerPolicy)]
+[Authorize(Policy = AdminAuth.StaffPolicy)]
 public sealed class AdminController(
     AdminCredentialService credentials,
     LoginThrottle throttle,
@@ -107,6 +107,7 @@ public sealed class AdminController(
     }
 
     [HttpGet("password")]
+    [Authorize(Policy = AdminAuth.OwnerPolicy)]
     public async Task<IActionResult> Password(string? done, CancellationToken ct)
     {
         var settings = await settingsService.GetAsync(ct);
@@ -118,6 +119,7 @@ public sealed class AdminController(
 
     // ------------------------------------------------------------ settings --
     [HttpPost("settings")]
+    [Authorize(Policy = AdminAuth.OwnerPolicy)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> SaveSettings([FromForm] SettingsForm form, CancellationToken ct)
     {
@@ -440,6 +442,7 @@ public sealed class AdminController(
 
     // ------------------------------------------------------ home feed and claim --
     [HttpPost("home-feed")]
+    [Authorize(Policy = AdminAuth.OwnerPolicy)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> SaveHomeFeed([FromForm] HomeFeedForm form, CancellationToken ct)
     {
@@ -476,6 +479,7 @@ public sealed class AdminController(
 
     // ------------------------------------------------------------ controls --
     [HttpPost("cache/clear")]
+    [Authorize(Policy = AdminAuth.OwnerPolicy)]
     [ValidateAntiForgeryToken]
     public IActionResult ClearCache()
     {
@@ -484,6 +488,7 @@ public sealed class AdminController(
     }
 
     [HttpPost("cached-only")]
+    [Authorize(Policy = AdminAuth.OwnerPolicy)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> CachedOnly([FromForm] bool enabled, CancellationToken ct)
     {
@@ -493,6 +498,7 @@ public sealed class AdminController(
     }
 
     [HttpPost("test-connection")]
+    [Authorize(Policy = AdminAuth.OwnerPolicy)]
     [ValidateAntiForgeryToken]
     [RequestDeadline(DeadlineKind.Long)]
     public async Task<IActionResult> TestConnection(CancellationToken ct)
@@ -502,6 +508,7 @@ public sealed class AdminController(
     }
 
     [HttpGet("backup")]
+    [Authorize(Policy = AdminAuth.OwnerPolicy)]
     [RequestDeadline(DeadlineKind.Long)]
     public async Task<IActionResult> Backup(CancellationToken ct)
     {
@@ -548,6 +555,7 @@ public sealed class AdminController(
 
     // ------------------------------------------------------------ password --
     [HttpPost("password")]
+    [Authorize(Policy = AdminAuth.OwnerPolicy)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ChangePassword([FromForm] string? current, [FromForm] string? next, CancellationToken ct)
     {
@@ -679,6 +687,7 @@ public sealed class AdminController(
     }
 
     [HttpPost("logout")]
+    [Authorize(Policy = AdminAuth.OwnerPolicy)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Logout(CancellationToken ct)
     {

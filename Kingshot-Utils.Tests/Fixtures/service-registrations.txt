@@ -6,6 +6,8 @@ Kingshot_Utils.Admin.IBackupExport
     Singleton Kingshot_Utils.Admin.MySqlBackupExport
 Kingshot_Utils.Admin.LoginThrottle
     Singleton Kingshot_Utils.Admin.LoginThrottle
+Kingshot_Utils.Admin.ManagerAccess
+    Singleton Kingshot_Utils.Admin.ManagerAccess
 Kingshot_Utils.Audit.AuditLog
     Singleton Kingshot_Utils.Audit.AuditLog
 Kingshot_Utils.Crawler.CrawlerJob
@@ -275,6 +277,7 @@ Kingshot_Utils.Traffic.TrafficStats
     Singleton Kingshot_Utils.Traffic.TrafficStats
 Microsoft.AspNetCore.Authorization.IAuthorizationHandler
     Singleton Kingshot_Utils.Features.Access.SiteAccessHandler
+    Singleton Kingshot_Utils.Admin.AdminAuth+StaffHandler
 Microsoft.AspNetCore.Authorization.IAuthorizationMiddlewareResultHandler
     Singleton Kingshot_Utils.Admin.AdminAuth+OwnerResultHandler
 Microsoft.Extensions.Hosting.IHostedService

@@ -192,7 +192,8 @@ public class AdminShellTests
     public async Task Admin_nav_marks_current_page()
     {
         using var f = NewFactory();
-        var res = await new UserSession(f).GetAsync("/__test/k/admin-nav/users");
+        var owner = await AdminSession.SignedInAsync(f); // the full menu is the owner's; anyone else gets the staff pages only
+        var res = await owner.GetAsync("/__test/k/admin-nav/users");
         var html = await res.Content.ReadAsStringAsync();
 
         // Exactly one page is current; it is Users, and its category is open.
@@ -210,7 +211,8 @@ public class AdminShellTests
     public async Task Admin_nav_on_a_page_outside_the_map_marks_nothing_and_opens_every_category()
     {
         using var f = NewFactory();
-        var html = await (await new UserSession(f).GetAsync("/__test/k/admin-nav-none")).Content.ReadAsStringAsync();
+        var owner = await AdminSession.SignedInAsync(f);
+        var html = await (await owner.GetAsync("/__test/k/admin-nav-none")).Content.ReadAsStringAsync();
 
         Assert.DoesNotContain("aria-current", html);
         Assert.Equal(AdminNavigation.Categories.Count, Regex.Matches(html, "<details class=\"k-adm-cat\"[^>]* open").Count);

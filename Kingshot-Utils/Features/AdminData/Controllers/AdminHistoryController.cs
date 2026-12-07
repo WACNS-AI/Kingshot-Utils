@@ -9,7 +9,7 @@ namespace Kingshot_Utils.Features.AdminData.Controllers;
 
 /// <summary>Owner-only: how much history the site holds, and every history setting.</summary>
 [Route("admin/history")]
-[Authorize(Policy = AdminAuth.OwnerPolicy)]
+[Authorize(Policy = AdminAuth.StaffPolicy)]
 public sealed class AdminHistoryController(HistoryStore history, ISiteSettingsService settings) : Controller
 {
     [HttpGet("")]
@@ -24,6 +24,7 @@ public sealed class AdminHistoryController(HistoryStore history, ISiteSettingsSe
 
     [HttpPost("settings")]
     [ValidateAntiForgeryToken]
+    [Authorize(Policy = AdminAuth.OwnerPolicy)]
     public async Task<IActionResult> Save([FromForm] HistorySettingsForm form, CancellationToken ct)
     {
         var errors = HistorySettingsForm

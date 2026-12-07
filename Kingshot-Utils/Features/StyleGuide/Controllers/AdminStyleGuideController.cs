@@ -7,7 +7,7 @@ namespace Kingshot_Utils.Features.StyleGuide.Controllers;
 
 /// <summary>Owner-only style guide: every v2 component in all five themes (a panel each), in the visitor's language, for checking the design system by eye.</summary>
 [Route("admin/style")]
-[Authorize(Policy = AdminAuth.OwnerPolicy)]
+[Authorize(Policy = AdminAuth.StaffPolicy)]
 public sealed class AdminStyleGuideController : Controller
 {
     private const int SampleSize = 25;

@@ -1,8 +1,8 @@
 using Kingshot_Utils.Admin;
 using Kingshot_Utils.Features.AdminData;
+using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Keys;
 using Kingshot_Utils.MightPulse.Site;
-using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.Settings;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -11,7 +11,7 @@ namespace Kingshot_Utils.Features.AdminData.Controllers;
 
 /// <summary>Owner-only: where the MightPulse quota goes, and every setting that spends it.</summary>
 [Route("admin/usage")]
-[Authorize(Policy = AdminAuth.OwnerPolicy)]
+[Authorize(Policy = AdminAuth.StaffPolicy)]
 public sealed class AdminUsageController(ApiCallLog calls, ApiKeyUsageService keyUsage, ISiteSettingsService settings, TimeProvider time)
     : Controller
 {
@@ -68,7 +68,9 @@ public sealed class AdminUsageController(ApiCallLog calls, ApiKeyUsageService ke
         );
     }
 
+    // Owner only: SiteSourceBaseUrl is fetched server-side, so a manager could aim it at internal addresses (SSRF).
     [HttpPost("settings")]
+    [Authorize(Policy = AdminAuth.OwnerPolicy)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Save([FromForm] QuotaForm form, CancellationToken ct)
     {

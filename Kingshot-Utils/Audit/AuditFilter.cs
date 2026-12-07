@@ -63,7 +63,7 @@ public sealed partial class AuditFilter(AuditLog audit) : IAsyncActionFilter
             return null;
         if (metadata.OfType<IAllowAnonymous>().Any())
             return null;
-        if (!metadata.OfType<AuthorizeAttribute>().Any(a => a.Policy == AdminAuth.OwnerPolicy))
+        if (!metadata.OfType<AuthorizeAttribute>().Any(a => a.Policy == AdminAuth.OwnerPolicy || AdminAuth.IsStaffAreaPolicy(a.Policy)))
             return null;
 
         var descriptor = context.ActionDescriptor as ControllerActionDescriptor;

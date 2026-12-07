@@ -3582,4 +3582,18 @@
   <data name="Admin.Users.Error.pw-none" xml:space="preserve"><value>ليس لهذا الحساب تسجيل دخول بالبريد.</value></data>
   <data name="Admin.Users.Error.pw-last" xml:space="preserve"><value>هي الطريقة الوحيدة لدخول ذلك الحساب، لذلك أُبقيت. احذف الحساب إن أردت إزالته.</value></data>
   <data name="Admin.Users.Error.pw-have" xml:space="preserve"><value>لهذا الحساب تسجيل دخول بالبريد بالفعل. أصدر رابطًا جديدًا بدلًا من ذلك.</value></data>
+  <data name="Admin.Title.Manager" xml:space="preserve"><value>مدير</value></data>
+  <data name="Admin.Manager.ReadOnly" xml:space="preserve"><value>أنت مسجّل الدخول بصفة مدير. هذه الصفحات للقراءة فقط بالنسبة لك.</value></data>
+  <data name="Admin.Users.Manager.Settings" xml:space="preserve"><value>دور المدير</value></data>
+  <data name="Admin.Users.Manager.SettingsHelp" xml:space="preserve"><value>يستطيع المدير فتح صفحات الطاقم في منطقة الإدارة، ولا يفتح أبدًا الصفحات الخاصة بالمالك. يقتصر المديرون على المشاهدة ما لم تسمح بالتعديل هنا.</value></data>
+  <data name="Admin.Users.Manager.Set.Enabled" xml:space="preserve"><value>دور المدير مفعّل (عند إيقافه يُعامل المديرون كحسابات عادية)</value></data>
+  <data name="Admin.Users.Manager.Set.CanChange" xml:space="preserve"><value>يسمح للمديرين بالتعديل في صفحات الطاقم</value></data>
+  <data name="Admin.Users.Manager.Make" xml:space="preserve"><value>تعيين كمدير</value></data>
+  <data name="Admin.Users.Manager.Remove" xml:space="preserve"><value>إزالة دور المدير</value></data>
+  <data name="Admin.Users.Manager.Badge" xml:space="preserve"><value>مدير</value></data>
+  <data name="Admin.Users.Done.manager-saved" xml:space="preserve"><value>حُفظت إعدادات المدير.</value></data>
+  <data name="Admin.Users.Done.manager-made" xml:space="preserve"><value>أصبح الحساب مديرًا.</value></data>
+  <data name="Admin.Users.Done.manager-removed" xml:space="preserve"><value>أُزيل دور المدير.</value></data>
+  <data name="Admin.Users.Error.manager-owner" xml:space="preserve"><value>لا يمكن تعيين حساب المالك كمدير.</value></data>
+  <data name="Admin.Users.Error.manager-banned" xml:space="preserve"><value>لا يمكن تعيين حساب محظور كمدير.</value></data>
 </root>

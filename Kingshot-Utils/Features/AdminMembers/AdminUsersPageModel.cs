@@ -13,5 +13,6 @@ public sealed record AdminUsersPageModel(
     long? ViewerUserId,
     bool ViewerIsOwnerAccount,
     DateTime NowUtc,
-    SiteSettings Settings
+    SiteSettings Settings,
+    Kingshot_Utils.Admin.ManagerSwitches Manager
 );

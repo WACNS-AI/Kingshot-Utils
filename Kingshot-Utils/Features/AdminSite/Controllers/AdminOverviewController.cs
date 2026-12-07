@@ -10,7 +10,7 @@ namespace Kingshot_Utils.Features.AdminSite.Controllers;
 
 /// <summary>The owner area's home page. The old tabbed <c>/admin</c> addresses redirect to their new pages.</summary>
 [Route("admin")]
-[Authorize(Policy = AdminAuth.OwnerPolicy)]
+[Authorize(Policy = AdminAuth.StaffPolicy)]
 public sealed class AdminOverviewController(
     AccountService accounts,
     CurrentVisitor visitor,

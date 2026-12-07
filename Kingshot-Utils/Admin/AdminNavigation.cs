@@ -1,7 +1,7 @@
 namespace Kingshot_Utils.Admin;
 
-/// <summary>One owner page: its nav id, its address and the resource key of its name.</summary>
-public sealed record AdminSection(string Id, string Href, string LabelKey);
+/// <summary>One owner page: its nav id, its address and the resource key of its name. <paramref name="Staff"/>: managers see it too.</summary>
+public sealed record AdminSection(string Id, string Href, string LabelKey, bool Staff = false);
 
 /// <summary>A group of owner pages shown together in the second nav row.</summary>
 public sealed record AdminCategory(string Id, string LabelKey, IReadOnlyList<AdminSection> Sections);
@@ -15,17 +15,17 @@ public static class AdminNavigation
     public static readonly IReadOnlyList<AdminCategory> Categories =
     [
         new("overview", "Admin.Cat.Overview", [
-            new("overview", "/admin", "Admin.Tab.Overview"),
-            new("status", "/admin/status", "Admin.Tab.Status"),
+            new("overview", "/admin", "Admin.Tab.Overview", true),
+            new("status", "/admin/status", "Admin.Tab.Status", true),
         ]),
         new("community", "Admin.Cat.Community", [
-            new("events", "/admin/events", "Admin.Tab.Events"),
-            new("eventtypes", "/admin/event-types", "Admin.Tab.EventTypes"),
-            new("bearhunt", "/admin/bear-hunt", "Admin.Tab.BearHunt"),
+            new("events", "/admin/events", "Admin.Tab.Events", true),
+            new("eventtypes", "/admin/event-types", "Admin.Tab.EventTypes", true),
+            new("bearhunt", "/admin/bear-hunt", "Admin.Tab.BearHunt", true),
         ]),
         new("giftcodes", "Admin.Cat.GiftCodes", [
-            new("giftcodes", "/admin/gift-codes", "Admin.Tab.GiftCodes"),
-            new("giftredeem", "/admin/gift-redeem", "Admin.Tab.GiftRedeem"),
+            new("giftcodes", "/admin/gift-codes", "Admin.Tab.GiftCodes", true),
+            new("giftredeem", "/admin/gift-redeem", "Admin.Tab.GiftRedeem", true),
         ]),
         new("members", "Admin.Cat.Members", [
             new("users", "/admin/users", "Admin.Tab.Users"),
@@ -38,15 +38,15 @@ public static class AdminNavigation
         new("datasources", "Admin.Cat.DataSources", [
             new("apiaccounts", "/admin/api-accounts", "Admin.Tab.ApiAccounts"),
             new("keys", "/admin/keys", "Admin.Tab.Keys"),
-            new("usage", "/admin/usage", "Admin.Tab.Usage"),
-            new("crawler", "/admin/crawler", "Admin.Tab.Crawler"),
-            new("data", "/admin/data", "Admin.Tab.Data"),
+            new("usage", "/admin/usage", "Admin.Tab.Usage", true),
+            new("crawler", "/admin/crawler", "Admin.Tab.Crawler", true),
+            new("data", "/admin/data", "Admin.Tab.Data", true),
             new("datareset", "/admin/data/reset", "Admin.Tab.DataReset"),
-            new("history", "/admin/history", "Admin.Tab.History"),
+            new("history", "/admin/history", "Admin.Tab.History", true),
         ]),
         new("site", "Admin.Cat.SiteSecurity", [
-            new("settings", "/admin/settings", "Admin.Tab.Settings"),
-            new("controls", "/admin/controls", "Admin.Tab.Controls"),
+            new("settings", "/admin/settings", "Admin.Tab.Settings", true),
+            new("controls", "/admin/controls", "Admin.Tab.Controls", true),
             new("password", "/admin/password", "Admin.Tab.Password"),
             new("traffic", "/admin/traffic", "Admin.Tab.Traffic"),
             new("blocking", "/admin/blocking", "Admin.Tab.Blocking"),
@@ -56,6 +56,13 @@ public static class AdminNavigation
             new("sitelog", "/admin/site-log", "Admin.Tab.SiteLog"),
         ]),
     ];
+
+    /// <summary>The categories as a manager sees them: only the staff pages, and no category left empty. Owner-only pages never appear.</summary>
+    public static IReadOnlyList<AdminCategory> StaffCategories { get; } =
+        Categories
+            .Select(c => c with { Sections = c.Sections.Where(s => s.Staff).ToList() })
+            .Where(c => c.Sections.Count > 0)
+            .ToList();
 
     /// <summary>The category holding the section, or the first category when the id is unknown.</summary>
     public static AdminCategory CategoryOf(string sectionId) =>

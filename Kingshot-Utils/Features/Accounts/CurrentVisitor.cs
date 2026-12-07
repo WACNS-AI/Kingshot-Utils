@@ -27,6 +27,7 @@ public sealed class CurrentVisitor
         var isAdminCookie = identities.Any(i => i.AuthenticationType == AdminAuth.Scheme);
         Roles = identities.SelectMany(i => i.FindAll(i.RoleClaimType)).Select(c => c.Value).Distinct(StringComparer.Ordinal).ToList();
         IsOwner = isAdminCookie || Roles.Contains(Accounts.Roles.Owner);
+        HoldsManagerRole = !IsOwner && Roles.Contains(Accounts.Roles.Manager);
 
         var site = identities.FirstOrDefault(i => i.AuthenticationType != AdminAuth.Scheme);
         if (
@@ -47,6 +48,12 @@ public sealed class CurrentVisitor
     public long? UserId { get; }
     public bool IsSignedIn { get; }
     public bool IsOwner { get; }
+
+    /// <summary>
+    /// The cookie says this account holds the manager role (and is not the owner). It ignores <c>ManagerRoleEnabled</c> and the
+    /// database, and grants nothing: access is decided only by <see cref="AdminAuth.StaffPolicy"/> and its change variant.
+    /// </summary>
+    public bool HoldsManagerRole { get; }
     public IReadOnlyList<string> Roles { get; } = [];
     public string? DisplayName { get; }
     public string? AvatarUrl { get; }
