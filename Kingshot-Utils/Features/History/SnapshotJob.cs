@@ -23,7 +23,9 @@ public sealed class SnapshotJob(
     ILogger<SnapshotJob>? logger = null,
     ApiCallLog? callLog = null,
     Jobs.IJobLeadership? leadership = null,
-    Accounts.GovernorLinkStore? links = null
+    Accounts.GovernorLinkStore? links = null,
+    Intel.Changes.ChangeStore? changes = null,
+    ISettings? catalog = null
 ) : BackgroundService
 {
     public static readonly TimeSpan Tick = TimeSpan.FromMinutes(1);
@@ -142,6 +144,15 @@ public sealed class SnapshotJob(
             var pruned = await history.PruneAsync(today.AddDays(-s.SnapshotRetentionDays), ct).ConfigureAwait(false);
             if (pruned > 0)
                 logger?.LogInformation("Pruned {Rows} history rows older than {Days} days", pruned, s.SnapshotRetentionDays);
+        }
+
+        // The change feed keeps its own, longer window (changes.keep_days), pruned in batches so a large first prune holds no long lock.
+        if (changes is not null && catalog is not null)
+        {
+            var keep = catalog.Current(Intel.Changes.ChangeSettings.KeepDays);
+            var prunedEvents = await changes.PruneAsync(today.AddDays(-keep), 5000, ct).ConfigureAwait(false);
+            if (prunedEvents > 0)
+                logger?.LogInformation("Pruned {Rows} change events older than {Days} days", prunedEvents, keep);
         }
     }
 

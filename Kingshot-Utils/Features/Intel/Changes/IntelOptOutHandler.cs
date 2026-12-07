@@ -1,0 +1,18 @@
+using Kingshot_Utils.DomainEvents;
+using Kingshot_Utils.Features.SitePages;
+
+namespace Kingshot_Utils.Features.Intel.Changes;
+
+/// <summary>
+/// When a player opts out, every change event about them goes: the ones about the player and the alliance events that name them as the member.
+/// (Later S4 PRs add their own stores here: troops, targets, board captures.) An opt-out with no uid on record cannot be matched to events,
+/// which hold uids only; the feed's privacy check and the detector's removal-list check still cover the new ones.
+/// </summary>
+public sealed class IntelOptOutHandler(ChangeStore changes) : IDomainEventHandler<PlayerOptedOut>
+{
+    public async Task HandleAsync(PlayerOptedOut e, CancellationToken ct)
+    {
+        if (long.TryParse(e.Uid, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var uid) && uid > 0)
+            await changes.DeleteForPlayerAsync(uid, ct).ConfigureAwait(false);
+    }
+}

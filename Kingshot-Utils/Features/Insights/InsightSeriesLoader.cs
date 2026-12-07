@@ -13,10 +13,10 @@ public interface IInsightPrivacy
     Task<bool> IsHiddenAsync(long uid, long? governorId, CancellationToken ct);
 }
 
-/// <summary>Reads the removal list (the opt-out source until S1's <c>IPlayerPrivacy</c> lands; swap this one class then).</summary>
-public sealed class RemovalListInsightPrivacy(PlayerRemovals removals) : IInsightPrivacy
+/// <summary>The insight engine's opt-out question, answered by the one privacy facade (S1's <see cref="Privacy.IPlayerPrivacy"/>).</summary>
+public sealed class RemovalListInsightPrivacy(Privacy.IPlayerPrivacy privacy) : IInsightPrivacy
 {
-    public Task<bool> IsHiddenAsync(long uid, long? governorId, CancellationToken ct) => removals.IsRemovedAsync(governorId, uid, ct);
+    public async Task<bool> IsHiddenAsync(long uid, long? governorId, CancellationToken ct) => await Privacy.PlayerPrivacyExtensions.IsOptedOutAsync(privacy, governorId, uid, ct);
 }
 
 /// <summary>A kingdom's stored top board as the engine reads it.</summary>
