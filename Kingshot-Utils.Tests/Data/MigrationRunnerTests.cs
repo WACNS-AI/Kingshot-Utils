@@ -17,6 +17,7 @@ public class MigrationRunnerTests
         foreach (
             var table in new[]
             {
+                "eligibility_rules",
                 "user_locale",
                 "quota_plan_days",
                 "game_row_history",
@@ -163,6 +164,7 @@ public class MigrationRunnerTests
                 "0061_quota_plan_days",
                 "0062_game_data",
                 "0064_feature_access_grammar",
+                "0065_eligibility_rules",
                 "0069_plans_rate_multiplier",
                 "0071_intel_snapshot_columns",
                 "0072_change_events",

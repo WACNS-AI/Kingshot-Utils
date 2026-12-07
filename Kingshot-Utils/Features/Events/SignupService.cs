@@ -4,7 +4,9 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using Kingshot_Utils.Data;
+using Kingshot_Utils.Features.Eligibility;
 using Kingshot_Utils.Features.Input;
+using Kingshot_Utils.Features.Me;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Dtos;
 using Kingshot_Utils.Features.SitePages;
@@ -82,6 +84,7 @@ public sealed class SignupService(
     IMySqlDb db,
     IMightPulseClient mightPulse,
     Kingshot_Utils.Features.Privacy.IPlayerPrivacy privacy,
+    IEligibility eligibility,
     ISiteSettingsService settings,
     TimeProvider time,
     ILogger<SignupService>? logger = null,
@@ -279,6 +282,7 @@ public sealed class SignupService(
         EventType type,
         SignupInput input,
         string? editToken,
+        MeContext? me = null,
         CancellationToken ct = default
     )
     {
@@ -306,7 +310,7 @@ public sealed class SignupService(
         var (lookup, player) = await LookUpAsync(governorId, ct);
         if (lookup == MightPulseStatus.NotFound)
             return new SignupOutcome(SignupResult.NotFound, governorId);
-        if (player is not null && !await MayTakePartAsync(player, ct))
+        if (!await MayTakePartAsync(governorId, player, me ?? MeContext.Anonymous, ct))
             return new SignupOutcome(SignupResult.NotAllowed, governorId);
 
         var token = NewToken();
@@ -529,19 +533,18 @@ public sealed class SignupService(
         }
     }
 
-    /// <summary>Whether the owner's "who may take part" lets this player in. No home kingdom set: everyone.</summary>
-    private async Task<bool> MayTakePartAsync(PlayerDto player, CancellationToken ct)
-    {
-        var s = await settings.GetAsync(ct);
-        if (s.EventSignupWhoMay == GiftRedeemAudience.Anyone || s.HomeKingdomId is not { } home)
-            return true;
-        if (player.Kid != home)
-            return false;
-        if (s.EventSignupWhoMay == GiftRedeemAudience.HomeKingdom)
-            return true;
-        var tags = HomeAllianceTags(s);
-        return tags.Count == 0 || player.Alliance?.Abbr is { } tag && tags.Contains(tag.Trim());
-    }
+    /// <summary>
+    /// Whether the rule <c>signups.join</c> lets this player in (the owner's "who may take part", as the Eligibility page edits it).
+    /// A lookup that failed leaves <paramref name="player"/> null: the rule's unknown-data policy decides, fail-open by default.
+    /// </summary>
+    private async Task<bool> MayTakePartAsync(string governorId, PlayerDto? player, MeContext me, CancellationToken ct) =>
+        (
+            await eligibility.EvaluateForAsync(
+                new EligibilityRequest(EligibilityActions.SignupsJoin, governorId, player is null ? null : GovernorFactsReader.From(player)),
+                me,
+                ct
+            )
+        ).Allowed;
 
     public static IReadOnlySet<string> HomeAllianceTags(SiteSettings s)
     {

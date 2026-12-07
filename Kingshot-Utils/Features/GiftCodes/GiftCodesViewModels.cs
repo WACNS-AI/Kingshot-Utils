@@ -44,6 +44,11 @@ public sealed record GiftCodeMeVm(
     string RedeemPageUrl
 )
 {
+    /// <summary>What <c>giftcodes.redeem-now</c> and <c>giftcodes.claim-all</c> say about this visitor and player (null for the owner looking at someone else's).</summary>
+    public Kingshot_Utils.Features.Eligibility.EligibilityDecision? RedeemNow { get; init; }
+
+    public Kingshot_Utils.Features.Eligibility.EligibilityDecision? ClaimAll { get; init; }
+
     /// <summary>Signed in without a linked governor ID: the page asks them to link one first.</summary>
     public bool NeedsLink { get; init; }
 

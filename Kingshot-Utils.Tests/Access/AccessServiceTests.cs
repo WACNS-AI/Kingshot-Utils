@@ -17,6 +17,8 @@ public class AccessServiceTests
     {
         public Task<MeContext> GetAsync(CancellationToken ct = default) => Task.FromResult(context);
 
+        public Task<MeContext> ForUserAsync(long userId, CancellationToken ct = default) => real.ForUserAsync(userId, ct);
+
         public bool IsStrong(MeContext me) => real.IsStrong(me);
 
         public bool IsOfficer(MeContext me) => real.IsOfficer(me);

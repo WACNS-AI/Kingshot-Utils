@@ -8,6 +8,7 @@ using Kingshot_Utils.Features.Advisor;
 using Kingshot_Utils.Features.BearHunt;
 using Kingshot_Utils.Features.Entry;
 using Kingshot_Utils.Features.Events;
+using Kingshot_Utils.Features.Eligibility;
 using Kingshot_Utils.Features.GiftCodes;
 using Kingshot_Utils.Features.History;
 using Kingshot_Utils.Features.Home;
@@ -66,6 +67,7 @@ services.AddSiteForwardedHeaders(builder.Configuration);
 // Features that start no background job.
 services.AddAccounts();
 services.AddEntry(); // the remembered kingdom (kc_last); reads the personal home from Accounts
+services.AddEligibility(); // one rule for who may register, redeem, claim, sign up (after Me; the gift-code, sign-up and Home services call it)
 services.AddPlans();
 services.AddGameData();
 services.AddAdvisor();

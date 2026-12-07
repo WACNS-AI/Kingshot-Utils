@@ -183,6 +183,7 @@ public class JobsReportStatusTests
             env.Get<GiftCodeStore>(),
             env.Get<IMightPulseClient>(),
             env.Get<Kingshot_Utils.Features.Privacy.IPlayerPrivacy>(),
+            env.Get<Kingshot_Utils.Features.Eligibility.IEligibility>(),
             env.Get<ISiteSettingsService>(),
             env.Clock
         );

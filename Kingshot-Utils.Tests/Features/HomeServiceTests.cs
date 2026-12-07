@@ -330,7 +330,8 @@ public class HomeServiceTests
             ),
             new HomeClaimService(
                 links,
-                sp.GetRequiredService<GovernorClaimStore>(),
+                sp.GetRequiredService<Kingshot_Utils.Features.Me.IMeAccessor>(),
+                sp.GetRequiredService<Kingshot_Utils.Features.Eligibility.IEligibility>(),
                 sp.GetRequiredService<GiftCodePlayers>(),
                 codes,
                 settings,
