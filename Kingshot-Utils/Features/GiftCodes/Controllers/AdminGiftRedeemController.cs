@@ -88,6 +88,7 @@ public sealed class AdminGiftRedeemController(
         string? xq,
         string? xs,
         string? xt,
+        int? xp,
         CancellationToken ct
     )
     {
@@ -104,7 +105,8 @@ public sealed class AdminGiftRedeemController(
                 Digits(x),
                 PlayerListFilter.From(pq, ps, psrc),
                 ProxyListFilter.From(xq, xs, xt),
-                KeysetRequest.From(before, after, s.AdminListPageSize, numericId: false)
+                KeysetRequest.From(before, after, s.AdminListPageSize, numericId: false),
+                xp
             )
         );
     }
@@ -135,7 +137,8 @@ public sealed class AdminGiftRedeemController(
         string? detail3 = null,
         PlayerListFilter? playerFilter = null,
         ProxyListFilter? proxyFilter = null,
-        KeysetRequest? playersRequest = null
+        KeysetRequest? playersRequest = null,
+        int? proxyPage = null
     )
     {
         var state = await redeem.StateAsync(ct);
@@ -150,6 +153,10 @@ public sealed class AdminGiftRedeemController(
             ct
         );
         var proxies = proxyList.Entries(s);
+        // The proxy list can hold a thousand rows and each carries a remove form, so it is paged like every other admin list.
+        var shown = proxyFilter.Apply(proxies);
+        var proxyRequest = PageRequest.From(proxyPage, s.AdminListPageSize).ClampTo(shown.Count);
+        var proxyPaged = Paged<GiftProxyEntry>.Of(shown.Skip(proxyRequest.Offset).Take(proxyRequest.Size).ToList(), shown.Count, proxyRequest);
         return new AdminGiftRedeemPageModel(
             form,
             s,
@@ -172,9 +179,10 @@ public sealed class AdminGiftRedeemController(
             playerFilter,
             playerPage.Total,
             proxyFilter,
-            proxyFilter.Apply(proxies),
+            shown,
             RedeemEstimate.CallsPerMinute(exits.ReadyCount(s), s.GiftRedeemPerMinute, RedeemLimits.Parallel(s), exits.AverageCallSeconds()),
-            playerPage
+            playerPage,
+            proxyPaged
         );
     }
 

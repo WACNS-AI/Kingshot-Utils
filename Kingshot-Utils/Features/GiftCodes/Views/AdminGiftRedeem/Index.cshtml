@@ -239,6 +239,8 @@
         {
             <p class="k-gx-lede" data-proxies-stored="@proxyEntries.Count">@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.ProxiesStored"].Value, Num(proxyEntries.Count), Num(RedeemProxyList.MaxProxies(Model.Settings)))</p>
             var shownProxies = Model.ProxiesShown ?? proxyEntries;
+            // One page of the (filtered) list: the pager keeps the filters and the other list's place in its links.
+            var proxyPage = Model.ProxyPage ?? Kingshot_Utils.Paging.Paged<GiftProxyEntry>.Of(shownProxies, shownProxies.Count, new Kingshot_Utils.Paging.PageRequest(1, Math.Max(1, shownProxies.Count)));
             var working = proxyEntries.Count(e => e.Check is { Ok: true });
             var failing = proxyEntries.Count(e => e.Check is { Ok: false });
             <div class="k-gx-actions">
@@ -260,7 +262,7 @@
                         </form>
                     </k-confirm>
                     <k-confirm trigger="@L["Admin.GiftRedeem.RemoveAllProxies"].Value" question="@L["Admin.GiftRedeem.ClearProxiesQuestion"].Value">
-                        <form method="post" action="/admin/gift-redeem/proxies/clear">
+                        <form method="post" action="/admin/gift-redeem/proxies/clear" k-owner-only>
                             @Html.AntiForgeryToken()
                             <k-button type="submit" data-proxies-clear kind="glass" size="sm" class="k-danger">@L["Admin.GiftRedeem.RemoveAllProxies"]</k-button>
                         </form>
@@ -327,7 +329,7 @@
                                 </tr>
                                 </thead>
                                 <tbody>
-                                @foreach (var p in shownProxies)
+                                @foreach (var p in proxyPage.Items)
                                 {
                                     <tr data-proxy="@p.Proxy.Label" data-proxy-ok="@(p.Check is null ? "unknown" : p.Check.Ok ? "yes" : "no")">
                                         <th scope="row" dir="ltr" data-label="@L["Admin.GiftRedeem.Proxy"]"><code>@p.Proxy.Label</code></th>
@@ -361,9 +363,10 @@
                                 }
                                 </tbody>
                             </k-table>
+                        <div data-proxies-pager><partial name="K/_Pager" model='Kingshot_Utils.Paging.PagerVm.For(proxyPage, "xp")' /></div>
                     }
             </text>;
-            <partial name="K/_Fold" model='new KFoldVm("proxies-list", L["Admin.GiftRedeem.ProxyListTitle"].Value, ListFolds.IsOpen(proxyEntries.Count, foldAt, xf.Any), proxyListBody(null), string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.ProxyListHint"].Value, Num(working), Num(failing), Num(proxyEntries.Count - working - failing)))' />
+            <partial name="K/_Fold" model='new KFoldVm("proxies-list", L["Admin.GiftRedeem.ProxyListTitle"].Value, ListFolds.IsOpen(proxyEntries.Count, foldAt, xf.Any || proxyPage.Page > 1), proxyListBody(null), string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.ProxyListHint"].Value, Num(working), Num(failing), Num(proxyEntries.Count - working - failing)))' />
         }
 
         <h3 class="k-gx-sub">@L["Admin.GiftRedeem.AddProxies"]</h3>

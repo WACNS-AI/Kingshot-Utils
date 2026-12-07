@@ -92,7 +92,8 @@ public sealed record AdminGiftRedeemPageModel(
     ProxyListFilter? ProxyFilter = null,
     IReadOnlyList<GiftProxyEntry>? ProxiesShown = null,
     int CallsPerMinute = 1,
-    KeysetPage<GiftCodePlayer>? PlayerPage = null
+    KeysetPage<GiftCodePlayer>? PlayerPage = null,
+    Paged<GiftProxyEntry>? ProxyPage = null
 )
 {
     public PlayerListFilter PlayerList => PlayerFilter ?? PlayerListFilter.None;
