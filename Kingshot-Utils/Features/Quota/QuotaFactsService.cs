@@ -147,7 +147,11 @@ public sealed class QuotaFactsService(
             .GroupBy(r => (r.Source, r.Kind))
             .Select(g => new ObservedSourceKind(g.Key.Source, g.Key.Kind, g.Sum(r => r.Calls) / (double)ObservedDays, g.Sum(r => r.Calls)))
             .ToList();
-        var visitors = bySourceKind.Where(r => r.Source is ApiCallSource.Visitor or ApiCallSource.RefreshButton).Sum(r => r.AvgPerDay);
+        // The visitors lane is added to quota units, so convert each kind's requests with its observed cost (a batch for many ids
+        // costs more than one unit); a kind with no observed cost counts one unit a request.
+        var visitors = bySourceKind
+            .Where(r => r.Source is ApiCallSource.Visitor or ApiCallSource.RefreshButton)
+            .Sum(r => r.AvgPerDay * (byKind.TryGetValue(r.Kind, out var cost) && cost.CostFactor > 0 ? cost.CostFactor : 1));
 
         var entries = await watchlist.ListAsync(ct).ConfigureAwait(false);
         var alliances = entries.Where(e => e.Kind == WatchKind.Alliance).Select(e => (e.Kid, e.Tag)).ToHashSet();

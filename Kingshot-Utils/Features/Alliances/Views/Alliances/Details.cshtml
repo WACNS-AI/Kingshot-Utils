@@ -64,7 +64,9 @@
     var avatarName = string.IsNullOrWhiteSpace(a.Name) ? a.Tag : a.Name;
     var rankNa = L["NotAvailable"].Value;
     // The 7-day change and the quiet count come from the stored history; a history failure leaves them out, never fails the page.
-    var heroHistory = await History.AllianceHeroAsync(a.Kid, a.Tag, a.Aid, showQuiet, Context.RequestAborted);
+    // The link shows whenever the page is not hidden (it leads to the gate); the count itself is quiet-list data, so only visitors allowed in get it.
+    var quietAllowed = showQuiet && await Access.CanAsync(Kingshot_Utils.Features.History.HistoryFeatures.Quiet, Context.RequestAborted);
+    var heroHistory = await History.AllianceHeroAsync(a.Kid, a.Tag, a.Aid, quietAllowed, Context.RequestAborted);
     var change7d = heroHistory.Change7d;
     int? quietCount = heroHistory.QuietCount;
 

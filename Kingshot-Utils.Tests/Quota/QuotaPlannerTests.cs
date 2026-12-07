@@ -58,6 +58,27 @@ public class QuotaPlannerTests
     }
 
     [Fact]
+    public async Task The_visitors_lane_is_counted_in_quota_units_not_requests()
+    {
+        using var f = new SiteFactory();
+        var db = f.Services.GetRequiredService<IMySqlDb>();
+        await db.ExecuteAsync("DELETE FROM api_calls");
+        // Visitor batch reads that cost 50 units each: 1000 -> 950 -> 900 -> 850 on one key.
+        var t = DateTime.UtcNow.Date.AddDays(-1).AddHours(10); // yesterday: the facts read the last full days only
+        await InsertAsync(db, t, ApiCallSource.Visitor, "players", 1, 1000);
+        await InsertAsync(db, t.AddMinutes(1), ApiCallSource.Visitor, "players", 1, 950);
+        await InsertAsync(db, t.AddMinutes(2), ApiCallSource.Visitor, "players", 1, 900);
+        await InsertAsync(db, t.AddMinutes(3), ApiCallSource.Visitor, "players", 1, 850);
+
+        var facts = await f.Services.GetRequiredService<Kingshot_Utils.Features.Quota.QuotaFactsService>().GetAsync();
+
+        var cost = facts.Observed["players"].CostFactor;
+        Assert.True(cost > 1, $"cost factor {cost}");
+        var requestsPerDay = facts.BySourceKind.Where(r => r.Source == ApiCallSource.Visitor).Sum(r => r.AvgPerDay);
+        Assert.Equal(requestsPerDay * cost, facts.VisitorCallsPerDay, 6);
+    }
+
+    [Fact]
     public async Task The_daily_job_records_yesterday_once_planned_beside_observed_and_prunes_old_days()
     {
         using var f = new SiteFactory();

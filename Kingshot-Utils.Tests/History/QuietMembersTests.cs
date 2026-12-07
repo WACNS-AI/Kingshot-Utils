@@ -143,6 +143,25 @@ public class QuietMembersTests(HistorySite env) : IClassFixture<HistorySite>, IA
     }
 
     [Fact]
+    public async Task A_visitor_the_quiet_list_is_closed_to_sees_the_link_but_never_the_count()
+    {
+        await SeedAsync();
+        await NotHomeAsync(anyAlliance: true);
+        var access = env.Get<Kingshot_Utils.Features.Access.FeatureAccessStore>();
+        await access.SaveAsync(HistoryFeatures.Quiet, "signed-in");
+        try
+        {
+            var page = await (await env.Site.CreateClient().GetAsync("/alliances/1241/NAM")).Content.ReadAsStringAsync();
+            Assert.Equal(1, Regex.Count(page, "data-quiet-link")); // the link leads to the gate
+            Assert.DoesNotContain("Quiet: ", page); // the count is quiet-list data: not for a visitor the list is closed to
+        }
+        finally
+        {
+            await access.SaveAsync(HistoryFeatures.Quiet, Kingshot_Utils.Features.Access.Audiences.Owner); // the catalog default
+        }
+    }
+
+    [Fact]
     public async Task Switched_off_only_home_and_watched_alliances_get_the_list()
     {
         await SeedAsync();

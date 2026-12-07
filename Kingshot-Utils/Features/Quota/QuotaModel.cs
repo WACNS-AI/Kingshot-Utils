@@ -79,7 +79,7 @@ public sealed record QuotaFacts(
     IReadOnlyDictionary<string, ObservedCost> Observed
 )
 {
-    /// <summary>Average visitor and refresh-button calls a day over the last days (the visitors lane).</summary>
+    /// <summary>Average visitor and refresh-button spend a day over the last days, in quota units (requests times each kind's observed cost).</summary>
     public double VisitorCallsPerDay { get; init; }
 
     /// <summary>Average calls a day by source and kind over the last days.</summary>
