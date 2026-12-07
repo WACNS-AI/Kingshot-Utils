@@ -5,12 +5,25 @@
 @using Microsoft.AspNetCore.Authorization
 @model (string? Section, bool Sheet)
 @inject IAuthorizationService Authorization
+@inject Kingshot_Utils.Localization.SafeSiteSettings SiteSettings
 @{
     // Managers get the staff pages only; the owner policy decides, so anything unclear shows the short list.
     var categories = (await Authorization.AuthorizeAsync(Context.User, AdminAuth.OwnerPolicy)).Succeeded ? AdminNavigation.Categories : AdminNavigation.StaffCategories;
+    var findOn = (await SiteSettings.GetAsync(Context.RequestAborted)).AdminMenuFind;
+    var idSuffix = Model.Sheet ? "-sheet" : "";
+    // A category with no page of its own yet (reserved for a later page) is not drawn.
+    categories = categories.Where(c => c.Sections.Count > 0).ToList();
     var current = Model.Section is null ? null : categories.FirstOrDefault(c => c.Sections.Any(s => s.Id == Model.Section));
 }
 <nav class="k-adm-nav@(Model.Sheet ? " k-adm-nav--sheet" : "")" aria-label="@(Model.Sheet ? L["Admin.Menu.Open"] : L["Admin.Tabs"])">
+    @if (findOn)
+    {
+        <div class="k-adm-find" data-admin-find-box>
+            <label class="k-sr" for="admin-find@(idSuffix)">@L["Admin.Menu.Find"]</label>
+            <input id="admin-find@(idSuffix)" class="k-input k-adm-find-input" type="search" data-admin-find autocomplete="off" enterkeyhint="go" placeholder="@L["Admin.Menu.FindPlaceholder"]" aria-controls="admin-find-status@(idSuffix)" />
+            <p id="admin-find-status@(idSuffix)" class="k-adm-find-status" data-admin-find-status role="status" data-none="@L["Admin.Menu.FindNone"]" data-count="@L["Admin.Menu.FindCount"]"></p>
+        </div>
+    }
     @foreach (var c in categories)
     {
         var here = c == current;
@@ -22,7 +35,7 @@
             <ul class="k-adm-pages">
                 @foreach (var s in c.Sections)
                 {
-                    <li><a class="k-adm-link" href="@Url.Content("~" + s.Href)" data-admin-nav="@s.Id" aria-current="@(s.Id == Model.Section ? "page" : null)">@L[s.LabelKey]</a></li>
+                    <li><a class="k-adm-link" href="@Url.Content("~" + s.Href)" data-admin-nav="@s.Id" data-find="@L[s.LabelKey].Value.ToLowerInvariant()" aria-current="@(s.Id == Model.Section ? "page" : null)">@L[s.LabelKey]</a></li>
                 }
             </ul>
         </details>
