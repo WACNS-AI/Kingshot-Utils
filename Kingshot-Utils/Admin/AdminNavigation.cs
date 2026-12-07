@@ -22,6 +22,7 @@ public static class AdminNavigation
             new("events", "/admin/events", "Admin.Tab.Events", true),
             new("eventtypes", "/admin/event-types", "Admin.Tab.EventTypes", true),
             new("bearhunt", "/admin/bear-hunt", "Admin.Tab.BearHunt", true),
+            new("schedulemapping", "/admin/schedule-mapping", "Admin.Tab.ScheduleMapping"),
         ]),
         new("giftcodes", "Admin.Cat.GiftCodes", [
             new("giftcodes", "/admin/gift-codes", "Admin.Tab.GiftCodes", true),

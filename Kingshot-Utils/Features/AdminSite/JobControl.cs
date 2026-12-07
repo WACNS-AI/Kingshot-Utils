@@ -14,7 +14,7 @@ namespace Kingshot_Utils.Features.AdminSite;
 public sealed class JobControl(ISiteSettingsService settings, GiftRedeemService redeem, JobStatus jobStatus)
 {
     /// <summary>The jobs the owner may pause. The search rebuild has no pause (it only runs when started, and has Stop).</summary>
-    public static readonly IReadOnlyList<string> Pausable = [JobNames.Crawler, JobNames.RosterSync, JobNames.GiftRedeem, JobNames.GiftCodes];
+    public static readonly IReadOnlyList<string> Pausable = [JobNames.Crawler, JobNames.RosterSync, JobNames.GiftRedeem, JobNames.GiftCodes, JobNames.ScheduleMapping];
 
     public static bool IsPausable(string? job) => job is not null && Pausable.Contains(job, StringComparer.Ordinal);
 

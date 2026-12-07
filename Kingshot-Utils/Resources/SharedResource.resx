@@ -3773,4 +3773,89 @@
   <data name="Settings.Schedule.KindOrderHelp" xml:space="preserve"><value>One word per line, each used once: kvk, api, owner, hunt, reset. Items that start together are listed in this order.</value></data>
   <data name="Settings.Schedule.ResetItems" xml:space="preserve"><value>Daily resets listed</value></data>
   <data name="Settings.Schedule.ResetItemsHelp" xml:space="preserve"><value>How many of the next daily resets the schedule lists. 0 hides them.</value></data>
+  <data name="Settings.Schedule.MappedKingdoms" xml:space="preserve"><value>Kingdoms whose game calendar is mapped</value></data>
+  <data name="Settings.Schedule.MappedKingdomsHelp" xml:space="preserve"><value>Kingdom numbers, one per line. Empty means the home kingdom only.</value></data>
+  <data name="Settings.Schedule.MappingTickMinutes" xml:space="preserve"><value>Mapping run every (minutes)</value></data>
+  <data name="Settings.Schedule.MappingTickMinutesHelp" xml:space="preserve"><value>How often the job turns the stored game calendar into events.</value></data>
+  <data name="Settings.Schedule.MappingAheadDays" xml:space="preserve"><value>Map game events this far ahead (days)</value></data>
+  <data name="Settings.Schedule.MappingAheadDaysHelp" xml:space="preserve"><value>Game events that start within this many days are mapped.</value></data>
+  <data name="Settings.Schedule.ReminderMinutesApi" xml:space="preserve"><value>Game event reminder lead (minutes)</value></data>
+  <data name="Settings.Schedule.ReminderMinutesApiHelp" xml:space="preserve"><value>How long before a game-calendar event that is not an owner event its reminder is raised.</value></data>
+  <data name="Settings.Schedule.ReminderMinutesKvkDay" xml:space="preserve"><value>KvK day reminder lead (minutes)</value></data>
+  <data name="Settings.Schedule.ReminderMinutesKvkDayHelp" xml:space="preserve"><value>How long before a KvK day starts its reminder is raised.</value></data>
+  <data name="Settings.Schedule.UnmappedKeepDays" xml:space="preserve"><value>Keep unmapped names (days)</value></data>
+  <data name="Settings.Schedule.UnmappedKeepDaysHelp" xml:space="preserve"><value>A game event name not seen for this long leaves the unmapped list.</value></data>
+  <data name="Settings.Schedule.RescheduleMatchHours" xml:space="preserve"><value>Same game event if it moved within (hours)</value></data>
+  <data name="Settings.Schedule.RescheduleMatchHoursHelp" xml:space="preserve"><value>A game event whose start moved by less than this is the same event, and its event moves with it.</value></data>
+  <data name="Settings.Schedule.UnmappedWindowDays" xml:space="preserve"><value>Unmapped list window (days)</value></data>
+  <data name="Settings.Schedule.UnmappedWindowDaysHelp" xml:space="preserve"><value>Only names seen within this many days are listed and counted.</value></data>
+  <data name="Settings.Schedule.MappingCacheSeconds" xml:space="preserve"><value>Mapping list cache (seconds)</value></data>
+  <data name="Settings.Schedule.MappingCacheSecondsHelp" xml:space="preserve"><value>How long the schedule keeps the mapping list in memory. 0 reads it every time.</value></data>
+  <data name="Settings.Schedule.RemindersKeepDays" xml:space="preserve"><value>Keep reminder records (days)</value></data>
+  <data name="Settings.Schedule.RemindersKeepDaysHelp" xml:space="preserve"><value>The record that a reminder was sent is deleted after this long.</value></data>
+  <data name="Settings.Schedule.KvkEndGraceHours" xml:space="preserve"><value>Report an ended KvK day within (hours)</value></data>
+  <data name="Settings.Schedule.KvkEndGraceHoursHelp" xml:space="preserve"><value>A KvK day that ended longer ago than this is not announced as ended.</value></data>
+  <data name="Admin.Tab.ScheduleMapping" xml:space="preserve"><value>Schedule mapping</value></data>
+  <data name="Page.admin-schedulemapping.Words" xml:space="preserve"><value>game calendar, api events, mapping, unmapped, reminders, hunt</value></data>
+  <data name="Admin.Jobs.Name.schedule-mapping" xml:space="preserve"><value>Schedule mapping</value></data>
+  <data name="Admin.ScheduleMapping.Title" xml:space="preserve"><value>Schedule mapping</value></data>
+  <data name="Admin.ScheduleMapping.Help" xml:space="preserve"><value>A mapping turns an event from the game's calendar into one of your event types, so its sign-up page and its Hunt record are created for you.</value></data>
+  <data name="Admin.ScheduleMapping.Mappings" xml:space="preserve"><value>Mappings</value></data>
+  <data name="Admin.ScheduleMapping.Empty" xml:space="preserve"><value>No mappings yet. Unmapped events are listed below.</value></data>
+  <data name="Admin.ScheduleMapping.Pattern" xml:space="preserve"><value>Name</value></data>
+  <data name="Admin.ScheduleMapping.PatternHelp" xml:space="preserve"><value>The event name in the game's calendar. Capitals and extra spaces do not matter.</value></data>
+  <data name="Admin.ScheduleMapping.MatchKind" xml:space="preserve"><value>Match</value></data>
+  <data name="Admin.ScheduleMapping.Kind.exact" xml:space="preserve"><value>Exactly</value></data>
+  <data name="Admin.ScheduleMapping.Kind.contains" xml:space="preserve"><value>Contains</value></data>
+  <data name="Admin.ScheduleMapping.Kind.regex" xml:space="preserve"><value>Regex</value></data>
+  <data name="Admin.ScheduleMapping.Category" xml:space="preserve"><value>Category</value></data>
+  <data name="Admin.ScheduleMapping.CategoryHelp" xml:space="preserve"><value>Optional. Only events of this game category match.</value></data>
+  <data name="Admin.ScheduleMapping.Type" xml:space="preserve"><value>Event type</value></data>
+  <data name="Admin.ScheduleMapping.Makes" xml:space="preserve"><value>Creates</value></data>
+  <data name="Admin.ScheduleMapping.MakesEvent" xml:space="preserve"><value>Sign-up event</value></data>
+  <data name="Admin.ScheduleMapping.MakesHunt" xml:space="preserve"><value>Hunt</value></data>
+  <data name="Admin.ScheduleMapping.Lead" xml:space="preserve"><value>Reminder lead</value></data>
+  <data name="Admin.ScheduleMapping.LeadHelp" xml:space="preserve"><value>Optional. Minutes before the start; empty uses the site's default.</value></data>
+  <data name="Admin.ScheduleMapping.LeadMinutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="Admin.ScheduleMapping.CreateEvent" xml:space="preserve"><value>Create a sign-up event</value></data>
+  <data name="Admin.ScheduleMapping.CreateHunt" xml:space="preserve"><value>Create a Hunt record</value></data>
+  <data name="Admin.ScheduleMapping.Enabled" xml:space="preserve"><value>Enabled</value></data>
+  <data name="Admin.ScheduleMapping.Disabled" xml:space="preserve"><value>Off</value></data>
+  <data name="Admin.ScheduleMapping.Actions" xml:space="preserve"><value>Actions</value></data>
+  <data name="Admin.ScheduleMapping.Up" xml:space="preserve"><value>Move up</value></data>
+  <data name="Admin.ScheduleMapping.Down" xml:space="preserve"><value>Move down</value></data>
+  <data name="Admin.ScheduleMapping.Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Admin.ScheduleMapping.Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Admin.ScheduleMapping.RemoveQuestion" xml:space="preserve"><value>Remove this mapping? Events it already made stay.</value></data>
+  <data name="Admin.ScheduleMapping.FormAdd" xml:space="preserve"><value>Add a mapping</value></data>
+  <data name="Admin.ScheduleMapping.FormEdit" xml:space="preserve"><value>Edit the mapping</value></data>
+  <data name="Admin.ScheduleMapping.Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Admin.ScheduleMapping.Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Admin.ScheduleMapping.TestTitle" xml:space="preserve"><value>Test a name</value></data>
+  <data name="Admin.ScheduleMapping.TestHelp" xml:space="preserve"><value>Type an event name to see which mapping it matches. Nothing is saved.</value></data>
+  <data name="Admin.ScheduleMapping.TestName" xml:space="preserve"><value>Event name</value></data>
+  <data name="Admin.ScheduleMapping.TestRun" xml:space="preserve"><value>Test</value></data>
+  <data name="Admin.ScheduleMapping.TestMatch" xml:space="preserve"><value>Matches the mapping "{0}" for the event type {1}.</value></data>
+  <data name="Admin.ScheduleMapping.TestNone" xml:space="preserve"><value>No mapping matches this name.</value></data>
+  <data name="Admin.ScheduleMapping.UnmappedTitle" xml:space="preserve"><value>Unmapped API events</value></data>
+  <data name="Admin.ScheduleMapping.UnmappedHelp" xml:space="preserve"><value>Names from the game's calendar in the last days that no mapping matches.</value></data>
+  <data name="Admin.ScheduleMapping.UnmappedEmpty" xml:space="preserve"><value>Every API event seen is mapped.</value></data>
+  <data name="Admin.ScheduleMapping.Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Admin.ScheduleMapping.Kingdom" xml:space="preserve"><value>Kingdom</value></data>
+  <data name="Admin.ScheduleMapping.Seen" xml:space="preserve"><value>Times seen</value></data>
+  <data name="Admin.ScheduleMapping.LastSeen" xml:space="preserve"><value>Last seen</value></data>
+  <data name="Admin.ScheduleMapping.AddMapping" xml:space="preserve"><value>Add mapping</value></data>
+  <data name="Admin.ScheduleMapping.Dismiss" xml:space="preserve"><value>Dismiss</value></data>
+  <data name="Admin.ScheduleMapping.SettingsTitle" xml:space="preserve"><value>Schedule settings</value></data>
+  <data name="Admin.ScheduleMapping.Done.added" xml:space="preserve"><value>Mapping added.</value></data>
+  <data name="Admin.ScheduleMapping.Done.saved" xml:space="preserve"><value>Mapping saved.</value></data>
+  <data name="Admin.ScheduleMapping.Done.moved" xml:space="preserve"><value>Order changed.</value></data>
+  <data name="Admin.ScheduleMapping.Done.removed" xml:space="preserve"><value>Mapping removed.</value></data>
+  <data name="Admin.ScheduleMapping.Done.dismissed" xml:space="preserve"><value>Name dismissed.</value></data>
+  <data name="Admin.ScheduleMapping.Error.Kind" xml:space="preserve"><value>Choose how the name is matched.</value></data>
+  <data name="Admin.ScheduleMapping.Error.Pattern" xml:space="preserve"><value>Enter a name (up to 200 characters).</value></data>
+  <data name="Admin.ScheduleMapping.Error.Regex" xml:space="preserve"><value>This regular expression is not valid.</value></data>
+  <data name="Admin.ScheduleMapping.Error.Category" xml:space="preserve"><value>The category is too long.</value></data>
+  <data name="Admin.ScheduleMapping.Error.Type" xml:space="preserve"><value>Choose an event type that exists.</value></data>
+  <data name="Admin.ScheduleMapping.Error.Lead" xml:space="preserve"><value>The reminder lead must be between 1 and 1440 minutes.</value></data>
 </root>
