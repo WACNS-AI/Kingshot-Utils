@@ -154,10 +154,10 @@ public static class ShellModelFactory
     }
 
     /// <summary>
-    /// The menu item keys whose feature gate is Hidden. A lookup the owner switched off is not worth a menu slot (a hidden gate means nobody
-    /// gets in, not even with a sign-in or plan). An item that stands for two features (Search: player and alliance lookup; Compare) hides only
-    /// when both are hidden. If the access rules cannot be read, every gated item is hidden and the page still renders. Shared with search, so
-    /// the spotlight hides what the menu hides. (S1-3 swaps <c>GateAsync</c> for <c>CanOpenAsync</c> here.)
+    /// The menu item keys the visitor cannot open (<c>CanOpenAsync</c>: not Allowed and not a Preview). A feature the owner switched off or
+    /// restricted beyond this visitor is not worth a menu slot; a previewable page stays linked. An item that stands for two features
+    /// (Search: player and alliance lookup; Compare) hides only when both are closed. If the access rules cannot be read, every gated item
+    /// is hidden and the page still renders. Shared with search, so the spotlight hides what the menu hides.
     /// </summary>
     public static async Task<HashSet<string>> HiddenSectionsAsync(IServiceProvider services, ILogger log, CancellationToken ct)
     {
@@ -165,7 +165,7 @@ public static class ShellModelFactory
         var access = services.GetRequiredService<IAccessService>();
         try
         {
-            async Task<bool> Off(string feature) => await access.GateAsync(feature, ct) is FeatureGate.Hidden;
+            async Task<bool> Off(string feature) => !await access.CanOpenAsync(feature, ct);
 
             var playerOff = await Off("player.lookup");
             var allianceOff = await Off("alliance.lookup");

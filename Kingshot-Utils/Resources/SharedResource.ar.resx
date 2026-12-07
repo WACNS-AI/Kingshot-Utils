@@ -4203,4 +4203,51 @@
   <data name="Change.Setting.OverlapMinutesHelp" xml:space="preserve"><value>المدة التي تعيد كل دورة قراءتها قبل آخر موضع حتى لا تفوتها صفوف حُفظت متأخرة. إعادة القراءة غير ضارة.</value></data>
   <data name="Change.Setting.MaxChunksPerTick" xml:space="preserve"><value>عدد الدفعات في كل دورة</value></data>
   <data name="Change.Setting.MaxChunksPerTickHelp" xml:space="preserve"><value>أكبر عدد من الدفعات تقرؤه دورة واحدة قبل أن تتوقف، وتكمل الدورة التالية.</value></data>
+  <data name="Feature.player.shield-burn.Name" xml:space="preserve"><value>حالة الدرع والحرق للاعب</value></data>
+  <data name="Feature.player.shield-burn.Description" xml:space="preserve"><value>هل درع اللاعب أو حرقه فعّال، في صفحة اللاعب.</value></data>
+  <data name="Feature.alliance.shield-burn.Name" xml:space="preserve"><value>حالة الدرع والحرق للتحالف</value></data>
+  <data name="Feature.alliance.shield-burn.Description" xml:space="preserve"><value>عمود الدرع والحرق في قائمة أعضاء التحالف.</value></data>
+  <data name="Feature.kvk.shield-status.Name" xml:space="preserve"><value>حالة الدرع في حرب الممالك</value></data>
+  <data name="Feature.kvk.shield-status.Description" xml:space="preserve"><value>عمود الدرع وقائمة من تضرب في صفحة الخصم في حرب الممالك.</value></data>
+  <data name="Feature.advisor.use.Name" xml:space="preserve"><value>المستشار</value></data>
+  <data name="Feature.advisor.use.Description" xml:space="preserve"><value>فتح المستشار والحصول على خطة للخطوة التالية.</value></data>
+  <data name="Feature.Group.Intel" xml:space="preserve"><value>المعلومات</value></data>
+  <data name="Feature.Group.KvK" xml:space="preserve"><value>حرب الممالك</value></data>
+  <data name="Feature.Group.Alliance" xml:space="preserve"><value>التحالف</value></data>
+  <data name="Feature.Group.Tools" xml:space="preserve"><value>الأدوات</value></data>
+  <data name="Feature.Group.Account" xml:space="preserve"><value>الحساب</value></data>
+  <data name="Feature.Group.Site" xml:space="preserve"><value>الموقع</value></data>
+  <data name="Admin.Access.Group.advisor" xml:space="preserve"><value>المستشار</value></data>
+  <data name="Admin.Access.Audience.officer" xml:space="preserve"><value>الضباط (R4 فما فوق، موثّقون بطريقة قوية)</value></data>
+  <data name="Admin.Access.Audience.verified" xml:space="preserve"><value>اللاعبون الموثّقون</value></data>
+  <data name="Admin.Access.Audience.preview" xml:space="preserve"><value>معاينة للزوار وصفحة كاملة للمسجّلين</value></data>
+  <data name="Admin.Access.AlsoPlan" xml:space="preserve"><value>السماح أيضًا لخطة</value></data>
+  <data name="Admin.Access.AlsoPlan.None" xml:space="preserve"><value>بدون</value></data>
+  <data name="Admin.Access.Invalid" xml:space="preserve"><value>الجمهور المحفوظ غير مقروء، لذا هذه الميزة للمالك فقط. اختر جمهورًا واحفظ.</value></data>
+  <data name="Admin.Access.Badge.Sensitive" xml:space="preserve"><value>حسّاس</value></data>
+  <data name="Admin.Access.Badge.Previewable" xml:space="preserve"><value>تمكن معاينته</value></data>
+  <data name="Admin.Access.Effective.Title" xml:space="preserve"><value>النتيجة الفعلية لـ:</value></data>
+  <data name="Admin.Access.Effective.SignedOut" xml:space="preserve"><value>غير مسجّل</value></data>
+  <data name="Admin.Access.Effective.SignedIn" xml:space="preserve"><value>مسجّل الدخول</value></data>
+  <data name="Admin.Access.Effective.Verified" xml:space="preserve"><value>موثّق</value></data>
+  <data name="Admin.Access.Gate.Allowed" xml:space="preserve"><value>مسموح</value></data>
+  <data name="Admin.Access.Gate.Preview" xml:space="preserve"><value>معاينة</value></data>
+  <data name="Admin.Access.Gate.NeedsSignIn" xml:space="preserve"><value>يطلب تسجيل الدخول</value></data>
+  <data name="Admin.Access.Gate.NeedsLink" xml:space="preserve"><value>يطلب ربط لاعب</value></data>
+  <data name="Admin.Access.Gate.NeedsVerification" xml:space="preserve"><value>يطلب التوثيق</value></data>
+  <data name="Admin.Access.Gate.NeedsRole" xml:space="preserve"><value>يطلب رتبة ضابط</value></data>
+  <data name="Admin.Access.Gate.NeedsPlan" xml:space="preserve"><value>يطلب خطة</value></data>
+  <data name="Admin.Access.Gate.Hidden" xml:space="preserve"><value>مخفي</value></data>
+  <data name="Admin.Access.Bulk.Title" xml:space="preserve"><value>مفاتيح الدرع والحرق</value></data>
+  <data name="Admin.Access.Bulk.Help" xml:space="preserve"><value>يمنح مفاتيح الدرع والحرق للاعب والتحالف وحرب الممالك الجمهور نفسه دفعة واحدة.</value></data>
+  <data name="Admin.Access.Bulk.Apply" xml:space="preserve"><value>تطبيق على كل مفاتيح الدرع والحرق</value></data>
+  <data name="Admin.Access.Done.bulk" xml:space="preserve"><value>تم حفظ كل مفاتيح الدرع والحرق.</value></data>
+  <data name="Me.Gate.NeedsLink" xml:space="preserve"><value>اربط لاعبك لاستخدام هذا.</value></data>
+  <data name="Me.Gate.NeedsLinkAction" xml:space="preserve"><value>ربط لاعبي</value></data>
+  <data name="Me.Gate.NeedsVerification" xml:space="preserve"><value>وثّق لاعبك لاستخدام هذا.</value></data>
+  <data name="Me.Gate.NeedsVerificationAction" xml:space="preserve"><value>توثيق</value></data>
+  <data name="Me.Gate.NeedsRole" xml:space="preserve"><value>هذا متاح لضباط التحالف فقط (R{0} فما فوق).</value></data>
+  <data name="Me.Gate.NeedsRoleWeak" xml:space="preserve"><value>وثّق بواسطة رمز إعادة التسمية لاستخدام أدوات الضباط.</value></data>
+  <data name="Me.Gate.NeedsRoleUnknown" xml:space="preserve"><value>لا يمكننا قراءة رتبتك الآن.</value></data>
+  <data name="Me.Gate.AlsoPlan" xml:space="preserve"><value>أو احصل على خطة {0}.</value></data>
 </root>
