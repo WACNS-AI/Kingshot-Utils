@@ -111,6 +111,30 @@ public class GiftReceiptsTests
     }
 
     [Fact]
+    public async Task A_button_press_cannot_take_over_a_row_the_worker_holds()
+    {
+        using var env = await WithPlayerAsync();
+        var code = await env.PublishAsync("VIP777");
+        var rec = new Recorder();
+        var queue = QueueWith(env, rec);
+        var due = Assert.Single(await queue.DueAsync(10));
+        await env.Db.ExecuteAsync(
+            "UPDATE gift_code_redemptions SET processing_token = 'held', processing_until_utc = UTC_TIMESTAMP(6) + INTERVAL 5 MINUTE WHERE code_id = @code",
+            new { code }
+        );
+
+        var (result, _) = await queue.RedeemNowAsync(Gid, code);
+
+        Assert.Equal(RedeemNowResult.Postponed, result);
+        Assert.Equal("queue", await env.Db.ExecuteScalarAsync<string>("SELECT via FROM gift_code_redemptions WHERE code_id = @code", new { code }));
+        // The worker's own transition still counts as the queue's: receipt and event agree.
+        await env.Db.ExecuteAsync("UPDATE gift_code_redemptions SET processing_token = NULL, processing_until_utc = NULL WHERE code_id = @code", new { code });
+        await queue.ProcessAsync(due);
+        Assert.Single(rec.Claimed);
+        Assert.Single(await queue.ReceiptsAsync(Gid, env.Clock.GetUtcNow().UtcDateTime.AddDays(-30), 10, true));
+    }
+
+    [Fact]
     public async Task Results_that_need_the_player_are_receipts_only_when_the_setting_asks()
     {
         using var env = await WithPlayerAsync();

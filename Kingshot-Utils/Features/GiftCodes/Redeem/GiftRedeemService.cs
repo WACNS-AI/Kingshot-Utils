@@ -375,7 +375,8 @@ public sealed class GiftRedeemService(
                 INSERT INTO gift_code_redemptions (code_id, governor_id, status, attempts, next_attempt_utc, updated_utc, via)
                 VALUES (@codeId, @governorId, 'queued', 0, @now, @now, @via) AS new
                 ON DUPLICATE KEY UPDATE
-                    via = IF(gift_code_redemptions.status IN ('success','already'), gift_code_redemptions.via, new.via),
+                    via = IF(gift_code_redemptions.status IN ('success','already')
+                             OR gift_code_redemptions.processing_until_utc > UTC_TIMESTAMP(6), gift_code_redemptions.via, new.via),
                     status = IF(gift_code_redemptions.status IN ('success','already'), gift_code_redemptions.status, 'queued')
                 """,
                 new
@@ -425,10 +426,18 @@ public sealed class GiftRedeemService(
             ct
         ).ConfigureAwait(false);
         // Raised from the transition itself (one row changed), and only for the queue's own rows: a button press is not a receipt.
-        if (changed == 1 && due.Via == ViaQueue && FinalStatuses.Contains(status) && events is not null)
+        // The attribution is read from the row that transitioned (the lease is still ours, so its via cannot change under us), not from the due copy.
+        if (changed == 1 && FinalStatuses.Contains(status) && events is not null)
         {
             try
             {
+                var via = await db.ExecuteScalarAsync<string>(
+                    "SELECT via FROM gift_code_redemptions WHERE code_id = @CodeId AND governor_id = @GovernorId",
+                    new { due.CodeId, due.GovernorId },
+                    CancellationToken.None
+                ).ConfigureAwait(false);
+                if (via != ViaQueue)
+                    return changed;
                 await events.PublishAsync(new GiftCodeAutoClaimed(due.GovernorId, due.CodeId, due.Code, status, now), CancellationToken.None).ConfigureAwait(false);
             }
             catch (Exception ex)
