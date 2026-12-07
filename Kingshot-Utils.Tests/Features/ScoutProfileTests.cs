@@ -130,6 +130,29 @@ public class ScoutProfileTests
     }
 
     [Fact]
+    public async Task Profile_shows_shield_status_with_its_data_time_only_to_a_visitor_the_key_allows()
+    {
+        var fake = new FakeMightPulseClient();
+        var dto = TestFixtures.Load<PlayerDto>("player_full.json");
+        var ends = DateTimeOffset.UtcNow.AddHours(3);
+        fake.Player.Returns(dto with { CachedAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds(), Player = dto.Player! with { ShieldEndtime = ends.ToUnixTimeSeconds() } });
+        using var f = FactoryWith(fake);
+        var access = f.Services.GetRequiredService<FeatureAccessStore>();
+
+        await access.SaveAsync("player.shield-burn", "everyone");
+        var (_, open) = await GetAsync(f, Profile);
+        Assert.Contains("data-shield-state=\"active\"", open);
+        Assert.Contains("data-shield-asof", open);
+        Assert.Contains(ends.UtcDateTime.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture), open);
+
+        await access.SaveAsync("player.shield-burn", "signed-in");
+        var (_, gated) = await GetAsync(f, Profile);
+        Assert.DoesNotContain("data-shield-state", gated);
+        Assert.DoesNotContain(ends.UtcDateTime.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture), gated);
+        Assert.DoesNotContain(ends.ToUnixTimeSeconds().ToString(System.Globalization.CultureInfo.InvariantCulture), gated);
+    }
+
+    [Fact]
     public async Task Profile_history_runs_only_when_asked()
     {
         using var f = FactoryWith(FullFake());

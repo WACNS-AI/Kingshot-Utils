@@ -133,6 +133,39 @@
                 </div>
             </div>
         }
+        @if (Model.ShieldGate is not FeatureGate.Hidden)
+        {
+            <div class="k-stat k-player-coords" data-stat="shield" data-gated="@(Model.ShieldGate is null ? "false" : "true")">
+                <p class="k-stat__label">@L["Players.Shield"]</p>
+                <div class="k-player-coords__value">
+                    @if (Model.ShieldGate is { } shieldGate)
+                    {
+                        <partial name="_FeatureGate" model="shieldGate" />
+                    }
+                    else if (p.Shield is { } shield)
+                    {
+                        var now = DateTimeOffset.UtcNow;
+                        var ends = shield.EndsUtc?.UtcDateTime.ToString("yyyy-MM-dd HH:mm", inv) + " UTC";
+                        if (shield.IsActive(now))
+                        {
+                            <span data-shield-state="@(shield.IsFresh(now) ? "active" : "stale")">@L[shield.Kind == Kingshot_Utils.Features.Sensitive.ShieldKind.Burn ? "Players.Shield.Burn" : "Players.Shield.Active", ends]@(shield.IsFresh(now) ? "" : " · " + L["Players.Shield.MayHaveChanged"].Value)</span>
+                        }
+                        else
+                        {
+                            <span data-shield-state="none">@L["Players.Shield.None"]@(shield.IsFresh(now) ? "" : " · " + L["Players.Shield.MayHaveChanged"].Value)</span>
+                        }
+                        if (shield.DataAsOfUtc is { } asOf)
+                        {
+                            <span class="k-stat__label" data-shield-asof>@L["Players.Shield.AsOf", asOf.UtcDateTime.ToString("yyyy-MM-dd HH:mm", inv) + " UTC"]</span>
+                        }
+                    }
+                    else
+                    {
+                        @Html.NotAvailable()
+                    }
+                </div>
+            </div>
+        }
     </k-card>
 </section>
 

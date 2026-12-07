@@ -82,6 +82,12 @@
         <k-field label="@L["Admin.Users.Me.CacheSeconds"].Value" hint="@L["Admin.Users.Me.CacheSecondsHelp"].Value">
             <input id="me-cache" name="MeCacheSeconds" type="number" inputmode="numeric" dir="ltr" min="@SiteSettings.MinMeCacheSeconds" max="@SiteSettings.MaxMeCacheSeconds" required value="@Model.Settings.MeCacheSeconds.ToString(CultureInfo.InvariantCulture)" />
         </k-field>
+        <k-field label="@L["Admin.Users.Sensitive.ShieldMaxAge"].Value" hint="@L["Admin.Users.Sensitive.ShieldMaxAgeHelp"].Value">
+            <input id="sensitive-age" name="SensitiveShieldMaxAgeMinutes" type="number" inputmode="numeric" dir="ltr" min="@SiteSettings.MinSensitiveShieldMaxAgeMinutes" max="@SiteSettings.MaxSensitiveShieldMaxAgeMinutes" required value="@Model.Settings.SensitiveShieldMaxAgeMinutes.ToString(CultureInfo.InvariantCulture)" />
+        </k-field>
+        <k-field label="@L["Admin.Users.Sensitive.MaxFuture"].Value" hint="@L["Admin.Users.Sensitive.MaxFutureHelp"].Value">
+            <input id="sensitive-future" name="SensitiveMaxFutureDays" type="number" inputmode="numeric" dir="ltr" min="@SiteSettings.MinSensitiveMaxFutureDays" max="@SiteSettings.MaxSensitiveMaxFutureDays" required value="@Model.Settings.SensitiveMaxFutureDays.ToString(CultureInfo.InvariantCulture)" />
+        </k-field>
         <k-field label="@L["Admin.Users.Me.DefaultTimeZone"].Value" hint="@L["Admin.Users.Me.DefaultTimeZoneHelp"].Value">
             <input id="me-tz" name="MeDefaultTimeZone" type="text" dir="ltr" maxlength="64" required value="@Model.Settings.MeDefaultTimeZone" />
         </k-field>
