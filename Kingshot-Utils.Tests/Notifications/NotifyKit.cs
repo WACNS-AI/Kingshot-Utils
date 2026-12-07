@@ -46,7 +46,7 @@ internal sealed class NotifyKit : IDisposable
 
     public NotifyKit(Action<IServiceCollection>? more = null)
     {
-        Factory = new SiteFactory().ConfigureTestServices(s =>
+        Factory = new SiteFactory().WithConfig("Jobs:Enabled", "false").ConfigureTestServices(s =>
         {
             s.AddSingleton<TimeProvider>(Clock);
             s.AddSingleton<INotificationChannel>(Push);

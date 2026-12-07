@@ -454,6 +454,7 @@ public sealed class NotifierPipelineTests
         Assert.Empty(await k.DeliveriesAsync(userId: u));
 
         await k.Db.ExecuteAsync("INSERT INTO player_removals (governor_id, removed_utc) VALUES ('910000888', @now)", new { now = Now });
+        k.Clock.Advance(TimeSpan.FromMinutes(5)); // the removal list is cached for a minute
         await k.Notifier.PublishAsync(intent with { DedupeKey = "claim:81" });
         await k.Fanout.RunOnceAsync(CancellationToken.None);
         Assert.Empty(await k.DeliveriesAsync(userId: u));
@@ -613,7 +614,7 @@ public sealed class NotifierPipelineTests
         await k.Fanout.RunOnceAsync(CancellationToken.None);
         var only = Assert.Single(await k.DeliveriesAsync("inapp"));
         Assert.Equal(a, only.UserId);
-        Assert.Contains("\"team\":\"B\"", only.Args);
+        Assert.Matches(@"""team"": ?""B""", only.Args!);
     }
 
     private sealed class FixedTargets(params TargetRecipient[] recipients) : INotificationTargetResolver

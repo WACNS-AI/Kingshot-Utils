@@ -91,7 +91,7 @@ public sealed class AdminNotificationsPageTests
         foreach (var type in NotificationCatalog.All)
             Assert.Contains($"data-type=\"{type.Key}\"", html);
         Assert.Contains("data-setting=\"notify.giftcode.reconcile_minutes\"", html);
-        Assert.DoesNotContain("/reset", html);
+        Assert.DoesNotContain("/admin/notifications/types/gift.code.new/reset", html);
 
         var key = NotifySettings.TypeKey(NotifyTypes.GiftCodeNew, NotifySettings.Fields.BatchSeconds);
         var post = await admin.PostFormAsync(

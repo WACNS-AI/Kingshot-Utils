@@ -60,7 +60,8 @@ public class AdminMenuCategoriesTests
             Assert.True(res.StatusCode == HttpStatusCode.OK, $"{section.Href} returned {(int)res.StatusCode}");
         }
         Assert.DoesNotContain("data-admin-cat=\"gamedata\"", html);
-        Assert.DoesNotContain("data-admin-cat=\"notifications\"", html);
+        // Notifications now holds the notifier's Channels and Alert types pages (S6-1), so its category is drawn.
+        Assert.Contains("data-admin-cat=\"notifications\"", html);
         Assert.Contains("data-admin-cat=\"monitoring\"", html);
         Assert.Contains("data-admin-find", html);
         // Every link carries its label for Find a page.
