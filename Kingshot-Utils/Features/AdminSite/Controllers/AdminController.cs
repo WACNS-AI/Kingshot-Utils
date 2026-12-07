@@ -295,6 +295,11 @@ public sealed class AdminController(
             && !InRange(liveRows, SiteSettings.MinKvkEntryLiveRows, SiteSettings.MaxKvkEntryLiveRows)
         )
             errors.Add("KvkEntryLiveRowsRange");
+        if (
+            form.WelcomeCodesShown is { } welcomeCodes
+            && !InRange(welcomeCodes, SiteSettings.MinWelcomeCodesShown, SiteSettings.MaxWelcomeCodesShown)
+        )
+            errors.Add("WelcomeCodesShownRange");
         if (form.GiftMoodHours is { } giftMoodHours && !InRange(giftMoodHours, SiteSettings.MinGiftMoodHours, SiteSettings.MaxGiftMoodHours))
             errors.Add("GiftMoodHoursRange");
         if (form.MoodCacheSeconds is { } moodCacheSeconds && !InRange(moodCacheSeconds, SiteSettings.MinMoodCacheSeconds, SiteSettings.MaxMoodCacheSeconds))
@@ -444,6 +449,7 @@ public sealed class AdminController(
                 RecallEnabled = form.RecallEnabled ?? current.RecallEnabled,
                 RecallDays = form.RecallDays ?? current.RecallDays,
                 KvkEntryLiveRows = form.KvkEntryLiveRows ?? current.KvkEntryLiveRows,
+                WelcomeCodesShown = form.WelcomeCodesShown ?? current.WelcomeCodesShown,
             },
             ct
         );

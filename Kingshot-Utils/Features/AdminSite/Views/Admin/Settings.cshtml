@@ -222,6 +222,17 @@
         </details>
 
         <details class="k-fold" open="@openSettings">
+            @foldHead((L["Admin.Settings.WelcomeTitle"].Value, form.WelcomeCodesShown is null ? null : N(form.WelcomeCodesShown)))
+            <div class="k-fold-body">
+                <div class="k-adm-grid">
+                    <k-field label="@L["Admin.Settings.WelcomeCodesShown"].Value" hint="@L["Admin.Settings.WelcomeCodesShownHelp"].Value">
+                        <input id="WelcomeCodesShown" name="WelcomeCodesShown" type="number" inputmode="numeric" min="@SiteSettings.MinWelcomeCodesShown" max="@SiteSettings.MaxWelcomeCodesShown" step="1" required value="@form.WelcomeCodesShown" />
+                    </k-field>
+                </div>
+            </div>
+        </details>
+
+        <details class="k-fold" open="@openSettings">
             @foldHead((L["Admin.Settings.RefreshTitle"].Value, form.AutoRefreshAgeHours is null ? null : L["Admin.Settings.RefreshHint", N(form.AutoRefreshAgeHours), N(form.HomeScoresRefreshMinutes)].Value))
             <div class="k-fold-body">
                 <div class="k-adm-grid">

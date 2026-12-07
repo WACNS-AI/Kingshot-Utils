@@ -20,8 +20,24 @@ public sealed record KRowVm(string Href, KAvatarVm? Avatar, string Title, string
 /// <summary>A notice. <see cref="Kind"/> is info, warn, error or success; error is read out at once, the others politely. <see cref="LinkLabel"/> names the link (null reads "Details").</summary>
 public sealed record KNoticeVm(string Kind, string Text, string? Href, string? LinkLabel = null);
 
-/// <summary>An empty state: a title, an optional line of help and at most one action (link and label together).</summary>
-public sealed record KEmptyVm(string Title, string? Body, string? ActionHref, string? ActionLabel);
+/// <summary>A second link under an empty state's main action.</summary>
+public sealed record KEmptyLink(string Href, string Label);
+
+/// <summary>
+/// An empty state: a title, an optional line of help and the next step (link and label together). Every empty state offers a next
+/// step (EmptyStateNextStepTests): a link, or instead of one <see cref="RefreshResourceKey"/>, which makes the action a button that asks
+/// the site to read that resource again (POST /refresh, back to this page). <see cref="SmallPrint"/> is a quiet last line;
+/// <see cref="Second"/> is an extra link for a visitor who can do more (an officer).
+/// </summary>
+public sealed record KEmptyVm(
+    string Title,
+    string? Body,
+    string? ActionHref,
+    string? ActionLabel,
+    string? RefreshResourceKey = null,
+    string? SmallPrint = null,
+    KEmptyLink? Second = null
+);
 
 /// <summary>Draws a sparkline: the points of the line for a series, worked out on the server so no script is needed.</summary>
 public static class KSpark

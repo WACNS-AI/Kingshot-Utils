@@ -109,6 +109,7 @@ public class SiteSecurityFormsTests
         "ListFoldRows",
         "RecallDays",
         "KvkEntryLiveRows",
+        "WelcomeCodesShown",
         "ListPageSize",
         "AdminListPageSize",
         "SummaryCacheSeconds",

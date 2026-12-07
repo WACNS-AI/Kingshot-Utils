@@ -56,6 +56,7 @@ public sealed class SettingsForm
     public bool? RecallEnabled { get; set; }
     public int? RecallDays { get; set; }
     public int? KvkEntryLiveRows { get; set; }
+    public int? WelcomeCodesShown { get; set; }
     public string? DefaultTheme { get; set; }
 
     /// <summary>The ticked theme boxes. Only meaningful when <see cref="EnabledThemesPosted"/> is set (a form that did not carry the boxes keeps the stored list).</summary>
@@ -121,6 +122,7 @@ public sealed class SettingsForm
             RecallEnabled = s.RecallEnabled,
             RecallDays = s.RecallDays,
             KvkEntryLiveRows = s.KvkEntryLiveRows,
+            WelcomeCodesShown = s.WelcomeCodesShown,
             DefaultTheme = s.DefaultTheme,
             EnabledThemes = s.EnabledThemes.ToList(),
             EnabledThemesPosted = true,

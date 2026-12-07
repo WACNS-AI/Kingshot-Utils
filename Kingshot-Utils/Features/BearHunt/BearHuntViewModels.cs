@@ -22,6 +22,10 @@ public sealed record BearHuntPageVm(
     Paged<PlayerAttendance> Attendance,
     Paged<UnreliablePlayer> Unreliable,
     Paged<PromotionCandidate> Promotion
-);
+)
+{
+    /// <summary>When the next hunt is (the next stored hunt, else the next calendar event named like a bear hunt); null when none is scheduled.</summary>
+    public DateTime? NextHuntUtc { get; init; }
+}
 
 public sealed record BearHuntHuntVm(Hunt Hunt, HuntSummary Summary, Paged<HuntEntry> Entries, string Sort, bool CanManage);

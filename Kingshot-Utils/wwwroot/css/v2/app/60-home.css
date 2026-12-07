@@ -699,4 +699,63 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
+
+  /* --- Welcome (the first screen when no kingdom is known): hero with the kingdom field, then codes and the reset side by side --- */
+  .k-welcome-hero {
+    max-inline-size: 100%;
+  }
+
+  .k-welcome-hero .k-home-hero-title {
+    font-size: clamp(var(--k-text-3xl), 9vw, var(--k-text-4xl));
+  }
+
+  .k-welcome-go {
+    display: grid;
+    gap: var(--k-space-3);
+    align-items: end;
+    max-inline-size: 32rem;
+  }
+
+  .k-welcome-go > .k-btn {
+    justify-self: start;
+  }
+
+  .k-welcome-row {
+    display: grid;
+    gap: var(--k-space-5);
+    align-items: start;
+  }
+
+  .k-welcome-row > * {
+    min-inline-size: 0;
+  }
+
+  .k-welcome-code-list {
+    display: grid;
+    gap: var(--k-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-welcome-code-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-2);
+  }
+
+  @media (min-width: 48rem) {
+    .k-welcome-go {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .k-welcome-go > .k-btn {
+      justify-self: stretch;
+    }
+
+    .k-welcome-row:has(> :nth-child(2)) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
 }

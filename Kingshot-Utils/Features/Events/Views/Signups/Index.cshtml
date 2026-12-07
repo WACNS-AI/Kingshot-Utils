@@ -1,14 +1,18 @@
 @using System.Globalization
+@using Microsoft.AspNetCore.Authorization
 @using Kingshot_Utils.Features.Events
 @using Kingshot_Utils.Features
 @using Kingshot_Utils.Paging
 @model SignupsIndexVm
+@inject Microsoft.AspNetCore.Authorization.IAuthorizationService Authorization
 @{
     ViewData["Title"] = L["Signups.Title"].Value;
     ViewData[PreviewKeys.Description] = L["Signups.Preview"].Value;
     var inv = CultureInfo.InvariantCulture;
     // The owner's own intro replaces the standard lede; it is their text, so it reads in its own direction.
     Func<object?, IHtmlContent> intro = @<span dir="auto" data-signups-intro>@Model.Intro</span>;
+    // An officer can open a sign-up straight from here; everyone else is sent to the schedule.
+    var canOpenSignup = (await Authorization.AuthorizeAsync(User, Kingshot_Utils.Admin.AdminAuth.StaffChangePolicy)).Succeeded;
     var pastBody = await Html.PartialAsync("~/Features/Events/Views/Signups/_PastList.cshtml", Model);
 }
 
@@ -28,7 +32,7 @@
     @if (Model.Events.Items.Count == 0)
     {
         <div data-signups-empty data-signup-empty>
-            <partial name="K/_Empty" model='new KEmptyVm(L["Signups.Empty"].Value, null, null, null)' />
+            <partial name="K/_Empty" model='new KEmptyVm(L["Signups.Empty"].Value, L["Signups.Empty.Body"].Value, "/events", L["Empty.SeeSchedule"].Value, null, null, canOpenSignup ? new KEmptyLink("/admin/events", L["Signups.Empty.Open"].Value) : null)' />
         </div>
     }
     else

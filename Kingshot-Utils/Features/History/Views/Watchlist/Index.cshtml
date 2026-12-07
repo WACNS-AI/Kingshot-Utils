@@ -35,7 +35,7 @@
 @if (Model.Alliances.Total == 0 && Model.Players.Total == 0)
 {
     <div data-watchlist-empty>
-        <partial name="K/_Empty" model='new KEmptyVm(L[Model.CanManage ? "Watchlist.EmptyOwner" : "Watchlist.Empty"].Value, null, null, null)' />
+        <partial name="K/_Empty" model='new KEmptyVm(L[Model.CanManage ? "Watchlist.EmptyOwner" : "Watchlist.Empty"].Value, null, "/search", L["Watchlist.Empty.Find"].Value)' />
     </div>
 }
 

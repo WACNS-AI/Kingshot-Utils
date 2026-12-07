@@ -1,5 +1,6 @@
 using System.Globalization;
 using Kingshot_Utils.Features.Access;
+using Kingshot_Utils.Features.Entry;
 using Kingshot_Utils.Features.Accounts;
 using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.Alliances;
@@ -36,13 +37,15 @@ public sealed class HomeService(
     HomeClaimService? claim = null,
     ISiteSettingsService? settings = null,
     IAccessService? access = null,
-    Kingshot_Utils.Features.SitePages.PlayerRemovals? removals = null
+    Kingshot_Utils.Features.SitePages.PlayerRemovals? removals = null,
+    IEntryContext? entry = null,
+    BrowseOtherGate? browse = null
 )
 {
     public async Task<HomeVm> GetAsync(CancellationToken ct)
     {
-        if (await homes.ResolveAsync(ct) is not { } home)
-            return HomeVm.NotConfigured with { You = await YouAsync(ct) };
+        if (await ResolveAsync(ct) is not { } home)
+            return await WelcomeAsync(ct);
 
         var kid = home.Kid;
         var tag = home.Tag;
@@ -56,7 +59,7 @@ public sealed class HomeService(
         var eventsTask = Guard("events", async () => Map(await events.GetAsync(kid, ct), e => UpcomingEvents.Select(e, now)));
         var youTask = YouAsync(ct);
         var calendarTask = CalendarAsync(ct);
-        var feedTask = feed is null ? Task.FromResult<IReadOnlyList<FeedItemVm>?>(null) : Optional("feed", () => feed.GetAsync(home, ct));
+        var feedTask = feed is null ? Task.FromResult<IReadOnlyList<FeedItemVm>?>(null) : Optional("feed", () => feed.GetAsync(new HomeChoice(home.Kid, home.Tag, home.Personal, home.Source == EntrySource.Remembered), ct));
         var giftTask = GiftAsync(ct);
         var siteTask = settings is null ? Task.FromResult<SiteSettings?>(null) : Optional("settings", () => settings.GetAsync(ct));
 
@@ -98,6 +101,7 @@ public sealed class HomeService(
         var kvkResult = await kvkTask;
         var page = new HomeVm(true, kid, tag, alliance, kingdom, kvkResult, await eventsTask, home.Personal)
         {
+            Source = home.Source,
             You = you,
             Feed = await feedTask ?? [],
             Gift = gift,
@@ -110,6 +114,54 @@ public sealed class HomeService(
         {
             WarRoom = WarRoomBuilder.Build(kid, kvkResult?.Model, calendarVm ?? fallback, page.UpcomingEvents, now.UtcDateTime),
         };
+    }
+
+    /// <summary>
+    /// The kingdom this visit opens on: the player's own, the one this device viewed last, or the site's (<see cref="IEntryContext"/>).
+    /// A remembered kingdom the visitor may not browse (the "other kingdoms" gate) is skipped for the personal or site home.
+    /// </summary>
+    private async Task<(int Kid, string? Tag, bool Personal, EntrySource Source)?> ResolveAsync(CancellationToken ct)
+    {
+        if (entry is null)
+            return await homes.ResolveAsync(ct) is { } h ? (h.Kid, h.Tag, h.Personal, h.Personal ? EntrySource.Personal : EntrySource.Site) : null;
+
+        if (await entry.KingdomAsync(ct) is not { } k)
+            return null;
+        if (k.Source == EntrySource.Remembered && browse is not null && await browse.BlockedAsync(k.Kid, ct) is not null)
+            return await homes.ResolveAsync(ct) is { } h ? (h.Kid, h.Tag, h.Personal, h.Personal ? EntrySource.Personal : EntrySource.Site) : null;
+
+        var alliance = await entry.AllianceAsync(ct);
+        return (k.Kid, alliance is { } a && a.Kid == k.Kid ? a.Tag : null, k.Source == EntrySource.Personal, k.Source);
+    }
+
+    /// <summary>
+    /// The first screen when no kingdom is known (the site is not set up and this device has not viewed one): up to
+    /// <see cref="SiteSettings.WelcomeCodesShown"/> active gift codes when the list is visible, the daily reset and the next scheduled event.
+    /// Nothing here calls the game API. A section that fails is left out.
+    /// </summary>
+    private async Task<HomeVm> WelcomeAsync(CancellationToken ct)
+    {
+        var now = time.GetUtcNow().UtcDateTime;
+        var site = settings is null ? null : await Optional("settings", () => settings.GetAsync(ct));
+        var nextReset = GameCalendarService.NextReset(now, site?.GameDailyResetUtc);
+
+        IReadOnlyList<string> codes = [];
+        long active = 0;
+        var shown = Math.Clamp(site?.WelcomeCodesShown ?? new SiteSettings().WelcomeCodesShown, SiteSettings.MinWelcomeCodesShown, SiteSettings.MaxWelcomeCodesShown);
+        if (giftCodes is not null && access is not null && shown > 0 && await Optional("gift access", () => access.CanAsync(GiftCodeFeatures.List, ct)))
+        {
+            var head = await Optional("welcome codes", () => giftCodes.ActiveHeadAsync(shown, ct));
+            if (head.Newest is { } newest)
+            {
+                codes = newest.Select(c => c.Code).ToList();
+                active = head.Total;
+            }
+        }
+
+        var (calendarVisible, calendarVm) = await CalendarAsync(ct);
+        var next = calendarVm?.Items.FirstOrDefault(i => i.EndsUtc > now);
+        var welcome = new WelcomeVm(codes, active, calendarVm?.NextResetUtc ?? nextReset, next?.Name, next?.StartsUtc);
+        return HomeVm.NotConfigured with { You = await YouAsync(ct), Welcome = welcome, CalendarVisible = calendarVisible };
     }
 
     /// <summary>The game calendar, when the visitor may see it: (visible, the calendar or null when it failed).</summary>
