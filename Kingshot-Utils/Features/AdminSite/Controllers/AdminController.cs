@@ -431,6 +431,7 @@ public sealed class AdminController(
                 ShareCardRenderSlots = form.ShareCardRenderSlots ?? current.ShareCardRenderSlots,
                 AdminListPageSize = form.AdminListPageSize ?? current.AdminListPageSize,
                 RosterShowAllMax = form.RosterShowAllMax ?? current.RosterShowAllMax,
+                AdminMenuFind = form.AdminMenuFind ?? current.AdminMenuFind,
                 SummaryCacheSeconds = form.SummaryCacheSeconds ?? current.SummaryCacheSeconds,
                 SummaryTimeoutSeconds = form.SummaryTimeoutSeconds ?? current.SummaryTimeoutSeconds,
                 UsageCheckSeconds = form.UsageCheckSeconds ?? current.UsageCheckSeconds,

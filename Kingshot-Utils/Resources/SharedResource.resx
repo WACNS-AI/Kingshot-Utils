@@ -621,7 +621,7 @@
   <data name="Pwa.Shortcut.Schedule" xml:space="preserve"><value>Schedule</value></data>
   <data name="Pwa.Shortcut.Notifications" xml:space="preserve"><value>Notifications</value></data>
   <data name="Admin.Tab.Users" xml:space="preserve"><value>Users</value></data>
-  <data name="Admin.Tab.Plans" xml:space="preserve"><value>Plans</value></data>
+  <data name="Admin.Tab.Plans" xml:space="preserve"><value>Plans and tiers</value></data>
   <data name="Account.Done.transferred" xml:space="preserve"><value>Ownership was moved. Your account is now a regular account.</value></data>
   <data name="Account.Plan.Title" xml:space="preserve"><value>Your plan</value></data>
   <data name="Account.Plan.Until" xml:space="preserve"><value>Active until</value></data>
@@ -2541,8 +2541,8 @@
   <data name="Admin.Cat.Community" xml:space="preserve"><value>Community</value></data>
   <data name="Admin.Cat.GiftCodes" xml:space="preserve"><value>Gift codes</value></data>
   <data name="Admin.Cat.Members" xml:space="preserve"><value>Members &amp; access</value></data>
-  <data name="Admin.Cat.DataSources" xml:space="preserve"><value>Data sources</value></data>
-  <data name="Admin.Cat.SiteSecurity" xml:space="preserve"><value>Site &amp; security</value></data>
+  <data name="Admin.Cat.DataSources" xml:space="preserve"><value>Data and history</value></data>
+  <data name="Admin.Cat.SiteSecurity" xml:space="preserve"><value>Settings</value></data>
   <data name="Admin.Menu.Open" xml:space="preserve"><value>Admin menu</value></data>
   <data name="Admin.Tab.Overview" xml:space="preserve"><value>Overview</value></data>
   <data name="Admin.Tab.EventTypes" xml:space="preserve"><value>Event types</value></data>
@@ -3625,6 +3625,27 @@
   <data name="Admin.Users.Done.manager-removed" xml:space="preserve"><value>The manager role was removed.</value></data>
   <data name="Admin.Users.Error.manager-owner" xml:space="preserve"><value>The owner account cannot be made a manager.</value></data>
   <data name="Admin.Users.Error.manager-banned" xml:space="preserve"><value>A banned account cannot be made a manager.</value></data>
+<!-- s8a admin menu -->
+  <data name="Admin.Cat.Monitoring" xml:space="preserve"><value>Monitoring</value></data>
+  <data name="Admin.Cat.GameData" xml:space="preserve"><value>Game data</value></data>
+  <data name="Admin.Cat.Notifications" xml:space="preserve"><value>Notifications</value></data>
+  <data name="Admin.Tab.AllianceAccents" xml:space="preserve"><value>Alliance colours</value></data>
+  <data name="Admin.Tab.Style" xml:space="preserve"><value>Style guide</value></data>
+  <data name="Admin.AllianceAccents.Title" xml:space="preserve"><value>Alliance colours</value></data>
+  <data name="Admin.AllianceAccents.Help" xml:space="preserve"><value>Give an alliance a colour its pages wear. Open one by its kingdom and tag, or pick from the alliances that already have one.</value></data>
+  <data name="Admin.AllianceAccents.OpenTitle" xml:space="preserve"><value>Open an alliance</value></data>
+  <data name="Admin.AllianceAccents.Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Admin.AllianceAccents.ListTitle" xml:space="preserve"><value>Alliances with a colour</value></data>
+  <data name="Admin.AllianceAccents.Empty" xml:space="preserve"><value>No alliance has a colour yet.</value></data>
+  <data name="Admin.AllianceAccents.RowMeta" xml:space="preserve"><value>Kingdom {0} · changed {1} UTC</value></data>
+  <data name="Admin.AllianceAccents.Unknown" xml:space="preserve"><value>That alliance is not in the search index yet, so it cannot be coloured.</value></data>
+  <data name="Admin.AllianceAccents.Invalid" xml:space="preserve"><value>Enter a kingdom number and an alliance tag.</value></data>
+  <data name="Admin.Menu.Find" xml:space="preserve"><value>Find a page</value></data>
+  <data name="Admin.Menu.FindPlaceholder" xml:space="preserve"><value>Find a page</value></data>
+  <data name="Admin.Menu.FindNone" xml:space="preserve"><value>No page matches.</value></data>
+  <data name="Admin.Menu.FindCount" xml:space="preserve"><value>{0} pages match.</value></data>
+  <data name="Admin.Settings.MenuFind" xml:space="preserve"><value>Show "Find a page" in the admin menu</value></data>
+  <data name="Admin.Settings.MenuFindHelp" xml:space="preserve"><value>A search box above the admin menu that filters the pages by name.</value></data>
   <data name="Me.Ladder.Title" xml:space="preserve"><value>What your account unlocks</value></data>
   <data name="Me.Ladder.Link.Title" xml:space="preserve"><value>1. Link your player</value></data>
   <data name="Me.Ladder.Link.Unlocks" xml:space="preserve"><value>Prefilled sign-ups, your status page, personal home.</value></data>
@@ -3830,6 +3851,8 @@
   <data name="Page.admin-controls.Words" xml:space="preserve"><value>controls, switches, maintenance, pause, on off</value></data>
   <data name="Page.admin-password.Words" xml:space="preserve"><value>password, owner password, change, security</value></data>
   <data name="Page.admin-quota.Words" xml:space="preserve"><value>quota, planner, budget, api calls, spend, what if</value></data>
+  <data name="Page.admin-allianceaccents.Words" xml:space="preserve"><value>alliance colours, colors, accent, hue, tag</value></data>
+  <data name="Page.admin-style.Words" xml:space="preserve"><value>style guide, components, design, colours</value></data>
   <data name="Page.admin-traffic.Words" xml:space="preserve"><value>traffic, visitors, requests, analytics</value></data>
   <data name="Page.admin-blocking.Words" xml:space="preserve"><value>blocking, block, ban, ip, rate limit</value></data>
   <data name="Page.admin-audit.Words" xml:space="preserve"><value>audit log, changes, who did, history</value></data>

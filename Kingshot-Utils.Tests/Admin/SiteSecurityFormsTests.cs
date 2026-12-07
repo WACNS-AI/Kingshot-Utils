@@ -155,6 +155,7 @@ public class SiteSecurityFormsTests
             "RecallEnabled",
             "PwaEnabled",
             "PwaPosted",
+            "AdminMenuFind",
         ];
         Assert.Equal(Sorted([.. text, .. SettingsNumbers]), Sorted(form.Offered.ToArray()));
 

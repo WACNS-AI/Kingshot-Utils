@@ -1,5 +1,6 @@
 using Kingshot_Utils.Data;
 using Kingshot_Utils.Localization;
+using Kingshot_Utils.Paging;
 using Microsoft.Extensions.Caching.Memory;
 
 namespace Kingshot_Utils.Features.AllianceAccents;
@@ -43,6 +44,19 @@ public sealed class AllianceAccentStore(IMySqlDb db, IMemoryCache cache, SafeSit
             );
         Interlocked.Increment(ref _version);
     }
+
+    /// <summary>How many alliances have a colour.</summary>
+    public async Task<long> CountAsync(CancellationToken ct) =>
+        await db.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM alliance_accent", ct: ct);
+
+    /// <summary>One page of the coloured alliances, newest change first. <paramref name="request"/> must already be clamped to <see cref="CountAsync"/>.</summary>
+    public async Task<IReadOnlyList<AllianceAccentRow>> ListAsync(PageRequest request, CancellationToken ct) =>
+        await db.QueryAsync<AllianceAccentRow>(
+            "SELECT kingdom_id AS Kingdom, tag AS Tag, hue AS Hue, updated_utc AS UpdatedUtc FROM alliance_accent ORDER BY updated_utc DESC, kingdom_id, tag LIMIT @take OFFSET @skip",
+            new { take = request.Size, skip = request.Offset },
+            readOnly: true,
+            ct: ct
+        );
 
     /// <summary>Whether the search index knows this alliance (the owner can only colour alliances that exist).</summary>
     public async Task<bool> AllianceExistsAsync(int kid, string tag, CancellationToken ct) =>
@@ -94,3 +108,6 @@ public sealed class AllianceAccentStore(IMySqlDb db, IMemoryCache cache, SafeSit
         LIMIT 1
         """;
 }
+
+/// <summary>One coloured alliance of the owner's list.</summary>
+public sealed record AllianceAccentRow(int Kingdom, string Tag, short Hue, DateTime UpdatedUtc);
