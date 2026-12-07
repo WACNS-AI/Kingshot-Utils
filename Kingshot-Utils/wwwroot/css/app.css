@@ -6444,6 +6444,31 @@
     margin-block: var(--k-space-4);
   }
 
+  /* The pinned "Your kingdom" card above the lookup (Remembered adds a note and Forget). */
+  .k-kingdom-pinned {
+    margin-block: var(--k-space-4);
+    display: grid;
+    gap: var(--k-space-2);
+  }
+
+  .k-kingdom-pinned__link {
+    font-size: var(--k-text-lg);
+    font-weight: 650;
+  }
+
+  .k-kingdom-pinned__note,
+  .k-forget-device__text {
+    color: var(--k-text-2);
+    margin: 0;
+  }
+
+  .k-forget-device {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-2) var(--k-space-3);
+  }
+
   .k-kingdom-lookup__form {
     display: flex;
     flex-wrap: wrap;
@@ -6995,6 +7020,15 @@
   .k-kvk-links {
     display: grid;
     margin-block-start: var(--k-space-4);
+  }
+
+  /* "Live now" on the KvK pick page: a heading over the pairing rows. */
+  .k-kvk-live {
+    margin-block-start: var(--k-space-5);
+  }
+
+  .k-kvk-live .k-kvk-links {
+    margin-block-start: 0;
   }
 
   /* Pairings table. */

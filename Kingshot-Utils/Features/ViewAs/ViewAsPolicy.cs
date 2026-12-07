@@ -41,8 +41,8 @@ public static class ViewAsPolicy
         "/plans", // plan and billing
     ];
 
-    /// <summary>Unsafe requests that read-only mode still serves: Stop, sign-out (which only ends the view) and the language switch (a browser cookie).</summary>
-    private static readonly string[] ReadOnlyExempt = [StopPath, "/signout", "/language/set"];
+    /// <summary>Unsafe requests that read-only mode still serves: Stop, sign-out (which only ends the view) the language switch and Forget on this device (browser cookies).</summary>
+    private static readonly string[] ReadOnlyExempt = [StopPath, "/signout", "/language/set", "/appearance/forget"];
 
     /// <summary>
     /// The account area: in full access only these unsafe requests are served there. Anything added under <c>/account</c> later

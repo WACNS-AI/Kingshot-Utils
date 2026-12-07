@@ -6,6 +6,7 @@ using Kingshot_Utils.Features.Accounts;
 using Kingshot_Utils.Features.AdminSite;
 using Kingshot_Utils.Features.Advisor;
 using Kingshot_Utils.Features.BearHunt;
+using Kingshot_Utils.Features.Entry;
 using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.GiftCodes;
 using Kingshot_Utils.Features.History;
@@ -60,6 +61,7 @@ services.AddSiteForwardedHeaders(builder.Configuration);
 
 // Features that start no background job.
 services.AddAccounts();
+services.AddEntry(); // the remembered kingdom (kc_last); reads the personal home from Accounts
 services.AddPlans();
 services.AddAdvisor();
 services.AddTheming();

@@ -54,7 +54,17 @@ public static class ShellModelFactory
         HomeChoice? home = null;
         try
         {
-            home = await services.GetRequiredService<HomeKingdomResolver>().ResolveAsync(ct);
+            var entry = services.GetRequiredService<Entry.IEntryContext>();
+            if (await entry.KingdomAsync(ct) is { } kingdom)
+            {
+                var alliance = await entry.AllianceAsync(ct);
+                home = new HomeChoice(
+                    kingdom.Kid,
+                    alliance is not null && alliance.Kid == kingdom.Kid ? alliance.Tag : null,
+                    kingdom.Source == Entry.EntrySource.Personal,
+                    kingdom.Source == Entry.EntrySource.Remembered
+                );
+            }
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

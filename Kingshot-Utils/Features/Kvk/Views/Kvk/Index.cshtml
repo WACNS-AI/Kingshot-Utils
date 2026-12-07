@@ -25,6 +25,20 @@
         <h2 id="kvk-pick-title" class="k-kvk-heading">@L["Kvk.Pick.Title"]</h2>
         <partial name="_KvkGo" model='new KingdomGoFormVm("/kvk/go", "Kvk.GoTitle", Model.GoValue, Model.GoInvalid)' />
     </k-card>
+    @if (Model.LiveNow is { Count: > 0 } live)
+    {
+        <section class="k-kvk-live" data-kvk-live aria-labelledby="kvk-live-title">
+            <h2 id="kvk-live-title" class="k-kvk-heading">@L["Kvk.Pick.LiveNow"]</h2>
+            <nav class="k-kvk-links">
+                @foreach (var pair in live)
+                {
+                    var a = string.IsNullOrWhiteSpace(pair.Name) ? "K" + pair.Kid.ToString(CultureInfo.InvariantCulture) : "K" + pair.Kid.ToString(CultureInfo.InvariantCulture) + " " + pair.Name.Trim();
+                    var b = pair.OpponentKid is { } ok ? (string.IsNullOrWhiteSpace(pair.OpponentName) ? "K" + ok.ToString(CultureInfo.InvariantCulture) : "K" + ok.ToString(CultureInfo.InvariantCulture) + " " + pair.OpponentName.Trim()) : "";
+                    <partial name="K/_Row" model='new KRowVm("/kvk/" + pair.Kid.ToString(CultureInfo.InvariantCulture), null, L["Kvk.Pick.Pairing", a, b].Value, null, null, "live-" + pair.Kid.ToString(CultureInfo.InvariantCulture))' />
+                }
+            </nav>
+        </section>
+    }
     @if (pairingsOpen)
     {
         <nav class="k-kvk-links">

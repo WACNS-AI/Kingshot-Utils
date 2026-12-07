@@ -115,7 +115,7 @@
             <div class="k-search-slot" data-slot="topbar">@await Html.PartialIfExistsAsync("K/_LayoutHookSpotlight", "topbar")</div>
             @if (shell.Home is not null)
             {
-                <a class="k-kchip" href="@Url.Content("~/kingdoms/" + shell.HomeKid)" dir="ltr">
+                <a class="k-kchip" href="@Url.Content("~/kingdoms/" + shell.HomeKid)" dir="ltr" data-kchip-source="@(shell.Home.Remembered ? "remembered" : shell.Home.Personal ? "personal" : "site")" title="@(shell.Home.Remembered ? L["Entry.Remembered"].Value : null)">
                     <span class="k-sr">@L["Players.Kingdom"]</span>
                     <span class="k-kchip-kid">#@shell.HomeKid</span>
                     @if (!string.IsNullOrWhiteSpace(shell.Home.Tag))

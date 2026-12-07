@@ -267,6 +267,17 @@ public sealed record KvkMatchupsPageResult(PageResult<KvkSeasonVm> Season, Paged
 public sealed record KvkEmptyFacts(int? Season, string? Stage, long Pairings, bool KingdomInDraw);
 
 /// <summary>View model for /kvk and /kvk/{kid}: <c>Page</c> is null on the kingdom form.</summary>
-public sealed record KvkPageVm(int? Kid, PageResult<KvkVm>? Page, string? GoValue, bool GoInvalid, KvkEmptyFacts? Empty = null);
+public sealed record KvkPageVm(
+    int? Kid,
+    PageResult<KvkVm>? Page,
+    string? GoValue,
+    bool GoInvalid,
+    KvkEmptyFacts? Empty = null,
+    IReadOnlyList<KvkMatchupRowVm>? LiveNow = null
+) : Kingshot_Utils.Features.Entry.IRememberVisit
+{
+    public int? RememberKid => Page?.Model is null ? null : Kid;
+    public (int Kid, string Tag)? RememberAlliance => null;
+}
 
 public sealed record KvkMatchupsViewVm(KvkMatchupsPageResult Data, string? FilterValue, bool FilterInvalid, int? FilterKid, int? HomeKid);

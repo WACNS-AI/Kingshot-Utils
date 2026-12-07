@@ -2805,7 +2805,7 @@
   <data name="Admin.GiftCodes.Set.ShowPastHelp" xml:space="preserve"><value>يضيف قسمًا مطويًا بعنوان «الرموز السابقة» أسفل القائمة.</value></data>
 <!-- end kc batch 6 -->
 <!-- kc batch 4 -->
-  <data name="Kvk.Pick.Title" xml:space="preserve"><value>حرب الممالك لأي مملكة؟</value></data>
+  <data name="Kvk.Pick.Title" xml:space="preserve"><value>في أي مملكة أنت؟</value></data>
   <data name="Kvk.Live" xml:space="preserve"><value>مباشر الآن</value></data>
   <data name="Kvk.HomeChip" xml:space="preserve"><value>مملكتك</value></data>
   <data name="Kvk.Countdown.EndsIn" xml:space="preserve"><value>ينتهي اليوم {0} بعد</value></data>
@@ -3597,4 +3597,23 @@
   <data name="Admin.Users.Done.manager-removed" xml:space="preserve"><value>أُزيل دور المدير.</value></data>
   <data name="Admin.Users.Error.manager-owner" xml:space="preserve"><value>لا يمكن تعيين حساب المالك كمدير.</value></data>
   <data name="Admin.Users.Error.manager-banned" xml:space="preserve"><value>لا يمكن تعيين حساب محظور كمدير.</value></data>
+  <data name="Admin.Settings.NavTitle" xml:space="preserve"><value>المملكة المحفوظة</value></data>
+  <data name="Admin.Settings.NavHint" xml:space="preserve"><value>تُحفظ {0} يومًا؛ {1} مواجهة مباشرة</value></data>
+  <data name="Admin.Settings.On" xml:space="preserve"><value>مفعّل</value></data>
+  <data name="Admin.Settings.Off" xml:space="preserve"><value>متوقف</value></data>
+  <data name="Admin.Settings.RecallEnabled" xml:space="preserve"><value>تذكّر آخر مملكة وتحالف</value></data>
+  <data name="Admin.Settings.RecallEnabledHelp" xml:space="preserve"><value>عند التفعيل يتذكّر جهاز الزائر آخر مملكة (وتحالف) عرضتها الصفحات، في ملف تعريف صغير لا يحمل سوى رقم المملكة العام ووسم التحالف، وتفتح صفحات الدخول إلى حرب الممالك والممالك والتحالف عندها. عند الإيقاف لا يُكتب شيء ولا يُقرأ.</value></data>
+  <data name="Admin.Settings.RecallDays" xml:space="preserve"><value>مدة التذكّر (أيام)</value></data>
+  <data name="Admin.Settings.RecallDaysHelp" xml:space="preserve"><value>المدة التي يحتفظ فيها الجهاز بالمملكة المحفوظة بعد آخر زيارة لصفحة مملكة. من 1 إلى 400 يوم.</value></data>
+  <data name="Admin.Settings.KvkEntryLiveRows" xml:space="preserve"><value>المواجهات المباشرة في صفحة حرب الممالك</value></data>
+  <data name="Admin.Settings.KvkEntryLiveRowsHelp" xml:space="preserve"><value>حين لا يعرف الموقع في أي مملكة الزائر، تعرض صفحة حرب الممالك حتى هذا العدد من مواجهات الموسم الحالي. القيمة 0 تُخفي القائمة. من 0 إلى 30.</value></data>
+  <data name="Admin.Error.RecallDaysRange" xml:space="preserve"><value>يجب أن يكون عدد أيام التذكّر عددًا صحيحًا من 1 إلى 400.</value></data>
+  <data name="Admin.Error.KvkEntryLiveRowsRange" xml:space="preserve"><value>يجب أن يكون عدد المواجهات المباشرة عددًا صحيحًا من 0 إلى 30.</value></data>
+  <data name="Kvk.Pick.LiveNow" xml:space="preserve"><value>مباشر الآن</value></data>
+  <data name="Kvk.Pick.Pairing" xml:space="preserve"><value>{0} ضد {1}</value></data>
+  <data name="Kingdoms.YourKingdom" xml:space="preserve"><value>مملكتك: K{0}</value></data>
+  <data name="Entry.Remembered" xml:space="preserve"><value>آخر مملكة شاهدتها</value></data>
+  <data name="Appearance.Device" xml:space="preserve"><value>هذا الجهاز يتذكر المملكة {0} و[{1}].</value></data>
+  <data name="Appearance.DeviceKingdom" xml:space="preserve"><value>هذا الجهاز يتذكر المملكة {0}.</value></data>
+  <data name="Appearance.Forget" xml:space="preserve"><value>انسَ</value></data>
 </root>

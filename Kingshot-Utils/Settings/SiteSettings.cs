@@ -206,6 +206,23 @@ public sealed record SiteSettings
     /// <summary>A secondary list with more rows than this starts closed (a fold); a shorter one stays open. Every folded list reads it.</summary>
     public int ListFoldRows { get; init; } = 10;
 
+    // ---------------------------------------------------------------- remembered kingdom (Admin → Settings) --
+
+    /// <summary>Catalog key <c>nav.recall_enabled</c>: write and read the <c>kc_last</c> cookie that remembers the last kingdom and alliance viewed.</summary>
+    public bool RecallEnabled { get; init; } = true;
+
+    public const int MinRecallDays = 1;
+    public const int MaxRecallDays = 400;
+
+    /// <summary>Catalog key <c>nav.recall_days</c>: how long the <c>kc_last</c> cookie lives.</summary>
+    public int RecallDays { get; init; } = 180;
+
+    public const int MinKvkEntryLiveRows = 0;
+    public const int MaxKvkEntryLiveRows = 30;
+
+    /// <summary>Catalog key <c>nav.kvk_entry_live_rows</c>: pairings listed under "Live now" on the KvK page when no kingdom is known. 0 hides the list.</summary>
+    public int KvkEntryLiveRows { get; init; } = 10;
+
     // ---------------------------------------------------------------- look and share cards (Admin → Settings) --
 
     /// <summary>The theme names a visitor can pick (the <c>data-theme</c> spelling). <c>auto</c> is not listed: it is always allowed.</summary>

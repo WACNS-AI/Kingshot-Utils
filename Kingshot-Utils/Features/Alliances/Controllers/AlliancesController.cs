@@ -95,7 +95,7 @@ public sealed class AlliancesController(
         return View(new AllianceComparePageVm(a!.Trim(), b!.Trim(), page));
     }
 
-    [HttpGet("{kid:int}/{tag}"), RequireFeature("alliance.lookup")]
+    [HttpGet("{kid:int}/{tag}"), RequireFeature("alliance.lookup"), ServiceFilter(typeof(Kingshot_Utils.Features.Entry.RememberVisitFilter))]
     public async Task<IActionResult> Details(int kid, string tag, string? sort, string? dir, int? page, string? open, CancellationToken ct)
     {
         if (

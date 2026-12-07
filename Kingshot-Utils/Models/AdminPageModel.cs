@@ -53,6 +53,9 @@ public sealed class SettingsForm
     public int? ClaimResultShownMinutes { get; set; }
     public int? HistoryCountsCacheSeconds { get; set; }
     public int? ListFoldRows { get; set; }
+    public bool? RecallEnabled { get; set; }
+    public int? RecallDays { get; set; }
+    public int? KvkEntryLiveRows { get; set; }
     public string? DefaultTheme { get; set; }
 
     /// <summary>The ticked theme boxes. Only meaningful when <see cref="EnabledThemesPosted"/> is set (a form that did not carry the boxes keeps the stored list).</summary>
@@ -115,6 +118,9 @@ public sealed class SettingsForm
             ClaimResultShownMinutes = s.ClaimResultShownMinutes,
             HistoryCountsCacheSeconds = s.HistoryCountsCacheSeconds,
             ListFoldRows = s.ListFoldRows,
+            RecallEnabled = s.RecallEnabled,
+            RecallDays = s.RecallDays,
+            KvkEntryLiveRows = s.KvkEntryLiveRows,
             DefaultTheme = s.DefaultTheme,
             EnabledThemes = s.EnabledThemes.ToList(),
             EnabledThemesPosted = true,
