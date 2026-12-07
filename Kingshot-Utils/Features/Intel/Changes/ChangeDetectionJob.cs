@@ -127,25 +127,46 @@ public sealed class ChangeDetectionJob(
         return c != 0 ? c : a.Day.CompareTo(b.Day);
     }
 
+    private static readonly IReadOnlySet<string> PlayerKinds = new HashSet<string>
+    {
+        ChangeKinds.PowerUp, ChangeKinds.PowerDown, ChangeKinds.KillsJump, ChangeKinds.TcUp, ChangeKinds.Rename,
+        ChangeKinds.AllianceJoin, ChangeKinds.AllianceLeave, ChangeKinds.AllianceMove, ChangeKinds.Transfer, ChangeKinds.MovedCity,
+    };
+
+    private static readonly IReadOnlySet<string> AllianceKinds = new HashSet<string> { ChangeKinds.AllianceRenamed, ChangeKinds.PowerSwing };
+
+    private static readonly IReadOnlySet<string> RosterKinds = new HashSet<string>
+    {
+        ChangeKinds.MemberJoined, ChangeKinds.MemberLeft, ChangeKinds.MemberPromoted, ChangeKinds.MemberDemoted,
+    };
+
     private async Task<(Watermark, int, int)> PlayersAsync(Watermark from, ChangeOptions o, DateTimeOffset now, CancellationToken ct)
     {
         var rows = await store.PlayerChunkAsync(from, o.BatchRows, o.MaxGapDays, ct).ConfigureAwait(false);
         if (rows.Count == 0)
             return (from, 0, 0);
+
+        // A snapshot that arrives or is corrected also changes what its next day is compared with: re-judge each row's immediate successor too.
+        var own = rows.Select(r => (r.Uid, r.Day)).ToHashSet();
+        var all = rows.Concat((await store.PlayerSuccessorsAsync(rows, o.MaxGapDays, ct).ConfigureAwait(false)).Where(r => !own.Contains((r.Uid, r.Day)))).ToList();
+
         var changes = new List<NewChange>();
-        foreach (var row in rows)
+        var scopes = new List<(long, DateOnly)>();
+        foreach (var row in all)
         {
-            var found = ChangeDetector.ForPlayer(row, o);
-            if (found.Count == 0)
-                continue;
+            if (row.PrevDay is null)
+                continue; // the first row of a player: nothing to compare, nothing to reconcile
             var gid = row.GovernorId?.ToString(CultureInfo.InvariantCulture);
             if (await privacy.IsOptedOutAsync(new PlayerRef(gid, row.Uid.ToString(CultureInfo.InvariantCulture)), ct).ConfigureAwait(false))
                 continue;
-            changes.AddRange(found);
+            scopes.Add((row.Uid, DateOnly.FromDateTime(row.Day)));
+            changes.AddRange(ChangeDetector.ForPlayer(row, o));
         }
 
         var last = rows[^1];
-        return (new Watermark(DateTime.SpecifyKind(last.RecordedUtc, DateTimeKind.Utc), last.Uid, DateOnly.FromDateTime(last.Day)), rows.Count, await WriteAsync(changes, now, ct).ConfigureAwait(false));
+        var fresh = await WriteAsync(changes, now, ct).ConfigureAwait(false);
+        await store.ReconcileAsync(ChangeKinds.Player, scopes, PlayerKinds, changes, ct).ConfigureAwait(false);
+        return (new Watermark(DateTime.SpecifyKind(last.RecordedUtc, DateTimeKind.Utc), last.Uid, DateOnly.FromDateTime(last.Day)), rows.Count, fresh);
     }
 
     private async Task<(Watermark, int, int)> AlliancesAsync(Watermark from, ChangeOptions o, DateTimeOffset now, CancellationToken ct)
@@ -153,9 +174,14 @@ public sealed class ChangeDetectionJob(
         var rows = await store.AllianceChunkAsync(from, o.BatchRows, o.MaxGapDays, ct).ConfigureAwait(false);
         if (rows.Count == 0)
             return (from, 0, 0);
-        var changes = rows.SelectMany(r => ChangeDetector.ForAlliance(r, o)).ToList();
+        var own = rows.Select(r => (r.Aid, r.Day)).ToHashSet();
+        var all = rows.Concat((await store.AllianceSuccessorsAsync(rows, o.MaxGapDays, ct).ConfigureAwait(false)).Where(r => !own.Contains((r.Aid, r.Day)))).ToList();
+        var changes = all.SelectMany(r => ChangeDetector.ForAlliance(r, o)).ToList();
+        var scopes = all.Where(r => r.PrevDay is not null).Select(r => (r.Aid, DateOnly.FromDateTime(r.Day))).ToList();
         var last = rows[^1];
-        return (new Watermark(DateTime.SpecifyKind(last.RecordedUtc, DateTimeKind.Utc), last.Aid, DateOnly.FromDateTime(last.Day)), rows.Count, await WriteAsync(changes, now, ct).ConfigureAwait(false));
+        var fresh = await WriteAsync(changes, now, ct).ConfigureAwait(false);
+        await store.ReconcileAsync(ChangeKinds.Alliance, scopes, AllianceKinds, changes, ct).ConfigureAwait(false);
+        return (new Watermark(DateTime.SpecifyKind(last.RecordedUtc, DateTimeKind.Utc), last.Aid, DateOnly.FromDateTime(last.Day)), rows.Count, fresh);
     }
 
     private async Task<(Watermark, int, int)> RostersAsync(Watermark from, ChangeOptions o, DateTimeOffset now, CancellationToken ct)
@@ -163,12 +189,24 @@ public sealed class ChangeDetectionJob(
         var rows = await store.RosterChunkAsync(from, o.BatchRows, ct).ConfigureAwait(false);
         if (rows.Count == 0)
             return (from, 0, 0);
-        var changes = new List<NewChange>();
+
+        // The next complete roster is compared with this one, so a roster that arrives late makes its successor worth judging again.
+        var all = rows.ToList();
+        var seen = rows.Select(r => (r.Aid, r.Day)).ToHashSet();
         foreach (var roster in rows)
+        {
+            if (await store.NextRosterAsync(roster.Aid, DateOnly.FromDateTime(roster.Day), o.MaxGapDays, ct).ConfigureAwait(false) is { } next && seen.Add((next.Aid, next.Day)))
+                all.Add(next);
+        }
+
+        var changes = new List<NewChange>();
+        var scopes = new List<(long, DateOnly)>();
+        foreach (var roster in all)
         {
             var day = DateOnly.FromDateTime(roster.Day);
             if (await store.PreviousRosterDayAsync(roster.Aid, day, o.MaxGapDays, ct).ConfigureAwait(false) is not { } prevDay)
                 continue;
+            scopes.Add((roster.Aid, day));
             var before = await store.RosterMembersAsync(roster.Aid, prevDay, ct).ConfigureAwait(false);
             var after = await store.RosterMembersAsync(roster.Aid, day, ct).ConfigureAwait(false);
             var leavers = before.Where(u => !after.Contains(u)).ToList();
@@ -200,7 +238,9 @@ public sealed class ChangeDetectionJob(
         }
 
         var last = rows[^1];
-        return (new Watermark(DateTime.SpecifyKind(last.RecordedUtc, DateTimeKind.Utc), last.Aid, DateOnly.FromDateTime(last.Day)), rows.Count, await WriteAsync(changes, now, ct).ConfigureAwait(false));
+        var fresh = await WriteAsync(changes, now, ct).ConfigureAwait(false);
+        await store.ReconcileAsync(ChangeKinds.Alliance, scopes, RosterKinds, changes, ct).ConfigureAwait(false);
+        return (new Watermark(DateTime.SpecifyKind(last.RecordedUtc, DateTimeKind.Utc), last.Aid, DateOnly.FromDateTime(last.Day)), rows.Count, fresh);
     }
 
     private async Task<int> WriteAsync(List<NewChange> changes, DateTimeOffset now, CancellationToken ct)

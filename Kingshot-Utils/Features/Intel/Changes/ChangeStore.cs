@@ -175,6 +175,97 @@ public sealed class ChangeStore(IMySqlDb db)
             ct: ct
         );
 
+    private const string PlayerPairColumns =
+        """
+        s.uid AS Uid, s.day AS Day, s.governor_id AS GovernorId, s.nick_name AS Name, s.kid AS Kid,
+        s.alliance_aid AS AllianceAid, s.alliance_tag AS AllianceTag, s.power AS Power, s.kills AS Kills,
+        s.tc_level AS TcLevel, s.loc_hash AS LocHash, s.recorded_utc AS RecordedUtc,
+        c.day AS PrevDay, c.nick_name AS PrevName, c.kid AS PrevKid, c.alliance_aid AS PrevAllianceAid,
+        c.alliance_tag AS PrevAllianceTag, c.power AS PrevPower, c.kills AS PrevKills,
+        c.tc_level AS PrevTcLevel, c.loc_hash AS PrevLocHash
+        """;
+
+    /// <summary>
+    /// The immediate next row (at most <paramref name="maxGapDays"/> later) of each row in <paramref name="rows"/>, paired with that row as its baseline. A snapshot
+    /// that arrives or is corrected late changes what the next day is compared with, and the next day's own write time did not move.
+    /// </summary>
+    public async Task<IReadOnlyList<PlayerPair>> PlayerSuccessorsAsync(IReadOnlyList<PlayerPair> rows, int maxGapDays, CancellationToken ct)
+    {
+        var result = new List<PlayerPair>();
+        foreach (var chunk in rows.Chunk(500))
+        {
+            var args = new Dapper.DynamicParameters();
+            var keys = new System.Text.StringBuilder();
+            for (var i = 0; i < chunk.Length; i++)
+            {
+                keys.Append(i == 0 ? "" : ",").Append(CultureInfo.InvariantCulture, $"(@u{i},@d{i})");
+                args.Add($"u{i}", chunk[i].Uid);
+                args.Add($"d{i}", chunk[i].Day);
+            }
+
+            args.Add("maxGap", maxGapDays);
+            result.AddRange(
+                await db.QueryAsync<PlayerPair>(
+                    $"SELECT {PlayerPairColumns} FROM player_snapshots c "
+                        + "JOIN LATERAL (SELECT n.* FROM player_snapshots n WHERE n.uid = c.uid AND n.day > c.day AND n.day <= DATE_ADD(c.day, INTERVAL @maxGap DAY) ORDER BY n.day LIMIT 1) s ON TRUE "
+                        + $"WHERE (c.uid, c.day) IN ({keys})",
+                    args,
+                    ct: ct
+                )
+            );
+        }
+
+        return result;
+    }
+
+    public async Task<IReadOnlyList<AlliancePair>> AllianceSuccessorsAsync(IReadOnlyList<AlliancePair> rows, int maxGapDays, CancellationToken ct)
+    {
+        var result = new List<AlliancePair>();
+        foreach (var chunk in rows.Chunk(500))
+        {
+            var args = new Dapper.DynamicParameters();
+            var keys = new System.Text.StringBuilder();
+            for (var i = 0; i < chunk.Length; i++)
+            {
+                keys.Append(i == 0 ? "" : ",").Append(CultureInfo.InvariantCulture, $"(@a{i},@d{i})");
+                args.Add($"a{i}", chunk[i].Aid);
+                args.Add($"d{i}", chunk[i].Day);
+            }
+
+            args.Add("maxGap", maxGapDays);
+            result.AddRange(
+                await db.QueryAsync<AlliancePair>(
+                    "SELECT s.aid AS Aid, s.day AS Day, s.kid AS Kid, s.tag AS Tag, s.name AS Name, s.power AS Power, s.recorded_utc AS RecordedUtc, "
+                        + "c.day AS PrevDay, c.tag AS PrevTag, c.name AS PrevName, c.power AS PrevPower FROM alliance_snapshots c "
+                        + "JOIN LATERAL (SELECT n.* FROM alliance_snapshots n WHERE n.aid = c.aid AND n.day > c.day AND n.day <= DATE_ADD(c.day, INTERVAL @maxGap DAY) ORDER BY n.day LIMIT 1) s ON TRUE "
+                        + $"WHERE (c.aid, c.day) IN ({keys})",
+                    args,
+                    ct: ct
+                )
+            );
+        }
+
+        return result;
+    }
+
+    /// <summary>The next complete roster of the alliance after <paramref name="day"/>, no further on than <paramref name="maxGapDays"/>.</summary>
+    public async Task<RosterWrite?> NextRosterAsync(long aid, DateOnly day, int maxGapDays, CancellationToken ct) =>
+        await db.QuerySingleOrDefaultAsync<RosterWrite>(
+            """
+            SELECT c.aid AS Aid, c.day AS Day, c.recorded_utc AS RecordedUtc,
+                   (SELECT s.kid FROM alliance_snapshots s WHERE s.aid = c.aid AND s.day = c.day) AS Kid
+            FROM alliance_roster_complete c
+            WHERE c.aid = @aid AND c.day > @day AND c.day <= DATE_ADD(@day, INTERVAL @gap DAY) ORDER BY c.day LIMIT 1
+            """,
+            new
+            {
+                aid,
+                day = At(day),
+                gap = maxGapDays,
+            },
+            ct: ct
+        );
+
     /// <summary>The newest complete roster of the alliance before <paramref name="day"/>, no further back than <paramref name="maxGapDays"/>.</summary>
     public async Task<DateOnly?> PreviousRosterDayAsync(long aid, DateOnly day, int maxGapDays, CancellationToken ct)
     {
@@ -330,6 +421,54 @@ public sealed class ChangeStore(IMySqlDb db)
         }
 
         return map;
+    }
+
+    /// <summary>
+    /// Removes the stored events that a re-judged entity-day no longer produces: for every <paramref name="scopes"/> entry (entity id, day), an event of one of
+    /// <paramref name="kinds"/> that is not in <paramref name="keep"/> is deleted. A snapshot corrected so that a change disappears (or turns into the other
+    /// direction) must not leave the old event in the feed.
+    /// </summary>
+    public async Task<int> ReconcileAsync(
+        string entityKind,
+        IReadOnlyCollection<(long EntityId, DateOnly Day)> scopes,
+        IReadOnlySet<string> kinds,
+        IReadOnlyCollection<NewChange> keep,
+        CancellationToken ct
+    )
+    {
+        if (scopes.Count == 0)
+            return 0;
+        var scopeSet = scopes.ToHashSet();
+        var keepSet = keep.Where(c => c.EntityKind == entityKind).Select(c => (c.EntityId, c.Day, c.Kind, c.SubjectUid)).ToHashSet();
+        var stale = new List<long>();
+        foreach (var chunk in scopes.Select(s => s.EntityId).Distinct().Chunk(500))
+        {
+            var days = scopes.Where(s => chunk.Contains(s.EntityId)).Select(s => s.Day).ToList();
+            var rows = await db.QueryAsync<KeyRow>(
+                "SELECT id AS Id, entity_kind AS EntityKind, entity_id AS EntityId, subject_uid AS SubjectUid, kind AS Kind, day AS Day FROM change_events "
+                    + "WHERE entity_kind = @entityKind AND entity_id IN @ids AND day >= @minDay AND day <= @maxDay AND kind IN @kinds",
+                new
+                {
+                    entityKind,
+                    ids = chunk,
+                    minDay = At(days.Min()),
+                    maxDay = At(days.Max()),
+                    kinds = kinds.ToArray(),
+                },
+                ct: ct
+            );
+            foreach (var r in rows)
+            {
+                var day = DateOnly.FromDateTime(r.Day);
+                if (scopeSet.Contains((r.EntityId, day)) && !keepSet.Contains((r.EntityId, day, r.Kind, r.SubjectUid)))
+                    stale.Add(r.Id);
+            }
+        }
+
+        var deleted = 0;
+        foreach (var chunk in stale.Chunk(500))
+            deleted += await db.ExecuteAsync("DELETE FROM change_events WHERE id IN @ids", new { ids = chunk }, ct);
+        return deleted;
     }
 
     // ---- housekeeping ---------------------------------------------------------------------------------------------------

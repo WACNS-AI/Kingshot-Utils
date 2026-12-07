@@ -144,6 +144,42 @@ public class ChangeDetectionJobTests : IClassFixture<SiteFactory>
     }
 
     [Fact]
+    public async Task A_correction_that_removes_a_change_removes_its_event_and_a_turned_around_one_replaces_it()
+    {
+        await Player(1, D1, 100_000_000);
+        await Player(1, D2, 106_000_000);
+        var job = Job();
+        await job.DetectAsync(Now, Options(), CancellationToken.None);
+        Assert.Equal(1, await Count("kind = 'power_up'"));
+
+        // corrected to +4%: below the threshold, so the event is gone
+        await _db.ExecuteAsync("UPDATE player_snapshots SET power = 104000000, recorded_utc = @at WHERE uid = 1 AND day = '2026-12-07'", new { at = Now.UtcDateTime.AddMinutes(1) });
+        await job.DetectAsync(Now.AddMinutes(2), Options(), CancellationToken.None);
+        Assert.Equal(0, await Count());
+
+        // corrected to a fall: power_down, and no power_up left behind
+        await _db.ExecuteAsync("UPDATE player_snapshots SET power = 90000000, recorded_utc = @at WHERE uid = 1 AND day = '2026-12-07'", new { at = Now.UtcDateTime.AddMinutes(3) });
+        await job.DetectAsync(Now.AddMinutes(4), Options(), CancellationToken.None);
+        Assert.Equal(1, await Count("kind = 'power_down'"));
+        Assert.Equal(0, await Count("kind = 'power_up'"));
+    }
+
+    [Fact]
+    public async Task An_earlier_day_that_arrives_late_makes_its_next_day_judged_against_it()
+    {
+        // day 2 is read first and has nothing to compare with
+        await Player(1, D2, 120_000_000, recorded: Now.UtcDateTime.AddHours(-3));
+        var job = Job();
+        await job.DetectAsync(Now, Options(), CancellationToken.None);
+        Assert.Equal(0, await Count());
+
+        // day 1 arrives hours later; day 2's own write time did not move
+        await Player(1, D1, 100_000_000, recorded: Now.UtcDateTime.AddHours(1));
+        Assert.Equal(1, await job.DetectAsync(Now.AddHours(2), Options(), CancellationToken.None));
+        Assert.Equal(1, await Count("entity_id = 1 AND kind = 'power_up' AND day = '2026-12-07' AND prev_day = '2026-12-06'"));
+    }
+
+    [Fact]
     public async Task A_copy_stored_late_with_older_data_is_still_caught_because_the_watermark_follows_the_write_time()
     {
         await Player(1, D1, 100_000_000, recorded: Now.UtcDateTime.AddHours(-3));
