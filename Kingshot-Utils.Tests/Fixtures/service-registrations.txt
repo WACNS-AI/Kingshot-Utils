@@ -32,6 +32,18 @@ Kingshot_Utils.Diagnostics.DbLogWriter
     Singleton Kingshot_Utils.Diagnostics.DbLogWriter
 Kingshot_Utils.Diagnostics.ErrorLog
     Singleton Kingshot_Utils.Diagnostics.ErrorLog
+Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.Accounts.ClaimDecided>
+    Scoped Kingshot_Utils.Features.Notifications.Handlers.NotifyOnClaimDecided
+Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.BearHunt.BearHuntResultsSaved>
+    Scoped Kingshot_Utils.Features.Notifications.Handlers.NotifyOnBearHuntResults
+Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.Events.EventScheduled>
+    Scoped Kingshot_Utils.Features.Notifications.Handlers.NotifyOnEventScheduled
+Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.Events.EventStartingSoon>
+    Scoped Kingshot_Utils.Features.Notifications.Handlers.NotifyOnEventStartingSoon
+Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.Events.LineupPublished>
+    Scoped Kingshot_Utils.Features.Notifications.Handlers.NotifyOnLineupPublished
+Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.GiftCodes.GiftCodeExpiringSoon>
+    Scoped Kingshot_Utils.Features.Notifications.Handlers.NotifyOnGiftCodeExpiring
 Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.GiftCodes.GiftCodePublished>
     Scoped Kingshot_Utils.Features.GiftCodes.Redeem.QueueOnGiftCodePublished
     Scoped Kingshot_Utils.Features.Notifications.Handlers.NotifyOnGiftCodePublished
@@ -45,6 +57,8 @@ Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.Me.Gov
     Singleton factory
 Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.Me.UserLocaleChanged>
     Singleton factory
+Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.SitePages.RemovalRequested>
+    Scoped Kingshot_Utils.Features.Notifications.Handlers.NotifyOnRemovalRequested
 Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Settings.SiteSettingsChanged>
     Singleton factory
     Singleton factory
@@ -198,8 +212,15 @@ Kingshot_Utils.Features.Mood.IMoodSources
     Singleton Kingshot_Utils.Features.Mood.StoredMoodSources
 Kingshot_Utils.Features.Mood.SiteMood
     Singleton Kingshot_Utils.Features.Mood.SiteMood
+Kingshot_Utils.Features.Notifications.GiftCodeExpiryReminderJob
+    Singleton Kingshot_Utils.Features.Notifications.GiftCodeExpiryReminderJob
 Kingshot_Utils.Features.Notifications.Handlers.GiftCodeReconciler
     Singleton Kingshot_Utils.Features.Notifications.Handlers.GiftCodeReconciler
+Kingshot_Utils.Features.Notifications.INotificationAudience
+    Singleton Kingshot_Utils.Features.Notifications.EventNewAudience
+    Singleton Kingshot_Utils.Features.Notifications.ScheduleStartingAudience
+    Singleton Kingshot_Utils.Features.Notifications.LineupAudience
+    Singleton Kingshot_Utils.Features.Notifications.BearResultsAudience
 Kingshot_Utils.Features.Notifications.INotificationCatalog
     Singleton Kingshot_Utils.Features.Notifications.NotificationCatalog
 Kingshot_Utils.Features.Notifications.INotificationChannel
@@ -224,6 +245,8 @@ Kingshot_Utils.Features.Notifications.NotificationRouting
     Singleton Kingshot_Utils.Features.Notifications.NotificationRouting
 Kingshot_Utils.Features.Notifications.NotificationStore
     Singleton Kingshot_Utils.Features.Notifications.NotificationStore
+Kingshot_Utils.Features.Notifications.NotifyAudienceStore
+    Singleton Kingshot_Utils.Features.Notifications.NotifyAudienceStore
 Kingshot_Utils.Features.Notifications.NotifyTypeSettings
     Singleton Kingshot_Utils.Features.Notifications.NotifyTypeSettings
 Kingshot_Utils.Features.Plans.PlanService
@@ -369,6 +392,7 @@ HOSTED SERVICES (start order)
     Kingshot_Utils.Features.Notifications.NotificationFanoutJob
     Kingshot_Utils.Features.Notifications.NotificationDeliveryJob
     Kingshot_Utils.Features.Notifications.NotificationRetentionJob
+    Kingshot_Utils.Features.Notifications.GiftCodeExpiryReminderJob
     Kingshot_Utils.MightPulse.ApiCallLog
     Kingshot_Utils.MightPulse.Storage.VisitorFetchLane
     Kingshot_Utils.MightPulse.Storage.ResourceViews

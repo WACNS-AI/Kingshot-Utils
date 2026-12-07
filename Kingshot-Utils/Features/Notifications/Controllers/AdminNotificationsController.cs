@@ -1,19 +1,34 @@
+using System.Globalization;
+using System.Text;
 using Kingshot_Utils.Admin;
+using Kingshot_Utils.Localization;
+using Kingshot_Utils.Paging;
 using Kingshot_Utils.Settings;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace Kingshot_Utils.Features.Notifications.Controllers;
 
 /// <summary>
 /// The owner's Notifications pages: Channels (one card per registered channel, with its switch, status and 24-hour counts, then the
-/// notifier's own settings) and Alert types (every type's defaults, and the global alert rules). Saving goes through the generic settings
-/// group form (<c>/admin/settings/group/{group}</c>, owner only); only the per-row reset is posted here.
+/// notifier's own settings), Alert types (every type's defaults, and the global alert rules), Templates (the owner's text per type and
+/// language, with a preview) and the Send log (what went where, filterable, with a CSV export). Settings save through the generic settings
+/// group form (<c>/admin/settings/group/{group}</c>, owner only); the per-row reset and the template saves are posted here (owner only).
 /// </summary>
 [Route("admin/notifications")]
 [Authorize(Policy = AdminAuth.StaffPolicy)]
-public sealed class AdminNotificationsController(NotificationRouting routing, NotificationStore store, ISettings settings, TimeProvider time) : Controller
+public sealed class AdminNotificationsController(
+    NotificationRouting routing,
+    NotificationStore store,
+    ISettings settings,
+    ISiteSettingsService siteSettings,
+    IMemoryCache cache,
+    TimeProvider time
+) : Controller
 {
+    private static readonly string[] LogStatuses = ["queued", "deferred", "sent", "failed", "skipped"];
+
     [HttpGet("")]
     public async Task<IActionResult> Channels(CancellationToken ct)
     {
@@ -48,6 +63,114 @@ public sealed class AdminNotificationsController(NotificationRouting routing, No
         return View(new TypesPage(rows));
     }
 
+    // ---- Templates ----
+
+    [HttpGet("templates")]
+    public async Task<IActionResult> Templates(CancellationToken ct) => View(await TemplatesPageAsync(null, null, null, ct));
+
+    /// <summary>
+    /// Saves, previews or clears one type's text. Preview shows what the typed text would send without saving it (no script needed: the
+    /// page comes back with the same boxes filled and the sample message under each).
+    /// </summary>
+    [HttpPost("templates/{key}")]
+    [Authorize(Policy = AdminAuth.OwnerPolicy)]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SaveTemplate(string key, [FromForm] string? action, CancellationToken ct)
+    {
+        if (NotificationCatalog.All.FirstOrDefault(t => t.Key == key) is not { } type)
+            return NotFound();
+        var languages = await LanguagesAsync(ct);
+        var typed = languages.ToDictionary(l => l, l => (Title: Request.Form["title-" + l].ToString(), Body: Request.Form["body-" + l].ToString()));
+
+        if (action == "reset")
+        {
+            foreach (var l in languages)
+                await store.SaveTemplateAsync(type.Key, l, "", "", time.GetUtcNow().UtcDateTime, ct);
+            cache.Remove(NotificationRenderer.TemplateCacheKey);
+            return Redirect("/admin/notifications/templates?done=reset#t-" + type.Key.Replace('.', '-'));
+        }
+
+        var problem = typed.Values.Select(v => NotifyTemplatePreview.Problem(v.Title, v.Body)).FirstOrDefault(p => p is not null);
+        if (action == "preview" || problem is not null)
+            return View("Templates", await TemplatesPageAsync(type.Key, typed, problem, ct));
+
+        foreach (var (language, text) in typed)
+            await store.SaveTemplateAsync(type.Key, language, text.Title, text.Body, time.GetUtcNow().UtcDateTime, ct);
+        // The renderer keeps the templates for 30 seconds; the next message already reads the new text on this node.
+        cache.Remove(NotificationRenderer.TemplateCacheKey);
+        return Redirect("/admin/notifications/templates?done=saved#t-" + type.Key.Replace('.', '-'));
+    }
+
+    private async Task<IReadOnlyList<string>> LanguagesAsync(CancellationToken ct) =>
+        SiteCultures.Enabled(await siteSettings.GetAsync(ct)).Select(c => c.TwoLetterISOLanguageName).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+
+    private async Task<TemplatesPage> TemplatesPageAsync(string? previewKey, Dictionary<string, (string Title, string Body)>? typed, string? error, CancellationToken ct)
+    {
+        var languages = await LanguagesAsync(ct);
+        var saved = (await store.TemplatesAsync(ct)).ToDictionary(t => (t.TypeKey, t.Culture.ToLowerInvariant()));
+        var rows = new List<TemplateTypeRow>();
+        foreach (var type in NotificationCatalog.All)
+        {
+            var perLanguage = new List<TemplateLang>();
+            foreach (var l in languages)
+            {
+                var (title, body) = saved.TryGetValue((type.Key, l.ToLowerInvariant()), out var row) ? (row.Title, row.Body) : ("", "");
+                if (typed is not null && type.Key == previewKey && typed.TryGetValue(l, out var t))
+                    (title, body) = t;
+                var (defaultTitle, defaultBody) = NotifyTemplatePreview.Default(type, l);
+                var (previewTitle, previewBody) = NotifyTemplatePreview.Render(type, l, title, body);
+                var unknown = NotifyTemplatePreview.UnknownPlaceholders(title).Concat(NotifyTemplatePreview.UnknownPlaceholders(body)).Distinct().ToList();
+                perLanguage.Add(new TemplateLang(l, NotifyCultures.IsRtl(l), title, body, defaultTitle, defaultBody, previewTitle, previewBody, unknown));
+            }
+
+            rows.Add(new TemplateTypeRow(type, perLanguage, NotifyTemplatePreview.HasGap(perLanguage.Select(p => (p.Title, p.Body)).ToList()), perLanguage.Any(p => p.Title.Length > 0 || p.Body.Length > 0)));
+        }
+
+        return new TemplatesPage(rows, previewKey, error);
+    }
+
+    // ---- Send log ----
+
+    [HttpGet("log")]
+    public async Task<IActionResult> Log(string? type, string? channel, string? status, string? user, string? before, string? after, CancellationToken ct)
+    {
+        var (query, userText) = ParseLogQuery(type, channel, status, user);
+        var days = await settings.GetAsync(NotifySettings.LogRetentionDays, ct);
+        var size = await settings.GetAsync(NotifySettings.LogPageSize, ct);
+        var page = await store.LogPageAsync(query, time.GetUtcNow().UtcDateTime.AddDays(-days), KeysetRequest.From(before, after, size), ct);
+        return View(new LogPage(page, query, NotificationCatalog.All.Select(t => t.Key).ToList(), routing.Channels.Select(c => c.Key).ToList(), LogStatuses, userText, days));
+    }
+
+    /// <summary>The filtered rows as a CSV file (the page's columns only), at most <c>notify.log.export_max_rows</c>.</summary>
+    [HttpGet("log.csv")]
+    public async Task<IActionResult> LogCsv(string? type, string? channel, string? status, string? user, CancellationToken ct)
+    {
+        var (query, _) = ParseLogQuery(type, channel, status, user);
+        var days = await settings.GetAsync(NotifySettings.LogRetentionDays, ct);
+        var max = await settings.GetAsync(NotifySettings.LogExportMaxRows, ct);
+        var now = time.GetUtcNow().UtcDateTime;
+        var rows = await store.LogExportAsync(query, now.AddDays(-days), max, ct);
+        var csv = NotifyLogCsv.Build(rows);
+        var name = "notification-log-" + now.ToString("yyyy-MM-dd-HHmm", CultureInfo.InvariantCulture) + ".csv";
+        return File(Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(csv)).ToArray(), "text/csv; charset=utf-8", name);
+    }
+
+    /// <summary>Only values the log can hold narrow it; anything else (a type that does not exist, a word for an id) is ignored.</summary>
+    private (LogQuery Query, string? UserText) ParseLogQuery(string? type, string? channel, string? status, string? user)
+    {
+        var userText = string.IsNullOrWhiteSpace(user) ? null : user.Trim();
+        long? userId = userText is not null && long.TryParse(userText, NumberStyles.None, CultureInfo.InvariantCulture, out var id) ? id : null;
+        return (
+            new LogQuery(
+                NotificationCatalog.All.Any(t => t.Key == type) ? type : null,
+                routing.Channels.Any(c => c.Key == channel) ? channel : null,
+                LogStatuses.Contains(status) ? status : null,
+                userId
+            ),
+            userText
+        );
+    }
+
     /// <summary>Puts every setting of one type back to its default.</summary>
     [HttpPost("types/{key}/reset")]
     [Authorize(Policy = AdminAuth.OwnerPolicy)]
@@ -69,3 +192,22 @@ public sealed record ChannelsPage(bool MasterEnabled, IReadOnlyList<ChannelCard>
 public sealed record TypeRow(NotificationType Type, TypeConfig Config, bool Modified);
 
 public sealed record TypesPage(IReadOnlyList<TypeRow> Rows);
+
+/// <summary>One language of one type on the Templates page: the owner's text, the resource text under it, and the sample message.</summary>
+public sealed record TemplateLang(
+    string Language,
+    bool Rtl,
+    string Title,
+    string Body,
+    string DefaultTitle,
+    string DefaultBody,
+    string PreviewTitle,
+    string PreviewBody,
+    IReadOnlyList<string> Unknown
+);
+
+public sealed record TemplateTypeRow(NotificationType Type, IReadOnlyList<TemplateLang> Languages, bool Gap, bool Modified);
+
+public sealed record TemplatesPage(IReadOnlyList<TemplateTypeRow> Rows, string? PreviewKey, string? Error);
+
+public sealed record LogPage(KeysetPage<LogRow> Page, LogQuery Query, IReadOnlyList<string> Types, IReadOnlyList<string> Channels, IReadOnlyList<string> Statuses, string? UserText, int Days);

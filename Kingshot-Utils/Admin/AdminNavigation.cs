@@ -48,6 +48,8 @@ public static class AdminNavigation
         new("notifications", "Admin.Cat.Notifications", [
             new("notifications", "/admin/notifications", "Admin.Tab.Notifications", true),
             new("notifytypes", "/admin/notifications/types", "Admin.Tab.NotifyTypes", true),
+            new("notifytemplates", "/admin/notifications/templates", "Admin.Tab.NotifyTemplates", true),
+            new("notifylog", "/admin/notifications/log", "Admin.Tab.NotifyLog", true),
         ]),
         new("datasources", "Admin.Cat.DataSources", [
             new("apiaccounts", "/admin/api-accounts", "Admin.Tab.ApiAccounts"),
