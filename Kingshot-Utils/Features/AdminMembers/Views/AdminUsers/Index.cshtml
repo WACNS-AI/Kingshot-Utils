@@ -54,6 +54,49 @@
     </form>
 </section>
 
+<section class="k-card k-mem-sec" aria-labelledby="me-settings" data-me-settings>
+    <header class="k-mem-head">
+        <h2 class="k-mem-title" id="me-settings">@L["Admin.Users.Me.Settings"]</h2>
+    </header>
+    <form method="post" action="/admin/users/me-settings" class="k-mem-form" novalidate>
+        @Html.AntiForgeryToken()
+        <p class="k-mem-lede k-mem-wide">@L["Admin.Users.Me.SettingsHelp"]</p>
+        <k-field label="@L["Admin.Users.Me.OfficerRank"].Value" hint="@L["Admin.Users.Me.OfficerRankHelp"].Value">
+            <input id="me-rank" name="MeOfficerMinRank" type="number" inputmode="numeric" dir="ltr" min="@SiteSettings.MinMeOfficerRank" max="@SiteSettings.MaxMeOfficerRank" required value="@Model.Settings.MeOfficerMinRank.ToString(CultureInfo.InvariantCulture)" />
+        </k-field>
+        <fieldset class="k-mem-wide">
+            <legend>@L["Admin.Users.Me.OfficerMethods"]</legend>
+            @{ var strong = Kingshot_Utils.Features.Me.MeRoles.ParseMethods(Model.Settings.MeOfficerMethods); }
+            @foreach (var method in Kingshot_Utils.Features.Me.VerificationMethods.All)
+            {
+                <k-check type="checkbox" id="me-method-@method" name="MeOfficerMethods" value="@method" checked="@strong.Contains(method)" label="@L[$"Me.Method.{method}"].Value" />
+            }
+            <p class="k-mem-lede">@L["Admin.Users.Me.OfficerMethodsHelp"]</p>
+        </fieldset>
+        <k-field label="@L["Admin.Users.Me.RankMap"].Value" hint="@L["Admin.Users.Me.RankMapHelp"].Value">
+            <input id="me-rankmap" name="MeRankMap" type="text" dir="ltr" maxlength="200" value="@Model.Settings.MeRankMap" />
+        </k-field>
+        <k-field label="@L["Admin.Users.Me.StaleHours"].Value" hint="@L["Admin.Users.Me.StaleHoursHelp"].Value">
+            <input id="me-stale" name="MeStaleHours" type="number" inputmode="numeric" dir="ltr" min="@SiteSettings.MinMeStaleHours" max="@SiteSettings.MaxMeStaleHours" required value="@Model.Settings.MeStaleHours.ToString(CultureInfo.InvariantCulture)" />
+        </k-field>
+        <k-field label="@L["Admin.Users.Me.CacheSeconds"].Value" hint="@L["Admin.Users.Me.CacheSecondsHelp"].Value">
+            <input id="me-cache" name="MeCacheSeconds" type="number" inputmode="numeric" dir="ltr" min="@SiteSettings.MinMeCacheSeconds" max="@SiteSettings.MaxMeCacheSeconds" required value="@Model.Settings.MeCacheSeconds.ToString(CultureInfo.InvariantCulture)" />
+        </k-field>
+        <k-field label="@L["Admin.Users.Me.DefaultTimeZone"].Value" hint="@L["Admin.Users.Me.DefaultTimeZoneHelp"].Value">
+            <input id="me-tz" name="MeDefaultTimeZone" type="text" dir="ltr" maxlength="64" required value="@Model.Settings.MeDefaultTimeZone" />
+        </k-field>
+        <div class="k-mem-wide">
+            <k-check type="switch" id="me-hint" name="MeDeviceHintEnabled" value="true" checked="@Model.Settings.MeDeviceHintEnabled" label="@L["Admin.Users.Me.DeviceHint"].Value" />
+        </div>
+        <div class="k-mem-wide">
+            <k-check type="switch" id="me-sweep" name="MeSweepEnabled" value="true" checked="@Model.Settings.MeSweepEnabled" label="@L["Admin.Users.Me.Sweep"].Value" />
+        </div>
+        <div class="k-mem-actions k-mem-wide">
+            <k-button type="submit">@L["Admin.Settings.Save"]</k-button>
+        </div>
+    </form>
+</section>
+
 <section class="k-card k-mem-sec" aria-labelledby="manager-settings" data-manager-settings>
     <header class="k-mem-head">
         <h2 class="k-mem-title" id="manager-settings">@L["Admin.Users.Manager.Settings"]</h2>

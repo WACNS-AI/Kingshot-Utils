@@ -26,7 +26,7 @@ public sealed class AdminUsersController(
     Kingshot_Utils.Admin.ManagerAccess managerAccess
 ) : Controller
 {
-    private static readonly string[] DoneCodes = ["banned", "unbanned", "planned", "planended", "deleted", "owner", "viewas-saved", "manager-saved", "manager-made", "manager-removed", "pw-settings", "pw-revoked", "pw-removed"];
+    private static readonly string[] DoneCodes = ["banned", "unbanned", "planned", "planended", "deleted", "owner", "viewas-saved", "manager-saved", "manager-made", "manager-removed", "pw-settings", "pw-revoked", "pw-removed", "me-saved"];
     private static readonly string[] ErrorCodes =
     [
         "owner",
@@ -47,6 +47,7 @@ public sealed class AdminUsersController(
         "viewas-locked",
         "viewas-password",
         "viewas-range",
+        "me-range",
         "pw-email",
         "pw-name",
         "pw-taken",
@@ -135,6 +136,32 @@ public sealed class AdminUsersController(
             ct
         );
         return Back(null, 1, done: "viewas-saved");
+    }
+
+    /// <summary>The Me and verification settings: officer rank and methods, rank map, stale hours, cache, time zone, device hint, sweep (audited like every owner POST).</summary>
+    [HttpPost("me-settings")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SaveMeSettings([FromForm] MeSettingsForm form, CancellationToken ct)
+    {
+        if (!form.IsValid)
+            return Back(null, 1, error: "me-range");
+
+        var current = await settings.GetAsync(ct);
+        await settings.SaveAsync(
+            current with
+            {
+                MeOfficerMinRank = form.MeOfficerMinRank!.Value,
+                MeOfficerMethods = form.MethodsText,
+                MeRankMap = (form.MeRankMap ?? "").Trim(),
+                MeStaleHours = form.MeStaleHours!.Value,
+                MeCacheSeconds = form.MeCacheSeconds!.Value,
+                MeDefaultTimeZone = form.MeDefaultTimeZone!.Trim(),
+                MeDeviceHintEnabled = form.MeDeviceHintEnabled,
+                MeSweepEnabled = form.MeSweepEnabled,
+            },
+            ct
+        );
+        return Back(null, 1, done: "me-saved");
     }
 
     /// <summary>The two manager-role switches (audited like every owner POST).</summary>

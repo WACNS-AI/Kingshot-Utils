@@ -34,7 +34,18 @@ Kingshot_Utils.Diagnostics.ErrorLog
     Singleton Kingshot_Utils.Diagnostics.ErrorLog
 Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.GiftCodes.GiftCodePublished>
     Scoped Kingshot_Utils.Features.GiftCodes.Redeem.QueueOnGiftCodePublished
+Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.Me.GovernorLinked>
+    Singleton factory
+Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.Me.GovernorUnlinked>
+    Singleton factory
+Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.Me.GovernorVerificationRevoked>
+    Singleton factory
+Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.Me.GovernorVerified>
+    Singleton factory
+Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.Me.UserLocaleChanged>
+    Singleton factory
 Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Settings.SiteSettingsChanged>
+    Singleton factory
     Singleton factory
 Kingshot_Utils.DomainEvents.IDomainEventPublisher
     Singleton Kingshot_Utils.DomainEvents.InProcessDomainEventPublisher
@@ -172,8 +183,16 @@ Kingshot_Utils.Features.Kvk.KvkService
     Scoped Kingshot_Utils.Features.Kvk.KvkService
 Kingshot_Utils.Features.Me.GovernorVerification
     Singleton Kingshot_Utils.Features.Me.GovernorVerification
+Kingshot_Utils.Features.Me.GovernorVerificationSweep
+    Singleton Kingshot_Utils.Features.Me.GovernorVerificationSweep
 Kingshot_Utils.Features.Me.IGovernorVerification
     Singleton factory
+Kingshot_Utils.Features.Me.IMeAccessor
+    Scoped Kingshot_Utils.Features.Me.MeAccessor
+Kingshot_Utils.Features.Me.MeSnapshotCache
+    Singleton Kingshot_Utils.Features.Me.MeSnapshotCache
+Kingshot_Utils.Features.Me.UserLocaleStore
+    Singleton Kingshot_Utils.Features.Me.UserLocaleStore
 Kingshot_Utils.Features.Mood.IMoodSources
     Singleton Kingshot_Utils.Features.Mood.StoredMoodSources
 Kingshot_Utils.Features.Mood.SiteMood
@@ -297,6 +316,7 @@ HOSTED SERVICES (start order)
     OpenTelemetry.Extensions.Hosting.Implementation.TelemetryHostedService
     Microsoft.AspNetCore.DataProtection.Internal.DataProtectionHostedService
     Kingshot_Utils.Diagnostics.DbLogWriter
+    Kingshot_Utils.Features.Me.GovernorVerificationSweep
     Kingshot_Utils.Features.History.SnapshotJob
     Kingshot_Utils.Search.SearchBackfill
     Kingshot_Utils.Crawler.CrawlerJob

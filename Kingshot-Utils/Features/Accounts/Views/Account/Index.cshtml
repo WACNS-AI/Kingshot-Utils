@@ -129,6 +129,11 @@
         </div>
     }
 
+    @if (Model.Me is { } meCtx)
+    {
+        <partial name="K/_VerificationLadder" model="new Kingshot_Utils.Features.Me.VerificationLadderVm(meCtx, Model.MeIsOfficer, false, null, meCtx.DataStale && meCtx.Governor?.DataTime is { } meAt ? Math.Max(1, (int)(DateTimeOffset.UtcNow - meAt).TotalDays) : null)" />
+    }
+
     <section id="acct-player" class="k-card k-account-sec" aria-labelledby="acct-player-title" data-account-player="@(Model.Player is null ? "none" : "linked")">
         <h2 id="acct-player-title" class="k-account-title">@L["Account.Player.Title"]</h2>
         @foreach (var moved in Model.MovedAway)
@@ -163,6 +168,17 @@
         {
             <p class="k-account-help">@L["Account.Player.None"]</p>
         }
+        @if (Model.Player is null && Model.DeviceHintEnabled)
+        {
+            @* Shown by me.js only when this browser remembers a governor ID (localStorage, never sent before this form is submitted). *@
+            <form method="post" action="/account/player" class="k-me-hint" hidden data-me-hint-banner>
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="governorId" value="" />
+                <span data-me-hint-text data-template="@L["Me.Hint.Save", "{0}"]"></span>
+                <k-button type="submit" size="sm" data-me-hint-link>@L["Me.Hint.Link"]</k-button>
+                <k-button type="button" kind="plain" size="sm" data-me-hint-clear>@L["Me.Hint.NotMe"]</k-button>
+            </form>
+        }
         <form method="post" action="/account/player" class="k-account-form">
             @Html.AntiForgeryToken()
             <k-field label="@L["Account.Player.Id"]" hint="@L["Account.Player.Help"]">
@@ -180,6 +196,27 @@
                 <input type="hidden" name="clear" value="true" />
                 <k-button type="submit" kind="plain" data-account-player-clear>@L["Account.Player.Clear"]</k-button>
             </form>
+        }
+    </section>
+
+    <section id="acct-locale" class="k-card k-account-sec" aria-labelledby="acct-locale-title" data-account-locale>
+        <h2 id="acct-locale-title" class="k-account-title">@L["Me.Locale.Title"]</h2>
+        <p class="k-account-help">@L["Me.Locale.Help"]</p>
+        <form method="post" action="/me/locale" class="k-account-form">
+            @Html.AntiForgeryToken()
+            <k-field label="@L["Me.Locale.TimeZone"]" hint="@L["Me.Locale.TimeZoneHint"]">
+                <input class="k-input" id="me-tz" name="timeZone" type="text" dir="ltr" autocomplete="off" maxlength="64" required
+                       placeholder="Africa/Cairo" value="@(Model.SavedTimeZone ?? Model.Me?.TimeZoneId)" />
+            </k-field>
+            <div class="k-account-actions">
+                <k-button type="submit">@L["Me.Locale.Save"]</k-button>
+            </div>
+        </form>
+        @if (Model.DeviceHintEnabled)
+        {
+            <div class="k-account-actions">
+                <k-button type="button" kind="plain" data-me-hint-forget data-done-text="@L["Me.Hint.Forgotten"].Value">@L["Me.Hint.Forget"]</k-button>
+            </div>
         }
     </section>
 

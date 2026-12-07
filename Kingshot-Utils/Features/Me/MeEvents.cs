@@ -13,3 +13,6 @@ public sealed record GovernorVerified(long UserId, string GovernorId, string Met
 
 /// <summary>A verification was revoked; <see cref="Reason"/> is one of <see cref="VerificationRevokeReasons"/>.</summary>
 public sealed record GovernorVerificationRevoked(long UserId, string GovernorId, string Reason, DateTime OccurredUtc) : IDomainEvent;
+
+/// <summary>A signed-in user's saved language or time zone changed (<c>user_locale</c>).</summary>
+public sealed record UserLocaleChanged(long UserId, DateTime OccurredUtc) : IDomainEvent;

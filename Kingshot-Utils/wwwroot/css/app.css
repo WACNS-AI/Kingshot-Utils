@@ -7603,3 +7603,119 @@
     min-inline-size: 0;
   }
 }
+/* Me: the verification ladder card (K/_VerificationLadder) and the device-hint banner. Logical properties only, so RTL needs nothing more. */
+@layer k-components {
+  .k-ladder {
+    display: grid;
+    gap: var(--k-space-4);
+    padding: var(--k-space-5);
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-radius-lg);
+    background: var(--k-surface);
+    color: var(--k-text);
+  }
+
+  .k-ladder__title {
+    margin: 0;
+    font-size: var(--k-text-lg);
+  }
+
+  .k-ladder__steps {
+    display: grid;
+    gap: var(--k-space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-ladder__step {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--k-space-3);
+    align-items: start;
+    padding-inline-start: var(--k-space-2);
+    border-inline-start: 2px solid transparent;
+  }
+
+  .k-ladder__step[aria-current="step"] {
+    border-inline-start-color: var(--k-accent);
+  }
+
+  .k-ladder__mark {
+    display: grid;
+    place-items: center;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    border: 2px solid var(--k-line);
+    border-radius: 50%;
+    font-size: var(--k-text-sm);
+  }
+
+  .k-ladder__step[data-done="true"] .k-ladder__mark {
+    border-color: var(--k-win);
+    color: var(--k-win);
+  }
+
+  .k-ladder__body {
+    display: grid;
+    gap: var(--k-space-2);
+    min-inline-size: 0;
+  }
+
+  .k-ladder__name {
+    margin: 0;
+    font-size: var(--k-text-md);
+  }
+
+  .k-ladder__unlocks,
+  .k-ladder__fact {
+    margin: 0;
+    color: var(--k-text-2);
+    overflow-wrap: anywhere;
+  }
+
+  .k-ladder__fact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--k-space-2);
+    align-items: center;
+  }
+
+  .k-ladder__chip {
+    padding-block: var(--k-space-1);
+    padding-inline: var(--k-space-2);
+    border-radius: var(--k-radius-pill);
+    background: color-mix(in srgb, var(--k-warn) 16%, transparent);
+    font-size: var(--k-text-xs);
+  }
+
+  .k-ladder__form {
+    display: grid;
+    gap: var(--k-space-2);
+  }
+
+  .k-ladder__action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 44px;
+    padding-inline: var(--k-space-4);
+  }
+
+  @media (max-width: 40rem) {
+    .k-ladder__action {
+      inline-size: 100%;
+    }
+  }
+
+  .k-me-hint {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--k-space-3);
+    align-items: center;
+  }
+
+  .k-me-hint[hidden] {
+    display: none;
+  }
+}

@@ -29,7 +29,9 @@ public sealed class AccountController(
     IUserPreferenceStore preferences,
     ViewAs.ViewAsStore viewAsStore,
     ViewAs.ViewAsService viewAs,
-    PasswordAccountService passwords
+    PasswordAccountService passwords,
+    Me.IMeAccessor me,
+    Me.UserLocaleStore locales
 ) : Controller
 {
     private const string ProviderItem = "provider";
@@ -54,6 +56,7 @@ public sealed class AccountController(
         "passwordset",
         "passwordchanged",
         "passwordremoved",
+        "locale",
     ];
     private static readonly string[] AccountErrors =
     [
@@ -73,6 +76,7 @@ public sealed class AccountController(
         "playerheld",
         "claimsoff",
         "claimfree",
+        "timezone",
         "passwordwrong",
         "passwordweak",
         "passwordmismatch",
@@ -253,6 +257,10 @@ public sealed class AccountController(
                 Password = await passwords.GetStatusAsync(user.Id, ct),
                 PasswordMinLength = s.PasswordMinLength,
                 ViewedByOwnerUtc = s.ViewAsNotifyUser ? await viewAsStore.LastViewedAsync(user.Id, ct) : null,
+                Me = await me.GetAsync(ct),
+                MeIsOfficer = me.IsOfficer(await me.GetAsync(ct)),
+                SavedTimeZone = (await locales.GetAsync(user.Id, ct))?.TimeZoneId,
+                DeviceHintEnabled = s.MeDeviceHintEnabled,
                 MovedAway = await claims.MovedAwayFromAsync(
                     user.Id,
                     time.GetUtcNow().UtcDateTime.AddDays(-s.ClaimNoticeDays),
