@@ -4336,4 +4336,14 @@
   <data name="Setting.rate.ip_ceiling_multiplier.Help" xml:space="preserve"><value>لكل مستخدم مسجل حده الخاص، فلا يتشارك الأشخاص على عنوان واحد حداً واحداً. مجموع ما تستخدمه كل الحسابات على عنوان واحد لا يتجاوز الحد العادي مضروباً في هذا الرقم.</value></data>
   <data name="Setting.preview.per_ip_per_minute.Label" xml:space="preserve"><value>طلبات المعاينة لكل عنوان في الدقيقة</value></data>
   <data name="Setting.preview.per_ip_per_minute.Help" xml:space="preserve"><value>عدد صفحات المعاينة التي يستطيع زائر غير مسجل فتحها من عنوان واحد في الدقيقة.</value></data>
+  <data name="Players.Shield" xml:space="preserve"><value>الدرع / الحرق</value></data>
+  <data name="Players.Shield.Active" xml:space="preserve"><value>الدرع حتى {0}</value></data>
+  <data name="Players.Shield.Burn" xml:space="preserve"><value>يحترق حتى {0}</value></data>
+  <data name="Players.Shield.None" xml:space="preserve"><value>لا درع ولا حرق</value></data>
+  <data name="Players.Shield.MayHaveChanged" xml:space="preserve"><value>قد يكون تغيّر</value></data>
+  <data name="Players.Shield.AsOf" xml:space="preserve"><value>البيانات بتاريخ {0}</value></data>
+  <data name="Admin.Users.Sensitive.ShieldMaxAge" xml:space="preserve"><value>تُعدّ حالة الدرع قديمة بعد (دقائق)</value></data>
+  <data name="Admin.Users.Sensitive.ShieldMaxAgeHelp" xml:space="preserve"><value>بين 1 و1440. النسخة الأقدم تعرض «قد يكون تغيّر» بدل درع فعّال.</value></data>
+  <data name="Admin.Users.Sensitive.MaxFuture" xml:space="preserve"><value>تجاهل أوقات الدرع الأبعد من (أيام)</value></data>
+  <data name="Admin.Users.Sensitive.MaxFutureHelp" xml:space="preserve"><value>بين 1 و365. وقت انتهاء درع أو حرق أبعد من ذلك يُعدّ بيانات خاطئة.</value></data>
 </root>

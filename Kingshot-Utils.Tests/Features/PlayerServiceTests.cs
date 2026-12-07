@@ -12,6 +12,25 @@ public class PlayerServiceTests
     private static PlayerService Service(FakeMightPulseClient fake) =>
         new(fake, Options.Create(new MightPulseOptions { BaseUrl = "https://api.mightpulse.com/v1" }));
 
+    [Fact]
+    public async Task Profile_has_no_location_or_shield_unless_granted()
+    {
+        var fake = new FakeMightPulseClient();
+        var dto = TestFixtures.Load<PlayerDto>("player_full.json");
+        fake.Player.Returns(dto with { Player = dto.Player! with { ShieldEndtime = DateTimeOffset.UtcNow.AddHours(2).ToUnixTimeSeconds() } });
+
+        var none = (await Service(fake).GetProfileAsync("183828662", CancellationToken.None)).Model!;
+        Assert.Equal((null, null, null), (none.X, none.Y, none.Shield));
+
+        var all = (await Service(fake).GetProfileAsync("183828662", CancellationToken.None, Kingshot_Utils.Features.Sensitive.SensitiveGrants.All)).Model!;
+        Assert.Equal((470, 502), (all.X, all.Y));
+        Assert.Equal(Kingshot_Utils.Features.Sensitive.ShieldKind.Shield, all.Shield!.Kind);
+
+        var shieldOnly = (await Service(fake).GetProfileAsync("183828662", CancellationToken.None, new(false, true))).Model!;
+        Assert.Null(shieldOnly.X);
+        Assert.NotNull(shieldOnly.Shield);
+    }
+
     private static JsonElement Json(string raw) => JsonDocument.Parse(raw).RootElement.Clone();
 
     [Fact]
@@ -20,7 +39,7 @@ public class PlayerServiceTests
         var fake = new FakeMightPulseClient();
         fake.Player.Returns(TestFixtures.Load<PlayerDto>("player_full.json"));
 
-        var page = await Service(fake).GetProfileAsync("183828662", CancellationToken.None);
+        var page = await Service(fake).GetProfileAsync("183828662", CancellationToken.None, Kingshot_Utils.Features.Sensitive.SensitiveGrants.All);
 
         Assert.Equal(("183828662", PlayerIncludes.All), fake.LastPlayerRequest);
         Assert.Equal(MightPulseStatus.Ok, page.Status);

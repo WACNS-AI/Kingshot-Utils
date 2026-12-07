@@ -17,6 +17,10 @@ public sealed record PlayerProfileVm
     public int? Vip { get; init; }
     public int? X { get; init; }
     public int? Y { get; init; }
+
+    /// <summary>Shield or burn at the stored copy's time; null when the visitor may not see it.</summary>
+    public Kingshot_Utils.Features.Sensitive.ShieldState? Shield { get; init; }
+
     public IReadOnlyList<PlayerRankRowVm> Ranks { get; init; } = [];
     public IReadOnlyList<HeroVm> Heroes { get; init; } = [];
 
@@ -79,10 +83,12 @@ public sealed record PlayersIndexVm
     public bool CompareInvalid { get; init; }
 }
 
-/// <summary>The profile page. A gate is null when the visitor may see that part; X/Y and Heroes/GovGear are already removed from the model when it is not.</summary>
+/// <summary>The profile page. A gate is null when the visitor may see that part; X/Y, Shield and Heroes/GovGear are already removed from the model when it is not.</summary>
 public sealed record PlayerProfilePageVm(string GovernorId, PageResult<PlayerProfileVm> Page)
 {
     public Kingshot_Utils.Features.Access.FeatureGate? LocationGate { get; init; }
+
+    public Kingshot_Utils.Features.Access.FeatureGate? ShieldGate { get; init; }
 
     public Kingshot_Utils.Features.Access.FeatureGate? HeroesGate { get; init; }
 

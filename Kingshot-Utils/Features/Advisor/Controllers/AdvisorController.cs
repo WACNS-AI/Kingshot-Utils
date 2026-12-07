@@ -29,7 +29,8 @@ namespace Kingshot_Utils.Features.Advisor.Controllers;
 public sealed class AdvisorController(
     AdvisorAccountStore accounts, CurrentVisitor visitor, UserHomeStore home, GameCalendarService calendar, TimeProvider time,
     GovernorLinkStore links, IMightPulseClient mightPulse, RefreshService refresh, IAccessService access, BrowseOtherGate browse, Kingshot_Utils.Features.Privacy.IPlayerPrivacy privacy,
-    IStringLocalizer<SharedResource> l, Kingshot_Utils.GameData.IGameData gameData, Kingshot_Utils.Settings.ISettings settings
+    IStringLocalizer<SharedResource> l, Kingshot_Utils.GameData.IGameData gameData, Kingshot_Utils.Settings.ISettings settings,
+    Kingshot_Utils.Features.Sensitive.ISensitiveData sensitive
 ) : Controller
 {
     [HttpGet]
@@ -174,8 +175,8 @@ public sealed class AdvisorController(
 
     private async Task ApplyVisibleProfileAsync(AdvisorAccount account, PlayerDto profile, CancellationToken ct)
     {
-        if (!await access.CanAsync("player.location", ct) && profile.Player is { } player)
-            profile = profile with { Player = player with { X = null, Y = null } };
+        // Location and shield or burn go through ISensitiveData; the Advisor imports no shield data, so it never keeps it.
+        profile = sensitive.Redact(profile, (await sensitive.GrantsAsync("player.shield-burn", ct)) with { ShieldBurn = false });
 
         if (!await access.CanAsync("player.heroes-gear", ct))
             profile = profile with { Heroes = null, GovGear = null };
@@ -215,7 +216,7 @@ public sealed class AdvisorController(
             );
         }
 
-        if (hidden || !await access.CanAsync("player.location", ct))
+        if (hidden || !(await sensitive.GrantsAsync("player.shield-burn", ct)).Location)
         {
             account.MapX = null;
             account.MapY = null;
