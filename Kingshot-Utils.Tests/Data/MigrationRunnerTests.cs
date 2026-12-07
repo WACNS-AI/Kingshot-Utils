@@ -152,6 +152,7 @@ public class MigrationRunnerTests
                 "0055_governor_verifications",
                 "0056_app_settings",
                 "0057_user_locale",
+                "0064_feature_access_grammar",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );

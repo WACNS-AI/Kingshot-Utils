@@ -50,47 +50,109 @@
     </div>
 </section>
 
+<section class="k-card k-mem-sec" aria-labelledby="access-bulk">
+    <header class="k-mem-head">
+        <h2 class="k-mem-title" id="access-bulk">@L["Admin.Access.Bulk.Title"]</h2>
+    </header>
+    <p class="k-mem-lede">@L["Admin.Access.Bulk.Help"]</p>
+    <form method="post" action="/admin/access/bulk-sensitive" class="k-mem-inline" data-bulk-sensitive>
+        @Html.AntiForgeryToken()
+        <k-field label="@L["Admin.Access.Audience"].Value">
+            <select id="bulk-level" name="level">
+                <option value="off">@L["Admin.Access.Audience.off"]</option>
+                <option value="owner">@L["Admin.Access.Audience.owner"]</option>
+                <option value="officer">@L["Admin.Access.Audience.officer"]</option>
+                <option value="verified">@L["Admin.Access.Audience.verified"]</option>
+                <option value="signed-in" selected>@L["Admin.Access.Audience.signed-in"]</option>
+            </select>
+        </k-field>
+        <k-field label="@L["Admin.Access.AlsoPlan"].Value">
+            <select id="bulk-plan" name="alsoPlan">
+                <option value="" selected>@L["Admin.Access.AlsoPlan.None"]</option>
+                @foreach (var plan in Model.Plans)
+                {
+                    <option value="@plan.Key">@string.Format(L["Admin.Access.Audience.plan"].Value, plan.Name)</option>
+                }
+            </select>
+        </k-field>
+        <k-button type="submit">@L["Admin.Access.Bulk.Apply"]</k-button>
+    </form>
+</section>
+
 <section class="k-mem-stack" aria-labelledby="access-list">
     <h2 class="k-mem-title" id="access-list">@L["Admin.Access.ListTitle"]</h2>
     @foreach (var group in Model.Features.GroupBy(x => x.Key.Split('.')[0]))
     {
         var groupTitle = L[$"Admin.Access.Group.{group.Key}"].ResourceNotFound ? group.Key : L[$"Admin.Access.Group.{group.Key}"].Value;
         @* With many features the groups start closed, one line each with its count; a short list stays open. *@
-        var attention = Model.Done is not null || group.Any(x => Audiences.PlanKeyOf(x.Audience) is { } pk && Model.Plans.All(p => p.Key != pk));
+        var attention = Model.Done is not null || group.Any(x => x.Parsed is null || (x.Parsed.PlanKey is { } pk && Model.Plans.All(p => p.Key != pk)));
         Func<object?, IHtmlContent> groupBody =
             @<ul class="k-mem-items">
                 @foreach (var feature in group)
                 {
                     var id = "audience-" + feature.Key.Replace('.', '-');
-                    var planKey = Audiences.PlanKeyOf(feature.Audience);
+                    var planKey = feature.Parsed?.PlanKey;
                     var orphan = planKey is not null && Model.Plans.All(p => p.Key != planKey);
-                    <li class="k-card k-mem-item" data-feature="@feature.Key" data-current="@feature.Audience">
+                    var level = feature.Parsed?.Level ?? AudienceLevel.Owner;
+                    <li class="k-card k-mem-item" data-feature="@feature.Key" data-current="@feature.Audience" data-valid="@(feature.Parsed is null ? "false" : "true")">
                         <div class="k-mem-head">
                             <strong class="k-mem-name">@L[$"Feature.{feature.Key}.Name"]</strong>
                             <code dir="ltr">@feature.Key</code>
+                            <span class="k-badge" data-feature-group-tag="@feature.Group">@L[$"Feature.Group.{feature.Group}"]</span>
+                            @if (feature.Sensitivity != FeatureSensitivity.None)
+                            {
+                                <span class="k-badge k-badge--warn" data-feature-sensitive="@feature.Sensitivity">@L["Admin.Access.Badge.Sensitive"]</span>
+                            }
+                            @if (feature.Previewable)
+                            {
+                                <span class="k-badge" data-feature-previewable>@L["Admin.Access.Badge.Previewable"]</span>
+                            }
                         </div>
                         <p class="k-mem-lede">@L[$"Feature.{feature.Key}.Description"]</p>
+                        @if (feature.Parsed is null)
+                        {
+                            <partial name="K/_Notice" model='new KNoticeVm("error", L["Admin.Access.Invalid"].Value, null)' />
+                        }
                         <form method="post" action="/admin/access/save" class="k-mem-inline">
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="featureKey" value="@feature.Key" />
                             <k-field label="@L["Admin.Access.Audience"].Value">
-                                <select id="@id" name="audience">
-                                    <option value="everyone" selected="@(feature.Audience == Audiences.Everyone)">@L["Admin.Access.Audience.everyone"]</option>
-                                    <option value="signed-in" selected="@(feature.Audience == Audiences.SignedIn)">@L["Admin.Access.Audience.signed-in"]</option>
+                                <select id="@id" name="level">
+                                    <option value="off" selected="@(level == AudienceLevel.Off)">@L["Admin.Access.Audience.off"]</option>
+                                    <option value="owner" selected="@(level == AudienceLevel.Owner)">@L["Admin.Access.Audience.owner"]</option>
+                                    <option value="officer" selected="@(level == AudienceLevel.Officer)">@L["Admin.Access.Audience.officer"]</option>
+                                    <option value="verified" selected="@(level == AudienceLevel.Verified)">@L["Admin.Access.Audience.verified"]</option>
+                                    <option value="signed-in" selected="@(level == AudienceLevel.SignedIn)">@L["Admin.Access.Audience.signed-in"]</option>
+                                    @if (feature.Previewable || level == AudienceLevel.Preview)
+                                    {
+                                        <option value="preview" selected="@(level == AudienceLevel.Preview)">@L["Admin.Access.Audience.preview"]</option>
+                                    }
+                                    <option value="everyone" selected="@(level == AudienceLevel.Everyone)">@L["Admin.Access.Audience.everyone"]</option>
+                                </select>
+                            </k-field>
+                            <k-field label="@L["Admin.Access.AlsoPlan"].Value">
+                                <select id="@(id)-plan" name="alsoPlan">
+                                    <option value="" selected="@(planKey is null)">@L["Admin.Access.AlsoPlan.None"]</option>
                                     @foreach (var plan in Model.Plans)
                                     {
-                                        <option value="plan:@plan.Key" selected="@(feature.Audience == Audiences.Plan(plan.Key))">@(plan.Enabled ? string.Format(L["Admin.Access.Audience.plan"].Value, plan.Name) : string.Format(L["Admin.Access.PlanHidden"].Value, string.Format(L["Admin.Access.Audience.plan"].Value, plan.Name)))</option>
+                                        <option value="@plan.Key" selected="@(planKey == plan.Key)">@(plan.Enabled ? string.Format(L["Admin.Access.Audience.plan"].Value, plan.Name) : string.Format(L["Admin.Access.PlanHidden"].Value, string.Format(L["Admin.Access.Audience.plan"].Value, plan.Name)))</option>
                                     }
                                     @if (orphan)
                                     {
-                                        <option value="@feature.Audience" selected>@string.Format(L["Admin.Access.Audience.missing"].Value, planKey)</option>
+                                        <option value="@planKey" selected>@string.Format(L["Admin.Access.Audience.missing"].Value, planKey)</option>
                                     }
-                                    <option value="owner" selected="@(feature.Audience == Audiences.Owner)">@L["Admin.Access.Audience.owner"]</option>
-                                    <option value="off" selected="@(feature.Audience == Audiences.Off)">@L["Admin.Access.Audience.off"]</option>
                                 </select>
                             </k-field>
                             <k-button type="submit">@L["Admin.Access.Save"]</k-button>
                         </form>
+                        <p class="k-mem-lede" data-effective>
+                            <span>@L["Admin.Access.Effective.Title"]</span>
+                            @for (var e = 0; e < feature.Effective.Count; e++)
+                            {
+                                var who = e == 0 ? "SignedOut" : e == 1 ? "SignedIn" : "Verified";
+                                <span class="k-badge" data-effective-for="@who" data-effective-gate="@feature.Effective[e]">@L[$"Admin.Access.Effective.{who}"]: @L[$"Admin.Access.Gate.{feature.Effective[e]}"]</span>
+                            }
+                        </p>
                     </li>
                 }
             </ul>;

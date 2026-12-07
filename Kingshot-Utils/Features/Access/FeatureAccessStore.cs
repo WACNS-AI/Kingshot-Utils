@@ -70,15 +70,19 @@ public sealed class FeatureAccessStore(IMySqlDb db, PlanService plans, TimeProvi
         }
     }
 
+    /// <summary>The audience as stored (or the catalog default) for one feature, or null for a key that is not in the catalog.</summary>
+    public async Task<string?> GetAsync(string featureKey, CancellationToken ct = default) =>
+        (await GetAllAsync(ct)).TryGetValue(featureKey, out var audience) ? audience : null;
+
     /// <summary>Saves the audience for a catalog feature. Throws <see cref="ArgumentException"/> for an unknown feature and <see cref="FeatureAccessException"/> for a bad audience.</summary>
     public async Task SaveAsync(string featureKey, string audience, CancellationToken ct = default)
     {
-        if (FeatureCatalog.Find(featureKey) is null)
+        if (FeatureCatalog.Find(featureKey) is not { } feature)
         {
             throw new ArgumentException("Unknown feature.", nameof(featureKey));
         }
 
-        await ValidateAsync(audience, ct);
+        await ValidateAsync(feature, audience, ct);
         await db.ExecuteAsync(
             "INSERT INTO feature_access (feature_key, audience, updated_utc) VALUES (@featureKey, @audience, @now) "
                 + "ON DUPLICATE KEY UPDATE audience = VALUES(audience), updated_utc = VALUES(updated_utc)",
@@ -104,23 +108,37 @@ public sealed class FeatureAccessStore(IMySqlDb db, PlanService plans, TimeProvi
         }
     }
 
-    private async Task ValidateAsync(string audience, CancellationToken ct)
+    /// <summary>Saves one audience for several features (the bulk action). Every key is checked first, so a bad audience saves nothing.</summary>
+    public async Task SaveManyAsync(IReadOnlyCollection<string> featureKeys, string audience, CancellationToken ct = default)
     {
-        if (audience is Audiences.Everyone or Audiences.SignedIn or Audiences.Owner or Audiences.Off)
+        foreach (var key in featureKeys)
         {
-            return;
+            await ValidateAsync(FeatureCatalog.Find(key) ?? throw new ArgumentException("Unknown feature.", nameof(featureKeys)), audience, ct);
         }
 
-        if (
-            audience.Length <= Audiences.MaxLength
-            && Audiences.PlanKeyOf(audience) is { } planKey
-            && (await plans.ListAsync(ct)).Any(p => string.Equals(p.Key, planKey, StringComparison.Ordinal))
-        )
+        foreach (var key in featureKeys)
         {
-            return;
+            await SaveAsync(key, audience, ct);
+        }
+    }
+
+    /// <summary>Checks the grammar, that <c>preview</c> is only on a previewable key, and that a named plan exists.</summary>
+    private async Task ValidateAsync(FeatureDefinition feature, string audience, CancellationToken ct)
+    {
+        if (!FeatureAudience.TryParse(audience, out var parsed))
+        {
+            throw new FeatureAccessException("Audience");
         }
 
-        throw new FeatureAccessException("Audience");
+        if (parsed.Level == AudienceLevel.Preview && !feature.Previewable)
+        {
+            throw new FeatureAccessException("Audience");
+        }
+
+        if (parsed.PlanKey is { } planKey && !(await plans.ListAsync(ct)).Any(p => string.Equals(p.Key, planKey, StringComparison.Ordinal)))
+        {
+            throw new FeatureAccessException("Audience");
+        }
     }
 
     private sealed record Row(string FeatureKey, string Audience);
