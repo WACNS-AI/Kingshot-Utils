@@ -62,8 +62,7 @@ public static class RouteCatalog
         new("alliances/compare", PageKind.Html, PageAccess.Anyone),
         // A valid kingdom id and tag redirect to the alliance page; an invalid one would render the form again.
         new("alliances/lookup", PageKind.Redirect, PageAccess.Anyone),
-        // S3-b: a legacy address, answered by LegacyRedirectMiddleware with a redirect to the page that replaced it.
-        new("alliances/search", PageKind.Redirect, PageAccess.Anyone),
+        new("alliances/search", PageKind.Html, PageAccess.Anyone),
         new("alliances/suggest", PageKind.Partial, PageAccess.Anyone),
         new("bear-hunt", PageKind.Html, PageAccess.Anyone),
         new("bear-hunt/{id:long}", PageKind.Html, PageAccess.Anyone),
@@ -94,16 +93,14 @@ public static class RouteCatalog
         // S3-b: a legacy address, answered by LegacyRedirectMiddleware with a redirect to the page that replaced it.
         new("players", PageKind.Redirect, PageAccess.Anyone),
         new("players/{id}", PageKind.Html, PageAccess.Anyone),
-        // S3-b: a legacy address, answered by LegacyRedirectMiddleware with a redirect to the page that replaced it.
-        new("search", PageKind.Redirect, PageAccess.Anyone),
+        new("search", PageKind.Html, PageAccess.Anyone),
         new("search/suggest", PageKind.Partial, PageAccess.Anyone),
         new("og/player/{id}.png", PageKind.File, PageAccess.Anyone),
         new("og/alliance/{kid:int}/{tag}.png", PageKind.File, PageAccess.Anyone),
         new("players/compare", PageKind.Html, PageAccess.Anyone),
         // A governor id redirects to the profile; a name goes to the search results.
         new("players/lookup", PageKind.Redirect, PageAccess.Anyone),
-        // S3-b: a legacy address, answered by LegacyRedirectMiddleware with a redirect to the page that replaced it.
-        new("players/search", PageKind.Redirect, PageAccess.Anyone),
+        new("players/search", PageKind.Html, PageAccess.Anyone),
         new("players/suggest", PageKind.Partial, PageAccess.Anyone),
         new("privacy", PageKind.Html, PageAccess.Anyone),
         new("privacy/delete-data", PageKind.Html, PageAccess.Anyone),

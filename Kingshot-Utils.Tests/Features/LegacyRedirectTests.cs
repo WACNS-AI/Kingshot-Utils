@@ -273,7 +273,6 @@ public class LegacyRedirectMiddlewareTests(LegacyRedirectSite env) : IClassFixtu
     [InlineData("/search?q=Zedd")]
     [InlineData("/players/search?q=Zedd")]
     [InlineData("/alliances/search?q=NewAge")]
-    [InlineData("/players/lookup?id=Man%20Of")]
     [InlineData("/kvk/go?kid=abc")]
     [InlineData("/kingdoms/go?kid=abc")]
     [InlineData("/alliances/lookup?kid=abc&tag=")]
@@ -281,6 +280,14 @@ public class LegacyRedirectMiddlewareTests(LegacyRedirectSite env) : IClassFixtu
     {
         using var response = await SendAsync(url);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task A_name_lookup_is_not_sent_to_the_hub()
+    {
+        // The old action itself sends a name on to the old search results; the middleware leaves it alone.
+        using var response = await SendAsync("/players/lookup?id=Man%20Of");
+        Assert.StartsWith("/players/search", response.Headers.Location!.OriginalString);
     }
 
     [Fact]

@@ -202,7 +202,7 @@
         </details>
 
         <details class="k-fold" open="@openSettings">
-            @foldHead((L["Admin.Settings.NavTitle"].Value, form.RecallDays is null ? null : L["Admin.Settings.NavHint", N(form.RecallDays), N(form.KvkEntryLiveRows)].Value))
+            @foldHead((L["Admin.Settings.NavLegacyTitle"].Value, form.RecallDays is null ? null : L["Admin.Settings.NavHint", N(form.RecallDays), N(form.KvkEntryLiveRows)].Value))
             <div class="k-fold-body">
                 <div class="k-adm-grid">
                     <k-field label="@L["Admin.Settings.RecallEnabled"].Value" hint="@L["Admin.Settings.RecallEnabledHelp"].Value">
@@ -361,7 +361,7 @@
     </form>
 
     <k-card>
-        <div class="k-adm-card-head"><h2 class="k-adm-card-title" dir="auto">@L["Admin.Settings.NavTitle"]</h2></div>
+        <div class="k-adm-card-head"><h2 class="k-adm-card-title" dir="auto">@L["Admin.Settings.NavLegacyTitle"]</h2></div>
         <settings-group group="nav" return-url="/admin/settings" />
     </k-card>
 
