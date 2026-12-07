@@ -599,12 +599,42 @@ public sealed class NotifierPipelineTests
     }
 
     [Fact]
+    public async Task Two_delivery_runs_at_once_send_each_row_exactly_once()
+    {
+        using var k = new NotifyKit();
+        await k.PushOnAsync();
+        for (var i = 0; i < 4; i++)
+            k.Push.Devices.Add(await k.UserAsync("race" + i));
+        await PublishCodeAsync(k, 21, "RACE1");
+        await k.Fanout.RunOnceAsync(CancellationToken.None);
+        k.Clock.Advance(TimeSpan.FromSeconds(125));
+
+        // Two workers (a second node, or a pass that outlives its tick) over the same due rows; each send takes a while, so they overlap.
+        k.Push.SendDelay = TimeSpan.FromMilliseconds(150);
+        var other = ActivatorUtilities.CreateInstance<NotificationDelivery>(k.Factory.Services);
+        await Task.WhenAll(
+            Task.Run(() => k.Delivery.RunOnceAsync(CancellationToken.None)),
+            Task.Run(() => other.RunOnceAsync(CancellationToken.None))
+        );
+
+        var push = await k.DeliveriesAsync(ChannelKeys.Push);
+        Assert.Equal(4, push.Count);
+        Assert.All(push, r => Assert.Equal("sent", r.Status));
+        Assert.Equal(push.Select(r => r.Id).Order().ToList(), k.Push.Sent.Select(s => s.To.DeliveryId).Order().ToList());
+        Assert.All(await k.DeliveriesAsync(ChannelKeys.InApp), r => Assert.Equal("sent", r.Status));
+    }
+
+    [Fact]
     public async Task A_source_driven_type_resolves_its_own_members_with_their_arguments_and_opted_out_members_are_dropped()
     {
         var members = new List<AudienceMember>();
         using var k = new NotifyKit(s =>
-            s.AddSingleton<INotificationAudience>(new FixedAudience(NotifyTypes.LineupPublished, () => members))
-        );
+        {
+            // Fan-out uses the first audience of a type, so the product's own lineup audience makes way for the fixed one.
+            foreach (var d in s.Where(d => d.ServiceType == typeof(INotificationAudience) && d.ImplementationType == typeof(LineupAudience)).ToList())
+                s.Remove(d);
+            s.AddSingleton<INotificationAudience>(new FixedAudience(NotifyTypes.LineupPublished, () => members));
+        });
         var a = await k.UserAsync("placed");
         var b = await k.UserAsync("optedout");
         members.Add(new AudienceMember(a, "910001", new Dictionary<string, object?> { ["team"] = "B" }));

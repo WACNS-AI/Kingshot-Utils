@@ -5,8 +5,8 @@ using Kingshot_Utils.Settings;
 namespace Kingshot_Utils.Features.Notifications;
 
 /// <summary>
-/// Sends the deliveries that are due. Per row: expiry, channel switch, opt-out and quiet hours. Then rows of one user, channel and type that
-/// are due together are one group: the daily cap is checked for the group, a type that batches merges the group into one message, and the
+/// Sends the deliveries that are due, claimed first (<see cref="NotificationStore.ClaimDueAsync"/>) so each row is sent by one pass only.
+/// Per row: expiry, channel switch, opt-out and quiet hours. Then rows of one user, channel and type that are due together are one group: the daily cap is checked for the group, a type that batches merges the group into one message, and the
 /// message is rendered and sent. Every outcome is recorded; nothing here ever switches a channel or a target off.
 /// </summary>
 public sealed class NotificationDelivery(
@@ -49,7 +49,11 @@ public sealed class NotificationDelivery(
         if (!await settings.GetAsync(NotifySettings.Enabled, ct).ConfigureAwait(false))
             return 0;
         var now = time.GetUtcNow().UtcDateTime;
-        var due = await store.DueAsync(now, await settings.GetAsync(NotifySettings.DeliveryBatch, ct).ConfigureAwait(false), ct).ConfigureAwait(false);
+        var batch = await settings.GetAsync(NotifySettings.DeliveryBatch, ct).ConfigureAwait(false);
+        // The rows are claimed before anything is sent, so a pass running beside this one never sends them too. The lease outlasts the
+        // slowest possible pass (every row of the batch waiting out the HTTP timeout); it only matters when a pass dies mid-way.
+        var lease = TimeSpan.FromSeconds((double)batch * await settings.GetAsync(NotifySettings.HttpTimeoutSeconds, ct).ConfigureAwait(false));
+        var due = await store.ClaimDueAsync(now, batch, now + lease, ct).ConfigureAwait(false);
         if (due.Count == 0)
             return 0;
 

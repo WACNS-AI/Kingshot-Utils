@@ -58,7 +58,7 @@ public sealed class NotifyAudienceStore(IMySqlDb db)
     public Task<IReadOnlyList<HuntUser>> HuntEntrantsAsync(long huntId, CancellationToken ct) =>
         db.QueryAsync<HuntUser>(
             """
-            SELECT gl.user_id AS UserId, e.governor_id AS GovernorId, e.rank_no AS Rank
+            SELECT gl.user_id AS UserId, e.governor_id AS GovernorId, e.rank_no AS `Rank`
             FROM bear_hunt_entries e
             JOIN governor_links gl ON gl.governor_id = e.governor_id
             JOIN users u ON u.id = gl.user_id AND u.banned_utc IS NULL
