@@ -62,7 +62,7 @@ public sealed class SiteFactory : WebApplicationFactory<Program>
     private bool _plansPageAtDefault;
 
     /// <summary>
-    /// Leaves <c>nav.plans_page_enabled</c> at its default (off), so <c>/plans</c> redirects to <c>/account</c>. Every other test site switches the
+    /// Leaves <c>nav.plans_page_enabled</c> at its default (off) and writes no settings row, so <c>/plans</c> redirects to <c>/account</c>. Every other test site switches the
     /// setting on, so the Plans page itself (which many tests open) is reachable behind the legacy redirects.
     /// </summary>
     public SiteFactory WithPlansPageAtDefault()
