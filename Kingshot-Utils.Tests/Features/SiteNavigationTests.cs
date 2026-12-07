@@ -171,4 +171,17 @@ public class SiteNavigationTests
             Assert.True(active is not null && active.TabId == tab.Id, $"{link.Key} ({link.Href}) marks {active}");
         }
     }
+
+    [Theory]
+    [InlineData(Kingshot_Utils.Features.Entry.EntrySource.Personal, true)]
+    [InlineData(Kingshot_Utils.Features.Entry.EntrySource.Linked, true)]
+    [InlineData(Kingshot_Utils.Features.Entry.EntrySource.Remembered, false)]
+    [InlineData(Kingshot_Utils.Features.Entry.EntrySource.Site, false)]
+    public void Only_a_personal_or_linked_alliance_is_mine_for_the_Alliance_tab(Kingshot_Utils.Features.Entry.EntrySource source, bool expected)
+    {
+        var entry = new Kingshot_Utils.Features.Entry.EntryAlliance(240, "NAM", source);
+        Assert.Equal(expected, SiteNavigation.IsMyAlliance(entry, 240, "nam"));
+        Assert.False(SiteNavigation.IsMyAlliance(entry, 241, "NAM"));
+        Assert.False(SiteNavigation.IsMyAlliance(null, 240, "NAM"));
+    }
 }

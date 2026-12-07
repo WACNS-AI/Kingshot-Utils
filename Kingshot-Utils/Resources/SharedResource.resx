@@ -4056,4 +4056,5 @@
   <data name="Page.scout-search.Words" xml:space="preserve"><value>search, find, scout, player, players, alliance, governor, lookup</value></data>
   <data name="Page.compare.Words" xml:space="preserve"><value>compare, versus, vs, side by side, players, alliances</value></data>
   <data name="Page.appearance.Words" xml:space="preserve"><value>appearance, theme, language, dark, light, night, arabic, english, device, forget</value></data>
+  <data name="Shell.LanguageButton" xml:space="preserve"><value>Language: {0} ({1})</value></data>
 </root>

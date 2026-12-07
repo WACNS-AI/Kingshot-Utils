@@ -145,11 +145,11 @@
                    do not exist, a plain link to the Appearance page's language section takes its place (css: k-langbtn-link). *@
                 var currentLang = shell.CurrentCulture;
                 <div class="k-langbtn-wrap">
-                    <button type="button" class="k-langbtn" popovertarget="lang-pop" aria-controls="lang-pop" aria-label="@L["Shell.Language"]: @LanguageLabels.Own(currentLang)" data-lang-button>
+                    <button type="button" class="k-langbtn" popovertarget="lang-pop" aria-controls="lang-pop" aria-label="@L["Shell.LanguageButton", LanguageLabels.Own(currentLang), LanguageLabels.Short(currentLang)]" data-lang-button>
                         <svg class="k-langbtn-globe" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 4 5.7 4 9s-1.4 6.4-4 9c-2.6-2.6-4-5.7-4-9s1.4-6.4 4-9Z"/></svg>
                         <span class="k-langbtn-name" lang="@currentLang.Name">@LanguageLabels.Short(currentLang)</span>
                     </button>
-                    <a class="k-langbtn k-langbtn-link" href="~/appearance#language" aria-label="@L["Shell.Language"]: @LanguageLabels.Own(currentLang)">
+                    <a class="k-langbtn k-langbtn-link" href="~/appearance#language" aria-label="@L["Shell.LanguageButton", LanguageLabels.Own(currentLang), LanguageLabels.Short(currentLang)]">
                         <span class="k-langbtn-name" lang="@currentLang.Name">@LanguageLabels.Short(currentLang)</span>
                     </a>
                     <div class="k-pop k-pop--acct" id="lang-pop" popover>

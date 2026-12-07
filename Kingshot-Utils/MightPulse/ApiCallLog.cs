@@ -230,7 +230,8 @@ public sealed class ApiCallLog(
 
     /// <summary>
     /// What the API calls of the UTC days from <paramref name="fromDay"/> up to (not including) <paramref name="toDay"/> cost, by day, source and kind.
-    /// <c>Spent</c> is the drop in <c>remaining_day</c> from the previous call on the same key the same day (0 when it did not drop):
+    /// <c>Spent</c> is the drop in <c>remaining_day</c> from the previous call on the same account group (keys of one group share one
+    /// allowance, so a group counts once, not once per key) the same day (0 when it did not drop):
     /// unlike <c>Charged</c> (0 or 1 a call) it shows that one batch call cost many units. Parallel calls on one key can move a few units
     /// between neighbouring rows, so the sum is approximate.
     /// </summary>
@@ -240,12 +241,14 @@ public sealed class ApiCallLog(
         var rows = await db.QueryAsync<ObservedDbRow>(
                 """
                 WITH c AS (
-                    SELECT utc, source, kind, error,
-                           CASE WHEN remaining_day IS NOT NULL
-                                     AND LAG(remaining_day) OVER (PARTITION BY key_id, DATE(utc) ORDER BY id) > remaining_day THEN 1
+                    SELECT a.utc, a.source, a.kind, a.error,
+                           CASE WHEN a.remaining_day IS NOT NULL
+                                     AND LAG(a.remaining_day) OVER w > a.remaining_day THEN 1
                                 ELSE 0 END AS charged,
-                           GREATEST(0, LAG(remaining_day) OVER (PARTITION BY key_id, DATE(utc) ORDER BY id) - remaining_day) AS spent
-                    FROM api_calls WHERE utc >= @from AND utc < @to
+                           GREATEST(0, LAG(a.remaining_day) OVER w - a.remaining_day) AS spent
+                    FROM api_calls a LEFT JOIN api_keys k ON k.id = a.key_id
+                    WHERE a.utc >= @from AND a.utc < @to
+                    WINDOW w AS (PARTITION BY COALESCE(k.account_group, CONCAT('key:', a.key_id)), DATE(a.utc) ORDER BY a.id)
                 )
                 SELECT DATE(utc) AS Day, source AS Source, kind AS Kind, COUNT(*) AS Calls,
                        COALESCE(SUM(charged), 0) AS Charged, COALESCE(SUM(spent), 0) AS Spent

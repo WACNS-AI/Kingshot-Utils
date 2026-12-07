@@ -25,6 +25,8 @@ public enum PageAudience
 /// <paramref name="Gate"/> is the feature key whose gate must not be Hidden (null: no gate).
 /// <paramref name="OrGate"/> is a second feature: a row that stands for two (Search: player or alliance lookup) shows while either gate is open.
 /// <paramref name="MetaKey"/> is an optional resource key for the line under the label (admin rows say "Admin").
+/// <paramref name="ItemKey"/> is the menu item key of a row that comes from the menu: search hides it exactly when the menu does
+/// (<see cref="ShellModelFactory.HiddenSectionsAsync"/>), so the two never disagree.
 /// </summary>
 public sealed record PageRow(
     string Key,
@@ -33,7 +35,8 @@ public sealed record PageRow(
     string? Gate = null,
     PageAudience Audience = PageAudience.Everyone,
     string? MetaKey = null,
-    string? OrGate = null
+    string? OrGate = null,
+    string? ItemKey = null
 );
 
 /// <summary>
@@ -88,6 +91,9 @@ public static class PageCatalog
         new("signin", "/signin", "Auth.Nav.SignIn", null, PageAudience.SignedOut),
     ];
 
+    /// <summary>True when the menu leaves this row's item out (<paramref name="hidden"/> is the menu's hidden-key set).</summary>
+    public static bool HiddenByMenu(PageRow row, IReadOnlySet<string> hidden) => row.ItemKey is { } key && hidden.Contains(key);
+
     /// <summary>Every row, in menu order (the tabs, then the Me menu), then the extras, then the admin sections.</summary>
     public static IReadOnlyList<PageRow> Rows { get; } = BuildRows();
 
@@ -98,7 +104,7 @@ public static class PageCatalog
         foreach (var link in tab.Links)
         {
             var (key, gate) = Items[link.Key];
-            rows.Add(new PageRow(key, link.Href, link.LabelKey, gate, link.SignedInOnly ? PageAudience.SignedIn : PageAudience.Everyone, null, OrGates.GetValueOrDefault(link.Key)));
+            rows.Add(new PageRow(key, link.Href, link.LabelKey, gate, link.SignedInOnly ? PageAudience.SignedIn : PageAudience.Everyone, null, OrGates.GetValueOrDefault(link.Key), link.Key));
         }
 
         // The Me menu (the owner's Admin row is the admin sections below).
