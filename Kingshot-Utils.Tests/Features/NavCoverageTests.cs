@@ -45,6 +45,7 @@ public class NavCoverageTests
     [
         "account",
         "account/claim",
+        "account/verify",
         "account/set-password/{token}",
         "signin",
         "appearance",

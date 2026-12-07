@@ -19,6 +19,10 @@
     "queries": 5,
     "ms": 250
   },
+  "account/verify": {
+    "queries": 4,
+    "ms": 250
+  },
   "admin": {
     "queries": 12,
     "ms": 250

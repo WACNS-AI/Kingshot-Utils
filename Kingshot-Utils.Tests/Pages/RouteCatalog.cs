@@ -53,6 +53,8 @@ public static class RouteCatalog
         new("account", PageKind.Html, PageAccess.User),
         // Seeded: claims on, another account holds the id, so the form renders (otherwise it redirects to /account).
         new("account/claim", PageKind.Html, PageAccess.User),
+        // A guest sees the "sign in to verify" card (200), so this is open to anyone; the actions behind it need an account.
+        new("account/verify", PageKind.Html, PageAccess.Anyone),
         // The sample is a well-formed token that matches no link: the page answers with the "link not valid" page (404).
         new("account/set-password/{token}", PageKind.Html, PageAccess.Anyone),
         new("advisor", PageKind.Html, PageAccess.User),

@@ -19,7 +19,10 @@ public sealed record UserListRow(
     string? PasswordEmail = null,
     bool HasPassword = false,
     DateTime? PasswordLinkExpiresUtc = null,
-    bool IsManager = false
+    bool IsManager = false,
+    string? LinkedGovernorId = null,
+    string? VerificationMethod = null,
+    DateTime? VerifiedUtc = null
 );
 
 public sealed record UserPage(IReadOnlyList<UserListRow> Rows, int Total, int Page, int PageSize)
@@ -51,6 +54,9 @@ public sealed class UserDirectory(IMySqlDb db, TimeProvider time)
         public bool HasPassword { get; set; }
         public DateTime? PasswordLinkExpiresUtc { get; set; }
         public bool IsManager { get; set; }
+        public string? LinkedGovernorId { get; set; }
+        public string? VerificationMethod { get; set; }
+        public DateTime? VerifiedUtc { get; set; }
     }
 
     /// <summary>Accounts whose display name, primary email or any login email contains <paramref name="query"/> (all of them when blank), newest first.</summary>
@@ -73,6 +79,9 @@ public sealed class UserDirectory(IMySqlDb db, TimeProvider time)
                 + "EXISTS (SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = u.id AND r.role_key = 'owner') AS IsOwner, "
                 + "EXISTS (SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = u.id AND r.role_key = 'manager') AS IsManager, "
                 + "(SELECT GROUP_CONCAT(l.provider ORDER BY l.provider SEPARATOR ',') FROM user_logins l WHERE l.user_id = u.id) AS Providers, "
+                + "(SELECT gl.governor_id FROM governor_links gl WHERE gl.user_id = u.id) AS LinkedGovernorId, "
+                + "(SELECT gv.method FROM governor_verifications gv JOIN governor_links gl ON gl.user_id = gv.user_id AND gl.governor_id = gv.governor_id WHERE gv.user_id = u.id AND gv.revoked_utc IS NULL) AS VerificationMethod, "
+                + "(SELECT gv.verified_utc FROM governor_verifications gv JOIN governor_links gl ON gl.user_id = gv.user_id AND gl.governor_id = gv.governor_id WHERE gv.user_id = u.id AND gv.revoked_utc IS NULL) AS VerifiedUtc, "
                 + "up.plan_id AS PlanId, up.ends_utc AS PlanEndsUtc, "
                 + "pw.email AS PasswordEmail, pw.password_hash IS NOT NULL AS HasPassword, "
                 + "(SELECT MAX(l.expires_utc) FROM password_links l WHERE l.user_id = u.id AND l.used_utc IS NULL AND l.revoked_utc IS NULL AND l.expires_utc > @now) AS PasswordLinkExpiresUtc, "
@@ -109,7 +118,10 @@ public sealed class UserDirectory(IMySqlDb db, TimeProvider time)
                     r.PasswordEmail,
                     r.HasPassword,
                     r.PasswordLinkExpiresUtc,
-                    r.IsManager
+                    r.IsManager,
+                    r.LinkedGovernorId,
+                    r.VerificationMethod,
+                    r.VerifiedUtc is { } v ? DateTime.SpecifyKind(v, DateTimeKind.Utc) : null
                 ))
                 .ToList(),
             total,

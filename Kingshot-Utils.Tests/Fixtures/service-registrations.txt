@@ -34,6 +34,7 @@ Kingshot_Utils.Diagnostics.ErrorLog
     Singleton Kingshot_Utils.Diagnostics.ErrorLog
 Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.GiftCodes.GiftCodePublished>
     Scoped Kingshot_Utils.Features.GiftCodes.Redeem.QueueOnGiftCodePublished
+    Scoped Kingshot_Utils.Features.AdminSite.QueueInvalidation
 Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.Me.GovernorLinked>
     Singleton factory
 Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.Me.GovernorUnlinked>
@@ -44,6 +45,16 @@ Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.Me.Gov
     Singleton factory
 Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.Me.UserLocaleChanged>
     Singleton factory
+Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.SitePages.RemovalRequested>
+    Scoped Kingshot_Utils.Features.AdminSite.QueueInvalidation
+Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.Verification.ClaimFiled>
+    Scoped Kingshot_Utils.Features.AdminSite.QueueInvalidation
+Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.Verification.VerificationAttemptFailed>
+    Scoped Kingshot_Utils.Features.AdminSite.QueueInvalidation
+Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.Verification.VerificationAttemptPassed>
+    Scoped Kingshot_Utils.Features.AdminSite.QueueInvalidation
+Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.Verification.VerificationNeedsReview>
+    Scoped Kingshot_Utils.Features.AdminSite.QueueInvalidation
 Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.GameData.GameTableChanged>
     Singleton factory
 Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Settings.SiteSettingsChanged>
@@ -83,10 +94,21 @@ Kingshot_Utils.Features.AdminSite.AdminOverviewService
     Scoped Kingshot_Utils.Features.AdminSite.AdminOverviewService
 Kingshot_Utils.Features.AdminSite.AdminOverviewStore
     Scoped Kingshot_Utils.Features.AdminSite.AdminOverviewStore
+Kingshot_Utils.Features.AdminSite.AdminQueueSnoozeStore
+    Singleton Kingshot_Utils.Features.AdminSite.AdminQueueSnoozeStore
 Kingshot_Utils.Features.AdminSite.AdminStatusService
     Scoped Kingshot_Utils.Features.AdminSite.AdminStatusService
 Kingshot_Utils.Features.AdminSite.BannedUserStore
     Singleton Kingshot_Utils.Features.AdminSite.BannedUserStore
+Kingshot_Utils.Features.AdminSite.INeedsYouService
+    Singleton Kingshot_Utils.Features.AdminSite.NeedsYouService
+Kingshot_Utils.Features.AdminSite.INeedsYouSource
+    Singleton Kingshot_Utils.Features.AdminSite.ClaimsQueueSource
+    Singleton Kingshot_Utils.Features.AdminSite.PrivacyQueueSource
+    Singleton Kingshot_Utils.Features.AdminSite.CodesQueueSource
+    Singleton Kingshot_Utils.Features.AdminSite.SourcesQueueSource
+    Singleton Kingshot_Utils.Features.AdminSite.RedeemQueueSource
+    Singleton Kingshot_Utils.Features.AdminSite.ReviewQueueSource
 Kingshot_Utils.Features.AdminSite.JobControl
     Scoped Kingshot_Utils.Features.AdminSite.JobControl
 Kingshot_Utils.Features.Advisor.AdvisorAccountStore
@@ -218,6 +240,7 @@ Kingshot_Utils.Features.Quota.IQuotaConsumer
     Singleton Kingshot_Utils.Features.GiftCodes.Redeem.RosterSyncQuotaConsumer
     Singleton Kingshot_Utils.Features.History.SnapshotQuotaConsumer
     Singleton Kingshot_Utils.Features.Quota.VisitorsQuotaConsumer
+    Singleton Kingshot_Utils.Features.Verification.VerificationQuotaConsumer
     Singleton Kingshot_Utils.MightPulse.Storage.HomeKvkScoresQuotaConsumer
     Singleton Kingshot_Utils.MightPulse.Storage.HomeRefreshQuotaConsumer
     Singleton Kingshot_Utils.MightPulse.Storage.RefreshOnViewQuotaConsumer
@@ -253,6 +276,12 @@ Kingshot_Utils.Features.Theming.IThemeResolver
     Singleton Kingshot_Utils.Features.Theming.ThemeResolver
 Kingshot_Utils.Features.Theming.IUserPreferenceStore
     Singleton Kingshot_Utils.Features.Theming.UserPreferenceStore
+Kingshot_Utils.Features.Verification.IVerificationService
+    Singleton Kingshot_Utils.Features.Verification.VerificationService
+Kingshot_Utils.Features.Verification.VerificationAttemptStore
+    Singleton Kingshot_Utils.Features.Verification.VerificationAttemptStore
+Kingshot_Utils.Features.Verification.VerificationAttemptSweep
+    Singleton Kingshot_Utils.Features.Verification.VerificationAttemptSweep
 Kingshot_Utils.Features.ViewAs.ViewAsService
     Scoped Kingshot_Utils.Features.ViewAs.ViewAsService
 Kingshot_Utils.Features.ViewAs.ViewAsStore
@@ -361,6 +390,38 @@ Kingshot_Utils.Settings.SettingDef
     Singleton Kingshot_Utils.Settings.SettingDef (instance)
     Singleton Kingshot_Utils.Settings.SettingDef (instance)
     Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
 Kingshot_Utils.Settings.SettingsGroupService
     Singleton Kingshot_Utils.Settings.SettingsGroupService
 Kingshot_Utils.Settings.SettingsSnapshot
@@ -411,6 +472,7 @@ HOSTED SERVICES (start order)
     Kingshot_Utils.MightPulse.Storage.HomeRefreshJob
     Kingshot_Utils.MightPulse.Site.SiteRequestLog
     Kingshot_Utils.Features.Quota.QuotaPlanJob
+    Kingshot_Utils.Features.Verification.VerificationAttemptSweep
     Kingshot_Utils.Features.GiftCodes.Runs.ClaimRunWorker
     Microsoft.AspNetCore.Hosting.GenericWebHostService
 TRYADD RESOLVED TYPES
