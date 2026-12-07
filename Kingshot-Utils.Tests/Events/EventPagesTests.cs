@@ -346,6 +346,7 @@ public class EventPagesTests
                 ["DurationMinutes"] = "30",
                 ["TroopTierMax"] = "10",
                 ["TruegoldMax"] = "10",
+                ["WaitlistMax"] = "20",
             }
         );
         Assert.Equal(HttpStatusCode.BadRequest, bad.StatusCode);
