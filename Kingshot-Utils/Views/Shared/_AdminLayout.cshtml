@@ -168,6 +168,10 @@
 <p id="copy-status" class="k-sr" aria-live="polite" data-copied="@L["Copy.Done"]" data-copy-failed="@L["Copy.Failed"]"></p>
 
 <script type="module" src="~/js/k/core.js" asp-append-version="true"></script>
+@if (isStaff)
+{
+    <script type="module" src="~/js/k/admin-find.js" asp-append-version="true"></script>
+}
 @await RenderSectionAsync("Scripts", required: false)
 @foreach (var module in PageModules.Used(Context))
 {
