@@ -27,7 +27,7 @@
                 </h3>
                 <p>@L["Admin.Controls.CachedOnlyHelp"]</p>
             </div>
-            <form method="post" action="/admin/cached-only">
+            <form method="post" action="/admin/cached-only" k-owner-only>
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="enabled" value="@(settings.CachedOnlyMode ? "false" : "true")" />
                 <k-button type="submit" kind="@(settings.CachedOnlyMode ? "glass" : "filled")">@L[settings.CachedOnlyMode ? "Admin.Controls.TurnOff" : "Admin.Controls.TurnOn"]</k-button>
@@ -52,7 +52,7 @@
                     </div>
                 }
             </div>
-            <form method="post" action="/admin/test-connection">
+            <form method="post" action="/admin/test-connection" k-owner-only>
                 @Html.AntiForgeryToken()
                 <k-button type="submit" kind="glass">@L["Admin.Controls.TestRun"]</k-button>
             </form>
@@ -63,14 +63,14 @@
                 <h3 class="k-adm-row-title">@L["Admin.Controls.CacheTitle"]</h3>
                 <p>@L["Admin.Controls.CacheHelp"]</p>
             </div>
-            <form method="post" action="/admin/cache/clear">
+            <form method="post" action="/admin/cache/clear" k-owner-only>
                 @Html.AntiForgeryToken()
                 <k-button type="submit" kind="glass">@L["Admin.Controls.CacheClear"]</k-button>
             </form>
         </div>
     </k-card>
 
-    <k-card aria-labelledby="controls-backup" role="region">
+    <k-card aria-labelledby="controls-backup" role="region" k-owner-only>
         <div class="k-adm-row">
             <div class="k-adm-row-text">
                 <h2 class="k-adm-row-title" id="controls-backup">@L["Admin.Controls.BackupTitle"]</h2>

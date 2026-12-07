@@ -53,8 +53,8 @@ public class AdminShellTests
         Assert.Contains("data-k-sheet=\"admin-menu\"", html);
         Assert.Contains("<dialog class=\"k-sheet\" id=\"admin-menu\"", html);
         // The two copies of the menu are told apart for a screen reader.
-        Assert.Contains("aria-label=\"Owner sections\"", html);
-        Assert.Contains("aria-label=\"Owner menu\"", html);
+        Assert.Contains("aria-label=\"Admin sections\"", html);
+        Assert.Contains("aria-label=\"Admin menu\"", html);
         Assert.Contains("action=\"/admin/logout\"", html);
         Assert.All(Regex.Matches(html, "<nav [^>]*>").Select(m => m.Value), tag => Assert.Contains("aria-label=\"", tag));
     }

@@ -79,7 +79,7 @@
         </div>
         <div class="k-gx-actions">
             <k-button type="button" data-copy="@Model.ChatSummary" data-chat-summary kind="filled" size="sm">@L["Admin.Events.CopySummary"]</k-button>
-            <k-button href="/admin/events/@id/signups.csv" data-csv-link kind="glass" size="sm">@L["Admin.Events.Csv"]</k-button>
+            <k-button k-owner-only href="/admin/events/@id/signups.csv" data-csv-link kind="glass" size="sm">@L["Admin.Events.Csv"]</k-button>
         </div>
         <form method="post" action="/admin/events/@id/note" class="k-gx-stack">
             @Html.AntiForgeryToken()
@@ -163,7 +163,7 @@
                                 <td class="k-gx-mute" dir="ltr" data-label="@L["Signups.Hours"]">@(s.Availability is null || s.Hours.Count == 0 ? "—" : string.Join(" ", s.Hours.Select(h => h.ToString("00", inv))))</td>
                             }
                             <td data-label="@L["Admin.Events.Attendance"]">
-                                <form method="post" action="/admin/events/@id/signups/@sid/attendance" class="k-gx-attend" data-attendance="@(s.Attendance ?? "")">
+                                <form method="post" action="/admin/events/@id/signups/@sid/attendance" class="k-gx-attend" k-readonly-show data-attendance="@(s.Attendance ?? "")">
                                     @Html.AntiForgeryToken()
                                     <k-button type="submit" name="attendance" value="joined" kind="@(s.Attendance == "joined" ? "filled" : "glass")" size="sm" aria-pressed="@(s.Attendance == "joined" ? "true" : "false")">@L["Admin.Events.Joined"]</k-button>
                                     <k-button type="submit" name="attendance" value="no_show" kind="glass" size="sm" class="@(s.Attendance == "no_show" ? "k-danger" : null)" aria-pressed="@(s.Attendance == "no_show" ? "true" : "false")">@L["Admin.Events.NoShow"]</k-button>

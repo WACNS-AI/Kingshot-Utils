@@ -120,7 +120,7 @@
         </form>
         <div class="k-ad-actions">
             <k-confirm trigger="@L["Admin.Images.Clear"].Value" question="@L["Admin.Images.ClearConfirm"].Value">
-                <form method="post" action="/admin/data/images-clear">
+                <form method="post" action="/admin/data/images-clear" k-owner-only>
                     @Html.AntiForgeryToken()
                     <k-button type="submit" kind="glass" class="k-danger">@L["Admin.Images.Clear"]</k-button>
                 </form>
@@ -135,7 +135,7 @@
         <p class="k-ad-lede">@L["Admin.Data.DeleteAllHelp"]</p>
         <div class="k-ad-actions">
             <k-confirm trigger="@L["Admin.Data.DeleteAll"].Value" question="@L["Admin.Data.DeleteAllConfirm"].Value" open="@(Model.Error == "confirm")">
-                <form method="post" action="/admin/data/delete-all" class="k-ad-stack" novalidate>
+                <form method="post" action="/admin/data/delete-all" k-owner-only class="k-ad-stack" novalidate>
                     @Html.AntiForgeryToken()
                     <k-field label="@string.Format(L["Admin.Data.DeleteAllLabel"].Value, AdminDataController.DeleteAllWord)" error="@(Model.Error == "confirm" ? L["Admin.Data.Error.confirm"].Value : null)">
                         <input id="confirm" name="confirm" type="text" dir="ltr" autocomplete="off" spellcheck="false" required />

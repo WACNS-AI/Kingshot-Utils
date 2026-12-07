@@ -68,7 +68,7 @@
   <data name="Admin.Login.Wrong" xml:space="preserve"><value>كلمة المرور غير صحيحة. تحقّق منها وحاول مرة أخرى.</value></data>
   <data name="Admin.Login.LockedOut" xml:space="preserve"><value>محاولات فاشلة كثيرة. انتظر 5 دقائق ثم حاول مرة أخرى.</value></data>
   <data name="Admin.NotConfigured" xml:space="preserve"><value>لم تُحدَّد كلمة مرور للمالك، لذا تسجيل الدخول مغلق. عيّن متغير البيئة Admin__InitialPassword (أو Admin:InitialPassword في الإعدادات) ثم أعد تشغيل الموقع.</value></data>
-  <data name="Admin.Tabs" xml:space="preserve"><value>أقسام المالك</value></data>
+  <data name="Admin.Tabs" xml:space="preserve"><value>أقسام الإدارة</value></data>
   <data name="Admin.Tab.Settings" xml:space="preserve"><value>الإعدادات</value></data>
   <data name="Admin.Tab.Controls" xml:space="preserve"><value>التحكم</value></data>
   <data name="Admin.Tab.Status" xml:space="preserve"><value>الحالة</value></data>
@@ -1924,6 +1924,7 @@
   <data name="Admin.EventTypes.Edit" xml:space="preserve"><value>عدّل</value></data>
   <data name="Admin.EventTypes.Remove" xml:space="preserve"><value>احذف</value></data>
   <data name="Admin.EventTypes.Add" xml:space="preserve"><value>أضف نوع فعالية</value></data>
+  <data name="Admin.EventTypes.Empty" xml:space="preserve"><value>لا أنواع فعاليات بعد. أضف نوعاً لتبدأ جدولة الفعاليات.</value></data>
   <data name="Admin.EventTypes.Disabled" xml:space="preserve"><value>معطّل</value></data>
   <data name="Admin.EventTypes.Slug" xml:space="preserve"><value>اسم الرابط</value></data>
   <data name="Admin.EventTypes.SlugHelp" xml:space="preserve"><value>يُستخدم في رابط "الفعالية التالية": أحرف لاتينية صغيرة وأرقام وشرطات.</value></data>
@@ -2514,7 +2515,7 @@
   <data name="Admin.Cat.Members" xml:space="preserve"><value>الأعضاء والصلاحيات</value></data>
   <data name="Admin.Cat.DataSources" xml:space="preserve"><value>مصادر البيانات</value></data>
   <data name="Admin.Cat.SiteSecurity" xml:space="preserve"><value>الموقع والأمان</value></data>
-  <data name="Admin.Menu.Open" xml:space="preserve"><value>قائمة المالك</value></data>
+  <data name="Admin.Menu.Open" xml:space="preserve"><value>قائمة الإدارة</value></data>
   <data name="Admin.Tab.Overview" xml:space="preserve"><value>نظرة عامة</value></data>
   <data name="Admin.Tab.EventTypes" xml:space="preserve"><value>أنواع الفعاليات</value></data>
   <data name="Admin.Settings.OverviewTitle" xml:space="preserve"><value>نظرة المالك العامة</value></data>

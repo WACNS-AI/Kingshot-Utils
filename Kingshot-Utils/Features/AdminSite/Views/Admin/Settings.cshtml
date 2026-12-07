@@ -40,7 +40,7 @@
         </div>
     }
 
-    <form method="post" action="/admin/settings" class="k-adm-form" novalidate>
+    <form method="post" action="/admin/settings" k-owner-only class="k-adm-form" novalidate>
         @Html.AntiForgeryToken()
 
         <details class="k-fold" open="@(openSettings || form.HomeKingdomId is null)">
@@ -284,7 +284,7 @@
     </form>
 
     @{ var homeFeed = Model.HomeFeed ?? HomeFeedForm.From(Model.Settings); }
-    <form method="post" action="/admin/home-feed" class="k-adm-form" novalidate>
+    <form method="post" action="/admin/home-feed" k-owner-only class="k-adm-form" novalidate>
         @Html.AntiForgeryToken()
             <details class="k-fold" open="@(Model.Errors.Contains("HomeFeedRange"))">
                 @foldHead((L["HomeKc.Admin.Title"].Value, (string?)null))

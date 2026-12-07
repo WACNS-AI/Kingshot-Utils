@@ -36,7 +36,7 @@
     <k-card role="region" aria-labelledby="status-api">
         <div class="k-adm-card-head">
             <h2 class="k-adm-card-title" id="status-api">@L["Admin.Status.ApiCard"]</h2>
-            <k-button kind="plain" size="sm" href="/admin/keys">@L["Admin.Status.KeysMoved"]</k-button>
+            <k-button kind="plain" size="sm" href="/admin/keys" k-owner-only>@L["Admin.Status.KeysMoved"]</k-button>
         </div>
 
         <partial name="K/_AdminUsageCheck" model='(check, "/admin/usage/check", "/admin/status")' />

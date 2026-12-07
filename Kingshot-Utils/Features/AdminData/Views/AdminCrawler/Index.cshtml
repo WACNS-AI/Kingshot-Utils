@@ -161,12 +161,12 @@
         }
 
         <div class="k-ad-actions">
-            <form method="post" action="/admin/crawler/reseed">
+            <form method="post" action="/admin/crawler/reseed" k-owner-only>
                 @Html.AntiForgeryToken()
                 <k-button type="submit" kind="glass">@L["Admin.Crawler.Reseed"]</k-button>
             </form>
             <k-confirm trigger="@L["Admin.Crawler.Clear"].Value" question="@L["Admin.Crawler.ClearConfirm"].Value">
-                <form method="post" action="/admin/crawler/clear">
+                <form method="post" action="/admin/crawler/clear" k-owner-only>
                     @Html.AntiForgeryToken()
                     <k-button type="submit" kind="glass" class="k-danger">@L["Admin.Crawler.Clear"]</k-button>
                 </form>
