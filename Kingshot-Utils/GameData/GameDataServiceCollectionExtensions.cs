@@ -9,6 +9,7 @@ public static class GameDataServiceCollectionExtensions
     {
         services.AddSingleton<GameDataStore>();
         services.AddSingleton<GameDataService>();
+        services.AddSingleton<GameDataEditor>();
         services.AddSingleton<IGameData>(sp => sp.GetRequiredService<GameDataService>());
         services.AddSingleton<IDomainEventHandler<GameTableChanged>>(sp => sp.GetRequiredService<GameDataService>());
         services.AddSingleton<IGameTableSeedSource, AdvisorGameTableSeeds>();

@@ -68,6 +68,10 @@ owner:/admin/data
 owner:/admin/data/reset
 owner:/admin/history
 
+# game data
+owner:/admin/game-data
+owner:/admin/game-data/building-costs
+
 # community
 owner:/admin/events
 owner:/admin/events/{eventid}

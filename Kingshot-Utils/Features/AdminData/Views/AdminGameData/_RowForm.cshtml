@@ -1,0 +1,48 @@
+@using Kingshot_Utils.GameData
+@using Kingshot_Utils.Features.AdminData
+@model GameTableVm
+@{
+    var table = Model.Table;
+    var editing = Model.EditKey is not null;
+    string ColName(GameColumn c) => c.LabelKey is { } k && !L[k].ResourceNotFound ? L[k].Value : c.Key;
+    string? Err(string column) => Model.ErrorFor(column) is { } code ? L["Admin.GameData.Err." + code].Value : null;
+    string Typed(string column) => Model.Typed.TryGetValue(column, out var v) ? v ?? "" : "";
+}
+<form method="post" action="/admin/game-data/@table.Slug/rows" class="k-ad-form" data-game-row-form="@(editing ? "edit" : "add")">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="originalKey" value="@(Model.EditKey ?? "")" />
+    <div class="k-ad-grid">
+        <k-field label="@L["Admin.GameData.RowKey"].Value" hint="@L["Admin.GameData.RowKeyHelp"].Value" error="@Err("row_key")">
+            <input id="gd-key" name="rowKey" type="text" dir="ltr" maxlength="@GameImport.MaxKeyLength" value="@(editing ? Model.EditKey : Typed("row_key"))" readonly="@editing" required />
+        </k-field>
+        @foreach (var c in table.Columns)
+        {
+            <k-field label="@(ColName(c) + (c.Unit is null ? "" : " (" + c.Unit + ")"))" error="@Err(c.Key)">
+                @if (c.Type == GameColumnTypes.Bool)
+                {
+                    var v = Typed(c.Key).ToLowerInvariant();
+                    <select id="gd-c-@c.Key" name="cell:@c.Key">
+                        <option value="" selected="@(v == "")">-</option>
+                        <option value="true" selected="@(v == "true")">@L["Admin.GameData.Yes"]</option>
+                        <option value="false" selected="@(v == "false")">@L["Admin.GameData.No"]</option>
+                    </select>
+                }
+                else if (c.Type == GameColumnTypes.Text)
+                {
+                    <input id="gd-c-@c.Key" name="cell:@c.Key" type="text" dir="auto" value="@Typed(c.Key)" required="@c.Required" />
+                }
+                else
+                {
+                    <input id="gd-c-@c.Key" name="cell:@c.Key" type="text" inputmode="numeric" dir="ltr" value="@Typed(c.Key)" required="@c.Required" />
+                }
+            </k-field>
+        }
+    </div>
+    <div class="k-ad-actions">
+        <k-button type="submit">@L[editing ? "Admin.GameData.SaveRow" : "Admin.GameData.AddRow"]</k-button>
+        @if (editing)
+        {
+            <a href="/admin/game-data/@table.Slug">@L["Admin.GameData.CancelEdit"]</a>
+        }
+    </div>
+</form>

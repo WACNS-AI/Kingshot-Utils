@@ -1,0 +1,71 @@
+@using System.Globalization
+@using Kingshot_Utils.Admin
+@using Kingshot_Utils.Features.AdminData
+@model GameDataListVm
+@{
+    ViewData["Title"] = L["Admin.GameData.Title"].Value;
+    ViewData[AdminShellKeys.Section] = "gamedata";
+    var inv = CultureInfo.InvariantCulture;
+}
+
+<partial name="K/_PageHeader" model='new KPageHeaderVm(L["Admin.GameData.Title"].Value, L["Admin.GameData.Help"].Value)' />
+
+<div class="k-ad-panes">
+    <k-card class="k-ad-panel" role="region" aria-labelledby="gd-tables">
+        <header class="k-ad-head">
+            <h2 class="k-ad-title" id="gd-tables">@L["Admin.GameData.Tables"]</h2>
+        </header>
+        @if (Model.Tables.Count == 0)
+        {
+            <partial name="K/_Empty" model='new KEmptyVm(L["Admin.GameData.NoTables"].Value, null, null, null)' />
+        }
+        else
+        {
+            <k-table caption="@L["Admin.GameData.Tables"].Value" stack-below="0">
+                <thead>
+                    <tr>
+                        <th>@L["Admin.GameData.Col.Name"]</th>
+                        <th>@L["Admin.GameData.Col.Rows"]</th>
+                        <th>@L["Admin.GameData.Col.Source"]</th>
+                        <th>@L["Admin.GameData.Col.CheckedOn"]</th>
+                        <th>@L["Admin.GameData.Col.Status"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var t in Model.Tables)
+                    {
+                        var status = Model.StatusOf(t);
+                        <tr data-game-table="@t.Slug" data-status="@status">
+                            <th scope="row"><a href="/admin/game-data/@t.Slug" dir="auto">@t.Name(Model.Language)</a><small class="k-ad-mute" dir="ltr"> @t.Slug</small></th>
+                            <td class="k-num">@t.RowCount.ToString("N0", inv)</td>
+                            <td dir="auto">@(t.SourceText ?? "-")</td>
+                            <td dir="ltr">@(t.CheckedOn?.ToString("yyyy-MM-dd", inv) ?? "-")</td>
+                            <td>
+                                @switch (status)
+                                {
+                                    case GameTableStatus.Ok:
+                                        <span class="k-badge">@L["Admin.GameData.Status.Ok"]</span>
+                                        break;
+                                    case GameTableStatus.NeverChecked:
+                                        <span class="k-badge k-badge--warn">@L["Admin.GameData.Status.Never"]</span>
+                                        break;
+                                    default:
+                                        <span class="k-badge k-badge--warn">@L["Admin.GameData.Status.Older", Model.StaleAfterDays.ToString(inv)]</span>
+                                        break;
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </k-table>
+        }
+    </k-card>
+
+    <k-card class="k-ad-panel" role="region" aria-labelledby="gd-settings">
+        <header class="k-ad-head">
+            <h2 class="k-ad-title" id="gd-settings">@L["Admin.GameData.Settings"]</h2>
+        </header>
+        <p class="k-ad-lede">@L["Admin.GameData.Settings.Help"]</p>
+        <settings-group group="gamedata" return-url="/admin/game-data" />
+    </k-card>
+</div>

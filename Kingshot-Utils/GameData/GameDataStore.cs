@@ -18,6 +18,28 @@ public sealed record GameTableDraft(
     IReadOnlyList<GameRowDraft> Rows
 );
 
+/// <summary>A table in the admin list: its name, source and size, without its rows.</summary>
+public sealed record GameTableSummary(string Slug, IReadOnlyDictionary<string, string> Names, string? SourceText, string? SourceUrl, DateOnly? CheckedOn, int RowCount, DateTime UpdatedUtc)
+{
+    public string Name(string language) =>
+        Names.TryGetValue(language, out var name) && !string.IsNullOrWhiteSpace(name) ? name
+        : Names.TryGetValue("en", out var en) && !string.IsNullOrWhiteSpace(en) ? en
+        : Slug;
+}
+
+public enum GameHistoryKind
+{
+    Added,
+    Changed,
+    Removed,
+}
+
+/// <summary>One column of a changed row: its old and new text (an empty string is "no value").</summary>
+public sealed record GameHistoryChange(string Column, string Old, string New);
+
+/// <summary>One line of a table's change history.</summary>
+public sealed record GameHistoryEntry(string RowKey, GameHistoryKind Kind, DateTime ChangedUtc, string? ChangedBy, IReadOnlyList<GameHistoryChange> Changes);
+
 public sealed record GameRowDraft(string RowKey, IReadOnlyDictionary<string, object?> Data);
 
 /// <summary>The database side of the game-data tables: read a table, write a whole table with history. The admin grid (S2-7b) writes through the same methods.</summary>
@@ -121,6 +143,45 @@ public sealed class GameDataStore(IMySqlDb db, TimeProvider clock)
                 await conn.ExecuteAsync("DELETE FROM game_rows WHERE table_id = @id AND row_key = @key", new { id, key = gone.Row_Key }, tx);
             }
         }, ct);
+    }
+
+    private sealed record ListRow(string Slug, string Names, string? Source_Text, string? Source_Url, DateTime? Checked_On, DateTime Updated_Utc, int Row_Count);
+
+    private sealed record HistoryDbRow(long Id, string Row_Key, string? Old_Json, string? New_Json, DateTime Changed_Utc, string? Changed_By);
+
+    /// <summary>Every table with its row count, in the order the owner set (then by slug), without the rows.</summary>
+    public async Task<IReadOnlyList<GameTableSummary>> ListAsync(CancellationToken ct = default)
+    {
+        var rows = await db.QueryAsync<ListRow>(
+            "SELECT t.slug AS Slug, CAST(t.names AS CHAR) AS Names, t.source_text AS Source_Text, t.source_url AS Source_Url, t.checked_on AS Checked_On, "
+                + "t.updated_utc AS Updated_Utc, (SELECT COUNT(*) FROM game_rows r WHERE r.table_id = t.id) AS Row_Count "
+                + "FROM game_tables t ORDER BY t.sort_order, t.slug",
+            ct: ct);
+        return rows.Select(r => new GameTableSummary(
+            r.Slug, ParseMap(r.Names) ?? new Dictionary<string, string>(), r.Source_Text, r.Source_Url,
+            r.Checked_On is { } on ? DateOnly.FromDateTime(on) : null, r.Row_Count, DateTime.SpecifyKind(r.Updated_Utc, DateTimeKind.Utc))).ToList();
+    }
+
+    /// <summary>The latest <paramref name="take"/> changes to a table's rows, newest first.</summary>
+    public async Task<IReadOnlyList<GameHistoryEntry>> HistoryAsync(int tableId, int take, CancellationToken ct = default)
+    {
+        var rows = await db.QueryAsync<HistoryDbRow>(
+            "SELECT id AS Id, row_key AS Row_Key, CAST(old_json AS CHAR) AS Old_Json, CAST(new_json AS CHAR) AS New_Json, changed_utc AS Changed_Utc, changed_by AS Changed_By "
+                + "FROM game_row_history WHERE table_id = @tableId ORDER BY id DESC LIMIT @take",
+            new { tableId, take }, ct: ct);
+        return rows.Select(r => new GameHistoryEntry(
+            r.Row_Key, r.Old_Json is null ? GameHistoryKind.Added : r.New_Json is null ? GameHistoryKind.Removed : GameHistoryKind.Changed,
+            DateTime.SpecifyKind(r.Changed_Utc, DateTimeKind.Utc), r.Changed_By, Diff(r.Old_Json, r.New_Json))).ToList();
+    }
+
+    private static IReadOnlyList<GameHistoryChange> Diff(string? oldJson, string? newJson)
+    {
+        IReadOnlyDictionary<string, System.Text.Json.JsonElement> o = oldJson is null ? new Dictionary<string, System.Text.Json.JsonElement>() : ParseData(oldJson);
+        IReadOnlyDictionary<string, System.Text.Json.JsonElement> n = newJson is null ? new Dictionary<string, System.Text.Json.JsonElement>() : ParseData(newJson);
+        return o.Keys.Union(n.Keys).Order(StringComparer.Ordinal)
+            .Select(k => new GameHistoryChange(k, o.TryGetValue(k, out var a) ? GameCells.Format(a) : "", n.TryGetValue(k, out var b) ? GameCells.Format(b) : ""))
+            .Where(c => c.Old != c.New)
+            .ToList();
     }
 
     /// <summary>Deletes history lines older than <paramref name="keepDays"/> days; returns how many.</summary>

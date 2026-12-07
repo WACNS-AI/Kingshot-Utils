@@ -7,7 +7,7 @@ public sealed record AdminSection(string Id, string Href, string LabelKey, bool 
 public sealed record AdminCategory(string Id, string LabelKey, IReadOnlyList<AdminSection> Sections);
 
 /// <summary>
-/// The owner area's two-level map: six categories, each holding the pages that belong together.
+/// The owner area's two-level map: seven categories, each holding the pages that belong together.
 /// The first section of a category is where its category link goes.
 /// </summary>
 public static class AdminNavigation
@@ -44,6 +44,9 @@ public static class AdminNavigation
             new("data", "/admin/data", "Admin.Tab.Data", true),
             new("datareset", "/admin/data/reset", "Admin.Tab.DataReset"),
             new("history", "/admin/history", "Admin.Tab.History", true),
+        ]),
+        new("gamedata", "Admin.Cat.GameData", [
+            new("gamedata", "/admin/game-data", "Admin.Tab.GameData", true),
         ]),
         new("site", "Admin.Cat.SiteSecurity", [
             new("settings", "/admin/settings", "Admin.Tab.Settings", true),
