@@ -157,7 +157,7 @@ public class AdminJobsPanelTests
         Assert.False(overview.Jobs!.Unknown);
         Assert.Equal(Order, overview.Jobs.Rows.Select(r => r.Job));
         Assert.Equal(
-            [JobDisplay.NotRun, JobDisplay.Failed, JobDisplay.Idle, JobDisplay.Stalled, JobDisplay.NotRun],
+            [JobDisplay.NotRun, JobDisplay.Failed, JobDisplay.Idle, JobDisplay.Stalled, JobDisplay.NotRun, JobDisplay.NotRun],
             overview.Jobs.Rows.Select(r => r.State)
         );
         Assert.Equal(4, overview.Jobs.Rows[2].Backlog);
