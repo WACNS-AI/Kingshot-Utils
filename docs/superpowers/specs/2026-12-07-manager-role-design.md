@@ -27,7 +27,7 @@ signs in with), without the owner's powers. Detail calls below were made by Clau
      IPs, removal contacts, claim screenshots), decide who can do what (blocking can lock the owner out), or destroy or export
      data in bulk.
    - Owner-only actions inside staff controllers (action-level Owner policy): Data `delete`, `delete-all`, `images-clear`;
-     Crawler `clear`, `reseed`; History `settings` (retention can purge history); Gift redeem `proxies/clear`; Events
+     Crawler `clear`, `reseed`; History `settings` (retention can purge history); Usage `settings` (the website-source URL is fetched server-side); Gift redeem `proxies/clear`; Events
      `signups.csv` (export).
    - Mixed controllers use a class-level Staff policy plus an action-level Owner policy (both must pass).
 6. **Granting.** Admin → Users → a user's page gets "Make manager" / "Remove manager" (owner only, POST, audited). The owner

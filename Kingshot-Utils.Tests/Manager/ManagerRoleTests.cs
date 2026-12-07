@@ -167,6 +167,7 @@ public class ManagerRoleTests
     [InlineData("/admin/crawler/clear")]
     [InlineData("/admin/crawler/reseed")]
     [InlineData("/admin/history/settings")]
+    [InlineData("/admin/usage/settings")]
     [InlineData("/admin/gift-redeem/proxies/clear")]
     [InlineData("/admin/blocking/message")]
     [InlineData("/admin/claims/1/approve")]
