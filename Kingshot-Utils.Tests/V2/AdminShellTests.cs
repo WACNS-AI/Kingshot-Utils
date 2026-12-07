@@ -121,7 +121,7 @@ public class AdminShellTests
         var current = Regex.Matches(html, "<a [^>]*aria-current=\"page\"[^>]*>").Select(m => m.Value).ToList();
         Assert.Equal(2, current.Count);
         Assert.All(current, c => Assert.Contains("href=\"/admin/traffic\"", c));
-        Assert.Contains("data-admin-where>Site &amp; security</span>", html);
+        Assert.Contains("data-admin-where>Monitoring</span>", html);
     }
 
     [Fact]
@@ -215,7 +215,7 @@ public class AdminShellTests
         var html = await (await owner.GetAsync("/__test/k/admin-nav-none")).Content.ReadAsStringAsync();
 
         Assert.DoesNotContain("aria-current", html);
-        Assert.Equal(AdminNavigation.Categories.Count, Regex.Matches(html, "<details class=\"k-adm-cat\"[^>]* open").Count);
+        Assert.Equal(AdminNavigation.Categories.Count(c => c.Sections.Count > 0), Regex.Matches(html, "<details class=\"k-adm-cat\"[^>]* open").Count);
     }
 
     [Theory]
@@ -224,7 +224,9 @@ public class AdminShellTests
     [InlineData("/admin/data/reset", "datareset")]
     [InlineData("/admin/data", "data")]
     [InlineData("/admin/users/12/edit", "users")]
-    [InlineData("/admin/style", null)]
+    [InlineData("/admin/style", "style")]
+    [InlineData("/admin/alliances/240/ABC/accent", "allianceaccents")]
+    [InlineData("/admin/nothing", null)]
     [InlineData("/players", null)]
     public void Section_is_found_from_the_path(string path, string? expected) =>
         Assert.Equal(expected, AdminSectionLocator.IdFor(path));

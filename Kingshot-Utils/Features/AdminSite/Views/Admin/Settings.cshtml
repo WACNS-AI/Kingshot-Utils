@@ -188,6 +188,12 @@
                     <k-field label="@L["Admin.Settings.AdminListPageSize"].Value" hint="@L["Admin.Settings.AdminListPageSizeHelp"].Value">
                         <input id="AdminListPageSize" name="AdminListPageSize" type="number" inputmode="numeric" min="5" max="100" step="1" required value="@form.AdminListPageSize" />
                     </k-field>
+                    <k-field label="@L["Admin.Settings.MenuFind"].Value" hint="@L["Admin.Settings.MenuFindHelp"].Value">
+                        <select id="AdminMenuFind" name="AdminMenuFind">
+                            <option value="true" selected="@(form.AdminMenuFind != false)">@L["Admin.Controls.On"]</option>
+                            <option value="false" selected="@(form.AdminMenuFind == false)">@L["Admin.Controls.Off"]</option>
+                        </select>
+                    </k-field>
                     <k-field label="@L["Admin.Settings.SummaryCacheSeconds"].Value" hint="@L["Admin.Settings.SummaryCacheSecondsHelp"].Value">
                         <input id="SummaryCacheSeconds" name="SummaryCacheSeconds" type="number" inputmode="numeric" min="0" max="3600" step="1" required value="@form.SummaryCacheSeconds" />
                     </k-field>

@@ -146,6 +146,7 @@ public class SiteSecurityFormsTests
             "EnabledThemes",
             "EnabledThemesPosted",
             "KvkBattleStages",
+            "AdminMenuFind",
         ];
         Assert.Equal(Sorted([.. text, .. SettingsNumbers]), Sorted(form.Offered.ToArray()));
 

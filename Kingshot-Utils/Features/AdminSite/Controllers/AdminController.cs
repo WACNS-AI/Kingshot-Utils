@@ -409,6 +409,7 @@ public sealed class AdminController(
                 ShareCardMaxAgeHours = form.ShareCardMaxAgeHours ?? current.ShareCardMaxAgeHours,
                 ShareCardRenderSlots = form.ShareCardRenderSlots ?? current.ShareCardRenderSlots,
                 AdminListPageSize = form.AdminListPageSize ?? current.AdminListPageSize,
+                AdminMenuFind = form.AdminMenuFind ?? current.AdminMenuFind,
                 SummaryCacheSeconds = form.SummaryCacheSeconds ?? current.SummaryCacheSeconds,
                 SummaryTimeoutSeconds = form.SummaryTimeoutSeconds ?? current.SummaryTimeoutSeconds,
                 UsageCheckSeconds = form.UsageCheckSeconds ?? current.UsageCheckSeconds,
