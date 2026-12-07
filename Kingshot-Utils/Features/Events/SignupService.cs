@@ -84,7 +84,8 @@ public sealed class SignupService(
     Kingshot_Utils.Features.Privacy.IPlayerPrivacy privacy,
     ISiteSettingsService settings,
     TimeProvider time,
-    ILogger<SignupService>? logger = null
+    ILogger<SignupService>? logger = null,
+    Kingshot_Utils.Settings.ISettings? catalog = null
 )
 {
     public const int MaxNote = 200;
@@ -93,8 +94,8 @@ public sealed class SignupService(
     public const string Joined = "joined";
     public const string NoShow = "no_show";
 
-    /// <summary>The game's three troop types (option values; their names are resources <c>Signups.Troop.{value}</c>).</summary>
-    public static readonly IReadOnlyList<string> TroopTypes = ["infantry", "cavalry", "archer"];
+    /// <summary>The troop types in order (the <c>game.troop_types</c> setting; their names are resources <c>Signups.Troop.{value}</c>).</summary>
+    public IReadOnlyList<string> TroopTypes => catalog.ValueOf(EventSettings.TroopTypes);
 
     private DateTime Now => time.GetUtcNow().UtcDateTime;
 
@@ -216,7 +217,7 @@ public sealed class SignupService(
     }
 
     /// <summary>Checks the answers against the questions the type asks; null when one is out of range.</summary>
-    internal static Answers? Validate(EventType type, SignupInput input)
+    internal static Answers? Validate(EventType type, SignupInput input, IReadOnlyList<string>? troopTypes = null)
     {
         uint? mask = null;
         if (type.AskAvailability)
@@ -235,7 +236,7 @@ public sealed class SignupService(
         string? troop = null;
         if (type.AskTroopType && !string.IsNullOrWhiteSpace(input.TroopType))
         {
-            troop = TroopTypes.FirstOrDefault(t => t == input.TroopType.Trim());
+            troop = (troopTypes ?? EventSettings.TroopTypes.DefaultOf()).FirstOrDefault(t => t == input.TroopType.Trim());
             if (troop is null)
                 return null;
         }
@@ -283,7 +284,7 @@ public sealed class SignupService(
     {
         if (!type.Enabled || !ev.IsOpen(Now))
             return new SignupOutcome(SignupResult.Closed);
-        var answers = Validate(type, input);
+        var answers = Validate(type, input, TroopTypes);
 
         if (await FindByTokenAsync(ev.Id, editToken, ct) is { } mine)
         {
@@ -331,7 +332,7 @@ public sealed class SignupService(
     {
         if (!IdParsing.TryParseGovernorId(input.GovernorId, out var governorId))
             return new SignupOutcome(SignupResult.InvalidId);
-        if (Validate(type, input) is not { } answers)
+        if (Validate(type, input, TroopTypes) is not { } answers)
             return new SignupOutcome(SignupResult.InvalidAnswer, governorId);
         if (await ExistsAsync(ev.Id, governorId, ct))
             return new SignupOutcome(SignupResult.AlreadySignedUp, governorId);
@@ -347,7 +348,7 @@ public sealed class SignupService(
     /// <summary>The owner changes an entry's answers.</summary>
     public async Task<SignupResult> UpdateByOwnerAsync(Signup signup, EventType type, SignupInput input, CancellationToken ct = default)
     {
-        if (Validate(type, input) is not { } answers)
+        if (Validate(type, input, TroopTypes) is not { } answers)
             return SignupResult.InvalidAnswer;
         await SaveAnswersAsync(signup.Id, answers, ct);
         return SignupResult.Updated;

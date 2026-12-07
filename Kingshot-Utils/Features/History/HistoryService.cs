@@ -21,13 +21,15 @@ public sealed class HistoryService(
     ISiteSettingsService settings,
     TimeProvider time,
     Kingshot_Utils.Features.Events.SignupService? signups = null,
-    Microsoft.Extensions.Logging.ILogger<HistoryService>? logger = null
+    Microsoft.Extensions.Logging.ILogger<HistoryService>? logger = null,
+    ISettings? catalog = null
 )
 {
-    public const int TrendDays = 90;
-    public const int RosterDays = 30;
-    public const int RankingSize = 5;
-    public static readonly int[] Windows = [7, 30];
+    // How far back the trends and rosters look, how long the gainers list is and which windows it ranks: the history.* settings.
+    private int TrendDays => catalog.ValueOf(HistorySettings.TrendDays);
+    private int RosterDays => catalog.ValueOf(HistorySettings.RosterDays);
+    private int RankingSize => catalog.ValueOf(HistorySettings.RankingSize);
+    private IReadOnlyList<int> Windows => catalog.ValueOf(HistorySettings.WindowsDays);
 
     private DateOnly Today => DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime);
 

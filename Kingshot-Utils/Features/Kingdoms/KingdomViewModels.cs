@@ -1,4 +1,5 @@
 using Kingshot_Utils.Paging;
+using Kingshot_Utils.Settings;
 
 namespace Kingshot_Utils.Features.Kingdoms;
 
@@ -13,22 +14,31 @@ public sealed record KingdomListItemVm(
     int? PowerRank
 );
 
-/// <summary>Shares of the kingdom governor power held by its strongest 1, 10 and 20 governors (0..1 each).</summary>
-public sealed record PowerConcentration(double Top1, double Top10, double Top20)
+/// <summary>The share of one concentration cut-off: what the strongest <paramref name="Top"/> governors hold of the kingdom power (0..1).</summary>
+public sealed record ConcentrationShare(int Top, double Share);
+
+/// <summary>Shares of the kingdom governor power held by its strongest N governors, one per cut-off of <c>kingdom.concentration_cutoffs</c> (default 1, 10, 20).</summary>
+public sealed record PowerConcentration(IReadOnlyList<ConcentrationShare> Shares)
 {
+    public double Top1 => ShareOf(1);
+    public double Top10 => ShareOf(10);
+    public double Top20 => ShareOf(20);
+
+    private double ShareOf(int top) => Shares.FirstOrDefault(s => s.Top == top)?.Share ?? 0;
+
     /// <summary>
     /// Top-N power over <paramref name="totalPower"/> (the kingdom total power, API field <c>power</c>). Scores are sorted here, so
     /// the board order does not matter; a board shorter than N counts what it has. Null when the total is
     /// missing or not positive, or when there are no scores.
     /// </summary>
-    public static PowerConcentration? Compute(long? totalPower, IReadOnlyList<long>? scores)
+    public static PowerConcentration? Compute(long? totalPower, IReadOnlyList<long>? scores, IReadOnlyList<int>? cutoffs = null)
     {
         if (totalPower is not > 0 || scores is null || scores.Count == 0)
             return null;
 
         var sorted = scores.OrderByDescending(s => s).ToList();
         double Share(int n) => sorted.Take(n).Sum() / (double)totalPower.Value;
-        return new PowerConcentration(Share(1), Share(10), Share(20));
+        return new PowerConcentration((cutoffs ?? KingdomSettings.ConcentrationCutoffs.DefaultOf()).Select(n => new ConcentrationShare(n, Share(n))).ToList());
     }
 }
 
@@ -64,6 +74,9 @@ public sealed record KingdomDetailsVm
 
     /// <summary>Null when either the total or the personal_power board is missing.</summary>
     public PowerConcentration? Concentration { get; init; }
+
+    /// <summary>The board groups of the page (the <c>kingdom.board_groups</c> setting, plus "Other" for any board in none).</summary>
+    public IReadOnlyList<BoardGroups.Group> Groups { get; init; } = BoardGroups.All;
 
     /// <summary>Set while the ranks behind <see cref="Concentration"/> are still being fetched in the background: the page says so where the section belongs.</summary>
     public SecondaryFetching? ConcentrationFetching { get; init; }

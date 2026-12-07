@@ -96,13 +96,13 @@ else if (k.Concentration is { } c)
             }
         </p>
         <k-card>
-            @foreach (var (key, label, share) in new (string, string, double)[]
-                      {
-                          ("top1", "Kingdoms.Top1", c.Top1), ("top10", "Kingdoms.Top10", c.Top10), ("top20", "Kingdoms.Top20", c.Top20),
-                      })
+            @foreach (var cut in c.Shares)
             {
+                var key = "top" + cut.Top.ToString(CultureInfo.InvariantCulture);
+                var share = cut.Share;
+                var label = cut.Top == 1 ? L["Kingdoms.Top1"].Value : L["Kingdoms.TopN", cut.Top.ToString(CultureInfo.CurrentCulture)].Value;
                 <div class="k-meter-row" data-concentration="@key">
-                    <span class="k-meter-label" id="conc-@key">@L[label]</span>
+                    <span class="k-meter-label" id="conc-@key">@label</span>
                     <div class="k-meter" role="meter" aria-labelledby="conc-@key" aria-valuemin="0" aria-valuemax="100"
                          aria-valuenow="@Fill(share)" aria-valuetext="@Pct(share)%" style="--fill: @(Fill(share))%"><span class="k-meter-bar"></span></div>
                     <data class="k-meter-value k-num" data-reveal="count" value="@share.ToString("0.####", CultureInfo.InvariantCulture)">@Pct(share)%</data>
@@ -116,7 +116,7 @@ else if (k.Concentration is { } c)
     <h2 id="boards-title" class="k-kingdom-section">@L["Kingdoms.BoardsTitle"]</h2>
     <p class="k-kingdom-lede">@L["Kingdoms.BoardsHelp"]</p>
     <div class="k-kingdom-folds">
-        @foreach (var group in BoardGroups.All)
+        @foreach (var group in k.Groups)
         {
             Func<object?, IHtmlContent> links =
                 @<ul class="k-board-links">

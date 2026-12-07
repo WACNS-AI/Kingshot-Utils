@@ -392,6 +392,20 @@
     </form>
 
     <k-card>
+        <h2 class="k-ad-title">@L["Admin.Sweep.Title"]</h2>
+        <p class="k-adm-lede">@L["Admin.Sweep.Help"]</p>
+        @foreach (var sweepGroup in new[] { "home", "alliance", "kingdom", "ranking", "kvk", "events", "schedule", "game" })
+        {
+            <details class="k-fold" data-sweep-group="@sweepGroup">
+                @foldHead((L["Admin.Sweep.Group." + sweepGroup].Value, (string?)null))
+                <div class="k-fold-body">
+                    <settings-group group="@sweepGroup" return-url="/admin/settings" />
+                </div>
+            </details>
+        }
+    </k-card>
+
+    <k-card>
         <fieldset class="k-adm-set k-adm-access" disabled>
             <legend>@L["Admin.Access.Title"]</legend>
             <k-segmented name="access" label="@L["Admin.Access.Title"].Value">
