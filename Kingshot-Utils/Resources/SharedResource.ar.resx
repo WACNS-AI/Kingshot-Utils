@@ -3882,4 +3882,19 @@
   <data name="Settings.GiftCodes.CopyAllMaxHelp" xml:space="preserve"><value>«انسخ الكل» و«انسخ غير المطالَب بها» يتوقفان عند هذا العدد.</value></data>
   <data name="Settings.GiftCodes.CopyAllSeparator" xml:space="preserve"><value>الفاصل بين الرموز المنسوخة</value></data>
   <data name="Settings.GiftCodes.CopyAllSeparatorHelp" xml:space="preserve"><value>newline يضع كل رمز في سطر، وcomma أو space يضعها في سطر واحد.</value></data>
+  <data name="Settings.GiftCodes.ReceiptsEnabled" xml:space="preserve"><value>إظهار "تمت المطالبة لك"</value></data>
+  <data name="Settings.GiftCodes.ReceiptsEnabledHelp" xml:space="preserve"><value>لوحة في صفحة رموز الهدايا تعرض الرموز التي طالب بها الاسترداد التلقائي للاعب المسجّل دخوله.</value></data>
+  <data name="Settings.GiftCodes.ReceiptsShown" xml:space="preserve"><value>عدد الإيصالات المعروضة</value></data>
+  <data name="Settings.GiftCodes.ReceiptsShownHelp" xml:space="preserve"><value>أكبر عدد من الإيصالات تعرضه اللوحة، الأحدث أولاً.</value></data>
+  <data name="Settings.GiftCodes.ReceiptsDays" xml:space="preserve"><value>مدة الرجوع للإيصالات</value></data>
+  <data name="Settings.GiftCodes.ReceiptsDaysHelp" xml:space="preserve"><value>تُستبعد الإيصالات الأقدم من هذا العدد من الأيام.</value></data>
+  <data name="Settings.GiftCodes.ReceiptsIncludeAttention" xml:space="preserve"><value>إظهار النتائج التي تحتاج اللاعب أيضاً</value></data>
+  <data name="Settings.GiftCodes.ReceiptsIncludeAttentionHelp" xml:space="preserve"><value>يضيف الرموز التي لم يُكملها الاسترداد (تحتاج خطوة يدوية، معرّف غير صالح، مرفوض) باسم "تحتاجك" مع الرابط الرسمي.</value></data>
+  <data name="GiftCodes.Receipts.Title" xml:space="preserve"><value>تمت المطالبة لك</value></data>
+  <data name="GiftCodes.Receipts.Auto" xml:space="preserve"><value>تمت المطالبة تلقائياً</value></data>
+  <data name="GiftCodes.Receipts.Attention" xml:space="preserve"><value>تحتاجك</value></data>
+  <data name="GiftCodes.Receipts.New" xml:space="preserve"><value>جديد</value></data>
+  <data name="GiftCodes.Receipts.Empty" xml:space="preserve"><value>لم تتم المطالبة بأي رمز لك بعد. تتم المطالبة بالرموز الجديدة تلقائياً بعد توثيق لاعبك.</value></data>
+  <data name="GiftCodes.Receipts.MarkSeen" xml:space="preserve"><value>تعليم كمقروء</value></data>
+  <data name="GiftCodes.Receipts.List" xml:space="preserve"><value>الرموز التي تمت المطالبة بها لك</value></data>
 </root>

@@ -238,6 +238,48 @@ else if (run is { Total: > 1, Result: { } result })
     }
 }
 
+@if (Model.Receipts is { } receipts)
+{
+    PageModules.Use(Context, PageModules.GiftReceipts);
+    <k-card kind="glass" data-gift-receipts>
+        <section class="k-gifts__panel" id="gift-receipts" aria-labelledby="gift-receipts-title">
+            <h2 id="gift-receipts-title" class="k-gifts__heading">@L["GiftCodes.Receipts.Title"]</h2>
+            @if (receipts.Items.Count == 0)
+            {
+                <p class="k-gifts__note" data-receipts-empty>@L["GiftCodes.Receipts.Empty"]</p>
+            }
+            else
+            {
+                <ul class="k-receipts" aria-label="@L["GiftCodes.Receipts.List"]">
+                    @foreach (var r in receipts.Items)
+                    {
+                        <li class="k-receipts__item" data-receipt="@r.Code" data-receipt-kind="@(r.NeedsPlayer ? "attention" : "auto")">
+                            <span class="k-num" dir="ltr">@r.Code</span>
+                            <span class="k-badge @(r.NeedsPlayer ? "k-badge--warn" : "")" data-receipt-label>@L[r.NeedsPlayer ? "GiftCodes.Receipts.Attention" : "GiftCodes.Receipts.Auto"]</span>
+                            @if (r.IsNew)
+                            {
+                                <span class="k-badge k-badge--win" data-receipt-new>@L["GiftCodes.Receipts.New"]</span>
+                            }
+                            <time class="k-gifts__note k-num" datetime="@r.AtUtc.ToString(ExpiryFormat, inv)" data-local="both">@r.AtUtc.ToString("yyyy-MM-dd HH:mm", inv) UTC</time>
+                            @if (r.NeedsPlayer)
+                            {
+                                <a href="@Model.RedeemPageUrl" rel="noopener noreferrer" target="_blank" data-receipt-official>@L["GiftCodes.RedeemLink"]</a>
+                            }
+                        </li>
+                    }
+                </ul>
+                @if (receipts.NewCount > 0)
+                {
+                    <form method="post" action="/gift-codes/receipts/seen" data-receipts-seen>
+                        @Html.AntiForgeryToken()
+                        <k-button kind="glass" size="sm" type="submit">@L["GiftCodes.Receipts.MarkSeen"]</k-button>
+                    </form>
+                }
+            }
+        </section>
+    </k-card>
+}
+
 <k-card kind="hero">
     <div class="k-gifts__stats" data-reveal="count">
         <partial name="K/_Stat" model='new KStatVm(L["GiftCodes.Hero.Active"].Value!, Model.Summary.Total.ToString(inv), null, 0, null)' />

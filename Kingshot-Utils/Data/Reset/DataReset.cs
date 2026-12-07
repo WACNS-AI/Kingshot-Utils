@@ -62,6 +62,7 @@ public static class DataGroups
         "governor_claims",
         "governor_verifications",
         "user_locale",
+        "gift_receipt_seen",
         "eligibility_rules",
         "advisor_accounts",
         "watchlist",

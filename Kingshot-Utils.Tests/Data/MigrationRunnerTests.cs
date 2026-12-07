@@ -19,6 +19,7 @@ public class MigrationRunnerTests
             {
                 "eligibility_rules",
                 "user_locale",
+                "gift_receipt_seen",
                 "app_settings",
                 "governor_verifications",
                 "manager_switches",
@@ -154,6 +155,7 @@ public class MigrationRunnerTests
                 "0056_app_settings",
                 "0057_user_locale",
                 "0065_eligibility_rules",
+                "0085_gift_receipts",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );

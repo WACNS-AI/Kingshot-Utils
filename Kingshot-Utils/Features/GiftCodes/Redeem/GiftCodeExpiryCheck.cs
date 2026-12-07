@@ -230,9 +230,11 @@ public sealed class GiftCodeExpiryCheck(
     private Task RecordClaimAsync(long codeId, string governorId, RedeemAnswer answer, CancellationToken ct) =>
         db.ExecuteAsync(
             """
-            INSERT INTO gift_code_redemptions (code_id, governor_id, status, attempts, next_attempt_utc, last_message, updated_utc)
-            VALUES (@codeId, @governorId, @status, 1, @now, @message, @now) AS new
+            INSERT INTO gift_code_redemptions (code_id, governor_id, status, attempts, next_attempt_utc, last_message, updated_utc, via, redeemed_utc)
+            VALUES (@codeId, @governorId, @status, 1, @now, @message, @now, 'owner', IF(@status = 'success', @now, NULL)) AS new
             ON DUPLICATE KEY UPDATE
+                via = IF(gift_code_redemptions.status = 'success', gift_code_redemptions.via, 'owner'),
+                redeemed_utc = IF(gift_code_redemptions.status = 'success', gift_code_redemptions.redeemed_utc, new.redeemed_utc),
                 status = IF(gift_code_redemptions.status = 'success', 'success', new.status),
                 attempts = gift_code_redemptions.attempts + 1,
                 last_message = new.last_message,
