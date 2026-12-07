@@ -18,7 +18,7 @@
             }
         </div>
     }
-    <div class="k-hours" dir="ltr" data-signup-grid data-start="@grid.StartIso" data-group="@grid.GroupHours.ToString(inv)" data-zone="@grid.ZoneId">
+    <div class="k-hours" dir="ltr" data-signup-grid data-start="@grid.StartIso" data-group="@grid.GroupHours.ToString(inv)" data-zone="@grid.ZoneId" data-keep-zone="@(grid.KeepZone ? "1" : null)">
         @foreach (var block in grid.Blocks)
         {
             <div class="k-hours__block" role="group" aria-label="@block.Label">
@@ -27,7 +27,7 @@
                     @foreach (var cell in block.Cells)
                     {
                         <label class="k-hour">
-                            <input class="k-hour__input" type="checkbox" name="hours" value="@cell.UtcHour.ToString(inv)" checked="@Model.Selected.Contains(cell.UtcHour)" />
+                            <input class="k-hour__input" type="checkbox" name="hours" value="@cell.UtcHour.ToString(inv)" data-local-hour="@cell.LocalStart.Hour.ToString(inv)" checked="@Model.Selected.Contains(cell.UtcHour)" />
                             <span class="k-hour__cell k-num">@cell.Local<small class="k-hour-local" data-utc-instant="@cell.InstantIso" aria-hidden="true">@cell.Utc</small></span>
                         </label>
                     }

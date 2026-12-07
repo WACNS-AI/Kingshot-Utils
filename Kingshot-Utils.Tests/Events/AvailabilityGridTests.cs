@@ -116,6 +116,8 @@ public class AvailabilityGridTests
     [InlineData("""[{"id":"a","start":1,"end":3,"labels":{"en":"x"}},{"id":"a","start":4,"end":5,"labels":{"en":"y"}}]""")]
     [InlineData("""[{"id":"","start":1,"end":3,"labels":{"en":"x"}}]""")]
     [InlineData("""[{"start":1,"end":3,"labels":{"en":"x"}}]""")]
+    [InlineData("""[{"id":"a","start":"6","end":9,"labels":{"en":"x"}}]""")]
+    [InlineData("""[{"id":"a","start":6,"end":null,"labels":{"en":"x"}}]""")]
     public void A_malformed_preset_list_is_refused(string json)
     {
         using var doc = JsonDocument.Parse(json);

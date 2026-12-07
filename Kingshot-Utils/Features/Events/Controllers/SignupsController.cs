@@ -379,7 +379,7 @@ public sealed class SignupsController(
                 .PresetsOf(await catalog.GetAsync(EventSettings.AvailabilityPresets, ct))
                 .Select(p => new PresetChip(p.Id, p.Label(culture), p.Start, p.End, p.LocalHours()))
                 .ToList();
-            grid = new AvailabilityGridVm(zone.Id, UtcTime.Iso(ev.StartsUtc), group, AvailabilityGrid.Blocks(cells, group), chips);
+            grid = new AvailabilityGridVm(zone.Id, UtcTime.Iso(ev.StartsUtc), group, AvailabilityGrid.Blocks(cells, group), chips, me.IsSignedIn);
         }
 
         if (open && mine is null && actor is not null && await catalog.GetAsync(EventSettings.QuickJoinEnabled, ct))

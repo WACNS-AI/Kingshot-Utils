@@ -17,8 +17,9 @@ public sealed record PresetChip(string Id, string Label, int Start, int End, IRe
 
 /// <summary>The availability picker as the page draws it.</summary>
 /// <param name="ZoneId">The zone the server drew the grid in (the account's, else UTC).</param>
+/// <param name="KeepZone">A signed-in member's grid stays in their account zone (the script does not redraw it), so the one-tap summary and the picker agree.</param>
 /// <param name="StartIso">The event's start (UTC, ISO 8601); the script uses it to find the browser's local midnight.</param>
-public sealed record AvailabilityGridVm(string ZoneId, string StartIso, int GroupHours, IReadOnlyList<GridBlock> Blocks, IReadOnlyList<PresetChip> Chips);
+public sealed record AvailabilityGridVm(string ZoneId, string StartIso, int GroupHours, IReadOnlyList<GridBlock> Blocks, IReadOnlyList<PresetChip> Chips, bool KeepZone = false);
 
 /// <summary>
 /// Maps the 24 hours of the event's local day to the UTC hours the form stores. Pure and unit-tested: the grid starts at the

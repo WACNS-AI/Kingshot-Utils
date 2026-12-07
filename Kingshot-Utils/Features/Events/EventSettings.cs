@@ -138,9 +138,9 @@ public static class EventSettings
                 return false;
             if (!item.TryGetProperty("id", out var id) || id.ValueKind != JsonValueKind.String || string.IsNullOrWhiteSpace(id.GetString()) || id.GetString()!.Length > 24)
                 return false;
-            if (!item.TryGetProperty("start", out var s) || !s.TryGetInt32(out var start) || start is < 0 or > 23)
+            if (!item.TryGetProperty("start", out var s) || s.ValueKind != JsonValueKind.Number || !s.TryGetInt32(out var start) || start is < 0 or > 23)
                 return false;
-            if (!item.TryGetProperty("end", out var e) || !e.TryGetInt32(out var end) || end is < 0 or > 24 || end == start)
+            if (!item.TryGetProperty("end", out var e) || e.ValueKind != JsonValueKind.Number || !e.TryGetInt32(out var end) || end is < 0 or > 24 || end == start)
                 return false;
             if (!item.TryGetProperty("labels", out var labels) || labels.ValueKind != JsonValueKind.Object)
                 return false;

@@ -104,7 +104,8 @@
         Array.prototype.forEach.call(scope.querySelectorAll("[data-signup-grid]"), function (grid) {
             if (grid.getAttribute("data-signup-ready")) return;
             grid.setAttribute("data-signup-ready", "1");
-            redraw(grid);
+            // A signed-in member's grid is drawn in their account zone and stays there, like the one-tap summary.
+            if (!grid.getAttribute("data-keep-zone")) redraw(grid);
             var fieldset = grid.closest("[data-signup-hours]");
             var box = fieldset && fieldset.querySelector("[data-signup-presets]");
             if (!box) return;
