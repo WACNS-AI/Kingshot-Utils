@@ -28,6 +28,7 @@ public sealed class SettingsForm
     public int? JobStallMinutes { get; set; }
     public int? ListPageSize { get; set; }
     public int? AdminListPageSize { get; set; }
+    public bool? AdminMenuFind { get; set; }
     public int? SummaryCacheSeconds { get; set; }
     public int? SummaryTimeoutSeconds { get; set; }
     public int? TrafficMaxWindowDays { get; set; }
@@ -90,6 +91,7 @@ public sealed class SettingsForm
             JobStallMinutes = s.JobStallMinutes,
             ListPageSize = s.ListPageSize,
             AdminListPageSize = s.AdminListPageSize,
+            AdminMenuFind = s.AdminMenuFind,
             SummaryCacheSeconds = s.SummaryCacheSeconds,
             SummaryTimeoutSeconds = s.SummaryTimeoutSeconds,
             TrafficMaxWindowDays = s.TrafficMaxWindowDays,

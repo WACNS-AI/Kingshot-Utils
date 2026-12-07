@@ -1,0 +1,67 @@
+@using System.Globalization
+@using Kingshot_Utils.Admin
+@using Kingshot_Utils.Components
+@using Kingshot_Utils.Features.AdminData
+@using Kingshot_Utils.Paging
+@model AdminAllianceAccentListModel
+@{
+    ViewData["Title"] = L["Admin.AllianceAccents.Title"].Value;
+    ViewData[AdminShellKeys.Section] = "allianceaccents";
+}
+
+<partial name="K/_PageHeader" model='new KPageHeaderVm(L["Admin.AllianceAccents.Title"].Value, L["Admin.AllianceAccents.Help"].Value)' />
+
+<div class="k-ad-panes">
+    @if (Model.Unknown)
+    {
+        <div data-admin-error="UnknownAlliance">
+            <partial name="K/_Notice" model='new KNoticeVm("error", L["Admin.AllianceAccents.Unknown"].Value, null)' />
+        </div>
+    }
+    @if (Model.Invalid)
+    {
+        <div data-admin-error="InvalidAlliance">
+            <partial name="K/_Notice" model='new KNoticeVm("error", L["Admin.AllianceAccents.Invalid"].Value, null)' />
+        </div>
+    }
+
+    <k-card class="k-ad-panel" role="region" aria-labelledby="accents-open">
+        <h2 class="k-ad-title" id="accents-open">@L["Admin.AllianceAccents.OpenTitle"]</h2>
+        <form method="post" action="~/admin/alliances/open" class="k-ad-form" data-alliance-accent-open novalidate>
+            @Html.AntiForgeryToken()
+            <div class="k-ad-grid">
+                <k-field label="@L["Admin.AllianceAccent.Kingdom"].Value">
+                    <input id="open-kingdom" name="kingdom" type="number" inputmode="numeric" dir="ltr" min="1" required value="@Model.Kingdom" />
+                </k-field>
+                <k-field label="@L["Admin.AllianceAccent.Tag"].Value">
+                    <input id="open-tag" name="tag" type="text" dir="auto" maxlength="20" autocomplete="off" required value="@Model.Tag" />
+                </k-field>
+            </div>
+            <div class="k-ad-actions">
+                <k-button type="submit">@L["Admin.AllianceAccents.Open"]</k-button>
+            </div>
+        </form>
+    </k-card>
+
+    <k-card class="k-ad-panel" role="region" aria-labelledby="accents-list">
+        <h2 class="k-ad-title" id="accents-list">@L["Admin.AllianceAccents.ListTitle"]</h2>
+        @if (Model.Rows.IsEmpty)
+        {
+            <div data-accents-empty>
+                <partial name="K/_Empty" model='new KEmptyVm(L["Admin.AllianceAccents.Empty"].Value, null, null, null)' />
+            </div>
+        }
+        else
+        {
+            <div data-accents-list>
+                @foreach (var row in Model.Rows.Items)
+                {
+                    var href = Url.Content("~/admin/alliances/" + row.Kingdom.ToString(CultureInfo.InvariantCulture) + "/" + Uri.EscapeDataString(row.Tag) + "/accent");
+                    var meta = L["Admin.AllianceAccents.RowMeta", row.Kingdom.ToString(CultureInfo.InvariantCulture), row.UpdatedUtc.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)].Value;
+                    <partial name="K/_Row" model='new KRowVm(href, null, row.Tag, meta, row.Hue.ToString(CultureInfo.InvariantCulture) + "°", null)' />
+                }
+            </div>
+            <partial name="K/_Pager" model="PagerVm.For(Model.Rows)" />
+        }
+    </k-card>
+</div>
