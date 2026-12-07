@@ -153,7 +153,7 @@ public sealed class MySignupsTests
 
         var html = await (await member.GetAsync("/sign-ups/mine")).Content.ReadAsStringAsync();
         Assert.Contains("data-mine-withdraw", html);
-        await member.PostFormAsync("/sign-ups/" + ev.Code + "/withdraw", "/sign-ups/mine", new() { ["account"] = "true" });
+        await member.PostFormAsync("/sign-ups/mine", "/sign-ups/" + ev.Code + "/withdraw", new() { ["account"] = "true" });
 
         var left = await env.Signups.ListAsync(ev.Id);
         Assert.Equal([Other], left.Select(r => r.GovernorId).ToArray());
