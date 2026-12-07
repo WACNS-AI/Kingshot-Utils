@@ -246,12 +246,14 @@ public class HomePageTests
         using var f = FactoryWith(new FakeMightPulseClient());
 
         var (_, anonymous) = await GetAsync(f, "/");
-        Assert.Contains("This site isn&#x27;t set up yet. Check back soon.", anonymous);
+        Assert.DoesNotContain("Check back soon", anonymous);
+        Assert.Contains("data-welcome", anonymous);
         Assert.DoesNotContain("href=\"/admin\"", anonymous);
 
         var owner = await Kingshot_Utils.Tests.Admin.AdminSession.SignedInAsync(f);
         var html = await (await owner.GetAsync("/")).Content.ReadAsStringAsync();
         Assert.Contains("href=\"/admin\"", html);
+        Assert.Contains("data-welcome", html);
         Assert.DoesNotContain("Check back soon", html);
     }
 }
