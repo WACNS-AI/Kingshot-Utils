@@ -27,18 +27,9 @@ public enum AdvisorActivity
 
 internal static class AdvisorStrategy
 {
-    private static readonly AdvisorActivity[] KvkActivities =
-    [
-        AdvisorActivity.Building,
-        AdvisorActivity.Research,
-        AdvisorActivity.HeroesAndPets,
-        AdvisorActivity.Training,
-        AdvisorActivity.Gear,
-    ];
-
     internal sealed record Recommendation(string Action, bool Prioritize);
 
-    internal static Recommendation? Recommend(AdvisorAccount account, DateTimeOffset now, AdvisorKingdomEvent? next)
+    internal static Recommendation? Recommend(AdvisorAccount account, DateTimeOffset now, AdvisorKingdomEvent? next, AdvisorGameData data)
     {
         if (account.Priority == AdvisorPriority.Progression)
             return null;
@@ -49,7 +40,7 @@ internal static class AdvisorStrategy
         var kvk = account.IsKvkPrep;
         var confirmed = account.EventConfirmed;
         var eventName = account.EventName;
-        if (start is null || end <= now || (kvk && (now - start.Value).TotalDays >= KvkActivities.Length))
+        if (start is null || end <= now || (kvk && (now - start.Value).TotalDays >= data.KvkDays.Count))
         {
             if (next is null || account.Priority == AdvisorPriority.KvkReadiness)
                 return prioritize ? new(AdvisorText.Get("Advisor.Advice.SetWindow"), false) : null;
@@ -70,7 +61,7 @@ internal static class AdvisorStrategy
         if (start > now)
             return new(AdvisorText.Format("Advisor.Advice.Prepare", name, AdvisorText.When(start.Value)), prioritize);
 
-        var activity = kvk ? KvkActivities[(int)(now - start.Value).TotalDays] : account.ScoringActivity;
+        var activity = kvk ? data.KvkDays[(int)(now - start.Value).TotalDays].Activity : account.ScoringActivity;
         return new(ActiveAction(account, name, activity, now), prioritize);
     }
 

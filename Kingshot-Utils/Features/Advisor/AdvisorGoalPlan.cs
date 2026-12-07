@@ -33,15 +33,18 @@ public sealed record AdvisorGoalPlan(
 {
     private readonly record struct Upgrade(AdvisorBuilding Building, int Level)
     {
-        public string Label => AdvisorText.Level(AdvisorUpgradeCatalog.Label(Building), Level);
+        public string Label => AdvisorText.Level(AdvisorGameData.Label(Building), Level);
     }
 
-    public static AdvisorGoalPlan? Build(AdvisorAccount account, DateTimeOffset now)
+    internal static AdvisorGoalPlan? Build(AdvisorAccount account, DateTimeOffset now, AdvisorGameData data)
     {
         if (account.UpgradeGoal is not { Target: not AdvisorGoalTarget.None } goal)
             return null;
 
-        if (account.TownCenter is not (>= 24 and <= 30))
+        if (data.TownCenterFloor() is not { } floor || data.TownCenterCeiling() is not { } ceiling)
+            return new(AdvisorText.Get("Advisor.Goal.NoCostData"), [], []);
+
+        if (account.TownCenter is not { } townCenter || townCenter < floor || townCenter > ceiling)
             return new(AdvisorText.Get("Advisor.Goal.EnterTownCenter"), [], []);
 
         var targetLevel = goal.Target is AdvisorGoalTarget.T9 or AdvisorGoalTarget.TownCenter26 ? 26 : 30;
@@ -60,11 +63,16 @@ public sealed record AdvisorGoalPlan(
         var activeEnd = AdvisorPlan.AsUtc(account.UpgradeEndsUtc);
         var jobs = new Dictionary<Upgrade, List<Upgrade>>();
         var missing = new HashSet<AdvisorBuilding>();
+        var noData = false;
         Add(new Upgrade(finalBuilding, targetLevel));
         if (missing.Count > 0)
-            return new(AdvisorText.Format("Advisor.Goal.EnterLevels", AdvisorText.List(missing.Select(AdvisorUpgradeCatalog.Label))), [], []);
+            return new(AdvisorText.Format("Advisor.Goal.EnterLevels", AdvisorText.List(missing.Select(AdvisorGameData.Label))), [], []);
         if (jobs.Count == 0)
             return new(AdvisorText.Get("Advisor.Goal.AlreadyMet"), [], [], now);
+
+        // Every upgrade on the route needs a cost row; a gap in the tables means the plan cannot be timed, and it says so.
+        if (noData || jobs.Keys.Any(job => data.Cost(job.Building, job.Level) is null))
+            return new(AdvisorText.Get("Advisor.Goal.NoCostData"), [], []);
 
         if (active is not null && (activeEnd is null || activeEnd <= now))
             return new(AdvisorText.Get("Advisor.Goal.UpdateActive"),
@@ -93,9 +101,9 @@ public sealed record AdvisorGoalPlan(
             var next = jobs.Where(job => !ends.ContainsKey(job.Key) && job.Value.All(ends.ContainsKey))
                 .Select(job => (Job: job.Key, Starts: job.Value.Aggregate(lanes[lane], (start, dep) => ends[dep] > start ? ends[dep] : start)))
                 .OrderBy(job => job.Starts)
-                .ThenByDescending(job => AdvisorUpgradeCatalog.Get(job.Job.Building, job.Job.Level).BaseSeconds)
+                .ThenByDescending(job => data.Cost(job.Job.Building, job.Job.Level)!.BaseSeconds)
                 .First();
-            var rule = AdvisorUpgradeCatalog.Get(next.Job.Building, next.Job.Level);
+            var rule = data.Cost(next.Job.Building, next.Job.Level)!;
             var multiplier = 1 + Math.Max(0m, account.ConstructionSpeed ?? 0m) / 100;
             var duration = TimeSpan.FromSeconds((double)decimal.Ceiling(rule.BaseSeconds / multiplier));
             if (DateTimeOffset.MaxValue - next.Starts < duration)
@@ -154,7 +162,10 @@ public sealed record AdvisorGoalPlan(
                 if (job.Building == AdvisorBuilding.TownCenter)
                 {
                     Require(AdvisorBuilding.Embassy, job.Level - 1);
-                    Require(AdvisorUpgradeCatalog.TownCenterPrerequisite(job.Level), job.Level - 1);
+                    if (data.TownCenterPrerequisite(job.Level) is { } prerequisite)
+                        Require(prerequisite, job.Level - 1);
+                    else
+                        noData = true;
                 }
                 else if (job.Level > account.TownCenter)
                     Require(AdvisorBuilding.TownCenter, job.Level);
@@ -173,7 +184,7 @@ public sealed record AdvisorGoalPlan(
 
         AdvisorShortfall[] Gaps(Upgrade job)
         {
-            var cost = AdvisorUpgradeCatalog.Get(job.Building, job.Level);
+            var cost = data.Cost(job.Building, job.Level)!;
             return
             [
                 new(AdvisorText.Get("Advisor.Resource.Bread"), Gap(cost.Bread, account.Bread, account.BreadInChests)),

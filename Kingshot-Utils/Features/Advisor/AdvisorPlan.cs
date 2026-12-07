@@ -1,4 +1,3 @@
-using System.Globalization;
 using Kingshot_Utils.MightPulse.Dtos;
 
 namespace Kingshot_Utils.Features.Advisor;
@@ -31,17 +30,17 @@ public sealed record AdvisorPlan(string NextAction, AdvisorStep[] Steps, Advisor
     public AdvisorPromotionPlan? Promotion { get; init; }
     public AdvisorGoalPlan? UpgradeGoal { get; init; }
 
-    public static AdvisorPlan Build(AdvisorAccount account, DateTimeOffset now, AdvisorKingdomEvent? nextKingdomEvent = null)
+    internal static AdvisorPlan Build(AdvisorAccount account, DateTimeOffset now, AdvisorGameData data, AdvisorKingdomEvent? nextKingdomEvent = null)
     {
         var promotion = AdvisorPromotionPlan.Calculate(account, now);
-        var goal = AdvisorGoalPlan.Build(account, now);
-        var plan = BuildProgression(account, now) with { Promotion = promotion, UpgradeGoal = goal };
+        var goal = AdvisorGoalPlan.Build(account, now, data);
+        var plan = BuildProgression(account, now, data) with { Promotion = promotion, UpgradeGoal = goal };
         if (goal is not null)
             plan = plan with { NextAction = goal.Advice };
         if (account.Priority == AdvisorPriority.EventRewards && promotion is { CanReachTarget: true, StartAt: { } start } && start <= now)
             return plan with { NextAction = promotion.Advice, FollowUp = plan.NextAction };
 
-        var recommendation = AdvisorStrategy.Recommend(account, now, nextKingdomEvent);
+        var recommendation = AdvisorStrategy.Recommend(account, now, nextKingdomEvent, data);
         if (recommendation is null)
             return plan;
 
@@ -50,16 +49,16 @@ public sealed record AdvisorPlan(string NextAction, AdvisorStep[] Steps, Advisor
             : plan with { FollowUp = recommendation.Action };
     }
 
-    // One line of guidance per KvK prep day, in order (Advisor.KvkStage.1 to 5 in the string table).
-    private const int KvkStages = 5;
+    // The checklist is the route to Town Center 26: the Town Center level it ends at.
+    private const int ChecklistTarget = 26;
 
-    private static AdvisorPlan BuildProgression(AdvisorAccount account, DateTimeOffset now)
+    private static AdvisorPlan BuildProgression(AdvisorAccount account, DateTimeOffset now, AdvisorGameData data)
     {
         if (account.TownCenter is null)
-            return new(AdvisorText.Get("Advisor.Plan.EnterTownCenter"), [], [], EventAdvice(account, now));
+            return new(AdvisorText.Get("Advisor.Plan.EnterTownCenter"), [], [], EventAdvice(account, now, data));
 
-        if (account.TownCenter is < 24 or > 26)
-            return new(AdvisorText.Get("Advisor.Plan.OutsideChecklist"), [], [], EventAdvice(account, now));
+        if (data.TownCenterFloor() is not { } floor || account.TownCenter < floor || account.TownCenter > ChecklistTarget)
+            return new(AdvisorText.Get("Advisor.Plan.OutsideChecklist"), [], [], EventAdvice(account, now, data));
 
         AdvisorStep[] steps =
         [
@@ -69,17 +68,21 @@ public sealed record AdvisorPlan(string NextAction, AdvisorStep[] Steps, Advisor
             new(Step(AdvisorBuilding.Range, 25), account.Range >= 25),
             new(Step(AdvisorBuilding.TownCenter, 26), account.TownCenter >= 26),
         ];
-        AdvisorShortfall[] shortfalls =
-        [
-            new(AdvisorText.Get("Advisor.Resource.Bread"), Gap(100_000_000, account.Bread, account.BreadInChests)),
-            new(AdvisorText.Get("Advisor.Resource.Wood"), Gap(100_000_000, account.Wood, account.WoodInChests)),
-            new(AdvisorText.Get("Advisor.Resource.Stone"), Gap(21_000_000, account.Stone, account.StoneInChests)),
-            new(AdvisorText.Get("Advisor.Resource.Iron"), Gap(5_200_000, account.Iron, account.IronInChests)),
-        ];
+        // The Town Center 26 cost comes from the building-costs table; without that row the gap is not shown and the page says so.
+        var tc26 = data.Cost(AdvisorBuilding.TownCenter, ChecklistTarget);
+        AdvisorShortfall[] shortfalls = tc26 is null
+            ? []
+            :
+            [
+                new(AdvisorText.Get("Advisor.Resource.Bread"), Gap(tc26.Bread, account.Bread, account.BreadInChests)),
+                new(AdvisorText.Get("Advisor.Resource.Wood"), Gap(tc26.Wood, account.Wood, account.WoodInChests)),
+                new(AdvisorText.Get("Advisor.Resource.Stone"), Gap(tc26.Stone, account.Stone, account.StoneInChests)),
+                new(AdvisorText.Get("Advisor.Resource.Iron"), Gap(tc26.Iron, account.Iron, account.IronInChests)),
+            ];
 
         string next;
         if (account.TownCenter == 26)
-            return new(AdvisorText.Get("Advisor.Plan.Tc26Done"), steps, [], EventAdvice(account, now));
+            return new(AdvisorText.Get("Advisor.Plan.Tc26Done"), steps, [], EventAdvice(account, now, data));
 
         if (account.UpgradeTarget > account.TownCenter && AsUtc(account.UpgradeEndsUtc) <= now)
             next = AdvisorText.Get("Advisor.Plan.CheckTcFinished");
@@ -95,15 +98,17 @@ public sealed record AdvisorPlan(string NextAction, AdvisorStep[] Steps, Advisor
             next = AdvisorText.Get("Advisor.Plan.EnterEmbassyRange");
         else if (account.Embassy < 25 || account.Range < 25)
             next = AdvisorText.Get("Advisor.Plan.Bring25");
+        else if (tc26 is null)
+            next = AdvisorText.Get("Advisor.Plan.NoCostData");
         else if (shortfalls.Any(s => s.Amount is null or > 0))
             next = AdvisorText.Get("Advisor.Plan.GatherShortfall");
         else
             next = AdvisorText.Get("Advisor.Plan.ReadyTc26");
 
-        return new(next, steps, shortfalls, EventAdvice(account, now));
+        return new(next, steps, shortfalls, EventAdvice(account, now, data));
     }
 
-    private static string Step(AdvisorBuilding building, int level) => AdvisorText.Level(AdvisorUpgradeCatalog.Label(building), level);
+    private static string Step(AdvisorBuilding building, int level) => AdvisorText.Level(AdvisorGameData.Label(building), level);
 
     public static DateTimeOffset? AsUtc(DateTime? value) =>
         value is { } date ? new DateTimeOffset(DateTime.SpecifyKind(date, DateTimeKind.Utc)) : null;
@@ -111,7 +116,7 @@ public sealed record AdvisorPlan(string NextAction, AdvisorStep[] Steps, Advisor
     private static long? Gap(long cost, long? stock, long? chests) =>
         stock is { } amount ? Math.Max(0, cost - amount - (chests ?? 0)) : null;
 
-    private static string? EventAdvice(AdvisorAccount account, DateTimeOffset now)
+    private static string? EventAdvice(AdvisorAccount account, DateTimeOffset now, AdvisorGameData data)
     {
         if (AsUtc(account.EventStartUtc) is not { } start)
             return null;
@@ -128,6 +133,6 @@ public sealed record AdvisorPlan(string NextAction, AdvisorStep[] Steps, Advisor
                 : AdvisorText.Get("Advisor.Event.ActiveStage");
 
         var day = (now - start).TotalDays;
-        return day < KvkStages ? AdvisorText.Get("Advisor.KvkStage." + ((int)day + 1).ToString(CultureInfo.InvariantCulture)) : null;
+        return day < data.KvkDays.Count ? AdvisorText.Get(data.KvkDays[(int)day].AdviceKey) : null;
     }
 }

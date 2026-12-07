@@ -66,6 +66,10 @@ public static class DataGroups
         // Site setup
         "site_settings",
         "app_settings",
+        // Game data the owner curates (S2-7): a reset of fetched game data never touches it
+        "game_tables",
+        "game_rows",
+        "game_row_history",
         "admin_credentials",
         "api_keys",
         "api_key_accounts",

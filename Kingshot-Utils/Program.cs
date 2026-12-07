@@ -19,6 +19,7 @@ using Kingshot_Utils.Features.Scout;
 using Kingshot_Utils.Features.AllianceAccents;
 using Kingshot_Utils.Features.ShareCards;
 using Kingshot_Utils.Features.Search;
+using Kingshot_Utils.GameData;
 using Kingshot_Utils.Features.Theming;
 using Kingshot_Utils.Localization;
 using Kingshot_Utils.MightPulse;
@@ -61,6 +62,7 @@ services.AddSiteForwardedHeaders(builder.Configuration);
 // Features that start no background job.
 services.AddAccounts();
 services.AddPlans();
+services.AddGameData();
 services.AddAdvisor();
 services.AddTheming();
 services.AddAllianceAccents();
