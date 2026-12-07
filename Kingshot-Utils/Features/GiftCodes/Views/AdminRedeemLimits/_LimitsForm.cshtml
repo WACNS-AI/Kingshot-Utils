@@ -1,0 +1,125 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.GiftCodes.Controllers
+@using Kingshot_Utils.Settings
+@using Kingshot_Utils.Features.GiftCodes
+@using Kingshot_Utils.Features.GiftCodes.Redeem
+@using static Kingshot_Utils.Features.GiftCodes.RedeemViewHelpers
+@model RedeemLimitsPageModel
+@{
+    var f = Model.Form;
+    var inv = CultureInfo.InvariantCulture;
+    bool Bad(string code) => Model.Notices.Errors.Contains(code);
+    // A field only says it needs attention; the notice above says what is wrong.
+    string? Err(params string[] codes) => codes.FirstOrDefault(Bad) is { } code ? L["Admin.Field.CheckValue"].Value : null;
+}
+<section class="k-card k-gx-sec" aria-labelledby="settings">
+    <header class="k-gx-head">
+        <h2 class="k-gx-title" id="settings">@L["Admin.GiftCodes.Settings"]</h2>
+    </header>
+    <form method="post" action="/admin/gift-redeem/limits" class="k-gx-form" data-redeem-settings>
+        @Html.AntiForgeryToken()
+            <div class="k-gx-wide">
+                <k-check type="switch" id="gr-enabled" name="enabled" value="true" checked="@f.Enabled" label="@L["Admin.GiftRedeem.Set.Enabled"].Value" />
+            </div>
+            <k-field label="@L["Admin.GiftRedeem.Set.PerMinute"].Value" error="@Err("PerMinute")">
+                <input id="gr-rate" name="perMinute" type="number" min="1" max="60" required value="@f.PerMinute" />
+            </k-field>
+            <k-field label="@L["Admin.GiftRedeem.Set.Retries"].Value" error="@Err("Retries")">
+                <input id="gr-retries" name="maxRetries" type="number" min="0" max="10" required value="@f.MaxRetries" />
+            </k-field>
+            <k-field label="@L["Admin.GiftRedeem.Set.Delay"].Value" error="@Err("Delay")">
+                <input id="gr-delay" name="retryDelayMinutes" type="number" min="1" max="1440" required value="@f.RetryDelayMinutes" />
+            </k-field>
+            <k-field label="@L["Admin.GiftRedeem.Set.ParallelCalls"].Value" hint="@L["Admin.GiftRedeem.Set.ParallelCallsHelp"].Value" error="@Err("ParallelCalls")">
+                <input id="gr-parallel" name="parallelCalls" type="number" min="@RedeemLimits.ParallelMin" max="@RedeemLimits.ParallelMax" required value="@f.ParallelCalls" />
+            </k-field>
+            <k-field label="@L["Admin.GiftRedeem.Set.MaxRest"].Value" hint="@L["Admin.GiftRedeem.Set.MaxRestHelp"].Value" error="@Err("MaxRest")">
+                <input id="gr-maxrest" name="proxyMaxRestMinutes" type="number" min="@RedeemLimits.MaxRestMin" max="@RedeemLimits.MaxRestMax" required value="@f.ProxyMaxRestMinutes" />
+            </k-field>
+            <k-field label="@L["Admin.GiftRedeem.Set.Invalid"].Value" error="@Err("Invalid")">
+                <input id="gr-invalid" name="pauseAfterInvalid" type="number" min="1" max="20" required value="@f.PauseAfterInvalid" />
+            </k-field>
+            <k-field label="@L["Admin.GiftRedeem.Set.SyncHours"].Value" error="@Err("SyncHours")">
+                <input id="gr-sync" name="syncHours" type="number" min="1" max="720" required value="@f.SyncHours" />
+            </k-field>
+
+            <div class="k-gx-wide">
+                <k-check type="switch" id="gr-sync-paused" name="rosterSyncPaused" value="true" checked="@(f.RosterSyncPaused == true)" label="@L["Admin.GiftRedeem.Set.RosterSyncPaused"].Value" hint="@L["Admin.GiftRedeem.Set.RosterSyncPausedHelp"].Value" data-roster-sync-paused />
+                <input name="rosterSyncPaused" type="hidden" value="false" />
+            </div>
+
+            <div class="k-gx-wide">
+                <k-field label="@L["Admin.GiftRedeem.Set.Leavers"].Value" hint="@L["Admin.GiftRedeem.Set.LeaversHelp"].Value" error="@Err("Leavers")">
+                    <select id="gr-leavers" name="syncLeavers" data-redeem-leavers>
+                        @foreach (var a in Enum.GetValues<GiftRedeemLeaverAction>())
+                        {
+                            <option value="@a" selected="@(f.SyncLeavers == a.ToString())">@L[$"Admin.GiftRedeem.Leavers.{a}"]</option>
+                        }
+                    </select>
+                </k-field>
+            </div>
+
+            <div class="k-gx-wide">
+                <k-segmented name="whoMayRegister" label="@L["Admin.GiftRedeem.Set.Audience"].Value">
+                    @foreach (var a in Enum.GetValues<GiftRedeemAudience>())
+                    {
+                        <k-option value="@a.ToString()" checked="@(f.WhoMayRegister == a.ToString())">@L[$"Admin.GiftRedeem.Audience.{a}"]</k-option>
+                    }
+                </k-segmented>
+            </div>
+            <div class="k-gx-wide">
+                <k-field label="@L["Admin.GiftRedeem.Set.Tags"].Value" hint="@L["Admin.GiftRedeem.Set.TagsHelp"].Value" error="@Err("Tags")">
+                    <input id="gr-tags" name="allianceTags" type="text" dir="ltr" value="@f.AllianceTags" />
+                </k-field>
+            </div>
+@{
+                Func<object?, IHtmlContent> recaptchaBody = @<text>
+<div class="k-gx-form">
+<div class="k-gx-wide">
+                        <k-check type="switch" id="gr-rc" name="recaptchaEnabled" value="true" checked="@f.RecaptchaEnabled" label="@L["Admin.GiftRedeem.Set.RecaptchaEnabled"].Value" />
+                    </div>
+                    <div class="k-gx-wide">
+                        <k-field label="@L["Admin.GiftRedeem.Set.RecaptchaKind"].Value" hint="@L["Admin.GiftRedeem.Set.RecaptchaKindHelp"].Value" error="@Err("RecaptchaKind")">
+                            <select id="gr-rc-kind" name="recaptchaKind">
+                                <option value="Checkbox" selected="@(f.RecaptchaKind != "Score")">@L["Admin.GiftRedeem.RecaptchaKind.Checkbox"]</option>
+                                <option value="Score" selected="@(f.RecaptchaKind == "Score")">@L["Admin.GiftRedeem.RecaptchaKind.Score"]</option>
+                            </select>
+                        </k-field>
+                    </div>
+                    <k-field label="@L["Admin.GiftRedeem.Set.SiteKey"].Value" error="@Err("Recaptcha", "RecaptchaKeys")">
+                        <input id="gr-rc-site" name="recaptchaSiteKey" type="text" dir="ltr" autocomplete="off" value="@f.RecaptchaSiteKey" />
+                    </k-field>
+                    <k-field label="@L["Admin.GiftRedeem.Set.Secret"].Value" hint="@L[Model.HasRecaptchaSecret ? "Admin.GiftRedeem.SecretSet" : "Admin.GiftRedeem.SecretNone"].Value" error="@Err("Recaptcha", "RecaptchaKeys")">
+                        <input id="gr-rc-secret" name="recaptchaSecret" type="password" dir="ltr" autocomplete="new-password" data-recaptcha-secret="@(Model.HasRecaptchaSecret ? "set" : "none")" />
+                    </k-field>
+                    <k-field label="@L["Admin.GiftRedeem.Set.MinScore"].Value" error="@Err("Score")">
+                        <input id="gr-rc-score" name="recaptchaMinScore" type="number" min="0" max="1" step="0.1" required value="@f.RecaptchaMinScore?.ToString(inv)" />
+                    </k-field>
+</div>
+            </text>;
+}
+        <partial name="K/_Fold" model='new KFoldVm("recaptcha", L["Admin.GiftRedeem.Recaptcha"].Value, Model.Notices.Errors.Count > 0, recaptchaBody(null), null)' />
+@{
+                Func<object?, IHtmlContent> advancedBody = @<text>
+<div class="k-gx-form">
+<p class="k-gx-lede">@L["Admin.GiftRedeem.AdvancedHelp"]</p>
+                    <div class="k-gx-wide">
+                        <k-field label="@L["Admin.GiftRedeem.Set.Endpoint"].Value" error="@Err("Endpoint")">
+                            <input id="gr-endpoint" name="endpoint" type="url" dir="ltr" required value="@f.Endpoint" />
+                        </k-field>
+                    </div>
+                    <div class="k-gx-wide">
+                        <k-field label="@L["Admin.GiftRedeem.Set.SigningKey"].Value" error="@Err("SigningKey")">
+                            <input id="gr-signing" name="signingKey" type="text" dir="ltr" autocomplete="off" required value="@f.SigningKey" />
+                        </k-field>
+                    </div>
+</div>
+            </text>;
+}
+        <partial name="K/_Fold" model='new KFoldVm("advanced", L["Admin.GiftRedeem.Advanced"].Value, Model.Notices.Errors.Count > 0, advancedBody(null), null)' />
+
+        <div class="k-gx-actions k-gx-wide">
+            <k-button type="submit" kind="filled">@L["Admin.Settings.Save"]</k-button>
+        </div>
+    </form>
+</section>

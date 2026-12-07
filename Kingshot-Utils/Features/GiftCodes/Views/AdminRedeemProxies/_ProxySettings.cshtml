@@ -1,0 +1,41 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.GiftCodes.Controllers
+@using Kingshot_Utils.Settings
+@using Kingshot_Utils.Features.GiftCodes
+@using Kingshot_Utils.Features.GiftCodes.Redeem
+@using static Kingshot_Utils.Features.GiftCodes.RedeemViewHelpers
+@model RedeemProxiesPageModel
+@{
+    var f = Model.Form;
+    bool Bad(string code) => Model.Notices.Errors.Contains(code);
+    // A field only says it needs attention; the notice above says what is wrong.
+    string? Err(params string[] codes) => codes.FirstOrDefault(Bad) is { } code ? L["Admin.Field.CheckValue"].Value : null;
+}
+<section class="k-card k-gx-sec" aria-labelledby="proxy-settings-title" data-redeem-proxy-settings>
+    <header class="k-gx-head">
+        <h2 class="k-gx-title" id="proxy-settings-title">@L["Admin.GiftRedeem.ProxySettings"]</h2>
+    </header>
+    <form method="post" action="/admin/gift-redeem/proxies/settings" class="k-gx-form" id="proxy-settings">
+        @Html.AntiForgeryToken()
+        <div class="k-gx-wide">
+            <k-field label="@L["Admin.GiftRedeem.Set.CheckUrl"].Value" error="@Err("CheckUrl")">
+                <input id="gr-check-url" name="proxyCheckUrl" type="url" dir="ltr" required value="@f.ProxyCheckUrl" />
+            </k-field>
+        </div>
+        <k-field label="@L["Admin.GiftRedeem.Set.CheckSeconds"].Value" error="@Err("CheckSeconds")">
+            <input id="gr-check-seconds" name="proxyCheckSeconds" type="number" min="3" max="60" required value="@f.ProxyCheckSeconds" />
+        </k-field>
+        <k-field label="@L["Admin.GiftRedeem.Set.CheckParallel"].Value" error="@Err("CheckParallel")">
+            <input id="gr-check-parallel" name="proxyCheckParallel" type="number" min="1" max="@RedeemProxyList.MaxParallelLimit" required value="@f.ProxyCheckParallel" />
+        </k-field>
+        <k-field label="@L["Admin.GiftRedeem.Set.ProxyMax"].Value" error="@Err("ProxyMax")">
+            <input id="gr-proxy-max" name="proxyMax" type="number" min="1" max="@RedeemProxyList.MaxProxiesLimit" required value="@f.ProxyMax" />
+        </k-field>
+        <k-field label="@L["Admin.GiftRedeem.Set.SourceSeconds"].Value" error="@Err("SourceSeconds")">
+            <input id="gr-source-seconds" name="proxySourceSeconds" type="number" min="3" max="120" required value="@f.ProxySourceSeconds" />
+        </k-field>
+        <div class="k-gx-actions k-gx-wide">
+            <k-button type="submit" kind="filled">@L["Admin.Settings.Save"]</k-button>
+        </div>
+    </form>
+</section>
