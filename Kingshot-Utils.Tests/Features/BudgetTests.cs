@@ -29,6 +29,8 @@ public class BudgetTests
     private const int RecordedStylesheetBytes = 119_191;
     private const int RecordedStylesheetBytes = 118_722;
     private const int RecordedStylesheetBytes = 118_597;
+    // DC-10 (alliance hero, roster head, one-accent tool tiles) adds about 1.7 KB: the hero grid and roster head rules, less the six tile tones.
+    private const int RecordedStylesheetBytes = 118_100;
 
     /// <summary>The owner bundle (admin.min.css), which only the admin layout loads on top of app.min.css.</summary>
     private const int AdminStylesheetBytes = 40_000;

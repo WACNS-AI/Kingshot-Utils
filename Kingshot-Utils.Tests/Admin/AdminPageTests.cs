@@ -34,6 +34,7 @@ public class AdminPageTests
             ["RefreshLogRetentionDays"] = "30",
             ["ListPageSize"] = "10",
             ["AdminListPageSize"] = "20",
+            ["RosterShowAllMax"] = "200",
             ["SummaryCacheSeconds"] = "30",
             ["SummaryTimeoutSeconds"] = "5",
             ["TrafficMaxWindowDays"] = "45",
@@ -67,6 +68,7 @@ public class AdminPageTests
         Assert.Equal(1, fake.Alliance.Calls);
         Assert.Equal(10, s.ListPageSize);
         Assert.Equal(20, s.AdminListPageSize);
+        Assert.Equal(200, s.RosterShowAllMax);
         Assert.Equal(30, s.SummaryCacheSeconds);
         Assert.Equal(5, s.SummaryTimeoutSeconds);
         Assert.Equal(45, s.TrafficMaxWindowDays);

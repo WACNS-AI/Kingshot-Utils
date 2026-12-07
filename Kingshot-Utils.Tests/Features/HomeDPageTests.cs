@@ -314,6 +314,7 @@ public class HomeDPageTests
         var (_, html) = await GetAsync(f, "/");
 
         Assert.Single(Regex.Matches(html, "class=\"k-home-tile\""));
+        Assert.DoesNotContain("data-tone", html);
         Assert.Contains("href=\"/kvk\"", html);
     }
 

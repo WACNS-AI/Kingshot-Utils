@@ -1,5 +1,6 @@
 @using System.Globalization
 @using Kingshot_Utils.Features.Alliances
+@using Kingshot_Utils.Features.Events
 @using Kingshot_Utils.Features.Scout
 @using Kingshot_Utils.Features.Shell
 @using Kingshot_Utils.MightPulse
@@ -9,6 +10,7 @@
 @inject Kingshot_Utils.Features.Access.IAccessService Access
 @inject Kingshot_Utils.Features.AllianceAccents.AllianceAccentStore Accents
 @inject Kingshot_Utils.Features.Accounts.CurrentVisitor Visitor
+@inject Kingshot_Utils.Features.History.HistoryService History
 @{
     var data = Model.Page;
     var a = data.Model;
@@ -61,6 +63,24 @@
         && await Access.GateAsync(Kingshot_Utils.Features.History.HistoryFeatures.Quiet, Context.RequestAborted) is not Kingshot_Utils.Features.Access.FeatureGate.Hidden;
     var avatarName = string.IsNullOrWhiteSpace(a.Name) ? a.Tag : a.Name;
     var rankNa = L["NotAvailable"].Value;
+    // The 7-day change and the quiet count come from the stored history; a history failure leaves them out, never fails the page.
+    var heroHistory = await History.AllianceHeroAsync(a.Kid, a.Tag, a.Aid, showQuiet, Context.RequestAborted);
+    var change7d = heroHistory.Change7d;
+    int? quietCount = heroHistory.QuietCount;
+
+    // The share link keeps the roster's order, so a link shared from a sorted roster opens sorted the same way.
+    var shareQuery = RosterPaging.SortQuery(Model.Sort, Model.Descending);
+    var shareAbsolute = Kingshot_Utils.Features.ShareCards.ShareLinks.Absolute($"/alliances/{kidText}/{tagPath}{shareQuery}", Context.Request.Scheme, Context.Request.Host.ToString(), Context.Request.PathBase.ToString());
+    Html.UseModule(PageModules.KShare);
+    var sortName = Model.Sort switch
+    {
+        RosterSort.Kills => L["Players.Kills"].Value,
+        RosterSort.TownCenter => L["Players.TownCenter"].Value,
+        RosterSort.Rank => L["Alliances.Rank"].Value,
+        RosterSort.Name => L["Scout.Roster.Name"].Value,
+        _ => L["Players.Power"].Value,
+    };
+    var memberCount = a.Roster.Count > 0 ? a.Roster.Count : a.MemberCount ?? 0;
 }
 
 @functions {
@@ -74,7 +94,6 @@
     @{
         Func<object?, IHtmlContent> facts =
             @<text>
-                <span class="k-ally-swatch" style="@AllianceColour.SwatchStyle(a.ColourIndex)" aria-hidden="true"></span>
                 <a class="k-chip" href="/kingdoms/@kidText">@L["Players.KingdomLink", kidText]</a>
                 @if (!string.IsNullOrWhiteSpace(a.LeaderName))
                 {
@@ -94,14 +113,14 @@
                         }
                     </span>
                 }
-                @if (showQuiet)
+                @if (hue is not null)
                 {
-                    <a class="k-ally-quiet" href="/history/quiet?a=@Uri.EscapeDataString(kidText + "/" + a.Tag)" data-quiet-link>@L["Watch.QuietLink"]</a>
+                    <span class="k-chip k-ally-colour-chip"><span class="k-ally-colour-chip__dot" aria-hidden="true"></span>@L["Alliances.ColourChip"]</span>
                 }
             </text>;
-        Func<object?, IHtmlContent> actions =
+        // Compare and the owner's colour link: in the action row on a wide screen, in the "More" sheet on a phone.
+        Func<object?, IHtmlContent> extras =
             @<text>
-                @await Component.InvokeAsync("WatchButton", new { kind = Kingshot_Utils.Features.History.WatchKind.Alliance, kid = a.Kid, tag = a.Tag, aid = a.Aid })
                 @if (compareAllowed)
                 {
                     <k-button kind="glass" class="k-ally-compare" href="@compareHref">@L["Alliances.CompareWith"]</k-button>
@@ -111,6 +130,7 @@
                     <k-button kind="plain" class="k-ally-accent" href="/admin/alliances/@kidText/@tagPath/accent" data-accent-link>@L["Alliances.AccentLink"]</k-button>
                 }
             </text>;
+        var hasExtras = compareAllowed || Visitor.IsOwner;
     }
 
     <k-card kind="hero" class="k-ally-hero" aria-labelledby="alliance-title">
@@ -123,20 +143,62 @@
             {
                 <span class="k-avatar k-avatar--initial k-ally-flag" aria-hidden="true" data-avatar-initials>@Kingshot_Utils.Features.Accounts.AvatarUrl.Initial(avatarName)</span>
             }
-            <partial name="K/_PageHeader" model='new KPageHeaderVm(ViewData["Title"] as string ?? a.Tag, null, null, actions(null), "alliance-title", facts(null), hero + VtNames.NameSuffix, TitleContent(a.Tag, a.Name))' />
+            <partial name="K/_PageHeader" model='new KPageHeaderVm(ViewData["Title"] as string ?? a.Tag, null, null, null, "alliance-title", facts(null), hero + VtNames.NameSuffix, TitleContent(a.Tag, a.Name))' />
         </div>
-        <partial name="K/_DataStatus" model="data.DataStatus" />
-        <partial name="K/_Pass" model='new KPassVm("alliance", avatarName, a.Tag, a.Kid, a.FlagUrl, L["Players.Power"].Value, a.Power is { } passPower ? Html.CompactPlain(passPower) : rankNa, $"/alliances/{kidText}/{tagPath}", null)' />
 
-        <div class="k-ally-stats" role="group" aria-label="@L["Alliances.Stats"]" data-reveal="count">
-            <div data-stat="power"><partial name="K/_Stat" model='new KStatVm(L["Players.Power"].Value, a.Power is { } power ? Html.CompactPlain(power) : rankNa, null, 0, null)' /></div>
-            <div data-stat="power-rank"><partial name="K/_Stat" model='new KStatVm(L["Players.PowerRank"].Value, a.PowerRank is > 0 ? "#" + a.PowerRank.Value.ToString(inv) : rankNa, null, 0, null)' /></div>
-            <div data-stat="members"><partial name="K/_Stat" model='new KStatVm(L["Alliances.Members"].Value, a.MemberCount is { } count ? count.ToString(inv) : rankNa, null, 0, null)' /></div>
+        <div class="k-ally-board" role="group" aria-label="@L["Alliances.Stats"]" data-reveal="count">
+            <div class="k-stat" data-stat="power">
+                <p class="k-stat__label">@L["Players.Power"]</p>
+                <p class="k-stat__value k-num"><span dir="ltr">@(a.Power is { } power ? Html.CompactPlain(power) : rankNa)</span></p>
+                @if (a.PowerRank is > 0)
+                {
+                    <p class="k-ally-board__sub"><span class="k-chip" dir="auto" data-stat="power-rank">@L["Alliances.RankInKingdom", a.PowerRank.Value.ToString(inv), kidText]</span></p>
+                }
+            </div>
+            <div class="k-stat" data-stat="members">
+                <p class="k-stat__label">@L["Alliances.Members"]</p>
+                <p class="k-stat__value k-num"><span dir="ltr">@(a.MemberCount is { } count ? L["Alliances.MembersOfCap", count.ToString(inv), Kingshot_Utils.Features.Home.AllianceSummaryVm.MemberCap.ToString(inv)].Value : rankNa)</span></p>
+            </div>
+            <div class="k-stat" data-stat="change-7d">
+                <p class="k-stat__label">@L["Alliances.Change7d"]</p>
+                <p class="k-stat__value k-num"><span dir="ltr"><partial name="~/Views/Shared/Components/History/_HistoryDelta.cshtml" model="change7d" /></span></p>
+            </div>
+        </div>
+
+        <div class="k-ally-actions">
+            <partial name="K/_DataStatus" model="data.DataStatus" />
+            <div class="k-page-actions">
+                @await Component.InvokeAsync("WatchButton", new { kind = Kingshot_Utils.Features.History.WatchKind.Alliance, kid = a.Kid, tag = a.Tag, aid = a.Aid })
+                <k-button kind="glass" class="k-ally-share" data-share="@shareAbsolute">@L["Alliances.Share"]</k-button>
+                @if (hasExtras)
+                {
+                    <span class="k-ally-actions__wide">@extras(null)</span>
+                    <k-button kind="glass" class="k-ally-more" href="#ally-more" data-k-sheet="ally-more">@L["Alliances.More"]</k-button>
+                }
+            </div>
         </div>
     </k-card>
+    @if (hasExtras)
+    {
+        <partial name="K/_Sheet" model='new KSheetVm("ally-more", L["Alliances.MoreTitle"].Value, extras(null))' />
+    }
 
     <section aria-labelledby="roster-title" class="k-ally-block">
-        <h2 id="roster-title" class="k-ally-section">@L["Alliances.Roster"]</h2>
+        <div class="k-ally-roster-head">
+            <h2 id="roster-title" class="k-ally-section">@L["Alliances.Members.Heading", memberCount.ToString(inv)]</h2>
+            @if (quietCount is { } quietN)
+            {
+                <a class="k-chip k-ally-quiet" href="/history/quiet?a=@Uri.EscapeDataString(kidText + "/" + a.Tag)" data-quiet-link>@L["Alliances.Quiet.Chip", quietN.ToString(inv)]</a>
+            }
+            else if (showQuiet)
+            {
+                <a class="k-chip k-ally-quiet" href="/history/quiet?a=@Uri.EscapeDataString(kidText + "/" + a.Tag)" data-quiet-link>@L["Watch.QuietLink"]</a>
+            }
+            @if (a.Roster.Count > 0)
+            {
+                <span class="k-ally-note k-ally-sorted" data-roster-sorted>@L["Alliances.SortedBy", sortName]</span>
+            }
+        </div>
         @if (a.Roster.Count == 0)
         {
             <partial name="K/_Empty" model='new KEmptyVm(L["Alliances.NoRoster"].Value, null, null, null)' />

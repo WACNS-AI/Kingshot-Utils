@@ -111,6 +111,7 @@ public class SiteSecurityFormsTests
         "KvkEntryLiveRows",
         "ListPageSize",
         "AdminListPageSize",
+        "RosterShowAllMax",
         "SummaryCacheSeconds",
         "SummaryTimeoutSeconds",
         "TrafficMaxWindowDays",

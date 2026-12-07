@@ -99,6 +99,12 @@ public sealed record SiteSettings
     /// <summary>Rows per page on public lists before they split into pages.</summary>
     public int ListPageSize { get; init; } = 25;
 
+    public const int MinRosterShowAllMax = 25;
+    public const int MaxRosterShowAllMax = 500;
+
+    /// <summary>An alliance page shows every member up to this many; a larger roster falls back to the pager.</summary>
+    public int RosterShowAllMax { get; init; } = 150;
+
     /// <summary>Rows per page on admin lists.</summary>
     public int AdminListPageSize { get; init; } = 50;
 
