@@ -349,6 +349,17 @@ public class EventServiceTests
     }
 
     [Fact]
+    public void Tier_grid_keeps_a_type_removed_from_the_setting()
+    {
+        var grid = SignupReports.TierGrid(
+            [Row("1", "A", 1, null, "siege", 3), Row("2", "B", 1, null, "archer", 3), Row("3", "C", 1, null, null, 3)],
+            10,
+            ["infantry", "archer"]
+        );
+        Assert.Equal(["archer", "siege", ""], grid.Select(g => g.TroopType));
+    }
+
+    [Fact]
     public void Csv_escapes_and_has_header()
     {
         var csv = SignupReports.Csv([Row("1", "=cmd,\"x\"", 5, 0b1)], ["id", "name"]);

@@ -73,6 +73,10 @@ public class OverhaulSweepSettingsTests
     [InlineData("""[{"id":"other","titleKey":"x","slugs":["kills"]}]""")]
     [InlineData("""[{"titleKey":"x","slugs":["kills"]}]""")]
     [InlineData("""{"not":"a list"}""")]
+    [InlineData("""[null]""")]
+    [InlineData("""[{"id":"a","titleKey":"x","slugs":[null]}]""")]
+    [InlineData("""[{"id":"a","titleKey":"x","slugs":[]}]""")]
+    [InlineData("""[{"id":"","titleKey":"x","slugs":["kills"]}]""")]
     public void Bad_board_groups_are_refused(string json)
     {
         var def = SettingsCatalog.Find("kingdom.board_groups");

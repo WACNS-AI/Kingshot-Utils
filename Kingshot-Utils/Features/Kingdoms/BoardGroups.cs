@@ -51,7 +51,7 @@ public static class BoardGroups
         try
         {
             var rows = json.Deserialize<Row[]>(new JsonSerializerOptions(JsonSerializerDefaults.Web));
-            if (rows is null || rows.Any(r => string.IsNullOrWhiteSpace(r.Id) || string.IsNullOrWhiteSpace(r.TitleKey) || r.Slugs is null))
+            if (rows is null || rows.Any(r => r is null || string.IsNullOrWhiteSpace(r.Id) || string.IsNullOrWhiteSpace(r.TitleKey) || r.Slugs is not { Length: > 0 } || r.Slugs.Any(string.IsNullOrWhiteSpace)))
                 return null;
             return rows.Select(r => new Group(r.Id!, r.TitleKey!, string.IsNullOrWhiteSpace(r.Tile) ? "gold" : r.Tile, r.Open, r.Slugs!)).ToList();
         }

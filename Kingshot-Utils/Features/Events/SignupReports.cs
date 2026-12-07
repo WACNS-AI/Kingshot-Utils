@@ -21,12 +21,15 @@ public static class SignupReports
         return counts;
     }
 
-    /// <summary>Troop type × tier counts; members who gave no troop type are counted under "" (shown as "—").</summary>
+    /// <summary>Troop type × tier counts (configured types first, then any other type found on a sign-up); members who gave no troop type are counted under "" (shown as "—").</summary>
     public static IReadOnlyList<TierGridRow> TierGrid(IEnumerable<Signup> signups, int maxTier, IReadOnlyList<string>? troopTypes = null)
     {
         var rows = new List<TierGridRow>();
         var list = signups.ToList();
-        foreach (var type in (troopTypes ?? EventSettings.TroopTypes.DefaultOf()).Append(""))
+        // The configured types first, then any type still on a sign-up (one removed from the setting later), then "no type".
+        var configured = troopTypes ?? EventSettings.TroopTypes.DefaultOf();
+        var extra = list.Select(s => s.TroopType ?? "").Where(t => t != "" && !configured.Contains(t)).Distinct().Order(StringComparer.Ordinal);
+        foreach (var type in configured.Concat(extra).Append(""))
         {
             var mine = list.Where(s => (s.TroopType ?? "") == type).ToList();
             if (mine.Count == 0)
