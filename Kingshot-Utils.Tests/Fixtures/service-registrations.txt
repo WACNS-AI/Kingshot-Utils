@@ -120,6 +120,8 @@ Kingshot_Utils.Features.Events.EventsService
     Scoped Kingshot_Utils.Features.Events.EventsService
 Kingshot_Utils.Features.Events.GameCalendarService
     Singleton Kingshot_Utils.Features.Events.GameCalendarService
+Kingshot_Utils.Features.Events.ISignupsQuery
+    Singleton Kingshot_Utils.Features.Events.SignupsQuery
 Kingshot_Utils.Features.Events.LineupService
     Singleton Kingshot_Utils.Features.Events.LineupService
 Kingshot_Utils.Features.Events.SignupService

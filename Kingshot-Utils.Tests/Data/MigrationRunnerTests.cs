@@ -154,6 +154,7 @@ public class MigrationRunnerTests
                 "0056_app_settings",
                 "0057_user_locale",
                 "0065_eligibility_rules",
+                "0079_signup_accounts",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );
