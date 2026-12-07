@@ -7,7 +7,11 @@ public enum PlayerIncludes
     Heroes = 2,
     Ranks = 4,
     GovGear = 8,
+    Troops = 16,
     All = 15,
+
+    /// <summary>Everything including the troop tiers. Used only while <c>api.include_troops</c> is on; <see cref="All"/> stays the wire form that is recorded.</summary>
+    AllWithTroops = 31,
 }
 
 [Flags]
@@ -38,6 +42,8 @@ public static class IncludesExtensions
             parts.Add("ranks");
         if (value.HasFlag(PlayerIncludes.GovGear))
             parts.Add("gov_gear");
+        if (value.HasFlag(PlayerIncludes.Troops))
+            parts.Add("troops");
         return string.Join(',', parts);
     }
 

@@ -24,6 +24,7 @@ public class MigrationRunnerTests
                 "game_tables",
                 "app_settings",
                 "change_events",
+                "player_troops",
                 "insight_baselines",
                 "governor_verifications",
                 "manager_switches",
@@ -165,6 +166,7 @@ public class MigrationRunnerTests
                 "0064_feature_access_grammar",
                 "0071_intel_snapshot_columns",
                 "0072_change_events",
+                "0076_player_troops",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );

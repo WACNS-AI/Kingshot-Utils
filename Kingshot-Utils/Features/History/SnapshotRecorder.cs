@@ -22,7 +22,8 @@ public sealed class SnapshotRecorder(
     IMySqlDb db,
     ILogger<SnapshotRecorder>? logger = null,
     Kingshot_Utils.Features.Privacy.IPlayerPrivacy? privacy = null,
-    HistoryStore? history = null
+    HistoryStore? history = null,
+    Intel.Troops.TroopStore? troops = null
 )
 {
     private const int Chunk = 200;
@@ -38,7 +39,8 @@ public sealed class SnapshotRecorder(
         long? Kills,
         int? TcLevel,
         int? AllianceRank = null,
-        uint? LocHash = null
+        uint? LocHash = null,
+        Intel.Troops.PlayerTroops? Troops = null
     );
 
     public async Task RecordAsync(StoredCopy copy, CancellationToken ct = default)
@@ -96,7 +98,8 @@ public sealed class SnapshotRecorder(
                 p.Kills,
                 p.TownCenterLevel,
                 a?.Aid is null ? null : a.Rank,
-                LocationHash.Of(p.Player?.X, p.Player?.Y)
+                LocationHash.Of(p.Player?.X, p.Player?.Y),
+                Intel.Troops.TroopsMapper.Map(p.Troops)
             ),
         ];
     }
@@ -276,8 +279,17 @@ public sealed class SnapshotRecorder(
 
     private static int? ToInt(long? v) => v is >= int.MinValue and <= int.MaxValue ? (int)v.Value : null;
 
-    private async Task PlayersAsync(IReadOnlyList<PlayerRow> rows, DateOnly day, DateTime dataUtc, CancellationToken ct) =>
-        await UpsertPlayersAsync(await WithoutRemovedAsync(rows, ct), day, dataUtc, ct);
+    private async Task PlayersAsync(IReadOnlyList<PlayerRow> rows, DateOnly day, DateTime dataUtc, CancellationToken ct)
+    {
+        var kept = await WithoutRemovedAsync(rows, ct);
+        await UpsertPlayersAsync(kept, day, dataUtc, ct);
+        // The troop tiers of a copy that carries them (opted-out players were dropped above); a copy without them leaves the stored tiers alone.
+        if (troops is not null)
+        {
+            foreach (var r in kept.Where(r => r.Troops is not null))
+                await troops.UpsertAsync(r.Uid, dataUtc, r.Troops!, ct);
+        }
+    }
 
     private async Task<List<PlayerRow>> WithoutRemovedAsync(IReadOnlyList<PlayerRow> rows, CancellationToken ct)
     {
