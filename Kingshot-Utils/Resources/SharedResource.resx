@@ -3610,6 +3610,60 @@
   <data name="Admin.Users.Done.manager-removed" xml:space="preserve"><value>The manager role was removed.</value></data>
   <data name="Admin.Users.Error.manager-owner" xml:space="preserve"><value>The owner account cannot be made a manager.</value></data>
   <data name="Admin.Users.Error.manager-banned" xml:space="preserve"><value>A banned account cannot be made a manager.</value></data>
+  <data name="Page.Advisor" xml:space="preserve"><value>Advisor</value></data>
+  <data name="Page.Pairings" xml:space="preserve"><value>KvK pairings</value></data>
+  <data name="Page.ComparePlayers" xml:space="preserve"><value>Compare players</value></data>
+  <data name="Page.CompareAlliances" xml:space="preserve"><value>Compare alliances</value></data>
+  <data name="Page.Boards" xml:space="preserve"><value>My kingdom's leaderboards</value></data>
+  <data name="Page.home.Words" xml:space="preserve"><value>Home, start, main, front page</value></data>
+  <data name="Page.players.Words" xml:space="preserve"><value>player, players, governor, lookup, find, power</value></data>
+  <data name="Page.alliances.Words" xml:space="preserve"><value>alliance, alliances, guild, tag, lookup</value></data>
+  <data name="Page.kingdoms.Words" xml:space="preserve"><value>kingdom, kingdoms, server, browse, leaderboard</value></data>
+  <data name="Page.kvk.Words" xml:space="preserve"><value>kvk, war, prep, battle, kingdom vs kingdom</value></data>
+  <data name="Page.events.Words" xml:space="preserve"><value>events, calendar, schedule, upcoming</value></data>
+  <data name="Page.sign-ups.Words" xml:space="preserve"><value>sign-ups, signup, register, join, lineup</value></data>
+  <data name="Page.bear-hunt.Words" xml:space="preserve"><value>bear, hunt, damage, trap</value></data>
+  <data name="Page.gift-codes.Words" xml:space="preserve"><value>code, codes, gift, redeem, rewards</value></data>
+  <data name="Page.watchlist.Words" xml:space="preserve"><value>watchlist, watch, follow, saved, favourites</value></data>
+  <data name="Page.history.Words" xml:space="preserve"><value>history, quiet, inactive, idle, members</value></data>
+  <data name="Page.plans.Words" xml:space="preserve"><value>plans, plan, subscription, premium, tier</value></data>
+  <data name="Page.privacy.Words" xml:space="preserve"><value>privacy, data, delete, remove, policy</value></data>
+  <data name="Page.account.Words" xml:space="preserve"><value>account, profile, sign out, claim, link, home kingdom</value></data>
+  <data name="Page.advisor.Words" xml:space="preserve"><value>advisor, upgrade, plan, build</value></data>
+  <data name="Page.pairings.Words" xml:space="preserve"><value>pairings, matchups, opponents, draw, kvk</value></data>
+  <data name="Page.compare-players.Words" xml:space="preserve"><value>compare, players, versus, vs, side by side</value></data>
+  <data name="Page.compare-alliances.Words" xml:space="preserve"><value>compare, alliances, versus, vs, side by side</value></data>
+  <data name="Page.boards.Words" xml:space="preserve"><value>leaderboard, leaderboards, boards, ranking, top, my kingdom</value></data>
+  <data name="Page.signin.Words" xml:space="preserve"><value>sign in, login, log in, register, account</value></data>
+  <data name="Page.admin-overview.Words" xml:space="preserve"><value>overview, dashboard, home, attention</value></data>
+  <data name="Page.admin-status.Words" xml:space="preserve"><value>status, health, jobs, uptime</value></data>
+  <data name="Page.admin-events.Words" xml:space="preserve"><value>events, schedule, sign-ups, edit</value></data>
+  <data name="Page.admin-eventtypes.Words" xml:space="preserve"><value>event types, categories, kinds</value></data>
+  <data name="Page.admin-bearhunt.Words" xml:space="preserve"><value>bear, hunt, results, attendance, damage</value></data>
+  <data name="Page.admin-giftcodes.Words" xml:space="preserve"><value>gift codes, codes, add code, rewards</value></data>
+  <data name="Page.admin-giftredeem.Words" xml:space="preserve"><value>auto-redeem, redeem, members, codes, bot</value></data>
+  <data name="Page.admin-users.Words" xml:space="preserve"><value>users, accounts, members, roles, managers</value></data>
+  <data name="Page.admin-claims.Words" xml:space="preserve"><value>claims, verify, screenshot, ticket, player</value></data>
+  <data name="Page.admin-plans.Words" xml:space="preserve"><value>plans, tiers, limits, premium</value></data>
+  <data name="Page.admin-access.Words" xml:space="preserve"><value>feature access, gates, audience, permissions</value></data>
+  <data name="Page.admin-providers.Words" xml:space="preserve"><value>sign-in providers, login, discord, google, oauth</value></data>
+  <data name="Page.admin-removals.Words" xml:space="preserve"><value>removals, remove player, privacy requests, delete</value></data>
+  <data name="Page.admin-apiaccounts.Words" xml:space="preserve"><value>api accounts, mightpulse, quota, keys</value></data>
+  <data name="Page.admin-keys.Words" xml:space="preserve"><value>api keys, key pool, quota, tokens</value></data>
+  <data name="Page.admin-usage.Words" xml:space="preserve"><value>api usage, quota, calls, limit, spend</value></data>
+  <data name="Page.admin-crawler.Words" xml:space="preserve"><value>crawler, scraper, refresh, search, suggestions</value></data>
+  <data name="Page.admin-data.Words" xml:space="preserve"><value>stored data, database, cache, kingdoms, players</value></data>
+  <data name="Page.admin-datareset.Words" xml:space="preserve"><value>start from zero, reset, wipe, clear data</value></data>
+  <data name="Page.admin-history.Words" xml:space="preserve"><value>history, snapshots, retention, trends</value></data>
+  <data name="Page.admin-settings.Words" xml:space="preserve"><value>settings, site name, home kingdom, configuration</value></data>
+  <data name="Page.admin-controls.Words" xml:space="preserve"><value>controls, switches, maintenance, pause, on off</value></data>
+  <data name="Page.admin-password.Words" xml:space="preserve"><value>password, owner password, change, security</value></data>
+  <data name="Page.admin-traffic.Words" xml:space="preserve"><value>traffic, visitors, requests, analytics</value></data>
+  <data name="Page.admin-blocking.Words" xml:space="preserve"><value>blocking, block, ban, ip, rate limit</value></data>
+  <data name="Page.admin-audit.Words" xml:space="preserve"><value>audit log, changes, who did, history</value></data>
+  <data name="Page.admin-errors.Words" xml:space="preserve"><value>errors, exceptions, failures, bugs</value></data>
+  <data name="Page.admin-logs.Words" xml:space="preserve"><value>logs, log, debug, output</value></data>
+  <data name="Page.admin-sitelog.Words" xml:space="preserve"><value>website log, scraper, source, fetch</value></data>
   <data name="Settings.Group.Save" xml:space="preserve"><value>Save settings</value></data>
   <data name="Settings.Group.Saved" xml:space="preserve"><value>Settings saved.</value></data>
   <data name="Settings.Group.Errors" xml:space="preserve"><value>Nothing was saved. Fix the fields marked below and save again.</value></data>
