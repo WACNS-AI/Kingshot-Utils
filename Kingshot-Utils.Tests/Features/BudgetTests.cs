@@ -26,11 +26,9 @@ public class BudgetTests
     // View as user adds the owner's "viewing as" bar (61-viewas.css, about 0.4 KB).
     // Email sign-in adds one grid rule for its forms (.k-auth-form in 60-accounts.css, 47 bytes minified).
     // Me adds the verification ladder card (62-me.css, about 0.8 KB minified: the one card, three steps, logical properties).
-    private const int RecordedStylesheetBytes = 119_191;
-    private const int RecordedStylesheetBytes = 118_722;
-    private const int RecordedStylesheetBytes = 118_597;
     // DC-10 (alliance hero, roster head, one-accent tool tiles) adds about 1.7 KB: the hero grid and roster head rules, less the six tile tones.
-    private const int RecordedStylesheetBytes = 118_100;
+    // DC-4 (the saved-copy line), DC-6 (the pinned kingdom card), DC-7 (one spotlight close control) add the rest, measured together.
+    private const int RecordedStylesheetBytes = 121_574;
 
     /// <summary>The owner bundle (admin.min.css), which only the admin layout loads on top of app.min.css.</summary>
     private const int AdminStylesheetBytes = 40_000;

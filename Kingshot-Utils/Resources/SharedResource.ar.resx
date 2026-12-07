@@ -3804,6 +3804,7 @@
   <data name="Page.admin-settings.Words" xml:space="preserve"><value>إعدادات, اسم, مملكة, تكوين</value></data>
   <data name="Page.admin-controls.Words" xml:space="preserve"><value>تحكم, مفاتيح, صيانة, إيقاف, تشغيل</value></data>
   <data name="Page.admin-password.Words" xml:space="preserve"><value>كلمة المرور, تغيير, أمان</value></data>
+  <data name="Page.admin-quota.Words" xml:space="preserve"><value>الحصة, مخطط, ميزانية, طلبات, إنفاق, ماذا لو</value></data>
   <data name="Page.admin-traffic.Words" xml:space="preserve"><value>زيارات, زوار, طلبات, إحصاءات</value></data>
   <data name="Page.admin-blocking.Words" xml:space="preserve"><value>حظر, منع, عنوان, حد</value></data>
   <data name="Page.admin-audit.Words" xml:space="preserve"><value>سجل التدقيق, تغييرات, من فعل</value></data>

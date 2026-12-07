@@ -3804,6 +3804,7 @@
   <data name="Page.admin-settings.Words" xml:space="preserve"><value>settings, site name, home kingdom, configuration</value></data>
   <data name="Page.admin-controls.Words" xml:space="preserve"><value>controls, switches, maintenance, pause, on off</value></data>
   <data name="Page.admin-password.Words" xml:space="preserve"><value>password, owner password, change, security</value></data>
+  <data name="Page.admin-quota.Words" xml:space="preserve"><value>quota, planner, budget, api calls, spend, what if</value></data>
   <data name="Page.admin-traffic.Words" xml:space="preserve"><value>traffic, visitors, requests, analytics</value></data>
   <data name="Page.admin-blocking.Words" xml:space="preserve"><value>blocking, block, ban, ip, rate limit</value></data>
   <data name="Page.admin-audit.Words" xml:space="preserve"><value>audit log, changes, who did, history</value></data>
