@@ -35,6 +35,8 @@ public static class AccountsServiceCollectionExtensions
         services.AddSingleton<UserDirectory>();
         services.AddScoped<UserHomeStore>();
         services.AddSingleton<GovernorLinkStore>();
+        services.AddSingleton<Me.GovernorVerification>();
+        services.AddSingleton<Me.IGovernorVerification>(sp => sp.GetRequiredService<Me.GovernorVerification>());
         services.AddSingleton<GovernorClaimStore>();
         services.AddScoped<HomeKingdomResolver>();
         services.AddSingleton<AccountService>();
