@@ -341,6 +341,18 @@ public class ShellTests
     }
 
     [Theory]
+    [InlineData(false, "EN")]
+    [InlineData(true, "ع")]
+    public async Task The_language_button_accessible_name_contains_its_visible_text(bool arabic, string label)
+    {
+        using var f = new SiteFactory();
+        var html = await Page(f.CreateClient(), "/bear-hunt", arabic);
+
+        var name = Regex.Match(html, "<button type=\"button\" class=\"k-langbtn\"[^>]*aria-label=\"([^\"]*)\"").Groups[1].Value;
+        Assert.Contains(label, name, StringComparison.Ordinal);
+    }
+
+    [Theory]
     [InlineData(false, "Main menu", "Tab bar")]
     [InlineData(true, "القائمة الرئيسية", "شريط التنقل السفلي")]
     public async Task The_two_main_navigations_have_distinct_labels(bool arabic, string header, string tabBar)
