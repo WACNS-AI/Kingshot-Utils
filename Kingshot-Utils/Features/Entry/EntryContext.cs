@@ -45,7 +45,9 @@ public interface IEntryContext
 public sealed class EntryContext(
     IHttpContextAccessor accessor,
     HomeKingdomResolver homes,
-    ISiteSettingsService settings
+    ISiteSettingsService settings,
+    Kingshot_Utils.Features.Access.BrowseOtherGate browse,
+    Kingshot_Utils.Features.Access.IAccessService access
 ) : IEntryContext
 {
     private Task<EntryKingdom?>? _kingdom;
@@ -61,7 +63,8 @@ public sealed class EntryContext(
             return new EntryKingdom(mine.Kid, EntrySource.Personal);
 
         var s = await settings.GetAsync(ct);
-        if (s.RecallEnabled && ReadCookie() is { } last)
+        // A remembered kingdom the visitor may not browse (the "other kingdoms" gate) is dropped, so the site's home answers instead.
+        if (s.RecallEnabled && ReadCookie() is { } last && await browse.BlockedAsync(last.Kid, ct) is null)
             return new EntryKingdom(last.Kid, EntrySource.Remembered);
 
         return s.HomeKingdomId is > 0 and var site ? new EntryKingdom(site, EntrySource.Site) : null;
@@ -73,8 +76,15 @@ public sealed class EntryContext(
             return mine.Tag is { } t && IdParsing.TryParseAllianceTag(t, out var tag) ? new EntryAlliance(mine.Kid, tag, EntrySource.Personal) : null;
 
         var s = await settings.GetAsync(ct);
+        // A remembered alliance opens only where the alliance page itself would: the lookup allowed and its kingdom not blocked.
         if (s.RecallEnabled && ReadCookie() is { } last)
-            return last.AllianceKid is { } ak && last.Tag is { } lt ? new EntryAlliance(ak, lt, EntrySource.Remembered) : null;
+        {
+            // This device viewed a kingdom with no alliance: nothing to open (the site's alliance is not its).
+            if (last.AllianceKid is not { } ak || last.Tag is not { } lt)
+                return null;
+            if (await access.CanAsync("alliance.lookup", ct) && await browse.BlockedAsync(ak, ct) is null)
+                return new EntryAlliance(ak, lt, EntrySource.Remembered);
+        }
 
         return s.HomeKingdomId is > 0 and var site && IdParsing.TryParseAllianceTag(s.HomeAllianceTag, out var siteTag)
             ? new EntryAlliance(site, siteTag, EntrySource.Site)
