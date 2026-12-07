@@ -31,6 +31,7 @@ public static class AdminNavigation
             new("bearhunt", "/admin/bear-hunt", "Admin.Tab.BearHunt", true),
             new("allianceaccents", "/admin/alliances", "Admin.Tab.AllianceAccents", true),
             new("schedulemapping", "/admin/schedule-mapping", "Admin.Tab.ScheduleMapping"),
+            new("changelog", "/admin/changelog", "Admin.Tab.Changelog", true),
         ]),
         new("giftcodes", "Admin.Cat.GiftCodes", [
             new("giftcodes", "/admin/gift-codes", "Admin.Tab.GiftCodes", true),

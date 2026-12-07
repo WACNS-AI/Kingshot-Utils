@@ -82,6 +82,8 @@ public class MigrationRunnerTests
                 "claim_run_codes",
                 "claim_runs",
                 "user_preference",
+                "user_nav_seen",
+                "changelog_entries",
                 "alliance_accent",
             }
         )
@@ -171,6 +173,7 @@ public class MigrationRunnerTests
                 "0062_game_data",
                 "0066_schedule_mapping",
                 "0067_notifications_core",
+                "0070_changelog",
                 "0074_search_filters",
                 "0075_user_recent_search",
             ],

@@ -1,0 +1,75 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.Changelog
+@using Kingshot_Utils.Localization
+@model ChangelogPageVm
+@{
+    ViewData["Title"] = L["Changelog.Title"].Value;
+    // Dates and month headings use the Gregorian calendar in every language.
+    var culture = SiteCultures.TryParse(CultureInfo.CurrentUICulture.Name) ?? CultureInfo.CurrentCulture;
+    var inv = CultureInfo.InvariantCulture;
+    string KindLabel(string kind) => L[$"Changelog.Kind.{kind}"] is { ResourceNotFound: false } found ? found.Value : kind;
+    var chips = new List<KTabVm> { new(L["Changelog.Filter.All"].Value, Url.Content("~/changelog"), Model.Kind is null) };
+    chips.AddRange(Model.Kinds.Select(k => new KTabVm(KindLabel(k), Url.Content("~/changelog?kind=" + Uri.EscapeDataString(k)), Model.Kind == k)));
+}
+@section Head {
+    <meta name="robots" content="index" />
+}
+
+<partial name="K/_PageHeader" model='new KPageHeaderVm(L["Changelog.Title"].Value, L["Changelog.Lede"].Value)' />
+
+<div class="k-chlog" data-changelog>
+    <partial name="K/_Tabs" model='new KTabsVm(L["Changelog.FilterLabel"].Value, chips)' />
+
+    @if (Model.Page.IsEmpty)
+    {
+        <div data-changelog-empty>
+            <partial name="K/_Empty" model='new KEmptyVm(L["Changelog.Empty"].Value, null, null, null)' />
+        </div>
+    }
+    else
+    {
+        foreach (var group in Model.Page.Items.GroupBy(e => e.PublishedUtc.ToString("yyyy-MM", inv)))
+        {
+            <h2 class="k-chlog-month" dir="auto">@group.First().PublishedUtc.ToString("MMMM yyyy", culture)</h2>
+            <ol class="k-chlog-list">
+                @foreach (var e in group)
+                {
+                    var id = e.Id.ToString(inv);
+                    var title = e.TitleFor(CultureInfo.CurrentUICulture) ?? "";
+                    <li class="k-card k-chlog-entry" id="e@(id)" data-entry="@id" data-kind="@e.Kind">
+                        <div class="k-chlog-head">
+                            <span class="k-badge" data-kind-badge="@e.Kind">@KindLabel(e.Kind)</span>
+                            <time class="k-chlog-date" datetime="@e.PublishedUtc.ToString("yyyy-MM-dd'T'HH:mm'Z'", inv)">@e.PublishedUtc.ToString("d MMMM yyyy", culture)</time>
+                            <a class="k-chlog-anchor" href="#e@(id)" aria-label="@L["Changelog.Permalink", title]" title="@L["Changelog.Permalink", title]">#</a>
+                        </div>
+                        <h3 class="k-chlog-title" dir="auto">@title</h3>
+                        <div class="k-chlog-body" dir="auto">
+                            @foreach (var block in ChangelogText.Blocks(e.BodyFor(CultureInfo.CurrentUICulture)))
+                            {
+                                if (block.IsList)
+                                {
+                                    <ul>
+                                        @foreach (var line in block.Lines)
+                                        {
+                                            <li>@line</li>
+                                        }
+                                    </ul>
+                                }
+                                else
+                                {
+                                    <p>@block.Lines[0]</p>
+                                }
+                            }
+                        </div>
+                        @if (e.LinkHref is { } href && ChangelogService.IsInternalPath(href))
+                        {
+                            <p class="k-chlog-try"><k-button kind="glass" size="sm" href="@href">@L["Changelog.TryIt"]</k-button></p>
+                        }
+                    </li>
+                }
+            </ol>
+        }
+    }
+
+    <partial name="K/_Pager" model="Model.Pager" />
+</div>

@@ -3,12 +3,14 @@ using Kingshot_Utils.Features.Access;
 using Kingshot_Utils.Features.AllianceAccents;
 using Kingshot_Utils.Features.Accounts;
 using Kingshot_Utils.Features.BearHunt;
+using Kingshot_Utils.Features.Changelog;
 using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.GiftCodes;
 using Kingshot_Utils.Features.History;
 using Kingshot_Utils.Features.Mood;
 using Kingshot_Utils.Features.Theming;
 using Kingshot_Utils.Localization;
+using Kingshot_Utils.Settings;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http.Extensions;
 using Microsoft.AspNetCore.WebUtilities;
@@ -38,7 +40,11 @@ public static class ShellModelFactory
         "scout.compare",
         "scout.targets",
         "kvk.pairings",
+        MeChangelog,
     ];
+
+    /// <summary>The Me menu row for What's new: hidden while the changelog is off or its feature gate is Hidden.</summary>
+    private const string MeChangelog = "me.changelog";
 
     public static async Task<ShellModel> BuildAsync(HttpContext ctx, CancellationToken ct)
     {
@@ -91,6 +97,32 @@ public static class ShellModelFactory
         );
         var activeTab = active is { } found && tabs.Any(t => t.Id == found.TabId) ? found.TabId : null;
         var activeItem = activeTab is null ? null : active!.ItemKey;
+
+        // The Me menu, without the rows the owner switched off (What's new while the changelog is off).
+        var meLinks = SiteNavigation.MeMenu(visitor.UserId is not null, visitor.IsOwner).Where(m => !hidden.Contains(m.Key)).ToList();
+
+        // The "new" dots: which drawn items have an entry the visitor has not seen. A page for a dotted item (or /changelog) shows its dot
+        // on this response and clears it for the next one. A failure here only means no dots.
+        var dots = NavDotSet.Empty;
+        try
+        {
+            var navDots = services.GetRequiredService<NavDots>();
+            var visibleItems = tabs.SelectMany(t => t.Links).Select(l => l.Key).ToHashSet(StringComparer.Ordinal);
+            dots = await navDots.ComputeAsync(ctx, visitor.UserId, visibleItems, meLinks.Any(m => m.Key == MeChangelog), ct);
+            var clearKey = activeItem ?? (request.Path.Value?.TrimEnd('/').Equals("/changelog", StringComparison.OrdinalIgnoreCase) == true ? NavDots.ChangelogKey : null);
+            var isChangelogKey = clearKey == NavDots.ChangelogKey;
+            if (
+                clearKey is not null
+                && (isChangelogKey ? dots.Changelog : dots.Has(clearKey))
+                && NavDots.MayClear(ctx)
+                && Features.ViewAs.ViewAsState.Of(ctx) is null
+            )
+                await navDots.ClearAsync(ctx, visitor.UserId, clearKey, ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            log.LogWarning(ex, "The new-item dots are unavailable; rendering without them");
+        }
 
         // The count on the Codes tab (a failed read only costs the badge).
         var codesBadge = 0;
@@ -148,8 +180,9 @@ public static class ShellModelFactory
             visitor.AvatarUrl,
             DateTime.UtcNow,
             new ShellOptions(site.LanguageButton, site.SubnavStrip, site.TabbarSearchButton, site.CodesTabBadge),
-            SiteNavigation.MeMenu(visitor.UserId is not null, visitor.IsOwner),
-            codesBadge
+            meLinks,
+            codesBadge,
+            dots
         );
     }
 
@@ -191,6 +224,8 @@ public static class ShellModelFactory
                 hidden.Add("scout.targets");
             if (await Off("kvk.matchups"))
                 hidden.Add("kvk.pairings");
+            if (await Off(ChangelogFeatures.View) || !await services.GetRequiredService<ISettings>().GetAsync(ChangelogSettings.Enabled, ct))
+                hidden.Add(MeChangelog);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

@@ -44,6 +44,8 @@ Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.Events
     Scoped Kingshot_Utils.Features.Notifications.Handlers.NotifyOnLineupPublished
 Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.GiftCodes.GiftCodeExpiringSoon>
     Scoped Kingshot_Utils.Features.Notifications.Handlers.NotifyOnGiftCodeExpiring
+Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.Changelog.ChangelogEntryPublished>
+    Singleton factory
 Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.GiftCodes.GiftCodePublished>
     Scoped Kingshot_Utils.Features.GiftCodes.Redeem.QueueOnGiftCodePublished
     Scoped Kingshot_Utils.Features.Notifications.Handlers.NotifyOnGiftCodePublished
@@ -114,6 +116,18 @@ Kingshot_Utils.Features.BearHunt.BearHuntService
     Singleton Kingshot_Utils.Features.BearHunt.BearHuntService
 Kingshot_Utils.Features.BearHunt.BearHuntStore
     Singleton Kingshot_Utils.Features.BearHunt.BearHuntStore
+Kingshot_Utils.Features.Changelog.ChangelogPublishJob
+    Singleton Kingshot_Utils.Features.Changelog.ChangelogPublishJob
+Kingshot_Utils.Features.Changelog.ChangelogService
+    Singleton Kingshot_Utils.Features.Changelog.ChangelogService
+Kingshot_Utils.Features.Changelog.ChangelogStore
+    Singleton Kingshot_Utils.Features.Changelog.ChangelogStore
+Kingshot_Utils.Features.Changelog.ChangelogWindow
+    Singleton Kingshot_Utils.Features.Changelog.ChangelogWindow
+Kingshot_Utils.Features.Changelog.NavDots
+    Singleton Kingshot_Utils.Features.Changelog.NavDots
+Kingshot_Utils.Features.Changelog.NavSeenStore
+    Singleton Kingshot_Utils.Features.Changelog.NavSeenStore
 Kingshot_Utils.Features.Entry.IEntryContext
     Scoped Kingshot_Utils.Features.Entry.EntryContext
 Kingshot_Utils.Features.Entry.RememberVisitFilter
@@ -648,6 +662,7 @@ HOSTED SERVICES (start order)
     Kingshot_Utils.Features.Notifications.NotificationDeliveryJob
     Kingshot_Utils.Features.Notifications.NotificationRetentionJob
     Kingshot_Utils.Features.Notifications.GiftCodeExpiryReminderJob
+    Kingshot_Utils.Features.Changelog.ChangelogPublishJob
     Kingshot_Utils.MightPulse.ApiCallLog
     Kingshot_Utils.MightPulse.Storage.VisitorFetchLane
     Kingshot_Utils.MightPulse.Storage.ResourceViews
