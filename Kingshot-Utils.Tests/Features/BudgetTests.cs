@@ -25,7 +25,7 @@ public class BudgetTests
     // DC-2 (Arabic and wrapping fixes) adds about 0.5 KB: the Arabic resets, the countdown container query, the search-button hide rule.
     // View as user adds the owner's "viewing as" bar (61-viewas.css, about 0.4 KB).
     // Email sign-in adds one grid rule for its forms (.k-auth-form in 60-accounts.css, 47 bytes minified).
-    private const int RecordedStylesheetBytes = 118_722;
+    private const int RecordedStylesheetBytes = 119_791;
 
     /// <summary>The owner bundle (admin.min.css), which only the admin layout loads on top of app.min.css.</summary>
     private const int AdminStylesheetBytes = 40_000;
