@@ -70,14 +70,16 @@ public sealed record AdvisorPlan(string NextAction, AdvisorStep[] Steps, Advisor
         ];
         // The Town Center 26 cost comes from the building-costs table; without that row the gap is not shown and the page says so.
         var tc26 = data.Cost(AdvisorBuilding.TownCenter, ChecklistTarget);
-        AdvisorShortfall[] shortfalls = tc26 is null
+        // A row with a missing resource is as unknown as a missing row: nothing is recommended as affordable.
+        var known = tc26 is { IsComplete: true };
+        AdvisorShortfall[] shortfalls = !known
             ? []
             :
             [
-                new(AdvisorText.Get("Advisor.Resource.Bread"), Gap(tc26.Bread, account.Bread, account.BreadInChests)),
-                new(AdvisorText.Get("Advisor.Resource.Wood"), Gap(tc26.Wood, account.Wood, account.WoodInChests)),
-                new(AdvisorText.Get("Advisor.Resource.Stone"), Gap(tc26.Stone, account.Stone, account.StoneInChests)),
-                new(AdvisorText.Get("Advisor.Resource.Iron"), Gap(tc26.Iron, account.Iron, account.IronInChests)),
+                new(AdvisorText.Get("Advisor.Resource.Bread"), Gap(tc26!.Bread!.Value, account.Bread, account.BreadInChests)),
+                new(AdvisorText.Get("Advisor.Resource.Wood"), Gap(tc26!.Wood!.Value, account.Wood, account.WoodInChests)),
+                new(AdvisorText.Get("Advisor.Resource.Stone"), Gap(tc26!.Stone!.Value, account.Stone, account.StoneInChests)),
+                new(AdvisorText.Get("Advisor.Resource.Iron"), Gap(tc26!.Iron!.Value, account.Iron, account.IronInChests)),
             ];
 
         string next;
@@ -98,7 +100,7 @@ public sealed record AdvisorPlan(string NextAction, AdvisorStep[] Steps, Advisor
             next = AdvisorText.Get("Advisor.Plan.EnterEmbassyRange");
         else if (account.Embassy < 25 || account.Range < 25)
             next = AdvisorText.Get("Advisor.Plan.Bring25");
-        else if (tc26 is null)
+        else if (!known)
             next = AdvisorText.Get("Advisor.Plan.NoCostData");
         else if (shortfalls.Any(s => s.Amount is null or > 0))
             next = AdvisorText.Get("Advisor.Plan.GatherShortfall");
@@ -133,6 +135,6 @@ public sealed record AdvisorPlan(string NextAction, AdvisorStep[] Steps, Advisor
                 : AdvisorText.Get("Advisor.Event.ActiveStage");
 
         var day = (now - start).TotalDays;
-        return day < data.KvkDays.Count ? AdvisorText.Get(data.KvkDays[(int)day].AdviceKey) : null;
+        return day < data.KvkWindowDays && data.KvkDay((int)day + 1) is { } kvkDay ? AdvisorText.Get(kvkDay.AdviceKey) : null;
     }
 }

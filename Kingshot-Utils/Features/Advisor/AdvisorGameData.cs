@@ -4,10 +4,15 @@ namespace Kingshot_Utils.Features.Advisor;
 
 internal enum AdvisorBuilding { TownCenter, Embassy, Barracks, Range, Stable, Academy }
 
-internal sealed record AdvisorUpgradeRule(long Bread, long Wood, long Stone, long Iron, int BaseSeconds);
+/// <summary>A cost row. A resource the table does not hold is null (unknown), never zero: a free upgrade is stored as an explicit 0.</summary>
+internal sealed record AdvisorUpgradeRule(long? Bread, long? Wood, long? Stone, long? Iron, int BaseSeconds)
+{
+    /// <summary>True when all four resources are known, so a gap can be worked out.</summary>
+    internal bool IsComplete => Bread is not null && Wood is not null && Stone is not null && Iron is not null;
+}
 
 /// <summary>One KvK prep day: the activity that scores and the resource key of its advice sentence.</summary>
-internal sealed record AdvisorKvkDay(AdvisorActivity Activity, string AdviceKey, string? ThemeNameKey);
+internal sealed record AdvisorKvkDay(int Day, AdvisorActivity Activity, string AdviceKey, string? ThemeNameKey);
 
 /// <summary>
 /// The game figures the Advisor plans with, read once per request from the game-data tables (<c>building-costs</c>,
@@ -18,35 +23,43 @@ internal sealed class AdvisorGameData
 {
     private readonly Dictionary<(AdvisorBuilding, int), AdvisorUpgradeRule> _costs;
     private readonly Dictionary<int, AdvisorBuilding> _prerequisites;
+    private readonly IReadOnlyDictionary<int, AdvisorKvkDay> _kvkDays;
 
     private AdvisorGameData(
-        Dictionary<(AdvisorBuilding, int), AdvisorUpgradeRule> costs, Dictionary<int, AdvisorBuilding> prerequisites, IReadOnlyList<AdvisorKvkDay> kvkDays)
+        Dictionary<(AdvisorBuilding, int), AdvisorUpgradeRule> costs, Dictionary<int, AdvisorBuilding> prerequisites, IReadOnlyDictionary<int, AdvisorKvkDay> kvkDays, int kvkWindowDays)
     {
         _costs = costs;
         _prerequisites = prerequisites;
-        KvkDays = kvkDays;
+        _kvkDays = kvkDays;
+        KvkWindowDays = kvkWindowDays;
     }
 
     /// <summary>No data at all (every table missing).</summary>
-    internal static AdvisorGameData Empty { get; } = FromTables(null, null, null);
+    internal static AdvisorGameData Empty { get; } = FromTables(null, null, null, DefaultKvkWindowDays);
 
-    /// <summary>KvK prep days in order (day 1 first); empty when the table is missing.</summary>
-    internal IReadOnlyList<AdvisorKvkDay> KvkDays { get; }
+    internal const int DefaultKvkWindowDays = 5;
 
-    internal static async Task<AdvisorGameData> LoadAsync(IGameData data, CancellationToken ct) =>
+    /// <summary>How many days the KvK prep window lasts (the <c>game.kvk_prep_days</c> setting), whatever rows the table holds.</summary>
+    internal int KvkWindowDays { get; }
+
+    /// <summary>The row for a prep day by its own day number (1 first), or null when the table has none: only that day's advice is then missing.</summary>
+    internal AdvisorKvkDay? KvkDay(int day) => _kvkDays.GetValueOrDefault(day);
+
+    internal static async Task<AdvisorGameData> LoadAsync(IGameData data, int kvkWindowDays, CancellationToken ct) =>
         FromTables(
             await data.GetAsync(GameTables.BuildingCosts, ct),
             await data.GetAsync(GameTables.TownCenterPrerequisites, ct),
-            await data.GetAsync(GameTables.KvkPrepDays, ct));
+            await data.GetAsync(GameTables.KvkPrepDays, ct),
+            kvkWindowDays);
 
-    internal static AdvisorGameData FromTables(GameTable? costs, GameTable? prerequisites, GameTable? kvkDays)
+    internal static AdvisorGameData FromTables(GameTable? costs, GameTable? prerequisites, GameTable? kvkDays, int kvkWindowDays = DefaultKvkWindowDays)
     {
         var costMap = new Dictionary<(AdvisorBuilding, int), AdvisorUpgradeRule>();
         foreach (var row in costs?.Rows ?? [])
         {
-            // A row missing a resource keeps the figures it has: only a level or a time that is not there makes the row unusable.
+            // A row missing a resource keeps the figures it has (the gaps stay null): only a level or a time that is not there makes the row unusable.
             if (Parse(row.Text("building")) is { } building && row.Int("level") is { } level && row.Int("seconds") is { } seconds)
-                costMap[(building, level)] = new(row.Long("bread") ?? 0, row.Long("wood") ?? 0, row.Long("stone") ?? 0, row.Long("iron") ?? 0, seconds);
+                costMap[(building, level)] = new(row.Long("bread"), row.Long("wood"), row.Long("stone"), row.Long("iron"), seconds);
         }
 
         var prereqMap = new Dictionary<int, AdvisorBuilding>();
@@ -56,14 +69,14 @@ internal sealed class AdvisorGameData
                 prereqMap[level] = building;
         }
 
-        var days = new List<AdvisorKvkDay>();
-        foreach (var row in (kvkDays?.Rows ?? []).OrderBy(r => r.Int("day") ?? int.MaxValue))
+        var days = new Dictionary<int, AdvisorKvkDay>();
+        foreach (var row in kvkDays?.Rows ?? [])
         {
-            if (Enum.TryParse<AdvisorActivity>(row.Text("activity"), ignoreCase: true, out var activity) && row.Text("advice_key") is { } advice)
-                days.Add(new(activity, advice, row.Text("theme_name_key")));
+            if (row.Int("day") is { } day && Enum.TryParse<AdvisorActivity>(row.Text("activity"), ignoreCase: true, out var activity) && row.Text("advice_key") is { } advice)
+                days[day] = new(day, activity, advice, row.Text("theme_name_key"));
         }
 
-        return new(costMap, prereqMap, days);
+        return new(costMap, prereqMap, days, kvkWindowDays);
     }
 
     internal AdvisorUpgradeRule? Cost(AdvisorBuilding building, int level) => _costs.GetValueOrDefault((building, level));

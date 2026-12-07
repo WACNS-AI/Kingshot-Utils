@@ -63,6 +63,8 @@ public sealed class GameDataStore(IMySqlDb db, TimeProvider clock)
     public async Task SaveAsync(GameTableDraft draft, string? by, CancellationToken ct = default)
     {
         var now = clock.GetUtcNow().UtcDateTime;
+        if (draft.Rows.GroupBy(r => r.RowKey, StringComparer.OrdinalIgnoreCase).FirstOrDefault(g => g.Count() > 1) is { } clash)
+            throw new ArgumentException($"Row key '{clash.Key}' appears more than once (keys differ only by case).", nameof(draft));
         await db.InTransactionAsync(async (conn, tx) =>
         {
             await conn.ExecuteAsync(
@@ -87,9 +89,10 @@ public sealed class GameDataStore(IMySqlDb db, TimeProvider clock)
                 },
                 tx);
             var id = await conn.ExecuteScalarAsync<int>("SELECT id FROM game_tables WHERE slug = @slug", new { slug = draft.Slug }, tx);
+            // The database compares row keys without regard to case, so the reconciliation does too: a key that only changes case updates its row.
             var existing = (await conn.QueryAsync<DataRow>(
                 "SELECT row_key AS Row_Key, position AS Position, CAST(data_json AS CHAR) AS Data_Json FROM game_rows WHERE table_id = @id", new { id }, tx))
-                .ToDictionary(r => r.Row_Key, StringComparer.Ordinal);
+                .ToDictionary(r => r.Row_Key, StringComparer.OrdinalIgnoreCase);
 
             var position = 0;
             foreach (var row in draft.Rows)
@@ -107,7 +110,7 @@ public sealed class GameDataStore(IMySqlDb db, TimeProvider clock)
 
                 await conn.ExecuteAsync(
                     "INSERT INTO game_rows (table_id, row_key, position, data_json) VALUES (@id, @key, @position, @json) AS new "
-                        + "ON DUPLICATE KEY UPDATE position = new.position, data_json = new.data_json",
+                        + "ON DUPLICATE KEY UPDATE row_key = new.row_key, position = new.position, data_json = new.data_json",
                     new { id, key = row.RowKey, position = position++, json },
                     tx);
             }

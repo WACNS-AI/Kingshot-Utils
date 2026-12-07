@@ -71,7 +71,7 @@ public sealed record AdvisorGoalPlan(
             return new(AdvisorText.Get("Advisor.Goal.AlreadyMet"), [], [], now);
 
         // Every upgrade on the route needs a cost row; a gap in the tables means the plan cannot be timed, and it says so.
-        if (noData || jobs.Keys.Any(job => data.Cost(job.Building, job.Level) is null))
+        if (noData || jobs.Keys.Any(job => data.Cost(job.Building, job.Level) is not { IsComplete: true }))
             return new(AdvisorText.Get("Advisor.Goal.NoCostData"), [], []);
 
         if (active is not null && (activeEnd is null || activeEnd <= now))
@@ -187,10 +187,10 @@ public sealed record AdvisorGoalPlan(
             var cost = data.Cost(job.Building, job.Level)!;
             return
             [
-                new(AdvisorText.Get("Advisor.Resource.Bread"), Gap(cost.Bread, account.Bread, account.BreadInChests)),
-                new(AdvisorText.Get("Advisor.Resource.Wood"), Gap(cost.Wood, account.Wood, account.WoodInChests)),
-                new(AdvisorText.Get("Advisor.Resource.Stone"), Gap(cost.Stone, account.Stone, account.StoneInChests)),
-                new(AdvisorText.Get("Advisor.Resource.Iron"), Gap(cost.Iron, account.Iron, account.IronInChests)),
+                new(AdvisorText.Get("Advisor.Resource.Bread"), Gap(cost.Bread!.Value, account.Bread, account.BreadInChests)),
+                new(AdvisorText.Get("Advisor.Resource.Wood"), Gap(cost.Wood!.Value, account.Wood, account.WoodInChests)),
+                new(AdvisorText.Get("Advisor.Resource.Stone"), Gap(cost.Stone!.Value, account.Stone, account.StoneInChests)),
+                new(AdvisorText.Get("Advisor.Resource.Iron"), Gap(cost.Iron!.Value, account.Iron, account.IronInChests)),
             ];
         }
     }

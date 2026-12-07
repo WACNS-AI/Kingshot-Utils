@@ -3628,4 +3628,6 @@
   <data name="Settings.GameData.StaleAfterDays.Help" xml:space="preserve"><value>A table whose "checked on" date is older than this many days shows a warning next to its source.</value></data>
   <data name="Settings.GameData.HistoryKeepDays" xml:space="preserve"><value>Keep game-table change history for</value></data>
   <data name="Settings.GameData.HistoryKeepDays.Help" xml:space="preserve"><value>Older lines of the change history of game-table rows are deleted when the site starts.</value></data>
+  <data name="Settings.GameData.KvkPrepDays" xml:space="preserve"><value>Days in the KvK prep window</value></data>
+  <data name="Settings.GameData.KvkPrepDays.Help" xml:space="preserve"><value>How many days the Advisor treats as KvK preparation. A day with no row in the KvK prep days table simply has no advice.</value></data>
 </root>

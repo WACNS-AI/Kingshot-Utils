@@ -40,7 +40,7 @@ internal static class AdvisorStrategy
         var kvk = account.IsKvkPrep;
         var confirmed = account.EventConfirmed;
         var eventName = account.EventName;
-        if (start is null || end <= now || (kvk && (now - start.Value).TotalDays >= data.KvkDays.Count))
+        if (start is null || end <= now || (kvk && (now - start.Value).TotalDays >= data.KvkWindowDays))
         {
             if (next is null || account.Priority == AdvisorPriority.KvkReadiness)
                 return prioritize ? new(AdvisorText.Get("Advisor.Advice.SetWindow"), false) : null;
@@ -61,7 +61,19 @@ internal static class AdvisorStrategy
         if (start > now)
             return new(AdvisorText.Format("Advisor.Advice.Prepare", name, AdvisorText.When(start.Value)), prioritize);
 
-        var activity = kvk ? data.KvkDays[(int)(now - start.Value).TotalDays].Activity : account.ScoringActivity;
+        AdvisorActivity activity;
+        if (kvk)
+        {
+            // A prep day the table does not hold has no advice; the other days keep theirs.
+            if (data.KvkDay((int)(now - start.Value).TotalDays + 1) is not { } kvkDay)
+                return null;
+            activity = kvkDay.Activity;
+        }
+        else
+        {
+            activity = account.ScoringActivity;
+        }
+
         return new(ActiveAction(account, name, activity, now), prioritize);
     }
 

@@ -26,7 +26,7 @@ namespace Kingshot_Utils.Features.Advisor.Controllers;
 public sealed class AdvisorController(
     AdvisorAccountStore accounts, CurrentVisitor visitor, UserHomeStore home, GameCalendarService calendar, TimeProvider time,
     GovernorLinkStore links, IMightPulseClient mightPulse, RefreshService refresh, IAccessService access, BrowseOtherGate browse, PlayerRemovals removals,
-    IStringLocalizer<SharedResource> l, Kingshot_Utils.GameData.IGameData gameData
+    IStringLocalizer<SharedResource> l, Kingshot_Utils.GameData.IGameData gameData, Kingshot_Utils.Settings.ISettings settings
 ) : Controller
 {
     [HttpGet]
@@ -253,6 +253,6 @@ public sealed class AdvisorController(
                 kingdomEvent = AdvisorKingdomEvent.Next(value, now, feed.IsStale);
         }
 
-        return View("Index", new AdvisorPage(account, AdvisorPlan.Build(account, now, await AdvisorGameData.LoadAsync(gameData, ct), kingdomEvent), next, kingdomEvent));
+        return View("Index", new AdvisorPage(account, AdvisorPlan.Build(account, now, await AdvisorGameData.LoadAsync(gameData, await settings.GetAsync(Kingshot_Utils.GameData.GameDataSettings.KvkPrepDays, ct), ct), kingdomEvent), next, kingdomEvent));
     }
 }

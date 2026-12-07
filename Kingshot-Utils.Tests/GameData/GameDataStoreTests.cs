@@ -109,6 +109,22 @@ public sealed class GameDataStoreTests
         Assert.Equal(1, await db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM game_row_history h JOIN game_tables t ON t.id = h.table_id WHERE t.slug = 'hist'"));
     }
 
+    [Fact]
+    public async Task AKeyThatOnlyChangesCaseUpdatesItsRowInsteadOfDeletingIt()
+    {
+        using var f = new SiteFactory();
+        var db = f.Services.GetRequiredService<IMySqlDb>();
+        var store = new GameDataStore(db, new FakeTimeProvider(new DateTimeOffset(2026, 12, 7, 10, 0, 0, TimeSpan.Zero)));
+        await store.SaveAsync(Draft("casey", ("Abc", 1)), "owner");
+        await store.SaveAsync(Draft("casey", ("abc", 2)), "owner");
+
+        var row = Assert.Single((await store.LoadAsync("casey"))!.Rows);
+        Assert.Equal("abc", row.RowKey);
+        Assert.Equal(2L, row.Long("n"));
+        Assert.Equal(0, await db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM game_row_history h JOIN game_tables t ON t.id = h.table_id WHERE t.slug = 'casey' AND h.new_json IS NULL"));
+        await Assert.ThrowsAsync<ArgumentException>(() => store.SaveAsync(Draft("casey", ("x", 1), ("X", 2)), "owner"));
+    }
+
     private sealed class OneSeed(GameTableDraft draft) : IGameTableSeedSource
     {
         public IEnumerable<GameTableDraft> Seeds() => [draft];

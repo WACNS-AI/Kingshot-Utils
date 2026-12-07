@@ -62,7 +62,7 @@ public sealed class GameDataSeedTests
         Assert.Equal("Kvk.Theme.HeroesAndPets", table.Row("day:3")!.Text("theme_name_key"));
         Assert.Equal(
             [AdvisorActivity.Building, AdvisorActivity.Research, AdvisorActivity.HeroesAndPets, AdvisorActivity.Training, AdvisorActivity.Gear],
-            SeededAdvisorData.Value.KvkDays.Select(d => d.Activity));
+            Enumerable.Range(1, 5).Select(d => SeededAdvisorData.Value.KvkDay(d)!.Activity));
     }
 
     [Fact]

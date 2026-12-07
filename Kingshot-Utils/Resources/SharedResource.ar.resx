@@ -3628,4 +3628,6 @@
   <data name="Settings.GameData.StaleAfterDays.Help" xml:space="preserve"><value>الجدول الذي يكون تاريخ "آخر فحص" فيه أقدم من هذا العدد من الأيام يظهر بجانب مصدره تحذير.</value></data>
   <data name="Settings.GameData.HistoryKeepDays" xml:space="preserve"><value>مدة حفظ سجل تغييرات جداول اللعبة</value></data>
   <data name="Settings.GameData.HistoryKeepDays.Help" xml:space="preserve"><value>تُحذف الأسطر الأقدم من سجل تغييرات صفوف جداول اللعبة عند تشغيل الموقع.</value></data>
+  <data name="Settings.GameData.KvkPrepDays" xml:space="preserve"><value>عدد أيام نافذة التحضير لحرب المملكات</value></data>
+  <data name="Settings.GameData.KvkPrepDays.Help" xml:space="preserve"><value>عدد الأيام التي يعدّها المستشار تحضيراً لحرب المملكات. اليوم الذي لا صف له في جدول أيام التحضير لا تظهر له نصيحة.</value></data>
 </root>
