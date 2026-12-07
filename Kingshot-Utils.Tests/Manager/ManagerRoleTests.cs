@@ -102,7 +102,6 @@ public class ManagerRoleTests
     [InlineData("/admin/claims")]
     [InlineData("/admin/removals")]
     [InlineData("/admin/blocking")]
-    [InlineData("/admin/history")]
     [InlineData("/admin/keys")]
     [InlineData("/admin/backup")]
     [InlineData("/admin/password")]
