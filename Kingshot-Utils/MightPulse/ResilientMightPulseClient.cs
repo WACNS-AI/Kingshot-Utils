@@ -327,7 +327,40 @@ public sealed class ResilientMightPulseClient(
             : new MightPulseResult<UsageDto>(MightPulseStatus.QuotaExhausted, ErrorCode: "no_key");
     }
 
+    /// <summary>
+    /// A read as a page asks for it. When the live path ends without data for a reason a saved copy can cover (limit, paused, busy,
+    /// slow) and a stored copy exists, that copy is the answer, marked saved (<see cref="SavedCopyPolicy"/>). One database read, no call.
+    /// </summary>
     private async Task<MightPulseResult<T>> Run<T>(
+        MightPulseResource resource,
+        CallPriority priority,
+        bool refresh,
+        long? userId,
+        CancellationToken ct,
+        Func<IMightPulseClient, CancellationToken, Task<MightPulseResult<T>>> call,
+        bool miss = false
+    )
+    {
+        var result = await RunLive(resource, priority, refresh, userId, ct, call, miss).ConfigureAwait(false);
+        if (refresh || miss || SavedCopyPolicy.ReasonFor(result.Status, result.ErrorCode) is not { } reason)
+            return result;
+
+        var s = await settings.GetAsync(ct).ConfigureAwait(false);
+        if (!s.SavedCopyFallback)
+            return result;
+        if (
+            await ReadStoredAsync(resource.Key, ct).ConfigureAwait(false) is { Status: MightPulseStatus.Ok } copy
+            && Deserialize<T>(copy.Json) is { } stored
+        )
+        {
+            var saved = new MightPulseResult<T>(MightPulseStatus.Ok, stored, true, copy.DataAgeSeconds, ResourceKey: resource.Key, DataTime: copy.DataTime);
+            return SavedCopyPolicy.Apply(saved, reason, s, time.GetUtcNow());
+        }
+
+        return result;
+    }
+
+    private async Task<MightPulseResult<T>> RunLive<T>(
         MightPulseResource resource,
         CallPriority priority,
         bool refresh,
@@ -697,11 +730,20 @@ public sealed class ResilientMightPulseClient(
     {
         var s = await settings.GetAsync(ct).ConfigureAwait(false);
         await pool.EnsureLoadedAsync(ct).ConfigureAwait(false);
-        var fallback = s.CachedOnlyMode || !s.MightPulseApiEnabled || !pool.AnyAvailable(priority, s.InteractiveDailyReserve);
+        var anyKey = pool.AnyAvailable(priority, s.InteractiveDailyReserve);
+        var fallback = s.CachedOnlyMode || !s.MightPulseApiEnabled || !anyKey;
         var age = r.DataTime is { } dt ? (int)Math.Clamp((time.GetUtcNow() - dt).TotalSeconds, 0, int.MaxValue) : r.AgeSeconds;
         if (!fallback && r.DataTime is { } dataTime)
             await MaybeRefreshOnViewAsync(key, dataTime + TimeSpan.FromSeconds(r.AgeSeconds ?? 0), s, ct).ConfigureAwait(false);
-        return r with { IsStale = fallback, AgeSeconds = age };
+        if (!fallback)
+            return r with { IsStale = false, AgeSeconds = age };
+
+        // The site is in fallback: this copy stands in for a live read that cannot run, so it is marked saved (limit applies).
+        var reason =
+            s.CachedOnlyMode || !s.MightPulseApiEnabled ? SavedCopyPolicy.Paused
+            : pool.Snapshot() is { Count: > 0 } snap && snap.All(h => h.BreakerOpen) ? SavedCopyPolicy.Busy
+            : SavedCopyPolicy.Limit;
+        return SavedCopyPolicy.Apply(r with { AgeSeconds = age }, reason, s, time.GetUtcNow());
     }
 
     /// <summary>
