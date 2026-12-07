@@ -36,7 +36,8 @@ public sealed class AppSettings : ISettings
 
     private sealed record Row(object Value, DateTime UpdatedUtc, string? UpdatedBy);
 
-    private sealed record Cache(IReadOnlyDictionary<string, Row> Rows, DateTimeOffset ExpiresAt);
+    /// <summary>Rows: the usable values. Existing: every key that has a stored row, usable or not (a reset must delete an unreadable row too).</summary>
+    private sealed record Cache(IReadOnlyDictionary<string, Row> Rows, IReadOnlySet<string> Existing, DateTimeOffset ExpiresAt);
 
     private sealed record StoredRow(string Setting_Key, string Value_Json, DateTime Updated_Utc, string? Updated_By);
 
@@ -196,15 +197,17 @@ public sealed class AppSettings : ISettings
             ct: ct
         );
         var map = new Dictionary<string, Row>(StringComparer.Ordinal);
+        var existing = new HashSet<string>(StringComparer.Ordinal);
         foreach (var r in rows)
         {
+            existing.Add(r.Setting_Key);
             if (!_defs.TryGetValue(r.Setting_Key, out var def))
                 continue;
             if (TryRead(def, r.Value_Json) is { } value)
                 map[def.Key] = new Row(value, r.Updated_Utc, r.Updated_By);
         }
 
-        return _cache = new Cache(map, _clock.GetUtcNow() + CacheLifetime);
+        return _cache = new Cache(map, existing, _clock.GetUtcNow() + CacheLifetime);
     }
 
     private object? TryRead(SettingDef def, string stored)
@@ -253,7 +256,7 @@ public sealed class AppSettings : ISettings
             foreach (var (def, value) in changes)
             {
                 var old = Effective(def with { Retired = false }, cache);
-                var hasRow = cache.Rows.ContainsKey(def.Key);
+                var hasRow = cache.Existing.Contains(def.Key);
                 if (value is null)
                 {
                     if (hasRow)
@@ -264,7 +267,7 @@ public sealed class AppSettings : ISettings
                     if (hasRow)
                         writes.Add((def, null, old));
                 }
-                else if (!hasRow || !SettingValues.Same(def, value, old))
+                else if (!cache.Rows.ContainsKey(def.Key) || !SettingValues.Same(def, value, old))
                 {
                     writes.Add((def, value, old));
                 }
@@ -294,16 +297,24 @@ public sealed class AppSettings : ISettings
                 );
 
                 var rows = new Dictionary<string, Row>(cache.Rows, StringComparer.Ordinal);
+                var existing = new HashSet<string>(cache.Existing, StringComparer.Ordinal);
                 foreach (var (def, value, old) in writes)
                 {
                     if (value is null)
+                    {
                         rows.Remove(def.Key);
+                        existing.Remove(def.Key);
+                    }
                     else
+                    {
                         rows[def.Key] = new Row(value, now, Cap(by));
+                        existing.Add(def.Key);
+                    }
+
                     done.Add((def, old, value ?? def.Default, value is null));
                 }
 
-                _cache = new Cache(rows, cache.ExpiresAt);
+                _cache = new Cache(rows, existing, cache.ExpiresAt);
             }
         }
         finally

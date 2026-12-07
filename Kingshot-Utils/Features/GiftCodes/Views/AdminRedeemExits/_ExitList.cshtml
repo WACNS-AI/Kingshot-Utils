@@ -1,0 +1,62 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.GiftCodes.Controllers
+@using Kingshot_Utils.Settings
+@using Kingshot_Utils.Features.GiftCodes
+@using static Kingshot_Utils.Features.GiftCodes.RedeemViewHelpers
+@model RedeemExitsPageModel
+@{ var resting = Model.Exits.Count(e => e.CoolingUntilUtc is not null); }
+<section class="k-card k-gx-sec" aria-labelledby="redeem-exits" data-redeem-exits>
+    <header class="k-gx-head">
+        <h2 class="k-gx-title" id="redeem-exits">@L["Admin.GiftRedeem.Exits"]</h2>
+    </header>
+    <p class="k-gx-lede">@L["Admin.GiftRedeem.ExitsHelp"]</p>
+    <form method="post" action="/admin/gift-redeem/exits/direct" class="k-gx-stack" data-redeem-direct>
+        @Html.AntiForgeryToken()
+        <k-check type="switch" id="gr-direct" name="useDirect" value="true" checked="@Model.Settings.GiftRedeemUseDirect" label="@L["Admin.GiftRedeem.Set.UseDirect"].Value" />
+        <div class="k-gx-actions">
+            <k-button type="submit" kind="filled">@L["Admin.Settings.Save"]</k-button>
+        </div>
+    </form>
+    @if (Model.Exits.Count == 0)
+    {
+        <div data-exits-empty>
+            <partial name="K/_Empty" model='new KEmptyVm(L["Admin.GiftRedeem.ExitsNone"].Value, null, null, null)' />
+        </div>
+    }
+    else
+    {
+        <p class="k-gx-lede" data-exits-summary>@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.ExitsHint"].Value, Num(Model.Exits.Count), Num(resting))</p>
+            <k-table caption="@L["Admin.GiftRedeem.Exits"].Value">
+                    <thead>
+                    <tr>
+                        <th scope="col">@L["Admin.GiftRedeem.Exit"]</th>
+                        <th scope="col">@L["Admin.GiftRedeem.State"]</th>
+                        <th scope="col" class="k-num">@L["Admin.GiftRedeem.ExitCalls"]</th>
+                        <th scope="col" class="k-num">@L["Admin.GiftRedeem.ExitProblems"]</th>
+                        <th scope="col">@L["Admin.GiftRedeem.ExitLast"]</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var e in Model.Exits)
+                    {
+                        <tr data-exit="@e.Label">
+                            <th scope="row" dir="ltr" data-label="@L["Admin.GiftRedeem.Exit"]">@if (e.IsProxy) { <code>@e.Label</code> } else { @L["Admin.GiftRedeem.ExitDirect"] }</th>
+                            <td data-label="@L["Admin.GiftRedeem.State"]">
+                                @if (e.CoolingUntilUtc is { } rest)
+                                {
+                                    <span class="k-badge k-badge--loss" data-exit-resting>@L["Admin.GiftRedeem.ExitResting"] <time datetime="@Iso(rest)" data-local="both">@Plain(rest)</time></span>
+                                }
+                                else
+                                {
+                                    <span class="k-badge k-badge--win">@L["Admin.GiftRedeem.ExitReady"]</span>
+                                }
+                            </td>
+                            <td class="k-num" data-label="@L["Admin.GiftRedeem.ExitCalls"]">@Num(e.Calls)</td>
+                            <td class="k-num" data-label="@L["Admin.GiftRedeem.ExitProblems"]">@Num(e.Problems)</td>
+                            <td dir="ltr" data-label="@L["Admin.GiftRedeem.ExitLast"]">@(e.LastMessage ?? "—")</td>
+                        </tr>
+                    }
+                    </tbody>
+                </k-table>
+    }
+</section>

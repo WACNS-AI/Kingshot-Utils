@@ -5,8 +5,33 @@ using Kingshot_Utils.Settings;
 
 namespace Kingshot_Utils.Features.GiftCodes;
 
-/// <summary>The auto-redeem settings as typed. Tag lists are comma or space separated; a blank secret keeps the stored one.</summary>
-public sealed class GiftRedeemSettingsForm
+/// <summary>The notices every redeem page shows: the code of what just happened (and its numbers) and the codes of what went wrong.</summary>
+public sealed record RedeemNotices(
+    IReadOnlyList<string> Errors,
+    string? Done,
+    string? Detail = null,
+    string? Detail2 = null,
+    string? Detail3 = null
+)
+{
+    public static readonly RedeemNotices None = new([], null);
+}
+
+/// <summary>The four pages of the redeem area, for the tab row.</summary>
+public enum RedeemTab
+{
+    Queue,
+    Proxies,
+    Exits,
+    Limits,
+}
+
+/// <summary>
+/// The Limits page's settings as typed: what the redeemer may do (rate, retries, pauses, sync, who may register, reCAPTCHA, the
+/// service address and key). A field the form does not carry keeps the stored value; the proxy fields are not here, so saving this
+/// page can never change them. Tag lists are comma or space separated; a blank secret keeps the stored one.
+/// </summary>
+public sealed class RedeemLimitsForm
 {
     public bool Enabled { get; set; }
     public int? PerMinute { get; set; }
@@ -25,20 +50,13 @@ public sealed class GiftRedeemSettingsForm
     public string? SyncLeavers { get; set; }
     public string? Endpoint { get; set; }
     public string? SigningKey { get; set; }
-
-    public bool UseDirect { get; set; }
-    public string? ProxyCheckUrl { get; set; }
-    public int? ProxyCheckSeconds { get; set; }
-    public int? ProxyCheckParallel { get; set; }
-    public int? ProxyMax { get; set; }
-    public int? ProxySourceSeconds { get; set; }
     public bool RecaptchaEnabled { get; set; }
     public string? RecaptchaKind { get; set; }
     public string? RecaptchaSiteKey { get; set; }
     public string? RecaptchaSecret { get; set; }
     public double? RecaptchaMinScore { get; set; }
 
-    public static GiftRedeemSettingsForm From(SiteSettings s) =>
+    public static RedeemLimitsForm From(SiteSettings s) =>
         new()
         {
             Enabled = s.GiftRedeemEnabled,
@@ -55,12 +73,6 @@ public sealed class GiftRedeemSettingsForm
             SyncLeavers = s.GiftRedeemSyncLeavers.ToString(),
             Endpoint = s.GiftRedeemEndpoint,
             SigningKey = s.GiftRedeemSigningKey,
-            UseDirect = s.GiftRedeemUseDirect,
-            ProxyCheckUrl = s.GiftRedeemProxyCheckUrl,
-            ProxyCheckSeconds = s.GiftRedeemProxyCheckSeconds,
-            ProxyCheckParallel = s.GiftRedeemProxyCheckParallel,
-            ProxyMax = s.GiftRedeemProxyMax,
-            ProxySourceSeconds = s.GiftRedeemProxySourceSeconds,
             RecaptchaEnabled = s.RecaptchaEnabled,
             RecaptchaKind = s.RecaptchaKind.ToString(),
             RecaptchaSiteKey = s.RecaptchaSiteKey,
@@ -68,8 +80,28 @@ public sealed class GiftRedeemSettingsForm
         };
 }
 
+/// <summary>The Proxies page's settings as typed: how proxies are checked and how many are kept. A field left out keeps the stored value.</summary>
+public sealed class RedeemProxySettingsForm
+{
+    public string? ProxyCheckUrl { get; set; }
+    public int? ProxyCheckSeconds { get; set; }
+    public int? ProxyCheckParallel { get; set; }
+    public int? ProxyMax { get; set; }
+    public int? ProxySourceSeconds { get; set; }
+
+    public static RedeemProxySettingsForm From(SiteSettings s) =>
+        new()
+        {
+            ProxyCheckUrl = s.GiftRedeemProxyCheckUrl,
+            ProxyCheckSeconds = s.GiftRedeemProxyCheckSeconds,
+            ProxyCheckParallel = s.GiftRedeemProxyCheckParallel,
+            ProxyMax = s.GiftRedeemProxyMax,
+            ProxySourceSeconds = s.GiftRedeemProxySourceSeconds,
+        };
+}
+
+/// <summary>The Queue page: run state, progress per code, adding players, rosters and the registered IDs.</summary>
 public sealed record AdminGiftRedeemPageModel(
-    GiftRedeemSettingsForm Form,
     SiteSettings Settings,
     RedeemState State,
     bool Paused,
@@ -78,31 +110,34 @@ public sealed record AdminGiftRedeemPageModel(
     long Players,
     long PausedPlayers,
     IReadOnlyList<GiftCodePlayer> Recent,
-    bool HasRecaptchaSecret,
-    IReadOnlyList<string> Errors,
-    string? Done,
-    string? DoneDetail,
-    string? DoneDetail2 = null,
-    string? DoneDetail3 = null,
-    IReadOnlyList<ExitStatus>? Exits = null,
-    IReadOnlyList<GiftProxyEntry>? Proxies = null,
-    ProxyTaskStatus? ProxyTask = null,
-    PlayerListFilter? PlayerFilter = null,
-    long PlayerMatches = 0,
-    ProxyListFilter? ProxyFilter = null,
-    IReadOnlyList<GiftProxyEntry>? ProxiesShown = null,
-    int CallsPerMinute = 1,
-    KeysetPage<GiftCodePlayer>? PlayerPage = null,
-    Paged<GiftProxyEntry>? ProxyPage = null
+    RedeemNotices Notices,
+    PlayerListFilter PlayerFilter,
+    long PlayerMatches,
+    int CallsPerMinute,
+    KeysetPage<GiftCodePlayer> PlayerPage
 )
 {
-    public PlayerListFilter PlayerList => PlayerFilter ?? PlayerListFilter.None;
-    public ProxyListFilter ProxyList => ProxyFilter ?? ProxyListFilter.None;
-
     /// <summary>The newer/older links of the filtered registered-ID list; it opens at the fragment of its own fold.</summary>
-    public PagerVm PlayerPager =>
-        PlayerPage is null ? new PagerVm(1, 1, 0) : PagerVm.ForKeyset(PlayerPage, "players");
+    public PagerVm PlayerPager => PagerVm.ForKeyset(PlayerPage, "players");
 }
+
+/// <summary>The Proxies page: the stored list (filtered and paged), the background run, adding proxies and the proxy settings.</summary>
+public sealed record RedeemProxiesPageModel(
+    SiteSettings Settings,
+    RedeemProxySettingsForm Form,
+    IReadOnlyList<GiftProxyEntry> Proxies,
+    IReadOnlyList<GiftProxyEntry> ProxiesShown,
+    Paged<GiftProxyEntry> ProxyPage,
+    ProxyListFilter Filter,
+    ProxyTaskStatus? Task,
+    RedeemNotices Notices
+);
+
+/// <summary>The Exits page: how each connection (the server's own and every proxy) is doing.</summary>
+public sealed record RedeemExitsPageModel(SiteSettings Settings, IReadOnlyList<ExitStatus> Exits, RedeemNotices Notices);
+
+/// <summary>The Limits page: the settings form.</summary>
+public sealed record RedeemLimitsPageModel(RedeemLimitsForm Form, bool HasRecaptchaSecret, RedeemNotices Notices);
 
 public sealed record CodeClaimsPageModel(CodeProgress Progress, string Status, KeysetPage<CodeClaimPlayer> Page)
 {

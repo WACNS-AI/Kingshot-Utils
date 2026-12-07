@@ -339,4 +339,36 @@ public class AppSettingsTests
         Assert.IsType<AppSettings>(f.Services.GetRequiredService<ISettings>());
         Assert.Equal(0, await f.Services.GetRequiredService<IMySqlDb>().ExecuteScalarAsync<int>("SELECT COUNT(*) FROM app_settings"));
     }
+
+    [Fact]
+    public async Task An_invalid_stored_row_is_deleted_by_reset_and_by_setting_the_default()
+    {
+        using var r = Create();
+        await r.Db.ExecuteAsync("INSERT INTO app_settings (setting_key, value_json, updated_utc) VALUES ('test.min_points', '99999', UTC_TIMESTAMP(6)), ('test.flag', '\"bad\"', UTC_TIMESTAMP(6))");
+        Assert.Equal(100, await r.Settings.GetAsync(Points));
+
+        await r.Settings.ResetAsync("test.min_points", "owner");
+        Assert.True((await r.Settings.SetAsync("test.flag", "true", "owner")).Ok); // the default: removes the unreadable row
+        Assert.Equal(0, await r.Db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM app_settings"));
+    }
+
+    [Fact]
+    public async Task An_undecryptable_sensitive_row_is_deleted_by_reset()
+    {
+        using var r = Create();
+        await r.Db.ExecuteAsync("INSERT INTO app_settings (setting_key, value_json, updated_utc) VALUES ('test.secret', '{\"enc\":\"garbage\"}', UTC_TIMESTAMP(6))");
+        Assert.Equal("", await r.Settings.GetAsync(Secret));
+        await r.Settings.ResetAsync("test.secret", "owner");
+        Assert.Equal(0, await r.Db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM app_settings"));
+    }
+
+    [Fact]
+    public async Task The_sweep_deletes_an_invalid_retired_row()
+    {
+        using var r = Create();
+        await r.Db.ExecuteAsync("INSERT INTO app_settings (setting_key, value_json, updated_utc) VALUES ('test.old', '\"not a number\"', UTC_TIMESTAMP(6))");
+        var sweep = new RetiredSettingsSweep(r.Settings, Defs, Microsoft.Extensions.Logging.Abstractions.NullLogger<RetiredSettingsSweep>.Instance);
+        Assert.Equal(1, await sweep.RunAsync(CancellationToken.None));
+        Assert.Equal(0, await r.Db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM app_settings"));
+    }
 }

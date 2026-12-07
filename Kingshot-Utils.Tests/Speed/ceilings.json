@@ -111,6 +111,18 @@
     "queries": 12,
     "ms": 250
   },
+  "admin/gift-redeem/exits": {
+    "queries": 4,
+    "ms": 250
+  },
+  "admin/gift-redeem/limits": {
+    "queries": 3,
+    "ms": 250
+  },
+  "admin/gift-redeem/proxies": {
+    "queries": 4,
+    "ms": 250
+  },
   "admin/gift-redeem/code/{codeId:long}/claims": {
     "queries": 5,
     "ms": 250
