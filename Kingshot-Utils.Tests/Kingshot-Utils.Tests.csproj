@@ -37,6 +37,8 @@
     <None Update="Fixtures\*.txt" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Speed\ceilings.json" CopyToOutputDirectory="PreserveNewest" />
     <None Update="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+    <!-- How long each test class took in CI, so the CI shards balance (see Infrastructure/TestShards.cs). -->
+    <None Update="Kingshot-Utils.Tests.shard-weights.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
