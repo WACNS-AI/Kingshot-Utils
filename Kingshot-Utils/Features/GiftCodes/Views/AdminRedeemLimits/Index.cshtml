@@ -1,0 +1,12 @@
+@{ Layout = "_AdminLayout"; }
+@using Kingshot_Utils.Features.GiftCodes
+@model RedeemLimitsPageModel
+@{
+    PageModules.Use(Context, PageModules.Admin);
+    ViewData["Title"] = L["Admin.GiftRedeem.Title.Limits"].Value;
+}
+
+<div class="k-gx">
+    <partial name="_RedeemHeader" model='(RedeemTab.Limits, Model.Notices)' />
+    <partial name="_LimitsForm" model="Model" />
+</div>

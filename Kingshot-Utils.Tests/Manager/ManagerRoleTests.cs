@@ -62,6 +62,9 @@ public class ManagerRoleTests
     [InlineData("/admin/controls")]
     [InlineData("/admin/gift-codes")]
     [InlineData("/admin/gift-redeem")]
+    [InlineData("/admin/gift-redeem/proxies")]
+    [InlineData("/admin/gift-redeem/exits")]
+    [InlineData("/admin/gift-redeem/limits")]
     [InlineData("/admin/data")]
     [InlineData("/admin/crawler")]
     public async Task A_manager_can_open_staff_pages(string url)

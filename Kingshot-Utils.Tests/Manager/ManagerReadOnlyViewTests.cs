@@ -25,6 +25,9 @@ public partial class ManagerReadOnlyViewTests
         "/admin/bear-hunt",
         "/admin/gift-codes",
         "/admin/gift-redeem",
+        "/admin/gift-redeem/proxies",
+        "/admin/gift-redeem/exits",
+        "/admin/gift-redeem/limits",
         "/admin/usage",
         "/admin/crawler",
         "/admin/data",
@@ -133,6 +136,9 @@ public partial class ManagerReadOnlyViewTests
                 "/admin/history",
                 "/admin/bear-hunt",
                 "/admin/gift-redeem",
+                "/admin/gift-redeem/proxies",
+                "/admin/gift-redeem/exits",
+                "/admin/gift-redeem/limits",
                 "/admin",
             }
         )
@@ -214,7 +220,7 @@ public partial class ManagerReadOnlyViewTests
         );
         await env.Get<RedeemProxyTasks>().Completion;
 
-        async Task<string> Page(string query) => await PageAsync(owner, "/admin/gift-redeem" + query);
+        async Task<string> Page(string query) => await PageAsync(owner, "/admin/gift-redeem/proxies" + query);
         int Rows(string html) => Regex.Matches(html, "<tr [^>]*data-proxy=\"").Count;
         int Removes(string html) => Regex.Matches(html, "action=\"/admin/gift-redeem/proxies/[0-9a-f]+/remove\"").Count;
 

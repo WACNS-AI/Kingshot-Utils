@@ -1,3 +1,4 @@
+using System.Net;
 using System.Text.RegularExpressions;
 using Kingshot_Utils.Features.GiftCodes.Controllers;
 using Kingshot_Utils.Features.GiftCodes.Redeem;
@@ -114,7 +115,7 @@ public partial class RedeemListFilterTests
     }
 
     [Fact]
-    public async Task Proxies_filter_by_text_status_and_type_and_keep_the_player_filter()
+    public async Task Proxies_filter_by_text_status_and_type()
     {
         using var env = new RedeemEnv();
         await AddPlayerAsync(env, "111111111", "Hero");
@@ -132,7 +133,7 @@ public partial class RedeemListFilterTests
 
         async Task<List<string>> Shown(string query) =>
             ProxyRow()
-                .Matches(await (await owner.GetAsync("/admin/gift-redeem" + query)).Content.ReadAsStringAsync())
+                .Matches(await (await owner.GetAsync("/admin/gift-redeem/proxies" + query)).Content.ReadAsStringAsync())
                 .Select(m => m.Groups[1].Value)
                 .ToList();
 
@@ -144,40 +145,36 @@ public partial class RedeemListFilterTests
         Assert.Equal(["socks5://203.0.113.8:1080"], await Shown("?xs=failed&xt=socks5"));
         Assert.Empty(await Shown("?xs=unchecked"));
 
-        var html = await (await owner.GetAsync("/admin/gift-redeem?xt=socks4&pq=hero")).Content.ReadAsStringAsync();
+        var html = await (await owner.GetAsync("/admin/gift-redeem/proxies?xt=socks4")).Content.ReadAsStringAsync();
         Assert.Contains("data-proxies-none-match", html);
         Assert.Contains("data-proxies-matches=\"0\"", html);
         Assert.Contains("data-proxies-stored=\"3\"", html); // the stored count is never filtered
-        // Each list's form carries the other list's filter; clearing one keeps the other.
-        Assert.Contains("<input type=\"hidden\" name=\"pq\" value=\"hero\" />", html);
-        Assert.Matches("<a[^>]*data-proxies-filter-clear[^>]*href=\"/admin/gift-redeem[?]pq=hero#proxies\"", html);
-        Assert.Contains("<input type=\"hidden\" name=\"xt\" value=\"socks4\" />", html);
+        Assert.Matches("<a[^>]*data-proxies-filter-clear[^>]*href=\"/admin/gift-redeem/proxies#proxies\"", html);
+    }
+
+    [Theory]
+    [InlineData("?xq=203", "/admin/gift-redeem/proxies?xq=203")]
+    [InlineData("?xt=socks5&xp=2", "/admin/gift-redeem/proxies?xt=socks5&xp=2")]
+    [InlineData("?done=proxies-started", "/admin/gift-redeem/proxies?done=proxies-started")]
+    [InlineData("?error=proxies-busy", "/admin/gift-redeem/proxies?error=proxies-busy")]
+    public async Task The_old_redeem_address_with_a_proxy_filter_page_or_result_goes_to_the_proxies_page(string query, string expected)
+    {
+        using var env = new RedeemEnv();
+        var owner = await AdminSession.SignedInAsync(env.Site);
+        var response = await owner.GetAsync("/admin/gift-redeem" + query);
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Equal(expected, response.Headers.Location!.OriginalString);
     }
 
     [Fact]
-    public async Task Filtering_proxies_keeps_the_registered_id_lists_cursor()
+    public async Task The_old_settings_address_goes_to_the_limits_page_and_a_plain_queue_visit_stays()
     {
         using var env = new RedeemEnv();
-        await AddPlayerAsync(env, "111111111", "Hero");
         var owner = await AdminSession.SignedInAsync(env.Site);
-        await owner.PostFormAsync(
-            "/admin/gift-redeem",
-            "/admin/gift-redeem/proxies/import",
-            new() { ["proxies"] = "socks5://203.0.113.7:1080", ["type"] = "http" }
-        );
-        await env.Get<RedeemProxyTasks>().Completion;
-
-        var html = await (await owner.GetAsync("/admin/gift-redeem?xt=socks5&before=1-100000000")).Content.ReadAsStringAsync();
-        // The proxy filter form posts the cursor back, and clearing the proxy filter keeps it too.
-        Assert.Contains("<input type=\"hidden\" name=\"before\" value=\"1-100000000\" />", html);
-        Assert.Matches("<a[^>]*data-proxies-filter-clear[^>]*href=\"/admin/gift-redeem[?]before=1-100000000#proxies\"", html);
-
-        var newer = await (await owner.GetAsync("/admin/gift-redeem?xt=socks5&after=1-100000000")).Content.ReadAsStringAsync();
-        Assert.Contains("<input type=\"hidden\" name=\"after\" value=\"1-100000000\" />", newer);
-
-        // No cursor: nothing is added.
-        var plain = await (await owner.GetAsync("/admin/gift-redeem?xt=socks5")).Content.ReadAsStringAsync();
-        Assert.DoesNotContain("name=\"before\"", plain);
+        var old = await owner.GetAsync("/admin/gift-redeem/settings");
+        Assert.Equal(HttpStatusCode.MovedPermanently, old.StatusCode);
+        Assert.Equal("/admin/gift-redeem/limits", old.Headers.Location!.OriginalString);
+        Assert.Equal(HttpStatusCode.OK, (await owner.GetAsync("/admin/gift-redeem?pq=hero")).StatusCode);
     }
 
     [Theory]
