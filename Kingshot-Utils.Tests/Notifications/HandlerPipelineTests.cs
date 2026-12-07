@@ -139,6 +139,26 @@ public sealed class HandlerPipelineTests
     }
 
     [Fact]
+    public async Task A_feature_the_owner_limited_to_owners_also_limits_the_players_a_source_names()
+    {
+        using var k = new NotifyKit();
+        var owner = await k.UserAsync("owner");
+        var player = await k.UserAsync("player");
+        await k.Db.ExecuteAsync("INSERT INTO user_roles (user_id, role_id) VALUES (@owner, 2)", new { owner });
+        await LinkAsync(k, owner, "910600001");
+        await LinkAsync(k, player, "910600002");
+        var ev = await EventAsync(k, Now.AddHours(9));
+        await SignUpAsync(k, ev.Id, "910600001");
+        await SignUpAsync(k, ev.Id, "910600002");
+        await k.Get<Kingshot_Utils.Features.Access.FeatureAccessStore>().SaveAsync(EventFeatures.Signups, "owner");
+
+        await k.Get<LineupService>().SetPublishedAsync(ev, true);
+        await k.Fanout.RunOnceAsync(CancellationToken.None);
+
+        Assert.Equal([owner], await RecipientsAsync(k, NotifyTypes.LineupPublished));
+    }
+
+    [Fact]
     public async Task Bear_results_tell_the_expected_and_joined_their_rank_and_one_hunt_alerts_once_in_the_repeat_window()
     {
         using var k = new NotifyKit();

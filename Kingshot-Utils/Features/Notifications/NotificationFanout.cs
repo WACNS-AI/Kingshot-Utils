@@ -117,6 +117,13 @@ public sealed class NotificationFanout(
                 if (_audiences.FirstOrDefault(a => a.TypeKey == type.Key) is { } audience)
                 {
                     var members = await audience.ResolveAsync(message, ct).ConfigureAwait(false);
+                    // The feature's gate (owner only, a paid plan) applies to the people a source names as well.
+                    if (filter.OwnerOnly || filter.MinPlanRank is not null)
+                    {
+                        var passing = await store.PassingAsync(filter, members.Select(m => m.UserId).Distinct().ToList(), now, ct).ConfigureAwait(false);
+                        members = members.Where(m => passing.Contains(m.UserId)).ToList();
+                    }
+
                     await AddMembersAsync(message, type, cfg, userChannels, members, now, rows, ct).ConfigureAwait(false);
                     await FlushAsync(true).ConfigureAwait(false);
                     break;

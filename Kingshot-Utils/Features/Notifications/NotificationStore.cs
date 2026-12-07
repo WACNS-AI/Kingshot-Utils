@@ -356,6 +356,40 @@ public sealed class NotificationStore(IMySqlDb db)
     public Task<IReadOnlyList<long>> UserPageAsync(AudienceFilter f, long afterId, int limit, DateTime now, CancellationToken ct)
     {
         var sql = new StringBuilder("SELECT u.id FROM users u WHERE u.id > @afterId AND u.banned_utc IS NULL");
+        sql.Append(FilterSql(f));
+        sql.Append(" ORDER BY u.id LIMIT @limit");
+        return db.QueryAsync<long>(
+            sql.ToString(),
+            new
+            {
+                afterId,
+                limit,
+                seenSince = f.SeenSince,
+                now,
+                minPlanRank = f.MinPlanRank,
+                claimedCode = f.ExcludeClaimedCodeId,
+            },
+            ct: ct
+        );
+    }
+
+    /// <summary>
+    /// Of <paramref name="ids"/>, the users that pass the filter (not banned, and the owner role or plan rank the filter asks for). For a
+    /// type whose people come from a source (sign-ups, hunt entries): the feature gate still applies to each of them.
+    /// </summary>
+    public async Task<IReadOnlySet<long>> PassingAsync(AudienceFilter f, IReadOnlyCollection<long> ids, DateTime now, CancellationToken ct)
+    {
+        var result = new HashSet<long>();
+        var sql = "SELECT u.id FROM users u WHERE u.id IN @ids AND u.banned_utc IS NULL" + FilterSql(f);
+        foreach (var chunk in ids.Distinct().Chunk(1000))
+            foreach (var id in await db.QueryAsync<long>(sql, new { ids = chunk, seenSince = f.SeenSince, now, minPlanRank = f.MinPlanRank, claimedCode = f.ExcludeClaimedCodeId }, ct: ct).ConfigureAwait(false))
+                result.Add(id);
+        return result;
+    }
+
+    private static string FilterSql(AudienceFilter f)
+    {
+        var sql = new StringBuilder();
         if (f.SeenSince is not null)
             sql.Append(" AND u.last_seen_utc >= @seenSince");
         if (f.OwnerOnly)
@@ -378,20 +412,7 @@ public sealed class NotificationStore(IMySqlDb db)
                 " AND NOT EXISTS (SELECT 1 FROM governor_links gl JOIN gift_code_redemptions r ON r.governor_id = gl.governor_id"
                     + " WHERE gl.user_id = u.id AND r.code_id = @claimedCode AND r.status IN ('success','already'))"
             );
-        sql.Append(" ORDER BY u.id LIMIT @limit");
-        return db.QueryAsync<long>(
-            sql.ToString(),
-            new
-            {
-                afterId,
-                limit,
-                seenSince = f.SeenSince,
-                now,
-                minPlanRank = f.MinPlanRank,
-                claimedCode = f.ExcludeClaimedCodeId,
-            },
-            ct: ct
-        );
+        return sql.ToString();
     }
 
     public async Task<bool> UserExistsAsync(long userId, CancellationToken ct) =>
