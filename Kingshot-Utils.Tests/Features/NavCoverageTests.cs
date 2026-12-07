@@ -35,7 +35,8 @@ public class NavCoverageTests
         "sign-ups/{code}/lineup/qr.svg",
         "players/suggest",
         "alliances/suggest",
-        "search/suggest",
+        "intel/suggest",
+        "intel/recents",
     ];
 
     /// <summary>Pages of the Me menu (or reached from it): they mark no tab on purpose.</summary>

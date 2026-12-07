@@ -1,0 +1,268 @@
+@using System.Globalization
+@using Kingshot_Utils.Components
+@using Kingshot_Utils.Features
+@using Kingshot_Utils.Features.Search
+@using Kingshot_Utils.Localization
+@using Kingshot_Utils.Paging
+@model IntelVm
+@inject Kingshot_Utils.Features.Accounts.CurrentVisitor Visitor
+@inject Kingshot_Utils.Localization.SafeSiteSettings Site
+@{
+    Html.UseModule(PageModules.Intel);
+    ViewData["Title"] = L["Intel.Title"].Value;
+    ViewData[PreviewKeys.Description] = L["Intel.Lede"].Value;
+    var site = await Site.GetAsync(Context.RequestAborted);
+    var result = Model.Result;
+    var inv = CultureInfo.InvariantCulture;
+    var filtered = !Model.Filters.IsEmpty;
+    var typeName = (SearchType t) => t switch
+    {
+        SearchType.Players => L["Search.Type.Players"].Value,
+        SearchType.Alliances => L["Search.Type.Alliances"].Value,
+        SearchType.Kingdoms => L["Search.Type.Kingdoms"].Value,
+        _ => L["Search.Type.All"].Value,
+    };
+    string Heading(string kind) => kind switch
+    {
+        SearchKinds.Players => L["Nav.Players"].Value,
+        SearchKinds.Alliances => L["Nav.Alliances"].Value,
+        SearchKinds.Kingdoms => L["Nav.Kingdoms"].Value,
+        _ => L["Search.Spot.Pages"].Value,
+    };
+    // Which filters a type can use: players all of them; alliances the kingdom and the power range; kingdoms none.
+    bool Uses(string field) => Model.Type switch
+    {
+        SearchType.Kingdoms => false,
+        SearchType.Alliances => field is "kid" or "pmin" or "pmax",
+        _ => true,
+    };
+    string? Why(string field) => Uses(field) ? null : string.Format(CultureInfo.CurrentCulture, L["Search.Filter.NotForType"].Value, typeName(Model.Type).ToLowerInvariant());
+    KAvatarVm? AvatarOf(SearchHit hit) => hit.Kind switch
+    {
+        SearchKinds.Players => new KAvatarVm(null, hit.Title, 40),
+        SearchKinds.Alliances => new KAvatarVm(null, hit.Tag ?? hit.Title, 40),
+        SearchKinds.Kingdoms => new KAvatarVm(null, "K", 40),
+        _ => null,
+    };
+    Microsoft.AspNetCore.Html.IHtmlContent? MetaOf(SearchHit hit)
+    {
+        if (hit.Tag is null && string.IsNullOrWhiteSpace(hit.Meta))
+            return null;
+        var b = new Microsoft.AspNetCore.Html.HtmlContentBuilder();
+        if (hit.Tag is { } tag)
+            b.AppendHtml(SpotlightText.TagOf(tag));
+        if (hit.Tag is not null && !string.IsNullOrWhiteSpace(hit.Meta))
+            b.Append(" · ");
+        if (!string.IsNullOrWhiteSpace(hit.Meta))
+            b.AppendHtml(SpotlightText.Isolate(hit.Meta));
+        return b;
+    }
+    KRowVm RowOf(SearchHit hit) =>
+        new(Url.Content("~" + hit.Href), AvatarOf(hit), hit.Title, hit.Meta, hit.Live ? L["Search.Live.Badge"].Value : null, null, MetaOf(hit));
+    var activeChips = new List<(string Label, string Href)>();
+    if (Model.Filters.Kid is { } fk) activeChips.Add((L["Search.Filter.Kingdom"].Value + " " + fk.ToString(inv), Model.Href(null, null, "kid")));
+    if (Model.Filters.AllianceTag is { } ft) activeChips.Add((L["Search.Filter.Alliance"].Value + " " + ft, Model.Href(null, null, "tag")));
+    if (Model.Filters.PowerMin is { } pa) activeChips.Add((L["Search.Filter.PowerFrom"].Value + " " + pa.ToString("N0", inv), Model.Href(null, null, "pmin")));
+    if (Model.Filters.PowerMax is { } pb) activeChips.Add((L["Search.Filter.PowerTo"].Value + " " + pb.ToString("N0", inv), Model.Href(null, null, "pmax")));
+    if (Model.Filters.TcMin is { } ta) activeChips.Add((L["Search.Filter.TcFrom"].Value + " " + ta.ToString(inv), Model.Href(null, null, "tmin")));
+    if (Model.Filters.TcMax is { } tb) activeChips.Add((L["Search.Filter.TcTo"].Value + " " + tb.ToString(inv), Model.Href(null, null, "tmax")));
+}
+@section Head {
+    <meta name="robots" content="noindex"/>
+}
+@* The Intel page: one GET form and plain links, so it works without scripts. js/features/intel.js adds the "/" key, the autofocus on a device with a hover pointer, the type chips submitting on change and the browser's own recents for a signed-out visitor. *@
+<partial name="K/_PageHeader" model='new KPageHeaderVm(L["Intel.Title"].Value, L["Intel.Lede"].Value)' />
+
+@if (Model.Picking)
+{
+    <k-card kind="glass" class="k-scout-panel" aria-labelledby="alliance-pick-title" data-alliance-pick>
+        <h2 class="k-scout-title" id="alliance-pick-title">@L["Alliance.Pick.Title"]</h2>
+        <p>@L["Alliance.Pick.Body"]</p>
+        @if (Visitor.IsSignedIn)
+        {
+            <k-button kind="plain" href="/account#acct-home">@L["Alliance.Pick.Set"]</k-button>
+        }
+    </k-card>
+}
+
+<form class="k-search-form k-intel-form" method="get" action="~/intel" role="search" data-intel-form>
+    <k-field label="@L["Search.Spot.Open"]">
+        <input type="search" name="q" id="search-q" value="@Model.Query" dir="auto" maxlength="100" autocomplete="off" enterkeyhint="search" placeholder="@L["Search.Placeholder"]" data-intel-input/>
+    </k-field>
+    <k-button type="submit">@L["Search.Submit"]</k-button>
+
+    @{
+        var openKinds = result?.OpenKinds ?? [SearchKinds.Players, SearchKinds.Alliances, SearchKinds.Kingdoms];
+    }
+    <fieldset class="k-intel-types" aria-label="@L["Search.Type.Label"]">
+        @foreach (var t in new[] { SearchType.All, SearchType.Players, SearchType.Alliances, SearchType.Kingdoms })
+        {
+            var kindKey = t switch { SearchType.Players => SearchKinds.Players, SearchType.Alliances => SearchKinds.Alliances, SearchType.Kingdoms => SearchKinds.Kingdoms, _ => "" };
+            if (kindKey.Length > 0 && !openKinds.Contains(kindKey))
+            {
+                continue;
+            }
+
+            long? count = null;
+            if (result is not null && !result.TooShort)
+            {
+                if (t == SearchType.All)
+                {
+                    count = result.Groups.Where(g => g.Kind != SearchKinds.Pages).Sum(g => g.Total);
+                }
+                else if (result.Counts.TryGetValue(kindKey, out var c))
+                {
+                    count = c;
+                }
+            }
+
+            <label class="k-intel-chip">
+                <input type="radio" name="type" value="@(t == SearchType.All ? "" : IntelVm.TypeName(t))" checked="@(Model.Type == t)" data-intel-type/>
+                <span>@typeName(t)@if (count is { } n && n > 0) {<text> <span class="k-num" dir="ltr">@n.ToString("N0", inv)</span></text>}</span>
+            </label>
+        }
+    </fieldset>
+
+    @if (Model.FiltersEnabled)
+    {
+        <details class="k-intel-filters" open="@filtered" data-intel-filters>
+            <summary>@L["Search.Filters"]@if (Model.Filters.Count > 0) {<text> <span class="k-num" dir="ltr">@Model.Filters.Count</span></text>}</summary>
+            <div class="k-intel-filter-grid">
+                <k-field label="@L["Search.Filter.Kingdom"]" hint="@Why("kid")">
+                    <input type="number" name="kid" inputmode="numeric" min="1" max="99999" dir="ltr" value="@Model.Filters.Kid" disabled="@(!Uses("kid"))"/>
+                </k-field>
+                <k-field label="@L["Search.Filter.Alliance"]" hint="@Why("tag")">
+                    <input type="text" name="tag" maxlength="10" dir="ltr" value="@Model.Filters.AllianceTag" autocomplete="off" disabled="@(!Uses("tag"))"/>
+                </k-field>
+                <k-field label="@L["Search.Filter.PowerFrom"]" hint="@Why("pmin")">
+                    <input type="text" name="pmin" inputmode="decimal" maxlength="20" dir="ltr" value="@Model.PowerMinText" placeholder="50M" disabled="@(!Uses("pmin"))"/>
+                </k-field>
+                <k-field label="@L["Search.Filter.PowerTo"]" hint="@Why("pmax")">
+                    <input type="text" name="pmax" inputmode="decimal" maxlength="20" dir="ltr" value="@Model.PowerMaxText" placeholder="2B" disabled="@(!Uses("pmax"))"/>
+                </k-field>
+                <k-field label="@L["Search.Filter.TcFrom"]" hint="@Why("tmin")">
+                    <input type="number" name="tmin" inputmode="numeric" min="0" max="@Model.TcCeiling" dir="ltr" value="@Model.Filters.TcMin" disabled="@(!Uses("tmin"))"/>
+                </k-field>
+                <k-field label="@L["Search.Filter.TcTo"]" hint="@Why("tmax")">
+                    <input type="number" name="tmax" inputmode="numeric" min="0" max="@Model.TcCeiling" dir="ltr" value="@Model.Filters.TcMax" disabled="@(!Uses("tmax"))"/>
+                </k-field>
+            </div>
+            @if (filtered)
+            {
+                <a class="k-intel-clear" href="@Url.Content("~" + new IntelVm(Model.Query, Model.Type, SearchFilters.None, "", "", null, [], RecentsMode.Off, [], true, Model.TcCeiling, false, 0).Href())">@L["Search.Filters.Clear"]</a>
+            }
+        </details>
+    }
+</form>
+
+@if (activeChips.Count > 0)
+{
+    <ul class="k-intel-active" aria-label="@L["Search.Filters"]">
+        @foreach (var chip in activeChips)
+        {
+            <li><a class="k-intel-active-chip" href="@Url.Content("~" + chip.Href)"><span dir="auto">@chip.Label</span><span class="k-sr"> (@L["Search.Filters.Remove"])</span><span aria-hidden="true"> ×</span></a></li>
+        }
+    </ul>
+}
+
+@if (Model.RecentsMode == RecentsMode.Server)
+{
+    <form method="post" action="~/intel/recent" data-intel-recent hidden>
+        <input type="hidden" name="kind" value=""/>
+        <input type="hidden" name="ref_key" value=""/>
+    </form>
+}
+
+<div class="k-search-results" data-search-results data-recents="@Model.RecentsMode.ToString().ToLowerInvariant()" aria-live="polite">
+    @if (result is null)
+    {
+        @* Idle: nothing typed yet. Quick chips and recents, then the hint. *@
+        @if (Model.Chips.Count > 0)
+        {
+            <ul class="k-intel-active k-intel-quick" aria-label="@L["Search.Quick"]">
+                @foreach (var chip in Model.Chips)
+                {
+                    <li><a class="k-intel-active-chip" href="@Url.Content("~" + chip.Href)">@L[chip.LabelKey]</a></li>
+                }
+            </ul>
+        }
+
+        @if (Model.RecentsMode == RecentsMode.Server && Model.Recents.Count > 0)
+        {
+            <partial name="_RecentsList" model='new RecentsListVm(Model.Recents, true)' />
+        }
+        else if (Model.RecentsMode == RecentsMode.Local)
+        {
+            <div data-intel-recents data-recents-url="@Url.Content("~/intel/recents")" data-recents-max="@Model.RecentsMax"></div>
+        }
+
+        <p class="k-search-hint">@string.Format(CultureInfo.CurrentCulture, L["Search.Hint.Idle"].Value, site.SearchMinChars)</p>
+    }
+    else if (result.NeedScope)
+    {
+        <p class="k-search-hint" data-search-needscope>@L["Search.Filter.NeedScope"]</p>
+    }
+    else if (result.TooShort)
+    {
+        <p class="k-search-hint">@string.Format(CultureInfo.CurrentCulture, L["Search.Spot.TooShort"].Value, result.MinChars)</p>
+    }
+    else
+    {
+        if (result.CatchingUp)
+        {
+            <p class="k-search-hint" data-search-catching-up>@L["Search.CatchingUp"]</p>
+        }
+
+        foreach (var prompt in result.SignIn)
+        {
+            <p class="k-search-signin" data-search-signin="@prompt.Kind"><a href="@Url.Content("~" + prompt.Href)">@string.Format(CultureInfo.CurrentCulture, L["Search.SignInFor"].Value, Heading(prompt.Kind).ToLowerInvariant())</a></p>
+        }
+
+        if (result.Count == 0 && result.Groups.All(g => g.Notice is null))
+        {
+            if (result.SignIn.Count == 0)
+            {
+                var clear = filtered ? Url.Content("~" + new IntelVm(Model.Query, Model.Type, SearchFilters.None, "", "", null, [], RecentsMode.Off, [], true, Model.TcCeiling, false, 0).Href()) : null;
+                <partial name="K/_Empty" model='new KEmptyVm(string.Format(CultureInfo.CurrentCulture, L["Search.Empty"].Value, result.Query), L["Search.StoredOnly"].Value, clear, clear is null ? null : L["Search.Filters.Clear"].Value)' />
+            }
+        }
+        else
+        {
+            foreach (var group in result.Groups)
+            {
+                var heading = Heading(group.Kind);
+                <section class="k-search-group" aria-labelledby="search-g-@group.Kind" data-search-group="@group.Kind" data-search-total="@group.Total">
+                    <h2 class="k-search-gh" id="search-g-@group.Kind">@heading @if (group.Kind != SearchKinds.Pages && group.Total > 0) {<span class="k-num" dir="ltr">@group.Total.ToString("N0", inv)</span>}</h2>
+                    @if (group.Notice is { } note)
+                    {
+                        <p class="k-search-hint" data-search-notc>@note</p>
+                    }
+                    <div class="k-search-rows">
+                        @foreach (var hit in group.Hits)
+                        {
+                            if (hit.Href.Length == 0)
+                            {
+                                <p class="k-search-hint" data-search-removed>@hit.Title</p>
+                            }
+                            else
+                            {
+                                <partial name="K/_Row" model="RowOf(hit)" />
+                            }
+                        }
+                    </div>
+                    @if (Model.Type == SearchType.All && group.Kind != SearchKinds.Pages && group.Total > group.Hits.Count)
+                    {
+                        var kindType = group.Kind switch { SearchKinds.Players => SearchType.Players, SearchKinds.Alliances => SearchType.Alliances, _ => SearchType.Kingdoms };
+                        <p class="k-search-more"><a href="@Url.Content("~" + Model.Href(kindType))">@L["Search.Suggest.All"]<span class="k-sr"> (@heading)</span></a></p>
+                    }
+                </section>
+            }
+
+            if (Model.Type != SearchType.All && result.Groups.FirstOrDefault(g => g.Kind != SearchKinds.Pages) is { } typed)
+            {
+                var pages = (int)Math.Max(1, (typed.Total + result.PageSize - 1) / result.PageSize);
+                <partial name="K/_Pager" model='new PagerVm(Math.Min(result.Page, pages), pages, typed.Total, "page", result.PageSize)' />
+            }
+        }
+    }
+</div>

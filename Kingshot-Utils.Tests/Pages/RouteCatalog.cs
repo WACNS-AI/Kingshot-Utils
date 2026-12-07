@@ -94,9 +94,8 @@ public static class RouteCatalog
         // S3-b: a legacy address, answered by LegacyRedirectMiddleware with a redirect to the page that replaced it.
         new("players", PageKind.Redirect, PageAccess.Anyone),
         new("players/{id}", PageKind.Html, PageAccess.Anyone),
-        // S3-b: a legacy address, answered by LegacyRedirectMiddleware with a redirect to the page that replaced it.
-        new("search", PageKind.Redirect, PageAccess.Anyone),
-        new("search/suggest", PageKind.Partial, PageAccess.Anyone),
+        new("intel/suggest", PageKind.Partial, PageAccess.Anyone),
+        new("intel/recents", PageKind.Partial, PageAccess.Anyone),
         new("og/player/{id}.png", PageKind.File, PageAccess.Anyone),
         new("og/alliance/{kid:int}/{tag}.png", PageKind.File, PageAccess.Anyone),
         new("players/compare", PageKind.Html, PageAccess.Anyone),
@@ -196,6 +195,7 @@ public static class RouteCatalog
         ["alliances/suggest"] = "q={q}",
         ["events/go"] = "kid={kid}",
         ["history/quiet"] = "a={a}",
+        ["intel/suggest"] = "q={q}",
         ["kingdoms/{kid:int}/boards"] = "slug={slug}",
         ["kingdoms/go"] = "kid={kid}",
         ["kvk/go"] = "kid={kid}",

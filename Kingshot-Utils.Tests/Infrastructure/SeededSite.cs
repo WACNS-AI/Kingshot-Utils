@@ -481,6 +481,7 @@ public sealed class SeededSite : IAsyncDisposable
         Set("players/lookup", "id", PlayerId);
         Set("players/search", "q", "Seed");
         Set("players/suggest", "q", "Seed");
+        Set("intel/suggest", "q", "Seed");
         Set("refresh/status", "resourceKey", $"player:governor:{PlayerId}");
         Set("sign-ups/{code}", "code", SignupCode);
         Set("sign-ups/{code}/lineup", "code", SignupCode);

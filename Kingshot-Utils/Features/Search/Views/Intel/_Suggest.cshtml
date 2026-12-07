@@ -1,0 +1,88 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.Search
+@using Kingshot_Utils.Localization
+@model SearchResult
+@* The spotlight's results while the visitor types: one listbox of options in labelled groups. data-spot-fragment lets the script tell
+   this fragment from a status or error page; data-spot-status is what a screen reader hears. *@
+@{
+    var count = Model.Count;
+    var signIn = Model.SignIn.Count;
+    var status = Model.TooShort
+        ? ""
+        : count == 0
+            ? string.Format(CultureInfo.CurrentCulture, L["Search.Suggest.None"].Value, Model.Query)
+            : string.Format(CultureInfo.CurrentCulture, L[Plural.Key("Search.Spot.Count", count)].Value, count);
+    var option = 0;
+    string Heading(string kind) => kind switch
+    {
+        SearchKinds.Players => L["Nav.Players"].Value,
+        SearchKinds.Alliances => L["Nav.Alliances"].Value,
+        SearchKinds.Kingdoms => L["Nav.Kingdoms"].Value,
+        _ => L["Search.Spot.Pages"].Value,
+    };
+    string TypeOf(string kind) => kind switch { SearchKinds.Players => "players", SearchKinds.Alliances => "alliances", _ => "kingdoms" };
+}
+<div class="k-spot-fragment" data-spot-fragment data-spot-count="@count" data-spot-status="@status">
+    @if (Model.TooShort)
+    {
+        <p class="k-spot-hint">@(Model.Query.Length == 0 ? L["Search.Spot.Hint"].Value : string.Format(CultureInfo.CurrentCulture, L["Search.Spot.TooShort"].Value, Model.MinChars))</p>
+    }
+    else
+    {
+        if (Model.CatchingUp)
+        {
+            <p class="k-spot-hint" data-spot-catching-up>@L["Search.CatchingUp"]</p>
+        }
+
+        foreach (var prompt in Model.SignIn)
+        {
+            <p class="k-spot-hint k-spot-signin" data-spot-signin="@prompt.Kind"><a href="@Url.Content("~" + prompt.Href)">@string.Format(CultureInfo.CurrentCulture, L["Search.SignInFor"].Value, Heading(prompt.Kind).ToLowerInvariant())</a></p>
+        }
+
+        if (count == 0)
+        {
+            if (signIn == 0)
+            {
+                <p class="k-spot-hint" data-spot-empty>@status</p>
+            }
+        }
+        else
+        {
+            <div class="k-spot-groups">
+                @foreach (var group in Model.Groups)
+                {
+                    var heading = Heading(group.Kind);
+                    <div class="k-spot-group" role="group" aria-labelledby="k-spot-g-@group.Kind" data-spot-group="@group.Kind">
+                        <p class="k-spot-gh" id="k-spot-g-@group.Kind">@heading</p>
+                        @foreach (var hit in group.Hits)
+                        {
+                            if (hit.Href.Length == 0)
+                            {
+                                <p class="k-spot-hint" data-spot-removed>@hit.Title</p>
+                                continue;
+                            }
+
+                            <a class="k-spot-opt" role="option" id="k-spot-o-@(++option)" href="@Url.Content("~" + hit.Href)" aria-selected="false" tabindex="-1" data-recent-kind="@SearchKinds.RecentKindOf(hit.Kind)" data-recent-ref="@hit.RefKey">
+                                <span class="k-spot-title" dir="auto">@if (hit.Tag is { } tag && hit.Kind == SearchKinds.Alliances){<text>@SpotlightText.TagOf(tag) </text>}@hit.Title@if (hit.Live){<text> <span class="k-badge k-badge--info">@L["Search.Live.Badge"]</span></text>}</span>
+                                @if (hit.Kind == SearchKinds.Players && (hit.Tag is not null || !string.IsNullOrWhiteSpace(hit.Meta)))
+                                {
+                                    <span class="k-spot-meta" dir="auto">@if (hit.Tag is { } ptag){<text>@SpotlightText.TagOf(ptag)</text>}@if (hit.Tag is not null && !string.IsNullOrWhiteSpace(hit.Meta)){<text> · </text>}@SpotlightText.Isolate(hit.Meta)</span>
+                                }
+                                else if (!string.IsNullOrWhiteSpace(hit.Meta))
+                                {
+                                    <span class="k-spot-meta" dir="auto">@SpotlightText.Isolate(hit.Meta)</span>
+                                }
+                            </a>
+                        }
+                        @if (group.Kind != SearchKinds.Pages && group.Total > group.Hits.Count)
+                        {
+                            <a class="k-spot-opt k-spot-opt--more" role="option" id="k-spot-o-@(++option)" href="@Url.Content("~/intel?type=" + TypeOf(group.Kind) + "&q=" + Uri.EscapeDataString(Model.Query))" aria-selected="false" tabindex="-1">
+                                <span class="k-spot-title">@L["Search.Suggest.All"] <span class="k-sr">(@heading)</span></span>
+                            </a>
+                        }
+                    </div>
+                }
+            </div>
+        }
+    }
+</div>
