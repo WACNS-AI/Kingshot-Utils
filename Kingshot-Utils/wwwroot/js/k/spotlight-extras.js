@@ -170,8 +170,12 @@ export default function (ctx) {
         });
     }
 
-    // The back gesture closes the dialog (a phone has no Escape).
-    const opened = () => {
+    // The back gesture closes the dialog (a phone has no Escape). Closing by the button or Escape takes the pushed entry back off
+    // with history.back(), which lands later as a popstate of its own: that one must not close a dialog reopened meanwhile (Ctrl+K
+    // right after Escape), and the reopened dialog pushes its entry only once that back has landed.
+    let backPending = false;
+    let pushAfterBack = false;
+    const push = () => {
         try {
             history.pushState({ kSpotlight: true }, "");
             pushed = true;
@@ -179,7 +183,22 @@ export default function (ctx) {
             pushed = false;
         }
     };
+    const opened = () => {
+        if (backPending) {
+            pushAfterBack = true;
+        } else {
+            push();
+        }
+    };
     window.addEventListener("popstate", () => {
+        if (backPending) {
+            backPending = false;
+            if (pushAfterBack && dialog.open) {
+                pushAfterBack = false;
+                push();
+            }
+            return;
+        }
         if (dialog.open) {
             pushed = false;
             dialog.close();
@@ -187,8 +206,10 @@ export default function (ctx) {
     });
     dialog.addEventListener("close", () => {
         hooks.busy(false);
+        pushAfterBack = false;
         if (pushed) {
             pushed = false;
+            backPending = true;
             history.back(); // closed by the button or Escape: take the entry the open pushed back off
         }
     });

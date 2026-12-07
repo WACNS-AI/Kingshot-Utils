@@ -1,5 +1,5 @@
 // The Intel page (/intel, Features/Search/Views/Intel/Index.cshtml). The page works without this script (a plain GET form and links); this adds:
-//  - "/" focuses the search field when no field has the focus, and the field is focused on load only on a device with a hover pointer
+//  - "/" focuses the search field when no field has the focus and the page has no spotlight (the spotlight owns "/"), and the field is focused on load only on a device with a hover pointer
 //    (no keyboard pop-up on a phone);
 //  - the type chips submit the form when one is chosen;
 //  - the recent searches of a signed-out visitor, kept in the browser (localStorage "kc.recents.v1", never sent except as references to be
@@ -18,8 +18,13 @@ if (form && input) {
     }
 
     document.addEventListener("keydown", (e) => {
+        // "/" belongs to the spotlight wherever it exists; this is the fallback for a page without one. Which script registers its
+        // listener first is not fixed, so the test is on the spotlight's presence, not on whether it already handled the key.
         const dialog = document.getElementById("k-spotlight");
-        if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey && !e.isComposing && !inField(document.activeElement) && !(dialog && dialog.open)) {
+        if (e.defaultPrevented || (dialog && typeof dialog.showModal === "function")) {
+            return;
+        }
+        if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey && !e.isComposing && !inField(document.activeElement)) {
             e.preventDefault();
             input.focus();
             input.select();
