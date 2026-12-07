@@ -28,6 +28,10 @@ public class ScheduleServiceTests
 
     private static ScheduleQuery Window(EventsEnv env, double days = 7, Action<ScheduleQuery>? _ = null) => new(env.Now, env.Now.AddDays(days));
 
+    /// <summary>Owner and API kinds only: the merge tests do not want the daily resets in the list.</summary>
+    private static ScheduleQuery OwnerApi(EventsEnv env, double days = 7) =>
+        new(env.Now, env.Now.AddDays(days), new HashSet<ScheduleKind> { ScheduleKind.OwnerEvent, ScheduleKind.ApiEvent });
+
     private static async Task<EventsEnv> NewEnvAsync()
     {
         var env = new EventsEnv();
@@ -46,7 +50,7 @@ public class ScheduleServiceTests
         var apiStart = owner.StartsUtc.AddMinutes(4);
         ApiEvents(env, Api("Bear  Hunt", apiStart, apiStart.AddMinutes(90)));
 
-        var result = await env.Get<IScheduleService>().GetAsync(Window(env), default);
+        var result = await env.Get<IScheduleService>().GetAsync(OwnerApi(env), default);
 
         var item = Assert.Single(result.Items, i => i.Kind == ScheduleKind.OwnerEvent);
         Assert.Equal([ScheduleKind.ApiEvent], item.AlsoFrom);
@@ -67,16 +71,16 @@ public class ScheduleServiceTests
         ApiEvents(env, Api("Bear Hunt", owner.StartsUtc.AddMinutes(3)));
         await env.Get<ISettings>().SetAsync("schedule.api_time_wins", "false", null);
 
-        var kept = Assert.Single((await env.Get<IScheduleService>().GetAsync(Window(env), default)).Items);
+        var kept = Assert.Single((await env.Get<IScheduleService>().GetAsync(OwnerApi(env), default)).Items);
         Assert.Equal(owner.StartsUtc, kept.StartsUtc);
         Assert.Equal([ScheduleKind.ApiEvent], kept.AlsoFrom);
 
         ApiEvents(env, Api("Bear Hunt", owner.StartsUtc.AddMinutes(30)));
-        var two = (await env.Get<IScheduleService>().GetAsync(Window(env), default)).Items;
+        var two = (await env.Get<IScheduleService>().GetAsync(OwnerApi(env), default)).Items;
         Assert.Equal([ScheduleKind.OwnerEvent, ScheduleKind.ApiEvent], two.Select(i => i.Kind).ToList());
 
         await env.Get<ISettings>().SetAsync("schedule.dedupe_tolerance_minutes", "30", null);
-        Assert.Single((await env.Get<IScheduleService>().GetAsync(Window(env), default)).Items);
+        Assert.Single((await env.Get<IScheduleService>().GetAsync(OwnerApi(env), default)).Items);
     }
 
     [Fact]
@@ -88,7 +92,7 @@ public class ScheduleServiceTests
         ApiEvents(env, Api("Swordland!", owner.StartsUtc));
         var service = Rebuild(env, new FixedResolver(owner.TypeId));
 
-        var result = await service.GetAsync(Window(env), default);
+        var result = await service.GetAsync(OwnerApi(env), default);
 
         var item = Assert.Single(result.Items);
         Assert.Equal(ScheduleKind.OwnerEvent, item.Kind);
@@ -370,10 +374,52 @@ public class ScheduleServiceTests
         await env.EventAsync("swordland-showdown", inHours: 20);
         await env.Signups.AddByOwnerAsync(mine, type, new SignupInput("123456789", null, null, null, null, null));
 
-        var items = (await env.Get<IScheduleService>().GetAsync(Window(env) with { GovernorId = "123456789" }, default)).Items;
+        var items = (await env.Get<IScheduleService>().GetAsync(OwnerApi(env) with { GovernorId = "123456789" }, default)).Items;
 
         Assert.Equal(mine.Id, Assert.Single(items).EventId);
-        Assert.Empty((await env.Get<IScheduleService>().GetAsync(Window(env) with { GovernorId = "987654321" }, default)).Items);
+        Assert.Empty((await env.Get<IScheduleService>().GetAsync(OwnerApi(env) with { GovernorId = "987654321" }, default)).Items);
+    }
+
+    [Fact]
+    public async Task Cancelled_events_do_not_use_up_the_limit()
+    {
+        using var env = await NewEnvAsync();
+        for (var i = 0; i < 3; i++)
+            await env.Events.SetCancelledAsync((await env.EventAsync(inHours: 1 + i)).Id, true);
+        var live = new[] { await env.EventAsync(inHours: 10), await env.EventAsync(inHours: 11) };
+
+        var items = (await env.Get<IScheduleService>().GetAsync(OwnerApi(env) with { Limit = 2 }, default)).Items;
+
+        Assert.Equal(live.Select(e => e.Id), items.Select(i => i.EventId!.Value));
+    }
+
+    [Fact]
+    public async Task The_mine_filter_is_applied_before_the_limit()
+    {
+        using var env = await NewEnvAsync();
+        var type = await env.TypeAsync("swordland-showdown");
+        for (var i = 0; i < 3; i++)
+            await env.EventAsync("swordland-showdown", inHours: 1 + i);
+        var mine = await env.EventAsync("swordland-showdown", inHours: 20);
+        await env.Signups.AddByOwnerAsync(mine, type, new SignupInput("123456789", null, null, null, null, null));
+
+        var items = (await env.Get<IScheduleService>().GetAsync(OwnerApi(env) with { GovernorId = "123456789", Limit = 1 }, default)).Items;
+
+        Assert.Equal(mine.Id, Assert.Single(items).EventId);
+    }
+
+    [Fact]
+    public async Task Find_is_not_cut_by_the_display_limits()
+    {
+        using var env = await NewEnvAsync();
+        await env.Get<ISettings>().SetAsync("schedule.max_items", "5", null);
+        var start = env.Now.AddHours(30);
+        for (var i = 0; i < 8; i++)
+            ApiEvents(env, Enumerable.Range(0, 8).Select(n => Api("Same time " + n, start)).ToArray());
+
+        var found = await env.Get<IScheduleService>().FindAsync(ScheduleKeys.Api(Kid, "same time 7", start), default);
+
+        Assert.Equal("Same time 7", found?.Title);
     }
 
     [Fact]
@@ -382,7 +428,7 @@ public class ScheduleServiceTests
         var longName = new string('x', 400);
         var key = ScheduleKeys.Api(1241, ScheduleKeys.NormalizeName(longName), new DateTime(2026, 12, 1, 0, 0, 0, DateTimeKind.Utc));
         Assert.True(key.Length <= 255);
-        Assert.Equal("swordland: showdown", ScheduleKeys.NormalizeName("  Swordland:   Showdown ").Replace(":", ":"));
+        Assert.Equal("swordland showdown", ScheduleKeys.NormalizeName("  Swordland:   Showdown "));
         Assert.Equal("bear hunt", ScheduleKeys.NormalizeName("  Bear\tHunt  "));
         Assert.Equal(ScheduleKind.KvkDay, ScheduleKeys.KindOf("kvk:1:2:3"));
         Assert.Null(ScheduleKeys.KindOf("xyz:1"));

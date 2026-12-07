@@ -114,7 +114,7 @@ public sealed class OwnerEventsSource(
         foreach (var (typeId, startsUtc) in await events.CancelledStartsAsync(q.FromUtc, q.ToUtc, ct))
             known.Add((typeId, DateTime.SpecifyKind(startsUtc, DateTimeKind.Utc)));
 
-        var rows = await events.ScheduleRowsAsync(q.FromUtc, q.ToUtc, includeCancelled: true, limit, ct);
+        var rows = await events.ScheduleRowsAsync(q.FromUtc, q.ToUtc, includeCancelled: q.IncludeEnded, limit, ct);
         var huntIds = await hunts.HuntIdsByEventAsync(rows.Select(e => e.Id).ToList(), ct);
         foreach (var e in rows)
         {

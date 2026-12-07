@@ -12,8 +12,8 @@ public static class ScheduleKeys
     /// <summary>An API event name as a key part: trimmed, lower-cased, inner whitespace collapsed, ':' replaced, cut to <see cref="MaxNameLength"/>.</summary>
     public static string NormalizeName(string? name)
     {
-        var parts = (name ?? "").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        var text = string.Join(' ', parts).ToLowerInvariant().Replace(':', ' ');
+        var parts = (name ?? "").Replace(':', ' ').Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var text = string.Join(' ', parts).ToLowerInvariant();
         return text.Length > MaxNameLength ? text[..MaxNameLength].TrimEnd() : text;
     }
 

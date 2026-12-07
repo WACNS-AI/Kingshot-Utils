@@ -32,9 +32,9 @@ public sealed class ScheduleService(
             ScheduleSettings.KindRanks(await settings.GetAsync(ScheduleSettings.KindOrder, ct))
         );
 
-    public Task<ScheduleResult> GetAsync(ScheduleQuery q, CancellationToken ct) => GetCoreAsync(q, clampWindow: true, ct);
+    public Task<ScheduleResult> GetAsync(ScheduleQuery q, CancellationToken ct) => GetCoreAsync(q, clampWindow: true, unlimited: false, ct);
 
-    private async Task<ScheduleResult> GetCoreAsync(ScheduleQuery q, bool clampWindow, CancellationToken ct)
+    private async Task<ScheduleResult> GetCoreAsync(ScheduleQuery q, bool clampWindow, bool unlimited, CancellationToken ct)
     {
         var rules = await RulesAsync(ct);
         var now = time.GetUtcNow().UtcDateTime;
@@ -48,7 +48,8 @@ public sealed class ScheduleService(
         if (to <= from)
             return new ScheduleResult([], false, ages);
 
-        var sub = q with { FromUtc = from, ToUtc = to, Limit = limit };
+        // A governor filter or a key look-up drops items after the sources answered, so the sources must not cut first.
+        var sub = q with { FromUtc = from, ToUtc = to, Limit = unlimited || !string.IsNullOrWhiteSpace(q.GovernorId) ? null : limit };
         var answers = await Task.WhenAll(asked.Select(s => AskAsync(s, sub, ct)));
 
         var partial = false;
@@ -79,7 +80,7 @@ public sealed class ScheduleService(
             .OrderBy(i => i.StartsUtc)
             .ThenBy(i => rules.Ranks.GetValueOrDefault(i.Kind, int.MaxValue))
             .ThenBy(i => i.Key, StringComparer.Ordinal)
-            .Take(limit)
+            .Take(unlimited ? int.MaxValue : limit)
             .ToList();
         return new ScheduleResult(sorted, partial, ages);
     }
@@ -212,7 +213,7 @@ public sealed class ScheduleService(
                 return null;
         }
 
-        var result = await GetCoreAsync(new ScheduleQuery(from, to, kinds, kid, null, null, rules.MaxItems, IncludeEnded: true), clampWindow: false, ct);
+        var result = await GetCoreAsync(new ScheduleQuery(from, to, kinds, kid, null, null, rules.MaxItems, IncludeEnded: true), clampWindow: false, unlimited: true, ct);
         return result.Items.FirstOrDefault(i => i.Key == itemKey || i.AlsoKeys.Contains(itemKey));
     }
 
