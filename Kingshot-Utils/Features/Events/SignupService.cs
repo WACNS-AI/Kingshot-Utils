@@ -197,6 +197,19 @@ public sealed class SignupService(
         return rows.ToDictionary(r => r.EventId, r => r.N);
     }
 
+    /// <summary>Which of these events the governor has signed up for (ids are strings, as in governor_links).</summary>
+    public async Task<IReadOnlySet<long>> EventIdsOfGovernorAsync(string governorId, IReadOnlyCollection<long> eventIds, CancellationToken ct = default)
+    {
+        if (eventIds.Count == 0 || string.IsNullOrWhiteSpace(governorId))
+            return new HashSet<long>();
+        var rows = await db.QueryAsync<long>(
+            "SELECT event_id FROM event_signups WHERE governor_id = @governorId AND event_id IN @eventIds",
+            new { governorId = governorId.Trim(), eventIds },
+            ct: ct
+        );
+        return rows.ToHashSet();
+    }
+
     public async Task<Signup?> GetAsync(long id, CancellationToken ct = default) =>
         (await db.QuerySingleOrDefaultAsync<Row>($"SELECT {Columns} FROM event_signups WHERE id = @id", new { id }, ct: ct))?.ToSignup();
 

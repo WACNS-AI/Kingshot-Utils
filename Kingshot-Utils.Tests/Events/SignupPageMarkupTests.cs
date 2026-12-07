@@ -44,7 +44,7 @@ public class SignupPageMarkupTests
                 AskTruegold: true,
                 TruegoldMax: 10,
                 AskNote: true,
-                Repeat: null
+                Recurrence: null
             )
         );
         var type = (await env.Types.GetAsync(typeId!.Value))!;

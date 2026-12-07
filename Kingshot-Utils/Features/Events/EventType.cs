@@ -1,10 +1,16 @@
 using System.Globalization;
+using Kingshot_Utils.Features.Schedule;
 
 namespace Kingshot_Utils.Features.Events;
 
-/// <summary>An event repeats every <see cref="EveryDays"/> days at the time of day of <see cref="FirstUtc"/>, starting then.</summary>
+/// <summary>
+/// The old repeat rule: every <see cref="EveryDays"/> days at the time of day of <see cref="FirstUtc"/>, starting then. Kept as an adapter over
+/// <see cref="Recurrence"/> (<see cref="ToRecurrence"/>) until every caller has moved.
+/// </summary>
 public sealed record RepeatRule(int EveryDays, DateTime FirstUtc)
 {
+    public Recurrence ToRecurrence() => Recurrence.EveryDaysUtc(EveryDays, FirstUtc);
+
     /// <summary>Every start in [<paramref name="fromUtc"/>, <paramref name="toUtc"/>), in order.</summary>
     public IEnumerable<DateTime> Occurrences(DateTime fromUtc, DateTime toUtc)
     {
@@ -49,9 +55,12 @@ public sealed record EventType(
     bool AskTruegold,
     int TruegoldMax,
     bool AskNote,
-    RepeatRule? Repeat
+    Recurrence? Recurrence
 )
 {
+    /// <summary>The adapter view of <see cref="Recurrence"/> for callers that have not moved: set only for the old shape (every N days, UTC, no end).</summary>
+    public RepeatRule? Repeat => Recurrence is { IsLegacyShape: true } r ? new RepeatRule(r.Every, r.FirstUtc) : null;
+
     public string Name(CultureInfo culture) => LocalizedText.Pick(Names, culture) ?? Slug;
 
     public string? Description(CultureInfo culture) => LocalizedText.Pick(Descriptions, culture);

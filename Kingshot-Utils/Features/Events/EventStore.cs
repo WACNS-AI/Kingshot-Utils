@@ -6,6 +6,13 @@ using MySqlConnector;
 
 namespace Kingshot_Utils.Features.Events;
 
+public enum EventOrigin
+{
+    Owner,
+    Rule,
+    Api,
+}
+
 /// <summary>One event: an instance of a type at a time, with its own sign-up code.</summary>
 public sealed record EventInstance(
     long Id,
@@ -27,6 +34,17 @@ public sealed record EventInstance(
     public bool IsOpen(DateTime now) => !Cancelled && !Closed && now < DeadlineUtc;
 
     public bool IsOver(DateTime now) => now >= EndsUtc;
+
+    /// <summary>Who made the event: the owner by hand, a repeat rule, or the game calendar (the API-event mapping job).</summary>
+    public EventOrigin Origin { get; init; } = EventOrigin.Owner;
+
+    /// <summary>The normalized API event name and kingdom this event was made from or adopted for; null when it has no link.</summary>
+    public string? ApiNameKey { get; init; }
+
+    public int? ApiKid { get; init; }
+
+    /// <summary>This event's own reminder lead in minutes; null means the site setting.</summary>
+    public int? ReminderMinutes { get; init; }
 }
 
 /// <summary>An event was created (by the owner or by a repeat rule) and takes sign-ups. A bot would announce it.</summary>
@@ -62,6 +80,10 @@ public sealed class EventStore(IMySqlDb db, IDomainEventPublisher events, TimePr
         public DateTime? RemindedUtc { get; set; }
         public DateTime? LineupPublishedUtc { get; set; }
         public DateTime? LineupUpdatedUtc { get; set; }
+        public string? Origin { get; set; }
+        public string? ApiNameKey { get; set; }
+        public int? ApiKid { get; set; }
+        public int? ReminderMinutes { get; set; }
 
         public EventInstance ToEvent() =>
             new(
@@ -78,7 +100,18 @@ public sealed class EventStore(IMySqlDb db, IDomainEventPublisher events, TimePr
                 Utc(RemindedUtc),
                 Utc(LineupPublishedUtc),
                 Utc(LineupUpdatedUtc)
-            );
+            )
+            {
+                Origin = Origin switch
+                {
+                    "rule" => EventOrigin.Rule,
+                    "api" => EventOrigin.Api,
+                    _ => EventOrigin.Owner,
+                },
+                ApiNameKey = ApiNameKey,
+                ApiKid = ApiKid,
+                ReminderMinutes = ReminderMinutes,
+            };
     }
 
     private static DateTime Utc(DateTime d) => DateTime.SpecifyKind(d, DateTimeKind.Utc);
@@ -88,7 +121,8 @@ public sealed class EventStore(IMySqlDb db, IDomainEventPublisher events, TimePr
     private const string Columns =
         "id AS Id, code AS Code, type_id AS TypeId, starts_utc AS StartsUtc, deadline_utc AS DeadlineUtc, ends_utc AS EndsUtc, "
         + "note AS Note, from_rule AS FromRule, cancelled AS Cancelled, closed AS Closed, reminded_utc AS RemindedUtc, "
-        + "lineup_published_utc AS LineupPublishedUtc, lineup_updated_utc AS LineupUpdatedUtc";
+        + "lineup_published_utc AS LineupPublishedUtc, lineup_updated_utc AS LineupUpdatedUtc, "
+        + "origin AS Origin, api_name_key AS ApiNameKey, api_kid AS ApiKid, reminder_minutes AS ReminderMinutes";
 
     public static string NewCode() => RandomNumberGenerator.GetString(Alphabet, CodeLength);
 
@@ -110,8 +144,8 @@ public sealed class EventStore(IMySqlDb db, IDomainEventPublisher events, TimePr
         {
             var added = await db.ExecuteAsync(
                 """
-                INSERT IGNORE INTO events (code, type_id, starts_utc, deadline_utc, ends_utc, note, from_rule, created_utc)
-                VALUES (@code, @typeId, @starts, @deadline, @ends, @note, @fromRule, @now)
+                INSERT IGNORE INTO events (code, type_id, starts_utc, deadline_utc, ends_utc, note, from_rule, origin, created_utc)
+                VALUES (@code, @typeId, @starts, @deadline, @ends, @note, @fromRule, @origin, @now)
                 """,
                 new
                 {
@@ -122,6 +156,7 @@ public sealed class EventStore(IMySqlDb db, IDomainEventPublisher events, TimePr
                     ends = startsUtc.AddMinutes(Math.Max(1, type.DurationMinutes)),
                     note = string.IsNullOrWhiteSpace(note) ? null : note.Trim(),
                     fromRule,
+                    origin = fromRule ? "rule" : "owner",
                     now = Now,
                 },
                 ct
@@ -183,7 +218,35 @@ public sealed class EventStore(IMySqlDb db, IDomainEventPublisher events, TimePr
             )
         ).Select(r => r.ToEvent()).ToList();
 
-    public Task<IReadOnlyList<(long TypeId, DateTime StartsUtc)>> CancelledStartsAsync(DateTime fromUtc, DateTime toUtc, CancellationToken ct) =>
+    /// <summary>
+    /// The events overlapping [<paramref name="fromUtc"/>, <paramref name="toUtc"/>) for the schedule, by start, at most <paramref name="limit"/>.
+    /// Cancelled ones only when <paramref name="includeCancelled"/> (the schedule marks them <c>Cancelled</c>).
+    /// </summary>
+    public async Task<IReadOnlyList<EventInstance>> ScheduleRowsAsync(
+        DateTime fromUtc,
+        DateTime toUtc,
+        bool includeCancelled,
+        int limit,
+        CancellationToken ct = default
+    ) => (
+            await db.QueryAsync<Row>(
+                $"SELECT {Columns} FROM events WHERE (cancelled = FALSE OR @includeCancelled) AND ends_utc > @fromUtc AND starts_utc < @toUtc ORDER BY starts_utc, id LIMIT @limit",
+                new
+                {
+                    fromUtc,
+                    toUtc,
+                    includeCancelled,
+                    limit,
+                },
+                ct: ct
+            )
+        ).Select(r => r.ToEvent()).ToList();
+
+    public Task<IReadOnlyList<(long TypeId, DateTime StartsUtc)>> CancelledStartsAsync(
+        DateTime fromUtc,
+        DateTime toUtc,
+        CancellationToken ct
+    ) =>
         db.QueryAsync<(long TypeId, DateTime StartsUtc)>(
             "SELECT type_id, starts_utc FROM events WHERE cancelled = TRUE AND starts_utc >= @fromUtc AND starts_utc < @toUtc",
             new { fromUtc, toUtc },
@@ -294,12 +357,16 @@ public sealed class EventStore(IMySqlDb db, IDomainEventPublisher events, TimePr
             ct
         ) > 0;
 
-    /// <summary>Not-cancelled events starting within the window that have not been announced yet.</summary>
-    public async Task<IReadOnlyList<EventInstance>> DueForReminderAsync(DateTime now, DateTime untilUtc, CancellationToken ct = default) =>
+    /// <summary>
+    /// Not-cancelled events that have not been announced yet and start within their own lead: <c>COALESCE(reminder_minutes, defaultLeadMinutes)</c>
+    /// minutes (an event a mapping made carries the mapping's lead; the others use the site setting).
+    /// </summary>
+    public async Task<IReadOnlyList<EventInstance>> DueForReminderAsync(DateTime now, int defaultLeadMinutes, CancellationToken ct = default) =>
         (
             await db.QueryAsync<Row>(
-                $"SELECT {Columns} FROM events WHERE cancelled = FALSE AND reminded_utc IS NULL AND starts_utc > @now AND starts_utc <= @untilUtc",
-                new { now, untilUtc },
+                $"SELECT {Columns} FROM events WHERE cancelled = FALSE AND reminded_utc IS NULL AND starts_utc > @now "
+                    + "AND starts_utc <= DATE_ADD(@now, INTERVAL COALESCE(reminder_minutes, @defaultLeadMinutes) MINUTE)",
+                new { now, defaultLeadMinutes },
                 ct: ct
             )
         )
