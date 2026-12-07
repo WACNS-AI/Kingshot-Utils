@@ -40,7 +40,8 @@ public sealed class ShareCardController(
         {
             var s = await settings.GetAsync(ct);
             // [AllowAnonymous] skips the site-wide sign-in policy, so the switch is honoured here: no data leaves a hidden site.
-            if (s.RequireSignIn || !await gate.AnonymousAllowedAsync(feature, ct))
+            // Behind the wall only a feature at the preview level serves its card: the preview page shows it, and unfurl bots are anonymous.
+            if (!await gate.AnonymousAllowedAsync(feature, ct) || (s.RequireSignIn && !await gate.IsPreviewAsync(feature, ct)))
                 return Default();
             if (await find() is not { } fields)
                 return Default();

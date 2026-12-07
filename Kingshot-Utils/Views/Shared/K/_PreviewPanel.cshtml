@@ -1,0 +1,17 @@
+@* The one sign-in panel of a preview page. Model: PreviewContent. On a phone it sticks above the tab bar when the page is taller than the screen. *@
+@using Kingshot_Utils.Features.Access.Preview
+@model PreviewContent
+@inject Kingshot_Utils.Features.Accounts.AuthProviderStore AuthProviders
+@{
+    // With no sign-in provider switched on, the button would lead nowhere: keep the text, drop the link.
+    var canSignIn = AuthProviders.GetAll().Any(p => p.Enabled);
+    var returnUrl = Context.Request.PathBase + Context.Request.Path + Context.Request.QueryString;
+}
+<aside class="k-preview-panel" data-preview-panel aria-labelledby="preview-panel-title">
+    <h2 id="preview-panel-title" class="k-preview-panel__title">@L["Preview.Panel.Title"]</h2>
+    <p class="k-preview-panel__text">@L[Model.PanelTextKey]</p>
+    @if (canSignIn)
+    {
+        <k-button href="/signin?returnUrl=@Uri.EscapeDataString(returnUrl)">@L["Preview.Panel.Action"]</k-button>
+    }
+</aside>

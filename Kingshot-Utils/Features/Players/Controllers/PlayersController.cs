@@ -20,7 +20,8 @@ public sealed class PlayersController(
     SearchIndex search,
     ISiteSettingsService settings,
     Kingshot_Utils.Features.SitePages.PlayerRemovals removals,
-    Kingshot_Utils.Features.Sensitive.ISensitiveData sensitive
+    Kingshot_Utils.Features.Sensitive.ISensitiveData sensitive,
+    Kingshot_Utils.Features.Access.Preview.PreviewBuilder preview
 ) : Controller
 {
     [HttpGet(""), RequireFeature("player.lookup")]
@@ -107,7 +108,7 @@ public sealed class PlayersController(
         return View(new PlayerCompareRequestVm(list, ids, page));
     }
 
-    [HttpGet("{id}"), RequireFeature("player.lookup")]
+    [HttpGet("{id}"), RequireFeature("player.lookup"), Previewable("player.lookup")]
     public async Task<IActionResult> Profile(string id, string? open, CancellationToken ct)
     {
         if (!IdParsing.TryParseGovernorId(id, out var governorId))
@@ -126,6 +127,16 @@ public sealed class PlayersController(
         {
             Response.StatusCode = StatusCodes.Status410Gone;
             return View("Removed");
+        }
+
+        // A signed-out visitor at the preview level gets the small stored-only page: the filter already made every look-up stored-only.
+        if (Kingshot_Utils.Features.Access.Preview.PreviewMode.IsOn(HttpContext))
+        {
+            var stored = await players.GetProfileAsync(governorId, ct);
+            return View(
+                "~/Views/Shared/PreviewPage.cshtml",
+                stored.Model is { } found ? preview.Player(found) : preview.PlayerNotStored(governorId)
+            );
         }
 
         var grants = await sensitive.GrantsAsync("player.shield-burn", ct);

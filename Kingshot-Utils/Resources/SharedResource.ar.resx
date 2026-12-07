@@ -3792,4 +3792,16 @@
   <data name="Admin.Users.Sensitive.ShieldMaxAgeHelp" xml:space="preserve"><value>بين 1 و1440. النسخة الأقدم تعرض «قد يكون تغيّر» بدل درع فعّال.</value></data>
   <data name="Admin.Users.Sensitive.MaxFuture" xml:space="preserve"><value>تجاهل أوقات الدرع الأبعد من (أيام)</value></data>
   <data name="Admin.Users.Sensitive.MaxFutureHelp" xml:space="preserve"><value>بين 1 و365. وقت انتهاء درع أو حرق أبعد من ذلك يُعدّ بيانات خاطئة.</value></data>
+  <data name="Preview.Chip" xml:space="preserve"><value>معاينة. سجّل الدخول لترى كل شيء.</value></data>
+  <data name="Preview.Panel.Title" xml:space="preserve"><value>شاهد الصورة الكاملة</value></data>
+  <data name="Preview.Panel.Roster" xml:space="preserve"><value>سجّل الدخول لترى القائمة كاملة.</value></data>
+  <data name="Preview.Panel.Player" xml:space="preserve"><value>سجّل الدخول لترى السجل والأبطال ومقارنتك.</value></data>
+  <data name="Preview.Panel.Action" xml:space="preserve"><value>تسجيل الدخول</value></data>
+  <data name="Preview.NotStored" xml:space="preserve"><value>ليس لدينا هذا اللاعب بعد. سجّل الدخول للبحث عنه مباشرة.</value></data>
+  <data name="Preview.TownCenter" xml:space="preserve"><value>مركز المدينة {0}</value></data>
+  <data name="Preview.Members" xml:space="preserve"><value>{0} أعضاء</value></data>
+  <data name="Setting.preview.max_verdicts.Label" xml:space="preserve"><value>أسطر الأحكام في المعاينة</value></data>
+  <data name="Setting.preview.max_verdicts.Help" xml:space="preserve"><value>أكبر عدد من أسطر التحليل يراه زائر غير مسجل في صفحة المعاينة (من 0 إلى 5).</value></data>
+  <data name="Setting.preview.indexable.Label" xml:space="preserve"><value>السماح لمحركات البحث بفهرسة المعاينات</value></data>
+  <data name="Setting.preview.indexable.Help" xml:space="preserve"><value>متوقف افتراضيًا: ترسل صفحات المعاينة ترويسة noindex فتتجاهلها محركات البحث. فعّله فقط إن أردت أن تظهر صفحات اللاعبين والتحالفات المشاركة في نتائج البحث.</value></data>
 </root>

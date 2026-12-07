@@ -1,3 +1,6 @@
+using Kingshot_Utils.Features.Access.Preview;
+using Kingshot_Utils.MightPulse;
+using Kingshot_Utils.Settings;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
@@ -8,8 +11,9 @@ namespace Kingshot_Utils.Features.Access;
 /// <summary>
 /// Gates an action behind a feature. Every gate that asks the visitor to do something (sign in, link, verify, hold a role or a plan)
 /// renders <c>FeatureGatePage</c> (status 200); a hidden feature is a 404. A <see cref="FeatureGate.Preview"/> is shown as the sign-in
-/// notice: no action here renders a preview yet (that arrives with <c>[Previewable]</c>), and a key often gates a whole controller,
-/// so no action may run in full for a visitor who is only meant to get the preview.
+/// notice unless the action carries <see cref="PreviewableAttribute"/> for the same key: only then does it run, inside
+/// <see cref="StoredOnly"/> and with <see cref="PreviewMode"/> on, so it can return its small preview. A key often gates a whole
+/// controller, so no other action may run in full for a visitor who is only meant to get the preview.
 /// </summary>
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, AllowMultiple = true)]
 public sealed class RequireFeatureAttribute : TypeFilterAttribute
@@ -24,7 +28,7 @@ public sealed class RequireFeatureAttribute : TypeFilterAttribute
     public string FeatureKey { get; }
 }
 
-public sealed class RequireFeatureFilter(string featureKey, IAccessService access, IModelMetadataProvider metadata) : IAsyncActionFilter
+public sealed class RequireFeatureFilter(string featureKey, IAccessService access, IModelMetadataProvider metadata, ISettings settings) : IAsyncActionFilter
 {
     public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
     {
@@ -37,6 +41,16 @@ public sealed class RequireFeatureFilter(string featureKey, IAccessService acces
             case FeatureGate.Hidden:
                 context.Result = new NotFoundResult();
                 break;
+            case FeatureGate.Preview when IsPreviewable(context):
+                PreviewMode.Turn(context.HttpContext, featureKey);
+                if (!settings.Current(PreviewSettings.Indexable))
+                    context.HttpContext.Response.Headers["X-Robots-Tag"] = "noindex";
+                using (StoredOnly.Use())
+                {
+                    await next();
+                }
+
+                break;
             default:
                 context.Result = new ViewResult
                 {
@@ -47,4 +61,7 @@ public sealed class RequireFeatureFilter(string featureKey, IAccessService acces
                 break;
         }
     }
+
+    private bool IsPreviewable(ActionExecutingContext context) =>
+        context.ActionDescriptor.EndpointMetadata.OfType<PreviewableAttribute>().Any(a => string.Equals(a.FeatureKey, featureKey, StringComparison.Ordinal));
 }

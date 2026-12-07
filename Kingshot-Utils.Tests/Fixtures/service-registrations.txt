@@ -57,6 +57,8 @@ Kingshot_Utils.Features.Access.IAccessService
     Scoped Kingshot_Utils.Features.Access.AccessService
 Kingshot_Utils.Features.Access.IpBlockList
     Singleton Kingshot_Utils.Features.Access.IpBlockList
+Kingshot_Utils.Features.Access.Preview.PreviewBuilder
+    Singleton Kingshot_Utils.Features.Access.Preview.PreviewBuilder
 Kingshot_Utils.Features.Accounts.AccountService
     Singleton Kingshot_Utils.Features.Accounts.AccountService
 Kingshot_Utils.Features.Accounts.AuthProviderStore

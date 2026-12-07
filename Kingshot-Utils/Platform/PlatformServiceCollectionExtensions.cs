@@ -38,7 +38,11 @@ public static class PlatformServiceCollectionExtensions
         services.Configure<WebEncoderOptions>(o => o.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All));
         // A failing background job is logged by its loop; it must never stop the whole site.
         services.Configure<HostOptions>(o => o.BackgroundServiceExceptionBehavior = BackgroundServiceExceptionBehavior.Ignore);
-        services.AddControllersWithViews(o => o.Filters.Add<Kingshot_Utils.Audit.AuditFilter>()); // every admin POST and [Audit] action lands in audit_log
+        services.AddControllersWithViews(o =>
+        {
+            o.Filters.Add<Kingshot_Utils.Audit.AuditFilter>();
+            o.Filters.Add<Kingshot_Utils.Features.Access.Preview.PreviewStoredOnlyResultFilter>(); // keeps a preview's view rendering stored-only
+        }); // every admin POST and [Audit] action lands in audit_log
         services.Configure<RazorViewEngineOptions>(o => o.ViewLocationExpanders.Add(new Kingshot_Utils.Features.FeatureViewLocationExpander())); // a feature's views can live in Features/<Name>/Views
 
         // Resolved lazily so test hosts can override configuration; fails with a clear message when Default is missing.

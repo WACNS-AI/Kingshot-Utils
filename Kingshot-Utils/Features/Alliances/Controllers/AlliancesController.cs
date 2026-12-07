@@ -19,7 +19,8 @@ public sealed class AlliancesController(
     ScoutHubBuilder hub,
     SearchIndex search,
     ISiteSettingsService settings,
-    Kingshot_Utils.Features.SitePages.PlayerRemovals removals
+    Kingshot_Utils.Features.SitePages.PlayerRemovals removals,
+    Kingshot_Utils.Features.Access.Preview.PreviewBuilder preview
 ) : Controller
 {
     [HttpGet(""), RequireFeature("alliance.lookup")]
@@ -95,7 +96,7 @@ public sealed class AlliancesController(
         return View(new AllianceComparePageVm(a!.Trim(), b!.Trim(), page));
     }
 
-    [HttpGet("{kid:int}/{tag}"), RequireFeature("alliance.lookup")]
+    [HttpGet("{kid:int}/{tag}"), RequireFeature("alliance.lookup"), Previewable("alliance.lookup")]
     public async Task<IActionResult> Details(int kid, string tag, string? sort, string? dir, int? page, string? open, CancellationToken ct)
     {
         if (
@@ -115,6 +116,15 @@ public sealed class AlliancesController(
         }
 
         var data = await alliances.GetAsync(kingdom, parsedTag, ct);
+        // A signed-out visitor at the preview level gets the header and the card, never the roster.
+        if (Kingshot_Utils.Features.Access.Preview.PreviewMode.IsOn(HttpContext))
+        {
+            return View(
+                "~/Views/Shared/PreviewPage.cshtml",
+                data.Model is { } found ? preview.Alliance(found) : preview.AllianceNotStored(kingdom, parsedTag)
+            );
+        }
+
         if (data.Status == MightPulseStatus.NotFound)
         {
             Response.StatusCode = StatusCodes.Status404NotFound;
