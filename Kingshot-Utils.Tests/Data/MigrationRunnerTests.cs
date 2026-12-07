@@ -17,6 +17,7 @@ public class MigrationRunnerTests
         foreach (
             var table in new[]
             {
+                "manager_switches",
                 "view_as_sessions",
                 "user_passwords",
                 "password_links",
