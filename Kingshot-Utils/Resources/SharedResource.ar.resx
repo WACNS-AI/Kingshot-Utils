@@ -3609,4 +3609,124 @@
   <data name="Settings.Error.NotAllowed" xml:space="preserve"><value>اختر واحدًا من: {0}.</value></data>
   <data name="Settings.Error.UnknownKey" xml:space="preserve"><value>هذا الإعداد غير موجود.</value></data>
   <data name="Settings.Error.Retired" xml:space="preserve"><value>هذا الإعداد متقاعد ولا يمكن تغييره.</value></data>
+  <data name="Admin.Tab.Quota" xml:space="preserve"><value>مخطط الحصة</value></data>
+  <data name="Admin.Usage.Source.roster" xml:space="preserve"><value>مزامنة قوائم الأعضاء</value></data>
+  <data name="Admin.Quota.Title" xml:space="preserve"><value>مخطط الحصة</value></data>
+  <data name="Admin.Quota.Help" xml:space="preserve"><value>كم تكلّف كل ميزة تستدعي MightPulse في اليوم مقارنةً بما تسمح به المفاتيح. هذه الصفحة لا تستدعي MightPulse ولا تغيّر شيئًا في طريقة صرف الاستدعاءات.</value></data>
+  <data name="Admin.Quota.State.Loading" xml:space="preserve"><value>جارٍ قراءة حدود المفاتيح…</value></data>
+  <data name="Admin.Quota.State.FailedLast" xml:space="preserve"><value>تعذّرت قراءة حدود المفاتيح. تُعرض آخر سعة معروفة من {0}.</value></data>
+  <data name="Admin.Quota.State.Failed" xml:space="preserve"><value>تعذّرت قراءة حدود المفاتيح.</value></data>
+  <data name="Admin.Quota.State.NoKeys" xml:space="preserve"><value>لا يوجد مفتاح API نشط. تُعرض التقديرات لكن لا يمكن مقارنة شيء بالسعة.</value></data>
+  <data name="Admin.Quota.State.ApiOff" xml:space="preserve"><value>واجهة MightPulse API متوقفة. الاستدعاءات المخططة لا تُصرف.</value></data>
+  <data name="Admin.Quota.State.WhatIf" xml:space="preserve"><value>هذه محاكاة: الخطة أدناه تستخدم الميزات التي حددتها. لا يُحفظ شيء.</value></data>
+  <data name="Admin.Quota.State.Counted" xml:space="preserve"><value>محسوبة ضمن الزوار</value></data>
+  <data name="Admin.Quota.Capacity" xml:space="preserve"><value>سعة المفاتيح</value></data>
+  <data name="Admin.Quota.OpenUsage" xml:space="preserve"><value>استهلاك API وحدود الصرف</value></data>
+  <data name="Admin.Quota.Stat.Keys" xml:space="preserve"><value>المفاتيح</value></data>
+  <data name="Admin.Quota.Stat.Mighty" xml:space="preserve"><value>Mighty</value></data>
+  <data name="Admin.Quota.Stat.PerMinute" xml:space="preserve"><value>استدعاءات في الدقيقة</value></data>
+  <data name="Admin.Quota.Stat.PerDay" xml:space="preserve"><value>استدعاءات في اليوم</value></data>
+  <data name="Admin.Quota.Stat.BackgroundCapacity" xml:space="preserve"><value>المتاح للعمل الخلفي</value></data>
+  <data name="Admin.Quota.CheckedAt" xml:space="preserve"><value>قُرئت الحدود في {0}.</value></data>
+  <data name="Admin.Quota.ReserveNote" xml:space="preserve"><value>يُحتفظ بـ {0} استدعاء يوميًا للزوار (الاحتياطي على كل مفتاح).</value></data>
+  <data name="Admin.Quota.Budget" xml:space="preserve"><value>ميزانية اليوم</value></data>
+  <data name="Admin.Quota.Scenario.Normal" xml:space="preserve"><value>يوم عادي</value></data>
+  <data name="Admin.Quota.Scenario.KvkPrep" xml:space="preserve"><value>يوم تحضير KvK</value></data>
+  <data name="Admin.Quota.HeadroomMark" xml:space="preserve"><value>حد الهامش: {0}% من السعة</value></data>
+  <data name="Admin.Quota.Lane.Visitors" xml:space="preserve"><value>الزوار</value></data>
+  <data name="Admin.Quota.Lane.Background" xml:space="preserve"><value>الأعمال الخلفية</value></data>
+  <data name="Admin.Quota.Lane.Own" xml:space="preserve"><value>ميزانية خاصة (الزاحف)</value></data>
+  <data name="Admin.Quota.Lane.Other" xml:space="preserve"><value>ميزات أخرى</value></data>
+  <data name="Admin.Quota.BudgetHelp" xml:space="preserve"><value>يعرض كل شريط الاستدعاءات المخططة كنسبة من سعة اليوم؛ ويشير الخط إلى حد الهامش. يحسم الأسوأ من اليومين الحكم.</value></data>
+  <data name="Admin.Quota.Verdict.Fits" xml:space="preserve"><value>الخطة مناسبة: {0} من {1} استدعاء يوميًا ({2}%).</value></data>
+  <data name="Admin.Quota.Verdict.Tight" xml:space="preserve"><value>ضيّق: {0}% من السعة. يحتفظ الزوار بـ {1} استدعاء.</value></data>
+  <data name="Admin.Quota.Verdict.Over" xml:space="preserve"><value>تجاوز الميزانية بمقدار {0} استدعاء يوميًا. لا يزال بإمكانك تشغيلها؛ يُسجَّل ذلك.</value></data>
+  <data name="Admin.Quota.Verdict.OverOther" xml:space="preserve"><value>تجاوز الميزانية (انظر الأسباب أدناه). لا يزال بإمكانك تشغيلها؛ يُسجَّل ذلك.</value></data>
+  <data name="Admin.Quota.Verdict.Unknown" xml:space="preserve"><value>لا يمكن المقارنة: حدود المفاتيح غير معروفة.</value></data>
+  <data name="Admin.Quota.Finding.EstimateFailed" xml:space="preserve"><value>تعذّر حساب تقديرها وهي تُحتسب صفرًا.</value></data>
+  <data name="Admin.Quota.Finding.BackgroundCap" xml:space="preserve"><value>الاستدعاءات الخلفية محدودة بسقف العمل الخلفي وقدره {0} في اليوم.</value></data>
+  <data name="Admin.Quota.Finding.BackgroundLane" xml:space="preserve"><value>تستهلك الاستدعاءات الخلفية والزاحف ({0}) حصة كبيرة من المتاح لها في المفاتيح ({1}).</value></data>
+  <data name="Admin.Quota.Finding.NeedsMighty" xml:space="preserve"><value>تحتاج إلى مفتاح Mighty.</value></data>
+  <data name="Admin.Quota.Finding.MightyCapacity" xml:space="preserve"><value>تستهلك استدعاءات Mighty فقط ({0}) حصة كبيرة من المتاح في مفاتيح Mighty ({1}).</value></data>
+  <data name="Admin.Quota.Finding.Burst" xml:space="preserve"><value>تُطلق {0} استدعاء معًا؛ تسمح المفاتيح بـ {1} في الدقيقة.</value></data>
+  <data name="Admin.Quota.Plan" xml:space="preserve"><value>الخطة حسب الميزة</value></data>
+  <data name="Admin.Quota.Col.Feature" xml:space="preserve"><value>الميزة</value></data>
+  <data name="Admin.Quota.Col.Calls" xml:space="preserve"><value>الاستدعاءات</value></data>
+  <data name="Admin.Quota.Col.Runs" xml:space="preserve"><value>التشغيل</value></data>
+  <data name="Admin.Quota.Col.Estimate" xml:space="preserve"><value>التقدير في اليوم</value></data>
+  <data name="Admin.Quota.Col.Cost" xml:space="preserve"><value>التكلفة</value></data>
+  <data name="Admin.Quota.Col.Share" xml:space="preserve"><value>الحصة من السعة</value></data>
+  <data name="Admin.Quota.PlanHelp" xml:space="preserve"><value>تستخدم التقديرات الإعدادات الحالية وتكلفة كل نوع استدعاء، وعند توفر سجل كافٍ ما أظهرته الأيام السبعة الماضية (تقريبي). الأسطر المجانية لا تكلّف شيئًا.</value></data>
+  <data name="Admin.Quota.Switch.On" xml:space="preserve"><value>مفعّلة</value></data>
+  <data name="Admin.Quota.Switch.Off" xml:space="preserve"><value>متوقفة</value></data>
+  <data name="Admin.Quota.Switch.Changed" xml:space="preserve"><value>تغيّرت في هذه المحاكاة</value></data>
+  <data name="Admin.Quota.MightyOnly" xml:space="preserve"><value>Mighty فقط</value></data>
+  <data name="Admin.Quota.NoCalls" xml:space="preserve"><value>لا استدعاءات</value></data>
+  <data name="Admin.Quota.Clipped" xml:space="preserve"><value>(محدودة بالمتاح المتبقي)</value></data>
+  <data name="Admin.Quota.Cost.Free" xml:space="preserve"><value>مجاني</value></data>
+  <data name="Admin.Quota.Cost.FreeFollowUp" xml:space="preserve"><value>متابعة مجانية</value></data>
+  <data name="Admin.Quota.Cost.Charged" xml:space="preserve"><value>محتسب</value></data>
+  <data name="Admin.Quota.Cost.ChargedObserved" xml:space="preserve"><value>محتسب (×{0} للطلب، مرصود، تقريبي)</value></data>
+  <data name="Admin.Quota.Cost.ChargedAssumed" xml:space="preserve"><value>محتسب (×{0} للطلب، مفترض)</value></data>
+  <data name="Admin.Quota.Observed7d" xml:space="preserve"><value>المرصود في 7 أيام: {0}</value></data>
+  <data name="Admin.Quota.WhatIf" xml:space="preserve"><value>ماذا لو</value></data>
+  <data name="Admin.Quota.WhatIf.Help" xml:space="preserve"><value>حدّد الميزات التي تريد تشغيلها ثم أعد الحساب. تتحدث الأشرطة والحكم؛ ولا يُحفظ شيء.</value></data>
+  <data name="Admin.Quota.WhatIf.Recalculate" xml:space="preserve"><value>إعادة الحساب</value></data>
+  <data name="Admin.Quota.WhatIf.Reset" xml:space="preserve"><value>العودة إلى الخطة الفعلية</value></data>
+  <data name="Admin.Quota.History" xml:space="preserve"><value>آخر {0} يومًا: المخطط والمرصود</value></data>
+  <data name="Admin.Quota.History.None" xml:space="preserve"><value>لم تُسجَّل أي أيام بعد. تُسجَّل الخطة كل يوم بعد 00:10 بالتوقيت العالمي.</value></data>
+  <data name="Admin.Quota.History.Day" xml:space="preserve"><value>اليوم (UTC)</value></data>
+  <data name="Admin.Quota.History.Planned" xml:space="preserve"><value>المخطط</value></data>
+  <data name="Admin.Quota.History.Observed" xml:space="preserve"><value>الاستدعاءات المرصودة</value></data>
+  <data name="Admin.Quota.History.Charged" xml:space="preserve"><value>المرصود المحتسب</value></data>
+  <data name="Admin.Quota.Settings" xml:space="preserve"><value>إعدادات المخطط</value></data>
+  <data name="Admin.Quota.Settings.Help" xml:space="preserve"><value>تحدد هذه الإعدادات العتبات وطريقة قراءة التكاليف. ولا تغيّر طريقة صرف الاستدعاءات (هذا في صفحة استهلاك API). يمكن للمالك وحده حفظها.</value></data>
+  <data name="Admin.Quota.Freq.EveryMinutes" xml:space="preserve"><value>كل {0} دقيقة</value></data>
+  <data name="Admin.Quota.Freq.KvkScores" xml:space="preserve"><value>كل {0} دقيقة أثناء يوم المعركة، وكل {1} دقيقة في غير ذلك</value></data>
+  <data name="Admin.Quota.Freq.OnceADay" xml:space="preserve"><value>مرة في اليوم</value></data>
+  <data name="Admin.Quota.Freq.EveryHours" xml:space="preserve"><value>كل {0} ساعة</value></data>
+  <data name="Admin.Quota.Freq.OnView" xml:space="preserve"><value>عند فتح الزوار للصفحات (مرصود، بحد أقصى {0} يوميًا)</value></data>
+  <data name="Admin.Quota.Freq.CrawlerAuto" xml:space="preserve"><value>يستخدم ما يتركه احتياطي الزوار ({0} يوميًا كحد أقصى)</value></data>
+  <data name="Admin.Quota.Freq.CrawlerCap" xml:space="preserve"><value>حتى {0} يوميًا</value></data>
+  <data name="Admin.Quota.Freq.Visitors" xml:space="preserve"><value>عند تصفح الزوار (مرصود)</value></data>
+  <data name="Quota.Consumer.Visitors" xml:space="preserve"><value>تحميل الزوار للصفحات</value></data>
+  <data name="Quota.Consumer.HomeRefresh" xml:space="preserve"><value>تحديث المملكة الرئيسية</value></data>
+  <data name="Quota.Consumer.HomeKvkScores" xml:space="preserve"><value>نتائج KvK للمملكة الرئيسية</value></data>
+  <data name="Quota.Consumer.Snapshot" xml:space="preserve"><value>لقطة السجل اليومية</value></data>
+  <data name="Quota.Consumer.RosterSync" xml:space="preserve"><value>مزامنة قوائم أعضاء رموز الهدايا</value></data>
+  <data name="Quota.Consumer.RefreshOnView" xml:space="preserve"><value>التحديث عند العرض</value></data>
+  <data name="Quota.Consumer.Crawler" xml:space="preserve"><value>الزاحف</value></data>
+  <data name="Settings.Quota.WarnPercent.Label" xml:space="preserve"><value>ضيّق عند تجاوز (نسبة من السعة)</value></data>
+  <data name="Settings.Quota.WarnPercent.Help" xml:space="preserve"><value>تُوسم الخطة بأنها ضيقة عندما تتجاوز هذه النسبة من استدعاءات اليوم.</value></data>
+  <data name="Settings.Quota.HeadroomPercent.Label" xml:space="preserve"><value>تجاوز عند (نسبة من السعة)</value></data>
+  <data name="Settings.Quota.HeadroomPercent.Help" xml:space="preserve"><value>تُوسم الخطة بأنها متجاوزة عندما تتجاوز هذه النسبة. يظل تشغيل الميزة مسموحًا؛ ويُسجَّل ذلك.</value></data>
+  <data name="Settings.Quota.BurstSharePercent.Label" xml:space="preserve"><value>حد الدفعة (نسبة من سعة الدقيقة)</value></data>
+  <data name="Settings.Quota.BurstSharePercent.Help" xml:space="preserve"><value>تُوسم الميزة التي تُطلق استدعاءات معًا أكثر من هذه النسبة من سماح المفاتيح في الدقيقة بأنها ضيقة.</value></data>
+  <data name="Settings.Quota.VisitorFloor.Label" xml:space="preserve"><value>أقل عدد استدعاءات للزوار في الخطة</value></data>
+  <data name="Settings.Quota.VisitorFloor.Help" xml:space="preserve"><value>تحتسب الخطة هذا العدد من الاستدعاءات يوميًا للزوار على الأقل حتى قبل وجود سجل.</value></data>
+  <data name="Settings.Quota.UseObservedCost.Label" xml:space="preserve"><value>استخدام التكلفة المرصودة</value></data>
+  <data name="Settings.Quota.UseObservedCost.Help" xml:space="preserve"><value>استبدال التكلفة المفترضة لنوع الاستدعاء بما أظهرته الأيام الأخيرة عند توفر عدد كافٍ من الاستدعاءات.</value></data>
+  <data name="Settings.Quota.ObservedMinCalls.Label" xml:space="preserve"><value>عدد الاستدعاءات اللازم لاستخدام التكلفة المرصودة</value></data>
+  <data name="Settings.Quota.ObservedMinCalls.Help" xml:space="preserve"><value>إذا قلّت الاستدعاءات عن هذا العدد في 7 أيام تبقى التكلفة المفترضة.</value></data>
+  <data name="Settings.Quota.AssumeSiteHitPercent.Label" xml:space="preserve"><value>نسبة إصابة الموقع المجاني المفترضة</value></data>
+  <data name="Settings.Quota.AssumeSiteHitPercent.Help" xml:space="preserve"><value>نسبة الاستدعاءات التي يُفترض أن يجيب عنها الموقع مجانًا إلى حين القياس. 0 يعني بلا خصم.</value></data>
+  <data name="Settings.Quota.FactsCacheMinutes.Label" xml:space="preserve"><value>مدة تخزين مدخلات المخطط (دقائق)</value></data>
+  <data name="Settings.Quota.FactsCacheMinutes.Help" xml:space="preserve"><value>المدة التي تُعاد فيها استخدام الأعداد والاستدعاءات المرصودة قبل قراءتها من جديد.</value></data>
+  <data name="Settings.Quota.PlanKeepDays.Label" xml:space="preserve"><value>مدة حفظ سجل الخطة (أيام)</value></data>
+  <data name="Settings.Quota.PlanKeepDays.Help" xml:space="preserve"><value>تُحذف سجلات الخطة اليومية الأقدم من هذا.</value></data>
+  <data name="Settings.Quota.Cost.Help" xml:space="preserve"><value>كم استدعاءً من الحصة اليومية يُحتسب الطلب الواحد: PerCall (واحد)، PerId (واحد لكل معرّف في الدفعة)، PerMember (واحد لكل عضو في التحالف). تحل التكلفة المرصودة محل هذا عند توفر سجل كافٍ.</value></data>
+  <data name="Settings.Quota.Cost.player.Label" xml:space="preserve"><value>تكلفة قراءات اللاعبين</value></data>
+  <data name="Settings.Quota.Cost.players.Label" xml:space="preserve"><value>تكلفة قراءات دفعات اللاعبين</value></data>
+  <data name="Settings.Quota.Cost.alliance.Label" xml:space="preserve"><value>تكلفة قراءات التحالفات</value></data>
+  <data name="Settings.Quota.Cost.alliancefull.Label" xml:space="preserve"><value>تكلفة قراءات التحالف مع كل الأعضاء</value></data>
+  <data name="Settings.Quota.Cost.kingdom.Label" xml:space="preserve"><value>تكلفة قراءات المملكة</value></data>
+  <data name="Settings.Quota.Cost.kingdoms.Label" xml:space="preserve"><value>تكلفة صفحات قائمة الممالك</value></data>
+  <data name="Settings.Quota.Cost.ranks.Label" xml:space="preserve"><value>تكلفة قراءات التصنيفات</value></data>
+  <data name="Settings.Quota.Cost.events.Label" xml:space="preserve"><value>تكلفة قراءات الأحداث</value></data>
+  <data name="Settings.Quota.Cost.kvk.Label" xml:space="preserve"><value>تكلفة قراءات KvK</value></data>
+  <data name="Settings.Quota.Cost.kvkscores.Label" xml:space="preserve"><value>تكلفة قراءات نتائج KvK</value></data>
+  <data name="Settings.Quota.Cost.kvkmatchups.Label" xml:space="preserve"><value>تكلفة قراءات مواجهات KvK</value></data>
+  <data name="Settings.Quota.Cost.kvkranks.Label" xml:space="preserve"><value>تكلفة قراءات تصنيفات KvK</value></data>
+  <data name="Settings.Quota.Cost.eventscores.Label" xml:space="preserve"><value>تكلفة قراءات نتائج الأحداث</value></data>
+  <data name="Settings.Quota.Cost.outposts.Label" xml:space="preserve"><value>تكلفة قراءات المواقع المتقدمة</value></data>
 </root>

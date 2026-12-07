@@ -59,6 +59,7 @@ owner:/admin/removals
 owner:/admin/api-accounts
 owner:/admin/keys
 owner:/admin/usage
+owner:/admin/quota
 owner:/admin/crawler
 owner:/admin/data
 owner:/admin/data/reset

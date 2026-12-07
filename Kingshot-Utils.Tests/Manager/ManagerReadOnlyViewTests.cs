@@ -26,6 +26,7 @@ public partial class ManagerReadOnlyViewTests
         "/admin/gift-codes",
         "/admin/gift-redeem",
         "/admin/usage",
+        "/admin/quota",
         "/admin/crawler",
         "/admin/data",
         "/admin/history",
