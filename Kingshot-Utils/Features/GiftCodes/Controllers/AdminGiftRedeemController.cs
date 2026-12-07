@@ -1,11 +1,9 @@
 using System.Globalization;
 using Kingshot_Utils.Admin;
-using Kingshot_Utils.Diagnostics;
 using Kingshot_Utils.Features.Input;
 using Kingshot_Utils.Features.GiftCodes.Redeem;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.Paging;
-using Kingshot_Utils.Secrets;
 using Kingshot_Utils.Settings;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -13,8 +11,10 @@ using Microsoft.AspNetCore.Mvc;
 namespace Kingshot_Utils.Features.GiftCodes.Controllers;
 
 /// <summary>
-/// Owner-only auto-redeem: settings, run state, per-code progress, registered IDs, bulk registration of an alliance
-/// roster and the scheduled roster sync. Every POST is audited by the global audit filter.
+/// The Queue page of the staff-only auto-redeem area: run state and pause, progress per code, registered IDs, bulk registration
+/// of an alliance roster and the scheduled roster sync. The proxies, connections and limits have their own pages
+/// (<see cref="AdminRedeemProxiesController"/>, <see cref="AdminRedeemExitsController"/>, <see cref="AdminRedeemLimitsController"/>).
+/// Every POST is audited by the global audit filter.
 /// </summary>
 [Route("admin/gift-redeem")]
 [Authorize(Policy = AdminAuth.StaffPolicy)]
@@ -23,54 +23,12 @@ public sealed class AdminGiftRedeemController(
     GiftCodePlayers players,
     GiftCodeRosterSync sync,
     IRedeemExits exits,
-    RedeemProxyList proxyList,
-    RedeemProxyTasks proxyTasks,
-    ISecretProtector protector,
     ISiteSettingsService settings,
     TimeProvider time
 ) : Controller
 {
-    public const int MaxTags = 20;
     public const int MaxSyncAlliances = 20;
 
-    /// <summary>The most text (pasted plus uploaded) one import may carry: tens of thousands of proxies.</summary>
-    public const int MaxImportBytes = 4 * 1024 * 1024;
-
-    private static readonly char[] Separators = [',', ';', ' ', '\n', '\r', '\t'];
-
-    private static readonly string[] DoneCodes =
-    [
-        "saved",
-        "paused",
-        "resumed",
-        "player-paused",
-        "player-resumed",
-        "player-removed",
-        "roster",
-        "players-added",
-        "sync-added",
-        "sync-removed",
-        "synced",
-        "proxies-checked",
-        "proxies-pruned",
-        "proxy-removed",
-        "proxies-cleared",
-        "proxies-started",
-    ];
-
-    private static readonly string[] ErrorCodes =
-    [
-        "missing",
-        "alliance-invalid",
-        "roster-failed",
-        "players-missing",
-        "players-too-many",
-        "proxies-missing",
-        "proxies-too-big",
-        "proxies-file",
-        "proxies-busy",
-        "proxies-url",
-    ];
     private static readonly char[] IdSeparators = [',', ';', ' ', '\n', '\r', '\t'];
 
     [HttpGet("")]
@@ -85,28 +43,48 @@ public sealed class AdminGiftRedeemController(
         string? psrc,
         string? before,
         string? after,
-        string? xq,
-        string? xs,
-        string? xt,
-        int? xp,
         CancellationToken ct
     )
     {
+        // The proxy list used to live on this page: an old address with its filters, page or result codes goes to the Proxies page.
+        var proxyQuery = Request.Query.Where(q => q.Key is "xq" or "xs" or "xt" or "xp").ToList();
+        if (
+            proxyQuery.Count > 0
+            || RedeemAdminPages.ProxyDoneCodes.Contains(done)
+            || RedeemAdminPages.ProxyErrorCodes.Contains(error)
+        )
+        {
+            var keep = Request.Query.Where(q => q.Key is "xq" or "xs" or "xt" or "xp" or "done" or "error" or "n").ToList();
+            var query = string.Join("&", keep.Select(q => Uri.EscapeDataString(q.Key) + "=" + Uri.EscapeDataString(q.Value.ToString())));
+            return Redirect(RedeemAdminPages.Proxies + (query.Length > 0 ? "?" + query : ""));
+        }
+
         var s = await settings.GetAsync(ct);
+        var state = await redeem.StateAsync(ct);
+        var (total, paused) = await players.CountsAsync(ct);
+        var playerFilter = PlayerListFilter.From(pq, ps, psrc);
+        var playerPage = await players.SearchAsync(
+            playerFilter.Q,
+            playerFilter.Paused,
+            playerFilter.Source,
+            KeysetRequest.From(before, after, s.AdminListPageSize, numericId: false),
+            ct
+        );
         return View(
-            await PageAsync(
-                GiftRedeemSettingsForm.From(s),
+            new AdminGiftRedeemPageModel(
                 s,
-                ErrorCodes.Where(c => c == error).ToList(),
-                done == "proxies-started" && !proxyTasks.Running ? null : DoneCodes.FirstOrDefault(c => c == done),
-                Digits(n),
-                ct,
-                Digits(k),
-                Digits(x),
-                PlayerListFilter.From(pq, ps, psrc),
-                ProxyListFilter.From(xq, xs, xt),
-                KeysetRequest.From(before, after, s.AdminListPageSize, numericId: false),
-                xp
+                state,
+                state.IsPaused(time.GetUtcNow().UtcDateTime),
+                await redeem.ProgressAsync(ct),
+                await redeem.PendingWorkAsync(ct),
+                total,
+                paused,
+                playerPage.Items,
+                RedeemAdminPages.Notices(done, error, n, k, x),
+                playerFilter,
+                playerPage.Total,
+                RedeemEstimate.CallsPerMinute(exits.ReadyCount(s), s.GiftRedeemPerMinute, RedeemLimits.Parallel(s), exits.AverageCallSeconds()),
+                playerPage
             )
         );
     }
@@ -122,322 +100,6 @@ public sealed class AdminGiftRedeemController(
         var size = (await settings.GetAsync(ct)).AdminListPageSize;
         var playersForCode = await redeem.ClaimedPlayersAsync(codeId, status, KeysetRequest.From(before, after, size, numericId: false), ct);
         return View("CodeClaims", new CodeClaimsPageModel(progress, status, playersForCode));
-    }
-
-    private static string? Digits(string? v) => v is { Length: <= 12 } && v.All(char.IsAsciiDigit) ? v : null;
-
-    private async Task<AdminGiftRedeemPageModel> PageAsync(
-        GiftRedeemSettingsForm form,
-        SiteSettings s,
-        IReadOnlyList<string> errors,
-        string? done,
-        string? detail,
-        CancellationToken ct,
-        string? detail2 = null,
-        string? detail3 = null,
-        PlayerListFilter? playerFilter = null,
-        ProxyListFilter? proxyFilter = null,
-        KeysetRequest? playersRequest = null,
-        int? proxyPage = null
-    )
-    {
-        var state = await redeem.StateAsync(ct);
-        var (total, paused) = await players.CountsAsync(ct);
-        playerFilter ??= PlayerListFilter.None;
-        proxyFilter ??= ProxyListFilter.None;
-        var playerPage = await players.SearchAsync(
-            playerFilter.Q,
-            playerFilter.Paused,
-            playerFilter.Source,
-            playersRequest ?? KeysetRequest.FirstPage(s.AdminListPageSize, numericId: false),
-            ct
-        );
-        var proxies = proxyList.Entries(s);
-        // The proxy list can hold a thousand rows and each carries a remove form, so it is paged like every other admin list.
-        var shown = proxyFilter.Apply(proxies);
-        var proxyRequest = PageRequest.From(proxyPage, s.AdminListPageSize).ClampTo(shown.Count);
-        var proxyPaged = Paged<GiftProxyEntry>.Of(shown.Skip(proxyRequest.Offset).Take(proxyRequest.Size).ToList(), shown.Count, proxyRequest);
-        return new AdminGiftRedeemPageModel(
-            form,
-            s,
-            state,
-            state.IsPaused(time.GetUtcNow().UtcDateTime),
-            await redeem.ProgressAsync(ct),
-            await redeem.PendingWorkAsync(ct),
-            total,
-            paused,
-            playerPage.Items,
-            s.RecaptchaSecretProtected is not null,
-            errors,
-            done,
-            detail,
-            detail2,
-            detail3,
-            exits.Status(s),
-            proxies,
-            proxyTasks.Status,
-            playerFilter,
-            playerPage.Total,
-            proxyFilter,
-            shown,
-            RedeemEstimate.CallsPerMinute(exits.ReadyCount(s), s.GiftRedeemPerMinute, RedeemLimits.Parallel(s), exits.AverageCallSeconds()),
-            playerPage,
-            proxyPaged
-        );
-    }
-
-    [HttpPost("settings")]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Save([FromForm] GiftRedeemSettingsForm form, CancellationToken ct)
-    {
-        var current = await settings.GetAsync(ct);
-        var errors = new List<string>();
-        if (form.PerMinute is not (>= 1 and <= 60))
-            errors.Add("PerMinute");
-        if (form.MaxRetries is not (>= 0 and <= 10))
-            errors.Add("Retries");
-        if (form.RetryDelayMinutes is not (>= 1 and <= 1440))
-            errors.Add("Delay");
-        // Forms without the two concurrency fields keep the stored values.
-        var parallelCalls = form.ParallelCalls ?? current.GiftRedeemParallelCalls;
-        if (parallelCalls is not (>= RedeemLimits.ParallelMin and <= RedeemLimits.ParallelMax))
-            errors.Add("ParallelCalls");
-        var proxyMaxRest = form.ProxyMaxRestMinutes ?? current.GiftRedeemProxyMaxRestMinutes;
-        if (proxyMaxRest is not (>= RedeemLimits.MaxRestMin and <= RedeemLimits.MaxRestMax))
-            errors.Add("MaxRest");
-        if (form.PauseAfterInvalid is not (>= 1 and <= 20))
-            errors.Add("Invalid");
-        if (form.SyncHours is not (>= 1 and <= 720))
-            errors.Add("SyncHours");
-        if (!Enum.TryParse<GiftRedeemAudience>(form.WhoMayRegister, ignoreCase: false, out var audience) || !Enum.IsDefined(audience))
-            errors.Add("Audience");
-        var leavers = current.GiftRedeemSyncLeavers; // a form without the field keeps the stored choice
-        if (
-            !string.IsNullOrEmpty(form.SyncLeavers)
-            && (!Enum.TryParse(form.SyncLeavers, ignoreCase: false, out leavers) || !Enum.IsDefined(leavers))
-        )
-            errors.Add("Leavers");
-        var tags = (form.AllianceTags ?? "")
-            .Split(Separators, StringSplitOptions.RemoveEmptyEntries)
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .ToList();
-        if (tags.Count > MaxTags || tags.Any(t => t.Length > IdParsing.AllianceTagMaxLength))
-            errors.Add("Tags");
-        var endpoint = form.Endpoint?.Trim();
-        if (!Uri.TryCreate(endpoint, UriKind.Absolute, out var uri) || uri.Scheme != "https")
-            errors.Add("Endpoint");
-        var signingKey = form.SigningKey?.Trim();
-        if (string.IsNullOrEmpty(signingKey) || signingKey.Length > 100)
-            errors.Add("SigningKey");
-        // Forms without the proxy-check fields keep the stored values.
-        var checkUrl = string.IsNullOrWhiteSpace(form.ProxyCheckUrl) ? current.GiftRedeemProxyCheckUrl : form.ProxyCheckUrl.Trim();
-        if (
-            !Uri.TryCreate(checkUrl, UriKind.Absolute, out var checkUri)
-            || checkUri.Scheme is not ("https" or "http")
-            || checkUrl.Length > 300
-        )
-            errors.Add("CheckUrl");
-        var checkSeconds = form.ProxyCheckSeconds ?? current.GiftRedeemProxyCheckSeconds;
-        if (checkSeconds is not (>= 3 and <= 60))
-            errors.Add("CheckSeconds");
-        var checkParallel = form.ProxyCheckParallel ?? current.GiftRedeemProxyCheckParallel;
-        if (checkParallel is not (>= 1 and <= RedeemProxyList.MaxParallelLimit))
-            errors.Add("CheckParallel");
-        var proxyMax = form.ProxyMax ?? current.GiftRedeemProxyMax;
-        if (proxyMax is not (>= 1 and <= RedeemProxyList.MaxProxiesLimit))
-            errors.Add("ProxyMax");
-        var sourceSeconds = form.ProxySourceSeconds ?? current.GiftRedeemProxySourceSeconds;
-        if (sourceSeconds is not (>= 3 and <= 120))
-            errors.Add("SourceSeconds");
-
-        var siteKey = string.IsNullOrWhiteSpace(form.RecaptchaSiteKey) ? null : form.RecaptchaSiteKey.Trim();
-        var secret = string.IsNullOrWhiteSpace(form.RecaptchaSecret) ? null : form.RecaptchaSecret.Trim();
-        if (siteKey is { Length: > 100 } || secret is { Length: > 100 })
-            errors.Add("Recaptcha");
-        var hasSecret = secret is not null || current.RecaptchaSecretProtected is not null;
-        if (form.RecaptchaEnabled && (siteKey is null || !hasSecret))
-            errors.Add("RecaptchaKeys");
-        if (form.RecaptchaMinScore is not (>= 0 and <= 1))
-            errors.Add("Score");
-        var kind = Kingshot_Utils.Settings.RecaptchaKind.Checkbox; // a form without the field keeps the v2 checkbox
-        if (
-            !string.IsNullOrEmpty(form.RecaptchaKind)
-            && (!Enum.TryParse(form.RecaptchaKind, ignoreCase: false, out kind) || !Enum.IsDefined(kind))
-        )
-            errors.Add("RecaptchaKind");
-
-        if (errors.Count > 0)
-        {
-            Response.StatusCode = StatusCodes.Status400BadRequest;
-            form.RecaptchaSecret = null; // never echoed back
-            return View("Index", await PageAsync(form, current, errors, null, null, ct));
-        }
-
-        await settings.SaveAsync(
-            current with
-            {
-                GiftRedeemEnabled = form.Enabled,
-                GiftRedeemPerMinute = form.PerMinute!.Value,
-                GiftRedeemMaxRetries = form.MaxRetries!.Value,
-                GiftRedeemRetryDelayMinutes = form.RetryDelayMinutes!.Value,
-                GiftRedeemParallelCalls = parallelCalls,
-                GiftRedeemProxyMaxRestMinutes = proxyMaxRest,
-                GiftRedeemPauseAfterInvalid = form.PauseAfterInvalid!.Value,
-                GiftRedeemWhoMayRegister = audience,
-                GiftRedeemAllianceTags = tags,
-                GiftRedeemSyncHours = form.SyncHours!.Value,
-                RosterSyncPaused = form.RosterSyncPaused ?? current.RosterSyncPaused,
-                GiftRedeemSyncLeavers = leavers,
-                GiftRedeemEndpoint = endpoint!,
-                GiftRedeemSigningKey = signingKey!,
-                GiftRedeemUseDirect = form.UseDirect,
-                GiftRedeemProxyCheckUrl = checkUrl,
-                GiftRedeemProxyCheckSeconds = checkSeconds,
-                GiftRedeemProxyCheckParallel = checkParallel,
-                GiftRedeemProxyMax = proxyMax,
-                GiftRedeemProxySourceSeconds = sourceSeconds,
-                RecaptchaEnabled = form.RecaptchaEnabled,
-                RecaptchaKind = kind,
-                RecaptchaSiteKey = siteKey,
-                RecaptchaSecretProtected = secret is null
-                    ? current.RecaptchaSecretProtected
-                    : protector.Protect(SecretPurposes.RecaptchaSecret, secret),
-                RecaptchaMinScore = form.RecaptchaMinScore!.Value,
-            },
-            ct
-        );
-        return Redirect("/admin/gift-redeem?done=saved");
-    }
-
-    // ------------------------------------------------------------------ proxies --
-
-    /// <summary>
-    /// Starts checking every new proxy in the pasted text, the uploaded file (a list or a CSV table) and the lists at the
-    /// given addresses, and adding the ones that work. The downloads and checks run in the background; the page shows
-    /// their progress and then the report. The addresses are kept for the next import.
-    /// </summary>
-    [HttpPost("proxies/import")]
-    [ValidateAntiForgeryToken]
-    [RequestDeadline(DeadlineKind.Long)]
-    [RequestSizeLimit(MaxImportBytes + 1024 * 1024)]
-    [RequestFormLimits(ValueLengthLimit = MaxImportBytes, MultipartBodyLengthLimit = MaxImportBytes + 1024 * 1024)]
-    public async Task<IActionResult> ImportProxies(
-        [FromForm] string? proxies,
-        [FromForm] string? type,
-        [FromForm] string? urls,
-        IFormFile? file,
-        CancellationToken ct
-    )
-    {
-        if (proxyTasks.Running)
-            return Redirect("/admin/gift-redeem?error=proxies-busy#proxies");
-        // Each source is read on its own, so a CSV header is found on the first line of the file or the pasted text.
-        var texts = new List<string>(2);
-        if (file is { Length: > 0 })
-        {
-            if (file.Length > MaxImportBytes)
-                return Redirect("/admin/gift-redeem?error=proxies-too-big#proxies");
-            using var reader = new StreamReader(file.OpenReadStream(), detectEncodingFromByteOrderMarks: true);
-            var fileText = await reader.ReadToEndAsync(ct);
-            if (fileText.Contains('\0', StringComparison.Ordinal))
-                return Redirect("/admin/gift-redeem?error=proxies-file#proxies");
-            if (!string.IsNullOrWhiteSpace(fileText))
-                texts.Add(fileText.Replace("\r", "", StringComparison.Ordinal));
-        }
-
-        if (!string.IsNullOrWhiteSpace(proxies))
-            texts.Add(proxies.Replace("\r", "", StringComparison.Ordinal));
-
-        if (!RedeemProxySources.TryParseUrls(urls, out var sourceUrls))
-            return Redirect("/admin/gift-redeem?error=proxies-url#proxies");
-        if (texts.Count == 0 && sourceUrls.Count == 0)
-            return Redirect("/admin/gift-redeem?error=proxies-missing#proxies");
-        var length = texts.Sum(t => t.Length);
-        if (length > MaxImportBytes)
-            return Redirect("/admin/gift-redeem?error=proxies-too-big#proxies");
-
-        // The addresses are kept, so the next import can download the same lists again.
-        var current = await settings.GetAsync(ct);
-        if (!current.GiftRedeemProxySources.SequenceEqual(sourceUrls, StringComparer.Ordinal))
-            await settings.SaveAsync(current with { GiftRedeemProxySources = sourceUrls }, ct);
-        var scheme = RedeemProxy.Schemes.Contains(type ?? "") ? type! : "http";
-        return proxyTasks.TryStartImport(texts, scheme, sourceUrls, MaxImportBytes - length)
-            ? Redirect("/admin/gift-redeem?done=proxies-started#proxies")
-            : Redirect("/admin/gift-redeem?error=proxies-busy#proxies");
-    }
-
-    /// <summary>Starts checking every stored proxy in the background.</summary>
-    [HttpPost("proxies/check")]
-    [ValidateAntiForgeryToken]
-    public IActionResult CheckProxies() =>
-        proxyTasks.TryStartCheck()
-            ? Redirect("/admin/gift-redeem?done=proxies-started#proxies")
-            : Redirect("/admin/gift-redeem?error=proxies-busy#proxies");
-
-    /// <summary>Starts checking every proxy again and removing the ones that do not work, in the background.</summary>
-    [HttpPost("proxies/prune")]
-    [ValidateAntiForgeryToken]
-    public IActionResult PruneProxies() =>
-        proxyTasks.TryStartPrune()
-            ? Redirect("/admin/gift-redeem?done=proxies-started#proxies")
-            : Redirect("/admin/gift-redeem?error=proxies-busy#proxies");
-
-    /// <summary>Stops the proxy run going now; an import keeps the working proxies it found.</summary>
-    [HttpPost("proxies/stop")]
-    [ValidateAntiForgeryToken]
-    public IActionResult StopProxies()
-    {
-        proxyTasks.Stop();
-        return Redirect("/admin/gift-redeem#proxies");
-    }
-
-    /// <summary>Hides the last proxy run's report.</summary>
-    [HttpPost("proxies/dismiss")]
-    [ValidateAntiForgeryToken]
-    public IActionResult DismissProxies()
-    {
-        proxyTasks.Dismiss();
-        return Redirect("/admin/gift-redeem#proxies");
-    }
-
-    /// <summary>The proxy run's progress, polled by the page while it runs.</summary>
-    [HttpGet("proxies/status")]
-    public IActionResult ProxyStatus()
-    {
-        var t = proxyTasks.Status;
-        return Json(
-            new
-            {
-                state = t is null ? "idle"
-                : t.Running ? "running"
-                : "done",
-                kind = t?.Kind,
-                processed = t?.Done ?? 0,
-                total = t?.Total ?? 0,
-            }
-        );
-    }
-
-    [HttpPost("proxies/{id}/remove")]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> RemoveProxy(string id, CancellationToken ct)
-    {
-        if (proxyTasks.Running)
-            return Redirect("/admin/gift-redeem?error=proxies-busy#proxies");
-        return id is { Length: 12 } && id.All(char.IsAsciiHexDigitLower) && await proxyList.RemoveAsync(id, ct)
-            ? Redirect("/admin/gift-redeem?done=proxy-removed#proxies")
-            : Redirect("/admin/gift-redeem?error=missing#proxies");
-    }
-
-    [HttpPost("proxies/clear")]
-    [ValidateAntiForgeryToken]
-    [Authorize(Policy = AdminAuth.OwnerPolicy)]
-    public async Task<IActionResult> ClearProxies(CancellationToken ct)
-    {
-        if (proxyTasks.Running)
-            return Redirect("/admin/gift-redeem?error=proxies-busy#proxies");
-        var removed = await proxyList.RemoveAllAsync(ct);
-        return Redirect(string.Create(CultureInfo.InvariantCulture, $"/admin/gift-redeem?done=proxies-cleared&n={removed}#proxies"));
     }
 
     [HttpPost("pause")]

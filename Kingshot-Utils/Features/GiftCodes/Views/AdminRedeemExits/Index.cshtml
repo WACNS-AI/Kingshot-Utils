@@ -1,0 +1,12 @@
+@{ Layout = "_AdminLayout"; }
+@using Kingshot_Utils.Features.GiftCodes
+@model RedeemExitsPageModel
+@{
+    PageModules.Use(Context, PageModules.Admin);
+    ViewData["Title"] = L["Admin.GiftRedeem.Title.Exits"].Value;
+}
+
+<div class="k-gx">
+    <partial name="_RedeemHeader" model='(RedeemTab.Exits, Model.Notices)' />
+    <partial name="_ExitList" model="Model" />
+</div>

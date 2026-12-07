@@ -1,0 +1,145 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.GiftCodes.Controllers
+@using Kingshot_Utils.Settings
+@using Kingshot_Utils.Features.GiftCodes
+@using Kingshot_Utils.Features.GiftCodes.Redeem
+@using static Kingshot_Utils.Features.GiftCodes.RedeemViewHelpers
+@model RedeemProxiesPageModel
+@{
+    var foldAt = await ListFolds.RowsAsync();
+    var xf = Model.Filter;
+    var taskRunning = Model.Task is { Running: true };
+}
+@if (Model.Proxies is not { Count: > 0 } proxyEntries)
+        {
+            <p class="k-gx-lede" data-proxies-stored="0">@L["Admin.GiftRedeem.ProxiesNone"]</p>
+        }
+        else
+        {
+            <p class="k-gx-lede" data-proxies-stored="@proxyEntries.Count">@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.ProxiesStored"].Value, Num(proxyEntries.Count), Num(RedeemProxyList.MaxProxies(Model.Settings)))</p>
+            var shownProxies = Model.ProxiesShown;
+            // One page of the (filtered) list: the pager keeps the filters and the other list's place in its links.
+            var proxyPage = Model.ProxyPage;
+            var working = proxyEntries.Count(e => e.Check is { Ok: true });
+            var failing = proxyEntries.Count(e => e.Check is { Ok: false });
+            <div class="k-gx-actions">
+                <form method="post" action="/admin/gift-redeem/proxies/check">
+                    @Html.AntiForgeryToken()
+                    <k-button type="submit" disabled="@taskRunning" data-proxies-check kind="glass" size="sm">@L["Admin.GiftRedeem.CheckAll"]</k-button>
+                </form>
+                @if (taskRunning)
+                {
+                    <k-button type="button" disabled="true" data-proxies-prune kind="glass" size="sm">@L["Admin.GiftRedeem.RemoveNotWorking"]</k-button>
+                    <k-button type="button" disabled="true" data-proxies-clear kind="glass" size="sm">@L["Admin.GiftRedeem.RemoveAllProxies"]</k-button>
+                }
+                else
+                {
+                    <k-confirm trigger="@L["Admin.GiftRedeem.RemoveNotWorking"].Value" question="@L["Admin.GiftRedeem.PruneQuestion"].Value">
+                        <form method="post" action="/admin/gift-redeem/proxies/prune">
+                            @Html.AntiForgeryToken()
+                            <k-button type="submit" data-proxies-prune kind="glass" size="sm" class="k-danger">@L["Admin.GiftRedeem.RemoveNotWorking"]</k-button>
+                        </form>
+                    </k-confirm>
+                    <k-confirm trigger="@L["Admin.GiftRedeem.RemoveAllProxies"].Value" question="@L["Admin.GiftRedeem.ClearProxiesQuestion"].Value">
+                        <form method="post" action="/admin/gift-redeem/proxies/clear" k-owner-only>
+                            @Html.AntiForgeryToken()
+                            <k-button type="submit" data-proxies-clear kind="glass" size="sm" class="k-danger">@L["Admin.GiftRedeem.RemoveAllProxies"]</k-button>
+                        </form>
+                    </k-confirm>
+                }
+            </div>
+            Func<object?, IHtmlContent> proxyListBody = @<text>
+<form method="get" action="/admin/gift-redeem/proxies#proxies" class="k-gx-form" role="search" data-proxies-filter>
+                        <div class="k-gx-wide">
+                            <k-field label="@L["Admin.GiftRedeem.Filter.Search"].Value">
+                                <input id="pxf-q" name="xq" type="search" dir="ltr" maxlength="@ProxyListFilter.MaxQuery" autocomplete="off" value="@xf.Q" placeholder="@L["Admin.GiftRedeem.Filter.ProxyHint"]" />
+                            </k-field>
+                        </div>
+                        <k-field label="@L["Admin.GiftRedeem.ProxyStatus"].Value">
+                            <select id="pxf-s" name="xs">
+                                <option value="">@L["Admin.GiftRedeem.Filter.All"]</option>
+                                @foreach (var st in ProxyListFilter.States)
+                                {
+                                    <option value="@st" selected="@(xf.State == st)">@L[$"Admin.GiftRedeem.Filter.Proxy.{st}"]</option>
+                                }
+                            </select>
+                        </k-field>
+                        <k-field label="@L["Admin.GiftRedeem.ProxyType"].Value">
+                            <select id="pxf-t" name="xt">
+                                <option value="">@L["Admin.GiftRedeem.Filter.All"]</option>
+                                @foreach (var scheme in RedeemProxy.Schemes)
+                                {
+                                    <option value="@scheme" selected="@(xf.Type == scheme)">@scheme.ToUpperInvariant()</option>
+                                }
+                            </select>
+                        </k-field>
+                        <div class="k-gx-actions">
+                            <k-button type="submit" kind="filled">@L["Admin.GiftRedeem.Filter.Apply"]</k-button>
+                            @if (xf.Any)
+                            {
+                                <k-button href="/admin/gift-redeem/proxies#proxies" data-proxies-filter-clear kind="plain">@L["Admin.GiftRedeem.Filter.Clear"]</k-button>
+                            }
+                        </div>
+                    </form>
+                    @if (xf.Any)
+                    {
+                        <p class="k-gx-lede" data-proxies-matches="@shownProxies.Count">@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.Filter.Matches"].Value, Num(shownProxies.Count), Num(proxyEntries.Count))</p>
+                    }
+                    @if (shownProxies.Count == 0)
+                    {
+                        <div data-proxies-none-match>
+                            <partial name="K/_Empty" model='new KEmptyVm(L["Admin.GiftRedeem.Filter.NoProxies"].Value, null, null, null)' />
+                        </div>
+                    }
+                    else
+                    {
+                        <k-table caption="@L["Admin.GiftRedeem.ProxyListTitle"].Value">
+                                <thead>
+                                <tr>
+                                    <th scope="col">@L["Admin.GiftRedeem.Proxy"]</th>
+                                    <th scope="col">@L["Admin.GiftRedeem.ProxyLogin"]</th>
+                                    <th scope="col">@L["Admin.GiftRedeem.ProxyStatus"]</th>
+                                    <th scope="col">@L["Admin.GiftRedeem.ProxyChecked"]</th>
+                                    <th scope="col"><span class="k-sr">@L["Admin.GiftCodes.Remove"]</span></th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                @foreach (var p in proxyPage.Items)
+                                {
+                                    <tr data-proxy="@p.Proxy.Label" data-proxy-ok="@(p.Check is null ? "unknown" : p.Check.Ok ? "yes" : "no")">
+                                        <th scope="row" dir="ltr" data-label="@L["Admin.GiftRedeem.Proxy"]"><code>@p.Proxy.Label</code></th>
+                                        <td data-label="@L["Admin.GiftRedeem.ProxyLogin"]">@L[p.Proxy.User is null ? "Admin.GiftRedeem.ProxyLoginNo" : "Admin.GiftRedeem.ProxyLoginYes"]</td>
+                                        <td data-label="@L["Admin.GiftRedeem.ProxyStatus"]">
+                                            @if (p.Check is null)
+                                            {
+                                                <span class="k-badge">@L["Admin.GiftRedeem.ProxyUnchecked"]</span>
+                                            }
+                                            else if (p.Check.Ok)
+                                            {
+                                                <span class="k-badge k-badge--win">@L["Admin.GiftRedeem.ProxyWorking"]</span>
+                                                @if (p.Check.LatencyMs is { } ms) { <span class="k-gx-small" dir="ltr"> · @Num(ms) ms</span> }
+                                            }
+                                            else
+                                            {
+                                                <span class="k-badge k-badge--loss">@L["Admin.GiftRedeem.ProxyNotWorking"]</span>
+                                                <span class="k-gx-small" dir="ltr"> · @p.Check.Message</span>
+                                            }
+                                        </td>
+                                        <td data-label="@L["Admin.GiftRedeem.ProxyChecked"]">@if (p.Check is { } c) { <time datetime="@Iso(c.CheckedUtc)" data-local="both">@Plain(c.CheckedUtc)</time> } else { <span>—</span> }</td>
+                                        <td>
+                                            <k-confirm trigger="@L["Admin.GiftCodes.Remove"].Value" trigger-label="@($"{L["Admin.GiftCodes.Remove"].Value} {p.Proxy.Label}")" question="@L["Admin.Confirm.Remove"].Value">
+                                                <form method="post" action="/admin/gift-redeem/proxies/@p.Proxy.Id/remove">
+                                                    @Html.AntiForgeryToken()
+                                                    <k-button type="submit" kind="glass" size="sm" class="k-danger">@L["Admin.GiftCodes.Remove"]</k-button>
+                                                </form>
+                                            </k-confirm>
+                                        </td>
+                                    </tr>
+                                }
+                                </tbody>
+                            </k-table>
+                        <div data-proxies-pager><partial name="K/_Pager" model='Kingshot_Utils.Paging.PagerVm.For(proxyPage, "xp")' /></div>
+                    }
+            </text>;
+            <partial name="K/_Fold" model='new KFoldVm("proxies-list", L["Admin.GiftRedeem.ProxyListTitle"].Value, ListFolds.IsOpen(proxyEntries.Count, foldAt, xf.Any || proxyPage.Page > 1), proxyListBody(null), string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.ProxyListHint"].Value, Num(working), Num(failing), Num(proxyEntries.Count - working - failing)))' />
+        }
