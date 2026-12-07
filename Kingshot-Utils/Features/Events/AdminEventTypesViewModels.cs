@@ -32,6 +32,8 @@ public sealed class EventTypeForm
     public int? TruegoldMax { get; set; }
     public bool AskNote { get; set; }
     public int? RepeatEveryDays { get; set; }
+    public bool WaitlistEnabled { get; set; }
+    public int? WaitlistMax { get; set; }
 
     /// <summary>The first start of the repeat rule, UTC, as <c>yyyy-MM-ddTHH:mm</c> (datetime-local).</summary>
     public string? RepeatFirst { get; set; }
@@ -58,6 +60,8 @@ public sealed class EventTypeForm
             AskTruegold = t.AskTruegold,
             TruegoldMax = t.TruegoldMax,
             AskNote = t.AskNote,
+            WaitlistEnabled = t.WaitlistEnabled,
+            WaitlistMax = t.WaitlistMax,
             RepeatEveryDays = t.Repeat?.EveryDays,
             RepeatFirst = t.Repeat?.FirstUtc.ToString("yyyy-MM-dd'T'HH:mm", CultureInfo.InvariantCulture),
         };
@@ -76,6 +80,8 @@ public sealed class EventTypeForm
             TroopTierMax = 10,
             TruegoldMax = 10,
             AskNote = true,
+            WaitlistEnabled = true,
+            WaitlistMax = 20,
         };
 }
 

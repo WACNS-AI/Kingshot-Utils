@@ -3865,4 +3865,31 @@
   <data name="Settings.Events.MyPastDays" xml:space="preserve"><value>History in My sign-ups</value></data>
   <data name="Settings.Events.MyPastDaysHelp" xml:space="preserve"><value>Past entries newer than this many days show in a member's list of their own sign-ups.</value></data>
   <data name="Settings.Events.Presets.Invalid" xml:space="preserve"><value>The chips must be a list of 1 to 12 entries, each with a unique id, a start hour 0 to 23, an end hour 0 to 24 (not equal to the start) and labels that include English.</value></data>
+  <data name="Signups.Waitlisted" xml:space="preserve"><value>You are #{0} on the waitlist. We will tell you if a place opens.</value></data>
+  <data name="Signups.WaitlistedByPower" xml:space="preserve"><value>You are #{0} by power on the waitlist. We will tell you if a place opens.</value></data>
+  <data name="Signups.WaitlistHeading" xml:space="preserve"><value>You are on the waitlist</value></data>
+  <data name="Signups.FullWaitlist" xml:space="preserve"><value>This event is full. Join the waitlist and you move up when someone withdraws.</value></data>
+  <data name="Signups.JoinWaitlist" xml:space="preserve"><value>Join waitlist</value></data>
+  <data name="Signups.Promoted" xml:space="preserve"><value>A place opened. You are in!</value></data>
+  <data name="Signups.Waiting" xml:space="preserve"><value>{0} waiting</value></data>
+  <data name="Signups.Notice.waitlisted" xml:space="preserve"><value>The event is full, so you are on the waitlist. You move up when someone withdraws.</value></data>
+  <data name="Admin.Events.WaitlistTitle" xml:space="preserve"><value>Waitlist ({0})</value></data>
+  <data name="Admin.Events.WaitlistHelp" xml:space="preserve"><value>These players were told the event was full. They move in by themselves when a place frees up, in the order set under Waitlist order in the settings.</value></data>
+  <data name="Admin.Events.WaitlistPosition" xml:space="preserve"><value>Place</value></data>
+  <data name="Admin.Events.WaitlistJoined" xml:space="preserve"><value>Joined the waitlist</value></data>
+  <data name="Admin.Events.PromoteNow" xml:space="preserve"><value>Promote now</value></data>
+  <data name="Admin.Events.Done.promoted" xml:space="preserve"><value>Player moved in.</value></data>
+  <data name="Admin.Events.Error.not-waiting" xml:space="preserve"><value>That player is not on the waitlist any more.</value></data>
+  <data name="Admin.EventTypes.WaitlistEnabled" xml:space="preserve"><value>Waitlist when full</value></data>
+  <data name="Admin.EventTypes.WaitlistMax" xml:space="preserve"><value>Waitlist size</value></data>
+  <data name="Admin.EventTypes.WaitlistMaxHelp" xml:space="preserve"><value>How many players may wait. 0 means no limit.</value></data>
+  <data name="Admin.EventTypes.WaitlistOffWarning" xml:space="preserve"><value>This type has a cap and no waitlist: players who find the event full are turned away.</value></data>
+  <data name="Admin.EventTypes.WaitlistOffBadge" xml:space="preserve"><value>No waitlist</value></data>
+  <data name="Admin.EventTypes.Error.WaitlistMax" xml:space="preserve"><value>Waitlist size is between 0 and 500.</value></data>
+  <data name="Settings.Events.WaitlistOrder" xml:space="preserve"><value>Waitlist order</value></data>
+  <data name="Settings.Events.WaitlistOrderHelp" xml:space="preserve"><value>Who moves in first when a place frees up: first_come (whoever joined the waitlist first) or strongest (highest power first).</value></data>
+  <data name="Settings.Events.WaitlistPromoteUntilStart" xml:space="preserve"><value>Promote until the event starts</value></data>
+  <data name="Settings.Events.WaitlistPromoteUntilStartHelp" xml:space="preserve"><value>On: waiting players move in until the event starts. Off: only until the sign-up deadline.</value></data>
+  <data name="Settings.Events.WaitlistSweepMinutes" xml:space="preserve"><value>Waitlist check interval</value></data>
+  <data name="Settings.Events.WaitlistSweepMinutesHelp" xml:space="preserve"><value>How often the site fills free places from the waitlists, for cases no withdrawal triggers (such as a raised cap).</value></data>
 </root>

@@ -33,6 +33,10 @@
     var editLink = Model.EditToken is { } token ? Model.PageUrl + "?edit=" + Uri.EscapeDataString(token) : null;
     var capText = t.MaxSignups > 0 ? " · " + L["Signups.Cap", t.MaxSignups.ToString("N0", NumberHtmlExtensions.DisplayFormat())].Value : "";
     var count = L["Signups.Count", Model.Count.ToString("N0", NumberHtmlExtensions.DisplayFormat())].Value;
+    var wl = Model.Waitlist ?? new WaitlistVm(0, false, false, null, false);
+    var waitText = wl.Waiting > 0 ? " · " + L["Signups.Waiting", wl.Waiting.ToString("N0", NumberHtmlExtensions.DisplayFormat())].Value : "";
+    var joinWait = mine is null && wl.CanJoin;
+    var onWaitlist = mine is { State: SignupState.Waitlist };
     Func<object?, IHtmlContent> lead =
         @<text><span class="k-badge @(Model.Open ? "k-badge--win" : "k-badge--info")">@(Model.Open ? L["Signups.Open"] : L["Signups.Closed"])</span>
             <span class="k-su-when">@L["Events.Starts"] @Html.LocalTime(UtcTime.Iso(ev.StartsUtc)) <span dir="ltr">(@ev.StartsUtc.ToString("yyyy-MM-dd HH:mm", inv) UTC)</span></span></text>;
@@ -47,7 +51,7 @@
 <k-card kind="glass" class="k-su-facts">
     <p class="k-su-deadline" data-signup-deadline>
         @L["Signups.Deadline"] @Html.LocalTime(UtcTime.Iso(ev.DeadlineUtc))
-        <span>· @count@capText</span>
+        <span>· @count@capText<span data-signup-waiting>@waitText</span></span>
     </p>
     @if (t.MaxSignups > 0)
     {
@@ -90,6 +94,21 @@
     </div>
 }
 
+@if (Model.Open && joinWait)
+{
+    <div class="k-notice k-notice--info" role="status" data-signup-full-waitlist>
+        <span class="k-notice__dot" aria-hidden="true"></span>
+        <p class="k-notice__text">@L["Signups.FullWaitlist"]</p>
+    </div>
+}
+@if (mine is { State: SignupState.In, PromotedUtc: not null } && Model.Notice is null)
+{
+    <div class="k-notice k-notice--info" role="status" data-signup-promoted>
+        <span class="k-notice__dot" aria-hidden="true"></span>
+        <p class="k-notice__text">@L["Signups.Promoted"]</p>
+    </div>
+}
+
 @if (!Model.Open)
 {
     <div class="k-notice k-notice--warn" role="status" data-signup-closed>
@@ -101,7 +120,11 @@
 @if (mine is not null)
 {
     <k-card kind="hero" class="k-su-mine" aria-labelledby="signup-mine" data-signup-mine="@mine.GovernorId">
-        <h2 class="k-su-heading" id="signup-mine">@L["Signups.YouAreIn"]</h2>
+        <h2 class="k-su-heading" id="signup-mine">@(onWaitlist ? L["Signups.WaitlistHeading"] : L["Signups.YouAreIn"])</h2>
+        @if (onWaitlist && wl.Position is { } place)
+        {
+            <p data-signup-waitlist-position="@place.ToString(inv)">@(wl.ByPower ? L["Signups.WaitlistedByPower", place.ToString(inv)] : L["Signups.Waitlisted", place.ToString(inv)])</p>
+        }
         <p>
             <span dir="auto">@(mine.Nickname ?? L["Signups.NoName"].Value)</span>
             <span class="k-su-help" dir="ltr">· @mine.GovernorId</span>
@@ -180,7 +203,7 @@
         }
         <partial name="_RecaptchaField" model="(Model.Recaptcha, Kingshot_Utils.Security.RecaptchaValidator.ActionSignup)" />
         <div class="k-su-actions">
-            <k-button type="submit" data-signup-submit>@(mine is null ? L["Signups.Submit"] : L["Signups.SaveChanges"])</k-button>
+            <k-button type="submit" data-signup-submit>@(mine is null ? (joinWait ? L["Signups.JoinWaitlist"] : L["Signups.Submit"]) : L["Signups.SaveChanges"])</k-button>
         </div>
     </form>
 </text>;
@@ -223,7 +246,7 @@
             <form method="post" action="/sign-ups/@ev.Code/join" data-signup-join-form>
                 @Html.AntiForgeryToken()
                 <div class="k-su-actions">
-                    <k-button type="submit" class="k-su-join" data-signup-join aria-disabled="@(decision.Allowed ? null : "true")" aria-describedby="@(decision.Allowed ? null : "su-reason")">@L["Signups.QuickJoin"]</k-button>
+                    <k-button type="submit" class="k-su-join" data-signup-join aria-disabled="@(decision.Allowed ? null : "true")" aria-describedby="@(decision.Allowed ? null : "su-reason")">@(joinWait ? L["Signups.JoinWaitlist"] : L["Signups.QuickJoin"])</k-button>
                 </div>
             </form>
             @if (!decision.Allowed && first is { } reason)

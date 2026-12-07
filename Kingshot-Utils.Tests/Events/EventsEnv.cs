@@ -49,6 +49,8 @@ public sealed class EventsEnv : IDisposable
                 s.AddScoped<IDomainEventHandler<EventScheduled>, Collect<EventScheduled>>();
                 s.AddScoped<IDomainEventHandler<EventStartingSoon>, Collect<EventStartingSoon>>();
                 s.AddScoped<IDomainEventHandler<LineupPublished>, Collect<LineupPublished>>();
+                s.AddScoped<IDomainEventHandler<SignupPromoted>, Collect<SignupPromoted>>();
+                s.AddScoped<IDomainEventHandler<SignupWaitlisted>, Collect<SignupWaitlisted>>();
             });
         if (testSignIn)
             Site = TestSignInStartupFilter.UseTestSignIn(Site);

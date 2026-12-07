@@ -42,6 +42,7 @@ public sealed class SignupsController(
     [
         "saved",
         "saved-unverified",
+        "waitlisted",
         "updated",
         "withdrawn",
         "invalid-id",
@@ -114,8 +115,9 @@ public sealed class SignupsController(
         return rows.Select(e => new SignupListItem(
                 e,
                 all[e.TypeId],
-                counts.GetValueOrDefault(e.Id),
-                e.IsOpen(now) && all[e.TypeId].Enabled
+                counts.GetValueOrDefault(e.Id)?.In ?? 0,
+                e.IsOpen(now) && all[e.TypeId].Enabled,
+                counts.GetValueOrDefault(e.Id)?.Waiting ?? 0
             ))
             .ToList();
     }
@@ -220,6 +222,9 @@ public sealed class SignupsController(
             case SignupResult.Saved:
                 SetCookie(ev, outcome.Token!, await KeepDaysAsync(ct));
                 return Redirect($"/sign-ups/{ev.Code}?done={(outcome.Verified ? "saved" : "saved-unverified")}");
+            case SignupResult.Waitlisted:
+                SetCookie(ev, outcome.Token!, await KeepDaysAsync(ct));
+                return Redirect($"/sign-ups/{ev.Code}?done=waitlisted");
             case SignupResult.Updated:
                 return Redirect($"/sign-ups/{ev.Code}?done=updated");
         }
@@ -252,7 +257,7 @@ public sealed class SignupsController(
         var decision = await eligibility.EvaluateAsync(new EligibilityRequest(EligibilityActions.SignupsJoin, null), ct);
         if (!decision.Allowed)
             return await PageAsync(ev, type, token, "not-allowed", null, ct);
-        if (await signups.FindMineAsync(ev.Id, token, me.UserId, ct) is not null || await signups.ListByGovernorsAsync(ev.Id, [actor.Governor.GovernorId], ct) is { Count: > 0 })
+        if (await signups.FindMineAsync(ev.Id, token, me.UserId, ct) is not null || await signups.ExistsAsync(ev.Id, actor.Governor.GovernorId, ct))
             return Redirect($"/sign-ups/{ev.Code}?done=already");
 
         var days = await catalog.GetAsync(EventSettings.QuickJoinPrefillDays, ct);
@@ -402,6 +407,12 @@ public sealed class SignupsController(
             );
         }
 
+        var inCount = await signups.CountAsync(ev.Id, ct);
+        var waiting = await signups.CountWaitingAsync(ev.Id, ct);
+        var full = type.MaxSignups > 0 && inCount >= type.MaxSignups;
+        var canWait = full && type.WaitlistEnabled && (type.WaitlistMax == 0 || waiting < type.WaitlistMax);
+        var position = mine is { State: SignupState.Waitlist } ? await signups.WaitlistPositionAsync(mine.Id, ct) : (int?)null;
+        var byPower = await catalog.GetAsync(EventSettings.WaitlistOrder, ct) == EventSettings.OrderStrongest;
         var siteKey = open && mine is null && actor is null && (await settings.GetAsync(ct)).EventSignupRecaptcha ? await recaptcha.WidgetAsync(ct) : null;
         if (siteKey is not null)
             SecurityHeaders.AllowRecaptcha(HttpContext);
@@ -411,7 +422,7 @@ public sealed class SignupsController(
             new SignupPageVm(
                 ev,
                 type,
-                await signups.CountAsync(ev.Id, ct),
+                inCount,
                 open,
                 mine,
                 mine is null ? null : token,
@@ -423,7 +434,8 @@ public sealed class SignupsController(
                 quick,
                 grid,
                 me.IsSignedIn,
-                actor is not null
+                actor is not null,
+                new WaitlistVm(waiting, full, canWait, position is > 0 ? position : null, byPower)
             )
         );
     }

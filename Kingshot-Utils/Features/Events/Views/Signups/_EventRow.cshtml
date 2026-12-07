@@ -16,6 +16,10 @@
         <span class="k-su-row__meta">
             <span><span class="k-su-row__label">@L["Events.Starts"]</span> @Html.LocalTime(UtcTime.Iso(item.Event.StartsUtc))</span>
             <span>@L["Signups.Count", item.Count.ToString("N0", NumberHtmlExtensions.DisplayFormat())]</span>
+            @if (item.Waiting > 0)
+            {
+                <span data-signup-row-waiting>@L["Signups.Waiting", item.Waiting.ToString("N0", NumberHtmlExtensions.DisplayFormat())]</span>
+            }
             @if (!Model.Past)
             {
                 @if (item.Open)

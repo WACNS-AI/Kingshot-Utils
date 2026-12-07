@@ -260,7 +260,7 @@ public class EventServiceTests
         env.KnowPlayer(Gid);
         env.KnowPlayer("987654321");
         var type = await env.TypeAsync();
-        await env.Types.SaveAsync(type with { MaxSignups = 1 });
+        await env.Types.SaveAsync(type with { MaxSignups = 1, WaitlistEnabled = false });
         type = await env.TypeAsync();
         var ev = await env.EventAsync();
 
@@ -279,7 +279,7 @@ public class EventServiceTests
         env.KnowPlayer(Gid);
         env.KnowPlayer("987654321");
         var ev = await env.EventAsync();
-        var type = (await env.TypeAsync()) with { MaxSignups = 1 };
+        var type = (await env.TypeAsync()) with { MaxSignups = 1, WaitlistEnabled = false };
         var outcomes = await Task.WhenAll(
             env.Signups.SubmitAsync(ev, type, Input(), null),
             env.Signups.SubmitAsync(ev, type, Input("987654321"), null));
