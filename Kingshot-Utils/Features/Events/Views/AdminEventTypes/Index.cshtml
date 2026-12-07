@@ -22,6 +22,14 @@
         </div>
     }
     <section class="k-card k-gx-sec" aria-label="@L["Admin.EventTypes.Title"]">
+        @if (Model.Types.Count == 0)
+        {
+            <div data-types-empty>
+                <partial name="K/_Empty" model='new KEmptyVm(L["Admin.EventTypes.Empty"].Value, null, null, null)' />
+            </div>
+        }
+        else
+        {
         <k-table caption="@L["Admin.EventTypes.Title"].Value">
                 <thead>
                 <tr>
@@ -78,5 +86,6 @@
                 }
                 </tbody>
             </k-table>
+        }
     </section>
 </div>
