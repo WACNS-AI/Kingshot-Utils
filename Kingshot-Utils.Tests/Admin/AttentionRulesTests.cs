@@ -268,7 +268,7 @@ public class AttentionRulesTests
         Assert.Equal("proxies", item.Id);
         Assert.Equal(AttentionLevel.Off, item.Level);
         Assert.Equal("Admin.Overview.Proxies.Off", item.SummaryKey);
-        Assert.Equal("/admin/gift-redeem#redeem-exits", item.Href);
+        Assert.Equal("/admin/gift-redeem/exits", item.Href);
     }
 
     [Fact]

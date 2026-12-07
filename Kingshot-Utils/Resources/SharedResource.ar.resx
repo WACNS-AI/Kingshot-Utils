@@ -1556,6 +1556,19 @@
   <data name="Admin.Tab.GiftRedeem" xml:space="preserve"><value>الاستبدال التلقائي</value></data>
   <data name="Admin.GiftRedeem.Title" xml:space="preserve"><value>الاستبدال التلقائي</value></data>
   <data name="Admin.GiftRedeem.Help" xml:space="preserve"><value>يُستبدل كل رمز منشور لكل معرّف مسجّل عبر خدمة صفحة رموز الهدايا الرسمية. هذه الخدمة غير رسمية وتعمل بأفضل جهد: إن تعطلت فلا يتأثر إلا هذه النتائج.</value></data>
+  <data name="Admin.GiftRedeem.Tab.Queue" xml:space="preserve"><value>الطابور</value></data>
+  <data name="Admin.GiftRedeem.Tab.Proxies" xml:space="preserve"><value>الوكلاء</value></data>
+  <data name="Admin.GiftRedeem.Tab.Exits" xml:space="preserve"><value>الاتصالات</value></data>
+  <data name="Admin.GiftRedeem.Tab.Limits" xml:space="preserve"><value>الحدود</value></data>
+  <data name="Admin.GiftRedeem.Title.Queue" xml:space="preserve"><value>الاستبدال التلقائي: الطابور</value></data>
+  <data name="Admin.GiftRedeem.Title.Proxies" xml:space="preserve"><value>الاستبدال التلقائي: الوكلاء</value></data>
+  <data name="Admin.GiftRedeem.Title.Exits" xml:space="preserve"><value>الاستبدال التلقائي: الاتصالات</value></data>
+  <data name="Admin.GiftRedeem.Title.Limits" xml:space="preserve"><value>الاستبدال التلقائي: الحدود</value></data>
+  <data name="Admin.GiftRedeem.Help.Queue" xml:space="preserve"><value>يُستبدل كل رمز منشور لكل معرّف مسجّل عبر خدمة صفحة رموز الهدايا الرسمية. هذه الخدمة غير رسمية وتعمل بأفضل جهد: إن تعطلت فلا يتأثر إلا هذه النتائج. هنا: حالة التشغيل وتقدّم كل رمز ومن هو مسجّل.</value></data>
+  <data name="Admin.GiftRedeem.Help.Proxies" xml:space="preserve"><value>الوكلاء المخزّنون التي يستطيع المستبدِل استخدامها: أضفها وافحصها واحذفها، وحدّد طريقة فحصها.</value></data>
+  <data name="Admin.GiftRedeem.Help.Exits" xml:space="preserve"><value>حال كل اتصال: الخادم نفسه وكل وكيل، مع عدد مكالماته ومشاكله ووقت راحته.</value></data>
+  <data name="Admin.GiftRedeem.Help.Limits" xml:space="preserve"><value>مدى سرعة عمل المستبدِل وحجمه، ومن يحق له التسجيل، ومزامنة القوائم وreCAPTCHA وعنوان الخدمة ومفتاحها.</value></data>
+  <data name="Admin.GiftRedeem.ExitsNone" xml:space="preserve"><value>لم يُستخدم أي اتصال بعد. تخرج المكالمات عبر الخادم نفسه إلى أن تُضاف وكلاء.</value></data>
   <data name="Admin.GiftRedeem.PublicPage" xml:space="preserve"><value>صفحة التسجيل العامة</value></data>
   <data name="Admin.GiftRedeem.Status" xml:space="preserve"><value>حالة الاستبدال التلقائي</value></data>
   <data name="Admin.GiftRedeem.State" xml:space="preserve"><value>الحالة</value></data>
@@ -3651,4 +3664,16 @@
   <data name="Page.admin-errors.Words" xml:space="preserve"><value>أخطاء, استثناءات, أعطال</value></data>
   <data name="Page.admin-logs.Words" xml:space="preserve"><value>سجلات, سجل, تصحيح</value></data>
   <data name="Page.admin-sitelog.Words" xml:space="preserve"><value>سجل الموقع, جلب, مصدر</value></data>
+  <data name="Settings.Group.Save" xml:space="preserve"><value>حفظ الإعدادات</value></data>
+  <data name="Settings.Group.Saved" xml:space="preserve"><value>تم حفظ الإعدادات.</value></data>
+  <data name="Settings.Group.Errors" xml:space="preserve"><value>لم يُحفظ شيء. صحّح الحقول المعلَّمة أدناه ثم احفظ من جديد.</value></data>
+  <data name="Settings.Field.Modified" xml:space="preserve"><value>معدَّل</value></data>
+  <data name="Settings.Field.Default" xml:space="preserve"><value>الافتراضي: {0}.</value></data>
+  <data name="Settings.Field.SecretSet" xml:space="preserve"><value>محدَّد (اتركه فارغًا للإبقاء عليه)</value></data>
+  <data name="Settings.Error.Invalid" xml:space="preserve"><value>هذه القيمة غير صالحة.</value></data>
+  <data name="Settings.Error.TooLow" xml:space="preserve"><value>أدنى قيمة مسموحة هي {0}.</value></data>
+  <data name="Settings.Error.TooHigh" xml:space="preserve"><value>أعلى قيمة مسموحة هي {0}.</value></data>
+  <data name="Settings.Error.NotAllowed" xml:space="preserve"><value>اختر واحدًا من: {0}.</value></data>
+  <data name="Settings.Error.UnknownKey" xml:space="preserve"><value>هذا الإعداد غير موجود.</value></data>
+  <data name="Settings.Error.Retired" xml:space="preserve"><value>هذا الإعداد متقاعد ولا يمكن تغييره.</value></data>
 </root>

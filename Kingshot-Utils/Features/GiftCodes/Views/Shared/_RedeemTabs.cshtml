@@ -1,0 +1,16 @@
+@using Kingshot_Utils.Features.GiftCodes
+@* The four pages of the auto-redeem area as in-page tabs: the address says which one is open. Model: RedeemTab (the open one). *@
+@model RedeemTab
+@{
+    KTabVm Tab(RedeemTab tab, string href) => new(L["Admin.GiftRedeem.Tab." + tab].Value, href, Model == tab);
+    var tabs = new KTabsVm(
+        L["Admin.GiftRedeem.Title"].Value,
+        [
+            Tab(RedeemTab.Queue, "/admin/gift-redeem"),
+            Tab(RedeemTab.Proxies, "/admin/gift-redeem/proxies"),
+            Tab(RedeemTab.Exits, "/admin/gift-redeem/exits"),
+            Tab(RedeemTab.Limits, "/admin/gift-redeem/limits"),
+        ]
+    );
+}
+<partial name="K/_Tabs" model="tabs" />
