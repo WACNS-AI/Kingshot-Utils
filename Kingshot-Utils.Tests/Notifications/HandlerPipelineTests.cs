@@ -265,7 +265,7 @@ public sealed class HandlerPipelineTests
             new { near, now = Now }
         );
 
-        var job = k.Get<GiftCodeExpiryReminderJob>();
+        var job = k.Job<GiftCodeExpiryReminderJob>();
         Assert.Equal(1, await job.RunOnceAsync(CancellationToken.None));
         Assert.Equal(0, await job.RunOnceAsync(CancellationToken.None));
         var m = (await k.Db.QueryAsync<MessageRow>("SELECT * FROM notification_message WHERE type_key = 'gift.code.expiring'")).Single();
@@ -285,7 +285,7 @@ public sealed class HandlerPipelineTests
             "INSERT INTO gift_codes (code, status, first_seen_utc, published_utc, expires_utc, origin) VALUES ('TWO1', 'active', @now, @now, @ends, 'owner')",
             new { now = Now, ends = Now.AddHours(20) }
         );
-        var job = k.Get<GiftCodeExpiryReminderJob>();
+        var job = k.Job<GiftCodeExpiryReminderJob>();
         Assert.Equal(1, await job.RunOnceAsync(CancellationToken.None));
         k.Clock.Advance(TimeSpan.FromHours(15));
         Assert.Equal(1, await job.RunOnceAsync(CancellationToken.None));
@@ -303,7 +303,7 @@ public sealed class HandlerPipelineTests
             "INSERT INTO gift_codes (code, status, first_seen_utc, published_utc, expires_utc, origin) VALUES ('OFF1', 'active', @now, @now, @ends, 'owner')",
             new { now = Now, ends = Now.AddHours(2) }
         );
-        var job = k.Get<GiftCodeExpiryReminderJob>();
+        var job = k.Job<GiftCodeExpiryReminderJob>();
         await k.SetAsync("notify.type.gift.code.expiring.enabled", "false");
         Assert.Equal(0, await job.RunOnceAsync(CancellationToken.None));
         await k.SetAsync("notify.type.gift.code.expiring.enabled", "true");

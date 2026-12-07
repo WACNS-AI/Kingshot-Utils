@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.Features.Notifications;
+using Kingshot_Utils.Jobs;
 using Kingshot_Utils.Settings;
 using Kingshot_Utils.Tests.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
@@ -17,12 +18,17 @@ internal class FakeChannel(string key, ChannelKind kind = ChannelKind.User) : IN
     public ConcurrentQueue<SendResult> Script { get; } = new();
     public ConcurrentQueue<(RenderedMessage Message, ChannelRecipient To)> Sent { get; } = new();
 
+    /// <summary>A real-time pause before each send answers, so two delivery runs overlap (the claim tests).</summary>
+    public TimeSpan SendDelay { get; set; }
+
     public bool IsAvailable(NotifyChannelSettings s) => s.IsOn(Key);
 
-    public Task<SendResult> SendAsync(RenderedMessage m, ChannelRecipient r, CancellationToken ct)
+    public async Task<SendResult> SendAsync(RenderedMessage m, ChannelRecipient r, CancellationToken ct)
     {
         Sent.Enqueue((m, r));
-        return Task.FromResult(Script.TryDequeue(out var next) ? next : SendResult.Sent);
+        if (SendDelay > TimeSpan.Zero)
+            await Task.Delay(SendDelay, ct).ConfigureAwait(false);
+        return Script.TryDequeue(out var next) ? next : SendResult.Sent;
     }
 }
 
@@ -35,6 +41,12 @@ internal sealed class FakePush() : FakeChannel(ChannelKeys.Push), IDeviceAwareCh
         Task.FromResult<IReadOnlySet<long>>(userIds.Where(Devices.Contains).ToHashSet());
 }
 
+/// <summary>Always the job leader: lets a test run one job pass by hand while every background loop stays idle (Jobs:Enabled=false).</summary>
+internal sealed class AlwaysLeader : IJobLeadership
+{
+    public Task<bool> IsLeaderAsync(CancellationToken ct) => Task.FromResult(true);
+}
+
 /// <summary>One site with a fake clock and a fake push channel, plus helpers to seed users and read the notifier's tables.</summary>
 internal sealed class NotifyKit : IDisposable
 {
@@ -44,6 +56,10 @@ internal sealed class NotifyKit : IDisposable
     public FakePush Push { get; } = new();
     public SiteFactory Factory { get; }
 
+    /// <remarks>
+    /// The background jobs stay off (<c>Jobs:Enabled=false</c>): their loops wait on the fake clock, so a test that moves the clock would
+    /// otherwise wake the delivery loop and race its own pass. A test that runs one job pass uses <see cref="Job{T}"/>.
+    /// </remarks>
     public NotifyKit(Action<IServiceCollection>? more = null)
     {
         Factory = new SiteFactory().WithConfig("Jobs:Enabled", "false").ConfigureTestServices(s =>
@@ -58,6 +74,10 @@ internal sealed class NotifyKit : IDisposable
 
     public T Get<T>()
         where T : notnull => Factory.Services.GetRequiredService<T>();
+
+    /// <summary>A fresh instance of a job that leads, for running one pass by hand (the hosted copy stays idle).</summary>
+    public T Job<T>()
+        where T : notnull => ActivatorUtilities.CreateInstance<T>(Factory.Services, new AlwaysLeader());
 
     public IMySqlDb Db => Get<IMySqlDb>();
     public INotifier Notifier => Get<INotifier>();

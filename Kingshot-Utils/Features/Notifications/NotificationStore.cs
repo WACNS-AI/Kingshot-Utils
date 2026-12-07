@@ -218,18 +218,54 @@ public sealed class NotificationStore(IMySqlDb db)
         return written;
     }
 
-    public Task<IReadOnlyList<DueDelivery>> DueAsync(DateTime now, int limit, CancellationToken ct) =>
-        db.QueryAsync<DueDelivery>(
-            $"""
-            SELECT d.id, d.message_id, d.channel, d.user_id, d.target_id, d.args AS delivery_args, d.subject_governor_id, d.status, d.priority, d.attempts,
-                   d.deliver_after_utc, m.type_key, m.dedupe_key, m.args AS message_args, m.url, m.event_utc, m.expires_utc
-            FROM notification_delivery d JOIN notification_message m ON m.id = d.message_id
-            WHERE d.status IN ({OpenStatuses}) AND d.deliver_after_utc <= @now
-            ORDER BY d.priority DESC, d.id LIMIT @limit
-            """,
-            new { now, limit },
-            ct: ct
-        );
+    /// <summary>
+    /// Claims up to <paramref name="limit"/> due deliveries for one pass, atomically: the rows are read with <c>FOR UPDATE SKIP LOCKED</c>
+    /// and, in the same transaction, their <c>deliver_after_utc</c> is moved to <paramref name="leaseUntil"/>, so they stop being due. A
+    /// second pass running at the same time (another node, or a pass that outlives its tick) skips the locked rows and then finds them no
+    /// longer due, so each row is sent by one pass only. The pass writes every claimed row's outcome when it ends; a row whose pass died
+    /// comes due again when the lease runs out.
+    /// </summary>
+    public async Task<IReadOnlyList<DueDelivery>> ClaimDueAsync(DateTime now, int limit, DateTime leaseUntil, CancellationToken ct)
+    {
+        IReadOnlyList<DueDelivery> claimed = [];
+        await db.InTransactionAsync(
+                async (conn, tx) =>
+                {
+                    var rows = (
+                        await conn.QueryAsync<DueDelivery>(
+                                new CommandDefinition(
+                                    $"""
+                                    SELECT d.id, d.message_id, d.channel, d.user_id, d.target_id, d.args AS delivery_args, d.subject_governor_id, d.status, d.priority,
+                                           d.attempts, d.deliver_after_utc, m.type_key, m.dedupe_key, m.args AS message_args, m.url, m.event_utc, m.expires_utc
+                                    FROM notification_delivery d JOIN notification_message m ON m.id = d.message_id
+                                    WHERE d.status IN ({OpenStatuses}) AND d.deliver_after_utc <= @now
+                                    ORDER BY d.priority DESC, d.id LIMIT @limit
+                                    FOR UPDATE OF d SKIP LOCKED
+                                    """,
+                                    new { now, limit },
+                                    tx,
+                                    cancellationToken: ct
+                                )
+                            )
+                            .ConfigureAwait(false)
+                    ).AsList();
+                    if (rows.Count > 0)
+                        await conn.ExecuteAsync(
+                                new CommandDefinition(
+                                    "UPDATE notification_delivery SET deliver_after_utc = @leaseUntil WHERE id IN @ids",
+                                    new { leaseUntil, ids = rows.Select(r => r.Id).ToList() },
+                                    tx,
+                                    cancellationToken: ct
+                                )
+                            )
+                            .ConfigureAwait(false);
+                    claimed = rows;
+                },
+                ct
+            )
+            .ConfigureAwait(false);
+        return claimed;
+    }
 
     /// <summary>Sets the outcome of deliveries. <paramref name="attempts"/> null keeps the count; <paramref name="deliverAfter"/> null keeps the time.</summary>
     public Task<int> SetStatusAsync(
