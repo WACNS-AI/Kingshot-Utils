@@ -40,15 +40,17 @@ public sealed class NotificationsPageTests
     }
 
     [Fact]
-    public async Task A_guest_gets_the_sign_in_gate_not_the_page()
+    public async Task A_guest_is_sent_to_sign_in_for_the_page_and_its_posts()
     {
         using var f = NewFactory();
         await EnableAsync(f, "Google");
-        var res = await new UserSession(f).GetAsync("/notifications");
-        var html = await res.Content.ReadAsStringAsync();
-        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
-        Assert.Contains("data-feature-gate=\"signin\"", html);
-        Assert.DoesNotContain("data-notify-inbox", html);
+        var guest = new UserSession(f);
+        foreach (var url in new[] { "/notifications", "/notifications/settings" })
+        {
+            var res = await guest.GetAsync(url);
+            Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
+            Assert.StartsWith("/signin", new Uri(new Uri("http://localhost"), res.Headers.Location!).PathAndQuery, StringComparison.Ordinal);
+        }
     }
 
     [Fact]

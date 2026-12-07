@@ -3,6 +3,7 @@ using Kingshot_Utils.Features.Access;
 using Kingshot_Utils.Features.Accounts;
 using Kingshot_Utils.Features.Me;
 using Kingshot_Utils.Settings;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Kingshot_Utils.Features.Notifications.Controllers;
@@ -29,6 +30,7 @@ public sealed record SettingsPageVm(
 /// (<see cref="NotifyFeatures.Manage"/>). Marking read and saving are plain form posts, so the page needs no script.
 /// </summary>
 [Route("notifications")]
+[Authorize(AuthenticationSchemes = AuthSchemes.User)]
 [RequireFeature(NotifyFeatures.Manage)]
 public sealed class NotificationsController(
     InboxService inbox,
