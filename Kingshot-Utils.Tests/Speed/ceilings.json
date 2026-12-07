@@ -83,6 +83,14 @@
     "queries": 4,
     "ms": 250
   },
+  "admin/notifications": {
+    "queries": 14,
+    "ms": 250
+  },
+  "admin/notifications/types": {
+    "queries": 14,
+    "ms": 250
+  },
   "admin/event-types/new": {
     "queries": 3,
     "ms": 250

@@ -17,6 +17,11 @@ public class MigrationRunnerTests
         foreach (
             var table in new[]
             {
+                "notification_delivery",
+                "notification_message",
+                "notification_pref",
+                "notification_user_settings",
+                "notification_template",
                 "user_locale",
                 "app_settings",
                 "governor_verifications",
@@ -152,6 +157,7 @@ public class MigrationRunnerTests
                 "0055_governor_verifications",
                 "0056_app_settings",
                 "0057_user_locale",
+                "0067_notifications_core",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );

@@ -7,7 +7,7 @@ public sealed record AdminSection(string Id, string Href, string LabelKey, bool 
 public sealed record AdminCategory(string Id, string LabelKey, IReadOnlyList<AdminSection> Sections);
 
 /// <summary>
-/// The owner area's two-level map: six categories, each holding the pages that belong together.
+/// The owner area's two-level map: the categories, each holding the pages that belong together.
 /// The first section of a category is where its category link goes.
 /// </summary>
 public static class AdminNavigation
@@ -26,6 +26,10 @@ public static class AdminNavigation
         new("giftcodes", "Admin.Cat.GiftCodes", [
             new("giftcodes", "/admin/gift-codes", "Admin.Tab.GiftCodes", true),
             new("giftredeem", "/admin/gift-redeem", "Admin.Tab.GiftRedeem", true),
+        ]),
+        new("notifications", "Admin.Cat.Notifications", [
+            new("notifications", "/admin/notifications", "Admin.Tab.Notifications", true),
+            new("notifytypes", "/admin/notifications/types", "Admin.Tab.NotifyTypes", true),
         ]),
         new("members", "Admin.Cat.Members", [
             new("users", "/admin/users", "Admin.Tab.Users"),
