@@ -292,6 +292,14 @@ public class LegacyRedirectMiddlewareTests(LegacyRedirectSite env) : IClassFixtu
     }
 
     [Fact]
+    public async Task A_name_lookup_goes_to_the_search_page()
+    {
+        // S3-c: the Intel page searches, so the middleware answers a name itself.
+        using var response = await SendAsync("/players/lookup?id=Man%20Of");
+        Assert.Equal("/intel?type=players&q=Man%20Of", response.Headers.Location!.OriginalString);
+    }
+
+    [Fact]
     public async Task A_head_request_is_redirected_too()
     {
         using var response = await SendAsync("/scout?type=players", HttpMethod.Head);

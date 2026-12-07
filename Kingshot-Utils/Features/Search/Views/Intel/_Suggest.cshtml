@@ -22,7 +22,7 @@
     };
     string TypeOf(string kind) => kind switch { SearchKinds.Players => "players", SearchKinds.Alliances => "alliances", _ => "kingdoms" };
 }
-<div class="k-spot-fragment" data-spot-fragment data-spot-count="@count" data-spot-status="@status">
+<div class="k-spot-fragment" data-spot-fragment data-spot-count="@(count + signIn)" data-spot-status="@status">
     @if (Model.TooShort)
     {
         <p class="k-spot-hint">@(Model.Query.Length == 0 ? L["Search.Spot.Hint"].Value : string.Format(CultureInfo.CurrentCulture, L["Search.Spot.TooShort"].Value, Model.MinChars))</p>

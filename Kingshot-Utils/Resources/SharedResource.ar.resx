@@ -3739,7 +3739,7 @@
   <data name="Page.scout-search.Words" xml:space="preserve"><value>بحث، ابحث، استطلاع، لاعب، لاعبين، تحالف، حاكم</value></data>
   <data name="Page.compare.Words" xml:space="preserve"><value>مقارنة، قارن، مقابل، لاعبين، تحالفات</value></data>
   <data name="Page.appearance.Words" xml:space="preserve"><value>المظهر، اللغة، مظهر، لغة، داكن، فاتح، ليلي، عربي، انجليزي، الجهاز، انسَ</value></data>
-  <data name="Admin.Settings.NavTitle" xml:space="preserve"><value>التنقل والروابط القديمة</value></data>
+  <data name="Admin.Settings.NavLegacyTitle" xml:space="preserve"><value>التنقل والروابط القديمة</value></data>
   <data name="Settings.Nav.LegacyRedirectMode.Label" xml:space="preserve"><value>إعادة توجيه الروابط القديمة</value></data>
   <data name="Settings.Nav.LegacyRedirectMode.Help" xml:space="preserve"><value>تلقائي: الصفحات التي انتقلت نهائيًا تردّ بالرمز 301 (تتذكره المتصفحات ومحركات البحث). مؤقت: يردّ كل منها بالرمز 302 بدلًا من ذلك، وهو خيار آمن للأسبوع الأول بعد النقل.</value></data>
   <data name="Settings.Nav.PlansPageEnabled.Label" xml:space="preserve"><value>صفحة الباقات</value></data>

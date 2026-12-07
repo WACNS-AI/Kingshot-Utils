@@ -106,7 +106,8 @@ public sealed class UnifiedSearch(
         var groups = new List<SearchGroup>();
         var signIn = new List<SignInPrompt>();
         var hiddenNoTc = 0;
-        var text = parsed.Text;
+        // A governor id is searched by its normalised digits (Arabic digits and inner spaces removed), as the parser read it.
+        var text = parsed.Shape == QueryShape.GovernorId && parsed.GovernorId is { } normalised ? normalised : parsed.Text;
         var nameSearch = parsed.Shape != QueryShape.Empty && (text.Length >= min || parsed.Shape == QueryShape.GovernorId);
 
         foreach (var kind in wanted)
@@ -254,7 +255,7 @@ public sealed class UnifiedSearch(
 
     private static void AddGroup(List<SearchGroup> groups, SearchGroup group)
     {
-        if (group.Hits.Count > 0 || group.Notice is not null)
+        if (group.Hits.Count > 0 || group.Notice is not null || group.Total > 0)
             groups.Add(group);
     }
 
