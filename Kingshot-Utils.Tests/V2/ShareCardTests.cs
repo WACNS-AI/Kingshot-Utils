@@ -97,9 +97,11 @@ public sealed class ShareCardTests : IDisposable
         }
     }
 
-    private sealed class FakeGate(bool allowed) : IShareCardGate
+    private sealed class FakeGate(bool allowed, bool preview = false) : IShareCardGate
     {
         public Task<bool> AnonymousAllowedAsync(string featureKey, CancellationToken ct) => Task.FromResult(allowed);
+
+        public Task<bool> IsPreviewAsync(string featureKey, CancellationToken ct) => Task.FromResult(preview);
     }
 
     private sealed class FakeSettings(SiteSettings? settings = null) : ISiteSettingsService
@@ -215,6 +217,28 @@ public sealed class ShareCardTests : IDisposable
         Assert.Equal(File.ReadAllBytes(DefaultPng), alliance.FileContents);
         Assert.Equal(0, source.Calls);
         Assert.False(Directory.Exists(_cacheDir) && Directory.GetFiles(_cacheDir).Length > 0);
+    }
+
+    [Fact]
+    public async Task Behind_the_wall_a_preview_audience_still_serves_the_real_card()
+    {
+        var source = new FakeSource(Player, Alliance);
+        var c = Controller(source, gateOverride: new FakeGate(allowed: true, preview: true), siteSettings: new SiteSettings { RequireSignIn = true });
+
+        var player = AsPng(await c.Player("7", default));
+
+        Assert.NotEqual(File.ReadAllBytes(DefaultPng), player.FileContents);
+        Assert.Equal(1, source.Calls);
+    }
+
+    [Fact]
+    public async Task Behind_the_wall_a_feature_that_is_not_at_preview_keeps_the_default_image()
+    {
+        var source = new FakeSource(Player, Alliance);
+        var c = Controller(source, gateOverride: new FakeGate(allowed: true, preview: false), siteSettings: new SiteSettings { RequireSignIn = true });
+
+        Assert.Equal(File.ReadAllBytes(DefaultPng), AsPng(await c.Player("7", default)).FileContents);
+        Assert.Equal(0, source.Calls);
     }
 
     [Fact]
