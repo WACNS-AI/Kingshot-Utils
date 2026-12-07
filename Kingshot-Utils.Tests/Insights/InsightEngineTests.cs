@@ -234,7 +234,7 @@ public class InsightEngineTests : IClassFixture<SiteFactory>
         await k.Alliance(77, 240, "AAA", InsightKit.Weekly(1.5, 10_000_000, 28)); // alliance thresholds: grow 0.5, surge 2.5
         await k.Kingdom(240, InsightKit.Weekly(1, 100_000_000, 28));
         for (var i = 0; i < 4; i++)
-            await k.Player(40 + i, 240, Enumerable.Range(0, 29).Select(d => (d, 1_000_000L + (i < 3 ? 10_000L * (28 - d) : 0))), 77, "AAA");
+            await k.Player(40 + i, 240, Enumerable.Range(0, 29).Select(d => (d, 1_000_000L + (i < 3 ? 10_000L * (28 - d) : 0))), 77, "AAA", killsPerDay: i < 3 ? 1000 : 0); // the fourth member changes nothing
         await k.Player(44, 240, [(0, 1_000_000L)], 77, "AAA"); // one day only: cannot be judged
         foreach (var i in Enumerable.Range(40, 5))
         {

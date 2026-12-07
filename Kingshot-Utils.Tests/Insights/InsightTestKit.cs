@@ -72,10 +72,10 @@ internal sealed class InsightKit
         return Enumerable.Range(0, days + 1).Select(i => (i, (long)Math.Round(end / Math.Pow(daily, i))));
     }
 
-    public Task Player(long uid, int kid, IEnumerable<(int Ago, long Power)> series, long? aid = null, string? tag = null, long kills = 1_000_000, int tc = 20, string? name = null) =>
-        PlayerRows(uid, series.Select(s => (s.Ago, kid, aid, tag, s.Power)), kills, tc, name);
+    public Task Player(long uid, int kid, IEnumerable<(int Ago, long Power)> series, long? aid = null, string? tag = null, long kills = 1_000_000, int tc = 20, string? name = null, int killsPerDay = 1000) =>
+        PlayerRows(uid, series.Select(s => (s.Ago, kid, aid, tag, s.Power)), kills, tc, name, killsPerDay);
 
-    public async Task PlayerRows(long uid, IEnumerable<(int Ago, int Kid, long? Aid, string? Tag, long Power)> rows, long kills = 1_000_000, int tc = 20, string? name = null)
+    public async Task PlayerRows(long uid, IEnumerable<(int Ago, int Kid, long? Aid, string? Tag, long Power)> rows, long kills = 1_000_000, int tc = 20, string? name = null, int killsPerDay = 1000)
     {
         foreach (var r in rows)
         {
@@ -92,7 +92,7 @@ internal sealed class InsightKit
                     aid = r.Aid,
                     tag = r.Tag,
                     power = r.Power,
-                    kills = kills + (30 - r.Ago) * 1000,
+                    kills = kills + (30 - r.Ago) * killsPerDay,
                     tc,
                 }
             );
