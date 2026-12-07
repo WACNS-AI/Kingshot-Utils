@@ -31,6 +31,7 @@ public static class AccessServiceCollectionExtensions
     public static IServiceCollection AddSiteAccess(this IServiceCollection services, IHostEnvironment environment)
     {
         services.AddSingleton<IAuthorizationHandler, SiteAccessHandler>();
+        services.AddSingleton<ManagerAccess>();
         services.AddSingleton<IAuthorizationHandler, AdminAuth.StaffHandler>();
         services.AddSingleton<IAuthorizationMiddlewareResultHandler, AdminAuth.OwnerResultHandler>();
         services.AddAuthorization(o =>
@@ -40,6 +41,7 @@ public static class AccessServiceCollectionExtensions
             o.FallbackPolicy = site;
             o.AddPolicy(AdminAuth.OwnerPolicy, AdminAuth.BuildOwnerPolicy());
             o.AddPolicy(AdminAuth.StaffPolicy, AdminAuth.BuildStaffPolicy());
+            o.AddPolicy(AdminAuth.StaffChangePolicy, AdminAuth.BuildStaffChangePolicy());
             o.AddPolicy(AdminAuth.EventManagerPolicy, AdminAuth.BuildEventManagerPolicy());
             o.AddPolicy(AdminAuth.HistoryManagerPolicy, AdminAuth.BuildHistoryManagerPolicy());
             o.AddPolicy(AdminAuth.BearHuntManagerPolicy, AdminAuth.BuildBearHuntManagerPolicy());

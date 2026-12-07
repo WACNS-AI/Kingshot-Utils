@@ -45,5 +45,5 @@ public sealed class BearHuntController(BearHuntService bearHunt, IAuthorizationS
             : NotFound();
     }
 
-    private async Task<bool> CanManageAsync() => (await authorization.AuthorizeAsync(User, AdminAuth.BearHuntManagerPolicy)).Succeeded;
+    private async Task<bool> CanManageAsync() => (await authorization.AuthorizeAsync(User, AdminAuth.StaffChangePolicy)).Succeeded;
 }

@@ -13,7 +13,7 @@ public sealed class WatchButtonViewComponent(WatchlistStore watchlist, IAuthoriz
 {
     public async Task<IViewComponentResult> InvokeAsync(string kind, long? governorId = null, long? uid = null, int? kid = null, string? tag = null, long? aid = null)
     {
-        if (!(await authorization.AuthorizeAsync(HttpContext.User, AdminAuth.HistoryManagerPolicy)).Succeeded)
+        if (!(await authorization.AuthorizeAsync(HttpContext.User, AdminAuth.StaffChangePolicy)).Succeeded)
             return Content("");
         var entries = await watchlist.ListAsync(HttpContext.RequestAborted);
         var existing = kind == WatchKind.Player

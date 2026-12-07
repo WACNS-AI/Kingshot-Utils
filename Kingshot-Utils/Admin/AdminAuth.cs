@@ -2,7 +2,6 @@ using Kingshot_Utils.Features.Accounts;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authorization.Policy;
-using Kingshot_Utils.Settings;
 
 namespace Kingshot_Utils.Admin;
 
@@ -20,6 +19,12 @@ public static class AdminAuth
     /// applied only to the areas the manager design lists; everything else stays on <see cref="OwnerPolicy"/> (fail closed).
     /// </summary>
     public const string StaffPolicy = "Staff";
+
+    /// <summary>
+    /// For imperative checks that decide whether to show manage buttons: passes for the owner, and for a manager only while managers may
+    /// change things. Never used as an <c>[Authorize]</c> gate (the method rule of <see cref="StaffPolicy"/> already covers requests).
+    /// </summary>
+    public const string StaffChangePolicy = "StaffChange";
 
     /// <summary>
     /// Authorization policy for managing events, sign-ups and lineups. The owner only for now; this is the one place an
@@ -55,6 +60,10 @@ public static class AdminAuth
     public static AuthorizationPolicy BuildStaffPolicy() =>
         new AuthorizationPolicyBuilder(AuthSchemes.User, Scheme).RequireAuthenticatedUser().AddRequirements(new StaffRequirement()).Build();
 
+    /// <summary>Like <see cref="BuildStaffPolicy"/> but for the question "could this caller change things?", whatever the method.</summary>
+    public static AuthorizationPolicy BuildStaffChangePolicy() =>
+        new AuthorizationPolicyBuilder(AuthSchemes.User, Scheme).RequireAuthenticatedUser().AddRequirements(new StaffRequirement(true)).Build();
+
     /// <summary>True for the policies that staff (managers included) may pass; the audit filter records their changes.</summary>
     public static bool IsStaffAreaPolicy(string? policy) =>
         policy is StaffPolicy or EventManagerPolicy or HistoryManagerPolicy or BearHuntManagerPolicy;
@@ -62,14 +71,18 @@ public static class AdminAuth
     public static AuthorizationPolicy BuildOwnerPolicy() =>
         new AuthorizationPolicyBuilder(AuthSchemes.User, Scheme).RequireAuthenticatedUser().RequireRole(Roles.Owner).Build();
 
-    /// <summary>Marker for <see cref="StaffHandler"/>.</summary>
-    public sealed class StaffRequirement : IAuthorizationRequirement;
+    /// <summary>
+    /// Marker for <see cref="StaffHandler"/>. <paramref name="RequireChange"/>: the caller must be allowed to change things, whatever the
+    /// request method (for showing manage buttons: would a POST be accepted?).
+    /// </summary>
+    public sealed record StaffRequirement(bool RequireChange = false) : IAuthorizationRequirement;
 
     /// <summary>
-    /// Decides the staff policy at request time from the settings: the owner always passes; a manager passes only while the role is
-    /// switched on, and (unless changes are allowed) only for GET and HEAD.
+    /// Decides the staff policies at request time: the owner always passes; a manager passes only while the role is switched on and the
+    /// database still says the account holds it (the cookie claim alone is not trusted), and (unless changes are allowed) only for GET and HEAD.
     /// </summary>
-    public sealed class StaffHandler(ISiteSettingsService settings, IHttpContextAccessor http) : AuthorizationHandler<StaffRequirement>
+    public sealed class StaffHandler(ManagerAccess access, IHttpContextAccessor http, ILogger<StaffHandler> logger)
+        : AuthorizationHandler<StaffRequirement>
     {
         protected override async Task HandleRequirementAsync(AuthorizationHandlerContext context, StaffRequirement requirement)
         {
@@ -84,18 +97,39 @@ public static class AdminAuth
                 return;
             }
 
-            if (!identities.Any(i => i.HasClaim(i.RoleClaimType, Roles.Manager)))
+            var site = identities.FirstOrDefault(i => i.HasClaim(i.RoleClaimType, Roles.Manager));
+            if (
+                site is null
+                || !long.TryParse(site.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var userId)
+            )
                 return;
 
-            var s = await settings.GetAsync();
-            if (!s.ManagerRoleEnabled)
-                return;
+            try
+            {
+                var ct = http.HttpContext?.RequestAborted ?? CancellationToken.None;
+                var switches = await access.GetSwitchesAsync(ct);
+                if (!switches.RoleEnabled || !await access.HoldsRoleAsync(userId, ct))
+                    return;
 
-            var httpContext = context.Resource as HttpContext ?? http.HttpContext;
-            var method = httpContext?.Request.Method;
-            var reads = method is not null && (HttpMethods.IsGet(method) || HttpMethods.IsHead(method));
-            if (reads || s.ManagerCanChange)
-                context.Succeed(requirement);
+                if (switches.CanChange)
+                {
+                    context.Succeed(requirement);
+                    return;
+                }
+
+                if (requirement.RequireChange)
+                    return;
+
+                var httpContext = context.Resource as HttpContext ?? http.HttpContext;
+                var method = httpContext?.Request.Method;
+                if (method is not null && (HttpMethods.IsGet(method) || HttpMethods.IsHead(method)))
+                    context.Succeed(requirement);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                // Fail closed: when the answer cannot be read, a manager gets nothing.
+                logger.LogWarning(ex, "Could not check the manager role; refusing.");
+            }
         }
     }
 

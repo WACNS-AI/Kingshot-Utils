@@ -62,10 +62,10 @@
         @Html.AntiForgeryToken()
         <p class="k-mem-lede k-mem-wide">@L["Admin.Users.Manager.SettingsHelp"]</p>
         <div class="k-mem-wide">
-            <k-check type="switch" id="mgr-enabled" name="ManagerRoleEnabled" value="true" checked="@Model.Settings.ManagerRoleEnabled" label="@L["Admin.Users.Manager.Set.Enabled"].Value" />
+            <k-check type="switch" id="mgr-enabled" name="ManagerRoleEnabled" value="true" checked="@Model.Manager.RoleEnabled" label="@L["Admin.Users.Manager.Set.Enabled"].Value" />
         </div>
         <div class="k-mem-wide">
-            <k-check type="switch" id="mgr-change" name="ManagerCanChange" value="true" checked="@Model.Settings.ManagerCanChange" label="@L["Admin.Users.Manager.Set.CanChange"].Value" />
+            <k-check type="switch" id="mgr-change" name="ManagerCanChange" value="true" checked="@Model.Manager.CanChange" label="@L["Admin.Users.Manager.Set.CanChange"].Value" />
         </div>
         <div class="k-mem-actions k-mem-wide">
             <k-button type="submit">@L["Admin.Settings.Save"]</k-button>

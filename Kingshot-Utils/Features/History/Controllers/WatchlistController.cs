@@ -47,7 +47,7 @@ public sealed class WatchlistController(
             })
             .ToList();
 
-        var canManage = (await authorization.AuthorizeAsync(User, AdminAuth.HistoryManagerPolicy)).Succeeded;
+        var canManage = (await authorization.AuthorizeAsync(User, AdminAuth.StaffChangePolicy)).Succeeded;
         return View(
             new WatchlistPageVm(
                 new Paged<WatchRowVm>(alliances, alliancePage.Page, alliancePage.Size, alliancePage.Total),

@@ -22,7 +22,8 @@ public sealed class AdminUsersController(
     TimeProvider time,
     ViewAsService viewAs,
     ISiteSettingsService settings,
-    PasswordAccountService passwords
+    PasswordAccountService passwords,
+    Kingshot_Utils.Admin.ManagerAccess managerAccess
 ) : Controller
 {
     private static readonly string[] DoneCodes = ["banned", "unbanned", "planned", "planended", "deleted", "owner", "viewas-saved", "manager-saved", "manager-made", "manager-removed", "pw-settings", "pw-revoked", "pw-removed"];
@@ -76,7 +77,8 @@ public sealed class AdminUsersController(
                 visitor.UserId,
                 viewerIsOwnerAccount,
                 time.GetUtcNow().UtcDateTime,
-                await settings.GetAsync(ct)
+                await settings.GetAsync(ct),
+                await managerAccess.GetSwitchesAsync(ct)
             )
         );
     }
@@ -140,15 +142,8 @@ public sealed class AdminUsersController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> SaveManagerSettings([FromForm] ManagerSettingsForm form, CancellationToken ct)
     {
-        var current = await settings.GetAsync(ct);
-        await settings.SaveAsync(
-            current with
-            {
-                ManagerRoleEnabled = form.ManagerRoleEnabled,
-                ManagerCanChange = form.ManagerCanChange,
-            },
-            ct
-        );
+        // Their own row, not the shared settings record: no other settings save can write them back.
+        await managerAccess.SetSwitchesAsync(form.ManagerRoleEnabled, form.ManagerCanChange, ct);
         return Back(null, 1, done: "manager-saved");
     }
 
@@ -161,6 +156,7 @@ public sealed class AdminUsersController(
         try
         {
             await accounts.SetManagerAsync(id, manager, ct);
+            managerAccess.Forget(id);
         }
         catch (OwnerProtectedException)
         {

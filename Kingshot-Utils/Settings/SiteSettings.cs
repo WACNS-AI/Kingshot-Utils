@@ -797,14 +797,6 @@ public sealed record SiteSettings
     /// <summary>The most "view as user" sessions that may be started in one hour (the owner's own guard against a stolen session).</summary>
     public int ViewAsMaxStartsPerHour { get; init; } = 20;
 
-    // ---------------------------------------------------------------- Manager role (Admin → Users) --
-
-    /// <summary>The manager role counts. Off: an account holding it is treated as a plain user (the role itself is kept).</summary>
-    public bool ManagerRoleEnabled { get; init; } = true;
-
-    /// <summary>Managers may also change things on the staff pages (POST and the like). Off: they may only look.</summary>
-    public bool ManagerCanChange { get; init; } = false;
-
     // ---------------------------------------------------------------- Email sign-in (Admin → Users) --
 
     public const int MinPasswordMinLength = 8;

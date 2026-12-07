@@ -8,7 +8,7 @@
 @using Microsoft.AspNetCore.Authorization
 @inject Microsoft.AspNetCore.Mvc.ViewFeatures.IFileVersionProvider FileVersions
 @inject IAuthorizationService Authorization
-@inject Kingshot_Utils.Settings.ISiteSettingsService SiteSettingsForShell
+@inject Kingshot_Utils.Admin.ManagerAccess ManagerSwitchesForShell
 @{
     // The owner shell of v2: the page frame of every owner page. Same ShellModel as _Layout (language, theme, clocks), then
     // its own chrome: a top bar (back to the site, where you are, status, sign-out), the owner menu as a sidebar from 64rem and as
@@ -25,7 +25,7 @@
     var isOwner = (await Authorization.AuthorizeAsync(Context.User, AdminAuth.OwnerPolicy)).Succeeded;
     var isStaff = isOwner || (await Authorization.AuthorizeAsync(Context.User, AdminAuth.StaffPolicy)).Succeeded;
     var isManagerView = isStaff && !isOwner;
-    var readOnlyNotice = isManagerView && !(await SiteSettingsForShell.GetAsync(Context.RequestAborted)).ManagerCanChange;
+    var readOnlyNotice = isManagerView && !(await ManagerSwitchesForShell.GetSwitchesAsync(Context.RequestAborted)).CanChange;
     var adminTitle = isManagerView ? L["Admin.Title.Manager"].Value : L["Admin.Title"].Value;
     var section = !isStaff ? null : ViewData[AdminShellKeys.Section] as string ?? AdminSectionLocator.IdFor(Context.Request.Path.Value);
     var category = section is null ? null : (isOwner ? AdminNavigation.Categories : AdminNavigation.StaffCategories).FirstOrDefault(c => c.Sections.Any(s => s.Id == section));

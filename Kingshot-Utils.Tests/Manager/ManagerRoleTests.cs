@@ -1,4 +1,5 @@
 using System.Net;
+using Kingshot_Utils.Admin;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.Features.Accounts;
 using Kingshot_Utils.Settings;
@@ -24,14 +25,34 @@ public class ManagerRoleTests
         return (session, created.User.Id);
     }
 
-    private static Task SetAsync(SiteFactory f, Func<SiteSettings, SiteSettings> change) => SaveSettingsAsync(f, change);
+    private static ManagerAccess Access(SiteFactory f) => f.Services.GetRequiredService<ManagerAccess>();
+
+    private static Task SetAsync(SiteFactory f, bool? roleEnabled = null, bool? canChange = null) =>
+        SetCoreAsync(f, roleEnabled, canChange);
+
+    private static async Task SetCoreAsync(SiteFactory f, bool? roleEnabled, bool? canChange)
+    {
+        var now = await Access(f).GetSwitchesAsync();
+        await Access(f).SetSwitchesAsync(roleEnabled ?? now.RoleEnabled, canChange ?? now.CanChange);
+    }
 
     [Fact]
-    public void Settings_default_to_role_on_and_read_only()
+    public async Task Switches_default_to_role_on_and_read_only()
     {
-        var s = new SiteSettings();
-        Assert.True(s.ManagerRoleEnabled);
-        Assert.False(s.ManagerCanChange);
+        using var f = NewFactory();
+        Assert.Equal(new ManagerSwitches(true, false), await Access(f).GetSwitchesAsync());
+    }
+
+    [Fact]
+    public async Task Saving_the_shared_settings_record_cannot_undo_the_manager_switches()
+    {
+        using var f = NewFactory();
+        var settings = f.Services.GetRequiredService<ISiteSettingsService>();
+        var stale = await settings.GetAsync(); // another admin page read the record before the owner's change...
+        await SetAsync(f, canChange: true);
+        await settings.SaveAsync(stale with { IpBlockMessage = "later save" }); // ...and saves it back afterwards
+
+        Assert.True((await Access(f).GetSwitchesAsync()).CanChange);
     }
 
     [Theory]
@@ -39,10 +60,10 @@ public class ManagerRoleTests
     [InlineData("/admin/status")]
     [InlineData("/admin/settings")]
     [InlineData("/admin/controls")]
-    [InlineData("/admin/blocking")]
     [InlineData("/admin/gift-codes")]
-    [InlineData("/admin/claims")]
+    [InlineData("/admin/gift-redeem")]
     [InlineData("/admin/data")]
+    [InlineData("/admin/crawler")]
     public async Task A_manager_can_open_staff_pages(string url)
     {
         using var f = NewFactory();
@@ -54,7 +75,10 @@ public class ManagerRoleTests
         var html = await res.Content.ReadAsStringAsync();
         Assert.Contains("data-admin-readonly", html); // the read-only notice while ManagerCanChange is off
         Assert.Contains("Manager", html);
-        Assert.Contains("data-admin-nav=\"blocking\"", html);
+        Assert.Contains("data-admin-nav=\"giftcodes\"", html);
+        Assert.DoesNotContain("data-admin-nav=\"blocking\"", html);
+        Assert.DoesNotContain("data-admin-nav=\"claims\"", html);
+        Assert.DoesNotContain("data-admin-nav=\"removals\"", html);
         // The owner-only sections are not in the menu.
         Assert.DoesNotContain("data-admin-nav=\"users\"", html);
         Assert.DoesNotContain("data-admin-nav=\"keys\"", html);
@@ -68,13 +92,17 @@ public class ManagerRoleTests
         using var f = NewFactory();
         await OwnerAsync(f);
         var (mgr, _) = await ManagerAsync(f);
-        await SetAsync(f, s => s with { ManagerCanChange = true });
+        await SetAsync(f, canChange: true);
 
-        Assert.DoesNotContain("data-admin-readonly", await PageAsync(mgr, "/admin/blocking"));
+        Assert.DoesNotContain("data-admin-readonly", await PageAsync(mgr, "/admin/gift-codes"));
     }
 
     [Theory]
     [InlineData("/admin/users")]
+    [InlineData("/admin/claims")]
+    [InlineData("/admin/removals")]
+    [InlineData("/admin/blocking")]
+    [InlineData("/admin/history")]
     [InlineData("/admin/keys")]
     [InlineData("/admin/backup")]
     [InlineData("/admin/password")]
@@ -93,7 +121,7 @@ public class ManagerRoleTests
         using var f = NewFactory();
         await OwnerAsync(f);
         var (mgr, _) = await ManagerAsync(f);
-        await SetAsync(f, s => s with { ManagerCanChange = true });
+        await SetAsync(f, canChange: true);
 
         Assert.Equal(HttpStatusCode.Forbidden, (await mgr.GetAsync(url)).StatusCode);
     }
@@ -104,12 +132,12 @@ public class ManagerRoleTests
         using var f = NewFactory();
         await OwnerAsync(f);
         var (mgr, id) = await ManagerAsync(f);
-        await SetAsync(f, s => s with { ManagerCanChange = true });
+        await SetAsync(f, canChange: true);
 
         // The token comes from a staff page; the endpoint itself is owner-only.
-        var res = await mgr.PostFormAsync("/admin/blocking", $"/admin/users/{id}/manager", new() { ["manager"] = "false" });
+        var res = await mgr.PostFormAsync("/admin/gift-codes", $"/admin/users/{id}/manager", new() { ["manager"] = "false" });
         Assert.Equal(HttpStatusCode.Forbidden, res.StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await mgr.PostFormAsync("/admin/blocking", "/admin/cache/clear")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await mgr.PostFormAsync("/admin/gift-codes", "/admin/cache/clear")).StatusCode);
         Assert.True(await f.Services.GetRequiredService<AccountService>().IsManagerAsync(id));
     }
 
@@ -119,20 +147,47 @@ public class ManagerRoleTests
         using var f = NewFactory();
         await OwnerAsync(f);
         var (mgr, _) = await ManagerAsync(f);
-        var settings = f.Services.GetRequiredService<ISiteSettingsService>();
 
-        var refused = await mgr.PostFormAsync("/admin/blocking", "/admin/blocking/message", new() { ["message"] = "first" });
+        var refused = await mgr.PostFormAsync("/admin/gift-redeem", "/admin/gift-redeem/pause");
         Assert.Equal(HttpStatusCode.Forbidden, refused.StatusCode);
-        Assert.NotEqual("first", (await settings.GetAsync()).IpBlockMessage);
+        Assert.Empty(await AuditRowsAsync(f, "admin.gift-redeem.pause"));
 
-        await SetAsync(f, s => s with { ManagerCanChange = true });
-        var allowed = await mgr.PostFormAsync("/admin/blocking", "/admin/blocking/message", new() { ["message"] = "second" });
-        Assert.Equal("/admin/blocking?done=saved", Loc(allowed));
-        Assert.Equal("second", (await settings.GetAsync()).IpBlockMessage);
+        await SetAsync(f, canChange: true);
+        var allowed = await mgr.PostFormAsync("/admin/gift-redeem", "/admin/gift-redeem/pause");
+        Assert.Equal("/admin/gift-redeem?done=paused", Loc(allowed));
 
         // A manager's change is audited like the owner's.
-        var rows = await AuditRowsAsync(f, "admin.blocking.");
-        Assert.Contains(rows, r => r.Action == "admin.blocking.save-message" && r.ActorUserId is not null);
+        var rows = await AuditRowsAsync(f, "admin.gift-redeem.");
+        Assert.Contains(rows, r => r.Action == "admin.gift-redeem.pause" && r.ActorUserId is not null);
+    }
+
+    [Theory]
+    [InlineData("/admin/data/delete-all")]
+    [InlineData("/admin/data/delete")]
+    [InlineData("/admin/data/images-clear")]
+    [InlineData("/admin/crawler/clear")]
+    [InlineData("/admin/crawler/reseed")]
+    [InlineData("/admin/history/settings")]
+    [InlineData("/admin/gift-redeem/proxies/clear")]
+    [InlineData("/admin/blocking/message")]
+    [InlineData("/admin/claims/1/approve")]
+    public async Task Bulk_destructive_actions_stay_owner_only_even_when_managers_may_change_things(string post)
+    {
+        using var f = NewFactory();
+        await OwnerAsync(f);
+        var (mgr, _) = await ManagerAsync(f);
+        await SetAsync(f, canChange: true);
+
+        Assert.Equal(HttpStatusCode.Forbidden, (await mgr.PostFormAsync("/admin/gift-codes", post)).StatusCode);
+    }
+
+    [Fact]
+    public async Task The_signup_export_is_owner_only()
+    {
+        using var f = NewFactory();
+        await OwnerAsync(f);
+        var (mgr, _) = await ManagerAsync(f);
+        Assert.Equal(HttpStatusCode.Forbidden, (await mgr.GetAsync("/admin/events/1/signups.csv")).StatusCode);
     }
 
     [Fact]
@@ -141,17 +196,17 @@ public class ManagerRoleTests
         using var f = NewFactory();
         await OwnerAsync(f);
         var (mgr, id) = await ManagerAsync(f);
-        Assert.Equal(HttpStatusCode.OK, (await mgr.GetAsync("/admin/blocking")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await mgr.GetAsync("/admin/gift-codes")).StatusCode);
 
-        await SetAsync(f, s => s with { ManagerRoleEnabled = false, ManagerCanChange = true });
-        Assert.Equal(HttpStatusCode.Forbidden, (await mgr.GetAsync("/admin/blocking")).StatusCode);
+        await SetAsync(f, roleEnabled: false, canChange: true);
+        Assert.Equal(HttpStatusCode.Forbidden, (await mgr.GetAsync("/admin/gift-codes")).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await mgr.GetAsync("/admin/status")).StatusCode);
         Assert.DoesNotContain("data-admin-nav", await PageAsync(mgr, "/account"));
 
         // The role itself is kept, and comes back with the switch.
         Assert.True(await f.Services.GetRequiredService<AccountService>().IsManagerAsync(id));
-        await SetAsync(f, s => s with { ManagerRoleEnabled = true });
-        Assert.Equal(HttpStatusCode.OK, (await mgr.GetAsync("/admin/blocking")).StatusCode);
+        await SetAsync(f, roleEnabled: true);
+        Assert.Equal(HttpStatusCode.OK, (await mgr.GetAsync("/admin/gift-codes")).StatusCode);
     }
 
     [Fact]
@@ -160,7 +215,7 @@ public class ManagerRoleTests
         using var f = NewFactory();
         await OwnerAsync(f);
         var plain = await UserSession.SignedInAsync(f, new ExternalIdentity("Google", "plain-g", "Plain Pavel", null, false, null));
-        Assert.Equal(HttpStatusCode.Forbidden, (await plain.GetAsync("/admin/blocking")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await plain.GetAsync("/admin/gift-codes")).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await plain.GetAsync("/admin/status")).StatusCode);
     }
 
@@ -169,15 +224,17 @@ public class ManagerRoleTests
     {
         using var f = NewFactory();
         var owner = await OwnerAsync(f);
-        foreach (var url in new[] { "/admin", "/admin/users", "/admin/keys", "/admin/audit", "/admin/blocking", "/admin/status", "/admin/password" })
+        foreach (var url in new[] { "/admin", "/admin/users", "/admin/keys", "/admin/audit", "/admin/blocking", "/admin/claims", "/admin/removals", "/admin/history", "/admin/status", "/admin/password" })
             Assert.Equal(HttpStatusCode.OK, (await owner.GetAsync(url)).StatusCode);
 
         var html = await PageAsync(owner, "/admin/blocking");
         Assert.DoesNotContain("data-admin-readonly", html);
+        Assert.Contains("data-admin-nav=\"claims\"", html);
         Assert.Contains("data-admin-nav=\"users\"", html);
         // ManagerCanChange governs managers only: the owner posts while it is off.
         var res = await owner.PostFormAsync("/admin/blocking", "/admin/blocking/message", new() { ["message"] = "owner note" });
         Assert.Equal("/admin/blocking?done=saved", Loc(res));
+        Assert.Equal("/admin/gift-redeem?done=paused", Loc(await owner.PostFormAsync("/admin/gift-redeem", "/admin/gift-redeem/pause")));
     }
 
     [Fact]
@@ -208,9 +265,9 @@ public class ManagerRoleTests
 
         var saved = await owner.PostFormAsync("/admin/users", "/admin/users/manager-settings", new() { ["ManagerCanChange"] = "true" });
         Assert.Equal("/admin/users?done=manager-saved", Loc(saved));
-        var s = await f.Services.GetRequiredService<ISiteSettingsService>().GetAsync();
-        Assert.False(s.ManagerRoleEnabled); // unticked switch posts nothing
-        Assert.True(s.ManagerCanChange);
+        var s = await Access(f).GetSwitchesAsync(); // read at once: saving drops the cached answer
+        Assert.False(s.RoleEnabled); // unticked switch posts nothing
+        Assert.True(s.CanChange);
     }
 
     [Fact]
@@ -284,13 +341,53 @@ public class ManagerRoleTests
         using var f = NewFactory().ConfigureTestServices(s => s.AddSingleton<TimeProvider>(clock));
         await OwnerAsync(f);
         var (mgr, id) = await ManagerAsync(f);
-        Assert.Equal(HttpStatusCode.OK, (await mgr.GetAsync("/admin/blocking")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await mgr.GetAsync("/admin/gift-codes")).StatusCode);
 
         await f.Services.GetRequiredService<AccountService>().SetManagerAsync(id, false);
         clock.Advance(TimeSpan.FromMinutes(6)); // the cookie is re-checked every five minutes
 
         var after = await mgr.GetAsync("/admin/blocking");
         Assert.Equal(HttpStatusCode.Redirect, after.StatusCode); // stamp rotated: signed out, sent to sign-in
+    }
+
+    [Fact]
+    public async Task The_database_is_asked_not_just_the_cookie_claim()
+    {
+        using var f = NewFactory();
+        await OwnerAsync(f);
+        var (mgr, id) = await ManagerAsync(f);
+        Assert.Equal(HttpStatusCode.OK, (await mgr.GetAsync("/admin/gift-codes")).StatusCode);
+
+        // The role goes straight in the database (no stamp check yet: the cookie still says "manager").
+        await f.Services.GetRequiredService<AccountService>().SetManagerAsync(id, false);
+        Access(f).Forget(id); // the answer is cached for a few seconds; this is what a role change through the admin does
+        Assert.Equal(HttpStatusCode.Forbidden, (await mgr.GetAsync("/admin/gift-codes")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Removing_the_role_through_the_admin_page_takes_effect_on_the_next_request()
+    {
+        using var f = NewFactory();
+        var owner = await OwnerAsync(f);
+        var (mgr, id) = await ManagerAsync(f);
+        Assert.Equal(HttpStatusCode.OK, (await mgr.GetAsync("/admin/gift-codes")).StatusCode); // answer now cached
+
+        await owner.PostFormAsync("/admin/users", $"/admin/users/{id}/manager", new() { ["manager"] = "false" });
+        Assert.Equal(HttpStatusCode.Forbidden, (await mgr.GetAsync("/admin/gift-codes")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Managers_do_not_see_manage_buttons_while_changes_are_off()
+    {
+        using var f = NewFactory();
+        var owner = await OwnerAsync(f);
+        var (mgr, _) = await ManagerAsync(f);
+
+        // The empty watchlist tells people who may manage it how to add to it; others get the plain line.
+        Assert.Contains("Add to watchlist", await PageAsync(owner, "/watchlist"));
+        Assert.DoesNotContain("Add to watchlist", await PageAsync(mgr, "/watchlist"));
+        await SetAsync(f, canChange: true);
+        Assert.Contains("Add to watchlist", await PageAsync(mgr, "/watchlist"));
     }
 
     [Fact]
