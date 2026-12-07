@@ -17,11 +17,11 @@ public sealed class HomeJourney(JourneySite site, Browser browser)
                 .ToBeVisibleAsync();
 
             // Each tab opens its own page; a tab that opens a menu holds the page to go to (see OpenTabAsync).
-            await journey.OpenTabAsync("scout", "players");
-            await journey.OpenTabAsync("kvk", "kvk");
-            await journey.OpenTabAsync("events", "events");
-            await journey.OpenTabAsync("more", "gift-codes");
-            await journey.OpenTabAsync("home", "");
+            await journey.OpenTabAsync("scout", "scout.search");
+            await journey.OpenTabAsync("kvk", "kvk.warroom");
+            await journey.OpenTabAsync("home", "home.schedule", "/events");
+            await journey.OpenTabAsync("codes", "codes.list");
+            await journey.OpenTabAsync("home", "home.command", "/");
 
             var other = language == "ar" ? "en" : "ar";
             await journey.SwitchLanguageAsync(other);

@@ -3597,7 +3597,7 @@
   <data name="Admin.Users.Done.manager-removed" xml:space="preserve"><value>أُزيل دور المدير.</value></data>
   <data name="Admin.Users.Error.manager-owner" xml:space="preserve"><value>لا يمكن تعيين حساب المالك كمدير.</value></data>
   <data name="Admin.Users.Error.manager-banned" xml:space="preserve"><value>لا يمكن تعيين حساب محظور كمدير.</value></data>
-  <data name="Admin.Settings.NavTitle" xml:space="preserve"><value>المملكة المحفوظة</value></data>
+  <data name="Admin.Settings.NavTitle" xml:space="preserve"><value>التنقل</value></data>
   <data name="Admin.Settings.NavHint" xml:space="preserve"><value>تُحفظ {0} يومًا؛ {1} مواجهة مباشرة</value></data>
   <data name="Admin.Settings.On" xml:space="preserve"><value>مفعّل</value></data>
   <data name="Admin.Settings.Off" xml:space="preserve"><value>متوقف</value></data>
@@ -3616,4 +3616,44 @@
   <data name="Appearance.Device" xml:space="preserve"><value>هذا الجهاز يتذكر المملكة {0} و[{1}].</value></data>
   <data name="Appearance.DeviceKingdom" xml:space="preserve"><value>هذا الجهاز يتذكر المملكة {0}.</value></data>
   <data name="Appearance.Forget" xml:space="preserve"><value>انسَ</value></data>
+  <data name="Nav.Tab.Today" xml:space="preserve"><value>اليوم</value></data>
+  <data name="Nav.Tab.Codes" xml:space="preserve"><value>الهدايا</value></data>
+  <data name="Nav.Tab.Alliance" xml:space="preserve"><value>التحالف</value></data>
+  <data name="Nav.Me" xml:space="preserve"><value>أنا</value></data>
+  <data name="Nav.MyCommand" xml:space="preserve"><value>قيادتي</value></data>
+  <data name="Nav.Schedule" xml:space="preserve"><value>الجدول</value></data>
+  <data name="Nav.Advisor" xml:space="preserve"><value>المستشار</value></data>
+  <data name="Nav.MyAlliance" xml:space="preserve"><value>تحالفي</value></data>
+  <data name="Nav.MemberActivity" xml:space="preserve"><value>نشاط الأعضاء</value></data>
+  <data name="Nav.Search" xml:space="preserve"><value>بحث</value></data>
+  <data name="Nav.Compare" xml:space="preserve"><value>مقارنة</value></data>
+  <data name="Nav.Targets" xml:space="preserve"><value>أهدافي</value></data>
+  <data name="Nav.WarRoom" xml:space="preserve"><value>غرفة الحرب</value></data>
+  <data name="Nav.Pairings" xml:space="preserve"><value>المواجهات</value></data>
+  <data name="Nav.Appearance" xml:space="preserve"><value>المظهر واللغة</value></data>
+  <data name="Nav.Main.SubNav" xml:space="preserve"><value>صفحات {0}</value></data>
+  <data name="Nav.Codes.Badge.One" xml:space="preserve"><value>رمز جديد واحد</value></data>
+  <data name="Nav.Codes.Badge.Two" xml:space="preserve"><value>رمزان جديدان</value></data>
+  <data name="Nav.Codes.Badge.Few" xml:space="preserve"><value>{0} رموز جديدة</value></data>
+  <data name="Nav.Codes.Badge.Many" xml:space="preserve"><value>{0} رمزًا جديدًا</value></data>
+  <data name="Nav.Codes.Badge.Other" xml:space="preserve"><value>{0} رمز جديد</value></data>
+  <data name="Alliance.Pick.Title" xml:space="preserve"><value>اختر تحالفك</value></data>
+  <data name="Alliance.Pick.Body" xml:space="preserve"><value>اختر تحالفك لتفتح هذا التبويب. ابحث عنه أدناه ثم عيّنه كتحالفك من حسابك.</value></data>
+  <data name="Alliance.Pick.Set" xml:space="preserve"><value>افتح حسابي</value></data>
+  <data name="Appearance.Lede" xml:space="preserve"><value>اختر شكل الموقع ولغته. يتغيّر هذا على هذا الجهاز فقط.</value></data>
+  <data name="Appearance.Theme" xml:space="preserve"><value>المظهر</value></data>
+  <data name="Appearance.Language" xml:space="preserve"><value>اللغة</value></data>
+  <data name="Appearance.DeviceTitle" xml:space="preserve"><value>هذا الجهاز</value></data>
+  <data name="Appearance.DeviceNone" xml:space="preserve"><value>لم يتذكّر هذا الجهاز مملكة بعد. يتذكّر آخر مملكة تشاهدها.</value></data>
+  <data name="Admin.Settings.CodesTabBadge" xml:space="preserve"><value>العدّاد على تبويب الهدايا</value></data>
+  <data name="Admin.Settings.CodesTabBadgeHelp" xml:space="preserve"><value>اعرض عدد رموز الهدايا الجديدة على تبويب الهدايا.</value></data>
+  <data name="Admin.Settings.CodesBadgeFreshHours" xml:space="preserve"><value>يُعدّ الرمز جديدًا لمدة (ساعات)</value></data>
+  <data name="Admin.Settings.CodesBadgeFreshHoursHelp" xml:space="preserve"><value>المدة بعد نشر رمز هدية مدرج يُحتسب خلالها في رقم تبويب الهدايا. من 1 إلى 168 ساعة.</value></data>
+  <data name="Admin.Settings.LanguageButton" xml:space="preserve"><value>زر اللغة في الترويسة</value></data>
+  <data name="Admin.Settings.LanguageButtonHelp" xml:space="preserve"><value>إيقاف: تُختار اللغة من صفحة المظهر واللغة فقط.</value></data>
+  <data name="Admin.Settings.SubnavStrip" xml:space="preserve"><value>شريط الصفحات على الهاتف</value></data>
+  <data name="Admin.Settings.SubnavStripHelp" xml:space="preserve"><value>صف صفحات التبويب الحالي تحت الترويسة على الهاتف.</value></data>
+  <data name="Admin.Settings.TabbarSearchButton" xml:space="preserve"><value>زر البحث فوق شريط التبويبات في الهاتف</value></data>
+  <data name="Admin.Settings.TabbarSearchButtonHelp" xml:space="preserve"><value>زر البحث الدائري الذي يطفو فوق شريط التبويبات على الهاتف.</value></data>
+  <data name="Admin.Error.CodesBadgeFreshHoursRange" xml:space="preserve"><value>يجب أن يكون عدد ساعات اعتبار الرمز جديدًا عددًا صحيحًا من 1 إلى 168.</value></data>
 </root>

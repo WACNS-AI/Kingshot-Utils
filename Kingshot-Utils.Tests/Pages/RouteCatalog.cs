@@ -53,6 +53,9 @@ public static class RouteCatalog
         // The sample is a well-formed token that matches no link: the page answers with the "link not valid" page (404).
         new("account/set-password/{token}", PageKind.Html, PageAccess.Anyone),
         new("advisor", PageKind.Html, PageAccess.User),
+        new("appearance", PageKind.Html, PageAccess.Anyone),
+        // The seeded site has a home alliance, so /alliance goes to its page (without one it goes to the pick panel on /intel).
+        new("alliance", PageKind.Redirect, PageAccess.Anyone),
         new("alliances", PageKind.Html, PageAccess.Anyone),
         new("alliances/{kid:int}/{tag}", PageKind.Html, PageAccess.Anyone),
         new("alliances/compare", PageKind.Html, PageAccess.Anyone),
@@ -72,6 +75,8 @@ public static class RouteCatalog
         // Owner only until the owner opens it to others: everyone else is told there is no such page (404).
         new("history/quiet", PageKind.Html, PageAccess.Owner),
         new("img/{hash}", PageKind.File, PageAccess.Anyone),
+        new("intel", PageKind.Html, PageAccess.Anyone),
+        new("intel/compare", PageKind.Html, PageAccess.Anyone),
         new("kingdoms", PageKind.Html, PageAccess.Anyone),
         new("kingdoms/{kid:int}", PageKind.Html, PageAccess.Anyone),
         new("kingdoms/{kid:int}/boards", PageKind.Redirect, PageAccess.Anyone),

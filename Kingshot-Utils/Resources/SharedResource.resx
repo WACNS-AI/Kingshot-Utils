@@ -3597,7 +3597,7 @@
   <data name="Admin.Users.Done.manager-removed" xml:space="preserve"><value>The manager role was removed.</value></data>
   <data name="Admin.Users.Error.manager-owner" xml:space="preserve"><value>The owner account cannot be made a manager.</value></data>
   <data name="Admin.Users.Error.manager-banned" xml:space="preserve"><value>A banned account cannot be made a manager.</value></data>
-  <data name="Admin.Settings.NavTitle" xml:space="preserve"><value>Remembered kingdom</value></data>
+  <data name="Admin.Settings.NavTitle" xml:space="preserve"><value>Navigation</value></data>
   <data name="Admin.Settings.NavHint" xml:space="preserve"><value>Remembers for {0} days; {1} live pairings</value></data>
   <data name="Admin.Settings.On" xml:space="preserve"><value>On</value></data>
   <data name="Admin.Settings.Off" xml:space="preserve"><value>Off</value></data>
@@ -3616,4 +3616,44 @@
   <data name="Appearance.Device" xml:space="preserve"><value>This device remembers kingdom {0} and [{1}].</value></data>
   <data name="Appearance.DeviceKingdom" xml:space="preserve"><value>This device remembers kingdom {0}.</value></data>
   <data name="Appearance.Forget" xml:space="preserve"><value>Forget</value></data>
+  <data name="Nav.Tab.Today" xml:space="preserve"><value>Today</value></data>
+  <data name="Nav.Tab.Codes" xml:space="preserve"><value>Codes</value></data>
+  <data name="Nav.Tab.Alliance" xml:space="preserve"><value>Alliance</value></data>
+  <data name="Nav.Me" xml:space="preserve"><value>Me</value></data>
+  <data name="Nav.MyCommand" xml:space="preserve"><value>My Command</value></data>
+  <data name="Nav.Schedule" xml:space="preserve"><value>Schedule</value></data>
+  <data name="Nav.Advisor" xml:space="preserve"><value>Advisor</value></data>
+  <data name="Nav.MyAlliance" xml:space="preserve"><value>My alliance</value></data>
+  <data name="Nav.MemberActivity" xml:space="preserve"><value>Member activity</value></data>
+  <data name="Nav.Search" xml:space="preserve"><value>Search</value></data>
+  <data name="Nav.Compare" xml:space="preserve"><value>Compare</value></data>
+  <data name="Nav.Targets" xml:space="preserve"><value>My targets</value></data>
+  <data name="Nav.WarRoom" xml:space="preserve"><value>War room</value></data>
+  <data name="Nav.Pairings" xml:space="preserve"><value>Pairings</value></data>
+  <data name="Nav.Appearance" xml:space="preserve"><value>Appearance and language</value></data>
+  <data name="Nav.Main.SubNav" xml:space="preserve"><value>Pages in {0}</value></data>
+  <data name="Nav.Codes.Badge.One" xml:space="preserve"><value>1 new code</value></data>
+  <data name="Nav.Codes.Badge.Two" xml:space="preserve"><value>{0} new codes</value></data>
+  <data name="Nav.Codes.Badge.Few" xml:space="preserve"><value>{0} new codes</value></data>
+  <data name="Nav.Codes.Badge.Many" xml:space="preserve"><value>{0} new codes</value></data>
+  <data name="Nav.Codes.Badge.Other" xml:space="preserve"><value>{0} new codes</value></data>
+  <data name="Alliance.Pick.Title" xml:space="preserve"><value>Pick your alliance</value></data>
+  <data name="Alliance.Pick.Body" xml:space="preserve"><value>Pick your alliance to open this tab. Search for it below, then set it as yours on your account.</value></data>
+  <data name="Alliance.Pick.Set" xml:space="preserve"><value>Open my account</value></data>
+  <data name="Appearance.Lede" xml:space="preserve"><value>Choose how the site looks and which language it speaks. This changes only this device.</value></data>
+  <data name="Appearance.Theme" xml:space="preserve"><value>Theme</value></data>
+  <data name="Appearance.Language" xml:space="preserve"><value>Language</value></data>
+  <data name="Appearance.DeviceTitle" xml:space="preserve"><value>This device</value></data>
+  <data name="Appearance.DeviceNone" xml:space="preserve"><value>This device has not remembered a kingdom yet. It remembers the last kingdom you view.</value></data>
+  <data name="Admin.Settings.CodesTabBadge" xml:space="preserve"><value>Count on the Codes tab</value></data>
+  <data name="Admin.Settings.CodesTabBadgeHelp" xml:space="preserve"><value>Show how many gift codes are new on the Codes tab.</value></data>
+  <data name="Admin.Settings.CodesBadgeFreshHours" xml:space="preserve"><value>A code is new for (hours)</value></data>
+  <data name="Admin.Settings.CodesBadgeFreshHoursHelp" xml:space="preserve"><value>How long after it is published a listed gift code counts toward the Codes tab number. 1 to 168 hours.</value></data>
+  <data name="Admin.Settings.LanguageButton" xml:space="preserve"><value>Language button in the header</value></data>
+  <data name="Admin.Settings.LanguageButtonHelp" xml:space="preserve"><value>Off: language is chosen only on the Appearance and language page.</value></data>
+  <data name="Admin.Settings.SubnavStrip" xml:space="preserve"><value>Page strip on phones</value></data>
+  <data name="Admin.Settings.SubnavStripHelp" xml:space="preserve"><value>The row of the current tab's pages under the header on phones.</value></data>
+  <data name="Admin.Settings.TabbarSearchButton" xml:space="preserve"><value>Search button above the phone tab bar</value></data>
+  <data name="Admin.Settings.TabbarSearchButtonHelp" xml:space="preserve"><value>The round search button that floats above the tab bar on phones.</value></data>
+  <data name="Admin.Error.CodesBadgeFreshHoursRange" xml:space="preserve"><value>The hours a code counts as new must be a whole number from 1 to 168.</value></data>
 </root>

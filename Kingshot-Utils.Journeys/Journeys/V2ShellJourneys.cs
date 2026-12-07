@@ -17,7 +17,7 @@ public sealed class V2ShellJourneys(JourneySite site, Browser browser)
 
     [JourneyTheory]
     [MemberData(nameof(JourneyLayouts.All), MemberType = typeof(JourneyLayouts))]
-    public Task Shell_shows_the_right_bar_and_the_more_sheet_opens_and_closes(int width, string language) =>
+    public Task Shell_shows_the_right_bar_and_the_me_sheet_opens_and_closes(int width, string language) =>
         JourneyPage.RunAsync(
             browser,
             site.BaseUrl,
@@ -59,11 +59,11 @@ public sealed class V2ShellJourneys(JourneySite site, Browser browser)
                     Assert.True(box.X > 0 && box.X + box.Width < width, "the tab bar floats inside both side edges");
                     Assert.Equal(5, await tabbar.Locator(".k-tab").CountAsync());
 
-                    var more = page.Locator("#more-sheet");
-                    var summary = page.Locator("a[data-k-sheet='more-sheet']");
+                    var more = page.Locator("#me-sheet");
+                    var summary = page.Locator("a[data-k-sheet='me-sheet']");
                     var sheet = more;
                     await summary.ClickAsync();
-                    Assert.True(await IsOpenAsync(more), "More should open");
+                    Assert.True(await IsOpenAsync(more), "Me should open");
                     await Expect(sheet).ToBeVisibleAsync();
                     // Focus moves into the sheet.
                     await Expect(sheet.Locator("a, button").First).ToBeFocusedAsync();
@@ -73,14 +73,14 @@ public sealed class V2ShellJourneys(JourneySite site, Browser browser)
 
                     SaveShot(page, journey, width, language, "sheet");
                     await page.Keyboard.PressAsync("Escape");
-                    Assert.False(await IsOpenAsync(more), "Escape should close the More sheet");
+                    Assert.False(await IsOpenAsync(more), "Escape should close the Me sheet");
                     await Expect(summary).ToBeFocusedAsync();
 
                     // A tap on the page behind the sheet closes it too.
                     await summary.ClickAsync();
-                    Assert.True(await IsOpenAsync(more), "More should open again");
-                    await page.Mouse.ClickAsync(width / 2, 30);
-                    Assert.False(await IsOpenAsync(more), "a tap outside should close the More sheet");
+                    Assert.True(await IsOpenAsync(more), "Me should open again");
+                    await page.Mouse.ClickAsync(width / 2, 10);
+                    Assert.False(await IsOpenAsync(more), "a tap outside should close the Me sheet");
                 }
 
                 SaveShot(page, journey, width, language, "page");
