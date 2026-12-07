@@ -163,6 +163,10 @@
     "queries": 3,
     "ms": 250
   },
+  "admin/settings/all": {
+    "queries": 3,
+    "ms": 250
+  },
   "admin/site-log": {
     "queries": 6,
     "ms": 250

@@ -3727,4 +3727,17 @@
   <data name="Settings.Error.NotAllowed" xml:space="preserve"><value>Choose one of: {0}.</value></data>
   <data name="Settings.Error.UnknownKey" xml:space="preserve"><value>This setting does not exist.</value></data>
   <data name="Settings.Error.Retired" xml:space="preserve"><value>This setting is retired and cannot be changed.</value></data>
+  <data name="Admin.Tab.AllSettings" xml:space="preserve"><value>All settings</value></data>
+  <data name="Admin.AllSettings.Title" xml:space="preserve"><value>All settings</value></data>
+  <data name="Admin.AllSettings.Heading" xml:space="preserve"><value>All settings</value></data>
+  <data name="Admin.AllSettings.Help" xml:space="preserve"><value>Every setting of the site catalog in one place, grouped. Search by name or help text, or show only the ones you changed. Only the owner can save or reset.</value></data>
+  <data name="Admin.AllSettings.Search" xml:space="preserve"><value>Search settings</value></data>
+  <data name="Admin.AllSettings.SearchButton" xml:space="preserve"><value>Search</value></data>
+  <data name="Admin.AllSettings.ModifiedOnly" xml:space="preserve"><value>Changed only</value></data>
+  <data name="Admin.AllSettings.Empty" xml:space="preserve"><value>The catalog has no settings yet.</value></data>
+  <data name="Admin.AllSettings.NoMatch" xml:space="preserve"><value>No setting matches '{0}'.</value></data>
+  <data name="Admin.AllSettings.Count" xml:space="preserve"><value>{0} settings, {1} changed</value></data>
+  <data name="Settings.Field.Reset" xml:space="preserve"><value>Reset to default</value></data>
+  <data name="Settings.Field.ChangedBy" xml:space="preserve"><value>Changed by {0}, {1}.</value></data>
+  <data name="Page.admin-allsettings.Words" xml:space="preserve"><value>all settings, configuration, search settings, defaults, reset</value></data>
 </root>

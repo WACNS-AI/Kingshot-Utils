@@ -13,7 +13,7 @@ namespace Kingshot_Utils.Features.AdminSite.Controllers;
 /// </summary>
 [Route("admin/settings/group")]
 [Authorize(Policy = AdminAuth.OwnerPolicy)]
-public sealed class AdminSettingsGroupController(SettingsGroupService groups, CurrentVisitor visitor) : Controller
+public sealed class AdminSettingsGroupController(SettingsGroupService groups, ISettings settings, CurrentVisitor visitor) : Controller
 {
     public const string SavedKey = "settings.group.saved";
     public const string ErrorsKey = "settings.group.errors";
@@ -44,5 +44,17 @@ public sealed class AdminSettingsGroupController(SettingsGroupService groups, Cu
         }
 
         return LocalRedirect(target);
+    }
+
+    /// <summary>Deletes one setting's override, so the default applies again. Changes nothing else on the page; the store audits it.</summary>
+    [HttpPost("{group}/reset/{key}")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Reset(string group, string key, [FromForm] string? returnUrl, CancellationToken ct)
+    {
+        if (groups.Defs(group).All(d => d.Key != key))
+            return NotFound();
+        await settings.ResetAsync(key, visitor.DisplayName ?? "owner", ct);
+        TempData[group + ":" + SavedKey] = "1";
+        return LocalRedirect(!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl) ? returnUrl : "/admin/settings");
     }
 }

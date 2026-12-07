@@ -32,6 +32,14 @@ public sealed class SettingsGroupTagHelper(
     [HtmlAttributeName("return-url")]
     public string? ReturnUrl { get; set; }
 
+    /// <summary>Comma separated keys: show only these settings of the group (the All settings page after a search). Empty shows the whole group.</summary>
+    [HtmlAttributeName("keys")]
+    public string? Keys { get; set; }
+
+    /// <summary>The All settings layout: the key under the label, a reset link for a changed setting, and who changed it when.</summary>
+    [HtmlAttributeName("detail")]
+    public bool Detail { get; set; }
+
     [HtmlAttributeNotBound]
     [ViewContext]
     public ViewContext ViewContext { get; set; } = null!;
@@ -41,6 +49,11 @@ public sealed class SettingsGroupTagHelper(
         var http = ViewContext.HttpContext;
         var canChange = (await authorization.AuthorizeAsync(http.User, AdminAuth.OwnerPolicy)).Succeeded;
         var states = await settings.ListAsync(Group, null, http.RequestAborted);
+        if (!string.IsNullOrWhiteSpace(Keys))
+        {
+            var wanted = Keys.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToHashSet(StringComparer.Ordinal);
+            states = states.Where(s => wanted.Contains(s.Def.Key)).ToList();
+        }
         var errors = Read<Dictionary<string, string[]>>(Group + ":" + AdminSettingsGroupController.ErrorsKey) ?? [];
         var posted = Read<Dictionary<string, string>>(Group + ":" + AdminSettingsGroupController.PostedKey) ?? [];
         var saved = ViewContext.TempData[Group + ":" + AdminSettingsGroupController.SavedKey] as string;
@@ -77,6 +90,8 @@ public sealed class SettingsGroupTagHelper(
             if (s.Modified)
                 html.Append($" <span class=\"k-badge\">{enc.Encode(l["Settings.Field.Modified"].Value)}</span>");
             html.Append("</label>");
+            if (Detail)
+                html.Append($"<code class=\"k-code-chip\" dir=\"ltr\">{enc.Encode(def.Key)}</code>");
             html.Append(Control(def, name, id, current, s.Modified && def.Sensitive, enc, err is not null));
             if (err is { Length: > 0 })
             {
@@ -87,12 +102,25 @@ public sealed class SettingsGroupTagHelper(
             html.Append($"<p class=\"k-field-hint\" id=\"{id}-hint\">{enc.Encode(l[def.HelpKey].Value)}");
             if (!def.Sensitive)
                 html.Append($" {enc.Encode(string.Format(CultureInfo.CurrentCulture, l["Settings.Field.Default"].Value, SettingFormCodec.ToField(def, def.Default)))}");
-            html.Append("</p></div>");
+            html.Append("</p>");
+            if (Detail && s.Modified)
+            {
+                if (s.UpdatedBy is not null || s.UpdatedUtc is not null)
+                {
+                    var when = s.UpdatedUtc is { } t ? t.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) + " UTC" : "";
+                    html.Append($"<p class=\"k-field-hint\">{enc.Encode(string.Format(CultureInfo.CurrentCulture, l["Settings.Field.ChangedBy"].Value, s.UpdatedBy ?? "", when))}</p>");
+                }
+
+                if (canChange)
+                    html.Append($"<button type=\"submit\" class=\"k-btn k-btn--plain k-btn--sm\" formnovalidate formaction=\"/admin/settings/group/{Uri.EscapeDataString(Group)}/reset/{Uri.EscapeDataString(def.Key)}\">{enc.Encode(l["Settings.Field.Reset"].Value)}</button>");
+            }
+
+            html.Append("</div>");
         }
 
         html.Append(canChange ? "</div>" : "</fieldset>");
         if (canChange && states.Count > 0)
-            html.Append($"<button type=\"submit\" class=\"k-btn k-btn--primary\">{enc.Encode(l["Settings.Group.Save"].Value)}</button>");
+            html.Append($"<button type=\"submit\" class=\"k-btn k-btn--filled\">{enc.Encode(l["Settings.Group.Save"].Value)}</button>");
         output.Content.SetHtmlContent(html.ToString());
     }
 

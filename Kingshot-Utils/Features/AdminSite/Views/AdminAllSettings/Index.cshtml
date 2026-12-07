@@ -1,0 +1,47 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.AdminSite
+@model AllSettingsVm
+@{
+    ViewData["Title"] = L["Admin.AllSettings.Title"].Value;
+    var searching = Model.Query.Length > 0 || Model.ModifiedOnly;
+    var returnUrl = Context.Request.PathBase + Context.Request.Path + Context.Request.QueryString;
+}
+
+<div class="k-adm-stack">
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Admin.AllSettings.Heading"].Value, L["Admin.AllSettings.Help"].Value, null, null, "allsettings-title")' />
+
+    <k-card>
+        <form method="get" action="/admin/settings/all" class="k-adm-filters" role="search">
+            <k-field label="@L["Admin.AllSettings.Search"].Value">
+                <input id="f-q" name="q" type="search" dir="auto" maxlength="80" autocomplete="off" value="@Model.Query" />
+            </k-field>
+            <k-check id="f-modified" name="modified" value="true" label="@L["Admin.AllSettings.ModifiedOnly"].Value" checked="@Model.ModifiedOnly" />
+            <button type="submit" class="k-btn k-btn--filled">@L["Admin.AllSettings.SearchButton"]</button>
+        </form>
+    </k-card>
+
+    @if (Model.Total == 0)
+    {
+        <partial name="K/_Empty" model='new KEmptyVm(L["Admin.AllSettings.Empty"].Value, null, null, null)' />
+    }
+    else if (Model.Groups.Count == 0)
+    {
+        <partial name="K/_Empty" model='new KEmptyVm(L["Admin.AllSettings.NoMatch", Model.Query].Value, null, null, null)' />
+    }
+    else
+    {
+        foreach (var g in Model.Groups)
+        {
+            <details id="group-@g.Group" class="k-fold" open="@searching">
+                <summary class="k-fold-head">
+                    <span class="k-fold-title" dir="auto">@g.Title</span>
+                    <span class="k-fold-count" dir="auto">@L["Admin.AllSettings.Count", g.Keys.Count.ToString(CultureInfo.CurrentCulture), g.ModifiedCount.ToString(CultureInfo.CurrentCulture)]</span>
+                    <svg class="k-fold-chevron" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
+                </summary>
+                <div class="k-fold-body">
+                    <settings-group group="@g.Group" keys="@string.Join(',', g.Keys)" detail="true" return-url="@returnUrl" />
+                </div>
+            </details>
+        }
+    }
+</div>
