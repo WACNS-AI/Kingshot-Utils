@@ -25,11 +25,14 @@ public static class Telemetry
                 t.AddSource(SourceName).AddSource("MySqlConnector").AddAspNetCoreInstrumentation(o =>
                         o.EnrichWithHttpRequest = (activity, request) =>
                         {
-                            // A set-password link carries its token in the path; the span must not.
+                            // A set-password link or a calendar feed carries its token in the path; the span must not.
                             if (SensitivePaths.Redact(request.Path.Value) is { } path && path != request.Path.Value)
                                 activity.SetTag("url.path", path);
                         }
-                    ).AddHttpClientInstrumentation();
+                    ).AddHttpClientInstrumentation(o =>
+                        // A push endpoint or a Discord webhook address is a secret: no span (and so no url.full) is made for requests to them.
+                        o.FilterHttpRequestMessage = request => !SensitivePaths.IsSecretHost(request.RequestUri)
+                    );
                 if (!string.IsNullOrWhiteSpace(endpoint))
                     t.AddOtlpExporter();
             });

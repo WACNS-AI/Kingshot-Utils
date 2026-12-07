@@ -1,0 +1,187 @@
+using Kingshot_Utils.Settings;
+
+namespace Kingshot_Utils.Features.Notifications;
+
+/// <summary>
+/// The catalog settings of the notifier core (spec section 8). Groups: <see cref="ChannelsGroup"/> (the Channels admin page's form),
+/// <see cref="ChannelSwitchGroup"/> (one switch per channel, posted from the channel cards), <see cref="AlertsGroup"/> (global alert
+/// rules on the Alert types page) and <see cref="TypesGroup"/> (the per-type table, <c>notify.type.&lt;key&gt;.&lt;field&gt;</c>).
+/// </summary>
+public static class NotifySettings
+{
+    public const string ChannelsGroup = "notifications";
+    public const string ChannelSwitchGroup = "notifychannels";
+    public const string AlertsGroup = "notifyalerts";
+    public const string TypesGroup = "notifytypes";
+
+    public static readonly SettingKey<bool> Enabled = new("notify.enabled");
+    public static readonly SettingKey<bool> FanoutJobEnabled = new("notify.jobs.fanout.enabled");
+    public static readonly SettingKey<bool> DeliveryJobEnabled = new("notify.jobs.delivery.enabled");
+    public static readonly SettingKey<bool> RetentionJobEnabled = new("notify.jobs.retention.enabled");
+    public static readonly SettingKey<int> FanoutTickSeconds = new("notify.fanout.tick_seconds");
+    public static readonly SettingKey<int> DeliveryTickSeconds = new("notify.delivery.tick_seconds");
+    public static readonly SettingKey<int> RetentionTickMinutes = new("notify.retention.tick_minutes");
+    public static readonly SettingKey<int> FanoutBatch = new("notify.fanout.batch");
+    public static readonly SettingKey<int> FanoutPageSize = new("notify.fanout.page_size");
+    public static readonly SettingKey<int> FanoutInAppActiveDays = new("notify.fanout.inapp_active_days");
+    public static readonly SettingKey<int> DeliveryBatch = new("notify.delivery.batch");
+    public static readonly SettingKey<int> HttpTimeoutSeconds = new("notify.http.timeout_seconds");
+    public static readonly SettingKey<int> RetryMaxAttempts = new("notify.retry.max_attempts");
+    public static readonly SettingKey<IReadOnlyList<int>> RetryDelaysMinutes = new("notify.retry.delays_minutes");
+    public static readonly SettingKey<int> InboxRetentionDays = new("notify.inbox.retention_days");
+    public static readonly SettingKey<int> LogRetentionDays = new("notify.log.retention_days");
+    public static readonly SettingKey<int> RetentionBatchSize = new("notify.retention.batch_size");
+    public static readonly SettingKey<int> GiftCodeReconcileMinutes = new("notify.giftcode.reconcile_minutes");
+    public static readonly SettingKey<bool> GiftCodeSuppressWhenAutoClaim = new("notify.giftcode.suppress_when_auto_claim");
+    public static readonly SettingKey<int> BatchMaxItems = new("notify.batch.max_items");
+    public static readonly SettingKey<TimeOnly> QuietDefaultStart = new("notify.quiet.default_start");
+    public static readonly SettingKey<TimeOnly> QuietDefaultEnd = new("notify.quiet.default_end");
+
+    /// <summary>The owner's switch of a channel (<c>notify.channel.&lt;key&gt;.enabled</c>).</summary>
+    public static string ChannelSwitch(string channelKey) => $"notify.channel.{channelKey}.enabled";
+
+    /// <summary>The push-style daily cap of a channel, when one is defined (<c>notify.cap.&lt;key&gt;.per_user_per_day</c>).</summary>
+    public static string CapKey(string channelKey) => $"notify.cap.{channelKey}.per_user_per_day";
+
+    /// <summary>The fields of a type's settings, in the order the admin table shows them.</summary>
+    public static class Fields
+    {
+        public const string Enabled = "enabled";
+        public const string DefaultInApp = "default.inapp";
+        public const string DefaultPush = "default.push";
+        public const string BatchSeconds = "batch_seconds";
+        public const string DedupeMinutes = "dedupe_minutes";
+        public const string TtlHours = "ttl_hours";
+        public const string IgnoresQuiet = "ignores_quiet";
+        public const string AllowsTargets = "allows_targets";
+        public const string Priority = "priority";
+
+        public static readonly IReadOnlyList<string> All =
+        [
+            Enabled, DefaultInApp, DefaultPush, AllowsTargets, BatchSeconds, DedupeMinutes, TtlHours, IgnoresQuiet, Priority,
+        ];
+    }
+
+    public static string TypeKey(string typeKey, string field) => $"notify.type.{typeKey}.{field}";
+
+    /// <summary>Resource key of a field's label (and, with <c>.Help</c>, its help), shared by every type.</summary>
+    public static string FieldLabel(string field) => "Notify.Field." + field.Replace('.', '_');
+
+    private static SettingDef Def(
+        string key,
+        SettingType type,
+        object def,
+        string group,
+        string name,
+        double? min = null,
+        double? max = null,
+        string? unit = null
+    ) => new(key, type, def, group, $"Notify.Setting.{name}", $"Notify.Setting.{name}.Help", min, max, Unit: unit);
+
+    [SettingDefinitions]
+    public static IEnumerable<SettingDef> Definitions()
+    {
+        // The Channels page.
+        yield return Def("notify.enabled", SettingType.Bool, true, ChannelsGroup, "Enabled");
+        yield return Def("notify.jobs.fanout.enabled", SettingType.Bool, true, ChannelsGroup, "JobFanout");
+        yield return Def("notify.jobs.delivery.enabled", SettingType.Bool, true, ChannelsGroup, "JobDelivery");
+        yield return Def("notify.jobs.retention.enabled", SettingType.Bool, true, ChannelsGroup, "JobRetention");
+        yield return Def("notify.fanout.tick_seconds", SettingType.Int, 5, ChannelsGroup, "FanoutTick", 1, 60, "s");
+        yield return Def("notify.delivery.tick_seconds", SettingType.Int, 5, ChannelsGroup, "DeliveryTick", 1, 60, "s");
+        yield return Def("notify.retention.tick_minutes", SettingType.Int, 60, ChannelsGroup, "RetentionTick", 1, 1440, "min");
+        yield return Def("notify.fanout.batch", SettingType.Int, 20, ChannelsGroup, "FanoutBatch", 1, 200);
+        yield return Def("notify.fanout.page_size", SettingType.Int, 500, ChannelsGroup, "FanoutPageSize", 50, 5000);
+        yield return Def("notify.fanout.inapp_active_days", SettingType.Int, 45, ChannelsGroup, "InAppActiveDays", 0, 365, "days");
+        yield return Def("notify.delivery.batch", SettingType.Int, 200, ChannelsGroup, "DeliveryBatch", 10, 2000);
+        yield return Def("notify.http.timeout_seconds", SettingType.Int, 10, ChannelsGroup, "HttpTimeout", 2, 60, "s");
+        yield return Def("notify.retry.max_attempts", SettingType.Int, 4, ChannelsGroup, "RetryMax", 1, 10);
+        yield return new SettingDef(
+            "notify.retry.delays_minutes",
+            SettingType.IntList,
+            (IReadOnlyList<int>)[1, 5, 30],
+            ChannelsGroup,
+            "Notify.Setting.RetryDelays",
+            "Notify.Setting.RetryDelays.Help",
+            Min: 1,
+            Max: 1440,
+            Unit: "min"
+        );
+        yield return Def("notify.cap.push.per_user_per_day", SettingType.Int, 20, ChannelsGroup, "CapPush", 0, 500);
+        yield return Def("notify.inbox.retention_days", SettingType.Int, 30, ChannelsGroup, "InboxRetention", 1, 365, "days");
+        yield return Def("notify.log.retention_days", SettingType.Int, 14, ChannelsGroup, "LogRetention", 1, 90, "days");
+        yield return Def("notify.retention.batch_size", SettingType.Int, 1000, ChannelsGroup, "RetentionBatch", 100, 10000);
+
+        // One switch per channel; the Channels page posts each from its card.
+        yield return Def("notify.channel.inapp.enabled", SettingType.Bool, true, ChannelSwitchGroup, "ChannelInApp");
+        yield return Def("notify.channel.push.enabled", SettingType.Bool, false, ChannelSwitchGroup, "ChannelPush");
+        yield return Def("notify.channel.discord_webhook.enabled", SettingType.Bool, true, ChannelSwitchGroup, "ChannelDiscordWebhook");
+
+        // Global alert rules (Alert types page).
+        yield return Def("notify.giftcode.reconcile_minutes", SettingType.Int, 60, AlertsGroup, "GiftReconcile", 0, 1440, "min");
+        yield return Def("notify.giftcode.suppress_when_auto_claim", SettingType.Bool, true, AlertsGroup, "GiftSuppress");
+        yield return Def("notify.batch.max_items", SettingType.Int, 5, AlertsGroup, "BatchMaxItems", 1, 20);
+        yield return Def("notify.quiet.default_start", SettingType.TimeOfDay, new TimeOnly(23, 0), AlertsGroup, "QuietStart");
+        yield return Def("notify.quiet.default_end", SettingType.TimeOfDay, new TimeOnly(7, 0), AlertsGroup, "QuietEnd");
+
+        // The per-type table: nine settings per type, seeded from NotificationCatalog.Defaults.
+        foreach (var type in NotificationCatalog.All)
+        {
+            var d = NotificationCatalog.Defaults[type.Key];
+            SettingDef Make(string field, SettingType t, object v, double? lo = null, double? hi = null, string? unit = null) =>
+                new(TypeKey(type.Key, field), t, v, TypesGroup, FieldLabel(field), FieldLabel(field) + ".Help", lo, hi, Unit: unit);
+            yield return Make(Fields.Enabled, SettingType.Bool, d.Enabled);
+            yield return Make(Fields.DefaultInApp, SettingType.Bool, d.InApp);
+            yield return Make(Fields.DefaultPush, SettingType.Bool, d.Push);
+            yield return Make(Fields.AllowsTargets, SettingType.Bool, d.Targets);
+            yield return Make(Fields.BatchSeconds, SettingType.Int, d.BatchSeconds, 0, 3600, "s");
+            yield return Make(Fields.DedupeMinutes, SettingType.Int, d.DedupeMinutes, 0, 10080, "min");
+            yield return Make(Fields.TtlHours, SettingType.Int, d.TtlHours, 1, 720, "h");
+            yield return Make(Fields.IgnoresQuiet, SettingType.Bool, d.IgnoresQuiet);
+            yield return Make(Fields.Priority, SettingType.Int, d.Priority, 0, 9);
+        }
+    }
+}
+
+/// <summary>One type's settings as read together.</summary>
+public sealed record TypeConfig(
+    bool Enabled,
+    bool DefaultInApp,
+    bool DefaultPush,
+    bool AllowsTargets,
+    int BatchSeconds,
+    int DedupeMinutes,
+    int TtlHours,
+    bool IgnoresQuiet,
+    int Priority
+)
+{
+    /// <summary>The type's admin default for a channel; a channel the table has no column for (email, bots) defaults to off.</summary>
+    public bool DefaultFor(string channelKey) =>
+        channelKey switch
+        {
+            ChannelKeys.InApp => DefaultInApp,
+            ChannelKeys.Push => DefaultPush,
+            _ => false,
+        };
+}
+
+/// <summary>Reads a type's nine settings in one go (the catalog store keeps them in memory, so this is cheap).</summary>
+public sealed class NotifyTypeSettings(ISettings settings)
+{
+    public async Task<TypeConfig> GetAsync(string typeKey, CancellationToken ct = default)
+    {
+        static SettingKey<T> K<T>(string type, string field) => new(NotifySettings.TypeKey(type, field));
+        var f = NotifySettings.Fields.Enabled;
+        return new TypeConfig(
+            await settings.GetAsync(K<bool>(typeKey, f), ct).ConfigureAwait(false),
+            await settings.GetAsync(K<bool>(typeKey, NotifySettings.Fields.DefaultInApp), ct).ConfigureAwait(false),
+            await settings.GetAsync(K<bool>(typeKey, NotifySettings.Fields.DefaultPush), ct).ConfigureAwait(false),
+            await settings.GetAsync(K<bool>(typeKey, NotifySettings.Fields.AllowsTargets), ct).ConfigureAwait(false),
+            await settings.GetAsync(K<int>(typeKey, NotifySettings.Fields.BatchSeconds), ct).ConfigureAwait(false),
+            await settings.GetAsync(K<int>(typeKey, NotifySettings.Fields.DedupeMinutes), ct).ConfigureAwait(false),
+            await settings.GetAsync(K<int>(typeKey, NotifySettings.Fields.TtlHours), ct).ConfigureAwait(false),
+            await settings.GetAsync(K<bool>(typeKey, NotifySettings.Fields.IgnoresQuiet), ct).ConfigureAwait(false),
+            await settings.GetAsync(K<int>(typeKey, NotifySettings.Fields.Priority), ct).ConfigureAwait(false)
+        );
+    }
+}

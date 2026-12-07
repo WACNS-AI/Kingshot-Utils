@@ -14,6 +14,7 @@ using Kingshot_Utils.Features.Home;
 using Kingshot_Utils.Features.Images;
 using Kingshot_Utils.Features.Kvk;
 using Kingshot_Utils.Features.Mood;
+using Kingshot_Utils.Features.Notifications;
 using Kingshot_Utils.Features.Plans;
 using Kingshot_Utils.Features.Quota;
 using Kingshot_Utils.Features.Refresh;
@@ -84,6 +85,7 @@ services.AddGiftCodes();
 services.AddImages(); // game images are stored in the database and served from /img/<hash>; browsers never load them from elsewhere
 services.AddGiftCodeWorkers();
 services.AddEvents();
+services.AddNotifications(); // fan-out, delivery and retention jobs; after the features whose events it listens to
 services.AddBearHunt();
 services.AddSchedule();
 services.AddMightPulse(builder.Configuration);

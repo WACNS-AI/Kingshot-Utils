@@ -1,0 +1,55 @@
+@using Kingshot_Utils.Features.Notifications
+@using Kingshot_Utils.Features.Notifications.Controllers
+@using Kingshot_Utils.Settings
+@model ChannelsPage
+@{
+    ViewData["Title"] = L["Admin.Notify.Channels.Title"].Value;
+    string Iso(DateTime t) => t.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", System.Globalization.CultureInfo.InvariantCulture);
+    string Plain(DateTime t) => t.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture) + " UTC";
+}
+
+<div class="k-adm-stack">
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Admin.Notify.Channels.Heading"].Value, L["Admin.Notify.Channels.Help"].Value, null, null, "notify-title")' />
+
+    @if (!Model.MasterEnabled)
+    {
+        <div data-notify-master-off>
+            <partial name="K/_Notice" model='new KNoticeVm("warn", L["Admin.Notify.MasterOff"].Value, null)' />
+        </div>
+    }
+
+    @foreach (var card in Model.Cards)
+    {
+        var fieldName = SettingsGroupService.FieldPrefix + NotifySettings.ChannelSwitch(card.Key);
+        <k-card data-channel="@card.Key">
+            <div class="k-adm-stack">
+                <h2 class="k-adm-card-title">@L["Notify.Channel." + card.Key] <span class="k-badge" data-channel-status="@card.Status">@L["Admin.Notify.Status." + card.Status]</span></h2>
+                <p class="k-adm-small" data-channel-counts>
+                    @L["Admin.Notify.Counts24h"]: @L["Admin.Notify.Sent"] <b>@card.Sent</b> · @L["Admin.Notify.Failed"] <b>@card.Failed</b> · @L["Admin.Notify.Skipped"] <b>@card.Skipped</b> · @L["Admin.Notify.Queued"] <b>@card.Queued</b>
+                </p>
+                @if (card.LastError is { } error)
+                {
+                    <p class="k-adm-small" data-channel-error>@L["Admin.Notify.LastError"]: <span dir="auto">@error</span> <time datetime="@Iso(card.LastErrorUtc!.Value)" data-local="both">@Plain(card.LastErrorUtc.Value)</time></p>
+                }
+
+                <form method="post" action="/admin/settings/group/@NotifySettings.ChannelSwitchGroup" class="k-adm-actions">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="returnUrl" value="/admin/notifications" />
+                    <input type="hidden" name="@fieldName" value="false" />
+                    <label class="k-check">
+                        <input type="checkbox" role="switch" class="k-check-input" name="@fieldName" value="true" checked="@card.Enabled" />
+                        <span>@L["Admin.Notify.ChannelOn"]</span>
+                    </label>
+                    <k-button type="submit" size="sm">@L["Settings.Group.Save"]</k-button>
+                </form>
+            </div>
+        </k-card>
+    }
+
+    <k-card>
+        <div class="k-adm-stack">
+            <h2 class="k-adm-card-title">@L["Admin.Notify.Settings"]</h2>
+            <settings-group group="@NotifySettings.ChannelsGroup" return-url="/admin/notifications" />
+        </div>
+    </k-card>
+</div>

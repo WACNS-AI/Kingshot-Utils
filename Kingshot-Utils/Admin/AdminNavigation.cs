@@ -46,7 +46,10 @@ public static class AdminNavigation
         ]),
         // Reserved categories: sibling PRs add their pages here (Game data: S2; Notifications: S6). A category with no page is not drawn.
         new("gamedata", "Admin.Cat.GameData", []),
-        new("notifications", "Admin.Cat.Notifications", []),
+        new("notifications", "Admin.Cat.Notifications", [
+            new("notifications", "/admin/notifications", "Admin.Tab.Notifications", true),
+            new("notifytypes", "/admin/notifications/types", "Admin.Tab.NotifyTypes", true),
+        ]),
         new("datasources", "Admin.Cat.DataSources", [
             new("apiaccounts", "/admin/api-accounts", "Admin.Tab.ApiAccounts"),
             new("keys", "/admin/keys", "Admin.Tab.Keys"),

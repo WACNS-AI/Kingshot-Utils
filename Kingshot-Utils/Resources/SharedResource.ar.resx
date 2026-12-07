@@ -4188,4 +4188,155 @@
   <data name="Admin.ScheduleMapping.Error.Category" xml:space="preserve"><value>الفئة طويلة جدًا.</value></data>
   <data name="Admin.ScheduleMapping.Error.Type" xml:space="preserve"><value>اختر نوع فعالية موجودًا.</value></data>
   <data name="Admin.ScheduleMapping.Error.Lead" xml:space="preserve"><value>يجب أن تكون مدة التذكير بين 1 و1440 دقيقة.</value></data>
+  <!-- S6-1: notifier core -->
+  <data name="Notify.Setting.Enabled" xml:space="preserve"><value>إرسال التنبيهات</value></data>
+  <data name="Notify.Setting.Enabled.Help" xml:space="preserve"><value>المفتاح الرئيسي. عند الإيقاف تُسجَّل التنبيهات لكن لا يُوزَّع شيء ولا يُرسَل حتى تعيد تشغيله.</value></data>
+  <data name="Notify.Setting.JobFanout" xml:space="preserve"><value>مهمة التوزيع</value></data>
+  <data name="Notify.Setting.JobFanout.Help" xml:space="preserve"><value>تحوّل التنبيهات الجديدة إلى تسليم واحد لكل مستلم وقناة.</value></data>
+  <data name="Notify.Setting.JobDelivery" xml:space="preserve"><value>مهمة التسليم</value></data>
+  <data name="Notify.Setting.JobDelivery.Help" xml:space="preserve"><value>ترسل التسليمات المستحقة.</value></data>
+  <data name="Notify.Setting.JobRetention" xml:space="preserve"><value>مهمة التنظيف</value></data>
+  <data name="Notify.Setting.JobRetention.Help" xml:space="preserve"><value>تحذف عناصر البريد الوارد القديمة وسجلات الإرسال.</value></data>
+  <data name="Notify.Setting.FanoutTick" xml:space="preserve"><value>التوزيع كل</value></data>
+  <data name="Notify.Setting.FanoutTick.Help" xml:space="preserve"><value>عدد مرات توزيع التنبيهات الجديدة.</value></data>
+  <data name="Notify.Setting.DeliveryTick" xml:space="preserve"><value>التسليم كل</value></data>
+  <data name="Notify.Setting.DeliveryTick.Help" xml:space="preserve"><value>عدد مرات إرسال التسليمات المستحقة.</value></data>
+  <data name="Notify.Setting.RetentionTick" xml:space="preserve"><value>التنظيف كل</value></data>
+  <data name="Notify.Setting.RetentionTick.Help" xml:space="preserve"><value>عدد مرات حذف الصفوف القديمة.</value></data>
+  <data name="Notify.Setting.FanoutBatch" xml:space="preserve"><value>تنبيهات لكل توزيع</value></data>
+  <data name="Notify.Setting.FanoutBatch.Help" xml:space="preserve"><value>عدد التنبيهات الجديدة في كل دورة توزيع.</value></data>
+  <data name="Notify.Setting.FanoutPageSize" xml:space="preserve"><value>مستخدمون في الصفحة</value></data>
+  <data name="Notify.Setting.FanoutPageSize.Help" xml:space="preserve"><value>عدد المستخدمين الذين يُقرؤون دفعة واحدة أثناء التوزيع. الأصغر يوفّر الذاكرة.</value></data>
+  <data name="Notify.Setting.InAppActiveDays" xml:space="preserve"><value>داخل التطبيق لمن شوهد خلال</value></data>
+  <data name="Notify.Setting.InAppActiveDays.Help" xml:space="preserve"><value>تصل التنبيهات العامة إلى صندوق من زار الموقع خلال هذه المدة فقط (0 = الجميع). التنبيهات الشخصية لا تتأثر.</value></data>
+  <data name="Notify.Setting.DeliveryBatch" xml:space="preserve"><value>تسليمات لكل دورة</value></data>
+  <data name="Notify.Setting.DeliveryBatch.Help" xml:space="preserve"><value>عدد التسليمات المستحقة في كل دورة.</value></data>
+  <data name="Notify.Setting.HttpTimeout" xml:space="preserve"><value>مهلة الدفع وديسكورد</value></data>
+  <data name="Notify.Setting.HttpTimeout.Help" xml:space="preserve"><value>مدة الانتظار لخدمة الدفع أو ديسكورد قبل التخلي عن إرسال واحد.</value></data>
+  <data name="Notify.Setting.RetryMax" xml:space="preserve"><value>محاولات الإرسال</value></data>
+  <data name="Notify.Setting.RetryMax.Help" xml:space="preserve"><value>عدد محاولات الإرسال الفاشل قبل وسمه بالفشل.</value></data>
+  <data name="Notify.Setting.RetryDelays" xml:space="preserve"><value>الانتظار بين المحاولات</value></data>
+  <data name="Notify.Setting.RetryDelays.Help" xml:space="preserve"><value>دقائق الانتظار قبل كل محاولة جديدة بالترتيب (الأخيرة تتكرر). افصل بفواصل.</value></data>
+  <data name="Notify.Setting.CapPush" xml:space="preserve"><value>إشعارات الدفع لكل مستخدم يوميًا</value></data>
+  <data name="Notify.Setting.CapPush.Help" xml:space="preserve"><value>أقصى عدد إشعارات دفع يتلقاها مستخدم في 24 ساعة (0 = بلا حد). صندوقه يحتفظ بكل شيء.</value></data>
+  <data name="Notify.Setting.InboxRetention" xml:space="preserve"><value>مدة حفظ الصندوق</value></data>
+  <data name="Notify.Setting.InboxRetention.Help" xml:space="preserve"><value>المدة التي تُحفظ فيها عناصر الصندوق.</value></data>
+  <data name="Notify.Setting.LogRetention" xml:space="preserve"><value>مدة حفظ سجل الإرسال</value></data>
+  <data name="Notify.Setting.LogRetention.Help" xml:space="preserve"><value>المدة التي تُحفظ فيها التسليمات المرسلة والفاشلة والمتخطاة.</value></data>
+  <data name="Notify.Setting.RetentionBatch" xml:space="preserve"><value>الحذف على دفعات من</value></data>
+  <data name="Notify.Setting.RetentionBatch.Help" xml:space="preserve"><value>عدد الصفوف التي يحذفها أمر حذف واحد.</value></data>
+  <data name="Notify.Setting.ChannelInApp" xml:space="preserve"><value>صندوق التطبيق</value></data>
+  <data name="Notify.Setting.ChannelInApp.Help" xml:space="preserve"><value>تشغيل صندوق التطبيق أو إيقافه.</value></data>
+  <data name="Notify.Setting.ChannelPush" xml:space="preserve"><value>إشعارات الدفع</value></data>
+  <data name="Notify.Setting.ChannelPush.Help" xml:space="preserve"><value>تشغيل إشعارات الدفع أو إيقافها. لا تعمل قبل وجود مفاتيح الدفع.</value></data>
+  <data name="Notify.Setting.ChannelDiscordWebhook" xml:space="preserve"><value>ويب هوك ديسكورد</value></data>
+  <data name="Notify.Setting.ChannelDiscordWebhook.Help" xml:space="preserve"><value>تشغيل النشر على ويب هوك ديسكورد أو إيقافه.</value></data>
+  <data name="Notify.Setting.GiftReconcile" xml:space="preserve"><value>فحص تنبيهات الأكواد الفائتة</value></data>
+  <data name="Notify.Setting.GiftReconcile.Help" xml:space="preserve"><value>كل دقيقة، الأكواد الفعالة المنشورة خلال هذه المدة وليس لها تنبيه يُنشأ لها تنبيه (قد يضيع بعد إعادة التشغيل). 0 = متوقف.</value></data>
+  <data name="Notify.Setting.GiftSuppress" xml:space="preserve"><value>لا تنبيه بكود جديد عند المطالبة التلقائية</value></data>
+  <data name="Notify.Setting.GiftSuppress.Help" xml:space="preserve"><value>اللاعبون الذين تُطالب أكوادهم تلقائيًا يتلقون الإيصال بدل تنبيه الكود الجديد.</value></data>
+  <data name="Notify.Setting.BatchMaxItems" xml:space="preserve"><value>عناصر في التنبيه المدمج</value></data>
+  <data name="Notify.Setting.BatchMaxItems.Help" xml:space="preserve"><value>عدد العناصر التي يسردها التنبيه المدمج قبل عبارة «و N أخرى».</value></data>
+  <data name="Notify.Setting.QuietStart" xml:space="preserve"><value>بداية ساعات الهدوء (مقترحة)</value></data>
+  <data name="Notify.Setting.QuietStart.Help" xml:space="preserve"><value>تظهر عندما يفعّل المستخدم ساعات الهدوء.</value></data>
+  <data name="Notify.Setting.QuietEnd" xml:space="preserve"><value>نهاية ساعات الهدوء (مقترحة)</value></data>
+  <data name="Notify.Setting.QuietEnd.Help" xml:space="preserve"><value>تظهر عندما يفعّل المستخدم ساعات الهدوء.</value></data>
+  <data name="Notify.Field.enabled" xml:space="preserve"><value>مفعّل</value></data>
+  <data name="Notify.Field.enabled.Help" xml:space="preserve"><value>النوع يُرسل أصلًا. عند الإيقاف لا يُكتب شيء من هذا النوع ولا يُرسل.</value></data>
+  <data name="Notify.Field.default_inapp" xml:space="preserve"><value>داخل التطبيق</value></data>
+  <data name="Notify.Field.default_inapp.Help" xml:space="preserve"><value>مفعّل افتراضيًا في الصندوق لمن لم يختر.</value></data>
+  <data name="Notify.Field.default_push" xml:space="preserve"><value>الدفع</value></data>
+  <data name="Notify.Field.default_push.Help" xml:space="preserve"><value>مفعّل افتراضيًا كإشعار دفع لمن لم يختر.</value></data>
+  <data name="Notify.Field.allows_targets" xml:space="preserve"><value>قنوات التحالف</value></data>
+  <data name="Notify.Field.allows_targets.Help" xml:space="preserve"><value>يمكن لقنوات التحالف والموقع (ديسكورد) استقبال هذا النوع.</value></data>
+  <data name="Notify.Field.batch_seconds" xml:space="preserve"><value>نافذة الدمج</value></data>
+  <data name="Notify.Field.batch_seconds.Help" xml:space="preserve"><value>ثوانٍ تُنتظر ليصير عدة تنبيهات من هذا النوع تنبيهًا واحدًا (0 = أرسل فورًا).</value></data>
+  <data name="Notify.Field.dedupe_minutes" xml:space="preserve"><value>نافذة التكرار</value></data>
+  <data name="Notify.Field.dedupe_minutes.Help" xml:space="preserve"><value>دقائق لا يُرسل فيها التنبيه نفسه مرة أخرى (0 = لا يتكرر لنفس المفتاح أبدًا).</value></data>
+  <data name="Notify.Field.ttl_hours" xml:space="preserve"><value>مدة الصلاحية</value></data>
+  <data name="Notify.Field.ttl_hours.Help" xml:space="preserve"><value>ساعات يبقى فيها التنبيه صالحًا للإرسال عندما لا يحدد مصدره وقت نهاية.</value></data>
+  <data name="Notify.Field.ignores_quiet" xml:space="preserve"><value>يتجاوز ساعات الهدوء</value></data>
+  <data name="Notify.Field.ignores_quiet.Help" xml:space="preserve"><value>يُرسل الدفع حتى داخل ساعات هدوء المستخدم.</value></data>
+  <data name="Notify.Field.priority" xml:space="preserve"><value>الأولوية</value></data>
+  <data name="Notify.Field.priority.Help" xml:space="preserve"><value>من 0 إلى 9. الأعلى يُرسل أولًا.</value></data>
+  <data name="Notify.Group.giftcodes" xml:space="preserve"><value>أكواد الهدايا</value></data>
+  <data name="Notify.Group.events" xml:space="preserve"><value>الفعاليات والجدول</value></data>
+  <data name="Notify.Group.signups" xml:space="preserve"><value>التسجيل والتشكيلات</value></data>
+  <data name="Notify.Group.kvk" xml:space="preserve"><value>حرب المملكات</value></data>
+  <data name="Notify.Group.bear" xml:space="preserve"><value>صيد الدب</value></data>
+  <data name="Notify.Group.targets" xml:space="preserve"><value>أهدافي</value></data>
+  <data name="Notify.Group.account" xml:space="preserve"><value>الحساب</value></data>
+  <data name="Notify.Group.site" xml:space="preserve"><value>الموقع</value></data>
+  <data name="Notify.Channel.inapp" xml:space="preserve"><value>صندوق التطبيق</value></data>
+  <data name="Notify.Channel.push" xml:space="preserve"><value>إشعارات الدفع</value></data>
+  <data name="Notify.Channel.discord_webhook" xml:space="preserve"><value>ويب هوك ديسكورد</value></data>
+  <data name="Notify.HideDetails.Body" xml:space="preserve"><value>لديك تنبيه جديد</value></data>
+  <data name="Notify.Batch.More" xml:space="preserve"><value>و{n} أخرى</value></data>
+  <data name="Notify.Type.gift.code.new.Title" xml:space="preserve"><value>رمز هدية جديد</value></data>
+  <data name="Notify.Type.gift.code.new.Body" xml:space="preserve"><value>{code} · ينتهي {when}</value></data>
+  <data name="Notify.Type.gift.code.new.Many" xml:space="preserve"><value>{count} رموز هدايا جديدة: {items}{more}</value></data>
+  <data name="Notify.Type.gift.code.expiring.Title" xml:space="preserve"><value>رمز هدية يوشك على الانتهاء</value></data>
+  <data name="Notify.Type.gift.code.expiring.Body" xml:space="preserve"><value>الرمز {code} ينتهي بعد {n} ساعة.</value></data>
+  <data name="Notify.Type.gift.autoclaimed.Title" xml:space="preserve"><value>تمت المطالبة برمز الهدية</value></data>
+  <data name="Notify.Type.gift.autoclaimed.Body" xml:space="preserve"><value>طالبنا بالرمز {code} نيابةً عنك.</value></data>
+  <data name="Notify.Type.gift.autoclaimed.Many" xml:space="preserve"><value>تمت المطالبة تلقائيًا بـ {count} رموز نيابةً عنك: {items}{more}</value></data>
+  <data name="Notify.Type.event.new.Title" xml:space="preserve"><value>فعالية جديدة</value></data>
+  <data name="Notify.Type.event.new.Body" xml:space="preserve"><value>فعالية جديدة: {name}، {when}. سجّل الآن.</value></data>
+  <data name="Notify.Type.schedule.starting.Title" xml:space="preserve"><value>تبدأ قريبًا</value></data>
+  <data name="Notify.Type.schedule.starting.Body" xml:space="preserve"><value>{name} تبدأ بعد {n} دقيقة.</value></data>
+  <data name="Notify.Type.schedule.rescheduled.Title" xml:space="preserve"><value>تم تغيير موعد الفعالية</value></data>
+  <data name="Notify.Type.schedule.rescheduled.Body" xml:space="preserve"><value>تم نقل {name} إلى {when}.</value></data>
+  <data name="Notify.Type.lineup.published.Title" xml:space="preserve"><value>نُشرت التشكيلة</value></data>
+  <data name="Notify.Type.lineup.published.Body" xml:space="preserve"><value>نُشرت تشكيلة {name}.</value></data>
+  <data name="Notify.Type.signup.promoted.Title" xml:space="preserve"><value>أُتيح مكان</value></data>
+  <data name="Notify.Type.signup.promoted.Body" xml:space="preserve"><value>أُتيح مكان. أنت ضمن {name}.</value></data>
+  <data name="Notify.Type.signup.waitlisted.Title" xml:space="preserve"><value>في قائمة الانتظار</value></data>
+  <data name="Notify.Type.signup.waitlisted.Body" xml:space="preserve"><value>ترتيبك #{position} في قائمة انتظار {name}.</value></data>
+  <data name="Notify.Type.kvk.day.ended.Title" xml:space="preserve"><value>انتهى يوم حرب المملكات</value></data>
+  <data name="Notify.Type.kvk.day.ended.Body" xml:space="preserve"><value>انتهى اليوم {day} من حرب المملكات.</value></data>
+  <data name="Notify.Type.kvk.ranks.final.Title" xml:space="preserve"><value>الترتيب النهائي</value></data>
+  <data name="Notify.Type.kvk.ranks.final.Body" xml:space="preserve"><value>صدر الترتيب النهائي لليوم {day}.</value></data>
+  <data name="Notify.Type.bear.results.Title" xml:space="preserve"><value>نتائج صيد الدب</value></data>
+  <data name="Notify.Type.bear.results.Body" xml:space="preserve"><value>صدرت النتائج.</value></data>
+  <data name="Notify.Type.target.alert.Title" xml:space="preserve"><value>تحديث على هدف</value></data>
+  <data name="Notify.Type.target.alert.Body" xml:space="preserve"><value>{text}</value></data>
+  <data name="Notify.Type.target.alert.Many" xml:space="preserve"><value>تغيّر {count} من أهدافك</value></data>
+  <data name="Notify.Type.claim.decided.Title" xml:space="preserve"><value>مطالبتك لها رد</value></data>
+  <data name="Notify.Type.claim.decided.Body" xml:space="preserve"><value>مطالبتك لها رد.</value></data>
+  <data name="Notify.Type.account.verified.Title" xml:space="preserve"><value>تم توثيق اللاعب</value></data>
+  <data name="Notify.Type.account.verified.Body" xml:space="preserve"><value>تم توثيق لاعبك.</value></data>
+  <data name="Notify.Type.account.welcome.Title" xml:space="preserve"><value>التنبيهات جاهزة</value></data>
+  <data name="Notify.Type.account.welcome.Body" xml:space="preserve"><value>يمكنك الآن تلقي التنبيهات. فعّلها.</value></data>
+  <data name="Notify.Type.site.changelog.Title" xml:space="preserve"><value>الجديد</value></data>
+  <data name="Notify.Type.site.changelog.Body" xml:space="preserve"><value>الجديد: {title}.</value></data>
+  <data name="Notify.Type.admin.removal.Title" xml:space="preserve"><value>طلب إزالة</value></data>
+  <data name="Notify.Type.admin.removal.Body" xml:space="preserve"><value>طلب لاعب إزالة بياناته. افتح قائمة الانتظار.</value></data>
+  <data name="Notify.Type.admin.removal.Many" xml:space="preserve"><value>طلب {count} لاعبين إزالة بياناتهم. افتح قائمة الانتظار.</value></data>
+  <data name="Notify.Type.gift.code.new.Body.NoTime" xml:space="preserve"><value>{code} · بلا تاريخ انتهاء معلن</value></data>
+  <data name="Admin.Tab.Notifications" xml:space="preserve"><value>القنوات</value></data>
+  <data name="Admin.Tab.NotifyTypes" xml:space="preserve"><value>أنواع التنبيهات</value></data>
+  <data name="Page.admin-notifications.Words" xml:space="preserve"><value>إشعارات, تنبيهات, قنوات, دفع, ديسكورد, صندوق</value></data>
+  <data name="Page.admin-notifytypes.Words" xml:space="preserve"><value>أنواع التنبيهات, الإعدادات الافتراضية, دمج, ساعات الهدوء</value></data>
+  <data name="Admin.Notify.Channels.Title" xml:space="preserve"><value>قنوات الإشعارات</value></data>
+  <data name="Admin.Notify.Channels.Heading" xml:space="preserve"><value>قنوات الإشعارات</value></data>
+  <data name="Admin.Notify.Channels.Help" xml:space="preserve"><value>لكل قناة مفتاحها. لا يوقف النظام أي قناة من تلقاء نفسه: تظهر الأخطاء هنا وفي السجل.</value></data>
+  <data name="Admin.Notify.MasterOff" xml:space="preserve"><value>التنبيهات متوقفة لكل الموقع. تُسجَّل التنبيهات الجديدة لكن لا يُرسل شيء حتى تشغّلها.</value></data>
+  <data name="Admin.Notify.Status.off" xml:space="preserve"><value>متوقفة</value></data>
+  <data name="Admin.Notify.Status.ready" xml:space="preserve"><value>جاهزة</value></data>
+  <data name="Admin.Notify.Status.setup" xml:space="preserve"><value>تحتاج إعدادًا</value></data>
+  <data name="Admin.Notify.Counts24h" xml:space="preserve"><value>آخر 24 ساعة</value></data>
+  <data name="Admin.Notify.Sent" xml:space="preserve"><value>مرسل</value></data>
+  <data name="Admin.Notify.Failed" xml:space="preserve"><value>فاشل</value></data>
+  <data name="Admin.Notify.Skipped" xml:space="preserve"><value>متخطى</value></data>
+  <data name="Admin.Notify.Queued" xml:space="preserve"><value>بالانتظار</value></data>
+  <data name="Admin.Notify.LastError" xml:space="preserve"><value>آخر خطأ</value></data>
+  <data name="Admin.Notify.ChannelOn" xml:space="preserve"><value>هذه القناة مفعّلة</value></data>
+  <data name="Admin.Notify.Settings" xml:space="preserve"><value>إعدادات المُرسِل</value></data>
+  <data name="Admin.Notify.Types.Title" xml:space="preserve"><value>أنواع التنبيهات</value></data>
+  <data name="Admin.Notify.Types.Heading" xml:space="preserve"><value>أنواع التنبيهات</value></data>
+  <data name="Admin.Notify.Types.Help" xml:space="preserve"><value>ما يفعله كل نوع تنبيه افتراضيًا: هل هو مفعّل، وأي القنوات يستخدم، ومدة الانتظار للدمج والتكرار والصلاحية. يمكن للمستخدمين تغيير اختياراتهم حيث يسمح النوع.</value></data>
+  <data name="Admin.Notify.Types.Type" xml:space="preserve"><value>النوع</value></data>
+  <data name="Admin.Notify.Types.Reset" xml:space="preserve"><value>إعادة إلى الافتراضي</value></data>
+  <data name="Admin.Notify.Alerts" xml:space="preserve"><value>قواعد التنبيهات</value></data>
+  <data name="Admin.Notify.Done.reset" xml:space="preserve"><value>أُعيدت إلى الافتراضيات.</value></data>
 </root>

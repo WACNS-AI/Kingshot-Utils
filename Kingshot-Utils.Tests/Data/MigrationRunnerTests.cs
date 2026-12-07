@@ -17,6 +17,11 @@ public class MigrationRunnerTests
         foreach (
             var table in new[]
             {
+                "notification_delivery",
+                "notification_message",
+                "notification_pref",
+                "notification_user_settings",
+                "notification_template",
                 "user_locale",
                 "quota_plan_days",
                 "game_row_history",
@@ -164,6 +169,7 @@ public class MigrationRunnerTests
                 "0061_quota_plan_days",
                 "0062_game_data",
                 "0066_schedule_mapping",
+                "0067_notifications_core",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );

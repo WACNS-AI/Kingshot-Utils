@@ -4188,4 +4188,155 @@
   <data name="Admin.ScheduleMapping.Error.Category" xml:space="preserve"><value>The category is too long.</value></data>
   <data name="Admin.ScheduleMapping.Error.Type" xml:space="preserve"><value>Choose an event type that exists.</value></data>
   <data name="Admin.ScheduleMapping.Error.Lead" xml:space="preserve"><value>The reminder lead must be between 1 and 1440 minutes.</value></data>
+  <!-- S6-1: notifier core -->
+  <data name="Notify.Setting.Enabled" xml:space="preserve"><value>Send alerts</value></data>
+  <data name="Notify.Setting.Enabled.Help" xml:space="preserve"><value>The master switch. Off: alerts are still written down, but nothing is fanned out or sent until you switch it on again.</value></data>
+  <data name="Notify.Setting.JobFanout" xml:space="preserve"><value>Fan-out job</value></data>
+  <data name="Notify.Setting.JobFanout.Help" xml:space="preserve"><value>Turns new alerts into one delivery per recipient and channel.</value></data>
+  <data name="Notify.Setting.JobDelivery" xml:space="preserve"><value>Delivery job</value></data>
+  <data name="Notify.Setting.JobDelivery.Help" xml:space="preserve"><value>Sends the deliveries that are due.</value></data>
+  <data name="Notify.Setting.JobRetention" xml:space="preserve"><value>Clean-up job</value></data>
+  <data name="Notify.Setting.JobRetention.Help" xml:space="preserve"><value>Deletes old inbox items and send-log rows.</value></data>
+  <data name="Notify.Setting.FanoutTick" xml:space="preserve"><value>Fan-out every</value></data>
+  <data name="Notify.Setting.FanoutTick.Help" xml:space="preserve"><value>How often new alerts are fanned out.</value></data>
+  <data name="Notify.Setting.DeliveryTick" xml:space="preserve"><value>Delivery every</value></data>
+  <data name="Notify.Setting.DeliveryTick.Help" xml:space="preserve"><value>How often due deliveries are sent.</value></data>
+  <data name="Notify.Setting.RetentionTick" xml:space="preserve"><value>Clean-up every</value></data>
+  <data name="Notify.Setting.RetentionTick.Help" xml:space="preserve"><value>How often old rows are deleted.</value></data>
+  <data name="Notify.Setting.FanoutBatch" xml:space="preserve"><value>Alerts per fan-out</value></data>
+  <data name="Notify.Setting.FanoutBatch.Help" xml:space="preserve"><value>How many new alerts one fan-out pass takes.</value></data>
+  <data name="Notify.Setting.FanoutPageSize" xml:space="preserve"><value>Users per page</value></data>
+  <data name="Notify.Setting.FanoutPageSize.Help" xml:space="preserve"><value>How many users are read at once while fanning out. Smaller keeps memory low.</value></data>
+  <data name="Notify.Setting.InAppActiveDays" xml:space="preserve"><value>In-app only for users seen within</value></data>
+  <data name="Notify.Setting.InAppActiveDays.Help" xml:space="preserve"><value>Broadcast alerts reach the inbox only of users who visited this recently (0 = everyone). Personal alerts ignore this.</value></data>
+  <data name="Notify.Setting.DeliveryBatch" xml:space="preserve"><value>Deliveries per pass</value></data>
+  <data name="Notify.Setting.DeliveryBatch.Help" xml:space="preserve"><value>How many due deliveries one pass sends.</value></data>
+  <data name="Notify.Setting.HttpTimeout" xml:space="preserve"><value>Wait for push and Discord</value></data>
+  <data name="Notify.Setting.HttpTimeout.Help" xml:space="preserve"><value>How long to wait for a push service or Discord before giving up on one post.</value></data>
+  <data name="Notify.Setting.RetryMax" xml:space="preserve"><value>Send attempts</value></data>
+  <data name="Notify.Setting.RetryMax.Help" xml:space="preserve"><value>How many times a failing send is tried before it is marked failed.</value></data>
+  <data name="Notify.Setting.RetryDelays" xml:space="preserve"><value>Wait between attempts</value></data>
+  <data name="Notify.Setting.RetryDelays.Help" xml:space="preserve"><value>Minutes to wait before each new attempt, in order (the last one repeats). Separate with commas.</value></data>
+  <data name="Notify.Setting.CapPush" xml:space="preserve"><value>Push per user per day</value></data>
+  <data name="Notify.Setting.CapPush.Help" xml:space="preserve"><value>The most push messages one user gets in 24 hours (0 = no limit). Their inbox still has everything.</value></data>
+  <data name="Notify.Setting.InboxRetention" xml:space="preserve"><value>Keep inbox items</value></data>
+  <data name="Notify.Setting.InboxRetention.Help" xml:space="preserve"><value>How long inbox items are kept.</value></data>
+  <data name="Notify.Setting.LogRetention" xml:space="preserve"><value>Keep the send log</value></data>
+  <data name="Notify.Setting.LogRetention.Help" xml:space="preserve"><value>How long sent, failed and skipped deliveries are kept.</value></data>
+  <data name="Notify.Setting.RetentionBatch" xml:space="preserve"><value>Delete in batches of</value></data>
+  <data name="Notify.Setting.RetentionBatch.Help" xml:space="preserve"><value>How many rows one delete statement removes.</value></data>
+  <data name="Notify.Setting.ChannelInApp" xml:space="preserve"><value>In-app inbox</value></data>
+  <data name="Notify.Setting.ChannelInApp.Help" xml:space="preserve"><value>Switch the in-app inbox on or off.</value></data>
+  <data name="Notify.Setting.ChannelPush" xml:space="preserve"><value>Web push</value></data>
+  <data name="Notify.Setting.ChannelPush.Help" xml:space="preserve"><value>Switch web push on or off. It cannot work until push keys exist.</value></data>
+  <data name="Notify.Setting.ChannelDiscordWebhook" xml:space="preserve"><value>Discord webhooks</value></data>
+  <data name="Notify.Setting.ChannelDiscordWebhook.Help" xml:space="preserve"><value>Switch posting to Discord webhooks on or off.</value></data>
+  <data name="Notify.Setting.GiftReconcile" xml:space="preserve"><value>Check for missed code alerts</value></data>
+  <data name="Notify.Setting.GiftReconcile.Help" xml:space="preserve"><value>Every minute, active codes published within this many minutes that have no alert get one (a restart can lose it). 0 = off.</value></data>
+  <data name="Notify.Setting.GiftSuppress" xml:space="preserve"><value>No new-code alert when auto-claimed</value></data>
+  <data name="Notify.Setting.GiftSuppress.Help" xml:space="preserve"><value>Players whose codes are claimed for them get the receipt instead of a new-code alert.</value></data>
+  <data name="Notify.Setting.BatchMaxItems" xml:space="preserve"><value>Items in a merged alert</value></data>
+  <data name="Notify.Setting.BatchMaxItems.Help" xml:space="preserve"><value>How many items a merged alert lists before saying 'and N more'.</value></data>
+  <data name="Notify.Setting.QuietStart" xml:space="preserve"><value>Quiet hours start (suggested)</value></data>
+  <data name="Notify.Setting.QuietStart.Help" xml:space="preserve"><value>Shown when a user turns quiet hours on.</value></data>
+  <data name="Notify.Setting.QuietEnd" xml:space="preserve"><value>Quiet hours end (suggested)</value></data>
+  <data name="Notify.Setting.QuietEnd.Help" xml:space="preserve"><value>Shown when a user turns quiet hours on.</value></data>
+  <data name="Notify.Field.enabled" xml:space="preserve"><value>On</value></data>
+  <data name="Notify.Field.enabled.Help" xml:space="preserve"><value>The type is sent at all. Off: nothing of this type is written or sent.</value></data>
+  <data name="Notify.Field.default_inapp" xml:space="preserve"><value>In app</value></data>
+  <data name="Notify.Field.default_inapp.Help" xml:space="preserve"><value>On by default in the inbox, for users who have not chosen.</value></data>
+  <data name="Notify.Field.default_push" xml:space="preserve"><value>Push</value></data>
+  <data name="Notify.Field.default_push.Help" xml:space="preserve"><value>On by default as a push message, for users who have not chosen.</value></data>
+  <data name="Notify.Field.allows_targets" xml:space="preserve"><value>Alliance channels</value></data>
+  <data name="Notify.Field.allows_targets.Help" xml:space="preserve"><value>Alliance and site channels (Discord) may receive this type.</value></data>
+  <data name="Notify.Field.batch_seconds" xml:space="preserve"><value>Merge window</value></data>
+  <data name="Notify.Field.batch_seconds.Help" xml:space="preserve"><value>Seconds to wait so several alerts of this type become one (0 = send at once).</value></data>
+  <data name="Notify.Field.dedupe_minutes" xml:space="preserve"><value>Repeat window</value></data>
+  <data name="Notify.Field.dedupe_minutes.Help" xml:space="preserve"><value>Minutes in which the same alert is not sent again (0 = never again for the same key).</value></data>
+  <data name="Notify.Field.ttl_hours" xml:space="preserve"><value>Lifetime</value></data>
+  <data name="Notify.Field.ttl_hours.Help" xml:space="preserve"><value>Hours an alert stays worth sending when its source gives no end time.</value></data>
+  <data name="Notify.Field.ignores_quiet" xml:space="preserve"><value>Ignores quiet hours</value></data>
+  <data name="Notify.Field.ignores_quiet.Help" xml:space="preserve"><value>Push is sent even inside the user's quiet hours.</value></data>
+  <data name="Notify.Field.priority" xml:space="preserve"><value>Priority</value></data>
+  <data name="Notify.Field.priority.Help" xml:space="preserve"><value>0 to 9. Higher numbers are sent first.</value></data>
+  <data name="Notify.Group.giftcodes" xml:space="preserve"><value>Gift codes</value></data>
+  <data name="Notify.Group.events" xml:space="preserve"><value>Events and schedule</value></data>
+  <data name="Notify.Group.signups" xml:space="preserve"><value>Sign-ups and lineups</value></data>
+  <data name="Notify.Group.kvk" xml:space="preserve"><value>KvK</value></data>
+  <data name="Notify.Group.bear" xml:space="preserve"><value>Bear Hunt</value></data>
+  <data name="Notify.Group.targets" xml:space="preserve"><value>My targets</value></data>
+  <data name="Notify.Group.account" xml:space="preserve"><value>Account</value></data>
+  <data name="Notify.Group.site" xml:space="preserve"><value>Site</value></data>
+  <data name="Notify.Channel.inapp" xml:space="preserve"><value>In-app inbox</value></data>
+  <data name="Notify.Channel.push" xml:space="preserve"><value>Web push</value></data>
+  <data name="Notify.Channel.discord_webhook" xml:space="preserve"><value>Discord webhook</value></data>
+  <data name="Notify.HideDetails.Body" xml:space="preserve"><value>You have a new alert</value></data>
+  <data name="Notify.Batch.More" xml:space="preserve"><value>and {n} more</value></data>
+  <data name="Notify.Type.gift.code.new.Title" xml:space="preserve"><value>New gift code</value></data>
+  <data name="Notify.Type.gift.code.new.Body" xml:space="preserve"><value>{code} · expires {when}</value></data>
+  <data name="Notify.Type.gift.code.new.Many" xml:space="preserve"><value>{count} new gift codes: {items}{more}</value></data>
+  <data name="Notify.Type.gift.code.expiring.Title" xml:space="preserve"><value>Gift code expiring</value></data>
+  <data name="Notify.Type.gift.code.expiring.Body" xml:space="preserve"><value>Code {code} expires in {n} h.</value></data>
+  <data name="Notify.Type.gift.autoclaimed.Title" xml:space="preserve"><value>Gift code claimed</value></data>
+  <data name="Notify.Type.gift.autoclaimed.Body" xml:space="preserve"><value>Claimed {code} for you.</value></data>
+  <data name="Notify.Type.gift.autoclaimed.Many" xml:space="preserve"><value>Auto-claimed {count} codes for you: {items}{more}</value></data>
+  <data name="Notify.Type.event.new.Title" xml:space="preserve"><value>New event</value></data>
+  <data name="Notify.Type.event.new.Body" xml:space="preserve"><value>New event: {name}, {when}. Sign up.</value></data>
+  <data name="Notify.Type.schedule.starting.Title" xml:space="preserve"><value>Starting soon</value></data>
+  <data name="Notify.Type.schedule.starting.Body" xml:space="preserve"><value>{name} starts in {n} min.</value></data>
+  <data name="Notify.Type.schedule.rescheduled.Title" xml:space="preserve"><value>Event moved</value></data>
+  <data name="Notify.Type.schedule.rescheduled.Body" xml:space="preserve"><value>{name} moved to {when}.</value></data>
+  <data name="Notify.Type.lineup.published.Title" xml:space="preserve"><value>Lineup posted</value></data>
+  <data name="Notify.Type.lineup.published.Body" xml:space="preserve"><value>Lineup posted for {name}.</value></data>
+  <data name="Notify.Type.signup.promoted.Title" xml:space="preserve"><value>A place opened</value></data>
+  <data name="Notify.Type.signup.promoted.Body" xml:space="preserve"><value>A place opened. You are in {name}.</value></data>
+  <data name="Notify.Type.signup.waitlisted.Title" xml:space="preserve"><value>On the waitlist</value></data>
+  <data name="Notify.Type.signup.waitlisted.Body" xml:space="preserve"><value>You are #{position} on the waitlist for {name}.</value></data>
+  <data name="Notify.Type.kvk.day.ended.Title" xml:space="preserve"><value>KvK day ended</value></data>
+  <data name="Notify.Type.kvk.day.ended.Body" xml:space="preserve"><value>KvK day {day} ended.</value></data>
+  <data name="Notify.Type.kvk.ranks.final.Title" xml:space="preserve"><value>Final standings</value></data>
+  <data name="Notify.Type.kvk.ranks.final.Body" xml:space="preserve"><value>Final standings for day {day} are in.</value></data>
+  <data name="Notify.Type.bear.results.Title" xml:space="preserve"><value>Bear Hunt results</value></data>
+  <data name="Notify.Type.bear.results.Body" xml:space="preserve"><value>Results are in.</value></data>
+  <data name="Notify.Type.target.alert.Title" xml:space="preserve"><value>Target update</value></data>
+  <data name="Notify.Type.target.alert.Body" xml:space="preserve"><value>{text}</value></data>
+  <data name="Notify.Type.target.alert.Many" xml:space="preserve"><value>{count} of your targets changed</value></data>
+  <data name="Notify.Type.claim.decided.Title" xml:space="preserve"><value>Your claim has an answer</value></data>
+  <data name="Notify.Type.claim.decided.Body" xml:space="preserve"><value>Your claim has an answer.</value></data>
+  <data name="Notify.Type.account.verified.Title" xml:space="preserve"><value>Player verified</value></data>
+  <data name="Notify.Type.account.verified.Body" xml:space="preserve"><value>Your player is verified.</value></data>
+  <data name="Notify.Type.account.welcome.Title" xml:space="preserve"><value>Alerts are ready</value></data>
+  <data name="Notify.Type.account.welcome.Body" xml:space="preserve"><value>You can now get alerts. Turn them on.</value></data>
+  <data name="Notify.Type.site.changelog.Title" xml:space="preserve"><value>What's new</value></data>
+  <data name="Notify.Type.site.changelog.Body" xml:space="preserve"><value>What's new: {title}.</value></data>
+  <data name="Notify.Type.admin.removal.Title" xml:space="preserve"><value>Removal request</value></data>
+  <data name="Notify.Type.admin.removal.Body" xml:space="preserve"><value>A player asked to be removed. Open the queue.</value></data>
+  <data name="Notify.Type.admin.removal.Many" xml:space="preserve"><value>{count} players asked to be removed. Open the queue.</value></data>
+  <data name="Notify.Type.gift.code.new.Body.NoTime" xml:space="preserve"><value>{code} · no expiry listed</value></data>
+  <data name="Admin.Tab.Notifications" xml:space="preserve"><value>Channels</value></data>
+  <data name="Admin.Tab.NotifyTypes" xml:space="preserve"><value>Alert types</value></data>
+  <data name="Page.admin-notifications.Words" xml:space="preserve"><value>notifications, alerts, channels, push, discord, inbox</value></data>
+  <data name="Page.admin-notifytypes.Words" xml:space="preserve"><value>alert types, notification types, defaults, batch, quiet hours</value></data>
+  <data name="Admin.Notify.Channels.Title" xml:space="preserve"><value>Notification channels</value></data>
+  <data name="Admin.Notify.Channels.Heading" xml:space="preserve"><value>Notification channels</value></data>
+  <data name="Admin.Notify.Channels.Help" xml:space="preserve"><value>Each channel has its own switch. The system never switches a channel off by itself: failures are shown here and in the log.</value></data>
+  <data name="Admin.Notify.MasterOff" xml:space="preserve"><value>Alerts are switched off for the whole site. New alerts are still written down, but nothing is sent until you switch them on.</value></data>
+  <data name="Admin.Notify.Status.off" xml:space="preserve"><value>Off</value></data>
+  <data name="Admin.Notify.Status.ready" xml:space="preserve"><value>Ready</value></data>
+  <data name="Admin.Notify.Status.setup" xml:space="preserve"><value>Needs setup</value></data>
+  <data name="Admin.Notify.Counts24h" xml:space="preserve"><value>Last 24 hours</value></data>
+  <data name="Admin.Notify.Sent" xml:space="preserve"><value>sent</value></data>
+  <data name="Admin.Notify.Failed" xml:space="preserve"><value>failed</value></data>
+  <data name="Admin.Notify.Skipped" xml:space="preserve"><value>skipped</value></data>
+  <data name="Admin.Notify.Queued" xml:space="preserve"><value>waiting</value></data>
+  <data name="Admin.Notify.LastError" xml:space="preserve"><value>Last error</value></data>
+  <data name="Admin.Notify.ChannelOn" xml:space="preserve"><value>This channel is on</value></data>
+  <data name="Admin.Notify.Settings" xml:space="preserve"><value>Notifier settings</value></data>
+  <data name="Admin.Notify.Types.Title" xml:space="preserve"><value>Alert types</value></data>
+  <data name="Admin.Notify.Types.Heading" xml:space="preserve"><value>Alert types</value></data>
+  <data name="Admin.Notify.Types.Help" xml:space="preserve"><value>What each alert type does by default: whether it is on, which channels it uses, how long it waits to merge, repeat and lifetime. Users can change their own choices where the type allows it.</value></data>
+  <data name="Admin.Notify.Types.Type" xml:space="preserve"><value>Type</value></data>
+  <data name="Admin.Notify.Types.Reset" xml:space="preserve"><value>Reset to default</value></data>
+  <data name="Admin.Notify.Alerts" xml:space="preserve"><value>Alert rules</value></data>
+  <data name="Admin.Notify.Done.reset" xml:space="preserve"><value>Reset to the defaults.</value></data>
 </root>

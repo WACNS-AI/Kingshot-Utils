@@ -41,7 +41,7 @@ public static class DataGroups
             "images",
             "search_rebuild_state",
         ],
-        [DataGroup.Logs] = ["request_log", "error_log", "app_log", "audit_log", "api_calls", "quota_plan_days", "site_requests", "login_failures", "job_status"],
+        [DataGroup.Logs] = ["request_log", "error_log", "app_log", "audit_log", "api_calls", "quota_plan_days", "site_requests", "login_failures", "job_status", "notification_delivery", "notification_message"],
         [DataGroup.GiftCodes] = ["gift_codes", "gift_code_runs", "gift_code_redemptions", "gift_redeem_state", "claim_runs", "claim_run_codes"],
         [DataGroup.Events] = ["events", "event_signups", "event_lineup_slots", "bear_hunts", "bear_hunt_entries", "schedule_unmapped", "schedule_reminders_sent"],
     }.ToFrozenDictionary();
@@ -62,6 +62,9 @@ public static class DataGroups
         "governor_claims",
         "governor_verifications",
         "user_locale",
+        "notification_pref",
+        "notification_user_settings",
+        "notification_template",
         "advisor_accounts",
         "watchlist",
         "gift_code_players",

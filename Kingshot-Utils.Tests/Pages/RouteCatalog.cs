@@ -149,6 +149,8 @@ public static class RouteCatalog
         new("admin/errors", PageKind.Html, PageAccess.Owner),
         new("admin/errors/{id:long}", PageKind.Html, PageAccess.Owner),
         new("admin/event-types", PageKind.Html, PageAccess.Owner),
+        new("admin/notifications", PageKind.Html, PageAccess.Owner),
+        new("admin/notifications/types", PageKind.Html, PageAccess.Owner),
         new("admin/event-types/{id:long}", PageKind.Html, PageAccess.Owner),
         new("admin/event-types/new", PageKind.Html, PageAccess.Owner),
         new("admin/events", PageKind.Html, PageAccess.Owner),
