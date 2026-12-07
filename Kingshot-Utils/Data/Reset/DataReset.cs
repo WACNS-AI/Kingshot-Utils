@@ -35,6 +35,7 @@ public static class DataGroups
             "player_snapshots",
             "alliance_snapshots",
             "kingdom_snapshots",
+            "insight_baselines",
             "alliance_roster_days",
             "alliance_roster_complete",
             "kvk_matchups",

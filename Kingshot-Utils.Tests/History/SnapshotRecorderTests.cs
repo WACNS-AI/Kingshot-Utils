@@ -93,7 +93,9 @@ public class SnapshotRecorderTests : IClassFixture<SiteFactory>
             1,
             await Count(
                 "kingdom_snapshots",
-                "kid = 1241 AND day = '2026-11-14' AND power = 112926057630 AND player_count = 2245 AND alliance_count = 442"
+                "kid = 1241 AND day = '2026-11-14' AND power = 112926057630 AND player_count = 2245 AND alliance_count = 442 "
+                    + "AND hero_power = 789628074 AND troop_power = 26155464543 AND building_power = 899039454 AND research_power = 2353515353 "
+                    + "AND pet_power = 1947788640 AND master_power = 1792938860 AND active_players = 1018"
             )
         );
     }

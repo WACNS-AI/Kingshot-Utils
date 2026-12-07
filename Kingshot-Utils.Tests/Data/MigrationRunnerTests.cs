@@ -19,6 +19,7 @@ public class MigrationRunnerTests
             {
                 "user_locale",
                 "app_settings",
+                "insight_baselines",
                 "governor_verifications",
                 "manager_switches",
                 "view_as_sessions",
@@ -152,6 +153,7 @@ public class MigrationRunnerTests
                 "0055_governor_verifications",
                 "0056_app_settings",
                 "0057_user_locale",
+                "0059_insight_baselines",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );

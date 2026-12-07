@@ -217,12 +217,21 @@ public sealed class SnapshotRecorder(
             return Task.CompletedTask;
         return db.ExecuteAsync(
             """
-            INSERT INTO kingdom_snapshots (kid, day, power, player_count, alliance_count, data_utc)
-            VALUES (@kid, @day, @power, @players, @alliances, @dataUtc) AS new
+            INSERT INTO kingdom_snapshots (kid, day, power, player_count, alliance_count, hero_power, troop_power, building_power,
+                research_power, pet_power, master_power, active_players, data_utc)
+            VALUES (@kid, @day, @power, @players, @alliances, @heroPower, @troopPower, @buildingPower,
+                @researchPower, @petPower, @masterPower, @activePlayers, @dataUtc) AS new
             ON DUPLICATE KEY UPDATE
                 power = IF(new.data_utc >= kingdom_snapshots.data_utc, COALESCE(new.power, kingdom_snapshots.power), kingdom_snapshots.power),
                 player_count = IF(new.data_utc >= kingdom_snapshots.data_utc, COALESCE(new.player_count, kingdom_snapshots.player_count), kingdom_snapshots.player_count),
                 alliance_count = IF(new.data_utc >= kingdom_snapshots.data_utc, COALESCE(new.alliance_count, kingdom_snapshots.alliance_count), kingdom_snapshots.alliance_count),
+                hero_power = IF(new.data_utc >= kingdom_snapshots.data_utc, COALESCE(new.hero_power, kingdom_snapshots.hero_power), kingdom_snapshots.hero_power),
+                troop_power = IF(new.data_utc >= kingdom_snapshots.data_utc, COALESCE(new.troop_power, kingdom_snapshots.troop_power), kingdom_snapshots.troop_power),
+                building_power = IF(new.data_utc >= kingdom_snapshots.data_utc, COALESCE(new.building_power, kingdom_snapshots.building_power), kingdom_snapshots.building_power),
+                research_power = IF(new.data_utc >= kingdom_snapshots.data_utc, COALESCE(new.research_power, kingdom_snapshots.research_power), kingdom_snapshots.research_power),
+                pet_power = IF(new.data_utc >= kingdom_snapshots.data_utc, COALESCE(new.pet_power, kingdom_snapshots.pet_power), kingdom_snapshots.pet_power),
+                master_power = IF(new.data_utc >= kingdom_snapshots.data_utc, COALESCE(new.master_power, kingdom_snapshots.master_power), kingdom_snapshots.master_power),
+                active_players = IF(new.data_utc >= kingdom_snapshots.data_utc, COALESCE(new.active_players, kingdom_snapshots.active_players), kingdom_snapshots.active_players),
                 data_utc = GREATEST(new.data_utc, kingdom_snapshots.data_utc)
             """,
             new
@@ -232,6 +241,13 @@ public sealed class SnapshotRecorder(
                 power = k!.Kingdom?.Power,
                 players = k.Kingdom?.PlayerCount,
                 alliances = k.Kingdom?.AllianceCount,
+                heroPower = k.Kingdom?.HeroPower,
+                troopPower = k.Kingdom?.TroopPower,
+                buildingPower = k.Kingdom?.BuildingPower,
+                researchPower = k.Kingdom?.ResearchPower,
+                petPower = k.Kingdom?.PetPower,
+                masterPower = k.Kingdom?.MasterPower,
+                activePlayers = k.Kingdom?.ActivePlayers,
                 dataUtc,
             },
             ct
