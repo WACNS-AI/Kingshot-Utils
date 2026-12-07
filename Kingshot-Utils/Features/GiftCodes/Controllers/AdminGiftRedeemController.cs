@@ -17,7 +17,7 @@ namespace Kingshot_Utils.Features.GiftCodes.Controllers;
 /// roster and the scheduled roster sync. Every POST is audited by the global audit filter.
 /// </summary>
 [Route("admin/gift-redeem")]
-[Authorize(Policy = AdminAuth.OwnerPolicy)]
+[Authorize(Policy = AdminAuth.StaffPolicy)]
 public sealed class AdminGiftRedeemController(
     GiftRedeemService redeem,
     GiftCodePlayers players,

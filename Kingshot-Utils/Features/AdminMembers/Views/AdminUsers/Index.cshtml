@@ -54,6 +54,25 @@
     </form>
 </section>
 
+<section class="k-card k-mem-sec" aria-labelledby="manager-settings" data-manager-settings>
+    <header class="k-mem-head">
+        <h2 class="k-mem-title" id="manager-settings">@L["Admin.Users.Manager.Settings"]</h2>
+    </header>
+    <form method="post" action="/admin/users/manager-settings" class="k-mem-form" novalidate>
+        @Html.AntiForgeryToken()
+        <p class="k-mem-lede k-mem-wide">@L["Admin.Users.Manager.SettingsHelp"]</p>
+        <div class="k-mem-wide">
+            <k-check type="switch" id="mgr-enabled" name="ManagerRoleEnabled" value="true" checked="@Model.Settings.ManagerRoleEnabled" label="@L["Admin.Users.Manager.Set.Enabled"].Value" />
+        </div>
+        <div class="k-mem-wide">
+            <k-check type="switch" id="mgr-change" name="ManagerCanChange" value="true" checked="@Model.Settings.ManagerCanChange" label="@L["Admin.Users.Manager.Set.CanChange"].Value" />
+        </div>
+        <div class="k-mem-actions k-mem-wide">
+            <k-button type="submit">@L["Admin.Settings.Save"]</k-button>
+        </div>
+    </form>
+</section>
+
 <section class="k-card k-mem-sec" aria-labelledby="pw-settings" data-password-settings>
     <header class="k-mem-head">
         <h2 class="k-mem-title" id="pw-settings">@L["Admin.Users.Pw.Settings"]</h2>
@@ -342,6 +361,26 @@
                                     <input type="hidden" name="q" value="@q" />
                                     <input type="hidden" name="page" value="@users.Page" />
                                     <k-button type="submit" kind="glass" data-action="unban">@L["Admin.Users.Unban"]</k-button>
+                                </form>
+                            }
+                            if (u.IsManager)
+                            {
+                                <form method="post" action="/admin/users/@u.Id/manager" data-user-manager-form>
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="manager" value="false" />
+                                    <input type="hidden" name="q" value="@q" />
+                                    <input type="hidden" name="page" value="@users.Page" />
+                                    <k-button type="submit" kind="glass" data-action="remove-manager">@L["Admin.Users.Manager.Remove"]</k-button>
+                                </form>
+                            }
+                            else if (u.BannedUtc is null)
+                            {
+                                <form method="post" action="/admin/users/@u.Id/manager" data-user-manager-form>
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="manager" value="true" />
+                                    <input type="hidden" name="q" value="@q" />
+                                    <input type="hidden" name="page" value="@users.Page" />
+                                    <k-button type="submit" kind="glass" data-action="make-manager">@L["Admin.Users.Manager.Make"]</k-button>
                                 </form>
                             }
                         }

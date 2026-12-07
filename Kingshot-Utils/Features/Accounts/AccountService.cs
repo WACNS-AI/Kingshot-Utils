@@ -657,6 +657,7 @@ public sealed class AccountService(IMySqlDb db, TimeProvider time)
                         cancellationToken: ct
                     )
                 );
+                await DropManagerRoleAsync(conn, tx, userId, ct);
             },
             ct
         );
@@ -716,10 +717,117 @@ public sealed class AccountService(IMySqlDb db, TimeProvider time)
                         cancellationToken: ct
                     )
                 );
+                // The owner never also holds the manager role.
+                await DropManagerRoleAsync(conn, tx, toUserId, ct);
             },
             ct
         );
     }
+
+    // ---------------------------------------------------------------- manager --
+    /// <summary>Whether the account holds the manager role.</summary>
+    public async Task<bool> IsManagerAsync(long userId, CancellationToken ct = default) =>
+        await db.ExecuteScalarAsync<long>(
+            "SELECT COUNT(*) FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = @userId AND r.role_key = 'manager'",
+            new { userId },
+            ct
+        ) > 0;
+
+    /// <summary>
+    /// Gives or takes the manager role and rotates the account's security stamp when the role changed, so open sessions pick the new
+    /// role up at the next validation. Throws <see cref="OwnerProtectedException"/> when making the owner a manager, and
+    /// <see cref="InvalidOperationException"/> for a missing or banned account. Returns false when nothing changed. The owner role row
+    /// is locked first so this cannot interleave with an ownership transfer.
+    /// </summary>
+    public async Task<bool> SetManagerAsync(long userId, bool manager, CancellationToken ct = default)
+    {
+        var changed = false;
+        await db.InTransactionAsync(
+            async (conn, tx) =>
+            {
+                changed = false;
+                var ownerRoleId = await LockOwnerRoleAsync(conn, tx, ct);
+                var exists = await conn.ExecuteScalarAsync<long?>(
+                    new CommandDefinition(
+                        "SELECT id FROM users WHERE id = @userId FOR UPDATE",
+                        new { userId },
+                        tx,
+                        cancellationToken: ct
+                    )
+                );
+                if (exists is null)
+                    throw new InvalidOperationException("That account does not exist.");
+
+                if (manager)
+                {
+                    var isOwner = await conn.ExecuteScalarAsync<long>(
+                        new CommandDefinition(
+                            "SELECT COUNT(*) FROM user_roles WHERE user_id = @userId AND role_id = @ownerRoleId",
+                            new { userId, ownerRoleId },
+                            tx,
+                            cancellationToken: ct
+                        )
+                    );
+                    if (isOwner > 0)
+                        throw new OwnerProtectedException();
+
+                    var banned = await conn.ExecuteScalarAsync<long>(
+                        new CommandDefinition(
+                            "SELECT COUNT(*) FROM users WHERE id = @userId AND banned_utc IS NOT NULL",
+                            new { userId },
+                            tx,
+                            cancellationToken: ct
+                        )
+                    );
+                    if (banned > 0)
+                        throw new InvalidOperationException("That account is banned.");
+
+                    var added = await conn.ExecuteAsync(
+                        new CommandDefinition(
+                            "INSERT IGNORE INTO user_roles (user_id, role_id) SELECT @userId, id FROM roles WHERE role_key = 'manager'",
+                            new { userId },
+                            tx,
+                            cancellationToken: ct
+                        )
+                    );
+                    if (added > 0)
+                    {
+                        changed = true;
+                        await BumpStampAsync(conn, tx, userId, ct);
+                    }
+                }
+                else
+                {
+                    changed = await DropManagerRoleAsync(conn, tx, userId, ct);
+                }
+            },
+            ct
+        );
+        return changed;
+    }
+
+    /// <summary>Removes the manager role inside the caller's transaction and rotates the stamp when it was held.</summary>
+    private static async Task<bool> DropManagerRoleAsync(MySqlConnection conn, MySqlTransaction tx, long userId, CancellationToken ct)
+    {
+        var removed = await conn.ExecuteAsync(
+            new CommandDefinition(
+                "DELETE ur FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = @userId AND r.role_key = 'manager'",
+                new { userId },
+                tx,
+                cancellationToken: ct
+            )
+        );
+        if (removed == 0)
+            return false;
+
+        await BumpStampAsync(conn, tx, userId, ct);
+        return true;
+    }
+
+    private static Task BumpStampAsync(MySqlConnection conn, MySqlTransaction tx, long userId, CancellationToken ct) =>
+        conn.ExecuteAsync(
+            new CommandDefinition("UPDATE users SET security_stamp = @stamp WHERE id = @userId", new { userId, stamp = NewStamp() }, tx, cancellationToken: ct)
+        );
 
     private static Task<int> LockOwnerRoleAsync(MySqlConnection conn, MySqlTransaction tx, CancellationToken ct) =>
         conn.ExecuteScalarAsync<int>(

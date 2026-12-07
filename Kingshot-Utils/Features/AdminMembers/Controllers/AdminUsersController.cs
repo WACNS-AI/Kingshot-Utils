@@ -25,10 +25,12 @@ public sealed class AdminUsersController(
     PasswordAccountService passwords
 ) : Controller
 {
-    private static readonly string[] DoneCodes = ["banned", "unbanned", "planned", "planended", "deleted", "owner", "viewas-saved", "pw-settings", "pw-revoked", "pw-removed"];
+    private static readonly string[] DoneCodes = ["banned", "unbanned", "planned", "planended", "deleted", "owner", "viewas-saved", "manager-saved", "manager-made", "manager-removed", "pw-settings", "pw-revoked", "pw-removed"];
     private static readonly string[] ErrorCodes =
     [
         "owner",
+        "manager-owner",
+        "manager-banned",
         "missing",
         "date",
         "plan",
@@ -131,6 +133,45 @@ public sealed class AdminUsersController(
             ct
         );
         return Back(null, 1, done: "viewas-saved");
+    }
+
+    /// <summary>The two manager-role switches (audited like every owner POST).</summary>
+    [HttpPost("manager-settings")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SaveManagerSettings([FromForm] ManagerSettingsForm form, CancellationToken ct)
+    {
+        var current = await settings.GetAsync(ct);
+        await settings.SaveAsync(
+            current with
+            {
+                ManagerRoleEnabled = form.ManagerRoleEnabled,
+                ManagerCanChange = form.ManagerCanChange,
+            },
+            ct
+        );
+        return Back(null, 1, done: "manager-saved");
+    }
+
+    /// <summary>Gives or takes the manager role. The owner cannot be made a manager. Owner only; the stamp rotates so open sessions follow.</summary>
+    [HttpPost("{id:long}/manager")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SetManager(long id, [FromForm] bool manager, [FromForm] string? q, [FromForm] int page, CancellationToken ct)
+    {
+        AuditLog.Annotate(HttpContext, details: manager ? "make manager" : "remove manager");
+        try
+        {
+            await accounts.SetManagerAsync(id, manager, ct);
+        }
+        catch (OwnerProtectedException)
+        {
+            return Back(q, page, error: "manager-owner");
+        }
+        catch (InvalidOperationException)
+        {
+            return Back(q, page, error: manager && await accounts.GetAsync(id, ct) is not null ? "manager-banned" : "missing");
+        }
+
+        return Back(q, page, done: manager ? "manager-made" : "manager-removed");
     }
 
     [HttpPost("{id:long}/ban")]

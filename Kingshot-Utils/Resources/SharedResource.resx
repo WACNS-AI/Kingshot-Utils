@@ -3582,4 +3582,18 @@
   <data name="Admin.Users.Error.pw-none" xml:space="preserve"><value>That account has no email sign-in.</value></data>
   <data name="Admin.Users.Error.pw-last" xml:space="preserve"><value>It is that account's only way to sign in, so it was kept. Delete the account instead if it should go.</value></data>
   <data name="Admin.Users.Error.pw-have" xml:space="preserve"><value>That account already has an email sign-in. Issue a new link instead.</value></data>
+  <data name="Admin.Title.Manager" xml:space="preserve"><value>Manager</value></data>
+  <data name="Admin.Manager.ReadOnly" xml:space="preserve"><value>You are signed in as a manager. These pages are read-only for you.</value></data>
+  <data name="Admin.Users.Manager.Settings" xml:space="preserve"><value>Manager role</value></data>
+  <data name="Admin.Users.Manager.SettingsHelp" xml:space="preserve"><value>A manager can open the staff pages of the admin area, but never the owner-only ones. Managers can only look unless you allow changes here.</value></data>
+  <data name="Admin.Users.Manager.Set.Enabled" xml:space="preserve"><value>The manager role is on (off: managers count as ordinary accounts)</value></data>
+  <data name="Admin.Users.Manager.Set.CanChange" xml:space="preserve"><value>Managers may change things on the staff pages</value></data>
+  <data name="Admin.Users.Manager.Make" xml:space="preserve"><value>Make manager</value></data>
+  <data name="Admin.Users.Manager.Remove" xml:space="preserve"><value>Remove manager</value></data>
+  <data name="Admin.Users.Manager.Badge" xml:space="preserve"><value>Manager</value></data>
+  <data name="Admin.Users.Done.manager-saved" xml:space="preserve"><value>Manager settings saved.</value></data>
+  <data name="Admin.Users.Done.manager-made" xml:space="preserve"><value>The account is now a manager.</value></data>
+  <data name="Admin.Users.Done.manager-removed" xml:space="preserve"><value>The manager role was removed.</value></data>
+  <data name="Admin.Users.Error.manager-owner" xml:space="preserve"><value>The owner account cannot be made a manager.</value></data>
+  <data name="Admin.Users.Error.manager-banned" xml:space="preserve"><value>A banned account cannot be made a manager.</value></data>
 </root>

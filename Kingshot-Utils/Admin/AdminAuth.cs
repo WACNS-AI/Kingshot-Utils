@@ -2,6 +2,7 @@ using Kingshot_Utils.Features.Accounts;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authorization.Policy;
+using Kingshot_Utils.Settings;
 
 namespace Kingshot_Utils.Admin;
 
@@ -12,6 +13,13 @@ public static class AdminAuth
 
     /// <summary>Authorization policy: an owner, by the site account's <c>owner</c> role or by the break-glass Admin cookie.</summary>
     public const string OwnerPolicy = "Owner";
+
+    /// <summary>
+    /// Authorization policy for the staff areas: the owner (owner role or break-glass Admin cookie), or a manager while
+    /// <c>ManagerRoleEnabled</c> is on. A manager gets read access only (GET/HEAD) unless <c>ManagerCanChange</c> is on. It is
+    /// applied only to the areas the manager design lists; everything else stays on <see cref="OwnerPolicy"/> (fail closed).
+    /// </summary>
+    public const string StaffPolicy = "Staff";
 
     /// <summary>
     /// Authorization policy for managing events, sign-ups and lineups. The owner only for now; this is the one place an
@@ -37,17 +45,59 @@ public static class AdminAuth
     public const string LoginPath = "/admin/login";
     public const string ClaimPath = "/admin/claim";
 
-    public static AuthorizationPolicy BuildEventManagerPolicy() =>
-        new AuthorizationPolicyBuilder(AuthSchemes.User, Scheme).RequireAuthenticatedUser().RequireRole(Roles.Owner).Build();
+    // Events, watchlist and Bear Hunt are staff areas, so their policies are the staff policy.
+    public static AuthorizationPolicy BuildEventManagerPolicy() => BuildStaffPolicy();
 
-    public static AuthorizationPolicy BuildHistoryManagerPolicy() =>
-        new AuthorizationPolicyBuilder(AuthSchemes.User, Scheme).RequireAuthenticatedUser().RequireRole(Roles.Owner).Build();
+    public static AuthorizationPolicy BuildHistoryManagerPolicy() => BuildStaffPolicy();
 
-    public static AuthorizationPolicy BuildBearHuntManagerPolicy() =>
-        new AuthorizationPolicyBuilder(AuthSchemes.User, Scheme).RequireAuthenticatedUser().RequireRole(Roles.Owner).Build();
+    public static AuthorizationPolicy BuildBearHuntManagerPolicy() => BuildStaffPolicy();
+
+    public static AuthorizationPolicy BuildStaffPolicy() =>
+        new AuthorizationPolicyBuilder(AuthSchemes.User, Scheme).RequireAuthenticatedUser().AddRequirements(new StaffRequirement()).Build();
+
+    /// <summary>True for the policies that staff (managers included) may pass; the audit filter records their changes.</summary>
+    public static bool IsStaffAreaPolicy(string? policy) =>
+        policy is StaffPolicy or EventManagerPolicy or HistoryManagerPolicy or BearHuntManagerPolicy;
 
     public static AuthorizationPolicy BuildOwnerPolicy() =>
         new AuthorizationPolicyBuilder(AuthSchemes.User, Scheme).RequireAuthenticatedUser().RequireRole(Roles.Owner).Build();
+
+    /// <summary>Marker for <see cref="StaffHandler"/>.</summary>
+    public sealed class StaffRequirement : IAuthorizationRequirement;
+
+    /// <summary>
+    /// Decides the staff policy at request time from the settings: the owner always passes; a manager passes only while the role is
+    /// switched on, and (unless changes are allowed) only for GET and HEAD.
+    /// </summary>
+    public sealed class StaffHandler(ISiteSettingsService settings, IHttpContextAccessor http) : AuthorizationHandler<StaffRequirement>
+    {
+        protected override async Task HandleRequirementAsync(AuthorizationHandlerContext context, StaffRequirement requirement)
+        {
+            var identities = context.User.Identities.Where(i => i.IsAuthenticated).ToList();
+            if (identities.Count == 0)
+                return;
+
+            var owner = identities.Any(i => i.AuthenticationType == Scheme || i.HasClaim(i.RoleClaimType, Roles.Owner));
+            if (owner)
+            {
+                context.Succeed(requirement);
+                return;
+            }
+
+            if (!identities.Any(i => i.HasClaim(i.RoleClaimType, Roles.Manager)))
+                return;
+
+            var s = await settings.GetAsync();
+            if (!s.ManagerRoleEnabled)
+                return;
+
+            var httpContext = context.Resource as HttpContext ?? http.HttpContext;
+            var method = httpContext?.Request.Method;
+            var reads = method is not null && (HttpMethods.IsGet(method) || HttpMethods.IsHead(method));
+            if (reads || s.ManagerCanChange)
+                context.Succeed(requirement);
+        }
+    }
 
     /// <summary>
     /// The Owner policy names two cookie schemes, and the stock handler would challenge both and send people to whichever

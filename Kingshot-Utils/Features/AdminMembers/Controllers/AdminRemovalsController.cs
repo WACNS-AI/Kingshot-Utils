@@ -13,7 +13,7 @@ namespace Kingshot_Utils.Features.AdminMembers.Controllers;
 /// copies; Reject closes the request; Undo takes a player off the list. Every POST is audited by the global audit filter.
 /// </summary>
 [Route("admin/removals")]
-[Authorize(Policy = AdminAuth.OwnerPolicy)]
+[Authorize(Policy = AdminAuth.StaffPolicy)]
 public sealed class AdminRemovalsController(PlayerRemovals removals, CurrentVisitor visitor) : Controller
 {
     private static readonly string[] DoneCodes = ["accepted", "rejected", "undone"];

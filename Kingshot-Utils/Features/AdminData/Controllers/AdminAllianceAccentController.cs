@@ -9,7 +9,7 @@ namespace Kingshot_Utils.Features.AdminData.Controllers;
 
 /// <summary>Owner-only: the colour (a hue, 0-359) an alliance's pages wear. An empty hue clears it. Only alliances the search index knows can be coloured (anything else is a 404).</summary>
 [Route("admin/alliances/{kid:int}/{tag}/accent")]
-[Authorize(Policy = AdminAuth.OwnerPolicy)]
+[Authorize(Policy = AdminAuth.StaffPolicy)]
 public sealed class AdminAllianceAccentController(AllianceAccentStore accents) : Controller
 {
     [HttpGet("")]

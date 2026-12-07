@@ -14,7 +14,7 @@ namespace Kingshot_Utils.Features.AdminMembers.Controllers;
 /// decided claims are deleted after the configured number of days, checked whenever this page opens.
 /// </summary>
 [Route("admin/claims")]
-[Authorize(Policy = AdminAuth.OwnerPolicy)]
+[Authorize(Policy = AdminAuth.StaffPolicy)]
 public sealed class AdminClaimsController(GovernorClaimStore claims, ISiteSettingsService settings, TimeProvider time) : Controller
 {
     public const int DecidedShown = 20;

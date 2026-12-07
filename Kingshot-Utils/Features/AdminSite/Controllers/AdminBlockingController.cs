@@ -9,7 +9,7 @@ namespace Kingshot_Utils.Features.AdminSite.Controllers;
 
 /// <summary>Owner-only blocking: IP addresses and ranges, the blocked-page message, and the list of banned accounts.</summary>
 [Route("admin/blocking")]
-[Authorize(Policy = AdminAuth.OwnerPolicy)]
+[Authorize(Policy = AdminAuth.StaffPolicy)]
 public sealed class AdminBlockingController(
     IpBlockList blocks,
     BannedUserStore bannedUsers,

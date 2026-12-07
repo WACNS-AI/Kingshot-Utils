@@ -10,7 +10,7 @@ namespace Kingshot_Utils.Features.AdminData.Controllers;
 
 /// <summary>Owner summary of stored MightPulse data, with home refresh and image settings.</summary>
 [Route("admin/data")]
-[Authorize(Policy = AdminAuth.OwnerPolicy)]
+[Authorize(Policy = AdminAuth.StaffPolicy)]
 public sealed class AdminDataController(
     StoredResourceStore store,
     RefreshService refresh,

@@ -14,7 +14,7 @@ namespace Kingshot_Utils.Features.GiftCodes.Controllers;
 /// Every POST is audited by the global audit filter.
 /// </summary>
 [Route("admin/gift-codes")]
-[Authorize(Policy = AdminAuth.OwnerPolicy)]
+[Authorize(Policy = AdminAuth.StaffPolicy)]
 public sealed class AdminGiftCodesController(
     GiftCodeStore codes,
     GiftCodeSourceStore sources,

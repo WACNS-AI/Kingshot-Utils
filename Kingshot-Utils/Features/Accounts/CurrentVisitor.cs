@@ -27,6 +27,7 @@ public sealed class CurrentVisitor
         var isAdminCookie = identities.Any(i => i.AuthenticationType == AdminAuth.Scheme);
         Roles = identities.SelectMany(i => i.FindAll(i.RoleClaimType)).Select(c => c.Value).Distinct(StringComparer.Ordinal).ToList();
         IsOwner = isAdminCookie || Roles.Contains(Accounts.Roles.Owner);
+        IsManager = !IsOwner && Roles.Contains(Accounts.Roles.Manager);
 
         var site = identities.FirstOrDefault(i => i.AuthenticationType != AdminAuth.Scheme);
         if (
@@ -47,6 +48,12 @@ public sealed class CurrentVisitor
     public long? UserId { get; }
     public bool IsSignedIn { get; }
     public bool IsOwner { get; }
+
+    /// <summary>
+    /// Holds the manager role (and is not the owner). Whether the role is in force (<c>ManagerRoleEnabled</c>) is decided at request time by
+    /// <see cref="AdminAuth.StaffPolicy"/>, not here; <see cref="IsOwner"/> keeps meaning the owner only.
+    /// </summary>
+    public bool IsManager { get; }
     public IReadOnlyList<string> Roles { get; } = [];
     public string? DisplayName { get; }
     public string? AvatarUrl { get; }

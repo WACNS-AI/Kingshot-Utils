@@ -14,7 +14,7 @@ namespace Kingshot_Utils.Features.AdminData.Controllers;
 
 /// <summary>Owner-only crawler: its settings (and the search settings), status and controls.</summary>
 [Route("admin/crawler")]
-[Authorize(Policy = AdminAuth.OwnerPolicy)]
+[Authorize(Policy = AdminAuth.StaffPolicy)]
 public sealed class AdminCrawlerController(
     CrawlerJob crawler,
     SearchIndex search,
