@@ -1,0 +1,56 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.GiftCodes.Controllers
+@using Kingshot_Utils.Settings
+@using Kingshot_Utils.Features.GiftCodes
+@using Kingshot_Utils.Features.GiftCodes.Redeem
+@using static Kingshot_Utils.Features.GiftCodes.RedeemViewHelpers
+@model AdminGiftRedeemPageModel
+@{
+    var s = Model.Settings;
+    var minutes = RedeemEstimate.Minutes(Model.PendingWork, Model.CallsPerMinute);
+}
+    <section class="k-gx-stats" aria-label="@L["Admin.GiftRedeem.Status"]" data-reveal="count">
+        <div data-redeem-state="@(Model.Paused ? "paused" : s.GiftRedeemEnabled ? "on" : "off")">
+            <div class="k-stat">
+                <p class="k-stat__label">@L["Admin.GiftRedeem.State"]</p>
+                <p class="k-stat__value"><span class="k-badge @(Model.Paused || !s.GiftRedeemEnabled ? "k-badge--loss" : "k-badge--win")">@L[Model.Paused ? "Admin.GiftRedeem.Paused" : s.GiftRedeemEnabled ? "Admin.GiftRedeem.On" : "Admin.GiftRedeem.Off"]</span></p>
+            </div>
+        </div>
+        <div data-stat="players">
+            <partial name="K/_Stat" model='new KStatVm(L["Admin.GiftRedeem.Players"].Value, Num(Model.Players), null, 0, null)' />
+            <p class="k-gx-small">@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.PausedCount"].Value, Num(Model.PausedPlayers))</p>
+        </div>
+        <div data-stat="pending"><partial name="K/_Stat" model='new KStatVm(L["Admin.GiftRedeem.Pending"].Value, Num(Model.PendingWork), null, 0, null)' /></div>
+        <div data-stat="estimate">
+            <partial name="K/_Stat" model='new KStatVm(L["Admin.GiftRedeem.Estimate"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.Minutes"].Value, Num(minutes)), null, 0, null)' />
+            <p class="k-gx-small">@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.EstimateRate"].Value, Num(Model.CallsPerMinute))</p>
+        </div>
+    </section>
+
+    @if (Model.Paused)
+    {
+        <p class="k-gx-lede" data-redeem-pause-reason="@Model.State.PauseReason">
+            @L[$"Admin.GiftRedeem.PauseReason.{Model.State.PauseReason}"]
+            @if (Model.State.PausedUntilUtc is { } until)
+            {
+                <span>· @L["Admin.GiftRedeem.Until"] <time datetime="@Iso(until)" data-local="both">@Plain(until)</time></span>
+            }
+        </p>
+    }
+
+    <div class="k-gx-actions">
+        @if (Model.Paused)
+        {
+            <form method="post" action="/admin/gift-redeem/resume">
+                @Html.AntiForgeryToken()
+                <k-button type="submit" kind="filled" data-redeem-resume>@L["Admin.GiftRedeem.Resume"]</k-button>
+            </form>
+        }
+        else
+        {
+            <form method="post" action="/admin/gift-redeem/pause">
+                @Html.AntiForgeryToken()
+                <k-button type="submit" kind="glass" data-redeem-pause>@L["Admin.GiftRedeem.Pause"]</k-button>
+            </form>
+        }
+    </div>

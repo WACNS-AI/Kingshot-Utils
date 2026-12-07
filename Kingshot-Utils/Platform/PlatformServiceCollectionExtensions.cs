@@ -62,6 +62,14 @@ public static class PlatformServiceCollectionExtensions
         services.AddSingleton<ISiteSettingsService, SiteSettingsService>();
         services.AddSingleton<SafeSiteSettings>();
         services.AddSingleton<ListFolds>();
+
+        // The catalog store (app_settings): every feature's SettingDef list, the store, the group form's saver and the startup sweep.
+        foreach (var def in SettingsCatalog.All)
+            services.AddSingleton(def);
+        services.AddSingleton<AppSettings>();
+        services.AddSingleton<ISettings>(sp => sp.GetRequiredService<AppSettings>());
+        services.AddSingleton<SettingsGroupService>();
+        services.AddHostedService<RetiredSettingsSweep>();
         return services;
     }
 

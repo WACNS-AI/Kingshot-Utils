@@ -3613,6 +3613,11 @@
     cursor: pointer;
   }
 
+  /* The close button is the one X: the browser's own clear button in the search field would be a second one next to it. */
+  .k-spot input[type="search"]::-webkit-search-cancel-button {
+    appearance: none;
+  }
+
   .k-spot-close:hover {
     color: var(--k-text);
   }

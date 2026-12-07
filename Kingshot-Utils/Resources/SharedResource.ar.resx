@@ -1555,6 +1555,19 @@
   <data name="Admin.Tab.GiftRedeem" xml:space="preserve"><value>الاستبدال التلقائي</value></data>
   <data name="Admin.GiftRedeem.Title" xml:space="preserve"><value>الاستبدال التلقائي</value></data>
   <data name="Admin.GiftRedeem.Help" xml:space="preserve"><value>يُستبدل كل رمز منشور لكل معرّف مسجّل عبر خدمة صفحة رموز الهدايا الرسمية. هذه الخدمة غير رسمية وتعمل بأفضل جهد: إن تعطلت فلا يتأثر إلا هذه النتائج.</value></data>
+  <data name="Admin.GiftRedeem.Tab.Queue" xml:space="preserve"><value>الطابور</value></data>
+  <data name="Admin.GiftRedeem.Tab.Proxies" xml:space="preserve"><value>الوكلاء</value></data>
+  <data name="Admin.GiftRedeem.Tab.Exits" xml:space="preserve"><value>الاتصالات</value></data>
+  <data name="Admin.GiftRedeem.Tab.Limits" xml:space="preserve"><value>الحدود</value></data>
+  <data name="Admin.GiftRedeem.Title.Queue" xml:space="preserve"><value>الاستبدال التلقائي: الطابور</value></data>
+  <data name="Admin.GiftRedeem.Title.Proxies" xml:space="preserve"><value>الاستبدال التلقائي: الوكلاء</value></data>
+  <data name="Admin.GiftRedeem.Title.Exits" xml:space="preserve"><value>الاستبدال التلقائي: الاتصالات</value></data>
+  <data name="Admin.GiftRedeem.Title.Limits" xml:space="preserve"><value>الاستبدال التلقائي: الحدود</value></data>
+  <data name="Admin.GiftRedeem.Help.Queue" xml:space="preserve"><value>يُستبدل كل رمز منشور لكل معرّف مسجّل عبر خدمة صفحة رموز الهدايا الرسمية. هذه الخدمة غير رسمية وتعمل بأفضل جهد: إن تعطلت فلا يتأثر إلا هذه النتائج. هنا: حالة التشغيل وتقدّم كل رمز ومن هو مسجّل.</value></data>
+  <data name="Admin.GiftRedeem.Help.Proxies" xml:space="preserve"><value>الوكلاء المخزّنون التي يستطيع المستبدِل استخدامها: أضفها وافحصها واحذفها، وحدّد طريقة فحصها.</value></data>
+  <data name="Admin.GiftRedeem.Help.Exits" xml:space="preserve"><value>حال كل اتصال: الخادم نفسه وكل وكيل، مع عدد مكالماته ومشاكله ووقت راحته.</value></data>
+  <data name="Admin.GiftRedeem.Help.Limits" xml:space="preserve"><value>مدى سرعة عمل المستبدِل وحجمه، ومن يحق له التسجيل، ومزامنة القوائم وreCAPTCHA وعنوان الخدمة ومفتاحها.</value></data>
+  <data name="Admin.GiftRedeem.ExitsNone" xml:space="preserve"><value>لم يُستخدم أي اتصال بعد. تخرج المكالمات عبر الخادم نفسه إلى أن تُضاف وكلاء.</value></data>
   <data name="Admin.GiftRedeem.PublicPage" xml:space="preserve"><value>صفحة التسجيل العامة</value></data>
   <data name="Admin.GiftRedeem.Status" xml:space="preserve"><value>حالة الاستبدال التلقائي</value></data>
   <data name="Admin.GiftRedeem.State" xml:space="preserve"><value>الحالة</value></data>
@@ -3641,4 +3654,70 @@
   <data name="Kingdoms.NotStored" xml:space="preserve"><value>لم نحفظ هذه المملكة بعد.</value></data>
   <data name="Kingdoms.LoadNow" xml:space="preserve"><value>حمّله الآن</value></data>
   <data name="Kingdoms.TryAgainAfter" xml:space="preserve"><value>حاول مجددًا بعد {0} بتوقيت UTC</value></data>
+  <data name="Page.Advisor" xml:space="preserve"><value>المستشار</value></data>
+  <data name="Page.Pairings" xml:space="preserve"><value>مواجهات حرب الممالك</value></data>
+  <data name="Page.ComparePlayers" xml:space="preserve"><value>مقارنة اللاعبين</value></data>
+  <data name="Page.CompareAlliances" xml:space="preserve"><value>مقارنة التحالفات</value></data>
+  <data name="Page.Boards" xml:space="preserve"><value>لوحات صدارة مملكتي</value></data>
+  <data name="Page.home.Words" xml:space="preserve"><value>الرئيسية, بداية, رئيسية</value></data>
+  <data name="Page.players.Words" xml:space="preserve"><value>لاعب, لاعبين, حاكم, بحث, قوة</value></data>
+  <data name="Page.alliances.Words" xml:space="preserve"><value>تحالف, تحالفات, نقابة, وسم, بحث</value></data>
+  <data name="Page.kingdoms.Words" xml:space="preserve"><value>مملكة, ممالك, سيرفر, تصفح, لوحة</value></data>
+  <data name="Page.kvk.Words" xml:space="preserve"><value>حرب, تحضير, معركة, كفك</value></data>
+  <data name="Page.events.Words" xml:space="preserve"><value>فعاليات, تقويم, جدول, قادم</value></data>
+  <data name="Page.sign-ups.Words" xml:space="preserve"><value>تسجيل, سجل, انضمام, تشكيلة</value></data>
+  <data name="Page.bear-hunt.Words" xml:space="preserve"><value>دب, صيد, ضرر, فخ</value></data>
+  <data name="Page.gift-codes.Words" xml:space="preserve"><value>كود, رمز, رموز, هدية, هدايا, استرداد</value></data>
+  <data name="Page.watchlist.Words" xml:space="preserve"><value>متابعة, قائمة, مفضلة, حفظ</value></data>
+  <data name="Page.history.Words" xml:space="preserve"><value>هادئ, خامل, غير نشط, تاريخ, سجل</value></data>
+  <data name="Page.plans.Words" xml:space="preserve"><value>خطط, خطة, اشتراك, مميز</value></data>
+  <data name="Page.privacy.Words" xml:space="preserve"><value>خصوصية, بيانات, حذف, سياسة</value></data>
+  <data name="Page.account.Words" xml:space="preserve"><value>حساب, ملف, تسجيل خروج, ربط, مطالبة</value></data>
+  <data name="Page.advisor.Words" xml:space="preserve"><value>مستشار, ترقية, خطة, بناء</value></data>
+  <data name="Page.pairings.Words" xml:space="preserve"><value>مواجهات, قرعة, خصوم, حرب</value></data>
+  <data name="Page.compare-players.Words" xml:space="preserve"><value>مقارنة, قارن, لاعبين, مقابل</value></data>
+  <data name="Page.compare-alliances.Words" xml:space="preserve"><value>مقارنة, قارن, تحالفات, مقابل</value></data>
+  <data name="Page.boards.Words" xml:space="preserve"><value>لوحة, لوحات, ترتيب, أفضل, مملكتي</value></data>
+  <data name="Page.signin.Words" xml:space="preserve"><value>دخول, تسجيل دخول, حساب</value></data>
+  <data name="Page.admin-overview.Words" xml:space="preserve"><value>نظرة, لوحة, تحكم, انتباه</value></data>
+  <data name="Page.admin-status.Words" xml:space="preserve"><value>حالة, صحة, مهام</value></data>
+  <data name="Page.admin-events.Words" xml:space="preserve"><value>فعاليات, جدول, تسجيل, تعديل</value></data>
+  <data name="Page.admin-eventtypes.Words" xml:space="preserve"><value>أنواع الفعاليات, فئات</value></data>
+  <data name="Page.admin-bearhunt.Words" xml:space="preserve"><value>دب, صيد, نتائج, حضور, ضرر</value></data>
+  <data name="Page.admin-giftcodes.Words" xml:space="preserve"><value>أكواد, هدايا, إضافة, مكافآت</value></data>
+  <data name="Page.admin-giftredeem.Words" xml:space="preserve"><value>استرداد تلقائي, استرداد, أعضاء, أكواد</value></data>
+  <data name="Page.admin-users.Words" xml:space="preserve"><value>مستخدمون, حسابات, أعضاء, أدوار, مديرون</value></data>
+  <data name="Page.admin-claims.Words" xml:space="preserve"><value>مطالبات, تحقق, لقطة, تذكرة, لاعب</value></data>
+  <data name="Page.admin-plans.Words" xml:space="preserve"><value>خطط, مستويات, حدود, مميز</value></data>
+  <data name="Page.admin-access.Words" xml:space="preserve"><value>صلاحيات, ميزات, جمهور, أذونات</value></data>
+  <data name="Page.admin-providers.Words" xml:space="preserve"><value>مزودو الدخول, دخول, ديسكورد, قوقل</value></data>
+  <data name="Page.admin-removals.Words" xml:space="preserve"><value>إزالة, طلبات, خصوصية, حذف</value></data>
+  <data name="Page.admin-apiaccounts.Words" xml:space="preserve"><value>حسابات api, حصة, مفاتيح</value></data>
+  <data name="Page.admin-keys.Words" xml:space="preserve"><value>مفاتيح api, مجموعة, حصة</value></data>
+  <data name="Page.admin-usage.Words" xml:space="preserve"><value>استخدام, حصة, طلبات, حد</value></data>
+  <data name="Page.admin-crawler.Words" xml:space="preserve"><value>زاحف, تحديث, بحث, اقتراحات</value></data>
+  <data name="Page.admin-data.Words" xml:space="preserve"><value>بيانات, قاعدة, تخزين, ممالك, لاعبين</value></data>
+  <data name="Page.admin-datareset.Words" xml:space="preserve"><value>إعادة, مسح, تصفير, بيانات</value></data>
+  <data name="Page.admin-history.Words" xml:space="preserve"><value>تاريخ, لقطات, احتفاظ, اتجاهات</value></data>
+  <data name="Page.admin-settings.Words" xml:space="preserve"><value>إعدادات, اسم, مملكة, تكوين</value></data>
+  <data name="Page.admin-controls.Words" xml:space="preserve"><value>تحكم, مفاتيح, صيانة, إيقاف, تشغيل</value></data>
+  <data name="Page.admin-password.Words" xml:space="preserve"><value>كلمة المرور, تغيير, أمان</value></data>
+  <data name="Page.admin-traffic.Words" xml:space="preserve"><value>زيارات, زوار, طلبات, إحصاءات</value></data>
+  <data name="Page.admin-blocking.Words" xml:space="preserve"><value>حظر, منع, عنوان, حد</value></data>
+  <data name="Page.admin-audit.Words" xml:space="preserve"><value>سجل التدقيق, تغييرات, من فعل</value></data>
+  <data name="Page.admin-errors.Words" xml:space="preserve"><value>أخطاء, استثناءات, أعطال</value></data>
+  <data name="Page.admin-logs.Words" xml:space="preserve"><value>سجلات, سجل, تصحيح</value></data>
+  <data name="Page.admin-sitelog.Words" xml:space="preserve"><value>سجل الموقع, جلب, مصدر</value></data>
+  <data name="Settings.Group.Save" xml:space="preserve"><value>حفظ الإعدادات</value></data>
+  <data name="Settings.Group.Saved" xml:space="preserve"><value>تم حفظ الإعدادات.</value></data>
+  <data name="Settings.Group.Errors" xml:space="preserve"><value>لم يُحفظ شيء. صحّح الحقول المعلَّمة أدناه ثم احفظ من جديد.</value></data>
+  <data name="Settings.Field.Modified" xml:space="preserve"><value>معدَّل</value></data>
+  <data name="Settings.Field.Default" xml:space="preserve"><value>الافتراضي: {0}.</value></data>
+  <data name="Settings.Field.SecretSet" xml:space="preserve"><value>محدَّد (اتركه فارغًا للإبقاء عليه)</value></data>
+  <data name="Settings.Error.Invalid" xml:space="preserve"><value>هذه القيمة غير صالحة.</value></data>
+  <data name="Settings.Error.TooLow" xml:space="preserve"><value>أدنى قيمة مسموحة هي {0}.</value></data>
+  <data name="Settings.Error.TooHigh" xml:space="preserve"><value>أعلى قيمة مسموحة هي {0}.</value></data>
+  <data name="Settings.Error.NotAllowed" xml:space="preserve"><value>اختر واحدًا من: {0}.</value></data>
+  <data name="Settings.Error.UnknownKey" xml:space="preserve"><value>هذا الإعداد غير موجود.</value></data>
+  <data name="Settings.Error.Retired" xml:space="preserve"><value>هذا الإعداد متقاعد ولا يمكن تغييره.</value></data>
 </root>

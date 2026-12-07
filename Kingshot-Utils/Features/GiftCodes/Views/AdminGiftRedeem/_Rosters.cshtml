@@ -1,0 +1,59 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.GiftCodes.Controllers
+@using Kingshot_Utils.Settings
+@using Kingshot_Utils.Features.GiftCodes
+@using Kingshot_Utils.Features.GiftCodes.Redeem
+@using static Kingshot_Utils.Features.GiftCodes.RedeemViewHelpers
+@model AdminGiftRedeemPageModel
+@{ var s = Model.Settings; }
+    <section class="k-card k-gx-sec" aria-labelledby="rosters-title">
+        <header class="k-gx-head">
+            <h2 class="k-gx-title" id="rosters-title">@L["Admin.GiftRedeem.Rosters"]</h2>
+        </header>
+        <p class="k-gx-lede">@L["Admin.GiftRedeem.RostersHelp"]</p>
+        <form method="post" action="/admin/gift-redeem/roster" class="k-gx-form" data-redeem-roster>
+            @Html.AntiForgeryToken()
+            <k-field label="@L["Admin.GiftRedeem.Kingdom"].Value">
+                <input id="r-kid" name="kid" type="text" inputmode="numeric" dir="ltr" required value="@s.HomeKingdomId" />
+            </k-field>
+            <k-field label="@L["Admin.GiftRedeem.Tag"].Value">
+                <input id="r-tag" name="tag" type="text" dir="ltr" maxlength="10" required value="@s.HomeAllianceTag" />
+            </k-field>
+            <div class="k-gx-actions">
+                <k-button type="submit" kind="filled">@L["Admin.GiftRedeem.RegisterRoster"]</k-button>
+                <k-button type="submit" formaction="/admin/gift-redeem/sync" kind="glass">@L["Admin.GiftRedeem.AddSync"]</k-button>
+            </div>
+        </form>
+
+        <h3 class="k-gx-sub">@L["Admin.GiftRedeem.SyncList"]</h3>
+        @if (s.GiftRedeemSyncAlliances.Count == 0)
+        {
+            <p class="k-gx-lede" data-sync-empty>@L["Admin.GiftRedeem.SyncEmpty"]</p>
+        }
+        else
+        {
+            <ul class="k-gx-chips">
+                @foreach (var a in s.GiftRedeemSyncAlliances)
+                {
+                    <li data-sync="@a">
+                        <span class="k-badge"><code dir="ltr">@a</code></span>
+                        <k-confirm trigger="@L["Admin.GiftCodes.Remove"].Value" trigger-label="@($"{L["Admin.GiftCodes.Remove"].Value} {a}")" question="@L["Admin.GiftRedeem.SyncRemoveQuestion"].Value">
+                            <form method="post" action="/admin/gift-redeem/sync/remove">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="entry" value="@a" />
+                                <k-button type="submit" kind="glass" size="sm" class="k-danger">@L["Admin.GiftCodes.Remove"]</k-button>
+                            </form>
+                        </k-confirm>
+                    </li>
+                }
+            </ul>
+            <p class="k-gx-lede">
+                @L["Admin.GiftRedeem.LastSync"]
+                @if (Model.State.LastSyncUtc is { } ls) { <time datetime="@Iso(ls)" data-local="both">@Plain(ls)</time> } else { <span>—</span> }
+            </p>
+            <form method="post" action="/admin/gift-redeem/sync/run">
+                @Html.AntiForgeryToken()
+                <k-button type="submit" kind="glass" size="sm">@L["Admin.GiftRedeem.SyncNow"]</k-button>
+            </form>
+        }
+    </section>

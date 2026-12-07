@@ -1,0 +1,22 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.GiftCodes.Controllers
+@using Kingshot_Utils.Settings
+@using Kingshot_Utils.Features.GiftCodes
+@using Kingshot_Utils.Features.GiftCodes.Redeem
+@using static Kingshot_Utils.Features.GiftCodes.RedeemViewHelpers
+@model AdminGiftRedeemPageModel
+    <section class="k-card k-gx-sec" aria-labelledby="redeem-add-players">
+        <header class="k-gx-head">
+            <h2 class="k-gx-title" id="redeem-add-players">@L["Admin.GiftRedeem.AddPlayers"]</h2>
+        </header>
+        <p class="k-gx-lede">@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.AddPlayersHelp"].Value, GiftCodePlayers.MaxOwnerIds)</p>
+        <form method="post" action="/admin/gift-redeem/players/add" class="k-gx-stack" data-redeem-add-players>
+            @Html.AntiForgeryToken()
+            <k-field label="@L["Admin.GiftRedeem.PlayerIds"].Value">
+                <textarea id="p-ids" name="ids" dir="ltr" rows="3" spellcheck="false" required inputmode="numeric" placeholder="134423818, 183828662"></textarea>
+            </k-field>
+            <div class="k-gx-actions">
+                <k-button type="submit" kind="filled">@L["Admin.GiftRedeem.AddPlayersButton"]</k-button>
+            </div>
+        </form>
+    </section>
