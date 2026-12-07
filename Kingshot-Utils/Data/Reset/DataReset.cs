@@ -54,6 +54,7 @@ public static class DataGroups
         "user_roles",
         "user_plans",
         "user_preference",
+        "user_recent_search",
         "view_as_sessions",
         "user_passwords",
         "password_links",

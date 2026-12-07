@@ -19,8 +19,23 @@ public sealed record PlayerHit(
     int? Kid,
     string? AllianceTag,
     long? Power,
-    DateTime UpdatedUtc
+    DateTime UpdatedUtc,
+    int? TcLevel = null
 );
+
+/// <summary>The filters of a player search (S3 §5.2): kingdom, alliance tag, power range and town-center range. A null part is not applied.</summary>
+public sealed record PlayerFilter(int? Kid = null, string? AllianceTag = null, long? PowerMin = null, long? PowerMax = null, int? TcMin = null, int? TcMax = null)
+{
+    public bool IsEmpty => Kid is null && AllianceTag is null && PowerMin is null && PowerMax is null && TcMin is null && TcMax is null;
+
+    public bool HasTc => TcMin is not null || TcMax is not null;
+}
+
+/// <summary>The filters of an alliance search: kingdom and power range.</summary>
+public sealed record AllianceFilter(int? Kid = null, long? PowerMin = null, long? PowerMax = null)
+{
+    public bool IsEmpty => Kid is null && PowerMin is null && PowerMax is null;
+}
 
 public sealed record AllianceHit(int Kid, string Tag, long? Aid, string? Name, long? Power, int? MemberCount, DateTime UpdatedUtc);
 
@@ -40,7 +55,7 @@ public sealed class SearchIndex(
     private const string PowerBoardPlayers = "personal_power";
     private const string PowerBoardAlliances = "alliance_power";
 
-    private sealed record PlayerRow(long GovernorId, long? Uid, string NickName, int? Kid, string? Tag, long? Power, bool TagKnown);
+    private sealed record PlayerRow(long GovernorId, long? Uid, string NickName, int? Kid, string? Tag, long? Power, bool TagKnown, int? Tc = null);
 
     private sealed record AllianceRow(int Kid, string Tag, long? Aid, string? Name, long? Power, int? Members);
 
@@ -105,7 +120,7 @@ public sealed class SearchIndex(
                     foreach (var m in a.Members ?? [])
                     {
                         if (m.GovernorId is { } gid && !string.IsNullOrWhiteSpace(m.NickName))
-                            players.Add(new PlayerRow(gid, m.Uid, m.NickName!, (int?)(m.Kid ?? k), tag, m.Power, true));
+                            players.Add(new PlayerRow(gid, m.Uid, m.NickName!, (int?)(m.Kid ?? k), tag, m.Power, true, m.TownCenterLevel));
                     }
                 }
 
@@ -129,7 +144,7 @@ public sealed class SearchIndex(
         if (p is null || gid is null || string.IsNullOrWhiteSpace(p.NickName))
             return;
         // A full player record is authoritative about the alliance, including having none.
-        players.Add(new PlayerRow(gid.Value, p.Uid ?? p.Player?.Uid, p.NickName!, (int?)p.Kid, p.Alliance?.Abbr, p.Power, true));
+        players.Add(new PlayerRow(gid.Value, p.Uid ?? p.Player?.Uid, p.NickName!, (int?)p.Kid, p.Alliance?.Abbr, p.Power, true, p.TownCenterLevel));
     }
 
     private static void AddBoard(RankBoardDto? board, int? kid, List<PlayerRow> players, List<AllianceRow> alliances)
@@ -173,7 +188,7 @@ public sealed class SearchIndex(
         foreach (var chunk in rows.Chunk(200))
         {
             var sql = new StringBuilder(
-                "INSERT INTO search_players (governor_id, uid, nick_name, kid, alliance_tag, power, updated_utc) VALUES "
+                "INSERT INTO search_players (governor_id, uid, nick_name, kid, alliance_tag, power, tc_level, updated_utc) VALUES "
             );
             var args = new DynamicParameters();
             for (var i = 0; i < chunk.Length; i++)
@@ -181,20 +196,21 @@ public sealed class SearchIndex(
                 var r = chunk[i];
                 if (i > 0)
                     sql.Append(',');
-                sql.Append(CultureInfo.InvariantCulture, $"(@g{i},@u{i},@n{i},@k{i},@t{i},@p{i},@now)");
+                sql.Append(CultureInfo.InvariantCulture, $"(@g{i},@u{i},@n{i},@k{i},@t{i},@p{i},@c{i},@now)");
                 args.Add($"g{i}", r.GovernorId);
                 args.Add($"u{i}", r.Uid);
                 args.Add($"n{i}", Cap(r.NickName, 100));
                 args.Add($"k{i}", r.Kid);
                 args.Add($"t{i}", string.IsNullOrWhiteSpace(r.Tag) ? null : Cap(r.Tag, 20));
                 args.Add($"p{i}", r.Power);
+                args.Add($"c{i}", r.Tc);
             }
 
             args.Add("now", time.GetUtcNow().UtcDateTime);
             sql.Append(
                 " AS new ON DUPLICATE KEY UPDATE nick_name = new.nick_name, uid = COALESCE(new.uid, search_players.uid), "
                     + $"kid = COALESCE(new.kid, search_players.kid), alliance_tag = {tagUpdate}, "
-                    + "power = COALESCE(new.power, search_players.power), updated_utc = new.updated_utc"
+                    + "power = COALESCE(new.power, search_players.power), tc_level = COALESCE(new.tc_level, search_players.tc_level), updated_utc = new.updated_utc"
             );
             await db.ExecuteAsync(sql.ToString(), args, ct);
         }
@@ -239,34 +255,32 @@ public sealed class SearchIndex(
     /// Players whose name contains <paramref name="q"/> (or whose governor id / uid is <paramref name="q"/>): exact name
     /// first, then names starting with it, then the rest, each by power.
     /// </summary>
-    public async Task<IReadOnlyList<PlayerHit>> SearchPlayersAsync(string q, int limit, CancellationToken ct = default)
+    public Task<IReadOnlyList<PlayerHit>> SearchPlayersAsync(string q, int limit, CancellationToken ct = default) =>
+        SearchPlayersAsync(q, limit, null, ct);
+
+    /// <summary><see cref="SearchPlayersAsync(string, int, CancellationToken)"/> narrowed by <paramref name="filter"/> (kingdom, tag, power, TC).</summary>
+    public async Task<IReadOnlyList<PlayerHit>> SearchPlayersAsync(string q, int limit, PlayerFilter? filter, CancellationToken ct = default)
     {
         q = q.Trim();
         if (q.Length == 0)
             return [];
         var phrase = FullTextPhrase(q);
-        var sql = $"SELECT * FROM ({PlayerMatches(PlayerCols, phrase)}) hits {PlayerOrder} LIMIT @limit";
-        var rows = await db.QueryAsync<PlayerHitRow>(
-            sql,
-            new
-            {
-                id = QueryId(q),
-                q,
-                like = EscapeLike(q),
-                phrase,
-                limit,
-            },
-            readOnly: true,
-            ct: ct
-        );
+        var args = TextArgs(q, phrase);
+        args.Add("limit", limit);
+        var where = PlayerWhere(filter, args);
+        var sql = $"SELECT * FROM ({PlayerMatches(PlayerCols, phrase)}) hits {where} {PlayerOrder} LIMIT @limit";
+        var rows = await db.QueryAsync<PlayerHitRow>(sql, args, readOnly: true, ct: ct);
         return rows.Select(ToHit).ToList();
     }
 
     /// <summary>
-    /// One page of <see cref="SearchPlayersAsync"/>'s matches, in the same order. The whole result is capped at
+    /// One page of <see cref="SearchPlayersAsync(string, int, CancellationToken)"/>'s matches, in the same order. The whole result is capped at
     /// <paramref name="reachCap"/> rows, so <c>Total</c> is <c>min(matches, reachCap)</c> and no page reaches past it.
     /// </summary>
-    public async Task<Paged<PlayerHit>> SearchPlayersPagedAsync(string q, PageRequest request, int reachCap, CancellationToken ct = default)
+    public Task<Paged<PlayerHit>> SearchPlayersPagedAsync(string q, PageRequest request, int reachCap, CancellationToken ct = default) =>
+        SearchPlayersPagedAsync(q, request, reachCap, null, ct);
+
+    public async Task<Paged<PlayerHit>> SearchPlayersPagedAsync(string q, PageRequest request, int reachCap, PlayerFilter? filter, CancellationToken ct = default)
     {
         q = q.Trim();
         if (q.Length == 0)
@@ -274,18 +288,14 @@ public sealed class SearchIndex(
         var phrase = FullTextPhrase(q);
         var cap = Math.Max(0, reachCap);
         var take = Math.Clamp(cap - request.Offset, 0, request.Size);
-        var args = new
-        {
-            id = QueryId(q),
-            q,
-            like = EscapeLike(q),
-            phrase,
-            reachCap = cap,
-            take,
-            offset = request.Offset,
-        };
+        var args = TextArgs(q, phrase);
+        args.Add("reachCap", cap);
+        args.Add("take", take);
+        args.Add("offset", request.Offset);
+        var where = PlayerWhere(filter, args);
+        var countCols = where.Length == 0 ? "governor_id AS GovernorId" : PlayerCols;
         var total = await db.QuerySingleOrDefaultAsync<long>(
-            $"SELECT COUNT(*) FROM ({PlayerMatches("governor_id AS GovernorId", phrase)} LIMIT @reachCap) c",
+            $"SELECT COUNT(*) FROM (SELECT * FROM ({PlayerMatches(countCols, phrase)}) hits {where} LIMIT @reachCap) c",
             args,
             readOnly: true,
             ct: ct
@@ -294,7 +304,7 @@ public sealed class SearchIndex(
         if (take > 0)
         {
             var rows = await db.QueryAsync<PlayerHitRow>(
-                $"SELECT * FROM ({PlayerMatches(PlayerCols, phrase)}) hits {PlayerOrder} LIMIT @take OFFSET @offset",
+                $"SELECT * FROM ({PlayerMatches(PlayerCols, phrase)}) hits {where} {PlayerOrder} LIMIT @take OFFSET @offset",
                 args,
                 readOnly: true,
                 ct: ct
@@ -305,39 +315,114 @@ public sealed class SearchIndex(
         return Paged<PlayerHit>.Of(items, total, request);
     }
 
+    /// <summary>
+    /// Players by filters alone, strongest first (<c>power DESC, governor_id</c>). The caller makes sure a kingdom or an alliance tag is among the
+    /// filters, so the scan stays on an index (<c>ix_search_players_kid_power</c>, <c>ix_search_players_tag_power</c>).
+    /// </summary>
+    public async Task<Paged<PlayerHit>> FilterPlayersPagedAsync(PlayerFilter filter, PageRequest request, int reachCap, CancellationToken ct = default)
+    {
+        var cap = Math.Max(0, reachCap);
+        var take = Math.Clamp(cap - request.Offset, 0, request.Size);
+        var args = new DynamicParameters();
+        args.Add("reachCap", cap);
+        args.Add("take", take);
+        args.Add("offset", request.Offset);
+        var where = PlayerWhere(filter, args, "");
+        var total = await db.QuerySingleOrDefaultAsync<long>(
+            $"SELECT COUNT(*) FROM (SELECT 1 FROM search_players WHERE {VisiblePlayer}{where} LIMIT @reachCap) c",
+            args,
+            readOnly: true,
+            ct: ct
+        );
+        IReadOnlyList<PlayerHit> items = [];
+        if (take > 0)
+        {
+            var rows = await db.QueryAsync<PlayerHitRow>(
+                $"SELECT {PlayerCols} FROM search_players WHERE {VisiblePlayer}{where} ORDER BY power DESC, governor_id LIMIT @take OFFSET @offset",
+                args,
+                readOnly: true,
+                ct: ct
+            );
+            items = rows.Select(ToHit).ToList();
+        }
+
+        return Paged<PlayerHit>.Of(items, total, request);
+    }
+
+    /// <summary>
+    /// How many players a search matches whose town-center level is not stored, ignoring the TC part of <paramref name="filter"/>: the number the page
+    /// says are hidden while a TC filter is on. <paramref name="q"/> empty means a filter-only search.
+    /// </summary>
+    public async Task<int> CountPlayersWithoutTcAsync(string q, PlayerFilter filter, CancellationToken ct = default)
+    {
+        q = q.Trim();
+        var args = q.Length == 0 ? new DynamicParameters() : TextArgs(q, FullTextPhrase(q));
+        var rest = filter with { TcMin = null, TcMax = null };
+        if (q.Length == 0)
+        {
+            var w = PlayerWhere(rest, args, "");
+            return await db.ExecuteScalarAsync<int>($"SELECT COUNT(*) FROM (SELECT 1 FROM search_players WHERE tc_level IS NULL AND {VisiblePlayer}{w} LIMIT 100000) c", args, ct);
+        }
+
+        var where = PlayerWhere(rest, args);
+        var phrase = FullTextPhrase(q);
+        return await db.ExecuteScalarAsync<int>(
+            $"SELECT COUNT(*) FROM (SELECT * FROM ({PlayerMatches(PlayerCols, phrase)}) hits {(where.Length == 0 ? "WHERE" : where + " AND")} TcLevel IS NULL LIMIT 100000) c",
+            args,
+            ct
+        );
+    }
+
+    /// <summary>One stored, visible player by governor id (an opted-out player is not returned), or null.</summary>
+    public async Task<PlayerHit?> GetPlayerAsync(long governorId, CancellationToken ct = default)
+    {
+        var row = await db.QuerySingleOrDefaultAsync<PlayerHitRow>(
+            $"SELECT {PlayerCols} FROM search_players WHERE governor_id = @governorId AND {VisiblePlayer}",
+            new { governorId },
+            readOnly: true,
+            ct: ct
+        );
+        return row is null ? null : ToHit(row);
+    }
+
+    /// <summary>One stored alliance by kingdom and tag (the tag is case-sensitive, as in the game), or null.</summary>
+    public async Task<AllianceHit?> GetAllianceAsync(int kid, string tag, CancellationToken ct = default)
+    {
+        var row = await db.QuerySingleOrDefaultAsync<AllianceHitRow>(
+            $"SELECT {AllianceCols} FROM search_alliances WHERE kid = @kid AND tag = @tag",
+            new { kid, tag },
+            readOnly: true,
+            ct: ct
+        );
+        return row is null ? null : ToHit(row);
+    }
+
     /// <summary>Alliances whose tag or name matches <paramref name="q"/>: exact tag first, then tag/name prefixes, then names containing it.</summary>
-    public async Task<IReadOnlyList<AllianceHit>> SearchAlliancesAsync(string q, int limit, CancellationToken ct = default)
+    public Task<IReadOnlyList<AllianceHit>> SearchAlliancesAsync(string q, int limit, CancellationToken ct = default) =>
+        SearchAlliancesAsync(q, limit, null, ct);
+
+    public async Task<IReadOnlyList<AllianceHit>> SearchAlliancesAsync(string q, int limit, AllianceFilter? filter, CancellationToken ct = default)
     {
         q = q.Trim();
         if (q.Length == 0)
             return [];
         var phrase = FullTextPhrase(q);
-        var sql = $"SELECT * FROM ({AllianceMatches(AllianceCols, phrase)}) hits {AllianceOrder} LIMIT @limit";
-        var rows = await db.QueryAsync<AllianceHitRow>(
-            sql,
-            new
-            {
-                q,
-                like = EscapeLike(q),
-                phrase,
-                limit,
-            },
-            readOnly: true,
-            ct: ct
-        );
+        var args = TextArgs(q, phrase);
+        args.Add("limit", limit);
+        var where = AllianceWhere(filter, args);
+        var sql = $"SELECT * FROM ({AllianceMatches(AllianceCols, phrase)}) hits {where} {AllianceOrder} LIMIT @limit";
+        var rows = await db.QueryAsync<AllianceHitRow>(sql, args, readOnly: true, ct: ct);
         return rows.Select(ToHit).ToList();
     }
 
     /// <summary>
-    /// One page of <see cref="SearchAlliancesAsync"/>'s matches, in the same order, with the whole result capped at
-    /// <paramref name="reachCap"/> rows (see <see cref="SearchPlayersPagedAsync"/>).
+    /// One page of <see cref="SearchAlliancesAsync(string, int, CancellationToken)"/>'s matches, in the same order, with the whole result capped at
+    /// <paramref name="reachCap"/> rows (see <see cref="SearchPlayersPagedAsync(string, PageRequest, int, CancellationToken)"/>).
     /// </summary>
-    public async Task<Paged<AllianceHit>> SearchAlliancesPagedAsync(
-        string q,
-        PageRequest request,
-        int reachCap,
-        CancellationToken ct = default
-    )
+    public Task<Paged<AllianceHit>> SearchAlliancesPagedAsync(string q, PageRequest request, int reachCap, CancellationToken ct = default) =>
+        SearchAlliancesPagedAsync(q, request, reachCap, null, ct);
+
+    public async Task<Paged<AllianceHit>> SearchAlliancesPagedAsync(string q, PageRequest request, int reachCap, AllianceFilter? filter, CancellationToken ct = default)
     {
         q = q.Trim();
         if (q.Length == 0)
@@ -345,17 +430,14 @@ public sealed class SearchIndex(
         var phrase = FullTextPhrase(q);
         var cap = Math.Max(0, reachCap);
         var take = Math.Clamp(cap - request.Offset, 0, request.Size);
-        var args = new
-        {
-            q,
-            like = EscapeLike(q),
-            phrase,
-            reachCap = cap,
-            take,
-            offset = request.Offset,
-        };
+        var args = TextArgs(q, phrase);
+        args.Add("reachCap", cap);
+        args.Add("take", take);
+        args.Add("offset", request.Offset);
+        var where = AllianceWhere(filter, args);
+        var countCols = where.Length == 0 ? "kid AS Kid, tag AS Tag" : AllianceCols;
         var total = await db.QuerySingleOrDefaultAsync<long>(
-            $"SELECT COUNT(*) FROM ({AllianceMatches("kid AS Kid, tag AS Tag", phrase)} LIMIT @reachCap) c",
+            $"SELECT COUNT(*) FROM (SELECT * FROM ({AllianceMatches(countCols, phrase)}) hits {where} LIMIT @reachCap) c",
             args,
             readOnly: true,
             ct: ct
@@ -364,7 +446,7 @@ public sealed class SearchIndex(
         if (take > 0)
         {
             var rows = await db.QueryAsync<AllianceHitRow>(
-                $"SELECT * FROM ({AllianceMatches(AllianceCols, phrase)}) hits {AllianceOrder} LIMIT @take OFFSET @offset",
+                $"SELECT * FROM ({AllianceMatches(AllianceCols, phrase)}) hits {where} {AllianceOrder} LIMIT @take OFFSET @offset",
                 args,
                 readOnly: true,
                 ct: ct
@@ -375,8 +457,90 @@ public sealed class SearchIndex(
         return Paged<AllianceHit>.Of(items, total, request);
     }
 
+    private static DynamicParameters TextArgs(string q, string? phrase)
+    {
+        var args = new DynamicParameters();
+        args.Add("id", QueryId(q));
+        args.Add("q", q);
+        args.Add("like", EscapeLike(q));
+        args.Add("phrase", phrase);
+        return args;
+    }
+
+    /// <summary>The filter's conditions on the aliased columns of a match set, as <c>WHERE ...</c> (empty when there is none), values as parameters.</summary>
+    private static string PlayerWhere(PlayerFilter? f, DynamicParameters args, string lead = "WHERE")
+    {
+        if (f is null || f.IsEmpty)
+            return "";
+        var parts = new List<string>();
+        var column = lead.Length == 0 ? (Func<string, string>)(c => c switch { "Kid" => "kid", "AllianceTag" => "alliance_tag", "Power" => "power", _ => "tc_level" }) : c => c;
+        if (f.Kid is { } kid)
+        {
+            parts.Add($"{column("Kid")} = @fkid");
+            args.Add("fkid", kid);
+        }
+
+        if (f.AllianceTag is { Length: > 0 } tag)
+        {
+            parts.Add($"{column("AllianceTag")} COLLATE utf8mb4_0900_ai_ci = @ftag");
+            args.Add("ftag", tag);
+        }
+
+        if (f.PowerMin is { } pmin)
+        {
+            parts.Add($"{column("Power")} >= @fpmin");
+            args.Add("fpmin", pmin);
+        }
+
+        if (f.PowerMax is { } pmax)
+        {
+            parts.Add($"{column("Power")} <= @fpmax");
+            args.Add("fpmax", pmax);
+        }
+
+        if (f.TcMin is { } tmin)
+        {
+            parts.Add($"{column("TcLevel")} >= @ftmin");
+            args.Add("ftmin", tmin);
+        }
+
+        if (f.TcMax is { } tmax)
+        {
+            parts.Add($"{column("TcLevel")} <= @ftmax");
+            args.Add("ftmax", tmax);
+        }
+
+        return parts.Count == 0 ? "" : (lead.Length == 0 ? " AND " : lead + " ") + string.Join(" AND ", parts);
+    }
+
+    private static string AllianceWhere(AllianceFilter? f, DynamicParameters args)
+    {
+        if (f is null || f.IsEmpty)
+            return "";
+        var parts = new List<string>();
+        if (f.Kid is { } kid)
+        {
+            parts.Add("Kid = @fkid");
+            args.Add("fkid", kid);
+        }
+
+        if (f.PowerMin is { } pmin)
+        {
+            parts.Add("Power >= @fpmin");
+            args.Add("fpmin", pmin);
+        }
+
+        if (f.PowerMax is { } pmax)
+        {
+            parts.Add("Power <= @fpmax");
+            args.Add("fpmax", pmax);
+        }
+
+        return "WHERE " + string.Join(" AND ", parts);
+    }
+
     private const string PlayerCols =
-        "governor_id AS GovernorId, uid AS Uid, nick_name AS NickName, kid AS Kid, alliance_tag AS AllianceTag, power AS Power, updated_utc AS UpdatedUtc";
+        "governor_id AS GovernorId, uid AS Uid, nick_name AS NickName, kid AS Kid, alliance_tag AS AllianceTag, power AS Power, updated_utc AS UpdatedUtc, tc_level AS TcLevel";
 
     // The ranking shared by the suggestions and the paged results, so the two cannot drift apart. Each ends on the
     // table's primary key, so ties (same relevance and power, or no power) keep one order across LIMIT/OFFSET pages.
@@ -419,7 +583,7 @@ public sealed class SearchIndex(
     private static long QueryId(string q) => long.TryParse(q, NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n : -1;
 
     private static PlayerHit ToHit(PlayerHitRow r) =>
-        new(r.GovernorId, r.Uid, r.NickName, r.Kid, r.AllianceTag, r.Power, DateTime.SpecifyKind(r.UpdatedUtc, DateTimeKind.Utc));
+        new(r.GovernorId, r.Uid, r.NickName, r.Kid, r.AllianceTag, r.Power, DateTime.SpecifyKind(r.UpdatedUtc, DateTimeKind.Utc), r.TcLevel);
 
     private static AllianceHit ToHit(AllianceHitRow r) =>
         new(r.Kid, r.Tag, r.Aid, r.Name, r.Power, r.MemberCount, DateTime.SpecifyKind(r.UpdatedUtc, DateTimeKind.Utc));
@@ -641,6 +805,7 @@ public sealed class SearchIndex(
         public string? AllianceTag { get; set; }
         public long? Power { get; set; }
         public DateTime UpdatedUtc { get; set; }
+        public int? TcLevel { get; set; }
     }
 
     private sealed class AllianceHitRow
