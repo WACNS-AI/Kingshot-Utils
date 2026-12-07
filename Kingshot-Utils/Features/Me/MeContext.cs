@@ -92,6 +92,9 @@ public interface IMeAccessor
     /// <summary>The context of this request. Memoized per request; makes no MightPulse call.</summary>
     Task<MeContext> GetAsync(CancellationToken ct = default);
 
+    /// <summary>The context of a given account (not the request's visitor), from the same stores and the same builder; for services that are handed a user ID. Not memoized.</summary>
+    Task<MeContext> ForUserAsync(long userId, CancellationToken ct = default);
+
     /// <summary>Verified, and by a method listed in <c>me.officer_methods</c> (a screenshot alone is not strong).</summary>
     bool IsStrong(MeContext me);
 

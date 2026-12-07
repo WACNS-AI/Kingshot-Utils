@@ -59,6 +59,28 @@ public sealed class MeAccessor(
             return visitor.IsSignedIn ? anon with { Visitor = kind, DisplayName = visitor.DisplayName, AvatarUrl = visitor.AvatarUrl } : anon;
         }
 
+        return await BuildForAsync(userId, kind, visitor.DisplayName, visitor.AvatarUrl, s, defaultZone, siteKid, ct);
+    }
+
+    public async Task<MeContext> ForUserAsync(long userId, CancellationToken ct = default)
+    {
+        var s = await settings.GetAsync(ct);
+        var defaultZone = UserLocaleStore.IsValidTimeZone(s.MeDefaultTimeZone) ? s.MeDefaultTimeZone : "UTC";
+        var siteKid = s.HomeKingdomId is > 0 ? s.HomeKingdomId : null;
+        return await BuildForAsync(userId, MeVisitor.User, null, null, s, defaultZone, siteKid, ct);
+    }
+
+    private async Task<MeContext> BuildForAsync(
+        long userId,
+        MeVisitor kind,
+        string? displayName,
+        string? avatarUrl,
+        SiteSettings s,
+        string defaultZone,
+        int? siteKid,
+        CancellationToken ct
+    )
+    {
         MeSnapshot snap;
         if (s.MeCacheSeconds > 0 && cache.TryGet(userId, out var cached))
             snap = cached;
@@ -82,8 +104,8 @@ public sealed class MeAccessor(
         return new MeContext(
             kind,
             userId,
-            visitor.DisplayName,
-            visitor.AvatarUrl,
+            displayName,
+            avatarUrl,
             snap.Level,
             snap.Level == VerificationLevel.Verified ? snap.Method : null,
             governor,

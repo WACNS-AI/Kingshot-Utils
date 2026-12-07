@@ -270,6 +270,70 @@ public sealed class EligibilityTests : IDisposable
         Assert.Equal([EligibilityReason.NotVerified], notVerified.Reasons); // the role cannot be judged yet
     }
 
+    // ---- Owner, background re-check and user-based Me ----
+
+    [Fact]
+    public async Task The_owner_is_always_allowed_on_any_player_but_a_switched_off_action_still_stops_them()
+    {
+        var owner = MeContext.Anonymous with { Visitor = MeVisitor.Owner, UserId = 1, Level = VerificationLevel.Linked, Governor = Linked.Governor };
+        Assert.True((await AskAsync(EligibilityActions.GiftCodesRedeemNow, owner, Other)).Allowed); // someone else's ID, own_only rule
+        Assert.True((await AskAsync(EligibilityActions.GiftCodesClaimAll, owner)).Allowed); // not verified
+        await SaveRuleAsync(EligibilityActions.GiftCodesClaimAll, r => r with { Enabled = false });
+        Assert.Equal(EligibilityReason.ActionOff, (await AskAsync(EligibilityActions.GiftCodesClaimAll, owner)).First);
+    }
+
+    [Fact]
+    public async Task The_background_recheck_asks_only_about_the_target_not_the_registrants_identity()
+    {
+        await SetSiteAsync(s => s with { HomeKingdomId = 1241 });
+        // The owner later demands a linked player to register; a player who registered earlier must not get stuck on that.
+        await SaveRuleAsync(EligibilityActions.GiftCodesRegister, r => r with { Scope = "home-kingdom", MinLevel = "linked" });
+        var inside = await Eligibility.EvaluateTargetAsync(new EligibilityRequest(EligibilityActions.GiftCodesRegister, Other, Facts(1241, "AAA")));
+        Assert.True(inside.Allowed);
+        var outside = await Eligibility.EvaluateTargetAsync(new EligibilityRequest(EligibilityActions.GiftCodesRegister, Other, Facts(999, "AAA")));
+        Assert.Equal([EligibilityReason.OutOfScopeKingdom], outside.Reasons);
+        Assert.False((await AskAsync(EligibilityActions.GiftCodesRegister, MeContext.Anonymous, Other, Facts(1241, "AAA"))).Allowed); // the visitor path still asks
+        Assert.True((await Eligibility.EvaluateTargetAsync(new EligibilityRequest(EligibilityActions.GiftCodesClaimAll, Other))).Allowed);
+    }
+
+    [Fact]
+    public async Task The_home_claim_check_sees_kingdom_alliance_and_role_of_the_user()
+    {
+        const string G = "930000077";
+        var uid = await Db.ExecuteScalarAsync<long>(
+            "INSERT INTO users (display_name, security_stamp, created_utc) VALUES ('ELIG claim', REPEAT('a', 32), UTC_TIMESTAMP(6)); SELECT LAST_INSERT_ID();"
+        );
+        var json = JsonSerializer.Serialize(
+            new PlayerDto
+            {
+                Uid = 9,
+                GovernorId = long.Parse(G),
+                Player = new PlayerBaseDto { Uid = 9, NickName = "Ada", Kid = 1241, Alliance = new PlayerAllianceDto { Aid = 77, Abbr = "AAA", Rank = 4, RankLabel = "R4" } },
+            },
+            MightPulseJson.Options
+        );
+        await Db.ExecuteAsync(
+            "INSERT INTO stored_resources (resource_key, kind, payload, status, fetched_utc, data_age_seconds) VALUES (@key, 'player', @json, 'Ok', UTC_TIMESTAMP(6), 0)",
+            new { key = "player:governor:" + G, json }
+        );
+        try
+        {
+            await _f.Services.GetRequiredService<Kingshot_Utils.Features.Accounts.GovernorLinkStore>().LinkAsync(uid, G);
+            await _f.Services.GetRequiredService<IGovernorVerification>().GrantAsync(uid, G, VerificationMethods.Claim);
+            await SaveRuleAsync(EligibilityActions.GiftCodesClaimAll, r => r with { Scope = "my-alliance", MinRole = 4 });
+            using var scope = _f.Services.CreateScope();
+            var me = await scope.ServiceProvider.GetRequiredService<IMeAccessor>().ForUserAsync(uid);
+            Assert.Equal((1241, "AAA", AllianceRole.R4), (me.Kingdom?.Kid, me.Alliance?.Tag, me.Role));
+            var home = await scope.ServiceProvider.GetRequiredService<Kingshot_Utils.Features.Home.HomeClaimService>().EligibilityAsync(uid, default);
+            Assert.NotEqual(Kingshot_Utils.Features.Home.ClaimCase.NotApproved, home.Case);
+        }
+        finally
+        {
+            await Db.ExecuteAsync("DELETE FROM users WHERE id = @uid", new { uid });
+            await Db.ExecuteAsync("DELETE FROM stored_resources WHERE resource_key = @key", new { key = "player:governor:" + G });
+        }
+    }
+
     // ---- Saving, events and caches ----
 
     [Fact]

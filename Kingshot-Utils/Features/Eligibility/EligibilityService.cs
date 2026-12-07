@@ -39,7 +39,13 @@ public sealed class EligibilityService(
         return await EvaluateForAsync(request, me, ct);
     }
 
-    public async Task<EligibilityDecision> EvaluateForAsync(EligibilityRequest request, MeContext me, CancellationToken ct = default)
+    public Task<EligibilityDecision> EvaluateForAsync(EligibilityRequest request, MeContext me, CancellationToken ct = default) =>
+        DecideAsync(request, me, visitorChecks: true, ct);
+
+    public Task<EligibilityDecision> EvaluateTargetAsync(EligibilityRequest request, CancellationToken ct = default) =>
+        DecideAsync(request, MeContext.Anonymous, visitorChecks: false, ct);
+
+    private async Task<EligibilityDecision> DecideAsync(EligibilityRequest request, MeContext me, bool visitorChecks, CancellationToken ct)
     {
         var rule = await rules.GetAsync(request.ActionKey, ct);
         var my = me.Governor?.GovernorId;
@@ -48,15 +54,23 @@ public sealed class EligibilityService(
         if (rule is not { Enabled: true })
             return Refuse([EligibilityReason.ActionOff], governorId);
 
+        // The site owner may always act, whichever cookie they hold and whoever the target is; only a switched-off action stops them.
+        if (visitorChecks && me.Visitor == MeVisitor.Owner)
+            return new EligibilityDecision(true, [], EligibilityStep.None, false, governorId);
+
         var reasons = new HashSet<EligibilityReason>();
         var isOwn = target is not null && target == my;
         var unverified = false;
 
         // Who: level, then ownership.
-        if (target is not null && rule.OwnOnly && !isOwn)
+        if (visitorChecks && target is not null && rule.OwnOnly && !isOwn)
             reasons.Add(EligibilityReason.NotYourGovernor);
         var needed = isOwn || target is null ? rule.Min : rule.OtherMin;
-        if (needed > VerificationLevel.None && !me.IsSignedIn)
+        if (!visitorChecks)
+        {
+            // Target data only: the registrant's identity is not asked again.
+        }
+        else if (needed > VerificationLevel.None && !me.IsSignedIn)
             reasons.Add(EligibilityReason.SignedOut);
         else if (needed >= VerificationLevel.Linked && me.Governor is null)
             reasons.Add(EligibilityReason.NoGovernorLinked);
@@ -66,7 +80,7 @@ public sealed class EligibilityService(
 
         // Role: a strong verification and a known role of at least min_role. A role that cannot be read is "unknown data".
         var unknown = false;
-        if (rule.MinRole is { } minRole && !levelBlocked)
+        if (visitorChecks && rule.MinRole is { } minRole && !levelBlocked)
         {
             if (!IsStrong(me))
                 reasons.Add(EligibilityReason.RoleTooLow);

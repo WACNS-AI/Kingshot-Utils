@@ -454,9 +454,9 @@ public sealed class GiftRedeemService(
             return new LookupResult.NotFound();
         if (!result.IsOk || result.Value!.Kid is not { } kid)
             return new LookupResult.Unknown();
-        // The redeem-time re-check: no request here, so the rule is asked as an anonymous visitor (the seed row only has a scope).
+        // The redeem-time re-check: no request here, and the registrant's sign-in is not asked again, only the target data (kingdom, alliance).
         var allowed = await eligibility
-            .EvaluateForAsync(new EligibilityRequest(EligibilityActions.GiftCodesRegister, governorId, GovernorFactsReader.From(result.Value)), MeContext.Anonymous, ct)
+            .EvaluateTargetAsync(new EligibilityRequest(EligibilityActions.GiftCodesRegister, governorId, GovernorFactsReader.From(result.Value)), ct)
             .ConfigureAwait(false);
         if (!allowed.Allowed)
         {

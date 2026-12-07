@@ -50,7 +50,7 @@ public sealed record ClaimStart(long? RunId, ClaimStop Refused);
 /// </summary>
 public sealed class HomeClaimService(
     GovernorLinkStore links,
-    IGovernorVerification verifications,
+    IMeAccessor meAccessor,
     IEligibility eligibility,
     GiftCodePlayers players,
     GiftCodeStore codes,
@@ -68,16 +68,8 @@ public sealed class HomeClaimService(
             return new ClaimEligibility(ClaimCase.NoGovernor, null);
 
         // The one rule (giftcodes.claim-all): the Home card, /gift-codes/me and the claim POST all ask it. This service is given a user, not a
-        // request, so it states who that user is: the linked ID and how it was verified, from the stores.
-        var proof = await verifications.GetAsync(uid, ct).ConfigureAwait(false);
-        var me = MeContext.Anonymous with
-        {
-            Visitor = MeVisitor.User,
-            UserId = uid,
-            Level = proof is null ? VerificationLevel.Linked : VerificationLevel.Verified,
-            VerificationMethod = proof?.Method,
-            Governor = new MeGovernor(gid, null, null, null, null, null, null, false, null),
-        };
+        // request, so it asks for that user's Me (link, verification, kingdom, alliance and role, from stored data) and decides on it.
+        var me = await meAccessor.ForUserAsync(uid, ct).ConfigureAwait(false);
         var decision = await eligibility
             .EvaluateForAsync(new EligibilityRequest(EligibilityActions.GiftCodesClaimAll, null), me, ct)
             .ConfigureAwait(false);
