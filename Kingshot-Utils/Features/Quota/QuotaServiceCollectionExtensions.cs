@@ -15,6 +15,7 @@ public static class QuotaServiceCollectionExtensions
         services.AddSingleton<QuotaFactsService>();
         services.AddSingleton<QuotaPlanStore>();
         services.AddSingleton<IQuotaPlanner, QuotaPlanner>();
+        services.AddSingleton<IQuotaGate, QuotaGate>();
         services.AddSingleton<QuotaPlanJob>();
         services.AddHostedService(sp => sp.GetRequiredService<QuotaPlanJob>());
         return services;

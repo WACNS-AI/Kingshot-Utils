@@ -1,5 +1,6 @@
 using System.Globalization;
 using Kingshot_Utils.Admin;
+using Kingshot_Utils.Features.Quota;
 using Kingshot_Utils.Crawler;
 using Kingshot_Utils.Features.AdminData;
 using Kingshot_Utils.Features.Input;
@@ -20,6 +21,7 @@ public sealed class AdminCrawlerController(
     SearchIndex search,
     SearchRebuildJob rebuild,
     ISiteSettingsService settings,
+    Kingshot_Utils.Features.Quota.IQuotaGate gate,
     TimeProvider time,
     MightPulse.Keys.ApiKeyPool? pool = null
 ) : Controller
@@ -172,6 +174,8 @@ public sealed class AdminCrawlerController(
             SearchMaxResults = form.SearchMaxResults!.Value,
             SearchRebuildWorkers = form.SearchRebuildWorkers!.Value,
         };
+        if (await gate.GuardAsync(HttpContext, new Kingshot_Utils.Features.Quota.SettingsChange(next), ct) is { } check)
+            return this.QuotaCheckPage(check, "/admin/crawler");
         await settings.SaveAsync(next, ct);
 
         // A different scope means a different set of kingdoms: start the walk over.

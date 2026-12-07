@@ -3989,4 +3989,16 @@
   <data name="Settings.GameData.HistoryKeepDays.Help" xml:space="preserve"><value>تُحذف الأسطر الأقدم من سجل تغييرات صفوف جداول اللعبة عند تشغيل الموقع.</value></data>
   <data name="Settings.GameData.KvkPrepDays" xml:space="preserve"><value>عدد أيام نافذة التحضير لحرب المملكات</value></data>
   <data name="Settings.GameData.KvkPrepDays.Help" xml:space="preserve"><value>عدد الأيام التي يعدّها المستشار تحضيراً لحرب المملكات. اليوم الذي لا صف له في جدول أيام التحضير لا تظهر له نصيحة.</value></data>
+  <data name="Quota.Gate.Page" xml:space="preserve"><value>فحص الحصة</value></data>
+  <data name="Quota.Gate.Title" xml:space="preserve"><value>فحص الحصة لـ «{0}»</value></data>
+  <data name="Quota.Gate.TitleMany" xml:space="preserve"><value>فحص الحصة لهذا التغيير</value></data>
+  <data name="Quota.Gate.Adds" xml:space="preserve"><value>يضيف نحو {0} استدعاء في يوم تحضير حرب المملكات و{1} في الأيام الأخرى.</value></data>
+  <data name="Quota.Gate.Plan" xml:space="preserve"><value>الخطة بعد التغيير: {0}% من السعة (كانت {1}%).</value></data>
+  <data name="Quota.Gate.PlanUnknown" xml:space="preserve"><value>سعة المفاتيح غير معروفة، فلا يمكن مقارنة الخطة بها.</value></data>
+  <data name="Quota.Gate.OverNote" xml:space="preserve"><value>هذا يتجاوز ميزانية الخطة. إن تابعت رغم ذلك سيُسجَّل في سجل التدقيق.</value></data>
+  <data name="Quota.Gate.SwitchOn" xml:space="preserve"><value>تشغيل</value></data>
+  <data name="Quota.Gate.SwitchOnAnyway" xml:space="preserve"><value>التشغيل رغم ذلك</value></data>
+  <data name="Quota.Gate.Save" xml:space="preserve"><value>حفظ</value></data>
+  <data name="Quota.Gate.SaveAnyway" xml:space="preserve"><value>الحفظ رغم ذلك</value></data>
+  <data name="Quota.Gate.Cancel" xml:space="preserve"><value>إلغاء</value></data>
 </root>
