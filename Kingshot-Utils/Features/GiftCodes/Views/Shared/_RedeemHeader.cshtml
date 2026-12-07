@@ -1,0 +1,12 @@
+@using Kingshot_Utils.Features.GiftCodes
+@* The top of every redeem page: title and help of the open tab, the links out, the four tabs and the notices. Model: (RedeemTab, RedeemNotices). *@
+@model (RedeemTab Tab, RedeemNotices Notices)
+@{
+    Func<object?, IHtmlContent> actions = @<text>
+        <k-button kind="glass" href="/admin/gift-codes">@L["Admin.Tab.GiftCodes"]</k-button>
+        <k-button kind="glass" href="/gift-codes/me">@L["Admin.GiftRedeem.PublicPage"]</k-button>
+    </text>;
+}
+<partial name="K/_PageHeader" model='new KPageHeaderVm(L["Admin.GiftRedeem.Title." + Model.Tab].Value, L["Admin.GiftRedeem.Help." + Model.Tab].Value, null, actions(null))' />
+<partial name="_RedeemTabs" model="Model.Tab" />
+<partial name="_RedeemNotices" model="Model.Notices" />

@@ -177,13 +177,15 @@ public class GiftFormsTests
     }
 
     [Fact]
-    public async Task The_redeem_settings_form_saves_every_setting_it_offers()
+    public async Task The_limits_form_saves_every_setting_it_offers_and_leaves_the_proxy_settings_alone()
     {
         using var env = new RedeemEnv();
         var owner = await AdminSession.SignedInAsync(env.Site);
-        var html = await PageAsync(owner, "/admin/gift-redeem");
+        var settingsService = env.Get<ISiteSettingsService>();
+        var before = await settingsService.GetAsync();
+        var html = await PageAsync(owner, "/admin/gift-redeem/limits");
 
-        var form = One(html, "/admin/gift-redeem/settings");
+        var form = One(html, "/admin/gift-redeem/limits");
         Assert.Equal(
             Sorted(
                 "enabled",
@@ -203,12 +205,6 @@ public class GiftFormsTests
                 "recaptchaSiteKey",
                 "recaptchaSecret",
                 "recaptchaMinScore",
-                "useDirect",
-                "proxyCheckUrl",
-                "proxyCheckSeconds",
-                "proxyCheckParallel",
-                "proxyMax",
-                "proxySourceSeconds",
                 "endpoint",
                 "signingKey"
             ),
@@ -216,7 +212,7 @@ public class GiftFormsTests
         );
         var saved = await form.SubmitAsync(
             owner,
-            "/admin/gift-redeem",
+            "/admin/gift-redeem/limits",
             Changes(
                 ("enabled", "true"),
                 ("perMinute", "25"),
@@ -235,18 +231,12 @@ public class GiftFormsTests
                 ("recaptchaSiteKey", "form-site-key"),
                 ("recaptchaSecret", "form-secret"),
                 ("recaptchaMinScore", "0.7"),
-                ("useDirect", "true"),
-                ("proxyCheckUrl", "https://check.example.com/"),
-                ("proxyCheckSeconds", "11"),
-                ("proxyCheckParallel", "9"),
-                ("proxyMax", "70"),
-                ("proxySourceSeconds", "20"),
                 ("endpoint", "https://example.com/api/gift_code"),
                 ("signingKey", "key-from-the-form")
             )
         );
-        Assert.Equal("/admin/gift-redeem?done=saved", saved.Headers.Location!.OriginalString);
-        var s = await env.Get<ISiteSettingsService>().GetAsync();
+        Assert.Equal("/admin/gift-redeem/limits?done=saved", saved.Headers.Location!.OriginalString);
+        var s = await settingsService.GetAsync();
         Assert.Equal(
             (true, 25, 4, 7, 6, 45, 5, 18, true, GiftRedeemLeaverAction.Remove, GiftRedeemAudience.HomeKingdom),
             (
@@ -265,30 +255,80 @@ public class GiftFormsTests
         );
         Assert.Equal(["AAA", "bbb"], s.GiftRedeemAllianceTags);
         Assert.Equal(
-            (true, RecaptchaKind.Score, "form-site-key", 0.7, true, "https://check.example.com/", 11, 9, 70, 20),
-            (
-                s.RecaptchaEnabled,
-                s.RecaptchaKind,
-                s.RecaptchaSiteKey,
-                s.RecaptchaMinScore,
-                s.GiftRedeemUseDirect,
-                s.GiftRedeemProxyCheckUrl,
-                s.GiftRedeemProxyCheckSeconds,
-                s.GiftRedeemProxyCheckParallel,
-                s.GiftRedeemProxyMax,
-                s.GiftRedeemProxySourceSeconds
-            )
+            (true, RecaptchaKind.Score, "form-site-key", 0.7),
+            (s.RecaptchaEnabled, s.RecaptchaKind, s.RecaptchaSiteKey, s.RecaptchaMinScore)
         );
         Assert.Equal(("https://example.com/api/gift_code", "key-from-the-form"), (s.GiftRedeemEndpoint, s.GiftRedeemSigningKey));
+        // Saving the limits never touches the proxy settings or the "use direct" switch.
+        Assert.Equal(
+            (before.GiftRedeemUseDirect, before.GiftRedeemProxyCheckUrl, before.GiftRedeemProxyCheckSeconds, before.GiftRedeemProxyCheckParallel, before.GiftRedeemProxyMax, before.GiftRedeemProxySourceSeconds),
+            (s.GiftRedeemUseDirect, s.GiftRedeemProxyCheckUrl, s.GiftRedeemProxyCheckSeconds, s.GiftRedeemProxyCheckParallel, s.GiftRedeemProxyMax, s.GiftRedeemProxySourceSeconds)
+        );
 
         // The page offers the saved values back, and the secret stays out of it.
-        var again = await PageAsync(owner, "/admin/gift-redeem");
-        var form2 = One(again, "/admin/gift-redeem/settings");
+        var again = await PageAsync(owner, "/admin/gift-redeem/limits");
+        var form2 = One(again, "/admin/gift-redeem/limits");
         Assert.Equal(
             ("25", "Remove", "HomeKingdom", "AAA, bbb"),
             (form2.ValueOf("perMinute"), form2.ValueOf("syncLeavers"), form2.ValueOf("whoMayRegister"), form2.ValueOf("allianceTags"))
         );
         Assert.DoesNotContain("form-secret", again);
+    }
+
+    [Fact]
+    public async Task The_proxy_settings_form_and_the_direct_switch_save_only_their_own_fields()
+    {
+        using var env = new RedeemEnv();
+        var owner = await AdminSession.SignedInAsync(env.Site);
+        var settingsService = env.Get<ISiteSettingsService>();
+        var before = await settingsService.GetAsync();
+
+        var proxies = await PageAsync(owner, "/admin/gift-redeem/proxies");
+        var form = One(proxies, "/admin/gift-redeem/proxies/settings");
+        Assert.Equal(Sorted("proxyCheckUrl", "proxyCheckSeconds", "proxyCheckParallel", "proxyMax", "proxySourceSeconds"), form.Offered);
+        var saved = await form.SubmitAsync(
+            owner,
+            "/admin/gift-redeem/proxies",
+            Changes(
+                ("proxyCheckUrl", "https://check.example.com/"),
+                ("proxyCheckSeconds", "11"),
+                ("proxyCheckParallel", "9"),
+                ("proxyMax", "70"),
+                ("proxySourceSeconds", "20")
+            )
+        );
+        Assert.Equal("/admin/gift-redeem/proxies?done=saved#proxy-settings", saved.Headers.Location!.OriginalString);
+        var s = await settingsService.GetAsync();
+        Assert.Equal(("https://check.example.com/", 11, 9, 70, 20), (s.GiftRedeemProxyCheckUrl, s.GiftRedeemProxyCheckSeconds, s.GiftRedeemProxyCheckParallel, s.GiftRedeemProxyMax, s.GiftRedeemProxySourceSeconds));
+        Assert.Equal(
+            (before.GiftRedeemEnabled, before.GiftRedeemPerMinute, before.GiftRedeemMaxRetries, before.GiftRedeemEndpoint, before.GiftRedeemUseDirect),
+            (s.GiftRedeemEnabled, s.GiftRedeemPerMinute, s.GiftRedeemMaxRetries, s.GiftRedeemEndpoint, s.GiftRedeemUseDirect)
+        );
+
+        var exits = await PageAsync(owner, "/admin/gift-redeem/exits");
+        var direct = One(exits, "/admin/gift-redeem/exits/direct");
+        Assert.Equal(Sorted("useDirect"), direct.Offered);
+        var flipped = await direct.SubmitAsync(owner, "/admin/gift-redeem/exits", Changes(("useDirect", "true")));
+        Assert.Equal("/admin/gift-redeem/exits?done=saved", flipped.Headers.Location!.OriginalString);
+        var after = await settingsService.GetAsync();
+        Assert.True(after.GiftRedeemUseDirect);
+        Assert.Equal((s.GiftRedeemProxyCheckUrl, s.GiftRedeemPerMinute), (after.GiftRedeemProxyCheckUrl, after.GiftRedeemPerMinute));
+    }
+
+    [Fact]
+    public async Task A_wrong_value_on_either_settings_page_is_refused_and_shown_on_that_page()
+    {
+        using var env = new RedeemEnv();
+        var owner = await AdminSession.SignedInAsync(env.Site);
+        var limits = await PageAsync(owner, "/admin/gift-redeem/limits");
+        var refusedLimits = await One(limits, "/admin/gift-redeem/limits").SubmitAsync(owner, "/admin/gift-redeem/limits", Changes(("perMinute", "999")));
+        Assert.Equal(HttpStatusCode.BadRequest, refusedLimits.StatusCode);
+        Assert.Contains("data-admin-errors=\"PerMinute\"", await refusedLimits.Content.ReadAsStringAsync());
+
+        var proxies = await PageAsync(owner, "/admin/gift-redeem/proxies");
+        var refusedProxies = await One(proxies, "/admin/gift-redeem/proxies/settings").SubmitAsync(owner, "/admin/gift-redeem/proxies", Changes(("proxyMax", "0")));
+        Assert.Equal(HttpStatusCode.BadRequest, refusedProxies.StatusCode);
+        Assert.Contains("data-admin-errors=\"ProxyMax\"", await refusedProxies.Content.ReadAsStringAsync());
     }
 
     [Fact]
@@ -357,7 +397,7 @@ public class GiftFormsTests
     }
 
     [Fact]
-    public async Task The_players_filter_is_a_get_form_that_keeps_the_proxy_filter()
+    public async Task The_players_filter_is_a_get_form_with_its_own_fields()
     {
         using var env = new RedeemEnv();
         env.KnowPlayer(Gid, name: "Ann");
@@ -368,13 +408,12 @@ public class GiftFormsTests
                 new { id, name, now = RedeemEnv.T0.UtcDateTime }
             );
         var owner = await AdminSession.SignedInAsync(env.Site);
-        var html = await PageAsync(owner, "/admin/gift-redeem?xq=203");
+        var html = await PageAsync(owner, "/admin/gift-redeem");
 
         var filter = One(html, "/admin/gift-redeem#players");
         Assert.Equal("get", filter.Method);
-        Assert.Equal(Sorted("pq", "ps", "psrc", "xq"), filter.Offered); // the proxy filter's text rides along as a hidden field
-        Assert.Equal("203", filter.ValueOf("xq"));
-        var result = await PageAsync(owner, "/admin/gift-redeem?pq=Bo&xq=203");
+        Assert.Equal(Sorted("pq", "ps", "psrc"), filter.Offered); // the proxy filter lives on its own page now
+        var result = await PageAsync(owner, "/admin/gift-redeem?pq=Bo");
         Assert.Contains("data-players-matches=\"1\"", result);
         Assert.Contains("data-player=\"987654321\"", result);
         Assert.DoesNotContain($"data-player=\"{Gid}\"", result);
@@ -385,48 +424,48 @@ public class GiftFormsTests
     {
         using var env = new RedeemEnv();
         var owner = await AdminSession.SignedInAsync(env.Site);
-        var html = await PageAsync(owner, "/admin/gift-redeem");
+        var html = await PageAsync(owner, "/admin/gift-redeem/proxies");
 
         var import = One(html, "/admin/gift-redeem/proxies/import");
         Assert.Equal(Sorted("proxies", "file", "urls", "type"), import.Offered);
         var started = await import.SubmitAsync(
             owner,
-            "/admin/gift-redeem",
+            "/admin/gift-redeem/proxies",
             Changes(("proxies", "203.0.113.7:1080\n203.0.113.8:1080"), ("urls", ""), ("type", "socks5"))
         );
-        Assert.Equal("/admin/gift-redeem?done=proxies-started#proxies", started.Headers.Location!.OriginalString);
+        Assert.Equal("/admin/gift-redeem/proxies?done=proxies-started#proxies", started.Headers.Location!.OriginalString);
         await env.Get<RedeemProxyTasks>().Completion;
 
         // The finished run's notice has a Dismiss form.
-        html = await PageAsync(owner, "/admin/gift-redeem");
-        var dismissed = await One(html, "/admin/gift-redeem/proxies/dismiss").SubmitAsync(owner, "/admin/gift-redeem");
-        Assert.Equal("/admin/gift-redeem#proxies", dismissed.Headers.Location!.OriginalString);
+        html = await PageAsync(owner, "/admin/gift-redeem/proxies");
+        var dismissed = await One(html, "/admin/gift-redeem/proxies/dismiss").SubmitAsync(owner, "/admin/gift-redeem/proxies");
+        Assert.Equal("/admin/gift-redeem/proxies#proxies", dismissed.Headers.Location!.OriginalString);
 
-        html = await PageAsync(owner, "/admin/gift-redeem");
+        html = await PageAsync(owner, "/admin/gift-redeem/proxies");
         var list = env.Get<RedeemProxyList>();
         var entries = list.Entries(await env.Get<ISiteSettingsService>().GetAsync());
         Assert.Equal(2, entries.Count);
 
-        // The filter is a GET form that keeps the other list's filters as hidden fields.
-        var filter = One(html, "/admin/gift-redeem#proxies");
+        // The filter is a GET form with its own three fields.
+        var filter = One(html, "/admin/gift-redeem/proxies#proxies");
         Assert.Equal("get", filter.Method);
         Assert.Contains("xq", filter.Offered);
         Assert.Contains("xs", filter.Offered);
         Assert.Contains("xt", filter.Offered);
 
-        await One(html, "/admin/gift-redeem/proxies/check").SubmitAsync(owner, "/admin/gift-redeem");
+        await One(html, "/admin/gift-redeem/proxies/check").SubmitAsync(owner, "/admin/gift-redeem/proxies");
         await env.Get<RedeemProxyTasks>().Completion;
         var prune = One(html, "/admin/gift-redeem/proxies/prune");
         Assert.True(prune.InsideConfirm);
-        await prune.SubmitAsync(owner, "/admin/gift-redeem");
+        await prune.SubmitAsync(owner, "/admin/gift-redeem/proxies");
         await env.Get<RedeemProxyTasks>().Completion;
         var removeRow = One(html, $"/admin/gift-redeem/proxies/{entries[0].Proxy.Id}/remove");
         Assert.True(removeRow.InsideConfirm);
-        await removeRow.SubmitAsync(owner, "/admin/gift-redeem");
+        await removeRow.SubmitAsync(owner, "/admin/gift-redeem/proxies");
         Assert.Single(list.Entries(await env.Get<ISiteSettingsService>().GetAsync()));
         var clear = One(html, "/admin/gift-redeem/proxies/clear");
         Assert.True(clear.InsideConfirm);
-        await clear.SubmitAsync(owner, "/admin/gift-redeem");
+        await clear.SubmitAsync(owner, "/admin/gift-redeem/proxies");
         Assert.Empty(list.Entries(await env.Get<ISiteSettingsService>().GetAsync()));
     }
 
@@ -445,16 +484,16 @@ public class GiftFormsTests
         var tasks = env.Get<RedeemProxyTasks>();
         Assert.True(tasks.Running);
 
-        var html = await PageAsync(owner, "/admin/gift-redeem");
+        var html = await PageAsync(owner, "/admin/gift-redeem/proxies");
         var stop = One(html, "/admin/gift-redeem/proxies/stop");
         Assert.True(stop.InsideConfirm);
         // While it runs, prune and clear are disabled twins, not forms.
         Assert.Empty(With(html, "/admin/gift-redeem/proxies/prune"));
         Assert.Empty(With(html, "/admin/gift-redeem/proxies/clear"));
-        await stop.SubmitAsync(owner, "/admin/gift-redeem");
+        await stop.SubmitAsync(owner, "/admin/gift-redeem/proxies");
         await tasks.Completion;
         Assert.True(tasks.Status!.Stopped);
         Assert.False(tasks.Running);
-        Assert.Equal(HttpStatusCode.OK, (await owner.GetAsync("/admin/gift-redeem")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await owner.GetAsync("/admin/gift-redeem/proxies")).StatusCode);
     }
 }

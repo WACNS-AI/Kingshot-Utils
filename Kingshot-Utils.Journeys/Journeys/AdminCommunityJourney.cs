@@ -47,6 +47,9 @@ public sealed class AdminCommunityJourney(JourneySite site, Browser browser)
                     $"/admin/bear-hunt/{Id(seeded.HuntId)}/import",
                     "/admin/gift-codes",
                     "/admin/gift-redeem",
+                    "/admin/gift-redeem/proxies",
+                    "/admin/gift-redeem/exits",
+                    "/admin/gift-redeem/limits",
                     $"/admin/gift-redeem/code/{Id(seeded.GiftCodeId)}/claims?status=success",
                 ];
                 foreach (var path in pages)

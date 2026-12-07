@@ -137,7 +137,7 @@ public class SnapshotJobTests : IClassFixture<SiteFactory>
         var userId = await _db.ExecuteScalarAsync<long>(
             "INSERT INTO users (display_name, security_stamp, created_utc) VALUES ('Linked', REPEAT('a', 32), UTC_TIMESTAMP(6)); SELECT LAST_INSERT_ID();"
         );
-        var links = new Kingshot_Utils.Features.Accounts.GovernorLinkStore(_db, TimeProvider.System);
+        var links = new Kingshot_Utils.Features.Accounts.GovernorLinkStore(_db, TimeProvider.System, new NoEvents());
         await links.LinkAsync(userId, "71");
         _settings.Current = _settings.Current with { HomeAllianceTag = null, SnapshotLinkedPlayers = false };
         SnapshotJob Job() =>
@@ -205,5 +205,11 @@ public class SnapshotJobTests : IClassFixture<SiteFactory>
         _settings.Current = new SiteSettings { SnapshotRetentionDays = 365 };
         await _job.RunOnceAsync(Nov14At3.AddDays(1), default);
         Assert.Equal(0, await _db.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM player_snapshots"));
+    }
+
+    private sealed class NoEvents : Kingshot_Utils.DomainEvents.IDomainEventPublisher
+    {
+        public Task PublishAsync<T>(T e, CancellationToken ct = default)
+            where T : Kingshot_Utils.DomainEvents.IDomainEvent => Task.CompletedTask;
     }
 }

@@ -1,6 +1,8 @@
 using System.Security.Cryptography;
 using Dapper;
 using Kingshot_Utils.Data;
+using Kingshot_Utils.DomainEvents;
+using Kingshot_Utils.Features.Me;
 using Kingshot_Utils.Paging;
 
 namespace Kingshot_Utils.Features.Accounts;
@@ -71,7 +73,7 @@ public static class ClaimScreenshot
 /// Claims on linked governor IDs (<c>governor_claims</c>). The holder keeps the ID while a claim is open; approving moves
 /// it to the claimant in one transaction (taking the claimant off any other ID they held).
 /// </summary>
-public sealed class GovernorClaimStore(IMySqlDb db, TimeProvider time)
+public sealed class GovernorClaimStore(IMySqlDb db, TimeProvider time, GovernorVerification verification, IDomainEventPublisher events)
 {
     /// <summary>Letters and digits that cannot be mistaken for each other when typed into an in-game mail.</summary>
     private const string CodeAlphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -242,10 +244,18 @@ public sealed class GovernorClaimStore(IMySqlDb db, TimeProvider time)
     {
         var result = ClaimDecisionResult.Done;
         var now = time.GetUtcNow().UtcDateTime;
+        string governorId = "", grantedMethod = VerificationMethods.Claim;
+        long claimant = 0;
+        long? loser = null, loserRevoked = null;
+        string? claimantPrevious = null;
+        IReadOnlyList<long> superseded = [];
         await db.InTransactionAsync(
             async (conn, tx) =>
             {
                 result = ClaimDecisionResult.Done;
+                loser = loserRevoked = null;
+                claimantPrevious = null;
+                superseded = [];
                 var claim = await conn.QuerySingleOrDefaultAsync<OpenRow>(
                     new CommandDefinition(
                         "SELECT governor_id AS GovernorId, claimant_user_id AS ClaimantUserId FROM governor_claims WHERE id = @id AND status = 'open' FOR UPDATE",
@@ -264,6 +274,14 @@ public sealed class GovernorClaimStore(IMySqlDb db, TimeProvider time)
                     new CommandDefinition(
                         "SELECT user_id FROM governor_links WHERE governor_id = @g FOR UPDATE",
                         new { g = c.GovernorId },
+                        tx,
+                        cancellationToken: ct
+                    )
+                );
+                claimantPrevious = await conn.ExecuteScalarAsync<string?>(
+                    new CommandDefinition(
+                        "SELECT governor_id FROM governor_links WHERE user_id = @u FOR UPDATE",
+                        new { u = c.ClaimantUserId },
                         tx,
                         cancellationToken: ct
                     )
@@ -307,9 +325,32 @@ public sealed class GovernorClaimStore(IMySqlDb db, TimeProvider time)
                         cancellationToken: ct
                     )
                 );
+
+                // The previous holder's verification goes with the ID; the claimant's approved claim is their proof.
+                governorId = c.GovernorId;
+                claimant = c.ClaimantUserId;
+                if (holder is { } h && h != c.ClaimantUserId)
+                {
+                    loser = h;
+                    if (await verification.RevokeInTxAsync(conn, tx, h, c.GovernorId, VerificationRevokeReasons.ClaimedAway, ct))
+                        loserRevoked = h;
+                }
+
+                superseded = await verification.GrantInTxAsync(conn, tx, c.ClaimantUserId, c.GovernorId, VerificationMethods.Claim, id, ct);
             },
             ct
         );
+
+        if (result != ClaimDecisionResult.Done)
+            return result;
+        // Events go out after the commit.
+        if (loser is { } l)
+            await events.PublishAsync(new GovernorUnlinked(l, governorId, now), ct);
+        if (loserRevoked is { } r)
+            await events.PublishAsync(new GovernorVerificationRevoked(r, governorId, VerificationRevokeReasons.ClaimedAway, now), ct);
+        if (claimantPrevious is not null && claimantPrevious != governorId)
+            await events.PublishAsync(new GovernorUnlinked(claimant, claimantPrevious, now), ct);
+        await verification.PublishGrantedAsync(claimant, governorId, grantedMethod, superseded, ct);
         return result;
     }
 
