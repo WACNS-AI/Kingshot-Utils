@@ -571,10 +571,13 @@ public sealed class SignupService(
     {
         var removed = false;
         List<SignupPromoted> promoted = [];
+        // Resolved before the transaction: a plain read inside it would fix the REPEATABLE READ snapshot before the lock is held.
+        if (await EventOfAsync(signupId, ct) is not { } eventId)
+            return false;
         await db.InTransactionAsync(
             async (conn, tx) =>
             {
-                if (await EventOfAsync(conn, tx, signupId, ct) is not { } eventId || !await LockEventAsync(conn, tx, eventId, ct))
+                if (!await LockEventAsync(conn, tx, eventId, ct))
                     return;
                 await Dapper.SqlMapper.ExecuteAsync(
                     conn,
@@ -604,10 +607,8 @@ public sealed class SignupService(
         return removed;
     }
 
-    private static async Task<long?> EventOfAsync(MySqlConnector.MySqlConnection conn, MySqlConnector.MySqlTransaction tx, long signupId, CancellationToken ct) =>
-        await conn.ExecuteScalarAsync<long?>(
-            new CommandDefinition("SELECT event_id /* both states */ FROM event_signups WHERE id = @signupId", new { signupId }, tx, cancellationToken: ct)
-        );
+    private Task<long?> EventOfAsync(long signupId, CancellationToken ct) =>
+        db.ExecuteScalarAsync<long?>("SELECT event_id /* both states */ FROM event_signups WHERE id = @signupId", new { signupId }, ct);
 
     /// <summary>
     /// Takes the event's row lock. Every write that changes who is <c>in</c> takes it first and only then touches
@@ -643,7 +644,7 @@ public sealed class SignupService(
                 """
                 SELECT e.code AS Code, e.starts_utc AS StartsUtc, e.deadline_utc AS DeadlineUtc, e.cancelled AS Cancelled, e.closed AS Closed,
                   t.slug AS Slug, t.max_signups AS MaxSignups, t.enabled AS Enabled
-                FROM events e JOIN event_types t ON t.id = e.type_id WHERE e.id = @eventId
+                FROM events e JOIN event_types t ON t.id = e.type_id WHERE e.id = @eventId FOR UPDATE
                 """,
                 new { eventId },
                 tx,
@@ -658,7 +659,7 @@ public sealed class SignupService(
             return promoted;
 
         var inCount = await conn.ExecuteScalarAsync<long>(
-            new CommandDefinition("SELECT COUNT(*) FROM event_signups WHERE event_id = @eventId AND state = 'in'", new { eventId }, tx, cancellationToken: ct)
+            new CommandDefinition("SELECT COUNT(*) FROM event_signups WHERE event_id = @eventId AND state = 'in' FOR UPDATE", new { eventId }, tx, cancellationToken: ct)
         );
         var free = ctx.MaxSignups == 0 ? int.MaxValue : (int)Math.Max(0, ctx.MaxSignups - inCount);
         if (free == 0)
@@ -667,7 +668,7 @@ public sealed class SignupService(
         var take = (
             await conn.QueryAsync<(long Id, string GovernorId, long? UserId)>(
                 new CommandDefinition(
-                    $"SELECT id AS Id, governor_id AS GovernorId, user_id AS UserId FROM event_signups WHERE event_id = @eventId AND state = 'waitlist' ORDER BY {order} LIMIT @free",
+                    $"SELECT id AS Id, governor_id AS GovernorId, user_id AS UserId FROM event_signups WHERE event_id = @eventId AND state = 'waitlist' ORDER BY {order} LIMIT @free FOR UPDATE",
                     new { eventId, free },
                     tx,
                     cancellationToken: ct
@@ -676,16 +677,20 @@ public sealed class SignupService(
         ).ToList();
         if (take.Count == 0)
             return promoted;
-        await conn.ExecuteAsync(
-            new CommandDefinition(
-                "UPDATE event_signups SET state = 'in', promoted_utc = @now WHERE state = 'waitlist' AND id IN @ids",
-                new { now, ids = take.Select(t => t.Id).ToArray() },
-                tx,
-                cancellationToken: ct
-            )
-        );
         var starts = DateTime.SpecifyKind(ctx.StartsUtc, DateTimeKind.Utc);
-        promoted.AddRange(take.Select(t => new SignupPromoted(eventId, ctx.Code, ctx.Slug, t.GovernorId, t.UserId, starts, now)));
+        foreach (var t in take)
+        {
+            var changed = await conn.ExecuteAsync(
+                new CommandDefinition(
+                    "UPDATE event_signups SET state = 'in', promoted_utc = @now WHERE state = 'waitlist' AND id = @id",
+                    new { now, id = t.Id },
+                    tx,
+                    cancellationToken: ct
+                )
+            );
+            if (changed > 0)
+                promoted.Add(new SignupPromoted(eventId, ctx.Code, ctx.Slug, t.GovernorId, t.UserId, starts, now));
+        }
         return promoted;
     }
 
@@ -713,10 +718,12 @@ public sealed class SignupService(
     public async Task<bool> PromoteNowAsync(long signupId, CancellationToken ct = default)
     {
         SignupPromoted? promoted = null;
+        if (await EventOfAsync(signupId, ct) is not { } eventId)
+            return false;
         await db.InTransactionAsync(
             async (conn, tx) =>
             {
-                if (await EventOfAsync(conn, tx, signupId, ct) is not { } eventId || !await LockEventAsync(conn, tx, eventId, ct))
+                if (!await LockEventAsync(conn, tx, eventId, ct))
                     return;
                 var now = Now;
                 var moved = await conn.ExecuteAsync(

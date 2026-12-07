@@ -129,10 +129,31 @@ public sealed class SignupWaitlistTests
         var top = (await env.Signups.ListAllAsync(ev.Id)).Single(s => s.GovernorId == Ids[5]);
         Assert.Equal(1, await env.Signups.WaitlistPositionAsync(top.Id));
         Assert.Equal(2, await env.Signups.WaitlistPositionAsync(weak.Id));
-        Assert.Equal(2, strong.WaitlistPosition ?? 2);
+        Assert.Equal(1, strong.WaitlistPosition);
 
         await env.Signups.WithdrawAsync(ev, holder.Token);
         Assert.Equal([Ids[5]], (await env.Signups.ListAsync(ev.Id)).Select(s => s.GovernorId));
+    }
+
+    [Fact]
+    public async Task Two_withdrawals_racing_promote_two_different_entries_once_each()
+    {
+        using var env = new EventsEnv();
+        var (ev, type) = await FullAsync(env, 2);
+        var a = await JoinAsync(env, ev, type, 0);
+        var b = await JoinAsync(env, ev, type, 1);
+        await JoinAsync(env, ev, type, 2);
+        env.Clock.Advance(TimeSpan.FromMinutes(1));
+        await JoinAsync(env, ev, type, 3);
+        await JoinAsync(env, ev, type, 4);
+
+        await Task.WhenAll(env.Signups.WithdrawAsync(ev, a.Token), env.Signups.WithdrawAsync(ev, b.Token));
+
+        var places = (await env.Signups.ListAsync(ev.Id)).Select(s => s.GovernorId).Order().ToList();
+        Assert.Equal([Ids[2], Ids[3]], places);
+        var raised = env.Raised.All.OfType<SignupPromoted>().Select(r => r.GovernorId).Order().ToList();
+        Assert.Equal([Ids[2], Ids[3]], raised);
+        Assert.Equal(1, await env.Signups.CountWaitingAsync(ev.Id));
     }
 
     [Fact]
