@@ -181,19 +181,19 @@ public class AdminJobControlTests
         var owner = await AdminSession.SignedInAsync(env.Site);
         var settings = env.Get<ISiteSettingsService>();
         var defaults = await settings.GetAsync();
-        var html = await (await owner.GetAsync("/admin/gift-redeem")).Content.ReadAsStringAsync();
+        var html = await (await owner.GetAsync("/admin/gift-redeem/limits")).Content.ReadAsStringAsync();
         Assert.Contains("data-roster-sync-paused", html);
 
         // Ticked: the browser sends the checkbox (true) and then the hidden field (false).
         var res = await owner.PostFormPairsAsync(
-            "/admin/gift-redeem",
-            "/admin/gift-redeem/settings",
+            "/admin/gift-redeem/limits",
+            "/admin/gift-redeem/limits",
             RedeemForm(defaults, ("rosterSyncPaused", "true"), ("rosterSyncPaused", "false"))
         );
-        Assert.Equal("/admin/gift-redeem?done=saved", res.Headers.Location!.OriginalString);
+        Assert.Equal("/admin/gift-redeem/limits?done=saved", res.Headers.Location!.OriginalString);
         Assert.True((await settings.GetAsync()).RosterSyncPaused);
 
-        html = await (await owner.GetAsync("/admin/gift-redeem")).Content.ReadAsStringAsync();
+        html = await (await owner.GetAsync("/admin/gift-redeem/limits")).Content.ReadAsStringAsync();
         // The switch component writes its attributes in alphabetical order, so "checked" comes before the id: read the whole tag.
         var at = html.IndexOf("id=\"gr-sync-paused\"", StringComparison.Ordinal);
         var tagStart = html.LastIndexOf("<input", at, StringComparison.Ordinal);
@@ -201,8 +201,8 @@ public class AdminJobControlTests
 
         // Unticked: only the hidden field arrives.
         await owner.PostFormPairsAsync(
-            "/admin/gift-redeem",
-            "/admin/gift-redeem/settings",
+            "/admin/gift-redeem/limits",
+            "/admin/gift-redeem/limits",
             RedeemForm(defaults, ("rosterSyncPaused", "false"))
         );
         Assert.False((await settings.GetAsync()).RosterSyncPaused);
@@ -216,9 +216,9 @@ public class AdminJobControlTests
         var settings = env.Get<ISiteSettingsService>();
         await settings.SaveAsync((await settings.GetAsync()) with { RosterSyncPaused = true });
 
-        var res = await owner.PostFormPairsAsync("/admin/gift-redeem", "/admin/gift-redeem/settings", RedeemForm(await settings.GetAsync()));
+        var res = await owner.PostFormPairsAsync("/admin/gift-redeem/limits", "/admin/gift-redeem/limits", RedeemForm(await settings.GetAsync()));
 
-        Assert.Equal("/admin/gift-redeem?done=saved", res.Headers.Location!.OriginalString);
+        Assert.Equal("/admin/gift-redeem/limits?done=saved", res.Headers.Location!.OriginalString);
         Assert.True((await settings.GetAsync()).RosterSyncPaused);
     }
 

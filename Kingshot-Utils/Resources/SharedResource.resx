@@ -1556,6 +1556,19 @@
   <data name="Admin.Tab.GiftRedeem" xml:space="preserve"><value>Auto-redeem</value></data>
   <data name="Admin.GiftRedeem.Title" xml:space="preserve"><value>Auto-redeem</value></data>
   <data name="Admin.GiftRedeem.Help" xml:space="preserve"><value>Each published code is redeemed for every registered ID through the official gift-code page's service. It is unofficial and best-effort: if it breaks, only these results are affected.</value></data>
+  <data name="Admin.GiftRedeem.Tab.Queue" xml:space="preserve"><value>Queue</value></data>
+  <data name="Admin.GiftRedeem.Tab.Proxies" xml:space="preserve"><value>Proxies</value></data>
+  <data name="Admin.GiftRedeem.Tab.Exits" xml:space="preserve"><value>Connections</value></data>
+  <data name="Admin.GiftRedeem.Tab.Limits" xml:space="preserve"><value>Limits</value></data>
+  <data name="Admin.GiftRedeem.Title.Queue" xml:space="preserve"><value>Auto-redeem: queue</value></data>
+  <data name="Admin.GiftRedeem.Title.Proxies" xml:space="preserve"><value>Auto-redeem: proxies</value></data>
+  <data name="Admin.GiftRedeem.Title.Exits" xml:space="preserve"><value>Auto-redeem: connections</value></data>
+  <data name="Admin.GiftRedeem.Title.Limits" xml:space="preserve"><value>Auto-redeem: limits</value></data>
+  <data name="Admin.GiftRedeem.Help.Queue" xml:space="preserve"><value>Each published code is redeemed for every registered ID through the official gift-code page's service. It is unofficial and best-effort: if it breaks, only these results are affected. Here: run state, progress per code, and who is registered.</value></data>
+  <data name="Admin.GiftRedeem.Help.Proxies" xml:space="preserve"><value>The stored proxies the redeemer can use: add, check and remove them, and set how they are checked.</value></data>
+  <data name="Admin.GiftRedeem.Help.Exits" xml:space="preserve"><value>How each connection is doing: the server itself and every proxy, with its calls, problems and rest time.</value></data>
+  <data name="Admin.GiftRedeem.Help.Limits" xml:space="preserve"><value>How fast and how much the redeemer may work, who may register, the roster sync, reCAPTCHA and the service address and key.</value></data>
+  <data name="Admin.GiftRedeem.ExitsNone" xml:space="preserve"><value>No connection has been used yet. Calls go out over the server itself until proxies are added.</value></data>
   <data name="Admin.GiftRedeem.PublicPage" xml:space="preserve"><value>Public registration page</value></data>
   <data name="Admin.GiftRedeem.Status" xml:space="preserve"><value>Auto-redeem status</value></data>
   <data name="Admin.GiftRedeem.State" xml:space="preserve"><value>State</value></data>

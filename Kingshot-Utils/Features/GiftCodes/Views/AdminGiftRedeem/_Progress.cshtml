@@ -1,0 +1,51 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.GiftCodes.Controllers
+@using Kingshot_Utils.Settings
+@using Kingshot_Utils.Features.GiftCodes
+@using Kingshot_Utils.Features.GiftCodes.Redeem
+@using static Kingshot_Utils.Features.GiftCodes.RedeemViewHelpers
+@model AdminGiftRedeemPageModel
+@{ var foldAt = await ListFolds.RowsAsync(); }
+    @{
+            Func<object?, IHtmlContent> progressBody = @<text>
+@if (Model.Progress.Count == 0)
+        {
+            <partial name="K/_Empty" model='new KEmptyVm(L["Admin.GiftCodes.ActiveEmpty"].Value, null, null, null)' />
+        }
+        else
+        {
+            <k-table caption="@L["Admin.GiftRedeem.Progress"].Value">
+                    <thead>
+                    <tr>
+                        <th scope="col">@L["Admin.GiftCodes.Code"]</th>
+                        <th scope="col" class="k-num">@L["GiftCodes.Me.Status.queued"]</th>
+                        <th scope="col" class="k-num" title="@L["Admin.GiftRedeem.ProgressPausedHint"]">@L["Admin.GiftRedeem.ProgressPaused"]</th>
+                        <th scope="col" class="k-num">@L["GiftCodes.Me.Status.success"]</th>
+                        <th scope="col" class="k-num">@L["GiftCodes.Me.Status.already"]</th>
+                        <th scope="col" class="k-num">@L["GiftCodes.Me.Status.invalid_id"]</th>
+                        <th scope="col" class="k-num">@L["GiftCodes.Me.Status.rejected"]</th>
+                        <th scope="col" class="k-num">@L["GiftCodes.Me.Status.failed"]</th>
+                        <th scope="col" class="k-num">@L["GiftCodes.Me.Status.manual"]</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var p in Model.Progress)
+                    {
+                        <tr data-progress="@p.Code">
+                            <th scope="row" dir="ltr" data-label="@L["Admin.GiftCodes.Code"]"><code>@p.Code</code></th>
+                            <td class="k-num" data-progress-queued data-label="@L["GiftCodes.Me.Status.queued"]">@Num(p.Queued)</td>
+                            <td class="k-num" data-progress-paused data-label="@L["Admin.GiftRedeem.ProgressPaused"]" title="@L["Admin.GiftRedeem.ProgressPausedHint"]">@Num(p.Paused)</td>
+                            <td class="k-num" data-progress-success data-label="@L["GiftCodes.Me.Status.success"]"><a href="/admin/gift-redeem/code/@p.CodeId/claims?status=success">@Num(p.Success)</a></td>
+                            <td class="k-num" data-progress-already data-label="@L["GiftCodes.Me.Status.already"]"><a href="/admin/gift-redeem/code/@p.CodeId/claims?status=already">@Num(p.Already)</a></td>
+                            <td class="k-num" data-label="@L["GiftCodes.Me.Status.invalid_id"]">@Num(p.InvalidId)</td>
+                            <td class="k-num" data-label="@L["GiftCodes.Me.Status.rejected"]">@Num(p.Rejected)</td>
+                            <td class="k-num" data-label="@L["GiftCodes.Me.Status.failed"]">@Num(p.Failed)</td>
+                            <td class="k-num" data-label="@L["GiftCodes.Me.Status.manual"]">@Num(p.Manual)</td>
+                        </tr>
+                    }
+                    </tbody>
+                </k-table>
+        }
+        </text>;
+        }
+        <partial name="K/_Fold" model='new KFoldVm("progress-title", L["Admin.GiftRedeem.Progress"].Value, ListFolds.IsOpen(Model.Progress.Count, foldAt, Model.Progress.Any(x => x.Paused > 0)), progressBody(null), string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.ProgressHint"].Value, Num(Model.Progress.Count)))' />

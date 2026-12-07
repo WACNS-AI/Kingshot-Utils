@@ -96,7 +96,7 @@ public static class AttentionRules
 
     public static AttentionItem Proxies(bool redeemEnabled, IReadOnlyList<ExitStatus> exits, DateTime nowUtc)
     {
-        const string href = "/admin/gift-redeem#redeem-exits";
+        const string href = "/admin/gift-redeem/exits";
         if (!redeemEnabled)
             return new AttentionItem("proxies", AttentionLevel.Off, "Admin.Overview.Proxies.Off", [], href);
         if (!exits.Any(e => e.IsProxy))

@@ -1,0 +1,36 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.GiftCodes.Controllers
+@using Kingshot_Utils.Settings
+@using Kingshot_Utils.Features.GiftCodes
+@using Kingshot_Utils.Features.GiftCodes.Redeem
+@using static Kingshot_Utils.Features.GiftCodes.RedeemViewHelpers
+@model RedeemProxiesPageModel
+@{ var taskRunning = Model.Task is { Running: true }; }
+        <h3 class="k-gx-sub">@L["Admin.GiftRedeem.AddProxies"]</h3>
+        <form method="post" action="/admin/gift-redeem/proxies/import" class="k-gx-form" enctype="multipart/form-data" data-proxies-import>
+            @Html.AntiForgeryToken()
+            <div class="k-gx-wide">
+                <k-field label="@L["Admin.GiftRedeem.ProxyList"].Value" hint="@L["Admin.GiftRedeem.ProxyFormats"].Value">
+                    <textarea id="px-list" name="proxies" dir="ltr" rows="5" spellcheck="false" autocomplete="off" placeholder="socks5://user:pass@203.0.113.7:1080&#10;203.0.113.8:3128:user:pass&#10;user:pass@203.0.113.9:8000&#10;203.0.113.10:1080"></textarea>
+                </k-field>
+            </div>
+            <k-field label="@L["Admin.GiftRedeem.ProxyFile"].Value" hint="@L["Admin.GiftRedeem.ProxyFileHelp"].Value">
+                <input id="px-file" name="file" type="file" accept=".csv,.txt,text/csv,text/plain" />
+            </k-field>
+            <k-field label="@L["Admin.GiftRedeem.ProxyType"].Value">
+                <select id="px-type" name="type">
+                    @foreach (var scheme in RedeemProxy.Schemes)
+                    {
+                        <option value="@scheme" selected="@(scheme == "http")">@scheme.ToUpperInvariant()</option>
+                    }
+                </select>
+            </k-field>
+            <div class="k-gx-wide">
+                <k-field label="@L["Admin.GiftRedeem.ProxyUrls"].Value" hint="@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.ProxyUrlsHelp"].Value, Num(RedeemProxySources.MaxSources))">
+                    <textarea id="px-urls" name="urls" dir="ltr" rows="2" spellcheck="false" autocomplete="off" placeholder="https://api.proxyscrape.com/v4/free-proxy-list/get?request=display_proxies&amp;proxy_format=protocolipport&amp;format=text&amp;protocol=http,socks5">@string.Join("\n", Model.Settings.GiftRedeemProxySources)</textarea>
+                </k-field>
+            </div>
+            <div class="k-gx-actions">
+                <k-button type="submit" disabled="@taskRunning" kind="filled">@L["Admin.GiftRedeem.CheckAndAdd"]</k-button>
+            </div>
+        </form>
