@@ -3989,4 +3989,44 @@
   <data name="Settings.GameData.HistoryKeepDays.Help" xml:space="preserve"><value>تُحذف الأسطر الأقدم من سجل تغييرات صفوف جداول اللعبة عند تشغيل الموقع.</value></data>
   <data name="Settings.GameData.KvkPrepDays" xml:space="preserve"><value>عدد أيام نافذة التحضير لحرب المملكات</value></data>
   <data name="Settings.GameData.KvkPrepDays.Help" xml:space="preserve"><value>عدد الأيام التي يعدّها المستشار تحضيراً لحرب المملكات. اليوم الذي لا صف له في جدول أيام التحضير لا تظهر له نصيحة.</value></data>
+  <data name="GameArt.Tier.1" xml:space="preserve"><value>عادي</value></data>
+  <data name="GameArt.Tier.2" xml:space="preserve"><value>غير شائع</value></data>
+  <data name="GameArt.Tier.3" xml:space="preserve"><value>نادر</value></data>
+  <data name="GameArt.Tier.4" xml:space="preserve"><value>ملحمي</value></data>
+  <data name="GameArt.Tier.5" xml:space="preserve"><value>أسطوري</value></data>
+  <data name="GameArt.UnknownHero" xml:space="preserve"><value>بطل غير معروف</value></data>
+  <data name="GameArt.Unknown" xml:space="preserve"><value>غير معروف</value></data>
+  <data name="GameArt.Hero.amadeus" xml:space="preserve"><value>أماديوس</value></data>
+  <data name="GameArt.Hero.saul" xml:space="preserve"><value>شاول</value></data>
+  <data name="GameArt.Hero.helga" xml:space="preserve"><value>هيلغا</value></data>
+  <data name="GameArt.Hero.jabel" xml:space="preserve"><value>جابيل</value></data>
+  <data name="GameArt.Hero.chenko" xml:space="preserve"><value>تشينكو</value></data>
+  <data name="GameArt.Hero.amane" xml:space="preserve"><value>أمان</value></data>
+  <data name="GameArt.Hero.yeonwoo" xml:space="preserve"><value>يونوو</value></data>
+  <data name="GameArt.Hero.zoe" xml:space="preserve"><value>زوي</value></data>
+  <data name="GameArt.Hero.diana" xml:space="preserve"><value>ديانا</value></data>
+  <data name="GameArt.Hero.hilde" xml:space="preserve"><value>هيلدا</value></data>
+  <data name="GameArt.Hero.marlin" xml:space="preserve"><value>مارلين</value></data>
+  <data name="GameArt.Hero.petra" xml:space="preserve"><value>بيترا</value></data>
+  <data name="GameArt.Slot.cap" xml:space="preserve"><value>القبعة</value></data>
+  <data name="GameArt.Slot.watch" xml:space="preserve"><value>الساعة</value></data>
+  <data name="GameArt.Slot.coat" xml:space="preserve"><value>المعطف</value></data>
+  <data name="GameArt.Slot.pants" xml:space="preserve"><value>السروال</value></data>
+  <data name="GameArt.Column.HeroId" xml:space="preserve"><value>معرّف البطل</value></data>
+  <data name="GameArt.Column.NameKey" xml:space="preserve"><value>الاسم (مفتاح النص)</value></data>
+  <data name="GameArt.Column.PortraitUrl" xml:space="preserve"><value>رابط الصورة</value></data>
+  <data name="GameArt.Column.Quality" xml:space="preserve"><value>الجودة (1 إلى 5)</value></data>
+  <data name="GameArt.Column.Source" xml:space="preserve"><value>مصدر الصورة</value></data>
+  <data name="GameArt.Column.CheckedOn" xml:space="preserve"><value>تاريخ التحقق</value></data>
+  <data name="GameArt.Column.Slot" xml:space="preserve"><value>خانة العتاد</value></data>
+  <data name="GameArt.Column.IconUrl" xml:space="preserve"><value>رابط الأيقونة</value></data>
+  <data name="Settings.GameArt.Enabled" xml:space="preserve"><value>عرض صور اللعبة</value></data>
+  <data name="Settings.GameArt.Enabled.Help" xml:space="preserve"><value>عند الإيقاف يُرسم كل بطل وقطعة عتاد بحروفه الأولى ولا يُجلب شيء.</value></data>
+  <data name="Settings.GameArt.RemoteFetchEnabled" xml:space="preserve"><value>جلب صور اللعبة من الخارج</value></data>
+  <data name="Settings.GameArt.RemoteFetchEnabled.Help" xml:space="preserve"><value>عند التشغيل يُنسخ رابط البطل أو العتاد مرة واحدة إلى مخزن صور الموقع ثم يُعرض منه. عند الإيقاف تظهر الصور المخزّنة فقط.</value></data>
+  <data name="Admin.GameArt.Title" xml:space="preserve"><value>صور اللعبة</value></data>
+  <data name="Admin.GameArt.Help" xml:space="preserve"><value>صور الأبطال وأيقونات العتاد. تُضبط الروابط لكل صف في جدولي الأبطال وأيقونات العتاد؛ والصف بلا رابط يُرسم بحروفه الأولى.</value></data>
+  <data name="StyleGuide.K.GameArt" xml:space="preserve"><value>صور اللعبة</value></data>
+  <data name="StyleGuide.K.GameArt.Sample" xml:space="preserve"><value>بطل تجريبي</value></data>
+  <data name="StyleGuide.K.GameArt.Gear" xml:space="preserve"><value>عتاد تجريبي</value></data>
 </root>

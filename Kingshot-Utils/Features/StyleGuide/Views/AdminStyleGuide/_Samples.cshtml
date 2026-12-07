@@ -110,6 +110,25 @@
     </div>
 </section>
 
+<section class="k-sg-section" aria-labelledby="@(p)gameart" data-sg="gameart">
+    <h3 class="k-sg-title" id="@(p)gameart">@L["StyleGuide.K.GameArt"]</h3>
+    <div class="k-sg-row">
+        @foreach (var tier in new[] { 1, 2, 3, 4, 5 })
+        {
+            <partial name="K/_GameArt" model='new GameArtVm(KGameArtKind.Hero, L["StyleGuide.K.GameArt.Sample"].Value, null, tier, 64)' />
+        }
+        <partial name="K/_GameArt" model='new GameArtVm(KGameArtKind.Hero, null, null, null, 64)' />
+        <partial name="K/_GameArt" model='new GameArtVm(KGameArtKind.Hero, L["StyleGuide.Table.Row1"].Value, null, 4, 48)' />
+        <partial name="K/_GameArt" model='new GameArtVm(KGameArtKind.Hero, L["StyleGuide.Table.Row2"].Value, null, 3, 40)' />
+    </div>
+    <div class="k-sg-row">
+        @foreach (var slot in new[] { "cap", "watch", "coat", "pants", "other" })
+        {
+            <partial name="K/_GameArt" model='new GameArtVm(KGameArtKind.Gear, L["StyleGuide.K.GameArt.Gear"].Value, null, 4, 32, slot)' />
+        }
+    </div>
+</section>
+
 <section class="k-sg-section" aria-labelledby="@(p)fields" data-sg="field">
     <h3 class="k-sg-title" id="@(p)fields">@L["StyleGuide.Fields"]</h3>
     <div class="k-sg-form">

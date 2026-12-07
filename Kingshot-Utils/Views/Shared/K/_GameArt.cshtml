@@ -1,0 +1,55 @@
+@* A game thing drawn as art (DESIGN.md, Art First): a hero portrait, gear icon, alliance flag or player avatar, in a rounded square with a
+   ring in its quality colour (--k-tier-1..5; the tier word is in the accessible name). The server decides: a stored image (our /img/<hash>
+   link) draws an <img>; anything else draws a monogram (initials on the tier colour; gear: the slot's glyph), never an empty square.
+   Sizes: 64 lineup, 56 pass, 48 rows, 40 roster, 32 gear. Usage: <partial name="K/_GameArt" model='new GameArtVm(KGameArtKind.Hero, name, hash, quality, 64)' /> *@
+@using Kingshot_Utils.Features.Images
+@model GameArtVm
+@{
+    var size = Math.Clamp(Model.Size, 16, 256);
+    var tier = Model.Tier;
+    var tierWord = tier is { } t ? L["GameArt.Tier." + t].Value : null;
+    var hero = Model.Kind == KGameArtKind.Hero;
+    var named = !string.IsNullOrWhiteSpace(Model.Name);
+    var name = named ? Model.Name!.Trim() : hero ? L["GameArt.UnknownHero"].Value : L["GameArt.Unknown"].Value;
+    var label = tierWord is null ? name : name + ", " + tierWord;
+    var cls = Model.Kind == KGameArtKind.Avatar ? "k-gameart k-gameart--avatar" : "k-gameart";
+    var style = "--k-gameart-size:" + size + "px" + (tier is { } q ? ";--k-gameart-tier:var(--k-tier-" + q + ")" : "");
+    var slot = (Model.Slot ?? "").Trim().ToLowerInvariant();
+}
+@if (ImageStore.IsHash(Model.ImageHash))
+{
+    <span class="@cls" style="@style">
+        <img class="k-gameart__img" src="@(ImageStore.PathPrefix + Model.ImageHash)" alt="@label" width="@size" height="@size" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+    </span>
+}
+else if (Model.Kind == KGameArtKind.Gear)
+{
+    <span class="@cls k-gameart--mono" style="@style" role="img" aria-label="@label" title="@label">
+        <svg class="k-gameart__glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            @switch (slot)
+            {
+                case "cap":
+                    <path d="M4 15a8 8 0 0 1 16 0z" /><path d="M2.5 15h19v2.5h-19z" />
+                    break;
+                case "watch":
+                    <circle cx="12" cy="12" r="5" /><path d="M12 9.5V12l1.8 1.2M9 7l.6-4h4.8L15 7M9 17l.6 4h4.8l.6-4" />
+                    break;
+                case "coat":
+                    <path d="M8 3l-5 3 2 5 3-1v11h8V10l3 1 2-5-5-3-1 2.5a3 3 0 0 1-6 0z" />
+                    break;
+                case "pants":
+                    <path d="M6 3h12l1 18h-5l-2-10-2 10H5z" />
+                    break;
+                default:
+                    <path d="M12 3l8 3v6c0 4.5-3.2 7.7-8 9-4.8-1.3-8-4.5-8-9V6z" />
+                    break;
+            }
+        </svg>
+    </span>
+}
+else
+{
+    <span class="@cls k-gameart--mono" style="@style" role="img" aria-label="@label" title="@label">
+        <span class="k-gameart__mark" aria-hidden="true">@GameArtInitials.Of(Model.Name)</span>
+    </span>
+}

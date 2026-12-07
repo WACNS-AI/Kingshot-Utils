@@ -132,6 +132,11 @@
     --k-series-4: #ff9f0a;
     --k-series-5: #ff6bb5;
     --k-series-6: #ffe14d;
+    --k-tier-1: #8e8e96;
+        --k-tier-2: #30d158;
+        --k-tier-3: #3e8bff;
+        --k-tier-4: #b04bff;
+        --k-tier-5: #ff9f0a;
     --k-alliance-l: 0.78;
     --k-alliance-c: 0.14;
   }
@@ -162,6 +167,11 @@
     --k-series-4: #b45309;
     --k-series-5: #c2227a;
     --k-series-6: #727200;
+    --k-tier-1: #6b6b73;
+    --k-tier-2: #1a7f37;
+    --k-tier-3: #0a60c2;
+    --k-tier-4: #7e2bd8;
+    --k-tier-5: #b45309;
     --k-alliance-l: 0.48;
     --k-alliance-c: 0.17;
   }
@@ -193,6 +203,11 @@
       --k-series-4: #b45309;
       --k-series-5: #c2227a;
       --k-series-6: #727200;
+      --k-tier-1: #6b6b73;
+      --k-tier-2: #1a7f37;
+      --k-tier-3: #0a60c2;
+      --k-tier-4: #7e2bd8;
+      --k-tier-5: #b45309;
       --k-alliance-l: 0.48;
       --k-alliance-c: 0.17;
     }
@@ -224,6 +239,11 @@
     --k-series-4: #7cc4ff;
     --k-series-5: #ff6bb5;
     --k-series-6: #c39bff;
+    --k-tier-1: #8e8e96;
+        --k-tier-2: #30d158;
+        --k-tier-3: #3e8bff;
+        --k-tier-4: #b04bff;
+        --k-tier-5: #ff9f0a;
     --k-alliance-l: 0.76;
     --k-alliance-c: 0.15;
   }
@@ -254,6 +274,11 @@
     --k-series-4: #ff7a7a;
     --k-series-5: #c39bff;
     --k-series-6: #e6e65c;
+    --k-tier-1: #8e8e96;
+        --k-tier-2: #30d158;
+        --k-tier-3: #3e8bff;
+        --k-tier-4: #b04bff;
+        --k-tier-5: #ff9f0a;
     --k-alliance-l: 0.78;
     --k-alliance-c: 0.14;
   }
@@ -284,6 +309,11 @@
     --k-series-4: #ff8a3d;
     --k-series-5: #ff7ad1;
     --k-series-6: #b8a2ff;
+    --k-tier-1: #ffffff;
+    --k-tier-2: #ffffff;
+    --k-tier-3: #ffffff;
+    --k-tier-4: #ffffff;
+    --k-tier-5: #ffffff;
     --k-alliance-l: 0.88;
     --k-alliance-c: 0.16;
   }
@@ -2551,6 +2581,67 @@
   .k-copy[data-copied] {
     border-color: var(--k-win);
     color: var(--k-win);
+  }
+}
+/* Game art: hero portraits, gear icons, flags, avatars (K/_GameArt). Size with --k-gameart-size, ring with --k-gameart-tier (both set by the partial). */
+@layer k-components {
+  .k-gameart {
+    --k-gameart-c: var(--k-gameart-tier, var(--k-text-2));
+    position: relative;
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    box-sizing: border-box;
+    inline-size: var(--k-gameart-size, 4rem);
+    block-size: var(--k-gameart-size, 4rem);
+    overflow: hidden;
+    border: 2px solid var(--k-gameart-c);
+    border-radius: var(--k-radius-md);
+    background-color: var(--k-surface);
+  }
+
+  .k-gameart--avatar {
+    border-radius: 50%;
+  }
+
+  .k-gameart__img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .k-gameart--mono {
+    background-image: linear-gradient(145deg, color-mix(in srgb, var(--k-gameart-c) 50%, var(--k-surface)), color-mix(in srgb, var(--k-gameart-c) 18%, var(--k-surface)));
+    color: var(--k-text);
+    user-select: none;
+  }
+
+  /* The faint pointed shield behind the letters. */
+  .k-gameart--mono::before {
+    content: "";
+    position: absolute;
+    inset: 18% 22%;
+    background: currentcolor;
+    opacity: 0.12;
+    clip-path: polygon(50% 0, 100% 14%, 100% 58%, 50% 100%, 0 58%, 0 14%);
+  }
+
+  .k-gameart__mark {
+    position: relative;
+    font-size: calc(var(--k-gameart-size, 4rem) * 0.38);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: 0.02em;
+  }
+
+  .k-gameart__glyph {
+    position: relative;
+    inline-size: 60%;
+    block-size: 60%;
+  }
+
+  [data-theme="contrast"] .k-gameart--mono {
+    background-image: none;
   }
 }
 /* Table: .k-table inside .k-table-wrap, written by <k-table>. Cells carry data-label for the phone stacking; stacking happens

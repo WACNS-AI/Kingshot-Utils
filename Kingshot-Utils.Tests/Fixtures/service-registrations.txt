@@ -259,10 +259,13 @@ Kingshot_Utils.GameData.GameDataService
     Singleton Kingshot_Utils.GameData.GameDataService
 Kingshot_Utils.GameData.GameDataStore
     Singleton Kingshot_Utils.GameData.GameDataStore
+Kingshot_Utils.GameData.IGameArt
+    Singleton Kingshot_Utils.GameData.GameArtService
 Kingshot_Utils.GameData.IGameData
     Singleton factory
 Kingshot_Utils.GameData.IGameTableSeedSource
     Singleton Kingshot_Utils.GameData.AdvisorGameTableSeeds
+    Singleton Kingshot_Utils.GameData.GameArtTableSeeds
 Kingshot_Utils.Jobs.IJobLeadership
     Singleton Kingshot_Utils.Jobs.MySqlJobLeadership
 Kingshot_Utils.Jobs.JobStatus
@@ -331,6 +334,8 @@ Kingshot_Utils.Settings.ISettings
 Kingshot_Utils.Settings.ISiteSettingsService
     Singleton factory
 Kingshot_Utils.Settings.SettingDef
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
     Singleton Kingshot_Utils.Settings.SettingDef (instance)
     Singleton Kingshot_Utils.Settings.SettingDef (instance)
     Singleton Kingshot_Utils.Settings.SettingDef (instance)
