@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Reflection;
 using Xunit.Abstractions;
 using Xunit.Sdk;
@@ -9,12 +10,12 @@ namespace Kingshot_Utils.Tests.Infrastructure;
 /// <summary>
 /// Lets CI split one test run over several machines. With TEST_SHARD_COUNT=N and TEST_SHARD_INDEX=i (0-based) set, a run
 /// executes only the test classes of shard i; with neither set (Rider, a plain dotnet test) every test runs, as before.
+/// The browser journeys use it too (their assembly names this class as its test framework).
 /// <para>
-/// Whole classes go to one shard, so a class's fixtures and its order are as they were. The split depends only on the test
-/// classes and how many test methods each declares (never on theory data, which may differ between processes): classes are
-/// sorted by method count, largest first, then by name, and each goes to the shard holding the fewest methods so far. Every
-/// shard computes the same split, so every class runs in exactly one shard; the workflow's test job checks that against the
-/// discovered test list. When TEST_SHARD_PLAN names a file, the split is written there (class, tab, shard).
+/// Whole classes go to one shard, so a class's fixtures and its order are as they were. Every shard computes the same split
+/// from the same inputs, the test classes and &lt;assembly name&gt;.shard-weights.txt beside the test assembly, so every class runs in
+/// exactly one shard; the workflow's test job checks that against the discovered test list. When TEST_SHARD_PLAN names a
+/// file, the split is written there (class, tab, shard).
 /// </para>
 /// </summary>
 public sealed class ShardedTestFramework(IMessageSink messageSink) : XunitTestFramework(messageSink)
@@ -60,6 +61,13 @@ public sealed class ShardedTestFramework(IMessageSink messageSink) : XunitTestFr
     }
 }
 
+/// <summary>
+/// The split. Each class weighs its seconds in &lt;assembly name&gt;.shard-weights.txt (class, tab, seconds: the time its tests took in a
+/// CI run; scripts/ci/test-shard-weights.py writes it from test results), or, for a class not in the file, its number of
+/// test methods times the file's average seconds per method. A class in a collection that runs apart from the others
+/// (DisableParallelization) counts twice, since nothing runs beside it. Heaviest first (ties by name), each class goes to the
+/// shard with the least weight so far. The weights only balance the shards: a stale or missing file still runs every test.
+/// </summary>
 internal static class TestShards
 {
     public static (int Index, int Count)? FromEnvironment()
@@ -78,23 +86,67 @@ internal static class TestShards
     {
         var classes = assembly
             .GetTypes(includePrivateTypes: false)
-            .Where(t => !t.IsAbstract || t.IsSealed) // static classes are abstract and sealed; xunit skips plain abstract ones
-            .Select(t => (Name: t.Name, Methods: t.GetMethods(includePrivateMethods: false).Count(IsTest)))
+            .Where(t => !t.IsAbstract || t.IsSealed) // the same test classes xunit's discovery takes
+            .Select(t => (Type: t, Methods: t.GetMethods(includePrivateMethods: false).Count(IsTest)))
             .Where(c => c.Methods > 0)
-            .OrderByDescending(c => c.Methods)
+            .ToList();
+
+        var known = ReadWeights(
+            Path.Combine(Path.GetDirectoryName(assembly.AssemblyPath) ?? "", $"{new AssemblyName(assembly.Name).Name}.shard-weights.txt")
+        );
+        var knownClasses = classes.Where(c => known.ContainsKey(c.Type.Name)).ToList();
+        var perMethod = knownClasses.Sum(c => c.Methods) is var methods and > 0 ? knownClasses.Sum(c => known[c.Type.Name]) / methods : 1.0;
+        var serial = SerialCollections(assembly);
+
+        var weighted = classes
+            .Select(c =>
+            {
+                var weight = known.TryGetValue(c.Type.Name, out var seconds) ? seconds : c.Methods * perMethod;
+                return (c.Type.Name, Weight: Math.Max(weight, 0.001) * (InCollection(c.Type, serial) ? 2 : 1));
+            })
+            .OrderByDescending(c => c.Weight)
             .ThenBy(c => c.Name, StringComparer.Ordinal);
 
-        var load = new int[shardCount];
+        var load = new double[shardCount];
         var plan = new Dictionary<string, int>(StringComparer.Ordinal);
-        foreach (var (name, methods) in classes)
+        foreach (var (name, weight) in weighted)
         {
             var target = Array.IndexOf(load, load.Min());
             plan[name] = target;
-            load[target] += methods;
+            load[target] += weight;
         }
 
         return plan;
     }
+
+    private static Dictionary<string, double> ReadWeights(string path)
+    {
+        var weights = new Dictionary<string, double>(StringComparer.Ordinal);
+        if (!File.Exists(path))
+            return weights;
+        foreach (var line in File.ReadLines(path))
+        {
+            var parts = line.Split('\t');
+            if (parts.Length == 2 && double.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out var seconds))
+                weights[parts[0]] = seconds;
+        }
+
+        return weights;
+    }
+
+    /// <summary>Names of the collections declared with DisableParallelization.</summary>
+    private static HashSet<string> SerialCollections(IAssemblyInfo assembly) =>
+        assembly
+            .GetTypes(includePrivateTypes: true)
+            .SelectMany(t => t.GetCustomAttributes(typeof(CollectionDefinitionAttribute)))
+            .Where(a => a.GetNamedArgument<bool>(nameof(CollectionDefinitionAttribute.DisableParallelization)))
+            .Select(a => a.GetConstructorArguments().FirstOrDefault() as string)
+            .OfType<string>()
+            .ToHashSet(StringComparer.Ordinal);
+
+    private static bool InCollection(ITypeInfo type, HashSet<string> serial) =>
+        type.GetCustomAttributes(typeof(CollectionAttribute))
+            .Any(a => a.GetConstructorArguments().FirstOrDefault() is string name && serial.Contains(name));
 
     private static bool IsTest(IMethodInfo method) => method.GetCustomAttributes(typeof(FactAttribute)).Any();
 }

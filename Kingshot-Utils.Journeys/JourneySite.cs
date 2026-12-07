@@ -4,6 +4,9 @@ using Kingshot_Utils.Settings;
 using Kingshot_Utils.Tests.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 
+// CI splits the journeys over parallel machines the same way as the main suite (see TestShards); each shard boots its own site.
+[assembly: TestFramework("Kingshot_Utils.Tests.Infrastructure.ShardedTestFramework", "Kingshot-Utils.Tests")]
+
 namespace Kingshot_Utils.Journeys;
 
 /// <summary>

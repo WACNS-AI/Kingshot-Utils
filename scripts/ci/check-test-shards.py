@@ -1,14 +1,15 @@
 """Checks that the sharded test run ran every test exactly once, and writes the run's counters.
 
-Usage: check-test-shards.py <results dir> <shard count>
+Usage: check-test-shards.py <results dir> <shard count> <trx file name> <label>
 
-<results dir> holds one folder per shard (shard-0 .. shard-N-1) with that shard's results.trx and plan.txt (class, tab,
+<results dir> holds one folder per shard (shard-0 .. shard-N-1) with that shard's <trx file name> and plan.txt (class, tab,
 shard), and shard-0 also has tests.txt: the unsharded `dotnet test --list-tests` output, the independent list of every test
 the assembly has. Fails when:
   - a shard has no results,
   - the shards disagree on the plan, or a class in it was given to no shard or to a shard that does not exist,
   - a test class ran in two shards, or in a shard the plan did not give it to,
-  - the tests that ran (all shards together) are not exactly the listed tests, each once.
+  - the tests that ran (all shards together) are not exactly the listed tests, each once. A theory whose data xunit cannot
+    list ahead is listed once under its bare name and runs as one result per data row: its rows stand for that one entry.
 Writes a Markdown summary to stdout.
 """
 
@@ -32,7 +33,8 @@ def read_trx(path):
         names[result.get("testName")] += 1
         run_classes.add(classes.get(result.get("testId"), ""))
     counters = root.find("t:ResultSummary/t:Counters", NS)
-    counts = {k: int(counters.get(k, 0)) for k in ("total", "executed", "passed", "failed", "notExecuted")}
+    counts = {k: int(counters.get(k, 0)) for k in ("total", "passed", "failed")}
+    counts["skipped"] = counts["total"] - counts["passed"] - counts["failed"]
     return names, run_classes, counts
 
 
@@ -50,12 +52,12 @@ def read_list(path):
 
 
 def main():
-    root, count = Path(sys.argv[1]), int(sys.argv[2])
+    root, count, trx_name, label = Path(sys.argv[1]), int(sys.argv[2]), sys.argv[3], sys.argv[4]
     errors = []
     plans, ran, run_classes, rows = {}, collections.Counter(), {}, []
     for i in range(count):
         folder = root / f"shard-{i}"
-        trx = sorted(folder.rglob("results.trx"))
+        trx = sorted(folder.rglob(trx_name))
         plan_file = folder / "plan.txt"
         if not trx or not plan_file.exists():
             errors.append(f"shard {i}: no results (did it build and run?)")
@@ -89,19 +91,27 @@ def main():
     else:
         missing = listed - ran
         extra = ran - listed
+        for name in [n for n in missing if "(" not in n]:
+            expanded = [n for n in extra if n.startswith(name + "(")]
+            if expanded:
+                del missing[name]
+                for row in expanded:
+                    del extra[row]
         errors += [f"never ran: {n} (x{k})" for n, k in sorted(missing.items())[:50]]
         errors += [f"ran but not listed, or more than once: {n} (x{k})" for n, k in sorted(extra.items())[:50]]
 
     total = collections.Counter()
-    print("| Shard | Classes | Total | Passed | Failed | Not run |")
+    print(f"**{label}**")
+    print()
+    print("| Shard | Classes | Total | Passed | Failed | Skipped |")
     print("|---|---|---|---|---|---|")
     for i, counts, classes in rows:
         total.update(counts)
-        print(f"| {i} | {classes} | {counts['total']} | {counts['passed']} | {counts['failed']} | {counts['notExecuted']} |")
-    print(f"| **all** | {sum(c for _, _, c in rows)} | **{total['total']}** | {total['passed']} | {total['failed']} | {total['notExecuted']} |")
+        print(f"| {i} | {classes} | {counts['total']} | {counts['passed']} | {counts['failed']} | {counts['skipped']} |")
+    print(f"| **all** | {sum(c for _, _, c in rows)} | **{total['total']}** | {total['passed']} | {total['failed']} | {total['skipped']} |")
     print()
     if listed is not None:
-        print(f"Main suite: passed {total['passed']}, failed {total['failed']}, total {total['total']} "
+        print(f"{label}: passed {total['passed']}, failed {total['failed']}, skipped {total['skipped']}, total {total['total']} "
               f"(discovered {sum(listed.values())} tests; every one ran exactly once: {'yes' if not errors else 'NO'})")
     for e in errors:
         print(f"- {e}")
