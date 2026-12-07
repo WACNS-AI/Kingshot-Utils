@@ -3727,4 +3727,118 @@
   <data name="Settings.Error.NotAllowed" xml:space="preserve"><value>اختر واحدًا من: {0}.</value></data>
   <data name="Settings.Error.UnknownKey" xml:space="preserve"><value>هذا الإعداد غير موجود.</value></data>
   <data name="Settings.Error.Retired" xml:space="preserve"><value>هذا الإعداد متقاعد ولا يمكن تغييره.</value></data>
+  <!-- Insights: settings (S2-3) -->
+  <data name="Insight.Setting.Enabled" xml:space="preserve"><value>تفعيل التحليلات</value></data>
+  <data name="Insight.Setting.EnabledHelp" xml:space="preserve"><value>المفتاح الرئيسي. عند الإيقاف تعود كل التحليلات فارغة وتخفي الصفحات سطور الأحكام.</value></data>
+  <data name="Insight.Setting.MinPoints" xml:space="preserve"><value>النقاط اللازمة للاتجاه</value></data>
+  <data name="Insight.Setting.MinPointsHelp" xml:space="preserve"><value>عدد الأيام المخزنة التي يحتاجها الكيان قبل عرض اتجاهه.</value></data>
+  <data name="Insight.Setting.MinSpanDays" xml:space="preserve"><value>الأيام التي يجب أن تغطيها النقاط</value></data>
+  <data name="Insight.Setting.MinSpanDaysHelp" xml:space="preserve"><value>يجب أن تغطي الأيام المخزنة هذا العدد من الأيام على الأقل.</value></data>
+  <data name="Insight.Setting.TrendWindowDays" xml:space="preserve"><value>نافذة الاتجاه</value></data>
+  <data name="Insight.Setting.TrendWindowDaysHelp" xml:space="preserve"><value>النافذة المستخدمة لمعدل النمو الأسبوعي خلف وصف الاتجاه.</value></data>
+  <data name="Insight.Setting.TrendPlayerSurge" xml:space="preserve"><value>لاعب: طفرة من</value></data>
+  <data name="Insight.Setting.TrendPlayerSurgeHelp" xml:space="preserve"><value>النمو الأسبوعي بالنسبة المئوية الذي يعد اللاعب عنده في طفرة.</value></data>
+  <data name="Insight.Setting.TrendPlayerGrow" xml:space="preserve"><value>لاعب: نمو من</value></data>
+  <data name="Insight.Setting.TrendPlayerGrowHelp" xml:space="preserve"><value>النمو الأسبوعي بالنسبة المئوية الذي يعد اللاعب عنده في نمو.</value></data>
+  <data name="Insight.Setting.TrendPlayerDrop" xml:space="preserve"><value>لاعب: تراجع عند أو دون</value></data>
+  <data name="Insight.Setting.TrendPlayerDropHelp" xml:space="preserve"><value>النمو الأسبوعي بالنسبة المئوية الذي يعد اللاعب عنده في تراجع. أبقه أقل من قيمة النمو.</value></data>
+  <data name="Insight.Setting.TrendAllianceSurge" xml:space="preserve"><value>تحالف: طفرة من</value></data>
+  <data name="Insight.Setting.TrendAllianceSurgeHelp" xml:space="preserve"><value>النمو الأسبوعي بالنسبة المئوية الذي يعد التحالف عنده في طفرة.</value></data>
+  <data name="Insight.Setting.TrendAllianceGrow" xml:space="preserve"><value>تحالف: نمو من</value></data>
+  <data name="Insight.Setting.TrendAllianceGrowHelp" xml:space="preserve"><value>النمو الأسبوعي بالنسبة المئوية الذي يعد التحالف عنده في نمو.</value></data>
+  <data name="Insight.Setting.TrendAllianceDrop" xml:space="preserve"><value>تحالف: تراجع عند أو دون</value></data>
+  <data name="Insight.Setting.TrendAllianceDropHelp" xml:space="preserve"><value>النمو الأسبوعي بالنسبة المئوية الذي يعد التحالف عنده في تراجع. أبقه أقل من قيمة النمو.</value></data>
+  <data name="Insight.Setting.TrendKingdomSurge" xml:space="preserve"><value>مملكة: طفرة من</value></data>
+  <data name="Insight.Setting.TrendKingdomSurgeHelp" xml:space="preserve"><value>النمو الأسبوعي بالنسبة المئوية الذي تعد المملكة عنده في طفرة.</value></data>
+  <data name="Insight.Setting.TrendKingdomGrow" xml:space="preserve"><value>مملكة: نمو من</value></data>
+  <data name="Insight.Setting.TrendKingdomGrowHelp" xml:space="preserve"><value>النمو الأسبوعي بالنسبة المئوية الذي تعد المملكة عنده في نمو.</value></data>
+  <data name="Insight.Setting.TrendKingdomDrop" xml:space="preserve"><value>مملكة: تراجع عند أو دون</value></data>
+  <data name="Insight.Setting.TrendKingdomDropHelp" xml:space="preserve"><value>النمو الأسبوعي بالنسبة المئوية الذي تعد المملكة عنده في تراجع. أبقه أقل من قيمة النمو.</value></data>
+  <data name="Insight.Setting.PercentileSampleDays" xml:space="preserve"><value>نافذة عينة النسبة المئوية</value></data>
+  <data name="Insight.Setting.PercentileSampleDaysHelp" xml:space="preserve"><value>آخر لقطة لكل لاعب خلال هذا العدد من الأيام تكوّن عينة المملكة.</value></data>
+  <data name="Insight.Setting.RelativeMarginPoints" xml:space="preserve"><value>هامش المقارنة بالوسيط</value></data>
+  <data name="Insight.Setting.RelativeMarginPointsHelp" xml:space="preserve"><value>الهامش بالنقاط قبل أن تقول الصياغة أسرع أو أبطأ من وسيط المملكة.</value></data>
+  <data name="Insight.Setting.MedianMinSamples" xml:space="preserve"><value>الكيانات اللازمة للوسيط</value></data>
+  <data name="Insight.Setting.MedianMinSamplesHelp" xml:space="preserve"><value>لا يُستخدم الوسيط إلا إذا شملت العينة هذا العدد من الكيانات على الأقل.</value></data>
+  <data name="Insight.Setting.PercentileMinCoverage" xml:space="preserve"><value>نسبة المملكة التي يجب تتبعها</value></data>
+  <data name="Insight.Setting.PercentileMinCoverageHelp" xml:space="preserve"><value>لا تظهر النسبة المئوية من اللقطات إلا إذا تم تتبع هذه النسبة من لاعبي المملكة.</value></data>
+  <data name="Insight.Setting.PercentileMaxAgeDays" xml:space="preserve"><value>أقدم خط أساس مقبول</value></data>
+  <data name="Insight.Setting.PercentileMaxAgeDaysHelp" xml:space="preserve"><value>لا يُستخدم خط أساس أقدم من هذا للنسب المئوية.</value></data>
+  <data name="Insight.Setting.PercentileTopCutoff" xml:space="preserve"><value>عرض أعلى X٪ حتى</value></data>
+  <data name="Insight.Setting.PercentileTopCutoffHelp" xml:space="preserve"><value>الصياغة أعلى X٪ حتى هذه القيمة، ثم أعلى من X٪ من اللاعبين بعدها.</value></data>
+  <data name="Insight.Setting.NeighbourCount" xml:space="preserve"><value>الجيران من كل جانب</value></data>
+  <data name="Insight.Setting.NeighbourCountHelp" xml:space="preserve"><value>اللاعبون المقاربون في القوة الظاهرون على كل جانب من اللاعب.</value></data>
+  <data name="Insight.Setting.ProjectionWindowDays" xml:space="preserve"><value>نافذة التوقع</value></data>
+  <data name="Insight.Setting.ProjectionWindowDaysHelp" xml:space="preserve"><value>النافذة المستخدمة لقياس الوتيرة عند التوقع.</value></data>
+  <data name="Insight.Setting.ProjectionMaxDays" xml:space="preserve"><value>أطول توقع معروض</value></data>
+  <data name="Insight.Setting.ProjectionMaxDaysHelp" xml:space="preserve"><value>لا يُعرض توقع أبعد من هذا.</value></data>
+  <data name="Insight.Setting.AnomalyDropPercent" xml:space="preserve"><value>نسبة الهبوط المعلَّمة</value></data>
+  <data name="Insight.Setting.AnomalyDropPercentHelp" xml:space="preserve"><value>يُعلَّم أي هبوط في خطوة واحدة بهذه النسبة أو أكثر.</value></data>
+  <data name="Insight.Setting.AnomalyJumpPercent" xml:space="preserve"><value>نسبة القفزة المعلَّمة</value></data>
+  <data name="Insight.Setting.AnomalyJumpPercentHelp" xml:space="preserve"><value>تُعلَّم أي زيادة في خطوة واحدة بهذه النسبة أو أكثر.</value></data>
+  <data name="Insight.Setting.AnomalyMinPower" xml:space="preserve"><value>أصغر هبوط يُعلَّم</value></data>
+  <data name="Insight.Setting.AnomalyMinPowerHelp" xml:space="preserve"><value>لا يُعلَّم هبوط أصغر من هذا العدد من نقاط القوة.</value></data>
+  <data name="Insight.Setting.AnomalyMinPowerJump" xml:space="preserve"><value>أصغر قفزة تُعلَّم</value></data>
+  <data name="Insight.Setting.AnomalyMinPowerJumpHelp" xml:space="preserve"><value>لا تُعلَّم قفزة أصغر من هذا العدد من نقاط القوة.</value></data>
+  <data name="Insight.Setting.AnomalyMinZ" xml:space="preserve"><value>قيمة z المطلوبة</value></data>
+  <data name="Insight.Setting.AnomalyMinZHelp" xml:space="preserve"><value>عند وجود عشرة تغييرات سابقة أو أكثر يجب أن تكون الخطوة المعلَّمة بهذه الدرجة من الغرابة.</value></data>
+  <data name="Insight.Setting.AnomalyMaxGapDays" xml:space="preserve"><value>أكبر فجوة بين النقطتين</value></data>
+  <data name="Insight.Setting.AnomalyMaxGapDaysHelp" xml:space="preserve"><value>لا تُقارن نقطتان تفصل بينهما فجوة أكبر من هذا.</value></data>
+  <data name="Insight.Setting.AnomalyShowDays" xml:space="preserve"><value>مدة بقاء الشذوذ</value></data>
+  <data name="Insight.Setting.AnomalyShowDaysHelp" xml:space="preserve"><value>يظهر أحدث شذوذ لهذا العدد من الأيام.</value></data>
+  <data name="Insight.Setting.AnomalyAlliancePercent" xml:space="preserve"><value>تأرجح قوة التحالف المعلَّم</value></data>
+  <data name="Insight.Setting.AnomalyAlliancePercentHelp" xml:space="preserve"><value>يُعلَّم تأرجح التحالف بهذه النسبة أو أكثر مع تغير عدد الأعضاء بنسبة 10٪ في اليوم نفسه.</value></data>
+  <data name="Insight.Setting.MaxVerdicts" xml:space="preserve"><value>عدد السطور لكل كيان</value></data>
+  <data name="Insight.Setting.MaxVerdictsHelp" xml:space="preserve"><value>أقصى عدد من سطور الأحكام للاعب أو التحالف أو المملكة.</value></data>
+  <data name="Insight.Setting.CacheMinutes" xml:space="preserve"><value>مدة تخزين النتائج</value></data>
+  <data name="Insight.Setting.CacheMinutesHelp" xml:space="preserve"><value>المدة التي تُحفظ فيها نتيجة التحليل. صفر يوقف التخزين.</value></data>
+  <data name="Insight.Setting.BaselineHourUtc" xml:space="preserve"><value>ساعة مهمة خط الأساس</value></data>
+  <data name="Insight.Setting.BaselineHourUtcHelp" xml:space="preserve"><value>ساعة التوقيت العالمي التي تبدأ منها مهمة خط الأساس اليومية.</value></data>
+  <data name="Insight.Setting.BaselineKeepDays" xml:space="preserve"><value>مدة الاحتفاظ بخط الأساس</value></data>
+  <data name="Insight.Setting.BaselineKeepDaysHelp" xml:space="preserve"><value>تُحذف صفوف خط الأساس الأقدم من هذا العدد من الأيام.</value></data>
+  <data name="Insight.Setting.KvkMinElapsedPercent" xml:space="preserve"><value>أقل جزء من اليوم لتوقع الوتيرة</value></data>
+  <data name="Insight.Setting.KvkMinElapsedPercentHelp" xml:space="preserve"><value>لا يُعرض توقع وتيرة حرب الممالك إلا بعد مرور هذه النسبة من اليوم.</value></data>
+  <data name="Insight.Setting.EvenFightPercent" xml:space="preserve"><value>نطاق القتال المتكافئ</value></data>
+  <data name="Insight.Setting.EvenFightPercentHelp" xml:space="preserve"><value>يُعد تحالفان متكافئين إذا كان الفرق في قوة أقوى عشرين بهذه النسبة أو أقل.</value></data>
+  <!-- Insights: verdict text (S2-3) -->
+  <data name="Insight.Trend.Surging" xml:space="preserve"><value>طفرة: +{pct}٪ أسبوعياً</value></data>
+  <data name="Insight.Trend.Growing" xml:space="preserve"><value>نمو: +{pct}٪ أسبوعياً</value></data>
+  <data name="Insight.Trend.Flat" xml:space="preserve"><value>ثابت خلال آخر {days} يوماً</value></data>
+  <data name="Insight.Trend.Stalling" xml:space="preserve"><value>تباطؤ: انخفض النمو من +{prior}٪ إلى +{pct}٪ أسبوعياً</value></data>
+  <data name="Insight.Trend.Dropping" xml:space="preserve"><value>تراجع: {pct}٪ أسبوعياً</value></data>
+  <data name="Insight.Trend.Unknown" xml:space="preserve"><value>لا يوجد سجل كافٍ بعد ({days} يوماً محفوظاً)</value></data>
+  <data name="Insight.Rel.Faster" xml:space="preserve"><value>أسرع من وسيط المملكة (+{pts} نقطة)</value></data>
+  <data name="Insight.Rel.Slower" xml:space="preserve"><value>أبطأ من وسيط المملكة ({pts} نقطة)</value></data>
+  <data name="Insight.Rel.Inline" xml:space="preserve"><value>مماثل للمملكة</value></data>
+  <data name="Insight.Pct.Top" xml:space="preserve"><value>ضمن أعلى {top}٪ في المملكة {kid} حسب {metric}</value></data>
+  <data name="Insight.Pct.Above" xml:space="preserve"><value>أعلى من {pct}٪ من اللاعبين في المملكة {kid}</value></data>
+  <data name="Insight.Pct.Outside" xml:space="preserve"><value>خارج أفضل 100 في المملكة {kid}</value></data>
+  <data name="Insight.Pct.Basis" xml:space="preserve"><value>بناءً على {n} من {total} لاعباً نتتبعهم.</value></data>
+  <data name="Insight.Rank.Alliance" xml:space="preserve"><value>المرتبة {rank} من {count} في {tag}</value></data>
+  <data name="Insight.Project.Pass" xml:space="preserve"><value>بهذه الوتيرة يتجاوز {tag} خلال نحو {days} يوماً</value></data>
+  <data name="Insight.Project.Note" xml:space="preserve"><value>إذا استمرت الوتيرة الحالية</value></data>
+  <data name="Insight.Anomaly.Drop" xml:space="preserve"><value>انخفضت القوة {pct}٪ في {date} (خسارة جنود أو إعادة ضبط الحساب)</value></data>
+  <data name="Insight.Anomaly.Jump" xml:space="preserve"><value>ارتفعت القوة {pct}٪ في {date} (إنفاق كبير أو دمج)</value></data>
+  <data name="Insight.Anomaly.Transfer" xml:space="preserve"><value>انتقل إلى المملكة {kid} في {date}</value></data>
+  <data name="Insight.Anomaly.Alliance" xml:space="preserve"><value>تأرجحت القوة {pct}٪ في {date} مع انضمام أو مغادرة أعضاء</value></data>
+  <data name="Insight.Neighbours" xml:space="preserve"><value>قريب في القوة من {a} و{b}</value></data>
+  <data name="Insight.Share" xml:space="preserve"><value>{pct}٪ من قوة المملكة {kid}</value></data>
+  <data name="Insight.Active" xml:space="preserve"><value>{n} من {count} عضواً غيّروا شيئاً خلال {days} يوماً</value></data>
+  <data name="Insight.Alliance.Strongest" xml:space="preserve"><value>{name} هو أقوى الأعضاء</value></data>
+  <data name="Insight.Alliance.Fastest" xml:space="preserve"><value>{name} الأسرع نمواً ({pct}٪ أسبوعياً)</value></data>
+  <data name="Insight.Kingdom.Active" xml:space="preserve"><value>{n} لاعباً نشطاً حسب إحصاء MightPulse</value></data>
+  <data name="Insight.Kingdom.Concentration" xml:space="preserve"><value>أقوى 10 لاعبين يملكون {pct}٪ من قوة المملكة</value></data>
+  <data name="Insight.Compare.Even" xml:space="preserve"><value>قتال متكافئ</value></data>
+  <data name="Insight.Compare.Favoured" xml:space="preserve"><value>{name} مرجّح بالقوة والأعضاء النشطين</value></data>
+  <data name="Insight.Lead" xml:space="preserve"><value>نتقدم {home}–{opp}</value></data>
+  <!-- Insights: feature keys (S2-3) -->
+  <data name="Feature.insights.verdicts.Name" xml:space="preserve"><value>سطور الأحكام</value></data>
+  <data name="Feature.insights.verdicts.Description" xml:space="preserve"><value>سطور أحكام قصيرة ورسوم مصغرة في صفحات اللاعب والتحالف والمملكة.</value></data>
+  <data name="Feature.insights.percentiles.Name" xml:space="preserve"><value>النسب المئوية والجيران</value></data>
+  <data name="Feature.insights.percentiles.Description" xml:space="preserve"><value>مكانة اللاعب في المملكة واللاعبون المقاربون له في القوة.</value></data>
+  <data name="Feature.insights.projections.Name" xml:space="preserve"><value>التوقعات</value></data>
+  <data name="Feature.insights.projections.Description" xml:space="preserve"><value>سطور «يتجاوز X خلال نحو N يوماً» مع بيان أنها تعتمد على الوتيرة الحالية.</value></data>
+  <data name="Feature.insights.anomalies.Name" xml:space="preserve"><value>علامات الشذوذ</value></data>
+  <data name="Feature.insights.anomalies.Description" xml:space="preserve"><value>تعلّم أي هبوط أو قفزة كبيرة في قوة اللاعب خلال يوم واحد.</value></data>
+  <data name="Admin.History.Insights" xml:space="preserve"><value>التحليلات</value></data>
 </root>

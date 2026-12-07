@@ -25,6 +25,10 @@ public static class FeatureCatalog
         new("history.watchlist", "everyone"),
         new("history.quiet", "owner"),
         new("bearhunt.view", "everyone"),
+        new("insights.verdicts", "everyone"),
+        new("insights.percentiles", "signed-in"),
+        new("insights.projections", "everyone"),
+        new("insights.anomalies", "signed-in"),
     ];
 
     public static FeatureDefinition? Find(string? key) => All.FirstOrDefault(f => string.Equals(f.Key, key, StringComparison.Ordinal));
