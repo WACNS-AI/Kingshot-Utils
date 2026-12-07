@@ -226,14 +226,14 @@
         <header class="k-ad-head">
             <h2 class="k-ad-title" id="usage-settings">@L["Admin.Usage.Settings"]</h2>
         </header>
-        <form method="post" action="/admin/usage/settings" class="k-ad-form" data-quota-settings>
+        <form method="post" action="/admin/usage/settings" k-owner-only class="k-ad-form" data-quota-settings>
             @Html.AntiForgeryToken()
 
             @{
                 Func<object?, IHtmlContent> sourcesBody = @<div class="k-ad-stack" data-data-sources>
                     <k-check type="switch" id="q-api" name="MightPulseApiEnabled" value="true" label="@L["Admin.Usage.Set.ApiEnabled"].Value" checked="@f.MightPulseApiEnabled" />
                     <k-check type="switch" id="q-site" name="SiteSourceEnabled" value="true" label="@L["Admin.Usage.Set.SiteEnabled"].Value" hint="@L["Admin.Usage.Set.SiteEnabledHelp"].Value" checked="@f.SiteSourceEnabled" />
-                    <p class="k-ad-mute" data-stat="site-today">@string.Format(inv, L["Admin.Usage.SiteToday"].Value, Model.SiteToday.Answered.ToString("N0", inv), Model.SiteToday.NotUsed.ToString("N0", inv)) <a href="/admin/site-log">@L["Admin.SiteLog.Open"]</a></p>
+                    <p class="k-ad-mute" data-stat="site-today">@string.Format(inv, L["Admin.Usage.SiteToday"].Value, Model.SiteToday.Answered.ToString("N0", inv), Model.SiteToday.NotUsed.ToString("N0", inv)) <a href="/admin/site-log" k-owner-only>@L["Admin.SiteLog.Open"]</a></p>
                     <k-field label="@L["Admin.Usage.Set.SiteUrl"].Value" error="@(Bad(nameof(QuotaForm.SiteSourceBaseUrl)) ? L["Admin.Usage.Set.SiteUrlError"].Value : null)">
                         <input id="q-SiteSourceBaseUrl" name="SiteSourceBaseUrl" type="url" required dir="ltr" value="@f.SiteSourceBaseUrl" />
                     </k-field>

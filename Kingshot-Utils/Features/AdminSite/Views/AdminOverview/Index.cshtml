@@ -1,15 +1,21 @@
 @using Kingshot_Utils.Admin
 @using Kingshot_Utils.Features.AdminSite
 @model AdminOverview
+@using Microsoft.AspNetCore.Authorization
+@inject IAuthorizationService Authorization
 @{
     ViewData["Title"] = L["Admin.Tab.Overview"].Value;
-    var clearCount = Model.Clear.Count;
+    // A manager sees the tiles that lead to staff pages only: the others (claims, keys, accounts, errors) would answer 403.
+    var isOwner = (await Authorization.AuthorizeAsync(Context.User, AdminAuth.OwnerPolicy)).Succeeded;
+    var attention = Model.Attention.Where(i => isOwner || !AdminOwnerOnly.IsOwnerOnlyHref(i.Href)).ToList();
+    var clearItems = Model.Clear.Where(i => isOwner || !AdminOwnerOnly.IsOwnerOnlyHref(i.Href)).ToList();
+    var clearCount = clearItems.Count;
     if (ViewData["JobDone"] is string jobDone)
         ViewData[AdminShellKeys.Done] = (jobDone, $"Admin.Jobs.Done.{jobDone}");
 
     Func<object?, IHtmlContent> clearBody =
         @<ul class="k-adm-board" data-overview="clear">
-            @foreach (var item in Model.Clear)
+            @foreach (var item in clearItems)
             {
                 <partial name="_OverviewTile" model="item" />
             }
@@ -26,7 +32,7 @@
         </div>
     }
 
-    @if (Model.Attention.Count == 0)
+    @if (attention.Count == 0)
     {
         <k-card data-overview-empty>
             <partial name="K/_Empty" model='new KEmptyVm(L["Admin.Overview.Nothing"].Value, null, null, null)' />
@@ -37,7 +43,7 @@
         <section aria-labelledby="overview-needs">
             <h2 class="k-adm-section-title" id="overview-needs">@L["Admin.Overview.NeedsHeading"]</h2>
             <ul class="k-adm-board" data-overview="attention">
-                @foreach (var item in Model.Attention)
+                @foreach (var item in attention)
                 {
                     <partial name="_OverviewTile" model="item" />
                 }

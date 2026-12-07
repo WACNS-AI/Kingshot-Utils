@@ -60,7 +60,7 @@
         <header class="k-ad-head">
             <h2 class="k-ad-title" id="history-settings">@L["Admin.History.Settings"]</h2>
         </header>
-        <form method="post" action="/admin/history/settings" class="k-ad-form" data-history-settings>
+        <form method="post" action="/admin/history/settings" k-owner-only class="k-ad-form" data-history-settings>
             @Html.AntiForgeryToken()
             <div class="k-ad-stack">
                 <k-check type="switch" id="h-job" name="SnapshotJobEnabled" value="true" label="@L["Admin.History.Set.JobEnabled"].Value" checked="@f.SnapshotJobEnabled" />

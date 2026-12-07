@@ -75,7 +75,7 @@
         </text>;
     Func<object?, IHtmlContent> settingsBody =
         @<text>
-            <form method="post" action="/admin/bear-hunt/settings" class="k-bh-form" data-bearhunt-settings>
+            <form method="post" action="/admin/bear-hunt/settings" k-owner-only class="k-bh-form" data-bearhunt-settings>
                 @Html.AntiForgeryToken()
                 @foreach (var name in settingFields)
                 {

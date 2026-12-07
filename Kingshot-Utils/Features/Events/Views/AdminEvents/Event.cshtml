@@ -79,7 +79,7 @@
         </div>
         <div class="k-gx-actions">
             <k-button type="button" data-copy="@Model.ChatSummary" data-chat-summary kind="filled" size="sm">@L["Admin.Events.CopySummary"]</k-button>
-            <k-button href="/admin/events/@id/signups.csv" data-csv-link kind="glass" size="sm">@L["Admin.Events.Csv"]</k-button>
+            <k-button k-owner-only href="/admin/events/@id/signups.csv" data-csv-link kind="glass" size="sm">@L["Admin.Events.Csv"]</k-button>
         </div>
         <form method="post" action="/admin/events/@id/note" class="k-gx-stack">
             @Html.AntiForgeryToken()
