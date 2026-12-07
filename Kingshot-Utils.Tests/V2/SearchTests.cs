@@ -14,7 +14,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Kingshot_Utils.Tests.V2;
 
-/// <summary>The v2 spotlight search: the fragment the dialog fetches (/intel/suggest) and the full page (/search).</summary>
+/// <summary>The v2 spotlight search: the fragment the dialog fetches (/intel/suggest) and the full page (/intel).</summary>
 public class SearchTests
 {
     private static string Fixture(string name) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", name));
@@ -106,10 +106,13 @@ public class SearchTests
         Assert.Contains("data-spot-group=\"kingdoms\"", html);
         Assert.Contains("href=\"/kingdoms/1241\"", html);
 
-        // A governor id is an exact address to a player and is not a kingdom number (kingdoms are 1 to 5 digits).
+        // A governor id is not a kingdom number (kingdoms are 1 to 5 digits). One that is not stored gets no row for a guest: the live row is
+        // for signed-in visitors (feature search.live-lookup; see UnifiedSearchTests).
         var id = await GetAsync(f, "/intel/suggest?q=183828662");
-        Assert.Contains("href=\"/players/183828662\"", id);
         Assert.DoesNotContain("data-spot-group=\"kingdoms\"", id);
+        Assert.DoesNotContain("href=\"/players/183828662\"", id);
+        // A stored one is found by its id.
+        Assert.Contains("href=\"/players/134423818\"", await GetAsync(f, "/intel/suggest?q=134423818"));
 
         // Letters only: no kingdom.
         Assert.DoesNotContain("data-spot-group=\"kingdoms\"", await GetAsync(f, "/intel/suggest?q=nam"));
