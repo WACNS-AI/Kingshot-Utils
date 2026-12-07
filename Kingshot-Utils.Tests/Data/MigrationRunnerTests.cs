@@ -17,6 +17,8 @@ public class MigrationRunnerTests
         foreach (
             var table in new[]
             {
+                "verification_images",
+                "verification_attempts",
                 "admin_queue_snoozes",
                 "user_locale",
                 "quota_plan_days",
@@ -161,6 +163,7 @@ public class MigrationRunnerTests
                 "0061_quota_plan_days",
                 "0062_game_data",
                 "0063_admin_queue_snoozes",
+                "0068_verification_attempts",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );

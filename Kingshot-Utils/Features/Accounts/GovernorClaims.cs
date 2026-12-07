@@ -33,7 +33,10 @@ public sealed record GovernorClaim(
     GovernorClaimStatus Status,
     string? DecisionNote,
     DateTime CreatedUtc,
-    DateTime? DecidedUtc
+    DateTime? DecidedUtc,
+    string Method = "screenshot",
+    long? AttemptId = null,
+    string? AutoResult = null
 );
 
 public enum ClaimDecisionResult
@@ -76,7 +79,7 @@ public static class ClaimScreenshot
 public sealed class GovernorClaimStore(IMySqlDb db, TimeProvider time, GovernorVerification verification, IDomainEventPublisher events)
 {
     /// <summary>Letters and digits that cannot be mistaken for each other when typed into an in-game mail.</summary>
-    private const string CodeAlphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+    internal const string CodeAlphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
     public const int CodeLength = 6;
     public const int MaxNoteLength = 300;
 
@@ -84,7 +87,7 @@ public sealed class GovernorClaimStore(IMySqlDb db, TimeProvider time, GovernorV
         SELECT c.id AS Id, c.governor_id AS GovernorId, c.claimant_user_id AS ClaimantUserId, cu.display_name AS ClaimantName,
                c.holder_user_id AS HolderUserId, hu.display_name AS HolderName, c.code AS Code, c.note AS Note,
                c.screenshot IS NOT NULL AS HasScreenshot, c.status AS Status, c.decision_note AS DecisionNote,
-               c.created_utc AS CreatedUtc, c.decided_utc AS DecidedUtc
+               c.created_utc AS CreatedUtc, c.decided_utc AS DecidedUtc, c.method AS Method, c.attempt_id AS AttemptId, c.auto_result AS AutoResult
         FROM governor_claims c
         JOIN users cu ON cu.id = c.claimant_user_id
         LEFT JOIN users hu ON hu.id = c.holder_user_id
@@ -158,8 +161,58 @@ public sealed class GovernorClaimStore(IMySqlDb db, TimeProvider time, GovernorV
 
             id = await conn.ExecuteScalarAsync<long>(new CommandDefinition(insert, args, tx, cancellationToken: ct));
         }, ct);
+        if (error is null && id > 0)
+            await events.PublishAsync(new Kingshot_Utils.Features.Verification.ClaimFiled(id, claimantUserId, governorId, time.GetUtcNow().UtcDateTime), ct);
         return (id, error);
     }
+
+    /// <summary>
+    /// Files a claim proven by a rename (no screenshot): the claimant has a rename-code attempt, and the claim keeps the normal six-character
+    /// code (<c>governor_claims.code</c> is <c>CHAR(6)</c>). Null with <paramref name="error"/> set (<c>duplicate</c>, <c>limit</c>) when the
+    /// account already has an open claim on the ID or too many open claims.
+    /// </summary>
+    public async Task<(long? Id, string? Error)> TryCreateRenameClaimAsync(string governorId, long claimantUserId, long? holderUserId, int maxOpen, CancellationToken ct = default)
+    {
+        const string insert =
+            """
+            INSERT INTO governor_claims (governor_id, claimant_user_id, holder_user_id, code, screenshot, screenshot_type, method, created_utc)
+            VALUES (@governorId, @claimantUserId, @holderUserId, @code, NULL, '', 'rename-code', @now);
+            SELECT LAST_INSERT_ID();
+            """;
+        var args = new { governorId, claimantUserId, holderUserId, code = NewCode(), now = time.GetUtcNow().UtcDateTime };
+        long id = 0;
+        string? error = null;
+        await db.InTransactionAsync(async (conn, tx) =>
+        {
+            error = null;
+            await conn.ExecuteScalarAsync<long>(new CommandDefinition("SELECT id FROM users WHERE id = @claimantUserId FOR UPDATE", args, tx, cancellationToken: ct));
+            var open = (await conn.QueryAsync<string>(new CommandDefinition(
+                "SELECT governor_id FROM governor_claims WHERE claimant_user_id = @claimantUserId AND status = 'open'", args, tx, cancellationToken: ct))).AsList();
+            error = open.Contains(governorId, StringComparer.Ordinal) ? "duplicate" : open.Count >= maxOpen ? "limit" : null;
+            if (error is not null)
+                return;
+            id = await conn.ExecuteScalarAsync<long>(new CommandDefinition(insert, args, tx, cancellationToken: ct));
+        }, ct);
+        if (error is not null)
+            return (null, error);
+        await events.PublishAsync(new Kingshot_Utils.Features.Verification.ClaimFiled(id, claimantUserId, governorId, time.GetUtcNow().UtcDateTime), ct);
+        return (id, null);
+    }
+
+    /// <summary>The claimant takes back their own open rename claim on an ID (a new code replaces it). Returns how many were withdrawn.</summary>
+    public Task<int> WithdrawOpenRenameAsync(long claimantUserId, string governorId, CancellationToken ct = default) =>
+        db.ExecuteAsync(
+            "UPDATE governor_claims SET status = 'withdrawn', decided_utc = @now WHERE claimant_user_id = @claimantUserId AND governor_id = @governorId AND status = 'open' AND method = 'rename-code'",
+            new { claimantUserId, governorId, now = time.GetUtcNow().UtcDateTime },
+            ct
+        );
+
+    /// <summary>Ties a rename claim to its attempt and records what the automatic check said (shown on the admin page).</summary>
+    public Task<int> SetAttemptAsync(long id, long attemptId, CancellationToken ct = default) =>
+        db.ExecuteAsync("UPDATE governor_claims SET attempt_id = @attemptId WHERE id = @id", new { id, attemptId }, ct);
+
+    public Task<int> SetAutoResultAsync(long id, string? autoResult, CancellationToken ct = default) =>
+        db.ExecuteAsync("UPDATE governor_claims SET auto_result = @autoResult WHERE id = @id", new { id, autoResult }, ct);
 
     public async Task<GovernorClaim?> GetAsync(long id, CancellationToken ct = default) =>
         (await QueryAsync($"{Select} WHERE c.id = @id", new { id }, ct)).FirstOrDefault();
@@ -407,7 +460,10 @@ public sealed class GovernorClaimStore(IMySqlDb db, TimeProvider time, GovernorV
                 Enum.Parse<GovernorClaimStatus>(r.Status, ignoreCase: true),
                 r.DecisionNote,
                 DateTime.SpecifyKind(r.CreatedUtc, DateTimeKind.Utc),
-                r.DecidedUtc is { } d ? DateTime.SpecifyKind(d, DateTimeKind.Utc) : null
+                r.DecidedUtc is { } d ? DateTime.SpecifyKind(d, DateTimeKind.Utc) : null,
+                r.Method,
+                r.AttemptId,
+                r.AutoResult
             ))
             .ToList();
 
@@ -438,5 +494,8 @@ public sealed class GovernorClaimStore(IMySqlDb db, TimeProvider time, GovernorV
         public string? DecisionNote { get; set; }
         public DateTime CreatedUtc { get; set; }
         public DateTime? DecidedUtc { get; set; }
+        public string Method { get; set; } = "screenshot";
+        public long? AttemptId { get; set; }
+        public string? AutoResult { get; set; }
     }
 }

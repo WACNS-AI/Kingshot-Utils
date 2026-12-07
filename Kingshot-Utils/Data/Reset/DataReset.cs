@@ -62,6 +62,8 @@ public static class DataGroups
         "governor_claims",
         "governor_verifications",
         "admin_queue_snoozes",
+        "verification_attempts",
+        "verification_images",
         "user_locale",
         "advisor_accounts",
         "watchlist",

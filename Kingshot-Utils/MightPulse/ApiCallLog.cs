@@ -21,6 +21,9 @@ public static class ApiCallSource
     public const string SnapshotJob = "snapshot";
     public const string RosterSync = "roster";
 
+    /// <summary>A player pressing Check on the rename-code verification (an interactive read, so it is not in <see cref="Background"/>).</summary>
+    public const string Verify = "verify";
+
     /// <summary>
     /// Sources that count as background work (they share the background daily budget). Every job tag is listed here (at most 20
     /// characters, the width of <c>api_calls.source</c>); the crawler is the one job with a budget of its own.

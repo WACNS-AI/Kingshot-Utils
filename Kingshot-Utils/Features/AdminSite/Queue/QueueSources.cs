@@ -187,3 +187,22 @@ public sealed class RedeemQueueSource(IMySqlDb db, ISettings settings) : INeedsY
             : [new("redeem.failed", Group, l, "Queue.Redeem.Failed", [QueueCounts.N(failed), QueueCounts.N(hours), QueueCounts.N(QueueRules.Percent(failed, attempts))], failed, null, "/admin/gift-redeem", "Queue.Action.Open")];
     }
 }
+
+/// <summary>Verification attempts that wait for the owner to look (<c>verification_attempts</c>, <c>ix_va_status</c>). Counts only, no player data.</summary>
+public sealed class ReviewQueueSource(IMySqlDb db, ISettings settings) : INeedsYouSource
+{
+    public string Group => "review";
+
+    public async Task<IReadOnlyList<NeedsYouItem>> ListAsync(DateTime nowUtc, CancellationToken ct)
+    {
+        var (count, oldest) = await QueueCounts.OldestAsync(
+            db,
+            "SELECT created_utc AS created FROM verification_attempts WHERE status = 'review' ORDER BY created_utc",
+            ct
+        );
+        if (count == 0)
+            return [];
+        var severity = QueueRules.Review(oldest, nowUtc, await settings.GetAsync(AdminQueueSettings.ReviewWarnHours, ct));
+        return [new("review.attempts", Group, severity, "Queue.Review.Attempts", [QueueCounts.N(count)], count, oldest, "/admin/claims", "Queue.Action.Review")];
+    }
+}
