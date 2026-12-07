@@ -228,7 +228,7 @@ public class AlliancesPagesTests
         fake.Alliance.Returns(Full());
         using var f = FactoryWith(fake);
         var removals = f.Services.GetRequiredService<PlayerRemovals>();
-        var id = await removals.RequestAsync("134423818", null, "please", null, CancellationToken.None);
+        var id = (await removals.RequestAsync("134423818", null, "please", null, CancellationToken.None)).RequestId;
         Assert.True(await removals.AcceptAsync(id, null, CancellationToken.None));
 
         var (status, html) = await GetAsync(f, "/alliances/1241/NAM");
@@ -237,6 +237,26 @@ public class AlliancesPagesTests
         Assert.Single(Regex.Matches(html, "data-removed-player"));
         Assert.DoesNotContain("href=\"/players/134423818\"", html);
         Assert.DoesNotContain("KungfuQwerty", html);
+    }
+
+    [Fact]
+    public async Task Removed_member_row_disappears_when_the_roster_setting_is_drop()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Alliance.Returns(Full());
+        using var f = FactoryWith(fake);
+        var removals = f.Services.GetRequiredService<PlayerRemovals>();
+        var id = (await removals.RequestAsync("134423818", null, "please", null, CancellationToken.None)).RequestId;
+        Assert.True(await removals.AcceptAsync(id, null, CancellationToken.None));
+        var (_, masked) = await GetAsync(f, "/alliances/1241/NAM");
+        var settings = f.Services.GetRequiredService<Kingshot_Utils.Settings.ISiteSettingsService>();
+
+        await settings.SaveAsync((await settings.GetAsync()) with { PrivacySurfaceRoster = "drop" });
+        var (status, dropped) = await GetAsync(f, "/alliances/1241/NAM");
+
+        Assert.Equal(HttpStatusCode.OK, status);
+        Assert.Contains("data-removed-player", masked);
+        Assert.DoesNotContain("data-removed-player", dropped);
     }
 
     [Fact]

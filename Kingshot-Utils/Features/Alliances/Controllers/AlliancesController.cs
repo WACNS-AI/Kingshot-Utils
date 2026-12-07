@@ -1,3 +1,4 @@
+using Kingshot_Utils.Features.Privacy;
 using Kingshot_Utils.Features.Access;
 using Kingshot_Utils.Features.Alliances;
 using Kingshot_Utils.Features.Input;
@@ -13,13 +14,14 @@ namespace Kingshot_Utils.Features.Alliances.Controllers;
 
 [Route("alliances")]
 [EnableRateLimiting(LiveApiRateLimiting.PolicyName)]
+[ListsPlayers(PrivacySurface.Roster)]
 public sealed class AlliancesController(
     AllianceService alliances,
     IAccessService access,
     ScoutHubBuilder hub,
     SearchIndex search,
     ISiteSettingsService settings,
-    Kingshot_Utils.Features.SitePages.PlayerRemovals removals
+    Kingshot_Utils.Features.Privacy.IPlayerPrivacy privacy
 ) : Controller
 {
     [HttpGet(""), RequireFeature("alliance.lookup")]
@@ -122,13 +124,14 @@ public sealed class AlliancesController(
 
         var rosterSort = RosterPaging.ParseSort(sort);
         var descending = RosterPaging.ParseDescending(dir, rosterSort);
-        var removed = await removals.RemovedGovernorIdsAsync(ct);
+        var removed = await privacy.OptedOutGovernorIdsAsync(ct);
         Paged<AllianceMemberVm>? members = null;
         if (data.Model is { } alliance)
         {
             var request = PageRequest.From(page, (await settings.GetAsync(ct)).ListPageSize);
             // A removed member keeps its place in the order, but its name must not decide where it sits.
-            var roster = alliance.Roster.Select(m => removed.Contains(m.GovernorId) ? m with { NickName = null } : m).ToList();
+            var shown = await privacy.FilterAsync(alliance.Roster, m => PlayerRef.OfGovernor(m.GovernorId), PrivacySurface.Roster, ct);
+            var roster = shown.Select(m => removed.Contains(m.GovernorId) ? m with { NickName = null } : m).ToList();
             members = RosterPaging.Page(roster, rosterSort, descending, request);
             // A page past the last one goes to the last page, keeping the sort, so a stale link still lands on rows.
             if (members.IsEmpty && members.Total > 0 && members.Page > 1)

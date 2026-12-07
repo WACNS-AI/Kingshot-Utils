@@ -1,3 +1,4 @@
+using Kingshot_Utils.Features.Privacy;
 using System.Globalization;
 using Kingshot_Utils.Features.Access;
 using Kingshot_Utils.Features.Accounts;
@@ -15,12 +16,13 @@ namespace Kingshot_Utils.Features.Kingdoms.Controllers;
 
 [Route("kingdoms")]
 [EnableRateLimiting(LiveApiRateLimiting.PolicyName)]
+[ListsPlayers(PrivacySurface.Board)]
 public sealed class KingdomsController(
     KingdomService kingdoms,
     BrowseOtherGate browse,
     IAccessService access,
     ScoutHubBuilder hub,
-    Kingshot_Utils.Features.SitePages.PlayerRemovals removals,
+    Kingshot_Utils.Features.Privacy.IPlayerPrivacy privacy,
     ISiteSettingsService settings,
     HomeKingdomResolver homes
 ) : Controller
@@ -85,7 +87,9 @@ public sealed class KingdomsController(
         Paged<BoardRowVm>? rows = null;
         if (board.Model is { } b)
         {
-            rows = ListSlice.Page(b.Rows, request);
+            // Masked (the default): the row keeps its rank and totals and the view hides the name. Drop: the row is removed here.
+            var shown = await privacy.FilterAsync(b.Rows, r => PlayerRef.OfGovernor(r.GovernorId), PrivacySurface.Board, ct);
+            rows = ListSlice.Page(shown, request);
             // A page past the last one goes to the last page, so a stale link still lands on rows.
             if (rows.IsEmpty && rows.Total > 0 && rows.Page > 1)
                 return Redirect(
@@ -93,7 +97,7 @@ public sealed class KingdomsController(
                 );
         }
 
-        return View("Leaderboard", new KingdomBoardPageVm(kid, slug, board, await removals.RemovedGovernorIdsAsync(ct), rows));
+        return View("Leaderboard", new KingdomBoardPageVm(kid, slug, board, await privacy.OptedOutGovernorIdsAsync(ct), rows));
     }
 
     private IActionResult IndexView(PageResult<Paged<KingdomListItemVm>> page, KingdomHome? home) =>

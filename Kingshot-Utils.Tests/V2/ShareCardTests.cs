@@ -438,7 +438,7 @@ public sealed class ShareCardTests : IDisposable
         await db.ExecuteAsync("INSERT INTO search_players (governor_id, uid, nick_name, kid, alliance_tag, power, updated_utc) VALUES (7, 70, 'Nova', 12, 'ABC', 123400000, UTC_TIMESTAMP()), (8, 80, 'Gone', 12, 'ABC', 5, UTC_TIMESTAMP())");
         await db.ExecuteAsync("INSERT INTO search_alliances (kid, tag, aid, name, power, member_count, updated_utc) VALUES (12, 'ABC', 1, 'Alpha', 900000, 30, UTC_TIMESTAMP())");
         await db.ExecuteAsync("INSERT INTO player_removals (governor_id, uid, removed_utc) VALUES ('8', '80', UTC_TIMESTAMP())");
-        var source = new SearchShareCardSource(db, f.Services.GetRequiredService<PlayerRemovals>());
+        var source = new SearchShareCardSource(db, f.Services.GetRequiredService<Kingshot_Utils.Features.Privacy.IPlayerPrivacy>());
 
         var player = await source.PlayerAsync("007", default); // leading zeros: the same player
         Assert.NotNull(player);

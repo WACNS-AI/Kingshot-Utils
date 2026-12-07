@@ -3661,6 +3661,27 @@
   <data name="Admin.Users.Me.Sweep" xml:space="preserve"><value>Hourly verification safety sweep</value></data>
   <data name="Admin.Users.Done.me-saved" xml:space="preserve"><value>Me settings saved.</value></data>
   <data name="Admin.Users.Error.me-range" xml:space="preserve"><value>Nothing was saved: check the officer rank (1 to 5), the hours (1 to 720), the seconds (0 to 600), the time zone name, the methods and the rank map.</value></data>
+  <data name="RemovePlayer.Done" xml:space="preserve"><value>Done. This player has been removed from the site and their saved data was deleted.</value></data>
+  <data name="Admin.Removals.Source" xml:space="preserve"><value>Source</value></data>
+  <data name="Admin.Removals.Source.self" xml:space="preserve"><value>The player (verified)</value></data>
+  <data name="Admin.Removals.Source.owner" xml:space="preserve"><value>You</value></data>
+  <data name="Admin.Removals.Rules" xml:space="preserve"><value>Opt-out rules</value></data>
+  <data name="Admin.Removals.RulesHelp" xml:space="preserve"><value>How the site handles a player who opts out. A verified holder can remove their own player at once; everyone else waits for you.</value></data>
+  <data name="Admin.Removals.AutoAccept" xml:space="preserve"><value>Remove a verified holder's player at once</value></data>
+  <data name="Admin.Removals.AutoMethods" xml:space="preserve"><value>Verification methods that count</value></data>
+  <data name="Admin.Removals.AutoMethodsHelp" xml:space="preserve"><value>Removing deletes the saved data straight away, so a screenshot (which can be forged) is off by default. A holder verified another way waits for you.</value></data>
+  <data name="Admin.Removals.Method.claim" xml:space="preserve"><value>Approved claim</value></data>
+  <data name="Admin.Removals.Method.rename-code" xml:space="preserve"><value>Rename code</value></data>
+  <data name="Admin.Removals.Method.screenshot" xml:space="preserve"><value>Screenshot</value></data>
+  <data name="Admin.Removals.Method.owner" xml:space="preserve"><value>Granted by the owner</value></data>
+  <data name="Admin.Removals.SurfaceBoard" xml:space="preserve"><value>Kingdom boards</value></data>
+  <data name="Admin.Removals.SurfaceRoster" xml:space="preserve"><value>Alliance rosters</value></data>
+  <data name="Admin.Removals.SurfaceHelp" xml:space="preserve"><value>Hide keeps the rank and totals and shows "Hidden player"; Remove takes the row out.</value></data>
+  <data name="Admin.Removals.Mode.mask" xml:space="preserve"><value>Hide the player (keep the row)</value></data>
+  <data name="Admin.Removals.Mode.drop" xml:space="preserve"><value>Remove the row</value></data>
+  <data name="Admin.Removals.SurfaceFixed" xml:space="preserve"><value>Search, suggestions, profiles, compare, sign-ups, share cards and everything else always leave an opted-out player out.</value></data>
+  <data name="Admin.Removals.Done.saved" xml:space="preserve"><value>Opt-out rules saved.</value></data>
+  <data name="Admin.Removals.Error.invalid" xml:space="preserve"><value>That choice is not valid. Nothing was saved.</value></data>
   <data name="Page.Advisor" xml:space="preserve"><value>Advisor</value></data>
   <data name="Page.Pairings" xml:space="preserve"><value>KvK pairings</value></data>
   <data name="Page.ComparePlayers" xml:space="preserve"><value>Compare players</value></data>

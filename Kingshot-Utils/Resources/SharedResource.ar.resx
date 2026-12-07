@@ -3661,6 +3661,27 @@
   <data name="Admin.Users.Me.Sweep" xml:space="preserve"><value>فحص السلامة الساعي للتوثيق</value></data>
   <data name="Admin.Users.Done.me-saved" xml:space="preserve"><value>حُفظت إعدادات هويتي.</value></data>
   <data name="Admin.Users.Error.me-range" xml:space="preserve"><value>لم يُحفظ شيء: تحقق من رتبة الضابط (1 إلى 5) والساعات (1 إلى 720) والثواني (0 إلى 600) واسم المنطقة الزمنية والطرق وخريطة الرتب.</value></data>
+  <data name="RemovePlayer.Done" xml:space="preserve"><value>تم. أُزيل هذا اللاعب من الموقع وحُذفت بياناته المحفوظة.</value></data>
+  <data name="Admin.Removals.Source" xml:space="preserve"><value>المصدر</value></data>
+  <data name="Admin.Removals.Source.self" xml:space="preserve"><value>اللاعب نفسه (موثّق)</value></data>
+  <data name="Admin.Removals.Source.owner" xml:space="preserve"><value>أنت</value></data>
+  <data name="Admin.Removals.Rules" xml:space="preserve"><value>قواعد الانسحاب</value></data>
+  <data name="Admin.Removals.RulesHelp" xml:space="preserve"><value>كيف يتعامل الموقع مع لاعب ينسحب. يستطيع صاحب الحساب الموثّق إزالة لاعبه فورًا، وغيره ينتظر موافقتك.</value></data>
+  <data name="Admin.Removals.AutoAccept" xml:space="preserve"><value>إزالة لاعب صاحب الحساب الموثّق فورًا</value></data>
+  <data name="Admin.Removals.AutoMethods" xml:space="preserve"><value>طرق التوثيق المعتمدة</value></data>
+  <data name="Admin.Removals.AutoMethodsHelp" xml:space="preserve"><value>الإزالة تحذف البيانات المحفوظة فورًا، لذلك لقطة الشاشة (التي يمكن تزويرها) معطّلة افتراضيًا. من وُثّق بطريقة أخرى ينتظر موافقتك.</value></data>
+  <data name="Admin.Removals.Method.claim" xml:space="preserve"><value>مطالبة معتمدة</value></data>
+  <data name="Admin.Removals.Method.rename-code" xml:space="preserve"><value>رمز تغيير الاسم</value></data>
+  <data name="Admin.Removals.Method.screenshot" xml:space="preserve"><value>لقطة شاشة</value></data>
+  <data name="Admin.Removals.Method.owner" xml:space="preserve"><value>منحه المالك</value></data>
+  <data name="Admin.Removals.SurfaceBoard" xml:space="preserve"><value>لوحات المملكة</value></data>
+  <data name="Admin.Removals.SurfaceRoster" xml:space="preserve"><value>قوائم التحالف</value></data>
+  <data name="Admin.Removals.SurfaceHelp" xml:space="preserve"><value>الإخفاء يُبقي الترتيب والمجاميع ويعرض «لاعب مخفي»؛ والإزالة تحذف الصف.</value></data>
+  <data name="Admin.Removals.Mode.mask" xml:space="preserve"><value>إخفاء اللاعب (إبقاء الصف)</value></data>
+  <data name="Admin.Removals.Mode.drop" xml:space="preserve"><value>إزالة الصف</value></data>
+  <data name="Admin.Removals.SurfaceFixed" xml:space="preserve"><value>البحث والاقتراحات والملفات والمقارنة والتسجيل وبطاقات المشاركة وغيرها تستثني اللاعب المنسحب دائمًا.</value></data>
+  <data name="Admin.Removals.Done.saved" xml:space="preserve"><value>تم حفظ قواعد الانسحاب.</value></data>
+  <data name="Admin.Removals.Error.invalid" xml:space="preserve"><value>هذا الاختيار غير صالح. لم يُحفظ شيء.</value></data>
   <data name="Page.Advisor" xml:space="preserve"><value>المستشار</value></data>
   <data name="Page.Pairings" xml:space="preserve"><value>مواجهات حرب الممالك</value></data>
   <data name="Page.ComparePlayers" xml:space="preserve"><value>مقارنة اللاعبين</value></data>

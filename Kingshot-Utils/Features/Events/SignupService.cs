@@ -1,3 +1,4 @@
+using Kingshot_Utils.Features.Privacy;
 using Dapper;
 using System.Globalization;
 using System.Security.Cryptography;
@@ -76,10 +77,11 @@ public sealed record Reliability(int Joined, int NoShow)
 /// limited by the owner's "who may take part", fail-open when MightPulse is down) and gets an edit token; with it they
 /// change or withdraw their entry until the deadline. The owner adds, edits and removes entries at any time.
 /// </summary>
+[ListsPlayers(PrivacySurface.Signup)]
 public sealed class SignupService(
     IMySqlDb db,
     IMightPulseClient mightPulse,
-    PlayerRemovals removals,
+    Kingshot_Utils.Features.Privacy.IPlayerPrivacy privacy,
     ISiteSettingsService settings,
     TimeProvider time,
     ILogger<SignupService>? logger = null
@@ -451,7 +453,7 @@ public sealed class SignupService(
         CancellationToken ct
     )
     {
-        var removed = await removals.IsRemovedAsync(governorId, player?.Uid?.ToString(CultureInfo.InvariantCulture), ct);
+        var removed = await privacy.IsOptedOutAsync(governorId, player?.Uid?.ToString(CultureInfo.InvariantCulture), ct);
         var name = removed ? null : player?.NickName;
         var tag = removed ? null : player?.Alliance?.Abbr;
         var now = Now;

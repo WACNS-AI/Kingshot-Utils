@@ -22,6 +22,12 @@ public sealed class FactoryReset(IMySqlDb db, IHostApplicationLifetime lifetime,
     public const int PrivacyMigrationVersion = 21;
 
     /// <summary>
+    /// Migrations whose rows a factory reset keeps: every migration that creates or alters only the kept tables. Their changes
+    /// survive the reset with the tables, so running them again on the next start would fail (for example "Duplicate column").
+    /// </summary>
+    public static readonly IReadOnlyList<int> KeptMigrationVersions = [PrivacyMigrationVersion, 58];
+
+    /// <summary>
     /// The row in <c>schema_migrations</c> that says a factory reset has begun and not yet finished. Version 0 can never be a real
     /// migration (they start at 1) and <see cref="MigrationRunner"/> only acts on the versions it ships, so it ignores this row.
     /// </summary>
@@ -95,8 +101,8 @@ public sealed class FactoryReset(IMySqlDb db, IHostApplicationLifetime lifetime,
                 await conn.ExecuteAsync(new CommandDefinition($"DROP TABLE IF EXISTS `{table.Name}`", cancellationToken: ct));
             await conn.ExecuteAsync(
                 new CommandDefinition(
-                    "DELETE FROM schema_migrations WHERE version <> @keep AND version <> @marker",
-                    new { keep = PrivacyMigrationVersion, marker = PendingMarkerVersion },
+                    "DELETE FROM schema_migrations WHERE version NOT IN @keep AND version <> @marker",
+                    new { keep = KeptMigrationVersions, marker = PendingMarkerVersion },
                     cancellationToken: ct
                 )
             );

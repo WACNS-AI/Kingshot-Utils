@@ -9,7 +9,7 @@ namespace Kingshot_Utils.Features.SitePages;
 public sealed record RemovalRequest(long Id, string GovernorId, string? Contact, string Reason, DateTime CreatedUtc);
 
 /// <summary>A player the site deletes and no longer saves. <see cref="Uid"/> is the uid known when the request was accepted.</summary>
-public sealed record PlayerRemoval(string GovernorId, string? Uid, DateTime RemovedUtc);
+public sealed record PlayerRemoval(string GovernorId, string? Uid, DateTime RemovedUtc, string Source = RemovalSources.Owner);
 
 /// <summary>
 /// The removal list. A tracked player files a request (<see cref="RequestAsync"/>); the owner accepts or rejects it in
@@ -46,21 +46,40 @@ public sealed class PlayerRemovals(IMySqlDb db, TimeProvider time, IDomainEventP
         public string GovernorId { get; set; } = "";
         public string? Uid { get; set; }
         public DateTime RemovedUtc { get; set; }
+        public string Source { get; set; } = RemovalSources.Owner;
     }
 
     /// <summary>
-    /// Files a pending request and raises <see cref="RemovalRequested"/>. Callers validate the ID and lengths; this trims
-    /// and caps defensively.
+    /// Files a pending request from the public form and raises <see cref="RemovalRequested"/>. Callers validate the ID and
+    /// lengths; this trims and caps defensively. Returns the receipt: its token is shown once, only the hash is stored.
     /// </summary>
-    public async Task<long> RequestAsync(string governorId, string? contact, string reason, string? ip, CancellationToken ct = default)
+    public Task<RemovalReceipt> RequestAsync(string governorId, string? contact, string reason, string? ip, CancellationToken ct = default) =>
+        RequestAsync(governorId, contact, reason, ip, userId: null, RemovalSources.Form, ct);
+
+    /// <summary>
+    /// The same with the signed-in account that filed it and the request's <paramref name="source"/> (<see cref="RemovalSources.Form"/>
+    /// or <see cref="RemovalSources.Self"/>). Only a form request raises <see cref="RemovalRequested"/>: a self request is
+    /// accepted by the caller straight away, and the owner is not asked to review it.
+    /// </summary>
+    public async Task<RemovalReceipt> RequestAsync(
+        string governorId,
+        string? contact,
+        string reason,
+        string? ip,
+        long? userId,
+        string source,
+        CancellationToken ct = default
+    )
     {
         governorId = CanonicalId(governorId);
         contact = string.IsNullOrWhiteSpace(contact) ? null : Cap(contact.Trim(), MaxContact);
+        source = source == RemovalSources.Self ? RemovalSources.Self : RemovalSources.Form;
+        var (token, hash) = ReceiptTokens.Create();
         var now = Now;
         var id = await db.ExecuteScalarAsync<long>(
             """
-            INSERT INTO player_removal_requests (governor_id, contact, reason, ip, status, created_utc)
-            VALUES (@governorId, @contact, @reason, @ip, 'pending', @now);
+            INSERT INTO player_removal_requests (governor_id, contact, reason, ip, status, created_utc, receipt_hash, source, user_id)
+            VALUES (@governorId, @contact, @reason, @ip, 'pending', @now, @hash, @source, @userId);
             SELECT LAST_INSERT_ID();
             """,
             new
@@ -70,12 +89,20 @@ public sealed class PlayerRemovals(IMySqlDb db, TimeProvider time, IDomainEventP
                 reason = Cap(reason.Trim(), MaxReason),
                 ip = ip is null ? null : Cap(ip, 45),
                 now,
+                hash,
+                source,
+                userId,
             },
             ct
         );
-        await events.PublishAsync(new RemovalRequested(id, governorId, now), ct);
-        return id;
+        if (source == RemovalSources.Form)
+            await events.PublishAsync(new RemovalRequested(id, governorId, now), ct);
+        return new RemovalReceipt(id, token);
     }
+
+    /// <summary>Tells the owner a request is waiting; used when a self request could not be accepted after all.</summary>
+    internal Task PublishRequestedAsync(long requestId, string governorId, CancellationToken ct) =>
+        events.PublishAsync(new RemovalRequested(requestId, CanonicalId(governorId), Now), ct);
 
     /// <summary>Requests waiting for the owner, oldest first.</summary>
     public async Task<IReadOnlyList<RemovalRequest>> PendingAsync(CancellationToken ct = default)
@@ -96,9 +123,16 @@ public sealed class PlayerRemovals(IMySqlDb db, TimeProvider time, IDomainEventP
     /// Puts the request's governor ID on the list, closes every pending request for that ID, and deletes the stored
     /// player copies, search rows, history snapshots, watchlist entries and Bear Hunt entries for the ID and its known uid. False when the request is missing or already decided.
     /// </summary>
-    public async Task<bool> AcceptAsync(long requestId, long? decidedBy, CancellationToken ct = default)
+    public Task<bool> AcceptAsync(long requestId, long? decidedBy, CancellationToken ct = default) =>
+        AcceptAsync(requestId, decidedBy, RemovalSources.Owner, ct);
+
+    /// <summary>The same, recording who decided: <see cref="RemovalSources.Owner"/> or <see cref="RemovalSources.Self"/> (the verified holder, accepted at once). Raises <see cref="PlayerOptedOut"/> only.</summary>
+    public async Task<bool> AcceptAsync(long requestId, long? decidedBy, string source, CancellationToken ct = default)
     {
+        source = source == RemovalSources.Self ? RemovalSources.Self : RemovalSources.Owner;
         var accepted = false;
+        string? optedGovernorId = null,
+            optedUid = null;
         await db.InTransactionAsync(
             async (conn, tx) =>
             {
@@ -135,8 +169,9 @@ public sealed class PlayerRemovals(IMySqlDb db, TimeProvider time, IDomainEventP
 
                 await Exec(
                     """
-                    INSERT INTO player_removals (governor_id, uid, removed_utc, request_id) VALUES (@governorId, @uid, @now, @requestId) AS new
-                    ON DUPLICATE KEY UPDATE uid = COALESCE(new.uid, player_removals.uid), removed_utc = new.removed_utc, request_id = new.request_id
+                    INSERT INTO player_removals (governor_id, uid, removed_utc, request_id, source) VALUES (@governorId, @uid, @now, @requestId, @source) AS new
+                    ON DUPLICATE KEY UPDATE uid = COALESCE(new.uid, player_removals.uid), removed_utc = new.removed_utc, request_id = new.request_id,
+                        source = IF(player_removals.source = 'owner', player_removals.source, new.source)
                     """,
                     new
                     {
@@ -144,6 +179,7 @@ public sealed class PlayerRemovals(IMySqlDb db, TimeProvider time, IDomainEventP
                         uid,
                         now,
                         requestId,
+                        source,
                     }
                 );
                 await Exec(
@@ -184,6 +220,8 @@ public sealed class PlayerRemovals(IMySqlDb db, TimeProvider time, IDomainEventP
                 else
                     await Exec("DELETE FROM watchlist WHERE kind = 'player' AND governor_id = @gid", new { gid });
                 accepted = true;
+                optedGovernorId = governorId;
+                optedUid = uid;
             },
             ct
         );
@@ -191,6 +229,7 @@ public sealed class PlayerRemovals(IMySqlDb db, TimeProvider time, IDomainEventP
         {
             _cache = null;
             history?.InvalidateCounts(); // the player's snapshot rows are gone
+            await events.PublishAsync(new PlayerOptedOut(optedGovernorId!, optedUid, source, Now), ct);
         }
 
         return accepted;
@@ -214,10 +253,10 @@ public sealed class PlayerRemovals(IMySqlDb db, TimeProvider time, IDomainEventP
     public async Task<IReadOnlyList<PlayerRemoval>> RemovedAsync(CancellationToken ct = default)
     {
         var rows = await db.QueryAsync<RemovalRow>(
-            "SELECT governor_id AS GovernorId, uid AS Uid, removed_utc AS RemovedUtc FROM player_removals ORDER BY removed_utc DESC, governor_id",
+            "SELECT governor_id AS GovernorId, uid AS Uid, removed_utc AS RemovedUtc, source AS Source FROM player_removals ORDER BY removed_utc DESC, governor_id",
             ct: ct
         );
-        return rows.Select(r => new PlayerRemoval(r.GovernorId, r.Uid, DateTime.SpecifyKind(r.RemovedUtc, DateTimeKind.Utc))).ToList();
+        return rows.Select(r => new PlayerRemoval(r.GovernorId, r.Uid, DateTime.SpecifyKind(r.RemovedUtc, DateTimeKind.Utc), r.Source)).ToList();
     }
 
     /// <summary>Takes a player off the list, so the site may save them again. Copies deleted on accept stay deleted.</summary>
@@ -225,8 +264,18 @@ public sealed class PlayerRemovals(IMySqlDb db, TimeProvider time, IDomainEventP
     {
         var removed = await db.ExecuteAsync("DELETE FROM player_removals WHERE TRIM(LEADING '0' FROM governor_id) = TRIM(LEADING '0' FROM @governorId)", new { governorId }, ct) > 0;
         _cache = null;
+        if (removed)
+            await events.PublishAsync(new PlayerOptOutReverted(CanonicalId(governorId), Now), ct);
         return removed;
     }
+
+    /// <summary>Who put the player on the list ("owner" or "self"), or null when they are not on it.</summary>
+    public Task<string?> SourceAsync(string governorId, CancellationToken ct = default) =>
+        db.ExecuteScalarAsync<string>(
+            "SELECT source FROM player_removals WHERE TRIM(LEADING '0' FROM governor_id) = TRIM(LEADING '0' FROM @governorId)",
+            new { governorId },
+            ct
+        );
 
     /// <summary>
     /// True when the governor ID or the uid is on the list. Served from a copy of the list that each node keeps for at
@@ -264,7 +313,7 @@ public sealed class PlayerRemovals(IMySqlDb db, TimeProvider time, IDomainEventP
         return snapshot;
     }
 
-    private static string CanonicalId(string id) =>
+    internal static string CanonicalId(string id) =>
         long.TryParse(id, NumberStyles.None, CultureInfo.InvariantCulture, out var number)
             ? number.ToString(CultureInfo.InvariantCulture)
             : id;

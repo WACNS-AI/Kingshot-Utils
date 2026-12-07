@@ -201,6 +201,10 @@ Kingshot_Utils.Features.Plans.PlanService
     Singleton Kingshot_Utils.Features.Plans.PlanService
 Kingshot_Utils.Features.Players.PlayerService
     Scoped Kingshot_Utils.Features.Players.PlayerService
+Kingshot_Utils.Features.Privacy.IOptOutService
+    Singleton Kingshot_Utils.Features.Privacy.OptOutService
+Kingshot_Utils.Features.Privacy.IPlayerPrivacy
+    Singleton Kingshot_Utils.Features.Privacy.PlayerPrivacy
 Kingshot_Utils.Features.Scout.ScoutHubBuilder
     Scoped Kingshot_Utils.Features.Scout.ScoutHubBuilder
 Kingshot_Utils.Features.Search.SiteSearch

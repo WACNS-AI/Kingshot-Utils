@@ -38,8 +38,8 @@ public class PlayerRemovalsTests
 
     private static PlayerRemovals Removals(SiteFactory f) => f.Services.GetRequiredService<PlayerRemovals>();
 
-    private static Task<long> RequestAsync(SiteFactory f, string reason = "Please remove me") =>
-        Removals(f).RequestAsync(Gid, "me@example.com", reason, "203.0.113.5", CancellationToken.None);
+    private static async Task<long> RequestAsync(SiteFactory f, string reason = "Please remove me") =>
+        (await Removals(f).RequestAsync(Gid, "me@example.com", reason, "203.0.113.5", CancellationToken.None)).RequestId;
 
     [Fact]
     public async Task Filing_a_request_raises_RemovalRequested()

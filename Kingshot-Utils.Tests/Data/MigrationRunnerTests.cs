@@ -152,6 +152,7 @@ public class MigrationRunnerTests
                 "0055_governor_verifications",
                 "0056_app_settings",
                 "0057_user_locale",
+                "0058_player_removals_self_service",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );

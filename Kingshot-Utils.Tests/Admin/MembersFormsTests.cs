@@ -486,8 +486,8 @@ public class MembersFormsTests
     {
         using var f = new SiteFactory();
         var removals = f.Services.GetRequiredService<PlayerRemovals>();
-        var accept = await removals.RequestAsync("183828662", "me@example.com", "remove me", null);
-        var reject = await removals.RequestAsync("183828663", null, "no thanks", null);
+        var accept = (await removals.RequestAsync("183828662", "me@example.com", "remove me", null)).RequestId;
+        var reject = (await removals.RequestAsync("183828663", null, "no thanks", null)).RequestId;
         var owner = await AdminSession.SignedInAsync(f);
         const string url = "/admin/removals";
 
@@ -513,5 +513,57 @@ public class MembersFormsTests
         Assert.Equal("183828662", undo.ValueOf("governorId"));
         Assert.Equal("/admin/removals?done=undone", Loc(await undo.SubmitAsync(owner, url)));
         Assert.Empty(await removals.RemovedAsync());
+    }
+
+    [Fact]
+    public async Task Removals_page_opt_out_rules_form_saves_the_four_settings_and_rejects_bad_values()
+    {
+        using var f = new SiteFactory();
+        var owner = await AdminSession.SignedInAsync(f);
+        var settings = f.Services.GetRequiredService<ISiteSettingsService>();
+        const string url = "/admin/removals";
+        const string action = "/admin/removals/settings";
+
+        var form = RenderedForm.One(await PageAsync(owner, url), action);
+        Assert.Equal([Token, "autoAccept", "board", "methods", "roster"], form.Names);
+        Assert.Equal("true", form.ValueOf("autoAccept")); // default: on
+        Assert.Equal(["claim", "owner", "rename-code"], form.Fields.Where(p => p.Key == "methods").Select(p => p.Value).Order().ToArray());
+        Assert.Equal("mask", form.ValueOf("board"));
+        Assert.Equal("mask", form.ValueOf("roster"));
+
+        var saved = await form.SubmitAsync(
+            owner,
+            url,
+            RenderedForm.Changes(("autoAccept", null), ("board", "drop"), ("roster", "drop"), ("methods", "screenshot"))
+        );
+        Assert.Equal("/admin/removals?done=saved", Loc(saved));
+        var s = await settings.GetAsync();
+        Assert.False(s.PrivacyAutoAcceptVerified);
+        Assert.Equal(["screenshot"], s.PrivacyAutoAcceptMethods);
+        Assert.Equal(("drop", "drop"), (s.PrivacySurfaceBoard, s.PrivacySurfaceRoster));
+
+        var reloaded = RenderedForm.One(await PageAsync(owner, url), action);
+        Assert.Null(reloaded.ValueOf("autoAccept"));
+        Assert.Equal("drop", reloaded.ValueOf("board"));
+
+        var bad = await RenderedForm.One(await PageAsync(owner, url), action).SubmitAsync(owner, url, RenderedForm.Changes(("methods", "telepathy")));
+        Assert.Equal("/admin/removals?error=invalid", Loc(bad));
+        var badMode = await RenderedForm.One(await PageAsync(owner, url), action).SubmitAsync(owner, url, RenderedForm.Changes(("board", "explode")));
+        Assert.Equal("/admin/removals?error=invalid", Loc(badMode));
+        Assert.Equal(["screenshot"], (await settings.GetAsync()).PrivacyAutoAcceptMethods); // nothing changed
+    }
+
+    [Fact]
+    public async Task Removals_page_shows_who_opted_the_player_out()
+    {
+        using var f = new SiteFactory();
+        var removals = f.Services.GetRequiredService<PlayerRemovals>();
+        var id = (await removals.RequestAsync("183828662", null, "remove me", null)).RequestId;
+        await removals.AcceptAsync(id, null, RemovalSources.Self);
+        var owner = await AdminSession.SignedInAsync(f);
+
+        var html = await PageAsync(owner, "/admin/removals");
+
+        Assert.Contains("data-removal-source=\"self\"", html);
     }
 }

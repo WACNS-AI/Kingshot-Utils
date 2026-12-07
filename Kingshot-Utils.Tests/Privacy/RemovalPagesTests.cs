@@ -25,7 +25,7 @@ public class RemovalPagesTests
 
     private static async Task RemoveAsync(SiteFactory f, string governorId)
     {
-        var id = await Removals(f).RequestAsync(governorId, null, "please", null, CancellationToken.None);
+        var id = (await Removals(f).RequestAsync(governorId, null, "please", null, CancellationToken.None)).RequestId;
         Assert.True(await Removals(f).AcceptAsync(id, null, CancellationToken.None));
     }
 
@@ -98,7 +98,7 @@ public class RemovalPagesTests
     {
         var fake = new FakeMightPulseClient();
         using var f = FactoryWith(fake);
-        var id = await Removals(f).RequestAsync(Gid, "me@example.com", "remove me please", null, CancellationToken.None);
+        var id = (await Removals(f).RequestAsync(Gid, "me@example.com", "remove me please", null, CancellationToken.None)).RequestId;
         var owner = await AdminSession.SignedInAsync(f);
 
         var page = await (await owner.GetAsync("/admin/removals")).Content.ReadAsStringAsync();
@@ -128,7 +128,7 @@ public class RemovalPagesTests
     public async Task Owner_rejects_a_request()
     {
         using var f = new SiteFactory();
-        var id = await Removals(f).RequestAsync(Gid, null, "no", null, CancellationToken.None);
+        var id = (await Removals(f).RequestAsync(Gid, null, "no", null, CancellationToken.None)).RequestId;
         var owner = await AdminSession.SignedInAsync(f);
 
         var reject = await owner.PostFormAsync("/admin/removals", $"/admin/removals/{id}/reject", new());

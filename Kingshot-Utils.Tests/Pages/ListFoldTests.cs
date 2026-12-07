@@ -164,7 +164,7 @@ public class ListFoldTests
         var removals = f.Services.GetRequiredService<PlayerRemovals>();
         foreach (var gid in new[] { "134423818", "134423819" })
         {
-            var id = await removals.RequestAsync(gid, null, "please", null, CancellationToken.None);
+            var id = (await removals.RequestAsync(gid, null, "please", null, CancellationToken.None)).RequestId;
             Assert.True(await removals.AcceptAsync(id, null, CancellationToken.None));
         }
 
