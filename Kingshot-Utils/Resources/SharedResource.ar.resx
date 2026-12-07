@@ -3597,4 +3597,16 @@
   <data name="Admin.Users.Done.manager-removed" xml:space="preserve"><value>أُزيل دور المدير.</value></data>
   <data name="Admin.Users.Error.manager-owner" xml:space="preserve"><value>لا يمكن تعيين حساب المالك كمدير.</value></data>
   <data name="Admin.Users.Error.manager-banned" xml:space="preserve"><value>لا يمكن تعيين حساب محظور كمدير.</value></data>
+  <data name="Settings.Group.Save" xml:space="preserve"><value>حفظ الإعدادات</value></data>
+  <data name="Settings.Group.Saved" xml:space="preserve"><value>تم حفظ الإعدادات.</value></data>
+  <data name="Settings.Group.Errors" xml:space="preserve"><value>لم يُحفظ شيء. صحّح الحقول المعلَّمة أدناه ثم احفظ من جديد.</value></data>
+  <data name="Settings.Field.Modified" xml:space="preserve"><value>معدَّل</value></data>
+  <data name="Settings.Field.Default" xml:space="preserve"><value>الافتراضي: {0}.</value></data>
+  <data name="Settings.Field.SecretSet" xml:space="preserve"><value>محدَّد (اتركه فارغًا للإبقاء عليه)</value></data>
+  <data name="Settings.Error.Invalid" xml:space="preserve"><value>هذه القيمة غير صالحة.</value></data>
+  <data name="Settings.Error.TooLow" xml:space="preserve"><value>أدنى قيمة مسموحة هي {0}.</value></data>
+  <data name="Settings.Error.TooHigh" xml:space="preserve"><value>أعلى قيمة مسموحة هي {0}.</value></data>
+  <data name="Settings.Error.NotAllowed" xml:space="preserve"><value>اختر واحدًا من: {0}.</value></data>
+  <data name="Settings.Error.UnknownKey" xml:space="preserve"><value>هذا الإعداد غير موجود.</value></data>
+  <data name="Settings.Error.Retired" xml:space="preserve"><value>هذا الإعداد متقاعد ولا يمكن تغييره.</value></data>
 </root>

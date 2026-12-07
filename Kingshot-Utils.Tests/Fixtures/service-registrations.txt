@@ -271,8 +271,14 @@ Kingshot_Utils.Secrets.MasterKey
     Singleton factory
 Kingshot_Utils.Security.RecaptchaValidator
     Singleton Kingshot_Utils.Security.RecaptchaValidator
+Kingshot_Utils.Settings.AppSettings
+    Singleton Kingshot_Utils.Settings.AppSettings
+Kingshot_Utils.Settings.ISettings
+    Singleton factory
 Kingshot_Utils.Settings.ISiteSettingsService
     Singleton factory
+Kingshot_Utils.Settings.SettingsGroupService
+    Singleton Kingshot_Utils.Settings.SettingsGroupService
 Kingshot_Utils.Settings.SettingsSnapshot
     Singleton Kingshot_Utils.Settings.SettingsSnapshot
 Kingshot_Utils.Traffic.RequestLogWriter
@@ -285,6 +291,7 @@ Microsoft.AspNetCore.Authorization.IAuthorizationHandler
 Microsoft.AspNetCore.Authorization.IAuthorizationMiddlewareResultHandler
     Singleton Kingshot_Utils.Admin.AdminAuth+OwnerResultHandler
 Microsoft.Extensions.Hosting.IHostedService
+    Singleton Kingshot_Utils.Settings.RetiredSettingsSweep
     Singleton Kingshot_Utils.Search.SearchBackfill
     Singleton Kingshot_Utils.MightPulse.Storage.HomeRefreshJob
 Microsoft.Extensions.Logging.ILoggerProvider
@@ -296,6 +303,7 @@ Microsoft.Extensions.Options.IOptionsChangeTokenSource`1<Kingshot_Utils.MightPul
 HOSTED SERVICES (start order)
     OpenTelemetry.Extensions.Hosting.Implementation.TelemetryHostedService
     Microsoft.AspNetCore.DataProtection.Internal.DataProtectionHostedService
+    Kingshot_Utils.Settings.RetiredSettingsSweep
     Kingshot_Utils.Diagnostics.DbLogWriter
     Kingshot_Utils.Features.History.SnapshotJob
     Kingshot_Utils.Search.SearchBackfill
