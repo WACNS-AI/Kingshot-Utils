@@ -4171,4 +4171,36 @@
   <data name="Page.compare.Words" xml:space="preserve"><value>compare, versus, vs, side by side, players, alliances</value></data>
   <data name="Page.appearance.Words" xml:space="preserve"><value>appearance, theme, language, dark, light, night, arabic, english, device, forget</value></data>
   <data name="Shell.LanguageButton" xml:space="preserve"><value>Language: {0} ({1})</value></data>
+  <!-- Change detection: settings and admin (S4-a) -->
+  <data name="Admin.Jobs.Name.change-detection" xml:space="preserve"><value>Change detection</value></data>
+  <data name="Admin.History.ChangesUpTo" xml:space="preserve"><value>Changes up to</value></data>
+  <data name="Admin.History.Changes" xml:space="preserve"><value>Change feed</value></data>
+  <data name="Change.Setting.Enabled" xml:space="preserve"><value>Change detection on</value></data>
+  <data name="Change.Setting.EnabledHelp" xml:space="preserve"><value>Runs the detection job and shows change feeds. Off, no new changes are found and feeds stay as they were.</value></data>
+  <data name="Change.Setting.JobMinutes" xml:space="preserve"><value>Job interval</value></data>
+  <data name="Change.Setting.JobMinutesHelp" xml:space="preserve"><value>How often the detection job looks for newly stored snapshots.</value></data>
+  <data name="Change.Setting.BatchRows" xml:space="preserve"><value>Rows per chunk</value></data>
+  <data name="Change.Setting.BatchRowsHelp" xml:space="preserve"><value>Snapshot rows read per chunk. One run reads at most this many rows times the chunks-per-tick limit.</value></data>
+  <data name="Change.Setting.MaxGapDays" xml:space="preserve"><value>Largest gap between two snapshots</value></data>
+  <data name="Change.Setting.MaxGapDaysHelp" xml:space="preserve"><value>Two snapshots further apart than this produce no change event of any kind.</value></data>
+  <data name="Change.Setting.PowerPct" xml:space="preserve"><value>Player power move: smallest percent</value></data>
+  <data name="Change.Setting.PowerPctHelp" xml:space="preserve"><value>A power change of at least this percent (and the minimum amount below) makes an event.</value></data>
+  <data name="Change.Setting.PowerMin" xml:space="preserve"><value>Player power move: smallest amount</value></data>
+  <data name="Change.Setting.PowerMinHelp" xml:space="preserve"><value>The power change must also be at least this many points.</value></data>
+  <data name="Change.Setting.KillsPct" xml:space="preserve"><value>Kills jump: smallest percent</value></data>
+  <data name="Change.Setting.KillsPctHelp" xml:space="preserve"><value>A rise in kills of at least this percent (and the minimum amount below) makes an event.</value></data>
+  <data name="Change.Setting.KillsMin" xml:space="preserve"><value>Kills jump: smallest amount</value></data>
+  <data name="Change.Setting.KillsMinHelp" xml:space="preserve"><value>The rise in kills must also be at least this many.</value></data>
+  <data name="Change.Setting.AlliancePowerPct" xml:space="preserve"><value>Alliance power swing: smallest percent</value></data>
+  <data name="Change.Setting.AlliancePowerPctHelp" xml:space="preserve"><value>An alliance power change of at least this percent (and the minimum amount below) makes an event.</value></data>
+  <data name="Change.Setting.AlliancePowerMin" xml:space="preserve"><value>Alliance power swing: smallest amount</value></data>
+  <data name="Change.Setting.AlliancePowerMinHelp" xml:space="preserve"><value>The alliance power change must also be at least this many points.</value></data>
+  <data name="Change.Setting.AllianceWindowDays" xml:space="preserve"><value>Alliance changes window</value></data>
+  <data name="Change.Setting.AllianceWindowDaysHelp" xml:space="preserve"><value>How many days back an alliance's change feed reaches.</value></data>
+  <data name="Change.Setting.KeepDays" xml:space="preserve"><value>Keep changes for</value></data>
+  <data name="Change.Setting.KeepDaysHelp" xml:space="preserve"><value>Older change events are deleted by the daily snapshot job. Keep it above the longest chart range so chart markers stay complete.</value></data>
+  <data name="Change.Setting.OverlapMinutes" xml:space="preserve"><value>Re-read window</value></data>
+  <data name="Change.Setting.OverlapMinutesHelp" xml:space="preserve"><value>How far behind the last position each tick reads again, so rows saved by a late commit are not missed. Re-reading is harmless.</value></data>
+  <data name="Change.Setting.MaxChunksPerTick" xml:space="preserve"><value>Chunks per tick</value></data>
+  <data name="Change.Setting.MaxChunksPerTickHelp" xml:space="preserve"><value>The most chunks one run reads before it stops; the next run carries on.</value></data>
 </root>

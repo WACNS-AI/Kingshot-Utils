@@ -4171,4 +4171,36 @@
   <data name="Page.compare.Words" xml:space="preserve"><value>مقارنة، قارن، مقابل، لاعبين، تحالفات</value></data>
   <data name="Page.appearance.Words" xml:space="preserve"><value>المظهر، اللغة، مظهر، لغة، داكن، فاتح، ليلي، عربي، انجليزي، الجهاز، انسَ</value></data>
   <data name="Shell.LanguageButton" xml:space="preserve"><value>اللغة: {0} ({1})</value></data>
+  <!-- Change detection: settings and admin (S4-a) -->
+  <data name="Admin.Jobs.Name.change-detection" xml:space="preserve"><value>اكتشاف التغييرات</value></data>
+  <data name="Admin.History.ChangesUpTo" xml:space="preserve"><value>التغييرات حتى</value></data>
+  <data name="Admin.History.Changes" xml:space="preserve"><value>سجل التغييرات</value></data>
+  <data name="Change.Setting.Enabled" xml:space="preserve"><value>اكتشاف التغييرات مفعّل</value></data>
+  <data name="Change.Setting.EnabledHelp" xml:space="preserve"><value>يشغّل مهمة اكتشاف التغييرات ويعرض سجلات التغيير. عند الإيقاف لا تُكتشف تغييرات جديدة وتبقى السجلات كما هي.</value></data>
+  <data name="Change.Setting.JobMinutes" xml:space="preserve"><value>فاصل المهمة</value></data>
+  <data name="Change.Setting.JobMinutesHelp" xml:space="preserve"><value>كم مرة تبحث المهمة عن اللقطات المحفوظة حديثاً.</value></data>
+  <data name="Change.Setting.BatchRows" xml:space="preserve"><value>عدد الصفوف في كل دفعة</value></data>
+  <data name="Change.Setting.BatchRowsHelp" xml:space="preserve"><value>عدد صفوف اللقطات المقروءة في كل دفعة. تقرأ الدورة الواحدة هذا العدد مضروباً في حد الدفعات لكل دورة على الأكثر.</value></data>
+  <data name="Change.Setting.MaxGapDays" xml:space="preserve"><value>أكبر فجوة بين لقطتين</value></data>
+  <data name="Change.Setting.MaxGapDaysHelp" xml:space="preserve"><value>لا ينتج أي حدث تغيير من لقطتين تفصل بينهما مدة أكبر من هذه.</value></data>
+  <data name="Change.Setting.PowerPct" xml:space="preserve"><value>حركة قوة اللاعب: أقل نسبة</value></data>
+  <data name="Change.Setting.PowerPctHelp" xml:space="preserve"><value>يُنشأ حدث عند تغيّر القوة بهذه النسبة على الأقل (مع الحد الأدنى للمقدار أدناه).</value></data>
+  <data name="Change.Setting.PowerMin" xml:space="preserve"><value>حركة قوة اللاعب: أقل مقدار</value></data>
+  <data name="Change.Setting.PowerMinHelp" xml:space="preserve"><value>يجب أن يبلغ تغيّر القوة هذا العدد من النقاط على الأقل.</value></data>
+  <data name="Change.Setting.KillsPct" xml:space="preserve"><value>قفزة القتلى: أقل نسبة</value></data>
+  <data name="Change.Setting.KillsPctHelp" xml:space="preserve"><value>يُنشأ حدث عند ارتفاع القتلى بهذه النسبة على الأقل (مع الحد الأدنى للمقدار أدناه).</value></data>
+  <data name="Change.Setting.KillsMin" xml:space="preserve"><value>قفزة القتلى: أقل مقدار</value></data>
+  <data name="Change.Setting.KillsMinHelp" xml:space="preserve"><value>يجب أن يبلغ ارتفاع القتلى هذا العدد على الأقل.</value></data>
+  <data name="Change.Setting.AlliancePowerPct" xml:space="preserve"><value>تأرجح قوة التحالف: أقل نسبة</value></data>
+  <data name="Change.Setting.AlliancePowerPctHelp" xml:space="preserve"><value>يُنشأ حدث عند تغيّر قوة التحالف بهذه النسبة على الأقل (مع الحد الأدنى للمقدار أدناه).</value></data>
+  <data name="Change.Setting.AlliancePowerMin" xml:space="preserve"><value>تأرجح قوة التحالف: أقل مقدار</value></data>
+  <data name="Change.Setting.AlliancePowerMinHelp" xml:space="preserve"><value>يجب أن يبلغ تغيّر قوة التحالف هذا العدد من النقاط على الأقل.</value></data>
+  <data name="Change.Setting.AllianceWindowDays" xml:space="preserve"><value>نافذة تغييرات التحالف</value></data>
+  <data name="Change.Setting.AllianceWindowDaysHelp" xml:space="preserve"><value>كم يوماً يمتد سجل تغييرات التحالف إلى الوراء.</value></data>
+  <data name="Change.Setting.KeepDays" xml:space="preserve"><value>مدة حفظ التغييرات</value></data>
+  <data name="Change.Setting.KeepDaysHelp" xml:space="preserve"><value>تحذف مهمة اللقطات اليومية الأحداث الأقدم. أبقِها أكبر من أطول مدى للرسوم البيانية لتبقى العلامات كاملة.</value></data>
+  <data name="Change.Setting.OverlapMinutes" xml:space="preserve"><value>نافذة إعادة القراءة</value></data>
+  <data name="Change.Setting.OverlapMinutesHelp" xml:space="preserve"><value>المدة التي تعيد كل دورة قراءتها قبل آخر موضع حتى لا تفوتها صفوف حُفظت متأخرة. إعادة القراءة غير ضارة.</value></data>
+  <data name="Change.Setting.MaxChunksPerTick" xml:space="preserve"><value>عدد الدفعات في كل دورة</value></data>
+  <data name="Change.Setting.MaxChunksPerTickHelp" xml:space="preserve"><value>أكبر عدد من الدفعات تقرؤه دورة واحدة قبل أن تتوقف، وتكمل الدورة التالية.</value></data>
 </root>
