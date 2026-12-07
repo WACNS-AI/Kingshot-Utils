@@ -67,6 +67,25 @@ public class AllSettingsPageTests
     }
 
     [Fact]
+    public async Task Save_is_the_first_submit_button_of_the_group_form_and_reset_posts_from_its_own_form()
+    {
+        using var f = Site();
+        var admin = await AdminSession.SignedInAsync(f);
+        await f.Services.GetRequiredService<ISettings>().SetAsync("allpage.limit", "25", "tester");
+
+        var html = await (await admin.GetAsync("/admin/settings/all")).Content.ReadAsStringAsync();
+        var start = html.IndexOf("data-settings-group=\"allpage\"", StringComparison.Ordinal);
+        var end = html.IndexOf("</form>", start, StringComparison.Ordinal);
+        var form = html[start..end];
+        // Enter in a field presses the first submit button that belongs to this form: it must be Save (a reset button points at its own form).
+        var own = System.Text.RegularExpressions.Regex.Matches(form, "<button(?![^>]*\sform=)[^>]*>");
+        Assert.Equal("<button type=\"submit\" class=\"k-btn k-btn--filled\">", own[0].Value);
+        Assert.Contains("form=\"reset-setting-allpage-limit\"", form);
+        Assert.DoesNotContain("formaction", html);
+        Assert.Contains("<form id=\"reset-setting-allpage-limit\" method=\"post\" action=\"/admin/settings/group/allpage/reset/allpage.limit\">", html);
+    }
+
+    [Fact]
     public async Task Reset_puts_the_default_back_and_an_unknown_key_is_not_found()
     {
         using var f = Site();

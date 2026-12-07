@@ -66,6 +66,7 @@ public sealed class SettingsGroupTagHelper(
         output.Attributes.SetAttribute("data-settings-group", Group);
 
         var html = new System.Text.StringBuilder();
+        var resetForms = new System.Text.StringBuilder();
         var enc = System.Text.Encodings.Web.HtmlEncoder.Default;
         html.Append(antiforgery.GetHtml(http).ToHtml());
         html.Append($"<input type=\"hidden\" name=\"returnUrl\" value=\"{enc.Encode(ReturnUrl ?? "")}\" />");
@@ -112,7 +113,11 @@ public sealed class SettingsGroupTagHelper(
                 }
 
                 if (canChange)
-                    html.Append($"<button type=\"submit\" class=\"k-btn k-btn--plain k-btn--sm\" formnovalidate formaction=\"/admin/settings/group/{Uri.EscapeDataString(Group)}/reset/{Uri.EscapeDataString(def.Key)}\">{enc.Encode(l["Settings.Field.Reset"].Value)}</button>");
+                {
+                    // A separate form after the group form, so Enter in a field submits Save and never a Reset.
+                    html.Append($"<button type=\"submit\" form=\"reset-{id}\" class=\"k-btn k-btn--plain k-btn--sm\" formnovalidate>{enc.Encode(l["Settings.Field.Reset"].Value)}</button>");
+                    resetForms.Append($"<form id=\"reset-{id}\" method=\"post\" action=\"/admin/settings/group/{Uri.EscapeDataString(Group)}/reset/{Uri.EscapeDataString(def.Key)}\">{antiforgery.GetHtml(http).ToHtml()}<input type=\"hidden\" name=\"returnUrl\" value=\"{enc.Encode(ReturnUrl ?? "")}\" /></form>");
+                }
             }
 
             html.Append("</div>");
@@ -122,6 +127,8 @@ public sealed class SettingsGroupTagHelper(
         if (canChange && states.Count > 0)
             html.Append($"<button type=\"submit\" class=\"k-btn k-btn--filled\">{enc.Encode(l["Settings.Group.Save"].Value)}</button>");
         output.Content.SetHtmlContent(html.ToString());
+        if (resetForms.Length > 0)
+            output.PostElement.AppendHtml(resetForms.ToString());
     }
 
     private T? Read<T>(string key)
