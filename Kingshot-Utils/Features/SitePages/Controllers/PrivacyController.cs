@@ -1,4 +1,6 @@
 using Kingshot_Utils.Features.Access;
+using Kingshot_Utils.Features.Accounts;
+using Kingshot_Utils.Features.Privacy;
 using Kingshot_Utils.Features.Input;
 using Kingshot_Utils.Features.SitePages;
 using Microsoft.AspNetCore.Authorization;
@@ -13,7 +15,7 @@ namespace Kingshot_Utils.Features.SitePages.Controllers;
 /// way for a tracked player to ask to be removed.
 /// </summary>
 [AllowAnonymous]
-public sealed class PrivacyController(PlayerRemovals removals) : Controller
+public sealed class PrivacyController(IOptOutService optOut, PlayerRemovals removals, CurrentVisitor visitor) : Controller
 {
     [HttpGet("privacy")]
     public IActionResult Index() => View();
@@ -22,7 +24,7 @@ public sealed class PrivacyController(PlayerRemovals removals) : Controller
     public IActionResult DeleteData() => View();
 
     [HttpGet("privacy/remove-player")]
-    public IActionResult RemovePlayer(string? sent) => View(new RemovePlayerFormVm(Sent: sent == "1"));
+    public IActionResult RemovePlayer(string? sent) => View(new RemovePlayerFormVm(Sent: sent is "1" or "done", Done: sent == "done"));
 
     [HttpPost("privacy/remove-player")]
     [ValidateAntiForgeryToken]
@@ -54,7 +56,9 @@ public sealed class PrivacyController(PlayerRemovals removals) : Controller
             );
         }
 
-        await removals.RequestAsync(gid, trimmedContact, trimmedReason, ClientIp.Of(HttpContext), ct);
-        return Redirect("/privacy/remove-player?sent=1");
+        // A signed-in verified holder is removed at once; anyone else waits for the owner. The receipt token is for the status page (S8).
+        var receipt = await optOut.RequestAsync(visitor.UserId, gid, trimmedReason, trimmedContact, ClientIp.Of(HttpContext), ct);
+        var instant = await removals.StatusAsync(receipt.RequestId, ct) == "accepted";
+        return Redirect(instant ? "/privacy/remove-player?sent=done" : "/privacy/remove-player?sent=1");
     }
 }

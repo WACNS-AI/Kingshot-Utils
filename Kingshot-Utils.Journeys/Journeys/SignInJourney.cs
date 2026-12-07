@@ -33,11 +33,13 @@ public sealed class SignInJourney(JourneySite site, Browser browser)
                 await journey.GotoAsync("/account");
                 await Expect(page.GetByRole(AriaRole.Heading, new() { Name = SeededSite.UserName, Exact = true, Level = 1 })).ToBeVisibleAsync();
 
-                // The account button opens a popover; it is a picture, so it is found by its label.
-                await page.GetByRole(AriaRole.Button, new() { Name = journey.Pick($"Account menu: {SeededSite.UserName}", $"قائمة الحساب: {SeededSite.UserName}"), Exact = true })
+                // The Me button opens the Me sheet; it is a picture, so it is found by its label.
+                await page.GetByRole(AriaRole.Link, new() { Name = journey.Pick($"Account menu: {SeededSite.UserName}", $"قائمة الحساب: {SeededSite.UserName}"), Exact = true })
                     .ClickAsync();
                 await page.GetByRole(AriaRole.Button, new() { Name = journey.Pick("Sign out", "تسجيل الخروج"), Exact = true }).ClickAsync();
 
+                // Signed out, the Sign in row is the first of the Me sheet.
+                await page.Locator("a[data-me-button]").ClickAsync();
                 await Expect(page.GetByRole(AriaRole.Link, new() { Name = journey.Pick("Sign in", "تسجيل الدخول"), Exact = true })).ToBeVisibleAsync();
                 await journey.CheckPageAsync();
                 await journey.AssertCleanAsync();

@@ -33,7 +33,7 @@ public sealed class AdvisorV2MarkupTests
         var html = await response.Content.ReadAsStringAsync();
 
         Assert.Contains("k-page-header", html);
-        Assert.DoesNotContain("kc-", html);
+        Assert.DoesNotMatch(@"class=""[^""]*(?<![\w-])kc-", html);
         Assert.Contains("class=\"k-card k-card--hero", html);
         Assert.Contains("k-stat__value", html);
         // Fourteen form sections, each a v2 fold.

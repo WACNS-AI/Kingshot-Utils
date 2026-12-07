@@ -135,6 +135,17 @@
                     <k-field label="@L["Admin.Settings.SuggestionPermitsPerMinute"].Value" hint="@L["Admin.Settings.SuggestionPermitsPerMinuteHelp"].Value">
                         <input id="SuggestionPermitsPerMinute" name="SuggestionPermitsPerMinute" type="number" inputmode="numeric" min="30" max="1200" step="1" required value="@form.SuggestionPermitsPerMinute" />
                     </k-field>
+                    <input type="hidden" name="PwaPosted" value="true" />
+                    <div class="k-adm-span">
+                        <k-check type="switch" id="PwaEnabled" name="PwaEnabled" value="true" checked="@form.PwaEnabled" label="@L["Admin.Settings.PwaEnabled"].Value" />
+                        <small class="k-adm-small">@L["Admin.Settings.PwaEnabledHelp"]</small>
+                    </div>
+                    <k-field label="@L["Admin.Settings.PwaNetworkTimeoutMs"].Value" hint="@L["Admin.Settings.PwaNetworkTimeoutMsHelp"].Value">
+                        <input id="PwaNetworkTimeoutMs" name="PwaNetworkTimeoutMs" type="number" inputmode="numeric" min="0" max="30000" step="500" required value="@form.PwaNetworkTimeoutMs" />
+                    </k-field>
+                    <k-field label="@L["Admin.Settings.PwaMaxStaticEntries"].Value" hint="@L["Admin.Settings.PwaMaxStaticEntriesHelp"].Value">
+                        <input id="PwaMaxStaticEntries" name="PwaMaxStaticEntries" type="number" inputmode="numeric" min="20" max="500" step="1" required value="@form.PwaMaxStaticEntries" />
+                    </k-field>
                     <k-field label="@L["Admin.Settings.VisitorLanePerVisitor"].Value" hint="@L["Admin.Settings.VisitorLanePerVisitorHelp"].Value">
                         <input id="VisitorLanePerVisitor" name="VisitorLanePerVisitor" type="number" inputmode="numeric" min="1" max="50" step="1" required value="@form.VisitorLanePerVisitor" />
                     </k-field>
@@ -188,6 +199,9 @@
                     <k-field label="@L["Admin.Settings.AdminListPageSize"].Value" hint="@L["Admin.Settings.AdminListPageSizeHelp"].Value">
                         <input id="AdminListPageSize" name="AdminListPageSize" type="number" inputmode="numeric" min="5" max="100" step="1" required value="@form.AdminListPageSize" />
                     </k-field>
+                    <k-field label="@L["Admin.Settings.RosterShowAllMax"].Value" hint="@L["Admin.Settings.RosterShowAllMaxHelp"].Value">
+                        <input id="RosterShowAllMax" name="RosterShowAllMax" type="number" inputmode="numeric" min="25" max="500" step="1" required value="@form.RosterShowAllMax" />
+                    </k-field>
                     <k-field label="@L["Admin.Settings.MenuFind"].Value" hint="@L["Admin.Settings.MenuFindHelp"].Value">
                         <select id="AdminMenuFind" name="AdminMenuFind">
                             <option value="true" selected="@(form.AdminMenuFind != false)">@L["Admin.Controls.On"]</option>
@@ -202,6 +216,64 @@
                     </k-field>
                     <k-field label="@L["Admin.Settings.TrafficMaxWindowDays"].Value" hint="@L["Admin.Settings.TrafficMaxWindowDaysHelp"].Value">
                         <input id="TrafficMaxWindowDays" name="TrafficMaxWindowDays" type="number" inputmode="numeric" min="1" max="3650" step="1" required value="@form.TrafficMaxWindowDays" />
+                    </k-field>
+                </div>
+            </div>
+        </details>
+
+        <details class="k-fold" open="@openSettings">
+            @foldHead((L["Admin.Settings.NavTitle"].Value, form.RecallDays is null ? null : L["Admin.Settings.NavHint", N(form.RecallDays), N(form.KvkEntryLiveRows)].Value))
+            <div class="k-fold-body">
+                <div class="k-adm-grid">
+                    <k-field label="@L["Admin.Settings.RecallEnabled"].Value" hint="@L["Admin.Settings.RecallEnabledHelp"].Value">
+                        <select id="RecallEnabled" name="RecallEnabled">
+                            <option value="true" selected="@(form.RecallEnabled != false)">@L["Admin.Settings.On"]</option>
+                            <option value="false" selected="@(form.RecallEnabled == false)">@L["Admin.Settings.Off"]</option>
+                        </select>
+                    </k-field>
+                    <k-field label="@L["Admin.Settings.RecallDays"].Value" hint="@L["Admin.Settings.RecallDaysHelp"].Value">
+                        <input id="RecallDays" name="RecallDays" type="number" inputmode="numeric" min="@SiteSettings.MinRecallDays" max="@SiteSettings.MaxRecallDays" step="1" required value="@form.RecallDays" />
+                    </k-field>
+                    <k-field label="@L["Admin.Settings.KvkEntryLiveRows"].Value" hint="@L["Admin.Settings.KvkEntryLiveRowsHelp"].Value">
+                        <input id="KvkEntryLiveRows" name="KvkEntryLiveRows" type="number" inputmode="numeric" min="@SiteSettings.MinKvkEntryLiveRows" max="@SiteSettings.MaxKvkEntryLiveRows" step="1" required value="@form.KvkEntryLiveRows" />
+                    </k-field>
+                    <k-field label="@L["Admin.Settings.CodesTabBadge"].Value" hint="@L["Admin.Settings.CodesTabBadgeHelp"].Value">
+                        <select id="CodesTabBadge" name="CodesTabBadge">
+                            <option value="true" selected="@(form.CodesTabBadge != false)">@L["Admin.Settings.On"]</option>
+                            <option value="false" selected="@(form.CodesTabBadge == false)">@L["Admin.Settings.Off"]</option>
+                        </select>
+                    </k-field>
+                    <k-field label="@L["Admin.Settings.CodesBadgeFreshHours"].Value" hint="@L["Admin.Settings.CodesBadgeFreshHoursHelp"].Value">
+                        <input id="CodesBadgeFreshHours" name="CodesBadgeFreshHours" type="number" inputmode="numeric" min="@SiteSettings.MinCodesBadgeFreshHours" max="@SiteSettings.MaxCodesBadgeFreshHours" step="1" required value="@form.CodesBadgeFreshHours" />
+                    </k-field>
+                    <k-field label="@L["Admin.Settings.LanguageButton"].Value" hint="@L["Admin.Settings.LanguageButtonHelp"].Value">
+                        <select id="LanguageButton" name="LanguageButton">
+                            <option value="true" selected="@(form.LanguageButton != false)">@L["Admin.Settings.On"]</option>
+                            <option value="false" selected="@(form.LanguageButton == false)">@L["Admin.Settings.Off"]</option>
+                        </select>
+                    </k-field>
+                    <k-field label="@L["Admin.Settings.SubnavStrip"].Value" hint="@L["Admin.Settings.SubnavStripHelp"].Value">
+                        <select id="SubnavStrip" name="SubnavStrip">
+                            <option value="true" selected="@(form.SubnavStrip != false)">@L["Admin.Settings.On"]</option>
+                            <option value="false" selected="@(form.SubnavStrip == false)">@L["Admin.Settings.Off"]</option>
+                        </select>
+                    </k-field>
+                    <k-field label="@L["Admin.Settings.TabbarSearchButton"].Value" hint="@L["Admin.Settings.TabbarSearchButtonHelp"].Value">
+                        <select id="TabbarSearchButton" name="TabbarSearchButton">
+                            <option value="true" selected="@(form.TabbarSearchButton != false)">@L["Admin.Settings.On"]</option>
+                            <option value="false" selected="@(form.TabbarSearchButton == false)">@L["Admin.Settings.Off"]</option>
+                        </select>
+                    </k-field>
+                </div>
+            </div>
+        </details>
+
+        <details class="k-fold" open="@openSettings">
+            @foldHead((L["Admin.Settings.WelcomeTitle"].Value, form.WelcomeCodesShown is null ? null : N(form.WelcomeCodesShown)))
+            <div class="k-fold-body">
+                <div class="k-adm-grid">
+                    <k-field label="@L["Admin.Settings.WelcomeCodesShown"].Value" hint="@L["Admin.Settings.WelcomeCodesShownHelp"].Value">
+                        <input id="WelcomeCodesShown" name="WelcomeCodesShown" type="number" inputmode="numeric" min="@SiteSettings.MinWelcomeCodesShown" max="@SiteSettings.MaxWelcomeCodesShown" step="1" required value="@form.WelcomeCodesShown" />
                     </k-field>
                 </div>
             </div>

@@ -1,3 +1,4 @@
+using Kingshot_Utils.Features.Privacy;
 using Kingshot_Utils.Features.Access;
 using Kingshot_Utils.Features.Input;
 using Kingshot_Utils.Features.Players;
@@ -13,13 +14,15 @@ namespace Kingshot_Utils.Features.Players.Controllers;
 
 [Route("players")]
 [EnableRateLimiting(LiveApiRateLimiting.PolicyName)]
+[ListsPlayers(PrivacySurface.Profile)]
+[ListsPlayers(PrivacySurface.Compare)]
 public sealed class PlayersController(
     PlayerService players,
     IAccessService access,
     ScoutHubBuilder hub,
     SearchIndex search,
     ISiteSettingsService settings,
-    Kingshot_Utils.Features.SitePages.PlayerRemovals removals
+    Kingshot_Utils.Features.Privacy.IPlayerPrivacy privacy
 ) : Controller
 {
     [HttpGet(""), RequireFeature("player.lookup")]
@@ -93,7 +96,7 @@ public sealed class PlayersController(
         foreach (var gid in IdParsing.ParseGovernorIdList(ids))
         {
             // Players on the removal list are not looked up (or saved again through the batch copy).
-            if (!await removals.IsRemovedAsync(gid, gid, ct))
+            if (!await privacy.IsOptedOutAsync(gid, gid, ct))
                 list.Add(gid);
         }
 
@@ -121,7 +124,7 @@ public sealed class PlayersController(
 
         // A player on the removal list: no lookup, no saved copy. The digits are checked as a uid too, since the same
         // number may be the uid the list recorded for them.
-        if (await removals.IsRemovedAsync(governorId, governorId, ct))
+        if (await privacy.IsOptedOutAsync(governorId, governorId, ct))
         {
             Response.StatusCode = StatusCodes.Status410Gone;
             return View("Removed");

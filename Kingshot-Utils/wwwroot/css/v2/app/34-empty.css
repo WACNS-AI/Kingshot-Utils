@@ -42,6 +42,31 @@
     text-decoration: none;
   }
 
+  button.k-empty__action {
+    border: 0;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .k-empty__form {
+    display: contents;
+  }
+
+  .k-empty__second {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--k-tap);
+    color: var(--k-accent-2);
+    font-weight: 600;
+  }
+
+  .k-empty__small {
+    max-inline-size: 28rem;
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
   .k-empty__action:focus-visible {
     outline: var(--k-focus-width) solid var(--k-focus);
     outline-offset: 3px;

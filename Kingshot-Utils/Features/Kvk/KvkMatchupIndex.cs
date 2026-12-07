@@ -100,6 +100,26 @@ public sealed class KvkMatchupIndex(IMySqlDb db)
         return rows.FirstOrDefault();
     }
 
+    /// <summary>
+    /// Up to <paramref name="limit"/> pairings of the stored season, one row per pairing, lowest kingdom number first. The table holds
+    /// only the season being played and has no power column, so the order is the kingdom number, not strength. Empty when the
+    /// stored stage is blank (no season in play).
+    /// </summary>
+    public async Task<IReadOnlyList<KvkMatchupRowVm>> LiveAsync(int limit, CancellationToken ct)
+    {
+        if (limit <= 0)
+            return [];
+        var rows = await db.QueryAsync<KvkMatchupRowVm>(
+            "SELECT m.kid AS Kid, m.name AS Name, m.opponent_kid AS OpponentKid, m.opponent_name AS OpponentName "
+                + "FROM kvk_matchups m WHERE m.opponent_kid IS NOT NULL AND m.stage IS NOT NULL AND m.stage <> '' "
+                + "AND (m.kid < m.opponent_kid OR NOT EXISTS (SELECT 1 FROM kvk_matchups o WHERE o.kid = m.opponent_kid)) "
+                + "ORDER BY m.kid LIMIT @Limit",
+            new { Limit = limit },
+            ct: ct
+        );
+        return rows.ToList();
+    }
+
     /// <summary>Season, stage and row count; null when the table is empty.</summary>
     public async Task<KvkSeasonFacts?> FactsAsync(CancellationToken ct)
     {

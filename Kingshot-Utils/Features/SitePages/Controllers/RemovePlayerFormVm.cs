@@ -6,6 +6,7 @@ public sealed record RemovePlayerFormVm(
     string? Contact = null,
     string? Reason = null,
     bool Sent = false,
+    bool Done = false,
     bool GovernorIdInvalid = false,
     bool ReasonInvalid = false,
     bool ContactInvalid = false

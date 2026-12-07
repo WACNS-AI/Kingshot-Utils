@@ -100,7 +100,7 @@ public class BearHuntPagesTests
         Assert.Equal(3, (await store.EntriesAsync(hunt.Id)).Count);
 
         var removals = env.Get<PlayerRemovals>();
-        var request = await removals.RequestAsync("0012345", null, "please", null);
+        var request = (await removals.RequestAsync("0012345", null, "please", null)).RequestId;
         Assert.True(await removals.AcceptAsync(request, null));
 
         Assert.Equal("12346", Assert.Single(await store.EntriesAsync(hunt.Id)).GovernorId);
@@ -115,7 +115,7 @@ public class BearHuntPagesTests
         var settings = await env.Get<ISiteSettingsService>().GetAsync();
         await store.AddAsync(hunt.Id, "Ann", null, settings);
         var removals = env.Get<PlayerRemovals>();
-        Assert.True(await removals.AcceptAsync(await removals.RequestAsync(Gid, null, "please", null), null));
+        Assert.True(await removals.AcceptAsync((await removals.RequestAsync(Gid, null, "please", null)).RequestId, null));
 
         var changes = await store.ApplyImportAsync(hunt, [new ImportRow(1, "Ann", Gid, 5_000, null, null, true, false)], settings);
 

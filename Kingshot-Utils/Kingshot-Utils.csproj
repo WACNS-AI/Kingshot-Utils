@@ -22,6 +22,7 @@
       <PackageReference Include="OpenTelemetry.Instrumentation.Http" Version="1.20.1" />
       <PackageReference Include="QRCoder" Version="1.8.1" />
       <EmbeddedResource Include="Data/Migrations/*.sql" />
+      <EmbeddedResource Include="Features/Pwa/sw.template.js" />
       <InternalsVisibleTo Include="Kingshot-Utils.Tests" />
       <PackageReference Include="SkiaSharp" Version="4.159.0" />
       <PackageReference Include="SkiaSharp.HarfBuzz" Version="4.159.0" />

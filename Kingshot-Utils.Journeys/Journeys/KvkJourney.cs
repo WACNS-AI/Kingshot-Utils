@@ -19,7 +19,7 @@ public sealed class KvkJourney(JourneySite site, Browser browser)
         {
             var page = journey.Page;
             await journey.GotoAsync("/");
-            await journey.OpenTabAsync("kvk", "kvk");
+            await journey.OpenTabAsync("kvk", "kvk.warroom");
 
             await Expect(page).ToHaveURLAsync(new Regex($"/kvk/{SeededSite.KingdomId}$"));
             var matchup = page.Locator("[data-block='scores']");

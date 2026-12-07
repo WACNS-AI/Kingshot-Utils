@@ -26,7 +26,10 @@ public class BudgetTests
     // View as user adds the owner's "viewing as" bar (61-viewas.css, about 0.4 KB).
     // Email sign-in adds one grid rule for its forms (.k-auth-form in 60-accounts.css, 47 bytes minified).
     // Me adds the verification ladder card (62-me.css, about 0.8 KB minified: the one card, three steps, logical properties).
-    private const int RecordedStylesheetBytes = 119_191;
+    // DC-10 (alliance hero, roster head, one-accent tool tiles) adds about 1.7 KB: the hero grid and roster head rules, less the six tile tones.
+    // DC-4 (the saved-copy line), DC-6 (the pinned kingdom card), DC-7 (one spotlight close control) add the rest, measured together.
+    // S3-a (navigation by job) adds the language button, the Codes badge, the page strip, the Me sheet and the Appearance page (about 2 KB), and drops the language select and More sheet rules.
+    private const int RecordedStylesheetBytes = 124_022;
 
     /// <summary>The owner bundle (admin.min.css), which only the admin layout loads on top of app.min.css.</summary>
     private const int AdminStylesheetBytes = 40_000;
@@ -37,10 +40,10 @@ public class BudgetTests
     private const int CoreOnlyScriptBytes = 15 * 1024;
 
     /// <summary>
-    /// Core plus the layout hooks every v2 page carries (spotlight, theme studio, transitions, sheet, aurora): 32,734 bytes today.
+    /// Core plus the layout hooks every v2 page carries (spotlight, theme studio, transitions, sheet, aurora) and the service worker registration (pwa.js, 541 bytes): 34,022 bytes today.
     /// Each hook is a feature of the shell, so the ceiling follows what they weigh (about 1 KB spare) rather than forcing one out.
     /// </summary>
-    private const int CoreWithHooksScriptBytes = 33 * 1024;
+    private const int CoreWithHooksScriptBytes = 34 * 1024;
 
     /// <summary>A page with feature modules (home carries the most, 49,305 bytes today): core, hooks, helpers and the modules it names.</summary>
     private const int FeaturePageScriptBytes = 50 * 1024;
@@ -126,7 +129,9 @@ public class BudgetTests
 
         // The v2 shell loads /js/k/core.js first, then only the layout hooks every page carries (aurora, theme studio, transitions, sheet,
         // spotlight): no feature module (players, gifts, scout...) belongs on a page without feature modules.
-        string[] layoutHooks = ["/js/k/aurora.js", "/js/k/theme.js", "/js/k/transitions.js", "/js/k/spotlight.js", "/js/k/sheet.js"];
+        // pwa.js is the one other script every page carries: a few hundred bytes that register the service worker. The install prompt
+        // logic (pwa-install.js) is a dynamic import fetched only when the browser offers an install, so it is not part of any page's weight.
+        string[] layoutHooks = ["/js/k/aurora.js", "/js/k/theme.js", "/js/k/transitions.js", "/js/k/spotlight.js", "/js/k/sheet.js", "/js/k/pwa.js"];
         Assert.Equal("/js/k/core.js", modules.FirstOrDefault());
         Assert.All(modules.Skip(1), m => Assert.Contains(m, layoutHooks));
         // Core and what it imports stay inside the small-core budget; the layout hooks every page carries get their own ceiling.

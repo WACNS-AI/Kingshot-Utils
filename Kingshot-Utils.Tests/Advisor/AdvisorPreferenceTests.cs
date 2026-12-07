@@ -28,9 +28,9 @@ public sealed class AdvisorPreferenceTests
         account.TrainingMinutes = 60;
         account.TrainingReserveMinutes = 40;
 
-        Assert.Contains("Range 24", AdvisorPlan.Build(account, Now).NextAction);
+        Assert.Contains("Range 24", AdvisorPlan.Build(account, Now, SeededAdvisorData.Value).NextAction);
         account.Priority = AdvisorPriority.EventRewards;
-        var plan = AdvisorPlan.Build(account, Now);
+        var plan = AdvisorPlan.Build(account, Now, SeededAdvisorData.Value);
         Assert.Contains("promotions", plan.NextAction);
         Assert.Contains("20 minutes", plan.NextAction);
         Assert.Contains("Range 24", plan.FollowUp);
@@ -46,9 +46,9 @@ public sealed class AdvisorPreferenceTests
             EventConfirmed = true,
         };
 
-        Assert.Contains("Range 24", AdvisorPlan.Build(account, Now).NextAction);
+        Assert.Contains("Range 24", AdvisorPlan.Build(account, Now, SeededAdvisorData.Value).NextAction);
         account.IsKvkPrep = true;
-        Assert.Contains("KvK", AdvisorPlan.Build(account, Now).NextAction);
+        Assert.Contains("KvK", AdvisorPlan.Build(account, Now, SeededAdvisorData.Value).NextAction);
     }
 
     [Fact]
@@ -59,8 +59,8 @@ public sealed class AdvisorPreferenceTests
             Priority = AdvisorPriority.EventRewards, ScoringActivity = AdvisorActivity.Building,
             EventStartUtc = Now.AddHours(-1).UtcDateTime,
         };
-        Assert.Contains("Confirm", AdvisorPlan.Build(account, Now).NextAction);
+        Assert.Contains("Confirm", AdvisorPlan.Build(account, Now, SeededAdvisorData.Value).NextAction);
         account.Priority = AdvisorPriority.Progression;
-        Assert.Contains("Town Center level", AdvisorPlan.Build(account, Now).NextAction);
+        Assert.Contains("Town Center level", AdvisorPlan.Build(account, Now, SeededAdvisorData.Value).NextAction);
     }
 }

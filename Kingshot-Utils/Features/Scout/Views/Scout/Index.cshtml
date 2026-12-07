@@ -2,8 +2,11 @@
 @using Kingshot_Utils.Features.Alliances
 @using Kingshot_Utils.Features.Scout
 @model ScoutHubVm
+@inject Kingshot_Utils.Features.Accounts.CurrentVisitor Visitor
 @{
-    ViewData["Title"] = L["Scout.Title"].Value;
+    var titleKey = ViewData["IntelTitle"] as string ?? "Scout.Title";
+    ViewData["Title"] = L[titleKey].Value;
+    var picking = ViewData["Pick"] is true;
     var playersCompareOpen = Model.OpenCompare || Model.Players.CompareInvalid || Model.Players.CompareInput is not null;
     var allianceLookupOpen = Model.Alliances.LookupInvalid;
     var allianceCompareOpen = Model.OpenCompare || Model.Alliances.CompareInvalid || Model.Alliances.CompareA is not null || Model.Alliances.CompareB is not null;
@@ -12,7 +15,19 @@
         Model.Types.Select(type => new KTabVm(L["Scout.Type." + type].Value, "/scout?type=" + type, type == Model.Type)).ToList());
 }
 
-<partial name="K/_PageHeader" model='new KPageHeaderVm(L["Scout.Title"].Value, L["Scout.Lede"].Value)' />
+<partial name="K/_PageHeader" model='new KPageHeaderVm(L[titleKey].Value, L["Scout.Lede"].Value)' />
+@if (picking)
+{
+    @* /alliance with no alliance known: the Alliance tab opens here. Search below, then set it on the account. *@
+    <k-card kind="glass" class="k-scout-panel" aria-labelledby="alliance-pick-title" data-alliance-pick>
+        <h2 class="k-scout-title" id="alliance-pick-title">@L["Alliance.Pick.Title"]</h2>
+        <p>@L["Alliance.Pick.Body"]</p>
+        @if (Visitor.IsSignedIn)
+        {
+            <k-button kind="plain" href="/account#acct-home">@L["Alliance.Pick.Set"]</k-button>
+        }
+    </k-card>
+}
 <partial name="K/_Tabs" model="tabs" />
 
 <div class="k-scout">

@@ -1,0 +1,48 @@
+@using Kingshot_Utils.Components
+@using Kingshot_Utils.Features.Entry.Controllers
+@using Kingshot_Utils.Features.Shell
+@model AppearanceVm
+@{
+    ViewData["Title"] = L["Nav.Appearance"].Value;
+    ViewData[PageWidth.Key] = PageWidth.Reading;
+    var current = System.Globalization.CultureInfo.CurrentUICulture.Name;
+}
+<partial name="K/_PageHeader" model='new KPageHeaderVm(L["Nav.Appearance"].Value, L["Appearance.Lede"].Value)' />
+
+<div class="k-appearance">
+    <k-card kind="glass" class="k-appearance-sec" aria-labelledby="appearance-theme">
+        <h2 class="k-appearance-title" id="appearance-theme">@L["Appearance.Theme"]</h2>
+        <partial name="K/_ThemeStudio" model="Model.Theme" />
+    </k-card>
+
+    <k-card kind="glass" class="k-appearance-sec" id="language" aria-labelledby="appearance-language">
+        <h2 class="k-appearance-title" id="appearance-language">@L["Appearance.Language"]</h2>
+        <form method="post" action="@Url.Content("~/language/set")" class="k-appearance-lang">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="returnUrl" value="~/appearance#language" />
+            <fieldset class="k-appearance-set">
+                <legend class="k-sr">@L["Appearance.Language"]</legend>
+                @foreach (var c in Model.Cultures)
+                {
+                    <label class="k-appearance-opt">
+                        <input type="radio" name="culture" value="@c.Name" checked="@(c.Name == current)" />
+                        <span lang="@c.Name" dir="@(c.TextInfo.IsRightToLeft ? "rtl" : "ltr")">@LanguageLabels.Own(c)</span>
+                    </label>
+                }
+            </fieldset>
+            <k-button type="submit" kind="filled">@L["Studio.Apply"]</k-button>
+        </form>
+    </k-card>
+
+    <k-card kind="glass" class="k-appearance-sec" aria-labelledby="appearance-device">
+        <h2 class="k-appearance-title" id="appearance-device">@L["Appearance.DeviceTitle"]</h2>
+        @if (Model.Device is { } device)
+        {
+            <partial name="_ForgetDevice" model="device" />
+        }
+        else
+        {
+            <p class="k-appearance-note">@L["Appearance.DeviceNone"]</p>
+        }
+    </k-card>
+</div>

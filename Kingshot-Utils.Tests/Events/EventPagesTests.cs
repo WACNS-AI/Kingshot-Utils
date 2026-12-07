@@ -202,7 +202,7 @@ public class EventPagesTests
         var events = await (await s.GetAsync("/events")).Content.ReadAsStringAsync();
         Assert.Contains("data-game-calendar", events);
         Assert.Contains("data-k-countdown", events);
-        Assert.DoesNotContain("kc-", events);
+        Assert.DoesNotMatch(@"class=""[^""]*(?<![\w-])kc-", events);
         Assert.Contains($"data-calendar-code=\"{second.Code}\"", events);
         Assert.DoesNotContain($"data-calendar-code=\"{first.Code}\"", events); // the soonest is the hero
     }

@@ -129,6 +129,12 @@
   <data name="Admin.Settings.StatusPollPermitsPerMinuteHelp" xml:space="preserve"><value>How often one visitor's pages may ask whether their data is ready. Raise it if visitors with several tabs open see the fetching notice give up.</value></data>
   <data name="Admin.Settings.SuggestionPermitsPerMinute" xml:space="preserve"><value>Searches per visitor per minute</value></data>
   <data name="Admin.Settings.SuggestionPermitsPerMinuteHelp" xml:space="preserve"><value>How many search and suggestion requests one visitor may make per minute: the search page, the spotlight and the player and alliance suggestions share it. Raise it for visitors behind a shared connection who see too-many-requests pages.</value></data>
+  <data name="Admin.Settings.PwaEnabled" xml:space="preserve"><value>Let visitors install the site</value></data>
+  <data name="Admin.Settings.PwaEnabledHelp" xml:space="preserve"><value>Adds the web app manifest and the service worker, so a phone or computer can install the site and shows an offline page when there is no connection. Off, the worker removes itself from every device on its next check.</value></data>
+  <data name="Admin.Settings.PwaNetworkTimeoutMs" xml:space="preserve"><value>Show the offline page after (ms)</value></data>
+  <data name="Admin.Settings.PwaNetworkTimeoutMsHelp" xml:space="preserve"><value>0 shows the offline page only when there is no network at all. A number above 0 also shows it when a page takes longer than that to start loading (for example 15000). 0 to 30000.</value></data>
+  <data name="Admin.Settings.PwaMaxStaticEntries" xml:space="preserve"><value>Files an installed site keeps</value></data>
+  <data name="Admin.Settings.PwaMaxStaticEntriesHelp" xml:space="preserve"><value>The most style, script, font and image files one device keeps for faster loading. Pages and anything personal are never kept. 20 to 500.</value></data>
   <data name="Admin.Settings.VisitorLanePerVisitor" xml:space="preserve"><value>Fetches one visitor can have waiting</value></data>
   <data name="Admin.Settings.VisitorLanePerVisitorHelp" xml:space="preserve"><value>How many game-data fetches a single visitor can have waiting or running at once. Beyond this they are told the data is not available right now, and other visitors are not affected.</value></data>
   <data name="Admin.Settings.Save" xml:space="preserve"><value>Save settings</value></data>
@@ -295,7 +301,7 @@
   <data name="Alliances.Roster" xml:space="preserve"><value>Roster</value></data>
   <data name="Alliances.AccentLink" xml:space="preserve"><value>Change this alliance's colour</value></data>
   <data name="Alliances.Rank" xml:space="preserve"><value>Rank</value></data>
-  <data name="Alliances.NoRoster" xml:space="preserve"><value>No roster data for this alliance.</value></data>
+  <data name="Alliances.NoRoster" xml:space="preserve"><value>We have no roster for this alliance yet.</value></data>
   <data name="Alliances.Overview" xml:space="preserve"><value>Overview</value></data>
   <data name="Alliances.Measure" xml:space="preserve"><value>Measure</value></data>
   <data name="Alliances.TotalPower" xml:space="preserve"><value>Total power</value></data>
@@ -402,7 +408,6 @@
   <data name="Events.Ends" xml:space="preserve"><value>Ends</value></data>
   <data name="Home.SearchTitle" xml:space="preserve"><value>Look something up</value></data>
   <data name="Home.NotConfigured" xml:space="preserve"><value>No home kingdom has been chosen yet, so there is no dashboard to show. You can still search below.</value></data>
-  <data name="Home.NotConfiguredVisitor" xml:space="preserve"><value>This site isn't set up yet. Check back soon.</value></data>
   <data name="Home.SetUpLink" xml:space="preserve"><value>Site owner: choose it in the admin area.</value></data>
   <data name="Home.SearchPlayer" xml:space="preserve"><value>Find a player</value></data>
   <data name="Home.SearchAlliance" xml:space="preserve"><value>Find an alliance</value></data>
@@ -607,6 +612,14 @@
   <data name="Account.Error.owner" xml:space="preserve"><value>The owner account cannot be deleted. Transfer ownership to another account first.</value></data>
   <data name="Nav.Plans" xml:space="preserve"><value>Plans</value></data>
   <data name="Footer.Privacy" xml:space="preserve"><value>Privacy</value></data>
+  <data name="Pwa.Offline.Title" xml:space="preserve"><value>You're offline</value></data>
+  <data name="Pwa.Offline.Body" xml:space="preserve"><value>Gift codes, times and lineups need a connection. Try again when you are back online.</value></data>
+  <data name="Pwa.Offline.Retry" xml:space="preserve"><value>Try again</value></data>
+  <data name="Pwa.Install.Button" xml:space="preserve"><value>Install app</value></data>
+  <data name="Pwa.Manifest.Description" xml:space="preserve"><value>Player, alliance and kingdom tools for Kingshot: gift codes, KvK, events and more.</value></data>
+  <data name="Pwa.Shortcut.GiftCodes" xml:space="preserve"><value>Gift codes</value></data>
+  <data name="Pwa.Shortcut.Schedule" xml:space="preserve"><value>Schedule</value></data>
+  <data name="Pwa.Shortcut.Notifications" xml:space="preserve"><value>Notifications</value></data>
   <data name="Admin.Tab.Users" xml:space="preserve"><value>Users</value></data>
   <data name="Admin.Tab.Plans" xml:space="preserve"><value>Plans and tiers</value></data>
   <data name="Account.Done.transferred" xml:space="preserve"><value>Ownership was moved. Your account is now a regular account.</value></data>
@@ -1772,7 +1785,7 @@
   <data name="Signups.Preview" xml:space="preserve"><value>Sign up for the alliance's events with your governor ID.</value></data>
   <data name="Signups.EventPreview" xml:space="preserve"><value>Sign up for {0} with your governor ID.</value></data>
   <data name="Signups.Lede" xml:space="preserve"><value>Pick an event and sign up with your governor ID. You can change or withdraw your entry until the deadline.</value></data>
-  <data name="Signups.Empty" xml:space="preserve"><value>No events are open for sign-up right now.</value></data>
+  <data name="Signups.Empty" xml:space="preserve"><value>No sign-ups are open right now.</value></data>
   <data name="Signups.ListLabel" xml:space="preserve"><value>Events</value></data>
   <data name="Signups.Count" xml:space="preserve"><value>{0} signed up</value></data>
   <data name="Signups.Cap" xml:space="preserve"><value>{0} places</value></data>
@@ -2034,7 +2047,7 @@
   <data name="Watch.Add" xml:space="preserve"><value>Add to watchlist</value></data>
   <data name="Watch.Remove" xml:space="preserve"><value>Remove from watchlist</value></data>
   <data name="Watchlist.Title" xml:space="preserve"><value>Watchlist</value></data>
-  <data name="Watchlist.Empty" xml:space="preserve"><value>Nothing is on the watchlist yet.</value></data>
+  <data name="Watchlist.Empty" xml:space="preserve"><value>No one is on the watchlist yet.</value></data>
   <data name="Watchlist.EmptyOwner" xml:space="preserve"><value>Nothing is on the watchlist yet. Use "Add to watchlist" on a player or alliance page.</value></data>
   <data name="Watchlist.Alliances" xml:space="preserve"><value>Alliances</value></data>
   <data name="Watchlist.Players" xml:space="preserve"><value>Players</value></data>
@@ -2092,7 +2105,7 @@
   <data name="Feature.bearhunt.view.Description" xml:space="preserve"><value>The Bear Hunt report (attendance, top contributors, strength trend, front-row and promotion lists) and each hunt's results.</value></data>
   <data name="BearHunt.Title" xml:space="preserve"><value>Bear Hunt</value></data>
   <data name="BearHunt.Preview" xml:space="preserve"><value>Bear Hunt attendance, damage and trends for the alliance.</value></data>
-  <data name="BearHunt.Lede" xml:space="preserve"><value>Who joined, who dealt the most damage, and how the alliance's hunts are trending. Results are entered by the site owner.</value></data>
+  <data name="BearHunt.Lede" xml:space="preserve"><value>Who joined, who dealt the most damage, and how the alliance's hunts are trending.</value></data>
   <data name="BearHunt.Manage" xml:space="preserve"><value>Record hunts and results</value></data>
   <data name="BearHunt.ManageHunt" xml:space="preserve"><value>Edit this hunt</value></data>
   <data name="BearHunt.NoHunts" xml:space="preserve"><value>No hunts recorded yet.</value></data>
@@ -2494,6 +2507,8 @@
   <data name="Admin.Error.LivePollMaxTriesRange" xml:space="preserve"><value>The number of checks must be a whole number from 1 to 120.</value></data>
   <data name="Admin.Error.StatusPollPermitsPerMinuteRange" xml:space="preserve"><value>The status checks per visitor per minute must be a whole number from 30 to 1200.</value></data>
   <data name="Admin.Error.SuggestionPermitsPerMinuteRange" xml:space="preserve"><value>The searches per visitor per minute must be a whole number from 30 to 1200.</value></data>
+  <data name="Admin.Error.PwaNetworkTimeoutMsRange" xml:space="preserve"><value>The offline page wait must be a whole number of milliseconds from 0 to 30000.</value></data>
+  <data name="Admin.Error.PwaMaxStaticEntriesRange" xml:space="preserve"><value>The files an installed site keeps must be a whole number from 20 to 500.</value></data>
   <data name="Admin.Error.VisitorLanePerVisitorRange" xml:space="preserve"><value>The fetches one visitor can have waiting must be a whole number from 1 to 50.</value></data>
   <data name="Admin.Error.TrafficWindowRange" xml:space="preserve"><value>The widest traffic range must be a whole number of days from 1 to 3650.</value></data>
   <data name="Pager.Label" xml:space="preserve"><value>Pages</value></data>
@@ -2818,7 +2833,7 @@
   <data name="Admin.GiftCodes.Set.ShowPastHelp" xml:space="preserve"><value>Adds a closed "Past codes" section below the list.</value></data>
 <!-- end kc batch 6 -->
 <!-- kc batch 4 -->
-  <data name="Kvk.Pick.Title" xml:space="preserve"><value>Which kingdom's KvK?</value></data>
+  <data name="Kvk.Pick.Title" xml:space="preserve"><value>Which kingdom are you in?</value></data>
   <data name="Kvk.Live" xml:space="preserve"><value>Live now</value></data>
   <data name="Kvk.HomeChip" xml:space="preserve"><value>Your kingdom</value></data>
   <data name="Kvk.Countdown.EndsIn" xml:space="preserve"><value>Day {0} ends in</value></data>
@@ -3682,6 +3697,151 @@
   <data name="Admin.Users.Me.Sweep" xml:space="preserve"><value>Hourly verification safety sweep</value></data>
   <data name="Admin.Users.Done.me-saved" xml:space="preserve"><value>Me settings saved.</value></data>
   <data name="Admin.Users.Error.me-range" xml:space="preserve"><value>Nothing was saved: check the officer rank (1 to 5), the hours (1 to 720), the seconds (0 to 600), the time zone name, the methods and the rank map.</value></data>
+  <data name="RemovePlayer.Done" xml:space="preserve"><value>Done. This player has been removed from the site and their saved data was deleted.</value></data>
+  <data name="Admin.Removals.Source" xml:space="preserve"><value>Source</value></data>
+  <data name="Admin.Removals.Source.self" xml:space="preserve"><value>The player (verified)</value></data>
+  <data name="Admin.Removals.Source.owner" xml:space="preserve"><value>You</value></data>
+  <data name="Admin.Removals.Rules" xml:space="preserve"><value>Opt-out rules</value></data>
+  <data name="Admin.Removals.RulesHelp" xml:space="preserve"><value>How the site handles a player who opts out. A verified holder can remove their own player at once; everyone else waits for you.</value></data>
+  <data name="Admin.Removals.AutoAccept" xml:space="preserve"><value>Remove a verified holder's player at once</value></data>
+  <data name="Admin.Removals.AutoMethods" xml:space="preserve"><value>Verification methods that count</value></data>
+  <data name="Admin.Removals.AutoMethodsHelp" xml:space="preserve"><value>Removing deletes the saved data straight away, so a screenshot (which can be forged) is off by default. A holder verified another way waits for you.</value></data>
+  <data name="Admin.Removals.Method.claim" xml:space="preserve"><value>Approved claim</value></data>
+  <data name="Admin.Removals.Method.rename-code" xml:space="preserve"><value>Rename code</value></data>
+  <data name="Admin.Removals.Method.screenshot" xml:space="preserve"><value>Screenshot</value></data>
+  <data name="Admin.Removals.Method.owner" xml:space="preserve"><value>Granted by the owner</value></data>
+  <data name="Admin.Removals.SurfaceBoard" xml:space="preserve"><value>Kingdom boards</value></data>
+  <data name="Admin.Removals.SurfaceRoster" xml:space="preserve"><value>Alliance rosters</value></data>
+  <data name="Admin.Removals.SurfaceHelp" xml:space="preserve"><value>Hide keeps the rank and totals and shows "Hidden player"; Remove takes the row out.</value></data>
+  <data name="Admin.Removals.Mode.mask" xml:space="preserve"><value>Hide the player (keep the row)</value></data>
+  <data name="Admin.Removals.Mode.drop" xml:space="preserve"><value>Remove the row</value></data>
+  <data name="Admin.Removals.SurfaceFixed" xml:space="preserve"><value>Search, suggestions, profiles, compare, sign-ups, share cards and everything else always leave an opted-out player out.</value></data>
+  <data name="Admin.Removals.Done.saved" xml:space="preserve"><value>Opt-out rules saved.</value></data>
+  <data name="Admin.Removals.Error.invalid" xml:space="preserve"><value>That choice is not valid. Nothing was saved.</value></data>
+  <data name="Admin.Settings.NavTitle" xml:space="preserve"><value>Navigation</value></data>
+  <data name="Admin.Settings.NavHint" xml:space="preserve"><value>Remembers for {0} days; {1} live pairings</value></data>
+  <data name="Admin.Settings.On" xml:space="preserve"><value>On</value></data>
+  <data name="Admin.Settings.Off" xml:space="preserve"><value>Off</value></data>
+  <data name="Admin.Settings.RecallEnabled" xml:space="preserve"><value>Remember the last kingdom and alliance</value></data>
+  <data name="Admin.Settings.RecallEnabledHelp" xml:space="preserve"><value>When on, a visitor's device remembers the last kingdom (and alliance) page it showed, in a small cookie that holds only the public kingdom number and alliance tag, and the KvK, Kingdoms and Alliance entry pages open there. Off: nothing is written or read.</value></data>
+  <data name="Admin.Settings.RecallDays" xml:space="preserve"><value>Remember for (days)</value></data>
+  <data name="Admin.Settings.RecallDaysHelp" xml:space="preserve"><value>How long the device keeps the remembered kingdom after the last visit to a kingdom page. 1 to 400 days.</value></data>
+  <data name="Admin.Settings.KvkEntryLiveRows" xml:space="preserve"><value>Live pairings on the KvK page</value></data>
+  <data name="Admin.Settings.KvkEntryLiveRowsHelp" xml:space="preserve"><value>When the site does not know which kingdom a visitor is in, the KvK page lists up to this many pairings of the current season. 0 hides the list. 0 to 30.</value></data>
+  <data name="Admin.Error.RecallDaysRange" xml:space="preserve"><value>The number of days to remember must be a whole number from 1 to 400.</value></data>
+  <data name="Admin.Error.KvkEntryLiveRowsRange" xml:space="preserve"><value>The number of live pairings must be a whole number from 0 to 30.</value></data>
+  <data name="Kvk.Pick.LiveNow" xml:space="preserve"><value>Live now</value></data>
+  <data name="Kvk.Pick.Pairing" xml:space="preserve"><value>{0} vs {1}</value></data>
+  <data name="Kingdoms.YourKingdom" xml:space="preserve"><value>Your kingdom: K{0}</value></data>
+  <data name="Entry.Remembered" xml:space="preserve"><value>Last kingdom you viewed</value></data>
+  <data name="Appearance.Device" xml:space="preserve"><value>This device remembers kingdom {0} and [{1}].</value></data>
+  <data name="Appearance.DeviceKingdom" xml:space="preserve"><value>This device remembers kingdom {0}.</value></data>
+  <data name="Appearance.Forget" xml:space="preserve"><value>Forget</value></data>
+  <data name="Admin.Usage.Group.Saved" xml:space="preserve"><value>Saved copy when live data cannot run</value></data>
+  <data name="Admin.Usage.Set.SavedOn" xml:space="preserve"><value>Show the saved copy when live data cannot run (limit used up, service paused or busy, too slow)</value></data>
+  <data name="Admin.Usage.Set.SavedDays" xml:space="preserve"><value>Oldest saved copy to show (days)</value></data>
+  <data name="Admin.Usage.Set.SavedHelp" xml:space="preserve"><value>A saved copy is marked with its date. An older copy shows the error with what to do next instead. This never makes an extra call.</value></data>
+  <data name="Data.Saved.limit" xml:space="preserve"><value>Live data is paused: today's data limit is used up. Showing our saved copy from {0} ({1} old).</value></data>
+  <data name="Data.Saved.paused" xml:space="preserve"><value>Live data is paused by the site owner. Showing our saved copy from {0} ({1} old).</value></data>
+  <data name="Data.Saved.busy" xml:space="preserve"><value>The game data service is busy. Showing our saved copy from {0} ({1} old). It updates when the service is back.</value></data>
+  <data name="Problem.TryAfter" xml:space="preserve"><value>Try again after {0} UTC.</value></data>
+  <data name="Problem.WorksWithout" xml:space="preserve"><value>These still work without live data:</value></data>
+  <data name="Problem.LinkPairings" xml:space="preserve"><value>KvK pairings</value></data>
+  <data name="Problem.LinkSearch" xml:space="preserve"><value>Search</value></data>
+  <data name="Data.SavedAgeMinutes.One" xml:space="preserve"><value>1 minute</value></data>
+  <data name="Data.SavedAgeMinutes.Two" xml:space="preserve"><value>{0} minutes</value></data>
+  <data name="Data.SavedAgeMinutes.Few" xml:space="preserve"><value>{0} minutes</value></data>
+  <data name="Data.SavedAgeMinutes.Many" xml:space="preserve"><value>{0} minutes</value></data>
+  <data name="Data.SavedAgeMinutes.Other" xml:space="preserve"><value>{0} minutes</value></data>
+  <data name="Data.SavedAgeHours.One" xml:space="preserve"><value>1 hour</value></data>
+  <data name="Data.SavedAgeHours.Two" xml:space="preserve"><value>{0} hours</value></data>
+  <data name="Data.SavedAgeHours.Few" xml:space="preserve"><value>{0} hours</value></data>
+  <data name="Data.SavedAgeHours.Many" xml:space="preserve"><value>{0} hours</value></data>
+  <data name="Data.SavedAgeHours.Other" xml:space="preserve"><value>{0} hours</value></data>
+  <data name="Data.SavedAgeDays.One" xml:space="preserve"><value>1 day</value></data>
+  <data name="Data.SavedAgeDays.Two" xml:space="preserve"><value>{0} days</value></data>
+  <data name="Data.SavedAgeDays.Few" xml:space="preserve"><value>{0} days</value></data>
+  <data name="Data.SavedAgeDays.Many" xml:space="preserve"><value>{0} days</value></data>
+  <data name="Data.SavedAgeDays.Other" xml:space="preserve"><value>{0} days</value></data>
+  <data name="Admin.Settings.RosterShowAllMax" xml:space="preserve"><value>Alliance roster: show every member up to</value></data>
+  <data name="Admin.Settings.RosterShowAllMaxHelp" xml:space="preserve"><value>An alliance page lists every member when the roster has this many or fewer; a larger roster is split into pages. 25 to 500.</value></data>
+  <data name="Admin.Error.RosterShowAllMaxRange" xml:space="preserve"><value>The roster show-all limit must be a whole number from 25 to 500.</value></data>
+  <data name="Alliances.Members.Heading" xml:space="preserve"><value>Members ({0})</value></data>
+  <data name="Alliances.Quiet.Chip" xml:space="preserve"><value>Quiet: {0}</value></data>
+  <data name="Alliances.SortedBy" xml:space="preserve"><value>Sorted by {0}</value></data>
+  <data name="Alliances.Change7d" xml:space="preserve"><value>7 days</value></data>
+  <data name="Alliances.ColourChip" xml:space="preserve"><value>Alliance colour</value></data>
+  <data name="Alliances.MembersOfCap" xml:space="preserve"><value>{0}/{1}</value></data>
+  <data name="Alliances.More" xml:space="preserve"><value>More</value></data>
+  <data name="Alliances.RankInKingdom" xml:space="preserve"><value>#{0} in K{1}</value></data>
+  <data name="Alliances.Share" xml:space="preserve"><value>Share</value></data>
+  <data name="Alliances.MoreTitle" xml:space="preserve"><value>More actions</value></data>
+  <data name="Home.Welcome.Title" xml:space="preserve"><value>Kingdom Command</value></data>
+  <data name="Home.Welcome.Lede" xml:space="preserve"><value>Gift codes, KvK and alliance intel for Kingshot, on your phone.</value></data>
+  <data name="Home.Welcome.Kingdom" xml:space="preserve"><value>Which kingdom are you in?</value></data>
+  <data name="Home.Welcome.Open" xml:space="preserve"><value>Open my kingdom</value></data>
+  <data name="Home.Welcome.AllCodes" xml:space="preserve"><value>All codes</value></data>
+  <data name="Home.Welcome.Reset" xml:space="preserve"><value>Daily reset in</value></data>
+  <data name="Home.Welcome.NextEvent" xml:space="preserve"><value>Next event: {0}</value></data>
+  <data name="Home.Welcome.SearchTitle" xml:space="preserve"><value>Look something up</value></data>
+  <data name="Home.Welcome.SearchLabel" xml:space="preserve"><value>Player, alliance or kingdom</value></data>
+  <data name="Home.Whose.Remembered" xml:space="preserve"><value>Kingdom {0}, the last kingdom you viewed.</value></data>
+  <data name="Admin.Settings.WelcomeTitle" xml:space="preserve"><value>First screen</value></data>
+  <data name="Admin.Settings.WelcomeCodesShown" xml:space="preserve"><value>Gift codes on the first screen</value></data>
+  <data name="Admin.Settings.WelcomeCodesShownHelp" xml:space="preserve"><value>When the site does not know which kingdom a visitor is in, the first screen lists up to this many active gift codes with copy buttons. 0 hides the card. 0 to 10.</value></data>
+  <data name="Empty.SeeSchedule" xml:space="preserve"><value>See the schedule</value></data>
+  <data name="Signups.Empty.Body" xml:space="preserve"><value>Officers open them before each event.</value></data>
+  <data name="Signups.Empty.Open" xml:space="preserve"><value>Open a sign-up</value></data>
+  <data name="BearHunt.Empty.Title" xml:space="preserve"><value>No Bear Hunt results yet.</value></data>
+  <data name="BearHunt.Empty.Next" xml:space="preserve"><value>The next hunt is {0}.</value></data>
+  <data name="BearHunt.Empty.NoneScheduled" xml:space="preserve"><value>No hunt is scheduled yet.</value></data>
+  <data name="BearHunt.Empty.Small" xml:space="preserve"><value>Results are added after each hunt.</value></data>
+  <data name="Watchlist.Empty.Find" xml:space="preserve"><value>Find a player</value></data>
+  <data name="Alliances.NoRoster.Body" xml:space="preserve"><value>It is read on the next refresh.</value></data>
+  <data name="Alliances.NoRoster.Refresh" xml:space="preserve"><value>Refresh now</value></data>
+  <data name="Kingdoms.NotStored" xml:space="preserve"><value>We have not stored this kingdom yet.</value></data>
+  <data name="Kingdoms.LoadNow" xml:space="preserve"><value>Load it now</value></data>
+  <data name="Kingdoms.TryAgainAfter" xml:space="preserve"><value>Try again after {0} UTC</value></data>
+  <data name="Nav.Tab.Today" xml:space="preserve"><value>Today</value></data>
+  <data name="Nav.Tab.Codes" xml:space="preserve"><value>Codes</value></data>
+  <data name="Nav.Tab.Alliance" xml:space="preserve"><value>Alliance</value></data>
+  <data name="Nav.Me" xml:space="preserve"><value>Me</value></data>
+  <data name="Nav.MyCommand" xml:space="preserve"><value>My Command</value></data>
+  <data name="Nav.Schedule" xml:space="preserve"><value>Schedule</value></data>
+  <data name="Nav.Advisor" xml:space="preserve"><value>Advisor</value></data>
+  <data name="Nav.MyAlliance" xml:space="preserve"><value>My alliance</value></data>
+  <data name="Nav.MemberActivity" xml:space="preserve"><value>Member activity</value></data>
+  <data name="Nav.Search" xml:space="preserve"><value>Search</value></data>
+  <data name="Nav.Compare" xml:space="preserve"><value>Compare</value></data>
+  <data name="Nav.Targets" xml:space="preserve"><value>My targets</value></data>
+  <data name="Nav.WarRoom" xml:space="preserve"><value>War room</value></data>
+  <data name="Nav.Pairings" xml:space="preserve"><value>Pairings</value></data>
+  <data name="Nav.Appearance" xml:space="preserve"><value>Appearance and language</value></data>
+  <data name="Nav.Main.SubNav" xml:space="preserve"><value>Pages in {0}</value></data>
+  <data name="Nav.Codes.Badge.One" xml:space="preserve"><value>1 new code</value></data>
+  <data name="Nav.Codes.Badge.Two" xml:space="preserve"><value>{0} new codes</value></data>
+  <data name="Nav.Codes.Badge.Few" xml:space="preserve"><value>{0} new codes</value></data>
+  <data name="Nav.Codes.Badge.Many" xml:space="preserve"><value>{0} new codes</value></data>
+  <data name="Nav.Codes.Badge.Other" xml:space="preserve"><value>{0} new codes</value></data>
+  <data name="Alliance.Pick.Title" xml:space="preserve"><value>Pick your alliance</value></data>
+  <data name="Alliance.Pick.Body" xml:space="preserve"><value>Pick your alliance to open this tab. Search for it below, then set it as yours on your account.</value></data>
+  <data name="Alliance.Pick.Set" xml:space="preserve"><value>Open my account</value></data>
+  <data name="Appearance.Lede" xml:space="preserve"><value>Choose how the site looks and which language it speaks. This changes only this device.</value></data>
+  <data name="Appearance.Theme" xml:space="preserve"><value>Theme</value></data>
+  <data name="Appearance.Language" xml:space="preserve"><value>Language</value></data>
+  <data name="Appearance.DeviceTitle" xml:space="preserve"><value>This device</value></data>
+  <data name="Appearance.DeviceNone" xml:space="preserve"><value>This device has not remembered a kingdom yet. It remembers the last kingdom you view.</value></data>
+  <data name="Admin.Settings.CodesTabBadge" xml:space="preserve"><value>Count on the Codes tab</value></data>
+  <data name="Admin.Settings.CodesTabBadgeHelp" xml:space="preserve"><value>Show how many gift codes are new on the Codes tab.</value></data>
+  <data name="Admin.Settings.CodesBadgeFreshHours" xml:space="preserve"><value>A code is new for (hours)</value></data>
+  <data name="Admin.Settings.CodesBadgeFreshHoursHelp" xml:space="preserve"><value>How long after it is published a listed gift code counts toward the Codes tab number. 1 to 168 hours.</value></data>
+  <data name="Admin.Settings.LanguageButton" xml:space="preserve"><value>Language button in the header</value></data>
+  <data name="Admin.Settings.LanguageButtonHelp" xml:space="preserve"><value>Off: language is chosen only on the Appearance and language page.</value></data>
+  <data name="Admin.Settings.SubnavStrip" xml:space="preserve"><value>Page strip on phones</value></data>
+  <data name="Admin.Settings.SubnavStripHelp" xml:space="preserve"><value>The row of the current tab's pages under the header on phones.</value></data>
+  <data name="Admin.Settings.TabbarSearchButton" xml:space="preserve"><value>Search button above the phone tab bar</value></data>
+  <data name="Admin.Settings.TabbarSearchButtonHelp" xml:space="preserve"><value>The round search button that floats above the tab bar on phones.</value></data>
+  <data name="Admin.Error.CodesBadgeFreshHoursRange" xml:space="preserve"><value>The hours a code counts as new must be a whole number from 1 to 168.</value></data>
   <data name="Page.Advisor" xml:space="preserve"><value>Advisor</value></data>
   <data name="Page.Pairings" xml:space="preserve"><value>KvK pairings</value></data>
   <data name="Page.ComparePlayers" xml:space="preserve"><value>Compare players</value></data>
@@ -3730,6 +3890,7 @@
   <data name="Page.admin-settings.Words" xml:space="preserve"><value>settings, site name, home kingdom, configuration</value></data>
   <data name="Page.admin-controls.Words" xml:space="preserve"><value>controls, switches, maintenance, pause, on off</value></data>
   <data name="Page.admin-password.Words" xml:space="preserve"><value>password, owner password, change, security</value></data>
+  <data name="Page.admin-quota.Words" xml:space="preserve"><value>quota, planner, budget, api calls, spend, what if</value></data>
   <data name="Page.admin-allianceaccents.Words" xml:space="preserve"><value>alliance colours, colors, accent, hue, tag</value></data>
   <data name="Page.admin-style.Words" xml:space="preserve"><value>style guide, components, design, colours</value></data>
   <data name="Page.admin-traffic.Words" xml:space="preserve"><value>traffic, visitors, requests, analytics</value></data>
@@ -3817,4 +3978,162 @@
   <data name="Settings.AdminQueue.I18nWarnCountHelp" xml:space="preserve"><value>Used when the language check arrives. Above this many missing texts the item is a check, not a note.</value></data>
   <data name="Settings.Privacy.RemovalReviewTargetDays" xml:space="preserve"><value>Days promised for a privacy request</value></data>
   <data name="Settings.Privacy.RemovalReviewTargetDaysHelp" xml:space="preserve"><value>The review time promised to someone who asks to be removed. A request older than this turns red in the queue.</value></data>
+  <data name="Admin.Tab.Quota" xml:space="preserve"><value>Quota planner</value></data>
+  <data name="Admin.Usage.Source.roster" xml:space="preserve"><value>Roster sync</value></data>
+  <data name="Admin.Quota.Title" xml:space="preserve"><value>Quota planner</value></data>
+  <data name="Admin.Quota.Help" xml:space="preserve"><value>What every feature that calls MightPulse costs in a day, set against what the keys allow. This page makes no MightPulse call and changes nothing about how calls are spent.</value></data>
+  <data name="Admin.Quota.State.Loading" xml:space="preserve"><value>Reading key limits…</value></data>
+  <data name="Admin.Quota.State.FailedLast" xml:space="preserve"><value>Could not read key limits. Showing the last known capacity from {0}.</value></data>
+  <data name="Admin.Quota.State.Failed" xml:space="preserve"><value>Could not read key limits.</value></data>
+  <data name="Admin.Quota.State.NoKeys" xml:space="preserve"><value>No active API key. Estimates are shown, but nothing can be checked against capacity.</value></data>
+  <data name="Admin.Quota.State.ApiOff" xml:space="preserve"><value>The MightPulse API is switched off. Planned calls are not being spent.</value></data>
+  <data name="Admin.Quota.State.WhatIf" xml:space="preserve"><value>This is a what-if: the plan below uses the features you ticked. Nothing is saved.</value></data>
+  <data name="Admin.Quota.State.Counted" xml:space="preserve"><value>Counted under visitors</value></data>
+  <data name="Admin.Quota.Capacity" xml:space="preserve"><value>Key capacity</value></data>
+  <data name="Admin.Quota.OpenUsage" xml:space="preserve"><value>API usage and spend limits</value></data>
+  <data name="Admin.Quota.Stat.Keys" xml:space="preserve"><value>Keys</value></data>
+  <data name="Admin.Quota.Stat.Mighty" xml:space="preserve"><value>Mighty</value></data>
+  <data name="Admin.Quota.Stat.PerMinute" xml:space="preserve"><value>Calls a minute</value></data>
+  <data name="Admin.Quota.Stat.PerDay" xml:space="preserve"><value>Calls a day</value></data>
+  <data name="Admin.Quota.Stat.BackgroundCapacity" xml:space="preserve"><value>Room for background work</value></data>
+  <data name="Admin.Quota.CheckedAt" xml:space="preserve"><value>Limits read at {0}.</value></data>
+  <data name="Admin.Quota.ReserveNote" xml:space="preserve"><value>{0} calls a day are kept for visitors (the reserve on each key).</value></data>
+  <data name="Admin.Quota.Budget" xml:space="preserve"><value>A day's budget</value></data>
+  <data name="Admin.Quota.Scenario.Normal" xml:space="preserve"><value>Normal day</value></data>
+  <data name="Admin.Quota.Scenario.KvkPrep" xml:space="preserve"><value>KvK prep day</value></data>
+  <data name="Admin.Quota.HeadroomMark" xml:space="preserve"><value>Headroom limit: {0}% of capacity</value></data>
+  <data name="Admin.Quota.Lane.Visitors" xml:space="preserve"><value>Visitors</value></data>
+  <data name="Admin.Quota.Lane.Background" xml:space="preserve"><value>Background jobs</value></data>
+  <data name="Admin.Quota.Lane.Own" xml:space="preserve"><value>Own budget (crawler)</value></data>
+  <data name="Admin.Quota.Lane.Other" xml:space="preserve"><value>Other features</value></data>
+  <data name="Admin.Quota.BudgetHelp" xml:space="preserve"><value>Each bar shows planned calls as a share of the day's capacity; the line marks the headroom limit. The worse of the two days decides the verdict.</value></data>
+  <data name="Admin.Quota.Verdict.Fits" xml:space="preserve"><value>Plan fits: {0} of {1} calls a day ({2}%).</value></data>
+  <data name="Admin.Quota.Verdict.Tight" xml:space="preserve"><value>Tight: {0}% of capacity. Visitors keep {1} calls.</value></data>
+  <data name="Admin.Quota.Verdict.Over" xml:space="preserve"><value>Over budget by {0} calls a day. You can still switch it on; this is recorded.</value></data>
+  <data name="Admin.Quota.Verdict.OverOther" xml:space="preserve"><value>Over budget (see the reasons below). You can still switch it on; this is recorded.</value></data>
+  <data name="Admin.Quota.Verdict.Unknown" xml:space="preserve"><value>Cannot compare: no key limits known.</value></data>
+  <data name="Admin.Quota.Finding.EstimateFailed" xml:space="preserve"><value>Its estimate could not be worked out and counts as zero.</value></data>
+  <data name="Admin.Quota.Finding.BackgroundCap" xml:space="preserve"><value>Background calls are limited by the background cap of {0} a day.</value></data>
+  <data name="Admin.Quota.Finding.BackgroundLane" xml:space="preserve"><value>Background and crawler calls ({0}) take a large share of the room the keys leave for them ({1}).</value></data>
+  <data name="Admin.Quota.Finding.NeedsMighty" xml:space="preserve"><value>Needs a Mighty key.</value></data>
+  <data name="Admin.Quota.Finding.MightyCapacity" xml:space="preserve"><value>Mighty-only calls ({0}) take a large share of the Mighty keys' room ({1}).</value></data>
+  <data name="Admin.Quota.Finding.Burst" xml:space="preserve"><value>Fires {0} calls together; the keys allow {1} a minute.</value></data>
+  <data name="Admin.Quota.Plan" xml:space="preserve"><value>Plan by feature</value></data>
+  <data name="Admin.Quota.Col.Feature" xml:space="preserve"><value>Feature</value></data>
+  <data name="Admin.Quota.Col.Calls" xml:space="preserve"><value>Calls</value></data>
+  <data name="Admin.Quota.Col.Runs" xml:space="preserve"><value>Runs</value></data>
+  <data name="Admin.Quota.Col.Estimate" xml:space="preserve"><value>Estimate a day</value></data>
+  <data name="Admin.Quota.Col.Cost" xml:space="preserve"><value>Cost</value></data>
+  <data name="Admin.Quota.Col.Share" xml:space="preserve"><value>Share of capacity</value></data>
+  <data name="Admin.Quota.PlanHelp" xml:space="preserve"><value>Estimates use today's settings, the cost of each kind of call and, once there is enough history, what the last 7 days showed (approximate). Free lines cost nothing.</value></data>
+  <data name="Admin.Quota.Switch.On" xml:space="preserve"><value>On</value></data>
+  <data name="Admin.Quota.Switch.Off" xml:space="preserve"><value>Off</value></data>
+  <data name="Admin.Quota.Switch.Changed" xml:space="preserve"><value>Changed in this what-if</value></data>
+  <data name="Admin.Quota.MightyOnly" xml:space="preserve"><value>Mighty only</value></data>
+  <data name="Admin.Quota.NoCalls" xml:space="preserve"><value>No calls</value></data>
+  <data name="Admin.Quota.Clipped" xml:space="preserve"><value>(limited to the room left)</value></data>
+  <data name="Admin.Quota.Cost.Free" xml:space="preserve"><value>Free</value></data>
+  <data name="Admin.Quota.Cost.FreeFollowUp" xml:space="preserve"><value>Free follow-up</value></data>
+  <data name="Admin.Quota.Cost.Charged" xml:space="preserve"><value>Charged</value></data>
+  <data name="Admin.Quota.Cost.ChargedObserved" xml:space="preserve"><value>Charged (x{0} a request, observed, approximate)</value></data>
+  <data name="Admin.Quota.Cost.ChargedAssumed" xml:space="preserve"><value>Charged (x{0} a request, assumed)</value></data>
+  <data name="Admin.Quota.Observed7d" xml:space="preserve"><value>observed 7 d: {0}</value></data>
+  <data name="Admin.Quota.WhatIf" xml:space="preserve"><value>What if</value></data>
+  <data name="Admin.Quota.WhatIf.Help" xml:space="preserve"><value>Tick the features you want on, then recalculate. The bars and the verdict update; nothing is saved.</value></data>
+  <data name="Admin.Quota.WhatIf.Recalculate" xml:space="preserve"><value>Recalculate</value></data>
+  <data name="Admin.Quota.WhatIf.Reset" xml:space="preserve"><value>Back to the real plan</value></data>
+  <data name="Admin.Quota.History" xml:space="preserve"><value>Last {0} days: planned and observed</value></data>
+  <data name="Admin.Quota.History.None" xml:space="preserve"><value>No days recorded yet. The plan is recorded each day after 00:10 UTC.</value></data>
+  <data name="Admin.Quota.History.Day" xml:space="preserve"><value>Day (UTC)</value></data>
+  <data name="Admin.Quota.History.Planned" xml:space="preserve"><value>Planned</value></data>
+  <data name="Admin.Quota.History.Observed" xml:space="preserve"><value>Observed calls</value></data>
+  <data name="Admin.Quota.History.Charged" xml:space="preserve"><value>Observed charged</value></data>
+  <data name="Admin.Quota.Settings" xml:space="preserve"><value>Planner settings</value></data>
+  <data name="Admin.Quota.Settings.Help" xml:space="preserve"><value>These set the thresholds and how costs are read. They do not change how calls are spent (that is on the API usage page). Only the owner can save them.</value></data>
+  <data name="Admin.Quota.Freq.EveryMinutes" xml:space="preserve"><value>every {0} min</value></data>
+  <data name="Admin.Quota.Freq.KvkScores" xml:space="preserve"><value>every {0} min while a battle day runs, every {1} min otherwise</value></data>
+  <data name="Admin.Quota.Freq.OnceADay" xml:space="preserve"><value>once a day</value></data>
+  <data name="Admin.Quota.Freq.EveryHours" xml:space="preserve"><value>every {0} h</value></data>
+  <data name="Admin.Quota.Freq.OnView" xml:space="preserve"><value>as visitors open pages (observed, at most {0} a day)</value></data>
+  <data name="Admin.Quota.Freq.CrawlerAuto" xml:space="preserve"><value>takes the room the visitors' reserve leaves ({0} a day at most)</value></data>
+  <data name="Admin.Quota.Freq.CrawlerCap" xml:space="preserve"><value>up to {0} a day</value></data>
+  <data name="Admin.Quota.Freq.Visitors" xml:space="preserve"><value>as visitors browse (observed)</value></data>
+  <data name="Quota.Consumer.Visitors" xml:space="preserve"><value>Visitors' page loads</value></data>
+  <data name="Quota.Consumer.HomeRefresh" xml:space="preserve"><value>Home kingdom refresh</value></data>
+  <data name="Quota.Consumer.HomeKvkScores" xml:space="preserve"><value>Home KvK scores</value></data>
+  <data name="Quota.Consumer.Snapshot" xml:space="preserve"><value>Daily history snapshot</value></data>
+  <data name="Quota.Consumer.RosterSync" xml:space="preserve"><value>Gift-code roster sync</value></data>
+  <data name="Quota.Consumer.RefreshOnView" xml:space="preserve"><value>Refresh on view</value></data>
+  <data name="Quota.Consumer.Crawler" xml:space="preserve"><value>Crawler</value></data>
+  <data name="Settings.Quota.WarnPercent.Label" xml:space="preserve"><value>Tight above (percent of capacity)</value></data>
+  <data name="Settings.Quota.WarnPercent.Help" xml:space="preserve"><value>A plan above this share of the day's calls is marked Tight.</value></data>
+  <data name="Settings.Quota.HeadroomPercent.Label" xml:space="preserve"><value>Over above (percent of capacity)</value></data>
+  <data name="Settings.Quota.HeadroomPercent.Help" xml:space="preserve"><value>A plan above this share is marked Over. Switching a feature on is still allowed; it is recorded.</value></data>
+  <data name="Settings.Quota.BurstSharePercent.Label" xml:space="preserve"><value>Burst limit (percent of per-minute capacity)</value></data>
+  <data name="Settings.Quota.BurstSharePercent.Help" xml:space="preserve"><value>A feature that fires more calls together than this share of the keys' per-minute allowance is marked Tight.</value></data>
+  <data name="Settings.Quota.VisitorFloor.Label" xml:space="preserve"><value>Fewest visitor calls to plan for</value></data>
+  <data name="Settings.Quota.VisitorFloor.Help" xml:space="preserve"><value>The plan counts at least this many calls a day for visitors, even before there is history.</value></data>
+  <data name="Settings.Quota.UseObservedCost.Label" xml:space="preserve"><value>Use observed cost</value></data>
+  <data name="Settings.Quota.UseObservedCost.Help" xml:space="preserve"><value>Replace the assumed cost of a kind of call with what the last days showed, once there are enough calls.</value></data>
+  <data name="Settings.Quota.ObservedMinCalls.Label" xml:space="preserve"><value>Calls needed before observed cost is used</value></data>
+  <data name="Settings.Quota.ObservedMinCalls.Help" xml:space="preserve"><value>With fewer calls than this in 7 days the assumed cost is kept.</value></data>
+  <data name="Settings.Quota.AssumeSiteHitPercent.Label" xml:space="preserve"><value>Assumed free-website hit (percent)</value></data>
+  <data name="Settings.Quota.AssumeSiteHitPercent.Help" xml:space="preserve"><value>Share of website-served calls assumed to be answered free until measured. 0 means no discount.</value></data>
+  <data name="Settings.Quota.FactsCacheMinutes.Label" xml:space="preserve"><value>Planner inputs cache (minutes)</value></data>
+  <data name="Settings.Quota.FactsCacheMinutes.Help" xml:space="preserve"><value>How long the counts and observed calls are reused before they are read again.</value></data>
+  <data name="Settings.Quota.PlanKeepDays.Label" xml:space="preserve"><value>Plan history kept (days)</value></data>
+  <data name="Settings.Quota.PlanKeepDays.Help" xml:space="preserve"><value>Daily plan records older than this are deleted.</value></data>
+  <data name="Settings.Quota.Cost.Help" xml:space="preserve"><value>How many calls of daily quota one request counts as: PerCall (one), PerId (one per id in a batch), PerMember (one per alliance member). The observed cost replaces this once there is enough history.</value></data>
+  <data name="Settings.Quota.Cost.player.Label" xml:space="preserve"><value>Cost of player reads</value></data>
+  <data name="Settings.Quota.Cost.players.Label" xml:space="preserve"><value>Cost of player batch reads</value></data>
+  <data name="Settings.Quota.Cost.alliance.Label" xml:space="preserve"><value>Cost of alliance reads</value></data>
+  <data name="Settings.Quota.Cost.alliancefull.Label" xml:space="preserve"><value>Cost of alliance reads with every member</value></data>
+  <data name="Settings.Quota.Cost.kingdom.Label" xml:space="preserve"><value>Cost of kingdom reads</value></data>
+  <data name="Settings.Quota.Cost.kingdoms.Label" xml:space="preserve"><value>Cost of kingdom list pages</value></data>
+  <data name="Settings.Quota.Cost.ranks.Label" xml:space="preserve"><value>Cost of ranking reads</value></data>
+  <data name="Settings.Quota.Cost.events.Label" xml:space="preserve"><value>Cost of event reads</value></data>
+  <data name="Settings.Quota.Cost.kvk.Label" xml:space="preserve"><value>Cost of KvK reads</value></data>
+  <data name="Settings.Quota.Cost.kvkscores.Label" xml:space="preserve"><value>Cost of KvK score reads</value></data>
+  <data name="Settings.Quota.Cost.kvkmatchups.Label" xml:space="preserve"><value>Cost of KvK matchup reads</value></data>
+  <data name="Settings.Quota.Cost.kvkranks.Label" xml:space="preserve"><value>Cost of KvK ranking reads</value></data>
+  <data name="Settings.Quota.Cost.eventscores.Label" xml:space="preserve"><value>Cost of event score reads</value></data>
+  <data name="Settings.Quota.Cost.outposts.Label" xml:space="preserve"><value>Cost of outpost reads</value></data>
+  <data name="GameData.Column.Building" xml:space="preserve"><value>Building</value></data>
+  <data name="GameData.Column.Level" xml:space="preserve"><value>Level</value></data>
+  <data name="GameData.Column.BuildTime" xml:space="preserve"><value>Base build time</value></data>
+  <data name="GameData.Column.RequiredBuilding" xml:space="preserve"><value>Required building</value></data>
+  <data name="GameData.Column.Day" xml:space="preserve"><value>Day</value></data>
+  <data name="GameData.Column.Activity" xml:space="preserve"><value>Activity</value></data>
+  <data name="GameData.Column.ThemeNameKey" xml:space="preserve"><value>Theme name text</value></data>
+  <data name="GameData.Column.AdviceKey" xml:space="preserve"><value>Advice text</value></data>
+  <data name="Kvk.Theme.Building" xml:space="preserve"><value>Construction</value></data>
+  <data name="Kvk.Theme.Research" xml:space="preserve"><value>Research</value></data>
+  <data name="Kvk.Theme.HeroesAndPets" xml:space="preserve"><value>Heroes and pets</value></data>
+  <data name="Kvk.Theme.Training" xml:space="preserve"><value>Training</value></data>
+  <data name="Kvk.Theme.Gear" xml:space="preserve"><value>Gear</value></data>
+  <data name="Advisor.Goal.NoCostData" xml:space="preserve"><value>No cost data for this level yet, so the upgrade plan cannot be timed. The owner can add it under game data.</value></data>
+  <data name="Advisor.Plan.NoCostData" xml:space="preserve"><value>No cost data for Town Center 26, so the resource gap is not shown.</value></data>
+  <data name="Settings.GameData.StaleAfterDays" xml:space="preserve"><value>Warn when a game table was checked more than this long ago</value></data>
+  <data name="Settings.GameData.StaleAfterDays.Help" xml:space="preserve"><value>A table whose "checked on" date is older than this many days shows a warning next to its source.</value></data>
+  <data name="Settings.GameData.HistoryKeepDays" xml:space="preserve"><value>Keep game-table change history for</value></data>
+  <data name="Settings.GameData.HistoryKeepDays.Help" xml:space="preserve"><value>Older lines of the change history of game-table rows are deleted when the site starts.</value></data>
+  <data name="Settings.GameData.KvkPrepDays" xml:space="preserve"><value>Days in the KvK prep window</value></data>
+  <data name="Settings.GameData.KvkPrepDays.Help" xml:space="preserve"><value>How many days the Advisor treats as KvK preparation. A day with no row in the KvK prep days table simply has no advice.</value></data>
+  <data name="Quota.Gate.Page" xml:space="preserve"><value>Quota check</value></data>
+  <data name="Quota.Gate.Title" xml:space="preserve"><value>Quota check for "{0}"</value></data>
+  <data name="Quota.Gate.TitleMany" xml:space="preserve"><value>Quota check for this change</value></data>
+  <data name="Quota.Gate.Adds" xml:space="preserve"><value>Adds about {0} calls on a KvK prep day and {1} on other days.</value></data>
+  <data name="Quota.Gate.Plan" xml:space="preserve"><value>Plan after: {0}% of capacity (was {1}%).</value></data>
+  <data name="Quota.Gate.PlanUnknown" xml:space="preserve"><value>The key capacity is not known, so the plan cannot be compared with it.</value></data>
+  <data name="Quota.Gate.OverNote" xml:space="preserve"><value>This puts the plan over budget. If you go on anyway, it is written to the audit log.</value></data>
+  <data name="Quota.Gate.SwitchOn" xml:space="preserve"><value>Switch on</value></data>
+  <data name="Quota.Gate.SwitchOnAnyway" xml:space="preserve"><value>Switch on anyway</value></data>
+  <data name="Quota.Gate.Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Quota.Gate.SaveAnyway" xml:space="preserve"><value>Save anyway</value></data>
+  <data name="Quota.Gate.Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Page.my-alliance.Words" xml:space="preserve"><value>my alliance, alliance, guild, tag, members</value></data>
+  <data name="Page.scout-search.Words" xml:space="preserve"><value>search, find, scout, player, players, alliance, governor, lookup</value></data>
+  <data name="Page.compare.Words" xml:space="preserve"><value>compare, versus, vs, side by side, players, alliances</value></data>
+  <data name="Page.appearance.Words" xml:space="preserve"><value>appearance, theme, language, dark, light, night, arabic, english, device, forget</value></data>
+  <data name="Shell.LanguageButton" xml:space="preserve"><value>Language: {0} ({1})</value></data>
 </root>

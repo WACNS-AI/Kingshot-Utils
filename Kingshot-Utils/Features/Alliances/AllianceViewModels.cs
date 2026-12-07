@@ -76,8 +76,11 @@ public sealed record AllianceDetailsPageVm(
     bool Descending = true,
     /// <summary>True when the history fold was asked for (?open=history); its query runs only then.</summary>
     bool OpenHistory = false
-)
+) : Kingshot_Utils.Features.Entry.IRememberVisit
 {
+    public int? RememberKid => Page.Model is null ? null : Kid;
+    public (int Kid, string Tag)? RememberAlliance => Page.Model is null ? null : (Kid, Tag);
+
     public bool IsRemoved(string? governorId) => governorId is not null && RemovedIds?.Contains(governorId) == true;
 }
 

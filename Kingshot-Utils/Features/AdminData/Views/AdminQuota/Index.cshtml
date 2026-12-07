@@ -1,0 +1,283 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.AdminData
+@using Kingshot_Utils.Features.Quota
+@model AdminQuotaPageModel
+@{
+    ViewData["Title"] = L["Admin.Quota.Title"].Value;
+    var plan = Model.Plan;
+    var facts = plan.Facts;
+    var inv = CultureInfo.InvariantCulture;
+    var worst = plan.Worst;
+    string N(double v) => Math.Round(v).ToString("N0", inv);
+    string P(double? v) => v is { } x ? Math.Round(x).ToString("N0", inv) : "-";
+    string Fmt(string key, params object[] args) => string.Format(CultureInfo.CurrentCulture, L[key].Value, args);
+    string Freq(QuotaLine l) => Fmt(l.Frequency, (l.FrequencyArgs ?? []).Cast<object>().ToArray());
+    string CostText(QuotaLineCost c) => c.Line.Cost switch
+    {
+        CostClass.Free => L["Admin.Quota.Cost.Free"].Value,
+        CostClass.FreeFollowUp => L["Admin.Quota.Cost.FreeFollowUp"].Value,
+        _ => Math.Abs(c.Factor - 1) < 0.005
+            ? L["Admin.Quota.Cost.Charged"].Value
+            : Fmt(c.FactorSource == "observed" ? "Admin.Quota.Cost.ChargedObserved" : "Admin.Quota.Cost.ChargedAssumed", c.Factor.ToString("0.##", inv)),
+    };
+    var whatIfOn = plan.WhatIf;
+    var capacity = facts.DailyCapacity;
+    var reserve = Math.Max(0, facts.DailyCapacity - facts.BackgroundDailyCapacity);
+    string VerdictKind(QuotaVerdict v) => v switch { QuotaVerdict.Fits => "success", QuotaVerdict.Tight => "warn", QuotaVerdict.Over => "error", _ => "info" };
+    string ScenarioName(QuotaScenario s) => s == QuotaScenario.NormalDay ? L["Admin.Quota.Scenario.Normal"].Value : L["Admin.Quota.Scenario.KvkPrep"].Value;
+    string VerdictText(QuotaTotals t)
+    {
+        if (t.Verdict == QuotaVerdict.Unknown)
+            return L["Admin.Quota.Verdict.Unknown"].Value;
+        var percent = P(t.Percent);
+        if (t.Verdict == QuotaVerdict.Fits)
+            return Fmt("Admin.Quota.Verdict.Fits", N(t.Planned), N(t.Capacity), percent);
+        if (t.Verdict == QuotaVerdict.Tight)
+            return Fmt("Admin.Quota.Verdict.Tight", percent, N(reserve));
+        var over = t.Planned - t.Capacity * plan.HeadroomPercent / 100.0;
+        return over > 0 ? Fmt("Admin.Quota.Verdict.Over", N(over)) : L["Admin.Quota.Verdict.OverOther"].Value;
+    }
+    string FindingText(QuotaFinding f) => Fmt(f.Key, (f.Args ?? []).Cast<object>().ToArray());
+    string Name(IQuotaConsumer c) => L[c.LabelKey].ResourceNotFound ? c.FeatureKey : L[c.LabelKey].Value;
+    double Share(QuotaConsumerPlan c) => capacity > 0 ? Math.Max(c.Normal.Charged, c.KvkPrep.Charged) / capacity * 100 : 0;
+    var lanes = new[] { ("visitors", "Admin.Quota.Lane.Visitors"), ("background", "Admin.Quota.Lane.Background"), ("own", "Admin.Quota.Lane.Own"), ("other", "Admin.Quota.Lane.Other") };
+    double LaneValue(QuotaTotals t, string lane) => lane switch { "visitors" => t.Visitors, "background" => t.Background, "own" => t.OwnBudget, _ => t.Other };
+}
+
+<partial name="K/_PageHeader" model='new KPageHeaderVm(L["Admin.Quota.Title"].Value, L["Admin.Quota.Help"].Value)' />
+
+<div class="k-ad-panes">
+    @* The states of §4.1: reading the limits, the check failed, no key, the API switched off. *@
+    @if (facts.CapacityChecking && facts.CapacityCheckedUtc is null)
+    {
+        <div data-quota-state="loading"><partial name="K/_Notice" model='new KNoticeVm("info", L["Admin.Quota.State.Loading"].Value, null)' /></div>
+    }
+    else if (facts.CapacityCheckFailed)
+    {
+        <div data-quota-state="failed">
+            <partial name="K/_Notice" model='new KNoticeVm("warn", facts.CapacityCheckedUtc is { } at ? Fmt("Admin.Quota.State.FailedLast", at.UtcDateTime.ToString("yyyy-MM-dd HH:mm", inv) + " UTC") : L["Admin.Quota.State.Failed"].Value, null)' />
+        </div>
+    }
+    else if (facts.ActiveKeys == 0)
+    {
+        <div data-quota-state="no-keys"><partial name="K/_Notice" model='new KNoticeVm("warn", L["Admin.Quota.State.NoKeys"].Value, "/admin/keys", L["Admin.Tab.Keys"].Value)' /></div>
+    }
+    @if (!plan.ApiEnabled)
+    {
+        <div data-quota-state="api-off"><partial name="K/_Notice" model='new KNoticeVm("info", L["Admin.Quota.State.ApiOff"].Value, "/admin/usage", L["Admin.Tab.Usage"].Value)' /></div>
+    }
+    @if (whatIfOn)
+    {
+        <div data-quota-state="what-if"><partial name="K/_Notice" model='new KNoticeVm("info", L["Admin.Quota.State.WhatIf"].Value, "/admin/quota", L["Admin.Quota.WhatIf.Reset"].Value)' /></div>
+    }
+
+    <k-card class="k-ad-panel" role="region" aria-labelledby="quota-capacity">
+        <header class="k-ad-head">
+            <h2 class="k-ad-title" id="quota-capacity">@L["Admin.Quota.Capacity"]</h2>
+            <a href="/admin/usage">@L["Admin.Quota.OpenUsage"]</a>
+        </header>
+        <div class="k-ad-stats" role="group" aria-label="@L["Admin.Quota.Capacity"]">
+            <div data-stat="keys"><partial name="K/_Stat" model='new KStatVm(L["Admin.Quota.Stat.Keys"].Value, N(facts.ActiveKeys) + " (" + N(facts.MightyKeys) + " " + L["Admin.Quota.Stat.Mighty"].Value + ")", null, 0, null)' /></div>
+            <div data-stat="per-minute"><partial name="K/_Stat" model='new KStatVm(L["Admin.Quota.Stat.PerMinute"].Value, facts.PerMinuteCapacity > 0 ? N(facts.PerMinuteCapacity) : "-", null, 0, null)' /></div>
+            <div data-stat="per-day"><partial name="K/_Stat" model='new KStatVm(L["Admin.Quota.Stat.PerDay"].Value, capacity > 0 ? N(capacity) : "-", null, 0, null)' /></div>
+            <div data-stat="background-capacity"><partial name="K/_Stat" model='new KStatVm(L["Admin.Quota.Stat.BackgroundCapacity"].Value, capacity > 0 ? N(facts.BackgroundDailyCapacity) : "-", null, 0, null)' /></div>
+        </div>
+        @if (facts.CapacityCheckedUtc is { } checkedAt)
+        {
+            <p class="k-ad-mute">@Fmt("Admin.Quota.CheckedAt", checkedAt.UtcDateTime.ToString("yyyy-MM-dd HH:mm", inv) + " UTC")</p>
+        }
+        @if (capacity > 0)
+        {
+            <p class="k-ad-mute" data-quota="reserve">@Fmt("Admin.Quota.ReserveNote", N(reserve))</p>
+        }
+    </k-card>
+
+    <k-card class="k-ad-panel" role="region" aria-labelledby="quota-budget">
+        <header class="k-ad-head">
+            <h2 class="k-ad-title" id="quota-budget">@L["Admin.Quota.Budget"]</h2>
+        </header>
+        @foreach (var t in new[] { plan.Normal, plan.KvkPrep })
+        {
+            var scale = capacity > 0 ? capacity : Math.Max(1, t.Planned);
+            <div data-quota-scenario="@t.Scenario" data-quota-verdict="@t.Verdict">
+                <h3 class="k-ad-mute">@ScenarioName(t.Scenario)</h3>
+                <div class="k-quota-bar" role="img" aria-label="@ScenarioName(t.Scenario): @N(t.Planned) / @(capacity > 0 ? N(capacity) : "-")">
+                    @foreach (var (lane, _) in lanes)
+                    {
+                        var share = Math.Min(100, LaneValue(t, lane) / scale * 100);
+                        <span class="k-quota-seg k-quota-seg--@lane" style="inline-size: @share.ToString("0.##", inv)%"></span>
+                    }
+                    @if (capacity > 0)
+                    {
+                        <span class="k-quota-mark" style="inset-inline-start: @plan.HeadroomPercent.ToString("0.##", inv)%" title="@Fmt("Admin.Quota.HeadroomMark", plan.HeadroomPercent.ToString("0", inv))"></span>
+                    }
+                </div>
+                <partial name="K/_Notice" model='new KNoticeVm(VerdictKind(t.Verdict), VerdictText(t), null)' />
+                @foreach (var f in t.Findings.Where(f => f.Level > QuotaVerdict.Fits || f.Key == "Admin.Quota.Finding.BackgroundCap").DistinctBy(f => (f.Key, f.FeatureKey)))
+                {
+                    <p class="k-ad-mute" data-quota-finding="@f.Key">
+                        @if (f.FeatureKey is not null && plan.Consumers.FirstOrDefault(c => c.Consumer.FeatureKey == f.FeatureKey) is { } fc)
+                        {
+                            <strong>@Name(fc.Consumer): </strong>
+                        }
+                        @FindingText(f)
+                    </p>
+                }
+            </div>
+        }
+        <ul class="k-quota-key">
+            @foreach (var (lane, key) in lanes)
+            {
+                <li data-lane="@lane">@L[key] <span class="k-num" dir="ltr">@N(LaneValue(worst, lane))</span></li>
+            }
+        </ul>
+        <p class="k-ad-mute">@L["Admin.Quota.BudgetHelp"]</p>
+    </k-card>
+
+    <k-card class="k-ad-panel" role="region" aria-labelledby="quota-plan">
+        <header class="k-ad-head">
+            <h2 class="k-ad-title" id="quota-plan">@L["Admin.Quota.Plan"]</h2>
+        </header>
+        <k-table caption="@L["Admin.Quota.Plan"].Value">
+            <thead>
+                <tr>
+                    <th>@L["Admin.Quota.Col.Feature"]</th>
+                    <th>@L["Admin.Quota.Col.Calls"]</th>
+                    <th>@L["Admin.Quota.Col.Runs"]</th>
+                    <th>@L["Admin.Quota.Col.Estimate"]</th>
+                    <th>@L["Admin.Quota.Col.Cost"]</th>
+                    <th>@L["Admin.Quota.Col.Share"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var c in plan.Consumers)
+                {
+                    var lines = c.Normal.Lines.Select(n => (n, 0)).ToList();
+                    <tr data-quota-consumer="@c.Consumer.FeatureKey" data-enabled="@(c.Enabled ? "1" : "0")" class="@(c.Enabled ? null : "k-quota-off")">
+                        <th scope="row">
+                            <span>@Name(c.Consumer)</span>
+                            <small class="k-ad-mute" dir="ltr">@c.Consumer.FeatureKey</small>
+                            <span class="k-badge">@(c.Consumer.Informational ? L["Admin.Quota.State.Counted"].Value : c.Enabled ? L["Admin.Quota.Switch.On"].Value : L["Admin.Quota.Switch.Off"].Value)</span>
+                            @if (whatIfOn && c.Enabled != c.EnabledNow)
+                            {
+                                <span class="k-badge">@L["Admin.Quota.Switch.Changed"]</span>
+                            }
+                        </th>
+                        <td>
+                            <ul class="k-quota-lines">
+                                @foreach (var (n, _) in lines)
+                                {
+                                    <li><code dir="ltr">@n.Line.Endpoint</code>@if (!string.IsNullOrEmpty(n.Line.Parameters)) { <small class="k-ad-mute" dir="ltr"> @n.Line.Parameters</small> }@if (n.Line.MightyOnly) { <span class="k-badge">@L["Admin.Quota.MightyOnly"]</span> }</li>
+                                }
+                                @if (lines.Count == 0)
+                                {
+                                    <li class="k-ad-mute">@L["Admin.Quota.NoCalls"]</li>
+                                }
+                            </ul>
+                        </td>
+                        <td>
+                            <ul class="k-quota-lines">
+                                @foreach (var (n, _) in lines)
+                                {
+                                    <li>@Freq(n.Line)</li>
+                                }
+                            </ul>
+                        </td>
+                        <td>
+                            <p class="k-num" data-quota-estimate="@c.Consumer.FeatureKey">
+                                <span dir="ltr">@L["Admin.Quota.Scenario.Normal"]: @N(c.Normal.Charged)</span>
+                                <br />
+                                <span dir="ltr">@L["Admin.Quota.Scenario.KvkPrep"]: @N(c.KvkPrep.Charged)</span>
+                            </p>
+                            @if (c.ObservedPerDay is { } obs)
+                            {
+                                <small class="k-ad-mute k-num" dir="ltr">@Fmt("Admin.Quota.Observed7d", N(obs))</small>
+                            }
+                        </td>
+                        <td>
+                            <ul class="k-quota-lines">
+                                @foreach (var (n, _) in lines)
+                                {
+                                    <li>@CostText(n)@if (n.Clipped) { <small class="k-ad-mute"> @L["Admin.Quota.Clipped"]</small> }</li>
+                                }
+                            </ul>
+                        </td>
+                        <td>
+                            <span class="k-num" dir="ltr">@(capacity > 0 ? Share(c).ToString("0.#", inv) + "%" : "-")</span>
+                            @if (capacity > 0)
+                            {
+                                <span class="k-ad-rank-track" aria-hidden="true"><span class="k-ad-rank-bar" style="inline-size: @Math.Min(100, Share(c)).ToString("0.##", inv)%"></span></span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </k-table>
+        <p class="k-ad-mute">@L["Admin.Quota.PlanHelp"]</p>
+    </k-card>
+
+    <k-card class="k-ad-panel" role="region" aria-labelledby="quota-whatif">
+        <header class="k-ad-head">
+            <h2 class="k-ad-title" id="quota-whatif">@L["Admin.Quota.WhatIf"]</h2>
+        </header>
+        <p class="k-ad-lede">@L["Admin.Quota.WhatIf.Help"]</p>
+        <form method="get" action="/admin/quota" class="k-ad-form" data-quota-whatif>
+            <input type="hidden" name="whatif" value="1" />
+            <div class="k-ad-grid">
+                @foreach (var c in plan.Consumers.Where(c => !c.Consumer.Informational))
+                {
+                    <k-check id="@("w-" + c.Consumer.FeatureKey.Replace('.', '-'))" name="on" value="@c.Consumer.FeatureKey" label="@Name(c.Consumer)" checked="@c.Enabled" />
+                }
+            </div>
+            <div class="k-ad-actions">
+                <k-button type="submit" kind="glass">@L["Admin.Quota.WhatIf.Recalculate"]</k-button>
+                @if (whatIfOn)
+                {
+                    <a href="/admin/quota">@L["Admin.Quota.WhatIf.Reset"]</a>
+                }
+            </div>
+        </form>
+    </k-card>
+
+    <k-card class="k-ad-panel" role="region" aria-labelledby="quota-history">
+        <header class="k-ad-head">
+            <h2 class="k-ad-title" id="quota-history">@Fmt("Admin.Quota.History", Model.HistoryDays)</h2>
+        </header>
+        @if (Model.History.Count == 0)
+        {
+            <partial name="K/_Empty" model='new KEmptyVm(L["Admin.Quota.History.None"].Value, null, null, null)' />
+        }
+        else
+        {
+            <k-table caption="@Fmt("Admin.Quota.History", Model.HistoryDays)" stack-below="0">
+                <thead>
+                    <tr>
+                        <th>@L["Admin.Quota.History.Day"]</th>
+                        <th>@L["Admin.Quota.History.Planned"]</th>
+                        <th>@L["Admin.Quota.History.Observed"]</th>
+                        <th>@L["Admin.Quota.History.Charged"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var d in Model.History)
+                    {
+                        <tr data-quota-day="@d.Day.ToString("yyyy-MM-dd", inv)">
+                            <th scope="row" dir="ltr">@d.Day.ToString("yyyy-MM-dd", inv)</th>
+                            <td class="k-num">@N(d.Planned)</td>
+                            <td class="k-num">@N(d.Observed)</td>
+                            <td class="k-num">@N(d.ObservedCharged)</td>
+                        </tr>
+                    }
+                </tbody>
+            </k-table>
+        }
+    </k-card>
+
+    <k-card class="k-ad-panel" role="region" aria-labelledby="quota-settings">
+        <header class="k-ad-head">
+            <h2 class="k-ad-title" id="quota-settings">@L["Admin.Quota.Settings"]</h2>
+        </header>
+        <p class="k-ad-lede">@L["Admin.Quota.Settings.Help"]</p>
+        <settings-group group="quota" return-url="/admin/quota" />
+    </k-card>
+</div>

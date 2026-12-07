@@ -115,12 +115,15 @@ public class PublicPagesTests
     }
 
     [Fact]
-    public async Task Footer_links_to_privacy_and_plans()
+    public async Task Footer_links_to_privacy_and_appearance_and_no_longer_to_plans()
     {
         using var f = NewFactory();
         var html = await GetAsync(f.CreateClient(), "/");
         Assert.Contains("href=\"/privacy\"", html);
-        Assert.Contains("href=\"/plans\"", html);
+        Assert.Contains("href=\"/appearance\"", html);
+        // Plans left the footer and the menu (the page itself stays, reached from the account page).
+        var footer = html[html.IndexOf("<footer class=\"k-footer\">", StringComparison.Ordinal)..html.IndexOf("</footer>", StringComparison.Ordinal)];
+        Assert.DoesNotContain("href=\"/plans\"", footer);
     }
 
     [Fact]

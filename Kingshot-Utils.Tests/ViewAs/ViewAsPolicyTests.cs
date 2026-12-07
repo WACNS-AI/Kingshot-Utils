@@ -79,6 +79,7 @@ public class ViewAsPolicyTests
     [InlineData("/view-as/stop")]
     [InlineData("/signout")]
     [InlineData("/language/set")]
+    [InlineData("/appearance/forget")]
     public void Read_only_still_serves_stop_sign_out_and_the_language_switch_by_post(string path)
     {
         Assert.Equal(ViewAsBlock.None, Check("POST", path, ViewAsMode.ReadOnly));

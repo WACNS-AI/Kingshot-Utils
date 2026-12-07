@@ -154,7 +154,7 @@ public class AdminOverviewServiceTests
                 exits,
                 sp.GetRequiredService<Kingshot_Utils.Features.GiftCodes.GiftCodeStore>(),
                 sp.GetRequiredService<IMightPulseClient>(),
-                sp.GetRequiredService<Kingshot_Utils.Features.SitePages.PlayerRemovals>(),
+                sp.GetRequiredService<Kingshot_Utils.Features.Privacy.IPlayerPrivacy>(),
                 settings,
                 TimeProvider.System,
                 NullLogger<GiftRedeemService>.Instance

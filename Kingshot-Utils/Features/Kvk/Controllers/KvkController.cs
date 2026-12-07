@@ -1,6 +1,7 @@
 using System.Globalization;
 using Kingshot_Utils.Features.Access;
 using Kingshot_Utils.Features;
+using Kingshot_Utils.Features.Entry;
 using Kingshot_Utils.Features.Input;
 using Kingshot_Utils.Localization;
 using Kingshot_Utils.MightPulse;
@@ -15,18 +16,24 @@ namespace Kingshot_Utils.Features.Kvk.Controllers;
 public sealed class KvkController(
     KvkService kvk,
     Kingshot_Utils.Features.Accounts.HomeKingdomResolver homes,
+    IEntryContext entry,
     BrowseOtherGate browse,
+    IAccessService access,
     Kingshot_Utils.Settings.ISiteSettingsService settings
 ) : Controller
 {
-    /// <summary>The home kingdom's KvK when one is configured, otherwise a kingdom form.</summary>
+    /// <summary>The KvK of the visitor's kingdom (own home, last viewed here, or the site's) when one is known, otherwise the pick page.</summary>
     [HttpGet("")]
     public async Task<IActionResult> Index(CancellationToken ct)
     {
-        var home = (await homes.ResolveAsync(ct))?.Kid;
-        return home is > 0
-            ? Redirect($"/kvk/{home.Value.ToString(CultureInfo.InvariantCulture)}")
-            : View(new KvkPageVm(null, null, null, false));
+        if (await entry.KingdomAsync(ct) is { } kingdom)
+            return Redirect($"/kvk/{kingdom.Kid.ToString(CultureInfo.InvariantCulture)}");
+
+        // "Live now" only lists pairings the visitor may open: the same gate as /kvk/matchups, Allowed only.
+        var rows = await access.GateAsync("kvk.matchups", ct) is not FeatureGate.Allowed
+            ? []
+            : await kvk.LiveNowAsync((await settings.GetAsync(ct)).KvkEntryLiveRows, ct);
+        return View(new KvkPageVm(null, null, null, false, LiveNow: rows));
     }
 
     [HttpGet("go")]
@@ -35,7 +42,7 @@ public sealed class KvkController(
             ? Redirect($"/kvk/{id.ToString(CultureInfo.InvariantCulture)}")
             : View(nameof(Index), new KvkPageVm(null, null, kid, true));
 
-    [HttpGet("{kid:int}")]
+    [HttpGet("{kid:int}"), ServiceFilter(typeof(RememberVisitFilter))]
     public async Task<IActionResult> Details(int kid, CancellationToken ct)
     {
         if (ValidKid(kid) && await browse.BlockedAsync(kid, ct) is { } gate)

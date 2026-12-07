@@ -287,7 +287,7 @@ public class RefreshStatusTests
     {
         using var e = new Env();
         var removals = e.Site.Services.GetRequiredService<Kingshot_Utils.Features.SitePages.PlayerRemovals>();
-        var request = await removals.RequestAsync(Id, null, "please", null);
+        var request = (await removals.RequestAsync(Id, null, "please", null)).RequestId;
         Assert.True(await removals.AcceptAsync(request, null));
 
         var (res, state) = await e.StatusAsync(PlayerKey);
@@ -330,7 +330,7 @@ public class RefreshStatusTests
         Assert.Equal(HttpStatusCode.OK, (await e.StatusAsync(batchKey)).Response.StatusCode);
 
         var removals = e.Site.Services.GetRequiredService<Kingshot_Utils.Features.SitePages.PlayerRemovals>();
-        Assert.True(await removals.AcceptAsync(await removals.RequestAsync("134423818", null, "please", null), null));
+        Assert.True(await removals.AcceptAsync((await removals.RequestAsync("134423818", null, "please", null)).RequestId, null));
         Assert.Equal(HttpStatusCode.NotFound, (await e.StatusAsync(batchKey)).Response.StatusCode);
 
         await removals.UndoAsync("134423818");

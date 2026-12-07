@@ -1,3 +1,4 @@
+using Kingshot_Utils.Features.Privacy;
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
@@ -16,10 +17,11 @@ namespace Kingshot_Utils.Features.History;
 /// is stored as a membership set only when it is complete. Players on the removal list get no row. Recording never fails
 /// the save that triggered it.
 /// </summary>
+[ListsPlayers(PrivacySurface.Profile)]
 public sealed class SnapshotRecorder(
     IMySqlDb db,
     ILogger<SnapshotRecorder>? logger = null,
-    Kingshot_Utils.Features.SitePages.PlayerRemovals? removals = null,
+    Kingshot_Utils.Features.Privacy.IPlayerPrivacy? privacy = null,
     HistoryStore? history = null
 )
 {
@@ -243,12 +245,12 @@ public sealed class SnapshotRecorder(
 
     private async Task<List<PlayerRow>> WithoutRemovedAsync(IReadOnlyList<PlayerRow> rows, CancellationToken ct)
     {
-        if (removals is null)
+        if (privacy is null)
             return rows.ToList();
         var kept = new List<PlayerRow>(rows.Count);
         foreach (var r in rows)
         {
-            if (!await removals.IsRemovedAsync(r.GovernorId, r.Uid, ct))
+            if (!await privacy.IsOptedOutAsync(r.GovernorId, r.Uid, ct))
                 kept.Add(r);
         }
 

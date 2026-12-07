@@ -19,6 +19,10 @@ public class MigrationRunnerTests
             {
                 "admin_queue_snoozes",
                 "user_locale",
+                "quota_plan_days",
+                "game_row_history",
+                "game_rows",
+                "game_tables",
                 "app_settings",
                 "governor_verifications",
                 "manager_switches",
@@ -153,6 +157,9 @@ public class MigrationRunnerTests
                 "0055_governor_verifications",
                 "0056_app_settings",
                 "0057_user_locale",
+                "0058_player_removals_self_service",
+                "0061_quota_plan_days",
+                "0062_game_data",
                 "0063_admin_queue_snoozes",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)

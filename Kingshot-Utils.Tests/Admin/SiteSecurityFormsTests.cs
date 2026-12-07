@@ -95,6 +95,8 @@ public class SiteSecurityFormsTests
         "StatusPollPermitsPerMinute",
         "SuggestionPermitsPerMinute",
         "VisitorLanePerVisitor",
+        "PwaNetworkTimeoutMs",
+        "PwaMaxStaticEntries",
         "RequestDeadlinePublicSeconds",
         "RequestDeadlineAdminSeconds",
         "RequestDeadlineLongSeconds",
@@ -107,8 +109,13 @@ public class SiteSecurityFormsTests
         "ClaimResultShownMinutes",
         "HistoryCountsCacheSeconds",
         "ListFoldRows",
+        "RecallDays",
+        "CodesBadgeFreshHours",
+        "KvkEntryLiveRows",
+        "WelcomeCodesShown",
         "ListPageSize",
         "AdminListPageSize",
+        "RosterShowAllMax",
         "SummaryCacheSeconds",
         "SummaryTimeoutSeconds",
         "TrafficMaxWindowDays",
@@ -146,7 +153,14 @@ public class SiteSecurityFormsTests
             "EnabledThemes",
             "EnabledThemesPosted",
             "KvkBattleStages",
+            "RecallEnabled",
+            "PwaEnabled",
+            "PwaPosted",
             "AdminMenuFind",
+            "CodesTabBadge",
+            "LanguageButton",
+            "SubnavStrip",
+            "TabbarSearchButton",
         ];
         Assert.Equal(Sorted([.. text, .. SettingsNumbers]), Sorted(form.Offered.ToArray()));
 
@@ -169,6 +183,41 @@ public class SiteSecurityFormsTests
         Assert.Equal("Test Command", saved.SiteName);
         Assert.Equal("A short banner", saved.Banner);
         Assert.Equal("قيادة الاختبار", saved.LocalizedSiteNames!["ar"]);
+    }
+
+    [Fact]
+    public async Task Unticking_the_install_switch_turns_the_pwa_off_and_ticking_turns_it_on()
+    {
+        using var f = NewSite();
+        var owner = await AdminSession.SignedInAsync(f);
+        var form = RenderedForm.One(await PageAsync(owner, "/admin/settings"), "/admin/settings");
+        Assert.True((await SavedAsync(f)).PwaEnabled); // on by default
+
+        var off = await form.SubmitAsync(owner, "/admin/settings", RenderedForm.Changes(("PwaEnabled", null)));
+        Assert.Equal("/admin/settings?done=saved", off.Headers.Location!.OriginalString);
+        Assert.False((await SavedAsync(f)).PwaEnabled);
+
+        var again = RenderedForm.One(await PageAsync(owner, "/admin/settings"), "/admin/settings");
+        var on = await again.SubmitAsync(owner, "/admin/settings", RenderedForm.Changes(("PwaEnabled", "true")));
+        Assert.Equal("/admin/settings?done=saved", on.Headers.Location!.OriginalString);
+        Assert.True((await SavedAsync(f)).PwaEnabled);
+    }
+
+    [Theory]
+    [InlineData("PwaNetworkTimeoutMs", "30001", "PwaNetworkTimeoutMsRange")]
+    [InlineData("PwaNetworkTimeoutMs", "-1", "PwaNetworkTimeoutMsRange")]
+    [InlineData("PwaMaxStaticEntries", "19", "PwaMaxStaticEntriesRange")]
+    [InlineData("PwaMaxStaticEntries", "501", "PwaMaxStaticEntriesRange")]
+    public async Task The_install_numbers_refuse_values_out_of_range(string field, string value, string error)
+    {
+        using var f = NewSite();
+        var owner = await AdminSession.SignedInAsync(f);
+        var form = RenderedForm.One(await PageAsync(owner, "/admin/settings"), "/admin/settings");
+
+        var res = await form.SubmitAsync(owner, "/admin/settings", RenderedForm.Changes((field, value)));
+
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.Contains($"data-admin-error=\"{error}\"", await res.Content.ReadAsStringAsync());
     }
 
     [Fact]

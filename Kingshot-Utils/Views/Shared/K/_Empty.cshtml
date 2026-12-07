@@ -11,8 +11,28 @@
     {
         <p class="k-empty__body">@Model.Body</p>
     }
-    @if (!string.IsNullOrWhiteSpace(Model.ActionHref) && !string.IsNullOrWhiteSpace(Model.ActionLabel))
+    @if (!string.IsNullOrWhiteSpace(Model.RefreshResourceKey) && !string.IsNullOrWhiteSpace(Model.ActionLabel))
+    {
+        @* The action is a refresh: the same POST the data status line uses, back to this page. *@
+        var back = Context.Request.PathBase + Context.Request.Path
+            + QueryString.Create(Context.Request.Query.Where(q => q.Key != "refreshed").SelectMany(q => q.Value.Select(v => new KeyValuePair<string, string?>(q.Key, v))));
+        <form method="post" action="/refresh" class="k-empty__form" data-empty-refresh>
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="resourceKey" value="@Model.RefreshResourceKey" />
+            <input type="hidden" name="returnUrl" value="@back" />
+            <button type="submit" class="k-empty__action">@Model.ActionLabel</button>
+        </form>
+    }
+    else if (!string.IsNullOrWhiteSpace(Model.ActionHref) && !string.IsNullOrWhiteSpace(Model.ActionLabel))
     {
         <a class="k-empty__action" href="@Model.ActionHref">@Model.ActionLabel</a>
+    }
+    @if (Model.Second is { } second)
+    {
+        <a class="k-empty__second" href="@second.Href">@second.Label</a>
+    }
+    @if (!string.IsNullOrWhiteSpace(Model.SmallPrint))
+    {
+        <p class="k-empty__small">@Model.SmallPrint</p>
     }
 </div>

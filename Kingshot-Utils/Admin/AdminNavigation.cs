@@ -50,6 +50,7 @@ public static class AdminNavigation
             new("apiaccounts", "/admin/api-accounts", "Admin.Tab.ApiAccounts"),
             new("keys", "/admin/keys", "Admin.Tab.Keys"),
             new("usage", "/admin/usage", "Admin.Tab.Usage", true),
+            new("quota", "/admin/quota", "Admin.Tab.Quota", true),
             new("crawler", "/admin/crawler", "Admin.Tab.Crawler", true),
             new("data", "/admin/data", "Admin.Tab.Data", true),
             new("datareset", "/admin/data/reset", "Admin.Tab.DataReset"),

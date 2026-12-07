@@ -201,16 +201,19 @@ public class FeatureGatingTests
         using var f = NewSite(new FakeMightPulseClient());
         var guest = new UserSession(f);
         var before = await Body(await guest.GetAsync("/"));
-        Assert.Contains("href=\"/players\"", before);
-        Assert.Contains("href=\"/alliances\"", before);
+        Assert.Contains("data-nav=\"scout.search\"", before);
+        Assert.Contains("data-nav=\"alliance.mine\"", before);
 
+        // The Search item stands for both lookups: it stays while one is on.
         await Set(f, "player.lookup", "off");
         var after = await Body(await guest.GetAsync("/"));
-        Assert.DoesNotContain("href=\"/players\"", after);
-        Assert.Contains("href=\"/alliances\"", after);
+        Assert.Contains("data-nav=\"scout.search\"", after);
+        Assert.Contains("data-nav=\"alliance.mine\"", after);
 
         await Set(f, "alliance.lookup", "off");
-        Assert.DoesNotContain("href=\"/alliances\"", await Body(await guest.GetAsync("/")));
+        var none = await Body(await guest.GetAsync("/"));
+        Assert.DoesNotContain("data-nav=\"scout.search\"", none);
+        Assert.DoesNotContain("data-nav=\"alliance.mine\"", none);
     }
 
     [Fact]

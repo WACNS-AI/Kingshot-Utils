@@ -1,0 +1,12 @@
+@* The page a form post returns when the change needs the quota check first. Admin only: the guarded controllers are. *@
+@using Kingshot_Utils.Features.Quota
+@model QuotaCheck
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = L["Quota.Gate.Page"].Value;
+}
+
+<partial name="K/_PageHeader" model='new KPageHeaderVm(L["Quota.Gate.Page"].Value, null)' />
+<div class="k-ad-panes">
+    <partial name="_QuotaCheck" model="Model" view-data="ViewData" />
+</div>

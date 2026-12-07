@@ -29,6 +29,20 @@ public class RequireSignInTests
     }
 
     [Fact]
+    public async Task Appearance_stays_open_to_everyone_so_the_sign_in_page_can_change_theme_and_language()
+    {
+        using var f = new SiteFactory();
+        await TurnOn(f);
+
+        using var res = await GetAsync(Anonymous(f), "/appearance");
+
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        var html = await res.Content.ReadAsStringAsync();
+        Assert.Contains("action=\"/theme\"", html);
+        Assert.Contains("action=\"/language/set\"", html);
+    }
+
+    [Fact]
     public void Off_by_default() => Assert.False(new SiteSettings().RequireSignIn);
 
     [Fact]
@@ -107,6 +121,8 @@ public class RequireSignInTests
     [InlineData("/admin/login")]
     [InlineData("/Home/Error")]
     [InlineData("/site.webmanifest")]
+    [InlineData("/sw.js")]
+    [InlineData("/offline")]
     [InlineData("/css/app.css")]
     [InlineData("/img/k/og-default.png")]
     [InlineData("/favicon.ico")]

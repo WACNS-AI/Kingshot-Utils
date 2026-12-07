@@ -182,7 +182,7 @@ public class JobsReportStatusTests
             env.Get<IRedeemExits>(),
             env.Get<GiftCodeStore>(),
             env.Get<IMightPulseClient>(),
-            env.Get<PlayerRemovals>(),
+            env.Get<Kingshot_Utils.Features.Privacy.IPlayerPrivacy>(),
             env.Get<ISiteSettingsService>(),
             env.Clock
         );

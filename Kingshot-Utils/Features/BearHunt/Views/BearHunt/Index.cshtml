@@ -97,7 +97,7 @@
 @if (r.Hunts.Count == 0 && Model.Hunts.Total == 0)
 {
     <div data-bearhunt-empty>
-        <partial name="K/_Empty" model='new KEmptyVm(L["BearHunt.NoHunts"].Value, null, null, null)' />
+        <partial name="K/_Empty" model='new KEmptyVm(L["BearHunt.Empty.Title"].Value, Model.NextHuntUtc is { } nextHunt ? L["BearHunt.Empty.Next", nextHunt.ToString("ddd d MMM, HH:mm", CultureInfo.CurrentCulture) + " UTC"].Value : L["BearHunt.Empty.NoneScheduled"].Value, "/events", L["Empty.SeeSchedule"].Value, null, L["BearHunt.Empty.Small"].Value)' />
     </div>
 }
 else
@@ -120,7 +120,7 @@ else
         <h2 id="bh-top" class="k-bh-title">@L["BearHunt.Top"]</h2>
         @if (r.TopContributors.Count == 0)
         {
-            <partial name="K/_Empty" model='new KEmptyVm(L["BearHunt.NoDamage"].Value, null, null, null)' />
+            <partial name="K/_Empty" model='new KEmptyVm(L["BearHunt.NoDamage"].Value, null, "/events", L["Empty.SeeSchedule"].Value)' />
         }
         else
         {
