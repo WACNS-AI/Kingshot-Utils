@@ -19,7 +19,7 @@ public sealed class EligibilityTests : IDisposable
     private const string Mine = "930000001";
     private const string Other = "930000002";
 
-    private readonly SiteFactory _f = new();
+    private readonly SiteFactory _f = TestSignInStartupFilter.UseTestSignIn(new SiteFactory());
 
     public void Dispose() => _f.Dispose();
 
@@ -124,13 +124,13 @@ public sealed class EligibilityTests : IDisposable
     public async Task Claim_all_walks_the_ladder_signed_out_then_unlinked_then_linked_then_verified()
     {
         var signedOut = await AskAsync(EligibilityActions.GiftCodesClaimAll, MeContext.Anonymous);
-        Assert.Equal(([EligibilityReason.SignedOut], EligibilityStep.SignIn), (signedOut.Reasons.ToArray(), signedOut.NextStep));
+        Assert.Equal((EligibilityReason.SignedOut, EligibilityStep.SignIn), (signedOut.Reasons.Single(), signedOut.NextStep));
 
         var unlinked = await AskAsync(EligibilityActions.GiftCodesClaimAll, Me(VerificationLevel.None, linked: false));
-        Assert.Equal(([EligibilityReason.NoGovernorLinked], EligibilityStep.Link), (unlinked.Reasons.ToArray(), unlinked.NextStep));
+        Assert.Equal((EligibilityReason.NoGovernorLinked, EligibilityStep.Link), (unlinked.Reasons.Single(), unlinked.NextStep));
 
         var linked = await AskAsync(EligibilityActions.GiftCodesClaimAll, Linked);
-        Assert.Equal(([EligibilityReason.NotVerified], EligibilityStep.Verify), (linked.Reasons.ToArray(), linked.NextStep));
+        Assert.Equal((EligibilityReason.NotVerified, EligibilityStep.Verify), (linked.Reasons.Single(), linked.NextStep));
         Assert.Equal(Mine, linked.GovernorId);
 
         var verified = await AskAsync(EligibilityActions.GiftCodesClaimAll, Verified());
@@ -159,7 +159,7 @@ public sealed class EligibilityTests : IDisposable
     {
         await SaveRuleAsync(EligibilityActions.GiftCodesAutoRedeem, r => r with { Enabled = false });
         var off = await AskAsync(EligibilityActions.GiftCodesAutoRedeem, Verified());
-        Assert.Equal(([EligibilityReason.ActionOff], EligibilityStep.None), (off.Reasons.ToArray(), off.NextStep));
+        Assert.Equal((EligibilityReason.ActionOff, EligibilityStep.None), (off.Reasons.Single(), off.NextStep));
 
         var unknown = await AskAsync("nope.not-an-action", Verified());
         Assert.Equal(EligibilityReason.ActionOff, unknown.First);
@@ -174,7 +174,7 @@ public sealed class EligibilityTests : IDisposable
         await SaveRuleAsync(EligibilityActions.GiftCodesRegister, r => r with { Scope = "home-kingdom" });
 
         var away = await AskAsync(EligibilityActions.GiftCodesRegister, MeContext.Anonymous, Other, Facts(999, "AAA"));
-        Assert.Equal(([EligibilityReason.OutOfScopeKingdom], 1241), (away.Reasons.ToArray(), away.ScopeKid));
+        Assert.Equal((EligibilityReason.OutOfScopeKingdom, 1241), (away.Reasons.Single(), away.ScopeKid));
         Assert.Equal(1241, away.ArgFor(EligibilityReason.OutOfScopeKingdom));
 
         var home = await AskAsync(EligibilityActions.GiftCodesRegister, MeContext.Anonymous, Other, Facts(1241, null));
@@ -188,7 +188,7 @@ public sealed class EligibilityTests : IDisposable
 
         await SaveRuleAsync(EligibilityActions.GiftCodesRegister, r => r with { OnUnknown = "deny" });
         var denied = await AskAsync(EligibilityActions.GiftCodesRegister, MeContext.Anonymous, Other);
-        Assert.Equal(([EligibilityReason.DataUnknownDenied], EligibilityStep.None), (denied.Reasons.ToArray(), denied.NextStep));
+        Assert.Equal((EligibilityReason.DataUnknownDenied, EligibilityStep.None), (denied.Reasons.Single(), denied.NextStep));
     }
 
     [Fact]
@@ -253,7 +253,7 @@ public sealed class EligibilityTests : IDisposable
         Assert.True((await AskAsync(EligibilityActions.SignupsManage, Verified(), null, alliance)).Allowed);
 
         var low = await AskAsync(EligibilityActions.SignupsManage, Verified(role: AllianceRole.R3), null, alliance);
-        Assert.Equal(([EligibilityReason.RoleTooLow], EligibilityStep.ContactOfficer, 4), (low.Reasons.ToArray(), low.NextStep, low.MinRole));
+        Assert.Equal((EligibilityReason.RoleTooLow, EligibilityStep.ContactOfficer, 4), (low.Reasons.Single(), low.NextStep, low.MinRole));
         Assert.Equal(4, low.ArgFor(EligibilityReason.RoleTooLow));
 
         // A screenshot alone can be edited: verified, but not strong.
@@ -287,7 +287,7 @@ public sealed class EligibilityTests : IDisposable
     {
         await SetSiteAsync(s => s with { HomeKingdomId = 1241 });
         // The owner later demands a linked player to register; a player who registered earlier must not get stuck on that.
-        await SaveRuleAsync(EligibilityActions.GiftCodesRegister, r => r with { Scope = "home-kingdom", MinLevel = "linked" });
+        await SaveRuleAsync(EligibilityActions.GiftCodesRegister, r => r with { Scope = "home-kingdom", MinLevel = "linked", OtherMinLevel = "linked" });
         var inside = await Eligibility.EvaluateTargetAsync(new EligibilityRequest(EligibilityActions.GiftCodesRegister, Other, Facts(1241, "AAA")));
         Assert.True(inside.Allowed);
         var outside = await Eligibility.EvaluateTargetAsync(new EligibilityRequest(EligibilityActions.GiftCodesRegister, Other, Facts(999, "AAA")));
@@ -361,7 +361,8 @@ public sealed class EligibilityTests : IDisposable
         Assert.Equal(["link", "verify", "officer"], steps.Select(s => s.Id).ToArray());
         Assert.Equal([EligibilityActions.GiftCodesRedeemNow], steps[0].ActionKeys);
         Assert.Equal([EligibilityActions.GiftCodesClaimAll, EligibilityActions.GiftCodesAutoRedeem], steps[1].ActionKeys);
-        Assert.Equal(([EligibilityActions.GiftCodesAllianceRedeem, EligibilityActions.SignupsManage], 4), (steps[2].ActionKeys.ToArray(), steps[2].MinRole));
+        Assert.Equal([EligibilityActions.GiftCodesAllianceRedeem, EligibilityActions.SignupsManage], steps[2].ActionKeys);
+        Assert.Equal(4, steps[2].MinRole);
 
         await SaveRuleAsync(EligibilityActions.GiftCodesClaimAll, r => r with { MinLevel = "linked" });
         await SaveRuleAsync(EligibilityActions.GiftCodesAutoRedeem, r => r with { Enabled = false });
@@ -373,7 +374,7 @@ public sealed class EligibilityTests : IDisposable
     [Fact]
     public async Task The_ladder_page_shows_text_generated_from_the_rules_and_follows_a_change()
     {
-        var owner = await AdminSession.SignedInAsync(_f);
+        var owner = await UserSession.SignedInAsync(_f, Kingshot_Utils.Tests.Accounts.SignInFlowTests.Id("Google", "elig-ladder", name: "Elig"));
         var html = await (await owner.GetAsync("/account")).Content.ReadAsStringAsync();
         Assert.Contains("Claim all codes at once", html);
         Assert.Contains("Auto-redeem new codes", html);
@@ -397,8 +398,8 @@ public sealed class EligibilityTests : IDisposable
             Assert.Contains($"data-eligibility-rule=\"{key}\"", html);
         Assert.Contains("data-eligibility-legacy", html); // register and join still follow the old settings
 
-        var preview = await (await owner.GetAsync($"/admin/eligibility?action={EligibilityActions.GiftCodesClaimAll}&as=visitor")).Content.ReadAsStringAsync();
-        Assert.Contains("data-eligibility-result=\"refused\"", preview);
+        var preview = await (await owner.GetAsync($"/admin/eligibility?rule={EligibilityActions.GiftCodesClaimAll}&as=visitor")).Content.ReadAsStringAsync();
+        Assert.True(preview.Contains("data-eligibility-result=\"refused\"", StringComparison.Ordinal), preview[Math.Max(0, preview.IndexOf("elig-preview", StringComparison.Ordinal))..][..Math.Min(2500, preview.Length)]);
         Assert.Contains("data-reason=\"SignedOut\"", preview);
         Assert.Contains("data-eligibility-next=\"SignIn\"", preview);
 

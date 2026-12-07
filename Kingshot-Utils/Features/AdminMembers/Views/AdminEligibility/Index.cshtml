@@ -27,7 +27,7 @@
     <h2 class="k-mem-title" id="elig-preview">@L["Admin.Eligibility.PreviewTitle"]</h2>
     <form method="get" action="/admin/eligibility" class="k-mem-form" data-eligibility-preview-form>
         <k-field label="@L["Admin.Eligibility.PreviewAction"].Value">
-            <select id="elig-pv-action" name="action">
+            <select id="elig-pv-action" name="rule">
                 @foreach (var r in Model.Rules)
                 {
                     <option value="@r.ActionKey" selected="@(r.ActionKey == Model.PreviewAction)">@LadderText.Label(r.ActionKey, L)</option>

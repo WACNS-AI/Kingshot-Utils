@@ -17,12 +17,12 @@ public sealed class AdminEligibilityController(EligibilityRuleStore rules, Eligi
     private static readonly string[] ErrorCodes = ["MinLevel", "OtherMinLevel", "Scope", "MinRole", "OnUnknown", "Alliances"];
 
     [HttpGet("")]
-    public async Task<IActionResult> Index(string? done, string? error, string? action, string? @as, string? id, string? target, CancellationToken ct)
+    public async Task<IActionResult> Index(string? done, string? error, string? rule, string? @as, string? id, string? target, CancellationToken ct)
     {
         var all = await rules.ListAsync(ct);
-        var chosen = all.FirstOrDefault(r => r.ActionKey == action)?.ActionKey ?? all.FirstOrDefault()?.ActionKey ?? "";
+        var chosen = all.FirstOrDefault(r => r.ActionKey == rule)?.ActionKey ?? all.FirstOrDefault()?.ActionKey ?? "";
         var kind = EligibilityPreview.Visitors.FirstOrDefault(v => v == @as) ?? "visitor";
-        var result = !string.IsNullOrWhiteSpace(action) || !string.IsNullOrWhiteSpace(id) ? await preview.RunAsync(chosen, kind, id, target, ct) : null;
+        var result = !string.IsNullOrWhiteSpace(rule) || !string.IsNullOrWhiteSpace(id) ? await preview.RunAsync(chosen, kind, id, target, ct) : null;
         return View(await PageAsync(error is null ? [] : [error], done, null, result, chosen, kind, id, target, ct));
     }
 
