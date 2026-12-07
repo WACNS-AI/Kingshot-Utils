@@ -11,8 +11,29 @@ public class AllSettingsPageTests
     private static SiteFactory Site() =>
         new SiteFactory().ConfigureTestServices(s =>
         {
-            s.AddSingleton(new SettingDef("allpage.limit", SettingType.Int, 10, "allpage", "Settings.Group.Save", "Settings.Group.Saved", Min: 1, Max: 50));
-            s.AddSingleton(new SettingDef("other.mode", SettingType.Enum, "a", "other", "Settings.Field.Modified", "Settings.Field.SecretSet", Allowed: ["a", "b"]));
+            s.AddSingleton(
+                new SettingDef(
+                    "allpage.limit",
+                    SettingType.Int,
+                    10,
+                    "allpage",
+                    "Settings.Group.Save",
+                    "Settings.Group.Saved",
+                    Min: 1,
+                    Max: 50
+                )
+            );
+            s.AddSingleton(
+                new SettingDef(
+                    "other.mode",
+                    SettingType.Enum,
+                    "a",
+                    "other",
+                    "Settings.Field.Modified",
+                    "Settings.Field.SecretSet",
+                    Allowed: ["a", "b"]
+                )
+            );
         });
 
     [Fact]
@@ -78,11 +99,14 @@ public class AllSettingsPageTests
         var end = html.IndexOf("</form>", start, StringComparison.Ordinal);
         var form = html[start..end];
         // Enter in a field presses the first submit button that belongs to this form: it must be Save (a reset button points at its own form).
-        var own = System.Text.RegularExpressions.Regex.Matches(form, "<button(?![^>]*\sform=)[^>]*>");
+        var own = System.Text.RegularExpressions.Regex.Matches(form, @"<button(?![^>]*\sform=)[^>]*>");
         Assert.Equal("<button type=\"submit\" class=\"k-btn k-btn--filled\">", own[0].Value);
         Assert.Contains("form=\"reset-setting-allpage-limit\"", form);
         Assert.DoesNotContain("formaction", html);
-        Assert.Contains("<form id=\"reset-setting-allpage-limit\" method=\"post\" action=\"/admin/settings/group/allpage/reset/allpage.limit\">", html);
+        Assert.Contains(
+            "<form id=\"reset-setting-allpage-limit\" method=\"post\" action=\"/admin/settings/group/allpage/reset/allpage.limit\">",
+            html
+        );
     }
 
     [Fact]
