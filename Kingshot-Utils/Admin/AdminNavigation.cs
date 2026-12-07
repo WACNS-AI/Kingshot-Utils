@@ -58,6 +58,7 @@ public static class AdminNavigation
         ]),
         new("site", "Admin.Cat.SiteSecurity", [
             new("settings", "/admin/settings", "Admin.Tab.Settings", true),
+            new("allsettings", "/admin/settings/all", "Admin.Tab.AllSettings", true),
             new("controls", "/admin/controls", "Admin.Tab.Controls", true),
             new("password", "/admin/password", "Admin.Tab.Password"),
             new("blocking", "/admin/blocking", "Admin.Tab.Blocking"),

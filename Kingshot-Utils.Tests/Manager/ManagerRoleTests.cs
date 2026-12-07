@@ -59,6 +59,7 @@ public class ManagerRoleTests
     [InlineData("/admin")]
     [InlineData("/admin/status")]
     [InlineData("/admin/settings")]
+    [InlineData("/admin/settings/all")]
     [InlineData("/admin/controls")]
     [InlineData("/admin/gift-codes")]
     [InlineData("/admin/gift-redeem")]

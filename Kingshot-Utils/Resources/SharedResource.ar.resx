@@ -4119,4 +4119,17 @@
   <data name="Admin.Sweep.Group.schedule" xml:space="preserve"><value>التقويم</value></data>
   <data name="Admin.Sweep.Group.game" xml:space="preserve"><value>قواعد اللعبة</value></data>
   <data name="Admin.Sweep.Group.history" xml:space="preserve"><value>عروض السجل</value></data>
+  <data name="Admin.Tab.AllSettings" xml:space="preserve"><value>كل الإعدادات</value></data>
+  <data name="Admin.AllSettings.Title" xml:space="preserve"><value>كل الإعدادات</value></data>
+  <data name="Admin.AllSettings.Heading" xml:space="preserve"><value>كل الإعدادات</value></data>
+  <data name="Admin.AllSettings.Help" xml:space="preserve"><value>كل إعدادات كتالوج الموقع في مكان واحد ومجمّعة. ابحث بالاسم أو بنص المساعدة، أو اعرض ما غيّرته فقط. الحفظ وإعادة الضبط للمالك فقط.</value></data>
+  <data name="Admin.AllSettings.Search" xml:space="preserve"><value>ابحث في الإعدادات</value></data>
+  <data name="Admin.AllSettings.SearchButton" xml:space="preserve"><value>بحث</value></data>
+  <data name="Admin.AllSettings.ModifiedOnly" xml:space="preserve"><value>المعدَّل فقط</value></data>
+  <data name="Admin.AllSettings.Empty" xml:space="preserve"><value>لا توجد إعدادات في الكتالوج بعد.</value></data>
+  <data name="Admin.AllSettings.NoMatch" xml:space="preserve"><value>لا يوجد إعداد يطابق '{0}'.</value></data>
+  <data name="Admin.AllSettings.Count" xml:space="preserve"><value>{0} إعدادات، {1} معدَّل</value></data>
+  <data name="Settings.Field.Reset" xml:space="preserve"><value>إعادة إلى الافتراضي</value></data>
+  <data name="Settings.Field.ChangedBy" xml:space="preserve"><value>غيّره {0}، {1}.</value></data>
+  <data name="Page.admin-allsettings.Words" xml:space="preserve"><value>كل الإعدادات, تكوين, بحث, افتراضي, إعادة ضبط</value></data>
 </root>
