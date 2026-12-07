@@ -19,7 +19,7 @@ function load(opts) {
       id, open: false, hidden: 0,
       classList: { contains: c => cls.includes(c) },
       style: { setProperty(k, v) { props[k] = v; }, removeProperty(k) { delete props[k]; } },
-      setAttribute(k, v) { attrs[k] = v; },
+      setAttribute(k, v) { attrs[k] = v; }, removeAttribute(k) { delete attrs[k]; },
       getBoundingClientRect: () => ({ width: popWidth }),
       matches: s => (s === ':popover-open' ? p.open : false),
       hidePopover() { p.open = false; p.hidden++; },
@@ -64,6 +64,7 @@ check('menuNearTheEndStaysOnScreen', () => { const p = load({ width: 400 }); ope
 check('accountMenuHangsFromTheButtonsEndEdge', () => { const p = load(); open(p.acct); return [p.acct.props['--k-pop-end'], p.acct.props['--k-pop-start']]; }, ['36px', undefined]);
 check('theShellPlacesMenusWhateverTheBrowserAnchors', () => { const p = load({ anchored: true }); open(p.tab); return [Object.keys(p.tab.props).length, 'data-placed' in p.tab.attrs]; }, [2, true]);
 check('closingDoesNotPlace', () => { const p = load(); p.tab.fire('toggle', { newState: 'closed' }); return [Object.keys(p.tab.props).length]; }, [0]);
+check('closingClearsThePlacedMark', () => { const p = load(); open(p.tab); p.tab.open = false; p.tab.fire('toggle', { newState: 'closed' }); return ['data-placed' in p.tab.attrs]; }, [false]);
 check('buttonSaysWhetherItsMenuIsOpen', () => { const p = load({ anchored: true }); open(p.tab); const opened = p.tabButton.attrs['aria-expanded']; p.tab.open = false; p.tab.fire('toggle', { newState: 'closed' }); return [opened, p.tabButton.attrs['aria-expanded']]; }, ['true', 'false']);
 check('buttonsStartFromTheRealState', () => { const p = load({ startOpen: true }); return [p.tabButton.attrs['aria-expanded'], p.acctButton.attrs['aria-expanded']]; }, ['true', 'false']);
 check('tabLeavingClosesTheMenu', () => { const p = load(); p.tab.open = true; p.tab.fire('focusout', { relatedTarget: { name: 'page-link' } }); return [p.tab.open]; }, [false]);

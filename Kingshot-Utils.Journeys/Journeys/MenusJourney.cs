@@ -76,7 +76,9 @@ public sealed class MenusJourney(JourneySite site, Browser browser)
                 Assert.True(await IsOpenAsync(more), "Alliance menu should be open");
                 Assert.False(await IsOpenAsync(scout), "opening More should close Scout");
 
-                // The open menu sits under its button, on the button's start edge, in both directions.
+                // The open menu sits under its button, on the button's start edge, in both directions. core.js places it from the
+                // popover's toggle event, which comes a task after the menu opens: measure once it has (data-placed), not before.
+                await Expect(more).ToHaveAttributeAsync("data-placed", "");
                 var button = await moreButton.BoundingBoxAsync();
                 var menu = await more.BoundingBoxAsync();
                 Assert.NotNull(button);
@@ -178,7 +180,10 @@ public sealed class MenusJourney(JourneySite site, Browser browser)
                 if (width >= JourneyPage.TabletWidth)
                 {
                     var anchor = await button.BoundingBoxAsync();
-                    Assert.True(box.Y >= anchor!.Y + anchor.Height - 1, $"the panel top {box.Y} should hang under the Me button ({anchor.Y + anchor.Height})");
+                    Assert.True(
+                        box.Y >= anchor!.Y + anchor.Height - 1,
+                        $"the panel top {box.Y} should hang under the Me button ({anchor.Y + anchor.Height})"
+                    );
                 }
 
                 await page.Keyboard.PressAsync("Escape");
@@ -214,6 +219,7 @@ public sealed class MenusJourney(JourneySite site, Browser browser)
                 var list = page.Locator("#lang-pop");
                 await button.ClickAsync();
                 Assert.True(await IsOpenAsync(list), "the language list should open");
+                await Expect(list).ToHaveAttributeAsync("data-placed", ""); // placed under its button (core.js, on toggle)
                 var viewport = page.ViewportSize!;
                 var box = await list.BoundingBoxAsync();
                 Assert.True(box!.X >= 0 && box.X + box.Width <= viewport.Width, "the language list stays on screen");

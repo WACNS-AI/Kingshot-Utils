@@ -262,8 +262,12 @@ pops.forEach((pop) => {
     pop.addEventListener("toggle", (e) => {
         // The button says whether its menu is open, as a disclosure button does.
         button.setAttribute("aria-expanded", e.newState === "open" ? "true" : "false");
+        // The toggle event comes a task after the menu opens, so until data-placed is back the menu may still sit at the CSS
+        // fallback spot: the mark says "placed for this opening" and goes when the menu closes.
         if (e.newState === "open") {
             placePop(pop, button);
+        } else {
+            pop.removeAttribute("data-placed");
         }
     });
     pop.addEventListener("focusout", (e) => {
