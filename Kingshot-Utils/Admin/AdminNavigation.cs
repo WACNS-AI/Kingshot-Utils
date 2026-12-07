@@ -7,7 +7,7 @@ public sealed record AdminSection(string Id, string Href, string LabelKey, bool 
 public sealed record AdminCategory(string Id, string LabelKey, IReadOnlyList<AdminSection> Sections);
 
 /// <summary>
-/// The owner area's two-level map: seven categories, each holding the pages that belong together.
+/// The owner area's two-level map: categories, each holding the pages that belong together.
 /// The first section of a category is where its category link goes.
 /// </summary>
 public static class AdminNavigation
@@ -16,12 +16,20 @@ public static class AdminNavigation
     [
         new("overview", "Admin.Cat.Overview", [
             new("overview", "/admin", "Admin.Tab.Overview", true),
+        ]),
+        new("monitoring", "Admin.Cat.Monitoring", [
             new("status", "/admin/status", "Admin.Tab.Status", true),
+            new("traffic", "/admin/traffic", "Admin.Tab.Traffic"),
+            new("errors", "/admin/errors", "Admin.Tab.Errors"),
+            new("logs", "/admin/logs", "Admin.Tab.Logs"),
+            new("sitelog", "/admin/site-log", "Admin.Tab.SiteLog"),
+            new("audit", "/admin/audit", "Admin.Tab.Audit"),
         ]),
         new("community", "Admin.Cat.Community", [
             new("events", "/admin/events", "Admin.Tab.Events", true),
             new("eventtypes", "/admin/event-types", "Admin.Tab.EventTypes", true),
             new("bearhunt", "/admin/bear-hunt", "Admin.Tab.BearHunt", true),
+            new("allianceaccents", "/admin/alliances", "Admin.Tab.AllianceAccents", true),
         ]),
         new("giftcodes", "Admin.Cat.GiftCodes", [
             new("giftcodes", "/admin/gift-codes", "Admin.Tab.GiftCodes", true),
@@ -30,11 +38,13 @@ public static class AdminNavigation
         new("members", "Admin.Cat.Members", [
             new("users", "/admin/users", "Admin.Tab.Users"),
             new("claims", "/admin/claims", "Admin.Tab.Claims"),
-            new("plans", "/admin/plans", "Admin.Tab.Plans"),
             new("access", "/admin/access", "Admin.Tab.Access"),
+            new("plans", "/admin/plans", "Admin.Tab.Plans"),
             new("providers", "/admin/providers", "Admin.Tab.Providers"),
             new("removals", "/admin/removals", "Admin.Tab.Removals"),
         ]),
+        // Reserved categories: sibling PRs add their pages here (Game data: S2; Notifications: S6). A category with no page is not drawn.
+        new("notifications", "Admin.Cat.Notifications", []),
         new("datasources", "Admin.Cat.DataSources", [
             new("apiaccounts", "/admin/api-accounts", "Admin.Tab.ApiAccounts"),
             new("keys", "/admin/keys", "Admin.Tab.Keys"),
@@ -52,14 +62,13 @@ public static class AdminNavigation
             new("settings", "/admin/settings", "Admin.Tab.Settings", true),
             new("controls", "/admin/controls", "Admin.Tab.Controls", true),
             new("password", "/admin/password", "Admin.Tab.Password"),
-            new("traffic", "/admin/traffic", "Admin.Tab.Traffic"),
             new("blocking", "/admin/blocking", "Admin.Tab.Blocking"),
-            new("audit", "/admin/audit", "Admin.Tab.Audit"),
-            new("errors", "/admin/errors", "Admin.Tab.Errors"),
-            new("logs", "/admin/logs", "Admin.Tab.Logs"),
-            new("sitelog", "/admin/site-log", "Admin.Tab.SiteLog"),
+            new("style", "/admin/style", "Admin.Tab.Style", true),
         ]),
     ];
+
+    /// <summary>Every page of every category in menu order, with its address, label key and owner-only flag (<c>!Staff</c>): what "Find a page" and any page index read.</summary>
+    public static IEnumerable<AdminSection> AllSections => Categories.SelectMany(c => c.Sections);
 
     /// <summary>The categories as a manager sees them: only the staff pages, and no category left empty. Owner-only pages never appear.</summary>
     public static IReadOnlyList<AdminCategory> StaffCategories { get; } =

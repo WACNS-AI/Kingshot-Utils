@@ -7,7 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Kingshot_Utils.Tests.V2;
 
-/// <summary>The theme studio: the sheet every v2 page carries, a form that posts to POST /theme. Read on the test-only page that uses _Layout.</summary>
+/// <summary>The theme studio: the form on /appearance, a form that posts to POST /theme.</summary>
 public class ThemeStudioTests
 {
     private static SiteFactory NewFactory() => new SiteFactory().ConfigureTestServices(s => s.AddShellProbes());
@@ -15,16 +15,16 @@ public class ThemeStudioTests
     private static async Task<string> PageAsync(SiteFactory f)
     {
         var owner = await AdminSession.SignedInAsync(f);
-        var res = await owner.GetAsync("/__test/k/app-shell");
+        var res = await owner.GetAsync("/appearance");
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
         return await res.Content.ReadAsStringAsync();
     }
 
     private static string Studio(string html)
     {
-        var start = html.IndexOf("id=\"studio-sheet\"", StringComparison.Ordinal);
-        Assert.True(start >= 0, "no studio sheet");
-        return html[start..html.IndexOf("</dialog>", start, StringComparison.Ordinal)];
+        var start = html.IndexOf("<form class=\"k-studio\"", StringComparison.Ordinal);
+        Assert.True(start >= 0, "no theme studio");
+        return html[start..html.IndexOf("</form>", start, StringComparison.Ordinal)];
     }
 
     private static List<string> Values(string studio) =>
@@ -63,32 +63,36 @@ public class ThemeStudioTests
     {
         using var f = NewFactory();
         var owner = await AdminSession.SignedInAsync(f);
-        var html = await (await owner.GetAsync("/__test/k/app-shell")).Content.ReadAsStringAsync();
+        var html = await (await owner.GetAsync("/appearance")).Content.ReadAsStringAsync();
         var studio = Studio(html);
 
         // A plain form: posts to /theme, carries the token and the page to come back to, and has its own submit button.
         Assert.Matches("<form[^>]*method=\"post\"[^>]*action=\"/theme\"", studio);
         Assert.Contains("aria-live=\"polite\"", studio);
         Assert.Contains("name=\"__RequestVerificationToken\"", studio);
-        Assert.Matches("name=\"returnUrl\" value=\"~/__test/k/app-shell\"", studio);
+        Assert.Matches("name=\"returnUrl\" value=\"~/appearance\"", studio);
         Assert.Matches("<button[^>]*type=\"submit\"", studio);
         // The current theme is already ticked, so the form is right without a script.
         Assert.Single(Regex.Matches(studio, "<input[^>]*type=\"radio\"[^>]*checked"));
 
-        var res = await owner.PostFormAsync("/__test/k/app-shell", "/theme", new() { ["theme"] = "day", ["returnUrl"] = "/__test/k/app-shell" });
+        var res = await owner.PostFormAsync("/appearance", "/theme", new() { ["theme"] = "day", ["returnUrl"] = "/appearance" });
 
         Assert.Equal(HttpStatusCode.SeeOther, res.StatusCode);
-        Assert.Equal("/__test/k/app-shell", res.Headers.Location?.OriginalString);
+        Assert.Equal("/appearance", res.Headers.Location?.OriginalString);
         Assert.Contains("k_theme=day", string.Join("\n", res.Headers.GetValues("Set-Cookie")));
     }
 
     [Fact]
-    public async Task The_footer_entry_opens_the_sheet()
+    public async Task The_footer_and_the_me_menu_link_to_the_page()
     {
         using var f = NewFactory();
+        var owner = await AdminSession.SignedInAsync(f);
 
-        var html = await PageAsync(f);
+        var html = await (await owner.GetAsync("/__test/k/app-shell")).Content.ReadAsStringAsync();
 
-        Assert.Matches("<a[^>]*href=\"#studio-sheet\"[^>]*data-k-sheet=\"studio-sheet\"", html);
+        Assert.Matches("<a href=\"/appearance\" data-footer-appearance>Appearance and language</a>", html);
+        Assert.Contains("data-nav=\"me.appearance\"", html);
+        Assert.DoesNotContain("studio-sheet", html);
+        Assert.DoesNotContain("k-studio-open", html);
     }
 }

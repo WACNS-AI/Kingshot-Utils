@@ -299,6 +299,10 @@
     "queries": 2,
     "ms": 250
   },
+  "admin/alliances": {
+    "queries": 4,
+    "ms": 250
+  },
   "admin/alliances/{kid:int}/{tag}/accent": {
     "queries": 4,
     "ms": 250
@@ -320,6 +324,14 @@
     "ms": 250
   },
   "scout": {
+    "queries": 3,
+    "ms": 250
+  },
+  "intel": {
+    "queries": 3,
+    "ms": 250
+  },
+  "intel/compare": {
     "queries": 3,
     "ms": 250
   },
@@ -345,6 +357,10 @@
   },
   "watchlist": {
     "queries": 14,
+    "ms": 250
+  },
+  "appearance": {
+    "queries": 3,
     "ms": 250
   }
 }

@@ -126,30 +126,33 @@ public sealed class JourneyPage
     }
 
     /// <summary>
-    /// Opens a destination of the main menu the way a visitor does. A tab that is a link is clicked; a tab that opens a menu (a
-    /// popover from 1024px, the More sheet on a phone) is opened and then its <paramref name="pageSection"/> link is clicked.
+    /// Opens a page of the main menu the way a visitor does. A tab with one page is a link and is clicked. A tab with several pages
+    /// opens a popover from 1024px (its <paramref name="itemKey"/> link is clicked); on a phone the tab opens its first page and the
+    /// strip of the tab's pages under the header holds the others (the link to <paramref name="href"/> is clicked there).
     /// Tabs are found by their <c>data-tab</c> attribute, so the same call works at both widths.
     /// </summary>
-    public async Task OpenTabAsync(string tabId, string pageSection)
+    public async Task OpenTabAsync(string tabId, string itemKey, string? href = null)
     {
         var tab = VisibleIn($"[data-tab='{tabId}']");
-        var isLink = await tab.EvaluateAsync<bool>("element => element.tagName === 'A' && !element.hasAttribute('data-k-sheet')");
+        var isButton = await tab.EvaluateAsync<bool>("element => element.tagName === 'BUTTON'");
         await tab.ClickAsync();
-        if (!isLink)
-            await VisibleIn($"a[data-nav='{pageSection}']").ClickAsync();
+        if (isButton)
+            await VisibleIn($"a[data-nav='{itemKey}']").ClickAsync();
+        else if (href is not null && !Page.Url.EndsWith(href, StringComparison.Ordinal))
+            await VisibleIn($".k-subnav a[href='{href}']").ClickAsync();
 
         await Assertions.Expect(VisibleIn($"[data-tab='{tabId}']")).ToHaveAttributeAsync("aria-current", "page");
         await CheckPageAsync();
     }
 
     /// <summary>
-    /// Changes the language with the site's own switcher (a select in the header that submits itself). Waits for the page
-    /// in the new language, then checks it.
+    /// Changes the language with the site's own language button in the header: it opens a list of languages in their own names and
+    /// the chosen one is a form button. Waits for the page in the new language, then checks it.
     /// </summary>
     public async Task SwitchLanguageAsync(string language)
     {
-        var label = Pick("Language", "اللغة");
-        await Page.GetByLabel(label, new() { Exact = true }).SelectOptionAsync(language);
+        await VisibleIn("button.k-langbtn[popovertarget]").ClickAsync();
+        await Page.Locator($"#lang-pop button[name='culture'][value='{language}']").ClickAsync();
         await Page.WaitForFunctionAsync($"document.documentElement.lang === '{language}'");
         Language = language;
         await CheckPageAsync();

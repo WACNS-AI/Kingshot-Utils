@@ -621,7 +621,7 @@
   <data name="Pwa.Shortcut.Schedule" xml:space="preserve"><value>Schedule</value></data>
   <data name="Pwa.Shortcut.Notifications" xml:space="preserve"><value>Notifications</value></data>
   <data name="Admin.Tab.Users" xml:space="preserve"><value>Users</value></data>
-  <data name="Admin.Tab.Plans" xml:space="preserve"><value>Plans</value></data>
+  <data name="Admin.Tab.Plans" xml:space="preserve"><value>Plans and tiers</value></data>
   <data name="Account.Done.transferred" xml:space="preserve"><value>Ownership was moved. Your account is now a regular account.</value></data>
   <data name="Account.Plan.Title" xml:space="preserve"><value>Your plan</value></data>
   <data name="Account.Plan.Until" xml:space="preserve"><value>Active until</value></data>
@@ -2541,8 +2541,8 @@
   <data name="Admin.Cat.Community" xml:space="preserve"><value>Community</value></data>
   <data name="Admin.Cat.GiftCodes" xml:space="preserve"><value>Gift codes</value></data>
   <data name="Admin.Cat.Members" xml:space="preserve"><value>Members &amp; access</value></data>
-  <data name="Admin.Cat.DataSources" xml:space="preserve"><value>Data sources</value></data>
-  <data name="Admin.Cat.SiteSecurity" xml:space="preserve"><value>Site &amp; security</value></data>
+  <data name="Admin.Cat.DataSources" xml:space="preserve"><value>Data and history</value></data>
+  <data name="Admin.Cat.SiteSecurity" xml:space="preserve"><value>Settings</value></data>
   <data name="Admin.Menu.Open" xml:space="preserve"><value>Admin menu</value></data>
   <data name="Admin.Tab.Overview" xml:space="preserve"><value>Overview</value></data>
   <data name="Admin.Tab.EventTypes" xml:space="preserve"><value>Event types</value></data>
@@ -3625,6 +3625,27 @@
   <data name="Admin.Users.Done.manager-removed" xml:space="preserve"><value>The manager role was removed.</value></data>
   <data name="Admin.Users.Error.manager-owner" xml:space="preserve"><value>The owner account cannot be made a manager.</value></data>
   <data name="Admin.Users.Error.manager-banned" xml:space="preserve"><value>A banned account cannot be made a manager.</value></data>
+<!-- s8a admin menu -->
+  <data name="Admin.Cat.Monitoring" xml:space="preserve"><value>Monitoring</value></data>
+  <data name="Admin.Cat.GameData" xml:space="preserve"><value>Game data</value></data>
+  <data name="Admin.Cat.Notifications" xml:space="preserve"><value>Notifications</value></data>
+  <data name="Admin.Tab.AllianceAccents" xml:space="preserve"><value>Alliance colours</value></data>
+  <data name="Admin.Tab.Style" xml:space="preserve"><value>Style guide</value></data>
+  <data name="Admin.AllianceAccents.Title" xml:space="preserve"><value>Alliance colours</value></data>
+  <data name="Admin.AllianceAccents.Help" xml:space="preserve"><value>Give an alliance a colour its pages wear. Open one by its kingdom and tag, or pick from the alliances that already have one.</value></data>
+  <data name="Admin.AllianceAccents.OpenTitle" xml:space="preserve"><value>Open an alliance</value></data>
+  <data name="Admin.AllianceAccents.Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Admin.AllianceAccents.ListTitle" xml:space="preserve"><value>Alliances with a colour</value></data>
+  <data name="Admin.AllianceAccents.Empty" xml:space="preserve"><value>No alliance has a colour yet.</value></data>
+  <data name="Admin.AllianceAccents.RowMeta" xml:space="preserve"><value>Kingdom {0} · changed {1} UTC</value></data>
+  <data name="Admin.AllianceAccents.Unknown" xml:space="preserve"><value>That alliance is not in the search index yet, so it cannot be coloured.</value></data>
+  <data name="Admin.AllianceAccents.Invalid" xml:space="preserve"><value>Enter a kingdom number and an alliance tag.</value></data>
+  <data name="Admin.Menu.Find" xml:space="preserve"><value>Find a page</value></data>
+  <data name="Admin.Menu.FindPlaceholder" xml:space="preserve"><value>Find a page</value></data>
+  <data name="Admin.Menu.FindNone" xml:space="preserve"><value>No page matches.</value></data>
+  <data name="Admin.Menu.FindCount" xml:space="preserve"><value>{0} pages match.</value></data>
+  <data name="Admin.Settings.MenuFind" xml:space="preserve"><value>Show "Find a page" in the admin menu</value></data>
+  <data name="Admin.Settings.MenuFindHelp" xml:space="preserve"><value>A search box above the admin menu that filters the pages by name.</value></data>
   <data name="Me.Ladder.Title" xml:space="preserve"><value>What your account unlocks</value></data>
   <data name="Me.Ladder.Link.Title" xml:space="preserve"><value>1. Link your player</value></data>
   <data name="Me.Ladder.Link.Unlocks" xml:space="preserve"><value>Prefilled sign-ups, your status page, personal home.</value></data>
@@ -3697,7 +3718,7 @@
   <data name="Admin.Removals.SurfaceFixed" xml:space="preserve"><value>Search, suggestions, profiles, compare, sign-ups, share cards and everything else always leave an opted-out player out.</value></data>
   <data name="Admin.Removals.Done.saved" xml:space="preserve"><value>Opt-out rules saved.</value></data>
   <data name="Admin.Removals.Error.invalid" xml:space="preserve"><value>That choice is not valid. Nothing was saved.</value></data>
-  <data name="Admin.Settings.NavTitle" xml:space="preserve"><value>Remembered kingdom</value></data>
+  <data name="Admin.Settings.NavTitle" xml:space="preserve"><value>Navigation</value></data>
   <data name="Admin.Settings.NavHint" xml:space="preserve"><value>Remembers for {0} days; {1} live pairings</value></data>
   <data name="Admin.Settings.On" xml:space="preserve"><value>On</value></data>
   <data name="Admin.Settings.Off" xml:space="preserve"><value>Off</value></data>
@@ -3781,6 +3802,46 @@
   <data name="Kingdoms.NotStored" xml:space="preserve"><value>We have not stored this kingdom yet.</value></data>
   <data name="Kingdoms.LoadNow" xml:space="preserve"><value>Load it now</value></data>
   <data name="Kingdoms.TryAgainAfter" xml:space="preserve"><value>Try again after {0} UTC</value></data>
+  <data name="Nav.Tab.Today" xml:space="preserve"><value>Today</value></data>
+  <data name="Nav.Tab.Codes" xml:space="preserve"><value>Codes</value></data>
+  <data name="Nav.Tab.Alliance" xml:space="preserve"><value>Alliance</value></data>
+  <data name="Nav.Me" xml:space="preserve"><value>Me</value></data>
+  <data name="Nav.MyCommand" xml:space="preserve"><value>My Command</value></data>
+  <data name="Nav.Schedule" xml:space="preserve"><value>Schedule</value></data>
+  <data name="Nav.Advisor" xml:space="preserve"><value>Advisor</value></data>
+  <data name="Nav.MyAlliance" xml:space="preserve"><value>My alliance</value></data>
+  <data name="Nav.MemberActivity" xml:space="preserve"><value>Member activity</value></data>
+  <data name="Nav.Search" xml:space="preserve"><value>Search</value></data>
+  <data name="Nav.Compare" xml:space="preserve"><value>Compare</value></data>
+  <data name="Nav.Targets" xml:space="preserve"><value>My targets</value></data>
+  <data name="Nav.WarRoom" xml:space="preserve"><value>War room</value></data>
+  <data name="Nav.Pairings" xml:space="preserve"><value>Pairings</value></data>
+  <data name="Nav.Appearance" xml:space="preserve"><value>Appearance and language</value></data>
+  <data name="Nav.Main.SubNav" xml:space="preserve"><value>Pages in {0}</value></data>
+  <data name="Nav.Codes.Badge.One" xml:space="preserve"><value>1 new code</value></data>
+  <data name="Nav.Codes.Badge.Two" xml:space="preserve"><value>{0} new codes</value></data>
+  <data name="Nav.Codes.Badge.Few" xml:space="preserve"><value>{0} new codes</value></data>
+  <data name="Nav.Codes.Badge.Many" xml:space="preserve"><value>{0} new codes</value></data>
+  <data name="Nav.Codes.Badge.Other" xml:space="preserve"><value>{0} new codes</value></data>
+  <data name="Alliance.Pick.Title" xml:space="preserve"><value>Pick your alliance</value></data>
+  <data name="Alliance.Pick.Body" xml:space="preserve"><value>Pick your alliance to open this tab. Search for it below, then set it as yours on your account.</value></data>
+  <data name="Alliance.Pick.Set" xml:space="preserve"><value>Open my account</value></data>
+  <data name="Appearance.Lede" xml:space="preserve"><value>Choose how the site looks and which language it speaks. This changes only this device.</value></data>
+  <data name="Appearance.Theme" xml:space="preserve"><value>Theme</value></data>
+  <data name="Appearance.Language" xml:space="preserve"><value>Language</value></data>
+  <data name="Appearance.DeviceTitle" xml:space="preserve"><value>This device</value></data>
+  <data name="Appearance.DeviceNone" xml:space="preserve"><value>This device has not remembered a kingdom yet. It remembers the last kingdom you view.</value></data>
+  <data name="Admin.Settings.CodesTabBadge" xml:space="preserve"><value>Count on the Codes tab</value></data>
+  <data name="Admin.Settings.CodesTabBadgeHelp" xml:space="preserve"><value>Show how many gift codes are new on the Codes tab.</value></data>
+  <data name="Admin.Settings.CodesBadgeFreshHours" xml:space="preserve"><value>A code is new for (hours)</value></data>
+  <data name="Admin.Settings.CodesBadgeFreshHoursHelp" xml:space="preserve"><value>How long after it is published a listed gift code counts toward the Codes tab number. 1 to 168 hours.</value></data>
+  <data name="Admin.Settings.LanguageButton" xml:space="preserve"><value>Language button in the header</value></data>
+  <data name="Admin.Settings.LanguageButtonHelp" xml:space="preserve"><value>Off: language is chosen only on the Appearance and language page.</value></data>
+  <data name="Admin.Settings.SubnavStrip" xml:space="preserve"><value>Page strip on phones</value></data>
+  <data name="Admin.Settings.SubnavStripHelp" xml:space="preserve"><value>The row of the current tab's pages under the header on phones.</value></data>
+  <data name="Admin.Settings.TabbarSearchButton" xml:space="preserve"><value>Search button above the phone tab bar</value></data>
+  <data name="Admin.Settings.TabbarSearchButtonHelp" xml:space="preserve"><value>The round search button that floats above the tab bar on phones.</value></data>
+  <data name="Admin.Error.CodesBadgeFreshHoursRange" xml:space="preserve"><value>The hours a code counts as new must be a whole number from 1 to 168.</value></data>
   <data name="Page.Advisor" xml:space="preserve"><value>Advisor</value></data>
   <data name="Page.Pairings" xml:space="preserve"><value>KvK pairings</value></data>
   <data name="Page.ComparePlayers" xml:space="preserve"><value>Compare players</value></data>
@@ -3830,6 +3891,8 @@
   <data name="Page.admin-controls.Words" xml:space="preserve"><value>controls, switches, maintenance, pause, on off</value></data>
   <data name="Page.admin-password.Words" xml:space="preserve"><value>password, owner password, change, security</value></data>
   <data name="Page.admin-quota.Words" xml:space="preserve"><value>quota, planner, budget, api calls, spend, what if</value></data>
+  <data name="Page.admin-allianceaccents.Words" xml:space="preserve"><value>alliance colours, colors, accent, hue, tag</value></data>
+  <data name="Page.admin-style.Words" xml:space="preserve"><value>style guide, components, design, colours</value></data>
   <data name="Page.admin-traffic.Words" xml:space="preserve"><value>traffic, visitors, requests, analytics</value></data>
   <data name="Page.admin-blocking.Words" xml:space="preserve"><value>blocking, block, ban, ip, rate limit</value></data>
   <data name="Page.admin-audit.Words" xml:space="preserve"><value>audit log, changes, who did, history</value></data>
@@ -3989,7 +4052,6 @@
   <data name="Settings.GameData.HistoryKeepDays.Help" xml:space="preserve"><value>Older lines of the change history of game-table rows are deleted when the site starts.</value></data>
   <data name="Settings.GameData.KvkPrepDays" xml:space="preserve"><value>Days in the KvK prep window</value></data>
   <data name="Settings.GameData.KvkPrepDays.Help" xml:space="preserve"><value>How many days the Advisor treats as KvK preparation. A day with no row in the KvK prep days table simply has no advice.</value></data>
-  <data name="Admin.Cat.GameData" xml:space="preserve"><value>Game data</value></data>
   <data name="Admin.Tab.GameData" xml:space="preserve"><value>Tables</value></data>
   <data name="Page.admin-gamedata.Words" xml:space="preserve"><value>game data, tables, building costs, csv, import, export, source, checked on</value></data>
   <data name="Admin.GameData.Title" xml:space="preserve"><value>Game data</value></data>
@@ -4102,4 +4164,9 @@
   <data name="Settings.GameData.GridPageRows.Help" xml:space="preserve"><value>How many rows the table page shows at once.</value></data>
   <data name="Settings.GameData.HistoryShown" xml:space="preserve"><value>Changes shown in a table's history</value></data>
   <data name="Settings.GameData.HistoryShown.Help" xml:space="preserve"><value>How many of the latest row changes the table page lists.</value></data>
+  <data name="Page.my-alliance.Words" xml:space="preserve"><value>my alliance, alliance, guild, tag, members</value></data>
+  <data name="Page.scout-search.Words" xml:space="preserve"><value>search, find, scout, player, players, alliance, governor, lookup</value></data>
+  <data name="Page.compare.Words" xml:space="preserve"><value>compare, versus, vs, side by side, players, alliances</value></data>
+  <data name="Page.appearance.Words" xml:space="preserve"><value>appearance, theme, language, dark, light, night, arabic, english, device, forget</value></data>
+  <data name="Shell.LanguageButton" xml:space="preserve"><value>Language: {0} ({1})</value></data>
 </root>

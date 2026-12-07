@@ -26,7 +26,7 @@ public sealed class PublicHomeJourney(JourneySite site, Browser browser)
             {
                 var page = journey.Page;
                 var kid = SeededSite.KingdomId.ToString(CultureInfo.InvariantCulture);
-                string[] guestPages = ["/", "/kvk", $"/kvk/{kid}", "/kvk/matchups", "/events", $"/events/{kid}"];
+                string[] guestPages = ["/", "/appearance", "/intel", "/intel/compare", "/kvk", $"/kvk/{kid}", "/kvk/matchups", "/events", $"/events/{kid}"];
                 foreach (var path in guestPages)
                     await AssertFitsAsync(journey, path, width, language);
 

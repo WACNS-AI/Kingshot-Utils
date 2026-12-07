@@ -40,8 +40,7 @@ public sealed class HomeService(
     ISiteSettingsService? settings = null,
     IAccessService? access = null,
     Kingshot_Utils.Features.Privacy.IPlayerPrivacy? privacy = null,
-    IEntryContext? entry = null,
-    BrowseOtherGate? browse = null
+    IEntryContext? entry = null
 )
 {
     public async Task<HomeVm> GetAsync(CancellationToken ct)
@@ -120,7 +119,7 @@ public sealed class HomeService(
 
     /// <summary>
     /// The kingdom this visit opens on: the player's own, the one this device viewed last, or the site's (<see cref="IEntryContext"/>).
-    /// A remembered kingdom the visitor may not browse (the "other kingdoms" gate) is skipped for the personal or site home.
+    /// A remembered kingdom or alliance the visitor may not open is already dropped by the entry context.
     /// </summary>
     private async Task<(int Kid, string? Tag, bool Personal, EntrySource Source)?> ResolveAsync(CancellationToken ct)
     {
@@ -129,13 +128,8 @@ public sealed class HomeService(
 
         if (await entry.KingdomAsync(ct) is not { } k)
             return null;
-        if (k.Source == EntrySource.Remembered && browse is not null && await browse.BlockedAsync(k.Kid, ct) is not null)
-            return await homes.ResolveAsync(ct) is { } h ? (h.Kid, h.Tag, h.Personal, h.Personal ? EntrySource.Personal : EntrySource.Site) : null;
-
+        // The entry context already drops a remembered kingdom or alliance this visitor may not open.
         var alliance = await entry.AllianceAsync(ct);
-        // A cookie-remembered alliance is loaded only where the alliance page itself would open for this visitor (the site's and the player's own are exempt).
-        if (alliance is { Source: EntrySource.Remembered } && (access is null || !await access.CanAsync("alliance.lookup", ct)))
-            alliance = null;
         return (k.Kid, alliance is { } a && a.Kid == k.Kid ? a.Tag : null, k.Source == EntrySource.Personal, k.Source);
     }
 

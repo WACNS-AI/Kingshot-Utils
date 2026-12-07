@@ -278,6 +278,33 @@
     transform: scaleX(-1) rotate(90deg);
   }
 
+  /* Find a page: a full-width search field above the categories; links that do not match are hidden while it has text. */
+  .k-adm-find {
+    display: grid;
+    gap: var(--k-space-1);
+    margin-block-end: var(--k-space-2);
+  }
+
+  .k-adm-find-input {
+    inline-size: 100%;
+    min-block-size: var(--k-tap);
+  }
+
+  .k-adm-find-status {
+    margin: 0;
+    color: var(--k-text-2);
+    font-size: var(--k-text-xs);
+  }
+
+  .k-adm-find-status:empty {
+    display: none;
+  }
+
+  .k-adm-nav [data-find][hidden],
+  .k-adm-nav li[hidden] {
+    display: none;
+  }
+
   .k-adm-pages {
     display: grid;
     gap: 2px;

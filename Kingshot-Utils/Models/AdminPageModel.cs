@@ -29,6 +29,7 @@ public sealed class SettingsForm
     public int? ListPageSize { get; set; }
     public int? AdminListPageSize { get; set; }
     public int? RosterShowAllMax { get; set; }
+    public bool? AdminMenuFind { get; set; }
     public int? SummaryCacheSeconds { get; set; }
     public int? SummaryTimeoutSeconds { get; set; }
     public int? TrafficMaxWindowDays { get; set; }
@@ -64,6 +65,11 @@ public sealed class SettingsForm
     public int? RecallDays { get; set; }
     public int? KvkEntryLiveRows { get; set; }
     public int? WelcomeCodesShown { get; set; }
+    public bool? CodesTabBadge { get; set; }
+    public int? CodesBadgeFreshHours { get; set; }
+    public bool? LanguageButton { get; set; }
+    public bool? SubnavStrip { get; set; }
+    public bool? TabbarSearchButton { get; set; }
     public string? DefaultTheme { get; set; }
 
     /// <summary>The ticked theme boxes. Only meaningful when <see cref="EnabledThemesPosted"/> is set (a form that did not carry the boxes keeps the stored list).</summary>
@@ -102,6 +108,7 @@ public sealed class SettingsForm
             ListPageSize = s.ListPageSize,
             AdminListPageSize = s.AdminListPageSize,
             RosterShowAllMax = s.RosterShowAllMax,
+            AdminMenuFind = s.AdminMenuFind,
             SummaryCacheSeconds = s.SummaryCacheSeconds,
             SummaryTimeoutSeconds = s.SummaryTimeoutSeconds,
             TrafficMaxWindowDays = s.TrafficMaxWindowDays,
@@ -135,6 +142,11 @@ public sealed class SettingsForm
             RecallDays = s.RecallDays,
             KvkEntryLiveRows = s.KvkEntryLiveRows,
             WelcomeCodesShown = s.WelcomeCodesShown,
+            CodesTabBadge = s.CodesTabBadge,
+            CodesBadgeFreshHours = s.CodesBadgeFreshHours,
+            LanguageButton = s.LanguageButton,
+            SubnavStrip = s.SubnavStrip,
+            TabbarSearchButton = s.TabbarSearchButton,
             DefaultTheme = s.DefaultTheme,
             EnabledThemes = s.EnabledThemes.ToList(),
             EnabledThemesPosted = true,

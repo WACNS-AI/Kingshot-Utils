@@ -24,6 +24,7 @@ public static class GiftCodesServiceCollectionExtensions
         services.AddSingleton<GiftCodeParsers>();
         services.AddSingleton<GiftCodeFetcher>();
         services.AddSingleton<GiftCodeStore>();
+        services.AddSingleton<CodesBadge>();
         services.AddSingleton<GiftCodeSourceStore>();
         services.AddSingleton<GiftCodeCheckService>();
         services.AddSingleton<GiftCodeJob>();

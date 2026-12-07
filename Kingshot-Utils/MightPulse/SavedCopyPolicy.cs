@@ -34,13 +34,19 @@ public static class SavedCopyPolicy
 
     /// <summary>
     /// The saved-copy reason for a failed live answer, or null when a saved copy must not stand in for it (found, not found, bad
-    /// request, still fetching, a bot refused on purpose, a stored-only page).
+    /// request, still fetching, a bot refused on purpose, a refused or unauthorized call, a stored-only page).
     /// </summary>
     public static string? ReasonFor(MightPulseStatus status, string? errorCode)
     {
         switch (status)
         {
-            case MightPulseStatus.Ok or MightPulseStatus.Pending or MightPulseStatus.NotFound or MightPulseStatus.InvalidRequest:
+            // A refusal (403, such as mighty_required, or a local refusal) or a rejected key is a real problem to show, not a busy server.
+            case MightPulseStatus.Ok
+            or MightPulseStatus.Pending
+            or MightPulseStatus.NotFound
+            or MightPulseStatus.InvalidRequest
+            or MightPulseStatus.Forbidden
+            or MightPulseStatus.Unauthorized:
                 return null;
         }
 

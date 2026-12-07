@@ -15,11 +15,11 @@ public sealed record ShellModel(
     string Canonical,
     IReadOnlyList<NavTab> Tabs,
     string? ActiveTab,
+    string? ActiveItem,
     ThemeId Theme,
     string Mood,
     int? AllianceHue,
     string Section,
-    bool SectionInMenu,
     string ReturnUrl,
     string PageUrl,
     string? Banner,
@@ -30,18 +30,25 @@ public sealed record ShellModel(
     bool IsOwner,
     string? DisplayName,
     string? AvatarUrl,
-    DateTime NowUtc
+    DateTime NowUtc,
+    ShellOptions Options,
+    IReadOnlyList<MeLink> MeLinks,
+    int CodesBadge
 )
 {
     public bool SignedIn => UserId is not null;
 
     public string? HomeKid => Home?.Kid.ToString(CultureInfo.InvariantCulture);
 
-    public NavTab? More => Tabs.FirstOrDefault(t => t.Id == "more");
+    /// <summary>The tab being shown as active, with its pages (null when the page is in no tab).</summary>
+    public NavTab? Active => ActiveTab is null ? null : Tabs.FirstOrDefault(t => t.Id == ActiveTab);
 
-    /// <summary><c>"page"</c> for the link of the page being shown (for <c>aria-current</c>), else null.</summary>
-    public string? Current(string section) => SectionInMenu && section == Section ? "page" : null;
+    /// <summary><c>"page"</c> for the item of the page being shown (for <c>aria-current</c>), else null.</summary>
+    public string? Current(string itemKey) => itemKey == ActiveItem ? "page" : null;
 
-    /// <summary>The links of a tab; the account page is for signed-in visitors (others use the sign-in link in the header).</summary>
-    public IEnumerable<NavLink> Visible(NavTab tab) => tab.Links.Where(l => l.Section != "account" || SignedIn);
+    /// <summary>The language the page is in, as the header button shows it.</summary>
+    public CultureInfo CurrentCulture => Cultures.FirstOrDefault(c => c.Name == Culture) ?? CultureInfo.GetCultureInfo(Culture);
 }
+
+/// <summary>The owner's switches for the shell (Admin &gt; Settings &gt; Navigation).</summary>
+public sealed record ShellOptions(bool LanguageButton, bool SubnavStrip, bool TabbarSearchButton, bool CodesBadge);
