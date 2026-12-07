@@ -231,7 +231,7 @@ public class InsightEngineTests : IClassFixture<SiteFactory>
     public async Task An_alliance_gets_a_growth_line_a_share_of_the_kingdom_and_an_active_ratio_from_a_complete_roster()
     {
         var k = Kit();
-        await k.Alliance(77, 240, "AAA", InsightKit.Weekly(3, 10_000_000, 28));
+        await k.Alliance(77, 240, "AAA", InsightKit.Weekly(1.5, 10_000_000, 28)); // alliance thresholds: grow 0.5, surge 2.5
         await k.Kingdom(240, InsightKit.Weekly(1, 100_000_000, 28));
         for (var i = 0; i < 4; i++)
             await k.Player(40 + i, 240, Enumerable.Range(0, 29).Select(d => (d, 1_000_000L + (i < 3 ? 10_000L * (28 - d) : 0))), 77, "AAA");

@@ -361,7 +361,8 @@ public sealed class InsightEngine(
     private static IEnumerable<Neighbour> NeighboursOf(IReadOnlyList<SamplePlayer> sample, long uid, long mine, int perSide)
     {
         var others = sample.Where(p => p.Uid != uid && p.Power is not null).ToList();
-        int RankOf(long v) => 1 + others.Count(p => p.Power > v);
+        // Ranks are counted over everyone visible, the player included, so a neighbour just below has a gap of +1.
+        int RankOf(long v) => 1 + sample.Count(p => p.Power > v);
         var myRank = RankOf(mine);
         var above = others.Where(p => p.Power > mine).OrderBy(p => p.Power).Take(perSide);
         var below = others.Where(p => p.Power <= mine).OrderByDescending(p => p.Power).Take(perSide);
