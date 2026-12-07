@@ -1,0 +1,4 @@
+@model int
+@using Kingshot_Utils.Localization
+@* The count on the Codes tab: the number is drawn for the eye, the spoken text says what it counts (never colour alone). *@
+<span class="k-tab-badge" aria-hidden="true">@(Model > 99 ? "99+" : Model.ToString(System.Globalization.CultureInfo.InvariantCulture))</span><span class="k-sr">@L[Plural.Key("Nav.Codes.Badge", Model), Model]</span>

@@ -146,7 +146,7 @@ public class KingdomPagingTests
     {
         using var f = FactoryWith(WithKingdom());
         var removals = f.Services.GetRequiredService<PlayerRemovals>();
-        var id = await removals.RequestAsync("183828662", null, "please", null, CancellationToken.None);
+        var id = (await removals.RequestAsync("183828662", null, "please", null, CancellationToken.None)).RequestId;
         Assert.True(await removals.AcceptAsync(id, null, CancellationToken.None));
 
         var (status, html) = await GetAsync(f, "/kingdoms/1241/boards/personal_power");
@@ -155,5 +155,24 @@ public class KingdomPagingTests
         Assert.Contains("data-removed-player", html);
         Assert.DoesNotContain("href=\"/players/183828662\"", html);
         Assert.Matches("<tr[^>]*data-board-row", html);
+    }
+
+    [Fact]
+    public async Task Leaderboard_drops_the_removed_player_row_when_the_board_setting_is_drop()
+    {
+        using var f = FactoryWith(WithKingdom());
+        var removals = f.Services.GetRequiredService<PlayerRemovals>();
+        var id = (await removals.RequestAsync("183828662", null, "please", null, CancellationToken.None)).RequestId;
+        Assert.True(await removals.AcceptAsync(id, null, CancellationToken.None));
+        var (_, masked) = await GetAsync(f, "/kingdoms/1241/boards/personal_power");
+        var settings = f.Services.GetRequiredService<ISiteSettingsService>();
+
+        await settings.SaveAsync((await settings.GetAsync()) with { PrivacySurfaceBoard = "drop" });
+        var (status, dropped) = await GetAsync(f, "/kingdoms/1241/boards/personal_power");
+
+        Assert.Equal(HttpStatusCode.OK, status);
+        Assert.Contains("data-removed-player", masked);
+        Assert.DoesNotContain("data-removed-player", dropped);
+        Assert.Matches("<tr[^>]*data-board-row", dropped); // the other rows are still there
     }
 }

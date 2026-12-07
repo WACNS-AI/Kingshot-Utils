@@ -165,7 +165,7 @@ Eight rules (G1 to G8) that extend Aurora and do not replace it.
 
 ## Logo
 
-The crest is a pointed-base shield in brushed silver with a "K" monogram, and a soft glow that takes the current theme's accent. It lives in `wwwroot/img/k/` (`mark.svg`, `mark-on-dark.svg`, `favicon.svg`, `favicon.ico`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`, `og-default.png`) and is drawn in pages by the `K/_Crest` partial (decorative, empty alt; the brand name beside it names the site). It has no crown and no game artwork and must not resemble the official Kingshot logo. The site name is "Kingdom Command" (Arabic: قيادة المملكة).
+The crest is a pointed-base shield in brushed silver with a "K" monogram, and a soft glow that takes the current theme's accent. It lives in `wwwroot/img/k/` (`mark.svg`, `mark-on-dark.svg`, `favicon.svg`, `favicon.ico`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` (the crest at 80% size on the Night ground, for launcher masks), `apple-touch-icon.png`, `og-default.png`) and is drawn in pages by the `K/_Crest` partial (decorative, empty alt; the brand name beside it names the site). It has no crown and no game artwork and must not resemble the official Kingshot logo. The site name is "Kingdom Command" (Arabic: قيادة المملكة).
 
 ## Colors
 

@@ -55,6 +55,10 @@
         (nameof(QuotaForm.AutoRefreshAgeHours), "Admin.Usage.Set.ColdHours", null),
         (nameof(QuotaForm.AutoRefreshBatchSeconds), "Admin.Usage.Set.BatchSeconds", null),
     ];
+    (string Name, string Label, string? Help)[] savedNumbers =
+    [
+        (nameof(QuotaForm.SavedCopyMaxAgeDays), "Admin.Usage.Set.SavedDays", null),
+    ];
     (string Name, string Label, string? Help)[] freshnessNumbers =
     [
         (nameof(QuotaForm.BackgroundMaxAgeMinutes), "Admin.Usage.Set.BackgroundMaxAge", null),
@@ -256,6 +260,11 @@
                     @grid(onViewNumbers)
                     <p class="k-ad-mute">@L["Admin.Usage.Set.OnViewHelp"]</p>
                 </div>;
+                Func<object?, IHtmlContent> savedBody = @<div class="k-ad-stack">
+                    <k-check type="switch" id="q-saved" name="SavedCopyFallback" value="true" label="@L["Admin.Usage.Set.SavedOn"].Value" checked="@f.SavedCopyFallback" />
+                    @grid(savedNumbers)
+                    <p class="k-ad-mute">@L["Admin.Usage.Set.SavedHelp"]</p>
+                </div>;
                 Func<object?, IHtmlContent> freshnessBody = @<div class="k-ad-stack">
                     @grid(freshnessNumbers)
                     <p class="k-ad-mute">@L["Admin.Usage.Set.FreshnessHelp"]</p>
@@ -274,6 +283,7 @@
             <partial name="K/_Fold" model='new KFoldVm("q-sources", L["Admin.Usage.Group.Sources"].Value, true, sourcesBody(null))' />
             <partial name="K/_Fold" model='new KFoldVm("q-budget", L["Admin.Usage.Group.Budget"].Value, open, budgetBody(null))' />
             <partial name="K/_Fold" model='new KFoldVm("q-onview-fold", L["Admin.Usage.Group.OnView"].Value, open, onViewBody(null))' />
+            <partial name="K/_Fold" model='new KFoldVm("q-saved-fold", L["Admin.Usage.Group.Saved"].Value, open, savedBody(null))' />
             <partial name="K/_Fold" model='new KFoldVm("q-freshness", L["Admin.Usage.Group.Freshness"].Value, open, freshnessBody(null))' />
             <partial name="K/_Fold" model='new KFoldVm("q-home", L["Admin.Usage.Group.Home"].Value, open, homeBody(null))' />
             <partial name="K/_Fold" model='new KFoldVm("q-bots", L["Admin.Usage.Group.Bots"].Value, open, botsBody(null))' />

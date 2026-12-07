@@ -42,7 +42,7 @@ public static class DataGroups
             "images",
             "search_rebuild_state",
         ],
-        [DataGroup.Logs] = ["request_log", "error_log", "app_log", "audit_log", "api_calls", "site_requests", "login_failures", "job_status"],
+        [DataGroup.Logs] = ["request_log", "error_log", "app_log", "audit_log", "api_calls", "quota_plan_days", "site_requests", "login_failures", "job_status"],
         [DataGroup.GiftCodes] = ["gift_codes", "gift_code_runs", "gift_code_redemptions", "gift_redeem_state", "claim_runs", "claim_run_codes"],
         [DataGroup.Events] = ["events", "event_signups", "event_lineup_slots", "bear_hunts", "bear_hunt_entries"],
     }.ToFrozenDictionary();
@@ -69,6 +69,10 @@ public static class DataGroups
         // Site setup
         "site_settings",
         "app_settings",
+        // Game data the owner curates (S2-7): a reset of fetched game data never touches it
+        "game_tables",
+        "game_rows",
+        "game_row_history",
         "admin_credentials",
         "api_keys",
         "api_key_accounts",

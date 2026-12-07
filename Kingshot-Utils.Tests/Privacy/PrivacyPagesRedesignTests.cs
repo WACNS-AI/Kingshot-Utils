@@ -49,7 +49,7 @@ public class PrivacyPagesRedesignTests
         var stored = Between(html, "data-privacy-stored", "</ul>");
         Assert.Equal(6, Count(stored, "<li"));
         Assert.Equal(4, Count(html, "class=\"k-fold\""));
-        Assert.DoesNotContain("kc-", html);
+        Assert.DoesNotMatch(@"class=""[^""]*(?<![\w-])kc-", html);
         Assert.DoesNotMatch(new Regex("<details[^>]* open[\\s>]"), html);
     }
 

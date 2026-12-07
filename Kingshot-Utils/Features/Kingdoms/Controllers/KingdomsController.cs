@@ -1,6 +1,8 @@
+using Kingshot_Utils.Features.Privacy;
 using System.Globalization;
 using Kingshot_Utils.Features.Access;
 using Kingshot_Utils.Features.Accounts;
+using Kingshot_Utils.Features.Entry;
 using Kingshot_Utils.Features;
 using Kingshot_Utils.Features.Input;
 using Kingshot_Utils.Features.Kingdoms;
@@ -15,14 +17,15 @@ namespace Kingshot_Utils.Features.Kingdoms.Controllers;
 
 [Route("kingdoms")]
 [EnableRateLimiting(LiveApiRateLimiting.PolicyName)]
+[ListsPlayers(PrivacySurface.Board)]
 public sealed class KingdomsController(
     KingdomService kingdoms,
     BrowseOtherGate browse,
     IAccessService access,
     ScoutHubBuilder hub,
-    Kingshot_Utils.Features.SitePages.PlayerRemovals removals,
+    Kingshot_Utils.Features.Privacy.IPlayerPrivacy privacy,
     ISiteSettingsService settings,
-    HomeKingdomResolver homes
+    IEntryContext entry
 ) : Controller
 {
     [HttpGet("")]
@@ -33,8 +36,9 @@ public sealed class KingdomsController(
         // A page past the last one goes to the last page, so a stale link still lands on rows.
         if (list.Model is { } rows && rows.IsEmpty && rows.Total > 0 && rows.Page > 1)
             return Redirect($"/kingdoms?page={rows.Pages}");
-        var home = await homes.ResolveAsync(ct);
-        return IndexView(list, home is null ? null : new KingdomHome(home.Kid));
+        var kingdom = await entry.KingdomAsync(ct);
+        var tag = kingdom is null ? null : (await entry.AllianceAsync(ct)) is { } a && a.Kid == kingdom.Kid ? a.Tag : null;
+        return IndexView(list, kingdom is null ? null : new KingdomHome(kingdom.Kid, kingdom.Source == EntrySource.Remembered, tag));
     }
 
     [HttpGet("go")]
@@ -43,7 +47,7 @@ public sealed class KingdomsController(
             ? Redirect($"/kingdoms/{id.ToString(CultureInfo.InvariantCulture)}")
             : View("~/Features/Scout/Views/Scout/Index.cshtml", await hub.BuildAsync("kingdoms", goValue: kid, goInvalid: true, ct: ct));
 
-    [HttpGet("{kid:int}")]
+    [HttpGet("{kid:int}"), ServiceFilter(typeof(RememberVisitFilter))]
     public async Task<IActionResult> Details(int kid, string? open, CancellationToken ct)
     {
         if (ValidKid(kid) && await browse.BlockedAsync(kid, ct) is { } gate)
@@ -85,7 +89,9 @@ public sealed class KingdomsController(
         Paged<BoardRowVm>? rows = null;
         if (board.Model is { } b)
         {
-            rows = ListSlice.Page(b.Rows, request);
+            // Masked (the default): the row keeps its rank and totals and the view hides the name. Drop: the row is removed here.
+            var shown = await privacy.FilterAsync(b.Rows, r => PlayerRef.OfGovernor(r.GovernorId), PrivacySurface.Board, ct);
+            rows = ListSlice.Page(shown, request);
             // A page past the last one goes to the last page, so a stale link still lands on rows.
             if (rows.IsEmpty && rows.Total > 0 && rows.Page > 1)
                 return Redirect(
@@ -93,7 +99,7 @@ public sealed class KingdomsController(
                 );
         }
 
-        return View("Leaderboard", new KingdomBoardPageVm(kid, slug, board, await removals.RemovedGovernorIdsAsync(ct), rows));
+        return View("Leaderboard", new KingdomBoardPageVm(kid, slug, board, await privacy.OptedOutGovernorIdsAsync(ct), rows));
     }
 
     private IActionResult IndexView(PageResult<Paged<KingdomListItemVm>> page, KingdomHome? home) =>

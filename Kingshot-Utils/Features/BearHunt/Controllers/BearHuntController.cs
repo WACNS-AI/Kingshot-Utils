@@ -11,7 +11,14 @@ namespace Kingshot_Utils.Features.BearHunt.Controllers;
 /// <summary>The public Bear Hunt report (main spec §7.14) and each hunt's results. Viewing is a Feature access key.</summary>
 [Route("bear-hunt")]
 [RequireFeature(BearHuntFeatures.View)]
-public sealed class BearHuntController(BearHuntService bearHunt, IAuthorizationService authorization, ISiteSettingsService settings)
+public sealed class BearHuntController(
+    BearHuntService bearHunt,
+    IAuthorizationService authorization,
+    ISiteSettingsService settings,
+    Kingshot_Utils.Features.Events.GameCalendarService calendar,
+    TimeProvider time,
+    IAccessService access
+)
     : Controller
 {
     [HttpGet("")]
@@ -20,6 +27,19 @@ public sealed class BearHuntController(BearHuntService bearHunt, IAuthorizationS
         var (report, s) = await bearHunt.ReportAsync(ct);
         var size = s.ListPageSize;
         var pageHunts = await bearHunt.HuntsPageAsync(PageRequest.From(hunts, size), ct);
+        var now = time.GetUtcNow().UtcDateTime;
+        DateTime? nextHunt = pageHunts.Items.Where(x => x.Hunt.HuntUtc > now).Select(x => (DateTime?)x.Hunt.HuntUtc).OrderBy(x => x).FirstOrDefault();
+        if (nextHunt is null && pageHunts.Total == 0 && await access.CanAsync(Kingshot_Utils.Features.Events.EventFeatures.Calendar, ct))
+        {
+            // No hunt is stored: the next calendar event named like a bear hunt (the schedule's own words), if any.
+            try
+            {
+                nextHunt = (await calendar.GetAsync(System.Globalization.CultureInfo.CurrentUICulture, ct))
+                    .Items.FirstOrDefault(i => i.StartsUtc > now && (i.TypeSlug.Contains("bear", StringComparison.OrdinalIgnoreCase) || i.Name.Contains("bear", StringComparison.OrdinalIgnoreCase)))
+                    ?.StartsUtc;
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException) { }
+        }
         return View(
             new BearHuntPageVm(
                 report,
@@ -32,6 +52,9 @@ public sealed class BearHuntController(BearHuntService bearHunt, IAuthorizationS
                 BearHuntSlice.Of(report.Unreliable, PageRequest.From(unreliable, size)),
                 BearHuntSlice.Of(report.Promotion, PageRequest.From(promotion, size))
             )
+            {
+                NextHuntUtc = nextHunt,
+            }
         );
     }
 

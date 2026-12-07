@@ -126,7 +126,8 @@ public class Batch6AccessibilityTests(HistorySite env) : IClassFixture<HistorySi
         Assert.Equal(HttpStatusCode.NotFound, (await owner.GetAsync("/history/quiet")).StatusCode);
 
         var page = await Html(owner, "/privacy");
-        Assert.DoesNotContain("data-nav=\"watchlist\"", page);
+        Assert.DoesNotContain("data-nav=\"scout.targets\"", page);
+        Assert.DoesNotContain("data-nav=\"alliance.activity\"", page);
     }
 
     /// <summary>The home alliance with one member who never signals, so the Quiet fold has a row.</summary>

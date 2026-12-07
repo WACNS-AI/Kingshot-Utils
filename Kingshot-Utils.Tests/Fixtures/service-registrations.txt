@@ -44,6 +44,8 @@ Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.Me.Gov
     Singleton factory
 Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.Me.UserLocaleChanged>
     Singleton factory
+Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.GameData.GameTableChanged>
+    Singleton factory
 Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Settings.SiteSettingsChanged>
     Singleton factory
     Singleton factory
@@ -97,6 +99,10 @@ Kingshot_Utils.Features.BearHunt.BearHuntService
     Singleton Kingshot_Utils.Features.BearHunt.BearHuntService
 Kingshot_Utils.Features.BearHunt.BearHuntStore
     Singleton Kingshot_Utils.Features.BearHunt.BearHuntStore
+Kingshot_Utils.Features.Entry.IEntryContext
+    Scoped Kingshot_Utils.Features.Entry.EntryContext
+Kingshot_Utils.Features.Entry.RememberVisitFilter
+    Scoped Kingshot_Utils.Features.Entry.RememberVisitFilter
 Kingshot_Utils.Features.Events.EventScheduleJob
     Singleton Kingshot_Utils.Features.Events.EventScheduleJob
 Kingshot_Utils.Features.Events.EventStore
@@ -111,6 +117,8 @@ Kingshot_Utils.Features.Events.LineupService
     Singleton Kingshot_Utils.Features.Events.LineupService
 Kingshot_Utils.Features.Events.SignupService
     Singleton Kingshot_Utils.Features.Events.SignupService
+Kingshot_Utils.Features.GiftCodes.CodesBadge
+    Singleton Kingshot_Utils.Features.GiftCodes.CodesBadge
 Kingshot_Utils.Features.GiftCodes.GiftCodeCheckService
     Singleton Kingshot_Utils.Features.GiftCodes.GiftCodeCheckService
 Kingshot_Utils.Features.GiftCodes.GiftCodeJob
@@ -211,6 +219,26 @@ Kingshot_Utils.Features.Plans.PlanService
     Singleton Kingshot_Utils.Features.Plans.PlanService
 Kingshot_Utils.Features.Players.PlayerService
     Scoped Kingshot_Utils.Features.Players.PlayerService
+Kingshot_Utils.Features.Privacy.IOptOutService
+    Singleton Kingshot_Utils.Features.Privacy.OptOutService
+Kingshot_Utils.Features.Privacy.IPlayerPrivacy
+    Singleton Kingshot_Utils.Features.Privacy.PlayerPrivacy
+Kingshot_Utils.Features.Quota.IQuotaConsumer
+    Singleton Kingshot_Utils.Crawler.CrawlerQuotaConsumer
+    Singleton Kingshot_Utils.Features.GiftCodes.Redeem.RosterSyncQuotaConsumer
+    Singleton Kingshot_Utils.Features.History.SnapshotQuotaConsumer
+    Singleton Kingshot_Utils.Features.Quota.VisitorsQuotaConsumer
+    Singleton Kingshot_Utils.MightPulse.Storage.HomeKvkScoresQuotaConsumer
+    Singleton Kingshot_Utils.MightPulse.Storage.HomeRefreshQuotaConsumer
+    Singleton Kingshot_Utils.MightPulse.Storage.RefreshOnViewQuotaConsumer
+Kingshot_Utils.Features.Quota.IQuotaPlanner
+    Singleton Kingshot_Utils.Features.Quota.QuotaPlanner
+Kingshot_Utils.Features.Quota.QuotaFactsService
+    Singleton Kingshot_Utils.Features.Quota.QuotaFactsService
+Kingshot_Utils.Features.Quota.QuotaPlanJob
+    Singleton Kingshot_Utils.Features.Quota.QuotaPlanJob
+Kingshot_Utils.Features.Quota.QuotaPlanStore
+    Singleton Kingshot_Utils.Features.Quota.QuotaPlanStore
 Kingshot_Utils.Features.Scout.ScoutHubBuilder
     Scoped Kingshot_Utils.Features.Scout.ScoutHubBuilder
 Kingshot_Utils.Features.Search.SiteSearch
@@ -239,6 +267,14 @@ Kingshot_Utils.Features.ViewAs.ViewAsStore
     Singleton Kingshot_Utils.Features.ViewAs.ViewAsStore
 Kingshot_Utils.Features.ViewAs.ViewAsTicketCodec
     Singleton Kingshot_Utils.Features.ViewAs.ViewAsTicketCodec
+Kingshot_Utils.GameData.GameDataService
+    Singleton Kingshot_Utils.GameData.GameDataService
+Kingshot_Utils.GameData.GameDataStore
+    Singleton Kingshot_Utils.GameData.GameDataStore
+Kingshot_Utils.GameData.IGameData
+    Singleton factory
+Kingshot_Utils.GameData.IGameTableSeedSource
+    Singleton Kingshot_Utils.GameData.AdvisorGameTableSeeds
 Kingshot_Utils.Jobs.IJobLeadership
     Singleton Kingshot_Utils.Jobs.MySqlJobLeadership
 Kingshot_Utils.Jobs.JobStatus
@@ -306,6 +342,33 @@ Kingshot_Utils.Settings.ISettings
     Singleton factory
 Kingshot_Utils.Settings.ISiteSettingsService
     Singleton factory
+Kingshot_Utils.Settings.SettingDef
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
 Kingshot_Utils.Settings.SettingsGroupService
     Singleton Kingshot_Utils.Settings.SettingsGroupService
 Kingshot_Utils.Settings.SettingsSnapshot
@@ -321,6 +384,7 @@ Microsoft.AspNetCore.Authorization.IAuthorizationMiddlewareResultHandler
     Singleton Kingshot_Utils.Admin.AdminAuth+OwnerResultHandler
 Microsoft.Extensions.Hosting.IHostedService
     Singleton Kingshot_Utils.Settings.RetiredSettingsSweep
+    Singleton Kingshot_Utils.GameData.GameDataSeeder
     Singleton Kingshot_Utils.Search.SearchBackfill
     Singleton Kingshot_Utils.MightPulse.Storage.HomeRefreshJob
 Microsoft.Extensions.Logging.ILoggerProvider
@@ -335,6 +399,7 @@ HOSTED SERVICES (start order)
     Kingshot_Utils.Settings.RetiredSettingsSweep
     Kingshot_Utils.Diagnostics.DbLogWriter
     Kingshot_Utils.Features.Me.GovernorVerificationSweep
+    Kingshot_Utils.GameData.GameDataSeeder
     Kingshot_Utils.Features.History.SnapshotJob
     Kingshot_Utils.Features.Insights.InsightBaselineJob
     Kingshot_Utils.Search.SearchBackfill
@@ -354,6 +419,7 @@ HOSTED SERVICES (start order)
     Kingshot_Utils.MightPulse.Storage.BackgroundRefreshQueue
     Kingshot_Utils.MightPulse.Storage.HomeRefreshJob
     Kingshot_Utils.MightPulse.Site.SiteRequestLog
+    Kingshot_Utils.Features.Quota.QuotaPlanJob
     Kingshot_Utils.Features.GiftCodes.Runs.ClaimRunWorker
     Microsoft.AspNetCore.Hosting.GenericWebHostService
 TRYADD RESOLVED TYPES

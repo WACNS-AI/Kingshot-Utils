@@ -31,7 +31,7 @@ public class SnapshotRecorderTests : IClassFixture<SiteFactory>
         _db.ExecuteAsync("DELETE FROM stored_resources").GetAwaiter().GetResult();
         _store = new StoredResourceStore(
             _db,
-            snapshots: new SnapshotRecorder(_db, removals: f.Services.GetRequiredService<PlayerRemovals>())
+            snapshots: new SnapshotRecorder(_db, privacy: f.Services.GetRequiredService<Kingshot_Utils.Features.Privacy.IPlayerPrivacy>())
         );
     }
 
@@ -180,7 +180,7 @@ public class SnapshotRecorderTests : IClassFixture<SiteFactory>
         );
         try
         {
-            var site = new SnapshotRecorder(_db, removals: new PlayerRemovals(_db, TimeProvider.System, new NoEvents()));
+            var site = new SnapshotRecorder(_db, privacy: new Kingshot_Utils.Features.Privacy.PlayerPrivacy(new PlayerRemovals(_db, TimeProvider.System, new NoEvents())));
             var store = new StoredResourceStore(_db, snapshots: site);
 
             await store.SaveAsync(Copy("alliance:1241:NAM", TestFixtures.Read("alliance_full.json"), Nov14));

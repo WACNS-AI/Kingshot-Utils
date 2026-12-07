@@ -177,7 +177,7 @@ public class ScoutProfileTests
         var fake = FullFake();
         using var f = FactoryWith(fake);
         var removals = f.Services.GetRequiredService<PlayerRemovals>();
-        var id = await removals.RequestAsync("183828662", null, "please", null, CancellationToken.None);
+        var id = (await removals.RequestAsync("183828662", null, "please", null, CancellationToken.None)).RequestId;
         Assert.True(await removals.AcceptAsync(id, null, CancellationToken.None));
 
         var (status, html) = await GetAsync(f, Profile);

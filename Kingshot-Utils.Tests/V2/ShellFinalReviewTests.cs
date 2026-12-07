@@ -94,12 +94,11 @@ public class ShellFinalReviewTests
         using var f = Factory();
         var html = await PageAsync(f);
 
-        Assert.Matches("<a class=\"k-tab\" href=\"#more-sheet\"[^>]*data-k-sheet=\"more-sheet\"", html);
-        Assert.Matches("<a class=\"k-studio-open\" href=\"#studio-sheet\"[^>]*data-k-sheet=\"studio-sheet\"", html);
+        Assert.Matches("<a class=\"k-acct-btn k-me-btn\" href=\"#me-sheet\"[^>]*data-k-sheet=\"me-sheet\"", html);
         Assert.DoesNotContain("commandfor", html);
         Assert.DoesNotContain("command=\"show-modal\"", html);
         // The dialog closes with a link to "#" (no script) that sheet.js turns into close(); no form method=dialog is left.
-        Assert.Matches("<dialog class=\"k-sheet\" id=\"more-sheet\".*?<a class=\"k-sheet-close\" href=\"#\" data-k-sheet-close", Regex.Replace(html, @"\s+", " "));
+        Assert.Matches("<dialog class=\"k-sheet k-sheet--me\" id=\"me-sheet\".*?<a class=\"k-sheet-close\" href=\"#\" data-k-sheet-close", Regex.Replace(html, @"\s+", " "));
         Assert.DoesNotContain("k-sheet-close-form", html);
     }
 
@@ -126,7 +125,7 @@ public class ShellFinalReviewTests
         // Escape and focus return stay the dialog's own: showModal() plus a focus() on the trigger at close.
         Assert.Contains("dialog.showModal()", js);
         Assert.Contains("trigger.focus()", js);
-        // A shared #more-sheet address opens the modal and drops the hash, so the two views never show at once.
+        // A shared #me-sheet address opens the modal and drops the hash, so the two views never show at once.
         Assert.Contains("history.replaceState", js);
     }
 

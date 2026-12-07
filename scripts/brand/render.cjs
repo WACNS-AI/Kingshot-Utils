@@ -24,8 +24,8 @@ function crestInner(file, brushed = false) {
 }
 
 // Square icon: solid #000000 (Night --k-bg), crest 62% of the canvas height, centred.
-function squareIcon(size, file, brushed = false) {
-  const h = size * 0.62;
+function squareIcon(size, file, brushed = false, scale = 0.62) {
+  const h = size * scale;
   const w = h * 64 / 72;
   const x = (size - w) / 2;
   const y = (size - h) / 2;
@@ -58,6 +58,8 @@ const pngs = [
   ['apple-touch-icon.png', squareIcon(180, 'mark-on-dark.svg'), 180],
   ['icon-192.png', squareIcon(192, 'mark-on-dark.svg'), 192],
   ['icon-512.png', squareIcon(512, 'mark-on-dark.svg', true), 512],
+  // Maskable (PWA): the crest at 0.62 * 0.8 of the height keeps it inside the 80% safe circle a launcher's mask leaves.
+  ['icon-maskable-512.png', squareIcon(512, 'mark-on-dark.svg', true, 0.62 * 0.8), 512],
 ];
 for (const [name, svg, w] of pngs) render(svg, w, path.join(brand, name));
 

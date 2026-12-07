@@ -1,4 +1,4 @@
-// Theme studio (K/_LayoutHookStudio, K/_ThemeStudio). The form works without this file: it posts to /theme and the server answers
+// Theme studio (K/_ThemeStudio, the form on /appearance). The form works without this file: it posts to /theme and the server answers
 // with a redirect. With it, choosing a theme sets data-theme on <html> at once and saves the choice with fetch, so the sheet stays
 // open and nothing reloads. If the save fails, the page goes back to the theme it had and the form is left to submit normally.
 const root = document.documentElement;
@@ -74,40 +74,7 @@ function init(form) {
     }
 }
 
-// The account menu gets the same entry as the footer. Both open the one sheet.
-function addMenuEntry() {
-    const footerButton = document.querySelector(".k-studio-open");
-    const list = document.querySelector("#acct-pop .k-pop-list");
-    if (!footerButton || !list) {
-        return;
-    }
-    const item = document.createElement("li");
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "k-pop-link";
-    button.textContent = footerButton.textContent;
-    button.setAttribute("data-k-sheet", "studio-sheet");
-    button.setAttribute("commandfor", "studio-sheet");
-    button.setAttribute("command", "show-modal");
-    button.setAttribute("aria-haspopup", "dialog");
-    // The popover would stay open behind the sheet: close it as the entry opens the sheet (sheet.js and the invoker command open it).
-    button.addEventListener("click", () => {
-        const pop = document.getElementById("acct-pop");
-        if (pop && pop.hidePopover) {
-            try {
-                pop.hidePopover();
-            } catch (err) {
-                // Already closed.
-            }
-        }
-    });
-    item.appendChild(button);
-    const signOut = list.lastElementChild;
-    list.insertBefore(item, signOut);
-}
-
 const form = document.querySelector("form[data-theme-studio]");
 if (form) {
     init(form);
-    addMenuEntry();
 }

@@ -125,7 +125,7 @@ public class RedeemRunTests
     {
         using var env = new RedeemEnv();
         var removals = env.Get<PlayerRemovals>();
-        Assert.True(await removals.AcceptAsync(await removals.RequestAsync(Gid, null, "please", null), null));
+        Assert.True(await removals.AcceptAsync((await removals.RequestAsync(Gid, null, "please", null)).RequestId, null));
         env.KnowPlayer(Gid);
 
         Assert.Equal(RegisterResult.Registered, (await env.Players.RegisterSelfAsync(Gid)).Result);
@@ -142,7 +142,7 @@ public class RedeemRunTests
         using var env = new RedeemEnv();
         env.MightPulse.Alliance.Returns(Infrastructure.TestFixtures.Load<AllianceDto>("alliance_full.json"));
         var removals = env.Get<PlayerRemovals>();
-        Assert.True(await removals.AcceptAsync(await removals.RequestAsync("134423818", null, "please", null), null));
+        Assert.True(await removals.AcceptAsync((await removals.RequestAsync("134423818", null, "please", null)).RequestId, null));
 
         var first = await env.Players.RegisterRosterAsync(1241, "NAM", GiftCodePlayers.SourceOwner, CallPriority.Interactive);
         var again = await env.Players.RegisterRosterAsync(1241, "NAM", GiftCodePlayers.SourceSync, CallPriority.Background);

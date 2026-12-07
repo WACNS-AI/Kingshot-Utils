@@ -56,11 +56,12 @@ public class FactoryResetTests
                 await db.QueryAsync<string>("SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()")
             ).OrderBy(t => t, StringComparer.Ordinal);
             Assert.Equal(["player_removal_requests", "player_removals", "schema_migrations"], left);
-            Assert.Equal(1, await db.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM schema_migrations"));
+            Assert.Equal(FactoryReset.KeptMigrationVersions.Count, await db.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM schema_migrations"));
 
             // What the host's restart does.
             var applied = await new MigrationRunner(db, NullLogger<MigrationRunner>.Instance).ApplyPendingAsync(CancellationToken.None);
             Assert.DoesNotContain("0021_player_removals", applied);
+            Assert.DoesNotContain("0058_player_removals_self_service", applied);
             Assert.Equal(0, await db.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM users"));
             Assert.Equal(0, await db.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM app_flags"));
             Assert.True(await db.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM plans") > 0);

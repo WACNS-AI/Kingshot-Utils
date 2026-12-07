@@ -10,7 +10,7 @@ public sealed class AdvisorGoalTests
     public void T9ArchersRequiresRange25BeforeTownCenter26AndRange26After()
     {
         var account = Account();
-        var plan = AdvisorGoalPlan.Build(account, Now)!;
+        var plan = AdvisorGoalPlan.Build(account, Now, SeededAdvisorData.Value)!;
         Assert.Equal(["Embassy 25", "Range 25", "Town Center 26", "Range 26"], plan.Stages.Select(stage => stage.Label));
         Assert.Equal(16_000_000, plan.Shortfalls[0].Amount);
         Assert.Contains("after", plan.DeadlineStatus);
@@ -20,9 +20,9 @@ public sealed class AdvisorGoalTests
     public void TwoBuildersFinishEarlierWithoutSkippingDependencies()
     {
         var account = Account();
-        var sequential = AdvisorGoalPlan.Build(account, Now)!;
+        var sequential = AdvisorGoalPlan.Build(account, Now, SeededAdvisorData.Value)!;
         account.UpgradeGoal!.Builders = 2;
-        var parallel = AdvisorGoalPlan.Build(account, Now)!;
+        var parallel = AdvisorGoalPlan.Build(account, Now, SeededAdvisorData.Value)!;
         Assert.True(parallel.Finish < sequential.Finish);
         Assert.Equal(Now, parallel.Stages[0].Starts);
         Assert.Equal(Now, parallel.Stages[1].Starts);
@@ -39,12 +39,12 @@ public sealed class AdvisorGoalTests
         account.Barracks = 24;
         account.UpgradeTarget = 25;
         account.UpgradeEndsUtc = Now.AddHours(10).UtcDateTime;
-        var plan = AdvisorGoalPlan.Build(account, Now)!;
+        var plan = AdvisorGoalPlan.Build(account, Now, SeededAdvisorData.Value)!;
         Assert.True(plan.Stages[0].InProgress);
         Assert.Equal(Now.AddHours(10), plan.Stages[0].Ends);
         Assert.Equal(16_000_000, plan.Shortfalls[0].Amount);
         account.UpgradeEndsUtc = null;
-        Assert.Null(AdvisorGoalPlan.Build(account, Now)!.Finish);
+        Assert.Null(AdvisorGoalPlan.Build(account, Now, SeededAdvisorData.Value)!.Finish);
     }
 
     [Fact]
@@ -58,7 +58,7 @@ public sealed class AdvisorGoalTests
         account.Stable = 25;
         account.Academy = 26;
         account.UpgradeGoal!.Target = AdvisorGoalTarget.T10;
-        var plan = AdvisorGoalPlan.Build(account, Now)!;
+        var plan = AdvisorGoalPlan.Build(account, Now, SeededAdvisorData.Value)!;
         Assert.Contains("Stable 26", plan.Stages.Select(stage => stage.Label));
         Assert.Contains("Academy 27", plan.Stages.Select(stage => stage.Label));
         Assert.Contains("Barracks 28", plan.Stages.Select(stage => stage.Label));
@@ -74,12 +74,12 @@ public sealed class AdvisorGoalTests
         account.UpgradeTarget = 27;
         account.UpgradeGoal!.TroopType = AdvisorTroopType.Infantry;
 
-        var plan = AdvisorGoalPlan.Build(account, Now)!;
+        var plan = AdvisorGoalPlan.Build(account, Now, SeededAdvisorData.Value)!;
         Assert.Null(plan.Finish);
         Assert.Null(Assert.Single(plan.Stages).Starts);
 
         account.UpgradeEndsUtc = Now.AddHours(4).UtcDateTime;
-        plan = AdvisorGoalPlan.Build(account, Now)!;
+        plan = AdvisorGoalPlan.Build(account, Now, SeededAdvisorData.Value)!;
         Assert.Equal(Now.AddHours(4), Assert.Single(plan.Stages).Starts);
     }
 

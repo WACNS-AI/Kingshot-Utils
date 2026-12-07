@@ -143,10 +143,9 @@ public class HomeDPageTests
 
         Assert.Equal(HttpStatusCode.OK, status);
         Assert.Contains("data-state=\"not-configured\"", html);
-        Assert.Contains("action=\"/players/lookup\"", html);
-        Assert.Contains("action=\"/alliances/lookup\"", html);
+        Assert.Contains("action=\"/search\"", html);
         Assert.Contains("action=\"/kingdoms/go\"", html);
-        Assert.Matches("class=\"k-card[^\"]*\"[^>]*aria-labelledby=\"find-player\"", html);
+        Assert.Matches("class=\"k-card[^\"]*\"[^>]*aria-labelledby=\"welcome-search-title\"", html);
     }
 
     [Fact]
@@ -299,7 +298,8 @@ public class HomeDPageTests
         Assert.DoesNotContain("href=\"/bear-hunt\"", html);
         Assert.DoesNotContain("href=\"/watchlist\"", html);
         Assert.Contains("href=\"/sign-ups\"", html);
-        Assert.Contains("href=\"/history/quiet\"", html);
+        // Member activity is owner-only by default, so a guest's menu no longer lists it (it used to be a dead link).
+        Assert.DoesNotContain("href=\"/history/quiet\"", html);
     }
 
     [Fact]
@@ -314,6 +314,7 @@ public class HomeDPageTests
         var (_, html) = await GetAsync(f, "/");
 
         Assert.Single(Regex.Matches(html, "class=\"k-home-tile\""));
+        Assert.DoesNotContain("data-tone", html);
         Assert.Contains("href=\"/kvk\"", html);
     }
 

@@ -1,5 +1,5 @@
 @model string
-@* The outline icon for a menu destination (the bottom bar and the More sheet). Decorative: the label beside it names the tab. *@
+@* The outline icon for a menu destination (the bottom bar). Decorative: the label beside it names the tab. *@
 <svg class="tab-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     @switch (Model)
     {
@@ -12,8 +12,11 @@
         case "kvk":
             <path d="m4 20 8-8M14 4l6 6-8 8-6-6Z"/>
             break;
-        case "events":
-            <rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16"/>
+        case "gift":
+            <rect x="3" y="9" width="18" height="12" rx="2"/><path d="M12 9v12M3 13h18M12 9c-2.5 0-4-1-4-2.5S9 4 10.5 4C12 4 12 6.5 12 9Zm0 0c2.5 0 4-1 4-2.5S15 4 13.5 4C12 4 12 6.5 12 9Z"/>
+            break;
+        case "alliance":
+            <path d="M12 3 4 6v6c0 4.4 3.2 8 8 9 4.8-1 8-4.6 8-9V6Z"/><circle cx="9.5" cy="10" r="1.6"/><circle cx="14.5" cy="10" r="1.6"/><path d="M7 15.5c.4-1.6 1.4-2.3 2.5-2.3s2.1.7 2.5 2.3M12 15.5c.4-1.6 1.4-2.3 2.5-2.3s2.1.7 2.5 2.3"/>
             break;
         default:
             <path d="M4 6h16M4 12h16M4 18h16"/>

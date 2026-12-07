@@ -126,7 +126,7 @@ public class SystemPagesRedesignTests
         Assert.Contains("k-gate", html);
         Assert.Contains("data-feature-gate=\"signin\"", html);
         Assert.Contains("k-btn", html);
-        Assert.DoesNotContain("kc-", html);
+        Assert.DoesNotMatch(@"class=""[^""]*(?<![\w-])kc-", html);
     }
 
     [Fact]

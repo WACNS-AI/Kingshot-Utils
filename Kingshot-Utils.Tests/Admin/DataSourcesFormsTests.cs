@@ -167,6 +167,8 @@ public class DataSourcesFormsTests
         "RefreshOnView",
         "RefreshWarmDays",
         "RefreshWarmHours",
+        "SavedCopyFallback",
+        "SavedCopyMaxAgeDays",
         "SiteSourceAlliances",
         "SiteSourceBaseUrl",
         "SiteSourceEnabled",

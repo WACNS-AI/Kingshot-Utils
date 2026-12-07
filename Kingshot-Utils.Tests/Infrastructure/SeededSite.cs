@@ -428,7 +428,7 @@ public sealed class SeededSite : IAsyncDisposable
     {
         var removals = Get<Kingshot_Utils.Features.SitePages.PlayerRemovals>();
         await removals.RequestAsync("100000777", "someone@example.test", "Please remove my profile.", null);
-        var done = await removals.RequestAsync("100000778", null, "Already handled.", null);
+        var done = (await removals.RequestAsync("100000778", null, "Already handled.", null)).RequestId;
         await removals.AcceptAsync(done, null);
     }
 

@@ -3,6 +3,7 @@
 @using Kingshot_Utils.Features.Scout
 @using Kingshot_Utils.MightPulse
 @model KingdomDetailsPageVm
+@inject TimeProvider Clock
 @{
     var data = Model.Page;
     var k = data.Model;
@@ -25,6 +26,15 @@
 {
     <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Players.KingdomLink", kid].Value)' />
     <partial name="K/_ApiProblem" model="data.Status" view-data="@FetchingViewData.For(ViewData, data.FetchingKey)" />
+    @if (data.Status is not (MightPulseStatus.NotFound or MightPulseStatus.Pending))
+    {
+        @* Nothing stored and no live read right now: say so, and offer the next step (read it now, or when to come back). *@
+        var kingdomUrl = Context.Request.Path.Value;
+        var retryAt = data.RetryAfter is { } wait ? Clock.GetUtcNow().UtcDateTime.Add(wait) : (DateTime?)null;
+        <div data-kingdom-empty>
+            <partial name="K/_Empty" model='new KEmptyVm(L["Kingdoms.NotStored"].Value, null, kingdomUrl, retryAt is { } at ? L["Kingdoms.TryAgainAfter", at.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture)].Value : L["Kingdoms.LoadNow"].Value)' />
+        </div>
+    }
     <p><a href="/kingdoms">@L["Kingdoms.TryAnother"]</a></p>
     return;
 }

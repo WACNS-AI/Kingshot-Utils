@@ -20,7 +20,8 @@ public sealed class HistoryService(
     WatchlistStore watchlist,
     ISiteSettingsService settings,
     TimeProvider time,
-    Kingshot_Utils.Features.Events.SignupService? signups = null
+    Kingshot_Utils.Features.Events.SignupService? signups = null,
+    Microsoft.Extensions.Logging.ILogger<HistoryService>? logger = null
 )
 {
     public const int TrendDays = 90;
@@ -144,6 +145,43 @@ public sealed class HistoryService(
         var s = await settings.GetAsync(ct);
         var days = await store.AllianceAsync(a, Today.AddDays(-7 - s.HistoryBaselineToleranceDays), ct);
         return HistoryMath.Change(days.Select(d => new Point(d.Day, d.Power)).ToList(), Today, 7, s.HistoryBaselineToleranceDays);
+    }
+
+    /// <summary>What the alliance page hero adds from the stored history: the 7-day change and, when asked, the quiet count.</summary>
+    public sealed record AllianceHero(long? Change7d, int? QuietCount);
+
+    /// <summary>
+    /// The alliance page's history extras. A failing history query must not take the page down, so each lookup falls back
+    /// (no 7-day change, no quiet count) and is logged; only cancellation passes through.
+    /// </summary>
+    public async Task<AllianceHero> AllianceHeroAsync(int kid, string tag, long? aid, bool withQuiet, CancellationToken ct)
+    {
+        long? change = null;
+        int? quiet = null;
+        try
+        {
+            change = await AllianceChange7dAsync(kid, tag, aid, ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger?.LogWarning(ex, "The 7-day change of alliance {Kid}/{Tag} could not be read", kid, tag);
+        }
+
+        if (withQuiet)
+        {
+            try
+            {
+                var list = await QuietMembersAsync(kid.ToString(CultureInfo.InvariantCulture) + "/" + tag, new QuietPaging(null, null, null, new HashSet<string>(), 1), ct);
+                if (list is { HasRoster: true, Selected: { } picked, Groups.Count: > 0 } && picked.Kid == kid && string.Equals(picked.Tag, tag, StringComparison.OrdinalIgnoreCase))
+                    quiet = (int)list.Groups[0].Total;
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                logger?.LogWarning(ex, "The quiet count of alliance {Kid}/{Tag} could not be read", kid, tag);
+            }
+        }
+
+        return new AllianceHero(change, quiet);
     }
 
     /// <summary>The 7-day power change of a kingdom from the site's history, or null without a baseline.</summary>

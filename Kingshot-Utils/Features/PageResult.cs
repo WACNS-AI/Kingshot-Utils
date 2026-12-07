@@ -31,7 +31,7 @@ public sealed record PageResult<T>(
     public int RetryAfterSeconds => PageResult.RetrySeconds(RetryAfter);
 
     /// <summary>What the <c>_DataStatus</c> partial takes: age, absolute data time and the resource it can refresh.</summary>
-    public DataStatusVm DataStatus => new(IsStale, DataTime, ResourceKey, null, AgeSeconds);
+    public DataStatusVm DataStatus => new(IsStale, DataTime, ResourceKey, null, AgeSeconds, ErrorCode);
 }
 
 /// <summary>
@@ -80,7 +80,7 @@ public static class PageResult
                 result.DataTime,
                 result.ErrorCode
             )
-            : new(MightPulseStatus.Ok, model, result.IsStale, result.AgeSeconds, result.RetryAfter, result.ResourceKey, result.DataTime);
+            : new(MightPulseStatus.Ok, model, result.IsStale, result.AgeSeconds, result.RetryAfter, result.ResourceKey, result.DataTime, result.ErrorCode);
     }
 
     /// <summary>A result for input rejected before any API call.</summary>

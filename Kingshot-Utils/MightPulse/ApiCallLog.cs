@@ -19,9 +19,13 @@ public static class ApiCallSource
     public const string Crawler = "crawler";
     public const string Admin = "admin";
     public const string SnapshotJob = "snapshot";
+    public const string RosterSync = "roster";
 
-    /// <summary>Sources that count as background work (they share the background daily budget).</summary>
-    public static readonly string[] Background = [AutoRefresh, HomeJob, SnapshotJob];
+    /// <summary>
+    /// Sources that count as background work (they share the background daily budget). Every job tag is listed here (at most 20
+    /// characters, the width of <c>api_calls.source</c>); the crawler is the one job with a budget of its own.
+    /// </summary>
+    public static readonly string[] Background = [AutoRefresh, HomeJob, SnapshotJob, RosterSync];
 
     private static readonly AsyncLocal<string?> Current = new();
 
@@ -216,6 +220,79 @@ public sealed class ApiCallLog(
             )
             .ConfigureAwait(false);
         return row is null ? new SiteCallsToday(0, 0) : new SiteCallsToday((int)row.Answered, (int)row.NotUsed);
+    }
+
+    /// <summary>One day's calls by source and kind (website reads left out), with the charged count and the units of daily quota spent.</summary>
+    public sealed record ObservedRow(DateOnly Day, string Source, string Kind, long Calls, long Charged, long Spent);
+
+    /// <summary>Website reads of one kind: answered (served, no API call) and not used (missed or failed).</summary>
+    public sealed record SiteKindRow(string Kind, long Answered, long NotUsed);
+
+    /// <summary>
+    /// What the API calls of the UTC days from <paramref name="fromDay"/> up to (not including) <paramref name="toDay"/> cost, by day, source and kind.
+    /// <c>Spent</c> is the drop in <c>remaining_day</c> from the previous call on the same account group (keys of one group share one
+    /// allowance, so a group counts once, not once per key) the same day (0 when it did not drop):
+    /// unlike <c>Charged</c> (0 or 1 a call) it shows that one batch call cost many units. Parallel calls on one key can move a few units
+    /// between neighbouring rows, so the sum is approximate.
+    /// </summary>
+    public async Task<IReadOnlyList<ObservedRow>> ObservedAsync(DateOnly fromDay, DateOnly toDay, CancellationToken ct = default)
+    {
+        await FlushAsync(ct).ConfigureAwait(false);
+        var rows = await db.QueryAsync<ObservedDbRow>(
+                """
+                WITH c AS (
+                    SELECT a.utc, a.source, a.kind, a.error,
+                           CASE WHEN a.remaining_day IS NOT NULL
+                                     AND LAG(a.remaining_day) OVER w > a.remaining_day THEN 1
+                                ELSE 0 END AS charged,
+                           GREATEST(0, LAG(a.remaining_day) OVER w - a.remaining_day) AS spent
+                    FROM api_calls a LEFT JOIN api_keys k ON k.id = a.key_id
+                    WHERE a.utc >= @from AND a.utc < @to
+                    WINDOW w AS (PARTITION BY COALESCE(k.account_group, CONCAT('key:', a.key_id)), DATE(a.utc) ORDER BY a.id)
+                )
+                SELECT DATE(utc) AS Day, source AS Source, kind AS Kind, COUNT(*) AS Calls,
+                       COALESCE(SUM(charged), 0) AS Charged, COALESCE(SUM(spent), 0) AS Spent
+                FROM c WHERE error IS NULL OR error NOT LIKE 'site%'
+                GROUP BY DATE(utc), source, kind
+                """,
+                new { from = fromDay.ToDateTime(TimeOnly.MinValue), to = toDay.ToDateTime(TimeOnly.MinValue) },
+                readOnly: true,
+                ct: ct
+            )
+            .ConfigureAwait(false);
+        return rows.Select(r => new ObservedRow(DateOnly.FromDateTime(r.Day), r.Source, r.Kind, r.Calls, (long)r.Charged, (long)r.Spent)).ToList();
+    }
+
+    /// <summary>Website reads by kind in the window (rows with no key whose error starts with "site"; see <see cref="SiteCallsTodayAsync"/>).</summary>
+    public async Task<IReadOnlyList<SiteKindRow>> SiteKindsAsync(DateOnly fromDay, DateOnly toDay, CancellationToken ct = default)
+    {
+        await FlushAsync(ct).ConfigureAwait(false);
+        var rows = await db.QueryAsync<SiteKindDbRow>(
+                "SELECT kind AS Kind, COALESCE(SUM(error = 'site'), 0) AS Answered, COALESCE(SUM(error <> 'site'), 0) AS NotUsed "
+                    + "FROM api_calls WHERE utc >= @from AND utc < @to AND key_id IS NULL AND error LIKE 'site%' GROUP BY kind",
+                new { from = fromDay.ToDateTime(TimeOnly.MinValue), to = toDay.ToDateTime(TimeOnly.MinValue) },
+                readOnly: true,
+                ct: ct
+            )
+            .ConfigureAwait(false);
+        return rows.Select(r => new SiteKindRow(r.Kind, (long)r.Answered, (long)r.NotUsed)).ToList();
+    }
+
+    private sealed class ObservedDbRow
+    {
+        public DateTime Day { get; set; }
+        public string Source { get; set; } = "";
+        public string Kind { get; set; } = "";
+        public long Calls { get; set; }
+        public decimal Charged { get; set; }
+        public decimal Spent { get; set; }
+    }
+
+    private sealed class SiteKindDbRow
+    {
+        public string Kind { get; set; } = "";
+        public decimal Answered { get; set; }
+        public decimal NotUsed { get; set; }
     }
 
     private sealed class SiteCountsRow

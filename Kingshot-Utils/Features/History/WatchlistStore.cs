@@ -1,3 +1,4 @@
+using Kingshot_Utils.Features.Privacy;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.Paging;
 
@@ -16,7 +17,8 @@ public sealed record WatchEntry(int Id, string Kind, int? Kid, long? GovernorId,
 /// The site-wide watchlist: players and alliances the owner follows. The snapshot job keeps their history current. Adding
 /// an entry that exists only fills in a uid or aid it lacked. Players on the removal list are never added.
 /// </summary>
-public sealed class WatchlistStore(IMySqlDb db, TimeProvider time, Kingshot_Utils.Features.SitePages.PlayerRemovals? removals = null)
+[ListsPlayers(PrivacySurface.Target)]
+public sealed class WatchlistStore(IMySqlDb db, TimeProvider time, Kingshot_Utils.Features.Privacy.IPlayerPrivacy? privacy = null)
 {
     private sealed class Row
     {
@@ -90,7 +92,7 @@ public sealed class WatchlistStore(IMySqlDb db, TimeProvider time, Kingshot_Util
     /// <returns>False when the player is on the removal list (nothing is added).</returns>
     public async Task<bool> AddPlayerAsync(long governorId, long? uid, long? userId, CancellationToken ct = default)
     {
-        if (removals is not null && await removals.IsRemovedAsync(governorId, uid, ct))
+        if (privacy is not null && await privacy.IsOptedOutAsync(governorId, uid, ct))
             return false;
         await db.ExecuteAsync(
             "INSERT INTO watchlist (kind, governor_id, uid, added_by_user_id, added_utc) VALUES ('player', @governorId, @uid, @userId, @now) AS new "
