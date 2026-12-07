@@ -25,6 +25,7 @@ public static class FeatureCatalog
         new("history.watchlist", "everyone"),
         new("history.quiet", "owner"),
         new("bearhunt.view", "everyone"),
+        new("notifications.manage", "signed-in"),
     ];
 
     public static FeatureDefinition? Find(string? key) => All.FirstOrDefault(f => string.Equals(f.Key, key, StringComparison.Ordinal));
