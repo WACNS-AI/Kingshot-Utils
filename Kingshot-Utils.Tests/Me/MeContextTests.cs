@@ -383,6 +383,31 @@ public sealed class MeContextTests : IDisposable
     }
 
     [Fact]
+    public async Task A_manual_zone_saved_first_is_never_overwritten_by_parallel_detections()
+    {
+        var u = await UserAsync("race");
+        var locales = _f.Services.GetRequiredService<UserLocaleStore>();
+        try
+        {
+            Assert.True(await locales.SetTimeZoneAsync(u, "Europe/London", onlyIfEmpty: false));
+            var results = await Task.WhenAll(Enumerable.Range(0, 6).Select(_ => locales.SetTimeZoneAsync(u, "Asia/Tokyo", onlyIfEmpty: true)));
+            Assert.All(results, Assert.False);
+            Assert.Equal("Europe/London", (await locales.GetAsync(u))!.TimeZoneId);
+
+            // Detection still fills a missing zone (a row that only has a culture).
+            var v = await UserAsync("race2");
+            await locales.SetCultureAsync(v, "ar");
+            Assert.True(await locales.SetTimeZoneAsync(v, "Asia/Tokyo", onlyIfEmpty: true));
+            Assert.Equal("Asia/Tokyo", (await locales.GetAsync(v))!.TimeZoneId);
+            await CleanAsync(v);
+        }
+        finally
+        {
+            await CleanAsync(u);
+        }
+    }
+
+    [Fact]
     public async Task Sweep_revokes_a_row_whose_governor_is_linked_to_someone_else_and_leaves_unlinked_rows()
     {
         var a = await UserAsync("sweep-a");

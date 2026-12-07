@@ -111,4 +111,28 @@ public sealed class MeRolesTests
         cache.Set(3, snap, TimeSpan.Zero, cache.Epoch); // lifetime 0 = off
         Assert.False(cache.TryGet(3, out _));
     }
+
+    [Fact]
+    public async Task An_invalidation_racing_a_set_never_leaves_a_stale_snapshot()
+    {
+        var cache = new MeSnapshotCache(TimeProvider.System);
+        var snap = new MeSnapshot(VerificationLevel.None, null, null, null, AllianceRole.Unknown, null, null, null);
+        for (var i = 0; i < 3000; i++)
+        {
+            var epoch = cache.Epoch; // read before building, as the accessor does
+            var gate = new Barrier(2);
+            var set = Task.Run(() =>
+            {
+                gate.SignalAndWait();
+                cache.Set(7, snap, TimeSpan.FromMinutes(1), epoch);
+            });
+            var drop = Task.Run(() =>
+            {
+                gate.SignalAndWait();
+                cache.Invalidate(7);
+            });
+            await Task.WhenAll(set, drop);
+            Assert.False(cache.TryGet(7, out _), $"stale snapshot survived an invalidation (iteration {i})");
+        }
+    }
 }

@@ -72,6 +72,20 @@ public sealed class MeWebTests
     }
 
     [Fact]
+    public async Task A_read_only_view_as_language_switch_sets_the_cookie_but_never_saves_to_the_viewed_account()
+    {
+        using var f = Kingshot_Utils.Tests.ViewAs.ViewAsHarness.NewFactory();
+        var owner = await Kingshot_Utils.Tests.ViewAs.ViewAsHarness.OwnerAsync(f);
+        var target = await Kingshot_Utils.Tests.ViewAs.ViewAsHarness.AddUserAsync(f, "me-viewas", "Viewed Person");
+        await Kingshot_Utils.Tests.ViewAs.ViewAsHarness.StartOkAsync(owner, target);
+
+        var res = await owner.PostFormAsync("/account", "/language/set", new() { ["culture"] = "ar", ["returnUrl"] = "/account" });
+        Assert.NotEqual(HttpStatusCode.Forbidden, res.StatusCode);
+        Assert.True(owner.HasCookie(".AspNetCore.Culture"));
+        Assert.Null(await f.Services.GetRequiredService<UserLocaleStore>().GetAsync(target));
+    }
+
+    [Fact]
     public async Task Account_page_shows_the_ladder_the_hint_banner_and_the_zone_form()
     {
         using var f = NewFactory();

@@ -35,6 +35,7 @@ public sealed class MeSnapshotCache(TimeProvider time)
 
     private readonly ConcurrentDictionary<long, Entry> _entries = new();
     private long _epoch;
+    private readonly object _gate = new();
 
     /// <summary>Changes whenever something is invalidated; a builder passes the value it saw before reading the stores to <see cref="Set"/>.</summary>
     public long Epoch => Interlocked.Read(ref _epoch);
@@ -54,23 +55,35 @@ public sealed class MeSnapshotCache(TimeProvider time)
 
     public void Set(long userId, MeSnapshot snapshot, TimeSpan lifetime, long epochSeenBeforeBuilding)
     {
-        if (lifetime <= TimeSpan.Zero || epochSeenBeforeBuilding != Epoch)
+        if (lifetime <= TimeSpan.Zero)
             return;
-        if (_entries.Count >= MaxEntries)
-            _entries.Clear();
-        _entries[userId] = new Entry(snapshot, time.GetUtcNow() + lifetime);
+        // Check and insert under the same lock Invalidate and Clear take, so an invalidation cannot slip in between them.
+        lock (_gate)
+        {
+            if (epochSeenBeforeBuilding != Epoch)
+                return;
+            if (_entries.Count >= MaxEntries)
+                _entries.Clear();
+            _entries[userId] = new Entry(snapshot, time.GetUtcNow() + lifetime);
+        }
     }
 
     public void Invalidate(long userId)
     {
-        Interlocked.Increment(ref _epoch);
-        _entries.TryRemove(userId, out _);
+        lock (_gate)
+        {
+            Interlocked.Increment(ref _epoch);
+            _entries.TryRemove(userId, out _);
+        }
     }
 
     public void Clear()
     {
-        Interlocked.Increment(ref _epoch);
-        _entries.Clear();
+        lock (_gate)
+        {
+            Interlocked.Increment(ref _epoch);
+            _entries.Clear();
+        }
     }
 
     public Task HandleAsync(GovernorLinked e, CancellationToken ct) => Done(() => Invalidate(e.UserId));

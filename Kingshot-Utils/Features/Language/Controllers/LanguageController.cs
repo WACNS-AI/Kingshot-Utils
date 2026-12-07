@@ -38,7 +38,8 @@ public sealed class LanguageController(
                 }
             );
             // A signed-in choice is also saved, so a new device starts in the same language. The cookie already works without it.
-            if (visitor.UserId is { } userId)
+            // A read-only view-as session never writes to the viewed account (the cookie above is the owner's own browser).
+            if (visitor.UserId is { } userId && ViewAs.ViewAsState.Of(HttpContext)?.Session.Mode != ViewAs.ViewAsMode.ReadOnly)
             {
                 try
                 {

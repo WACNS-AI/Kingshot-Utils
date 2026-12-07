@@ -62,18 +62,21 @@ public sealed partial class UserLocaleStore(IMySqlDb db, IDomainEventPublisher e
     {
         if (!IsValidTimeZone(timeZoneId))
             return false;
-        // The row count of an upsert says "found", not "changed" (the connection reports matched rows), so the empty check is a read first.
-        // Two detections racing is harmless: the second only repeats the same browser's zone.
-        if (onlyIfEmpty && (await GetAsync(userId, ct))?.TimeZoneId is not null)
-            return false;
-        await db.ExecuteAsync(
-            """
-            INSERT INTO user_locale (user_id, time_zone_id, updated_utc) VALUES (@userId, @timeZoneId, @now)
-            ON DUPLICATE KEY UPDATE time_zone_id = VALUES(time_zone_id), updated_utc = VALUES(updated_utc)
-            """,
-            new { userId, timeZoneId, now = Now },
-            ct
-        );
+        // One statement, so a manual choice saved a moment earlier can never be overwritten by detection.
+        var sql = onlyIfEmpty
+            ? """
+              INSERT INTO user_locale (user_id, time_zone_id, updated_utc) VALUES (@userId, @timeZoneId, @now)
+              ON DUPLICATE KEY UPDATE
+                  updated_utc = IF(time_zone_id IS NULL OR time_zone_id = '', VALUES(updated_utc), updated_utc),
+                  time_zone_id = IF(time_zone_id IS NULL OR time_zone_id = '', VALUES(time_zone_id), time_zone_id)
+              """
+            : """
+              INSERT INTO user_locale (user_id, time_zone_id, updated_utc) VALUES (@userId, @timeZoneId, @now)
+              ON DUPLICATE KEY UPDATE time_zone_id = VALUES(time_zone_id), updated_utc = VALUES(updated_utc)
+              """;
+        await db.ExecuteAsync(sql, new { userId, timeZoneId, now = Now }, ct);
+        if (onlyIfEmpty && (await GetAsync(userId, ct))?.TimeZoneId != timeZoneId)
+            return false; // an existing choice was kept
         await events.PublishAsync(new UserLocaleChanged(userId, Now), ct);
         return true;
     }
