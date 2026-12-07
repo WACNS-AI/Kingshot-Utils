@@ -36,7 +36,8 @@ public sealed class HomeService(
     HomeClaimService? claim = null,
     ISiteSettingsService? settings = null,
     IAccessService? access = null,
-    Kingshot_Utils.Features.SitePages.PlayerRemovals? removals = null
+    Kingshot_Utils.Features.SitePages.PlayerRemovals? removals = null,
+    ISettings? catalog = null
 )
 {
     public async Task<HomeVm> GetAsync(CancellationToken ct)
@@ -53,7 +54,7 @@ public sealed class HomeService(
         var kingdomTask = Guard("kingdom", async () => Map(await kingdoms.GetAsync(kid, ct), Summarize));
         var kvkTask = Guard("kvk", () => kvk.GetAsync(kid, ct));
         var now = time.GetUtcNow();
-        var eventsTask = Guard("events", async () => Map(await events.GetAsync(kid, ct), e => UpcomingEvents.Select(e, now)));
+        var eventsTask = Guard("events", async () => Map(await events.GetAsync(kid, ct), e => UpcomingEvents.Select(e, now, catalog.ValueOf(HomeSettings.UpcomingEventsShown))));
         var youTask = YouAsync(ct);
         var calendarTask = CalendarAsync(ct);
         var feedTask = feed is null ? Task.FromResult<IReadOnlyList<FeedItemVm>?>(null) : Optional("feed", () => feed.GetAsync(home, ct));
@@ -102,13 +103,14 @@ public sealed class HomeService(
             Feed = await feedTask ?? [],
             Gift = gift,
             CalendarVisible = calendarVisible,
+            KvkLiveSeconds = catalog.ValueOf(KvkSettings.LiveRefreshSeconds),
         };
 
         // Tile 2 needs the calendar; without it (hidden or failed) the War Room still counts down to the daily reset.
         var fallback = new GameCalendarVm(now.UtcDateTime, GameCalendarService.NextReset(now.UtcDateTime, site?.GameDailyResetUtc), []);
         return page with
         {
-            WarRoom = WarRoomBuilder.Build(kid, kvkResult?.Model, calendarVm ?? fallback, page.UpcomingEvents, now.UtcDateTime),
+            WarRoom = WarRoomBuilder.Build(kid, kvkResult?.Model, calendarVm ?? fallback, page.UpcomingEvents, now.UtcDateTime, WarRoomOptions.From(catalog)),
         };
     }
 
@@ -193,7 +195,7 @@ public sealed class HomeService(
         if (removals is not null && await removals.IsRemovedAsync(gid, gid, ct))
             return null;
 
-        var page = await Guard("you", async () => Map(await players.GetProfileAsync(gid, ct), p => YouVm.From(gid, p)));
+        var page = await Guard("you", async () => Map(await players.GetProfileAsync(gid, ct), p => YouVm.From(gid, p, catalog.ValueOf(KingdomSettings.PowerBoardSlug))));
         var you = page.Model ?? new YouVm(gid);
         try
         {
@@ -241,7 +243,7 @@ public sealed class HomeService(
     private static PageResult<TOut> Map<TIn, TOut>(PageResult<TIn> p, Func<TIn, TOut> map) =>
         new(p.Status, p.Model is { } m ? map(m) : default, p.IsStale, p.AgeSeconds, p.RetryAfter, p.ResourceKey, p.DataTime, p.ErrorCode);
 
-    private static AllianceSummaryVm Summarize(AllianceDetailsVm a)
+    private AllianceSummaryVm Summarize(AllianceDetailsVm a)
     {
         var kills = a.Roster.Where(m => m.Kills is not null).Select(m => m.Kills!.Value).ToList();
         return new AllianceSummaryVm(
@@ -256,6 +258,7 @@ public sealed class HomeService(
         )
         {
             Aid = a.Aid,
+            MemberCap = catalog.ValueOf(HomeSettings.AllianceMemberCap),
         };
     }
 

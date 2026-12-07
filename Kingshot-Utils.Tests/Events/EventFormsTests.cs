@@ -179,7 +179,7 @@ public class EventFormsTests
             url,
             Changes(
                 ("hours", null),
-                ("troopType", SignupService.TroopTypes[0]),
+                ("troopType", EventSettings.TroopTypes.DefaultOf()[0]),
                 ("troopTier", "5"),
                 ("truegold", "3"),
                 ("note", "Ready at 19")
@@ -189,7 +189,7 @@ public class EventFormsTests
         Assert.Equal(HttpStatusCode.Redirect, saved.StatusCode);
         var after = (await env.Signups.GetAsync(signup.Id))!;
         Assert.Equal(
-            ("19,21", SignupService.TroopTypes[0], 5, 3, "Ready at 19"),
+            ("19,21", EventSettings.TroopTypes.DefaultOf()[0], 5, 3, "Ready at 19"),
             (string.Join(",", after.Hours), after.TroopType, after.TroopTier, after.Truegold, after.Note)
         );
 

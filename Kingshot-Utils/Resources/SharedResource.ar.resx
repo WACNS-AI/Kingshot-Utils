@@ -3841,4 +3841,66 @@
   <data name="Feature.insights.anomalies.Name" xml:space="preserve"><value>علامات الشذوذ</value></data>
   <data name="Feature.insights.anomalies.Description" xml:space="preserve"><value>تعلّم أي هبوط أو قفزة كبيرة في قوة اللاعب خلال يوم واحد.</value></data>
   <data name="Admin.History.Insights" xml:space="preserve"><value>التحليلات</value></data>
+  <!-- S2-2 settings sweep -->
+  <data name="Settings.Def.home.alliance_member_cap.Label" xml:space="preserve"><value>حد أعضاء التحالف</value></data>
+  <data name="Settings.Def.home.alliance_member_cap.Help" xml:space="preserve"><value>الحد الذي يُرسم شريط الأعضاء في الصفحة الرئيسية بالنسبة إليه.</value></data>
+  <data name="Settings.Def.home.upcoming_events_shown.Label" xml:space="preserve"><value>الفعاليات القادمة في الرئيسية</value></data>
+  <data name="Settings.Def.home.upcoming_events_shown.Help" xml:space="preserve"><value>عدد الفعاليات القادمة التي تعرضها الصفحة الرئيسية.</value></data>
+  <data name="Settings.Def.home.war_room.mode_order.Label" xml:space="preserve"><value>ترتيب حالات غرفة الحرب</value></data>
+  <data name="Settings.Def.home.war_room.mode_order.Help" xml:space="preserve"><value>أي حالة تعرضها غرفة الحرب أولًا عند انطباق أكثر من حالة. استخدم kvk وevent وquiet، واحدة في كل سطر، حسب الأولوية.</value></data>
+  <data name="Settings.Def.home.war_room.tile_order.Label" xml:space="preserve"><value>ترتيب بطاقات غرفة الحرب</value></data>
+  <data name="Settings.Def.home.war_room.tile_order.Help" xml:space="preserve"><value>ترتيب بطاقات العدّ التنازلي الثلاث. استخدم reset وnext وthen، واحدة في كل سطر، ومرة واحدة لكل منها.</value></data>
+  <data name="Settings.Def.home.war_room.kvk_soon_hours.Label" xml:space="preserve"><value>يوم الحرب بين الممالك خلال (ساعات)</value></data>
+  <data name="Settings.Def.home.war_room.kvk_soon_hours.Help" xml:space="preserve"><value>يظهر يوم الحرب القادم في البطاقة الثالثة فقط إن بدأ خلال هذا العدد من الساعات. 0 يعني بلا حد.</value></data>
+  <data name="Settings.Def.alliance.tc_bucket_bounds.Label" xml:space="preserve"><value>حدود فئات مركز المدينة</value></data>
+  <data name="Settings.Def.alliance.tc_bucket_bounds.Help" xml:space="preserve"><value>أعلى مستوى لمركز المدينة في كل فئة بصفحة مقارنة التحالفات، تصاعديًا، واحد في كل سطر. القيم 20 و24 و29 تعطي الفئات 20 فأقل، 21 إلى 24، 25 إلى 29، و30 فأكثر. حتى 6 حدود.</value></data>
+  <data name="Settings.Def.alliance.power_band_count.Label" xml:space="preserve"><value>عدد شرائح توزيع القوة</value></data>
+  <data name="Settings.Def.alliance.power_band_count.Help" xml:space="preserve"><value>عدد الشرائح التي يُقسَّم إليها توزيع القوة في صفحة مقارنة التحالفات.</value></data>
+  <data name="Settings.Def.kingdom.board_rows_shown.Label" xml:space="preserve"><value>عدد صفوف اللوحة المعروضة</value></data>
+  <data name="Settings.Def.kingdom.board_rows_shown.Help" xml:space="preserve"><value>أكبر عدد من الصفوف تعرضه لوحة المتصدرين للمملكة. المصدر يعيد 100 كحد أقصى.</value></data>
+  <data name="Settings.Def.kingdom.board_groups.Label" xml:space="preserve"><value>مجموعات اللوحات</value></data>
+  <data name="Settings.Def.kingdom.board_groups.Help" xml:space="preserve"><value>كيف تجمّع صفحة المملكة لوحات المتصدرين، بصيغة JSON: قائمة مجموعات فيها id وtitleKey (مفتاح نص) وtile وopen (true أو false) وslugs (أسماء اللوحات). اللوحة التي ليست في أي مجموعة تظهر تحت أخرى.</value></data>
+  <data name="Settings.Def.kingdom.concentration_cutoffs.Label" xml:space="preserve"><value>حدود تركّز القوة</value></data>
+  <data name="Settings.Def.kingdom.concentration_cutoffs.Help" xml:space="preserve"><value>عدد أقوى الحكام المحسوبين في مقاييس تركّز القوة، تصاعديًا، واحد في كل سطر. حتى 5 قيم.</value></data>
+  <data name="Settings.Def.ranking.power_board_slug.Label" xml:space="preserve"><value>لوحة القوة</value></data>
+  <data name="Settings.Def.ranking.power_board_slug.Help" xml:space="preserve"><value>اللوحة التي تمثل قوة الحاكم (مقاييس التركّز وترتيب قوتك في الرئيسية).</value></data>
+  <data name="Settings.Def.history.trend_days.Label" xml:space="preserve"><value>مدة الاتجاه</value></data>
+  <data name="Settings.Def.history.trend_days.Help" xml:space="preserve"><value>كم يومًا للخلف تمتد مخططات اتجاه اللاعبين والتحالفات والممالك. تحدّه مدة الاحتفاظ باللقطات.</value></data>
+  <data name="Settings.Def.history.roster_days.Label" xml:space="preserve"><value>مدة مراجعة القوائم</value></data>
+  <data name="Settings.Def.history.roster_days.Help" xml:space="preserve"><value>كم يومًا من تغييرات قائمة الأعضاء تعرضها صفحة التحالف.</value></data>
+  <data name="Settings.Def.history.ranking_size.Label" xml:space="preserve"><value>طول قائمة الأكثر تغيرًا</value></data>
+  <data name="Settings.Def.history.ranking_size.Help" xml:space="preserve"><value>عدد الأعضاء في قائمتي أكبر الزيادات وأكبر الانخفاضات لكل نافذة.</value></data>
+  <data name="Settings.Def.history.windows_days.Label" xml:space="preserve"><value>نوافذ الترتيب</value></data>
+  <data name="Settings.Def.history.windows_days.Help" xml:space="preserve"><value>النوافذ بالأيام التي تغطيها قوائم الزيادات، تصاعديًا، واحدة في كل سطر. من قيمة إلى ثلاث.</value></data>
+  <data name="Settings.Def.kvk.live_refresh_seconds.Label" xml:space="preserve"><value>تحديث الحرب المباشر</value></data>
+  <data name="Settings.Def.kvk.live_refresh_seconds.Help" xml:space="preserve"><value>عدد الثواني بين إعادة تحميل الصفحة أثناء يوم تحضير جارٍ للحرب بين الممالك.</value></data>
+  <data name="Settings.Def.kvk.head_to_head_metrics.Label" xml:space="preserve"><value>صفوف المواجهة المباشرة</value></data>
+  <data name="Settings.Def.kvk.head_to_head_metrics.Help" xml:space="preserve"><value>صفوف المواجهة المباشرة في الحرب بين الممالك، بالترتيب، واحد في كل سطر. اختر من active_players وgov_power وkills وtroop_power وmigrant_score وmystic_trial.</value></data>
+  <data name="Settings.Def.events.signup_horizon_days.Label" xml:space="preserve"><value>أفق التسجيل</value></data>
+  <data name="Settings.Def.events.signup_horizon_days.Help" xml:space="preserve"><value>إلى أي مدى تُعرض فعاليات التسجيل وتُربط، بالأيام.</value></data>
+  <data name="Settings.Def.schedule.max_items.Label" xml:space="preserve"><value>عناصر التقويم</value></data>
+  <data name="Settings.Def.schedule.max_items.Help" xml:space="preserve"><value>أكبر عدد من العناصر يعيده تقويم اللعبة.</value></data>
+  <data name="Settings.Def.schedule.window_days_max.Label" xml:space="preserve"><value>حد نافذة التقويم</value></data>
+  <data name="Settings.Def.schedule.window_days_max.Help" xml:space="preserve"><value>أوسع نافذة للتقويم بالأيام يستخدمها الموقع.</value></data>
+  <data name="Settings.Def.game.troop_types.Label" xml:space="preserve"><value>أنواع القوات</value></data>
+  <data name="Settings.Def.game.troop_types.Help" xml:space="preserve"><value>أنواع القوات بالترتيب، واحد في كل سطر، بأحرف صغيرة. كل نوع يحتاج نص Signups.Troop في كل لغة. تستخدمها أسئلة القوات في التسجيل وتقارير القوات.</value></data>
+  <data name="Settings.Error.ListLength" xml:space="preserve"><value>هذه القائمة فيها عدد قليل جدًا أو كبير جدًا من العناصر.</value></data>
+  <data name="Settings.Error.Ascending" xml:space="preserve"><value>أدخل الأرقام تصاعديًا ودون تكرار.</value></data>
+  <data name="Settings.Error.UnknownItem" xml:space="preserve"><value>أحد العناصر غير مسموح به هنا.</value></data>
+  <data name="Settings.Error.Repeated" xml:space="preserve"><value>أحد العناصر مكرر.</value></data>
+  <data name="Settings.Error.BoardGroups" xml:space="preserve"><value>مجموعات اللوحات غير صالحة: لكل مجموعة id ومفتاح عنوان، ويجب أن تكون أسماء اللوحات موجودة، ولا يجوز أن تكون لوحة في مجموعتين.</value></data>
+  <data name="Settings.Error.UnknownBoard" xml:space="preserve"><value>هذه ليست لوحة متصدرين للحكام.</value></data>
+  <data name="Scout.Kingdom.Group.Other" xml:space="preserve"><value>لوحات أخرى</value></data>
+  <data name="Kingdoms.TopN" xml:space="preserve"><value>أقوى {0} حكام</value></data>
+  <data name="Admin.Sweep.Title" xml:space="preserve"><value>العرض والقواعد</value></data>
+  <data name="Admin.Sweep.Help" xml:space="preserve"><value>حدود وقواعد كانت ثابتة في شيفرة الموقع. يُحفظ كل قسم على حدة.</value></data>
+  <data name="Admin.Sweep.Group.home" xml:space="preserve"><value>الرئيسية</value></data>
+  <data name="Admin.Sweep.Group.alliance" xml:space="preserve"><value>مقارنة التحالفات</value></data>
+  <data name="Admin.Sweep.Group.kingdom" xml:space="preserve"><value>صفحة المملكة</value></data>
+  <data name="Admin.Sweep.Group.ranking" xml:space="preserve"><value>الترتيب</value></data>
+  <data name="Admin.Sweep.Group.kvk" xml:space="preserve"><value>الحرب بين الممالك</value></data>
+  <data name="Admin.Sweep.Group.events" xml:space="preserve"><value>التسجيل</value></data>
+  <data name="Admin.Sweep.Group.schedule" xml:space="preserve"><value>التقويم</value></data>
+  <data name="Admin.Sweep.Group.game" xml:space="preserve"><value>قواعد اللعبة</value></data>
+  <data name="Admin.Sweep.Group.history" xml:space="preserve"><value>عروض السجل</value></data>
 </root>

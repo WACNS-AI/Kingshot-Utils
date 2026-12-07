@@ -3,6 +3,7 @@
 @using Kingshot_Utils.Features.Kvk
 @using Kingshot_Utils.MightPulse
 @inject Kingshot_Utils.Features.Access.IAccessService Access
+@inject Kingshot_Utils.Settings.ISettings Catalog
 @model KvkPageVm
 @{
     ViewData["Title"] = L["Kvk.Title"].Value;
@@ -12,7 +13,7 @@
     var kidText = Model.Kid?.ToString(CultureInfo.InvariantCulture) ?? "";
 }
 @section Head {
-    @if (KvkRefresh.Seconds(data) is { } retry)
+    @if (KvkRefresh.Seconds(data, liveSeconds: Catalog.Current(KvkSettings.LiveRefreshSeconds)) is { } retry)
     {
         <partial name="_RetryAfter" model="retry" />
     }

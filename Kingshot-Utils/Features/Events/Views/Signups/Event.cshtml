@@ -1,6 +1,7 @@
 @using System.Globalization
 @using Kingshot_Utils.Features.Events
 @using Kingshot_Utils.Features
+@inject Kingshot_Utils.Settings.ISettings Catalog
 @model SignupPageVm
 @{
     PageModules.Use(Context, PageModules.Signups);
@@ -139,7 +140,7 @@
                 <k-field label="@L["Signups.TroopType"]">
                     <select id="su-troop" name="troopType">
                         <option value="">—</option>
-                        @foreach (var tt in SignupService.TroopTypes)
+                        @foreach (var tt in Catalog.Current(EventSettings.TroopTypes))
                         {
                             <option value="@tt" selected="@(troop == tt)">@L[$"Signups.Troop.{tt}"]</option>
                         }

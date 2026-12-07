@@ -48,7 +48,7 @@
             else
             {
                 var members = a.MemberCount;
-                var cap = AllianceSummaryVm.MemberCap;
+                var cap = a.MemberCap;
                 <div class="k-home-figures" data-reveal="count">
                     <div title="@Exact(a.Power)">
                         <partial name="K/_Stat" model='new KStatVm(L["Home.Power"].Value, Plain(a.Power), null, 0, null)' />

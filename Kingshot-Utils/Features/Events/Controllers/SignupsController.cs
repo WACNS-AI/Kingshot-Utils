@@ -23,7 +23,8 @@ public sealed class SignupsController(
     LineupService lineups,
     RecaptchaValidator recaptcha,
     SafeSiteSettings settings,
-    TimeProvider time
+    TimeProvider time,
+    Kingshot_Utils.Settings.ISettings catalog
 ) : Controller
 {
     public const string CookiePrefix = "ks_su_";
@@ -57,7 +58,7 @@ public sealed class SignupsController(
         var all = (await types.AllAsync(ct)).ToDictionary(t => t.Id);
         var culture = CultureInfo.CurrentUICulture;
 
-        var upcoming = await events.UpcomingPageAsync(now, now.AddDays(60), PageRequest.From(page, size), ct);
+        var upcoming = await events.UpcomingPageAsync(now, now.AddDays(catalog.Current(EventSettings.SignupHorizonDays)), PageRequest.From(page, size), ct);
         var upcomingItems = await ItemsAsync(upcoming.Items, all, now, ct);
 
         var pastOpen = open == "past";
@@ -109,7 +110,7 @@ public sealed class SignupsController(
     }
 
     private async Task<bool> HasUpcomingAsync(long typeId, DateTime now, CancellationToken ct) =>
-        await events.NextForTypeAsync(typeId, now, ct) is { } next && next.StartsUtc < now.AddDays(60);
+        await events.NextForTypeAsync(typeId, now, ct) is { } next && next.StartsUtc < now.AddDays(catalog.Current(EventSettings.SignupHorizonDays));
 
     /// <summary>The stable link: always opens the type's next event that has not ended.</summary>
     [HttpGet("next/{slug}")]

@@ -3841,4 +3841,66 @@
   <data name="Feature.insights.anomalies.Name" xml:space="preserve"><value>Anomaly flags</value></data>
   <data name="Feature.insights.anomalies.Description" xml:space="preserve"><value>Flags a large one-day drop or jump in a player's power.</value></data>
   <data name="Admin.History.Insights" xml:space="preserve"><value>Insights</value></data>
+  <!-- S2-2 settings sweep -->
+  <data name="Settings.Def.home.alliance_member_cap.Label" xml:space="preserve"><value>Alliance member limit</value></data>
+  <data name="Settings.Def.home.alliance_member_cap.Help" xml:space="preserve"><value>The member limit the Home members bar is drawn against.</value></data>
+  <data name="Settings.Def.home.upcoming_events_shown.Label" xml:space="preserve"><value>Upcoming events on Home</value></data>
+  <data name="Settings.Def.home.upcoming_events_shown.Help" xml:space="preserve"><value>How many coming events the Home page lists.</value></data>
+  <data name="Settings.Def.home.war_room.mode_order.Label" xml:space="preserve"><value>War Room situation order</value></data>
+  <data name="Settings.Def.home.war_room.mode_order.Help" xml:space="preserve"><value>Which situation the War Room shows first when more than one applies. Use kvk, event and quiet, one per line, in priority order.</value></data>
+  <data name="Settings.Def.home.war_room.tile_order.Label" xml:space="preserve"><value>War Room tile order</value></data>
+  <data name="Settings.Def.home.war_room.tile_order.Help" xml:space="preserve"><value>The order of the three countdown tiles. Use reset, next and then, one per line, each exactly once.</value></data>
+  <data name="Settings.Def.home.war_room.kvk_soon_hours.Label" xml:space="preserve"><value>KvK day shown within (hours)</value></data>
+  <data name="Settings.Def.home.war_room.kvk_soon_hours.Help" xml:space="preserve"><value>A coming KvK day takes the third tile only when it starts within this many hours. 0 means no limit.</value></data>
+  <data name="Settings.Def.alliance.tc_bucket_bounds.Label" xml:space="preserve"><value>Town Center bucket limits</value></data>
+  <data name="Settings.Def.alliance.tc_bucket_bounds.Help" xml:space="preserve"><value>Upper Town Center level of each bucket on the alliance compare page, rising, one per line. 20, 24, 29 gives the buckets 20 and below, 21 to 24, 25 to 29 and 30 and above. Up to 6 limits.</value></data>
+  <data name="Settings.Def.alliance.power_band_count.Label" xml:space="preserve"><value>Power spread bands</value></data>
+  <data name="Settings.Def.alliance.power_band_count.Help" xml:space="preserve"><value>How many bands the power spread on the alliance compare page is split into.</value></data>
+  <data name="Settings.Def.kingdom.board_rows_shown.Label" xml:space="preserve"><value>Board rows shown</value></data>
+  <data name="Settings.Def.kingdom.board_rows_shown.Help" xml:space="preserve"><value>The most rows a kingdom leaderboard shows. The source returns at most 100.</value></data>
+  <data name="Settings.Def.kingdom.board_groups.Label" xml:space="preserve"><value>Board groups</value></data>
+  <data name="Settings.Def.kingdom.board_groups.Help" xml:space="preserve"><value>How the kingdom page groups its leaderboards, as JSON: a list of groups with id, titleKey (a text resource), tile, open (true or false) and slugs (board names). A board in no group appears under Other.</value></data>
+  <data name="Settings.Def.kingdom.concentration_cutoffs.Label" xml:space="preserve"><value>Power concentration cut-offs</value></data>
+  <data name="Settings.Def.kingdom.concentration_cutoffs.Help" xml:space="preserve"><value>The strongest N governors counted in the power concentration meters, rising, one per line. Up to 5 values.</value></data>
+  <data name="Settings.Def.ranking.power_board_slug.Label" xml:space="preserve"><value>Power board</value></data>
+  <data name="Settings.Def.ranking.power_board_slug.Help" xml:space="preserve"><value>The leaderboard that stands for governor power (the concentration meters and your power rank on Home).</value></data>
+  <data name="Settings.Def.history.trend_days.Label" xml:space="preserve"><value>Trend length</value></data>
+  <data name="Settings.Def.history.trend_days.Help" xml:space="preserve"><value>How many days back the trend charts of players, alliances and kingdoms reach. Snapshot retention caps it.</value></data>
+  <data name="Settings.Def.history.roster_days.Label" xml:space="preserve"><value>Roster look-back</value></data>
+  <data name="Settings.Def.history.roster_days.Help" xml:space="preserve"><value>How many days of roster changes an alliance page shows.</value></data>
+  <data name="Settings.Def.history.ranking_size.Label" xml:space="preserve"><value>Gainers list length</value></data>
+  <data name="Settings.Def.history.ranking_size.Help" xml:space="preserve"><value>How many members the biggest gainers and biggest drops lists show per window.</value></data>
+  <data name="Settings.Def.history.windows_days.Label" xml:space="preserve"><value>Ranking windows</value></data>
+  <data name="Settings.Def.history.windows_days.Help" xml:space="preserve"><value>The windows, in days, the gainers lists cover, rising, one per line. One to three values.</value></data>
+  <data name="Settings.Def.kvk.live_refresh_seconds.Label" xml:space="preserve"><value>Live KvK refresh</value></data>
+  <data name="Settings.Def.kvk.live_refresh_seconds.Help" xml:space="preserve"><value>Seconds between page reloads while a KvK prep day is being played.</value></data>
+  <data name="Settings.Def.kvk.head_to_head_metrics.Label" xml:space="preserve"><value>Head-to-head rows</value></data>
+  <data name="Settings.Def.kvk.head_to_head_metrics.Help" xml:space="preserve"><value>The rows of the KvK head-to-head, in order, one per line. Choose from active_players, gov_power, kills, troop_power, migrant_score and mystic_trial.</value></data>
+  <data name="Settings.Def.events.signup_horizon_days.Label" xml:space="preserve"><value>Sign-up horizon</value></data>
+  <data name="Settings.Def.events.signup_horizon_days.Help" xml:space="preserve"><value>How far ahead sign-up events are listed and linked, in days.</value></data>
+  <data name="Settings.Def.schedule.max_items.Label" xml:space="preserve"><value>Calendar items</value></data>
+  <data name="Settings.Def.schedule.max_items.Help" xml:space="preserve"><value>The most items the game calendar returns.</value></data>
+  <data name="Settings.Def.schedule.window_days_max.Label" xml:space="preserve"><value>Calendar window limit</value></data>
+  <data name="Settings.Def.schedule.window_days_max.Help" xml:space="preserve"><value>The widest calendar window, in days, that the site will use.</value></data>
+  <data name="Settings.Def.game.troop_types.Label" xml:space="preserve"><value>Troop types</value></data>
+  <data name="Settings.Def.game.troop_types.Help" xml:space="preserve"><value>The troop types in order, one per line, lower case. Each needs a Signups.Troop text in every language. Used by the sign-up troop question and the troop reports.</value></data>
+  <data name="Settings.Error.ListLength" xml:space="preserve"><value>This list has too few or too many entries.</value></data>
+  <data name="Settings.Error.Ascending" xml:space="preserve"><value>Enter the numbers in rising order, with no repeats.</value></data>
+  <data name="Settings.Error.UnknownItem" xml:space="preserve"><value>One of the entries is not allowed here.</value></data>
+  <data name="Settings.Error.Repeated" xml:space="preserve"><value>An entry appears more than once.</value></data>
+  <data name="Settings.Error.BoardGroups" xml:space="preserve"><value>The board groups are not valid: each group needs an id and a title key, every board name must exist, and no board may be in two groups.</value></data>
+  <data name="Settings.Error.UnknownBoard" xml:space="preserve"><value>This is not a governor leaderboard.</value></data>
+  <data name="Scout.Kingdom.Group.Other" xml:space="preserve"><value>Other boards</value></data>
+  <data name="Kingdoms.TopN" xml:space="preserve"><value>Top {0} governors</value></data>
+  <data name="Admin.Sweep.Title" xml:space="preserve"><value>Display and rules</value></data>
+  <data name="Admin.Sweep.Help" xml:space="preserve"><value>Limits and rules that were fixed in the site's code. Each section saves on its own.</value></data>
+  <data name="Admin.Sweep.Group.home" xml:space="preserve"><value>Home</value></data>
+  <data name="Admin.Sweep.Group.alliance" xml:space="preserve"><value>Alliance compare</value></data>
+  <data name="Admin.Sweep.Group.kingdom" xml:space="preserve"><value>Kingdom page</value></data>
+  <data name="Admin.Sweep.Group.ranking" xml:space="preserve"><value>Rankings</value></data>
+  <data name="Admin.Sweep.Group.kvk" xml:space="preserve"><value>KvK</value></data>
+  <data name="Admin.Sweep.Group.events" xml:space="preserve"><value>Sign-ups</value></data>
+  <data name="Admin.Sweep.Group.schedule" xml:space="preserve"><value>Calendar</value></data>
+  <data name="Admin.Sweep.Group.game" xml:space="preserve"><value>Game rules</value></data>
+  <data name="Admin.Sweep.Group.history" xml:space="preserve"><value>History views</value></data>
 </root>
