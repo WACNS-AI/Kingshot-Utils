@@ -28,6 +28,8 @@ public class NavCoverageTests
         "og/alliance/{kid:int}/{tag}.png",
         "refresh/status",
         "site.webmanifest",
+        "sw.js", // the PWA's service worker
+        "offline", // the PWA's offline page, shown by the service worker only
         "status/{code:int}",
         "signin/callback",
         "claims/run/{id:long}",
@@ -133,7 +135,7 @@ public class NavCoverageTests
     }
 
     [Fact]
-    public async Task The_alliance_page_marks_Alliance_when_it_is_mine_and_Scout_when_it_is_not()
+    public async Task The_alliance_page_marks_Scout_for_an_alliance_that_is_only_remembered()
     {
         var fake = new FakeMightPulseClient();
         fake.Alliance.Returns(TestFixtures.Load<AllianceDto>("alliance_full.json"));
@@ -148,8 +150,9 @@ public class NavCoverageTests
             return Regex.Matches(html, "<a class=\"k-tab\" [^>]*data-tab=\"(\\w+)\"[^>]*aria-current=\"page\"").Select(m => m.Groups[1].Value).ToList();
         }
 
-        // ABC in base64url is QUJD: this device last viewed K1241 [ABC].
-        Assert.Equal(["alliance"], await CurrentAsync("kc_last=v1.1241.1241.QUJD"));
+        // ABC in base64url is QUJD: this device last viewed K1241 [ABC]. A remembered alliance is not "mine" (only a personal or
+        // linked one is), or the same page would flip between Scout and Alliance on a reload as the cookie is rewritten.
+        Assert.Equal(["scout"], await CurrentAsync("kc_last=v1.1241.1241.QUJD"));
         Assert.Equal(["scout"], await CurrentAsync(null));
         // Another alliance remembered: this one is somebody else's.
         Assert.Equal(["scout"], await CurrentAsync("kc_last=v1.1241.1241.WFla"));
