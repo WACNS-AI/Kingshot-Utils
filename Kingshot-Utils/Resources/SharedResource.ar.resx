@@ -129,6 +129,12 @@
   <data name="Admin.Settings.StatusPollPermitsPerMinuteHelp" xml:space="preserve"><value>عدد المرات التي يمكن لصفحات الزائر الواحد أن تسأل فيها عن جاهزية بياناتها. ارفعه إذا توقفت رسالة الجلب عن المتابعة لدى زوار يفتحون عدة تبويبات.</value></data>
   <data name="Admin.Settings.SuggestionPermitsPerMinute" xml:space="preserve"><value>عمليات البحث لكل زائر في الدقيقة</value></data>
   <data name="Admin.Settings.SuggestionPermitsPerMinuteHelp" xml:space="preserve"><value>عدد طلبات البحث والاقتراحات التي يمكن للزائر الواحد إرسالها في الدقيقة، وتشترك فيه صفحة البحث والبحث السريع واقتراحات اللاعبين والتحالفات. ارفعه إذا ظهرت صفحة كثرة الطلبات لزوار يتشاركون اتصالًا واحدًا.</value></data>
+  <data name="Admin.Settings.PwaEnabled" xml:space="preserve"><value>السماح للزوار بتثبيت الموقع</value></data>
+  <data name="Admin.Settings.PwaEnabledHelp" xml:space="preserve"><value>يضيف ملف التطبيق (manifest) وعامل الخدمة، فيستطيع الهاتف أو الحاسوب تثبيت الموقع وتظهر صفحة غير متصل عند انقطاع الاتصال. عند الإيقاف يزيل العامل نفسه من كل جهاز عند فحصه التالي.</value></data>
+  <data name="Admin.Settings.PwaNetworkTimeoutMs" xml:space="preserve"><value>إظهار صفحة غير متصل بعد (بالمللي ثانية)</value></data>
+  <data name="Admin.Settings.PwaNetworkTimeoutMsHelp" xml:space="preserve"><value>القيمة 0 تظهر الصفحة فقط عند انعدام الشبكة تمامًا. وأي رقم أكبر من 0 يظهرها أيضًا إذا تأخرت الصفحة في البدء أكثر من ذلك (مثلًا 15000). من 0 إلى 30000.</value></data>
+  <data name="Admin.Settings.PwaMaxStaticEntries" xml:space="preserve"><value>عدد الملفات التي يحتفظ بها الموقع المثبّت</value></data>
+  <data name="Admin.Settings.PwaMaxStaticEntriesHelp" xml:space="preserve"><value>أكبر عدد من ملفات الأنماط والسكربتات والخطوط والصور يحتفظ بها الجهاز الواحد لتحميل أسرع. لا تُحفظ الصفحات ولا أي شيء شخصي. من 20 إلى 500.</value></data>
   <data name="Admin.Settings.VisitorLanePerVisitor" xml:space="preserve"><value>عدد عمليات الجلب المنتظرة للزائر الواحد</value></data>
   <data name="Admin.Settings.VisitorLanePerVisitorHelp" xml:space="preserve"><value>عدد عمليات جلب بيانات اللعبة التي يمكن أن تكون في الانتظار أو قيد التنفيذ لزائر واحد في الوقت نفسه. عند تجاوزه يُبلَّغ الزائر بأن البيانات غير متاحة الآن، ولا يتأثر باقي الزوار.</value></data>
   <data name="Admin.Settings.Save" xml:space="preserve"><value>حفظ الإعدادات</value></data>
@@ -607,6 +613,14 @@
   <data name="Account.Error.owner" xml:space="preserve"><value>لا يمكن حذف حساب المالك. انقل الملكية إلى حساب آخر أولًا.</value></data>
   <data name="Nav.Plans" xml:space="preserve"><value>الخطط</value></data>
   <data name="Footer.Privacy" xml:space="preserve"><value>الخصوصية</value></data>
+  <data name="Pwa.Offline.Title" xml:space="preserve"><value>أنت غير متصل بالإنترنت</value></data>
+  <data name="Pwa.Offline.Body" xml:space="preserve"><value>تحتاج رموز الهدايا والمواعيد والتشكيلات إلى اتصال. حاول مرة أخرى عندما تعود إلى الاتصال.</value></data>
+  <data name="Pwa.Offline.Retry" xml:space="preserve"><value>حاول مرة أخرى</value></data>
+  <data name="Pwa.Install.Button" xml:space="preserve"><value>تثبيت التطبيق</value></data>
+  <data name="Pwa.Manifest.Description" xml:space="preserve"><value>أدوات اللاعبين والتحالفات والممالك في Kingshot: رموز الهدايا وحرب الممالك والفعاليات وغيرها.</value></data>
+  <data name="Pwa.Shortcut.GiftCodes" xml:space="preserve"><value>رموز الهدايا</value></data>
+  <data name="Pwa.Shortcut.Schedule" xml:space="preserve"><value>الجدول</value></data>
+  <data name="Pwa.Shortcut.Notifications" xml:space="preserve"><value>الإشعارات</value></data>
   <data name="Admin.Tab.Users" xml:space="preserve"><value>المستخدمون</value></data>
   <data name="Admin.Tab.Plans" xml:space="preserve"><value>الخطط</value></data>
   <data name="Account.Done.transferred" xml:space="preserve"><value>نُقلت الملكية. أصبح حسابك حسابًا عاديًا.</value></data>
@@ -2494,6 +2508,8 @@
   <data name="Admin.Error.LivePollMaxTriesRange" xml:space="preserve"><value>يجب أن يكون عدد الفحوص عددًا صحيحًا من 1 إلى 120.</value></data>
   <data name="Admin.Error.StatusPollPermitsPerMinuteRange" xml:space="preserve"><value>يجب أن يكون عدد فحوص الحالة لكل زائر في الدقيقة عددًا صحيحًا من 30 إلى 1200.</value></data>
   <data name="Admin.Error.SuggestionPermitsPerMinuteRange" xml:space="preserve"><value>يجب أن يكون عدد عمليات البحث لكل زائر في الدقيقة عددًا صحيحًا من 30 إلى 1200.</value></data>
+  <data name="Admin.Error.PwaNetworkTimeoutMsRange" xml:space="preserve"><value>يجب أن تكون مدة الانتظار قبل صفحة غير متصل عددًا صحيحًا من المللي ثانية من 0 إلى 30000.</value></data>
+  <data name="Admin.Error.PwaMaxStaticEntriesRange" xml:space="preserve"><value>يجب أن يكون عدد الملفات التي يحتفظ بها الموقع المثبّت عددًا صحيحًا من 20 إلى 500.</value></data>
   <data name="Admin.Error.VisitorLanePerVisitorRange" xml:space="preserve"><value>يجب أن يكون عدد عمليات الجلب المنتظرة للزائر الواحد عددًا صحيحًا من 1 إلى 50.</value></data>
   <data name="Admin.Error.TrafficWindowRange" xml:space="preserve"><value>يجب أن يكون أوسع مدى للزيارات عددًا صحيحًا من الأيام من 1 إلى 3650.</value></data>
   <data name="Pager.Label" xml:space="preserve"><value>الصفحات</value></data>

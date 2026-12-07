@@ -93,6 +93,10 @@ public sealed record SiteSettings
     public const int MaxStatusPollPermitsPerMinute = 1200;
     public const int MinSuggestionPermitsPerMinute = 30;
     public const int MaxSuggestionPermitsPerMinute = 1200;
+    public const int MinPwaNetworkTimeoutMs = 0;
+    public const int MaxPwaNetworkTimeoutMs = 30_000;
+    public const int MinPwaMaxStaticEntries = 20;
+    public const int MaxPwaMaxStaticEntries = 500;
     public const int MinVisitorLanePerVisitor = 1;
     public const int MaxVisitorLanePerVisitor = 50;
 
@@ -143,6 +147,15 @@ public sealed record SiteSettings
 
     /// <summary>How many search and suggestion requests one visitor may make per minute (the search page, the spotlight and the players and alliances suggestions share it).</summary>
     public int SuggestionPermitsPerMinute { get; init; } = 120;
+
+    /// <summary>Install support (S6-3): the manifest link and the service worker. Off, /sw.js serves a worker that removes itself and clears its caches.</summary>
+    public bool PwaEnabled { get; init; } = true;
+
+    /// <summary>0 shows the offline page only when the network fails; above 0 it also shows after this many ms of waiting on a page.</summary>
+    public int PwaNetworkTimeoutMs { get; init; } = 0;
+
+    /// <summary>The most static files (CSS, scripts, fonts, images) the service worker keeps at once.</summary>
+    public int PwaMaxStaticEntries { get; init; } = 120;
 
     /// <summary>How many visitor fetches one visitor may have waiting or running at once; beyond it the visitor is told the data is not available right now, and other visitors are not affected.</summary>
     public int VisitorLanePerVisitor { get; init; } = 10;

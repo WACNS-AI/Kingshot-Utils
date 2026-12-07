@@ -185,6 +185,12 @@ public sealed class EveryRouteTests(EveryRouteSite env) : IClassFixture<EveryRou
                 Assert.True(response.StatusCode == HttpStatusCode.OK, $"{url}: status {(int)response.StatusCode}");
                 Assert.True(type.Length > 0 && type != "text/html", $"{url}: content type '{type}' is not a file");
                 break;
+            case PageKind.Standalone:
+                Assert.True(response.StatusCode == HttpStatusCode.OK, $"{url}: status {(int)response.StatusCode}");
+                var standalone = await response.Content.ReadAsStringAsync();
+                Assert.Contains("<html", standalone, StringComparison.OrdinalIgnoreCase);
+                Assert.DoesNotContain("<script", standalone, StringComparison.OrdinalIgnoreCase);
+                break;
             case PageKind.Redirect:
                 Assert.True((int)response.StatusCode is >= 300 and < 400, $"{url}: status {(int)response.StatusCode}");
                 var location = response.Headers.Location;

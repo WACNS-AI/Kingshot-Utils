@@ -41,6 +41,12 @@ public sealed class SettingsForm
     public int? LivePollMaxTries { get; set; }
     public int? StatusPollPermitsPerMinute { get; set; }
     public int? SuggestionPermitsPerMinute { get; set; }
+
+    /// <summary>The "install the site" switch. Only meaningful when <see cref="PwaPosted"/> is set (a form without the box keeps the stored value).</summary>
+    public bool PwaEnabled { get; set; }
+    public bool PwaPosted { get; set; }
+    public int? PwaNetworkTimeoutMs { get; set; }
+    public int? PwaMaxStaticEntries { get; set; }
     public int? VisitorLanePerVisitor { get; set; }
     public int? RequestDeadlinePublicSeconds { get; set; }
     public int? RequestDeadlineAdminSeconds { get; set; }
@@ -107,6 +113,10 @@ public sealed class SettingsForm
             LivePollMaxTries = s.LivePollMaxTries,
             StatusPollPermitsPerMinute = s.StatusPollPermitsPerMinute,
             SuggestionPermitsPerMinute = s.SuggestionPermitsPerMinute,
+            PwaEnabled = s.PwaEnabled,
+            PwaPosted = true,
+            PwaNetworkTimeoutMs = s.PwaNetworkTimeoutMs,
+            PwaMaxStaticEntries = s.PwaMaxStaticEntries,
             VisitorLanePerVisitor = s.VisitorLanePerVisitor,
             RequestDeadlinePublicSeconds = s.RequestDeadlinePublicSeconds,
             RequestDeadlineAdminSeconds = s.RequestDeadlineAdminSeconds,

@@ -107,6 +107,8 @@ public class RequireSignInTests
     [InlineData("/admin/login")]
     [InlineData("/Home/Error")]
     [InlineData("/site.webmanifest")]
+    [InlineData("/sw.js")]
+    [InlineData("/offline")]
     [InlineData("/css/app.css")]
     [InlineData("/img/k/og-default.png")]
     [InlineData("/favicon.ico")]
