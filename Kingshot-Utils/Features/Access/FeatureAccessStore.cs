@@ -70,6 +70,18 @@ public sealed class FeatureAccessStore(IMySqlDb db, PlanService plans, TimeProvi
         }
     }
 
+    /// <summary>The audience for one feature from memory only. False when the cache is cold or the key is not in the catalog; never touches the database (the rate limiter's partition function calls it).</summary>
+    public bool TryGetCached(string featureKey, out string audience)
+    {
+        if (_cache is { } cached && cached.TryGetValue(featureKey, out var found))
+        {
+            audience = found;
+            return true;
+        }
+        audience = "";
+        return false;
+    }
+
     /// <summary>The audience as stored (or the catalog default) for one feature, or null for a key that is not in the catalog.</summary>
     public async Task<string?> GetAsync(string featureKey, CancellationToken ct = default) =>
         (await GetAllAsync(ct)).TryGetValue(featureKey, out var audience) ? audience : null;

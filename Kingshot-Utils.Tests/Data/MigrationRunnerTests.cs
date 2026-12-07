@@ -163,6 +163,7 @@ public class MigrationRunnerTests
                 "0061_quota_plan_days",
                 "0062_game_data",
                 "0064_feature_access_grammar",
+                "0069_plans_rate_multiplier",
                 "0071_intel_snapshot_columns",
                 "0072_change_events",
             ],

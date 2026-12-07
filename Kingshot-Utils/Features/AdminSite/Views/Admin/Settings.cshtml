@@ -391,6 +391,13 @@
             </details>
     </form>
 
+    <details class="k-fold">
+        @foldHead((L["Admin.Settings.PerUserLimitsTitle"].Value, (string?)null))
+        <div class="k-fold-body">
+            <settings-group group="limits" return-url="/admin/settings" />
+        </div>
+    </details>
+
     <k-card>
         <h2 class="k-ad-title">@L["Admin.Sweep.Title"]</h2>
         <p class="k-adm-lede">@L["Admin.Sweep.Help"]</p>

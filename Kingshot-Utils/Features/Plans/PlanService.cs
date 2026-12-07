@@ -12,7 +12,8 @@ public sealed record Plan(
     int RefreshesPerHour,
     int Rank,
     bool IsDefault,
-    bool Enabled
+    bool Enabled,
+    int RateMultiplierPercent = 100
 );
 
 public sealed record PlanAssignment(int PlanId, DateTime StartsUtc, DateTime? EndsUtc, string? Note);
@@ -24,7 +25,7 @@ public sealed class PlanValidationException(string code) : ArgumentException(cod
 }
 
 /// <summary>Plans and per-user plan assignments. Placeholder tiers for now; refresh limits are enforced later.</summary>
-public sealed class PlanService(IMySqlDb db, TimeProvider time)
+public sealed class PlanService(IMySqlDb db, TimeProvider time, PlanRateSnapshot? rates = null)
 {
     public const int NameMaxLength = 60;
     public const int PriceMaxLength = 40;
@@ -32,10 +33,12 @@ public sealed class PlanService(IMySqlDb db, TimeProvider time)
     public const int NoteMaxLength = 200;
     public const int MinAgeMax = 1440;
     public const int PerHourMax = 10_000;
+    public const int RateMultiplierMin = 50;
+    public const int RateMultiplierMax = 1000;
 
     private const string Columns =
         "id AS Id, plan_key AS `Key`, name AS Name, display_price AS DisplayPrice, refresh_min_age_minutes AS RefreshMinAgeMinutes, "
-        + "refreshes_per_hour AS RefreshesPerHour, plan_rank AS `Rank`, is_default AS IsDefault, enabled AS Enabled";
+        + "refreshes_per_hour AS RefreshesPerHour, plan_rank AS `Rank`, is_default AS IsDefault, enabled AS Enabled, rate_multiplier_percent AS RateMultiplierPercent";
 
     private DateTime Now => time.GetUtcNow().UtcDateTime;
 
@@ -117,10 +120,14 @@ public sealed class PlanService(IMySqlDb db, TimeProvider time)
             },
             ct
         );
+        rates?.Invalidate();
     }
 
-    public async Task EndAsync(long userId, CancellationToken ct = default) =>
+    public async Task EndAsync(long userId, CancellationToken ct = default)
+    {
         await db.ExecuteAsync("DELETE FROM user_plans WHERE user_id = @userId", new { userId }, ct);
+        rates?.Invalidate();
+    }
 
     /// <summary>
     /// Inserts (Id 0) or updates a plan. Validates the limits; keeps exactly one default (making a plan the default demotes the old one,
@@ -141,6 +148,8 @@ public sealed class PlanService(IMySqlDb db, TimeProvider time)
             throw new PlanValidationException("MinAge");
         if (plan.RefreshesPerHour is < 1 or > PerHourMax)
             throw new PlanValidationException("PerHour");
+        if (plan.RateMultiplierPercent is < RateMultiplierMin or > RateMultiplierMax)
+            throw new PlanValidationException("RateMultiplier");
 
         await db.InTransactionAsync(
             async (conn, tx) =>
@@ -169,6 +178,7 @@ public sealed class PlanService(IMySqlDb db, TimeProvider time)
                     minAge = plan.RefreshMinAgeMinutes,
                     perHour = plan.RefreshesPerHour,
                     rank = plan.Rank,
+                    rate = plan.RateMultiplierPercent,
                     isDefault,
                     enabled,
                 };
@@ -181,8 +191,8 @@ public sealed class PlanService(IMySqlDb db, TimeProvider time)
                 if (existing is null)
                 {
                     await Exec(
-                        "INSERT INTO plans (plan_key, name, display_price, refresh_min_age_minutes, refreshes_per_hour, plan_rank, is_default, enabled) "
-                            + "VALUES (@key, @name, @price, @minAge, @perHour, @rank, @isDefault, @enabled)",
+                        "INSERT INTO plans (plan_key, name, display_price, refresh_min_age_minutes, refreshes_per_hour, plan_rank, is_default, enabled, rate_multiplier_percent) "
+                            + "VALUES (@key, @name, @price, @minAge, @perHour, @rank, @isDefault, @enabled, @rate)",
                         args
                     );
                 }
@@ -190,13 +200,14 @@ public sealed class PlanService(IMySqlDb db, TimeProvider time)
                 {
                     await Exec(
                         "UPDATE plans SET plan_key = @key, name = @name, display_price = @price, refresh_min_age_minutes = @minAge, refreshes_per_hour = @perHour, "
-                            + "plan_rank = @rank, is_default = @isDefault, enabled = @enabled WHERE id = @id",
+                            + "plan_rank = @rank, is_default = @isDefault, enabled = @enabled, rate_multiplier_percent = @rate WHERE id = @id",
                         args
                     );
                 }
             },
             ct
         );
+        rates?.Invalidate();
     }
 
     /// <summary>Deletes a plan. Refused (false) for the default plan or one that still has an active assignment; expired assignments are cleared with it.</summary>
@@ -243,6 +254,8 @@ public sealed class PlanService(IMySqlDb db, TimeProvider time)
             },
             ct
         );
+        if (deleted)
+            rates?.Invalidate();
         return deleted;
     }
 }
