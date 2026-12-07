@@ -117,6 +117,8 @@ Kingshot_Utils.Features.Events.LineupService
     Singleton Kingshot_Utils.Features.Events.LineupService
 Kingshot_Utils.Features.Events.SignupService
     Singleton Kingshot_Utils.Features.Events.SignupService
+Kingshot_Utils.Features.GiftCodes.CodesBadge
+    Singleton Kingshot_Utils.Features.GiftCodes.CodesBadge
 Kingshot_Utils.Features.GiftCodes.GiftCodeCheckService
     Singleton Kingshot_Utils.Features.GiftCodes.GiftCodeCheckService
 Kingshot_Utils.Features.GiftCodes.GiftCodeJob

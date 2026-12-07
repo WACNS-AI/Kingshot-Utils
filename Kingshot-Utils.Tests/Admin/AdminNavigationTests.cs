@@ -21,12 +21,17 @@ public class AdminNavigationTests
     {
         var ids = AdminNavigation.Categories.SelectMany(c => c.Sections).Select(s => s.Id).ToList();
         Assert.Equal(ids.Count, ids.Distinct().Count());
-        Assert.Equal(30, ids.Count);
+        Assert.Equal(32, ids.Count); // S8-a's 31 plus the quota planner
     }
 
     [Theory]
     [InlineData("overview", "overview")]
-    [InlineData("status", "overview")]
+    [InlineData("status", "monitoring")]
+    [InlineData("traffic", "monitoring")]
+    [InlineData("audit", "monitoring")]
+    [InlineData("errors", "monitoring")]
+    [InlineData("allianceaccents", "community")]
+    [InlineData("style", "site")]
     [InlineData("eventtypes", "community")]
     [InlineData("bearhunt", "community")]
     [InlineData("giftredeem", "giftcodes")]
@@ -37,8 +42,8 @@ public class AdminNavigationTests
     [InlineData("history", "datasources")]
     [InlineData("settings", "site")]
     [InlineData("controls", "site")]
-    [InlineData("sitelog", "site")]
-    [InlineData("logs", "site")]
+    [InlineData("sitelog", "monitoring")]
+    [InlineData("logs", "monitoring")]
     public void A_page_opens_its_own_area(string section, string category) =>
         Assert.Equal(category, AdminNavigation.CategoryOf(section).Id);
 

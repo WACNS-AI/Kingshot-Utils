@@ -119,7 +119,7 @@ public class AdminShellTests : IClassFixture<AdminShellFixture>
         var html = await (await owner.GetAsync("/admin/usage")).Content.ReadAsStringAsync();
 
         Assert.Matches("<html[^>]*dir=\"rtl\"", html);
-        foreach (var name in new[] { "نظرة عامة", "المجتمع", "رموز الهدايا", "الأعضاء والصلاحيات", "مصادر البيانات", "الموقع والأمان" })
+        foreach (var name in new[] { "نظرة عامة", "المجتمع", "رموز الهدايا", "الأعضاء والصلاحيات", "المراقبة", "البيانات والسجل", "الإعدادات" })
             Assert.Contains(name, html);
     }
 

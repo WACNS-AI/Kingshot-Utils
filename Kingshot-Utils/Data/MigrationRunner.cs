@@ -58,7 +58,9 @@ public sealed partial class MigrationRunner(IMySqlDb db, ILogger<MigrationRunner
             {
                 log.LogInformation("Applying migration {Migration}", m.Stem);
                 // DDL is non-transactional in MySQL: run the file, then record the version only if it all succeeded.
-                if (m.Version != 34 || !await CrawlPriorityColumnsExistAsync(conn, ct))
+                if (m.Version == 58)
+                    await ApplyRemovalSourcesAsync(conn, ct);
+                else if (m.Version != 34 || !await CrawlPriorityColumnsExistAsync(conn, ct))
                     await conn.ExecuteAsync(
                         new CommandDefinition(
                             m.Sql,
@@ -101,6 +103,36 @@ public sealed partial class MigrationRunner(IMySqlDb db, ILogger<MigrationRunner
             if (conn.State == ConnectionState.Open)
                 await conn.ExecuteAsync(new CommandDefinition($"SELECT RELEASE_LOCK({LockExpr})"));
         }
+    }
+
+    // 0058 alters the two privacy tables a factory reset keeps. MySQL DDL is not transactional, so a failure after the first
+    // ALTER would leave a half-applied file that fails with "Duplicate column" on every start. Each step runs only if missing.
+    private static async Task ApplyRemovalSourcesAsync(IDbConnection conn, CancellationToken ct)
+    {
+        async Task<bool> HasAsync(string sql, object args) =>
+            await conn.ExecuteScalarAsync<int>(new CommandDefinition(sql, args, cancellationToken: ct)) > 0;
+        Task<bool> ColumnAsync(string table, string column) =>
+            HasAsync(
+                "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = @table AND column_name = @column",
+                new { table, column }
+            );
+        async Task RunAsync(string sql) => await conn.ExecuteAsync(new CommandDefinition(sql, cancellationToken: ct));
+
+        if (!await ColumnAsync("player_removals", "source"))
+            await RunAsync("ALTER TABLE player_removals ADD COLUMN source VARCHAR(12) NOT NULL DEFAULT 'owner'");
+        if (!await ColumnAsync("player_removal_requests", "receipt_hash"))
+            await RunAsync("ALTER TABLE player_removal_requests ADD COLUMN receipt_hash CHAR(64) NULL");
+        if (!await ColumnAsync("player_removal_requests", "source"))
+            await RunAsync("ALTER TABLE player_removal_requests ADD COLUMN source VARCHAR(12) NOT NULL DEFAULT 'form'");
+        if (!await ColumnAsync("player_removal_requests", "user_id"))
+            await RunAsync("ALTER TABLE player_removal_requests ADD COLUMN user_id BIGINT NULL");
+        if (
+            !await HasAsync(
+                "SELECT COUNT(*) FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'player_removal_requests' AND index_name = 'ux_removal_receipt'",
+                new { }
+            )
+        )
+            await RunAsync("ALTER TABLE player_removal_requests ADD UNIQUE KEY ux_removal_receipt (receipt_hash)");
     }
 
     private static async Task<bool> CrawlPriorityColumnsExistAsync(IDbConnection conn, CancellationToken ct) =>

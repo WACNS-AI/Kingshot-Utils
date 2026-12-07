@@ -1,0 +1,67 @@
+/* Appearance and language (/appearance): three cards, each one choice for this device. */
+@layer k-components {
+  .k-appearance {
+    display: grid;
+    gap: var(--k-space-5);
+  }
+
+  .k-appearance-sec {
+    display: grid;
+    gap: var(--k-space-4);
+  }
+
+  .k-appearance-title {
+    font-size: var(--k-text-lg);
+    font-weight: 650;
+  }
+
+  .k-appearance-lang {
+    display: grid;
+    gap: var(--k-space-4);
+    justify-items: start;
+  }
+
+  .k-appearance-set {
+    display: grid;
+    gap: var(--k-space-2);
+    inline-size: 100%;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  /* One large row per language, in its own name: the whole row is the target. */
+  .k-appearance-opt {
+    display: flex;
+    align-items: center;
+    gap: var(--k-space-3);
+    min-block-size: 3rem;
+    padding-inline: var(--k-space-4);
+    border: 1px solid var(--k-line-strong);
+    border-radius: var(--k-radius-md);
+    font-size: var(--k-text-lg);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .k-appearance-opt:has(input:checked) {
+    border-color: var(--k-accent);
+    box-shadow: 0 0 0 1px var(--k-accent);
+  }
+
+  .k-appearance-opt:has(input:focus-visible) {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: 2px;
+  }
+
+  .k-appearance-opt input {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    accent-color: var(--k-accent);
+  }
+
+  .k-appearance-note {
+    color: var(--k-text-2);
+  }
+}

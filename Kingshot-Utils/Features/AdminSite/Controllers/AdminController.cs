@@ -309,6 +309,11 @@ public sealed class AdminController(
             && !InRange(welcomeCodes, SiteSettings.MinWelcomeCodesShown, SiteSettings.MaxWelcomeCodesShown)
         )
             errors.Add("WelcomeCodesShownRange");
+        if (
+            form.CodesBadgeFreshHours is { } badgeHours
+            && !InRange(badgeHours, SiteSettings.MinCodesBadgeFreshHours, SiteSettings.MaxCodesBadgeFreshHours)
+        )
+            errors.Add("CodesBadgeFreshHoursRange");
         if (form.GiftMoodHours is { } giftMoodHours && !InRange(giftMoodHours, SiteSettings.MinGiftMoodHours, SiteSettings.MaxGiftMoodHours))
             errors.Add("GiftMoodHoursRange");
         if (form.MoodCacheSeconds is { } moodCacheSeconds && !InRange(moodCacheSeconds, SiteSettings.MinMoodCacheSeconds, SiteSettings.MaxMoodCacheSeconds))
@@ -431,6 +436,7 @@ public sealed class AdminController(
                 ShareCardRenderSlots = form.ShareCardRenderSlots ?? current.ShareCardRenderSlots,
                 AdminListPageSize = form.AdminListPageSize ?? current.AdminListPageSize,
                 RosterShowAllMax = form.RosterShowAllMax ?? current.RosterShowAllMax,
+                AdminMenuFind = form.AdminMenuFind ?? current.AdminMenuFind,
                 SummaryCacheSeconds = form.SummaryCacheSeconds ?? current.SummaryCacheSeconds,
                 SummaryTimeoutSeconds = form.SummaryTimeoutSeconds ?? current.SummaryTimeoutSeconds,
                 UsageCheckSeconds = form.UsageCheckSeconds ?? current.UsageCheckSeconds,
@@ -463,6 +469,11 @@ public sealed class AdminController(
                 RecallDays = form.RecallDays ?? current.RecallDays,
                 KvkEntryLiveRows = form.KvkEntryLiveRows ?? current.KvkEntryLiveRows,
                 WelcomeCodesShown = form.WelcomeCodesShown ?? current.WelcomeCodesShown,
+                CodesTabBadge = form.CodesTabBadge ?? current.CodesTabBadge,
+                CodesBadgeFreshHours = form.CodesBadgeFreshHours ?? current.CodesBadgeFreshHours,
+                LanguageButton = form.LanguageButton ?? current.LanguageButton,
+                SubnavStrip = form.SubnavStrip ?? current.SubnavStrip,
+                TabbarSearchButton = form.TabbarSearchButton ?? current.TabbarSearchButton,
             },
             ct
         );

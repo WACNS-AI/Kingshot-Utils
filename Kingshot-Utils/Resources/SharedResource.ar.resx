@@ -621,7 +621,7 @@
   <data name="Pwa.Shortcut.Schedule" xml:space="preserve"><value>الجدول</value></data>
   <data name="Pwa.Shortcut.Notifications" xml:space="preserve"><value>الإشعارات</value></data>
   <data name="Admin.Tab.Users" xml:space="preserve"><value>المستخدمون</value></data>
-  <data name="Admin.Tab.Plans" xml:space="preserve"><value>الخطط</value></data>
+  <data name="Admin.Tab.Plans" xml:space="preserve"><value>الخطط والمستويات</value></data>
   <data name="Account.Done.transferred" xml:space="preserve"><value>نُقلت الملكية. أصبح حسابك حسابًا عاديًا.</value></data>
   <data name="Account.Plan.Title" xml:space="preserve"><value>خطتك</value></data>
   <data name="Account.Plan.Until" xml:space="preserve"><value>سارية حتى</value></data>
@@ -2541,8 +2541,8 @@
   <data name="Admin.Cat.Community" xml:space="preserve"><value>المجتمع</value></data>
   <data name="Admin.Cat.GiftCodes" xml:space="preserve"><value>رموز الهدايا</value></data>
   <data name="Admin.Cat.Members" xml:space="preserve"><value>الأعضاء والصلاحيات</value></data>
-  <data name="Admin.Cat.DataSources" xml:space="preserve"><value>مصادر البيانات</value></data>
-  <data name="Admin.Cat.SiteSecurity" xml:space="preserve"><value>الموقع والأمان</value></data>
+  <data name="Admin.Cat.DataSources" xml:space="preserve"><value>البيانات والسجل</value></data>
+  <data name="Admin.Cat.SiteSecurity" xml:space="preserve"><value>الإعدادات</value></data>
   <data name="Admin.Menu.Open" xml:space="preserve"><value>قائمة الإدارة</value></data>
   <data name="Admin.Tab.Overview" xml:space="preserve"><value>نظرة عامة</value></data>
   <data name="Admin.Tab.EventTypes" xml:space="preserve"><value>أنواع الفعاليات</value></data>
@@ -3625,6 +3625,27 @@
   <data name="Admin.Users.Done.manager-removed" xml:space="preserve"><value>أُزيل دور المدير.</value></data>
   <data name="Admin.Users.Error.manager-owner" xml:space="preserve"><value>لا يمكن تعيين حساب المالك كمدير.</value></data>
   <data name="Admin.Users.Error.manager-banned" xml:space="preserve"><value>لا يمكن تعيين حساب محظور كمدير.</value></data>
+<!-- s8a admin menu -->
+  <data name="Admin.Cat.Monitoring" xml:space="preserve"><value>المراقبة</value></data>
+  <data name="Admin.Cat.GameData" xml:space="preserve"><value>بيانات اللعبة</value></data>
+  <data name="Admin.Cat.Notifications" xml:space="preserve"><value>الإشعارات</value></data>
+  <data name="Admin.Tab.AllianceAccents" xml:space="preserve"><value>ألوان التحالفات</value></data>
+  <data name="Admin.Tab.Style" xml:space="preserve"><value>دليل الأسلوب</value></data>
+  <data name="Admin.AllianceAccents.Title" xml:space="preserve"><value>ألوان التحالفات</value></data>
+  <data name="Admin.AllianceAccents.Help" xml:space="preserve"><value>امنح تحالفًا لونًا تظهر به صفحاته. افتح تحالفًا برقم مملكته ووسمه، أو اختر من التحالفات الملوّنة.</value></data>
+  <data name="Admin.AllianceAccents.OpenTitle" xml:space="preserve"><value>فتح تحالف</value></data>
+  <data name="Admin.AllianceAccents.Open" xml:space="preserve"><value>فتح</value></data>
+  <data name="Admin.AllianceAccents.ListTitle" xml:space="preserve"><value>التحالفات الملوّنة</value></data>
+  <data name="Admin.AllianceAccents.Empty" xml:space="preserve"><value>لا يوجد تحالف ملوّن بعد.</value></data>
+  <data name="Admin.AllianceAccents.RowMeta" xml:space="preserve"><value>المملكة {0} · آخر تغيير {1} بالتوقيت العالمي</value></data>
+  <data name="Admin.AllianceAccents.Unknown" xml:space="preserve"><value>هذا التحالف ليس في فهرس البحث بعد، لذلك لا يمكن تلوينه.</value></data>
+  <data name="Admin.AllianceAccents.Invalid" xml:space="preserve"><value>أدخل رقم المملكة ووسم التحالف.</value></data>
+  <data name="Admin.Menu.Find" xml:space="preserve"><value>ابحث عن صفحة</value></data>
+  <data name="Admin.Menu.FindPlaceholder" xml:space="preserve"><value>ابحث عن صفحة</value></data>
+  <data name="Admin.Menu.FindNone" xml:space="preserve"><value>لا توجد صفحة مطابقة.</value></data>
+  <data name="Admin.Menu.FindCount" xml:space="preserve"><value>{0} صفحات مطابقة.</value></data>
+  <data name="Admin.Settings.MenuFind" xml:space="preserve"><value>إظهار «ابحث عن صفحة» في قائمة الإدارة</value></data>
+  <data name="Admin.Settings.MenuFindHelp" xml:space="preserve"><value>مربع بحث فوق قائمة الإدارة يصفّي الصفحات بالاسم.</value></data>
   <data name="Me.Ladder.Title" xml:space="preserve"><value>ما الذي يفتحه حسابك</value></data>
   <data name="Me.Ladder.Link.Title" xml:space="preserve"><value>1. اربط لاعبك</value></data>
   <data name="Me.Ladder.Link.Unlocks" xml:space="preserve"><value>تسجيلات معبأة مسبقًا، وصفحة حالتك، وصفحة رئيسية شخصية.</value></data>
@@ -3697,7 +3718,7 @@
   <data name="Admin.Removals.SurfaceFixed" xml:space="preserve"><value>البحث والاقتراحات والملفات والمقارنة والتسجيل وبطاقات المشاركة وغيرها تستثني اللاعب المنسحب دائمًا.</value></data>
   <data name="Admin.Removals.Done.saved" xml:space="preserve"><value>تم حفظ قواعد الانسحاب.</value></data>
   <data name="Admin.Removals.Error.invalid" xml:space="preserve"><value>هذا الاختيار غير صالح. لم يُحفظ شيء.</value></data>
-  <data name="Admin.Settings.NavTitle" xml:space="preserve"><value>المملكة المحفوظة</value></data>
+  <data name="Admin.Settings.NavTitle" xml:space="preserve"><value>التنقل</value></data>
   <data name="Admin.Settings.NavHint" xml:space="preserve"><value>تُحفظ {0} يومًا؛ {1} مواجهة مباشرة</value></data>
   <data name="Admin.Settings.On" xml:space="preserve"><value>مفعّل</value></data>
   <data name="Admin.Settings.Off" xml:space="preserve"><value>متوقف</value></data>
@@ -3781,6 +3802,46 @@
   <data name="Kingdoms.NotStored" xml:space="preserve"><value>لم نحفظ هذه المملكة بعد.</value></data>
   <data name="Kingdoms.LoadNow" xml:space="preserve"><value>حمّله الآن</value></data>
   <data name="Kingdoms.TryAgainAfter" xml:space="preserve"><value>حاول مجددًا بعد {0} بتوقيت UTC</value></data>
+  <data name="Nav.Tab.Today" xml:space="preserve"><value>اليوم</value></data>
+  <data name="Nav.Tab.Codes" xml:space="preserve"><value>الهدايا</value></data>
+  <data name="Nav.Tab.Alliance" xml:space="preserve"><value>التحالف</value></data>
+  <data name="Nav.Me" xml:space="preserve"><value>أنا</value></data>
+  <data name="Nav.MyCommand" xml:space="preserve"><value>قيادتي</value></data>
+  <data name="Nav.Schedule" xml:space="preserve"><value>الجدول</value></data>
+  <data name="Nav.Advisor" xml:space="preserve"><value>المستشار</value></data>
+  <data name="Nav.MyAlliance" xml:space="preserve"><value>تحالفي</value></data>
+  <data name="Nav.MemberActivity" xml:space="preserve"><value>نشاط الأعضاء</value></data>
+  <data name="Nav.Search" xml:space="preserve"><value>بحث</value></data>
+  <data name="Nav.Compare" xml:space="preserve"><value>مقارنة</value></data>
+  <data name="Nav.Targets" xml:space="preserve"><value>أهدافي</value></data>
+  <data name="Nav.WarRoom" xml:space="preserve"><value>غرفة الحرب</value></data>
+  <data name="Nav.Pairings" xml:space="preserve"><value>المواجهات</value></data>
+  <data name="Nav.Appearance" xml:space="preserve"><value>المظهر واللغة</value></data>
+  <data name="Nav.Main.SubNav" xml:space="preserve"><value>صفحات {0}</value></data>
+  <data name="Nav.Codes.Badge.One" xml:space="preserve"><value>رمز جديد واحد</value></data>
+  <data name="Nav.Codes.Badge.Two" xml:space="preserve"><value>رمزان جديدان</value></data>
+  <data name="Nav.Codes.Badge.Few" xml:space="preserve"><value>{0} رموز جديدة</value></data>
+  <data name="Nav.Codes.Badge.Many" xml:space="preserve"><value>{0} رمزًا جديدًا</value></data>
+  <data name="Nav.Codes.Badge.Other" xml:space="preserve"><value>{0} رمز جديد</value></data>
+  <data name="Alliance.Pick.Title" xml:space="preserve"><value>اختر تحالفك</value></data>
+  <data name="Alliance.Pick.Body" xml:space="preserve"><value>اختر تحالفك لتفتح هذا التبويب. ابحث عنه أدناه ثم عيّنه كتحالفك من حسابك.</value></data>
+  <data name="Alliance.Pick.Set" xml:space="preserve"><value>افتح حسابي</value></data>
+  <data name="Appearance.Lede" xml:space="preserve"><value>اختر شكل الموقع ولغته. يتغيّر هذا على هذا الجهاز فقط.</value></data>
+  <data name="Appearance.Theme" xml:space="preserve"><value>المظهر</value></data>
+  <data name="Appearance.Language" xml:space="preserve"><value>اللغة</value></data>
+  <data name="Appearance.DeviceTitle" xml:space="preserve"><value>هذا الجهاز</value></data>
+  <data name="Appearance.DeviceNone" xml:space="preserve"><value>لم يتذكّر هذا الجهاز مملكة بعد. يتذكّر آخر مملكة تشاهدها.</value></data>
+  <data name="Admin.Settings.CodesTabBadge" xml:space="preserve"><value>العدّاد على تبويب الهدايا</value></data>
+  <data name="Admin.Settings.CodesTabBadgeHelp" xml:space="preserve"><value>اعرض عدد رموز الهدايا الجديدة على تبويب الهدايا.</value></data>
+  <data name="Admin.Settings.CodesBadgeFreshHours" xml:space="preserve"><value>يُعدّ الرمز جديدًا لمدة (ساعات)</value></data>
+  <data name="Admin.Settings.CodesBadgeFreshHoursHelp" xml:space="preserve"><value>المدة بعد نشر رمز هدية مدرج يُحتسب خلالها في رقم تبويب الهدايا. من 1 إلى 168 ساعة.</value></data>
+  <data name="Admin.Settings.LanguageButton" xml:space="preserve"><value>زر اللغة في الترويسة</value></data>
+  <data name="Admin.Settings.LanguageButtonHelp" xml:space="preserve"><value>إيقاف: تُختار اللغة من صفحة المظهر واللغة فقط.</value></data>
+  <data name="Admin.Settings.SubnavStrip" xml:space="preserve"><value>شريط الصفحات على الهاتف</value></data>
+  <data name="Admin.Settings.SubnavStripHelp" xml:space="preserve"><value>صف صفحات التبويب الحالي تحت الترويسة على الهاتف.</value></data>
+  <data name="Admin.Settings.TabbarSearchButton" xml:space="preserve"><value>زر البحث فوق شريط التبويبات في الهاتف</value></data>
+  <data name="Admin.Settings.TabbarSearchButtonHelp" xml:space="preserve"><value>زر البحث الدائري الذي يطفو فوق شريط التبويبات على الهاتف.</value></data>
+  <data name="Admin.Error.CodesBadgeFreshHoursRange" xml:space="preserve"><value>يجب أن يكون عدد ساعات اعتبار الرمز جديدًا عددًا صحيحًا من 1 إلى 168.</value></data>
   <data name="Page.Advisor" xml:space="preserve"><value>المستشار</value></data>
   <data name="Page.Pairings" xml:space="preserve"><value>مواجهات حرب الممالك</value></data>
   <data name="Page.ComparePlayers" xml:space="preserve"><value>مقارنة اللاعبين</value></data>
@@ -3830,6 +3891,8 @@
   <data name="Page.admin-controls.Words" xml:space="preserve"><value>تحكم, مفاتيح, صيانة, إيقاف, تشغيل</value></data>
   <data name="Page.admin-password.Words" xml:space="preserve"><value>كلمة المرور, تغيير, أمان</value></data>
   <data name="Page.admin-quota.Words" xml:space="preserve"><value>الحصة, مخطط, ميزانية, طلبات, إنفاق, ماذا لو</value></data>
+  <data name="Page.admin-allianceaccents.Words" xml:space="preserve"><value>ألوان التحالفات, لون, تحالف, وسم</value></data>
+  <data name="Page.admin-style.Words" xml:space="preserve"><value>دليل التصميم, مكونات, تصميم, ألوان</value></data>
   <data name="Page.admin-traffic.Words" xml:space="preserve"><value>زيارات, زوار, طلبات, إحصاءات</value></data>
   <data name="Page.admin-blocking.Words" xml:space="preserve"><value>حظر, منع, عنوان, حد</value></data>
   <data name="Page.admin-audit.Words" xml:space="preserve"><value>سجل التدقيق, تغييرات, من فعل</value></data>
@@ -4001,4 +4064,8 @@
   <data name="Quota.Gate.Save" xml:space="preserve"><value>حفظ</value></data>
   <data name="Quota.Gate.SaveAnyway" xml:space="preserve"><value>الحفظ رغم ذلك</value></data>
   <data name="Quota.Gate.Cancel" xml:space="preserve"><value>إلغاء</value></data>
+  <data name="Page.my-alliance.Words" xml:space="preserve"><value>تحالفي، التحالف، نقابة، أعضاء</value></data>
+  <data name="Page.scout-search.Words" xml:space="preserve"><value>بحث، ابحث، استطلاع، لاعب، لاعبين، تحالف، حاكم</value></data>
+  <data name="Page.compare.Words" xml:space="preserve"><value>مقارنة، قارن، مقابل، لاعبين، تحالفات</value></data>
+  <data name="Page.appearance.Words" xml:space="preserve"><value>المظهر، اللغة، مظهر، لغة، داكن، فاتح، ليلي، عربي، انجليزي، الجهاز، انسَ</value></data>
 </root>
