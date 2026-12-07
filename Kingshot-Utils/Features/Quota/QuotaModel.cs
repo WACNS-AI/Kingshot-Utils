@@ -44,7 +44,8 @@ public sealed record QuotaLine(
     string CostKind,
     double UnitsPerCall = 1,
     bool FillsRemaining = false,
-    IReadOnlyList<string>? FrequencyArgs = null
+    IReadOnlyList<string>? FrequencyArgs = null,
+    bool ApiOnly = false
 );
 
 /// <summary>The settings as the planner sees them: a snapshot (no I/O), with pending changes laid over it when a switch is being checked.</summary>
@@ -146,7 +147,7 @@ public enum QuotaVerdict
 public sealed record QuotaFinding(string Key, IReadOnlyList<string> Args, QuotaVerdict Level, string? FeatureKey = null);
 
 /// <summary>One line as the plan counts it: the factor applied, where it came from, the website discount and the calls charged.</summary>
-public sealed record QuotaLineCost(QuotaLine Line, double Factor, string FactorSource, string AssumedMode, double SiteHit, double Charged, bool Clipped);
+public sealed record QuotaLineCost(QuotaLine Line, double Factor, string FactorSource, string AssumedMode, double SiteHit, double Charged, bool Clipped, double Requests = 0);
 
 public sealed record QuotaScenarioLines(QuotaScenario Scenario, IReadOnlyList<QuotaLineCost> Lines, double Charged);
 

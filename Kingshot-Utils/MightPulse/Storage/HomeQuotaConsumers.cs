@@ -87,9 +87,9 @@ public sealed class RefreshOnViewQuotaConsumer : IQuotaConsumer
         var scale = total > cap && total > 0 ? cap / total : 1;
         string[] args = [cap.ToString(System.Globalization.CultureInfo.InvariantCulture)];
         if (rows.Count == 0)
-            return [new QuotaLine(QuotaKinds.Endpoint("player"), "max_age", "Admin.Quota.Freq.OnView", 0, CostClass.Charged, 1, false, "player", FrequencyArgs: args)];
+            return [new QuotaLine(QuotaKinds.Endpoint("player"), "max_age", "Admin.Quota.Freq.OnView", 0, CostClass.Charged, 1, false, "player", FrequencyArgs: args, ApiOnly: true)];
         return rows
-            .Select(r => new QuotaLine(QuotaKinds.Endpoint(r.Kind), "max_age", "Admin.Quota.Freq.OnView", r.AvgPerDay * scale, CostClass.Charged, 1, false, r.Kind, FrequencyArgs: args))
+            .Select(r => new QuotaLine(QuotaKinds.Endpoint(r.Kind), "max_age", "Admin.Quota.Freq.OnView", r.AvgPerDay * scale, CostClass.Charged, 1, false, r.Kind, FrequencyArgs: args, ApiOnly: true))
             .ToList();
     }
 }

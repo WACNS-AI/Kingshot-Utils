@@ -334,4 +334,27 @@ public class QuotaCalculatorTests
         Assert.Equal(1_234, capped.Normal.Lines.Sum(l => l.Line.CallsPerDay), 6);
         Assert.All(capped.Normal.Lines, l => Assert.False(l.Line.FillsRemaining));
     }
+
+    [Fact]
+    public void The_background_cap_counts_requests_before_they_are_turned_into_quota_units()
+    {
+        // 2 requests of 50 units each against a cap of 50 requests: the cap does not bite, all 100 units count.
+        var batch = new Fake("snap", [Line(2, "players", units: 50)], tags: [ApiCallSource.SnapshotJob]);
+        var plan = Plan([batch], site: new SiteSettings { BackgroundMaxCallsPerDay = 50 });
+        Assert.Equal(100, plan.Normal.Background, 6);
+        Assert.False(plan.Normal.BackgroundCapped);
+        // 200 requests against the same cap: a quarter of them run, so a quarter of the units.
+        var many = Plan([new Fake("snap", [Line(200, "players", units: 50)], tags: [ApiCallSource.SnapshotJob])], site: new SiteSettings { BackgroundMaxCallsPerDay = 50 });
+        Assert.Equal(2_500, many.Normal.Background, 6);
+        Assert.True(many.Normal.BackgroundCapped);
+    }
+
+    [Fact]
+    public void An_estimate_from_observed_api_only_calls_gets_no_second_website_discount()
+    {
+        var facts = Facts() with { Observed = new Dictionary<string, ObservedCost> { ["player"] = new(0, 0, 0.5, 200, 0, 0) } };
+        var api = new QuotaLine("GET /x", "", "Admin.Quota.Freq.OnceADay", 100, CostClass.Charged, 1, false, "player", ApiOnly: true);
+        Assert.Equal(100, Plan([new Fake("a", [api])], facts).Consumers[0].Normal.Charged);
+        Assert.Equal(50, Plan([new Fake("a", [api with { ApiOnly = false }])], facts).Consumers[0].Normal.Charged);
+    }
 }

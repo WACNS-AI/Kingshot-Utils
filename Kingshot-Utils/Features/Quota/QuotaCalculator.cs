@@ -125,9 +125,10 @@ public static class QuotaCalculator
             source = "observed";
         }
 
-        var hit = SiteHit(line.CostKind, site, settings, facts);
-        var charged = line.Cost == CostClass.Charged ? Math.Max(0, line.CallsPerDay) * factor * (1 - hit) : 0;
-        return new QuotaLineCost(line, factor, source, mode, hit, charged, false);
+        // An estimate built from observed API-only calls already leaves out what the website answered: no second discount.
+        var hit = line.ApiOnly ? 0 : SiteHit(line.CostKind, site, settings, facts);
+        var requests = line.Cost == CostClass.Charged ? Math.Max(0, line.CallsPerDay) * (1 - hit) : 0;
+        return new QuotaLineCost(line, factor, source, mode, hit, requests * factor, false, requests);
     }
 
     private static string CostModeOf(ISettingsView settings, string kind)
@@ -169,9 +170,11 @@ public static class QuotaCalculator
         var findings = new List<QuotaFinding>(failed);
         var visitors = Math.Max(facts.VisitorCallsPerDay, Math.Max(0, settings.Get(QuotaSettings.VisitorFloor)));
         var bgPlanned = Sum(LaneBackground);
+        // The cap counts requests (the budget guard counts api_calls rows): cut the request count first, then convert to quota units.
+        var bgRequests = rows.Where(r => r.On && LaneOf(r.C) == LaneBackground).Sum(r => r.Lines.Sum(l => l.Requests));
         var bgCap = Math.Max(0, site.BackgroundMaxCallsPerDay);
-        var bg = Math.Min(bgPlanned, bgCap);
-        var capped = bgPlanned > bgCap;
+        var capped = bgRequests > bgCap;
+        var bg = capped ? bgPlanned * (bgCap / bgRequests) : bgPlanned;
         if (capped)
             findings.Add(new QuotaFinding("Admin.Quota.Finding.BackgroundCap", [bgCap.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)], QuotaVerdict.Fits));
 

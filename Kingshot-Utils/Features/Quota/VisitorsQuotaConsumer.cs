@@ -25,7 +25,8 @@ public sealed class VisitorsQuotaConsumer : IQuotaConsumer
                     CostClass.Charged,
                     1,
                     false,
-                    k.Kind
+                    k.Kind,
+                    ApiOnly: true
                 )
             )
             .ToList();

@@ -1,3 +1,4 @@
+using Dapper;
 using Kingshot_Utils.Data;
 
 namespace Kingshot_Utils.Features.Quota;
@@ -16,21 +17,32 @@ public sealed class QuotaPlanStore(IMySqlDb db)
 
     public async Task SaveDayAsync(IReadOnlyList<QuotaPlanDay> rows, CancellationToken ct = default)
     {
-        foreach (var r in rows)
-            await db.ExecuteAsync(
-                    "INSERT INTO quota_plan_days (day, consumer_key, planned_calls, observed_calls, observed_charged) VALUES (@day, @key, @planned, @observed, @charged) "
-                        + "ON DUPLICATE KEY UPDATE planned_calls = VALUES(planned_calls), observed_calls = VALUES(observed_calls), observed_charged = VALUES(observed_charged)",
-                    new
-                    {
-                        day = r.Day.ToDateTime(TimeOnly.MinValue),
-                        key = r.ConsumerKey,
-                        planned = r.Planned,
-                        observed = r.Observed,
-                        charged = r.ObservedCharged,
-                    },
-                    ct
-                )
-                .ConfigureAwait(false);
+        // One transaction: an interrupted write leaves nothing, so the job sees no recorded day and tries again.
+        await db.InTransactionAsync(
+                async (conn, tx) =>
+                {
+                    foreach (var r in rows)
+                        await conn.ExecuteAsync(
+                                new CommandDefinition(
+                                    "INSERT INTO quota_plan_days (day, consumer_key, planned_calls, observed_calls, observed_charged) VALUES (@day, @key, @planned, @observed, @charged) "
+                                        + "ON DUPLICATE KEY UPDATE planned_calls = VALUES(planned_calls), observed_calls = VALUES(observed_calls), observed_charged = VALUES(observed_charged)",
+                                    new
+                                    {
+                                        day = r.Day.ToDateTime(TimeOnly.MinValue),
+                                        key = r.ConsumerKey,
+                                        planned = r.Planned,
+                                        observed = r.Observed,
+                                        charged = r.ObservedCharged,
+                                    },
+                                    tx,
+                                    cancellationToken: ct
+                                )
+                            )
+                            .ConfigureAwait(false);
+                },
+                ct
+            )
+            .ConfigureAwait(false);
     }
 
     public async Task<IReadOnlyList<QuotaPlanDay>> DayAsync(DateOnly day, CancellationToken ct = default) =>

@@ -95,6 +95,18 @@ public class QuotaPlannerTests
         Assert.Equal(Day, Assert.Single(history).Day);
     }
 
+    [Fact]
+    public async Task A_day_is_saved_whole_or_not_at_all()
+    {
+        using var f = new SiteFactory();
+        var store = f.Services.GetRequiredService<QuotaPlanStore>();
+        var db = f.Services.GetRequiredService<IMySqlDb>();
+        await db.ExecuteAsync("DELETE FROM quota_plan_days");
+        var bad = new QuotaPlanDay(Day, new string('x', 80), 1, 1, 1); // longer than the column: the second row fails
+        await Assert.ThrowsAnyAsync<Exception>(() => store.SaveDayAsync([new QuotaPlanDay(Day, "a", 1, 1, 1), bad]));
+        Assert.False(await store.HasDayAsync(Day));
+    }
+
     private static SiteFactory SiteWithKey(int daily = 10_000)
     {
         var fake = new FakeMightPulseClient();
