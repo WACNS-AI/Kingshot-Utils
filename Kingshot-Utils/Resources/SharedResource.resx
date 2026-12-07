@@ -4132,4 +4132,118 @@
   <data name="Settings.Field.Reset" xml:space="preserve"><value>Reset to default</value></data>
   <data name="Settings.Field.ChangedBy" xml:space="preserve"><value>Changed by {0}, {1}.</value></data>
   <data name="Page.admin-allsettings.Words" xml:space="preserve"><value>all settings, configuration, search settings, defaults, reset</value></data>
+  <!-- Insights: settings (S2-3) -->
+  <data name="Insight.Setting.Enabled" xml:space="preserve"><value>Insights on</value></data>
+  <data name="Insight.Setting.EnabledHelp" xml:space="preserve"><value>Master switch. Off, every insight comes back empty and pages hide verdict lines.</value></data>
+  <data name="Insight.Setting.MinPoints" xml:space="preserve"><value>Points needed for a trend</value></data>
+  <data name="Insight.Setting.MinPointsHelp" xml:space="preserve"><value>How many stored days an entity needs before its trend is shown.</value></data>
+  <data name="Insight.Setting.MinSpanDays" xml:space="preserve"><value>Days the points must span</value></data>
+  <data name="Insight.Setting.MinSpanDaysHelp" xml:space="preserve"><value>The stored days must cover at least this many days.</value></data>
+  <data name="Insight.Setting.TrendWindowDays" xml:space="preserve"><value>Trend window</value></data>
+  <data name="Insight.Setting.TrendWindowDaysHelp" xml:space="preserve"><value>The window used for the weekly growth rate behind the trend label.</value></data>
+  <data name="Insight.Setting.TrendPlayerSurge" xml:space="preserve"><value>Player: surge from</value></data>
+  <data name="Insight.Setting.TrendPlayerSurgeHelp" xml:space="preserve"><value>Weekly growth in percent from which a player is surging.</value></data>
+  <data name="Insight.Setting.TrendPlayerGrow" xml:space="preserve"><value>Player: growing from</value></data>
+  <data name="Insight.Setting.TrendPlayerGrowHelp" xml:space="preserve"><value>Weekly growth in percent from which a player is growing.</value></data>
+  <data name="Insight.Setting.TrendPlayerDrop" xml:space="preserve"><value>Player: dropping at or below</value></data>
+  <data name="Insight.Setting.TrendPlayerDropHelp" xml:space="preserve"><value>Weekly growth in percent at or below which a player is dropping. Keep it below the growing value.</value></data>
+  <data name="Insight.Setting.TrendAllianceSurge" xml:space="preserve"><value>Alliance: surge from</value></data>
+  <data name="Insight.Setting.TrendAllianceSurgeHelp" xml:space="preserve"><value>Weekly growth in percent from which an alliance is surging.</value></data>
+  <data name="Insight.Setting.TrendAllianceGrow" xml:space="preserve"><value>Alliance: growing from</value></data>
+  <data name="Insight.Setting.TrendAllianceGrowHelp" xml:space="preserve"><value>Weekly growth in percent from which an alliance is growing.</value></data>
+  <data name="Insight.Setting.TrendAllianceDrop" xml:space="preserve"><value>Alliance: dropping at or below</value></data>
+  <data name="Insight.Setting.TrendAllianceDropHelp" xml:space="preserve"><value>Weekly growth in percent at or below which an alliance is dropping. Keep it below the growing value.</value></data>
+  <data name="Insight.Setting.TrendKingdomSurge" xml:space="preserve"><value>Kingdom: surge from</value></data>
+  <data name="Insight.Setting.TrendKingdomSurgeHelp" xml:space="preserve"><value>Weekly growth in percent from which a kingdom is surging.</value></data>
+  <data name="Insight.Setting.TrendKingdomGrow" xml:space="preserve"><value>Kingdom: growing from</value></data>
+  <data name="Insight.Setting.TrendKingdomGrowHelp" xml:space="preserve"><value>Weekly growth in percent from which a kingdom is growing.</value></data>
+  <data name="Insight.Setting.TrendKingdomDrop" xml:space="preserve"><value>Kingdom: dropping at or below</value></data>
+  <data name="Insight.Setting.TrendKingdomDropHelp" xml:space="preserve"><value>Weekly growth in percent at or below which a kingdom is dropping. Keep it below the growing value.</value></data>
+  <data name="Insight.Setting.PercentileSampleDays" xml:space="preserve"><value>Percentile sample window</value></data>
+  <data name="Insight.Setting.PercentileSampleDaysHelp" xml:space="preserve"><value>Each player's latest snapshot within this many days forms the kingdom sample.</value></data>
+  <data name="Insight.Setting.RelativeMarginPoints" xml:space="preserve"><value>Faster or slower than the median by</value></data>
+  <data name="Insight.Setting.RelativeMarginPointsHelp" xml:space="preserve"><value>The margin in points before the wording says faster or slower than the kingdom median.</value></data>
+  <data name="Insight.Setting.MedianMinSamples" xml:space="preserve"><value>Entities needed for a median</value></data>
+  <data name="Insight.Setting.MedianMinSamplesHelp" xml:space="preserve"><value>A median is used only when at least this many entities were sampled.</value></data>
+  <data name="Insight.Setting.PercentileMinCoverage" xml:space="preserve"><value>Share of the kingdom we must track</value></data>
+  <data name="Insight.Setting.PercentileMinCoverageHelp" xml:space="preserve"><value>The snapshot percentile is shown only when this share of the kingdom's players is tracked.</value></data>
+  <data name="Insight.Setting.PercentileMaxAgeDays" xml:space="preserve"><value>Oldest baseline accepted</value></data>
+  <data name="Insight.Setting.PercentileMaxAgeDaysHelp" xml:space="preserve"><value>A baseline older than this is not used for percentiles.</value></data>
+  <data name="Insight.Setting.PercentileTopCutoff" xml:space="preserve"><value>Show Top X% up to</value></data>
+  <data name="Insight.Setting.PercentileTopCutoffHelp" xml:space="preserve"><value>The wording is Top X% up to this X, and Above X% of players beyond it.</value></data>
+  <data name="Insight.Setting.NeighbourCount" xml:space="preserve"><value>Neighbours per side</value></data>
+  <data name="Insight.Setting.NeighbourCountHelp" xml:space="preserve"><value>Players close in power shown on each side of a player.</value></data>
+  <data name="Insight.Setting.ProjectionWindowDays" xml:space="preserve"><value>Projection window</value></data>
+  <data name="Insight.Setting.ProjectionWindowDaysHelp" xml:space="preserve"><value>The window used to measure the pace for a projection.</value></data>
+  <data name="Insight.Setting.ProjectionMaxDays" xml:space="preserve"><value>Longest projection shown</value></data>
+  <data name="Insight.Setting.ProjectionMaxDaysHelp" xml:space="preserve"><value>A projection further away than this is not shown.</value></data>
+  <data name="Insight.Setting.AnomalyDropPercent" xml:space="preserve"><value>Single-step drop to flag</value></data>
+  <data name="Insight.Setting.AnomalyDropPercentHelp" xml:space="preserve"><value>A one-step fall of at least this percent is flagged.</value></data>
+  <data name="Insight.Setting.AnomalyJumpPercent" xml:space="preserve"><value>Single-step jump to flag</value></data>
+  <data name="Insight.Setting.AnomalyJumpPercentHelp" xml:space="preserve"><value>A one-step rise of at least this percent is flagged.</value></data>
+  <data name="Insight.Setting.AnomalyMinPower" xml:space="preserve"><value>Smallest drop flagged</value></data>
+  <data name="Insight.Setting.AnomalyMinPowerHelp" xml:space="preserve"><value>A drop smaller than this many power points is never flagged.</value></data>
+  <data name="Insight.Setting.AnomalyMinPowerJump" xml:space="preserve"><value>Smallest jump flagged</value></data>
+  <data name="Insight.Setting.AnomalyMinPowerJumpHelp" xml:space="preserve"><value>A jump smaller than this many power points is never flagged.</value></data>
+  <data name="Insight.Setting.AnomalyMinZ" xml:space="preserve"><value>Robust z needed</value></data>
+  <data name="Insight.Setting.AnomalyMinZHelp" xml:space="preserve"><value>With ten or more earlier changes a flagged step must also be this unusual.</value></data>
+  <data name="Insight.Setting.AnomalyMaxGapDays" xml:space="preserve"><value>Largest gap between compared points</value></data>
+  <data name="Insight.Setting.AnomalyMaxGapDaysHelp" xml:space="preserve"><value>Two points further apart than this are not compared.</value></data>
+  <data name="Insight.Setting.AnomalyShowDays" xml:space="preserve"><value>How long an anomaly stays</value></data>
+  <data name="Insight.Setting.AnomalyShowDaysHelp" xml:space="preserve"><value>The newest anomaly is shown for this many days.</value></data>
+  <data name="Insight.Setting.AnomalyAlliancePercent" xml:space="preserve"><value>Alliance power swing to flag</value></data>
+  <data name="Insight.Setting.AnomalyAlliancePercentHelp" xml:space="preserve"><value>An alliance swing of at least this percent, with the member count moving by 10% the same day, is flagged.</value></data>
+  <data name="Insight.Setting.MaxVerdicts" xml:space="preserve"><value>Lines per entity</value></data>
+  <data name="Insight.Setting.MaxVerdictsHelp" xml:space="preserve"><value>The most verdict lines one player, alliance or kingdom gets.</value></data>
+  <data name="Insight.Setting.CacheMinutes" xml:space="preserve"><value>Result cache</value></data>
+  <data name="Insight.Setting.CacheMinutesHelp" xml:space="preserve"><value>How long an insight result is kept. 0 turns the cache off.</value></data>
+  <data name="Insight.Setting.BaselineHourUtc" xml:space="preserve"><value>Baseline job hour</value></data>
+  <data name="Insight.Setting.BaselineHourUtcHelp" xml:space="preserve"><value>The UTC hour from which the daily baseline job runs.</value></data>
+  <data name="Insight.Setting.BaselineKeepDays" xml:space="preserve"><value>Baseline retention</value></data>
+  <data name="Insight.Setting.BaselineKeepDaysHelp" xml:space="preserve"><value>Baseline rows older than this many days are deleted.</value></data>
+  <data name="Insight.Setting.KvkMinElapsedPercent" xml:space="preserve"><value>Pace projection needs this much of the day</value></data>
+  <data name="Insight.Setting.KvkMinElapsedPercentHelp" xml:space="preserve"><value>A KvK pace projection is shown only after this share of the day has passed.</value></data>
+  <data name="Insight.Setting.EvenFightPercent" xml:space="preserve"><value>Even fight band</value></data>
+  <data name="Insight.Setting.EvenFightPercentHelp" xml:space="preserve"><value>Two alliances whose top-20 power is within this percent are called an even fight.</value></data>
+  <!-- Insights: verdict text (S2-3) -->
+  <data name="Insight.Trend.Surging" xml:space="preserve"><value>Surging: +{pct}% a week</value></data>
+  <data name="Insight.Trend.Growing" xml:space="preserve"><value>Growing: +{pct}% a week</value></data>
+  <data name="Insight.Trend.Flat" xml:space="preserve"><value>Flat over the last {days} days</value></data>
+  <data name="Insight.Trend.Stalling" xml:space="preserve"><value>Stalling: growth fell from +{prior}% to +{pct}% a week</value></data>
+  <data name="Insight.Trend.Dropping" xml:space="preserve"><value>Dropping: {pct}% a week</value></data>
+  <data name="Insight.Trend.Unknown" xml:space="preserve"><value>Not enough history yet ({days} days stored)</value></data>
+  <data name="Insight.Rel.Faster" xml:space="preserve"><value>faster than the kingdom median (+{pts} points)</value></data>
+  <data name="Insight.Rel.Slower" xml:space="preserve"><value>slower than the kingdom median ({pts} points)</value></data>
+  <data name="Insight.Rel.Inline" xml:space="preserve"><value>in line with the kingdom</value></data>
+  <data name="Insight.Pct.Top" xml:space="preserve"><value>Top {top}% of Kingdom {kid} by {metric}</value></data>
+  <data name="Insight.Pct.Above" xml:space="preserve"><value>Above {pct}% of players in Kingdom {kid}</value></data>
+  <data name="Insight.Pct.Outside" xml:space="preserve"><value>Outside the top 100 of Kingdom {kid}</value></data>
+  <data name="Insight.Pct.Basis" xml:space="preserve"><value>Based on {n} of {total} players we track.</value></data>
+  <data name="Insight.Rank.Alliance" xml:space="preserve"><value>#{rank} of {count} in {tag}</value></data>
+  <data name="Insight.Project.Pass" xml:space="preserve"><value>At this pace passes {tag} in about {days} days</value></data>
+  <data name="Insight.Project.Note" xml:space="preserve"><value>If the current pace holds</value></data>
+  <data name="Insight.Anomaly.Drop" xml:space="preserve"><value>Power fell {pct}% on {date} (troops lost, or the account was reset)</value></data>
+  <data name="Insight.Anomaly.Jump" xml:space="preserve"><value>Power rose {pct}% on {date} (a large spend or a merge)</value></data>
+  <data name="Insight.Anomaly.Transfer" xml:space="preserve"><value>Moved to Kingdom {kid} on {date}</value></data>
+  <data name="Insight.Anomaly.Alliance" xml:space="preserve"><value>Power swung {pct}% on {date} as members came or went</value></data>
+  <data name="Insight.Neighbours" xml:space="preserve"><value>Close in power to {a} and {b}</value></data>
+  <data name="Insight.Share" xml:space="preserve"><value>{pct}% of Kingdom {kid}'s power</value></data>
+  <data name="Insight.Active" xml:space="preserve"><value>{n} of {count} members changed something in {days} days</value></data>
+  <data name="Insight.Alliance.Strongest" xml:space="preserve"><value>{name} is the strongest member</value></data>
+  <data name="Insight.Alliance.Fastest" xml:space="preserve"><value>{name} grew fastest ({pct}% a week)</value></data>
+  <data name="Insight.Kingdom.Active" xml:space="preserve"><value>{n} active players by MightPulse's count</value></data>
+  <data name="Insight.Kingdom.Concentration" xml:space="preserve"><value>The top 10 players hold {pct}% of the kingdom's power</value></data>
+  <data name="Insight.Compare.Even" xml:space="preserve"><value>Even fight</value></data>
+  <data name="Insight.Compare.Favoured" xml:space="preserve"><value>{name} favoured by power and active members</value></data>
+  <data name="Insight.Lead" xml:space="preserve"><value>We lead {home}–{opp}</value></data>
+  <!-- Insights: feature keys (S2-3) -->
+  <data name="Feature.insights.verdicts.Name" xml:space="preserve"><value>Verdict lines</value></data>
+  <data name="Feature.insights.verdicts.Description" xml:space="preserve"><value>Short verdict lines and sparklines on player, alliance and kingdom pages.</value></data>
+  <data name="Feature.insights.percentiles.Name" xml:space="preserve"><value>Percentiles and neighbours</value></data>
+  <data name="Feature.insights.percentiles.Description" xml:space="preserve"><value>Where a player stands in the kingdom, and the players close in power.</value></data>
+  <data name="Feature.insights.projections.Name" xml:space="preserve"><value>Projections</value></data>
+  <data name="Feature.insights.projections.Description" xml:space="preserve"><value>"Passes X in about N days" lines, always labelled as depending on the current pace.</value></data>
+  <data name="Feature.insights.anomalies.Name" xml:space="preserve"><value>Anomaly flags</value></data>
+  <data name="Feature.insights.anomalies.Description" xml:space="preserve"><value>Flags a large one-day drop or jump in a player's power.</value></data>
+  <data name="Admin.History.Insights" xml:space="preserve"><value>Insights</value></data>
 </root>

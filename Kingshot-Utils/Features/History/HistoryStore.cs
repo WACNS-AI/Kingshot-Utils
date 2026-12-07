@@ -11,12 +11,25 @@ public sealed record PlayerDay(
     string? AllianceTag,
     long? Power,
     long? Kills,
-    int? TcLevel
+    int? TcLevel,
+    int? Kid = null
 );
 
 public sealed record AllianceDay(DateOnly Day, int Kid, string Tag, string? Name, long? Power, int? MemberCount);
 
-public sealed record KingdomDay(DateOnly Day, long? Power, long? PlayerCount);
+/// <summary>One kingdom on one day. The composition columns and <see cref="ActivePlayers"/> are null for days stored before they were recorded.</summary>
+public sealed record KingdomDay(
+    DateOnly Day,
+    long? Power,
+    long? PlayerCount,
+    long? ActivePlayers = null,
+    long? HeroPower = null,
+    long? TroopPower = null,
+    long? BuildingPower = null,
+    long? ResearchPower = null,
+    long? PetPower = null,
+    long? MasterPower = null
+);
 
 /// <summary>Row counts of the history tables (Admin → History).</summary>
 public sealed record HistoryCounts(long Players, long Alliances, long Kingdoms, long RosterDays, DateOnly? Oldest, DateOnly? Newest);
@@ -45,6 +58,7 @@ public sealed class HistoryStore(IMySqlDb db, SummaryCache? cache = null, ISiteS
         public long? Power { get; set; }
         public long? Kills { get; set; }
         public int? TcLevel { get; set; }
+        public int? Kid { get; set; }
     }
 
     private sealed class AllianceRow
@@ -62,6 +76,13 @@ public sealed class HistoryStore(IMySqlDb db, SummaryCache? cache = null, ISiteS
         public DateTime Day { get; set; }
         public long? Power { get; set; }
         public long? PlayerCount { get; set; }
+        public long? ActivePlayers { get; set; }
+        public long? HeroPower { get; set; }
+        public long? TroopPower { get; set; }
+        public long? BuildingPower { get; set; }
+        public long? ResearchPower { get; set; }
+        public long? PetPower { get; set; }
+        public long? MasterPower { get; set; }
     }
 
     private sealed class RosterRow
@@ -95,12 +116,12 @@ public sealed class HistoryStore(IMySqlDb db, SummaryCache? cache = null, ISiteS
     {
         var rows = await db.QueryAsync<PlayerRow>(
             "SELECT day AS Day, governor_id AS GovernorId, nick_name AS Name, alliance_aid AS AllianceAid, alliance_tag AS AllianceTag, "
-                + "power AS Power, kills AS Kills, tc_level AS TcLevel FROM player_snapshots WHERE uid = @uid AND day >= @from ORDER BY day",
+                + "power AS Power, kills AS Kills, tc_level AS TcLevel, kid AS Kid FROM player_snapshots WHERE uid = @uid AND day >= @from ORDER BY day",
             new { uid, from = At(from) },
             readOnly: true,
             ct: ct
         );
-        return rows.Select(r => new PlayerDay(Day(r.Day), r.GovernorId, r.Name, r.AllianceAid, r.AllianceTag, r.Power, r.Kills, r.TcLevel))
+        return rows.Select(r => new PlayerDay(Day(r.Day), r.GovernorId, r.Name, r.AllianceAid, r.AllianceTag, r.Power, r.Kills, r.TcLevel, r.Kid))
             .ToList();
     }
 
@@ -245,12 +266,26 @@ public sealed class HistoryStore(IMySqlDb db, SummaryCache? cache = null, ISiteS
     public async Task<IReadOnlyList<KingdomDay>> KingdomAsync(int kid, DateOnly from, CancellationToken ct)
     {
         var rows = await db.QueryAsync<KingdomRow>(
-            "SELECT day AS Day, power AS Power, player_count AS PlayerCount FROM kingdom_snapshots WHERE kid = @kid AND day >= @from ORDER BY day",
+            "SELECT day AS Day, power AS Power, player_count AS PlayerCount, active_players AS ActivePlayers, hero_power AS HeroPower, "
+                + "troop_power AS TroopPower, building_power AS BuildingPower, research_power AS ResearchPower, pet_power AS PetPower, "
+                + "master_power AS MasterPower FROM kingdom_snapshots WHERE kid = @kid AND day >= @from ORDER BY day",
             new { kid, from = At(from) },
             readOnly: true,
             ct: ct
         );
-        return rows.Select(r => new KingdomDay(Day(r.Day), r.Power, r.PlayerCount)).ToList();
+        return rows.Select(r => new KingdomDay(
+                Day(r.Day),
+                r.Power,
+                r.PlayerCount,
+                r.ActivePlayers,
+                r.HeroPower,
+                r.TroopPower,
+                r.BuildingPower,
+                r.ResearchPower,
+                r.PetPower,
+                r.MasterPower
+            ))
+            .ToList();
     }
 
     /// <summary>The membership on each day with a complete roster, oldest first.</summary>

@@ -12,6 +12,7 @@ using Kingshot_Utils.Features.GiftCodes;
 using Kingshot_Utils.Features.History;
 using Kingshot_Utils.Features.Home;
 using Kingshot_Utils.Features.Images;
+using Kingshot_Utils.Features.Insights;
 using Kingshot_Utils.Features.Kvk;
 using Kingshot_Utils.Features.Mood;
 using Kingshot_Utils.Features.Plans;
@@ -75,6 +76,7 @@ services.AddMood();
 
 // History's job starts before the platform's maintenance jobs, so it is registered first.
 services.AddHistory();
+services.AddInsights();
 services.AddSiteJobs();
 services.AddSiteTraffic();
 
