@@ -50,14 +50,6 @@ public sealed class VerificationAttemptStore(IMySqlDb db)
             ct
         );
 
-    /// <summary>The checks the account made since <paramref name="sinceUtc"/>: the sum of <c>checks</c> of its attempts last checked after it.</summary>
-    public Task<int> ChecksSinceAsync(long userId, DateTime sinceUtc, CancellationToken ct = default) =>
-        db.ExecuteScalarAsync<int>(
-            "SELECT CAST(COALESCE(SUM(checks), 0) AS SIGNED) FROM verification_attempts WHERE user_id = @userId AND last_check_utc >= @sinceUtc",
-            new { userId, sinceUtc },
-            ct
-        );
-
     /// <summary>The oldest attempt created since <paramref name="sinceUtc"/>; with the cap reached this says when the next code may be asked for.</summary>
     public Task<DateTime?> OldestCreatedSinceAsync(long userId, string method, DateTime sinceUtc, CancellationToken ct = default) =>
         db.ExecuteScalarAsync<DateTime?>(
@@ -86,13 +78,90 @@ public sealed class VerificationAttemptStore(IMySqlDb db)
             ct
         );
 
-    /// <summary>Counts a check and records its result. False when the attempt is no longer open (another request ended it).</summary>
-    public async Task<bool> RecordCheckAsync(long id, string? result, DateTime nowUtc, CancellationToken ct = default) =>
-        await db.ExecuteAsync(
-            "UPDATE verification_attempts SET checks = checks + 1, last_check_utc = @nowUtc, last_result = @result WHERE id = @id AND status = 'open'",
-            new { id, result, nowUtc },
+    public enum Reservation
+    {
+        Reserved,
+        UsedUp,
+        RateLimited,
+        NotOpen,
+    }
+
+    /// <summary>
+    /// Takes one check of an open attempt <em>before</em> the live read, under a lock on the account's row so concurrent presses cannot all pass
+    /// the per-code and per-hour limits: the limits are tested and <c>checks</c> is incremented in one transaction. A read that then fails or is
+    /// cancelled keeps its check counted. <paramref name="oldestInWindowUtc"/> is when the hourly window began to hold checks (for the wait shown).
+    /// </summary>
+    public async Task<(Reservation Result, int Checks, DateTime? OldestInWindowUtc)> ReserveCheckAsync(
+        long userId,
+        long attemptId,
+        int maxChecks,
+        int perHour,
+        DateTime nowUtc,
+        CancellationToken ct = default
+    )
+    {
+        var result = Reservation.NotOpen;
+        var checks = 0;
+        DateTime? oldest = null;
+        await db.InTransactionAsync(
+            async (conn, tx) =>
+            {
+                result = Reservation.NotOpen;
+                checks = 0;
+                oldest = null;
+                await conn.ExecuteScalarAsync<long>(new CommandDefinition("SELECT id FROM users WHERE id = @userId FOR UPDATE", new { userId }, tx, cancellationToken: ct));
+                var current = await conn.QuerySingleOrDefaultAsync<int?>(
+                    new CommandDefinition(
+                        "SELECT checks FROM verification_attempts WHERE id = @attemptId AND user_id = @userId AND status = 'open'",
+                        new { attemptId, userId },
+                        tx,
+                        cancellationToken: ct
+                    )
+                );
+                if (current is not { } c)
+                    return;
+                checks = c;
+                if (c >= maxChecks)
+                {
+                    result = Reservation.UsedUp;
+                    return;
+                }
+
+                var since = nowUtc.AddHours(-1);
+                var window = await conn.QuerySingleAsync<WindowRow>(
+                    new CommandDefinition(
+                        "SELECT CAST(COALESCE(SUM(checks), 0) AS SIGNED) AS Sum, MIN(last_check_utc) AS Oldest FROM verification_attempts WHERE user_id = @userId AND last_check_utc >= @since",
+                        new { userId, since },
+                        tx,
+                        cancellationToken: ct
+                    )
+                );
+                if (window.Sum >= perHour)
+                {
+                    result = Reservation.RateLimited;
+                    oldest = window.Oldest is { } o ? DateTime.SpecifyKind(o, DateTimeKind.Utc) : null;
+                    return;
+                }
+
+                await conn.ExecuteAsync(
+                    new CommandDefinition(
+                        "UPDATE verification_attempts SET checks = checks + 1, last_check_utc = @nowUtc WHERE id = @attemptId",
+                        new { attemptId, nowUtc },
+                        tx,
+                        cancellationToken: ct
+                    )
+                );
+                checks = c + 1;
+                result = Reservation.Reserved;
+            },
             ct
-        ) > 0;
+        );
+        return (result, checks, oldest);
+    }
+
+    /// <summary>Records what a reserved check found. False when the attempt is no longer open (another request ended it).</summary>
+    public async Task<bool> SetResultAsync(long id, string? result, CancellationToken ct = default) =>
+        await db.ExecuteAsync("UPDATE verification_attempts SET last_result = @result WHERE id = @id AND status = 'open'", new { id, result }, ct) > 0;
 
     /// <summary>Moves an open or waiting attempt to <paramref name="status"/>. False when it was already in a final state.</summary>
     public async Task<bool> SetStatusAsync(long id, string status, string? result, string? by, DateTime nowUtc, CancellationToken ct = default) =>
@@ -220,6 +289,12 @@ public sealed class VerificationAttemptStore(IMySqlDb db)
             );
 
     private static DateTime? Utc(DateTime? d) => d is { } v ? DateTime.SpecifyKind(v, DateTimeKind.Utc) : null;
+
+    private sealed class WindowRow
+    {
+        public int Sum { get; set; }
+        public DateTime? Oldest { get; set; }
+    }
 
     private sealed class ImageRow
     {

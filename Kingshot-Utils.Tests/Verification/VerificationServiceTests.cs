@@ -27,12 +27,13 @@ public sealed class VerificationServiceTests : IDisposable
     private sealed class FakeRefresher : IMightPulseRefresher
     {
         public MightPulseResult<object> Next { get; set; } = new(MightPulseStatus.Unavailable);
-        public int Calls { get; private set; }
+        public int Calls => _calls;
+        private int _calls;
         public string? SourceSeen { get; private set; }
 
         public Task<MightPulseResult<object>> RefreshAsync(MightPulseResource r, CallPriority p, long? userId, CancellationToken ct)
         {
-            Calls++;
+            Interlocked.Increment(ref _calls);
             SourceSeen = ApiCallSource.Now;
             return Task.FromResult(Next);
         }
@@ -215,6 +216,22 @@ public sealed class VerificationServiceTests : IDisposable
         var calls = _game.Calls;
         Assert.Equal(CheckState.UsedUp, (await Service().CheckRenameAsync(user, attempt.Id)).State);
         Assert.Equal(calls, _game.Calls);
+    }
+
+    [Fact]
+    public async Task Concurrent_checks_never_exceed_the_limit_and_the_game_is_asked_at_most_that_often()
+    {
+        var user = await LinkedUserAsync("race", G1);
+        await SetAsync("verify.rename.max_checks", "3");
+        var attempt = (await Service().StartRenameAsync(user)).Attempt!;
+        _game.Answer(G1, "Raven");
+
+        var outcomes = await Task.WhenAll(Enumerable.Range(0, 10).Select(_ => Service().CheckRenameAsync(user, attempt.Id)));
+
+        Assert.Equal(3, outcomes.Count(o => o.State == CheckState.NameMissing));
+        Assert.Equal(7, outcomes.Count(o => o.State == CheckState.UsedUp));
+        Assert.Equal(3, _game.Calls);
+        Assert.Equal(3, await Db.ExecuteScalarAsync<int>("SELECT checks FROM verification_attempts WHERE id = @id", new { id = attempt.Id }));
     }
 
     [Fact]

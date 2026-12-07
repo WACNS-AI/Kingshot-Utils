@@ -172,13 +172,19 @@ public sealed class VerificationService(
             return new(CheckState.NotOpen, a);
         }
 
+        // Take the check first, under a lock, so concurrent presses cannot all pass the limits before any of them has been counted.
         var maxChecks = await settings.GetAsync(VerifySettings.MaxChecks, ct).ConfigureAwait(false);
-        if (a.Checks >= maxChecks)
-            return new(CheckState.UsedUp, a);
-
         var perHour = await settings.GetAsync(VerifySettings.ChecksPerHour, ct).ConfigureAwait(false);
-        if (await attempts.ChecksSinceAsync(userId, now.AddHours(-1), ct).ConfigureAwait(false) >= perHour)
-            return new(CheckState.RateLimited, a, RetryMinutes: 10);
+        var (reservation, reserved, windowStart) = await attempts.ReserveCheckAsync(userId, a.Id, maxChecks, perHour, now, ct).ConfigureAwait(false);
+        switch (reservation)
+        {
+            case VerificationAttemptStore.Reservation.UsedUp:
+                return new(CheckState.UsedUp, a);
+            case VerificationAttemptStore.Reservation.RateLimited:
+                return new(CheckState.RateLimited, a, RetryMinutes: RenameCodeRules.MinutesUntil((windowStart ?? now).AddHours(1), now));
+            case VerificationAttemptStore.Reservation.NotOpen:
+                return new(CheckState.NotOpen, a);
+        }
 
         // A live read of the player; only an Ok answer replaces the stored copy (and the opt-out list still stops that save).
         MightPulseResult<object> read;
@@ -199,10 +205,10 @@ public sealed class VerificationService(
         var answeredId = dto?.GovernorId ?? dto?.Player?.GovernorId;
         var idMatches = answeredId is { } g && RenameCodeRules.Invariant(g) == a.GovernorId;
         var result = RenameCodeRules.Judge(read.Status, idMatches, dto?.NickName, a.Code, dto?.Fresh, dto?.CachedAtUtc, a.CreatedUtc, out var passed);
-        if (!await attempts.RecordCheckAsync(a.Id, result, now, ct).ConfigureAwait(false))
+        if (!await attempts.SetResultAsync(a.Id, result, ct).ConfigureAwait(false))
             return new(CheckState.NotOpen, a);
-        var left = Math.Max(0, maxChecks - (a.Checks + 1));
-        var current = a with { Checks = a.Checks + 1, LastResult = result, LastCheckUtc = now };
+        var left = Math.Max(0, maxChecks - reserved);
+        var current = a with { Checks = reserved, LastResult = result, LastCheckUtc = now };
 
         if (passed)
             return await PassAsync(current, left, ct).ConfigureAwait(false);
