@@ -299,7 +299,8 @@ public class HomeDPageTests
         Assert.DoesNotContain("href=\"/bear-hunt\"", html);
         Assert.DoesNotContain("href=\"/watchlist\"", html);
         Assert.Contains("href=\"/sign-ups\"", html);
-        Assert.Contains("href=\"/history/quiet\"", html);
+        // Member activity is owner-only by default, so a guest's menu no longer lists it (it used to be a dead link).
+        Assert.DoesNotContain("href=\"/history/quiet\"", html);
     }
 
     [Fact]

@@ -250,7 +250,7 @@
     </header>
     <div class="k-sheet-body k-more k-me-menu">
         <ul class="k-more-list">
-            @if (shell.ShowSignIn)
+            @if (shell.ShowSignIn && !shell.IsOwner)
             {
                 <li><a class="k-more-link" href="~/signin?returnUrl=@Uri.EscapeDataString(shell.ReturnUrl)" data-signin-link>@L["Auth.Nav.SignIn"]</a></li>
             }
