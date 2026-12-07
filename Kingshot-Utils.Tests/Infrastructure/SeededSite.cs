@@ -493,6 +493,9 @@ public sealed class SeededSite : IAsyncDisposable
         Set("account/set-password/{token}", "token", new string('A', 43));
         Set("account/claim", "id", HeldPlayerId);
 
+        Set("admin/game-data/{slug}", "slug", "building-costs");
+        Set("admin/game-data/{slug}/import", "slug", "building-costs");
+        Set("admin/game-data/{slug}/export.csv", "slug", "building-costs");
         Set("admin/bear-hunt/{id:long}", "id", I(HuntId));
         Set("admin/bear-hunt/{id:long}/import", "id", I(HuntId));
         Set("admin/claims/{id:long}/screenshot", "id", I(claimId));

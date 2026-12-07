@@ -1,0 +1,171 @@
+@using System.Globalization
+@using Kingshot_Utils.Admin
+@using Kingshot_Utils.GameData
+@using Kingshot_Utils.Features.AdminData
+@using Kingshot_Utils.Paging
+@model GameTableVm
+@{
+    var table = Model.Table;
+    var name = table.Name(Model.Language);
+    ViewData["Title"] = name;
+    ViewData[AdminShellKeys.Section] = "gamedata";
+    if (Model.Done is { Length: > 0 } done && !L["Admin.GameData.Done." + done].ResourceNotFound)
+    {
+        ViewData[AdminShellKeys.Done] = (done, "Admin.GameData.Done." + done);
+    }
+    var inv = CultureInfo.InvariantCulture;
+    string ColName(GameColumn c) => c.LabelKey is { } k && !L[k].ResourceNotFound ? L[k].Value : c.Key;
+    string? SrcErr(string column) => Model.ErrorFor(column) is { } code ? L["Admin.GameData.Err." + code].Value : null;
+    string Cell(GameRow row, GameColumn c) =>
+        !row.Has(c.Key) ? "-"
+        : c.Type == GameColumnTypes.Bool ? (row.Bool(c.Key) == true ? L["Admin.GameData.Yes"].Value : L["Admin.GameData.No"].Value)
+        : c.Type is GameColumnTypes.Int or GameColumnTypes.Long or GameColumnTypes.Seconds && row.Long(c.Key) is { } n ? n.ToString("N0", inv)
+        : GameCells.Format(row, c.Key);
+    Func<object?, Microsoft.AspNetCore.Html.IHtmlContent> actions =
+        @<text>
+            <k-button kind="glass" href="/admin/game-data/@table.Slug/export.csv" data-game-export>@L["Admin.GameData.Export"]</k-button>
+            <a class="k-btn k-btn--glass" href="/admin/game-data/@table.Slug/import" k-owner-only data-game-import-link>@L["Admin.GameData.Import"]</a>
+        </text>;
+    var editing = Model.EditKey is not null;
+}
+
+<partial name="K/_PageHeader" model='new KPageHeaderVm(name, table.Descriptions is { } d && d.TryGetValue(Model.Language, out var desc) ? desc : L["Admin.GameData.TableHelp"].Value, null, actions(null))' />
+
+<div class="k-ad-panes">
+    <p><a href="/admin/game-data">@L["Admin.GameData.Back"]</a></p>
+
+    @if (Model.Status == GameTableStatus.Stale)
+    {
+        <div data-game-stale="older"><partial name="K/_Notice" model='new KNoticeVm("warn", L["Admin.GameData.Stale", Model.StaleAfterDays.ToString(inv)].Value, null)' /></div>
+    }
+    else if (Model.Status == GameTableStatus.NeverChecked)
+    {
+        <div data-game-stale="never"><partial name="K/_Notice" model='new KNoticeVm("warn", L["Admin.GameData.NeverChecked"].Value, null)' /></div>
+    }
+
+    <k-card class="k-ad-panel" role="region" aria-labelledby="gd-source">
+        <header class="k-ad-head">
+            <h2 class="k-ad-title" id="gd-source">@L["Admin.GameData.SourceHeading"]</h2>
+        </header>
+        <form method="post" action="/admin/game-data/@table.Slug/source" class="k-ad-form" k-owner-only data-game-source-form>
+            @Html.AntiForgeryToken()
+            <div class="k-ad-grid">
+                <k-field label="@L["Admin.GameData.SourceText"].Value" error="@SrcErr("source_text")">
+                    <input id="gd-source-text" name="SourceText" type="text" dir="auto" maxlength="@GameDataEditor.MaxTextLength" value="@Model.Source.SourceText" />
+                </k-field>
+                <k-field label="@L["Admin.GameData.SourceUrl"].Value" error="@SrcErr("source_url")">
+                    <input id="gd-source-url" name="SourceUrl" type="url" dir="ltr" maxlength="@GameDataEditor.MaxTextLength" value="@Model.Source.SourceUrl" />
+                </k-field>
+                <k-field label="@L["Admin.GameData.CheckedOn"].Value" error="@SrcErr("checked_on")">
+                    <input id="gd-checked-on" name="CheckedOn" type="date" dir="ltr" value="@Model.Source.CheckedOn" />
+                </k-field>
+                <k-field label="@L["Admin.GameData.License"].Value" hint="@L["Admin.GameData.LicenseHelp"].Value" error="@SrcErr("license_note")">
+                    <input id="gd-license" name="LicenseNote" type="text" dir="auto" maxlength="@GameDataEditor.MaxTextLength" value="@Model.Source.LicenseNote" />
+                </k-field>
+            </div>
+            <div class="k-ad-actions">
+                <k-button type="submit">@L["Admin.GameData.SaveSource"]</k-button>
+            </div>
+        </form>
+    </k-card>
+
+    <div k-owner-only>
+        <k-card class="k-ad-panel" role="region" aria-labelledby="gd-edit">
+            <header class="k-ad-head">
+                <h2 class="k-ad-title" id="gd-edit">@(editing ? L["Admin.GameData.EditRow", Model.EditKey!].Value : L["Admin.GameData.AddRowHeading"].Value)</h2>
+            </header>
+            <partial name="_RowForm" model="Model" />
+        </k-card>
+    </div>
+
+    <k-card class="k-ad-panel" role="region" aria-labelledby="gd-rows">
+        <header class="k-ad-head">
+            <h2 class="k-ad-title" id="gd-rows">@L["Admin.GameData.Rows"] <small class="k-ad-mute k-num">(@table.Rows.Count.ToString("N0", inv))</small></h2>
+        </header>
+        @if (table.Rows.Count == 0)
+        {
+            <partial name="K/_Empty" model='new KEmptyVm(L["Admin.GameData.Empty"].Value, null, null, null)' />
+        }
+        else
+        {
+            <k-table caption="@L["Admin.GameData.Rows"].Value" stack-below="0">
+                <thead>
+                    <tr>
+                        <th>@L["Admin.GameData.RowKey"]</th>
+                        @foreach (var c in table.Columns)
+                        {
+                            <th class="@(c.Type == GameColumnTypes.Text ? null : "k-num")">@ColName(c)@if (c.Unit is not null) { <small class="k-ad-mute"> (@c.Unit)</small> }</th>
+                        }
+                        <th k-owner-only>@L["Admin.GameData.Actions"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Rows.Items)
+                    {
+                        <tr data-game-row="@row.RowKey">
+                            <th scope="row" dir="ltr">@row.RowKey</th>
+                            @foreach (var c in table.Columns)
+                            {
+                                <td class="@(c.Type == GameColumnTypes.Text ? null : "k-num")" dir="@(c.Type == GameColumnTypes.Text ? "auto" : "ltr")">@Cell(row, c)</td>
+                            }
+                            <td k-owner-only>
+                                <a href="/admin/game-data/@table.Slug?edit=@Uri.EscapeDataString(row.RowKey)#gd-edit" data-game-edit>@L["Admin.GameData.Edit"]</a>
+                                <k-confirm trigger="@L["Admin.GameData.Delete"].Value" trigger-label="@(L["Admin.GameData.Delete"].Value + " " + row.RowKey)" question="@L["Admin.GameData.Delete.Ask", row.RowKey].Value">
+                                    <form method="post" action="/admin/game-data/@table.Slug/rows/delete">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="rowKey" value="@row.RowKey" />
+                                        <k-button type="submit" kind="glass" size="sm" class="k-danger" data-game-delete>@L["Admin.GameData.Delete"]</k-button>
+                                    </form>
+                                </k-confirm>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </k-table>
+            <partial name="K/_Pager" model="PagerVm.For(Model.Rows)" />
+        }
+    </k-card>
+
+    <k-card class="k-ad-panel" role="region" aria-labelledby="gd-history">
+        <header class="k-ad-head">
+            <h2 class="k-ad-title" id="gd-history">@L["Admin.GameData.History"]</h2>
+        </header>
+        @if (Model.History.Count == 0)
+        {
+            <partial name="K/_Empty" model='new KEmptyVm(L["Admin.GameData.History.None"].Value, null, null, null)' />
+        }
+        else
+        {
+            <k-table caption="@L["Admin.GameData.History"].Value" stack-below="0">
+                <thead>
+                    <tr>
+                        <th>@L["Admin.GameData.History.When"]</th>
+                        <th>@L["Admin.GameData.History.Who"]</th>
+                        <th>@L["Admin.GameData.RowKey"]</th>
+                        <th>@L["Admin.GameData.History.Change"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var h in Model.History)
+                    {
+                        <tr data-game-history="@h.Kind">
+                            <td dir="ltr">@h.ChangedUtc.ToString("yyyy-MM-dd HH:mm", inv) UTC</td>
+                            <td dir="auto">@(h.ChangedBy ?? "-")</td>
+                            <th scope="row" dir="ltr">@h.RowKey</th>
+                            <td>
+                                <span class="k-badge">@L["Admin.GameData.History." + h.Kind]</span>
+                                @if (h.Kind == GameHistoryKind.Changed)
+                                {
+                                    foreach (var ch in h.Changes)
+                                    {
+                                        <span class="k-ad-mute" dir="ltr"> @ch.Column: @(ch.Old.Length == 0 ? "-" : ch.Old) → @(ch.New.Length == 0 ? "-" : ch.New)</span>
+                                    }
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </k-table>
+        }
+    </k-card>
+</div>

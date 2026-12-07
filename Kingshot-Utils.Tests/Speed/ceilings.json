@@ -171,6 +171,18 @@
     "queries": 3,
     "ms": 250
   },
+  "admin/game-data": {
+    "queries": 6,
+    "ms": 250
+  },
+  "admin/game-data/{slug}": {
+    "queries": 6,
+    "ms": 250
+  },
+  "admin/game-data/{slug}/import": {
+    "queries": 4,
+    "ms": 250
+  },
   "admin/quota": {
     "queries": 5,
     "ms": 250

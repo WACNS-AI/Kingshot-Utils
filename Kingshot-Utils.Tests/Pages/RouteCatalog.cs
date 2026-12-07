@@ -198,6 +198,10 @@ public static class RouteCatalog
         new("admin/traffic", PageKind.Html, PageAccess.Owner),
         new("admin/usage", PageKind.Html, PageAccess.Owner),
         new("admin/quota", PageKind.Html, PageAccess.Owner),
+        new("admin/game-data", PageKind.Html, PageAccess.Owner),
+        new("admin/game-data/{slug}", PageKind.Html, PageAccess.Owner),
+        new("admin/game-data/{slug}/import", PageKind.Html, PageAccess.Owner),
+        new("admin/game-data/{slug}/export.csv", PageKind.File, PageAccess.Owner),
         new("admin/users", PageKind.Html, PageAccess.Owner),
     ];
 

@@ -4064,6 +4064,118 @@
   <data name="Quota.Gate.Save" xml:space="preserve"><value>Save</value></data>
   <data name="Quota.Gate.SaveAnyway" xml:space="preserve"><value>Save anyway</value></data>
   <data name="Quota.Gate.Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Admin.Tab.GameData" xml:space="preserve"><value>Tables</value></data>
+  <data name="Page.admin-gamedata.Words" xml:space="preserve"><value>game data, tables, building costs, csv, import, export, source, checked on</value></data>
+  <data name="Admin.GameData.Title" xml:space="preserve"><value>Game data</value></data>
+  <data name="Admin.GameData.Help" xml:space="preserve"><value>The tables the Advisor and the calculators read: costs, prerequisites and KvK days. Look at a table, check where its figures come from and, as the owner, correct or import them.</value></data>
+  <data name="Admin.GameData.Tables" xml:space="preserve"><value>Tables</value></data>
+  <data name="Admin.GameData.NoTables" xml:space="preserve"><value>There are no game-data tables yet. They are created when the site starts.</value></data>
+  <data name="Admin.GameData.Col.Name" xml:space="preserve"><value>Table</value></data>
+  <data name="Admin.GameData.Col.Rows" xml:space="preserve"><value>Rows</value></data>
+  <data name="Admin.GameData.Col.Source" xml:space="preserve"><value>Source</value></data>
+  <data name="Admin.GameData.Col.CheckedOn" xml:space="preserve"><value>Checked on</value></data>
+  <data name="Admin.GameData.Col.Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Admin.GameData.Status.Ok" xml:space="preserve"><value>Ok</value></data>
+  <data name="Admin.GameData.Status.Never" xml:space="preserve"><value>Never checked</value></data>
+  <data name="Admin.GameData.Status.Older" xml:space="preserve"><value>Older than {0} days</value></data>
+  <data name="Admin.GameData.Settings" xml:space="preserve"><value>Game data settings</value></data>
+  <data name="Admin.GameData.Settings.Help" xml:space="preserve"><value>Limits for the tables, their imports and their change history.</value></data>
+  <data name="Admin.GameData.TableHelp" xml:space="preserve"><value>Edit a row, add one by hand, or import a CSV. Every change is kept in the history below.</value></data>
+  <data name="Admin.GameData.Back" xml:space="preserve"><value>Back to all tables</value></data>
+  <data name="Admin.GameData.Export" xml:space="preserve"><value>Export CSV</value></data>
+  <data name="Admin.GameData.Import" xml:space="preserve"><value>Import CSV</value></data>
+  <data name="Admin.GameData.Stale" xml:space="preserve"><value>This table was last checked more than {0} days ago. Check its figures against the source and update the date.</value></data>
+  <data name="Admin.GameData.NeverChecked" xml:space="preserve"><value>This table has never been checked against its source. Set the date when you have.</value></data>
+  <data name="Admin.GameData.SourceHeading" xml:space="preserve"><value>Source</value></data>
+  <data name="Admin.GameData.SourceText" xml:space="preserve"><value>Source</value></data>
+  <data name="Admin.GameData.SourceUrl" xml:space="preserve"><value>Source link</value></data>
+  <data name="Admin.GameData.CheckedOn" xml:space="preserve"><value>Checked on</value></data>
+  <data name="Admin.GameData.License" xml:space="preserve"><value>Licence note</value></data>
+  <data name="Admin.GameData.LicenseHelp" xml:space="preserve"><value>Only you see this. Pages show the source and the date, not the licence note.</value></data>
+  <data name="Admin.GameData.SaveSource" xml:space="preserve"><value>Save source</value></data>
+  <data name="Admin.GameData.AddRowHeading" xml:space="preserve"><value>Add a row</value></data>
+  <data name="Admin.GameData.EditRow" xml:space="preserve"><value>Edit row {0}</value></data>
+  <data name="Admin.GameData.AddRow" xml:space="preserve"><value>Add row</value></data>
+  <data name="Admin.GameData.SaveRow" xml:space="preserve"><value>Save row</value></data>
+  <data name="Admin.GameData.CancelEdit" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Admin.GameData.RowKey" xml:space="preserve"><value>Row key</value></data>
+  <data name="Admin.GameData.RowKeyHelp" xml:space="preserve"><value>Names the row, for example townCenter:26. It cannot change after the row is added.</value></data>
+  <data name="Admin.GameData.Yes" xml:space="preserve"><value>Yes</value></data>
+  <data name="Admin.GameData.No" xml:space="preserve"><value>No</value></data>
+  <data name="Admin.GameData.Rows" xml:space="preserve"><value>Rows</value></data>
+  <data name="Admin.GameData.Empty" xml:space="preserve"><value>This table has no rows. Import a CSV or add rows by hand.</value></data>
+  <data name="Admin.GameData.Actions" xml:space="preserve"><value>Actions</value></data>
+  <data name="Admin.GameData.Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Admin.GameData.Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Admin.GameData.Delete.Ask" xml:space="preserve"><value>Delete the row {0}? The change is kept in the history.</value></data>
+  <data name="Admin.GameData.History" xml:space="preserve"><value>History (latest changes)</value></data>
+  <data name="Admin.GameData.History.None" xml:space="preserve"><value>No row of this table has changed yet.</value></data>
+  <data name="Admin.GameData.History.When" xml:space="preserve"><value>When</value></data>
+  <data name="Admin.GameData.History.Who" xml:space="preserve"><value>Who</value></data>
+  <data name="Admin.GameData.History.Change" xml:space="preserve"><value>Change</value></data>
+  <data name="Admin.GameData.History.Added" xml:space="preserve"><value>Added</value></data>
+  <data name="Admin.GameData.History.Changed" xml:space="preserve"><value>Changed</value></data>
+  <data name="Admin.GameData.History.Removed" xml:space="preserve"><value>Removed</value></data>
+  <data name="Admin.GameData.Done.source" xml:space="preserve"><value>Source saved.</value></data>
+  <data name="Admin.GameData.Done.added" xml:space="preserve"><value>Row added.</value></data>
+  <data name="Admin.GameData.Done.saved" xml:space="preserve"><value>Row saved.</value></data>
+  <data name="Admin.GameData.Done.deleted" xml:space="preserve"><value>Row deleted.</value></data>
+  <data name="Admin.GameData.Done.missing" xml:space="preserve"><value>That row was already gone.</value></data>
+  <data name="Admin.GameData.Done.imported" xml:space="preserve"><value>CSV imported.</value></data>
+  <data name="Admin.GameData.Err.Required" xml:space="preserve"><value>This value is required.</value></data>
+  <data name="Admin.GameData.Err.NotInt" xml:space="preserve"><value>Enter a whole number.</value></data>
+  <data name="Admin.GameData.Err.NotLong" xml:space="preserve"><value>Enter a whole number (digits only).</value></data>
+  <data name="Admin.GameData.Err.NotBool" xml:space="preserve"><value>Use true or false.</value></data>
+  <data name="Admin.GameData.Err.Negative" xml:space="preserve"><value>A duration cannot be negative.</value></data>
+  <data name="Admin.GameData.Err.KeyTooLong" xml:space="preserve"><value>The row key is too long (80 characters at most).</value></data>
+  <data name="Admin.GameData.Err.KeyBad" xml:space="preserve"><value>The row key cannot hold control characters.</value></data>
+  <data name="Admin.GameData.Err.KeyTaken" xml:space="preserve"><value>A row with this key already exists.</value></data>
+  <data name="Admin.GameData.Err.DuplicateKey" xml:space="preserve"><value>This key appears more than once in the file.</value></data>
+  <data name="Admin.GameData.Err.CellCount" xml:space="preserve"><value>The row has a different number of cells than the header.</value></data>
+  <data name="Admin.GameData.Err.NoRow" xml:space="preserve"><value>That row does not exist any more.</value></data>
+  <data name="Admin.GameData.Err.NoTable" xml:space="preserve"><value>That table does not exist.</value></data>
+  <data name="Admin.GameData.Err.TooLong" xml:space="preserve"><value>Too long (300 characters at most).</value></data>
+  <data name="Admin.GameData.Err.BadUrl" xml:space="preserve"><value>Enter a link that starts with http:// or https://.</value></data>
+  <data name="Admin.GameData.Err.BadDate" xml:space="preserve"><value>Enter a date as year-month-day.</value></data>
+  <data name="Admin.GameData.ImportTitle" xml:space="preserve"><value>Import a CSV</value></data>
+  <data name="Admin.GameData.BackToTable" xml:space="preserve"><value>Back to the table</value></data>
+  <data name="Admin.GameData.ImportUpload" xml:space="preserve"><value>Choose the file</value></data>
+  <data name="Admin.GameData.ImportHelp" xml:space="preserve"><value>A UTF-8 CSV with a header row, up to {0} rows and {1} KB. Rows are matched by row key: a new key adds a row, a known key changes it, and rows the file leaves out stay. Nothing is saved until you check the preview and apply it. The header must be:</value></data>
+  <data name="Admin.GameData.ImportFile" xml:space="preserve"><value>CSV file</value></data>
+  <data name="Admin.GameData.ImportCheck" xml:space="preserve"><value>Check the file</value></data>
+  <data name="Admin.GameData.ImportPreview" xml:space="preserve"><value>Preview</value></data>
+  <data name="Admin.GameData.Count.Added" xml:space="preserve"><value>Added</value></data>
+  <data name="Admin.GameData.Count.Changed" xml:space="preserve"><value>Changed</value></data>
+  <data name="Admin.GameData.Count.Unchanged" xml:space="preserve"><value>Unchanged</value></data>
+  <data name="Admin.GameData.Count.Invalid" xml:space="preserve"><value>Invalid</value></data>
+  <data name="Admin.GameData.ImportBlocked" xml:space="preserve"><value>Nothing was saved. Fix the rows below in the file and upload it again: a file is applied only when every row is valid.</value></data>
+  <data name="Admin.GameData.ImportInvalidRows" xml:space="preserve"><value>Invalid rows</value></data>
+  <data name="Admin.GameData.ImportProblems" xml:space="preserve"><value>Problems</value></data>
+  <data name="Admin.GameData.Line" xml:space="preserve"><value>Line</value></data>
+  <data name="Admin.GameData.ImportMore" xml:space="preserve"><value>{0} more invalid rows are not listed.</value></data>
+  <data name="Admin.GameData.ImportAgain" xml:space="preserve"><value>Choose another file</value></data>
+  <data name="Admin.GameData.ImportNoRows" xml:space="preserve"><value>The file has a header but no rows.</value></data>
+  <data name="Admin.GameData.ImportApplyHelp" xml:space="preserve"><value>Every row is valid. Applying saves the added and changed rows and writes each change to the history.</value></data>
+  <data name="Admin.GameData.ImportApply" xml:space="preserve"><value>Apply the import</value></data>
+  <data name="Admin.GameData.ImportError.NoFile" xml:space="preserve"><value>Choose a CSV file first.</value></data>
+  <data name="Admin.GameData.ImportError.TooLarge" xml:space="preserve"><value>The file is larger than {1} KB.</value></data>
+  <data name="Admin.GameData.ImportError.Expired" xml:space="preserve"><value>That upload is no longer held. Upload the file again.</value></data>
+  <data name="Admin.GameData.ImportError.BadQuote" xml:space="preserve"><value>A quoted cell is never closed.</value></data>
+  <data name="Admin.GameData.ImportError.Empty" xml:space="preserve"><value>The file is empty.</value></data>
+  <data name="Admin.GameData.ImportError.TooManyRows" xml:space="preserve"><value>The file has more than {0} rows.</value></data>
+  <data name="Admin.GameData.ImportError.DuplicateColumn" xml:space="preserve"><value>The header names the column {0} twice.</value></data>
+  <data name="Admin.GameData.ImportError.NoKeyColumn" xml:space="preserve"><value>The header has no row_key column.</value></data>
+  <data name="Admin.GameData.ImportError.MissingColumn" xml:space="preserve"><value>The header is missing the column {0}.</value></data>
+  <data name="Admin.GameData.ImportError.UnknownColumn" xml:space="preserve"><value>The header has a column this table does not have: {0}.</value></data>
+  <data name="Admin.GameData.ImportError.NoTable" xml:space="preserve"><value>That table does not exist.</value></data>
+  <data name="Settings.GameData.ImportMaxRows" xml:space="preserve"><value>Most rows in a game-data CSV import</value></data>
+  <data name="Settings.GameData.ImportMaxRows.Help" xml:space="preserve"><value>A file with more rows is refused before anything is checked.</value></data>
+  <data name="Settings.GameData.ImportMaxKb" xml:space="preserve"><value>Largest game-data CSV file</value></data>
+  <data name="Settings.GameData.ImportMaxKb.Help" xml:space="preserve"><value>A bigger upload is refused without being read.</value></data>
+  <data name="Settings.GameData.GridPageRows" xml:space="preserve"><value>Rows per page in the game-data grid</value></data>
+  <data name="Settings.GameData.GridPageRows.Help" xml:space="preserve"><value>How many rows the table page shows at once.</value></data>
+  <data name="Settings.GameData.HistoryShown" xml:space="preserve"><value>Changes shown in a table's history</value></data>
+  <data name="Settings.GameData.HistoryShown.Help" xml:space="preserve"><value>How many of the latest row changes the table page lists.</value></data>
   <data name="Page.my-alliance.Words" xml:space="preserve"><value>my alliance, alliance, guild, tag, members</value></data>
   <data name="Page.scout-search.Words" xml:space="preserve"><value>search, find, scout, player, players, alliance, governor, lookup</value></data>
   <data name="Page.compare.Words" xml:space="preserve"><value>compare, versus, vs, side by side, players, alliances</value></data>

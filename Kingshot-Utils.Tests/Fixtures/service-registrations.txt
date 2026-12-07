@@ -351,6 +351,8 @@ Kingshot_Utils.Features.ViewAs.ViewAsStore
     Singleton Kingshot_Utils.Features.ViewAs.ViewAsStore
 Kingshot_Utils.Features.ViewAs.ViewAsTicketCodec
     Singleton Kingshot_Utils.Features.ViewAs.ViewAsTicketCodec
+Kingshot_Utils.GameData.GameDataEditor
+    Singleton Kingshot_Utils.GameData.GameDataEditor
 Kingshot_Utils.GameData.GameDataService
     Singleton Kingshot_Utils.GameData.GameDataService
 Kingshot_Utils.GameData.GameDataStore
@@ -427,6 +429,10 @@ Kingshot_Utils.Settings.ISettings
 Kingshot_Utils.Settings.ISiteSettingsService
     Singleton factory
 Kingshot_Utils.Settings.SettingDef
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
     Singleton Kingshot_Utils.Settings.SettingDef (instance)
     Singleton Kingshot_Utils.Settings.SettingDef (instance)
     Singleton Kingshot_Utils.Settings.SettingDef (instance)

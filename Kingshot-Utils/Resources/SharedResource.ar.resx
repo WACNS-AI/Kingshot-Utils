@@ -4064,6 +4064,118 @@
   <data name="Quota.Gate.Save" xml:space="preserve"><value>حفظ</value></data>
   <data name="Quota.Gate.SaveAnyway" xml:space="preserve"><value>الحفظ رغم ذلك</value></data>
   <data name="Quota.Gate.Cancel" xml:space="preserve"><value>إلغاء</value></data>
+  <data name="Admin.Tab.GameData" xml:space="preserve"><value>الجداول</value></data>
+  <data name="Page.admin-gamedata.Words" xml:space="preserve"><value>بيانات اللعبة, جداول, تكاليف المباني, csv, استيراد, تصدير, المصدر, تاريخ التحقق</value></data>
+  <data name="Admin.GameData.Title" xml:space="preserve"><value>بيانات اللعبة</value></data>
+  <data name="Admin.GameData.Help" xml:space="preserve"><value>الجداول التي يقرأها المستشار والحاسبات: التكاليف والمتطلبات وأيام حرب الممالك. اطلع على الجدول وتحقق من مصدر أرقامه، ويمكن للمالك تصحيحها أو استيرادها.</value></data>
+  <data name="Admin.GameData.Tables" xml:space="preserve"><value>الجداول</value></data>
+  <data name="Admin.GameData.NoTables" xml:space="preserve"><value>لا توجد جداول بيانات للعبة بعد. تُنشأ عند بدء تشغيل الموقع.</value></data>
+  <data name="Admin.GameData.Col.Name" xml:space="preserve"><value>الجدول</value></data>
+  <data name="Admin.GameData.Col.Rows" xml:space="preserve"><value>الصفوف</value></data>
+  <data name="Admin.GameData.Col.Source" xml:space="preserve"><value>المصدر</value></data>
+  <data name="Admin.GameData.Col.CheckedOn" xml:space="preserve"><value>تاريخ التحقق</value></data>
+  <data name="Admin.GameData.Col.Status" xml:space="preserve"><value>الحالة</value></data>
+  <data name="Admin.GameData.Status.Ok" xml:space="preserve"><value>سليم</value></data>
+  <data name="Admin.GameData.Status.Never" xml:space="preserve"><value>لم يُتحقق منه</value></data>
+  <data name="Admin.GameData.Status.Older" xml:space="preserve"><value>أقدم من {0} يومًا</value></data>
+  <data name="Admin.GameData.Settings" xml:space="preserve"><value>إعدادات بيانات اللعبة</value></data>
+  <data name="Admin.GameData.Settings.Help" xml:space="preserve"><value>حدود الجداول واستيرادها وسجل تغييراتها.</value></data>
+  <data name="Admin.GameData.TableHelp" xml:space="preserve"><value>عدّل صفًا أو أضف صفًا يدويًا أو استورد ملف CSV. كل تغيير يُحفظ في السجل أدناه.</value></data>
+  <data name="Admin.GameData.Back" xml:space="preserve"><value>العودة إلى كل الجداول</value></data>
+  <data name="Admin.GameData.Export" xml:space="preserve"><value>تصدير CSV</value></data>
+  <data name="Admin.GameData.Import" xml:space="preserve"><value>استيراد CSV</value></data>
+  <data name="Admin.GameData.Stale" xml:space="preserve"><value>آخر تحقق من هذا الجدول كان قبل أكثر من {0} يومًا. قارن أرقامه بالمصدر وحدّث التاريخ.</value></data>
+  <data name="Admin.GameData.NeverChecked" xml:space="preserve"><value>لم يُتحقق من هذا الجدول مقابل مصدره قط. حدّد التاريخ عند التحقق.</value></data>
+  <data name="Admin.GameData.SourceHeading" xml:space="preserve"><value>المصدر</value></data>
+  <data name="Admin.GameData.SourceText" xml:space="preserve"><value>المصدر</value></data>
+  <data name="Admin.GameData.SourceUrl" xml:space="preserve"><value>رابط المصدر</value></data>
+  <data name="Admin.GameData.CheckedOn" xml:space="preserve"><value>تاريخ التحقق</value></data>
+  <data name="Admin.GameData.License" xml:space="preserve"><value>ملاحظة الترخيص</value></data>
+  <data name="Admin.GameData.LicenseHelp" xml:space="preserve"><value>أنت وحدك ترى هذا. تعرض الصفحات المصدر والتاريخ دون ملاحظة الترخيص.</value></data>
+  <data name="Admin.GameData.SaveSource" xml:space="preserve"><value>حفظ المصدر</value></data>
+  <data name="Admin.GameData.AddRowHeading" xml:space="preserve"><value>إضافة صف</value></data>
+  <data name="Admin.GameData.EditRow" xml:space="preserve"><value>تعديل الصف {0}</value></data>
+  <data name="Admin.GameData.AddRow" xml:space="preserve"><value>إضافة الصف</value></data>
+  <data name="Admin.GameData.SaveRow" xml:space="preserve"><value>حفظ الصف</value></data>
+  <data name="Admin.GameData.CancelEdit" xml:space="preserve"><value>إلغاء</value></data>
+  <data name="Admin.GameData.RowKey" xml:space="preserve"><value>مفتاح الصف</value></data>
+  <data name="Admin.GameData.RowKeyHelp" xml:space="preserve"><value>يسمّي الصف، مثل townCenter:26. لا يمكن تغييره بعد إضافة الصف.</value></data>
+  <data name="Admin.GameData.Yes" xml:space="preserve"><value>نعم</value></data>
+  <data name="Admin.GameData.No" xml:space="preserve"><value>لا</value></data>
+  <data name="Admin.GameData.Rows" xml:space="preserve"><value>الصفوف</value></data>
+  <data name="Admin.GameData.Empty" xml:space="preserve"><value>لا توجد صفوف في هذا الجدول. استورد ملف CSV أو أضف صفوفًا يدويًا.</value></data>
+  <data name="Admin.GameData.Actions" xml:space="preserve"><value>الإجراءات</value></data>
+  <data name="Admin.GameData.Edit" xml:space="preserve"><value>تعديل</value></data>
+  <data name="Admin.GameData.Delete" xml:space="preserve"><value>حذف</value></data>
+  <data name="Admin.GameData.Delete.Ask" xml:space="preserve"><value>حذف الصف {0}؟ يبقى التغيير مسجلًا في السجل.</value></data>
+  <data name="Admin.GameData.History" xml:space="preserve"><value>السجل (آخر التغييرات)</value></data>
+  <data name="Admin.GameData.History.None" xml:space="preserve"><value>لم يتغير أي صف في هذا الجدول بعد.</value></data>
+  <data name="Admin.GameData.History.When" xml:space="preserve"><value>الوقت</value></data>
+  <data name="Admin.GameData.History.Who" xml:space="preserve"><value>بواسطة</value></data>
+  <data name="Admin.GameData.History.Change" xml:space="preserve"><value>التغيير</value></data>
+  <data name="Admin.GameData.History.Added" xml:space="preserve"><value>أُضيف</value></data>
+  <data name="Admin.GameData.History.Changed" xml:space="preserve"><value>عُدّل</value></data>
+  <data name="Admin.GameData.History.Removed" xml:space="preserve"><value>حُذف</value></data>
+  <data name="Admin.GameData.Done.source" xml:space="preserve"><value>تم حفظ المصدر.</value></data>
+  <data name="Admin.GameData.Done.added" xml:space="preserve"><value>تمت إضافة الصف.</value></data>
+  <data name="Admin.GameData.Done.saved" xml:space="preserve"><value>تم حفظ الصف.</value></data>
+  <data name="Admin.GameData.Done.deleted" xml:space="preserve"><value>تم حذف الصف.</value></data>
+  <data name="Admin.GameData.Done.missing" xml:space="preserve"><value>هذا الصف محذوف بالفعل.</value></data>
+  <data name="Admin.GameData.Done.imported" xml:space="preserve"><value>تم استيراد ملف CSV.</value></data>
+  <data name="Admin.GameData.Err.Required" xml:space="preserve"><value>هذه القيمة مطلوبة.</value></data>
+  <data name="Admin.GameData.Err.NotInt" xml:space="preserve"><value>أدخل عددًا صحيحًا.</value></data>
+  <data name="Admin.GameData.Err.NotLong" xml:space="preserve"><value>أدخل عددًا صحيحًا (أرقام فقط).</value></data>
+  <data name="Admin.GameData.Err.NotBool" xml:space="preserve"><value>استخدم true أو false.</value></data>
+  <data name="Admin.GameData.Err.Negative" xml:space="preserve"><value>لا يمكن أن تكون المدة سالبة.</value></data>
+  <data name="Admin.GameData.Err.KeyTooLong" xml:space="preserve"><value>مفتاح الصف طويل جدًا (80 حرفًا كحد أقصى).</value></data>
+  <data name="Admin.GameData.Err.KeyBad" xml:space="preserve"><value>لا يمكن أن يحتوي مفتاح الصف على محارف تحكم.</value></data>
+  <data name="Admin.GameData.Err.KeyTaken" xml:space="preserve"><value>يوجد صف بهذا المفتاح بالفعل.</value></data>
+  <data name="Admin.GameData.Err.DuplicateKey" xml:space="preserve"><value>يظهر هذا المفتاح أكثر من مرة في الملف.</value></data>
+  <data name="Admin.GameData.Err.CellCount" xml:space="preserve"><value>عدد خلايا الصف يختلف عن عدد خلايا العنوان.</value></data>
+  <data name="Admin.GameData.Err.NoRow" xml:space="preserve"><value>هذا الصف لم يعد موجودًا.</value></data>
+  <data name="Admin.GameData.Err.NoTable" xml:space="preserve"><value>هذا الجدول غير موجود.</value></data>
+  <data name="Admin.GameData.Err.TooLong" xml:space="preserve"><value>طويل جدًا (300 حرف كحد أقصى).</value></data>
+  <data name="Admin.GameData.Err.BadUrl" xml:space="preserve"><value>أدخل رابطًا يبدأ بـ http:// أو https://.</value></data>
+  <data name="Admin.GameData.Err.BadDate" xml:space="preserve"><value>أدخل التاريخ بصيغة سنة-شهر-يوم.</value></data>
+  <data name="Admin.GameData.ImportTitle" xml:space="preserve"><value>استيراد ملف CSV</value></data>
+  <data name="Admin.GameData.BackToTable" xml:space="preserve"><value>العودة إلى الجدول</value></data>
+  <data name="Admin.GameData.ImportUpload" xml:space="preserve"><value>اختر الملف</value></data>
+  <data name="Admin.GameData.ImportHelp" xml:space="preserve"><value>ملف CSV بترميز UTF-8 وصف عنوان، حتى {0} صف و{1} كيلوبايت. تُطابق الصفوف بمفتاح الصف: المفتاح الجديد يضيف صفًا والمعروف يعدّله، والصفوف غير المذكورة في الملف تبقى. لا يُحفظ شيء قبل أن تراجع المعاينة وتطبّقها. يجب أن يكون العنوان:</value></data>
+  <data name="Admin.GameData.ImportFile" xml:space="preserve"><value>ملف CSV</value></data>
+  <data name="Admin.GameData.ImportCheck" xml:space="preserve"><value>فحص الملف</value></data>
+  <data name="Admin.GameData.ImportPreview" xml:space="preserve"><value>المعاينة</value></data>
+  <data name="Admin.GameData.Count.Added" xml:space="preserve"><value>مضافة</value></data>
+  <data name="Admin.GameData.Count.Changed" xml:space="preserve"><value>معدّلة</value></data>
+  <data name="Admin.GameData.Count.Unchanged" xml:space="preserve"><value>دون تغيير</value></data>
+  <data name="Admin.GameData.Count.Invalid" xml:space="preserve"><value>غير صالحة</value></data>
+  <data name="Admin.GameData.ImportBlocked" xml:space="preserve"><value>لم يُحفظ شيء. صحّح الصفوف أدناه في الملف وارفعه مرة أخرى: لا يُطبّق الملف إلا إذا كانت كل صفوفه صالحة.</value></data>
+  <data name="Admin.GameData.ImportInvalidRows" xml:space="preserve"><value>الصفوف غير الصالحة</value></data>
+  <data name="Admin.GameData.ImportProblems" xml:space="preserve"><value>المشكلات</value></data>
+  <data name="Admin.GameData.Line" xml:space="preserve"><value>السطر</value></data>
+  <data name="Admin.GameData.ImportMore" xml:space="preserve"><value>{0} صفوف غير صالحة أخرى غير معروضة.</value></data>
+  <data name="Admin.GameData.ImportAgain" xml:space="preserve"><value>اختر ملفًا آخر</value></data>
+  <data name="Admin.GameData.ImportNoRows" xml:space="preserve"><value>يحتوي الملف على عنوان دون أي صفوف.</value></data>
+  <data name="Admin.GameData.ImportApplyHelp" xml:space="preserve"><value>كل الصفوف صالحة. التطبيق يحفظ الصفوف المضافة والمعدّلة ويسجل كل تغيير في السجل.</value></data>
+  <data name="Admin.GameData.ImportApply" xml:space="preserve"><value>تطبيق الاستيراد</value></data>
+  <data name="Admin.GameData.ImportError.NoFile" xml:space="preserve"><value>اختر ملف CSV أولًا.</value></data>
+  <data name="Admin.GameData.ImportError.TooLarge" xml:space="preserve"><value>الملف أكبر من {1} كيلوبايت.</value></data>
+  <data name="Admin.GameData.ImportError.Expired" xml:space="preserve"><value>لم يعد هذا الرفع محفوظًا. ارفع الملف مرة أخرى.</value></data>
+  <data name="Admin.GameData.ImportError.BadQuote" xml:space="preserve"><value>توجد خلية بين علامتي اقتباس لم تُغلق.</value></data>
+  <data name="Admin.GameData.ImportError.Empty" xml:space="preserve"><value>الملف فارغ.</value></data>
+  <data name="Admin.GameData.ImportError.TooManyRows" xml:space="preserve"><value>يحتوي الملف على أكثر من {0} صف.</value></data>
+  <data name="Admin.GameData.ImportError.DuplicateColumn" xml:space="preserve"><value>يذكر العنوان العمود {0} مرتين.</value></data>
+  <data name="Admin.GameData.ImportError.NoKeyColumn" xml:space="preserve"><value>لا يحتوي العنوان على العمود row_key.</value></data>
+  <data name="Admin.GameData.ImportError.MissingColumn" xml:space="preserve"><value>العمود {0} غير موجود في العنوان.</value></data>
+  <data name="Admin.GameData.ImportError.UnknownColumn" xml:space="preserve"><value>يحتوي العنوان على عمود ليس في هذا الجدول: {0}.</value></data>
+  <data name="Admin.GameData.ImportError.NoTable" xml:space="preserve"><value>هذا الجدول غير موجود.</value></data>
+  <data name="Settings.GameData.ImportMaxRows" xml:space="preserve"><value>أقصى عدد صفوف في استيراد CSV لبيانات اللعبة</value></data>
+  <data name="Settings.GameData.ImportMaxRows.Help" xml:space="preserve"><value>يُرفض الملف الذي فيه صفوف أكثر قبل فحص أي شيء.</value></data>
+  <data name="Settings.GameData.ImportMaxKb" xml:space="preserve"><value>أكبر حجم لملف CSV لبيانات اللعبة</value></data>
+  <data name="Settings.GameData.ImportMaxKb.Help" xml:space="preserve"><value>يُرفض الملف الأكبر دون قراءته.</value></data>
+  <data name="Settings.GameData.GridPageRows" xml:space="preserve"><value>عدد الصفوف في كل صفحة من جدول بيانات اللعبة</value></data>
+  <data name="Settings.GameData.GridPageRows.Help" xml:space="preserve"><value>عدد الصفوف التي تعرضها صفحة الجدول دفعة واحدة.</value></data>
+  <data name="Settings.GameData.HistoryShown" xml:space="preserve"><value>عدد التغييرات المعروضة في سجل الجدول</value></data>
+  <data name="Settings.GameData.HistoryShown.Help" xml:space="preserve"><value>عدد آخر تغييرات الصفوف التي تعرضها صفحة الجدول.</value></data>
   <data name="Page.my-alliance.Words" xml:space="preserve"><value>تحالفي، التحالف، نقابة، أعضاء</value></data>
   <data name="Page.scout-search.Words" xml:space="preserve"><value>بحث، ابحث، استطلاع، لاعب، لاعبين، تحالف، حاكم</value></data>
   <data name="Page.compare.Words" xml:space="preserve"><value>مقارنة، قارن، مقابل، لاعبين، تحالفات</value></data>
