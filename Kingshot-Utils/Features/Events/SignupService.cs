@@ -214,8 +214,12 @@ public sealed class SignupService(
         )?.ToSignup();
     }
 
-    /// <summary>Checks the answers against the questions the type asks; null when one is out of range.</summary>
-    internal static Answers? Validate(EventType type, SignupInput input, IReadOnlyList<string>? troopTypes = null)
+    /// <summary>
+    /// Checks the answers against the questions the type asks; null when one is out of range. <paramref name="currentTroop"/> is the troop
+    /// type the entry already holds: an unchanged answer is kept even after the owner removed that type from the list, while a new
+    /// choice must still be one of the configured types.
+    /// </summary>
+    internal static Answers? Validate(EventType type, SignupInput input, IReadOnlyList<string>? troopTypes = null, string? currentTroop = null)
     {
         uint? mask = null;
         if (type.AskAvailability)
@@ -234,7 +238,8 @@ public sealed class SignupService(
         string? troop = null;
         if (type.AskTroopType && !string.IsNullOrWhiteSpace(input.TroopType))
         {
-            troop = (troopTypes ?? EventSettings.TroopTypes.DefaultOf()).FirstOrDefault(t => t == input.TroopType.Trim());
+            var wanted = input.TroopType.Trim();
+            troop = (troopTypes ?? EventSettings.TroopTypes.DefaultOf()).FirstOrDefault(t => t == wanted) ?? (wanted == currentTroop ? currentTroop : null);
             if (troop is null)
                 return null;
         }
@@ -286,6 +291,7 @@ public sealed class SignupService(
 
         if (await FindByTokenAsync(ev.Id, editToken, ct) is { } mine)
         {
+            answers = Validate(type, input, TroopTypes, mine.TroopType);
             if (answers is null)
                 return new SignupOutcome(SignupResult.InvalidAnswer, mine.GovernorId);
             await SaveAnswersAsync(mine.Id, answers, ct);
@@ -346,7 +352,7 @@ public sealed class SignupService(
     /// <summary>The owner changes an entry's answers.</summary>
     public async Task<SignupResult> UpdateByOwnerAsync(Signup signup, EventType type, SignupInput input, CancellationToken ct = default)
     {
-        if (Validate(type, input, TroopTypes) is not { } answers)
+        if (Validate(type, input, TroopTypes, signup.TroopType) is not { } answers)
             return SignupResult.InvalidAnswer;
         await SaveAnswersAsync(signup.Id, answers, ct);
         return SignupResult.Updated;

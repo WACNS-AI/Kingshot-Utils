@@ -56,7 +56,11 @@ public static class KvkVerdictBuilder
         var next = days.Where(d => d.Status == KvkDayStatus.Soon && d.BeginIso is not null).OrderBy(d => d.Day).FirstOrDefault();
         var parts = new List<Verdict>();
 
-        if (ended.Count == days.Count)
+        // The result is final only when the known outcomes decide it: every day's outcome is known, or one side already has more wins
+        // than the other could reach with the days whose scores are unpublished. Otherwise the line says what is known so far.
+        var unknown = ended.Count(d => d.Outcome == KvkDayOutcome.None);
+        var decided = unknown == 0 || Math.Abs(won - lost) > unknown;
+        if (ended.Count == days.Count && decided)
         {
             var key = won > lost ? "Kvk.Verdict.Finished.Won" : won < lost ? "Kvk.Verdict.Finished.Lost" : "Kvk.Verdict.Finished.Tied";
             var severity = won > lost ? VerdictSeverity.Good : won < lost ? VerdictSeverity.Warn : VerdictSeverity.Neutral;
@@ -66,7 +70,7 @@ public static class KvkVerdictBuilder
 
         // 1. The tally. A tied day counts for neither side.
         var lead = InsightMath.Lead(won, lost);
-        if (ended.Count > 0)
+        if (ended.Count - unknown > 0)
         {
             var daysLeft = days.Count - ended.Count;
             parts.Add(

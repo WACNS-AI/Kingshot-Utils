@@ -126,6 +126,32 @@ public class KvkVerdictBuilderTests
         Assert.Equal(key, only.TextKey);
     }
 
+    private static KvkDayVm EndedNoScore(int day) =>
+        new(day, RomanNumeral.Of(day), KvkDayStatus.Ended, null, null, null, KvkDayOutcome.None, Iso(Now.AddDays(-5 + day)), Iso(Now.AddDays(-4 + day)));
+
+    [Fact]
+    public void Ended_days_with_unpublished_scores_are_not_a_final_result()
+    {
+        // Five ended days and no score at all: no "tied 0-0".
+        var none = Build(Vm(Now, Enumerable.Range(1, 5).Select(EndedNoScore).ToArray()));
+        Assert.DoesNotContain(none.Parts, p => p.TextKey.StartsWith("Kvk.Verdict.Finished", StringComparison.Ordinal));
+        Assert.DoesNotContain(none.Parts, p => p.TextKey == "Kvk.Verdict.Level");
+
+        // 2-2 known with one day missing could still go either way: a running tally, not a result.
+        var open = Build(Vm(Now, Ended(1, 9, 1), Ended(2, 9, 1), Ended(3, 1, 9), Ended(4, 1, 9), EndedNoScore(5)));
+        Assert.Equal("Kvk.Verdict.Level", Assert.Single(open.Parts).TextKey);
+    }
+
+    [Fact]
+    public void A_clinching_majority_is_final_even_with_a_missing_score_and_all_known_days_are_final()
+    {
+        var clinched = Build(Vm(Now, Ended(1, 9, 1), Ended(2, 9, 1), Ended(3, 9, 1), Ended(4, 1, 9), EndedNoScore(5)));
+        Assert.Equal("Kvk.Verdict.Finished.Won", Assert.Single(clinched.Parts).TextKey);
+
+        var allKnown = Build(Vm(Now, Ended(1, 9, 1), Ended(2, 1, 9), Ended(3, 1, 9), Ended(4, 1, 9), Ended(5, 1, 9)));
+        Assert.Equal("Kvk.Verdict.Finished.Lost", Assert.Single(allKnown.Parts).TextKey);
+    }
+
     [Fact]
     public void A_day_without_a_known_name_leaves_the_theme_out_and_the_setting_switches_it_off()
     {
