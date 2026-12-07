@@ -1858,6 +1858,22 @@
     font-weight: 600;
   }
 
+  /* The four starting choices are longer than the pill is wide on a desktop form column: let them wrap onto a second row instead of cutting the last one off. */
+  .k-bh-choices .k-seg {
+    flex-wrap: wrap;
+    border-radius: var(--k-radius-lg);
+  }
+
+  .k-bh-choices .k-seg-opt {
+    min-inline-size: 0;
+  }
+
+  .k-bh-choices .k-seg-text {
+    padding-block: var(--k-space-2);
+    white-space: normal;
+    text-align: center;
+  }
+
   .k-bh-actions {
     display: flex;
     flex-wrap: wrap;
