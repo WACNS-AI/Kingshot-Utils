@@ -117,6 +117,35 @@ public class ChartTests
     }
 
     [Fact]
+    public void Days_a_series_skips_break_the_line_and_count_as_a_gap()
+    {
+        var pts = new[] { 0, 1, 9, 10, 11 }.Select(i => new Point(Start.AddDays(i), 1000 + i)).ToList();
+        var plot = ChartBuilder.Build([new ChartSeries("Power", pts)], [], new ChartOptions(120, 4, 3, false))!;
+        Assert.Equal(2, plot.Lines[0].Polylines.Count);
+        Assert.Equal(7, plot.MaxGapDays);
+    }
+
+    [Fact]
+    public void The_table_has_every_lines_real_value_whichever_days_the_reduction_kept()
+    {
+        var a = new ChartSeries("A", Days(300, i => 1000 + (i * 37 % 91)));
+        var b = new ChartSeries("B", Days(300, i => 5000 + (i * 53 % 97)));
+        var plot = ChartBuilder.Build([a, b], [], new ChartOptions(60, 4, 3, false))!;
+        Assert.All(plot.Rows, r => Assert.All(r.Values, v => Assert.NotNull(v)));
+    }
+
+    [Fact]
+    public void A_thin_line_cannot_erase_a_valid_compare()
+    {
+        var a = new ChartSeries("A", Days(30, i => 1000 + i));
+        var b = new ChartSeries("B", Days(30, i => 2000 + i));
+        var thin = new ChartSeries("C", Days(30, i => i == 29 ? 500 : null));
+        var plot = ChartBuilder.Build([a, b, thin], [], Opts(indexed: true))!;
+        Assert.Equal(2, plot.Lines.Count);
+        Assert.Equal(Start, plot.FirstDay);
+    }
+
+    [Fact]
     public void At_most_six_lines_are_drawn()
     {
         var many = Enumerable.Range(1, 8).Select(n => new ChartSeries("S" + n, Days(10, i => 100 * n + i))).ToList();

@@ -65,8 +65,15 @@ public static class ChartBuilder
         var min = Math.Max(2, options.MinPoints);
         var markerDays = markers.Select(m => m.Day).ToHashSet();
 
-        // Normalise: sorted, one value per day (the last wins), nulls kept so a gap can break the line.
-        var all = series.Select(s => s.Points.GroupBy(p => p.Day).Select(g => new Cell(g.Key, g.Last().Value)).OrderBy(p => p.Day).ToList()).ToList();
+        // Normalise: sorted, one value per day (the last wins), and a null cell for every calendar day the series skips, so a missing
+        // snapshot breaks the line and shows as a gap just like an explicit null.
+        var all = series.Select(s => Fill(s.Points.GroupBy(p => p.Day).Select(g => new Cell(g.Key, g.Last().Value)).OrderBy(p => p.Day).ToList())).ToList();
+
+        // Only lines that can be drawn take part (and at most six), so one thin line cannot move the compare origin.
+        var eligible = Enumerable.Range(0, all.Count).Where(i => all[i].Count(c => c.Value is not null) >= min).Take(6).ToHashSet();
+        for (var i = 0; i < all.Count; i++)
+            if (!eligible.Contains(i))
+                all[i] = [];
         if (options.Indexed && !Index(all))
             return null;
 
@@ -105,6 +112,8 @@ public static class ChartBuilder
         double X(DateOnly day) => Round(Left + (day.DayNumber - d0) * (Right - Left) / span);
         double Y(double v) => Round(range <= 0 ? (Top + Bottom) / 2 : Bottom - (v - lo) * (Bottom - Top) / range);
 
+        // The table carries the real value of every line on every drawn day, whichever days the reduction kept for each line.
+        var source = drawn.Select(d => d.Usable.ToDictionary(p => p.Day, p => p.Value)).ToList();
         var lines = new List<ChartLine>();
         var dots = new List<ChartDot>();
         var byDay = new SortedDictionary<DateOnly, double?[]>();
@@ -122,9 +131,7 @@ public static class ChartBuilder
                     sb.Append(' ');
                 sb.Append(Fmt(X(p.Day))).Append(',').Append(Fmt(Y(p.Value)));
                 prev = p;
-                if (!byDay.TryGetValue(p.Day, out var row))
-                    byDay[p.Day] = row = new double?[drawn.Count];
-                row[n] = p.Value;
+                byDay.TryAdd(p.Day, new double?[drawn.Count]);
             }
 
             Flush(runs, sb);
@@ -140,7 +147,7 @@ public static class ChartBuilder
         return new ChartPlot(
             lines,
             dots,
-            byDay.Select(kv => new ChartRow(kv.Key, kv.Value)).ToList(),
+            byDay.Select(kv => new ChartRow(kv.Key, kv.Value.Select((_, n) => source[n].TryGetValue(kv.Key, out var v) ? v : (double?)null).ToList())).ToList(),
             lo,
             hi,
             DateOnly.FromDayNumber(d0),
@@ -201,6 +208,22 @@ public static class ChartBuilder
         }
 
         return true;
+    }
+
+    private static List<Cell> Fill(List<Cell> cells)
+    {
+        if (cells.Count < 2)
+            return cells;
+        var filled = new List<Cell>();
+        foreach (var c in cells)
+        {
+            if (filled.Count > 0)
+                for (var d = filled[^1].Day.AddDays(1); d < c.Day; d = d.AddDays(1))
+                    filled.Add(new Cell(d, null));
+            filled.Add(c);
+        }
+
+        return filled;
     }
 
     private static bool NullsBetween(List<Cell> all, int from, int to)
