@@ -4339,4 +4339,59 @@
   <data name="Admin.Notify.Types.Reset" xml:space="preserve"><value>Reset to default</value></data>
   <data name="Admin.Notify.Alerts" xml:space="preserve"><value>Alert rules</value></data>
   <data name="Admin.Notify.Done.reset" xml:space="preserve"><value>Reset to the defaults.</value></data>
+  <data name="Notify.Setting.JobCodeExpiring" xml:space="preserve"><value>Code-expiring job</value></data>
+  <data name="Notify.Setting.JobCodeExpiring.Help" xml:space="preserve"><value>Raises one reminder for each active gift code that is close to its end.</value></data>
+  <data name="Notify.Setting.CodeExpiringTick" xml:space="preserve"><value>Code-expiring check every</value></data>
+  <data name="Notify.Setting.CodeExpiringTick.Help" xml:space="preserve"><value>How often active codes are checked for an approaching end.</value></data>
+  <data name="Notify.Setting.LogPageSize" xml:space="preserve"><value>Send log rows per page</value></data>
+  <data name="Notify.Setting.LogPageSize.Help" xml:space="preserve"><value>How many deliveries one page of the send log shows.</value></data>
+  <data name="Notify.Setting.LogExportMax" xml:space="preserve"><value>Send log export size</value></data>
+  <data name="Notify.Setting.LogExportMax.Help" xml:space="preserve"><value>The most rows one CSV export of the send log holds.</value></data>
+  <data name="Notify.Setting.EventNewRule" xml:space="preserve"><value>New-event alert for repeat-rule events</value></data>
+  <data name="Notify.Setting.EventNewRule.Help" xml:space="preserve"><value>Off: only events you create by hand get a new-event alert. A repeat rule makes events ahead of time and would alert every time.</value></data>
+  <data name="Notify.Setting.CodeExpiringLead" xml:space="preserve"><value>Remind before a code ends</value></data>
+  <data name="Notify.Setting.CodeExpiringLead.Help" xml:space="preserve"><value>Hours before a code ends at which to remind, separated by commas (for example 24, 6). Each lead gives one reminder per code.</value></data>
+  <data name="Notify.Type.lineup.published.Body.placed" xml:space="preserve"><value>Lineup posted for {name}. You're in Team {team}, row {row}.</value></data>
+  <data name="Notify.Type.lineup.published.Body.captain" xml:space="preserve"><value>Lineup posted for {name}. You're captain of Team {team}.</value></data>
+  <data name="Notify.Type.lineup.published.Body.bench" xml:space="preserve"><value>Lineup posted for {name}. You are not in it this time.</value></data>
+  <data name="Notify.Type.bear.results.Body.rank" xml:space="preserve"><value>Results are in. Your rank: {rank}</value></data>
+  <data name="Notify.Type.claim.decided.Body.approved" xml:space="preserve"><value>Your claim was approved.</value></data>
+  <data name="Notify.Type.claim.decided.Body.rejected" xml:space="preserve"><value>Your claim was not approved: {inbox_note}.</value></data>
+  <data name="Notify.Type.claim.decided.Body.rejected_nonote" xml:space="preserve"><value>Your claim was not approved.</value></data>
+  <data name="Admin.Tab.NotifyTemplates" xml:space="preserve"><value>Templates</value></data>
+  <data name="Admin.Tab.NotifyLog" xml:space="preserve"><value>Send log</value></data>
+  <data name="Page.admin-notifytemplates.Words" xml:space="preserve"><value>templates, text, wording, title, body, preview, language</value></data>
+  <data name="Page.admin-notifylog.Words" xml:space="preserve"><value>send log, deliveries, failed, sent, skipped, export, csv</value></data>
+  <data name="Admin.Notify.Templates.Title" xml:space="preserve"><value>Alert templates</value></data>
+  <data name="Admin.Notify.Templates.Heading" xml:space="preserve"><value>Alert templates</value></data>
+  <data name="Admin.Notify.Templates.Help" xml:space="preserve"><value>Write your own title and text for any alert type and language. Leave a box empty to keep the built-in text. Use {name}-style placeholders; one that nothing fills is left out. The sample under each box is what people would read.</value></data>
+  <data name="Admin.Notify.Templates.Done.saved" xml:space="preserve"><value>Saved.</value></data>
+  <data name="Admin.Notify.Templates.Done.reset" xml:space="preserve"><value>Back to the built-in text.</value></data>
+  <data name="Admin.Notify.Templates.Error.title" xml:space="preserve"><value>A title is longer than 120 characters. Nothing was saved.</value></data>
+  <data name="Admin.Notify.Templates.Error.body" xml:space="preserve"><value>A text is longer than 300 characters. Nothing was saved.</value></data>
+  <data name="Admin.Notify.Templates.Gap" xml:space="preserve"><value>One language has your text and another still uses the built-in text. People who read that language see different wording.</value></data>
+  <data name="Admin.Notify.Templates.TitleField" xml:space="preserve"><value>Title</value></data>
+  <data name="Admin.Notify.Templates.BodyField" xml:space="preserve"><value>Text</value></data>
+  <data name="Admin.Notify.Templates.Preview" xml:space="preserve"><value>Sample</value></data>
+  <data name="Admin.Notify.Templates.Unknown" xml:space="preserve"><value>Nothing fills these, so they are left out</value></data>
+  <data name="Admin.Notify.Templates.PreviewButton" xml:space="preserve"><value>Preview</value></data>
+  <data name="Admin.Notify.Templates.ResetButton" xml:space="preserve"><value>Use the built-in text</value></data>
+  <data name="Admin.Notify.Log.Title" xml:space="preserve"><value>Send log</value></data>
+  <data name="Admin.Notify.Log.Heading" xml:space="preserve"><value>Send log</value></data>
+  <data name="Admin.Notify.Log.Help" xml:space="preserve"><value>Every alert delivery of the last {0} days: what was sent, to whom, and how it ended. It holds no message text.</value></data>
+  <data name="Admin.Notify.Log.Type" xml:space="preserve"><value>Type</value></data>
+  <data name="Admin.Notify.Log.Channel" xml:space="preserve"><value>Channel</value></data>
+  <data name="Admin.Notify.Log.Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Admin.Notify.Log.User" xml:space="preserve"><value>User ID</value></data>
+  <data name="Admin.Notify.Log.Any" xml:space="preserve"><value>Any</value></data>
+  <data name="Admin.Notify.Log.Export" xml:space="preserve"><value>Export CSV</value></data>
+  <data name="Admin.Notify.Log.Empty" xml:space="preserve"><value>No deliveries match.</value></data>
+  <data name="Admin.Notify.Log.Recipient" xml:space="preserve"><value>Recipient</value></data>
+  <data name="Admin.Notify.Log.Reason" xml:space="preserve"><value>Reason</value></data>
+  <data name="Admin.Notify.Log.Attempts" xml:space="preserve"><value>Attempts</value></data>
+  <data name="Admin.Notify.Log.Status.queued" xml:space="preserve"><value>Waiting</value></data>
+  <data name="Admin.Notify.Log.Status.deferred" xml:space="preserve"><value>Deferred</value></data>
+  <data name="Admin.Notify.Log.Status.sent" xml:space="preserve"><value>Sent</value></data>
+  <data name="Admin.Notify.Log.Status.failed" xml:space="preserve"><value>Failed</value></data>
+  <data name="Admin.Notify.Log.Status.skipped" xml:space="preserve"><value>Skipped</value></data>
 </root>

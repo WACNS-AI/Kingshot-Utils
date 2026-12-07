@@ -1,0 +1,117 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.Notifications
+@using Kingshot_Utils.Features.Notifications.Controllers
+@using Kingshot_Utils.Paging
+@model LogPage
+@{
+    ViewData["Title"] = L["Admin.Notify.Log.Title"].Value;
+    var q = Model.Query;
+    string Iso(DateTime t) => t.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
+    string Plain(DateTime t) => t.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) + " UTC";
+    string StatusChip(string s) => s switch
+    {
+        "sent" => "k-badge k-badge--win",
+        "failed" => "k-badge k-badge--loss",
+        _ => "k-badge",
+    };
+    var pagerVm = PagerVm.ForKeyset(Model.Page);
+    var csvQuery = string.Join("&", new[]
+    {
+        q.TypeKey is null ? null : "type=" + Uri.EscapeDataString(q.TypeKey),
+        q.Channel is null ? null : "channel=" + Uri.EscapeDataString(q.Channel),
+        q.Status is null ? null : "status=" + Uri.EscapeDataString(q.Status),
+        q.UserId is null ? null : "user=" + q.UserId.Value.ToString(CultureInfo.InvariantCulture),
+    }.Where(x => x is not null));
+}
+
+<div class="k-adm-stack">
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Admin.Notify.Log.Heading"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.Notify.Log.Help"].Value, Model.Days), null, null, "notify-log-title")' />
+
+    <k-card>
+        <form method="get" action="/admin/notifications/log" class="k-adm-filters" role="search">
+            <k-field label="@L["Admin.Notify.Log.Type"].Value">
+                <select id="f-type" name="type">
+                    <option value="">@L["Admin.Notify.Log.Any"]</option>
+                    @foreach (var t in Model.Types)
+                    {
+                        <option value="@t" selected="@(t == q.TypeKey)">@t</option>
+                    }
+                </select>
+            </k-field>
+            <k-field label="@L["Admin.Notify.Log.Channel"].Value">
+                <select id="f-channel" name="channel">
+                    <option value="">@L["Admin.Notify.Log.Any"]</option>
+                    @foreach (var c in Model.Channels)
+                    {
+                        <option value="@c" selected="@(c == q.Channel)">@L["Notify.Channel." + c]</option>
+                    }
+                </select>
+            </k-field>
+            <k-field label="@L["Admin.Notify.Log.Status"].Value">
+                <select id="f-status" name="status">
+                    <option value="">@L["Admin.Notify.Log.Any"]</option>
+                    @foreach (var s in Model.Statuses)
+                    {
+                        <option value="@s" selected="@(s == q.Status)">@L["Admin.Notify.Log.Status." + s]</option>
+                    }
+                </select>
+            </k-field>
+            <k-field label="@L["Admin.Notify.Log.User"].Value">
+                <input id="f-user" name="user" dir="ltr" inputmode="numeric" maxlength="20" autocomplete="off" value="@Model.UserText" />
+            </k-field>
+            <div class="k-adm-actions">
+                <k-button type="submit">@L["Admin.Log.Filter"]</k-button>
+                <k-button kind="glass" href="/admin/notifications/log">@L["Admin.Log.Clear"]</k-button>
+                <k-button kind="glass" href="@("/admin/notifications/log.csv" + (csvQuery.Length > 0 ? "?" + csvQuery : ""))" data-log-export>@L["Admin.Notify.Log.Export"]</k-button>
+            </div>
+        </form>
+
+        @if (Model.Page.Rows.Count == 0)
+        {
+            <div data-log-empty>
+                <partial name="K/_Empty" model='new KEmptyVm(L["Admin.Notify.Log.Empty"].Value, null, null, null)' />
+            </div>
+        }
+        else
+        {
+            <k-table caption="@L["Admin.Notify.Log.Heading"].Value">
+                <thead>
+                    <tr>
+                        <th>@L["Admin.Log.Time"]</th>
+                        <th>@L["Admin.Notify.Log.Type"]</th>
+                        <th>@L["Admin.Notify.Log.Channel"]</th>
+                        <th>@L["Admin.Notify.Log.Recipient"]</th>
+                        <th>@L["Admin.Notify.Log.Status"]</th>
+                        <th>@L["Admin.Notify.Log.Reason"]</th>
+                        <th>@L["Admin.Notify.Log.Attempts"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model.Page.Rows)
+                    {
+                        <tr data-log-row="@r.Id" data-log-status="@r.Status">
+                            <td class="k-adm-mute"><time datetime="@Iso(r.CreatedUtc)" data-local="both">@Plain(r.CreatedUtc)</time></td>
+                            <td><code dir="ltr">@r.TypeKey</code></td>
+                            <td>@L["Notify.Channel." + r.Channel]</td>
+                            <td dir="ltr">
+                                @if (r.UserId is { } uid)
+                                {
+                                    <a href="/admin/users?q=@uid.ToString(CultureInfo.InvariantCulture)">@uid</a>
+                                }
+                                else
+                                {
+                                    <span>@r.Recipient</span>
+                                }
+                            </td>
+                            <td><span class="@StatusChip(r.Status)">@L["Admin.Notify.Log.Status." + r.Status]</span></td>
+                            <td class="k-adm-small" dir="ltr">@r.SkipReason</td>
+                            <td dir="ltr">@r.Attempts</td>
+                        </tr>
+                    }
+                </tbody>
+            </k-table>
+        }
+
+        <partial name="K/_Pager" model="@pagerVm" />
+    </k-card>
+</div>

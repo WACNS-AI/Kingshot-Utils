@@ -174,6 +174,7 @@ public sealed class NotificationDelivery(
         var args = NotificationJson.Read(carrier.MessageArgs);
         foreach (var (k, v) in NotificationJson.Read(carrier.DeliveryArgs))
             args[k] = v;
+        args = NotifyArgs.ForChannel(channel.Key, args);
         var items = group.SelectMany(g => ItemsOf(g)).ToList();
         var count = group.Count > 1 ? group.Count : int.TryParse(args.GetValueOrDefault("count"), out var c) && c > 1 ? c : 1;
         if (group.Count == 1 && count > 1 && NotificationJson.ReadItems(carrier.DeliveryArgs, "items") is { Count: > 0 } stored)

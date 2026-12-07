@@ -18,6 +18,12 @@ public static class NotifySettings
     public static readonly SettingKey<bool> FanoutJobEnabled = new("notify.jobs.fanout.enabled");
     public static readonly SettingKey<bool> DeliveryJobEnabled = new("notify.jobs.delivery.enabled");
     public static readonly SettingKey<bool> RetentionJobEnabled = new("notify.jobs.retention.enabled");
+    public static readonly SettingKey<bool> CodeExpiringJobEnabled = new("notify.jobs.code_expiring.enabled");
+    public static readonly SettingKey<int> CodeExpiringTickMinutes = new("notify.code_expiring.tick_minutes");
+    public static readonly SettingKey<IReadOnlyList<int>> CodeExpiringLeadHours = new("notify.code_expiring.lead_hours");
+    public static readonly SettingKey<bool> EventNewIncludeRuleCreated = new("notify.event_new.include_rule_created");
+    public static readonly SettingKey<int> LogPageSize = new("notify.log.page_size");
+    public static readonly SettingKey<int> LogExportMaxRows = new("notify.log.export_max_rows");
     public static readonly SettingKey<int> FanoutTickSeconds = new("notify.fanout.tick_seconds");
     public static readonly SettingKey<int> DeliveryTickSeconds = new("notify.delivery.tick_seconds");
     public static readonly SettingKey<int> RetentionTickMinutes = new("notify.retention.tick_minutes");
@@ -110,6 +116,10 @@ public static class NotifySettings
         yield return Def("notify.inbox.retention_days", SettingType.Int, 30, ChannelsGroup, "InboxRetention", 1, 365, "days");
         yield return Def("notify.log.retention_days", SettingType.Int, 14, ChannelsGroup, "LogRetention", 1, 90, "days");
         yield return Def("notify.retention.batch_size", SettingType.Int, 1000, ChannelsGroup, "RetentionBatch", 100, 10000);
+        yield return Def("notify.jobs.code_expiring.enabled", SettingType.Bool, true, ChannelsGroup, "JobCodeExpiring");
+        yield return Def("notify.code_expiring.tick_minutes", SettingType.Int, 10, ChannelsGroup, "CodeExpiringTick", 1, 1440, "min");
+        yield return Def("notify.log.page_size", SettingType.Int, 50, ChannelsGroup, "LogPageSize", 10, 200);
+        yield return Def("notify.log.export_max_rows", SettingType.Int, 10000, ChannelsGroup, "LogExportMax", 100, 100000);
 
         // One switch per channel; the Channels page posts each from its card.
         yield return Def("notify.channel.inapp.enabled", SettingType.Bool, true, ChannelSwitchGroup, "ChannelInApp");
@@ -119,6 +129,18 @@ public static class NotifySettings
         // Global alert rules (Alert types page).
         yield return Def("notify.giftcode.reconcile_minutes", SettingType.Int, 60, AlertsGroup, "GiftReconcile", 0, 1440, "min");
         yield return Def("notify.giftcode.suppress_when_auto_claim", SettingType.Bool, true, AlertsGroup, "GiftSuppress");
+        yield return Def("notify.event_new.include_rule_created", SettingType.Bool, false, AlertsGroup, "EventNewRule");
+        yield return new SettingDef(
+            "notify.code_expiring.lead_hours",
+            SettingType.IntList,
+            (IReadOnlyList<int>)[6],
+            AlertsGroup,
+            "Notify.Setting.CodeExpiringLead",
+            "Notify.Setting.CodeExpiringLead.Help",
+            Min: 1,
+            Max: 720,
+            Unit: "h"
+        );
         yield return Def("notify.batch.max_items", SettingType.Int, 5, AlertsGroup, "BatchMaxItems", 1, 20);
         yield return Def("notify.quiet.default_start", SettingType.TimeOfDay, new TimeOnly(23, 0), AlertsGroup, "QuietStart");
         yield return Def("notify.quiet.default_end", SettingType.TimeOfDay, new TimeOnly(7, 0), AlertsGroup, "QuietEnd");

@@ -117,6 +117,13 @@ public sealed class NotificationFanout(
                 if (_audiences.FirstOrDefault(a => a.TypeKey == type.Key) is { } audience)
                 {
                     var members = await audience.ResolveAsync(message, ct).ConfigureAwait(false);
+                    // The feature's gate (owner only, a paid plan) applies to the people a source names as well.
+                    if (filter.OwnerOnly || filter.MinPlanRank is not null)
+                    {
+                        var passing = await store.PassingAsync(filter, members.Select(m => m.UserId).Distinct().ToList(), now, ct).ConfigureAwait(false);
+                        members = members.Where(m => passing.Contains(m.UserId)).ToList();
+                    }
+
                     await AddMembersAsync(message, type, cfg, userChannels, members, now, rows, ct).ConfigureAwait(false);
                     await FlushAsync(true).ConfigureAwait(false);
                     break;
@@ -124,6 +131,8 @@ public sealed class NotificationFanout(
 
                 var page = Math.Clamp(await settings.GetAsync(NotifySettings.FanoutPageSize, ct).ConfigureAwait(false), 50, 5000);
                 var activeDays = await settings.GetAsync(NotifySettings.FanoutInAppActiveDays, ct).ConfigureAwait(false);
+                // "Code expiring" goes only to people who have not claimed it; the message's source id is the code.
+                long? unclaimedCode = type.Key == NotifyTypes.GiftCodeExpiring && long.TryParse(message.ScopeRef, out var codeId) ? codeId : null;
                 var suppress = type.Key == NotifyTypes.GiftCodeNew && await settings.GetAsync(NotifySettings.GiftCodeSuppressWhenAutoClaim, ct).ConfigureAwait(false);
                 foreach (var channel in userChannels)
                 {
@@ -132,6 +141,7 @@ public sealed class NotificationFanout(
                     {
                         SeenSince = channel.Key == ChannelKeys.InApp && activeDays > 0 ? now.AddDays(-activeDays) : null,
                         ExcludeAutoRedeem = suppress,
+                        ExcludeClaimedCodeId = unclaimedCode,
                     };
                     long after = 0;
                     while (true)

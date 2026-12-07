@@ -87,6 +87,14 @@
     "queries": 14,
     "ms": 250
   },
+  "admin/notifications/log": {
+    "queries": 14,
+    "ms": 250
+  },
+  "admin/notifications/templates": {
+    "queries": 14,
+    "ms": 250
+  },
   "admin/notifications/types": {
     "queries": 14,
     "ms": 250

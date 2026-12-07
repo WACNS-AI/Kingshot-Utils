@@ -47,8 +47,11 @@ public sealed record EventInstance(
     public int? ReminderMinutes { get; init; }
 }
 
-/// <summary>An event was created (by the owner or by a repeat rule) and takes sign-ups. A bot would announce it.</summary>
-public sealed record EventScheduled(long EventId, string Code, long TypeId, string TypeSlug, DateTime StartsUtc, DateTime OccurredUtc)
+/// <summary>
+/// An event was created (by the owner or by a repeat rule) and takes sign-ups. <paramref name="FromRule"/> is true for one a repeat rule made,
+/// which the "new event" alert leaves out unless the owner asks for it.
+/// </summary>
+public sealed record EventScheduled(long EventId, string Code, long TypeId, string TypeSlug, DateTime StartsUtc, DateTime OccurredUtc, bool FromRule = false)
     : IDomainEvent;
 
 /// <summary>An event starts within the owner's reminder window. Raised once per event; push delivery comes later.</summary>
@@ -171,7 +174,7 @@ public sealed class EventStore(IMySqlDb db, IDomainEventPublisher events, TimePr
 
         var created = await GetByCodeAsync(code, ct);
         if (created is not null)
-            await events.PublishAsync(new EventScheduled(created.Id, created.Code, type.Id, type.Slug, created.StartsUtc, Now), ct);
+            await events.PublishAsync(new EventScheduled(created.Id, created.Code, type.Id, type.Slug, created.StartsUtc, Now, created.FromRule), ct);
         return created;
     }
 

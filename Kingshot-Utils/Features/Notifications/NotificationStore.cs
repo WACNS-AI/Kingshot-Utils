@@ -1,6 +1,7 @@
 using System.Text;
 using Dapper;
 using Kingshot_Utils.Data;
+using Kingshot_Utils.Paging;
 
 namespace Kingshot_Utils.Features.Notifications;
 
@@ -59,7 +60,8 @@ public sealed record DeliveryInsert(
 /// <param name="OwnerOnly">Only users with the owner role.</param>
 /// <param name="MinPlanRank">Only users whose plan ranks at least this high (the default plan counts for users with none).</param>
 /// <param name="ExcludeAutoRedeem">Leave out users whose governor is registered for auto-redeem and not paused.</param>
-public sealed record AudienceFilter(DateTime? SeenSince, bool OwnerOnly, int? MinPlanRank, bool ExcludeAutoRedeem);
+/// <param name="ExcludeClaimedCodeId">Leave out users whose governor already claimed this gift code (a <c>success</c> or <c>already</c> redemption).</param>
+public sealed record AudienceFilter(DateTime? SeenSince, bool OwnerOnly, int? MinPlanRank, bool ExcludeAutoRedeem, long? ExcludeClaimedCodeId = null);
 
 public sealed class UserDeliveryInfo
 {
@@ -76,6 +78,26 @@ public sealed class UserDeliveryInfo
 public sealed record ChannelCounts(string Channel, int Sent, int Failed, int Skipped, int Queued);
 
 public sealed record TemplateRow(string TypeKey, string Culture, string Title, string Body);
+
+/// <summary>The send log's filters; a null part does not narrow.</summary>
+public sealed record LogQuery(string? TypeKey, string? Channel, string? Status, long? UserId);
+
+/// <summary>One line of the send log: what went where and how it ended. No text, no arguments, no error message.</summary>
+public sealed class LogRow
+{
+    public long Id { get; set; }
+    public DateTime CreatedUtc { get; set; }
+    public string TypeKey { get; set; } = "";
+    public string Channel { get; set; } = "";
+    public long? UserId { get; set; }
+    public long? TargetId { get; set; }
+    public string Status { get; set; } = "";
+    public string? SkipReason { get; set; }
+    public int Attempts { get; set; }
+
+    /// <summary>The user's id, or <c>target {id}</c> for a delivery to an alliance or site channel.</summary>
+    public string Recipient => UserId is { } u ? u.ToString(System.Globalization.CultureInfo.InvariantCulture) : TargetId is { } t ? "target " + t.ToString(System.Globalization.CultureInfo.InvariantCulture) : "";
+}
 
 /// <summary>All SQL of the notifier core. Messages, deliveries, the user's choices and the owner's text overrides.</summary>
 public sealed class NotificationStore(IMySqlDb db)
@@ -334,6 +356,40 @@ public sealed class NotificationStore(IMySqlDb db)
     public Task<IReadOnlyList<long>> UserPageAsync(AudienceFilter f, long afterId, int limit, DateTime now, CancellationToken ct)
     {
         var sql = new StringBuilder("SELECT u.id FROM users u WHERE u.id > @afterId AND u.banned_utc IS NULL");
+        sql.Append(FilterSql(f));
+        sql.Append(" ORDER BY u.id LIMIT @limit");
+        return db.QueryAsync<long>(
+            sql.ToString(),
+            new
+            {
+                afterId,
+                limit,
+                seenSince = f.SeenSince,
+                now,
+                minPlanRank = f.MinPlanRank,
+                claimedCode = f.ExcludeClaimedCodeId,
+            },
+            ct: ct
+        );
+    }
+
+    /// <summary>
+    /// Of <paramref name="ids"/>, the users that pass the filter (not banned, and the owner role or plan rank the filter asks for). For a
+    /// type whose people come from a source (sign-ups, hunt entries): the feature gate still applies to each of them.
+    /// </summary>
+    public async Task<IReadOnlySet<long>> PassingAsync(AudienceFilter f, IReadOnlyCollection<long> ids, DateTime now, CancellationToken ct)
+    {
+        var result = new HashSet<long>();
+        var sql = "SELECT u.id FROM users u WHERE u.id IN @ids AND u.banned_utc IS NULL" + FilterSql(f);
+        foreach (var chunk in ids.Distinct().Chunk(1000))
+            foreach (var id in await db.QueryAsync<long>(sql, new { ids = chunk, seenSince = f.SeenSince, now, minPlanRank = f.MinPlanRank, claimedCode = f.ExcludeClaimedCodeId }, ct: ct).ConfigureAwait(false))
+                result.Add(id);
+        return result;
+    }
+
+    private static string FilterSql(AudienceFilter f)
+    {
+        var sql = new StringBuilder();
         if (f.SeenSince is not null)
             sql.Append(" AND u.last_seen_utc >= @seenSince");
         if (f.OwnerOnly)
@@ -351,8 +407,12 @@ public sealed class NotificationStore(IMySqlDb db)
             sql.Append(
                 " AND NOT EXISTS (SELECT 1 FROM governor_links gl JOIN gift_code_players gp ON gp.governor_id = gl.governor_id WHERE gl.user_id = u.id AND gp.paused = 0)"
             );
-        sql.Append(" ORDER BY u.id LIMIT @limit");
-        return db.QueryAsync<long>(sql.ToString(), new { afterId, limit, seenSince = f.SeenSince, now, minPlanRank = f.MinPlanRank }, ct: ct);
+        if (f.ExcludeClaimedCodeId is not null)
+            sql.Append(
+                " AND NOT EXISTS (SELECT 1 FROM governor_links gl JOIN gift_code_redemptions r ON r.governor_id = gl.governor_id"
+                    + " WHERE gl.user_id = u.id AND r.code_id = @claimedCode AND r.status IN ('success','already'))"
+            );
+        return sql.ToString();
     }
 
     public async Task<bool> UserExistsAsync(long userId, CancellationToken ct) =>
@@ -375,6 +435,126 @@ public sealed class NotificationStore(IMySqlDb db)
 
     public async Task<IReadOnlyList<TemplateRow>> TemplatesAsync(CancellationToken ct) =>
         await db.QueryAsync<TemplateRow>("SELECT type_key AS TypeKey, culture AS Culture, title AS Title, body AS Body FROM notification_template", null, ct: ct);
+
+    /// <summary>Saves the owner's text for one type and language; both empty removes the row (the resource text applies again).</summary>
+    public async Task SaveTemplateAsync(string typeKey, string culture, string title, string body, DateTime now, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(title) && string.IsNullOrWhiteSpace(body))
+        {
+            await db.ExecuteAsync("DELETE FROM notification_template WHERE type_key = @typeKey AND culture = @culture", new { typeKey, culture }, ct).ConfigureAwait(false);
+            return;
+        }
+
+        await db
+            .ExecuteAsync(
+                """
+                INSERT INTO notification_template (type_key, culture, title, body, updated_utc) VALUES (@typeKey, @culture, @title, @body, @now)
+                ON DUPLICATE KEY UPDATE title = VALUES(title), body = VALUES(body), updated_utc = VALUES(updated_utc)
+                """,
+                new
+                {
+                    typeKey,
+                    culture,
+                    title = title.Trim(),
+                    body = body.Trim(),
+                    now,
+                },
+                ct
+            )
+            .ConfigureAwait(false);
+    }
+
+    // ---- admin: send log ----
+
+    private static (string Where, DynamicParameters Args) LogFilter(LogQuery q, DateTime since)
+    {
+        var where = new StringBuilder("WHERE d.created_utc >= @since");
+        var args = new DynamicParameters();
+        args.Add("since", since);
+        if (q.TypeKey is not null)
+        {
+            where.Append(" AND m.type_key = @typeKey");
+            args.Add("typeKey", q.TypeKey);
+        }
+
+        if (q.Channel is not null)
+        {
+            where.Append(" AND d.channel = @channel");
+            args.Add("channel", q.Channel);
+        }
+
+        if (q.Status is not null)
+        {
+            where.Append(" AND d.status = @status");
+            args.Add("status", q.Status);
+        }
+
+        if (q.UserId is not null)
+        {
+            where.Append(" AND d.user_id = @userId");
+            args.Add("userId", q.UserId);
+        }
+
+        return (where.ToString(), args);
+    }
+
+    private const string LogColumns =
+        "d.id AS Id, d.created_utc AS CreatedUtc, m.type_key AS TypeKey, d.channel AS Channel, d.user_id AS UserId, d.target_id AS TargetId, "
+        + "d.status AS Status, d.skip_reason AS SkipReason, d.attempts AS Attempts";
+
+    /// <summary>One keyset page of the send log (newest first) with the filters applied. Never reads the error text or the arguments.</summary>
+    public async Task<KeysetPage<LogRow>> LogPageAsync(LogQuery q, DateTime since, KeysetRequest request, CancellationToken ct)
+    {
+        var (where, args) = LogFilter(q, since);
+        var (seek, order) = request.Seek("d.created_utc", "d.id", args);
+        args.Add("take", request.Take);
+        var sql = new StringBuilder($"SELECT {LogColumns} FROM notification_delivery d JOIN notification_message m ON m.id = d.message_id ").Append(where);
+        if (seek is not null)
+            sql.Append(" AND ").Append(seek);
+        sql.Append($" ORDER BY {order} LIMIT @take");
+        var rows = await db.QueryAsync<LogRow>(sql.ToString(), args, readOnly: true, ct: ct).ConfigureAwait(false);
+        return request.Finish(rows, r => KeysetCursor.Format(r.CreatedUtc, r.Id));
+    }
+
+    /// <summary>The filtered rows for the CSV export, newest first, at most <paramref name="max"/>.</summary>
+    public async Task<IReadOnlyList<LogRow>> LogExportAsync(LogQuery q, DateTime since, int max, CancellationToken ct)
+    {
+        var (where, args) = LogFilter(q, since);
+        args.Add("max", max);
+        return await db
+            .QueryAsync<LogRow>(
+                $"SELECT {LogColumns} FROM notification_delivery d JOIN notification_message m ON m.id = d.message_id {where} ORDER BY d.created_utc DESC, d.id DESC LIMIT @max",
+                args,
+                readOnly: true,
+                ct: ct
+            )
+            .ConfigureAwait(false);
+    }
+
+    // ---- code-expiring job ----
+
+    /// <summary>
+    /// Active codes that end after <paramref name="fromUtc"/> and by <paramref name="toUtc"/> and have no "expiring" message for this lead yet.
+    /// A code is only ever in the window of the smallest lead that covers it, so two leads never both fire for the same code at once.
+    /// </summary>
+    public Task<IReadOnlyList<MissedCode>> CodesExpiringWithoutMessageAsync(DateTime fromUtc, DateTime toUtc, int leadHours, int limit, CancellationToken ct) =>
+        db.QueryAsync<MissedCode>(
+            """
+            SELECT c.id AS CodeId, c.code AS Code, c.expires_utc AS ExpiresUtc
+            FROM gift_codes c
+            WHERE c.status = 'active' AND c.expires_utc > @fromUtc AND c.expires_utc <= @toUtc
+              AND NOT EXISTS (SELECT 1 FROM notification_message m WHERE m.type_key = 'gift.code.expiring' AND m.dedupe_key = CONCAT('code-exp:', c.id, ':', @leadHours))
+            ORDER BY c.expires_utc, c.id LIMIT @limit
+            """,
+            new
+            {
+                fromUtc,
+                toUtc,
+                leadHours,
+                limit,
+            },
+            ct: ct
+        );
 
     // ---- admin: channel counts ----
 

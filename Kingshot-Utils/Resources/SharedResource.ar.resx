@@ -4339,4 +4339,59 @@
   <data name="Admin.Notify.Types.Reset" xml:space="preserve"><value>إعادة إلى الافتراضي</value></data>
   <data name="Admin.Notify.Alerts" xml:space="preserve"><value>قواعد التنبيهات</value></data>
   <data name="Admin.Notify.Done.reset" xml:space="preserve"><value>أُعيدت إلى الافتراضيات.</value></data>
+  <data name="Notify.Setting.JobCodeExpiring" xml:space="preserve"><value>مهمة قرب انتهاء الأكواد</value></data>
+  <data name="Notify.Setting.JobCodeExpiring.Help" xml:space="preserve"><value>تُصدر تذكيرًا واحدًا لكل كود هدية فعّال يقترب من نهايته.</value></data>
+  <data name="Notify.Setting.CodeExpiringTick" xml:space="preserve"><value>فحص قرب انتهاء الأكواد كل</value></data>
+  <data name="Notify.Setting.CodeExpiringTick.Help" xml:space="preserve"><value>كم مرة تُفحص الأكواد الفعّالة بحثًا عن نهاية قريبة.</value></data>
+  <data name="Notify.Setting.LogPageSize" xml:space="preserve"><value>عدد صفوف سجل الإرسال في الصفحة</value></data>
+  <data name="Notify.Setting.LogPageSize.Help" xml:space="preserve"><value>كم عملية إرسال تعرضها صفحة واحدة من سجل الإرسال.</value></data>
+  <data name="Notify.Setting.LogExportMax" xml:space="preserve"><value>حجم تصدير سجل الإرسال</value></data>
+  <data name="Notify.Setting.LogExportMax.Help" xml:space="preserve"><value>أكبر عدد صفوف يحتويه ملف CSV واحد من سجل الإرسال.</value></data>
+  <data name="Notify.Setting.EventNewRule" xml:space="preserve"><value>تنبيه فعالية جديدة للفعاليات المتكررة</value></data>
+  <data name="Notify.Setting.EventNewRule.Help" xml:space="preserve"><value>متوقف: تحصل على تنبيه الفعالية الجديدة الفعاليات التي تنشئها يدويًا فقط. القاعدة المتكررة تنشئ الفعاليات مسبقًا وكانت ستنبّه في كل مرة.</value></data>
+  <data name="Notify.Setting.CodeExpiringLead" xml:space="preserve"><value>التذكير قبل انتهاء الكود</value></data>
+  <data name="Notify.Setting.CodeExpiringLead.Help" xml:space="preserve"><value>عدد الساعات قبل انتهاء الكود للتذكير، مفصولة بفواصل (مثل 24, 6). كل مدة تعطي تذكيرًا واحدًا لكل كود.</value></data>
+  <data name="Notify.Type.lineup.published.Body.placed" xml:space="preserve"><value>نُشرت التشكيلة لـ {name}. أنت في الفريق {team}، الصف {row}.</value></data>
+  <data name="Notify.Type.lineup.published.Body.captain" xml:space="preserve"><value>نُشرت التشكيلة لـ {name}. أنت قائد الفريق {team}.</value></data>
+  <data name="Notify.Type.lineup.published.Body.bench" xml:space="preserve"><value>نُشرت التشكيلة لـ {name}. لست فيها هذه المرة.</value></data>
+  <data name="Notify.Type.bear.results.Body.rank" xml:space="preserve"><value>النتائج جاهزة. ترتيبك: {rank}</value></data>
+  <data name="Notify.Type.claim.decided.Body.approved" xml:space="preserve"><value>تمت الموافقة على مطالبتك.</value></data>
+  <data name="Notify.Type.claim.decided.Body.rejected" xml:space="preserve"><value>لم تتم الموافقة على مطالبتك: {inbox_note}.</value></data>
+  <data name="Notify.Type.claim.decided.Body.rejected_nonote" xml:space="preserve"><value>لم تتم الموافقة على مطالبتك.</value></data>
+  <data name="Admin.Tab.NotifyTemplates" xml:space="preserve"><value>القوالب</value></data>
+  <data name="Admin.Tab.NotifyLog" xml:space="preserve"><value>سجل الإرسال</value></data>
+  <data name="Page.admin-notifytemplates.Words" xml:space="preserve"><value>قوالب, نص, صياغة, عنوان, محتوى, معاينة, لغة</value></data>
+  <data name="Page.admin-notifylog.Words" xml:space="preserve"><value>سجل الإرسال, عمليات الإرسال, فشل, أُرسل, تخطي, تصدير, csv</value></data>
+  <data name="Admin.Notify.Templates.Title" xml:space="preserve"><value>قوالب التنبيهات</value></data>
+  <data name="Admin.Notify.Templates.Heading" xml:space="preserve"><value>قوالب التنبيهات</value></data>
+  <data name="Admin.Notify.Templates.Help" xml:space="preserve"><value>اكتب عنوانك ونصك الخاص لأي نوع تنبيه ولغة. اترك الخانة فارغة للإبقاء على النص المضمّن. استخدم عناصر نائبة مثل {name}؛ وما لا قيمة له يُحذف. العينة تحت كل خانة هي ما سيقرؤه الناس.</value></data>
+  <data name="Admin.Notify.Templates.Done.saved" xml:space="preserve"><value>تم الحفظ.</value></data>
+  <data name="Admin.Notify.Templates.Done.reset" xml:space="preserve"><value>عاد النص المضمّن.</value></data>
+  <data name="Admin.Notify.Templates.Error.title" xml:space="preserve"><value>عنوان أطول من 120 حرفًا. لم يُحفظ شيء.</value></data>
+  <data name="Admin.Notify.Templates.Error.body" xml:space="preserve"><value>نص أطول من 300 حرف. لم يُحفظ شيء.</value></data>
+  <data name="Admin.Notify.Templates.Gap" xml:space="preserve"><value>لغة فيها نصك ولغة أخرى ما زالت تستخدم النص المضمّن. من يقرأ تلك اللغة سيرى صياغة مختلفة.</value></data>
+  <data name="Admin.Notify.Templates.TitleField" xml:space="preserve"><value>العنوان</value></data>
+  <data name="Admin.Notify.Templates.BodyField" xml:space="preserve"><value>النص</value></data>
+  <data name="Admin.Notify.Templates.Preview" xml:space="preserve"><value>عينة</value></data>
+  <data name="Admin.Notify.Templates.Unknown" xml:space="preserve"><value>لا قيمة لهذه العناصر فتُحذف</value></data>
+  <data name="Admin.Notify.Templates.PreviewButton" xml:space="preserve"><value>معاينة</value></data>
+  <data name="Admin.Notify.Templates.ResetButton" xml:space="preserve"><value>استخدام النص المضمّن</value></data>
+  <data name="Admin.Notify.Log.Title" xml:space="preserve"><value>سجل الإرسال</value></data>
+  <data name="Admin.Notify.Log.Heading" xml:space="preserve"><value>سجل الإرسال</value></data>
+  <data name="Admin.Notify.Log.Help" xml:space="preserve"><value>كل عمليات إرسال التنبيهات في آخر {0} يومًا: ما أُرسل ولمن وكيف انتهى. لا يحتوي نص الرسائل.</value></data>
+  <data name="Admin.Notify.Log.Type" xml:space="preserve"><value>النوع</value></data>
+  <data name="Admin.Notify.Log.Channel" xml:space="preserve"><value>القناة</value></data>
+  <data name="Admin.Notify.Log.Status" xml:space="preserve"><value>الحالة</value></data>
+  <data name="Admin.Notify.Log.User" xml:space="preserve"><value>معرّف المستخدم</value></data>
+  <data name="Admin.Notify.Log.Any" xml:space="preserve"><value>الكل</value></data>
+  <data name="Admin.Notify.Log.Export" xml:space="preserve"><value>تصدير CSV</value></data>
+  <data name="Admin.Notify.Log.Empty" xml:space="preserve"><value>لا توجد عمليات إرسال مطابقة.</value></data>
+  <data name="Admin.Notify.Log.Recipient" xml:space="preserve"><value>المستلم</value></data>
+  <data name="Admin.Notify.Log.Reason" xml:space="preserve"><value>السبب</value></data>
+  <data name="Admin.Notify.Log.Attempts" xml:space="preserve"><value>المحاولات</value></data>
+  <data name="Admin.Notify.Log.Status.queued" xml:space="preserve"><value>بالانتظار</value></data>
+  <data name="Admin.Notify.Log.Status.deferred" xml:space="preserve"><value>مؤجَّل</value></data>
+  <data name="Admin.Notify.Log.Status.sent" xml:space="preserve"><value>أُرسل</value></data>
+  <data name="Admin.Notify.Log.Status.failed" xml:space="preserve"><value>فشل</value></data>
+  <data name="Admin.Notify.Log.Status.skipped" xml:space="preserve"><value>تم تخطيه</value></data>
 </root>

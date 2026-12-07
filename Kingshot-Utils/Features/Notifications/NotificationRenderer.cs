@@ -49,6 +49,9 @@ public sealed partial class NotificationRenderer(
     public const string MoreKey = "Notify.Batch.More";
     public const string NoTimeSuffix = ".NoTime";
 
+    /// <summary>The cache key of the owner's template overrides (30 seconds); the Templates page drops it after a save.</summary>
+    public const string TemplateCacheKey = "notify:templates";
+
     [GeneratedRegex(@"\{(\w+)\}", RegexOptions.CultureInvariant, 250)]
     private static partial Regex Placeholder();
 
@@ -73,6 +76,12 @@ public sealed partial class NotificationRenderer(
                 ["more"] = r.Items.Count > maxItems ? " " + Fill(Text(MoreKey, culture), new Dictionary<string, string> { ["n"] = (r.Items.Count - maxItems).ToString(culture) }) : "",
                 ["site"] = r.SiteName,
             };
+
+            // An argument written per language ("name.ar") wins over the plain one for a reader of that language.
+            var langSuffix = "." + culture.TwoLetterISOLanguageName;
+            foreach (var (k, v) in r.Args)
+                if (k.Length > langSuffix.Length && k.EndsWith(langSuffix, StringComparison.Ordinal))
+                    values[k[..^langSuffix.Length]] = v;
 
             title = !string.IsNullOrWhiteSpace(template?.Title) ? template.Title : Text(type.TitleKey, culture);
             if (many)
@@ -124,7 +133,7 @@ public sealed partial class NotificationRenderer(
     {
         var all = await cache
             .GetOrCreateAsync(
-                "notify:templates",
+                TemplateCacheKey,
                 async entry =>
                 {
                     entry.AbsoluteExpirationRelativeToNow = TemplateCache;
