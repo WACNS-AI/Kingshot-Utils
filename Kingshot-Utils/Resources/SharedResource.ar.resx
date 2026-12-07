@@ -3631,6 +3631,57 @@
   <data name="Admin.Menu.FindCount" xml:space="preserve"><value>{0} صفحات مطابقة.</value></data>
   <data name="Admin.Settings.MenuFind" xml:space="preserve"><value>إظهار «ابحث عن صفحة» في قائمة الإدارة</value></data>
   <data name="Admin.Settings.MenuFindHelp" xml:space="preserve"><value>مربع بحث فوق قائمة الإدارة يصفّي الصفحات بالاسم.</value></data>
+  <data name="Me.Ladder.Title" xml:space="preserve"><value>ما الذي يفتحه حسابك</value></data>
+  <data name="Me.Ladder.Link.Title" xml:space="preserve"><value>1. اربط لاعبك</value></data>
+  <data name="Me.Ladder.Link.Unlocks" xml:space="preserve"><value>تسجيلات معبأة مسبقًا، وصفحة حالتك، وصفحة رئيسية شخصية.</value></data>
+  <data name="Me.Ladder.Verify.Title" xml:space="preserve"><value>2. أثبت أنه أنت</value></data>
+  <data name="Me.Ladder.Verify.Unlocks" xml:space="preserve"><value>استلام كل الأكواد، والاسترداد التلقائي، وأي ميزة يخصصها المالك للاعبين الموثقين.</value></data>
+  <data name="Me.Ladder.Officer.Title" xml:space="preserve"><value>3. ضابط التحالف</value></data>
+  <data name="Me.Ladder.Officer.Unlocks" xml:space="preserve"><value>عروض الضباط لتحالفك. تحتاج رتبة R4 أو R5 مقروءة من اللعبة.</value></data>
+  <data name="Me.Chip.Signin" xml:space="preserve"><value>تسجيل الدخول</value></data>
+  <data name="Me.Chip.Link" xml:space="preserve"><value>اربط لاعبي</value></data>
+  <data name="Me.Moved" xml:space="preserve"><value>انتقل لاعبك إلى المملكة {0}. هل تريد متابعته؟</value></data>
+  <data name="Me.Hint.Save" xml:space="preserve"><value>هل تريد حفظ {0} في حسابك؟</value></data>
+  <data name="Me.Ladder.OptedOut" xml:space="preserve"><value>طلبت ألا نعرض لاعبك. اسمك وتحالفك غير محفوظين. الميزات التي تحتاج ملفك تبقى متوقفة.</value></data>
+  <data name="Me.Ladder.Kingdom" xml:space="preserve"><value>المملكة {0}</value></data>
+  <data name="Me.Ladder.Link.Field" xml:space="preserve"><value>معرّف الحاكم الخاص بك</value></data>
+  <data name="Me.Ladder.Verify.Action" xml:space="preserve"><value>أثبت أنه أنت</value></data>
+  <data name="Me.Method.claim" xml:space="preserve"><value>موثق بمطالبة معتمدة</value></data>
+  <data name="Me.Method.rename-code" xml:space="preserve"><value>موثق برمز تغيير الاسم</value></data>
+  <data name="Me.Method.screenshot" xml:space="preserve"><value>موثق بلقطة شاشة</value></data>
+  <data name="Me.Method.owner" xml:space="preserve"><value>موثق من مالك الموقع</value></data>
+  <data name="Me.Ladder.Officer.Role" xml:space="preserve"><value>{0} في {1}</value></data>
+  <data name="Me.Ladder.Officer.Unknown" xml:space="preserve"><value>الرتبة غير معروفة بعد</value></data>
+  <data name="Me.Ladder.Stale" xml:space="preserve"><value>الرتبة قبل {0} يومًا</value></data>
+  <data name="Me.Hint.Link" xml:space="preserve"><value>اربط</value></data>
+  <data name="Me.Hint.NotMe" xml:space="preserve"><value>لست أنا</value></data>
+  <data name="Me.Hint.Forget" xml:space="preserve"><value>انسَ لاعب هذا الجهاز</value></data>
+  <data name="Me.Hint.Forgotten" xml:space="preserve"><value>تم النسيان على هذا الجهاز</value></data>
+  <data name="Me.Locale.Title" xml:space="preserve"><value>اللغة والمنطقة الزمنية</value></data>
+  <data name="Me.Locale.Help" xml:space="preserve"><value>تُستخدم منطقتك الزمنية في الأوقات وساعات الهدوء. واختيارك للغة ينتقل معك إلى الأجهزة الجديدة.</value></data>
+  <data name="Me.Locale.TimeZone" xml:space="preserve"><value>المنطقة الزمنية</value></data>
+  <data name="Me.Locale.TimeZoneHint" xml:space="preserve"><value>اسم IANA، مثل Africa/Cairo أو Europe/London.</value></data>
+  <data name="Me.Locale.Save" xml:space="preserve"><value>احفظ المنطقة الزمنية</value></data>
+  <data name="Account.Done.locale" xml:space="preserve"><value>حُفظت المنطقة الزمنية.</value></data>
+  <data name="Account.Error.timezone" xml:space="preserve"><value>هذه المنطقة الزمنية غير صالحة. استخدم اسمًا مثل Africa/Cairo.</value></data>
+  <data name="Admin.Users.Me.Settings" xml:space="preserve"><value>هويتي والتوثيق</value></data>
+  <data name="Admin.Users.Me.SettingsHelp" xml:space="preserve"><value>كيف يقرأ الموقع هوية اللاعب المسجّل: ما الذي يُعدّ ضابطًا، ومدة الوثوق بالنسخة المخزنة، وما يُحفظ على الجهاز.</value></data>
+  <data name="Admin.Users.Me.OfficerRank" xml:space="preserve"><value>أدنى رتبة في التحالف تُعدّ ضابطًا</value></data>
+  <data name="Admin.Users.Me.OfficerRankHelp" xml:space="preserve"><value>من 1 إلى 5 (R1 إلى R5). الافتراضي 4.</value></data>
+  <data name="Admin.Users.Me.OfficerMethods" xml:space="preserve"><value>طرق التوثيق الكافية لميزات الضباط</value></data>
+  <data name="Admin.Users.Me.OfficerMethodsHelp" xml:space="preserve"><value>يمكن تعديل لقطة الشاشة، لذلك هي متوقفة افتراضيًا.</value></data>
+  <data name="Admin.Users.Me.RankMap" xml:space="preserve"><value>خريطة أرقام الرتب</value></data>
+  <data name="Admin.Users.Me.RankMapHelp" xml:space="preserve"><value>فقط إذا اختلفت أرقام الرتب الخام في اللعبة عن R1 إلى R5. مثال: 9=R5, 8=R4. اتركها فارغة عادةً.</value></data>
+  <data name="Admin.Users.Me.StaleHours" xml:space="preserve"><value>تُعدّ نسخة اللاعب قديمة بعد (ساعات)</value></data>
+  <data name="Admin.Users.Me.StaleHoursHelp" xml:space="preserve"><value>بين 1 و720.</value></data>
+  <data name="Admin.Users.Me.CacheSeconds" xml:space="preserve"><value>مدة حفظ سياق كل مستخدم في الذاكرة (ثوانٍ)</value></data>
+  <data name="Admin.Users.Me.CacheSecondsHelp" xml:space="preserve"><value>بين 0 و600. القيمة 0 توقفها.</value></data>
+  <data name="Admin.Users.Me.DefaultTimeZone" xml:space="preserve"><value>المنطقة الزمنية الافتراضية</value></data>
+  <data name="Admin.Users.Me.DefaultTimeZoneHelp" xml:space="preserve"><value>اسم IANA لمن لم يحدد منطقة. الافتراضي UTC.</value></data>
+  <data name="Admin.Users.Me.DeviceHint" xml:space="preserve"><value>تذكّر معرّف حاكم على الجهاز للتعبئة المسبقة</value></data>
+  <data name="Admin.Users.Me.Sweep" xml:space="preserve"><value>فحص السلامة الساعي للتوثيق</value></data>
+  <data name="Admin.Users.Done.me-saved" xml:space="preserve"><value>حُفظت إعدادات هويتي.</value></data>
+  <data name="Admin.Users.Error.me-range" xml:space="preserve"><value>لم يُحفظ شيء: تحقق من رتبة الضابط (1 إلى 5) والساعات (1 إلى 720) والثواني (0 إلى 600) واسم المنطقة الزمنية والطرق وخريطة الرتب.</value></data>
   <data name="Page.Advisor" xml:space="preserve"><value>المستشار</value></data>
   <data name="Page.Pairings" xml:space="preserve"><value>مواجهات حرب الممالك</value></data>
   <data name="Page.ComparePlayers" xml:space="preserve"><value>مقارنة اللاعبين</value></data>

@@ -800,6 +800,43 @@ public sealed record SiteSettings
     /// <summary>The most "view as user" sessions that may be started in one hour (the owner's own guard against a stolen session).</summary>
     public int ViewAsMaxStartsPerHour { get; init; } = 20;
 
+    // ---------------------------------------------------------------- Me context (Admin → Users, "Me") --
+    // Each property is a setting of the Q1 catalog; the dotted key it will carry there is in its summary (fix plan 0.4).
+
+    public const int MinMeOfficerRank = 1;
+    public const int MaxMeOfficerRank = 5;
+    public const int MinMeStaleHours = 1;
+    public const int MaxMeStaleHours = 720;
+    public const int MinMeCacheSeconds = 0;
+    public const int MaxMeCacheSeconds = 600;
+
+    /// <summary>Catalog key <c>me.officer_min_rank</c>: the lowest alliance role (1 to 5) that counts as officer. Default 4.</summary>
+    public int MeOfficerMinRank { get; init; } = 4;
+
+    /// <summary>
+    /// Catalog key <c>me.officer_methods</c>: verification methods (claim, rename-code, screenshot, owner; comma separated) strong
+    /// enough for officer gates. A screenshot can be edited, so it is left out by default.
+    /// </summary>
+    public string MeOfficerMethods { get; init; } = "claim,rename-code,owner";
+
+    /// <summary>Catalog key <c>me.rank_map</c>: raw API rank number to role, e.g. <c>9=R5,8=R4</c>. Empty by default; the escape hatch if the API's numbering differs.</summary>
+    public string MeRankMap { get; init; } = "";
+
+    /// <summary>Catalog key <c>me.stale_hours</c>: a stored player copy older than this marks the Me context as stale. Default 72.</summary>
+    public int MeStaleHours { get; init; } = 72;
+
+    /// <summary>Catalog key <c>me.cache_seconds</c>: how long a user's Me snapshot is kept in memory (0 turns it off). Default 60.</summary>
+    public int MeCacheSeconds { get; init; } = 60;
+
+    /// <summary>Catalog key <c>me.default_time_zone</c>: the IANA time zone for users who have none. Default UTC.</summary>
+    public string MeDefaultTimeZone { get; init; } = "UTC";
+
+    /// <summary>Catalog key <c>me.device_hint.enabled</c>: remember a governor ID on the device for prefill. Off removes the script's work and the key.</summary>
+    public bool MeDeviceHintEnabled { get; init; } = true;
+
+    /// <summary>Catalog key <c>me.sweep.enabled</c>: the hourly verification safety sweep.</summary>
+    public bool MeSweepEnabled { get; init; } = true;
+
     // ---------------------------------------------------------------- Email sign-in (Admin → Users) --
 
     public const int MinPasswordMinLength = 8;
