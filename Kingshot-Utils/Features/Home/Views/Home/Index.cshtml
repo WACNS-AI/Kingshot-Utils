@@ -9,7 +9,12 @@
 @model HomeVm
 @inject Kingshot_Utils.Features.Accounts.CurrentVisitor Visitor
 @inject Kingshot_Utils.Features.Access.IAccessService Access
-@{ PageModules.Use(Context, PageModules.LiveSearch); PageModules.Use(Context, PageModules.KReveal); }
+@{
+    PageModules.Use(Context, PageModules.LiveSearch);
+    // Welcome (not configured) has no counting figures, so it does not load the reveal module (keeps the first screen under the script ceiling).
+    if (Model.Configured)
+        PageModules.Use(Context, PageModules.KReveal);
+}
 @{
     ViewData["Title"] = L["Nav.Home"].Value;
 }
@@ -42,72 +47,75 @@
 }
 @if (!Model.Configured)
 {
-    <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Home.SearchTitle"].Value)' />
-    @if (chronicle is { Count: > 0 } && !Context.Items.ContainsKey(ChronicleItem.ShownItem))
-    {
-        <partial name="K/_Chronicle" model="chronicle" />
-    }
-    <div class="k-home">
-        <div data-state="not-configured">
-            @if (Visitor.IsOwner)
-            {
-                <partial name="K/_Notice" model='new KNoticeVm("info", L["Home.NotConfigured"].Value, "/admin", L["Home.SetUpLink"].Value)' />
-            }
-            else
-            {
-                <partial name="K/_Notice" model='new KNoticeVm("info", L["Home.NotConfiguredVisitor"].Value, null)' />
-            }
-        </div>
+    @* The first screen when no kingdom is known (DC-5): Welcome. The owner also sees the set-up notice above it. Nothing here calls the game API. *@
+    var welcome = Model.Welcome;
+    <div class="k-home k-welcome" data-state="not-configured" data-welcome>
+        @if (Visitor.IsOwner)
+        {
+            <partial name="K/_Notice" model='new KNoticeVm("info", L["Home.NotConfigured"].Value, "/admin", L["Home.SetUpLink"].Value)' />
+        }
 
-        @await Component.InvokeAsync("GameCalendar")
+        <k-card kind="hero" class="k-home-hero k-welcome-hero" aria-labelledby="welcome-title" data-welcome-hero>
+            <h1 id="welcome-title" class="k-home-hero-title" dir="auto">@L["Home.Welcome.Title"]</h1>
+            <p class="k-home-sub">@L["Home.Welcome.Lede"]</p>
+            <form class="k-welcome-go" method="get" action="/kingdoms/go" role="search" data-welcome-kingdom>
+                <k-field label="@L["Home.Welcome.Kingdom"]">
+                    <input id="home-kingdom" name="kid" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" dir="ltr" maxlength="12" required />
+                </k-field>
+                <k-button type="submit">@L["Home.Welcome.Open"]</k-button>
+            </form>
+        </k-card>
+
+        @* The chronicle comes after the page's h1 (reading order: the Welcome title, then the chronicle's h2). *@
+        @if (chronicle is { Count: > 0 } && !Context.Items.ContainsKey(ChronicleItem.ShownItem))
+        {
+            <partial name="K/_Chronicle" model="chronicle" />
+        }
 
         @if (Model.You is not null)
         {
             <partial name="_LinkedPlayer" model="Model" />
         }
 
-        <div class="k-home-search">
-            <k-card kind="glass" class="k-home-panel" aria-labelledby="find-player">
-                <h2 id="find-player" class="k-home-title">@L["Home.SearchPlayer"]</h2>
-                <form class="k-home-form" method="get" action="/players/lookup" role="search">
-                    <k-field label="@L["Players.IdOrName"]">
-                        <input id="home-player" name="id" type="text" data-suggest-url="/players/suggest" autocomplete="off" spellcheck="false" dir="auto" maxlength="100" required />
-                    </k-field>
-                    <k-button type="submit">@L["Players.LookupSubmit"]</k-button>
-                </form>
-            </k-card>
-
-            <k-card kind="glass" class="k-home-panel" aria-labelledby="find-alliance">
-                <h2 id="find-alliance" class="k-home-title">@L["Home.SearchAlliance"]</h2>
-                <form class="k-home-form" method="get" action="/alliances/lookup" role="search">
-                    <div class="k-home-pair">
-                        <k-field label="@L["Alliances.KingdomId"]">
-                            <input id="home-alliance-kid" name="kid" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" dir="ltr" maxlength="12" required />
-                        </k-field>
-                        <k-field label="@L["Alliances.Tag"]">
-                            <input id="home-alliance-tag" name="tag" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" maxlength="24" required />
-                        </k-field>
-                    </div>
-                    <k-button type="submit">@L["Alliances.LookupSubmit"]</k-button>
-                </form>
-                <form class="k-home-form" method="get" action="/alliances/search" role="search">
-                    <k-field label="@L["Alliances.SearchLabel"]">
-                        <input id="alliance-q-box" name="q" type="search" data-suggest-url="/alliances/suggest" autocomplete="off" spellcheck="false" dir="auto" maxlength="100" required />
-                    </k-field>
-                    <k-button type="submit" kind="glass">@L["Search.Submit"]</k-button>
-                </form>
-            </k-card>
-
-            <k-card kind="glass" class="k-home-panel" aria-labelledby="find-kingdom">
-                <h2 id="find-kingdom" class="k-home-title">@L["Home.SearchKingdom"]</h2>
-                <form class="k-home-form" method="get" action="/kingdoms/go" role="search">
-                    <k-field label="@L["Kingdoms.GoLabel"]">
-                        <input id="home-kingdom" name="kid" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" dir="ltr" maxlength="12" required />
-                    </k-field>
-                    <k-button type="submit">@L["Kingdoms.GoSubmit"]</k-button>
-                </form>
-            </k-card>
+        <div class="k-welcome-row">
+            @if (welcome is { Codes.Count: > 0 })
+            {
+                <k-card kind="glass" class="k-home-panel k-welcome-codes" aria-labelledby="welcome-codes-title" data-welcome-codes>
+                    <h2 id="welcome-codes-title" class="k-home-title">@L["Nav.GiftCodes"]</h2>
+                    <ul class="k-welcome-code-list">
+                        @foreach (var code in welcome.Codes)
+                        {
+                            <li><span class="k-code-chip" dir="ltr">@code</span><partial name="K/_CopyButton" model="code" /></li>
+                        }
+                    </ul>
+                    <k-button kind="glass" href="/gift-codes">@L["Home.Welcome.AllCodes"]</k-button>
+                </k-card>
+            }
+            @if (welcome is not null)
+            {
+                <k-card kind="glass" class="k-home-panel k-welcome-reset" aria-labelledby="welcome-reset-title" data-welcome-reset>
+                    <h2 id="welcome-reset-title" class="k-home-title">@L["Home.Welcome.Reset"]</h2>
+                    <partial name="K/_Countdown" model='new KCountdownVm(welcome.NextResetUtc, true, L["Home.Welcome.Reset"].Value, Kingshot_Utils.Features.Events.GameCalendarService.ResetPeriodSeconds, false, false)' />
+                    @if (welcome.NextEventName is { } nextName && welcome.NextEventUtc is { } nextAt)
+                    {
+                        <p class="k-home-meta" data-welcome-next>
+                            @L["Home.Welcome.NextEvent", EventNames.Display(L, nextName)]
+                            <time datetime="@nextAt.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture)" data-local="both" dir="ltr">@nextAt.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) UTC</time>
+                        </p>
+                    }
+                </k-card>
+            }
         </div>
+
+        <k-card kind="glass" class="k-home-panel" aria-labelledby="welcome-search-title" data-welcome-search>
+            <h2 id="welcome-search-title" class="k-home-title">@L["Home.Welcome.SearchTitle"]</h2>
+            <form class="k-home-form" method="get" action="/search" role="search">
+                <k-field label="@L["Home.Welcome.SearchLabel"]">
+                    <input id="home-search" name="q" type="search" autocomplete="off" spellcheck="false" dir="auto" maxlength="100" required />
+                </k-field>
+                <k-button type="submit" kind="glass">@L["Search.Submit"]</k-button>
+            </form>
+        </k-card>
     </div>
     return;
 }
@@ -122,7 +130,16 @@
         </span>;
     var canLookUp = await Access.GateAsync("player.lookup", Context.RequestAborted) is not Kingshot_Utils.Features.Access.FeatureGate.Hidden;
 }
-<partial name="K/_PageHeader" model='new KPageHeaderVm(L["Home.Title"].Value, LeadContent: showWhose ? whose(null) : null)' />
+@{
+    // This device's last kingdom (DC-6) says so, to every visitor, with a way to pick another.
+    var isRemembered = Model.Source == Kingshot_Utils.Features.Entry.EntrySource.Remembered;
+    Func<object?, IHtmlContent> remembered =
+        @<span data-home-remembered>
+            @L["Home.Whose.Remembered", Inv(Model.Kid!.Value)]
+            <a href="/kingdoms#kingdom-kid">@L["Home.Whose.Change"]</a>
+        </span>;
+}
+<partial name="K/_PageHeader" model='new KPageHeaderVm(L["Home.Title"].Value, LeadContent: isRemembered ? remembered(null) : showWhose ? whose(null) : null)' />
 
 @if (chronicle is { Count: > 0 } && !Context.Items.ContainsKey(ChronicleItem.ShownItem))
 {

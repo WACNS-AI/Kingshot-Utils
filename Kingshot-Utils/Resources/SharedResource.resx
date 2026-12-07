@@ -301,7 +301,7 @@
   <data name="Alliances.Roster" xml:space="preserve"><value>Roster</value></data>
   <data name="Alliances.AccentLink" xml:space="preserve"><value>Change this alliance's colour</value></data>
   <data name="Alliances.Rank" xml:space="preserve"><value>Rank</value></data>
-  <data name="Alliances.NoRoster" xml:space="preserve"><value>No roster data for this alliance.</value></data>
+  <data name="Alliances.NoRoster" xml:space="preserve"><value>We have no roster for this alliance yet.</value></data>
   <data name="Alliances.Overview" xml:space="preserve"><value>Overview</value></data>
   <data name="Alliances.Measure" xml:space="preserve"><value>Measure</value></data>
   <data name="Alliances.TotalPower" xml:space="preserve"><value>Total power</value></data>
@@ -408,7 +408,6 @@
   <data name="Events.Ends" xml:space="preserve"><value>Ends</value></data>
   <data name="Home.SearchTitle" xml:space="preserve"><value>Look something up</value></data>
   <data name="Home.NotConfigured" xml:space="preserve"><value>No home kingdom has been chosen yet, so there is no dashboard to show. You can still search below.</value></data>
-  <data name="Home.NotConfiguredVisitor" xml:space="preserve"><value>This site isn't set up yet. Check back soon.</value></data>
   <data name="Home.SetUpLink" xml:space="preserve"><value>Site owner: choose it in the admin area.</value></data>
   <data name="Home.SearchPlayer" xml:space="preserve"><value>Find a player</value></data>
   <data name="Home.SearchAlliance" xml:space="preserve"><value>Find an alliance</value></data>
@@ -1786,7 +1785,7 @@
   <data name="Signups.Preview" xml:space="preserve"><value>Sign up for the alliance's events with your governor ID.</value></data>
   <data name="Signups.EventPreview" xml:space="preserve"><value>Sign up for {0} with your governor ID.</value></data>
   <data name="Signups.Lede" xml:space="preserve"><value>Pick an event and sign up with your governor ID. You can change or withdraw your entry until the deadline.</value></data>
-  <data name="Signups.Empty" xml:space="preserve"><value>No events are open for sign-up right now.</value></data>
+  <data name="Signups.Empty" xml:space="preserve"><value>No sign-ups are open right now.</value></data>
   <data name="Signups.ListLabel" xml:space="preserve"><value>Events</value></data>
   <data name="Signups.Count" xml:space="preserve"><value>{0} signed up</value></data>
   <data name="Signups.Cap" xml:space="preserve"><value>{0} places</value></data>
@@ -2048,7 +2047,7 @@
   <data name="Watch.Add" xml:space="preserve"><value>Add to watchlist</value></data>
   <data name="Watch.Remove" xml:space="preserve"><value>Remove from watchlist</value></data>
   <data name="Watchlist.Title" xml:space="preserve"><value>Watchlist</value></data>
-  <data name="Watchlist.Empty" xml:space="preserve"><value>Nothing is on the watchlist yet.</value></data>
+  <data name="Watchlist.Empty" xml:space="preserve"><value>No one is on the watchlist yet.</value></data>
   <data name="Watchlist.EmptyOwner" xml:space="preserve"><value>Nothing is on the watchlist yet. Use "Add to watchlist" on a player or alliance page.</value></data>
   <data name="Watchlist.Alliances" xml:space="preserve"><value>Alliances</value></data>
   <data name="Watchlist.Players" xml:space="preserve"><value>Players</value></data>
@@ -2106,7 +2105,7 @@
   <data name="Feature.bearhunt.view.Description" xml:space="preserve"><value>The Bear Hunt report (attendance, top contributors, strength trend, front-row and promotion lists) and each hunt's results.</value></data>
   <data name="BearHunt.Title" xml:space="preserve"><value>Bear Hunt</value></data>
   <data name="BearHunt.Preview" xml:space="preserve"><value>Bear Hunt attendance, damage and trends for the alliance.</value></data>
-  <data name="BearHunt.Lede" xml:space="preserve"><value>Who joined, who dealt the most damage, and how the alliance's hunts are trending. Results are entered by the site owner.</value></data>
+  <data name="BearHunt.Lede" xml:space="preserve"><value>Who joined, who dealt the most damage, and how the alliance's hunts are trending.</value></data>
   <data name="BearHunt.Manage" xml:space="preserve"><value>Record hunts and results</value></data>
   <data name="BearHunt.ManageHunt" xml:space="preserve"><value>Edit this hunt</value></data>
   <data name="BearHunt.NoHunts" xml:space="preserve"><value>No hunts recorded yet.</value></data>
@@ -3756,6 +3755,32 @@
   <data name="Alliances.RankInKingdom" xml:space="preserve"><value>#{0} in K{1}</value></data>
   <data name="Alliances.Share" xml:space="preserve"><value>Share</value></data>
   <data name="Alliances.MoreTitle" xml:space="preserve"><value>More actions</value></data>
+  <data name="Home.Welcome.Title" xml:space="preserve"><value>Kingdom Command</value></data>
+  <data name="Home.Welcome.Lede" xml:space="preserve"><value>Gift codes, KvK and alliance intel for Kingshot, on your phone.</value></data>
+  <data name="Home.Welcome.Kingdom" xml:space="preserve"><value>Which kingdom are you in?</value></data>
+  <data name="Home.Welcome.Open" xml:space="preserve"><value>Open my kingdom</value></data>
+  <data name="Home.Welcome.AllCodes" xml:space="preserve"><value>All codes</value></data>
+  <data name="Home.Welcome.Reset" xml:space="preserve"><value>Daily reset in</value></data>
+  <data name="Home.Welcome.NextEvent" xml:space="preserve"><value>Next event: {0}</value></data>
+  <data name="Home.Welcome.SearchTitle" xml:space="preserve"><value>Look something up</value></data>
+  <data name="Home.Welcome.SearchLabel" xml:space="preserve"><value>Player, alliance or kingdom</value></data>
+  <data name="Home.Whose.Remembered" xml:space="preserve"><value>Kingdom {0}, the last kingdom you viewed.</value></data>
+  <data name="Admin.Settings.WelcomeTitle" xml:space="preserve"><value>First screen</value></data>
+  <data name="Admin.Settings.WelcomeCodesShown" xml:space="preserve"><value>Gift codes on the first screen</value></data>
+  <data name="Admin.Settings.WelcomeCodesShownHelp" xml:space="preserve"><value>When the site does not know which kingdom a visitor is in, the first screen lists up to this many active gift codes with copy buttons. 0 hides the card. 0 to 10.</value></data>
+  <data name="Empty.SeeSchedule" xml:space="preserve"><value>See the schedule</value></data>
+  <data name="Signups.Empty.Body" xml:space="preserve"><value>Officers open them before each event.</value></data>
+  <data name="Signups.Empty.Open" xml:space="preserve"><value>Open a sign-up</value></data>
+  <data name="BearHunt.Empty.Title" xml:space="preserve"><value>No Bear Hunt results yet.</value></data>
+  <data name="BearHunt.Empty.Next" xml:space="preserve"><value>The next hunt is {0}.</value></data>
+  <data name="BearHunt.Empty.NoneScheduled" xml:space="preserve"><value>No hunt is scheduled yet.</value></data>
+  <data name="BearHunt.Empty.Small" xml:space="preserve"><value>Results are added after each hunt.</value></data>
+  <data name="Watchlist.Empty.Find" xml:space="preserve"><value>Find a player</value></data>
+  <data name="Alliances.NoRoster.Body" xml:space="preserve"><value>It is read on the next refresh.</value></data>
+  <data name="Alliances.NoRoster.Refresh" xml:space="preserve"><value>Refresh now</value></data>
+  <data name="Kingdoms.NotStored" xml:space="preserve"><value>We have not stored this kingdom yet.</value></data>
+  <data name="Kingdoms.LoadNow" xml:space="preserve"><value>Load it now</value></data>
+  <data name="Kingdoms.TryAgainAfter" xml:space="preserve"><value>Try again after {0} UTC</value></data>
   <data name="Page.Advisor" xml:space="preserve"><value>Advisor</value></data>
   <data name="Page.Pairings" xml:space="preserve"><value>KvK pairings</value></data>
   <data name="Page.ComparePlayers" xml:space="preserve"><value>Compare players</value></data>

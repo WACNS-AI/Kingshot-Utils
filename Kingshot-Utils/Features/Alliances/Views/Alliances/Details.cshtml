@@ -201,7 +201,7 @@
         </div>
         @if (a.Roster.Count == 0)
         {
-            <partial name="K/_Empty" model='new KEmptyVm(L["Alliances.NoRoster"].Value, null, null, null)' />
+            <partial name="K/_Empty" model='new KEmptyVm(L["Alliances.NoRoster"].Value, L["Alliances.NoRoster.Body"].Value, data.DataStatus.ResourceKey is null ? Context.Request.Path.Value : null, L["Alliances.NoRoster.Refresh"].Value, data.DataStatus.ResourceKey)' />
         }
         else if (Model.Members is { } members)
         {

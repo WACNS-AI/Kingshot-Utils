@@ -242,6 +242,12 @@ public sealed record SiteSettings
     /// <summary>Catalog key <c>nav.kvk_entry_live_rows</c>: pairings listed under "Live now" on the KvK page when no kingdom is known. 0 hides the list.</summary>
     public int KvkEntryLiveRows { get; init; } = 10;
 
+    public const int MinWelcomeCodesShown = 0;
+    public const int MaxWelcomeCodesShown = 10;
+
+    /// <summary>Catalog key <c>home.welcome_codes_shown</c>: active gift codes on the Welcome first screen (shown when no kingdom is known). 0 hides the card.</summary>
+    public int WelcomeCodesShown { get; init; } = 3;
+
     // ---------------------------------------------------------------- look and share cards (Admin → Settings) --
 
     /// <summary>The theme names a visitor can pick (the <c>data-theme</c> spelling). <c>auto</c> is not listed: it is always allowed.</summary>

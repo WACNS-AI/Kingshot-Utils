@@ -2294,6 +2294,31 @@
     text-decoration: none;
   }
 
+  button.k-empty__action {
+    border: 0;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .k-empty__form {
+    display: contents;
+  }
+
+  .k-empty__second {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--k-tap);
+    color: var(--k-accent-2);
+    font-weight: 600;
+  }
+
+  .k-empty__small {
+    max-inline-size: 28rem;
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
   .k-empty__action:focus-visible {
     outline: var(--k-focus-width) solid var(--k-focus);
     outline-offset: 3px;
@@ -5912,8 +5937,7 @@
   }
 
   .k-home-main,
-  .k-home-side,
-  .k-home-search {
+  .k-home-side {
     display: grid;
     gap: var(--k-space-5);
     align-content: start;
@@ -5922,11 +5946,6 @@
   @media (min-width: 64rem) {
     .k-home-cols {
       grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    }
-
-    .k-home-search {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      align-items: start;
     }
   }
 
@@ -5958,12 +5977,6 @@
   .k-home-form {
     display: grid;
     gap: var(--k-space-3);
-  }
-
-  .k-home-pair {
-    display: grid;
-    gap: var(--k-space-3);
-    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
   }
 
   .k-home-form > .k-btn {
@@ -6570,6 +6583,65 @@
     max-inline-size: 22rem;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  /* --- Welcome (the first screen when no kingdom is known): hero with the kingdom field, then codes and the reset side by side --- */
+  .k-welcome-hero {
+    max-inline-size: 100%;
+  }
+
+  .k-welcome-hero .k-home-hero-title {
+    font-size: clamp(var(--k-text-3xl), 9vw, var(--k-text-4xl));
+  }
+
+  .k-welcome-go {
+    display: grid;
+    gap: var(--k-space-3);
+    align-items: end;
+    max-inline-size: 32rem;
+  }
+
+  .k-welcome-go > .k-btn {
+    justify-self: start;
+  }
+
+  .k-welcome-row {
+    display: grid;
+    gap: var(--k-space-5);
+    align-items: start;
+  }
+
+  .k-welcome-row > * {
+    min-inline-size: 0;
+  }
+
+  .k-welcome-code-list {
+    display: grid;
+    gap: var(--k-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-welcome-code-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-2);
+  }
+
+  @media (min-width: 48rem) {
+    .k-welcome-go {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .k-welcome-go > .k-btn {
+      justify-self: stretch;
+    }
+
+    .k-welcome-row:has(> :nth-child(2)) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 }
 /* Kingdoms pages: the list and lookup, the kingdom hero and its concentration meters, the board links and the board tables.
