@@ -27,6 +27,7 @@ public class MigrationRunnerTests
                 "game_row_history",
                 "game_rows",
                 "game_tables",
+                "user_recent_search",
                 "app_settings",
                 "governor_verifications",
                 "manager_switches",
@@ -170,6 +171,8 @@ public class MigrationRunnerTests
                 "0062_game_data",
                 "0066_schedule_mapping",
                 "0067_notifications_core",
+                "0074_search_filters",
+                "0075_user_recent_search",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );

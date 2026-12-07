@@ -6,7 +6,7 @@ using static Microsoft.Playwright.Assertions;
 namespace Kingshot_Utils.Journeys.Journeys;
 
 /// <summary>
-/// The spotlight search, started from the v2 search page (the shell is the same on every moved page). On a desktop it opens with
+/// The spotlight search, started from a page of the shell (the Intel page has its own "/": it focuses its field). On a desktop it opens with
 /// "/" (nothing has the focus), on a phone from the button above the tab bar. The visitor types the seeded player's name, moves to
 /// the first result with the arrow key and presses Enter: the player's profile opens. Escape closes the dialog and, on a phone,
 /// gives the focus back to the button. Run in English and Arabic at the phone and desktop widths.
@@ -37,7 +37,7 @@ public sealed class V2SpotlightJourneys(JourneySite site, Browser browser)
             async journey =>
             {
                 var page = journey.Page;
-                await journey.GotoAsync("/search");
+                await journey.GotoAsync("/gift-codes");
                 await OpenAsync(journey);
 
                 var input = page.Locator("#k-spot-input");
@@ -77,7 +77,9 @@ public sealed class V2SpotlightJourneys(JourneySite site, Browser browser)
             async journey =>
             {
                 var page = journey.Page;
-                await journey.GotoAsync("/search");
+                await journey.GotoAsync("/intel");
+                // The Intel page focuses its own field on a device with a hover pointer; "/" would type into it, so start from nothing focused.
+                await page.EvaluateAsync("document.activeElement && document.activeElement.blur()");
                 await OpenAsync(journey);
                 await page.Keyboard.PressAsync("Escape");
                 await Expect(page.Locator("#k-spotlight")).Not.ToBeVisibleAsync();
@@ -104,7 +106,7 @@ public sealed class V2SpotlightJourneys(JourneySite site, Browser browser)
             async journey =>
             {
                 var page = journey.Page;
-                await journey.GotoAsync("/search");
+                await journey.GotoAsync("/gift-codes");
                 await OpenAsync(journey);
                 await page.Locator("#k-spot-input").PressSequentiallyAsync("kvk");
                 await Expect(page.Locator("#k-spotlight a[role=option][href$='/kvk']").First).ToBeVisibleAsync();

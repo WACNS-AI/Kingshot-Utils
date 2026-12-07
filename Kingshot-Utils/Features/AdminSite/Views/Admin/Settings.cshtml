@@ -397,6 +397,11 @@
     </k-card>
 
     <k-card>
+        <div class="k-adm-card-head"><h2 class="k-adm-card-title" dir="auto">@L["Admin.Settings.SearchTitle"]</h2></div>
+        <settings-group group="search" return-url="/admin/settings" />
+    </k-card>
+
+    <k-card>
         <fieldset class="k-adm-set k-adm-access" disabled>
             <legend>@L["Admin.Access.Title"]</legend>
             <k-segmented name="access" label="@L["Admin.Access.Title"].Value">

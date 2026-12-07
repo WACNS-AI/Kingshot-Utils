@@ -4399,4 +4399,73 @@
   <data name="Settings.Nav.LegacyRedirectMode.Help" xml:space="preserve"><value>تلقائي: الصفحات التي انتقلت نهائيًا تردّ بالرمز 301 (تتذكره المتصفحات ومحركات البحث). مؤقت: يردّ كل منها بالرمز 302 بدلًا من ذلك، وهو خيار آمن للأسبوع الأول بعد النقل.</value></data>
   <data name="Settings.Nav.PlansPageEnabled.Label" xml:space="preserve"><value>صفحة الباقات</value></data>
   <data name="Settings.Nav.PlansPageEnabled.Help" xml:space="preserve"><value>إيقاف: العنوان القديم /plans ينقل إلى صفحة الحساب ولا ترتبط به صفحة الحساب. تشغيل: تُفتح صفحة الباقات كما كانت.</value></data>
+  <data name="Intel.Title" xml:space="preserve"><value>استكشاف</value></data>
+  <data name="Intel.Lede" xml:space="preserve"><value>ابحث عن أي لاعب أو تحالف أو مملكة.</value></data>
+  <data name="Search.Placeholder" xml:space="preserve"><value>الاسم أو الوسم أو معرّف الحاكم أو رقم المملكة</value></data>
+  <data name="Search.Type.Label" xml:space="preserve"><value>ما الذي تبحث عنه</value></data>
+  <data name="Search.Type.All" xml:space="preserve"><value>الكل</value></data>
+  <data name="Search.Type.Players" xml:space="preserve"><value>اللاعبون</value></data>
+  <data name="Search.Type.Alliances" xml:space="preserve"><value>التحالفات</value></data>
+  <data name="Search.Type.Kingdoms" xml:space="preserve"><value>الممالك</value></data>
+  <data name="Search.Filters" xml:space="preserve"><value>عوامل التصفية</value></data>
+  <data name="Search.Filters.Clear" xml:space="preserve"><value>مسح عوامل التصفية</value></data>
+  <data name="Search.Filters.Remove" xml:space="preserve"><value>إزالة عامل التصفية</value></data>
+  <data name="Search.Filter.Kingdom" xml:space="preserve"><value>المملكة</value></data>
+  <data name="Search.Filter.Alliance" xml:space="preserve"><value>وسم التحالف</value></data>
+  <data name="Search.Filter.PowerFrom" xml:space="preserve"><value>القوة من</value></data>
+  <data name="Search.Filter.PowerTo" xml:space="preserve"><value>القوة إلى</value></data>
+  <data name="Search.Filter.TcFrom" xml:space="preserve"><value>مستوى المركز من</value></data>
+  <data name="Search.Filter.TcTo" xml:space="preserve"><value>مستوى المركز إلى</value></data>
+  <data name="Search.Filter.NotForType" xml:space="preserve"><value>لا يُستخدم مع {0}</value></data>
+  <data name="Search.Filter.NeedScope" xml:space="preserve"><value>أضف مملكة أو وسم تحالف للبحث بعوامل التصفية وحدها.</value></data>
+  <data name="Search.Recents" xml:space="preserve"><value>عمليات البحث الأخيرة</value></data>
+  <data name="Search.Recents.Clear" xml:space="preserve"><value>مسح الكل</value></data>
+  <data name="Search.Recents.Remove" xml:space="preserve"><value>إزالة {0} من عمليات البحث الأخيرة</value></data>
+  <data name="Search.Live.Row" xml:space="preserve"><value>غير موجود في سجلاتنا بعد. ابحث عن المعرّف {0} مباشرة</value></data>
+  <data name="Search.Live.Badge" xml:space="preserve"><value>مباشر</value></data>
+  <data name="Search.Live.Removed" xml:space="preserve"><value>طلب هذا اللاعب إزالته.</value></data>
+  <data name="Search.OpenAlliance" xml:space="preserve"><value>افتح [{0}] في المملكة {1}</value></data>
+  <data name="Search.Empty" xml:space="preserve"><value>لا نتيجة لـ "{0}". تحقق من الإملاء أو ابحث بمعرّف الحاكم أو أزل عوامل التصفية.</value></data>
+  <data name="Search.NoTc" xml:space="preserve"><value>{0} لاعبين ليس لهم مستوى مركز مخزّن، وهم مخفيون ما دامت تصفية المركز مفعّلة.</value></data>
+  <data name="Search.SignInFor" xml:space="preserve"><value>سجّل الدخول للبحث في {0}</value></data>
+  <data name="Search.Error" xml:space="preserve"><value>البحث يواجه مشكلة. حاول مرة أخرى بعد قليل.</value></data>
+  <data name="Search.Retry" xml:space="preserve"><value>أعد المحاولة</value></data>
+  <data name="Search.SeeAll" xml:space="preserve"><value>عرض كل النتائج وعوامل التصفية</value></data>
+  <data name="Search.AsOf" xml:space="preserve"><value>حتى {0}</value></data>
+  <data name="Search.Meta.Kd" xml:space="preserve"><value>م{0}</value></data>
+  <data name="Search.Meta.Tc" xml:space="preserve"><value>مركز {0}</value></data>
+  <data name="Search.Meta.Members" xml:space="preserve"><value>{0} عضوًا</value></data>
+  <data name="Search.Kingdom.Rank" xml:space="preserve"><value>المركز {0} بالقوة</value></data>
+  <data name="Search.Kingdom.Players" xml:space="preserve"><value>{0} لاعبًا</value></data>
+  <data name="Search.Kingdom.Vs" xml:space="preserve"><value>ضد م{0} (حرب الممالك)</value></data>
+  <data name="Search.Chip.MyAlliance" xml:space="preserve"><value>تحالفي</value></data>
+  <data name="Search.Chip.MyKingdom" xml:space="preserve"><value>مملكتي</value></data>
+  <data name="Search.Quick" xml:space="preserve"><value>مرشحات سريعة</value></data>
+  <data name="Search.Hint.Idle" xml:space="preserve"><value>اكتب {0} أحرف على الأقل، أو معرّف حاكم.</value></data>
+  <data name="Search.CatchingUp" xml:space="preserve"><value>البحث يُحدَّث الآن: قد تكون النتائج أقل من المعتاد لبضع دقائق.</value></data>
+  <data name="Feature.intel.search.Name" xml:space="preserve"><value>صفحة البحث (استكشاف)</value></data>
+  <data name="Feature.intel.search.Description" xml:space="preserve"><value>فتح صفحة البحث واقتراحاتها. تبقى نتائج اللاعبين والتحالفات تتبع بحث اللاعبين وبحث التحالفات.</value></data>
+  <data name="Feature.search.live-lookup.Name" xml:space="preserve"><value>البحث المباشر بالمعرّف</value></data>
+  <data name="Feature.search.live-lookup.Description" xml:space="preserve"><value>الصف الذي يعرض البحث عن معرّف حاكم غير مخزّن بعد. يفتح صفحة اللاعب التي تسأل اللعبة عنه.</value></data>
+  <data name="Admin.Settings.SearchTitle" xml:space="preserve"><value>البحث</value></data>
+  <data name="Settings.Search.AllGroupSize.Label" xml:space="preserve"><value>عدد الصفوف لكل مجموعة في «الكل»</value></data>
+  <data name="Settings.Search.AllGroupSize.Help" xml:space="preserve"><value>كم لاعبًا وتحالفًا ومملكة يعرض عرض «الكل» قبل «عرض كل النتائج».</value></data>
+  <data name="Settings.Search.DebounceMs.Label" xml:space="preserve"><value>تأخير الكتابة</value></data>
+  <data name="Settings.Search.DebounceMs.Help" xml:space="preserve"><value>مدة انتظار مربع البحث بعد آخر مفتاح قبل طلب الاقتراحات.</value></data>
+  <data name="Settings.Search.RecentsMax.Label" xml:space="preserve"><value>عدد عمليات البحث الأخيرة المحفوظة</value></data>
+  <data name="Settings.Search.RecentsMax.Help" xml:space="preserve"><value>لكل زائر مسجّل، وفي متصفح الزائر غير المسجّل. القيمة 0 تعطّل عمليات البحث الأخيرة.</value></data>
+  <data name="Settings.Search.RecentsRetentionDays.Label" xml:space="preserve"><value>مدة حفظ عمليات البحث الأخيرة</value></data>
+  <data name="Settings.Search.RecentsRetentionDays.Help" xml:space="preserve"><value>تُحذف عمليات البحث الأقدم. القيمة 0 تبقيها.</value></data>
+  <data name="Settings.Search.FiltersEnabled.Label" xml:space="preserve"><value>عوامل التصفية</value></data>
+  <data name="Settings.Search.FiltersEnabled.Help" xml:space="preserve"><value>إظهار عوامل التصفية (المملكة ووسم التحالف والقوة ومستوى المركز) في صفحة البحث.</value></data>
+  <data name="Settings.Search.FilterTcCeiling.Label" xml:space="preserve"><value>أعلى مستوى مركز في التصفية</value></data>
+  <data name="Settings.Search.FilterTcCeiling.Help" xml:space="preserve"><value>يُعامل أي مستوى مركز أعلى من هذه القيمة كأنه هذه القيمة.</value></data>
+  <data name="Settings.Search.FilterOnlyNeedsScope.Label" xml:space="preserve"><value>التصفية وحدها تتطلب مملكة أو وسمًا</value></data>
+  <data name="Settings.Search.FilterOnlyNeedsScope.Help" xml:space="preserve"><value>مفعّل: البحث بعوامل التصفية دون نص يجب أن يحدد مملكة أو وسم تحالف ليبقى البحث سريعًا.</value></data>
+  <data name="Settings.Search.LiveLookupEnabled.Label" xml:space="preserve"><value>صف البحث المباشر بالمعرّف</value></data>
+  <data name="Settings.Search.LiveLookupEnabled.Help" xml:space="preserve"><value>عرض البحث عن معرّف حاكم غير مخزّن بعد. قد تستهلك كل نقرة استدعاءً واحدًا من واجهة اللعبة، فعطّله إذا كانت الحصة ضيقة.</value></data>
+  <data name="Settings.Search.KingdomPreviewMaxAgeDays.Label" xml:space="preserve"><value>حد عمر معاينة المملكة</value></data>
+  <data name="Settings.Search.KingdomPreviewMaxAgeDays.Help" xml:space="preserve"><value>تعرض لقطة المملكة الأقدم من هذه المدة عبارة «حتى» وتاريخها.</value></data>
+  <data name="Settings.Search.SkeletonDelayMs.Label" xml:space="preserve"><value>تأخير صفوف التحميل</value></data>
+  <data name="Settings.Search.SkeletonDelayMs.Help" xml:space="preserve"><value>كم يستغرق طلب البحث قبل ظهور صفوف مؤقتة.</value></data>
 </root>

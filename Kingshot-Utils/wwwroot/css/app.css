@@ -3510,7 +3510,7 @@
     text-wrap: balance;
   }
 }
-/* Spotlight search: the buttons in the shell's search slots, the dialog with its combobox and results, and the /search page.
+/* Spotlight search: the buttons in the shell's search slots, the dialog with its combobox and results, and the /intel page.
    Colours are tokens only; every number that matters for touch is at least --k-tap. */
 @layer k-components {
   /* --- Buttons: top bar on desktop, a round button above the tab bar on a phone --- */
@@ -3873,6 +3873,194 @@
     padding-block: var(--k-space-2);
     color: var(--k-accent-2);
     font-weight: 600;
+  }
+
+  /* --- Recents, sign-in lines, loading and error states in the dialog --- */
+  .k-spot-recent {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .k-spot-recent .k-spot-opt {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
+
+  .k-spot-x,
+  .k-spot-clear,
+  .k-spot-retry {
+    border: 0;
+    background: none;
+    color: var(--k-text-2);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .k-spot-x {
+    min-inline-size: var(--k-tap);
+    min-block-size: var(--k-tap);
+    border-radius: var(--k-radius-md);
+    font-size: var(--k-text-lg);
+  }
+
+  .k-spot-x:hover,
+  .k-spot-clear:hover,
+  .k-spot-retry:hover {
+    color: var(--k-text);
+  }
+
+  .k-spot-clear,
+  .k-spot-retry {
+    padding-inline: var(--k-space-2);
+    color: var(--k-accent-2);
+    font-size: var(--k-text-xs);
+    font-weight: 600;
+  }
+
+  .k-spot-skeleton {
+    display: grid;
+    gap: var(--k-space-2);
+    padding: var(--k-space-3);
+  }
+
+  .k-spot-skeleton span {
+    display: block;
+    block-size: 1.25rem;
+    border-radius: var(--k-radius-sm);
+    background: color-mix(in srgb, var(--k-text-2) 18%, var(--k-surface));
+  }
+
+  .k-spot-skeleton[hidden] {
+    display: none;
+  }
+
+  .k-spot-all {
+    margin: 0;
+    padding: var(--k-space-2) var(--k-space-4);
+    border-block-start: 1px solid var(--k-line);
+  }
+
+  .k-spot-all a {
+    display: inline-block;
+    padding-block: var(--k-space-2);
+  }
+
+  .k-spot-signin a,
+  .k-search-signin a,
+  .k-spot-all a {
+    color: var(--k-accent-2);
+    font-weight: 600;
+  }
+
+  /* --- The /intel page: type chips, filters, recents --- */
+  .k-intel-types {
+    display: flex;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    gap: var(--k-space-2);
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .k-intel-chip input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .k-intel-chip {
+    position: relative;
+  }
+
+  .k-intel-chip span,
+  .k-intel-active-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--k-space-1);
+    min-block-size: var(--k-tap);
+    padding-inline: var(--k-space-3);
+    border: 1px solid var(--k-line-strong);
+    border-radius: var(--k-radius-pill);
+    color: var(--k-text);
+    font-size: var(--k-text-sm);
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .k-intel-chip input:checked + span {
+    border-color: var(--k-accent);
+    background: color-mix(in srgb, var(--k-accent) 18%, var(--k-surface));
+  }
+
+  .k-intel-chip input:focus-visible + span {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: 2px;
+  }
+
+  .k-intel-filters {
+    flex: 1 1 100%;
+  }
+
+  .k-intel-filters summary {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--k-space-1);
+    min-block-size: var(--k-tap);
+    color: var(--k-accent-2);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .k-intel-filter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: var(--k-space-3);
+    padding-block: var(--k-space-2);
+  }
+
+  .k-intel-clear {
+    display: inline-block;
+    padding: var(--k-space-2) 0;
+    border: 0;
+    background: none;
+    color: var(--k-accent-2);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .k-intel-active {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--k-space-2);
+    margin: 0 0 var(--k-space-4);
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-intel-recents-list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-intel-recents-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--k-space-2);
+  }
+
+  .k-intel-recents-list a {
+    flex: 1 1 auto;
+    min-block-size: var(--k-tap);
+    padding-block: var(--k-space-2);
+    color: var(--k-text);
+    text-decoration: none;
   }
 }
 /* Pass card: the identity card of a player or an alliance. Gradient card, a sheen that drifts across it (off with reduced

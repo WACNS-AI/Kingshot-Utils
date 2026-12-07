@@ -1,0 +1,40 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.Search
+@model RecentsListVm
+@* The recent searches drawn as a plain list on the Intel page (the spotlight's options are _Recents). A signed-in visitor's remove buttons are form
+   posts, so they work without scripts; the browser's own list (a signed-out visitor) is handled by js/features/intel.js. *@
+@if (Model.Rows.Count > 0)
+{
+    <section class="k-intel-recents" aria-labelledby="intel-recents-h" data-intel-recents-list>
+        <h2 class="k-search-gh" id="intel-recents-h">@L["Search.Recents"]</h2>
+        <ul class="k-intel-recents-list">
+            @foreach (var r in Model.Rows)
+            {
+                var title = r.Kind == SearchKinds.RecentKingdom ? string.Format(CultureInfo.CurrentCulture, L["Search.Suggest.Kingdom"].Value, r.RefKey) : r.Label;
+                <li>
+                    <a href="@Url.Content("~" + r.Href)" data-recent-kind="@r.Kind" data-recent-ref="@r.RefKey"><span dir="auto">@if (r.Tag is { } tag){<text>@SpotlightText.TagOf(tag) </text>}@title</span></a>
+                    @if (Model.Server)
+                    {
+                        <form method="post" action="~/intel/recent/remove">
+                            <input type="hidden" name="kind" value="@r.Kind"/>
+                            <input type="hidden" name="ref_key" value="@r.RefKey"/>
+                            <button type="submit" class="k-spot-x" aria-label="@string.Format(CultureInfo.CurrentCulture, L["Search.Recents.Remove"].Value, title)"><span aria-hidden="true">×</span></button>
+                        </form>
+                    }
+                    else
+                    {
+                        <button type="button" class="k-spot-x" data-recent-remove data-recent-kind="@r.Kind" data-recent-ref="@r.RefKey" aria-label="@string.Format(CultureInfo.CurrentCulture, L["Search.Recents.Remove"].Value, title)"><span aria-hidden="true">×</span></button>
+                    }
+                </li>
+            }
+        </ul>
+        @if (Model.Server)
+        {
+            <form method="post" action="~/intel/recent/clear"><button type="submit" class="k-intel-clear">@L["Search.Recents.Clear"]</button></form>
+        }
+        else
+        {
+            <button type="button" class="k-intel-clear" data-recent-clear>@L["Search.Recents.Clear"]</button>
+        }
+    </section>
+}

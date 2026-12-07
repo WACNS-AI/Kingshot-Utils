@@ -291,10 +291,6 @@
     "queries": 5,
     "ms": 250
   },
-  "search": {
-    "queries": 2,
-    "ms": 250
-  },
   "admin/alliances": {
     "queries": 4,
     "ms": 250

@@ -33,8 +33,8 @@ public sealed record LegacyRule(string Pattern, Func<LegacyRequest, LegacyOption
 
 /// <summary>
 /// The old routes that the new navigation moved (S3 §4.4), each answered with a redirect to the page that replaced it.
-/// Only requests the new pages can really answer are redirected: a governor id or a valid kingdom number, never text that needs the old
-/// action's search or validation message (the hub does not search until S3-c). Rules match the exact path (case-insensitive, one optional trailing slash), never a prefix. Targets are built from constants and
+/// Since S3-c the Intel page searches, so text that used to need the old action's search (a name for the player lookup, an invalid kingdom or
+/// alliance form) goes to <c>/intel?q=</c>; only a bad <c>/kvk/go</c> still stays on its action (its message). Rules match the exact path (case-insensitive, one optional trailing slash), never a prefix. Targets are built from constants and
 /// validated tokens only, so no visitor-supplied host or path is ever used (no open redirect), and no target is itself a source (no loop).
 /// </summary>
 public static class LegacyRedirects
@@ -56,6 +56,12 @@ public static class LegacyRedirects
         new("/kingdoms/go", KingdomGo, "S3"),
         new("/kvk/go", KvkGo, "S3"),
         new("/plans", Plans, "S3"),
+        new("/search", (r, _) => Auto(r, "/search", r.Query.ToList(), "/intel"), "S3"),
+        new("/players/search", (r, _) => Auto(r, "/players/search", Typed("players", r.Without("type")), "/intel"), "S3"),
+        new("/alliances/search", (r, _) => Auto(r, "/alliances/search", Typed("alliances", r.Without("type")), "/intel"), "S3"),
+        new("/search/suggest", (r, _) => Fixed(r, "/search/suggest", r.Query.ToList(), "/intel/suggest", Permanent308), "S3"),
+        new("/players/suggest", (r, _) => Fixed(r, "/players/suggest", Typed("players", r.Without("type")), "/intel/suggest", Permanent308), "S3"),
+        new("/alliances/suggest", (r, _) => Fixed(r, "/alliances/suggest", Typed("alliances", r.Without("type")), "/intel/suggest", Permanent308), "S3"),
     ];
 
     /// <summary>
@@ -64,17 +70,11 @@ public static class LegacyRedirects
     /// </summary>
     public static IReadOnlyList<LegacyRule> Pending { get; } =
     [
-        new("/search", (r, _) => Auto(r, "/search", r.Query.ToList(), "/intel"), "S3-c"),
-        new("/players/search", (r, _) => Auto(r, "/players/search", Typed("players", r.Without("type")), "/intel"), "S3-c"),
-        new("/alliances/search", (r, _) => Auto(r, "/alliances/search", Typed("alliances", r.Without("type")), "/intel"), "S3-c"),
         new("/events", (r, _) => Auto(r, "/events", [], "/schedule"), "S7", "/schedule"),
         new("/events/{kid}", EventsOfKingdom, "S7", "/schedule"),
         new("/events/go", EventsGo, "S7", "/schedule"),
         new("/watchlist", (r, _) => Auto(r, "/watchlist", r.Query.ToList(), "/intel/targets"), "S4", "/intel/targets"),
         new("/history/quiet", Quiet, "S4"),
-        new("/search/suggest", (r, _) => Fixed(r, "/search/suggest", r.Query.ToList(), "/intel/suggest", Permanent308), "S3-c", "/intel/suggest"),
-        new("/players/suggest", (r, _) => Fixed(r, "/players/suggest", Typed("players", r.Without("type")), "/intel/suggest", Permanent308), "S3-c", "/intel/suggest"),
-        new("/alliances/suggest", (r, _) => Fixed(r, "/alliances/suggest", Typed("alliances", r.Without("type")), "/intel/suggest", Permanent308), "S3-c", "/intel/suggest"),
     ];
 
     /// <summary>The first segment of every legacy path (active or pending): a request outside this set is never looked at further.</summary>
@@ -158,8 +158,14 @@ public static class LegacyRedirects
         var rest = r.Without("id");
         if (IdParsing.TryParseGovernorId(r.Get("id"), out var id))
             return To("/players/lookup", Url("/players/" + id, rest));
-        // A name goes on to the old action (it searches); the hub cannot search until S3-c.
-        return null;
+        // A name is a search: the Intel page runs it (and the exact governor-id form is tried there too).
+        var text = r.Get("id")?.Trim();
+        if (string.IsNullOrEmpty(text))
+            return null;
+        var query = r.Without("id");
+        query.Insert(0, new("q", text));
+        query.Insert(0, new("type", "players"));
+        return To("/players/lookup", Url("/intel", query));
     }
 
     private static LegacyRedirect? AllianceLookup(LegacyRequest r, LegacyOptions o)
@@ -169,7 +175,13 @@ public static class LegacyRedirects
         var rest = r.Without("kid", "tag");
         if (IdParsing.TryParseKingdomId(r.Get("kid"), out var kid) && IdParsing.TryParseAllianceTag(r.Get("tag"), out var tag))
             return To("/alliances/lookup", Url($"/alliances/{K(kid)}/{Uri.EscapeDataString(tag)}", rest));
-        return null; // invalid input stays on the old action, which shows the form with its message
+        // Not a valid pair: the search page tries "kingdom tag" (and finds the alliance by name or tag).
+        var text = (r.Get("kid") + " " + r.Get("tag")).Trim();
+        if (text.Length == 0)
+            return null;
+        rest.Insert(0, new("q", text));
+        rest.Insert(0, new("type", "alliances"));
+        return To("/alliances/lookup", Url("/intel", rest));
     }
 
     private static LegacyRedirect? KingdomGo(LegacyRequest r, LegacyOptions o)
@@ -179,7 +191,12 @@ public static class LegacyRedirects
         var rest = r.Without("kid");
         if (IdParsing.TryParseKingdomId(r.Get("kid"), out var kid))
             return To("/kingdoms/go", Url("/kingdoms/" + K(kid), rest));
-        return null; // invalid input stays on the old action, which shows the form with its message
+        var text = r.Get("kid")?.Trim();
+        if (string.IsNullOrEmpty(text))
+            return null;
+        rest.Insert(0, new("q", text));
+        rest.Insert(0, new("type", "kingdoms"));
+        return To("/kingdoms/go", Url("/intel", rest));
     }
 
     private static LegacyRedirect? KvkGo(LegacyRequest r, LegacyOptions o)

@@ -45,6 +45,17 @@ public class LegacyRedirectRuleTests
     [InlineData("/kingdoms/go?kid=%201241%20", 302, "/kingdoms/1241")]
     [InlineData("/kvk/go?kid=1241", 302, "/kvk/1241")]
     [InlineData("/plans", 302, "/account")]
+    // S3-c: the Intel page searches, so the search paths and the text forms of the lookups are active.
+    [InlineData("/search?q=x", 301, "/intel?q=x")]
+    [InlineData("/players/search?q=x&page=2", 301, "/intel?type=players&q=x&page=2")]
+    [InlineData("/alliances/search?q=x", 301, "/intel?type=alliances&q=x")]
+    [InlineData("/search/suggest?q=ab", 308, "/intel/suggest?q=ab")]
+    [InlineData("/players/suggest?q=ab", 308, "/intel/suggest?type=players&q=ab")]
+    [InlineData("/alliances/suggest?q=ab", 308, "/intel/suggest?type=alliances&q=ab")]
+    [InlineData("/players/lookup?id=Man%20Of", 302, "/intel?type=players&q=Man%20Of")]
+    [InlineData("/alliances/lookup?kid=abc&tag=", 302, "/intel?type=alliances&q=abc")]
+    [InlineData("/alliances/lookup?kid=1241&tag=", 302, "/intel?type=alliances&q=1241")]
+    [InlineData("/kingdoms/go?kid=abc", 302, "/intel?type=kingdoms&q=abc")]
     public void The_active_rows_answer_the_table(string url, int status, string location) => Assert.Equal((status, location), Answer(url));
 
     [Theory]
@@ -75,13 +86,9 @@ public class LegacyRedirectRuleTests
     [InlineData("/intel/compare")]
     [InlineData("/gift-codes")]
     [InlineData("/scouting")]
-    [InlineData("/search?q=x")]
-    [InlineData("/players/search?q=x")]
-    [InlineData("/alliances/search?q=x")]
-    [InlineData("/players/lookup?id=Man%20Of")]
     [InlineData("/players/lookup")]
-    [InlineData("/alliances/lookup?kid=abc&tag=")]
-    [InlineData("/kingdoms/go?kid=abc")]
+    [InlineData("/alliances/lookup")]
+    [InlineData("/kingdoms/go")]
     [InlineData("/kvk/go?kid=abc")]
     [InlineData("/kvk/go")]
     [InlineData("/scout/extra")]
@@ -89,17 +96,11 @@ public class LegacyRedirectRuleTests
     public void Routes_that_still_serve_pages_and_other_paths_are_not_caught(string url) => Assert.Null(Hit(url));
 
     [Theory]
-    [InlineData("/search?q=x")]
-    [InlineData("/players/search?q=x")]
-    [InlineData("/alliances/search?q=x")]
     [InlineData("/events")]
     [InlineData("/events/1241")]
     [InlineData("/events/go?kid=1241")]
     [InlineData("/watchlist")]
     [InlineData("/history/quiet?a=1241/NAM")]
-    [InlineData("/search/suggest?q=ab")]
-    [InlineData("/players/suggest?q=ab")]
-    [InlineData("/alliances/suggest?q=ab")]
     public void Pending_rows_are_not_served(string url)
     {
         Assert.Null(Hit(url));
@@ -107,18 +108,12 @@ public class LegacyRedirectRuleTests
     }
 
     [Theory]
-    [InlineData("/search?q=x", "/intel?q=x")]
-    [InlineData("/players/search?q=x&page=2", "/intel?type=players&q=x&page=2")]
-    [InlineData("/alliances/search?q=x", "/intel?type=alliances&q=x")]
     [InlineData("/events", "/schedule")]
     [InlineData("/events/1241", "/schedule?kingdom=1241")]
     [InlineData("/events/go?kid=1241", "/schedule?kingdom=1241")]
     [InlineData("/events/go?kid=abc", "/schedule")]
     [InlineData("/watchlist", "/intel/targets")]
     [InlineData("/history/quiet?a=1241/NAM", "/alliances/1241/NAM?tab=quiet")]
-    [InlineData("/search/suggest?q=ab", "/intel/suggest?q=ab")]
-    [InlineData("/players/suggest?q=ab", "/intel/suggest?type=players&q=ab")]
-    [InlineData("/alliances/suggest?q=ab", "/intel/suggest?type=alliances&q=ab")]
     public void Pending_rows_know_their_targets(string url, string location) => Assert.Equal(location, Hit(url, pending: true)!.Location);
 
     [Fact]
@@ -129,7 +124,7 @@ public class LegacyRedirectRuleTests
     {
         foreach (var url in new[] { "/search/suggest?q=a", "/players/suggest?q=a", "/alliances/suggest?q=a" })
         {
-            var hit = Hit(url, new LegacyOptions(true, false), pending: true)!;
+            var hit = Hit(url, new LegacyOptions(true, false))!;
             Assert.Equal(308, LegacyRedirects.StatusOf(hit, new LegacyOptions(true, false)));
         }
     }
@@ -262,6 +257,12 @@ public class LegacyRedirectMiddlewareTests(LegacyRedirectSite env) : IClassFixtu
     [InlineData("/scout?type=players")]
     [InlineData("/players")]
     [InlineData("/alliances")]
+    [InlineData("/search?q=Zedd")]
+    [InlineData("/players/search?q=Zedd")]
+    [InlineData("/alliances/search?q=NewAge")]
+    [InlineData("/players/lookup?id=Man%20Of")]
+    [InlineData("/kingdoms/go?kid=abc")]
+    [InlineData("/alliances/lookup?kid=abc&tag=")]
     public async Task The_target_of_a_redirect_is_a_page_not_another_redirect(string url)
     {
         using var first = await SendAsync(url);
@@ -270,24 +271,32 @@ public class LegacyRedirectMiddlewareTests(LegacyRedirectSite env) : IClassFixtu
     }
 
     [Theory]
-    [InlineData("/search?q=Zedd")]
-    [InlineData("/players/search?q=Zedd")]
-    [InlineData("/alliances/search?q=NewAge")]
     [InlineData("/kvk/go?kid=abc")]
-    [InlineData("/kingdoms/go?kid=abc")]
-    [InlineData("/alliances/lookup?kid=abc&tag=")]
-    public async Task Search_and_invalid_input_stay_on_the_old_action_until_unified_search_ships(string url)
+    public async Task A_bad_kvk_number_stays_on_the_old_action_for_its_message(string url)
     {
         using var response = await SendAsync(url);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 
-    [Fact]
-    public async Task A_name_lookup_is_not_sent_to_the_hub()
+    [Theory]
+    [InlineData("/search/suggest?q=ungfu", 308, "/intel/suggest?q=ungfu")]
+    [InlineData("/players/suggest?q=ungfu", 308, "/intel/suggest?type=players&q=ungfu")]
+    [InlineData("/alliances/suggest?q=nam", 308, "/intel/suggest?type=alliances&q=nam")]
+    [InlineData("/search?q=Zedd", 301, "/intel?q=Zedd")]
+    [InlineData("/players/search?q=Zedd&page=2", 301, "/intel?type=players&q=Zedd&page=2")]
+    public async Task The_search_paths_answer_with_the_page_that_replaced_them(string url, int status, string location)
     {
-        // The old action itself sends a name on to the old search results; the middleware leaves it alone.
+        using var response = await SendAsync(url);
+        Assert.Equal(status, (int)response.StatusCode);
+        Assert.Equal(location, response.Headers.Location!.OriginalString);
+    }
+
+    [Fact]
+    public async Task A_name_lookup_goes_to_the_search_page()
+    {
+        // S3-c: the Intel page searches, so the middleware answers a name itself.
         using var response = await SendAsync("/players/lookup?id=Man%20Of");
-        Assert.StartsWith("/players/search", response.Headers.Location!.OriginalString);
+        Assert.Equal("/intel?type=players&q=Man%20Of", response.Headers.Location!.OriginalString);
     }
 
     [Fact]
@@ -324,12 +333,8 @@ public class LegacyRedirectMiddlewareTests(LegacyRedirectSite env) : IClassFixtu
     }
 
     [Fact]
-    public async Task Pending_rows_leave_the_old_pages_and_the_spotlight_working()
+    public async Task Pending_rows_leave_the_old_pages_working()
     {
-        using var suggest = await SendAsync("/search/suggest?q=ungfu");
-        Assert.Equal(HttpStatusCode.OK, suggest.StatusCode);
-        using var playersSuggest = await SendAsync("/players/suggest?q=ungfu");
-        Assert.Equal(HttpStatusCode.OK, playersSuggest.StatusCode);
         using var goToEvents = await SendAsync("/events/go?kid=1241");
         Assert.Contains("/events/1241", goToEvents.Headers.Location!.OriginalString);
     }

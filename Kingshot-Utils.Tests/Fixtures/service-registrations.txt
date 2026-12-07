@@ -303,8 +303,14 @@ Kingshot_Utils.Features.Schedule.ScheduleReminderJob
     Singleton Kingshot_Utils.Features.Schedule.ScheduleReminderJob
 Kingshot_Utils.Features.Scout.ScoutHubBuilder
     Scoped Kingshot_Utils.Features.Scout.ScoutHubBuilder
-Kingshot_Utils.Features.Search.SiteSearch
-    Scoped Kingshot_Utils.Features.Search.SiteSearch
+Kingshot_Utils.Features.Search.IUnifiedSearch
+    Scoped factory
+Kingshot_Utils.Features.Search.KingdomPreviews
+    Singleton Kingshot_Utils.Features.Search.KingdomPreviews
+Kingshot_Utils.Features.Search.RecentSearches
+    Singleton Kingshot_Utils.Features.Search.RecentSearches
+Kingshot_Utils.Features.Search.UnifiedSearch
+    Scoped Kingshot_Utils.Features.Search.UnifiedSearch
 Kingshot_Utils.Features.ShareCards.IShareCardGate
     Singleton Kingshot_Utils.Features.ShareCards.AnonymousShareCardGate
 Kingshot_Utils.Features.ShareCards.IShareCardPainter

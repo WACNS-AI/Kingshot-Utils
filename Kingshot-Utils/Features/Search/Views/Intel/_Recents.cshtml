@@ -1,0 +1,33 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.Search
+@model IReadOnlyList<RecentSearch>
+@* The spotlight's empty state: the visitor's recent searches as options, each with a remove button. data-recent-refs lets the script
+   forget the ones the server dropped (a player who asked to be removed). *@
+@{
+    var option = 0;
+    var inv = CultureInfo.InvariantCulture;
+}
+<div class="k-spot-fragment" data-spot-fragment data-spot-count="@Model.Count" data-spot-status="" data-recent-refs="@string.Join(',', Model.Select(r => r.Kind + ":" + r.RefKey))">
+    @if (Model.Count == 0)
+    {
+        <p class="k-spot-hint">@L["Search.Spot.Hint"]</p>
+    }
+    else
+    {
+        <div class="k-spot-groups">
+            <div class="k-spot-group" role="group" aria-labelledby="k-spot-g-recents" data-spot-group="recents">
+                <p class="k-spot-gh" id="k-spot-g-recents">@L["Search.Recents"] <button type="button" class="k-spot-clear" data-recent-clear>@L["Search.Recents.Clear"]</button></p>
+                @foreach (var r in Model)
+                {
+                    var title = r.Kind == SearchKinds.RecentKingdom ? string.Format(CultureInfo.CurrentCulture, L["Search.Suggest.Kingdom"].Value, r.RefKey) : r.Label;
+                    <div class="k-spot-recent" role="none">
+                        <a class="k-spot-opt" role="option" id="k-spot-o-@(++option)" href="@Url.Content("~" + r.Href)" aria-selected="false" tabindex="-1" data-recent-kind="@r.Kind" data-recent-ref="@r.RefKey" data-recent-item>
+                            <span class="k-spot-title" dir="auto">@if (r.Tag is { } tag){<text>@SpotlightText.TagOf(tag) </text>}@title</span>
+                        </a>
+                        <button type="button" class="k-spot-x" tabindex="-1" data-recent-remove data-recent-kind="@r.Kind" data-recent-ref="@r.RefKey" aria-label="@string.Format(CultureInfo.CurrentCulture, L["Search.Recents.Remove"].Value, title)"><span aria-hidden="true">×</span></button>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
