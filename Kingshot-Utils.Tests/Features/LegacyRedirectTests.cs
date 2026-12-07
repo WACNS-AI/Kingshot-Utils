@@ -56,6 +56,13 @@ public class LegacyRedirectRuleTests
     [InlineData("/alliances/lookup?kid=abc&tag=", 302, "/intel?type=alliances&q=abc")]
     [InlineData("/alliances/lookup?kid=1241&tag=", 302, "/intel?type=alliances&q=1241")]
     [InlineData("/kingdoms/go?kid=abc", 302, "/intel?type=kingdoms&q=abc")]
+    // Nothing typed: the idle search page of the kind, so the removed actions are never needed.
+    [InlineData("/players/lookup", 302, "/intel?type=players")]
+    [InlineData("/players/lookup?id=", 302, "/intel?type=players")]
+    [InlineData("/alliances/lookup", 302, "/intel?type=alliances")]
+    [InlineData("/alliances/lookup?kid=&tag=", 302, "/intel?type=alliances")]
+    [InlineData("/kingdoms/go", 302, "/intel?type=kingdoms")]
+    [InlineData("/kingdoms/go?kid=", 302, "/intel?type=kingdoms")]
     public void The_active_rows_answer_the_table(string url, int status, string location) => Assert.Equal((status, location), Answer(url));
 
     [Theory]
@@ -86,9 +93,6 @@ public class LegacyRedirectRuleTests
     [InlineData("/intel/compare")]
     [InlineData("/gift-codes")]
     [InlineData("/scouting")]
-    [InlineData("/players/lookup")]
-    [InlineData("/alliances/lookup")]
-    [InlineData("/kingdoms/go")]
     [InlineData("/kvk/go?kid=abc")]
     [InlineData("/kvk/go")]
     [InlineData("/scout/extra")]
