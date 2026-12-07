@@ -189,4 +189,20 @@ public sealed class NotificationsPageTests
         Assert.Contains("Alerts are switched off on this site for now.", html);
         Assert.Contains("data-notify-inbox", html);
     }
+
+    [Fact]
+    public async Task A_save_whose_settings_part_fails_leaves_the_switches_unsaved_too()
+    {
+        using var f = NewFactory();
+        var s = await SignInAsync(f);
+        var id = s.UserId!.Value;
+        var store = f.Services.GetRequiredService<InboxStore>();
+
+        // An unknown scope is refused by the column, after the switch rows were written in the same transaction.
+        await Assert.ThrowsAnyAsync<Exception>(() =>
+            store.SaveAsync(id, [(NotifyTypes.GiftCodeNew, "inapp", false, false)], new UserNotifySettings(false, null, null, false, "bogus"), 60, 120, DateTime.UtcNow, default)
+        );
+
+        Assert.Equal(0, await Db(f).ExecuteScalarAsync<int>("SELECT COUNT(*) FROM notification_pref WHERE user_id = @id", new { id }));
+    }
 }
