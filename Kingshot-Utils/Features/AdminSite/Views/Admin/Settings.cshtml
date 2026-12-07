@@ -135,6 +135,17 @@
                     <k-field label="@L["Admin.Settings.SuggestionPermitsPerMinute"].Value" hint="@L["Admin.Settings.SuggestionPermitsPerMinuteHelp"].Value">
                         <input id="SuggestionPermitsPerMinute" name="SuggestionPermitsPerMinute" type="number" inputmode="numeric" min="30" max="1200" step="1" required value="@form.SuggestionPermitsPerMinute" />
                     </k-field>
+                    <input type="hidden" name="PwaPosted" value="true" />
+                    <div class="k-adm-span">
+                        <k-check type="switch" id="PwaEnabled" name="PwaEnabled" value="true" checked="@form.PwaEnabled" label="@L["Admin.Settings.PwaEnabled"].Value" />
+                        <small class="k-adm-small">@L["Admin.Settings.PwaEnabledHelp"]</small>
+                    </div>
+                    <k-field label="@L["Admin.Settings.PwaNetworkTimeoutMs"].Value" hint="@L["Admin.Settings.PwaNetworkTimeoutMsHelp"].Value">
+                        <input id="PwaNetworkTimeoutMs" name="PwaNetworkTimeoutMs" type="number" inputmode="numeric" min="0" max="30000" step="500" required value="@form.PwaNetworkTimeoutMs" />
+                    </k-field>
+                    <k-field label="@L["Admin.Settings.PwaMaxStaticEntries"].Value" hint="@L["Admin.Settings.PwaMaxStaticEntriesHelp"].Value">
+                        <input id="PwaMaxStaticEntries" name="PwaMaxStaticEntries" type="number" inputmode="numeric" min="20" max="500" step="1" required value="@form.PwaMaxStaticEntries" />
+                    </k-field>
                     <k-field label="@L["Admin.Settings.VisitorLanePerVisitor"].Value" hint="@L["Admin.Settings.VisitorLanePerVisitorHelp"].Value">
                         <input id="VisitorLanePerVisitor" name="VisitorLanePerVisitor" type="number" inputmode="numeric" min="1" max="50" step="1" required value="@form.VisitorLanePerVisitor" />
                     </k-field>

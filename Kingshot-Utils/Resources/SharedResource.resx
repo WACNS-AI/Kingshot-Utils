@@ -129,6 +129,12 @@
   <data name="Admin.Settings.StatusPollPermitsPerMinuteHelp" xml:space="preserve"><value>How often one visitor's pages may ask whether their data is ready. Raise it if visitors with several tabs open see the fetching notice give up.</value></data>
   <data name="Admin.Settings.SuggestionPermitsPerMinute" xml:space="preserve"><value>Searches per visitor per minute</value></data>
   <data name="Admin.Settings.SuggestionPermitsPerMinuteHelp" xml:space="preserve"><value>How many search and suggestion requests one visitor may make per minute: the search page, the spotlight and the player and alliance suggestions share it. Raise it for visitors behind a shared connection who see too-many-requests pages.</value></data>
+  <data name="Admin.Settings.PwaEnabled" xml:space="preserve"><value>Let visitors install the site</value></data>
+  <data name="Admin.Settings.PwaEnabledHelp" xml:space="preserve"><value>Adds the web app manifest and the service worker, so a phone or computer can install the site and shows an offline page when there is no connection. Off, the worker removes itself from every device on its next check.</value></data>
+  <data name="Admin.Settings.PwaNetworkTimeoutMs" xml:space="preserve"><value>Show the offline page after (ms)</value></data>
+  <data name="Admin.Settings.PwaNetworkTimeoutMsHelp" xml:space="preserve"><value>0 shows the offline page only when there is no network at all. A number above 0 also shows it when a page takes longer than that to start loading (for example 15000). 0 to 30000.</value></data>
+  <data name="Admin.Settings.PwaMaxStaticEntries" xml:space="preserve"><value>Files an installed site keeps</value></data>
+  <data name="Admin.Settings.PwaMaxStaticEntriesHelp" xml:space="preserve"><value>The most style, script, font and image files one device keeps for faster loading. Pages and anything personal are never kept. 20 to 500.</value></data>
   <data name="Admin.Settings.VisitorLanePerVisitor" xml:space="preserve"><value>Fetches one visitor can have waiting</value></data>
   <data name="Admin.Settings.VisitorLanePerVisitorHelp" xml:space="preserve"><value>How many game-data fetches a single visitor can have waiting or running at once. Beyond this they are told the data is not available right now, and other visitors are not affected.</value></data>
   <data name="Admin.Settings.Save" xml:space="preserve"><value>Save settings</value></data>
@@ -607,6 +613,14 @@
   <data name="Account.Error.owner" xml:space="preserve"><value>The owner account cannot be deleted. Transfer ownership to another account first.</value></data>
   <data name="Nav.Plans" xml:space="preserve"><value>Plans</value></data>
   <data name="Footer.Privacy" xml:space="preserve"><value>Privacy</value></data>
+  <data name="Pwa.Offline.Title" xml:space="preserve"><value>You're offline</value></data>
+  <data name="Pwa.Offline.Body" xml:space="preserve"><value>Gift codes, times and lineups need a connection. Try again when you are back online.</value></data>
+  <data name="Pwa.Offline.Retry" xml:space="preserve"><value>Try again</value></data>
+  <data name="Pwa.Install.Button" xml:space="preserve"><value>Install app</value></data>
+  <data name="Pwa.Manifest.Description" xml:space="preserve"><value>Player, alliance and kingdom tools for Kingshot: gift codes, KvK, events and more.</value></data>
+  <data name="Pwa.Shortcut.GiftCodes" xml:space="preserve"><value>Gift codes</value></data>
+  <data name="Pwa.Shortcut.Schedule" xml:space="preserve"><value>Schedule</value></data>
+  <data name="Pwa.Shortcut.Notifications" xml:space="preserve"><value>Notifications</value></data>
   <data name="Admin.Tab.Users" xml:space="preserve"><value>Users</value></data>
   <data name="Admin.Tab.Plans" xml:space="preserve"><value>Plans</value></data>
   <data name="Account.Done.transferred" xml:space="preserve"><value>Ownership was moved. Your account is now a regular account.</value></data>
@@ -2481,6 +2495,8 @@
   <data name="Admin.Error.LivePollMaxTriesRange" xml:space="preserve"><value>The number of checks must be a whole number from 1 to 120.</value></data>
   <data name="Admin.Error.StatusPollPermitsPerMinuteRange" xml:space="preserve"><value>The status checks per visitor per minute must be a whole number from 30 to 1200.</value></data>
   <data name="Admin.Error.SuggestionPermitsPerMinuteRange" xml:space="preserve"><value>The searches per visitor per minute must be a whole number from 30 to 1200.</value></data>
+  <data name="Admin.Error.PwaNetworkTimeoutMsRange" xml:space="preserve"><value>The offline page wait must be a whole number of milliseconds from 0 to 30000.</value></data>
+  <data name="Admin.Error.PwaMaxStaticEntriesRange" xml:space="preserve"><value>The files an installed site keeps must be a whole number from 20 to 500.</value></data>
   <data name="Admin.Error.VisitorLanePerVisitorRange" xml:space="preserve"><value>The fetches one visitor can have waiting must be a whole number from 1 to 50.</value></data>
   <data name="Admin.Error.TrafficWindowRange" xml:space="preserve"><value>The widest traffic range must be a whole number of days from 1 to 3650.</value></data>
   <data name="Pager.Label" xml:space="preserve"><value>Pages</value></data>

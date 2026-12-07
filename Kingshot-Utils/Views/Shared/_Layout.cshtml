@@ -10,6 +10,8 @@
     var pathBase = Context.Request.PathBase;
     var origin = $"{Context.Request.Scheme}://{Context.Request.Host}{pathBase}";
     var rtl = shell.Rtl;
+    // Install support (S6-3): the manifest link, the worker registration and the footer "Install app" link follow one owner switch.
+    var pwaOn = (await Context.RequestServices.GetRequiredService<Kingshot_Utils.Localization.SafeSiteSettings>().GetAsync(Context.RequestAborted)).PwaEnabled;
     // Reading pages (forms, account, privacy, status) sit in the narrow column; every other page uses the content maximum.
     var reading = ViewData[Kingshot_Utils.Components.PageWidth.Key] is Kingshot_Utils.Components.PageWidth.Reading;
     // Link preview (og: tags): pages set a one-line summary and an image; others get the site's own line.
@@ -34,7 +36,10 @@
     <link rel="icon" href="~/favicon.ico" sizes="16x16 32x32 48x48" asp-append-version="true"/>
     <link rel="icon" href="~/img/k/favicon.svg" type="image/svg+xml" asp-append-version="true"/>
     <link rel="apple-touch-icon" href="~/img/k/apple-touch-icon.png" asp-append-version="true"/>
-    <link rel="manifest" href="/site.webmanifest"/>
+    @if (pwaOn)
+    {
+        <link rel="manifest" href="/site.webmanifest"/>
+    }
     <script src="~/js/early.js" asp-append-version="true"></script>
     <meta name="description" content="@description"/>
     <meta property="og:site_name" content="@shell.SiteName"/>
@@ -216,7 +221,10 @@
 
 <footer class="k-footer">
     <p>@Html.Raw(string.Format(CultureInfo.CurrentCulture, Html.Encode(L["Footer.Unofficial"].Value), "<bdi dir=\"ltr\" class=\"k-nowrap\">Century Games</bdi>"))</p>
-    <p class="k-footer-links"><a href="~/plans">@L["Nav.Plans"]</a> <span aria-hidden="true">·</span> <a href="~/privacy">@L["Footer.Privacy"]</a></p>
+    <p class="k-footer-links"><a href="~/plans">@L["Nav.Plans"]</a> <span aria-hidden="true">·</span> <a href="~/privacy">@L["Footer.Privacy"]</a>@if (pwaOn)
+    {
+        <span data-pwa-install hidden> <span aria-hidden="true">·</span> <a href="#" data-pwa-install-link>@L["Pwa.Install.Button"]</a></span>
+    }</p>
 </footer>
 
 <nav class="k-tabbar" aria-label="@L["Nav.Main.TabBar"]">
@@ -317,6 +325,10 @@
    other without a ?v= (Razor cannot add one inside a script): those files are never marked immutable, so a deploy cannot leave an
    old helper behind a new module (see VersionedAssetCaching). *@
 <script type="module" src="~/js/k/core.js" asp-append-version="true"></script>
+@if (pwaOn)
+{
+    <script type="module" src="~/js/k/pwa.js" asp-append-version="true"></script>
+}
 @* The hooks' scripts (see the hook contract above). *@
 @await Html.PartialIfExistsAsync("K/_LayoutHookSpotlight", "scripts")
 @await Html.PartialIfExistsAsync("K/_LayoutHookAurora", "scripts")

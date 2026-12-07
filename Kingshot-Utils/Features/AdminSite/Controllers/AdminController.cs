@@ -223,6 +223,10 @@ public sealed class AdminController(
             && !InRange(suggestionPermitsPerMinute, SiteSettings.MinSuggestionPermitsPerMinute, SiteSettings.MaxSuggestionPermitsPerMinute)
         )
             errors.Add("SuggestionPermitsPerMinuteRange");
+        if (form.PwaNetworkTimeoutMs is { } pwaTimeout && !InRange(pwaTimeout, SiteSettings.MinPwaNetworkTimeoutMs, SiteSettings.MaxPwaNetworkTimeoutMs))
+            errors.Add("PwaNetworkTimeoutMsRange");
+        if (form.PwaMaxStaticEntries is { } pwaEntries && !InRange(pwaEntries, SiteSettings.MinPwaMaxStaticEntries, SiteSettings.MaxPwaMaxStaticEntries))
+            errors.Add("PwaMaxStaticEntriesRange");
         if (
             form.VisitorLanePerVisitor is { } visitorLanePerVisitor
             && !InRange(visitorLanePerVisitor, SiteSettings.MinVisitorLanePerVisitor, SiteSettings.MaxVisitorLanePerVisitor)
@@ -420,6 +424,9 @@ public sealed class AdminController(
                 LivePollMaxTries = form.LivePollMaxTries ?? current.LivePollMaxTries,
                 StatusPollPermitsPerMinute = form.StatusPollPermitsPerMinute ?? current.StatusPollPermitsPerMinute,
                 SuggestionPermitsPerMinute = form.SuggestionPermitsPerMinute ?? current.SuggestionPermitsPerMinute,
+                PwaEnabled = form.PwaPosted ? form.PwaEnabled : current.PwaEnabled,
+                PwaNetworkTimeoutMs = form.PwaNetworkTimeoutMs ?? current.PwaNetworkTimeoutMs,
+                PwaMaxStaticEntries = form.PwaMaxStaticEntries ?? current.PwaMaxStaticEntries,
                 VisitorLanePerVisitor = form.VisitorLanePerVisitor ?? current.VisitorLanePerVisitor,
                 TrafficMaxWindowDays = form.TrafficMaxWindowDays ?? current.TrafficMaxWindowDays,
                 RequestDeadlinePublicSeconds = form.RequestDeadlinePublicSeconds ?? current.RequestDeadlinePublicSeconds,

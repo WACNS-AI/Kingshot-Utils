@@ -16,6 +16,9 @@ public enum PageKind
     /// <summary>A download or an image.</summary>
     File,
 
+    /// <summary>A complete HTML page with no site layout, saved for offline use (it shows both languages and carries no scripts).</summary>
+    Standalone,
+
     /// <summary>A 3xx to a local address.</summary>
     Redirect,
 }
@@ -110,6 +113,8 @@ public static class RouteCatalog
         // Opened without the provider's cookie: the sign-in failed, back to /signin.
         new("signin/callback", PageKind.Redirect, PageAccess.Anyone),
         new("site.webmanifest", PageKind.Json, PageAccess.Anyone),
+        new("offline", PageKind.Standalone, PageAccess.Anyone),
+        new("sw.js", PageKind.File, PageAccess.Anyone),
         // The error page keeps the status code of the address (404 here), so it is the one Html page that does not answer 200.
         new("status/{code:int}", PageKind.Html, PageAccess.Anyone),
         new("watchlist", PageKind.Html, PageAccess.Anyone),
