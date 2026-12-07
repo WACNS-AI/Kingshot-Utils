@@ -317,6 +317,7 @@ public class EventPagesTests
                 ["DurationMinutes"] = "30",
                 ["TroopTierMax"] = "10",
                 ["TruegoldMax"] = "10",
+                ["WaitlistMax"] = "20",
                 ["RepeatEveryDays"] = "2",
                 ["RepeatFirst"] = "2026-11-16T20:00",
             }
