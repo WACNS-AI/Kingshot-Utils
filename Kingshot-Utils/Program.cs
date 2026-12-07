@@ -202,6 +202,7 @@ app.Use(
     }
 );
 app.UseMiddleware<SiteRequestLocalizationMiddleware>();
+app.UseMiddleware<Kingshot_Utils.Features.Shell.LegacyRedirectMiddleware>(); // old, moved addresses answer with a redirect before routing (Features/Shell/LegacyRedirects.cs)
 app.UseRouting();
 app.UseMiddleware<Kingshot_Utils.Diagnostics.RequestDeadlineMiddleware>(); // a request that runs past its deadline is answered 503 (Diagnostics/RequestDeadline.cs)
 app.UseVersionedAssetCaching(); // ?v= files: cached for a year (Security/VersionedAssetCaching.cs)

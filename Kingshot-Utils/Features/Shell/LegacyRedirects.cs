@@ -1,0 +1,251 @@
+using System.Globalization;
+using Kingshot_Utils.Features.Input;
+
+namespace Kingshot_Utils.Features.Shell;
+
+/// <summary>What the rules need to know besides the request: the two navigation settings (S3 §8).</summary>
+/// <param name="Temporary"><c>nav.legacy_redirect_mode</c> is <c>temporary</c>: every "auto" redirect is a 302 instead of a 301.</param>
+/// <param name="PlansPageEnabled"><c>nav.plans_page_enabled</c>: while false, <c>/plans</c> goes to <c>/account</c>.</param>
+public sealed record LegacyOptions(bool Temporary, bool PlansPageEnabled)
+{
+    public static LegacyOptions Default { get; } = new(false, false);
+}
+
+/// <summary>A legacy request after the exact-path normalisation: lower-case path, one trailing slash cut, query pairs in order.</summary>
+public sealed record LegacyRequest(string Path, IReadOnlyList<KeyValuePair<string, string>> Query)
+{
+    public string? Get(string key) => Query.FirstOrDefault(p => string.Equals(p.Key, key, StringComparison.OrdinalIgnoreCase)).Value;
+
+    /// <summary>Every pair except the named keys: the "unknown keys are kept" part of the table (so <c>utm_*</c> survive).</summary>
+    public List<KeyValuePair<string, string>> Without(params string[] keys) =>
+        Query.Where(p => !keys.Contains(p.Key, StringComparer.OrdinalIgnoreCase)).ToList();
+}
+
+/// <summary>The answer of a rule: a local address (path and query, no host), the status, and the old pattern for the request log.</summary>
+public sealed record LegacyRedirect(string Location, int Status, string Pattern);
+
+/// <summary>
+/// One row of the S3 §4.4 table: a pure function from the request to a redirect (or null when the row does not apply to it).
+/// <paramref name="TargetProbe"/> is a path that only exists once the sibling PR that owns a pending row's target has shipped;
+/// a test fails when a pending row's probe already routes, so the row is moved to <see cref="LegacyRedirects.Active"/> in time.
+/// </summary>
+public sealed record LegacyRule(string Pattern, Func<LegacyRequest, LegacyOptions, LegacyRedirect?> Apply, string LiveFrom, string? TargetProbe = null);
+
+/// <summary>
+/// The old routes that the new navigation moved (S3 §4.4), each answered with a redirect to the page that replaced it.
+/// Rules match the exact path (case-insensitive, one optional trailing slash), never a prefix. Targets are built from constants and
+/// validated tokens only, so no visitor-supplied host or path is ever used (no open redirect), and no target is itself a source (no loop).
+/// </summary>
+public static class LegacyRedirects
+{
+    private const int Moved = 301;
+    private const int Found = 302;
+    private const int Permanent308 = 308;
+
+    private static readonly string[] Kinds = ["players", "alliances", "kingdoms"];
+
+    /// <summary>The rows that are served today.</summary>
+    public static IReadOnlyList<LegacyRule> Active { get; } =
+    [
+        new("/scout", Scout, "S3"),
+        new("/players", (r, _) => Auto(r, "/players", Typed("players", r.Without("type")), "/intel"), "S3"),
+        new("/alliances", (r, _) => Auto(r, "/alliances", Typed("alliances", r.Without("type")), "/intel"), "S3"),
+        new("/search", (r, _) => Auto(r, "/search", r.Query.ToList(), "/intel"), "S3"),
+        new("/players/search", (r, _) => Auto(r, "/players/search", Typed("players", r.Without("type")), "/intel"), "S3"),
+        new("/alliances/search", (r, _) => Auto(r, "/alliances/search", Typed("alliances", r.Without("type")), "/intel"), "S3"),
+        new("/players/lookup", PlayerLookup, "S3"),
+        new("/alliances/lookup", AllianceLookup, "S3"),
+        new("/kingdoms/go", KingdomGo, "S3"),
+        new("/kvk/go", KvkGo, "S3"),
+        new("/plans", Plans, "S3"),
+    ];
+
+    /// <summary>
+    /// The rows whose target does not exist yet. Not served. The sibling PR that creates the target moves the row to
+    /// <see cref="Active"/> in the same PR (S7-a events, S4-h watchlist, S4-e quiet, S3-c suggest).
+    /// </summary>
+    public static IReadOnlyList<LegacyRule> Pending { get; } =
+    [
+        new("/events", (r, _) => Auto(r, "/events", [], "/schedule"), "S7", "/schedule"),
+        new("/events/{kid}", EventsOfKingdom, "S7", "/schedule"),
+        new("/events/go", EventsGo, "S7", "/schedule"),
+        new("/watchlist", (r, _) => Auto(r, "/watchlist", r.Query.ToList(), "/intel/targets"), "S4", "/intel/targets"),
+        new("/history/quiet", Quiet, "S4"),
+        new("/search/suggest", (r, _) => Fixed(r, "/search/suggest", r.Query.ToList(), "/intel/suggest", Permanent308), "S3-c", "/intel/suggest"),
+        new("/players/suggest", (r, _) => Fixed(r, "/players/suggest", Typed("players", r.Without("type")), "/intel/suggest", Permanent308), "S3-c", "/intel/suggest"),
+        new("/alliances/suggest", (r, _) => Fixed(r, "/alliances/suggest", Typed("alliances", r.Without("type")), "/intel/suggest", Permanent308), "S3-c", "/intel/suggest"),
+    ];
+
+    /// <summary>The first segment of every legacy path (active or pending): a request outside this set is never looked at further.</summary>
+    public static readonly IReadOnlySet<string> FirstSegments = new HashSet<string>(StringComparer.Ordinal)
+    {
+        "scout", "players", "alliances", "search", "kingdoms", "kvk", "events", "watchlist", "history", "plans",
+    };
+
+    /// <summary>The exact-path form a rule matches on: lower case, one optional trailing slash removed, never empty.</summary>
+    public static string Normalise(string? path)
+    {
+        var text = string.IsNullOrEmpty(path) ? "/" : path.ToLowerInvariant();
+        if (text.Length > 1 && text[^1] == '/')
+            text = text[..^1];
+        return text;
+    }
+
+    /// <summary>The redirect for a GET or HEAD of <paramref name="path"/> with <paramref name="query"/>, or null when no active row applies.</summary>
+    public static LegacyRedirect? Match(string path, IReadOnlyList<KeyValuePair<string, string>> query, LegacyOptions options) =>
+        Run(Active, path, query, options);
+
+    /// <summary>The redirect a pending row would give (tests only: pending rows are not served).</summary>
+    public static LegacyRedirect? MatchPending(string path, IReadOnlyList<KeyValuePair<string, string>> query, LegacyOptions options) =>
+        Run(Pending, path, query, options);
+
+    private static LegacyRedirect? Run(IReadOnlyList<LegacyRule> rules, string path, IReadOnlyList<KeyValuePair<string, string>> query, LegacyOptions options)
+    {
+        var request = new LegacyRequest(Normalise(path), query);
+        foreach (var rule in rules)
+            if (rule.Apply(request, options) is { } hit)
+                return hit;
+        return null;
+    }
+
+    // ---- helpers ----
+
+    private static LegacyRedirect? Auto(LegacyRequest r, string source, List<KeyValuePair<string, string>> query, string target) =>
+        r.Path == source ? Fixed(r, source, query, target, null) : null;
+
+    /// <summary>A fixed-target row: "auto" status (301, or 302 in temporary mode) unless <paramref name="status"/> pins it.</summary>
+    private static LegacyRedirect? Fixed(LegacyRequest r, string source, List<KeyValuePair<string, string>> query, string target, int? status) =>
+        r.Path == source ? new LegacyRedirect(Url(target, query), status ?? -1, source) : null;
+
+    private static List<KeyValuePair<string, string>> Typed(string type, List<KeyValuePair<string, string>> rest)
+    {
+        rest.Insert(0, new("type", type));
+        return rest;
+    }
+
+    private static string Url(string path, IEnumerable<KeyValuePair<string, string>> query)
+    {
+        var pairs = query.Select(p => Uri.EscapeDataString(p.Key) + "=" + Uri.EscapeDataString(p.Value)).ToList();
+        return pairs.Count == 0 ? path : path + "?" + string.Join('&', pairs);
+    }
+
+    private static string K(int kid) => kid.ToString(CultureInfo.InvariantCulture);
+
+    private static LegacyRedirect To(string pattern, string location, int status = Found) => new(location, status, pattern);
+
+    /// <summary>Resolves an "auto" status (-1) with the redirect mode.</summary>
+    public static int StatusOf(LegacyRedirect hit, LegacyOptions options) => hit.Status == -1 ? (options.Temporary ? Found : Moved) : hit.Status;
+
+    // ---- rows ----
+
+    private static LegacyRedirect? Scout(LegacyRequest r, LegacyOptions o)
+    {
+        if (r.Path != "/scout")
+            return null;
+        var type = Kinds.FirstOrDefault(k => string.Equals(k, r.Get("type")?.Trim(), StringComparison.OrdinalIgnoreCase));
+        var compare = r.Get("compare") == "1";
+        var rest = r.Without("type", "compare");
+        if (type is not null)
+            rest.Insert(0, new("type", type));
+        return new LegacyRedirect(Url(compare ? "/intel/compare" : "/intel", rest), -1, "/scout");
+    }
+
+    private static LegacyRedirect? PlayerLookup(LegacyRequest r, LegacyOptions o)
+    {
+        if (r.Path != "/players/lookup")
+            return null;
+        var rest = r.Without("id");
+        if (IdParsing.TryParseGovernorId(r.Get("id"), out var id))
+            return To("/players/lookup", Url("/players/" + id, rest));
+        var text = (r.Get("id") ?? "").Trim();
+        rest.Insert(0, new("type", "players"));
+        if (text.Length > 0)
+            rest.Insert(1, new("q", text));
+        return To("/players/lookup", Url("/intel", rest));
+    }
+
+    private static LegacyRedirect? AllianceLookup(LegacyRequest r, LegacyOptions o)
+    {
+        if (r.Path != "/alliances/lookup")
+            return null;
+        var rest = r.Without("kid", "tag");
+        if (IdParsing.TryParseKingdomId(r.Get("kid"), out var kid) && IdParsing.TryParseAllianceTag(r.Get("tag"), out var tag))
+            return To("/alliances/lookup", Url($"/alliances/{K(kid)}/{Uri.EscapeDataString(tag)}", rest));
+        var text = string.Join(' ', new[] { r.Get("kid")?.Trim(), r.Get("tag")?.Trim() }.Where(s => !string.IsNullOrEmpty(s)));
+        rest.Insert(0, new("type", "alliances"));
+        if (text.Length > 0)
+            rest.Insert(1, new("q", text));
+        return To("/alliances/lookup", Url("/intel", rest));
+    }
+
+    private static LegacyRedirect? KingdomGo(LegacyRequest r, LegacyOptions o)
+    {
+        if (r.Path != "/kingdoms/go")
+            return null;
+        var rest = r.Without("kid");
+        if (IdParsing.TryParseKingdomId(r.Get("kid"), out var kid))
+            return To("/kingdoms/go", Url("/kingdoms/" + K(kid), rest));
+        var text = (r.Get("kid") ?? "").Trim();
+        rest.Insert(0, new("type", "kingdoms"));
+        if (text.Length > 0)
+            rest.Insert(1, new("q", text));
+        return To("/kingdoms/go", Url("/intel", rest));
+    }
+
+    private static LegacyRedirect? KvkGo(LegacyRequest r, LegacyOptions o)
+    {
+        if (r.Path != "/kvk/go")
+            return null;
+        var rest = r.Without("kid");
+        if (IdParsing.TryParseKingdomId(r.Get("kid"), out var kid))
+            return To("/kvk/go", Url("/kvk/" + K(kid), rest));
+        // The kvk page shows "No kingdom K found" for the text it is given.
+        var text = (r.Get("kid") ?? "").Trim();
+        if (text.Length > 0)
+            rest.Insert(0, new("kid", text));
+        return To("/kvk/go", Url("/kvk", rest));
+    }
+
+    private static LegacyRedirect? Plans(LegacyRequest r, LegacyOptions o) =>
+        r.Path == "/plans" && !o.PlansPageEnabled ? To("/plans", Url("/account", r.Query), Found) : null;
+
+    private static LegacyRedirect? EventsOfKingdom(LegacyRequest r, LegacyOptions o)
+    {
+        const string prefix = "/events/";
+        if (!r.Path.StartsWith(prefix, StringComparison.Ordinal) || r.Path.Length == prefix.Length)
+            return null;
+        var segment = r.Path[prefix.Length..];
+        if (!segment.All(char.IsAsciiDigit) || !int.TryParse(segment, NumberStyles.None, CultureInfo.InvariantCulture, out var kid) || !IdParsing.IsValidKingdomId(kid))
+            return null;
+        var rest = r.Query.ToList();
+        rest.Insert(0, new("kingdom", K(kid)));
+        return new LegacyRedirect(Url("/schedule", rest), -1, "/events/{kid}");
+    }
+
+    private static LegacyRedirect? EventsGo(LegacyRequest r, LegacyOptions o)
+    {
+        if (r.Path != "/events/go")
+            return null;
+        var rest = r.Without("kid");
+        if (IdParsing.TryParseKingdomId(r.Get("kid"), out var kid))
+            rest.Insert(0, new("kingdom", K(kid)));
+        return To("/events/go", Url("/schedule", rest));
+    }
+
+    private static LegacyRedirect? Quiet(LegacyRequest r, LegacyOptions o)
+    {
+        if (r.Path != "/history/quiet")
+            return null;
+        var rest = r.Without("a");
+        var parts = (r.Get("a") ?? "").Split('/', 2);
+        if (parts.Length == 2 && IdParsing.TryParseKingdomId(parts[0], out var kid) && IdParsing.TryParseAllianceTag(parts[1], out var tag))
+        {
+            rest.Insert(0, new("tab", "quiet"));
+            return To("/history/quiet", Url($"/alliances/{K(kid)}/{Uri.EscapeDataString(tag)}", rest));
+        }
+
+        // Without a valid "a" S4-e sends the visitor to their home alliance (it needs the visitor, so it is not a pure rule).
+        rest.Insert(0, new("type", "alliances"));
+        return To("/history/quiet", Url("/intel", rest));
+    }
+}
