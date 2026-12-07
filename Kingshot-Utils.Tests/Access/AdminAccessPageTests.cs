@@ -169,7 +169,7 @@ public class AdminAccessPageTests
 
         Assert.DoesNotContain("data-feature-sensitive", Row(html, "player.lookup"));
         Assert.Equal(FeatureCatalog.All.Count(x => x.Sensitivity != FeatureSensitivity.None), Regex.Matches(html, "data-feature-sensitive").Count);
-        Assert.Contains("Shield and burn status", Row(html, "player.shield-burn"));
+        Assert.Contains("Player shield and burn status", Row(html, "player.shield-burn"));
     }
 
     [Fact]

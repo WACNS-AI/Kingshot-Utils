@@ -449,7 +449,7 @@ public class ListFoldTests
         await RenderedForm
             .With(await PageAsync(owner, "/admin/access"), "/admin/access/save")
             .Single(x => x.ValueOf("featureKey") == "kvk.matchups")
-            .SubmitAsync(owner, "/admin/access", new Dictionary<string, string?> { ["audience"] = "plan:gone" });
+            .SubmitAsync(owner, "/admin/access", new Dictionary<string, string?> { ["level"] = "owner", ["alsoPlan"] = "gone" });
         Assert.True(await plans.DeleteAsync((await plans.ListAsync()).Single(p => p.Key == "gone").Id));
 
         var html = await PageAsync(owner, "/admin/access");
