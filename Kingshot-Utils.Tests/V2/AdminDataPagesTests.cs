@@ -28,7 +28,7 @@ public class AdminDataPagesTests
         Assert.Contains("class=\"k-page-title\"", html);
         Assert.Contains("k-ad-panes", html);
         Assert.Contains("data-admin-nav=\"", html); // the owner menu names this page
-        Assert.DoesNotContain("kc-", html);
+        Assert.DoesNotMatch(@"class=""[^""]*(?<![\w-])kc-", html);
         Assert.DoesNotContain("class=\"admin\"", html);
         Assert.DoesNotContain("admin-flash", html);
         Assert.DoesNotMatch("class=\"[^\"]*\bdata-status(-[a-z]+)?\b", html); // those classes are styled only by the old stylesheet

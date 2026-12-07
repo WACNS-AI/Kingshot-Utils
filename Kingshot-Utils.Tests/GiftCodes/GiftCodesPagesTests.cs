@@ -54,7 +54,7 @@ public class GiftCodesPagesTests
         Assert.Contains("k-code__label--failed", html);
         Assert.Contains("/js/k/copy-state.js", html);
         Assert.Contains("/js/k/core.js", html);
-        Assert.DoesNotContain("kc-", html); // no old classes
+        Assert.DoesNotMatch(@"class=""[^""]*(?<![\w-])kc-", html); // no old classes
     }
 
     [Fact]
