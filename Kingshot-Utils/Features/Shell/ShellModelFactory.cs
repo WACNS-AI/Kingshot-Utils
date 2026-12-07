@@ -37,7 +37,10 @@ public static class ShellModelFactory
         var ui = CultureInfo.CurrentUICulture;
         var request = ctx.Request;
         var section = (request.Path.Value ?? "/").Trim('/').Split('/')[0].ToLowerInvariant();
-        var returnUrl = $"{request.PathBase}{request.Path}{request.QueryString}";
+        // A set-password link's token is the page's credential: the sign-in link must not carry it into a URL, a log or a history.
+        var returnUrl = request.Path.StartsWithSegments("/account/set-password", StringComparison.OrdinalIgnoreCase)
+            ? "/account"
+            : $"{request.PathBase}{request.Path}{request.QueryString}";
 
         var hidden = await HiddenSectionsAsync(services, log, ct);
 
@@ -162,7 +165,7 @@ public static class ShellModelFactory
             )
             .OrderBy(q => q.Key, StringComparer.Ordinal)
             .SelectMany(q => q.Value.OrderBy(v => v, StringComparer.Ordinal).Select(v => new KeyValuePair<string, string?>(q.Key, v)));
-        return reExecuted is not null
+        return Diagnostics.SensitivePaths.Redact(reExecuted is not null
             ? UriHelper.BuildAbsolute(
                 request.Scheme,
                 request.Host,
@@ -170,7 +173,7 @@ public static class ShellModelFactory
                 reExecuted.OriginalPath,
                 QueryString.Create(kept)
             )
-            : UriHelper.BuildAbsolute(request.Scheme, request.Host, request.PathBase, request.Path, QueryString.Create(kept));
+            : UriHelper.BuildAbsolute(request.Scheme, request.Host, request.PathBase, request.Path, QueryString.Create(kept)))!;
     }
 
     /// <summary>The address a link preview names: the page, plus the query keys that decide what a compare page shows.</summary>
@@ -182,7 +185,7 @@ public static class ShellModelFactory
             "/alliances/compare" => new[] { "a", "b" },
             _ => Array.Empty<string>(),
         };
-        var url = $"{request.Scheme}://{request.Host}{request.PathBase}{request.Path}";
+        var url = Diagnostics.SensitivePaths.Redact($"{request.Scheme}://{request.Host}{request.PathBase}{request.Path}");
         return url
             + QueryString.Create(
                 keys.Where(request.Query.ContainsKey).SelectMany(k => request.Query[k].Select(v => new KeyValuePair<string, string?>(k, v)))

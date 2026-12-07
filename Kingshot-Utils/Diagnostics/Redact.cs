@@ -50,7 +50,8 @@ public static partial class Redact
             return text ?? "";
         try
         {
-            var hidden = SecretParam().Replace(text, m => m.Groups[1].Value + "=***");
+            var hidden = SensitivePaths.Redact(text)!;
+            hidden = SecretParam().Replace(hidden, m => m.Groups[1].Value + "=***");
             hidden = BearerToken().Replace(hidden, "Bearer ***");
             hidden = UrlCredentials().Replace(hidden, "$1***@");
             hidden = UrlSlashPassword().Replace(hidden, "$1***@");

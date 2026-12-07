@@ -20,6 +20,11 @@ public class ViewAsPolicyTests
     [InlineData("/account/link/Discord")]
     [InlineData("/account/unlink/Google")]
     [InlineData("/account/primary-email/Google")]
+    [InlineData("/account/password/change")]
+    [InlineData("/account/password/remove")]
+    [InlineData("/account/set-password/abc123")]
+    [InlineData("/signin/password")]
+    [InlineData("/Signin/Password/New")]
     [InlineData("/account/delete")]
     [InlineData("/account/claim")]
     [InlineData("/account/claim/4/withdraw")]
@@ -83,7 +88,7 @@ public class ViewAsPolicyTests
     [Fact]
     public void Never_list_matches_the_documented_prefixes() =>
         Assert.Equal(
-            ["/admin", "/signin", "/account/link", "/account/unlink", "/account/primary-email", "/account/delete", "/account/claim", "/privacy/delete-data", "/privacy/remove-player", "/plans"],
+            ["/admin", "/signin", "/account/link", "/account/unlink", "/account/primary-email", "/account/password", "/account/set-password", "/account/delete", "/account/claim", "/privacy/delete-data", "/privacy/remove-player", "/plans"],
             ViewAsPolicy.NeverPrefixes
         );
 

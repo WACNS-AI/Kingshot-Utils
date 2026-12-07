@@ -118,7 +118,7 @@ public sealed class AuthProviderStore(IMySqlDb db, ISecretProtector protector, I
         await db.ExecuteScalarAsync<int>(
             """
             SELECT COUNT(*) FROM users u
-            WHERE u.password_hash IS NULL
+            WHERE NOT EXISTS (SELECT 1 FROM user_passwords p WHERE p.user_id = u.id AND p.password_hash IS NOT NULL)
               AND EXISTS (SELECT 1 FROM user_logins l WHERE l.user_id = u.id AND l.provider = @provider)
               AND NOT EXISTS (SELECT 1 FROM user_logins l WHERE l.user_id = u.id AND l.provider <> @provider)
             """,

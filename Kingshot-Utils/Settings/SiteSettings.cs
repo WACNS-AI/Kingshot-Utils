@@ -797,6 +797,35 @@ public sealed record SiteSettings
     /// <summary>The most "view as user" sessions that may be started in one hour (the owner's own guard against a stolen session).</summary>
     public int ViewAsMaxStartsPerHour { get; init; } = 20;
 
+    // ---------------------------------------------------------------- Email sign-in (Admin → Users) --
+
+    public const int MinPasswordMinLength = 8;
+    public const int MaxPasswordMinLength = 64;
+    public const int MinPasswordLockoutAttempts = 3;
+    public const int MaxPasswordLockoutAttempts = 20;
+    public const int MinPasswordLockoutMinutes = 1;
+    public const int MaxPasswordLockoutMinutes = 1440;
+    public const int MinSetPasswordLinkHours = 1;
+    public const int MaxSetPasswordLinkHours = 168;
+
+    /// <summary>Email and password appears on the sign-in page and works. Off by default: the owner switches it on when ready.</summary>
+    public bool PasswordSigninEnabled { get; init; } = false;
+
+    /// <summary>Anyone may create an account with an email and a password. Off by default: the email cannot be verified until email sending exists.</summary>
+    public bool PasswordSignupEnabled { get; init; } = false;
+
+    /// <summary>The shortest password accepted.</summary>
+    public int PasswordMinLength { get; init; } = 12;
+
+    /// <summary>Wrong passwords within the lockout window that lock the account.</summary>
+    public int PasswordLockoutAttempts { get; init; } = 5;
+
+    /// <summary>The window the wrong passwords are counted in, and how long the account stays locked.</summary>
+    public int PasswordLockoutMinutes { get; init; } = 15;
+
+    /// <summary>How long a set-password link lives.</summary>
+    public int SetPasswordLinkHours { get; init; } = 24;
+
     // ---------------------------------------------------------------- Bear Hunt (Admin → Bear Hunt) --
 
     /// <summary>The Bear Hunt views look at this many of the latest hunts.</summary>

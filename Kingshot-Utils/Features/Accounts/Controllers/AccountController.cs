@@ -28,7 +28,8 @@ public sealed class AccountController(
     GovernorClaimStore claims,
     IUserPreferenceStore preferences,
     ViewAs.ViewAsStore viewAsStore,
-    ViewAs.ViewAsService viewAs
+    ViewAs.ViewAsService viewAs,
+    PasswordAccountService passwords
 ) : Controller
 {
     private const string ProviderItem = "provider";
@@ -50,6 +51,9 @@ public sealed class AccountController(
         "playercleared",
         "claimed",
         "withdrawn",
+        "passwordset",
+        "passwordchanged",
+        "passwordremoved",
     ];
     private static readonly string[] AccountErrors =
     [
@@ -69,6 +73,11 @@ public sealed class AccountController(
         "playerheld",
         "claimsoff",
         "claimfree",
+        "passwordwrong",
+        "passwordweak",
+        "passwordmismatch",
+        "passwordlocked",
+        "passwordlast",
     ];
     private static readonly string[] ClaimErrors = ["file", "type", "size", "limit", "duplicate"];
 
@@ -89,7 +98,14 @@ public sealed class AccountController(
             Response.Headers["X-Robots-Tag"] = "noindex";
         }
 
-        return View("SignIn", new SignInModel(EnabledProviders(), safe, Whitelist(error, SignInErrors)));
+        var s = await settings.GetAsync(ct);
+        return View(
+            "SignIn",
+            new SignInModel(EnabledProviders(), safe, Whitelist(error, SignInErrors))
+            {
+                Password = s.PasswordSigninEnabled ? new PasswordFormModel(s.PasswordMinLength, s.PasswordSignupEnabled) : null,
+            }
+        );
     }
 
     [HttpPost("signin/{provider}")]
@@ -156,21 +172,7 @@ public sealed class AccountController(
         return LocalRedirect(returnUrl);
     }
 
-    /// <summary>Puts the account's saved theme on this browser, so the next page already shows it. A failed read leaves the cookie as it was.</summary>
-    private async Task ApplySavedThemeAsync(long userId, CancellationToken ct)
-    {
-        try
-        {
-            if (await preferences.GetThemeAsync(userId, ct) is { } saved)
-            {
-                ThemeCookie.Write(Response, Request, saved);
-            }
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            // The theme is cosmetic; signing in must not fail because it could not be read.
-        }
-    }
+    private Task ApplySavedThemeAsync(long userId, CancellationToken ct) => SignInTheme.ApplyAsync(HttpContext, preferences, userId, ct);
 
     private async Task<IActionResult> LinkCallbackAsync(string linkItem, ExternalIdentity identity, CancellationToken ct)
     {
@@ -248,6 +250,8 @@ public sealed class AccountController(
                 ClaimsOpen = ClaimsOpen(s),
                 ContactGovernorId = s.ClaimContactGovernorId,
                 ClaimsPage = await claims.ForClaimantPagedAsync(user.Id, PageRequest.From(claimsPage, s.ListPageSize), ct),
+                Password = await passwords.GetStatusAsync(user.Id, ct),
+                PasswordMinLength = s.PasswordMinLength,
                 ViewedByOwnerUtc = s.ViewAsNotifyUser ? await viewAsStore.LastViewedAsync(user.Id, ct) : null,
                 MovedAway = await claims.MovedAwayFromAsync(
                     user.Id,
@@ -292,7 +296,10 @@ public sealed class AccountController(
         if (user.Logins.All(l => l.Provider != name))
             return Redirect("/account?r=notlinked");
 
-        return Redirect(await accounts.UnlinkAsync(userId, name, ct) ? "/account?r=unlinked" : "/account?r=lastlogin");
+        var passwordOn = (await settings.GetAsync(ct)).PasswordSigninEnabled;
+        return Redirect(
+            await accounts.UnlinkAsync(userId, name, ct, passwordCounts: passwordOn) ? "/account?r=unlinked" : "/account?r=lastlogin"
+        );
     }
 
     [HttpPost("account/primary-email/{provider}")]

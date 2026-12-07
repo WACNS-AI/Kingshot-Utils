@@ -11,6 +11,10 @@
     "queries": 20,
     "ms": 250
   },
+  "account/set-password/{token}": {
+    "queries": 4,
+    "ms": 250
+  },
   "account/claim": {
     "queries": 5,
     "ms": 250

@@ -56,6 +56,8 @@ Kingshot_Utils.Features.Accounts.GovernorLinkStore
     Singleton Kingshot_Utils.Features.Accounts.GovernorLinkStore
 Kingshot_Utils.Features.Accounts.HomeKingdomResolver
     Scoped Kingshot_Utils.Features.Accounts.HomeKingdomResolver
+Kingshot_Utils.Features.Accounts.PasswordAccountService
+    Singleton Kingshot_Utils.Features.Accounts.PasswordAccountService
 Kingshot_Utils.Features.Accounts.ProviderOptionsSetup
     Singleton Kingshot_Utils.Features.Accounts.ProviderOptionsSetup
 Kingshot_Utils.Features.Accounts.UserDirectory

@@ -103,7 +103,7 @@ public sealed partial class RequestLogMiddleware(
     internal static RequestLogEntry? Build(HttpContext context, SiteSettings s, DateTime utc, TimeSpan elapsed, bool failed)
     {
         var request = context.Request;
-        var path = request.PathBase.Add(request.Path).Value ?? "/";
+        var path = Diagnostics.SensitivePaths.Redact(request.PathBase.Add(request.Path).Value) ?? "/";
         if (Diagnostics.HealthEndpoint.IsHealthPath(request.Path.Value))
             return null; // the deploy check and uptime pings stay out of the traffic log
         var isStatic = IsStatic(path);
@@ -183,6 +183,7 @@ public sealed partial class RequestLogMiddleware(
 
     internal static string? RefererWithoutQuery(string referer)
     {
+        referer = Diagnostics.SensitivePaths.Redact(referer) ?? "";
         var boundary = referer.AsSpan().IndexOfAny('?', '#');
         var path = boundary < 0 ? referer : referer[..boundary];
         return path.Length == 0 ? null : path;

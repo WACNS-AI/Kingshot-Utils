@@ -18,6 +18,8 @@ public class MigrationRunnerTests
             var table in new[]
             {
                 "view_as_sessions",
+                "user_passwords",
+                "password_links",
                 "advisor_accounts",
                 "site_requests",
                 "governor_claims",
@@ -141,6 +143,7 @@ public class MigrationRunnerTests
                 "0050_user_preference",
                 "0051_alliance_accent",
                 "0052_view_as_user",
+                "0053_password_signin",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );

@@ -204,6 +204,11 @@
     gap: var(--k-space-4);
   }
 
+  .k-auth-form {
+    display: grid;
+    gap: var(--k-space-3);
+  }
+
   .k-auth-lede {
     color: var(--k-text);
   }

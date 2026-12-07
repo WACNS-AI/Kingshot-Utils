@@ -3,7 +3,36 @@ using Kingshot_Utils.Paging;
 
 namespace Kingshot_Utils.Features.Accounts;
 
-public sealed record SignInModel(IReadOnlyList<string> Providers, string ReturnUrl, string? Error);
+public sealed record SignInModel(IReadOnlyList<string> Providers, string ReturnUrl, string? Error)
+{
+    /// <summary>The email and password block; null while that sign-in is switched off.</summary>
+    public PasswordFormModel? Password { get; init; }
+}
+
+/// <summary>The email and password forms of the sign-in page. The error codes are whitelisted words the page turns into a message.</summary>
+public sealed record PasswordFormModel(int MinLength, bool SignUpEnabled)
+{
+    /// <summary>The email typed into the sign-in form, put back after a refusal. Never goes into a URL.</summary>
+    public string? Email { get; init; }
+
+    /// <summary>invalid, ip or banned.</summary>
+    public string? SignInError { get; init; }
+
+    /// <summary>invalid, name, taken, weak, mismatch or ip.</summary>
+    public string? SignUpError { get; init; }
+
+    public string? SignUpName { get; init; }
+    public string? SignUpEmail { get; init; }
+}
+
+/// <summary>The set-password form. The token is the one in the page's own address.</summary>
+public sealed record SetPasswordModel(string Token, string Email, int MinLength)
+{
+    /// <summary>weak.TooShort, weak.Common and so on, or mismatch.</summary>
+    public string? Error { get; init; }
+
+    public bool Done { get; init; }
+}
 
 public sealed record EmailInUseModel(string Attempted, IReadOnlyList<string> ExistingProviders, IReadOnlyList<string> EnabledProviders);
 
@@ -38,6 +67,12 @@ public sealed record AccountModel(
 
     /// <summary>Approved claims that recently took this account's player.</summary>
     public IReadOnlyList<GovernorClaim> MovedAway { get; init; } = [];
+
+    /// <summary>The account's email sign-in, or null when it has none.</summary>
+    public PasswordStatus? Password { get; init; }
+
+    /// <summary>The shortest password the site accepts (for the form's hint).</summary>
+    public int PasswordMinLength { get; init; } = 12;
 }
 
 /// <summary>The claim form for <see cref="GovernorId"/>. <see cref="Error"/> is a whitelisted code from the last try.</summary>

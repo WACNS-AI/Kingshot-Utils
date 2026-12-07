@@ -17,7 +17,9 @@ public sealed record UserAccount(
     DateTime? LastSeenUtc,
     DateTime? BannedUtc,
     IReadOnlyList<string> Roles,
-    IReadOnlyList<UserLogin> Logins
+    IReadOnlyList<UserLogin> Logins,
+    string? PasswordEmail = null,
+    bool HasPassword = false
 );
 
 public abstract record SignInOutcome
@@ -64,6 +66,12 @@ public sealed class AccountService(IMySqlDb db, TimeProvider time)
         public DateTime CreatedUtc { get; set; }
         public DateTime? LastSeenUtc { get; set; }
         public DateTime? BannedUtc { get; set; }
+    }
+
+    private sealed class PasswordRow
+    {
+        public string Email { get; set; } = "";
+        public bool HasPassword { get; set; }
     }
 
     private sealed class LoginRow
@@ -245,6 +253,11 @@ public sealed class AccountService(IMySqlDb db, TimeProvider time)
             new { userId },
             ct: ct
         );
+        var password = await db.QuerySingleOrDefaultAsync<PasswordRow>(
+            "SELECT email AS Email, password_hash IS NOT NULL AS HasPassword FROM user_passwords WHERE user_id = @userId",
+            new { userId },
+            ct: ct
+        );
         return new UserAccount(
             row.Id,
             row.DisplayName,
@@ -256,7 +269,9 @@ public sealed class AccountService(IMySqlDb db, TimeProvider time)
             row.LastSeenUtc,
             row.BannedUtc,
             roles,
-            logins.Select(l => new UserLogin(l.Provider, l.Email, l.EmailVerified, l.CreatedUtc)).ToList()
+            logins.Select(l => new UserLogin(l.Provider, l.Email, l.EmailVerified, l.CreatedUtc)).ToList(),
+            password?.Email,
+            password?.HasPassword ?? false
         );
     }
 
@@ -377,8 +392,12 @@ public sealed class AccountService(IMySqlDb db, TimeProvider time)
         return result;
     }
 
-    /// <summary>Removes a login. Refused (false) when it is the account's last one or does not exist.</summary>
-    public async Task<bool> UnlinkAsync(long userId, string provider, CancellationToken ct = default)
+    /// <summary>
+    /// Removes a login. Refused (false) when it is the account's last way to sign in or does not exist. A set password counts as a
+    /// way in only when <paramref name="passwordCounts"/> is true, which the caller passes only while password sign-in is switched
+    /// on: with it off a password cannot be used, so unlinking the last provider would lock the user out.
+    /// </summary>
+    public async Task<bool> UnlinkAsync(long userId, string provider, CancellationToken ct = default, bool passwordCounts = false)
     {
         var removed = false;
         await db.InTransactionAsync(
@@ -397,7 +416,16 @@ public sealed class AccountService(IMySqlDb db, TimeProvider time)
                         cancellationToken: ct
                     )
                 );
-                if (count <= 1)
+                // A password counts as a way in too, once it is set and password sign-in is on.
+                var passwords = !passwordCounts ? 0 : await conn.ExecuteScalarAsync<long>(
+                    new CommandDefinition(
+                        "SELECT COUNT(*) FROM user_passwords WHERE user_id = @userId AND password_hash IS NOT NULL",
+                        new { userId },
+                        tx,
+                        cancellationToken: ct
+                    )
+                );
+                if (count + passwords <= 1)
                 {
                     return;
                 }

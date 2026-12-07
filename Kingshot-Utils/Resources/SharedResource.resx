@@ -3483,4 +3483,103 @@
   <data name="Admin.Users.Error.viewas-locked" xml:space="preserve"><value>Too many wrong passwords. Try again in a few minutes.</value></data>
   <data name="Admin.Users.Error.viewas-password" xml:space="preserve"><value>The password was wrong. No session was started.</value></data>
   <data name="Admin.Users.Error.viewas-range" xml:space="preserve"><value>Nothing was saved: the session length is 5 to 120 minutes and the hourly limit 1 to 200.</value></data>
+  <data name="Auth.Password.Title" xml:space="preserve"><value>Email and password</value></data>
+  <data name="Auth.Password.Or" xml:space="preserve"><value>Or sign in with your email</value></data>
+  <data name="Auth.Password.Email" xml:space="preserve"><value>Email address</value></data>
+  <data name="Auth.Password.Password" xml:space="preserve"><value>Password</value></data>
+  <data name="Auth.Password.Confirm" xml:space="preserve"><value>Confirm password</value></data>
+  <data name="Auth.Password.Rule" xml:space="preserve"><value>At least {0} characters. Avoid common passwords.</value></data>
+  <data name="Auth.Password.Submit" xml:space="preserve"><value>Sign in with email</value></data>
+  <data name="Auth.Password.Error.invalid" xml:space="preserve"><value>The email or password is not right. After several wrong tries, sign-in for that email pauses for a while.</value></data>
+  <data name="Auth.Password.Error.ip" xml:space="preserve"><value>Too many tries from this connection. Please wait a few minutes and try again.</value></data>
+  <data name="Auth.Password.Error.banned" xml:space="preserve"><value>This account is not allowed to sign in.</value></data>
+  <data name="Auth.Password.SignUp.Title" xml:space="preserve"><value>Create an account with your email</value></data>
+  <data name="Auth.Password.SignUp.Name" xml:space="preserve"><value>Name (optional)</value></data>
+  <data name="Auth.Password.SignUp.Submit" xml:space="preserve"><value>Create account</value></data>
+  <data name="Auth.Password.SignUp.Note" xml:space="preserve"><value>We cannot check yet that this address is yours, so it is not used to join other accounts.</value></data>
+  <data name="Auth.Password.SignUp.Error.invalid" xml:space="preserve"><value>That does not look like an email address.</value></data>
+  <data name="Auth.Password.SignUp.Error.name" xml:space="preserve"><value>That name cannot be used. Use up to 100 letters or numbers.</value></data>
+  <data name="Auth.Password.SignUp.Error.taken" xml:space="preserve"><value>That email cannot be used to create an account.</value></data>
+  <data name="Auth.Password.SignUp.Error.mismatch" xml:space="preserve"><value>The two passwords are not the same.</value></data>
+  <data name="Auth.Password.SignUp.Error.ip" xml:space="preserve"><value>Too many tries from this connection. Please wait a few minutes and try again.</value></data>
+  <data name="Auth.Password.SignUp.Error.weak.TooShort" xml:space="preserve"><value>That password is too short.</value></data>
+  <data name="Auth.Password.SignUp.Error.weak.TooLong" xml:space="preserve"><value>That password is too long (128 characters at most).</value></data>
+  <data name="Auth.Password.SignUp.Error.weak.Common" xml:space="preserve"><value>That password is too common. Choose another.</value></data>
+  <data name="Auth.Password.SignUp.Error.weak.SameAsEmail" xml:space="preserve"><value>The password cannot be your email address.</value></data>
+  <data name="Auth.SetPassword.Title" xml:space="preserve"><value>Set your password</value></data>
+  <data name="Auth.SetPassword.For" xml:space="preserve"><value>Choose a password for</value></data>
+  <data name="Auth.SetPassword.New" xml:space="preserve"><value>New password</value></data>
+  <data name="Auth.SetPassword.Submit" xml:space="preserve"><value>Save password</value></data>
+  <data name="Auth.SetPassword.Done" xml:space="preserve"><value>Your password is saved.</value></data>
+  <data name="Auth.SetPassword.DoneOff" xml:space="preserve"><value>Email sign-in is switched off on this site right now. Try again later, or ask the site owner.</value></data>
+  <data name="Auth.SetPassword.InvalidTitle" xml:space="preserve"><value>This link does not work</value></data>
+  <data name="Auth.SetPassword.Invalid" xml:space="preserve"><value>This link is not valid any more. It may have expired, been used already, or been replaced. Ask the site owner for a new one.</value></data>
+  <data name="Auth.SetPassword.Error.mismatch" xml:space="preserve"><value>The two passwords are not the same. Nothing was saved.</value></data>
+  <data name="Auth.SetPassword.Error.weak.TooShort" xml:space="preserve"><value>That password is too short. Nothing was saved.</value></data>
+  <data name="Auth.SetPassword.Error.weak.TooLong" xml:space="preserve"><value>That password is too long (128 characters at most). Nothing was saved.</value></data>
+  <data name="Auth.SetPassword.Error.weak.Common" xml:space="preserve"><value>That password is too common. Choose another. Nothing was saved.</value></data>
+  <data name="Auth.SetPassword.Error.weak.SameAsEmail" xml:space="preserve"><value>The password cannot be your email address. Nothing was saved.</value></data>
+  <data name="Account.Password.Title" xml:space="preserve"><value>Email sign-in</value></data>
+  <data name="Account.Password.On" xml:space="preserve"><value>Email sign-in is on for</value></data>
+  <data name="Account.Password.Pending" xml:space="preserve"><value>Email sign-in is set up for the address below, but no password is set yet. Ask the site owner for a link:</value></data>
+  <data name="Account.Password.Current" xml:space="preserve"><value>Current password</value></data>
+  <data name="Account.Password.New" xml:space="preserve"><value>New password</value></data>
+  <data name="Account.Password.Change" xml:space="preserve"><value>Change password</value></data>
+  <data name="Account.Password.Remove" xml:space="preserve"><value>Remove password</value></data>
+  <data name="Account.Password.Remove.Ask" xml:space="preserve"><value>Remove email sign-in from this account?</value></data>
+  <data name="Account.Password.Remove.Body" xml:space="preserve"><value>You will sign in only with your linked providers. Other devices are signed out.</value></data>
+  <data name="Account.Password.Remove.Confirm" xml:space="preserve"><value>Remove password</value></data>
+  <data name="Account.Password.Last" xml:space="preserve"><value>This is your only way to sign in, so the password cannot be removed. Link another sign-in method first.</value></data>
+  <data name="Account.Done.passwordset" xml:space="preserve"><value>Your password is saved and you are signed in.</value></data>
+  <data name="Account.Done.passwordchanged" xml:space="preserve"><value>Your password is changed. Other devices are signed out.</value></data>
+  <data name="Account.Done.passwordremoved" xml:space="preserve"><value>The password is removed. Other devices are signed out.</value></data>
+  <data name="Account.Error.passwordwrong" xml:space="preserve"><value>The current password is not right. Nothing was changed.</value></data>
+  <data name="Account.Error.passwordweak" xml:space="preserve"><value>The new password is too short or too common. Nothing was changed.</value></data>
+  <data name="Account.Error.passwordmismatch" xml:space="preserve"><value>The two new passwords are not the same. Nothing was changed.</value></data>
+  <data name="Account.Error.passwordlocked" xml:space="preserve"><value>Too many wrong passwords. Please wait a while and try again.</value></data>
+  <data name="Account.Error.passwordlast" xml:space="preserve"><value>The password is your only way to sign in, so it cannot be removed.</value></data>
+  <data name="Admin.Users.Pw.Settings" xml:space="preserve"><value>Email sign-in</value></data>
+  <data name="Admin.Users.Pw.SettingsHelp" xml:space="preserve"><value>Email and password sign-in is off until you switch it on. Owner-created accounts can sign in once it is on.</value></data>
+  <data name="Admin.Users.Pw.Set.Signin" xml:space="preserve"><value>Allow signing in with email and password</value></data>
+  <data name="Admin.Users.Pw.Set.Signup" xml:space="preserve"><value>Let anyone create an account with an email (the email cannot be verified yet)</value></data>
+  <data name="Admin.Users.Pw.Set.MinLength" xml:space="preserve"><value>Shortest password</value></data>
+  <data name="Admin.Users.Pw.Set.MinLengthHelp" xml:space="preserve"><value>Between 8 and 64 characters.</value></data>
+  <data name="Admin.Users.Pw.Set.Attempts" xml:space="preserve"><value>Wrong passwords before an account locks</value></data>
+  <data name="Admin.Users.Pw.Set.AttemptsHelp" xml:space="preserve"><value>Between 3 and 20, counted within the lock time below.</value></data>
+  <data name="Admin.Users.Pw.Set.LockMinutes" xml:space="preserve"><value>Lock time (minutes)</value></data>
+  <data name="Admin.Users.Pw.Set.LockMinutesHelp" xml:space="preserve"><value>Between 1 and 1440. Also the window the wrong passwords are counted in.</value></data>
+  <data name="Admin.Users.Pw.Set.LinkHours" xml:space="preserve"><value>Set-password link life (hours)</value></data>
+  <data name="Admin.Users.Pw.Set.LinkHoursHelp" xml:space="preserve"><value>Between 1 and 168. A link works once.</value></data>
+  <data name="Admin.Users.Pw.Create" xml:space="preserve"><value>Create an account</value></data>
+  <data name="Admin.Users.Pw.CreateHelp" xml:space="preserve"><value>You do not choose a password. You get a link to hand over; the person opens it and sets their own.</value></data>
+  <data name="Admin.Users.Pw.Name" xml:space="preserve"><value>Display name</value></data>
+  <data name="Admin.Users.Pw.Email" xml:space="preserve"><value>Email address</value></data>
+  <data name="Admin.Users.Pw.RoleNote" xml:space="preserve"><value>The account gets the ordinary user role. Ownership moves only through Make owner.</value></data>
+  <data name="Admin.Users.Pw.CreateButton" xml:space="preserve"><value>Create account and get link</value></data>
+  <data name="Admin.Users.Pw.Summary" xml:space="preserve"><value>Email sign-in</value></data>
+  <data name="Admin.Users.Pw.AddHelp" xml:space="preserve"><value>Give this account an email sign-in. You get a one-time link to hand over so the person can set a password.</value></data>
+  <data name="Admin.Users.Pw.AddButton" xml:space="preserve"><value>Add email sign-in</value></data>
+  <data name="Admin.Users.Pw.StateOn" xml:space="preserve"><value>Email sign-in is on:</value></data>
+  <data name="Admin.Users.Pw.StatePending" xml:space="preserve"><value>Waiting for the person to set a password:</value></data>
+  <data name="Admin.Users.Pw.LinkUntil" xml:space="preserve"><value>Link works until</value></data>
+  <data name="Admin.Users.Pw.NewLink" xml:space="preserve"><value>New set-password link</value></data>
+  <data name="Admin.Users.Pw.Revoke" xml:space="preserve"><value>Revoke link</value></data>
+  <data name="Admin.Users.Pw.Remove" xml:space="preserve"><value>Remove password</value></data>
+  <data name="Admin.Users.Pw.RemoveConfirm" xml:space="preserve"><value>Remove email sign-in from this account? It is refused if it is the account's only way in.</value></data>
+  <data name="Admin.Users.Pw.LinkTitle" xml:space="preserve"><value>Set-password link</value></data>
+  <data name="Admin.Users.Pw.LinkOnce" xml:space="preserve"><value>This link is shown only once and cannot be shown again. Copy it now and send it to the person. A new link replaces this one.</value></data>
+  <data name="Admin.Users.Pw.LinkLabel" xml:space="preserve"><value>One-time link</value></data>
+  <data name="Admin.Users.Pw.LinkHelp" xml:space="preserve"><value>Whoever opens it first can set the password.</value></data>
+  <data name="Admin.Users.Pw.LinkCopy" xml:space="preserve"><value>Copy link</value></data>
+  <data name="Admin.Users.Pw.LinkBack" xml:space="preserve"><value>Back to users</value></data>
+  <data name="Admin.Users.Done.pw-settings" xml:space="preserve"><value>Email sign-in settings saved.</value></data>
+  <data name="Admin.Users.Done.pw-revoked" xml:space="preserve"><value>The link is revoked.</value></data>
+  <data name="Admin.Users.Done.pw-removed" xml:space="preserve"><value>Email sign-in is removed from that account.</value></data>
+  <data name="Admin.Users.Error.pw-email" xml:space="preserve"><value>That does not look like an email address.</value></data>
+  <data name="Admin.Users.Error.pw-name" xml:space="preserve"><value>Enter a display name of up to 100 characters.</value></data>
+  <data name="Admin.Users.Error.pw-taken" xml:space="preserve"><value>Another account already uses that email for sign-in.</value></data>
+  <data name="Admin.Users.Error.pw-range" xml:space="preserve"><value>Nothing was saved: minimum length 8 to 64, wrong passwords 3 to 20, lock time 1 to 1440 minutes, link life 1 to 168 hours.</value></data>
+  <data name="Admin.Users.Error.pw-none" xml:space="preserve"><value>That account has no email sign-in.</value></data>
+  <data name="Admin.Users.Error.pw-last" xml:space="preserve"><value>It is that account's only way to sign in, so it was kept. Delete the account instead if it should go.</value></data>
+  <data name="Admin.Users.Error.pw-have" xml:space="preserve"><value>That account already has an email sign-in. Issue a new link instead.</value></data>
 </root>

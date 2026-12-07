@@ -10,7 +10,9 @@
     ViewData["Title"] = L["Account.Title"].Value;
     ViewData[PageWidth.Key] = PageWidth.Reading;
     var user = Model.User;
-    var canUnlink = user.Logins.Count > 1;
+    // A set password is a way in too, but only while password sign-in is on (with it off the password cannot be used).
+    var passwordUsable = user.HasPassword && (await SafeSettings.GetAsync()).PasswordSigninEnabled;
+    var canUnlink = user.Logins.Count > 1 || (passwordUsable && user.Logins.Count > 0);
     var claimsOpen = Model.Claims.Any(c => c.Status == GovernorClaimStatus.Open)
         || Context.Request.Query.ContainsKey("claims")
         || Model.Done is "claimed" or "withdrawn";
@@ -319,6 +321,49 @@
             <p class="k-account-help">@L["Account.Unlink.Last"]</p>
         }
     </section>
+
+    @if (Model.Password is { } pwd)
+    {
+        <section id="acct-password" class="k-card k-account-sec" aria-labelledby="acct-password-title" data-account-password>
+            <h2 id="acct-password-title" class="k-account-title">@L["Account.Password.Title"]</h2>
+            <p class="k-account-help">
+                @L[pwd.HasPassword ? "Account.Password.On" : "Account.Password.Pending"]
+                <span dir="ltr" data-account-password-email>@pwd.Email</span>
+            </p>
+            @if (pwd.HasPassword)
+            {
+                <form method="post" action="/account/password/change" class="k-auth-form" data-password-change-form novalidate>
+                    @Html.AntiForgeryToken()
+                    <k-field label="@L["Account.Password.Current"].Value">
+                        <input id="pw-current" name="currentPassword" type="password" maxlength="128" dir="ltr" autocomplete="current-password" required />
+                    </k-field>
+                    <k-field label="@L["Account.Password.New"].Value" hint="@string.Format(L["Auth.Password.Rule"].Value, Model.PasswordMinLength)">
+                        <input id="pw-new" name="newPassword" type="password" minlength="@Model.PasswordMinLength" maxlength="128" dir="ltr" autocomplete="new-password" required />
+                    </k-field>
+                    <k-field label="@L["Auth.Password.Confirm"].Value">
+                        <input id="pw-confirm" name="confirmPassword" type="password" maxlength="128" dir="ltr" autocomplete="new-password" required />
+                    </k-field>
+                    <div class="k-account-actions">
+                        <k-button type="submit">@L["Account.Password.Change"]</k-button>
+                    </div>
+                </form>
+                @if (user.Logins.Count > 0)
+                {
+                    <k-confirm trigger="@L["Account.Password.Remove"].Value" question="@L["Account.Password.Remove.Ask"].Value">
+                        <p class="k-account-help">@L["Account.Password.Remove.Body"]</p>
+                        <form method="post" action="/account/password/remove" data-password-remove-form>
+                            @Html.AntiForgeryToken()
+                            <k-button type="submit" kind="glass" class="k-danger">@L["Account.Password.Remove.Confirm"]</k-button>
+                        </form>
+                    </k-confirm>
+                }
+                else
+                {
+                    <p class="k-account-help" data-password-last>@L["Account.Password.Last"]</p>
+                }
+            }
+        </section>
+    }
 
     @if (Model.AddableProviders.Count > 0)
     {
