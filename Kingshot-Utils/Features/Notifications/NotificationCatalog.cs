@@ -51,7 +51,7 @@ public sealed record NotificationDefaults(
 public sealed class NotificationCatalog : INotificationCatalog
 {
     private static NotificationType T(string key, string group, string? feature, bool targets, bool many = false) =>
-        new(key, group, feature, targets, true, $"Notify.Type.{key}.Title", $"Notify.Type.{key}.Body", many ? $"Notify.Type.{key}.Many" : null);
+        new(key, group, feature, targets, true, $"Notify.Type.{key}.Title", $"Notify.Type.{key}.Body", many ? $"Notify.Type.{key}.Grouped" : null);
 
     /// <summary>The types, in the order the admin lists them (grouped as the user's settings page groups them).</summary>
     public static IReadOnlyList<NotificationType> All { get; } =

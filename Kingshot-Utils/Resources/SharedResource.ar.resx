@@ -3938,7 +3938,7 @@
   <data name="Admin.Quota.Lane.Visitors" xml:space="preserve"><value>الزوار</value></data>
   <data name="Admin.Quota.Lane.Background" xml:space="preserve"><value>الأعمال الخلفية</value></data>
   <data name="Admin.Quota.Lane.Own" xml:space="preserve"><value>ميزانية خاصة (الزاحف)</value></data>
-  <data name="Admin.Quota.Lane.Other" xml:space="preserve"><value>ميزات أخرى</value></data>
+  <data name="Admin.Quota.Lane.OtherFeatures" xml:space="preserve"><value>ميزات أخرى</value></data>
   <data name="Admin.Quota.BudgetHelp" xml:space="preserve"><value>يعرض كل شريط الاستدعاءات المخططة كنسبة من سعة اليوم؛ ويشير الخط إلى حد الهامش. يحسم الأسوأ من اليومين الحكم.</value></data>
   <data name="Admin.Quota.Verdict.Fits" xml:space="preserve"><value>الخطة مناسبة: {0} من {1} استدعاء يوميًا ({2}%).</value></data>
   <data name="Admin.Quota.Verdict.Tight" xml:space="preserve"><value>ضيّق: {0}% من السعة. يحتفظ الزوار بـ {1} استدعاء.</value></data>
@@ -4199,13 +4199,13 @@
   <data name="Admin.EventTypes.Recur.Preview" xml:space="preserve"><value>معاينة البدايات القادمة</value></data>
   <data name="Admin.EventTypes.Recur.PreviewNone" xml:space="preserve"><value>لا توجد بدايات قادمة.</value></data>
   <data name="Admin.EventTypes.Recur.PreviewLine" xml:space="preserve"><value>{0} ({1}) · {2} بالتوقيت العالمي</value></data>
-  <data name="Admin.EventTypes.Recur.Sum.Days.One" xml:space="preserve"><value>يتكرر كل يوم عند {0} ({1}).</value></data>
+  <data name="Admin.EventTypes.Recur.Sum.Days.Single" xml:space="preserve"><value>يتكرر كل يوم عند {0} ({1}).</value></data>
   <data name="Admin.EventTypes.Recur.Sum.Days" xml:space="preserve"><value>يتكرر كل {0} أيام عند {1} ({2}).</value></data>
-  <data name="Admin.EventTypes.Recur.Sum.Week.One" xml:space="preserve"><value>يتكرر كل أسبوع يوم {0} عند {1} ({2}).</value></data>
+  <data name="Admin.EventTypes.Recur.Sum.Week.Single" xml:space="preserve"><value>يتكرر كل أسبوع يوم {0} عند {1} ({2}).</value></data>
   <data name="Admin.EventTypes.Recur.Sum.Week" xml:space="preserve"><value>يتكرر كل {0} أسابيع يوم {1} عند {2} ({3}).</value></data>
-  <data name="Admin.EventTypes.Recur.Sum.Month.One" xml:space="preserve"><value>يتكرر كل شهر في اليوم {0} عند {1} ({2}).</value></data>
+  <data name="Admin.EventTypes.Recur.Sum.Month.Single" xml:space="preserve"><value>يتكرر كل شهر في اليوم {0} عند {1} ({2}).</value></data>
   <data name="Admin.EventTypes.Recur.Sum.Month" xml:space="preserve"><value>يتكرر كل {0} أشهر في اليوم {1} عند {2} ({3}).</value></data>
-  <data name="Admin.EventTypes.Recur.Sum.MonthLast.One" xml:space="preserve"><value>يتكرر كل شهر في آخر يوم عند {0} ({1}).</value></data>
+  <data name="Admin.EventTypes.Recur.Sum.MonthLast.Single" xml:space="preserve"><value>يتكرر كل شهر في آخر يوم عند {0} ({1}).</value></data>
   <data name="Admin.EventTypes.Recur.Sum.MonthLast" xml:space="preserve"><value>يتكرر كل {0} أشهر في آخر يوم عند {1} ({2}).</value></data>
   <data name="Admin.EventTypes.Error.RepeatWeekdays" xml:space="preserve"><value>التكرار الأسبوعي يحتاج إلى يوم واحد على الأقل.</value></data>
   <data name="Admin.EventTypes.Error.RepeatDay" xml:space="preserve"><value>يوم الشهر من 1 إلى 28 أو آخر يوم.</value></data>
@@ -4398,12 +4398,12 @@
   <data name="Notify.Batch.More" xml:space="preserve"><value>و{n} أخرى</value></data>
   <data name="Notify.Type.gift.code.new.Title" xml:space="preserve"><value>رمز هدية جديد</value></data>
   <data name="Notify.Type.gift.code.new.Body" xml:space="preserve"><value>{code} · ينتهي {when}</value></data>
-  <data name="Notify.Type.gift.code.new.Many" xml:space="preserve"><value>{count} رموز هدايا جديدة: {items}{more}</value></data>
+  <data name="Notify.Type.gift.code.new.Grouped" xml:space="preserve"><value>{count} رموز هدايا جديدة: {items}{more}</value></data>
   <data name="Notify.Type.gift.code.expiring.Title" xml:space="preserve"><value>رمز هدية يوشك على الانتهاء</value></data>
   <data name="Notify.Type.gift.code.expiring.Body" xml:space="preserve"><value>الرمز {code} ينتهي بعد {n} ساعة.</value></data>
   <data name="Notify.Type.gift.autoclaimed.Title" xml:space="preserve"><value>تمت المطالبة برمز الهدية</value></data>
   <data name="Notify.Type.gift.autoclaimed.Body" xml:space="preserve"><value>طالبنا بالرمز {code} نيابةً عنك.</value></data>
-  <data name="Notify.Type.gift.autoclaimed.Many" xml:space="preserve"><value>تمت المطالبة تلقائيًا بـ {count} رموز نيابةً عنك: {items}{more}</value></data>
+  <data name="Notify.Type.gift.autoclaimed.Grouped" xml:space="preserve"><value>تمت المطالبة تلقائيًا بـ {count} رموز نيابةً عنك: {items}{more}</value></data>
   <data name="Notify.Type.event.new.Title" xml:space="preserve"><value>فعالية جديدة</value></data>
   <data name="Notify.Type.event.new.Body" xml:space="preserve"><value>فعالية جديدة: {name}، {when}. سجّل الآن.</value></data>
   <data name="Notify.Type.schedule.starting.Title" xml:space="preserve"><value>تبدأ قريبًا</value></data>
@@ -4424,7 +4424,7 @@
   <data name="Notify.Type.bear.results.Body" xml:space="preserve"><value>صدرت النتائج.</value></data>
   <data name="Notify.Type.target.alert.Title" xml:space="preserve"><value>تحديث على هدف</value></data>
   <data name="Notify.Type.target.alert.Body" xml:space="preserve"><value>{text}</value></data>
-  <data name="Notify.Type.target.alert.Many" xml:space="preserve"><value>تغيّر {count} من أهدافك</value></data>
+  <data name="Notify.Type.target.alert.Grouped" xml:space="preserve"><value>تغيّر {count} من أهدافك</value></data>
   <data name="Notify.Type.claim.decided.Title" xml:space="preserve"><value>مطالبتك لها رد</value></data>
   <data name="Notify.Type.claim.decided.Body" xml:space="preserve"><value>مطالبتك لها رد.</value></data>
   <data name="Notify.Type.account.verified.Title" xml:space="preserve"><value>تم توثيق اللاعب</value></data>
@@ -4435,7 +4435,7 @@
   <data name="Notify.Type.site.changelog.Body" xml:space="preserve"><value>الجديد: {title}.</value></data>
   <data name="Notify.Type.admin.removal.Title" xml:space="preserve"><value>طلب إزالة</value></data>
   <data name="Notify.Type.admin.removal.Body" xml:space="preserve"><value>طلب لاعب إزالة بياناته. افتح قائمة الانتظار.</value></data>
-  <data name="Notify.Type.admin.removal.Many" xml:space="preserve"><value>طلب {count} لاعبين إزالة بياناتهم. افتح قائمة الانتظار.</value></data>
+  <data name="Notify.Type.admin.removal.Grouped" xml:space="preserve"><value>طلب {count} لاعبين إزالة بياناتهم. افتح قائمة الانتظار.</value></data>
   <data name="Notify.Type.gift.code.new.Body.NoTime" xml:space="preserve"><value>{code} · بلا تاريخ انتهاء معلن</value></data>
   <data name="Admin.Tab.Notifications" xml:space="preserve"><value>القنوات</value></data>
   <data name="Admin.Tab.NotifyTypes" xml:space="preserve"><value>أنواع التنبيهات</value></data>

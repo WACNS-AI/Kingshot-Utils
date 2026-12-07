@@ -16,7 +16,6 @@ public class EmptyStateNextStepTests
     {
         ["Features/Alliances/Views/Alliances/Search.cshtml"] = "a search with no hits: the search box is on the same page",
         ["Features/Players/Views/Players/Search.cshtml"] = "a search with no hits: the search box is on the same page",
-        ["Features/Search/Views/Search/Index.cshtml"] = "a search with no hits: the search box is on the same page",
         ["Features/Kvk/Views/Kvk/Index.cshtml"] = "KvK for a kingdom with no season: the page's kingdom picker sits above",
         ["Features/Kvk/Views/Kvk/Matchups.cshtml"] = "no pairings: the page's filter bar sits above",
         ["Features/Kingdoms/Views/Kingdoms/Index.cshtml"] = "the list is filled by the data refresh: the page's lookup form sits above",
@@ -27,6 +26,7 @@ public class EmptyStateNextStepTests
         ["Features/History/Views/History/Quiet.cshtml"] = "a filter result: the picker sits above",
         ["Features/Players/Views/Players/Profile.cshtml"] = "no ranks for a player: a section of a profile, not a list",
         ["Features/Home/Views/Home/_IntelFeed.cshtml"] = "a feed card on Home: it fills as the site sees changes",
+        ["Features/Changelog/Views/Changelog/Index.cshtml"] = "nothing published yet: entries come from the owner, a visitor has nothing to do",
     };
 
     private static string Root => RepoPaths.AppRoot();

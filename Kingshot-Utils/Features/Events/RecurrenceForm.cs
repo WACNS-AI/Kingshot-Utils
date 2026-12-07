@@ -118,23 +118,23 @@ public static class RecurrenceForm
         switch (r.Kind)
         {
             case RecurrenceKind.EveryNDays:
-                return one ? l["Admin.EventTypes.Recur.Sum.Days.One", time, r.ZoneId].Value : l["Admin.EventTypes.Recur.Sum.Days", n, time, r.ZoneId].Value;
+                return one ? l["Admin.EventTypes.Recur.Sum.Days.Single", time, r.ZoneId].Value : l["Admin.EventTypes.Recur.Sum.Days", n, time, r.ZoneId].Value;
             case RecurrenceKind.Weekly:
                 var days = string.Join(", ", r.Weekdays.Select(d => culture.DateTimeFormat.GetDayName(d)));
                 return one
-                    ? l["Admin.EventTypes.Recur.Sum.Week.One", days, time, r.ZoneId].Value
+                    ? l["Admin.EventTypes.Recur.Sum.Week.Single", days, time, r.ZoneId].Value
                     : l["Admin.EventTypes.Recur.Sum.Week", n, days, time, r.ZoneId].Value;
             default:
                 if (r.DayOfMonth is { } dom and > 0)
                 {
                     var day = dom.ToString(culture);
                     return one
-                        ? l["Admin.EventTypes.Recur.Sum.Month.One", day, time, r.ZoneId].Value
+                        ? l["Admin.EventTypes.Recur.Sum.Month.Single", day, time, r.ZoneId].Value
                         : l["Admin.EventTypes.Recur.Sum.Month", n, day, time, r.ZoneId].Value;
                 }
 
                 return one
-                    ? l["Admin.EventTypes.Recur.Sum.MonthLast.One", time, r.ZoneId].Value
+                    ? l["Admin.EventTypes.Recur.Sum.MonthLast.Single", time, r.ZoneId].Value
                     : l["Admin.EventTypes.Recur.Sum.MonthLast", n, time, r.ZoneId].Value;
         }
     }

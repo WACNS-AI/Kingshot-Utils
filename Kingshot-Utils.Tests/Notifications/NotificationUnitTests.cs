@@ -52,7 +52,7 @@ public sealed partial class NotificationUnitTests
                 );
             }
 
-            Assert.Equal(t.ManyBodyKey is not null, en.ContainsKey($"Notify.Type.{t.Key}.Many"));
+            Assert.Equal(t.ManyBodyKey is not null, en.ContainsKey($"Notify.Type.{t.Key}.Grouped"));
         }
     }
 

@@ -20,6 +20,9 @@ public class ResourceHealthTests
         "Admin.Keys.Tier.mighty",
         "Admin.Traffic.Routes.P95",
         "Admin.Removals.Uid",
+        "Admin.Quota.Stat.Mighty", // the key tier name, as Admin.Status.TierMighty
+        "Home.Welcome.Title", // the brand name (Kingdom Command)
+        "Notify.Type.target.alert.Body", // only the {text} placeholder: the alert's text is the owner's own
     ];
 
     private static readonly IReadOnlyDictionary<string, string> English = ResxAuditor.ReadCulture(CultureInfo.GetCultureInfo("en"))!;

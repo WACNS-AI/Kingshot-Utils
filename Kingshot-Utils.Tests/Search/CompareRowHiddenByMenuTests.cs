@@ -19,7 +19,10 @@ public class CompareRowHiddenByMenuTests
 
     private static async Task<HashSet<string>> MenuHiddenAsync(params string[] hiddenFeatures)
     {
-        using var services = new ServiceCollection().AddSingleton<IAccessService>(new Access(hiddenFeatures)).BuildServiceProvider();
+        using var services = new ServiceCollection()
+            .AddSingleton<IAccessService>(new Access(hiddenFeatures))
+            .AddSingleton<Kingshot_Utils.Settings.ISettings>(new Kingshot_Utils.Tests.Notifications.DefaultSettings()) // the menu also reads the changelog switch
+            .BuildServiceProvider();
         return await ShellModelFactory.HiddenSectionsAsync(services, NullLogger.Instance, default);
     }
 

@@ -3938,7 +3938,7 @@
   <data name="Admin.Quota.Lane.Visitors" xml:space="preserve"><value>Visitors</value></data>
   <data name="Admin.Quota.Lane.Background" xml:space="preserve"><value>Background jobs</value></data>
   <data name="Admin.Quota.Lane.Own" xml:space="preserve"><value>Own budget (crawler)</value></data>
-  <data name="Admin.Quota.Lane.Other" xml:space="preserve"><value>Other features</value></data>
+  <data name="Admin.Quota.Lane.OtherFeatures" xml:space="preserve"><value>Other features</value></data>
   <data name="Admin.Quota.BudgetHelp" xml:space="preserve"><value>Each bar shows planned calls as a share of the day's capacity; the line marks the headroom limit. The worse of the two days decides the verdict.</value></data>
   <data name="Admin.Quota.Verdict.Fits" xml:space="preserve"><value>Plan fits: {0} of {1} calls a day ({2}%).</value></data>
   <data name="Admin.Quota.Verdict.Tight" xml:space="preserve"><value>Tight: {0}% of capacity. Visitors keep {1} calls.</value></data>
@@ -4199,13 +4199,13 @@
   <data name="Admin.EventTypes.Recur.Preview" xml:space="preserve"><value>Preview next starts</value></data>
   <data name="Admin.EventTypes.Recur.PreviewNone" xml:space="preserve"><value>No upcoming starts.</value></data>
   <data name="Admin.EventTypes.Recur.PreviewLine" xml:space="preserve"><value>{0} ({1}) · {2} UTC</value></data>
-  <data name="Admin.EventTypes.Recur.Sum.Days.One" xml:space="preserve"><value>Repeats every day at {0} ({1}).</value></data>
+  <data name="Admin.EventTypes.Recur.Sum.Days.Single" xml:space="preserve"><value>Repeats every day at {0} ({1}).</value></data>
   <data name="Admin.EventTypes.Recur.Sum.Days" xml:space="preserve"><value>Repeats every {0} days at {1} ({2}).</value></data>
-  <data name="Admin.EventTypes.Recur.Sum.Week.One" xml:space="preserve"><value>Repeats every week on {0} at {1} ({2}).</value></data>
+  <data name="Admin.EventTypes.Recur.Sum.Week.Single" xml:space="preserve"><value>Repeats every week on {0} at {1} ({2}).</value></data>
   <data name="Admin.EventTypes.Recur.Sum.Week" xml:space="preserve"><value>Repeats every {0} weeks on {1} at {2} ({3}).</value></data>
-  <data name="Admin.EventTypes.Recur.Sum.Month.One" xml:space="preserve"><value>Repeats every month on day {0} at {1} ({2}).</value></data>
+  <data name="Admin.EventTypes.Recur.Sum.Month.Single" xml:space="preserve"><value>Repeats every month on day {0} at {1} ({2}).</value></data>
   <data name="Admin.EventTypes.Recur.Sum.Month" xml:space="preserve"><value>Repeats every {0} months on day {1} at {2} ({3}).</value></data>
-  <data name="Admin.EventTypes.Recur.Sum.MonthLast.One" xml:space="preserve"><value>Repeats every month on the last day at {0} ({1}).</value></data>
+  <data name="Admin.EventTypes.Recur.Sum.MonthLast.Single" xml:space="preserve"><value>Repeats every month on the last day at {0} ({1}).</value></data>
   <data name="Admin.EventTypes.Recur.Sum.MonthLast" xml:space="preserve"><value>Repeats every {0} months on the last day at {1} ({2}).</value></data>
   <data name="Admin.EventTypes.Error.RepeatWeekdays" xml:space="preserve"><value>A weekly repeat needs at least one weekday.</value></data>
   <data name="Admin.EventTypes.Error.RepeatDay" xml:space="preserve"><value>The day of the month is 1 to 28, or the last day.</value></data>
@@ -4398,12 +4398,12 @@
   <data name="Notify.Batch.More" xml:space="preserve"><value>and {n} more</value></data>
   <data name="Notify.Type.gift.code.new.Title" xml:space="preserve"><value>New gift code</value></data>
   <data name="Notify.Type.gift.code.new.Body" xml:space="preserve"><value>{code} · expires {when}</value></data>
-  <data name="Notify.Type.gift.code.new.Many" xml:space="preserve"><value>{count} new gift codes: {items}{more}</value></data>
+  <data name="Notify.Type.gift.code.new.Grouped" xml:space="preserve"><value>{count} new gift codes: {items}{more}</value></data>
   <data name="Notify.Type.gift.code.expiring.Title" xml:space="preserve"><value>Gift code expiring</value></data>
   <data name="Notify.Type.gift.code.expiring.Body" xml:space="preserve"><value>Code {code} expires in {n} h.</value></data>
   <data name="Notify.Type.gift.autoclaimed.Title" xml:space="preserve"><value>Gift code claimed</value></data>
   <data name="Notify.Type.gift.autoclaimed.Body" xml:space="preserve"><value>Claimed {code} for you.</value></data>
-  <data name="Notify.Type.gift.autoclaimed.Many" xml:space="preserve"><value>Auto-claimed {count} codes for you: {items}{more}</value></data>
+  <data name="Notify.Type.gift.autoclaimed.Grouped" xml:space="preserve"><value>Auto-claimed {count} codes for you: {items}{more}</value></data>
   <data name="Notify.Type.event.new.Title" xml:space="preserve"><value>New event</value></data>
   <data name="Notify.Type.event.new.Body" xml:space="preserve"><value>New event: {name}, {when}. Sign up.</value></data>
   <data name="Notify.Type.schedule.starting.Title" xml:space="preserve"><value>Starting soon</value></data>
@@ -4424,7 +4424,7 @@
   <data name="Notify.Type.bear.results.Body" xml:space="preserve"><value>Results are in.</value></data>
   <data name="Notify.Type.target.alert.Title" xml:space="preserve"><value>Target update</value></data>
   <data name="Notify.Type.target.alert.Body" xml:space="preserve"><value>{text}</value></data>
-  <data name="Notify.Type.target.alert.Many" xml:space="preserve"><value>{count} of your targets changed</value></data>
+  <data name="Notify.Type.target.alert.Grouped" xml:space="preserve"><value>{count} of your targets changed</value></data>
   <data name="Notify.Type.claim.decided.Title" xml:space="preserve"><value>Your claim has an answer</value></data>
   <data name="Notify.Type.claim.decided.Body" xml:space="preserve"><value>Your claim has an answer.</value></data>
   <data name="Notify.Type.account.verified.Title" xml:space="preserve"><value>Player verified</value></data>
@@ -4435,7 +4435,7 @@
   <data name="Notify.Type.site.changelog.Body" xml:space="preserve"><value>What's new: {title}.</value></data>
   <data name="Notify.Type.admin.removal.Title" xml:space="preserve"><value>Removal request</value></data>
   <data name="Notify.Type.admin.removal.Body" xml:space="preserve"><value>A player asked to be removed. Open the queue.</value></data>
-  <data name="Notify.Type.admin.removal.Many" xml:space="preserve"><value>{count} players asked to be removed. Open the queue.</value></data>
+  <data name="Notify.Type.admin.removal.Grouped" xml:space="preserve"><value>{count} players asked to be removed. Open the queue.</value></data>
   <data name="Notify.Type.gift.code.new.Body.NoTime" xml:space="preserve"><value>{code} · no expiry listed</value></data>
   <data name="Admin.Tab.Notifications" xml:space="preserve"><value>Channels</value></data>
   <data name="Admin.Tab.NotifyTypes" xml:space="preserve"><value>Alert types</value></data>

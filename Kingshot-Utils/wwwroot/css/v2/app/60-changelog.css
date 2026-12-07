@@ -20,10 +20,6 @@
     margin: 0;
     border: 2px solid var(--k-surface);
   }
-
-  .k-acct-btn {
-    position: relative;
-  }
 }
 
 @layer k-pages {
