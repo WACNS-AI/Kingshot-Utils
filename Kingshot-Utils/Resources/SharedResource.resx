@@ -3748,4 +3748,124 @@
   <data name="Settings.Error.NotAllowed" xml:space="preserve"><value>Choose one of: {0}.</value></data>
   <data name="Settings.Error.UnknownKey" xml:space="preserve"><value>This setting does not exist.</value></data>
   <data name="Settings.Error.Retired" xml:space="preserve"><value>This setting is retired and cannot be changed.</value></data>
+  <data name="Admin.Tab.Quota" xml:space="preserve"><value>Quota planner</value></data>
+  <data name="Admin.Usage.Source.roster" xml:space="preserve"><value>Roster sync</value></data>
+  <data name="Admin.Quota.Title" xml:space="preserve"><value>Quota planner</value></data>
+  <data name="Admin.Quota.Help" xml:space="preserve"><value>What every feature that calls MightPulse costs in a day, set against what the keys allow. This page makes no MightPulse call and changes nothing about how calls are spent.</value></data>
+  <data name="Admin.Quota.State.Loading" xml:space="preserve"><value>Reading key limits…</value></data>
+  <data name="Admin.Quota.State.FailedLast" xml:space="preserve"><value>Could not read key limits. Showing the last known capacity from {0}.</value></data>
+  <data name="Admin.Quota.State.Failed" xml:space="preserve"><value>Could not read key limits.</value></data>
+  <data name="Admin.Quota.State.NoKeys" xml:space="preserve"><value>No active API key. Estimates are shown, but nothing can be checked against capacity.</value></data>
+  <data name="Admin.Quota.State.ApiOff" xml:space="preserve"><value>The MightPulse API is switched off. Planned calls are not being spent.</value></data>
+  <data name="Admin.Quota.State.WhatIf" xml:space="preserve"><value>This is a what-if: the plan below uses the features you ticked. Nothing is saved.</value></data>
+  <data name="Admin.Quota.State.Counted" xml:space="preserve"><value>Counted under visitors</value></data>
+  <data name="Admin.Quota.Capacity" xml:space="preserve"><value>Key capacity</value></data>
+  <data name="Admin.Quota.OpenUsage" xml:space="preserve"><value>API usage and spend limits</value></data>
+  <data name="Admin.Quota.Stat.Keys" xml:space="preserve"><value>Keys</value></data>
+  <data name="Admin.Quota.Stat.Mighty" xml:space="preserve"><value>Mighty</value></data>
+  <data name="Admin.Quota.Stat.PerMinute" xml:space="preserve"><value>Calls a minute</value></data>
+  <data name="Admin.Quota.Stat.PerDay" xml:space="preserve"><value>Calls a day</value></data>
+  <data name="Admin.Quota.Stat.BackgroundCapacity" xml:space="preserve"><value>Room for background work</value></data>
+  <data name="Admin.Quota.CheckedAt" xml:space="preserve"><value>Limits read at {0}.</value></data>
+  <data name="Admin.Quota.ReserveNote" xml:space="preserve"><value>{0} calls a day are kept for visitors (the reserve on each key).</value></data>
+  <data name="Admin.Quota.Budget" xml:space="preserve"><value>A day's budget</value></data>
+  <data name="Admin.Quota.Scenario.Normal" xml:space="preserve"><value>Normal day</value></data>
+  <data name="Admin.Quota.Scenario.KvkPrep" xml:space="preserve"><value>KvK prep day</value></data>
+  <data name="Admin.Quota.HeadroomMark" xml:space="preserve"><value>Headroom limit: {0}% of capacity</value></data>
+  <data name="Admin.Quota.Lane.Visitors" xml:space="preserve"><value>Visitors</value></data>
+  <data name="Admin.Quota.Lane.Background" xml:space="preserve"><value>Background jobs</value></data>
+  <data name="Admin.Quota.Lane.Own" xml:space="preserve"><value>Own budget (crawler)</value></data>
+  <data name="Admin.Quota.Lane.Other" xml:space="preserve"><value>Other features</value></data>
+  <data name="Admin.Quota.BudgetHelp" xml:space="preserve"><value>Each bar shows planned calls as a share of the day's capacity; the line marks the headroom limit. The worse of the two days decides the verdict.</value></data>
+  <data name="Admin.Quota.Verdict.Fits" xml:space="preserve"><value>Plan fits: {0} of {1} calls a day ({2}%).</value></data>
+  <data name="Admin.Quota.Verdict.Tight" xml:space="preserve"><value>Tight: {0}% of capacity. Visitors keep {1} calls.</value></data>
+  <data name="Admin.Quota.Verdict.Over" xml:space="preserve"><value>Over budget by {0} calls a day. You can still switch it on; this is recorded.</value></data>
+  <data name="Admin.Quota.Verdict.OverOther" xml:space="preserve"><value>Over budget (see the reasons below). You can still switch it on; this is recorded.</value></data>
+  <data name="Admin.Quota.Verdict.Unknown" xml:space="preserve"><value>Cannot compare: no key limits known.</value></data>
+  <data name="Admin.Quota.Finding.EstimateFailed" xml:space="preserve"><value>Its estimate could not be worked out and counts as zero.</value></data>
+  <data name="Admin.Quota.Finding.BackgroundCap" xml:space="preserve"><value>Background calls are limited by the background cap of {0} a day.</value></data>
+  <data name="Admin.Quota.Finding.BackgroundLane" xml:space="preserve"><value>Background and crawler calls ({0}) take a large share of the room the keys leave for them ({1}).</value></data>
+  <data name="Admin.Quota.Finding.NeedsMighty" xml:space="preserve"><value>Needs a Mighty key.</value></data>
+  <data name="Admin.Quota.Finding.MightyCapacity" xml:space="preserve"><value>Mighty-only calls ({0}) take a large share of the Mighty keys' room ({1}).</value></data>
+  <data name="Admin.Quota.Finding.Burst" xml:space="preserve"><value>Fires {0} calls together; the keys allow {1} a minute.</value></data>
+  <data name="Admin.Quota.Plan" xml:space="preserve"><value>Plan by feature</value></data>
+  <data name="Admin.Quota.Col.Feature" xml:space="preserve"><value>Feature</value></data>
+  <data name="Admin.Quota.Col.Calls" xml:space="preserve"><value>Calls</value></data>
+  <data name="Admin.Quota.Col.Runs" xml:space="preserve"><value>Runs</value></data>
+  <data name="Admin.Quota.Col.Estimate" xml:space="preserve"><value>Estimate a day</value></data>
+  <data name="Admin.Quota.Col.Cost" xml:space="preserve"><value>Cost</value></data>
+  <data name="Admin.Quota.Col.Share" xml:space="preserve"><value>Share of capacity</value></data>
+  <data name="Admin.Quota.PlanHelp" xml:space="preserve"><value>Estimates use today's settings, the cost of each kind of call and, once there is enough history, what the last 7 days showed (approximate). Free lines cost nothing.</value></data>
+  <data name="Admin.Quota.Switch.On" xml:space="preserve"><value>On</value></data>
+  <data name="Admin.Quota.Switch.Off" xml:space="preserve"><value>Off</value></data>
+  <data name="Admin.Quota.Switch.Changed" xml:space="preserve"><value>Changed in this what-if</value></data>
+  <data name="Admin.Quota.MightyOnly" xml:space="preserve"><value>Mighty only</value></data>
+  <data name="Admin.Quota.NoCalls" xml:space="preserve"><value>No calls</value></data>
+  <data name="Admin.Quota.Clipped" xml:space="preserve"><value>(limited to the room left)</value></data>
+  <data name="Admin.Quota.Cost.Free" xml:space="preserve"><value>Free</value></data>
+  <data name="Admin.Quota.Cost.FreeFollowUp" xml:space="preserve"><value>Free follow-up</value></data>
+  <data name="Admin.Quota.Cost.Charged" xml:space="preserve"><value>Charged</value></data>
+  <data name="Admin.Quota.Cost.ChargedObserved" xml:space="preserve"><value>Charged (x{0} a request, observed, approximate)</value></data>
+  <data name="Admin.Quota.Cost.ChargedAssumed" xml:space="preserve"><value>Charged (x{0} a request, assumed)</value></data>
+  <data name="Admin.Quota.Observed7d" xml:space="preserve"><value>observed 7 d: {0}</value></data>
+  <data name="Admin.Quota.WhatIf" xml:space="preserve"><value>What if</value></data>
+  <data name="Admin.Quota.WhatIf.Help" xml:space="preserve"><value>Tick the features you want on, then recalculate. The bars and the verdict update; nothing is saved.</value></data>
+  <data name="Admin.Quota.WhatIf.Recalculate" xml:space="preserve"><value>Recalculate</value></data>
+  <data name="Admin.Quota.WhatIf.Reset" xml:space="preserve"><value>Back to the real plan</value></data>
+  <data name="Admin.Quota.History" xml:space="preserve"><value>Last {0} days: planned and observed</value></data>
+  <data name="Admin.Quota.History.None" xml:space="preserve"><value>No days recorded yet. The plan is recorded each day after 00:10 UTC.</value></data>
+  <data name="Admin.Quota.History.Day" xml:space="preserve"><value>Day (UTC)</value></data>
+  <data name="Admin.Quota.History.Planned" xml:space="preserve"><value>Planned</value></data>
+  <data name="Admin.Quota.History.Observed" xml:space="preserve"><value>Observed calls</value></data>
+  <data name="Admin.Quota.History.Charged" xml:space="preserve"><value>Observed charged</value></data>
+  <data name="Admin.Quota.Settings" xml:space="preserve"><value>Planner settings</value></data>
+  <data name="Admin.Quota.Settings.Help" xml:space="preserve"><value>These set the thresholds and how costs are read. They do not change how calls are spent (that is on the API usage page). Only the owner can save them.</value></data>
+  <data name="Admin.Quota.Freq.EveryMinutes" xml:space="preserve"><value>every {0} min</value></data>
+  <data name="Admin.Quota.Freq.KvkScores" xml:space="preserve"><value>every {0} min while a battle day runs, every {1} min otherwise</value></data>
+  <data name="Admin.Quota.Freq.OnceADay" xml:space="preserve"><value>once a day</value></data>
+  <data name="Admin.Quota.Freq.EveryHours" xml:space="preserve"><value>every {0} h</value></data>
+  <data name="Admin.Quota.Freq.OnView" xml:space="preserve"><value>as visitors open pages (observed, at most {0} a day)</value></data>
+  <data name="Admin.Quota.Freq.CrawlerAuto" xml:space="preserve"><value>takes the room the visitors' reserve leaves ({0} a day at most)</value></data>
+  <data name="Admin.Quota.Freq.CrawlerCap" xml:space="preserve"><value>up to {0} a day</value></data>
+  <data name="Admin.Quota.Freq.Visitors" xml:space="preserve"><value>as visitors browse (observed)</value></data>
+  <data name="Quota.Consumer.Visitors" xml:space="preserve"><value>Visitors' page loads</value></data>
+  <data name="Quota.Consumer.HomeRefresh" xml:space="preserve"><value>Home kingdom refresh</value></data>
+  <data name="Quota.Consumer.HomeKvkScores" xml:space="preserve"><value>Home KvK scores</value></data>
+  <data name="Quota.Consumer.Snapshot" xml:space="preserve"><value>Daily history snapshot</value></data>
+  <data name="Quota.Consumer.RosterSync" xml:space="preserve"><value>Gift-code roster sync</value></data>
+  <data name="Quota.Consumer.RefreshOnView" xml:space="preserve"><value>Refresh on view</value></data>
+  <data name="Quota.Consumer.Crawler" xml:space="preserve"><value>Crawler</value></data>
+  <data name="Settings.Quota.WarnPercent.Label" xml:space="preserve"><value>Tight above (percent of capacity)</value></data>
+  <data name="Settings.Quota.WarnPercent.Help" xml:space="preserve"><value>A plan above this share of the day's calls is marked Tight.</value></data>
+  <data name="Settings.Quota.HeadroomPercent.Label" xml:space="preserve"><value>Over above (percent of capacity)</value></data>
+  <data name="Settings.Quota.HeadroomPercent.Help" xml:space="preserve"><value>A plan above this share is marked Over. Switching a feature on is still allowed; it is recorded.</value></data>
+  <data name="Settings.Quota.BurstSharePercent.Label" xml:space="preserve"><value>Burst limit (percent of per-minute capacity)</value></data>
+  <data name="Settings.Quota.BurstSharePercent.Help" xml:space="preserve"><value>A feature that fires more calls together than this share of the keys' per-minute allowance is marked Tight.</value></data>
+  <data name="Settings.Quota.VisitorFloor.Label" xml:space="preserve"><value>Fewest visitor calls to plan for</value></data>
+  <data name="Settings.Quota.VisitorFloor.Help" xml:space="preserve"><value>The plan counts at least this many calls a day for visitors, even before there is history.</value></data>
+  <data name="Settings.Quota.UseObservedCost.Label" xml:space="preserve"><value>Use observed cost</value></data>
+  <data name="Settings.Quota.UseObservedCost.Help" xml:space="preserve"><value>Replace the assumed cost of a kind of call with what the last days showed, once there are enough calls.</value></data>
+  <data name="Settings.Quota.ObservedMinCalls.Label" xml:space="preserve"><value>Calls needed before observed cost is used</value></data>
+  <data name="Settings.Quota.ObservedMinCalls.Help" xml:space="preserve"><value>With fewer calls than this in 7 days the assumed cost is kept.</value></data>
+  <data name="Settings.Quota.AssumeSiteHitPercent.Label" xml:space="preserve"><value>Assumed free-website hit (percent)</value></data>
+  <data name="Settings.Quota.AssumeSiteHitPercent.Help" xml:space="preserve"><value>Share of website-served calls assumed to be answered free until measured. 0 means no discount.</value></data>
+  <data name="Settings.Quota.FactsCacheMinutes.Label" xml:space="preserve"><value>Planner inputs cache (minutes)</value></data>
+  <data name="Settings.Quota.FactsCacheMinutes.Help" xml:space="preserve"><value>How long the counts and observed calls are reused before they are read again.</value></data>
+  <data name="Settings.Quota.PlanKeepDays.Label" xml:space="preserve"><value>Plan history kept (days)</value></data>
+  <data name="Settings.Quota.PlanKeepDays.Help" xml:space="preserve"><value>Daily plan records older than this are deleted.</value></data>
+  <data name="Settings.Quota.Cost.Help" xml:space="preserve"><value>How many calls of daily quota one request counts as: PerCall (one), PerId (one per id in a batch), PerMember (one per alliance member). The observed cost replaces this once there is enough history.</value></data>
+  <data name="Settings.Quota.Cost.player.Label" xml:space="preserve"><value>Cost of player reads</value></data>
+  <data name="Settings.Quota.Cost.players.Label" xml:space="preserve"><value>Cost of player batch reads</value></data>
+  <data name="Settings.Quota.Cost.alliance.Label" xml:space="preserve"><value>Cost of alliance reads</value></data>
+  <data name="Settings.Quota.Cost.alliancefull.Label" xml:space="preserve"><value>Cost of alliance reads with every member</value></data>
+  <data name="Settings.Quota.Cost.kingdom.Label" xml:space="preserve"><value>Cost of kingdom reads</value></data>
+  <data name="Settings.Quota.Cost.kingdoms.Label" xml:space="preserve"><value>Cost of kingdom list pages</value></data>
+  <data name="Settings.Quota.Cost.ranks.Label" xml:space="preserve"><value>Cost of ranking reads</value></data>
+  <data name="Settings.Quota.Cost.events.Label" xml:space="preserve"><value>Cost of event reads</value></data>
+  <data name="Settings.Quota.Cost.kvk.Label" xml:space="preserve"><value>Cost of KvK reads</value></data>
+  <data name="Settings.Quota.Cost.kvkscores.Label" xml:space="preserve"><value>Cost of KvK score reads</value></data>
+  <data name="Settings.Quota.Cost.kvkmatchups.Label" xml:space="preserve"><value>Cost of KvK matchup reads</value></data>
+  <data name="Settings.Quota.Cost.kvkranks.Label" xml:space="preserve"><value>Cost of KvK ranking reads</value></data>
+  <data name="Settings.Quota.Cost.eventscores.Label" xml:space="preserve"><value>Cost of event score reads</value></data>
+  <data name="Settings.Quota.Cost.outposts.Label" xml:space="preserve"><value>Cost of outpost reads</value></data>
 </root>

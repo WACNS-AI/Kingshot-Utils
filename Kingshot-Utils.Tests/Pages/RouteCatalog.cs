@@ -171,6 +171,7 @@ public static class RouteCatalog
         new("admin/trace/{traceId}", PageKind.Html, PageAccess.Owner),
         new("admin/traffic", PageKind.Html, PageAccess.Owner),
         new("admin/usage", PageKind.Html, PageAccess.Owner),
+        new("admin/quota", PageKind.Html, PageAccess.Owner),
         new("admin/users", PageKind.Html, PageAccess.Owner),
     ];
 

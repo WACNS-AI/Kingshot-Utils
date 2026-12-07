@@ -18,6 +18,7 @@ public class MigrationRunnerTests
             var table in new[]
             {
                 "user_locale",
+                "quota_plan_days",
                 "app_settings",
                 "governor_verifications",
                 "manager_switches",
@@ -153,6 +154,7 @@ public class MigrationRunnerTests
                 "0056_app_settings",
                 "0057_user_locale",
                 "0058_player_removals_self_service",
+                "0061_quota_plan_days",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );

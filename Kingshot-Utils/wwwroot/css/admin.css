@@ -775,6 +775,94 @@
     margin: 0;
   }
 
+  /* The quota planner's 24-hour budget bar: visitors, background, own-budget and other planned calls as shares of the day's capacity,
+     with a marker at the headroom limit. The numbers are always written next to it, the colours only help. */
+  .k-quota-bar {
+    position: relative;
+    display: flex;
+    block-size: 1.25rem;
+    border-radius: var(--k-radius-pill);
+    background: color-mix(in srgb, var(--k-text) 10%, transparent);
+    overflow: hidden;
+  }
+
+  .k-quota-seg {
+    display: block;
+    block-size: 100%;
+    min-inline-size: 0;
+  }
+
+  .k-quota-seg--visitors {
+    background: var(--k-series-2);
+  }
+
+  .k-quota-seg--background {
+    background: var(--k-series-1);
+  }
+
+  .k-quota-seg--own {
+    background: var(--k-series-4);
+  }
+
+  .k-quota-seg--other {
+    background: var(--k-series-3);
+  }
+
+  .k-quota-mark {
+    position: absolute;
+    inset-block: 0;
+    inline-size: 2px;
+    background: var(--k-text);
+  }
+
+  .k-quota-key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--k-space-2) var(--k-space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-quota-key li::before {
+    content: "";
+    display: inline-block;
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+    margin-inline-end: var(--k-space-2);
+    border-radius: 2px;
+    background: var(--k-quota-swatch, var(--k-text-2));
+  }
+
+  .k-quota-key [data-lane="visitors"] {
+    --k-quota-swatch: var(--k-series-2);
+  }
+
+  .k-quota-key [data-lane="background"] {
+    --k-quota-swatch: var(--k-series-1);
+  }
+
+  .k-quota-key [data-lane="own"] {
+    --k-quota-swatch: var(--k-series-4);
+  }
+
+  .k-quota-key [data-lane="other"] {
+    --k-quota-swatch: var(--k-series-3);
+  }
+
+  .k-quota-lines {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: var(--k-space-2);
+  }
+
+  .k-quota-off {
+    color: var(--k-text-2);
+  }
 }
 /* Members and access pages (users, claims, plans, access, providers, removals): only what is particular to them. Cards, buttons,
    fields, folds, tables, badges and notices are the app components; this file adds the page grid, the facts list and form grids. */

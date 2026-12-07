@@ -14,6 +14,7 @@ using Kingshot_Utils.Features.Images;
 using Kingshot_Utils.Features.Kvk;
 using Kingshot_Utils.Features.Mood;
 using Kingshot_Utils.Features.Plans;
+using Kingshot_Utils.Features.Quota;
 using Kingshot_Utils.Features.Refresh;
 using Kingshot_Utils.Features.Scout;
 using Kingshot_Utils.Features.AllianceAccents;
@@ -82,6 +83,7 @@ services.AddBearHunt();
 services.AddMightPulse(builder.Configuration);
 services.AddMightPulseKeys();
 services.AddRefresh();
+services.AddQuota(); // the planner, its consumers and the daily plan record (its job starts after the refresh jobs)
 
 // Admin, then the pages that read the stored data.
 services.AddAdminSite();

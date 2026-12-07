@@ -155,6 +155,10 @@
     "queries": 3,
     "ms": 250
   },
+  "admin/quota": {
+    "queries": 5,
+    "ms": 250
+  },
   "admin/removals": {
     "queries": 5,
     "ms": 250
