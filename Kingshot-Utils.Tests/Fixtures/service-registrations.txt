@@ -138,10 +138,14 @@ Kingshot_Utils.Features.GiftCodes.GiftCodeCheckService
     Singleton Kingshot_Utils.Features.GiftCodes.GiftCodeCheckService
 Kingshot_Utils.Features.GiftCodes.GiftCodeJob
     Singleton Kingshot_Utils.Features.GiftCodes.GiftCodeJob
+Kingshot_Utils.Features.GiftCodes.GiftCodePagePlanner
+    Scoped Kingshot_Utils.Features.GiftCodes.GiftCodePagePlanner
 Kingshot_Utils.Features.GiftCodes.GiftCodeSourceStore
     Singleton Kingshot_Utils.Features.GiftCodes.GiftCodeSourceStore
 Kingshot_Utils.Features.GiftCodes.GiftCodeStore
     Singleton Kingshot_Utils.Features.GiftCodes.GiftCodeStore
+Kingshot_Utils.Features.GiftCodes.IGiftCardBuilder
+    Scoped Kingshot_Utils.Features.GiftCodes.GiftCardBuilder
 Kingshot_Utils.Features.GiftCodes.Redeem.GiftCodeExpiryCheck
     Singleton Kingshot_Utils.Features.GiftCodes.Redeem.GiftCodeExpiryCheck
 Kingshot_Utils.Features.GiftCodes.Redeem.GiftCodeExpiryJob

@@ -4428,4 +4428,54 @@
   <data name="Admin.Eligibility.Save" xml:space="preserve"><value>حفظ القاعدة</value></data>
   <data name="Admin.Eligibility.Off" xml:space="preserve"><value>متوقفة</value></data>
   <data name="Admin.Eligibility.SettingsTitle" xml:space="preserve"><value>الإعدادات</value></data>
+  <data name="Action.Cta.SignIn" xml:space="preserve"><value>تسجيل الدخول</value></data>
+  <data name="Action.Cta.Link" xml:space="preserve"><value>اربط لاعبي</value></data>
+  <data name="Action.Cta.Verify" xml:space="preserve"><value>وثّق</value></data>
+  <data name="Action.More" xml:space="preserve"><value>و{0} أخرى</value></data>
+  <data name="GiftCodes.My.Title" xml:space="preserve"><value>رموزي</value></data>
+  <data name="GiftCodes.My.SignIn" xml:space="preserve"><value>سجّل الدخول لترى الرموز التي طالبت بها.</value></data>
+  <data name="GiftCodes.My.Link" xml:space="preserve"><value>اربط لاعبك لتتبّع الرموز والمطالبة بها.</value></data>
+  <data name="GiftCodes.My.Register" xml:space="preserve"><value>سجّل {0} للمطالبة بالرموز من هنا.</value></data>
+  <data name="GiftCodes.My.Progress" xml:space="preserve"><value>تمت المطالبة بـ {0} من {1} من الرموز النشطة</value></data>
+  <data name="GiftCodes.My.LoadFailed" xml:space="preserve"><value>تعذّر تحميل حالتك الآن. القائمة أدناه ما زالت صحيحة.</value></data>
+  <data name="GiftCodes.My.OwnerNotRegistered" xml:space="preserve"><value>غير مسجّل للاسترداد التلقائي.</value></data>
+  <data name="GiftCodes.ClaimAll" xml:space="preserve"><value>طالب بالكل ({0})</value></data>
+  <data name="GiftCodes.ClaimAll.Plain" xml:space="preserve"><value>طالب بالكل</value></data>
+  <data name="GiftCodes.CopyAll" xml:space="preserve"><value>انسخ الكل ({0})</value></data>
+  <data name="GiftCodes.CopyUnclaimed" xml:space="preserve"><value>انسخ غير المطالَب بها ({0})</value></data>
+  <data name="GiftCodes.OpenOfficial" xml:space="preserve"><value>افتح الصفحة الرسمية</value></data>
+  <data name="GiftCodes.Status.None" xml:space="preserve"><value>لم تتم المطالبة بعد</value></data>
+  <data name="GiftCodes.Status.Queued" xml:space="preserve"><value>في الانتظار</value></data>
+  <data name="GiftCodes.ExpiresIn" xml:space="preserve"><value>ينتهي خلال {0}</value></data>
+  <data name="GiftCodes.ExpiresSoon" xml:space="preserve"><value>قريبًا</value></data>
+  <data name="GiftCodes.Expired" xml:space="preserve"><value>انتهى</value></data>
+  <data name="GiftCodes.StillWorks" xml:space="preserve"><value>ما زال يعمل (فُحص قبل {0})</value></data>
+  <data name="GiftCodes.Ago.Minutes" xml:space="preserve"><value>{0} د</value></data>
+  <data name="GiftCodes.Ago.Hours" xml:space="preserve"><value>{0} س</value></data>
+  <data name="GiftCodes.ClaimedBy" xml:space="preserve"><value>طالب به {0} من الأعضاء هنا</value></data>
+  <data name="GiftCodes.Reason.NotRegistered" xml:space="preserve"><value>سجّل لاعبك أولًا.</value></data>
+  <data name="GiftCodes.Reason.RunsPaused" xml:space="preserve"><value>الاسترداد متوقف مؤقتًا. استخدم الصفحة الرسمية.</value></data>
+  <data name="GiftCodes.Reason.PlayerPaused" xml:space="preserve"><value>لاعبك متوقف: {0}.</value></data>
+  <data name="GiftCodes.Reason.NothingToClaim" xml:space="preserve"><value>طالبت بكل الرموز النشطة.</value></data>
+  <data name="GiftCodes.Reason.RunActive" xml:space="preserve"><value>هناك مطالبة قيد التنفيذ.</value></data>
+  <data name="GiftCodes.Reason.MaxPerRun" xml:space="preserve"><value>يطالب بما يصل إلى {0} رمزًا في المرة.</value></data>
+  <data name="GiftCodes.Reason.ClaimAllNotVerified" xml:space="preserve"><value>المطالبة بالكل تحتاج إلى لاعب موثّق.</value></data>
+  <data name="GiftCodes.Me.Notice.nothing" xml:space="preserve"><value>طالبت بكل الرموز النشطة.</value></data>
+  <data name="Admin.GiftCodes.PageSettingsTitle" xml:space="preserve"><value>صفحة رموز الهدايا</value></data>
+  <data name="Settings.GiftCodes.ExpirySoonHours" xml:space="preserve"><value>إظهار «قريبًا» عند انتهاء الرمز خلال</value></data>
+  <data name="Settings.GiftCodes.ExpirySoonHoursHelp" xml:space="preserve"><value>الرمز الذي ينتهي خلال هذا العدد من الساعات يأخذ لونًا تحذيريًا وكلمة قريبًا.</value></data>
+  <data name="Settings.GiftCodes.ExpiryUrgentMinutes" xml:space="preserve"><value>نبرة عاجلة عند انتهاء الرمز خلال</value></data>
+  <data name="Settings.GiftCodes.ExpiryUrgentMinutesHelp" xml:space="preserve"><value>خلال هذا العدد من الدقائق يتحول الانتهاء إلى الأحمر. لا يتجاوز حدّ «قريبًا».</value></data>
+  <data name="Settings.GiftCodes.CheckedShowHours" xml:space="preserve"><value>إظهار «ما زال يعمل» لفحص أُجري خلال</value></data>
+  <data name="Settings.GiftCodes.CheckedShowHoursHelp" xml:space="preserve"><value>يظهر آخر فحص للرمز عندما يكون حديثًا بهذا القدر. القيمة 0 تُوقفه.</value></data>
+  <data name="Settings.GiftCodes.ShowClaimCounts" xml:space="preserve"><value>إظهار عدد الأعضاء الذين طالبوا بكل رمز</value></data>
+  <data name="Settings.GiftCodes.ShowClaimCountsHelp" xml:space="preserve"><value>العدد فقط، دون أسماء.</value></data>
+  <data name="Settings.GiftCodes.ClaimCountMin" xml:space="preserve"><value>أصغر عدد مطالبات يُعرض</value></data>
+  <data name="Settings.GiftCodes.ClaimCountMinHelp" xml:space="preserve"><value>العدد الأقل من هذه القيمة يُخفى حتى لا تدل مطالبة واحدة على شخص بعينه.</value></data>
+  <data name="Settings.GiftCodes.ActivePageSize" xml:space="preserve"><value>عدد الرموز النشطة في الصفحة</value></data>
+  <data name="Settings.GiftCodes.ActivePageSizeHelp" xml:space="preserve"><value>تُقسَّم القائمة إلى صفحات فقط عند تجاوز هذا العدد.</value></data>
+  <data name="Settings.GiftCodes.CopyAllMax" xml:space="preserve"><value>أكثر عدد رموز ينسخه «انسخ الكل»</value></data>
+  <data name="Settings.GiftCodes.CopyAllMaxHelp" xml:space="preserve"><value>«انسخ الكل» و«انسخ غير المطالَب بها» يتوقفان عند هذا العدد.</value></data>
+  <data name="Settings.GiftCodes.CopyAllSeparator" xml:space="preserve"><value>الفاصل بين الرموز المنسوخة</value></data>
+  <data name="Settings.GiftCodes.CopyAllSeparatorHelp" xml:space="preserve"><value>newline يضع كل رمز في سطر، وcomma أو space يضعها في سطر واحد.</value></data>
 </root>

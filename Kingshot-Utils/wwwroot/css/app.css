@@ -1369,6 +1369,46 @@
     }
   }
 }
+/* An action with its reason (K/_ActionWithReason): the button, then why it is off, a link to fix it, and "and N more" in a small fold. */
+@layer k-components {
+  .k-action {
+    display: grid;
+    gap: var(--k-space-1);
+    justify-items: start;
+    max-inline-size: 100%;
+  }
+
+  .k-action form,
+  form.k-action {
+    margin: 0;
+  }
+
+  .k-action__why,
+  .k-action__hint {
+    margin: 0;
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-action__cta {
+    margin-inline-start: var(--k-space-1);
+    font-weight: 600;
+  }
+
+  .k-action__more {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-action__more summary {
+    cursor: pointer;
+  }
+
+  .k-action__more ul {
+    margin: var(--k-space-1) 0 0;
+    padding-inline-start: var(--k-space-4);
+  }
+}
 /* Buttons: filled (accent gradient), glass, plain. Every size keeps the 44px tap height; "sm" only tightens the padding. */
 @layer k-components {
   .k-btn {
@@ -5718,6 +5758,45 @@
     font-weight: 700;
   }
 
+  .k-gifts__heading {
+    margin: 0;
+    font-size: var(--k-text-lg);
+  }
+
+  /* My panel's buttons: Claim all, Copy all, Copy unclaimed and the official link wrap on a phone. */
+  .k-gifts__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--k-space-2) var(--k-space-3);
+  }
+
+  .k-gifts__official {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--k-tap);
+  }
+
+  .k-gifts .k-btn[data-copied] {
+    border-color: var(--k-win);
+  }
+
+  /* Tones of the expiry line: the soon and urgent limits are the owner's settings. */
+  .k-giftcode__expiry--soon {
+    color: var(--k-warn);
+  }
+
+  .k-giftcode__expiry--urgent,
+  .k-giftcode__expiry--expired {
+    color: var(--k-loss);
+  }
+
+  .k-giftcode__still,
+  .k-giftcode__count {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
   .k-gifts .k-btn[hidden] {
     display: none;
   }
@@ -5733,8 +5812,8 @@
     padding: 0;
   }
 
-  /* li only: the inline code chip is the separate .k-code-chip; the card is the only .k-code and uses the text font (only .k-code__text is mono). */
-  li.k-code {
+  /* li only: the inline code chip is the separate .k-code-chip; the card is .k-giftcode and uses the text font (only .k-giftcode__text is mono). */
+  li.k-giftcode {
     container-type: inline-size;
     display: flex;
     flex-direction: column;
@@ -5747,19 +5826,19 @@
     box-shadow: var(--k-shadow-1);
   }
 
-  .k-code--new {
+  .k-giftcode--new {
     border-color: var(--k-accent);
   }
 
-  .k-code--claimed {
+  .k-giftcode--claimed {
     opacity: 0.8;
   }
 
-  .k-code--past {
+  .k-giftcode--past {
     opacity: 0.7;
   }
 
-  .k-code__copy {
+  .k-giftcode__copy {
     display: flex;
     flex-direction: column;
     align-items: stretch;
@@ -5779,19 +5858,19 @@
       background-color var(--k-dur-base) var(--k-ease-out);
   }
 
-  .k-code__copy:hover {
+  .k-giftcode__copy:hover {
     border-style: solid;
     border-color: var(--k-accent);
   }
 
-  .k-code__copy:focus-visible {
+  .k-giftcode__copy:focus-visible {
     outline: var(--k-focus-width) solid var(--k-focus);
     outline-offset: 2px;
   }
 
   /* A mono glyph is about .6em wide plus .02em of spacing, so the code is sized from the card's inner width and its length
      and stays on one line. */
-  .k-code__text {
+  .k-giftcode__text {
     overflow: hidden;
     font-family: var(--k-font-mono); /* Latin code */
     font-variant-numeric: tabular-nums;
@@ -5802,7 +5881,7 @@
     font-size: clamp(0.6875rem, calc((100cqi - 3rem) / (var(--k-len, 12) * 0.64)), 1.375rem); /* Latin code */
   }
 
-  .k-code__hint {
+  .k-giftcode__hint {
     display: inline-flex;
     flex: none;
     align-items: center;
@@ -5812,7 +5891,7 @@
     font-size: var(--k-text-sm);
   }
 
-  .k-code__icon {
+  .k-giftcode__icon {
     fill: none;
     stroke: currentcolor;
     stroke-width: 1.6;
@@ -5821,52 +5900,52 @@
   }
 
   /* Idle shows the copy icon and "Copy"; the other two states are shown in turn. */
-  .k-code__icon--done,
-  .k-code__icon--failed,
-  .k-code__label--done,
-  .k-code__label--failed {
+  .k-giftcode__icon--done,
+  .k-giftcode__icon--failed,
+  .k-giftcode__label--done,
+  .k-giftcode__label--failed {
     display: none;
   }
 
-  .k-code__copy[data-copied] {
+  .k-giftcode__copy[data-copied] {
     border-style: solid;
     border-color: var(--k-win);
     background-color: color-mix(in srgb, var(--k-win) 10%, transparent);
   }
 
-  .k-code__copy[data-copied] .k-code__hint {
+  .k-giftcode__copy[data-copied] .k-giftcode__hint {
     color: var(--k-win);
   }
 
-  .k-code__copy[data-copied] .k-code__icon--copy,
-  .k-code__copy[data-copied] .k-code__label--idle,
-  .k-code__copy[data-copy-failed] .k-code__icon--copy,
-  .k-code__copy[data-copy-failed] .k-code__label--idle {
+  .k-giftcode__copy[data-copied] .k-giftcode__icon--copy,
+  .k-giftcode__copy[data-copied] .k-giftcode__label--idle,
+  .k-giftcode__copy[data-copy-failed] .k-giftcode__icon--copy,
+  .k-giftcode__copy[data-copy-failed] .k-giftcode__label--idle {
     display: none;
   }
 
-  .k-code__copy[data-copied] .k-code__icon--done,
-  .k-code__copy[data-copied] .k-code__label--done,
-  .k-code__copy[data-copy-failed] .k-code__icon--failed,
-  .k-code__copy[data-copy-failed] .k-code__label--failed {
+  .k-giftcode__copy[data-copied] .k-giftcode__icon--done,
+  .k-giftcode__copy[data-copied] .k-giftcode__label--done,
+  .k-giftcode__copy[data-copy-failed] .k-giftcode__icon--failed,
+  .k-giftcode__copy[data-copy-failed] .k-giftcode__label--failed {
     display: inline;
   }
 
-  .k-code__copy[data-copy-failed] {
+  .k-giftcode__copy[data-copy-failed] {
     border-style: solid;
     border-color: var(--k-loss);
     background-color: color-mix(in srgb, var(--k-loss) 10%, transparent);
   }
 
-  .k-code__copy[data-copy-failed] .k-code__hint {
+  .k-giftcode__copy[data-copy-failed] .k-giftcode__hint {
     color: var(--k-loss);
   }
 
-  .k-code__copy[data-copied] .k-code__icon--done {
-    animation: k-code-pop var(--k-dur-base) var(--k-ease-out);
+  .k-giftcode__copy[data-copied] .k-giftcode__icon--done {
+    animation: k-giftcode-pop var(--k-dur-base) var(--k-ease-out);
   }
 
-  @keyframes k-code-pop {
+  @keyframes k-giftcode-pop {
     from {
       transform: scale(0.6);
     }
@@ -5877,7 +5956,7 @@
   }
 
   /* Two lines reserved, so a card with a "New" badge is no taller than one without. */
-  .k-code__meta {
+  .k-giftcode__meta {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -5886,15 +5965,15 @@
     margin: 0;
   }
 
-  .k-code__expiry,
-  .k-code__found {
+  .k-giftcode__expiry,
+  .k-giftcode__found {
     display: inline-flex;
     flex-wrap: wrap;
     align-items: baseline;
     gap: var(--k-space-1) var(--k-space-2);
   }
 
-  .k-code__expiry-label {
+  .k-giftcode__expiry-label {
     color: var(--k-text-2);
     font-size: var(--k-text-sm);
   }

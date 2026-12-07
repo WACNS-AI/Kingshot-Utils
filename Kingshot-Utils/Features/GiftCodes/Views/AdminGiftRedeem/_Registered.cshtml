@@ -78,7 +78,7 @@
                                 @foreach (var p in Model.Recent)
                                 {
                                     <tr data-player="@p.GovernorId">
-                                        <th scope="row" dir="ltr" data-label="@L["Admin.Removals.GovernorId"]"><a href="/gift-codes/me?id=@p.GovernorId"><code>@p.GovernorId</code></a></th>
+                                        <th scope="row" dir="ltr" data-label="@L["Admin.Removals.GovernorId"]"><a href="/gift-codes?id=@p.GovernorId"><code>@p.GovernorId</code></a></th>
                                         <td dir="auto" data-label="@L["Admin.GiftRedeem.Name"]">@(p.Nickname ?? "—")@if (p.AllianceTag is { } tag) { <span class="k-gx-small" dir="ltr"> [@tag]</span> }@if (p.Kid is { } kid) { <span class="k-gx-small" dir="ltr"> #@kid.ToString(inv)</span> }</td>
                                         <td data-label="@L["Admin.GiftRedeem.Source"]">@L[$"Admin.GiftRedeem.Source.{p.Source}"]</td>
                                         <td data-label="@L["Admin.GiftCodes.SourceState"]">

@@ -44,7 +44,7 @@ public sealed class PublicAccountJourney(JourneySite site, Browser browser)
                     await AssertFitsAsync(journey, path, width, language);
 
                 await SignInJourney.SignInAsSeededUserAsync(journey);
-                foreach (var path in new[] { "/account", "/gift-codes/me" })
+                foreach (var path in new[] { "/account", "/gift-codes" })
                     await AssertFitsAsync(journey, path, width, language);
 
                 await journey.AssertCleanAsync();
