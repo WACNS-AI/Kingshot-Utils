@@ -3739,4 +3739,9 @@
   <data name="Page.scout-search.Words" xml:space="preserve"><value>search, find, scout, player, players, alliance, governor, lookup</value></data>
   <data name="Page.compare.Words" xml:space="preserve"><value>compare, versus, vs, side by side, players, alliances</value></data>
   <data name="Page.appearance.Words" xml:space="preserve"><value>appearance, theme, language, dark, light, night, arabic, english, device, forget</value></data>
+  <data name="Admin.Settings.NavTitle" xml:space="preserve"><value>Navigation and old links</value></data>
+  <data name="Settings.Nav.LegacyRedirectMode.Label" xml:space="preserve"><value>Old-link redirects</value></data>
+  <data name="Settings.Nav.LegacyRedirectMode.Help" xml:space="preserve"><value>auto: pages that moved for good answer 301 (browsers and search engines remember it). temporary: every one of them answers 302 instead, a safe choice for the first week after a move.</value></data>
+  <data name="Settings.Nav.PlansPageEnabled.Label" xml:space="preserve"><value>Plans page</value></data>
+  <data name="Settings.Nav.PlansPageEnabled.Help" xml:space="preserve"><value>Off: the old /plans address goes to the account page and the account page does not link to it. On: the Plans page opens as before.</value></data>
 </root>

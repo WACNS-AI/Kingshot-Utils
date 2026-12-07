@@ -5,6 +5,7 @@
 @using Kingshot_Utils.Paging
 @inject Kingshot_Utils.Localization.SafeSiteSettings SafeSettings
 @inject IThemeResolver Themes
+@inject Kingshot_Utils.Settings.ISettings NavSettings
 @model AccountModel
 @{
     ViewData["Title"] = L["Account.Title"].Value;
@@ -247,7 +248,10 @@
                 <span class="k-account-help" data-account-plan-ends>@L[Model.Plan.IsDefault ? "Account.Plan.Default" : "Account.Plan.NoEnd"]</span>
             }
         </p>
-        <p class="k-account-help"><a href="~/plans">@L["Account.Plan.SeeAll"]</a></p>
+        @if (NavSettings.Current(Kingshot_Utils.Features.Shell.LegacyRedirectSettings.PlansPageEnabled))
+        {
+            <p class="k-account-help"><a href="~/plans">@L["Account.Plan.SeeAll"]</a></p>
+        }
     </section>
 
     <section id="acct-theme" class="k-card k-account-sec" aria-labelledby="acct-theme-title" data-account-theme="@ThemeIds.ToAttr(currentTheme)">
