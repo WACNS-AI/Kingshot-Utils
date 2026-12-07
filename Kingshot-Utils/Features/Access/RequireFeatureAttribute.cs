@@ -6,7 +6,10 @@ using Microsoft.AspNetCore.Mvc.ViewFeatures;
 namespace Kingshot_Utils.Features.Access;
 
 /// <summary>
-/// Gates an action behind a feature. Sign-in and plan gates render <c>FeatureGatePage</c> (status 200); a hidden feature is a 404.
+/// Gates an action behind a feature. Every gate that asks the visitor to do something (sign in, link, verify, hold a role or a plan)
+/// renders <c>FeatureGatePage</c> (status 200); a hidden feature is a 404. A <see cref="FeatureGate.Preview"/> is shown as the sign-in
+/// notice: no action here renders a preview yet (that arrives with <c>[Previewable]</c>), and a key often gates a whole controller,
+/// so no action may run in full for a visitor who is only meant to get the preview.
 /// </summary>
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, AllowMultiple = true)]
 public sealed class RequireFeatureAttribute : TypeFilterAttribute
@@ -39,7 +42,7 @@ public sealed class RequireFeatureFilter(string featureKey, IAccessService acces
                 {
                     ViewName = "FeatureGatePage",
                     StatusCode = StatusCodes.Status200OK,
-                    ViewData = new ViewDataDictionary<FeatureGate>(metadata, context.ModelState) { Model = gate },
+                    ViewData = new ViewDataDictionary<FeatureGate>(metadata, context.ModelState) { Model = gate.AsNotice() },
                 };
                 break;
         }

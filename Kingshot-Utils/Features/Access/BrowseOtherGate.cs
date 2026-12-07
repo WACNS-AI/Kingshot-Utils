@@ -34,5 +34,5 @@ public static class GateResults
 {
     /// <summary>What a controller returns for a blocked gate: the notice page (200) for sign-in and plan gates, 404 for a hidden feature.</summary>
     public static IActionResult GatePage(this Controller controller, FeatureGate gate) =>
-        gate is FeatureGate.Hidden ? controller.NotFound() : controller.View("FeatureGatePage", gate);
+        gate is FeatureGate.Hidden ? controller.NotFound() : controller.View("FeatureGatePage", gate.AsNotice());
 }

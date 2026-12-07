@@ -154,6 +154,7 @@ public class MigrationRunnerTests
                 "0056_app_settings",
                 "0057_user_locale",
                 "0059_insight_baselines",
+                "0064_feature_access_grammar",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );

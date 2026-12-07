@@ -115,8 +115,8 @@ public static class ShellModelFactory
     }
 
     /// <summary>
-    /// The sections whose feature gate is Hidden. A lookup the owner switched off is not worth a nav slot (a hidden gate means nobody
-    /// gets in, not even with a sign-in or plan). If the access rules cannot be read, every gated section is hidden and the page still
+    /// The sections the visitor cannot open (<c>CanOpenAsync</c>: not Allowed and not a Preview). A feature the owner switched off or
+    /// restricted beyond this visitor is not worth a nav slot; a previewable page stays linked for visitors who only get the preview. If the access rules cannot be read, every gated section is hidden and the page still
     /// renders. Shared with search, so the spotlight hides what the menu hides.
     /// </summary>
     public static async Task<HashSet<string>> HiddenSectionsAsync(IServiceProvider services, ILogger log, CancellationToken ct)
@@ -125,17 +125,17 @@ public static class ShellModelFactory
         var access = services.GetRequiredService<IAccessService>();
         try
         {
-            if (await access.GateAsync("player.lookup", ct) is FeatureGate.Hidden)
+            if (!await access.CanOpenAsync("player.lookup", ct))
                 hidden.Add("players");
-            if (await access.GateAsync("alliance.lookup", ct) is FeatureGate.Hidden)
+            if (!await access.CanOpenAsync("alliance.lookup", ct))
                 hidden.Add("alliances");
-            if (await access.GateAsync(GiftCodeFeatures.List, ct) is FeatureGate.Hidden)
+            if (!await access.CanOpenAsync(GiftCodeFeatures.List, ct))
                 hidden.Add("gift-codes");
-            if (await access.GateAsync(EventFeatures.Signups, ct) is FeatureGate.Hidden)
+            if (!await access.CanOpenAsync(EventFeatures.Signups, ct))
                 hidden.Add("sign-ups");
-            if (await access.GateAsync(BearHuntFeatures.View, ct) is FeatureGate.Hidden)
+            if (!await access.CanOpenAsync(BearHuntFeatures.View, ct))
                 hidden.Add("bear-hunt");
-            if (await access.GateAsync(HistoryFeatures.Watchlist, ct) is FeatureGate.Hidden)
+            if (!await access.CanOpenAsync(HistoryFeatures.Watchlist, ct))
                 hidden.Add("watchlist");
         }
         catch (Exception ex) when (ex is not OperationCanceledException)

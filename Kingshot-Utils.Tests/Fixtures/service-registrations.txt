@@ -215,6 +215,8 @@ Kingshot_Utils.Features.Scout.ScoutHubBuilder
     Scoped Kingshot_Utils.Features.Scout.ScoutHubBuilder
 Kingshot_Utils.Features.Search.SiteSearch
     Scoped Kingshot_Utils.Features.Search.SiteSearch
+Kingshot_Utils.Features.Sensitive.ISensitiveData
+    Scoped Kingshot_Utils.Features.Sensitive.SensitiveData
 Kingshot_Utils.Features.ShareCards.IShareCardGate
     Singleton Kingshot_Utils.Features.ShareCards.AnonymousShareCardGate
 Kingshot_Utils.Features.ShareCards.IShareCardPainter

@@ -3841,4 +3841,61 @@
   <data name="Feature.insights.anomalies.Name" xml:space="preserve"><value>Anomaly flags</value></data>
   <data name="Feature.insights.anomalies.Description" xml:space="preserve"><value>Flags a large one-day drop or jump in a player's power.</value></data>
   <data name="Admin.History.Insights" xml:space="preserve"><value>Insights</value></data>
+  <data name="Feature.player.shield-burn.Name" xml:space="preserve"><value>Player shield and burn status</value></data>
+  <data name="Feature.player.shield-burn.Description" xml:space="preserve"><value>Whether a player's shield or burn is active, on the player page.</value></data>
+  <data name="Feature.alliance.shield-burn.Name" xml:space="preserve"><value>Alliance shield and burn status</value></data>
+  <data name="Feature.alliance.shield-burn.Description" xml:space="preserve"><value>The shield and burn column on an alliance roster.</value></data>
+  <data name="Feature.kvk.shield-status.Name" xml:space="preserve"><value>KvK shield status</value></data>
+  <data name="Feature.kvk.shield-status.Description" xml:space="preserve"><value>The shield column and the who-to-hit list on the KvK opponent page.</value></data>
+  <data name="Feature.advisor.use.Name" xml:space="preserve"><value>Advisor</value></data>
+  <data name="Feature.advisor.use.Description" xml:space="preserve"><value>Opening the Advisor and getting a next-step plan.</value></data>
+  <data name="Feature.Group.Intel" xml:space="preserve"><value>Intel</value></data>
+  <data name="Feature.Group.KvK" xml:space="preserve"><value>KvK</value></data>
+  <data name="Feature.Group.Alliance" xml:space="preserve"><value>Alliance</value></data>
+  <data name="Feature.Group.Tools" xml:space="preserve"><value>Tools</value></data>
+  <data name="Feature.Group.Account" xml:space="preserve"><value>Account</value></data>
+  <data name="Feature.Group.Site" xml:space="preserve"><value>Site</value></data>
+  <data name="Admin.Access.Group.advisor" xml:space="preserve"><value>Advisor</value></data>
+  <data name="Admin.Access.Audience.officer" xml:space="preserve"><value>Officers (R4 and above, verified by a strong method)</value></data>
+  <data name="Admin.Access.Audience.verified" xml:space="preserve"><value>Verified players</value></data>
+  <data name="Admin.Access.Audience.preview" xml:space="preserve"><value>Preview for visitors, full page for signed-in users</value></data>
+  <data name="Admin.Access.AlsoPlan" xml:space="preserve"><value>Also allow plan</value></data>
+  <data name="Admin.Access.AlsoPlan.None" xml:space="preserve"><value>None</value></data>
+  <data name="Admin.Access.Invalid" xml:space="preserve"><value>The saved audience cannot be read, so this feature is owner only. Pick an audience and save.</value></data>
+  <data name="Admin.Access.Badge.Sensitive" xml:space="preserve"><value>Sensitive</value></data>
+  <data name="Admin.Access.Badge.Previewable" xml:space="preserve"><value>Can be previewed</value></data>
+  <data name="Admin.Access.Effective.Title" xml:space="preserve"><value>Effective for:</value></data>
+  <data name="Admin.Access.Effective.SignedOut" xml:space="preserve"><value>Signed out</value></data>
+  <data name="Admin.Access.Effective.SignedIn" xml:space="preserve"><value>Signed in</value></data>
+  <data name="Admin.Access.Effective.Verified" xml:space="preserve"><value>Verified</value></data>
+  <data name="Admin.Access.Gate.Allowed" xml:space="preserve"><value>allowed</value></data>
+  <data name="Admin.Access.Gate.Preview" xml:space="preserve"><value>preview</value></data>
+  <data name="Admin.Access.Gate.NeedsSignIn" xml:space="preserve"><value>asks to sign in</value></data>
+  <data name="Admin.Access.Gate.NeedsLink" xml:space="preserve"><value>asks to link a player</value></data>
+  <data name="Admin.Access.Gate.NeedsVerification" xml:space="preserve"><value>asks to verify</value></data>
+  <data name="Admin.Access.Gate.NeedsRole" xml:space="preserve"><value>asks for an officer role</value></data>
+  <data name="Admin.Access.Gate.NeedsPlan" xml:space="preserve"><value>asks for a plan</value></data>
+  <data name="Admin.Access.Gate.Hidden" xml:space="preserve"><value>hidden</value></data>
+  <data name="Admin.Access.Bulk.Title" xml:space="preserve"><value>Shield and burn keys</value></data>
+  <data name="Admin.Access.Bulk.Help" xml:space="preserve"><value>Gives the player, alliance and KvK shield and burn keys the same audience in one step.</value></data>
+  <data name="Admin.Access.Bulk.Apply" xml:space="preserve"><value>Apply to all shield and burn keys</value></data>
+  <data name="Admin.Access.Done.bulk" xml:space="preserve"><value>All shield and burn keys saved.</value></data>
+  <data name="Me.Gate.NeedsLink" xml:space="preserve"><value>Link your player to use this.</value></data>
+  <data name="Me.Gate.NeedsLinkAction" xml:space="preserve"><value>Link my player</value></data>
+  <data name="Me.Gate.NeedsVerification" xml:space="preserve"><value>Verify your player to use this.</value></data>
+  <data name="Me.Gate.NeedsVerificationAction" xml:space="preserve"><value>Verify</value></data>
+  <data name="Me.Gate.NeedsRole" xml:space="preserve"><value>Only alliance officers (R{0} and above) can use this.</value></data>
+  <data name="Me.Gate.NeedsRoleWeak" xml:space="preserve"><value>Verify with a rename code to use officer tools.</value></data>
+  <data name="Me.Gate.NeedsRoleUnknown" xml:space="preserve"><value>We cannot read your role right now.</value></data>
+  <data name="Me.Gate.AlsoPlan" xml:space="preserve"><value>Or get the {0} plan.</value></data>
+  <data name="Players.Shield" xml:space="preserve"><value>Shield / burn</value></data>
+  <data name="Players.Shield.Active" xml:space="preserve"><value>Shield until {0}</value></data>
+  <data name="Players.Shield.Burn" xml:space="preserve"><value>Burning until {0}</value></data>
+  <data name="Players.Shield.None" xml:space="preserve"><value>No shield or burn</value></data>
+  <data name="Players.Shield.MayHaveChanged" xml:space="preserve"><value>may have changed</value></data>
+  <data name="Players.Shield.AsOf" xml:space="preserve"><value>Data as of {0}</value></data>
+  <data name="Admin.Users.Sensitive.ShieldMaxAge" xml:space="preserve"><value>Shield status counts as old after (minutes)</value></data>
+  <data name="Admin.Users.Sensitive.ShieldMaxAgeHelp" xml:space="preserve"><value>Between 1 and 1440. An older copy shows "may have changed" instead of an active shield.</value></data>
+  <data name="Admin.Users.Sensitive.MaxFuture" xml:space="preserve"><value>Ignore shield times further ahead than (days)</value></data>
+  <data name="Admin.Users.Sensitive.MaxFutureHelp" xml:space="preserve"><value>Between 1 and 365. A shield or burn end further ahead than this is treated as bad data.</value></data>
 </root>

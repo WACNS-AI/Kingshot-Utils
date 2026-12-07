@@ -41,10 +41,12 @@ public sealed class PlansController(PlanService plans, CurrentVisitor visitor, F
                     continue;
                 }
 
+                // Open to every signed-in user (every plan), or the audience names a plan of this rank or lower.
+                var parsed = FeatureAudience.ParseOrOwner(audience);
                 var unlocked =
-                    audience == Audiences.SignedIn
+                    parsed.Level == AudienceLevel.SignedIn
                     || (
-                        Audiences.PlanKeyOf(audience) is { } planKey
+                        parsed.PlanKey is { } planKey
                         && all.FirstOrDefault(p => string.Equals(p.Key, planKey, StringComparison.Ordinal)) is { } required
                         && required.Rank <= plan.Rank
                     );

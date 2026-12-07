@@ -19,7 +19,8 @@ public sealed class PlayersController(
     ScoutHubBuilder hub,
     SearchIndex search,
     ISiteSettingsService settings,
-    Kingshot_Utils.Features.SitePages.PlayerRemovals removals
+    Kingshot_Utils.Features.SitePages.PlayerRemovals removals,
+    Kingshot_Utils.Features.Sensitive.ISensitiveData sensitive
 ) : Controller
 {
     [HttpGet(""), RequireFeature("player.lookup")]
@@ -127,19 +128,20 @@ public sealed class PlayersController(
             return View("Removed");
         }
 
-        var page = await players.GetProfileAsync(governorId, ct);
+        var grants = await sensitive.GrantsAsync("player.shield-burn", ct);
+        var page = await players.GetProfileAsync(governorId, ct, grants);
         if (page.Status == MightPulseStatus.NotFound)
         {
             Response.StatusCode = StatusCodes.Status404NotFound;
         }
 
         // Gated data is removed here, before the view exists, so it can never reach the HTML.
-        var location = await access.GateAsync("player.location", ct);
+        // Location and shield or burn were removed by ISensitiveData inside the builder; the gates below only pick the notice.
+        var location = grants.Location ? new FeatureGate.Allowed() : await access.GateAsync("player.location", ct);
+        var shieldGate = grants.ShieldBurn ? new FeatureGate.Allowed() : await access.GateAsync("player.shield-burn", ct);
         var heroes = await access.GateAsync("player.heroes-gear", ct);
         if (page.Model is { } model)
         {
-            if (location is not FeatureGate.Allowed)
-                model = model with { X = null, Y = null };
             if (heroes is not FeatureGate.Allowed)
                 model = model with { Heroes = [], GovGear = null };
             page = page with { Model = model };
@@ -149,6 +151,7 @@ public sealed class PlayersController(
             new PlayerProfilePageVm(governorId, page)
             {
                 LocationGate = location is FeatureGate.Allowed ? null : location,
+                ShieldGate = shieldGate is FeatureGate.Allowed ? null : shieldGate,
                 HeroesGate = heroes is FeatureGate.Allowed ? null : heroes,
                 FullImageAllowed = await access.CanAsync("player.full-image", ct),
                 // The history query runs only when the fold is asked for (?open=history).

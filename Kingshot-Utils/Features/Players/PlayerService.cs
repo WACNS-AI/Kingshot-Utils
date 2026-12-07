@@ -10,7 +10,9 @@ namespace Kingshot_Utils.Features.Players;
 public sealed class PlayerService(
     IMightPulseClient client,
     IOptions<MightPulseOptions> options,
-    Kingshot_Utils.Features.Images.ImageStore? images = null
+    Kingshot_Utils.Features.Images.ImageStore? images = null,
+    Kingshot_Utils.Features.Sensitive.ISensitiveData? sensitive = null,
+    TimeProvider? time = null
 )
 {
     private readonly Uri _assetOrigin = ApiAssetUrl.Origin(options.Value);
@@ -18,10 +20,18 @@ public sealed class PlayerService(
     /// <summary>Our own /img/ link for a game image (stored in the database), never the source URL.</summary>
     private string? Img(string? url) => images is null ? ApiAssetUrl.Resolve(url, _assetOrigin) : images.Local(ApiAssetUrl.Resolve(url, _assetOrigin));
 
-    public async Task<PageResult<PlayerProfileVm>> GetProfileAsync(string governorId, CancellationToken ct)
+    private readonly Kingshot_Utils.Features.Sensitive.ISensitiveData _sensitive = sensitive ?? new Kingshot_Utils.Features.Sensitive.SensitiveData();
+    private readonly TimeProvider _time = time ?? TimeProvider.System;
+
+    /// <summary>
+    /// The profile model. Location and shield or burn are removed here, before any view exists, unless <paramref name="grants"/> allows them
+    /// (no grants means none). The shield state is computed from the stored copy's time.
+    /// </summary>
+    public async Task<PageResult<PlayerProfileVm>> GetProfileAsync(string governorId, CancellationToken ct, Kingshot_Utils.Features.Sensitive.SensitiveGrants? grants = null)
     {
+        var g = grants ?? Kingshot_Utils.Features.Sensitive.SensitiveGrants.None;
         var result = await client.GetPlayerAsync(governorId, PlayerIncludes.All, ct: ct);
-        return PageResult.From(result, dto => MapProfile(governorId, dto));
+        return PageResult.From(result, dto => MapProfile(governorId, dto, g));
     }
 
     public async Task<PageResult<PlayerCompareVm>> CompareAsync(IReadOnlyList<string> ids, CancellationToken ct)
@@ -42,10 +52,14 @@ public sealed class PlayerService(
         return page with { IsStale = stale, AgeSeconds = age, RetryAfter = retry };
     }
 
-    private PlayerProfileVm? MapProfile(string requestedId, PlayerDto dto)
+    private PlayerProfileVm? MapProfile(string requestedId, PlayerDto dto, Kingshot_Utils.Features.Sensitive.SensitiveGrants grants)
     {
-        if (dto.Player is not { } p)
+        if (dto.Player is not { } raw)
             return null;
+
+        var asOf = dto.CachedAtUtc is { } cached ? new DateTimeOffset(DateTime.SpecifyKind(cached, DateTimeKind.Utc)) : (DateTimeOffset?)null;
+        var shield = _sensitive.ShieldOf(raw, grants, _time.GetUtcNow(), asOf);
+        var p = _sensitive.Redact(raw, grants);
 
         return new PlayerProfileVm
         {
@@ -61,6 +75,7 @@ public sealed class PlayerService(
             Vip = p.Vip,
             X = p.X,
             Y = p.Y,
+            Shield = shield,
             Ranks = MapRanks(dto.Ranks),
             Heroes = (dto.Heroes ?? []).OrderBy(h => h.Position ?? int.MaxValue).Select(MapHero).ToList(),
             GovGear = dto.GovGear is { } g
