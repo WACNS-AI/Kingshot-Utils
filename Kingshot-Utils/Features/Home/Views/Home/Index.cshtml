@@ -49,10 +49,6 @@
 {
     @* The first screen when no kingdom is known (DC-5): Welcome. The owner also sees the set-up notice above it. Nothing here calls the game API. *@
     var welcome = Model.Welcome;
-    @if (chronicle is { Count: > 0 } && !Context.Items.ContainsKey(ChronicleItem.ShownItem))
-    {
-        <partial name="K/_Chronicle" model="chronicle" />
-    }
     <div class="k-home k-welcome" data-state="not-configured" data-welcome>
         @if (Visitor.IsOwner)
         {
@@ -69,6 +65,12 @@
                 <k-button type="submit">@L["Home.Welcome.Open"]</k-button>
             </form>
         </k-card>
+
+        @* The chronicle comes after the page's h1 (reading order: the Welcome title, then the chronicle's h2). *@
+        @if (chronicle is { Count: > 0 } && !Context.Items.ContainsKey(ChronicleItem.ShownItem))
+        {
+            <partial name="K/_Chronicle" model="chronicle" />
+        }
 
         @if (Model.You is not null)
         {

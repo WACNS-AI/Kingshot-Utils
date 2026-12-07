@@ -98,23 +98,17 @@ public class PublicHomePagesTests
     [Fact]
     public async Task Unconfigured_home_search_forms_keep_their_field_names()
     {
+        // The unconfigured Home is Welcome (DC-5): one kingdom field and the site search, each a GET form with stable field names.
         using var f = FactoryWith(new FakeMightPulseClient());
         var (_, html) = await GetAsync(f, "/");
 
-        var player = RenderedForm.One(html, "/players/lookup");
-        Assert.Equal("get", player.Method);
-        Assert.Equal(["id"], player.Offered);
-
-        var alliance = RenderedForm.One(html, "/alliances/lookup");
-        Assert.Equal(["kid", "tag"], alliance.Offered);
-
         var kingdom = RenderedForm.One(html, "/kingdoms/go");
+        Assert.Equal("get", kingdom.Method);
         Assert.Equal(["kid"], kingdom.Offered);
 
-        // The player search keeps the hooks the suggestions script reads: the field's suggest url and the row it anchors under.
-        Assert.Matches("<input[^>]*data-suggest-url=\"/players/suggest\"", html);
-        foreach (var label in new[] { "home-player", "home-alliance-kid", "home-alliance-tag", "home-kingdom" })
-            Assert.Contains($"for=\"{label}\"", html);
+        // Welcome's own search form (the header spotlight has another /search form, so look inside the Welcome block only).
+        var welcome = html[html.IndexOf("data-welcome", StringComparison.Ordinal)..];
+        Assert.Matches(@"<form[^>]*method=""get""[^>]*action=""/search""[\s\S]*?name=""q""", welcome);
     }
 
     [Fact]

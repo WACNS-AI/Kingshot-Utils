@@ -5789,8 +5789,7 @@
   }
 
   .k-home-main,
-  .k-home-side,
-  .k-home-search {
+  .k-home-side {
     display: grid;
     gap: var(--k-space-5);
     align-content: start;
@@ -5799,11 +5798,6 @@
   @media (min-width: 64rem) {
     .k-home-cols {
       grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    }
-
-    .k-home-search {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      align-items: start;
     }
   }
 
@@ -5835,12 +5829,6 @@
   .k-home-form {
     display: grid;
     gap: var(--k-space-3);
-  }
-
-  .k-home-pair {
-    display: grid;
-    gap: var(--k-space-3);
-    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
   }
 
   .k-home-form > .k-btn {
