@@ -175,6 +175,16 @@ Kingshot_Utils.Features.Home.HomeService
     Scoped Kingshot_Utils.Features.Home.HomeService
 Kingshot_Utils.Features.Images.ImageStore
     Singleton Kingshot_Utils.Features.Images.ImageStore
+Kingshot_Utils.Features.Insights.IInsightEngine
+    Singleton Kingshot_Utils.Features.Insights.InsightEngine
+Kingshot_Utils.Features.Insights.IInsightPrivacy
+    Singleton Kingshot_Utils.Features.Insights.RemovalListInsightPrivacy
+Kingshot_Utils.Features.Insights.InsightBaselineJob
+    Singleton Kingshot_Utils.Features.Insights.InsightBaselineJob
+Kingshot_Utils.Features.Insights.InsightSeriesLoader
+    Singleton Kingshot_Utils.Features.Insights.InsightSeriesLoader
+Kingshot_Utils.Features.Insights.InsightStore
+    Singleton Kingshot_Utils.Features.Insights.InsightStore
 Kingshot_Utils.Features.Kingdoms.KingdomService
     Scoped Kingshot_Utils.Features.Kingdoms.KingdomService
 Kingshot_Utils.Features.Kvk.KvkMatchupIndex
@@ -326,6 +336,7 @@ HOSTED SERVICES (start order)
     Kingshot_Utils.Diagnostics.DbLogWriter
     Kingshot_Utils.Features.Me.GovernorVerificationSweep
     Kingshot_Utils.Features.History.SnapshotJob
+    Kingshot_Utils.Features.Insights.InsightBaselineJob
     Kingshot_Utils.Search.SearchBackfill
     Kingshot_Utils.Crawler.CrawlerJob
     Kingshot_Utils.Search.SearchRebuildJob
