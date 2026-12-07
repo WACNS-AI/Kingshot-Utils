@@ -96,7 +96,9 @@ public sealed class QuotaGate(IQuotaPlanner planner, AuditLog audit) : IQuotaGat
     /// <summary>The pure comparison of two plans (public for tests). <paramref name="onlyFeature"/> limits the items to one feature.</summary>
     public static QuotaCheck Compare(QuotaPlan before, QuotaPlan after, string featureKey, bool turnOn, string? onlyFeature)
     {
-        static double Now(QuotaConsumerPlan c, QuotaScenario s) => c.Enabled && !c.Consumer.Informational ? c.For(s).Charged : 0;
+        // Requested work only: a line that fills whatever room is left (the auto-scaled crawler) grows when another feature frees room, which is not added work.
+        static double Now(QuotaConsumerPlan c, QuotaScenario s) =>
+            c.Enabled && !c.Consumer.Informational ? c.For(s).Lines.Where(l => !l.Line.FillsRemaining).Sum(l => l.Charged) : 0;
 
         var items = new List<QuotaCheckItem>();
         var known = false;

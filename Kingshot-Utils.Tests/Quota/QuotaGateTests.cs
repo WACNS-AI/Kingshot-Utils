@@ -15,12 +15,12 @@ namespace Kingshot_Utils.Tests.Quota;
 /// <summary>The switch-on check (§4.2): the comparison of two plans with no database, then the real forms that call it.</summary>
 public class QuotaGateTests
 {
-    private sealed class Fake(string key, double perDay, string enabledKey = "", bool info = false) : IQuotaConsumer
+    private sealed class Fake(string key, double perDay, string enabledKey = "", bool info = false, string tag = "test") : IQuotaConsumer
     {
         public string FeatureKey => key;
         public string LabelKey => "Quota.Consumer.Visitors";
         public string EnabledSettingKey => enabledKey;
-        public IReadOnlyList<string> SourceTags { get; } = ["test"];
+        public IReadOnlyList<string> SourceTags { get; } = [tag];
         public bool Informational => info;
         public IReadOnlyList<QuotaLine> Estimate(QuotaContext ctx) =>
             [new QuotaLine("GET /x", "", "Admin.Quota.Freq.OnceADay", ctx.Scenario == QuotaScenario.KvkPrepDay ? perDay * 2 : perDay, CostClass.Charged, 1, false, "player")];
@@ -83,6 +83,36 @@ public class QuotaGateTests
         var unknown = QuotaGate.Compare(before, Plan(on, new() { ["nope"] = true }), "nope", true, "nope");
         Assert.False(unknown.Known);
         Assert.False(unknown.NeedsPanel);
+    }
+
+    [Fact]
+    public void Room_freed_by_switching_a_feature_off_is_not_added_work_for_a_line_that_fills_the_room()
+    {
+        var snap = new Fake("snap", 4_000, "site.SnapshotJobEnabled", tag: "snapshot");
+        var crawler = new Filler("crawl", "site.CrawlerEnabled", own: true);
+        var site = new SiteSettings { CrawlerEnabled = true, SnapshotJobEnabled = true };
+        var view = new SettingsView(new Dictionary<string, object>());
+        var facts = Facts() with { BackgroundDailyCapacity = 6_000 };
+        var before = QuotaCalculator.Build([snap, crawler], site, view, facts, null);
+        var after = QuotaCalculator.Build([snap, crawler], site, view, facts, new Dictionary<string, bool> { ["snap"] = false });
+        var crawlBefore = before.Consumers.Single(c => c.Consumer.FeatureKey == "crawl").Normal.Charged;
+        var crawlAfter = after.Consumers.Single(c => c.Consumer.FeatureKey == "crawl").Normal.Charged;
+        Assert.True(crawlAfter > crawlBefore); // the crawler's clipped estimate did grow
+
+        var check = QuotaGate.Compare(before, after, "snap", false, null);
+        Assert.False(check.NeedsPanel);
+        Assert.False(check.RequiresOverride);
+    }
+
+    private sealed class Filler(string key, string enabledKey, bool own) : IQuotaConsumer
+    {
+        public string FeatureKey => key;
+        public string LabelKey => "Quota.Consumer.Visitors";
+        public string EnabledSettingKey => enabledKey;
+        public IReadOnlyList<string> SourceTags { get; } = ["test"];
+        public bool OwnBudget => own;
+        public IReadOnlyList<QuotaLine> Estimate(QuotaContext ctx) =>
+            [new QuotaLine("GET /c", "", "Admin.Quota.Freq.OnceADay", 9_000, CostClass.Charged, 1, false, "player", FillsRemaining: true)];
     }
 
     [Fact]
