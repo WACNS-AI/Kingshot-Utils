@@ -218,6 +218,38 @@ public class RememberKingdomTests
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
     }
 
+    [Fact]
+    public async Task A_kingdom_only_visit_keeps_the_remembered_alliance_and_a_new_alliance_replaces_it()
+    {
+        using var f = Site();
+
+        var res = await GetAsync(f, "/kingdoms/1241", cookie: "kc_last=v1.241.241.TkFN");
+        var kept = KcLastCookie.Parse(Uri.UnescapeDataString(KcLastSetCookie(res)!.Split(';')[0]["kc_last=".Length..]));
+        Assert.Equal(new KcLast(1241, 241, "NAM"), kept);
+
+        var kvk = await GetAsync(f, "/kvk/1241", cookie: "kc_last=v1.241.241.TkFN");
+        Assert.Equal(new KcLast(1241, 241, "NAM"), KcLastCookie.Parse(Uri.UnescapeDataString(KcLastSetCookie(kvk)!.Split(';')[0]["kc_last=".Length..])));
+
+        var replaced = await GetAsync(f, "/alliances/1241/ABC", cookie: "kc_last=v1.241.241.TkFN");
+        Assert.Equal(new KcLast(1241, 1241, "ABC"), KcLastCookie.Parse(Uri.UnescapeDataString(KcLastSetCookie(replaced)!.Split(';')[0]["kc_last=".Length..])));
+    }
+
+    [Theory]
+    [InlineData("signed-in")]
+    [InlineData("plan:supporter")]
+    public async Task Live_now_is_not_loaded_unless_the_matchups_gate_is_open(string audience)
+    {
+        using var f = Site();
+        await SeedPairingsAsync(f, 3);
+        await f.Services.GetRequiredService<Kingshot_Utils.Features.Access.FeatureAccessStore>().SaveAsync("kvk.matchups", audience);
+
+        var html = await (await GetAsync(f, "/kvk")).Content.ReadAsStringAsync();
+
+        Assert.Contains("Which kingdom are you in?", html);
+        Assert.DoesNotContain("data-kvk-live", html);
+        Assert.DoesNotContain("href=\"/kvk/1\"", html);
+    }
+
     // ---------------------------------------------------------------- entry pages --
 
     [Fact]

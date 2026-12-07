@@ -29,8 +29,8 @@ public sealed class KvkController(
         if (await entry.KingdomAsync(ct) is { } kingdom)
             return Redirect($"/kvk/{kingdom.Kid.ToString(CultureInfo.InvariantCulture)}");
 
-        // "Live now" only lists pairings the visitor may open.
-        var rows = await access.GateAsync("kvk.matchups", ct) is FeatureGate.Hidden
+        // "Live now" only lists pairings the visitor may open: the same gate as /kvk/matchups, Allowed only.
+        var rows = await access.GateAsync("kvk.matchups", ct) is not FeatureGate.Allowed
             ? []
             : await kvk.LiveNowAsync((await settings.GetAsync(ct)).KvkEntryLiveRows, ct);
         return View(new KvkPageVm(null, null, null, false, LiveNow: rows));

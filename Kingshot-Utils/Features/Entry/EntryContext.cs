@@ -90,6 +90,9 @@ public sealed class EntryContext(
         var s = settings.Peek() ?? new SiteSettings();
         if (!s.RecallEnabled || kid <= 0 || EntryBots.IsBot(http))
             return;
+        // A page that only knows the kingdom keeps the alliance already remembered; a new alliance replaces it, Forget clears it.
+        if (alliance is null && KcLastCookie.Parse(http.Request.Cookies[KcLastCookie.Name]) is { AllianceKid: { } ak, Tag: { } tag })
+            alliance = (ak, tag);
         http.Response.Cookies.Append(KcLastCookie.Name, KcLastCookie.Format(kid, alliance), Options(http, s.RecallDays));
     }
 
