@@ -134,7 +134,7 @@ public sealed class InsightEngine(
         if (InsightMath.Growth(pts, today, window, tol)?.GrowthPctWeek is not { } g)
             return null;
         var row = await loader.BaselineAsync(kid, kind, metric, window, today.AddDays(-o.PercentileMaxAgeDays), ct);
-        if (row is not { MedianGrowthPct: { } median } || row.SampleCount < o.MedianMinSamples)
+        if (row is not { MedianGrowthPct: { } median } || (row.GrowthSampleCount ?? 0) < o.MedianMinSamples)
             return null;
         return InsightMath.Relative(window, g, median, (double)o.RelativeMarginPoints);
     }
@@ -181,6 +181,10 @@ public sealed class InsightEngine(
             return PlayerInsight.Empty(InsightStatus.NoData);
         if (await loader.ResolveUidAsync(r, ct) is not { } uid)
             return PlayerInsight.Empty(InsightStatus.NoData);
+        // A cache hit must not outlive an opt-out: the (cached, cheap) privacy check runs on every call.
+        var governor = r.GovernorId ?? (cache.TryGetValue($"insight|gid|{uid}", out long g) ? g : (long?)null);
+        if (await loader.IsHiddenAsync(uid, governor, ct))
+            return PlayerInsight.Empty(InsightStatus.Removed);
         return await CachedAsync(o, $"player|{uid}", () => BuildPlayerAsync(uid, r, o, ct));
     }
 
@@ -190,6 +194,8 @@ public sealed class InsightEngine(
         var tol = (await siteSettings.GetAsync(ct)).HistoryBaselineToleranceDays;
         var days = await loader.PlayerAsync(uid, today.AddDays(-Lookback(o, tol)), ct);
         var governor = r.GovernorId ?? days.LastOrDefault(d => d.GovernorId is not null)?.GovernorId;
+        if (governor is { } gid)
+            cache.Set($"insight|gid|{uid}", gid, TimeSpan.FromHours(24));
         if (await loader.IsHiddenAsync(uid, governor, ct))
             return PlayerInsight.Empty(InsightStatus.Removed);
         if (days.Count == 0)
@@ -482,7 +488,8 @@ public sealed class InsightEngine(
             {
                 var signals = await loader.SignalsOfAsync(roster, from, ct);
                 var powers = await loader.PowerOfAsync(roster, from, ct);
-                var active = roster.Count(uid =>
+                // Only a known answer counts: a member we cannot judge is left out of both numbers.
+                var statuses = roster.Select(uid =>
                 {
                     var lists = new List<IReadOnlyList<Point>> { powers.GetValueOrDefault(uid) ?? [] };
                     if (signals.TryGetValue(uid, out var s))
@@ -491,10 +498,14 @@ public sealed class InsightEngine(
                         lists.Add(s.TcLevel);
                     }
 
-                    return HistoryMath.Quietness(lists, today, site.QuietMembersDays, tol).Status != QuietStatus.Quiet;
-                });
-                ratio = active / (double)roster.Count;
-                candidates.Add(VerdictFactory.Create("active", VerdictSeverity.Neutral, "Insight.Active", Args(("n", active), ("count", roster.Count), ("days", site.QuietMembersDays)), 60));
+                    return HistoryMath.Quietness(lists, today, site.QuietMembersDays, tol).Status;
+                }).Where(s => s != QuietStatus.NotEnoughData).ToList();
+                if (statuses.Count > 0)
+                {
+                    var active = statuses.Count(s => s == QuietStatus.RecentSignals);
+                    ratio = active / (double)statuses.Count;
+                    candidates.Add(VerdictFactory.Create("active", VerdictSeverity.Neutral, "Insight.Active", Args(("n", active), ("count", statuses.Count), ("days", site.QuietMembersDays)), 60));
+                }
             }
         }
 

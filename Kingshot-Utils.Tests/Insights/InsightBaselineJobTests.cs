@@ -58,6 +58,7 @@ public class InsightBaselineJobTests : IClassFixture<SiteFactory>
 
         var row = await k.Store.BaselineAsync(240, EntityKind.Player, "power", 7, InsightKit.Today, CancellationToken.None);
         Assert.Equal(6, row!.SampleCount);
+        Assert.Equal(6, row.GrowthSampleCount); // usable growth rates, counted apart from the sampled values
         Assert.Equal(100, row.PlayerCount);
         Assert.Equal(101, row.Quantiles!.Length);
         Assert.Equal(10_000_000, row.Quantiles[0]);

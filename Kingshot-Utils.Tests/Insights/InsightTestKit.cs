@@ -122,7 +122,7 @@ internal sealed class InsightKit
     }
 
     public Task Baseline(int kid, EntityKind kind, string metric, int window, int sample, long? playerCount, double? median, double[]? quantiles = null, int agoDays = 0) =>
-        Store.UpsertBaselinesAsync([new BaselineRow(kid, kind, metric, Today.AddDays(-agoDays), window, sample, playerCount, median, null, null, quantiles)], DateTime.UtcNow, CancellationToken.None);
+        Store.UpsertBaselinesAsync([new BaselineRow(kid, kind, metric, Today.AddDays(-agoDays), window, sample, playerCount, median, null, null, quantiles, sample)], DateTime.UtcNow, CancellationToken.None);
 
     public static double[] LinearQuantiles(double step = 1_000_000) => Enumerable.Range(0, 101).Select(i => i * step).ToArray();
 }

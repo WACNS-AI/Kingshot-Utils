@@ -8,6 +8,7 @@ CREATE TABLE insight_baselines (
     day DATE NOT NULL,
     window_days INT NOT NULL,
     sample_count INT NOT NULL,
+    growth_sample_count INT NULL,
     player_count BIGINT NULL,
     median_growth_pct DOUBLE NULL,
     p10_growth_pct DOUBLE NULL,

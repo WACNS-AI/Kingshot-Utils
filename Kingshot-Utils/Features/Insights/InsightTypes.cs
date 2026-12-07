@@ -196,5 +196,6 @@ public sealed record BaselineRow(
     double? MedianGrowthPct,
     double? P10GrowthPct,
     double? P90GrowthPct,
-    double[]? Quantiles
+    double[]? Quantiles,
+    int? GrowthSampleCount = null
 );

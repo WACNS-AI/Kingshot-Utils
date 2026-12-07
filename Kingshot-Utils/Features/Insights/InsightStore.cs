@@ -157,6 +157,7 @@ public sealed class InsightStore(IMySqlDb db)
         public DateTime Day { get; set; }
         public int WindowDays { get; set; }
         public int SampleCount { get; set; }
+        public int? GrowthSampleCount { get; set; }
         public long? PlayerCount { get; set; }
         public double? MedianGrowthPct { get; set; }
         public double? P10GrowthPct { get; set; }
@@ -165,7 +166,7 @@ public sealed class InsightStore(IMySqlDb db)
     }
 
     private const string BaselineColumns =
-        "kid AS Kid, entity_kind AS EntityKind, metric AS Metric, day AS Day, window_days AS WindowDays, sample_count AS SampleCount, "
+        "kid AS Kid, entity_kind AS EntityKind, metric AS Metric, day AS Day, window_days AS WindowDays, sample_count AS SampleCount, growth_sample_count AS GrowthSampleCount, "
         + "player_count AS PlayerCount, median_growth_pct AS MedianGrowthPct, p10_growth_pct AS P10GrowthPct, p90_growth_pct AS P90GrowthPct, "
         + "CAST(value_quantiles AS CHAR) AS ValueQuantiles";
 
@@ -201,7 +202,8 @@ public sealed class InsightStore(IMySqlDb db)
             r.MedianGrowthPct,
             r.P10GrowthPct,
             r.P90GrowthPct,
-            string.IsNullOrEmpty(r.ValueQuantiles) ? null : JsonSerializer.Deserialize<double[]>(r.ValueQuantiles)
+            string.IsNullOrEmpty(r.ValueQuantiles) ? null : JsonSerializer.Deserialize<double[]>(r.ValueQuantiles),
+            r.GrowthSampleCount
         );
 
     public static string KindName(EntityKind kind) => kind.ToString().ToLowerInvariant();
@@ -215,10 +217,10 @@ public sealed class InsightStore(IMySqlDb db)
         {
             await db.ExecuteAsync(
                 """
-                INSERT INTO insight_baselines (kid, entity_kind, metric, day, window_days, sample_count, player_count,
+                INSERT INTO insight_baselines (kid, entity_kind, metric, day, window_days, sample_count, growth_sample_count, player_count,
                     median_growth_pct, p10_growth_pct, p90_growth_pct, value_quantiles, computed_utc)
-                VALUES (@kid, @kind, @metric, @day, @windowDays, @sampleCount, @playerCount, @median, @p10, @p90, @quantiles, @computedUtc) AS new
-                ON DUPLICATE KEY UPDATE sample_count = new.sample_count, player_count = new.player_count,
+                VALUES (@kid, @kind, @metric, @day, @windowDays, @sampleCount, @growthSamples, @playerCount, @median, @p10, @p90, @quantiles, @computedUtc) AS new
+                ON DUPLICATE KEY UPDATE sample_count = new.sample_count, growth_sample_count = new.growth_sample_count, player_count = new.player_count,
                     median_growth_pct = new.median_growth_pct, p10_growth_pct = new.p10_growth_pct, p90_growth_pct = new.p90_growth_pct,
                     value_quantiles = new.value_quantiles, computed_utc = new.computed_utc
                 """,
@@ -230,6 +232,7 @@ public sealed class InsightStore(IMySqlDb db)
                     day = At(r.Day),
                     windowDays = r.WindowDays,
                     sampleCount = r.SampleCount,
+                    growthSamples = r.GrowthSampleCount,
                     playerCount = r.PlayerCount,
                     median = r.MedianGrowthPct,
                     p10 = r.P10GrowthPct,

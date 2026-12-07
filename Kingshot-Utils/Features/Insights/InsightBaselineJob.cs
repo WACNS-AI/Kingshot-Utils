@@ -159,7 +159,8 @@ public sealed class InsightBaselineJob(
                         spread.Median,
                         spread.P10,
                         spread.P90,
-                        carriesQuantiles ? InsightMath.Quantiles(latest) : null
+                        carriesQuantiles ? InsightMath.Quantiles(latest) : null,
+                        spread.Count
                     )
                 );
             }
@@ -172,13 +173,13 @@ public sealed class InsightBaselineJob(
         {
             var spread = SpreadOf(allianceSeries.Select(s => InsightMath.Growth(s, today, w, tol)?.GrowthPctWeek).Where(g => g is not null).Select(g => g!.Value).ToList());
             if (spread.Count > 0)
-                rows.Add(new BaselineRow(kid, EntityKind.Alliance, InsightEngine.Power, today, w, spread.Count, playerCount, spread.Median, spread.P10, spread.P90, null));
+                rows.Add(new BaselineRow(kid, EntityKind.Alliance, InsightEngine.Power, today, w, spread.Count, playerCount, spread.Median, spread.P10, spread.P90, null, spread.Count));
         }
 
         foreach (var w in windows)
         {
             if (kingdomMedians.TryGetValue(w, out var spread) && spread.Count > 0)
-                rows.Add(new BaselineRow(kid, EntityKind.Kingdom, InsightEngine.Power, today, w, spread.Count, playerCount, spread.Median, spread.P10, spread.P90, null));
+                rows.Add(new BaselineRow(kid, EntityKind.Kingdom, InsightEngine.Power, today, w, spread.Count, playerCount, spread.Median, spread.P10, spread.P90, null, spread.Count));
         }
 
         return rows;

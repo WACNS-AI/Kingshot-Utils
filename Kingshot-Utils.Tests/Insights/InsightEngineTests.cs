@@ -223,8 +223,8 @@ public class InsightEngineTests : IClassFixture<SiteFactory>
         // kills have no baseline row at all
         Assert.Null((await Kit2(k).PlayerAsync(By(1), CancellationToken.None)).Series.Single(s => s.Metric == "kills").Rel7);
 
-        await k.Store.UpsertBaselinesAsync([new BaselineRow(240, EntityKind.Player, "power", InsightKit.Today, 7, 3, 100, 1.0, null, null, null)], DateTime.UtcNow, CancellationToken.None);
-        Assert.Null((await Kit2(k).PlayerAsync(By(1), CancellationToken.None)).Series.Single(s => s.Metric == "power").Rel7); // 3 < 5 samples
+        await k.Store.UpsertBaselinesAsync([new BaselineRow(240, EntityKind.Player, "power", InsightKit.Today, 7, 10, 100, 1.0, null, null, null, 3)], DateTime.UtcNow, CancellationToken.None);
+        Assert.Null((await Kit2(k).PlayerAsync(By(1), CancellationToken.None)).Series.Single(s => s.Metric == "power").Rel7); // 3 usable growth rates < 5 samples, although 10 values were sampled
     }
 
     [Fact]
@@ -235,7 +235,8 @@ public class InsightEngineTests : IClassFixture<SiteFactory>
         await k.Kingdom(240, InsightKit.Weekly(1, 100_000_000, 28));
         for (var i = 0; i < 4; i++)
             await k.Player(40 + i, 240, Enumerable.Range(0, 29).Select(d => (d, 1_000_000L + (i < 3 ? 10_000L * (28 - d) : 0))), 77, "AAA");
-        foreach (var i in Enumerable.Range(40, 4))
+        await k.Player(44, 240, [(0, 1_000_000L)], 77, "AAA"); // one day only: cannot be judged
+        foreach (var i in Enumerable.Range(40, 5))
         {
             await _db.ExecuteAsync("INSERT INTO alliance_roster_days (aid, day, uid) VALUES (77, @d, @u)", new { d = InsightKit.Today.ToDateTime(TimeOnly.MinValue), u = i });
         }
@@ -247,9 +248,21 @@ public class InsightEngineTests : IClassFixture<SiteFactory>
         Assert.Equal(InsightStatus.Ok, insight.Status);
         Assert.Equal(TrendLabel.Growing, insight.Series[0].Trend);
         Assert.Equal(10.0, insight.PowerShareOfKingdomPct!.Value, 1);
-        Assert.Equal(0.75, insight.ActiveRatio);
+        Assert.Equal(0.75, insight.ActiveRatio); // the unjudgeable fifth member is in neither number
         Assert.Contains(insight.Verdicts, v => v.TextKey == "Insight.Trend.Growing");
         Assert.True(insight.Verdicts.Count <= 3);
+    }
+
+    [Fact]
+    public async Task A_cached_insight_is_not_served_once_the_player_opts_out()
+    {
+        var k = Kit();
+        await k.Player(1, 240, InsightKit.Weekly(8, 10_000_000, 28));
+        Assert.Equal(InsightStatus.Ok, (await k.Engine.PlayerAsync(By(1), CancellationToken.None)).Status); // now cached
+        k.Hidden.Uids.Add(1);
+        var after = await k.Engine.PlayerAsync(By(1), CancellationToken.None);
+        Assert.Equal(InsightStatus.Removed, after.Status);
+        Assert.Empty(after.Series);
     }
 
     [Fact]
