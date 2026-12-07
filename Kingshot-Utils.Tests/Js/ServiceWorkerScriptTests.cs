@@ -32,6 +32,9 @@ public class ServiceWorkerScriptTests
     public void Excluded_paths_are_never_answered_with_the_offline_page() => RunHarness("never");
 
     [NodeFact]
+    public void An_update_does_not_take_over_open_pages() => RunHarness("takeover");
+
+    [NodeFact]
     public void The_cache_write_is_tied_to_the_fetch_event_with_waitUntil() => RunHarness("waituntil");
 
     private static void RunHarness(string? mode)
@@ -100,7 +103,9 @@ public class ServiceWorkerScriptTests
     {
         var js = File.ReadAllText(Path.Combine(RepoRoot(), "Kingshot-Utils", "wwwroot", "js", "k", "pwa.js"));
         Assert.Contains("register(\"/sw.js\"", js);
-        Assert.Contains("event.preventDefault()", js); // the browser's own install bar is held back
+        Assert.Contains("e.preventDefault()", js); // the browser's own install bar is held back
         Assert.Contains("beforeinstallprompt", js);
+        Assert.Contains("import(\"./pwa-install.js\")", js); // the install logic is loaded only when the browser offers an install
+        Assert.True(new FileInfo(Path.Combine(RepoRoot(), "Kingshot-Utils", "wwwroot", "js", "k", "pwa.js")).Length < 700);
     }
 }

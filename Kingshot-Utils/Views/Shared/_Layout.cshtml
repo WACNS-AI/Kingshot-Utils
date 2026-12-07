@@ -325,15 +325,16 @@
    other without a ?v= (Razor cannot add one inside a script): those files are never marked immutable, so a deploy cannot leave an
    old helper behind a new module (see VersionedAssetCaching). *@
 <script type="module" src="~/js/k/core.js" asp-append-version="true"></script>
-@if (pwaOn)
-{
-    <script type="module" src="~/js/k/pwa.js" asp-append-version="true"></script>
-}
 @* The hooks' scripts (see the hook contract above). *@
 @await Html.PartialIfExistsAsync("K/_LayoutHookSpotlight", "scripts")
 @await Html.PartialIfExistsAsync("K/_LayoutHookAurora", "scripts")
 @await Html.PartialIfExistsAsync("K/_LayoutHookStudio", "scripts")
 @await Html.PartialIfExistsAsync("K/_LayoutHookTransitions", "scripts")
+@* Service worker registration: tiny, after the hooks so core.js and the hook scripts keep their places. *@
+@if (pwaOn)
+{
+    <script type="module" src="~/js/k/pwa.js" asp-append-version="true"></script>
+}
 @await RenderSectionAsync("Scripts", required: false)
 @foreach (var module in PageModules.Used(Context))
 {

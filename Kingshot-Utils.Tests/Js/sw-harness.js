@@ -91,16 +91,35 @@ async function neverMode() {
   ok((await replay(scope, { url: ORIGIN + '/players', mode: 'navigate' })).handled, 'an ordinary page still gets the offline fallback');
 }
 
+async function takeoverMode() {
+  let skipped = 0; let claimed = 0;
+  const run = active => {
+    const sc = makeScope(() => Promise.resolve(okRes('x')));
+    sc.ctx.self.registration = { active };
+    sc.ctx.self.skipWaiting = () => { skipped++; return Promise.resolve(); };
+    sc.ctx.self.clients.claim = () => { claimed++; return Promise.resolve(); };
+    return sc;
+  };
+  const first = run(null);
+  await lifecycle(first, 'install'); await lifecycle(first, 'activate');
+  ok(skipped === 1, 'the very first worker activates at once');
+  const update = run({ state: 'activated' });
+  await lifecycle(update, 'install'); await lifecycle(update, 'activate');
+  ok(skipped === 1, 'an update waits for the next visit instead of taking over open pages');
+  ok(claimed === 0, 'the worker never claims pages that are already open');
+}
+
 async function waitUntilMode() {
   const scope = makeScope(u => Promise.resolve(okRes(u.url)));
   await lifecycle(scope, 'install');
-  const r = await replay(scope, { url: ORIGIN + '/css/a.css?v=1' });
+  const r = await replay(scope, { url: ORIGIN + '/js/a.js?v=1' });
   ok(r.handled && r.waits.length === 1, 'the cache write is tied to the fetch event with waitUntil');
   await Promise.all(r.waits);
 }
 
 if (mode === 'install') installMode().then(() => console.log('ok')).catch(e => fail(e && e.stack || String(e)));
 else if (mode === 'never') neverMode().then(() => console.log('ok')).catch(e => fail(e && e.stack || String(e)));
+else if (mode === 'takeover') takeoverMode().then(() => console.log('ok')).catch(e => fail(e && e.stack || String(e)));
 else if (mode === 'waituntil') waitUntilMode().then(() => console.log('ok')).catch(e => fail(e && e.stack || String(e)));
 else (async () => {
   const hits = [];
@@ -121,7 +140,8 @@ else (async () => {
   ok(!(await replay(scope, { url: ORIGIN + '/img/abc123' })).handled, 'a content-addressed image without ?v= is network only');
 
   // A static file with a version: fetched once, then answered from the cache.
-  const css = ORIGIN + '/css/app.css?v=abc';
+  ok(!(await replay(scope, { url: ORIGIN + '/css/app.css?v=abc' })).handled, 'stylesheets are left to the browser cache (view transitions need them on time)');
+  const css = ORIGIN + '/js/app.js?v=abc';
   const first = await replay(scope, { url: css });
   ok(first.handled && first.response.fromNetwork, 'a versioned file is fetched the first time');
   const before = hits.length;
