@@ -43,6 +43,7 @@ Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.Me.Gov
 Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.Me.GovernorVerified>
     Singleton factory
 Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.Me.UserLocaleChanged>
+Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.GameData.GameTableChanged>
     Singleton factory
 Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Settings.SiteSettingsChanged>
     Singleton factory
@@ -249,6 +250,14 @@ Kingshot_Utils.Features.ViewAs.ViewAsStore
     Singleton Kingshot_Utils.Features.ViewAs.ViewAsStore
 Kingshot_Utils.Features.ViewAs.ViewAsTicketCodec
     Singleton Kingshot_Utils.Features.ViewAs.ViewAsTicketCodec
+Kingshot_Utils.GameData.GameDataService
+    Singleton Kingshot_Utils.GameData.GameDataService
+Kingshot_Utils.GameData.GameDataStore
+    Singleton Kingshot_Utils.GameData.GameDataStore
+Kingshot_Utils.GameData.IGameData
+    Singleton factory
+Kingshot_Utils.GameData.IGameTableSeedSource
+    Singleton Kingshot_Utils.GameData.AdvisorGameTableSeeds
 Kingshot_Utils.Jobs.IJobLeadership
     Singleton Kingshot_Utils.Jobs.MySqlJobLeadership
 Kingshot_Utils.Jobs.JobStatus
@@ -355,6 +364,7 @@ Microsoft.AspNetCore.Authorization.IAuthorizationMiddlewareResultHandler
     Singleton Kingshot_Utils.Admin.AdminAuth+OwnerResultHandler
 Microsoft.Extensions.Hosting.IHostedService
     Singleton Kingshot_Utils.Settings.RetiredSettingsSweep
+    Singleton Kingshot_Utils.GameData.GameDataSeeder
     Singleton Kingshot_Utils.Search.SearchBackfill
     Singleton Kingshot_Utils.MightPulse.Storage.HomeRefreshJob
 Microsoft.Extensions.Logging.ILoggerProvider
@@ -369,6 +379,7 @@ HOSTED SERVICES (start order)
     Kingshot_Utils.Settings.RetiredSettingsSweep
     Kingshot_Utils.Diagnostics.DbLogWriter
     Kingshot_Utils.Features.Me.GovernorVerificationSweep
+    Kingshot_Utils.GameData.GameDataSeeder
     Kingshot_Utils.Features.History.SnapshotJob
     Kingshot_Utils.Search.SearchBackfill
     Kingshot_Utils.Crawler.CrawlerJob

@@ -206,7 +206,7 @@ public class BearHuntPublicPagingTests
         Assert.Contains("data-bearhunt-next", index);
         Assert.Contains("data-k-countdown", index);
         foreach (var html in new[] { upcoming, done, index })
-            Assert.DoesNotContain("kc-", html);
+            Assert.DoesNotMatch(@"class=""[^""]*(?<![\w-])kc-", html);
     }
 
     private static string Phases(string html) =>

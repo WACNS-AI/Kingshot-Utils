@@ -3868,4 +3868,25 @@
   <data name="Settings.Quota.Cost.kvkranks.Label" xml:space="preserve"><value>تكلفة قراءات تصنيفات KvK</value></data>
   <data name="Settings.Quota.Cost.eventscores.Label" xml:space="preserve"><value>تكلفة قراءات نتائج الأحداث</value></data>
   <data name="Settings.Quota.Cost.outposts.Label" xml:space="preserve"><value>تكلفة قراءات المواقع المتقدمة</value></data>
+  <data name="GameData.Column.Building" xml:space="preserve"><value>المبنى</value></data>
+  <data name="GameData.Column.Level" xml:space="preserve"><value>المستوى</value></data>
+  <data name="GameData.Column.BuildTime" xml:space="preserve"><value>وقت البناء الأساسي</value></data>
+  <data name="GameData.Column.RequiredBuilding" xml:space="preserve"><value>المبنى المطلوب</value></data>
+  <data name="GameData.Column.Day" xml:space="preserve"><value>اليوم</value></data>
+  <data name="GameData.Column.Activity" xml:space="preserve"><value>النشاط</value></data>
+  <data name="GameData.Column.ThemeNameKey" xml:space="preserve"><value>نص اسم الموضوع</value></data>
+  <data name="GameData.Column.AdviceKey" xml:space="preserve"><value>نص النصيحة</value></data>
+  <data name="Kvk.Theme.Building" xml:space="preserve"><value>البناء</value></data>
+  <data name="Kvk.Theme.Research" xml:space="preserve"><value>البحث</value></data>
+  <data name="Kvk.Theme.HeroesAndPets" xml:space="preserve"><value>الأبطال والحيوانات الأليفة</value></data>
+  <data name="Kvk.Theme.Training" xml:space="preserve"><value>التدريب</value></data>
+  <data name="Kvk.Theme.Gear" xml:space="preserve"><value>العتاد</value></data>
+  <data name="Advisor.Goal.NoCostData" xml:space="preserve"><value>لا توجد بيانات تكلفة لهذا المستوى بعد، لذلك لا يمكن تقدير وقت خطة الترقية. يمكن للمالك إضافتها من بيانات اللعبة.</value></data>
+  <data name="Advisor.Plan.NoCostData" xml:space="preserve"><value>لا توجد بيانات تكلفة لمركز المدينة 26، لذلك لا يظهر النقص في الموارد.</value></data>
+  <data name="Settings.GameData.StaleAfterDays" xml:space="preserve"><value>التحذير عندما يكون آخر فحص لجدول اللعبة أقدم من هذه المدة</value></data>
+  <data name="Settings.GameData.StaleAfterDays.Help" xml:space="preserve"><value>الجدول الذي يكون تاريخ "آخر فحص" فيه أقدم من هذا العدد من الأيام يظهر بجانب مصدره تحذير.</value></data>
+  <data name="Settings.GameData.HistoryKeepDays" xml:space="preserve"><value>مدة حفظ سجل تغييرات جداول اللعبة</value></data>
+  <data name="Settings.GameData.HistoryKeepDays.Help" xml:space="preserve"><value>تُحذف الأسطر الأقدم من سجل تغييرات صفوف جداول اللعبة عند تشغيل الموقع.</value></data>
+  <data name="Settings.GameData.KvkPrepDays" xml:space="preserve"><value>عدد أيام نافذة التحضير لحرب المملكات</value></data>
+  <data name="Settings.GameData.KvkPrepDays.Help" xml:space="preserve"><value>عدد الأيام التي يعدّها المستشار تحضيراً لحرب المملكات. اليوم الذي لا صف له في جدول أيام التحضير لا تظهر له نصيحة.</value></data>
 </root>

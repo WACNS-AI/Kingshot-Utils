@@ -3868,4 +3868,25 @@
   <data name="Settings.Quota.Cost.kvkranks.Label" xml:space="preserve"><value>Cost of KvK ranking reads</value></data>
   <data name="Settings.Quota.Cost.eventscores.Label" xml:space="preserve"><value>Cost of event score reads</value></data>
   <data name="Settings.Quota.Cost.outposts.Label" xml:space="preserve"><value>Cost of outpost reads</value></data>
+  <data name="GameData.Column.Building" xml:space="preserve"><value>Building</value></data>
+  <data name="GameData.Column.Level" xml:space="preserve"><value>Level</value></data>
+  <data name="GameData.Column.BuildTime" xml:space="preserve"><value>Base build time</value></data>
+  <data name="GameData.Column.RequiredBuilding" xml:space="preserve"><value>Required building</value></data>
+  <data name="GameData.Column.Day" xml:space="preserve"><value>Day</value></data>
+  <data name="GameData.Column.Activity" xml:space="preserve"><value>Activity</value></data>
+  <data name="GameData.Column.ThemeNameKey" xml:space="preserve"><value>Theme name text</value></data>
+  <data name="GameData.Column.AdviceKey" xml:space="preserve"><value>Advice text</value></data>
+  <data name="Kvk.Theme.Building" xml:space="preserve"><value>Construction</value></data>
+  <data name="Kvk.Theme.Research" xml:space="preserve"><value>Research</value></data>
+  <data name="Kvk.Theme.HeroesAndPets" xml:space="preserve"><value>Heroes and pets</value></data>
+  <data name="Kvk.Theme.Training" xml:space="preserve"><value>Training</value></data>
+  <data name="Kvk.Theme.Gear" xml:space="preserve"><value>Gear</value></data>
+  <data name="Advisor.Goal.NoCostData" xml:space="preserve"><value>No cost data for this level yet, so the upgrade plan cannot be timed. The owner can add it under game data.</value></data>
+  <data name="Advisor.Plan.NoCostData" xml:space="preserve"><value>No cost data for Town Center 26, so the resource gap is not shown.</value></data>
+  <data name="Settings.GameData.StaleAfterDays" xml:space="preserve"><value>Warn when a game table was checked more than this long ago</value></data>
+  <data name="Settings.GameData.StaleAfterDays.Help" xml:space="preserve"><value>A table whose "checked on" date is older than this many days shows a warning next to its source.</value></data>
+  <data name="Settings.GameData.HistoryKeepDays" xml:space="preserve"><value>Keep game-table change history for</value></data>
+  <data name="Settings.GameData.HistoryKeepDays.Help" xml:space="preserve"><value>Older lines of the change history of game-table rows are deleted when the site starts.</value></data>
+  <data name="Settings.GameData.KvkPrepDays" xml:space="preserve"><value>Days in the KvK prep window</value></data>
+  <data name="Settings.GameData.KvkPrepDays.Help" xml:space="preserve"><value>How many days the Advisor treats as KvK preparation. A day with no row in the KvK prep days table simply has no advice.</value></data>
 </root>
