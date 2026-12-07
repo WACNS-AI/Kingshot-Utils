@@ -5,7 +5,11 @@
    Usage: <partial name="K/_VerificationLadder" model="VerificationLadderVm.For(me, accessor, now)" /> *@
 @model Kingshot_Utils.Features.Me.VerificationLadderVm
 @using Kingshot_Utils.Features.Me
+@using Kingshot_Utils.Features
+@inject Kingshot_Utils.Localization.SafeSiteSettings SiteSettingsNow
 @{
+    Html.UseModule("k/me"); // the device hint (prefill of data-me-field inputs); it reads the switch below
+    var hintOn = (await SiteSettingsNow.GetAsync(Context.RequestAborted)).MeDeviceHintEnabled;
     string Unlocks(string step, string fallbackKey) => Model.Unlocks is { } u && u.TryGetValue(step, out var t) && !string.IsNullOrWhiteSpace(t) ? t : L[fallbackKey].Value;
     var me = Model.Me;
     var signedIn = me is { IsSignedIn: true };
@@ -16,6 +20,7 @@
     var current = !signedIn || !linked ? 1 : !verified ? 2 : 3;
     var state = Model.Loading ? "loading" : !signedIn ? "signed-out" : !linked ? "unlinked" : !verified ? "linked" : "verified";
 }
+<div hidden data-me-config data-hint="@(hintOn ? "on" : "off")"></div>
 <section class="k-ladder" aria-labelledby="k-ladder-title" data-ladder="@state" data-ladder-step="@current">
     <h2 class="k-ladder__title" id="k-ladder-title">@L["Me.Ladder.Title"]</h2>
     @if (Model.Loading)

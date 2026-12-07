@@ -1,9 +1,7 @@
-// Me: the device hint and the browser's time zone.
+// Me: the device hint. Loaded only on pages that name it (forms with data-me-field, the account page); the time zone post is me-tz.js.
 // Device hint: a governor ID (never a name) is kept in localStorage["ku.me.governor"] and only used to prefill forms with
 // data-me-field="governorId" and to offer "Save it to your account?" on the account page. The server never receives it before a
 // form is submitted. With the owner's switch off (data-hint="off" on [data-me-config]) the key is removed and nothing is read.
-// Time zone: once per browser session a signed-in visitor posts Intl's zone to /me/locale with ifEmpty, so a zone the person
-// already chose is never replaced.
 const KEY = "ku.me.governor";
 const config = document.querySelector("[data-me-config]");
 const hintOn = !!config && config.dataset.hint === "on";
@@ -96,33 +94,5 @@ function initForget() {
     }
 }
 
-function initZone() {
-    const form = document.querySelector("[data-me-tz-form]");
-    if (!(form instanceof HTMLFormElement)) {
-        return;
-    }
-    try {
-        if (window.sessionStorage.getItem("ku.me.tz")) {
-            return;
-        }
-        const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-        if (!zone) {
-            return;
-        }
-        const body = new URLSearchParams(new FormData(form));
-        body.set("timeZone", zone);
-        window.sessionStorage.setItem("ku.me.tz", "1");
-        fetch(form.action, {
-            method: "POST",
-            body,
-            credentials: "same-origin",
-            headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
-        }).catch(() => window.sessionStorage.removeItem("ku.me.tz"));
-    } catch {
-        // Detection is best effort.
-    }
-}
-
 initHint();
 initForget();
-initZone();

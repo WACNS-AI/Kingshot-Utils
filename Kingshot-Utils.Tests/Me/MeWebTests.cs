@@ -41,6 +41,16 @@ public sealed class MeWebTests
     }
 
     [Fact]
+    public async Task Anonymous_pages_carry_no_me_script()
+    {
+        using var f = NewFactory();
+        using var anon = f.CreateClient();
+        var html = await BodyAsync(await anon.GetAsync("/signin"));
+        Assert.DoesNotContain("/js/k/me", html);
+        Assert.DoesNotContain("data-me-tz-form", html);
+    }
+
+    [Fact]
     public async Task Locale_endpoint_needs_a_sign_in_and_an_antiforgery_token()
     {
         using var f = NewFactory();
@@ -83,6 +93,11 @@ public sealed class MeWebTests
         Assert.NotEqual(HttpStatusCode.Forbidden, res.StatusCode);
         Assert.True(owner.HasCookie(".AspNetCore.Culture"));
         Assert.Null(await f.Services.GetRequiredService<UserLocaleStore>().GetAsync(target));
+
+        // A read-only view posts nothing for the viewed account: no time zone form or script on the page.
+        var page = await BodyAsync(await owner.GetAsync("/account"));
+        Assert.DoesNotContain("data-me-tz-form", page);
+        Assert.DoesNotContain("me-tz.js", page);
     }
 
     [Fact]
@@ -102,6 +117,7 @@ public sealed class MeWebTests
         Assert.Contains("data-hint=\"on\"", html);
         Assert.Contains("data-me-tz-form", html);
         Assert.Contains("/js/k/me.js", html);
+        Assert.Contains("/js/k/me-tz.js", html);
 
         // Arabic exists for every key the ladder uses.
         await s.PostFormAsync("/account", "/language/set", new() { ["culture"] = "ar", ["returnUrl"] = "/account" });

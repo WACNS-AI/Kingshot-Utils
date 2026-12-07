@@ -171,7 +171,7 @@
         @if (Model.Player is null && Model.DeviceHintEnabled)
         {
             @* Shown by me.js only when this browser remembers a governor ID (localStorage, never sent before this form is submitted). *@
-            <form method="post" action="/account/player" class="k-me-hint" hidden data-me-hint-banner>
+            <form method="post" action="/account/player?from=hint" class="k-me-hint" hidden data-me-hint-banner>
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="governorId" value="" />
                 <span data-me-hint-text data-template="@L["Me.Hint.Save", "{0}"]"></span>

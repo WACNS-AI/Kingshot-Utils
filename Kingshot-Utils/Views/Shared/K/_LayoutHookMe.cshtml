@@ -1,26 +1,22 @@
-@* Layout hook (see _Layout): the Me script's settings in the "body" slot, the script itself in "scripts". The config says whether the
-   device hint (a governor ID remembered in this browser for prefill) is on; a signed-in visitor also gets a hidden form (with its
-   antiforgery token) the script uses to post the browser's time zone once per session. Nothing here reads the database beyond the
-   cached site settings. *@
+@* Layout hook (see _Layout): signed-in visitors get a hidden form (with its antiforgery token) and the tiny me-tz.js, which posts the
+   browser's time zone once per session. Anonymous pages carry nothing from here, and a read-only "view as" session posts nothing.
+   The device hint (me.js) is not a hook: pages with data-me-field forms name it through the module list. *@
 @model string
 @using Kingshot_Utils.Features.Accounts
-@using Kingshot_Utils.Localization
-@inject SafeSiteSettings Settings
+@using Kingshot_Utils.Features.ViewAs
 @inject CurrentVisitor Visitor
-@if (Model == "scripts")
-{
-    <script type="module" src="~/js/k/me.js" asp-append-version="true"></script>
+@{
+    var post = Visitor.UserId is not null && ViewAsState.Of(Context)?.Session.Mode != ViewAsMode.ReadOnly;
 }
-else if (Model == "body")
+@if (post && Model == "scripts")
 {
-    var site = await Settings.GetAsync(Context.RequestAborted);
-    <div hidden data-me-config data-hint="@(site.MeDeviceHintEnabled ? "on" : "off")"></div>
-    @if (Visitor.UserId is not null)
-    {
-        <form hidden method="post" action="~/me/locale" data-me-tz-form>
-            @Html.AntiForgeryToken()
-            <input type="hidden" name="timeZone" value="" />
-            <input type="hidden" name="ifEmpty" value="true" />
-        </form>
-    }
+    <script type="module" src="~/js/k/me-tz.js" asp-append-version="true"></script>
+}
+else if (post && Model == "body")
+{
+    <form hidden method="post" action="~/me/locale" data-me-tz-form>
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="timeZone" value="" />
+        <input type="hidden" name="ifEmpty" value="true" />
+    </form>
 }

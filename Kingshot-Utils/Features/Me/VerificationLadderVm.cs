@@ -11,7 +11,7 @@ public sealed record VerificationLadderVm(
     string? PrefillGovernorId = null,
     int? StaleDays = null,
     string SignInUrl = "/signin",
-    string LinkAction = "/account/player",
+    string LinkAction = "/account/player?from=ladder",
     string VerifyUrl = "/account#acct-player",
     IReadOnlyDictionary<string, string>? Unlocks = null
 )
