@@ -144,6 +144,7 @@ public class MigrationRunnerTests
                 "0051_alliance_accent",
                 "0052_view_as_user",
                 "0053_password_signin",
+                "0054_manager_role",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );
