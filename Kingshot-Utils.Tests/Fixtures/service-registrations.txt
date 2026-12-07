@@ -233,6 +233,12 @@ Kingshot_Utils.Jobs.IJobLeadership
     Singleton Kingshot_Utils.Jobs.MySqlJobLeadership
 Kingshot_Utils.Jobs.JobStatus
     Singleton Kingshot_Utils.Jobs.JobStatus
+Kingshot_Utils.Localization.Audit.ILocalizationAudit
+    Singleton Kingshot_Utils.Localization.Audit.LocalizationAudit
+Kingshot_Utils.Localization.Audit.ILocalizedTextSource
+    Singleton Kingshot_Utils.Localization.Audit.ResxTextSource
+    Singleton Kingshot_Utils.Localization.Audit.SiteNameTextSource
+    Singleton Kingshot_Utils.Localization.Audit.EventTypesTextSource
 Kingshot_Utils.Localization.ListFolds
     Singleton Kingshot_Utils.Localization.ListFolds
 Kingshot_Utils.Localization.SafeSiteSettings

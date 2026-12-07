@@ -21,6 +21,7 @@ using Kingshot_Utils.Features.ShareCards;
 using Kingshot_Utils.Features.Search;
 using Kingshot_Utils.Features.Theming;
 using Kingshot_Utils.Localization;
+using Kingshot_Utils.Localization.Audit;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.Platform;
 using Kingshot_Utils.Security;
@@ -85,6 +86,7 @@ services.AddRefresh();
 
 // Admin, then the pages that read the stored data.
 services.AddAdminSite();
+services.AddLanguageAudit(); // /admin/languages: resource, site name and event type texts per language (Localization/Audit)
 services.AddScout();
 services.AddKvk();
 services.AddHome();
@@ -200,7 +202,7 @@ app.Use(
     }
 );
 app.UseMiddleware<SiteRequestLocalizationMiddleware>();
-app.UseMiddleware<NumberStyleMiddleware>(); // the language's number style on CurrentCulture, so every ToString("N0") prints like the helpers (Localization/NumberStyles.cs)
+app.UseMiddleware<NumberStyleMiddleware>(); // the language's number style on CurrentCulture, so every ToString("N0") prints like the helpers (Localization/LanguageNumberStyles.cs)
 app.UseRouting();
 app.UseMiddleware<Kingshot_Utils.Diagnostics.RequestDeadlineMiddleware>(); // a request that runs past its deadline is answered 503 (Diagnostics/RequestDeadline.cs)
 app.UseVersionedAssetCaching(); // ?v= files: cached for a year (Security/VersionedAssetCaching.cs)

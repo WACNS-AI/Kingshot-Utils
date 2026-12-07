@@ -1,0 +1,169 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.AdminSite
+@using Kingshot_Utils.Localization.Audit
+@using Kingshot_Utils.Admin
+@model AdminLanguagesPageModel
+@{
+    ViewData["Title"] = L["Admin.Languages.Title"].Value;
+    if (Model.Done is { } done)
+        ViewData[AdminShellKeys.Done] = (done, "Admin.Languages.Done.rechecked");
+    var r = Model.Result;
+    string Plain(DateTime t) => t.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) + " UTC";
+    string Iso(DateTime t) => t.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
+    string Link(string? source, string? culture, string? problem) =>
+        "/admin/languages?source=" + Uri.EscapeDataString(source ?? "") + "&culture=" + Uri.EscapeDataString(culture ?? "") + (problem is null ? "" : "&problem=" + Uri.EscapeDataString(problem)) + "#problems";
+    string Label(string code)
+    {
+        try { return CultureInfo.GetCultureInfo(code).NativeName; }
+        catch (CultureNotFoundException) { return code; }
+    }
+    var others = r.Cultures.Where(c => c != r.DefaultCulture).ToList();
+    var rules = Enumerable.Range(1, 10).ToList();
+}
+
+<div class="k-adm-stack">
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Admin.Languages.Heading"].Value, L["Admin.Languages.Help"].Value, null, null, "languages-title")' />
+
+    @foreach (var missingFile in r.CulturesWithoutResx)
+    {
+        <div data-language-no-file="@missingFile">
+            <partial name="K/_Notice" model='new KNoticeVm("error", L["Admin.Languages.NoFile", missingFile].Value, null)' />
+        </div>
+    }
+
+    <k-card>
+        <div class="k-adm-actions">
+            <a class="k-btn k-btn--sm" href="/admin/languages/missing.csv" data-languages-csv>@L["Admin.Languages.Csv"]</a>
+            <form method="post" action="/admin/languages/recheck">
+                @Html.AntiForgeryToken()
+                <k-button type="submit" size="sm">@L["Admin.Languages.Recheck"]</k-button>
+            </form>
+            <span class="k-adm-mute">@L["Admin.Languages.CheckedAt"] <time datetime="@Iso(r.AtUtc)" data-local="both">@Plain(r.AtUtc)</time></span>
+        </div>
+        <k-table caption="@L["Admin.Languages.Heading"].Value">
+            <thead>
+            <tr>
+                <th>@L["Admin.Languages.Col.Source"]</th>
+                @foreach (var c in r.Cultures)
+                {
+                    <th class="k-num" data-language-col="@c">
+                        <span dir="ltr">@c</span>
+                        @if (c == r.DefaultCulture)
+                        {
+                            <span class="k-adm-sub">@L["Admin.Languages.Default"]</span>
+                        }
+                    </th>
+                }
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var s in r.Sources)
+            {
+                <tr data-language-source="@s.Key">
+                    <th scope="row">@L[s.LabelKey]</th>
+                    @foreach (var c in r.Cultures)
+                    {
+                        <td class="k-num" data-label="@c">
+                            @if (c == r.DefaultCulture)
+                            {
+                                <span class="k-adm-mute" aria-label="@L["Admin.Languages.Default"]">—</span>
+                            }
+                            else
+                            {
+                                var n = r.Count(s.Key, c);
+                                var info = r.Info(s.Key, c);
+                                <a href="@Link(s.Key, c, null)" data-language-cell="@s.Key:@c" data-problems="@n">
+                                    @if (n == 0)
+                                    {
+                                        <span class="k-badge k-badge--win" title="@L["Admin.Languages.Ok"]">✓<span class="k-sr">@L["Admin.Languages.Ok"]</span></span>
+                                    }
+                                    else
+                                    {
+                                        <span class="k-badge k-badge--warn">@n.ToString("N0")</span>
+                                    }
+                                    @if (info > 0)
+                                    {
+                                        <span class="k-adm-sub" title="@L["Admin.Languages.Problem.same-as-default"]">+@info.ToString("N0")</span>
+                                    }
+                                </a>
+                            }
+                        </td>
+                    }
+                </tr>
+            }
+            </tbody>
+        </k-table>
+    </k-card>
+
+    @if (Model.Source is { } source && Model.Culture is { } culture)
+    {
+        <k-card>
+            <div id="problems" data-language-detail="@source:@culture">
+                <h2 class="k-adm-card-title">@L["Admin.Languages.Detail.Heading", L[r.Sources.First(x => x.Key == source).LabelKey].Value, Label(culture)]</h2>
+                <p class="k-adm-actions" role="group" aria-label="@L["Admin.Languages.Filter"]">
+                    <a class="k-chip@(Model.Problem is null ? " is-active" : "")" href="@Link(source, culture, null)">@L["Admin.Languages.Filter.All"]</a>
+                    @foreach (var p in AuditProblems.All)
+                    {
+                        <a class="k-chip@(Model.Problem == p ? " is-active" : "")" href="@Link(source, culture, p)" data-language-filter="@p">@L["Admin.Languages.Problem." + p]</a>
+                    }
+                    <a class="k-btn k-btn--sm" href="/admin/languages/missing.csv?culture=@Uri.EscapeDataString(culture)">@L["Admin.Languages.Csv"]</a>
+                </p>
+                @if (Model.Detail.Count == 0)
+                {
+                    <partial name="K/_Empty" model='new KEmptyVm(L["Admin.Languages.Detail.Empty"].Value, null, null, null)' />
+                }
+                else
+                {
+                    <k-table caption="@L["Admin.Languages.Heading"].Value">
+                        <thead>
+                        <tr>
+                            <th>@L["Admin.Languages.Col.Item"]</th>
+                            <th>@L["Admin.Languages.Col.Problem"]</th>
+                            <th>@L["Admin.Languages.Col.Default"]</th>
+                            <th><span class="k-sr">@L["Admin.Languages.Col.Fix"]</span></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var p in Model.Detail)
+                        {
+                            <tr data-language-problem="@p.Problem">
+                                <th scope="row" dir="ltr" data-label="@L["Admin.Languages.Col.Item"]"><code>@p.Item</code></th>
+                                <td data-label="@L["Admin.Languages.Col.Problem"]"><span class="k-badge@(p.IsInfo ? "" : " k-badge--warn")">@L["Admin.Languages.Problem." + p.Problem]</span></td>
+                                <td data-label="@L["Admin.Languages.Col.Default"]" dir="auto">@p.DefaultText</td>
+                                <td>
+                                    @if (p.Href is { } href)
+                                    {
+                                        <a href="@href">@L["Admin.Languages.Fix"]</a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </k-table>
+                    @if (Model.Truncated)
+                    {
+                        <p class="k-adm-mute">@L["Admin.Languages.Truncated", Model.Detail.Count.ToString("N0"), Model.DetailTotal.ToString("N0")]</p>
+                    }
+                }
+            </div>
+        </k-card>
+    }
+
+    <k-card>
+        <h2 class="k-adm-card-title">@L["Admin.Languages.Settings.Heading"]</h2>
+        <settings-group group="i18n" return-url="/admin/languages" />
+    </k-card>
+
+    <k-card>
+        <details class="k-fold" data-language-rules>
+            <summary>@L["Admin.Languages.Rules.Heading"]</summary>
+            <p class="k-adm-lede">@L["Admin.Languages.Rules.Help"]</p>
+            <ol class="k-adm-list">
+                @foreach (var n in rules)
+                {
+                    <li data-language-rule="R@(n)"><strong dir="ltr">R@(n)</strong> @L["Admin.Languages.Rule.R" + n]</li>
+                }
+            </ol>
+        </details>
+    </k-card>
+</div>

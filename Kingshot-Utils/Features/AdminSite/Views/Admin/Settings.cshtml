@@ -40,6 +40,13 @@
         </div>
     }
 
+    @foreach (var noFile in Kingshot_Utils.Localization.Audit.ResxTextSource.WithoutFile(SiteCultures.Enabled(settings)))
+    {
+        <div data-language-no-file="@noFile">
+            <partial name="K/_Notice" model='new KNoticeVm("error", L["Admin.Languages.NoFile", noFile].Value, null)' />
+        </div>
+    }
+
     <form method="post" action="/admin/settings" k-owner-only class="k-adm-form" novalidate>
         @Html.AntiForgeryToken()
 

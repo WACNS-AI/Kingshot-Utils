@@ -135,6 +135,10 @@
     "queries": 5,
     "ms": 250
   },
+  "admin/languages": {
+    "queries": 8,
+    "ms": 250
+  },
   "admin/login": {
     "queries": 3,
     "ms": 250

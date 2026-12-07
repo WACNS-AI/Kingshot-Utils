@@ -60,6 +60,7 @@ public static class AdminNavigation
             new("controls", "/admin/controls", "Admin.Tab.Controls", true),
             new("password", "/admin/password", "Admin.Tab.Password"),
             new("blocking", "/admin/blocking", "Admin.Tab.Blocking"),
+            new("languages", "/admin/languages", "Admin.Tab.Languages"),
             new("style", "/admin/style", "Admin.Tab.Style", true),
         ]),
     ];

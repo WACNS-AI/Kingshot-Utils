@@ -141,7 +141,7 @@ public static class NumberHtmlExtensions
     /// gets "." and ","). In a request this is the current culture's own format (<see cref="NumberStyleMiddleware"/> already styled it),
     /// so this and every raw <c>ToString("N0")</c> agree; elsewhere the same style set is applied.
     /// </summary>
-    public static NumberFormatInfo DisplayFormat() => NumberStyles.Format();
+    public static NumberFormatInfo DisplayFormat() => LanguageNumberStyles.Format();
 
     private static IStringLocalizer Localizer(IHtmlHelper html) =>
         html.ViewContext.HttpContext.RequestServices.GetRequiredService<IStringLocalizer<SharedResource>>();

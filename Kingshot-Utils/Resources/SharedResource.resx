@@ -3750,4 +3750,58 @@
   <data name="Settings.Error.NotAllowed" xml:space="preserve"><value>Choose one of: {0}.</value></data>
   <data name="Settings.Error.UnknownKey" xml:space="preserve"><value>This setting does not exist.</value></data>
   <data name="Settings.Error.Retired" xml:space="preserve"><value>This setting is retired and cannot be changed.</value></data>
+  <data name="Admin.Tab.Languages" xml:space="preserve"><value>Languages</value></data>
+  <data name="Page.admin-languages.Words" xml:space="preserve"><value>languages, translations, arabic, missing, resx, numbers, digits, rtl</value></data>
+  <data name="Admin.Languages.Title" xml:space="preserve"><value>Languages</value></data>
+  <data name="Admin.Languages.Heading" xml:space="preserve"><value>Languages</value></data>
+  <data name="Admin.Languages.Help" xml:space="preserve"><value>What is missing or wrong in each language the site offers. A tick means the language is complete for that source; a number is how many texts need work. Select a cell to see them.</value></data>
+  <data name="Admin.Languages.NoFile" xml:space="preserve"><value>There is no translation file for '{0}'. Pages show the default language.</value></data>
+  <data name="Admin.Languages.Source.resx" xml:space="preserve"><value>Interface text</value></data>
+  <data name="Admin.Languages.Source.sitename" xml:space="preserve"><value>Site name</value></data>
+  <data name="Admin.Languages.Source.eventtypes" xml:space="preserve"><value>Event types</value></data>
+  <data name="Admin.Languages.Col.Source" xml:space="preserve"><value>Source</value></data>
+  <data name="Admin.Languages.Col.Item" xml:space="preserve"><value>Text</value></data>
+  <data name="Admin.Languages.Col.Problem" xml:space="preserve"><value>Problem</value></data>
+  <data name="Admin.Languages.Col.Default" xml:space="preserve"><value>Default language</value></data>
+  <data name="Admin.Languages.Col.Fix" xml:space="preserve"><value>Fix</value></data>
+  <data name="Admin.Languages.Fix" xml:space="preserve"><value>Fix</value></data>
+  <data name="Admin.Languages.Default" xml:space="preserve"><value>default</value></data>
+  <data name="Admin.Languages.Ok" xml:space="preserve"><value>Complete</value></data>
+  <data name="Admin.Languages.Csv" xml:space="preserve"><value>Download missing as CSV</value></data>
+  <data name="Admin.Languages.Recheck" xml:space="preserve"><value>Check again</value></data>
+  <data name="Admin.Languages.CheckedAt" xml:space="preserve"><value>Checked</value></data>
+  <data name="Admin.Languages.Done.rechecked" xml:space="preserve"><value>Checked again.</value></data>
+  <data name="Admin.Languages.Detail.Heading" xml:space="preserve"><value>{0} in {1}</value></data>
+  <data name="Admin.Languages.Detail.Empty" xml:space="preserve"><value>Nothing to show here.</value></data>
+  <data name="Admin.Languages.Truncated" xml:space="preserve"><value>Showing the first {0} of {1}. The CSV has them all.</value></data>
+  <data name="Admin.Languages.Filter" xml:space="preserve"><value>Filter by problem</value></data>
+  <data name="Admin.Languages.Filter.All" xml:space="preserve"><value>All</value></data>
+  <data name="Admin.Languages.Problem.missing" xml:space="preserve"><value>Missing</value></data>
+  <data name="Admin.Languages.Problem.blank" xml:space="preserve"><value>Blank</value></data>
+  <data name="Admin.Languages.Problem.placeholder-mismatch" xml:space="preserve"><value>Placeholders differ</value></data>
+  <data name="Admin.Languages.Problem.plural-incomplete" xml:space="preserve"><value>Plural forms incomplete</value></data>
+  <data name="Admin.Languages.Problem.same-as-default" xml:space="preserve"><value>Same as default (information)</value></data>
+  <data name="Admin.Languages.Settings.Heading" xml:space="preserve"><value>Language settings</value></data>
+  <data name="Admin.Languages.Rules.Heading" xml:space="preserve"><value>Arabic and wrapping rules</value></data>
+  <data name="Admin.Languages.Rules.Help" xml:space="preserve"><value>Every page follows these ten rules. Tests check them on every page, in Arabic and in English, at phone and desktop width.</value></data>
+  <data name="Admin.Languages.Rule.R1" xml:space="preserve"><value>Names and tags are isolates. Player and alliance names keep their own direction; tags are always left to right.</value></data>
+  <data name="Admin.Languages.Rule.R2" xml:space="preserve"><value>Numbers are isolated and whole. A number never wraps away from its unit, sign or percent mark, and uses Latin digits in every language.</value></data>
+  <data name="Admin.Languages.Rule.R3" xml:space="preserve"><value>No letter spacing in Arabic. Spacing is allowed only on Latin-only text.</value></data>
+  <data name="Admin.Languages.Rule.R4" xml:space="preserve"><value>No monospace font in Arabic. It is only for codes, IDs and coordinates, which are left to right.</value></data>
+  <data name="Admin.Languages.Rule.R5" xml:space="preserve"><value>No upper-case transform in Arabic, which has no capital letters.</value></data>
+  <data name="Admin.Languages.Rule.R6" xml:space="preserve"><value>Game terms stay Latin: KvK, R1 to R5, UTC, TC, VIP and alliance tags, each isolated left to right.</value></data>
+  <data name="Admin.Languages.Rule.R7" xml:space="preserve"><value>Direction-neutral glyphs do not mirror: down and up carets, play icons and clocks. Back and next arrows do.</value></data>
+  <data name="Admin.Languages.Rule.R8" xml:space="preserve"><value>Labels in small boxes break only between words: tabs, tiles, chips and countdown units.</value></data>
+  <data name="Admin.Languages.Rule.R9" xml:space="preserve"><value>A Latin name inside a translated sentence is a placeholder shown left to right; the punctuation stays in the sentence.</value></data>
+  <data name="Admin.Languages.Rule.R10" xml:space="preserve"><value>Arabic uses the Arabic typeface, for headings and text alike; digits stay in the Latin typeface.</value></data>
+  <data name="Setting.i18n.number_styles.Label" xml:space="preserve"><value>Number style per language</value></data>
+  <data name="Setting.i18n.number_styles.Help" xml:space="preserve"><value>One entry per language code: digits (latin only for now), decimal separator, group separator and minus sign. A language with no entry uses its own format. Native digits come later.</value></data>
+  <data name="Setting.i18n.number_styles.Native" xml:space="preserve"><value>Native digits are not available yet. Use latin.</value></data>
+  <data name="Setting.i18n.number_styles.Shape" xml:space="preserve"><value>Use an object of language codes, each with digits, decimal, group and negative, and a different decimal and group separator.</value></data>
+  <data name="Setting.i18n.audit.same_as_english_ok.Label" xml:space="preserve"><value>Keys allowed to match the default text</value></data>
+  <data name="Setting.i18n.audit.same_as_english_ok.Help" xml:space="preserve"><value>Resource keys that start with one of these may be the same as the default language (names, numbers, language names).</value></data>
+  <data name="Setting.i18n.audit.cache_minutes.Label" xml:space="preserve"><value>Language check cache</value></data>
+  <data name="Setting.i18n.audit.cache_minutes.Help" xml:space="preserve"><value>How long the Languages page reuses its last check. 0 checks every time.</value></data>
+  <data name="Setting.i18n.audit.in_queue.Label" xml:space="preserve"><value>Show missing texts in the Needs you list</value></data>
+  <data name="Setting.i18n.audit.in_queue.Help" xml:space="preserve"><value>Lets the Needs you list count missing and blank texts per language.</value></data>
 </root>

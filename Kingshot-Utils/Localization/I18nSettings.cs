@@ -23,7 +23,7 @@ public static class I18nSettings
             Group,
             "Setting.i18n.number_styles.Label",
             "Setting.i18n.number_styles.Help",
-            Validate: v => NumberStyles.Validate((JsonElement)v)
+            Validate: v => LanguageNumberStyles.Validate((JsonElement)v)
         ),
         new(
             SameAsEnglishOk.Key,

@@ -19,10 +19,12 @@ public sealed record NumberStyle(string Digits, string Decimal, string Group, st
 /// Q1 ships Latin digits only: <c>native</c> is accepted in the JSON shape but rejected on save, because only the display helpers
 /// could honour it and a page would mix digit shapes.
 /// </summary>
-public static class NumberStyles
+public static class LanguageNumberStyles
 {
     public const string ErrNativeLater = "Setting.i18n.number_styles.Native";
     public const string ErrShape = "Setting.i18n.number_styles.Shape";
+
+    private static readonly System.Text.RegularExpressions.Regex CultureCode = new("^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$", System.Text.RegularExpressions.RegexOptions.Compiled);
 
     private static readonly ConcurrentDictionary<string, IReadOnlyDictionary<string, NumberStyle>> Parsed = new();
     private static readonly ConcurrentDictionary<string, CultureInfo> Clones = new();
@@ -88,14 +90,8 @@ public static class NumberStyles
                 return ErrShape;
             if (style.Decimal == style.Group || style.Decimal.Length > 2 || style.Group.Length > 2 || style.Negative.Length > 2)
                 return ErrShape;
-            try
-            {
-                _ = CultureInfo.GetCultureInfo(p.Name);
-            }
-            catch (CultureNotFoundException)
-            {
+            if (!CultureCode.IsMatch(p.Name))
                 return ErrShape;
-            }
         }
 
         return null;

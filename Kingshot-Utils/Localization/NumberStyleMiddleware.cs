@@ -14,9 +14,9 @@ public sealed class NumberStyleMiddleware(RequestDelegate next, ILogger<NumberSt
     {
         try
         {
-            var styles = NumberStyles.Parse(await settings.GetAsync(I18nSettings.NumberStyleList, context.RequestAborted));
-            NumberStyles.Use(styles);
-            CultureInfo.CurrentCulture = NumberStyles.For(CultureInfo.CurrentCulture, styles);
+            var styles = LanguageNumberStyles.Parse(await settings.GetAsync(I18nSettings.NumberStyleList, context.RequestAborted));
+            LanguageNumberStyles.Use(styles);
+            CultureInfo.CurrentCulture = LanguageNumberStyles.For(CultureInfo.CurrentCulture, styles);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
