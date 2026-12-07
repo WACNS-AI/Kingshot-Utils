@@ -171,7 +171,7 @@ public sealed class PlayerRemovals(IMySqlDb db, TimeProvider time, IDomainEventP
                     """
                     INSERT INTO player_removals (governor_id, uid, removed_utc, request_id, source) VALUES (@governorId, @uid, @now, @requestId, @source) AS new
                     ON DUPLICATE KEY UPDATE uid = COALESCE(new.uid, player_removals.uid), removed_utc = new.removed_utc, request_id = new.request_id,
-                        source = new.source
+                        source = IF(player_removals.source = 'owner', player_removals.source, new.source)
                     """,
                     new
                     {
