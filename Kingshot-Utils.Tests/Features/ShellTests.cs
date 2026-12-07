@@ -11,13 +11,13 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Kingshot_Utils.Tests.Features;
 
 /// <summary>
-/// The shell every page shares: the five destinations (a top navigation with popover menus from 1024px, a tab bar below),
-/// the More sheet, the account menu, the kingdom chip, the canonical address and the Arabic layout.
+/// The shell every page shares: the five destinations by job (a top navigation with popover menus from 1024px, a tab bar below
+/// with a strip of the tab's pages), the Me sheet, the language button, the kingdom chip, the canonical address and the Arabic layout.
 /// </summary>
 public class ShellTests
 {
     private const string ArabicCookie = ".AspNetCore.Culture=c%3Dar%7Cuic%3Dar";
-    private static readonly string[] TabIds = ["home", "scout", "kvk", "events", "more"];
+    private static readonly string[] TabIds = ["home", "codes", "alliance", "scout", "kvk"];
 
     private static async Task<string> Page(HttpClient client, string path, bool arabic = false)
     {
@@ -39,12 +39,20 @@ public class ShellTests
         return html[start..html.IndexOf("</nav>", start, StringComparison.Ordinal)];
     }
 
-    /// <summary>The More sheet: a dialog that follows the tab bar (the bottom sheet contract of K/_Sheet).</summary>
-    private static string TabBar(string html)
+    /// <summary>The bottom bar (the strip of the tab's pages under the header also holds links that wear the k-tab class).</summary>
+    private static string BottomBar(string html)
+    {
+        var start = html.IndexOf("<nav class=\"k-tabbar\"", StringComparison.Ordinal);
+        Assert.True(start >= 0, "no tab bar");
+        return html[start..html.IndexOf("</nav>", start, StringComparison.Ordinal)];
+    }
+
+    /// <summary>The Me sheet: a dialog that follows the tab bar (the bottom sheet contract of K/_Sheet).</summary>
+    private static string MeSheet(string html)
     {
         Assert.Contains("<nav class=\"k-tabbar\"", html);
-        var start = html.IndexOf("<dialog class=\"k-sheet\" id=\"more-sheet\"", StringComparison.Ordinal);
-        Assert.True(start >= 0, "no More sheet");
+        var start = html.IndexOf("<dialog class=\"k-sheet k-sheet--me\" id=\"me-sheet\"", StringComparison.Ordinal);
+        Assert.True(start >= 0, "no Me sheet");
         return html[start..html.IndexOf("</dialog>", start, StringComparison.Ordinal)];
     }
 
@@ -54,18 +62,21 @@ public class ShellTests
         using var f = new SiteFactory();
         var html = await Page(f.CreateClient(), "/bear-hunt");
 
-        Assert.Equal(5, Regex.Matches(html, "class=\"k-tab\"").Count);
-        var ids = Regex.Matches(html, "<(?:a|button)\\b[^>]*class=\"k-tab\"[^>]*data-tab=\"(\\w+)\"").Select(m => m.Groups[1].Value).ToArray();
+        var bar = BottomBar(html);
+        Assert.Equal(5, Regex.Matches(bar, "class=\"k-tab\"").Count);
+        var ids = Regex.Matches(bar, "<(?:a|button)\\b[^>]*class=\"k-tab\"[^>]*data-tab=\"(\\w+)\"").Select(m => m.Groups[1].Value).ToArray();
         Assert.Equal(TabIds, ids);
+        Assert.DoesNotContain("more-sheet", html);
+        Assert.DoesNotContain("lang-select", html);
     }
 
     [Fact]
-    public async Task Events_page_marks_the_events_tab_as_current()
+    public async Task Alliance_pages_mark_the_alliance_tab_as_current()
     {
         using var f = new SiteFactory();
         var html = await Page(f.CreateClient(), "/bear-hunt");
 
-        Assert.Contains("aria-current=\"page\"", TabTag(html, "events"));
+        Assert.Contains("aria-current=\"page\"", TabTag(html, "alliance"));
         Assert.DoesNotContain("aria-current=\"page\"", TabTag(html, "home"));
     }
 
@@ -98,56 +109,52 @@ public class ShellTests
 
         foreach (var id in TabIds)
             Assert.Contains($"data-tab=\"{id}\"", nav);
-        Assert.Contains("data-nav=\"plans\"", nav); // More's links live in its popover
-        Assert.Contains("data-nav=\"players\"", nav); // Scout's links live in its popover
+        Assert.Contains("data-nav=\"alliance.bear\"", nav); // Alliance's pages live in its popover
+        Assert.Contains("data-nav=\"scout.kingdoms\"", nav); // Scout's pages live in its popover
+        Assert.Contains("data-nav=\"kvk.pairings\"", nav);
     }
 
     [Fact]
-    public async Task More_sheet_lists_more_links_and_signed_out_visitors_get_no_account_link()
+    public async Task Me_sheet_signed_out_holds_appearance_and_privacy_and_no_account_link()
     {
         using var f = new SiteFactory();
         var html = await Page(new UserSession(f).Client, "/bear-hunt");
-        var sheet = TabBar(html);
+        var sheet = MeSheet(html);
 
-        Assert.Contains("id=\"more-sheet\"", sheet);
-        Assert.Contains("data-nav=\"plans\"", sheet);
-        Assert.Contains("data-nav=\"privacy\"", sheet);
-        Assert.DoesNotContain("data-nav=\"account\"", html);
+        Assert.Contains("data-nav=\"me.appearance\"", sheet);
+        Assert.Contains("data-nav=\"me.privacy\"", sheet);
+        Assert.DoesNotContain("data-nav=\"me.account\"", html);
+        Assert.DoesNotContain("data-nav=\"me.admin\"", html);
+        Assert.DoesNotContain("action=\"/signout\"", html);
+        // The Me button is on every screen, signed in or not, and opens the sheet.
+        Assert.Matches("<a class=\"k-acct-btn k-me-btn\" href=\"#me-sheet\" data-k-sheet=\"me-sheet\"", html);
     }
 
     [Fact]
-    public async Task Signed_in_visitor_reaches_every_account_menu_link_in_the_more_sheet()
+    public async Task Signed_in_visitor_reaches_account_appearance_privacy_and_sign_out_in_the_me_sheet()
     {
         using var f = PersonalHomeTests.NewSite(new FakeMightPulseClient());
         var player = await PersonalHomeTests.PlayerAsync(f);
 
         var html = await (await player.GetAsync("/bear-hunt")).Content.ReadAsStringAsync();
-        var sheet = TabBar(html);
+        var sheet = MeSheet(html);
 
-        // Everything the account popover holds is also in the sheet, so it works in a browser without popovers.
-        var menu = Regex
-            .Match(html, "<div class=\"k-pop k-pop--acct\" id=\"acct-pop\" popover>.*?</div>\\s*</div>", RegexOptions.Singleline)
-            .Value;
-        foreach (var href in Regex.Matches(menu, "<a [^>]*href=\"([^\"]+)\"").Select(m => m.Groups[1].Value))
-            Assert.Contains($"href=\"{href}\"", sheet);
-        Assert.Contains("data-nav=\"account\"", sheet);
-        Assert.Contains("data-more-account", sheet);
+        foreach (var key in new[] { "me.account", "me.appearance", "me.privacy" })
+            Assert.Contains($"data-nav=\"{key}\"", sheet);
+        Assert.DoesNotContain("data-nav=\"me.admin\"", sheet);
+        Assert.Matches(
+            "<a class=\"k-acct-btn\" href=\"#me-sheet\" data-k-sheet=\"me-sheet\" aria-haspopup=\"dialog\" aria-label=\"Account menu: [^\"]+\"",
+            html
+        );
+        Assert.Contains("data-account-menu", html);
         // Sign out stays a POST with its antiforgery token.
         var signOut = Regex
             .Match(sheet, "<form method=\"post\" action=\"/signout\">(?:(?!</form>).)*</form>", RegexOptions.Singleline)
             .Value;
         Assert.Contains("<button type=\"submit\" class=\"k-more-link\">Sign out</button>", signOut);
         Assert.Contains("name=\"__RequestVerificationToken\"", signOut);
-    }
-
-    [Fact]
-    public async Task Guest_more_sheet_has_no_account_menu_group()
-    {
-        using var f = new SiteFactory();
-        var html = await Page(f.CreateClient(), "/bear-hunt");
-
-        Assert.DoesNotContain("data-more-account", TabBar(html));
-        Assert.DoesNotContain("action=\"/signout\"", html);
+        // The Advisor moved to the Today tab.
+        Assert.Contains("data-nav=\"home.advisor\"", TopNav(html));
     }
 
     [Fact]
@@ -158,7 +165,7 @@ public class ShellTests
 
         var html = await Page(f.CreateClient(), "/bear-hunt");
 
-        Assert.DoesNotContain("data-nav=\"gift-codes\"", html);
+        Assert.DoesNotContain("data-tab=\"codes\"", html);
     }
 
     [Fact]
@@ -168,7 +175,7 @@ public class ShellTests
         var html = await Page(f.CreateClient(), "/bear-hunt", arabic: true);
 
         Assert.Contains("dir=\"rtl\"", html);
-        Assert.Equal(5, Regex.Matches(html, "class=\"k-tab\"").Count);
+        Assert.Equal(5, Regex.Matches(BottomBar(html), "class=\"k-tab\"").Count);
     }
 
     [Fact]
@@ -190,19 +197,38 @@ public class ShellTests
     }
 
     [Fact]
-    public async Task Phone_more_sheet_reaches_every_page_of_scout_and_events()
+    public async Task Phone_strip_lists_every_page_of_the_active_tab_on_every_page_of_it()
     {
         using var f = new SiteFactory();
-        var sheet = TabBar(await Page(f.CreateClient(), "/bear-hunt"));
+        var client = f.CreateClient();
 
-        foreach (var section in new[] { "players", "alliances", "kingdoms", "events", "sign-ups", "bear-hunt" })
-            Assert.Contains($"data-nav=\"{section}\"", sheet);
-        Assert.Contains("id=\"k-more-scout\"", sheet);
-        Assert.Contains("id=\"k-more-events\"", sheet);
+        var html = await Page(client, "/bear-hunt");
+        var strip = Regex.Match(html, "<div class=\"k-subnav\" data-subnav=\"alliance\">.*?</nav>", RegexOptions.Singleline).Value;
+        Assert.NotEmpty(strip);
+        Assert.Contains("aria-label=\"Pages in Alliance\"", strip);
+        // Member activity is the owner's until the owner opens it: a guest's strip has the other three.
+        foreach (var href in new[] { "/alliance", "/sign-ups", "/bear-hunt" })
+            Assert.Contains($"href=\"{href}\"", strip);
+        Assert.Matches("class=\"k-tab is-active\" href=\"/bear-hunt\" aria-current=\"page\"", strip);
+
+        // A detail page of Scout shows the Scout strip with Kingdoms active (it used to show none).
+        var detail = await Page(client, "/kingdoms/240");
+        Assert.Contains("data-subnav=\"scout\"", detail);
+        Assert.Matches("class=\"k-tab is-active\" href=\"/kingdoms\" aria-current=\"page\"", detail);
     }
 
     [Fact]
-    public async Task Hidden_scout_pages_leave_no_scout_group_in_the_sheet()
+    public async Task A_tab_with_one_visible_page_has_no_strip()
+    {
+        using var f = new SiteFactory();
+
+        var html = await Page(f.CreateClient(), "/gift-codes");
+
+        Assert.DoesNotContain("class=\"k-subnav\"", html);
+    }
+
+    [Fact]
+    public async Task Hidden_lookups_leave_no_search_or_compare_item()
     {
         using var f = new SiteFactory();
         var access = f.Services.GetRequiredService<FeatureAccessStore>();
@@ -211,9 +237,11 @@ public class ShellTests
 
         var html = await Page(f.CreateClient(), "/bear-hunt");
 
-        Assert.DoesNotContain("id=\"k-more-scout\"", html);
-        Assert.DoesNotContain("data-nav=\"alliances\"", TabBar(html));
-        Assert.Contains("id=\"k-more-events\"", html);
+        Assert.DoesNotContain("data-nav=\"scout.search\"", html);
+        Assert.DoesNotContain("data-nav=\"scout.compare\"", html);
+        Assert.DoesNotContain("data-nav=\"alliance.mine\"", html);
+        Assert.Contains("data-nav=\"scout.kingdoms\"", html);
+        Assert.Contains("data-nav=\"alliance.signups\"", html);
     }
 
     [Fact]
@@ -242,7 +270,7 @@ public class ShellTests
         var nav = TopNav(html);
 
         // Each multi-link tab is a button that opens the popover holding its links; ids pair them up.
-        foreach (var id in new[] { "scout", "events", "more" })
+        foreach (var id in new[] { "home", "alliance", "scout", "kvk" })
         {
             Assert.Matches(
                 $"<button type=\"button\" class=\"k-topnav-link k-topnav-btn\" popovertarget=\"nav-pop-{id}\" aria-controls=\"nav-pop-{id}\" data-tab=\"{id}\"",
@@ -250,7 +278,9 @@ public class ShellTests
             );
             Assert.Matches($"<div class=\"k-pop\" id=\"nav-pop-{id}\" popover>", nav);
         }
-        Assert.Contains("class=\"k-pop-link\" href=\"/players\" data-nav=\"players\"", nav);
+        // Codes has one page: a plain link.
+        Assert.Matches("<a class=\"k-topnav-link\" href=\"/gift-codes\" data-tab=\"codes\"", nav);
+        Assert.Contains("class=\"k-pop-link\" href=\"/kingdoms\" data-nav=\"scout.kingdoms\"", nav);
         Assert.DoesNotContain("<details", nav);
         Assert.DoesNotContain("dropdown", html);
         Assert.DoesNotContain("data-bs-", html);
@@ -265,29 +295,49 @@ public class ShellTests
         using var f = new SiteFactory();
         var nav = TopNav(await Page(f.CreateClient(), "/bear-hunt"));
 
-        Assert.Matches("<button[^>]*data-tab=\"events\" aria-current=\"page\"", nav);
-        Assert.Matches("data-nav=\"bear-hunt\" aria-current=\"page\"", nav);
-        Assert.DoesNotMatch("data-nav=\"sign-ups\" aria-current", nav);
+        Assert.Matches("<button[^>]*data-tab=\"alliance\" aria-current=\"page\"", nav);
+        Assert.Matches("data-nav=\"alliance.bear\" aria-current=\"page\"", nav);
+        Assert.DoesNotMatch("data-nav=\"alliance.signups\" aria-current", nav);
     }
 
     [Fact]
-    public async Task Signed_in_visitor_gets_the_account_menu_as_a_popover()
+    public async Task The_language_button_replaces_the_select_and_lists_each_language_in_its_own_name()
     {
-        using var f = PersonalHomeTests.NewSite(new FakeMightPulseClient());
-        var player = await PersonalHomeTests.PlayerAsync(f);
+        using var f = new SiteFactory();
+        var html = await Page(f.CreateClient(), "/bear-hunt");
 
-        var html = await (await player.GetAsync("/bear-hunt")).Content.ReadAsStringAsync();
+        Assert.DoesNotContain("<select", html.Substring(0, html.IndexOf("<main", StringComparison.Ordinal)));
+        Assert.DoesNotContain("k-lang-go", html);
+        Assert.Matches("<button type=\"button\" class=\"k-langbtn\" popovertarget=\"lang-pop\"", html);
+        var pop = Regex.Match(html, "<div class=\"k-pop k-pop--acct\" id=\"lang-pop\" popover>.*?</form>", RegexOptions.Singleline).Value;
+        Assert.Contains("action=\"/language/set\"", pop);
+        Assert.Matches("<button type=\"submit\" class=\"k-pop-link\" name=\"culture\" value=\"en\" lang=\"en\" aria-current=\"true\">English</button>", pop);
+        Assert.Matches("name=\"culture\" value=\"ar\" lang=\"ar\"[^>]*>العربية</button>", pop);
+        // Without popovers it is a link to the Appearance page's language section.
+        Assert.Contains("href=\"/appearance#language\"", html);
+    }
 
-        Assert.Matches(
-            "<button type=\"button\" class=\"k-acct-btn\" popovertarget=\"acct-pop\" aria-controls=\"acct-pop\" aria-label=\"Account menu: [^\"]+\">",
-            html
-        );
-        var menu = Regex
-            .Match(html, "<div class=\"k-pop k-pop--acct\" id=\"acct-pop\" popover>.*?</div>\\s*</div>", RegexOptions.Singleline)
-            .Value;
-        Assert.Contains("href=\"/account\"", menu);
-        Assert.Contains("href=\"/advisor\"", menu);
-        Assert.Matches("<form method=\"post\" action=\"/signout\">", menu);
+    [Fact]
+    public async Task The_language_button_can_be_switched_off()
+    {
+        using var f = new SiteFactory();
+        var settings = f.Services.GetRequiredService<Kingshot_Utils.Settings.ISiteSettingsService>();
+        await settings.SaveAsync((await settings.GetAsync()) with { LanguageButton = false });
+
+        var html = await Page(f.CreateClient(), "/bear-hunt");
+
+        Assert.DoesNotContain("lang-pop", html);
+    }
+
+    [Theory]
+    [InlineData(false, "EN")]
+    [InlineData(true, "ع")]
+    public async Task The_language_button_names_the_current_language_briefly(bool arabic, string label)
+    {
+        using var f = new SiteFactory();
+        var html = await Page(f.CreateClient(), "/bear-hunt", arabic);
+
+        Assert.Contains($"<span class=\"k-langbtn-name\" lang=\"{(arabic ? "ar" : "en")}\">{label}</span>", html);
     }
 
     [Theory]
@@ -322,7 +372,7 @@ public class ShellTests
         using var f = new SiteFactory();
         var html = await Page(f.CreateClient(), "/privacy", arabic);
 
-        Assert.Matches(@"data-tab=""kvk""[^>]*>\s*<span class=""k-tab-ico"">.*?</span>\s*<span class=""k-tab-label""><bdi dir=""ltr"">KvK</bdi></span>", html.ReplaceLineEndings(" "));
+        Assert.Matches(@"data-tab=""kvk""[^>]*>\s*<span class=""k-tab-ico"">.*?</span>\s*<span class=""k-tab-label"">\s*<bdi dir=""ltr"">KvK</bdi>\s*</span>", html.ReplaceLineEndings(" "));
     }
 
     [Theory]
@@ -384,8 +434,10 @@ public class ShellTests
             css
         );
         Assert.Matches(@"\.k-pop--acct\s*\{[^}]*inset-inline-end:\s*var\(--k-pop-end", css);
-        // Without popovers at all, the tab bar stays so its More sheet still reaches every page.
-        Assert.Matches(@"@supports not selector\(:popover-open\)\s*\{\s*\.k-pop\s*\{\s*display:\s*none;\s*\}\s*\.k-tabbar\s*\{\s*display:\s*flex", css);
+        // Without popovers at all, the tab bar stays, with the strip of the tab's pages, and the language link takes the button's place.
+        Assert.Matches(@"@supports not selector\(:popover-open\)\s*\{\s*\.k-pop\s*\{\s*display:\s*none;\s*\}", css);
+        Assert.Matches(@"@supports not selector\(:popover-open\)[^@]*\.k-tabbar\s*\{\s*display:\s*flex", css);
+        Assert.Matches(@"@supports not selector\(:popover-open\)[^@]*\.k-langbtn-link\s*\{\s*display:\s*inline-flex", css);
     }
 
     /// <summary>Pretends the TCP peer is <paramref name="peer"/> (TestServer has no real socket), as the tunnel's proxy would be.</summary>

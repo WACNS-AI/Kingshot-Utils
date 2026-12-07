@@ -1,5 +1,6 @@
-/* Shell: the page frame (_Layout). A slim glass top bar (brand, five destinations, tools) from 1024px; below that a floating
-   glass pill tab bar with a More sheet. Everything sits on semantic tokens and logical properties, so Arabic mirrors for free. */
+/* Shell: the page frame (_Layout). A slim glass top bar (brand, five destinations by job, tools) from 1024px; below that a floating
+   glass pill tab bar (Today, Codes, Alliance, Scout, KvK) and a strip of the active tab's pages. The Me menu is a sheet. Everything
+   sits on semantic tokens and logical properties, so Arabic mirrors for free. */
 @layer k-components {
   :root {
     --k-topbar-h: 3.5rem;
@@ -112,13 +113,9 @@
       gap: var(--k-space-2);
     }
 
-    .k-lang-select {
-      max-inline-size: 5rem;
-      padding-inline: var(--k-space-2);
-    }
-
-    .k-signin {
-      padding-inline: var(--k-space-2);
+    /* The phone header is crest, kingdom chip, search, language and Me: the clock waits for a wider screen. */
+    .k-clock {
+      display: none;
     }
 
     .k-kchip {
@@ -294,38 +291,56 @@
     letter-spacing: 0;
   }
 
-  .k-lang {
+  /* The language button: a pill with a globe and the short name ("EN", "ع"). Its list is a popover; where popovers do not exist
+     the link next to it (to /appearance#language) takes its place. */
+  .k-langbtn-wrap {
+    position: relative;
     display: flex;
-    align-items: center;
-    gap: var(--k-space-2);
   }
 
-  .k-lang-select {
+  .k-langbtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--k-space-1);
+    min-inline-size: var(--k-tap);
     min-block-size: var(--k-tap);
-    max-inline-size: 8.5rem;
     padding-inline: var(--k-space-3);
     border: 1px solid var(--k-line-strong);
     border-radius: var(--k-radius-pill);
-    background: var(--k-surface);
+    background: transparent;
     color: var(--k-text);
     font-size: var(--k-text-sm);
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
   }
 
-  .k-lang-go {
-    min-block-size: var(--k-tap);
-    padding-inline: var(--k-space-3);
-    border: 1px solid var(--k-line-strong);
-    border-radius: var(--k-radius-pill);
-    font-size: var(--k-text-sm);
+  .k-langbtn:hover {
+    background: var(--k-line);
   }
 
-  /* With scripts the select submits itself; the button only shows after a keyboard change. */
-  .js .k-lang-go:not([data-shown]) {
+  .k-langbtn-globe {
+    flex: none;
+  }
+
+  .k-langbtn-link {
     display: none;
   }
 
-  .k-acct-btn,
-  .k-signin {
+  .k-pop-list button.k-pop-link {
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .k-pop-link[aria-current="true"] {
+    color: var(--k-accent-2);
+    font-weight: 700;
+  }
+
+  .k-acct-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -338,13 +353,13 @@
     text-decoration: none;
   }
 
-  .k-signin {
-    padding-inline: var(--k-space-3);
+  .k-me-btn {
     border: 1px solid var(--k-line-strong);
+    color: var(--k-text);
   }
 
-  .k-signin-text {
-    display: none;
+  .k-me-btn:hover {
+    background: var(--k-line);
   }
 
   .k-avatar {
@@ -535,6 +550,36 @@
     transition: background-color var(--k-dur-base) var(--k-ease-out);
   }
 
+  .k-tabbar .k-tab-ico {
+    position: relative;
+  }
+
+  /* The count on the Codes tab: a small pill on the icon's top end corner (the number is text, never colour alone). */
+  .k-tab-badge {
+    position: absolute;
+    inset-block-start: -0.2rem;
+    inset-inline-end: -0.1rem;
+    display: grid;
+    place-items: center;
+    min-inline-size: 1.1rem;
+    block-size: 1.1rem;
+    padding-inline: 0.25rem;
+    border: 2px solid var(--k-surface);
+    border-radius: var(--k-radius-pill);
+    background: var(--k-accent);
+    color: var(--k-on-accent);
+    font-size: 0.65rem;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .k-topnav-link .k-tab-badge {
+    position: static;
+    margin-inline-start: var(--k-space-1);
+    border: 0;
+  }
+
   .k-tabbar .k-tab-ico svg {
     inline-size: 1.25rem;
     block-size: 1.25rem;
@@ -567,7 +612,18 @@
     display: none;
   }
 
-  /* --- More sheet: the dialog.k-sheet frame is 43-sheet.css; this is what sits inside it --- */
+  /* --- The pages of the active tab, as a strip under the header on phones (desktop has the tab's popover) --- */
+  .k-subnav {
+    max-inline-size: var(--k-page-max);
+    margin-inline: auto;
+    padding-inline: var(--k-gutter);
+  }
+
+  .k-subnav .k-tabs {
+    margin-block-start: var(--k-space-2);
+  }
+
+  /* --- Me menu and other sheet lists: the dialog.k-sheet frame is 43-sheet.css; this is what sits inside it --- */
   .k-more {
     display: grid;
     gap: var(--k-space-3);
@@ -598,6 +654,43 @@
 
   /* --- Desktop: the top bar takes the destinations --- */
   @media (min-width: 64rem) {
+    .k-subnav {
+      display: none;
+    }
+
+    .k-clock {
+      display: flex;
+    }
+
+    /* The Me menu hangs under its button like a popover (still a dialog: a focus trap, Escape and a click outside close it). */
+    .k-sheet--me {
+      inset-block: calc(var(--k-topbar-h) + 4px) auto;
+      inset-inline: auto max(var(--k-gutter), calc((100vw - var(--k-page-max)) / 2 + var(--k-gutter)));
+      margin: 0;
+      inline-size: 17rem;
+      max-block-size: calc(100dvh - var(--k-topbar-h) - 1rem);
+      border-radius: var(--k-radius-md);
+      transform: translateY(-0.5rem);
+    }
+
+    .k-sheet--me::backdrop {
+      background: transparent;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    .k-sheet--me .k-sheet-head {
+      padding-block: 0;
+    }
+
+    .k-sheet--me .k-sheet-title {
+      font-size: var(--k-text-base, 1rem);
+    }
+
+    .k-sheet--me .k-sheet-body {
+      padding: var(--k-space-2);
+    }
+
     .k-body {
       padding-block-end: 0;
     }
@@ -614,10 +707,6 @@
     }
 
     .k-clock-local {
-      display: inline;
-    }
-
-    .k-signin-text {
       display: inline;
     }
 
@@ -642,10 +731,18 @@
     }
   }
 
-  /* Without popovers the desktop menus cannot open: the tab bar stays so its More sheet still reaches every page. */
+  /* Without popovers the desktop menus cannot open: the tab bar stays, with the strip of the tab's pages under the header. */
   @supports not selector(:popover-open) {
     .k-pop {
       display: none;
+    }
+
+    .k-langbtn[popovertarget] {
+      display: none;
+    }
+
+    .k-langbtn-link {
+      display: inline-flex;
     }
 
     .k-tabbar {
@@ -654,6 +751,10 @@
 
     .k-body {
       padding-block-end: calc(var(--k-tabbar-h) + var(--k-space-6) + var(--k-safe-bottom));
+    }
+
+    .k-subnav {
+      display: block;
     }
   }
 }

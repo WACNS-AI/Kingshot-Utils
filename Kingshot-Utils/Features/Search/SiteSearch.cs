@@ -138,14 +138,17 @@ public sealed class SiteSearch(
 
         var pages = new List<SpotlightHit>();
         if (!tooShortForNames)
-        foreach (var tab in SiteNavigation.Build(hidden, visitor.IsOwner))
-        foreach (var link in tab.Links)
         {
-            if (link.Section == "account" && !visitor.IsSignedIn)
-                continue;
-            var label = L[link.LabelKey].Value;
-            if (label.Contains(text, StringComparison.CurrentCultureIgnoreCase) && pages.All(p => p.Href != link.Href))
-                pages.Add(new SpotlightHit(label, null, link.Href));
+            var pageLinks = SiteNavigation
+                .Build(hidden, visitor.IsOwner, visitor.IsSignedIn)
+                .SelectMany(tab => tab.Links.Select(link => (link.Href, link.LabelKey)))
+                .Concat(SiteNavigation.MeMenu(visitor.IsSignedIn, visitor.IsOwner).Select(me => (me.Href, me.LabelKey)));
+            foreach (var (href, labelKey) in pageLinks)
+            {
+                var label = L[labelKey].Value;
+                if (label.Contains(text, StringComparison.CurrentCultureIgnoreCase) && pages.All(p => p.Href != href))
+                    pages.Add(new SpotlightHit(label, null, href));
+            }
         }
         Add(groups, new SpotlightGroup(Pages, Take(pages, perGroup), null));
 

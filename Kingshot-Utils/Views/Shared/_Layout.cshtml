@@ -18,7 +18,6 @@
     // Our generated share cards (/og/...) are 1200x630; other page images keep the small summary card.
     var isShareCard = ownImage is not null && ownImage.StartsWith("/og/", StringComparison.Ordinal);
     var shareImage = ownImage ?? FileVersions.AddFileVersionToPath(pathBase, "/img/k/og-default.png");
-    var moreTab = shell.More;
     var nowUtc = shell.NowUtc.ToString("HH:mm", CultureInfo.InvariantCulture);
     PageModules.Use(Context, PageModules.KSheet);
 }
@@ -85,24 +84,30 @@
         <nav class="k-topnav" aria-label="@L["Nav.Main.Header"]">
             @foreach (var tab in shell.Tabs)
             {
-                var items = shell.Visible(tab).ToList();
+                var items = tab.Links;
                 var tabCurrent = tab.Id == shell.ActiveTab ? "page" : null;
                 if (items.Count == 1)
                 {
-                    <a class="k-topnav-link" href="@Url.Content("~" + tab.Href)" data-tab="@tab.Id" data-nav="@items[0].Section" aria-current="@tabCurrent">@L[tab.LabelKey]</a>
+                    <a class="k-topnav-link" href="@Url.Content("~" + tab.Href)" data-tab="@tab.Id" aria-current="@tabCurrent">
+                        @await Html.PartialAsync("_NavLabel", tab)
+                        @if (tab.Id == SiteNavigation.CodesTab && shell.CodesBadge > 0)
+                        {
+                            <partial name="_CodesBadge" model="shell.CodesBadge" />
+                        }
+                    </a>
                 }
                 else
                 {
                     @* A native popover: Escape and a click outside close it, one is open at a time, and the same links are in the
-                       More sheet below 1024px. core.js only places it under its button. *@
+                       sub-nav strip below 1024px. core.js only places it under its button. *@
                     var popId = "nav-pop-" + tab.Id;
                     <div class="k-topnav-item">
-                        <button type="button" class="k-topnav-link k-topnav-btn" popovertarget="@popId" aria-controls="@popId" data-tab="@tab.Id" aria-current="@tabCurrent">@L[tab.LabelKey]<span class="k-topnav-caret" aria-hidden="true"></span></button>
+                        <button type="button" class="k-topnav-link k-topnav-btn" popovertarget="@popId" aria-controls="@popId" data-tab="@tab.Id" aria-current="@tabCurrent">@await Html.PartialAsync("_NavLabel", tab)<span class="k-topnav-caret" aria-hidden="true"></span></button>
                         <div class="k-pop" id="@popId" popover>
                             <ul class="k-pop-list">
                                 @foreach (var item in items)
                                 {
-                                    <li><a class="k-pop-link" href="@Url.Content("~" + item.Href)" data-nav="@item.Section" aria-current="@shell.Current(item.Section)">@L[item.LabelKey]</a></li>
+                                    <li><a class="k-pop-link" href="@Url.Content("~" + item.Href)" data-nav="@item.Key" aria-current="@shell.Current(item.Key)">@L[item.LabelKey]</a></li>
                                 }
                             </ul>
                         </div>
@@ -129,26 +134,41 @@
                 <span class="k-clock-local" hidden><span id="local-clock"></span> <span class="k-clock-zone">@L["Shell.YourTime"]</span></span>
             </div>
 
-            <form class="k-lang" method="post" action="~/language/set">
-                <input type="hidden" name="returnUrl" value="@shell.ReturnUrl"/>
-                <label class="k-sr" for="lang-select">@L["Shell.Language"]</label>
-                <select id="lang-select" class="k-lang-select" name="culture" data-autosubmit>
-                    @foreach (var c in shell.Cultures)
-                    {
-                        <option value="@c.Name" lang="@c.Name" selected="@(c.Name == shell.Culture)">@c.TextInfo.ToTitleCase(c.NativeName)</option>
-                    }
-                </select>
-                @* Hidden while scripts run until a keyboard change needs it (core.js, autoSubmits); always shown without scripts. *@
-                <button type="submit" class="k-lang-go" data-autosubmit-go>@L["Shell.ChangeLanguage"]</button>
-            </form>
-
-            @if (shell.SignedIn)
+            @if (shell.Options.LanguageButton)
             {
-                <div class="k-acct" data-account-menu>
-                    <button type="button" class="k-acct-btn" popovertarget="acct-pop" aria-controls="acct-pop" aria-label="@L["Auth.Nav.Menu"]: @shell.DisplayName">
-                        @{
-                            var avatar = Kingshot_Utils.Features.Accounts.AvatarUrl.Safe(shell.AvatarUrl);
-                        }
+                @* The language button: a native popover that lists each language in its own name (a form button each). Where popovers
+                   do not exist, a plain link to the Appearance page's language section takes its place (css: k-langbtn-link). *@
+                var currentLang = shell.CurrentCulture;
+                <div class="k-langbtn-wrap">
+                    <button type="button" class="k-langbtn" popovertarget="lang-pop" aria-controls="lang-pop" aria-label="@L["Shell.Language"]: @LanguageLabels.Own(currentLang)" data-lang-button>
+                        <svg class="k-langbtn-globe" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 4 5.7 4 9s-1.4 6.4-4 9c-2.6-2.6-4-5.7-4-9s1.4-6.4 4-9Z"/></svg>
+                        <span class="k-langbtn-name" lang="@currentLang.Name">@LanguageLabels.Short(currentLang)</span>
+                    </button>
+                    <a class="k-langbtn k-langbtn-link" href="~/appearance#language" aria-label="@L["Shell.Language"]: @LanguageLabels.Own(currentLang)">
+                        <span class="k-langbtn-name" lang="@currentLang.Name">@LanguageLabels.Short(currentLang)</span>
+                    </a>
+                    <div class="k-pop k-pop--acct" id="lang-pop" popover>
+                        <form method="post" action="~/language/set">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="returnUrl" value="@shell.ReturnUrl"/>
+                            <ul class="k-pop-list">
+                                @foreach (var c in shell.Cultures)
+                                {
+                                    <li><button type="submit" class="k-pop-link" name="culture" value="@c.Name" lang="@c.Name" aria-current="@(c.Name == shell.Culture ? "true" : null)">@LanguageLabels.Own(c)</button></li>
+                                }
+                            </ul>
+                        </form>
+                    </div>
+                </div>
+            }
+
+            @* Me: the account and settings menu, on every screen, signed in or not. A link to the sheet below (sheet.js opens it as a
+               modal; without scripts the #me-sheet address shows it). *@
+            <div class="k-me" @(shell.SignedIn ? "data-account-menu" : null)>
+                @if (shell.SignedIn)
+                {
+                    var avatar = Kingshot_Utils.Features.Accounts.AvatarUrl.Safe(shell.AvatarUrl);
+                    <a class="k-acct-btn" href="#me-sheet" data-k-sheet="me-sheet" aria-haspopup="dialog" aria-label="@L["Auth.Nav.Menu"]: @shell.DisplayName" data-me-button>
                         @if (avatar is not null)
                         {
                             <img class="k-avatar" src="@avatar" alt="" width="36" height="36" loading="lazy" decoding="async" referrerpolicy="no-referrer"/>
@@ -157,40 +177,15 @@
                         {
                             <span class="k-avatar k-avatar--initial" aria-hidden="true">@Kingshot_Utils.Features.Accounts.AvatarUrl.Initial(shell.DisplayName)</span>
                         }
-                    </button>
-                    <div class="k-pop k-pop--acct" id="acct-pop" popover>
-                        <p class="k-pop-head" dir="auto">@shell.DisplayName</p>
-                        <ul class="k-pop-list">
-                            <li><a class="k-pop-link" href="~/account">@L["Auth.Nav.Account"]</a></li>
-                            <li><a class="k-pop-link" href="~/advisor">@L["Advisor.Title"]</a></li>
-                            @if (shell.IsOwner)
-                            {
-                                <li><a class="k-pop-link" href="~/admin" data-admin-link>@L["Auth.Nav.Admin"]</a></li>
-                            }
-                            <li>
-                                <form method="post" action="~/signout">
-                                    @Html.AntiForgeryToken()
-                                    <button type="submit" class="k-pop-link">@L["Auth.Nav.SignOut"]</button>
-                                </form>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-            }
-            else if (shell.IsOwner)
-            {
-                <a class="k-signin" href="~/admin" data-admin-link>
-                    <svg class="k-signin-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 3 4 6v6c0 4.4 3.2 8 8 9 4.8-1 8-4.6 8-9V6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-                    <span class="k-signin-text">@L["Auth.Nav.Admin"]</span>
-                </a>
-            }
-            else if (shell.ShowSignIn)
-            {
-                <a class="k-signin" href="~/signin?returnUrl=@Uri.EscapeDataString(shell.ReturnUrl)" aria-label="@L["Auth.Nav.SignIn"]" data-signin-link>
-                    <svg class="k-signin-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-                    <span class="k-signin-text">@L["Auth.Nav.SignIn"]</span>
-                </a>
-            }
+                    </a>
+                }
+                else
+                {
+                    <a class="k-acct-btn k-me-btn" href="#me-sheet" data-k-sheet="me-sheet" aria-haspopup="dialog" aria-label="@L["Nav.Me"]" data-me-button>
+                        <svg class="k-signin-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                    </a>
+                }
+            </div>
         </div>
     </div>
 </header>
@@ -210,94 +205,71 @@
     </div>
 }
 
+@if (shell.Options.SubnavStrip && shell.Active is { Links.Count: > 1 } strip)
+{
+    @* The pages of the active tab, as a strip of chips under the header on phones (desktop has the tab's popover). On every page of the tab. *@
+    var stripTabs = new KTabsVm(
+        L["Nav.Main.SubNav", L[strip.LabelKey].Value].Value,
+        strip.Links.Select(link => new KTabVm(L[link.LabelKey].Value, Url.Content("~" + link.Href), shell.ActiveItem == link.Key)).ToList());
+    <div class="k-subnav" data-subnav="@strip.Id">
+        <partial name="K/_Tabs" model="stripTabs" />
+    </div>
+}
+
 <main id="main" class="k-page@(reading ? " k-page--reading" : "")" tabindex="-1">
     @RenderBody()
 </main>
 
 <footer class="k-footer">
     <p>@Html.Raw(string.Format(CultureInfo.CurrentCulture, Html.Encode(L["Footer.Unofficial"].Value), "<bdi dir=\"ltr\" class=\"k-nowrap\">Century Games</bdi>"))</p>
-    <p class="k-footer-links"><a href="~/plans">@L["Nav.Plans"]</a> <span aria-hidden="true">·</span> <a href="~/privacy">@L["Footer.Privacy"]</a></p>
+    <p class="k-footer-links"><a href="~/privacy">@L["Footer.Privacy"]</a> <span aria-hidden="true">·</span> <a href="~/appearance" data-footer-appearance>@L["Nav.Appearance"]</a></p>
 </footer>
 
 <nav class="k-tabbar" aria-label="@L["Nav.Main.TabBar"]">
-    <div class="k-search-slot k-search-slot--tabbar" data-slot="tabbar">@await Html.PartialIfExistsAsync("K/_LayoutHookSpotlight", "tabbar")</div>
-    @foreach (var tab in shell.Tabs.Where(t => t.Id != "more"))
+    @if (shell.Options.TabbarSearchButton)
+    {
+        <div class="k-search-slot k-search-slot--tabbar" data-slot="tabbar">@await Html.PartialIfExistsAsync("K/_LayoutHookSpotlight", "tabbar")</div>
+    }
+    @foreach (var tab in shell.Tabs)
     {
         <a class="k-tab" href="@Url.Content("~" + tab.Href)" data-tab="@tab.Id" aria-current="@(tab.Id == shell.ActiveTab ? "page" : null)">
-            <span class="k-tab-ico"><partial name="_NavIcon" model="@tab.IconId"/></span>
-            @* A game term with its own tab key (Nav.Tab.{id}, e.g. KvK) stays Latin in every language, isolated left to right. *@
-            @{ var tabOwn = L[$"Nav.Tab.{char.ToUpperInvariant(tab.Id[0])}{tab.Id[1..]}"]; }
-            @if (!tabOwn.ResourceNotFound)
-            {
-                <span class="k-tab-label"><bdi dir="ltr">@tabOwn.Value</bdi></span>
-            }
-            else
-            {
-                <span class="k-tab-label">@L[tab.LabelKey]</span>
-            }
-        </a>
-    }
-    @* "More" is a link to the dialog after this nav (the bottom sheet contract of K/_Sheet): without scripts the #more-sheet
-       address shows it (:target); sheet.js turns the click into showModal(). *@
-    @if (moreTab is not null)
-    {
-        <a class="k-tab" href="#more-sheet" data-tab="more" data-k-sheet="more-sheet" aria-haspopup="dialog" aria-current="@(shell.ActiveTab == "more" ? "page" : null)">
-            <span class="k-tab-ico"><partial name="_NavIcon" model="@moreTab.IconId"/></span>
-            <span class="k-tab-label">@L[moreTab.LabelKey]</span>
+            <span class="k-tab-ico"><partial name="_NavIcon" model="@tab.IconId"/>@if (tab.Id == SiteNavigation.CodesTab && shell.CodesBadge > 0) { <partial name="_CodesBadge" model="shell.CodesBadge" /> }</span>
+            <span class="k-tab-label">@await Html.PartialAsync("_NavLabel", tab)</span>
         </a>
     }
 </nav>
 
-@* The More sheet is a dialog (top layer), so it sits after the tab bar, not inside it. *@
-@if (moreTab is not null)
-{
-    <dialog class="k-sheet" id="more-sheet" aria-labelledby="more-sheet-title" closedby="any" data-k-sheet-dialog>
-        <header class="k-sheet-head">
-            <h2 class="k-sheet-title" id="more-sheet-title">@L[moreTab.LabelKey]</h2>
-            <a class="k-sheet-close" href="#" data-k-sheet-close aria-label="@L["Shell.MoreClose"]">
-                <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
-            </a>
-        </header>
-        <div class="k-sheet-body k-more">
-            @* Pages of the other tabs that have more than one page: each gets a labelled group, so the phone can reach them. *@
-            @foreach (var group in shell.Tabs.Where(t => t.Id is not ("home" or "more") && shell.Visible(t).Count() > 1))
+@* The Me menu is a sheet (the bottom sheet contract of K/_Sheet): a bottom sheet on a phone, a panel under the Me button on a wide
+   screen. Without scripts the #me-sheet address shows it (:target); sheet.js turns the click into showModal(). *@
+<dialog class="k-sheet k-sheet--me" id="me-sheet" aria-labelledby="me-sheet-title" closedby="any" data-k-sheet-dialog>
+    <header class="k-sheet-head">
+        <h2 class="k-sheet-title" id="me-sheet-title" dir="auto">@(shell.SignedIn ? shell.DisplayName : L["Nav.Me"].Value)</h2>
+        <a class="k-sheet-close" href="#" data-k-sheet-close aria-label="@L["Sheet.Close"]">
+            <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </a>
+    </header>
+    <div class="k-sheet-body k-more k-me-menu">
+        <ul class="k-more-list">
+            @if (shell.ShowSignIn)
             {
-                <section class="k-more-group" aria-labelledby="k-more-@group.Id">
-                    <h3 id="k-more-@group.Id" class="k-more-heading">@L[group.LabelKey]</h3>
-                    <ul class="k-more-list">
-                        @foreach (var item in shell.Visible(group))
-                        {
-                            <li><a class="k-more-link" href="@Url.Content("~" + item.Href)" data-nav="@item.Section" aria-current="@shell.Current(item.Section)">@L[item.LabelKey]</a></li>
-                        }
-                    </ul>
-                </section>
+                <li><a class="k-more-link" href="~/signin?returnUrl=@Uri.EscapeDataString(shell.ReturnUrl)" data-signin-link>@L["Auth.Nav.SignIn"]</a></li>
             }
-            <ul class="k-more-list">
-                @foreach (var item in shell.Visible(moreTab))
-                {
-                    <li><a class="k-more-link" href="@Url.Content("~" + item.Href)" data-nav="@item.Section" aria-current="@shell.Current(item.Section)">@L[item.LabelKey]</a></li>
-                }
-            </ul>
-            @* The account menu's links that More does not already hold (Account and Admin are in its list above), so every link
-               of the header's popovers is also reachable here, in a browser without popovers too. *@
+            @foreach (var me in shell.MeLinks)
+            {
+                <li><a class="k-more-link" href="@Url.Content("~" + me.Href)" data-nav="@me.Key"@(me.Key == "me.admin" ? " data-admin-link" : "") aria-current="@(shell.Section == me.Href.Trim('/') ? "page" : null)">@L[me.LabelKey]</a></li>
+            }
             @if (shell.SignedIn)
             {
-                <section class="k-more-group" aria-labelledby="k-more-account" data-more-account>
-                    <h3 id="k-more-account" class="k-more-heading">@L["Auth.Nav.Menu"]</h3>
-                    <ul class="k-more-list">
-                        <li><a class="k-more-link" href="~/advisor">@L["Advisor.Title"]</a></li>
-                        <li>
-                            <form method="post" action="~/signout">
-                                @Html.AntiForgeryToken()
-                                <button type="submit" class="k-more-link">@L["Auth.Nav.SignOut"]</button>
-                            </form>
-                        </li>
-                    </ul>
-                </section>
+                <li>
+                    <form method="post" action="~/signout">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="k-more-link">@L["Auth.Nav.SignOut"]</button>
+                    </form>
+                </li>
             }
-        </div>
-    </dialog>
-}
+        </ul>
+    </div>
+</dialog>
 
 @* Optional pieces other features add by creating a hook partial (nothing renders while the file does not exist).
    Hook contract: every K/_LayoutHook* partial gets a string slot as its model and is rendered once per slot it has.
@@ -306,7 +278,6 @@
    line below, so core.js is always the first module on the page. Any other slot value writes no script. *@
 <div class="k-search-slot k-search-slot--dialog" data-slot="dialog">@await Html.PartialIfExistsAsync("K/_LayoutHookSpotlight", "dialog")</div>
 @await Html.PartialIfExistsAsync("K/_LayoutHookAurora", "body")
-@await Html.PartialIfExistsAsync("K/_LayoutHookStudio", "body")
 @await Html.PartialIfExistsAsync("K/_LayoutHookTransitions", "body")
 
 @* Spoken result of a copy button (core.js fills it from these texts). *@

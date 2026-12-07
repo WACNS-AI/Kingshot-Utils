@@ -21,7 +21,7 @@ namespace Kingshot_Utils.Tests.V2;
 public class AppShellTests
 {
     private const string ArabicCookie = "c=ar|uic=ar";
-    private static readonly string[] TabIds = ["home", "scout", "kvk", "events", "more"];
+    private static readonly string[] TabIds = ["home", "codes", "alliance", "scout", "kvk"];
 
     private sealed class FixedTheme(ThemeId theme) : IThemeResolver
     {
@@ -77,17 +77,17 @@ public class AppShellTests
         var bar = Between(html, "<nav class=\"k-tabbar\"", "</nav>");
         var ids = Regex.Matches(bar, "class=\"k-tab\"[^>]*data-tab=\"(\\w+)\"").Select(m => m.Groups[1].Value).ToArray();
         Assert.Equal(TabIds, ids);
-        // The trigger is in the bar; the sheet is a dialog right after it, not inside it.
-        Assert.Contains("href=\"#more-sheet\"", bar);
-        Assert.Contains("data-k-sheet=\"more-sheet\"", bar);
+        // The Me sheet is a dialog right after the bar, not inside it; the Me button in the header opens it.
         Assert.DoesNotContain("<dialog", bar);
+        Assert.DoesNotContain("more-sheet", html);
+        Assert.Contains("href=\"#me-sheet\"", html);
         var afterBar = html[
             (html.IndexOf("</nav>", html.IndexOf("<nav class=\"k-tabbar\"", StringComparison.Ordinal), StringComparison.Ordinal) + 6)..
         ];
-        Assert.StartsWith("<dialog class=\"k-sheet\" id=\"more-sheet\"", afterBar.TrimStart());
-        var sheet = Between(html, "<dialog class=\"k-sheet\" id=\"more-sheet\"", "</dialog>");
-        Assert.Contains("data-nav=\"plans\"", sheet);
-        Assert.Contains("data-nav=\"admin\"", sheet); // the owner's page is behind More
+        Assert.StartsWith("<dialog class=\"k-sheet k-sheet--me\" id=\"me-sheet\"", afterBar.TrimStart());
+        var sheet = Between(html, "<dialog class=\"k-sheet k-sheet--me\" id=\"me-sheet\"", "</dialog>");
+        Assert.Contains("data-nav=\"me.appearance\"", sheet);
+        Assert.Contains("data-nav=\"me.admin\"", sheet); // the owner's page is in the Me menu
     }
 
     [Fact]
@@ -98,12 +98,12 @@ public class AppShellTests
 
         foreach (var id in TabIds)
             Assert.Contains($"data-tab=\"{id}\"", nav);
-        foreach (var id in new[] { "scout", "events", "more" })
+        foreach (var id in new[] { "home", "alliance", "scout", "kvk" })
         {
             Assert.Contains($"popovertarget=\"nav-pop-{id}\"", nav);
             Assert.Contains($"<div class=\"k-pop\" id=\"nav-pop-{id}\" popover>", nav);
         }
-        Assert.Contains("data-nav=\"players\"", nav);
+        Assert.Contains("data-nav=\"scout.kingdoms\"", nav);
     }
 
     [Fact]
@@ -149,13 +149,13 @@ public class AppShellTests
 
         var html = await ShellAsync(f);
 
-        Assert.DoesNotContain("data-nav=\"gift-codes\"", html);
-        Assert.DoesNotContain("data-nav=\"players\"", html);
-        Assert.DoesNotContain("data-nav=\"alliances\"", html);
+        Assert.DoesNotContain("data-nav=\"codes.list\"", html);
+        Assert.DoesNotContain("data-nav=\"scout.search\"", html);
+        Assert.DoesNotContain("data-nav=\"alliance.mine\"", html);
         // Scout keeps Kingdoms; the other groups are untouched.
-        Assert.Contains("data-nav=\"kingdoms\"", html);
-        Assert.Contains("id=\"k-more-events\"", html);
-        Assert.Contains("data-nav=\"bear-hunt\"", html);
+        Assert.Contains("data-nav=\"scout.kingdoms\"", html);
+        Assert.Contains("data-nav=\"alliance.signups\"", html);
+        Assert.Contains("data-nav=\"alliance.bear\"", html);
     }
 
     [Fact]
