@@ -1805,8 +1805,8 @@
   <data name="Signups.ChangeTitle" xml:space="preserve"><value>عدّل تسجيلك</value></data>
   <data name="Signups.GovernorId" xml:space="preserve"><value>معرّف الحاكم</value></data>
   <data name="Signups.GovernorIdHelp" xml:space="preserve"><value>معرّفك داخل اللعبة (من 5 إلى 12 رقمًا)، يظهر في ملفك الشخصي.</value></data>
-  <data name="Signups.Hours" xml:space="preserve"><value>الساعات التي يمكنك اللعب فيها (UTC)</value></data>
-  <data name="Signups.HoursHelp" xml:space="preserve"><value>حدّد كل ساعة يمكنك أن تكون فيها متصلًا. الساعات بتوقيت UTC، ساعة اللعبة؛ ويظهر توقيتك تحت كل ساعة.</value></data>
+  <data name="Signups.Hours" xml:space="preserve"><value>الساعات التي يمكنك اللعب فيها</value></data>
+  <data name="Signups.HoursHelp" xml:space="preserve"><value>حدّد كل ساعة يمكنك أن تكون فيها متصلًا، أو اضغط اختيارًا سريعًا. كل ساعة بتوقيتك، وتحتها ساعة UTC (ساعة اللعبة).</value></data>
   <data name="Signups.TroopType" xml:space="preserve"><value>نوع القوات</value></data>
   <data name="Signups.TroopTier" xml:space="preserve"><value>مستوى القوات</value></data>
   <data name="Signups.Truegold" xml:space="preserve"><value>مستوى الذهب الحقيقي</value></data>
@@ -4478,4 +4478,35 @@
   <data name="Settings.GiftCodes.CopyAllMaxHelp" xml:space="preserve"><value>«انسخ الكل» و«انسخ غير المطالَب بها» يتوقفان عند هذا العدد.</value></data>
   <data name="Settings.GiftCodes.CopyAllSeparator" xml:space="preserve"><value>الفاصل بين الرموز المنسوخة</value></data>
   <data name="Settings.GiftCodes.CopyAllSeparatorHelp" xml:space="preserve"><value>newline يضع كل رمز في سطر، وcomma أو space يضعها في سطر واحد.</value></data>
+  <!-- S7-d: one-tap sign-up -->
+  <data name="Signups.QuickKingdom" xml:space="preserve"><value>المملكة {0}</value></data>
+  <data name="Signups.QuickJoin" xml:space="preserve"><value>أنا مشارك</value></data>
+  <data name="Signups.YouAre" xml:space="preserve"><value>أنت</value></data>
+  <data name="Signups.Prefilled" xml:space="preserve"><value>عُبّئت من تسجيلك الأخير.</value></data>
+  <data name="Signups.Change" xml:space="preserve"><value>تعديل</value></data>
+  <data name="Signups.PickHoursFirst" xml:space="preserve"><value>اختر ساعاتك أولاً ثم اضغط حفظ.</value></data>
+  <data name="Signups.LinkNudge" xml:space="preserve"><value>اربط لاعبك لتنضم بنقرة واحدة.</value></data>
+  <data name="Signups.LinkAction" xml:space="preserve"><value>اربط لاعبي</value></data>
+  <data name="Signups.SignInAction" xml:space="preserve"><value>تسجيل الدخول</value></data>
+  <data name="Signups.VerifyAction" xml:space="preserve"><value>تحقّق</value></data>
+  <data name="Signups.Presets" xml:space="preserve"><value>اختيارات سريعة</value></data>
+  <data name="Signups.GridZone" xml:space="preserve"><value>الأوقات معروضة بتوقيت {0}</value></data>
+  <data name="Signups.HoursLine" xml:space="preserve"><value>الساعات</value></data>
+  <data name="Signups.HoursYourTime" xml:space="preserve"><value>(بتوقيتك)</value></data>
+  <data name="Signups.Places" xml:space="preserve"><value>{0} من {1} مقعدًا</value></data>
+  <data name="Signups.ReasonMore" xml:space="preserve"><value>و{0} أخرى</value></data>
+  <data name="Signups.Notice.link-needed" xml:space="preserve"><value>اربط لاعبك أولاً لتنضم بنقرة واحدة.</value></data>
+  <data name="Settings.Events.QuickJoinEnabled" xml:space="preserve"><value>التسجيل بنقرة واحدة</value></data>
+  <data name="Settings.Events.QuickJoinEnabledHelp" xml:space="preserve"><value>إظهار زر «أنا مشارك» للأعضاء الذين ربطوا لاعبًا. عند الإيقاف يستخدم الجميع النموذج.</value></data>
+  <data name="Settings.Events.QuickJoinPrefillDays" xml:space="preserve"><value>إعادة استخدام إجابات التسجيلات الأحدث من</value></data>
+  <data name="Settings.Events.QuickJoinPrefillDaysHelp" xml:space="preserve"><value>تعيد النقرة الواحدة استخدام الساعات ونوع الجنود ورتبتهم من آخر تسجيل للعضو إذا كان أحدث من هذه المدة. لا تُستخدم الإجابات الأقدم.</value></data>
+  <data name="Settings.Events.AvailabilityGroupHours" xml:space="preserve"><value>عدد الساعات في كل مجموعة بشبكة الساعات</value></data>
+  <data name="Settings.Events.AvailabilityGroupHoursHelp" xml:space="preserve"><value>تُرسم ساعات اليوم الأربع والعشرون في مجموعات بهذا الحجم. يجب أن يقسم العدد 24: 1 أو 2 أو 3 أو 4 أو 6 أو 8 أو 12.</value></data>
+  <data name="Settings.Events.AvailabilityPresets" xml:space="preserve"><value>أزرار الساعات السريعة</value></data>
+  <data name="Settings.Events.AvailabilityPresetsHelp" xml:space="preserve"><value>قائمة JSON للأزرار: المعرّف وساعة البداية والنهاية بتوقيت العضو نفسه (النهاية غير شاملة، والنهاية قبل البداية تعبر منتصف الليل، ومن 0 إلى 24 اليوم كله) وعنوان لكل لغة على الأقل بالإنجليزية.</value></data>
+  <data name="Settings.Events.EditCookieKeepDays" xml:space="preserve"><value>مدة حفظ ملف تعريف الارتباط بعد الفعالية</value></data>
+  <data name="Settings.Events.EditCookieKeepDaysHelp" xml:space="preserve"><value>المدة بعد انتهاء الفعالية التي يحتفظ فيها المتصفح بحق تعديل تسجيله.</value></data>
+  <data name="Settings.Events.MyPastDays" xml:space="preserve"><value>السجل في صفحة تسجيلاتي</value></data>
+  <data name="Settings.Events.MyPastDaysHelp" xml:space="preserve"><value>تظهر التسجيلات السابقة الأحدث من هذا العدد من الأيام في قائمة تسجيلات العضو.</value></data>
+  <data name="Settings.Events.Presets.Invalid" xml:space="preserve"><value>يجب أن تكون الأزرار قائمة من 1 إلى 12 عنصرًا، لكل منها معرّف فريد وساعة بداية من 0 إلى 23 وساعة نهاية من 0 إلى 24 (تختلف عن البداية) وعناوين تتضمن الإنجليزية.</value></data>
 </root>

@@ -1,0 +1,39 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.Events
+@model (AvailabilityGridVm Grid, IReadOnlySet<int> Selected)
+@{
+    var inv = CultureInfo.InvariantCulture;
+    var grid = Model.Grid;
+}
+<fieldset class="k-su-hours" data-signup-hours>
+    <legend>@L["Signups.Hours"]</legend>
+    <p class="k-su-help">@L["Signups.HoursHelp"]</p>
+    @if (grid.Chips.Count > 0)
+    {
+        @* The chips need the script (they set cells in the browser's zone); without it the grid below still works. *@
+        <div class="k-su-presets" role="group" aria-label="@L["Signups.Presets"]" data-signup-presets hidden>
+            @foreach (var chip in grid.Chips)
+            {
+                <button type="button" class="k-chip" aria-pressed="false" data-preset="@chip.Id" data-preset-hours="@string.Join(",", chip.LocalHours.Select(h => h.ToString(inv)))">@chip.Label</button>
+            }
+        </div>
+    }
+    <div class="k-hours" dir="ltr" data-signup-grid data-start="@grid.StartIso" data-group="@grid.GroupHours.ToString(inv)" data-zone="@grid.ZoneId" data-keep-zone="@(grid.KeepZone ? "1" : null)">
+        @foreach (var block in grid.Blocks)
+        {
+            <div class="k-hours__block" role="group" aria-label="@block.Label">
+                <span class="k-hours__label k-num">@block.Label</span>
+                <div class="k-hours__cells">
+                    @foreach (var cell in block.Cells)
+                    {
+                        <label class="k-hour">
+                            <input class="k-hour__input" type="checkbox" name="hours" value="@cell.UtcHour.ToString(inv)" data-local-hour="@cell.LocalStart.Hour.ToString(inv)" checked="@Model.Selected.Contains(cell.UtcHour)" />
+                            <span class="k-hour__cell k-num">@cell.Local<small class="k-hour-local" data-utc-instant="@cell.InstantIso" aria-hidden="true">@cell.Utc</small></span>
+                        </label>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+    <p class="k-su-help" data-signup-zone>@L["Signups.GridZone", grid.ZoneId]</p>
+</fieldset>

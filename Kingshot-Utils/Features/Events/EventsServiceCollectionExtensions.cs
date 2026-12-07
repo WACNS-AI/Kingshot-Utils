@@ -11,6 +11,7 @@ public static class EventsServiceCollectionExtensions
         services.AddSingleton<EventStore>();
         services.AddSingleton<SignupService>();
         services.AddSingleton<LineupService>();
+        services.AddSingleton<ISignupsQuery, SignupsQuery>();
         services.AddSingleton<GameCalendarService>();
         services.AddSingleton<EventScheduleJob>();
         services.AddHostedService(sp => sp.GetRequiredService<EventScheduleJob>());

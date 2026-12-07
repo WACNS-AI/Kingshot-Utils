@@ -5611,8 +5611,100 @@
 
   .k-hours {
     display: grid;
+    gap: var(--k-space-3);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+  }
+
+  .k-hours__block {
+    display: grid;
+    gap: var(--k-space-1);
+    align-content: start;
+  }
+
+  .k-hours__label {
+    color: var(--k-text-2);
+    font-size: var(--k-text-xs);
+  }
+
+  .k-hours__cells {
+    display: grid;
+    gap: var(--k-space-1);
+    grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr));
+  }
+
+  .k-su-presets {
+    display: flex;
+    flex-wrap: wrap;
     gap: var(--k-space-2);
-    grid-template-columns: repeat(auto-fill, minmax(3.5rem, 1fr));
+  }
+
+  .k-su-presets[hidden] {
+    display: none;
+  }
+
+  .k-su-fill {
+    display: grid;
+    gap: var(--k-space-1);
+  }
+
+  .k-su-meter {
+    inline-size: 100%;
+    block-size: 0.5rem;
+    appearance: none;
+    border: 0;
+    border-radius: var(--k-radius-pill);
+    background: var(--k-surface);
+    accent-color: var(--k-text-2);
+    overflow: hidden;
+  }
+
+  .k-su-meter::-webkit-progress-bar {
+    background: var(--k-surface);
+  }
+
+  .k-su-meter::-webkit-progress-value {
+    background: var(--k-text-2);
+  }
+
+  .k-su-meter::-moz-progress-bar {
+    background: var(--k-text-2);
+  }
+
+  .k-su-meter.is-full {
+    accent-color: var(--k-accent);
+  }
+
+  .k-su-meter.is-full::-webkit-progress-value {
+    background: var(--k-accent);
+  }
+
+  .k-su-meter.is-full::-moz-progress-bar {
+    background: var(--k-accent);
+  }
+
+  .k-su-quick {
+    display: grid;
+    gap: var(--k-space-3);
+  }
+
+  .k-su-who,
+  .k-su-line {
+    margin: 0;
+  }
+
+  .k-su-join {
+    min-inline-size: 12rem;
+  }
+
+  .k-su-join[aria-disabled="true"] {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .k-su-reason {
+    margin: 0;
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
   }
 
   .k-hour {

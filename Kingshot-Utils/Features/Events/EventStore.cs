@@ -143,6 +143,15 @@ public sealed class EventStore(IMySqlDb db, IDomainEventPublisher events, TimePr
     public async Task<EventInstance?> GetAsync(long id, CancellationToken ct = default) =>
         (await db.QuerySingleOrDefaultAsync<Row>($"SELECT {Columns} FROM events WHERE id = @id", new { id }, ct: ct))?.ToEvent();
 
+    /// <summary>The events with these IDs, in no particular order. No query for no IDs.</summary>
+    public async Task<IReadOnlyList<EventInstance>> GetManyAsync(IEnumerable<long> ids, CancellationToken ct = default)
+    {
+        var distinct = ids.Distinct().ToArray();
+        if (distinct.Length == 0)
+            return [];
+        return (await db.QueryAsync<Row>($"SELECT {Columns} FROM events WHERE id IN @distinct", new { distinct }, ct: ct)).Select(r => r.ToEvent()).ToList();
+    }
+
     public async Task<EventInstance?> GetByCodeAsync(string? code, CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(code) || code.Length != CodeLength)

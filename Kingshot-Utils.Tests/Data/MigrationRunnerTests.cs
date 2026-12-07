@@ -168,6 +168,7 @@ public class MigrationRunnerTests
                 "0069_plans_rate_multiplier",
                 "0071_intel_snapshot_columns",
                 "0072_change_events",
+                "0079_signup_accounts",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );

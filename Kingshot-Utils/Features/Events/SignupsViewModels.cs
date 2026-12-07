@@ -1,5 +1,6 @@
 using System.Globalization;
 using Kingshot_Utils.Features.Access;
+using Kingshot_Utils.Features.Eligibility;
 using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Localization;
 using Kingshot_Utils.Paging;
@@ -30,6 +31,22 @@ public sealed record SignupsIndexVm(
     Paged<SignupListItem>? Past
 );
 
+/// <summary>The one-tap card of a signed-in member with a linked player.</summary>
+/// <param name="Answers">Last time's answers (hours as UTC hours), or an empty input when there are none.</param>
+/// <param name="HoursSummary">The saved hours as spans in the member's zone; empty when none.</param>
+/// <param name="NeedsHours">The type asks for hours and there is no history: the form opens and there is no one tap this time.</param>
+/// <param name="Decision">What <c>signups.join</c> says for this member; when not allowed the button stays, switched off, with the first reason under it.</param>
+public sealed record QuickJoinVm(
+    string? Name,
+    string GovernorId,
+    int? Kid,
+    string? AllianceTag,
+    SignupInput Answers,
+    string HoursSummary,
+    bool NeedsHours,
+    EligibilityDecision Decision
+);
+
 /// <param name="Mine">The visitor's own entry (from the edit cookie or edit link), or null.</param>
 /// <param name="EditToken">The visitor's token, for the "copy your edit link" button; null without an entry.</param>
 /// <param name="Form">What was typed, when the form is shown again after a refusal.</param>
@@ -44,5 +61,9 @@ public sealed record SignupPageVm(
     Kingshot_Utils.Security.RecaptchaWidget? Recaptcha,
     string? Notice,
     SignupInput? Form,
-    bool LineupPublished
+    bool LineupPublished,
+    QuickJoinVm? Quick = null,
+    AvailabilityGridVm? Grid = null,
+    bool SignedIn = false,
+    bool Linked = false
 );
