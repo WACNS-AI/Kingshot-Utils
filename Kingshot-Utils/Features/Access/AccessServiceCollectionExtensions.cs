@@ -134,6 +134,7 @@ public static class AccessServiceCollectionExtensions
 
         services.AddSingleton<FeatureAccessStore>();
         services.AddScoped<IAccessService, AccessService>();
+        services.AddScoped<Kingshot_Utils.Features.Sensitive.ISensitiveData, Kingshot_Utils.Features.Sensitive.SensitiveData>();
         services.AddScoped<BrowseOtherGate>();
         services.AddSingleton<LoginThrottle>();
         services.AddScoped<AdminCredentialService>();

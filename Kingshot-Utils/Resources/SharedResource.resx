@@ -3774,4 +3774,14 @@
   <data name="Me.Gate.NeedsRoleWeak" xml:space="preserve"><value>Verify with a rename code to use officer tools.</value></data>
   <data name="Me.Gate.NeedsRoleUnknown" xml:space="preserve"><value>We cannot read your role right now.</value></data>
   <data name="Me.Gate.AlsoPlan" xml:space="preserve"><value>Or get the {0} plan.</value></data>
+  <data name="Players.Shield" xml:space="preserve"><value>Shield / burn</value></data>
+  <data name="Players.Shield.Active" xml:space="preserve"><value>Shield until {0}</value></data>
+  <data name="Players.Shield.Burn" xml:space="preserve"><value>Burning until {0}</value></data>
+  <data name="Players.Shield.None" xml:space="preserve"><value>No shield or burn</value></data>
+  <data name="Players.Shield.MayHaveChanged" xml:space="preserve"><value>may have changed</value></data>
+  <data name="Players.Shield.AsOf" xml:space="preserve"><value>Data as of {0}</value></data>
+  <data name="Admin.Users.Sensitive.ShieldMaxAge" xml:space="preserve"><value>Shield status counts as old after (minutes)</value></data>
+  <data name="Admin.Users.Sensitive.ShieldMaxAgeHelp" xml:space="preserve"><value>Between 1 and 1440. An older copy shows "may have changed" instead of an active shield.</value></data>
+  <data name="Admin.Users.Sensitive.MaxFuture" xml:space="preserve"><value>Ignore shield times further ahead than (days)</value></data>
+  <data name="Admin.Users.Sensitive.MaxFutureHelp" xml:space="preserve"><value>Between 1 and 365. A shield or burn end further ahead than this is treated as bad data.</value></data>
 </root>

@@ -155,6 +155,8 @@ public sealed class AdminUsersController(
                 MeRankMap = (form.MeRankMap ?? "").Trim(),
                 MeStaleHours = form.MeStaleHours!.Value,
                 MeCacheSeconds = form.MeCacheSeconds!.Value,
+                SensitiveShieldMaxAgeMinutes = form.SensitiveShieldMaxAgeMinutes ?? current.SensitiveShieldMaxAgeMinutes,
+                SensitiveMaxFutureDays = form.SensitiveMaxFutureDays ?? current.SensitiveMaxFutureDays,
                 MeDefaultTimeZone = form.MeDefaultTimeZone!.Trim(),
                 MeDeviceHintEnabled = form.MeDeviceHintEnabled,
                 MeSweepEnabled = form.MeSweepEnabled,
