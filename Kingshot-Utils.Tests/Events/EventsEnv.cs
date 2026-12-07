@@ -37,7 +37,7 @@ public sealed class EventsEnv : IDisposable
     public RaisedEvents Raised { get; } = new();
     public SiteFactory Site { get; }
 
-    public EventsEnv()
+    public EventsEnv(bool testSignIn = false)
     {
         Site = new SiteFactory()
             .WithConfig("Jobs:Enabled", "false")
@@ -50,6 +50,8 @@ public sealed class EventsEnv : IDisposable
                 s.AddScoped<IDomainEventHandler<EventStartingSoon>, Collect<EventStartingSoon>>();
                 s.AddScoped<IDomainEventHandler<LineupPublished>, Collect<LineupPublished>>();
             });
+        if (testSignIn)
+            Site = TestSignInStartupFilter.UseTestSignIn(Site);
         _ = Site.Server;
     }
 

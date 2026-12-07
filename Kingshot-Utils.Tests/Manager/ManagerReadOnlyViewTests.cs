@@ -1,9 +1,11 @@
 using System.Text.RegularExpressions;
 using Kingshot_Utils.Admin;
 using Kingshot_Utils.Features.Accounts;
+using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.GiftCodes.Redeem;
 using Kingshot_Utils.Settings;
 using Kingshot_Utils.Tests.Admin;
+using Kingshot_Utils.Tests.Events;
 using Kingshot_Utils.Tests.GiftCodes;
 using Kingshot_Utils.Tests.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
@@ -230,5 +232,28 @@ public partial class ManagerReadOnlyViewTests
 
         Assert.Equal(2, Rows(await Page("?xp=99"))); // a stale page clamps to the last one
         Assert.Equal(4, Rows(await Page("?xq=198.51.100.1&xp=1"))); // .1, .10, .11 and .12
+    }
+
+    [Fact]
+    public async Task A_read_only_manager_still_sees_each_signups_recorded_attendance()
+    {
+        // The attendance buttons are also the only display of the saved value (the pressed one), so the form stays, disabled.
+        using var env = new EventsEnv(testSignIn: true);
+        env.KnowPlayer("123456789", name: "Ann", power: 55_000_000);
+        var owner = await AdminSession.SignedInAsync(env.Site);
+        var ev = await env.EventAsync();
+        await env.Signups.AddByOwnerAsync(ev, await env.TypeAsync(), new SignupInput("123456789", null, null, null, null, null));
+        var signup = (await env.Signups.ListAsync(ev.Id)).Single();
+        var url = $"/admin/events/{ev.Id}";
+        await owner.PostFormAsync(url, $"{url}/signups/{signup.Id}/attendance", new() { ["attendance"] = "joined" });
+
+        var mgr = await ManagerAsync(env.Site);
+        var html = await PageAsync(mgr, url);
+        var form = Regex.Match(html, $"<form[^>]*action=\"{url}/signups/{signup.Id}/attendance\"[^>]*>.*?</form>", RegexOptions.Singleline);
+        Assert.True(form.Success);
+        Assert.Contains("data-readonly=\"true\"", form.Value);
+        Assert.Contains("<fieldset disabled class=\"k-readonly\">", form.Value);
+        Assert.Matches("aria-pressed=\"true\"[^>]*>[^<]*", form.Value);
+        Assert.DoesNotContain("k-readonly-show", html);
     }
 }

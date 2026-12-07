@@ -27,6 +27,12 @@ namespace Kingshot_Utils.TagHelpers;
 public sealed partial class AdminReadOnlyTagHelper(IAuthorizationService authorization) : TagHelper
 {
     public const string OwnerOnlyAttribute = "k-owner-only";
+
+    /// <summary>
+    /// Marks a post form whose buttons also show saved state (attendance: the pressed button is the recorded value). For someone who cannot
+    /// change things it stays, buttons and all, inside a disabled fieldset instead of being removed.
+    /// </summary>
+    public const string ShowStateAttribute = "k-readonly-show";
     private const string ItemsKey = "k-admin-access";
 
     private sealed record Access(bool Staff, bool Owner, bool CanChange);
@@ -43,6 +49,8 @@ public sealed partial class AdminReadOnlyTagHelper(IAuthorizationService authori
         // A bare marker attribute (not bound to a property, which Razor would refuse without a value); it never reaches the page.
         var ownerOnly = context.AllAttributes.ContainsName(OwnerOnlyAttribute);
         output.Attributes.RemoveAll(OwnerOnlyAttribute);
+        var showState = context.AllAttributes.ContainsName(ShowStateAttribute);
+        output.Attributes.RemoveAll(ShowStateAttribute);
 
         var http = ViewContext.HttpContext;
         if (!http.Request.Path.StartsWithSegments("/admin", StringComparison.OrdinalIgnoreCase))
@@ -71,6 +79,13 @@ public sealed partial class AdminReadOnlyTagHelper(IAuthorizationService authori
             return;
 
         var content = (await output.GetChildContentAsync()).GetContent();
+        if (showState && !ownerOnly)
+        {
+            output.Attributes.SetAttribute("data-readonly", "true");
+            output.Content.SetHtmlContent(new HtmlString("<fieldset disabled class=\"k-readonly\">" + content + "</fieldset>"));
+            return;
+        }
+
         if (!HasVisibleField(content))
         {
             output.SuppressOutput();
