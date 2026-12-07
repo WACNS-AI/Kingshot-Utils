@@ -24,7 +24,7 @@ public sealed class MeAccessor(
     UserHomeStore homes,
     UserLocaleStore locales,
     StoredResourceStore stored,
-    PlayerRemovals removals,
+    Kingshot_Utils.Features.Privacy.IPlayerPrivacy privacy,
     MeSnapshotCache cache,
     TimeProvider time,
     ILogger<MeAccessor>? logger = null
@@ -121,7 +121,7 @@ public sealed class MeAccessor(
         var verified = verifiedTask.Result is { } v && v.GovernorId == governorId ? v : null;
         var level = verified is null ? VerificationLevel.Linked : VerificationLevel.Verified;
 
-        if (await removals.IsRemovedAsync(governorId, null, ct))
+        if (await privacy.IsOptedOutAsync(Kingshot_Utils.Features.Privacy.PlayerRef.OfGovernor(governorId), ct))
         {
             var opted = new MeGovernor(governorId, null, null, null, null, null, null, OptedOut: true, null);
             return new MeSnapshot(level, verified?.Method, opted, null, AllianceRole.Unknown, personal, locale?.Culture, locale?.TimeZoneId);
