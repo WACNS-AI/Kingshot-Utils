@@ -159,6 +159,10 @@
     "queries": 5,
     "ms": 250
   },
+  "admin/schedule-mapping": {
+    "queries": 10,
+    "ms": 250
+  },
   "admin/settings": {
     "queries": 3,
     "ms": 250

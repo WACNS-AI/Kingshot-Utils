@@ -202,7 +202,9 @@ Kingshot_Utils.Features.Plans.PlanService
 Kingshot_Utils.Features.Players.PlayerService
     Scoped Kingshot_Utils.Features.Players.PlayerService
 Kingshot_Utils.Features.Schedule.IApiEventTypeResolver
-    Singleton Kingshot_Utils.Features.Schedule.NoApiEventTypeResolver
+    Singleton factory
+Kingshot_Utils.Features.Schedule.IScheduleMappingQueue
+    Singleton Kingshot_Utils.Features.Schedule.ScheduleMappingQueue
 Kingshot_Utils.Features.Schedule.IScheduleService
     Singleton Kingshot_Utils.Features.Schedule.ScheduleService
 Kingshot_Utils.Features.Schedule.IScheduleSource
@@ -211,6 +213,14 @@ Kingshot_Utils.Features.Schedule.IScheduleSource
     Singleton Kingshot_Utils.Features.Schedule.BearHuntSource
     Singleton Kingshot_Utils.Features.Schedule.KvkDaysSource
     Singleton Kingshot_Utils.Features.Schedule.DailyResetSource
+Kingshot_Utils.Features.Schedule.MappingApiEventTypeResolver
+    Singleton Kingshot_Utils.Features.Schedule.MappingApiEventTypeResolver
+Kingshot_Utils.Features.Schedule.ScheduleMappingJob
+    Singleton Kingshot_Utils.Features.Schedule.ScheduleMappingJob
+Kingshot_Utils.Features.Schedule.ScheduleMappingStore
+    Singleton Kingshot_Utils.Features.Schedule.ScheduleMappingStore
+Kingshot_Utils.Features.Schedule.ScheduleReminderJob
+    Singleton Kingshot_Utils.Features.Schedule.ScheduleReminderJob
 Kingshot_Utils.Features.Scout.ScoutHubBuilder
     Scoped Kingshot_Utils.Features.Scout.ScoutHubBuilder
 Kingshot_Utils.Features.Search.SiteSearch
@@ -306,6 +316,25 @@ Kingshot_Utils.Settings.ISettings
     Singleton factory
 Kingshot_Utils.Settings.ISiteSettingsService
     Singleton factory
+Kingshot_Utils.Settings.SettingDef
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
 Kingshot_Utils.Settings.SettingsGroupService
     Singleton Kingshot_Utils.Settings.SettingsGroupService
 Kingshot_Utils.Settings.SettingsSnapshot
@@ -347,6 +376,8 @@ HOSTED SERVICES (start order)
     Kingshot_Utils.Features.GiftCodes.Redeem.GiftCodeExpiryJob
     Kingshot_Utils.Features.GiftCodes.Redeem.GiftCodeRosterSync
     Kingshot_Utils.Features.Events.EventScheduleJob
+    Kingshot_Utils.Features.Schedule.ScheduleMappingJob
+    Kingshot_Utils.Features.Schedule.ScheduleReminderJob
     Kingshot_Utils.MightPulse.ApiCallLog
     Kingshot_Utils.MightPulse.Storage.VisitorFetchLane
     Kingshot_Utils.MightPulse.Storage.ResourceViews

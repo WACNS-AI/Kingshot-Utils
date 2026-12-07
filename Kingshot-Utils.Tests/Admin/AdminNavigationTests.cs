@@ -21,7 +21,7 @@ public class AdminNavigationTests
     {
         var ids = AdminNavigation.Categories.SelectMany(c => c.Sections).Select(s => s.Id).ToList();
         Assert.Equal(ids.Count, ids.Distinct().Count());
-        Assert.Equal(29, ids.Count);
+        Assert.Equal(30, ids.Count);
     }
 
     [Theory]
@@ -29,6 +29,7 @@ public class AdminNavigationTests
     [InlineData("status", "overview")]
     [InlineData("eventtypes", "community")]
     [InlineData("bearhunt", "community")]
+    [InlineData("schedulemapping", "community")]
     [InlineData("giftredeem", "giftcodes")]
     [InlineData("claims", "members")]
     [InlineData("plans", "members")]

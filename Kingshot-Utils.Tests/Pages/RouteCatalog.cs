@@ -162,6 +162,7 @@ public static class RouteCatalog
         new("admin/plans", PageKind.Html, PageAccess.Owner),
         new("admin/providers", PageKind.Html, PageAccess.Owner),
         new("admin/removals", PageKind.Html, PageAccess.Owner),
+        new("admin/schedule-mapping", PageKind.Html, PageAccess.Owner),
         new("admin/settings", PageKind.Html, PageAccess.Owner),
         new("admin/alliances/{kid:int}/{tag}/accent", PageKind.Html, PageAccess.Owner),
         new("admin/site-log", PageKind.Html, PageAccess.Owner),
