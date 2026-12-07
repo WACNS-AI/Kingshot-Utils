@@ -1,0 +1,10 @@
+@model Kingshot_Utils.Features.NavTab
+@* A tab's label. A game term that stays Latin in every language (KvK) is isolated left to right so it never reorders in Arabic. *@
+@if (Model.KeepLatin)
+{
+    <bdi dir="ltr">@L[Model.LabelKey]</bdi>
+}
+else
+{
+    @L[Model.LabelKey]
+}

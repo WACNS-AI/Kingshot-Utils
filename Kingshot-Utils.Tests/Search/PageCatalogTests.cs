@@ -25,8 +25,14 @@ public class PageCatalogTests
     public void Every_menu_item_has_a_row()
     {
         var hrefs = PageCatalog.Rows.Select(r => r.Href).ToHashSet();
-        foreach (var link in SiteNavigation.Build(new HashSet<string>(), true).SelectMany(t => t.Links).Where(l => l.Section != "admin"))
+        foreach (var link in SiteNavigation.Build(new HashSet<string>(), true).SelectMany(t => t.Links))
             Assert.Contains(link.Href, hrefs);
+        // The Me menu's pages too (its Admin row is the admin sections).
+        foreach (var me in SiteNavigation.MeMenu(signedIn: true, isOwner: true).Where(m => m.Key != "me.admin"))
+            Assert.Contains(me.Href, hrefs);
+        // The pages this PR added are findable.
+        foreach (var href in new[] { "/appearance", "/intel", "/intel/compare" })
+            Assert.Contains(href, hrefs);
     }
 
     [Fact]
@@ -58,7 +64,11 @@ public class PageCatalogTests
     public void Gated_rows_name_a_real_feature()
     {
         foreach (var row in PageCatalog.Rows.Where(r => r.Gate is not null))
+        {
             Assert.NotNull(FeatureCatalog.Find(row.Gate));
+            if (row.OrGate is not null)
+                Assert.NotNull(FeatureCatalog.Find(row.OrGate));
+        }
     }
 
     [Theory]

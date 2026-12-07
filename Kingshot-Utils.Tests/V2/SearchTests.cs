@@ -193,7 +193,7 @@ public class SearchTests
     {
         using var f = await WithAllianceAsync();
         Assert.Contains("data-spot-group=\"players\"", await GetAsync(f, "/search/suggest?q=ungfu"));
-        Assert.Contains("href=\"/players\"", await GetAsync(f, "/search/suggest?q=players"));
+        Assert.Contains("href=\"/intel\"", await GetAsync(f, "/search/suggest?q=search"));
 
         var access = f.Services.GetRequiredService<FeatureAccessStore>();
         await access.SaveAsync("player.lookup", "off");
@@ -205,7 +205,7 @@ public class SearchTests
         Assert.DoesNotContain("/players/134423818", players);
         Assert.DoesNotContain("data-spot-group=\"alliances\"", await GetAsync(f, "/search/suggest?q=nam"));
         // The menu's page for a hidden feature is not offered either.
-        Assert.DoesNotContain("href=\"/players\"", await GetAsync(f, "/search/suggest?q=players"));
+        Assert.DoesNotContain("href=\"/intel\"", await GetAsync(f, "/search/suggest?q=search"));
         Assert.DoesNotContain("href=\"/gift-codes\"", await GetAsync(f, "/search/suggest?q=gift"));
         // And the full page agrees.
         Assert.DoesNotContain("data-search-group=\"players\"", await GetAsync(f, "/search?q=ungfu"));

@@ -168,7 +168,7 @@ public sealed class SiteSearch(
         {
             if (hits.Count >= perGroup)
                 break;
-            if (row.Gate is { } gate && !await GateOpenAsync(gate, ct))
+            if (row.Gate is { } gate && !await GateOpenAsync(gate, ct) && !(row.OrGate is { } other && await GateOpenAsync(other, ct)))
                 continue;
             var href = row.Href;
             if (href.Contains("{kid}", StringComparison.Ordinal))

@@ -354,8 +354,8 @@ public class RememberKingdomTests
         Assert.Equal("/alliances/241/NAM", go.Headers.Location!.OriginalString);
 
         // A kingdom without an alliance, or nothing at all, lands on the alliances page.
-        Assert.Equal("/alliances", (await GetAsync(f, "/alliance", cookie: "kc_last=v1.241..")).Headers.Location!.OriginalString);
-        Assert.Equal("/alliances", (await GetAsync(f, "/alliance")).Headers.Location!.OriginalString);
+        Assert.Equal("/intel?type=alliances&pick=mine", (await GetAsync(f, "/alliance", cookie: "kc_last=v1.241..")).Headers.Location!.OriginalString);
+        Assert.Equal("/intel?type=alliances&pick=mine", (await GetAsync(f, "/alliance")).Headers.Location!.OriginalString);
 
         await Save(f, s => s with { HomeKingdomId = 2585, HomeAllianceTag = "SIT" });
         Assert.Equal("/alliances/2585/SIT", (await GetAsync(f, "/alliance")).Headers.Location!.OriginalString);

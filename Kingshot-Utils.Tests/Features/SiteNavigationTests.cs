@@ -4,102 +4,171 @@ namespace Kingshot_Utils.Tests.Features;
 
 public class SiteNavigationTests
 {
-    private static IReadOnlySet<string> None => new HashSet<string>();
+    private static readonly IReadOnlySet<string> None = new HashSet<string>();
 
     [Fact]
-    public void Five_tabs_in_order_when_nothing_is_hidden()
+    public void Five_tabs_by_job_in_order()
     {
-        var tabs = SiteNavigation.Build(None, isOwner: false);
+        var tabs = SiteNavigation.Build(None, isOwner: false, signedIn: true);
 
-        Assert.Equal(["home", "scout", "kvk", "events", "more"], tabs.Select(t => t.Id).ToArray());
+        Assert.Equal(["home", "codes", "alliance", "scout", "kvk"], tabs.Select(t => t.Id));
+        Assert.Equal(["/", "/gift-codes", "/alliance", "/intel", "/kvk"], tabs.Select(t => t.Href));
     }
 
     [Fact]
-    public void Tabs_have_their_fixed_addresses_and_icons()
+    public void Item_keys_and_order_follow_the_menu_tree()
     {
-        var tabs = SiteNavigation.Build(None, isOwner: false);
-        var byId = tabs.ToDictionary(t => t.Id);
+        var tabs = SiteNavigation.Build(None, isOwner: false, signedIn: true).ToDictionary(t => t.Id);
 
-        Assert.Equal("/", byId["home"].Href);
-        Assert.Equal("/scout", byId["scout"].Href);
-        Assert.Equal("/kvk", byId["kvk"].Href);
-        Assert.Equal("/events", byId["events"].Href);
-        Assert.Equal(["home", "scout", "kvk", "events", "more"], tabs.Select(t => t.IconId).ToArray());
+        Assert.Equal(["home.command", "home.schedule", "home.advisor"], tabs["home"].Links.Select(l => l.Key));
+        Assert.Equal(["codes.list"], tabs["codes"].Links.Select(l => l.Key));
+        Assert.Equal(["alliance.mine", "alliance.activity", "alliance.signups", "alliance.bear"], tabs["alliance"].Links.Select(l => l.Key));
+        Assert.Equal(["scout.search", "scout.kingdoms", "scout.compare", "scout.targets"], tabs["scout"].Links.Select(l => l.Key));
+        Assert.Equal(["kvk.warroom", "kvk.pairings"], tabs["kvk"].Links.Select(l => l.Key));
     }
 
     [Fact]
-    public void Scout_links_players_alliances_and_kingdoms_in_that_order()
+    public void Codes_is_a_single_item_so_a_direct_link()
     {
-        var scout = SiteNavigation.Build(None, isOwner: false).Single(t => t.Id == "scout");
-
-        Assert.Equal(["players", "alliances", "kingdoms"], scout.Links.Select(l => l.Section).ToArray());
-        Assert.Equal("/scout", scout.Href);
+        Assert.Single(SiteNavigation.Build(None).Single(t => t.Id == "codes").Links);
     }
 
     [Fact]
-    public void Scout_keeps_its_hub_address_when_sections_are_hidden()
+    public void Kvk_stays_latin_the_other_labels_do_not()
     {
-        var tabs = SiteNavigation.Build(new HashSet<string> { "players", "alliances" }, isOwner: false);
-        var scout = tabs.Single(t => t.Id == "scout");
+        var tabs = SiteNavigation.Build(None);
 
-        Assert.Equal("/scout", scout.Href);
-        Assert.Equal(["kingdoms"], scout.Links.Select(l => l.Section).ToArray());
+        Assert.True(tabs.Single(t => t.Id == "kvk").KeepLatin);
+        Assert.All(tabs.Where(t => t.Id != "kvk"), t => Assert.False(t.KeepLatin));
     }
 
     [Fact]
-    public void Scout_section_marks_the_scout_tab()
+    public void The_advisor_is_for_signed_in_visitors_only()
     {
-        Assert.True(SiteNavigation.IsKnownSection("scout"));
-        Assert.Equal("scout", SiteNavigation.TabFor("scout"));
+        var anon = SiteNavigation.Build(None, signedIn: false).Single(t => t.Id == "home");
+
+        Assert.DoesNotContain(anon.Links, l => l.Key == "home.advisor");
     }
 
     [Fact]
-    public void Hiding_all_scout_sections_removes_the_scout_tab()
+    public void A_hidden_item_leaves_its_tab_and_a_tab_with_none_left_is_dropped()
     {
-        var tabs = SiteNavigation.Build(new HashSet<string> { "players", "alliances", "kingdoms" }, isOwner: false);
+        var tabs = SiteNavigation.Build(new HashSet<string> { "codes.list", "kvk.pairings" });
 
-        Assert.DoesNotContain(tabs, t => t.Id == "scout");
-        Assert.Equal(["home", "kvk", "events", "more"], tabs.Select(t => t.Id).ToArray());
+        Assert.DoesNotContain(tabs, t => t.Id == "codes");
+        var kvk = tabs.Single(t => t.Id == "kvk");
+        Assert.Single(kvk.Links);
+        Assert.Equal("/kvk", kvk.Href);
     }
 
     [Fact]
-    public void Events_tab_holds_events_sign_ups_and_bear_hunt()
+    public void A_tab_points_at_its_first_visible_page()
     {
-        var events = SiteNavigation.Build(None, isOwner: false).Single(t => t.Id == "events");
+        var alliance = SiteNavigation.Build(new HashSet<string> { "alliance.mine", "alliance.activity" }).Single(t => t.Id == "alliance");
 
-        Assert.Equal(["events", "sign-ups", "bear-hunt"], events.Links.Select(l => l.Section).ToArray());
+        Assert.Equal("/sign-ups", alliance.Href);
     }
 
     [Fact]
-    public void More_holds_the_secondary_pages_and_history_links_to_quiet_members()
+    public void The_owner_does_not_add_a_tab_item_admin_is_in_the_me_menu()
     {
-        var more = SiteNavigation.Build(None, isOwner: false).Single(t => t.Id == "more");
-
-        Assert.Equal(["gift-codes", "watchlist", "history", "plans", "privacy", "account"], more.Links.Select(l => l.Section).ToArray());
-        Assert.Equal("/history/quiet", more.Links.Single(l => l.Section == "history").Href);
+        Assert.Equal(
+            SiteNavigation.Build(None, isOwner: false).SelectMany(t => t.Links).Select(l => l.Key),
+            SiteNavigation.Build(None, isOwner: true).SelectMany(t => t.Links).Select(l => l.Key)
+        );
     }
 
     [Fact]
-    public void Admin_link_appears_only_for_owners()
+    public void Me_menu_signed_out_has_appearance_and_privacy_only()
     {
-        var anon = SiteNavigation.Build(None, isOwner: false).Single(t => t.Id == "more");
-        var owner = SiteNavigation.Build(None, isOwner: true).Single(t => t.Id == "more");
+        Assert.Equal(["me.appearance", "me.privacy"], SiteNavigation.MeMenu(signedIn: false, isOwner: false).Select(m => m.Key));
+    }
 
-        Assert.DoesNotContain(anon.Links, l => l.Section == "admin");
-        var admin = Assert.Single(owner.Links, l => l.Section == "admin");
-        Assert.Equal("/admin", admin.Href);
-        Assert.Equal(owner.Links.Last(), admin);
+    [Fact]
+    public void Me_menu_signed_in_adds_account_and_the_owner_adds_admin()
+    {
+        Assert.Equal(["me.account", "me.appearance", "me.privacy"], SiteNavigation.MeMenu(true, false).Select(m => m.Key));
+        Assert.Equal(["me.account", "me.appearance", "me.privacy", "me.admin"], SiteNavigation.MeMenu(true, true).Select(m => m.Key));
+        Assert.Equal(["me.appearance", "me.privacy", "me.admin"], SiteNavigation.MeMenu(false, true).Select(m => m.Key));
     }
 
     [Theory]
-    [InlineData("bear-hunt", "events")]
-    [InlineData("sign-ups", "events")]
-    [InlineData("gift-codes", "more")]
-    [InlineData("history", "more")]
-    [InlineData("admin", "more")]
-    [InlineData("kingdoms", "scout")]
-    [InlineData("kvk", "kvk")]
-    [InlineData("", "home")]
-    [InlineData("nope", "home")]
-    public void TabFor_maps_a_section_to_its_tab(string section, string tab) => Assert.Equal(tab, SiteNavigation.TabFor(section));
+    [InlineData("/", "home", "home.command")]
+    [InlineData("/events", "home", "home.schedule")]
+    [InlineData("/events/2585", "home", "home.schedule")]
+    [InlineData("/events/go", "home", "home.schedule")]
+    [InlineData("/advisor", "home", "home.advisor")]
+    [InlineData("/gift-codes", "codes", "codes.list")]
+    [InlineData("/gift-codes/ABC123", "codes", "codes.list")]
+    [InlineData("/claims/run/5", "codes", "codes.list")]
+    [InlineData("/alliance", "alliance", "alliance.mine")]
+    [InlineData("/history/quiet", "alliance", "alliance.activity")]
+    [InlineData("/sign-ups", "alliance", "alliance.signups")]
+    [InlineData("/sign-ups/abc", "alliance", "alliance.signups")]
+    [InlineData("/bear-hunt/2585", "alliance", "alliance.bear")]
+    [InlineData("/intel", "scout", "scout.search")]
+    [InlineData("/intel/compare", "scout", "scout.compare")]
+    [InlineData("/scout", "scout", "scout.search")]
+    [InlineData("/players", "scout", "scout.search")]
+    [InlineData("/players/12345", "scout", "scout.search")]
+    [InlineData("/players/compare", "scout", "scout.compare")]
+    [InlineData("/alliances", "scout", "scout.search")]
+    [InlineData("/alliances/compare", "scout", "scout.compare")]
+    [InlineData("/kingdoms", "scout", "scout.kingdoms")]
+    [InlineData("/kingdoms/240", "scout", "scout.kingdoms")]
+    [InlineData("/kingdoms/240/boards/personal_power", "scout", "scout.kingdoms")]
+    [InlineData("/watchlist", "scout", "scout.targets")]
+    [InlineData("/kvk", "kvk", "kvk.warroom")]
+    [InlineData("/kvk/2585", "kvk", "kvk.warroom")]
+    [InlineData("/kvk/matchups", "kvk", "kvk.pairings")]
+    [InlineData("/kvk/2585/opponent", "kvk", "kvk.opponent")]
+    [InlineData("/kvk/2585/prep", "kvk", "kvk.prep")]
+    public void Resolve_marks_the_tab_and_item_of_a_path(string path, string tab, string item)
+    {
+        var active = SiteNavigation.Resolve(path);
+
+        Assert.Equal(new NavActive(tab, item), active);
+    }
+
+    [Theory]
+    [InlineData("/account")]
+    [InlineData("/account/claim")]
+    [InlineData("/signin")]
+    [InlineData("/appearance")]
+    [InlineData("/privacy")]
+    [InlineData("/plans")]
+    [InlineData("/admin")]
+    [InlineData("/eventsx")]
+    [InlineData("/status/404")]
+    public void Pages_in_no_tab_mark_nothing(string path) => Assert.Null(SiteNavigation.Resolve(path));
+
+    [Fact]
+    public void An_alliance_page_is_Alliance_when_it_is_mine_and_Scout_when_it_is_not()
+    {
+        Func<int, string, bool> mine = (kid, tag) => kid == 240 && tag.Equals("NAM", StringComparison.OrdinalIgnoreCase);
+
+        Assert.Equal(new NavActive("alliance", "alliance.mine"), SiteNavigation.Resolve("/alliances/240/NAM", mine));
+        Assert.Equal(new NavActive("alliance", "alliance.mine"), SiteNavigation.Resolve("/alliances/240/nam", mine));
+        Assert.Equal(new NavActive("scout", "scout.search"), SiteNavigation.Resolve("/alliances/240/ABC", mine));
+        Assert.Equal(new NavActive("scout", "scout.search"), SiteNavigation.Resolve("/alliances/241/NAM", mine));
+        Assert.Equal(new NavActive("scout", "scout.search"), SiteNavigation.Resolve("/alliances/240/NAM", null));
+    }
+
+    [Fact]
+    public void The_pick_panel_of_an_unresolved_Alliance_tab_marks_Alliance()
+    {
+        Assert.Equal(new NavActive("alliance", "alliance.mine"), SiteNavigation.Resolve("/intel", pickingAlliance: true));
+        Assert.Equal(new NavActive("scout", "scout.search"), SiteNavigation.Resolve("/intel"));
+    }
+
+    [Fact]
+    public void Every_menu_href_resolves_to_its_own_tab()
+    {
+        foreach (var tab in SiteNavigation.All)
+        foreach (var link in tab.Links)
+        {
+            var active = SiteNavigation.Resolve(link.Href);
+            Assert.True(active is not null && active.TabId == tab.Id, $"{link.Key} ({link.Href}) marks {active}");
+        }
+    }
 }

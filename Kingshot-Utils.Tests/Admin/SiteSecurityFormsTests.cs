@@ -110,6 +110,7 @@ public class SiteSecurityFormsTests
         "HistoryCountsCacheSeconds",
         "ListFoldRows",
         "RecallDays",
+        "CodesBadgeFreshHours",
         "KvkEntryLiveRows",
         "WelcomeCodesShown",
         "ListPageSize",
@@ -156,6 +157,10 @@ public class SiteSecurityFormsTests
             "PwaEnabled",
             "PwaPosted",
             "AdminMenuFind",
+            "CodesTabBadge",
+            "LanguageButton",
+            "SubnavStrip",
+            "TabbarSearchButton",
         ];
         Assert.Equal(Sorted([.. text, .. SettingsNumbers]), Sorted(form.Offered.ToArray()));
 

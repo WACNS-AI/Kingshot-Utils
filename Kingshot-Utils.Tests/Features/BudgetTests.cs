@@ -28,7 +28,8 @@ public class BudgetTests
     // Me adds the verification ladder card (62-me.css, about 0.8 KB minified: the one card, three steps, logical properties).
     // DC-10 (alliance hero, roster head, one-accent tool tiles) adds about 1.7 KB: the hero grid and roster head rules, less the six tile tones.
     // DC-4 (the saved-copy line), DC-6 (the pinned kingdom card), DC-7 (one spotlight close control) add the rest, measured together.
-    private const int RecordedStylesheetBytes = 122_446;
+    // S3-a (navigation by job) adds the language button, the Codes badge, the page strip, the Me sheet and the Appearance page (about 2 KB), and drops the language select and More sheet rules.
+    private const int RecordedStylesheetBytes = 124_022;
 
     /// <summary>The owner bundle (admin.min.css), which only the admin layout loads on top of app.min.css.</summary>
     private const int AdminStylesheetBytes = 40_000;

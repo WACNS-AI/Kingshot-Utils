@@ -315,6 +315,14 @@
     "queries": 3,
     "ms": 250
   },
+  "intel": {
+    "queries": 3,
+    "ms": 250
+  },
+  "intel/compare": {
+    "queries": 3,
+    "ms": 250
+  },
   "sign-ups": {
     "queries": 14,
     "ms": 250
@@ -337,6 +345,10 @@
   },
   "watchlist": {
     "queries": 14,
+    "ms": 250
+  },
+  "appearance": {
+    "queries": 3,
     "ms": 250
   }
 }

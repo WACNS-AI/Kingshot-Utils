@@ -23,6 +23,7 @@ public enum PageAudience
 /// <paramref name="Key"/> names the search-words resource <c>Page.{Key}.Words</c> (a comma list, one per language).
 /// <paramref name="Href"/> may hold <c>{kid}</c>, filled from the visitor's home kingdom (no home, no row; the row is then checked with <c>BrowseOtherGate</c> for that kingdom, not by a feature gate).
 /// <paramref name="Gate"/> is the feature key whose gate must not be Hidden (null: no gate).
+/// <paramref name="OrGate"/> is a second feature: a row that stands for two (Search: player or alliance lookup) shows while either gate is open.
 /// <paramref name="MetaKey"/> is an optional resource key for the line under the label (admin rows say "Admin").
 /// </summary>
 public sealed record PageRow(
@@ -31,7 +32,8 @@ public sealed record PageRow(
     string LabelKey,
     string? Gate = null,
     PageAudience Audience = PageAudience.Everyone,
-    string? MetaKey = null
+    string? MetaKey = null,
+    string? OrGate = null
 );
 
 /// <summary>
@@ -44,41 +46,66 @@ public sealed record PageRow(
 /// </summary>
 public static class PageCatalog
 {
-    /// <summary>The nav sections that the owner can switch off, and the feature gate each one follows.</summary>
-    private static readonly Dictionary<string, string> NavGates = new(StringComparer.Ordinal)
+    /// <summary>
+    /// The row key (<c>Page.{Key}.Words</c>) and the feature gate of each menu item, by item key. Search and Compare stand for two
+    /// features (player and alliance), so <see cref="OrGates"/> names the second.
+    /// </summary>
+    private static readonly Dictionary<string, (string Key, string? Gate)> Items = new(StringComparer.Ordinal)
     {
-        ["players"] = "player.lookup",
-        ["alliances"] = "alliance.lookup",
-        ["gift-codes"] = GiftCodeFeatures.List,
-        ["sign-ups"] = EventFeatures.Signups,
-        ["bear-hunt"] = BearHuntFeatures.View,
-        ["watchlist"] = HistoryFeatures.Watchlist,
-        ["history"] = HistoryFeatures.Quiet,
+        ["home.command"] = ("home", null),
+        ["home.schedule"] = ("events", EventFeatures.Calendar),
+        ["home.advisor"] = ("advisor", null),
+        ["codes.list"] = ("gift-codes", GiftCodeFeatures.List),
+        ["alliance.mine"] = ("my-alliance", "alliance.lookup"),
+        ["alliance.activity"] = ("history", HistoryFeatures.Quiet),
+        ["alliance.signups"] = ("sign-ups", EventFeatures.Signups),
+        ["alliance.bear"] = ("bear-hunt", BearHuntFeatures.View),
+        ["scout.search"] = ("scout-search", "player.lookup"),
+        ["scout.kingdoms"] = ("kingdoms", null),
+        ["scout.compare"] = ("compare", "player.compare"),
+        ["scout.targets"] = ("watchlist", HistoryFeatures.Watchlist),
+        ["kvk.warroom"] = ("kvk", null),
+        ["kvk.pairings"] = ("pairings", "kvk.matchups"),
+        ["me.account"] = ("account", null),
+        ["me.appearance"] = ("appearance", null),
+        ["me.privacy"] = ("privacy", null),
+    };
+
+    /// <summary>The second feature of a menu item that stands for two (shown while either gate is open).</summary>
+    private static readonly Dictionary<string, string> OrGates = new(StringComparer.Ordinal)
+    {
+        ["scout.search"] = "alliance.lookup",
+        ["scout.compare"] = "alliance.compare",
     };
 
     /// <summary>Pages in no menu.</summary>
     private static readonly PageRow[] Extras =
     [
-        new("advisor", "/advisor", "Page.Advisor"),
-        new("pairings", "/kvk/matchups", "Page.Pairings", "kvk.matchups"),
         new("compare-players", "/players/compare", "Page.ComparePlayers", "player.compare"),
         new("compare-alliances", "/alliances/compare", "Page.CompareAlliances", "alliance.compare"),
         new("boards", "/kingdoms/{kid}/boards/personal_power", "Page.Boards"),
+        new("plans", "/plans", "Nav.Plans"),
         new("signin", "/signin", "Auth.Nav.SignIn", null, PageAudience.SignedOut),
     ];
 
-    /// <summary>Every row, in menu order, then the extras, then the admin sections.</summary>
+    /// <summary>Every row, in menu order (the tabs, then the Me menu), then the extras, then the admin sections.</summary>
     public static IReadOnlyList<PageRow> Rows { get; } = BuildRows();
 
     private static List<PageRow> BuildRows()
     {
         var rows = new List<PageRow>();
-        foreach (var tab in SiteNavigation.Build(new HashSet<string>(StringComparer.Ordinal), false))
+        foreach (var tab in SiteNavigation.All)
         foreach (var link in tab.Links)
         {
-            var key = link.Section.Length == 0 ? "home" : link.Section;
-            NavGates.TryGetValue(link.Section, out var gate);
-            rows.Add(new PageRow(key, link.Href, link.LabelKey, gate, link.Section == "account" ? PageAudience.SignedIn : PageAudience.Everyone));
+            var (key, gate) = Items[link.Key];
+            rows.Add(new PageRow(key, link.Href, link.LabelKey, gate, link.SignedInOnly ? PageAudience.SignedIn : PageAudience.Everyone, null, OrGates.GetValueOrDefault(link.Key)));
+        }
+
+        // The Me menu (the owner's Admin row is the admin sections below).
+        foreach (var me in SiteNavigation.MeMenu(signedIn: true, isOwner: false).Concat(SiteNavigation.MeMenu(signedIn: false, isOwner: false)).DistinctBy(m => m.Key))
+        {
+            var (key, gate) = Items[me.Key];
+            rows.Add(new PageRow(key, me.Href, me.LabelKey, gate, me.Show == MeAudience.SignedIn ? PageAudience.SignedIn : PageAudience.Everyone));
         }
 
         rows.AddRange(Extras);
