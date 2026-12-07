@@ -59,7 +59,7 @@ public class AdminMenuCategoriesTests
             var res = await owner.GetAsync(section.Href);
             Assert.True(res.StatusCode == HttpStatusCode.OK, $"{section.Href} returned {(int)res.StatusCode}");
         }
-        Assert.DoesNotContain("data-admin-cat=\"gamedata\"", html);
+        Assert.Contains("data-admin-cat=\"gamedata\"", html); // S2-7b fills it with the game-data tables
         Assert.DoesNotContain("data-admin-cat=\"notifications\"", html);
         Assert.Contains("data-admin-cat=\"monitoring\"", html);
         Assert.Contains("data-admin-find", html);
