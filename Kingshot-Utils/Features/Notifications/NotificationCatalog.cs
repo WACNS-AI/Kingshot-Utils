@@ -1,3 +1,4 @@
+using Kingshot_Utils.Features.Accounts;
 using Kingshot_Utils.Features.BearHunt;
 using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.GiftCodes;
@@ -100,9 +101,18 @@ public sealed class NotificationCatalog : INotificationCatalog
         };
 
     /// <summary>Domain events this feature turns into notifications. Grows as handlers land; the architecture test checks each has a handler.</summary>
-    public static IReadOnlyList<Type> HandledEvents { get; } = [typeof(GiftCodePublished)];
+    public static IReadOnlyList<Type> HandledEvents { get; } =
+    [
+        typeof(GiftCodePublished),
+        typeof(GiftCodeExpiringSoon),
+        typeof(EventScheduled),
+        typeof(EventStartingSoon),
+        typeof(LineupPublished),
+        typeof(BearHuntResultsSaved),
+        typeof(RemovalRequested),
+        typeof(ClaimDecided),
+    ];
 
-    private const string MovesInS61B = "Handler moves in S6-1b (handlers for the existing events).";
     private const string MovesLater = "Handler arrives with the S6 PR that owns account notices.";
 
     /// <summary>
@@ -112,11 +122,6 @@ public sealed class NotificationCatalog : INotificationCatalog
     public static IReadOnlyDictionary<Type, string> IgnoredEvents { get; } =
         new Dictionary<Type, string>
         {
-            [typeof(EventScheduled)] = MovesInS61B,
-            [typeof(EventStartingSoon)] = MovesInS61B,
-            [typeof(LineupPublished)] = MovesInS61B,
-            [typeof(BearHuntResultsSaved)] = MovesInS61B,
-            [typeof(RemovalRequested)] = MovesInS61B,
             [typeof(GovernorLinked)] = MovesLater,
             [typeof(GovernorUnlinked)] = MovesLater,
             [typeof(GovernorVerified)] = MovesLater,
