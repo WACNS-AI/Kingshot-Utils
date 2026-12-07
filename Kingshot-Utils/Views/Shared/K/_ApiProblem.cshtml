@@ -38,10 +38,9 @@
     if (Model == MightPulseStatus.QuotaExhausted)
     {
         var now = Clock.GetUtcNow();
-        retryAt = KeyPool.UsageLeases()
-            .Select(l => l.Governor.BlockedUntil ?? (l.Governor.Latest is { RemainingDay: <= 0 } d ? d.ResetDay : l.Governor.Latest is { RemainingMinute: <= 0 } m ? m.ResetMinute : null))
-            .Where(t => t is { } at && at > now)
-            .Min();
+        // Per key: the later of its Retry-After block and its quota reset (both must pass); then the earliest across keys.
+        retryAt = Kingshot_Utils.MightPulse.RetryTime.Earliest(
+            KeyPool.UsageLeases().Select(l => Kingshot_Utils.MightPulse.RetryTime.ForKey(l.Governor.BlockedUntil, l.Governor.Latest, now)));
     }
     var showSteps = Model is MightPulseStatus.QuotaExhausted or MightPulseStatus.Unavailable && !pending;
 

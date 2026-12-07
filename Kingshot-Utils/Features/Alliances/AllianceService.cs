@@ -42,7 +42,8 @@ public sealed class AllianceService(
             return new(side.Status, null, side.IsStale, side.AgeSeconds, side.RetryAfter, side.ResourceKey, side.DataTime, side.ErrorCode);
         }
 
-        return new(MightPulseStatus.Ok, AllianceCompare.Build(ma, mb), stale, age, retry, pa.ResourceKey, pa.DataTime);
+        return new(MightPulseStatus.Ok, AllianceCompare.Build(ma, mb), stale, age, retry, pa.ResourceKey, pa.DataTime,
+            SavedCopyPolicy.OldestCode((pa.ErrorCode, pa.AgeSeconds), (pb.ErrorCode, pb.AgeSeconds)));
     }
 
     private static int? Max(int? x, int? y) =>

@@ -22,6 +22,17 @@ public static class SavedCopyPolicy
         errorCode is { } c && c.StartsWith(Prefix, StringComparison.Ordinal) ? c[Prefix.Length..] : null;
 
     /// <summary>
+    /// For a page built from several results: the saved-copy code of the oldest input that carries one (the oldest copy is the
+    /// one the page is as stale as), or null when none is a saved copy.
+    /// </summary>
+    public static string? OldestCode(params (string? Code, int? AgeSeconds)[] inputs) =>
+        inputs
+            .Where(i => ReasonOf(i.Code) is { } r && r != TooOld)
+            .OrderByDescending(i => i.AgeSeconds ?? 0)
+            .Select(i => i.Code)
+            .FirstOrDefault();
+
+    /// <summary>
     /// The saved-copy reason for a failed live answer, or null when a saved copy must not stand in for it (found, not found, bad
     /// request, still fetching, a bot refused on purpose, a stored-only page).
     /// </summary>

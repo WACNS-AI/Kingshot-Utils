@@ -90,7 +90,14 @@ public sealed class KvkService(IMightPulseClient client, KvkMatchupIndex? index 
             scoresOk ? scores.AgeSeconds ?? matchup.AgeSeconds : matchup.AgeSeconds,
             scores.Status == MightPulseStatus.Pending ? scores.RetryAfter : matchup.RetryAfter,
             scoresOk ? scores.ResourceKey : matchup.ResourceKey,
-            scoresOk ? scores.DataTime : matchup.DataTime
+            scoresOk ? scores.DataTime : matchup.DataTime,
+            // The oldest saved copy among what the page shows decides the saved line.
+            SavedCopyPolicy.OldestCode(
+                (matchup.ErrorCode, matchup.AgeSeconds),
+                (scoresOk ? scores.ErrorCode : null, scores.AgeSeconds),
+                (home.Status == MightPulseStatus.Ok ? home.ErrorCode : null, home.AgeSeconds),
+                (opp.Status == MightPulseStatus.Ok ? opp.ErrorCode : null, opp.AgeSeconds)
+            )
         );
     }
 

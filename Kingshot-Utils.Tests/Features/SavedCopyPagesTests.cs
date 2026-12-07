@@ -96,4 +96,47 @@ public class SavedCopyPagesTests
     }
 
     private static int Count(string html, string needle) => html.Split(needle).Length - 1;
+
+    [Fact]
+    public async Task The_kvk_page_built_from_several_results_shows_the_saved_line()
+    {
+        var fake = new FakeMightPulseClient();
+        var now = DateTimeOffset.UtcNow;
+        fake.Kvk.Result = new MightPulseResult<KvkDto>(
+            MightPulseStatus.Ok, TestFixtures.Load<KvkDto>("kvk.json"), IsStale: true, AgeSeconds: 86400,
+            ErrorCode: "saved:paused", ResourceKey: "kvk:1241", DataTime: now.AddDays(-1));
+        fake.KvkScores.Result = new MightPulseResult<KvkScoresDto>(
+            MightPulseStatus.Ok, TestFixtures.Load<KvkScoresDto>("kvk_scores.json"), IsStale: true, AgeSeconds: 5 * 86400,
+            ErrorCode: "saved:limit", ResourceKey: "kvk-scores:1241", DataTime: now.AddDays(-5));
+        fake.Kingdom.Result = new MightPulseResult<KingdomDetailDto>(MightPulseStatus.NotFound);
+
+        var html = await PageAsync(fake, "/kvk/1241");
+
+        Assert.Equal(1, Count(html, "data-saved-copy=\""));
+        Assert.Contains("data-saved-copy=\"limit\"", html); // the oldest input (the scores) decides
+        Assert.DoesNotContain("Data may be outdated", html);
+    }
+
+    [Fact]
+    public void The_oldest_saved_input_decides_the_code_and_plain_inputs_are_ignored()
+    {
+        Assert.Equal("saved:limit", SavedCopyPolicy.OldestCode(("saved:paused", 100), ("saved:limit", 900), (null, 5000)));
+        Assert.Null(SavedCopyPolicy.OldestCode((null, 1), ("saved:too-old", 2)));
+    }
+
+    [Fact]
+    public void Retry_time_is_the_later_of_the_block_and_the_quota_reset_per_key_then_the_earliest_across_keys()
+    {
+        var now = new DateTimeOffset(2026, 12, 7, 10, 0, 0, TimeSpan.Zero);
+        var dayOut = new RateLimitSnapshot(60, 5, now.AddSeconds(30), 1000, 0, now.AddHours(9));
+        // Key A: blocked for 1 minute but the day is used up until 19:00: the day reset wins.
+        var a = RetryTime.ForKey(now.AddMinutes(1), dayOut, now);
+        Assert.Equal(now.AddHours(9), a);
+        // Key B: only a 20-minute block.
+        var b = RetryTime.ForKey(now.AddMinutes(20), null, now);
+        Assert.Equal(now.AddMinutes(20), b);
+        Assert.Equal(b, RetryTime.Earliest([a, b]));
+        // Past resets do not count.
+        Assert.Null(RetryTime.ForKey(now.AddMinutes(-1), new RateLimitSnapshot(60, 0, now.AddMinutes(-2), 1000, 10, null), now));
+    }
 }
