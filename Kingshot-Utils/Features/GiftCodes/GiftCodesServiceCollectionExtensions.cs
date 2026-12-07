@@ -17,7 +17,7 @@ public static class GiftCodesServiceCollectionExtensions
         // Gift codes: sources read through one fetcher (robots.txt, User-Agent, limits), checked on the owner's schedule.
         services
             .AddHttpClient(GiftCodeFetcher.ClientName)
-            .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+            .ConfigurePrimaryHttpMessageHandler(FetcherHandler);
         services.AddSingleton<IGiftCodeParser, KingshotNetParser>();
         services.AddSingleton<IGiftCodeParser, SectionListParser>();
         services.AddSingleton<IGiftCodeParser, KingshotOptimizerParser>();
@@ -45,6 +45,17 @@ public static class GiftCodesServiceCollectionExtensions
         services.AddSingleton<GiftRedeemService>();
         services.AddSingleton<GiftCodePlayers>();
         return services;
+    }
+
+    /// <summary>
+    /// The handler for the gift-code fetcher: the same public-address-only connect check as the proxy-list download (an owner-added
+    /// source address must never reach loopback, private or link-local hosts), with redirects left to the fetcher.
+    /// </summary>
+    public static SocketsHttpHandler FetcherHandler()
+    {
+        var handler = RedeemProxySources.PublicOnlyHandler();
+        handler.AllowAutoRedirect = false;
+        return handler;
     }
 
     /// <summary>The publish handler and the redeem, expiry and roster workers.</summary>
