@@ -77,6 +77,10 @@
 <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Kvk.Title"].Value)' />
 <partial name="K/_DataStatus" model="data.DataStatus" />
 
+@{
+    // The verdict line is an insight: the owner can switch it off, and the page then states the two plain facts instead.
+    ViewData["KvkVerdicts"] = await Access.CanAsync("insights.verdicts", Context.RequestAborted);
+}
 <partial name="_Matchup" model="k" />
 <partial name="_HeadToHead" model="k" />
 

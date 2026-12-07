@@ -10,6 +10,10 @@ public static class KvkSettings
     public static readonly SettingKey<int> LiveRefreshSeconds = new("kvk.live_refresh_seconds");
     public static readonly SettingKey<IReadOnlyList<string>> HeadToHeadMetrics = new("kvk.head_to_head_metrics");
 
+    public static readonly SettingKey<bool> VerdictShowTheme = new("kvk.verdict.show_theme");
+    public static readonly SettingKey<bool> VerdictShowPace = new("kvk.verdict.show_pace");
+    public static readonly SettingKey<int> VerdictStaleMinutes = new("kvk.verdict.stale_minutes");
+
     [SettingDefinitions]
     public static IEnumerable<SettingDef> Definitions { get; } =
     [
@@ -22,5 +26,8 @@ public static class KvkSettings
             12,
             SweepDefs.OneOf(HeadToHead.MetricKeys)
         ),
+        SweepDefs.Bool(VerdictShowTheme.Key, true, Group),
+        SweepDefs.Bool(VerdictShowPace.Key, true, Group),
+        SweepDefs.Int(VerdictStaleMinutes.Key, 30, Group, 5, 1440, "min"),
     ];
 }

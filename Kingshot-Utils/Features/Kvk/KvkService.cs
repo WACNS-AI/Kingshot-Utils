@@ -10,7 +10,14 @@ namespace Kingshot_Utils.Features.Kvk;
 /// The KvK matchup, prep-day scores and head-to-head snapshot. The matchup comes first, then the scores and both kingdoms together; the resilient
 /// client caches, so repeated page views cost little. Task 14 (home) reuses <see cref="GetAsync"/>.
 /// </summary>
-public sealed class KvkService(IMightPulseClient client, KvkMatchupIndex? index = null, ILogger<KvkService>? log = null, Kingshot_Utils.Settings.ISettings? catalog = null)
+public sealed class KvkService(
+    IMightPulseClient client,
+    KvkMatchupIndex? index = null,
+    ILogger<KvkService>? log = null,
+    Kingshot_Utils.Settings.ISettings? catalog = null,
+    IKvkDayThemes? themes = null,
+    TimeProvider? time = null
+)
 {
     /// <summary>
     /// The matchup for <paramref name="kid"/>. Unpublished scores (NotFound) are not an error: ScoresAvailable is false.
@@ -61,7 +68,7 @@ public sealed class KvkService(IMightPulseClient client, KvkMatchupIndex? index 
         // A resource the lane is still fetching is said so on the page; a failed one just leaves its part out.
         var scoresFetching = SecondaryFetching.From(scores);
 
-        var days = PrepDays.Build(s?.Days);
+        var days = PrepDays.Build(s?.Days, themes is null ? null : themes.ThemeKey);
         var vm = new KvkVm
         {
             Kid = kid,
@@ -82,6 +89,9 @@ public sealed class KvkService(IMightPulseClient client, KvkMatchupIndex? index 
             ScoresFetching = scoresFetching,
             HeadToHeadFetching = scoresFetching is null ? SecondaryFetching.From(home) ?? SecondaryFetching.From(opp) : null,
         };
+
+        // The verdict line reads only what is already in the model (the stored scores' copy and the day names), so it costs no call.
+        vm = vm with { Verdict = KvkVerdictBuilder.Build(vm, (time ?? TimeProvider.System).GetUtcNow(), d => themes?.ThemeKey(d), VerdictSettings()) };
 
         // Freshness of the page is that of the scores when we have them: they are what changes during a KvK day.
         return new PageResult<KvkVm>(
@@ -135,6 +145,14 @@ public sealed class KvkService(IMightPulseClient client, KvkMatchupIndex? index 
             return null;
         }
     }
+
+    private KvkVerdictSettings VerdictSettings() =>
+        new(
+            catalog.ValueOf(KvkSettings.VerdictShowTheme),
+            catalog.ValueOf(KvkSettings.VerdictShowPace),
+            catalog.ValueOf(KvkSettings.VerdictStaleMinutes),
+            catalog.ValueOf(Kingshot_Utils.Features.Insights.InsightSettings.KvkMinElapsedPercent)
+        );
 
     private KvkMatchupIndex RequireIndex() =>
         index ?? throw new InvalidOperationException("KvkService needs the matchup index to read the season matchups.");

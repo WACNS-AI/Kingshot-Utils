@@ -187,6 +187,8 @@ Kingshot_Utils.Features.Insights.InsightStore
     Singleton Kingshot_Utils.Features.Insights.InsightStore
 Kingshot_Utils.Features.Kingdoms.KingdomService
     Scoped Kingshot_Utils.Features.Kingdoms.KingdomService
+Kingshot_Utils.Features.Kvk.IKvkDayThemes
+    Singleton Kingshot_Utils.Features.Kvk.NoKvkDayThemes
 Kingshot_Utils.Features.Kvk.KvkMatchupIndex
     Singleton Kingshot_Utils.Features.Kvk.KvkMatchupIndex
 Kingshot_Utils.Features.Kvk.KvkService
@@ -307,6 +309,9 @@ Kingshot_Utils.Settings.ISettings
 Kingshot_Utils.Settings.ISiteSettingsService
     Singleton factory
 Kingshot_Utils.Settings.SettingDef
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
     Singleton Kingshot_Utils.Settings.SettingDef (instance)
     Singleton Kingshot_Utils.Settings.SettingDef (instance)
     Singleton Kingshot_Utils.Settings.SettingDef (instance)

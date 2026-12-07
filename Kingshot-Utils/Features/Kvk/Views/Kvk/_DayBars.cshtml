@@ -1,0 +1,161 @@
+@* The day-by-day bars: one row per prep day (a numbered shield badge, the day's name, status and result chips, a mirrored bar with both
+   scores at its ends and the day's margin), then a total row over the season. Home is the inline start in series 1, the opponent the inline
+   end in series 2; every bar and score is a left-to-right island so the numerals keep their order in Arabic. *@
+@using System.Globalization
+@using Kingshot_Utils.Components
+@using Kingshot_Utils.Features.Kvk
+@model KvkVm
+@functions {
+    private static string W(double share) => Math.Round(share * 100, 2).ToString("0.##", CultureInfo.InvariantCulture);
+
+    private static string StatusKey(KvkDayStatus s) => s switch
+    {
+        KvkDayStatus.InProgress => "Kvk.Day.InProgress",
+        KvkDayStatus.Ended => "Kvk.Day.Ended",
+        _ => "Kvk.Day.Soon",
+    };
+
+    /// <summary>The shield's state: a live day is live, an ended one is won, lost or tied, one that has not started is soon.</summary>
+    private static string BadgeState(KvkDayVm d) => d.Status switch
+    {
+        KvkDayStatus.InProgress => "live",
+        KvkDayStatus.Ended => d.Outcome switch
+        {
+            KvkDayOutcome.Win => "won",
+            KvkDayOutcome.Loss => "lost",
+            KvkDayOutcome.Tie => "tied",
+            _ => "none",
+        },
+        _ => "soon",
+    };
+
+    private string Signed(long margin) => (margin > 0 ? "+" : margin < 0 ? "−" : "") + Html.CompactPlain(Math.Abs(margin));
+}
+@{
+    var kid = Model.Kid.ToString(CultureInfo.InvariantCulture);
+    var oppKid = Model.OpponentKid?.ToString(CultureInfo.InvariantCulture) ?? "";
+    var homeLabel = L["Players.KingdomLink", kid].Value;
+    var oppLabel = L["Players.KingdomLink", oppKid].Value;
+}
+<ol class="k-kvk-days">
+    @foreach (var d in Model.Days)
+    {
+        var outcome = d.Outcome.ToString().ToLowerInvariant();
+        var live = d.Status == KvkDayStatus.InProgress;
+        var theme = d.ThemeKey is null ? null : L[d.ThemeKey] is { ResourceNotFound: false } t ? t.Value : null;
+        var state = BadgeState(d);
+        var stateWord = state switch
+        {
+            "won" or "lost" or "tied" => L["Kvk.Result." + (state == "won" ? "win" : state == "lost" ? "loss" : "tie")].Value,
+            _ => L[StatusKey(d.Status)].Value,
+        };
+        var dayName = L["Kvk.DayN", d.Day.ToString(CultureInfo.CurrentCulture)].Value;
+        var badgeLabel = string.Join(", ", new[] { dayName, theme, stateWord }.Where(x => !string.IsNullOrEmpty(x)));
+        var hasScores = d.HomeScore is not null && d.OpponentScore is not null && d.Status != KvkDayStatus.Soon;
+        <li class="k-kvk-day k-kvk-day--@outcome@(live ? " k-kvk-day--live" : "")" data-prep-day="@d.Day.ToString(CultureInfo.InvariantCulture)"
+            data-outcome="@outcome" data-status="@d.Status.ToString().ToLowerInvariant()">
+            <div class="k-kvk-day__id">
+                <partial name="K/_ShieldBadge" model="new KShieldBadgeVm(d.Day.ToString(CultureInfo.InvariantCulture), state, badgeLabel)" />
+                @if (theme is not null)
+                {
+                    <span class="k-kvk-day__theme" dir="auto">@theme</span>
+                }
+            </div>
+            <div class="k-kvk-day__body">
+                <div class="k-kvk-day__head">
+                    <span class="k-kvk-day__status">@L[StatusKey(d.Status)]</span>
+                    @if (d.Status == KvkDayStatus.Ended && d.Outcome != KvkDayOutcome.None)
+                    {
+                        <span class="k-badge k-kvk-result k-kvk-result--@outcome@(d.Outcome == KvkDayOutcome.Win ? " k-badge--win" : d.Outcome == KvkDayOutcome.Loss ? " k-badge--loss" : "")">@L["Kvk.Result." + outcome]</span>
+                    }
+                    @if (live)
+                    {
+                        <span class="k-kvk-live" aria-hidden="true"></span>
+                    }
+                </div>
+                @if (hasScores)
+                {
+                    var home = d.HomeScore!.Value;
+                    var opp = d.OpponentScore!.Value;
+                    var homeLeads = home > opp;
+                    var oppLeads = opp > home;
+                    <div class="k-kvk-bar" role="img"
+                         aria-label="@L["Kvk.Day.BarLabel", dayName, homeLabel, Html.CompactPlain(home), oppLabel, Html.CompactPlain(opp)]">
+                        <span class="k-kvk-bar__score k-num@(homeLeads ? " k-kvk-bar__score--lead" : "")" dir="ltr" title="@NumberHtmlExtensions.Exact(home)">
+                            @if (homeLeads) { <span class="k-kvk-check" aria-hidden="true">✓</span> }
+                            @Html.CompactPlain(home)
+                        </span>
+                        @if (d.HomeShare is { } dayShare)
+                        {
+                            <span class="k-kvk-split k-kvk-split--bar" style="--k-kvk-split: @(W(dayShare))%" aria-hidden="true">
+                                <span class="k-kvk-split__us"></span>
+                                <span class="k-kvk-split__them"></span>
+                            </span>
+                        }
+                        <span class="k-kvk-bar__score k-kvk-bar__score--opp k-num@(oppLeads ? " k-kvk-bar__score--lead" : "")" dir="ltr" title="@NumberHtmlExtensions.Exact(opp)">
+                            @Html.CompactPlain(opp)
+                            @if (oppLeads) { <span class="k-kvk-check" aria-hidden="true">✓</span> }
+                        </span>
+                    </div>
+                    @if (d.Margin is { } margin)
+                    {
+                        <span class="k-kvk-day__margin k-num" dir="ltr" data-margin="@(margin > 0 ? "us" : margin < 0 ? "them" : "level")">@Signed(margin)</span>
+                    }
+                }
+                else if (d.Status == KvkDayStatus.Soon)
+                {
+                    <span class="k-kvk-track k-kvk-track--empty" aria-hidden="true"></span>
+                    @if (d.BeginIso is not null)
+                    {
+                        <p class="k-kvk-when">@L["Kvk.Day.StartsAt"] @Html.LocalTime(d.BeginIso)</p>
+                    }
+                }
+                else
+                {
+                    <span class="k-kvk-track k-kvk-track--empty" aria-hidden="true"></span>
+                    <p class="k-kvk-when">@L["Kvk.Day.NoScore"]</p>
+                }
+                @if (hasScores && (d.BeginIso is not null || d.EndIso is not null))
+                {
+                    <p class="k-kvk-when">
+                        @Html.LocalTime(d.BeginIso)
+                        <span aria-hidden="true">&ndash;</span>
+                        @Html.LocalTime(d.EndIso)
+                    </p>
+                }
+            </div>
+        </li>
+    }
+    @if (Model.HomeScore is { } totalHome && Model.OpponentScore is { } totalOpp)
+    {
+        <li class="k-kvk-day k-kvk-day--total" data-prep-total>
+            <div class="k-kvk-day__id">
+                <span class="k-kvk-day__theme">@L["Kvk.Day.Total"]</span>
+            </div>
+            <div class="k-kvk-day__body">
+                <div class="k-kvk-day__head">
+                    <span class="k-chip k-num" dir="ltr">@Model.DaysWon.ToString(CultureInfo.InvariantCulture)–@Model.DaysLost.ToString(CultureInfo.InvariantCulture)</span>
+                </div>
+                <div class="k-kvk-bar" role="img"
+                     aria-label="@L["Kvk.Day.BarLabel", L["Kvk.Day.Total"].Value, homeLabel, Html.CompactPlain(totalHome), oppLabel, Html.CompactPlain(totalOpp)]">
+                    <span class="k-kvk-bar__score k-num@(totalHome > totalOpp ? " k-kvk-bar__score--lead" : "")" dir="ltr" title="@NumberHtmlExtensions.Exact(totalHome)">
+                        @if (totalHome > totalOpp) { <span class="k-kvk-check" aria-hidden="true">✓</span> }
+                        @Html.CompactPlain(totalHome)
+                    </span>
+                    @if (Model.HomeShare is { } totalShare)
+                    {
+                        <span class="k-kvk-split k-kvk-split--bar" style="--k-kvk-split: @(W(totalShare))%" aria-hidden="true">
+                            <span class="k-kvk-split__us"></span>
+                            <span class="k-kvk-split__them"></span>
+                        </span>
+                    }
+                    <span class="k-kvk-bar__score k-kvk-bar__score--opp k-num@(totalOpp > totalHome ? " k-kvk-bar__score--lead" : "")" dir="ltr" title="@NumberHtmlExtensions.Exact(totalOpp)">
+                        @Html.CompactPlain(totalOpp)
+                        @if (totalOpp > totalHome) { <span class="k-kvk-check" aria-hidden="true">✓</span> }
+                    </span>
+                </div>
+                <span class="k-kvk-day__margin k-num" dir="ltr" data-margin="@(totalHome > totalOpp ? "us" : totalHome < totalOpp ? "them" : "level")">@Signed(totalHome - totalOpp)</span>
+            </div>
+        </li>
+    }
+</ol>

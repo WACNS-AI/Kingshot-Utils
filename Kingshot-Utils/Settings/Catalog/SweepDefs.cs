@@ -11,6 +11,12 @@ internal static class SweepDefs
         return new SettingDef(key, SettingType.Int, value, group, label, help, Min: min, Max: max, Unit: unit);
     }
 
+    public static SettingDef Bool(string key, bool value, string group)
+    {
+        var (label, help) = Texts(key);
+        return new SettingDef(key, SettingType.Bool, value, group, label, help);
+    }
+
     public static SettingDef IntList(string key, IReadOnlyList<int> value, string group, int min, int max, Func<object, string?>? validate = null)
     {
         var (label, help) = Texts(key);

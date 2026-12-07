@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Kingshot_Utils.Features.Kvk;
 
@@ -8,6 +9,7 @@ public static class KvkServiceCollectionExtensions
     {
         services.AddScoped<KvkService>();
         services.AddSingleton<KvkMatchupIndex>();
+        services.TryAddSingleton<IKvkDayThemes, NoKvkDayThemes>();
         return services;
     }
 }

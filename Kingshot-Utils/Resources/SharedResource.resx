@@ -3903,4 +3903,36 @@
   <data name="Admin.Sweep.Group.schedule" xml:space="preserve"><value>Calendar</value></data>
   <data name="Admin.Sweep.Group.game" xml:space="preserve"><value>Game rules</value></data>
   <data name="Admin.Sweep.Group.history" xml:space="preserve"><value>History views</value></data>
+  <data name="Kvk.Verdict.Prefix" xml:space="preserve"><value>Prep:</value></data>
+  <data name="Kvk.Verdict.Lead" xml:space="preserve"><value>we lead {0}–{1}</value></data>
+  <data name="Kvk.Verdict.Trail" xml:space="preserve"><value>we trail {0}–{1}</value></data>
+  <data name="Kvk.Verdict.Level" xml:space="preserve"><value>level at {0}–{1}</value></data>
+  <data name="Kvk.Verdict.Started" xml:space="preserve"><value>Prep has started</value></data>
+  <data name="Kvk.Verdict.NotStarted" xml:space="preserve"><value>Prep starts in {0}</value></data>
+  <data name="Kvk.Verdict.Finished.Won" xml:space="preserve"><value>Prep finished: we won {0}–{1}</value></data>
+  <data name="Kvk.Verdict.Finished.Lost" xml:space="preserve"><value>Prep finished: we lost {0}–{1}</value></data>
+  <data name="Kvk.Verdict.Finished.Tied" xml:space="preserve"><value>Prep finished: level at {0}–{1}</value></data>
+  <data name="Kvk.Verdict.Theme" xml:space="preserve"><value>today is {0} day</value></data>
+  <data name="Kvk.Verdict.Next" xml:space="preserve"><value>next is Day {0}, {1} day, starts in {2}</value></data>
+  <data name="Kvk.Verdict.Need" xml:space="preserve"><value>need +{0} points to win today</value></data>
+  <data name="Kvk.Verdict.LeadingToday" xml:space="preserve"><value>leading today by {0}</value></data>
+  <data name="Kvk.Verdict.Pace.Short" xml:space="preserve"><value>on pace to finish {0} short</value></data>
+  <data name="Kvk.Verdict.Pace.Ahead" xml:space="preserve"><value>on pace to finish {0} ahead</value></data>
+  <data name="Kvk.Verdict.Estimate" xml:space="preserve"><value>Estimate</value></data>
+  <data name="Kvk.Verdict.Estimate.Help" xml:space="preserve"><value>Based on today's pace so far. Scoring is not even through the day, so this can be wrong.</value></data>
+  <data name="Kvk.Verdict.AsOf" xml:space="preserve"><value>(scores as of {0})</value></data>
+  <data name="Kvk.Verdict.When.Minutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="Kvk.Verdict.When.Hours" xml:space="preserve"><value>{0} h</value></data>
+  <data name="Kvk.Verdict.When.DaysHours" xml:space="preserve"><value>{0} d {1} h</value></data>
+  <data name="Kvk.Day.StartsAt" xml:space="preserve"><value>Starts</value></data>
+  <data name="Kvk.Day.NoScore" xml:space="preserve"><value>No score published</value></data>
+  <data name="Kvk.Day.Total" xml:space="preserve"><value>Total</value></data>
+  <data name="Kvk.Day.BarLabel" xml:space="preserve"><value>{0}: {1} {2}, {3} {4}</value></data>
+  <data name="Kvk.H2h.Leads" xml:space="preserve"><value>Higher</value></data>
+  <data name="Settings.Def.kvk.verdict.show_theme.Label" xml:space="preserve"><value>Day name in the KvK line</value></data>
+  <data name="Settings.Def.kvk.verdict.show_theme.Help" xml:space="preserve"><value>Adds "today is Research day" to the KvK verdict line when the name of the day is known.</value></data>
+  <data name="Settings.Def.kvk.verdict.show_pace.Label" xml:space="preserve"><value>Pace estimate in the KvK line</value></data>
+  <data name="Settings.Def.kvk.verdict.show_pace.Help" xml:space="preserve"><value>Adds an estimate of how today will finish, marked Estimate, once enough of the day has passed.</value></data>
+  <data name="Settings.Def.kvk.verdict.stale_minutes.Label" xml:space="preserve"><value>Stored KvK scores are old after</value></data>
+  <data name="Settings.Def.kvk.verdict.stale_minutes.Help" xml:space="preserve"><value>Minutes after which the KvK verdict says its scores are old and drops the pace estimate.</value></data>
 </root>
