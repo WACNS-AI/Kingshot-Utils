@@ -91,7 +91,7 @@ else
     <k-card kind="hero" data-me-player="@p.GovernorId">
         <section class="k-gifts__panel" aria-labelledby="me-status">
             <h2 id="me-status">
-                <span dir="auto">@(p.Nickname ?? L["GiftCodes.Me.NoName"].Value)</span>
+                @Html.PlayerName(p.Nickname ?? L["GiftCodes.Me.NoName"].Value)
                 <span class="k-gifts__note k-num" dir="ltr">· @p.GovernorId@if (p.Kid is { } kid) { <text> · #@kid.ToString(inv)</text> }</span>
             </h2>
             @if (p.Paused)

@@ -200,6 +200,7 @@ app.Use(
     }
 );
 app.UseMiddleware<SiteRequestLocalizationMiddleware>();
+app.UseMiddleware<NumberStyleMiddleware>(); // the language's number style on CurrentCulture, so every ToString("N0") prints like the helpers (Localization/NumberStyles.cs)
 app.UseRouting();
 app.UseMiddleware<Kingshot_Utils.Diagnostics.RequestDeadlineMiddleware>(); // a request that runs past its deadline is answered 503 (Diagnostics/RequestDeadline.cs)
 app.UseVersionedAssetCaching(); // ?v= files: cached for a year (Security/VersionedAssetCaching.cs)

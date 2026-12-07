@@ -41,7 +41,7 @@
                 var gid = h.GovernorId.ToString(inv);
                 <li role="presentation">
                     <a class="suggest-item k-spot-opt" role="option" href="/players/@gid" data-suggest-player="@gid">
-                        <span class="suggest-name k-spot-title" dir="auto">@h.NickName</span>
+                        <span class="suggest-name k-spot-title">@Html.PlayerName(h.NickName)</span>
                         <span class="suggest-meta k-spot-meta">
                             @if (h.Kid is { } kid)
                             {
@@ -49,7 +49,7 @@
                             }
                             @if (h.AllianceTag is { } tag)
                             {
-                                <span dir="ltr">[@tag]</span>
+                                @Html.AllianceTag(tag)
                             }
                             <span class="num">@Html.CompactNumber(h.Power, nullMark: true)</span>
                         </span>
@@ -61,7 +61,7 @@
                 var href = "/alliances/" + a.Kid.ToString(inv) + "/" + Uri.EscapeDataString(a.Tag);
                 <li role="presentation">
                     <a class="suggest-item k-spot-opt" role="option" href="@href" data-suggest-alliance="@a.Kid.ToString(inv)/@a.Tag">
-                        <span class="suggest-name k-spot-title"><span dir="ltr">[@a.Tag]</span> <span dir="auto">@a.Name</span></span>
+                        <span class="suggest-name k-spot-title">@Html.AllianceTag(a.Tag) @Html.PlayerName(a.Name)</span>
                         <span class="suggest-meta k-spot-meta">
                             <span class="num">@string.Format(CultureInfo.CurrentCulture, L["Search.Suggest.Kingdom"].Value, a.Kid.ToString(inv))</span>
                             <span class="num">@Html.CompactNumber(a.Power, nullMark: true)</span>

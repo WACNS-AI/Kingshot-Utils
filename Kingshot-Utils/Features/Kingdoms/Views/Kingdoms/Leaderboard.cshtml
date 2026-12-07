@@ -85,7 +85,7 @@
                                 {
                                     <a class="k-board-name" href="/alliances/@r.Kid.ToString(inv)/@Uri.EscapeDataString(tag)">
                                         <span class="k-ally-swatch" data-ally-swatch style="@Swatch(r.ColourIndex)" aria-hidden="true"></span>
-                                        <bdi dir="auto">[@tag]</bdi>
+                                        @Html.AllianceTag(tag)
                                     </a>
                                 }
                                 @if (!string.IsNullOrWhiteSpace(r.Name))
@@ -126,7 +126,7 @@
                                 {
                                     <a class="k-board-name" href="/alliances/@r.Kid.ToString(inv)/@Uri.EscapeDataString(ptag)">
                                         <span class="k-ally-swatch" data-ally-swatch style="@Swatch(r.ColourIndex)" aria-hidden="true"></span>
-                                        <bdi dir="auto">[@ptag]</bdi>
+                                        @Html.AllianceTag(ptag)
                                     </a>
                                 }
                                 else

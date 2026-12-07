@@ -75,7 +75,7 @@ else
                     <td data-value="@r.AllianceTag">
                         @if (r.AllianceTag is { } tag && r.Kid is { } kid)
                         {
-                            <a href="/alliances/@kid.ToString(inv)/@Uri.EscapeDataString(tag)" title="@r.AllianceName"><bdi dir="auto">[@tag]</bdi></a>
+                            <a href="/alliances/@kid.ToString(inv)/@Uri.EscapeDataString(tag)" title="@r.AllianceName">@Html.AllianceTag(tag)</a>
                         }
                         else
                         {

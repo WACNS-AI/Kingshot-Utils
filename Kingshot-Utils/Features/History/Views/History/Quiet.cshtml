@@ -47,7 +47,7 @@ else
 @if (Model.Selected is { } sel)
 {
     <k-card kind="glass" class="k-hist-stack" aria-labelledby="quiet-hero">
-        <h2 id="quiet-hero" class="k-hist-title"><a href="/alliances/@sel.Kid.ToString(inv)/@Uri.EscapeDataString(sel.Tag)"><bdi dir="auto">[@sel.Tag]</bdi></a></h2>
+        <h2 id="quiet-hero" class="k-hist-title"><a href="/alliances/@sel.Kid.ToString(inv)/@Uri.EscapeDataString(sel.Tag)">@Html.AllianceTag(sel.Tag)</a></h2>
         <div class="k-hist-stats" data-quiet-summary>
             <partial name="K/_Stat" model='new KStatVm(L["Quiet.Group.Quiet"].Value, Model.Groups[0].Total.ToString("N0", inv), null, 0, null)' />
             <partial name="K/_Stat" model='new KStatVm(L["Quiet.Group.Signals"].Value, Model.Groups[1].Total.ToString("N0", inv), null, 0, null)' />
