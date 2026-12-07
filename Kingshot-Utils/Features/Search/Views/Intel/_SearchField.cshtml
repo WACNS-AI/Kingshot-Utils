@@ -1,0 +1,13 @@
+@model string?
+@* One search field that posts to /intel (S3 §4.5): the replacement of the old lookup forms on Home, the player not-found state and the alliance not-found state.
+   The model is the text to prefill; ViewData["IntelType"] (players, alliances, kingdoms) narrows the search. Plain GET form, so it works without scripts. *@
+<form class="k-home-form" method="get" action="~/intel" role="search" novalidate>
+    @if (ViewData["IntelType"] is string intelType)
+    {
+        <input type="hidden" name="type" value="@intelType" />
+    }
+    <k-field label="@L["Search.Spot.Open"]">
+        <input type="search" name="q" value="@Model" dir="auto" maxlength="100" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="@L["Search.Placeholder"]" required />
+    </k-field>
+    <k-button type="submit">@L["Search.Submit"]</k-button>
+</form>

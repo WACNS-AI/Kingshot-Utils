@@ -190,10 +190,8 @@
   <data name="Validation.CompareIds" xml:space="preserve"><value>Paste at least one governor ID (5 to 12 digits).</value></data>
   <data name="Players.Title" xml:space="preserve"><value>Players</value></data>
   <data name="Players.Lede" xml:space="preserve"><value>Look up a governor by ID, or paste several IDs to compare them side by side.</value></data>
-  <data name="Players.LookupTitle" xml:space="preserve"><value>Look up a player</value></data>
   <data name="Players.GovernorId" xml:space="preserve"><value>Governor ID</value></data>
   <data name="Players.GovernorIdHelp" xml:space="preserve"><value>It's on the player's profile in the game. Arabic digits work too.</value></data>
-  <data name="Players.LookupSubmit" xml:space="preserve"><value>Look up</value></data>
   <data name="Players.CompareTitle" xml:space="preserve"><value>Compare players</value></data>
   <data name="Players.CompareIds" xml:space="preserve"><value>Governor IDs</value></data>
   <data name="Players.CompareHelp" xml:space="preserve"><value>Up to 50, separated by commas, spaces or new lines.</value></data>
@@ -276,11 +274,7 @@
   <data name="Board.master_power" xml:space="preserve"><value>Master Total Power</value></data>
   <data name="Alliances.Title" xml:space="preserve"><value>Alliances</value></data>
   <data name="Alliances.Lede" xml:space="preserve"><value>Look up an alliance and its roster, or put two alliances side by side.</value></data>
-  <data name="Alliances.LookupTitle" xml:space="preserve"><value>Look up an alliance</value></data>
-  <data name="Alliances.KingdomId" xml:space="preserve"><value>Kingdom number</value></data>
   <data name="Alliances.Tag" xml:space="preserve"><value>Alliance tag</value></data>
-  <data name="Alliances.TagHelp" xml:space="preserve"><value>Type the tag exactly as it appears in the game. Capital letters matter.</value></data>
-  <data name="Alliances.LookupSubmit" xml:space="preserve"><value>Look up</value></data>
   <data name="Alliances.CompareTitle" xml:space="preserve"><value>Compare alliances</value></data>
   <data name="Alliances.SideA" xml:space="preserve"><value>First alliance</value></data>
   <data name="Alliances.SideB" xml:space="preserve"><value>Second alliance</value></data>
@@ -305,11 +299,9 @@
   <data name="Alliances.PowerSpread" xml:space="preserve"><value>Power spread</value></data>
   <data name="Alliances.PowerSpreadHelp" xml:space="preserve"><value>Members grouped by their power as a share of the alliance's strongest member.</value></data>
   <data name="Alliances.Band" xml:space="preserve"><value>Share of strongest member's power</value></data>
-  <data name="Validation.AllianceLookup" xml:space="preserve"><value>Enter a kingdom number (digits only) and an alliance tag of up to 10 characters.</value></data>
   <data name="Validation.AllianceCompare" xml:space="preserve"><value>Write each alliance as the kingdom number, a colon and the tag, for example 1241:ABC.</value></data>
   <data name="Kingdoms.Title" xml:space="preserve"><value>Kingdoms</value></data>
   <data name="Kingdoms.Lede" xml:space="preserve"><value>Browse every kingdom, or open one by its number.</value></data>
-  <data name="Kingdoms.GoTitle" xml:space="preserve"><value>Open a kingdom</value></data>
   <data name="Kingdoms.GoLabel" xml:space="preserve"><value>Kingdom number</value></data>
   <data name="Kingdoms.GoSubmit" xml:space="preserve"><value>Open</value></data>
   <data name="Validation.KingdomGo" xml:space="preserve"><value>Enter a kingdom number: digits only, up to 6.</value></data>
@@ -404,9 +396,6 @@
   <data name="Home.NotConfigured" xml:space="preserve"><value>No home kingdom has been chosen yet, so there is no dashboard to show. You can still search below.</value></data>
   <data name="Home.NotConfiguredVisitor" xml:space="preserve"><value>This site isn't set up yet. Check back soon.</value></data>
   <data name="Home.SetUpLink" xml:space="preserve"><value>Site owner: choose it in the admin area.</value></data>
-  <data name="Home.SearchPlayer" xml:space="preserve"><value>Find a player</value></data>
-  <data name="Home.SearchAlliance" xml:space="preserve"><value>Find an alliance</value></data>
-  <data name="Home.SearchKingdom" xml:space="preserve"><value>Open a kingdom</value></data>
   <data name="Home.KvkSeason" xml:space="preserve"><value>KvK · Season {0}</value></data>
   <data name="Home.OpenKvk" xml:space="preserve"><value>Full KvK board</value></data>
   <data name="Home.Power" xml:space="preserve"><value>Power</value></data>
@@ -1046,24 +1035,9 @@
   <data name="Admin.Blocking.Error.ExpiryInPast" xml:space="preserve"><value>Pick a date in the future.</value></data>
   <data name="Admin.Blocking.Error.date" xml:space="preserve"><value>That date is not valid.</value></data>
   <data name="Admin.Blocking.Error.message" xml:space="preserve"><value>The message is too long (280 characters at most).</value></data>
-  <data name="Players.IdOrName" xml:space="preserve"><value>Governor ID or name</value></data>
-  <data name="Players.IdOrNameHelp" xml:space="preserve"><value>An ID opens the player straight away (Arabic digits work too). A name searches every player this site has stored.</value></data>
-  <data name="Validation.GovernorIdOrName" xml:space="preserve"><value>Enter a governor ID (5 to 12 digits) or at least two letters of a name.</value></data>
-  <data name="Alliances.SearchLabel" xml:space="preserve"><value>Or find by name or tag</value></data>
   <data name="Search.Submit" xml:space="preserve"><value>Search</value></data>
-  <data name="Search.PlayersTitle" xml:space="preserve"><value>Find a player</value></data>
-  <data name="Search.AlliancesTitle" xml:space="preserve"><value>Find an alliance</value></data>
-  <data name="Search.TooShort" xml:space="preserve"><value>Type at least {0} characters of a name.</value></data>
-  <data name="Search.EnterAlliance" xml:space="preserve"><value>Type part of an alliance name or tag.</value></data>
-  <data name="Search.NoPlayers" xml:space="preserve"><value>No stored player matches "{0}". Try fewer letters, or look the player up by governor ID.</value></data>
-  <data name="Search.NoAlliances" xml:space="preserve"><value>No stored alliance matches "{0}". Try fewer letters, or look it up by kingdom and tag.</value></data>
-  <data name="Search.Found" xml:space="preserve"><value>{0} found</value></data>
-  <data name="Search.ShowingFirst" xml:space="preserve"><value>Showing the best {0} matches</value></data>
   <data name="Search.Name" xml:space="preserve"><value>Name</value></data>
-  <data name="Search.Kingdom" xml:space="preserve"><value>Kingdom</value></data>
   <data name="Search.Alliance" xml:space="preserve"><value>Alliance</value></data>
-  <data name="Search.Members" xml:space="preserve"><value>Members</value></data>
-  <data name="Search.Power" xml:space="preserve"><value>Power</value></data>
   <data name="Search.StoredOnly" xml:space="preserve"><value>Names come from data this site has already stored, so a player or alliance nobody has looked up or crawled yet will not appear.</value></data>
   <data name="Admin.Tab.Crawler" xml:space="preserve"><value>Crawler</value></data>
   <data name="Admin.Crawler.Title" xml:space="preserve"><value>Crawler</value></data>
@@ -2257,7 +2231,6 @@
   <data name="Home.Whose.Change" xml:space="preserve"><value>Change</value></data>
   <data name="Home.Whose.Set" xml:space="preserve"><value>Set your own</value></data>
   <data name="Home.FindTitle" xml:space="preserve"><value>Find a player</value></data>
-  <data name="Home.FindPlaceholder" xml:space="preserve"><value>Name or ID</value></data>
   <data name="Kvk.Tally" xml:space="preserve"><value>Won {0} of {1} prep days</value></data>
   <data name="Kvk.Ahead" xml:space="preserve"><value>Ahead by</value></data>
   <data name="Kvk.Behind" xml:space="preserve"><value>Behind by</value></data>
@@ -2293,12 +2266,9 @@
   <data name="Admin.Access.Group.bearhunt" xml:space="preserve"><value>Bear Hunt</value></data>
   <data name="Admin.Traffic.MoreFilters" xml:space="preserve"><value>More filters</value></data>
   <data name="Admin.Traffic.FiltersActive" xml:space="preserve"><value>{0} in use</value></data>
-  <data name="Search.Suggest.OpenPlayer" xml:space="preserve"><value>Open player {0}</value></data>
   <data name="Search.Suggest.Kingdom" xml:space="preserve"><value>Kingdom {0}</value></data>
   <data name="Search.Suggest.All" xml:space="preserve"><value>See all results</value></data>
   <data name="Search.Suggest.None" xml:space="preserve"><value>No stored match for "{0}". Press the button to look it up.</value></data>
-  <data name="Search.Suggest.Count" xml:space="preserve"><value>{0} suggestions</value></data>
-  <data name="Search.Suggest.Hint" xml:space="preserve"><value>Type at least {0} letters of a name, or a governor ID.</value></data>
   <data name="Search.Spot.Open" xml:space="preserve"><value>Search the site</value></data>
   <data name="Search.Spot.Placeholder" xml:space="preserve"><value>Search players, alliances, kingdoms, pages</value></data>
   <data name="Search.Spot.Close" xml:space="preserve"><value>Close search</value></data>
@@ -2663,21 +2633,11 @@
   <data name="KcEv.Players" xml:space="preserve"><value>Players</value></data>
 <!-- end kc batch 5 -->
 <!-- kc batch 3 -->
-  <data name="Scout.Title" xml:space="preserve"><value>Scout</value></data>
   <data name="Scout.Lede" xml:space="preserve"><value>Find any player, alliance or kingdom this site knows about.</value></data>
   <data name="Scout.Type.Label" xml:space="preserve"><value>What are you looking for?</value></data>
   <data name="Scout.Type.players" xml:space="preserve"><value>Players</value></data>
   <data name="Scout.Type.alliances" xml:space="preserve"><value>Alliances</value></data>
   <data name="Scout.Type.kingdoms" xml:space="preserve"><value>Kingdoms</value></data>
-  <data name="Scout.Fold.ExactLookup" xml:space="preserve"><value>Know the kingdom and tag?</value></data>
-  <data name="Scout.Jump.Title" xml:space="preserve"><value>Quick links</value></data>
-  <data name="Scout.Jump.YourKingdom" xml:space="preserve"><value>Your kingdom {0}</value></data>
-  <data name="Scout.Jump.YourBoard" xml:space="preserve"><value>Strongest governors in kingdom {0}</value></data>
-  <data name="Scout.Jump.Browse" xml:space="preserve"><value>Browse all kingdoms</value></data>
-  <data name="Scout.Jump.ComparePlayers" xml:space="preserve"><value>Compare players</value></data>
-  <data name="Scout.Jump.CompareAlliances" xml:space="preserve"><value>Compare alliances</value></data>
-  <data name="Scout.Results.CrossAlliances" xml:space="preserve"><value>Search alliances for “{0}”</value></data>
-  <data name="Scout.Results.CrossPlayers" xml:space="preserve"><value>Search players for “{0}”</value></data>
   <data name="Scout.Kingdom.Group.Alliances" xml:space="preserve"><value>Alliance boards</value></data>
   <data name="Scout.Kingdom.Group.Governors" xml:space="preserve"><value>Governor power</value></data>
   <data name="Scout.Kingdom.Group.Heroes" xml:space="preserve"><value>Heroes and gear</value></data>

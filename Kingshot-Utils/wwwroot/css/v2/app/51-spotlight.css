@@ -290,20 +290,6 @@
     font-weight: 600;
   }
 
-  /* The per-type suggestion popup under a search field (js/features/live-search.js); its rows reuse .k-spot-opt. */
-  .k-suggest {
-    margin-block-start: var(--k-space-2);
-    padding: var(--k-space-1);
-    overflow: hidden;
-    border: 1px solid var(--k-line-strong);
-    border-radius: var(--k-radius-md);
-    background: var(--k-surface);
-  }
-
-  .k-suggest[hidden] {
-    display: none;
-  }
-
   .k-spot-keys {
     display: none;
     margin: 0;

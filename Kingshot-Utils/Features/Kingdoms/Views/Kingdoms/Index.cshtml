@@ -36,16 +36,7 @@
 }
 
 <k-card kind="glass" class="k-kingdom-lookup">
-    <form class="k-kingdom-lookup__form" method="get" action="/kingdoms/go" role="search" novalidate>
-        @if (Model.GoInvalid)
-        {
-            <span hidden data-validation="KingdomGo"></span>
-        }
-        <k-field label="@L["Kingdoms.GoLabel"]" error="@(Model.GoInvalid ? L["Validation.KingdomGo"].Value : null)">
-            <input id="kingdom-kid" name="kid" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" dir="ltr" maxlength="12" value="@Model.GoValue" />
-        </k-field>
-        <k-button type="submit">@L["Kingdoms.GoSubmit"]</k-button>
-    </form>
+    <partial name="~/Features/Search/Views/Intel/_SearchField.cshtml" model="@((string?)null)" view-data='new ViewDataDictionary(ViewData) { ["IntelType"] = "kingdoms" }' />
 </k-card>
 
 <h2 id="kingdoms-title" class="k-kingdom-section">@L["Kingdoms.ListTitle"]</h2>

@@ -14,7 +14,6 @@ public static class PageModules
     public const string Countdown = "countdown";
     public const string Poller = "poller";
     public const string Refresh = "refresh";
-    public const string LiveSearch = "live-search";
     public const string Recaptcha = "recaptcha";
     public const string ClaimRun = "claim-run";
     public const string Admin = "admin";

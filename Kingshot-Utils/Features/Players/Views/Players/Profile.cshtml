@@ -1,7 +1,7 @@
 @using System.Globalization
 @using Kingshot_Utils.Features.Access
 @using Kingshot_Utils.Features.Players
-@using Kingshot_Utils.Features.Scout
+@using Kingshot_Utils.Features.History
 @using Kingshot_Utils.Features.ShareCards
 @using Kingshot_Utils.MightPulse
 @model PlayerProfilePageVm
@@ -27,7 +27,7 @@
     {
         <k-card class="k-players-search" aria-labelledby="lookup-title">
             <h2 id="lookup-title" class="k-players-title">@L["Players.TryAnother"]</h2>
-            <partial name="_LookupForm" model="new LookupFormVm()" />
+            <partial name="~/Features/Search/Views/Intel/_SearchField.cshtml" model="@((string?)null)" view-data='new ViewDataDictionary(ViewData) { ["IntelType"] = "players" }' />
         </k-card>
     }
     return;
@@ -252,5 +252,5 @@
 
 @if (long.TryParse(p.GovernorId, NumberStyles.None, inv, out var historyGid))
 {
-    <partial name="~/Features/Scout/Views/Scout/_HistoryFold.cshtml" model='new HistoryFoldVm(Model.OpenHistory, "player", GovernorId: historyGid, Uid: p.Uid)' />
+    <partial name="~/Features/History/Views/History/_HistoryFold.cshtml" model='new HistoryFoldVm(Model.OpenHistory, "player", GovernorId: historyGid, Uid: p.Uid)' />
 }

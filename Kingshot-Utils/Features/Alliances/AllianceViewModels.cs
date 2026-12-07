@@ -87,21 +87,10 @@ public sealed record AllianceDetailsPageVm(
 /// <summary>The inputs of a compare page.</summary>
 public sealed record AllianceComparePageVm(string A, string B, PageResult<AllianceCompareVm> Page);
 
-/// <summary>Index page state: the entered values and which form failed validation.</summary>
+/// <summary>The alliance compare form's state: the entered sides and whether they failed validation.</summary>
 public sealed record AlliancesIndexVm
 {
-    public string? Kid { get; init; }
-    public string? Tag { get; init; }
-    public bool LookupInvalid { get; init; }
     public string? CompareA { get; init; }
     public string? CompareB { get; init; }
     public bool CompareInvalid { get; init; }
 }
-
-/// <summary>The alliance name/tag search page.</summary>
-public sealed record AllianceSearchVm(
-    string Query,
-    Kingshot_Utils.Paging.Paged<Kingshot_Utils.Search.AllianceHit> Hits,
-    bool Empty,
-    int MaxResults
-);

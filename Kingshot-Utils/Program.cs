@@ -16,7 +16,6 @@ using Kingshot_Utils.Features.Kvk;
 using Kingshot_Utils.Features.Mood;
 using Kingshot_Utils.Features.Plans;
 using Kingshot_Utils.Features.Refresh;
-using Kingshot_Utils.Features.Scout;
 using Kingshot_Utils.Features.AllianceAccents;
 using Kingshot_Utils.Features.ShareCards;
 using Kingshot_Utils.Features.Search;
@@ -87,7 +86,9 @@ services.AddRefresh();
 
 // Admin, then the pages that read the stored data.
 services.AddAdminSite();
-services.AddScout();
+services.AddScoped<Kingshot_Utils.Features.Players.PlayerService>(); // the lookup services the player, alliance and kingdom pages read
+services.AddScoped<Kingshot_Utils.Features.Alliances.AllianceService>();
+services.AddScoped<Kingshot_Utils.Features.Kingdoms.KingdomService>();
 services.AddKvk();
 services.AddHome();
 services.AddClaimRuns(); // its worker is the last hosted service

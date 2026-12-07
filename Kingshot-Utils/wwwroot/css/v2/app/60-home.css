@@ -70,12 +70,6 @@
     gap: var(--k-space-3);
   }
 
-  .k-home-pair {
-    display: grid;
-    gap: var(--k-space-3);
-    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-  }
-
   .k-home-form > .k-btn {
     justify-self: start;
   }

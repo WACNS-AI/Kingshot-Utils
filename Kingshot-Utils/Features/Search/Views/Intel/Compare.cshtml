@@ -1,0 +1,37 @@
+@using Kingshot_Utils.Features.Search.Controllers
+@model IntelCompareVm
+@{
+    ViewData["Title"] = L["Nav.Compare"].Value;
+    var types = new List<string>();
+    if (Model.ComparePlayers) types.Add("players");
+    if (Model.CompareAlliances) types.Add("alliances");
+    var tabs = new KTabsVm(
+        L["Scout.Type.Label"].Value,
+        types.Select(type => new KTabVm(L["Scout.Type." + type].Value, "/intel/compare?type=" + type, type == Model.Type)).ToList());
+}
+@section Head {
+    <meta name="robots" content="noindex"/>
+}
+
+<partial name="K/_PageHeader" model='new KPageHeaderVm(L["Nav.Compare"].Value, L["Scout.Lede"].Value)' />
+@if (types.Count > 1)
+{
+    <partial name="K/_Tabs" model="tabs" />
+}
+
+<div class="k-scout">
+@if (Model.Type == "players")
+{
+    <k-card class="k-scout-panel" aria-labelledby="compare-title">
+        <h2 class="k-scout-title" id="compare-title">@L["Players.CompareTitle"]</h2>
+        <partial name="~/Features/Players/Views/Players/_CompareForm.cshtml" model="Model.Players" />
+    </k-card>
+}
+else
+{
+    <k-card class="k-scout-panel" aria-labelledby="compare-title">
+        <h2 class="k-scout-title" id="compare-title">@L["Alliances.CompareTitle"]</h2>
+        <partial name="~/Features/Alliances/Views/Alliances/_CompareForm.cshtml" model="Model.Alliances" />
+    </k-card>
+}
+</div>
