@@ -47,7 +47,7 @@ public sealed class AdminOverviewService(
         items.Add(
             await RunAsync(
                 "proxies",
-                "/admin/gift-redeem#redeem-exits",
+                "/admin/gift-redeem/exits",
                 () => Task.FromResult(AttentionRules.Proxies(s.GiftRedeemEnabled, exits.Status(s), nowUtc))
             )
         );

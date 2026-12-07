@@ -11,6 +11,7 @@ namespace Kingshot_Utils.Features.Entry.Controllers;
 /// device (the theme and language cookies and <c>kc_last</c>), so it needs no account. The theme form posts to <c>/theme</c>, the language
 /// buttons to <c>/language/set</c>, and Forget (this controller) deletes <c>kc_last</c>.
 /// </summary>
+[AllowAnonymous] // theme and language are chosen on the sign-in page too, while the site is behind sign-in
 [Route("appearance")]
 public sealed class AppearanceController(IEntryContext entry, SafeSiteSettings settings, IThemeResolver themes) : Controller
 {

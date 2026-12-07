@@ -111,6 +111,18 @@
     "queries": 12,
     "ms": 250
   },
+  "admin/gift-redeem/exits": {
+    "queries": 4,
+    "ms": 250
+  },
+  "admin/gift-redeem/limits": {
+    "queries": 3,
+    "ms": 250
+  },
+  "admin/gift-redeem/proxies": {
+    "queries": 4,
+    "ms": 250
+  },
   "admin/gift-redeem/code/{codeId:long}/claims": {
     "queries": 5,
     "ms": 250
@@ -295,6 +307,14 @@
     "queries": 3,
     "ms": 250
   },
+  "intel": {
+    "queries": 3,
+    "ms": 250
+  },
+  "intel/compare": {
+    "queries": 3,
+    "ms": 250
+  },
   "sign-ups": {
     "queries": 14,
     "ms": 250
@@ -317,6 +337,10 @@
   },
   "watchlist": {
     "queries": 14,
+    "ms": 250
+  },
+  "appearance": {
+    "queries": 3,
     "ms": 250
   }
 }

@@ -846,13 +846,6 @@
     inset-inline-end: var(--k-pop-end, var(--k-gutter));
   }
 
-  .k-pop-head {
-    padding: var(--k-space-2) var(--k-space-3);
-    color: var(--k-text-2);
-    font-size: var(--k-text-sm);
-    overflow-wrap: anywhere;
-  }
-
   .k-pop-list,
   .k-more-list {
     display: grid;
@@ -1268,25 +1261,6 @@
 
   .k-more form {
     display: contents;
-  }
-
-  .k-more-group {
-    display: grid;
-    gap: var(--k-space-1);
-  }
-
-  .k-more-heading {
-    padding-inline: var(--k-space-3);
-    color: var(--k-text-2);
-    font-size: var(--k-text-xs);
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  :lang(ar) .k-more-heading {
-    letter-spacing: 0;
-    text-transform: none;
   }
 
   /* --- Desktop: the top bar takes the destinations --- */
