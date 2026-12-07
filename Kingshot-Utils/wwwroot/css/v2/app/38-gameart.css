@@ -1,0 +1,61 @@
+/* Game art: hero portraits, gear icons, flags, avatars (K/_GameArt). Size with --k-gameart-size, ring with --k-gameart-tier (both set by the partial). */
+@layer k-components {
+  .k-gameart {
+    --k-gameart-c: var(--k-gameart-tier, var(--k-text-2));
+    position: relative;
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    box-sizing: border-box;
+    inline-size: var(--k-gameart-size, 4rem);
+    block-size: var(--k-gameart-size, 4rem);
+    overflow: hidden;
+    border: 2px solid var(--k-gameart-c);
+    border-radius: var(--k-radius-md);
+    background-color: var(--k-surface);
+  }
+
+  .k-gameart--avatar {
+    border-radius: 50%;
+  }
+
+  .k-gameart__img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .k-gameart--mono {
+    background-image: linear-gradient(145deg, color-mix(in srgb, var(--k-gameart-c) 50%, var(--k-surface)), color-mix(in srgb, var(--k-gameart-c) 18%, var(--k-surface)));
+    color: var(--k-text);
+    user-select: none;
+  }
+
+  /* The faint pointed shield behind the letters. */
+  .k-gameart--mono::before {
+    content: "";
+    position: absolute;
+    inset: 18% 22%;
+    background: currentcolor;
+    opacity: 0.12;
+    clip-path: polygon(50% 0, 100% 14%, 100% 58%, 50% 100%, 0 58%, 0 14%);
+  }
+
+  .k-gameart__mark {
+    position: relative;
+    font-size: calc(var(--k-gameart-size, 4rem) * 0.38);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: 0.02em;
+  }
+
+  .k-gameart__glyph {
+    position: relative;
+    inline-size: 60%;
+    block-size: 60%;
+  }
+
+  [data-theme="contrast"] .k-gameart--mono {
+    background-image: none;
+  }
+}

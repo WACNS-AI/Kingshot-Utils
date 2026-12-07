@@ -4664,4 +4664,44 @@
   <data name="Admin.Changelog.Error.Title" xml:space="preserve"><value>Write a title in at least one language.</value></data>
   <data name="Admin.Changelog.Error.TitleLength" xml:space="preserve"><value>A title is at most 120 characters.</value></data>
   <data name="Admin.Changelog.Error.BodyLength" xml:space="preserve"><value>A text is at most 4000 characters.</value></data>
+  <data name="GameArt.Tier.1" xml:space="preserve"><value>Common</value></data>
+  <data name="GameArt.Tier.2" xml:space="preserve"><value>Uncommon</value></data>
+  <data name="GameArt.Tier.3" xml:space="preserve"><value>Rare</value></data>
+  <data name="GameArt.Tier.4" xml:space="preserve"><value>Epic</value></data>
+  <data name="GameArt.Tier.5" xml:space="preserve"><value>Legendary</value></data>
+  <data name="GameArt.UnknownHero" xml:space="preserve"><value>Unknown hero</value></data>
+  <data name="GameArt.Unknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="GameArt.Hero.amadeus" xml:space="preserve"><value>Amadeus</value></data>
+  <data name="GameArt.Hero.saul" xml:space="preserve"><value>Saul</value></data>
+  <data name="GameArt.Hero.helga" xml:space="preserve"><value>Helga</value></data>
+  <data name="GameArt.Hero.jabel" xml:space="preserve"><value>Jabel</value></data>
+  <data name="GameArt.Hero.chenko" xml:space="preserve"><value>Chenko</value></data>
+  <data name="GameArt.Hero.amane" xml:space="preserve"><value>Amane</value></data>
+  <data name="GameArt.Hero.yeonwoo" xml:space="preserve"><value>Yeonwoo</value></data>
+  <data name="GameArt.Hero.zoe" xml:space="preserve"><value>Zoe</value></data>
+  <data name="GameArt.Hero.diana" xml:space="preserve"><value>Diana</value></data>
+  <data name="GameArt.Hero.hilde" xml:space="preserve"><value>Hilde</value></data>
+  <data name="GameArt.Hero.marlin" xml:space="preserve"><value>Marlin</value></data>
+  <data name="GameArt.Hero.petra" xml:space="preserve"><value>Petra</value></data>
+  <data name="GameArt.Slot.cap" xml:space="preserve"><value>Cap</value></data>
+  <data name="GameArt.Slot.watch" xml:space="preserve"><value>Watch</value></data>
+  <data name="GameArt.Slot.coat" xml:space="preserve"><value>Coat</value></data>
+  <data name="GameArt.Slot.pants" xml:space="preserve"><value>Pants</value></data>
+  <data name="GameArt.Column.HeroId" xml:space="preserve"><value>Hero id</value></data>
+  <data name="GameArt.Column.NameKey" xml:space="preserve"><value>Name (resource key)</value></data>
+  <data name="GameArt.Column.PortraitUrl" xml:space="preserve"><value>Portrait link</value></data>
+  <data name="GameArt.Column.Quality" xml:space="preserve"><value>Quality (1 to 5)</value></data>
+  <data name="GameArt.Column.Source" xml:space="preserve"><value>Source of the art</value></data>
+  <data name="GameArt.Column.CheckedOn" xml:space="preserve"><value>Checked on</value></data>
+  <data name="GameArt.Column.Slot" xml:space="preserve"><value>Gear slot</value></data>
+  <data name="GameArt.Column.IconUrl" xml:space="preserve"><value>Icon link</value></data>
+  <data name="Settings.GameArt.Enabled" xml:space="preserve"><value>Show game art</value></data>
+  <data name="Settings.GameArt.Enabled.Help" xml:space="preserve"><value>When off, every hero and gear piece is drawn as a monogram and nothing is fetched.</value></data>
+  <data name="Settings.GameArt.RemoteFetchEnabled" xml:space="preserve"><value>Fetch game art from outside</value></data>
+  <data name="Settings.GameArt.RemoteFetchEnabled.Help" xml:space="preserve"><value>When on, a hero or gear link is copied once into the site's own image store, then served from there. When off, only art already stored shows.</value></data>
+  <data name="Admin.GameArt.Title" xml:space="preserve"><value>Game art</value></data>
+  <data name="Admin.GameArt.Help" xml:space="preserve"><value>Hero portraits and gear icons. Links are set per row in the heroes and gear icons game tables; a row with no link is drawn as a monogram.</value></data>
+  <data name="StyleGuide.K.GameArt" xml:space="preserve"><value>Game art</value></data>
+  <data name="StyleGuide.K.GameArt.Sample" xml:space="preserve"><value>Sample hero</value></data>
+  <data name="StyleGuide.K.GameArt.Gear" xml:space="preserve"><value>Sample gear</value></data>
 </root>

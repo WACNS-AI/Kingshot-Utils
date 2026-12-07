@@ -209,6 +209,10 @@ public sealed class ImageStore(
         }
     }
 
+    /// <summary>True when the bytes of a link are stored now (no fetch is started).</summary>
+    public async Task<bool> IsStoredAsync(string hash, CancellationToken ct = default) =>
+        IsHash(hash) && Usable(await ReadAsync(hash, ct).ConfigureAwait(false)) is not null;
+
     private Task<Row?> ReadAsync(string hash, CancellationToken ct) =>
         db.QuerySingleOrDefaultAsync<Row>(
             "SELECT source_url AS SourceUrl, content_type AS ContentType, bytes AS Bytes, fetched_utc AS FetchedUtc, failed_utc AS FailedUtc "

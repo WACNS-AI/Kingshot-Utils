@@ -28,6 +28,11 @@
     --k-series-4: #ff9f0a;
     --k-series-5: #ff6bb5;
     --k-series-6: #ffe14d;
+    --k-tier-1: #8e8e96;
+        --k-tier-2: #30d158;
+        --k-tier-3: #3e8bff;
+        --k-tier-4: #b04bff;
+        --k-tier-5: #ff9f0a;
     --k-alliance-l: 0.78;
     --k-alliance-c: 0.14;
   }
@@ -58,6 +63,11 @@
     --k-series-4: #b45309;
     --k-series-5: #c2227a;
     --k-series-6: #727200;
+    --k-tier-1: #6b6b73;
+    --k-tier-2: #1a7f37;
+    --k-tier-3: #0a60c2;
+    --k-tier-4: #7e2bd8;
+    --k-tier-5: #b45309;
     --k-alliance-l: 0.48;
     --k-alliance-c: 0.17;
   }
@@ -89,6 +99,11 @@
       --k-series-4: #b45309;
       --k-series-5: #c2227a;
       --k-series-6: #727200;
+      --k-tier-1: #6b6b73;
+      --k-tier-2: #1a7f37;
+      --k-tier-3: #0a60c2;
+      --k-tier-4: #7e2bd8;
+      --k-tier-5: #b45309;
       --k-alliance-l: 0.48;
       --k-alliance-c: 0.17;
     }
@@ -120,6 +135,11 @@
     --k-series-4: #7cc4ff;
     --k-series-5: #ff6bb5;
     --k-series-6: #c39bff;
+    --k-tier-1: #8e8e96;
+        --k-tier-2: #30d158;
+        --k-tier-3: #3e8bff;
+        --k-tier-4: #b04bff;
+        --k-tier-5: #ff9f0a;
     --k-alliance-l: 0.76;
     --k-alliance-c: 0.15;
   }
@@ -150,6 +170,11 @@
     --k-series-4: #ff7a7a;
     --k-series-5: #c39bff;
     --k-series-6: #e6e65c;
+    --k-tier-1: #8e8e96;
+        --k-tier-2: #30d158;
+        --k-tier-3: #3e8bff;
+        --k-tier-4: #b04bff;
+        --k-tier-5: #ff9f0a;
     --k-alliance-l: 0.78;
     --k-alliance-c: 0.14;
   }
@@ -180,6 +205,11 @@
     --k-series-4: #ff8a3d;
     --k-series-5: #ff7ad1;
     --k-series-6: #b8a2ff;
+    --k-tier-1: #ffffff;
+    --k-tier-2: #ffffff;
+    --k-tier-3: #ffffff;
+    --k-tier-4: #ffffff;
+    --k-tier-5: #ffffff;
     --k-alliance-l: 0.88;
     --k-alliance-c: 0.16;
   }
