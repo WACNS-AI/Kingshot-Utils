@@ -144,7 +144,7 @@ public sealed class MySignupsTests
         var ev = (await env.Events.CreateAsync(type, env.Now.AddHours(48), null, false))!;
         var legacy = (await env.Events.CreateAsync(type, env.Now.AddHours(72), null, false))!;
         var member = await OneTapSignupTests.LinkedForTestsAsync(env, Gid, "mine3");
-        var uid = await env.Db.ExecuteScalarAsync<long>("SELECT user_id FROM governor_links ORDER BY id DESC LIMIT 1");
+        var uid = await env.Db.ExecuteScalarAsync<long>("SELECT user_id FROM governor_links WHERE governor_id = @Gid", new { Gid });
         var own = await env.Signups.SubmitAsync(ev, type, new SignupInput(Gid, null, null, null, null, null), null, MeContext.Anonymous);
         await env.Signups.AdoptAsync(ev.Id, own.Token, uid, Gid);
         var theirs = await env.Signups.SubmitAsync(legacy, type, new SignupInput(Other, null, null, null, null, null), null, MeContext.Anonymous);
