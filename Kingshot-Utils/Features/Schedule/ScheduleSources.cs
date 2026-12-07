@@ -111,7 +111,10 @@ public sealed class OwnerEventsSource(
 
         var items = new List<ScheduleItem>();
         var known = new HashSet<(long, DateTime)>();
-        foreach (var (typeId, startsUtc) in await events.CancelledStartsAsync(q.FromUtc, q.ToUtc, ct))
+        // Cancelled starts only matter to suppress recurrence starts, so they are not read when no type repeats.
+        var anyRecurrence = all.Any(t => t.Enabled && t.Recurrence is not null);
+        IReadOnlyList<(long TypeId, DateTime StartsUtc)> cancelledStarts = anyRecurrence ? await events.CancelledStartsAsync(q.FromUtc, q.ToUtc, ct) : [];
+        foreach (var (typeId, startsUtc) in cancelledStarts)
             known.Add((typeId, DateTime.SpecifyKind(startsUtc, DateTimeKind.Utc)));
 
         var rows = await events.ScheduleRowsAsync(q.FromUtc, q.ToUtc, includeCancelled: q.IncludeEnded, limit, ct);

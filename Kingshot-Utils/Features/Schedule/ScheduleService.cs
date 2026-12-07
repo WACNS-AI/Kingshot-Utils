@@ -185,6 +185,9 @@ public sealed class ScheduleService(
         {
             case ScheduleKind.ApiEvent or ScheduleKind.DailyReset
                 when ScheduleKeys.StartOf(itemKey) is { } start:
+                // An item far outside the schedule window is not listed, so it is not found either.
+                if ((start - now).Duration() > TimeSpan.FromDays(rules.WindowDaysMax))
+                    return null;
                 (from, to) = (start - half, start + half);
                 // An API event may be folded into the owner event that stands for it.
                 kinds = kind == ScheduleKind.ApiEvent ? [ScheduleKind.ApiEvent, ScheduleKind.OwnerEvent] : [kind];

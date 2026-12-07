@@ -51,6 +51,8 @@ public sealed class SettingsGroupTagHelper(
         output.Attributes.SetAttribute("action", "/admin/settings/group/" + Uri.EscapeDataString(Group));
         output.AddClass("k-settings-group", System.Text.Encodings.Web.HtmlEncoder.Default);
         output.Attributes.SetAttribute("data-settings-group", Group);
+        if (!canChange)
+            output.Attributes.SetAttribute("data-readonly", "true");
 
         var html = new System.Text.StringBuilder();
         var enc = System.Text.Encodings.Web.HtmlEncoder.Default;

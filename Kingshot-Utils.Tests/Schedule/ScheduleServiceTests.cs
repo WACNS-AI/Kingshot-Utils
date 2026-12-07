@@ -146,7 +146,7 @@ public class ScheduleServiceTests
     public async Task State_follows_the_clock_and_ended_and_cancelled_items_need_include_ended()
     {
         using var env = await NewEnvAsync();
-        var live = await env.EventAsync("bear-hunt", inHours: -0.5); // 30 minutes ago, 60 minutes long
+        var live = await env.EventAsync("bear-hunt", inHours: -0.25); // 15 minutes ago, 30 minutes long
         var past = await env.EventAsync("swordland-showdown", inHours: -5);
         var cancelled = await env.EventAsync("bear-hunt", inHours: 5);
         await env.Events.SetCancelledAsync(cancelled.Id, true);
@@ -235,7 +235,7 @@ public class ScheduleServiceTests
         await env.Get<ISettings>().SetAsync("schedule.window_days_max", "1", null);
         var clamped = await service.GetAsync(new ScheduleQuery(env.Now, env.Now.AddDays(30), owner, Limit: 100), default);
         Assert.All(clamped.Items, i => Assert.True(i.StartsUtc < env.Now.AddDays(1)));
-        Assert.Equal(24, clamped.Items.Count);
+        Assert.Equal(23, clamped.Items.Count); // starts at +1h .. +23h; +24h is the open end
 
         Assert.Empty((await service.GetAsync(new ScheduleQuery(env.Now, env.Now), default)).Items);
     }
@@ -315,7 +315,7 @@ public class ScheduleServiceTests
         var rule = new Recurrence(RecurrenceKind.Weekly, 1, Recurrence.Bit(DayOfWeek.Saturday), null, new TimeOnly(20, 0), "Asia/Riyadh", new DateOnly(2026, 11, 1), null);
         await env.Types.SaveAsync(bear with { Recurrence = rule });
 
-        var items = (await env.Get<IScheduleService>().GetAsync(Window(env, 15), default)).Items.Where(i => i.Kind == ScheduleKind.OwnerEvent).ToList();
+        var items = (await env.Get<IScheduleService>().GetAsync(Window(env, 21), default)).Items.Where(i => i.Kind == ScheduleKind.OwnerEvent).ToList();
 
         Assert.Equal([new DateTime(2026, 11, 21, 17, 0, 0), new DateTime(2026, 11, 28, 17, 0, 0), new DateTime(2026, 12, 5, 17, 0, 0)], items.Select(i => i.StartsUtc).ToList());
         Assert.All(items, i => Assert.Null(i.EventId));
@@ -370,6 +370,7 @@ public class ScheduleServiceTests
     {
         using var env = await NewEnvAsync();
         var type = await env.TypeAsync("swordland-showdown");
+        env.KnowPlayer("123456789");
         var mine = await env.EventAsync("swordland-showdown", inHours: 10);
         await env.EventAsync("swordland-showdown", inHours: 20);
         await env.Signups.AddByOwnerAsync(mine, type, new SignupInput("123456789", null, null, null, null, null));
@@ -400,6 +401,7 @@ public class ScheduleServiceTests
         var type = await env.TypeAsync("swordland-showdown");
         for (var i = 0; i < 3; i++)
             await env.EventAsync("swordland-showdown", inHours: 1 + i);
+        env.KnowPlayer("123456789");
         var mine = await env.EventAsync("swordland-showdown", inHours: 20);
         await env.Signups.AddByOwnerAsync(mine, type, new SignupInput("123456789", null, null, null, null, null));
 
