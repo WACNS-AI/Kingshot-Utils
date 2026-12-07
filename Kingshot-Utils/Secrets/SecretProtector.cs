@@ -10,6 +10,7 @@ public static class SecretPurposes
     public const string OAuthClientSecret = "secret.oauth-client-secret";
     public const string RecaptchaSecret = "secret.recaptcha";
     public const string GiftRedeemProxies = "secret.gift-redeem-proxies";
+    public const string Setting = "secret.setting";
 }
 
 /// <summary>Encrypts secrets (API keys, OAuth client secrets) before they are stored in the database.</summary>

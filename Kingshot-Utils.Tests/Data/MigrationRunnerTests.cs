@@ -17,6 +17,7 @@ public class MigrationRunnerTests
         foreach (
             var table in new[]
             {
+                "app_settings",
                 "manager_switches",
                 "view_as_sessions",
                 "user_passwords",
@@ -146,6 +147,7 @@ public class MigrationRunnerTests
                 "0052_view_as_user",
                 "0053_password_signin",
                 "0054_manager_role",
+                "0056_app_settings",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );

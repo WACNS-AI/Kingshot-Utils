@@ -65,6 +65,7 @@ public static class DataGroups
         "gift_code_players",
         // Site setup
         "site_settings",
+        "app_settings",
         "admin_credentials",
         "api_keys",
         "api_key_accounts",
