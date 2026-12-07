@@ -7608,3 +7608,58 @@
     min-inline-size: 0;
   }
 }
+/* Me: the verification ladder card (K/_VerificationLadder). Logical properties only, so RTL needs nothing more. */
+@layer k-components {
+  .k-ladder {
+    display: grid;
+    gap: var(--k-space-4);
+    padding: var(--k-space-5);
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-radius-lg);
+    background: var(--k-surface);
+  }
+
+  .k-ladder__steps {
+    display: grid;
+    gap: var(--k-space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-ladder__step {
+    display: flex;
+    gap: var(--k-space-3);
+    padding-inline-start: var(--k-space-2);
+    border-inline-start: 2px solid transparent;
+  }
+
+  .k-ladder__step[aria-current] {
+    border-inline-start-color: var(--k-accent);
+  }
+
+  .k-ladder__mark {
+    flex: none;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    border: 2px solid var(--k-line);
+    border-radius: 50%;
+    text-align: center;
+  }
+
+  .k-ladder__step[data-done="true"] .k-ladder__mark {
+    color: var(--k-win);
+    border-color: var(--k-win);
+  }
+
+  .k-ladder__body,
+  .k-ladder__form {
+    display: grid;
+    gap: var(--k-space-2);
+    min-inline-size: 0;
+  }
+
+  .k-ladder__action {
+    min-block-size: 44px;
+  }
+}

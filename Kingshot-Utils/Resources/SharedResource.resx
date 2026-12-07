@@ -3610,6 +3610,57 @@
   <data name="Admin.Users.Done.manager-removed" xml:space="preserve"><value>The manager role was removed.</value></data>
   <data name="Admin.Users.Error.manager-owner" xml:space="preserve"><value>The owner account cannot be made a manager.</value></data>
   <data name="Admin.Users.Error.manager-banned" xml:space="preserve"><value>A banned account cannot be made a manager.</value></data>
+  <data name="Me.Ladder.Title" xml:space="preserve"><value>What your account unlocks</value></data>
+  <data name="Me.Ladder.Link.Title" xml:space="preserve"><value>1. Link your player</value></data>
+  <data name="Me.Ladder.Link.Unlocks" xml:space="preserve"><value>Prefilled sign-ups, your status page, personal home.</value></data>
+  <data name="Me.Ladder.Verify.Title" xml:space="preserve"><value>2. Prove it is you</value></data>
+  <data name="Me.Ladder.Verify.Unlocks" xml:space="preserve"><value>Claim all codes, auto-redeem, and anything the owner reserves for verified players.</value></data>
+  <data name="Me.Ladder.Officer.Title" xml:space="preserve"><value>3. Alliance officer</value></data>
+  <data name="Me.Ladder.Officer.Unlocks" xml:space="preserve"><value>Officer views of your alliance. Needs R4 or R5, read from the game.</value></data>
+  <data name="Me.Chip.Signin" xml:space="preserve"><value>Sign in</value></data>
+  <data name="Me.Chip.Link" xml:space="preserve"><value>Link my player</value></data>
+  <data name="Me.Moved" xml:space="preserve"><value>Your player moved to kingdom {0}. Follow it?</value></data>
+  <data name="Me.Hint.Save" xml:space="preserve"><value>Save {0} to your account?</value></data>
+  <data name="Me.Ladder.OptedOut" xml:space="preserve"><value>You asked us not to show your player. Your name and alliance are not stored. Features that need your profile stay off.</value></data>
+  <data name="Me.Ladder.Kingdom" xml:space="preserve"><value>Kingdom {0}</value></data>
+  <data name="Me.Ladder.Link.Field" xml:space="preserve"><value>Your governor ID</value></data>
+  <data name="Me.Ladder.Verify.Action" xml:space="preserve"><value>Verify it is you</value></data>
+  <data name="Me.Method.claim" xml:space="preserve"><value>Verified by an approved claim</value></data>
+  <data name="Me.Method.rename-code" xml:space="preserve"><value>Verified by a rename code</value></data>
+  <data name="Me.Method.screenshot" xml:space="preserve"><value>Verified by a screenshot</value></data>
+  <data name="Me.Method.owner" xml:space="preserve"><value>Verified by the site owner</value></data>
+  <data name="Me.Ladder.Officer.Role" xml:space="preserve"><value>{0} in {1}</value></data>
+  <data name="Me.Ladder.Officer.Unknown" xml:space="preserve"><value>Role not known yet</value></data>
+  <data name="Me.Ladder.Stale" xml:space="preserve"><value>Role as of {0} days ago</value></data>
+  <data name="Me.Hint.Link" xml:space="preserve"><value>Link</value></data>
+  <data name="Me.Hint.NotMe" xml:space="preserve"><value>Not me</value></data>
+  <data name="Me.Hint.Forget" xml:space="preserve"><value>Forget this device's player</value></data>
+  <data name="Me.Hint.Forgotten" xml:space="preserve"><value>Forgotten on this device</value></data>
+  <data name="Me.Locale.Title" xml:space="preserve"><value>Language and time zone</value></data>
+  <data name="Me.Locale.Help" xml:space="preserve"><value>Your time zone is used for times and quiet hours. Your language choice follows you to new devices.</value></data>
+  <data name="Me.Locale.TimeZone" xml:space="preserve"><value>Time zone</value></data>
+  <data name="Me.Locale.TimeZoneHint" xml:space="preserve"><value>An IANA name, for example Africa/Cairo or Europe/London.</value></data>
+  <data name="Me.Locale.Save" xml:space="preserve"><value>Save time zone</value></data>
+  <data name="Account.Done.locale" xml:space="preserve"><value>Time zone saved.</value></data>
+  <data name="Account.Error.timezone" xml:space="preserve"><value>That time zone is not valid. Use a name such as Africa/Cairo.</value></data>
+  <data name="Admin.Users.Me.Settings" xml:space="preserve"><value>Me and verification</value></data>
+  <data name="Admin.Users.Me.SettingsHelp" xml:space="preserve"><value>How the site reads who a signed-in player is: what counts as an officer, how long a copy is trusted and what is remembered on a device.</value></data>
+  <data name="Admin.Users.Me.OfficerRank" xml:space="preserve"><value>Lowest alliance role that counts as officer</value></data>
+  <data name="Admin.Users.Me.OfficerRankHelp" xml:space="preserve"><value>1 to 5 (R1 to R5). Default 4.</value></data>
+  <data name="Admin.Users.Me.OfficerMethods" xml:space="preserve"><value>Verification methods strong enough for officer features</value></data>
+  <data name="Admin.Users.Me.OfficerMethodsHelp" xml:space="preserve"><value>A screenshot can be edited, so it is off by default.</value></data>
+  <data name="Admin.Users.Me.RankMap" xml:space="preserve"><value>Rank number map</value></data>
+  <data name="Admin.Users.Me.RankMapHelp" xml:space="preserve"><value>Only if the game's raw rank numbers differ from R1 to R5. Example: 9=R5, 8=R4. Leave empty normally.</value></data>
+  <data name="Admin.Users.Me.StaleHours" xml:space="preserve"><value>Player copy counts as old after (hours)</value></data>
+  <data name="Admin.Users.Me.StaleHoursHelp" xml:space="preserve"><value>Between 1 and 720.</value></data>
+  <data name="Admin.Users.Me.CacheSeconds" xml:space="preserve"><value>Keep each user's context in memory (seconds)</value></data>
+  <data name="Admin.Users.Me.CacheSecondsHelp" xml:space="preserve"><value>Between 0 and 600. 0 turns it off.</value></data>
+  <data name="Admin.Users.Me.DefaultTimeZone" xml:space="preserve"><value>Default time zone</value></data>
+  <data name="Admin.Users.Me.DefaultTimeZoneHelp" xml:space="preserve"><value>An IANA name, for people who have not set one. Default UTC.</value></data>
+  <data name="Admin.Users.Me.DeviceHint" xml:space="preserve"><value>Remember a governor ID on the device for prefill</value></data>
+  <data name="Admin.Users.Me.Sweep" xml:space="preserve"><value>Hourly verification safety sweep</value></data>
+  <data name="Admin.Users.Done.me-saved" xml:space="preserve"><value>Me settings saved.</value></data>
+  <data name="Admin.Users.Error.me-range" xml:space="preserve"><value>Nothing was saved: check the officer rank (1 to 5), the hours (1 to 720), the seconds (0 to 600), the time zone name, the methods and the rank map.</value></data>
   <data name="Page.Advisor" xml:space="preserve"><value>Advisor</value></data>
   <data name="Page.Pairings" xml:space="preserve"><value>KvK pairings</value></data>
   <data name="Page.ComparePlayers" xml:space="preserve"><value>Compare players</value></data>

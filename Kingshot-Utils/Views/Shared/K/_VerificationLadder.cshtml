@@ -1,0 +1,121 @@
+@* The verification ladder: what the account unlocks at each step (Link, Verify, Officer-ready). One card, three steps, a check or
+   an open circle each; the current step is marked and its button is full width on a phone. Layout uses logical properties only, so
+   Arabic needs no extra CSS. States: loading (skeleton), signed out, signed in and not linked, linked, verified, opted out, stale
+   data (a chip, never an error). The "unlocks" lines are the VM's own text when it has any, otherwise the resource text.
+   Usage: <partial name="K/_VerificationLadder" model="VerificationLadderVm.For(me, accessor, now)" /> *@
+@model Kingshot_Utils.Features.Me.VerificationLadderVm
+@using Kingshot_Utils.Features.Me
+@using Kingshot_Utils.Features
+@inject Kingshot_Utils.Localization.SafeSiteSettings SiteSettingsNow
+@{
+    Html.UseModule("k/me"); // the device hint (prefill of data-me-field inputs); it reads the switch below
+    var hintOn = (await SiteSettingsNow.GetAsync(Context.RequestAborted)).MeDeviceHintEnabled;
+    string Unlocks(string step, string fallbackKey) => Model.Unlocks is { } u && u.TryGetValue(step, out var t) && !string.IsNullOrWhiteSpace(t) ? t : L[fallbackKey].Value;
+    var me = Model.Me;
+    var signedIn = me is { IsSignedIn: true };
+    var level = me?.Level ?? VerificationLevel.None;
+    var optedOut = me?.Governor?.OptedOut == true;
+    var linked = level >= VerificationLevel.Linked;
+    var verified = level == VerificationLevel.Verified;
+    var current = !signedIn || !linked ? 1 : !verified ? 2 : 3;
+    var state = Model.Loading ? "loading" : !signedIn ? "signed-out" : !linked ? "unlinked" : !verified ? "linked" : "verified";
+}
+<div hidden data-me-config data-hint="@(hintOn ? "on" : "off")"></div>
+<section class="k-ladder" aria-labelledby="k-ladder-title" data-ladder="@state" data-ladder-step="@current">
+    <h2 class="k-ladder__title" id="k-ladder-title">@L["Me.Ladder.Title"]</h2>
+    @if (Model.Loading)
+    {
+        <div class="k-skel" aria-hidden="true" data-ladder-loading>
+            <span class="k-skel__bar"></span>
+            <span class="k-skel__bar"></span>
+            <span class="k-skel__bar"></span>
+        </div>
+    }
+    else
+    {
+        @if (optedOut)
+        {
+            <div data-ladder-optedout><partial name="K/_Notice" model='new KNoticeVm("info", L["Me.Ladder.OptedOut"].Value, null)' /></div>
+        }
+        <ol class="k-ladder__steps">
+            <li class="k-ladder__step" data-step="link" data-done="@(linked ? "true" : "false")" aria-current="@(current == 1 ? "step" : null)">
+                <span class="k-ladder__mark" aria-hidden="true">@(linked ? "✓" : "")</span>
+                <div class="k-ladder__body">
+                    <h3 class="k-ladder__name">@L["Me.Ladder.Link.Title"]</h3>
+                    <p class="k-ladder__unlocks">@Unlocks("link", "Me.Ladder.Link.Unlocks")</p>
+                    @if (linked && me!.Governor is { } g)
+                    {
+                        <p class="k-ladder__fact" data-ladder-governor>
+                            @if (g.Nickname is { } nick)
+                            {
+                                <strong>@nick</strong>
+                            }
+                            <span dir="ltr" class="k-num">@g.GovernorId</span>
+                            @if (me.Kingdom?.OwnKid is { } kid)
+                            {
+                                <span>@L["Me.Ladder.Kingdom", kid]</span>
+                            }
+                            @if (me.Alliance?.Tag is { } tag)
+                            {
+                                <span dir="ltr">[@tag]</span>
+                            }
+                        </p>
+                    }
+                    @if (!signedIn)
+                    {
+                        <a class="k-ladder__action k-btn" href="@Model.SignInUrl" data-ladder-signin>@L["Me.Chip.Signin"]</a>
+                    }
+                    else if (!linked)
+                    {
+                        <form method="post" action="@Model.LinkAction" class="k-ladder__form" data-ladder-link>
+                            @Html.AntiForgeryToken()
+                            <label class="k-ladder__label" for="k-ladder-gid">@L["Me.Ladder.Link.Field"]</label>
+                            <input class="k-input k-num" id="k-ladder-gid" name="governorId" type="text" inputmode="numeric" dir="ltr" autocomplete="off"
+                                   maxlength="20" required data-me-field="governorId" value="@Model.PrefillGovernorId" />
+                            <button class="k-ladder__action k-btn" type="submit">@L["Me.Chip.Link"]</button>
+                        </form>
+                    }
+                </div>
+            </li>
+            <li class="k-ladder__step" data-step="verify" data-done="@(verified ? "true" : "false")" aria-current="@(current == 2 ? "step" : null)">
+                <span class="k-ladder__mark" aria-hidden="true">@(verified ? "✓" : "")</span>
+                <div class="k-ladder__body">
+                    <h3 class="k-ladder__name">@L["Me.Ladder.Verify.Title"]</h3>
+                    <p class="k-ladder__unlocks">@Unlocks("verify", "Me.Ladder.Verify.Unlocks")</p>
+                    @if (verified && me!.VerificationMethod is { } method)
+                    {
+                        <p class="k-ladder__fact" data-ladder-method>@L[$"Me.Method.{method}"]</p>
+                    }
+                    else if (linked && !optedOut)
+                    {
+                        <a class="k-ladder__action k-btn" href="@Model.VerifyUrl" data-ladder-verify>@L["Me.Ladder.Verify.Action"]</a>
+                    }
+                </div>
+            </li>
+            <li class="k-ladder__step" data-step="officer" data-done="@(Model.IsOfficer ? "true" : "false")" aria-current="@(current == 3 ? "step" : null)">
+                <span class="k-ladder__mark" aria-hidden="true">@(Model.IsOfficer ? "✓" : "")</span>
+                <div class="k-ladder__body">
+                    <h3 class="k-ladder__name">@L["Me.Ladder.Officer.Title"]</h3>
+                    <p class="k-ladder__unlocks">@Unlocks("officer", "Me.Ladder.Officer.Unlocks")</p>
+                    @if (verified && !optedOut)
+                    {
+                        <p class="k-ladder__fact" data-ladder-role>
+                            @if (me!.Role != AllianceRole.Unknown && me.Alliance?.Tag is { } roleTag)
+                            {
+                                @L["Me.Ladder.Officer.Role", me.Role.ToString(), roleTag]
+                            }
+                            else
+                            {
+                                @L["Me.Ladder.Officer.Unknown"]
+                            }
+                            @if (Model.StaleDays is { } days)
+                            {
+                                <span class="k-ladder__chip" data-ladder-stale>@L["Me.Ladder.Stale", days]</span>
+                            }
+                        </p>
+                    }
+                </div>
+            </li>
+        </ol>
+    }
+</section>

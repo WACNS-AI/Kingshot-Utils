@@ -308,6 +308,7 @@
 @await Html.PartialIfExistsAsync("K/_LayoutHookAurora", "body")
 @await Html.PartialIfExistsAsync("K/_LayoutHookStudio", "body")
 @await Html.PartialIfExistsAsync("K/_LayoutHookTransitions", "body")
+@await Html.PartialIfExistsAsync("K/_LayoutHookMe", "body")
 
 @* Spoken result of a copy button (core.js fills it from these texts). *@
 <p id="copy-status" class="k-sr" aria-live="polite" data-copied="@L["Copy.Done"]" data-copy-failed="@L["Copy.Failed"]"></p>
@@ -322,6 +323,7 @@
 @await Html.PartialIfExistsAsync("K/_LayoutHookAurora", "scripts")
 @await Html.PartialIfExistsAsync("K/_LayoutHookStudio", "scripts")
 @await Html.PartialIfExistsAsync("K/_LayoutHookTransitions", "scripts")
+@await Html.PartialIfExistsAsync("K/_LayoutHookMe", "scripts")
 @await RenderSectionAsync("Scripts", required: false)
 @foreach (var module in PageModules.Used(Context))
 {

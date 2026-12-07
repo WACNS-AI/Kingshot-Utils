@@ -41,6 +41,14 @@ public sealed class UserSession
         return await SendAsync(req);
     }
 
+    /// <summary>A GET that says what it accepts (a page request sends <c>text/html</c>, as a browser does).</summary>
+    public async Task<HttpResponseMessage> GetAsync(string url, string accept)
+    {
+        using var req = new HttpRequestMessage(HttpMethod.Get, url);
+        req.Headers.Accept.ParseAdd(accept);
+        return await SendAsync(req);
+    }
+
     public async Task<HttpResponseMessage> PostAsync(string url, Dictionary<string, string> fields)
     {
         using var req = new HttpRequestMessage(HttpMethod.Post, url) { Content = new FormUrlEncodedContent(fields) };

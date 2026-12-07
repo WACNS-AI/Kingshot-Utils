@@ -57,6 +57,17 @@ public sealed record AccountModel(
     /// <summary>The owner's governor ID, to message in-game about a claim.</summary>
     public string? ContactGovernorId { get; init; }
 
+    /// <summary>Who the site sees this account as (link, verification, role). Null only in tests that build the model by hand.</summary>
+    public Me.MeContext? Me { get; init; }
+
+    public bool MeIsOfficer { get; init; }
+
+    /// <summary>The IANA time zone saved for the account (null: none yet, the site default applies).</summary>
+    public string? SavedTimeZone { get; init; }
+
+    /// <summary><c>me.device_hint.enabled</c>.</summary>
+    public bool DeviceHintEnabled { get; init; }
+
     /// <summary>The page of the account's own claims shown on the account page.</summary>
     public Paged<GovernorClaim> ClaimsPage { get; init; } = new([], 1, 1, 0);
 
