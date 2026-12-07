@@ -9,7 +9,12 @@
 @model HomeVm
 @inject Kingshot_Utils.Features.Accounts.CurrentVisitor Visitor
 @inject Kingshot_Utils.Features.Access.IAccessService Access
-@{ PageModules.Use(Context, PageModules.LiveSearch); PageModules.Use(Context, PageModules.KReveal); }
+@{
+    PageModules.Use(Context, PageModules.LiveSearch);
+    // Welcome (not configured) has no counting figures, so it does not load the reveal module (keeps the first screen under the script ceiling).
+    if (Model.Configured)
+        PageModules.Use(Context, PageModules.KReveal);
+}
 @{
     ViewData["Title"] = L["Nav.Home"].Value;
 }
