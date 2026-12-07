@@ -4704,4 +4704,71 @@
   <data name="StyleGuide.K.GameArt" xml:space="preserve"><value>Game art</value></data>
   <data name="StyleGuide.K.GameArt.Sample" xml:space="preserve"><value>Sample hero</value></data>
   <data name="StyleGuide.K.GameArt.Gear" xml:space="preserve"><value>Sample gear</value></data>
+  <data name="Admin.Jobs.Done.queue-snoozed" xml:space="preserve"><value>Snoozed. It comes back when the time passes or when more of it is waiting.</value></data>
+  <data name="Queue.Heading" xml:space="preserve"><value>Needs you</value></data>
+  <data name="Queue.Empty" xml:space="preserve"><value>Nothing needs you. Checked at {0} UTC.</value></data>
+  <data name="Queue.Oldest" xml:space="preserve"><value>Oldest: {0}.</value></data>
+  <data name="Queue.Age.Minutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="Queue.Age.Hours" xml:space="preserve"><value>{0} h</value></data>
+  <data name="Queue.Age.Days" xml:space="preserve"><value>{0} d</value></data>
+  <data name="Queue.Level.Bad" xml:space="preserve"><value>Problem</value></data>
+  <data name="Queue.Level.Warn" xml:space="preserve"><value>Check</value></data>
+  <data name="Queue.Level.Info" xml:space="preserve"><value>Note</value></data>
+  <data name="Queue.Action.Review" xml:space="preserve"><value>Review</value></data>
+  <data name="Queue.Action.Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Queue.Action.Approve" xml:space="preserve"><value>Approve</value></data>
+  <data name="Queue.Snooze" xml:space="preserve"><value>Snooze</value></data>
+  <data name="Queue.Snooze.Hours" xml:space="preserve"><value>{0} hours</value></data>
+  <data name="Queue.Snooze.Days" xml:space="preserve"><value>{0} days</value></data>
+  <data name="Queue.SnoozedFold" xml:space="preserve"><value>{0} snoozed</value></data>
+  <data name="Queue.CheckFailed" xml:space="preserve"><value>Could not check {0}.</value></data>
+  <data name="Queue.TryAgain" xml:space="preserve"><value>Try again</value></data>
+  <data name="Queue.BadgeLabel" xml:space="preserve"><value>{0} items need you</value></data>
+  <data name="Queue.Group.claims" xml:space="preserve"><value>ownership claims</value></data>
+  <data name="Queue.Group.privacy" xml:space="preserve"><value>privacy requests</value></data>
+  <data name="Queue.Group.codes" xml:space="preserve"><value>gift codes</value></data>
+  <data name="Queue.Group.sources" xml:space="preserve"><value>data sources</value></data>
+  <data name="Queue.Group.redeem" xml:space="preserve"><value>redeems</value></data>
+  <data name="Queue.Claims.Open" xml:space="preserve"><value>Ownership claims waiting: {0}.</value></data>
+  <data name="Queue.Removals.Pending" xml:space="preserve"><value>Privacy requests waiting: {0}. Promised review time: {1} days.</value></data>
+  <data name="Queue.Codes.Pending" xml:space="preserve"><value>Gift codes waiting for approval: {0}.</value></data>
+  <data name="Queue.Sources.Gift.Failing" xml:space="preserve"><value>Gift code source "{0}" has failed for {1} hours.</value></data>
+  <data name="Queue.Sources.Gift.NeverRead" xml:space="preserve"><value>Gift code source "{0}" has never been read successfully.</value></data>
+  <data name="Queue.Sources.Api.Failing" xml:space="preserve"><value>MightPulse API: {0}% of {1} calls failed in the last {2} minutes.</value></data>
+  <data name="Queue.Sources.Site.Failing" xml:space="preserve"><value>Website reader: {0}% of {1} reads failed in the last {2} minutes.</value></data>
+  <data name="Queue.Redeem.Failed" xml:space="preserve"><value>{0} redeems failed in the last {1} hours ({2}%).</value></data>
+  <data name="Settings.AdminQueue.Enabled" xml:space="preserve"><value>Show the Needs you card</value></data>
+  <data name="Settings.AdminQueue.EnabledHelp" xml:space="preserve"><value>Off brings back the old Claims and Codes tiles on the Overview.</value></data>
+  <data name="Settings.AdminQueue.CacheSeconds" xml:space="preserve"><value>Queue cache time</value></data>
+  <data name="Settings.AdminQueue.CacheSecondsHelp" xml:space="preserve"><value>How long the queue is kept before it is checked again. 0 checks on every page.</value></data>
+  <data name="Settings.AdminQueue.SourceTimeoutMs" xml:space="preserve"><value>Time limit per check</value></data>
+  <data name="Settings.AdminQueue.SourceTimeoutMsHelp" xml:space="preserve"><value>A check that takes longer shows "Could not check" and the rest of the queue still appears.</value></data>
+  <data name="Settings.AdminQueue.HeaderBadge" xml:space="preserve"><value>Count in the admin header</value></data>
+  <data name="Settings.AdminQueue.HeaderBadgeHelp" xml:space="preserve"><value>Show a small count next to the site name when something needs a look.</value></data>
+  <data name="Settings.AdminQueue.SnoozeHours" xml:space="preserve"><value>Snooze choices</value></data>
+  <data name="Settings.AdminQueue.SnoozeHoursHelp" xml:space="preserve"><value>Hours, separated by commas. A snoozed item stays hidden until the time passes or more of it is waiting.</value></data>
+  <data name="Settings.AdminQueue.GroupsOff" xml:space="preserve"><value>Hidden groups</value></data>
+  <data name="Settings.AdminQueue.GroupsOffHelp" xml:space="preserve"><value>One group per line (claims, privacy, codes, sources, redeem). These never appear in the queue.</value></data>
+  <data name="Settings.AdminQueue.ClaimBadHours" xml:space="preserve"><value>A claim is a problem after</value></data>
+  <data name="Settings.AdminQueue.ClaimBadHoursHelp" xml:space="preserve"><value>An ownership claim waiting longer than this turns red.</value></data>
+  <data name="Settings.AdminQueue.ReviewWarnHours" xml:space="preserve"><value>A screenshot review needs a look after</value></data>
+  <data name="Settings.AdminQueue.ReviewWarnHoursHelp" xml:space="preserve"><value>Used when screenshot checks arrive. Twice this long turns red.</value></data>
+  <data name="Settings.AdminQueue.SourceStaleHours" xml:space="preserve"><value>A failing source counts after</value></data>
+  <data name="Settings.AdminQueue.SourceStaleHoursHelp" xml:space="preserve"><value>A gift code source that is failing is listed once it has gone this long without a good read.</value></data>
+  <data name="Settings.AdminQueue.ApiFailPercent" xml:space="preserve"><value>Failed calls that raise an item</value></data>
+  <data name="Settings.AdminQueue.ApiFailPercentHelp" xml:space="preserve"><value>The share of MightPulse API or website calls that failed in the window.</value></data>
+  <data name="Settings.AdminQueue.ApiFailMinCalls" xml:space="preserve"><value>Fewest calls before the share counts</value></data>
+  <data name="Settings.AdminQueue.ApiFailMinCallsHelp" xml:space="preserve"><value>With fewer calls than this in the window, the failed share is ignored.</value></data>
+  <data name="Settings.AdminQueue.ApiFailWindowMinutes" xml:space="preserve"><value>Window for failed calls</value></data>
+  <data name="Settings.AdminQueue.ApiFailWindowMinutesHelp" xml:space="preserve"><value>How far back the failed share looks.</value></data>
+  <data name="Settings.AdminQueue.RedeemFailMin" xml:space="preserve"><value>Failed redeems that raise a check</value></data>
+  <data name="Settings.AdminQueue.RedeemFailMinHelp" xml:space="preserve"><value>At least this many failed redeems in the window put an item in the queue.</value></data>
+  <data name="Settings.AdminQueue.RedeemFailPercent" xml:space="preserve"><value>Failed share that turns red</value></data>
+  <data name="Settings.AdminQueue.RedeemFailPercentHelp" xml:space="preserve"><value>When this share of the redeems in the window failed, the item is a problem instead of a check.</value></data>
+  <data name="Settings.AdminQueue.RedeemWindowHours" xml:space="preserve"><value>Window for failed redeems</value></data>
+  <data name="Settings.AdminQueue.RedeemWindowHoursHelp" xml:space="preserve"><value>How far back failed redeems are counted.</value></data>
+  <data name="Settings.AdminQueue.I18nWarnCount" xml:space="preserve"><value>Missing texts that raise a check</value></data>
+  <data name="Settings.AdminQueue.I18nWarnCountHelp" xml:space="preserve"><value>Used when the language check arrives. Above this many missing texts the item is a check, not a note.</value></data>
+  <data name="Settings.Privacy.RemovalReviewTargetDays" xml:space="preserve"><value>Days promised for a privacy request</value></data>
+  <data name="Settings.Privacy.RemovalReviewTargetDaysHelp" xml:space="preserve"><value>The review time promised to someone who asks to be removed. A request older than this turns red in the queue.</value></data>
 </root>

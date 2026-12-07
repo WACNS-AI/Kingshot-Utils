@@ -9,6 +9,8 @@
 @inject Microsoft.AspNetCore.Mvc.ViewFeatures.IFileVersionProvider FileVersions
 @inject IAuthorizationService Authorization
 @inject Kingshot_Utils.Admin.ManagerAccess ManagerSwitchesForShell
+@inject INeedsYouService NeedsYouForBadge
+@inject Kingshot_Utils.Settings.ISettings CatalogForBadge
 @{
     // The owner shell of v2: the page frame of every owner page. Same ShellModel as _Layout (language, theme, clocks), then
     // its own chrome: a top bar (back to the site, where you are, status, sign-out), the owner menu as a sidebar from 64rem and as
@@ -30,6 +32,7 @@
     var section = !isStaff ? null : ViewData[AdminShellKeys.Section] as string ?? AdminSectionLocator.IdFor(Context.Request.Path.Value);
     var category = section is null ? null : (isOwner ? AdminNavigation.Categories : AdminNavigation.StaffCategories).FirstOrDefault(c => c.Sections.Any(s => s.Id == section));
     var status = isStaff ? ViewData[AdminHeadStatus.ViewDataKey] as AdminHeadStatus : null;
+    var queueBadge = isStaff ? await NeedsYouBadge.CountAsync(NeedsYouForBadge, CatalogForBadge, isOwner, null, Context.RequestAborted) : 0;
     var done = ViewData[AdminShellKeys.Done] as (string Code, string Key)?;
     var wide = ViewData[PageWidth.Key] is PageWidth.Reading ? " k-adm-main--reading" : "";
     var nowUtc = shell.NowUtc.ToString("HH:mm", CultureInfo.InvariantCulture);
@@ -87,6 +90,10 @@
             <partial name="K/_BrandMark" model="shell.Theme"/>
             <span class="k-brand-name">@shell.SiteName</span>
         </a>
+        @if (queueBadge > 0)
+        {
+            <a class="k-adm-queue-pill" href="~/admin#needs-you" data-admin-queue-badge="@queueBadge" aria-label="@string.Format(L["Queue.BadgeLabel"].Value, queueBadge)">@queueBadge.ToString(CultureInfo.InvariantCulture)</a>
+        }
         @if (isStaff)
         {
         <p class="k-adm-where" dir="auto">

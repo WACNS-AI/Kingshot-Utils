@@ -154,8 +154,8 @@ public static class AttentionRules
     public static AttentionItem Unknown(string id, string href) => new(id, AttentionLevel.Unknown, "Admin.Overview.Unknown", [], href);
 }
 
-/// <summary>The tiles, plus the Background jobs panel (null where a caller has none to show).</summary>
-public sealed record AdminOverview(IReadOnlyList<AttentionItem> Items, JobsPanel? Jobs = null)
+/// <summary>The tiles, plus the Background jobs panel and the Needs you queue (null where a caller has none to show, or the queue is off).</summary>
+public sealed record AdminOverview(IReadOnlyList<AttentionItem> Items, JobsPanel? Jobs = null, NeedsYouResult? Queue = null)
 {
     public IReadOnlyList<AttentionItem> Attention => Items.Where(i => i.NeedsAttention).OrderBy(i => i.Level).ToList();
 

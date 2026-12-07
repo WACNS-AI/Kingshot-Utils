@@ -63,6 +63,7 @@ public static class DataGroups
         "governor_links",
         "governor_claims",
         "governor_verifications",
+        "admin_queue_snoozes",
         "user_locale",
         "notification_pref",
         "notification_user_settings",

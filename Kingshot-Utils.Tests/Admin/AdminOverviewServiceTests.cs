@@ -54,6 +54,8 @@ public class AdminOverviewServiceTests
     public async Task Failing_check_becomes_Unknown_not_an_error()
     {
         using var f = new SiteFactory();
+        // The claims and codes tiles are the queue-off view; with the queue on they live in the Needs you card.
+        f.Services.GetRequiredService<ISettings>().SetAsync("admin.queue.enabled", "false", null).GetAwaiter().GetResult();
         var store = new AdminOverviewStore(new FailingClaimsDb(f.Services.GetRequiredService<IMySqlDb>()), TimeProvider.System);
         var service = new AdminOverviewService(
             store,
@@ -64,6 +66,8 @@ public class AdminOverviewServiceTests
             f.Services.GetRequiredService<CrawlerJob>(),
             f.Services.GetRequiredService<JobStatus>(),
             f.Services.GetRequiredService<ISiteSettingsService>(),
+            f.Services.GetRequiredService<Kingshot_Utils.Features.AdminSite.INeedsYouService>(),
+            f.Services.GetRequiredService<Kingshot_Utils.Settings.ISettings>(),
             TimeProvider.System,
             NullLogger<AdminOverviewService>.Instance
         );
@@ -132,6 +136,7 @@ public class AdminOverviewServiceTests
         var sp = scope.ServiceProvider;
         var settings = sp.GetRequiredService<ISiteSettingsService>();
         var pool = sp.GetRequiredService<ApiKeyPool>();
+        await sp.GetRequiredService<ISettings>().SetAsync("admin.queue.enabled", "false", null);
         // Caches that fill on first use are warmed outside the recording window.
         await settings.GetAsync();
         await pool.EnsureLoadedAsync();
@@ -158,6 +163,8 @@ public class AdminOverviewServiceTests
             sp.GetRequiredService<CrawlerJob>(),
             new JobStatus(db, TimeProvider.System),
             settings,
+            sp.GetRequiredService<Kingshot_Utils.Features.AdminSite.INeedsYouService>(),
+            sp.GetRequiredService<Kingshot_Utils.Settings.ISettings>(),
             TimeProvider.System,
             NullLogger<AdminOverviewService>.Instance
         );

@@ -3,6 +3,7 @@
 @model AdminOverview
 @using Microsoft.AspNetCore.Authorization
 @inject IAuthorizationService Authorization
+@inject Kingshot_Utils.Settings.ISettings Catalog
 @{
     ViewData["Title"] = L["Admin.Tab.Overview"].Value;
     // A manager sees the tiles that lead to staff pages only: the others (claims, keys, accounts, errors) would answer 403.
@@ -32,13 +33,18 @@
         </div>
     }
 
-    @if (attention.Count == 0)
+    @if (Model.Queue is { } queue)
+    {
+        <partial name="_NeedsYou" model="new NeedsYouCardVm(queue, await Catalog.GetAsync(AdminQueueSettings.SnoozeHours, Context.RequestAborted), isOwner, attention.Count == 0)" />
+    }
+
+    @if (attention.Count == 0 && Model.Queue is null)
     {
         <k-card data-overview-empty>
             <partial name="K/_Empty" model='new KEmptyVm(L["Admin.Overview.Nothing"].Value, null, null, null)' />
         </k-card>
     }
-    else
+    else if (attention.Count > 0)
     {
         <section aria-labelledby="overview-needs">
             <h2 class="k-adm-section-title" id="overview-needs">@L["Admin.Overview.NeedsHeading"]</h2>

@@ -1,0 +1,87 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.AdminSite
+@model NeedsYouCardVm
+@{
+    // The "Needs you" card: one row per item (severity dot, text, oldest age, the action, a snooze menu), Bad then Warn then Info, oldest first.
+    // A group that could not be checked is one Info row with "Try again" (the page itself, which asks again). Snoozed items sit in a fold.
+    var result = Model.Result;
+    var now = result.CheckedUtc;
+    string Title(NeedsYouItem i) => string.Format(L[i.TitleKey].Value, i.Args.Cast<object>().ToArray());
+    string Hours(int h) => h % 24 == 0 ? string.Format(L["Queue.Snooze.Days"].Value, h / 24) : string.Format(L["Queue.Snooze.Hours"].Value, h);
+    string Meta(NeedsYouItem i)
+    {
+        if (i.OldestUtc is not { } oldest)
+            return "";
+        var (unit, value) = QueueRules.Age(oldest, now);
+        return string.Format(L["Queue.Oldest"].Value, string.Format(L["Queue.Age." + unit].Value, value));
+    }
+
+    Func<object?, IHtmlContent> snoozedBody =
+        @<ul class="k-adm-queue-list" data-queue="snoozed">
+            @foreach (var item in result.Snoozed)
+            {
+                <li class="k-adm-queue-row" data-queue-item="@item.Key">
+                    <p class="k-adm-queue-text" dir="auto">@Title(item)</p>
+                </li>
+            }
+        </ul>;
+}
+<k-card data-needs-you>
+    <h2 class="k-adm-section-title" id="needs-you">@L["Queue.Heading"] <span class="k-num" dir="ltr">(@result.Items.Count.ToString(CultureInfo.InvariantCulture))</span></h2>
+    @if (result.Items.Count == 0 && result.Failed.Count == 0)
+    {
+        <p class="k-adm-small" data-queue-empty data-overview-empty="@(Model.TilesClear ? "" : null)">@string.Format(L["Queue.Empty"].Value, result.CheckedUtc.ToString("HH:mm", CultureInfo.InvariantCulture))</p>
+    }
+    else
+    {
+        <ul class="k-adm-queue-list" data-queue="items" aria-labelledby="needs-you">
+            @foreach (var item in result.Items)
+            {
+                var level = item.Severity.ToString();
+                var meta = Meta(item);
+                <li class="k-adm-queue-row k-adm-queue-row--@level" data-queue-item="@item.Key" data-level="@level">
+                    <p class="k-adm-queue-text" dir="auto">
+                        <span class="k-adm-queue-dot" aria-hidden="true"></span>
+                        <span class="k-sr">@L["Queue.Level." + level]: </span>@Title(item)
+                        @if (meta.Length > 0)
+                        {
+                            <span class="k-adm-queue-meta">@meta</span>
+                        }
+                    </p>
+                    <div class="k-adm-queue-acts">
+                        <k-button href="@item.Href" kind="filled">@L[item.ActionKey]</k-button>
+                        @if (Model.CanSnooze && Model.SnoozeHours.Count > 0)
+                        {
+                            <details class="k-adm-snooze">
+                                <summary class="k-adm-snooze-btn">@L["Queue.Snooze"]</summary>
+                                <form class="k-adm-snooze-menu" method="post" action="~/admin/queue/snooze">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="key" value="@item.Key"/>
+                                    @foreach (var h in Model.SnoozeHours)
+                                    {
+                                        <button type="submit" class="k-adm-snooze-opt" name="hours" value="@h">@Hours(h)</button>
+                                    }
+                                </form>
+                            </details>
+                        }
+                    </div>
+                </li>
+            }
+            @foreach (var failed in result.Failed)
+            {
+                <li class="k-adm-queue-row k-adm-queue-row--Info" data-queue-failed="@failed.Group" data-level="Info">
+                    <p class="k-adm-queue-text" dir="auto">
+                        <span class="k-adm-queue-dot" aria-hidden="true"></span>@string.Format(L["Queue.CheckFailed"].Value, L["Queue.Group." + failed.Group].Value)
+                    </p>
+                    <div class="k-adm-queue-acts">
+                        <k-button href="~/admin" kind="glass">@L["Queue.TryAgain"]</k-button>
+                    </div>
+                </li>
+            }
+        </ul>
+    }
+    @if (result.Snoozed.Count > 0)
+    {
+        <partial name="K/_Fold" model='new KFoldVm("queue-snoozed", string.Format(L["Queue.SnoozedFold"].Value, result.Snoozed.Count), false, snoozedBody(null), null, null, 3)' />
+    }
+</k-card>

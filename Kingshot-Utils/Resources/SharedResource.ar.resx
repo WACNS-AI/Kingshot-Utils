@@ -4704,4 +4704,71 @@
   <data name="StyleGuide.K.GameArt" xml:space="preserve"><value>صور اللعبة</value></data>
   <data name="StyleGuide.K.GameArt.Sample" xml:space="preserve"><value>بطل تجريبي</value></data>
   <data name="StyleGuide.K.GameArt.Gear" xml:space="preserve"><value>عتاد تجريبي</value></data>
+  <data name="Admin.Jobs.Done.queue-snoozed" xml:space="preserve"><value>تم التأجيل. سيعود عندما ينتهي الوقت أو عندما يزداد عدد العناصر المنتظرة.</value></data>
+  <data name="Queue.Heading" xml:space="preserve"><value>بانتظارك</value></data>
+  <data name="Queue.Empty" xml:space="preserve"><value>لا شيء بانتظارك. آخر فحص عند {0} بتوقيت UTC.</value></data>
+  <data name="Queue.Oldest" xml:space="preserve"><value>الأقدم: {0}.</value></data>
+  <data name="Queue.Age.Minutes" xml:space="preserve"><value>{0} دقيقة</value></data>
+  <data name="Queue.Age.Hours" xml:space="preserve"><value>{0} ساعة</value></data>
+  <data name="Queue.Age.Days" xml:space="preserve"><value>{0} يوم</value></data>
+  <data name="Queue.Level.Bad" xml:space="preserve"><value>مشكلة</value></data>
+  <data name="Queue.Level.Warn" xml:space="preserve"><value>للمراجعة</value></data>
+  <data name="Queue.Level.Info" xml:space="preserve"><value>ملاحظة</value></data>
+  <data name="Queue.Action.Review" xml:space="preserve"><value>مراجعة</value></data>
+  <data name="Queue.Action.Open" xml:space="preserve"><value>فتح</value></data>
+  <data name="Queue.Action.Approve" xml:space="preserve"><value>اعتماد</value></data>
+  <data name="Queue.Snooze" xml:space="preserve"><value>تأجيل</value></data>
+  <data name="Queue.Snooze.Hours" xml:space="preserve"><value>{0} ساعة</value></data>
+  <data name="Queue.Snooze.Days" xml:space="preserve"><value>{0} يوم</value></data>
+  <data name="Queue.SnoozedFold" xml:space="preserve"><value>{0} مؤجَّل</value></data>
+  <data name="Queue.CheckFailed" xml:space="preserve"><value>تعذّر فحص: {0}.</value></data>
+  <data name="Queue.TryAgain" xml:space="preserve"><value>حاول مجددًا</value></data>
+  <data name="Queue.BadgeLabel" xml:space="preserve"><value>{0} عنصر بانتظارك</value></data>
+  <data name="Queue.Group.claims" xml:space="preserve"><value>طلبات الملكية</value></data>
+  <data name="Queue.Group.privacy" xml:space="preserve"><value>طلبات الخصوصية</value></data>
+  <data name="Queue.Group.codes" xml:space="preserve"><value>رموز الهدايا</value></data>
+  <data name="Queue.Group.sources" xml:space="preserve"><value>مصادر البيانات</value></data>
+  <data name="Queue.Group.redeem" xml:space="preserve"><value>عمليات الاسترداد</value></data>
+  <data name="Queue.Claims.Open" xml:space="preserve"><value>طلبات ملكية بانتظار المراجعة: {0}.</value></data>
+  <data name="Queue.Removals.Pending" xml:space="preserve"><value>طلبات خصوصية بانتظار القرار: {0}. مدة المراجعة الموعودة: {1} يومًا.</value></data>
+  <data name="Queue.Codes.Pending" xml:space="preserve"><value>رموز هدايا بانتظار الاعتماد: {0}.</value></data>
+  <data name="Queue.Sources.Gift.Failing" xml:space="preserve"><value>مصدر رموز الهدايا "{0}" يفشل منذ {1} ساعة.</value></data>
+  <data name="Queue.Sources.Gift.NeverRead" xml:space="preserve"><value>مصدر رموز الهدايا "{0}" لم يُقرأ بنجاح من قبل.</value></data>
+  <data name="Queue.Sources.Api.Failing" xml:space="preserve"><value>واجهة MightPulse: فشل {0}% من {1} طلبًا في آخر {2} دقيقة.</value></data>
+  <data name="Queue.Sources.Site.Failing" xml:space="preserve"><value>قارئ الموقع: فشل {0}% من {1} قراءة في آخر {2} دقيقة.</value></data>
+  <data name="Queue.Redeem.Failed" xml:space="preserve"><value>فشلت {0} عملية استرداد في آخر {1} ساعة ({2}%).</value></data>
+  <data name="Settings.AdminQueue.Enabled" xml:space="preserve"><value>إظهار بطاقة «بانتظارك»</value></data>
+  <data name="Settings.AdminQueue.EnabledHelp" xml:space="preserve"><value>عند الإيقاف تعود بلاطتا الطلبات والرموز القديمتان في نظرة عامة.</value></data>
+  <data name="Settings.AdminQueue.CacheSeconds" xml:space="preserve"><value>مدة تخزين القائمة مؤقتًا</value></data>
+  <data name="Settings.AdminQueue.CacheSecondsHelp" xml:space="preserve"><value>المدة التي تبقى فيها القائمة قبل فحصها من جديد. القيمة 0 تفحص عند كل صفحة.</value></data>
+  <data name="Settings.AdminQueue.SourceTimeoutMs" xml:space="preserve"><value>المهلة لكل فحص</value></data>
+  <data name="Settings.AdminQueue.SourceTimeoutMsHelp" xml:space="preserve"><value>الفحص الذي يستغرق أكثر يظهر كـ «تعذّر الفحص» وتبقى بقية القائمة ظاهرة.</value></data>
+  <data name="Settings.AdminQueue.HeaderBadge" xml:space="preserve"><value>العدد في رأس الإدارة</value></data>
+  <data name="Settings.AdminQueue.HeaderBadgeHelp" xml:space="preserve"><value>إظهار عدد صغير بجانب اسم الموقع عندما يحتاج شيء إلى نظرة.</value></data>
+  <data name="Settings.AdminQueue.SnoozeHours" xml:space="preserve"><value>خيارات التأجيل</value></data>
+  <data name="Settings.AdminQueue.SnoozeHoursHelp" xml:space="preserve"><value>ساعات تفصل بينها فواصل. يبقى العنصر المؤجَّل مخفيًا حتى ينتهي الوقت أو يزداد عدده.</value></data>
+  <data name="Settings.AdminQueue.GroupsOff" xml:space="preserve"><value>المجموعات المخفية</value></data>
+  <data name="Settings.AdminQueue.GroupsOffHelp" xml:space="preserve"><value>مجموعة في كل سطر (claims، privacy، codes، sources، redeem). لا تظهر هذه في القائمة.</value></data>
+  <data name="Settings.AdminQueue.ClaimBadHours" xml:space="preserve"><value>يصبح الطلب مشكلة بعد</value></data>
+  <data name="Settings.AdminQueue.ClaimBadHoursHelp" xml:space="preserve"><value>طلب الملكية الذي ينتظر أكثر من هذه المدة يتحول إلى الأحمر.</value></data>
+  <data name="Settings.AdminQueue.ReviewWarnHours" xml:space="preserve"><value>تحتاج مراجعة لقطة الشاشة إلى نظرة بعد</value></data>
+  <data name="Settings.AdminQueue.ReviewWarnHoursHelp" xml:space="preserve"><value>تُستخدم عند وصول فحص لقطات الشاشة. ضعف هذه المدة يتحول إلى الأحمر.</value></data>
+  <data name="Settings.AdminQueue.SourceStaleHours" xml:space="preserve"><value>يُحتسب المصدر الفاشل بعد</value></data>
+  <data name="Settings.AdminQueue.SourceStaleHoursHelp" xml:space="preserve"><value>يُدرج مصدر رموز الهدايا الفاشل بعد مرور هذه المدة دون قراءة ناجحة.</value></data>
+  <data name="Settings.AdminQueue.ApiFailPercent" xml:space="preserve"><value>نسبة الطلبات الفاشلة التي تُظهر عنصرًا</value></data>
+  <data name="Settings.AdminQueue.ApiFailPercentHelp" xml:space="preserve"><value>نسبة طلبات واجهة MightPulse أو الموقع التي فشلت في النافذة الزمنية.</value></data>
+  <data name="Settings.AdminQueue.ApiFailMinCalls" xml:space="preserve"><value>أقل عدد من الطلبات قبل احتساب النسبة</value></data>
+  <data name="Settings.AdminQueue.ApiFailMinCallsHelp" xml:space="preserve"><value>إذا كان عدد الطلبات في النافذة أقل من هذا تُتجاهل نسبة الفشل.</value></data>
+  <data name="Settings.AdminQueue.ApiFailWindowMinutes" xml:space="preserve"><value>نافذة الطلبات الفاشلة</value></data>
+  <data name="Settings.AdminQueue.ApiFailWindowMinutesHelp" xml:space="preserve"><value>المدة التي تنظر إليها نسبة الفشل إلى الوراء.</value></data>
+  <data name="Settings.AdminQueue.RedeemFailMin" xml:space="preserve"><value>عمليات الاسترداد الفاشلة التي تُظهر تنبيهًا</value></data>
+  <data name="Settings.AdminQueue.RedeemFailMinHelp" xml:space="preserve"><value>عدد الفاشلة في النافذة يساوي هذا الرقم أو أكثر يضع عنصرًا في القائمة.</value></data>
+  <data name="Settings.AdminQueue.RedeemFailPercent" xml:space="preserve"><value>نسبة الفشل التي تتحول إلى الأحمر</value></data>
+  <data name="Settings.AdminQueue.RedeemFailPercentHelp" xml:space="preserve"><value>عندما تفشل هذه النسبة من عمليات الاسترداد في النافذة يصبح العنصر مشكلة بدل أن يكون للمراجعة.</value></data>
+  <data name="Settings.AdminQueue.RedeemWindowHours" xml:space="preserve"><value>نافذة عمليات الاسترداد الفاشلة</value></data>
+  <data name="Settings.AdminQueue.RedeemWindowHoursHelp" xml:space="preserve"><value>المدة التي تُحتسب فيها عمليات الاسترداد الفاشلة.</value></data>
+  <data name="Settings.AdminQueue.I18nWarnCount" xml:space="preserve"><value>النصوص الناقصة التي تُظهر تنبيهًا</value></data>
+  <data name="Settings.AdminQueue.I18nWarnCountHelp" xml:space="preserve"><value>تُستخدم عند وصول فحص اللغات. فوق هذا العدد من النصوص الناقصة يصبح العنصر للمراجعة لا ملاحظة.</value></data>
+  <data name="Settings.Privacy.RemovalReviewTargetDays" xml:space="preserve"><value>الأيام الموعودة لطلب الخصوصية</value></data>
+  <data name="Settings.Privacy.RemovalReviewTargetDaysHelp" xml:space="preserve"><value>مدة المراجعة الموعودة لمن يطلب الإزالة. الطلب الأقدم منها يتحول إلى الأحمر في القائمة.</value></data>
 </root>
