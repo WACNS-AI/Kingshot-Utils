@@ -225,6 +225,7 @@ public sealed class AdminEventsController(
     }
 
     [HttpGet("{id:long}/signups.csv")]
+    [Authorize(Policy = AdminAuth.OwnerPolicy)]
     public async Task<IActionResult> Csv(long id, CancellationToken ct)
     {
         if (await LoadAsync(id, ct) is not ({ } ev, { } type))

@@ -423,6 +423,7 @@ public sealed class AdminGiftRedeemController(
 
     [HttpPost("proxies/clear")]
     [ValidateAntiForgeryToken]
+    [Authorize(Policy = AdminAuth.OwnerPolicy)]
     public async Task<IActionResult> ClearProxies(CancellationToken ct)
     {
         if (proxyTasks.Running)

@@ -192,6 +192,7 @@ public sealed class AdminCrawlerController(
 
     [HttpPost("reseed")]
     [ValidateAntiForgeryToken]
+    [Authorize(Policy = AdminAuth.OwnerPolicy)]
     public async Task<IActionResult> Reseed(CancellationToken ct)
     {
         await crawler.ReseedAsync(time.GetUtcNow(), ct);
@@ -201,6 +202,7 @@ public sealed class AdminCrawlerController(
 
     [HttpPost("clear")]
     [ValidateAntiForgeryToken]
+    [Authorize(Policy = AdminAuth.OwnerPolicy)]
     public async Task<IActionResult> Clear(CancellationToken ct)
     {
         await crawler.ClearQueueAsync(ct);

@@ -85,6 +85,7 @@ public sealed class AdminDataController(
 
     [HttpPost("delete")]
     [ValidateAntiForgeryToken]
+    [Authorize(Policy = AdminAuth.OwnerPolicy)]
     public async Task<IActionResult> Delete([FromForm] string? resourceKey, CancellationToken ct)
     {
         if (!MightPulseResource.TryParse(resourceKey, out var resource) || resource is null)
@@ -98,6 +99,7 @@ public sealed class AdminDataController(
 
     [HttpPost("delete-all")]
     [ValidateAntiForgeryToken]
+    [Authorize(Policy = AdminAuth.OwnerPolicy)]
     public async Task<IActionResult> DeleteAll([FromForm] string? confirm, CancellationToken ct)
     {
         if (!string.Equals(confirm?.Trim(), DeleteAllWord, StringComparison.Ordinal))
@@ -139,6 +141,7 @@ public sealed class AdminDataController(
 
     [HttpPost("images-clear")]
     [ValidateAntiForgeryToken]
+    [Authorize(Policy = AdminAuth.OwnerPolicy)]
     public async Task<IActionResult> ClearImages(CancellationToken ct)
     {
         await images.ClearAsync(ct);

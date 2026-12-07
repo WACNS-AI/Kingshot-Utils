@@ -29,11 +29,11 @@ public static class AdminNavigation
         ]),
         new("members", "Admin.Cat.Members", [
             new("users", "/admin/users", "Admin.Tab.Users"),
-            new("claims", "/admin/claims", "Admin.Tab.Claims", true),
+            new("claims", "/admin/claims", "Admin.Tab.Claims"),
             new("plans", "/admin/plans", "Admin.Tab.Plans"),
             new("access", "/admin/access", "Admin.Tab.Access"),
             new("providers", "/admin/providers", "Admin.Tab.Providers"),
-            new("removals", "/admin/removals", "Admin.Tab.Removals", true),
+            new("removals", "/admin/removals", "Admin.Tab.Removals"),
         ]),
         new("datasources", "Admin.Cat.DataSources", [
             new("apiaccounts", "/admin/api-accounts", "Admin.Tab.ApiAccounts"),
@@ -49,7 +49,7 @@ public static class AdminNavigation
             new("controls", "/admin/controls", "Admin.Tab.Controls", true),
             new("password", "/admin/password", "Admin.Tab.Password"),
             new("traffic", "/admin/traffic", "Admin.Tab.Traffic"),
-            new("blocking", "/admin/blocking", "Admin.Tab.Blocking", true),
+            new("blocking", "/admin/blocking", "Admin.Tab.Blocking"),
             new("audit", "/admin/audit", "Admin.Tab.Audit"),
             new("errors", "/admin/errors", "Admin.Tab.Errors"),
             new("logs", "/admin/logs", "Admin.Tab.Logs"),

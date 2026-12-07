@@ -24,6 +24,7 @@ public sealed class AdminHistoryController(HistoryStore history, ISiteSettingsSe
 
     [HttpPost("settings")]
     [ValidateAntiForgeryToken]
+    [Authorize(Policy = AdminAuth.OwnerPolicy)]
     public async Task<IActionResult> Save([FromForm] HistorySettingsForm form, CancellationToken ct)
     {
         var errors = HistorySettingsForm
