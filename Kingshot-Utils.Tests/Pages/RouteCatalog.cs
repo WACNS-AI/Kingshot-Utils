@@ -159,6 +159,8 @@ public static class RouteCatalog
         new("admin/providers", PageKind.Html, PageAccess.Owner),
         new("admin/removals", PageKind.Html, PageAccess.Owner),
         new("admin/settings", PageKind.Html, PageAccess.Owner),
+        new("admin/alliances", PageKind.Html, PageAccess.Owner),
+        new("admin/alliances/open", PageKind.Redirect, PageAccess.Owner),
         new("admin/alliances/{kid:int}/{tag}/accent", PageKind.Html, PageAccess.Owner),
         new("admin/site-log", PageKind.Html, PageAccess.Owner),
         new("admin/site-log/{id:long}", PageKind.Html, PageAccess.Owner),
