@@ -7663,3 +7663,130 @@
     min-block-size: 44px;
   }
 }
+/* Notifications page (/notifications): inbox, alert settings, and the unread badge in the account menu. Logical properties only. */
+@layer k-pages {
+  .k-notify-stack,
+  .k-notify-form,
+  .k-notify-inbox,
+  .k-notify-sec,
+  .k-notify-group {
+    display: grid;
+    gap: var(--k-space-4);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .k-notify-inbox,
+  .k-notify-sec {
+    padding: var(--k-space-5);
+  }
+
+  .k-notify-head,
+  .k-notify-times {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--k-space-3);
+  }
+
+  .k-notify-count,
+  .k-notify-foot,
+  .k-notify-help,
+  .k-notify-pref-help,
+  .k-notify-body,
+  .k-notify-time {
+    margin: 0;
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-notify-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-notify-item + .k-notify-item,
+  .k-notify-pref {
+    border-block-start: 1px solid var(--k-line);
+  }
+
+  .k-notify-row {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: var(--k-space-3);
+    inline-size: 100%;
+    min-block-size: var(--k-tap);
+    padding: var(--k-space-3) var(--k-space-2);
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .k-notify-dot {
+    inline-size: 0.6rem;
+    block-size: 0.6rem;
+    margin-block-start: 0.4rem;
+    border-radius: 50%;
+  }
+
+  [data-unread="true"] .k-notify-dot {
+    background: var(--k-accent);
+  }
+
+  [data-unread="true"] .k-notify-title {
+    font-weight: 700;
+  }
+
+  .k-notify-text {
+    display: grid;
+    gap: var(--k-space-1);
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .k-notify-legend {
+    color: var(--k-text-2);
+    font-weight: 600;
+  }
+
+  .k-notify-pref {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--k-space-2) var(--k-space-4);
+    padding-block: var(--k-space-3);
+  }
+
+  .k-notify-pref-name {
+    margin: 0;
+    font-weight: 500;
+  }
+
+  .k-notify-pref-cells {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--k-space-4);
+  }
+
+  .k-notify-pref-extra {
+    flex-basis: 100%;
+  }
+
+  .k-notify-badge {
+    margin-inline-start: var(--k-space-2);
+    padding: 0 var(--k-space-2);
+    border-radius: var(--k-radius-pill);
+    background: var(--k-accent);
+    color: var(--k-on-accent);
+    font-size: var(--k-text-xs);
+    font-weight: 700;
+  }
+}

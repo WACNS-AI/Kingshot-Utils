@@ -3956,4 +3956,81 @@
   <data name="Admin.Notify.Log.Status.sent" xml:space="preserve"><value>Sent</value></data>
   <data name="Admin.Notify.Log.Status.failed" xml:space="preserve"><value>Failed</value></data>
   <data name="Admin.Notify.Log.Status.skipped" xml:space="preserve"><value>Skipped</value></data>
+  <data name="Feature.notifications.manage.Name" xml:space="preserve"><value>Notifications</value></data>
+  <data name="Feature.notifications.manage.Description" xml:space="preserve"><value>The Notifications page: the inbox of alerts and the choices for which alerts to get, quiet hours and lock-screen privacy.</value></data>
+  <data name="Page.notifications.Words" xml:space="preserve"><value>notifications, alerts, inbox, messages, quiet hours, settings</value></data>
+  <data name="Notify.Setting.InboxPageSize" xml:space="preserve"><value>Inbox page size</value></data>
+  <data name="Notify.Setting.InboxPageSize.Help" xml:space="preserve"><value>How many alerts one page of a user's inbox shows.</value></data>
+  <data name="Notify.Setting.InboxCountCache" xml:space="preserve"><value>Unread count cache</value></data>
+  <data name="Notify.Setting.InboxCountCache.Help" xml:space="preserve"><value>How long the unread number beside Notifications in the account menu is kept before it is counted again (0 = count every time).</value></data>
+  <data name="Notify.Page.Title" xml:space="preserve"><value>Notifications</value></data>
+  <data name="Notify.Page.Lede" xml:space="preserve"><value>Your alerts, and which ones you want.</value></data>
+  <data name="Notify.Page.Tabs" xml:space="preserve"><value>Notifications sections</value></data>
+  <data name="Notify.Tab.Inbox" xml:space="preserve"><value>Inbox</value></data>
+  <data name="Notify.Tab.Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Notify.State.AlertsOff" xml:space="preserve"><value>Alerts are switched off on this site for now.</value></data>
+  <data name="Notify.Inbox.Empty" xml:space="preserve"><value>No alerts yet.</value></data>
+  <data name="Notify.Inbox.EmptyBody" xml:space="preserve"><value>When a code drops or your lineup is posted, it shows here.</value></data>
+  <data name="Notify.Inbox.ChooseAlerts" xml:space="preserve"><value>Choose your alerts</value></data>
+  <data name="Notify.Inbox.Unread" xml:space="preserve"><value>{0} unread</value></data>
+  <data name="Notify.Inbox.AllRead" xml:space="preserve"><value>All read</value></data>
+  <data name="Notify.Inbox.MarkAll" xml:space="preserve"><value>Mark all read</value></data>
+  <data name="Notify.Inbox.UnreadMark" xml:space="preserve"><value>Unread</value></data>
+  <data name="Notify.Inbox.Kept" xml:space="preserve"><value>Alerts are kept for {0} days.</value></data>
+  <data name="Notify.Ago.Now" xml:space="preserve"><value>Just now</value></data>
+  <data name="Notify.Ago.Minutes.One" xml:space="preserve"><value>1 min ago</value></data>
+  <data name="Notify.Ago.Minutes.Two" xml:space="preserve"><value>{0} min ago</value></data>
+  <data name="Notify.Ago.Minutes.Few" xml:space="preserve"><value>{0} min ago</value></data>
+  <data name="Notify.Ago.Minutes.Many" xml:space="preserve"><value>{0} min ago</value></data>
+  <data name="Notify.Ago.Minutes.Other" xml:space="preserve"><value>{0} min ago</value></data>
+  <data name="Notify.Ago.Hours.One" xml:space="preserve"><value>1 hour ago</value></data>
+  <data name="Notify.Ago.Hours.Two" xml:space="preserve"><value>{0} hours ago</value></data>
+  <data name="Notify.Ago.Hours.Few" xml:space="preserve"><value>{0} hours ago</value></data>
+  <data name="Notify.Ago.Hours.Many" xml:space="preserve"><value>{0} hours ago</value></data>
+  <data name="Notify.Ago.Hours.Other" xml:space="preserve"><value>{0} hours ago</value></data>
+  <data name="Notify.Ago.Days.One" xml:space="preserve"><value>1 day ago</value></data>
+  <data name="Notify.Ago.Days.Two" xml:space="preserve"><value>{0} days ago</value></data>
+  <data name="Notify.Ago.Days.Few" xml:space="preserve"><value>{0} days ago</value></data>
+  <data name="Notify.Ago.Days.Many" xml:space="preserve"><value>{0} days ago</value></data>
+  <data name="Notify.Ago.Days.Other" xml:space="preserve"><value>{0} days ago</value></data>
+  <data name="Notify.Saved" xml:space="preserve"><value>Saved.</value></data>
+  <data name="Notify.SaveFailed" xml:space="preserve"><value>Could not save. Try again.</value></data>
+  <data name="Notify.Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Notify.Choose.Title" xml:space="preserve"><value>Choose your alerts</value></data>
+  <data name="Notify.Col.inapp" xml:space="preserve"><value>In app</value></data>
+  <data name="Notify.Col.push" xml:space="preserve"><value>Push</value></data>
+  <data name="Notify.Pref.gift.code.new.Help" xml:space="preserve"><value>A new gift code is published.</value></data>
+  <data name="Notify.Pref.gift.code.expiring.Help" xml:space="preserve"><value>A code you have not used is about to expire.</value></data>
+  <data name="Notify.Pref.gift.autoclaimed.Help" xml:space="preserve"><value>Your auto-redeem claimed a code for you.</value></data>
+  <data name="Notify.Pref.event.new.Help" xml:space="preserve"><value>A new event is added to the schedule.</value></data>
+  <data name="Notify.Pref.schedule.starting.Help" xml:space="preserve"><value>An event is about to start.</value></data>
+  <data name="Notify.Pref.schedule.rescheduled.Help" xml:space="preserve"><value>An event you follow changes its time.</value></data>
+  <data name="Notify.Pref.lineup.published.Help" xml:space="preserve"><value>Your team and row, when a lineup is posted.</value></data>
+  <data name="Notify.Pref.signup.promoted.Help" xml:space="preserve"><value>You moved up from the waitlist.</value></data>
+  <data name="Notify.Pref.signup.waitlisted.Help" xml:space="preserve"><value>You were put on the waitlist.</value></data>
+  <data name="Notify.Pref.kvk.day.ended.Help" xml:space="preserve"><value>A KvK day has ended.</value></data>
+  <data name="Notify.Pref.kvk.ranks.final.Help" xml:space="preserve"><value>The final KvK standings are in.</value></data>
+  <data name="Notify.Pref.bear.results.Help" xml:space="preserve"><value>The results of a Bear Hunt you took part in.</value></data>
+  <data name="Notify.Pref.target.alert.Help" xml:space="preserve"><value>Something changed for a player you track.</value></data>
+  <data name="Notify.Pref.claim.decided.Help" xml:space="preserve"><value>A staff answer to your player claim.</value></data>
+  <data name="Notify.Pref.account.verified.Help" xml:space="preserve"><value>Your player was verified.</value></data>
+  <data name="Notify.Pref.account.welcome.Help" xml:space="preserve"><value>A short welcome when you first sign in.</value></data>
+  <data name="Notify.Pref.site.changelog.Help" xml:space="preserve"><value>What is new on the site.</value></data>
+  <data name="Notify.Pref.admin.removal.Help" xml:space="preserve"><value>A removal request needs a look.</value></data>
+  <data name="Notify.Scope.Label" xml:space="preserve"><value>Which events</value></data>
+  <data name="Notify.Scope.Help" xml:space="preserve"><value>Applies to new-event and starting-soon alerts.</value></data>
+  <data name="Notify.Scope.mine" xml:space="preserve"><value>Only events I signed up for</value></data>
+  <data name="Notify.Scope.kingdom" xml:space="preserve"><value>My kingdom</value></data>
+  <data name="Notify.Scope.all" xml:space="preserve"><value>All events</value></data>
+  <data name="Notify.Quiet.Title" xml:space="preserve"><value>Quiet hours</value></data>
+  <data name="Notify.Quiet.Switch" xml:space="preserve"><value>Pause push during quiet hours</value></data>
+  <data name="Notify.Quiet.From" xml:space="preserve"><value>From</value></data>
+  <data name="Notify.Quiet.To" xml:space="preserve"><value>To</value></data>
+  <data name="Notify.Quiet.Zone" xml:space="preserve"><value>Time zone:</value></data>
+  <data name="Notify.Quiet.ChangeZone" xml:space="preserve"><value>Change in Account</value></data>
+  <data name="Notify.Quiet.Help" xml:space="preserve"><value>In-app alerts still arrive. Push waits until quiet hours end and is skipped if it is out of date by then.</value></data>
+  <data name="Notify.Error.QuietTimes" xml:space="preserve"><value>Pick a start and an end time.</value></data>
+  <data name="Notify.Privacy.Title" xml:space="preserve"><value>Privacy</value></data>
+  <data name="Notify.Privacy.Switch" xml:space="preserve"><value>Hide details on my lock screen</value></data>
+  <data name="Notify.Privacy.Help" xml:space="preserve"><value>Push then says only that you have a new alert.</value></data>
 </root>

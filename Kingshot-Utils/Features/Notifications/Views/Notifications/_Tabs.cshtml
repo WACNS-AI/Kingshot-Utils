@@ -1,0 +1,7 @@
+@* The two tabs of the Notifications page. Model: the open tab ("inbox" or "settings") and the unread count to show on the inbox tab. *@
+@model (string Active, int Unread)
+<partial name="K/_Tabs" model='new KTabsVm(L["Notify.Page.Tabs"].Value, new[]
+{
+    new KTabVm(L["Notify.Tab.Inbox"].Value, "/notifications", Model.Active == "inbox", Model.Unread > 0 ? Model.Unread : null),
+    new KTabVm(L["Notify.Tab.Settings"].Value, "/notifications/settings", Model.Active == "settings"),
+})' />

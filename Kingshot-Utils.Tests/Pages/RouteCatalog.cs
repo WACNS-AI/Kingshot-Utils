@@ -48,6 +48,8 @@ public static class RouteCatalog
         new("Home/Index", PageKind.Html, PageAccess.Anyone),
         new("Home/Error", PageKind.Html, PageAccess.Anyone),
         new("account", PageKind.Html, PageAccess.User),
+        new("notifications", PageKind.Html, PageAccess.User),
+        new("notifications/settings", PageKind.Html, PageAccess.User),
         // Seeded: claims on, another account holds the id, so the form renders (otherwise it redirects to /account).
         new("account/claim", PageKind.Html, PageAccess.User),
         // The sample is a well-formed token that matches no link: the page answers with the "link not valid" page (404).

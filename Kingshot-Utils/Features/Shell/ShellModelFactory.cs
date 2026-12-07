@@ -7,6 +7,7 @@ using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.GiftCodes;
 using Kingshot_Utils.Features.History;
 using Kingshot_Utils.Features.Mood;
+using Kingshot_Utils.Features.Notifications;
 using Kingshot_Utils.Features.Theming;
 using Kingshot_Utils.Localization;
 using Microsoft.AspNetCore.Diagnostics;
@@ -88,6 +89,25 @@ public static class ShellModelFactory
             log.LogWarning(ex, "Alliance colour unavailable; rendering with the theme accent");
         }
 
+        // The unread count beside "Notifications" in the account menu: null hides the link (signed out, or the owner switched the page off);
+        // a count that cannot be read only costs the number.
+        int? unreadAlerts = null;
+        if (visitor.UserId is { } alertUserId)
+        {
+            try
+            {
+                if (await services.GetRequiredService<IAccessService>().CanAsync(NotifyFeatures.Manage, ct))
+                {
+                    unreadAlerts = 0;
+                    unreadAlerts = await services.GetRequiredService<IInboxCounter>().UnreadAsync(alertUserId, ct);
+                }
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                log.LogWarning(ex, "Unread alerts unavailable; rendering without the count");
+            }
+        }
+
         return new ShellModel(
             ui.Name,
             ui.TextInfo.IsRightToLeft,
@@ -111,7 +131,10 @@ public static class ShellModelFactory
             visitor.DisplayName,
             visitor.AvatarUrl,
             DateTime.UtcNow
-        );
+        )
+        {
+            UnreadAlerts = unreadAlerts,
+        };
     }
 
     /// <summary>

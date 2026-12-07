@@ -4,6 +4,7 @@ using Kingshot_Utils.Features.BearHunt;
 using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.GiftCodes;
 using Kingshot_Utils.Features.History;
+using Kingshot_Utils.Features.Notifications;
 using Microsoft.Extensions.Localization;
 
 namespace Kingshot_Utils.Features.Search;
@@ -60,6 +61,7 @@ public static class PageCatalog
     private static readonly PageRow[] Extras =
     [
         new("advisor", "/advisor", "Page.Advisor"),
+        new("notifications", "/notifications", "Notify.Page.Title", NotifyFeatures.Manage, PageAudience.SignedIn),
         new("pairings", "/kvk/matchups", "Page.Pairings", "kvk.matchups"),
         new("compare-players", "/players/compare", "Page.ComparePlayers", "player.compare"),
         new("compare-alliances", "/alliances/compare", "Page.CompareAlliances", "alliance.compare"),

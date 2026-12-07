@@ -3956,4 +3956,81 @@
   <data name="Admin.Notify.Log.Status.sent" xml:space="preserve"><value>أُرسل</value></data>
   <data name="Admin.Notify.Log.Status.failed" xml:space="preserve"><value>فشل</value></data>
   <data name="Admin.Notify.Log.Status.skipped" xml:space="preserve"><value>تم تخطيه</value></data>
+  <data name="Feature.notifications.manage.Name" xml:space="preserve"><value>الإشعارات</value></data>
+  <data name="Feature.notifications.manage.Description" xml:space="preserve"><value>صفحة الإشعارات: صندوق التنبيهات واختيار التنبيهات التي تصلك وساعات الهدوء وخصوصية شاشة القفل.</value></data>
+  <data name="Page.notifications.Words" xml:space="preserve"><value>إشعارات, تنبيهات, صندوق, رسائل, ساعات الهدوء, إعدادات</value></data>
+  <data name="Notify.Setting.InboxPageSize" xml:space="preserve"><value>حجم صفحة الصندوق</value></data>
+  <data name="Notify.Setting.InboxPageSize.Help" xml:space="preserve"><value>عدد التنبيهات في صفحة واحدة من صندوق المستخدم.</value></data>
+  <data name="Notify.Setting.InboxCountCache" xml:space="preserve"><value>تخزين عدد غير المقروء</value></data>
+  <data name="Notify.Setting.InboxCountCache.Help" xml:space="preserve"><value>المدة التي يُحفظ فيها الرقم بجانب الإشعارات في قائمة الحساب قبل إعادة عدّه (0 = العد في كل مرة).</value></data>
+  <data name="Notify.Page.Title" xml:space="preserve"><value>الإشعارات</value></data>
+  <data name="Notify.Page.Lede" xml:space="preserve"><value>تنبيهاتك، وما تريد أن يصلك منها.</value></data>
+  <data name="Notify.Page.Tabs" xml:space="preserve"><value>أقسام الإشعارات</value></data>
+  <data name="Notify.Tab.Inbox" xml:space="preserve"><value>الصندوق</value></data>
+  <data name="Notify.Tab.Settings" xml:space="preserve"><value>الإعدادات</value></data>
+  <data name="Notify.State.AlertsOff" xml:space="preserve"><value>التنبيهات متوقفة على الموقع حاليًا.</value></data>
+  <data name="Notify.Inbox.Empty" xml:space="preserve"><value>لا توجد تنبيهات بعد.</value></data>
+  <data name="Notify.Inbox.EmptyBody" xml:space="preserve"><value>عندما يصدر كود جديد أو يُنشر توزيعك، سيظهر هنا.</value></data>
+  <data name="Notify.Inbox.ChooseAlerts" xml:space="preserve"><value>اختر تنبيهاتك</value></data>
+  <data name="Notify.Inbox.Unread" xml:space="preserve"><value>{0} غير مقروء</value></data>
+  <data name="Notify.Inbox.AllRead" xml:space="preserve"><value>تمت قراءة الكل</value></data>
+  <data name="Notify.Inbox.MarkAll" xml:space="preserve"><value>تعليم الكل كمقروء</value></data>
+  <data name="Notify.Inbox.UnreadMark" xml:space="preserve"><value>غير مقروء</value></data>
+  <data name="Notify.Inbox.Kept" xml:space="preserve"><value>تُحفظ التنبيهات لمدة {0} يومًا.</value></data>
+  <data name="Notify.Ago.Now" xml:space="preserve"><value>الآن</value></data>
+  <data name="Notify.Ago.Minutes.One" xml:space="preserve"><value>قبل دقيقة</value></data>
+  <data name="Notify.Ago.Minutes.Two" xml:space="preserve"><value>قبل دقيقتين</value></data>
+  <data name="Notify.Ago.Minutes.Few" xml:space="preserve"><value>قبل {0} دقائق</value></data>
+  <data name="Notify.Ago.Minutes.Many" xml:space="preserve"><value>قبل {0} دقيقة</value></data>
+  <data name="Notify.Ago.Minutes.Other" xml:space="preserve"><value>قبل {0} دقيقة</value></data>
+  <data name="Notify.Ago.Hours.One" xml:space="preserve"><value>قبل ساعة</value></data>
+  <data name="Notify.Ago.Hours.Two" xml:space="preserve"><value>قبل ساعتين</value></data>
+  <data name="Notify.Ago.Hours.Few" xml:space="preserve"><value>قبل {0} ساعات</value></data>
+  <data name="Notify.Ago.Hours.Many" xml:space="preserve"><value>قبل {0} ساعة</value></data>
+  <data name="Notify.Ago.Hours.Other" xml:space="preserve"><value>قبل {0} ساعة</value></data>
+  <data name="Notify.Ago.Days.One" xml:space="preserve"><value>قبل يوم</value></data>
+  <data name="Notify.Ago.Days.Two" xml:space="preserve"><value>قبل يومين</value></data>
+  <data name="Notify.Ago.Days.Few" xml:space="preserve"><value>قبل {0} أيام</value></data>
+  <data name="Notify.Ago.Days.Many" xml:space="preserve"><value>قبل {0} يومًا</value></data>
+  <data name="Notify.Ago.Days.Other" xml:space="preserve"><value>قبل {0} يوم</value></data>
+  <data name="Notify.Saved" xml:space="preserve"><value>تم الحفظ.</value></data>
+  <data name="Notify.SaveFailed" xml:space="preserve"><value>تعذّر الحفظ. حاول مرة أخرى.</value></data>
+  <data name="Notify.Save" xml:space="preserve"><value>حفظ</value></data>
+  <data name="Notify.Choose.Title" xml:space="preserve"><value>اختر تنبيهاتك</value></data>
+  <data name="Notify.Col.inapp" xml:space="preserve"><value>داخل الموقع</value></data>
+  <data name="Notify.Col.push" xml:space="preserve"><value>إشعار فوري</value></data>
+  <data name="Notify.Pref.gift.code.new.Help" xml:space="preserve"><value>عند نشر كود هدية جديد.</value></data>
+  <data name="Notify.Pref.gift.code.expiring.Help" xml:space="preserve"><value>عند اقتراب انتهاء كود لم تستخدمه.</value></data>
+  <data name="Notify.Pref.gift.autoclaimed.Help" xml:space="preserve"><value>عندما يستلم الاسترداد التلقائي كودًا لك.</value></data>
+  <data name="Notify.Pref.event.new.Help" xml:space="preserve"><value>عند إضافة فعالية جديدة إلى الجدول.</value></data>
+  <data name="Notify.Pref.schedule.starting.Help" xml:space="preserve"><value>عند اقتراب بداية فعالية.</value></data>
+  <data name="Notify.Pref.schedule.rescheduled.Help" xml:space="preserve"><value>عندما يتغير موعد فعالية تتابعها.</value></data>
+  <data name="Notify.Pref.lineup.published.Help" xml:space="preserve"><value>فريقك وصفّك عند نشر التوزيع.</value></data>
+  <data name="Notify.Pref.signup.promoted.Help" xml:space="preserve"><value>عندما تنتقل من قائمة الانتظار إلى مكان.</value></data>
+  <data name="Notify.Pref.signup.waitlisted.Help" xml:space="preserve"><value>عند وضعك في قائمة الانتظار.</value></data>
+  <data name="Notify.Pref.kvk.day.ended.Help" xml:space="preserve"><value>عند انتهاء يوم من أيام حرب الممالك.</value></data>
+  <data name="Notify.Pref.kvk.ranks.final.Help" xml:space="preserve"><value>عند صدور الترتيب النهائي لحرب الممالك.</value></data>
+  <data name="Notify.Pref.bear.results.Help" xml:space="preserve"><value>نتائج صيد الدب الذي شاركت فيه.</value></data>
+  <data name="Notify.Pref.target.alert.Help" xml:space="preserve"><value>عندما يتغير شيء عند لاعب تتابعه.</value></data>
+  <data name="Notify.Pref.claim.decided.Help" xml:space="preserve"><value>رد الإدارة على طلب ربط لاعبك.</value></data>
+  <data name="Notify.Pref.account.verified.Help" xml:space="preserve"><value>عند توثيق لاعبك.</value></data>
+  <data name="Notify.Pref.account.welcome.Help" xml:space="preserve"><value>ترحيب قصير عند أول تسجيل دخول.</value></data>
+  <data name="Notify.Pref.site.changelog.Help" xml:space="preserve"><value>ما الجديد في الموقع.</value></data>
+  <data name="Notify.Pref.admin.removal.Help" xml:space="preserve"><value>طلب إزالة يحتاج إلى مراجعة.</value></data>
+  <data name="Notify.Scope.Label" xml:space="preserve"><value>أي الفعاليات</value></data>
+  <data name="Notify.Scope.Help" xml:space="preserve"><value>ينطبق على تنبيهات الفعالية الجديدة وقرب البداية.</value></data>
+  <data name="Notify.Scope.mine" xml:space="preserve"><value>الفعاليات التي سجّلت فيها فقط</value></data>
+  <data name="Notify.Scope.kingdom" xml:space="preserve"><value>مملكتي</value></data>
+  <data name="Notify.Scope.all" xml:space="preserve"><value>كل الفعاليات</value></data>
+  <data name="Notify.Quiet.Title" xml:space="preserve"><value>ساعات الهدوء</value></data>
+  <data name="Notify.Quiet.Switch" xml:space="preserve"><value>إيقاف الإشعارات الفورية في ساعات الهدوء</value></data>
+  <data name="Notify.Quiet.From" xml:space="preserve"><value>من</value></data>
+  <data name="Notify.Quiet.To" xml:space="preserve"><value>إلى</value></data>
+  <data name="Notify.Quiet.Zone" xml:space="preserve"><value>المنطقة الزمنية:</value></data>
+  <data name="Notify.Quiet.ChangeZone" xml:space="preserve"><value>غيّرها من الحساب</value></data>
+  <data name="Notify.Quiet.Help" xml:space="preserve"><value>تظل التنبيهات داخل الموقع تصل. الإشعار الفوري ينتظر حتى تنتهي ساعات الهدوء ويُتخطى إذا فات وقته.</value></data>
+  <data name="Notify.Error.QuietTimes" xml:space="preserve"><value>اختر وقت البداية ووقت النهاية.</value></data>
+  <data name="Notify.Privacy.Title" xml:space="preserve"><value>الخصوصية</value></data>
+  <data name="Notify.Privacy.Switch" xml:space="preserve"><value>إخفاء التفاصيل على شاشة القفل</value></data>
+  <data name="Notify.Privacy.Help" xml:space="preserve"><value>يكتفي الإشعار الفوري بالقول إن لديك تنبيهًا جديدًا.</value></data>
 </root>

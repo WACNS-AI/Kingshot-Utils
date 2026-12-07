@@ -162,6 +162,10 @@
                         <p class="k-pop-head" dir="auto">@shell.DisplayName</p>
                         <ul class="k-pop-list">
                             <li><a class="k-pop-link" href="~/account">@L["Auth.Nav.Account"]</a></li>
+                            @if (shell.UnreadAlerts is { } unreadAlerts)
+                            {
+                                <li><a class="k-pop-link" href="~/notifications" data-notifications-link>@L["Notify.Page.Title"]@if (unreadAlerts > 0) { <span class="k-notify-badge" data-notify-unread><span class="k-sr">@L["Notify.Inbox.UnreadMark"]: </span>@(unreadAlerts > 99 ? "99+" : unreadAlerts.ToString(System.Globalization.CultureInfo.InvariantCulture))</span> }</a></li>
+                            }
                             <li><a class="k-pop-link" href="~/advisor">@L["Advisor.Title"]</a></li>
                             @if (shell.IsOwner)
                             {
@@ -286,6 +290,10 @@
                     <h3 id="k-more-account" class="k-more-heading">@L["Auth.Nav.Menu"]</h3>
                     <ul class="k-more-list">
                         <li><a class="k-more-link" href="~/advisor">@L["Advisor.Title"]</a></li>
+                        @if (shell.UnreadAlerts is { } unreadMore)
+                        {
+                            <li><a class="k-more-link" href="~/notifications">@L["Notify.Page.Title"]@if (unreadMore > 0) { <span class="k-notify-badge"><span class="k-sr">@L["Notify.Inbox.UnreadMark"]: </span>@(unreadMore > 99 ? "99+" : unreadMore.ToString(System.Globalization.CultureInfo.InvariantCulture))</span> }</a></li>
+                        }
                         <li>
                             <form method="post" action="~/signout">
                                 @Html.AntiForgeryToken()

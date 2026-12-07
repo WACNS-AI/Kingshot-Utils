@@ -11,6 +11,14 @@
     "queries": 20,
     "ms": 250
   },
+  "notifications": {
+    "queries": 20,
+    "ms": 250
+  },
+  "notifications/settings": {
+    "queries": 20,
+    "ms": 250
+  },
   "account/set-password/{token}": {
     "queries": 4,
     "ms": 250
