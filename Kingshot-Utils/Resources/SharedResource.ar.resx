@@ -4203,4 +4203,31 @@
   <data name="Change.Setting.OverlapMinutesHelp" xml:space="preserve"><value>المدة التي تعيد كل دورة قراءتها قبل آخر موضع حتى لا تفوتها صفوف حُفظت متأخرة. إعادة القراءة غير ضارة.</value></data>
   <data name="Change.Setting.MaxChunksPerTick" xml:space="preserve"><value>عدد الدفعات في كل دورة</value></data>
   <data name="Change.Setting.MaxChunksPerTickHelp" xml:space="preserve"><value>أكبر عدد من الدفعات تقرؤه دورة واحدة قبل أن تتوقف، وتكمل الدورة التالية.</value></data>
+  <data name="Chart.Summary" xml:space="preserve"><value>{0} خلال {1} يومًا، من {2} إلى {3}، {4}</value></data>
+  <data name="Chart.SummaryIndexed" xml:space="preserve"><value>مؤشّر على أساس 100 في {0}، خلال {1} يومًا. {2}</value></data>
+  <data name="Chart.Up" xml:space="preserve"><value>ارتفاع {0}%</value></data>
+  <data name="Chart.Down" xml:space="preserve"><value>انخفاض {0}%</value></data>
+  <data name="Chart.Flat" xml:space="preserve"><value>بلا تغيير</value></data>
+  <data name="Chart.Metrics" xml:space="preserve"><value>مقياس الرسم</value></data>
+  <data name="Chart.Range" xml:space="preserve"><value>المدى</value></data>
+  <data name="Chart.Range.Days" xml:space="preserve"><value>{0} يومًا</value></data>
+  <data name="Chart.NotEnough" xml:space="preserve"><value>لا يوجد سجل كافٍ بعد</value></data>
+  <data name="Chart.NoValue" xml:space="preserve"><value>لا بيانات</value></data>
+  <data name="Chart.GapNote" xml:space="preserve"><value>لا بيانات لمدة {0} يومًا</value></data>
+  <data name="Chart.Empty" xml:space="preserve"><value>يبدأ السجل عندما نرى هذا أول مرة. عُد غدًا.</value></data>
+  <data name="Chart.Setting.RangesDays" xml:space="preserve"><value>أزرار المدى</value></data>
+  <data name="Chart.Setting.RangesDaysHelp" xml:space="preserve"><value>المدى الذي يعرضه الرسم بالأيام. يُخفى أي مدى أطول من مدة حفظ اللقطات.</value></data>
+  <data name="Chart.Setting.DefaultRangeDays" xml:space="preserve"><value>المدى الافتراضي</value></data>
+  <data name="Chart.Setting.DefaultRangeDaysHelp" xml:space="preserve"><value>المدى الذي يفتح عليه الرسم. إن لم يكن بين الأزرار يُستخدم أطول زر دونه.</value></data>
+  <data name="Chart.Setting.MaxPoints" xml:space="preserve"><value>النقاط المرسومة</value></data>
+  <data name="Chart.Setting.MaxPointsHelp" xml:space="preserve"><value>تُختصر السلسلة الأطول إلى هذا العدد تقريبًا مع إبقاء أدنى قيمة وأعلاها وآخرها في كل مجموعة.</value></data>
+  <data name="Chart.Setting.ShowMarkers" xml:space="preserve"><value>إظهار نقاط الأحداث</value></data>
+  <data name="Chart.Setting.ShowMarkersHelp" xml:space="preserve"><value>يعلّم على الخط الأيام التي فيها حدث تغيير (تغيير اسم أو انتقال أو تغيّر كبير في القوة).</value></data>
+  <data name="Admin.History.Chart" xml:space="preserve"><value>الرسوم البيانية</value></data>
+  <data name="StyleGuide.K.IntelChart" xml:space="preserve"><value>رسم السجل</value></data>
+  <data name="StyleGuide.K.IntelChart.Title" xml:space="preserve"><value>سجل القوة</value></data>
+  <data name="StyleGuide.K.IntelChart.Indexed" xml:space="preserve"><value>مقارنة على أساس 100</value></data>
+  <data name="StyleGuide.K.IntelChart.Marker" xml:space="preserve"><value>انتقل إلى تحالف آخر</value></data>
+  <data name="StyleGuide.K.IntelChart.EmptyTitle" xml:space="preserve"><value>سجل قليل جدًا</value></data>
+  <data name="StyleGuide.K.IntelChart.EmptyLink" xml:space="preserve"><value>ابحث عن لاعب</value></data>
 </root>

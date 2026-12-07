@@ -1,0 +1,73 @@
+@* The history chart (spec S4 §4.2): metric tabs and range chips as plain links, a server-drawn svg in a chart frame, the same numbers
+   as a table under "View as table", a note for a gap, or an empty state with a next step. No script of its own; it asks for k/reveal
+   so the lines draw in once. Model: IntelChartVm. *@
+@using System.Globalization
+@using Kingshot_Utils.Features.Intel.Charts
+@model IntelChartVm
+@{
+    var inv = CultureInfo.InvariantCulture;
+    var plot = Model.Plot;
+    string V(double v) => plot is { Indexed: true } ? Math.Round(v, 1).ToString("0.#", inv) : Html.CompactPlain((long)Math.Round(v, MidpointRounding.AwayFromZero));
+    string Day(DateOnly d) => d.ToString("yyyy-MM-dd", inv);
+    string Move(double? pct)
+    {
+        var r = pct is { } p ? (int)Math.Round(Math.Abs(p), MidpointRounding.AwayFromZero) : 0;
+        return pct is null || r == 0 ? L["Chart.Flat"].Value : pct > 0 ? L["Chart.Up", r.ToString(inv)].Value : L["Chart.Down", r.ToString(inv)].Value;
+    }
+}
+<div class="k-ichart">
+    @if (Model.Metrics.Count > 0 || Model.Ranges.Count > 1)
+    {
+        <div class="k-ichart-nav">
+            @if (Model.Metrics.Count > 0)
+            {
+                <nav class="k-tabs" aria-label="@L["Chart.Metrics"]">
+                    <ul class="k-tabs-list">
+                        @foreach (var tab in Model.Metrics)
+                        {
+                            <li>
+                                @if (tab.Disabled)
+                                {
+                                    <span class="k-tab" aria-disabled="true" title="@L["Chart.NotEnough"]"><span class="k-tab-label" dir="auto">@tab.Label</span></span>
+                                }
+                                else
+                                {
+                                    <a class="k-tab@(tab.Active ? " is-active" : "")" href="@tab.Href" aria-current="@(tab.Active ? "page" : null)"><span class="k-tab-label" dir="auto">@tab.Label</span></a>
+                                }
+                            </li>
+                        }
+                    </ul>
+                </nav>
+            }
+            @if (Model.Ranges.Count > 1)
+            {
+                <nav class="k-ichart-ranges" aria-label="@L["Chart.Range"]">
+                    @foreach (var range in Model.Ranges)
+                    {
+                        <a class="k-chip" href="@range.Href" aria-current="@(range.Active ? "true" : null)">@L["Chart.Range.Days", range.Days.ToString(inv)]</a>
+                    }
+                </nav>
+            }
+        </div>
+    }
+    @if (plot is null)
+    {
+        <partial name="K/_Empty" model='new KEmptyVm(L["Chart.Empty"].Value, null, Model.EmptyHref, Model.EmptyLabel)' />
+    }
+    else
+    {
+        Html.UseModule(PageModules.KReveal);
+        var days = Model.Days.ToString(inv);
+        var summary = plot.Indexed
+            ? L["Chart.SummaryIndexed", Day(plot.FirstDay), days, string.Join("; ", plot.Lines.Select(l => l.Label + ": " + Move(l.ChangePct)))].Value
+            : L["Chart.Summary", Model.Subject, days, V(plot.Lines[0].First), V(plot.Lines[0].Last), Move(plot.Lines[0].ChangePct)].Value;
+        var svg = ChartSvg.Render(plot, new ChartSvgText(summary, V(plot.Min), V(plot.Max), Day));
+        var table = await Html.PartialAsync("Intel/_ChartTable", (plot, Model.Title, (Func<double, string>)V, (Func<DateOnly, string>)Day));
+        var legend = plot.Lines.Count > 1 ? plot.Lines.Select(l => new KChartKeyVm(l.Label, l.Series)).ToList() : null;
+        <partial name="K/_ChartFrame" model='new KChartFrameVm(Model.Id, Model.Title, new HtmlString("<div dir=\"ltr\">" + svg + "</div>"), summary, table, legend)' />
+        @if (plot.MaxGapDays > 0 && plot.Broken(Model.GapNoteDays))
+        {
+            <p class="k-ichart-note">@L["Chart.GapNote", plot.MaxGapDays.ToString(inv)]</p>
+        }
+    }
+</div>
