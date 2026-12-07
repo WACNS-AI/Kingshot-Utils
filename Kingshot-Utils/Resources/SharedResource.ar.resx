@@ -3597,4 +3597,58 @@
   <data name="Admin.Users.Done.manager-removed" xml:space="preserve"><value>أُزيل دور المدير.</value></data>
   <data name="Admin.Users.Error.manager-owner" xml:space="preserve"><value>لا يمكن تعيين حساب المالك كمدير.</value></data>
   <data name="Admin.Users.Error.manager-banned" xml:space="preserve"><value>لا يمكن تعيين حساب محظور كمدير.</value></data>
+  <data name="Page.Advisor" xml:space="preserve"><value>المستشار</value></data>
+  <data name="Page.Pairings" xml:space="preserve"><value>مواجهات حرب الممالك</value></data>
+  <data name="Page.ComparePlayers" xml:space="preserve"><value>مقارنة اللاعبين</value></data>
+  <data name="Page.CompareAlliances" xml:space="preserve"><value>مقارنة التحالفات</value></data>
+  <data name="Page.Boards" xml:space="preserve"><value>لوحات صدارة مملكتي</value></data>
+  <data name="Page.home.Words" xml:space="preserve"><value>الرئيسية, بداية, رئيسية</value></data>
+  <data name="Page.players.Words" xml:space="preserve"><value>لاعب, لاعبين, حاكم, بحث, قوة</value></data>
+  <data name="Page.alliances.Words" xml:space="preserve"><value>تحالف, تحالفات, نقابة, وسم, بحث</value></data>
+  <data name="Page.kingdoms.Words" xml:space="preserve"><value>مملكة, ممالك, سيرفر, تصفح, لوحة</value></data>
+  <data name="Page.kvk.Words" xml:space="preserve"><value>حرب, تحضير, معركة, كفك</value></data>
+  <data name="Page.events.Words" xml:space="preserve"><value>فعاليات, تقويم, جدول, قادم</value></data>
+  <data name="Page.sign-ups.Words" xml:space="preserve"><value>تسجيل, سجل, انضمام, تشكيلة</value></data>
+  <data name="Page.bear-hunt.Words" xml:space="preserve"><value>دب, صيد, ضرر, فخ</value></data>
+  <data name="Page.gift-codes.Words" xml:space="preserve"><value>كود, رمز, رموز, هدية, هدايا, استرداد</value></data>
+  <data name="Page.watchlist.Words" xml:space="preserve"><value>متابعة, قائمة, مفضلة, حفظ</value></data>
+  <data name="Page.history.Words" xml:space="preserve"><value>هادئ, خامل, غير نشط, تاريخ, سجل</value></data>
+  <data name="Page.plans.Words" xml:space="preserve"><value>خطط, خطة, اشتراك, مميز</value></data>
+  <data name="Page.privacy.Words" xml:space="preserve"><value>خصوصية, بيانات, حذف, سياسة</value></data>
+  <data name="Page.account.Words" xml:space="preserve"><value>حساب, ملف, تسجيل خروج, ربط, مطالبة</value></data>
+  <data name="Page.advisor.Words" xml:space="preserve"><value>مستشار, ترقية, خطة, بناء</value></data>
+  <data name="Page.pairings.Words" xml:space="preserve"><value>مواجهات, قرعة, خصوم, حرب</value></data>
+  <data name="Page.compare-players.Words" xml:space="preserve"><value>مقارنة, قارن, لاعبين, مقابل</value></data>
+  <data name="Page.compare-alliances.Words" xml:space="preserve"><value>مقارنة, قارن, تحالفات, مقابل</value></data>
+  <data name="Page.boards.Words" xml:space="preserve"><value>لوحة, لوحات, ترتيب, أفضل, مملكتي</value></data>
+  <data name="Page.signin.Words" xml:space="preserve"><value>دخول, تسجيل دخول, حساب</value></data>
+  <data name="Page.admin-overview.Words" xml:space="preserve"><value>نظرة, لوحة, تحكم, انتباه</value></data>
+  <data name="Page.admin-status.Words" xml:space="preserve"><value>حالة, صحة, مهام</value></data>
+  <data name="Page.admin-events.Words" xml:space="preserve"><value>فعاليات, جدول, تسجيل, تعديل</value></data>
+  <data name="Page.admin-eventtypes.Words" xml:space="preserve"><value>أنواع الفعاليات, فئات</value></data>
+  <data name="Page.admin-bearhunt.Words" xml:space="preserve"><value>دب, صيد, نتائج, حضور, ضرر</value></data>
+  <data name="Page.admin-giftcodes.Words" xml:space="preserve"><value>أكواد, هدايا, إضافة, مكافآت</value></data>
+  <data name="Page.admin-giftredeem.Words" xml:space="preserve"><value>استرداد تلقائي, استرداد, أعضاء, أكواد</value></data>
+  <data name="Page.admin-users.Words" xml:space="preserve"><value>مستخدمون, حسابات, أعضاء, أدوار, مديرون</value></data>
+  <data name="Page.admin-claims.Words" xml:space="preserve"><value>مطالبات, تحقق, لقطة, تذكرة, لاعب</value></data>
+  <data name="Page.admin-plans.Words" xml:space="preserve"><value>خطط, مستويات, حدود, مميز</value></data>
+  <data name="Page.admin-access.Words" xml:space="preserve"><value>صلاحيات, ميزات, جمهور, أذونات</value></data>
+  <data name="Page.admin-providers.Words" xml:space="preserve"><value>مزودو الدخول, دخول, ديسكورد, قوقل</value></data>
+  <data name="Page.admin-removals.Words" xml:space="preserve"><value>إزالة, طلبات, خصوصية, حذف</value></data>
+  <data name="Page.admin-apiaccounts.Words" xml:space="preserve"><value>حسابات api, حصة, مفاتيح</value></data>
+  <data name="Page.admin-keys.Words" xml:space="preserve"><value>مفاتيح api, مجموعة, حصة</value></data>
+  <data name="Page.admin-usage.Words" xml:space="preserve"><value>استخدام, حصة, طلبات, حد</value></data>
+  <data name="Page.admin-crawler.Words" xml:space="preserve"><value>زاحف, تحديث, بحث, اقتراحات</value></data>
+  <data name="Page.admin-data.Words" xml:space="preserve"><value>بيانات, قاعدة, تخزين, ممالك, لاعبين</value></data>
+  <data name="Page.admin-datareset.Words" xml:space="preserve"><value>إعادة, مسح, تصفير, بيانات</value></data>
+  <data name="Page.admin-history.Words" xml:space="preserve"><value>تاريخ, لقطات, احتفاظ, اتجاهات</value></data>
+  <data name="Page.admin-settings.Words" xml:space="preserve"><value>إعدادات, اسم, مملكة, تكوين</value></data>
+  <data name="Page.admin-controls.Words" xml:space="preserve"><value>تحكم, مفاتيح, صيانة, إيقاف, تشغيل</value></data>
+  <data name="Page.admin-password.Words" xml:space="preserve"><value>كلمة المرور, تغيير, أمان</value></data>
+  <data name="Page.admin-traffic.Words" xml:space="preserve"><value>زيارات, زوار, طلبات, إحصاءات</value></data>
+  <data name="Page.admin-blocking.Words" xml:space="preserve"><value>حظر, منع, عنوان, حد</value></data>
+  <data name="Page.admin-audit.Words" xml:space="preserve"><value>سجل التدقيق, تغييرات, من فعل</value></data>
+  <data name="Page.admin-errors.Words" xml:space="preserve"><value>أخطاء, استثناءات, أعطال</value></data>
+  <data name="Page.admin-logs.Words" xml:space="preserve"><value>سجلات, سجل, تصحيح</value></data>
+  <data name="Page.admin-sitelog.Words" xml:space="preserve"><value>سجل الموقع, جلب, مصدر</value></data>
 </root>
