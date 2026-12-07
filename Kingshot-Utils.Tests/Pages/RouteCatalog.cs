@@ -56,12 +56,14 @@ public static class RouteCatalog
         new("appearance", PageKind.Html, PageAccess.Anyone),
         // The seeded site has a home alliance, so /alliance goes to its page (without one it goes to the pick panel on /intel).
         new("alliance", PageKind.Redirect, PageAccess.Anyone),
-        new("alliances", PageKind.Html, PageAccess.Anyone),
+        // S3-b: a legacy address, answered by LegacyRedirectMiddleware with a redirect to the page that replaced it.
+        new("alliances", PageKind.Redirect, PageAccess.Anyone),
         new("alliances/{kid:int}/{tag}", PageKind.Html, PageAccess.Anyone),
         new("alliances/compare", PageKind.Html, PageAccess.Anyone),
         // A valid kingdom id and tag redirect to the alliance page; an invalid one would render the form again.
         new("alliances/lookup", PageKind.Redirect, PageAccess.Anyone),
-        new("alliances/search", PageKind.Html, PageAccess.Anyone),
+        // S3-b: a legacy address, answered by LegacyRedirectMiddleware with a redirect to the page that replaced it.
+        new("alliances/search", PageKind.Redirect, PageAccess.Anyone),
         new("alliances/suggest", PageKind.Partial, PageAccess.Anyone),
         new("bear-hunt", PageKind.Html, PageAccess.Anyone),
         new("bear-hunt/{id:long}", PageKind.Html, PageAccess.Anyone),
@@ -87,23 +89,28 @@ public static class RouteCatalog
         new("kvk/{kid:int}", PageKind.Html, PageAccess.Anyone),
         new("kvk/go", PageKind.Redirect, PageAccess.Anyone),
         new("kvk/matchups", PageKind.Html, PageAccess.Anyone),
-        new("plans", PageKind.Html, PageAccess.Anyone),
-        new("players", PageKind.Html, PageAccess.Anyone),
+        // S3-b: goes to /account while nav.plans_page_enabled is off (its default); the Plans page itself is unchanged behind that setting.
+        new("plans", PageKind.Redirect, PageAccess.Anyone),
+        // S3-b: a legacy address, answered by LegacyRedirectMiddleware with a redirect to the page that replaced it.
+        new("players", PageKind.Redirect, PageAccess.Anyone),
         new("players/{id}", PageKind.Html, PageAccess.Anyone),
-        new("search", PageKind.Html, PageAccess.Anyone),
+        // S3-b: a legacy address, answered by LegacyRedirectMiddleware with a redirect to the page that replaced it.
+        new("search", PageKind.Redirect, PageAccess.Anyone),
         new("search/suggest", PageKind.Partial, PageAccess.Anyone),
         new("og/player/{id}.png", PageKind.File, PageAccess.Anyone),
         new("og/alliance/{kid:int}/{tag}.png", PageKind.File, PageAccess.Anyone),
         new("players/compare", PageKind.Html, PageAccess.Anyone),
         // A governor id redirects to the profile; a name goes to the search results.
         new("players/lookup", PageKind.Redirect, PageAccess.Anyone),
-        new("players/search", PageKind.Html, PageAccess.Anyone),
+        // S3-b: a legacy address, answered by LegacyRedirectMiddleware with a redirect to the page that replaced it.
+        new("players/search", PageKind.Redirect, PageAccess.Anyone),
         new("players/suggest", PageKind.Partial, PageAccess.Anyone),
         new("privacy", PageKind.Html, PageAccess.Anyone),
         new("privacy/delete-data", PageKind.Html, PageAccess.Anyone),
         new("privacy/remove-player", PageKind.Html, PageAccess.Anyone),
         new("refresh/status", PageKind.Json, PageAccess.Anyone),
-        new("scout", PageKind.Html, PageAccess.Anyone),
+        // S3-b: a legacy address, answered by LegacyRedirectMiddleware with a redirect to the page that replaced it.
+        new("scout", PageKind.Redirect, PageAccess.Anyone),
         new("sign-ups", PageKind.Html, PageAccess.Anyone),
         new("sign-ups/{code}", PageKind.Html, PageAccess.Anyone),
         new("sign-ups/{code}/lineup", PageKind.Html, PageAccess.Anyone),
