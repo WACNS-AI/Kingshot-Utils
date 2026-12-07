@@ -1,15 +1,13 @@
 # Critique gate routes: scan served URLs (never .cshtml) at 390x844 and 1280x800, en and ar.
 # Run against the test database (kingshot_test), never the live schema.
-# {fixture} = a fixture kingdom, alliance or player from the test data. Pages added by later PRs join this list in those PRs.
+# {fixture} = a fixture kingdom, alliance or player from the test data. Pages added by later PRs (/alliance, /intel, /appearance) join this list in those PRs, once the route exists.
 /
 /gift-codes
-/alliance
-/intel
+/alliances/{fixture-kid}/{fixture-tag}
 /kingdoms/{fixture}
 /players/{fixture}
 /kvk/{fixture}
 /kvk/matchups
 /sign-ups
 /bear-hunt
-/appearance
 /account
