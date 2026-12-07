@@ -3865,4 +3865,21 @@
   <data name="Settings.Events.MyPastDays" xml:space="preserve"><value>السجل في صفحة تسجيلاتي</value></data>
   <data name="Settings.Events.MyPastDaysHelp" xml:space="preserve"><value>تظهر التسجيلات السابقة الأحدث من هذا العدد من الأيام في قائمة تسجيلات العضو.</value></data>
   <data name="Settings.Events.Presets.Invalid" xml:space="preserve"><value>يجب أن تكون الأزرار قائمة من 1 إلى 12 عنصرًا، لكل منها معرّف فريد وساعة بداية من 0 إلى 23 وساعة نهاية من 0 إلى 24 (تختلف عن البداية) وعناوين تتضمن الإنجليزية.</value></data>
+  <data name="Signups.Mine.Title" xml:space="preserve"><value>تسجيلاتي</value></data>
+  <data name="Signups.Mine.Upcoming" xml:space="preserve"><value>القادمة</value></data>
+  <data name="Signups.Mine.Past" xml:space="preserve"><value>السابقة</value></data>
+  <data name="Signups.Mine.Empty" xml:space="preserve"><value>ليس لديك تسجيلات بعد. شاهد الفعاليات المفتوحة.</value></data>
+  <data name="Signups.Mine.EmptyAction" xml:space="preserve"><value>شاهد الفعاليات المفتوحة</value></data>
+  <data name="Signups.Mine.SignIn" xml:space="preserve"><value>سجّل الدخول لترى تسجيلاتك على أي هاتف.</value></data>
+  <data name="Signups.Mine.Device" xml:space="preserve"><value>محفوظة على هذا الجهاز</value></data>
+  <data name="Signups.Mine.Lineup" xml:space="preserve"><value>{0}، الصف {1}</value></data>
+  <data name="Signups.Mine.In" xml:space="preserve"><value>مسجّل</value></data>
+  <data name="Signups.Mine.Waitlist" xml:space="preserve"><value>قائمة الانتظار رقم {0}</value></data>
+  <data name="Signups.Mine.Attended" xml:space="preserve"><value>حضر</value></data>
+  <data name="Signups.Mine.NoShow" xml:space="preserve"><value>لم يحضر</value></data>
+  <data name="Signups.Mine.Open" xml:space="preserve"><value>فتح</value></data>
+  <data name="Signups.Mine.AllEvents" xml:space="preserve"><value>شاهد كل الفعاليات المفتوحة</value></data>
+  <data name="Settings.Events.MySignupsAdoptCookies" xml:space="preserve"><value>نقل تسجيلات الجهاز إلى الحساب</value></data>
+  <data name="Settings.Events.MySignupsAdoptCookiesHelp" xml:space="preserve"><value>عندما يفتح عضو مسجّل الدخول صفحة فعالية أو تسجيلاتي، يُربط التسجيل المحفوظ في هذا المتصفح بحسابه إذا كان للاعب المرتبط به.</value></data>
+  <data name="Page.my-signups.Words" xml:space="preserve"><value>تسجيلاتي, تسجيل, مسجل, تشكيلة</value></data>
 </root>

@@ -100,6 +100,7 @@ public static class RouteCatalog
         new("refresh/status", PageKind.Json, PageAccess.Anyone),
         new("scout", PageKind.Html, PageAccess.Anyone),
         new("sign-ups", PageKind.Html, PageAccess.Anyone),
+        new("sign-ups/mine", PageKind.Html, PageAccess.Anyone),
         new("sign-ups/{code}", PageKind.Html, PageAccess.Anyone),
         new("sign-ups/{code}/lineup", PageKind.Html, PageAccess.Anyone),
         new("sign-ups/{code}/lineup/qr.svg", PageKind.File, PageAccess.Anyone),

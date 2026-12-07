@@ -1,0 +1,113 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.Events
+@using Kingshot_Utils.Features
+@using Kingshot_Utils.Paging
+@model MySignupsVm
+@{
+    ViewData["Title"] = L["Signups.Mine.Title"].Value;
+    var culture = CultureInfo.CurrentUICulture;
+    var tabs = new KTabsVm(L["Signups.Mine.Title"].Value, new[]
+    {
+        new KTabVm(L["Signups.Mine.Upcoming"].Value, "/sign-ups/mine", !Model.Past),
+        new KTabVm(L["Signups.Mine.Past"].Value, "/sign-ups/mine?tab=past", Model.Past),
+    });
+}
+
+<partial name="K/_PageHeader" model='new KPageHeaderVm(L["Signups.Mine.Title"].Value, null, null, null, null, null)' />
+<div class="k-su">
+
+@if (!Model.SignedIn)
+{
+    <div class="k-notice k-notice--info" role="status" data-mine-signin>
+        <span class="k-notice__dot" aria-hidden="true"></span>
+        <p class="k-notice__text">@L["Signups.Mine.SignIn"] <a href="/signin?returnUrl=@Uri.EscapeDataString("/sign-ups/mine")">@L["Signups.SignInAction"]</a></p>
+    </div>
+}
+else
+{
+    <partial name="K/_Tabs" model="tabs" />
+    <section class="k-su-section" aria-labelledby="mine-list" data-mine-list="@(Model.Past ? "past" : "upcoming")">
+        <h2 class="k-su-heading" id="mine-list">@(Model.Past ? L["Signups.Mine.Past"] : L["Signups.Mine.Upcoming"])</h2>
+        @if (Model.Entries.Items.Count == 0)
+        {
+            <div data-mine-empty>
+                <partial name="K/_Empty" model='new KEmptyVm(L["Signups.Mine.Empty"].Value, null, "/sign-ups", L["Signups.Mine.EmptyAction"].Value)' />
+            </div>
+        }
+        else
+        {
+            <ul class="k-su-list">
+                @foreach (var item in Model.Entries.Items)
+                {
+                    var ev = item.Event;
+                    var open = ev.IsOpen(Model.NowUtc) && item.Type.Enabled;
+                    <li class="k-su-row" data-mine-row="@ev.Code">
+                        <a class="k-su-row__link" href="/sign-ups/@ev.Code">
+                            <span class="k-su-row__title" dir="auto">@item.Type.Name(culture)</span>
+                            <span class="k-su-row__meta">
+                                <span><span class="k-su-row__label">@L["Events.Starts"]</span> @Html.LocalTime(UtcTime.Iso(ev.StartsUtc))</span>
+                                @if (item.Signup.Attendance == SignupService.Joined)
+                                {
+                                    <span class="k-badge k-badge--win" data-mine-state="attended">@L["Signups.Mine.Attended"]</span>
+                                }
+                                else if (item.Signup.Attendance == SignupService.NoShow)
+                                {
+                                    <span class="k-badge k-badge--info" data-mine-state="no-show">@L["Signups.Mine.NoShow"]</span>
+                                }
+                                else if (item.WaitlistPosition is { } place)
+                                {
+                                    <span class="k-badge k-badge--info" data-mine-state="waitlist">@L["Signups.Mine.Waitlist", place.ToString("N0", NumberHtmlExtensions.DisplayFormat())]</span>
+                                }
+                                else
+                                {
+                                    <span class="k-badge k-badge--win" data-mine-state="in">@L["Signups.Mine.In"]</span>
+                                }
+                                @if (item.Slot is { } slot)
+                                {
+                                    <span data-mine-slot dir="auto">@(slot.Bench ? slot.TeamLabel : L["Signups.Mine.Lineup", slot.TeamLabel, slot.RowLabel].Value)</span>
+                                }
+                            </span>
+                        </a>
+                        <div class="k-su-row__aside">
+                            <k-button kind="glass" href="/sign-ups/@ev.Code">@L["Signups.Mine.Open"]</k-button>
+                            @if (open)
+                            {
+                                <k-button kind="glass" href="/sign-ups/@ev.Code#signup-form-title">@L["Signups.Change"]</k-button>
+                                <k-confirm trigger="@L["Signups.Withdraw"].Value" question="@L["Signups.Withdraw.Ask"].Value">
+                                    <form method="post" action="/sign-ups/@ev.Code/withdraw">
+                                        @Html.AntiForgeryToken()
+                                        <k-button type="submit" kind="glass" class="k-danger" data-mine-withdraw>@L["Signups.Withdraw"]</k-button>
+                                    </form>
+                                </k-confirm>
+                            }
+                        </div>
+                    </li>
+                }
+            </ul>
+            <partial name="K/_Pager" model='PagerVm.For(Model.Entries, "page")' />
+        }
+    </section>
+}
+
+@if (Model.Device.Count > 0)
+{
+    <section class="k-su-section" aria-labelledby="mine-device" data-mine-device>
+        <h2 class="k-su-heading" id="mine-device">@L["Signups.Mine.Device"]</h2>
+        <ul class="k-su-list">
+            @foreach (var d in Model.Device)
+            {
+                <li class="k-su-row" data-mine-device-row="@d.Event.Code">
+                    <a class="k-su-row__link" href="/sign-ups/@d.Event.Code">
+                        <span class="k-su-row__title" dir="auto">@d.Type.Name(culture)</span>
+                        <span class="k-su-row__meta">
+                            <span><span class="k-su-row__label">@L["Events.Starts"]</span> @Html.LocalTime(UtcTime.Iso(d.Event.StartsUtc))</span>
+                        </span>
+                    </a>
+                </li>
+            }
+        </ul>
+    </section>
+}
+
+<p class="k-su-help"><a href="/sign-ups">@L["Signups.Mine.AllEvents"]</a></p>
+</div>

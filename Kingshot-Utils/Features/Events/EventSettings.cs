@@ -33,6 +33,7 @@ public static class EventSettings
     public static readonly SettingKey<int> EditCookieKeepDays = new("events.edit_cookie_keep_days");
     public static readonly SettingKey<int> SignupHorizonDays = new("events.signup_horizon_days");
     public static readonly SettingKey<int> MyPastDays = new("events.my_past_days");
+    public static readonly SettingKey<bool> MySignupsAdoptCookies = new("events.my_signups_adopt_cookies");
 
     /// <summary>Group sizes the grid accepts: each divides 24, so blocks always fill the day.</summary>
     public static readonly IReadOnlyList<string> GroupHourChoices = ["1", "2", "3", "4", "6", "8", "12"];
@@ -122,6 +123,14 @@ public static class EventSettings
                 Min: 7,
                 Max: 365,
                 Unit: "d"
+            ),
+            new SettingDef(
+                MySignupsAdoptCookies.Key,
+                SettingType.Bool,
+                true,
+                "events",
+                "Settings.Events.MySignupsAdoptCookies",
+                "Settings.Events.MySignupsAdoptCookiesHelp"
             ),
         ];
 

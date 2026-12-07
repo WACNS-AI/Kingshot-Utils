@@ -64,6 +64,7 @@ public static class PageCatalog
         new("compare-players", "/players/compare", "Page.ComparePlayers", "player.compare"),
         new("compare-alliances", "/alliances/compare", "Page.CompareAlliances", "alliance.compare"),
         new("boards", "/kingdoms/{kid}/boards/personal_power", "Page.Boards"),
+        new("my-signups", "/sign-ups/mine", "Signups.Mine.Title", EventFeatures.Signups),
         new("signin", "/signin", "Auth.Nav.SignIn", null, PageAudience.SignedOut),
     ];
 
