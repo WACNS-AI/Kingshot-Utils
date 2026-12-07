@@ -27,11 +27,10 @@
 
     <k-card class="k-ad-panel" role="region" aria-labelledby="accents-open">
         <h2 class="k-ad-title" id="accents-open">@L["Admin.AllianceAccents.OpenTitle"]</h2>
-        <form method="post" action="~/admin/alliances/open" class="k-ad-form" data-alliance-accent-open novalidate>
-            @Html.AntiForgeryToken()
+        <form method="get" action="~/admin/alliances/open" class="k-ad-form" data-alliance-accent-open novalidate>
             <div class="k-ad-grid">
                 <k-field label="@L["Admin.AllianceAccent.Kingdom"].Value">
-                    <input id="open-kingdom" name="kingdom" type="number" inputmode="numeric" dir="ltr" min="1" required value="@Model.Kingdom" />
+                    <input id="open-kingdom" name="kid" type="number" inputmode="numeric" dir="ltr" min="1" required value="@Model.Kingdom" />
                 </k-field>
                 <k-field label="@L["Admin.AllianceAccent.Tag"].Value">
                     <input id="open-tag" name="tag" type="text" dir="auto" maxlength="20" autocomplete="off" required value="@Model.Tag" />

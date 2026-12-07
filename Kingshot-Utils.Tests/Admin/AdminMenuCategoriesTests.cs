@@ -112,10 +112,41 @@ public class AdminMenuCategoriesTests
         var html = await (await owner.GetAsync("/admin/alliances")).Content.ReadAsStringAsync();
         Assert.Contains("data-accents-empty", html);
         Assert.Contains("No alliance has a colour yet.", html);
-        var res = await owner.PostFormAsync("/admin/alliances", "/admin/alliances/open", new() { ["kingdom"] = "999", ["tag"] = "NOPE" });
-        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
-        Assert.Contains("not in the search index yet", await res.Content.ReadAsStringAsync());
-        var bad = await owner.PostFormAsync("/admin/alliances", "/admin/alliances/open", new() { ["kingdom"] = "x", ["tag"] = "" });
-        Assert.Contains("data-admin-error=\"InvalidAlliance\"", await bad.Content.ReadAsStringAsync());
+        var res = await owner.GetAsync("/admin/alliances/open?kid=999&tag=NOPE");
+        Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
+        Assert.StartsWith("/admin/alliances?error=unknown", res.Headers.Location!.OriginalString);
+        var back = await (await owner.GetAsync(res.Headers.Location!.OriginalString)).Content.ReadAsStringAsync();
+        Assert.Contains("not in the search index yet", back);
+        Assert.Contains("value=\"NOPE\"", back);
+        var bad = await owner.GetAsync("/admin/alliances/open?kid=x&tag=");
+        Assert.StartsWith("/admin/alliances?error=invalid", bad.Headers.Location!.OriginalString);
+        Assert.Contains("data-admin-error=\"InvalidAlliance\"", await (await owner.GetAsync(bad.Headers.Location!.OriginalString)).Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task A_read_only_manager_can_open_an_alliance_and_keeps_the_open_form()
+    {
+        using var f = NewFactory();
+        await OwnerAsync(f);
+        var identity = new Kingshot_Utils.Features.Accounts.ExternalIdentity("Google", "mgr-s8a-open", "Manager Mona", null, false, null);
+        var accounts = f.Services.GetRequiredService<Kingshot_Utils.Features.Accounts.AccountService>();
+        var created = (Kingshot_Utils.Features.Accounts.SignInOutcome.Created)await accounts.SignInExternalAsync(identity);
+        await accounts.SetManagerAsync(created.User.Id, true);
+        var mgr = await UserSession.SignedInAsync(f, identity);
+
+        var html = await (await mgr.GetAsync("/admin/alliances")).Content.ReadAsStringAsync();
+        Assert.Contains("data-alliance-accent-open", html);
+        var res = await mgr.GetAsync("/admin/alliances/open?kid=999&tag=NOPE");
+        Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
+        Assert.StartsWith("/admin/alliances?error=unknown", res.Headers.Location!.OriginalString);
+    }
+
+    [Fact]
+    public async Task Pager_links_after_a_lookup_error_point_at_the_list_not_the_open_endpoint()
+    {
+        using var f = NewFactory();
+        var owner = await OwnerAsync(f, adminCookie: true);
+        var html = await (await owner.GetAsync("/admin/alliances?error=unknown&kid=1&tag=A&page=1")).Content.ReadAsStringAsync();
+        Assert.DoesNotContain("/admin/alliances/open", html.Replace("action=\"/admin/alliances/open\"", ""));
     }
 }
