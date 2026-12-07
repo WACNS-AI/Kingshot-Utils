@@ -1,6 +1,7 @@
 using System.Globalization;
 using Kingshot_Utils.Admin;
 using Kingshot_Utils.Features.BearHunt;
+using Kingshot_Utils.Features.Changelog;
 using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.GiftCodes;
 using Kingshot_Utils.Features.History;
@@ -68,6 +69,7 @@ public static class PageCatalog
         ["kvk.pairings"] = ("pairings", "kvk.matchups"),
         ["me.account"] = ("account", null),
         ["me.appearance"] = ("appearance", null),
+        ["me.changelog"] = ("whats-new", ChangelogFeatures.View),
         ["me.privacy"] = ("privacy", null),
     };
 

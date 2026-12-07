@@ -1,0 +1,73 @@
+@using System.Globalization
+@using Kingshot_Utils.Features
+@using Kingshot_Utils.Features.Changelog
+@model AdminChangelogEditVm
+@{
+    ViewData["Title"] = L["Admin.Changelog.Title"].Value;
+    var inv = CultureInfo.InvariantCulture;
+    var f = Model.Form;
+    bool Bad(string code) => Model.Errors.Contains(code);
+    string? Err(params string[] codes) => codes.FirstOrDefault(Bad) is { } code ? L["Admin.Field.CheckValue"].Value : null;
+    string KindLabel(string kind) => L[$"Changelog.Kind.{kind}"] is { ResourceNotFound: false } found ? found.Value : kind;
+    Func<object?, IHtmlContent> actions = @<text><k-button kind="glass" href="/admin/changelog">@L["Admin.Changelog.Back"]</k-button></text>;
+    var action = Model.Id is { } id ? $"/admin/changelog/{id.ToString(inv)}" : "/admin/changelog/new";
+}
+<div class="k-gx">
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(Model.Id is null ? L["Admin.Changelog.Add"].Value : L["Admin.Changelog.Edit"].Value, null, null, actions(null))' />
+    @if (Model.Errors.Count > 0)
+    {
+        <div class="k-notice k-notice--error" role="alert" data-admin-errors="@string.Join(' ', Model.Errors)">
+            <span class="k-notice__dot" aria-hidden="true"></span>
+            <ul class="k-notice__text k-gx-list">
+                @foreach (var e in Model.Errors)
+                {
+                    <li>@L[$"Admin.Changelog.Error.{e}"]</li>
+                }
+            </ul>
+        </div>
+    }
+    <section class="k-card k-gx-sec" aria-label="@L["Admin.Changelog.Title"]">
+        <form method="post" action="@action" class="k-gx-form" data-entry-form>
+            @Html.AntiForgeryToken()
+            <k-field label="@L["Admin.Changelog.Kind"].Value" error="@Err("Kind")">
+                <select id="cl-kind" name="Kind" required>
+                    @foreach (var kind in Model.Kinds)
+                    {
+                        <option value="@kind" selected="@(kind == f.Kind)">@KindLabel(kind)</option>
+                    }
+                </select>
+            </k-field>
+            <k-field label="@L["Admin.Changelog.NavItem"].Value" hint="@L["Admin.Changelog.NavItemHelp"].Value" error="@Err("NavItem")">
+                <select id="cl-nav" name="NavItem">
+                    <option value="" selected="@string.IsNullOrEmpty(f.NavItem)">@L["Admin.Changelog.NavNone"]</option>
+                    @foreach (var item in ChangelogService.NavItems)
+                    {
+                        <option value="@item.Key" selected="@(item.Key == f.NavItem)">@L[item.LabelKey] (@item.Key)</option>
+                    }
+                </select>
+            </k-field>
+            <k-field label="@L["Admin.Changelog.PublishAt"].Value" hint="@L["Admin.Changelog.PublishAtHelp"].Value" error="@Err("Date")">
+                <input id="cl-at" name="PublishAt" type="datetime-local" dir="ltr" value="@f.PublishAt" />
+            </k-field>
+            <div class="k-gx-wide">
+                <k-check type="switch" id="cl-now" name="PublishNow" value="true" checked="@f.PublishNow" label="@L["Admin.Changelog.PublishNow"].Value" />
+            </div>
+            <k-field label="@L["Admin.Changelog.Link"].Value" hint="@L["Admin.Changelog.LinkHelp"].Value" error="@Err("Link")">
+                <input id="cl-link" name="LinkHref" type="text" dir="ltr" maxlength="@ChangelogService.MaxLink" value="@f.LinkHref" />
+            </k-field>
+            @foreach (var c in Model.Cultures)
+            {
+                <k-field label="@L["Admin.Changelog.TitleIn", c.NativeName].Value" error="@Err("Title", "TitleLength")">
+                    <input id="cl-title-@c.Name" name="Title[@c.Name]" lang="@c.Name" dir="auto" type="text" maxlength="@ChangelogService.MaxTitle" value="@f.Title.GetValueOrDefault(c.Name)" />
+                </k-field>
+                <k-field label="@L["Admin.Changelog.BodyIn", c.NativeName].Value" hint="@L["Admin.Changelog.BodyHelp"].Value" error="@Err("BodyLength")">
+                    <textarea id="cl-body-@c.Name" name="Body[@c.Name]" lang="@c.Name" dir="auto" rows="6" maxlength="@ChangelogService.MaxBody">@f.Body.GetValueOrDefault(c.Name)</textarea>
+                </k-field>
+            }
+            <div class="k-gx-actions k-gx-wide">
+                <k-button type="submit" name="Action" value="publish" kind="filled" data-entry-publish>@L["Admin.Changelog.Publish"]</k-button>
+                <k-button type="submit" name="Action" value="draft" kind="glass" data-entry-draft>@L["Admin.Changelog.SaveDraft"]</k-button>
+            </div>
+        </form>
+    </section>
+</div>

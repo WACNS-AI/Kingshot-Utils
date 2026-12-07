@@ -54,6 +54,7 @@ public static class DataGroups
         "user_roles",
         "user_plans",
         "user_preference",
+        "user_nav_seen",
         "view_as_sessions",
         "user_passwords",
         "password_links",
@@ -80,6 +81,7 @@ public static class DataGroups
         "gift_code_sources",
         "alliance_accent",
         "event_types",
+        "changelog_entries",
         // Privacy
         "player_removals",
         "player_removal_requests",

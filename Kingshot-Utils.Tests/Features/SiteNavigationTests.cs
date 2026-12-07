@@ -79,17 +79,17 @@ public class SiteNavigationTests
     }
 
     [Fact]
-    public void Me_menu_signed_out_has_appearance_and_privacy_only()
+    public void Me_menu_signed_out_has_appearance_whats_new_and_privacy_only()
     {
-        Assert.Equal(["me.appearance", "me.privacy"], SiteNavigation.MeMenu(signedIn: false, isOwner: false).Select(m => m.Key));
+        Assert.Equal(["me.appearance", "me.changelog", "me.privacy"], SiteNavigation.MeMenu(signedIn: false, isOwner: false).Select(m => m.Key));
     }
 
     [Fact]
     public void Me_menu_signed_in_adds_account_and_the_owner_adds_admin()
     {
-        Assert.Equal(["me.account", "me.appearance", "me.privacy"], SiteNavigation.MeMenu(true, false).Select(m => m.Key));
-        Assert.Equal(["me.account", "me.appearance", "me.privacy", "me.admin"], SiteNavigation.MeMenu(true, true).Select(m => m.Key));
-        Assert.Equal(["me.appearance", "me.privacy", "me.admin"], SiteNavigation.MeMenu(false, true).Select(m => m.Key));
+        Assert.Equal(["me.account", "me.appearance", "me.changelog", "me.privacy"], SiteNavigation.MeMenu(true, false).Select(m => m.Key));
+        Assert.Equal(["me.account", "me.appearance", "me.changelog", "me.privacy", "me.admin"], SiteNavigation.MeMenu(true, true).Select(m => m.Key));
+        Assert.Equal(["me.appearance", "me.changelog", "me.privacy", "me.admin"], SiteNavigation.MeMenu(false, true).Select(m => m.Key));
     }
 
     [Theory]

@@ -3739,4 +3739,76 @@
   <data name="Page.scout-search.Words" xml:space="preserve"><value>بحث، ابحث، استطلاع، لاعب، لاعبين، تحالف، حاكم</value></data>
   <data name="Page.compare.Words" xml:space="preserve"><value>مقارنة، قارن، مقابل، لاعبين، تحالفات</value></data>
   <data name="Page.appearance.Words" xml:space="preserve"><value>المظهر، اللغة، مظهر، لغة، داكن، فاتح، ليلي، عربي، انجليزي، الجهاز، انسَ</value></data>
+  <data name="Nav.WhatsNew" xml:space="preserve"><value>ما الجديد</value></data>
+  <data name="Nav.NewDot" xml:space="preserve"><value>جديد</value></data>
+  <data name="Page.whats-new.Words" xml:space="preserve"><value>ما الجديد, جديد, سجل التغييرات, أخبار, تحديثات</value></data>
+  <data name="Page.admin-changelog.Words" xml:space="preserve"><value>سجل التغييرات, ما الجديد, أخبار, تحديثات</value></data>
+  <data name="Admin.Tab.Changelog" xml:space="preserve"><value>سجل التغييرات</value></data>
+  <data name="Feature.changelog.view.Name" xml:space="preserve"><value>صفحة ما الجديد</value></data>
+  <data name="Feature.changelog.view.Description" xml:space="preserve"><value>صفحة سجل التغييرات التي تعرض ما تغير في الموقع، ورابطها في قائمتي وتذييل الصفحة.</value></data>
+  <data name="Settings.Changelog.Enabled" xml:space="preserve"><value>صفحة ما الجديد والنقاط</value></data>
+  <data name="Settings.Changelog.EnabledHelp" xml:space="preserve"><value>يشغّل الصفحة وروابطها ونقاط العناصر الجديدة أو يوقفها.</value></data>
+  <data name="Settings.Changelog.Kinds" xml:space="preserve"><value>أنواع المدخلات</value></data>
+  <data name="Settings.Changelog.KindsHelp" xml:space="preserve"><value>الأنواع التي يمكن أن يحملها المدخل، نوع في كل سطر (أحرف صغيرة وأرقام وشرطات). تسمية كل نوع هي النص Changelog.Kind.&lt;النوع&gt;، والنوع بلا تسمية يظهر بكلمته.</value></data>
+  <data name="Settings.Changelog.KindsInvalid" xml:space="preserve"><value>يجب أن يكون كل نوع من 1 إلى 16 حرفًا صغيرًا أو رقمًا أو شرطة، يبدأ بحرف، ولا يتكرر.</value></data>
+  <data name="Settings.Changelog.DotDays" xml:space="preserve"><value>مدة بقاء النقطة</value></data>
+  <data name="Settings.Changelog.DotDaysHelp" xml:space="preserve"><value>المدة بعد النشر التي يمكن أن يظهر فيها المدخل نقطة. القيمة 0 توقف النقاط.</value></data>
+  <data name="Settings.Changelog.PageSize" xml:space="preserve"><value>عدد المدخلات في الصفحة</value></data>
+  <data name="Settings.Changelog.PageSizeHelp" xml:space="preserve"><value>عدد المدخلات التي تعرضها صفحة ما الجديد دفعة واحدة.</value></data>
+  <data name="Settings.Changelog.CacheSeconds" xml:space="preserve"><value>تخزين النقاط المؤقت</value></data>
+  <data name="Settings.Changelog.CacheSecondsHelp" xml:space="preserve"><value>المدة التي تُحفظ فيها قائمة المدخلات الحديثة في الذاكرة للنقاط. القيمة 0 تقرؤها في كل صفحة.</value></data>
+  <data name="Changelog.Title" xml:space="preserve"><value>ما الجديد</value></data>
+  <data name="Changelog.Lede" xml:space="preserve"><value>ما تغيّر في الموقع، الأحدث أولًا.</value></data>
+  <data name="Changelog.Empty" xml:space="preserve"><value>لا شيء هنا بعد. عد إلينا قريبًا.</value></data>
+  <data name="Changelog.FilterLabel" xml:space="preserve"><value>التصفية حسب النوع</value></data>
+  <data name="Changelog.Filter.All" xml:space="preserve"><value>الكل</value></data>
+  <data name="Changelog.Kind.new" xml:space="preserve"><value>جديد</value></data>
+  <data name="Changelog.Kind.improved" xml:space="preserve"><value>تحسين</value></data>
+  <data name="Changelog.Kind.fixed" xml:space="preserve"><value>إصلاح</value></data>
+  <data name="Changelog.Kind.removed" xml:space="preserve"><value>إزالة</value></data>
+  <data name="Changelog.TryIt" xml:space="preserve"><value>جرّبه</value></data>
+  <data name="Changelog.Permalink" xml:space="preserve"><value>رابط هذا التحديث: {0}</value></data>
+  <data name="Admin.Changelog.Title" xml:space="preserve"><value>سجل التغييرات</value></data>
+  <data name="Admin.Changelog.Help" xml:space="preserve"><value>مدخلات ما الجديد: اكتبها بكل لغة، وانشرها الآن أو جدولها، واختر عنصر القائمة الذي يحمل نقطة.</value></data>
+  <data name="Admin.Changelog.Add" xml:space="preserve"><value>مدخل جديد</value></data>
+  <data name="Admin.Changelog.Edit" xml:space="preserve"><value>تعديل</value></data>
+  <data name="Admin.Changelog.Back" xml:space="preserve"><value>العودة إلى سجل التغييرات</value></data>
+  <data name="Admin.Changelog.Empty" xml:space="preserve"><value>لا توجد مدخلات هنا بعد.</value></data>
+  <data name="Admin.Changelog.FilterLabel" xml:space="preserve"><value>التصفية حسب الحالة</value></data>
+  <data name="Admin.Changelog.Status" xml:space="preserve"><value>الحالة</value></data>
+  <data name="Admin.Changelog.Status.All" xml:space="preserve"><value>الكل</value></data>
+  <data name="Admin.Changelog.Status.Draft" xml:space="preserve"><value>مسودة</value></data>
+  <data name="Admin.Changelog.Status.Scheduled" xml:space="preserve"><value>مجدول</value></data>
+  <data name="Admin.Changelog.Status.Published" xml:space="preserve"><value>منشور</value></data>
+  <data name="Admin.Changelog.Entry" xml:space="preserve"><value>المدخل</value></data>
+  <data name="Admin.Changelog.Kind" xml:space="preserve"><value>النوع</value></data>
+  <data name="Admin.Changelog.NavItem" xml:space="preserve"><value>عنصر القائمة الذي يحمل نقطة</value></data>
+  <data name="Admin.Changelog.NavItemHelp" xml:space="preserve"><value>عنصر القائمة الذي تظهر عليه نقطة حتى يفتحه الزائر. «بلا» يعني أن رابط ما الجديد وحده يحمل نقطة.</value></data>
+  <data name="Admin.Changelog.NavNone" xml:space="preserve"><value>بلا</value></data>
+  <data name="Admin.Changelog.Actions" xml:space="preserve"><value>إجراءات</value></data>
+  <data name="Admin.Changelog.Delete" xml:space="preserve"><value>حذف</value></data>
+  <data name="Admin.Changelog.DeleteQuestion" xml:space="preserve"><value>حذف هذا المدخل؟ لا يمكن التراجع عن ذلك.</value></data>
+  <data name="Admin.Changelog.PublishAt" xml:space="preserve"><value>وقت النشر (UTC)</value></data>
+  <data name="Admin.Changelog.PublishAtHelp" xml:space="preserve"><value>الوقت في المستقبل يُبقي المدخل المنشور مخفيًا حتى حلوله.</value></data>
+  <data name="Admin.Changelog.PublishNow" xml:space="preserve"><value>انشر الآن (تجاهل الوقت أعلاه)</value></data>
+  <data name="Admin.Changelog.Link" xml:space="preserve"><value>رابط «جرّبه»</value></data>
+  <data name="Admin.Changelog.LinkHelp" xml:space="preserve"><value>عنوان في هذا الموقع يبدأ بشرطة مائلة واحدة / (مثل /intel). اتركه فارغًا ليختفي الزر.</value></data>
+  <data name="Admin.Changelog.TitleIn" xml:space="preserve"><value>العنوان ({0})</value></data>
+  <data name="Admin.Changelog.BodyIn" xml:space="preserve"><value>النص ({0})</value></data>
+  <data name="Admin.Changelog.BodyHelp" xml:space="preserve"><value>السطر الفارغ يبدأ فقرة جديدة، والسطر الذي يبدأ بـ - نقطة في قائمة. لا يُقبل HTML.</value></data>
+  <data name="Admin.Changelog.Publish" xml:space="preserve"><value>نشر</value></data>
+  <data name="Admin.Changelog.SaveDraft" xml:space="preserve"><value>حفظ كمسودة</value></data>
+  <data name="Admin.Changelog.MissingLanguage" xml:space="preserve"><value>نص {0} فارغ؛ سيرى زوار {0} اللغة الأخرى بدلًا منه.</value></data>
+  <data name="Admin.Changelog.Settings" xml:space="preserve"><value>إعدادات سجل التغييرات</value></data>
+  <data name="Admin.Changelog.Done.saved" xml:space="preserve"><value>تم حفظ المسودة.</value></data>
+  <data name="Admin.Changelog.Done.published" xml:space="preserve"><value>تم حفظ المدخل ونشره.</value></data>
+  <data name="Admin.Changelog.Done.removed" xml:space="preserve"><value>تم حذف المدخل.</value></data>
+  <data name="Admin.Changelog.Error.missing" xml:space="preserve"><value>هذا المدخل لم يعد موجودًا.</value></data>
+  <data name="Admin.Changelog.Error.Kind" xml:space="preserve"><value>اختر نوعًا من الأنواع المسموحة.</value></data>
+  <data name="Admin.Changelog.Error.NavItem" xml:space="preserve"><value>اختر عنصر قائمة من القائمة، أو بلا.</value></data>
+  <data name="Admin.Changelog.Error.Link" xml:space="preserve"><value>يجب أن يكون الرابط عنوانًا في هذا الموقع يبدأ بشرطة مائلة واحدة / ولا يزيد عن 200 حرف ولا يحوي مسافات.</value></data>
+  <data name="Admin.Changelog.Error.Date" xml:space="preserve"><value>يجب أن يكون وقت النشر بالشكل 2026-12-31 14:30.</value></data>
+  <data name="Admin.Changelog.Error.Title" xml:space="preserve"><value>اكتب عنوانًا بلغة واحدة على الأقل.</value></data>
+  <data name="Admin.Changelog.Error.TitleLength" xml:space="preserve"><value>العنوان لا يزيد عن 120 حرفًا.</value></data>
+  <data name="Admin.Changelog.Error.BodyLength" xml:space="preserve"><value>النص لا يزيد عن 4000 حرف.</value></data>
 </root>

@@ -68,6 +68,8 @@ public class MigrationRunnerTests
                 "claim_run_codes",
                 "claim_runs",
                 "user_preference",
+                "user_nav_seen",
+                "changelog_entries",
                 "alliance_accent",
             }
         )
@@ -150,6 +152,7 @@ public class MigrationRunnerTests
                 "0054_manager_role",
                 "0055_governor_verifications",
                 "0056_app_settings",
+                "0070_changelog",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );

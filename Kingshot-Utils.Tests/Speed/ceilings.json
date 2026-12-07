@@ -342,5 +342,21 @@
   "appearance": {
     "queries": 3,
     "ms": 250
+  },
+  "changelog": {
+    "queries": 14,
+    "ms": 250
+  },
+  "admin/changelog": {
+    "queries": 14,
+    "ms": 250
+  },
+  "admin/changelog/{id:long}": {
+    "queries": 14,
+    "ms": 250
+  },
+  "admin/changelog/new": {
+    "queries": 14,
+    "ms": 250
   }
 }

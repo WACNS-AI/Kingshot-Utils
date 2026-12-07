@@ -65,6 +65,7 @@ public static class RouteCatalog
         new("alliances/suggest", PageKind.Partial, PageAccess.Anyone),
         new("bear-hunt", PageKind.Html, PageAccess.Anyone),
         new("bear-hunt/{id:long}", PageKind.Html, PageAccess.Anyone),
+        new("changelog", PageKind.Html, PageAccess.Anyone),
         new("claims/run/{id:long}", PageKind.Json, PageAccess.User),
         new("events", PageKind.Html, PageAccess.Anyone),
         new("events/{kid:int}", PageKind.Html, PageAccess.Anyone),
@@ -130,6 +131,9 @@ public static class RouteCatalog
         new("admin/bear-hunt/{id:long}", PageKind.Html, PageAccess.Owner),
         new("admin/bear-hunt/{id:long}/import", PageKind.Html, PageAccess.Owner),
         new("admin/blocking", PageKind.Html, PageAccess.Owner),
+        new("admin/changelog", PageKind.Html, PageAccess.Owner),
+        new("admin/changelog/{id:long}", PageKind.Html, PageAccess.Owner),
+        new("admin/changelog/new", PageKind.Html, PageAccess.Owner),
         // Open to anyone, but the owner's password is already set, so the claim form is closed: a guest is sent on (see
         // Admin_login_and_claim_answer_as_pinned).
         new("admin/claim", PageKind.Redirect, PageAccess.Anyone),

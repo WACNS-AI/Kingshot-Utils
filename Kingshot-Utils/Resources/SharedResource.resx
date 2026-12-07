@@ -3739,4 +3739,76 @@
   <data name="Page.scout-search.Words" xml:space="preserve"><value>search, find, scout, player, players, alliance, governor, lookup</value></data>
   <data name="Page.compare.Words" xml:space="preserve"><value>compare, versus, vs, side by side, players, alliances</value></data>
   <data name="Page.appearance.Words" xml:space="preserve"><value>appearance, theme, language, dark, light, night, arabic, english, device, forget</value></data>
+  <data name="Nav.WhatsNew" xml:space="preserve"><value>What's new</value></data>
+  <data name="Nav.NewDot" xml:space="preserve"><value>New</value></data>
+  <data name="Page.whats-new.Words" xml:space="preserve"><value>what's new, changelog, news, updates, release notes, new</value></data>
+  <data name="Page.admin-changelog.Words" xml:space="preserve"><value>changelog, what's new, release notes, news, updates</value></data>
+  <data name="Admin.Tab.Changelog" xml:space="preserve"><value>Changelog</value></data>
+  <data name="Feature.changelog.view.Name" xml:space="preserve"><value>What's new page</value></data>
+  <data name="Feature.changelog.view.Description" xml:space="preserve"><value>The changelog page that lists what changed on the site, and its link in the Me menu and the footer.</value></data>
+  <data name="Settings.Changelog.Enabled" xml:space="preserve"><value>What's new page and dots</value></data>
+  <data name="Settings.Changelog.EnabledHelp" xml:space="preserve"><value>Turns the page, its links and the new-item dots on or off.</value></data>
+  <data name="Settings.Changelog.Kinds" xml:space="preserve"><value>Entry kinds</value></data>
+  <data name="Settings.Changelog.KindsHelp" xml:space="preserve"><value>The kinds an entry can have, one per line (lower case letters, digits and dashes). Each one's label is the text Changelog.Kind.&lt;kind&gt;; one without a label shows its own word.</value></data>
+  <data name="Settings.Changelog.KindsInvalid" xml:space="preserve"><value>Each kind must be 1 to 16 lower case letters, digits or dashes, start with a letter, and appear once.</value></data>
+  <data name="Settings.Changelog.DotDays" xml:space="preserve"><value>Dot lifetime</value></data>
+  <data name="Settings.Changelog.DotDaysHelp" xml:space="preserve"><value>How long after publishing an entry can show a dot. 0 turns the dots off.</value></data>
+  <data name="Settings.Changelog.PageSize" xml:space="preserve"><value>Entries per page</value></data>
+  <data name="Settings.Changelog.PageSizeHelp" xml:space="preserve"><value>How many entries the What's new page shows at once.</value></data>
+  <data name="Settings.Changelog.CacheSeconds" xml:space="preserve"><value>Dot cache</value></data>
+  <data name="Settings.Changelog.CacheSecondsHelp" xml:space="preserve"><value>How long the list of recent entries is kept in memory for the dots. 0 reads it on every page.</value></data>
+  <data name="Changelog.Title" xml:space="preserve"><value>What's new</value></data>
+  <data name="Changelog.Lede" xml:space="preserve"><value>What changed on the site, newest first.</value></data>
+  <data name="Changelog.Empty" xml:space="preserve"><value>Nothing here yet. Check back soon.</value></data>
+  <data name="Changelog.FilterLabel" xml:space="preserve"><value>Filter by kind</value></data>
+  <data name="Changelog.Filter.All" xml:space="preserve"><value>All</value></data>
+  <data name="Changelog.Kind.new" xml:space="preserve"><value>New</value></data>
+  <data name="Changelog.Kind.improved" xml:space="preserve"><value>Improved</value></data>
+  <data name="Changelog.Kind.fixed" xml:space="preserve"><value>Fixed</value></data>
+  <data name="Changelog.Kind.removed" xml:space="preserve"><value>Removed</value></data>
+  <data name="Changelog.TryIt" xml:space="preserve"><value>Try it</value></data>
+  <data name="Changelog.Permalink" xml:space="preserve"><value>Link to this update: {0}</value></data>
+  <data name="Admin.Changelog.Title" xml:space="preserve"><value>Changelog</value></data>
+  <data name="Admin.Changelog.Help" xml:space="preserve"><value>What's new entries: write them in each language, publish now or schedule them, and pick the menu item that gets a dot.</value></data>
+  <data name="Admin.Changelog.Add" xml:space="preserve"><value>New entry</value></data>
+  <data name="Admin.Changelog.Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Admin.Changelog.Back" xml:space="preserve"><value>Back to the changelog</value></data>
+  <data name="Admin.Changelog.Empty" xml:space="preserve"><value>No entries here yet.</value></data>
+  <data name="Admin.Changelog.FilterLabel" xml:space="preserve"><value>Filter by status</value></data>
+  <data name="Admin.Changelog.Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Admin.Changelog.Status.All" xml:space="preserve"><value>All</value></data>
+  <data name="Admin.Changelog.Status.Draft" xml:space="preserve"><value>Draft</value></data>
+  <data name="Admin.Changelog.Status.Scheduled" xml:space="preserve"><value>Scheduled</value></data>
+  <data name="Admin.Changelog.Status.Published" xml:space="preserve"><value>Published</value></data>
+  <data name="Admin.Changelog.Entry" xml:space="preserve"><value>Entry</value></data>
+  <data name="Admin.Changelog.Kind" xml:space="preserve"><value>Kind</value></data>
+  <data name="Admin.Changelog.NavItem" xml:space="preserve"><value>Menu item with a dot</value></data>
+  <data name="Admin.Changelog.NavItemHelp" xml:space="preserve"><value>The menu item that shows a dot until a visitor opens it. None means only the What's new link gets one.</value></data>
+  <data name="Admin.Changelog.NavNone" xml:space="preserve"><value>None</value></data>
+  <data name="Admin.Changelog.Actions" xml:space="preserve"><value>Actions</value></data>
+  <data name="Admin.Changelog.Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Admin.Changelog.DeleteQuestion" xml:space="preserve"><value>Delete this entry? This cannot be undone.</value></data>
+  <data name="Admin.Changelog.PublishAt" xml:space="preserve"><value>Publish at (UTC)</value></data>
+  <data name="Admin.Changelog.PublishAtHelp" xml:space="preserve"><value>A time in the future keeps a published entry hidden until then.</value></data>
+  <data name="Admin.Changelog.PublishNow" xml:space="preserve"><value>Publish now (ignore the time above)</value></data>
+  <data name="Admin.Changelog.Link" xml:space="preserve"><value>Try it link</value></data>
+  <data name="Admin.Changelog.LinkHelp" xml:space="preserve"><value>An address on this site, starting with a single / (for example /intel). Leave empty for no button.</value></data>
+  <data name="Admin.Changelog.TitleIn" xml:space="preserve"><value>Title ({0})</value></data>
+  <data name="Admin.Changelog.BodyIn" xml:space="preserve"><value>Text ({0})</value></data>
+  <data name="Admin.Changelog.BodyHelp" xml:space="preserve"><value>A blank line starts a new paragraph; a line starting with - is a bullet. No HTML.</value></data>
+  <data name="Admin.Changelog.Publish" xml:space="preserve"><value>Publish</value></data>
+  <data name="Admin.Changelog.SaveDraft" xml:space="preserve"><value>Save as draft</value></data>
+  <data name="Admin.Changelog.MissingLanguage" xml:space="preserve"><value>{0} text is empty; {0} visitors will see the other language instead.</value></data>
+  <data name="Admin.Changelog.Settings" xml:space="preserve"><value>Changelog settings</value></data>
+  <data name="Admin.Changelog.Done.saved" xml:space="preserve"><value>Draft saved.</value></data>
+  <data name="Admin.Changelog.Done.published" xml:space="preserve"><value>Entry saved and published.</value></data>
+  <data name="Admin.Changelog.Done.removed" xml:space="preserve"><value>Entry deleted.</value></data>
+  <data name="Admin.Changelog.Error.missing" xml:space="preserve"><value>That entry no longer exists.</value></data>
+  <data name="Admin.Changelog.Error.Kind" xml:space="preserve"><value>Pick one of the allowed kinds.</value></data>
+  <data name="Admin.Changelog.Error.NavItem" xml:space="preserve"><value>Pick a menu item from the list, or none.</value></data>
+  <data name="Admin.Changelog.Error.Link" xml:space="preserve"><value>The link must be an address on this site starting with a single / and at most 200 characters, with no spaces.</value></data>
+  <data name="Admin.Changelog.Error.Date" xml:space="preserve"><value>The publish time must look like 2026-12-31 14:30.</value></data>
+  <data name="Admin.Changelog.Error.Title" xml:space="preserve"><value>Write a title in at least one language.</value></data>
+  <data name="Admin.Changelog.Error.TitleLength" xml:space="preserve"><value>A title is at most 120 characters.</value></data>
+  <data name="Admin.Changelog.Error.BodyLength" xml:space="preserve"><value>A text is at most 4000 characters.</value></data>
 </root>

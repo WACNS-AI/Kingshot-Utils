@@ -6,6 +6,7 @@ using Kingshot_Utils.Features.Accounts;
 using Kingshot_Utils.Features.AdminSite;
 using Kingshot_Utils.Features.Advisor;
 using Kingshot_Utils.Features.BearHunt;
+using Kingshot_Utils.Features.Changelog;
 using Kingshot_Utils.Features.Entry;
 using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.GiftCodes;
@@ -81,6 +82,7 @@ services.AddImages(); // game images are stored in the database and served from 
 services.AddGiftCodeWorkers();
 services.AddEvents();
 services.AddBearHunt();
+services.AddChangelog(); // what's new, the "new" dots, and the job that announces scheduled entries
 services.AddMightPulse(builder.Configuration);
 services.AddMightPulseKeys();
 services.AddRefresh();
