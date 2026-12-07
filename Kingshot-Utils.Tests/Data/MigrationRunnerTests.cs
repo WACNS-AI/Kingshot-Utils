@@ -157,6 +157,7 @@ public class MigrationRunnerTests
                 "0056_app_settings",
                 "0057_user_locale",
                 "0058_player_removals_self_service",
+                "0060_schedule_recurrence",
                 "0061_quota_plan_days",
                 "0062_game_data",
             ],

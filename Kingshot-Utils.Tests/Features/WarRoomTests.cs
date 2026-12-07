@@ -1,6 +1,7 @@
 using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.Home;
 using Kingshot_Utils.Features.Kvk;
+using Kingshot_Utils.Features.Schedule;
 
 namespace Kingshot_Utils.Tests.Features;
 
@@ -14,6 +15,18 @@ public sealed class WarRoomTests
     private static CalendarItem Item(string name, DateTime starts) => new(1, "slug", name, starts, starts.AddHours(1), null, false);
 
     private static EventItemVm Api(string name, string beginIso) => new(name, null, beginIso, null);
+
+    /// <summary>The builder takes the merged schedule; these tests describe it as a calendar plus the game's own list, as the card shows them.</summary>
+    private static WarRoomVm Build(int kid, KvkVm? kvk, GameCalendarVm calendar, IReadOnlyList<EventItemVm> apiEvents, DateTime now)
+    {
+        var owner = calendar.Items.Select(i => Entry(i.Name, i.StartsUtc, ScheduleKind.OwnerEvent));
+        var api = apiEvents.Select(e => Entry(e.Name, DateTime.Parse(e.BeginIso, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AdjustToUniversal | System.Globalization.DateTimeStyles.AssumeUniversal), ScheduleKind.ApiEvent));
+        var merged = owner.Concat(api).OrderBy(i => i.StartsUtc).ThenBy(i => i.Title, StringComparer.Ordinal).ToList();
+        return WarRoomBuilder.Build(kid, kvk, merged, calendar.NextResetUtc, now);
+    }
+
+    private static ScheduleItem Entry(string name, DateTime starts, ScheduleKind kind) =>
+        new(name + starts.Ticks, kind, [], name, null, null, starts, null, ScheduleState.Upcoming, ScheduleConfidence.Confirmed, null, null, null, null, false, null, null);
 
     private static KvkDayVm Day(int day, KvkDayStatus status, KvkDayOutcome outcome = KvkDayOutcome.None, string? begin = null) =>
         new(day, RomanNumeral.Of(day), status, null, null, null, outcome, begin, null);
@@ -37,7 +50,7 @@ public sealed class WarRoomTests
             Day(5, KvkDayStatus.Soon)
         );
 
-        var vm = WarRoomBuilder.Build(1241, kvk, Calendar(), [], Now);
+        var vm = Build(1241, kvk, Calendar(), [], Now);
 
         Assert.Equal(WarRoomMode.KvkPrep, vm.Mode);
         Assert.Equal(3, vm.Day);
@@ -50,7 +63,7 @@ public sealed class WarRoomTests
         var kvk = Kvk(Day(1, KvkDayStatus.Soon));
         var calendar = Calendar(null, Item("Foo", new DateTime(2026, 11, 13, 10, 0, 0, DateTimeKind.Utc)));
 
-        var vm = WarRoomBuilder.Build(1241, kvk, calendar, [], Now);
+        var vm = Build(1241, kvk, calendar, [], Now);
 
         Assert.Equal(WarRoomMode.NextEvent, vm.Mode);
         Assert.Equal("Foo", vm.NextName);
@@ -60,7 +73,7 @@ public sealed class WarRoomTests
     [Fact]
     public void Nothing_scheduled_is_Quiet_and_tiles_two_and_three_have_null_until()
     {
-        var vm = WarRoomBuilder.Build(1241, null, Calendar(), [], Now);
+        var vm = Build(1241, null, Calendar(), [], Now);
 
         Assert.Equal(WarRoomMode.Quiet, vm.Mode);
         Assert.Null(vm.NextName);
@@ -74,7 +87,7 @@ public sealed class WarRoomTests
     {
         var reset = new DateTime(2026, 11, 13, 0, 0, 0, DateTimeKind.Utc);
 
-        var vm = WarRoomBuilder.Build(1241, null, Calendar(reset), [], Now);
+        var vm = Build(1241, null, Calendar(reset), [], Now);
 
         var tile = vm.Tiles[0];
         Assert.Equal("HomeKc.Tile.Reset", tile.LabelKey);
@@ -92,7 +105,7 @@ public sealed class WarRoomTests
             Day(4, KvkDayStatus.Soon, begin: "2026-11-14T00:00:00Z")
         );
 
-        var vm = WarRoomBuilder.Build(1241, kvk, Calendar(), [], Now);
+        var vm = Build(1241, kvk, Calendar(), [], Now);
 
         var tile = vm.Tiles[2];
         Assert.Equal("HomeKc.Tile.KvkDay", tile.LabelKey);
@@ -108,7 +121,7 @@ public sealed class WarRoomTests
         var calendar = Calendar(null, Item("Same", at13));
         var apiEvents = new[] { Api("Same", "2026-11-13T10:00:00Z"), Api("Other", "2026-11-13T18:00:00Z") };
 
-        var vm = WarRoomBuilder.Build(1241, null, calendar, apiEvents, Now);
+        var vm = Build(1241, null, calendar, apiEvents, Now);
 
         Assert.Equal("Same", vm.Tiles[1].Name);
         Assert.Equal(at13, vm.Tiles[1].UntilUtc);
@@ -126,7 +139,7 @@ public sealed class WarRoomTests
             Day(3, KvkDayStatus.Ended, KvkDayOutcome.Loss)
         );
 
-        var vm = WarRoomBuilder.Build(1241, kvk, Calendar(), [], Now);
+        var vm = Build(1241, kvk, Calendar(), [], Now);
 
         Assert.Equal("HomeKc.Sub.Leading", vm.LeadKey);
         Assert.Equal("2,1", string.Join(",", vm.LeadArgs));
@@ -141,7 +154,7 @@ public sealed class WarRoomTests
             Day(3, KvkDayStatus.Ended, KvkDayOutcome.Loss)
         );
 
-        var vm = WarRoomBuilder.Build(1241, kvk, Calendar(), [], Now);
+        var vm = Build(1241, kvk, Calendar(), [], Now);
 
         Assert.Equal("HomeKc.Sub.Behind", vm.LeadKey);
         Assert.Equal("1,2", string.Join(",", vm.LeadArgs));
@@ -152,7 +165,7 @@ public sealed class WarRoomTests
     {
         var kvk = Kvk(Day(1, KvkDayStatus.Ended, KvkDayOutcome.Win), Day(2, KvkDayStatus.Ended, KvkDayOutcome.Loss));
 
-        var vm = WarRoomBuilder.Build(1241, kvk, Calendar(), [], Now);
+        var vm = Build(1241, kvk, Calendar(), [], Now);
 
         Assert.Equal("HomeKc.Sub.Level", vm.LeadKey);
         Assert.Equal("1", string.Join(",", vm.LeadArgs));
@@ -163,7 +176,7 @@ public sealed class WarRoomTests
     {
         var kvk = Kvk(Day(1, KvkDayStatus.InProgress), Day(2, KvkDayStatus.Soon));
 
-        var vm = WarRoomBuilder.Build(1241, kvk, Calendar(), [], Now);
+        var vm = Build(1241, kvk, Calendar(), [], Now);
 
         Assert.Null(vm.LeadKey);
         Assert.Empty(vm.LeadArgs);
@@ -174,7 +187,7 @@ public sealed class WarRoomTests
     {
         var kvk = Kvk(Day(1, KvkDayStatus.Ended), Day(2, KvkDayStatus.Soon));
 
-        var vm = WarRoomBuilder.Build(1241, kvk, Calendar(), [], Now);
+        var vm = Build(1241, kvk, Calendar(), [], Now);
 
         Assert.Null(vm.LeadKey);
         Assert.Empty(vm.LeadArgs);
@@ -186,7 +199,7 @@ public sealed class WarRoomTests
         var calendar = Calendar(null, Item("Later", new DateTime(2026, 11, 13, 10, 0, 0, DateTimeKind.Utc)));
         var apiEvents = new[] { Api("Early", "2026-11-13T08:00:00Z") };
 
-        var vm = WarRoomBuilder.Build(1241, null, calendar, apiEvents, Now);
+        var vm = Build(1241, null, calendar, apiEvents, Now);
 
         Assert.Equal("Early", vm.NextName);
         Assert.Equal("Early", vm.Tiles[1].Name);
@@ -199,7 +212,7 @@ public sealed class WarRoomTests
     [Fact]
     public void Matchup_subtitle_names_both_kingdoms()
     {
-        var vm = WarRoomBuilder.Build(1241, Kvk(Day(1, KvkDayStatus.Soon)), Calendar(), [], Now);
+        var vm = Build(1241, Kvk(Day(1, KvkDayStatus.Soon)), Calendar(), [], Now);
 
         Assert.Equal("HomeKc.Sub.Matchup", vm.SubKey);
         Assert.Equal("1241,1300", string.Join(",", vm.SubArgs));
@@ -210,8 +223,8 @@ public sealed class WarRoomTests
     {
         var bye = new KvkVm { Kid = 1241, Bye = true };
 
-        var byeVm = WarRoomBuilder.Build(1241, bye, Calendar(), [], Now);
-        var noKvk = WarRoomBuilder.Build(1241, null, Calendar(), [], Now);
+        var byeVm = Build(1241, bye, Calendar(), [], Now);
+        var noKvk = Build(1241, null, Calendar(), [], Now);
 
         Assert.Equal("HomeKc.Sub.Bye", byeVm.SubKey);
         Assert.Equal("1241", string.Join(",", byeVm.SubArgs));
@@ -225,7 +238,7 @@ public sealed class WarRoomTests
         var calendar = Calendar(null, Item("Old", new DateTime(2026, 11, 11, 10, 0, 0, DateTimeKind.Utc)));
         var apiEvents = new[] { Api("Older", "2026-11-10T10:00:00Z") };
 
-        var vm = WarRoomBuilder.Build(1241, null, calendar, apiEvents, Now);
+        var vm = Build(1241, null, calendar, apiEvents, Now);
 
         Assert.Equal(WarRoomMode.Quiet, vm.Mode);
         Assert.Null(vm.NextName);

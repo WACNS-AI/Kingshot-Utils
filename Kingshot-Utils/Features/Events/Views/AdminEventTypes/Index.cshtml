@@ -62,9 +62,13 @@
                             }
                         </td>
                         <td class="k-gx-mute" data-label="@L["Admin.EventTypes.Repeat"]">
-                            @if (t.Repeat is { } r)
+                            @if (t.Recurrence is { IsLegacyShape: true } r)
                             {
-                                @L["Admin.EventTypes.RepeatEvery", r.EveryDays.ToString(inv), r.FirstUtc.ToString("HH:mm", inv)]
+                                @L["Admin.EventTypes.RepeatEvery", r.Every.ToString(inv), r.LocalTime.ToString("HH:mm", inv)]
+                            }
+                            else if (t.Recurrence is { } rule)
+                            {
+                                @RecurrenceForm.Summary(rule, L, CultureInfo.CurrentUICulture)
                             }
                             else
                             {
@@ -87,5 +91,9 @@
                 </tbody>
             </k-table>
         }
+    </section>
+    <section class="k-card k-gx-sec" aria-label="@L["Admin.EventTypes.ScheduleSettings"]">
+        <h3 class="k-gx-sub">@L["Admin.EventTypes.ScheduleSettings"]</h3>
+        <settings-group group="schedule" return-url="/admin/event-types" />
     </section>
 </div>

@@ -1995,7 +1995,7 @@
   <data name="Admin.EventTypes.Error.Duration" xml:space="preserve"><value>المدة بين 1 و20160 دقيقة.</value></data>
   <data name="Admin.EventTypes.Error.TierMax" xml:space="preserve"><value>أعلى مستوى بين 1 و30.</value></data>
   <data name="Admin.EventTypes.Error.TruegoldMax" xml:space="preserve"><value>أعلى مستوى للذهب الحقيقي بين 1 و30.</value></data>
-  <data name="Admin.EventTypes.Error.Repeat" xml:space="preserve"><value>تحتاج قاعدة التكرار إلى فترة من 1 إلى 90 يومًا ووقت بدء أول.</value></data>
+  <data name="Admin.EventTypes.Error.Repeat" xml:space="preserve"><value>تحتاج قاعدة التكرار إلى رقم «كل» صالح ووقت بدء وأول تاريخ.</value></data>
   <data name="Lineup.Title" xml:space="preserve"><value>التشكيلة</value></data>
   <data name="Lineup.OwnerHelp" xml:space="preserve"><value>اقترح تشكيلة من المسجّلين (القادة والصفوف حسب القوة)، وانقل اللاعبين حيث تريد، ثم انشرها.</value></data>
   <data name="Lineup.Suggest" xml:space="preserve"><value>اقترح تشكيلة</value></data>
@@ -4057,4 +4057,50 @@
   <data name="Page.compare.Words" xml:space="preserve"><value>مقارنة، قارن، مقابل، لاعبين، تحالفات</value></data>
   <data name="Page.appearance.Words" xml:space="preserve"><value>المظهر، اللغة، مظهر، لغة، داكن، فاتح، ليلي، عربي، انجليزي، الجهاز، انسَ</value></data>
   <data name="Shell.LanguageButton" xml:space="preserve"><value>اللغة: {0} ({1})</value></data>
+  <data name="Admin.EventTypes.ScheduleSettings" xml:space="preserve"><value>إعدادات الجدول</value></data>
+  <data name="Admin.EventTypes.Recur.Kind.none" xml:space="preserve"><value>أبدًا (فعاليات منفردة تنشئها يدويًا)</value></data>
+  <data name="Admin.EventTypes.Recur.Kind.every_n_days" xml:space="preserve"><value>كل عدد من الأيام</value></data>
+  <data name="Admin.EventTypes.Recur.Kind.weekly" xml:space="preserve"><value>أسبوعيًا، في أيام محددة</value></data>
+  <data name="Admin.EventTypes.Recur.Kind.monthly" xml:space="preserve"><value>شهريًا، في يوم واحد</value></data>
+  <data name="Admin.EventTypes.Recur.Every" xml:space="preserve"><value>كل</value></data>
+  <data name="Admin.EventTypes.Recur.EveryHelp" xml:space="preserve"><value>أيام أو أسابيع أو أشهر بحسب الاختيار أعلاه.</value></data>
+  <data name="Admin.EventTypes.Recur.Days" xml:space="preserve"><value>في هذه الأيام من الأسبوع (أسبوعيًا)</value></data>
+  <data name="Admin.EventTypes.Recur.DayOfMonth" xml:space="preserve"><value>يوم الشهر (شهريًا)</value></data>
+  <data name="Admin.EventTypes.Recur.LastDay" xml:space="preserve"><value>آخر يوم</value></data>
+  <data name="Admin.EventTypes.Recur.Time" xml:space="preserve"><value>وقت البدء (بالمنطقة الزمنية أدناه)</value></data>
+  <data name="Admin.EventTypes.Recur.Zone" xml:space="preserve"><value>المنطقة الزمنية</value></data>
+  <data name="Admin.EventTypes.Recur.ZoneHelp" xml:space="preserve"><value>اسم مثل Asia/Riyadh أو UTC. ابدأ بالكتابة للبحث. يتبع وقت البدء هذه المنطقة عبر تغيير التوقيت الصيفي.</value></data>
+  <data name="Admin.EventTypes.Recur.Start" xml:space="preserve"><value>أول تاريخ</value></data>
+  <data name="Admin.EventTypes.Recur.End" xml:space="preserve"><value>آخر تاريخ (اختياري)</value></data>
+  <data name="Admin.EventTypes.Recur.Preview" xml:space="preserve"><value>معاينة البدايات القادمة</value></data>
+  <data name="Admin.EventTypes.Recur.PreviewNone" xml:space="preserve"><value>لا توجد بدايات قادمة.</value></data>
+  <data name="Admin.EventTypes.Recur.PreviewLine" xml:space="preserve"><value>{0} ({1}) · {2} بالتوقيت العالمي</value></data>
+  <data name="Admin.EventTypes.Recur.Sum.Days.One" xml:space="preserve"><value>يتكرر كل يوم عند {0} ({1}).</value></data>
+  <data name="Admin.EventTypes.Recur.Sum.Days" xml:space="preserve"><value>يتكرر كل {0} أيام عند {1} ({2}).</value></data>
+  <data name="Admin.EventTypes.Recur.Sum.Week.One" xml:space="preserve"><value>يتكرر كل أسبوع يوم {0} عند {1} ({2}).</value></data>
+  <data name="Admin.EventTypes.Recur.Sum.Week" xml:space="preserve"><value>يتكرر كل {0} أسابيع يوم {1} عند {2} ({3}).</value></data>
+  <data name="Admin.EventTypes.Recur.Sum.Month.One" xml:space="preserve"><value>يتكرر كل شهر في اليوم {0} عند {1} ({2}).</value></data>
+  <data name="Admin.EventTypes.Recur.Sum.Month" xml:space="preserve"><value>يتكرر كل {0} أشهر في اليوم {1} عند {2} ({3}).</value></data>
+  <data name="Admin.EventTypes.Recur.Sum.MonthLast.One" xml:space="preserve"><value>يتكرر كل شهر في آخر يوم عند {0} ({1}).</value></data>
+  <data name="Admin.EventTypes.Recur.Sum.MonthLast" xml:space="preserve"><value>يتكرر كل {0} أشهر في آخر يوم عند {1} ({2}).</value></data>
+  <data name="Admin.EventTypes.Error.RepeatWeekdays" xml:space="preserve"><value>التكرار الأسبوعي يحتاج إلى يوم واحد على الأقل.</value></data>
+  <data name="Admin.EventTypes.Error.RepeatDay" xml:space="preserve"><value>يوم الشهر من 1 إلى 28 أو آخر يوم.</value></data>
+  <data name="Admin.EventTypes.Error.RepeatZone" xml:space="preserve"><value>المنطقة الزمنية غير معروفة. استخدم اسمًا مثل Asia/Riyadh أو UTC.</value></data>
+  <data name="Admin.EventTypes.Error.RepeatEnd" xml:space="preserve"><value>لا يمكن أن يسبق آخر تاريخ أول تاريخ.</value></data>
+  <data name="Schedule.Reset.Item" xml:space="preserve"><value>إعادة التعيين اليومية</value></data>
+  <data name="Kvk.Day.Item" xml:space="preserve"><value>يوم تحضير حرب الممالك {0}</value></data>
+  <data name="Settings.Schedule.MaxItems" xml:space="preserve"><value>أكبر عدد من عناصر الجدول في الطلب الواحد</value></data>
+  <data name="Settings.Schedule.MaxItemsHelp" xml:space="preserve"><value>عدد العناصر التي تعيدها قائمة الجدول حين لا يطلب المستدعي عددًا محددًا.</value></data>
+  <data name="Settings.Schedule.WindowDaysMax" xml:space="preserve"><value>أوسع نافذة للجدول (أيام)</value></data>
+  <data name="Settings.Schedule.WindowDaysMaxHelp" xml:space="preserve"><value>أطول مدة بالأيام يغطيها طلب جدول واحد؛ يُقصَّر الطلب الأوسع إليها.</value></data>
+  <data name="Settings.Schedule.DefaultDurationMinutes" xml:space="preserve"><value>مدة العنصر بلا وقت انتهاء (دقائق)</value></data>
+  <data name="Settings.Schedule.DefaultDurationMinutesHelp" xml:space="preserve"><value>المدة التي يُعد فيها العنصر جاريًا حين لا توجد له نهاية من اللعبة أو المالك.</value></data>
+  <data name="Settings.Schedule.DedupeToleranceMinutes" xml:space="preserve"><value>الفارق الزمني للفعالية نفسها (دقائق)</value></data>
+  <data name="Settings.Schedule.DedupeToleranceMinutesHelp" xml:space="preserve"><value>تُعرض فعالية المالك وفعالية تقويم اللعبة من النوع نفسه كعنصر واحد إذا كان بين بدايتيهما هذا الفارق أو أقل.</value></data>
+  <data name="Settings.Schedule.ApiTimeWins" xml:space="preserve"><value>تقويم اللعبة يحدد الوقت</value></data>
+  <data name="Settings.Schedule.ApiTimeWinsHelp" xml:space="preserve"><value>حين تُعرض فعالية المالك وفعالية تقويم اللعبة كعنصر واحد، تُستخدم أوقات البدء والانتهاء من اللعبة.</value></data>
+  <data name="Settings.Schedule.KindOrder" xml:space="preserve"><value>ترتيب الأنواع عند تطابق الوقت</value></data>
+  <data name="Settings.Schedule.KindOrderHelp" xml:space="preserve"><value>كلمة في كل سطر، تُستخدم كل واحدة مرة: kvk وapi وowner وhunt وreset. تُعرض العناصر التي تبدأ معًا بهذا الترتيب.</value></data>
+  <data name="Settings.Schedule.ResetItems" xml:space="preserve"><value>عدد عمليات إعادة التعيين المعروضة</value></data>
+  <data name="Settings.Schedule.ResetItemsHelp" xml:space="preserve"><value>عدد عمليات إعادة التعيين اليومية القادمة التي يعرضها الجدول. القيمة 0 تخفيها.</value></data>
 </root>

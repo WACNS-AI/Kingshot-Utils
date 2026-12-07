@@ -40,7 +40,8 @@ public sealed class HomeService(
     ISiteSettingsService? settings = null,
     IAccessService? access = null,
     Kingshot_Utils.Features.Privacy.IPlayerPrivacy? privacy = null,
-    IEntryContext? entry = null
+    IEntryContext? entry = null,
+    Schedule.IScheduleService? schedule = null
 )
 {
     public async Task<HomeVm> GetAsync(CancellationToken ct)
@@ -109,11 +110,12 @@ public sealed class HomeService(
             CalendarVisible = calendarVisible,
         };
 
-        // Tile 2 needs the calendar; without it (hidden or failed) the War Room still counts down to the daily reset.
-        var fallback = new GameCalendarVm(now.UtcDateTime, GameCalendarService.NextReset(now.UtcDateTime, site?.GameDailyResetUtc), []);
+        // Tile 2 needs the schedule; without it (failed) the War Room still counts down to the daily reset.
+        var nextReset = calendarVm?.NextResetUtc ?? GameCalendarService.NextReset(now.UtcDateTime, site?.GameDailyResetUtc);
+        var upcoming = await Optional("schedule", () => UpcomingAsync(kid, calendarVisible, now.UtcDateTime, ct)) ?? [];
         return page with
         {
-            WarRoom = WarRoomBuilder.Build(kid, kvkResult?.Model, calendarVm ?? fallback, page.UpcomingEvents, now.UtcDateTime),
+            WarRoom = WarRoomBuilder.Build(kid, kvkResult?.Model, upcoming, nextReset, now.UtcDateTime),
         };
     }
 
@@ -161,6 +163,22 @@ public sealed class HomeService(
         var next = calendarVm?.Items.FirstOrDefault(i => i.EndsUtc > now);
         var welcome = new WelcomeVm(codes, active, calendarVm?.NextResetUtc ?? nextReset, next?.Name, next?.StartsUtc);
         return HomeVm.NotConfigured with { You = await YouAsync(ct), Welcome = welcome, CalendarVisible = calendarVisible };
+    }
+
+    /// <summary>
+    /// The coming events the War Room counts down to, from the merged schedule: the game's own calendar for the home kingdom, and the owner's events
+    /// when the visitor may see the game calendar.
+    /// </summary>
+    private async Task<IReadOnlyList<Schedule.ScheduleItem>> UpcomingAsync(int kid, bool ownerEvents, DateTime nowUtc, CancellationToken ct)
+    {
+        if (schedule is null)
+            return [];
+        HashSet<Schedule.ScheduleKind> kinds = ownerEvents ? [Schedule.ScheduleKind.ApiEvent, Schedule.ScheduleKind.OwnerEvent] : [Schedule.ScheduleKind.ApiEvent];
+        // The owner's events keep their own window (the calendar days setting); the game's calendar reaches as far as the schedule allows.
+        var ownerDays = Math.Max(1, (await (settings?.GetAsync(ct) ?? Task.FromResult<SiteSettings?>(null)))?.EventCalendarDays ?? 7);
+        var ownerUntil = nowUtc.AddDays(ownerDays);
+        var result = await schedule.GetAsync(new Schedule.ScheduleQuery(nowUtc, nowUtc.AddDays(ownerDays + 3650), kinds, kid), ct);
+        return result.Items.Where(i => i.Kind != Schedule.ScheduleKind.OwnerEvent || i.StartsUtc < ownerUntil).ToList();
     }
 
     /// <summary>The game calendar, when the visitor may see it: (visible, the calendar or null when it failed).</summary>

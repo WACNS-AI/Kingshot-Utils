@@ -1995,7 +1995,7 @@
   <data name="Admin.EventTypes.Error.Duration" xml:space="preserve"><value>The length is between 1 and 20160 minutes.</value></data>
   <data name="Admin.EventTypes.Error.TierMax" xml:space="preserve"><value>The highest tier is between 1 and 30.</value></data>
   <data name="Admin.EventTypes.Error.TruegoldMax" xml:space="preserve"><value>The highest Truegold level is between 1 and 30.</value></data>
-  <data name="Admin.EventTypes.Error.Repeat" xml:space="preserve"><value>A repeat rule needs every 1–90 days and a first start.</value></data>
+  <data name="Admin.EventTypes.Error.Repeat" xml:space="preserve"><value>A repeat rule needs a valid "every" number, a start time and a first date.</value></data>
   <data name="Lineup.Title" xml:space="preserve"><value>Lineup</value></data>
   <data name="Lineup.OwnerHelp" xml:space="preserve"><value>Suggest a lineup from the sign-ups (captains and rows by power), move players where you want them, then publish it.</value></data>
   <data name="Lineup.Suggest" xml:space="preserve"><value>Suggest a lineup</value></data>
@@ -4057,4 +4057,50 @@
   <data name="Page.compare.Words" xml:space="preserve"><value>compare, versus, vs, side by side, players, alliances</value></data>
   <data name="Page.appearance.Words" xml:space="preserve"><value>appearance, theme, language, dark, light, night, arabic, english, device, forget</value></data>
   <data name="Shell.LanguageButton" xml:space="preserve"><value>Language: {0} ({1})</value></data>
+  <data name="Admin.EventTypes.ScheduleSettings" xml:space="preserve"><value>Schedule settings</value></data>
+  <data name="Admin.EventTypes.Recur.Kind.none" xml:space="preserve"><value>Never (one-off events you create by hand)</value></data>
+  <data name="Admin.EventTypes.Recur.Kind.every_n_days" xml:space="preserve"><value>Every N days</value></data>
+  <data name="Admin.EventTypes.Recur.Kind.weekly" xml:space="preserve"><value>Weekly, on chosen weekdays</value></data>
+  <data name="Admin.EventTypes.Recur.Kind.monthly" xml:space="preserve"><value>Monthly, on one day</value></data>
+  <data name="Admin.EventTypes.Recur.Every" xml:space="preserve"><value>Every</value></data>
+  <data name="Admin.EventTypes.Recur.EveryHelp" xml:space="preserve"><value>Days, weeks or months, by the choice above.</value></data>
+  <data name="Admin.EventTypes.Recur.Days" xml:space="preserve"><value>On these weekdays (weekly)</value></data>
+  <data name="Admin.EventTypes.Recur.DayOfMonth" xml:space="preserve"><value>Day of the month (monthly)</value></data>
+  <data name="Admin.EventTypes.Recur.LastDay" xml:space="preserve"><value>Last day</value></data>
+  <data name="Admin.EventTypes.Recur.Time" xml:space="preserve"><value>Start time (in the time zone below)</value></data>
+  <data name="Admin.EventTypes.Recur.Zone" xml:space="preserve"><value>Time zone</value></data>
+  <data name="Admin.EventTypes.Recur.ZoneHelp" xml:space="preserve"><value>A name like Asia/Riyadh or UTC. Start typing to search. The start time follows this zone through daylight saving.</value></data>
+  <data name="Admin.EventTypes.Recur.Start" xml:space="preserve"><value>First date</value></data>
+  <data name="Admin.EventTypes.Recur.End" xml:space="preserve"><value>Last date (optional)</value></data>
+  <data name="Admin.EventTypes.Recur.Preview" xml:space="preserve"><value>Preview next starts</value></data>
+  <data name="Admin.EventTypes.Recur.PreviewNone" xml:space="preserve"><value>No upcoming starts.</value></data>
+  <data name="Admin.EventTypes.Recur.PreviewLine" xml:space="preserve"><value>{0} ({1}) · {2} UTC</value></data>
+  <data name="Admin.EventTypes.Recur.Sum.Days.One" xml:space="preserve"><value>Repeats every day at {0} ({1}).</value></data>
+  <data name="Admin.EventTypes.Recur.Sum.Days" xml:space="preserve"><value>Repeats every {0} days at {1} ({2}).</value></data>
+  <data name="Admin.EventTypes.Recur.Sum.Week.One" xml:space="preserve"><value>Repeats every week on {0} at {1} ({2}).</value></data>
+  <data name="Admin.EventTypes.Recur.Sum.Week" xml:space="preserve"><value>Repeats every {0} weeks on {1} at {2} ({3}).</value></data>
+  <data name="Admin.EventTypes.Recur.Sum.Month.One" xml:space="preserve"><value>Repeats every month on day {0} at {1} ({2}).</value></data>
+  <data name="Admin.EventTypes.Recur.Sum.Month" xml:space="preserve"><value>Repeats every {0} months on day {1} at {2} ({3}).</value></data>
+  <data name="Admin.EventTypes.Recur.Sum.MonthLast.One" xml:space="preserve"><value>Repeats every month on the last day at {0} ({1}).</value></data>
+  <data name="Admin.EventTypes.Recur.Sum.MonthLast" xml:space="preserve"><value>Repeats every {0} months on the last day at {1} ({2}).</value></data>
+  <data name="Admin.EventTypes.Error.RepeatWeekdays" xml:space="preserve"><value>A weekly repeat needs at least one weekday.</value></data>
+  <data name="Admin.EventTypes.Error.RepeatDay" xml:space="preserve"><value>The day of the month is 1 to 28, or the last day.</value></data>
+  <data name="Admin.EventTypes.Error.RepeatZone" xml:space="preserve"><value>That time zone is not known. Use a name like Asia/Riyadh or UTC.</value></data>
+  <data name="Admin.EventTypes.Error.RepeatEnd" xml:space="preserve"><value>The last date cannot be before the first date.</value></data>
+  <data name="Schedule.Reset.Item" xml:space="preserve"><value>Daily reset</value></data>
+  <data name="Kvk.Day.Item" xml:space="preserve"><value>KvK prep day {0}</value></data>
+  <data name="Settings.Schedule.MaxItems" xml:space="preserve"><value>Most schedule items per query</value></data>
+  <data name="Settings.Schedule.MaxItemsHelp" xml:space="preserve"><value>How many items a schedule list returns when the caller does not ask for a number.</value></data>
+  <data name="Settings.Schedule.WindowDaysMax" xml:space="preserve"><value>Widest schedule window (days)</value></data>
+  <data name="Settings.Schedule.WindowDaysMaxHelp" xml:space="preserve"><value>The longest stretch of days one schedule query may cover; a wider request is cut to this.</value></data>
+  <data name="Settings.Schedule.DefaultDurationMinutes" xml:space="preserve"><value>Length of an item with no end time (minutes)</value></data>
+  <data name="Settings.Schedule.DefaultDurationMinutesHelp" xml:space="preserve"><value>How long an item counts as live when the game or the owner gave no end time.</value></data>
+  <data name="Settings.Schedule.DedupeToleranceMinutes" xml:space="preserve"><value>Same-event gap (minutes)</value></data>
+  <data name="Settings.Schedule.DedupeToleranceMinutesHelp" xml:space="preserve"><value>An owner event and a game-calendar event of the same type that start this close together are listed as one.</value></data>
+  <data name="Settings.Schedule.ApiTimeWins" xml:space="preserve"><value>The game calendar sets the time</value></data>
+  <data name="Settings.Schedule.ApiTimeWinsHelp" xml:space="preserve"><value>When an owner event and a game-calendar event are listed as one, use the game's start and end times.</value></data>
+  <data name="Settings.Schedule.KindOrder" xml:space="preserve"><value>Order of kinds at the same time</value></data>
+  <data name="Settings.Schedule.KindOrderHelp" xml:space="preserve"><value>One word per line, each used once: kvk, api, owner, hunt, reset. Items that start together are listed in this order.</value></data>
+  <data name="Settings.Schedule.ResetItems" xml:space="preserve"><value>Daily resets listed</value></data>
+  <data name="Settings.Schedule.ResetItemsHelp" xml:space="preserve"><value>How many of the next daily resets the schedule lists. 0 hides them.</value></data>
 </root>

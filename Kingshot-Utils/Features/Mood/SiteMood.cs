@@ -2,6 +2,7 @@ using System.Globalization;
 using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.GiftCodes;
 using Kingshot_Utils.Features.Kvk;
+using Kingshot_Utils.Features.Schedule;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Dtos;
 using Kingshot_Utils.MightPulse.Keys;
@@ -118,7 +119,13 @@ public sealed class SiteMood(IMoodSources sources, ISiteSettingsService settings
 /// The real sources. The KvK is read from the stored copy only (<c>kvk:{kid}</c> for the stage, <c>kvkscores:{kid}</c> for the prep
 /// days), never through <see cref="IMightPulseClient"/>: a mood is not worth an outside call.
 /// </summary>
-public sealed class StoredMoodSources(StoredResourceStore store, GameCalendarService calendar, GiftCodeStore gifts) : IMoodSources
+public sealed class StoredMoodSources(
+    StoredResourceStore store,
+    IScheduleService schedule,
+    ISiteSettingsService site,
+    TimeProvider time,
+    GiftCodeStore gifts
+) : IMoodSources
 {
     public async Task<KvkPhase> KvkPhaseAsync(int kingdomId, IReadOnlyList<string> battleStages, CancellationToken ct)
     {
@@ -130,8 +137,14 @@ public sealed class StoredMoodSources(StoredResourceStore store, GameCalendarSer
         return PrepDays.Build(scores?.Days).Any(d => d.Status == KvkDayStatus.InProgress) ? KvkPhase.Prep : KvkPhase.None;
     }
 
-    public async Task<bool> EventOpenAsync(CancellationToken ct) =>
-        (await calendar.GetAsync(CultureInfo.InvariantCulture, ct)).Items.Any(i => i.Open);
+    /// <summary>Is an owner event taking sign-ups: read through the schedule, over the owner's calendar window.</summary>
+    public async Task<bool> EventOpenAsync(CancellationToken ct)
+    {
+        var now = time.GetUtcNow().UtcDateTime;
+        var days = Math.Max(1, (await site.GetAsync(ct)).EventCalendarDays);
+        var result = await schedule.GetAsync(new ScheduleQuery(now, now.AddDays(days), new HashSet<ScheduleKind> { ScheduleKind.OwnerEvent }), ct);
+        return result.Items.Any(i => i.SignupOpen);
+    }
 
     public Task<DateTime?> LastGiftPublishedUtcAsync(CancellationToken ct) => gifts.LastPublishedUtcAsync(ct);
 

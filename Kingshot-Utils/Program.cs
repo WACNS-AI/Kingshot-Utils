@@ -17,6 +17,7 @@ using Kingshot_Utils.Features.Mood;
 using Kingshot_Utils.Features.Plans;
 using Kingshot_Utils.Features.Quota;
 using Kingshot_Utils.Features.Refresh;
+using Kingshot_Utils.Features.Schedule;
 using Kingshot_Utils.Features.Scout;
 using Kingshot_Utils.Features.AllianceAccents;
 using Kingshot_Utils.Features.ShareCards;
@@ -84,6 +85,7 @@ services.AddImages(); // game images are stored in the database and served from 
 services.AddGiftCodeWorkers();
 services.AddEvents();
 services.AddBearHunt();
+services.AddSchedule();
 services.AddMightPulse(builder.Configuration);
 services.AddMightPulseKeys();
 services.AddRefresh();

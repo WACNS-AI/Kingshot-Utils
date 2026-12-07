@@ -229,6 +229,16 @@ Kingshot_Utils.Features.Quota.QuotaPlanJob
     Singleton Kingshot_Utils.Features.Quota.QuotaPlanJob
 Kingshot_Utils.Features.Quota.QuotaPlanStore
     Singleton Kingshot_Utils.Features.Quota.QuotaPlanStore
+Kingshot_Utils.Features.Schedule.IApiEventTypeResolver
+    Singleton Kingshot_Utils.Features.Schedule.NoApiEventTypeResolver
+Kingshot_Utils.Features.Schedule.IScheduleService
+    Singleton Kingshot_Utils.Features.Schedule.ScheduleService
+Kingshot_Utils.Features.Schedule.IScheduleSource
+    Singleton Kingshot_Utils.Features.Schedule.ApiEventsSource
+    Singleton Kingshot_Utils.Features.Schedule.OwnerEventsSource
+    Singleton Kingshot_Utils.Features.Schedule.BearHuntSource
+    Singleton Kingshot_Utils.Features.Schedule.KvkDaysSource
+    Singleton Kingshot_Utils.Features.Schedule.DailyResetSource
 Kingshot_Utils.Features.Scout.ScoutHubBuilder
     Scoped Kingshot_Utils.Features.Scout.ScoutHubBuilder
 Kingshot_Utils.Features.Search.SiteSearch
