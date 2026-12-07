@@ -1,5 +1,7 @@
 using System.Globalization;
+using Kingshot_Utils.Admin;
 using Kingshot_Utils.Features.Access;
+using Microsoft.AspNetCore.Authorization;
 using Kingshot_Utils.Features.Accounts;
 using Kingshot_Utils.Features.Input;
 using Kingshot_Utils.Features.Shell;
@@ -35,8 +37,7 @@ public static class SpotlightText
 }
 
 /// <summary>
-/// Site-wide search over what the site already holds: stored players and alliances (the search index), a kingdom by number and the
-/// menu's pages by their label. Never calls the game's API. A group whose feature the owner switched off is left out, the same
+/// Site-wide search over what the site already holds: stored players and alliances (the search index), a kingdom by number and every page (<see cref="PageCatalog"/>). Never calls the game's API. A group whose feature the owner switched off is left out, the same
 /// way the menu leaves out its link (<see cref="ShellModelFactory.HiddenSectionsAsync"/>).
 /// </summary>
 public sealed class SiteSearch(
@@ -47,7 +48,9 @@ public sealed class SiteSearch(
     IServiceProvider services,
     BrowseOtherGate browse,
     ILogger<SiteSearch> log,
-    IStringLocalizer<SharedResource> L
+    IStringLocalizer<SharedResource> L,
+    IAuthorizationService authorization,
+    IHttpContextAccessor http
 )
 {
     public const string Players = "players";
@@ -96,7 +99,6 @@ public sealed class SiteSearch(
             return new SpotlightVm(text, true, [], min);
         var tooShortForNames = text.Length < min;
 
-        var hidden = await ShellModelFactory.HiddenSectionsAsync(services, log, ct);
         var groups = new List<SpotlightGroup>();
         var more = Uri.EscapeDataString(text);
 
@@ -138,18 +140,87 @@ public sealed class SiteSearch(
 
         var pages = new List<SpotlightHit>();
         if (!tooShortForNames)
-        foreach (var tab in SiteNavigation.Build(hidden, visitor.IsOwner))
-        foreach (var link in tab.Links)
-        {
-            if (link.Section == "account" && !visitor.IsSignedIn)
-                continue;
-            var label = L[link.LabelKey].Value;
-            if (label.Contains(text, StringComparison.CurrentCultureIgnoreCase) && pages.All(p => p.Href != link.Href))
-                pages.Add(new SpotlightHit(label, null, link.Href));
-        }
+            pages.AddRange(await PageHitsAsync(text, perGroup, ct));
         Add(groups, new SpotlightGroup(Pages, Take(pages, perGroup), null));
 
         return new SpotlightVm(text, false, groups);
+    }
+
+    /// <summary>
+    /// The pages that match the query (<see cref="PageCatalog"/>), left out when the visitor may not see them: a feature whose gate is
+    /// Hidden, an account page for a signed-out visitor, admin pages for anyone but staff (owner-only ones for anyone but the owner).
+    /// </summary>
+    private async Task<List<SpotlightHit>> PageHitsAsync(string text, int perGroup, CancellationToken ct)
+    {
+        var staff = visitor.IsOwner || (visitor.HoldsManagerRole && await IsStaffAsync());
+        var allowed = new List<PageRow>();
+        foreach (var row in PageCatalog.Rows)
+        {
+            var audience = PageCatalog.AudienceAllows(row.Audience, visitor.IsSignedIn, staff, visitor.IsOwner);
+            if (audience)
+                allowed.Add(row);
+        }
+
+        string? Read(string key, string lang) => PageCatalog.TextIn(L, key, lang);
+        var matches = PageCatalog.Match(text, allowed, Read, allowed.Count);
+        var hits = new List<SpotlightHit>();
+        foreach (var row in matches)
+        {
+            if (hits.Count >= perGroup)
+                break;
+            if (row.Gate is { } gate && !await GateOpenAsync(gate, ct))
+                continue;
+            var href = row.Href;
+            if (href.Contains("{kid}", StringComparison.Ordinal))
+            {
+                var home = await HomeAsync(ct);
+                if (home is null)
+                    continue;
+                // The home kingdom is always open; any other is subject to kingdom.browse-other, as on the page itself.
+                if (await browse.BlockedAsync(home.Value, ct) is not null)
+                    continue;
+                href = href.Replace("{kid}", home.Value.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+            }
+
+            if (hits.Any(h => h.Href == href))
+                continue;
+            hits.Add(new SpotlightHit(L[row.LabelKey].Value, row.MetaKey is { } m ? L[m].Value : null, href));
+        }
+
+        return hits;
+    }
+
+    private async Task<bool> IsStaffAsync()
+    {
+        var user = http.HttpContext?.User;
+        return user is not null && (await authorization.AuthorizeAsync(user, AdminAuth.StaffPolicy)).Succeeded;
+    }
+
+    /// <summary>The feature's gate is not Hidden, as the menu decides it. An unreadable gate hides the row.</summary>
+    private async Task<bool> GateOpenAsync(string feature, CancellationToken ct)
+    {
+        try
+        {
+            return await access.GateAsync(feature, ct) is not FeatureGate.Hidden;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            log.LogWarning(ex, "Feature access unavailable for {Feature}; leaving its page out", feature);
+            return false;
+        }
+    }
+
+    private async Task<int?> HomeAsync(CancellationToken ct)
+    {
+        try
+        {
+            return (await services.GetRequiredService<HomeKingdomResolver>().ResolveAsync(ct))?.Kid;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            log.LogWarning(ex, "Home kingdom unavailable; leaving its pages out");
+            return null;
+        }
     }
 
     private static void Add(List<SpotlightGroup> groups, SpotlightGroup group)
