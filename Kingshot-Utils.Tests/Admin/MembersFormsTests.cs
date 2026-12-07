@@ -171,7 +171,7 @@ public class MembersFormsTests
         const string url = "/admin/plans";
 
         var html = await PageAsync(owner, url);
-        string[] planFields = [Token, "displayPrice", "enabled", "isDefault", "minAge", "name", "perHour", "rank"];
+        string[] planFields = [Token, "displayPrice", "enabled", "isDefault", "minAge", "name", "perHour", "rank", "rateMultiplier"];
         var defaultPlan = (await plans.ListAsync()).Single(p => p.IsDefault);
         var defaultForm = RenderedForm.One(html, $"/admin/plans/{defaultPlan.Id}/save");
         Assert.Equal(planFields, defaultForm.Names);
@@ -180,7 +180,7 @@ public class MembersFormsTests
         Assert.Equal("true", defaultForm.ValueOf("isDefault"));
         Assert.Empty(RenderedForm.With(html, $"/admin/plans/{defaultPlan.Id}/delete"));
         Assert.Equal(
-            [Token, "displayPrice", "enabled", "isDefault", "key", "minAge", "name", "perHour", "rank"],
+            [Token, "displayPrice", "enabled", "isDefault", "key", "minAge", "name", "perHour", "rank", "rateMultiplier"],
             RenderedForm.One(html, "/admin/plans/add").Names
         );
 

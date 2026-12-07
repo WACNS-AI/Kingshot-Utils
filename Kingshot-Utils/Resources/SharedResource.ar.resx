@@ -3774,4 +3774,12 @@
   <data name="Me.Gate.NeedsRoleWeak" xml:space="preserve"><value>وثّق بواسطة رمز إعادة التسمية لاستخدام أدوات الضباط.</value></data>
   <data name="Me.Gate.NeedsRoleUnknown" xml:space="preserve"><value>لا يمكننا قراءة رتبتك الآن.</value></data>
   <data name="Me.Gate.AlsoPlan" xml:space="preserve"><value>أو احصل على خطة {0}.</value></data>
+  <data name="Admin.Plans.RateMultiplier" xml:space="preserve"><value>مضاعف حد الطلبات (نسبة مئوية، 50-1000)</value></data>
+  <data name="Admin.Plans.RateMultiplierHelp" xml:space="preserve"><value>الحسابات المسجلة على هذه الخطة تحصل على هذه النسبة من حدود الطلبات في الدقيقة. 100 هو الحد العادي و200 يضاعفه.</value></data>
+  <data name="Admin.Plans.Error.RateMultiplier" xml:space="preserve"><value>يجب أن يكون مضاعف حد الطلبات بين 50 و1000.</value></data>
+  <data name="Admin.Settings.PerUserLimitsTitle" xml:space="preserve"><value>حدود كل مستخدم</value></data>
+  <data name="Setting.rate.ip_ceiling_multiplier.Label" xml:space="preserve"><value>السقف لكل عنوان للمستخدمين المسجلين</value></data>
+  <data name="Setting.rate.ip_ceiling_multiplier.Help" xml:space="preserve"><value>لكل مستخدم مسجل حده الخاص، فلا يتشارك الأشخاص على عنوان واحد حداً واحداً. مجموع ما تستخدمه كل الحسابات على عنوان واحد لا يتجاوز الحد العادي مضروباً في هذا الرقم.</value></data>
+  <data name="Setting.preview.per_ip_per_minute.Label" xml:space="preserve"><value>طلبات المعاينة لكل عنوان في الدقيقة</value></data>
+  <data name="Setting.preview.per_ip_per_minute.Help" xml:space="preserve"><value>عدد صفحات المعاينة التي يستطيع زائر غير مسجل فتحها من عنوان واحد في الدقيقة.</value></data>
 </root>

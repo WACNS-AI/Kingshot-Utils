@@ -20,6 +20,9 @@
 <k-field label="@L["Admin.Plans.PerHour"].Value">
     <input id="plan-perhour-@s" name="perHour" type="number" inputmode="numeric" min="1" max="@PlanService.PerHourMax" dir="ltr" required value="@Num(p.RefreshesPerHour)" />
 </k-field>
+<k-field label="@L["Admin.Plans.RateMultiplier"].Value" hint="@L["Admin.Plans.RateMultiplierHelp"].Value">
+    <input id="plan-rate-@s" name="rateMultiplier" type="number" inputmode="numeric" min="@PlanService.RateMultiplierMin" max="@PlanService.RateMultiplierMax" dir="ltr" required value="@Num(p.RateMultiplierPercent)" />
+</k-field>
 <k-field label="@L["Admin.Plans.Rank"].Value" hint="@L["Admin.Plans.RankHelp"].Value">
     <input id="plan-rank-@s" name="rank" type="number" inputmode="numeric" dir="ltr" value="@p.Rank" />
 </k-field>

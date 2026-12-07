@@ -313,6 +313,13 @@
             </details>
     </form>
 
+    <details class="k-fold">
+        @foldHead((L["Admin.Settings.PerUserLimitsTitle"].Value, (string?)null))
+        <div class="k-fold-body">
+            <settings-group group="limits" return-url="/admin/settings" />
+        </div>
+    </details>
+
     <k-card>
         <fieldset class="k-adm-set k-adm-access" disabled>
             <legend>@L["Admin.Access.Title"]</legend>

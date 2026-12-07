@@ -153,6 +153,7 @@ public class MigrationRunnerTests
                 "0056_app_settings",
                 "0057_user_locale",
                 "0064_feature_access_grammar",
+                "0069_plans_rate_multiplier",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );
