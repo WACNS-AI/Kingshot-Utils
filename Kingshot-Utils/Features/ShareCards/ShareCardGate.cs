@@ -14,5 +14,7 @@ public interface IShareCardGate
 public sealed class AnonymousShareCardGate(FeatureAccessStore store) : IShareCardGate
 {
     public async Task<bool> AnonymousAllowedAsync(string featureKey, CancellationToken ct) =>
-        (await store.GetAllAsync(ct)).TryGetValue(featureKey, out var audience) && audience == Audiences.Everyone;
+        (await store.GetAllAsync(ct)).TryGetValue(featureKey, out var audience)
+        && FeatureAudience.TryParse(audience, out var parsed)
+        && parsed.Level == AudienceLevel.Everyone;
 }

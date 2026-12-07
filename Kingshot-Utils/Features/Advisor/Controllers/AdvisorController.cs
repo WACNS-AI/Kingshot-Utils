@@ -21,6 +21,7 @@ using Microsoft.Extensions.Localization;
 namespace Kingshot_Utils.Features.Advisor.Controllers;
 
 [Authorize(AuthenticationSchemes = AuthSchemes.User)]
+[RequireFeature(AdvisorFeatures.Use)]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 [Route("advisor")]
 [EnableRateLimiting(LiveApiRateLimiting.PolicyName)]

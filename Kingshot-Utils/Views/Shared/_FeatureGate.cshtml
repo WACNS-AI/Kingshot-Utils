@@ -1,5 +1,5 @@
-@* In-page notice for a gated spot. Model: FeatureGate. Allowed and Hidden render nothing.
-   Markup is k- only. *@
+@* In-page notice for a gated spot. Model: FeatureGate. Allowed and Hidden render nothing; Preview reads as the sign-in notice.
+   A gate that also names a plan (AlsoPlanName) adds a second line. Markup is k- only. *@
 @using Kingshot_Utils.Features.Access
 @model FeatureGate
 @inject Kingshot_Utils.Features.Accounts.AuthProviderStore AuthProviders
@@ -8,13 +8,57 @@
     var canSignIn = AuthProviders.GetAll().Any(p => p.Enabled);
     var returnUrl = Context.Request.PathBase + Context.Request.Path + Context.Request.QueryString;
 }
-@if (Model is FeatureGate.NeedsSignIn)
+@if (Model is FeatureGate.NeedsSignIn or FeatureGate.Preview)
 {
     <div class="k-gate-notice" data-feature-gate="signin">
         <p class="k-gate-text">@L["FeatureGate.SignIn"]</p>
         @if (canSignIn)
         {
             <k-button href="/signin?returnUrl=@Uri.EscapeDataString(returnUrl)">@L["FeatureGate.SignInAction"]</k-button>
+        }
+        @if (Model.AlsoPlanName is { } alsoSignIn)
+        {
+            <p class="k-gate-text" dir="auto">@string.Format(L["Me.Gate.AlsoPlan"].Value, alsoSignIn)</p>
+        }
+    </div>
+}
+else if (Model is FeatureGate.NeedsLink)
+{
+    <div class="k-gate-notice" data-feature-gate="link">
+        <p class="k-gate-text">@L["Me.Gate.NeedsLink"]</p>
+        <k-button href="/account#acct-player">@L["Me.Gate.NeedsLinkAction"]</k-button>
+        @if (Model.AlsoPlanName is { } alsoLink)
+        {
+            <p class="k-gate-text" dir="auto">@string.Format(L["Me.Gate.AlsoPlan"].Value, alsoLink)</p>
+        }
+    </div>
+}
+else if (Model is FeatureGate.NeedsVerification)
+{
+    <div class="k-gate-notice" data-feature-gate="verify">
+        <p class="k-gate-text">@L["Me.Gate.NeedsVerification"]</p>
+        <k-button href="/account#acct-player">@L["Me.Gate.NeedsVerificationAction"]</k-button>
+        @if (Model.AlsoPlanName is { } alsoVerify)
+        {
+            <p class="k-gate-text" dir="auto">@string.Format(L["Me.Gate.AlsoPlan"].Value, alsoVerify)</p>
+        }
+    </div>
+}
+else if (Model is FeatureGate.NeedsRole needsRole)
+{
+    <div class="k-gate-notice" data-feature-gate="role">
+        <p class="k-gate-text" dir="auto">@string.Format(L["Me.Gate.NeedsRole"].Value, needsRole.MinRank)</p>
+        @if (needsRole.WeakMethod)
+        {
+            <p class="k-gate-text">@L["Me.Gate.NeedsRoleWeak"]</p>
+        }
+        else if (needsRole.RoleUnknown)
+        {
+            <p class="k-gate-text">@L["Me.Gate.NeedsRoleUnknown"]</p>
+        }
+        @if (Model.AlsoPlanName is { } alsoRole)
+        {
+            <p class="k-gate-text" dir="auto">@string.Format(L["Me.Gate.AlsoPlan"].Value, alsoRole)</p>
         }
     </div>
 }

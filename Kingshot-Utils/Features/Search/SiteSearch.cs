@@ -204,12 +204,12 @@ public sealed class SiteSearch(
         return user is not null && (await authorization.AuthorizeAsync(user, AdminAuth.StaffPolicy)).Succeeded;
     }
 
-    /// <summary>The feature's gate is not Hidden, as the menu decides it. An unreadable gate hides the row.</summary>
+    /// <summary>The visitor can open the feature's page (Allowed, or the preview of a previewable page), as the menu decides it. An unreadable gate hides the row.</summary>
     private async Task<bool> GateOpenAsync(string feature, CancellationToken ct)
     {
         try
         {
-            return await access.GateAsync(feature, ct) is not FeatureGate.Hidden;
+            return await access.CanOpenAsync(feature, ct);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
