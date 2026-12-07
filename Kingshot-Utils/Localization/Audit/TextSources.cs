@@ -64,10 +64,12 @@ public sealed class EventTypesTextSource(EventTypeStore store) : ILocalizedTextS
             var href = "/admin/event-types/" + t.Id.ToString(CultureInfo.InvariantCulture);
             foreach (var culture in enabled.Where(c => c.Name != defaultCulture.Name))
             {
-                var lang = culture.TwoLetterISOLanguageName;
+                // The editor stores a regional culture under its full name; LocalizedText.Pick checks that before the language.
+                var lang = Has(t.Names, culture.Name) ? culture.Name : culture.TwoLetterISOLanguageName;
+                var descLang = Has(t.Descriptions, culture.Name) ? culture.Name : culture.TwoLetterISOLanguageName;
                 if (!Has(t.Names, lang))
                     found.Add(new MissingText(SourceKey, t.Slug, culture.Name, AuditProblems.Missing, href, t.Names.GetValueOrDefault(defaultLanguage) ?? t.Slug));
-                if (Has(t.Descriptions, defaultLanguage) && !Has(t.Descriptions, lang))
+                if (Has(t.Descriptions, defaultLanguage) && !Has(t.Descriptions, descLang))
                     found.Add(new MissingText(SourceKey, t.Slug + " (description)", culture.Name, AuditProblems.Missing, href, t.Descriptions[defaultLanguage]));
             }
         }
