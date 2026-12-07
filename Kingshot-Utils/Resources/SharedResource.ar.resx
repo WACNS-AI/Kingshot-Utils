@@ -4068,4 +4068,5 @@
   <data name="Page.scout-search.Words" xml:space="preserve"><value>بحث، ابحث، استطلاع، لاعب، لاعبين، تحالف، حاكم</value></data>
   <data name="Page.compare.Words" xml:space="preserve"><value>مقارنة، قارن، مقابل، لاعبين، تحالفات</value></data>
   <data name="Page.appearance.Words" xml:space="preserve"><value>المظهر، اللغة، مظهر، لغة، داكن، فاتح، ليلي، عربي، انجليزي، الجهاز، انسَ</value></data>
+  <data name="Shell.LanguageButton" xml:space="preserve"><value>اللغة: {0} ({1})</value></data>
 </root>

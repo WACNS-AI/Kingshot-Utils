@@ -164,11 +164,19 @@ public sealed class SiteSearch(
         string? Read(string key, string lang) => PageCatalog.TextIn(L, key, lang);
         var matches = PageCatalog.Match(text, allowed, Read, allowed.Count);
         var hits = new List<SpotlightHit>();
+        HashSet<string>? menuHidden = null;
         foreach (var row in matches)
         {
             if (hits.Count >= perGroup)
                 break;
-            if (row.Gate is { } gate && !await GateOpenAsync(gate, ct) && !(row.OrGate is { } other && await GateOpenAsync(other, ct)))
+            // A menu page is hidden by the menu's own rule (one shared hidden-key set), so Compare needs the same gates as its menu link.
+            if (row.ItemKey is not null)
+            {
+                menuHidden ??= await ShellModelFactory.HiddenSectionsAsync(services, log, ct);
+                if (PageCatalog.HiddenByMenu(row, menuHidden))
+                    continue;
+            }
+            else if (row.Gate is { } gate && !await GateOpenAsync(gate, ct) && !(row.OrGate is { } other && await GateOpenAsync(other, ct)))
                 continue;
             var href = row.Href;
             if (href.Contains("{kid}", StringComparison.Ordinal))

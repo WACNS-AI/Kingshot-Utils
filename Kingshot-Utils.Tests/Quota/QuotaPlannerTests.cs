@@ -58,6 +58,35 @@ public class QuotaPlannerTests
     }
 
     [Fact]
+    public async Task Keys_of_one_account_group_share_one_allowance_so_their_drops_are_not_counted_per_key()
+    {
+        using var f = new SiteFactory();
+        var db = f.Services.GetRequiredService<IMySqlDb>();
+        await db.ExecuteAsync("DELETE FROM api_calls");
+        await db.ExecuteAsync("DELETE FROM api_keys WHERE id IN (9101, 9102)");
+        foreach (var id in new[] { 9101, 9102 })
+            await db.ExecuteAsync(
+                "INSERT INTO api_keys (id, label, encrypted_key, last4, enabled, invalid, created_utc, account_group) VALUES (@id, 'k', 'x', '0000', 1, 0, UTC_TIMESTAMP(6), 'default')",
+                new { id }
+            );
+        var t = Day.ToDateTime(new TimeOnly(10, 0));
+        // Both keys read the same shared allowance, alternating: 1000 -> 950 -> 900 -> 850. Spent is 150, not 150 + a second key's view of it.
+        await InsertAsync(db, t, "snapshot", "players", 9101, 1000);
+        await InsertAsync(db, t.AddMinutes(1), "snapshot", "players", 9102, 950);
+        await InsertAsync(db, t.AddMinutes(2), "snapshot", "players", 9101, 900);
+        await InsertAsync(db, t.AddMinutes(3), "snapshot", "players", 9102, 850);
+        try
+        {
+            var row = Assert.Single(await f.Services.GetRequiredService<ApiCallLog>().ObservedAsync(Day, Day.AddDays(1)));
+            Assert.Equal((4L, 3L, 150L), (row.Calls, row.Charged, row.Spent));
+        }
+        finally
+        {
+            await db.ExecuteAsync("DELETE FROM api_keys WHERE id IN (9101, 9102)");
+        }
+    }
+
+    [Fact]
     public async Task The_visitors_lane_is_counted_in_quota_units_not_requests()
     {
         using var f = new SiteFactory();
