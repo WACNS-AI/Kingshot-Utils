@@ -102,6 +102,9 @@ public sealed record SiteSettings
     /// <summary>Rows per page on admin lists.</summary>
     public int AdminListPageSize { get; init; } = 50;
 
+    /// <summary>Whether the admin menu shows the "Find a page" box (<c>admin.menu.find</c>).</summary>
+    public bool AdminMenuFind { get; init; } = true;
+
     /// <summary>Traffic, usage and crawler totals are reused for this many seconds instead of being recounted. 0 turns it off.</summary>
     public int SummaryCacheSeconds { get; init; } = 60;
 
