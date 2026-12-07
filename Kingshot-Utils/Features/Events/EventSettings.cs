@@ -33,6 +33,15 @@ public static class EventSettings
     public static readonly SettingKey<int> EditCookieKeepDays = new("events.edit_cookie_keep_days");
     public static readonly SettingKey<int> SignupHorizonDays = new("events.signup_horizon_days");
     public static readonly SettingKey<int> MyPastDays = new("events.my_past_days");
+    public static readonly SettingKey<string> WaitlistOrder = new("events.waitlist_order");
+    public static readonly SettingKey<bool> WaitlistPromoteUntilStart = new("events.waitlist_promote_until_start");
+    public static readonly SettingKey<int> WaitlistSweepMinutes = new("events.waitlist_sweep_minutes");
+
+    /// <summary>Promotion order of the waitlist: the one who joined first, or the strongest player first.</summary>
+    public const string OrderFirstCome = "first_come";
+
+    public const string OrderStrongest = "strongest";
+    public static readonly IReadOnlyList<string> WaitlistOrders = [OrderFirstCome, OrderStrongest];
 
     /// <summary>Group sizes the grid accepts: each divides 24, so blocks always fill the day.</summary>
     public static readonly IReadOnlyList<string> GroupHourChoices = ["1", "2", "3", "4", "6", "8", "12"];
@@ -122,6 +131,34 @@ public static class EventSettings
                 Min: 7,
                 Max: 365,
                 Unit: "d"
+            ),
+            new SettingDef(
+                WaitlistOrder.Key,
+                SettingType.Enum,
+                OrderFirstCome,
+                "events",
+                "Settings.Events.WaitlistOrder",
+                "Settings.Events.WaitlistOrderHelp",
+                Allowed: WaitlistOrders
+            ),
+            new SettingDef(
+                WaitlistPromoteUntilStart.Key,
+                SettingType.Bool,
+                true,
+                "events",
+                "Settings.Events.WaitlistPromoteUntilStart",
+                "Settings.Events.WaitlistPromoteUntilStartHelp"
+            ),
+            new SettingDef(
+                WaitlistSweepMinutes.Key,
+                SettingType.Int,
+                5,
+                "events",
+                "Settings.Events.WaitlistSweepMinutes",
+                "Settings.Events.WaitlistSweepMinutesHelp",
+                Min: 1,
+                Max: 60,
+                Unit: "min"
             ),
         ];
 

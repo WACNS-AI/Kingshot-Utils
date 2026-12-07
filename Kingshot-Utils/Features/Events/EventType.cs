@@ -49,10 +49,15 @@ public sealed record EventType(
     bool AskTruegold,
     int TruegoldMax,
     bool AskNote,
-    RepeatRule? Repeat
+    RepeatRule? Repeat,
+    bool WaitlistEnabled = true,
+    int WaitlistMax = 20
 )
 {
     public string Name(CultureInfo culture) => LocalizedText.Pick(Names, culture) ?? Slug;
+
+    /// <summary>Whether a full event takes a waitlist: the type has a cap, the waitlist is on, and it is not limited to nothing.</summary>
+    public bool WaitlistOn => MaxSignups > 0 && WaitlistEnabled;
 
     public string? Description(CultureInfo culture) => LocalizedText.Pick(Descriptions, culture);
 

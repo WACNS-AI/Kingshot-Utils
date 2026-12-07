@@ -60,7 +60,7 @@ public sealed class LineupService(IMySqlDb db, SignupService signups, IDomainEve
             rows = type.RowsPerTeam,
         };
         var total = await db.ExecuteScalarAsync<long>(
-            "SELECT COUNT(*) FROM event_lineup_slots l JOIN event_signups s ON s.event_id = l.event_id AND s.governor_id = l.governor_id "
+            "SELECT COUNT(*) FROM event_lineup_slots l JOIN event_signups s ON s.event_id = l.event_id AND s.governor_id = l.governor_id AND s.state = 'in' "
                 + $"WHERE l.event_id = @eventId AND {onBench}",
             args,
             ct
@@ -69,7 +69,7 @@ public sealed class LineupService(IMySqlDb db, SignupService signups, IDomainEve
         // The sign-up columns come from a derived table, so the unqualified names in SignupService.Columns stay unambiguous.
         var rows = await db.QueryAsync<BenchRow>(
             $"SELECT l.team AS Team, l.row_no AS RowNo, l.captain AS Captain, l.reason AS Reason, s.* "
-                + $"FROM event_lineup_slots l JOIN (SELECT {SignupService.Columns} FROM event_signups WHERE event_id = @eventId) s "
+                + $"FROM event_lineup_slots l JOIN (SELECT {SignupService.Columns} FROM event_signups WHERE event_id = @eventId AND state = 'in') s "
                 + "ON s.GovernorId = l.governor_id "
                 + $"WHERE l.event_id = @eventId AND {onBench} "
                 + "ORDER BY s.Power IS NULL, s.Power DESC, s.CreatedUtc, s.Id LIMIT @Size OFFSET @Offset",

@@ -39,6 +39,8 @@ public sealed class EventTypeStore(IMySqlDb db, TimeProvider time)
         public bool AskNote { get; set; }
         public int? RepeatEveryDays { get; set; }
         public DateTime? RepeatFirstUtc { get; set; }
+        public bool WaitlistEnabled { get; set; }
+        public int WaitlistMax { get; set; }
 
         public EventType ToType() =>
             new(
@@ -64,7 +66,9 @@ public sealed class EventTypeStore(IMySqlDb db, TimeProvider time)
                 AskNote,
                 RepeatEveryDays is { } every && RepeatFirstUtc is { } first
                     ? new RepeatRule(every, DateTime.SpecifyKind(first, DateTimeKind.Utc))
-                    : null
+                    : null,
+                WaitlistEnabled,
+                WaitlistMax
             );
     }
 
@@ -94,7 +98,7 @@ public sealed class EventTypeStore(IMySqlDb db, TimeProvider time)
         + "deadline_minutes AS DeadlineMinutes, duration_minutes AS DurationMinutes, ask_availability AS AskAvailability, "
         + "ask_troop_type AS AskTroopType, ask_troop_tier AS AskTroopTier, troop_tier_max AS TroopTierMax, "
         + "ask_truegold AS AskTruegold, truegold_max AS TruegoldMax, ask_note AS AskNote, "
-        + "repeat_every_days AS RepeatEveryDays, repeat_first_utc AS RepeatFirstUtc";
+        + "repeat_every_days AS RepeatEveryDays, repeat_first_utc AS RepeatFirstUtc, waitlist_enabled AS WaitlistEnabled, waitlist_max AS WaitlistMax";
 
     public async Task<IReadOnlyList<EventType>> AllAsync(CancellationToken ct = default) =>
         (await db.QueryAsync<Row>($"SELECT {Columns} FROM event_types ORDER BY sort_order, id", ct: ct)).Select(r => r.ToType()).ToList();
@@ -130,6 +134,8 @@ public sealed class EventTypeStore(IMySqlDb db, TimeProvider time)
             t.AskNote,
             every = t.Repeat?.EveryDays,
             first = t.Repeat?.FirstUtc,
+            t.WaitlistEnabled,
+            t.WaitlistMax,
             now,
         };
 
@@ -142,10 +148,10 @@ public sealed class EventTypeStore(IMySqlDb db, TimeProvider time)
             """
             INSERT INTO event_types (slug, names, descriptions, enabled, sort_order, has_teams, teams, rows_per_team, row_size,
               max_signups, deadline_minutes, duration_minutes, ask_availability, ask_troop_type, ask_troop_tier, troop_tier_max,
-              ask_truegold, truegold_max, ask_note, repeat_every_days, repeat_first_utc, created_utc, updated_utc)
+              ask_truegold, truegold_max, ask_note, repeat_every_days, repeat_first_utc, waitlist_enabled, waitlist_max, created_utc, updated_utc)
             VALUES (@Slug, @names, @descriptions, @Enabled, @SortOrder, @HasTeams, @Teams, @RowsPerTeam, @RowSize,
               @MaxSignups, @DeadlineMinutes, @DurationMinutes, @AskAvailability, @AskTroopType, @AskTroopTier, @TroopTierMax,
-              @AskTruegold, @TruegoldMax, @AskNote, @every, @first, @now, @now)
+              @AskTruegold, @TruegoldMax, @AskNote, @every, @first, @WaitlistEnabled, @WaitlistMax, @now, @now)
             """,
             Params(t, Now),
             ct
@@ -165,7 +171,7 @@ public sealed class EventTypeStore(IMySqlDb db, TimeProvider time)
                   max_signups = @MaxSignups, deadline_minutes = @DeadlineMinutes, duration_minutes = @DurationMinutes,
                   ask_availability = @AskAvailability, ask_troop_type = @AskTroopType, ask_troop_tier = @AskTroopTier,
                   troop_tier_max = @TroopTierMax, ask_truegold = @AskTruegold, truegold_max = @TruegoldMax, ask_note = @AskNote,
-                  repeat_every_days = @every, repeat_first_utc = @first, updated_utc = @now
+                  repeat_every_days = @every, repeat_first_utc = @first, waitlist_enabled = @WaitlistEnabled, waitlist_max = @WaitlistMax, updated_utc = @now
                 WHERE id = @Id
                 """,
                 Params(t, Now),
