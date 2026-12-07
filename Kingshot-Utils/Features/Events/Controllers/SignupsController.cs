@@ -1,9 +1,12 @@
 using System.Globalization;
 using Kingshot_Utils.Features.Access;
+using Kingshot_Utils.Features.Eligibility;
 using Kingshot_Utils.Features.Events;
+using Kingshot_Utils.Features.Me;
 using Kingshot_Utils.Localization;
 using Kingshot_Utils.Paging;
 using Kingshot_Utils.Security;
+using Kingshot_Utils.Settings;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 
@@ -24,10 +27,16 @@ public sealed class SignupsController(
     RecaptchaValidator recaptcha,
     SafeSiteSettings settings,
     TimeProvider time,
-    Me.IMeAccessor meAccessor
+    IMeAccessor meAccessor,
+    IEligibility eligibility,
+    ISettings catalog
 ) : Controller
 {
-    public const string CookiePrefix = "ks_su_";
+    /// <summary>The entry cookie: <c>ks_sv_{code}</c>, scoped to <c>/sign-ups</c> so the list pages can read it too.</summary>
+    public const string CookiePrefix = "ks_sv_";
+
+    /// <summary>The old name, scoped to one event page. Still read; an event page re-issues it under the new name.</summary>
+    public const string LegacyCookiePrefix = "ks_su_";
 
     private static readonly string[] Notices =
     [
@@ -45,6 +54,7 @@ public sealed class SignupsController(
         "captcha",
         "no-next",
         "bad-link",
+        "link-needed",
     ];
 
     private DateTime Now => time.GetUtcNow().UtcDateTime;
@@ -58,7 +68,8 @@ public sealed class SignupsController(
         var all = (await types.AllAsync(ct)).ToDictionary(t => t.Id);
         var culture = CultureInfo.CurrentUICulture;
 
-        var upcoming = await events.UpcomingPageAsync(now, now.AddDays(60), PageRequest.From(page, size), ct);
+        var horizon = await catalog.GetAsync(EventSettings.SignupHorizonDays, ct);
+        var upcoming = await events.UpcomingPageAsync(now, now.AddDays(horizon), PageRequest.From(page, size), ct);
         var upcomingItems = await ItemsAsync(upcoming.Items, all, now, ct);
 
         var pastOpen = open == "past";
@@ -72,8 +83,8 @@ public sealed class SignupsController(
         var next = new List<SignupNextLink>();
         foreach (var t in all.Values.Where(t => t.Enabled))
         {
-            // A type is listed when it repeats or has an event that has not ended and starts within the next 60 days.
-            if (t.Repeat is null && !await HasUpcomingAsync(t.Id, now, ct))
+            // A type is listed when it repeats or has an event that has not ended and starts within the sign-up horizon.
+            if (t.Repeat is null && !await HasUpcomingAsync(t.Id, now, horizon, ct))
                 continue;
             next.Add(new SignupNextLink(t.Slug, t.Name(culture)));
         }
@@ -109,8 +120,8 @@ public sealed class SignupsController(
             .ToList();
     }
 
-    private async Task<bool> HasUpcomingAsync(long typeId, DateTime now, CancellationToken ct) =>
-        await events.NextForTypeAsync(typeId, now, ct) is { } next && next.StartsUtc < now.AddDays(60);
+    private async Task<bool> HasUpcomingAsync(long typeId, DateTime now, int horizonDays, CancellationToken ct) =>
+        await events.NextForTypeAsync(typeId, now, ct) is { } next && next.StartsUtc < now.AddDays(horizonDays);
 
     /// <summary>The stable link: always opens the type's next event that has not ended.</summary>
     [HttpGet("next/{slug}")]
@@ -135,13 +146,22 @@ public sealed class SignupsController(
             if (await signups.FindByTokenAsync(ev.Id, edit, ct) is not null)
             {
                 // Remember the edit token in the cookie and remove it from the URL.
-                SetCookie(ev, edit);
-                return LocalRedirect(CookiePath(ev));
+                SetCookie(ev, edit, await KeepDaysAsync(ct));
+                return LocalRedirect(PagePath(ev));
             }
-            return LocalRedirect(CookiePath(ev) + "?done=bad-link");
+            return LocalRedirect(PagePath(ev) + "?done=bad-link");
         }
 
-        return await PageAsync(ev, type, Request.Cookies[CookieName(ev)], notice, null, ct);
+        var token = TokenOf(ev);
+        if (Request.Cookies.ContainsKey(LegacyCookieName(ev)) && !Request.Cookies.ContainsKey(CookieName(ev)))
+        {
+            // An old-style cookie: keep a valid token under the new name and drop the old one, so the account list can see it later.
+            if (token is not null && await signups.FindByTokenAsync(ev.Id, token, ct) is not null)
+                SetCookie(ev, token, await KeepDaysAsync(ct));
+            Response.Cookies.Delete(LegacyCookieName(ev), new CookieOptions { Path = PagePath(ev) });
+        }
+
+        return await PageAsync(ev, type, token, notice, null, ct);
     }
 
     [HttpPost("{code}")]
@@ -160,7 +180,10 @@ public sealed class SignupsController(
     {
         if (await LoadAsync(code, ct) is not ({ } ev, { } type))
             return NotFound();
-        var token = Request.Cookies[CookieName(ev)];
+        var token = TokenOf(ev);
+        var me = await meAccessor.GetAsync(ct);
+        // A signed-in member with a linked player who posts no ID signs up that player (the "Change" form of the one-tap card has no ID field).
+        var actor = string.IsNullOrWhiteSpace(governorId) ? SignupActor.From(me) : null;
         var input = new SignupInput(
             governorId,
             hours,
@@ -172,24 +195,79 @@ public sealed class SignupsController(
         if (badTier || badTg)
             return await PageAsync(ev, type, token, "invalid-answer", input, ct, StatusCodes.Status400BadRequest);
 
-        var editing = token is not null && await signups.FindByTokenAsync(ev.Id, token, ct) is not null;
-        if (!editing && (await settings.GetAsync(ct)).EventSignupRecaptcha)
+        var editing = await signups.FindMineAsync(ev.Id, token, me.UserId, ct) is not null;
+        if (!editing && actor is null && (await settings.GetAsync(ct)).EventSignupRecaptcha)
         {
             if (!await recaptcha.PassesAsync(Request.Form[RecaptchaValidator.FormField], ClientIp.Of(HttpContext), RecaptchaValidator.ActionSignup, ct))
                 return await PageAsync(ev, type, token, "captcha", input, ct);
         }
 
-        var outcome = await signups.SubmitAsync(ev, type, input, editing ? token : null, await meAccessor.GetAsync(ct), ct);
+        var outcome = await signups.SubmitAsync(ev, type, input, editing ? token : null, me, actor, ct);
+        var done = await AfterSubmitAsync(ev, outcome, ct);
+        if (done is not null)
+            return done;
+
+        var notice = NoticeFor(outcome.Result);
+        var status = StatusFor(outcome.Result);
+        return await PageAsync(ev, type, token, notice, input, ct, status);
+    }
+
+    /// <summary>The same answer for a typed sign-up and a one-tap join: a saved or updated entry redirects, a refusal shows the page again.</summary>
+    private async Task<IActionResult?> AfterSubmitAsync(EventInstance ev, SignupOutcome outcome, CancellationToken ct)
+    {
         switch (outcome.Result)
         {
             case SignupResult.Saved:
-                SetCookie(ev, outcome.Token!);
+                SetCookie(ev, outcome.Token!, await KeepDaysAsync(ct));
                 return Redirect($"/sign-ups/{ev.Code}?done={(outcome.Verified ? "saved" : "saved-unverified")}");
             case SignupResult.Updated:
                 return Redirect($"/sign-ups/{ev.Code}?done=updated");
         }
 
-        var notice = outcome.Result switch
+        return null;
+    }
+
+    /// <summary>
+    /// One tap: signs up the linked player of the signed-in visitor with last time's answers and makes no MightPulse call.
+    /// A posted governor ID is ignored. The sign-in is the bot check, so the captcha is skipped.
+    /// </summary>
+    [HttpPost("{code}/join")]
+    [ValidateAntiForgeryToken]
+    [EnableRateLimiting(LiveApiRateLimiting.PolicyName)]
+    public async Task<IActionResult> Join(string code, CancellationToken ct)
+    {
+        if (await LoadAsync(code, ct) is not ({ } ev, { } type))
+            return NotFound();
+        var token = TokenOf(ev);
+        if (!await catalog.GetAsync(EventSettings.QuickJoinEnabled, ct))
+            return Redirect($"/sign-ups/{ev.Code}");
+        if (!ev.IsOpen(Now) || !type.Enabled)
+            return await PageAsync(ev, type, token, "closed", null, ct);
+        var me = await meAccessor.GetAsync(ct);
+        if (!me.IsSignedIn)
+            return Redirect($"/signin?returnUrl={Uri.EscapeDataString("/sign-ups/" + ev.Code)}");
+        if (SignupActor.From(me) is not { } actor)
+            return Redirect($"/sign-ups/{ev.Code}?done=link-needed");
+
+        var decision = await eligibility.EvaluateAsync(new EligibilityRequest(EligibilityActions.SignupsJoin, null), ct);
+        if (!decision.Allowed)
+            return await PageAsync(ev, type, token, "not-allowed", null, ct);
+        if (await signups.FindMineAsync(ev.Id, token, me.UserId, ct) is not null || await signups.ListByGovernorsAsync(ev.Id, [actor.Governor.GovernorId], ct) is { Count: > 0 })
+            return Redirect($"/sign-ups/{ev.Code}?done=already");
+
+        var days = await catalog.GetAsync(EventSettings.QuickJoinPrefillDays, ct);
+        var last = await signups.LastAnswersAsync(actor.Governor.GovernorId, type, TimeSpan.FromDays(days), ct);
+        if (type.AskAvailability && last?.Hours is not { Count: > 0 })
+            return await PageAsync(ev, type, token, null, null, ct);
+
+        var outcome = await signups.SubmitAsync(ev, type, last ?? new SignupInput(null, null, null, null, null, null), null, me, actor, ct);
+        if (await AfterSubmitAsync(ev, outcome, ct) is { } done)
+            return done;
+        return await PageAsync(ev, type, token, NoticeFor(outcome.Result), null, ct, StatusFor(outcome.Result));
+    }
+
+    private static string NoticeFor(SignupResult result) =>
+        result switch
         {
             SignupResult.InvalidId => "invalid-id",
             SignupResult.NotFound => "not-found",
@@ -199,11 +277,9 @@ public sealed class SignupsController(
             SignupResult.AlreadySignedUp => "already",
             _ => "invalid-answer",
         };
-        var status = outcome.Result is SignupResult.InvalidId or SignupResult.InvalidAnswer
-            ? StatusCodes.Status400BadRequest
-            : StatusCodes.Status200OK;
-        return await PageAsync(ev, type, token, notice, input, ct, status);
-    }
+
+    private static int StatusFor(SignupResult result) =>
+        result is SignupResult.InvalidId or SignupResult.InvalidAnswer ? StatusCodes.Status400BadRequest : StatusCodes.Status200OK;
 
     [HttpPost("{code}/withdraw")]
     [ValidateAntiForgeryToken]
@@ -211,11 +287,13 @@ public sealed class SignupsController(
     {
         if (await LoadAsync(code, ct) is not ({ } ev, { } type))
             return NotFound();
-        var token = Request.Cookies[CookieName(ev)];
-        switch (await signups.WithdrawAsync(ev, token, ct))
+        var token = TokenOf(ev);
+        var me = await meAccessor.GetAsync(ct);
+        switch (await signups.WithdrawAsync(ev, token, me.UserId, ct))
         {
             case SignupResult.Updated:
-                Response.Cookies.Delete(CookieName(ev), new CookieOptions { Path = CookiePath(ev) });
+                Response.Cookies.Delete(CookieName(ev), new CookieOptions { Path = CookiePath });
+                Response.Cookies.Delete(LegacyCookieName(ev), new CookieOptions { Path = PagePath(ev) });
                 return Redirect($"/sign-ups/{ev.Code}?done=withdrawn");
             case SignupResult.Closed:
                 return await PageAsync(ev, type, token, "closed", null, ct);
@@ -275,8 +353,9 @@ public sealed class SignupsController(
         int status = StatusCodes.Status200OK
     )
     {
-        var mine = await signups.FindByTokenAsync(ev.Id, token, ct);
-        if (mine is not null)
+        var me = await meAccessor.GetAsync(ct);
+        var mine = await signups.FindMineAsync(ev.Id, token, me.UserId, ct);
+        if (mine is not null || me.IsSignedIn)
         {
             // Razor antiforgery helpers can replace cache headers while rendering the form.
             Response.OnStarting(() =>
@@ -286,7 +365,44 @@ public sealed class SignupsController(
             });
         }
         var open = ev.IsOpen(Now) && type.Enabled;
-        var siteKey = open && mine is null && (await settings.GetAsync(ct)).EventSignupRecaptcha ? await recaptcha.WidgetAsync(ct) : null;
+        var actor = SignupActor.From(me);
+        QuickJoinVm? quick = null;
+        AvailabilityGridVm? grid = null;
+        IReadOnlyList<GridCell> cells = [];
+        if (type.AskAvailability && open)
+        {
+            var zone = AvailabilityGrid.ZoneOrUtc(me.IsSignedIn ? me.TimeZoneId : "UTC");
+            cells = AvailabilityGrid.Cells(ev.StartsUtc, zone);
+            var group = int.TryParse(await catalog.GetAsync(EventSettings.AvailabilityGroupHours, ct), NumberStyles.None, CultureInfo.InvariantCulture, out var g) ? g : 4;
+            var culture = CultureInfo.CurrentUICulture;
+            var chips = EventSettings
+                .PresetsOf(await catalog.GetAsync(EventSettings.AvailabilityPresets, ct))
+                .Select(p => new PresetChip(p.Id, p.Label(culture), p.Start, p.End, p.LocalHours()))
+                .ToList();
+            grid = new AvailabilityGridVm(zone.Id, UtcTime.Iso(ev.StartsUtc), group, AvailabilityGrid.Blocks(cells, group), chips);
+        }
+
+        if (open && mine is null && actor is not null && await catalog.GetAsync(EventSettings.QuickJoinEnabled, ct))
+        {
+            var decision = await eligibility.EvaluateAsync(new EligibilityRequest(EligibilityActions.SignupsJoin, null), ct);
+            var days = await catalog.GetAsync(EventSettings.QuickJoinPrefillDays, ct);
+            var last = await signups.LastAnswersAsync(actor.Governor.GovernorId, type, TimeSpan.FromDays(days), ct);
+            var needsHours = type.AskAvailability && last?.Hours is not { Count: > 0 };
+            var answers = last ?? new SignupInput(null, null, null, null, null, null);
+            var g = actor.Governor;
+            quick = new QuickJoinVm(
+                g.OptedOut ? null : g.Nickname,
+                g.GovernorId,
+                g.OptedOut ? null : g.Kid,
+                g.OptedOut ? null : actor.AllianceTag,
+                answers,
+                answers.Hours is { Count: > 0 } ? AvailabilityGrid.Summarize(answers.Hours, cells) : "",
+                needsHours,
+                decision
+            );
+        }
+
+        var siteKey = open && mine is null && actor is null && (await settings.GetAsync(ct)).EventSignupRecaptcha ? await recaptcha.WidgetAsync(ct) : null;
         if (siteKey is not null)
             SecurityHeaders.AllowRecaptcha(HttpContext);
         Response.StatusCode = status;
@@ -303,7 +419,11 @@ public sealed class SignupsController(
                 siteKey,
                 notice,
                 form,
-                ev.LineupPublishedUtc is not null
+                ev.LineupPublishedUtc is not null,
+                quick,
+                grid,
+                me.IsSignedIn,
+                actor is not null
             )
         );
     }
@@ -321,9 +441,18 @@ public sealed class SignupsController(
 
     public static string CookieName(EventInstance ev) => CookiePrefix + ev.Code;
 
-    private static string CookiePath(EventInstance ev) => "/sign-ups/" + ev.Code;
+    public static string LegacyCookieName(EventInstance ev) => LegacyCookiePrefix + ev.Code;
 
-    private void SetCookie(EventInstance ev, string token) =>
+    private const string CookiePath = "/sign-ups";
+
+    private static string PagePath(EventInstance ev) => "/sign-ups/" + ev.Code;
+
+    /// <summary>The visitor's entry token: the new cookie, else the old one.</summary>
+    private string? TokenOf(EventInstance ev) => Request.Cookies[CookieName(ev)] ?? Request.Cookies[LegacyCookieName(ev)];
+
+    private Task<int> KeepDaysAsync(CancellationToken ct) => catalog.GetAsync(EventSettings.EditCookieKeepDays, ct);
+
+    private void SetCookie(EventInstance ev, string token, int keepDays) =>
         Response.Cookies.Append(
             CookieName(ev),
             token,
@@ -332,8 +461,8 @@ public sealed class SignupsController(
                 HttpOnly = true,
                 Secure = Request.IsHttps,
                 SameSite = SameSiteMode.Lax,
-                Path = CookiePath(ev),
-                Expires = new DateTimeOffset(ev.EndsUtc.AddDays(30), TimeSpan.Zero),
+                Path = CookiePath,
+                Expires = new DateTimeOffset(ev.EndsUtc.AddDays(keepDays), TimeSpan.Zero),
                 IsEssential = true,
             }
         );

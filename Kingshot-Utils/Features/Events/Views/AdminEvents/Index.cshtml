@@ -144,6 +144,7 @@
                     <k-button type="submit" kind="filled">@L["Admin.Settings.Save"]</k-button>
                 </div>
             </form>
+            <settings-group group="events" return-url="/admin/events" />
         </text>;
         }
         <partial name="K/_Fold" model='new KFoldVm("settings", L["Admin.Events.Settings"].Value, Model.Errors.Count > 0, settingsBody(null), null)' />

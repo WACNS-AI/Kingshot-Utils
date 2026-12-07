@@ -1792,8 +1792,8 @@
   <data name="Signups.ChangeTitle" xml:space="preserve"><value>Change your entry</value></data>
   <data name="Signups.GovernorId" xml:space="preserve"><value>Governor ID</value></data>
   <data name="Signups.GovernorIdHelp" xml:space="preserve"><value>Your in-game ID (5 to 12 digits), shown on your profile.</value></data>
-  <data name="Signups.Hours" xml:space="preserve"><value>Hours you can play (UTC)</value></data>
-  <data name="Signups.HoursHelp" xml:space="preserve"><value>Tick every hour you can be online. Hours are in UTC, the game's clock; your own time shows under each one.</value></data>
+  <data name="Signups.Hours" xml:space="preserve"><value>Hours you can play</value></data>
+  <data name="Signups.HoursHelp" xml:space="preserve"><value>Tick every hour you can be online, or tap a quick pick. Each hour is in your own time; the UTC hour (the game's clock) is under it.</value></data>
   <data name="Signups.TroopType" xml:space="preserve"><value>Troop type</value></data>
   <data name="Signups.TroopTier" xml:space="preserve"><value>Troop tier</value></data>
   <data name="Signups.Truegold" xml:space="preserve"><value>Truegold level</value></data>
@@ -3832,4 +3832,37 @@
   <data name="Admin.Eligibility.Save" xml:space="preserve"><value>Save rule</value></data>
   <data name="Admin.Eligibility.Off" xml:space="preserve"><value>off</value></data>
   <data name="Admin.Eligibility.SettingsTitle" xml:space="preserve"><value>Settings</value></data>
+  <!-- S7-d: one-tap sign-up -->
+  <data name="Signups.QuickKingdom" xml:space="preserve"><value>Kingdom {0}</value></data>
+  <data name="Signups.QuickJoin" xml:space="preserve"><value>I'm in</value></data>
+  <data name="Signups.YouAre" xml:space="preserve"><value>You are</value></data>
+  <data name="Signups.Prefilled" xml:space="preserve"><value>Filled in from your last sign-up.</value></data>
+  <data name="Signups.Change" xml:space="preserve"><value>Change</value></data>
+  <data name="Signups.PickHoursFirst" xml:space="preserve"><value>Pick your hours first, then tap Save.</value></data>
+  <data name="Signups.LinkNudge" xml:space="preserve"><value>Link your player to join in one tap.</value></data>
+  <data name="Signups.LinkAction" xml:space="preserve"><value>Link my player</value></data>
+  <data name="Signups.SignInAction" xml:space="preserve"><value>Sign in</value></data>
+  <data name="Signups.VerifyAction" xml:space="preserve"><value>Verify</value></data>
+  <data name="Signups.Presets" xml:space="preserve"><value>Quick picks</value></data>
+  <data name="Signups.GridZone" xml:space="preserve"><value>Times shown in {0}</value></data>
+  <data name="Signups.HoursLine" xml:space="preserve"><value>Hours</value></data>
+  <data name="Signups.HoursYourTime" xml:space="preserve"><value>(your time)</value></data>
+  <data name="Signups.Places" xml:space="preserve"><value>{0} of {1} places</value></data>
+  <data name="Signups.ReasonMore" xml:space="preserve"><value>and {0} more</value></data>
+  <data name="Signups.Notice.link-needed" xml:space="preserve"><value>Link your player first to join in one tap.</value></data>
+  <data name="Settings.Events.QuickJoinEnabled" xml:space="preserve"><value>One-tap sign-up</value></data>
+  <data name="Settings.Events.QuickJoinEnabledHelp" xml:space="preserve"><value>Show the "I'm in" button to members who linked a player. Off: everyone uses the form.</value></data>
+  <data name="Settings.Events.QuickJoinPrefillDays" xml:space="preserve"><value>Reuse answers from sign-ups newer than</value></data>
+  <data name="Settings.Events.QuickJoinPrefillDaysHelp" xml:space="preserve"><value>One tap reuses the hours, troop type and tier of the member's latest sign-up if it is newer than this. Older answers are not reused.</value></data>
+  <data name="Settings.Events.AvailabilityGroupHours" xml:space="preserve"><value>Hours per block in the hour grid</value></data>
+  <data name="Settings.Events.AvailabilityGroupHoursHelp" xml:space="preserve"><value>The 24 hours of the day are drawn in blocks of this size. It must divide 24: 1, 2, 3, 4, 6, 8 or 12.</value></data>
+  <data name="Settings.Events.AvailabilityPresets" xml:space="preserve"><value>Quick-pick hour chips</value></data>
+  <data name="Settings.Events.AvailabilityPresetsHelp" xml:space="preserve"><value>JSON list of chips: id, start and end hour in the member's own time (the end is exclusive; an end before the start wraps past midnight, 0 to 24 is the whole day) and a label per language with at least English.</value></data>
+  <data name="Settings.Events.EditCookieKeepDays" xml:space="preserve"><value>Keep the entry cookie after the event</value></data>
+  <data name="Settings.Events.EditCookieKeepDaysHelp" xml:space="preserve"><value>How long after the event ends a browser keeps the right to change its own sign-up.</value></data>
+  <data name="Settings.Events.SignupHorizonDays" xml:space="preserve"><value>Sign-up list horizon</value></data>
+  <data name="Settings.Events.SignupHorizonDaysHelp" xml:space="preserve"><value>The sign-up page lists events that start within this many days.</value></data>
+  <data name="Settings.Events.MyPastDays" xml:space="preserve"><value>History in My sign-ups</value></data>
+  <data name="Settings.Events.MyPastDaysHelp" xml:space="preserve"><value>Past entries newer than this many days show in a member's list of their own sign-ups.</value></data>
+  <data name="Settings.Events.Presets.Invalid" xml:space="preserve"><value>The chips must be a list of 1 to 12 entries, each with a unique id, a start hour 0 to 23, an end hour 0 to 24 (not equal to the start) and labels that include English.</value></data>
 </root>
