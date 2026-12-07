@@ -39,37 +39,24 @@ public class LegacyRedirectRuleTests
     [InlineData("/scout?type=alliances&a=1241:NAM", 301, "/intel?type=alliances&a=1241%3ANAM")]
     [InlineData("/players", 301, "/intel?type=players")]
     [InlineData("/alliances", 301, "/intel?type=alliances")]
-    [InlineData("/search?q=Zedd", 301, "/intel?q=Zedd")]
-    [InlineData("/search", 301, "/intel")]
-    [InlineData("/players/search?q=Zedd&page=2", 301, "/intel?type=players&q=Zedd&page=2")]
-    [InlineData("/alliances/search?q=NAM&page=3", 301, "/intel?type=alliances&q=NAM&page=3")]
     [InlineData("/players/lookup?id=183828662", 302, "/players/183828662")]
     [InlineData("/players/lookup?id=%D9%A1%D9%A2%20345678", 302, "/players/12345678")]
-    [InlineData("/players/lookup?id=Man%20Of", 302, "/intel?type=players&q=Man%20Of")]
-    [InlineData("/players/lookup", 302, "/intel?type=players")]
     [InlineData("/alliances/lookup?kid=1241&tag=A%26b", 302, "/alliances/1241/A%26b")]
-    [InlineData("/alliances/lookup?kid=abc&tag=", 302, "/intel?type=alliances&q=abc")]
-    [InlineData("/alliances/lookup?kid=12&tag=toolongtagvalue", 302, "/intel?type=alliances&q=12%20toolongtagvalue")]
     [InlineData("/kingdoms/go?kid=%201241%20", 302, "/kingdoms/1241")]
-    [InlineData("/kingdoms/go?kid=abc", 302, "/intel?type=kingdoms&q=abc")]
     [InlineData("/kvk/go?kid=1241", 302, "/kvk/1241")]
-    [InlineData("/kvk/go?kid=abc", 302, "/kvk?kid=abc")]
-    [InlineData("/kvk/go", 302, "/kvk")]
     [InlineData("/plans", 302, "/account")]
     public void The_active_rows_answer_the_table(string url, int status, string location) => Assert.Equal((status, location), Answer(url));
 
     [Theory]
-    [InlineData("/PLAYERS/Search/?q=x", "/intel?type=players&q=x")]
+    [InlineData("/Scout/?type=players", "/intel?type=players")]
     [InlineData("/scout/", "/intel")]
-    [InlineData("/Search", "/intel")]
     public void The_path_is_exact_but_not_case_sensitive_and_takes_one_trailing_slash(string url, string location) => Assert.Equal(location, Answer(url).Location);
 
     [Theory]
-    [InlineData("/scout?type=players&utm_source=chat&fbclid=x1", "/intel?type=players&utm_source=chat&fbclid=x1")]
-    [InlineData("/players/search?q=Zedd&utm_medium=post", "/intel?type=players&q=Zedd&utm_medium=post")]
     [InlineData("/players/lookup?id=183828662&utm_source=a", "/players/183828662?utm_source=a")]
     [InlineData("/kingdoms/go?kid=1241&utm_source=a", "/kingdoms/1241?utm_source=a")]
     [InlineData("/alliances/lookup?kid=1241&tag=NAM&utm_source=a", "/alliances/1241/NAM?utm_source=a")]
+    [InlineData("/scout?type=players&utm_source=chat&fbclid=x1", "/intel?type=players&utm_source=chat&fbclid=x1")]
     public void Unknown_query_keys_survive(string url, string location) => Assert.Equal(location, Answer(url).Location);
 
     [Theory]
@@ -88,11 +75,23 @@ public class LegacyRedirectRuleTests
     [InlineData("/intel/compare")]
     [InlineData("/gift-codes")]
     [InlineData("/scouting")]
+    [InlineData("/search?q=x")]
+    [InlineData("/players/search?q=x")]
+    [InlineData("/alliances/search?q=x")]
+    [InlineData("/players/lookup?id=Man%20Of")]
+    [InlineData("/players/lookup")]
+    [InlineData("/alliances/lookup?kid=abc&tag=")]
+    [InlineData("/kingdoms/go?kid=abc")]
+    [InlineData("/kvk/go?kid=abc")]
+    [InlineData("/kvk/go")]
     [InlineData("/scout/extra")]
     [InlineData("/")]
     public void Routes_that_still_serve_pages_and_other_paths_are_not_caught(string url) => Assert.Null(Hit(url));
 
     [Theory]
+    [InlineData("/search?q=x")]
+    [InlineData("/players/search?q=x")]
+    [InlineData("/alliances/search?q=x")]
     [InlineData("/events")]
     [InlineData("/events/1241")]
     [InlineData("/events/go?kid=1241")]
@@ -108,6 +107,9 @@ public class LegacyRedirectRuleTests
     }
 
     [Theory]
+    [InlineData("/search?q=x", "/intel?q=x")]
+    [InlineData("/players/search?q=x&page=2", "/intel?type=players&q=x&page=2")]
+    [InlineData("/alliances/search?q=x", "/intel?type=alliances&q=x")]
     [InlineData("/events", "/schedule")]
     [InlineData("/events/1241", "/schedule?kingdom=1241")]
     [InlineData("/events/go?kid=1241", "/schedule?kingdom=1241")]
@@ -137,7 +139,7 @@ public class LegacyRedirectRuleTests
     {
         var temporary = new LegacyOptions(true, false);
         Assert.Equal(302, Answer("/scout?type=players", temporary).Status);
-        Assert.Equal(302, Answer("/search?q=x", temporary).Status);
+        Assert.Equal(302, Answer("/players", temporary).Status);
         Assert.Equal(302, Answer("/players/lookup?id=183828662", temporary).Status);
     }
 
@@ -153,7 +155,7 @@ public class LegacyRedirectRuleTests
     public void No_visitor_input_ever_reaches_the_path_of_a_target(string evil)
     {
         var e = Uri.EscapeDataString(evil);
-        foreach (var url in new[] { $"/players/lookup?id={e}", $"/kingdoms/go?kid={e}", $"/kvk/go?kid={e}", $"/alliances/lookup?kid={e}&tag={e}", $"/alliances/lookup?kid=12&tag={e}", $"/scout?type={e}", $"/search?q={e}" })
+        foreach (var url in new[] { $"/players/lookup?id={e}", $"/kingdoms/go?kid={e}", $"/kvk/go?kid={e}", $"/alliances/lookup?kid={e}&tag={e}", $"/alliances/lookup?kid=12&tag={e}", $"/scout?type={e}", $"/search?q={e}", "/alliances/lookup?kid=12&tag=" + e[..Math.Min(3, e.Length)] })
         {
             var hit = Hit(url);
             if (hit is null)
@@ -171,8 +173,8 @@ public class LegacyRedirectRuleTests
         var urls = new[]
         {
             "/scout", "/scout?type=players", "/scout?type=alliances&compare=1&a=1:A&b=2:B", "/players", "/alliances", "/search?q=x", "/players/search?q=x", "/alliances/search?q=x",
-            "/players/lookup?id=183828662", "/players/lookup?id=Man", "/alliances/lookup?kid=1241&tag=NAM", "/alliances/lookup?kid=x", "/kingdoms/go?kid=1241", "/kingdoms/go?kid=x",
-            "/kvk/go?kid=1241", "/kvk/go?kid=x", "/plans", "/events", "/events/1241", "/events/go?kid=1241", "/watchlist", "/history/quiet?a=1241/NAM", "/history/quiet",
+            "/players/lookup?id=183828662", "/alliances/lookup?kid=1241&tag=NAM", "/kingdoms/go?kid=1241",
+            "/kvk/go?kid=1241", "/plans", "/events", "/events/1241", "/events/go?kid=1241", "/watchlist", "/history/quiet?a=1241/NAM", "/history/quiet",
             "/search/suggest?q=x", "/players/suggest?q=x", "/alliances/suggest?q=x",
         };
         foreach (var url in urls)
@@ -244,11 +246,9 @@ public class LegacyRedirectMiddlewareTests(LegacyRedirectSite env) : IClassFixtu
 
     [Theory]
     [InlineData("/scout?type=alliances&compare=1&a=1241:NAM&b=1242:ABC&utm_source=chat", 301, "/intel/compare?type=alliances&a=1241%3ANAM&b=1242%3AABC&utm_source=chat")]
-    [InlineData("/players/search?q=Man&page=2", 301, "/intel?type=players&q=Man&page=2")]
-    [InlineData("/search?q=Zedd", 301, "/intel?q=Zedd")]
     [InlineData("/players/lookup?id=183828662", 302, "/players/183828662")]
     [InlineData("/kingdoms/go?kid=1241", 302, "/kingdoms/1241")]
-    [InlineData("/kvk/go?kid=abc", 302, "/kvk?kid=abc")]
+    [InlineData("/kvk/go?kid=1241", 302, "/kvk/1241")]
     [InlineData("/alliances", 301, "/intel?type=alliances")]
     [InlineData("/plans", 302, "/account")]
     public async Task An_old_address_answers_the_stated_status_and_target_in_one_hop(string url, int status, string location)
@@ -262,14 +262,25 @@ public class LegacyRedirectMiddlewareTests(LegacyRedirectSite env) : IClassFixtu
     [InlineData("/scout?type=players")]
     [InlineData("/players")]
     [InlineData("/alliances")]
-    [InlineData("/search?q=Man")]
-    [InlineData("/players/search?q=Man")]
-    [InlineData("/alliances/search?q=NAM")]
     public async Task The_target_of_a_redirect_is_a_page_not_another_redirect(string url)
     {
         using var first = await SendAsync(url);
         using var second = await SendAsync(first.Headers.Location!.OriginalString);
         Assert.Equal(HttpStatusCode.OK, second.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("/search?q=Zedd")]
+    [InlineData("/players/search?q=Zedd")]
+    [InlineData("/alliances/search?q=NewAge")]
+    [InlineData("/players/lookup?id=Man%20Of")]
+    [InlineData("/kvk/go?kid=abc")]
+    [InlineData("/kingdoms/go?kid=abc")]
+    [InlineData("/alliances/lookup?kid=abc&tag=")]
+    public async Task Search_and_invalid_input_stay_on_the_old_action_until_unified_search_ships(string url)
+    {
+        using var response = await SendAsync(url);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 
     [Fact]

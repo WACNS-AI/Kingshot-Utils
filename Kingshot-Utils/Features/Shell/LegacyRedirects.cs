@@ -33,7 +33,8 @@ public sealed record LegacyRule(string Pattern, Func<LegacyRequest, LegacyOption
 
 /// <summary>
 /// The old routes that the new navigation moved (S3 §4.4), each answered with a redirect to the page that replaced it.
-/// Rules match the exact path (case-insensitive, one optional trailing slash), never a prefix. Targets are built from constants and
+/// Only requests the new pages can really answer are redirected: a governor id or a valid kingdom number, never text that needs the old
+/// action's search or validation message (the hub does not search until S3-c). Rules match the exact path (case-insensitive, one optional trailing slash), never a prefix. Targets are built from constants and
 /// validated tokens only, so no visitor-supplied host or path is ever used (no open redirect), and no target is itself a source (no loop).
 /// </summary>
 public static class LegacyRedirects
@@ -50,9 +51,6 @@ public static class LegacyRedirects
         new("/scout", Scout, "S3"),
         new("/players", (r, _) => Auto(r, "/players", Typed("players", r.Without("type")), "/intel"), "S3"),
         new("/alliances", (r, _) => Auto(r, "/alliances", Typed("alliances", r.Without("type")), "/intel"), "S3"),
-        new("/search", (r, _) => Auto(r, "/search", r.Query.ToList(), "/intel"), "S3"),
-        new("/players/search", (r, _) => Auto(r, "/players/search", Typed("players", r.Without("type")), "/intel"), "S3"),
-        new("/alliances/search", (r, _) => Auto(r, "/alliances/search", Typed("alliances", r.Without("type")), "/intel"), "S3"),
         new("/players/lookup", PlayerLookup, "S3"),
         new("/alliances/lookup", AllianceLookup, "S3"),
         new("/kingdoms/go", KingdomGo, "S3"),
@@ -66,6 +64,9 @@ public static class LegacyRedirects
     /// </summary>
     public static IReadOnlyList<LegacyRule> Pending { get; } =
     [
+        new("/search", (r, _) => Auto(r, "/search", r.Query.ToList(), "/intel"), "S3-c"),
+        new("/players/search", (r, _) => Auto(r, "/players/search", Typed("players", r.Without("type")), "/intel"), "S3-c"),
+        new("/alliances/search", (r, _) => Auto(r, "/alliances/search", Typed("alliances", r.Without("type")), "/intel"), "S3-c"),
         new("/events", (r, _) => Auto(r, "/events", [], "/schedule"), "S7", "/schedule"),
         new("/events/{kid}", EventsOfKingdom, "S7", "/schedule"),
         new("/events/go", EventsGo, "S7", "/schedule"),
@@ -157,11 +158,8 @@ public static class LegacyRedirects
         var rest = r.Without("id");
         if (IdParsing.TryParseGovernorId(r.Get("id"), out var id))
             return To("/players/lookup", Url("/players/" + id, rest));
-        var text = (r.Get("id") ?? "").Trim();
-        rest.Insert(0, new("type", "players"));
-        if (text.Length > 0)
-            rest.Insert(1, new("q", text));
-        return To("/players/lookup", Url("/intel", rest));
+        // A name goes on to the old action (it searches); the hub cannot search until S3-c.
+        return null;
     }
 
     private static LegacyRedirect? AllianceLookup(LegacyRequest r, LegacyOptions o)
@@ -171,11 +169,7 @@ public static class LegacyRedirects
         var rest = r.Without("kid", "tag");
         if (IdParsing.TryParseKingdomId(r.Get("kid"), out var kid) && IdParsing.TryParseAllianceTag(r.Get("tag"), out var tag))
             return To("/alliances/lookup", Url($"/alliances/{K(kid)}/{Uri.EscapeDataString(tag)}", rest));
-        var text = string.Join(' ', new[] { r.Get("kid")?.Trim(), r.Get("tag")?.Trim() }.Where(s => !string.IsNullOrEmpty(s)));
-        rest.Insert(0, new("type", "alliances"));
-        if (text.Length > 0)
-            rest.Insert(1, new("q", text));
-        return To("/alliances/lookup", Url("/intel", rest));
+        return null; // invalid input stays on the old action, which shows the form with its message
     }
 
     private static LegacyRedirect? KingdomGo(LegacyRequest r, LegacyOptions o)
@@ -185,11 +179,7 @@ public static class LegacyRedirects
         var rest = r.Without("kid");
         if (IdParsing.TryParseKingdomId(r.Get("kid"), out var kid))
             return To("/kingdoms/go", Url("/kingdoms/" + K(kid), rest));
-        var text = (r.Get("kid") ?? "").Trim();
-        rest.Insert(0, new("type", "kingdoms"));
-        if (text.Length > 0)
-            rest.Insert(1, new("q", text));
-        return To("/kingdoms/go", Url("/intel", rest));
+        return null; // invalid input stays on the old action, which shows the form with its message
     }
 
     private static LegacyRedirect? KvkGo(LegacyRequest r, LegacyOptions o)
@@ -199,11 +189,7 @@ public static class LegacyRedirects
         var rest = r.Without("kid");
         if (IdParsing.TryParseKingdomId(r.Get("kid"), out var kid))
             return To("/kvk/go", Url("/kvk/" + K(kid), rest));
-        // The kvk page shows "No kingdom K found" for the text it is given.
-        var text = (r.Get("kid") ?? "").Trim();
-        if (text.Length > 0)
-            rest.Insert(0, new("kid", text));
-        return To("/kvk/go", Url("/kvk", rest));
+        return null; // invalid input stays on the old action, which renders the "no such kingdom" message
     }
 
     private static LegacyRedirect? Plans(LegacyRequest r, LegacyOptions o) =>
