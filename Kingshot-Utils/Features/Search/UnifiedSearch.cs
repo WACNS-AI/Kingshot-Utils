@@ -487,7 +487,7 @@ public sealed class UnifiedSearch(
     }
 
     /// <summary>The visitor can open the feature's page (Allowed, or the preview of a previewable page), as the menu decides it (S1-3). An unreadable gate hides the row.</summary>
-    private async Task<bool> GateOpenAsync(string feature, CancellationToken ct) => await GateAsync(feature, ct) is FeatureGate.Allowed or FeatureGate.Preview;
+    private async Task<bool> GateOpenAsync(string feature, CancellationToken ct) => await GateAsync(feature, ct) is { } g && g is not FeatureGate.Hidden;
 
     private async Task<int?> HomeAsync(CancellationToken ct)
     {

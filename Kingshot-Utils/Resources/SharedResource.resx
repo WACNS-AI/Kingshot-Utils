@@ -4340,7 +4340,7 @@
   <data name="Settings.Error.Repeated" xml:space="preserve"><value>An entry appears more than once.</value></data>
   <data name="Settings.Error.BoardGroups" xml:space="preserve"><value>The board groups are not valid: each group needs an id and a title key, every board name must exist, and no board may be in two groups.</value></data>
   <data name="Settings.Error.UnknownBoard" xml:space="preserve"><value>This is not a governor leaderboard.</value></data>
-  <data name="Scout.Kingdom.Group.Other" xml:space="preserve"><value>Other boards</value></data>
+  <data name="Scout.Kingdom.Group.OtherBoards" xml:space="preserve"><value>Other boards</value></data>
   <data name="Kingdoms.TopN" xml:space="preserve"><value>Top {0} governors</value></data>
   <data name="Admin.Sweep.Title" xml:space="preserve"><value>Display and rules</value></data>
   <data name="Admin.Sweep.Help" xml:space="preserve"><value>Limits and rules that were fixed in the site's code. Each section saves on its own.</value></data>

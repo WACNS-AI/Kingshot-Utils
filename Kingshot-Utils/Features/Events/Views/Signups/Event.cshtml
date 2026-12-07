@@ -200,7 +200,7 @@
             <span class="k-su-help" dir="ltr">· @quick.GovernorId</span>
             @if (quick.Kid is { } kid)
             {
-                <span class="k-su-help">· @L["Signups.QuickKingdom", kid.ToString(inv)]@(quick.AllianceTag is { Length: > 0 } tag ? " [" + tag + "]" : "")</span>
+                <span class="k-su-help">· @L["Signups.QuickKingdom", kid.ToString(inv)]@if (quick.AllianceTag is { Length: > 0 } tag) { <text> </text>@Html.AllianceTag(tag) }</span>
             }
         </p>
         @if (quick.NeedsHours)

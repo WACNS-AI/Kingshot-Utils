@@ -22,7 +22,6 @@ public class EmptyStateNextStepTests
         ["Features/Kingdoms/Views/Kingdoms/Leaderboard.cshtml"] = "the board is filled by the data refresh: the tabs sit above",
         ["Features/Events/Views/Events/Index.cshtml"] = "the kingdom's own event list: the hub's kingdom form sits above",
         ["Features/GiftCodes/Views/GiftCodes/Index.cshtml"] = "no active codes: the page lists past codes below",
-        ["Features/GiftCodes/Views/GiftCodes/Me.cshtml"] = "the player's own list: the claim form sits above",
         ["Features/History/Views/History/Quiet.cshtml"] = "a filter result: the picker sits above",
         ["Features/Players/Views/Players/Profile.cshtml"] = "no ranks for a player: a section of a profile, not a list",
         ["Features/Home/Views/Home/_IntelFeed.cshtml"] = "a feed card on Home: it fills as the site sees changes",

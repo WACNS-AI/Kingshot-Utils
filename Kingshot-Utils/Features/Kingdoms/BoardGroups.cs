@@ -15,7 +15,7 @@ public static class BoardGroups
     public sealed record Group(string Id, string TitleKey, string Tile, bool OpenByDefault, IReadOnlyList<string> Slugs);
 
     public const string OtherId = "other";
-    public const string OtherTitleKey = "Scout.Kingdom.Group.Other";
+    public const string OtherTitleKey = "Scout.Kingdom.Group.OtherBoards";
 
     private sealed record Row(string? Id, string? TitleKey, string? Tile, bool Open, string[]? Slugs);
 
