@@ -1,0 +1,23 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.GiftCodes
+@* What just happened and what went wrong, with the markers the tests read. Model: RedeemNotices. *@
+@model RedeemNotices
+@if (Model.Done is { } done)
+{
+    <div class="k-notice k-notice--success" role="status" data-admin-done="@done">
+        <span class="k-notice__dot" aria-hidden="true"></span>
+        <p class="k-notice__text">@string.Format(CultureInfo.CurrentCulture, L[$"Admin.GiftRedeem.Done.{done}"].Value, Model.Detail ?? "—", Model.Detail2 ?? "0", Model.Detail3 ?? "0")</p>
+    </div>
+}
+@if (Model.Errors.Count > 0)
+{
+    <div class="k-notice k-notice--error" role="alert" data-admin-errors="@string.Join(' ', Model.Errors)">
+        <span class="k-notice__dot" aria-hidden="true"></span>
+        <ul class="k-notice__text k-gx-list">
+            @foreach (var e in Model.Errors)
+            {
+                <li>@L[$"Admin.GiftRedeem.Error.{e}"]</li>
+            }
+        </ul>
+    </div>
+}

@@ -46,6 +46,9 @@ owner:/admin
 owner:/admin/settings
 owner:/admin/traffic
 owner:/admin/gift-redeem
+owner:/admin/gift-redeem/proxies
+owner:/admin/gift-redeem/exits
+owner:/admin/gift-redeem/limits
 owner:/admin/users
 owner:/admin/style
 
