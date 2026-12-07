@@ -32,40 +32,15 @@ public class AlliancesPagesTests
     private static AllianceDto Full() => TestFixtures.Load<AllianceDto>("alliance_full.json");
 
     [Fact]
-    public async Task Index_shows_lookup_and_compare_forms_without_api_calls()
+    public async Task Compare_page_shows_the_alliance_compare_form_without_api_calls()
     {
         var fake = new FakeMightPulseClient();
         using var f = FactoryWith(fake);
 
-        var (status, html) = await GetAsync(f, "/alliances");
+        var (status, html) = await GetAsync(f, "/intel/compare?type=alliances");
 
         Assert.Equal(HttpStatusCode.OK, status);
-        Assert.Contains("action=\"/alliances/lookup\"", html);
         Assert.Contains("action=\"/alliances/compare\"", html);
-        Assert.Equal(0, fake.TotalCalls);
-    }
-
-    [Fact]
-    public async Task Lookup_redirects_to_details_keeping_case_and_encoding()
-    {
-        using var f = FactoryWith(new FakeMightPulseClient());
-
-        var res = await Client(f).GetAsync("/alliances/lookup?kid=1241&tag=A%26b");
-
-        Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
-        Assert.Equal("/alliances/1241/A%26b", res.Headers.Location!.OriginalString);
-    }
-
-    [Fact]
-    public async Task Invalid_lookup_shows_validation_and_makes_no_call()
-    {
-        var fake = new FakeMightPulseClient();
-        using var f = FactoryWith(fake);
-
-        var (status, html) = await GetAsync(f, "/alliances/lookup?kid=abc&tag=");
-
-        Assert.Equal(HttpStatusCode.OK, status);
-        Assert.Contains("data-validation=\"AllianceLookup\"", html);
         Assert.Equal(0, fake.TotalCalls);
     }
 

@@ -19,12 +19,11 @@ public sealed class AllianceSignUpJourney(JourneySite site, Browser browser)
         JourneyPage.RunAsync(browser, site.BaseUrl, width, language, nameof(AllianceSignUpJourney), async journey =>
         {
             var page = journey.Page;
-            await journey.GotoAsync("/alliances");
+            await journey.GotoAsync("/intel?type=alliances");
 
-            // The field's label now carries the visible "Required" mark, so it is matched by its start, not exactly.
-            await page.GetByLabel(new Regex(journey.Pick("^Or find by name or tag", "^أو ابحث بالاسم أو الوسم")))
-                .FillAsync(SeededSite.AllianceTag);
-            await page.GetByRole(AriaRole.Option, new() { Name = SeededSite.AllianceName }).ClickAsync();
+            await page.Locator("#search-q").FillAsync(SeededSite.AllianceTag);
+            await page.Locator("[data-intel-form] button[type=submit]").First.ClickAsync();
+            await page.Locator($"[data-search-group=alliances] a[href$='/alliances/{SeededSite.KingdomId}/{SeededSite.AllianceTag}']").First.ClickAsync();
 
             await Expect(page).ToHaveURLAsync(new Regex($"/alliances/{SeededSite.KingdomId}/{SeededSite.AllianceTag}$"));
             await journey.CheckPageAsync();

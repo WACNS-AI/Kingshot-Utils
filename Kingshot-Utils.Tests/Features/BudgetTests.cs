@@ -27,7 +27,8 @@ public class BudgetTests
     // Email sign-in adds one grid rule for its forms (.k-auth-form in 60-accounts.css, 47 bytes minified).
     // S3-a (navigation by job) adds the language button, the Codes badge, the page strip, the Me sheet and the Appearance page (about 2 KB), and drops the language select and More sheet rules.
     // S3-c (unified search) adds the Intel page (type chips, filters, active-filter chips, recents) and the dialog's recents, loading rows and retry line (about 2.8 KB minified).
-    private const int RecordedStylesheetBytes = 123_182;
+    // S3-c2 (old search paths retired) drops the lookup/search/suggest rules and the home pair grid (about 940 bytes minified).
+    private const int RecordedStylesheetBytes = 122_241;
 
     /// <summary>The owner bundle (admin.min.css), which only the admin layout loads on top of app.min.css.</summary>
     private const int AdminStylesheetBytes = 40_000;
@@ -149,10 +150,10 @@ public class BudgetTests
         fake.Player.Returns(TestFixtures.Load<PlayerDto>("player_full.json"));
         using var f = FactoryWith(fake);
 
-        foreach (var url in new[] { "/", "/players", "/players/183828662", "/alliances" })
+        foreach (var url in new[] { "/", "/intel", "/players/183828662", "/intel/compare" })
         {
             var html = await PageAsync(f, url);
-            // Pages already moved to the v2 shell (Scout: /players) load its core script instead of the old layout's.
+            // Pages already moved to the v2 shell (Scout: /intel) load its core script instead of the old layout's.
             Assert.True(
                 html.Contains("<script type=\"module\" src=\"/js/core.js?v=")
                     || html.Contains("<script type=\"module\" src=\"/js/k/core.js?v="),
@@ -169,21 +170,21 @@ public class BudgetTests
         fake.Player.Returns(TestFixtures.Load<PlayerDto>("player_full.json"));
         using var f = FactoryWith(fake);
 
-        Assert.Contains("/js/features/live-search.js?v=", await PageAsync(f, "/players"));
-        Assert.DoesNotContain("/js/features/sort.js", await PageAsync(f, "/players"));
+        Assert.Contains("/js/features/intel.js?v=", await PageAsync(f, "/intel"));
+        Assert.DoesNotContain("/js/features/sort.js", await PageAsync(f, "/intel"));
         var home = await PageAsync(f, "/");
-        Assert.Contains("/js/features/live-search.js?v=", home);
+        Assert.DoesNotContain("/js/features/intel.js", home);
         Assert.DoesNotContain("/js/features/admin.js", home);
 
         var owner = await AdminSession.SignedInAsync(f);
         var crawler = await (await owner.GetAsync("/admin/crawler")).Content.ReadAsStringAsync();
         Assert.Contains("/js/features/admin.js?v=", crawler);
-        Assert.DoesNotContain("/js/features/live-search.js", crawler);
+        Assert.DoesNotContain("/js/features/intel.js", crawler);
     }
 
     [Theory]
     [InlineData("/")]
-    [InlineData("/players")]
+    [InlineData("/intel")]
     [InlineData("/privacy")]
     public async Task A_page_preloads_at_most_three_fonts(string url)
     {
@@ -197,7 +198,7 @@ public class BudgetTests
 
     [Theory]
     [InlineData("/")]
-    [InlineData("/players")]
+    [InlineData("/intel")]
     [InlineData("/privacy")]
     [InlineData("/signin")]
     public async Task Every_script_is_a_module_or_deferred_except_early_js(string url)

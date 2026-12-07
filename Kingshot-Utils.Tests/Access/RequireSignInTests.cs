@@ -61,11 +61,11 @@ public class RequireSignInTests
 
     [Theory]
     [InlineData("/")]
-    [InlineData("/players")]
-    [InlineData("/alliances")]
+    [InlineData("/intel")]
+    [InlineData("/players/183828662")]
+    [InlineData("/alliances/1241/ABC")]
     [InlineData("/kingdoms")]
     [InlineData("/plans")]
-    [InlineData("/players/lookup?id=1")]
     public async Task On_sends_anonymous_page_requests_to_sign_in_with_return_url(string url)
     {
         using var f = new SiteFactory();
@@ -105,7 +105,7 @@ public class RequireSignInTests
         await TurnOn(f);
         var client = Anonymous(f);
 
-        var suggest = await GetAsync(client, "/players/suggest?q=ab", ("X-Requested-With", "fetch"));
+        var suggest = await GetAsync(client, "/intel/suggest?q=ab", ("X-Requested-With", "fetch"));
         Assert.Equal(HttpStatusCode.Unauthorized, suggest.StatusCode);
         Assert.Null(suggest.Headers.Location);
 
@@ -164,7 +164,7 @@ public class RequireSignInTests
         await TurnOn(f);
         var user = await UserSession.SignedInAsync(f, SignInFlowTests.Id("Google", "member", name: "Member"));
 
-        foreach (var url in new[] { "/", "/kingdoms", "/players", "/plans" })
+        foreach (var url in new[] { "/", "/kingdoms", "/intel", "/plans" })
         {
             var res = await user.GetAsync(url);
             Assert.True(res.StatusCode == HttpStatusCode.OK, $"{url}: {(int)res.StatusCode}");

@@ -153,22 +153,4 @@ public class SearchPagingTests
         Assert.Empty(page.Items);
         Assert.Equal(0, page.Total);
     }
-
-    [Fact]
-    public async Task Search_page_shows_only_its_slice_and_past_the_end_goes_to_the_last_page()
-    {
-        using var f = new SiteFactory();
-        await SeedZedd(f);
-        var settings = f.Services.GetRequiredService<ISiteSettingsService>();
-        await settings.SaveAsync((await settings.GetAsync()) with { SearchMaxResults = 200 });
-        var client = f.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
-
-        var page2 = await (await client.GetAsync("/players/search?q=Zedd&page=2")).Content.ReadAsStringAsync();
-        Assert.Contains("data-search-count=\"60\"", page2);
-        Assert.Equal(25, page2.Split("data-search-player=").Length - 1);
-
-        var past = await client.GetAsync("/players/search?q=Zedd&page=99");
-        Assert.Equal(HttpStatusCode.Found, past.StatusCode);
-        Assert.Equal("/players/search?q=Zedd&page=3", past.Headers.Location!.OriginalString);
-    }
 }

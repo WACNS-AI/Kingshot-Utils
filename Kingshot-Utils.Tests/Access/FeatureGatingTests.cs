@@ -144,7 +144,7 @@ public class FeatureGatingTests
         using var f = NewSite(new FakeMightPulseClient());
         await Set(f, "player.lookup", "off");
         var user = await UserAsync(f);
-        foreach (var url in new[] { "/players", "/players/lookup?id=183828662", Profile })
+        foreach (var url in new[] { Profile })
         {
             Assert.Equal(HttpStatusCode.NotFound, (await user.GetAsync(url)).StatusCode);
         }
@@ -160,7 +160,7 @@ public class FeatureGatingTests
         await Set(f, "kvk.matchups", "signed-in");
         var guest = new UserSession(f);
 
-        foreach (var url in new[] { "/alliances", "/alliances/1241/ABC", "/players/compare?ids=183828662", "/kvk/matchups" })
+        foreach (var url in new[] { "/alliances/1241/ABC", "/players/compare?ids=183828662", "/kvk/matchups" })
         {
             Assert.Contains("data-feature-gate=\"signin\"", await Body(await guest.GetAsync(url)));
         }

@@ -33,8 +33,6 @@ public class NavCoverageTests
         "claims/run/{id:long}",
         "sign-ups/{code}/qr.svg",
         "sign-ups/{code}/lineup/qr.svg",
-        "players/suggest",
-        "alliances/suggest",
         "intel/suggest",
         "intel/recents",
     ];

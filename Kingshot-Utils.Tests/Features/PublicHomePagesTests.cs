@@ -101,20 +101,11 @@ public class PublicHomePagesTests
         using var f = FactoryWith(new FakeMightPulseClient());
         var (_, html) = await GetAsync(f, "/");
 
-        var player = RenderedForm.One(html, "/players/lookup");
-        Assert.Equal("get", player.Method);
-        Assert.Equal(["id"], player.Offered);
-
-        var alliance = RenderedForm.One(html, "/alliances/lookup");
-        Assert.Equal(["kid", "tag"], alliance.Offered);
-
-        var kingdom = RenderedForm.One(html, "/kingdoms/go");
-        Assert.Equal(["kid"], kingdom.Offered);
-
-        // The player search keeps the hooks the suggestions script reads: the field's suggest url and the row it anchors under.
-        Assert.Matches("<input[^>]*data-suggest-url=\"/players/suggest\"", html);
-        foreach (var label in new[] { "home-player", "home-alliance-kid", "home-alliance-tag", "home-kingdom" })
-            Assert.Contains($"for=\"{label}\"", html);
+        // One search field: a text box that posts to the Intel page, not the three old lookup forms.
+        var search = RenderedForm.One(html, "/intel");
+        Assert.Equal("get", search.Method);
+        Assert.Equal(["q"], search.Offered);
+        Assert.DoesNotContain("data-suggest-url", html);
     }
 
     [Fact]
@@ -124,10 +115,10 @@ public class PublicHomePagesTests
         await ConfigureHome(f);
         var (_, html) = await GetAsync(f, "/");
 
-        var form = RenderedForm.One(html, "/players/lookup");
-        Assert.Equal(["id"], form.Offered);
-        Assert.Contains("id=\"home-find\"", html);
-        Assert.Contains("data-suggest-url=\"/players/suggest\"", html);
+        var form = RenderedForm.One(html, "/intel");
+        Assert.Equal(["q", "type"], form.Offered);
+        Assert.Equal("players", form.ValueOf("type"));
+        Assert.Contains("data-home-find", html);
     }
 
     [Fact]

@@ -21,7 +21,7 @@ public class ScriptCachingTests
     {
         using var f = new SiteFactory().ConfigureTestServices(s => s.AddSingleton<IMightPulseClient>(new FakeMightPulseClient()));
         var client = Client(f);
-        var html = await client.GetStringAsync("/players");
+        var html = await client.GetStringAsync("/intel");
         var core = Regex.Match(html, @"src=""(/js/k/core\.js\?v=[A-Za-z0-9_-]+)""").Groups[1].Value;
         Assert.NotEmpty(core);
 

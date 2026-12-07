@@ -203,10 +203,6 @@
     "queries": 3,
     "ms": 250
   },
-  "alliances/search": {
-    "queries": 5,
-    "ms": 250
-  },
   "alliances/{kid:int}/{tag}": {
     "queries": 3,
     "ms": 250
@@ -261,10 +257,6 @@
   },
   "players/compare": {
     "queries": 3,
-    "ms": 250
-  },
-  "players/search": {
-    "queries": 5,
     "ms": 250
   },
   "admin/alliances/{kid:int}/{tag}/accent": {

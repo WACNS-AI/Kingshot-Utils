@@ -49,7 +49,6 @@ public class UxPassTests
         using var f = await SiteAsync();
         var html = await GetAsync(f, "/");
         Assert.Contains("data-home-find", html);
-        Assert.Contains("id=\"home-find\"", html);
         Assert.Contains("href=\"/gift-codes\"", html);
     }
 

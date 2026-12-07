@@ -26,31 +26,28 @@ public class PlayersPagesTests
     private static PlayerDto FullPlayer() => TestFixtures.Load<PlayerDto>("player_full.json");
 
     [Fact]
-    public async Task Index_shows_lookup_and_compare_forms()
+    public async Task Compare_page_shows_the_player_compare_form()
     {
         var fake = new FakeMightPulseClient();
         using var f = FactoryWith(fake);
 
-        var (status, html) = await GetAsync(f, "/players");
+        var (status, html) = await GetAsync(f, "/intel/compare?type=players");
 
         Assert.Equal(HttpStatusCode.OK, status);
-        Assert.Contains("action=\"/players/lookup\"", html);
         Assert.Contains("action=\"/players/compare\"", html);
         Assert.Equal(0, fake.TotalCalls);
     }
 
     [Fact]
-    public async Task Invalid_lookup_shows_validation_and_makes_no_api_call()
+    public async Task A_profile_address_that_is_not_an_id_goes_to_the_search_page_and_makes_no_api_call()
     {
         var fake = new FakeMightPulseClient();
         using var f = FactoryWith(fake);
 
-        // No letters, so not a name; and not a valid id. (Text with letters is a name and goes to the search.)
-        var (status, html) = await GetAsync(f, "/players/lookup?id=%2312");
+        var res = await Client(f).GetAsync("/players/abc12");
 
-        Assert.Equal(HttpStatusCode.OK, status);
-        Assert.Contains("Enter a governor ID (5 to 12 digits) or at least two letters of a name.", html);
-        Assert.Contains("value=\"#12\"", html); // the entry is kept so it can be corrected
+        Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
+        Assert.Equal("/intel?type=players&q=abc12", res.Headers.Location!.OriginalString);
         Assert.Equal(0, fake.TotalCalls);
     }
 
@@ -200,7 +197,7 @@ public class PlayersPagesTests
 
         Assert.Equal(HttpStatusCode.NotFound, status);
         Assert.Contains("data-problem=\"NotFound\"", html);
-        Assert.Contains("action=\"/players/lookup\"", html); // a way to try again
+        Assert.Contains("action=\"/intel\"", html); // a way to try again
     }
 
     [Fact]

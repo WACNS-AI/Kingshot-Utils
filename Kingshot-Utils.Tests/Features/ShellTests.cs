@@ -377,8 +377,8 @@ public class ShellTests
 
     [Theory]
     [InlineData("/", "http://localhost/")]
-    [InlineData("/players/search?q=abc&page=2", "http://localhost/players/search?page=2&q=abc")]
-    [InlineData("/scout?utm_source=chat&type=alliances&fbclid=x1&gclid=y2&utm_medium=post", "http://localhost/scout?type=alliances")]
+    [InlineData("/intel?q=abc&page=2", "http://localhost/intel?page=2&q=abc")]
+    [InlineData("/intel?utm_source=chat&type=alliances&fbclid=x1&gclid=y2&utm_medium=post", "http://localhost/intel?type=alliances")]
     [InlineData("/privacy?culture=ar&refreshed=1", "http://localhost/privacy")]
     [InlineData("/no/such/page?b=2&a=1", "http://localhost/no/such/page?a=1&b=2")]
     public async Task Every_page_names_its_canonical_address_with_its_sorted_query_minus_tracking(string path, string canonical)

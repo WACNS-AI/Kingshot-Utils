@@ -217,7 +217,7 @@ public sealed class LegacyRedirectSite : IAsyncLifetime
 
     public async Task InitializeAsync()
     {
-        Site = await SeededSite.CreateAsync(f => f.WithConfig("Navigation:LegacyRedirects", "true"));
+        Site = await SeededSite.CreateAsync();
         Guest = Site.Guest();
     }
 
