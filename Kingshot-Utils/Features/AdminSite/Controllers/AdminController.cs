@@ -288,6 +288,13 @@ public sealed class AdminController(
             errors.Add("HistoryCountsCacheSecondsRange");
         if (form.ListFoldRows is { } foldRows && !InRange(foldRows, SiteSettings.MinListFoldRows, SiteSettings.MaxListFoldRows))
             errors.Add("ListFoldRowsRange");
+        if (form.RecallDays is { } recallDays && !InRange(recallDays, SiteSettings.MinRecallDays, SiteSettings.MaxRecallDays))
+            errors.Add("RecallDaysRange");
+        if (
+            form.KvkEntryLiveRows is { } liveRows
+            && !InRange(liveRows, SiteSettings.MinKvkEntryLiveRows, SiteSettings.MaxKvkEntryLiveRows)
+        )
+            errors.Add("KvkEntryLiveRowsRange");
         if (form.GiftMoodHours is { } giftMoodHours && !InRange(giftMoodHours, SiteSettings.MinGiftMoodHours, SiteSettings.MaxGiftMoodHours))
             errors.Add("GiftMoodHoursRange");
         if (form.MoodCacheSeconds is { } moodCacheSeconds && !InRange(moodCacheSeconds, SiteSettings.MinMoodCacheSeconds, SiteSettings.MaxMoodCacheSeconds))
@@ -434,6 +441,9 @@ public sealed class AdminController(
                 ClaimResultShownMinutes = form.ClaimResultShownMinutes ?? current.ClaimResultShownMinutes,
                 HistoryCountsCacheSeconds = form.HistoryCountsCacheSeconds ?? current.HistoryCountsCacheSeconds,
                 ListFoldRows = form.ListFoldRows ?? current.ListFoldRows,
+                RecallEnabled = form.RecallEnabled ?? current.RecallEnabled,
+                RecallDays = form.RecallDays ?? current.RecallDays,
+                KvkEntryLiveRows = form.KvkEntryLiveRows ?? current.KvkEntryLiveRows,
             },
             ct
         );

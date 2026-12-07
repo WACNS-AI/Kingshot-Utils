@@ -107,6 +107,8 @@ public class SiteSecurityFormsTests
         "ClaimResultShownMinutes",
         "HistoryCountsCacheSeconds",
         "ListFoldRows",
+        "RecallDays",
+        "KvkEntryLiveRows",
         "ListPageSize",
         "AdminListPageSize",
         "SummaryCacheSeconds",
@@ -146,6 +148,7 @@ public class SiteSecurityFormsTests
             "EnabledThemes",
             "EnabledThemesPosted",
             "KvkBattleStages",
+            "RecallEnabled",
         ];
         Assert.Equal(Sorted([.. text, .. SettingsNumbers]), Sorted(form.Offered.ToArray()));
 

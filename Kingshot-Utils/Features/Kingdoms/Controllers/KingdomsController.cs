@@ -2,6 +2,7 @@ using Kingshot_Utils.Features.Privacy;
 using System.Globalization;
 using Kingshot_Utils.Features.Access;
 using Kingshot_Utils.Features.Accounts;
+using Kingshot_Utils.Features.Entry;
 using Kingshot_Utils.Features;
 using Kingshot_Utils.Features.Input;
 using Kingshot_Utils.Features.Kingdoms;
@@ -24,7 +25,7 @@ public sealed class KingdomsController(
     ScoutHubBuilder hub,
     Kingshot_Utils.Features.Privacy.IPlayerPrivacy privacy,
     ISiteSettingsService settings,
-    HomeKingdomResolver homes
+    IEntryContext entry
 ) : Controller
 {
     [HttpGet("")]
@@ -35,8 +36,9 @@ public sealed class KingdomsController(
         // A page past the last one goes to the last page, so a stale link still lands on rows.
         if (list.Model is { } rows && rows.IsEmpty && rows.Total > 0 && rows.Page > 1)
             return Redirect($"/kingdoms?page={rows.Pages}");
-        var home = await homes.ResolveAsync(ct);
-        return IndexView(list, home is null ? null : new KingdomHome(home.Kid));
+        var kingdom = await entry.KingdomAsync(ct);
+        var tag = kingdom is null ? null : (await entry.AllianceAsync(ct)) is { } a && a.Kid == kingdom.Kid ? a.Tag : null;
+        return IndexView(list, kingdom is null ? null : new KingdomHome(kingdom.Kid, kingdom.Source == EntrySource.Remembered, tag));
     }
 
     [HttpGet("go")]
@@ -45,7 +47,7 @@ public sealed class KingdomsController(
             ? Redirect($"/kingdoms/{id.ToString(CultureInfo.InvariantCulture)}")
             : View("~/Features/Scout/Views/Scout/Index.cshtml", await hub.BuildAsync("kingdoms", goValue: kid, goInvalid: true, ct: ct));
 
-    [HttpGet("{kid:int}")]
+    [HttpGet("{kid:int}"), ServiceFilter(typeof(RememberVisitFilter))]
     public async Task<IActionResult> Details(int kid, string? open, CancellationToken ct)
     {
         if (ValidKid(kid) && await browse.BlockedAsync(kid, ct) is { } gate)

@@ -390,6 +390,15 @@
     margin-block-start: var(--k-space-4);
   }
 
+  /* "Live now" on the KvK pick page: a heading over the pairing rows. */
+  .k-kvk-live {
+    margin-block-start: var(--k-space-5);
+  }
+
+  .k-kvk-live .k-kvk-links {
+    margin-block-start: 0;
+  }
+
   /* Pairings table. */
   .k-kvk-pairs {
     inline-size: 100%;

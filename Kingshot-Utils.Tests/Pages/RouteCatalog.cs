@@ -53,6 +53,7 @@ public static class RouteCatalog
         // The sample is a well-formed token that matches no link: the page answers with the "link not valid" page (404).
         new("account/set-password/{token}", PageKind.Html, PageAccess.Anyone),
         new("advisor", PageKind.Html, PageAccess.User),
+        new("alliance", PageKind.Redirect, PageAccess.Anyone),
         new("alliances", PageKind.Html, PageAccess.Anyone),
         new("alliances/{kid:int}/{tag}", PageKind.Html, PageAccess.Anyone),
         new("alliances/compare", PageKind.Html, PageAccess.Anyone),

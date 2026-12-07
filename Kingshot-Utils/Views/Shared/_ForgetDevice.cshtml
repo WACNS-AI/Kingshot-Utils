@@ -1,0 +1,13 @@
+@* "This device remembers kingdom 240 and [NAM]. Forget": deletes the kc_last cookie. The model says what is remembered and where to return. *@
+@model Kingshot_Utils.Features.Entry.ForgetDeviceVm
+@{
+    var kid = Model.Kid.ToString(System.Globalization.CultureInfo.InvariantCulture);
+}
+<form method="post" action="@Url.Content("~/appearance/forget")" class="k-forget-device" data-forget-device>
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+    <p class="k-forget-device__text">
+        @(string.IsNullOrWhiteSpace(Model.Tag) ? L["Appearance.DeviceKingdom", kid] : L["Appearance.Device", kid, Model.Tag.Trim()])
+    </p>
+    <k-button type="submit" kind="plain">@L["Appearance.Forget"]</k-button>
+</form>

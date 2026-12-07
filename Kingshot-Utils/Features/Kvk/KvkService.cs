@@ -113,6 +113,25 @@ public sealed class KvkService(IMightPulseClient client, KvkMatchupIndex? index 
     }
 
     /// <summary>
+    /// The "Live now" list on the KvK entry page: stored pairings only, so the page spends no API call. Empty when there are none
+    /// or the table cannot be read (logged as a warning).
+    /// </summary>
+    public async Task<IReadOnlyList<KvkMatchupRowVm>> LiveNowAsync(int limit, CancellationToken ct)
+    {
+        if (limit <= 0)
+            return [];
+        try
+        {
+            return await RequireIndex().LiveAsync(limit, ct);
+        }
+        catch (DbException ex)
+        {
+            log?.LogWarning(ex, "KvK live pairings could not be read from the matchup table");
+            return [];
+        }
+    }
+
+    /// <summary>
     /// What the empty state may say about the kingdom's season. Reads the table only, never the API, so the empty state
     /// spends no call. Null when the table is empty or cannot be read (a database failure is logged as a warning).
     /// </summary>

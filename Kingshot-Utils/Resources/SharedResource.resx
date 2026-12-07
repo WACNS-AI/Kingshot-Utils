@@ -2818,7 +2818,7 @@
   <data name="Admin.GiftCodes.Set.ShowPastHelp" xml:space="preserve"><value>Adds a closed "Past codes" section below the list.</value></data>
 <!-- end kc batch 6 -->
 <!-- kc batch 4 -->
-  <data name="Kvk.Pick.Title" xml:space="preserve"><value>Which kingdom's KvK?</value></data>
+  <data name="Kvk.Pick.Title" xml:space="preserve"><value>Which kingdom are you in?</value></data>
   <data name="Kvk.Live" xml:space="preserve"><value>Live now</value></data>
   <data name="Kvk.HomeChip" xml:space="preserve"><value>Your kingdom</value></data>
   <data name="Kvk.Countdown.EndsIn" xml:space="preserve"><value>Day {0} ends in</value></data>
@@ -3682,6 +3682,25 @@
   <data name="Admin.Removals.SurfaceFixed" xml:space="preserve"><value>Search, suggestions, profiles, compare, sign-ups, share cards and everything else always leave an opted-out player out.</value></data>
   <data name="Admin.Removals.Done.saved" xml:space="preserve"><value>Opt-out rules saved.</value></data>
   <data name="Admin.Removals.Error.invalid" xml:space="preserve"><value>That choice is not valid. Nothing was saved.</value></data>
+  <data name="Admin.Settings.NavTitle" xml:space="preserve"><value>Remembered kingdom</value></data>
+  <data name="Admin.Settings.NavHint" xml:space="preserve"><value>Remembers for {0} days; {1} live pairings</value></data>
+  <data name="Admin.Settings.On" xml:space="preserve"><value>On</value></data>
+  <data name="Admin.Settings.Off" xml:space="preserve"><value>Off</value></data>
+  <data name="Admin.Settings.RecallEnabled" xml:space="preserve"><value>Remember the last kingdom and alliance</value></data>
+  <data name="Admin.Settings.RecallEnabledHelp" xml:space="preserve"><value>When on, a visitor's device remembers the last kingdom (and alliance) page it showed, in a small cookie that holds only the public kingdom number and alliance tag, and the KvK, Kingdoms and Alliance entry pages open there. Off: nothing is written or read.</value></data>
+  <data name="Admin.Settings.RecallDays" xml:space="preserve"><value>Remember for (days)</value></data>
+  <data name="Admin.Settings.RecallDaysHelp" xml:space="preserve"><value>How long the device keeps the remembered kingdom after the last visit to a kingdom page. 1 to 400 days.</value></data>
+  <data name="Admin.Settings.KvkEntryLiveRows" xml:space="preserve"><value>Live pairings on the KvK page</value></data>
+  <data name="Admin.Settings.KvkEntryLiveRowsHelp" xml:space="preserve"><value>When the site does not know which kingdom a visitor is in, the KvK page lists up to this many pairings of the current season. 0 hides the list. 0 to 30.</value></data>
+  <data name="Admin.Error.RecallDaysRange" xml:space="preserve"><value>The number of days to remember must be a whole number from 1 to 400.</value></data>
+  <data name="Admin.Error.KvkEntryLiveRowsRange" xml:space="preserve"><value>The number of live pairings must be a whole number from 0 to 30.</value></data>
+  <data name="Kvk.Pick.LiveNow" xml:space="preserve"><value>Live now</value></data>
+  <data name="Kvk.Pick.Pairing" xml:space="preserve"><value>{0} vs {1}</value></data>
+  <data name="Kingdoms.YourKingdom" xml:space="preserve"><value>Your kingdom: K{0}</value></data>
+  <data name="Entry.Remembered" xml:space="preserve"><value>Last kingdom you viewed</value></data>
+  <data name="Appearance.Device" xml:space="preserve"><value>This device remembers kingdom {0} and [{1}].</value></data>
+  <data name="Appearance.DeviceKingdom" xml:space="preserve"><value>This device remembers kingdom {0}.</value></data>
+  <data name="Appearance.Forget" xml:space="preserve"><value>Forget</value></data>
   <data name="Page.Advisor" xml:space="preserve"><value>Advisor</value></data>
   <data name="Page.Pairings" xml:space="preserve"><value>KvK pairings</value></data>
   <data name="Page.ComparePlayers" xml:space="preserve"><value>Compare players</value></data>

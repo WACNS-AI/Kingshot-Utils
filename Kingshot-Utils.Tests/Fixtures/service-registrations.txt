@@ -98,6 +98,10 @@ Kingshot_Utils.Features.BearHunt.BearHuntService
     Singleton Kingshot_Utils.Features.BearHunt.BearHuntService
 Kingshot_Utils.Features.BearHunt.BearHuntStore
     Singleton Kingshot_Utils.Features.BearHunt.BearHuntStore
+Kingshot_Utils.Features.Entry.IEntryContext
+    Scoped Kingshot_Utils.Features.Entry.EntryContext
+Kingshot_Utils.Features.Entry.RememberVisitFilter
+    Scoped Kingshot_Utils.Features.Entry.RememberVisitFilter
 Kingshot_Utils.Features.Events.EventScheduleJob
     Singleton Kingshot_Utils.Features.Events.EventScheduleJob
 Kingshot_Utils.Features.Events.EventStore

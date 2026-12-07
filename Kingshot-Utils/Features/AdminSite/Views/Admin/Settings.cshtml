@@ -202,6 +202,26 @@
         </details>
 
         <details class="k-fold" open="@openSettings">
+            @foldHead((L["Admin.Settings.NavTitle"].Value, form.RecallDays is null ? null : L["Admin.Settings.NavHint", N(form.RecallDays), N(form.KvkEntryLiveRows)].Value))
+            <div class="k-fold-body">
+                <div class="k-adm-grid">
+                    <k-field label="@L["Admin.Settings.RecallEnabled"].Value" hint="@L["Admin.Settings.RecallEnabledHelp"].Value">
+                        <select id="RecallEnabled" name="RecallEnabled">
+                            <option value="true" selected="@(form.RecallEnabled != false)">@L["Admin.Settings.On"]</option>
+                            <option value="false" selected="@(form.RecallEnabled == false)">@L["Admin.Settings.Off"]</option>
+                        </select>
+                    </k-field>
+                    <k-field label="@L["Admin.Settings.RecallDays"].Value" hint="@L["Admin.Settings.RecallDaysHelp"].Value">
+                        <input id="RecallDays" name="RecallDays" type="number" inputmode="numeric" min="@SiteSettings.MinRecallDays" max="@SiteSettings.MaxRecallDays" step="1" required value="@form.RecallDays" />
+                    </k-field>
+                    <k-field label="@L["Admin.Settings.KvkEntryLiveRows"].Value" hint="@L["Admin.Settings.KvkEntryLiveRowsHelp"].Value">
+                        <input id="KvkEntryLiveRows" name="KvkEntryLiveRows" type="number" inputmode="numeric" min="@SiteSettings.MinKvkEntryLiveRows" max="@SiteSettings.MaxKvkEntryLiveRows" step="1" required value="@form.KvkEntryLiveRows" />
+                    </k-field>
+                </div>
+            </div>
+        </details>
+
+        <details class="k-fold" open="@openSettings">
             @foldHead((L["Admin.Settings.RefreshTitle"].Value, form.AutoRefreshAgeHours is null ? null : L["Admin.Settings.RefreshHint", N(form.AutoRefreshAgeHours), N(form.HomeScoresRefreshMinutes)].Value))
             <div class="k-fold-body">
                 <div class="k-adm-grid">
