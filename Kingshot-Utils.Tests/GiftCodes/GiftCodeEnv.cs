@@ -18,6 +18,7 @@ public sealed class GiftCodeEnv : IDisposable
     public const string PocketGamer = "https://www.pocketgamer.com/kingshot/codes/";
     public const string Beebom = "https://beebom.com/kingshot-codes/";
     public const string KingshotOptimizer = "https://kingshotoptimizer.com/gift-codes/";
+    public const string KingshotNetApi = "https://kingshot.net/api/gift-codes";
 
     public RoutingHttpHandler Web { get; } = new();
     public FakeTimeProvider Clock { get; } = new(T0);
@@ -55,13 +56,14 @@ public sealed class GiftCodeEnv : IDisposable
         await settings.SaveAsync(change(await settings.GetAsync()));
     }
 
-    /// <summary>Serves the three default sources from the saved fixtures.</summary>
+    /// <summary>Serves the default sources from the saved fixtures.</summary>
     public GiftCodeEnv ServeDefaults()
     {
         Web.On(KingshotNet, System.Net.HttpStatusCode.OK, RoutingHttpHandler.Fixture("giftcodes_kingshotnet.html"));
         Web.On(PocketGamer, System.Net.HttpStatusCode.OK, RoutingHttpHandler.Fixture("giftcodes_pocketgamer.html"));
         Web.On(Beebom, System.Net.HttpStatusCode.OK, RoutingHttpHandler.Fixture("giftcodes_beebom.html"));
         Web.On(KingshotOptimizer, System.Net.HttpStatusCode.OK, RoutingHttpHandler.Fixture("giftcodes_kingshotoptimizer.html"));
+        Web.On(KingshotNetApi, System.Net.HttpStatusCode.OK, RoutingHttpHandler.Fixture("giftcodes_kingshotnet_api.json"), "application/json");
         return this;
     }
 

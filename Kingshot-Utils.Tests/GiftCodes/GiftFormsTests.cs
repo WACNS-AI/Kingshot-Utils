@@ -35,7 +35,7 @@ public class GiftFormsTests
         Assert.Equal(new DateTime(2026, 12, 31, 8, 45, 0, DateTimeKind.Utc), code.ExpiresUtc);
 
         var source = One(html, "/admin/gift-codes/sources");
-        Assert.Equal(Sorted("name", "url", "kind", "startMarker", "endMarker", "trusted"), source.Offered);
+        Assert.Equal(Sorted("name", "url", "kind", "startMarker", "endMarker", "trusted", "robotsPermission", "robotsPermissionNote"), source.Offered);
         var added = await source.SubmitAsync(
             owner,
             "/admin/gift-codes",
@@ -45,12 +45,26 @@ public class GiftFormsTests
                 ("kind", "section-list"),
                 ("startMarker", "Active codes"),
                 ("endMarker", "Expired codes"),
-                ("trusted", "true")
+                ("trusted", "true"),
+                ("robotsPermission", "true"),
+                ("robotsPermissionNote", "Wiki owner, by email, 2026-12-08")
             )
         );
         Assert.Equal("/admin/gift-codes?done=source-added", added.Headers.Location!.OriginalString);
         var saved = await env.SourceAsync("https://example.com/wiki-codes");
         Assert.Equal(("Fan wiki", "Active codes", "Expired codes", true), (saved.Name, saved.StartMarker, saved.EndMarker, saved.Trusted));
+        Assert.Equal((true, "Wiki owner, by email, 2026-12-08"), (saved.RobotsPermission, saved.RobotsPermissionNote));
+
+        // The source's row offers the owner the robots permission form; switching it on needs a note, off does not.
+        html = await PageAsync(owner, "/admin/gift-codes");
+        Assert.Contains($"data-source-robots=\"on\"", html);
+        var robots = One(html, $"/admin/gift-codes/sources/{saved.Id}/robots");
+        Assert.Equal(Sorted("permitted", "note"), robots.Offered);
+        var noNote = await robots.SubmitAsync(owner, "/admin/gift-codes", Changes(("permitted", "true"), ("note", " ")));
+        Assert.Equal("/admin/gift-codes?error=source-robots-note#sources", noNote.Headers.Location!.OriginalString);
+        var off = await robots.SubmitAsync(owner, "/admin/gift-codes", Changes(("permitted", null), ("note", "Withdrawn 2026-12-09")));
+        Assert.Equal("/admin/gift-codes?done=source-robots", off.Headers.Location!.OriginalString);
+        Assert.Equal((false, "Withdrawn 2026-12-09"), ((await env.SourceAsync("https://example.com/wiki-codes")).RobotsPermission, (await env.SourceAsync("https://example.com/wiki-codes")).RobotsPermissionNote));
 
         html = await PageAsync(owner, "/admin/gift-codes");
         var settings = One(html, "/admin/gift-codes/settings");

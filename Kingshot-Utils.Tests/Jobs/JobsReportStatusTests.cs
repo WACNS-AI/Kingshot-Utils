@@ -41,7 +41,7 @@ public class JobsReportStatusTests
     public async Task Gift_code_check_reports_failed_when_every_source_fails_and_a_quiet_tick_keeps_that()
     {
         using var env = new GiftCodeEnv(); // nothing is served: every source fails
-        foreach (var url in new[] { GiftCodeEnv.KingshotNet, GiftCodeEnv.PocketGamer, GiftCodeEnv.Beebom, GiftCodeEnv.KingshotOptimizer })
+        foreach (var url in new[] { GiftCodeEnv.KingshotNet, GiftCodeEnv.PocketGamer, GiftCodeEnv.Beebom, GiftCodeEnv.KingshotOptimizer, GiftCodeEnv.KingshotNetApi })
             env.Web.On(url, HttpStatusCode.InternalServerError, "<html>Oops</html>");
         var status = env.Get<JobStatus>();
         var job = env.NewJob(status);
@@ -67,7 +67,7 @@ public class JobsReportStatusTests
     public async Task Gift_code_check_stays_failed_while_every_source_is_unavailable_and_held_back()
     {
         using var env = new GiftCodeEnv(); // every source refuses automated fetching, so each becomes unavailable
-        foreach (var url in new[] { GiftCodeEnv.KingshotNet, GiftCodeEnv.PocketGamer, GiftCodeEnv.Beebom, GiftCodeEnv.KingshotOptimizer })
+        foreach (var url in new[] { GiftCodeEnv.KingshotNet, GiftCodeEnv.PocketGamer, GiftCodeEnv.Beebom, GiftCodeEnv.KingshotOptimizer, GiftCodeEnv.KingshotNetApi })
             env.Web.On(url, HttpStatusCode.Forbidden, "<html>Forbidden</html>");
         var status = env.Get<JobStatus>();
         var job = env.NewJob(status);

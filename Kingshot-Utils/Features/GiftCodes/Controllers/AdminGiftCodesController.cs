@@ -25,7 +25,8 @@ public sealed class AdminGiftCodesController(
     GiftCodePlayers players,
     GiftRedeemService redeem,
     GiftCodeExpiryCheck expiry,
-    TimeProvider time
+    TimeProvider time,
+    IAuthorizationService authorization
 ) : Controller
 {
     public const int MaxIntro = 500;
@@ -45,9 +46,18 @@ public sealed class AdminGiftCodesController(
         "source-removed",
         "checked",
         "expiry-recheck",
+        "source-robots",
     ];
 
-    private static readonly string[] ErrorCodes = ["missing", "code-invalid", "code-duplicate", "expiry-invalid", "test-unavailable"];
+    private static readonly string[] ErrorCodes =
+    [
+        "missing",
+        "code-invalid",
+        "code-duplicate",
+        "expiry-invalid",
+        "test-unavailable",
+        "source-robots-note",
+    ];
 
     [HttpGet("")]
     public async Task<IActionResult> Index(string? done, string? error, CancellationToken ct)
@@ -77,8 +87,14 @@ public sealed class AdminGiftCodesController(
             await checks.RecentRunsAsync(RunsShown, ct),
             errors,
             done,
-            await expiry.PlayerAsync(await settings.GetAsync(ct), ct)
+            await expiry.PlayerAsync(await settings.GetAsync(ct), ct),
+            await IsOwnerAsync()
         );
+
+    /// <summary>The robots exception is the owner's alone: a manager neither sees nor sets it.</summary>
+    private async Task<bool> IsOwnerAsync() => (await authorization.AuthorizeAsync(User, AdminAuth.OwnerPolicy)).Succeeded;
+
+    private static string? RobotsNote(string? note) => string.IsNullOrWhiteSpace(note) ? null : note.Trim();
 
     [HttpPost("settings")]
     [ValidateAntiForgeryToken]
@@ -216,6 +232,12 @@ public sealed class AdminGiftCodesController(
             errors.Add("SourceStart");
         if (start is { Length: > GiftCodeSourceStore.MaxMarker } || end is { Length: > GiftCodeSourceStore.MaxMarker })
             errors.Add("SourceMarker");
+        // Only the owner may record a robots exception; a manager's form never carries one.
+        var owner = await IsOwnerAsync();
+        var robots = owner && form.RobotsPermission;
+        var robotsNote = owner ? RobotsNote(form.RobotsPermissionNote) : null;
+        if (robotsNote is { Length: > GiftCodeSourceStore.MaxRobotsNote } || robots && robotsNote is null)
+            errors.Add("SourceRobotsNote");
 
         if (errors.Count > 0)
         {
@@ -223,8 +245,25 @@ public sealed class AdminGiftCodesController(
             return View("Index", await PageAsync(GiftCodeSettingsForm.From(await settings.GetAsync(ct)), form, errors, null, ct));
         }
 
-        await sources.AddAsync(name!, url!, parser!.Kind, start, end, form.Trusted, ct);
+        await sources.AddAsync(name!, url!, parser!.Kind, start, end, form.Trusted, robots, robotsNote, ct);
         return Redirect("/admin/gift-codes?done=source-added");
+    }
+
+    /// <summary>
+    /// The owner records (or withdraws) a site owner's permission to read one source without robots.txt, with who gave it
+    /// and when. Turning it on needs that note.
+    /// </summary>
+    [HttpPost("sources/{id:long}/robots")]
+    [ValidateAntiForgeryToken]
+    [Authorize(Policy = AdminAuth.OwnerPolicy)]
+    public async Task<IActionResult> SourceRobots(long id, [FromForm] bool permitted, [FromForm] string? note, CancellationToken ct)
+    {
+        var text = RobotsNote(note);
+        if (text is { Length: > GiftCodeSourceStore.MaxRobotsNote } || permitted && text is null)
+            return Redirect("/admin/gift-codes?error=source-robots-note#sources");
+        if ((await sources.AllAsync(ct)).FirstOrDefault(s => s.Id == id) is { } source)
+            fetcher.ForgetRobots(source.Url);
+        return Done(await sources.SetRobotsPermissionAsync(id, permitted, text, ct), "source-robots");
     }
 
     [HttpPost("sources/{id:long}/{change}")]

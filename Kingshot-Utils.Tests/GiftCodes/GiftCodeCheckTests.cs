@@ -1,5 +1,6 @@
 using System.Net;
 using Kingshot_Utils.Features.GiftCodes;
+using Kingshot_Utils.Tests.Infrastructure;
 using static Kingshot_Utils.Tests.GiftCodes.GiftCodeEnv;
 
 namespace Kingshot_Utils.Tests.GiftCodes;
@@ -16,7 +17,7 @@ public class GiftCodeCheckTests
         // Kingshot.net is trusted by default: its two codes publish; the other sources' codes wait for review.
         Assert.Equal(["FORTHEKINGDOM", "VIP777"], (await env.Codes.ActiveAsync()).Select(c => c.Code).Order());
         Assert.Equal(2, env.Published.Count);
-        Assert.Equal(4, run.SourcesChecked);
+        Assert.Equal(5, run.SourcesChecked);
         Assert.Equal(0, run.SourcesFailed);
         var source = await env.SourceAsync(KingshotNet);
         Assert.Equal((SourceState.Ok, 2), (source.State, source.LastFound));
@@ -39,7 +40,8 @@ public class GiftCodeCheckTests
         Assert.Contains("Hangul2026", pending);
         Assert.DoesNotContain("VIP777", pending); // VIP777 is published (trusted Kingshot.net), Beebom only adds its name
         Assert.Contains("11OFFICIALSTORE08", pending); // Kingshot Optimizer is not trusted by default
-        Assert.Equal("Kingshot.net, Beebom, Kingshot Optimizer", (await env.Codes.FindAsync("VIP777"))!.FoundBy);
+        Assert.Contains("KS27TGS", pending); // nor is the kingshot.net API
+        Assert.Equal("Kingshot.net, Beebom, Kingshot Optimizer, kingshot.net API", (await env.Codes.FindAsync("VIP777"))!.FoundBy);
     }
 
     [Fact]
@@ -157,14 +159,14 @@ public class GiftCodeCheckTests
 
         var run = await env.Checks.RunAsync(GiftCodeCheckService.TriggerManual);
 
-        // kingshot.net 2 + Pocket Gamer 6 + Beebom 4 + Kingshot Optimizer 3 listings; FORTHEKINGDOM and VIP777 are each
-        // listed three times.
-        Assert.Equal(11, run.NewCodes);
-        Assert.Equal(4, run.DuplicateCodes);
+        // kingshot.net 2 + Pocket Gamer 6 + Beebom 4 + Kingshot Optimizer 3 + kingshot.net API 3 listings; FORTHEKINGDOM
+        // is listed three times and VIP777 four times; the API's KINGSHOTXMAS is long over and never stored.
+        Assert.Equal(12, run.NewCodes);
+        Assert.Equal(5, run.DuplicateCodes);
         Assert.Equal(1, run.ExpiredCodes);
         var logged = Assert.Single(await env.Checks.RecentRunsAsync(5));
-        Assert.Equal((11, 4, 1, "manual"), (logged.NewCodes, logged.DuplicateCodes, logged.ExpiredCodes, logged.Trigger));
-        Assert.Equal(4, logged.Details.Count);
+        Assert.Equal((12, 5, 1, "manual"), (logged.NewCodes, logged.DuplicateCodes, logged.ExpiredCodes, logged.Trigger));
+        Assert.Equal(5, logged.Details.Count);
         Assert.NotNull(logged.FinishedUtc);
     }
 
@@ -177,7 +179,7 @@ public class GiftCodeCheckTests
         var run = await env.Checks.RunAsync(GiftCodeCheckService.TriggerManual);
 
         Assert.Equal(0, env.Web.CountFor(Beebom));
-        Assert.Equal(3, run.SourcesChecked);
+        Assert.Equal(4, run.SourcesChecked);
     }
 
     [Fact]
@@ -202,5 +204,110 @@ public class GiftCodeCheckTests
 
         Assert.False(await env.NewJob().TickAsync(env.Clock.GetUtcNow(), CancellationToken.None));
         Assert.Empty(env.Web.Requests);
+    }
+
+    [Fact]
+    public async Task The_kingshot_net_api_is_seeded_once_untrusted_and_with_the_owners_robots_permission()
+    {
+        using var env = new GiftCodeEnv();
+        var source = Assert.Single(await env.Sources.AllAsync(), s => s.Url == KingshotNetApi);
+
+        Assert.Equal(("kingshot.net API", "kingshot-net-api"), (source.Name, source.Kind));
+        Assert.Equal((true, false, true), (source.Enabled, source.Trusted, source.RobotsPermission));
+        Assert.Contains("kingshot.net owner", source.RobotsPermissionNote);
+
+        // The migration adds it only when no source uses that address: running its insert again adds nothing.
+        var asm = typeof(Kingshot_Utils.Data.MigrationRunner).Assembly;
+        var resource = asm.GetManifestResourceNames().Single(n => n.EndsWith("0087_gift_source_kingshot_net_api.sql", StringComparison.Ordinal));
+        using var reader = new StreamReader(asm.GetManifestResourceStream(resource)!);
+        var sql = await reader.ReadToEndAsync();
+        await env.Db.ExecuteAsync(sql[sql.IndexOf("INSERT INTO gift_code_sources", StringComparison.Ordinal)..]);
+        Assert.Single(await env.Sources.AllAsync(), s => s.Url == KingshotNetApi);
+    }
+
+    [Fact]
+    public async Task The_migration_counts_every_existing_expiry_as_the_owners_even_on_a_code_a_source_found()
+    {
+        using var env = new GiftCodeEnv();
+        // Before 0087 the owner could re-add a source's code with a date of their own and origin stayed 'source'.
+        var date = T0.UtcDateTime.AddDays(10);
+        await env.Db.ExecuteAsync(
+            "INSERT INTO gift_codes (code, status, expires_utc, first_seen_utc, published_utc, origin, found_by) VALUES "
+                + "('READDED1', 'active', @date, @now, @now, 'source', 'Beebom'), ('NODATE01', 'active', NULL, @now, @now, 'source', 'Beebom')",
+            new { date, now = T0.UtcDateTime }
+        );
+        var asm = typeof(Kingshot_Utils.Data.MigrationRunner).Assembly;
+        var resource = asm.GetManifestResourceNames().Single(n => n.EndsWith("0087_gift_source_kingshot_net_api.sql", StringComparison.Ordinal));
+        using var reader = new StreamReader(asm.GetManifestResourceStream(resource)!);
+        var sql = await reader.ReadToEndAsync();
+        var backfill = sql[sql.IndexOf("UPDATE gift_codes", StringComparison.Ordinal)..];
+        await env.Db.ExecuteAsync(backfill[..(backfill.IndexOf(';') + 1)]);
+
+        await env.Codes.RecordFoundAsync("READDED1", T0.UtcDateTime.AddDays(30), "API", null, publish: true);
+        await env.Codes.RecordFoundAsync("NODATE01", T0.UtcDateTime.AddDays(30), "API", null, publish: true);
+
+        Assert.Equal(date, (await env.Codes.FindAsync("READDED1"))!.ExpiresUtc);
+        Assert.Equal(T0.UtcDateTime.AddDays(30), (await env.Codes.FindAsync("NODATE01"))!.ExpiresUtc);
+    }
+
+    [Fact]
+    public async Task A_source_with_robots_permission_is_read_and_the_run_log_says_robots_was_skipped()
+    {
+        using var env = new GiftCodeEnv().ServeDefaults();
+        env.Web.On("https://kingshot.net/robots.txt", HttpStatusCode.OK, "User-agent: *\nAllow: /\nDisallow: /api/\n", "text/plain");
+
+        var run = await env.Checks.RunAsync(GiftCodeCheckService.TriggerManual);
+
+        var detail = run.Details.Single(d => d.Name == "kingshot.net API");
+        Assert.Equal(("ok", 3, GiftCodeCheckService.NoteRobotsPermission), (detail.Outcome, detail.Found, detail.Note));
+        Assert.Equal(GiftCodeCheckService.NoteRobotsPermission, (await env.Checks.RecentRunsAsync(1))[0].Details.Single(d => d.Name == "kingshot.net API").Note);
+        Assert.Equal(SourceState.Ok, (await env.SourceAsync(KingshotNetApi)).State);
+        Assert.Equal(GiftCodeStatus.Pending, (await env.Codes.FindAsync("KS27TGS"))!.Status); // untrusted: waits for review
+        Assert.Null(run.Details.Single(d => d.Name == "Kingshot.net").Note); // robots was read for the page as usual
+    }
+
+    [Fact]
+    public async Task Robots_permission_is_per_source_another_source_on_the_same_host_still_obeys_robots()
+    {
+        using var env = new GiftCodeEnv().ServeDefaults();
+        env.Web.On("https://kingshot.net/robots.txt", HttpStatusCode.OK, "User-agent: *\nAllow: /\nDisallow: /api/\n", "text/plain");
+        const string other = "https://kingshot.net/api/gift-codes?copy=1";
+        env.Web.On(other, HttpStatusCode.OK, RoutingHttpHandler.Fixture("giftcodes_kingshotnet_api.json"), "application/json");
+        await env.Sources.AddAsync("API copy", other, "kingshot-net-api", null, null, trusted: false);
+
+        await env.Checks.RunAsync(GiftCodeCheckService.TriggerManual);
+
+        Assert.Equal(SourceState.Unavailable, (await env.SourceAsync(other)).State);
+        Assert.Equal(0, env.Web.CountFor(other));
+        Assert.Equal(SourceState.Ok, (await env.SourceAsync(KingshotNetApi)).State);
+    }
+
+    [Fact]
+    public async Task A_wrong_api_shape_is_a_logged_parse_failure_and_the_source_is_never_paused()
+    {
+        using var env = new GiftCodeEnv().ServeDefaults();
+        env.Web.On(KingshotNetApi, HttpStatusCode.OK, "{\"status\":\"error\",\"message\":\"maintenance\"}", "application/json");
+
+        var first = await env.Checks.RunAsync(GiftCodeCheckService.TriggerManual);
+        env.Clock.Advance(TimeSpan.FromMinutes(5));
+        await env.Checks.RunAsync(GiftCodeCheckService.TriggerSchedule);
+
+        var source = await env.SourceAsync(KingshotNetApi);
+        Assert.Equal((SourceState.Failed, true), (source.State, source.Enabled));
+        Assert.StartsWith("Unexpected format", source.LastError);
+        Assert.Equal("failed", first.Details.Single(d => d.Name == "kingshot.net API").Outcome);
+        Assert.Equal(2, env.Web.CountFor(KingshotNetApi)); // tried again on the next run: failures never hold a source back
+    }
+
+    [Fact]
+    public async Task A_trusted_api_source_updates_a_listed_codes_expiry()
+    {
+        using var env = new GiftCodeEnv().ServeDefaults();
+        await env.Sources.SetTrustedAsync((await env.SourceAsync(KingshotNetApi)).Id, true);
+
+        await env.Checks.RunAsync(GiftCodeCheckService.TriggerManual);
+
+        // Kingshot.net's page says VIP777 ends on 12/31/2026 (end of that day); the API gives the exact time that day.
+        Assert.Equal(new DateTime(2026, 12, 31, 0, 0, 0, DateTimeKind.Utc), (await env.Codes.FindAsync("VIP777"))!.ExpiresUtc);
     }
 }

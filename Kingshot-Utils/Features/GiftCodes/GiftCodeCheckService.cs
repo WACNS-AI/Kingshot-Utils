@@ -5,8 +5,11 @@ using Kingshot_Utils.Settings;
 
 namespace Kingshot_Utils.Features.GiftCodes;
 
-/// <summary>What one source did in one run. <see cref="Outcome"/>: ok, failed, unavailable, skipped.</summary>
-public sealed record RunSourceDetail(long SourceId, string Name, string Outcome, int Found, int New, string? Error);
+/// <summary>
+/// What one source did in one run. <see cref="Outcome"/>: ok, failed, unavailable, skipped. <see cref="Note"/>: something
+/// the owner should see about how it was fetched (<see cref="GiftCodeCheckService.NoteRobotsPermission"/>), or null.
+/// </summary>
+public sealed record RunSourceDetail(long SourceId, string Name, string Outcome, int Found, int New, string? Error, string? Note = null);
 
 public sealed record GiftCodeRun(
     long Id,
@@ -40,6 +43,9 @@ public sealed class GiftCodeCheckService(
 {
     public const string TriggerSchedule = "schedule";
     public const string TriggerManual = "manual";
+
+    /// <summary>The run-log note for a source fetched without reading robots.txt, by the owner's recorded permission.</summary>
+    public const string NoteRobotsPermission = "robots-permission";
 
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
     private readonly SemaphoreSlim _gate = new(1, 1);
@@ -144,7 +150,8 @@ public sealed class GiftCodeCheckService(
         CancellationToken ct
     )
     {
-        RunSourceDetail Fail(string outcome, string error) => new(source.Id, source.Name, outcome, 0, 0, error);
+        string? note = null;
+        RunSourceDetail Fail(string outcome, string error) => new(source.Id, source.Name, outcome, 0, 0, error, note);
 
         var parser = parsers.Find(source.Kind);
         if (parser is null)
@@ -156,12 +163,18 @@ public sealed class GiftCodeCheckService(
         FetchResult fetched;
         try
         {
-            fetched = await fetcher.FetchAsync(source.Url, timeout, ct).ConfigureAwait(false);
+            fetched = await fetcher.FetchAsync(source.Url, timeout, source.RobotsPermission, ct).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
         {
             logger?.LogWarning(ex, "Fetching gift-code source {Source} failed", source.Name);
             fetched = new FetchResult(FetchOutcome.Failed, null, null, "Unexpected error");
+        }
+
+        if (fetched.RobotsSkipped)
+        {
+            note = NoteRobotsPermission;
+            logger?.LogInformation("Gift-code source {Source}: robots.txt skipped by the owner's recorded permission", source.Name);
         }
 
         if (fetched.Outcome != FetchOutcome.Ok)
@@ -175,6 +188,14 @@ public sealed class GiftCodeCheckService(
         try
         {
             found = parser.Parse(fetched.Body!, new SourceOptions(source.StartMarker, source.EndMarker), time.GetUtcNow());
+        }
+        catch (GiftCodeParseException ex)
+        {
+            // The body is not the shape the parser reads: a failure in the log, retried next run (never held back).
+            logger?.LogWarning("Gift-code source {Source} answered in an unexpected format: {Reason}", source.Name, ex.Message);
+            var error = "Unexpected format: " + ex.Message;
+            await sources.RecordAsync(source.Id, SourceState.Failed, 0, error, ct).ConfigureAwait(false);
+            return (Fail("failed", error), 0);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -206,7 +227,7 @@ public sealed class GiftCodeCheckService(
         }
 
         await sources.RecordAsync(source.Id, SourceState.Ok, found.Count, null, ct).ConfigureAwait(false);
-        return (new RunSourceDetail(source.Id, source.Name, "ok", found.Count, added, null), duplicates);
+        return (new RunSourceDetail(source.Id, source.Name, "ok", found.Count, added, null, note), duplicates);
     }
 
     private sealed class RunRow

@@ -1,5 +1,21 @@
 # Decisions
 
+## 2026-12-08 · How a gift-code source's expiry updates a code the site already has
+- Decided by: Claude, from the owner's rules for the kingshot.net API source
+- Why: a source's expiry now updates a known queued or listed code, not only one that had none. A specific date replaces
+  none or a different day; a source's "no expiry" never clears a date; a date the owner typed is never overridden
+  (`gift_codes.expiry_origin` records 'owner' or 'source'; every date set before it existed counts as the owner's,
+  since the owner could re-add a source's code with their own date without changing its origin). A listed
+  code changes only for a source allowed to publish (trusted, or "publish everything"), the same rule that lets a source
+  put codes on the list; an untrusted source may change only a queued code. Two dates on the same day keep the earlier,
+  so a page that names only the day and an API with the exact time settle instead of swapping every run. A past date
+  is applied like any other and the run's expiry step marks the code expired; a past date for a code the site has
+  never seen is still ignored, as before.
+- Changed: an untrusted source used to be able to fill a missing expiry on a listed code; it no longer touches listed
+  codes.
+- Rejected: letting any source replace any date (two sources disagreeing would swap the date every run, and an
+  untrusted page could end a published code).
+
 ## 2026-11-16 · Our files are versioned by their contents and cached for a year
 - Decided by: the owner asked for cache-busting on new uploads; Claude chose the method
 - Why: every local file a page links (CSS, JS, fonts, icons, the logo, the link-preview image, the manifest's icons)

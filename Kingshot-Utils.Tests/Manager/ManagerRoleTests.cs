@@ -175,6 +175,7 @@ public class ManagerRoleTests
     [InlineData("/admin/gift-redeem/proxies/clear")]
     [InlineData("/admin/blocking/message")]
     [InlineData("/admin/claims/1/approve")]
+    [InlineData("/admin/gift-codes/sources/1/robots")]
     public async Task Bulk_destructive_actions_stay_owner_only_even_when_managers_may_change_things(string post)
     {
         using var f = NewFactory();
@@ -183,6 +184,38 @@ public class ManagerRoleTests
         await SetAsync(f, canChange: true);
 
         Assert.Equal(HttpStatusCode.Forbidden, (await mgr.PostFormAsync("/admin/gift-codes", post)).StatusCode);
+    }
+
+    [Fact]
+    public async Task A_gift_sources_robots_permission_is_hidden_from_managers_and_ignored_in_their_posts()
+    {
+        using var f = NewFactory();
+        await OwnerAsync(f);
+        var (mgr, _) = await ManagerAsync(f);
+        await SetAsync(f, canChange: true);
+
+        var html = await (await mgr.GetAsync("/admin/gift-codes")).Content.ReadAsStringAsync();
+        Assert.DoesNotContain("data-source-robots", html);
+        Assert.DoesNotContain("robotsPermission", html);
+
+        var res = await mgr.PostFormAsync(
+            "/admin/gift-codes",
+            "/admin/gift-codes/sources",
+            new()
+            {
+                ["name"] = "Manager source",
+                ["url"] = "https://example.com/manager-codes",
+                ["kind"] = "section-list",
+                ["startMarker"] = "Codes",
+                ["robotsPermission"] = "true",
+                ["robotsPermissionNote"] = "Said so myself",
+            }
+        );
+        Assert.Equal("/admin/gift-codes?done=source-added", Loc(res));
+        var source = (await f.Services.GetRequiredService<Kingshot_Utils.Features.GiftCodes.GiftCodeSourceStore>().AllAsync()).Single(s =>
+            s.Url == "https://example.com/manager-codes"
+        );
+        Assert.Equal((false, (string?)null), (source.RobotsPermission, source.RobotsPermissionNote));
     }
 
     [Fact]

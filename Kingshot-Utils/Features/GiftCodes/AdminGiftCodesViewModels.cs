@@ -47,6 +47,12 @@ public sealed class GiftCodeSourceForm
     public string? StartMarker { get; set; }
     public string? EndMarker { get; set; }
     public bool Trusted { get; set; }
+
+    /// <summary>Owner only: the site owner allowed this site to read the source although robots.txt disallows it.</summary>
+    public bool RobotsPermission { get; set; }
+
+    /// <summary>Owner only: who granted the permission, and when.</summary>
+    public string? RobotsPermissionNote { get; set; }
 }
 
 public sealed record AdminGiftCodesPageModel(
@@ -60,5 +66,6 @@ public sealed record AdminGiftCodesPageModel(
     IReadOnlyList<GiftCodeRun> Runs,
     IReadOnlyList<string> Errors,
     string? Done,
-    ExpiryCheckPlayer? ExpiryPlayer = null
+    ExpiryCheckPlayer? ExpiryPlayer = null,
+    bool ViewerIsOwner = false
 );
