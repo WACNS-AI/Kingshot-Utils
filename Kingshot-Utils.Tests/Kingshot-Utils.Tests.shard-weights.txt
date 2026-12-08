@@ -370,7 +370,7 @@ Kingshot_Utils.Tests.Speed.QueryCounterTests	3.15
 Kingshot_Utils.Tests.Speed.SpeedCeilingWriterTests	0.00
 Kingshot_Utils.Tests.Speed.SpeedCeilingsTests	0.01
 Kingshot_Utils.Tests.Speed.SpeedTests	77.28
-Kingshot_Utils.Tests.Speed.SpeedTimeTests	108.50
+Kingshot_Utils.Tests.Speed.SpeedTimeTests	42.00
 Kingshot_Utils.Tests.Storage.AdminDataPageTests	13.57
 Kingshot_Utils.Tests.Storage.BackgroundRefreshTests	0.75
 Kingshot_Utils.Tests.Storage.CrawlerCapacityTests	0.05

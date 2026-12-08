@@ -85,9 +85,10 @@ internal sealed class QueryCounter : IDisposable
 
     /// <summary>
     /// Waits until the count has not changed for a short run of polls, so the site's queued follow-up work is done. Bounded:
-    /// a site that keeps working fails the test instead of hanging it.
+    /// a site that keeps working fails the test instead of hanging it. <paramref name="settlePolls"/> is how many polls in a
+    /// row must agree: <see cref="SettlePolls"/> where the count itself is what a test asserts.
     /// </summary>
-    public async Task WaitForQuietAsync()
+    public async Task WaitForQuietAsync(int settlePolls = SettlePolls)
     {
         var last = Volatile.Read(ref _all);
         var unchanged = 0;
@@ -97,7 +98,7 @@ internal sealed class QueryCounter : IDisposable
                 var now = Volatile.Read(ref _all);
                 unchanged = now == last ? unchanged + 1 : 0;
                 last = now;
-                return unchanged >= SettlePolls;
+                return unchanged >= settlePolls;
             },
             QuietCap
         );
