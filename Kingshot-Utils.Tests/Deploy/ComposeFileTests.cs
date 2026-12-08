@@ -59,6 +59,19 @@ public class ComposeFileTests
     }
 
     [Fact]
+    public void The_deploy_tells_the_site_which_commit_it_runs()
+    {
+        // A merge deploys the image its pull request run built and tested, unchanged, and that image carries the pull
+        // request's test-merge commit. The deploy job writes the commit on main to .env; the site must get it from
+        // there, or /healthz reports the wrong commit and the deploy's readiness check never passes.
+        Assert.Contains("APP_COMMIT: ${APP_COMMIT:-unknown}", ServiceBlock(Read("deploy", "oracle", "compose.yml"), "app"));
+
+        var workflow = Read(".github", "workflows", "image.yml");
+        Assert.Contains("echo \"APP_COMMIT='$EXPECTED_COMMIT'\" >> deploy/oracle/.env", workflow);
+        Assert.Contains("[ \"$commit\" = \"$EXPECTED_COMMIT\" ]", workflow);
+    }
+
+    [Fact]
     public void Every_service_has_a_memory_limit()
     {
         var compose = Read("deploy", "oracle", "compose.yml");
