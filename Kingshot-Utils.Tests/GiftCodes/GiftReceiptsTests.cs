@@ -36,7 +36,7 @@ public class GiftReceiptsTests
             env.Get<IRedeemExits>(),
             env.Codes,
             env.Get<IMightPulseClient>(),
-            env.Get<PlayerRemovals>(),
+            env.Get<Kingshot_Utils.Features.Privacy.IPlayerPrivacy>(),
             env.Get<IEligibility>(),
             env.Get<ISiteSettingsService>(),
             env.Clock,

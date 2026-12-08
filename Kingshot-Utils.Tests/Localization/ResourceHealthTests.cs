@@ -23,6 +23,9 @@ public class ResourceHealthTests
         "Admin.Quota.Stat.Mighty", // the key tier name, as Admin.Status.TierMighty
         "Home.Welcome.Title", // the brand name (Kingdom Command)
         "Notify.Type.target.alert.Body", // only the {text} placeholder: the alert's text is the owner's own
+        "Troops.Chip.Tier", // the troop type name ({0}) and the game's tier code (T10), as the game prints it
+        "Troops.Chip.TierTg", // the same, with the game's truegold code (TG3)
+        "Troops.Chip.Tg", // the troop type name and the game's truegold code
     ];
 
     private static readonly IReadOnlyDictionary<string, string> English = ResxAuditor.ReadCulture(CultureInfo.GetCultureInfo("en"))!;

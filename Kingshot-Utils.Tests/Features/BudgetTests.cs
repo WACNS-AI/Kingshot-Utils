@@ -33,7 +33,9 @@ public class BudgetTests
     // S3-d (changelog) adds the What's new page, its admin editor and the new-item dots (about 1.3 KB minified).
     // DC-9 (game art) adds the art frame and its monogram fallback (about 1.7 KB minified).
     // S8-f (languages) adds the Arabic number and bidi type rules (about 0.1 KB minified).
-    private const int RecordedStylesheetBytes = 132_325;
+    // Q1 batch 3 adds the preview page, the KvK verdict and dossier styles, the power chart, troops, the waitlist, My sign-ups,
+    // the gift receipts panel, the notifications inbox and the rename check, and drops the old search rules (about 6 KB minified, measured together).
+    private const int RecordedStylesheetBytes = 138_573;
 
     /// <summary>The owner bundle (admin.min.css), which only the admin layout loads on top of app.min.css.</summary>
     private const int AdminStylesheetBytes = 40_000;

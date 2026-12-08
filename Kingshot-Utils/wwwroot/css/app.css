@@ -9031,3 +9031,24 @@
     font-weight: 700;
   }
 }
+/* Faster verification (/account/verify): the code in large type and the line that says how the check went. Logical properties only. */
+@layer k-components {
+  .k-verify-code {
+    margin: 0;
+    padding-block: var(--k-space-3);
+    padding-inline: var(--k-space-5);
+    border: 1px dashed var(--k-line);
+    border-radius: var(--k-radius-lg);
+    background: var(--k-surface);
+    font-family: var(--k-font-mono); /* Latin code */
+    font-size: var(--k-text-3xl, 2rem);
+    letter-spacing: 0.25em; /* Latin code */
+    text-align: center;
+    user-select: all;
+  }
+
+  .k-verify-status {
+    margin: 0;
+    min-block-size: 1.5em;
+  }
+}

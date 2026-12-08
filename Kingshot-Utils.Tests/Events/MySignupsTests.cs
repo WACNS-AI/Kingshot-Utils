@@ -45,7 +45,7 @@ public sealed class MySignupsTests
         var id = await env.Types.AddAsync(
             new EventType(0, slug, new Dictionary<string, string> { ["en"] = "Mine type" }, new Dictionary<string, string>(), true, 96,
                 HasTeams: false, Teams: 0, RowsPerTeam: 0, RowSize: 0, MaxSignups: 0, DeadlineMinutes: 0, DurationMinutes: 60,
-                AskAvailability: false, AskTroopType: false, AskTroopTier: false, TroopTierMax: 10, AskTruegold: false, TruegoldMax: 0, AskNote: false, Repeat: null)
+                AskAvailability: false, AskTroopType: false, AskTroopTier: false, TroopTierMax: 10, AskTruegold: false, TruegoldMax: 0, AskNote: false, Recurrence: null)
         );
         return (await env.Types.GetAsync(id!.Value))!;
     }

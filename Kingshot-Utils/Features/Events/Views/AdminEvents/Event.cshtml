@@ -230,8 +230,8 @@
                     <tr data-admin-waiting="@w.GovernorId">
                         <td class="k-num" data-label="@L["Admin.Events.WaitlistPosition"]">@place.ToString(inv)</td>
                         <th scope="row" data-label="@L["Admin.Events.Player"]">
-                            <span dir="auto">@(w.Nickname ?? "—")</span>
-                            @if (w.AllianceTag is { } wtag) { <span class="k-gx-small" dir="ltr">[@wtag]</span> }
+                            @Html.PlayerName(w.Nickname ?? "—")
+                            @if (w.AllianceTag is { } wtag) { <span class="k-gx-small">@Html.AllianceTag(wtag)</span> }
                             <br/><span class="k-gx-small" dir="ltr">@w.GovernorId</span>
                         </th>
                         <td class="k-num" data-label="@L["Admin.Events.Power"]">@if (w.Power is { } wp) { @Html.CompactNumber(wp) } else { <text>—</text> }</td>

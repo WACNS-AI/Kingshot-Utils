@@ -4305,7 +4305,6 @@
   <data name="Settings.Error.BoardGroups" xml:space="preserve"><value>مجموعات اللوحات غير صالحة: لكل مجموعة id ومفتاح عنوان، ويجب أن تكون أسماء اللوحات موجودة، ولا يجوز أن تكون لوحة في مجموعتين.</value></data>
   <data name="Settings.Error.UnknownBoard" xml:space="preserve"><value>هذه ليست لوحة متصدرين للحكام.</value></data>
   <data name="Scout.Kingdom.Group.OtherBoards" xml:space="preserve"><value>لوحات أخرى</value></data>
-  <data name="Scout.Kingdom.Group.Other" xml:space="preserve"><value>لوحات أخرى</value></data>
   <data name="Kingdoms.TopN" xml:space="preserve"><value>أقوى {0} حكام</value></data>
   <data name="Admin.Sweep.Title" xml:space="preserve"><value>العرض والقواعد</value></data>
   <data name="Admin.Sweep.Help" xml:space="preserve"><value>حدود وقواعد كانت ثابتة في شيفرة الموقع. يُحفظ كل قسم على حدة.</value></data>
