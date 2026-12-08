@@ -5,6 +5,7 @@ using Kingshot_Utils.Features.Changelog;
 using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.GiftCodes;
 using Kingshot_Utils.Features.History;
+using Kingshot_Utils.Features.Notifications;
 using Microsoft.Extensions.Localization;
 
 namespace Kingshot_Utils.Features.Search;
@@ -72,6 +73,7 @@ public static class PageCatalog
         ["kvk.pairings"] = ("pairings", "kvk.matchups"),
         ["me.account"] = ("account", null),
         ["me.signups"] = ("my-signups", EventFeatures.Signups),
+        ["me.notifications"] = ("notifications", NotifyFeatures.Manage),
         ["me.appearance"] = ("appearance", null),
         ["me.changelog"] = ("whats-new", ChangelogFeatures.View),
         ["me.privacy"] = ("privacy", null),

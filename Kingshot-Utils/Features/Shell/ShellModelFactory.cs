@@ -8,6 +8,7 @@ using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.GiftCodes;
 using Kingshot_Utils.Features.History;
 using Kingshot_Utils.Features.Mood;
+using Kingshot_Utils.Features.Notifications;
 using Kingshot_Utils.Features.Theming;
 using Kingshot_Utils.Localization;
 using Kingshot_Utils.Settings;
@@ -42,6 +43,7 @@ public static class ShellModelFactory
         "kvk.pairings",
         MeChangelog,
         MeSignups,
+        MeNotifications,
     ];
 
     /// <summary>The Me menu row for What's new: hidden while the changelog is off or its feature gate is Hidden.</summary>
@@ -49,6 +51,9 @@ public static class ShellModelFactory
 
     /// <summary>The Me menu row for My sign-ups: hidden while sign-ups are closed to the visitor.</summary>
     private const string MeSignups = "me.signups";
+
+    /// <summary>The Me menu row for Notifications: hidden while the inbox is closed to the visitor.</summary>
+    private const string MeNotifications = "me.notifications";
 
     public static async Task<ShellModel> BuildAsync(HttpContext ctx, CancellationToken ct)
     {
@@ -160,6 +165,25 @@ public static class ShellModelFactory
             log.LogWarning(ex, "Alliance colour unavailable; rendering with the theme accent");
         }
 
+        // The unread count beside "Notifications" in the account menu: null hides the link (signed out, or the owner switched the page off);
+        // a count that cannot be read only costs the number.
+        int? unreadAlerts = null;
+        if (visitor.UserId is { } alertUserId)
+        {
+            try
+            {
+                if (await services.GetRequiredService<IAccessService>().CanAsync(NotifyFeatures.Manage, ct))
+                {
+                    unreadAlerts = 0;
+                    unreadAlerts = await services.GetRequiredService<IInboxCounter>().UnreadAsync(alertUserId, ct);
+                }
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                log.LogWarning(ex, "Unread alerts unavailable; rendering without the count");
+            }
+        }
+
         return new ShellModel(
             ui.Name,
             ui.TextInfo.IsRightToLeft,
@@ -187,7 +211,10 @@ public static class ShellModelFactory
             meLinks,
             codesBadge,
             dots
-        );
+        )
+        {
+            UnreadAlerts = unreadAlerts,
+        };
     }
 
     /// <summary>
@@ -231,6 +258,8 @@ public static class ShellModelFactory
                 hidden.Add("scout.targets");
             if (await Off("kvk.matchups"))
                 hidden.Add("kvk.pairings");
+            if (await Off(NotifyFeatures.Manage))
+                hidden.Add(MeNotifications);
             if (await Off(ChangelogFeatures.View) || !await services.GetRequiredService<ISettings>().GetAsync(ChangelogSettings.Enabled, ct))
                 hidden.Add(MeChangelog);
         }

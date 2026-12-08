@@ -297,6 +297,8 @@ Kingshot_Utils.Features.Notifications.GiftCodeExpiryReminderJob
     Singleton Kingshot_Utils.Features.Notifications.GiftCodeExpiryReminderJob
 Kingshot_Utils.Features.Notifications.Handlers.GiftCodeReconciler
     Singleton Kingshot_Utils.Features.Notifications.Handlers.GiftCodeReconciler
+Kingshot_Utils.Features.Notifications.IInboxCounter
+    Singleton Kingshot_Utils.Features.Notifications.InboxCounter
 Kingshot_Utils.Features.Notifications.INotificationAudience
     Singleton Kingshot_Utils.Features.Notifications.EventNewAudience
     Singleton Kingshot_Utils.Features.Notifications.ScheduleStartingAudience
@@ -312,6 +314,10 @@ Kingshot_Utils.Features.Notifications.INotifier
     Singleton Kingshot_Utils.Features.Notifications.Notifier
 Kingshot_Utils.Features.Notifications.INotifyPrivacy
     Singleton Kingshot_Utils.Features.Notifications.NotifyPrivacy
+Kingshot_Utils.Features.Notifications.InboxService
+    Singleton Kingshot_Utils.Features.Notifications.InboxService
+Kingshot_Utils.Features.Notifications.InboxStore
+    Singleton Kingshot_Utils.Features.Notifications.InboxStore
 Kingshot_Utils.Features.Notifications.NotificationDelivery
     Singleton Kingshot_Utils.Features.Notifications.NotificationDelivery
 Kingshot_Utils.Features.Notifications.NotificationDeliveryJob
@@ -328,6 +334,8 @@ Kingshot_Utils.Features.Notifications.NotificationStore
     Singleton Kingshot_Utils.Features.Notifications.NotificationStore
 Kingshot_Utils.Features.Notifications.NotifyAudienceStore
     Singleton Kingshot_Utils.Features.Notifications.NotifyAudienceStore
+Kingshot_Utils.Features.Notifications.NotifyPreferences
+    Scoped Kingshot_Utils.Features.Notifications.NotifyPreferences
 Kingshot_Utils.Features.Notifications.NotifyTypeSettings
     Singleton Kingshot_Utils.Features.Notifications.NotifyTypeSettings
 Kingshot_Utils.Features.Plans.PlanRateSnapshot

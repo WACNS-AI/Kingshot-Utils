@@ -37,6 +37,9 @@ public sealed record ShellModel(
     Changelog.NavDotSet Dots
 )
 {
+    /// <summary>Unread inbox items for the account menu; null when the Notifications page is not offered to this visitor.</summary>
+    public int? UnreadAlerts { get; init; }
+
     public bool SignedIn => UserId is not null;
 
     public string? HomeKid => Home?.Kid.ToString(CultureInfo.InvariantCulture);

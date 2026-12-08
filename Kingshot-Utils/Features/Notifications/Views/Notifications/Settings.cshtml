@@ -1,0 +1,103 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.Notifications
+@using Kingshot_Utils.Features.Notifications.Controllers
+@model SettingsPageVm
+@{
+    ViewData["Title"] = L["Notify.Page.Title"].Value + " - " + L["Notify.Tab.Settings"].Value;
+    ViewData[PageWidth.Key] = PageWidth.Reading;
+    var inv = CultureInfo.InvariantCulture;
+    var prefs = Model.Prefs;
+    var s = Model.Effective;
+    var cell = 0;
+}
+<div class="k-notify-stack">
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Notify.Page.Title"].Value, L["Notify.Page.Lede"].Value, null, null)' />
+    <partial name="_Tabs" model='("settings", Model.Unread)' />
+
+    @if (Model.Saved)
+    {
+        <partial name="K/_Notice" model='new KNoticeVm("success", L["Notify.Saved"].Value, null)' />
+    }
+    @if (Model.SaveFailed)
+    {
+        <partial name="K/_Notice" model='new KNoticeVm("error", L["Notify.SaveFailed"].Value, null)' />
+    }
+    @if (prefs.AlertsOff)
+    {
+        <partial name="K/_Notice" model='new KNoticeVm("info", L["Notify.State.AlertsOff"].Value, null)' />
+    }
+
+    <form method="post" action="/notifications/settings" class="k-notify-form" data-notify-settings>
+        @Html.AntiForgeryToken()
+
+        @* S6-4 adds the "This device" card (push permission, device list, install) here, ahead of the alert choices. *@
+
+        @if (prefs.Groups.Count > 0)
+        {
+            <section class="k-card k-notify-sec" aria-labelledby="notify-choose">
+                <h2 id="notify-choose" class="k-notify-legend">@L["Notify.Choose.Title"]</h2>
+                @foreach (var group in prefs.Groups)
+                {
+                    <fieldset class="k-notify-group" data-notify-group="@group.Group">
+                        <legend class="k-notify-legend">@L["Notify.Group." + group.Group]</legend>
+                        @foreach (var row in group.Rows)
+                        {
+                            <div class="k-notify-pref" data-notify-type="@row.Type.Key">
+                                <div class="k-notify-pref-text">
+                                    <p class="k-notify-pref-name">@L["Notify.Type." + row.Type.Key + ".Title"]</p>
+                                    <p class="k-notify-pref-help">@L["Notify.Pref." + row.Type.Key + ".Help"]</p>
+                                </div>
+                                <div class="k-notify-pref-cells">
+                                    @foreach (var c in row.Cells)
+                                    {
+                                        var field = NotifyPreferences.FieldName(row.Type.Key, c.Channel);
+                                        var on = Model.PostedOn is { } posted ? posted.Contains(field) : c.On;
+                                        cell++;
+                                        <k-check type="switch" id="@("pref-" + cell.ToString(inv))" name="@field" value="true" label="@L["Notify.Col." + c.Channel].Value" checked="@on" />
+                                    }
+                                </div>
+                                @if (row.ShowScope)
+                                {
+                                    <div class="k-notify-pref-extra">
+                                        <k-field label="@L["Notify.Scope.Label"].Value" hint="@L["Notify.Scope.Help"].Value">
+                                            <select id="notify-scope" name="scope">
+                                                @foreach (var option in UserNotifySettings.Scopes)
+                                                {
+                                                    <option value="@option" selected="@(option == s.ScheduleScope)">@L["Notify.Scope." + option]</option>
+                                                }
+                                            </select>
+                                        </k-field>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </fieldset>
+                }
+            </section>
+        }
+
+        <section class="k-card k-notify-sec" aria-labelledby="notify-quiet">
+            <h2 id="notify-quiet" class="k-notify-legend">@L["Notify.Quiet.Title"]</h2>
+            <k-check type="switch" id="notify-quiet-on" name="quietEnabled" value="true" label="@L["Notify.Quiet.Switch"].Value" checked="@s.QuietEnabled" />
+            <div class="k-notify-times">
+                <k-field label="@L["Notify.Quiet.From"].Value" error="@Model.QuietError">
+                    <input type="time" id="notify-quiet-start" name="quietStart" value="@Model.QuietStart" />
+                </k-field>
+                <k-field label="@L["Notify.Quiet.To"].Value">
+                    <input type="time" id="notify-quiet-end" name="quietEnd" value="@Model.QuietEnd" />
+                </k-field>
+            </div>
+            <p class="k-notify-help">@L["Notify.Quiet.Zone"] <bdi dir="ltr">@Model.TimeZoneId</bdi> · <a href="/account#acct-locale">@L["Notify.Quiet.ChangeZone"]</a></p>
+            <p class="k-notify-help">@L["Notify.Quiet.Help"]</p>
+        </section>
+
+        <section class="k-card k-notify-sec" aria-labelledby="notify-privacy">
+            <h2 id="notify-privacy" class="k-notify-legend">@L["Notify.Privacy.Title"]</h2>
+            <k-check type="switch" id="notify-hide" name="hideDetails" value="true" label="@L["Notify.Privacy.Switch"].Value" hint="@L["Notify.Privacy.Help"].Value" checked="@s.HideDetails" />
+        </section>
+
+        <div>
+            <k-button type="submit" data-notify-save>@L["Notify.Save"]</k-button>
+        </div>
+    </form>
+</div>
