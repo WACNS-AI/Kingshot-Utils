@@ -1,0 +1,76 @@
+# Compiles one test project (Release) and uploads its output for the shards that run it; used by the build-tests and
+# build-journeys jobs of .github/workflows/image.yml, after their checkout. The shards run the output with
+# dotnet test on the built dll (no build there). What they get besides the project's bin folder: the site's build-time
+# compressed static files (Kingshot-Utils/obj/Release/net10.0/compressed); everything else (wwwroot, the CSS the build
+# writes and the repo commits, fixtures read from the source tree) comes from the shard's own checkout of the same
+# commit. The artifact is a tar file, so the executable bits of Playwright's Node survive. Native libraries for other
+# platforms (SkiaSharp ships Windows, macOS, Arm ones) are left out: the shards run on this runner's platform.
+name: Build a test project for its shards
+description: Compiles one test project and uploads the output as the artifact built-tests-<suite>.
+inputs:
+  project:
+    description: The project folder to build (Kingshot-Utils.Tests or Kingshot-Utils.Journeys).
+    required: true
+  suite:
+    description: The artifact's suffix and the tar file's name (unit or journeys).
+    required: true
+outputs:
+  sdk:
+    description: The exact SDK version that compiled it; the shards set up the same one.
+    value: ${{ steps.where.outputs.sdk }}
+  workspace:
+    description: The workspace path it was compiled in; the test host finds the site by that path.
+    value: ${{ steps.where.outputs.workspace }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: 10.0.x
+
+    # NuGet packages from the last run with the same project files (restore then downloads nothing).
+    - uses: actions/cache@v4
+      with:
+        path: ~/.nuget/packages
+        key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', '**/Directory.*.props', '**/Directory.*.targets') }}
+        restore-keys: nuget-${{ runner.os }}-
+
+    # Analyzers only raise warnings in this repo (no TreatWarningsAsErrors), so they can fail nothing here; the image build
+    # (Dockerfile publish) still runs them on the site's code. Skipping them in this test-only build saves about a minute.
+    - name: Build
+      shell: bash
+      env:
+        PROJECT: ${{ inputs.project }}
+      run: dotnet build "$PROJECT" -c Release -p:RunAnalyzers=false
+
+    - name: Pack the build for the shards
+      id: where
+      shell: bash
+      env:
+        PROJECT: ${{ inputs.project }}
+        SUITE: ${{ inputs.suite }}
+      run: |
+        set -euo pipefail
+        rid=$(dotnet --info | sed -n 's/^ *RID: *//p' | head -n 1)
+        [ -n "$rid" ] || { echo "::error::cannot tell this runner's RID"; exit 1; }
+        # A portable app on $rid loads native files from runtimes/$rid, runtimes/<os> and runtimes/unix only.
+        os=${rid%%-*}
+        bin="$PROJECT/bin/Release/net10.0"
+        [ -d "$bin" ] || { echo "::error::no $bin: the build output moved"; exit 1; }
+        for sub in "$bin"/runtimes/*/; do
+          case "$(basename "$sub")" in "$rid" | "$os" | unix) ;; *) rm -rf "$sub" ;; esac
+        done
+        mkdir -p "$RUNNER_TEMP/built"
+        compressed=Kingshot-Utils/obj/Release/net10.0/compressed
+        [ -d "$compressed" ] || { echo "::error::no $compressed: the static files' build output moved"; exit 1; }
+        tar -cf "$RUNNER_TEMP/built/$SUITE.tar" "$bin" "$compressed"
+        ls -la "$RUNNER_TEMP/built"
+        { echo "sdk=$(dotnet --version)"; echo "workspace=$GITHUB_WORKSPACE"; } | tee -a "$GITHUB_OUTPUT"
+
+    - name: Upload the build
+      uses: actions/upload-artifact@v4
+      with:
+        name: built-tests-${{ inputs.suite }}
+        path: ${{ runner.temp }}/built/${{ inputs.suite }}.tar
+        retention-days: 1
+        compression-level: 1
