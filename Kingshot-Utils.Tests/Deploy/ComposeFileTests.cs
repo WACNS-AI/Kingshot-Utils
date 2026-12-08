@@ -88,4 +88,16 @@ public class ComposeFileTests
         Assert.Contains("kingshot-heal", setup);
         Assert.Contains("health=unhealthy", setup);
     }
+
+    [Fact]
+    public void Setup_keeps_only_the_newest_app_images()
+    {
+        // Each deploy pulls a new sha- image, and docker image prune only removes untagged ones: without this the
+        // server's disk fills, one image per deploy.
+        var setup = Read("deploy", "oracle", "setup.sh");
+
+        Assert.Contains("KEEP_IMAGES=10", setup);
+        Assert.Contains("--filter 'reference=ghcr.io/*/kingshot-utils'", setup);
+        Assert.Contains("xargs -r docker rmi >/dev/null 2>&1 || true", setup);
+    }
 }

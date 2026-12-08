@@ -49,4 +49,14 @@ retry docker compose pull
 docker logout ghcr.io
 docker compose up -d --remove-orphans
 docker image prune -f >/dev/null
+# Every deploy pulls a new app image under its own sha- tag, and the prune above only removes untagged ones: by
+# 2026-12-08 the server held all 143 since the first deploy. Keep the ten newest (newest first, by build time), so a
+# quick rollback needs no download; an older one is still in the registry and a rollback pulls it again. The filter
+# takes the image under any owner: the 137 pulled before the repository moved to WACNS-AI are named ghcr.io/wacns/...,
+# a name no deploy uses any more. The image in use is never removed (docker refuses), and nothing here may fail a
+# deploy that has already happened.
+KEEP_IMAGES=10
+docker images --filter 'reference=ghcr.io/*/kingshot-utils' --format '{{.CreatedAt}}|{{.Repository}}:{{.Tag}}' \
+  | sort -r | tail -n +$((KEEP_IMAGES + 1)) | cut -d'|' -f2 | grep -v ':<none>$' \
+  | xargs -r docker rmi >/dev/null 2>&1 || true
 echo "== kingshot deploy done $(date -u +%FT%TZ)"
