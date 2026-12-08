@@ -153,7 +153,7 @@ public sealed class JourneyPage
     {
         await VisibleIn("button.k-langbtn[popovertarget]").ClickAsync();
         await Page.Locator($"#lang-pop button[name='culture'][value='{language}']").ClickAsync();
-        await Page.WaitForFunctionAsync($"document.documentElement.lang === '{language}'");
+        await Page.WaitForFunctionAsync($"() => document.documentElement.lang === '{language}'");
         Language = language;
         await CheckPageAsync();
     }
@@ -176,7 +176,7 @@ public sealed class JourneyPage
     /// </summary>
     public async Task CheckPageAsync()
     {
-        await Page.WaitForLoadStateAsync(LoadState.Load);
+        await WaitForLoadAsync();
         var url = Page.Url;
         _checkedUrl = url;
 
@@ -195,6 +195,16 @@ public sealed class JourneyPage
             );
         }
     }
+
+    /// <summary>
+    /// Waits until the page showing now has loaded (its load event, which also waits for its frames). Asked of the page itself,
+    /// not with <c>WaitForLoadStateAsync</c>: the .NET client answers that from a list of load events it keeps on its own reader
+    /// thread, checks the list and only then starts listening, so a load that lands between the two is missed and the wait runs
+    /// to its timeout on a page that loaded long ago. That happens after a click that navigates (the language switch, a menu
+    /// link), where the test reaches this wait just as the new page loads. The page's own readyState cannot be missed.
+    /// The check is written as a function: a bare expression is run with eval in the page, which the site's CSP forbids.
+    /// </summary>
+    private Task WaitForLoadAsync() => Page.WaitForFunctionAsync("() => document.readyState === 'complete'");
 
     /// <summary>The first elements whose right edge passes the window and none of whose children do (the deepest culprits), named by tag, classes and edge, so a sideways-scroll failure points at its cause.</summary>
     public Task<string> WideElementsAsync() =>
