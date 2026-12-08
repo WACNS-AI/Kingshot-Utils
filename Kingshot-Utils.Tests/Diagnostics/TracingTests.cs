@@ -66,21 +66,36 @@ public class TracingTests
         {
             ShouldListenTo = s => s.Name == Telemetry.SourceName,
             Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllDataAndRecorded,
-            ActivityStopped = a => seen.Add(a),
+            // The listener is process-wide: other test hosts running beside this test stop spans too (a SnapshotJob tick was
+            // seen here once). Keep only the spans stopped in this test's own async flow.
+            ActivityStopped = a =>
+            {
+                if (!OwnCalls.Value)
+                    return;
+                lock (seen)
+                    seen.Add(a);
+            },
         };
         ActivitySource.AddActivityListener(listener);
         var handler = new FakeHttpHandler();
         handler.Enqueue(HttpStatusCode.OK, TestFixtures.Read("player_full.json"));
         var client = new MightPulseHttpClient(new HttpClient(handler), Options.Create(new MightPulseOptions()), "secret-test-key");
 
+        OwnCalls.Value = true;
         await client.GetPlayerAsync("183828662");
+        OwnCalls.Value = false;
 
-        var span = Assert.Single(seen);
+        Activity span;
+        lock (seen)
+            span = Assert.Single(seen);
         Assert.Equal("MightPulse GET", span.DisplayName);
         Assert.Equal("Ok", span.GetTagItem("mightpulse.status"));
         Assert.Contains("/players/183828662", span.GetTagItem("mightpulse.path") as string);
         Assert.DoesNotContain(span.TagObjects, t => (t.Value?.ToString() ?? "").Contains("secret-test-key"));
     }
+
+    /// <summary>Set only in the MightPulse span test's own async flow, so spans from other test hosts running in parallel are ignored.</summary>
+    private static readonly AsyncLocal<bool> OwnCalls = new();
 
     /// <summary>Set only in this test's own async flow, so ticks from other test hosts running in parallel are ignored.</summary>
     private static readonly AsyncLocal<bool> OwnTicks = new();

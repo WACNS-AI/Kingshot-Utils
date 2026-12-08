@@ -334,10 +334,14 @@ jobs:
   # that the shards together ran every discovered test exactly once. The split is balanced by each class's time in
   # Kingshot-Utils.Tests.shard-weights.txt; the test job uploads fresh weights as the shard-weights artifact. To change the
   # number of shards, change the shard list and TEST_SHARD_COUNT here and UNIT_SHARDS in the test job.
-  # The shards run what build-tests compiled (no build here), so a shard costs little more than its tests. 6 of them (and 2
-  # journeys shards): a run then needs at most about 10 runners at once (build, 6 unit, 2 journeys), so every shard starts
-  # at once and two runs fit side by side in the free plan's 20 concurrent jobs. With 12 shards half of them waited 2-5
-  # minutes for a runner, longer than the time the extra shards saved.
+  # The shards run what build-tests compiled (no build here), so a shard costs little more than its tests. 7 of them (and 2
+  # journeys shards): a run then needs at most 10 runners at once (build, 7 unit, 2 journeys), so every shard starts at once
+  # and two runs fit side by side in the free plan's 20 concurrent jobs. With 12 shards half of them waited 2-5 minutes for
+  # a runner, longer than the time the extra shards saved. 7 rather than 6 (2026-12-08): with the weights and the heaviest-first
+  # order in TestShards, replaying seven runs' class times put the slowest shard's tests at about 130 s against 153 s with 6.
+  # More shards stop paying soon after: the timing-sensitive SpeedTimeTests runs alone for about 108 s, so the shard that
+  # holds it cannot finish sooner than that, and each shard costs about 45 s of fixed setup (runner, MySQL, the build
+  # download, dotnet test's start).
   # Off while the repository variable RUN_TESTS is 'false' (turn back on by deleting it or setting it to 'true'). A skipped
   # job still counts as passing for the required checks, and deploy accepts a skipped test job.
   unit:
@@ -351,9 +355,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5]
+        shard: [0, 1, 2, 3, 4, 5, 6]
     env:
-      TEST_SHARD_COUNT: 6
+      TEST_SHARD_COUNT: 7
       TEST_SHARD_INDEX: ${{ matrix.shard }}
     steps:
       # Started here, not as a service container: services cannot pass server flags (their options go to docker
@@ -604,7 +608,7 @@ jobs:
     if: "!cancelled() && inputs.image_tag == '' && needs.changes.outputs.code != 'false' && vars.RUN_TESTS != 'false'"
     runs-on: ubuntu-latest
     env:
-      UNIT_SHARDS: 6
+      UNIT_SHARDS: 7
       JOURNEY_SHARDS: 2
       REUSE: ${{ needs.changes.outputs.reuse == 'true' }}
     steps:

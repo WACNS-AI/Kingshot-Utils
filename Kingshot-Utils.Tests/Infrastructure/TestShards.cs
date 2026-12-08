@@ -41,7 +41,8 @@ public sealed class ShardedTestFramework(IMessageSink messageSink) : XunitTestFr
                 MineOf(testCases, executionOptions),
                 DiagnosticMessageSink,
                 executionMessageSink,
-                executionOptions
+                executionOptions,
+                TestShards.FromEnvironment() is null ? null : TestShards.Weights(AssemblyInfo)
             );
             await runner.RunAsync();
         }
@@ -71,19 +72,54 @@ public sealed class ShardedTestFramework(IMessageSink messageSink) : XunitTestFr
     }
 }
 
-/// <summary>Runs <see cref="TestRunCleanup"/> after the last test, before the run reports that the assembly has finished.</summary>
+/// <summary>
+/// Runs <see cref="TestRunCleanup"/> after the last test, before the run reports that the assembly has finished. In a CI shard
+/// (<paramref name="weights"/> given) it also starts the heaviest collections first: xUnit runs at most MaxParallelThreads
+/// collections at once and starts the rest in its collection order, and its default order (by a hash of the name) could leave a
+/// one-minute class to start last, alone on one thread while the others sat idle. Heaviest first, a shard ends about when its
+/// total work divided by its threads says (replaying the class times of seven CI runs of 2026-12-08, the slowest shard
+/// ended about 20 s sooner). The order changes nothing else: the same
+/// tests run, each collection's own tests in their usual order, and collections that run apart (DisableParallelization) still
+/// run after the rest.
+/// </summary>
 internal sealed class CleaningAssemblyRunner(
     ITestAssembly testAssembly,
     IEnumerable<IXunitTestCase> testCases,
     IMessageSink diagnosticMessageSink,
     IMessageSink executionMessageSink,
-    ITestFrameworkExecutionOptions executionOptions
+    ITestFrameworkExecutionOptions executionOptions,
+    IReadOnlyDictionary<string, double>? weights = null
 ) : XunitTestAssemblyRunner(testAssembly, testCases, diagnosticMessageSink, executionMessageSink, executionOptions)
 {
+    protected override async Task AfterTestAssemblyStartingAsync()
+    {
+        await base.AfterTestAssemblyStartingAsync();
+        if (weights is not null)
+            TestCollectionOrderer = new HeaviestFirst(TestCases, weights);
+    }
+
     protected override async Task BeforeTestAssemblyFinishedAsync()
     {
         await Aggregator.RunAsync(TestRunCleanup.RunAsync);
         await base.BeforeTestAssemblyFinishedAsync();
+    }
+
+    /// <summary>A collection weighs the seconds of its classes (TestShards.Weights); heaviest first, ties by name.</summary>
+    private sealed class HeaviestFirst(IEnumerable<IXunitTestCase> testCases, IReadOnlyDictionary<string, double> weights)
+        : ITestCollectionOrderer
+    {
+        private readonly Dictionary<Guid, double> _weight = testCases
+            .GroupBy(tc => tc.TestMethod.TestClass.TestCollection.UniqueID)
+            .ToDictionary(
+                g => g.Key,
+                g => g.Select(tc => tc.TestMethod.TestClass.Class.Name).Distinct().Sum(c => weights.GetValueOrDefault(c))
+            );
+
+        public IEnumerable<ITestCollection> OrderTestCollections(IEnumerable<ITestCollection> testCollections) =>
+            testCollections
+                .OrderByDescending(c => _weight.GetValueOrDefault(c.UniqueID))
+                .ThenBy(c => c.DisplayName, StringComparer.Ordinal)
+                .ThenBy(c => c.UniqueID);
     }
 }
 
@@ -131,8 +167,9 @@ public static class TestRunCleanup
 }
 
 /// <summary>
-/// The split. Each class weighs its seconds in &lt;assembly name&gt;.shard-weights.txt (class, tab, seconds: the time its tests took in a
-/// CI run; scripts/ci/test-shard-weights.py writes it from test results), or, for a class not in the file, its number of
+/// The split. Each class weighs its seconds in &lt;assembly name&gt;.shard-weights.txt (class, tab, seconds: the time its tests took in
+/// CI, as the mean over several runs plus half their standard deviation, so a class whose time swings counts a little heavier;
+/// scripts/ci/test-shard-weights.py writes it from test results and combines runs), or, for a class not in the file, its number of
 /// test methods times the file's average seconds per method. A class in a collection that runs apart from the others
 /// (DisableParallelization) counts once per parallel thread (xUnit's MaxParallelThreads), since nothing runs beside it: it holds
 /// every thread of the shard for as long as it runs, where other classes share them. Heaviest first (ties by name), each class goes to the
@@ -154,26 +191,10 @@ internal static class TestShards
     /// <summary>Every class that declares or inherits a test method, mapped to its shard.</summary>
     public static Dictionary<string, int> Plan(IAssemblyInfo assembly, int shardCount, int threads)
     {
-        var classes = assembly
-            .GetTypes(includePrivateTypes: false)
-            .Where(t => !t.IsAbstract || t.IsSealed) // the same test classes xunit's discovery takes
-            .Select(t => (Type: t, Methods: t.GetMethods(includePrivateMethods: false).Count(IsTest)))
-            .Where(c => c.Methods > 0)
-            .ToList();
-
-        var known = ReadWeights(
-            Path.Combine(Path.GetDirectoryName(assembly.AssemblyPath) ?? "", $"{new AssemblyName(assembly.Name).Name}.shard-weights.txt")
-        );
-        var knownClasses = classes.Where(c => known.ContainsKey(c.Type.Name)).ToList();
-        var perMethod = knownClasses.Sum(c => c.Methods) is var methods and > 0 ? knownClasses.Sum(c => known[c.Type.Name]) / methods : 1.0;
         var serial = SerialCollections(assembly);
-
-        var weighted = classes
-            .Select(c =>
-            {
-                var weight = known.TryGetValue(c.Type.Name, out var seconds) ? seconds : c.Methods * perMethod;
-                return (c.Type.Name, Weight: Math.Max(weight, 0.001) * (InCollection(c.Type, serial) ? Math.Max(threads, 1) : 1));
-            })
+        var seconds = Weights(assembly);
+        var weighted = TestClasses(assembly)
+            .Select(t => (t.Name, Weight: seconds[t.Name] * (InCollection(t, serial) ? Math.Max(threads, 1) : 1)))
             .OrderByDescending(c => c.Weight)
             .ThenBy(c => c.Name, StringComparer.Ordinal);
 
@@ -188,6 +209,33 @@ internal static class TestShards
 
         return plan;
     }
+
+    /// <summary>
+    /// Each test class's seconds: its line in the weights file, or, for a class not in it, its number of test methods times the
+    /// file's average seconds per method. At least 0.001, so every class has a place in the order.
+    /// </summary>
+    public static Dictionary<string, double> Weights(IAssemblyInfo assembly)
+    {
+        var classes = TestClasses(assembly).Select(t => (t.Name, Methods: t.GetMethods(includePrivateMethods: false).Count(IsTest))).ToList();
+        var known = ReadWeights(
+            Path.Combine(Path.GetDirectoryName(assembly.AssemblyPath) ?? "", $"{new AssemblyName(assembly.Name).Name}.shard-weights.txt")
+        );
+        var knownClasses = classes.Where(c => known.ContainsKey(c.Name)).ToList();
+        var perMethod = knownClasses.Sum(c => c.Methods) is var methods and > 0 ? knownClasses.Sum(c => known[c.Name]) / methods : 1.0;
+        return classes.ToDictionary(
+            c => c.Name,
+            c => Math.Max(known.TryGetValue(c.Name, out var seconds) ? seconds : c.Methods * perMethod, 0.001),
+            StringComparer.Ordinal
+        );
+    }
+
+    /// <summary>The same test classes xunit's discovery takes: those that declare or inherit a test method.</summary>
+    private static List<ITypeInfo> TestClasses(IAssemblyInfo assembly) =>
+        assembly
+            .GetTypes(includePrivateTypes: false)
+            .Where(t => !t.IsAbstract || t.IsSealed)
+            .Where(t => t.GetMethods(includePrivateMethods: false).Any(IsTest))
+            .ToList();
 
     private static Dictionary<string, double> ReadWeights(string path)
     {
