@@ -7,8 +7,11 @@ using Microsoft.Extensions.Options;
 
 namespace Kingshot_Utils.Tests.Localization;
 
+[Collection(NumberStylesCollection.Name)]
 public class NumberAndEventNameTests
 {
+    public NumberAndEventNameTests() => NumberStylesCollection.RestoreDefault();
+
     private static T InCulture<T>(string name, Func<T> act)
     {
         var (culture, ui) = (CultureInfo.CurrentCulture, CultureInfo.CurrentUICulture);

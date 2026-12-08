@@ -9,8 +9,13 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Kingshot_Utils.Tests.Localization;
 
-public class LanguageNumberStylesTests
+[Collection(NumberStylesCollection.Name)]
+public class LanguageNumberStylesTests : IDisposable
 {
+    public LanguageNumberStylesTests() => NumberStylesCollection.RestoreDefault();
+
+    public void Dispose() => NumberStylesCollection.RestoreDefault();
+
     private static JsonElement Json(string text) => JsonDocument.Parse(text).RootElement.Clone();
 
     private static IReadOnlyDictionary<string, NumberStyle> Styles(string text) => LanguageNumberStyles.Parse(Json(text));

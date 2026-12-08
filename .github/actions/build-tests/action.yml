@@ -1,5 +1,5 @@
-# Compiles one test project (Release) and uploads its output for the shards that run it; used by the build-tests and
-# build-journeys jobs of .github/workflows/image.yml, after their checkout. The shards run the output with
+# Compiles one test project (Release) and uploads its output for the shards that run it; used by the build-journeys
+# job of .github/workflows/image.yml, after its checkout (the unit shards compile for themselves). The shards run the output with
 # dotnet test on the built dll (no build there). What they get besides the project's bin folder: the site's build-time
 # compressed static files (Kingshot-Utils/obj/Release/net10.0/compressed); everything else (wwwroot, the CSS the build
 # writes and the repo commits, fixtures read from the source tree) comes from the shard's own checkout of the same
