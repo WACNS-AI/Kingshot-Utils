@@ -1,4 +1,3 @@
-using Microsoft.Extensions.DependencyInjection;
 using System.Diagnostics;
 using System.Net;
 using System.Text.Json;
@@ -8,6 +7,7 @@ using Kingshot_Utils.Tests.Admin;
 using Kingshot_Utils.Tests.Features;
 using Kingshot_Utils.Tests.Infrastructure;
 using Kingshot_Utils.Tests.Js;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Kingshot_Utils.Tests.V2;
 
@@ -77,7 +77,12 @@ public class TransitionTests
             + "const t=()=>({ready:err(),finished:err(),updateCallbackDone:err()});"
             + "for (const type of ['pageswap','pagereveal']) { L[type].forEach(f=>{f({viewTransition:t()}); f({viewTransition:null}); f({}); f({viewTransition:{}});}); }"
             + "setTimeout(()=>console.log(bad),50);";
-        var psi = new ProcessStartInfo(NodeRuntime.Require()) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
+        var psi = new ProcessStartInfo(NodeRuntime.Require())
+        {
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+        };
         psi.ArgumentList.Add("-e");
         psi.ArgumentList.Add(code);
         psi.ArgumentList.Add(script);
@@ -87,6 +92,41 @@ public class TransitionTests
         Assert.True(p.WaitForExit(30_000));
         Assert.True(p.ExitCode == 0, err);
         Assert.Equal("0", output);
+    }
+
+    [NodeFact]
+    public void Only_an_aborted_transition_rejection_nobody_can_reach_is_marked_handled()
+    {
+        // Chromium can drop the inbound transition at reveal with no viewTransition on pagereveal; its rejection then reaches
+        // unhandledrejection, where early.js cancels it. Any other rejection, even another InvalidStateError, is left to report.
+        var script = Path.Combine(SiteCssTests.RepoRoot(), "Kingshot-Utils", "wwwroot", "js", "early.js");
+        var code =
+            "const L={}; globalThis.document={documentElement:{classList:{add(){}}}}; globalThis.addEventListener=(t,f)=>{(L[t]??=[]).push(f);};"
+            + "(0,eval)(require('fs').readFileSync(process.argv[1],'utf8'));"
+            + "if(!L.unhandledrejection) throw new Error('listener missing');"
+            + "const cancelled=(reason)=>{let c=false; const e={reason,preventDefault(){c=true;}}; L.unhandledrejection.forEach(f=>f(e)); return c;};"
+            + "console.log(JSON.stringify(["
+            + "cancelled(new DOMException('Transition was aborted because of invalid state. ViewTransition opt-in disabled','InvalidStateError')),"
+            + "cancelled(new DOMException('The object is in an invalid state.','InvalidStateError')),"
+            + "cancelled(new DOMException('Transition was aborted because of invalid state.','AbortError')),"
+            + "cancelled(new Error('Transition was aborted because of invalid state.')),"
+            + "cancelled({name:'InvalidStateError',message:'Transition was aborted'}),"
+            + "cancelled(undefined)]));";
+        var psi = new ProcessStartInfo(NodeRuntime.Require())
+        {
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+        };
+        psi.ArgumentList.Add("-e");
+        psi.ArgumentList.Add(code);
+        psi.ArgumentList.Add(script);
+        using var p = Process.Start(psi)!;
+        var output = p.StandardOutput.ReadToEnd().Trim();
+        var err = p.StandardError.ReadToEnd();
+        Assert.True(p.WaitForExit(30_000));
+        Assert.True(p.ExitCode == 0, err);
+        Assert.Equal("[true,false,false,false,false,false]", output);
     }
 
     [NodeFact]
