@@ -6,8 +6,7 @@ using static Microsoft.Playwright.Assertions;
 namespace Kingshot_Utils.Journeys.Journeys;
 
 /// <summary>A visitor searches for a player by name on the Intel page, opens the match and lands on the player's profile.</summary>
-[Collection(JourneyCollection.Name)]
-public sealed class FindPlayerJourney(JourneySite site, Browser browser)
+public sealed class FindPlayerJourney(JourneySite site, Browser browser) : IJourney
 {
     [JourneyTheory]
     [MemberData(nameof(JourneyLayouts.All), MemberType = typeof(JourneyLayouts))]

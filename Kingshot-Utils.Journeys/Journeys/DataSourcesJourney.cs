@@ -9,8 +9,7 @@ namespace Kingshot_Utils.Journeys.Journeys;
 /// The owner opens the data wipe and the key list and meets the confirms: the wipe asks, shows the typed-word field and its
 /// button, and nothing scrolls sideways on a phone, in either language. Opened states are saved when <c>SCREENSHOTS_DIR</c> is set.
 /// </summary>
-[Collection(JourneyCollection.Name)]
-public sealed class DataSourcesJourney(JourneySite site, Browser browser)
+public sealed class DataSourcesJourney(JourneySite site, Browser browser) : IJourney
 {
     [JourneyTheory]
     [MemberData(nameof(JourneyLayouts.All), MemberType = typeof(JourneyLayouts))]

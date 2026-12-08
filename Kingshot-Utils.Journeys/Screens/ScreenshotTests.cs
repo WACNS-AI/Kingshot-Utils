@@ -14,8 +14,7 @@ namespace Kingshot_Utils.Journeys.Screens;
 /// redesign can be compared before and after. Opt-in: it runs only when <c>SCREENSHOTS_DIR</c> names a folder, and is skipped
 /// otherwise (see <see cref="ScreenshotFactAttribute"/>).
 /// </summary>
-[Collection(JourneyCollection.Name)]
-public sealed class ScreenshotTests(JourneySite site, Browser browser)
+public sealed class ScreenshotTests(JourneySite site, Browser browser) : IJourney
 {
     /// <summary>Anything smaller than this is a blank or broken capture, not a page.</summary>
     private const int MinimumPngBytes = 10 * 1024;

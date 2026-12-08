@@ -12,8 +12,7 @@ namespace Kingshot_Utils.Journeys.Journeys;
 /// sideways scroll, the one-line and Arabic-text checks of <see cref="ArabicLayoutJourney"/>, and three more:
 /// R2 (a number reads on one line and is an isolate), R1 and R6 (an alliance tag is a left-to-right isolate, and KvK inside Arabic text is too).
 /// </summary>
-[Collection(JourneyCollection.Name)]
-public sealed class ArabicEveryRouteJourney(JourneySite site, Browser browser)
+public sealed class ArabicEveryRouteJourney(JourneySite site, Browser browser) : IJourney
 {
     /// <summary>R2, R1 and R6 read from the rendered page. Each problem is one sentence naming the element.</summary>
     internal const string RuleChecksScript = """

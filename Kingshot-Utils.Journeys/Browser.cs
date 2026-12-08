@@ -1,37 +1,65 @@
+using Kingshot_Utils.Tests.Infrastructure;
 using Microsoft.Playwright;
 
 namespace Kingshot_Utils.Journeys;
 
-/// <summary>One headless Chromium for the whole run; each journey opens its own browser context in it.</summary>
+/// <summary>
+/// The headless Chromium of the whole run, handed to each journey class; each journey opens its own browser context in it, so
+/// journeys of classes running side by side share no cookies, storage or pages. It starts when the first class asks for it and
+/// closes when the run ends (<see cref="TestRunCleanup"/>).
+/// </summary>
 public sealed class Browser : IAsyncLifetime
 {
-    private IPlaywright? _playwright;
+    private static readonly SemaphoreSlim StartGate = new(1, 1);
+    private static IPlaywright? _playwright;
+    private static IBrowser? _shared;
+
     private IBrowser? _browser;
 
     public IBrowser Instance => _browser ?? throw new InvalidOperationException("The browser has not started.");
 
-    public async Task InitializeAsync()
-    {
-        if (!BrowserInstall.IsInstalled())
-            throw new InvalidOperationException(BrowserInstall.MissingMessage);
+    public async Task InitializeAsync() => _browser = await SharedAsync();
 
-        _playwright = await Playwright.CreateAsync();
+    public Task DisposeAsync() => Task.CompletedTask;
+
+    private static async Task<IBrowser> SharedAsync()
+    {
+        await StartGate.WaitAsync();
         try
         {
-            _browser = await _playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Headless = true });
+            if (_shared is not null)
+                return _shared;
+            if (!BrowserInstall.IsInstalled())
+                throw new InvalidOperationException(BrowserInstall.MissingMessage);
+
+            var playwright = await Playwright.CreateAsync();
+            try
+            {
+                _shared = await playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Headless = true });
+            }
+            catch
+            {
+                playwright.Dispose();
+                throw;
+            }
+
+            _playwright = playwright;
+            TestRunCleanup.Register(CloseAsync);
+            return _shared;
         }
-        catch
+        finally
         {
-            _playwright.Dispose();
-            throw;
+            StartGate.Release();
         }
     }
 
-    public async Task DisposeAsync()
+    private static async Task CloseAsync()
     {
-        if (_browser is not null)
-            await _browser.CloseAsync();
+        if (_shared is not null)
+            await _shared.CloseAsync();
         _playwright?.Dispose();
+        _shared = null;
+        _playwright = null;
     }
 }
 

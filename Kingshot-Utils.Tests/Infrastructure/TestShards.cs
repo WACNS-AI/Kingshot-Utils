@@ -29,18 +29,28 @@ public sealed class ShardedTestFramework(IMessageSink messageSink) : XunitTestFr
         IMessageSink diagnosticMessageSink
     ) : XunitTestFrameworkExecutor(assemblyName, sourceInformationProvider, diagnosticMessageSink)
     {
-        protected override void RunTestCases(
+        // What xunit's own executor does (an assembly runner over the cases), with this executor's runner and shard filter.
+        protected override async void RunTestCases(
             IEnumerable<IXunitTestCase> testCases,
             IMessageSink executionMessageSink,
             ITestFrameworkExecutionOptions executionOptions
         )
         {
+            using var runner = new CleaningAssemblyRunner(
+                TestAssembly,
+                MineOf(testCases, executionOptions),
+                DiagnosticMessageSink,
+                executionMessageSink,
+                executionOptions
+            );
+            await runner.RunAsync();
+        }
+
+        private IEnumerable<IXunitTestCase> MineOf(IEnumerable<IXunitTestCase> testCases, ITestFrameworkExecutionOptions executionOptions)
+        {
             var shard = TestShards.FromEnvironment();
             if (shard is null)
-            {
-                base.RunTestCases(testCases, executionMessageSink, executionOptions);
-                return;
-            }
+                return testCases;
 
             var threads = executionOptions.MaxParallelThreadsOrDefault();
             var plan = TestShards.Plan(AssemblyInfo, shard.Value.Count, threads > 0 ? threads : Environment.ProcessorCount);
@@ -48,8 +58,7 @@ public sealed class ShardedTestFramework(IMessageSink messageSink) : XunitTestFr
             if (!string.IsNullOrWhiteSpace(plannedPath))
                 File.WriteAllLines(plannedPath, plan.OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => $"{p.Key}\t{p.Value}"));
 
-            var mine = testCases.Where(tc => ShardOf(plan, tc) == shard.Value.Index).ToList();
-            base.RunTestCases(mine, executionMessageSink, executionOptions);
+            return testCases.Where(tc => ShardOf(plan, tc) == shard.Value.Index).ToList();
         }
 
         private static int ShardOf(IReadOnlyDictionary<string, int> plan, IXunitTestCase testCase)
@@ -59,6 +68,65 @@ public sealed class ShardedTestFramework(IMessageSink messageSink) : XunitTestFr
                 ? shard
                 : throw new InvalidOperationException($"Test class {name} is missing from the shard plan.");
         }
+    }
+}
+
+/// <summary>Runs <see cref="TestRunCleanup"/> after the last test, before the run reports that the assembly has finished.</summary>
+internal sealed class CleaningAssemblyRunner(
+    ITestAssembly testAssembly,
+    IEnumerable<IXunitTestCase> testCases,
+    IMessageSink diagnosticMessageSink,
+    IMessageSink executionMessageSink,
+    ITestFrameworkExecutionOptions executionOptions
+) : XunitTestAssemblyRunner(testAssembly, testCases, diagnosticMessageSink, executionMessageSink, executionOptions)
+{
+    protected override async Task BeforeTestAssemblyFinishedAsync()
+    {
+        await Aggregator.RunAsync(TestRunCleanup.RunAsync);
+        await base.BeforeTestAssemblyFinishedAsync();
+    }
+}
+
+/// <summary>
+/// What a test run closes once every test is done: things shared by the whole run, such as the browser journeys' browser and
+/// sites, which no single class or collection owns. A failure here reports as a cleanup failure of the run.
+/// </summary>
+public static class TestRunCleanup
+{
+    private static readonly Lock Gate = new();
+    private static readonly List<Func<Task>> Actions = [];
+
+    public static void Register(Func<Task> action)
+    {
+        lock (Gate)
+            Actions.Add(action);
+    }
+
+    /// <summary>Runs every registered action, the last registered first, each even when an earlier one failed.</summary>
+    internal static async Task RunAsync()
+    {
+        Func<Task>[] actions;
+        lock (Gate)
+        {
+            actions = [.. Actions];
+            Actions.Clear();
+        }
+
+        var errors = new List<Exception>();
+        foreach (var action in actions.Reverse())
+        {
+            try
+            {
+                await action();
+            }
+            catch (Exception ex)
+            {
+                errors.Add(ex);
+            }
+        }
+
+        if (errors.Count > 0)
+            throw new AggregateException(errors);
     }
 }
 

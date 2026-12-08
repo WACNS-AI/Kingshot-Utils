@@ -11,8 +11,7 @@ namespace Kingshot_Utils.Journeys.Journeys;
 /// response and no sideways scroll, so a table or form that pushes the page wider than a phone fails here, in English and in
 /// Arabic. The page's own width is read again explicitly, then the lookup form is used the way a visitor uses it.
 /// </summary>
-[Collection(JourneyCollection.Name)]
-public sealed class ScoutPagesJourney(JourneySite site, Browser browser)
+public sealed class ScoutPagesJourney(JourneySite site, Browser browser) : IJourney
 {
     private static readonly string[] Pages =
     [

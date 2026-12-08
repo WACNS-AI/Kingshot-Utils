@@ -10,8 +10,7 @@ namespace Kingshot_Utils.Journeys.Journeys;
 /// A visitor signs in, opens the account page and sees their name; then signs out and the header offers sign-in again. The
 /// sign-in itself goes through the test sign-in endpoint, because the provider's own sign-in page cannot be reached in tests.
 /// </summary>
-[Collection(JourneyCollection.Name)]
-public sealed class SignInJourney(JourneySite site, Browser browser)
+public sealed class SignInJourney(JourneySite site, Browser browser) : IJourney
 {
     [JourneyTheory]
     [MemberData(nameof(JourneyLayouts.All), MemberType = typeof(JourneyLayouts))]

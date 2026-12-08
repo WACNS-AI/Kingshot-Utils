@@ -6,8 +6,7 @@ using static Microsoft.Playwright.Assertions;
 namespace Kingshot_Utils.Journeys.Journeys;
 
 /// <summary>A visitor opens KvK, which goes to the home kingdom's KvK page, and sees its matchup against the opponent.</summary>
-[Collection(JourneyCollection.Name)]
-public sealed class KvkJourney(JourneySite site, Browser browser)
+public sealed class KvkJourney(JourneySite site, Browser browser) : IJourney
 {
     /// <summary>The opponent kingdom in the seeded KvK matchup (kvk.json).</summary>
     private const int OpponentKingdomId = 1305;

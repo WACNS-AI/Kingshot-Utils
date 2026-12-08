@@ -6,8 +6,7 @@ using static Microsoft.Playwright.Assertions;
 namespace Kingshot_Utils.Journeys.Journeys;
 
 /// <summary>A visitor opens the gift codes from the More menu and sees the seeded code with its copy control.</summary>
-[Collection(JourneyCollection.Name)]
-public sealed class GiftCodesJourney(JourneySite site, Browser browser)
+public sealed class GiftCodesJourney(JourneySite site, Browser browser) : IJourney
 {
     [JourneyTheory]
     [MemberData(nameof(JourneyLayouts.All), MemberType = typeof(JourneyLayouts))]

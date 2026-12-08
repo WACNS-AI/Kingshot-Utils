@@ -10,8 +10,7 @@ namespace Kingshot_Utils.Journeys.Journeys;
 /// end edge for the language list, in English and Arabic. The Me menu is a sheet. At 1024px the header still holds everything
 /// on one row.
 /// </summary>
-[Collection(JourneyCollection.Name)]
-public sealed class MenusJourney(JourneySite site, Browser browser)
+public sealed class MenusJourney(JourneySite site, Browser browser) : IJourney
 {
     private static Task<bool> IsDialogOpenAsync(ILocator dialog) => dialog.EvaluateAsync<bool>("d => d.open");
 

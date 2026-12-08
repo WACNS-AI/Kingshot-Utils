@@ -13,8 +13,7 @@ namespace Kingshot_Utils.Journeys.Journeys;
 /// same filled-in page is what the screenshot run saves as <c>advisor-results</c> (the plain <c>user:/advisor</c> line in
 /// <c>screens.txt</c> shows the empty page).
 /// </summary>
-[Collection(JourneyCollection.Name)]
-public sealed class AdvisorJourney(JourneySite site, Browser browser)
+public sealed class AdvisorJourney(JourneySite site, Browser browser) : IJourney
 {
     [JourneyTheory]
     [MemberData(nameof(JourneyLayouts.All), MemberType = typeof(JourneyLayouts))]

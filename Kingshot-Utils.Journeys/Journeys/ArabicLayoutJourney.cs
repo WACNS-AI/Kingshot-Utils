@@ -9,8 +9,7 @@ namespace Kingshot_Utils.Journeys.Journeys;
 /// tracking and no mono face, the footer never ends on a lone word, the page does not scroll sideways and the top-bar carets point
 /// down. A fixture with a deliberately wrapping unit label proves the one-line check fails when it should.
 /// </summary>
-[Collection(JourneyCollection.Name)]
-public sealed class ArabicLayoutJourney(JourneySite site, Browser browser)
+public sealed class ArabicLayoutJourney(JourneySite site, Browser browser) : IJourney
 {
     private static readonly string[] Pages =
     [

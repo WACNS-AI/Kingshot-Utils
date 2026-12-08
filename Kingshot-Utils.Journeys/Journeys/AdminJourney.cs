@@ -9,8 +9,7 @@ namespace Kingshot_Utils.Journeys.Journeys;
 /// The owner signs in through the real form, sees the overview, then opens one page from each admin section. Each page shows its
 /// own title and the owner's menu.
 /// </summary>
-[Collection(JourneyCollection.Name)]
-public sealed class AdminJourney(JourneySite site, Browser browser)
+public sealed class AdminJourney(JourneySite site, Browser browser) : IJourney
 {
     [JourneyTheory]
     [MemberData(nameof(JourneyLayouts.All), MemberType = typeof(JourneyLayouts))]

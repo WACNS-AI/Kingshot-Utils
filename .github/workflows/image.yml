@@ -478,8 +478,11 @@ jobs:
   # Microsoft.Playwright package in Kingshot-Utils.Journeys.csproj (see the changes job), so the two never drift apart.
   # A prebuilt image with the SDK already in it (on ghcr.io) was measured on 2026-12-08 and did not pay: its pull took
   # 28-41 s against 17-41 s (median about 23 s) for Playwright's own image from mcr, which ate the 6 s setup-dotnet takes.
-  # Split over shards like the unit tests (each shard boots its own site and browser); to change the number, change the
-  # shard list and TEST_SHARD_COUNT here and JOURNEY_SHARDS in the test job. They run what build-tests compiled.
+  # Split over shards like the unit tests; to change the number, change the shard list and TEST_SHARD_COUNT here and
+  # JOURNEY_SHARDS in the test job. They run what build-tests compiled. Inside a shard 3 journey classes run at once
+  # (Kingshot-Utils.Journeys/xunit.runner.json), each on a seeded site of its own from a pool, in one shared Chromium
+  # (Kingshot-Utils.Journeys/JourneySite.cs). Measured on 2026-12-08: the Browser journeys step went from 104-150 s one
+  # class at a time to 56-68 s; 4 at once in a single shard took 155 s (the 4 vCPUs are the limit, not the thread count).
   journeys:
     name: journeys (shard ${{ matrix.shard }})
     needs: [changes, build-tests]

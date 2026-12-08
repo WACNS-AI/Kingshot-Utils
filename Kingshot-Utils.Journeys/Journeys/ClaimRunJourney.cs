@@ -7,8 +7,7 @@ namespace Kingshot_Utils.Journeys.Journeys;
 /// A signed-in player whose gift claim is still running opens the home page: the claim card follows the run on its own, asking the
 /// run's address every few seconds (features/claim-run.js), and the claim button guards against a second press.
 /// </summary>
-[Collection(JourneyCollection.Name)]
-public sealed class ClaimRunJourney(JourneySite site, Browser browser)
+public sealed class ClaimRunJourney(JourneySite site, Browser browser) : IJourney
 {
     [JourneyTheory]
     [MemberData(nameof(JourneyLayouts.All), MemberType = typeof(JourneyLayouts))]
