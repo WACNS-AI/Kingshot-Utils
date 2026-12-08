@@ -1,9 +1,25 @@
 # Builds the app image for arm64 (AWS t4g servers) and amd64 on every push to main, and pushes it to the GitHub
 # Container Registry as :latest and :sha-<short commit>. Servers pull the tag named in /kingshot/IMAGE_TAG.
-# Pull requests build the same image without pushing it, so a broken Dockerfile shows up before merge.
+# Pull requests build the same image; a pull request from a branch of this repository pushes it as :tree-<git tree hash>
+# (a fork's cannot push, so it only builds), so a broken Dockerfile shows up before merge.
+#
+# REUSE RULE: a push to main (or a manual run without image_tag) does not build or test again when the code it would
+# build is byte-for-byte code that already passed. The changes job takes the commit's git tree hash (HEAD^{tree}: it
+# names every file's exact content, and nothing else) and looks for a pull request run of this workflow, from this
+# repository, that built and tested that same tree: its build job uploaded the artifact tested-image-<tree> with the
+# pushed image's digest, its test job and every other job but deploy succeeded, and that image (by digest) is in the
+# registry labelled with the tree. scripts/ci/tested-image.sh does every check. A pull request run tests GitHub's test
+# merge of the branch into main, so the trees match when main has not moved since that run (or the branch was up to
+# date): a merge then changes no file. If anything differs or cannot be proven, the run builds and tests everything as
+# before. When it reuses, build only re-tags that image as :latest and :sha-<merge commit> (retag.Dockerfile: the same
+# layers, with APP_COMMIT set to the merge commit), unit and journeys are skipped, and test still runs: it repeats the
+# checks against the GitHub API and says in its summary which run it relied on, so deploy and branch protection still
+# wait on a test job that only passes for code that passed every test.
+#
 # The unit shards run the xUnit suite in parallel, each against its own throwaway MySQL, the journeys run beside them, and
 # the test job passes only when all of them did; deploy waits for it, then polls /healthz until the new commit answers.
 # A manual run with image_tag redeploys an earlier image (skips build and test).
+# Deploy runs its three SSH commands over one connection and polls /healthz every 3 s.
 # A pull request or push that changes only docs (docs/** or *.md) skips build, test and deploy to save Actions minutes;
 # a skipped job still counts as passing for the required checks.
 name: image
@@ -22,6 +38,7 @@ on:
 permissions:
   contents: read
   packages: write
+  actions: read # the reuse rule reads earlier runs, their jobs and their artifacts
 
 jobs:
   # code=true unless every changed file is under docs/ or ends in .md (--no-renames: a file moved into docs/ counts
@@ -32,6 +49,11 @@ jobs:
     outputs:
       code: ${{ steps.diff.outputs.code }}
       playwright: ${{ steps.playwright.outputs.version }}
+      tree: ${{ steps.tree.outputs.tree }}
+      reuse: ${{ steps.reuse.outputs.reuse }}
+      reuse_image: ${{ steps.reuse.outputs.image }}
+      reuse_run_id: ${{ steps.reuse.outputs.run_id }}
+      reuse_artifact_id: ${{ steps.reuse.outputs.artifact_id }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -64,6 +86,34 @@ jobs:
           [ -n "$version" ] || { echo "::error::no Microsoft.Playwright version in Kingshot-Utils.Journeys.csproj"; exit 1; }
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
+      # The tree of the commit being built: on a pull request GitHub's test merge, on a push the pushed commit.
+      - id: tree
+        run: echo "tree=$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_OUTPUT"
+
+      # The reuse rule at the top of this file. Only for a push or a manual build; never for a pull request.
+      - name: Log in to the registry (to check a reusable image)
+        if: github.event_name != 'pull_request' && inputs.image_tag == '' && steps.diff.outputs.code == 'true'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - id: reuse
+        name: Already tested? (reuse rule)
+        if: github.event_name != 'pull_request' && inputs.image_tag == '' && steps.diff.outputs.code == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TREE: ${{ steps.tree.outputs.tree }}
+        run: |
+          found=$(bash scripts/ci/tested-image.sh find "$TREE")
+          echo "$found" | tee -a "$GITHUB_OUTPUT"
+          if grep -qx 'reuse=true' <<< "$found"; then
+            echo "Reusing the image tested by pull request run $(sed -n 's/^run_url=//p' <<< "$found") (same tree $TREE)." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No passed pull request run of tree $TREE: building and testing as usual." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
   build:
     needs: changes
     if: "!cancelled() && inputs.image_tag == '' && needs.changes.outputs.code != 'false'"
@@ -71,37 +121,95 @@ jobs:
       group: image-${{ github.ref }}
       cancel-in-progress: true
     runs-on: ubuntu-latest
+    env:
+      # A pull request pushes only from a branch of this repository: a fork's token cannot write packages.
+      PUSH: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+      REUSE: ${{ needs.changes.outputs.reuse == 'true' }}
+      TREE: ${{ needs.changes.outputs.tree }}
     steps:
       - uses: actions/checkout@v4
 
       - uses: docker/setup-buildx-action@v3
 
       - uses: docker/login-action@v3
-        if: github.event_name != 'pull_request'
+        if: env.PUSH == 'true'
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Image name (registry paths must be lower case)
-        id: name
-        run: echo "image=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+      # A pull request's image goes out only as :tree-<tree>; a push or manual run gets the usual tags.
+      - name: Tags
+        id: tags
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          [[ "$TREE" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::no tree hash from the changes job"; exit 1; }
+          if [ "$EVENT" = pull_request ]; then
+            tags="$image:tree-$TREE"
+          else
+            tags=$(printf '%s:%s\n%s:sha-%s' "$image" \
+              "$([ "$GITHUB_REF" = refs/heads/main ] && echo latest || echo unpublished)" "$image" "${GITHUB_SHA::7}")
+          fi
+          { echo "image=$image"; echo "tags<<EOF"; echo "$tags"; echo EOF; } >> "$GITHUB_OUTPUT"
 
-      - name: Short commit
-        id: sha
-        run: echo "short=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
-
-      - uses: docker/build-push-action@v6
+      - id: build
+        if: env.REUSE != 'true'
+        uses: docker/build-push-action@v6
         with:
           context: .
           platforms: linux/arm64,linux/amd64
-          push: ${{ github.event_name != 'pull_request' }}
+          push: ${{ env.PUSH == 'true' }}
           build-args: GIT_SHA=${{ github.sha }}
-          tags: |
-            ${{ steps.name.outputs.image }}:${{ github.ref == 'refs/heads/main' && 'latest' || 'unpublished' }}
-            ${{ steps.name.outputs.image }}:sha-${{ steps.sha.outputs.short }}
+          labels: kingshot.tree=${{ env.TREE }}
+          tags: ${{ steps.tags.outputs.tags }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      # What a later push to main needs to find and trust this image (reuse rule): the digest pins the exact image, so
+      # moving the tree tag afterwards changes nothing. Uploaded only once the image is pushed.
+      - name: Record the pushed image for reuse
+        if: github.event_name == 'pull_request' && env.PUSH == 'true'
+        env:
+          IMAGE: ${{ steps.tags.outputs.image }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::no digest for the pushed image"; exit 1; }
+          mkdir -p tested-image
+          printf 'tree=%s\nimage=%s\ndigest=%s\ncommit=%s\n' "$TREE" "$IMAGE" "$DIGEST" "$GITHUB_SHA" > tested-image/tested-image.txt
+          cat tested-image/tested-image.txt
+          echo "Pushed \`$IMAGE:tree-$TREE\` (\`$DIGEST\`). A push to main with this same tree deploys it without building or testing again, if this run passes." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the record
+        if: github.event_name == 'pull_request' && env.PUSH == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: tested-image-${{ env.TREE }}
+          path: tested-image/tested-image.txt
+          retention-days: 30
+
+      # Reuse rule: the tested image, under this commit's tags. retag.Dockerfile changes only APP_COMMIT (no RUN step, so
+      # no layer is rebuilt and both platforms take seconds).
+      - name: Re-tag the tested image (reuse rule)
+        if: env.REUSE == 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: .github/docker
+          file: .github/docker/retag.Dockerfile
+          platforms: linux/arm64,linux/amd64
+          push: true
+          build-args: |
+            BASE=${{ needs.changes.outputs.reuse_image }}
+            GIT_SHA=${{ github.sha }}
+          tags: ${{ steps.tags.outputs.tags }}
+
+      - name: Summary (reuse rule)
+        if: env.REUSE == 'true'
+        env:
+          BASE: ${{ needs.changes.outputs.reuse_image }}
+        run: |
+          echo "Not rebuilt: tagged \`$BASE\` (tested for tree \`$TREE\`) as this commit's image, with APP_COMMIT=$GITHUB_SHA." >> "$GITHUB_STEP_SUMMARY"
 
   # The xUnit suite, split over parallel machines. Each shard runs the test classes TestShards gives it
   # (Kingshot-Utils.Tests/Infrastructure/TestShards.cs: whole classes, the same split in every shard) on its own throwaway
@@ -114,7 +222,9 @@ jobs:
   unit:
     name: unit (shard ${{ matrix.shard }})
     needs: changes
-    if: "!cancelled() && inputs.image_tag == '' && needs.changes.outputs.code != 'false' && vars.RUN_TESTS != 'false'"
+    if: >-
+      !cancelled() && inputs.image_tag == '' && needs.changes.outputs.code != 'false' && vars.RUN_TESTS != 'false'
+      && needs.changes.outputs.reuse != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -231,7 +341,9 @@ jobs:
   journeys:
     name: journeys (shard ${{ matrix.shard }})
     needs: changes
-    if: "!cancelled() && inputs.image_tag == '' && needs.changes.outputs.code != 'false' && vars.RUN_TESTS != 'false'"
+    if: >-
+      !cancelled() && inputs.image_tag == '' && needs.changes.outputs.code != 'false' && vars.RUN_TESTS != 'false'
+      && needs.changes.outputs.reuse != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -308,7 +420,9 @@ jobs:
           if-no-files-found: ignore
 
   # The one check the rest depends on: branch protection, deploy and anything watching "test" see this job. It passes only
-  # when every unit shard and the journeys passed and the shards together ran every discovered test exactly once.
+  # when every unit shard and the journeys passed and the shards together ran every discovered test exactly once, or,
+  # under the reuse rule (top of this file), when it has checked again that an earlier run did all that for this exact
+  # tree; then it says so in its summary.
   test:
     needs: [changes, unit, journeys]
     if: "!cancelled() && inputs.image_tag == '' && needs.changes.outputs.code != 'false' && vars.RUN_TESTS != 'false'"
@@ -316,17 +430,42 @@ jobs:
     env:
       UNIT_SHARDS: 8
       JOURNEY_SHARDS: 3
+      REUSE: ${{ needs.changes.outputs.reuse == 'true' }}
     steps:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: scripts/ci
 
+      # Reuse rule: unit and journeys were skipped because this tree already passed them; prove it again here.
+      - name: Log in to the registry (reuse rule)
+        if: env.REUSE == 'true'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Tests passed for this exact code in an earlier run (reuse rule)
+        if: env.REUSE == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TREE: ${{ needs.changes.outputs.tree }}
+          RUN_ID: ${{ needs.changes.outputs.reuse_run_id }}
+          ARTIFACT_ID: ${{ needs.changes.outputs.reuse_artifact_id }}
+          IMAGE: ${{ needs.changes.outputs.reuse_image }}
+        run: |
+          set -o pipefail
+          [ "$(git rev-parse 'HEAD^{tree}')" = "$TREE" ] || { echo "::error::checked-out tree is not $TREE"; exit 1; }
+          bash scripts/ci/tested-image.sh verify "$TREE" "$RUN_ID" "$ARTIFACT_ID" "$IMAGE" | tee -a "$GITHUB_STEP_SUMMARY"
+
       - uses: actions/download-artifact@v4
+        if: env.REUSE != 'true'
         with:
           pattern: test-results-*
           path: results
 
       - name: Every test ran exactly once
+        if: env.REUSE != 'true'
         run: |
           set -o pipefail
           gather() { # <artifact prefix> <shards> <folder>
@@ -344,13 +483,13 @@ jobs:
           exit $status
 
       - name: Summary
-        if: always()
+        if: always() && env.REUSE != 'true'
         run: if [ -s coverage.md ]; then cat coverage.md >> "$GITHUB_STEP_SUMMARY"; fi
 
       # Each class's time in this run, for balancing the shards: copy these over the projects' shard-weights files when the
       # shards' times drift apart.
       - name: Fresh shard weights
-        if: always()
+        if: always() && env.REUSE != 'true'
         run: |
           mkdir -p weights
           find results -path '*test-results-shard-*' -name results.trx -print0 \
@@ -359,7 +498,7 @@ jobs:
             | xargs -0 -r python3 scripts/ci/test-shard-weights.py weights/Kingshot-Utils.Journeys.shard-weights.txt
 
       - name: Upload shard weights
-        if: always()
+        if: always() && env.REUSE != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: shard-weights
@@ -368,7 +507,7 @@ jobs:
 
       # Every shard's and the journeys' results in one artifact, under the name the single test job used.
       - name: Upload results
-        if: always()
+        if: always() && env.REUSE != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: test-results
@@ -376,7 +515,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Every part passed
-        if: always()
+        if: always() && env.REUSE != 'true'
         env:
           UNIT: ${{ needs.unit.result }}
           JOURNEYS: ${{ needs.journeys.result }}
@@ -459,11 +598,16 @@ jobs:
         env:
           DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        # The same three commands as always, over one SSH connection (ControlMaster): each new connection to the server
+        # took several seconds (the three together about 20 s). What setup.sh does on the server is unchanged.
         run: |
-          ssh -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$HOME/.ssh/kingshot_known_hosts" -o GlobalKnownHostsFile=/dev/null "ubuntu@$DEPLOY_HOST" "rm -rf /tmp/kingshot-deploy"
-          scp -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$HOME/.ssh/kingshot_known_hosts" -o GlobalKnownHostsFile=/dev/null -r deploy/oracle "ubuntu@$DEPLOY_HOST:/tmp/kingshot-deploy"
+          opts=(-o StrictHostKeyChecking=yes -o UserKnownHostsFile="$HOME/.ssh/kingshot_known_hosts" -o GlobalKnownHostsFile=/dev/null
+                -o ControlMaster=auto -o ControlPath="$HOME/.ssh/cm-%C" -o ControlPersist=120)
+          ssh "${opts[@]}" "ubuntu@$DEPLOY_HOST" "rm -rf /tmp/kingshot-deploy"
+          scp "${opts[@]}" -r deploy/oracle "ubuntu@$DEPLOY_HOST:/tmp/kingshot-deploy"
           printf '%s\n%s\n' "${{ github.actor }}" "$TOKEN" \
-            | ssh -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$HOME/.ssh/kingshot_known_hosts" -o GlobalKnownHostsFile=/dev/null "ubuntu@$DEPLOY_HOST" 'sudo bash /tmp/kingshot-deploy/setup.sh'
+            | ssh "${opts[@]}" "ubuntu@$DEPLOY_HOST" 'sudo bash /tmp/kingshot-deploy/setup.sh'
+          ssh "${opts[@]}" -O exit "ubuntu@$DEPLOY_HOST" 2>/dev/null || true
 
       # The public address answers 502 or the old commit while the new container starts, so every failure here
       # (curl error, non-JSON, wrong commit) just means "not yet" until the deadline.
@@ -484,7 +628,7 @@ jobs:
               exit 0
             fi
             [ $((SECONDS - start)) -ge "$READY_TIMEOUT_SECONDS" ] && break
-            sleep 10
+            sleep 3 # the new container usually answers within about 12 s; a 10 s poll could add almost 10 more
           done
           echo "::error::not ready after $((SECONDS - start)) s: last status $status, body $(head -c 200 body 2>/dev/null)"
           exit 1
