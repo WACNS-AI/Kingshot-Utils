@@ -67,7 +67,12 @@ public sealed class OneTapSignupTests
                     NickName = "Aisha",
                     Kid = 1241,
                     Power = 9_000_000,
-                    Alliance = new PlayerAllianceDto { Aid = 77, Abbr = "NAM", Name = "Nam" },
+                    Alliance = new PlayerAllianceDto
+                    {
+                        Aid = 77,
+                        Abbr = "NAM",
+                        Name = "Nam",
+                    },
                 },
             },
             MightPulseJson.Options
@@ -84,14 +89,20 @@ public sealed class OneTapSignupTests
             VALUES (@key, 'player', @json, 'Ok', @now, 0)
             ON DUPLICATE KEY UPDATE payload = VALUES(payload), status = 'Ok', fetched_utc = VALUES(fetched_utc)
             """,
-            new { key = "player:governor:" + governorId, json = PlayerJson(governorId), now = DateTime.UtcNow }
+            new
+            {
+                key = "player:governor:" + governorId,
+                json = PlayerJson(governorId),
+                now = DateTime.UtcNow,
+            }
         );
         await env.Get<GovernorLinkStore>().LinkAsync(s.UserId!.Value, governorId);
         return s;
     }
 
     /// <summary>For other test classes: a signed-in account with a linked, stored player.</summary>
-    internal static Task<UserSession> LinkedForTestsAsync(EventsEnv env, string governorId, string key) => LinkedAsync(env, governorId, key);
+    internal static Task<UserSession> LinkedForTestsAsync(EventsEnv env, string governorId, string key) =>
+        LinkedAsync(env, governorId, key);
 
     private static async Task<string> PageAsync(UserSession s, string path)
     {
@@ -127,11 +138,15 @@ public sealed class OneTapSignupTests
         using var env = NewEnv();
         Assert.Equal(
             1,
-            await env.Db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'event_signups' AND column_name = 'user_id' AND is_nullable = 'YES'")
+            await env.Db.ExecuteScalarAsync<int>(
+                "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'event_signups' AND column_name = 'user_id' AND is_nullable = 'YES'"
+            )
         );
         Assert.Equal(
             1,
-            await env.Db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'event_signups' AND index_name = 'ix_event_signups_user' AND seq_in_index = 1")
+            await env.Db.ExecuteScalarAsync<int>(
+                "SELECT COUNT(*) FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'event_signups' AND index_name = 'ix_event_signups_user' AND seq_in_index = 1"
+            )
         );
     }
 
@@ -152,7 +167,10 @@ public sealed class OneTapSignupTests
         Assert.Equal(SignupResult.Saved, outcome.Result);
         Assert.Equal(0, env.MightPulse.Player.Calls);
         var row = Assert.Single(await env.Signups.ListAsync(ev.Id));
-        Assert.Equal((Gid, "Aisha", 1241, "NAM", 9_000_000L, user), (row.GovernorId, row.Nickname, row.Kid, row.AllianceTag, row.Power, row.UserId));
+        Assert.Equal(
+            (Gid, "Aisha", 1241, "NAM", 9_000_000L, user),
+            (row.GovernorId, row.Nickname, row.Kid, row.AllianceTag, row.Power, row.UserId)
+        );
         Assert.Equal([18, 19], row.Hours);
         // The account now owns the entry: the same member changes it without any token.
         var again = await env.Signups.SubmitAsync(ev, type, Answers(20), null, me, SignupActor.From(me));
@@ -201,8 +219,12 @@ public sealed class OneTapSignupTests
         var noHours = await AskingAsync(env, hours: false, slug: "one-tap-b");
         Assert.Null((await env.Signups.LastAnswersAsync(Gid, noHours, TimeSpan.FromDays(180)))!.Hours);
 
-        env.Clock.Advance(TimeSpan.FromDays(181));
-        Assert.Null(await env.Signups.LastAnswersAsync(Gid, asks, TimeSpan.FromDays(180)));
+        // Two days on, the entry is outside a one-day window but still inside a three-day one. A short window rather than
+        // the 180 days above: advancing the site's fake clock by 181 days fires every periodic background timer for each
+        // period in between, which took this one test 45-90 s in CI.
+        env.Clock.Advance(TimeSpan.FromDays(2));
+        Assert.Null(await env.Signups.LastAnswersAsync(Gid, asks, TimeSpan.FromDays(1)));
+        Assert.Equal([18, 19], (await env.Signups.LastAnswersAsync(Gid, asks, TimeSpan.FromDays(3)))!.Hours);
         Assert.Null(await env.Signups.LastAnswersAsync(Other, asks, TimeSpan.FromDays(180)));
     }
 
@@ -273,11 +295,20 @@ public sealed class OneTapSignupTests
         Assert.Null(before.Slot);
 
         await env.Db.ExecuteAsync("UPDATE events SET lineup_published_utc = @now WHERE id = @id", new { now = env.Now, id = ev.Id });
-        await env.Db.ExecuteAsync("INSERT INTO event_lineup_slots (event_id, governor_id, team, row_no, captain, reason) VALUES (@e, @g, 2, 0, TRUE, 'captain')", new { e = ev.Id, g = Gid });
+        await env.Db.ExecuteAsync(
+            "INSERT INTO event_lineup_slots (event_id, governor_id, team, row_no, captain, reason) VALUES (@e, @g, 2, 0, TRUE, 'captain')",
+            new { e = ev.Id, g = Gid }
+        );
         var captain = Assert.Single((await query.MineAsync(me, false, new PageRequest(1, 10))).Items).Slot!;
-        Assert.Equal((2, 0, true, false, "Team 2", "Captain"), (captain.Team, captain.Row, captain.Captain, captain.Bench, captain.TeamLabel, captain.RowLabel));
+        Assert.Equal(
+            (2, 0, true, false, "Team 2", "Captain"),
+            (captain.Team, captain.Row, captain.Captain, captain.Bench, captain.TeamLabel, captain.RowLabel)
+        );
 
-        await env.Db.ExecuteAsync("UPDATE event_lineup_slots SET team = 0, row_no = 0, captain = FALSE WHERE event_id = @e", new { e = ev.Id });
+        await env.Db.ExecuteAsync(
+            "UPDATE event_lineup_slots SET team = 0, row_no = 0, captain = FALSE WHERE event_id = @e",
+            new { e = ev.Id }
+        );
         var bench = Assert.Single((await query.MineAsync(me, false, new PageRequest(1, 10))).Items).Slot!;
         Assert.Equal((0, true, "Bench", ""), (bench.Team, bench.Bench, bench.TeamLabel, bench.RowLabel));
 
