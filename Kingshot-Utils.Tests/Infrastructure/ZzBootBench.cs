@@ -35,7 +35,7 @@ public sealed class ZzBootBench(ITestOutputHelper output)
         {
             var starts = File.ReadAllLines(zzp)
                 .Select(l => l.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(kv => kv.Split('=')).Where(kv => kv.Length == 2).ToList())
-                .Where(l => l.Count == 9)
+                .Where(l => l.Count == 17)
                 .ToList();
             var phaseNames = starts[0].Select(kv => kv[0]).ToArray();
             var deltas = starts

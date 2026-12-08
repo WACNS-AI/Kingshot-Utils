@@ -175,6 +175,7 @@ app.UseForwardedHeaders();
 
 // /healthz answers here, before anything that reads settings from the database (Diagnostics/HealthEndpoint.cs).
 app.UseHealthz();
+ZzMark("p-healthz");
 
 // Before the request log and the IP block: an outage in a later middleware still answers with the branded error page.
 if (!app.Environment.IsDevelopment())
@@ -207,6 +208,7 @@ app.UseMiddleware<Kingshot_Utils.Features.Access.IpBlockMiddleware>();
 
 // Security headers on every response from here on: pages, static files, error and status pages.
 Kingshot_Utils.Security.SecurityHeaders.UseSecurityHeaders(app, app.Environment.IsDevelopment());
+ZzMark("p-secheaders");
 
 // Just inside the exception handler (the developer page in Development): records an unhandled exception under the
 // trace id the error page shows, then rethrows so the page still renders.
@@ -216,6 +218,7 @@ app.UseHttpsRedirection();
 
 // Bodiless 4xx/5xx (unmatched routes, the live-API rate limit) become localized pages in the site layout.
 app.UseStatusCodePagesWithReExecute("/status/{0}");
+ZzMark("p-statuspages");
 
 // The re-run of a bodiless error replaces the endpoint; keep the original one for the request log's route.
 app.Use(
@@ -238,11 +241,13 @@ app.UseMiddleware<SiteRequestLocalizationMiddleware>();
 app.UseMiddleware<Kingshot_Utils.Features.Shell.LegacyRedirectMiddleware>(); // old, moved addresses answer with a redirect before routing (Features/Shell/LegacyRedirects.cs)
 app.UseMiddleware<NumberStyleMiddleware>(); // the language's number style on CurrentCulture, so every ToString("N0") prints like the helpers (Localization/LanguageNumberStyles.cs)
 app.UseRouting();
+ZzMark("p-routing");
 app.UseMiddleware<Kingshot_Utils.Diagnostics.RequestDeadlineMiddleware>(); // a request that runs past its deadline is answered 503 (Diagnostics/RequestDeadline.cs)
 app.UseVersionedAssetCaching(); // ?v= files: cached for a year (Security/VersionedAssetCaching.cs)
 
 app.UseMiddleware<ProviderCallbackGuard>(); // a disabled provider's callback path is a 404, before its handler can answer
 app.UseAuthentication();
+ZzMark("p-authn");
 
 // The break-glass Admin cookie counts as an owner everywhere (layout, CurrentVisitor), not only on pages that name its scheme.
 app.Use(
@@ -264,15 +269,18 @@ app.Use(
 );
 app.UseMiddleware<Kingshot_Utils.Features.ViewAs.ViewAsMiddleware>(); // "View as user": the one place the visitor is swapped (Features/ViewAs)
 app.UseAuthorization();
+ZzMark("p-authz");
 app.UseMiddleware<Kingshot_Utils.Features.Me.UserLocaleMiddleware>(); // a signed-in user's saved language on a device with no language cookie (Features/Me)
 app.UseMiddleware<Kingshot_Utils.Features.ViewAs.ViewAsReassertMiddleware>(); // a scheme-named [Authorize] re-reads the owner's cookie; put the target back
 app.UseMiddleware<Kingshot_Utils.Features.Access.HomeLimitExemptionMiddleware>(); // before the limiter: it awaits the reads the live-API partitioner must not block on
 app.UseRateLimiter();
+ZzMark("p-ratelimiter");
 
 // Files are served at the client's pace, so a slow link must not be cut off by the page deadline.
 app.MapStaticAssets()
     .AllowAnonymous()
     .WithMetadata(new Kingshot_Utils.Diagnostics.RequestDeadlineAttribute(Kingshot_Utils.Diagnostics.DeadlineKind.None));
+ZzMark("p-staticassets");
 
 app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}").WithStaticAssets();
 
