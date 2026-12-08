@@ -32,13 +32,22 @@ public sealed class SpeedTests(SpeedSite env, ITestOutputHelper output) : IClass
         var sample = RouteCatalog.All.Single(s => s.Template == template);
         using var counter = QueryCounter.Start(env.DatabaseName);
 
-        // The fewest of two requests: a shell cache that lapses on the clock (the settings, the codes badge, the changelog dots, the
-        // schedule, the plan rates, the Needs-you badge) is read again by whichever request finds it stale, and that is one request
-        // in many. What the page itself runs is in both.
-        var queries = (await PageProbe.RepeatedQueriesAsync(env, sample, counter, 2)).Min();
+        // One request after a warm-up. The site's clock stands still (SpeedSite), so the frame caches the warm-up filled are
+        // still filled, and the count is the page's own commands, the same on every run.
+        var queries = await PageProbe.QueriesAsync(env, sample, counter);
 
         output.WriteLine($"SPEED|{template}|{queries}|-");
         var ceiling = SpeedCeilings.Load()[template];
-        Assert.True(queries <= ceiling.Queries, $"{template}: {queries} queries, ceiling {ceiling.Queries} (in {SpeedCeilings.FileName})");
+        Assert.True(
+            queries <= ceiling.Queries,
+            $"{template}: {queries} queries, ceiling {ceiling.Queries} (in {SpeedCeilings.FileName}). The commands:{Environment.NewLine}"
+                + string.Join(Environment.NewLine, counter.LastStatements.Select(sql => "  " + Shorten(sql)))
+        );
+    }
+
+    private static string Shorten(string sql)
+    {
+        var line = string.Join(' ', sql.Split((char[])['\r', '\n', ' ', '\t'], StringSplitOptions.RemoveEmptyEntries));
+        return line.Length <= 160 ? line : line[..160] + "...";
     }
 }

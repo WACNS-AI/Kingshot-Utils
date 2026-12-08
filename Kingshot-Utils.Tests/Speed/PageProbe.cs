@@ -4,13 +4,26 @@ using Kingshot_Utils.Tests.Admin;
 using Kingshot_Utils.Tests.Infrastructure;
 using Kingshot_Utils.Tests.Pages;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Time.Testing;
 using MySqlConnector;
 
 namespace Kingshot_Utils.Tests.Speed;
 
-/// <summary>One seeded site and one client per kind of visitor, shared by the tests of a class.</summary>
+/// <summary>
+/// One seeded site and one client per kind of visitor, shared by the tests of a class. The site runs on a clock that stands
+/// still once the site is set up (<see cref="Clock"/>, also the clock of its memory cache). The page frame keeps what every
+/// page needs in caches that lapse on the clock (the settings, the codes badge, the changelog dots, the schedule, the plan
+/// rates, the Needs-you badge, the mood), and on a running clock whichever page was measured when one lapsed paid to read it
+/// again: the same page counted 3 commands on one run and 10 on the next. On a still clock the warm-up request fills them and
+/// they stay filled, so a page's count is its own work every time. The batch writers' timers and the log prunes run on that
+/// clock too, so they no longer tick at random: the tests flush the writers at fixed points (<see cref="SiteWriters"/>).
+/// </summary>
 public sealed class SpeedSite : IAsyncLifetime
 {
+    /// <summary>The site's clock: real time when the site is set up, then still.</summary>
+    public FakeTimeProvider Clock { get; } = new(DateTimeOffset.UtcNow);
+
     public SeededSite Site { get; private set; } = null!;
     public HttpClient Guest { get; private set; } = null!;
     public AdminSession Owner { get; private set; } = null!;
@@ -21,7 +34,13 @@ public sealed class SpeedSite : IAsyncLifetime
 
     public async Task InitializeAsync()
     {
-        Site = await SeededSite.CreateAsync();
+        Site = await SeededSite.CreateAsync(factory =>
+            factory.ConfigureTestServices(services =>
+            {
+                services.AddSingleton<TimeProvider>(Clock);
+                services.Configure<MemoryCacheOptions>(o => o.Clock = new StillClock(Clock));
+            })
+        );
         // Every probe request comes from the test host's one address, and a measurement makes hundreds of them, so the
         // per-IP limits (site-wide and per page) would turn the measurement into 429s. The test site takes the largest
         // values those settings allow; the limits themselves are not what is measured.
@@ -45,10 +64,21 @@ public sealed class SpeedSite : IAsyncLifetime
                 AppLogRetentionDays = 0,
             }
         );
+        // Seeding took real time; the site's clock catches up once (anything due then runs now, before any measurement) and
+        // then stays where it is.
+        Clock.SetUtcNow(DateTimeOffset.UtcNow);
         Guest = Site.Guest();
         Owner = await Site.OwnerAsync();
         User = await Site.UserAsync();
     }
+
+#pragma warning disable CS0618 // MemoryCacheOptions.Clock is the memory cache's only clock seam
+    /// <summary>The memory cache's clock, read from <see cref="Clock"/>.</summary>
+    private sealed class StillClock(TimeProvider time) : Microsoft.Extensions.Internal.ISystemClock
+    {
+        public DateTimeOffset UtcNow => time.GetUtcNow();
+    }
+#pragma warning restore CS0618
 
     async Task IAsyncLifetime.DisposeAsync()
     {
@@ -62,20 +92,44 @@ public sealed class SpeedSite : IAsyncLifetime
 internal static class PageProbe
 {
     /// <summary>Opens the page and checks it answers what the catalog says.</summary>
-    public static async Task OpenAsync(SpeedSite env, RouteSample sample)
+    public static Task OpenAsync(SpeedSite env, RouteSample sample) => OpenAsync(env, sample, null);
+
+    /// <summary>
+    /// Opens the page as <see cref="OpenAsync(SpeedSite, RouteSample)"/>; with <paramref name="trace"/> the request carries that
+    /// trace id (its <c>traceparent</c> header), so the site's commands for it are tagged with it.
+    /// </summary>
+    public static async Task OpenAsync(SpeedSite env, RouteSample sample, ActivityTraceId? trace)
     {
         var url = RouteCatalog.UrlFor(sample, env.Site);
-        using var response = sample.Access switch
+        var client = sample.Access switch
         {
-            PageAccess.Owner => await env.Owner.GetAsync(url),
-            PageAccess.User => await env.User.GetAsync(url),
-            _ => await env.Guest.GetAsync(url),
+            PageAccess.Owner => env.Owner.Client,
+            PageAccess.User => env.User.Client,
+            _ => env.Guest,
         };
-        Assert.True(
-            RouteCatalog.ExpectedStatus(sample) == (int)response.StatusCode,
-            $"{url}: status {(int)response.StatusCode}, expected {RouteCatalog.ExpectedStatus(sample)}"
-        );
+        if (trace is { } t)
+            client.DefaultRequestHeaders.TryAddWithoutValidation(TraceParent, $"00-{t.ToHexString()}-{ActivitySpanId.CreateRandom().ToHexString()}-01");
+        try
+        {
+            using var response = sample.Access switch
+            {
+                PageAccess.Owner => await env.Owner.GetAsync(url),
+                PageAccess.User => await env.User.GetAsync(url),
+                _ => await env.Guest.GetAsync(url),
+            };
+            Assert.True(
+                RouteCatalog.ExpectedStatus(sample) == (int)response.StatusCode,
+                $"{url}: status {(int)response.StatusCode}, expected {RouteCatalog.ExpectedStatus(sample)}"
+            );
+        }
+        finally
+        {
+            if (trace is not null)
+                client.DefaultRequestHeaders.Remove(TraceParent);
+        }
     }
+
+    private const string TraceParent = "traceparent";
 
     /// <summary>The commands one request causes, after a warm-up request whose writes and follow-up work are done.</summary>
     public static async Task<int> QueriesAsync(SpeedSite env, RouteSample sample, QueryCounter counter) =>
@@ -117,5 +171,5 @@ internal static class PageProbe
     }
 
     private static Task<int> CountAsync(SpeedSite env, RouteSample sample, QueryCounter counter) =>
-        counter.CountedAsync(() => SiteWriters.FlushAsync(env), () => OpenAsync(env, sample));
+        counter.CountedAsync(() => SiteWriters.FlushAsync(env), trace => OpenAsync(env, sample, trace));
 }
