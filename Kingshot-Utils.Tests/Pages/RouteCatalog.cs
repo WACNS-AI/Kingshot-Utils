@@ -90,6 +90,10 @@ public static class RouteCatalog
         new("kvk/{kid:int}", PageKind.Html, PageAccess.Anyone),
         new("kvk/go", PageKind.Redirect, PageAccess.Anyone),
         new("kvk/matchups", PageKind.Html, PageAccess.Anyone),
+        // The opponent dossier: a guest gets the feature's sign-in notice (200), not a redirect, since the owner may open it to everyone.
+        new("kvk/{kid:int}/opponent", PageKind.Html, PageAccess.Anyone),
+        // The menu's Opponent row: on to the visitor's own kingdom's dossier, or the KvK pick page.
+        new("kvk/opponent", PageKind.Redirect, PageAccess.Anyone),
         // S3-b: goes to /account while nav.plans_page_enabled is off (its default); the Plans page itself is unchanged behind that setting.
         new("plans", PageKind.Redirect, PageAccess.Anyone),
         new("players/{id}", PageKind.Html, PageAccess.Anyone),

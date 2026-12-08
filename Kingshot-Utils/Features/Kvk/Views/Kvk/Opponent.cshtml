@@ -362,7 +362,7 @@
                         {
                             var counted = c.Counted.ToString("N0", NumberHtmlExtensions.DisplayFormat());
                             var coverage = c.Total is > 0 and var total
-                                ? L["Kvk.Dossier.Coverage", counted, total.Value.ToString("N0", NumberHtmlExtensions.DisplayFormat())].Value
+                                ? L["Kvk.Dossier.Coverage", counted, total.ToString("N0", NumberHtmlExtensions.DisplayFormat())].Value
                                 : L["Kvk.Dossier.CoverageNoTotal", counted].Value;
                             <partial name="K/_DivisionStrip" model='new KDivisionStripVm(L["Kvk.Dossier.Divisions"].Value, c.Divisions.Select(x => new KDivisionVm(x.Label, x.Count)).ToList(), L["Kvk.Dossier.TcPrefix"].Value, coverage)' />
                             @if (c.Levels.Count > 0)
