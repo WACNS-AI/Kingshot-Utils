@@ -226,6 +226,31 @@ public class GiftCodeCheckTests
     }
 
     [Fact]
+    public async Task The_migration_counts_every_existing_expiry_as_the_owners_even_on_a_code_a_source_found()
+    {
+        using var env = new GiftCodeEnv();
+        // Before 0087 the owner could re-add a source's code with a date of their own and origin stayed 'source'.
+        var date = T0.UtcDateTime.AddDays(10);
+        await env.Db.ExecuteAsync(
+            "INSERT INTO gift_codes (code, status, expires_utc, first_seen_utc, published_utc, origin, found_by) VALUES "
+                + "('READDED1', 'active', @date, @now, @now, 'source', 'Beebom'), ('NODATE01', 'active', NULL, @now, @now, 'source', 'Beebom')",
+            new { date, now = T0.UtcDateTime }
+        );
+        var asm = typeof(Kingshot_Utils.Data.MigrationRunner).Assembly;
+        var resource = asm.GetManifestResourceNames().Single(n => n.EndsWith("0087_gift_source_kingshot_net_api.sql", StringComparison.Ordinal));
+        using var reader = new StreamReader(asm.GetManifestResourceStream(resource)!);
+        var sql = await reader.ReadToEndAsync();
+        var backfill = sql[sql.IndexOf("UPDATE gift_codes", StringComparison.Ordinal)..];
+        await env.Db.ExecuteAsync(backfill[..(backfill.IndexOf(';') + 1)]);
+
+        await env.Codes.RecordFoundAsync("READDED1", T0.UtcDateTime.AddDays(30), "API", null, publish: true);
+        await env.Codes.RecordFoundAsync("NODATE01", T0.UtcDateTime.AddDays(30), "API", null, publish: true);
+
+        Assert.Equal(date, (await env.Codes.FindAsync("READDED1"))!.ExpiresUtc);
+        Assert.Equal(T0.UtcDateTime.AddDays(30), (await env.Codes.FindAsync("NODATE01"))!.ExpiresUtc);
+    }
+
+    [Fact]
     public async Task A_source_with_robots_permission_is_read_and_the_run_log_says_robots_was_skipped()
     {
         using var env = new GiftCodeEnv().ServeDefaults();

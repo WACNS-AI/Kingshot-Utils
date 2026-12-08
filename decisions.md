@@ -4,7 +4,8 @@
 - Decided by: Claude, from the owner's rules for the kingshot.net API source
 - Why: a source's expiry now updates a known queued or listed code, not only one that had none. A specific date replaces
   none or a different day; a source's "no expiry" never clears a date; a date the owner typed is never overridden
-  (`gift_codes.expiry_origin` records 'owner' or 'source'; existing dates were credited to the code's origin). A listed
+  (`gift_codes.expiry_origin` records 'owner' or 'source'; every date set before it existed counts as the owner's,
+  since the owner could re-add a source's code with their own date without changing its origin). A listed
   code changes only for a source allowed to publish (trusted, or "publish everything"), the same rule that lets a source
   put codes on the list; an untrusted source may change only a queued code. Two dates on the same day keep the earlier,
   so a page that names only the day and an API with the exact time settle instead of swapping every run. A past date
