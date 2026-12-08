@@ -26,8 +26,18 @@ public sealed class GameDataStoreTests
     }
 
     private static GameTableDraft Draft(string slug, params (string Key, long Value)[] rows) =>
-        new(slug, new Dictionary<string, string> { ["en"] = "Test" }, null, [new("n", GameColumnTypes.Long)], "src", null, new DateOnly(2026, 12, 1), null, 5,
-            rows.Select(r => new GameRowDraft(r.Key, new Dictionary<string, object?> { ["n"] = r.Value })).ToList());
+        new(
+            slug,
+            new Dictionary<string, string> { ["en"] = "Test" },
+            null,
+            [new("n", GameColumnTypes.Long)],
+            "src",
+            null,
+            new DateOnly(2026, 12, 1),
+            null,
+            5,
+            rows.Select(r => new GameRowDraft(r.Key, new Dictionary<string, object?> { ["n"] = r.Value })).ToList()
+        );
 
     [Fact]
     public async Task TheSeederFillsTheAdvisorTablesOnStartAndIGameDataReadsThem()
@@ -53,8 +63,28 @@ public sealed class GameDataStoreTests
         var db = f.Services.GetRequiredService<IMySqlDb>();
         var store = f.Services.GetRequiredService<GameDataStore>();
         var table = (await store.LoadAsync(GameTables.BuildingCosts))!;
-        var edited = new GameTableDraft(table.Slug, table.Names, table.Descriptions, table.Columns, table.SourceText, table.SourceUrl, table.CheckedOn, table.LicenseNote, table.SortOrder,
-            [new GameRowDraft("townCenter:26", new Dictionary<string, object?> { ["building"] = "townCenter", ["level"] = 26, ["seconds"] = 1 })]);
+        var edited = new GameTableDraft(
+            table.Slug,
+            table.Names,
+            table.Descriptions,
+            table.Columns,
+            table.SourceText,
+            table.SourceUrl,
+            table.CheckedOn,
+            table.LicenseNote,
+            table.SortOrder,
+            [
+                new GameRowDraft(
+                    "townCenter:26",
+                    new Dictionary<string, object?>
+                    {
+                        ["building"] = "townCenter",
+                        ["level"] = 26,
+                        ["seconds"] = 1,
+                    }
+                ),
+            ]
+        );
         await store.SaveAsync(edited, "owner");
 
         var seeder = f.Services.GetServices<IHostedService>().OfType<GameDataSeeder>().Single();
@@ -74,7 +104,15 @@ public sealed class GameDataStoreTests
         var clock = new FakeTimeProvider(new DateTimeOffset(2026, 12, 7, 10, 0, 0, TimeSpan.Zero));
         var store = new GameDataStore(db, clock);
         var events = new Capture();
-        var seeder = new GameDataSeeder(store, [new OneSeed(Draft("extra", ("a", 1)))], db, events, f.Services.GetRequiredService<ISettings>(), clock, NullLogger<GameDataSeeder>.Instance);
+        var seeder = new GameDataSeeder(
+            store,
+            [new OneSeed(Draft("extra", ("a", 1)))],
+            db,
+            events,
+            f.Services.GetRequiredService<ISettings>(),
+            clock,
+            NullLogger<GameDataSeeder>.Instance
+        );
         Assert.Equal(["extra"], await seeder.RunAsync(CancellationToken.None));
         Assert.Empty(await seeder.RunAsync(CancellationToken.None));
         Assert.Equal("extra", Assert.Single(events.Changes).Slug);
@@ -101,12 +139,25 @@ public sealed class GameDataStoreTests
 
         var loaded = (await store.LoadAsync("hist"))!;
         Assert.Equal(["b"], loaded.Rows.Select(r => r.RowKey));
-        Assert.Equal(4, await db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM game_row_history h JOIN game_tables t ON t.id = h.table_id WHERE t.slug = 'hist'"));
-        Assert.Equal(1, await db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM game_row_history h WHERE h.new_json IS NULL AND h.row_key = 'a'"));
+        Assert.Equal(
+            4,
+            await db.ExecuteScalarAsync<int>(
+                "SELECT COUNT(*) FROM game_row_history h JOIN game_tables t ON t.id = h.table_id WHERE t.slug = 'hist'"
+            )
+        );
+        Assert.Equal(
+            1,
+            await db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM game_row_history h WHERE h.new_json IS NULL AND h.row_key = 'a'")
+        );
 
         clock.Advance(TimeSpan.FromDays(40));
         await store.PurgeHistoryAsync(40); // the three lines of day 0 are 41 days old; the removal on day 1 is exactly 40 days old and stays
-        Assert.Equal(1, await db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM game_row_history h JOIN game_tables t ON t.id = h.table_id WHERE t.slug = 'hist'"));
+        Assert.Equal(
+            1,
+            await db.ExecuteScalarAsync<int>(
+                "SELECT COUNT(*) FROM game_row_history h JOIN game_tables t ON t.id = h.table_id WHERE t.slug = 'hist'"
+            )
+        );
     }
 
     [Fact]
@@ -121,8 +172,51 @@ public sealed class GameDataStoreTests
         var row = Assert.Single((await store.LoadAsync("casey"))!.Rows);
         Assert.Equal("abc", row.RowKey);
         Assert.Equal(2L, row.Long("n"));
-        Assert.Equal(0, await db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM game_row_history h JOIN game_tables t ON t.id = h.table_id WHERE t.slug = 'casey' AND h.new_json IS NULL"));
+        Assert.Equal(
+            0,
+            await db.ExecuteScalarAsync<int>(
+                "SELECT COUNT(*) FROM game_row_history h JOIN game_tables t ON t.id = h.table_id WHERE t.slug = 'casey' AND h.new_json IS NULL"
+            )
+        );
         await Assert.ThrowsAsync<ArgumentException>(() => store.SaveAsync(Draft("casey", ("x", 1), ("X", 2)), "owner"));
+    }
+
+    [Fact]
+    public async Task ATableLargerThanOneStatementKeepsEveryRowItsPositionAndItsHistoryOrder()
+    {
+        // Rows and history lines are written several hundred to a statement (GameDataStore.RowsPerStatement); 1,203 rows
+        // need three statements with a part-filled last one, and the second save removes more rows than one statement holds.
+        using var f = new SiteFactory();
+        var db = f.Services.GetRequiredService<IMySqlDb>();
+        var store = new GameDataStore(db, new FakeTimeProvider(new DateTimeOffset(2026, 12, 7, 10, 0, 0, TimeSpan.Zero)));
+        var all = Enumerable.Range(0, 1203).Select(i => ($"row-{i:0000}", (long)i)).ToArray();
+        await store.SaveAsync(Draft("big", all), "owner");
+
+        var loaded = (await store.LoadAsync("big"))!;
+        Assert.Equal(all.Select(r => r.Item1), loaded.Rows.Select(r => r.RowKey));
+        Assert.Equal(Enumerable.Range(0, 1203), loaded.Rows.Select(r => r.Position));
+        Assert.Equal(all.Select(r => (long?)r.Item2), loaded.Rows.Select(r => r.Long("n")));
+        var added = await db.QueryAsync<string>(
+            "SELECT h.row_key FROM game_row_history h JOIN game_tables t ON t.id = h.table_id WHERE t.slug = 'big' ORDER BY h.id"
+        );
+        Assert.Equal(all.Select(r => r.Item1), added); // one line per row, in the draft's order
+
+        // Keep the last 100 in reverse order, change one of them, add one: 1,103 removed, 1 changed, 1 added.
+        var kept = all[^100..].Reverse().Select(r => r.Item1 == "row-1202" ? (r.Item1, -1L) : r).Append(("new", 7L)).ToArray();
+        await store.SaveAsync(Draft("big", kept), "owner");
+
+        loaded = (await store.LoadAsync("big"))!;
+        Assert.Equal(kept.Select(r => r.Item1), loaded.Rows.Select(r => r.RowKey));
+        Assert.Equal(kept.Select(r => (long?)r.Item2), loaded.Rows.Select(r => r.Long("n")));
+        var second = await db.QueryAsync<(string Key, bool Added, bool Removed)>(
+            "SELECT h.row_key, h.old_json IS NULL, h.new_json IS NULL FROM game_row_history h JOIN game_tables t ON t.id = h.table_id "
+                + "WHERE t.slug = 'big' ORDER BY h.id LIMIT 100000 OFFSET 1203"
+        );
+        Assert.Equal(1105, second.Count);
+        Assert.Equal(("row-1202", false, false), second[0]); // the changed row comes first: it is first in the draft
+        Assert.Equal(("new", true, false), second[1]);
+        Assert.All(second.Skip(2), line => Assert.True(line.Removed));
+        Assert.Equal(all[..1103].Select(r => r.Item1).Order(), second.Skip(2).Select(line => line.Key).Order());
     }
 
     private sealed class OneSeed(GameTableDraft draft) : IGameTableSeedSource

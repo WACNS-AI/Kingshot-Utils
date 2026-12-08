@@ -1,5 +1,5 @@
-using Kingshot_Utils.DomainEvents;
 using Kingshot_Utils.Data;
+using Kingshot_Utils.DomainEvents;
 using Kingshot_Utils.Settings;
 
 namespace Kingshot_Utils.GameData;
@@ -10,8 +10,14 @@ namespace Kingshot_Utils.GameData;
 /// A failure is logged and never stops the site from starting; the Advisor then shows "no data" for what is missing.
 /// </summary>
 public sealed class GameDataSeeder(
-    GameDataStore store, IEnumerable<IGameTableSeedSource> sources, IMySqlDb db, IDomainEventPublisher events, ISettings settings, TimeProvider clock,
-    ILogger<GameDataSeeder> logger) : IHostedService
+    GameDataStore store,
+    IEnumerable<IGameTableSeedSource> sources,
+    IMySqlDb db,
+    IDomainEventPublisher events,
+    ISettings settings,
+    TimeProvider clock,
+    ILogger<GameDataSeeder> logger
+) : IHostedService
 {
     public const string SeededBy = "system:seed";
 
@@ -31,10 +37,19 @@ public sealed class GameDataSeeder(
     public async Task<IReadOnlyList<string>> RunAsync(CancellationToken ct)
     {
         var written = new List<string>();
-        foreach (var seed in sources.SelectMany(s => s.Seeds()))
+        var seeds = sources.SelectMany(s => s.Seeds()).ToList();
+        // One read for every seed's flag: a start that has nothing to seed (every start but the first) asks the database once.
+        var flagged = (
+            await db.QueryAsync<string>(
+                "SELECT name FROM crawl_state WHERE name IN @flags",
+                new { flags = seeds.Select(s => FlagName(s.Slug)).ToArray() },
+                ct: ct
+            )
+        ).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var seed in seeds)
         {
             var flag = FlagName(seed.Slug);
-            if (await db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM crawl_state WHERE name = @flag", new { flag }, ct) > 0)
+            if (!flagged.Add(flag)) // flagged before this start, or by an earlier seed of this run with the same slug
                 continue;
             if (!await store.ExistsAsync(seed.Slug, ct))
             {
@@ -45,7 +60,9 @@ public sealed class GameDataSeeder(
 
             await db.ExecuteAsync(
                 "INSERT INTO crawl_state (name, value, updated_utc) VALUES (@flag, '1', @now) AS new ON DUPLICATE KEY UPDATE value = new.value, updated_utc = new.updated_utc",
-                new { flag, now = clock.GetUtcNow().UtcDateTime }, ct);
+                new { flag, now = clock.GetUtcNow().UtcDateTime },
+                ct
+            );
         }
 
         await store.PurgeHistoryAsync(await settings.GetAsync(GameDataSettings.HistoryKeepDays, ct), ct);
