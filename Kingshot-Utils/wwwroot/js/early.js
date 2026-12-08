@@ -17,4 +17,12 @@ document.documentElement.classList.add("js");
         }
     };
     for (const type of ["pageswap", "pagereveal"]) addEventListener(type, (e) => e.viewTransition && swallow(e.viewTransition));
+
+    // Chromium can also drop the new page's inbound transition at reveal (its opt-in not resolved yet): pagereveal then carries no
+    // viewTransition, so nothing above can reach the transition, yet its promises still reject, unhandled. Only that rejection (the
+    // browser's own InvalidStateError from an aborted transition) is marked handled; every other unhandled rejection still reports.
+    addEventListener("unhandledrejection", (e) => {
+        const r = e.reason;
+        if (r instanceof DOMException && r.name === "InvalidStateError" && r.message.startsWith("Transition was aborted")) e.preventDefault();
+    });
 })();
