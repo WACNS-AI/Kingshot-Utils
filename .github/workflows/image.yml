@@ -18,7 +18,7 @@
 # that then lands on main. If anything differs or cannot be proven, the run builds and tests everything as before. When
 # it reuses, nothing is built and the tested image is used as it is: the changes job gives it, by digest, this commit's
 # tags (:latest and :sha-<merge commit>; a tag written in the registry takes seconds, and if it cannot be written the run
-# builds and tests as before), and build, build-tests, unit and journeys are skipped. The checks are then repeated
+# builds and tests as before), and build, build-tests, build-journeys, unit and journeys are skipped. The checks are then repeated
 # against the GitHub API, with a summary naming the run relied on, by whichever job comes next: deploy itself when this
 # run deploys (test is skipped too, so the reuse path is two jobs, changes and deploy, and nothing is deployed unless
 # that check passes inside deploy), otherwise test (no server configured, or a manual run on another branch).
@@ -27,14 +27,14 @@
 # deploy/oracle/compose.yml hands it to the site.
 # The merge queue follows the same rule, but trusts only a pull_request run: when the queue's commit has the tree that a
 # pull request run of this repository already built and tested (the pull request was up to date with main, so the queue's
-# merge changes no file), the queue run skips build-tests, the shards and build (the pull request run already pushed
+# merge changes no file), the queue run skips build-tests, build-journeys, the shards and build (the pull request run already pushed
 # :tree-<tree>, and the record holds its digest), and test proves it as above: branch protection waits on test, which
 # only passes for code that passed every test, and counts the skipped build as passing. The push to main that follows
 # then finds that same pull request run and deploys its image. A pull request that was behind main gives the queue a
 # different tree, which is always built and tested in full.
 #
-# The build-tests job compiles the test projects once (Release, as the shards used to each do) and hands the output to
-# the shards as artifacts; the unit shards run the xUnit suite in parallel from it (dotnet test on the built dll, no build),
+# The build-tests and build-journeys jobs each compile one test project once (Release), side by side, and hand the output to
+# their shards as an artifact; the unit shards run the xUnit suite in parallel from it (dotnet test on the built dll, no build),
 # each against its own throwaway MySQL, the journeys run beside them, and the test job passes only when all of them did;
 # deploy waits for it, then polls /healthz until the new commit answers.
 # A manual run with image_tag redeploys an earlier image (skips build and test).
@@ -246,17 +246,13 @@ jobs:
           path: tested-image/tested-image.txt
           retention-days: 30
 
-  # Compiles the test projects once for every shard: dotnet build Kingshot-Utils.Journeys -c Release builds the site, the
-  # xUnit suite and the journeys, exactly what each unit and journeys shard used to build for itself. The shards get the
-  # output as two artifacts (tar files, so the executable bits of Playwright's Node survive) and run it with
-  # dotnet test --no-build on the test dll. What they need besides the bin folder: the site's build-time compressed static
-  # files (Kingshot-Utils/obj/Release/net10.0/compressed); everything else (wwwroot, the CSS the build writes and the repo
-  # commits, fixtures read from the source tree) comes from the shard's own checkout of the same commit. The test host
-  # finds the site and its static files by the absolute paths written at build time (MvcTestingAppManifest.json and
-  # *.staticwebassets.runtime.json), so the unit shards use the same workspace path as this job, and the journeys, whose
-  # container mounts the workspace elsewhere, link this job's workspace path to theirs (output workspace). Native
-  # libraries for other platforms (SkiaSharp ships Windows, macOS, Arm ones) are left out: the shards run on this
-  # runner's platform (output rid). The shards set up this job's exact SDK (output sdk).
+  # Compiles the xUnit suite (and the site it tests) once for the unit shards; .github/actions/build-tests says what the
+  # shards get. The test host finds the site and its static files by the absolute paths written at build time
+  # (MvcTestingAppManifest.json and *.staticwebassets.runtime.json), so the unit shards use the same workspace path as
+  # this job (output workspace) and set up this job's exact SDK (output sdk).
+  # The journeys have a build job of their own, below, running beside this one: until 2026-12-08 one job built both
+  # (dotnet build Kingshot-Utils.Journeys builds the site, the suite and the journeys), and the unit shards, the last to
+  # finish in a run, started only after the journeys were compiled and uploaded as well (about 10 s later than they could).
   build-tests:
     name: build tests
     needs: changes
@@ -266,63 +262,38 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     outputs:
-      sdk: ${{ steps.where.outputs.sdk }}
-      workspace: ${{ steps.where.outputs.workspace }}
+      sdk: ${{ steps.built.outputs.sdk }}
+      workspace: ${{ steps.built.outputs.workspace }}
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-dotnet@v4
+      - id: built
+        uses: ./.github/actions/build-tests
         with:
-          dotnet-version: 10.0.x
+          project: Kingshot-Utils.Tests
+          suite: unit
 
-      # NuGet packages from the last run with the same project files (restore then downloads nothing).
-      - uses: actions/cache@v4
+  # The same for the browser journeys (their project builds the site and the xUnit suite too, which it uses). The
+  # journeys' container mounts the workspace elsewhere, so the shards link this job's workspace path to theirs.
+  build-journeys:
+    name: build journeys
+    needs: changes
+    if: >-
+      !cancelled() && inputs.image_tag == '' && needs.changes.outputs.code != 'false' && vars.RUN_TESTS != 'false'
+      && needs.changes.outputs.reuse != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      sdk: ${{ steps.built.outputs.sdk }}
+      workspace: ${{ steps.built.outputs.workspace }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: built
+        uses: ./.github/actions/build-tests
         with:
-          path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', '**/Directory.*.props', '**/Directory.*.targets') }}
-          restore-keys: nuget-${{ runner.os }}-
-
-      - name: Build
-        # Analyzers only raise warnings in this repo (no TreatWarningsAsErrors), so they can fail nothing here; the image build
-        # (Dockerfile publish) still runs them on the site's code. Skipping them in this test-only build saves about a minute.
-        run: dotnet build Kingshot-Utils.Journeys -c Release -p:RunAnalyzers=false
-
-      - name: Pack the build for the shards
-        id: where
-        run: |
-          set -euo pipefail
-          rid=$(dotnet --info | sed -n 's/^ *RID: *//p' | head -n 1)
-          [ -n "$rid" ] || { echo "::error::cannot tell this runner's RID"; exit 1; }
-          # A portable app on $rid loads native files from runtimes/$rid, runtimes/<os> and runtimes/unix only.
-          os=${rid%%-*}
-          for dir in Kingshot-Utils.Tests/bin/Release/net10.0/runtimes Kingshot-Utils.Journeys/bin/Release/net10.0/runtimes; do
-            for sub in "$dir"/*/; do
-              case "$(basename "$sub")" in "$rid" | "$os" | unix) ;; *) rm -rf "$sub" ;; esac
-            done
-          done
-          mkdir -p "$RUNNER_TEMP/built"
-          compressed=Kingshot-Utils/obj/Release/net10.0/compressed
-          [ -d "$compressed" ] || { echo "::error::no $compressed: the static files' build output moved"; exit 1; }
-          tar -cf "$RUNNER_TEMP/built/unit.tar" Kingshot-Utils.Tests/bin/Release/net10.0 "$compressed"
-          tar -cf "$RUNNER_TEMP/built/journeys.tar" Kingshot-Utils.Journeys/bin/Release/net10.0 "$compressed"
-          ls -la "$RUNNER_TEMP/built"
-          { echo "sdk=$(dotnet --version)"; echo "workspace=$GITHUB_WORKSPACE"; } | tee -a "$GITHUB_OUTPUT"
-
-      - name: Upload the unit tests' build
-        uses: actions/upload-artifact@v4
-        with:
-          name: built-tests-unit
-          path: ${{ runner.temp }}/built/unit.tar
-          retention-days: 1
-          compression-level: 1
-
-      - name: Upload the journeys' build
-        uses: actions/upload-artifact@v4
-        with:
-          name: built-tests-journeys
-          path: ${{ runner.temp }}/built/journeys.tar
-          retention-days: 1
-          compression-level: 1
+          project: Kingshot-Utils.Journeys
+          suite: journeys
 
   # The xUnit suite, split over parallel machines. Each shard runs the test classes TestShards gives it
   # (Kingshot-Utils.Tests/Infrastructure/TestShards.cs: whole classes, the same split in every shard) on its own throwaway
@@ -331,7 +302,7 @@ jobs:
   # Kingshot-Utils.Tests.shard-weights.txt; the test job uploads fresh weights as the shard-weights artifact. To change the
   # number of shards, change the shard list and TEST_SHARD_COUNT here and UNIT_SHARDS in the test job.
   # The shards run what build-tests compiled (no build here), so a shard costs little more than its tests. 7 of them (and 2
-  # journeys shards): a run then needs at most 10 runners at once (build, 7 unit, 2 journeys), so every shard starts at once
+  # journeys shards): a run then needs at most 10 runners at once (build, 7 unit, 2 journeys; the two test builds are done before the shards start), so every shard starts at once
   # and two runs fit side by side in the free plan's 20 concurrent jobs. With 12 shards half of them waited 2-5 minutes for
   # a runner, longer than the time the extra shards saved. 7 rather than 6 (2026-12-08): with the weights and the heaviest-first
   # order in TestShards, replaying seven runs' class times put the slowest shard's tests at about 130 s against 153 s with 6.
@@ -479,16 +450,16 @@ jobs:
   # A prebuilt image with the SDK already in it (on ghcr.io) was measured on 2026-12-08 and did not pay: its pull took
   # 28-41 s against 17-41 s (median about 23 s) for Playwright's own image from mcr, which ate the 6 s setup-dotnet takes.
   # Split over shards like the unit tests; to change the number, change the shard list and TEST_SHARD_COUNT here and
-  # JOURNEY_SHARDS in the test job. They run what build-tests compiled. Inside a shard 3 journey classes run at once
+  # JOURNEY_SHARDS in the test job. They run what build-journeys compiled. Inside a shard 3 journey classes run at once
   # (Kingshot-Utils.Journeys/xunit.runner.json), each on a seeded site of its own from a pool, in one shared Chromium
   # (Kingshot-Utils.Journeys/JourneySite.cs). Measured on 2026-12-08: the Browser journeys step went from 104-150 s one
   # class at a time to 56-68 s; 4 at once in a single shard took 155 s (the 4 vCPUs are the limit, not the thread count).
   journeys:
     name: journeys (shard ${{ matrix.shard }})
-    needs: [changes, build-tests]
+    needs: [changes, build-journeys]
     if: >-
       !cancelled() && inputs.image_tag == '' && needs.changes.outputs.code != 'false' && vars.RUN_TESTS != 'false'
-      && needs.changes.outputs.reuse != 'true' && needs.build-tests.result == 'success'
+      && needs.changes.outputs.reuse != 'true' && needs.build-journeys.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -517,17 +488,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # The SDK build-tests compiled with (it runs the tests too).
+      # The SDK build-journeys compiled with (it runs the tests too).
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: ${{ needs.build-tests.outputs.sdk }}
+          dotnet-version: ${{ needs.build-journeys.outputs.sdk }}
 
       - uses: actions/download-artifact@v4
         with:
           name: built-tests-journeys
           path: ${{ runner.temp }}/built
 
-      # The container sees the workspace at /__w/..., not at the path build-tests compiled in (/home/runner/work/...),
+      # The container sees the workspace at /__w/..., not at the path build-journeys compiled in (/home/runner/work/...),
       # and the test host finds the site and its static files by that path: link it to this workspace. The path is read
       # from the build's own MvcTestingAppManifest.json, not passed in env: the runner rewrites env values under the host
       # workspace path to the container path.
@@ -685,15 +656,9 @@ jobs:
           path: weights/
           if-no-files-found: ignore
 
-      # Every shard's and the journeys' results in one artifact, under the name the single test job used.
-      - name: Upload results
-        if: always() && env.REUSE != 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: test-results
-          path: results/
-          if-no-files-found: ignore
-
+      # The results themselves stay in each shard's own artifact (test-results-shard-N, test-results-journeys-shard-N;
+      # gh run download --pattern 'test-results-*' fetches them all). This job used to upload them a second time as one
+      # test-results artifact, which added about 7 s to the check every pull request waits for.
       - name: Every part passed
         if: always() && env.REUSE != 'true'
         env:
