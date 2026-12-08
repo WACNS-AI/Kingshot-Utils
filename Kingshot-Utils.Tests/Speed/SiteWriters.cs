@@ -8,10 +8,10 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Kingshot_Utils.Tests.Speed;
 
 /// <summary>
-/// The site's batch writers. Each holds rows in memory and writes them on a real-time timer (every 2 s, or 10 s for
-/// <see cref="ResourceViews"/>), and <c>Jobs:Enabled=false</c> does not stop them. A timer tick that lands inside a
-/// measured window would add its commands at random, so the speed tests flush every writer at fixed points instead: the
-/// rows a request writes then land in that request's window, and nothing from a timer lands at a random moment.
+/// The site's batch writers. Each holds rows in memory and writes them on a timer of the site's clock (every 2 s, or 10 s for
+/// <see cref="ResourceViews"/>), and <c>Jobs:Enabled=false</c> does not stop them. The speed site's clock stands still, so
+/// those timers do not tick, and the speed tests flush every writer at fixed points instead: the rows a request writes then
+/// land in that request's window, and nothing from a timer lands at a random moment.
 /// </summary>
 internal static class SiteWriters
 {

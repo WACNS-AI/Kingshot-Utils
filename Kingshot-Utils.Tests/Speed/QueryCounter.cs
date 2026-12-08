@@ -1,4 +1,6 @@
+using System.Collections.Concurrent;
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using Kingshot_Utils.Tests.Infrastructure;
 
 namespace Kingshot_Utils.Tests.Speed;
@@ -7,6 +9,12 @@ namespace Kingshot_Utils.Tests.Speed;
 /// Counts the SQL commands the site runs against one database. Every site has its own throwaway database, so the count
 /// includes what the request runs and what background lanes run for it, and no other test's commands. A command is an
 /// "Execute" activity of the MySqlConnector source, tagged <c>db.name</c> with the database's name.
+/// <para>
+/// A request measured through <see cref="CountedAsync(Func{Task}, Func{ActivityTraceId, Task})"/> carries a trace id of its
+/// own (the <c>traceparent</c> header), and its window counts only commands of that trace plus commands that belong to no
+/// request at all (the writers' flush, a background lane the request fed). A command started under another request's trace
+/// (a late tail of an earlier request) is not this request's, and is left out.
+/// </para>
 /// </summary>
 internal sealed class QueryCounter : IDisposable
 {
@@ -36,7 +44,12 @@ internal sealed class QueryCounter : IDisposable
 
     private readonly string _databaseName;
     private readonly ActivityListener _listener;
+    private readonly ConcurrentQueue<string> _window = new();
     private int _count;
+    private int _all;
+
+    // The trace of the request being measured (boxed, so the listener's threads read it whole); null outside such a window.
+    private volatile StrongBox<ActivityTraceId>? _trace;
 
     private QueryCounter(string databaseName)
     {
@@ -52,6 +65,10 @@ internal sealed class QueryCounter : IDisposable
                 var sql = a.GetTagItem("db.statement") as string ?? "";
                 if (ExcludedStatements.Any(prefix => sql.StartsWith(prefix, StringComparison.Ordinal)))
                     return;
+                Interlocked.Increment(ref _all);
+                if (_trace is { } trace && a.ParentId is not null && a.TraceId != trace.Value)
+                    return; // started under another request's trace
+                _window.Enqueue(sql);
                 Interlocked.Increment(ref _count);
             },
         };
@@ -60,8 +77,11 @@ internal sealed class QueryCounter : IDisposable
 
     public static QueryCounter Start(string databaseName) => new(databaseName);
 
-    /// <summary>Commands run against this database so far.</summary>
+    /// <summary>Commands run against this database so far (outside a measured window: all of them).</summary>
     public int Count => Volatile.Read(ref _count);
+
+    /// <summary>The commands counted in the last measured window, in the order they ended (for a failure message).</summary>
+    public IReadOnlyList<string> LastStatements { get; private set; } = [];
 
     /// <summary>
     /// Waits until the count has not changed for a short run of polls, so the site's queued follow-up work is done. Bounded:
@@ -69,12 +89,12 @@ internal sealed class QueryCounter : IDisposable
     /// </summary>
     public async Task WaitForQuietAsync()
     {
-        var last = Count;
+        var last = Volatile.Read(ref _all);
         var unchanged = 0;
         var quiet = await Eventually.UntilAsync(
             () =>
             {
-                var now = Count;
+                var now = Volatile.Read(ref _all);
                 unchanged = now == last ? unchanged + 1 : 0;
                 last = now;
                 return unchanged >= SettlePolls;
@@ -97,6 +117,32 @@ internal sealed class QueryCounter : IDisposable
         await flush();
         await WaitForQuietAsync();
         return Count - before;
+    }
+
+    /// <summary>
+    /// The commands one request causes, as <see cref="CountedAsync(Func{Task}, Func{Task})"/>, for a request sent with the
+    /// trace id it is given (as its <c>traceparent</c>). Commands of any other request's trace are not counted.
+    /// </summary>
+    public async Task<int> CountedAsync(Func<Task> flush, Func<ActivityTraceId, Task> request)
+    {
+        await flush();
+        await WaitForQuietAsync();
+        var trace = ActivityTraceId.CreateRandom();
+        _window.Clear();
+        _trace = new StrongBox<ActivityTraceId>(trace);
+        try
+        {
+            var before = Count;
+            await request(trace);
+            await flush();
+            await WaitForQuietAsync();
+            LastStatements = _window.ToList();
+            return Count - before;
+        }
+        finally
+        {
+            _trace = null;
+        }
     }
 
     public void Dispose() => _listener.Dispose();
