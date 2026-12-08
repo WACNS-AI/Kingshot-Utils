@@ -1,5 +1,7 @@
 # Builds the app image for arm64 (AWS t4g servers) and amd64 on every push to main, and pushes it to the GitHub
 # Container Registry as :latest and :sha-<short commit>. Servers pull the tag named in /kingshot/IMAGE_TAG.
+# The repository lives in the WACNS-AI organization (moved from the wacns account on 2026-12-08, for the merge queue),
+# so images are ghcr.io/wacns-ai/kingshot-utils; deploy hands that name to the server in IMAGE.
 # Pull requests build the same image; a pull request from a branch of this repository pushes it as :tree-<git tree hash>
 # (a fork's cannot push, so it only builds), so a broken Dockerfile shows up before merge. A merge queue run (merge_group:
 # GitHub's merge queue testing the exact commit it is about to put on main) builds, tests and pushes :tree-<tree> the same

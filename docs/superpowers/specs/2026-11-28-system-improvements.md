@@ -2,11 +2,11 @@
 
 ## Objective
 
-Make releases verifiable and recoverable, show users how current their game data is, and give operators enough evidence to diagnose failures and prioritize performance work. This spec covers the shared platform. Advisor feature planning lives in the separate [Advisor roadmap](https://github.com/wacns/Kingshot-Utils/pull/96).
+Make releases verifiable and recoverable, show users how current their game data is, and give operators enough evidence to diagnose failures and prioritize performance work. This spec covers the shared platform. Advisor feature planning lives in the separate [Advisor roadmap](https://github.com/WACNS-AI/Kingshot-Utils/pull/96).
 
 ## Verified baseline
 
-The audit examined `main` at `3881639`. The corresponding GitHub build and deploy jobs succeeded, and 54 selected tests passed against a test database. The selection covered Advisor pages, localization, API quotas, traffic, and search rebuilds. The audit did not exercise production sign-in, production writes, image rollback, or recovery from a real backup. [GitHub Actions run](https://github.com/wacns/Kingshot-Utils/actions/runs/46168071014)
+The audit examined `main` at `3881639`. The corresponding GitHub build and deploy jobs succeeded, and 54 selected tests passed against a test database. The selection covered Advisor pages, localization, API quotas, traffic, and search rebuilds. The audit did not exercise production sign-in, production writes, image rollback, or recovery from a real backup. [GitHub Actions run](https://github.com/WACNS-AI/Kingshot-Utils/actions/runs/46168071014)
 
 ## 1. Release verification and recovery
 
