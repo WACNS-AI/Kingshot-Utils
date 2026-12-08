@@ -191,6 +191,8 @@ Kingshot_Utils.Features.GiftCodes.GiftCodeSourceStore
     Singleton Kingshot_Utils.Features.GiftCodes.GiftCodeSourceStore
 Kingshot_Utils.Features.GiftCodes.GiftCodeStore
     Singleton Kingshot_Utils.Features.GiftCodes.GiftCodeStore
+Kingshot_Utils.Features.GiftCodes.GiftReceiptSeenStore
+    Singleton Kingshot_Utils.Features.GiftCodes.GiftReceiptSeenStore
 Kingshot_Utils.Features.GiftCodes.IGiftCardBuilder
     Scoped Kingshot_Utils.Features.GiftCodes.GiftCardBuilder
 Kingshot_Utils.Features.GiftCodes.Redeem.GiftCodeExpiryCheck

@@ -30,6 +30,7 @@ public class MigrationRunnerTests
                 "game_rows",
                 "game_tables",
                 "user_recent_search",
+                "gift_receipt_seen",
                 "app_settings",
                 "change_events",
                 "player_troops",
@@ -191,6 +192,7 @@ public class MigrationRunnerTests
                 "0076_player_troops",
                 "0079_signup_accounts",
                 "0084_signup_waitlist",
+                "0085_gift_receipts",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );

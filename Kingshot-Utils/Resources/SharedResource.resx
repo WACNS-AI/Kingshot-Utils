@@ -5407,4 +5407,19 @@
   <data name="Settings.Events.WaitlistPromoteUntilStartHelp" xml:space="preserve"><value>On: waiting players move in until the event starts. Off: only until the sign-up deadline.</value></data>
   <data name="Settings.Events.WaitlistSweepMinutes" xml:space="preserve"><value>Waitlist check interval</value></data>
   <data name="Settings.Events.WaitlistSweepMinutesHelp" xml:space="preserve"><value>How often the site fills free places from the waitlists, for cases no withdrawal triggers (such as a raised cap).</value></data>
+  <data name="Settings.GiftCodes.ReceiptsEnabled" xml:space="preserve"><value>Show "Claimed for you"</value></data>
+  <data name="Settings.GiftCodes.ReceiptsEnabledHelp" xml:space="preserve"><value>A panel on the gift codes page listing the codes the auto-redeem queue claimed for the signed-in player.</value></data>
+  <data name="Settings.GiftCodes.ReceiptsShown" xml:space="preserve"><value>Receipts shown</value></data>
+  <data name="Settings.GiftCodes.ReceiptsShownHelp" xml:space="preserve"><value>The most receipts the panel lists, newest first.</value></data>
+  <data name="Settings.GiftCodes.ReceiptsDays" xml:space="preserve"><value>Receipts look-back</value></data>
+  <data name="Settings.GiftCodes.ReceiptsDaysHelp" xml:space="preserve"><value>Receipts older than this many days are left out.</value></data>
+  <data name="Settings.GiftCodes.ReceiptsIncludeAttention" xml:space="preserve"><value>Also show results that need the player</value></data>
+  <data name="Settings.GiftCodes.ReceiptsIncludeAttentionHelp" xml:space="preserve"><value>Adds codes the queue could not finish (needs a manual step, invalid ID, rejected) as "Needs you", with the official link.</value></data>
+  <data name="GiftCodes.Receipts.Title" xml:space="preserve"><value>Claimed for you</value></data>
+  <data name="GiftCodes.Receipts.Auto" xml:space="preserve"><value>Claimed automatically</value></data>
+  <data name="GiftCodes.Receipts.Attention" xml:space="preserve"><value>Needs you</value></data>
+  <data name="GiftCodes.Receipts.New" xml:space="preserve"><value>New</value></data>
+  <data name="GiftCodes.Receipts.Empty" xml:space="preserve"><value>Nothing was claimed for you yet. New codes are claimed automatically once your player is verified.</value></data>
+  <data name="GiftCodes.Receipts.MarkSeen" xml:space="preserve"><value>Mark as seen</value></data>
+  <data name="GiftCodes.Receipts.List" xml:space="preserve"><value>Codes claimed for you</value></data>
 </root>

@@ -18,6 +18,7 @@ public sealed class GiftCodePagePlanner(
     GiftCodeStore codes,
     GiftCodePlayers players,
     GiftRedeemService redeem,
+    GiftReceiptSeenStore receiptSeen,
     IGiftCardBuilder cards,
     IEligibility eligibility,
     ISettings catalog,
@@ -132,6 +133,8 @@ public sealed class GiftCodePagePlanner(
             );
         }
 
+        var receipts = await ReceiptsAsync(req, panel, now, ct);
+
         return new GiftCodesPageVm(
             codesPage,
             summary,
@@ -151,7 +154,34 @@ public sealed class GiftCodePagePlanner(
             RunsPaused = pausedNow,
             StatusFailed = statusFailed,
             OwnerView = req.OwnerView,
+            Receipts = receipts,
         };
+    }
+
+    /// <summary>
+    /// "Claimed for you": the queue's results for the visitor's own player. Not shown to the owner reading someone else's player, to a
+    /// visitor without an account (the "seen" mark belongs to the account) or without a registered player. A read that fails hides the panel.
+    /// </summary>
+    private async Task<GiftReceiptsVm?> ReceiptsAsync(GiftPageRequest req, GiftPanelVm? panel, DateTime now, CancellationToken ct)
+    {
+        if (panel is not { Own: true, Card: { GovernorId: { } governorId, State: GiftPanelState.Registered or GiftPanelState.Paused } } || req.Me.UserId is not { } userId)
+            return null;
+        if (!await catalog.GetAsync(GiftCodePageSettings.ReceiptsEnabled, ct))
+            return null;
+        try
+        {
+            var shown = await catalog.GetAsync(GiftCodePageSettings.ReceiptsShown, ct);
+            var days = await catalog.GetAsync(GiftCodePageSettings.ReceiptsDays, ct);
+            var attention = await catalog.GetAsync(GiftCodePageSettings.ReceiptsIncludeAttention, ct);
+            var items = await redeem.ReceiptsAsync(governorId, now.AddDays(-days), shown, attention, ct);
+            var seen = await receiptSeen.GetAsync(userId, ct);
+            return new GiftReceiptsVm(items.Select(r => new GiftReceiptVm(r.Code, r.AtUtc, r.NeedsPlayer, seen is null || r.AtUtc > seen)).ToList());
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogWarning(ex, "Reading the visitor's gift-code receipts failed; the panel is left out");
+            return null;
+        }
     }
 
     private async Task<(GiftPanelVm Panel, IReadOnlyDictionary<long, RedemptionRow> Results)> PanelAsync(
