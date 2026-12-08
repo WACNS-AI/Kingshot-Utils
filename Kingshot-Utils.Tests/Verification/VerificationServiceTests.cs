@@ -261,6 +261,41 @@ public sealed class VerificationServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Concurrent_starts_make_one_code_and_never_pass_the_daily_cap()
+    {
+        var user = await LinkedUserAsync("startrace", G1);
+        await SetAsync("verify.attempts_per_day", "1");
+
+        var results = await Task.WhenAll(Enumerable.Range(0, 8).Select(_ => Service().StartRenameAsync(user)));
+
+        // One attempt row; every request got that same code (Started once, Existing for the rest).
+        Assert.Equal(1, await Db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM verification_attempts WHERE user_id = @user", new { user }));
+        Assert.Equal(1, results.Count(r => r.State == StartState.Started));
+        Assert.All(results, r => Assert.Contains(r.State, new[] { StartState.Started, StartState.Existing }));
+        Assert.Single(results.Select(r => r.Attempt!.Id).Distinct());
+    }
+
+    [Fact]
+    public async Task The_hourly_check_limit_counts_only_the_checks_inside_the_hour()
+    {
+        var user = await LinkedUserAsync("window", G1);
+        await SetAsync("verify.rename.checks_per_hour", "3");
+        await SetAsync("verify.rename.max_checks", "10");
+        var attempt = (await Service().StartRenameAsync(user)).Attempt!;
+        _game.Answer(G1, "Raven");
+        Assert.Equal(CheckState.NameMissing, (await Service().CheckRenameAsync(user, attempt.Id)).State);
+        Assert.Equal(CheckState.NameMissing, (await Service().CheckRenameAsync(user, attempt.Id)).State);
+        // Those two checks were 70 minutes ago; one more now. Three checks on the attempt, one inside the hour.
+        await Db.ExecuteAsync("UPDATE verification_checks SET checked_utc = DATE_SUB(checked_utc, INTERVAL 70 MINUTE) WHERE attempt_id = @id", new { id = attempt.Id });
+        Assert.Equal(CheckState.NameMissing, (await Service().CheckRenameAsync(user, attempt.Id)).State);
+
+        // The attempt's lifetime total (3) would reach the limit; the window holds 1, so this check is allowed, and the next one too.
+        Assert.Equal(CheckState.NameMissing, (await Service().CheckRenameAsync(user, attempt.Id)).State);
+        Assert.Equal(CheckState.NameMissing, (await Service().CheckRenameAsync(user, attempt.Id)).State);
+        Assert.Equal(CheckState.RateLimited, (await Service().CheckRenameAsync(user, attempt.Id)).State);
+    }
+
+    [Fact]
     public async Task Unlinking_ends_the_attempt()
     {
         var user = await LinkedUserAsync("unlink", G1);

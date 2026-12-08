@@ -141,6 +141,14 @@ public sealed class NotificationCatalog : INotificationCatalog
             [typeof(PlayerOptOutReverted)] = "Handled by the privacy caches (S1-7); no notice.",
             [typeof(Kingshot_Utils.Features.Intel.Changes.ChangeEventRecorded)] = "Change feed (S4-a); watchlist notices come with a later S6 PR.",
             [typeof(Kingshot_Utils.Features.Eligibility.EligibilityRuleChanged)] = "Handled by the eligibility cache (S1-4); no notice.",
+            // Events from the Q1 batch 3 train; their member notices come with later S6 PRs.
+            [typeof(Kingshot_Utils.Features.Verification.VerificationAttemptPassed)] = "Rename check (S8-d); the verified notice is GovernorVerified's, a later S6 PR.",
+            [typeof(Kingshot_Utils.Features.Verification.VerificationAttemptFailed)] = "Rename check (S8-d); the page shows the reason, no notice.",
+            [typeof(Kingshot_Utils.Features.Verification.VerificationNeedsReview)] = "Rename check (S8-d); read by the owner's review queue, no member notice.",
+            [typeof(Kingshot_Utils.Features.Verification.ClaimFiled)] = "Rename check (S8-d); read by the owner's claims queue, no member notice.",
+            [typeof(Kingshot_Utils.Features.GiftCodes.Redeem.GiftCodeAutoClaimed)] = "Gift receipts (S7-i) show it on the codes page; a push comes with a later S6 PR.",
+            [typeof(Kingshot_Utils.Features.Events.SignupPromoted)] = "Waitlist (S7-e); the promoted notice comes with a later S6 PR.",
+            [typeof(Kingshot_Utils.Features.Events.SignupWaitlisted)] = "Waitlist (S7-e); the page shows the place, no notice.",
         };
 
     public IReadOnlyList<NotificationType> Types => All;

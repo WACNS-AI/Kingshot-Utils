@@ -17,6 +17,7 @@ public class MigrationRunnerTests
         foreach (
             var table in new[]
             {
+                "verification_checks",
                 "verification_images",
                 "verification_attempts",
                 "eligibility_rules",
@@ -196,6 +197,7 @@ public class MigrationRunnerTests
                 "0079_signup_accounts",
                 "0084_signup_waitlist",
                 "0085_gift_receipts",
+                "0086_verification_checks",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );

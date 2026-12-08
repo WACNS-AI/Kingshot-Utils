@@ -118,25 +118,18 @@ public sealed class VerificationService(
     private async Task<StartResult> StartCoreAsync(long userId, string governorId, long? claimId, CancellationToken ct)
     {
         var now = Now;
-        var open = await attempts.OpenAsync(userId, AttemptMethods.RenameCode, ct).ConfigureAwait(false);
-        if (open is not null)
-        {
-            if (open.ExpiresUtc > now && open.GovernorId == governorId && open.ClaimId == claimId)
-                return new(StartState.Existing, open);
-            // Run out, or for another player: it ends here and a new code starts.
-            await attempts
-                .SetStatusAsync(open.Id, open.ExpiresUtc <= now ? AttemptStatuses.Expired : AttemptStatuses.Cancelled, null, "user", now, ct)
-                .ConfigureAwait(false);
-        }
-
-        if (claimId is null && await CapReachedAsync(userId, ct).ConfigureAwait(false) is { } wait)
-            return new(StartState.RateLimited, null, wait);
-
         var length = await settings.GetAsync(VerifySettings.CodeLength, ct).ConfigureAwait(false);
         var ttl = await settings.GetAsync(VerifySettings.TtlMinutes, ct).ConfigureAwait(false);
-        var code = RenameCodeRules.NewCode(length);
-        var id = await attempts.InsertAsync(userId, governorId, AttemptMethods.RenameCode, code, claimId, now, now.AddMinutes(ttl), ct).ConfigureAwait(false);
-        return new(StartState.Started, await attempts.GetAsync(id, ct).ConfigureAwait(false));
+        int? cap = claimId is null ? await settings.GetAsync(VerifySettings.AttemptsPerDay, ct).ConfigureAwait(false) : null;
+        // The open-attempt lookup, the daily cap and the insert run in one locked transaction, so concurrent starts cannot each get a code.
+        var outcome = await attempts
+            .StartAsync(userId, governorId, AttemptMethods.RenameCode, claimId, cap, RenameCodeRules.NewCode(length), now, now.AddMinutes(ttl), ct)
+            .ConfigureAwait(false);
+        if (outcome.Existing is { } existing)
+            return new(StartState.Existing, existing);
+        if (outcome.CapOldestUtc is { } oldest)
+            return new(StartState.RateLimited, null, RenameCodeRules.MinutesUntil(oldest.AddHours(24), now));
+        return new(StartState.Started, await attempts.GetAsync(outcome.NewId!.Value, ct).ConfigureAwait(false));
     }
 
     public async Task CancelAsync(long userId, long attemptId, CancellationToken ct = default)

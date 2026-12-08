@@ -58,6 +58,7 @@ public sealed class VerificationAttemptStore(IMySqlDb db)
             ct
         );
 
+    /// <summary>Inserts an open attempt as is (tests and seeding; a code asked for by a visitor goes through <see cref="StartAsync"/>).</summary>
     public Task<long> InsertAsync(long userId, string governorId, string method, string code, long? claimId, DateTime nowUtc, DateTime expiresUtc, CancellationToken ct = default) =>
         db.ExecuteScalarAsync<long>(
             """
@@ -77,6 +78,102 @@ public sealed class VerificationAttemptStore(IMySqlDb db)
             },
             ct
         );
+
+    /// <summary>What <see cref="StartAsync"/> did: returned the open attempt, refused at the daily cap (with the oldest attempt in the day), or made one.</summary>
+    public sealed record StartOutcome(VerificationAttempt? Existing, DateTime? CapOldestUtc, long? NewId);
+
+    /// <summary>
+    /// The open-attempt lookup, the daily cap and the insert in one transaction, under the same lock on the account's row as
+    /// <see cref="ReserveCheckAsync"/>, so concurrent start requests cannot each pass the cap and get a code of their own.
+    /// An open attempt for the same player and claim that has not run out is returned unchanged; any other open one ends here
+    /// (expired or cancelled). <paramref name="dailyCap"/> null skips the cap (a claim's code, whose cap was checked with the claim).
+    /// </summary>
+    public async Task<StartOutcome> StartAsync(
+        long userId,
+        string governorId,
+        string method,
+        long? claimId,
+        int? dailyCap,
+        string code,
+        DateTime nowUtc,
+        DateTime expiresUtc,
+        CancellationToken ct = default
+    )
+    {
+        StartOutcome outcome = new(null, null, null);
+        await db.InTransactionAsync(
+            async (conn, tx) =>
+            {
+                await conn.ExecuteScalarAsync<long>(new CommandDefinition("SELECT id FROM users WHERE id = @userId FOR UPDATE", new { userId }, tx, cancellationToken: ct));
+                var open = Map(
+                    (
+                        await conn.QueryAsync<Row>(
+                            new CommandDefinition(
+                                $"{Select} WHERE a.user_id = @userId AND a.method = @method AND a.status = 'open' ORDER BY a.id DESC LIMIT 1",
+                                new { userId, method },
+                                tx,
+                                cancellationToken: ct
+                            )
+                        )
+                    ).FirstOrDefault()
+                );
+                if (open is not null)
+                {
+                    if (open.ExpiresUtc > nowUtc && open.GovernorId == governorId && open.ClaimId == claimId)
+                    {
+                        outcome = new(open, null, null);
+                        return;
+                    }
+
+                    // Run out, or for another player: it ends here and a new code starts.
+                    await SetStatusInTxAsync(conn, tx, open.Id, open.ExpiresUtc <= nowUtc ? AttemptStatuses.Expired : AttemptStatuses.Cancelled, "user", nowUtc, ct);
+                }
+
+                if (dailyCap is { } cap)
+                {
+                    var since = nowUtc.AddHours(-24);
+                    var day = await conn.QuerySingleAsync<WindowRow>(
+                        new CommandDefinition(
+                            "SELECT CAST(COUNT(*) AS SIGNED) AS Sum, MIN(created_utc) AS Oldest FROM verification_attempts WHERE user_id = @userId AND method = @method AND created_utc >= @since",
+                            new { userId, method, since },
+                            tx,
+                            cancellationToken: ct
+                        )
+                    );
+                    if (day.Sum >= cap)
+                    {
+                        outcome = new(null, day.Oldest is { } o ? DateTime.SpecifyKind(o, DateTimeKind.Utc) : nowUtc, null);
+                        return;
+                    }
+                }
+
+                var id = await conn.ExecuteScalarAsync<long>(
+                    new CommandDefinition(
+                        """
+                        INSERT INTO verification_attempts (user_id, governor_id, method, code, status, claim_id, created_utc, expires_utc)
+                        VALUES (@userId, @governorId, @method, @code, 'open', @claimId, @nowUtc, @expiresUtc);
+                        SELECT LAST_INSERT_ID();
+                        """,
+                        new
+                        {
+                            userId,
+                            governorId,
+                            method,
+                            code,
+                            claimId,
+                            nowUtc,
+                            expiresUtc,
+                        },
+                        tx,
+                        cancellationToken: ct
+                    )
+                );
+                outcome = new(null, null, id);
+            },
+            ct
+        );
+        return outcome;
+    }
 
     public enum Reservation
     {
@@ -127,10 +224,11 @@ public sealed class VerificationAttemptStore(IMySqlDb db)
                     return;
                 }
 
+                // Each check is its own row, so the window counts only the checks taken inside it (not an attempt's lifetime total).
                 var since = nowUtc.AddHours(-1);
                 var window = await conn.QuerySingleAsync<WindowRow>(
                     new CommandDefinition(
-                        "SELECT CAST(COALESCE(SUM(checks), 0) AS SIGNED) AS Sum, MIN(last_check_utc) AS Oldest FROM verification_attempts WHERE user_id = @userId AND last_check_utc >= @since",
+                        "SELECT CAST(COUNT(*) AS SIGNED) AS Sum, MIN(checked_utc) AS Oldest FROM verification_checks WHERE user_id = @userId AND checked_utc >= @since",
                         new { userId, since },
                         tx,
                         cancellationToken: ct
@@ -145,8 +243,11 @@ public sealed class VerificationAttemptStore(IMySqlDb db)
 
                 await conn.ExecuteAsync(
                     new CommandDefinition(
-                        "UPDATE verification_attempts SET checks = checks + 1, last_check_utc = @nowUtc WHERE id = @attemptId",
-                        new { attemptId, nowUtc },
+                        """
+                        UPDATE verification_attempts SET checks = checks + 1, last_check_utc = @nowUtc WHERE id = @attemptId;
+                        INSERT INTO verification_checks (user_id, attempt_id, checked_utc) VALUES (@userId, @attemptId, @nowUtc);
+                        """,
+                        new { attemptId, userId, nowUtc },
                         tx,
                         cancellationToken: ct
                     )

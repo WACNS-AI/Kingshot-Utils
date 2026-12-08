@@ -49,7 +49,7 @@ public class WelcomeFirstScreenTests
         Assert.Contains("Open my kingdom", html);
         Assert.Contains("WELCOME1", html);
         Assert.Contains("data-welcome-reset", html);
-        Assert.Contains("action=\"/search\"", html);
+        Assert.Contains("action=\"/intel\"", html);
         Assert.DoesNotContain("isn't set up", html);
         Assert.DoesNotContain("Check back soon", html);
         Assert.Equal(0, fake.TotalCalls);
