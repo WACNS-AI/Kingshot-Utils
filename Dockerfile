@@ -1,13 +1,13 @@
 # syntax=docker/dockerfile:1
-# The SDK runs on the build machine's own architecture and cross-publishes for the target one (arm64 for t4g
-# servers, amd64 elsewhere), so a multi-platform build needs no emulation: the final stage has no RUN step.
+# The SDK runs on the build machine's own architecture and cross-publishes for the target one (CI builds arm64, for
+# the servers, on an amd64 machine), so the build needs no emulation: the final stage has no RUN step.
 FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 ARG TARGETARCH
 WORKDIR /src
 # NuGet packages live in a cache mount, not in a layer. Kept in the restore layer they made it about 670 MB per
-# architecture: CI's build cache (type=gha) then spent 45-75 s downloading that layer on every hit (a real restore takes
-# about 11 s) and up to 5 minutes uploading it again whenever the repository's 10 GB of Actions cache had evicted it.
-# One mount per architecture (sharing=locked), so the two parallel builds never write the same package folder at once.
+# architecture: CI's build cache then spent 45-75 s downloading that layer on every hit (a real restore takes about
+# 11 s) and up to 5 minutes uploading it again whenever it had been evicted.
+# One mount per architecture (sharing=locked), so two builds side by side never write the same package folder at once.
 # Publish restores too (no --no-restore): when the restore layer comes from the build cache but this machine's mount is
 # empty, NuGet sees the missing packages (its no-op check looks for them) and downloads them instead of failing.
 COPY Kingshot-Utils/Kingshot-Utils.csproj Kingshot-Utils/
