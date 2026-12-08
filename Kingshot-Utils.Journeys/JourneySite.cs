@@ -178,18 +178,34 @@ internal sealed class PooledJourneySite : IAsyncDisposable
             await Seeded.DisposeAsync();
     }
 
-    /// <summary>A port nothing is listening on right now; the site takes it a moment later.</summary>
+    /// <summary>Ports this process has handed to a site already: sites boot side by side, and two must not get the same port.</summary>
+    private static readonly HashSet<int> Taken = [];
+
+    /// <summary>
+    /// A port nothing is listening on right now; the site takes it a moment later. A port this process has already handed out is
+    /// never handed out again, so another site's boot in that moment cannot be given the same one.
+    /// </summary>
     private static int FreeLoopbackPort()
     {
-        var probe = new TcpListener(IPAddress.Loopback, 0);
-        probe.Start();
-        try
+        while (true)
         {
-            return ((IPEndPoint)probe.LocalEndpoint).Port;
-        }
-        finally
-        {
-            probe.Stop();
+            var probe = new TcpListener(IPAddress.Loopback, 0);
+            probe.Start();
+            int port;
+            try
+            {
+                port = ((IPEndPoint)probe.LocalEndpoint).Port;
+            }
+            finally
+            {
+                probe.Stop();
+            }
+
+            lock (Taken)
+            {
+                if (Taken.Add(port))
+                    return port;
+            }
         }
     }
 }
