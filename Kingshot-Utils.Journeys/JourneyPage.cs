@@ -101,7 +101,7 @@ public sealed class JourneyPage
                 Url = baseUrl,
             },
         ]);
-        await context.Tracing.StartAsync(new TracingStartOptions { Screenshots = true, Snapshots = true });
+        await context.Tracing.StartAsync(new TracingStartOptions { Screenshots = false, Snapshots = true });
 
         var page = await context.NewPageAsync();
         var journeyPage = new JourneyPage(context, page, baseUrl, width, height, language);

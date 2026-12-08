@@ -491,9 +491,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0]
+        shard: [0, 1]
     env:
-      TEST_SHARD_COUNT: 1
+      TEST_SHARD_COUNT: 2
       TEST_SHARD_INDEX: ${{ matrix.shard }}
     container:
       image: mcr.microsoft.com/playwright/dotnet:v${{ needs.changes.outputs.playwright }}-noble
@@ -602,7 +602,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       UNIT_SHARDS: 7
-      JOURNEY_SHARDS: 1
+      JOURNEY_SHARDS: 2
       REUSE: ${{ needs.changes.outputs.reuse == 'true' }}
     steps:
       - uses: actions/checkout@v4
