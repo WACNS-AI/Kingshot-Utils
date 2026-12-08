@@ -181,6 +181,7 @@ public sealed class SiteFactory : WebApplicationFactory<Program>
         return host;
     }
 
+    public static readonly System.Collections.Concurrent.ConcurrentQueue<double[]> ZzTimes = new();
     private IHost? _host;
     private List<IFileProvider>? _fileProvidersToDispose = [];
 
@@ -205,8 +206,11 @@ public sealed class SiteFactory : WebApplicationFactory<Program>
     protected override void Dispose(bool disposing)
     {
         // Found before the site shuts down (the pipeline is still whole), disposed after it.
+        var zz = System.Diagnostics.Stopwatch.StartNew();
         var limiters = disposing && Interlocked.Exchange(ref _host, null) is { } host ? SiteRateLimiters.Find(host) : [];
+        var zz0 = zz.Elapsed.TotalMilliseconds;
         base.Dispose(disposing);
+        var zz1 = zz.Elapsed.TotalMilliseconds;
         SiteLeakReport.Disposed(this);
         foreach (var limiter in limiters)
             limiter.Dispose();
@@ -222,7 +226,11 @@ public sealed class SiteFactory : WebApplicationFactory<Program>
             return;
         }
 
+        var zz2 = zz.Elapsed.TotalMilliseconds;
         MySqlConnection.ClearAllPools();
+        var zz3 = zz.Elapsed.TotalMilliseconds;
         TestDatabases.Return(_serverConnectionString, _databaseName);
+        var zz4 = zz.Elapsed.TotalMilliseconds;
+        ZzTimes.Enqueue([zz0, zz1 - zz0, zz2 - zz1, zz3 - zz2, zz4 - zz3]);
     }
 }

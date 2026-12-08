@@ -198,7 +198,9 @@ internal static partial class TestDatabases
     internal static bool TryReset(string serverConnectionString, string name)
     {
         var template = GetTemplate(serverConnectionString);
+        var zz = System.Diagnostics.Stopwatch.StartNew();
         using var conn = Open(serverConnectionString);
+        var zzOpen = zz.Elapsed.TotalMilliseconds;
 
         var tables = TableNames(conn, name, baseTablesOnly: false).ToHashSet(StringComparer.Ordinal);
         if (tables.Count != template.Tables.Count || CountOtherObjects(conn, name) != template.OtherObjects)
@@ -206,6 +208,7 @@ internal static partial class TestDatabases
             return false;
         }
 
+        var zzInfo = zz.Elapsed.TotalMilliseconds;
         var sql = new StringBuilder();
         sql.Append($"USE `{name}`;");
         sql.Append(SessionForCreates);
@@ -241,12 +244,16 @@ internal static partial class TestDatabases
             }
         }
 
+        var zzShow = zz.Elapsed.TotalMilliseconds;
         AppendSeedRows(sql, name, template);
         sql.Append(counters);
         sql.Append("SET FOREIGN_KEY_CHECKS = 1;");
         Execute(conn, sql.ToString());
+        ZzReset.Enqueue([zzOpen, zzInfo - zzOpen, zzShow - zzInfo, zz.Elapsed.TotalMilliseconds - zzShow, template.Tables.Count, template.Tables.Count(t => t.InsertColumns is not null), counters.Length]);
         return true;
     }
+
+    public static readonly ConcurrentQueue<double[]> ZzReset = new();
 
     private static long? CounterOf(string createSql) =>
         AutoIncrement().Match(createSql) is { Success: true } m ? long.Parse(m.Groups["n"].Value) : null;
