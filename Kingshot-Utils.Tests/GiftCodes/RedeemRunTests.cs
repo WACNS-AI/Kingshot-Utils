@@ -293,7 +293,10 @@ public class RedeemRunTests
     public async Task A_batch_holds_a_minute_of_calls_for_every_connection()
     {
         using var env = new RedeemEnv();
-        await env.Configure(s => s with { GiftRedeemPerMinute = 2 });
+        // One call at a time, so the exits take turns in a fixed order. With parallel workers (3 here, one per exit) a
+        // worker that frees its exit while another has not yet taken one can skip that exit's turn, so one exit may get
+        // 3 of the 6 calls; in production the per-exit pacer then makes that call wait. Seen in CI on a busier runner.
+        await env.Configure(s => s with { GiftRedeemPerMinute = 2, GiftRedeemParallelCalls = 1 });
         await UseProxiesAsync(env, "socks5://203.0.113.7:1080\nhttp://203.0.113.8:3128");
         foreach (var gid in new[] { "100000001", "100000002", "100000003", "100000004", "100000005", "100000006", "100000007" })
         {

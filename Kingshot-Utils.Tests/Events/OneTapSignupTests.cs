@@ -201,8 +201,12 @@ public sealed class OneTapSignupTests
         var noHours = await AskingAsync(env, hours: false, slug: "one-tap-b");
         Assert.Null((await env.Signups.LastAnswersAsync(Gid, noHours, TimeSpan.FromDays(180)))!.Hours);
 
-        env.Clock.Advance(TimeSpan.FromDays(181));
-        Assert.Null(await env.Signups.LastAnswersAsync(Gid, asks, TimeSpan.FromDays(180)));
+        // Two days on, the entry is outside a one-day window but still inside a three-day one. A short window rather than
+        // the 180 days above: advancing the site's fake clock by 181 days fires every periodic background timer for each
+        // period in between, which took this one test 45-90 s in CI.
+        env.Clock.Advance(TimeSpan.FromDays(2));
+        Assert.Null(await env.Signups.LastAnswersAsync(Gid, asks, TimeSpan.FromDays(1)));
+        Assert.Equal([18, 19], (await env.Signups.LastAnswersAsync(Gid, asks, TimeSpan.FromDays(3)))!.Hours);
         Assert.Null(await env.Signups.LastAnswersAsync(Other, asks, TimeSpan.FromDays(180)));
     }
 

@@ -425,15 +425,28 @@ jobs:
           docker logs mysql 2>&1 | tail -n 50
           exit 1
 
+      # 4 xUnit threads on the runner's 4 vCPUs (nproc 4, 16 GB). Measured on 2026-12-08: the test step went from 171-231 s at
+      # 2 threads to about 130-190 s, with at most about 4 GB of memory in use and 44 MySQL connections at once. Local runs
+      # stay at 2 (-- xUnit.MaxParallelThreads=2): the owner's PC has far less memory. The shard plan weighs the classes
+      # that run alone (TimingSensitive) by the thread count the run uses, so change it only here, in TEST_THREADS.
+      # The step logs the peak memory in use, so a leak like the old file-watcher one (7 GB a process) shows up early.
       - name: Test
         env:
           ConnectionStrings__TestServer: Server=127.0.0.1;Port=3306;User ID=root;Password=test
           TEST_SHARD_PLAN: ${{ github.workspace }}/TestResults/plan.txt
+          TEST_THREADS: 4
         run: |
           mkdir -p TestResults
+          ( while :; do free -m | awk '/^Mem:/{print $3}'; sleep 5; done ) > "$RUNNER_TEMP/used-mb.txt" 2>/dev/null &
+          sampler=$!
+          status=0
           dotnet test Kingshot-Utils.Tests/bin/Release/net10.0/Kingshot-Utils.Tests.dll \
             --logger "trx;LogFileName=results.trx" --results-directory TestResults \
-            -- xUnit.MaxParallelThreads=2
+            -- xUnit.MaxParallelThreads=$TEST_THREADS || status=$?
+          kill "$sampler" || true
+          echo "Peak memory in use: $(sort -n "$RUNNER_TEMP/used-mb.txt" | tail -n 1) MB of $(free -m | awk '/^Mem:/{print $2}') MB ($TEST_THREADS threads)" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+          exit $status
 
       # Every test the assembly has, listed by an unsharded discovery: what the test job checks the shards against.
       - name: List every test

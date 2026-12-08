@@ -42,7 +42,8 @@ public sealed class ShardedTestFramework(IMessageSink messageSink) : XunitTestFr
                 return;
             }
 
-            var plan = TestShards.Plan(AssemblyInfo, shard.Value.Count);
+            var threads = executionOptions.MaxParallelThreadsOrDefault();
+            var plan = TestShards.Plan(AssemblyInfo, shard.Value.Count, threads > 0 ? threads : Environment.ProcessorCount);
             var plannedPath = Environment.GetEnvironmentVariable("TEST_SHARD_PLAN");
             if (!string.IsNullOrWhiteSpace(plannedPath))
                 File.WriteAllLines(plannedPath, plan.OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => $"{p.Key}\t{p.Value}"));
@@ -65,7 +66,8 @@ public sealed class ShardedTestFramework(IMessageSink messageSink) : XunitTestFr
 /// The split. Each class weighs its seconds in &lt;assembly name&gt;.shard-weights.txt (class, tab, seconds: the time its tests took in a
 /// CI run; scripts/ci/test-shard-weights.py writes it from test results), or, for a class not in the file, its number of
 /// test methods times the file's average seconds per method. A class in a collection that runs apart from the others
-/// (DisableParallelization) counts twice, since nothing runs beside it. Heaviest first (ties by name), each class goes to the
+/// (DisableParallelization) counts once per parallel thread (xUnit's MaxParallelThreads), since nothing runs beside it: it holds
+/// every thread of the shard for as long as it runs, where other classes share them. Heaviest first (ties by name), each class goes to the
 /// shard with the least weight so far. The weights only balance the shards: a stale or missing file still runs every test.
 /// </summary>
 internal static class TestShards
@@ -82,7 +84,7 @@ internal static class TestShards
     }
 
     /// <summary>Every class that declares or inherits a test method, mapped to its shard.</summary>
-    public static Dictionary<string, int> Plan(IAssemblyInfo assembly, int shardCount)
+    public static Dictionary<string, int> Plan(IAssemblyInfo assembly, int shardCount, int threads)
     {
         var classes = assembly
             .GetTypes(includePrivateTypes: false)
@@ -102,7 +104,7 @@ internal static class TestShards
             .Select(c =>
             {
                 var weight = known.TryGetValue(c.Type.Name, out var seconds) ? seconds : c.Methods * perMethod;
-                return (c.Type.Name, Weight: Math.Max(weight, 0.001) * (InCollection(c.Type, serial) ? 2 : 1));
+                return (c.Type.Name, Weight: Math.Max(weight, 0.001) * (InCollection(c.Type, serial) ? Math.Max(threads, 1) : 1));
             })
             .OrderByDescending(c => c.Weight)
             .ThenBy(c => c.Name, StringComparer.Ordinal);
