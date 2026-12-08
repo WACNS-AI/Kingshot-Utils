@@ -1407,7 +1407,7 @@
   <data name="Admin.GiftCodes.Status.Expired" xml:space="preserve"><value>expired</value></data>
   <data name="Admin.GiftCodes.Sources" xml:space="preserve"><value>Sources</value></data>
   <data name="Admin.GiftCodes.SourcesHint" xml:space="preserve"><value>Sources: {0}, failing: {1}</value></data>
-  <data name="Admin.GiftCodes.SourcesHelp" xml:space="preserve"><value>Public pages that list codes. A site that blocks automated reading (refusal, a challenge page or robots.txt) is marked unavailable and skipped; the site never works around it.</value></data>
+  <data name="Admin.GiftCodes.SourcesHelp" xml:space="preserve"><value>Public pages that list codes. A site that blocks automated reading (refusal, a challenge page or robots.txt) is marked unavailable and skipped; the site never works around it, except for a source the owner marks with that site owner&apos;s permission.</value></data>
   <data name="Admin.GiftCodes.SourceName" xml:space="preserve"><value>Name</value></data>
   <data name="Admin.GiftCodes.SourceState" xml:space="preserve"><value>State</value></data>
   <data name="Admin.GiftCodes.LastChecked" xml:space="preserve"><value>Last checked</value></data>
@@ -1431,6 +1431,7 @@
   <data name="Admin.GiftCodes.Kind.kingshot-net" xml:space="preserve"><value>Kingshot.net gift code page</value></data>
   <data name="Admin.GiftCodes.Kind.section-list" xml:space="preserve"><value>List under a heading</value></data>
   <data name="Admin.GiftCodes.Kind.kingshot-optimizer" xml:space="preserve"><value>Kingshot Optimizer gift code page</value></data>
+  <data name="Admin.GiftCodes.Kind.kingshot-net-api" xml:space="preserve"><value>Kingshot.net gift code list (JSON API)</value></data>
   <data name="Admin.GiftCodes.StartMarker" xml:space="preserve"><value>Heading above the codes</value></data>
   <data name="Admin.GiftCodes.EndMarker" xml:space="preserve"><value>Heading after the codes</value></data>
   <data name="Admin.GiftCodes.MarkersHelp" xml:space="preserve"><value>For "List under a heading": the exact heading text above the active codes, and the next heading (for example "Expired codes").</value></data>
@@ -1453,6 +1454,7 @@
   <data name="Admin.GiftCodes.Outcome.unavailable" xml:space="preserve"><value>unavailable</value></data>
   <data name="Admin.GiftCodes.Outcome.skipped" xml:space="preserve"><value>skipped</value></data>
   <data name="Admin.GiftCodes.OutcomeFound" xml:space="preserve"><value>{0} found, {1} new</value></data>
+  <data name="Admin.GiftCodes.Note.robots-permission" xml:space="preserve"><value>robots.txt skipped by permission</value></data>
   <data name="Admin.GiftCodes.Settings" xml:space="preserve"><value>Settings</value></data>
   <data name="Admin.GiftCodes.Set.Enabled" xml:space="preserve"><value>Check the sources on a schedule</value></data>
   <data name="Admin.GiftCodes.Set.AutoPublishAll" xml:space="preserve"><value>Publish codes from every source without review</value></data>
@@ -1472,6 +1474,7 @@
   <data name="Admin.GiftCodes.Done.source-added" xml:space="preserve"><value>Source added. It is read on the next check.</value></data>
   <data name="Admin.GiftCodes.Done.source-changed" xml:space="preserve"><value>Source updated.</value></data>
   <data name="Admin.GiftCodes.Done.source-removed" xml:space="preserve"><value>Source removed. Codes it found stay.</value></data>
+  <data name="Admin.GiftCodes.Done.source-robots" xml:space="preserve"><value>Robots permission saved.</value></data>
   <data name="Admin.GiftCodes.Done.checked" xml:space="preserve"><value>The sources were checked. The result is in the log below.</value></data>
   <data name="Admin.GiftCodes.Error.missing" xml:space="preserve"><value>That code or source no longer exists, or was already decided.</value></data>
   <data name="Admin.GiftCodes.Error.code-invalid" xml:space="preserve"><value>A code is 4 to 40 letters, digits, underscores or hyphens, and its expiry must be in the future.</value></data>
@@ -1489,6 +1492,14 @@
   <data name="Admin.GiftCodes.Error.SourceKind" xml:space="preserve"><value>Choose how to read the page.</value></data>
   <data name="Admin.GiftCodes.Error.SourceStart" xml:space="preserve"><value>"List under a heading" needs the heading above the codes.</value></data>
   <data name="Admin.GiftCodes.Error.SourceMarker" xml:space="preserve"><value>Headings can be at most 120 characters.</value></data>
+  <data name="Admin.GiftCodes.Error.SourceRobotsNote" xml:space="preserve"><value>Say who granted the robots permission and when (up to 300 characters).</value></data>
+  <data name="Admin.GiftCodes.Error.source-robots-note" xml:space="preserve"><value>Say who granted the robots permission and when (up to 300 characters).</value></data>
+  <data name="Admin.GiftCodes.RobotsPermission" xml:space="preserve"><value>Robots permission</value></data>
+  <data name="Admin.GiftCodes.RobotsPermissionHelp" xml:space="preserve"><value>Owner only. Read this source even though its robots.txt disallows it, because the site&apos;s owner gave this site written permission. Only this source skips robots.txt; every other source still obeys it. Turn it on only with that permission, and record who gave it and when.</value></data>
+  <data name="Admin.GiftCodes.RobotsPermissionCheck" xml:space="preserve"><value>The site&apos;s owner permits this site to read it: skip robots.txt for this source</value></data>
+  <data name="Admin.GiftCodes.RobotsPermissionNote" xml:space="preserve"><value>Who granted it, and when</value></data>
+  <data name="Admin.GiftCodes.RobotsPermissionSave" xml:space="preserve"><value>Save robots permission</value></data>
+  <data name="Admin.GiftCodes.RobotsPermissionNone" xml:space="preserve"><value>robots.txt obeyed</value></data>
   <data name="Feature.giftcodes.redeem.Name" xml:space="preserve"><value>Gift code auto-redeem</value></data>
   <data name="Feature.giftcodes.redeem.Description" xml:space="preserve"><value>Registering a governor ID so new codes are redeemed for it, and its status page.</value></data>
   <data name="GiftCodes.AutoRedeem" xml:space="preserve"><value>Get every new code without doing anything: sign in and register your governor ID once.</value></data>

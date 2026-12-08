@@ -138,4 +138,44 @@ public class ParserTests
         var lines = HtmlText.Lines("<p>A&amp;B</p><script>var x='<p>no</p>';</script><div>C&nbsp;D</div>");
         Assert.Equal(["A&B", "C D"], lines);
     }
+
+    [Fact]
+    public void KingshotNetApi_reads_every_code_with_its_utc_expiry_past_ones_included()
+    {
+        var found = new KingshotNetApiParser().Parse(RoutingHttpHandler.Fixture("giftcodes_kingshotnet_api.json"), new(null, null), Now);
+
+        Assert.Equal(["KS27TGS", "VIP777", "KINGSHOTXMAS"], found.Select(f => f.Code));
+        Assert.Null(found[0].ExpiresUtc); // expiresAt: null means no expiry is announced
+        Assert.Equal(new DateTime(2026, 12, 31, 0, 0, 0, DateTimeKind.Utc), found[1].ExpiresUtc);
+        Assert.Equal(DateTimeKind.Utc, found[1].ExpiresUtc!.Value.Kind);
+        // Already past: still returned, so the store can keep or mark the code expired.
+        Assert.Equal(new DateTime(2025, 12, 31, 0, 0, 0, DateTimeKind.Utc), found[2].ExpiresUtc);
+    }
+
+    [Fact]
+    public void KingshotNetApi_keeps_the_first_listing_of_a_code_and_skips_entries_that_are_not_codes()
+    {
+        const string body =
+            """{"status":"success","data":{"giftCodes":[{"code":"VIP777","expiresAt":null},{"code":"vip777","expiresAt":"2026-12-31T00:00:00Z"},{"code":"no spaces!","expiresAt":null},{"code":42},{"expiresAt":null},{"code":"GOOD01","expiresAt":"not a date"}]}}""";
+
+        var found = new KingshotNetApiParser().Parse(body, new(null, null), Now);
+
+        Assert.Equal(["VIP777", "GOOD01"], found.Select(f => f.Code));
+        Assert.Null(found[1].ExpiresUtc); // an unreadable date is no announced expiry, never a guess
+    }
+
+    [Theory]
+    [InlineData("<html><body>Not JSON</body></html>")]
+    [InlineData("""{"status":"error","message":"rate limited"}""")]
+    [InlineData("""{"status":"success","data":{"codes":[]}}""")]
+    [InlineData("""{"status":"success","data":{"giftCodes":{"code":"VIP777"}}}""")]
+    [InlineData("""[1,2,3]""")]
+    public void KingshotNetApi_wrong_shape_is_a_parse_failure(string body) =>
+        Assert.Throws<GiftCodeParseException>(() => new KingshotNetApiParser().Parse(body, new(null, null), Now));
+
+    [Fact]
+    public void KingshotNetApi_an_empty_list_is_not_a_parse_failure() =>
+        Assert.Empty(
+            new KingshotNetApiParser().Parse("""{"status":"success","data":{"giftCodes":[]}}""", new(null, null), Now)
+        );
 }
