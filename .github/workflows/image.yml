@@ -419,13 +419,21 @@ jobs:
           mkdir -p TestResults
           ( while :; do free -m | awk '/^Mem:/{print $3}'; sleep 5; done ) > "$RUNNER_TEMP/used-mb.txt" 2>/dev/null &
           sampler=$!
+          cpu_before=$(head -n 1 /proc/stat)
+          started=$(date +%s)
           status=0
           dotnet test Kingshot-Utils.Tests/bin/Release/net10.0/Kingshot-Utils.Tests.dll \
             --logger "trx;LogFileName=results.trx" --results-directory TestResults \
             -- xUnit.MaxParallelThreads=$TEST_THREADS || status=$?
           kill "$sampler" || true
-          echo "Peak memory in use: $(sort -n "$RUNNER_TEMP/used-mb.txt" | tail -n 1) MB of $(free -m | awk '/^Mem:/{print $2}') MB ($TEST_THREADS threads)" \
+          # How busy the runner's processors were over the whole step (user, system and the rest against idle and waiting
+          # on disk), and which processes used them: the test host and MySQL share the same 4.
+          busy=$(awk -v a="$cpu_before" -v b="$(head -n 1 /proc/stat)" 'BEGIN { split(a, x, " "); split(b, y, " ");
+            for (i = 2; i <= 9; i++) total += y[i] - x[i]; idle = (y[5] - x[5]) + (y[6] - x[6]);
+            printf "%d", 100 * (total - idle) / total }')
+          echo "Peak memory in use: $(sort -n "$RUNNER_TEMP/used-mb.txt" | tail -n 1) MB of $(free -m | awk '/^Mem:/{print $2}') MB ($TEST_THREADS threads); processors $busy% busy over $(( $(date +%s) - started )) s" \
             | tee -a "$GITHUB_STEP_SUMMARY"
+          ps -eo cputime,comm --sort=-cputime | head -n 6
           exit $status
 
       # Every test the assembly has, listed by an unsharded discovery: what the test job checks the shards against.
