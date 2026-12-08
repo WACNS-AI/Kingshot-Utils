@@ -24,15 +24,30 @@ outputs:
 runs:
   using: composite
   steps:
+    # global.json pins the SDK to .NET 10 (the newest 10.0.x installed). GitHub's runners come with one, so nothing is
+    # downloaded; setup-dotnet runs only on a runner that has none, and installs what global.json names.
+    # Before the pin, `dotnet` took the runner's newest SDK whatever it was: on 2026-12-08 the tests were compiled by
+    # SDK 11.0.100 while this step downloaded 10.0.405 (243 MB, about 7 s) that nothing used, and the image is built by
+    # the .NET 10 SDK (Dockerfile).
+    - id: sdk
+      shell: bash
+      run: |
+        if version=$(dotnet --version 2>/dev/null); then
+          echo "SDK $version is installed"; echo "have=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "no SDK that global.json accepts: installing one"; echo "have=false" >> "$GITHUB_OUTPUT"
+        fi
+
     - uses: actions/setup-dotnet@v6
+      if: steps.sdk.outputs.have != 'true'
       with:
-        dotnet-version: 10.0.x
+        global-json-file: global.json
 
     # NuGet packages from the last run with the same project files (restore then downloads nothing).
     - uses: actions/cache@v6
       with:
         path: ~/.nuget/packages
-        key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', '**/Directory.*.props', '**/Directory.*.targets') }}
+        key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', '**/Directory.*.props', '**/Directory.*.targets', 'global.json') }}
         restore-keys: nuget-${{ runner.os }}-
 
     # Analyzers only raise warnings in this repo (no TreatWarningsAsErrors), so they can fail nothing here; the image build

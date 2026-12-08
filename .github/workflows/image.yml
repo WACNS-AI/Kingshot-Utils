@@ -70,6 +70,13 @@ permissions:
   packages: write
   actions: read # the reuse rule reads earlier runs, their jobs and their artifacts
 
+# For every dotnet command of every job: no welcome text, no usage reporting, and no HTTPS development certificate (the
+# first command on a fresh runner otherwise makes one, which no job uses).
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_GENERATE_ASPNET_CERTIFICATE: false
+
 jobs:
   # code=true unless every changed file is under docs/ or ends in .md (--no-renames: a file moved into docs/ counts
   # by its old path too). Anything it cannot work out (a manual run, a
@@ -363,10 +370,20 @@ jobs:
       - name: Raise the file-watcher limit
         run: sudo sysctl -w fs.inotify.max_user_instances=8192 fs.inotify.max_user_watches=524288
 
-      # The SDK build-tests compiled with (it runs the tests too).
+      # A .NET 10 SDK runs the tests (global.json). The runner has one already, the one build-tests compiled with unless
+      # the two jobs landed on different runner images; it is installed only on a runner that has none.
+      - id: sdk
+        run: |
+          if version=$(dotnet --version 2>/dev/null); then
+            echo "SDK $version is installed"; echo "have=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "no SDK that global.json accepts: installing one"; echo "have=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/setup-dotnet@v6
+        if: steps.sdk.outputs.have != 'true'
         with:
-          dotnet-version: ${{ needs.build-tests.outputs.sdk }}
+          global-json-file: global.json
 
       # The script tests in Kingshot-Utils.Tests/Js run Node.js; their [NodeFact] tests fail, rather than pass unrun, if
       # Node is missing, so the version is pinned here.
