@@ -121,6 +121,41 @@ public sealed class KvkDossierPageTests
     }
 
     [Fact]
+    public async Task Concentration_is_a_share_of_governor_power()
+    {
+        using var f = NewFactory();
+        var s = await SignInAsync(f);
+        var k = TestFixtures.Load<KingdomDetailDto>("kingdom_boards.json");
+        var top10 = k.Boards!.First(b => b.Key == "personal_power").Rows!.OrderByDescending(r => r.Score).Take(10).Sum(r => r.Score);
+        var pct = Math.Round(top10 * 100.0 / k.Kingdom!.GovPower!.Value, 1).ToString("0.#", CultureInfo.InvariantCulture);
+
+        var html = await HtmlAsync(s);
+
+        Assert.Contains($"Top 10 players hold {pct}%", html);
+    }
+
+    [Fact]
+    public async Task The_growth_window_reads_stored_history_beyond_thirty_days()
+    {
+        using var f = NewFactory();
+        var db = f.Services.GetRequiredService<IMySqlDb>();
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        foreach (var kid in new[] { 1241, 1305 })
+            for (var i = 0; i <= 60; i++)
+                await db.ExecuteAsync(
+                    "INSERT INTO kingdom_snapshots (kid, day, power, player_count, data_utc) VALUES (@kid, @day, @power, 100, UTC_TIMESTAMP(6))",
+                    new { kid, day = today.AddDays(-i).ToDateTime(TimeOnly.MinValue), power = 1_000_000L + (kid == 1305 ? 2000L : 1000L) * (60 - i) }
+                );
+        await f.Services.GetRequiredService<Kingshot_Utils.Settings.ISettings>().SetAsync("kvk.dossier.growth_days", "60", null);
+        var s = await SignInAsync(f);
+
+        var html = await HtmlAsync(s);
+
+        Assert.Contains("Growth, last 60 days", html);
+        Assert.Contains("data-growth=\"theyfaster\"", html);
+    }
+
+    [Fact]
     public async Task With_the_shield_grant_fresh_copies_confirm_targets_and_shields_exclude_them()
     {
         using var f = NewFactory();

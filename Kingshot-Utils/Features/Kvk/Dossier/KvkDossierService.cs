@@ -21,7 +21,7 @@ public sealed record KvkDossierResult(PageResult<KvkVm> Matchup, KvkDossierVm? D
 /// <summary>
 /// The opponent dossier (spec S5 4.3 and 6.4). It spends no call of its own: the matchup comes from <see cref="KvkService.GetAsync"/>, which
 /// already fetches both kingdoms (with their boards) for the head-to-head, so the two kingdom reads here are cache hits of the same resources.
-/// Everything else is stored data: the insight engine's series, the stored player copies (one <c>IN</c> read) and the town-centre snapshots.
+/// Everything else is stored data: the kingdom and alliance snapshots over the configured window, the stored player copies (one <c>IN</c> read) and the town-centre snapshots.
 /// Opted-out players are masked on the boards (<see cref="PrivacySurface.Board"/>) and dropped from who to hit (<see cref="PrivacySurface.Target"/>).
 /// Shield fields are read only through <see cref="ISensitiveData"/> and only after the <c>kvk.shield-status</c> grant: without it they never
 /// enter the model.
@@ -32,7 +32,7 @@ public sealed class KvkDossierService(
     KvkService kvk,
     IMightPulseClient client,
     StoredResourceStore store,
-    IInsightEngine insights,
+    History.HistoryStore history,
     IPlayerPrivacy privacy,
     ISensitiveData sensitive,
     IAccessService access,
@@ -90,14 +90,8 @@ public sealed class KvkDossierService(
             var powerBoard = Board(them, "alliance_power");
             var shown = settings.Current(KvkDossierSettings.AlliancesShown);
             var growth = new Dictionary<string, double?>(StringComparer.Ordinal);
-            foreach (
-                var tag in (powerBoard ?? [])
-                    .OrderBy(r => r.Rank)
-                    .Where(r => !string.IsNullOrWhiteSpace(r.Abbr))
-                    .Take(shown)
-                    .Select(r => r.Abbr!)
-            )
-                growth[tag] = await AllianceGrowthAsync(opp, tag, growthDays, ct);
+            foreach (var row in (powerBoard ?? []).OrderBy(r => r.Rank).Where(r => !string.IsNullOrWhiteSpace(r.Abbr)).Take(shown))
+                growth[row.Abbr!] = await AllianceGrowthAsync(opp, row.Abbr!, row.Aid, growthDays, ct);
             vm = vm with
             {
                 Alliances = KvkDossierMath.Alliances(
@@ -166,25 +160,30 @@ public sealed class KvkDossierService(
 
     private static string? Text(long? n) => n?.ToString(CultureInfo.InvariantCulture);
 
+    /// <summary>The first day of the growth window: the stored history is read from here, so a window longer than the insight sparkline is honoured.</summary>
+    private DateOnly From(int days) => DateOnly.FromDateTime((time ?? TimeProvider.System).GetUtcNow().UtcDateTime).AddDays(-Math.Max(1, days));
+
     private async Task<DossierGrowthVm> GrowthAsync(int kid, int opp, int days, CancellationToken ct)
     {
-        var us = await insights.KingdomAsync(kid, ct);
-        var them = await insights.KingdomAsync(opp, ct);
-        static IReadOnlyList<History.Point> Power(KingdomInsight k) =>
-            k.Series.FirstOrDefault(s => s.Metric == InsightEngine.Power)?.Spark ?? [];
+        var from = From(days);
+        static IReadOnlyList<History.Point> Power(IReadOnlyList<History.KingdomDay> rows) => rows.Select(r => new History.Point(r.Day, r.Power)).ToList();
         return KvkDossierMath.Growth(
-            Power(us),
-            Power(them),
+            Power(await history.KingdomAsync(kid, from, ct)),
+            Power(await history.KingdomAsync(opp, from, ct)),
             days,
             (double)settings.Current(KvkDossierSettings.GrowthSimilarPoints),
             settings.Current(KvkDossierSettings.GrowthMinDays)
         );
     }
 
-    private async Task<double?> AllianceGrowthAsync(int kid, string tag, int days, CancellationToken ct)
+    /// <summary>An alliance's power change over the window, from its stored snapshots (by aid when the board gives one, else by tag).</summary>
+    private async Task<double?> AllianceGrowthAsync(int kid, string tag, long? aid, int days, CancellationToken ct)
     {
-        var a = await insights.AllianceAsync(kid, tag, ct);
-        return a.Series.FirstOrDefault(s => s.Metric == InsightEngine.Power) is { } s ? KvkDossierMath.Change(s.Spark, days)?.Pct : null;
+        aid ??= await history.AidOfAsync(kid, tag, ct);
+        if (aid is not { } id)
+            return null;
+        var rows = await history.AllianceAsync(id, From(days), ct);
+        return KvkDossierMath.Change(rows.Select(r => new History.Point(r.Day, r.Power)).ToList(), days)?.Pct;
     }
 
     /// <summary>
@@ -310,7 +309,8 @@ public sealed class KvkDossierService(
         );
         return new DossierCompositionVm(
             kid,
-            KvkDossierMath.Concentration(power, scores, settings.Current(KvkDossierSettings.ConcentrationTops)),
+            // Concentration is a share of governor power (spec S5 4.3); the alliance spread below is a share of the kingdom total.
+            KvkDossierMath.Concentration(k?.Kingdom?.GovPower, scores, settings.Current(KvkDossierSettings.ConcentrationTops)),
             spreadTop,
             KvkDossierMath.Spread(power, alliances, spreadTop),
             divisions,

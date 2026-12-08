@@ -72,7 +72,38 @@ public class KvkDossierMathTests
         var g = KvkDossierMath.Growth(Line(5, 1000, 10), Line(31, 1000, 10), 30, 1.0, 7);
         Assert.Equal(GrowthCall.Unknown, g.Call);
         Assert.Equal(5, g.StoredDays);
+        Assert.Equal(4, g.Days);
         Assert.NotNull(g.UsPct);
+    }
+
+    [Fact]
+    public void Both_kingdoms_are_measured_over_the_same_interval()
+    {
+        // Us: 31 days, steady +10 a day. Them: only the last 7 days, +6% over them. Over the shared 6 days we grew 60 on 1240 (about 4.8%),
+        // so they are faster, though our 30-day change (+30%) alone would look bigger.
+        var us = Line(31, 1000, 10);
+        var them = Enumerable.Range(0, 7).Select(i => new Point(Today.AddDays(i - 6), 1000 + 10L * i)).ToList();
+
+        var g = KvkDossierMath.Growth(us, them, 30, 0.5, 5);
+
+        Assert.Equal(6, g.Days);
+        Assert.Equal(7, g.StoredDays);
+        Assert.Equal((1300 - 1240) * 100.0 / 1240, g.UsPct!.Value, 6);
+        Assert.Equal(6.0, g.ThemPct!.Value, 6);
+        Assert.Equal(GrowthCall.TheyFaster, g.Call);
+    }
+
+    [Fact]
+    public void Kingdoms_with_no_shared_days_are_unknown()
+    {
+        var us = Line(10, 1000, 10);
+        var them = Enumerable.Range(0, 10).Select(i => new Point(Today.AddDays(-40 + i), 1000 + 10L * i)).ToList();
+
+        var g = KvkDossierMath.Growth(us, them, 90, 1.0, 2);
+
+        Assert.Equal(GrowthCall.Unknown, g.Call);
+        Assert.Null(g.UsPct);
+        Assert.Null(g.ThemPct);
     }
 
     [Fact]

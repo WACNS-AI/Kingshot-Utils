@@ -15,7 +15,7 @@ public enum GrowthCall
 
 /// <summary>
 /// The growth section: each side's change in percent over <see cref="Days"/> (the real window the stored points allow, which may be shorter than
-/// the setting), the call, and the points the chart draws. <see cref="StoredDays"/> is the shorter side's number of stored days.
+/// the setting), the call, and the points the chart draws. <see cref="StoredDays"/> is the number of days both kingdoms have a stored value in that interval.
 /// </summary>
 public sealed record DossierGrowthVm(
     double? UsPct,

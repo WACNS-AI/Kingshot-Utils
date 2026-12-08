@@ -27,34 +27,41 @@ public static class KvkDossierMath
     }
 
     /// <summary>
-    /// Growth of both kingdoms over the window and who grows faster. Under <paramref name="minDays"/> stored days on either side the call is
-    /// Unknown ("Not enough history yet"). A gap within <paramref name="similarPoints"/> percentage points reads as a similar pace.
+    /// Growth of both kingdoms over the same interval, so the two percentages compare like with like: the interval ends on the last day both
+    /// series have a value and starts on the earliest shared day no more than <paramref name="windowDays"/> before it. Fewer than
+    /// <paramref name="minDays"/> shared days in that interval (or no shared interval at all) makes the call Unknown ("Not enough history yet").
+    /// A gap within <paramref name="similarPoints"/> percentage points reads as a similar pace.
     /// </summary>
-    public static DossierGrowthVm Growth(
-        IReadOnlyList<Point> us,
-        IReadOnlyList<Point> them,
-        int windowDays,
-        double similarPoints,
-        int minDays
-    )
+    public static DossierGrowthVm Growth(IReadOnlyList<Point> us, IReadOnlyList<Point> them, int windowDays, double similarPoints, int minDays)
     {
-        int Stored(IReadOnlyList<Point> s) => s.Where(p => p.Value is not null).Select(p => p.Day).Distinct().Count();
-        var stored = Math.Min(Stored(us), Stored(them));
-        var a = Change(us, windowDays);
-        var b = Change(them, windowDays);
-        var days = Math.Max(a?.Days ?? 0, b?.Days ?? 0);
-        var asOf = us.Concat(them).Where(p => p.Value is not null).Select(p => (DateOnly?)p.Day).DefaultIfEmpty(null).Max();
+        static Dictionary<DateOnly, long> Values(IReadOnlyList<Point> s) =>
+            s.Where(p => p.Value is not null).GroupBy(p => p.Day).ToDictionary(g => g.Key, g => g.Last().Value!.Value);
+        var u = Values(us);
+        var t = Values(them);
+        var shared = u.Keys.Where(t.ContainsKey).Order().ToList();
+        var asOf = u.Keys.Concat(t.Keys).Select(d => (DateOnly?)d).DefaultIfEmpty(null).Max();
+        if (shared.Count == 0)
+            return new DossierGrowthVm(null, null, 0, GrowthCall.Unknown, 0, us, them, asOf);
+
+        var end = shared[^1];
+        var window = shared.Where(d => d >= end.AddDays(-Math.Max(1, windowDays))).ToList();
+        var start = window[0];
+        var days = end.DayNumber - start.DayNumber;
+        static double? Pct(long from, long to) => from > 0 ? (to - from) * 100.0 / from : null;
+        var ours = days >= 1 ? Pct(u[start], u[end]) : null;
+        var theirs = days >= 1 ? Pct(t[start], t[end]) : null;
+
         var call = GrowthCall.Unknown;
-        if (stored >= minDays && a is { } ours && b is { } theirs)
+        if (window.Count >= minDays && ours is { } o && theirs is { } th)
         {
-            var gap = theirs.Pct - ours.Pct;
+            var gap = th - o;
             call =
                 Math.Abs(gap) <= similarPoints ? GrowthCall.Similar
                 : gap > 0 ? GrowthCall.TheyFaster
                 : GrowthCall.WeFaster;
         }
 
-        return new DossierGrowthVm(a?.Pct, b?.Pct, days, call, stored, us, them, asOf);
+        return new DossierGrowthVm(ours, theirs, days, call, window.Count, us, them, asOf);
     }
 
     /// <summary>The top <paramref name="shown"/> rows of the alliance power board, with each one's share of the kingdom's power and its kills rank.</summary>
