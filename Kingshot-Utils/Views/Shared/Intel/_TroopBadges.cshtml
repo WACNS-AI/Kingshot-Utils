@@ -1,0 +1,24 @@
+@* Troop tier badges: per type from the stored player copy, "Infantry T11 · TG3". At most Model.Max chips are drawn by the caller; no data is
+   "not available yet", never zero. The caller decides whether the visitor may see it (feature player.troops) and whether api.include_troops is on.
+   Usage: <partial name="Intel/_TroopBadges" model="TroopBadgesVm.From(stored)" /> *@
+@using Kingshot_Utils.Features.Intel.Troops
+@model TroopBadgesVm
+@if (Model.Badges.Count == 0)
+{
+    <span class="k-chip" data-troops="none">@L["Troops.NotAvailable"]</span>
+}
+else
+{
+    foreach (var b in Model.Badges)
+    {
+        var type = L["Troop." + b.Type].Value;
+        var text = (b.Tier, b.Truegold) switch
+        {
+            ({ } t, { } g) => string.Format(L["Troops.Chip.TierTg"].Value, type, t, g),
+            ({ } t, null) => string.Format(L["Troops.Chip.Tier"].Value, type, t),
+            (null, { } g) => string.Format(L["Troops.Chip.Tg"].Value, type, g),
+            _ => type,
+        };
+        <span class="k-chip" data-troop="@b.Type"@(Model.DataUtc is { } at ? Html.Raw(" title=\"" + Html.Encode(string.Format(L["Troops.AsOf"].Value, at.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture))) + "\"") : null)><bdi>@text</bdi></span>
+    }
+}

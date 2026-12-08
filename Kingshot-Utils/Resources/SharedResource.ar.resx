@@ -5348,4 +5348,19 @@
   <data name="StyleGuide.K.IntelChart.Marker" xml:space="preserve"><value>انتقل إلى تحالف آخر</value></data>
   <data name="StyleGuide.K.IntelChart.EmptyTitle" xml:space="preserve"><value>سجل قليل جدًا</value></data>
   <data name="StyleGuide.K.IntelChart.EmptyLink" xml:space="preserve"><value>ابحث عن لاعب</value></data>
+  <data name="Troop.infantry" xml:space="preserve"><value>المشاة</value></data>
+  <data name="Troop.cavalry" xml:space="preserve"><value>الفرسان</value></data>
+  <data name="Troop.archer" xml:space="preserve"><value>الرماة</value></data>
+  <data name="Troops.NotAvailable" xml:space="preserve"><value>مستويات القوات غير متاحة بعد</value></data>
+  <data name="Troops.Chip.Tier" xml:space="preserve"><value>{0} T{1}</value></data>
+  <data name="Troops.Chip.TierTg" xml:space="preserve"><value>{0} T{1} · TG{2}</value></data>
+  <data name="Troops.Chip.Tg" xml:space="preserve"><value>{0} TG{1}</value></data>
+  <data name="Troops.AsOf" xml:space="preserve"><value>البيانات حتى {0} بتوقيت UTC</value></data>
+  <data name="Troops.Setting.IncludeTroops" xml:space="preserve"><value>طلب مستويات القوات</value></data>
+  <data name="Troops.Setting.IncludeTroopsHelp" xml:space="preserve"><value>يضيف include=troops إلى كل قراءة لاعب لتظهر شارات القوات. متوقف افتراضياً: شغّله فقط بعد حفظ رد حقيقي كملف اختبار والتحقق من المطابقة. إيقافه يزيل الشارات وهذا الطلب.</value></data>
+  <data name="Admin.History.Troops" xml:space="preserve"><value>مستويات القوات</value></data>
+  <data name="Quota.Consumer.Troops" xml:space="preserve"><value>مستويات القوات (include=troops)</value></data>
+  <data name="Quota.Troops.Freq.RidesOnReads" xml:space="preserve"><value>تأتي مع قراءات اللاعبين أعلاه ولا طلب خاص بها</value></data>
+  <data name="Feature.player.troops.Name" xml:space="preserve"><value>مستويات القوات</value></data>
+  <data name="Feature.player.troops.Description" xml:space="preserve"><value>شارات مستوى القوات والذهب الحقيقي في ملفات اللاعبين وعمود المستوى في القائمة.</value></data>
 </root>

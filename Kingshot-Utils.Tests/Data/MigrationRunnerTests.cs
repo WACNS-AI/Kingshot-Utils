@@ -32,6 +32,7 @@ public class MigrationRunnerTests
                 "user_recent_search",
                 "app_settings",
                 "change_events",
+                "player_troops",
                 "insight_baselines",
                 "governor_verifications",
                 "manager_switches",
@@ -187,6 +188,7 @@ public class MigrationRunnerTests
                 "0072_change_events",
                 "0074_search_filters",
                 "0075_user_recent_search",
+                "0076_player_troops",
                 "0079_signup_accounts",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
