@@ -1,0 +1,80 @@
+# Keeps main's copy of the NuGet package cache current, for the test builds in image.yml (which use this same key and
+# path). A cache saved by a pull request run can only be read by that pull request; one saved on main can be read by
+# all of them. image.yml no longer builds on main (a merge reuses the image and tests of its pull request run), so
+# nothing there saves a cache for main any more: after a change to a project file, every pull request would miss the
+# new key, fall back to main's old cache, download the difference and upload about 1 GB of its own, on every first run,
+# until the repository's 10 GB of cache was full of copies.
+# So: when a push to main changes a project file, this restores the packages from nuget.org and saves them under the
+# new key. From nuget.org, not from the old cache, so versions no project uses any more are left behind instead of
+# growing the cache with every change.
+# A manual run does the same for the current key after deleting its entry (a cache entry cannot be overwritten): use it
+# to shrink a cache that has grown.
+name: nuget cache
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "**/*.csproj"
+      - "**/Directory.*.props"
+      - "**/Directory.*.targets"
+      - .github/workflows/nuget-cache.yml
+  workflow_dispatch:
+
+concurrency:
+  group: nuget-cache
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  actions: write # a manual run deletes the current cache entry before saving a clean one
+
+jobs:
+  warm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      # The key and path of the test builds' cache step in image.yml: keep the three in step.
+      - id: have
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', '**/Directory.*.props', '**/Directory.*.targets') }}
+          lookup-only: true
+
+      - name: Delete the current entry (manual run)
+        if: github.event_name == 'workflow_dispatch' && steps.have.outputs.cache-hit == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          KEY: ${{ steps.have.outputs.cache-primary-key }}
+        run: gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/caches?key=$KEY&ref=$GITHUB_REF"
+
+      - uses: actions/setup-dotnet@v4
+        if: github.event_name == 'workflow_dispatch' || steps.have.outputs.cache-hit != 'true'
+        with:
+          dotnet-version: 10.0.x
+
+      # The journeys project references the site and the xUnit suite, so this restores every package the test builds use.
+      - name: Restore
+        if: github.event_name == 'workflow_dispatch' || steps.have.outputs.cache-hit != 'true'
+        run: dotnet restore Kingshot-Utils.Journeys
+
+      - uses: actions/cache/save@v4
+        if: github.event_name == 'workflow_dispatch' || steps.have.outputs.cache-hit != 'true'
+        with:
+          path: ~/.nuget/packages
+          key: ${{ steps.have.outputs.cache-primary-key }}
+
+      - name: Summary
+        if: always()
+        env:
+          HIT: ${{ steps.have.outputs.cache-hit }}
+          KEY: ${{ steps.have.outputs.cache-primary-key }}
+        run: |
+          if [ "$HIT" = true ] && [ "$GITHUB_EVENT_NAME" != workflow_dispatch ]; then
+            echo "main already has \`$KEY\`: nothing to do." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Saved \`$KEY\` for main: $(du -sh ~/.nuget/packages 2>/dev/null | cut -f1) of packages." >> "$GITHUB_STEP_SUMMARY"
+          fi
