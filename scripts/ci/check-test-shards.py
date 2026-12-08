@@ -21,6 +21,19 @@ from pathlib import Path
 NS = {"t": "http://microsoft.com/schemas/VisualStudio/TeamTest/2010"}
 
 
+def same_spelling(name):
+    """A test name as the .NET 10 SDK's results file spells it. That file writes a character outside the basic plane (an
+    emoji in a theory's data) as its two UTF-16 halves, each as a backslash, 'u' and four hex digits, while the test list
+    prints the character itself; the .NET 11 SDK prints the character in both. Spelled one way, the two lists compare
+    whichever SDK wrote them."""
+
+    def halves(ch):
+        offset = ord(ch) - 0x10000
+        return "".join("\\u%04x" % unit for unit in (0xD800 + (offset >> 10), 0xDC00 + (offset & 0x3FF)))
+
+    return "".join(ch if ord(ch) <= 0xFFFF else halves(ch) for ch in name)
+
+
 def read_trx(path):
     root = ET.parse(path).getroot()
     classes = {}
@@ -30,7 +43,7 @@ def read_trx(path):
     names = collections.Counter()
     run_classes = set()
     for result in root.iterfind("t:Results/t:UnitTestResult", NS):
-        names[result.get("testName")] += 1
+        names[same_spelling(result.get("testName"))] += 1
         run_classes.add(classes.get(result.get("testId"), ""))
     counters = root.find("t:ResultSummary/t:Counters", NS)
     counts = {k: int(counters.get(k, 0)) for k in ("total", "passed", "failed")}
@@ -45,7 +58,7 @@ def read_list(path):
         if line.startswith("The following Tests are available:"):
             started = True
         elif started and line.startswith("    "):
-            names[line[4:]] += 1
+            names[same_spelling(line[4:])] += 1
     if not started:
         raise SystemExit(f"{path} has no test list")
     return names

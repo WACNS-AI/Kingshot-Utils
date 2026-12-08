@@ -4,7 +4,7 @@
 # nothing there saves a cache for main any more: after a change to a project file, every pull request would miss the
 # new key, fall back to main's old cache, download the difference and upload about 1 GB of its own, on every first run,
 # until the repository's 10 GB of cache was full of copies.
-# So: when a push to main changes a project file, this restores the packages from nuget.org and saves them under the
+# So: when a push to main changes a project file (or global.json, which picks the SDK), this restores the packages from nuget.org and saves them under the
 # new key. From nuget.org, not from the old cache, so versions no project uses any more are left behind instead of
 # growing the cache with every change.
 # A manual run does the same for the current key after deleting its entry (a cache entry cannot be overwritten): use it
@@ -18,6 +18,7 @@ on:
       - "**/*.csproj"
       - "**/Directory.*.props"
       - "**/Directory.*.targets"
+      - global.json
       - .github/workflows/nuget-cache.yml
   workflow_dispatch:
 
@@ -41,7 +42,7 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', '**/Directory.*.props', '**/Directory.*.targets') }}
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', '**/Directory.*.props', '**/Directory.*.targets', 'global.json') }}
           lookup-only: true
 
       - name: Delete the current entry (manual run)
@@ -51,10 +52,20 @@ jobs:
           KEY: ${{ steps.have.outputs.cache-primary-key }}
         run: gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/caches?key=$KEY&ref=$GITHUB_REF"
 
-      - uses: actions/setup-dotnet@v6
+      # The SDK the test builds use: the runner's own .NET 10 one (global.json), installed only where there is none.
+      - id: sdk
         if: github.event_name == 'workflow_dispatch' || steps.have.outputs.cache-hit != 'true'
+        run: |
+          if version=$(dotnet --version 2>/dev/null); then
+            echo "SDK $version is installed"; echo "have=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "no SDK that global.json accepts: installing one"; echo "have=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-dotnet@v6
+        if: (github.event_name == 'workflow_dispatch' || steps.have.outputs.cache-hit != 'true') && steps.sdk.outputs.have != 'true'
         with:
-          dotnet-version: 10.0.x
+          global-json-file: global.json
 
       # The journeys project references the site and the xUnit suite, so this restores every package the test builds use.
       - name: Restore
