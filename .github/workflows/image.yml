@@ -429,11 +429,33 @@ jobs:
         env:
           ConnectionStrings__TestServer: Server=127.0.0.1;Port=3306;User ID=root;Password=test
           TEST_SHARD_PLAN: ${{ github.workspace }}/TestResults/plan.txt
+          TEST_THREADS: 4
         run: |
           mkdir -p TestResults
+          echo "cpus=$(nproc)"; free -m
+          # PROBE (temporary): memory, load and MySQL every 5 s while the tests run.
+          ( while :; do
+              printf '%s used_mb=%s dotnet_rss_mb=%s mysqld_rss_mb=%s load=%s\n' "$(date +%T)" \
+                "$(free -m | awk '/^Mem:/{print $3}')" \
+                "$(ps -C dotnet -o rss= | awk '{s+=$1} END {print int(s/1024)}')" \
+                "$(ps -C mysqld -o rss= | awk '{s+=$1} END {print int(s/1024)}')" \
+                "$(cut -d' ' -f1 /proc/loadavg)"
+              sleep 5
+            done ) > TestResults/probe.txt 2>&1 &
+          probe=$!
+          status=0
           dotnet test Kingshot-Utils.Tests/bin/Release/net10.0/Kingshot-Utils.Tests.dll \
             --logger "trx;LogFileName=results.trx" --results-directory TestResults \
-            -- xUnit.MaxParallelThreads=2
+            -- xUnit.MaxParallelThreads=$TEST_THREADS || status=$?
+          kill $probe || true
+          {
+            echo "threads=$TEST_THREADS cpus=$(nproc) total_mb=$(free -m | awk '/^Mem:/{print $2}')"
+            for k in used_mb dotnet_rss_mb mysqld_rss_mb load; do
+              echo "peak $k=$(grep -o "$k=[0-9.]*" TestResults/probe.txt | cut -d= -f2 | sort -g | tail -n1)"
+            done
+            docker exec mysql mysql -h 127.0.0.1 -uroot -ptest -N -e "SHOW GLOBAL STATUS WHERE Variable_name IN ('Max_used_connections','Aborted_connects','Connection_errors_max_connections')" 2>/dev/null
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          exit $status
 
       # Every test the assembly has, listed by an unsharded discovery: what the test job checks the shards against.
       - name: List every test
