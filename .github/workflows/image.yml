@@ -18,7 +18,7 @@
 # that then lands on main. If anything differs or cannot be proven, the run builds and tests everything as before. When
 # it reuses, nothing is built and the tested image is used as it is: the changes job gives it, by digest, this commit's
 # tags (:latest and :sha-<merge commit>; a tag written in the registry takes seconds, and if it cannot be written the run
-# builds and tests as before), and build, build-tests, build-journeys, unit and journeys are skipped. The checks are then repeated
+# builds and tests as before), and build, build-journeys, unit and journeys are skipped. The checks are then repeated
 # against the GitHub API, with a summary naming the run relied on, by whichever job comes next: deploy itself when this
 # run deploys (test is skipped too, so the reuse path is two jobs, changes and deploy, and nothing is deployed unless
 # that check passes inside deploy), otherwise test (no server configured, or a manual run on another branch).
@@ -27,16 +27,18 @@
 # deploy/oracle/compose.yml hands it to the site.
 # The merge queue follows the same rule, but trusts only a pull_request run: when the queue's commit has the tree that a
 # pull request run of this repository already built and tested (the pull request was up to date with main, so the queue's
-# merge changes no file), the queue run skips build-tests, build-journeys, the shards and build (the pull request run already pushed
+# merge changes no file), the queue run skips build-journeys, the shards and build (the pull request run already pushed
 # :tree-<tree>, and the record holds its digest), and test proves it as above: branch protection waits on test, which
 # only passes for code that passed every test, and counts the skipped build as passing. The push to main that follows
 # then finds that same pull request run and deploys its image. A pull request that was behind main gives the queue a
 # different tree, which is always built and tested in full.
 #
-# The build-tests and build-journeys jobs each compile one test project once (Release), side by side, and hand the output to
-# their shards as an artifact; the unit shards run the xUnit suite in parallel from it (dotnet test on the built dll, no build),
-# each against its own throwaway MySQL, the journeys run beside them, and the test job passes only when all of them did;
-# deploy waits for it, then polls /healthz until the new commit answers.
+# The tests start as soon as the changes job has spoken, and nothing on the way to them waits for another job. Each unit
+# shard compiles the xUnit suite itself (about a minute, while its MySQL starts) and runs its share against its own
+# throwaway MySQL. The journeys' project is compiled once by build-journeys, because their shards run in Playwright's
+# container: those shards start with the build, set themselves up meanwhile (the container alone takes most of a
+# minute), and take the build when it is ready. The test job passes only when every shard did; deploy waits for it,
+# then polls /healthz until the new commit answers.
 # A manual run with image_tag redeploys an earlier image (skips build and test).
 # Deploy runs its three SSH commands over one connection and polls /healthz every 3 s.
 # A pull request or push that changes only docs (docs/** or *.md) skips build, test and deploy to save Actions minutes;
@@ -260,35 +262,10 @@ jobs:
           path: tested-image/tested-image.txt
           retention-days: 30
 
-  # Compiles the xUnit suite (and the site it tests) once for the unit shards; .github/actions/build-tests says what the
-  # shards get. The test host finds the site and its static files by the absolute paths written at build time
-  # (MvcTestingAppManifest.json and *.staticwebassets.runtime.json), so the unit shards use the same workspace path as
-  # this job (output workspace) and set up this job's exact SDK (output sdk).
-  # The journeys have a build job of their own, below, running beside this one: until 2026-12-08 one job built both
-  # (dotnet build Kingshot-Utils.Journeys builds the site, the suite and the journeys), and the unit shards, the last to
-  # finish in a run, started only after the journeys were compiled and uploaded as well (about 10 s later than they could).
-  build-tests:
-    name: build tests
-    needs: changes
-    if: >-
-      !cancelled() && inputs.image_tag == '' && needs.changes.outputs.code != 'false' && vars.RUN_TESTS != 'false'
-      && needs.changes.outputs.reuse != 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    outputs:
-      sdk: ${{ steps.built.outputs.sdk }}
-      workspace: ${{ steps.built.outputs.workspace }}
-    steps:
-      - uses: actions/checkout@v7
-
-      - id: built
-        uses: ./.github/actions/build-tests
-        with:
-          project: Kingshot-Utils.Tests
-          suite: unit
-
-  # The same for the browser journeys (their project builds the site and the xUnit suite too, which it uses). The
-  # journeys' container mounts the workspace elsewhere, so the shards link this job's workspace path to theirs.
+  # Compiles the browser journeys once for their shards (their project builds the site and the xUnit suite too, which
+  # it uses); .github/actions/build-tests says what the shards get. The journeys' container mounts the workspace
+  # elsewhere, so the shards link this job's workspace path to theirs. The shards do not wait for this job to start
+  # (see journeys): they wait for its artifact.
   build-journeys:
     name: build journeys
     needs: changes
@@ -315,22 +292,25 @@ jobs:
   # that the shards together ran every discovered test exactly once. The split is balanced by each class's time in
   # Kingshot-Utils.Tests.shard-weights.txt; the test job uploads fresh weights as the shard-weights artifact. To change the
   # number of shards, change the shard list and TEST_SHARD_COUNT here and UNIT_SHARDS in the test job.
-  # The shards run what build-tests compiled (no build here), so a shard costs little more than its tests. 7 of them (and 2
-  # journeys shards): a run then needs at most 10 runners at once (build, 7 unit, 2 journeys; the two test builds are done before the shards start), so every shard starts at once
-  # and two runs fit side by side in the free plan's 20 concurrent jobs. With 12 shards half of them waited 2-5 minutes for
-  # a runner, longer than the time the extra shards saved. 7 rather than 6 (2026-12-08): with the weights and the heaviest-first
-  # order in TestShards, replaying seven runs' class times put the slowest shard's tests at about 130 s against 153 s with 6.
-  # More shards stop paying soon after: the timing-sensitive SpeedTimeTests runs alone for about 108 s, so the shard that
-  # holds it cannot finish sooner than that, and each shard costs about 45 s of fixed setup (runner, MySQL, the build
-  # download, dotnet test's start).
+  # Each shard compiles the suite itself, in its first minute, while its MySQL starts. Until 2026-12-09 one build-tests
+  # job compiled it once and the shards waited for that job, then spent another 20 s setting up: about 110 s before the
+  # first test, against about 80 s now. Seven compiles instead of one cost runner minutes, which are free while the
+  # repository is public; if it goes private again, weigh that (about 7 minutes a run) against the half minute.
+  # 7 of them (and 2 journeys shards): a run needs 11 runners at once (build, build-journeys, 7 unit, 2 journeys), so
+  # two runs side by side are 2 over the free plan's 20 concurrent jobs: the last two jobs of the second run (journeys
+  # shards, which wait for their build anyway) start when the first run's image build ends. With 12 shards half of
+  # them waited 2-5 minutes for a runner, longer than the time the extra shards saved. 7 rather than 6 (2026-12-08): with
+  # the weights and the heaviest-first order in TestShards, replaying seven runs' class times put the slowest shard's
+  # tests at about 130 s against 153 s with 6. More shards stop paying soon after: each shard costs about 80 s before
+  # its first test (runner, compile, MySQL, dotnet test's start), whatever its share of the tests.
   # Off while the repository variable RUN_TESTS is 'false' (turn back on by deleting it or setting it to 'true'). A skipped
   # job still counts as passing for the required checks, and deploy accepts a skipped test job.
   unit:
     name: unit (shard ${{ matrix.shard }})
-    needs: [changes, build-tests]
+    needs: [changes]
     if: >-
       !cancelled() && inputs.image_tag == '' && needs.changes.outputs.code != 'false' && vars.RUN_TESTS != 'false'
-      && needs.changes.outputs.reuse != 'true' && needs.build-tests.result == 'success'
+      && needs.changes.outputs.reuse != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -342,7 +322,7 @@ jobs:
       TEST_SHARD_INDEX: ${{ matrix.shard }}
     steps:
       # Started here, not as a service container: services cannot pass server flags (their options go to docker
-      # create). Pulled and started in the background while the build is fetched, and waited for after it. Same character
+      # create). Pulled and started in the background while the suite compiles, and waited for after it. Same character
       # set and collation as deploy/oracle/compose.yml. No routine/trigger creates exist in the migrations, so
       # --log-bin-trust-function-creators is not needed. The first step, so it starts while everything else is set up.
       # MYSQL_INITDB_SKIP_TZINFO: the first start skips loading the named time zones (seconds of a short start); no SQL
@@ -370,8 +350,8 @@ jobs:
       - name: Raise the file-watcher limit
         run: sudo sysctl -w fs.inotify.max_user_instances=8192 fs.inotify.max_user_watches=524288
 
-      # A .NET 10 SDK runs the tests (global.json). The runner has one already, the one build-tests compiled with unless
-      # the two jobs landed on different runner images; it is installed only on a runner that has none.
+      # A .NET 10 SDK compiles and runs the tests (global.json). The runner has one already; it is installed only on a
+      # runner that has none.
       - id: sdk
         run: |
           if version=$(dotnet --version 2>/dev/null); then
@@ -393,18 +373,19 @@ jobs:
           node-version: 22
           package-manager-cache: false
 
-      - uses: actions/download-artifact@v8
+      # NuGet packages from main's cache (the key and path of .github/actions/build-tests and nuget-cache.yml: keep the
+      # three in step). Only read here: seven shards would each upload the same 900 MB on a miss, and build-journeys
+      # (whose project restores every package this one uses) saves the pull request's copy.
+      - uses: actions/cache/restore@v6
         with:
-          name: built-tests-unit
-          path: ${{ runner.temp }}/built
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', '**/Directory.*.props', '**/Directory.*.targets', 'global.json') }}
+          restore-keys: nuget-${{ runner.os }}-
 
-      # Unpacked at the same workspace path build-tests compiled in (the test host finds the site by that path).
-      - name: Unpack the build
-        env:
-          BUILT_IN: ${{ needs.build-tests.outputs.workspace }}
-        run: |
-          [ "$BUILT_IN" = "$GITHUB_WORKSPACE" ] || { echo "::error::built in $BUILT_IN, testing in $GITHUB_WORKSPACE"; exit 1; }
-          tar -xf "$RUNNER_TEMP/built/unit.tar"
+      # Analyzers only raise warnings in this repo (no TreatWarningsAsErrors), so they can fail nothing here; the image
+      # build (Dockerfile publish) still runs them on the site's code. Skipping them saves about a minute.
+      - name: Build
+        run: dotnet build Kingshot-Utils.Tests -c Release -p:RunAnalyzers=false
 
       # A real query over TCP: the image's first-start init server has networking off, so this only passes once the
       # final server is up with the root password set.
@@ -482,10 +463,10 @@ jobs:
   # class at a time to 56-68 s; 4 at once in a single shard took 155 s (the 4 vCPUs are the limit, not the thread count).
   journeys:
     name: journeys (shard ${{ matrix.shard }})
-    needs: [changes, build-journeys]
+    needs: [changes]
     if: >-
       !cancelled() && inputs.image_tag == '' && needs.changes.outputs.code != 'false' && vars.RUN_TESTS != 'false'
-      && needs.changes.outputs.reuse != 'true' && needs.build-journeys.result == 'success'
+      && needs.changes.outputs.reuse != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -514,10 +495,44 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # The SDK build-journeys compiled with (it runs the tests too).
+      # A .NET 10 SDK to run the tests with (global.json); Playwright's container has none.
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: ${{ needs.build-journeys.outputs.sdk }}
+          global-json-file: global.json
+
+      # This shard started with build-journeys, not after it: its container, checkout and SDK (about a minute) are ready
+      # by the time the build is. It waits here for that job to end, asking GitHub every 5 s (about ten requests a
+      # shard), and stops as a failure when the build failed, was cancelled or never ends.
+      - name: Wait for the build
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const deadline = Date.now() + 20 * 60 * 1000;
+            for (;;) {
+              let job;
+              try {
+                const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRunAttempt, {
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  run_id: context.runId,
+                  attempt_number: Number(process.env.GITHUB_RUN_ATTEMPT),
+                  per_page: 100,
+                });
+                job = jobs.find(j => j.name === 'build journeys');
+              } catch (error) {
+                core.warning(`could not read the run's jobs (${error.message}); trying again`);
+              }
+              if (job && job.status === 'completed') {
+                if (job.conclusion !== 'success') core.setFailed(`build journeys ended as ${job.conclusion}: nothing to test`);
+                else core.info('build journeys succeeded');
+                return;
+              }
+              if (Date.now() > deadline) {
+                core.setFailed('build journeys did not end within 20 minutes');
+                return;
+              }
+              await new Promise(resolve => setTimeout(resolve, 5000));
+            }
 
       - uses: actions/download-artifact@v8
         with:

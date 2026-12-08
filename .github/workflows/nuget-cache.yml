@@ -37,7 +37,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # The key and path of the test builds' cache step in image.yml: keep the three in step.
+      # The key and path of the cache steps in image.yml's unit shards and .github/actions/build-tests: keep the three in step.
       - id: have
         uses: actions/cache/restore@v6
         with:
