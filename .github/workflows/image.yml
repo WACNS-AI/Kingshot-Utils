@@ -1,39 +1,55 @@
 # Builds the app image for arm64 (AWS t4g servers) and amd64 on every push to main, and pushes it to the GitHub
 # Container Registry as :latest and :sha-<short commit>. Servers pull the tag named in /kingshot/IMAGE_TAG.
 # Pull requests build the same image; a pull request from a branch of this repository pushes it as :tree-<git tree hash>
-# (a fork's cannot push, so it only builds), so a broken Dockerfile shows up before merge.
+# (a fork's cannot push, so it only builds), so a broken Dockerfile shows up before merge. A merge queue run (merge_group:
+# GitHub's merge queue testing the exact commit it is about to put on main) builds, tests and pushes :tree-<tree> the same
+# way, and never deploys: only the push to main that follows deploys, and it reuses that image (rule below).
 #
 # REUSE RULE: a push to main (or a manual run without image_tag) does not build or test again when the code it would
 # build is byte-for-byte code that already passed. The changes job takes the commit's git tree hash (HEAD^{tree}: it
-# names every file's exact content, and nothing else) and looks for a pull request run of this workflow, from this
-# repository, that built and tested that same tree: its build job uploaded the artifact tested-image-<tree> with the
+# names every file's exact content, and nothing else) and looks for a pull request or merge queue run of this workflow,
+# from this repository, that built and tested that same tree: its build job uploaded the artifact tested-image-<tree> with the
 # pushed image's digest, its test job and every other job but deploy succeeded, and that image (by digest) is in the
 # registry labelled with the tree. scripts/ci/tested-image.sh does every check. A pull request run tests GitHub's test
 # merge of the branch into main, so the trees match when main has not moved since that run (or the branch was up to
-# date): a merge then changes no file. If anything differs or cannot be proven, the run builds and tests everything as
-# before. When it reuses, build only re-tags that image as :latest and :sha-<merge commit> (retag.Dockerfile: the same
+# date): a merge then changes no file. With the merge queue on, every merge matches: the queue tests the very commit
+# that then lands on main. A merge queue run itself never reuses; it always tests in full. If anything differs or
+# cannot be proven, the run builds and tests everything as before. When it reuses, build only re-tags that image as :latest and :sha-<merge commit> (retag.Dockerfile: the same
 # layers, with APP_COMMIT set to the merge commit), unit and journeys are skipped, and test still runs: it repeats the
 # checks against the GitHub API and says in its summary which run it relied on, so deploy and branch protection still
 # wait on a test job that only passes for code that passed every test.
 #
-# The unit shards run the xUnit suite in parallel, each against its own throwaway MySQL, the journeys run beside them, and
-# the test job passes only when all of them did; deploy waits for it, then polls /healthz until the new commit answers.
+# The build-tests job compiles the test projects once (Release, as the shards used to each do) and hands the output to
+# the shards as artifacts; the unit shards run the xUnit suite in parallel from it (dotnet test on the built dll, no build),
+# each against its own throwaway MySQL, the journeys run beside them, and the test job passes only when all of them did;
+# deploy waits for it, then polls /healthz until the new commit answers.
 # A manual run with image_tag redeploys an earlier image (skips build and test).
 # Deploy runs its three SSH commands over one connection and polls /healthz every 3 s.
 # A pull request or push that changes only docs (docs/** or *.md) skips build, test and deploy to save Actions minutes;
 # a skipped job still counts as passing for the required checks.
+# A new push to a pull request cancels that pull request's older run (concurrency below). Runs on main, merge queue
+# runs and manual runs each get a group of their own, so that rule never cancels them (main's runs deploy). The build
+# job keeps its own older rule: a newer push to the same branch replaces a build still running for an older one.
 name: image
 
 on:
   push:
     branches: [main]
   pull_request:
+  merge_group:
+    types: [checks_requested]
   workflow_dispatch:
     inputs:
       image_tag:
         description: "Redeploy an earlier image, e.g. sha-1a2b3c4 (skips build and test)"
         required: false
         type: string
+
+# Only a pull request's runs share a group: a newer run of the same pull request cancels the older one. Every other run
+# is keyed by its own run id, so it is never cancelled and never waits (a shared group would also drop a queued run).
+concurrency:
+  group: image-${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -64,9 +80,11 @@ jobs:
           EVENT: ${{ github.event_name }}
           PR_BASE: ${{ github.event.pull_request.base.sha }}
           PUSH_BEFORE: ${{ github.event.before }}
+          QUEUE_BASE: ${{ github.event.merge_group.base_sha }}
         run: |
           case "$EVENT" in
             pull_request) base="$PR_BASE" ;;
+            merge_group) base="$QUEUE_BASE" ;;
             push) base="$PUSH_BEFORE" ;;
             *) base="" ;;
           esac
@@ -86,13 +104,17 @@ jobs:
           [ -n "$version" ] || { echo "::error::no Microsoft.Playwright version in Kingshot-Utils.Journeys.csproj"; exit 1; }
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
-      # The tree of the commit being built: on a pull request GitHub's test merge, on a push the pushed commit.
+      # The tree of the commit being built: on a pull request GitHub's test merge, in the merge queue the commit the queue
+      # will put on main, on a push the pushed commit.
       - id: tree
         run: echo "tree=$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_OUTPUT"
 
-      # The reuse rule at the top of this file. Only for a push or a manual build; never for a pull request.
+      # The reuse rule at the top of this file. Only for a push or a manual build; never for a pull request or the merge
+      # queue, which always test in full.
       - name: Log in to the registry (to check a reusable image)
-        if: github.event_name != 'pull_request' && inputs.image_tag == '' && steps.diff.outputs.code == 'true'
+        if: >-
+          (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && inputs.image_tag == ''
+          && steps.diff.outputs.code == 'true'
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
@@ -101,7 +123,9 @@ jobs:
 
       - id: reuse
         name: Already tested? (reuse rule)
-        if: github.event_name != 'pull_request' && inputs.image_tag == '' && steps.diff.outputs.code == 'true'
+        if: >-
+          (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && inputs.image_tag == ''
+          && steps.diff.outputs.code == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TREE: ${{ steps.tree.outputs.tree }}
@@ -109,9 +133,9 @@ jobs:
           found=$(bash scripts/ci/tested-image.sh find "$TREE")
           echo "$found" | tee -a "$GITHUB_OUTPUT"
           if grep -qx 'reuse=true' <<< "$found"; then
-            echo "Reusing the image tested by pull request run $(sed -n 's/^run_url=//p' <<< "$found") (same tree $TREE)." >> "$GITHUB_STEP_SUMMARY"
+            echo "Reusing the image tested by run $(sed -n 's/^run_url=//p' <<< "$found") (same tree $TREE)." >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "No passed pull request run of tree $TREE: building and testing as usual." >> "$GITHUB_STEP_SUMMARY"
+            echo "No passed pull request or merge queue run of tree $TREE: building and testing as usual." >> "$GITHUB_STEP_SUMMARY"
           fi
 
   build:
@@ -138,7 +162,7 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      # A pull request's image goes out only as :tree-<tree>; a push or manual run gets the usual tags.
+      # A pull request's or merge queue run's image goes out only as :tree-<tree>; a push or manual run gets the usual tags.
       - name: Tags
         id: tags
         env:
@@ -146,7 +170,7 @@ jobs:
         run: |
           image="ghcr.io/${GITHUB_REPOSITORY,,}"
           [[ "$TREE" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::no tree hash from the changes job"; exit 1; }
-          if [ "$EVENT" = pull_request ]; then
+          if [ "$EVENT" = pull_request ] || [ "$EVENT" = merge_group ]; then
             tags="$image:tree-$TREE"
           else
             tags=$(printf '%s:%s\n%s:sha-%s' "$image" \
@@ -170,7 +194,7 @@ jobs:
       # What a later push to main needs to find and trust this image (reuse rule): the digest pins the exact image, so
       # moving the tree tag afterwards changes nothing. Uploaded only once the image is pushed.
       - name: Record the pushed image for reuse
-        if: github.event_name == 'pull_request' && env.PUSH == 'true'
+        if: (github.event_name == 'pull_request' || github.event_name == 'merge_group') && env.PUSH == 'true'
         env:
           IMAGE: ${{ steps.tags.outputs.image }}
           DIGEST: ${{ steps.build.outputs.digest }}
@@ -182,7 +206,7 @@ jobs:
           echo "Pushed \`$IMAGE:tree-$TREE\` (\`$DIGEST\`). A push to main with this same tree deploys it without building or testing again, if this run passes." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload the record
-        if: github.event_name == 'pull_request' && env.PUSH == 'true'
+        if: (github.event_name == 'pull_request' || github.event_name == 'merge_group') && env.PUSH == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: tested-image-${{ env.TREE }}
@@ -211,20 +235,97 @@ jobs:
         run: |
           echo "Not rebuilt: tagged \`$BASE\` (tested for tree \`$TREE\`) as this commit's image, with APP_COMMIT=$GITHUB_SHA." >> "$GITHUB_STEP_SUMMARY"
 
+  # Compiles the test projects once for every shard: dotnet build Kingshot-Utils.Journeys -c Release builds the site, the
+  # xUnit suite and the journeys, exactly what each unit and journeys shard used to build for itself. The shards get the
+  # output as two artifacts (tar files, so the executable bits of Playwright's Node survive) and run it with
+  # dotnet test --no-build on the test dll. What they need besides the bin folder: the site's build-time compressed static
+  # files (Kingshot-Utils/obj/Release/net10.0/compressed); everything else (wwwroot, the CSS the build writes and the repo
+  # commits, fixtures read from the source tree) comes from the shard's own checkout of the same commit. The test host
+  # finds the site and its static files by the absolute paths written at build time (MvcTestingAppManifest.json and
+  # *.staticwebassets.runtime.json), so the unit shards use the same workspace path as this job, and the journeys, whose
+  # container mounts the workspace elsewhere, link this job's workspace path to theirs (output workspace). Native
+  # libraries for other platforms (SkiaSharp ships Windows, macOS, Arm ones) are left out: the shards run on this
+  # runner's platform (output rid). The shards set up this job's exact SDK (output sdk).
+  build-tests:
+    name: build tests
+    needs: changes
+    if: >-
+      !cancelled() && inputs.image_tag == '' && needs.changes.outputs.code != 'false' && vars.RUN_TESTS != 'false'
+      && needs.changes.outputs.reuse != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      sdk: ${{ steps.where.outputs.sdk }}
+      workspace: ${{ steps.where.outputs.workspace }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      # NuGet packages from the last run with the same project files (restore then downloads nothing).
+      - uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', '**/Directory.*.props', '**/Directory.*.targets') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Build
+        run: dotnet build Kingshot-Utils.Journeys -c Release
+
+      - name: Pack the build for the shards
+        id: where
+        run: |
+          set -euo pipefail
+          rid=$(dotnet --info | sed -n 's/^ *RID: *//p' | head -n 1)
+          [ -n "$rid" ] || { echo "::error::cannot tell this runner's RID"; exit 1; }
+          # A portable app on $rid loads native files from runtimes/$rid, runtimes/<os> and runtimes/unix only.
+          os=${rid%%-*}
+          for dir in Kingshot-Utils.Tests/bin/Release/net10.0/runtimes Kingshot-Utils.Journeys/bin/Release/net10.0/runtimes; do
+            for sub in "$dir"/*/; do
+              case "$(basename "$sub")" in "$rid" | "$os" | unix) ;; *) rm -rf "$sub" ;; esac
+            done
+          done
+          mkdir -p "$RUNNER_TEMP/built"
+          compressed=Kingshot-Utils/obj/Release/net10.0/compressed
+          [ -d "$compressed" ] || { echo "::error::no $compressed: the static files' build output moved"; exit 1; }
+          tar -cf "$RUNNER_TEMP/built/unit.tar" Kingshot-Utils.Tests/bin/Release/net10.0 "$compressed"
+          tar -cf "$RUNNER_TEMP/built/journeys.tar" Kingshot-Utils.Journeys/bin/Release/net10.0 "$compressed"
+          ls -la "$RUNNER_TEMP/built"
+          { echo "sdk=$(dotnet --version)"; echo "workspace=$GITHUB_WORKSPACE"; } | tee -a "$GITHUB_OUTPUT"
+
+      - name: Upload the unit tests' build
+        uses: actions/upload-artifact@v4
+        with:
+          name: built-tests-unit
+          path: ${{ runner.temp }}/built/unit.tar
+          retention-days: 1
+          compression-level: 1
+
+      - name: Upload the journeys' build
+        uses: actions/upload-artifact@v4
+        with:
+          name: built-tests-journeys
+          path: ${{ runner.temp }}/built/journeys.tar
+          retention-days: 1
+          compression-level: 1
+
   # The xUnit suite, split over parallel machines. Each shard runs the test classes TestShards gives it
   # (Kingshot-Utils.Tests/Infrastructure/TestShards.cs: whole classes, the same split in every shard) on its own throwaway
   # MySQL 8.0, the same major version as production: never the live or kingshot_test databases. The test job below checks
   # that the shards together ran every discovered test exactly once. The split is balanced by each class's time in
   # Kingshot-Utils.Tests.shard-weights.txt; the test job uploads fresh weights as the shard-weights artifact. To change the
   # number of shards, change the shard list and TEST_SHARD_COUNT here and UNIT_SHARDS in the test job.
+  # The shards run what build-tests compiled (no build here).
   # Off while the repository variable RUN_TESTS is 'false' (turn back on by deleting it or setting it to 'true'). A skipped
   # job still counts as passing for the required checks, and deploy accepts a skipped test job.
   unit:
     name: unit (shard ${{ matrix.shard }})
-    needs: changes
+    needs: [changes, build-tests]
     if: >-
       !cancelled() && inputs.image_tag == '' && needs.changes.outputs.code != 'false' && vars.RUN_TESTS != 'false'
-      && needs.changes.outputs.reuse != 'true'
+      && needs.changes.outputs.reuse != 'true' && needs.build-tests.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -243,7 +344,7 @@ jobs:
         run: sudo sysctl -w fs.inotify.max_user_instances=8192 fs.inotify.max_user_watches=524288
 
       # Started here, not as a service container: services cannot pass server flags (their options go to docker
-      # create). Pulled and started in the background while the build runs, and waited for after it, so neither costs time. Same character
+      # create). Pulled and started in the background while the build is fetched, and waited for after it. Same character
       # set and collation as deploy/oracle/compose.yml. No routine/trigger creates exist in the migrations, so
       # --log-bin-trust-function-creators is not needed.
       - name: Start MySQL
@@ -262,16 +363,10 @@ jobs:
             --skip-log-bin --innodb-flush-log-at-trx-commit=0 --innodb-doublewrite=0 --sync-binlog=0 \
             > "$RUNNER_TEMP/mysql-start.log" 2>&1 &
 
+      # The SDK build-tests compiled with (it runs the tests too).
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 10.0.x
-
-      # NuGet packages from the last run with the same project files (restore then downloads nothing).
-      - uses: actions/cache@v4
-        with:
-          path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', '**/Directory.*.props', '**/Directory.*.targets') }}
-          restore-keys: nuget-${{ runner.os }}-
+          dotnet-version: ${{ needs.build-tests.outputs.sdk }}
 
       # The script tests in Kingshot-Utils.Tests/Js run Node.js; their [NodeFact] tests fail, rather than pass unrun, if
       # Node is missing, so the version is pinned here.
@@ -279,8 +374,18 @@ jobs:
         with:
           node-version: 22
 
-      - name: Build
-        run: dotnet build Kingshot-Utils.Tests -c Release
+      - uses: actions/download-artifact@v4
+        with:
+          name: built-tests-unit
+          path: ${{ runner.temp }}/built
+
+      # Unpacked at the same workspace path build-tests compiled in (the test host finds the site by that path).
+      - name: Unpack the build
+        env:
+          BUILT_IN: ${{ needs.build-tests.outputs.workspace }}
+        run: |
+          [ "$BUILT_IN" = "$GITHUB_WORKSPACE" ] || { echo "::error::built in $BUILT_IN, testing in $GITHUB_WORKSPACE"; exit 1; }
+          tar -xf "$RUNNER_TEMP/built/unit.tar"
 
       # A real query over TCP: the image's first-start init server has networking off, so this only passes once the
       # final server is up with the root password set.
@@ -304,7 +409,7 @@ jobs:
           TEST_SHARD_PLAN: ${{ github.workspace }}/TestResults/plan.txt
         run: |
           mkdir -p TestResults
-          dotnet test Kingshot-Utils.Tests -c Release --no-build \
+          dotnet test Kingshot-Utils.Tests/bin/Release/net10.0/Kingshot-Utils.Tests.dll \
             --logger "trx;LogFileName=results.trx" --results-directory TestResults \
             -- xUnit.MaxParallelThreads=2
 
@@ -314,7 +419,7 @@ jobs:
         env:
           TEST_SHARD_COUNT: ""
           TEST_SHARD_INDEX: ""
-        run: dotnet test Kingshot-Utils.Tests -c Release --no-build --list-tests > TestResults/tests.txt
+        run: dotnet test Kingshot-Utils.Tests/bin/Release/net10.0/Kingshot-Utils.Tests.dll --list-tests > TestResults/tests.txt
 
       # Evidence for the next connect timeout, if there is one: how close the server came to its connection limit and
       # how many connections it refused or dropped.
@@ -337,13 +442,13 @@ jobs:
   # already installed (installing those on a bare runner took about 10 minutes); the image's version comes from the
   # Microsoft.Playwright package in Kingshot-Utils.Journeys.csproj (see the changes job), so the two never drift apart.
   # Split over shards like the unit tests (each shard boots its own site and browser); to change the number, change the
-  # shard list and TEST_SHARD_COUNT here and JOURNEY_SHARDS in the test job.
+  # shard list and TEST_SHARD_COUNT here and JOURNEY_SHARDS in the test job. They run what build-tests compiled.
   journeys:
     name: journeys (shard ${{ matrix.shard }})
-    needs: changes
+    needs: [changes, build-tests]
     if: >-
       !cancelled() && inputs.image_tag == '' && needs.changes.outputs.code != 'false' && vars.RUN_TESTS != 'false'
-      && needs.changes.outputs.reuse != 'true'
+      && needs.changes.outputs.reuse != 'true' && needs.build-tests.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -370,28 +475,38 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # The SDK build-tests compiled with (it runs the tests too).
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: ${{ needs.build-tests.outputs.sdk }}
 
-      # Restore only: saving the whole package folder from here took a minute at the end of the job, and the unit shards
-      # already keep it current.
-      - uses: actions/cache/restore@v4
+      - uses: actions/download-artifact@v4
         with:
-          path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', '**/Directory.*.props', '**/Directory.*.targets') }}
-          restore-keys: nuget-${{ runner.os }}-
+          name: built-tests-journeys
+          path: ${{ runner.temp }}/built
 
-      - name: Build the journeys
-        run: dotnet build Kingshot-Utils.Journeys -c Release
+      # The container sees the workspace at /__w/..., not at the path build-tests compiled in (/home/runner/work/...),
+      # and the test host finds the site and its static files by that path: link it to this workspace.
+      - name: Unpack the build
+        env:
+          BUILT_IN: ${{ needs.build-tests.outputs.workspace }}
+        run: |
+          set -eu
+          tar -xf "$RUNNER_TEMP/built/journeys.tar"
+          if [ "$BUILT_IN" != "$GITHUB_WORKSPACE" ]; then
+            mkdir -p "$(dirname "$BUILT_IN")"
+            ln -sfn "$GITHUB_WORKSPACE" "$BUILT_IN"
+          fi
+          test -f "$BUILT_IN/Kingshot-Utils.slnx"
 
       - name: Browser journeys
         env:
           ConnectionStrings__TestServer: Server=mysql;Port=3306;User ID=root;Password=test
           TEST_SHARD_PLAN: ${{ github.workspace }}/TestResults/plan.txt
+          BUILT_IN: ${{ needs.build-tests.outputs.workspace }}
         run: |
           mkdir -p TestResults
-          dotnet test Kingshot-Utils.Journeys -c Release --no-build \
+          dotnet test "$BUILT_IN/Kingshot-Utils.Journeys/bin/Release/net10.0/Kingshot-Utils.Journeys.dll" \
             --logger "trx;LogFileName=journeys.trx" --results-directory TestResults
 
       # Every journey, listed by an unsharded discovery: what the test job checks the shards against.
@@ -400,7 +515,8 @@ jobs:
         env:
           TEST_SHARD_COUNT: ""
           TEST_SHARD_INDEX: ""
-        run: dotnet test Kingshot-Utils.Journeys -c Release --no-build --list-tests > TestResults/tests.txt
+          BUILT_IN: ${{ needs.build-tests.outputs.workspace }}
+        run: dotnet test "$BUILT_IN/Kingshot-Utils.Journeys/bin/Release/net10.0/Kingshot-Utils.Journeys.dll" --list-tests > TestResults/tests.txt
 
       # Playwright traces and screenshots of the journeys that failed (a passing journey keeps nothing).
       - name: Upload journey traces (on failure)
@@ -529,9 +645,11 @@ jobs:
     needs: [changes, build, test]
     # !cancelled(): build and test are skipped on a manual rollback, which must still deploy (a plain needs would skip it
     # too). Otherwise code must have changed and both must be green (a docs-only push has no new image to deploy).
-    # Not always(), so cancelling the run still stops a deploy.
+    # Not always(), so cancelling the run still stops a deploy. Only a push to main or a manual run on main deploys: never a
+    # pull request or a merge queue run (the push to main that the queue makes afterwards deploys).
     if: >-
-      !cancelled() && vars.DEPLOY_HOST != '' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+      !cancelled() && vars.DEPLOY_HOST != '' && github.ref == 'refs/heads/main'
+      && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
       && (inputs.image_tag != ''
           || (needs.changes.outputs.code != 'false' && needs.build.result == 'success'
               && (needs.test.result == 'success' || (vars.RUN_TESTS == 'false' && needs.test.result == 'skipped'))))
