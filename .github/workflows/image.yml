@@ -91,6 +91,20 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: ZZ what the runner already has
+        run: |
+          echo "== dotnet"; dotnet --list-sdks || true
+          echo "== node"; node --version || true
+          echo "== mysql"; mysqld --version || true
+          sudo du -sh /var/lib/mysql || true
+          s=$(date +%s%N)
+          sudo systemctl start mysql.service || true
+          e=$(date +%s%N); echo "systemctl start took $(( (e - s) / 1000000 )) ms"
+          mysql -uroot -proot -e 'select version(), @@datadir, @@character_set_server, @@collation_server, @@sql_mode, @@innodb_buffer_pool_size, @@max_connections, @@log_bin' || true
+          sudo systemctl stop mysql.service || true
+          echo "== docker images"; docker images --format '{{.Repository}}:{{.Tag}} {{.Size}}' || true
+          echo "== cpu"; nproc; grep -m1 'model name' /proc/cpuinfo; free -m | head -2
+
       - id: diff
         env:
           EVENT: ${{ github.event_name }}

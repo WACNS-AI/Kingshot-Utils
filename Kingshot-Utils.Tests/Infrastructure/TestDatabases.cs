@@ -245,11 +245,17 @@ internal static partial class TestDatabases
         }
 
         var zzShow = zz.Elapsed.TotalMilliseconds;
-        AppendSeedRows(sql, name, template);
-        sql.Append(counters);
-        sql.Append("SET FOREIGN_KEY_CHECKS = 1;");
+        var zzDrops = System.Text.RegularExpressions.Regex.Matches(sql.ToString(), "DROP TABLE").Count;
         Execute(conn, sql.ToString());
-        ZzReset.Enqueue([zzOpen, zzInfo - zzOpen, zzShow - zzInfo, zz.Elapsed.TotalMilliseconds - zzShow, template.Tables.Count, template.Tables.Count(t => t.InsertColumns is not null), counters.Length]);
+        var zzDel = zz.Elapsed.TotalMilliseconds;
+        var zzSeed = new StringBuilder();
+        AppendSeedRows(zzSeed, name, template);
+        Execute(conn, zzSeed.ToString());
+        var zzSeeded = zz.Elapsed.TotalMilliseconds;
+        counters.Append("SET FOREIGN_KEY_CHECKS = 1;");
+        Execute(conn, counters.ToString());
+        var zzEnd = zz.Elapsed.TotalMilliseconds;
+        ZzReset.Enqueue([zzOpen, zzInfo - zzOpen, zzShow - zzInfo, zzDel - zzShow, zzSeeded - zzDel, zzEnd - zzSeeded, zzDrops, System.Text.RegularExpressions.Regex.Matches(counters.ToString(), "ALTER TABLE").Count]);
         return true;
     }
 

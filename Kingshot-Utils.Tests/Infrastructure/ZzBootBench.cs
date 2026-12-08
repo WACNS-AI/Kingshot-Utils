@@ -23,19 +23,22 @@ public sealed class ZzBootBench(ITestOutputHelper output)
             using (var response = await client.GetAsync("/"))
                 _ = response.StatusCode;
             var page = sw.Elapsed.TotalMilliseconds;
+            using (var response = await client.GetAsync("/"))
+                _ = response.StatusCode;
+            var again = sw.Elapsed.TotalMilliseconds;
             site.Dispose();
             var done = sw.Elapsed.TotalMilliseconds;
-            rows.Add([rent, host - rent, first - host, page - first, done - page, done]);
+            rows.Add([rent, host - rent, first - host, page - first, again - page, done - again, done]);
         }
         foreach (var h in SiteFactory.ZzHosted.OrderByDescending(h => h.Value).Take(14))
-            output.WriteLine($"ZZ hosted {h.Key, -40} {h.Value / 40, 7:0.0} ms per start");
-        output.WriteLine($"ZZ hosted total {SiteFactory.ZzHosted.Values.Sum() / 40, 7:0.0} ms per start, {SiteFactory.ZzHosted.Count} services");
+            output.WriteLine($"ZZ hosted {h.Key, -40} {h.Value / SiteFactory.ZzTimes.Count, 7:0.0} ms per start");
+        output.WriteLine($"ZZ hosted total {SiteFactory.ZzHosted.Values.Sum() / SiteFactory.ZzTimes.Count, 7:0.0} ms per start, {SiteFactory.ZzHosted.Count} services");
         var zzp = Path.Combine(Path.GetTempPath(), "zzp.txt");
         if (File.Exists(zzp))
         {
             var starts = File.ReadAllLines(zzp)
                 .Select(l => l.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(kv => kv.Split('=')).Where(kv => kv.Length == 2).ToList())
-                .Where(l => l.Count == 17)
+                .Where(l => l.Count == 18)
                 .ToList();
             var phaseNames = starts[0].Select(kv => kv[0]).ToArray();
             var deltas = starts
@@ -44,7 +47,14 @@ public sealed class ZzBootBench(ITestOutputHelper output)
                 .ToList();
             Print("program phases (every site start in this shard so far)", phaseNames, deltas);
         }
-        Print("site", ["rent db", "host start", "first /healthz", "home page", "dispose", "total"], rows.Skip(5).ToList());
+        var zzProc = Process.GetCurrentProcess();
+        var zzUp = (DateTime.Now - zzProc.StartTime).TotalSeconds;
+        output.WriteLine(
+            $"ZZ process: up {zzUp:0} s, cpu {zzProc.TotalProcessorTime.TotalSeconds:0} s ({zzProc.TotalProcessorTime.TotalSeconds / zzUp / Environment.ProcessorCount:P0} of {Environment.ProcessorCount} cores), "
+                + $"gc pause {GC.GetTotalPauseDuration().TotalSeconds:0.0} s, gen0 {GC.CollectionCount(0)}, gen1 {GC.CollectionCount(1)}, gen2 {GC.CollectionCount(2)}, "
+                + $"server gc {System.Runtime.GCSettings.IsServerGC}, allocated {GC.GetTotalAllocatedBytes() / 1e9:0.0} GB, working set {zzProc.WorkingSet64 / 1e6:0} MB, sites so far {SiteFactory.ZzTimes.Count}"
+        );
+        Print("site", ["rent db", "host start", "first /healthz", "home page", "home page again", "dispose", "total"], rows.Skip(5).ToList());
         Print(
             "dispose",
             ["find limiters", "base.Dispose", "limiters+providers", "ClearAllPools", "db return"],
@@ -52,7 +62,7 @@ public sealed class ZzBootBench(ITestOutputHelper output)
         );
         Print(
             "reset",
-            ["open", "table names+objects", "show create loop", "execute batch", "tables", "seeded tables", "counter sql chars"],
+            ["open", "table names+objects", "show create loop", "deletes (+fulltext rebuilds)", "seed inserts", "counter alters", "fulltext rebuilds (count)", "alters (count)"],
             TestDatabases.ZzReset.ToList()
         );
     }

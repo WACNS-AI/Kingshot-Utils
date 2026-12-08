@@ -282,7 +282,9 @@ app.MapStaticAssets()
     .WithMetadata(new Kingshot_Utils.Diagnostics.RequestDeadlineAttribute(Kingshot_Utils.Diagnostics.DeadlineKind.None));
 ZzMark("p-staticassets");
 
-app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}").WithStaticAssets();
+var zzRoute = app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}");
+ZzMark("p-mapcontrollers");
+zzRoute.WithStaticAssets();
 
 ZzMark("pipeline");
 app.Lifetime.ApplicationStarted.Register(() => { ZzMark("started"); try { System.IO.File.AppendAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "zzp.txt"), string.Join(" ", zzP) + System.Environment.NewLine); } catch (System.IO.IOException) { } });
