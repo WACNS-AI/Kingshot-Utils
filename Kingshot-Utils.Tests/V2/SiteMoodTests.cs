@@ -172,14 +172,19 @@ public class SiteMoodTests
     [Fact]
     public async Task Mood_does_not_stop_when_the_first_caller_is_already_cancelled()
     {
-        var sources = new Sources { Kvk = KvkPhase.Prep };
+        // The source waits on a gate, so the computation is still running when the cancelled caller asks: without it the
+        // computation could finish first and hand the cancelled caller the answer, which made this test flaky.
+        var gate = new TaskCompletionSource();
+        var sources = new Sources { Kvk = KvkPhase.Prep, Gate = gate.Task };
         var mood = Mood(sources);
         using var cancelled = new CancellationTokenSource();
         cancelled.Cancel();
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => mood.GetAsync(cancelled.Token));
+        gate.SetResult();
         // The shared computation went on without it and its answer is there for the next request.
         Assert.Equal(MoodId.Prep, await mood.GetAsync(default));
+        Assert.Equal(1, sources.Calls);
     }
 
     [Fact]
