@@ -1,4 +1,4 @@
-# Builds the app image for arm64 (AWS t4g servers) and amd64 on every push to main, and pushes it to the GitHub
+# Builds the app image for arm64 (the Oracle server and the AWS t4g servers; nothing runs an amd64 one) and pushes it to the GitHub
 # Container Registry as :latest and :sha-<short commit>. Servers pull the tag named in /kingshot/IMAGE_TAG.
 # The repository lives in the WACNS-AI organization (moved from the wacns account on 2026-12-08, for the merge queue),
 # so images are ghcr.io/wacns-ai/kingshot-utils; deploy hands that name to the server in IMAGE.
@@ -212,17 +212,24 @@ jobs:
           fi
           { echo "image=$image"; echo "tags<<EOF"; echo "$tags"; echo EOF; } >> "$GITHUB_OUTPUT"
 
+      # arm64 only: every server that runs this image is arm64 (deploy/oracle/launch.sh, deploy/user-data-app.sh), and
+      # a second platform doubled the publish for an image nothing pulled. To run it on an Intel or AMD machine, add
+      # linux/amd64 back here.
+      # The layer cache is one image in the registry (:buildcache) that every pull request, the merge queue and main read
+      # and write. The Actions cache (type=gha) kept a separate copy for each pull request, about 550 MB each: they filled
+      # the repository's 10 GB, and a pull request could not read another's, so its first build always started cold. A
+      # fork's run reads nothing and writes nothing (it has no access to the package) and simply builds.
       - id: build
         uses: docker/build-push-action@v6
         with:
           context: .
-          platforms: linux/arm64,linux/amd64
+          platforms: linux/arm64
           push: ${{ env.PUSH == 'true' }}
           build-args: GIT_SHA=${{ github.sha }}
           labels: kingshot.tree=${{ env.TREE }}
           tags: ${{ steps.tags.outputs.tags }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=registry,ref=${{ steps.tags.outputs.image }}:buildcache
+          cache-to: ${{ env.PUSH == 'true' && format('type=registry,ref={0}:buildcache,mode=max', steps.tags.outputs.image) || '' }}
 
       # What a later push to main needs to find and trust this image (reuse rule): the digest pins the exact image, so
       # moving the tree tag afterwards changes nothing. Uploaded only once the image is pushed.
