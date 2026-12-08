@@ -15,11 +15,17 @@
 # registry labelled with the tree. scripts/ci/tested-image.sh does every check. A pull request run tests GitHub's test
 # merge of the branch into main, so the trees match when main has not moved since that run (or the branch was up to
 # date): a merge then changes no file. With the merge queue on, every merge matches: the queue tests the very commit
-# that then lands on main. A merge queue run itself never reuses; it always tests in full. If anything differs or
-# cannot be proven, the run builds and tests everything as before. When it reuses, build only re-tags that image as :latest and :sha-<merge commit> (retag.Dockerfile: the same
+# that then lands on main. If anything differs or cannot be proven, the run builds and tests everything as before. When
+# it reuses, build only re-tags that image as :latest and :sha-<merge commit> (retag.Dockerfile: the same
 # layers, with APP_COMMIT set to the merge commit), unit and journeys are skipped, and test still runs: it repeats the
 # checks against the GitHub API and says in its summary which run it relied on, so deploy and branch protection still
 # wait on a test job that only passes for code that passed every test.
+# The merge queue follows the same rule, but trusts only a pull_request run: when the queue's commit has the tree that a
+# pull request run of this repository already built and tested (the pull request was up to date with main, so the queue's
+# merge changes no file), the queue run skips build-tests, the shards and the image build; build just names the pull
+# request's :tree-<tree> image (already pushed under that tag, by digest in the record), and test proves it as above. The
+# push to main that follows then finds that same pull request run and deploys its image. A pull request that was behind
+# main gives the queue a different tree, which is always built and tested in full.
 #
 # The build-tests job compiles the test projects once (Release, as the shards used to each do) and hands the output to
 # the shards as artifacts; the unit shards run the xUnit suite in parallel from it (dotnet test on the built dll, no build),
@@ -111,12 +117,12 @@ jobs:
       - id: tree
         run: echo "tree=$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_OUTPUT"
 
-      # The reuse rule at the top of this file. Only for a push or a manual build; never for a pull request or the merge
-      # queue, which always test in full.
+      # The reuse rule at the top of this file. For a push, a manual build and the merge queue (which trusts only a pull
+      # request run); never for a pull request, which always tests in full.
       - name: Log in to the registry (to check a reusable image)
         if: >-
-          (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && inputs.image_tag == ''
-          && steps.diff.outputs.code == 'true'
+          (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event_name == 'merge_group')
+          && inputs.image_tag == '' && steps.diff.outputs.code == 'true'
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
@@ -126,18 +132,19 @@ jobs:
       - id: reuse
         name: Already tested? (reuse rule)
         if: >-
-          (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && inputs.image_tag == ''
-          && steps.diff.outputs.code == 'true'
+          (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event_name == 'merge_group')
+          && inputs.image_tag == '' && steps.diff.outputs.code == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TREE: ${{ steps.tree.outputs.tree }}
+          REUSE_EVENTS: ${{ github.event_name == 'merge_group' && 'pull_request' || 'pull_request merge_group' }}
         run: |
           found=$(bash scripts/ci/tested-image.sh find "$TREE")
           echo "$found" | tee -a "$GITHUB_OUTPUT"
           if grep -qx 'reuse=true' <<< "$found"; then
             echo "Reusing the image tested by run $(sed -n 's/^run_url=//p' <<< "$found") (same tree $TREE)." >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "No passed pull request or merge queue run of tree $TREE: building and testing as usual." >> "$GITHUB_STEP_SUMMARY"
+            echo "No passed run ($REUSE_EVENTS) of tree $TREE: building and testing as usual." >> "$GITHUB_STEP_SUMMARY"
           fi
 
   build:
@@ -196,7 +203,7 @@ jobs:
       # What a later push to main needs to find and trust this image (reuse rule): the digest pins the exact image, so
       # moving the tree tag afterwards changes nothing. Uploaded only once the image is pushed.
       - name: Record the pushed image for reuse
-        if: (github.event_name == 'pull_request' || github.event_name == 'merge_group') && env.PUSH == 'true'
+        if: (github.event_name == 'pull_request' || github.event_name == 'merge_group') && env.PUSH == 'true' && env.REUSE != 'true'
         env:
           IMAGE: ${{ steps.tags.outputs.image }}
           DIGEST: ${{ steps.build.outputs.digest }}
@@ -208,7 +215,7 @@ jobs:
           echo "Pushed \`$IMAGE:tree-$TREE\` (\`$DIGEST\`). A push to main with this same tree deploys it without building or testing again, if this run passes." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload the record
-        if: (github.event_name == 'pull_request' || github.event_name == 'merge_group') && env.PUSH == 'true'
+        if: (github.event_name == 'pull_request' || github.event_name == 'merge_group') && env.PUSH == 'true' && env.REUSE != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: tested-image-${{ env.TREE }}
@@ -216,9 +223,10 @@ jobs:
           retention-days: 30
 
       # Reuse rule: the tested image, under this commit's tags. retag.Dockerfile changes only APP_COMMIT (no RUN step, so
-      # no layer is rebuilt and both platforms take seconds).
+      # no layer is rebuilt and both platforms take seconds). Not in the merge queue: its tag would be :tree-<tree>, which
+      # the pull request run already pushed for this very tree, and the push to main after it re-tags that image anyway.
       - name: Re-tag the tested image (reuse rule)
-        if: env.REUSE == 'true'
+        if: env.REUSE == 'true' && github.event_name != 'merge_group'
         uses: docker/build-push-action@v6
         with:
           context: .github/docker
@@ -234,8 +242,13 @@ jobs:
         if: env.REUSE == 'true'
         env:
           BASE: ${{ needs.changes.outputs.reuse_image }}
+          EVENT: ${{ github.event_name }}
         run: |
-          echo "Not rebuilt: tagged \`$BASE\` (tested for tree \`$TREE\`) as this commit's image, with APP_COMMIT=$GITHUB_SHA." >> "$GITHUB_STEP_SUMMARY"
+          if [ "$EVENT" = merge_group ]; then
+            echo "Not rebuilt: the pull request run already built and pushed \`$BASE\` for this same tree \`$TREE\` (\`:tree-$TREE\`); the push to main after this queue run deploys it." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Not rebuilt: tagged \`$BASE\` (tested for tree \`$TREE\`) as this commit's image, with APP_COMMIT=$GITHUB_SHA." >> "$GITHUB_STEP_SUMMARY"
+          fi
 
   # Compiles the test projects once for every shard: dotnet build Kingshot-Utils.Journeys -c Release builds the site, the
   # xUnit suite and the journeys, exactly what each unit and journeys shard used to build for itself. The shards get the
@@ -321,7 +334,10 @@ jobs:
   # that the shards together ran every discovered test exactly once. The split is balanced by each class's time in
   # Kingshot-Utils.Tests.shard-weights.txt; the test job uploads fresh weights as the shard-weights artifact. To change the
   # number of shards, change the shard list and TEST_SHARD_COUNT here and UNIT_SHARDS in the test job.
-  # The shards run what build-tests compiled (no build here), so a shard costs little more than its tests: 12 of them.
+  # The shards run what build-tests compiled (no build here), so a shard costs little more than its tests. 6 of them (and 2
+  # journeys shards): a run then needs at most about 10 runners at once (build, 6 unit, 2 journeys), so every shard starts
+  # at once and two runs fit side by side in the free plan's 20 concurrent jobs. With 12 shards half of them waited 2-5
+  # minutes for a runner, longer than the time the extra shards saved.
   # Off while the repository variable RUN_TESTS is 'false' (turn back on by deleting it or setting it to 'true'). A skipped
   # job still counts as passing for the required checks, and deploy accepts a skipped test job.
   unit:
@@ -335,22 +351,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+        shard: [0, 1, 2, 3, 4, 5]
     env:
-      TEST_SHARD_COUNT: 12
+      TEST_SHARD_COUNT: 6
       TEST_SHARD_INDEX: ${{ matrix.shard }}
     steps:
-      - uses: actions/checkout@v4
-
-      # Every test boots its own copy of the site, and each copy watches its config files; the runner's default limit
-      # of 128 inotify instances runs out a few hundred tests in.
-      - name: Raise the file-watcher limit
-        run: sudo sysctl -w fs.inotify.max_user_instances=8192 fs.inotify.max_user_watches=524288
-
       # Started here, not as a service container: services cannot pass server flags (their options go to docker
       # create). Pulled and started in the background while the build is fetched, and waited for after it. Same character
       # set and collation as deploy/oracle/compose.yml. No routine/trigger creates exist in the migrations, so
-      # --log-bin-trust-function-creators is not needed.
+      # --log-bin-trust-function-creators is not needed. The first step, so it starts while everything else is set up.
+      # MYSQL_INITDB_SKIP_TZINFO: the first start skips loading the named time zones (seconds of a short start); no SQL
+      # in the site uses a named zone (CONVERT_TZ or time_zone), times are stored in UTC.
       - name: Start MySQL
         run: |
           # --skip-name-resolve and the higher connection limit are for the suite, not production: every test site opens
@@ -361,11 +372,18 @@ jobs:
           # connections at peak of 500). On the host network the tests reach the server directly.
           # The data lives in memory (--tmpfs) and is never synced or binlogged: a throwaway server needs no durability,
           # and the suite creates and drops thousands of tables. SQL behaviour is unchanged.
-          nohup docker run -d --name mysql --network host --tmpfs /var/lib/mysql:rw -e MYSQL_ROOT_PASSWORD=test mysql:8.0 \
+          nohup docker run -d --name mysql --network host --tmpfs /var/lib/mysql:rw             -e MYSQL_ROOT_PASSWORD=test -e MYSQL_INITDB_SKIP_TZINFO=1 mysql:8.0 \
             --character-set-server=utf8mb4 --collation-server=utf8mb4_0900_ai_ci \
             --skip-name-resolve --max-connections=500 \
             --skip-log-bin --innodb-flush-log-at-trx-commit=0 --innodb-doublewrite=0 --sync-binlog=0 \
             > "$RUNNER_TEMP/mysql-start.log" 2>&1 &
+
+      - uses: actions/checkout@v4
+
+      # Every test boots its own copy of the site, and each copy watches its config files; the runner's default limit
+      # of 128 inotify instances runs out a few hundred tests in.
+      - name: Raise the file-watcher limit
+        run: sudo sysctl -w fs.inotify.max_user_instances=8192 fs.inotify.max_user_watches=524288
 
       # The SDK build-tests compiled with (it runs the tests too).
       - uses: actions/setup-dotnet@v4
@@ -445,6 +463,8 @@ jobs:
   # Arabic, on a MySQL of their own. They run in Playwright's own image, which has Chromium and every library it needs
   # already installed (installing those on a bare runner took about 10 minutes); the image's version comes from the
   # Microsoft.Playwright package in Kingshot-Utils.Journeys.csproj (see the changes job), so the two never drift apart.
+  # A prebuilt image with the SDK already in it (on ghcr.io) was measured on 2026-12-08 and did not pay: its pull took
+  # 28-41 s against 17-41 s (median about 23 s) for Playwright's own image from mcr, which ate the 6 s setup-dotnet takes.
   # Split over shards like the unit tests (each shard boots its own site and browser); to change the number, change the
   # shard list and TEST_SHARD_COUNT here and JOURNEY_SHARDS in the test job. They run what build-tests compiled.
   journeys:
@@ -458,24 +478,26 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2]
+        shard: [0, 1]
     env:
-      TEST_SHARD_COUNT: 3
+      TEST_SHARD_COUNT: 2
       TEST_SHARD_INDEX: ${{ matrix.shard }}
     container:
       image: mcr.microsoft.com/playwright/dotnet:v${{ needs.changes.outputs.playwright }}-noble
     # A service, unlike the unit shards' server: steps in a container cannot start containers. Its options cannot pass
     # server flags, but the ones that matter here are MySQL 8.0's defaults (utf8mb4, utf8mb4_0900_ai_ci), and the journeys
     # boot one site, far from the connection churn the unit shards' flags are for. The data lives in memory (--tmpfs).
+    # No health check on purpose: with one the runner holds every step until MySQL is healthy (and polls it with a
+    # growing back-off, so it often noticed seconds late); without one MySQL starts while the shard checks out and
+    # unpacks, and the Wait for MySQL step below waits only for what is left (it was ready about 5 s after it started). MYSQL_INITDB_SKIP_TZINFO as in the unit
+    # shards.
     services:
       mysql:
         image: mysql:8.0
         env:
           MYSQL_ROOT_PASSWORD: test
-        options: >-
-          --tmpfs /var/lib/mysql:rw
-          --health-cmd "mysql -h 127.0.0.1 -uroot -ptest -e 'SELECT 1'"
-          --health-interval 2s --health-timeout 5s --health-retries 90
+          MYSQL_INITDB_SKIP_TZINFO: "1"
+        options: --tmpfs /var/lib/mysql:rw
     steps:
       - uses: actions/checkout@v4
 
@@ -507,6 +529,21 @@ jobs:
           fi
           test -d "$site/wwwroot"
           echo "Built in $built_in: linked to $GITHUB_WORKSPACE"
+
+      # The image's first-start init server has networking off, so port 3306 answers only once the final server is up
+      # with the root password set (the container has no mysql client to run a query with).
+      - name: Wait for MySQL
+        shell: bash
+        run: |
+          for _ in $(seq 1 240); do
+            if (exec 3<>/dev/tcp/mysql/3306) 2>/dev/null; then
+              echo "MySQL is up"
+              exit 0
+            fi
+            sleep 0.5
+          done
+          echo "::error::MySQL did not start within 2 minutes"
+          exit 1
 
       - name: Browser journeys
         env:
@@ -551,8 +588,8 @@ jobs:
     if: "!cancelled() && inputs.image_tag == '' && needs.changes.outputs.code != 'false' && vars.RUN_TESTS != 'false'"
     runs-on: ubuntu-latest
     env:
-      UNIT_SHARDS: 12
-      JOURNEY_SHARDS: 3
+      UNIT_SHARDS: 6
+      JOURNEY_SHARDS: 2
       REUSE: ${{ needs.changes.outputs.reuse == 'true' }}
     steps:
       - uses: actions/checkout@v4
@@ -576,6 +613,7 @@ jobs:
           RUN_ID: ${{ needs.changes.outputs.reuse_run_id }}
           ARTIFACT_ID: ${{ needs.changes.outputs.reuse_artifact_id }}
           IMAGE: ${{ needs.changes.outputs.reuse_image }}
+          REUSE_EVENTS: ${{ github.event_name == 'merge_group' && 'pull_request' || 'pull_request merge_group' }}
         run: |
           set -o pipefail
           [ "$(git rev-parse 'HEAD^{tree}')" = "$TREE" ] || { echo "::error::checked-out tree is not $TREE"; exit 1; }
