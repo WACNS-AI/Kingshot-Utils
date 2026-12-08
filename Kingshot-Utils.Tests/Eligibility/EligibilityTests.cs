@@ -297,6 +297,29 @@ public sealed class EligibilityTests : IDisposable
     }
 
     [Fact]
+    public async Task Registering_again_to_resume_a_paused_player_asks_the_register_rule_first()
+    {
+        // The owner wants verified registrants; a linked but unverified user must not resume a paused player by registering again.
+        await SaveRuleAsync(EligibilityActions.GiftCodesRegister, r => r with { MinLevel = "verified", OtherMinLevel = "verified" });
+        await Db.ExecuteAsync(
+            "INSERT INTO gift_code_players (governor_id, kid, source, paused, paused_reason, created_utc, updated_utc) VALUES (@g, 1241, 'self', TRUE, 'invalid', UTC_TIMESTAMP(6), UTC_TIMESTAMP(6))",
+            new { g = Mine }
+        );
+        var players = _f.Services.GetRequiredService<Kingshot_Utils.Features.GiftCodes.Redeem.GiftCodePlayers>();
+        long Queued() => Db.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM gift_code_redemptions WHERE governor_id = @g", new { g = Mine }).GetAwaiter().GetResult();
+        var queuedBefore = Queued();
+
+        var refused = await players.RegisterSelfAsync(Mine, Linked);
+        Assert.Equal(Kingshot_Utils.Features.GiftCodes.Redeem.RegisterResult.NotAllowed, refused.Result);
+        Assert.True((await players.GetAsync(Mine))!.Paused);
+        Assert.Equal(queuedBefore, Queued());
+
+        var resumed = await players.RegisterSelfAsync(Mine, Verified());
+        Assert.Equal(Kingshot_Utils.Features.GiftCodes.Redeem.RegisterResult.AlreadyRegistered, resumed.Result);
+        Assert.False((await players.GetAsync(Mine))!.Paused);
+    }
+
+    [Fact]
     public async Task The_home_claim_check_sees_kingdom_alliance_and_role_of_the_user()
     {
         const string G = "930000077";

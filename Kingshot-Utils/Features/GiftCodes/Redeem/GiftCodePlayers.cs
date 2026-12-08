@@ -186,6 +186,10 @@ public sealed class GiftCodePlayers(
         {
             if (existing.Paused)
             {
+                // Resuming is registering again: the same rule applies (the redeem-time check skips the visitor's own verification).
+                var stored = new GovernorFacts(true, existing.Kid, null, existing.AllianceTag, false);
+                if (!(await eligibility.EvaluateForAsync(new EligibilityRequest(EligibilityActions.GiftCodesRegister, governorId, stored), me ?? MeContext.Anonymous, ct)).Allowed)
+                    return new RegisterOutcome(RegisterResult.NotAllowed, governorId, true);
                 await SetPausedAsync(governorId, false, ct);
                 await queue.EnqueuePlayerAsync(governorId, ct);
             }

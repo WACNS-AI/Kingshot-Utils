@@ -415,6 +415,34 @@ public sealed class NotifierPipelineTests
     }
 
     [Fact]
+    public async Task The_new_audience_grammar_reaches_the_users_the_access_service_lets_in()
+    {
+        using var k = new NotifyKit();
+        var plain = await k.UserAsync("plain");
+        var verified = await k.UserAsync("verified");
+        await k.Get<Kingshot_Utils.Features.Accounts.GovernorLinkStore>().LinkAsync(verified, "424242");
+        await k.Get<Kingshot_Utils.Features.Me.IGovernorVerification>().GrantAsync(verified, "424242", Kingshot_Utils.Features.Me.VerificationMethods.Claim);
+        var access = k.Get<Kingshot_Utils.Features.Access.FeatureAccessStore>();
+        async Task<List<long>> ReachedAsync(long codeId)
+        {
+            await PublishCodeAsync(k, codeId, "AUD" + codeId);
+            await k.Fanout.RunOnceAsync(CancellationToken.None);
+            var message = (await MessagesAsync(k)).Single(m => m.DedupeKey == "code:" + codeId);
+            return (await k.DeliveriesAsync()).Where(r => r.MessageId == message.Id).Select(r => r.UserId!.Value).Distinct().Order().ToList();
+        }
+
+        // Levels every signed-in user passes, with or without a plan suffix: not owner-only.
+        await access.SaveAsync("giftcodes.list", "preview");
+        Assert.Equal([plain, verified], await ReachedAsync(70));
+        await access.SaveAsync("giftcodes.list", "signed-in|plan:supporter");
+        Assert.Equal([plain, verified], await ReachedAsync(71));
+
+        // Verified: only the user the access service judges verified.
+        await access.SaveAsync("giftcodes.list", "verified");
+        Assert.Equal([verified], await ReachedAsync(72));
+    }
+
+    [Fact]
     public async Task A_user_with_active_auto_claim_gets_no_new_code_alert_unless_the_owner_turns_the_rule_off()
     {
         using var k = new NotifyKit();

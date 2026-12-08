@@ -43,6 +43,7 @@ public sealed class NotificationFanout(
     IEnumerable<INotificationAudience> audiences,
     IEnumerable<INotificationTargetResolver> targetResolvers,
     TimeProvider time,
+    IServiceScopeFactory scopes,
     ILogger<NotificationFanout>? logger = null
 )
 {
@@ -124,6 +125,12 @@ public sealed class NotificationFanout(
                         members = members.Where(m => passing.Contains(m.UserId)).ToList();
                     }
 
+                    if (filter.PerUserFeature is { } memberFeature)
+                    {
+                        var allowed = await AllowedAsync(memberFeature, members.Select(m => m.UserId).Distinct().ToList(), ct).ConfigureAwait(false);
+                        members = members.Where(m => allowed.Contains(m.UserId)).ToList();
+                    }
+
                     await AddMembersAsync(message, type, cfg, userChannels, members, now, rows, ct).ConfigureAwait(false);
                     await FlushAsync(true).ConfigureAwait(false);
                     break;
@@ -150,7 +157,8 @@ public sealed class NotificationFanout(
                         if (ids.Count == 0)
                             break;
                         after = ids[^1];
-                        var eligible = await EligibleAsync(type, cfg, channel, ids, ct).ConfigureAwait(false);
+                        var gated = f.PerUserFeature is { } pageFeature ? (await AllowedAsync(pageFeature, ids, ct).ConfigureAwait(false)).ToList() : ids;
+                        var eligible = await EligibleAsync(type, cfg, channel, gated, ct).ConfigureAwait(false);
                         foreach (var id in eligible)
                             rows.Add(new DeliveryInsert(message.Id, channel.Key, id, null, null, message.SubjectGovernorId, cfg.Priority, now.AddSeconds(cfg.BatchSeconds), now));
                         await FlushAsync(false).ConfigureAwait(false);
@@ -246,8 +254,10 @@ public sealed class NotificationFanout(
     }
 
     /// <summary>
-    /// The audience filter for the type's feature gate, applied by audience kind rather than user by user: everyone and signed-in need no
-    /// check, a plan is a rank test, owner is the owner role. Null means nobody (the feature is off).
+    /// The audience filter for the type's feature gate, in the grammar <see cref="AccessService"/> reads (<see cref="FeatureAudience"/>).
+    /// Every recipient is signed in, so everyone, preview and signed-in need no check; owner is the owner role; a legacy <c>plan:x</c> is a
+    /// rank test. Verified and officer (with or without a plan suffix) depend on each user's verification and role, so each candidate is
+    /// asked of the access service itself. Null means nobody (the feature is off).
     /// </summary>
     private async Task<AudienceFilter?> GateAsync(NotificationType type, bool ownerScope, CancellationToken ct)
     {
@@ -255,19 +265,21 @@ public sealed class NotificationFanout(
         if (type.FeatureKey is not { } feature)
             return open;
         var all = await access.GetAllAsync(ct).ConfigureAwait(false);
-        if (!all.TryGetValue(feature, out var audience))
+        if (!all.TryGetValue(feature, out var text))
             return open;
-        switch (audience)
+        var audience = FeatureAudience.ParseOrOwner(text);
+        switch (audience.Level)
         {
-            case Audiences.Off:
+            case AudienceLevel.Off:
                 return null;
-            case Audiences.Owner:
-                return open with { OwnerOnly = true };
-            case Audiences.Everyone or Audiences.SignedIn:
-                return open;
+            case AudienceLevel.Everyone or AudienceLevel.Preview or AudienceLevel.SignedIn:
+                return open; // the level already lets any signed-in user in, so a plan suffix adds nobody
+            case AudienceLevel.Verified or AudienceLevel.Officer:
+                return open with { PerUserFeature = feature };
         }
 
-        if (Audiences.PlanKeyOf(audience) is { } planKey)
+        // Owner, alone or as the legacy owner-or-plan audience.
+        if (audience.PlanKey is { } planKey)
         {
             var plan = (await plans.ListAsync(ct).ConfigureAwait(false)).FirstOrDefault(p => string.Equals(p.Key, planKey, StringComparison.Ordinal));
             // A plan that no longer exists fails closed: owner only (the same rule the access service applies).
@@ -275,5 +287,22 @@ public sealed class NotificationFanout(
         }
 
         return open with { OwnerOnly = true };
+    }
+
+    /// <summary>The users the access service lets use <paramref name="feature"/>, each judged from their own Me context.</summary>
+    private async Task<HashSet<long>> AllowedAsync(string feature, IReadOnlyList<long> ids, CancellationToken ct)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        var gate = scope.ServiceProvider.GetRequiredService<IAccessService>();
+        var me = scope.ServiceProvider.GetRequiredService<Kingshot_Utils.Features.Me.IMeAccessor>();
+        // The owner role is always in, as it is for the access service (a Me context built for a user id is a member's).
+        var allowed = new HashSet<long>(await store.PassingAsync(new AudienceFilter(null, true, null, false), ids, time.GetUtcNow().UtcDateTime, ct).ConfigureAwait(false));
+        foreach (var id in ids.Where(i => !allowed.Contains(i)))
+        {
+            if (await gate.GateForAsync(feature, await me.ForUserAsync(id, ct).ConfigureAwait(false), ct).ConfigureAwait(false) is FeatureGate.Allowed)
+                allowed.Add(id);
+        }
+
+        return allowed;
     }
 }

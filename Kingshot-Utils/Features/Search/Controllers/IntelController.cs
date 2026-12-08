@@ -65,8 +65,17 @@ public sealed class IntelController(
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public async Task<IActionResult> Suggest(string? q, string? type, CancellationToken ct)
     {
-        if (await HiddenAsync(ct))
-            return NotFound();
+        // The same gate as /intel: only an allowed visitor gets results (a hidden search is not there; any other gate is refused).
+        switch (await IntelGateAsync(ct))
+        {
+            case FeatureGate.Allowed:
+                break;
+            case FeatureGate.Hidden or null:
+                return NotFound();
+            default:
+                return StatusCode(StatusCodes.Status403Forbidden);
+        }
+
         var result = await search.RunAsync(new SearchRequest(SearchQueryParser.Clean(q), IntelVm.TypeOf(type), SearchFilters.None, 1, SearchMode.Suggest), ct);
         return PartialView("_Suggest", result);
     }
@@ -120,15 +129,16 @@ public sealed class IntelController(
     /// <summary>A script call gets 204; a plain form post goes back to the search page.</summary>
     private IActionResult Done() => Request.Headers.ContainsKey("X-Requested-With") ? NoContent() : Redirect("/intel");
 
-    private async Task<bool> HiddenAsync(CancellationToken ct)
+    /// <summary>The visitor's Intel gate, or null when the access rules cannot be read (closed).</summary>
+    private async Task<FeatureGate?> IntelGateAsync(CancellationToken ct)
     {
         try
         {
-            return await HttpContext.RequestServices.GetRequiredService<IAccessService>().GateAsync(SearchFeatures.Intel, ct) is FeatureGate.Hidden;
+            return await HttpContext.RequestServices.GetRequiredService<IAccessService>().GateAsync(SearchFeatures.Intel, ct);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            return true;
+            return null;
         }
     }
 

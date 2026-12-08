@@ -61,7 +61,15 @@ public sealed record DeliveryInsert(
 /// <param name="MinPlanRank">Only users whose plan ranks at least this high (the default plan counts for users with none).</param>
 /// <param name="ExcludeAutoRedeem">Leave out users whose governor is registered for auto-redeem and not paused.</param>
 /// <param name="ExcludeClaimedCodeId">Leave out users whose governor already claimed this gift code (a <c>success</c> or <c>already</c> redemption).</param>
-public sealed record AudienceFilter(DateTime? SeenSince, bool OwnerOnly, int? MinPlanRank, bool ExcludeAutoRedeem, long? ExcludeClaimedCodeId = null);
+/// <param name="PerUserFeature">A feature whose audience SQL cannot express (verified, officer): each candidate is checked with the access service.</param>
+public sealed record AudienceFilter(
+    DateTime? SeenSince,
+    bool OwnerOnly,
+    int? MinPlanRank,
+    bool ExcludeAutoRedeem,
+    long? ExcludeClaimedCodeId = null,
+    string? PerUserFeature = null
+);
 
 public sealed class UserDeliveryInfo
 {

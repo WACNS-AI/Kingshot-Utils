@@ -191,6 +191,26 @@ public class SearchTests
     }
 
     [Fact]
+    public async Task Suggestions_need_the_same_intel_gate_as_the_search_page()
+    {
+        using var f = await WithAllianceAsync();
+        var access = f.Services.GetRequiredService<FeatureAccessStore>();
+        await access.SaveAsync("intel.search", "signed-in");
+        using var guest = f.CreateClient(new Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+
+        // The lookups stay public, but a guest the Intel search turns away gets no results from the spotlight either.
+        var refused = await guest.GetAsync("/intel/suggest?q=ungfu");
+        Assert.Equal(HttpStatusCode.Forbidden, refused.StatusCode);
+        Assert.DoesNotContain("/players/134423818", await refused.Content.ReadAsStringAsync());
+
+        await access.SaveAsync("intel.search", "off");
+        Assert.Equal(HttpStatusCode.NotFound, (await guest.GetAsync("/intel/suggest?q=ungfu")).StatusCode);
+
+        await access.SaveAsync("intel.search", "everyone");
+        Assert.Contains("data-spot-group=\"players\"", await GetAsync(f, "/intel/suggest?q=ungfu"));
+    }
+
+    [Fact]
     public async Task Hidden_feature_groups_are_omitted()
     {
         using var f = await WithAllianceAsync();
