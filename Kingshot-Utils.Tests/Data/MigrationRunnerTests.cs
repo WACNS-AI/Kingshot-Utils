@@ -190,6 +190,7 @@ public class MigrationRunnerTests
                 "0075_user_recent_search",
                 "0076_player_troops",
                 "0079_signup_accounts",
+                "0084_signup_waitlist",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );

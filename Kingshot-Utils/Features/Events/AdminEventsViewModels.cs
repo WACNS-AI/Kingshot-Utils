@@ -37,7 +37,7 @@ public sealed class EventSettingsForm
 }
 
 /// <summary>One event in the owner's list.</summary>
-public sealed record AdminEventRow(EventInstance Event, EventType? Type, long Count);
+public sealed record AdminEventRow(EventInstance Event, EventType? Type, long Count, long Waiting = 0);
 
 public sealed record AdminEventsVm(
     EventSettingsForm Form,
@@ -59,7 +59,8 @@ public sealed record AdminEventVm(
     IReadOnlyDictionary<string, Reliability> Reliability,
     IReadOnlyList<string> Errors,
     string? Done,
-    LineupVm? Lineup = null
+    LineupVm? Lineup = null,
+    IReadOnlyList<Signup>? Waitlist = null
 );
 
 public sealed record AdminSignupEditVm(EventInstance Event, EventType Type, Signup Signup, bool Invalid);

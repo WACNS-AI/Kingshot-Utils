@@ -48,6 +48,8 @@ public sealed class EventTypeStore(IMySqlDb db, TimeProvider time)
         public string RecurZone { get; set; } = Recurrence.Utc;
         public DateTime? RecurStart { get; set; }
         public DateTime? RecurEnd { get; set; }
+        public bool WaitlistEnabled { get; set; }
+        public int WaitlistMax { get; set; }
 
         public EventType ToType() =>
             new(
@@ -71,7 +73,9 @@ public sealed class EventTypeStore(IMySqlDb db, TimeProvider time)
                 AskTruegold,
                 TruegoldMax,
                 AskNote,
-                ToRecurrence()
+                ToRecurrence(),
+                WaitlistEnabled,
+                WaitlistMax
             );
 
         private Recurrence? ToRecurrence()
@@ -126,7 +130,7 @@ public sealed class EventTypeStore(IMySqlDb db, TimeProvider time)
         + "ask_truegold AS AskTruegold, truegold_max AS TruegoldMax, ask_note AS AskNote, "
         + "repeat_every_days AS RepeatEveryDays, repeat_first_utc AS RepeatFirstUtc, recur_kind AS RecurKind, recur_every AS RecurEvery, "
         + "recur_dow AS RecurDow, recur_dom AS RecurDom, recur_local_time AS RecurLocalTime, recur_zone AS RecurZone, "
-        + "recur_start AS RecurStart, recur_end AS RecurEnd";
+        + "recur_start AS RecurStart, recur_end AS RecurEnd, waitlist_enabled AS WaitlistEnabled, waitlist_max AS WaitlistMax";
 
     public async Task<IReadOnlyList<EventType>> AllAsync(CancellationToken ct = default) =>
         (await db.QueryAsync<Row>($"SELECT {Columns} FROM event_types ORDER BY sort_order, id", ct: ct)).Select(r => r.ToType()).ToList();
@@ -180,6 +184,8 @@ public sealed class EventTypeStore(IMySqlDb db, TimeProvider time)
             recurZone = t.Recurrence?.ZoneId ?? Recurrence.Utc,
             recurStart = t.Recurrence?.StartDate.ToDateTime(TimeOnly.MinValue),
             recurEnd = t.Recurrence?.EndDate?.ToDateTime(TimeOnly.MinValue),
+            t.WaitlistEnabled,
+            t.WaitlistMax,
             now,
         };
 
@@ -193,11 +199,11 @@ public sealed class EventTypeStore(IMySqlDb db, TimeProvider time)
             INSERT INTO event_types (slug, names, descriptions, enabled, sort_order, has_teams, teams, rows_per_team, row_size,
               max_signups, deadline_minutes, duration_minutes, ask_availability, ask_troop_type, ask_troop_tier, troop_tier_max,
               ask_truegold, truegold_max, ask_note, repeat_every_days, repeat_first_utc, recur_kind, recur_every, recur_dow, recur_dom,
-              recur_local_time, recur_zone, recur_start, recur_end, created_utc, updated_utc)
+              recur_local_time, recur_zone, recur_start, recur_end, waitlist_enabled, waitlist_max, created_utc, updated_utc)
             VALUES (@Slug, @names, @descriptions, @Enabled, @SortOrder, @HasTeams, @Teams, @RowsPerTeam, @RowSize,
               @MaxSignups, @DeadlineMinutes, @DurationMinutes, @AskAvailability, @AskTroopType, @AskTroopTier, @TroopTierMax,
               @AskTruegold, @TruegoldMax, @AskNote, @every, @first, @recurKind, @recurEvery, @recurDow, @recurDom,
-              @recurTime, @recurZone, @recurStart, @recurEnd, @now, @now)
+              @recurTime, @recurZone, @recurStart, @recurEnd, @WaitlistEnabled, @WaitlistMax, @now, @now)
             """,
             Params(t, Now),
             ct
@@ -219,7 +225,7 @@ public sealed class EventTypeStore(IMySqlDb db, TimeProvider time)
                   troop_tier_max = @TroopTierMax, ask_truegold = @AskTruegold, truegold_max = @TruegoldMax, ask_note = @AskNote,
                   repeat_every_days = @every, repeat_first_utc = @first, recur_kind = @recurKind, recur_every = @recurEvery,
                   recur_dow = @recurDow, recur_dom = @recurDom, recur_local_time = @recurTime, recur_zone = @recurZone,
-                  recur_start = @recurStart, recur_end = @recurEnd, updated_utc = @now
+                  recur_start = @recurStart, recur_end = @recurEnd, waitlist_enabled = @WaitlistEnabled, waitlist_max = @WaitlistMax, updated_utc = @now
                 WHERE id = @Id
                 """,
                 Params(t, Now),

@@ -238,7 +238,9 @@ public class EventFormsTests
                 "AskTruegold",
                 "AskNote",
                 "TroopTierMax",
-                "TruegoldMax"
+                "TruegoldMax",
+                "WaitlistEnabled",
+                "WaitlistMax"
             ),
             form.Offered
         );

@@ -34,6 +34,8 @@ public sealed class EventTypeForm
     public bool AskNote { get; set; }
     /// <summary>"none", "every_n_days", "weekly" or "monthly".</summary>
     public string? RepeatKind { get; set; }
+    public bool WaitlistEnabled { get; set; }
+    public int? WaitlistMax { get; set; }
 
     /// <summary>Every N days, weeks or months, by the kind.</summary>
     public int? RepeatEvery { get; set; }
@@ -86,6 +88,8 @@ public sealed class EventTypeForm
             RepeatZone = t.Recurrence?.ZoneId ?? Recurrence.Utc,
             RepeatStart = t.Recurrence?.StartDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
             RepeatEnd = t.Recurrence?.EndDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+            WaitlistEnabled = t.WaitlistEnabled,
+            WaitlistMax = t.WaitlistMax,
         };
 
     public static EventTypeForm New() =>
@@ -105,6 +109,8 @@ public sealed class EventTypeForm
             RepeatKind = "none",
             RepeatEvery = 1,
             RepeatZone = Recurrence.Utc,
+            WaitlistEnabled = true,
+            WaitlistMax = 20,
         };
 }
 

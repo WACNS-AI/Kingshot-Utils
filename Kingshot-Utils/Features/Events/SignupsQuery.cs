@@ -8,7 +8,7 @@ using Microsoft.Extensions.Localization;
 
 namespace Kingshot_Utils.Features.Events;
 
-/// <summary>What a list or a card needs to know about one event's sign-ups. <see cref="WaitCount"/> and the waitlist fields stay 0 and null until the waitlist (S7-e).</summary>
+/// <summary>What a list or a card needs to know about one event's sign-ups. <see cref="InCount"/> counts places taken; <see cref="WaitlistAllowed"/> says a full event still takes a waiting entry.</summary>
 public sealed record SignupSummary(
     long EventId,
     int InCount,
@@ -89,11 +89,18 @@ public sealed class SignupsQuery(
         var found = await events.GetManyAsync(ids, ct);
         var allTypes = (await types.AllAsync(ct)).ToDictionary(t => t.Id);
         var counts = await signups.CountsAsync(ids, ct);
-        var mine = new HashSet<long>();
+        // My entry per event (both states: a waiting entry is still mine); a place wins over a waiting entry.
+        var mine = new Dictionary<long, (SignupState State, long Id)>();
         if (MineClause(me) is { } clause)
         {
             clause.Args.Add("ids", ids);
-            mine.UnionWith(await db.QueryAsync<long>($"SELECT s.event_id FROM event_signups s WHERE s.event_id IN @ids AND {clause.Where}", clause.Args, ct: ct));
+            var rows = await db.QueryAsync<(long EventId, string State, long Id)>(
+                $"SELECT s.event_id AS EventId, s.state AS State, s.id AS Id /* both states */ FROM event_signups s WHERE s.event_id IN @ids AND {clause.Where} ORDER BY s.state = 'in' DESC, s.id",
+                clause.Args,
+                ct: ct
+            );
+            foreach (var r in rows)
+                mine.TryAdd(r.EventId, (r.State == "waitlist" ? SignupState.Waitlist : SignupState.In, r.Id));
         }
 
         var now = Now;
@@ -101,15 +108,18 @@ public sealed class SignupsQuery(
         foreach (var ev in found)
         {
             allTypes.TryGetValue(ev.TypeId, out var type);
+            var count = counts.GetValueOrDefault(ev.Id) ?? new SignupCounts(0, 0);
+            var has = mine.TryGetValue(ev.Id, out var entry);
+            var roomToWait = type is { WaitlistOn: true } && (type.WaitlistMax == 0 || count.Waiting < type.WaitlistMax);
             result[ev.Id] = new SignupSummary(
                 ev.Id,
-                (int)counts.GetValueOrDefault(ev.Id),
-                0,
+                (int)count.In,
+                (int)count.Waiting,
                 type is { MaxSignups: > 0 } ? type.MaxSignups : null,
                 type is { Enabled: true } && ev.IsOpen(now),
-                false,
-                mine.Contains(ev.Id) ? SignupState.In : null,
-                null
+                roomToWait,
+                has ? entry.State : null,
+                has && entry.State == SignupState.Waitlist ? await signups.WaitlistPositionAsync(entry.Id, ct) : null
             );
         }
 
@@ -125,7 +135,7 @@ public sealed class SignupsQuery(
         clause.Args.Add("now", now);
         clause.Args.Add("since", now.AddDays(-days));
         var where = "e.cancelled = FALSE AND " + clause.Where + (past ? " AND e.ends_utc <= @now AND e.ends_utc > @since" : " AND e.ends_utc > @now");
-        var from = "FROM event_signups s JOIN events e ON e.id = s.event_id WHERE " + where;
+        var from = "/* both states */ FROM event_signups s JOIN events e ON e.id = s.event_id WHERE " + where;
         var total = await db.ExecuteScalarAsync<long>("SELECT COUNT(*) " + from, clause.Args, ct);
         page = page.ClampTo(total);
         clause.Args.Add("Size", page.Size);
@@ -147,7 +157,8 @@ public sealed class SignupsQuery(
         {
             if (!rows.TryGetValue(id, out var row) || !evs.TryGetValue(row.EventId, out var ev) || !allTypes.TryGetValue(ev.TypeId, out var type))
                 continue;
-            items.Add(new MySignup(row, ev, type, null, await SlotAsync(ev, type, row.GovernorId, ct)));
+            var position = row.State == SignupState.Waitlist ? await signups.WaitlistPositionAsync(row.Id, ct) : (int?)null;
+            items.Add(new MySignup(row, ev, type, position, row.State == SignupState.In ? await SlotAsync(ev, type, row.GovernorId, ct) : null));
         }
 
         return Paged<MySignup>.Of(items, total, page);
@@ -160,7 +171,7 @@ public sealed class SignupsQuery(
         clause.Args.Add("fromUtc", fromUtc);
         clause.Args.Add("toUtc", toUtc);
         var ids = await db.QueryAsync<long>(
-            "SELECT DISTINCT s.event_id FROM event_signups s JOIN events e ON e.id = s.event_id "
+            "SELECT DISTINCT s.event_id /* both states */ FROM event_signups s JOIN events e ON e.id = s.event_id "
                 + $"WHERE e.cancelled = FALSE AND e.starts_utc >= @fromUtc AND e.starts_utc < @toUtc AND {clause.Where}",
             clause.Args,
             ct: ct

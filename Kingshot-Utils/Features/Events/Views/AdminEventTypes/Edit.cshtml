@@ -61,6 +61,19 @@
             <k-field label="@L["Admin.EventTypes.Cap"].Value" hint="@L["Admin.EventTypes.CapHelp"].Value" error="@Err("Cap")">
                 <input id="et-cap" name="MaxSignups" type="number" min="0" max="5000" required value="@f.MaxSignups" />
             </k-field>
+            <div class="k-gx-wide">
+                <k-check type="switch" id="et-wait-on" name="WaitlistEnabled" value="true" checked="@f.WaitlistEnabled" label="@L["Admin.EventTypes.WaitlistEnabled"].Value" />
+            </div>
+            <k-field label="@L["Admin.EventTypes.WaitlistMax"].Value" hint="@L["Admin.EventTypes.WaitlistMaxHelp"].Value" error="@Err("WaitlistMax")">
+                <input id="et-wait-max" name="WaitlistMax" type="number" min="0" max="500" required value="@f.WaitlistMax" />
+            </k-field>
+            @if (f.MaxSignups is > 0 && !f.WaitlistEnabled)
+            {
+                <div class="k-notice k-notice--warn k-gx-wide" role="status" data-waitlist-off-warning>
+                    <span class="k-notice__dot" aria-hidden="true"></span>
+                    <p class="k-notice__text">@L["Admin.EventTypes.WaitlistOffWarning"]</p>
+                </div>
+            }
             <partial name="_Recurrence" model="Model" />
 
             <h3 class="k-gx-sub k-gx-wide">@L["Admin.EventTypes.TeamsTitle"]</h3>

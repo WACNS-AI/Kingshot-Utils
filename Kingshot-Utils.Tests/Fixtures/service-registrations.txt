@@ -179,6 +179,8 @@ Kingshot_Utils.Features.Events.SignupService
     Singleton Kingshot_Utils.Features.Events.SignupService
 Kingshot_Utils.Features.GiftCodes.CodesBadge
     Singleton Kingshot_Utils.Features.GiftCodes.CodesBadge
+Kingshot_Utils.Features.Events.WaitlistSweepJob
+    Singleton Kingshot_Utils.Features.Events.WaitlistSweepJob
 Kingshot_Utils.Features.GiftCodes.GiftCodeCheckService
     Singleton Kingshot_Utils.Features.GiftCodes.GiftCodeCheckService
 Kingshot_Utils.Features.GiftCodes.GiftCodeJob
@@ -919,6 +921,7 @@ HOSTED SERVICES (start order)
     Kingshot_Utils.Features.Schedule.ScheduleMappingJob
     Kingshot_Utils.Features.Schedule.ScheduleReminderJob
     Kingshot_Utils.Features.Changelog.ChangelogPublishJob
+    Kingshot_Utils.Features.Events.WaitlistSweepJob
     Kingshot_Utils.MightPulse.ApiCallLog
     Kingshot_Utils.MightPulse.Storage.VisitorFetchLane
     Kingshot_Utils.MightPulse.Storage.ResourceViews

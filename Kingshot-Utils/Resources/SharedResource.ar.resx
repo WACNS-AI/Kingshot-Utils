@@ -5380,4 +5380,31 @@
   <data name="Settings.Events.MySignupsAdoptCookies" xml:space="preserve"><value>نقل تسجيلات الجهاز إلى الحساب</value></data>
   <data name="Settings.Events.MySignupsAdoptCookiesHelp" xml:space="preserve"><value>عندما يفتح عضو مسجّل الدخول صفحة فعالية أو تسجيلاتي، يُربط التسجيل المحفوظ في هذا المتصفح بحسابه إذا كان للاعب المرتبط به.</value></data>
   <data name="Page.my-signups.Words" xml:space="preserve"><value>تسجيلاتي, تسجيل, مسجل, تشكيلة</value></data>
+  <data name="Signups.Waitlisted" xml:space="preserve"><value>ترتيبك #{0} في قائمة الانتظار. سنخبرك إذا توفر مكان.</value></data>
+  <data name="Signups.WaitlistedByPower" xml:space="preserve"><value>ترتيبك #{0} حسب القوة في قائمة الانتظار. سنخبرك إذا توفر مكان.</value></data>
+  <data name="Signups.WaitlistHeading" xml:space="preserve"><value>أنت في قائمة الانتظار</value></data>
+  <data name="Signups.FullWaitlist" xml:space="preserve"><value>الفعالية ممتلئة. انضم إلى قائمة الانتظار وستتقدم عندما ينسحب أحدهم.</value></data>
+  <data name="Signups.JoinWaitlist" xml:space="preserve"><value>انضم إلى قائمة الانتظار</value></data>
+  <data name="Signups.Promoted" xml:space="preserve"><value>توفر مكان. أنت مسجّل الآن!</value></data>
+  <data name="Signups.Waiting" xml:space="preserve"><value>{0} في الانتظار</value></data>
+  <data name="Signups.Notice.waitlisted" xml:space="preserve"><value>الفعالية ممتلئة، لذلك أنت في قائمة الانتظار. ستتقدم عندما ينسحب أحدهم.</value></data>
+  <data name="Admin.Events.WaitlistTitle" xml:space="preserve"><value>قائمة الانتظار ({0})</value></data>
+  <data name="Admin.Events.WaitlistHelp" xml:space="preserve"><value>أُخبر هؤلاء اللاعبون أن الفعالية ممتلئة. ينتقلون تلقائيًا عند توفر مكان، بالترتيب المحدد في إعداد ترتيب قائمة الانتظار.</value></data>
+  <data name="Admin.Events.WaitlistPosition" xml:space="preserve"><value>الترتيب</value></data>
+  <data name="Admin.Events.WaitlistJoined" xml:space="preserve"><value>انضم إلى القائمة</value></data>
+  <data name="Admin.Events.PromoteNow" xml:space="preserve"><value>قبوله الآن</value></data>
+  <data name="Admin.Events.Done.promoted" xml:space="preserve"><value>تم نقل اللاعب إلى المسجّلين.</value></data>
+  <data name="Admin.Events.Error.not-waiting" xml:space="preserve"><value>هذا اللاعب لم يعد في قائمة الانتظار.</value></data>
+  <data name="Admin.EventTypes.WaitlistEnabled" xml:space="preserve"><value>قائمة انتظار عند الامتلاء</value></data>
+  <data name="Admin.EventTypes.WaitlistMax" xml:space="preserve"><value>حجم قائمة الانتظار</value></data>
+  <data name="Admin.EventTypes.WaitlistMaxHelp" xml:space="preserve"><value>عدد اللاعبين الذين يمكنهم الانتظار. 0 يعني بلا حد.</value></data>
+  <data name="Admin.EventTypes.WaitlistOffWarning" xml:space="preserve"><value>لهذا النوع حد أقصى وبلا قائمة انتظار: يُردّ اللاعبون الذين يجدون الفعالية ممتلئة.</value></data>
+  <data name="Admin.EventTypes.WaitlistOffBadge" xml:space="preserve"><value>بلا قائمة انتظار</value></data>
+  <data name="Admin.EventTypes.Error.WaitlistMax" xml:space="preserve"><value>حجم قائمة الانتظار بين 0 و500.</value></data>
+  <data name="Settings.Events.WaitlistOrder" xml:space="preserve"><value>ترتيب قائمة الانتظار</value></data>
+  <data name="Settings.Events.WaitlistOrderHelp" xml:space="preserve"><value>من ينتقل أولًا عند توفر مكان: first_come (من انضم إلى القائمة أولًا) أو strongest (الأعلى قوة أولًا).</value></data>
+  <data name="Settings.Events.WaitlistPromoteUntilStart" xml:space="preserve"><value>القبول حتى بدء الفعالية</value></data>
+  <data name="Settings.Events.WaitlistPromoteUntilStartHelp" xml:space="preserve"><value>مفعّل: ينتقل المنتظرون حتى تبدأ الفعالية. معطّل: حتى آخر موعد للتسجيل فقط.</value></data>
+  <data name="Settings.Events.WaitlistSweepMinutes" xml:space="preserve"><value>فترة فحص قائمة الانتظار</value></data>
+  <data name="Settings.Events.WaitlistSweepMinutesHelp" xml:space="preserve"><value>كم مرة يملأ الموقع الأماكن الشاغرة من قوائم الانتظار، للحالات التي لا يطلقها انسحاب (مثل رفع الحد الأقصى).</value></data>
 </root>
