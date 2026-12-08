@@ -72,8 +72,10 @@ public class PreviewPagesTests
         using var f = new SiteFactory();
         await Wall(f, true);
         await Audience(f, "player.lookup", "preview");
+        await Audience(f, "events.signups", "preview");
 
-        foreach (var url in new[] { "/players/search?q=nova", "/players/compare?ids=1,2", "/players" })
+        // The old /players search pages are legacy redirects to /intel now (S3-c2); My sign-ups is a non-previewable action under a preview key.
+        foreach (var url in new[] { "/players/compare?ids=1,2", "/sign-ups/mine" })
         {
             var res = await PageAsync(Anonymous(f), url);
             Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
@@ -85,9 +87,9 @@ public class PreviewPagesTests
     public async Task Without_the_wall_other_actions_under_a_preview_key_get_the_sign_in_notice_not_the_full_action()
     {
         using var f = new SiteFactory();
-        await Audience(f, "player.lookup", "preview");
+        await Audience(f, "events.signups", "preview");
 
-        var res = await PageAsync(Anonymous(f), "/players/search?q=nova");
+        var res = await PageAsync(Anonymous(f), "/sign-ups/mine");
         var html = await res.Content.ReadAsStringAsync();
 
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);

@@ -53,6 +53,8 @@ public class NavCoverageTests
         "privacy/remove-player",
         "plans",
         "changelog", // What's new: the Me menu and the footer (S3-d)
+        "notifications", // the inbox: the Me menu (S6-2)
+        "notifications/settings",
     ];
 
     private static string SamplePath(string template)

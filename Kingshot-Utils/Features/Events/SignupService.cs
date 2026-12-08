@@ -316,13 +316,13 @@ public sealed class SignupService(
         return (int)before + 1;
     }
 
-    /// <summary>Which of these events the governor has signed up for (ids are strings, as in governor_links).</summary>
+    /// <summary>Which of these events the governor has signed up for, in or waiting (ids are strings, as in governor_links).</summary>
     public async Task<IReadOnlySet<long>> EventIdsOfGovernorAsync(string governorId, IReadOnlyCollection<long> eventIds, CancellationToken ct = default)
     {
         if (eventIds.Count == 0 || string.IsNullOrWhiteSpace(governorId))
             return new HashSet<long>();
         var rows = await db.QueryAsync<long>(
-            "SELECT event_id FROM event_signups WHERE governor_id = @governorId AND event_id IN @eventIds",
+            "SELECT event_id /* both states */ FROM event_signups WHERE governor_id = @governorId AND event_id IN @eventIds",
             new { governorId = governorId.Trim(), eventIds },
             ct: ct
         );
@@ -518,11 +518,11 @@ public sealed class SignupService(
     {
         if (string.IsNullOrWhiteSpace(token) || token.Length > 64)
             return false;
-        var has = await db.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM event_signups WHERE event_id = @eventId AND user_id = @userId", new { eventId, userId }, ct);
+        var has = await db.ExecuteScalarAsync<long>("SELECT COUNT(*) /* both states */ FROM event_signups WHERE event_id = @eventId AND user_id = @userId", new { eventId, userId }, ct);
         if (has > 0)
             return false;
         var rows = await db.ExecuteAsync(
-            "UPDATE event_signups SET user_id = @userId WHERE event_id = @eventId AND edit_token_hash = @hash AND user_id IS NULL AND governor_id = @governorId",
+            "UPDATE event_signups /* both states */ SET user_id = @userId WHERE event_id = @eventId AND edit_token_hash = @hash AND user_id IS NULL AND governor_id = @governorId",
             new
             {
                 eventId,

@@ -472,7 +472,7 @@ public class AlliancesPagesTests
 
         Assert.Contains("data-k-sheet=\"ally-more\"", html);
         Assert.Contains("<dialog class=\"k-sheet\" id=\"ally-more\"", html);
-        Assert.Contains("href=\"/scout?type=alliances&amp;a=1241:NAM#compare\"", html);
+        Assert.Contains("href=\"/intel/compare?type=alliances&amp;a=1241:NAM#compare-a\"", html);
     }
 
     [Fact]
