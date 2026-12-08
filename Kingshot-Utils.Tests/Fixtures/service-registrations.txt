@@ -242,6 +242,7 @@ Kingshot_Utils.Features.GiftCodes.Sources.IGiftCodeParser
     Singleton Kingshot_Utils.Features.GiftCodes.Sources.KingshotNetParser
     Singleton Kingshot_Utils.Features.GiftCodes.Sources.SectionListParser
     Singleton Kingshot_Utils.Features.GiftCodes.Sources.KingshotOptimizerParser
+    Singleton Kingshot_Utils.Features.GiftCodes.Sources.KingshotNetApiParser
 Kingshot_Utils.Features.History.HistoryService
     Singleton Kingshot_Utils.Features.History.HistoryService
 Kingshot_Utils.Features.History.HistoryStore

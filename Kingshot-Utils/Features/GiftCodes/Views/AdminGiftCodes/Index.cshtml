@@ -220,11 +220,17 @@
                             <span dir="auto">@s.Name</span>
                             <br/><a class="k-gx-small" href="@s.Url" rel="noopener noreferrer" target="_blank" dir="ltr">@s.Url</a>
                             <br/><span class="k-gx-small"><code dir="ltr">@s.Kind</code>@if (s.StartMarker is { } sm) { <span dir="auto"> · “@sm”</span> }@if (s.EndMarker is { } em) { <span dir="auto"> → “@em”</span> }</span>
+                            @* The robots exception is the owner's alone: a manager does not see it. *@
+                            @if (Model.ViewerIsOwner)
+                            {
+                                <br/><span class="k-gx-small" data-source-robots="@(s.RobotsPermission ? "on" : "off")">@L[s.RobotsPermission ? "Admin.GiftCodes.RobotsPermission" : "Admin.GiftCodes.RobotsPermissionNone"]@if (s.RobotsPermissionNote is { } rn) { <span dir="auto"> · @rn</span> }</span>
+                            }
                         </th>
                         <td data-label="@L["Admin.GiftCodes.SourceState"]">
                             <span class="k-badge @(s.State == SourceState.Ok ? "k-badge--win" : s.State is SourceState.Failed or SourceState.Unavailable ? "k-badge--loss" : "")">@L[$"Admin.GiftCodes.State.{s.State}"]</span>
                             @if (!s.Enabled) { <span class="k-badge">@L["Admin.GiftCodes.Disabled"]</span> }
                             @if (s.Trusted) { <span class="k-badge k-badge--info">@L["Admin.GiftCodes.Trusted"]</span> }
+                            @if (Model.ViewerIsOwner && s.RobotsPermission) { <span class="k-badge k-badge--info">@L["Admin.GiftCodes.RobotsPermission"]</span> }
                             @if (s.LastError is { } err) { <br/><span class="k-gx-small" dir="ltr">@err</span> }
                         </td>
                         <td class="k-gx-mute" data-label="@L["Admin.GiftCodes.LastChecked"]">@if (s.LastCheckedUtc is { } lc) { <time datetime="@Iso(lc)" data-local="both">@Plain(lc)</time> } else { <span>—</span> }</td>
@@ -239,6 +245,15 @@
                                     @Html.AntiForgeryToken()
                                     <k-button type="submit" kind="glass" size="sm">@L[s.Trusted ? "Admin.GiftCodes.Untrust" : "Admin.GiftCodes.Trust"]</k-button>
                                 </form>
+                                @if (Model.ViewerIsOwner)
+                                {
+                                    <form method="post" action="/admin/gift-codes/sources/@id/robots" data-source-robots-form>
+                                        @Html.AntiForgeryToken()
+                                        <k-check type="checkbox" id="src-robots-@id" name="permitted" value="true" checked="@s.RobotsPermission" label="@L["Admin.GiftCodes.RobotsPermission"].Value" />
+                                        <input id="src-robots-note-@id" name="note" type="text" dir="auto" maxlength="@GiftCodeSourceStore.MaxRobotsNote" value="@s.RobotsPermissionNote" aria-label="@($"{L["Admin.GiftCodes.RobotsPermissionNote"].Value} {s.Name}")" placeholder="@L["Admin.GiftCodes.RobotsPermissionNote"].Value" />
+                                        <k-button type="submit" kind="glass" size="sm">@L["Admin.GiftCodes.RobotsPermissionSave"]</k-button>
+                                    </form>
+                                }
                                 @if (s.State is SourceState.Unavailable or SourceState.Failed)
                                 {
                                     <form method="post" action="/admin/gift-codes/sources/@id/retry">
@@ -290,6 +305,16 @@
                 <div class="k-gx-wide">
                     <k-check type="checkbox" id="src-trusted" name="trusted" value="true" checked="@sf.Trusted" label="@L["Admin.GiftCodes.TrustedHelp"].Value" />
                 </div>
+                @if (Model.ViewerIsOwner)
+                {
+                    <p class="k-gx-lede k-gx-wide">@L["Admin.GiftCodes.RobotsPermissionHelp"]</p>
+                    <div class="k-gx-wide">
+                        <k-check type="checkbox" id="src-robots" name="robotsPermission" value="true" checked="@sf.RobotsPermission" label="@L["Admin.GiftCodes.RobotsPermissionCheck"].Value" />
+                    </div>
+                    <k-field label="@L["Admin.GiftCodes.RobotsPermissionNote"].Value" error="@Err("SourceRobotsNote")">
+                        <input id="src-robots-note" name="robotsPermissionNote" type="text" dir="auto" maxlength="@GiftCodeSourceStore.MaxRobotsNote" value="@sf.RobotsPermissionNote" />
+                    </k-field>
+                }
                 <div class="k-gx-actions">
                     <k-button type="submit" kind="filled">@L["Admin.GiftCodes.AddSource"]</k-button>
                 </div>
@@ -341,7 +366,7 @@
                                 <ul class="k-gx-list">
                                     @foreach (var d in r.Details)
                                     {
-                                        <li><span dir="auto">@d.Name</span>: @L[$"Admin.GiftCodes.Outcome.{d.Outcome}"]@if (d.Outcome == "ok") { <span> · @string.Format(CultureInfo.CurrentCulture, L["Admin.GiftCodes.OutcomeFound"].Value, Num(d.Found), Num(d.New))</span> }@if (d.Error is { } de && d.Outcome != "ok") { <span class="k-gx-small" dir="ltr"> · @de</span> }</li>
+                                        <li><span dir="auto">@d.Name</span>: @L[$"Admin.GiftCodes.Outcome.{d.Outcome}"]@if (d.Outcome == "ok") { <span> · @string.Format(CultureInfo.CurrentCulture, L["Admin.GiftCodes.OutcomeFound"].Value, Num(d.Found), Num(d.New))</span> }@if (d.Error is { } de && d.Outcome != "ok") { <span class="k-gx-small" dir="ltr"> · @de</span> }@if (d.Note is { } dn) { <span class="k-gx-small" data-run-note="@dn"> · @L[$"Admin.GiftCodes.Note.{dn}"]</span> }</li>
                                     }
                                 </ul>
                             </td>

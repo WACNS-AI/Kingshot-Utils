@@ -21,6 +21,7 @@ public static class GiftCodesServiceCollectionExtensions
         services.AddSingleton<IGiftCodeParser, KingshotNetParser>();
         services.AddSingleton<IGiftCodeParser, SectionListParser>();
         services.AddSingleton<IGiftCodeParser, KingshotOptimizerParser>();
+        services.AddSingleton<IGiftCodeParser, KingshotNetApiParser>();
         services.AddSingleton<GiftCodeParsers>();
         services.AddSingleton<GiftCodeFetcher>();
         services.AddSingleton<GiftCodeStore>();

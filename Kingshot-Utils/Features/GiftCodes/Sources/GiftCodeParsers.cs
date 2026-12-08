@@ -1,11 +1,18 @@
 using System.Globalization;
 using System.Net;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 
 namespace Kingshot_Utils.Features.GiftCodes.Sources;
 
 /// <summary>A code a source lists, with the expiry it gives (null when it gives none).</summary>
 public sealed record FoundCode(string Code, DateTime? ExpiresUtc);
+
+/// <summary>
+/// The body is not the shape the parser reads (a changed API, an error document): a parse failure the check records in
+/// the source's log, never a reason to hold the source back.
+/// </summary>
+public sealed class GiftCodeParseException(string message) : Exception(message);
 
 /// <summary>Where a section-style parser starts and stops reading, set per source by the owner.</summary>
 public sealed record SourceOptions(string? StartMarker, string? EndMarker);
@@ -146,8 +153,8 @@ internal static partial class CodeText
 /// tomorrow", "Expires: M/D/YYYY" or "No expiry announced". Stops at "Expired codes".
 /// </summary>
 /// <remarks>
-/// The site also has a JSON API (/api/gift-codes), but its robots.txt disallows /api/ and the fetcher never works
-/// around robots.txt, so the page is read instead.
+/// The site also has a JSON API (/api/gift-codes), read by <see cref="KingshotNetApiParser"/>. Its robots.txt disallows
+/// /api/, so that source is fetched only with the owner's per-source robots permission.
 /// </remarks>
 public sealed partial class KingshotNetParser : IGiftCodeParser
 {
@@ -272,6 +279,81 @@ public sealed partial class KingshotOptimizerParser : IGiftCodeParser
 
         return found;
     }
+}
+
+/// <summary>
+/// Kingshot.net's JSON gift-code list (kingshot.net/api/gift-codes):
+/// <c>{"status":"success","data":{"giftCodes":[{"code":"KS27TGS","expiresAt":null,...},...]}}</c>. Every entry is
+/// returned, expired ones included (the store decides what a past expiry means); <c>expiresAt</c> is an ISO time read as
+/// UTC, and null means no expiry is announced. A body of any other shape throws <see cref="GiftCodeParseException"/>.
+/// </summary>
+public sealed class KingshotNetApiParser : IGiftCodeParser
+{
+    public string Kind => "kingshot-net-api";
+    public bool UsesMarkers => false;
+
+    public IReadOnlyList<FoundCode> Parse(string body, SourceOptions options, DateTimeOffset now)
+    {
+        JsonDocument doc;
+        try
+        {
+            doc = JsonDocument.Parse(body);
+        }
+        catch (JsonException)
+        {
+            throw new GiftCodeParseException("not JSON");
+        }
+
+        using (doc)
+        {
+            var root = doc.RootElement;
+            if (
+                root.ValueKind != JsonValueKind.Object
+                || !root.TryGetProperty("status", out var status)
+                || status.ValueKind != JsonValueKind.String
+                || status.GetString() != "success"
+            )
+                throw new GiftCodeParseException("status is not \"success\"");
+            if (
+                !root.TryGetProperty("data", out var data)
+                || data.ValueKind != JsonValueKind.Object
+                || !data.TryGetProperty("giftCodes", out var list)
+                || list.ValueKind != JsonValueKind.Array
+            )
+                throw new GiftCodeParseException("no data.giftCodes list");
+
+            var found = new List<FoundCode>();
+            foreach (var entry in list.EnumerateArray())
+            {
+                if (
+                    entry.ValueKind != JsonValueKind.Object
+                    || !entry.TryGetProperty("code", out var c)
+                    || c.ValueKind != JsonValueKind.String
+                    || c.GetString()?.Trim() is not { } code
+                    || !CodeText.IsLoneToken(code)
+                )
+                    continue;
+                if (found.Any(f => f.Code.Equals(code, StringComparison.OrdinalIgnoreCase)))
+                    continue;
+                found.Add(new FoundCode(code, Expiry(entry)));
+            }
+
+            return found;
+        }
+    }
+
+    /// <summary>The entry's <c>expiresAt</c> as UTC; null when absent, null or unreadable (never a guessed date).</summary>
+    private static DateTime? Expiry(JsonElement entry) =>
+        entry.TryGetProperty("expiresAt", out var e)
+        && e.ValueKind == JsonValueKind.String
+        && DateTimeOffset.TryParse(
+            e.GetString(),
+            CultureInfo.InvariantCulture,
+            DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal,
+            out var at
+        )
+            ? DateTime.SpecifyKind(at.UtcDateTime, DateTimeKind.Utc)
+            : null;
 }
 
 /// <summary>

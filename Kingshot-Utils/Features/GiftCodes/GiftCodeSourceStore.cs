@@ -28,7 +28,9 @@ public sealed record GiftCodeSource(
     DateTime? LastCheckedUtc,
     DateTime? LastOkUtc,
     string? LastError,
-    int? LastFound
+    int? LastFound,
+    bool RobotsPermission = false,
+    string? RobotsPermissionNote = null
 );
 
 /// <summary>The public pages the site reads gift codes from. The owner adds, removes, enables, disables and trusts them.</summary>
@@ -38,6 +40,7 @@ public sealed class GiftCodeSourceStore(IMySqlDb db, TimeProvider time)
     public const int MaxUrl = 500;
     public const int MaxMarker = 120;
     public const int MaxError = 300;
+    public const int MaxRobotsNote = 300;
 
     private DateTime Now => time.GetUtcNow().UtcDateTime;
 
@@ -56,6 +59,8 @@ public sealed class GiftCodeSourceStore(IMySqlDb db, TimeProvider time)
         public DateTime? LastOkUtc { get; set; }
         public string? LastError { get; set; }
         public int? LastFound { get; set; }
+        public bool RobotsPermission { get; set; }
+        public string? RobotsPermissionNote { get; set; }
     }
 
     private static DateTime? Utc(DateTime? d) => d is { } v ? DateTime.SpecifyKind(v, DateTimeKind.Utc) : null;
@@ -65,7 +70,8 @@ public sealed class GiftCodeSourceStore(IMySqlDb db, TimeProvider time)
             await db.QueryAsync<Row>(
                 "SELECT id AS Id, name AS Name, url AS Url, kind AS Kind, start_marker AS StartMarker, end_marker AS EndMarker, "
                     + "enabled AS Enabled, trusted AS Trusted, state AS State, last_checked_utc AS LastCheckedUtc, "
-                    + "last_ok_utc AS LastOkUtc, last_error AS LastError, last_found AS LastFound FROM gift_code_sources ORDER BY id",
+                    + "last_ok_utc AS LastOkUtc, last_error AS LastError, last_found AS LastFound, robots_permission AS RobotsPermission, "
+                    + "robots_permission_note AS RobotsPermissionNote FROM gift_code_sources ORDER BY id",
                 ct: ct
             )
         )
@@ -82,7 +88,9 @@ public sealed class GiftCodeSourceStore(IMySqlDb db, TimeProvider time)
                 Utc(r.LastCheckedUtc),
                 Utc(r.LastOkUtc),
                 r.LastError,
-                r.LastFound
+                r.LastFound,
+                r.RobotsPermission,
+                r.RobotsPermissionNote
             ))
             .ToList();
 
@@ -95,11 +103,28 @@ public sealed class GiftCodeSourceStore(IMySqlDb db, TimeProvider time)
         string? endMarker,
         bool trusted,
         CancellationToken ct = default
+    ) => AddAsync(name, url, kind, startMarker, endMarker, trusted, false, null, ct);
+
+    /// <summary>
+    /// Adds an enabled source, with the owner's robots exception (<paramref name="robotsPermission"/>: the fetcher skips
+    /// robots.txt for this source) and the note saying who granted it. Callers validate the fields.
+    /// </summary>
+    public Task<long> AddAsync(
+        string name,
+        string url,
+        string kind,
+        string? startMarker,
+        string? endMarker,
+        bool trusted,
+        bool robotsPermission,
+        string? robotsPermissionNote,
+        CancellationToken ct = default
     ) =>
         db.ExecuteScalarAsync<long>(
             """
-            INSERT INTO gift_code_sources (name, url, kind, start_marker, end_marker, enabled, trusted, created_utc)
-            VALUES (@name, @url, @kind, @startMarker, @endMarker, TRUE, @trusted, @now);
+            INSERT INTO gift_code_sources (name, url, kind, start_marker, end_marker, enabled, trusted, robots_permission,
+                robots_permission_note, created_utc)
+            VALUES (@name, @url, @kind, @startMarker, @endMarker, TRUE, @trusted, @robotsPermission, @robotsPermissionNote, @now);
             SELECT LAST_INSERT_ID();
             """,
             new
@@ -110,10 +135,25 @@ public sealed class GiftCodeSourceStore(IMySqlDb db, TimeProvider time)
                 startMarker,
                 endMarker,
                 trusted,
+                robotsPermission,
+                robotsPermissionNote,
                 now = Now,
             },
             ct
         );
+
+    /// <summary>Sets the owner's robots exception for one source and the note saying who granted it and when.</summary>
+    public async Task<bool> SetRobotsPermissionAsync(long id, bool permitted, string? note, CancellationToken ct = default) =>
+        await db.ExecuteAsync(
+            "UPDATE gift_code_sources SET robots_permission = @permitted, robots_permission_note = @note WHERE id = @id",
+            new
+            {
+                id,
+                permitted,
+                note,
+            },
+            ct
+        ) > 0;
 
     public async Task<bool> SetEnabledAsync(long id, bool enabled, CancellationToken ct = default) =>
         await db.ExecuteAsync("UPDATE gift_code_sources SET enabled = @enabled WHERE id = @id", new { id, enabled }, ct) > 0;

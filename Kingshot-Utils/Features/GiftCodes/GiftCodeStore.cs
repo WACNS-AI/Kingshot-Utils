@@ -93,6 +93,9 @@ public sealed partial class GiftCodeStore(IMySqlDb db, TimeProvider time, IDomai
         public DateTime? ExpiryCheckedUtc { get; set; }
         public string? ExpiryCheckNote { get; set; }
 
+        /// <summary>'owner', 'source' or null: who set <see cref="ExpiresUtc"/>. Read only where a source may change it.</summary>
+        public string? ExpiryOrigin { get; set; }
+
         public GiftCode ToCode() =>
             new(
                 Id,
@@ -336,8 +339,8 @@ public sealed partial class GiftCodeStore(IMySqlDb db, TimeProvider time, IDomai
                     var id = await conn.ExecuteScalarAsync<long>(
                         new CommandDefinition(
                             """
-                            INSERT INTO gift_codes (code, status, expires_utc, first_seen_utc, published_utc, origin)
-                            VALUES (@code, 'active', @expiresUtc, @now, @now, 'owner');
+                            INSERT INTO gift_codes (code, status, expires_utc, expiry_origin, first_seen_utc, published_utc, origin)
+                            VALUES (@code, 'active', @expiresUtc, IF(@expiresUtc IS NULL, NULL, 'owner'), @now, @now, 'owner');
                             SELECT LAST_INSERT_ID();
                             """,
                             new
@@ -363,7 +366,7 @@ public sealed partial class GiftCodeStore(IMySqlDb db, TimeProvider time, IDomai
                 await conn.ExecuteAsync(
                     new CommandDefinition(
                         "UPDATE gift_codes SET status = 'active', published_utc = @now, ended_utc = NULL, "
-                            + "expires_utc = @expiresUtc WHERE id = @id",
+                            + "expires_utc = @expiresUtc, expiry_origin = IF(@expiresUtc IS NULL, NULL, 'owner') WHERE id = @id",
                         new
                         {
                             now,
@@ -385,8 +388,9 @@ public sealed partial class GiftCodeStore(IMySqlDb db, TimeProvider time, IDomai
 
     /// <summary>
     /// A source listed <paramref name="code"/>. A new code is stored as active (when <paramref name="publish"/>) or
-    /// pending; a known one only learns the source's name, an expiry it lacked, and, when <paramref name="publish"/>,
-    /// leaves the queue. Ended and rejected codes stay down. Invalid or already expired listings are ignored.
+    /// pending; a known one learns the source's name, the source's expiry (see <see cref="SourceExpiry"/>), and, when
+    /// <paramref name="publish"/>, leaves the queue. Ended, rejected and expired codes stay down and keep their expiry.
+    /// Invalid listings are ignored, and so is an already expired listing of a code the site does not know.
     /// </summary>
     public async Task<SourceSighting> RecordFoundAsync(
         string code,
@@ -399,8 +403,9 @@ public sealed partial class GiftCodeStore(IMySqlDb db, TimeProvider time, IDomai
     {
         code = code.Trim();
         var now = Now;
-        if (!IsValidCode(code) || expiresUtc is { } e && e <= now)
+        if (!IsValidCode(code))
             return SourceSighting.Ignored;
+        var over = expiresUtc is { } e && e <= now;
 
         GiftCode? published = null;
         var sighting = SourceSighting.New;
@@ -411,7 +416,7 @@ public sealed partial class GiftCodeStore(IMySqlDb db, TimeProvider time, IDomai
                 sighting = SourceSighting.New;
                 var existing = await conn.QuerySingleOrDefaultAsync<Row>(
                     new CommandDefinition(
-                        $"SELECT {Columns} FROM gift_codes WHERE code = @code FOR UPDATE",
+                        $"SELECT {Columns}, expiry_origin AS ExpiryOrigin FROM gift_codes WHERE code = @code FOR UPDATE",
                         new { code },
                         tx,
                         cancellationToken: ct
@@ -419,12 +424,19 @@ public sealed partial class GiftCodeStore(IMySqlDb db, TimeProvider time, IDomai
                 );
                 if (existing is null)
                 {
+                    // Never seen and already over: nothing to store.
+                    if (over)
+                    {
+                        sighting = SourceSighting.Ignored;
+                        return;
+                    }
+
                     var status = publish ? "active" : "pending";
                     var id = await conn.ExecuteScalarAsync<long>(
                         new CommandDefinition(
                             """
-                            INSERT INTO gift_codes (code, status, expires_utc, first_seen_utc, published_utc, origin, source_id, found_by)
-                            VALUES (@code, @status, @expiresUtc, @now, @publishedUtc, 'source', @sourceId, @sourceName);
+                            INSERT INTO gift_codes (code, status, expires_utc, expiry_origin, first_seen_utc, published_utc, origin, source_id, found_by)
+                            VALUES (@code, @status, @expiresUtc, IF(@expiresUtc IS NULL, NULL, 'source'), @now, @publishedUtc, 'source', @sourceId, @sourceName);
                             SELECT LAST_INSERT_ID();
                             """,
                             new
@@ -452,16 +464,20 @@ public sealed partial class GiftCodeStore(IMySqlDb db, TimeProvider time, IDomai
                     known.FoundBy is null ? sourceName
                     : known.FoundBy.Split(", ").Contains(sourceName, StringComparer.Ordinal) ? known.FoundBy
                     : known.FoundBy + ", " + sourceName;
-                var open = known.Status is GiftCodeStatus.Pending or GiftCodeStatus.Active;
-                var promote = publish && known.Status == GiftCodeStatus.Pending;
+                var expires = SourceExpiry(known, existing.ExpiryOrigin, expiresUtc, publish);
+                var changed = expires != known.ExpiresUtc;
+                // A code whose expiry has passed is never published: the run's expiry step marks it expired.
+                var promote = publish && known.Status == GiftCodeStatus.Pending && (expires is null || expires > now);
                 await conn.ExecuteAsync(
                     new CommandDefinition(
-                        "UPDATE gift_codes SET found_by = @foundBy, expires_utc = @expires, status = @status, published_utc = @published "
+                        "UPDATE gift_codes SET found_by = @foundBy, expires_utc = @expires, "
+                            + "expiry_origin = IF(@changed, 'source', expiry_origin), status = @status, published_utc = @published "
                             + "WHERE id = @id",
                         new
                         {
                             foundBy = Cap(foundBy, MaxFoundBy),
-                            expires = open ? known.ExpiresUtc ?? expiresUtc : known.ExpiresUtc,
+                            expires,
+                            changed,
                             status = promote ? "active" : existing.Status,
                             published = promote ? now : known.PublishedUtc,
                             id = known.Id,
@@ -475,7 +491,7 @@ public sealed partial class GiftCodeStore(IMySqlDb db, TimeProvider time, IDomai
                     {
                         Status = GiftCodeStatus.Active,
                         PublishedUtc = now,
-                        ExpiresUtc = known.ExpiresUtc ?? expiresUtc,
+                        ExpiresUtc = expires,
                     };
             },
             ct
@@ -483,6 +499,34 @@ public sealed partial class GiftCodeStore(IMySqlDb db, TimeProvider time, IDomai
         if (published is { } p)
             await events.PublishAsync(new GiftCodePublished(p.Id, p.Code, p.ExpiresUtc, now), ct);
         return sighting;
+    }
+
+    /// <summary>
+    /// The expiry a known code keeps after a source reports <paramref name="reported"/> for it:
+    /// <list type="bullet">
+    /// <item>Only a queued or listed code changes; ended, rejected and expired codes keep theirs.</item>
+    /// <item>A listed code changes only for a source allowed to publish (<paramref name="publish"/>: trusted, or the owner
+    /// publishes everything), the same rule that puts a source's codes on the list. An untrusted source may change only a
+    /// queued code, which is still waiting for the owner.</item>
+    /// <item>A source that gives no date never clears a known one.</item>
+    /// <item>A date the owner typed (<paramref name="origin"/> 'owner') is never overridden.</item>
+    /// <item>Otherwise a date on another day replaces the known one. Two dates on the same day keep the earlier, so a
+    /// page that names only the day and an API with the exact time settle instead of trading places every run.</item>
+    /// </list>
+    /// A past date is applied like any other: the run's expiry step then marks the code expired.
+    /// </summary>
+    internal static DateTime? SourceExpiry(GiftCode known, string? origin, DateTime? reported, bool publish)
+    {
+        var current = known.ExpiresUtc;
+        if (reported is not { } r || known.Status is not (GiftCodeStatus.Pending or GiftCodeStatus.Active))
+            return current;
+        if (known.Status == GiftCodeStatus.Active && !publish)
+            return current;
+        if (current is not { } c)
+            return r;
+        if (origin == "owner")
+            return c;
+        return r.Date != c.Date ? r : r < c ? r : c;
     }
 
     /// <summary>Publishes a queued code. False when it is not in the queue.</summary>
