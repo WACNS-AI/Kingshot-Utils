@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Finds, and checks, the image that a pull request run of .github/workflows/image.yml built and fully tested for one git
+# Finds, and checks, the image that a pull request or merge queue run of .github/workflows/image.yml built and fully tested for one git
 # tree, so a push to main with exactly that tree can deploy it instead of building and testing the same code again (the
 # rule is at the top of image.yml).
 #
@@ -10,9 +10,10 @@
 #       Exits 0 only if that run and image still pass every check below; writes a Markdown report to stdout.
 #
 # A run qualifies only when all of these hold:
-#   - it is a pull_request run of .github/workflows/image.yml from a branch of this repository (never a fork);
-#   - in its latest attempt the test job succeeded and every other job except deploy (always skipped on a pull request)
-#     succeeded, including at least one unit shard and one journeys shard;
+#   - it is a pull_request run of .github/workflows/image.yml from a branch of this repository (never a fork), or a
+#     merge_group run (GitHub's merge queue, which only ever runs in this repository);
+#   - in its latest attempt the test job succeeded and every other job except deploy (always skipped on a pull request
+#     and in the merge queue) succeeded, including at least one unit shard and one journeys shard;
 #   - its build job uploaded the artifact tested-image-<tree>, whose record names this tree, this repository's image and
 #     a digest (the image is used by that digest, so a tag moved later by anyone changes nothing);
 #   - that image exists in the registry and carries the label kingshot.tree=<tree> on every platform.
@@ -34,7 +35,7 @@ check() {
     || { log "run $run: cannot read it"; return 1; }
   IFS=$'\t' read -r path event head_repo url <<< "$info"
   [ "$path" = "$workflow_path" ] || { log "run $run: workflow $path, not $workflow_path"; return 1; }
-  [ "$event" = pull_request ] || { log "run $run: a $event run, not a pull request run"; return 1; }
+  case "$event" in pull_request | merge_group) ;; *) log "run $run: a $event run, not a pull request or merge queue run"; return 1 ;; esac
   [ "$head_repo" = "$repo" ] || { log "run $run: from $head_repo, not this repository"; return 1; }
 
   jobs=$(gh api "repos/$repo/actions/runs/$run/jobs?filter=latest&per_page=100" --jq '.jobs[] | "\(.name)\t\(.conclusion)"') \
@@ -72,7 +73,7 @@ case "${1:-}" in
     candidates=$(gh api "repos/$repo/actions/artifacts?name=tested-image-$tree&per_page=100" \
       --jq '.artifacts | sort_by(.created_at) | reverse | .[] | select(.expired | not) | "\(.workflow_run.id)\t\(.id)"' \
       2>/dev/null) || { log "cannot list artifacts"; candidates=""; }
-    [ -n "$candidates" ] || log "no pull request run uploaded tested-image-$tree"
+    [ -n "$candidates" ] || log "no pull request or merge queue run uploaded tested-image-$tree"
     while IFS=$'\t' read -r run art; do
       [ -n "$run" ] || continue
       if found=$(check "$tree" "$run" "$art"); then
@@ -95,9 +96,9 @@ case "${1:-}" in
     cat <<EOF
 ### Tests passed in an earlier run of this exact code
 
-This commit's tree \`$tree\` is identical to the code that pull request run [$run]($url) built and tested, so this run
+This commit's tree \`$tree\` is identical to the code that run [$run]($url) built and tested, so this run
 deploys that image instead of building and testing the same code again. Checked just now: that run is a
-\`pull_request\` run of \`$workflow_path\` from this repository; its \`test\` job and every unit and journeys shard
+\`pull_request\` or \`merge_group\` run of \`$workflow_path\` from this repository; its \`test\` job and every unit and journeys shard
 (every job except \`deploy\`) succeeded; and its image \`$ref\` is in the registry, labelled with this tree.
 EOF
     ;;
