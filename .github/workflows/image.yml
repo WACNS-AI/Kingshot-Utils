@@ -351,9 +351,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5]
+        shard: [0, 1, 2, 3, 4, 5, 6]
     env:
-      TEST_SHARD_COUNT: 6
+      TEST_SHARD_COUNT: 7
       TEST_SHARD_INDEX: ${{ matrix.shard }}
     steps:
       # Started here, not as a service container: services cannot pass server flags (their options go to docker
@@ -491,9 +491,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1]
+        shard: [0]
     env:
-      TEST_SHARD_COUNT: 2
+      TEST_SHARD_COUNT: 1
       TEST_SHARD_INDEX: ${{ matrix.shard }}
     container:
       image: mcr.microsoft.com/playwright/dotnet:v${{ needs.changes.outputs.playwright }}-noble
@@ -601,8 +601,8 @@ jobs:
     if: "!cancelled() && inputs.image_tag == '' && needs.changes.outputs.code != 'false' && vars.RUN_TESTS != 'false'"
     runs-on: ubuntu-latest
     env:
-      UNIT_SHARDS: 6
-      JOURNEY_SHARDS: 2
+      UNIT_SHARDS: 7
+      JOURNEY_SHARDS: 1
       REUSE: ${{ needs.changes.outputs.reuse == 'true' }}
     steps:
       - uses: actions/checkout@v4

@@ -3,5 +3,5 @@
   "parallelizeAssembly": false,
   "parallelizeTestCollections": true,
   "parallelAlgorithm": "conservative",
-  "maxParallelThreads": 3
+  "maxParallelThreads": 4
 }
