@@ -101,7 +101,10 @@ public sealed class JourneyPage
                 Url = baseUrl,
             },
         ]);
-        await context.Tracing.StartAsync(new TracingStartOptions { Screenshots = false, Snapshots = true });
+        // DOM snapshots only: the trace viewer still shows the page at every action, and a failure saves a full-page screenshot
+        // (SaveFailureAsync). The screencast (Screenshots = true) encoded frames all through every journey, passing or not, and
+        // cost about a tenth of the journeys' time in CI with three classes running at once.
+        await context.Tracing.StartAsync(new TracingStartOptions { Snapshots = true });
 
         var page = await context.NewPageAsync();
         var journeyPage = new JourneyPage(context, page, baseUrl, width, height, language);
