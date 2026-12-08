@@ -16,6 +16,9 @@ COPY Kingshot-Utils/ Kingshot-Utils/
 RUN --mount=type=cache,id=nuget-$TARGETARCH,target=/root/.nuget/packages,sharing=locked     dotnet publish Kingshot-Utils/Kingshot-Utils.csproj -c Release -a $TARGETARCH -o /app
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
+# The commit /healthz reports when nothing else says so. The Oracle server's compose file sets APP_COMMIT itself on
+# every deploy (deploy/oracle/compose.yml): an image built for a pull request has that pull request's test-merge commit
+# here, and is deployed unchanged once the pull request merges.
 ARG GIT_SHA=unknown
 WORKDIR /app
 COPY --from=build /app .

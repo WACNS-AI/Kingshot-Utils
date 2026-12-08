@@ -12,7 +12,10 @@ public static class HealthEndpoint
 
     internal static readonly TimeSpan DbLimit = TimeSpan.FromSeconds(3);
 
-    /// <summary>The first 7 characters of <c>APP_COMMIT</c> (set from the image's GIT_SHA build arg), or "unknown".</summary>
+    /// <summary>
+    /// The first 7 characters of <c>APP_COMMIT</c>, or "unknown". The deploy sets it to the commit it deployed
+    /// (deploy/oracle/compose.yml); without that, the image's own value applies (the Dockerfile's GIT_SHA build arg).
+    /// </summary>
     public static string Commit(IConfiguration config)
     {
         var value = config["APP_COMMIT"]?.Trim();

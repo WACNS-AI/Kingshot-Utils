@@ -103,6 +103,7 @@ Rolling back: the same two edits in reverse, with the app started from Rider aga
 
 - **Redeploy:** merge to `main` → wait for the **image** workflow to finish (GitHub → Actions) → **Auto Scaling Group → Instance refresh → Start instance refresh**. Or set desired to 0 and then back to N.
 - **Roll back:** set `/kingshot/IMAGE_TAG` to an earlier `sha-xxxxxxx` tag (GitHub → Packages → kingshot-utils lists them) → start an instance refresh.
+- **Which commit a node runs:** go by the image tag, not by `/healthz`. A merge reuses the image its pull request run built and tested, and that image reports the pull request's test-merge commit unless the server sets `APP_COMMIT`. The Oracle deploy sets it; these app nodes do not.
 - **Change a secret:** edit the parameter → instance refresh.
 
 ## Roll back (Oracle server)

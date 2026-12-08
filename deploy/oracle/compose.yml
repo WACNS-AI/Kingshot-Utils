@@ -49,6 +49,10 @@ services:
       MightPulse__ApiKey: ${MIGHTPULSE_API_KEY:-}
       Admin__InitialPassword: ${ADMIN_INITIAL_PASSWORD}
       Secrets__MasterKey: ${SECRETS_MASTER_KEY}
+      # The commit /healthz reports. The deploy job writes it to .env beside IMAGE_TAG, and its readiness check waits for
+      # it. Not left to the image: an image that a pull request run built and tested is deployed as it is, and the
+      # commit built into it is that pull request's test merge, not the commit on main.
+      APP_COMMIT: ${APP_COMMIT:-unknown}
       # Only cloudflared, on this network, may tell the app the visitor's real IP.
       ForwardedHeaders__KnownNetworks__0: 172.30.0.0/24
     networks: [kingshot]
