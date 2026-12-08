@@ -136,6 +136,11 @@ public sealed class SiteFactory : WebApplicationFactory<Program>
             if (!_realDeadlines)
                 DeadlineGenerousSettings.Install(services);
             _configureTestServices?.Invoke(services);
+            foreach (var d in services.Where(d => d.ServiceType == typeof(IHostedService)).ToList())
+            {
+                var i = services.IndexOf(d);
+                services[i] = ServiceDescriptor.Singleton<IHostedService>(sp => new ZzTimed(d.ImplementationInstance as IHostedService ?? (d.ImplementationFactory is not null ? (IHostedService)d.ImplementationFactory(sp) : (IHostedService)ActivatorUtilities.CreateInstance(sp, d.ImplementationType!))));
+            }
         });
     }
 
@@ -182,6 +187,20 @@ public sealed class SiteFactory : WebApplicationFactory<Program>
     }
 
     public static readonly System.Collections.Concurrent.ConcurrentQueue<double[]> ZzTimes = new();
+    public static readonly System.Collections.Concurrent.ConcurrentDictionary<string, double> ZzHosted = new();
+
+    private sealed class ZzTimed(IHostedService inner) : IHostedService
+    {
+        public async Task StartAsync(CancellationToken ct)
+        {
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            await inner.StartAsync(ct);
+            ZzHosted.AddOrUpdate(inner.GetType().Name, sw.Elapsed.TotalMilliseconds, (_, v) => v + sw.Elapsed.TotalMilliseconds);
+        }
+
+        public Task StopAsync(CancellationToken ct) => inner.StopAsync(ct);
+    }
+
     private IHost? _host;
     private List<IFileProvider>? _fileProvidersToDispose = [];
 

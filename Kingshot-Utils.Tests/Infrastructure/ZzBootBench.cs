@@ -27,6 +27,23 @@ public sealed class ZzBootBench(ITestOutputHelper output)
             var done = sw.Elapsed.TotalMilliseconds;
             rows.Add([rent, host - rent, first - host, page - first, done - page, done]);
         }
+        foreach (var h in SiteFactory.ZzHosted.OrderByDescending(h => h.Value).Take(14))
+            output.WriteLine($"ZZ hosted {h.Key, -40} {h.Value / 40, 7:0.0} ms per start");
+        output.WriteLine($"ZZ hosted total {SiteFactory.ZzHosted.Values.Sum() / 40, 7:0.0} ms per start, {SiteFactory.ZzHosted.Count} services");
+        var zzp = Path.Combine(Path.GetTempPath(), "zzp.txt");
+        if (File.Exists(zzp))
+        {
+            var starts = File.ReadAllLines(zzp)
+                .Select(l => l.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(kv => kv.Split('=')).Where(kv => kv.Length == 2).ToList())
+                .Where(l => l.Count == 9)
+                .ToList();
+            var phaseNames = starts[0].Select(kv => kv[0]).ToArray();
+            var deltas = starts
+                .Select(l => l.Select(kv => double.Parse(kv[1], System.Globalization.CultureInfo.InvariantCulture)).ToArray())
+                .Select(v => v.Select((x, i) => i == 0 ? x : x - v[i - 1]).ToArray())
+                .ToList();
+            Print("program phases (every site start in this shard so far)", phaseNames, deltas);
+        }
         Print("site", ["rent db", "host start", "first /healthz", "home page", "dispose", "total"], rows.Skip(5).ToList());
         Print(
             "dispose",

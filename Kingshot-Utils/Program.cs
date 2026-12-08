@@ -42,7 +42,11 @@ using Microsoft.AspNetCore.Diagnostics;
 if (args.Contains(SelfCheck.Flag))
     return await SelfCheck.RunAsync();
 
+var zzT = System.Diagnostics.Stopwatch.StartNew();
+var zzP = new System.Collections.Generic.List<string>();
+void ZzMark(string n) { zzP.Add(n + "=" + zzT.Elapsed.TotalMilliseconds.ToString("0.0")); }
 var builder = WebApplication.CreateBuilder(args);
+ZzMark("createBuilder");
 
 // Kestrel limits can only be read at start-up, so they come from configuration (docs/deploy-oracle.md), not from admin settings.
 // A slow client that never finishes its headers, or an idle keep-alive connection, no longer holds a connection for long.
@@ -115,7 +119,9 @@ services.AddKvk();
 services.AddHome();
 services.AddClaimRuns(); // its worker is the last hosted service
 
+ZzMark("registered");
 var app = builder.Build();
+ZzMark("built");
 
 // Before anything touches the database: refuse to run outside Development with a weak or example owner password.
 AdminPasswordGuard.Check(
@@ -139,14 +145,18 @@ var providerStore = app.Services.GetRequiredService<AuthProviderStore>();
         app.Services.GetRequiredService<ILoggerFactory>().CreateLogger<Kingshot_Utils.Data.Reset.FactoryReset>(),
         app.Lifetime.ApplicationStopping
     );
+    ZzMark("factoryReset");
     await app.Services.GetRequiredService<MigrationRunner>().ApplyPendingAsync(app.Lifetime.ApplicationStopping);
+    ZzMark("migrations");
     await app
         .Services.GetRequiredService<Kingshot_Utils.MightPulse.Keys.ApiKeyImporter>()
         .ImportIfEmptyAsync(app.Lifetime.ApplicationStopping);
     await app.Services.GetRequiredService<Kingshot_Utils.MightPulse.Keys.ApiKeyPool>().ReloadAsync(app.Lifetime.ApplicationStopping);
+    ZzMark("keys");
     await providerStore.ImportFromConfigurationAsync(app.Lifetime.ApplicationStopping);
     await providerStore.LoadAsync(app.Lifetime.ApplicationStopping); // the sync reads (GetAll, IsEnabled, GetCredentials) need the cache filled before the first request
 }
+ZzMark("providers");
 _ = app.Services.GetRequiredService<ProviderOptionsSetup>(); // subscribes to store changes so saved credentials reach the handlers
 
 // Configure the HTTP request pipeline.
@@ -266,6 +276,8 @@ app.MapStaticAssets()
 
 app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}").WithStaticAssets();
 
+ZzMark("pipeline");
+app.Lifetime.ApplicationStarted.Register(() => { ZzMark("started"); try { System.IO.File.AppendAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "zzp.txt"), string.Join(" ", zzP) + System.Environment.NewLine); } catch (System.IO.IOException) { } });
 app.Run();
 return 0;
 
