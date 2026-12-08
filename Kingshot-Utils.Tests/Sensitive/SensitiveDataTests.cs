@@ -204,6 +204,7 @@ public class SensitiveDataTests
         "Kingshot_Utils.Features.Players.Controllers.PlayersController",
         "Kingshot_Utils.Features.Players.PlayerService",
         "Kingshot_Utils.Features.Advisor.Controllers.AdvisorController",
+        "Kingshot_Utils.Features.Kvk.Dossier.KvkDossierService", // S5-c: the dossier's shield column and who to hit, for the visitor
     ];
 
     [Fact]

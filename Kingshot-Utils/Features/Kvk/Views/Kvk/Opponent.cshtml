@@ -60,11 +60,11 @@
         return b;
     }
 
-    private IHtmlContent PlayerName(DossierPlayer p)
+    private IHtmlContent NameCell(DossierPlayer p)
     {
         if (p.Hidden)
             return new HtmlString("<span class=\"k-dossier-muted\" data-removed-player>" + Html.Encode(L["Players.RemovedName"].Value) + "</span>");
-        var name = Html.GameName(p.Name ?? p.GovernorId ?? "");
+        var name = Html.PlayerName(p.Name ?? p.GovernorId ?? "");
         return p.GovernorId is { } gid
             ? new HtmlContentBuilder().AppendHtml($"<a href=\"/players/{Html.Encode(gid)}\" dir=\"auto\">").AppendHtml(name).AppendHtml("</a>")
             : name;
@@ -212,7 +212,7 @@
                                 {
                                     <tr data-target="@p.GovernorId">
                                         <td class="k-num" dir="ltr">@p.Rank.ToString(CultureInfo.InvariantCulture)</td>
-                                        <td>@PlayerName(p) @if (!string.IsNullOrWhiteSpace(p.Tag)) { <span class="k-dossier-tag" dir="ltr">[@p.Tag]</span> }</td>
+                                        <td>@NameCell(p) @Html.AllianceTag(p.Tag, "k-dossier-tag")</td>
                                         <td class="k-num" dir="ltr">@Html.CompactNumber(p.Power)</td>
                                         <td>@Chip(KvkDossierMath.ChipOf(p.Shield, now), p, now)</td>
                                     </tr>
@@ -227,7 +227,7 @@
                             <ul class="k-dossier-names">
                                 @foreach (var p in targets.Unconfirmed)
                                 {
-                                    <li>@PlayerName(p) <span class="k-num" dir="ltr">@Html.CompactNumber(p.Power)</span></li>
+                                    <li>@NameCell(p) <span class="k-num" dir="ltr">@Html.CompactNumber(p.Power)</span></li>
                                 }
                             </ul>
                         </details>
@@ -267,7 +267,7 @@
                                 var p = row.Player;
                                 <tr>
                                     <td class="k-num" dir="ltr">@p.Rank.ToString(CultureInfo.InvariantCulture)</td>
-                                    <td>@PlayerName(p) @if (!p.Hidden && !string.IsNullOrWhiteSpace(p.Tag)) { <span class="k-dossier-tag" dir="ltr">[@p.Tag]</span> }</td>
+                                    <td>@NameCell(p) @(p.Hidden ? (IHtmlContent)HtmlString.Empty : Html.AllianceTag(p.Tag, "k-dossier-tag"))</td>
                                     <td class="k-num" dir="ltr">@Html.CompactNumber(p.Power)</td>
                                     <td class="k-num" dir="ltr">@(p.TcLevel is { } tc ? tc.ToString(CultureInfo.InvariantCulture) : "–")</td>
                                     @if (d.ShieldShown)
@@ -311,7 +311,7 @@
                             {
                                 <tr data-alliance="@a.Tag">
                                     <td class="k-num" dir="ltr">@a.Rank.ToString(CultureInfo.InvariantCulture)</td>
-                                    <td><a href="/alliances/@opp/@Uri.EscapeDataString(a.Tag)"><span dir="ltr">[@a.Tag]</span> <span dir="auto">@Html.GameName(a.Name)</span></a></td>
+                                    <td><a href="/alliances/@opp/@Uri.EscapeDataString(a.Tag)">@Html.AllianceTag(a.Tag) @Html.GameName(a.Name)</a></td>
                                     <td class="k-num" dir="ltr">@Html.CompactNumber(a.Power)</td>
                                     <td class="k-num" dir="ltr">@(a.Members is { } m ? m.ToString(CultureInfo.InvariantCulture) : "–")</td>
                                     <td class="k-num" dir="ltr">@(a.Share is { } s ? Pct(s) + "%" : "–")</td>
