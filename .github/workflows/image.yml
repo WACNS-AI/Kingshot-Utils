@@ -415,6 +415,7 @@ jobs:
           ConnectionStrings__TestServer: Server=127.0.0.1;Port=3306;User ID=root;Password=test
           TEST_SHARD_PLAN: ${{ github.workspace }}/TestResults/plan.txt
           TEST_THREADS: 4
+          DOTNET_gcServer: 1
         run: |
           mkdir -p TestResults
           ( while :; do free -m | awk '/^Mem:/{print $3}'; sleep 5; done ) > "$RUNNER_TEMP/used-mb.txt" 2>/dev/null &
