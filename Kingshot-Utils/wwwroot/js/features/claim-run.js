@@ -37,7 +37,7 @@ if (first("claim-run")) {
 
     // Bound on the form itself (not on document), so it does not compete with the page-wide submit handlers above.
     function guardForms(root) {
-        Array.prototype.forEach.call(root.querySelectorAll('form[action="/home/claim"]'), guard);
+        Array.prototype.forEach.call(root.querySelectorAll('form[action="/home/claim"], form[action="/gift-codes/claim-all"]'), guard);
     }
 
     // The element following a run: the Home gift card, or the progress notice on the gift codes page.
@@ -231,7 +231,7 @@ if (first("claim-run")) {
         if (!event.persisted) {
             return;
         }
-        var forms = document.querySelectorAll('form[action="/home/claim"][data-k-submitted="1"]');
+        var forms = document.querySelectorAll('form[action="/home/claim"][data-k-submitted="1"], form[action="/gift-codes/claim-all"][data-k-submitted="1"]');
         Array.prototype.forEach.call(forms, function (form) {
             var button = claimButton(form);
             delete form.dataset.kSubmitted;

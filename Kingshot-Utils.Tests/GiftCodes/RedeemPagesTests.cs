@@ -71,25 +71,25 @@ public class RedeemPagesTests
         var s = await env.PlayerAsync(Gid);
 
         var list = await (await s.GetAsync("/gift-codes")).Content.ReadAsStringAsync();
-        Assert.Contains("href=\"/gift-codes/me\"", list);
+        Assert.Contains("data-me-register-card", list); // My panel is on the list page itself
 
         // The form shows the linked ID; there is no box to type another one.
-        var form = await (await s.GetAsync("/gift-codes/me")).Content.ReadAsStringAsync();
+        var form = await (await s.GetAsync("/gift-codes")).Content.ReadAsStringAsync();
         Assert.Contains($"data-me-own-id>{Gid}<", form);
         Assert.DoesNotContain("name=\"governorId\"", form);
 
-        var reg = await s.PostFormAsync("/gift-codes/me", "/gift-codes/me/register", new());
+        var reg = await s.PostFormAsync("/gift-codes", "/gift-codes/me/register", new());
         Assert.Equal(HttpStatusCode.Redirect, reg.StatusCode);
-        Assert.Equal("/gift-codes/me?done=registered", reg.Headers.Location!.OriginalString);
+        Assert.Equal("/gift-codes?done=registered", reg.Headers.Location!.OriginalString);
 
         env.Game.Script.Enqueue(new RedeemAnswer(RedeemOutcome.Success, "SUCCESS"));
         env.Game.Script.Enqueue(new RedeemAnswer(RedeemOutcome.Failed, "Timed out"));
         await env.NewJob().RunBatchAsync(CancellationToken.None);
 
-        var page = await (await s.GetAsync("/gift-codes/me")).Content.ReadAsStringAsync();
+        var page = await (await s.GetAsync("/gift-codes")).Content.ReadAsStringAsync();
         Assert.Contains($"data-me-player=\"{Gid}\"", page);
         Assert.Contains("data-me-code=\"KS1025\" data-me-status=\"queued\"", page);
-        Assert.Contains("k-code--claimed\" data-me-code=\"VIP777\" data-me-status=\"success\"", page);
+        Assert.Contains("k-giftcode--claimed\" data-giftcode=\"VIP777\" data-me-code=\"VIP777\" data-me-status=\"success\"", page);
         Assert.Equal(1, page.Split("data-me-redeem").Length - 1); // only the unclaimed code offers "redeem now"
         Assert.Equal("success", await env.StatusAsync(code, Gid));
     }
@@ -103,8 +103,8 @@ public class RedeemPagesTests
         await env.Players.RegisterSelfAsync(Gid);
         var s = await env.PlayerAsync(Gid);
 
-        var now = await s.PostFormAsync("/gift-codes/me", "/gift-codes/me/redeem", new() { ["codeId"] = code.ToString() });
-        Assert.StartsWith("/gift-codes/me?run=", now.Headers.Location!.OriginalString);
+        var now = await s.PostFormAsync("/gift-codes", "/gift-codes/me/redeem", new() { ["codeId"] = code.ToString() });
+        Assert.StartsWith("/gift-codes?run=", now.Headers.Location!.OriginalString);
         Assert.True(await Eventually.UntilAsync(async () => await env.StatusAsync(code, Gid) == "success"));
         Assert.True(
             await Eventually.UntilAsync(async () =>
@@ -114,8 +114,8 @@ public class RedeemPagesTests
             )
         );
 
-        var remove = await s.PostFormAsync("/gift-codes/me", "/gift-codes/me/remove", new());
-        Assert.Equal("/gift-codes/me?done=removed", remove.Headers.Location!.OriginalString);
+        var remove = await s.PostFormAsync("/gift-codes", "/gift-codes/me/remove", new());
+        Assert.Equal("/gift-codes?done=removed", remove.Headers.Location!.OriginalString);
         Assert.Null(await env.Players.GetAsync(Gid));
         Assert.Null(await env.StatusAsync(code, Gid));
     }
@@ -129,9 +129,13 @@ public class RedeemPagesTests
         await env.Players.RegisterSelfAsync(Gid);
         var anonymous = new UserSession(env.Site);
 
-        var page = await anonymous.GetAsync($"/gift-codes/me?id={Gid}");
-        Assert.Equal(HttpStatusCode.Redirect, page.StatusCode);
-        Assert.StartsWith("/signin?returnUrl=", page.Headers.Location!.OriginalString);
+        // The list is public; an ID in the address shows nothing of anyone, and the old per-player address forwards without the ID.
+        var page = await anonymous.GetAsync($"/gift-codes?id={Gid}");
+        Assert.Equal(HttpStatusCode.OK, page.StatusCode);
+        Assert.DoesNotContain(Gid, await page.Content.ReadAsStringAsync());
+        var old = await anonymous.GetAsync($"/gift-codes/me?id={Gid}");
+        Assert.Equal(HttpStatusCode.Redirect, old.StatusCode);
+        Assert.Equal("/gift-codes", old.Headers.Location!.OriginalString);
 
         // A token from a public page still cannot remove or redeem someone's ID.
         var remove = await anonymous.PostFormAsync("/privacy/remove-player", "/gift-codes/me/remove", new() { ["governorId"] = Gid });
@@ -156,16 +160,16 @@ public class RedeemPagesTests
         await env.Players.RegisterSelfAsync(Other);
         var s = await env.PlayerAsync(Gid);
 
-        var page = await (await s.GetAsync($"/gift-codes/me?id={Other}")).Content.ReadAsStringAsync();
+        var page = await (await s.GetAsync($"/gift-codes?id={Other}")).Content.ReadAsStringAsync();
         Assert.Contains("data-me-notice=\"not-yours\"", page);
         Assert.Contains($"data-me-player=\"{Gid}\"", page);
         Assert.DoesNotContain($"data-me-player=\"{Other}\"", page);
 
         // Posting someone else's ID acts on the player's own.
-        await s.PostFormAsync("/gift-codes/me", "/gift-codes/me/redeem", new() { ["governorId"] = Other, ["codeId"] = code.ToString() });
+        await s.PostFormAsync("/gift-codes", "/gift-codes/me/redeem", new() { ["governorId"] = Other, ["codeId"] = code.ToString() });
         Assert.True(await Eventually.UntilAsync(async () => await env.StatusAsync(code, Gid) == "success"));
         Assert.NotEqual("success", await env.StatusAsync(code, Other));
-        await s.PostFormAsync("/gift-codes/me", "/gift-codes/me/remove", new() { ["governorId"] = Other });
+        await s.PostFormAsync("/gift-codes", "/gift-codes/me/remove", new() { ["governorId"] = Other });
         Assert.NotNull(await env.Players.GetAsync(Other));
         Assert.Null(await env.Players.GetAsync(Gid));
     }
@@ -174,7 +178,7 @@ public class RedeemPagesTests
     public async Task Me_page_codes_are_paged_and_results_cover_only_the_page()
     {
         using var env = new RedeemEnv();
-        await env.Configure(s => s with { ListPageSize = 5 });
+        Assert.True((await env.Get<ISettings>().SetAsync("giftcodes.page.active_page_size", "5", "test")).Ok);
         long first = 0;
         for (var i = 1; i <= 12; i++)
         {
@@ -189,13 +193,13 @@ public class RedeemPagesTests
         );
         var s = await env.PlayerAsync(Gid);
 
-        var p1 = await (await s.GetAsync("/gift-codes/me")).Content.ReadAsStringAsync();
+        var p1 = await (await s.GetAsync("/gift-codes")).Content.ReadAsStringAsync();
         Assert.Equal(5, p1.Split("data-me-code=").Length - 1);
-        Assert.Contains("1 of 12 codes claimed", p1);
+        Assert.Contains("1 of 12 active codes claimed", p1);
 
-        var p3 = await (await s.GetAsync("/gift-codes/me?page=3")).Content.ReadAsStringAsync();
+        var p3 = await (await s.GetAsync("/gift-codes?page=3")).Content.ReadAsStringAsync();
         Assert.Equal(2, p3.Split("data-me-code=").Length - 1);
-        Assert.Contains("1 of 12 codes claimed", p3);
+        Assert.Contains("1 of 12 active codes claimed", p3);
         Assert.Contains("data-pager=\"page\"", p3);
     }
 
@@ -231,12 +235,12 @@ public class RedeemPagesTests
         );
         var s = await env.PlayerAsync(Gid);
 
-        var page = await (await s.GetAsync("/gift-codes/me")).Content.ReadAsStringAsync();
-        Assert.Contains("3 of 4 codes claimed", page);
+        var page = await (await s.GetAsync("/gift-codes")).Content.ReadAsStringAsync();
+        Assert.Contains("3 of 4 active codes claimed", page);
     }
 
     [Fact]
-    public async Task Anonymous_visitor_is_sent_to_sign_in_and_sees_no_ids()
+    public async Task Anonymous_visitor_sees_the_list_without_ids_and_the_old_page_forwards()
     {
         using var env = new RedeemEnv();
         await env.PublishAsync("VIP777");
@@ -246,7 +250,7 @@ public class RedeemPagesTests
 
         var me = await anonymous.GetAsync("/gift-codes/me");
         Assert.Equal(HttpStatusCode.Redirect, me.StatusCode);
-        Assert.StartsWith("/signin?returnUrl=", me.Headers.Location!.OriginalString);
+        Assert.Equal("/gift-codes", me.Headers.Location!.OriginalString);
 
         var list = await (await anonymous.GetAsync("/gift-codes")).Content.ReadAsStringAsync();
         Assert.DoesNotContain(Gid, list);
@@ -261,7 +265,7 @@ public class RedeemPagesTests
         await env.Players.RegisterSelfAsync(Gid);
         var s = await env.PlayerAsync(Gid);
 
-        var page = await (await s.GetAsync("/gift-codes/me")).Content.ReadAsStringAsync();
+        var page = await (await s.GetAsync("/gift-codes")).Content.ReadAsStringAsync();
         Assert.Contains("action=\"/gift-codes/me/remove\"", page);
         // The v2 confirm (k-confirm): the form sits inside a closed danger confirm, so the first press only asks.
         var removeAt = page.IndexOf("action=\"/gift-codes/me/remove\"", StringComparison.Ordinal);
@@ -280,12 +284,12 @@ public class RedeemPagesTests
         using var env = new RedeemEnv();
         var s = await UserSession.SignedInAsync(env.Site, Kingshot_Utils.Tests.Accounts.SignInFlowTests.Id("Google", "nolink"));
 
-        var page = await (await s.GetAsync("/gift-codes/me")).Content.ReadAsStringAsync();
+        var page = await (await s.GetAsync("/gift-codes")).Content.ReadAsStringAsync();
         Assert.Contains("data-me-needs-link", page);
         Assert.Contains("href=\"/account#acct-player\"", page);
         Assert.Equal(
-            "/gift-codes/me",
-            (await s.PostFormAsync("/gift-codes/me", "/gift-codes/me/register", new())).Headers.Location!.OriginalString
+            "/gift-codes",
+            (await s.PostFormAsync("/gift-codes", "/gift-codes/me/register", new())).Headers.Location!.OriginalString
         );
     }
 
@@ -296,7 +300,7 @@ public class RedeemPagesTests
         env.MightPulse.Player.Returns(Kingshot_Utils.MightPulse.MightPulseStatus.NotFound);
         var s = await env.PlayerAsync(Gid);
 
-        var unknown = await s.PostFormAsync("/gift-codes/me", "/gift-codes/me/register", new());
+        var unknown = await s.PostFormAsync("/gift-codes", "/gift-codes/me/register", new());
         Assert.Contains("data-me-notice=\"not-found\"", await unknown.Content.ReadAsStringAsync());
     }
 
@@ -321,11 +325,11 @@ public class RedeemPagesTests
 
         // The account holding the ID turns it back on.
         var s = await env.PlayerAsync(Gid);
-        var page = await (await s.GetAsync("/gift-codes/me")).Content.ReadAsStringAsync();
+        var page = await (await s.GetAsync("/gift-codes")).Content.ReadAsStringAsync();
         Assert.Contains("data-me-reregister", page);
         Assert.Equal(
-            "/gift-codes/me?done=already",
-            (await s.PostFormAsync("/gift-codes/me", "/gift-codes/me/register", new())).Headers.Location!.OriginalString
+            "/gift-codes?done=already",
+            (await s.PostFormAsync("/gift-codes", "/gift-codes/me/register", new())).Headers.Location!.OriginalString
         );
         Assert.False((await env.Players.GetAsync(Gid))!.Paused);
     }
@@ -338,7 +342,7 @@ public class RedeemPagesTests
         await env.Players.RegisterSelfAsync(Gid);
         var owner = await AdminSession.SignedInAsync(env.Site);
 
-        var page = await (await owner.GetAsync($"/gift-codes/me?id={Gid}")).Content.ReadAsStringAsync();
+        var page = await (await owner.GetAsync($"/gift-codes?id={Gid}")).Content.ReadAsStringAsync();
         Assert.Contains($"data-me-player=\"{Gid}\"", page);
     }
 
@@ -348,7 +352,7 @@ public class RedeemPagesTests
         using var env = new RedeemEnv();
         var s = await env.PlayerAsync(Gid);
 
-        var res = await s.GetAsync("/gift-codes/me");
+        var res = await s.GetAsync("/gift-codes");
         var html = await res.Content.ReadAsStringAsync();
 
         Assert.Contains("data-me-register", html);
@@ -372,7 +376,7 @@ public class RedeemPagesTests
         env.KnowPlayer(Gid);
         var s = await env.PlayerAsync(Gid);
 
-        var form = await s.GetAsync("/gift-codes/me");
+        var form = await s.GetAsync("/gift-codes");
         var html = await form.Content.ReadAsStringAsync();
         Assert.Contains("data-sitekey=\"site-key-1\"", html);
         Assert.Contains("<script src=\"https://www.google.com/recaptcha/api.js\" async defer></script>", html);
@@ -380,18 +384,18 @@ public class RedeemPagesTests
         Assert.Contains("https://www.google.com/recaptcha/", form.Headers.GetValues("Content-Security-Policy").Single());
 
         // No token: refused without calling Google.
-        var none = await s.PostFormAsync("/gift-codes/me", "/gift-codes/me/register", new());
+        var none = await s.PostFormAsync("/gift-codes", "/gift-codes/me/register", new());
         Assert.Contains("data-me-notice=\"captcha\"", await none.Content.ReadAsStringAsync());
         Assert.Null(await env.Players.GetAsync(Gid));
 
         // Google says no.
         env.Web.On(Kingshot_Utils.Security.RecaptchaValidator.VerifyUrl, HttpStatusCode.OK, """{"success":false}""", "application/json");
-        var rejected = await s.PostFormAsync("/gift-codes/me", "/gift-codes/me/register", new() { ["g-recaptcha-response"] = "tok" });
+        var rejected = await s.PostFormAsync("/gift-codes", "/gift-codes/me/register", new() { ["g-recaptcha-response"] = "tok" });
         Assert.Contains("data-me-notice=\"captcha\"", await rejected.Content.ReadAsStringAsync());
 
         // Google says yes; the secret travels in the POST body.
         env.Web.On(Kingshot_Utils.Security.RecaptchaValidator.VerifyUrl, HttpStatusCode.OK, """{"success":true}""", "application/json");
-        var ok = await s.PostFormAsync("/gift-codes/me", "/gift-codes/me/register", new() { ["g-recaptcha-response"] = "tok" });
+        var ok = await s.PostFormAsync("/gift-codes", "/gift-codes/me/register", new() { ["g-recaptcha-response"] = "tok" });
         Assert.Equal(HttpStatusCode.Redirect, ok.StatusCode);
         var verify = env.Web.Requests.Last();
         Assert.DoesNotContain("secret", verify.RequestUri!.Query);
@@ -416,7 +420,7 @@ public class RedeemPagesTests
         env.KnowPlayer(Gid);
         var s = await env.PlayerAsync(Gid);
 
-        var form = await s.GetAsync("/gift-codes/me");
+        var form = await s.GetAsync("/gift-codes");
         var html = await form.Content.ReadAsStringAsync();
         Assert.Contains("<script src=\"https://www.google.com/recaptcha/api.js?render=site-key-3\" async defer></script>", html);
         Assert.Contains("<script type=\"module\" src=\"/js/features/recaptcha.js?v=", html); // the token is fetched by our own script
@@ -427,7 +431,7 @@ public class RedeemPagesTests
 
         async Task<string> Post()
         {
-            var r = await s.PostFormAsync("/gift-codes/me", "/gift-codes/me/register", new() { ["g-recaptcha-response"] = "tok" });
+            var r = await s.PostFormAsync("/gift-codes", "/gift-codes/me/register", new() { ["g-recaptcha-response"] = "tok" });
             return r.StatusCode == HttpStatusCode.Redirect ? "ok" : await r.Content.ReadAsStringAsync();
         }
 

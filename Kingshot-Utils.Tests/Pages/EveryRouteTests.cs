@@ -20,7 +20,7 @@ public sealed class EveryRouteSite : IAsyncLifetime
 
     public async Task InitializeAsync()
     {
-        Site = await SeededSite.CreateAsync();
+        Site = await SeededSite.CreateAsync(f => f.WithConfig("Navigation:LegacyRedirects", "true"));
         Guest = Site.Guest();
         OwnerEn = await Site.OwnerAsync();
         OwnerAr = await Site.OwnerAsync();

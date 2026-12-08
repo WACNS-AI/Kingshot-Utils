@@ -3,6 +3,7 @@ using System.Text;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Dtos;
 using Kingshot_Utils.Paging;
+using Kingshot_Utils.Settings;
 
 namespace Kingshot_Utils.Features.Kvk;
 
@@ -133,6 +134,7 @@ public static class PrepDays
 /// <summary>Builds the mirrored head-to-head rows from two kingdoms' stats.</summary>
 public static class HeadToHead
 {
+    /// <summary>Every metric a head-to-head row can show: the numeric fields of <see cref="KingdomDto"/> the page knows how to name.</summary>
     private static readonly (string Key, Func<KingdomDto, long?> Get)[] Metrics =
     [
         ("active_players", k => k.ActivePlayers),
@@ -143,14 +145,19 @@ public static class HeadToHead
         ("mystic_trial", k => k.MysticTrial),
     ];
 
-    /// <summary>A row is dropped when either side is null. Each fill is value over the larger value (0 when both are 0).</summary>
-    public static IReadOnlyList<HeadToHeadRowVm> Build(KingdomDto? home, KingdomDto? opponent)
+    public static IReadOnlyList<string> MetricKeys { get; } = Metrics.Select(m => m.Key).ToList();
+
+    /// <summary>
+    /// A row is dropped when either side is null. Each fill is value over the larger value (0 when both are 0). <paramref name="metrics"/>
+    /// (the <c>kvk.head_to_head_metrics</c> setting) picks and orders the rows; null shows the setting's default.
+    /// </summary>
+    public static IReadOnlyList<HeadToHeadRowVm> Build(KingdomDto? home, KingdomDto? opponent, IReadOnlyList<string>? metrics = null)
     {
         if (home is null || opponent is null)
             return [];
 
         var rows = new List<HeadToHeadRowVm>();
-        foreach (var (key, get) in Metrics)
+        foreach (var (key, get) in (metrics ?? KvkSettings.HeadToHeadMetrics.DefaultOf()).Select(k => Metrics.FirstOrDefault(m => m.Key == k)).Where(m => m.Key is not null))
         {
             if (get(home) is not { } h || get(opponent) is not { } o)
                 continue;
@@ -229,14 +236,11 @@ public sealed record KvkVm
 /// <summary>How soon a page showing a KvK should reload itself, for <c>&lt;meta name="retry-after"&gt;</c>.</summary>
 public static class KvkRefresh
 {
-    /// <summary>Reload interval while a prep day is being played.</summary>
-    public const int LiveSeconds = 300;
-
     /// <summary>
     /// The Retry-After seconds when the matchup or its scores are Pending, or (on a page that shows the head-to-head) a kingdom
-    /// behind it is still being fetched; five minutes during a live day, otherwise null.
+    /// behind it is still being fetched; the <c>kvk.live_refresh_seconds</c> setting during a live day, otherwise null.
     /// </summary>
-    public static int? Seconds(PageResult<KvkVm>? page, bool headToHeadShown = true)
+    public static int? Seconds(PageResult<KvkVm>? page, bool headToHeadShown = true, int? liveSeconds = null)
     {
         if (page is null)
             return null;
@@ -244,7 +248,7 @@ public static class KvkRefresh
             return page.RetryAfterSeconds;
         if (headToHeadShown && page.Model is { HeadToHeadFetching: { } fetching })
             return fetching.RetryAfterSeconds;
-        return page.Model is { HasInProgressDay: true } ? LiveSeconds : null;
+        return page.Model is { HasInProgressDay: true } ? liveSeconds ?? KvkSettings.LiveRefreshSeconds.DefaultOf() : null;
     }
 }
 

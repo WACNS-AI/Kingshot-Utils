@@ -175,12 +175,14 @@ public class PublicPagesTests
                 ["displayPrice"] = "$3 / month",
                 ["minAge"] = "10",
                 ["perHour"] = "200",
+                ["rateMultiplier"] = "150",
                 ["rank"] = "10",
                 ["enabled"] = "true",
             }
         );
         Assert.Equal("/admin/plans?done=saved", ok.Headers.Location!.ToString());
         var saved = (await plans.ListAsync())[1];
+        Assert.Equal(150, saved.RateMultiplierPercent);
         Assert.Equal(
             ("Patron", "$3 / month", 10, 200),
             (saved.Name, saved.DisplayPrice, saved.RefreshMinAgeMinutes, saved.RefreshesPerHour)
@@ -195,6 +197,7 @@ public class PublicPagesTests
                 ["displayPrice"] = "",
                 ["minAge"] = "5000",
                 ["perHour"] = "200",
+                ["rateMultiplier"] = "150",
                 ["rank"] = "10",
                 ["enabled"] = "true",
             }
@@ -225,6 +228,7 @@ public class PublicPagesTests
                 ["displayPrice"] = "$5",
                 ["minAge"] = "1",
                 ["perHour"] = "500",
+                ["rateMultiplier"] = "150",
                 ["rank"] = "20",
                 ["enabled"] = "true",
                 ["isDefault"] = "true",

@@ -24,7 +24,7 @@
     PageModules.Use(Context, PageModules.KSheet);
 }
 <!DOCTYPE html>
-<html lang="@shell.Culture" dir="@(rtl ? "rtl" : "ltr")" data-theme="@ThemeIds.ToAttr(shell.Theme)" data-mood="@shell.Mood" style="@(shell.AllianceHue is { } hue ? $"--k-alliance-hue:{hue.ToString(CultureInfo.InvariantCulture)}" : null)">
+<html lang="@shell.Culture" dir="@(rtl ? "rtl" : "ltr")" data-theme="@ThemeIds.ToAttr(shell.Theme)" data-mood="@shell.Mood" data-num-digits="latin" data-num-decimal="@CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator" data-num-group="@CultureInfo.CurrentCulture.NumberFormat.NumberGroupSeparator" style="@(shell.AllianceHue is { } hue ? $"--k-alliance-hue:{hue.ToString(CultureInfo.InvariantCulture)}" : null)">
 <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
@@ -99,6 +99,7 @@
                         {
                             <partial name="_CodesBadge" model="shell.CodesBadge" />
                         }
+                        @if (shell.Dots.HasTab(tab)) { <partial name="_NavDot" /> }
                     </a>
                 }
                 else
@@ -107,12 +108,12 @@
                        sub-nav strip below 1024px. core.js only places it under its button. *@
                     var popId = "nav-pop-" + tab.Id;
                     <div class="k-topnav-item">
-                        <button type="button" class="k-topnav-link k-topnav-btn" popovertarget="@popId" aria-controls="@popId" data-tab="@tab.Id" aria-current="@tabCurrent">@await Html.PartialAsync("_NavLabel", tab)<span class="k-topnav-caret" aria-hidden="true"></span></button>
+                        <button type="button" class="k-topnav-link k-topnav-btn" popovertarget="@popId" aria-controls="@popId" data-tab="@tab.Id" aria-current="@tabCurrent">@await Html.PartialAsync("_NavLabel", tab)@if (shell.Dots.HasTab(tab)) { <partial name="_NavDot" /> }<span class="k-topnav-caret" aria-hidden="true"></span></button>
                         <div class="k-pop" id="@popId" popover>
                             <ul class="k-pop-list">
                                 @foreach (var item in items)
                                 {
-                                    <li><a class="k-pop-link" href="@Url.Content("~" + item.Href)" data-nav="@item.Key" aria-current="@shell.Current(item.Key)">@L[item.LabelKey]</a></li>
+                                    <li><a class="k-pop-link" href="@Url.Content("~" + item.Href)" data-nav="@item.Key" aria-current="@shell.Current(item.Key)">@L[item.LabelKey]@if (shell.Dots.Has(item.Key)) { <partial name="_NavDot" /> }</a></li>
                                 }
                             </ul>
                         </div>
@@ -130,7 +131,7 @@
                     <span class="k-kchip-kid">#@shell.HomeKid</span>
                     @if (!string.IsNullOrWhiteSpace(shell.Home.Tag))
                     {
-                        <span class="k-kchip-tag">[@shell.Home.Tag.Trim()]</span>
+                        @Html.AllianceTag(shell.Home.Tag, "k-kchip-tag")
                     }
                 </a>
             }
@@ -173,7 +174,7 @@
                 @if (shell.SignedIn)
                 {
                     var avatar = Kingshot_Utils.Features.Accounts.AvatarUrl.Safe(shell.AvatarUrl);
-                    <a class="k-acct-btn" href="#me-sheet" data-k-sheet="me-sheet" aria-haspopup="dialog" aria-label="@L["Auth.Nav.Menu"]: @shell.DisplayName" data-me-button>
+                    <a class="k-acct-btn" href="#me-sheet" data-k-sheet="me-sheet" aria-haspopup="dialog" aria-label="@L["Auth.Nav.Menu"]: @shell.DisplayName@(shell.Dots.Changelog ? ", " + L["Nav.NewDot"].Value : "")" data-me-button>
                         @if (avatar is not null)
                         {
                             <img class="k-avatar" src="@avatar" alt="" width="36" height="36" loading="lazy" decoding="async" referrerpolicy="no-referrer"/>
@@ -182,12 +183,14 @@
                         {
                             <span class="k-avatar k-avatar--initial" aria-hidden="true">@Kingshot_Utils.Features.Accounts.AvatarUrl.Initial(shell.DisplayName)</span>
                         }
+                        @if (shell.Dots.Changelog) { <span class="k-dot k-dot--corner" aria-hidden="true"></span> }
                     </a>
                 }
                 else
                 {
-                    <a class="k-acct-btn k-me-btn" href="#me-sheet" data-k-sheet="me-sheet" aria-haspopup="dialog" aria-label="@L["Nav.Me"]" data-me-button>
+                    <a class="k-acct-btn k-me-btn" href="#me-sheet" data-k-sheet="me-sheet" aria-haspopup="dialog" aria-label="@L["Nav.Me"]@(shell.Dots.Changelog ? ", " + L["Nav.NewDot"].Value : "")" data-me-button>
                         <svg class="k-signin-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                        @if (shell.Dots.Changelog) { <span class="k-dot k-dot--corner" aria-hidden="true"></span> }
                     </a>
                 }
             </div>
@@ -227,7 +230,7 @@
 
 <footer class="k-footer">
     <p>@Html.Raw(string.Format(CultureInfo.CurrentCulture, Html.Encode(L["Footer.Unofficial"].Value), "<bdi dir=\"ltr\" class=\"k-nowrap\">Century Games</bdi>"))</p>
-    <p class="k-footer-links"><a href="~/privacy">@L["Footer.Privacy"]</a> <span aria-hidden="true">·</span> <a href="~/appearance" data-footer-appearance>@L["Nav.Appearance"]</a>@if (pwaOn)
+    <p class="k-footer-links"><a href="~/privacy">@L["Footer.Privacy"]</a> <span aria-hidden="true">·</span> <a href="~/appearance" data-footer-appearance>@L["Nav.Appearance"]</a>@if (shell.MeLinks.Any(m => m.Key == "me.changelog")) { <span aria-hidden="true">·</span> <a href="~/changelog" data-footer-changelog>@L["Nav.WhatsNew"]@if (shell.Dots.Changelog) { <partial name="_NavDot" /> }</a> }@if (pwaOn)
     {
         <span data-pwa-install hidden> <span aria-hidden="true">·</span> <a href="#" data-pwa-install-link>@L["Pwa.Install.Button"]</a></span>
     }</p>
@@ -241,7 +244,8 @@
     @foreach (var tab in shell.Tabs)
     {
         <a class="k-tab" href="@Url.Content("~" + tab.Href)" data-tab="@tab.Id" aria-current="@(tab.Id == shell.ActiveTab ? "page" : null)">
-            <span class="k-tab-ico"><partial name="_NavIcon" model="@tab.IconId"/>@if (tab.Id == SiteNavigation.CodesTab && shell.CodesBadge > 0) { <partial name="_CodesBadge" model="shell.CodesBadge" /> }</span>
+            <span class="k-tab-ico"><partial name="_NavIcon" model="@tab.IconId"/>@if (tab.Id == SiteNavigation.CodesTab && shell.CodesBadge > 0) { <partial name="_CodesBadge" model="shell.CodesBadge" /> }@if (shell.Dots.HasTab(tab)) { <span class="k-dot k-dot--corner" aria-hidden="true"></span> }</span>
+            @if (shell.Dots.HasTab(tab)) { <span class="k-sr">@L["Nav.NewDot"]</span> }
             <span class="k-tab-label">@await Html.PartialAsync("_NavLabel", tab)</span>
         </a>
     }
@@ -264,7 +268,7 @@
             }
             @foreach (var me in shell.MeLinks)
             {
-                <li><a class="k-more-link" href="@Url.Content("~" + me.Href)" data-nav="@me.Key"@(me.Key == "me.admin" ? " data-admin-link" : "") aria-current="@(shell.Section == me.Href.Trim('/') ? "page" : null)">@L[me.LabelKey]</a></li>
+                <li><a class="k-more-link" href="@Url.Content("~" + me.Href)" data-nav="@me.Key"@(me.Key == "me.admin" ? " data-admin-link" : "") aria-current="@(shell.Section == me.Href.Trim('/') ? "page" : null)">@L[me.LabelKey]@if (me.Key == "me.changelog" && shell.Dots.Changelog) { <partial name="_NavDot" /> }</a></li>
             }
             @if (shell.SignedIn)
             {

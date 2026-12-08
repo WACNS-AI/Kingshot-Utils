@@ -33,6 +33,14 @@ public static class LiveApiRateLimiting
     {
         services.AddSingleton<SettingsSnapshot>();
         services.AddSingleton<IDomainEventHandler<SiteSettingsChanged>>(sp => sp.GetRequiredService<SettingsSnapshot>());
+        // One address-ceiling limiter per policy and per host (not static: test hosts in one process would share counters, and the
+        // global limit and a policy must not draw on the same bucket).
+        var globalCeilings = new AddressCeilings();
+        var liveCeilings = new AddressCeilings();
+        var suggestCeilings = new AddressCeilings();
+        var statusCeilings = new AddressCeilings();
+        // A partitioned limiter runs a timer until it is disposed, and nothing else owns these: they go when the host stops.
+        services.AddHostedService(_ => new CeilingsOwner([globalCeilings, liveCeilings, suggestCeilings, statusCeilings]));
         return services.AddRateLimiter(o =>
         {
             o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -42,11 +50,12 @@ public static class LiveApiRateLimiting
                 if (IsExempt(http))
                     return RateLimitPartition.GetNoLimiter("exempt");
                 var permits = http.RequestServices.GetRequiredService<SettingsSnapshot>().Current.GlobalPerIpPermitsPerMinute;
-                return MinuteLimiter(http, permits);
+                return MinuteLimiter(http, permits, globalCeilings);
             });
+            // Images are loaded by anonymous browsers and link bots: always by address.
             o.AddPolicy(
                 ImagesPolicyName,
-                http => MinuteLimiter(http, http.RequestServices.GetRequiredService<SettingsSnapshot>().Current.ImagePerIpPermitsPerMinute)
+                http => AddressLimiter(http, http.RequestServices.GetRequiredService<SettingsSnapshot>().Current.ImagePerIpPermitsPerMinute)
             );
             o.AddPolicy(
                 PolicyName,
@@ -59,11 +68,20 @@ public static class LiveApiRateLimiting
                     if (http.Items.TryGetValue(HomeLimitExemptionMiddleware.Key, out var exempt) && exempt is true)
                         return RateLimitPartition.GetNoLimiter("home-unconfigured");
 
-                    return MinuteLimiter(http, settings.PerIpPermitsPerMinute);
+                    if (RateKeys.IsExempt(http))
+                        return RateLimitPartition.GetNoLimiter("owner");
+
+                    // An anonymous visitor on a preview page has the preview allowance instead of the normal one.
+                    if (PreviewLimit(http) is { } preview)
+                        return AddressLimiter(http, preview, "preview|");
+
+                    return MinuteLimiter(http, settings.PerIpPermitsPerMinute, liveCeilings);
                 }
             );
             o.AddPolicy(SuggestionsPolicyName, http =>
-                MinuteLimiter(http, http.RequestServices.GetRequiredService<SettingsSnapshot>().Current.SuggestionPermitsPerMinute, "suggest|"));
+                RateKeys.IsExempt(http)
+                    ? RateLimitPartition.GetNoLimiter("owner")
+                    : MinuteLimiter(http, http.RequestServices.GetRequiredService<SettingsSnapshot>().Current.SuggestionPermitsPerMinute, suggestCeilings, "suggest|"));
             // The fetching notice's polling has its own per-visitor allowance (an admin setting), so it cannot use up the page
             // allowance of that policy. It is NOT outside the site-wide limit: the global limiter above still counts every status
             // poll like any other request, so a visitor's polling also draws on the site-wide per-visitor limit.
@@ -72,8 +90,10 @@ public static class LiveApiRateLimiting
                 // Status and error pages the pipeline runs again for a request that was already counted are not counted twice.
                 if (http.Features.Get<IStatusCodeReExecuteFeature>() is not null || http.Features.Get<IExceptionHandlerFeature>() is not null)
                     return RateLimitPartition.GetNoLimiter("status-reexecute");
+                if (RateKeys.IsExempt(http))
+                    return RateLimitPartition.GetNoLimiter("owner");
                 var permits = http.RequestServices.GetRequiredService<SettingsSnapshot>().Current.StatusPollPermitsPerMinute;
-                return MinuteLimiter(http, permits, "status|");
+                return MinuteLimiter(http, permits, statusCeilings, "status|");
             });
             o.OnRejected = (context, _) =>
             {
@@ -99,22 +119,121 @@ public static class LiveApiRateLimiting
         || (Path.HasExtension(http.Request.Path.Value) && http.GetEndpoint()?.Metadata.GetMetadata<ControllerActionDescriptor>() is null);
 
     /// <summary>
-    /// One visitor's one-minute window at one limit. The limit is part of the partition key, so a saved change gives every
+    /// <c>preview.per_ip_per_minute</c> when this request is an anonymous visit to a <see cref="PreviewableAttribute"/> endpoint whose feature
+    /// is at the <c>preview</c> level; null otherwise. Memory only: a cold access cache gives null (the normal limit applies).
+    /// </summary>
+    private static int? PreviewLimit(HttpContext http)
+    {
+        if (http.GetEndpoint()?.Metadata.GetMetadata<PreviewableAttribute>() is not { } previewable)
+            return null;
+        if (RateKeys.For(http).IsUser)
+            return null;
+        var sp = http.RequestServices;
+        if (!sp.GetRequiredService<FeatureAccessStore>().TryGetCached(previewable.FeatureKey, out var audience)
+            || !FeatureAudience.TryParse(audience, out var parsed)
+            || parsed.Level != AudienceLevel.Preview)
+            return null;
+        return sp.GetRequiredService<ISettings>().Current(RateSettings.PreviewPerIpPerMinute);
+    }
+
+    /// <summary>
+    /// One address's one-minute window at one limit. The limit is part of the partition key, so a saved change gives every
     /// visitor a new limiter at once; the limiter for the old limit is no longer used and expires with its window.
     /// </summary>
-    private static RateLimitPartition<string> MinuteLimiter(HttpContext http, int permits, string keyPrefix = "")
+    private static RateLimitPartition<string> AddressLimiter(HttpContext http, int permits, string keyPrefix = "")
     {
         var limit = Math.Max(1, permits);
         var ip = VisitorKey.Address(http);
-        return RateLimitPartition.GetFixedWindowLimiter(
-            keyPrefix + ip + "|" + limit.ToString(CultureInfo.InvariantCulture),
-            _ => new FixedWindowRateLimiterOptions
+        return RateLimitPartition.GetFixedWindowLimiter(keyPrefix + ip + "|" + limit.ToString(CultureInfo.InvariantCulture), _ => Window(limit));
+    }
+
+    /// <summary>
+    /// One visitor's one-minute window. An anonymous visitor shares their address's bucket. A signed-in user has their own bucket at
+    /// <c>limit x plan multiplier / 100</c> and also counts against their address at <c>limit x rate.ip_ceiling_multiplier</c>, so
+    /// one person with many accounts is still capped per address. The address is part of the user's partition key, so a user who
+    /// changes address starts a fresh bucket (the address ceiling still holds).
+    /// </summary>
+    private static RateLimitPartition<string> MinuteLimiter(HttpContext http, int permits, AddressCeilings ceilings, string keyPrefix = "")
+    {
+        var key = RateKeys.For(http);
+        if (!key.IsUser)
+            return AddressLimiter(http, permits, keyPrefix);
+
+        var limit = Math.Max(1, permits);
+        var userLimit = Scale(limit, key.PlanMultiplierPercent, 100);
+        var multiplier = http.RequestServices.GetRequiredService<ISettings>().Current(RateSettings.IpCeilingMultiplier);
+        var ceilingLimit = Scale(limit, Math.Max(1, multiplier), 1);
+        var ceiling = new CeilingRequest(keyPrefix + "ceil|" + key.Address + "|" + ceilingLimit.ToString(CultureInfo.InvariantCulture), ceilingLimit);
+        var partition = keyPrefix + key.Value + "|" + key.Address + "|" + userLimit.ToString(CultureInfo.InvariantCulture) + "|" + ceilingLimit.ToString(CultureInfo.InvariantCulture);
+        return RateLimitPartition.Get(partition, _ => new UserAndAddressLimiter(new FixedWindowRateLimiter(Window(userLimit)), ceilings.Limiter, ceiling));
+    }
+
+    private static int Scale(int limit, int numerator, int denominator) =>
+        (int)Math.Clamp((long)limit * numerator / denominator, 1, int.MaxValue);
+
+    private static FixedWindowRateLimiterOptions Window(int limit) =>
+        new()
+        {
+            PermitLimit = limit,
+            Window = TimeSpan.FromMinutes(1),
+            QueueLimit = 0,
+            AutoReplenishment = true,
+        };
+
+    internal sealed record CeilingRequest(string Key, int Limit);
+
+    /// <summary>The shared per-address buckets behind every signed-in user's second check (one set per host).</summary>
+    /// <summary>Disposes the address ceilings when the host stops (their timers would otherwise keep a stopped host reachable).</summary>
+    private sealed class CeilingsOwner(IReadOnlyList<AddressCeilings> ceilings) : IHostedService
+    {
+        public Task StartAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+
+        public Task StopAsync(CancellationToken cancellationToken)
+        {
+            foreach (var c in ceilings)
+                c.Dispose();
+            return Task.CompletedTask;
+        }
+    }
+
+    internal sealed class AddressCeilings : IDisposable
+    {
+        public PartitionedRateLimiter<CeilingRequest> Limiter { get; } =
+            PartitionedRateLimiter.Create<CeilingRequest, string>(r => RateLimitPartition.GetFixedWindowLimiter(r.Key, _ => Window(r.Limit)));
+
+        public void Dispose() => Limiter.Dispose();
+    }
+
+    /// <summary>Takes a permit from the user's bucket, then one from their address's ceiling bucket; refused if either refuses (the refusal carries its retry time).</summary>
+    private sealed class UserAndAddressLimiter(RateLimiter user, PartitionedRateLimiter<CeilingRequest> ceilings, CeilingRequest ceiling) : RateLimiter
+    {
+        public override TimeSpan? IdleDuration => user.IdleDuration;
+
+        public override RateLimiterStatistics? GetStatistics() => user.GetStatistics();
+
+        protected override RateLimitLease AttemptAcquireCore(int permitCount)
+        {
+            var first = user.AttemptAcquire(permitCount);
+            if (!first.IsAcquired)
+                return first;
+            var second = ceilings.AttemptAcquire(ceiling, permitCount);
+            if (second.IsAcquired)
             {
-                PermitLimit = limit,
-                Window = TimeSpan.FromMinutes(1),
-                QueueLimit = 0,
-                AutoReplenishment = true,
+                second.Dispose();
+                return first;
             }
-        );
+            first.Dispose();
+            return second;
+        }
+
+        protected override ValueTask<RateLimitLease> AcquireAsyncCore(int permitCount, CancellationToken cancellationToken) =>
+            ValueTask.FromResult(AttemptAcquireCore(permitCount));
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+                user.Dispose();
+            base.Dispose(disposing);
+        }
     }
 }

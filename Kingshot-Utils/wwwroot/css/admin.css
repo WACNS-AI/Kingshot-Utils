@@ -249,6 +249,11 @@
     user-select: none;
   }
 
+  /* Arabic has no letter-spacing: tracking breaks the joins between letters. */
+  :lang(ar) .k-adm-cat-head {
+    letter-spacing: 0;
+  }
+
   .k-adm-cat-head::-webkit-details-marker {
     display: none;
   }
@@ -1634,6 +1639,159 @@
   .k-adm-access .k-seg-input:disabled:checked + .k-seg-text {
     opacity: 1;
   }
+
+  /* --- Needs you queue: one row per item, a dot for the severity, text then buttons; stacked on a phone --- */
+  .k-adm-queue-list {
+    display: grid;
+    gap: var(--k-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-adm-queue-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--k-space-2) var(--k-space-4);
+    padding: var(--k-space-3);
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-radius-md);
+    background: var(--k-surface);
+  }
+
+  .k-adm-queue-row--Bad {
+    background: color-mix(in srgb, var(--k-loss) 7%, var(--k-surface));
+  }
+
+  .k-adm-queue-row--Warn {
+    background: color-mix(in srgb, var(--k-warn) 8%, var(--k-surface));
+  }
+
+  .k-adm-queue-text {
+    flex: 1 1 18rem;
+    margin: 0;
+    min-inline-size: 0;
+  }
+
+  .k-adm-queue-dot {
+    display: inline-block;
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    margin-inline-end: var(--k-space-2);
+    border-radius: 50%;
+    background: var(--k-info);
+  }
+
+  .k-adm-queue-row--Bad .k-adm-queue-dot {
+    background: var(--k-loss);
+  }
+
+  .k-adm-queue-row--Warn .k-adm-queue-dot {
+    background: var(--k-warn);
+  }
+
+  .k-adm-queue-meta {
+    margin-inline-start: var(--k-space-2);
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-adm-queue-acts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-2);
+  }
+
+  .k-adm-snooze {
+    position: relative;
+  }
+
+  .k-adm-snooze-btn {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--k-tap);
+    padding-inline: var(--k-space-3);
+    border: 1px solid var(--k-line-strong);
+    border-radius: var(--k-radius-pill);
+    background: var(--k-surface);
+    color: var(--k-text);
+    font-size: var(--k-text-sm);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .k-adm-snooze-menu {
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline-end: 0;
+    z-index: 5;
+    display: grid;
+    min-inline-size: 9rem;
+    margin-block-start: var(--k-space-1);
+    padding: var(--k-space-1);
+    border: 1px solid var(--k-line-strong);
+    border-radius: var(--k-radius-md);
+    background: var(--k-surface);
+  }
+
+  .k-adm-snooze-opt {
+    min-block-size: var(--k-tap);
+    padding-inline: var(--k-space-3);
+    border: 0;
+    border-radius: var(--k-radius-sm);
+    background: transparent;
+    color: var(--k-text);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .k-adm-snooze-opt:hover,
+  .k-adm-snooze-opt:focus-visible {
+    background: color-mix(in srgb, var(--k-accent) 10%, transparent);
+  }
+
+  .k-adm-queue-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 1.5rem;
+    min-block-size: 1.5rem;
+    padding-inline: var(--k-space-2);
+    border-radius: var(--k-radius-pill);
+    background: var(--k-loss);
+    color: var(--k-on-accent);
+    font-size: var(--k-text-sm);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  @media (max-width: 47.98rem) {
+    .k-adm-queue-acts {
+      inline-size: 100%;
+    }
+
+    .k-adm-queue-acts > * {
+      flex: 1 1 auto;
+    }
+
+    .k-adm-queue-acts .k-btn {
+      justify-content: center;
+      min-block-size: var(--k-tap);
+    }
+
+    .k-adm-snooze {
+      flex: 1 1 auto;
+    }
+
+    .k-adm-snooze-btn {
+      inline-size: 100%;
+      justify-content: center;
+    }
+  }
 }
 /* Gift codes, gift redeem, events and event types (owner pages): sections as cards, forms as a field grid, row actions, the
    event page's lineup and heatmap. Components (cards, tables, folds, fields, buttons, badges, notices) come from app.css; this file
@@ -2088,7 +2246,7 @@
     text-transform: uppercase;
   }
 
-  :lang(ar) .k-sg-title {
+  :lang(ar) :is(.k-sg-title, .k-sg-panel-title, .k-sg-type-display) {
     letter-spacing: 0;
     text-transform: none;
   }
@@ -2203,5 +2361,12 @@
     .k-sg-panel {
       padding: var(--k-space-6);
     }
+  }
+}
+
+@layer k-pages {
+  /* A guide column is narrower than the phone-width card the hero number is sized for: the sample keeps one line (R2). */
+  .k-sg-stage .k-card--hero .k-stat__value {
+    font-size: var(--k-text-2xl);
   }
 }

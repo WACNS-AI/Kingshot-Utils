@@ -34,7 +34,7 @@ public sealed class SignInJourney(JourneySite site, Browser browser)
                 await Expect(page.GetByRole(AriaRole.Heading, new() { Name = SeededSite.UserName, Exact = true, Level = 1 })).ToBeVisibleAsync();
 
                 // The Me button opens the Me sheet; it is a picture, so it is found by its label.
-                await page.GetByRole(AriaRole.Link, new() { Name = journey.Pick($"Account menu: {SeededSite.UserName}", $"قائمة الحساب: {SeededSite.UserName}"), Exact = true })
+                await page.GetByRole(AriaRole.Link, new() { Name = journey.Pick($"Account menu: {SeededSite.UserName}", $"قائمة الحساب: {SeededSite.UserName}"), Exact = false } /* the label ends ", New" while a changelog entry is unseen (S3-d) */)
                     .ClickAsync();
                 await page.GetByRole(AriaRole.Button, new() { Name = journey.Pick("Sign out", "تسجيل الخروج"), Exact = true }).ClickAsync();
 

@@ -29,7 +29,11 @@ public class BudgetTests
     // DC-10 (alliance hero, roster head, one-accent tool tiles) adds about 1.7 KB: the hero grid and roster head rules, less the six tile tones.
     // DC-4 (the saved-copy line), DC-6 (the pinned kingdom card), DC-7 (one spotlight close control) add the rest, measured together.
     // S3-a (navigation by job) adds the language button, the Codes badge, the page strip, the Me sheet and the Appearance page (about 2 KB), and drops the language select and More sheet rules.
-    private const int RecordedStylesheetBytes = 124_022;
+    // S3-c (unified search) adds the Intel page (type chips, filters, active-filter chips, recents) and the dialog's recents, loading rows and retry line (about 2.8 KB minified).
+    // S3-d (changelog) adds the What's new page, its admin editor and the new-item dots (about 1.3 KB minified).
+    // DC-9 (game art) adds the art frame and its monogram fallback (about 1.7 KB minified).
+    // S8-f (languages) adds the Arabic number and bidi type rules (about 0.1 KB minified).
+    private const int RecordedStylesheetBytes = 132_325;
 
     /// <summary>The owner bundle (admin.min.css), which only the admin layout loads on top of app.min.css.</summary>
     private const int AdminStylesheetBytes = 40_000;

@@ -13,7 +13,7 @@
         <ul class="k-hist-list">
             @foreach (var m in Model.AllianceMoves)
             {
-                <li data-move><span dir="ltr" class="k-hist-day">@D(m.Day)</span> <bdi dir="auto">[@m.From]</bdi> → <bdi dir="auto">[@m.To]</bdi></li>
+                <li data-move><span dir="ltr" class="k-hist-day">@D(m.Day)</span> @Html.AllianceTag(m.From) → @Html.AllianceTag(m.To)</li>
             }
         </ul>
     }

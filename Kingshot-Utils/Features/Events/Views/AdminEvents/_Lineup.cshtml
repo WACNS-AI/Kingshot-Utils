@@ -26,7 +26,7 @@
     private async Task Member(Signup s, LineupSlot? slot, string eventId, List<(string Value, string Label)> places, string current)
     {
         <li class="k-gx-member" data-lineup-member="@s.GovernorId" data-lineup-place="@current">
-            <span><span dir="auto">@(s.Nickname ?? "—")</span> <span class="k-gx-small">@Html.CompactNumber(s.Power)</span></span>
+            <span>@Html.PlayerName(s.Nickname ?? "—") <span class="k-gx-small">@Html.CompactNumber(s.Power)</span></span>
             <form method="post" action="/admin/events/@eventId/lineup/move" class="k-gx-move">
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="governorId" value="@s.GovernorId" />

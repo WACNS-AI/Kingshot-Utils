@@ -36,7 +36,9 @@ public sealed class SnapshotRecorder(
         string? AllianceTag,
         long? Power,
         long? Kills,
-        int? TcLevel
+        int? TcLevel,
+        int? AllianceRank = null,
+        uint? LocHash = null
     );
 
     public async Task RecordAsync(StoredCopy copy, CancellationToken ct = default)
@@ -61,6 +63,9 @@ public sealed class SnapshotRecorder(
                     break;
                 case "kingdom":
                     await KingdomAsync(JsonSerializer.Deserialize<KingdomDetailDto>(copy.Json, MightPulseJson.Options), day, dataUtc, ct);
+                    break;
+                case "kingdoms":
+                    await KingdomsAsync(JsonSerializer.Deserialize<KingdomPage>(copy.Json, MightPulseJson.Options)?.Kingdoms, day, dataUtc, ct);
                     break;
             }
 
@@ -89,7 +94,9 @@ public sealed class SnapshotRecorder(
                 string.IsNullOrWhiteSpace(a?.Abbr) ? null : a.Abbr,
                 p.Power,
                 p.Kills,
-                p.TownCenterLevel
+                p.TownCenterLevel,
+                a?.Aid is null ? null : a.Rank,
+                LocationHash.Of(p.Player?.X, p.Player?.Y)
             ),
         ];
     }
@@ -115,7 +122,8 @@ public sealed class SnapshotRecorder(
                 string.IsNullOrWhiteSpace(tag) ? null : tag,
                 m.Power,
                 m.Kills,
-                m.TownCenterLevel
+                m.TownCenterLevel,
+                m.AllianceRank
             ))
             .ToList();
         players = await WithoutRemovedAsync(players, ct);
@@ -214,31 +222,59 @@ public sealed class SnapshotRecorder(
 
     private Task KingdomAsync(KingdomDetailDto? k, DateOnly day, DateTime dataUtc, CancellationToken ct)
     {
-        var kid = (int?)(k?.Kid ?? k?.Kingdom?.Kid);
-        if (kid is null)
+        if (k?.Kingdom is not { } dto)
             return Task.CompletedTask;
-        return db.ExecuteAsync(
-            """
-            INSERT INTO kingdom_snapshots (kid, day, power, player_count, alliance_count, data_utc)
-            VALUES (@kid, @day, @power, @players, @alliances, @dataUtc) AS new
-            ON DUPLICATE KEY UPDATE
-                power = IF(new.data_utc >= kingdom_snapshots.data_utc, COALESCE(new.power, kingdom_snapshots.power), kingdom_snapshots.power),
-                player_count = IF(new.data_utc >= kingdom_snapshots.data_utc, COALESCE(new.player_count, kingdom_snapshots.player_count), kingdom_snapshots.player_count),
-                alliance_count = IF(new.data_utc >= kingdom_snapshots.data_utc, COALESCE(new.alliance_count, kingdom_snapshots.alliance_count), kingdom_snapshots.alliance_count),
-                data_utc = GREATEST(new.data_utc, kingdom_snapshots.data_utc)
-            """,
-            new
-            {
-                kid,
-                day = day.ToDateTime(TimeOnly.MinValue),
-                power = k!.Kingdom?.Power,
-                players = k.Kingdom?.PlayerCount,
-                alliances = k.Kingdom?.AllianceCount,
-                dataUtc,
-            },
-            ct
-        );
+        var kid = k.Kid ?? dto.Kid;
+        return KingdomsAsync(kid is null ? [] : [dto with { Kid = kid }], day, dataUtc, ct);
     }
+
+    private static readonly string[] KingdomColumns =
+    [
+        "power", "player_count", "alliance_count", "hero_power", "troop_power", "building_power", "research_power", "pet_power",
+        "master_power", "active_players", "name", "age_days", "active_7d", "active_30d", "power_gain_7d", "tc_pushers_7d", "power_rank",
+    ];
+
+    /// <summary>One kingdom_snapshots row per listed kingdom; a field the copy lacks stays as it was (or null) and the UI hides it.</summary>
+    private async Task KingdomsAsync(IReadOnlyList<KingdomDto>? kingdoms, DateOnly day, DateTime dataUtc, CancellationToken ct)
+    {
+        var rows = (kingdoms ?? []).Where(k => k.Kid is > 0 and <= int.MaxValue).GroupBy(k => k.Kid!.Value).Select(g => g.Last()).ToList();
+        foreach (var chunk in rows.Chunk(Chunk))
+        {
+            var sql = new StringBuilder("INSERT INTO kingdom_snapshots (kid, day, " + string.Join(", ", KingdomColumns) + ", data_utc) VALUES ");
+            var args = new DynamicParameters();
+            for (var i = 0; i < chunk.Length; i++)
+            {
+                var k = chunk[i];
+                if (i > 0)
+                    sql.Append(',');
+                sql.Append(CultureInfo.InvariantCulture, $"(@kid{i}, @day");
+                for (var c = 0; c < KingdomColumns.Length; c++)
+                    sql.Append(CultureInfo.InvariantCulture, $", @c{i}_{c}");
+                sql.Append(", @dataUtc)");
+                args.Add($"kid{i}", (int)k.Kid!.Value);
+                object?[] values =
+                [
+                    k.Power, k.PlayerCount, k.AllianceCount, k.HeroPower, k.TroopPower, k.BuildingPower, k.ResearchPower, k.PetPower,
+                    k.MasterPower, k.ActivePlayers, Cap(k.Name, 100), ToInt(k.AgeDays), k.Active7d, k.Active30d, k.PowerGain7d, k.TcPushers7d,
+                    k.PowerRank,
+                ];
+                for (var c = 0; c < values.Length; c++)
+                    args.Add($"c{i}_{c}", values[c]);
+            }
+
+            args.Add("day", day.ToDateTime(TimeOnly.MinValue));
+            args.Add("dataUtc", dataUtc);
+            // Same rule as every snapshot table: older data never replaces newer, a missing field never erases a stored one.
+            const string newer = "new.data_utc >= kingdom_snapshots.data_utc";
+            sql.Append(" AS new ON DUPLICATE KEY UPDATE ");
+            foreach (var column in KingdomColumns)
+                sql.Append(CultureInfo.InvariantCulture, $"{column} = IF({newer}, COALESCE(new.{column}, kingdom_snapshots.{column}), kingdom_snapshots.{column}), ");
+            sql.Append("data_utc = GREATEST(new.data_utc, kingdom_snapshots.data_utc)");
+            await db.ExecuteAsync(sql.ToString(), args, ct);
+        }
+    }
+
+    private static int? ToInt(long? v) => v is >= int.MinValue and <= int.MaxValue ? (int)v.Value : null;
 
     private async Task PlayersAsync(IReadOnlyList<PlayerRow> rows, DateOnly day, DateTime dataUtc, CancellationToken ct) =>
         await UpsertPlayersAsync(await WithoutRemovedAsync(rows, ct), day, dataUtc, ct);
@@ -263,7 +299,7 @@ public sealed class SnapshotRecorder(
         foreach (var chunk in distinct.Chunk(Chunk))
         {
             var sql = new StringBuilder(
-                "INSERT INTO player_snapshots (uid, day, governor_id, nick_name, kid, alliance_aid, alliance_tag, power, kills, tc_level, data_utc) VALUES "
+                "INSERT INTO player_snapshots (uid, day, governor_id, nick_name, kid, alliance_aid, alliance_tag, alliance_rank, power, kills, tc_level, loc_hash, data_utc) VALUES "
             );
             var args = new DynamicParameters();
             for (var i = 0; i < chunk.Length; i++)
@@ -271,7 +307,7 @@ public sealed class SnapshotRecorder(
                 var r = chunk[i];
                 if (i > 0)
                     sql.Append(',');
-                sql.Append(CultureInfo.InvariantCulture, $"(@u{i},@day,@g{i},@n{i},@k{i},@a{i},@t{i},@p{i},@x{i},@c{i},@dataUtc)");
+                sql.Append(CultureInfo.InvariantCulture, $"(@u{i},@day,@g{i},@n{i},@k{i},@a{i},@t{i},@r{i},@p{i},@x{i},@c{i},@l{i},@dataUtc)");
                 args.Add($"u{i}", r.Uid);
                 args.Add($"g{i}", r.GovernorId);
                 args.Add($"n{i}", Cap(r.Name, 100));
@@ -281,6 +317,8 @@ public sealed class SnapshotRecorder(
                 args.Add($"p{i}", r.Power);
                 args.Add($"x{i}", r.Kills);
                 args.Add($"c{i}", r.TcLevel);
+                args.Add($"r{i}", r.AllianceRank);
+                args.Add($"l{i}", r.LocHash);
             }
 
             args.Add("day", day.ToDateTime(TimeOnly.MinValue));
@@ -294,9 +332,11 @@ public sealed class SnapshotRecorder(
                     + $"kid = IF({newer}, COALESCE(new.kid, player_snapshots.kid), player_snapshots.kid), "
                     + $"alliance_aid = IF({newer}, new.alliance_aid, player_snapshots.alliance_aid), "
                     + $"alliance_tag = IF({newer}, new.alliance_tag, player_snapshots.alliance_tag), "
+                    + $"alliance_rank = IF({newer}, new.alliance_rank, player_snapshots.alliance_rank), "
                     + $"power = IF({newer}, COALESCE(new.power, player_snapshots.power), player_snapshots.power), "
                     + $"kills = IF({newer}, COALESCE(new.kills, player_snapshots.kills), player_snapshots.kills), "
                     + $"tc_level = IF({newer}, COALESCE(new.tc_level, player_snapshots.tc_level), player_snapshots.tc_level), "
+                    + $"loc_hash = IF({newer}, COALESCE(new.loc_hash, player_snapshots.loc_hash), player_snapshots.loc_hash), "
                     + "data_utc = GREATEST(new.data_utc, player_snapshots.data_utc)"
             );
             await db.ExecuteAsync(sql.ToString(), args, ct);

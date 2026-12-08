@@ -20,10 +20,10 @@ public sealed class ScoutPagesJourney(JourneySite site, Browser browser)
         "/scout?type=alliances&compare=1",
         "/scout?type=kingdoms",
         $"/players/{SeededSite.PlayerId}",
-        "/players/search?q=Man",
+        "/intel?type=players&q=Man",
         "/players/compare?ids=134423818,182042648,177028650",
         $"/alliances/{SeededSite.KingdomId}/{SeededSite.AllianceTag}",
-        "/alliances/search?q=NAM",
+        "/intel?type=alliances&q=NAM",
         "/alliances/compare?a=1241:NAM&b=1250:XyZ",
         "/kingdoms",
         $"/kingdoms/{SeededSite.KingdomId}",
@@ -52,11 +52,13 @@ public sealed class ScoutPagesJourney(JourneySite site, Browser browser)
                     Assert.True(scroll <= inner, $"{path} at {width}px in {language}: scrollWidth {scroll} is wider than the window {inner}");
                 }
 
-                // The lookup form, used the way a visitor uses it: type the id, press the button, land on the profile.
-                await journey.GotoAsync("/scout?type=players");
-                await page.GetByLabel(journey.Pick("Governor ID or name", "رقم الحاكم أو الاسم"), new() { Exact = true }).FillAsync(SeededSite.PlayerId);
-                await page.GetByRole(AriaRole.Button, new() { Name = journey.Pick("Look up", "ابحث"), Exact = true }).First.ClickAsync();
-                await Expect(page).ToHaveURLAsync(new Regex($"/players/{SeededSite.PlayerId}$"));
+                // The search, used the way a visitor uses it (S3-c): type a name, press the button, open the first player.
+                await journey.GotoAsync("/intel?type=players");
+                await page.Locator("#search-q").FillAsync("Man");
+                await page.Locator("[data-intel-form] button[type=submit]").First.ClickAsync();
+                await Expect(page).ToHaveURLAsync(new Regex(@"/intel\?.*q=Man"));
+                await page.Locator("[data-search-group=players] a.k-row").First.ClickAsync();
+                await Expect(page).ToHaveURLAsync(new Regex(@"/players/\d+$"));
 
                 await journey.AssertCleanAsync();
             }

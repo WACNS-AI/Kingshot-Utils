@@ -1,0 +1,107 @@
+@using Kingshot_Utils.Features.Notifications
+@using Kingshot_Utils.Features.Notifications.Controllers
+@using Kingshot_Utils.Settings
+@model TypesPage
+@{
+    ViewData["Title"] = L["Admin.Notify.Types.Title"].Value;
+    if (Context.Request.Query["done"] == "reset")
+        ViewData[Kingshot_Utils.Admin.AdminShellKeys.Done] = ("reset", "Admin.Notify.Done.reset");
+    string Field(string typeKey, string field) => SettingsGroupService.FieldPrefix + NotifySettings.TypeKey(typeKey, field);
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
+    var saved = TempData[NotifySettings.TypesGroup + ":" + Kingshot_Utils.Features.AdminSite.Controllers.AdminSettingsGroupController.SavedKey] as string;
+    var hasErrors = TempData[NotifySettings.TypesGroup + ":" + Kingshot_Utils.Features.AdminSite.Controllers.AdminSettingsGroupController.ErrorsKey] is string;
+}
+
+<div class="k-adm-stack">
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Admin.Notify.Types.Heading"].Value, L["Admin.Notify.Types.Help"].Value, null, null, "notify-types-title")' />
+
+    @if (saved is not null)
+    {
+        <partial name="K/_Notice" model='new KNoticeVm("success", L["Settings.Group.Saved"].Value, null)' />
+    }
+
+    @if (hasErrors)
+    {
+        <partial name="K/_Notice" model='new KNoticeVm("error", L["Settings.Group.Errors"].Value, null)' />
+    }
+
+    <k-card>
+        <form method="post" action="/admin/settings/group/@NotifySettings.TypesGroup" data-notify-types>
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="returnUrl" value="/admin/notifications/types" />
+            <k-table caption="@L["Admin.Notify.Types.Heading"].Value" stack-below="0">
+                <thead>
+                    <tr>
+                        <th>@L["Admin.Notify.Types.Type"]</th>
+                        @foreach (var f in NotifySettings.Fields.All)
+                        {
+                            <th>@L[NotifySettings.FieldLabel(f)]</th>
+                        }
+                        <th><span class="k-sr">@L["Admin.Notify.Types.Reset"]</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Rows)
+                    {
+                        var t = row.Type;
+                        var c = row.Config;
+                        <tr data-type="@t.Key">
+                            <th>
+                                <span dir="auto">@L[t.TitleKey]</span>
+                                <span class="k-adm-sub"><code dir="ltr">@t.Key</code> · @L["Notify.Group." + t.Group]</span>
+                                @if (row.Modified)
+                                {
+                                    <span class="k-badge">@L["Settings.Field.Modified"]</span>
+                                }
+                            </th>
+                            @foreach (var (field, value) in Cells(c))
+                            {
+                                var name = Field(t.Key, field);
+                                <td>
+                                    @if (value is bool b)
+                                    {
+                                        <input type="hidden" name="@name" value="false" />
+                                        <input type="checkbox" role="switch" class="k-check-input" name="@name" value="true" checked="@b" aria-label="@L[NotifySettings.FieldLabel(field)] @L[t.TitleKey]" />
+                                    }
+                                    else
+                                    {
+                                        <input class="k-input" type="number" step="1" name="@name" value="@Convert.ToString(value, inv)" aria-label="@L[NotifySettings.FieldLabel(field)] @L[t.TitleKey]" />
+                                    }
+                                </td>
+                            }
+                            <td>
+                                @if (row.Modified)
+                                {
+                                    <button type="submit" class="k-btn k-btn--glass k-btn--sm" formaction="/admin/notifications/types/@t.Key/reset" formnovalidate>@L["Admin.Notify.Types.Reset"]</button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </k-table>
+            <k-button type="submit">@L["Settings.Group.Save"]</k-button>
+        </form>
+    </k-card>
+
+    <k-card>
+        <div class="k-adm-stack">
+            <h2 class="k-adm-card-title">@L["Admin.Notify.Alerts"]</h2>
+            <settings-group group="@NotifySettings.AlertsGroup" return-url="/admin/notifications/types" />
+        </div>
+    </k-card>
+</div>
+
+@functions {
+    private static IEnumerable<(string Field, object Value)> Cells(TypeConfig c) =>
+    [
+        (NotifySettings.Fields.Enabled, c.Enabled),
+        (NotifySettings.Fields.DefaultInApp, c.DefaultInApp),
+        (NotifySettings.Fields.DefaultPush, c.DefaultPush),
+        (NotifySettings.Fields.AllowsTargets, c.AllowsTargets),
+        (NotifySettings.Fields.BatchSeconds, c.BatchSeconds),
+        (NotifySettings.Fields.DedupeMinutes, c.DedupeMinutes),
+        (NotifySettings.Fields.TtlHours, c.TtlHours),
+        (NotifySettings.Fields.IgnoresQuiet, c.IgnoresQuiet),
+        (NotifySettings.Fields.Priority, c.Priority),
+    ];
+}

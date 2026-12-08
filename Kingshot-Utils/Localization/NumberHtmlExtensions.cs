@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using System.Globalization;
 using Microsoft.AspNetCore.Html;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -20,8 +19,6 @@ public static class NumberHtmlExtensions
         (1e6, "Num.Million"),
         (1e3, "Num.Thousand"),
     ];
-
-    private static readonly ConcurrentDictionary<string, NumberFormatInfo> ArabicFormats = new();
 
     /// <summary>Exact value, e.g. 1,032,701,402.</summary>
     public static IHtmlContent Number(this IHtmlHelper html, long? value, bool nullMark = false) =>
@@ -140,28 +137,11 @@ public static class NumberHtmlExtensions
     }
 
     /// <summary>
-    /// The current culture's number format with Latin digits. Arabic gets the Latin-digit convention ("." decimal,
-    /// "," grouping, plain minus) instead of the culture's own separators, which read like each other.
+    /// The number format the page prints with: Latin digits and the separators of <c>i18n.number_styles</c> for the language (Arabic
+    /// gets "." and ","). In a request this is the current culture's own format (<see cref="NumberStyleMiddleware"/> already styled it),
+    /// so this and every raw <c>ToString("N0")</c> agree; elsewhere the same style set is applied.
     /// </summary>
-    public static NumberFormatInfo DisplayFormat()
-    {
-        var culture = CultureInfo.CurrentCulture;
-        if (culture.TwoLetterISOLanguageName != "ar")
-            return culture.NumberFormat;
-        return ArabicFormats.GetOrAdd(
-            culture.Name,
-            _ =>
-            {
-                var f = (NumberFormatInfo)culture.NumberFormat.Clone();
-                f.NumberDecimalSeparator = ".";
-                f.NumberGroupSeparator = ",";
-                f.PercentDecimalSeparator = ".";
-                f.PercentGroupSeparator = ",";
-                f.NegativeSign = "-";
-                return NumberFormatInfo.ReadOnly(f);
-            }
-        );
-    }
+    public static NumberFormatInfo DisplayFormat() => LanguageNumberStyles.Format();
 
     private static IStringLocalizer Localizer(IHtmlHelper html) =>
         html.ViewContext.HttpContext.RequestServices.GetRequiredService<IStringLocalizer<SharedResource>>();

@@ -17,7 +17,7 @@
 <section class="k-hist" data-history="alliance">
     @if (Model.RenamedFrom is { } old)
     {
-        <p class="k-hist-span" data-renamed-from="@old">@L["History.RenamedFrom"] <bdi dir="auto">[@old]</bdi></p>
+        <p class="k-hist-span" data-renamed-from="@old">@L["History.RenamedFrom"] @Html.AllianceTag(old)</p>
     }
     <p class="k-hist-span">@L["History.Span", D(Model.From), D(Model.To)]</p>
     <partial name="~/Views/Shared/Components/History/_HistoryChart.cshtml" model='(Model.Power, Model.Change7d, Model.Change30d, "history-power")' />

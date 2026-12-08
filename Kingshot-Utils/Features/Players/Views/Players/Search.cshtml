@@ -56,7 +56,7 @@ else
                         <a class="k-chip" href="/kingdoms/@hitKid.ToString(inv)" data-hit-kingdom>@L["Search.Kingdom"] <span class="k-num" dir="ltr">@hitKid.ToString(inv)</span></a>
                         @if (h.AllianceTag is { } hitTag)
                         {
-                            <a class="k-chip" href="/alliances/@hitKid.ToString(inv)/@Uri.EscapeDataString(hitTag)" dir="ltr" data-hit-alliance>[@hitTag]</a>
+                            <a class="k-chip" href="/alliances/@hitKid.ToString(inv)/@Uri.EscapeDataString(hitTag)" data-hit-alliance>@Html.AllianceTag(hitTag)</a>
                         }
                     }
                     <partial name="K/_CopyButton" model="gid" />

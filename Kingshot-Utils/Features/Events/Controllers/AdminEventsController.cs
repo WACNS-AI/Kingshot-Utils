@@ -214,7 +214,7 @@ public sealed class AdminEventsController(
             type,
             list,
             SignupReports.Heatmap(list),
-            SignupReports.TierGrid(list, type.TroopTierMax),
+            SignupReports.TierGrid(list, type.TroopTierMax, signups.TroopTypes),
             summary,
             url,
             reliability,

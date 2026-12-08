@@ -149,6 +149,12 @@ public sealed partial class RequestLogMiddleware(
     private const string OriginalEndpointKey = "RequestLog.OriginalEndpoint";
 
     /// <summary>
+    /// <c>HttpContext.Items</c> key a middleware that answers before routing sets to name the route it stands for (the legacy redirects set
+    /// <c>legacy:&lt;old pattern&gt;</c>), because such a request has no matched endpoint. <see cref="RouteOf"/> reads it first.
+    /// </summary>
+    public const string RouteOverrideKey = "RequestLog.RouteOverride";
+
+    /// <summary>
     /// Called in a re-run of the request: a bodiless error re-run as the status page, or an exception re-run as the error
     /// page. The re-run replaces the endpoint, and the feature that names the original endpoint is no longer on the context
     /// when the request is logged, so the original one (null when none matched) is kept in <c>Items</c> here.
@@ -167,6 +173,8 @@ public sealed partial class RequestLogMiddleware(
     /// </summary>
     internal static string? RouteOf(HttpContext context)
     {
+        if (context.Items.TryGetValue(RouteOverrideKey, out var overridden) && overridden is string named && named.Length > 0)
+            return Cap(named, 200);
         var endpoint = context.Items.TryGetValue(OriginalEndpointKey, out var original) ? original as Endpoint : context.GetEndpoint();
         if (endpoint is not RouteEndpoint route)
             return null;

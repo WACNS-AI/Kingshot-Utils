@@ -1,16 +1,20 @@
 @* The verification ladder: what the account unlocks at each step (Link, Verify, Officer-ready). One card, three steps, a check or
    an open circle each; the current step is marked and its button is full width on a phone. Layout uses logical properties only, so
    Arabic needs no extra CSS. States: loading (skeleton), signed out, signed in and not linked, linked, verified, opted out, stale
-   data (a chip, never an error). The "unlocks" lines are the VM's own text when it has any, otherwise the resource text.
+   data (a chip, never an error). The "unlocks" lines are the VM's own text when it has any, otherwise generated from the live
+   eligibility rules (IEligibility.DescribeLadderAsync), otherwise the resource text.
    Usage: <partial name="K/_VerificationLadder" model="VerificationLadderVm.For(me, accessor, now)" /> *@
 @model Kingshot_Utils.Features.Me.VerificationLadderVm
 @using Kingshot_Utils.Features.Me
 @using Kingshot_Utils.Features
 @inject Kingshot_Utils.Localization.SafeSiteSettings SiteSettingsNow
+@inject Kingshot_Utils.Features.Eligibility.IEligibility Eligibility
 @{
     Html.UseModule("k/me"); // the device hint (prefill of data-me-field inputs); it reads the switch below
     var hintOn = (await SiteSettingsNow.GetAsync(Context.RequestAborted)).MeDeviceHintEnabled;
-    string Unlocks(string step, string fallbackKey) => Model.Unlocks is { } u && u.TryGetValue(step, out var t) && !string.IsNullOrWhiteSpace(t) ? t : L[fallbackKey].Value;
+    // "What each step unlocks" follows the live eligibility rules (never written twice); a VM that brings its own text wins, and a rung with no rule shows the resource text.
+    var unlocksText = Model.Unlocks ?? (Model.Loading ? null : Kingshot_Utils.Features.Eligibility.LadderText.Build(await Eligibility.DescribeLadderAsync(Context.RequestAborted), L));
+    string Unlocks(string step, string fallbackKey) => unlocksText is { } u && u.TryGetValue(step, out var t) && !string.IsNullOrWhiteSpace(t) ? t : L[fallbackKey].Value;
     var me = Model.Me;
     var signedIn = me is { IsSignedIn: true };
     var level = me?.Level ?? VerificationLevel.None;
@@ -48,7 +52,7 @@
                         <p class="k-ladder__fact" data-ladder-governor>
                             @if (g.Nickname is { } nick)
                             {
-                                <strong>@nick</strong>
+                                <strong>@Html.PlayerName(nick)</strong>
                             }
                             <span dir="ltr" class="k-num">@g.GovernorId</span>
                             @if (me.Kingdom?.OwnKid is { } kid)
@@ -57,7 +61,7 @@
                             }
                             @if (me.Alliance?.Tag is { } tag)
                             {
-                                <span dir="ltr">[@tag]</span>
+                                @Html.AllianceTag(tag)
                             }
                         </p>
                     }

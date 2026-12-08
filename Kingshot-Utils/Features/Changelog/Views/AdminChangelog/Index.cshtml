@@ -1,0 +1,111 @@
+@using System.Globalization
+@using Kingshot_Utils.Admin
+@using Kingshot_Utils.Features.Changelog
+@using Kingshot_Utils.Localization
+@model AdminChangelogVm
+@{
+    ViewData["Title"] = L["Admin.Changelog.Title"].Value;
+    var inv = CultureInfo.InvariantCulture;
+    var culture = SiteCultures.TryParse(CultureInfo.CurrentUICulture.Name) ?? CultureInfo.CurrentCulture;
+    if (Model.Done is { } done)
+        ViewData[AdminShellKeys.Done] = (done, $"Admin.Changelog.Done.{done}");
+    Func<object?, IHtmlContent> actions = @<text>
+        <k-button kind="filled" href="/admin/changelog/new" k-owner-only data-entry-new>@L["Admin.Changelog.Add"]</k-button>
+    </text>;
+    string KindLabel(string kind) => L[$"Changelog.Kind.{kind}"] is { ResourceNotFound: false } found ? found.Value : kind;
+    var filters = new List<KTabVm> { new(L["Admin.Changelog.Status.All"].Value, "/admin/changelog", Model.Status is null) };
+    foreach (var s in Enum.GetValues<ChangelogStatus>())
+        filters.Add(new KTabVm(L[$"Admin.Changelog.Status.{s}"].Value, "/admin/changelog?status=" + s.ToString().ToLowerInvariant(), Model.Status == s));
+}
+<div class="k-gx">
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Admin.Changelog.Title"].Value, L["Admin.Changelog.Help"].Value, null, actions(null))' />
+    @if (Model.Error is { } error)
+    {
+        <div class="k-notice k-notice--error" role="alert" data-admin-errors="@error">
+            <span class="k-notice__dot" aria-hidden="true"></span>
+            <p class="k-notice__text">@L[$"Admin.Changelog.Error.{error}"]</p>
+        </div>
+    }
+    @if (Model.MissingLanguages.Count > 0)
+    {
+        <div class="k-notice k-notice--warn" role="status" data-changelog-warning>
+            <span class="k-notice__dot" aria-hidden="true"></span>
+            <ul class="k-notice__text k-gx-list">
+                @foreach (var c in Model.MissingLanguages)
+                {
+                    <li>@L["Admin.Changelog.MissingLanguage", c.NativeName]</li>
+                }
+            </ul>
+        </div>
+    }
+    <section class="k-card k-gx-sec" aria-label="@L["Admin.Changelog.Title"]">
+        <partial name="K/_Tabs" model='new KTabsVm(L["Admin.Changelog.FilterLabel"].Value, filters)' />
+        @if (Model.Page.IsEmpty)
+        {
+            <div data-entries-empty>
+                <partial name="K/_Empty" model='new KEmptyVm(L["Admin.Changelog.Empty"].Value, null, null, null)' />
+            </div>
+        }
+        else
+        {
+            <k-table caption="@L["Admin.Changelog.Title"].Value">
+                <thead>
+                <tr>
+                    <th scope="col">@L["Admin.Changelog.Entry"]</th>
+                    <th scope="col">@L["Admin.Changelog.Kind"]</th>
+                    <th scope="col">@L["Admin.Changelog.Status"]</th>
+                    <th scope="col">@L["Admin.Changelog.NavItem"]</th>
+                    <th scope="col"><span class="k-sr">@L["Admin.Changelog.Actions"]</span></th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var e in Model.Page.Items)
+                {
+                    var status = e.StatusAt(Model.NowUtc);
+                    var id = e.Id.ToString(inv);
+                    <tr id="entry-@id" data-entry="@id" data-status="@status.ToString().ToLowerInvariant()">
+                        <th scope="row" data-label="@L["Admin.Changelog.Entry"]">
+                            @foreach (var c in Model.Cultures)
+                            {
+                                <div lang="@c.Name" dir="auto">@(e.Titles.GetValueOrDefault(c.Name) ?? "—")</div>
+                            }
+                        </th>
+                        <td data-label="@L["Admin.Changelog.Kind"]"><span class="k-badge">@KindLabel(e.Kind)</span></td>
+                        <td class="k-gx-mute" data-label="@L["Admin.Changelog.Status"]">
+                            @L[$"Admin.Changelog.Status.{status}"]
+                            <div class="k-gx-small"><time dir="ltr" datetime="@e.PublishedUtc.ToString("yyyy-MM-dd'T'HH:mm'Z'", inv)">@e.PublishedUtc.ToString("yyyy-MM-dd HH:mm", inv) UTC</time></div>
+                        </td>
+                        <td class="k-gx-mute" data-label="@L["Admin.Changelog.NavItem"]">
+                            @if (e.NavItem is { } nav)
+                            {
+                                <code class="k-gx-small" dir="ltr">@nav</code>
+                            }
+                            else
+                            {
+                                <span>—</span>
+                            }
+                        </td>
+                        <td>
+                            <div class="k-gx-actions">
+                                <k-button href="/admin/changelog/@id" data-entry-edit kind="glass" size="sm">@L["Admin.Changelog.Edit"]</k-button>
+                                <k-confirm trigger="@L["Admin.Changelog.Delete"].Value" trigger-label="@($"{L["Admin.Changelog.Delete"].Value} #{id}")" question="@L["Admin.Changelog.DeleteQuestion"].Value" k-owner-only>
+                                    <form method="post" action="/admin/changelog/@id/remove" k-owner-only>
+                                        @Html.AntiForgeryToken()
+                                        <k-button type="submit" data-entry-remove kind="glass" size="sm" class="k-danger">@L["Admin.Changelog.Delete"]</k-button>
+                                    </form>
+                                </k-confirm>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </k-table>
+            <partial name="K/_Pager" model="Model.Pager" />
+        }
+    </section>
+
+    <section class="k-card k-gx-sec" aria-label="@L["Admin.Changelog.Settings"]">
+        <h2 class="k-gx-sub">@L["Admin.Changelog.Settings"]</h2>
+        <settings-group group="changelog" return-url="/admin/changelog" />
+    </section>
+</div>

@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using Kingshot_Utils.Admin;
 using Kingshot_Utils.Features.Events;
+using Kingshot_Utils.Features.Schedule;
 using Kingshot_Utils.Localization;
 using Kingshot_Utils.Settings;
 using Microsoft.AspNetCore.Authorization;
@@ -12,7 +13,8 @@ namespace Kingshot_Utils.Features.Events.Controllers;
 /// <summary>Owner-only: the event types (names per language, teams, questions, repeat rule). Every POST is audited.</summary>
 [Route("admin/event-types")]
 [Authorize(Policy = AdminAuth.EventManagerPolicy)]
-public sealed partial class AdminEventTypesController(EventTypeStore types, ISiteSettingsService settings) : Controller
+public sealed partial class AdminEventTypesController(EventTypeStore types, ISiteSettingsService settings, TimeProvider time, ILogger<AdminEventTypesController>? logger = null)
+    : Controller
 {
     private static readonly string[] DoneCodes = ["saved", "added", "removed"];
     private static readonly string[] ErrorCodes = ["in-use", "missing"];
@@ -75,6 +77,19 @@ public sealed partial class AdminEventTypesController(EventTypeStore types, ISit
         return View("Edit", new AdminEventTypeEditVm(id, form, cultures, errors));
     }
 
+    /// <summary>Shows the next starts of the recurrence typed in the form, without saving anything.</summary>
+    [HttpPost("preview")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Preview([FromForm] EventTypeForm form, long? id, CancellationToken ct)
+    {
+        var errors = new List<string>();
+        var rule = RecurrenceForm.Read(form, errors);
+        if (errors.Count > 0)
+            Response.StatusCode = StatusCodes.Status400BadRequest;
+        var preview = rule is null ? null : RecurrenceForm.Preview(rule, time.GetUtcNow().UtcDateTime, logger);
+        return View("Edit", new AdminEventTypeEditVm(id, form, await CulturesAsync(ct), errors) { Preview = preview });
+    }
+
     [HttpPost("{id:long}/remove")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Remove(long id, CancellationToken ct)
@@ -126,23 +141,7 @@ public sealed partial class AdminEventTypesController(EventTypeStore types, ISit
         if (!In(f.TruegoldMax, 1, 30))
             errors.Add("TruegoldMax");
 
-        RepeatRule? repeat = null;
-        if (f.RepeatEveryDays is not null || !string.IsNullOrWhiteSpace(f.RepeatFirst))
-        {
-            if (
-                !In(f.RepeatEveryDays, 1, 90)
-                || !DateTime.TryParseExact(
-                    f.RepeatFirst?.Trim(),
-                    ["yyyy-MM-dd'T'HH:mm", "yyyy-MM-dd'T'HH:mm:ss"],
-                    CultureInfo.InvariantCulture,
-                    DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal,
-                    out var first
-                )
-            )
-                errors.Add("Repeat");
-            else
-                repeat = new RepeatRule(f.RepeatEveryDays!.Value, DateTime.SpecifyKind(first, DateTimeKind.Utc));
-        }
+        var repeat = RecurrenceForm.Read(f, errors);
 
         if (errors.Count > 0)
             return (null, errors);

@@ -1,4 +1,5 @@
 using Kingshot_Utils.Admin;
+using Kingshot_Utils.Features.Quota;
 using Kingshot_Utils.Features.AdminData;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Keys;
@@ -12,7 +13,7 @@ namespace Kingshot_Utils.Features.AdminData.Controllers;
 /// <summary>Owner-only: where the MightPulse quota goes, and every setting that spends it.</summary>
 [Route("admin/usage")]
 [Authorize(Policy = AdminAuth.StaffPolicy)]
-public sealed class AdminUsageController(ApiCallLog calls, ApiKeyUsageService keyUsage, ISiteSettingsService settings, TimeProvider time)
+public sealed class AdminUsageController(ApiCallLog calls, ApiKeyUsageService keyUsage, ISiteSettingsService settings, TimeProvider time, Kingshot_Utils.Features.Quota.IQuotaGate gate)
     : Controller
 {
     public static readonly string[] RangeOptions = ["24h", "7d", "30d"];
@@ -84,41 +85,41 @@ public sealed class AdminUsageController(ApiCallLog calls, ApiKeyUsageService ke
         if (errors.Count > 0)
             return View("Index", await PageAsync(null, form, current, errors, null, ct));
 
-        await settings.SaveAsync(
-            current with
-            {
-                ApiCallLogRetentionDays = form.ApiCallLogRetentionDays!.Value,
-                InteractiveDailyReserve = form.InteractiveDailyReserve!.Value,
-                BackgroundMaxCallsPerDay = form.BackgroundMaxCallsPerDay!.Value,
-                BackgroundMaxAgeMinutes = form.BackgroundMaxAgeMinutes!.Value,
-                RefreshButtonMaxAgeSeconds = form.RefreshButtonMaxAgeSeconds!.Value,
-                RefreshOnView = form.RefreshOnView,
-                SavedCopyFallback = form.SavedCopyFallback,
-                SavedCopyMaxAgeDays = form.SavedCopyMaxAgeDays!.Value,
-                RefreshHotViews = form.RefreshHotViews!.Value,
-                RefreshHotMinutes = form.RefreshHotMinutes!.Value,
-                RefreshWarmDays = form.RefreshWarmDays!.Value,
-                RefreshWarmHours = form.RefreshWarmHours!.Value,
-                AutoRefreshAgeHours = form.AutoRefreshAgeHours!.Value,
-                AutoRefreshBatchSeconds = form.AutoRefreshBatchSeconds!.Value,
-                BotsMayFetchLive = form.BotsMayFetchLive,
-                BotsTriggerRefresh = form.BotsTriggerRefresh,
-                HomeScoresRefreshMinutes = form.HomeScoresRefreshMinutes!.Value,
-                HomeScoresIdleMinutes = form.HomeScoresIdleMinutes!.Value,
-                KvkGraceMinutes = form.KvkGraceMinutes!.Value,
-                HomeDataRefreshMinutes = form.HomeDataRefreshMinutes!.Value,
-                MightPulseApiEnabled = form.MightPulseApiEnabled,
-                SiteSourceEnabled = form.SiteSourceEnabled,
-                SiteSourceBaseUrl = form.CleanBaseUrl()!,
-                SiteSourceKinds = form.SiteSourceKinds(),
-                SiteSourcePerMinute = form.SiteSourcePerMinute!.Value,
-                SiteSourceMaxAgeMinutes = form.SiteSourceMaxAgeMinutes!.Value,
-                SiteSourceTimeoutSeconds = form.SiteSourceTimeoutSeconds!.Value,
-                SiteSourceMaxWaitSeconds = form.SiteSourceMaxWaitSeconds!.Value,
-                SiteSourceRespectRobots = form.SiteSourceRespectRobots,
-            },
-            ct
-        );
+        var next = current with
+        {
+            ApiCallLogRetentionDays = form.ApiCallLogRetentionDays!.Value,
+            InteractiveDailyReserve = form.InteractiveDailyReserve!.Value,
+            BackgroundMaxCallsPerDay = form.BackgroundMaxCallsPerDay!.Value,
+            BackgroundMaxAgeMinutes = form.BackgroundMaxAgeMinutes!.Value,
+            RefreshButtonMaxAgeSeconds = form.RefreshButtonMaxAgeSeconds!.Value,
+            RefreshOnView = form.RefreshOnView,
+            SavedCopyFallback = form.SavedCopyFallback,
+            SavedCopyMaxAgeDays = form.SavedCopyMaxAgeDays!.Value,
+            RefreshHotViews = form.RefreshHotViews!.Value,
+            RefreshHotMinutes = form.RefreshHotMinutes!.Value,
+            RefreshWarmDays = form.RefreshWarmDays!.Value,
+            RefreshWarmHours = form.RefreshWarmHours!.Value,
+            AutoRefreshAgeHours = form.AutoRefreshAgeHours!.Value,
+            AutoRefreshBatchSeconds = form.AutoRefreshBatchSeconds!.Value,
+            BotsMayFetchLive = form.BotsMayFetchLive,
+            BotsTriggerRefresh = form.BotsTriggerRefresh,
+            HomeScoresRefreshMinutes = form.HomeScoresRefreshMinutes!.Value,
+            HomeScoresIdleMinutes = form.HomeScoresIdleMinutes!.Value,
+            KvkGraceMinutes = form.KvkGraceMinutes!.Value,
+            HomeDataRefreshMinutes = form.HomeDataRefreshMinutes!.Value,
+            MightPulseApiEnabled = form.MightPulseApiEnabled,
+            SiteSourceEnabled = form.SiteSourceEnabled,
+            SiteSourceBaseUrl = form.CleanBaseUrl()!,
+            SiteSourceKinds = form.SiteSourceKinds(),
+            SiteSourcePerMinute = form.SiteSourcePerMinute!.Value,
+            SiteSourceMaxAgeMinutes = form.SiteSourceMaxAgeMinutes!.Value,
+            SiteSourceTimeoutSeconds = form.SiteSourceTimeoutSeconds!.Value,
+            SiteSourceMaxWaitSeconds = form.SiteSourceMaxWaitSeconds!.Value,
+            SiteSourceRespectRobots = form.SiteSourceRespectRobots,
+        };
+        if (await gate.GuardAsync(HttpContext, new Kingshot_Utils.Features.Quota.SettingsChange(next), ct) is { } check)
+            return this.QuotaCheckPage(check, "/admin/usage");
+        await settings.SaveAsync(next, ct);
         return Redirect("/admin/usage?done=saved");
     }
 }

@@ -183,8 +183,9 @@ public class AdminResetPageTests
         using (var status = JsonDocument.Parse(await (await owner.GetAsync("/admin/data/reset/status")).Content.ReadAsStringAsync()))
         {
             Assert.Equal("done", status.RootElement.GetProperty("state").GetString());
-            Assert.Equal(5, status.RootElement.GetProperty("tablesTotal").GetInt32());
-            Assert.Equal(5, status.RootElement.GetProperty("tablesDone").GetInt32());
+            var eventsTables = Kingshot_Utils.Data.Reset.DataGroups.Tables[Kingshot_Utils.Data.Reset.DataGroup.Events].Length; // S2-5 added the schedule's two
+            Assert.Equal(eventsTables, status.RootElement.GetProperty("tablesTotal").GetInt32());
+            Assert.Equal(eventsTables, status.RootElement.GetProperty("tablesDone").GetInt32());
         }
     }
 

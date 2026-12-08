@@ -247,6 +247,11 @@
     user-select: none;
   }
 
+  /* Arabic has no letter-spacing: tracking breaks the joins between letters. */
+  :lang(ar) .k-adm-cat-head {
+    letter-spacing: 0;
+  }
+
   .k-adm-cat-head::-webkit-details-marker {
     display: none;
   }

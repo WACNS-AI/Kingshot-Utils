@@ -1,6 +1,6 @@
 using System.Globalization;
-using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.Kvk;
+using Kingshot_Utils.Settings;
 
 namespace Kingshot_Utils.Features.Home;
 
@@ -26,36 +26,47 @@ public sealed record WarRoomVm(
     IReadOnlyList<CountdownTileVm> Tiles
 );
 
+/// <summary>
+/// The War Room's rules, from the <c>home.war_room.*</c> settings: which situation wins (<see cref="ModeOrder"/>: kvk, event, quiet), the order of the three
+/// tiles (<see cref="TileOrder"/>: reset, next, then) and how soon a coming KvK day may take the third tile (<see cref="KvkSoonHours"/>, 0 = no limit).
+/// </summary>
+public sealed record WarRoomOptions(IReadOnlyList<string> ModeOrder, IReadOnlyList<string> TileOrder, int KvkSoonHours)
+{
+    public static WarRoomOptions From(ISettings? settings) =>
+        new(
+            settings.ValueOf(HomeSettings.WarRoomModeOrder),
+            settings.ValueOf(HomeSettings.WarRoomTileOrder),
+            settings.ValueOf(HomeSettings.WarRoomKvkSoonHours)
+        );
+}
+
 /// <summary>The War Room card on Home: what the kingdom is doing now and three countdowns. Pure; the caller supplies the clock.</summary>
 public static class WarRoomBuilder
 {
-    public static WarRoomVm Build(int kid, KvkVm? kvk, GameCalendarVm? calendar, IReadOnlyList<EventItemVm> apiEvents, DateTime nowUtc)
+    /// <param name="upcoming">The merged schedule (owner events and the game's calendar), soonest first; what already started is skipped here.</param>
+    public static WarRoomVm Build(int kid, KvkVm? kvk, IReadOnlyList<Schedule.ScheduleItem> upcoming, DateTime? nextResetUtc, DateTime nowUtc, WarRoomOptions? options = null)
     {
+        options ??= WarRoomOptions.From(null);
         var kidText = kid.ToString(CultureInfo.InvariantCulture);
 
-        var calendarFuture = (calendar?.Items ?? [])
-            .Where(i => i.StartsUtc > nowUtc)
-            .Select(i => new Upcoming(i.Name, i.StartsUtc))
-            .OrderBy(u => u.Utc)
-            .ThenBy(u => u.Name, StringComparer.Ordinal)
-            .ToList();
-
-        var apiFuture = apiEvents
-            .Select(e => new Upcoming(e.Name, UpcomingEvents.Parse(e.BeginIso)?.UtcDateTime ?? DateTime.MinValue))
-            .Where(u => u.Utc > nowUtc)
-            .OrderBy(u => u.Utc)
-            .ThenBy(u => u.Name, StringComparer.Ordinal)
-            .ToList();
-
-        var allFuture = calendarFuture.Concat(apiFuture).OrderBy(u => u.Utc).ToList();
+        var allFuture = upcoming.Where(i => i.StartsUtc > nowUtc).Select(i => new Upcoming(i.Title, i.StartsUtc)).OrderBy(u => u.Utc).ToList();
         var soonest = allFuture.FirstOrDefault();
         var tileTwoEvent = soonest;
 
         var inProgress = kvk?.Days.FirstOrDefault(d => d.Status == KvkDayStatus.InProgress);
-        var mode =
-            inProgress is not null ? WarRoomMode.KvkPrep
-            : soonest is not null ? WarRoomMode.NextEvent
-            : WarRoomMode.Quiet;
+        var mode = WarRoomMode.Quiet;
+        foreach (var candidate in options.ModeOrder)
+        {
+            var found =
+                candidate == "kvk" && inProgress is not null ? WarRoomMode.KvkPrep
+                : candidate == "event" && soonest is not null ? WarRoomMode.NextEvent
+                : (WarRoomMode?)null;
+            if (found is { } picked)
+            {
+                mode = picked;
+                break;
+            }
+        }
 
         var hasMatchup = kvk is { Bye: false, OpponentKid: not null };
         string subKey;
@@ -101,13 +112,13 @@ public static class WarRoomBuilder
             }
         }
 
-        var resetTile = new CountdownTileVm("HomeKc.Tile.Reset", null, null, calendar?.NextResetUtc, true);
+        var resetTile = new CountdownTileVm("HomeKc.Tile.Reset", null, null, nextResetUtc, true);
         var nextTile = new CountdownTileVm("HomeKc.Tile.NextEvent", null, tileTwoEvent?.Name, tileTwoEvent?.Utc, false);
 
         var kvkSoon = (kvk?.Days ?? [])
             .Where(d => d.Status == KvkDayStatus.Soon)
             .Select(d => new SoonDay(d, UpcomingEvents.Parse(d.BeginIso)?.UtcDateTime ?? DateTime.MinValue))
-            .Where(s => s.Utc > nowUtc)
+            .Where(s => s.Utc > nowUtc && (options.KvkSoonHours == 0 || s.Utc - nowUtc <= TimeSpan.FromHours(options.KvkSoonHours)))
             .OrderBy(s => s.Utc)
             .FirstOrDefault();
 
@@ -131,7 +142,7 @@ public static class WarRoomBuilder
             subArgs,
             leadKey,
             leadArgs,
-            [resetTile, nextTile, thirdTile]
+            options.TileOrder.Select(t => t switch { "reset" => resetTile, "next" => nextTile, _ => thirdTile }).ToList()
         );
     }
 

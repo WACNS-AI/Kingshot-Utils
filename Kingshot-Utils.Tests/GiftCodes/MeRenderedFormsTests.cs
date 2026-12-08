@@ -17,12 +17,12 @@ public class MeRenderedFormsTests
         env.KnowPlayer(Gid);
         var s = await env.PlayerAsync(Gid);
 
-        var page = await (await s.GetAsync("/gift-codes/me")).Content.ReadAsStringAsync();
+        var page = await (await s.GetAsync("/gift-codes")).Content.ReadAsStringAsync();
         var register = RenderedForm.One(page, "/gift-codes/me/register");
         Assert.Empty(register.Offered); // the ID is the signed-in player's own: no box to type one
         var res = await register.SubmitAsync(s);
 
-        Assert.Equal("/gift-codes/me?done=registered", res.Headers.Location!.OriginalString);
+        Assert.Equal("/gift-codes?done=registered", res.Headers.Location!.OriginalString);
         Assert.NotNull(await env.Players.GetAsync(Gid));
     }
 
@@ -35,16 +35,16 @@ public class MeRenderedFormsTests
         await env.Players.RegisterSelfAsync(Gid);
         var s = await env.PlayerAsync(Gid);
 
-        var page = await (await s.GetAsync("/gift-codes/me")).Content.ReadAsStringAsync();
+        var page = await (await s.GetAsync("/gift-codes")).Content.ReadAsStringAsync();
         var redeem = RenderedForm.One(page, "/gift-codes/me/redeem");
         Assert.Equal(["codeId", "governorId"], redeem.Offered);
         Assert.Equal(Gid, redeem.ValueOf("governorId"));
         Assert.Equal(code.ToString(), redeem.ValueOf("codeId"));
         var started = await redeem.SubmitAsync(s);
-        Assert.StartsWith("/gift-codes/me?run=", started.Headers.Location!.OriginalString);
+        Assert.StartsWith("/gift-codes?run=", started.Headers.Location!.OriginalString);
         Assert.True(await Eventually.UntilAsync(async () => await env.StatusAsync(code, Gid) == "success"));
 
-        var after = await (await s.GetAsync("/gift-codes/me")).Content.ReadAsStringAsync();
+        var after = await (await s.GetAsync("/gift-codes")).Content.ReadAsStringAsync();
         var remove = RenderedForm.One(after, "/gift-codes/me/remove");
         Assert.Matches("<button[^>]*k-danger[^>]*data-me-remove|<button[^>]*data-me-remove[^>]*k-danger", after); // the last confirm looks dangerous
         // The form sits in a closed k-confirm, so the first press only asks; the second press submits.
@@ -56,7 +56,7 @@ public class MeRenderedFormsTests
         Assert.Equal(Gid, remove.ValueOf("governorId"));
         var removed = await remove.SubmitAsync(s);
         Assert.Equal(HttpStatusCode.Redirect, removed.StatusCode);
-        Assert.Equal("/gift-codes/me?done=removed", removed.Headers.Location!.OriginalString);
+        Assert.Equal("/gift-codes?done=removed", removed.Headers.Location!.OriginalString);
         Assert.Null(await env.Players.GetAsync(Gid));
     }
 }

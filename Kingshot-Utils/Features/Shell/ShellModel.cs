@@ -33,7 +33,8 @@ public sealed record ShellModel(
     DateTime NowUtc,
     ShellOptions Options,
     IReadOnlyList<MeLink> MeLinks,
-    int CodesBadge
+    int CodesBadge,
+    Changelog.NavDotSet Dots
 )
 {
     public bool SignedIn => UserId is not null;

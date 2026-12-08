@@ -891,6 +891,19 @@ public sealed record SiteSettings
     /// <summary>Catalog key <c>me.cache_seconds</c>: how long a user's Me snapshot is kept in memory (0 turns it off). Default 60.</summary>
     public int MeCacheSeconds { get; init; } = 60;
 
+    // ---------------------------------------------------------------- Sensitive data (shield, burn; Admin → Users, "Me") --
+
+    public const int MinSensitiveShieldMaxAgeMinutes = 1;
+    public const int MaxSensitiveShieldMaxAgeMinutes = 1440;
+    public const int MinSensitiveMaxFutureDays = 1;
+    public const int MaxSensitiveMaxFutureDays = 365;
+
+    /// <summary>Catalog key <c>sensitive.shield_max_age_minutes</c>: a stored copy older than this shows shield status as "may have changed". Default 60.</summary>
+    public int SensitiveShieldMaxAgeMinutes { get; init; } = 60;
+
+    /// <summary>Catalog key <c>sensitive.max_future_days</c>: a shield or burn end time further ahead than this is ignored as bad data. Default 30.</summary>
+    public int SensitiveMaxFutureDays { get; init; } = 30;
+
     /// <summary>Catalog key <c>me.default_time_zone</c>: the IANA time zone for users who have none. Default UTC.</summary>
     public string MeDefaultTimeZone { get; init; } = "UTC";
 

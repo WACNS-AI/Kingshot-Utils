@@ -1,0 +1,114 @@
+@using System.Globalization
+@using Kingshot_Utils.Admin
+@using Kingshot_Utils.GameData
+@using Kingshot_Utils.Features.AdminData
+@model GameImportVm
+@{
+    var table = Model.Table;
+    ViewData["Title"] = L["Admin.GameData.ImportTitle"].Value;
+    ViewData[AdminShellKeys.Section] = "gamedata";
+    var inv = CultureInfo.InvariantCulture;
+    var preview = Model.Preview;
+    string N(int v) => v.ToString("N0", inv);
+    // Only a handful of invalid rows are listed in full; the counts above say how many there are in all.
+    var listed = preview?.Rows.Where(r => r.Status == GameImportStatus.Invalid).Take(100).ToList() ?? [];
+    Func<object?, Microsoft.AspNetCore.Html.IHtmlContent> back =
+        @<text><k-button kind="glass" href="/admin/game-data/@table.Slug">@L["Admin.GameData.BackToTable"]</k-button></text>;
+}
+
+<partial name="K/_PageHeader" model='new KPageHeaderVm(L["Admin.GameData.ImportTitle"].Value, table.Name(Model.Language), null, back(null))' />
+
+<div class="k-ad-panes">
+    @if (Model.Error is { } err)
+    {
+        <div data-import-error="@err">
+            <partial name="K/_Notice" model='new KNoticeVm("error", L["Admin.GameData.ImportError." + err, Model.ErrorDetail ?? "", Model.MaxKb.ToString(inv)].Value, null)' />
+        </div>
+    }
+
+    @if (preview is null)
+    {
+        <k-card class="k-ad-panel" role="region" aria-labelledby="gd-upload">
+            <header class="k-ad-head">
+                <h2 class="k-ad-title" id="gd-upload">@L["Admin.GameData.ImportUpload"]</h2>
+            </header>
+            <p class="k-ad-lede">@L["Admin.GameData.ImportHelp", Model.MaxRows.ToString("N0", inv), Model.MaxKb.ToString("N0", inv)]</p>
+            <p class="k-ad-mute" dir="ltr">@GameCsv.KeyColumn, @string.Join(", ", table.Columns.Select(c => c.Key))</p>
+            <form method="post" action="/admin/game-data/@table.Slug/import" enctype="multipart/form-data" class="k-ad-form" data-game-import-upload>
+                @Html.AntiForgeryToken()
+                <k-field label="@L["Admin.GameData.ImportFile"].Value">
+                    <input id="gd-file" name="file" type="file" accept=".csv,text/csv,text/plain" required />
+                </k-field>
+                <div class="k-ad-actions">
+                    <k-button type="submit">@L["Admin.GameData.ImportCheck"]</k-button>
+                </div>
+            </form>
+        </k-card>
+    }
+    else
+    {
+        var invalid = preview.Count(GameImportStatus.Invalid);
+        <k-card class="k-ad-panel" role="region" aria-labelledby="gd-preview">
+            <header class="k-ad-head">
+                <h2 class="k-ad-title" id="gd-preview">@L["Admin.GameData.ImportPreview"]</h2>
+            </header>
+            <div class="k-ad-stats" role="group" aria-label="@L["Admin.GameData.ImportPreview"]">
+                <div data-stat="added"><partial name="K/_Stat" model='new KStatVm(L["Admin.GameData.Count.Added"].Value, N(preview.Count(GameImportStatus.Added)), null, 0, null)' /></div>
+                <div data-stat="changed"><partial name="K/_Stat" model='new KStatVm(L["Admin.GameData.Count.Changed"].Value, N(preview.Count(GameImportStatus.Changed)), null, 0, null)' /></div>
+                <div data-stat="unchanged"><partial name="K/_Stat" model='new KStatVm(L["Admin.GameData.Count.Unchanged"].Value, N(preview.Count(GameImportStatus.Unchanged)), null, 0, null)' /></div>
+                <div data-stat="invalid"><partial name="K/_Stat" model='new KStatVm(L["Admin.GameData.Count.Invalid"].Value, N(invalid), null, 0, null)' /></div>
+            </div>
+            @if (invalid > 0)
+            {
+                <div data-import-blocked="true"><partial name="K/_Notice" model='new KNoticeVm("error", L["Admin.GameData.ImportBlocked"].Value, null)' /></div>
+                <k-table caption="@L["Admin.GameData.ImportInvalidRows"].Value" stack-below="0">
+                    <thead>
+                        <tr>
+                            <th>@L["Admin.GameData.Line"]</th>
+                            <th>@L["Admin.GameData.RowKey"]</th>
+                            <th>@L["Admin.GameData.ImportProblems"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in listed)
+                        {
+                            <tr data-import-row="@r.Line.ToString(inv)">
+                                <td class="k-num">@r.Line.ToString(inv)</td>
+                                <td dir="ltr">@r.Key</td>
+                                <td>
+                                    @foreach (var e in r.Errors)
+                                    {
+                                        <span class="k-badge k-badge--warn">@(e.Column.Length == 0 ? "" : e.Column + ": ")@L["Admin.GameData.Err." + e.Code]</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </k-table>
+                @if (invalid > listed.Count)
+                {
+                    <p class="k-ad-mute">@L["Admin.GameData.ImportMore", N(invalid - listed.Count)]</p>
+                }
+                <div class="k-ad-actions">
+                    <a href="/admin/game-data/@table.Slug/import">@L["Admin.GameData.ImportAgain"]</a>
+                </div>
+            }
+            else if (!preview.CanApply)
+            {
+                <partial name="K/_Empty" model='new KEmptyVm(L["Admin.GameData.ImportNoRows"].Value, null, "/admin/game-data/" + table.Slug + "/import", L["Admin.GameData.ImportAgain"].Value)' />
+            }
+            else
+            {
+                <p class="k-ad-mute">@L["Admin.GameData.ImportApplyHelp"]</p>
+                <form method="post" action="/admin/game-data/@table.Slug/import/apply" class="k-ad-form" data-game-import-apply>
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="token" value="@Model.Token" />
+                    <div class="k-ad-actions">
+                        <k-button type="submit">@L["Admin.GameData.ImportApply"]</k-button>
+                        <a href="/admin/game-data/@table.Slug/import">@L["Admin.GameData.ImportAgain"]</a>
+                    </div>
+                </form>
+            }
+        </k-card>
+    }
+</div>

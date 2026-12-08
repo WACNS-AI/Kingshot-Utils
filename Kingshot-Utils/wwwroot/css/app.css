@@ -132,6 +132,11 @@
     --k-series-4: #ff9f0a;
     --k-series-5: #ff6bb5;
     --k-series-6: #ffe14d;
+    --k-tier-1: #8e8e96;
+        --k-tier-2: #30d158;
+        --k-tier-3: #3e8bff;
+        --k-tier-4: #b04bff;
+        --k-tier-5: #ff9f0a;
     --k-alliance-l: 0.78;
     --k-alliance-c: 0.14;
   }
@@ -162,6 +167,11 @@
     --k-series-4: #b45309;
     --k-series-5: #c2227a;
     --k-series-6: #727200;
+    --k-tier-1: #6b6b73;
+    --k-tier-2: #1a7f37;
+    --k-tier-3: #0a60c2;
+    --k-tier-4: #7e2bd8;
+    --k-tier-5: #b45309;
     --k-alliance-l: 0.48;
     --k-alliance-c: 0.17;
   }
@@ -193,6 +203,11 @@
       --k-series-4: #b45309;
       --k-series-5: #c2227a;
       --k-series-6: #727200;
+      --k-tier-1: #6b6b73;
+      --k-tier-2: #1a7f37;
+      --k-tier-3: #0a60c2;
+      --k-tier-4: #7e2bd8;
+      --k-tier-5: #b45309;
       --k-alliance-l: 0.48;
       --k-alliance-c: 0.17;
     }
@@ -224,6 +239,11 @@
     --k-series-4: #7cc4ff;
     --k-series-5: #ff6bb5;
     --k-series-6: #c39bff;
+    --k-tier-1: #8e8e96;
+        --k-tier-2: #30d158;
+        --k-tier-3: #3e8bff;
+        --k-tier-4: #b04bff;
+        --k-tier-5: #ff9f0a;
     --k-alliance-l: 0.76;
     --k-alliance-c: 0.15;
   }
@@ -254,6 +274,11 @@
     --k-series-4: #ff7a7a;
     --k-series-5: #c39bff;
     --k-series-6: #e6e65c;
+    --k-tier-1: #8e8e96;
+        --k-tier-2: #30d158;
+        --k-tier-3: #3e8bff;
+        --k-tier-4: #b04bff;
+        --k-tier-5: #ff9f0a;
     --k-alliance-l: 0.78;
     --k-alliance-c: 0.14;
   }
@@ -284,6 +309,11 @@
     --k-series-4: #ff8a3d;
     --k-series-5: #ff7ad1;
     --k-series-6: #b8a2ff;
+    --k-tier-1: #ffffff;
+    --k-tier-2: #ffffff;
+    --k-tier-3: #ffffff;
+    --k-tier-4: #ffffff;
+    --k-tier-5: #ffffff;
     --k-alliance-l: 0.88;
     --k-alliance-c: 0.16;
   }
@@ -435,6 +465,22 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* R2: a number is isolated and whole, so "#4", "-5%", "+3" and "07:33 UTC" never flip or part from their sign in Arabic. */
+  .num,
+  data.num,
+  data.k-num {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  data.num {
+    white-space: nowrap;
+  }
+
+  .k-num {
+    unicode-bidi: isolate;
+  }
+
   .k-text-2 {
     color: var(--k-text-2);
   }
@@ -449,7 +495,7 @@
 /* The same reset for the headings and numbers that component and page rules track (a later layer wins whatever the selector weight, so
    a reset in k-base would lose to them). */
 @layer k-utilities {
-  :lang(ar) :is(.k-brand, .k-page-title, .k-cal__title, .k-home-title, .k-home-hero-title, .k-stat__value, .k-home-gift-count, .k-plan-price) {
+  :lang(ar) :is(.k-brand, .k-page-title, .k-cal__title, .k-home-title, .k-home-hero-title, .k-stat__value, .k-home-gift-count, .k-plan-price, .k-gameart__mark) {
     letter-spacing: 0;
   }
 }
@@ -971,6 +1017,7 @@
   }
 
   .k-acct-btn {
+    position: relative; /* holds the changelog's corner dot */
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1367,6 +1414,46 @@
     .k-subnav {
       display: block;
     }
+  }
+}
+/* An action with its reason (K/_ActionWithReason): the button, then why it is off, a link to fix it, and "and N more" in a small fold. */
+@layer k-components {
+  .k-action {
+    display: grid;
+    gap: var(--k-space-1);
+    justify-items: start;
+    max-inline-size: 100%;
+  }
+
+  .k-action form,
+  form.k-action {
+    margin: 0;
+  }
+
+  .k-action__why,
+  .k-action__hint {
+    margin: 0;
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-action__cta {
+    margin-inline-start: var(--k-space-1);
+    font-weight: 600;
+  }
+
+  .k-action__more {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-action__more summary {
+    cursor: pointer;
+  }
+
+  .k-action__more ul {
+    margin: var(--k-space-1) 0 0;
+    padding-inline-start: var(--k-space-4);
   }
 }
 /* Buttons: filled (accent gradient), glass, plain. Every size keeps the 44px tap height; "sm" only tightens the padding. */
@@ -2628,10 +2715,74 @@
     color: var(--k-win);
   }
 }
+/* Game art: hero portraits, gear icons, flags, avatars (K/_GameArt). Size with --k-gameart-size, ring with --k-gameart-tier (both set by the partial). */
+@layer k-components {
+  .k-gameart {
+    --k-gameart-c: var(--k-gameart-tier, var(--k-text-2));
+    position: relative;
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    box-sizing: border-box;
+    inline-size: var(--k-gameart-size, 4rem);
+    block-size: var(--k-gameart-size, 4rem);
+    overflow: hidden;
+    border: 2px solid var(--k-gameart-c);
+    border-radius: var(--k-radius-md);
+    background-color: var(--k-surface);
+  }
+
+  .k-gameart--avatar {
+    border-radius: 50%;
+  }
+
+  .k-gameart__img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .k-gameart--mono {
+    background-image: linear-gradient(145deg, color-mix(in srgb, var(--k-gameart-c) 50%, var(--k-surface)), color-mix(in srgb, var(--k-gameart-c) 18%, var(--k-surface)));
+    color: var(--k-text);
+    user-select: none;
+  }
+
+  /* The faint pointed shield behind the letters. */
+  .k-gameart--mono::before {
+    content: "";
+    position: absolute;
+    inset: 18% 22%;
+    background: currentcolor;
+    opacity: 0.12;
+    clip-path: polygon(50% 0, 100% 14%, 100% 58%, 50% 100%, 0 58%, 0 14%);
+  }
+
+  .k-gameart__mark {
+    position: relative;
+    font-size: calc(var(--k-gameart-size, 4rem) * 0.38);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: 0.02em;
+  }
+
+  .k-gameart__glyph {
+    position: relative;
+    inline-size: 60%;
+    block-size: 60%;
+  }
+
+  [data-theme="contrast"] .k-gameart--mono {
+    background-image: none;
+  }
+}
 /* Table: .k-table inside .k-table-wrap, written by <k-table>. Cells carry data-label for the phone stacking; stacking happens
    below 640px (or never: stack-below="0"), the values KTableTagHelper.StackWidths allows. */
 @layer k-components {
   .k-table-wrap {
+    /* The containing block of what is positioned inside (a .k-sr label in a header cell), so the scroller clips it instead of
+       the page scrolling sideways to reach it. */
+    position: relative;
     inline-size: 100%;
     overflow-x: auto;
     border: 1px solid var(--k-line);
@@ -3510,7 +3661,7 @@
     text-wrap: balance;
   }
 }
-/* Spotlight search: the buttons in the shell's search slots, the dialog with its combobox and results, and the /search page.
+/* Spotlight search: the buttons in the shell's search slots, the dialog with its combobox and results, and the /intel page.
    Colours are tokens only; every number that matters for touch is at least --k-tap. */
 @layer k-components {
   /* --- Buttons: top bar on desktop, a round button above the tab bar on a phone --- */
@@ -3873,6 +4024,194 @@
     padding-block: var(--k-space-2);
     color: var(--k-accent-2);
     font-weight: 600;
+  }
+
+  /* --- Recents, sign-in lines, loading and error states in the dialog --- */
+  .k-spot-recent {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .k-spot-recent .k-spot-opt {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
+
+  .k-spot-x,
+  .k-spot-clear,
+  .k-spot-retry {
+    border: 0;
+    background: none;
+    color: var(--k-text-2);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .k-spot-x {
+    min-inline-size: var(--k-tap);
+    min-block-size: var(--k-tap);
+    border-radius: var(--k-radius-md);
+    font-size: var(--k-text-lg);
+  }
+
+  .k-spot-x:hover,
+  .k-spot-clear:hover,
+  .k-spot-retry:hover {
+    color: var(--k-text);
+  }
+
+  .k-spot-clear,
+  .k-spot-retry {
+    padding-inline: var(--k-space-2);
+    color: var(--k-accent-2);
+    font-size: var(--k-text-xs);
+    font-weight: 600;
+  }
+
+  .k-spot-skeleton {
+    display: grid;
+    gap: var(--k-space-2);
+    padding: var(--k-space-3);
+  }
+
+  .k-spot-skeleton span {
+    display: block;
+    block-size: 1.25rem;
+    border-radius: var(--k-radius-sm);
+    background: color-mix(in srgb, var(--k-text-2) 18%, var(--k-surface));
+  }
+
+  .k-spot-skeleton[hidden] {
+    display: none;
+  }
+
+  .k-spot-all {
+    margin: 0;
+    padding: var(--k-space-2) var(--k-space-4);
+    border-block-start: 1px solid var(--k-line);
+  }
+
+  .k-spot-all a {
+    display: inline-block;
+    padding-block: var(--k-space-2);
+  }
+
+  .k-spot-signin a,
+  .k-search-signin a,
+  .k-spot-all a {
+    color: var(--k-accent-2);
+    font-weight: 600;
+  }
+
+  /* --- The /intel page: type chips, filters, recents --- */
+  .k-intel-types {
+    display: flex;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    gap: var(--k-space-2);
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .k-intel-chip input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .k-intel-chip {
+    position: relative;
+  }
+
+  .k-intel-chip span,
+  .k-intel-active-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--k-space-1);
+    min-block-size: var(--k-tap);
+    padding-inline: var(--k-space-3);
+    border: 1px solid var(--k-line-strong);
+    border-radius: var(--k-radius-pill);
+    color: var(--k-text);
+    font-size: var(--k-text-sm);
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .k-intel-chip input:checked + span {
+    border-color: var(--k-accent);
+    background: color-mix(in srgb, var(--k-accent) 18%, var(--k-surface));
+  }
+
+  .k-intel-chip input:focus-visible + span {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: 2px;
+  }
+
+  .k-intel-filters {
+    flex: 1 1 100%;
+  }
+
+  .k-intel-filters summary {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--k-space-1);
+    min-block-size: var(--k-tap);
+    color: var(--k-accent-2);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .k-intel-filter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: var(--k-space-3);
+    padding-block: var(--k-space-2);
+  }
+
+  .k-intel-clear {
+    display: inline-block;
+    padding: var(--k-space-2) 0;
+    border: 0;
+    background: none;
+    color: var(--k-accent-2);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .k-intel-active {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--k-space-2);
+    margin: 0 0 var(--k-space-4);
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-intel-recents-list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-intel-recents-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--k-space-2);
+  }
+
+  .k-intel-recents-list a {
+    flex: 1 1 auto;
+    min-block-size: var(--k-tap);
+    padding-block: var(--k-space-2);
+    color: var(--k-text);
+    text-decoration: none;
   }
 }
 /* Pass card: the identity card of a player or an alliance. Gradient card, a sheen that drifts across it (off with reduced
@@ -5193,6 +5532,104 @@
     font-size: var(--k-text-sm);
   }
 }
+/* What's new (/changelog) and the "new" dot that menu items carry. Cards, chips and the pager do most of the work. */
+@layer k-components {
+  /* The dot: a small accent circle next to a label, or on the corner of an icon button. The spoken word is a .k-sr next to it. */
+  .k-dot {
+    display: inline-block;
+    flex: none;
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    margin-inline-start: var(--k-space-1);
+    border-radius: var(--k-radius-pill);
+    background: var(--k-accent);
+    vertical-align: middle;
+  }
+
+  .k-dot--corner {
+    position: absolute;
+    inset-block-start: 0.1rem;
+    inset-inline-end: 0.1rem;
+    box-sizing: content-box;
+    margin: 0;
+    border: 2px solid var(--k-surface);
+  }
+}
+
+@layer k-pages {
+  .k-chlog {
+    display: grid;
+    gap: var(--k-space-4);
+    align-content: start;
+  }
+
+  .k-chlog-month {
+    margin: var(--k-space-3) 0 0;
+    font-size: var(--k-text-lg);
+    font-weight: 700;
+  }
+
+  .k-chlog-list {
+    display: grid;
+    gap: var(--k-space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-chlog-entry {
+    display: grid;
+    gap: var(--k-space-2);
+    scroll-margin-block-start: 5rem;
+  }
+
+  .k-chlog-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-2);
+  }
+
+  .k-chlog-date {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-chlog-anchor {
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+    margin-inline-start: auto;
+    color: var(--k-text-2);
+    text-decoration: none;
+  }
+
+  .k-chlog-title {
+    margin: 0;
+    font-size: var(--k-text-lg);
+    font-weight: 650;
+  }
+
+  .k-chlog-body {
+    display: grid;
+    gap: var(--k-space-2);
+    overflow-wrap: anywhere;
+  }
+
+  .k-chlog-body p,
+  .k-chlog-body ul {
+    margin: 0;
+  }
+
+  .k-chlog-body ul {
+    padding-inline-start: var(--k-space-4);
+  }
+
+  .k-chlog-try {
+    margin: 0;
+  }
+}
 /* Error and status pages (404, 410, 500): a large quiet code above the page header, the actions, and the reference to quote. */
 @layer k-pages {
   .k-status {
@@ -5571,8 +6008,100 @@
 
   .k-hours {
     display: grid;
+    gap: var(--k-space-3);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+  }
+
+  .k-hours__block {
+    display: grid;
+    gap: var(--k-space-1);
+    align-content: start;
+  }
+
+  .k-hours__label {
+    color: var(--k-text-2);
+    font-size: var(--k-text-xs);
+  }
+
+  .k-hours__cells {
+    display: grid;
+    gap: var(--k-space-1);
+    grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr));
+  }
+
+  .k-su-presets {
+    display: flex;
+    flex-wrap: wrap;
     gap: var(--k-space-2);
-    grid-template-columns: repeat(auto-fill, minmax(3.5rem, 1fr));
+  }
+
+  .k-su-presets[hidden] {
+    display: none;
+  }
+
+  .k-su-fill {
+    display: grid;
+    gap: var(--k-space-1);
+  }
+
+  .k-su-meter {
+    inline-size: 100%;
+    block-size: 0.5rem;
+    appearance: none;
+    border: 0;
+    border-radius: var(--k-radius-pill);
+    background: var(--k-surface);
+    accent-color: var(--k-text-2);
+    overflow: hidden;
+  }
+
+  .k-su-meter::-webkit-progress-bar {
+    background: var(--k-surface);
+  }
+
+  .k-su-meter::-webkit-progress-value {
+    background: var(--k-text-2);
+  }
+
+  .k-su-meter::-moz-progress-bar {
+    background: var(--k-text-2);
+  }
+
+  .k-su-meter.is-full {
+    accent-color: var(--k-accent);
+  }
+
+  .k-su-meter.is-full::-webkit-progress-value {
+    background: var(--k-accent);
+  }
+
+  .k-su-meter.is-full::-moz-progress-bar {
+    background: var(--k-accent);
+  }
+
+  .k-su-quick {
+    display: grid;
+    gap: var(--k-space-3);
+  }
+
+  .k-su-who,
+  .k-su-line {
+    margin: 0;
+  }
+
+  .k-su-join {
+    min-inline-size: 12rem;
+  }
+
+  .k-su-join[aria-disabled="true"] {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .k-su-reason {
+    margin: 0;
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
   }
 
   .k-hour {
@@ -5718,6 +6247,45 @@
     font-weight: 700;
   }
 
+  .k-gifts__heading {
+    margin: 0;
+    font-size: var(--k-text-lg);
+  }
+
+  /* My panel's buttons: Claim all, Copy all, Copy unclaimed and the official link wrap on a phone. */
+  .k-gifts__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--k-space-2) var(--k-space-3);
+  }
+
+  .k-gifts__official {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--k-tap);
+  }
+
+  .k-gifts .k-btn[data-copied] {
+    border-color: var(--k-win);
+  }
+
+  /* Tones of the expiry line: the soon and urgent limits are the owner's settings. */
+  .k-giftcode__expiry--soon {
+    color: var(--k-warn);
+  }
+
+  .k-giftcode__expiry--urgent,
+  .k-giftcode__expiry--expired {
+    color: var(--k-loss);
+  }
+
+  .k-giftcode__still,
+  .k-giftcode__count {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
   .k-gifts .k-btn[hidden] {
     display: none;
   }
@@ -5733,8 +6301,8 @@
     padding: 0;
   }
 
-  /* li only: the inline code chip is the separate .k-code-chip; the card is the only .k-code and uses the text font (only .k-code__text is mono). */
-  li.k-code {
+  /* li only: the inline code chip is the separate .k-code-chip; the card is .k-giftcode and uses the text font (only .k-giftcode__text is mono). */
+  li.k-giftcode {
     container-type: inline-size;
     display: flex;
     flex-direction: column;
@@ -5747,19 +6315,19 @@
     box-shadow: var(--k-shadow-1);
   }
 
-  .k-code--new {
+  .k-giftcode--new {
     border-color: var(--k-accent);
   }
 
-  .k-code--claimed {
+  .k-giftcode--claimed {
     opacity: 0.8;
   }
 
-  .k-code--past {
+  .k-giftcode--past {
     opacity: 0.7;
   }
 
-  .k-code__copy {
+  .k-giftcode__copy {
     display: flex;
     flex-direction: column;
     align-items: stretch;
@@ -5779,19 +6347,19 @@
       background-color var(--k-dur-base) var(--k-ease-out);
   }
 
-  .k-code__copy:hover {
+  .k-giftcode__copy:hover {
     border-style: solid;
     border-color: var(--k-accent);
   }
 
-  .k-code__copy:focus-visible {
+  .k-giftcode__copy:focus-visible {
     outline: var(--k-focus-width) solid var(--k-focus);
     outline-offset: 2px;
   }
 
   /* A mono glyph is about .6em wide plus .02em of spacing, so the code is sized from the card's inner width and its length
      and stays on one line. */
-  .k-code__text {
+  .k-giftcode__text {
     overflow: hidden;
     font-family: var(--k-font-mono); /* Latin code */
     font-variant-numeric: tabular-nums;
@@ -5802,7 +6370,7 @@
     font-size: clamp(0.6875rem, calc((100cqi - 3rem) / (var(--k-len, 12) * 0.64)), 1.375rem); /* Latin code */
   }
 
-  .k-code__hint {
+  .k-giftcode__hint {
     display: inline-flex;
     flex: none;
     align-items: center;
@@ -5812,7 +6380,7 @@
     font-size: var(--k-text-sm);
   }
 
-  .k-code__icon {
+  .k-giftcode__icon {
     fill: none;
     stroke: currentcolor;
     stroke-width: 1.6;
@@ -5821,52 +6389,52 @@
   }
 
   /* Idle shows the copy icon and "Copy"; the other two states are shown in turn. */
-  .k-code__icon--done,
-  .k-code__icon--failed,
-  .k-code__label--done,
-  .k-code__label--failed {
+  .k-giftcode__icon--done,
+  .k-giftcode__icon--failed,
+  .k-giftcode__label--done,
+  .k-giftcode__label--failed {
     display: none;
   }
 
-  .k-code__copy[data-copied] {
+  .k-giftcode__copy[data-copied] {
     border-style: solid;
     border-color: var(--k-win);
     background-color: color-mix(in srgb, var(--k-win) 10%, transparent);
   }
 
-  .k-code__copy[data-copied] .k-code__hint {
+  .k-giftcode__copy[data-copied] .k-giftcode__hint {
     color: var(--k-win);
   }
 
-  .k-code__copy[data-copied] .k-code__icon--copy,
-  .k-code__copy[data-copied] .k-code__label--idle,
-  .k-code__copy[data-copy-failed] .k-code__icon--copy,
-  .k-code__copy[data-copy-failed] .k-code__label--idle {
+  .k-giftcode__copy[data-copied] .k-giftcode__icon--copy,
+  .k-giftcode__copy[data-copied] .k-giftcode__label--idle,
+  .k-giftcode__copy[data-copy-failed] .k-giftcode__icon--copy,
+  .k-giftcode__copy[data-copy-failed] .k-giftcode__label--idle {
     display: none;
   }
 
-  .k-code__copy[data-copied] .k-code__icon--done,
-  .k-code__copy[data-copied] .k-code__label--done,
-  .k-code__copy[data-copy-failed] .k-code__icon--failed,
-  .k-code__copy[data-copy-failed] .k-code__label--failed {
+  .k-giftcode__copy[data-copied] .k-giftcode__icon--done,
+  .k-giftcode__copy[data-copied] .k-giftcode__label--done,
+  .k-giftcode__copy[data-copy-failed] .k-giftcode__icon--failed,
+  .k-giftcode__copy[data-copy-failed] .k-giftcode__label--failed {
     display: inline;
   }
 
-  .k-code__copy[data-copy-failed] {
+  .k-giftcode__copy[data-copy-failed] {
     border-style: solid;
     border-color: var(--k-loss);
     background-color: color-mix(in srgb, var(--k-loss) 10%, transparent);
   }
 
-  .k-code__copy[data-copy-failed] .k-code__hint {
+  .k-giftcode__copy[data-copy-failed] .k-giftcode__hint {
     color: var(--k-loss);
   }
 
-  .k-code__copy[data-copied] .k-code__icon--done {
-    animation: k-code-pop var(--k-dur-base) var(--k-ease-out);
+  .k-giftcode__copy[data-copied] .k-giftcode__icon--done {
+    animation: k-giftcode-pop var(--k-dur-base) var(--k-ease-out);
   }
 
-  @keyframes k-code-pop {
+  @keyframes k-giftcode-pop {
     from {
       transform: scale(0.6);
     }
@@ -5877,7 +6445,7 @@
   }
 
   /* Two lines reserved, so a card with a "New" badge is no taller than one without. */
-  .k-code__meta {
+  .k-giftcode__meta {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -5886,15 +6454,15 @@
     margin: 0;
   }
 
-  .k-code__expiry,
-  .k-code__found {
+  .k-giftcode__expiry,
+  .k-giftcode__found {
     display: inline-flex;
     flex-wrap: wrap;
     align-items: baseline;
     gap: var(--k-space-1) var(--k-space-2);
   }
 
-  .k-code__expiry-label {
+  .k-giftcode__expiry-label {
     color: var(--k-text-2);
     font-size: var(--k-text-sm);
   }

@@ -65,15 +65,15 @@ public class ComponentCssRegressionTests
     [Fact]
     public void The_inline_code_chip_stays_on_one_line_and_is_not_a_size_contained_card()
     {
-        // .k-code is the gift card only (an li with container-type: inline-size); the inline chip is .k-code-chip (it used to share the
+        // .k-giftcode is the gift card only (an li with container-type: inline-size); the inline chip is .k-code-chip (it used to share the
         // class, and that containment on the home page's chip squeezed KINGDOM2026 to one character per line. The card rule is scoped to li, the chip is nowrap.
         var gifts = Css("60-gifts.css");
         Assert.DoesNotMatch(@"(?<![\w.-])\.k-code\s*\{[^}]*container-type", gifts);
-        Assert.Matches(@"li\.k-code\s*\{[^}]*container-type:\s*inline-size", gifts);
+        Assert.Matches(@"li\.k-giftcode\s*\{[^}]*container-type:\s*inline-size", gifts);
         Assert.Matches(@"span\.k-code-chip,\s*code\.k-code-chip\s*\{[^}]*white-space:\s*nowrap", Css("60-accounts.css"));
 
         var built = Built("app.css");
-        Assert.Matches(@"li\.k-code\s*\{[^}]*container-type:\s*inline-size", built);
+        Assert.Matches(@"li\.k-giftcode\s*\{[^}]*container-type:\s*inline-size", built);
         Assert.Matches(@"span\.k-code-chip,\s*code\.k-code-chip\s*\{[^}]*white-space:\s*nowrap", built);
     }
 

@@ -2,14 +2,14 @@
    idle "Copy", copied (check, "Copied", success tone), failed ("Select it to copy", loss tone). The label is aria-hidden: the result is
    spoken through #copy-status. Model: the code. *@
 @model string
-<button type="button" class="k-code__copy" data-copy="@Model" aria-label="@L["Copy.Label", Model]">
-    <code class="k-code__text" dir="ltr" style="--k-len:@Model.Length">@Model</code>
-    <span class="k-code__hint" aria-hidden="true">
-        <svg class="k-code__icon k-code__icon--copy" viewBox="0 0 16 16" width="16" height="16" focusable="false"><rect x="5" y="5" width="8.5" height="9" rx="1.5"/><path d="M3 10.5V3.5A1.5 1.5 0 0 1 4.5 2H10"/></svg>
-        <svg class="k-code__icon k-code__icon--done" viewBox="0 0 16 16" width="16" height="16" focusable="false"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>
-        <svg class="k-code__icon k-code__icon--failed" viewBox="0 0 16 16" width="16" height="16" focusable="false"><path d="M4 4l8 8M12 4l-8 8"/></svg>
-        <span class="k-code__label k-code__label--idle">@L["GiftCodes.TapToCopy"]</span>
-        <span class="k-code__label k-code__label--done">@L["Copy.Done"]</span>
-        <span class="k-code__label k-code__label--failed">@L["GiftCodes.CopyFailedHint"]</span>
+<button type="button" class="k-giftcode__copy" data-copy="@Model" aria-label="@L["Copy.Label", Model]">
+    <code class="k-giftcode__text" dir="ltr" style="--k-len:@Model.Length">@Model</code>
+    <span class="k-giftcode__hint" aria-hidden="true">
+        <svg class="k-giftcode__icon k-giftcode__icon--copy" viewBox="0 0 16 16" width="16" height="16" focusable="false"><rect x="5" y="5" width="8.5" height="9" rx="1.5"/><path d="M3 10.5V3.5A1.5 1.5 0 0 1 4.5 2H10"/></svg>
+        <svg class="k-giftcode__icon k-giftcode__icon--done" viewBox="0 0 16 16" width="16" height="16" focusable="false"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>
+        <svg class="k-giftcode__icon k-giftcode__icon--failed" viewBox="0 0 16 16" width="16" height="16" focusable="false"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+        <span class="k-giftcode__label k-giftcode__label--idle">@L["GiftCodes.TapToCopy"]</span>
+        <span class="k-giftcode__label k-giftcode__label--done">@L["Copy.Done"]</span>
+        <span class="k-giftcode__label k-giftcode__label--failed">@L["GiftCodes.CopyFailedHint"]</span>
     </span>
 </button>

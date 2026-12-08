@@ -34,7 +34,10 @@ public record KingdomDto
     public long? PlayerCount { get; init; }
     public long? Located { get; init; }
     public long? ActivePlayers { get; init; }
+    // The snake-case policy writes a name with a digit without its underscore (Active7d -> "active7d"), so these carry the API's names.
+    [System.Text.Json.Serialization.JsonPropertyName("active_7d")]
     public long? Active7d { get; init; }
+    [System.Text.Json.Serialization.JsonPropertyName("active_30d")]
     public long? Active30d { get; init; }
     public long? AllianceCount { get; init; }
     public long? GovPower { get; init; }
@@ -56,7 +59,9 @@ public record KingdomDto
     public long? MigrantScore { get; init; }
     public long? MysticTrial { get; init; }
     public long? MasterPower { get; init; }
+    [System.Text.Json.Serialization.JsonPropertyName("power_gain_7d")]
     public long? PowerGain7d { get; init; }
+    [System.Text.Json.Serialization.JsonPropertyName("tc_pushers_7d")]
     public long? TcPushers7d { get; init; }
     public long? AgeDays { get; init; }
     public string? OpenedOn { get; init; }

@@ -32,7 +32,7 @@
             <p class="k-pass__line">
                 @if (!string.IsNullOrWhiteSpace(Model.Tag))
                 {
-                    <span class="k-chip k-pass__tag" dir="auto">@Model.Tag</span>
+                    <span class="k-chip k-pass__tag"><bdi dir="ltr">@Model.Tag</bdi></span>
                 }
                 @if (Model.Kid is { } kid)
                 {

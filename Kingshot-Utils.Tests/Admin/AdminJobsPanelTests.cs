@@ -19,7 +19,7 @@ public class AdminJobsPanelTests
     private static readonly DateTimeOffset Now = new(2026, 11, 29, 12, 0, 0, TimeSpan.Zero);
     private static readonly TimeSpan Stall = TimeSpan.FromMinutes(30);
 
-    private static readonly string[] Order = [JobNames.Crawler, JobNames.RosterSync, JobNames.GiftRedeem, JobNames.GiftCodes, JobNames.SearchRebuild];
+    private static readonly string[] Order = [JobNames.Crawler, JobNames.RosterSync, JobNames.GiftRedeem, JobNames.GiftCodes, JobNames.SearchRebuild, JobNames.ChangeDetection, JobNames.ScheduleMapping];
 
     private static JobStatusRow Row(string job, JobState state, DateTimeOffset? updated = null, string? error = null) =>
         new(job, state, null, Now.AddMinutes(-5), error, null, null, null, updated ?? Now);
@@ -27,7 +27,7 @@ public class AdminJobsPanelTests
     // --------------------------------------------------------------- the rows --
 
     [Fact]
-    public void All_five_jobs_are_listed_in_order_even_when_none_has_reported()
+    public void All_jobs_are_listed_in_order_even_when_none_has_reported()
     {
         var rows = JobRows.Build([], Now, Stall);
 
@@ -54,7 +54,7 @@ public class AdminJobsPanelTests
         );
 
         Assert.Equal(
-            [JobDisplay.Stalled, JobDisplay.Failed, JobDisplay.Paused, JobDisplay.Off, JobDisplay.Idle],
+            [JobDisplay.Stalled, JobDisplay.Failed, JobDisplay.Paused, JobDisplay.Off, JobDisplay.Idle, JobDisplay.NotRun, JobDisplay.NotRun],
             rows.Select(r => r.State)
         );
     }
@@ -132,6 +132,8 @@ public class AdminJobsPanelTests
             sp.GetRequiredService<CrawlerJob>(),
             jobs,
             sp.GetRequiredService<ISiteSettingsService>(),
+            sp.GetRequiredService<Kingshot_Utils.Features.AdminSite.INeedsYouService>(),
+            sp.GetRequiredService<Kingshot_Utils.Settings.ISettings>(),
             time,
             NullLogger<AdminOverviewService>.Instance
         );
@@ -157,7 +159,7 @@ public class AdminJobsPanelTests
         Assert.False(overview.Jobs!.Unknown);
         Assert.Equal(Order, overview.Jobs.Rows.Select(r => r.Job));
         Assert.Equal(
-            [JobDisplay.NotRun, JobDisplay.Failed, JobDisplay.Idle, JobDisplay.Stalled, JobDisplay.NotRun],
+            [JobDisplay.NotRun, JobDisplay.Failed, JobDisplay.Idle, JobDisplay.Stalled, JobDisplay.NotRun, JobDisplay.NotRun, JobDisplay.NotRun],
             overview.Jobs.Rows.Select(r => r.State)
         );
         Assert.Equal(4, overview.Jobs.Rows[2].Backlog);
@@ -178,7 +180,7 @@ public class AdminJobsPanelTests
 
         Assert.True(overview.Jobs!.Unknown);
         Assert.Empty(overview.Jobs.Rows);
-        Assert.Equal(9, overview.Items.Count);
+        Assert.Equal(7, overview.Items.Count); // the nine tiles less claims and codes, which the Needs you queue (on by default) carries
         Assert.DoesNotContain(overview.Items, i => i.Id.StartsWith("job-", StringComparison.Ordinal));
     }
 
@@ -199,7 +201,7 @@ public class AdminJobsPanelTests
     }
 
     [Fact]
-    public async Task Page_lists_all_five_rows_with_states_times_and_an_encoded_folded_error()
+    public async Task Page_lists_all_rows_with_states_times_and_an_encoded_folded_error()
     {
         using var f = new SiteFactory().WithConfig("Jobs:Enabled", "false");
         var db = f.Services.GetRequiredService<IMySqlDb>();
@@ -213,7 +215,7 @@ public class AdminJobsPanelTests
         var html = await (await owner.GetAsync("/admin")).Content.ReadAsStringAsync();
 
         var panel = Panel(html);
-        Assert.Equal(5, System.Text.RegularExpressions.Regex.Matches(panel, "data-job=\"").Count);
+        Assert.Equal(JobNames.All.Count, System.Text.RegularExpressions.Regex.Matches(panel, "data-job=\"").Count);
         Assert.True(panel.IndexOf("data-job=\"crawler\"", StringComparison.Ordinal) < panel.IndexOf("data-job=\"roster-sync\"", StringComparison.Ordinal));
         var crawler = Row(panel, "crawler");
         Assert.Contains("data-state=\"Idle\"", crawler);

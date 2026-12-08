@@ -11,6 +11,7 @@
 @inject Kingshot_Utils.Features.AllianceAccents.AllianceAccentStore Accents
 @inject Kingshot_Utils.Features.Accounts.CurrentVisitor Visitor
 @inject Kingshot_Utils.Features.History.HistoryService History
+@inject Kingshot_Utils.Settings.ISettings Catalog
 @{
     var data = Model.Page;
     var a = data.Model;
@@ -159,7 +160,7 @@
             </div>
             <div class="k-stat" data-stat="members">
                 <p class="k-stat__label">@L["Alliances.Members"]</p>
-                <p class="k-stat__value k-num"><span dir="ltr">@(a.MemberCount is { } count ? L["Alliances.MembersOfCap", count.ToString(inv), Kingshot_Utils.Features.Home.AllianceSummaryVm.MemberCap.ToString(inv)].Value : rankNa)</span></p>
+                <p class="k-stat__value k-num"><span dir="ltr">@(a.MemberCount is { } count ? L["Alliances.MembersOfCap", count.ToString(inv), Catalog.Current(Kingshot_Utils.Features.Home.HomeSettings.AllianceMemberCap).ToString(inv)].Value : rankNa)</span></p>
             </div>
             <div class="k-stat" data-stat="change-7d">
                 <p class="k-stat__label">@L["Alliances.Change7d"]</p>

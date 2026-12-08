@@ -4,6 +4,8 @@ using Kingshot_Utils.Data;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.Paging;
 using Kingshot_Utils.Features.SitePages;
+using Kingshot_Utils.Features.Eligibility;
+using Kingshot_Utils.Features.Me;
 using Kingshot_Utils.Settings;
 
 namespace Kingshot_Utils.Features.GiftCodes.Redeem;
@@ -69,6 +71,7 @@ public sealed class GiftRedeemService(
     GiftCodeStore codes,
     IMightPulseClient mightPulse,
     Kingshot_Utils.Features.Privacy.IPlayerPrivacy privacy,
+    IEligibility eligibility,
     ISiteSettingsService settings,
     TimeProvider time,
     ILogger<GiftRedeemService>? logger = null
@@ -453,7 +456,11 @@ public sealed class GiftRedeemService(
             return new LookupResult.NotFound();
         if (!result.IsOk || result.Value!.Kid is not { } kid)
             return new LookupResult.Unknown();
-        if (!GiftCodePlayers.MayRegister(result.Value, s))
+        // The redeem-time re-check: no request here, and the registrant's sign-in is not asked again, only the target data (kingdom, alliance).
+        var allowed = await eligibility
+            .EvaluateTargetAsync(new EligibilityRequest(EligibilityActions.GiftCodesRegister, governorId, GovernorFactsReader.From(result.Value)), ct)
+            .ConfigureAwait(false);
+        if (!allowed.Allowed)
         {
             var source = await db.QuerySingleOrDefaultAsync<string>(
                 "SELECT source FROM gift_code_players WHERE governor_id = @governorId", new { governorId }, ct: ct);

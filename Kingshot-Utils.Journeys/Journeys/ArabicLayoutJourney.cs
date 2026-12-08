@@ -41,7 +41,7 @@ public sealed class ArabicLayoutJourney(JourneySite site, Browser browser)
     /// even when its text wraps. A Range over the element's contents gives one rectangle per line fragment; fragments whose top is
     /// within 2px of each other are one line. Takes the selector of the scope to search ("body" for the page).
     /// </summary>
-    private const string OneLineScript = """
+    internal const string OneLineScript = """
         (scope) => {
           // .k-num itself is not here yet: column headers (th.k-num) and two-score cells may wrap by design, and a countdown digit
           // (.k-cd__val) is a roll strip that stacks two digits. Making every number one line is S8-f's rule R2.
@@ -67,7 +67,7 @@ public sealed class ArabicLayoutJourney(JourneySite site, Browser browser)
         """;
 
     /// <summary>The other five checks of the page; each problem is one sentence naming the element.</summary>
-    private const string PageChecksScript = """
+    internal const string PageChecksScript = """
         () => {
           const bad = [];
           const name = (el) => el.tagName.toLowerCase() + (el.className ? '.' + String(el.className).trim().split(/\s+/).join('.') : '');

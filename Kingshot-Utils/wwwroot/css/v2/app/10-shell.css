@@ -334,6 +334,7 @@
   }
 
   .k-acct-btn {
+    position: relative; /* holds the changelog's corner dot */
     display: inline-flex;
     align-items: center;
     justify-content: center;

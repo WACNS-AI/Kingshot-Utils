@@ -17,7 +17,7 @@ public class AdminMenuCategoriesTests
         var monitoring = AdminNavigation.Categories.Single(c => c.Id == "monitoring").Sections.Select(s => s.Id).ToList();
         Assert.Equal(["status", "traffic", "errors", "logs", "sitelog", "audit"], monitoring);
         var settings = AdminNavigation.Categories.Single(c => c.Id == "site").Sections.Select(s => s.Id).ToList();
-        Assert.Equal(["settings", "controls", "password", "blocking", "style"], settings);
+        Assert.Equal(["settings", "allsettings", "controls", "password", "blocking", "languages", "style"], settings);
         Assert.Equal(["overview"], AdminNavigation.Categories.Single(c => c.Id == "overview").Sections.Select(s => s.Id).ToList());
     }
 
@@ -59,8 +59,9 @@ public class AdminMenuCategoriesTests
             var res = await owner.GetAsync(section.Href);
             Assert.True(res.StatusCode == HttpStatusCode.OK, $"{section.Href} returned {(int)res.StatusCode}");
         }
-        Assert.DoesNotContain("data-admin-cat=\"gamedata\"", html);
-        Assert.DoesNotContain("data-admin-cat=\"notifications\"", html);
+        Assert.Contains("data-admin-cat=\"gamedata\"", html); // S2-7b fills it with the game-data tables
+        // Notifications now holds the notifier's Channels and Alert types pages (S6-1), so its category is drawn.
+        Assert.Contains("data-admin-cat=\"notifications\"", html);
         Assert.Contains("data-admin-cat=\"monitoring\"", html);
         Assert.Contains("data-admin-find", html);
         // Every link carries its label for Find a page.

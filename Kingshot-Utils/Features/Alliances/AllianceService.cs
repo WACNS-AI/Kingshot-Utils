@@ -1,6 +1,7 @@
 using System.Globalization;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Dtos;
+using Kingshot_Utils.Settings;
 using Microsoft.Extensions.Options;
 
 namespace Kingshot_Utils.Features.Alliances;
@@ -9,7 +10,8 @@ namespace Kingshot_Utils.Features.Alliances;
 public sealed class AllianceService(
     IMightPulseClient client,
     IOptions<MightPulseOptions> options,
-    Kingshot_Utils.Features.Images.ImageStore? images = null
+    Kingshot_Utils.Features.Images.ImageStore? images = null,
+    Kingshot_Utils.Settings.ISettings? catalog = null
 )
 {
     private readonly Uri _assetOrigin = ApiAssetUrl.Origin(options.Value);
@@ -42,7 +44,7 @@ public sealed class AllianceService(
             return new(side.Status, null, side.IsStale, side.AgeSeconds, side.RetryAfter, side.ResourceKey, side.DataTime, side.ErrorCode);
         }
 
-        return new(MightPulseStatus.Ok, AllianceCompare.Build(ma, mb), stale, age, retry, pa.ResourceKey, pa.DataTime,
+        return new(MightPulseStatus.Ok, AllianceCompare.Build(ma, mb, catalog.ValueOf(AllianceSettings.TcBucketBounds), catalog.ValueOf(AllianceSettings.PowerBandCount)), stale, age, retry, pa.ResourceKey, pa.DataTime,
             SavedCopyPolicy.OldestCode((pa.ErrorCode, pa.AgeSeconds), (pb.ErrorCode, pb.AgeSeconds)));
     }
 

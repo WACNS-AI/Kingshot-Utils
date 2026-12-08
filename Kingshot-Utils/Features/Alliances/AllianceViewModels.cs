@@ -1,3 +1,5 @@
+using Kingshot_Utils.Settings;
+
 namespace Kingshot_Utils.Features.Alliances;
 
 /// <summary>One roster row. Stats are nullable: null renders as "not available", never as 0.</summary>
@@ -52,7 +54,7 @@ public sealed record AllianceSideVm
 
     public long? MaxPower { get; init; }
 
-    /// <summary>Members per Town Center bucket, keyed by <see cref="AllianceCompare.TcBucketLabels"/>.</summary>
+    /// <summary>Members per Town Center bucket, keyed by the bucket labels of <see cref="AllianceCompareVm.TcBucketLabels"/>.</summary>
     public IReadOnlyDictionary<string, int> TcBuckets { get; init; } = new Dictionary<string, int>();
 
     /// <summary>Ten counts: band i holds members whose power is in [i*10%, (i+1)*10%) of this alliance's max.</summary>
@@ -60,7 +62,14 @@ public sealed record AllianceSideVm
 }
 
 /// <param name="SplitPercentForA">A's share of the two combined powers (0 to 100); null unless both totals are known and above 0.</param>
-public sealed record AllianceCompareVm(AllianceSideVm A, AllianceSideVm B, double? SplitPercentForA = null);
+public sealed record AllianceCompareVm(AllianceSideVm A, AllianceSideVm B, double? SplitPercentForA = null)
+{
+    /// <summary>The Town Center bucket labels in display order (the keys of each side's <see cref="AllianceSideVm.TcBuckets"/>).</summary>
+    public IReadOnlyList<string> TcBucketLabels { get; init; } = AllianceCompare.TcBucketLabels();
+
+    /// <summary>How many power bands each side's <see cref="AllianceSideVm.PowerBands"/> has.</summary>
+    public int PowerBandCount { get; init; } = AllianceSettings.PowerBandCount.DefaultOf();
+}
 
 /// <summary>The route parameters of a details page.</summary>
 /// <param name="RemovedIds">Governor IDs on the removal list: their roster rows stay (totals) but show no name or link.</param>

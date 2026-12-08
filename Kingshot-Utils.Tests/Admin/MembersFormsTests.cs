@@ -171,7 +171,7 @@ public class MembersFormsTests
         const string url = "/admin/plans";
 
         var html = await PageAsync(owner, url);
-        string[] planFields = [Token, "displayPrice", "enabled", "isDefault", "minAge", "name", "perHour", "rank"];
+        string[] planFields = [Token, "displayPrice", "enabled", "isDefault", "minAge", "name", "perHour", "rank", "rateMultiplier"];
         var defaultPlan = (await plans.ListAsync()).Single(p => p.IsDefault);
         var defaultForm = RenderedForm.One(html, $"/admin/plans/{defaultPlan.Id}/save");
         Assert.Equal(planFields, defaultForm.Names);
@@ -180,7 +180,7 @@ public class MembersFormsTests
         Assert.Equal("true", defaultForm.ValueOf("isDefault"));
         Assert.Empty(RenderedForm.With(html, $"/admin/plans/{defaultPlan.Id}/delete"));
         Assert.Equal(
-            [Token, "displayPrice", "enabled", "isDefault", "key", "minAge", "name", "perHour", "rank"],
+            [Token, "displayPrice", "enabled", "isDefault", "key", "minAge", "name", "perHour", "rank", "rateMultiplier"],
             RenderedForm.One(html, "/admin/plans/add").Names
         );
 
@@ -280,18 +280,19 @@ public class MembersFormsTests
         var html = await PageAsync(owner, url);
         var featureForms = RenderedForm.With(html, "/admin/access/save");
         Assert.Equal(FeatureCatalog.All.Count, featureForms.Count);
-        Assert.All(featureForms, form => Assert.Equal([Token, "audience", "featureKey"], form.Names));
+        Assert.All(featureForms, form => Assert.Equal([Token, "alsoPlan", "featureKey", "level"], form.Names));
 
         var form = featureForms.Single(x => x.ValueOf("featureKey") == "kvk.matchups");
-        Assert.Equal("everyone", form.ValueOf("audience"));
-        var save = await form.SubmitAsync(owner, url, new Dictionary<string, string?> { ["audience"] = "owner" });
+        Assert.Equal("everyone", form.ValueOf("level"));
+        Assert.Equal("", form.ValueOf("alsoPlan"));
+        var save = await form.SubmitAsync(owner, url, new Dictionary<string, string?> { ["level"] = "owner" });
         Assert.Equal("/admin/access?done=saved", Loc(save));
         Assert.Equal("owner", (await f.Services.GetRequiredService<FeatureAccessStore>().GetAllAsync())["kvk.matchups"]);
         // Reloaded, the select shows what was saved.
         var again = RenderedForm
             .With(await PageAsync(owner, url), "/admin/access/save")
             .Single(x => x.ValueOf("featureKey") == "kvk.matchups");
-        Assert.Equal("owner", again.ValueOf("audience"));
+        Assert.Equal("owner", again.ValueOf("level"));
 
         // The site-wide sign-in switch posts the opposite of its current state.
         var signIn = RenderedForm.One(await PageAsync(owner, url), "/admin/access/sign-in");
@@ -469,14 +470,16 @@ public class MembersFormsTests
         await RenderedForm
             .With(await PageAsync(owner, url), "/admin/access/save")
             .Single(x => x.ValueOf("featureKey") == "kvk.matchups")
-            .SubmitAsync(owner, url, new Dictionary<string, string?> { ["audience"] = "plan:gone" });
+            .SubmitAsync(owner, url, new Dictionary<string, string?> { ["level"] = "owner", ["alsoPlan"] = "gone" });
         Assert.True(await plans.DeleteAsync((await plans.ListAsync()).Single(p => p.Key == "gone").Id));
 
         var html = await PageAsync(owner, url);
         var form = RenderedForm.With(html, "/admin/access/save").Single(x => x.ValueOf("featureKey") == "kvk.matchups");
         // The orphan option is selected, so pressing Save does not silently change the audience.
-        Assert.Equal("plan:gone", form.ValueOf("audience"));
-        Assert.Contains("value=\"plan:gone\" selected", html);
+        Assert.Equal("owner", form.ValueOf("level"));
+        Assert.Equal("gone", form.ValueOf("alsoPlan"));
+        Assert.Contains("value=\"gone\" selected", html);
+        Assert.Equal("plan:gone", (await f.Services.GetRequiredService<FeatureAccessStore>().GetAllAsync())["kvk.matchups"]);
     }
 
     // ---- Removals ----

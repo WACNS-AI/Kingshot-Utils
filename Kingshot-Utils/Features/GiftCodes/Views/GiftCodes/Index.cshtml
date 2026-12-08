@@ -2,13 +2,27 @@
 @using Kingshot_Utils.Features.GiftCodes
 @using Kingshot_Utils.Paging
 @model GiftCodesPageVm
+@inject TimeProvider Clock
 @{
     PageModules.Use(Context, PageModules.Countdown);
+    PageModules.Use(Context, PageModules.ClaimRun);
     PageModules.Use(Context, "k/copy-state");
     ViewData["Title"] = L["GiftCodes.Title"].Value;
     ViewData[PreviewKeys.Description] = L["GiftCodes.Preview"].Value;
     var inv = CultureInfo.InvariantCulture;
     const string ExpiryFormat = "yyyy-MM-dd'T'HH:mm:ss'Z'";
+    var panel = Model.Panel;
+    var card = panel?.Card;
+    var run = card?.Run;
+    var bad = Model.Notice is "invalid-id" or "not-found" or "not-allowed" or "captcha" or "not-registered" or "code-not-active" or "result-invalid" or "result-rejected" or "result-dead";
+    string Ago(DateTime utc, DateTime now)
+    {
+        var minutes = (int)Math.Max(0, (now - utc).TotalMinutes);
+        return minutes < 120
+            ? L["GiftCodes.Ago.Minutes", Math.Max(1, minutes).ToString(inv)].Value
+            : L["GiftCodes.Ago.Hours", (minutes / 60).ToString(inv)].Value;
+    }
+    var nowUtc = Clock.GetUtcNow().UtcDateTime;
 
     // The past fold's body: the ended codes, or why there are none. The fold itself decides whether it shows this or its load link.
     Func<object?, IHtmlContent> pastBody = @<text>
@@ -24,11 +38,11 @@
                 <ul class="k-codes" aria-label="@L["GiftCodes.Past.ListLabel"]">
                     @foreach (var c in past.Items)
                     {
-                        <li class="k-code k-code--past" data-giftcode-past="@c.Code">
+                        <li class="k-giftcode k-giftcode--past" data-giftcode-past="@c.Code">
                             <partial name="_CodeCopy" model="c.Code" />
-                            <p class="k-code__meta">
+                            <p class="k-giftcode__meta">
                                 <span class="k-badge" data-giftcode-ended>@L["GiftCodes.Past.Ended"]</span>
-                                <partial name="_CodeExpiry" model="c.ExpiresUtc" />
+                                <partial name="_CodeExpiry" model="(c.ExpiresUtc, ExpiryTone.None)" />
                                 <partial name="_CodeFound" model="c.FoundUtc" />
                             </p>
                         </li>
@@ -38,6 +52,25 @@
             }
         }
     </text>;
+    // The remove form sits inside a k-confirm: removing the ID asks first (the question is the help text).
+    Func<object?, IHtmlContent> removeBody = @<text>
+        <form method="post" action="/gift-codes/me/remove">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="governorId" value="@card?.GovernorId" />
+            <k-button kind="glass" type="submit" class="k-danger" data-me-remove>@L["GiftCodes.Me.Remove"]</k-button>
+        </form>
+    </text>;
+}
+@section Head {
+    @if (run is { Active: true })
+    {
+        @* While the run is going the page follows it: the script polls, or reloads at this interval without fetch; without scripts the refresh does it. *@
+        <meta name="retry-after" content="@Model.PollSeconds.ToString(inv)" />
+        <noscript><meta http-equiv="refresh" content="@Math.Max(Model.PollSeconds, 2).ToString(inv)" /></noscript>
+    }
+}
+@section Scripts {
+    <partial name="_RecaptchaScript" model="Model.Recaptcha" />
 }
 
 <partial name="K/_PageHeader" model='new KPageHeaderVm(L["GiftCodes.Title"].Value, Model.Intro is null ? L["GiftCodes.Lede"].Value : null)' />
@@ -48,6 +81,162 @@
 {
     @* The owner's own intro replaces the standard lede; it is their text, so it reads in its own direction. *@
     <p class="k-page-lead" dir="auto" data-giftcodes-intro>@Model.Intro</p>
+}
+
+@if (run is { Active: true })
+{
+    <div class="k-notice k-notice--info" role="status" data-me-run="@run.Id.ToString(inv)" data-claim-run="@run.Id.ToString(inv)" data-claim-status="@run.Status"
+         data-poll-seconds="@Model.PollSeconds.ToString(inv)" data-claim-done="reload">
+        <span class="k-notice__dot" aria-hidden="true"></span>
+        <p class="k-notice__text" data-claim-progress data-progress-text="@L["Home.Claim.Progress"].Value">@L["Home.Claim.Progress", run.Done.ToString(inv), run.Total.ToString(inv)]</p>
+        <k-button kind="glass" size="sm" data-claim-reload hidden>@L["Problem.Reload"]</k-button>
+    </div>
+}
+@* "busy" is said while a run is active, so a notice shows beside the run's progress, not instead of it. *@
+@if (Model.Notice is { } notice && (run is not { Active: true } || notice == "busy"))
+{
+    <div data-me-notice="@notice">
+        <partial name="K/_Notice" model='new KNoticeVm(bad ? "error" : "info", L[$"GiftCodes.Me.Notice.{notice}"].Value!, null)' />
+    </div>
+}
+else if (run is { Total: > 1, Result: { } result })
+{
+    <div data-claim-result>
+        <partial name="K/_Notice" model='new KNoticeVm(result.Attention > 0 ? "warn" : "success", string.Format(CultureInfo.CurrentCulture, L["HomeKc.Gift.Result"].Value, result.Redeemed, result.Already) + (result.Attention > 0 ? " " + string.Format(CultureInfo.CurrentCulture, L["HomeKc.Gift.Attention"].Value, result.Attention) : ""), null)' />
+    </div>
+}
+
+@if (Model.RunsPaused && panel is not null)
+{
+    <div data-me-paused>
+        <partial name="K/_Notice" model='new KNoticeVm("warn", L["GiftCodes.Me.RunsPaused"].Value!, Model.RedeemPageUrl, L["GiftCodes.RedeemLink"].Value)' />
+    </div>
+}
+
+@if (Model.StatusFailed)
+{
+    <div data-me-status-failed>
+        <partial name="K/_Notice" model='new KNoticeVm("warn", L["GiftCodes.My.LoadFailed"].Value!, null)' />
+    </div>
+}
+
+@* ------------------------------------------------------------------ My panel *@
+@if (panel is not null && card is not null)
+{
+    switch (card.State)
+    {
+        case GiftPanelState.SignedOut:
+            <k-card kind="glass" data-me-signed-out>
+                <section class="k-gifts__panel" aria-labelledby="my-panel">
+                    <h2 id="my-panel" class="k-gifts__heading">@L["GiftCodes.My.Title"]</h2>
+                    <p>@L["GiftCodes.My.SignIn"]</p>
+                    <div><k-button href="/signin?returnUrl=@Uri.EscapeDataString("/gift-codes")">@L["Action.Cta.SignIn"]</k-button></div>
+                </section>
+            </k-card>
+            break;
+        case GiftPanelState.NoPlayer:
+            <k-card kind="glass" data-me-needs-link>
+                <section class="k-gifts__panel" aria-labelledby="my-panel">
+                    <h2 id="my-panel" class="k-gifts__heading">@L["GiftCodes.My.Title"]</h2>
+                    <p>@L["GiftCodes.My.Link"]</p>
+                    <div><k-button href="/account#acct-player">@L["Action.Cta.Link"]</k-button></div>
+                </section>
+            </k-card>
+            break;
+        case GiftPanelState.NotRegistered when panel.Own:
+            <k-card kind="glass" data-me-register-card>
+                <section class="k-gifts__panel" aria-labelledby="my-panel">
+                    <h2 id="my-panel" class="k-gifts__heading">@L["GiftCodes.My.Title"]</h2>
+                    <p>@Html.Raw(string.Format(CultureInfo.CurrentCulture, L["GiftCodes.My.Register"].Value, "<bdi>" + System.Net.WebUtility.HtmlEncode(card.Name ?? card.GovernorId) + "</bdi>"))</p>
+                    <p class="k-gifts__note">@L["GiftCodes.Me.YourId"] <span dir="ltr" class="k-num" data-me-own-id>@card.GovernorId</span>
+                        · <a href="/account#acct-player">@L["GiftCodes.Me.ChangeId"]</a></p>
+                    @if (panel.Register is { Allowed: true })
+                    {
+                        <form class="k-gifts__form" method="post" action="/gift-codes/me/register" novalidate data-me-register>
+                            @Html.AntiForgeryToken()
+                            <partial name="_RecaptchaField" model="(Model.Recaptcha, Kingshot_Utils.Security.RecaptchaValidator.ActionRegister)" />
+                            <div><k-button type="submit">@L["GiftCodes.Me.Register"]</k-button></div>
+                        </form>
+                    }
+                    else if (panel.Register is { } offNew)
+                    {
+                        <partial name="K/_ActionWithReason" model="offNew" />
+                    }
+                </section>
+            </k-card>
+            break;
+        case GiftPanelState.NotRegistered:
+            <k-card kind="glass" data-me-register-card>
+                <section class="k-gifts__panel" aria-labelledby="my-panel">
+                    <h2 id="my-panel" class="k-gifts__heading">@L["GiftCodes.My.Title"]</h2>
+                    <p class="k-gifts__note" data-me-owner-unregistered><span dir="ltr" class="k-num">@card.GovernorId</span> · @L["GiftCodes.My.OwnerNotRegistered"]</p>
+                </section>
+            </k-card>
+            break;
+        default:
+            <k-card kind="hero" data-me-player="@card.GovernorId">
+                <section class="k-gifts__panel" aria-labelledby="my-panel">
+                    <h2 id="my-panel">
+                        <span dir="auto">@(card.Name ?? L["GiftCodes.Me.NoName"].Value)</span>
+                        <span class="k-gifts__note k-num" dir="ltr">· @card.GovernorId</span>
+                    </h2>
+                    @if (card.State == GiftPanelState.Paused)
+                    {
+                        <p><span class="k-badge k-badge--warn" data-me-paused-id>@L[$"GiftCodes.Me.Paused.{card.PausedReason ?? "owner"}"]</span></p>
+                    }
+                    @if (panel.Player is { } registered)
+                    {
+                        <p class="k-gifts__note">
+                            @L["GiftCodes.Me.Since"] <time datetime="@registered.CreatedUtc.ToString(ExpiryFormat, inv)" data-local="date">@registered.CreatedUtc.ToString("yyyy-MM-dd", inv)</time>
+                        </p>
+                    }
+                    <p class="k-gifts__progress k-num" data-me-progress data-reveal="count">@L["GiftCodes.My.Progress", card.Claimed.ToString(inv), card.Active.ToString(inv)]</p>
+                    <div class="k-gifts__actions">
+                        @if (panel.Own)
+                        {
+                            <partial name="K/_ActionWithReason" model="card.ClaimAll" />
+                        }
+                        @if (panel.CopyAllCount > 0)
+                        {
+                            <button type="button" class="k-btn k-btn--glass k-btn--sm" data-copy="@panel.CopyAll" data-copy-all>@L["GiftCodes.CopyAll", panel.CopyAllCount.ToString(inv)]</button>
+                        }
+                        @if (panel.CopyUnclaimedCount > 0)
+                        {
+                            <button type="button" class="k-btn k-btn--glass k-btn--sm" data-copy="@panel.CopyUnclaimed" data-copy-unclaimed>@L["GiftCodes.CopyUnclaimed", panel.CopyUnclaimedCount.ToString(inv)]</button>
+                        }
+                        <a class="k-gifts__official" href="@Model.RedeemPageUrl" rel="noopener noreferrer" target="_blank" data-me-official>@L["GiftCodes.OpenOfficial"]</a>
+                    </div>
+                    @if (panel.Own && card.MaxPerRun > 0)
+                    {
+                        <p class="k-gifts__note" data-claim-hint>@L["GiftCodes.Reason.MaxPerRun", card.MaxPerRun.ToString(inv)]</p>
+                    }
+                </section>
+            </k-card>
+
+            if (panel.CanRegister)
+            {
+                <k-card kind="glass">
+                    <section class="k-gifts__panel" aria-label="@L["GiftCodes.Me.RegisterTitle"]">
+                        <div data-me-reregister>
+                            <partial name="K/_Notice" model='new KNoticeVm("warn", L["GiftCodes.Me.Reregister"].Value!, null)' />
+                        </div>
+                        @if (panel.Register is { Allowed: true })
+                        {
+                            <form class="k-gifts__form" method="post" action="/gift-codes/me/register" novalidate data-me-register>
+                                @Html.AntiForgeryToken()
+                                <partial name="_RecaptchaField" model="(Model.Recaptcha, Kingshot_Utils.Security.RecaptchaValidator.ActionRegister)" />
+                                <div><k-button type="submit">@L["GiftCodes.Me.TurnOn"]</k-button></div>
+                            </form>
+                        }
+                        else if (panel.Register is { } off)
+                        {
+                            <partial name="K/_ActionWithReason" model="off" />
+                        }
+                    </section>
+                </k-card>
+            }
+            break;
+    }
 }
 
 <k-card kind="hero">
@@ -82,26 +271,49 @@ else
     <ul class="k-codes" aria-label="@L["GiftCodes.ListLabel"]">
         @foreach (var c in Model.Codes.Items)
         {
-            <li class="k-code@(c.IsNew ? " k-code--new" : "")" data-giftcode="@c.Code">
+            var classes = "k-giftcode" + (c.IsNew ? " k-giftcode--new" : "") + (c.Claimed ? " k-giftcode--claimed" : "");
+            <li class="@classes" data-giftcode="@c.Code" data-me-code="@(c.Status is null ? null : c.Code)" data-me-status="@c.Status">
                 <partial name="_CodeCopy" model="c.Code" />
-                <p class="k-code__meta">
+                <div class="k-giftcode__meta">
+                    @if (c.Status is { } status)
+                    {
+                        <span class="k-badge @GiftCodeDisplay.StatusClass(status)" data-giftcode-status>@L[GiftCodeDisplay.StatusKey(status)]</span>
+                    }
                     @if (c.IsNew)
                     {
                         <span class="k-badge k-badge--win" data-giftcode-new>@L["GiftCodes.New"]</span>
                     }
-                    <partial name="_CodeExpiry" model="c.ExpiresUtc" />
+                    <partial name="_CodeExpiry" model="(c.ExpiresUtc, c.Tone)" />
                     <partial name="_CodeFound" model="c.FoundUtc" />
-                </p>
+                    @if (c.CheckedUtc is { } checkedAt)
+                    {
+                        <span class="k-giftcode__still" data-giftcode-still>@L["GiftCodes.StillWorks", Ago(checkedAt, nowUtc)]</span>
+                    }
+                    @if (c.ClaimedBy is { } by)
+                    {
+                        <span class="k-giftcode__count" data-giftcode-claimed-by>@L["GiftCodes.ClaimedBy", by.ToString("N0", CultureInfo.CurrentCulture)]</span>
+                    }
+                    @if (c.Status == "manual")
+                    {
+                        <a href="@Model.RedeemPageUrl" rel="noopener noreferrer" target="_blank">@L["GiftCodes.RedeemLink"]</a>
+                    }
+                    @if (c.Redeem is { } redeemNow)
+                    {
+                        <partial name="K/_ActionWithReason" model="redeemNow" />
+                    }
+                </div>
             </li>
         }
     </ul>
     <partial name="K/_Pager" model='PagerVm.For(Model.Codes, "page")' />
 }
 
-@if (Model.AutoRedeem)
+@if (panel is { Card.State: GiftPanelState.Registered or GiftPanelState.Paused } && (panel.Own || Model.OwnerView))
 {
-    <div data-giftcodes-auto>
-        <partial name="K/_Notice" model='new KNoticeVm("info", L["GiftCodes.AutoRedeem"].Value!, "/gift-codes/me", L["GiftCodes.AutoRedeemLink"].Value)' />
+    <div data-me-remove-fold>
+        <k-confirm trigger="@L["GiftCodes.Me.RemoveTitle"].Value" question="@L["GiftCodes.Me.RemoveHelp"].Value">
+            @removeBody(null)
+        </k-confirm>
     </div>
 }
 

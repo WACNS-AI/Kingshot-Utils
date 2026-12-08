@@ -30,6 +30,8 @@ public partial class ManagerReadOnlyViewTests
         "/admin/gift-redeem/limits",
         "/admin/usage",
         "/admin/quota",
+        "/admin/game-data",
+        "/admin/game-data/building-costs",
         "/admin/crawler",
         "/admin/data",
         "/admin/history",
@@ -114,7 +116,9 @@ public partial class ManagerReadOnlyViewTests
 
         var codes = await PageAsync(mgr, "/admin/gift-codes");
         Assert.Contains("action=\"/admin/gift-codes/codes\"", codes);
-        Assert.DoesNotContain("data-readonly", codes);
+        // The page's own forms are live; the only read-only form is the owner-only giftcodes settings group (S2-2).
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(codes, "data-readonly"));
+        Assert.Contains("data-settings-group=\"giftcodes\" data-readonly=\"true\"", codes);
 
         // Pure owner-only actions are gone; owner-only settings forms are shown disabled, never submittable.
         var controls = await PageAsync(mgr, "/admin/controls");

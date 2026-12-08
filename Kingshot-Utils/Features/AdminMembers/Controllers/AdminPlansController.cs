@@ -33,7 +33,7 @@ public sealed class AdminPlansController(PlanService plans) : Controller
         return new AdminPlansPageModel(list, known, attempted?.Id, attempted is { Id: 0 } ? attempted : null, done);
     }
 
-    private static readonly string[] PlanErrorCodes = ["Key", "KeyTaken", "Name", "Price", "MinAge", "PerHour", "PlanMissing", "InUse"];
+    private static readonly string[] PlanErrorCodes = ["Key", "KeyTaken", "Name", "Price", "MinAge", "PerHour", "RateMultiplier", "PlanMissing", "InUse"];
 
     [HttpPost("{id:int}/save")]
     [ValidateAntiForgeryToken]
@@ -43,6 +43,7 @@ public sealed class AdminPlansController(PlanService plans) : Controller
         [FromForm] string? displayPrice,
         [FromForm] int? minAge,
         [FromForm] int? perHour,
+        [FromForm] int? rateMultiplier,
         [FromForm] int? rank,
         [FromForm] string? enabled,
         [FromForm] string? isDefault,
@@ -59,6 +60,7 @@ public sealed class AdminPlansController(PlanService plans) : Controller
             DisplayPrice = displayPrice,
             RefreshMinAgeMinutes = minAge ?? -1,
             RefreshesPerHour = perHour ?? -1,
+            RateMultiplierPercent = rateMultiplier ?? -1,
             Rank = rank ?? existing.Rank,
             Enabled = enabled == "true",
             IsDefault = isDefault == "true",
@@ -74,6 +76,7 @@ public sealed class AdminPlansController(PlanService plans) : Controller
         [FromForm] string? displayPrice,
         [FromForm] int? minAge,
         [FromForm] int? perHour,
+        [FromForm] int? rateMultiplier,
         [FromForm] int? rank,
         [FromForm] string? enabled,
         [FromForm] string? isDefault,
@@ -89,7 +92,8 @@ public sealed class AdminPlansController(PlanService plans) : Controller
             perHour ?? -1,
             rank ?? 0,
             isDefault == "true",
-            enabled == "true"
+            enabled == "true",
+            rateMultiplier ?? -1
         );
         return await TrySaveAsync(attempt, "added", ct);
     }

@@ -1,0 +1,73 @@
+@* An action with its reason (F2). Allowed: a post form with a normal submit button and the Fields as hidden inputs. Not allowed: a button that is
+   aria-disabled (it stays focusable and does nothing: type="button"), described by the first reason; "and N more" opens the rest in a small
+   fold; a link follows by the next step (sign in, link a player, verify). The reason text is the S1 resource unless ReasonOverrides names another
+   key for that reason. Model: ActionVm. Usage: <partial name="K/_ActionWithReason" model="vm" /> *@
+@using Kingshot_Utils.Features.Eligibility
+@using System.Globalization
+@model ActionVm
+@{
+    var vm = Model;
+    var kind = vm.ButtonKind is "glass" or "plain" ? vm.ButtonKind : "filled";
+    var domId = vm.Id ?? ("act-" + (vm.FormAction.Trim('/').Replace('/', '-')));
+    string Text(ActionReason r)
+    {
+        var (key, arg, argIsKey) = vm.TextOf(r);
+        var value = argIsKey && arg is not null ? L[arg].Value : arg ?? "";
+        return string.Format(CultureInfo.CurrentCulture, L[key].Value, value);
+    }
+    var returnUrl = Uri.EscapeDataString(vm.ReturnUrl);
+    (string Href, string Label)? cta = vm.NextStep switch
+    {
+        EligibilityStep.SignIn => ($"/signin?returnUrl={returnUrl}", L["Action.Cta.SignIn"].Value),
+        EligibilityStep.Link => ("/account#acct-player", L["Action.Cta.Link"].Value),
+        EligibilityStep.Verify => ("/account#acct-player", L["Action.Cta.Verify"].Value),
+        _ => null,
+    };
+}
+@if (vm.Allowed)
+{
+    <form method="post" action="@vm.FormAction" class="k-action" data-action="@domId">
+        @Html.AntiForgeryToken()
+        @if (vm.Fields is not null)
+        {
+            foreach (var f in vm.Fields)
+            {
+                <input type="hidden" name="@f.Key" value="@f.Value" />
+            }
+        }
+        <button type="submit" class="k-btn k-btn--@kind k-btn--sm" data-action-button @Html.Raw(vm.DataAttr ?? "")>@vm.Label</button>
+        @if (vm.Hint is not null)
+        {
+            <p class="k-action__hint">@vm.Hint</p>
+        }
+    </form>
+}
+else
+{
+    <div class="k-action k-action--off" data-action="@domId">
+        <button type="button" class="k-btn k-btn--@kind k-btn--sm" aria-disabled="true" aria-describedby="@domId-why" data-action-button @Html.Raw(vm.DataAttr ?? "")>@vm.Label</button>
+        <p class="k-action__why" id="@domId-why" data-action-reason>
+            @(vm.Reasons.Count > 0 ? Text(vm.Reasons[0]) : "")
+            @if (cta is { } c)
+            {
+                <a class="k-action__cta" href="@c.Href">@c.Label</a>
+            }
+        </p>
+        @if (vm.Reasons.Count > 1)
+        {
+            <details class="k-action__more">
+                <summary>@L["Action.More", (vm.Reasons.Count - 1).ToString(CultureInfo.CurrentCulture)]</summary>
+                <ul>
+                    @foreach (var r in vm.Reasons.Skip(1))
+                    {
+                        <li>@Text(r)</li>
+                    }
+                </ul>
+            </details>
+        }
+        @if (vm.Hint is not null)
+        {
+            <p class="k-action__hint">@vm.Hint</p>
+        }
+    </div>
+}

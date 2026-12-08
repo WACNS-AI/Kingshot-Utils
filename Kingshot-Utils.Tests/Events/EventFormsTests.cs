@@ -179,7 +179,7 @@ public class EventFormsTests
             url,
             Changes(
                 ("hours", null),
-                ("troopType", SignupService.TroopTypes[0]),
+                ("troopType", EventSettings.TroopTypes.DefaultOf()[0]),
                 ("troopTier", "5"),
                 ("truegold", "3"),
                 ("note", "Ready at 19")
@@ -189,7 +189,7 @@ public class EventFormsTests
         Assert.Equal(HttpStatusCode.Redirect, saved.StatusCode);
         var after = (await env.Signups.GetAsync(signup.Id))!;
         Assert.Equal(
-            ("19,21", SignupService.TroopTypes[0], 5, 3, "Ready at 19"),
+            ("19,21", EventSettings.TroopTypes.DefaultOf()[0], 5, 3, "Ready at 19"),
             (string.Join(",", after.Hours), after.TroopType, after.TroopTier, after.Truegold, after.Note)
         );
 
@@ -220,8 +220,14 @@ public class EventFormsTests
                 "DeadlineMinutes",
                 "DurationMinutes",
                 "MaxSignups",
-                "RepeatEveryDays",
-                "RepeatFirst",
+                "RepeatKind",
+                "RepeatEvery",
+                "RepeatDays",
+                "RepeatDayOfMonth",
+                "RepeatTime",
+                "RepeatZone",
+                "RepeatStart",
+                "RepeatEnd",
                 "HasTeams",
                 "Teams",
                 "RowsPerTeam",
@@ -250,8 +256,11 @@ public class EventFormsTests
                 ("DeadlineMinutes", "45"),
                 ("DurationMinutes", "90"),
                 ("MaxSignups", "40"),
-                ("RepeatEveryDays", "3"),
-                ("RepeatFirst", "2026-12-21T19:00"),
+                ("RepeatKind", "every_n_days"),
+                ("RepeatEvery", "3"),
+                ("RepeatTime", "19:00"),
+                ("RepeatZone", "UTC"),
+                ("RepeatStart", "2026-12-21"),
                 ("HasTeams", "true"),
                 ("Teams", "3"),
                 ("RowsPerTeam", "2"),

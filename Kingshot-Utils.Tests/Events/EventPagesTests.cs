@@ -317,8 +317,11 @@ public class EventPagesTests
                 ["DurationMinutes"] = "30",
                 ["TroopTierMax"] = "10",
                 ["TruegoldMax"] = "10",
-                ["RepeatEveryDays"] = "2",
-                ["RepeatFirst"] = "2026-11-16T20:00",
+                ["RepeatKind"] = "every_n_days",
+                ["RepeatEvery"] = "2",
+                ["RepeatTime"] = "20:00",
+                ["RepeatZone"] = "UTC",
+                ["RepeatStart"] = "2026-11-16",
             }
         );
         Assert.Equal("/admin/event-types?done=saved", save.Headers.Location!.OriginalString);

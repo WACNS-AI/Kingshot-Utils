@@ -38,7 +38,7 @@
                     }
                     @if (you.AllianceTag is { } yt && you.Kid is { } ak)
                     {
-                        <a href="/alliances/@ak.ToString(CultureInfo.InvariantCulture)/@Uri.EscapeDataString(yt)" dir="ltr">[@yt]</a>
+                        <a href="/alliances/@ak.ToString(CultureInfo.InvariantCulture)/@Uri.EscapeDataString(yt)" >@Html.AllianceTag(yt)</a>
                     }
                 </p>
             </div>
@@ -61,7 +61,7 @@
             @if (giftsVisible && you.GiftCodesToRedeem is { } gifts)
             {
                 <div data-stat="you-gift-codes" data-count="@gifts.ToString(CultureInfo.InvariantCulture)">
-                    <a class="k-home-stat-link" href="/gift-codes/me?id=@you.GovernorId" aria-label="@L["Home.You.GiftCodes"]: @gifts.ToString(CultureInfo.CurrentCulture)">
+                    <a class="k-home-stat-link" href="/gift-codes?id=@you.GovernorId" aria-label="@L["Home.You.GiftCodes"]: @gifts.ToString(CultureInfo.CurrentCulture)">
                         <partial name="K/_Stat" model='new KStatVm(L["Home.You.GiftCodes"].Value, gifts.ToString(CultureInfo.CurrentCulture), null, 0, null)' />
                     </a>
                 </div>

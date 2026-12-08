@@ -96,7 +96,7 @@ public class EventPagingTests
                 AskTruegold: false,
                 TruegoldMax: 0,
                 AskNote: false,
-                Repeat: null
+                Recurrence: null
             )
         );
         var type = (await env.Types.GetAsync(typeId!.Value))!;

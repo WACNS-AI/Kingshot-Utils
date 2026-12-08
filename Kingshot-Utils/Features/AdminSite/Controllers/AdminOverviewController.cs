@@ -16,10 +16,11 @@ public sealed class AdminOverviewController(
     CurrentVisitor visitor,
     AdminOverviewService overview,
     JobControl jobs,
+    IAuthorizationService authorization,
     IStringLocalizer<SharedResource> localizer
 ) : Controller
 {
-    private static readonly string[] DoneCodes = ["job-paused", "job-resumed"];
+    private static readonly string[] DoneCodes = ["job-paused", "job-resumed", "queue-snoozed"];
 
     [HttpGet("")]
     public async Task<IActionResult> Index(string? tab, string? done, string? conn, CancellationToken ct)
@@ -34,6 +35,8 @@ public sealed class AdminOverviewController(
 
         ViewData["JobDone"] = DoneCodes.FirstOrDefault(c => string.Equals(c, done, StringComparison.Ordinal));
         var model = await overview.GetAsync(ct);
+        var isOwner = (await authorization.AuthorizeAsync(User, AdminAuth.OwnerPolicy)).Succeeded;
+        model = model with { Queue = model.Queue?.For(isOwner) };
         ViewData[AdminHeadStatus.ViewDataKey] = HeadStatus(model);
         return View(model);
     }
@@ -56,10 +59,12 @@ public sealed class AdminOverviewController(
     private AdminHeadStatus HeadStatus(AdminOverview model)
     {
         var attention = model.Attention;
-        if (attention.Count == 0)
+        var queueItems = model.Queue?.Items.Where(i => i.Severity >= QueueSeverity.Warn).ToList() ?? [];
+        var total = attention.Count + queueItems.Count;
+        if (total == 0)
             return new AdminHeadStatus(localizer["Admin.Overview.HeaderClear"].Value, "ok");
 
-        var tone = attention.Any(i => i.Level == AttentionLevel.Bad) ? "bad" : "warn";
-        return new AdminHeadStatus(string.Format(localizer["Admin.Overview.HeaderNeeds"].Value, attention.Count), tone);
+        var bad = attention.Any(i => i.Level == AttentionLevel.Bad) || queueItems.Any(i => i.Severity == QueueSeverity.Bad);
+        return new AdminHeadStatus(string.Format(localizer["Admin.Overview.HeaderNeeds"].Value, total), bad ? "bad" : "warn");
     }
 }

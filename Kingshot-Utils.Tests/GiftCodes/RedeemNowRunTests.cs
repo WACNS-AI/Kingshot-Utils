@@ -45,7 +45,7 @@ public class RedeemNowRunTests
 
     private static Task<HttpResponseMessage> RedeemAsync(UserSession user, long codeId, string? governorId = null) =>
         user.PostFormAsync(
-            "/gift-codes/me",
+            "/gift-codes",
             "/gift-codes/me/redeem",
             governorId is null
                 ? new() { ["codeId"] = codeId.ToString() }
@@ -83,7 +83,7 @@ public class RedeemNowRunTests
             Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
             var run = (await LatestAsync(env, s))!;
             Assert.True(run.Active);
-            Assert.Equal($"/gift-codes/me?run={run.Id}", res.Headers.Location!.OriginalString);
+            Assert.Equal($"/gift-codes?run={run.Id}", res.Headers.Location!.OriginalString);
             Assert.Equal((s.UserId, Gid), (run.UserId, run.GovernorId));
             Assert.Equal([("VIP777", (string?)null)], run.Codes.Select(c => (c.Code, c.Result)));
             await entered.WaitAsync(Eventually.Cap);
@@ -111,7 +111,7 @@ public class RedeemNowRunTests
         var code = await env.PublishAsync("VIP777");
         var s = await env.PlayerAsync(Gid);
         await env.Configure(x => x with { ClaimPollSeconds = 1 }); // below the floor of 2 for a page refresh
-        Assert.DoesNotContain("http-equiv=\"refresh\"", await BodyAsync(s, "/gift-codes/me"));
+        Assert.DoesNotContain("http-equiv=\"refresh\"", await BodyAsync(s, "/gift-codes"));
         var (entered, release) = HoldFirstCall(env);
 
         try
@@ -129,7 +129,7 @@ public class RedeemNowRunTests
         }
 
         await DoneAsync(env, s);
-        var finished = await s.GetAsync($"/gift-codes/me?run={(await LatestAsync(env, s))!.Id}");
+        var finished = await s.GetAsync($"/gift-codes?run={(await LatestAsync(env, s))!.Id}");
         Assert.DoesNotContain("http-equiv=\"refresh\"", await finished.Content.ReadAsStringAsync());
         Assert.Contains("no-store", finished.Headers.CacheControl!.ToString());
     }
@@ -222,7 +222,7 @@ public class RedeemNowRunTests
 
         var res = await RedeemAsync(s, code);
 
-        Assert.Equal("/gift-codes/me?done=code-not-active", res.Headers.Location!.OriginalString);
+        Assert.Equal("/gift-codes?done=code-not-active", res.Headers.Location!.OriginalString);
         Assert.Null(await LatestAsync(env, s));
         Assert.Contains("data-me-notice=\"code-not-active\"", await BodyAsync(s, res.Headers.Location.OriginalString));
     }
@@ -238,7 +238,7 @@ public class RedeemNowRunTests
         env.Get<ClaimRunWorker>().Enqueue(run!.Value);
         await DoneAsync(env, s);
 
-        Assert.Contains("data-me-notice=\"code-not-active\"", await BodyAsync(s, $"/gift-codes/me?run={run}"));
+        Assert.Contains("data-me-notice=\"code-not-active\"", await BodyAsync(s, $"/gift-codes?run={run}"));
     }
 
     [Fact]
@@ -255,7 +255,7 @@ public class RedeemNowRunTests
 
             var run = (await LatestAsync(env, owner))!;
             Assert.Equal((owner.UserId, Other), (run.UserId, run.GovernorId));
-            Assert.Equal($"/gift-codes/me?id={Other}&run={run.Id}", res.Headers.Location!.OriginalString);
+            Assert.Equal($"/gift-codes?id={Other}&run={run.Id}", res.Headers.Location!.OriginalString);
             await entered.WaitAsync(Eventually.Cap);
             Assert.Contains($"data-claim-run=\"{run.Id}\"", await BodyAsync(owner, res.Headers.Location.OriginalString));
         }
@@ -266,7 +266,7 @@ public class RedeemNowRunTests
 
         var done = await DoneAsync(env, owner);
         Assert.Equal("success", await env.StatusAsync(code, Other));
-        Assert.Contains($"data-me-notice=\"result-success\"", await BodyAsync(owner, $"/gift-codes/me?id={Other}&run={done.Id}"));
+        Assert.Contains($"data-me-notice=\"result-success\"", await BodyAsync(owner, $"/gift-codes?id={Other}&run={done.Id}"));
         Assert.NotEqual("success", await env.StatusAsync(code, Gid));
     }
 
@@ -286,7 +286,7 @@ public class RedeemNowRunTests
 
             var second = await RedeemAsync(s, code);
 
-            Assert.Equal("/gift-codes/me?done=busy", second.Headers.Location!.OriginalString);
+            Assert.Equal("/gift-codes?done=busy", second.Headers.Location!.OriginalString);
             Assert.Equal(first.Id, (await LatestAsync(env, s))!.Id);
             Assert.Single(env.Game.Calls);
             Assert.Contains("data-me-notice=\"busy\"", await BodyAsync(s, second.Headers.Location.OriginalString));
@@ -309,7 +309,7 @@ public class RedeemNowRunTests
         await RedeemAsync(theirs, code);
         var run = await DoneAsync(env, theirs);
 
-        foreach (var url in new[] { $"/gift-codes/me?run={run.Id}", "/gift-codes/me?run=999999999", "/gift-codes/me?run=abc", "/gift-codes/me?run=-1" })
+        foreach (var url in new[] { $"/gift-codes?run={run.Id}", "/gift-codes?run=999999999", "/gift-codes?run=abc", "/gift-codes?run=-1" })
         {
             var html = await BodyAsync(mine, url);
             Assert.DoesNotContain("data-me-notice=\"result-", html);
@@ -327,7 +327,7 @@ public class RedeemNowRunTests
         await RedeemAsync(owner, code, Other);
         var run = await DoneAsync(env, owner);
 
-        var html = await BodyAsync(owner, $"/gift-codes/me?id={Gid}&run={run.Id}");
+        var html = await BodyAsync(owner, $"/gift-codes?id={Gid}&run={run.Id}");
 
         Assert.DoesNotContain("data-me-notice=\"result-", html);
     }
@@ -344,7 +344,7 @@ public class RedeemNowRunTests
 
         var noLink = await UserSession.SignedInAsync(env.Site, SignInFlowTests.Id("Google", "nolink"));
         var res = await RedeemAsync(noLink, code);
-        Assert.Equal("/gift-codes/me", res.Headers.Location!.OriginalString);
+        Assert.Equal("/gift-codes", res.Headers.Location!.OriginalString);
 
         Assert.Equal(0, await env.Db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM claim_runs"));
         Assert.Empty(env.Game.Calls);
@@ -357,10 +357,10 @@ public class RedeemNowRunTests
         var code = await env.PublishAsync("VIP777");
         var admin = await AdminSession.SignedInAsync(env.Site);
 
-        var res = await admin.PostFormAsync("/gift-codes/me", "/gift-codes/me/redeem", new() { ["governorId"] = Gid, ["codeId"] = code.ToString() });
+        var res = await admin.PostFormAsync("/gift-codes", "/gift-codes/me/redeem", new() { ["governorId"] = Gid, ["codeId"] = code.ToString() });
 
         // Done on the request, with the notice of old; no run is written.
-        Assert.Equal($"/gift-codes/me?id={Gid}&done=result-success", res.Headers.Location!.OriginalString);
+        Assert.Equal($"/gift-codes?id={Gid}&done=result-success", res.Headers.Location!.OriginalString);
         Assert.Equal("success", await env.StatusAsync(code, Gid));
         Assert.Equal(0, await env.Db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM claim_runs"));
     }
@@ -373,9 +373,9 @@ public class RedeemNowRunTests
         var admin = await AdminSession.SignedInAsync(env.Site);
         await env.Queue.PauseAsync(GiftRedeemService.PauseOwner, null);
 
-        var res = await admin.PostFormAsync("/gift-codes/me", "/gift-codes/me/redeem", new() { ["governorId"] = Gid, ["codeId"] = code.ToString() });
+        var res = await admin.PostFormAsync("/gift-codes", "/gift-codes/me/redeem", new() { ["governorId"] = Gid, ["codeId"] = code.ToString() });
 
-        Assert.Equal($"/gift-codes/me?id={Gid}&done=paused", res.Headers.Location!.OriginalString);
+        Assert.Equal($"/gift-codes?id={Gid}&done=paused", res.Headers.Location!.OriginalString);
         Assert.Empty(env.Game.Calls);
         Assert.Equal(0, await env.Db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM claim_runs"));
     }

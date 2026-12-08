@@ -7,6 +7,8 @@ using Kingshot_Utils.Features.Input;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Dtos;
 using Kingshot_Utils.Features.SitePages;
+using Kingshot_Utils.Features.Eligibility;
+using Kingshot_Utils.Features.Me;
 using Kingshot_Utils.Settings;
 
 namespace Kingshot_Utils.Features.GiftCodes.Redeem;
@@ -65,8 +67,8 @@ public sealed class GiftCodePlayers(
     IMySqlDb db,
     IMightPulseClient mightPulse,
     Kingshot_Utils.Features.Privacy.IPlayerPrivacy privacy,
+    IEligibility eligibility,
     GiftRedeemService queue,
-    ISiteSettingsService settings,
     TimeProvider time,
     ILogger<GiftCodePlayers>? logger = null
 )
@@ -174,8 +176,8 @@ public sealed class GiftCodePlayers(
         return (total, paused);
     }
 
-    /// <summary>The public form: a player registers their own ID.</summary>
-    public async Task<RegisterOutcome> RegisterSelfAsync(string? input, CancellationToken ct = default)
+    /// <summary>The public form: a player registers their own ID. <paramref name="me"/> is who is asking (anonymous when omitted).</summary>
+    public async Task<RegisterOutcome> RegisterSelfAsync(string? input, MeContext? me = null, CancellationToken ct = default)
     {
         if (!IdParsing.TryParseGovernorId(input, out var governorId))
             return new RegisterOutcome(RegisterResult.InvalidId, null, false);
@@ -184,6 +186,10 @@ public sealed class GiftCodePlayers(
         {
             if (existing.Paused)
             {
+                // Resuming is registering again: the same rule applies (the redeem-time check skips the visitor's own verification).
+                var stored = new GovernorFacts(true, existing.Kid, null, existing.AllianceTag, false);
+                if (!(await eligibility.EvaluateForAsync(new EligibilityRequest(EligibilityActions.GiftCodesRegister, governorId, stored), me ?? MeContext.Anonymous, ct)).Allowed)
+                    return new RegisterOutcome(RegisterResult.NotAllowed, governorId, true);
                 await SetPausedAsync(governorId, false, ct);
                 await queue.EnqueuePlayerAsync(governorId, ct);
             }
@@ -206,7 +212,8 @@ public sealed class GiftCodePlayers(
             return new RegisterOutcome(RegisterResult.NotFound, governorId, true);
 
         var player = found is { IsOk: true } ? found.Value : null;
-        if (player is not null && !MayRegister(player, await settings.GetAsync(ct)))
+        var facts = player is null ? null : GovernorFactsReader.From(player);
+        if (!(await eligibility.EvaluateForAsync(new EligibilityRequest(EligibilityActions.GiftCodesRegister, governorId, facts), me ?? MeContext.Anonymous, ct)).Allowed)
             return new RegisterOutcome(RegisterResult.NotAllowed, governorId, true);
 
         var removed = await privacy.IsOptedOutAsync(governorId, player?.Uid?.ToString(CultureInfo.InvariantCulture), ct);
@@ -306,31 +313,6 @@ public sealed class GiftCodePlayers(
         }
 
         return new OwnerRegistration(added, known, skipped);
-    }
-
-    /// <summary>Whether the owner's "who may register" setting lets this player in. No home set: everyone.</summary>
-    internal static bool MayRegister(PlayerDto player, SiteSettings s)
-    {
-        if (s.GiftRedeemWhoMayRegister == GiftRedeemAudience.Anyone || s.HomeKingdomId is not { } home)
-            return true;
-        if (player.Kid != home)
-            return false;
-        if (s.GiftRedeemWhoMayRegister == GiftRedeemAudience.HomeKingdom)
-            return true;
-        var tags = HomeAllianceTags(s);
-        return tags.Count == 0 || player.Alliance?.Abbr is { } tag && tags.Contains(tag.Trim());
-    }
-
-    /// <summary>The home alliance tag and the owner's extra tags.</summary>
-    public static IReadOnlySet<string> HomeAllianceTags(SiteSettings s)
-    {
-        var tags = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        if (!string.IsNullOrWhiteSpace(s.HomeAllianceTag))
-            tags.Add(s.HomeAllianceTag.Trim());
-        foreach (var t in s.GiftRedeemAllianceTags)
-            if (!string.IsNullOrWhiteSpace(t))
-                tags.Add(t.Trim());
-        return tags;
     }
 
     /// <summary>

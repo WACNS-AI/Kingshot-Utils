@@ -1,6 +1,7 @@
 using Kingshot_Utils.Data;
 using Kingshot_Utils.DomainEvents;
 using Kingshot_Utils.Features.Events;
+using Kingshot_Utils.Features.Schedule;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Dtos;
 using Kingshot_Utils.Settings;
@@ -49,6 +50,10 @@ public sealed class EventsEnv : IDisposable
                 s.AddScoped<IDomainEventHandler<EventScheduled>, Collect<EventScheduled>>();
                 s.AddScoped<IDomainEventHandler<EventStartingSoon>, Collect<EventStartingSoon>>();
                 s.AddScoped<IDomainEventHandler<LineupPublished>, Collect<LineupPublished>>();
+                s.AddScoped<IDomainEventHandler<EventRescheduled>, Collect<EventRescheduled>>();
+                s.AddScoped<IDomainEventHandler<ScheduleItemStartingSoon>, Collect<ScheduleItemStartingSoon>>();
+                s.AddScoped<IDomainEventHandler<KvkDayEnded>, Collect<KvkDayEnded>>();
+                s.AddScoped<IDomainEventHandler<UnmappedApiEventSeen>, Collect<UnmappedApiEventSeen>>();
             });
         if (testSignIn)
             Site = TestSignInStartupFilter.UseTestSignIn(Site);

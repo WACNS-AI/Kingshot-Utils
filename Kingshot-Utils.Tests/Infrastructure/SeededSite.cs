@@ -83,6 +83,9 @@ public sealed class SeededSite : IAsyncDisposable
 
     public long EventId { get; private set; }
     public long HuntId { get; private set; }
+
+    /// <summary>A draft changelog entry (S3-d): its admin edit page has an id to open, and a draft draws no "new" dots.</summary>
+    public long ChangelogEntryId { get; private set; }
     public long GiftCodeId { get; private set; }
     public long ClaimRunId { get; private set; }
 
@@ -187,6 +190,23 @@ public sealed class SeededSite : IAsyncDisposable
         await SeedStoredAllianceAsync();
         await SeedEventAsync(members);
         await SeedBearHuntAsync(members);
+        ChangelogEntryId = await Get<Kingshot_Utils.Features.Changelog.ChangelogStore>()
+            .InsertAsync(
+                new Kingshot_Utils.Features.Changelog.ChangelogEntry(
+                    0,
+                    DateTime.UtcNow.AddDays(7),
+                    false,
+                    "new",
+                    null,
+                    null,
+                    new Dictionary<string, string> { ["en"] = "Seeded draft" },
+                    new Dictionary<string, string>(),
+                    null,
+                    null,
+                    DateTime.UtcNow,
+                    DateTime.UtcNow
+                )
+            );
         await SeedGiftCodeAndRunAsync();
         await SeedWatchlistAsync();
         await SeedDiagnosticsAsync();
@@ -481,6 +501,7 @@ public sealed class SeededSite : IAsyncDisposable
         Set("players/lookup", "id", PlayerId);
         Set("players/search", "q", "Seed");
         Set("players/suggest", "q", "Seed");
+        Set("intel/suggest", "q", "Seed");
         Set("refresh/status", "resourceKey", $"player:governor:{PlayerId}");
         Set("sign-ups/{code}", "code", SignupCode);
         Set("sign-ups/{code}/lineup", "code", SignupCode);
@@ -492,7 +513,11 @@ public sealed class SeededSite : IAsyncDisposable
         Set("account/set-password/{token}", "token", new string('A', 43));
         Set("account/claim", "id", HeldPlayerId);
 
+        Set("admin/game-data/{slug}", "slug", "building-costs");
+        Set("admin/game-data/{slug}/import", "slug", "building-costs");
+        Set("admin/game-data/{slug}/export.csv", "slug", "building-costs");
         Set("admin/bear-hunt/{id:long}", "id", I(HuntId));
+        Set("admin/changelog/{id:long}", "id", I(ChangelogEntryId));
         Set("admin/bear-hunt/{id:long}/import", "id", I(HuntId));
         Set("admin/claims/{id:long}/screenshot", "id", I(claimId));
         Set("admin/errors/{id:long}", "id", I(ErrorId));

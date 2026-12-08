@@ -1,0 +1,40 @@
+/* An action with its reason (K/_ActionWithReason): the button, then why it is off, a link to fix it, and "and N more" in a small fold. */
+@layer k-components {
+  .k-action {
+    display: grid;
+    gap: var(--k-space-1);
+    justify-items: start;
+    max-inline-size: 100%;
+  }
+
+  .k-action form,
+  form.k-action {
+    margin: 0;
+  }
+
+  .k-action__why,
+  .k-action__hint {
+    margin: 0;
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-action__cta {
+    margin-inline-start: var(--k-space-1);
+    font-weight: 600;
+  }
+
+  .k-action__more {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-action__more summary {
+    cursor: pointer;
+  }
+
+  .k-action__more ul {
+    margin: var(--k-space-1) 0 0;
+    padding-inline-start: var(--k-space-4);
+  }
+}

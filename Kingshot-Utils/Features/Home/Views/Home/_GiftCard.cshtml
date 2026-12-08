@@ -4,7 +4,7 @@
 @using Kingshot_Utils.Features.Home
 @using Kingshot_Utils.Features.GiftCodes
 @using Kingshot_Utils.Localization
-@model (GiftCardVm Gift, string Label)
+@model (Kingshot_Utils.Features.Home.GiftCardVm Gift, string Label)
 @inject IAccessService Access
 @{ PageModules.Use(Context, PageModules.ClaimRun); }
 @*
@@ -44,7 +44,7 @@
         {
             @if (gift.ToRedeem is 0)
             {
-                <p class="k-home-meta">@L["HomeKc.Gift.AllDone"] <a href="/gift-codes/me">@L["HomeKc.Gift.AttentionLink"]</a></p>
+                <p class="k-home-meta">@L["HomeKc.Gift.AllDone"] <a href="/gift-codes">@L["HomeKc.Gift.AttentionLink"]</a></p>
             }
             else
             {
@@ -74,7 +74,7 @@
             <p>@L["HomeKc.Gift.Result", r.Redeemed.ToString(CultureInfo.CurrentCulture), r.Already.ToString(CultureInfo.CurrentCulture)]</p>
             @if (r.Attention > 0)
             {
-                <p>@L["HomeKc.Gift.Attention", r.Attention.ToString(CultureInfo.CurrentCulture)] <a href="/gift-codes/me">@L["HomeKc.Gift.AttentionLink"]</a></p>
+                <p>@L["HomeKc.Gift.Attention", r.Attention.ToString(CultureInfo.CurrentCulture)] <a href="/gift-codes">@L["HomeKc.Gift.AttentionLink"]</a></p>
             }
             @if (stopText is not null)
             {

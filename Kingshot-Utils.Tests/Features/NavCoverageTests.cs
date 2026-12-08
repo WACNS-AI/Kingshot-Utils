@@ -37,7 +37,8 @@ public class NavCoverageTests
         "sign-ups/{code}/lineup/qr.svg",
         "players/suggest",
         "alliances/suggest",
-        "search/suggest",
+        "intel/suggest",
+        "intel/recents",
     ];
 
     /// <summary>Pages of the Me menu (or reached from it): they mark no tab on purpose.</summary>
@@ -52,6 +53,7 @@ public class NavCoverageTests
         "privacy/delete-data",
         "privacy/remove-player",
         "plans",
+        "changelog", // What's new: the Me menu and the footer (S3-d)
     ];
 
     private static string SamplePath(string template)

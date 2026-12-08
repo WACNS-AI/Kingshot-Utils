@@ -1,6 +1,7 @@
 using System.Data.Common;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.Paging;
+using Kingshot_Utils.Settings;
 using Microsoft.Extensions.Logging;
 
 namespace Kingshot_Utils.Features.Kvk;
@@ -9,7 +10,7 @@ namespace Kingshot_Utils.Features.Kvk;
 /// The KvK matchup, prep-day scores and head-to-head snapshot. The matchup comes first, then the scores and both kingdoms together; the resilient
 /// client caches, so repeated page views cost little. Task 14 (home) reuses <see cref="GetAsync"/>.
 /// </summary>
-public sealed class KvkService(IMightPulseClient client, KvkMatchupIndex? index = null, ILogger<KvkService>? log = null)
+public sealed class KvkService(IMightPulseClient client, KvkMatchupIndex? index = null, ILogger<KvkService>? log = null, Kingshot_Utils.Settings.ISettings? catalog = null)
 {
     /// <summary>
     /// The matchup for <paramref name="kid"/>. Unpublished scores (NotFound) are not an error: ScoresAvailable is false.
@@ -77,7 +78,7 @@ public sealed class KvkService(IMightPulseClient client, KvkMatchupIndex? index 
             OpponentScore = s?.OpponentScore ?? Total(days.Select(d => d.OpponentScore)),
             UpdatedAt = s?.UpdatedAt,
             Days = days,
-            HeadToHead = HeadToHead.Build(homeStats, oppStats),
+            HeadToHead = HeadToHead.Build(homeStats, oppStats, catalog.ValueOf(KvkSettings.HeadToHeadMetrics)),
             ScoresFetching = scoresFetching,
             HeadToHeadFetching = scoresFetching is null ? SecondaryFetching.From(home) ?? SecondaryFetching.From(opp) : null,
         };

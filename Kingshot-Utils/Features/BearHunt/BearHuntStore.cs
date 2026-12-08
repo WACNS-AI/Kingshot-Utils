@@ -97,6 +97,23 @@ public sealed class BearHuntStore(IMySqlDb db, IDomainEventPublisher events, Tim
         return (await GetAsync(id, ct))!;
     }
 
+    /// <summary>True when a hunt is already recorded at exactly this time (the mapping makes an unlinked hunt only once).</summary>
+    public async Task<bool> ExistsAtAsync(DateTime huntUtc, CancellationToken ct = default) =>
+        await db.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM bear_hunts WHERE hunt_utc = @huntUtc", new { huntUtc = Utc(huntUtc) }, ct) > 0;
+
+    /// <summary>The hunt linked to an event follows the event's new start.</summary>
+    public async Task<bool> MoveLinkedAsync(long eventId, DateTime huntUtc, CancellationToken ct = default) =>
+        await db.ExecuteAsync(
+            "UPDATE bear_hunts SET hunt_utc = @huntUtc, updated_utc = @now WHERE event_id = @eventId",
+            new
+            {
+                eventId,
+                huntUtc = Utc(huntUtc),
+                now = Now,
+            },
+            ct
+        ) > 0;
+
     public async Task<Hunt?> GetAsync(long id, CancellationToken ct = default) =>
         (await db.QuerySingleOrDefaultAsync<HuntRow>($"SELECT {HuntColumns} FROM bear_hunts WHERE id = @id", new { id }, ct: ct))?.ToHunt();
 
@@ -111,6 +128,36 @@ public sealed class BearHuntStore(IMySqlDb db, IDomainEventPublisher events, Tim
         )
             .Select(r => r.ToHunt())
             .ToList();
+
+    /// <summary>The hunts not linked to an event that start in [<paramref name="fromUtc"/>, <paramref name="toUtc"/>), by time, at most <paramref name="limit"/> (the schedule lists these; linked ones ride on their event).</summary>
+    public async Task<IReadOnlyList<Hunt>> UnlinkedBetweenAsync(DateTime fromUtc, DateTime toUtc, int limit, CancellationToken ct = default) =>
+        (
+            await db.QueryAsync<HuntRow>(
+                $"SELECT {HuntColumns} FROM bear_hunts WHERE event_id IS NULL AND hunt_utc >= @fromUtc AND hunt_utc < @toUtc ORDER BY hunt_utc, id LIMIT @limit",
+                new
+                {
+                    fromUtc,
+                    toUtc,
+                    limit = Math.Max(1, limit),
+                },
+                ct: ct
+            )
+        )
+            .Select(r => r.ToHunt())
+            .ToList();
+
+    /// <summary>The hunt id of each of these events that has one (the lowest id when an event has several).</summary>
+    public async Task<IReadOnlyDictionary<long, long>> HuntIdsByEventAsync(IReadOnlyCollection<long> eventIds, CancellationToken ct = default)
+    {
+        if (eventIds.Count == 0)
+            return new Dictionary<long, long>();
+        var rows = await db.QueryAsync<(long EventId, long HuntId)>(
+            "SELECT event_id, MIN(id) FROM bear_hunts WHERE event_id IN @eventIds GROUP BY event_id",
+            new { eventIds },
+            ct: ct
+        );
+        return rows.ToDictionary(r => r.EventId, r => r.HuntId);
+    }
 
     public async Task<long> CountAsync(CancellationToken ct = default) =>
         await db.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM bear_hunts", null, ct);

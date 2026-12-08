@@ -40,7 +40,7 @@
                 }
                 <a class="k-ally-versus__side" style="@AllianceColour.SwatchStyle(s.ColourIndex)" href="@SideHref(s)">
                     <span class="k-ally-swatch" aria-hidden="true"></span>
-                    <span class="k-ally-versus__tag"><bdi dir="auto">[@s.Tag]</bdi></span>
+                    <span class="k-ally-versus__tag">@Html.AllianceTag(s.Tag)</span>
                     @if (!string.IsNullOrWhiteSpace(s.Name))
                     {
                         <span class="k-ally-versus__name">@Html.GameName(s.Name)</span>
@@ -77,7 +77,7 @@
                 <th class="k-num" style="@AllianceColour.SwatchStyle(s.ColourIndex)">
                     <a class="k-ally-link" href="@SideHref(s)">
                         <span class="k-ally-swatch" aria-hidden="true"></span>
-                        <bdi dir="auto">[@s.Tag]</bdi>
+                        @Html.AllianceTag(s.Tag)
                     </a>
                 </th>
             }
@@ -92,7 +92,7 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach (var label in AllianceCompare.TcBucketLabels)
+                @foreach (var label in vm.TcBucketLabels)
                 {
                     <tr>
                         <th><span dir="ltr" class="k-num">@label</span></th>
@@ -120,10 +120,10 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @for (var i = 0; i < AllianceCompare.PowerBandCount; i++)
+                    @for (var i = 0; i < vm.PowerBandCount; i++)
                     {
-                        var from = i * 100 / AllianceCompare.PowerBandCount;
-                        var to = (i + 1) * 100 / AllianceCompare.PowerBandCount;
+                        var from = i * 100 / vm.PowerBandCount;
+                        var to = (i + 1) * 100 / vm.PowerBandCount;
                         <tr>
                             <th><span dir="ltr" class="k-num">@from–@to%</span></th>
                             @foreach (var s in sides)

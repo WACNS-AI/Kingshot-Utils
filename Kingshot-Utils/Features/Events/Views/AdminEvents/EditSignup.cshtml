@@ -1,5 +1,6 @@
 @using System.Globalization
 @using Kingshot_Utils.Features.Events
+@inject Kingshot_Utils.Settings.ISettings Catalog
 @model AdminSignupEditVm
 @{
     var inv = CultureInfo.InvariantCulture;
@@ -42,7 +43,7 @@
                 <k-field label="@L["Signups.TroopType"].Value">
                     <select id="ae-troop" name="troopType">
                         <option value="">—</option>
-                        @foreach (var tt in SignupService.TroopTypes)
+                        @foreach (var tt in Catalog.Current(EventSettings.TroopTypes))
                         {
                             <option value="@tt" selected="@(s.TroopType == tt)">@L[$"Signups.Troop.{tt}"]</option>
                         }

@@ -24,6 +24,7 @@ using Kingshot_Utils.Tests.Infrastructure;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
+using Kingshot_Utils.Features.Schedule;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
@@ -317,7 +318,7 @@ public class HomeServiceTests
             sp.GetRequiredService<PlayerService>(),
             codes,
             redeem,
-            new GameCalendarService(sp.GetRequiredService<EventTypeStore>(), sp.GetRequiredService<EventStore>(), sideSettings, env.Clock),
+            new GameCalendarService(sp.GetRequiredService<IScheduleService>(), sp.GetRequiredService<EventTypeStore>(), sideSettings, env.Clock),
             new HomeFeedService(
                 codes,
                 sp.GetRequiredService<WatchlistStore>(),
@@ -330,7 +331,8 @@ public class HomeServiceTests
             ),
             new HomeClaimService(
                 links,
-                sp.GetRequiredService<GovernorClaimStore>(),
+                sp.GetRequiredService<Kingshot_Utils.Features.Me.IMeAccessor>(),
+                sp.GetRequiredService<Kingshot_Utils.Features.Eligibility.IEligibility>(),
                 sp.GetRequiredService<GiftCodePlayers>(),
                 codes,
                 settings,
@@ -339,7 +341,8 @@ public class HomeServiceTests
                 sp.GetRequiredService<ClaimRunWorker>()
             ),
             settings,
-            acc
+            acc,
+            schedule: sp.GetRequiredService<IScheduleService>()
         );
     }
 

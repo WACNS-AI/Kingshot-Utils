@@ -12,12 +12,17 @@ public sealed class MeSettingsForm
     public int? MeStaleHours { get; set; }
     public int? MeCacheSeconds { get; set; }
     public string? MeDefaultTimeZone { get; set; }
+    /// <summary>Left out of an older post: the saved value stays.</summary>
+    public int? SensitiveShieldMaxAgeMinutes { get; set; }
+    public int? SensitiveMaxFutureDays { get; set; }
     public bool MeDeviceHintEnabled { get; set; }
     public bool MeSweepEnabled { get; set; }
 
     public bool IsValid =>
         MeOfficerMinRank is >= SiteSettings.MinMeOfficerRank and <= SiteSettings.MaxMeOfficerRank
         && MeStaleHours is >= SiteSettings.MinMeStaleHours and <= SiteSettings.MaxMeStaleHours
+        && (SensitiveShieldMaxAgeMinutes is null or (>= SiteSettings.MinSensitiveShieldMaxAgeMinutes and <= SiteSettings.MaxSensitiveShieldMaxAgeMinutes))
+        && (SensitiveMaxFutureDays is null or (>= SiteSettings.MinSensitiveMaxFutureDays and <= SiteSettings.MaxSensitiveMaxFutureDays))
         && MeCacheSeconds is >= SiteSettings.MinMeCacheSeconds and <= SiteSettings.MaxMeCacheSeconds
         && UserLocaleStore.IsValidTimeZone(MeDefaultTimeZone?.Trim())
         && MeRoles.IsValidMethods(string.Join(',', MeOfficerMethods))
