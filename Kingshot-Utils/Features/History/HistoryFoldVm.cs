@@ -1,4 +1,4 @@
-namespace Kingshot_Utils.Features.Scout;
+namespace Kingshot_Utils.Features.History;
 
 /// <summary>
 /// What the <c>_HistoryFold</c> partial needs: whether the fold is open (the history query runs only then) and the

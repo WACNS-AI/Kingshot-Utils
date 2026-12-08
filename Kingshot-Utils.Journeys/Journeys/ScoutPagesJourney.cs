@@ -16,9 +16,8 @@ public sealed class ScoutPagesJourney(JourneySite site, Browser browser)
 {
     private static readonly string[] Pages =
     [
-        "/scout?type=players&compare=1",
-        "/scout?type=alliances&compare=1",
-        "/scout?type=kingdoms",
+        "/intel/compare?type=players",
+        "/intel/compare?type=alliances",
         $"/players/{SeededSite.PlayerId}",
         "/intel?type=players&q=Man",
         "/players/compare?ids=134423818,182042648,177028650",

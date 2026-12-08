@@ -56,6 +56,13 @@ public class LegacyRedirectRuleTests
     [InlineData("/alliances/lookup?kid=abc&tag=", 302, "/intel?type=alliances&q=abc")]
     [InlineData("/alliances/lookup?kid=1241&tag=", 302, "/intel?type=alliances&q=1241")]
     [InlineData("/kingdoms/go?kid=abc", 302, "/intel?type=kingdoms&q=abc")]
+    // Nothing typed: the idle search page of the kind, so the removed actions are never needed.
+    [InlineData("/players/lookup", 302, "/intel?type=players")]
+    [InlineData("/players/lookup?id=", 302, "/intel?type=players")]
+    [InlineData("/alliances/lookup", 302, "/intel?type=alliances")]
+    [InlineData("/alliances/lookup?kid=&tag=", 302, "/intel?type=alliances")]
+    [InlineData("/kingdoms/go", 302, "/intel?type=kingdoms")]
+    [InlineData("/kingdoms/go?kid=", 302, "/intel?type=kingdoms")]
     public void The_active_rows_answer_the_table(string url, int status, string location) => Assert.Equal((status, location), Answer(url));
 
     [Theory]
@@ -86,9 +93,6 @@ public class LegacyRedirectRuleTests
     [InlineData("/intel/compare")]
     [InlineData("/gift-codes")]
     [InlineData("/scouting")]
-    [InlineData("/players/lookup")]
-    [InlineData("/alliances/lookup")]
-    [InlineData("/kingdoms/go")]
     [InlineData("/kvk/go?kid=abc")]
     [InlineData("/kvk/go")]
     [InlineData("/scout/extra")]
@@ -209,7 +213,7 @@ public class LegacyRedirectRuleTests
     }
 }
 
-/// <summary>The seeded site with the legacy redirects on (the test host has them off by default; see <see cref="SiteFactory"/>).</summary>
+/// <summary>The seeded site with the legacy redirects on (the Plans page setting is left at its default, off).</summary>
 public sealed class LegacyRedirectSite : IAsyncLifetime
 {
     public SeededSite Site { get; private set; } = null!;
@@ -217,7 +221,7 @@ public sealed class LegacyRedirectSite : IAsyncLifetime
 
     public async Task InitializeAsync()
     {
-        Site = await SeededSite.CreateAsync(f => f.WithConfig("Navigation:LegacyRedirects", "true"));
+        Site = await SeededSite.CreateAsync(f => f.WithPlansPageAtDefault());
         Guest = Site.Guest();
     }
 
@@ -320,7 +324,7 @@ public class LegacyRedirectMiddlewareTests(LegacyRedirectSite env) : IClassFixtu
 
     [Theory]
     [InlineData("/players/compare?ids=183828662,183828663")]
-    [InlineData("/alliances/compare")]
+    [InlineData("/alliances/compare?a=1241:NAM&b=1250:XyZ")]
     [InlineData("/kingdoms")]
     [InlineData("/kvk/matchups")]
     [InlineData("/intel")]

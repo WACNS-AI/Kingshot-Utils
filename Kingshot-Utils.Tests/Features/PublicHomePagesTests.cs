@@ -106,9 +106,9 @@ public class PublicHomePagesTests
         Assert.Equal("get", kingdom.Method);
         Assert.Equal(["kid"], kingdom.Offered);
 
-        // Welcome's own search form (the header spotlight has another /search form, so look inside the Welcome block only).
+        // Welcome's own search form (the header spotlight has its own search form, so look inside the Welcome block only).
         var welcome = html[html.IndexOf("data-welcome", StringComparison.Ordinal)..];
-        Assert.Matches(@"<form[^>]*method=""get""[^>]*action=""/search""[\s\S]*?name=""q""", welcome);
+        Assert.Matches(@"<form[^>]*method=""get""[^>]*action=""/intel""[\s\S]*?name=""q""", welcome);
     }
 
     [Fact]
@@ -118,10 +118,10 @@ public class PublicHomePagesTests
         await ConfigureHome(f);
         var (_, html) = await GetAsync(f, "/");
 
-        var form = RenderedForm.One(html, "/players/lookup");
-        Assert.Equal(["id"], form.Offered);
-        Assert.Contains("id=\"home-find\"", html);
-        Assert.Contains("data-suggest-url=\"/players/suggest\"", html);
+        var form = RenderedForm.With(html, "/intel").Single(f => f.Offered.Contains("type"));
+        Assert.Equal(["q", "type"], form.Offered);
+        Assert.Equal("players", form.ValueOf("type"));
+        Assert.Contains("data-home-find", html);
     }
 
     [Fact]

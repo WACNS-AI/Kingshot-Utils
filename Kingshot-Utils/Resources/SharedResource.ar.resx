@@ -196,10 +196,8 @@
   <data name="Validation.CompareIds" xml:space="preserve"><value>الصق معرّف حاكم واحدًا على الأقل (من 5 إلى 12 رقمًا).</value></data>
   <data name="Players.Title" xml:space="preserve"><value>اللاعبون</value></data>
   <data name="Players.Lede" xml:space="preserve"><value>ابحث عن حاكم بمعرّفه، أو الصق عدة معرّفات لمقارنتهم جنبًا إلى جنب.</value></data>
-  <data name="Players.LookupTitle" xml:space="preserve"><value>البحث عن لاعب</value></data>
   <data name="Players.GovernorId" xml:space="preserve"><value>معرّف الحاكم</value></data>
   <data name="Players.GovernorIdHelp" xml:space="preserve"><value>تجده في ملف اللاعب داخل اللعبة، ويمكنك كتابته بالأرقام العربية أيضًا.</value></data>
-  <data name="Players.LookupSubmit" xml:space="preserve"><value>ابحث</value></data>
   <data name="Players.CompareTitle" xml:space="preserve"><value>مقارنة اللاعبين</value></data>
   <data name="Players.CompareIds" xml:space="preserve"><value>معرّفات الحكّام</value></data>
   <data name="Players.CompareHelp" xml:space="preserve"><value>حتى 50 معرّفًا، تفصل بينها فواصل أو مسافات أو أسطر جديدة.</value></data>
@@ -282,11 +280,7 @@
   <data name="Board.master_power" xml:space="preserve"><value>إجمالي قوة الأسياد</value></data>
   <data name="Alliances.Title" xml:space="preserve"><value>التحالفات</value></data>
   <data name="Alliances.Lede" xml:space="preserve"><value>ابحث عن تحالف وقائمة أعضائه، أو قارن بين تحالفين جنبًا إلى جنب.</value></data>
-  <data name="Alliances.LookupTitle" xml:space="preserve"><value>البحث عن تحالف</value></data>
-  <data name="Alliances.KingdomId" xml:space="preserve"><value>رقم المملكة</value></data>
   <data name="Alliances.Tag" xml:space="preserve"><value>رمز التحالف</value></data>
-  <data name="Alliances.TagHelp" xml:space="preserve"><value>اكتب الرمز كما يظهر في اللعبة تمامًا. حالة الأحرف مهمة.</value></data>
-  <data name="Alliances.LookupSubmit" xml:space="preserve"><value>بحث</value></data>
   <data name="Alliances.CompareTitle" xml:space="preserve"><value>مقارنة التحالفات</value></data>
   <data name="Alliances.SideA" xml:space="preserve"><value>التحالف الأول</value></data>
   <data name="Alliances.SideB" xml:space="preserve"><value>التحالف الثاني</value></data>
@@ -311,11 +305,9 @@
   <data name="Alliances.PowerSpread" xml:space="preserve"><value>توزيع القوة</value></data>
   <data name="Alliances.PowerSpreadHelp" xml:space="preserve"><value>الأعضاء مجمّعون حسب قوتهم كنسبة من قوة أقوى عضو في التحالف.</value></data>
   <data name="Alliances.Band" xml:space="preserve"><value>نسبة قوة أقوى عضو</value></data>
-  <data name="Validation.AllianceLookup" xml:space="preserve"><value>أدخل رقم المملكة (أرقام فقط) ورمز التحالف بطول حتى 10 أحرف.</value></data>
   <data name="Validation.AllianceCompare" xml:space="preserve"><value>اكتب كل تحالف بصيغة رقم المملكة ثم نقطتان ثم الرمز، مثال: 1241:ABC.</value></data>
   <data name="Kingdoms.Title" xml:space="preserve"><value>الممالك</value></data>
   <data name="Kingdoms.Lede" xml:space="preserve"><value>تصفّح كل الممالك، أو افتح مملكة برقمها.</value></data>
-  <data name="Kingdoms.GoTitle" xml:space="preserve"><value>فتح مملكة</value></data>
   <data name="Kingdoms.GoLabel" xml:space="preserve"><value>رقم المملكة</value></data>
   <data name="Kingdoms.GoSubmit" xml:space="preserve"><value>فتح</value></data>
   <data name="Validation.KingdomGo" xml:space="preserve"><value>أدخل رقم مملكة: أرقام فقط، حتى 6 أرقام.</value></data>
@@ -409,9 +401,6 @@
   <data name="Home.SearchTitle" xml:space="preserve"><value>ابحث عن لاعب أو تحالف أو مملكة</value></data>
   <data name="Home.NotConfigured" xml:space="preserve"><value>لم تُحدَّد المملكة الرئيسية بعد، لذلك لا توجد لوحة متابعة لعرضها. يمكنك البحث من الأسفل.</value></data>
   <data name="Home.SetUpLink" xml:space="preserve"><value>مالك الموقع: حدِّدها من لوحة الإدارة.</value></data>
-  <data name="Home.SearchPlayer" xml:space="preserve"><value>ابحث عن لاعب</value></data>
-  <data name="Home.SearchAlliance" xml:space="preserve"><value>ابحث عن تحالف</value></data>
-  <data name="Home.SearchKingdom" xml:space="preserve"><value>افتح صفحة مملكة</value></data>
   <data name="Home.KvkSeason" xml:space="preserve"><value>حرب الممالك · الموسم {0}</value></data>
   <data name="Home.OpenKvk" xml:space="preserve"><value>تفاصيل حرب الممالك</value></data>
   <data name="Home.Power" xml:space="preserve"><value>القوة</value></data>
@@ -1059,24 +1048,9 @@
   <data name="Admin.Blocking.Error.ExpiryInPast" xml:space="preserve"><value>اختر تاريخًا في المستقبل.</value></data>
   <data name="Admin.Blocking.Error.date" xml:space="preserve"><value>هذا التاريخ غير صالح.</value></data>
   <data name="Admin.Blocking.Error.message" xml:space="preserve"><value>الرسالة طويلة جدًا (280 حرفًا كحد أقصى).</value></data>
-  <data name="Players.IdOrName" xml:space="preserve"><value>رقم الحاكم أو الاسم</value></data>
-  <data name="Players.IdOrNameHelp" xml:space="preserve"><value>الرقم يفتح صفحة اللاعب مباشرة (تعمل الأرقام العربية أيضًا). الاسم يبحث في كل اللاعبين المخزّنين في هذا الموقع.</value></data>
-  <data name="Validation.GovernorIdOrName" xml:space="preserve"><value>أدخل رقم حاكم (من 5 إلى 12 رقمًا) أو حرفين على الأقل من الاسم.</value></data>
-  <data name="Alliances.SearchLabel" xml:space="preserve"><value>أو ابحث بالاسم أو الوسم</value></data>
   <data name="Search.Submit" xml:space="preserve"><value>بحث</value></data>
-  <data name="Search.PlayersTitle" xml:space="preserve"><value>البحث عن لاعب</value></data>
-  <data name="Search.AlliancesTitle" xml:space="preserve"><value>البحث عن تحالف</value></data>
-  <data name="Search.TooShort" xml:space="preserve"><value>اكتب {0} أحرف على الأقل من الاسم.</value></data>
-  <data name="Search.EnterAlliance" xml:space="preserve"><value>اكتب جزءًا من اسم التحالف أو وسمه.</value></data>
-  <data name="Search.NoPlayers" xml:space="preserve"><value>لا يوجد لاعب مخزّن يطابق "{0}". جرّب أحرفًا أقل، أو ابحث عن اللاعب برقم الحاكم.</value></data>
-  <data name="Search.NoAlliances" xml:space="preserve"><value>لا يوجد تحالف مخزّن يطابق "{0}". جرّب أحرفًا أقل، أو ابحث عنه بالمملكة والوسم.</value></data>
-  <data name="Search.Found" xml:space="preserve"><value>تم العثور على {0}</value></data>
-  <data name="Search.ShowingFirst" xml:space="preserve"><value>عرض أفضل {0} نتيجة</value></data>
   <data name="Search.Name" xml:space="preserve"><value>الاسم</value></data>
-  <data name="Search.Kingdom" xml:space="preserve"><value>المملكة</value></data>
   <data name="Search.Alliance" xml:space="preserve"><value>التحالف</value></data>
-  <data name="Search.Members" xml:space="preserve"><value>الأعضاء</value></data>
-  <data name="Search.Power" xml:space="preserve"><value>القوة</value></data>
   <data name="Search.StoredOnly" xml:space="preserve"><value>تأتي الأسماء من البيانات التي خزّنها هذا الموقع بالفعل، لذا لن يظهر لاعب أو تحالف لم يبحث عنه أحد أو لم يُجمع بعد.</value></data>
   <data name="Admin.Tab.Crawler" xml:space="preserve"><value>الزاحف</value></data>
   <data name="Admin.Crawler.Title" xml:space="preserve"><value>الزاحف</value></data>
@@ -2270,7 +2244,6 @@
   <data name="Home.Whose.Change" xml:space="preserve"><value>تغيير</value></data>
   <data name="Home.Whose.Set" xml:space="preserve"><value>حدّد مملكتك</value></data>
   <data name="Home.FindTitle" xml:space="preserve"><value>ابحث عن لاعب</value></data>
-  <data name="Home.FindPlaceholder" xml:space="preserve"><value>الاسم أو المعرّف</value></data>
   <data name="Kvk.Tally" xml:space="preserve"><value>الفوز في {0} من {1} أيام تحضير</value></data>
   <data name="Kvk.Ahead" xml:space="preserve"><value>متقدّمون بفارق</value></data>
   <data name="Kvk.Behind" xml:space="preserve"><value>متأخّرون بفارق</value></data>
@@ -2306,12 +2279,9 @@
   <data name="Admin.Access.Group.bearhunt" xml:space="preserve"><value>صيد الدب</value></data>
   <data name="Admin.Traffic.MoreFilters" xml:space="preserve"><value>مرشحات إضافية</value></data>
   <data name="Admin.Traffic.FiltersActive" xml:space="preserve"><value>{0} مُفعّل</value></data>
-  <data name="Search.Suggest.OpenPlayer" xml:space="preserve"><value>فتح اللاعب {0}</value></data>
   <data name="Search.Suggest.Kingdom" xml:space="preserve"><value>المملكة {0}</value></data>
   <data name="Search.Suggest.All" xml:space="preserve"><value>عرض كل النتائج</value></data>
   <data name="Search.Suggest.None" xml:space="preserve"><value>لا توجد نتيجة مخزّنة لـ «{0}». اضغط الزر للبحث عنها.</value></data>
-  <data name="Search.Suggest.Count" xml:space="preserve"><value>{0} اقتراحات</value></data>
-  <data name="Search.Suggest.Hint" xml:space="preserve"><value>اكتب {0} أحرف على الأقل من الاسم، أو معرّف اللاعب.</value></data>
   <data name="Search.Spot.Open" xml:space="preserve"><value>ابحث في الموقع</value></data>
   <data name="Search.Spot.Placeholder" xml:space="preserve"><value>ابحث عن لاعب أو تحالف أو مملكة أو صفحة</value></data>
   <data name="Search.Spot.Close" xml:space="preserve"><value>إغلاق البحث</value></data>
@@ -2678,21 +2648,11 @@
   <data name="KcEv.Players" xml:space="preserve"><value>اللاعبون</value></data>
 <!-- end kc batch 5 -->
 <!-- kc batch 3 -->
-  <data name="Scout.Title" xml:space="preserve"><value>الاستكشاف</value></data>
   <data name="Scout.Lede" xml:space="preserve"><value>ابحث عن أي لاعب أو تحالف أو مملكة يعرفها هذا الموقع.</value></data>
   <data name="Scout.Type.Label" xml:space="preserve"><value>عمّ تبحث؟</value></data>
   <data name="Scout.Type.players" xml:space="preserve"><value>اللاعبون</value></data>
   <data name="Scout.Type.alliances" xml:space="preserve"><value>التحالفات</value></data>
   <data name="Scout.Type.kingdoms" xml:space="preserve"><value>الممالك</value></data>
-  <data name="Scout.Fold.ExactLookup" xml:space="preserve"><value>تعرف المملكة والوسم؟</value></data>
-  <data name="Scout.Jump.Title" xml:space="preserve"><value>روابط سريعة</value></data>
-  <data name="Scout.Jump.YourKingdom" xml:space="preserve"><value>مملكتك {0}</value></data>
-  <data name="Scout.Jump.YourBoard" xml:space="preserve"><value>أقوى الحكام في المملكة {0}</value></data>
-  <data name="Scout.Jump.Browse" xml:space="preserve"><value>تصفح كل الممالك</value></data>
-  <data name="Scout.Jump.ComparePlayers" xml:space="preserve"><value>قارن اللاعبين</value></data>
-  <data name="Scout.Jump.CompareAlliances" xml:space="preserve"><value>قارن التحالفات</value></data>
-  <data name="Scout.Results.CrossAlliances" xml:space="preserve"><value>ابحث عن تحالفات باسم «{0}»</value></data>
-  <data name="Scout.Results.CrossPlayers" xml:space="preserve"><value>ابحث عن لاعبين باسم «{0}»</value></data>
   <data name="Scout.Kingdom.Group.Alliances" xml:space="preserve"><value>لوحات التحالفات</value></data>
   <data name="Scout.Kingdom.Group.Governors" xml:space="preserve"><value>قوة الحكام</value></data>
   <data name="Scout.Kingdom.Group.Heroes" xml:space="preserve"><value>الأبطال والعتاد</value></data>

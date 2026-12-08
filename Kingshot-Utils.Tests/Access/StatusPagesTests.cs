@@ -47,10 +47,11 @@ public class StatusPagesTests
     {
         using var f = new SiteFactory();
         await SavePermits(f, 1);
-        var client = f.CreateClient();
-        Assert.Equal(HttpStatusCode.OK, (await GetAsync(client, "/players/lookup?id=1", arabic)).Res.StatusCode);
+        var client = f.CreateClient(new Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        // An id the profile cannot read spends a permit and costs no API call (it goes on to the search page).
+        Assert.Equal(HttpStatusCode.Redirect, (await GetAsync(client, "/players/1", arabic)).Res.StatusCode);
 
-        var (res, html) = await GetAsync(client, "/players/lookup?id=1", arabic);
+        var (res, html) = await GetAsync(client, "/players/1", arabic);
 
         Assert.Equal(HttpStatusCode.TooManyRequests, res.StatusCode);
         Assert.True(res.Headers.Contains("Retry-After"));
@@ -69,12 +70,12 @@ public class StatusPagesTests
     {
         using var f = new SiteFactory();
         await SavePermits(f, 1);
-        using var client = f.CreateClient();
+        using var client = f.CreateClient(new Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 
-        Assert.Equal(HttpStatusCode.OK, (await GetAsync(client, "/players/suggest?q=ab")).Res.StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await GetAsync(client, "/alliances/suggest?q=ab")).Res.StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await GetAsync(client, "/players/lookup?id=1")).Res.StatusCode);
-        Assert.Equal(HttpStatusCode.TooManyRequests, (await GetAsync(client, "/players/lookup?id=1")).Res.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await GetAsync(client, "/intel/suggest?q=ab")).Res.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await GetAsync(client, "/intel/suggest?q=ab&type=alliances")).Res.StatusCode);
+        Assert.Equal(HttpStatusCode.Redirect, (await GetAsync(client, "/players/1")).Res.StatusCode);
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await GetAsync(client, "/players/1")).Res.StatusCode);
     }
 
     [Fact]

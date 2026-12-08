@@ -6,7 +6,7 @@ using Kingshot_Utils.Tests.Infrastructure;
 namespace Kingshot_Utils.Tests.Features;
 
 /// <summary>
-/// The public lookup, search, compare and kingdom-go forms after they moved onto the field and button components: each is read
+/// The public compare and search-field forms (and the kingdom forms the event hub and the kingdoms index keep) after they moved onto the field and button components: each is read
 /// from the page as rendered and submitted the way a browser submits it (GET, every control it sends), so a renamed or dropped
 /// control fails here instead of silently searching for nothing. The pages that hold them keep no old markup, and every table
 /// cell names its column for the phone cards.
@@ -53,92 +53,41 @@ public class ScoutFormsTests(SeededSiteFixture fixture) : IClassFixture<SeededSi
     }
 
     [Fact]
-    public async Task The_players_tab_looks_a_player_up_and_compares_players()
+    public async Task The_compare_page_offers_the_player_compare_and_the_alliance_compare()
     {
-        var html = await PageAsync("/scout?type=players&compare=1");
-
-        var lookup = RenderedForm.One(html, "/players/lookup");
-        Assert.Equal(new[] { "id" }, lookup.Offered);
-        Assert.Contains("data-suggest-url=\"/players/suggest\"", html);
-        var (found, _) = await SubmitAsync(lookup, ("id", SeededSite.PlayerId));
-        AssertRedirect(found, $"/players/{SeededSite.PlayerId}");
-
-        var compare = RenderedForm.One(html, "/players/compare");
+        var players = await PageAsync("/intel/compare?type=players");
+        var compare = RenderedForm.One(players, "/players/compare");
         Assert.Equal(new[] { "ids" }, compare.Offered);
         var (response, result) = await SubmitAsync(compare, ("ids", "134423818, 182042648\n177028650"));
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains("data-stat=\"total-power\"", result);
         Assert.Contains("data-sortable", result);
         Assert.Equal(3, Regex.Matches(result, "<th[^>]*scope=\"row\"[^>]*data-value=").Count);
-    }
 
-    [Fact]
-    public async Task A_name_from_the_player_lookup_opens_the_search_results_and_the_search_page_form_searches_again()
-    {
-        var html = await PageAsync("/players/search?q=Man");
-
-        var form = RenderedForm.One(html, "/players/lookup");
-        Assert.Equal("Man", form.ValueOf("id"));
-        var (response, _) = await SubmitAsync(form, ("id", SeededSite.PlayerName));
-        AssertRedirect(response, $"/players/search?q={SeededSite.PlayerName}");
-
-        var results = await PageAsync($"/players/search?q={SeededSite.PlayerName}");
-        Assert.Contains($"data-search-player=\"{SeededSite.PlayerId}\"", results);
-    }
-
-    [Fact]
-    public async Task The_alliances_tab_searches_looks_up_and_compares()
-    {
-        var html = await PageAsync("/scout?type=alliances&compare=1");
-
-        var search = RenderedForm.One(html, "/alliances/search");
-        Assert.Equal(new[] { "q" }, search.Offered);
-        Assert.Contains("data-suggest-url=\"/alliances/suggest\"", html);
-        var (searched, results) = await SubmitAsync(search, ("q", "NewAge"));
-        Assert.Equal(HttpStatusCode.OK, searched.StatusCode);
-        Assert.Contains($"data-search-alliance=\"{SeededSite.KingdomId}:{SeededSite.AllianceTag}\"", results);
-
-        var lookup = RenderedForm.One(html, "/alliances/lookup");
-        Assert.Equal(new[] { "kid", "tag" }, lookup.Offered);
-        var (opened, _) = await SubmitAsync(lookup, ("kid", "1241"), ("tag", "NAM"));
-        AssertRedirect(opened, "/alliances/1241/NAM");
-
-        var compare = RenderedForm.One(html, "/alliances/compare");
-        Assert.Equal(new[] { "a", "b" }, compare.Offered);
-        var (compared, comparison) = await SubmitAsync(compare, ("a", "1241:NAM"), ("b", "1250:XyZ"));
+        var alliances = await PageAsync("/intel/compare?type=alliances&a=1241:NAM");
+        var allianceCompare = RenderedForm.One(alliances, "/alliances/compare");
+        Assert.Equal(new[] { "a", "b" }, allianceCompare.Offered);
+        Assert.Equal("1241:NAM", allianceCompare.ValueOf("a"));
+        var (compared, comparison) = await SubmitAsync(allianceCompare, ("a", "1241:NAM"), ("b", "1250:XyZ"));
         Assert.Equal(HttpStatusCode.OK, compared.StatusCode);
         Assert.Contains("data-section=\"tc-levels\"", comparison);
     }
 
     [Fact]
-    public async Task The_alliance_search_page_form_searches_again()
+    public async Task The_search_fields_post_one_text_to_the_intel_page_and_a_kingdom_form_still_opens_the_kingdom()
     {
-        var html = await PageAsync("/alliances/search?q=NAM");
+        // The kingdoms index and the event hub keep their kingdom forms until the picker replaces them (the events one until S7).
+        var index = RenderedForm.All(await PageAsync("/kingdoms")).Single(f => f.Action == "/intel" && f.Offered.Contains("type"));
+        Assert.Equal(new[] { "q", "type" }, index.Offered);
+        Assert.Equal("kingdoms", index.ValueOf("type"));
 
-        var form = RenderedForm.One(html, "/alliances/search");
-        Assert.Equal("NAM", form.ValueOf("q"));
-        var (response, results) = await SubmitAsync(form, ("q", "Monarchs"));
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Contains("data-search-alliance=\"1241:NAM\"", results);
-    }
-
-    [Fact]
-    public async Task Every_kingdom_go_form_opens_the_kingdom()
-    {
-        var scout = RenderedForm.One(await PageAsync("/scout?type=kingdoms"), "/kingdoms/go");
-        var index = RenderedForm.One(await PageAsync("/kingdoms"), "/kingdoms/go");
-        foreach (var form in new[] { scout, index })
-        {
-            Assert.Equal(new[] { "kid" }, form.Offered);
-            var (response, _) = await SubmitAsync(form, ("kid", "1241"));
-            AssertRedirect(response, "/kingdoms/1241");
-        }
-
-        // The events page shares the kingdom form partial and posts to its own address.
         var events = RenderedForm.One(await PageAsync("/events"), "/events/go");
         Assert.Equal(new[] { "kid" }, events.Offered);
         var (opened, _) = await SubmitAsync(events, ("kid", "1241"));
         AssertRedirect(opened, "/events/1241");
+
+        var (found, _) = await GetAsync("/kvk/go?kid=1241");
+        AssertRedirect(found, "/kvk/1241");
     }
 
     [Fact]
@@ -155,41 +104,38 @@ public class ScoutFormsTests(SeededSiteFixture fixture) : IClassFixture<SeededSi
     }
 
     [Fact]
-    public async Task A_bad_entry_comes_back_with_the_message_on_the_field_and_the_typed_text_kept()
+    public async Task A_bad_compare_comes_back_to_the_compare_page_with_the_message_on_the_field_and_the_typed_text_kept()
     {
-        var player = await PageAsync("/players/lookup?id=%2312");
-        Assert.Contains("data-validation=\"GovernorId\"", player);
-        Assert.Contains("aria-invalid=\"true\"", player);
+        var (badPlayers, _) = await GetAsync("/players/compare?ids=abc");
+        AssertRedirect(badPlayers, "/intel/compare?type=players&bad=1&ids=abc#compare-ids");
+        var player = await PageAsync("/intel/compare?type=players&bad=1&ids=abc");
+        Assert.Contains("data-validation=\"CompareIds\"", player);
         Assert.Contains("class=\"k-field-error\"", player);
-        Assert.Equal("#12", RenderedForm.One(player, "/players/lookup").ValueOf("id"));
+        Assert.Equal("abc", RenderedForm.One(player, "/players/compare").ValueOf("ids"));
 
-        var kingdom = await PageAsync("/kingdoms/go?kid=abc");
-        Assert.Contains("data-validation=\"KingdomGo\"", kingdom);
-        Assert.Equal("abc", RenderedForm.One(kingdom, "/kingdoms/go").ValueOf("kid"));
-
-        // One message serves both alliance fields, and both fields point at it.
-        var alliance = await PageAsync("/alliances/lookup?kid=abc&tag=");
-        Assert.Contains("data-validation=\"AllianceLookup\"", alliance);
-        Assert.Equal(1, Regex.Matches(alliance, "id=\"lookup-error\"").Count);
-        Assert.Equal(2, Regex.Matches(alliance, "aria-describedby=\"lookup-error[ \"]").Count);
-        Assert.Equal("abc", RenderedForm.One(alliance, "/alliances/lookup").ValueOf("kid"));
-
-        var compare = await PageAsync("/alliances/compare?a=foo&b=1250:XyZ");
+        var (badAlliances, _) = await GetAsync("/alliances/compare?a=foo&b=1250:XyZ");
+        AssertRedirect(badAlliances, "/intel/compare?type=alliances&bad=1&a=foo&b=1250%3AXyZ#compare-a");
+        var compare = await PageAsync("/intel/compare?type=alliances&bad=1&a=foo&b=1250:XyZ");
         Assert.Contains("data-validation=\"AllianceCompare\"", compare);
         Assert.Contains("id=\"compare-error\"", compare);
+        Assert.Equal("foo", RenderedForm.One(compare, "/alliances/compare").ValueOf("a"));
+    }
+
+    [Fact]
+    public async Task A_player_id_or_alliance_the_pages_cannot_read_goes_to_the_search_page_with_the_text()
+    {
+        var (player, _) = await GetAsync("/players/abc");
+        AssertRedirect(player, "/intel?type=players&q=abc");
     }
 
     public static TheoryData<string, string> Pages()
     {
         string[] urls =
         [
-            "/scout?type=players&compare=1",
-            "/scout?type=alliances&compare=1",
-            "/scout?type=kingdoms",
-            "/players/search?q=Man",
+            "/intel/compare?type=players",
+            "/intel/compare?type=alliances",
             "/players/183828662",
             "/players/compare?ids=134423818,182042648,177028650",
-            "/alliances/search?q=NAM",
             "/alliances/1241/NAM",
             "/alliances/compare?a=1241:NAM&b=1250:XyZ",
             "/kingdoms",

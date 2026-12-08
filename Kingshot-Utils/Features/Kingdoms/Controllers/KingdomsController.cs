@@ -6,7 +6,6 @@ using Kingshot_Utils.Features.Entry;
 using Kingshot_Utils.Features;
 using Kingshot_Utils.Features.Input;
 using Kingshot_Utils.Features.Kingdoms;
-using Kingshot_Utils.Features.Scout;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.Paging;
 using Kingshot_Utils.Settings;
@@ -22,7 +21,6 @@ public sealed class KingdomsController(
     KingdomService kingdoms,
     BrowseOtherGate browse,
     IAccessService access,
-    ScoutHubBuilder hub,
     Kingshot_Utils.Features.Privacy.IPlayerPrivacy privacy,
     ISiteSettingsService settings,
     IEntryContext entry
@@ -40,12 +38,6 @@ public sealed class KingdomsController(
         var tag = kingdom is null ? null : (await entry.AllianceAsync(ct)) is { } a && a.Kid == kingdom.Kid ? a.Tag : null;
         return IndexView(list, kingdom is null ? null : new KingdomHome(kingdom.Kid, kingdom.Source == EntrySource.Remembered, tag));
     }
-
-    [HttpGet("go")]
-    public async Task<IActionResult> Go(string? kid, CancellationToken ct) =>
-        IdParsing.TryParseKingdomId(kid, out var id)
-            ? Redirect($"/kingdoms/{id.ToString(CultureInfo.InvariantCulture)}")
-            : View("~/Features/Scout/Views/Scout/Index.cshtml", await hub.BuildAsync("kingdoms", goValue: kid, goInvalid: true, ct: ct));
 
     [HttpGet("{kid:int}"), ServiceFilter(typeof(RememberVisitFilter))]
     public async Task<IActionResult> Details(int kid, string? open, CancellationToken ct)

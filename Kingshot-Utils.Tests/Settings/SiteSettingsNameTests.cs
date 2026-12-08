@@ -80,7 +80,7 @@ public class SiteSettingsNameTests
         using var f = new SiteFactory();
         await StoreRawSettingsRowAsync(f, """{"siteName":"Kingshot Utils"}""");
 
-        var html = await (await Client(f).SendAsync(ArabicRequest("/players"))).Content.ReadAsStringAsync();
+        var html = await (await Client(f).SendAsync(ArabicRequest("/intel"))).Content.ReadAsStringAsync();
 
         Assert.Matches("<title>[^<]*· Kingshot Utils</title>", html);
         Assert.Contains("<meta property=\"og:site_name\" content=\"Kingshot Utils\"", html);
@@ -92,8 +92,8 @@ public class SiteSettingsNameTests
     {
         using var f = new SiteFactory();
 
-        var arHtml = await (await Client(f).SendAsync(ArabicRequest("/players"))).Content.ReadAsStringAsync();
-        var enHtml = await Client(f).GetStringAsync("/players");
+        var arHtml = await (await Client(f).SendAsync(ArabicRequest("/intel"))).Content.ReadAsStringAsync();
+        var enHtml = await Client(f).GetStringAsync("/intel");
 
         Assert.Matches("<title>[^<]*· قيادة المملكة</title>", arHtml);
         Assert.Contains("<meta property=\"og:site_name\" content=\"قيادة المملكة\"", arHtml);

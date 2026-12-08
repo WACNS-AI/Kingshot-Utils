@@ -4048,20 +4048,6 @@
     font-weight: 600;
   }
 
-  /* The per-type suggestion popup under a search field (js/features/live-search.js); its rows reuse .k-spot-opt. */
-  .k-suggest {
-    margin-block-start: var(--k-space-2);
-    padding: var(--k-space-1);
-    overflow: hidden;
-    border: 1px solid var(--k-line-strong);
-    border-radius: var(--k-radius-md);
-    background: var(--k-surface);
-  }
-
-  .k-suggest[hidden] {
-    display: none;
-  }
-
   .k-spot-keys {
     display: none;
     margin: 0;
@@ -5159,24 +5145,9 @@
     margin-block: var(--k-space-4);
   }
 
-  .k-ally-lede,
-  .k-ally-count,
-  .k-ally-note,
   .k-ally-hint {
     color: var(--k-text-2);
     font-size: var(--k-text-sm);
-  }
-
-  .k-ally-list {
-    display: grid;
-    gap: var(--k-space-1);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .k-ally-cross {
-    margin-block-start: var(--k-space-4);
   }
 
   .k-ally-section {
@@ -8385,7 +8356,7 @@
     justify-self: start;
   }
 }
-/* Players pages: search results, the profile (pass, stats, ranks, heroes) and compare. Cards, rows, folds, tables, pager and
+/* Players pages: the profile (pass, stats, ranks, heroes) and compare. Cards, rows, folds, tables, pager and
    stats come from the shared components; this is only how they are arranged here. */
 @layer k-pages {
   .k-players-search {
@@ -8405,18 +8376,15 @@
   }
 
   .k-players-note,
-  .k-players-sub,
-  .k-players-cross {
+  .k-players-sub {
     color: var(--k-text-2);
     font-size: var(--k-text-sm);
   }
 
-  .k-players-note,
-  .k-players-cross {
+  .k-players-note {
     margin-block: var(--k-space-3);
   }
 
-  .k-players-list,
   .k-hero-list {
     display: grid;
     gap: var(--k-space-1);
@@ -8427,28 +8395,6 @@
 
   .k-hero-list {
     gap: var(--k-space-3);
-  }
-
-  /* A search hit: the row link, then (outside it) the kingdom and alliance links and the copy button. */
-  .k-player-hit {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--k-space-1) var(--k-space-2);
-  }
-
-  .k-player-hit > .k-row {
-    flex: 1 1 14rem;
-    min-inline-size: 0;
-  }
-
-  .k-player-hit__actions {
-    display: flex;
-    flex: none;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--k-space-2);
-    margin-inline-start: auto;
   }
 
   /* Profile */
@@ -8644,7 +8590,7 @@
     }
   }
 }
-/* Scout hub and the history component (Views/Shared/Components/History). Small on purpose: cards, rows, folds, the chart frame
+/* The compare page (Intel) and the history component (Views/Shared/Components/History). Small on purpose: cards, rows, folds, the chart frame
    and the table do the work; this only lays the pieces out. */
 @layer k-pages {
   .k-scout {
@@ -8678,12 +8624,6 @@
   .k-scout-form .k-input {
     inline-size: 100%;
     min-inline-size: 0;
-  }
-
-  .k-scout-jumps {
-    display: grid;
-    margin-inline: calc(var(--k-space-4) * -1);
-    inline-size: calc(100% + var(--k-space-4) * 2);
   }
 
   .k-scout-history {

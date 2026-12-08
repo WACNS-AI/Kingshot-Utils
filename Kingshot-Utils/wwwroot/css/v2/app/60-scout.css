@@ -1,4 +1,4 @@
-/* Scout hub and the history component (Views/Shared/Components/History). Small on purpose: cards, rows, folds, the chart frame
+/* The compare page (Intel) and the history component (Views/Shared/Components/History). Small on purpose: cards, rows, folds, the chart frame
    and the table do the work; this only lays the pieces out. */
 @layer k-pages {
   .k-scout {
@@ -32,12 +32,6 @@
   .k-scout-form .k-input {
     inline-size: 100%;
     min-inline-size: 0;
-  }
-
-  .k-scout-jumps {
-    display: grid;
-    margin-inline: calc(var(--k-space-4) * -1);
-    inline-size: calc(100% + var(--k-space-4) * 2);
   }
 
   .k-scout-history {

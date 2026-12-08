@@ -10,7 +10,6 @@
 @inject Kingshot_Utils.Features.Accounts.CurrentVisitor Visitor
 @inject Kingshot_Utils.Features.Access.IAccessService Access
 @{
-    PageModules.Use(Context, PageModules.LiveSearch);
     // Welcome (not configured) has no counting figures, so it does not load the reveal module (keeps the first screen under the script ceiling).
     if (Model.Configured)
         PageModules.Use(Context, PageModules.KReveal);
@@ -109,7 +108,7 @@
 
         <k-card kind="glass" class="k-home-panel" aria-labelledby="welcome-search-title" data-welcome-search>
             <h2 id="welcome-search-title" class="k-home-title">@L["Home.Welcome.SearchTitle"]</h2>
-            <form class="k-home-form" method="get" action="/search" role="search">
+            <form class="k-home-form" method="get" action="/intel" role="search">
                 <k-field label="@L["Home.Welcome.SearchLabel"]">
                     <input id="home-search" name="q" type="search" autocomplete="off" spellcheck="false" dir="auto" maxlength="100" required />
                 </k-field>
@@ -174,13 +173,7 @@
 {
     <k-card kind="glass" class="k-home-panel k-home-find" aria-labelledby="home-find-title" data-home-find>
         <h2 id="home-find-title" class="k-home-title">@L["Home.FindTitle"]</h2>
-        <form class="k-home-form" method="get" action="/players/lookup" role="search">
-            <k-field label="@L["Players.IdOrName"]">
-                <input id="home-find" name="id" type="search" autocomplete="off" spellcheck="false" dir="auto"
-                       maxlength="100" required placeholder="@L["Home.FindPlaceholder"]" data-suggest-url="/players/suggest" />
-            </k-field>
-            <k-button type="submit">@L["Players.LookupSubmit"]</k-button>
-        </form>
+        <partial name="~/Features/Search/Views/Intel/_SearchField.cshtml" model="@((string?)null)" view-data='new ViewDataDictionary(ViewData) { ["IntelType"] = "players" }' />
     </k-card>
 }
 

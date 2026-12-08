@@ -143,9 +143,10 @@ public class HomeDPageTests
 
         Assert.Equal(HttpStatusCode.OK, status);
         Assert.Contains("data-state=\"not-configured\"", html);
-        Assert.Contains("action=\"/search\"", html);
+        Assert.Contains("action=\"/intel\"", html);
         Assert.Contains("action=\"/kingdoms/go\"", html);
         Assert.Matches("class=\"k-card[^\"]*\"[^>]*aria-labelledby=\"welcome-search-title\"", html);
+        Assert.DoesNotContain("/players/lookup", html);
     }
 
     [Fact]

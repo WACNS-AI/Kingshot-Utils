@@ -20,24 +20,9 @@
     margin-block: var(--k-space-4);
   }
 
-  .k-ally-lede,
-  .k-ally-count,
-  .k-ally-note,
   .k-ally-hint {
     color: var(--k-text-2);
     font-size: var(--k-text-sm);
-  }
-
-  .k-ally-list {
-    display: grid;
-    gap: var(--k-space-1);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .k-ally-cross {
-    margin-block-start: var(--k-space-4);
   }
 
   .k-ally-section {

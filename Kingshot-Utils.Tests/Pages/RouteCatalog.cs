@@ -63,16 +63,8 @@ public static class RouteCatalog
         new("appearance", PageKind.Html, PageAccess.Anyone),
         // The seeded site has a home alliance, so /alliance goes to its page (without one it goes to the pick panel on /intel).
         new("alliance", PageKind.Redirect, PageAccess.Anyone),
-        // S3-b: a legacy address, answered by LegacyRedirectMiddleware with a redirect to the page that replaced it.
-        new("alliances", PageKind.Redirect, PageAccess.Anyone),
         new("alliances/{kid:int}/{tag}", PageKind.Html, PageAccess.Anyone),
         new("alliances/compare", PageKind.Html, PageAccess.Anyone),
-        // A valid kingdom id and tag redirect to the alliance page; an invalid one would render the form again.
-        new("alliances/lookup", PageKind.Redirect, PageAccess.Anyone),
-        // S3-c: the search moved to /intel; LegacyRedirectMiddleware answers the old address.
-        new("alliances/search", PageKind.Redirect, PageAccess.Anyone),
-        // S3-c: the search moved to /intel; LegacyRedirectMiddleware answers the old address.
-        new("alliances/suggest", PageKind.Redirect, PageAccess.Anyone),
         new("bear-hunt", PageKind.Html, PageAccess.Anyone),
         new("bear-hunt/{id:long}", PageKind.Html, PageAccess.Anyone),
         new("changelog", PageKind.Html, PageAccess.Anyone),
@@ -93,7 +85,6 @@ public static class RouteCatalog
         new("kingdoms/{kid:int}", PageKind.Html, PageAccess.Anyone),
         new("kingdoms/{kid:int}/boards", PageKind.Redirect, PageAccess.Anyone),
         new("kingdoms/{kid:int}/boards/{slug}", PageKind.Html, PageAccess.Anyone),
-        new("kingdoms/go", PageKind.Redirect, PageAccess.Anyone),
         // The seeded site has a home kingdom, so /kvk goes to its page (without one it renders the kingdom form).
         new("kvk", PageKind.Redirect, PageAccess.Anyone),
         new("kvk/{kid:int}", PageKind.Html, PageAccess.Anyone),
@@ -101,26 +92,16 @@ public static class RouteCatalog
         new("kvk/matchups", PageKind.Html, PageAccess.Anyone),
         // S3-b: goes to /account while nav.plans_page_enabled is off (its default); the Plans page itself is unchanged behind that setting.
         new("plans", PageKind.Redirect, PageAccess.Anyone),
-        // S3-b: a legacy address, answered by LegacyRedirectMiddleware with a redirect to the page that replaced it.
-        new("players", PageKind.Redirect, PageAccess.Anyone),
         new("players/{id}", PageKind.Html, PageAccess.Anyone),
         new("intel/suggest", PageKind.Partial, PageAccess.Anyone),
         new("intel/recents", PageKind.Partial, PageAccess.Anyone),
         new("og/player/{id}.png", PageKind.File, PageAccess.Anyone),
         new("og/alliance/{kid:int}/{tag}.png", PageKind.File, PageAccess.Anyone),
         new("players/compare", PageKind.Html, PageAccess.Anyone),
-        // A governor id redirects to the profile; a name goes to the search results.
-        new("players/lookup", PageKind.Redirect, PageAccess.Anyone),
-        // S3-c: the search moved to /intel; LegacyRedirectMiddleware answers the old address.
-        new("players/search", PageKind.Redirect, PageAccess.Anyone),
-        // S3-c: the search moved to /intel; LegacyRedirectMiddleware answers the old address.
-        new("players/suggest", PageKind.Redirect, PageAccess.Anyone),
         new("privacy", PageKind.Html, PageAccess.Anyone),
         new("privacy/delete-data", PageKind.Html, PageAccess.Anyone),
         new("privacy/remove-player", PageKind.Html, PageAccess.Anyone),
         new("refresh/status", PageKind.Json, PageAccess.Anyone),
-        // S3-b: a legacy address, answered by LegacyRedirectMiddleware with a redirect to the page that replaced it.
-        new("scout", PageKind.Redirect, PageAccess.Anyone),
         new("sign-ups", PageKind.Html, PageAccess.Anyone),
         new("sign-ups/mine", PageKind.Html, PageAccess.Anyone),
         new("sign-ups/{code}", PageKind.Html, PageAccess.Anyone),
@@ -226,19 +207,12 @@ public static class RouteCatalog
     {
         ["account/claim"] = "id={id}",
         ["alliances/compare"] = "a={a}&b={b}",
-        ["alliances/lookup"] = "kid={kid}&tag={tag}",
-        ["alliances/search"] = "q={q}",
-        ["alliances/suggest"] = "q={q}",
         ["events/go"] = "kid={kid}",
         ["history/quiet"] = "a={a}",
         ["intel/suggest"] = "q={q}",
         ["kingdoms/{kid:int}/boards"] = "slug={slug}",
-        ["kingdoms/go"] = "kid={kid}",
         ["kvk/go"] = "kid={kid}",
         ["players/compare"] = "ids={ids}",
-        ["players/lookup"] = "id={id}",
-        ["players/search"] = "q={q}",
-        ["players/suggest"] = "q={q}",
         ["refresh/status"] = "resourceKey={resourceKey}",
         // The page refuses a request without a status filter.
         ["admin/gift-redeem/code/{codeId:long}/claims"] = "status=success",

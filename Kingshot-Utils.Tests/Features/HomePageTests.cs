@@ -77,7 +77,7 @@ public class HomePageTests
         var (status, html) = await GetAsync(f, "/");
 
         Assert.Equal(HttpStatusCode.OK, status);
-        Assert.Contains("action=\"/search\"", html);
+        Assert.Contains("action=\"/intel\"", html);
         Assert.Contains("action=\"/kingdoms/go\"", html);
         Assert.Contains("data-state=\"not-configured\"", html);
         Assert.DoesNotContain("class=\"k-chronicle\"", html);

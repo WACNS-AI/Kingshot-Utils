@@ -50,7 +50,7 @@ public class HeadersAndPreviewsTests
 
     [Theory]
     [InlineData("/")]
-    [InlineData("/players")]
+    [InlineData("/intel")]
     [InlineData("/privacy")]
     [InlineData("/signin")]
     public async Task Pages_have_no_inline_scripts_or_handlers_the_policy_would_block(string url)
@@ -69,12 +69,12 @@ public class HeadersAndPreviewsTests
     {
         using var f = FactoryWith(new FakeMightPulseClient());
 
-        var html = await (await Client(f).GetAsync("/players")).Content.ReadAsStringAsync();
+        var html = await (await Client(f).GetAsync("/intel")).Content.ReadAsStringAsync();
 
         Assert.Contains("<meta property=\"og:site_name\" content=\"Kingdom Command\"", html);
         Assert.Contains("<meta property=\"og:title\" content=\"Scout\"", html);
         Assert.Matches("<meta name=\"description\" content=\"[^\"]+\"", html);
-        Assert.Matches("<meta property=\"og:url\" content=\"http://localhost/players\"", html);
+        Assert.Matches("<meta property=\"og:url\" content=\"http://localhost/intel\"", html);
         // No image of its own: the brand card, shown large.
         Assert.Matches("<meta property=\"og:image\" content=\"http://localhost/img/k/og-default.png\\?v=[A-Za-z0-9_-]+\"", html);
         Assert.Contains("<meta name=\"twitter:card\" content=\"summary_large_image\"", html);
@@ -86,7 +86,7 @@ public class HeadersAndPreviewsTests
         using var f = FactoryWith(new FakeMightPulseClient());
         var client = Client(f);
 
-        var html = await (await client.GetAsync("/players")).Content.ReadAsStringAsync();
+        var html = await (await client.GetAsync("/intel")).Content.ReadAsStringAsync();
         // The default theme is Auto, so the crest is a picture: the on-dark mark under a dark device, the plain mark otherwise.
         // Decorative (alt=""): the site name follows it.
         Assert.Contains("<source media=\"(prefers-color-scheme: dark)\" srcset=\"/img/k/mark-on-dark.svg\"", html);
@@ -117,7 +117,7 @@ public class HeadersAndPreviewsTests
     {
         using var f = FactoryWith(new FakeMightPulseClient());
 
-        var html = await (await Client(f).GetAsync("/players")).Content.ReadAsStringAsync();
+        var html = await (await Client(f).GetAsync("/intel")).Content.ReadAsStringAsync();
         var local = Regex.Matches(html, "(?:src|href)=\"(/(?:css|js|img/k|fonts|favicon)[^\"]*)\"").Select(m => m.Groups[1].Value).ToList();
 
         Assert.NotEmpty(local);
@@ -129,7 +129,7 @@ public class HeadersAndPreviewsTests
     {
         using var f = FactoryWith(new FakeMightPulseClient());
         using var client = Client(f);
-        var html = await client.GetStringAsync("/players");
+        var html = await client.GetStringAsync("/intel");
         var css = await client.GetStringAsync("/css/app.min.css");
         var preloads = Regex
             .Matches(html, "<link rel=\"preload\" href=\"(/fonts/[^\"]+)\"")
@@ -145,7 +145,7 @@ public class HeadersAndPreviewsTests
     {
         using var f = FactoryWith(new FakeMightPulseClient());
         var client = Client(f);
-        var html = await (await client.GetAsync("/players")).Content.ReadAsStringAsync();
+        var html = await (await client.GetAsync("/intel")).Content.ReadAsStringAsync();
         var css = Regex.Match(html, "href=\"(/css/app.min.css\\?v=[A-Za-z0-9_-]+)\"").Groups[1].Value;
         Assert.NotEmpty(css);
 
@@ -158,7 +158,7 @@ public class HeadersAndPreviewsTests
         Assert.DoesNotContain("immutable", Header(plain, "Cache-Control"));
 
         // A page with ?v= is not a file: it is never cached for a year.
-        Assert.DoesNotContain("immutable", Header(await client.GetAsync("/players?v=1"), "Cache-Control"));
+        Assert.DoesNotContain("immutable", Header(await client.GetAsync("/intel?v=1"), "Cache-Control"));
     }
 
     [Fact]
