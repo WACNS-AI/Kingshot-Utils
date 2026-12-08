@@ -9,12 +9,21 @@ namespace Kingshot_Utils.Features.ShareCards;
 public interface IShareCardGate
 {
     Task<bool> AnonymousAllowedAsync(string featureKey, CancellationToken ct);
+
+    /// <summary>The feature's audience is <c>preview</c>: its card is the picture of the preview page, so it is served even behind the sign-in wall.</summary>
+    Task<bool> IsPreviewAsync(string featureKey, CancellationToken ct) => Task.FromResult(false);
 }
 
 public sealed class AnonymousShareCardGate(FeatureAccessStore store) : IShareCardGate
 {
     public async Task<bool> AnonymousAllowedAsync(string featureKey, CancellationToken ct) =>
-        (await store.GetAllAsync(ct)).TryGetValue(featureKey, out var audience)
-        && FeatureAudience.TryParse(audience, out var parsed)
-        && parsed.Level == AudienceLevel.Everyone;
+        await LevelAsync(featureKey, ct) is AudienceLevel.Everyone or AudienceLevel.Preview;
+
+    public async Task<bool> IsPreviewAsync(string featureKey, CancellationToken ct) =>
+        await LevelAsync(featureKey, ct) is AudienceLevel.Preview;
+
+    private async Task<AudienceLevel?> LevelAsync(string featureKey, CancellationToken ct) =>
+        (await store.GetAllAsync(ct)).TryGetValue(featureKey, out var audience) && FeatureAudience.TryParse(audience, out var parsed)
+            ? parsed.Level
+            : null;
 }

@@ -19,7 +19,8 @@ public sealed class KvkController(
     IEntryContext entry,
     BrowseOtherGate browse,
     IAccessService access,
-    Kingshot_Utils.Settings.ISiteSettingsService settings
+    Kingshot_Utils.Settings.ISiteSettingsService settings,
+    Kingshot_Utils.Features.Access.Preview.PreviewBuilder preview
 ) : Controller
 {
     /// <summary>The KvK of the visitor's kingdom (own home, last viewed here, or the site's) when one is known, otherwise the pick page.</summary>
@@ -60,9 +61,13 @@ public sealed class KvkController(
     }
 
     /// <summary>Every pairing of the season, one SQL-bounded page at a time; <c>kid</c> narrows to the pairings of one kingdom.</summary>
-    [HttpGet("matchups"), RequireFeature("kvk.matchups")]
+    [HttpGet("matchups"), RequireFeature("kvk.matchups"), Previewable("kvk.matchups")]
     public async Task<IActionResult> Matchups(int? page, string? kid, CancellationToken ct)
     {
+        // A signed-out visitor at the preview level gets the title and the sign-in panel: the pairings are for signed-in visitors.
+        if (Kingshot_Utils.Features.Access.Preview.PreviewMode.IsOn(HttpContext))
+            return View("~/Views/Shared/PreviewPage.cshtml", preview.KvkMatchups());
+
         int? filter = null;
         var invalid = false;
         if (!string.IsNullOrWhiteSpace(kid))

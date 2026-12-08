@@ -1,0 +1,41 @@
+@using Kingshot_Utils.Features.Access.Preview
+@model PreviewContent
+@{
+    // Rendered by a previewable action for an anonymous visitor: a header, a few verdict lines, the share card and one sign-in panel.
+    Layout = "_Layout";
+    ViewData["Title"] = Model.Title;
+    ViewData[PageWidth.Key] = PageWidth.Reading;
+    LinkPreview.Set(ViewData, [Model.Subtitle], Model.ShareCardUrl);
+}
+
+<section class="k-preview" data-preview>
+    <span class="k-chip k-preview-chip">@L["Preview.Chip"]</span>
+    @if (Model.AvatarUrl is { Length: > 0 } avatar)
+    {
+        <partial name="K/_Avatar" model='new KAvatarVm(avatar, Model.Title, 56)' />
+    }
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(Model.Title, Model.Subtitle)' />
+    @if (Model.NotStored)
+    {
+        <k-card kind="glass">
+            <p class="k-preview-note" data-preview-not-stored>@L["Preview.NotStored"]</p>
+        </k-card>
+    }
+    else
+    {
+        @if (Model.VerdictLines.Count > 0)
+        {
+            <ul class="k-preview-verdicts" data-preview-verdicts>
+                @foreach (var line in Model.VerdictLines)
+                {
+                    <li dir="auto">@line</li>
+                }
+            </ul>
+        }
+        @if (Model.ShareCardUrl is { Length: > 0 } card)
+        {
+            <img class="k-preview-card" src="@card" alt="@Model.Title" width="1200" height="630" loading="lazy" decoding="async" />
+        }
+    }
+    <partial name="K/_PreviewPanel" model="Model" />
+</section>

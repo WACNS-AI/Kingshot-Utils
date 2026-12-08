@@ -8507,6 +8507,61 @@
     min-inline-size: 0;
   }
 }
+
+/* The preview of a signed-out visitor: a chip, the header, a few lines, the share card and one sign-in panel. */
+@layer k-pages {
+  .k-preview {
+    display: grid;
+    gap: var(--k-space-4);
+    justify-items: start;
+    line-height: var(--k-lh-body);
+  }
+
+  .k-preview > * {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  .k-preview-verdicts {
+    display: grid;
+    gap: var(--k-space-2);
+    margin: 0;
+    padding-inline-start: var(--k-space-5);
+  }
+
+  .k-preview-card {
+    inline-size: 100%;
+    block-size: auto;
+    border-radius: var(--k-radius-lg);
+  }
+
+  .k-preview-note {
+    margin: 0;
+  }
+
+  .k-preview-panel {
+    display: grid;
+    justify-items: start;
+    gap: var(--k-space-3);
+    inline-size: 100%;
+    padding: var(--k-space-4);
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-radius-lg);
+    background: var(--k-surface-glass);
+  }
+
+  .k-preview-panel__title,
+  .k-preview-panel__text {
+    margin: 0;
+  }
+
+  @media (max-width: 47.98rem) {
+    .k-preview-panel {
+      position: sticky;
+      inset-block-end: calc(var(--k-tabbar-h) + var(--k-space-4) + var(--k-safe-bottom));
+    }
+  }
+}
 /* "Viewing as" bar: the owner's view-as session, inside the sticky top bar. Tokens only; logical properties keep it RTL-safe. */
 @layer k-components {
   .k-viewas {

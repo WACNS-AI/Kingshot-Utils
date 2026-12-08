@@ -5273,4 +5273,15 @@
   <data name="Setting.i18n.audit.cache_minutes.Help" xml:space="preserve"><value>المدة التي تعيد فيها صفحة اللغات استخدام آخر فحص. 0 يعني الفحص في كل مرة.</value></data>
   <data name="Setting.i18n.audit.in_queue.Label" xml:space="preserve"><value>إظهار النصوص الناقصة في قائمة ما يحتاجك</value></data>
   <data name="Setting.i18n.audit.in_queue.Help" xml:space="preserve"><value>تسمح لقائمة ما يحتاجك بعدّ النصوص الناقصة والفارغة لكل لغة.</value></data>
+  <data name="Preview.Chip" xml:space="preserve"><value>معاينة. سجّل الدخول لترى كل شيء.</value></data>
+  <data name="Preview.Panel.Title" xml:space="preserve"><value>شاهد الصورة الكاملة</value></data>
+  <data name="Preview.Panel.Roster" xml:space="preserve"><value>سجّل الدخول لترى القائمة كاملة.</value></data>
+  <data name="Preview.Panel.Player" xml:space="preserve"><value>سجّل الدخول لترى السجل والأبطال ومقارنتك.</value></data>
+  <data name="Preview.Panel.Action" xml:space="preserve"><value>تسجيل الدخول</value></data>
+  <data name="Preview.NotStored" xml:space="preserve"><value>ليس لدينا هذا اللاعب بعد. سجّل الدخول للبحث عنه مباشرة.</value></data>
+  <data name="Preview.TownCenter" xml:space="preserve"><value>مركز المدينة {0}</value></data>
+  <data name="Setting.preview.max_verdicts.Label" xml:space="preserve"><value>أسطر الأحكام في المعاينة</value></data>
+  <data name="Setting.preview.max_verdicts.Help" xml:space="preserve"><value>أكبر عدد من أسطر التحليل يراه زائر غير مسجل في صفحة المعاينة (من 0 إلى 5).</value></data>
+  <data name="Setting.preview.indexable.Label" xml:space="preserve"><value>السماح لمحركات البحث بفهرسة المعاينات</value></data>
+  <data name="Setting.preview.indexable.Help" xml:space="preserve"><value>متوقف افتراضيًا: ترسل صفحات المعاينة ترويسة noindex فتتجاهلها محركات البحث. فعّله فقط إن أردت أن تظهر صفحات اللاعبين والتحالفات المشاركة في نتائج البحث.</value></data>
 </root>

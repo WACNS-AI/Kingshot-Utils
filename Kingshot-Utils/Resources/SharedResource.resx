@@ -5273,4 +5273,15 @@
   <data name="Setting.i18n.audit.cache_minutes.Help" xml:space="preserve"><value>How long the Languages page reuses its last check. 0 checks every time.</value></data>
   <data name="Setting.i18n.audit.in_queue.Label" xml:space="preserve"><value>Show missing texts in the Needs you list</value></data>
   <data name="Setting.i18n.audit.in_queue.Help" xml:space="preserve"><value>Lets the Needs you list count missing and blank texts per language.</value></data>
+  <data name="Preview.Chip" xml:space="preserve"><value>Preview. Sign in to see everything.</value></data>
+  <data name="Preview.Panel.Title" xml:space="preserve"><value>See the full picture</value></data>
+  <data name="Preview.Panel.Roster" xml:space="preserve"><value>Sign in to see the full roster.</value></data>
+  <data name="Preview.Panel.Player" xml:space="preserve"><value>Sign in to see history, heroes and your comparison.</value></data>
+  <data name="Preview.Panel.Action" xml:space="preserve"><value>Sign in</value></data>
+  <data name="Preview.NotStored" xml:space="preserve"><value>We do not have this player yet. Sign in to look it up live.</value></data>
+  <data name="Preview.TownCenter" xml:space="preserve"><value>Town Center {0}</value></data>
+  <data name="Setting.preview.max_verdicts.Label" xml:space="preserve"><value>Verdict lines on a preview</value></data>
+  <data name="Setting.preview.max_verdicts.Help" xml:space="preserve"><value>The most insight lines a signed-out visitor sees on a preview page (0 to 5).</value></data>
+  <data name="Setting.preview.indexable.Label" xml:space="preserve"><value>Let search engines index previews</value></data>
+  <data name="Setting.preview.indexable.Help" xml:space="preserve"><value>Off by default: preview pages send a noindex header so search engines skip them. Turn on only if you want shared player and alliance pages found in search.</value></data>
 </root>
