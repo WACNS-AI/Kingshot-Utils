@@ -146,19 +146,29 @@ internal static class PageProbe
     }
 
     /// <summary>
+    /// How long the site must run no SQL before a timed request (three polls, about 40 ms). The query ceilings wait about
+    /// 140 ms, because one stray command changes a count; a time is another matter. A page's median on CI is 4 ms and the
+    /// slowest is under 40 ms against ceilings of 250 ms, the median of five absorbs a request that shared the database
+    /// with a late command, and the writers, whose rows are the follow-up work, are flushed before every timed request.
+    /// The longer wait cost about a second a page, and this class runs alone: 100 pages held a CI shard's four threads
+    /// for 109 s.
+    /// </summary>
+    private const int TimingSettlePolls = 3;
+
+    /// <summary>
     /// The median of five timed requests, after one warm-up. Before each timed request the writers are flushed and the site
     /// waited out; that happens outside the stopwatch, because the writers' timers would otherwise add SQL inside the
     /// measured request. The stopwatch covers the request as the client sees it, reading the whole body.
     /// </summary>
     public static async Task<int> MedianMsAsync(SpeedSite env, RouteSample sample, QueryCounter counter)
     {
-        await CountAsync(env, sample, counter);
+        await OpenAsync(env, sample); // the warm-up: its commands are not counted, so nothing waits on them here
 
         var times = new List<double>(5);
         for (var i = 0; i < 5; i++)
         {
             await SiteWriters.FlushAsync(env);
-            await counter.WaitForQuietAsync();
+            await counter.WaitForQuietAsync(TimingSettlePolls);
 
             var clock = Stopwatch.StartNew();
             await OpenAsync(env, sample);
