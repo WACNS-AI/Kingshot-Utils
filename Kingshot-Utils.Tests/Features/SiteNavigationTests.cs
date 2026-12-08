@@ -24,7 +24,7 @@ public class SiteNavigationTests
         Assert.Equal(["codes.list"], tabs["codes"].Links.Select(l => l.Key));
         Assert.Equal(["alliance.mine", "alliance.activity", "alliance.signups", "alliance.bear"], tabs["alliance"].Links.Select(l => l.Key));
         Assert.Equal(["scout.search", "scout.kingdoms", "scout.compare", "scout.targets"], tabs["scout"].Links.Select(l => l.Key));
-        Assert.Equal(["kvk.warroom", "kvk.pairings"], tabs["kvk"].Links.Select(l => l.Key));
+        Assert.Equal(["kvk.warroom", "kvk.opponent", "kvk.pairings"], tabs["kvk"].Links.Select(l => l.Key));
     }
 
     [Fact]
@@ -53,7 +53,7 @@ public class SiteNavigationTests
     [Fact]
     public void A_hidden_item_leaves_its_tab_and_a_tab_with_none_left_is_dropped()
     {
-        var tabs = SiteNavigation.Build(new HashSet<string> { "codes.list", "kvk.pairings" });
+        var tabs = SiteNavigation.Build(new HashSet<string> { "codes.list", "kvk.pairings", "kvk.opponent" });
 
         Assert.DoesNotContain(tabs, t => t.Id == "codes");
         var kvk = tabs.Single(t => t.Id == "kvk");

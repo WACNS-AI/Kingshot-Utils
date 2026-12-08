@@ -70,6 +70,7 @@ public static class PageCatalog
         ["scout.compare"] = ("compare", "player.compare"),
         ["scout.targets"] = ("watchlist", HistoryFeatures.Watchlist),
         ["kvk.warroom"] = ("kvk", null),
+        ["kvk.opponent"] = ("opponent", "kvk.dossier"),
         ["kvk.pairings"] = ("pairings", "kvk.matchups"),
         ["me.account"] = ("account", null),
         ["me.signups"] = ("my-signups", EventFeatures.Signups),

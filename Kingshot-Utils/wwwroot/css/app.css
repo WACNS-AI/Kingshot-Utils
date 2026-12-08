@@ -2716,6 +2716,61 @@
     color: var(--k-win);
   }
 }
+/* Division strip (K/_DivisionStrip): one bar split into town-centre divisions by player count, a text legend, a coverage line.
+   Each segment's colour is --k-divstrip-c (a --k-series-n token, set by the partial); its width is its flex-grow share. */
+@layer k-components {
+  .k-divstrip {
+    display: grid;
+    gap: var(--k-space-2);
+    margin: 0;
+  }
+
+  .k-divstrip__title {
+    font-size: var(--k-text-sm);
+    font-weight: 600;
+    color: var(--k-text-2);
+  }
+
+  .k-divstrip__bar {
+    display: flex;
+    gap: 2px;
+    block-size: var(--k-space-3);
+    overflow: hidden;
+    border-radius: var(--k-radius-pill);
+    background: var(--k-line);
+  }
+
+  .k-divstrip__seg {
+    flex-basis: 0;
+    min-inline-size: 2px;
+    background: var(--k-divstrip-c, var(--k-series-1));
+  }
+
+  .k-divstrip__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--k-space-1) var(--k-space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--k-text-sm);
+  }
+
+  .k-divstrip__key::before {
+    content: "";
+    display: inline-block;
+    inline-size: 0.6em;
+    block-size: 0.6em;
+    margin-inline-end: var(--k-space-1);
+    border-radius: 50%;
+    background: var(--k-divstrip-c, var(--k-series-1));
+  }
+
+  .k-divstrip__note {
+    font-size: var(--k-text-xs);
+    color: var(--k-text-2);
+  }
+}
 /* Game art: hero portraits, gear icons, flags, avatars (K/_GameArt). Size with --k-gameart-size, ring with --k-gameart-tier (both set by the partial). */
 @layer k-components {
   .k-gameart {
@@ -2775,6 +2830,40 @@
 
   [data-theme="contrast"] .k-gameart--mono {
     background-image: none;
+  }
+}
+/* Ring (K/_Ring): a share as an arc around a solid face holding the figure. --k-ring-v is 0 to 100, --k-ring-size the outer size and
+   --k-ring-c the arc colour, all set by the partial. The arc is a conic gradient, so it needs no script and no svg. */
+@layer k-components {
+  .k-ring {
+    flex: none;
+    display: grid;
+    place-items: center;
+    inline-size: var(--k-ring-size, 5.5rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: conic-gradient(var(--k-ring-c, var(--k-accent)) calc(var(--k-ring-v, 0) * 1%), var(--k-line) 0);
+  }
+
+  .k-ring__face {
+    display: grid;
+    place-content: center;
+    inline-size: 78%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--k-surface);
+    text-align: center;
+    line-height: var(--k-lh-tight);
+  }
+
+  .k-ring__big {
+    font-size: var(--k-text-lg);
+    font-weight: 700;
+  }
+
+  .k-ring__small {
+    font-size: var(--k-text-xs);
+    color: var(--k-text-2);
   }
 }
 /* Table: .k-table inside .k-table-wrap, written by <k-table>. Cells carry data-label for the phone stacking; stacking happens
@@ -8282,6 +8371,120 @@
     .k-h2h__label {
       font-size: var(--k-text-sm);
     }
+  }
+
+  /* The opponent dossier (/kvk/{kid}/opponent): one column in the phone fold order; from 1024 px two columns, growth and who to hit
+     beside each other, head to head and composition at the end. */
+  .k-dossier-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-2);
+    margin-block-end: var(--k-space-4);
+  }
+
+  .k-dossier {
+    display: grid;
+    gap: var(--k-space-4);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (min-width: 1024px) {
+    .k-dossier {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
+
+    .k-dossier-sec--players,
+    .k-dossier-sec--composition {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .k-dossier-body {
+    display: grid;
+    gap: var(--k-space-3);
+  }
+
+  .k-dossier-call {
+    display: grid;
+    gap: var(--k-space-1);
+    font-weight: 600;
+  }
+
+  .k-dossier-call small {
+    font-weight: 400;
+    color: var(--k-text-2);
+  }
+
+  .k-dossier-tag,
+  .k-dossier-muted {
+    color: var(--k-text-2);
+  }
+
+  .k-dossier-shield[data-shield="none"] {
+    border-color: var(--k-win);
+  }
+
+  .k-dossier-shield[data-shield="shield"],
+  .k-dossier-shield[data-shield="maybe"] {
+    border-color: var(--k-line-strong);
+    color: var(--k-text-2);
+  }
+
+  .k-dossier-shield[data-shield="burn"] {
+    border-color: var(--k-warn);
+  }
+
+  .k-dossier-names {
+    display: grid;
+    gap: var(--k-space-1);
+    margin-block-start: var(--k-space-2);
+    padding-inline-start: var(--k-space-4);
+  }
+
+  .k-dossier-comp {
+    gap: var(--k-space-5);
+  }
+
+  @media (min-width: 1024px) {
+    .k-dossier-comp {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .k-dossier-side {
+    display: grid;
+    gap: var(--k-space-3);
+    align-content: start;
+  }
+
+  .k-dossier-sub {
+    font-size: var(--k-text-md);
+    font-weight: 650;
+  }
+
+  .k-dossier-rings {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-4);
+  }
+
+  .k-dossier-facts {
+    display: grid;
+    gap: var(--k-space-1);
+    margin: 0;
+    padding-inline-start: var(--k-space-4);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-dossier-levels {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-2);
+    font-size: var(--k-text-sm);
   }
 }
 /* Plans: one card per plan, the visitor's own plan lifted with an accent edge. */

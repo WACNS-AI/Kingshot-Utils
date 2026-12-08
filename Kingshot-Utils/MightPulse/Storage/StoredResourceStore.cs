@@ -1,5 +1,5 @@
-using Kingshot_Utils.Features.Privacy;
 using Kingshot_Utils.Data;
+using Kingshot_Utils.Features.Privacy;
 
 namespace Kingshot_Utils.MightPulse.Storage;
 
@@ -76,6 +76,29 @@ public sealed class StoredResourceStore(
             ct: ct
         );
         return row?.ToCopy();
+    }
+
+    /// <summary>The most keys <see cref="GetManyAsync"/> reads in one query.</summary>
+    public const int MaxManyKeys = 100;
+
+    /// <summary>
+    /// The stored copies of several keys in one <c>IN</c> query (the dossier's player copies, the compare page's sides). Keys with no copy are
+    /// simply absent from the result; repeats are read once. Throws for more than <see cref="MaxManyKeys"/> distinct keys.
+    /// </summary>
+    public async Task<IReadOnlyDictionary<string, StoredCopy>> GetManyAsync(IEnumerable<string> keys, CancellationToken ct = default)
+    {
+        var distinct = keys.Where(k => !string.IsNullOrEmpty(k)).Distinct(StringComparer.Ordinal).ToList();
+        if (distinct.Count == 0)
+            return new Dictionary<string, StoredCopy>(StringComparer.Ordinal);
+        if (distinct.Count > MaxManyKeys)
+            throw new ArgumentOutOfRangeException(nameof(keys), $"At most {MaxManyKeys} keys per read.");
+        var rows = await db.QueryAsync<Row>(
+            $"SELECT {Columns} FROM stored_resources WHERE resource_key IN @keys",
+            new { keys = distinct },
+            readOnly: false,
+            ct: ct
+        );
+        return rows.Select(r => r.ToCopy()).ToDictionary(c => c.Key, StringComparer.Ordinal);
     }
 
     /// <summary>True when a usable (Ok) copy of <paramref name="key"/> is stored. Reads no payload.</summary>

@@ -508,6 +508,7 @@ public sealed class SeededSite : IAsyncDisposable
         Set("kingdoms/{kid:int}/boards/{slug}", "slug", BoardSlug);
         Set("kingdoms/go", "kid", I(KingdomId));
         Set("kvk/{kid:int}", "kid", I(KingdomId));
+        Set("kvk/{kid:int}/opponent", "kid", I(KingdomId));
         Set("kvk/go", "kid", I(KingdomId));
         Set("players/{id}", "id", PlayerId);
         Set("og/player/{id}.png", "id", PlayerId);

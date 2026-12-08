@@ -311,6 +311,10 @@
     "queries": 3,
     "ms": 250
   },
+  "kvk/{kid:int}/opponent": {
+    "queries": 4,
+    "ms": 250
+  },
   "players/compare": {
     "queries": 3,
     "ms": 250

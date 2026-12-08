@@ -1,0 +1,393 @@
+@* The opponent dossier (spec S5 4.3): /kvk/{kid}/opponent, "us" is {kid}. Sections run in the phone order (growth, who to hit, top players,
+   top alliances, composition, head to head); from 1024 px the grid puts them in two columns. Every section works when the others are empty.
+   Shield data is in the model only with the kvk.shield-status grant, so without it nothing here can print a shield. *@
+@using System.Globalization
+@using Kingshot_Utils.Features.Kvk
+@using Kingshot_Utils.Features.Kvk.Dossier
+@using Kingshot_Utils.Features.Intel.Charts
+@using Kingshot_Utils.Features.Insights
+@using Kingshot_Utils.Features.Access
+@using Kingshot_Utils.MightPulse
+@inject Kingshot_Utils.Settings.ISettings Catalog
+@model KvkDossierPageVm
+@functions {
+    private static string Iso(DateTimeOffset t) => t.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
+    private static string Pct(double share) => Math.Round(share * 100, 1).ToString("0.#", NumberHtmlExtensions.DisplayFormat());
+    private static string Signed(double pct) => (pct > 0 ? "+" : pct < 0 ? "−" : "") + Math.Round(Math.Abs(pct), 1).ToString("0.#", NumberHtmlExtensions.DisplayFormat()) + "%";
+    private static string K(int kid) => kid.ToString(CultureInfo.InvariantCulture);
+
+    /// <summary>A resource whose one placeholder is a local time element.</summary>
+    private IHtmlContent WithTime(string key, DateTimeOffset t, params object[] before)
+    {
+        var parts = L[key, before.Append("\u0001").ToArray()].Value.Split('\u0001');
+        var b = new HtmlContentBuilder();
+        b.Append(parts[0]);
+        b.AppendHtml(Html.LocalTime(Iso(t)));
+        if (parts.Length > 1)
+            b.Append(parts[1]);
+        return b;
+    }
+
+    /// <summary>A time left as "2 d 3 h", "5 h" or "40 min".</summary>
+    private string Span(TimeSpan t)
+    {
+        if (t < TimeSpan.Zero) t = TimeSpan.Zero;
+        if (t.TotalHours < 1)
+            return L["Kvk.Verdict.When.Minutes", ((long)Math.Ceiling(t.TotalMinutes)).ToString(CultureInfo.InvariantCulture)].Value;
+        if (t.TotalHours < 24)
+            return L["Kvk.Verdict.When.Hours", ((long)Math.Round(t.TotalHours)).ToString(CultureInfo.InvariantCulture)].Value;
+        return L["Kvk.Verdict.When.DaysHours", ((long)t.TotalDays).ToString(CultureInfo.InvariantCulture), t.Hours.ToString(CultureInfo.InvariantCulture)].Value;
+    }
+
+    private IHtmlContent Chip(ShieldChip chip, DossierPlayer p, DateTimeOffset now)
+    {
+        var s = p.Shield;
+        var (cls, text) = chip switch
+        {
+            ShieldChip.Active when s?.EndsUtc is { } e => ("shield", (IHtmlContent)new HtmlString(Html.Encode(L["Kvk.Shield.Active", Span(e - now)].Value))),
+            ShieldChip.Maybe when s?.DataAsOfUtc is { } a => ("maybe", WithTime("Kvk.Shield.Maybe", a)),
+            ShieldChip.Burning when s?.EndsUtc is { } e => ("burn", new HtmlString(Html.Encode(L["Kvk.Shield.Burning", Span(e - now)].Value))),
+            ShieldChip.None => ("none", new HtmlString(Html.Encode(L["Kvk.Shield.None"].Value))),
+            ShieldChip.NoneOld when s?.DataAsOfUtc is { } a => ("old", WithTime("Kvk.Shield.NoneOld", a)),
+            _ => ("unknown", new HtmlString(Html.Encode(L["Kvk.Shield.Unknown"].Value))),
+        };
+        var b = new HtmlContentBuilder();
+        b.AppendHtml($"<span class=\"k-chip k-dossier-shield\" data-shield=\"{cls}\">");
+        if (chip == ShieldChip.Burning)
+            b.AppendHtml("<span aria-hidden=\"true\">🔥</span> ");
+        b.AppendHtml(text);
+        b.AppendHtml("</span>");
+        return b;
+    }
+
+    private IHtmlContent NameCell(DossierPlayer p)
+    {
+        if (p.Hidden)
+            return new HtmlString("<span class=\"k-dossier-muted\" data-removed-player>" + Html.Encode(L["Players.RemovedName"].Value) + "</span>");
+        var name = Html.PlayerName(p.Name ?? p.GovernorId ?? "");
+        return p.GovernorId is { } gid
+            ? new HtmlContentBuilder().AppendHtml($"<a href=\"/players/{Html.Encode(gid)}\" dir=\"auto\">").AppendHtml(name).AppendHtml("</a>")
+            : name;
+    }
+}
+@{
+    var kid = K(Model.Kid);
+    var result = Model.Result;
+    var page = result.Matchup;
+    var d = result.Dossier;
+    var now = DateTimeOffset.UtcNow;
+    ViewData["Title"] = d?.OpponentKid is { } t ? L["Kvk.Dossier.Title", K(t)].Value : L["Kvk.Dossier.Page"].Value;
+}
+@if (d is null)
+{
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Kvk.Dossier.Page"].Value)' />
+    <partial name="K/_DataStatus" model="page.DataStatus" />
+    @if (page.Status == MightPulseStatus.NotFound)
+    {
+        <k-card class="k-kvk-empty" data-dossier-none role="status">
+            <partial name="K/_Empty" model='new KEmptyVm(L["Kvk.Empty.Title", kid].Value, null, "/kvk/" + kid, L["Kvk.Dossier.Back"].Value)' />
+            @if (Model.Empty is { } e && e.Season is { } s && !e.KingdomInDraw)
+            {
+                <p class="k-kvk-fact" data-kvk-draw>@L["Kvk.Empty.NotDrawn", s.ToString(CultureInfo.CurrentCulture), e.Pairings.ToString("N0", NumberHtmlExtensions.DisplayFormat()), kid]</p>
+            }
+        </k-card>
+    }
+    else
+    {
+        <partial name="K/_ApiProblem" model="page.Status" view-data="@FetchingViewData.For(ViewData, page.FetchingKey)" />
+    }
+    return;
+}
+
+@if (d.OpponentKid is not { } oppKidValue || d.Bye)
+{
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Kvk.Dossier.Page"].Value)' />
+    <k-card class="k-kvk-empty" data-dossier-bye role="status">
+        <partial name="K/_Empty" model='new KEmptyVm(L["Kvk.Dossier.Bye", kid].Value, null, "/kvk/" + kid, L["Kvk.Dossier.Back"].Value)' />
+    </k-card>
+    return;
+}
+
+@{
+    var opp = K(oppKidValue);
+    var usLabel = L["Kvk.Dossier.UsLabel", kid].Value;
+    var themLabel = L["Players.KingdomLink", opp].Value;
+}
+<partial name="K/_PageHeader" model='new KPageHeaderVm(L["Kvk.Dossier.Title", opp].Value, string.IsNullOrWhiteSpace(d.OpponentName) ? null : d.OpponentName)' />
+<div class="k-dossier-head" data-dossier-head>
+    @if (d.Season is { } season)
+    {
+        <span class="k-chip">@L["Kvk.Season", season.ToString(CultureInfo.CurrentCulture)]</span>
+    }
+    @if (!string.IsNullOrWhiteSpace(d.Stage))
+    {
+        var stage = L[$"Kvk.Stage.{d.Stage.Trim().ToLowerInvariant()}"];
+        <span class="k-chip">@(stage.ResourceNotFound ? d.Stage.Trim() : stage.Value)</span>
+    }
+    @if (d.OpponentPowerRank is { } rank)
+    {
+        <span class="k-chip">@L["Kvk.Dossier.PowerRank", rank.ToString(CultureInfo.CurrentCulture)]</span>
+    }
+    @if (d.OpponentAsOf is { } asOf)
+    {
+        <span class="k-chip" data-dossier-asof>@WithTime("Kvk.Dossier.AsOf", asOf)</span>
+    }
+    <a class="k-btn k-btn--plain k-btn--sm" href="/kvk/@kid">@L["Kvk.Dossier.Back"]</a>
+</div>
+@if (!d.OpponentLoaded)
+{
+    <p class="k-kvk-note" data-dossier-notloaded>@L["Kvk.Dossier.NotLoaded"]</p>
+}
+
+<div class="k-dossier">
+    @* 1. Growth: the comparison line and both kingdoms' power, indexed to 100 on the first shared day. *@
+    <section class="k-dossier-sec k-dossier-sec--growth" data-dossier="growth">
+        @{
+            var g = d.Growth;
+            Func<object?, IHtmlContent> growthBody = @<div class="k-dossier-body">
+                @if (g.Call == GrowthCall.Unknown)
+                {
+                    <p class="k-kvk-note" data-growth="unknown">@L["Kvk.Dossier.Growth.Unknown", g.StoredDays.ToString(CultureInfo.CurrentCulture)]</p>
+                }
+                else
+                {
+                    var callKey = g.Call switch { GrowthCall.TheyFaster => "Kvk.Dossier.Growth.They", GrowthCall.WeFaster => "Kvk.Dossier.Growth.We", _ => "Kvk.Dossier.Growth.Same" };
+                    <p class="k-dossier-call" data-growth="@g.Call.ToString().ToLowerInvariant()">
+                        <span>@L[callKey]</span>
+                        <small>@L["Kvk.Dossier.Growth.Pcts", g.ThemPct is { } tp ? Signed(tp) : "–", g.UsPct is { } up ? Signed(up) : "–"]</small>
+                    </p>
+                }
+                @{
+                    var plot = ChartBuilder.Build(
+                        [new ChartSeries(usLabel, g.Us), new ChartSeries(themLabel, g.Them)],
+                        [],
+                        new ChartOptions(Catalog.Current(ChartSettings.MaxPoints), Catalog.Current(InsightSettings.MinPoints), Catalog.Current(InsightSettings.AnomalyMaxGapDays), true));
+                }
+                @if (plot is not null)
+                {
+                    <partial name="Intel/_Chart" model='new IntelChartVm("dossier-growth-chart", L["Kvk.Dossier.Growth.Chart"].Value, L["Kvk.Dossier.Growth.Chart"].Value, plot, plot.Days, Catalog.Current(InsightSettings.AnomalyMaxGapDays), [], [], "/kvk/" + kid, L["Kvk.Dossier.Back"].Value)' />
+                }
+            </div>;
+            var growthTitle = L["Kvk.Dossier.Growth", (g.Days > 0 ? g.Days : Catalog.Current(KvkDossierSettings.GrowthDays)).ToString(CultureInfo.CurrentCulture)].Value;
+        }
+        <partial name="K/_Fold" model='new KFoldVm("dossier-growth", growthTitle, true, growthBody(null), g.AsOf is { } day ? L["Kvk.Dossier.AsOfDay", day.ToString("d", CultureInfo.CurrentCulture)].Value : null, null, 2)' />
+    </section>
+
+    @* 2. Who to hit: the list with the grant, a locked panel without it, nothing when the feature is hidden. *@
+    @if (d.TargetsGate is not FeatureGate.Hidden)
+    {
+        <section class="k-dossier-sec k-dossier-sec--targets" data-dossier="targets">
+            @if (!d.ShieldShown)
+            {
+                Func<object?, IHtmlContent> lockedBody = @<div class="k-dossier-body" data-targets-locked>
+                    <partial name="_FeatureGate" model="d.TargetsGate" />
+                </div>;
+                <partial name="K/_Fold" model='new KFoldVm("dossier-targets", L["Kvk.Targets.Locked"].Value, true, lockedBody(null), null, null, 2)' />
+            }
+            else if (d.Targets is { } targets)
+            {
+                var hours = Math.Max(1, (int)Math.Round(targets.MaxAgeMinutes / 60.0)).ToString(CultureInfo.CurrentCulture);
+                Func<object?, IHtmlContent> targetsBody = @<div class="k-dossier-body" data-targets>
+                    @if (d.TargetsAsOf is { } tAsOf)
+                    {
+                        <p class="k-kvk-note">@WithTime("Kvk.Targets.Note", tAsOf)</p>
+                    }
+                    @if (targets.Confirmed.Count == 0)
+                    {
+                        <p class="k-kvk-note" data-targets-none>@L["Kvk.Targets.None", hours]</p>
+                    }
+                    else
+                    {
+                        <k-table caption="@L["Kvk.Targets.Caption", opp].Value" caption-hidden="true">
+                            <thead>
+                                <tr>
+                                    <th class="k-num">@L["Kvk.Dossier.Col.Rank"]</th>
+                                    <th>@L["Kvk.Dossier.Col.Player"]</th>
+                                    <th class="k-num">@L["Kvk.Dossier.Col.Power"]</th>
+                                    <th>@L["Kvk.Dossier.Col.Shield"]</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var p in targets.Confirmed)
+                                {
+                                    <tr data-target="@p.GovernorId">
+                                        <td class="k-num" dir="ltr">@p.Rank.ToString(CultureInfo.InvariantCulture)</td>
+                                        <td>@NameCell(p) @Html.AllianceTag(p.Tag, "k-dossier-tag")</td>
+                                        <td class="k-num" dir="ltr">@Html.CompactNumber(p.Power)</td>
+                                        <td>@Chip(KvkDossierMath.ChipOf(p.Shield, now), p, now)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </k-table>
+                    }
+                    @if (targets.Unconfirmed.Count > 0)
+                    {
+                        <details class="k-dossier-unconfirmed" data-targets-unconfirmed>
+                            <summary>@L["Kvk.Targets.Unconfirmed", targets.Unconfirmed.Count.ToString(CultureInfo.CurrentCulture), hours]</summary>
+                            <ul class="k-dossier-names">
+                                @foreach (var p in targets.Unconfirmed)
+                                {
+                                    <li>@NameCell(p) <span class="k-num" dir="ltr">@Html.CompactNumber(p.Power)</span></li>
+                                }
+                            </ul>
+                        </details>
+                    }
+                </div>;
+                <partial name="K/_Fold" model='new KFoldVm("dossier-targets", L["Kvk.Targets.Title"].Value, true, targetsBody(null), L["Kvk.Targets.Confirmed", targets.Confirmed.Count.ToString(CultureInfo.CurrentCulture)].Value, null, 2)' />
+            }
+        </section>
+    }
+
+    @* 3. Top players of the opponent's power board. *@
+    <section class="k-dossier-sec k-dossier-sec--players" data-dossier="players">
+        @{
+            Func<object?, IHtmlContent> playersBody = @<div class="k-dossier-body">
+                @if (d.Players.Count == 0)
+                {
+                    <p class="k-kvk-note">@L[d.OpponentLoaded ? "Kvk.Dossier.NoPlayers" : "Kvk.Dossier.NotLoaded"]</p>
+                }
+                else
+                {
+                    <k-table caption="@L["Kvk.Dossier.Players"].Value" caption-hidden="true">
+                        <thead>
+                            <tr>
+                                <th class="k-num">@L["Kvk.Dossier.Col.Rank"]</th>
+                                <th>@L["Kvk.Dossier.Col.Player"]</th>
+                                <th class="k-num">@L["Kvk.Dossier.Col.Power"]</th>
+                                <th class="k-num">@L["Kvk.Dossier.Col.Tc"]</th>
+                                @if (d.ShieldShown)
+                                {
+                                    <th>@L["Kvk.Dossier.Col.Shield"]</th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var row in d.Players)
+                            {
+                                var p = row.Player;
+                                <tr>
+                                    <td class="k-num" dir="ltr">@p.Rank.ToString(CultureInfo.InvariantCulture)</td>
+                                    <td>@NameCell(p) @(p.Hidden ? (IHtmlContent)HtmlString.Empty : Html.AllianceTag(p.Tag, "k-dossier-tag"))</td>
+                                    <td class="k-num" dir="ltr">@Html.CompactNumber(p.Power)</td>
+                                    <td class="k-num" dir="ltr">@(p.TcLevel is { } tc ? tc.ToString(CultureInfo.InvariantCulture) : "–")</td>
+                                    @if (d.ShieldShown)
+                                    {
+                                        <td>@(row.Chip is { } chip && !p.Hidden ? Chip(chip, p, now) : HtmlString.Empty)</td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </k-table>
+                }
+            </div>;
+        }
+        <partial name="K/_Fold" model='new KFoldVm("dossier-players", L["Kvk.Dossier.Players"].Value, false, playersBody(null), null, null, 2)' />
+    </section>
+
+    @* 4. Top alliances of the opponent. *@
+    <section class="k-dossier-sec k-dossier-sec--alliances" data-dossier="alliances">
+        @{
+            Func<object?, IHtmlContent> alliancesBody = @<div class="k-dossier-body">
+                @if (d.Alliances.Count == 0)
+                {
+                    <p class="k-kvk-note">@L[d.OpponentLoaded ? "Kvk.Dossier.NoAlliances" : "Kvk.Dossier.NotLoaded"]</p>
+                }
+                else
+                {
+                    <k-table caption="@L["Kvk.Dossier.Alliances"].Value" caption-hidden="true">
+                        <thead>
+                            <tr>
+                                <th class="k-num">@L["Kvk.Dossier.Col.Rank"]</th>
+                                <th>@L["Kvk.Dossier.Col.Alliance"]</th>
+                                <th class="k-num">@L["Kvk.Dossier.Col.Power"]</th>
+                                <th class="k-num">@L["Kvk.Dossier.Col.Members"]</th>
+                                <th class="k-num">@L["Kvk.Dossier.Col.Share"]</th>
+                                <th class="k-num">@L["Kvk.Dossier.Col.Growth"]</th>
+                                <th class="k-num">@L["Kvk.Dossier.Col.KillsRank"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var a in d.Alliances)
+                            {
+                                <tr data-alliance="@a.Tag">
+                                    <td class="k-num" dir="ltr">@a.Rank.ToString(CultureInfo.InvariantCulture)</td>
+                                    <td><a href="/alliances/@opp/@Uri.EscapeDataString(a.Tag)">@Html.AllianceTag(a.Tag) @Html.GameName(a.Name)</a></td>
+                                    <td class="k-num" dir="ltr">@Html.CompactNumber(a.Power)</td>
+                                    <td class="k-num" dir="ltr">@(a.Members is { } m ? m.ToString(CultureInfo.InvariantCulture) : "–")</td>
+                                    <td class="k-num" dir="ltr">@(a.Share is { } s ? Pct(s) + "%" : "–")</td>
+                                    <td class="k-num" dir="ltr">@(a.GrowthPct is { } gp ? Signed(gp) : "–")</td>
+                                    <td class="k-num" dir="ltr">@(a.KillsRank is { } kr ? "#" + kr.ToString(CultureInfo.InvariantCulture) : "–")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </k-table>
+                }
+            </div>;
+        }
+        <partial name="K/_Fold" model='new KFoldVm("dossier-alliances", L["Kvk.Dossier.Alliances"].Value, false, alliancesBody(null), null, null, 2)' />
+    </section>
+
+    @* 5. Composition: concentration rings, alliance spread and town-centre divisions, us first. *@
+    <section class="k-dossier-sec k-dossier-sec--composition" data-dossier="composition">
+        @{
+            Func<object?, IHtmlContent> compositionBody = @<div class="k-dossier-body k-dossier-comp">
+                @foreach (var (c, label) in new[] { (d.UsComposition, usLabel), (d.ThemComposition, themLabel) })
+                {
+                    if (c is null) { continue; }
+                    <div class="k-dossier-side" data-composition="@K(c.Kid)">
+                        <h3 class="k-dossier-sub">@label</h3>
+                        @if (c.IsEmpty)
+                        {
+                            <p class="k-kvk-note">@L["Kvk.Dossier.NoComposition"]</p>
+                        }
+                        @if (c.Concentration.Count > 0)
+                        {
+                            var first = c.Concentration[0];
+                            var top = first.Top.ToString(CultureInfo.CurrentCulture);
+                            <div class="k-dossier-rings">
+                                <partial name="K/_Ring" model='new KRingVm(first.Share * 100, Pct(first.Share) + "%", L["Kvk.Dossier.Ring.Small", top].Value, L["Kvk.Dossier.Concentration", top, Pct(first.Share)].Value, 88, c.Kid == Model.Kid ? 1 : 2)' />
+                                <ul class="k-dossier-facts">
+                                    @foreach (var share in c.Concentration)
+                                    {
+                                        <li>@L["Kvk.Dossier.Concentration", share.Top.ToString(CultureInfo.CurrentCulture), Pct(share.Share)]</li>
+                                    }
+                                    @if (c.Spread is { } spread)
+                                    {
+                                        <li>@L["Kvk.Dossier.Spread", c.SpreadTop.ToString(CultureInfo.CurrentCulture), Pct(spread)]</li>
+                                    }
+                                </ul>
+                            </div>
+                        }
+                        @if (c.Counted > 0)
+                        {
+                            var counted = c.Counted.ToString("N0", NumberHtmlExtensions.DisplayFormat());
+                            var coverage = c.Total is > 0 and var total
+                                ? L["Kvk.Dossier.Coverage", counted, total.ToString("N0", NumberHtmlExtensions.DisplayFormat())].Value
+                                : L["Kvk.Dossier.CoverageNoTotal", counted].Value;
+                            <partial name="K/_DivisionStrip" model='new KDivisionStripVm(L["Kvk.Dossier.Divisions"].Value, c.Divisions.Select(x => new KDivisionVm(x.Label, x.Count)).ToList(), L["Kvk.Dossier.TcPrefix"].Value, coverage)' />
+                            @if (c.Levels.Count > 0)
+                            {
+                                <p class="k-dossier-levels">
+                                    <span>@L["Kvk.Dossier.TcLevels"]</span>
+                                    @foreach (var lv in c.Levels)
+                                    {
+                                        <span class="k-chip">@L["Kvk.Dossier.TcLevel", lv.Level.ToString(CultureInfo.InvariantCulture), lv.Count.ToString("N0", NumberHtmlExtensions.DisplayFormat())]</span>
+                                    }
+                                </p>
+                            }
+                        }
+                    </div>
+                }
+            </div>;
+        }
+        <partial name="K/_Fold" model='new KFoldVm("dossier-composition", L["Kvk.Dossier.Composition"].Value, false, compositionBody(null), null, null, 2)' />
+    </section>
+
+    @* 6. Head to head: the war room's mirrored partial, unchanged. *@
+    @if (d.Matchup is { } matchup)
+    {
+        <section class="k-dossier-sec k-dossier-sec--h2h" data-dossier="head-to-head">
+            <partial name="_HeadToHead" model="matchup" />
+        </section>
+    }
+</div>

@@ -668,4 +668,118 @@
       font-size: var(--k-text-sm);
     }
   }
+
+  /* The opponent dossier (/kvk/{kid}/opponent): one column in the phone fold order; from 1024 px two columns, growth and who to hit
+     beside each other, head to head and composition at the end. */
+  .k-dossier-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-2);
+    margin-block-end: var(--k-space-4);
+  }
+
+  .k-dossier {
+    display: grid;
+    gap: var(--k-space-4);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (min-width: 1024px) {
+    .k-dossier {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
+
+    .k-dossier-sec--players,
+    .k-dossier-sec--composition {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .k-dossier-body {
+    display: grid;
+    gap: var(--k-space-3);
+  }
+
+  .k-dossier-call {
+    display: grid;
+    gap: var(--k-space-1);
+    font-weight: 600;
+  }
+
+  .k-dossier-call small {
+    font-weight: 400;
+    color: var(--k-text-2);
+  }
+
+  .k-dossier-tag,
+  .k-dossier-muted {
+    color: var(--k-text-2);
+  }
+
+  .k-dossier-shield[data-shield="none"] {
+    border-color: var(--k-win);
+  }
+
+  .k-dossier-shield[data-shield="shield"],
+  .k-dossier-shield[data-shield="maybe"] {
+    border-color: var(--k-line-strong);
+    color: var(--k-text-2);
+  }
+
+  .k-dossier-shield[data-shield="burn"] {
+    border-color: var(--k-warn);
+  }
+
+  .k-dossier-names {
+    display: grid;
+    gap: var(--k-space-1);
+    margin-block-start: var(--k-space-2);
+    padding-inline-start: var(--k-space-4);
+  }
+
+  .k-dossier-comp {
+    gap: var(--k-space-5);
+  }
+
+  @media (min-width: 1024px) {
+    .k-dossier-comp {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .k-dossier-side {
+    display: grid;
+    gap: var(--k-space-3);
+    align-content: start;
+  }
+
+  .k-dossier-sub {
+    font-size: var(--k-text-md);
+    font-weight: 650;
+  }
+
+  .k-dossier-rings {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-4);
+  }
+
+  .k-dossier-facts {
+    display: grid;
+    gap: var(--k-space-1);
+    margin: 0;
+    padding-inline-start: var(--k-space-4);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-dossier-levels {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-2);
+    font-size: var(--k-text-sm);
+  }
 }

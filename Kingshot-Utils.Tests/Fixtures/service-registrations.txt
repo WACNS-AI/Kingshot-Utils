@@ -280,6 +280,12 @@ Kingshot_Utils.Features.Intel.Troops.TroopStore
     Singleton Kingshot_Utils.Features.Intel.Troops.TroopStore
 Kingshot_Utils.Features.Kingdoms.KingdomService
     Scoped Kingshot_Utils.Features.Kingdoms.KingdomService
+Kingshot_Utils.Features.Kvk.Dossier.IKvkOpponent
+    Scoped Kingshot_Utils.Features.Kvk.Dossier.KvkOpponentService
+Kingshot_Utils.Features.Kvk.Dossier.KvkDossierService
+    Scoped Kingshot_Utils.Features.Kvk.Dossier.KvkDossierService
+Kingshot_Utils.Features.Kvk.Dossier.KvkTownCenterReader
+    Singleton Kingshot_Utils.Features.Kvk.Dossier.KvkTownCenterReader
 Kingshot_Utils.Features.Kvk.IKvkDayThemes
     Singleton Kingshot_Utils.Features.Kvk.NoKvkDayThemes
 Kingshot_Utils.Features.Kvk.KvkMatchupIndex
@@ -524,6 +530,19 @@ Kingshot_Utils.Settings.ISettings
 Kingshot_Utils.Settings.ISiteSettingsService
     Singleton factory
 Kingshot_Utils.Settings.SettingDef
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
     Singleton Kingshot_Utils.Settings.SettingDef (instance)
     Singleton Kingshot_Utils.Settings.SettingDef (instance)
     Singleton Kingshot_Utils.Settings.SettingDef (instance)

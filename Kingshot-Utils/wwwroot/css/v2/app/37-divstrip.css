@@ -1,0 +1,55 @@
+/* Division strip (K/_DivisionStrip): one bar split into town-centre divisions by player count, a text legend, a coverage line.
+   Each segment's colour is --k-divstrip-c (a --k-series-n token, set by the partial); its width is its flex-grow share. */
+@layer k-components {
+  .k-divstrip {
+    display: grid;
+    gap: var(--k-space-2);
+    margin: 0;
+  }
+
+  .k-divstrip__title {
+    font-size: var(--k-text-sm);
+    font-weight: 600;
+    color: var(--k-text-2);
+  }
+
+  .k-divstrip__bar {
+    display: flex;
+    gap: 2px;
+    block-size: var(--k-space-3);
+    overflow: hidden;
+    border-radius: var(--k-radius-pill);
+    background: var(--k-line);
+  }
+
+  .k-divstrip__seg {
+    flex-basis: 0;
+    min-inline-size: 2px;
+    background: var(--k-divstrip-c, var(--k-series-1));
+  }
+
+  .k-divstrip__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--k-space-1) var(--k-space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--k-text-sm);
+  }
+
+  .k-divstrip__key::before {
+    content: "";
+    display: inline-block;
+    inline-size: 0.6em;
+    block-size: 0.6em;
+    margin-inline-end: var(--k-space-1);
+    border-radius: 50%;
+    background: var(--k-divstrip-c, var(--k-series-1));
+  }
+
+  .k-divstrip__note {
+    font-size: var(--k-text-xs);
+    color: var(--k-text-2);
+  }
+}

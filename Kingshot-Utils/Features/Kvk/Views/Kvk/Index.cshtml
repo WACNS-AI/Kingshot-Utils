@@ -98,9 +98,21 @@
 <partial name="_Matchup" model="k" />
 <partial name="_HeadToHead" model="k" />
 
-@if (pairingsOpen)
+@{
+    // The dossier link shows whenever the feature is not hidden: a signed-out visitor follows it to the sign-in notice.
+    var dossierShown = k.OpponentKid is not null && !k.Bye && await Access.GateAsync("kvk.dossier", Context.RequestAborted) is not Kingshot_Utils.Features.Access.FeatureGate.Hidden;
+}
+@if (pairingsOpen || dossierShown)
 {
     <nav class="k-kvk-links">
-        <partial name="K/_Row" model='new KRowVm("/kvk/matchups", null, L["Kvk.AllMatchups"].Value, null, null, null)' />
+        @if (dossierShown)
+        {
+            var opp = k.OpponentKid!.Value.ToString(CultureInfo.InvariantCulture);
+            <partial name="K/_Row" model='new KRowVm("/kvk/" + kidText + "/opponent", null, L["Kvk.Dossier.Link"].Value, L["Kvk.Dossier.LinkMeta", opp].Value, null, null)' />
+        }
+        @if (pairingsOpen)
+        {
+            <partial name="K/_Row" model='new KRowVm("/kvk/matchups", null, L["Kvk.AllMatchups"].Value, null, null, null)' />
+        }
     </nav>
 }
