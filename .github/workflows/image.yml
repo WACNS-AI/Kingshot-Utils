@@ -317,7 +317,7 @@ jobs:
   # that the shards together ran every discovered test exactly once. The split is balanced by each class's time in
   # Kingshot-Utils.Tests.shard-weights.txt; the test job uploads fresh weights as the shard-weights artifact. To change the
   # number of shards, change the shard list and TEST_SHARD_COUNT here and UNIT_SHARDS in the test job.
-  # The shards run what build-tests compiled (no build here).
+  # The shards run what build-tests compiled (no build here), so a shard costs little more than its tests: 12 of them.
   # Off while the repository variable RUN_TESTS is 'false' (turn back on by deleting it or setting it to 'true'). A skipped
   # job still counts as passing for the required checks, and deploy accepts a skipped test job.
   unit:
@@ -331,9 +331,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
     env:
-      TEST_SHARD_COUNT: 8
+      TEST_SHARD_COUNT: 12
       TEST_SHARD_INDEX: ${{ matrix.shard }}
     steps:
       - uses: actions/checkout@v4
@@ -486,36 +486,31 @@ jobs:
           path: ${{ runner.temp }}/built
 
       # The container sees the workspace at /__w/..., not at the path build-tests compiled in (/home/runner/work/...),
-      # and the test host finds the site and its static files by that path: link it to this workspace.
+      # and the test host finds the site and its static files by that path: link it to this workspace. The path is read
+      # from the build's own MvcTestingAppManifest.json, not passed in env: the runner rewrites env values under the host
+      # workspace path to the container path.
       - name: Unpack the build
-        env:
-          BUILT_IN: ${{ needs.build-tests.outputs.workspace }}
         run: |
           set -eu
           tar -xf "$RUNNER_TEMP/built/journeys.tar"
-          if [ "$BUILT_IN" != "$GITHUB_WORKSPACE" ]; then
-            mkdir -p "$(dirname "$BUILT_IN")"
-            ln -sfn "$GITHUB_WORKSPACE" "$BUILT_IN"
+          manifest=Kingshot-Utils.Journeys/bin/Release/net10.0/MvcTestingAppManifest.json
+          site=$(sed -n 's|^ *"Kingshot-Utils, [^"]*": *"\([^"]*\)".*$|\1|p' "$manifest" | sed 's|[\]/|/|g')
+          built_in=${site%/Kingshot-Utils}
+          case "$built_in" in /*) ;; *) echo "::error::no build path in $manifest"; exit 1 ;; esac
+          if [ "$built_in" != "$GITHUB_WORKSPACE" ]; then
+            mkdir -p "$(dirname "$built_in")"
+            ln -sfn "$GITHUB_WORKSPACE" "$built_in"
           fi
-          test -f "$BUILT_IN/Kingshot-Utils.slnx"
-          # TEMP diagnostics
-          echo "GITHUB_WORKSPACE=$GITHUB_WORKSPACE BUILT_IN=$BUILT_IN pwd=$(pwd)"
-          ls -la "$(dirname "$BUILT_IN")" || true
-          ls -la "$BUILT_IN/" | head -20 || true
-          ls -ld "$BUILT_IN/Kingshot-Utils" "$BUILT_IN/Kingshot-Utils/" || true
-          readlink -f "$BUILT_IN/Kingshot-Utils" || true
-          cat "$BUILT_IN/Kingshot-Utils.Journeys/bin/Release/net10.0/MvcTestingAppManifest.json" || true
-          mount | grep -E '__w|home' || true
-          id
+          test -d "$site/wwwroot"
+          echo "Built in $built_in: linked to $GITHUB_WORKSPACE"
 
       - name: Browser journeys
         env:
           ConnectionStrings__TestServer: Server=mysql;Port=3306;User ID=root;Password=test
           TEST_SHARD_PLAN: ${{ github.workspace }}/TestResults/plan.txt
-          BUILT_IN: ${{ needs.build-tests.outputs.workspace }}
         run: |
           mkdir -p TestResults
-          dotnet test "$BUILT_IN/Kingshot-Utils.Journeys/bin/Release/net10.0/Kingshot-Utils.Journeys.dll" \
+          dotnet test Kingshot-Utils.Journeys/bin/Release/net10.0/Kingshot-Utils.Journeys.dll \
             --logger "trx;LogFileName=journeys.trx" --results-directory TestResults
 
       # Every journey, listed by an unsharded discovery: what the test job checks the shards against.
@@ -524,8 +519,7 @@ jobs:
         env:
           TEST_SHARD_COUNT: ""
           TEST_SHARD_INDEX: ""
-          BUILT_IN: ${{ needs.build-tests.outputs.workspace }}
-        run: dotnet test "$BUILT_IN/Kingshot-Utils.Journeys/bin/Release/net10.0/Kingshot-Utils.Journeys.dll" --list-tests > TestResults/tests.txt
+        run: dotnet test Kingshot-Utils.Journeys/bin/Release/net10.0/Kingshot-Utils.Journeys.dll --list-tests > TestResults/tests.txt
 
       # Playwright traces and screenshots of the journeys that failed (a passing journey keeps nothing).
       - name: Upload journey traces (on failure)
@@ -553,7 +547,7 @@ jobs:
     if: "!cancelled() && inputs.image_tag == '' && needs.changes.outputs.code != 'false' && vars.RUN_TESTS != 'false'"
     runs-on: ubuntu-latest
     env:
-      UNIT_SHARDS: 8
+      UNIT_SHARDS: 12
       JOURNEY_SHARDS: 3
       REUSE: ${{ needs.changes.outputs.reuse == 'true' }}
     steps:
