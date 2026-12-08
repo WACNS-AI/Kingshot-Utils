@@ -511,11 +511,13 @@ jobs:
             for (;;) {
               let job;
               try {
-                const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRunAttempt, {
+                // The latest execution of every job of the run, not this attempt's jobs: "Re-run failed jobs" on a
+                // shard does not run build-journeys again, and its earlier success (and artifact) is what counts.
+                const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun, {
                   owner: context.repo.owner,
                   repo: context.repo.repo,
                   run_id: context.runId,
-                  attempt_number: Number(process.env.GITHUB_RUN_ATTEMPT),
+                  filter: 'latest',
                   per_page: 100,
                 });
                 job = jobs.find(j => j.name === 'build journeys');
