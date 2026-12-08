@@ -272,7 +272,9 @@ jobs:
           restore-keys: nuget-${{ runner.os }}-
 
       - name: Build
-        run: dotnet build Kingshot-Utils.Journeys -c Release
+        # Analyzers only raise warnings in this repo (no TreatWarningsAsErrors), so they can fail nothing here; the image build
+        # (Dockerfile publish) still runs them on the site's code. Skipping them in this test-only build saves about a minute.
+        run: dotnet build Kingshot-Utils.Journeys -c Release -p:RunAnalyzers=false
 
       - name: Pack the build for the shards
         id: where
