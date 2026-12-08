@@ -11,8 +11,7 @@ namespace Kingshot_Utils.Journeys.Journeys;
 /// the first result with the arrow key and presses Enter: the player's profile opens. Escape closes the dialog and, on a phone,
 /// gives the focus back to the button. Run in English and Arabic at the phone and desktop widths.
 /// </summary>
-[Collection(JourneyCollection.Name)]
-public sealed class V2SpotlightJourneys(JourneySite site, Browser browser)
+public sealed class V2SpotlightJourneys(JourneySite site, Browser browser) : IJourney
 {
     private static async Task OpenAsync(JourneyPage journey)
     {

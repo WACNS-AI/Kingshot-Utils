@@ -11,8 +11,7 @@ namespace Kingshot_Utils.Journeys.Journeys;
 /// browser, signs in again and still sees Jade, because the choice is kept on the account. Run at the phone and desktop widths in
 /// English and Arabic.
 /// </summary>
-[Collection(JourneyCollection.Name)]
-public sealed class V2ThemeJourneys(JourneySite site, Browser browser)
+public sealed class V2ThemeJourneys(JourneySite site, Browser browser) : IJourney
 {
     /// <summary>Picks the tile of <paramref name="theme"/> on the Appearance page and waits for the save.</summary>
     private static async Task PickAsync(JourneyPage journey, string theme)

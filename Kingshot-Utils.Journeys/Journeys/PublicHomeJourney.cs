@@ -10,8 +10,7 @@ namespace Kingshot_Utils.Journeys.Journeys;
 /// console error, no failed response and no sideways scroll. The page's own width is read again explicitly, so a table or a
 /// form that pushes the page wider than a 390 px phone fails here, in English and in Arabic.
 /// </summary>
-[Collection(JourneyCollection.Name)]
-public sealed class PublicHomeJourney(JourneySite site, Browser browser)
+public sealed class PublicHomeJourney(JourneySite site, Browser browser) : IJourney
 {
     [JourneyTheory]
     [MemberData(nameof(JourneyLayouts.All), MemberType = typeof(JourneyLayouts))]

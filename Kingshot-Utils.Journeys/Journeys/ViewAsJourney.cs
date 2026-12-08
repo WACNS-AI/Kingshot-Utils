@@ -13,8 +13,7 @@ namespace Kingshot_Utils.Journeys.Journeys;
 /// The refusal is a 403 page, which the browser logs as a console error, so the journey checks it last and does not end with
 /// <see cref="JourneyPage.AssertCleanAsync"/>; everything before it is checked.
 /// </summary>
-[Collection(JourneyCollection.Name)]
-public sealed class ViewAsJourney(JourneySite site, Browser browser)
+public sealed class ViewAsJourney(JourneySite site, Browser browser) : IJourney
 {
     [JourneyTheory]
     [MemberData(nameof(JourneyLayouts.All), MemberType = typeof(JourneyLayouts))]

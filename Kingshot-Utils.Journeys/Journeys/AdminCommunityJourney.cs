@@ -11,8 +11,7 @@ namespace Kingshot_Utils.Journeys.Journeys;
 /// no console error, no failed response and no sideways scroll, so a wide table or form that pushes the page wider than the
 /// screen at 390 px fails here, in English and in Arabic. The page's own width is read again explicitly.
 /// </summary>
-[Collection(JourneyCollection.Name)]
-public sealed class AdminCommunityJourney(JourneySite site, Browser browser)
+public sealed class AdminCommunityJourney(JourneySite site, Browser browser) : IJourney
 {
     [JourneyTheory]
     [MemberData(nameof(JourneyLayouts.All), MemberType = typeof(JourneyLayouts))]

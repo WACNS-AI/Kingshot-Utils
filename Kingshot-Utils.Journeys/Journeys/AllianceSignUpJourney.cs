@@ -10,8 +10,7 @@ namespace Kingshot_Utils.Journeys.Journeys;
 /// has no link to a sign-up, so the journey reaches the sign-up through the Sign-ups list, which is where the home page's
 /// alliance tools send an alliance member.
 /// </summary>
-[Collection(JourneyCollection.Name)]
-public sealed class AllianceSignUpJourney(JourneySite site, Browser browser)
+public sealed class AllianceSignUpJourney(JourneySite site, Browser browser) : IJourney
 {
     [JourneyTheory]
     [MemberData(nameof(JourneyLayouts.All), MemberType = typeof(JourneyLayouts))]

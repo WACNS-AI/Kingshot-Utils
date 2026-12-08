@@ -9,8 +9,7 @@ namespace Kingshot_Utils.Journeys.Journeys;
 /// The owner opens the style guide and uses the components the way a visitor would: sorts the table by a column (the sort
 /// script on <c>k-table</c>), flips a switch, opens a sheet. On a phone the table's rows are cards; nothing scrolls sideways.
 /// </summary>
-[Collection(JourneyCollection.Name)]
-public sealed class ComponentsJourney(JourneySite site, Browser browser)
+public sealed class ComponentsJourney(JourneySite site, Browser browser) : IJourney
 {
     [JourneyTheory]
     [MemberData(nameof(JourneyLayouts.All), MemberType = typeof(JourneyLayouts))]

@@ -12,8 +12,7 @@ namespace Kingshot_Utils.Journeys.Journeys;
 /// failed response and no sideways scroll, so a wide table, filter or settings grid that pushes the page wider than the screen at 390 px
 /// fails here, in English and in Arabic. The page's own width is read again explicitly. A confirm on the overview opens and closes.
 /// </summary>
-[Collection(JourneyCollection.Name)]
-public sealed class AdminSiteJourney(JourneySite site, Browser browser)
+public sealed class AdminSiteJourney(JourneySite site, Browser browser) : IJourney
 {
     [JourneyTheory]
     [MemberData(nameof(JourneyLayouts.All), MemberType = typeof(JourneyLayouts))]

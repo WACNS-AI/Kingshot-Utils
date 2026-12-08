@@ -10,8 +10,7 @@ namespace Kingshot_Utils.Journeys.Journeys;
 /// top bar from 1024px, and on a phone the More sheet opens, Escape closes it and the focus goes back to the More tab. Run at the
 /// phone and desktop widths in English and Arabic. Set <c>KS_SHELL_SHOTS</c> to a folder to also keep a screenshot of each layout.
 /// </summary>
-[Collection(JourneyCollection.Name)]
-public sealed class V2ShellJourneys(JourneySite site, Browser browser)
+public sealed class V2ShellJourneys(JourneySite site, Browser browser) : IJourney
 {
     private static Task<bool> IsOpenAsync(ILocator details) => details.EvaluateAsync<bool>("d => d.open");
 

@@ -12,8 +12,7 @@ namespace Kingshot_Utils.Journeys.Journeys;
 /// the person in); they sign out and sign in again with the email and the password. Email sign-in is off by default, so the
 /// journey switches it on for the run and off again.
 /// </summary>
-[Collection(JourneyCollection.Name)]
-public sealed class EmailPasswordJourney(JourneySite site, Browser browser)
+public sealed class EmailPasswordJourney(JourneySite site, Browser browser) : IJourney
 {
     [JourneyTheory]
     [MemberData(nameof(JourneyLayouts.All), MemberType = typeof(JourneyLayouts))]

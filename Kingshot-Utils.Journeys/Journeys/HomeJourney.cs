@@ -4,8 +4,7 @@ using static Microsoft.Playwright.Assertions;
 namespace Kingshot_Utils.Journeys.Journeys;
 
 /// <summary>A visitor opens the home page, reaches each of the five tabs, then switches language with the header's switcher.</summary>
-[Collection(JourneyCollection.Name)]
-public sealed class HomeJourney(JourneySite site, Browser browser)
+public sealed class HomeJourney(JourneySite site, Browser browser) : IJourney
 {
     [JourneyTheory]
     [MemberData(nameof(JourneyLayouts.All), MemberType = typeof(JourneyLayouts))]
