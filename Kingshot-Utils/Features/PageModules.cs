@@ -26,6 +26,9 @@ public static class PageModules
     /// <summary>Marks the "Claimed for you" panel seen when it scrolls into view (js/features/gift-receipts.js).</summary>
     public const string GiftReceipts = "gift-receipts";
 
+    /// <summary>The rename check on /account/verify: repeats the check without a reload (js/features/verify.js).</summary>
+    public const string Verify = "verify";
+
     /// <summary>The v2 shell's bottom sheet (js/k/sheet.js). A name starting with <c>k/</c> is a v2 module outside js/features/.</summary>
     public const string KSheet = "k/sheet";
 

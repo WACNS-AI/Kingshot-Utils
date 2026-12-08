@@ -22,8 +22,13 @@ public static class AdminSiteServiceCollectionExtensions
         services.AddSingleton<INeedsYouSource, CodesQueueSource>();
         services.AddSingleton<INeedsYouSource, SourcesQueueSource>();
         services.AddSingleton<INeedsYouSource, RedeemQueueSource>();
+        services.AddSingleton<INeedsYouSource, ReviewQueueSource>();
         services.AddScoped<IDomainEventHandler<RemovalRequested>, QueueInvalidation>();
         services.AddScoped<IDomainEventHandler<GiftCodePublished>, QueueInvalidation>();
+        services.AddScoped<IDomainEventHandler<Kingshot_Utils.Features.Verification.ClaimFiled>, QueueInvalidation>();
+        services.AddScoped<IDomainEventHandler<Kingshot_Utils.Features.Verification.VerificationNeedsReview>, QueueInvalidation>();
+        services.AddScoped<IDomainEventHandler<Kingshot_Utils.Features.Verification.VerificationAttemptPassed>, QueueInvalidation>();
+        services.AddScoped<IDomainEventHandler<Kingshot_Utils.Features.Verification.VerificationAttemptFailed>, QueueInvalidation>();
         services.AddSingleton<BannedUserStore>();
         services.AddSingleton<Kingshot_Utils.Admin.BackupGate>();
         services.AddSingleton<Kingshot_Utils.Admin.IBackupExport, Kingshot_Utils.Admin.MySqlBackupExport>();

@@ -25,6 +25,7 @@ using Kingshot_Utils.Features.Quota;
 using Kingshot_Utils.Features.Refresh;
 using Kingshot_Utils.Features.Schedule;
 using Kingshot_Utils.Features.Scout;
+using Kingshot_Utils.Features.Verification;
 using Kingshot_Utils.Features.AllianceAccents;
 using Kingshot_Utils.Features.ShareCards;
 using Kingshot_Utils.Features.Search;
@@ -107,6 +108,7 @@ services.AddQuota(); // the planner, its consumers and the daily plan record (it
 // Admin, then the pages that read the stored data.
 services.AddAdminSite();
 services.AddLanguageAudit(); // /admin/languages: resource, site name and event type texts per language (Localization/Audit)
+services.AddVerification(); // rename-code verification (S8-d); its sweep starts after the quota job
 services.AddScout();
 services.AddKvk();
 services.AddHome();

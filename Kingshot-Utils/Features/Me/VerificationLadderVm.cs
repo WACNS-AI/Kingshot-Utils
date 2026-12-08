@@ -12,7 +12,7 @@ public sealed record VerificationLadderVm(
     int? StaleDays = null,
     string SignInUrl = "/signin",
     string LinkAction = "/account/player?from=ladder",
-    string VerifyUrl = "/account#acct-player",
+    string VerifyUrl = "/account/verify",
     IReadOnlyDictionary<string, string>? Unlocks = null
 )
 {

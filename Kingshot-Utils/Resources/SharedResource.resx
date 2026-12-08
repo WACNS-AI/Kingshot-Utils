@@ -2383,10 +2383,10 @@
   <data name="Claim.Error.size" xml:space="preserve"><value>That screenshot is too large. The limit is {0} KB.</value></data>
   <data name="Claim.Error.limit" xml:space="preserve"><value>You already have the most open claims allowed. Wait for them to be decided, or withdraw one.</value></data>
   <data name="Claim.Error.duplicate" xml:space="preserve"><value>You already have an open claim for this ID.</value></data>
-  <data name="Admin.Tab.Claims" xml:space="preserve"><value>Claims</value></data>
-  <data name="Admin.Claims.Title" xml:space="preserve"><value>Claims</value></data>
+  <data name="Admin.Tab.Claims" xml:space="preserve"><value>Verification</value></data>
+  <data name="Admin.Claims.Title" xml:space="preserve"><value>Verification</value></data>
   <data name="Admin.Claims.Open" xml:space="preserve"><value>Open claims</value></data>
-  <data name="Admin.Claims.Help" xml:space="preserve"><value>Someone says a governor ID another account linked is theirs. Approve only when the screenshot is their own profile and the code arrived in-game from that governor. Approving moves the ID; the old holder is told on their account page.</value></data>
+  <data name="Admin.Claims.Help" xml:space="preserve"><value>Players prove they control a governor ID: by renaming (checked automatically), by screenshot, or by claiming an ID another account holds. Approve a claim only when the proof is theirs. Approving moves the ID; the old holder is told on their account page.</value></data>
   <data name="Admin.Claims.OpenEmpty" xml:space="preserve"><value>No open claims.</value></data>
   <data name="Admin.Claims.GovernorId" xml:space="preserve"><value>Governor ID</value></data>
   <data name="Admin.Claims.Code" xml:space="preserve"><value>Code to match</value></data>
@@ -5499,4 +5499,109 @@
   <data name="Notify.Privacy.Title" xml:space="preserve"><value>Privacy</value></data>
   <data name="Notify.Privacy.Switch" xml:space="preserve"><value>Hide details on my lock screen</value></data>
   <data name="Notify.Privacy.Help" xml:space="preserve"><value>Push then says only that you have a new alert.</value></data>
+  <data name="Settings.Verify.Enabled" xml:space="preserve"><value>Faster verification</value></data>
+  <data name="Settings.Verify.EnabledHelp" xml:space="preserve"><value>Master switch for the rename check and the screenshot check. Off: players see that verification is switched off.</value></data>
+  <data name="Settings.Verify.RenameEnabled" xml:space="preserve"><value>Quick check (rename)</value></data>
+  <data name="Settings.Verify.RenameEnabledHelp" xml:space="preserve"><value>Players add a code to their governor name and the site reads it from game data. Turn this off if renaming costs players too much in the game; the screenshot path stays.</value></data>
+  <data name="Settings.Verify.CodeLength" xml:space="preserve"><value>Code length</value></data>
+  <data name="Settings.Verify.CodeLengthHelp" xml:space="preserve"><value>Characters in the code a player adds to the name (3 to 8).</value></data>
+  <data name="Settings.Verify.TtlMinutes" xml:space="preserve"><value>Code lifetime</value></data>
+  <data name="Settings.Verify.TtlMinutesHelp" xml:space="preserve"><value>How long a code works after it is issued.</value></data>
+  <data name="Settings.Verify.MaxChecks" xml:space="preserve"><value>Checks per code</value></data>
+  <data name="Settings.Verify.MaxChecksHelp" xml:space="preserve"><value>How many times one code may be checked before it is used up. Each check reads the player once from game data.</value></data>
+  <data name="Settings.Verify.PollSeconds" xml:space="preserve"><value>Gap between automatic checks</value></data>
+  <data name="Settings.Verify.PollSecondsHelp" xml:space="preserve"><value>Seconds the page waits before it checks again on its own (game data can take a minute or two to show a new name).</value></data>
+  <data name="Settings.Verify.ChecksPerHour" xml:space="preserve"><value>Checks per player per hour</value></data>
+  <data name="Settings.Verify.ChecksPerHourHelp" xml:space="preserve"><value>The most checks one account may make in an hour, over all its codes.</value></data>
+  <data name="Settings.Verify.AttemptsPerDay" xml:space="preserve"><value>New codes per player per day</value></data>
+  <data name="Settings.Verify.AttemptsPerDayHelp" xml:space="preserve"><value>How many codes one account may ask for in 24 hours.</value></data>
+  <data name="Settings.Verify.ClaimOverVerified" xml:space="preserve"><value>Rename proof on an ID a verified player holds</value></data>
+  <data name="Settings.Verify.ClaimOverVerifiedHelp" xml:space="preserve"><value>What a passed rename does to a claim when the holder is verified by a method that counts for officer tools: queue (the owner decides), auto (move the ID) or refuse.</value></data>
+  <data name="Settings.Verify.AutoApproveClaims" xml:space="preserve"><value>Approve rename claims at once</value></data>
+  <data name="Settings.Verify.AutoApproveClaimsHelp" xml:space="preserve"><value>When the holder of the ID is not verified (or only by screenshot), a passed rename approves the claim without waiting for the owner.</value></data>
+  <data name="Settings.Verify.PlanAttemptsPerDay" xml:space="preserve"><value>Planned codes a day</value></data>
+  <data name="Settings.Verify.PlanAttemptsPerDayHelp" xml:space="preserve"><value>A planning figure for the quota planner: how many codes players are expected to ask for in a day.</value></data>
+  <data name="Settings.Verify.ChargedPerAttempt" xml:space="preserve"><value>Charged calls per code</value></data>
+  <data name="Settings.Verify.ChargedPerAttemptHelp" xml:space="preserve"><value>Calls the quota planner assumes each code costs (the first read is charged; a follow-up within ten minutes is free but not relied on).</value></data>
+  <data name="Settings.Verify.AttemptKeepDays" xml:space="preserve"><value>Keep finished codes for</value></data>
+  <data name="Settings.Verify.AttemptKeepDaysHelp" xml:space="preserve"><value>Days a finished code stays in the list before it is deleted.</value></data>
+  <data name="Settings.Verify.SweepIntervalMinutes" xml:space="preserve"><value>Clean-up every</value></data>
+  <data name="Settings.Verify.SweepIntervalMinutesHelp" xml:space="preserve"><value>Minutes between runs that end old codes and delete old pictures and rows. It never calls the data service.</value></data>
+  <data name="Settings.Verify.RenameSteps" xml:space="preserve"><value>Steps text for the rename check</value></data>
+  <data name="Settings.Verify.RenameStepsHelp" xml:space="preserve"><value>One line per step, by language: {"en": "line one\nline two", "ar": "..."}. Write {code} where the code should show. A language with no entry uses the built-in steps.</value></data>
+  <data name="Settings.Verify.StepsInvalid" xml:space="preserve"><value>Use an object of language codes to text, for example {"en": "..."}, with each text at most 1000 characters.</value></data>
+  <data name="Quota.Consumer.VerifyRename" xml:space="preserve"><value>Rename check (verification)</value></data>
+  <data name="Admin.Quota.Freq.WhenUserChecks" xml:space="preserve"><value>when a player checks a code (planned codes a day times charged calls)</value></data>
+  <data name="Queue.Group.review" xml:space="preserve"><value>verification checks</value></data>
+  <data name="Queue.Review.Attempts" xml:space="preserve"><value>Verification attempts waiting for a look: {0}.</value></data>
+  <data name="Admin.Claims.Done.reviewed" xml:space="preserve"><value>Decision saved.</value></data>
+  <data name="Admin.Verify.Review" xml:space="preserve"><value>Needs a look</value></data>
+  <data name="Admin.Verify.ReviewEmpty" xml:space="preserve"><value>Nothing waits for a look.</value></data>
+  <data name="Admin.Verify.Method" xml:space="preserve"><value>Proof</value></data>
+  <data name="Admin.Verify.Flags" xml:space="preserve"><value>What was read</value></data>
+  <data name="Admin.Verify.Flag.Id" xml:space="preserve"><value>ID found</value></data>
+  <data name="Admin.Verify.Flag.Code" xml:space="preserve"><value>Code found</value></data>
+  <data name="Admin.Verify.Flag.NameScore" xml:space="preserve"><value>Name {0}%</value></data>
+  <data name="Admin.Verify.Settings" xml:space="preserve"><value>Faster verification settings</value></data>
+  <data name="Admin.Verify.Auto.rename-code-approved" xml:space="preserve"><value>Rename passed, approved automatically</value></data>
+  <data name="Admin.Verify.Auto.rename-code-passed" xml:space="preserve"><value>Rename passed, waiting for you</value></data>
+  <data name="Admin.Verify.Auto.rename-code-refused" xml:space="preserve"><value>Rename passed, refused by settings</value></data>
+  <data name="Admin.Users.Verification" xml:space="preserve"><value>Verification</value></data>
+  <data name="Admin.Users.VerifiedBy" xml:space="preserve"><value>Verified by {0} on {1}</value></data>
+  <data name="Admin.Users.VerifyNone" xml:space="preserve"><value>None (no player linked)</value></data>
+  <data name="Admin.Users.VerifyLinked" xml:space="preserve"><value>Linked, not verified</value></data>
+  <data name="Admin.Users.VerifyReason" xml:space="preserve"><value>Reason (kept in the audit log)</value></data>
+  <data name="Admin.Users.VerifyGrant" xml:space="preserve"><value>Mark verified</value></data>
+  <data name="Admin.Users.VerifyRevoke" xml:space="preserve"><value>Remove verification</value></data>
+  <data name="Admin.Users.Done.verified" xml:space="preserve"><value>Marked verified.</value></data>
+  <data name="Admin.Users.Done.unverified" xml:space="preserve"><value>Verification removed.</value></data>
+  <data name="Admin.Users.Error.verify-reason" xml:space="preserve"><value>A reason is required.</value></data>
+  <data name="Admin.Users.Error.verify-nolink" xml:space="preserve"><value>That account has no linked player.</value></data>
+  <data name="Verify.Title" xml:space="preserve"><value>Verify your player</value></data>
+  <data name="Verify.Lede" xml:space="preserve"><value>Prove you control governor {0}. It takes about two minutes and unlocks more of the site.</value></data>
+  <data name="Verify.LedeNone" xml:space="preserve"><value>Prove you control your governor. It takes about two minutes and unlocks more of the site.</value></data>
+  <data name="Verify.State.SignedOut" xml:space="preserve"><value>Sign in to verify your player.</value></data>
+  <data name="Verify.SignIn" xml:space="preserve"><value>Sign in</value></data>
+  <data name="Verify.State.NotLinked" xml:space="preserve"><value>Link your player first.</value></data>
+  <data name="Verify.LinkFirst" xml:space="preserve"><value>Link my player</value></data>
+  <data name="Verify.State.AlreadyVerifiedTitle" xml:space="preserve"><value>You are verified</value></data>
+  <data name="Verify.State.AlreadyVerified" xml:space="preserve"><value>You are verified (since {0}, by {1}).</value></data>
+  <data name="Verify.State.OffTitle" xml:space="preserve"><value>Verification is not available</value></data>
+  <data name="Verify.State.Off" xml:space="preserve"><value>Verification is switched off right now.</value></data>
+  <data name="Verify.State.RenameOff" xml:space="preserve"><value>Quick check is switched off. Use a screenshot.</value></data>
+  <data name="Verify.State.ClaimsOff" xml:space="preserve"><value>Claims are switched off right now.</value></data>
+  <data name="Verify.State.ClaimLimit" xml:space="preserve"><value>You already have an open claim on this player, or too many open claims.</value></data>
+  <data name="Verify.ClaimWithScreenshot" xml:space="preserve"><value>Claim with a screenshot instead</value></data>
+  <data name="Verify.Rename.Title" xml:space="preserve"><value>Quick check (rename)</value></data>
+  <data name="Verify.Rename.Recommended" xml:space="preserve"><value>Recommended</value></data>
+  <data name="Verify.OptedOutNote" xml:space="preserve"><value>You opted out. We read your name once to check the code and keep nothing.</value></data>
+  <data name="Verify.Rename.Intro" xml:space="preserve"><value>Get a short code, add it to your governor name in the game, and press Check. The code is valid for {0} minutes.</value></data>
+  <data name="Verify.Rename.Get" xml:space="preserve"><value>Get my code</value></data>
+  <data name="Verify.Rename.ValidFor" xml:space="preserve"><value>Valid for</value></data>
+  <data name="Verify.Rename.StepsDefault" xml:space="preserve"><value>In the game, change your governor name and add the code anywhere in it, for example Raven {code}.
+Come back and press Check.
+After it works you can change your name back.</value></data>
+  <data name="Verify.Rename.Remaining" xml:space="preserve"><value>{0} checks left. Game data can take a minute or two to show the new name.</value></data>
+  <data name="Verify.Rename.Checking" xml:space="preserve"><value>Checking… ({0} of {1}). Game data can take a minute or two to show the new name.</value></data>
+  <data name="Verify.Rename.Check" xml:space="preserve"><value>Check now</value></data>
+  <data name="Verify.Rename.Cancel" xml:space="preserve"><value>Cancel this code</value></data>
+  <data name="Verify.Screenshot.Title" xml:space="preserve"><value>Screenshot</value></data>
+  <data name="Verify.Screenshot.Soon" xml:space="preserve"><value>Checking by screenshot is coming soon.</value></data>
+  <data name="Verify.State.Passed" xml:space="preserve"><value>You are verified. You can change your name back now.</value></data>
+  <data name="Verify.State.PassedForOwner" xml:space="preserve"><value>The code is in the name. The ID is held by another account, so the owner will decide on your claim.</value></data>
+  <data name="Verify.State.Refused" xml:space="preserve"><value>The code is in the name, but this ID is held by a verified account, so the claim was refused.</value></data>
+  <data name="Verify.State.NameMissing" xml:space="preserve"><value>We read your name as '{0}'. The code is not in it yet. Check that you saved the new name.</value></data>
+  <data name="Verify.State.NameMissingHidden" xml:space="preserve"><value>The code is not in your name yet. Check that you saved the new name.</value></data>
+  <data name="Verify.State.NotFresh" xml:space="preserve"><value>Game data has not caught up yet. We will look again in {0} seconds.</value></data>
+  <data name="Verify.State.ApiDown" xml:space="preserve"><value>We cannot reach game data right now. Your code stays valid until {0}.</value></data>
+  <data name="Verify.State.NotFound" xml:space="preserve"><value>No player with this ID was found.</value></data>
+  <data name="Verify.State.UsedUp" xml:space="preserve"><value>That code is used up. Get a new one.</value></data>
+  <data name="Verify.State.Expired" xml:space="preserve"><value>That code expired. Get a new one.</value></data>
+  <data name="Verify.State.RateLimited" xml:space="preserve"><value>Too many tries. Try again in {0} minutes.</value></data>
+  <data name="Verify.State.NotOpen" xml:space="preserve"><value>This code is no longer active. Get a new one.</value></data>
+  <data name="Verify.Method.claim" xml:space="preserve"><value>claim</value></data>
+  <data name="Verify.Method.rename-code" xml:space="preserve"><value>rename</value></data>
+  <data name="Verify.Method.screenshot" xml:space="preserve"><value>screenshot</value></data>
+  <data name="Verify.Method.owner" xml:space="preserve"><value>the owner</value></data>
+  <data name="Page.verify.Words" xml:space="preserve"><value>verify, verification, rename, code, prove, officer</value></data>
 </root>

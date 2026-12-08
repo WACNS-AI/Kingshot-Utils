@@ -17,6 +17,8 @@ public class MigrationRunnerTests
         foreach (
             var table in new[]
             {
+                "verification_images",
+                "verification_attempts",
                 "eligibility_rules",
                 "notification_delivery",
                 "notification_message",
@@ -183,6 +185,7 @@ public class MigrationRunnerTests
                 "0065_eligibility_rules",
                 "0066_schedule_mapping",
                 "0067_notifications_core",
+                "0068_verification_attempts",
                 "0069_plans_rate_multiplier",
                 "0070_changelog",
                 "0071_intel_snapshot_columns",

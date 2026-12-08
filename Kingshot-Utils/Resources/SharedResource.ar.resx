@@ -2383,10 +2383,10 @@
   <data name="Claim.Error.size" xml:space="preserve"><value>لقطة الشاشة كبيرة جدًا. الحد {0} كيلوبايت.</value></data>
   <data name="Claim.Error.limit" xml:space="preserve"><value>لديك بالفعل أقصى عدد مسموح من المطالبات المفتوحة. انتظر البت فيها أو اسحب إحداها.</value></data>
   <data name="Claim.Error.duplicate" xml:space="preserve"><value>لديك بالفعل مطالبة مفتوحة لهذا المعرّف.</value></data>
-  <data name="Admin.Tab.Claims" xml:space="preserve"><value>المطالبات</value></data>
-  <data name="Admin.Claims.Title" xml:space="preserve"><value>المطالبات</value></data>
+  <data name="Admin.Tab.Claims" xml:space="preserve"><value>التحقق</value></data>
+  <data name="Admin.Claims.Title" xml:space="preserve"><value>التحقق</value></data>
   <data name="Admin.Claims.Open" xml:space="preserve"><value>المطالبات المفتوحة</value></data>
-  <data name="Admin.Claims.Help" xml:space="preserve"><value>يقول شخص ما إن معرّف حاكم ربطه حساب آخر يخصه. لا تقبل إلا إذا كانت لقطة الشاشة لملفه هو ووصل الرمز داخل اللعبة من ذلك الحاكم. القبول ينقل المعرّف، ويُبلَّغ المالك السابق في صفحة حسابه.</value></data>
+  <data name="Admin.Claims.Help" xml:space="preserve"><value>يثبت اللاعبون أنهم يتحكمون في معرّف حاكم: بتغيير الاسم (يُفحص تلقائياً) أو بلقطة شاشة أو بالمطالبة بمعرّف يملكه حساب آخر. لا تقبل مطالبة إلا إذا كان الإثبات لصاحبها. القبول ينقل المعرّف، ويُبلَّغ المالك السابق في صفحة حسابه.</value></data>
   <data name="Admin.Claims.OpenEmpty" xml:space="preserve"><value>لا توجد مطالبات مفتوحة.</value></data>
   <data name="Admin.Claims.GovernorId" xml:space="preserve"><value>معرّف الحاكم</value></data>
   <data name="Admin.Claims.Code" xml:space="preserve"><value>الرمز المطلوب مطابقته</value></data>
@@ -5499,4 +5499,109 @@
   <data name="Notify.Privacy.Title" xml:space="preserve"><value>الخصوصية</value></data>
   <data name="Notify.Privacy.Switch" xml:space="preserve"><value>إخفاء التفاصيل على شاشة القفل</value></data>
   <data name="Notify.Privacy.Help" xml:space="preserve"><value>يكتفي الإشعار الفوري بالقول إن لديك تنبيهًا جديدًا.</value></data>
+  <data name="Settings.Verify.Enabled" xml:space="preserve"><value>التحقق السريع</value></data>
+  <data name="Settings.Verify.EnabledHelp" xml:space="preserve"><value>المفتاح الرئيسي لفحص الاسم وفحص لقطة الشاشة. عند الإيقاف يرى اللاعبون أن التحقق متوقف.</value></data>
+  <data name="Settings.Verify.RenameEnabled" xml:space="preserve"><value>الفحص السريع (تغيير الاسم)</value></data>
+  <data name="Settings.Verify.RenameEnabledHelp" xml:space="preserve"><value>يضيف اللاعب رمزاً إلى اسم حاكمه ويقرؤه الموقع من بيانات اللعبة. أوقفه إذا كان تغيير الاسم مكلفاً للاعبين في اللعبة؛ يبقى مسار لقطة الشاشة.</value></data>
+  <data name="Settings.Verify.CodeLength" xml:space="preserve"><value>طول الرمز</value></data>
+  <data name="Settings.Verify.CodeLengthHelp" xml:space="preserve"><value>عدد أحرف الرمز الذي يضيفه اللاعب إلى الاسم (من 3 إلى 8).</value></data>
+  <data name="Settings.Verify.TtlMinutes" xml:space="preserve"><value>مدة صلاحية الرمز</value></data>
+  <data name="Settings.Verify.TtlMinutesHelp" xml:space="preserve"><value>المدة التي يعمل فيها الرمز بعد إصداره.</value></data>
+  <data name="Settings.Verify.MaxChecks" xml:space="preserve"><value>عدد الفحوصات لكل رمز</value></data>
+  <data name="Settings.Verify.MaxChecksHelp" xml:space="preserve"><value>كم مرة يمكن فحص الرمز الواحد قبل أن ينتهي. كل فحص يقرأ اللاعب مرة من بيانات اللعبة.</value></data>
+  <data name="Settings.Verify.PollSeconds" xml:space="preserve"><value>الفاصل بين الفحوصات التلقائية</value></data>
+  <data name="Settings.Verify.PollSecondsHelp" xml:space="preserve"><value>الثواني التي تنتظرها الصفحة قبل أن تعيد الفحص تلقائياً (قد تحتاج بيانات اللعبة إلى دقيقة أو دقيقتين لإظهار اسم جديد).</value></data>
+  <data name="Settings.Verify.ChecksPerHour" xml:space="preserve"><value>الفحوصات لكل لاعب في الساعة</value></data>
+  <data name="Settings.Verify.ChecksPerHourHelp" xml:space="preserve"><value>أقصى عدد فحوصات للحساب الواحد في الساعة عبر كل رموزه.</value></data>
+  <data name="Settings.Verify.AttemptsPerDay" xml:space="preserve"><value>رموز جديدة لكل لاعب في اليوم</value></data>
+  <data name="Settings.Verify.AttemptsPerDayHelp" xml:space="preserve"><value>كم رمزاً يمكن للحساب الواحد طلبه خلال 24 ساعة.</value></data>
+  <data name="Settings.Verify.ClaimOverVerified" xml:space="preserve"><value>إثبات الاسم على معرّف يملكه لاعب موثّق</value></data>
+  <data name="Settings.Verify.ClaimOverVerifiedHelp" xml:space="preserve"><value>ماذا يحدث لمطالبة نجح فيها فحص الاسم عندما يكون المالك موثّقاً بطريقة تُحتسب لأدوات الضباط: طابور (يقرر المالك) أو تلقائي (نقل المعرّف) أو رفض.</value></data>
+  <data name="Settings.Verify.AutoApproveClaims" xml:space="preserve"><value>قبول مطالبات الاسم فوراً</value></data>
+  <data name="Settings.Verify.AutoApproveClaimsHelp" xml:space="preserve"><value>عندما لا يكون مالك المعرّف موثّقاً (أو موثّقاً بلقطة شاشة فقط)، يقبل نجاح فحص الاسم المطالبة دون انتظار المالك.</value></data>
+  <data name="Settings.Verify.PlanAttemptsPerDay" xml:space="preserve"><value>الرموز المخططة يومياً</value></data>
+  <data name="Settings.Verify.PlanAttemptsPerDayHelp" xml:space="preserve"><value>رقم تخطيطي لمخطط الحصة: كم رمزاً يُتوقع أن يطلبه اللاعبون في اليوم.</value></data>
+  <data name="Settings.Verify.ChargedPerAttempt" xml:space="preserve"><value>الطلبات المحسوبة لكل رمز</value></data>
+  <data name="Settings.Verify.ChargedPerAttemptHelp" xml:space="preserve"><value>عدد الطلبات التي يفترض مخطط الحصة أن كل رمز يكلفها (القراءة الأولى محسوبة؛ والمتابعة خلال عشر دقائق مجانية لكن لا يُعتمد عليها).</value></data>
+  <data name="Settings.Verify.AttemptKeepDays" xml:space="preserve"><value>مدة حفظ الرموز المنتهية</value></data>
+  <data name="Settings.Verify.AttemptKeepDaysHelp" xml:space="preserve"><value>عدد الأيام التي يبقى فيها الرمز المنتهي في القائمة قبل حذفه.</value></data>
+  <data name="Settings.Verify.SweepIntervalMinutes" xml:space="preserve"><value>التنظيف كل</value></data>
+  <data name="Settings.Verify.SweepIntervalMinutesHelp" xml:space="preserve"><value>الدقائق بين دورات إنهاء الرموز القديمة وحذف الصور والصفوف القديمة. لا تستدعي خدمة البيانات أبداً.</value></data>
+  <data name="Settings.Verify.RenameSteps" xml:space="preserve"><value>نص خطوات فحص الاسم</value></data>
+  <data name="Settings.Verify.RenameStepsHelp" xml:space="preserve"><value>سطر لكل خطوة وبحسب اللغة: {"en": "line one\nline two", "ar": "..."}. اكتب {code} حيث يظهر الرمز. اللغة التي لا مدخل لها تستخدم الخطوات المضمّنة.</value></data>
+  <data name="Settings.Verify.StepsInvalid" xml:space="preserve"><value>استخدم كائناً من رموز اللغات إلى النصوص، مثل {"en": "..."}، وكل نص لا يزيد على 1000 حرف.</value></data>
+  <data name="Quota.Consumer.VerifyRename" xml:space="preserve"><value>فحص الاسم (التحقق)</value></data>
+  <data name="Admin.Quota.Freq.WhenUserChecks" xml:space="preserve"><value>عندما يفحص لاعب رمزاً (الرموز المخططة يومياً مضروبة في الطلبات المحسوبة)</value></data>
+  <data name="Queue.Group.review" xml:space="preserve"><value>فحوصات التحقق</value></data>
+  <data name="Queue.Review.Attempts" xml:space="preserve"><value>محاولات تحقق تنتظر المراجعة: {0}.</value></data>
+  <data name="Admin.Claims.Done.reviewed" xml:space="preserve"><value>تم حفظ القرار.</value></data>
+  <data name="Admin.Verify.Review" xml:space="preserve"><value>تحتاج إلى مراجعة</value></data>
+  <data name="Admin.Verify.ReviewEmpty" xml:space="preserve"><value>لا شيء ينتظر المراجعة.</value></data>
+  <data name="Admin.Verify.Method" xml:space="preserve"><value>الإثبات</value></data>
+  <data name="Admin.Verify.Flags" xml:space="preserve"><value>ما تمت قراءته</value></data>
+  <data name="Admin.Verify.Flag.Id" xml:space="preserve"><value>المعرّف موجود</value></data>
+  <data name="Admin.Verify.Flag.Code" xml:space="preserve"><value>الرمز موجود</value></data>
+  <data name="Admin.Verify.Flag.NameScore" xml:space="preserve"><value>الاسم {0}%</value></data>
+  <data name="Admin.Verify.Settings" xml:space="preserve"><value>إعدادات التحقق السريع</value></data>
+  <data name="Admin.Verify.Auto.rename-code-approved" xml:space="preserve"><value>نجح فحص الاسم، قُبلت تلقائياً</value></data>
+  <data name="Admin.Verify.Auto.rename-code-passed" xml:space="preserve"><value>نجح فحص الاسم، بانتظارك</value></data>
+  <data name="Admin.Verify.Auto.rename-code-refused" xml:space="preserve"><value>نجح فحص الاسم، رُفضت بحسب الإعدادات</value></data>
+  <data name="Admin.Users.Verification" xml:space="preserve"><value>التحقق</value></data>
+  <data name="Admin.Users.VerifiedBy" xml:space="preserve"><value>موثّق بـ {0} في {1}</value></data>
+  <data name="Admin.Users.VerifyNone" xml:space="preserve"><value>لا شيء (لا لاعب مربوط)</value></data>
+  <data name="Admin.Users.VerifyLinked" xml:space="preserve"><value>مربوط، غير موثّق</value></data>
+  <data name="Admin.Users.VerifyReason" xml:space="preserve"><value>السبب (يُحفظ في سجل التدقيق)</value></data>
+  <data name="Admin.Users.VerifyGrant" xml:space="preserve"><value>وسم كموثّق</value></data>
+  <data name="Admin.Users.VerifyRevoke" xml:space="preserve"><value>إزالة التوثيق</value></data>
+  <data name="Admin.Users.Done.verified" xml:space="preserve"><value>تم وسمه كموثّق.</value></data>
+  <data name="Admin.Users.Done.unverified" xml:space="preserve"><value>أُزيل التوثيق.</value></data>
+  <data name="Admin.Users.Error.verify-reason" xml:space="preserve"><value>السبب مطلوب.</value></data>
+  <data name="Admin.Users.Error.verify-nolink" xml:space="preserve"><value>هذا الحساب ليس له لاعب مربوط.</value></data>
+  <data name="Verify.Title" xml:space="preserve"><value>وثّق لاعبك</value></data>
+  <data name="Verify.Lede" xml:space="preserve"><value>أثبت أنك تتحكم بالحاكم {0}. يستغرق ذلك دقيقتين تقريباً ويفتح لك المزيد من الموقع.</value></data>
+  <data name="Verify.LedeNone" xml:space="preserve"><value>أثبت أنك تتحكم بحاكمك. يستغرق ذلك دقيقتين تقريباً ويفتح لك المزيد من الموقع.</value></data>
+  <data name="Verify.State.SignedOut" xml:space="preserve"><value>سجّل الدخول لتوثيق لاعبك.</value></data>
+  <data name="Verify.SignIn" xml:space="preserve"><value>تسجيل الدخول</value></data>
+  <data name="Verify.State.NotLinked" xml:space="preserve"><value>اربط لاعبك أولاً.</value></data>
+  <data name="Verify.LinkFirst" xml:space="preserve"><value>ربط لاعبي</value></data>
+  <data name="Verify.State.AlreadyVerifiedTitle" xml:space="preserve"><value>أنت موثّق</value></data>
+  <data name="Verify.State.AlreadyVerified" xml:space="preserve"><value>أنت موثّق (منذ {0}، بواسطة {1}).</value></data>
+  <data name="Verify.State.OffTitle" xml:space="preserve"><value>التحقق غير متاح</value></data>
+  <data name="Verify.State.Off" xml:space="preserve"><value>التحقق متوقف حالياً.</value></data>
+  <data name="Verify.State.RenameOff" xml:space="preserve"><value>الفحص السريع متوقف. استخدم لقطة شاشة.</value></data>
+  <data name="Verify.State.ClaimsOff" xml:space="preserve"><value>المطالبات متوقفة حالياً.</value></data>
+  <data name="Verify.State.ClaimLimit" xml:space="preserve"><value>لديك مطالبة مفتوحة على هذا اللاعب، أو مطالبات مفتوحة كثيرة.</value></data>
+  <data name="Verify.ClaimWithScreenshot" xml:space="preserve"><value>المطالبة بلقطة شاشة بدلاً من ذلك</value></data>
+  <data name="Verify.Rename.Title" xml:space="preserve"><value>الفحص السريع (تغيير الاسم)</value></data>
+  <data name="Verify.Rename.Recommended" xml:space="preserve"><value>موصى به</value></data>
+  <data name="Verify.OptedOutNote" xml:space="preserve"><value>لقد انسحبت. نقرأ اسمك مرة واحدة للتحقق من الرمز ولا نحتفظ بشيء.</value></data>
+  <data name="Verify.Rename.Intro" xml:space="preserve"><value>احصل على رمز قصير وأضفه إلى اسم حاكمك في اللعبة ثم اضغط فحص. الرمز صالح لمدة {0} دقيقة.</value></data>
+  <data name="Verify.Rename.Get" xml:space="preserve"><value>احصل على رمزي</value></data>
+  <data name="Verify.Rename.ValidFor" xml:space="preserve"><value>صالح لمدة</value></data>
+  <data name="Verify.Rename.StepsDefault" xml:space="preserve"><value>في اللعبة، غيّر اسم حاكمك وأضف الرمز في أي مكان منه، مثلاً Raven {code}.
+ارجع واضغط فحص.
+بعد نجاحه يمكنك إعادة اسمك كما كان.</value></data>
+  <data name="Verify.Rename.Remaining" xml:space="preserve"><value>تبقّى {0} فحوصات. قد تحتاج بيانات اللعبة إلى دقيقة أو دقيقتين لإظهار الاسم الجديد.</value></data>
+  <data name="Verify.Rename.Checking" xml:space="preserve"><value>جارٍ الفحص… ({0} من {1}). قد تحتاج بيانات اللعبة إلى دقيقة أو دقيقتين لإظهار الاسم الجديد.</value></data>
+  <data name="Verify.Rename.Check" xml:space="preserve"><value>افحص الآن</value></data>
+  <data name="Verify.Rename.Cancel" xml:space="preserve"><value>إلغاء هذا الرمز</value></data>
+  <data name="Verify.Screenshot.Title" xml:space="preserve"><value>لقطة شاشة</value></data>
+  <data name="Verify.Screenshot.Soon" xml:space="preserve"><value>التحقق بلقطة شاشة قادم قريباً.</value></data>
+  <data name="Verify.State.Passed" xml:space="preserve"><value>أنت موثّق الآن. يمكنك إعادة اسمك كما كان.</value></data>
+  <data name="Verify.State.PassedForOwner" xml:space="preserve"><value>الرمز موجود في الاسم. المعرّف يملكه حساب آخر، لذلك سيقرر المالك في مطالبتك.</value></data>
+  <data name="Verify.State.Refused" xml:space="preserve"><value>الرمز موجود في الاسم، لكن المعرّف يملكه حساب موثّق، لذلك رُفضت المطالبة.</value></data>
+  <data name="Verify.State.NameMissing" xml:space="preserve"><value>قرأنا اسمك كـ '{0}'. الرمز ليس فيه بعد. تأكد من أنك حفظت الاسم الجديد.</value></data>
+  <data name="Verify.State.NameMissingHidden" xml:space="preserve"><value>الرمز ليس في اسمك بعد. تأكد من أنك حفظت الاسم الجديد.</value></data>
+  <data name="Verify.State.NotFresh" xml:space="preserve"><value>لم تتحدث بيانات اللعبة بعد. سنعيد النظر خلال {0} ثانية.</value></data>
+  <data name="Verify.State.ApiDown" xml:space="preserve"><value>لا يمكننا الوصول إلى بيانات اللعبة الآن. يبقى رمزك صالحاً حتى {0}.</value></data>
+  <data name="Verify.State.NotFound" xml:space="preserve"><value>لم يُعثر على لاعب بهذا المعرّف.</value></data>
+  <data name="Verify.State.UsedUp" xml:space="preserve"><value>انتهى هذا الرمز. احصل على رمز جديد.</value></data>
+  <data name="Verify.State.Expired" xml:space="preserve"><value>انتهت صلاحية هذا الرمز. احصل على رمز جديد.</value></data>
+  <data name="Verify.State.RateLimited" xml:space="preserve"><value>محاولات كثيرة. حاول مجدداً بعد {0} دقيقة.</value></data>
+  <data name="Verify.State.NotOpen" xml:space="preserve"><value>لم يعد هذا الرمز فعالاً. احصل على رمز جديد.</value></data>
+  <data name="Verify.Method.claim" xml:space="preserve"><value>مطالبة</value></data>
+  <data name="Verify.Method.rename-code" xml:space="preserve"><value>تغيير الاسم</value></data>
+  <data name="Verify.Method.screenshot" xml:space="preserve"><value>لقطة شاشة</value></data>
+  <data name="Verify.Method.owner" xml:space="preserve"><value>المالك</value></data>
+  <data name="Page.verify.Words" xml:space="preserve"><value>توثيق, تحقق, اسم, رمز, إثبات, ضابط</value></data>
 </root>

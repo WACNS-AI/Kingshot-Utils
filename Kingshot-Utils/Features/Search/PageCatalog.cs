@@ -94,6 +94,7 @@ public static class PageCatalog
         new("boards", "/kingdoms/{kid}/boards/personal_power", "Page.Boards"),
         new("plans", "/plans", "Nav.Plans"),
         new("signin", "/signin", "Auth.Nav.SignIn", null, PageAudience.SignedOut),
+        new("verify", "/account/verify", "Verify.Title", null, PageAudience.SignedIn),
     ];
 
     /// <summary>True when the menu leaves this row's item out (<paramref name="hidden"/> is the menu's hidden-key set).</summary>

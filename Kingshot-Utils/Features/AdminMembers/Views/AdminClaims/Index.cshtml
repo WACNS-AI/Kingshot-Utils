@@ -3,6 +3,7 @@
 @using Kingshot_Utils.Components
 @using Kingshot_Utils.Features.Accounts
 @using Kingshot_Utils.Features.AdminMembers
+@using Kingshot_Utils.Features.Verification
 @using Microsoft.AspNetCore.Html
 @model AdminClaimsPageModel
 @{
@@ -88,6 +89,77 @@
     <div data-admin-errors="@string.Join(' ', Model.Errors)"><partial name="K/_Notice" model='new KNoticeVm("error", L["Admin.Usage.Invalid"].Value, null)' /></div>
 }
 
+@{
+    var reviewList = Model.Review ?? [];
+}
+<section class="k-mem-stack" aria-labelledby="claims-review" data-verify-review>
+    <header class="k-mem-head">
+        <h2 class="k-mem-title" id="claims-review">@L["Admin.Verify.Review"]</h2>
+        <span class="k-badge @(reviewList.Count > 0 ? "k-badge--info" : "")">@reviewList.Count.ToString(CultureInfo.CurrentCulture)</span>
+    </header>
+    @if (reviewList.Count == 0)
+    {
+        <div data-review-empty>
+            <partial name="K/_Empty" model='new KEmptyVm(L["Admin.Verify.ReviewEmpty"].Value, null, null, null)' />
+        </div>
+    }
+    else
+    {
+        <div class="k-mem-items">
+            @foreach (var a in reviewList)
+            {
+                var aid = a.Id.ToString(inv);
+                IReadOnlyList<long> imageIds = Model.ReviewImages is { } all && all.TryGetValue(a.Id, out var ids) ? ids : Array.Empty<long>();
+                var flags = System.Text.Json.JsonDocument.Parse(string.IsNullOrWhiteSpace(a.FlagsJson) ? "{}" : a.FlagsJson).RootElement;
+                bool Flag(string n) => flags.ValueKind == System.Text.Json.JsonValueKind.Object && flags.TryGetProperty(n, out var v) && v.ValueKind == System.Text.Json.JsonValueKind.True;
+                <article class="k-card k-mem-item" data-attempt="@aid">
+                    <dl class="k-mem-facts">
+                        <dt>@L["Admin.Claims.GovernorId"]</dt>
+                        <dd dir="ltr"><a href="/players/@a.GovernorId"><code>@a.GovernorId</code></a></dd>
+                        <dt>@L["Admin.Claims.Claimant"]</dt>
+                        <dd dir="auto">@a.UserName <span class="k-mem-mute">#@a.UserId.ToString(inv)</span></dd>
+                        <dt>@L["Admin.Verify.Method"]</dt>
+                        <dd>@L["Verify.Method." + a.Method]</dd>
+                        <dt>@L["Admin.Claims.Filed"]</dt>
+                        <dd class="k-mem-mute"><time datetime="@Iso(a.CreatedUtc)" data-local="both">@Plain(a.CreatedUtc)</time></dd>
+                        <dt>@L["Admin.Verify.Flags"]</dt>
+                        <dd>
+                            <span class="k-badge @(Flag("idFound") ? "k-badge--win" : "")" data-flag="id">@L["Admin.Verify.Flag.Id"]</span>
+                            <span class="k-badge @(Flag("codeFound") ? "k-badge--win" : "")" data-flag="code">@L["Admin.Verify.Flag.Code"]</span>
+                            @if (flags.ValueKind == System.Text.Json.JsonValueKind.Object && flags.TryGetProperty("nameScore", out var nameScore) && nameScore.TryGetInt32(out var score))
+                            {
+                                <span class="k-badge" data-flag="name">@string.Format(L["Admin.Verify.Flag.NameScore"].Value, score.ToString(CultureInfo.CurrentCulture))</span>
+                            }
+                        </dd>
+                    </dl>
+                    @foreach (var imageId in imageIds)
+                    {
+                        <a class="k-mem-shot" href="/admin/claims/attempts/@aid/image/@imageId.ToString(inv)" target="_blank" rel="noopener">
+                            <img src="/admin/claims/attempts/@aid/image/@imageId.ToString(inv)" alt="@L["Admin.Claims.ScreenshotAlt", a.GovernorId]" loading="lazy" />
+                        </a>
+                    }
+                    <div class="k-mem-actions">
+                        <form method="post" action="/admin/claims/attempts/@aid/approve">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="note" value="" />
+                            <k-button type="submit" data-attempt-approve>@L["Admin.Claims.Approve"]</k-button>
+                        </form>
+                        <k-confirm trigger="@L["Admin.Claims.Reject"].Value" question="@L["Admin.Claims.RejectConfirm"].Value">
+                            <form method="post" action="/admin/claims/attempts/@aid/reject" class="k-mem-stack">
+                                @Html.AntiForgeryToken()
+                                <k-field label="@L["Admin.Claims.RejectNote"].Value">
+                                    <input id="reject-attempt-@aid" name="note" type="text" dir="auto" maxlength="@GovernorClaimStore.MaxNoteLength" />
+                                </k-field>
+                                <k-button type="submit" kind="glass" class="k-danger" data-attempt-reject>@L["Admin.Claims.Reject"]</k-button>
+                            </form>
+                        </k-confirm>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</section>
+
 <section class="k-mem-stack" aria-labelledby="claims-open">
     <header class="k-mem-head">
         <h2 class="k-mem-title" id="claims-open">@L["Admin.Claims.Open"]</h2>
@@ -106,6 +178,13 @@
             {
                 var id = c.Id.ToString(inv);
                 <article class="k-card k-mem-item" data-claim="@id">
+                    <p class="k-mem-lede">
+                        <span class="k-badge" data-claim-method="@c.Method">@L["Verify.Method." + c.Method]</span>
+                        @if (c.AutoResult is { Length: > 0 } auto)
+                        {
+                            <span class="k-badge k-badge--info" data-claim-auto="@auto">@L["Admin.Verify.Auto." + auto.Replace(' ', '-')]</span>
+                        }
+                    </p>
                     <dl class="k-mem-facts">
                         <dt>@L["Admin.Claims.GovernorId"]</dt>
                         <dd dir="ltr"><a href="/players/@c.GovernorId"><code>@c.GovernorId</code></a></dd>
@@ -138,14 +217,17 @@
                             <img src="/admin/claims/@id/screenshot" alt="@L["Admin.Claims.ScreenshotAlt", c.GovernorId]" loading="lazy" />
                         </a>
                     }
-                    <div class="k-mem-stack">
-                        <p class="k-mem-lede">@L["Admin.Claims.Check"]</p>
-                        <ul class="k-mem-steps">
-                            <li>@L["Admin.Claims.Check.Id", c.GovernorId]</li>
-                            <li>@L["Admin.Claims.Check.Own"]</li>
-                            <li>@L["Admin.Claims.Check.Code", c.Code, c.GovernorId]</li>
-                        </ul>
-                    </div>
+                    @if (c.Method == "screenshot")
+                    {
+                        <div class="k-mem-stack">
+                            <p class="k-mem-lede">@L["Admin.Claims.Check"]</p>
+                            <ul class="k-mem-steps">
+                                <li>@L["Admin.Claims.Check.Id", c.GovernorId]</li>
+                                <li>@L["Admin.Claims.Check.Own"]</li>
+                                <li>@L["Admin.Claims.Check.Code", c.Code, c.GovernorId]</li>
+                            </ul>
+                        </div>
+                    }
                     <div class="k-mem-actions">
                         <form method="post" action="/admin/claims/@id/approve">
                             @Html.AntiForgeryToken()
@@ -171,6 +253,13 @@
 <div data-decided-fold>
     <partial name="K/_Fold" model='KFoldVm.Folded("claims-decided", L["Admin.Claims.Decided"].Value, Model.Decided.Count, foldAt, decidedBody(null), hint: string.Format(CultureInfo.CurrentCulture, L["Admin.Claims.DecidedHint"].Value, Model.Decided.Count.ToString("N0", CultureInfo.CurrentCulture)), headingLevel: 2)' />
 </div>
+
+<section class="k-card k-mem-sec" aria-labelledby="verify-settings" data-verify-settings>
+    <header class="k-mem-head">
+        <h2 class="k-mem-title" id="verify-settings">@L["Admin.Verify.Settings"]</h2>
+    </header>
+    <settings-group group="verify" return-url="/admin/claims" />
+</section>
 
 <section class="k-card k-mem-sec" aria-labelledby="claims-settings">
     <header class="k-mem-head">
