@@ -350,6 +350,8 @@ jobs:
           # connections at peak of 500). On the host network the tests reach the server directly.
           # The data lives in memory (--tmpfs) and is never synced or binlogged: a throwaway server needs no durability,
           # and the suite creates and drops thousands of tables. SQL behaviour is unchanged.
+          echo "ZZ step start $(date -u +%T.%3N)"
+          ( echo "ZZ pull start $(date -u +%T.%3N)"; docker pull -q mysql:8.0; echo "ZZ pull done $(date -u +%T.%3N)" ) > "$RUNNER_TEMP/mysql-pull.log" 2>&1
           nohup docker run -d --name mysql --network host --tmpfs /var/lib/mysql:rw             -e MYSQL_ROOT_PASSWORD=test -e MYSQL_INITDB_SKIP_TZINFO=1 mysql:8.0 \
             --character-set-server=utf8mb4 --collation-server=utf8mb4_0900_ai_ci \
             --skip-name-resolve --max-connections=500 \
@@ -396,6 +398,7 @@ jobs:
           for _ in $(seq 1 120); do
             if docker exec mysql mysql -h 127.0.0.1 -uroot -ptest -e 'SELECT 1' >/dev/null 2>&1; then
               echo "MySQL is up"
+              echo "ZZ up at $(date -u +%T.%3N)"; cat "$RUNNER_TEMP/mysql-pull.log"; docker logs --timestamps mysql 2>&1 | grep -E "Entrypoint|ready for connections|Initializing|initializing of server|Temporary server|Stopping temporary|init process|Shutdown complete|starting as process" | cut -c1-160
               exit 0
             fi
             sleep 1
