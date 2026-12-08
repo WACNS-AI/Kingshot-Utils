@@ -88,10 +88,11 @@ public static class SiteNavigation
         ),
     ];
 
-    /// <summary>The Me menu, in order. Rows whose page does not exist yet (My sign-ups, Notifications, Help localize) are added with their pages.</summary>
+    /// <summary>The Me menu, in order. Rows whose page does not exist yet (Notifications, Help localize) are added with their pages.</summary>
     private static readonly MeLink[] MeSpecs =
     [
         new("me.account", "/account", "Auth.Nav.Account", MeAudience.SignedIn),
+        new("me.signups", "/sign-ups/mine", "Signups.Mine.Title", MeAudience.SignedIn),
         new("me.appearance", "/appearance", "Nav.Appearance", MeAudience.Everyone),
         new("me.changelog", "/changelog", "Nav.WhatsNew", MeAudience.Everyone),
         new("me.privacy", "/privacy", "Footer.Privacy", MeAudience.Everyone),

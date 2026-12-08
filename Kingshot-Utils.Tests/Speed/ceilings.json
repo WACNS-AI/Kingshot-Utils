@@ -339,6 +339,10 @@
     "queries": 14,
     "ms": 250
   },
+  "sign-ups/mine": {
+    "queries": 8,
+    "ms": 250
+  },
   "sign-ups/{code}": {
     "queries": 6,
     "ms": 250

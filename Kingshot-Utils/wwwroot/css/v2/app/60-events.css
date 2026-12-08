@@ -234,6 +234,13 @@
     text-decoration: none;
   }
 
+  .k-su-row__aside {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-2);
+  }
+
   .k-su-row__title {
     font-weight: 650;
   }

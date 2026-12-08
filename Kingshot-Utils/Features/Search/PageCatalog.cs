@@ -71,6 +71,7 @@ public static class PageCatalog
         ["kvk.warroom"] = ("kvk", null),
         ["kvk.pairings"] = ("pairings", "kvk.matchups"),
         ["me.account"] = ("account", null),
+        ["me.signups"] = ("my-signups", EventFeatures.Signups),
         ["me.appearance"] = ("appearance", null),
         ["me.changelog"] = ("whats-new", ChangelogFeatures.View),
         ["me.privacy"] = ("privacy", null),

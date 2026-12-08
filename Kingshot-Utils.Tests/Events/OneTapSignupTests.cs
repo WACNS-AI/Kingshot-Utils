@@ -90,6 +90,9 @@ public sealed class OneTapSignupTests
         return s;
     }
 
+    /// <summary>For other test classes: a signed-in account with a linked, stored player.</summary>
+    internal static Task<UserSession> LinkedForTestsAsync(EventsEnv env, string governorId, string key) => LinkedAsync(env, governorId, key);
+
     private static async Task<string> PageAsync(UserSession s, string path)
     {
         var res = await s.GetAsync(path);

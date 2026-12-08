@@ -118,6 +118,7 @@ public static class RouteCatalog
         // S3-b: a legacy address, answered by LegacyRedirectMiddleware with a redirect to the page that replaced it.
         new("scout", PageKind.Redirect, PageAccess.Anyone),
         new("sign-ups", PageKind.Html, PageAccess.Anyone),
+        new("sign-ups/mine", PageKind.Html, PageAccess.Anyone),
         new("sign-ups/{code}", PageKind.Html, PageAccess.Anyone),
         new("sign-ups/{code}/lineup", PageKind.Html, PageAccess.Anyone),
         new("sign-ups/{code}/lineup/qr.svg", PageKind.File, PageAccess.Anyone),

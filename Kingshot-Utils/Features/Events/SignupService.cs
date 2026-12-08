@@ -413,6 +413,32 @@ public sealed class SignupService(
     }
 
     /// <summary>
+    /// Binds a cookie-only entry to the account: the entry the edit token opens, when nothing is bound to it yet, it belongs to
+    /// <paramref name="governorId"/> (the player linked to the account, so a second person on a shared phone cannot take it over)
+    /// and the account has no other entry in that event. True when the entry was bound.
+    /// </summary>
+    public async Task<bool> AdoptAsync(long eventId, string? token, long userId, string governorId, CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(token) || token.Length > 64)
+            return false;
+        var has = await db.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM event_signups WHERE event_id = @eventId AND user_id = @userId", new { eventId, userId }, ct);
+        if (has > 0)
+            return false;
+        var rows = await db.ExecuteAsync(
+            "UPDATE event_signups SET user_id = @userId WHERE event_id = @eventId AND edit_token_hash = @hash AND user_id IS NULL AND governor_id = @governorId",
+            new
+            {
+                eventId,
+                userId,
+                governorId,
+                hash = HashToken(token),
+            },
+            ct
+        );
+        return rows > 0;
+    }
+
+    /// <summary>
     /// The answers this governor gave last time, for the one-tap prefill: the newest entry (any event) changed within
     /// <paramref name="maxAge"/>, keeping only what <paramref name="type"/> asks and what is still in its range. The note is never reused.
     /// Null when there is no usable entry.

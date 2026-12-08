@@ -40,6 +40,7 @@ public static partial class EventSettings
     /// <summary>The troop types in order: the sign-up troop question and its report columns. Each needs a <c>Signups.Troop.{type}</c> text.</summary>
     public static readonly SettingKey<IReadOnlyList<string>> TroopTypes = new("game.troop_types");
     public static readonly SettingKey<int> MyPastDays = new("events.my_past_days");
+    public static readonly SettingKey<bool> MySignupsAdoptCookies = new("events.my_signups_adopt_cookies");
 
     /// <summary>Group sizes the grid accepts: each divides 24, so blocks always fill the day.</summary>
     public static readonly IReadOnlyList<string> GroupHourChoices = ["1", "2", "3", "4", "6", "8", "12"];
@@ -138,6 +139,14 @@ public static partial class EventSettings
                 Min: 7,
                 Max: 365,
                 Unit: "d"
+            ),
+            new SettingDef(
+                MySignupsAdoptCookies.Key,
+                SettingType.Bool,
+                true,
+                "events",
+                "Settings.Events.MySignupsAdoptCookies",
+                "Settings.Events.MySignupsAdoptCookiesHelp"
             ),
         ];
 

@@ -31,6 +31,12 @@ public sealed record SignupsIndexVm(
     Paged<SignupListItem>? Past
 );
 
+/// <summary>An entry this browser remembers (a <c>ks_sv_</c> cookie) that is not bound to the visitor's account.</summary>
+public sealed record DeviceEntry(EventInstance Event, EventType Type, Signup Signup);
+
+/// <summary>My sign-ups page. <see cref="Entries"/> is one page of the account's entries; <see cref="Device"/> lists the cookie-only ones.</summary>
+public sealed record MySignupsVm(bool SignedIn, long? UserId, bool Past, Paged<MySignup> Entries, IReadOnlyList<DeviceEntry> Device, DateTime NowUtc);
+
 /// <summary>The one-tap card of a signed-in member with a linked player.</summary>
 /// <param name="Answers">Last time's answers (hours as UTC hours), or an empty input when there are none.</param>
 /// <param name="HoursSummary">The saved hours as spans in the member's zone; empty when none.</param>

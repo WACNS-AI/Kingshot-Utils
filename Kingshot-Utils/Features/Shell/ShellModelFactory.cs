@@ -41,10 +41,14 @@ public static class ShellModelFactory
         "scout.targets",
         "kvk.pairings",
         MeChangelog,
+        MeSignups,
     ];
 
     /// <summary>The Me menu row for What's new: hidden while the changelog is off or its feature gate is Hidden.</summary>
     private const string MeChangelog = "me.changelog";
+
+    /// <summary>The Me menu row for My sign-ups: hidden while sign-ups are closed to the visitor.</summary>
+    private const string MeSignups = "me.signups";
 
     public static async Task<ShellModel> BuildAsync(HttpContext ctx, CancellationToken ct)
     {
@@ -211,7 +215,10 @@ public static class ShellModelFactory
             if (await Off(HistoryFeatures.Quiet))
                 hidden.Add("alliance.activity");
             if (await Off(EventFeatures.Signups))
+            {
                 hidden.Add("alliance.signups");
+                hidden.Add(MeSignups);
+            }
             if (await Off(BearHuntFeatures.View))
                 hidden.Add("alliance.bear");
             if (playerOff && allianceOff)

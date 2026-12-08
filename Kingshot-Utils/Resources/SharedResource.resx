@@ -5363,4 +5363,21 @@
   <data name="Quota.Troops.Freq.RidesOnReads" xml:space="preserve"><value>rides on the player reads above; no request of its own</value></data>
   <data name="Feature.player.troops.Name" xml:space="preserve"><value>Troop tiers</value></data>
   <data name="Feature.player.troops.Description" xml:space="preserve"><value>Troop tier and Truegold badges on player profiles and the roster tier column.</value></data>
+  <data name="Signups.Mine.Title" xml:space="preserve"><value>My sign-ups</value></data>
+  <data name="Signups.Mine.Upcoming" xml:space="preserve"><value>Upcoming</value></data>
+  <data name="Signups.Mine.Past" xml:space="preserve"><value>Past</value></data>
+  <data name="Signups.Mine.Empty" xml:space="preserve"><value>You have no sign-ups yet. See open events.</value></data>
+  <data name="Signups.Mine.EmptyAction" xml:space="preserve"><value>See open events</value></data>
+  <data name="Signups.Mine.SignIn" xml:space="preserve"><value>Sign in to see your sign-ups on any phone.</value></data>
+  <data name="Signups.Mine.Device" xml:space="preserve"><value>Remembered on this device</value></data>
+  <data name="Signups.Mine.Lineup" xml:space="preserve"><value>{0}, row {1}</value></data>
+  <data name="Signups.Mine.In" xml:space="preserve"><value>In</value></data>
+  <data name="Signups.Mine.Waitlist" xml:space="preserve"><value>Waitlist #{0}</value></data>
+  <data name="Signups.Mine.Attended" xml:space="preserve"><value>Attended</value></data>
+  <data name="Signups.Mine.NoShow" xml:space="preserve"><value>No-show</value></data>
+  <data name="Signups.Mine.Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Signups.Mine.AllEvents" xml:space="preserve"><value>See all open events</value></data>
+  <data name="Settings.Events.MySignupsAdoptCookies" xml:space="preserve"><value>Move device sign-ups into the account</value></data>
+  <data name="Settings.Events.MySignupsAdoptCookiesHelp" xml:space="preserve"><value>When a signed-in member opens an event page or My sign-ups, an entry this browser remembers is bound to their account if it belongs to their linked player.</value></data>
+  <data name="Page.my-signups.Words" xml:space="preserve"><value>my sign-ups, my entries, signed up, registered, lineup</value></data>
 </root>
