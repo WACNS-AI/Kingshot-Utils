@@ -11,7 +11,7 @@ using Microsoft.AspNetCore.RateLimiting;
 namespace Kingshot_Utils.Features.Events;
 
 /// <summary>One event on the public list.</summary>
-public sealed record SignupListItem(EventInstance Event, EventType Type, long Count, bool Open);
+public sealed record SignupListItem(EventInstance Event, EventType Type, long Count, bool Open, long Waiting = 0);
 
 /// <summary>One type with a "next" link (it has an upcoming event or a repeat rule).</summary>
 public sealed record SignupNextLink(string Slug, string Name);
@@ -31,6 +31,12 @@ public sealed record SignupsIndexVm(
     Paged<SignupListItem>? Past
 );
 
+/// <summary>An entry this browser remembers (a <c>ks_sv_</c> cookie) that is not bound to the visitor's account.</summary>
+public sealed record DeviceEntry(EventInstance Event, EventType Type, Signup Signup);
+
+/// <summary>My sign-ups page. <see cref="Entries"/> is one page of the account's entries; <see cref="Device"/> lists the cookie-only ones.</summary>
+public sealed record MySignupsVm(bool SignedIn, long? UserId, bool Past, Paged<MySignup> Entries, IReadOnlyList<DeviceEntry> Device, DateTime NowUtc);
+
 /// <summary>The one-tap card of a signed-in member with a linked player.</summary>
 /// <param name="Answers">Last time's answers (hours as UTC hours), or an empty input when there are none.</param>
 /// <param name="HoursSummary">The saved hours as spans in the member's zone; empty when none.</param>
@@ -46,6 +52,14 @@ public sealed record QuickJoinVm(
     bool NeedsHours,
     EligibilityDecision Decision
 );
+
+/// <summary>What the sign-up page says about the waitlist.</summary>
+/// <param name="Waiting">Entries waiting.</param>
+/// <param name="Full">The event has a cap and every place is taken.</param>
+/// <param name="CanJoin">Full, the type has a waitlist and it has room: the button reads "Join waitlist".</param>
+/// <param name="Position">The visitor's place when their entry is waiting (1 is promoted first); null otherwise.</param>
+/// <param name="ByPower">Promotion goes by power, so the place is shown as "#3 by power".</param>
+public sealed record WaitlistVm(long Waiting, bool Full, bool CanJoin, int? Position, bool ByPower);
 
 /// <param name="Mine">The visitor's own entry (from the edit cookie or edit link), or null.</param>
 /// <param name="EditToken">The visitor's token, for the "copy your edit link" button; null without an entry.</param>
@@ -65,5 +79,6 @@ public sealed record SignupPageVm(
     QuickJoinVm? Quick = null,
     AvailabilityGridVm? Grid = null,
     bool SignedIn = false,
-    bool Linked = false
+    bool Linked = false,
+    WaitlistVm? Waitlist = null
 );

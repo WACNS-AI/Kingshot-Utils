@@ -23,10 +23,12 @@ public sealed class AdminUsersController(
     ViewAsService viewAs,
     ISiteSettingsService settings,
     PasswordAccountService passwords,
-    Kingshot_Utils.Admin.ManagerAccess managerAccess
+    Kingshot_Utils.Admin.ManagerAccess managerAccess,
+    GovernorLinkStore governorLinks,
+    Kingshot_Utils.Features.Me.IGovernorVerification verification
 ) : Controller
 {
-    private static readonly string[] DoneCodes = ["banned", "unbanned", "planned", "planended", "deleted", "owner", "viewas-saved", "manager-saved", "manager-made", "manager-removed", "pw-settings", "pw-revoked", "pw-removed", "me-saved"];
+    private static readonly string[] DoneCodes = ["banned", "unbanned", "planned", "planended", "deleted", "owner", "viewas-saved", "manager-saved", "manager-made", "manager-removed", "verified", "unverified", "pw-settings", "pw-revoked", "pw-removed", "me-saved"];
     private static readonly string[] ErrorCodes =
     [
         "owner",
@@ -55,6 +57,8 @@ public sealed class AdminUsersController(
         "pw-none",
         "pw-last",
         "pw-have",
+        "verify-reason",
+        "verify-nolink",
     ];
 
     public const string TransferWord = "TRANSFER";
@@ -197,6 +201,37 @@ public sealed class AdminUsersController(
         }
 
         return Back(q, page, done: manager ? "manager-made" : "manager-removed");
+    }
+
+    /// <summary>
+    /// "Mark verified": the owner vouches for the account's linked player. The reason is required and travels in the audit entry with the
+    /// posted form (the verification row has no reason column). Method <c>owner</c>.
+    /// </summary>
+    [HttpPost("{id:long}/verify")]
+    [ValidateAntiForgeryToken]
+    [Kingshot_Utils.Audit.Audit("verification.grant")]
+    public async Task<IActionResult> Verify(long id, [FromForm] string? reason, [FromForm] string? q, [FromForm] int page, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(reason))
+            return Back(q, page, error: "verify-reason");
+        if (await governorLinks.GetAsync(id, ct) is not { } link)
+            return Back(q, page, error: "verify-nolink");
+        await verification.GrantAsync(id, link.GovernorId, Kingshot_Utils.Features.Me.VerificationMethods.Owner, null, ct);
+        return Back(q, page, done: "verified");
+    }
+
+    /// <summary>"Remove verification" (reason <c>owner</c>); the owner's own reason is in the audit entry.</summary>
+    [HttpPost("{id:long}/unverify")]
+    [ValidateAntiForgeryToken]
+    [Kingshot_Utils.Audit.Audit("verification.revoke")]
+    public async Task<IActionResult> Unverify(long id, [FromForm] string? reason, [FromForm] string? q, [FromForm] int page, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(reason))
+            return Back(q, page, error: "verify-reason");
+        if (await governorLinks.GetAsync(id, ct) is not { } link)
+            return Back(q, page, error: "verify-nolink");
+        await verification.RevokeAsync(id, link.GovernorId, Kingshot_Utils.Features.Me.VerificationRevokeReasons.Owner, ct);
+        return Back(q, page, done: "unverified");
     }
 
     [HttpPost("{id:long}/ban")]

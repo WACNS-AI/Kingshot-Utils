@@ -13,8 +13,13 @@ namespace Kingshot_Utils.Features.Events.Controllers;
 /// <summary>Owner-only: the event types (names per language, teams, questions, repeat rule). Every POST is audited.</summary>
 [Route("admin/event-types")]
 [Authorize(Policy = AdminAuth.EventManagerPolicy)]
-public sealed partial class AdminEventTypesController(EventTypeStore types, ISiteSettingsService settings, TimeProvider time, ILogger<AdminEventTypesController>? logger = null)
-    : Controller
+public sealed partial class AdminEventTypesController(
+    EventTypeStore types,
+    ISiteSettingsService settings,
+    SignupService signups,
+    TimeProvider time,
+    ILogger<AdminEventTypesController>? logger = null
+) : Controller
 {
     private static readonly string[] DoneCodes = ["saved", "added", "removed"];
     private static readonly string[] ErrorCodes = ["in-use", "missing"];
@@ -70,7 +75,12 @@ public sealed partial class AdminEventTypesController(EventTypeStore types, ISit
         var cultures = await CulturesAsync(ct);
         var (type, errors) = Validate(id, form, cultures);
         if (type is not null && await types.SaveAsync(type, ct))
+        {
+            // A raised cap (or the waitlist switched on, or a type switched back on) frees places now: fill them from the waitlist.
+            await signups.SweepAsync(id, ct);
             return Redirect("/admin/event-types?done=saved");
+        }
+
         if (type is not null)
             errors.Add("SlugTaken");
         Response.StatusCode = StatusCodes.Status400BadRequest;
@@ -136,6 +146,8 @@ public sealed partial class AdminEventTypesController(EventTypeStore types, ISit
             errors.Add("Deadline");
         if (!In(f.DurationMinutes, 1, 60 * 24 * 14))
             errors.Add("Duration");
+        if (!In(f.WaitlistMax, 0, 500))
+            errors.Add("WaitlistMax");
         if (!In(f.TroopTierMax, 1, 30))
             errors.Add("TierMax");
         if (!In(f.TruegoldMax, 1, 30))
@@ -167,7 +179,9 @@ public sealed partial class AdminEventTypesController(EventTypeStore types, ISit
                 f.AskTruegold,
                 f.TruegoldMax!.Value,
                 f.AskNote,
-                repeat
+                repeat,
+                f.WaitlistEnabled,
+                f.WaitlistMax!.Value
             ),
             errors
         );

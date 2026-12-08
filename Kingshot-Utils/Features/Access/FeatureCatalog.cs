@@ -42,6 +42,7 @@ public static class FeatureCatalog
         new("player.lookup", "everyone", FeatureGroups.Intel, Previewable: true),
         new("player.compare", "everyone", FeatureGroups.Intel),
         new("player.heroes-gear", "everyone", FeatureGroups.Intel),
+        new("player.troops", "signed-in", FeatureGroups.Intel),
         new("alliance.lookup", "everyone", FeatureGroups.Intel, Previewable: true),
         new("alliance.compare", "everyone", FeatureGroups.Intel),
         new("kvk.matchups", "everyone", FeatureGroups.KvK, Previewable: true),
@@ -66,6 +67,7 @@ public static class FeatureCatalog
         new("intel.search", "everyone", FeatureGroups.Intel),
         new("search.live-lookup", "signed-in", FeatureGroups.Intel),
         new("changelog.view", "everyone", FeatureGroups.Site),
+        new("notifications.manage", "signed-in", FeatureGroups.Account),
     ];
 
     public static FeatureDefinition? Find(string? key) => All.FirstOrDefault(f => string.Equals(f.Key, key, StringComparison.Ordinal));

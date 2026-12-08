@@ -1,5 +1,7 @@
 @using System.Globalization
 @using Kingshot_Utils.Features.Kvk
+@using Kingshot_Utils.Components
+@using Kingshot_Utils.Features.Insights
 @using Kingshot_Utils.MightPulse
 @model KvkVm
 @functions {
@@ -10,6 +12,64 @@
         KvkDayStatus.InProgress => "Kvk.Day.InProgress",
         KvkDayStatus.Ended => "Kvk.Day.Ended",
         _ => "Kvk.Day.Soon",
+    };
+
+    private static string Digits(long n) => n.ToString(CultureInfo.InvariantCulture);
+
+    /// <summary>One verdict part as text: its resource key with the typed args formatted in the visitor's culture. Null when a name it needs is missing.</summary>
+    private string? PartText(Verdict v)
+    {
+        string Arg(string name) => v.Args.TryGetValue(name, out var a) ? a?.ToString() ?? "" : "";
+        long Points() => v.Args.TryGetValue("points", out var a) && a is long n ? n : 0;
+        string Compact(long n) => Html.CompactPlain(n);
+        string When() => v.Args.TryGetValue("when", out var a) && a is TimeSpan t ? Span(t) : "";
+        switch (v.TextKey)
+        {
+            case "Kvk.Verdict.Theme":
+            {
+                var theme = L[Arg("theme")];
+                return theme.ResourceNotFound ? null : L[v.TextKey, theme.Value].Value;
+            }
+            case "Kvk.Verdict.Next":
+            {
+                var theme = L[Arg("theme")];
+                return theme.ResourceNotFound ? null : L[v.TextKey, Arg("numeral"), theme.Value, When()].Value;
+            }
+            case "Kvk.Verdict.NotStarted":
+                return L[v.TextKey, When()].Value;
+            case "Kvk.Verdict.Need" or "Kvk.Verdict.LeadingToday" or "Kvk.Verdict.Pace.Short" or "Kvk.Verdict.Pace.Ahead":
+                return L[v.TextKey, Compact(Points())].Value;
+            case "Kvk.Verdict.Started":
+                return L[v.TextKey].Value;
+            default:
+                return L[v.TextKey, Arg("w"), Arg("l")].Value;
+        }
+    }
+
+    /// <summary>A time left as "2 d 3 h", "5 h" or "40 min" (minutes under an hour; a finished wait reads "0 min").</summary>
+    private string Span(TimeSpan t)
+    {
+        if (t.TotalHours < 1)
+            return L["Kvk.Verdict.When.Minutes", Digits((long)Math.Ceiling(t.TotalMinutes))].Value;
+        if (t.TotalHours < 24)
+            return L["Kvk.Verdict.When.Hours", Digits((long)Math.Round(t.TotalHours))].Value;
+        return L["Kvk.Verdict.When.DaysHours", Digits((long)t.TotalDays), Digits(t.Hours)].Value;
+    }
+
+    private static string SeverityClass(VerdictSeverity s) => s switch
+    {
+        VerdictSeverity.Good => "good",
+        VerdictSeverity.Warn => "warn",
+        VerdictSeverity.Bad => "bad",
+        _ => "neutral",
+    };
+
+    private static string SeverityMark(VerdictSeverity s) => s switch
+    {
+        VerdictSeverity.Good => "▲",
+        VerdictSeverity.Warn => "!",
+        VerdictSeverity.Bad => "▼",
+        _ => "•",
     };
 
     private string StageLabel(string? stage)
@@ -56,7 +116,13 @@
                 <span class="k-stat__value k-kvk-score k-num" dir="ltr">@Html.CompactNumber(Model.HomeScore)</span>
             }
         </div>
-        <span class="k-kvk-vs" aria-hidden="true">@L["Kvk.Versus"]</span>
+        <div class="k-kvk-center">
+            <span class="k-kvk-seal" aria-hidden="true"><span class="k-kvk-seal__vs">VS</span></span>
+            @if (Model.ScoresAvailable && Model.DaysEnded > 0)
+            {
+                <span class="k-kvk-tally k-num" dir="ltr" data-kvk-tally>@Model.DaysWon.ToString(CultureInfo.InvariantCulture)–@Model.DaysLost.ToString(CultureInfo.InvariantCulture)</span>
+            }
+        </div>
         @if (Model.OpponentKid is not null)
         {
             <div class="k-kvk-side k-kvk-side--opp" data-side="opponent">
@@ -87,8 +153,39 @@
     }
     else if (Model.ScoresAvailable)
     {
-        @* The standing in one line: days won so far and the gap in total score. *@
-        @if (Model.DaysEnded > 0 || Model.Lead is not null)
+        @* The standing in one line: the verdict sentence when verdicts are on, else the two plain facts (days won, total gap). *@
+        @if ((ViewData["KvkVerdicts"] as bool? ?? true) && !Model.Verdict.IsEmpty)
+        {
+            var verdict = Model.Verdict;
+            var first = true;
+            <p class="k-kvk-verdict" data-kvk-verdict aria-live="polite">
+                @foreach (var part in verdict.Parts)
+                {
+                    var text = PartText(part);
+                    if (text is null) { continue; }
+                    if (!first) { <span class="k-kvk-verdict__sep" aria-hidden="true">·</span> }
+                    <span class="k-kvk-part k-kvk-part--@SeverityClass(part.Severity)" data-verdict="@part.Id">
+                        <span class="k-kvk-part__mark" aria-hidden="true">@SeverityMark(part.Severity)</span>
+                        @if (first && part.TextKey is "Kvk.Verdict.Lead" or "Kvk.Verdict.Trail" or "Kvk.Verdict.Level")
+                        {
+                            <span>@L["Kvk.Verdict.Prefix"]</span>
+                        }
+                        <span>@text</span>
+                        @if (KvkVerdictBuilder.IsEstimate(part))
+                        {
+                            <span class="k-chip" title="@L["Kvk.Verdict.Estimate.Help"]" tabindex="0">@L["Kvk.Verdict.Estimate"]</span>
+                        }
+                    </span>
+                    first = false;
+                }
+                @if (verdict.ScoresAsOf is { } asOf)
+                {
+                    var around = L["Kvk.Verdict.AsOf", "\u0001"].Value.Split('\u0001');
+                    <span class="k-kvk-part__asof">@around[0]@Html.LocalTime(asOf.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture))@(around.Length > 1 ? around[1] : "")</span>
+                }
+            </p>
+        }
+        else if (Model.DaysEnded > 0 || Model.Lead is not null)
         {
             <p class="k-kvk-verdict" data-kvk-verdict>
                 @if (Model.DaysEnded > 0)
@@ -157,53 +254,6 @@
 {
     <section class="k-kvk-section" aria-labelledby="prep-title">
         <h2 id="prep-title" class="k-kvk-heading">@L["Kvk.PrepDays"]</h2>
-        <ol class="k-kvk-days">
-            @for (var i = 0; i < Model.Days.Count; i++)
-            {
-                var d = Model.Days[i];
-                var outcome = d.Outcome.ToString().ToLowerInvariant();
-                var live = d.Status == KvkDayStatus.InProgress;
-                <li class="k-kvk-day k-kvk-day--@outcome@(live ? " k-kvk-day--live" : "")" data-prep-day="@d.Day.ToString(CultureInfo.InvariantCulture)"
-                    data-outcome="@outcome" data-status="@d.Status.ToString().ToLowerInvariant()">
-                    <span class="k-kvk-day__badge" role="img" aria-label="@L["Kvk.DayN", d.Day.ToString(CultureInfo.CurrentCulture)]">@d.Numeral</span>
-                    <div class="k-kvk-day__body">
-                        <div class="k-kvk-day__head">
-                            <span class="k-kvk-day__status">@L[StatusKey(d.Status)]</span>
-                            @if (d.Status == KvkDayStatus.Ended && d.Outcome != KvkDayOutcome.None)
-                            {
-                                <span class="k-badge k-kvk-result k-kvk-result--@outcome@(d.Outcome == KvkDayOutcome.Win ? " k-badge--win" : d.Outcome == KvkDayOutcome.Loss ? " k-badge--loss" : "")">@L["Kvk.Result." + outcome]</span>
-                            }
-                            @if (live)
-                            {
-                                <span class="k-kvk-live" aria-hidden="true"></span>
-                            }
-                        </div>
-                        <div class="k-kvk-day__scores k-num" dir="ltr">
-                            <span class="k-kvk-day__score@(d.Outcome == KvkDayOutcome.Win ? " k-kvk-day__score--lead" : "")">
-                                @if (d.HomeScore is not null) { @Html.CompactNumber(d.HomeScore) }
-                            </span>
-                            <span class="k-kvk-day__score@(d.Outcome == KvkDayOutcome.Loss ? " k-kvk-day__score--lead" : "")">
-                                @if (d.OpponentScore is not null) { @Html.CompactNumber(d.OpponentScore) }
-                            </span>
-                        </div>
-                        @if (d.HomeShare is { } dayShare)
-                        {
-                            <div class="k-kvk-split k-kvk-split--sm" style="--k-kvk-split: @(W(dayShare))%" aria-hidden="true">
-                                <span class="k-kvk-split__us"></span>
-                                <span class="k-kvk-split__them"></span>
-                            </div>
-                        }
-                        @if (d.BeginIso is not null || d.EndIso is not null)
-                        {
-                            <p class="k-kvk-when">
-                                @Html.LocalTime(d.BeginIso)
-                                <span aria-hidden="true">&ndash;</span>
-                                @Html.LocalTime(d.EndIso)
-                            </p>
-                        }
-                    </div>
-                </li>
-            }
-        </ol>
+        <partial name="_DayBars" model="Model" />
     </section>
 }

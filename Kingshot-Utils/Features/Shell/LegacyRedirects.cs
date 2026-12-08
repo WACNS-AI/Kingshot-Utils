@@ -160,8 +160,8 @@ public static class LegacyRedirects
             return To("/players/lookup", Url("/players/" + id, rest));
         // A name is a search: the Intel page runs it (and the exact governor-id form is tried there too).
         var text = r.Get("id")?.Trim();
-        if (string.IsNullOrEmpty(text))
-            return null;
+        if (string.IsNullOrEmpty(text)) // nothing typed: the idle search page for players
+            return To("/players/lookup", Url("/intel", Typed("players", rest)));
         var query = r.Without("id");
         query.Insert(0, new("q", text));
         query.Insert(0, new("type", "players"));
@@ -177,8 +177,8 @@ public static class LegacyRedirects
             return To("/alliances/lookup", Url($"/alliances/{K(kid)}/{Uri.EscapeDataString(tag)}", rest));
         // Not a valid pair: the search page tries "kingdom tag" (and finds the alliance by name or tag).
         var text = (r.Get("kid") + " " + r.Get("tag")).Trim();
-        if (text.Length == 0)
-            return null;
+        if (text.Length == 0) // nothing typed: the idle search page for alliances
+            return To("/alliances/lookup", Url("/intel", Typed("alliances", rest)));
         rest.Insert(0, new("q", text));
         rest.Insert(0, new("type", "alliances"));
         return To("/alliances/lookup", Url("/intel", rest));
@@ -192,8 +192,8 @@ public static class LegacyRedirects
         if (IdParsing.TryParseKingdomId(r.Get("kid"), out var kid))
             return To("/kingdoms/go", Url("/kingdoms/" + K(kid), rest));
         var text = r.Get("kid")?.Trim();
-        if (string.IsNullOrEmpty(text))
-            return null;
+        if (string.IsNullOrEmpty(text)) // nothing typed: the idle search page for kingdoms
+            return To("/kingdoms/go", Url("/intel", Typed("kingdoms", rest)));
         rest.Insert(0, new("q", text));
         rest.Insert(0, new("type", "kingdoms"));
         return To("/kingdoms/go", Url("/intel", rest));

@@ -14,8 +14,6 @@ public class EmptyStateNextStepTests
     /// <summary>Files whose empty state has no action, and why. A file leaves this list when it gains a next step.</summary>
     private static readonly Dictionary<string, string> Allowed = new()
     {
-        ["Features/Alliances/Views/Alliances/Search.cshtml"] = "a search with no hits: the search box is on the same page",
-        ["Features/Players/Views/Players/Search.cshtml"] = "a search with no hits: the search box is on the same page",
         ["Features/Kvk/Views/Kvk/Index.cshtml"] = "KvK for a kingdom with no season: the page's kingdom picker sits above",
         ["Features/Kvk/Views/Kvk/Matchups.cshtml"] = "no pairings: the page's filter bar sits above",
         ["Features/Kingdoms/Views/Kingdoms/Index.cshtml"] = "the list is filled by the data refresh: the page's lookup form sits above",

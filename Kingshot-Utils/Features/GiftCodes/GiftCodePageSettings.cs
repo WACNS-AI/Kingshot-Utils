@@ -13,6 +13,10 @@ public static class GiftCodePageSettings
     public static readonly SettingKey<int> ActivePageSize = new("giftcodes.page.active_page_size");
     public static readonly SettingKey<int> CopyAllMax = new("giftcodes.copy_all_max");
     public static readonly SettingKey<string> CopyAllSeparator = new("giftcodes.copy_all_separator");
+    public static readonly SettingKey<bool> ReceiptsEnabled = new("giftcodes.receipts_enabled");
+    public static readonly SettingKey<int> ReceiptsShown = new("giftcodes.receipts_shown");
+    public static readonly SettingKey<int> ReceiptsDays = new("giftcodes.receipts_days");
+    public static readonly SettingKey<bool> ReceiptsIncludeAttention = new("giftcodes.receipts_include_attention");
 
     /// <summary>The allowed values of <c>giftcodes.copy_all_separator</c>.</summary>
     public static readonly IReadOnlyList<string> Separators = ["newline", "comma", "space"];
@@ -37,5 +41,9 @@ public static class GiftCodePageSettings
             new SettingDef(ActivePageSize.Key, SettingType.Int, 50, "giftcodes", "Settings.GiftCodes.ActivePageSize", "Settings.GiftCodes.ActivePageSizeHelp", Min: 5, Max: 100),
             new SettingDef(CopyAllMax.Key, SettingType.Int, 50, "giftcodes", "Settings.GiftCodes.CopyAllMax", "Settings.GiftCodes.CopyAllMaxHelp", Min: 1, Max: 100),
             new SettingDef(CopyAllSeparator.Key, SettingType.Enum, "newline", "giftcodes", "Settings.GiftCodes.CopyAllSeparator", "Settings.GiftCodes.CopyAllSeparatorHelp", Allowed: Separators),
+            new SettingDef(ReceiptsEnabled.Key, SettingType.Bool, true, "giftcodes", "Settings.GiftCodes.ReceiptsEnabled", "Settings.GiftCodes.ReceiptsEnabledHelp"),
+            new SettingDef(ReceiptsShown.Key, SettingType.Int, 10, "giftcodes", "Settings.GiftCodes.ReceiptsShown", "Settings.GiftCodes.ReceiptsShownHelp", Min: 1, Max: 50),
+            new SettingDef(ReceiptsDays.Key, SettingType.Int, 30, "giftcodes", "Settings.GiftCodes.ReceiptsDays", "Settings.GiftCodes.ReceiptsDaysHelp", Min: 1, Max: 365, Unit: "d"),
+            new SettingDef(ReceiptsIncludeAttention.Key, SettingType.Bool, true, "giftcodes", "Settings.GiftCodes.ReceiptsIncludeAttention", "Settings.GiftCodes.ReceiptsIncludeAttentionHelp"),
         ];
 }

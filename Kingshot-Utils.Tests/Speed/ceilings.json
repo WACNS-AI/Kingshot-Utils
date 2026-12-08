@@ -11,12 +11,24 @@
     "queries": 20,
     "ms": 250
   },
+  "notifications": {
+    "queries": 20,
+    "ms": 250
+  },
+  "notifications/settings": {
+    "queries": 20,
+    "ms": 250
+  },
   "account/set-password/{token}": {
     "queries": 4,
     "ms": 250
   },
   "account/claim": {
     "queries": 5,
+    "ms": 250
+  },
+  "account/verify": {
+    "queries": 4,
     "ms": 250
   },
   "admin": {
@@ -337,6 +349,10 @@
   },
   "sign-ups": {
     "queries": 14,
+    "ms": 250
+  },
+  "sign-ups/mine": {
+    "queries": 8,
     "ms": 250
   },
   "sign-ups/{code}": {

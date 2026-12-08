@@ -9,7 +9,8 @@ namespace Kingshot_Utils.Tests.Settings;
 public class AllSettingsPageTests
 {
     private static SiteFactory Site() =>
-        new SiteFactory().ConfigureTestServices(s =>
+        // At its default, nav.plans_page_enabled writes no settings row, so an untouched page shows no reset.
+        new SiteFactory().WithPlansPageAtDefault().ConfigureTestServices(s =>
         {
             s.AddSingleton(
                 new SettingDef(

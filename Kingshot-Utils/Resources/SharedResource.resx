@@ -196,10 +196,8 @@
   <data name="Validation.CompareIds" xml:space="preserve"><value>Paste at least one governor ID (5 to 12 digits).</value></data>
   <data name="Players.Title" xml:space="preserve"><value>Players</value></data>
   <data name="Players.Lede" xml:space="preserve"><value>Look up a governor by ID, or paste several IDs to compare them side by side.</value></data>
-  <data name="Players.LookupTitle" xml:space="preserve"><value>Look up a player</value></data>
   <data name="Players.GovernorId" xml:space="preserve"><value>Governor ID</value></data>
   <data name="Players.GovernorIdHelp" xml:space="preserve"><value>It's on the player's profile in the game. Arabic digits work too.</value></data>
-  <data name="Players.LookupSubmit" xml:space="preserve"><value>Look up</value></data>
   <data name="Players.CompareTitle" xml:space="preserve"><value>Compare players</value></data>
   <data name="Players.CompareIds" xml:space="preserve"><value>Governor IDs</value></data>
   <data name="Players.CompareHelp" xml:space="preserve"><value>Up to 50, separated by commas, spaces or new lines.</value></data>
@@ -282,11 +280,7 @@
   <data name="Board.master_power" xml:space="preserve"><value>Master Total Power</value></data>
   <data name="Alliances.Title" xml:space="preserve"><value>Alliances</value></data>
   <data name="Alliances.Lede" xml:space="preserve"><value>Look up an alliance and its roster, or put two alliances side by side.</value></data>
-  <data name="Alliances.LookupTitle" xml:space="preserve"><value>Look up an alliance</value></data>
-  <data name="Alliances.KingdomId" xml:space="preserve"><value>Kingdom number</value></data>
   <data name="Alliances.Tag" xml:space="preserve"><value>Alliance tag</value></data>
-  <data name="Alliances.TagHelp" xml:space="preserve"><value>Type the tag exactly as it appears in the game. Capital letters matter.</value></data>
-  <data name="Alliances.LookupSubmit" xml:space="preserve"><value>Look up</value></data>
   <data name="Alliances.CompareTitle" xml:space="preserve"><value>Compare alliances</value></data>
   <data name="Alliances.SideA" xml:space="preserve"><value>First alliance</value></data>
   <data name="Alliances.SideB" xml:space="preserve"><value>Second alliance</value></data>
@@ -311,11 +305,9 @@
   <data name="Alliances.PowerSpread" xml:space="preserve"><value>Power spread</value></data>
   <data name="Alliances.PowerSpreadHelp" xml:space="preserve"><value>Members grouped by their power as a share of the alliance's strongest member.</value></data>
   <data name="Alliances.Band" xml:space="preserve"><value>Share of strongest member's power</value></data>
-  <data name="Validation.AllianceLookup" xml:space="preserve"><value>Enter a kingdom number (digits only) and an alliance tag of up to 10 characters.</value></data>
   <data name="Validation.AllianceCompare" xml:space="preserve"><value>Write each alliance as the kingdom number, a colon and the tag, for example 1241:ABC.</value></data>
   <data name="Kingdoms.Title" xml:space="preserve"><value>Kingdoms</value></data>
   <data name="Kingdoms.Lede" xml:space="preserve"><value>Browse every kingdom, or open one by its number.</value></data>
-  <data name="Kingdoms.GoTitle" xml:space="preserve"><value>Open a kingdom</value></data>
   <data name="Kingdoms.GoLabel" xml:space="preserve"><value>Kingdom number</value></data>
   <data name="Kingdoms.GoSubmit" xml:space="preserve"><value>Open</value></data>
   <data name="Validation.KingdomGo" xml:space="preserve"><value>Enter a kingdom number: digits only, up to 6.</value></data>
@@ -409,9 +401,6 @@
   <data name="Home.SearchTitle" xml:space="preserve"><value>Look something up</value></data>
   <data name="Home.NotConfigured" xml:space="preserve"><value>No home kingdom has been chosen yet, so there is no dashboard to show. You can still search below.</value></data>
   <data name="Home.SetUpLink" xml:space="preserve"><value>Site owner: choose it in the admin area.</value></data>
-  <data name="Home.SearchPlayer" xml:space="preserve"><value>Find a player</value></data>
-  <data name="Home.SearchAlliance" xml:space="preserve"><value>Find an alliance</value></data>
-  <data name="Home.SearchKingdom" xml:space="preserve"><value>Open a kingdom</value></data>
   <data name="Home.KvkSeason" xml:space="preserve"><value>KvK · Season {0}</value></data>
   <data name="Home.OpenKvk" xml:space="preserve"><value>Full KvK board</value></data>
   <data name="Home.Power" xml:space="preserve"><value>Power</value></data>
@@ -1059,24 +1048,9 @@
   <data name="Admin.Blocking.Error.ExpiryInPast" xml:space="preserve"><value>Pick a date in the future.</value></data>
   <data name="Admin.Blocking.Error.date" xml:space="preserve"><value>That date is not valid.</value></data>
   <data name="Admin.Blocking.Error.message" xml:space="preserve"><value>The message is too long (280 characters at most).</value></data>
-  <data name="Players.IdOrName" xml:space="preserve"><value>Governor ID or name</value></data>
-  <data name="Players.IdOrNameHelp" xml:space="preserve"><value>An ID opens the player straight away (Arabic digits work too). A name searches every player this site has stored.</value></data>
-  <data name="Validation.GovernorIdOrName" xml:space="preserve"><value>Enter a governor ID (5 to 12 digits) or at least two letters of a name.</value></data>
-  <data name="Alliances.SearchLabel" xml:space="preserve"><value>Or find by name or tag</value></data>
   <data name="Search.Submit" xml:space="preserve"><value>Search</value></data>
-  <data name="Search.PlayersTitle" xml:space="preserve"><value>Find a player</value></data>
-  <data name="Search.AlliancesTitle" xml:space="preserve"><value>Find an alliance</value></data>
-  <data name="Search.TooShort" xml:space="preserve"><value>Type at least {0} characters of a name.</value></data>
-  <data name="Search.EnterAlliance" xml:space="preserve"><value>Type part of an alliance name or tag.</value></data>
-  <data name="Search.NoPlayers" xml:space="preserve"><value>No stored player matches "{0}". Try fewer letters, or look the player up by governor ID.</value></data>
-  <data name="Search.NoAlliances" xml:space="preserve"><value>No stored alliance matches "{0}". Try fewer letters, or look it up by kingdom and tag.</value></data>
-  <data name="Search.Found" xml:space="preserve"><value>{0} found</value></data>
-  <data name="Search.ShowingFirst" xml:space="preserve"><value>Showing the best {0} matches</value></data>
   <data name="Search.Name" xml:space="preserve"><value>Name</value></data>
-  <data name="Search.Kingdom" xml:space="preserve"><value>Kingdom</value></data>
   <data name="Search.Alliance" xml:space="preserve"><value>Alliance</value></data>
-  <data name="Search.Members" xml:space="preserve"><value>Members</value></data>
-  <data name="Search.Power" xml:space="preserve"><value>Power</value></data>
   <data name="Search.StoredOnly" xml:space="preserve"><value>Names come from data this site has already stored, so a player or alliance nobody has looked up or crawled yet will not appear.</value></data>
   <data name="Admin.Tab.Crawler" xml:space="preserve"><value>Crawler</value></data>
   <data name="Admin.Crawler.Title" xml:space="preserve"><value>Crawler</value></data>
@@ -2270,7 +2244,6 @@
   <data name="Home.Whose.Change" xml:space="preserve"><value>Change</value></data>
   <data name="Home.Whose.Set" xml:space="preserve"><value>Set your own</value></data>
   <data name="Home.FindTitle" xml:space="preserve"><value>Find a player</value></data>
-  <data name="Home.FindPlaceholder" xml:space="preserve"><value>Name or ID</value></data>
   <data name="Kvk.Tally" xml:space="preserve"><value>Won {0} of {1} prep days</value></data>
   <data name="Kvk.Ahead" xml:space="preserve"><value>Ahead by</value></data>
   <data name="Kvk.Behind" xml:space="preserve"><value>Behind by</value></data>
@@ -2306,12 +2279,9 @@
   <data name="Admin.Access.Group.bearhunt" xml:space="preserve"><value>Bear Hunt</value></data>
   <data name="Admin.Traffic.MoreFilters" xml:space="preserve"><value>More filters</value></data>
   <data name="Admin.Traffic.FiltersActive" xml:space="preserve"><value>{0} in use</value></data>
-  <data name="Search.Suggest.OpenPlayer" xml:space="preserve"><value>Open player {0}</value></data>
   <data name="Search.Suggest.Kingdom" xml:space="preserve"><value>Kingdom {0}</value></data>
   <data name="Search.Suggest.All" xml:space="preserve"><value>See all results</value></data>
   <data name="Search.Suggest.None" xml:space="preserve"><value>No stored match for "{0}". Press the button to look it up.</value></data>
-  <data name="Search.Suggest.Count" xml:space="preserve"><value>{0} suggestions</value></data>
-  <data name="Search.Suggest.Hint" xml:space="preserve"><value>Type at least {0} letters of a name, or a governor ID.</value></data>
   <data name="Search.Spot.Open" xml:space="preserve"><value>Search the site</value></data>
   <data name="Search.Spot.Placeholder" xml:space="preserve"><value>Search players, alliances, kingdoms, pages</value></data>
   <data name="Search.Spot.Close" xml:space="preserve"><value>Close search</value></data>
@@ -2383,10 +2353,10 @@
   <data name="Claim.Error.size" xml:space="preserve"><value>That screenshot is too large. The limit is {0} KB.</value></data>
   <data name="Claim.Error.limit" xml:space="preserve"><value>You already have the most open claims allowed. Wait for them to be decided, or withdraw one.</value></data>
   <data name="Claim.Error.duplicate" xml:space="preserve"><value>You already have an open claim for this ID.</value></data>
-  <data name="Admin.Tab.Claims" xml:space="preserve"><value>Claims</value></data>
-  <data name="Admin.Claims.Title" xml:space="preserve"><value>Claims</value></data>
+  <data name="Admin.Tab.Claims" xml:space="preserve"><value>Verification</value></data>
+  <data name="Admin.Claims.Title" xml:space="preserve"><value>Verification</value></data>
   <data name="Admin.Claims.Open" xml:space="preserve"><value>Open claims</value></data>
-  <data name="Admin.Claims.Help" xml:space="preserve"><value>Someone says a governor ID another account linked is theirs. Approve only when the screenshot is their own profile and the code arrived in-game from that governor. Approving moves the ID; the old holder is told on their account page.</value></data>
+  <data name="Admin.Claims.Help" xml:space="preserve"><value>Players prove they control a governor ID: by renaming (checked automatically), by screenshot, or by claiming an ID another account holds. Approve a claim only when the proof is theirs. Approving moves the ID; the old holder is told on their account page.</value></data>
   <data name="Admin.Claims.OpenEmpty" xml:space="preserve"><value>No open claims.</value></data>
   <data name="Admin.Claims.GovernorId" xml:space="preserve"><value>Governor ID</value></data>
   <data name="Admin.Claims.Code" xml:space="preserve"><value>Code to match</value></data>
@@ -2678,21 +2648,11 @@
   <data name="KcEv.Players" xml:space="preserve"><value>Players</value></data>
 <!-- end kc batch 5 -->
 <!-- kc batch 3 -->
-  <data name="Scout.Title" xml:space="preserve"><value>Scout</value></data>
   <data name="Scout.Lede" xml:space="preserve"><value>Find any player, alliance or kingdom this site knows about.</value></data>
   <data name="Scout.Type.Label" xml:space="preserve"><value>What are you looking for?</value></data>
   <data name="Scout.Type.players" xml:space="preserve"><value>Players</value></data>
   <data name="Scout.Type.alliances" xml:space="preserve"><value>Alliances</value></data>
   <data name="Scout.Type.kingdoms" xml:space="preserve"><value>Kingdoms</value></data>
-  <data name="Scout.Fold.ExactLookup" xml:space="preserve"><value>Know the kingdom and tag?</value></data>
-  <data name="Scout.Jump.Title" xml:space="preserve"><value>Quick links</value></data>
-  <data name="Scout.Jump.YourKingdom" xml:space="preserve"><value>Your kingdom {0}</value></data>
-  <data name="Scout.Jump.YourBoard" xml:space="preserve"><value>Strongest governors in kingdom {0}</value></data>
-  <data name="Scout.Jump.Browse" xml:space="preserve"><value>Browse all kingdoms</value></data>
-  <data name="Scout.Jump.ComparePlayers" xml:space="preserve"><value>Compare players</value></data>
-  <data name="Scout.Jump.CompareAlliances" xml:space="preserve"><value>Compare alliances</value></data>
-  <data name="Scout.Results.CrossAlliances" xml:space="preserve"><value>Search alliances for “{0}”</value></data>
-  <data name="Scout.Results.CrossPlayers" xml:space="preserve"><value>Search players for “{0}”</value></data>
   <data name="Scout.Kingdom.Group.Alliances" xml:space="preserve"><value>Alliance boards</value></data>
   <data name="Scout.Kingdom.Group.Governors" xml:space="preserve"><value>Governor power</value></data>
   <data name="Scout.Kingdom.Group.Heroes" xml:space="preserve"><value>Heroes and gear</value></data>
@@ -4332,6 +4292,10 @@
   <data name="Settings.Def.kvk.head_to_head_metrics.Help" xml:space="preserve"><value>The rows of the KvK head-to-head, in order, one per line. Choose from active_players, gov_power, kills, troop_power, migrant_score and mystic_trial.</value></data>
   <data name="Settings.Def.events.signup_horizon_days.Label" xml:space="preserve"><value>Sign-up horizon</value></data>
   <data name="Settings.Def.events.signup_horizon_days.Help" xml:space="preserve"><value>How far ahead sign-up events are listed and linked, in days.</value></data>
+  <data name="Settings.Def.schedule.max_items.Label" xml:space="preserve"><value>Calendar items</value></data>
+  <data name="Settings.Def.schedule.max_items.Help" xml:space="preserve"><value>The most items the game calendar returns.</value></data>
+  <data name="Settings.Def.schedule.window_days_max.Label" xml:space="preserve"><value>Calendar window limit</value></data>
+  <data name="Settings.Def.schedule.window_days_max.Help" xml:space="preserve"><value>The widest calendar window, in days, that the site will use.</value></data>
   <data name="Settings.Def.game.troop_types.Label" xml:space="preserve"><value>Troop types</value></data>
   <data name="Settings.Def.game.troop_types.Help" xml:space="preserve"><value>The troop types in order, one per line, lower case. Each needs a Signups.Troop text in every language. Used by the sign-up troop question and the troop reports.</value></data>
   <data name="Settings.Error.ListLength" xml:space="preserve"><value>This list has too few or too many entries.</value></data>
@@ -5273,4 +5237,330 @@
   <data name="Setting.i18n.audit.cache_minutes.Help" xml:space="preserve"><value>How long the Languages page reuses its last check. 0 checks every time.</value></data>
   <data name="Setting.i18n.audit.in_queue.Label" xml:space="preserve"><value>Show missing texts in the Needs you list</value></data>
   <data name="Setting.i18n.audit.in_queue.Help" xml:space="preserve"><value>Lets the Needs you list count missing and blank texts per language.</value></data>
+  <data name="Preview.Chip" xml:space="preserve"><value>Preview. Sign in to see everything.</value></data>
+  <data name="Preview.Panel.Title" xml:space="preserve"><value>See the full picture</value></data>
+  <data name="Preview.Panel.Roster" xml:space="preserve"><value>Sign in to see the full roster.</value></data>
+  <data name="Preview.Panel.Player" xml:space="preserve"><value>Sign in to see history, heroes and your comparison.</value></data>
+  <data name="Preview.Panel.Action" xml:space="preserve"><value>Sign in</value></data>
+  <data name="Preview.NotStored" xml:space="preserve"><value>We do not have this player yet. Sign in to look it up live.</value></data>
+  <data name="Preview.TownCenter" xml:space="preserve"><value>Town Center {0}</value></data>
+  <data name="Setting.preview.max_verdicts.Label" xml:space="preserve"><value>Verdict lines on a preview</value></data>
+  <data name="Setting.preview.max_verdicts.Help" xml:space="preserve"><value>The most insight lines a signed-out visitor sees on a preview page (0 to 5).</value></data>
+  <data name="Setting.preview.indexable.Label" xml:space="preserve"><value>Let search engines index previews</value></data>
+  <data name="Setting.preview.indexable.Help" xml:space="preserve"><value>Off by default: preview pages send a noindex header so search engines skip them. Turn on only if you want shared player and alliance pages found in search.</value></data>
+  <data name="Kvk.Verdict.Prefix" xml:space="preserve"><value>Prep:</value></data>
+  <data name="Kvk.Verdict.Lead" xml:space="preserve"><value>we lead {0}–{1}</value></data>
+  <data name="Kvk.Verdict.Trail" xml:space="preserve"><value>we trail {0}–{1}</value></data>
+  <data name="Kvk.Verdict.Level" xml:space="preserve"><value>level at {0}–{1}</value></data>
+  <data name="Kvk.Verdict.Started" xml:space="preserve"><value>Prep has started</value></data>
+  <data name="Kvk.Verdict.NotStarted" xml:space="preserve"><value>Prep starts in {0}</value></data>
+  <data name="Kvk.Verdict.Finished.Won" xml:space="preserve"><value>Prep finished: we won {0}–{1}</value></data>
+  <data name="Kvk.Verdict.Finished.Lost" xml:space="preserve"><value>Prep finished: we lost {0}–{1}</value></data>
+  <data name="Kvk.Verdict.Finished.Tied" xml:space="preserve"><value>Prep finished: level at {0}–{1}</value></data>
+  <data name="Kvk.Verdict.Theme" xml:space="preserve"><value>today is {0} day</value></data>
+  <data name="Kvk.Verdict.Next" xml:space="preserve"><value>next is Day {0}, {1} day, starts in {2}</value></data>
+  <data name="Kvk.Verdict.Need" xml:space="preserve"><value>need +{0} points to win today</value></data>
+  <data name="Kvk.Verdict.LeadingToday" xml:space="preserve"><value>leading today by {0}</value></data>
+  <data name="Kvk.Verdict.Pace.Short" xml:space="preserve"><value>on pace to finish {0} short</value></data>
+  <data name="Kvk.Verdict.Pace.Ahead" xml:space="preserve"><value>on pace to finish {0} ahead</value></data>
+  <data name="Kvk.Verdict.Estimate" xml:space="preserve"><value>Estimate</value></data>
+  <data name="Kvk.Verdict.Estimate.Help" xml:space="preserve"><value>Based on today's pace so far. Scoring is not even through the day, so this can be wrong.</value></data>
+  <data name="Kvk.Verdict.AsOf" xml:space="preserve"><value>(scores as of {0})</value></data>
+  <data name="Kvk.Verdict.When.Minutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="Kvk.Verdict.When.Hours" xml:space="preserve"><value>{0} h</value></data>
+  <data name="Kvk.Verdict.When.DaysHours" xml:space="preserve"><value>{0} d {1} h</value></data>
+  <data name="Kvk.Day.StartsAt" xml:space="preserve"><value>Starts</value></data>
+  <data name="Kvk.Day.NoScore" xml:space="preserve"><value>No score published</value></data>
+  <data name="Kvk.Day.Total" xml:space="preserve"><value>Total</value></data>
+  <data name="Kvk.Day.BarLabel" xml:space="preserve"><value>{0}: {1} {2}, {3} {4}</value></data>
+  <data name="Kvk.H2h.Leads" xml:space="preserve"><value>Higher</value></data>
+  <data name="Settings.Def.kvk.verdict.show_theme.Label" xml:space="preserve"><value>Day name in the KvK line</value></data>
+  <data name="Settings.Def.kvk.verdict.show_theme.Help" xml:space="preserve"><value>Adds "today is Research day" to the KvK verdict line when the name of the day is known.</value></data>
+  <data name="Settings.Def.kvk.verdict.show_pace.Label" xml:space="preserve"><value>Pace estimate in the KvK line</value></data>
+  <data name="Settings.Def.kvk.verdict.show_pace.Help" xml:space="preserve"><value>Adds an estimate of how today will finish, marked Estimate, once enough of the day has passed.</value></data>
+  <data name="Settings.Def.kvk.verdict.stale_minutes.Label" xml:space="preserve"><value>Stored KvK scores are old after</value></data>
+  <data name="Settings.Def.kvk.verdict.stale_minutes.Help" xml:space="preserve"><value>Minutes after which the KvK verdict says its scores are old and drops the pace estimate.</value></data>
+  <data name="Chart.Summary" xml:space="preserve"><value>{0} over {1} days, from {2} to {3}, {4}</value></data>
+  <data name="Chart.SummaryIndexed" xml:space="preserve"><value>Indexed to 100 on {0}, over {1} days. {2}</value></data>
+  <data name="Chart.Up" xml:space="preserve"><value>up {0}%</value></data>
+  <data name="Chart.Down" xml:space="preserve"><value>down {0}%</value></data>
+  <data name="Chart.Flat" xml:space="preserve"><value>no change</value></data>
+  <data name="Chart.Metrics" xml:space="preserve"><value>Chart metric</value></data>
+  <data name="Chart.Range" xml:space="preserve"><value>Range</value></data>
+  <data name="Chart.Range.Days" xml:space="preserve"><value>{0} days</value></data>
+  <data name="Chart.NotEnough" xml:space="preserve"><value>Not enough history yet</value></data>
+  <data name="Chart.NoValue" xml:space="preserve"><value>No data</value></data>
+  <data name="Chart.GapNote" xml:space="preserve"><value>No data for {0} days</value></data>
+  <data name="Chart.Empty" xml:space="preserve"><value>History starts when we first see this. Check back tomorrow.</value></data>
+  <data name="Chart.Setting.RangesDays" xml:space="preserve"><value>Range chips</value></data>
+  <data name="Chart.Setting.RangesDaysHelp" xml:space="preserve"><value>The ranges a chart offers, in days. A range longer than the snapshots are kept is hidden.</value></data>
+  <data name="Chart.Setting.DefaultRangeDays" xml:space="preserve"><value>Default range</value></data>
+  <data name="Chart.Setting.DefaultRangeDaysHelp" xml:space="preserve"><value>The range a chart opens on. If it is not one of the chips, the longest chip under it is used.</value></data>
+  <data name="Chart.Setting.MaxPoints" xml:space="preserve"><value>Points drawn</value></data>
+  <data name="Chart.Setting.MaxPointsHelp" xml:space="preserve"><value>A longer series is reduced to about this many points, keeping the lowest, highest and last value of every bucket.</value></data>
+  <data name="Chart.Setting.ShowMarkers" xml:space="preserve"><value>Show event dots</value></data>
+  <data name="Chart.Setting.ShowMarkersHelp" xml:space="preserve"><value>Marks the days with a change event (rename, move, big power change) on the line.</value></data>
+  <data name="Admin.History.Chart" xml:space="preserve"><value>Charts</value></data>
+  <data name="StyleGuide.K.IntelChart" xml:space="preserve"><value>History chart</value></data>
+  <data name="StyleGuide.K.IntelChart.Title" xml:space="preserve"><value>Power history</value></data>
+  <data name="StyleGuide.K.IntelChart.Indexed" xml:space="preserve"><value>Compare, indexed to 100</value></data>
+  <data name="StyleGuide.K.IntelChart.Marker" xml:space="preserve"><value>Moved to another alliance</value></data>
+  <data name="StyleGuide.K.IntelChart.EmptyTitle" xml:space="preserve"><value>Too little history</value></data>
+  <data name="StyleGuide.K.IntelChart.EmptyLink" xml:space="preserve"><value>Find a player</value></data>
+  <data name="Troop.infantry" xml:space="preserve"><value>Infantry</value></data>
+  <data name="Troop.cavalry" xml:space="preserve"><value>Cavalry</value></data>
+  <data name="Troop.archer" xml:space="preserve"><value>Archers</value></data>
+  <data name="Troops.NotAvailable" xml:space="preserve"><value>Troop tiers not available yet</value></data>
+  <data name="Troops.Chip.Tier" xml:space="preserve"><value>{0} T{1}</value></data>
+  <data name="Troops.Chip.TierTg" xml:space="preserve"><value>{0} T{1} · TG{2}</value></data>
+  <data name="Troops.Chip.Tg" xml:space="preserve"><value>{0} TG{1}</value></data>
+  <data name="Troops.AsOf" xml:space="preserve"><value>Data as of {0} UTC</value></data>
+  <data name="Troops.Setting.IncludeTroops" xml:space="preserve"><value>Ask for troop tiers</value></data>
+  <data name="Troops.Setting.IncludeTroopsHelp" xml:space="preserve"><value>Adds include=troops to every player read, so the troop badges can show. Off by default: switch it on only after a real response has been saved as a test fixture and the mapper checked against it. Off removes the badges and the include.</value></data>
+  <data name="Admin.History.Troops" xml:space="preserve"><value>Troop tiers</value></data>
+  <data name="Quota.Consumer.Troops" xml:space="preserve"><value>Troop tiers (include=troops)</value></data>
+  <data name="Quota.Troops.Freq.RidesOnReads" xml:space="preserve"><value>rides on the player reads above; no request of its own</value></data>
+  <data name="Feature.player.troops.Name" xml:space="preserve"><value>Troop tiers</value></data>
+  <data name="Feature.player.troops.Description" xml:space="preserve"><value>Troop tier and Truegold badges on player profiles and the roster tier column.</value></data>
+  <data name="Signups.Mine.Title" xml:space="preserve"><value>My sign-ups</value></data>
+  <data name="Signups.Mine.Upcoming" xml:space="preserve"><value>Upcoming</value></data>
+  <data name="Signups.Mine.Past" xml:space="preserve"><value>Past</value></data>
+  <data name="Signups.Mine.Empty" xml:space="preserve"><value>You have no sign-ups yet. See open events.</value></data>
+  <data name="Signups.Mine.EmptyAction" xml:space="preserve"><value>See open events</value></data>
+  <data name="Signups.Mine.SignIn" xml:space="preserve"><value>Sign in to see your sign-ups on any phone.</value></data>
+  <data name="Signups.Mine.Device" xml:space="preserve"><value>Remembered on this device</value></data>
+  <data name="Signups.Mine.Lineup" xml:space="preserve"><value>{0}, row {1}</value></data>
+  <data name="Signups.Mine.In" xml:space="preserve"><value>In</value></data>
+  <data name="Signups.Mine.Waitlist" xml:space="preserve"><value>Waitlist #{0}</value></data>
+  <data name="Signups.Mine.Attended" xml:space="preserve"><value>Attended</value></data>
+  <data name="Signups.Mine.NoShow" xml:space="preserve"><value>No-show</value></data>
+  <data name="Signups.Mine.Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Signups.Mine.AllEvents" xml:space="preserve"><value>See all open events</value></data>
+  <data name="Settings.Events.MySignupsAdoptCookies" xml:space="preserve"><value>Move device sign-ups into the account</value></data>
+  <data name="Settings.Events.MySignupsAdoptCookiesHelp" xml:space="preserve"><value>When a signed-in member opens an event page or My sign-ups, an entry this browser remembers is bound to their account if it belongs to their linked player.</value></data>
+  <data name="Page.my-signups.Words" xml:space="preserve"><value>my sign-ups, my entries, signed up, registered, lineup</value></data>
+  <data name="Signups.Waitlisted" xml:space="preserve"><value>You are #{0} on the waitlist. We will tell you if a place opens.</value></data>
+  <data name="Signups.WaitlistedByPower" xml:space="preserve"><value>You are #{0} by power on the waitlist. We will tell you if a place opens.</value></data>
+  <data name="Signups.WaitlistHeading" xml:space="preserve"><value>You are on the waitlist</value></data>
+  <data name="Signups.FullWaitlist" xml:space="preserve"><value>This event is full. Join the waitlist and you move up when someone withdraws.</value></data>
+  <data name="Signups.JoinWaitlist" xml:space="preserve"><value>Join waitlist</value></data>
+  <data name="Signups.Promoted" xml:space="preserve"><value>A place opened. You are in!</value></data>
+  <data name="Signups.Waiting" xml:space="preserve"><value>{0} waiting</value></data>
+  <data name="Signups.Notice.waitlisted" xml:space="preserve"><value>The event is full, so you are on the waitlist. You move up when someone withdraws.</value></data>
+  <data name="Admin.Events.WaitlistTitle" xml:space="preserve"><value>Waitlist ({0})</value></data>
+  <data name="Admin.Events.WaitlistHelp" xml:space="preserve"><value>These players were told the event was full. They move in by themselves when a place frees up, in the order set under Waitlist order in the settings.</value></data>
+  <data name="Admin.Events.WaitlistPosition" xml:space="preserve"><value>Place</value></data>
+  <data name="Admin.Events.WaitlistJoined" xml:space="preserve"><value>Joined the waitlist</value></data>
+  <data name="Admin.Events.PromoteNow" xml:space="preserve"><value>Promote now</value></data>
+  <data name="Admin.Events.Done.promoted" xml:space="preserve"><value>Player moved in.</value></data>
+  <data name="Admin.Events.Error.not-waiting" xml:space="preserve"><value>That player is not on the waitlist any more.</value></data>
+  <data name="Admin.EventTypes.WaitlistEnabled" xml:space="preserve"><value>Waitlist when full</value></data>
+  <data name="Admin.EventTypes.WaitlistMax" xml:space="preserve"><value>Waitlist size</value></data>
+  <data name="Admin.EventTypes.WaitlistMaxHelp" xml:space="preserve"><value>How many players may wait. 0 means no limit.</value></data>
+  <data name="Admin.EventTypes.WaitlistOffWarning" xml:space="preserve"><value>This type has a cap and no waitlist: players who find the event full are turned away.</value></data>
+  <data name="Admin.EventTypes.WaitlistOffBadge" xml:space="preserve"><value>No waitlist</value></data>
+  <data name="Admin.EventTypes.Error.WaitlistMax" xml:space="preserve"><value>Waitlist size is between 0 and 500.</value></data>
+  <data name="Settings.Events.WaitlistOrder" xml:space="preserve"><value>Waitlist order</value></data>
+  <data name="Settings.Events.WaitlistOrderHelp" xml:space="preserve"><value>Who moves in first when a place frees up: first_come (whoever joined the waitlist first) or strongest (highest power first).</value></data>
+  <data name="Settings.Events.WaitlistPromoteUntilStart" xml:space="preserve"><value>Promote until the event starts</value></data>
+  <data name="Settings.Events.WaitlistPromoteUntilStartHelp" xml:space="preserve"><value>On: waiting players move in until the event starts. Off: only until the sign-up deadline.</value></data>
+  <data name="Settings.Events.WaitlistSweepMinutes" xml:space="preserve"><value>Waitlist check interval</value></data>
+  <data name="Settings.Events.WaitlistSweepMinutesHelp" xml:space="preserve"><value>How often the site fills free places from the waitlists, for cases no withdrawal triggers (such as a raised cap).</value></data>
+  <data name="Settings.GiftCodes.ReceiptsEnabled" xml:space="preserve"><value>Show "Claimed for you"</value></data>
+  <data name="Settings.GiftCodes.ReceiptsEnabledHelp" xml:space="preserve"><value>A panel on the gift codes page listing the codes the auto-redeem queue claimed for the signed-in player.</value></data>
+  <data name="Settings.GiftCodes.ReceiptsShown" xml:space="preserve"><value>Receipts shown</value></data>
+  <data name="Settings.GiftCodes.ReceiptsShownHelp" xml:space="preserve"><value>The most receipts the panel lists, newest first.</value></data>
+  <data name="Settings.GiftCodes.ReceiptsDays" xml:space="preserve"><value>Receipts look-back</value></data>
+  <data name="Settings.GiftCodes.ReceiptsDaysHelp" xml:space="preserve"><value>Receipts older than this many days are left out.</value></data>
+  <data name="Settings.GiftCodes.ReceiptsIncludeAttention" xml:space="preserve"><value>Also show results that need the player</value></data>
+  <data name="Settings.GiftCodes.ReceiptsIncludeAttentionHelp" xml:space="preserve"><value>Adds codes the queue could not finish (needs a manual step, invalid ID, rejected) as "Needs you", with the official link.</value></data>
+  <data name="GiftCodes.Receipts.Title" xml:space="preserve"><value>Claimed for you</value></data>
+  <data name="GiftCodes.Receipts.Auto" xml:space="preserve"><value>Claimed automatically</value></data>
+  <data name="GiftCodes.Receipts.Attention" xml:space="preserve"><value>Needs you</value></data>
+  <data name="GiftCodes.Receipts.New" xml:space="preserve"><value>New</value></data>
+  <data name="GiftCodes.Receipts.Empty" xml:space="preserve"><value>Nothing was claimed for you yet. New codes are claimed automatically once your player is verified.</value></data>
+  <data name="GiftCodes.Receipts.MarkSeen" xml:space="preserve"><value>Mark as seen</value></data>
+  <data name="GiftCodes.Receipts.List" xml:space="preserve"><value>Codes claimed for you</value></data>
+  <data name="Feature.notifications.manage.Name" xml:space="preserve"><value>Notifications</value></data>
+  <data name="Feature.notifications.manage.Description" xml:space="preserve"><value>The Notifications page: the inbox of alerts and the choices for which alerts to get, quiet hours and lock-screen privacy.</value></data>
+  <data name="Page.notifications.Words" xml:space="preserve"><value>notifications, alerts, inbox, messages, quiet hours, settings</value></data>
+  <data name="Notify.Setting.InboxPageSize" xml:space="preserve"><value>Inbox page size</value></data>
+  <data name="Notify.Setting.InboxPageSize.Help" xml:space="preserve"><value>How many alerts one page of a user's inbox shows.</value></data>
+  <data name="Notify.Setting.InboxCountCache" xml:space="preserve"><value>Unread count cache</value></data>
+  <data name="Notify.Setting.InboxCountCache.Help" xml:space="preserve"><value>How long the unread number beside Notifications in the account menu is kept before it is counted again (0 = count every time).</value></data>
+  <data name="Notify.Page.Title" xml:space="preserve"><value>Notifications</value></data>
+  <data name="Notify.Page.Lede" xml:space="preserve"><value>Your alerts, and which ones you want.</value></data>
+  <data name="Notify.Page.Tabs" xml:space="preserve"><value>Notifications sections</value></data>
+  <data name="Notify.Tab.Inbox" xml:space="preserve"><value>Inbox</value></data>
+  <data name="Notify.Tab.Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Notify.State.AlertsOff" xml:space="preserve"><value>Alerts are switched off on this site for now.</value></data>
+  <data name="Notify.Inbox.Empty" xml:space="preserve"><value>No alerts yet.</value></data>
+  <data name="Notify.Inbox.EmptyBody" xml:space="preserve"><value>When a code drops or your lineup is posted, it shows here.</value></data>
+  <data name="Notify.Inbox.ChooseAlerts" xml:space="preserve"><value>Choose your alerts</value></data>
+  <data name="Notify.Inbox.Unread" xml:space="preserve"><value>{0} unread</value></data>
+  <data name="Notify.Inbox.AllRead" xml:space="preserve"><value>All read</value></data>
+  <data name="Notify.Inbox.MarkAll" xml:space="preserve"><value>Mark all read</value></data>
+  <data name="Notify.Inbox.UnreadMark" xml:space="preserve"><value>Unread</value></data>
+  <data name="Notify.Inbox.Kept" xml:space="preserve"><value>Alerts are kept for {0} days.</value></data>
+  <data name="Notify.Ago.Now" xml:space="preserve"><value>Just now</value></data>
+  <data name="Notify.Ago.Minutes.One" xml:space="preserve"><value>1 min ago</value></data>
+  <data name="Notify.Ago.Minutes.Two" xml:space="preserve"><value>{0} min ago</value></data>
+  <data name="Notify.Ago.Minutes.Few" xml:space="preserve"><value>{0} min ago</value></data>
+  <data name="Notify.Ago.Minutes.Many" xml:space="preserve"><value>{0} min ago</value></data>
+  <data name="Notify.Ago.Minutes.Other" xml:space="preserve"><value>{0} min ago</value></data>
+  <data name="Notify.Ago.Hours.One" xml:space="preserve"><value>1 hour ago</value></data>
+  <data name="Notify.Ago.Hours.Two" xml:space="preserve"><value>{0} hours ago</value></data>
+  <data name="Notify.Ago.Hours.Few" xml:space="preserve"><value>{0} hours ago</value></data>
+  <data name="Notify.Ago.Hours.Many" xml:space="preserve"><value>{0} hours ago</value></data>
+  <data name="Notify.Ago.Hours.Other" xml:space="preserve"><value>{0} hours ago</value></data>
+  <data name="Notify.Ago.Days.One" xml:space="preserve"><value>1 day ago</value></data>
+  <data name="Notify.Ago.Days.Two" xml:space="preserve"><value>{0} days ago</value></data>
+  <data name="Notify.Ago.Days.Few" xml:space="preserve"><value>{0} days ago</value></data>
+  <data name="Notify.Ago.Days.Many" xml:space="preserve"><value>{0} days ago</value></data>
+  <data name="Notify.Ago.Days.Other" xml:space="preserve"><value>{0} days ago</value></data>
+  <data name="Notify.Saved" xml:space="preserve"><value>Saved.</value></data>
+  <data name="Notify.SaveFailed" xml:space="preserve"><value>Could not save. Try again.</value></data>
+  <data name="Notify.Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Notify.Choose.Title" xml:space="preserve"><value>Choose your alerts</value></data>
+  <data name="Notify.Col.inapp" xml:space="preserve"><value>In app</value></data>
+  <data name="Notify.Col.push" xml:space="preserve"><value>Push</value></data>
+  <data name="Notify.Pref.gift.code.new.Help" xml:space="preserve"><value>A new gift code is published.</value></data>
+  <data name="Notify.Pref.gift.code.expiring.Help" xml:space="preserve"><value>A code you have not used is about to expire.</value></data>
+  <data name="Notify.Pref.gift.autoclaimed.Help" xml:space="preserve"><value>Your auto-redeem claimed a code for you.</value></data>
+  <data name="Notify.Pref.event.new.Help" xml:space="preserve"><value>A new event is added to the schedule.</value></data>
+  <data name="Notify.Pref.schedule.starting.Help" xml:space="preserve"><value>An event is about to start.</value></data>
+  <data name="Notify.Pref.schedule.rescheduled.Help" xml:space="preserve"><value>An event you follow changes its time.</value></data>
+  <data name="Notify.Pref.lineup.published.Help" xml:space="preserve"><value>Your team and row, when a lineup is posted.</value></data>
+  <data name="Notify.Pref.signup.promoted.Help" xml:space="preserve"><value>You moved up from the waitlist.</value></data>
+  <data name="Notify.Pref.signup.waitlisted.Help" xml:space="preserve"><value>You were put on the waitlist.</value></data>
+  <data name="Notify.Pref.kvk.day.ended.Help" xml:space="preserve"><value>A KvK day has ended.</value></data>
+  <data name="Notify.Pref.kvk.ranks.final.Help" xml:space="preserve"><value>The final KvK standings are in.</value></data>
+  <data name="Notify.Pref.bear.results.Help" xml:space="preserve"><value>The results of a Bear Hunt you took part in.</value></data>
+  <data name="Notify.Pref.target.alert.Help" xml:space="preserve"><value>Something changed for a player you track.</value></data>
+  <data name="Notify.Pref.claim.decided.Help" xml:space="preserve"><value>A staff answer to your player claim.</value></data>
+  <data name="Notify.Pref.account.verified.Help" xml:space="preserve"><value>Your player was verified.</value></data>
+  <data name="Notify.Pref.account.welcome.Help" xml:space="preserve"><value>A short welcome when you first sign in.</value></data>
+  <data name="Notify.Pref.site.changelog.Help" xml:space="preserve"><value>What is new on the site.</value></data>
+  <data name="Notify.Pref.admin.removal.Help" xml:space="preserve"><value>A removal request needs a look.</value></data>
+  <data name="Notify.Scope.Label" xml:space="preserve"><value>Which events</value></data>
+  <data name="Notify.Scope.Help" xml:space="preserve"><value>Applies to new-event and starting-soon alerts.</value></data>
+  <data name="Notify.Scope.mine" xml:space="preserve"><value>Only events I signed up for</value></data>
+  <data name="Notify.Scope.kingdom" xml:space="preserve"><value>My kingdom</value></data>
+  <data name="Notify.Scope.all" xml:space="preserve"><value>All events</value></data>
+  <data name="Notify.Quiet.Title" xml:space="preserve"><value>Quiet hours</value></data>
+  <data name="Notify.Quiet.Switch" xml:space="preserve"><value>Pause push during quiet hours</value></data>
+  <data name="Notify.Quiet.From" xml:space="preserve"><value>From</value></data>
+  <data name="Notify.Quiet.To" xml:space="preserve"><value>To</value></data>
+  <data name="Notify.Quiet.Zone" xml:space="preserve"><value>Time zone:</value></data>
+  <data name="Notify.Quiet.ChangeZone" xml:space="preserve"><value>Change in Account</value></data>
+  <data name="Notify.Quiet.Help" xml:space="preserve"><value>In-app alerts still arrive. Push waits until quiet hours end and is skipped if it is out of date by then.</value></data>
+  <data name="Notify.Error.QuietTimes" xml:space="preserve"><value>Pick a start and an end time.</value></data>
+  <data name="Notify.Privacy.Title" xml:space="preserve"><value>Privacy</value></data>
+  <data name="Notify.Privacy.Switch" xml:space="preserve"><value>Hide details on my lock screen</value></data>
+  <data name="Notify.Privacy.Help" xml:space="preserve"><value>Push then says only that you have a new alert.</value></data>
+  <data name="Settings.Verify.Enabled" xml:space="preserve"><value>Faster verification</value></data>
+  <data name="Settings.Verify.EnabledHelp" xml:space="preserve"><value>Master switch for the rename check and the screenshot check. Off: players see that verification is switched off.</value></data>
+  <data name="Settings.Verify.RenameEnabled" xml:space="preserve"><value>Quick check (rename)</value></data>
+  <data name="Settings.Verify.RenameEnabledHelp" xml:space="preserve"><value>Players add a code to their governor name and the site reads it from game data. Turn this off if renaming costs players too much in the game; the screenshot path stays.</value></data>
+  <data name="Settings.Verify.CodeLength" xml:space="preserve"><value>Code length</value></data>
+  <data name="Settings.Verify.CodeLengthHelp" xml:space="preserve"><value>Characters in the code a player adds to the name (3 to 8).</value></data>
+  <data name="Settings.Verify.TtlMinutes" xml:space="preserve"><value>Code lifetime</value></data>
+  <data name="Settings.Verify.TtlMinutesHelp" xml:space="preserve"><value>How long a code works after it is issued.</value></data>
+  <data name="Settings.Verify.MaxChecks" xml:space="preserve"><value>Checks per code</value></data>
+  <data name="Settings.Verify.MaxChecksHelp" xml:space="preserve"><value>How many times one code may be checked before it is used up. Each check reads the player once from game data.</value></data>
+  <data name="Settings.Verify.PollSeconds" xml:space="preserve"><value>Gap between automatic checks</value></data>
+  <data name="Settings.Verify.PollSecondsHelp" xml:space="preserve"><value>Seconds the page waits before it checks again on its own (game data can take a minute or two to show a new name).</value></data>
+  <data name="Settings.Verify.ChecksPerHour" xml:space="preserve"><value>Checks per player per hour</value></data>
+  <data name="Settings.Verify.ChecksPerHourHelp" xml:space="preserve"><value>The most checks one account may make in an hour, over all its codes.</value></data>
+  <data name="Settings.Verify.AttemptsPerDay" xml:space="preserve"><value>New codes per player per day</value></data>
+  <data name="Settings.Verify.AttemptsPerDayHelp" xml:space="preserve"><value>How many codes one account may ask for in 24 hours.</value></data>
+  <data name="Settings.Verify.ClaimOverVerified" xml:space="preserve"><value>Rename proof on an ID a verified player holds</value></data>
+  <data name="Settings.Verify.ClaimOverVerifiedHelp" xml:space="preserve"><value>What a passed rename does to a claim when the holder is verified by a method that counts for officer tools: queue (the owner decides), auto (move the ID) or refuse.</value></data>
+  <data name="Settings.Verify.AutoApproveClaims" xml:space="preserve"><value>Approve rename claims at once</value></data>
+  <data name="Settings.Verify.AutoApproveClaimsHelp" xml:space="preserve"><value>When the holder of the ID is not verified (or only by screenshot), a passed rename approves the claim without waiting for the owner.</value></data>
+  <data name="Settings.Verify.PlanAttemptsPerDay" xml:space="preserve"><value>Planned codes a day</value></data>
+  <data name="Settings.Verify.PlanAttemptsPerDayHelp" xml:space="preserve"><value>A planning figure for the quota planner: how many codes players are expected to ask for in a day.</value></data>
+  <data name="Settings.Verify.ChargedPerAttempt" xml:space="preserve"><value>Charged calls per code</value></data>
+  <data name="Settings.Verify.ChargedPerAttemptHelp" xml:space="preserve"><value>Calls the quota planner assumes each code costs (the first read is charged; a follow-up within ten minutes is free but not relied on).</value></data>
+  <data name="Settings.Verify.AttemptKeepDays" xml:space="preserve"><value>Keep finished codes for</value></data>
+  <data name="Settings.Verify.AttemptKeepDaysHelp" xml:space="preserve"><value>Days a finished code stays in the list before it is deleted.</value></data>
+  <data name="Settings.Verify.SweepIntervalMinutes" xml:space="preserve"><value>Clean-up every</value></data>
+  <data name="Settings.Verify.SweepIntervalMinutesHelp" xml:space="preserve"><value>Minutes between runs that end old codes and delete old pictures and rows. It never calls the data service.</value></data>
+  <data name="Settings.Verify.RenameSteps" xml:space="preserve"><value>Steps text for the rename check</value></data>
+  <data name="Settings.Verify.RenameStepsHelp" xml:space="preserve"><value>One line per step, by language: {"en": "line one\nline two", "ar": "..."}. Write {code} where the code should show. A language with no entry uses the built-in steps.</value></data>
+  <data name="Settings.Verify.StepsInvalid" xml:space="preserve"><value>Use an object of language codes to text, for example {"en": "..."}, with each text at most 1000 characters.</value></data>
+  <data name="Quota.Consumer.VerifyRename" xml:space="preserve"><value>Rename check (verification)</value></data>
+  <data name="Admin.Quota.Freq.WhenUserChecks" xml:space="preserve"><value>when a player checks a code (planned codes a day times charged calls)</value></data>
+  <data name="Queue.Group.review" xml:space="preserve"><value>verification checks</value></data>
+  <data name="Queue.Review.Attempts" xml:space="preserve"><value>Verification attempts waiting for a look: {0}.</value></data>
+  <data name="Admin.Claims.Done.reviewed" xml:space="preserve"><value>Decision saved.</value></data>
+  <data name="Admin.Verify.Review" xml:space="preserve"><value>Needs a look</value></data>
+  <data name="Admin.Verify.ReviewEmpty" xml:space="preserve"><value>Nothing waits for a look.</value></data>
+  <data name="Admin.Verify.Method" xml:space="preserve"><value>Proof</value></data>
+  <data name="Admin.Verify.Flags" xml:space="preserve"><value>What was read</value></data>
+  <data name="Admin.Verify.Flag.Id" xml:space="preserve"><value>ID found</value></data>
+  <data name="Admin.Verify.Flag.Code" xml:space="preserve"><value>Code found</value></data>
+  <data name="Admin.Verify.Flag.NameScore" xml:space="preserve"><value>Name {0}%</value></data>
+  <data name="Admin.Verify.Settings" xml:space="preserve"><value>Faster verification settings</value></data>
+  <data name="Admin.Verify.Auto.rename-code-approved" xml:space="preserve"><value>Rename passed, approved automatically</value></data>
+  <data name="Admin.Verify.Auto.rename-code-passed" xml:space="preserve"><value>Rename passed, waiting for you</value></data>
+  <data name="Admin.Verify.Auto.rename-code-refused" xml:space="preserve"><value>Rename passed, refused by settings</value></data>
+  <data name="Admin.Users.Verification" xml:space="preserve"><value>Verification</value></data>
+  <data name="Admin.Users.VerifiedBy" xml:space="preserve"><value>Verified by {0} on {1}</value></data>
+  <data name="Admin.Users.VerifyNone" xml:space="preserve"><value>None (no player linked)</value></data>
+  <data name="Admin.Users.VerifyLinked" xml:space="preserve"><value>Linked, not verified</value></data>
+  <data name="Admin.Users.VerifyReason" xml:space="preserve"><value>Reason (kept in the audit log)</value></data>
+  <data name="Admin.Users.VerifyGrant" xml:space="preserve"><value>Mark verified</value></data>
+  <data name="Admin.Users.VerifyRevoke" xml:space="preserve"><value>Remove verification</value></data>
+  <data name="Admin.Users.Done.verified" xml:space="preserve"><value>Marked verified.</value></data>
+  <data name="Admin.Users.Done.unverified" xml:space="preserve"><value>Verification removed.</value></data>
+  <data name="Admin.Users.Error.verify-reason" xml:space="preserve"><value>A reason is required.</value></data>
+  <data name="Admin.Users.Error.verify-nolink" xml:space="preserve"><value>That account has no linked player.</value></data>
+  <data name="Verify.Title" xml:space="preserve"><value>Verify your player</value></data>
+  <data name="Verify.Lede" xml:space="preserve"><value>Prove you control governor {0}. It takes about two minutes and unlocks more of the site.</value></data>
+  <data name="Verify.LedeNone" xml:space="preserve"><value>Prove you control your governor. It takes about two minutes and unlocks more of the site.</value></data>
+  <data name="Verify.State.SignedOut" xml:space="preserve"><value>Sign in to verify your player.</value></data>
+  <data name="Verify.SignIn" xml:space="preserve"><value>Sign in</value></data>
+  <data name="Verify.State.NotLinked" xml:space="preserve"><value>Link your player first.</value></data>
+  <data name="Verify.LinkFirst" xml:space="preserve"><value>Link my player</value></data>
+  <data name="Verify.State.AlreadyVerifiedTitle" xml:space="preserve"><value>You are verified</value></data>
+  <data name="Verify.State.AlreadyVerified" xml:space="preserve"><value>You are verified (since {0}, by {1}).</value></data>
+  <data name="Verify.State.OffTitle" xml:space="preserve"><value>Verification is not available</value></data>
+  <data name="Verify.State.Off" xml:space="preserve"><value>Verification is switched off right now.</value></data>
+  <data name="Verify.State.RenameOff" xml:space="preserve"><value>Quick check is switched off. Use a screenshot.</value></data>
+  <data name="Verify.State.ClaimsOff" xml:space="preserve"><value>Claims are switched off right now.</value></data>
+  <data name="Verify.State.ClaimLimit" xml:space="preserve"><value>You already have an open claim on this player, or too many open claims.</value></data>
+  <data name="Verify.ClaimWithScreenshot" xml:space="preserve"><value>Claim with a screenshot instead</value></data>
+  <data name="Verify.Rename.Title" xml:space="preserve"><value>Quick check (rename)</value></data>
+  <data name="Verify.Rename.Recommended" xml:space="preserve"><value>Recommended</value></data>
+  <data name="Verify.OptedOutNote" xml:space="preserve"><value>You opted out. We read your name once to check the code and keep nothing.</value></data>
+  <data name="Verify.Rename.Intro" xml:space="preserve"><value>Get a short code, add it to your governor name in the game, and press Check. The code is valid for {0} minutes.</value></data>
+  <data name="Verify.Rename.Get" xml:space="preserve"><value>Get my code</value></data>
+  <data name="Verify.Rename.ValidFor" xml:space="preserve"><value>Valid for</value></data>
+  <data name="Verify.Rename.StepsDefault" xml:space="preserve"><value>In the game, change your governor name and add the code anywhere in it, for example Raven {code}.
+Come back and press Check.
+After it works you can change your name back.</value></data>
+  <data name="Verify.Rename.Remaining" xml:space="preserve"><value>{0} checks left. Game data can take a minute or two to show the new name.</value></data>
+  <data name="Verify.Rename.Checking" xml:space="preserve"><value>Checking… ({0} of {1}). Game data can take a minute or two to show the new name.</value></data>
+  <data name="Verify.Rename.Check" xml:space="preserve"><value>Check now</value></data>
+  <data name="Verify.Rename.Cancel" xml:space="preserve"><value>Cancel this code</value></data>
+  <data name="Verify.Screenshot.Title" xml:space="preserve"><value>Screenshot</value></data>
+  <data name="Verify.Screenshot.Soon" xml:space="preserve"><value>Checking by screenshot is coming soon.</value></data>
+  <data name="Verify.State.Passed" xml:space="preserve"><value>You are verified. You can change your name back now.</value></data>
+  <data name="Verify.State.PassedForOwner" xml:space="preserve"><value>The code is in the name. The ID is held by another account, so the owner will decide on your claim.</value></data>
+  <data name="Verify.State.Refused" xml:space="preserve"><value>The code is in the name, but this ID is held by a verified account, so the claim was refused.</value></data>
+  <data name="Verify.State.NameMissing" xml:space="preserve"><value>We read your name as '{0}'. The code is not in it yet. Check that you saved the new name.</value></data>
+  <data name="Verify.State.NameMissingHidden" xml:space="preserve"><value>The code is not in your name yet. Check that you saved the new name.</value></data>
+  <data name="Verify.State.NotFresh" xml:space="preserve"><value>Game data has not caught up yet. We will look again in {0} seconds.</value></data>
+  <data name="Verify.State.ApiDown" xml:space="preserve"><value>We cannot reach game data right now. Your code stays valid until {0}.</value></data>
+  <data name="Verify.State.NotFound" xml:space="preserve"><value>No player with this ID was found.</value></data>
+  <data name="Verify.State.UsedUp" xml:space="preserve"><value>That code is used up. Get a new one.</value></data>
+  <data name="Verify.State.Expired" xml:space="preserve"><value>That code expired. Get a new one.</value></data>
+  <data name="Verify.State.RateLimited" xml:space="preserve"><value>Too many tries. Try again in {0} minutes.</value></data>
+  <data name="Verify.State.NotOpen" xml:space="preserve"><value>This code is no longer active. Get a new one.</value></data>
+  <data name="Verify.Method.claim" xml:space="preserve"><value>claim</value></data>
+  <data name="Verify.Method.rename-code" xml:space="preserve"><value>rename</value></data>
+  <data name="Verify.Method.screenshot" xml:space="preserve"><value>screenshot</value></data>
+  <data name="Verify.Method.owner" xml:space="preserve"><value>the owner</value></data>
+  <data name="Page.verify.Words" xml:space="preserve"><value>verify, verification, rename, code, prove, officer</value></data>
 </root>

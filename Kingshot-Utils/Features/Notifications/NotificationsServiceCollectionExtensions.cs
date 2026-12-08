@@ -20,6 +20,10 @@ public static class NotificationsServiceCollectionExtensions
     {
         services.AddSingleton<INotificationCatalog, NotificationCatalog>();
         services.AddSingleton<NotificationStore>();
+        services.AddSingleton<InboxStore>();
+        services.AddSingleton<IInboxCounter, InboxCounter>();
+        services.AddSingleton<InboxService>();
+        services.AddScoped<NotifyPreferences>();
         services.AddSingleton<NotifyTypeSettings>();
         services.AddSingleton<INotifyPrivacy, NotifyPrivacy>();
         services.AddSingleton<INotificationChannel, InAppChannel>();

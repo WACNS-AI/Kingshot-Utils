@@ -12,6 +12,7 @@
     --k-text-2xl: 1.75rem;
     --k-text-3xl: 2.25rem;
     --k-text-4xl: 3rem;
+    --k-num-hero: clamp(2.5rem, 10vw, 4.5rem);
 
     --k-lh-tight: 1.15;
     --k-lh-snug: 1.3;

@@ -35,8 +35,6 @@ public class NavCoverageTests
         "claims/run/{id:long}",
         "sign-ups/{code}/qr.svg",
         "sign-ups/{code}/lineup/qr.svg",
-        "players/suggest",
-        "alliances/suggest",
         "intel/suggest",
         "intel/recents",
     ];
@@ -46,6 +44,7 @@ public class NavCoverageTests
     [
         "account",
         "account/claim",
+        "account/verify",
         "account/set-password/{token}",
         "signin",
         "appearance",
@@ -54,6 +53,8 @@ public class NavCoverageTests
         "privacy/remove-player",
         "plans",
         "changelog", // What's new: the Me menu and the footer (S3-d)
+        "notifications", // the inbox: the Me menu (S6-2)
+        "notifications/settings",
     ];
 
     private static string SamplePath(string template)

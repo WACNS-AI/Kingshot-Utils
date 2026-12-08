@@ -136,6 +136,7 @@ public static class AccessServiceCollectionExtensions
         services.AddScoped<IAccessService, AccessService>();
         services.AddScoped<Kingshot_Utils.Features.Sensitive.ISensitiveData, Kingshot_Utils.Features.Sensitive.SensitiveData>();
         services.AddScoped<BrowseOtherGate>();
+        services.AddSingleton<Kingshot_Utils.Features.Access.Preview.PreviewBuilder>();
         services.AddSingleton<LoginThrottle>();
         services.AddScoped<AdminCredentialService>();
         services.AddSingleton<IpBlockList>();

@@ -1,0 +1,94 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.Notifications
+@using Kingshot_Utils.Features.Notifications.Controllers
+@using Kingshot_Utils.Localization
+@using Kingshot_Utils.Paging
+@model InboxPageVm
+@inject TimeProvider Clock
+@{
+    ViewData["Title"] = L["Notify.Page.Title"].Value;
+    ViewData[PageWidth.Key] = PageWidth.Reading;
+    var now = Clock.GetUtcNow().UtcDateTime;
+    var zone = QuietHours.Zone(Model.TimeZoneId) ?? TimeZoneInfo.Utc;
+    var inv = CultureInfo.InvariantCulture;
+    var items = Model.Inbox.Page.Items;
+
+    string Ago(DateTime utc)
+    {
+        var span = now - utc;
+        if (span < TimeSpan.FromMinutes(1))
+            return L["Notify.Ago.Now"].Value;
+        if (span < TimeSpan.FromHours(1))
+            return L[Plural.Key("Notify.Ago.Minutes", (int)span.TotalMinutes), (int)span.TotalMinutes].Value;
+        if (span < TimeSpan.FromDays(1))
+            return L[Plural.Key("Notify.Ago.Hours", (int)span.TotalHours), (int)span.TotalHours].Value;
+        var days = (int)Math.Min(span.TotalDays, 9999);
+        return L[Plural.Key("Notify.Ago.Days", days), days].Value;
+    }
+
+    string Full(DateTime utc)
+    {
+        var local = TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), zone);
+        return local.ToString("yyyy-MM-dd HH:mm", inv) + " " + Model.TimeZoneId + " / " + utc.ToString("yyyy-MM-dd HH:mm", inv) + " UTC";
+    }
+    var pagerVm = PagerVm.ForKeyset(Model.Inbox.Page);
+}
+<div class="k-notify-stack">
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Notify.Page.Title"].Value, L["Notify.Page.Lede"].Value, null, null)' />
+    <partial name="_Tabs" model='("inbox", Model.Inbox.Unread)' />
+
+    @if (Model.AlertsOff)
+    {
+        <partial name="K/_Notice" model='new KNoticeVm("info", L["Notify.State.AlertsOff"].Value, null)' />
+    }
+
+    @if (items.Count == 0)
+    {
+        <div data-notify-empty>
+            <partial name="K/_Empty" model='new KEmptyVm(L["Notify.Inbox.Empty"].Value, L["Notify.Inbox.EmptyBody"].Value, "/notifications/settings", L["Notify.Inbox.ChooseAlerts"].Value)' />
+        </div>
+    }
+    else
+    {
+        <section class="k-card k-notify-inbox" aria-label="@L["Notify.Tab.Inbox"]" data-notify-inbox>
+            <header class="k-notify-head">
+                <p class="k-notify-count">@(Model.Inbox.Unread > 0 ? string.Format(inv, L["Notify.Inbox.Unread"].Value, Model.Inbox.Unread) : L["Notify.Inbox.AllRead"].Value)</p>
+                @if (Model.Inbox.Unread > 0)
+                {
+                    <form method="post" action="/notifications/read">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="all" value="true" />
+                        <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+                        <k-button type="submit" kind="glass" size="sm" data-notify-read-all>@L["Notify.Inbox.MarkAll"]</k-button>
+                    </form>
+                }
+            </header>
+            <ul class="k-notify-list">
+                @foreach (var item in items)
+                {
+                    <li class="k-notify-item" data-notify-item="@item.Id.ToString(inv)" data-unread="@(item.Unread ? "true" : "false")">
+                        <form method="post" action="/notifications/read">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@item.Id.ToString(inv)" />
+                            <input type="hidden" name="go" value="true" />
+                            <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+                            <button type="submit" class="k-notify-row">
+                                <span class="k-notify-dot" aria-hidden="true"></span>
+                                <span class="k-notify-text">
+                                    <span class="k-notify-title" dir="auto">@if (item.Unread) { <span class="k-sr">@L["Notify.Inbox.UnreadMark"]: </span> }@item.Title</span>
+                                    @if (!string.IsNullOrWhiteSpace(item.Body))
+                                    {
+                                        <span class="k-notify-body" dir="auto">@item.Body</span>
+                                    }
+                                </span>
+                                <time class="k-notify-time" datetime="@item.CreatedUtc.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", inv)" title="@Full(item.CreatedUtc)">@Ago(item.CreatedUtc)</time>
+                            </button>
+                        </form>
+                    </li>
+                }
+            </ul>
+            <partial name="K/_Pager" model="@pagerVm" />
+            <p class="k-notify-foot">@string.Format(inv, L["Notify.Inbox.Kept"].Value, Model.RetentionDays)</p>
+        </section>
+    }
+</div>

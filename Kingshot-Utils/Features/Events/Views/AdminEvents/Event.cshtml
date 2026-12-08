@@ -203,6 +203,60 @@
         }
     </section>
 
+    @if (Model.Waitlist is { Count: > 0 } waiting)
+    {
+        <section class="k-card k-gx-sec" aria-labelledby="waitlist" id="waitlist" data-admin-waitlist>
+            <header class="k-gx-head">
+                <h2 class="k-gx-title" id="waitlist-title">@L["Admin.Events.WaitlistTitle", N(waiting.Count)]</h2>
+            </header>
+            <p class="k-gx-small">@L["Admin.Events.WaitlistHelp"]</p>
+            <k-table caption="@L["Admin.Events.WaitlistTitle", N(waiting.Count)].Value">
+                <thead>
+                <tr>
+                    <th scope="col" class="k-num">@L["Admin.Events.WaitlistPosition"]</th>
+                    <th scope="col">@L["Admin.Events.Player"]</th>
+                    <th scope="col" class="k-num">@L["Admin.Events.Power"]</th>
+                    <th scope="col">@L["Admin.Events.WaitlistJoined"]</th>
+                    <th scope="col"><span class="k-sr">@L["Admin.Events.Actions"]</span></th>
+                </tr>
+                </thead>
+                <tbody>
+                @{ var place = 0; }
+                @foreach (var w in waiting)
+                {
+                    place++;
+                    var wid = w.Id.ToString(inv);
+                    var who = w.Nickname ?? w.GovernorId;
+                    <tr data-admin-waiting="@w.GovernorId">
+                        <td class="k-num" data-label="@L["Admin.Events.WaitlistPosition"]">@place.ToString(inv)</td>
+                        <th scope="row" data-label="@L["Admin.Events.Player"]">
+                            @Html.PlayerName(w.Nickname ?? "—")
+                            @if (w.AllianceTag is { } wtag) { <span class="k-gx-small">@Html.AllianceTag(wtag)</span> }
+                            <br/><span class="k-gx-small" dir="ltr">@w.GovernorId</span>
+                        </th>
+                        <td class="k-num" data-label="@L["Admin.Events.Power"]">@if (w.Power is { } wp) { @Html.CompactNumber(wp) } else { <text>—</text> }</td>
+                        <td dir="ltr" data-label="@L["Admin.Events.WaitlistJoined"]">@((w.WaitlistedUtc ?? w.CreatedUtc).ToString("yyyy-MM-dd HH:mm", inv)) UTC</td>
+                        <td>
+                            <div class="k-gx-actions">
+                                <form method="post" action="/admin/events/@id/signups/@wid/promote">
+                                    @Html.AntiForgeryToken()
+                                    <k-button type="submit" data-waitlist-promote kind="glass" size="sm">@L["Admin.Events.PromoteNow"]</k-button>
+                                </form>
+                                <k-confirm trigger="@L["Admin.Events.Remove"].Value" trigger-label="@($"{L["Admin.Events.Remove"].Value} {who}")" question="@L["Admin.Events.RemoveSignupQuestion"].Value">
+                                    <form method="post" action="/admin/events/@id/signups/@wid/remove">
+                                        @Html.AntiForgeryToken()
+                                        <k-button type="submit" data-signup-remove kind="glass" size="sm" class="k-danger">@L["Admin.Events.Remove"]</k-button>
+                                    </form>
+                                </k-confirm>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </k-table>
+        </section>
+    }
+
     @if (t.AskAvailability && Model.Signups.Count > 0)
     {
         Func<object?, IHtmlContent> heatBody = @<text>

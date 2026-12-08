@@ -74,15 +74,6 @@ public sealed record PlayerCompareRowVm(
     int? KillsRank
 );
 
-/// <summary>The /players page: lookup and compare forms, each echoing its input when it failed validation.</summary>
-public sealed record PlayersIndexVm
-{
-    public string? LookupInput { get; init; }
-    public bool LookupInvalid { get; init; }
-    public string? CompareInput { get; init; }
-    public bool CompareInvalid { get; init; }
-}
-
 /// <summary>The profile page. A gate is null when the visitor may see that part; X/Y, Shield and Heroes/GovGear are already removed from the model when it is not.</summary>
 public sealed record PlayerProfilePageVm(string GovernorId, PageResult<PlayerProfileVm> Page)
 {
@@ -101,14 +92,5 @@ public sealed record PlayerProfilePageVm(string GovernorId, PageResult<PlayerPro
 
 public sealed record PlayerCompareRequestVm(IReadOnlyList<string> Ids, string? RawInput, PageResult<PlayerCompareVm> Page);
 
-/// <summary>Model of Views/Players/_LookupForm: the entered text and whether it failed validation.</summary>
+/// <summary>Model of the compare form (Views/Players/_CompareForm): the entered text and whether it failed validation.</summary>
 public sealed record LookupFormVm(string? Input = null, bool Invalid = false);
-
-/// <summary>The player name search page: the text, its matches (best first) and whether the text was too short to search.</summary>
-public sealed record PlayerSearchVm(
-    string Query,
-    Kingshot_Utils.Paging.Paged<Kingshot_Utils.Search.PlayerHit> Hits,
-    bool TooShort,
-    int MinChars,
-    int MaxResults
-);

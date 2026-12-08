@@ -49,6 +49,17 @@ public sealed record GiftCodesPageVm(
 
     /// <summary>The owner is looking at someone else's player (no claim, no register; redeem and remove act on that ID).</summary>
     public bool OwnerView { get; init; }
+
+    /// <summary>"Claimed for you"; null unless the visitor is signed in with a registered player and the panel is on.</summary>
+    public GiftReceiptsVm? Receipts { get; init; }
+}
+
+/// <summary>One line of "Claimed for you". <see cref="NeedsPlayer"/>: the queue could not finish it (shown as "Needs you" with the official link). <see cref="IsNew"/>: newer than the visitor's last look.</summary>
+public sealed record GiftReceiptVm(string Code, DateTime AtUtc, bool NeedsPlayer, bool IsNew);
+
+public sealed record GiftReceiptsVm(IReadOnlyList<GiftReceiptVm> Items)
+{
+    public int NewCount => Items.Count(i => i.IsNew);
 }
 
 /// <summary>The "My panel" state of the visitor (the card on /gift-codes and the Home gift card).</summary>

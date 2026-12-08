@@ -1,7 +1,7 @@
 @using System.Globalization
 @using Kingshot_Utils.Features.Alliances
 @using Kingshot_Utils.Features.Events
-@using Kingshot_Utils.Features.Scout
+@using Kingshot_Utils.Features.History
 @using Kingshot_Utils.Features.Shell
 @using Kingshot_Utils.MightPulse
 @using Kingshot_Utils.Paging
@@ -40,7 +40,7 @@
     {
         <k-card kind="glass" class="k-ally-search" aria-labelledby="lookup-title">
             <h2 id="lookup-title" class="k-ally-section">@L["Alliances.TryAnother"]</h2>
-            <partial name="_LookupForm" model="new AlliancesIndexVm { Kid = Model.Kid.ToString(CultureInfo.InvariantCulture), Tag = Model.Tag }" />
+            <partial name="~/Features/Search/Views/Intel/_SearchField.cshtml" model="@(Model.Tag)" view-data='new ViewDataDictionary(ViewData) { ["IntelType"] = "alliances" }' />
         </k-card>
     }
     return;
@@ -59,7 +59,7 @@
     var hue = await Accents.GetHueAsync(a.Kid, a.Tag, Context.RequestAborted);
     var hero = VtNames.Hero("alliance", $"{kidText}-{a.Tag}");
     var compareAllowed = await Access.GateAsync("alliance.compare", Context.RequestAborted) is not Kingshot_Utils.Features.Access.FeatureGate.Hidden;
-    var compareHref = "/scout?type=alliances&a=" + kidText + ":" + Uri.EscapeDataString(a.Tag) + "#compare";
+    var compareHref = "/intel/compare?type=alliances&a=" + kidText + ":" + Uri.EscapeDataString(a.Tag) + "#compare-a";
     var showQuiet = (await SiteSettings.GetAsync(Context.RequestAborted)).QuietMembersAnyAlliance
         && await Access.GateAsync(Kingshot_Utils.Features.History.HistoryFeatures.Quiet, Context.RequestAborted) is not Kingshot_Utils.Features.Access.FeatureGate.Hidden;
     var avatarName = string.IsNullOrWhiteSpace(a.Name) ? a.Tag : a.Name;
@@ -255,5 +255,5 @@
         }
     </section>
 
-    <partial name="~/Features/Scout/Views/Scout/_HistoryFold.cshtml" model='new HistoryFoldVm(Model.OpenHistory, "alliance", Kid: a.Kid, Tag: a.Tag, Aid: a.Aid)' />
+    <partial name="~/Features/History/Views/History/_HistoryFold.cshtml" model='new HistoryFoldVm(Model.OpenHistory, "alliance", Kid: a.Kid, Tag: a.Tag, Aid: a.Aid)' />
 </div>

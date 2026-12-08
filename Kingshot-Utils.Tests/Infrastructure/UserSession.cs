@@ -55,6 +55,14 @@ public sealed class UserSession
         return await SendAsync(req);
     }
 
+    /// <summary>A form post that says what it accepts (the page script asks for JSON).</summary>
+    public async Task<HttpResponseMessage> PostAsync(string url, Dictionary<string, string> fields, string accept)
+    {
+        using var req = new HttpRequestMessage(HttpMethod.Post, url) { Content = new FormUrlEncodedContent(fields) };
+        req.Headers.Accept.ParseAdd(accept);
+        return await SendAsync(req);
+    }
+
     /// <summary>Posts <paramref name="fields"/> as a browser would: pairs, so a name can repeat (the hours of a sign-up).</summary>
     public async Task<HttpResponseMessage> PostPairsAsync(string url, IEnumerable<KeyValuePair<string, string>> fields)
     {

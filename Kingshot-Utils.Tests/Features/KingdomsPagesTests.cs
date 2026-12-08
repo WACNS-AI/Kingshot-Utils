@@ -103,9 +103,11 @@ public class KingdomsPagesTests
         Assert.Equal(HttpStatusCode.Redirect, ok.StatusCode);
         Assert.Equal("/kingdoms/1241", ok.Headers.Location!.OriginalString);
 
-        var (status, html) = await GetAsync(f, "/kingdoms/go?kid=abc");
-        Assert.Equal(HttpStatusCode.OK, status);
-        Assert.Contains("data-validation=\"KingdomGo\"", html);
+        // Text that is not a kingdom number is a search for it.
+        var bad = await Client(f).GetAsync("/kingdoms/go?kid=abc");
+        Assert.Equal(HttpStatusCode.Redirect, bad.StatusCode);
+        Assert.Equal("/intel?type=kingdoms&q=abc", bad.Headers.Location!.OriginalString);
+        Assert.Equal(0, fake.TotalCalls);
     }
 
     [Fact]

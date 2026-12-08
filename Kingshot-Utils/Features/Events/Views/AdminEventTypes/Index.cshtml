@@ -50,6 +50,7 @@
                             }
                             <code class="k-gx-small" dir="ltr">@t.Slug</code>
                             @if (!t.Enabled) { <span class="k-badge">@L["Admin.EventTypes.Disabled"]</span> }
+                            @if (t.MaxSignups > 0 && !t.WaitlistEnabled) { <span class="k-badge k-badge--warn" data-waitlist-off>@L["Admin.EventTypes.WaitlistOffBadge"]</span> }
                         </th>
                         <td class="k-gx-mute" data-label="@L["Admin.EventTypes.Shape"]">
                             @if (t.HasTeams)

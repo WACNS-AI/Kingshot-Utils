@@ -31,6 +31,7 @@ public sealed class GiftCodesController(
     IEligibility eligibility,
     IMeAccessor meAccessor,
     GiftCodePagePlanner planner,
+    GiftReceiptSeenStore receiptSeen,
     HomeClaimService claimService
 ) : Controller
 {
@@ -159,6 +160,22 @@ public sealed class GiftCodesController(
         );
     }
 
+    /// <summary>
+    /// Marks "Claimed for you" seen for the signed-in account: fired by the panel when it scrolls into view, or by its "Mark as seen"
+    /// button without scripts. Answers 204 to a script (header <c>X-Requested-With</c>), else goes back to the page.
+    /// </summary>
+    [HttpPost("receipts/seen")]
+    [ValidateAntiForgeryToken]
+    [RequireFeature(GiftCodeFeatures.List)]
+    public async Task<IActionResult> ReceiptsSeen(CancellationToken ct)
+    {
+        if (visitor.UserId is not { } userId)
+            return SignIn();
+        await receiptSeen.MarkSeenAsync(userId, ct);
+        Response.Headers.CacheControl = "private, no-store";
+        return Request.Headers["X-Requested-With"] == "fetch" ? NoContent() : Redirect("/gift-codes#gift-receipts");
+    }
+
     /// <summary>Registers (or turns back on) the visitor's own linked ID. The form posts no ID: it is always the linked one.</summary>
     [HttpPost("me/register")]
     [ValidateAntiForgeryToken]
@@ -232,7 +249,7 @@ public sealed class GiftCodesController(
     /// <summary>The old way, kept for the owner signed in with only the Admin cookie: redeems on the request and ends on the notice.</summary>
     private async Task<IActionResult> RedeemInlineAsync(string gid, long codeId, string url, CancellationToken ct)
     {
-        var (result, outcome) = await redeem.RedeemNowAsync(gid, codeId, ct);
+        var (result, outcome) = await redeem.RedeemNowAsync(gid, codeId, GiftRedeemService.ViaOwner, ct);
         var notice = result switch
         {
             RedeemNowResult.NotRegistered => "not-registered",

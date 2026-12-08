@@ -1,6 +1,7 @@
 using Kingshot_Utils.Features.Privacy;
 using Dapper;
 using Kingshot_Utils.Data;
+using Kingshot_Utils.DomainEvents;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.Paging;
 using Kingshot_Utils.Features.SitePages;
@@ -22,7 +23,20 @@ public sealed record RedemptionRow(
 );
 
 /// <summary>Work due now: one code for one registered, unpaused player.</summary>
-public sealed record DueRedemption(long CodeId, string Code, string GovernorId, int? Kid, int Attempts);
+public sealed record DueRedemption(long CodeId, string Code, string GovernorId, int? Kid, int Attempts, string Via = GiftRedeemService.ViaQueue);
+
+/// <summary>
+/// The auto-redeem queue finished a code for a player (<see cref="Outcome"/>: success, already, rejected, invalid_id or manual).
+/// Raised once per (code, player), from the SQL transition out of "queued", so a retry cannot raise it twice. S6 turns it into
+/// "auto-claimed for you"; the receipts panel on /gift-codes reads the same rows.
+/// </summary>
+public sealed record GiftCodeAutoClaimed(string GovernorId, long CodeId, string Code, string Outcome, DateTime OccurredUtc) : IDomainEvent;
+
+/// <summary>One line of "Claimed for you": a code the queue claimed (status success) or one that needs the player (manual, invalid_id, rejected).</summary>
+public sealed record GiftReceipt(long CodeId, string Code, string Status, DateTime AtUtc)
+{
+    public bool NeedsPlayer => Status != "success";
+}
 
 /// <summary>A pause every node respects. <see cref="PausedUntilUtc"/> null with a reason: until the owner resumes.</summary>
 public sealed record RedeemState(string? PauseReason, DateTime? PausedUntilUtc, DateTime? LastSyncUtc)
@@ -74,9 +88,19 @@ public sealed class GiftRedeemService(
     IEligibility eligibility,
     ISiteSettingsService settings,
     TimeProvider time,
-    ILogger<GiftRedeemService>? logger = null
+    ILogger<GiftRedeemService>? logger = null,
+    IDomainEventPublisher? events = null
 )
 {
+    /// <summary>Who caused a redemption (column <c>via</c>): the auto-redeem queue (the only source of receipts), a Claim all / Redeem now run, or the owner's inline redeem.</summary>
+    public const string ViaQueue = "queue";
+
+    public const string ViaRun = "run";
+    public const string ViaOwner = "owner";
+
+    /// <summary>The statuses that end a queued row and raise <see cref="GiftCodeAutoClaimed"/> (a retry or a "failed" does not).</summary>
+    private static readonly HashSet<string> FinalStatuses = ["success", "already", "rejected", "invalid_id", "manual"];
+
     public const string PauseRateLimit = "rate-limit";
 
     /// <summary>Every exit (direct connection and proxies) is cooling down after slow-down answers or proxy failures.</summary>
@@ -131,13 +155,14 @@ public sealed class GiftRedeemService(
         public string GovernorId { get; set; } = "";
         public int? Kid { get; set; }
         public int Attempts { get; set; }
+        public string Via { get; set; } = ViaQueue;
     }
 
     /// <summary>Queued work whose time has come, for active codes and unpaused players, oldest first.</summary>
     public async Task<IReadOnlyList<DueRedemption>> DueAsync(int limit, CancellationToken ct = default) => (
             await db.QueryAsync<DueRow>(
                 """
-                SELECT r.code_id AS CodeId, c.code AS Code, r.governor_id AS GovernorId, p.kid AS Kid, r.attempts AS Attempts
+                SELECT r.code_id AS CodeId, c.code AS Code, r.governor_id AS GovernorId, p.kid AS Kid, r.attempts AS Attempts, r.via AS Via
                 FROM gift_code_redemptions r
                 JOIN gift_codes c ON c.id = r.code_id
                 JOIN gift_code_players p ON p.governor_id = r.governor_id
@@ -150,7 +175,7 @@ public sealed class GiftRedeemService(
                 new { now = Now, limit },
                 ct: ct
             )
-        ).Select(r => new DueRedemption(r.CodeId, r.Code, r.GovernorId, r.Kid, r.Attempts)).ToList();
+        ).Select(r => new DueRedemption(r.CodeId, r.Code, r.GovernorId, r.Kid, r.Attempts, r.Via)).ToList();
 
     /// <summary>
     /// Redeems one due row and stores the result. Returns the game's outcome, or null when the row was put off without
@@ -321,10 +346,15 @@ public sealed class GiftRedeemService(
         }
     }
 
-    /// <summary>The "redeem this code now" button: one code for one registered ID, right away (still paced).</summary>
+    /// <summary>The "redeem this code now" button for a run (<see cref="ViaRun"/>): one code for one registered ID, right away (still paced).</summary>
+    public Task<(RedeemNowResult Result, RedeemOutcome? Outcome)> RedeemNowAsync(string governorId, long codeId, CancellationToken ct = default) =>
+        RedeemNowAsync(governorId, codeId, ViaRun, ct);
+
+    /// <summary>Redeems one code for one registered ID right away (still paced); <paramref name="via"/> says who asked (<see cref="ViaRun"/> or <see cref="ViaOwner"/>).</summary>
     public async Task<(RedeemNowResult Result, RedeemOutcome? Outcome)> RedeemNowAsync(
         string governorId,
         long codeId,
+        string via,
         CancellationToken ct = default
     )
     {
@@ -344,15 +374,19 @@ public sealed class GiftRedeemService(
 
         await db.ExecuteAsync(
                 """
-                INSERT INTO gift_code_redemptions (code_id, governor_id, status, attempts, next_attempt_utc, updated_utc)
-                VALUES (@codeId, @governorId, 'queued', 0, @now, @now) AS new
-                ON DUPLICATE KEY UPDATE status = IF(gift_code_redemptions.status IN ('success','already'), gift_code_redemptions.status, 'queued')
+                INSERT INTO gift_code_redemptions (code_id, governor_id, status, attempts, next_attempt_utc, updated_utc, via)
+                VALUES (@codeId, @governorId, 'queued', 0, @now, @now, @via) AS new
+                ON DUPLICATE KEY UPDATE
+                    via = IF(gift_code_redemptions.status IN ('success','already')
+                             OR gift_code_redemptions.processing_until_utc > UTC_TIMESTAMP(6), gift_code_redemptions.via, new.via),
+                    status = IF(gift_code_redemptions.status IN ('success','already'), gift_code_redemptions.status, 'queued')
                 """,
                 new
                 {
                     codeId,
                     governorId,
                     now = Now,
+                    via,
                 },
                 ct
             )
@@ -363,7 +397,7 @@ public sealed class GiftRedeemService(
                 ct
             )
             .ConfigureAwait(false);
-        var outcome = await ProcessAsync(new DueRedemption(codeId, code.Code, governorId, player.Kid, attempts), runNow: true, ct).ConfigureAwait(false);
+        var outcome = await ProcessAsync(new DueRedemption(codeId, code.Code, governorId, player.Kid, attempts, via), runNow: true, ct).ConfigureAwait(false);
         return outcome is null ? (RedeemNowResult.Postponed, null) : (RedeemNowResult.Done, outcome);
     }
 
@@ -371,11 +405,13 @@ public sealed class GiftRedeemService(
     /// Stores a queued row's result. Only a row still queued is written: one settled meanwhile (the expiry check recorded
     /// its player's claim) keeps its result.
     /// </summary>
-    private Task<int> SetRowAsync(DueRedemption due, string token, string status, int attempts, DateTime next, string? message, CancellationToken ct) =>
-        db.ExecuteAsync(
+    private async Task<int> SetRowAsync(DueRedemption due, string token, string status, int attempts, DateTime next, string? message, CancellationToken ct)
+    {
+        var now = Now;
+        var changed = await db.ExecuteAsync(
             """
             UPDATE gift_code_redemptions SET status = @status, attempts = @attempts, next_attempt_utc = @next,
-                last_message = @message, updated_utc = @now
+                last_message = @message, updated_utc = @now, redeemed_utc = IF(@status = 'success', @now, redeemed_utc)
             WHERE code_id = @CodeId AND governor_id = @GovernorId AND status = 'queued' AND processing_token = @token
             """,
             new
@@ -384,13 +420,35 @@ public sealed class GiftRedeemService(
                 attempts,
                 next,
                 message = message is { Length: > 200 } ? message[..200] : message,
-                now = Now,
+                now,
                 due.CodeId,
                 due.GovernorId,
                 token,
             },
             ct
-        );
+        ).ConfigureAwait(false);
+        // Raised from the transition itself (one row changed), and only for the queue's own rows: a button press is not a receipt.
+        // The attribution is read from the row that transitioned (the lease is still ours, so its via cannot change under us), not from the due copy.
+        if (changed == 1 && FinalStatuses.Contains(status) && events is not null)
+        {
+            try
+            {
+                var via = await db.ExecuteScalarAsync<string>(
+                    "SELECT via FROM gift_code_redemptions WHERE code_id = @CodeId AND governor_id = @GovernorId",
+                    new { due.CodeId, due.GovernorId },
+                    CancellationToken.None
+                ).ConfigureAwait(false);
+                if (via != ViaQueue)
+                    return changed;
+                await events.PublishAsync(new GiftCodeAutoClaimed(due.GovernorId, due.CodeId, due.Code, status, now), CancellationToken.None).ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                logger?.LogWarning(ex, "A GiftCodeAutoClaimed handler failed for code {CodeId}", due.CodeId);
+            }
+        }
+        return changed;
+    }
 
     private async Task RecordInvalidAsync(DueRedemption due, string token, string? message, SiteSettings s, CancellationToken ct)
     {
@@ -705,6 +763,42 @@ public sealed class GiftRedeemService(
             ))
             .ToList();
     }
+
+    private sealed class ReceiptRow
+    {
+        public long CodeId { get; set; }
+        public string Code { get; set; } = "";
+        public string Status { get; set; } = "";
+        public DateTime AtUtc { get; set; }
+    }
+
+    /// <summary>
+    /// What the auto-redeem queue did for one player since <paramref name="sinceUtc"/>, newest first: successes, and (when
+    /// <paramref name="includeAttention"/>) the results that need the player. A button press or Claim all is never a receipt.
+    /// </summary>
+    public async Task<IReadOnlyList<GiftReceipt>> ReceiptsAsync(string governorId, DateTime sinceUtc, int limit, bool includeAttention, CancellationToken ct = default) =>
+        (
+            await db.QueryAsync<ReceiptRow>(
+                """
+                SELECT r.code_id AS CodeId, c.code AS Code, r.status AS Status,
+                    IF(r.status = 'success', COALESCE(r.redeemed_utc, r.updated_utc), r.updated_utc) AS AtUtc
+                FROM gift_code_redemptions r JOIN gift_codes c ON c.id = r.code_id
+                WHERE r.governor_id = @governorId AND r.via = 'queue'
+                  AND ((r.status = 'success' AND COALESCE(r.redeemed_utc, r.updated_utc) >= @since)
+                       OR (@attention AND r.status IN ('manual','invalid_id','rejected') AND r.updated_utc >= @since))
+                ORDER BY AtUtc DESC, r.code_id DESC
+                LIMIT @limit
+                """,
+                new
+                {
+                    governorId,
+                    since = sinceUtc,
+                    attention = includeAttention,
+                    limit = Math.Clamp(limit, 1, 50),
+                },
+                ct: ct
+            )
+        ).Select(r => new GiftReceipt(r.CodeId, r.Code, r.Status, DateTime.SpecifyKind(r.AtUtc, DateTimeKind.Utc))).ToList();
 
     private sealed class ClaimRow
     {

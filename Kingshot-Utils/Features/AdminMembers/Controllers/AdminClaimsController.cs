@@ -2,6 +2,7 @@ using Kingshot_Utils.Features.Accounts;
 using Kingshot_Utils.Admin;
 using Kingshot_Utils.Features.AdminMembers;
 using Kingshot_Utils.Features.Input;
+using Kingshot_Utils.Features.Verification;
 using Kingshot_Utils.Settings;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -15,10 +16,16 @@ namespace Kingshot_Utils.Features.AdminMembers.Controllers;
 /// </summary>
 [Route("admin/claims")]
 [Authorize(Policy = AdminAuth.OwnerPolicy)]
-public sealed class AdminClaimsController(GovernorClaimStore claims, ISiteSettingsService settings, TimeProvider time) : Controller
+public sealed class AdminClaimsController(
+    GovernorClaimStore claims,
+    ISiteSettingsService settings,
+    TimeProvider time,
+    IVerificationService verification,
+    VerificationAttemptStore attempts
+) : Controller
 {
     public const int DecidedShown = 20;
-    private static readonly string[] DoneCodes = ["approved", "rejected", "saved"];
+    private static readonly string[] DoneCodes = ["approved", "rejected", "saved", "reviewed"];
     private static readonly string[] ErrorCodes = ["missing"];
 
     [HttpGet("")]
@@ -46,8 +53,42 @@ public sealed class AdminClaimsController(GovernorClaimStore claims, ISiteSettin
     {
         var s = await settings.GetAsync(ct);
         await claims.PruneScreenshotsAsync(time.GetUtcNow().UtcDateTime.AddDays(-s.ClaimScreenshotKeepDays), ct);
-        return new(await claims.OpenAsync(ct), await claims.RecentDecidedAsync(DecidedShown, ct), form, errors, done, error);
+        var review = await attempts.ReviewAsync(ct);
+        var images = new Dictionary<long, IReadOnlyList<long>>();
+        foreach (var a in review)
+            images[a.Id] = await attempts.ImageIdsAsync(a.Id, ct);
+        return new(await claims.OpenAsync(ct), await claims.RecentDecidedAsync(DecidedShown, ct), form, errors, done, error, review, images);
     }
+
+    /// <summary>A saved picture of an attempt waiting for a look, for the owner only. Never cached.</summary>
+    [HttpGet("attempts/{id:long}/image/{imageId:long}")]
+    public async Task<IActionResult> AttemptImage(long id, long imageId, CancellationToken ct)
+    {
+        if (await attempts.ImageAsync(id, imageId, ct) is not { } image)
+            return NotFound();
+        Response.Headers.CacheControl = "private, no-store";
+        return File(image.Bytes, image.Type);
+    }
+
+    /// <summary>The owner's decision on an attempt that needs a look: approve grants verification (and approves its claim), reject ends it. The pictures are deleted either way.</summary>
+    [HttpPost("attempts/{id:long}/approve")]
+    [ValidateAntiForgeryToken]
+    [Kingshot_Utils.Audit.Audit("verification.review")]
+    public async Task<IActionResult> ApproveAttempt(long id, [FromForm] string? note, CancellationToken ct) =>
+        await DecideAsync(id, true, note, ct);
+
+    [HttpPost("attempts/{id:long}/reject")]
+    [ValidateAntiForgeryToken]
+    [Kingshot_Utils.Audit.Audit("verification.review")]
+    public async Task<IActionResult> RejectAttempt(long id, [FromForm] string? note, CancellationToken ct) =>
+        await DecideAsync(id, false, note, ct);
+
+    private async Task<IActionResult> DecideAsync(long id, bool approve, string? note, CancellationToken ct) =>
+        Redirect(
+            await verification.DecideReviewAsync(id, approve, note?.Trim() is { Length: > 0 } n ? n[..Math.Min(n.Length, GovernorClaimStore.MaxNoteLength)] : null, "owner", ct) == ReviewResult.Done
+                ? "/admin/claims?done=reviewed"
+                : "/admin/claims?error=missing"
+        );
 
     /// <summary>The claim's screenshot, for the owner only. Never cached.</summary>
     [HttpGet("{id:long}/screenshot")]

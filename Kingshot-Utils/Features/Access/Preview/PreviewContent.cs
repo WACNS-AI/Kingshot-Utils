@@ -1,0 +1,124 @@
+using System.Globalization;
+using Kingshot_Utils.Features.Alliances;
+using Kingshot_Utils.Features.Players;
+using Kingshot_Utils.Features.ShareCards;
+using Kingshot_Utils.Localization;
+using Kingshot_Utils.Settings;
+using Microsoft.Extensions.Localization;
+
+namespace Kingshot_Utils.Features.Access.Preview;
+
+/// <summary>
+/// What a signed-out visitor sees on a previewable page: a header, a few verdict lines, the share card and one sign-in panel.
+/// Built by the page's own controller from stored data only; it never carries a roster, a coordinate, a shield or a burn.
+/// </summary>
+/// <param name="VerdictLines">From the insight engine, at most <c>preview.max_verdicts</c>; empty until that engine ships.</param>
+/// <param name="PanelTextKey">Resource key of the line above the sign-in button, for example <c>Preview.Panel.Roster</c>.</param>
+/// <param name="NotStored">The subject is not in the stored data: the page says so and offers sign-in, and nothing was fetched.</param>
+public sealed record PreviewContent(
+    string Title,
+    string? Subtitle,
+    string? ShareCardUrl,
+    IReadOnlyList<string> VerdictLines,
+    string PanelTextKey,
+    bool NotStored,
+    string? AvatarUrl = null
+);
+
+/// <summary>Set by <see cref="RequireFeatureFilter"/> when an anonymous visitor gets the preview of a <see cref="PreviewableAttribute"/> action.</summary>
+public static class PreviewMode
+{
+    public const string Key = "Kingshot.Preview";
+
+    /// <summary>True while this request is a preview. Reads the feature key the filter stored.</summary>
+    public static bool IsOn(HttpContext context) => context.Items.TryGetValue(Key, out var v) && v is string { Length: > 0 };
+
+    internal static void Turn(HttpContext context, string featureKey) => context.Items[Key] = featureKey;
+}
+
+/// <summary>Catalog settings of the preview (group <c>limits</c>, next to <c>preview.per_ip_per_minute</c>).</summary>
+public static class PreviewSettings
+{
+    public const string Group = "limits";
+
+    public static readonly SettingKey<int> MaxVerdicts = new("preview.max_verdicts");
+    public static readonly SettingKey<bool> Indexable = new("preview.indexable");
+
+    [SettingDefinitions]
+    public static IEnumerable<SettingDef> Definitions { get; } =
+    [
+        new(MaxVerdicts.Key, SettingType.Int, 3, Group, "Setting.preview.max_verdicts.Label", "Setting.preview.max_verdicts.Help", Min: 0, Max: 5),
+        new(Indexable.Key, SettingType.Bool, false, Group, "Setting.preview.indexable.Label", "Setting.preview.indexable.Help"),
+    ];
+}
+
+/// <summary>
+/// Builds the <see cref="PreviewContent"/> of each previewable page, with the owner's verdict limit applied. It reads only fields of
+/// the stored header (name, tag, kingdom, power, town center, member count), never a roster, a coordinate, a shield or a burn.
+/// </summary>
+public sealed class PreviewBuilder(ISettings settings, IStringLocalizer<SharedResource> l)
+{
+    public const string RosterPanel = "Preview.Panel.Roster";
+    public const string PlayerPanel = "Preview.Panel.Player";
+
+    public PreviewContent Build(
+        string title,
+        string? subtitle,
+        string? shareCardUrl,
+        string panelTextKey,
+        IEnumerable<string>? verdicts = null,
+        string? avatarUrl = null
+    )
+    {
+        var max = Math.Clamp(settings.Current(PreviewSettings.MaxVerdicts), 0, 5);
+        var lines = (verdicts ?? []).Where(v => !string.IsNullOrWhiteSpace(v)).Take(max).ToList();
+        return new PreviewContent(title, subtitle, shareCardUrl, lines, panelTextKey, false, avatarUrl);
+    }
+
+    public PreviewContent NotStored(string title, string panelTextKey) => new(title, null, null, [], panelTextKey, true);
+
+    public PreviewContent Player(PlayerProfileVm p)
+    {
+        var facts = new List<string?>
+        {
+            p.Alliance is { } a ? $"[{a.Tag}]" : null,
+            p.Kid is { } kid ? l["Players.KingdomLink", kid.ToString(CultureInfo.CurrentCulture)].Value : null,
+            p.Power is { } power ? l["Preview.Power", power.ToString("N0", CultureInfo.CurrentCulture)].Value : null,
+            p.TownCenterLevel is { } tc ? l["Preview.TownCenter", tc.ToString(CultureInfo.CurrentCulture)].Value : null,
+        };
+        return Build(
+            p.NickName is { Length: > 0 } nick ? nick : GovernorTitle(p.GovernorId),
+            Join(facts),
+            ShareCardUrls.Player(p.GovernorId),
+            PlayerPanel,
+            avatarUrl: p.AvatarUrl
+        );
+    }
+
+    public PreviewContent PlayerNotStored(string governorId) => NotStored(GovernorTitle(governorId), PlayerPanel);
+
+    public PreviewContent Alliance(AllianceDetailsVm a)
+    {
+        var facts = new List<string?>
+        {
+            $"[{a.Tag}]",
+            l["Players.KingdomLink", a.Kid.ToString(CultureInfo.CurrentCulture)].Value,
+            a.Power is { } power ? l["Preview.Power", power.ToString("N0", CultureInfo.CurrentCulture)].Value : null,
+            a.MemberCount is { } members ? l["Preview.Members", members.ToString(CultureInfo.CurrentCulture)].Value : null,
+        };
+        return Build(a.Name is { Length: > 0 } name ? name : $"[{a.Tag}]", Join(facts), ShareCardUrls.Alliance(a.Kid, a.Tag), RosterPanel, avatarUrl: a.FlagUrl);
+    }
+
+    public PreviewContent AllianceNotStored(int kid, string tag) =>
+        NotStored($"[{tag}] {l["Players.KingdomLink", kid.ToString(CultureInfo.CurrentCulture)].Value}", RosterPanel);
+
+    public PreviewContent KvkMatchups() => Build(l["Kvk.MatchupsTitle"].Value, null, null, RosterPanel);
+
+    private string GovernorTitle(string governorId) => l["Players.Governor", governorId].Value;
+
+    private static string? Join(IEnumerable<string?> parts)
+    {
+        var text = string.Join(" · ", parts.Where(p => !string.IsNullOrWhiteSpace(p)));
+        return text.Length == 0 ? null : text;
+    }
+}

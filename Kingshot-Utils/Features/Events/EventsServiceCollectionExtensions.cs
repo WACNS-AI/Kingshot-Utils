@@ -15,6 +15,8 @@ public static class EventsServiceCollectionExtensions
         services.AddSingleton<GameCalendarService>();
         services.AddSingleton<EventScheduleJob>();
         services.AddHostedService(sp => sp.GetRequiredService<EventScheduleJob>());
+        services.AddSingleton<WaitlistSweepJob>();
+        services.AddHostedService(sp => sp.GetRequiredService<WaitlistSweepJob>());
         services.AddScoped<EventsService>();
         return services;
     }

@@ -20,6 +20,9 @@ public record PlayerDto : Envelope
     public PlayerRanksDto? Ranks { get; init; }
     public GovGearDto? GovGear { get; init; }
 
+    /// <summary>The <c>troops</c> block, kept raw: its exact shape is not recorded yet (see <see cref="TroopsDto"/>).</summary>
+    public TroopsDto? Troops { get; init; }
+
     [JsonIgnore]
     public string? NickName => Player?.NickName;
 

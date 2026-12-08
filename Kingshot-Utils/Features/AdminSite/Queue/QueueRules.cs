@@ -10,6 +10,12 @@ public static class QueueRules
     public static QueueSeverity Claims(DateTime? oldestUtc, DateTime nowUtc, int badHours) =>
         OlderThan(oldestUtc, nowUtc, TimeSpan.FromHours(badHours)) ? QueueSeverity.Bad : QueueSeverity.Warn;
 
+    /// <summary>Verification attempts waiting for a look: Info while the oldest has waited less than <paramref name="warnHours"/>, Warn from there, Bad at twice that.</summary>
+    public static QueueSeverity Review(DateTime? oldestUtc, DateTime nowUtc, int warnHours) =>
+        OlderThan(oldestUtc, nowUtc, TimeSpan.FromHours(warnHours * 2L)) ? QueueSeverity.Bad
+        : OlderThan(oldestUtc, nowUtc, TimeSpan.FromHours(warnHours)) ? QueueSeverity.Warn
+        : QueueSeverity.Info;
+
     /// <summary>Warn while waiting; Bad once the oldest request is older than the days the status page promises.</summary>
     public static QueueSeverity Removals(DateTime? oldestUtc, DateTime nowUtc, int targetDays) =>
         OlderThan(oldestUtc, nowUtc, TimeSpan.FromDays(targetDays)) ? QueueSeverity.Bad : QueueSeverity.Warn;

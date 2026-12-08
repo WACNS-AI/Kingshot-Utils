@@ -13,7 +13,7 @@
 # Each path is saved at 390 x 844, 1024 x 768 and 1280 x 800, in en and ar: <slug>-<width>-<lang>.png.
 
 /
-/scout
+/intel
 /players/{player}
 /alliances/{kid}/{tag}
 /kingdoms/{kid}
@@ -86,9 +86,8 @@ owner:/admin/gift-codes
 owner:/admin/gift-redeem/code/{codeid}/claims
 
 # Scout, players, alliances and kingdoms
-/scout?type=players&compare=1
-/scout?type=alliances&compare=1
-/scout?type=kingdoms
+/intel/compare?type=players
+/intel/compare?type=alliances
 /intel?type=players&q=Man
 /players/compare?ids=134423818,182042648,177028650
 /intel?type=alliances&q=NAM

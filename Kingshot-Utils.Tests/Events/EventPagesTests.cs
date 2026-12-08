@@ -322,6 +322,7 @@ public class EventPagesTests
                 ["RepeatTime"] = "20:00",
                 ["RepeatZone"] = "UTC",
                 ["RepeatStart"] = "2026-11-16",
+                ["WaitlistMax"] = "20",
             }
         );
         Assert.Equal("/admin/event-types?done=saved", save.Headers.Location!.OriginalString);
@@ -348,6 +349,7 @@ public class EventPagesTests
                 ["DurationMinutes"] = "30",
                 ["TroopTierMax"] = "10",
                 ["TruegoldMax"] = "10",
+                ["WaitlistMax"] = "20",
             }
         );
         Assert.Equal(HttpStatusCode.BadRequest, bad.StatusCode);

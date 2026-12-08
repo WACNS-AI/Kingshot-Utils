@@ -14,7 +14,6 @@ public static class PageModules
     public const string Countdown = "countdown";
     public const string Poller = "poller";
     public const string Refresh = "refresh";
-    public const string LiveSearch = "live-search";
     public const string Recaptcha = "recaptcha";
     public const string ClaimRun = "claim-run";
     public const string Admin = "admin";
@@ -22,6 +21,12 @@ public static class PageModules
 
     /// <summary>The Intel page (js/features/intel.js): the "/" key, the autofocus, the type chips and the signed-out visitor's recents.</summary>
     public const string Intel = "intel";
+
+    /// <summary>Marks the "Claimed for you" panel seen when it scrolls into view (js/features/gift-receipts.js).</summary>
+    public const string GiftReceipts = "gift-receipts";
+
+    /// <summary>The rename check on /account/verify: repeats the check without a reload (js/features/verify.js).</summary>
+    public const string Verify = "verify";
 
     /// <summary>The v2 shell's bottom sheet (js/k/sheet.js). A name starting with <c>k/</c> is a v2 module outside js/features/.</summary>
     public const string KSheet = "k/sheet";

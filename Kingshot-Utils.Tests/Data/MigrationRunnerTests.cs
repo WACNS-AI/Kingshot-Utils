@@ -17,6 +17,9 @@ public class MigrationRunnerTests
         foreach (
             var table in new[]
             {
+                "verification_checks",
+                "verification_images",
+                "verification_attempts",
                 "eligibility_rules",
                 "notification_delivery",
                 "notification_message",
@@ -30,8 +33,10 @@ public class MigrationRunnerTests
                 "game_rows",
                 "game_tables",
                 "user_recent_search",
+                "gift_receipt_seen",
                 "app_settings",
                 "change_events",
+                "player_troops",
                 "insight_baselines",
                 "governor_verifications",
                 "manager_switches",
@@ -181,13 +186,18 @@ public class MigrationRunnerTests
                 "0065_eligibility_rules",
                 "0066_schedule_mapping",
                 "0067_notifications_core",
+                "0068_verification_attempts",
                 "0069_plans_rate_multiplier",
                 "0070_changelog",
                 "0071_intel_snapshot_columns",
                 "0072_change_events",
                 "0074_search_filters",
                 "0075_user_recent_search",
+                "0076_player_troops",
                 "0079_signup_accounts",
+                "0084_signup_waitlist",
+                "0085_gift_receipts",
+                "0086_verification_checks",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );

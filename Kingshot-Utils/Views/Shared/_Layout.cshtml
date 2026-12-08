@@ -268,7 +268,7 @@
             }
             @foreach (var me in shell.MeLinks)
             {
-                <li><a class="k-more-link" href="@Url.Content("~" + me.Href)" data-nav="@me.Key"@(me.Key == "me.admin" ? " data-admin-link" : "") aria-current="@(shell.Section == me.Href.Trim('/') ? "page" : null)">@L[me.LabelKey]@if (me.Key == "me.changelog" && shell.Dots.Changelog) { <partial name="_NavDot" /> }</a></li>
+                <li><a class="k-more-link" href="@Url.Content("~" + me.Href)" data-nav="@me.Key"@(me.Key == "me.admin" ? " data-admin-link" : "")@(me.Key == "me.notifications" ? " data-notifications-link" : "") aria-current="@(shell.Section == me.Href.Trim('/') ? "page" : null)">@L[me.LabelKey]@if (me.Key == "me.changelog" && shell.Dots.Changelog) { <partial name="_NavDot" /> }@if (me.Key == "me.notifications" && shell.UnreadAlerts is int unreadAlerts and > 0) { <span class="k-notify-badge" data-notify-unread><span class="k-sr">@L["Notify.Inbox.UnreadMark"]: </span>@(unreadAlerts > 99 ? "99+" : unreadAlerts.ToString(CultureInfo.InvariantCulture))</span> }</a></li>
             }
             @if (shell.SignedIn)
             {

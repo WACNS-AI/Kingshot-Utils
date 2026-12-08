@@ -35,6 +35,8 @@ public static class NotifySettings
     public static readonly SettingKey<int> RetryMaxAttempts = new("notify.retry.max_attempts");
     public static readonly SettingKey<IReadOnlyList<int>> RetryDelaysMinutes = new("notify.retry.delays_minutes");
     public static readonly SettingKey<int> InboxRetentionDays = new("notify.inbox.retention_days");
+    public static readonly SettingKey<int> InboxPageSize = new("notify.inbox.page_size");
+    public static readonly SettingKey<int> InboxCountCacheSeconds = new("notify.inbox.count_cache_seconds");
     public static readonly SettingKey<int> LogRetentionDays = new("notify.log.retention_days");
     public static readonly SettingKey<int> RetentionBatchSize = new("notify.retention.batch_size");
     public static readonly SettingKey<int> GiftCodeReconcileMinutes = new("notify.giftcode.reconcile_minutes");
@@ -64,7 +66,15 @@ public static class NotifySettings
 
         public static readonly IReadOnlyList<string> All =
         [
-            Enabled, DefaultInApp, DefaultPush, AllowsTargets, BatchSeconds, DedupeMinutes, TtlHours, IgnoresQuiet, Priority,
+            Enabled,
+            DefaultInApp,
+            DefaultPush,
+            AllowsTargets,
+            BatchSeconds,
+            DedupeMinutes,
+            TtlHours,
+            IgnoresQuiet,
+            Priority,
         ];
     }
 
@@ -114,6 +124,8 @@ public static class NotifySettings
         );
         yield return Def("notify.cap.push.per_user_per_day", SettingType.Int, 20, ChannelsGroup, "CapPush", 0, 500);
         yield return Def("notify.inbox.retention_days", SettingType.Int, 30, ChannelsGroup, "InboxRetention", 1, 365, "days");
+        yield return Def("notify.inbox.page_size", SettingType.Int, 20, ChannelsGroup, "InboxPageSize", 5, 100);
+        yield return Def("notify.inbox.count_cache_seconds", SettingType.Int, 30, ChannelsGroup, "InboxCountCache", 0, 600, "s");
         yield return Def("notify.log.retention_days", SettingType.Int, 14, ChannelsGroup, "LogRetention", 1, 90, "days");
         yield return Def("notify.retention.batch_size", SettingType.Int, 1000, ChannelsGroup, "RetentionBatch", 100, 10000);
         yield return Def("notify.jobs.code_expiring.enabled", SettingType.Bool, true, ChannelsGroup, "JobCodeExpiring");

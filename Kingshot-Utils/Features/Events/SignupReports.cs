@@ -76,6 +76,7 @@ public static class SignupReports
                 s.Note ?? "",
                 s.Attendance ?? "",
                 s.CreatedUtc.ToString("yyyy-MM-dd HH:mm", inv),
+                s.State == SignupState.Waitlist ? "waitlist" : "in",
             ];
             sb.AppendJoin(',', cells.Select(Cell)).Append("\r\n");
         }

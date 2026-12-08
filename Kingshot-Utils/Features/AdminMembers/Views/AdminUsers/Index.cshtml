@@ -371,6 +371,17 @@
                                 <time datetime="@ends.ToString("O", CultureInfo.InvariantCulture)" data-local="both">@ends.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) UTC</time>
                             }
                         </dd>
+                        <dt>@L["Admin.Users.Verification"]</dt>
+                        <dd data-user-verification="@(u.VerificationMethod ?? (u.LinkedGovernorId is null ? "none" : "linked"))">
+                            @if (u.VerificationMethod is { } vm)
+                            {
+                                @string.Format(L["Admin.Users.VerifiedBy"].Value, L["Verify.Method." + vm].Value, (u.VerifiedUtc ?? DateTime.UtcNow).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))
+                            }
+                            else
+                            {
+                                @L[u.LinkedGovernorId is null ? "Admin.Users.VerifyNone" : "Admin.Users.VerifyLinked"]
+                            }
+                        </dd>
                         <dt>@L["Admin.Users.LastSeen"]</dt>
                         <dd>
                             @if (u.LastSeenUtc is { } seen)
@@ -386,6 +397,20 @@
                         <dd><span class="k-num" data-user-refreshes="@u.Refreshes24h">@u.Refreshes24h.ToString(CultureInfo.CurrentCulture)</span></dd>
                     </dl>
 
+                    @if (u.LinkedGovernorId is not null)
+                    {
+                        <form method="post" action="/admin/users/@u.Id/@(u.VerificationMethod is null ? "verify" : "unverify")" class="k-mem-form" data-verification-form="@(u.VerificationMethod is null ? "grant" : "revoke")" novalidate>
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="q" value="@q" />
+                            <input type="hidden" name="page" value="@users.Page" />
+                            <k-field label="@L["Admin.Users.VerifyReason"].Value">
+                                <input id="vreason-@u.Id" name="reason" type="text" dir="auto" maxlength="200" autocomplete="off" required />
+                            </k-field>
+                            <div class="k-mem-actions">
+                                <k-button type="submit" kind="glass" data-action="@(u.VerificationMethod is null ? "verify" : "unverify")">@L[u.VerificationMethod is null ? "Admin.Users.VerifyGrant" : "Admin.Users.VerifyRevoke"]</k-button>
+                            </div>
+                        </form>
+                    }
                     <div class="k-mem-actions">
                         <k-button kind="glass" href="@($"/admin/traffic?range=30d&user={u.Id}")" data-user-traffic>@L["Admin.Users.Requests"]</k-button>
                         @if (!u.IsOwner)

@@ -40,6 +40,7 @@ public sealed class AdminEventsController(
         "reopened",
         "note",
         "attendance",
+        "promoted",
         "lineup-suggested",
         "lineup-moved",
         "lineup-published",
@@ -57,6 +58,7 @@ public sealed class AdminEventsController(
         "already",
         "invalid-answer",
         "note",
+        "not-waiting",
         "lineup-no-teams",
         "lineup-move",
     ];
@@ -83,7 +85,7 @@ public sealed class AdminEventsController(
         return new AdminEventsVm(
             form,
             all,
-            list.Select(e => new AdminEventRow(e, byId.GetValueOrDefault(e.TypeId), counts.GetValueOrDefault(e.Id))).ToList(),
+            list.Select(e => new AdminEventRow(e, byId.GetValueOrDefault(e.TypeId), counts.GetValueOrDefault(e.Id)?.In ?? 0, counts.GetValueOrDefault(e.Id)?.Waiting ?? 0)).ToList(),
             errors,
             done
         );
@@ -194,7 +196,9 @@ public sealed class AdminEventsController(
     )
     {
         var s = await settings.GetAsync(ct);
-        var list = await signups.ListAsync(ev.Id, ct);
+        var all = await signups.ListAllAsync(ev.Id, ct);
+        var list = all.Where(x => x.State == SignupState.In).ToList();
+        var waitlist = all.Where(x => x.State == SignupState.Waitlist).ToList();
         var culture = CultureInfo.CurrentUICulture;
         var url = AbsoluteUrl("/sign-ups/" + ev.Code);
         var summary = SignupReports.ChatSummary(
@@ -220,7 +224,8 @@ public sealed class AdminEventsController(
             reliability,
             errors,
             done,
-            type.HasTeams ? LineupVm.Arrange(type, list, await lineups.GetAsync(ev.Id, ct)) : null
+            type.HasTeams ? LineupVm.Arrange(type, list, await lineups.GetAsync(ev.Id, ct)) : null,
+            waitlist
         );
     }
 
@@ -245,8 +250,9 @@ public sealed class AdminEventsController(
             "note",
             "attendance",
             "signed_up_utc",
+            "state",
         ];
-        var csv = SignupReports.Csv(await signups.ListAsync(ev.Id, ct), header);
+        var csv = SignupReports.Csv(await signups.ListAllAsync(ev.Id, ct), header);
         var name = $"{type.Slug}-{ev.StartsUtc.ToString("yyyy-MM-dd-HHmm", CultureInfo.InvariantCulture)}.csv";
         // A byte-order mark so spreadsheet apps read Arabic names as UTF-8.
         return File(Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(csv)).ToArray(), "text/csv; charset=utf-8", name);
@@ -310,6 +316,16 @@ public sealed class AdminEventsController(
             return Back(id, "error=missing");
         await signups.RemoveAsync(signupId, ct);
         return Back(id, "done=removed");
+    }
+
+    /// <summary>"Promote now": moves a waiting entry in even over the cap.</summary>
+    [HttpPost("{id:long}/signups/{signupId:long}/promote")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Promote(long id, long signupId, CancellationToken ct)
+    {
+        if (await signups.GetAsync(signupId, ct) is not { } s || s.EventId != id)
+            return Back(id, "error=missing");
+        return Back(id, await signups.PromoteNowAsync(signupId, ct) ? "done=promoted" : "error=not-waiting", "#waitlist");
     }
 
     [HttpPost("{id:long}/signups/{signupId:long}/attendance")]

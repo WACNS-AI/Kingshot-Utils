@@ -1,0 +1,27 @@
+@* The chart's numbers as a table, one row per drawn day and one column per line (the same rows the svg draws). Model: the plot, its title,
+   and how a value and a day read. *@
+@using Kingshot_Utils.Features.Intel.Charts
+@model (ChartPlot Plot, string Title, Func<double, string> Value, Func<DateOnly, string> Day)
+<k-table caption="@Model.Title" stack-below="0">
+    <thead>
+        <tr>
+            <th>@L["History.Column.Day"]</th>
+            @foreach (var line in Model.Plot.Lines)
+            {
+                <th dir="auto">@line.Label</th>
+            }
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var row in Model.Plot.Rows)
+        {
+            <tr>
+                <td dir="ltr">@Model.Day(row.Day)</td>
+                @foreach (var value in row.Values)
+                {
+                    <td class="k-num" dir="@(value is null ? null : "ltr")">@(value is { } v ? Model.Value(v) : L["Chart.NoValue"].Value)</td>
+                }
+            </tr>
+        }
+    </tbody>
+</k-table>

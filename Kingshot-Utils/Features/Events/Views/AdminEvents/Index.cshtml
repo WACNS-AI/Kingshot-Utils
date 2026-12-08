@@ -63,7 +63,7 @@
                         <tr data-admin-event="@e.Code">
                             <th scope="row" data-label="@L["Admin.Events.Type"]"><a href="/admin/events/@e.Id.ToString(inv)" dir="auto">@(r.Type?.Name(culture) ?? "—")</a></th>
                             <td class="k-gx-mute" data-label="@L["Admin.Events.Starts"]">@Html.LocalTime(UtcTime.Iso(e.StartsUtc))</td>
-                            <td class="k-num" data-label="@L["Admin.Events.Signups"]">@r.Count.ToString("N0", NumberHtmlExtensions.DisplayFormat())</td>
+                            <td class="k-num" data-label="@L["Admin.Events.Signups"]">@r.Count.ToString("N0", NumberHtmlExtensions.DisplayFormat())@if (r.Waiting > 0) { <br/><span class="k-gx-small" data-admin-event-waiting>@L["Signups.Waiting", r.Waiting.ToString("N0", NumberHtmlExtensions.DisplayFormat())]</span> }</td>
                             <td data-label="@L["Admin.Events.State"]"><span class="k-badge @(state switch { "cancelled" => "k-badge--loss", "closed" => "", "rule" => "k-badge--info", _ => "k-badge--win" })">@L[$"Admin.Events.State.{state}"]</span></td>
                         </tr>
                     }

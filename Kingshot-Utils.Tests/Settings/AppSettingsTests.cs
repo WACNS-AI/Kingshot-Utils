@@ -57,7 +57,7 @@ public class AppSettingsTests
 
     private static Rig Create()
     {
-        var f = new SiteFactory();
+        var f = new SiteFactory().WithPlansPageAtDefault();
         var db = f.Services.GetRequiredService<IMySqlDb>();
         var events = new Capture();
         var clock = new FakeTimeProvider(new DateTimeOffset(2026, 12, 7, 10, 0, 0, TimeSpan.Zero));
@@ -324,7 +324,7 @@ public class AppSettingsTests
     [Fact]
     public async Task The_json_type_round_trips()
     {
-        using var f = new SiteFactory();
+        using var f = new SiteFactory().WithPlansPageAtDefault();
         var def = new SettingDef("test.blob", SettingType.Json, JsonDocument.Parse("{\"a\":1}").RootElement.Clone(), "test", "L", "H");
         var s = new AppSettings(f.Services.GetRequiredService<IMySqlDb>(), new Capture(), f.Services.GetRequiredService<ISecretProtector>(), [def]);
         Assert.True((await s.SetAsync("test.blob", "{\"b\":[1,2]}", "owner")).Ok);
@@ -335,7 +335,7 @@ public class AppSettingsTests
     [Fact]
     public async Task The_service_is_registered_and_the_table_exists()
     {
-        using var f = new SiteFactory();
+        using var f = new SiteFactory().WithPlansPageAtDefault();
         Assert.IsType<AppSettings>(f.Services.GetRequiredService<ISettings>());
         Assert.Equal(0, await f.Services.GetRequiredService<IMySqlDb>().ExecuteScalarAsync<int>("SELECT COUNT(*) FROM app_settings"));
     }

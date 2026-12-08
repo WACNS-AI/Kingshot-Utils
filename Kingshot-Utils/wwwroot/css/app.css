@@ -56,6 +56,7 @@
     --k-text-2xl: 1.75rem;
     --k-text-3xl: 2.25rem;
     --k-text-4xl: 3rem;
+    --k-num-hero: clamp(2.5rem, 10vw, 4.5rem);
 
     --k-lh-tight: 1.15;
     --k-lh-snug: 1.3;
@@ -3488,6 +3489,100 @@
   .k-chart-data-body {
     margin-block-start: var(--k-space-3);
   }
+
+  /* Intel chart (Intel/_Chart): tabs and range chips above the frame, a server-drawn svg inside it. The time axis always runs left to
+     right (the plot is dir="ltr"); the tabs and chips follow the page. */
+  .k-ichart {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--k-space-4);
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  .k-ichart > * {
+    min-inline-size: 0;
+  }
+
+  .k-ichart-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--k-space-3);
+  }
+
+  .k-ichart-nav > * {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  .k-ichart-nav .k-tabs {
+    min-inline-size: 0;
+    border-block-end: 0;
+  }
+
+  .k-ichart-ranges {
+    display: flex;
+    gap: var(--k-space-2);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .k-ichart-ranges::-webkit-scrollbar {
+    display: none;
+  }
+
+  .k-ichart .k-tab[aria-disabled="true"] {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .k-ichart-svg {
+    display: block;
+    overflow: visible;
+  }
+
+  .k-ichart-grid {
+    stroke: var(--k-line);
+    stroke-width: 1;
+    stroke-dasharray: 2 3;
+  }
+
+  .k-ichart-axis,
+  .k-ichart-end {
+    font-size: 9px;
+  }
+
+  .k-ichart-axis {
+    fill: var(--k-text-2);
+  }
+
+  .k-ichart-line {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .k-ichart-dot {
+    fill: currentColor;
+    stroke: var(--k-surface);
+    stroke-width: 1.5;
+  }
+
+  .k-ichart-end {
+    fill: currentColor;
+    font-weight: 650;
+  }
+
+  .k-ichart-note {
+    margin: 0;
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
 }
 /* Countdown tiles and the phase bar. A tile is a frosted block with a big number over a small unit name (the approved
    "segmented countdown"). The number is a strip of digit cells: when a digit changes, the old and the new one are stacked in
@@ -3951,20 +4046,6 @@
   .k-spot-opt--more .k-spot-title {
     color: var(--k-accent-2);
     font-weight: 600;
-  }
-
-  /* The per-type suggestion popup under a search field (js/features/live-search.js); its rows reuse .k-spot-opt. */
-  .k-suggest {
-    margin-block-start: var(--k-space-2);
-    padding: var(--k-space-1);
-    overflow: hidden;
-    border: 1px solid var(--k-line-strong);
-    border-radius: var(--k-radius-md);
-    background: var(--k-surface);
-  }
-
-  .k-suggest[hidden] {
-    display: none;
   }
 
   .k-spot-keys {
@@ -5064,24 +5145,9 @@
     margin-block: var(--k-space-4);
   }
 
-  .k-ally-lede,
-  .k-ally-count,
-  .k-ally-note,
   .k-ally-hint {
     color: var(--k-text-2);
     font-size: var(--k-text-sm);
-  }
-
-  .k-ally-list {
-    display: grid;
-    gap: var(--k-space-1);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .k-ally-cross {
-    margin-block-start: var(--k-space-4);
   }
 
   .k-ally-section {
@@ -5925,6 +5991,13 @@
     text-decoration: none;
   }
 
+  .k-su-row__aside {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-2);
+  }
+
   .k-su-row__title {
     font-weight: 650;
   }
@@ -6245,6 +6318,22 @@
   .k-gifts__progress {
     font-size: var(--k-text-xl);
     font-weight: 700;
+  }
+
+  .k-receipts {
+    display: grid;
+    gap: var(--k-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    width: 100%;
+  }
+
+  .k-receipts__item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-2);
   }
 
   .k-gifts__heading {
@@ -7599,29 +7688,52 @@
     font-weight: 400;
   }
 
-  /* The score is a stat value (so the count-up finds it) but plain, not the hero's gradient. */
+  /* The score is a stat value (so the count-up finds it) but plain, not the hero's gradient: a scoreboard numeral. */
   .k-card--hero .k-stat__value.k-kvk-score {
     background-image: none;
     -webkit-background-clip: border-box;
     background-clip: border-box;
     -webkit-text-fill-color: currentcolor;
     color: var(--k-text);
-    font-size: var(--k-text-2xl);
+    font-size: var(--k-num-hero);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    white-space: nowrap;
     unicode-bidi: isolate;
   }
 
-  .k-kvk-vs {
-    align-self: center;
-    color: var(--k-text-2);
-    font-size: var(--k-text-xs);
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+  :lang(ar) .k-card--hero .k-stat__value.k-kvk-score {
+    letter-spacing: 0;
   }
 
-  :lang(ar) .k-kvk-vs {
-    letter-spacing: 0;
-    text-transform: none;
+  /* The centre seal: the crest's pointed shield with "VS" (Latin in every language), the tally under it. */
+  .k-kvk-center {
+    display: grid;
+    justify-items: center;
+    align-self: center;
+    gap: var(--k-space-1);
+  }
+
+  .k-kvk-seal {
+    display: grid;
+    place-items: center;
+    inline-size: 2.5rem;
+    block-size: 2.875rem;
+    clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%);
+    background: var(--k-accent);
+    color: var(--k-on-accent);
+  }
+
+  .k-kvk-seal__vs {
+    margin-block-end: 0.25rem;
+    font-size: var(--k-text-xs);
+    font-weight: 800;
+  }
+
+  .k-kvk-tally {
+    font-size: var(--k-text-lg);
+    font-weight: 800;
   }
 
   .k-kvk-verdict {
@@ -7630,6 +7742,36 @@
     gap: var(--k-space-1) var(--k-space-4);
     margin: 0;
     font-weight: 600;
+  }
+
+  .k-kvk-verdict__sep {
+    color: var(--k-text-2);
+  }
+
+  .k-kvk-part {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--k-space-2);
+  }
+
+  .k-kvk-part--good {
+    color: var(--k-win);
+  }
+
+  .k-kvk-part--warn,
+  .k-kvk-part--bad {
+    color: var(--k-loss);
+  }
+
+  .k-kvk-part--neutral {
+    color: var(--k-text);
+  }
+
+  .k-kvk-part__asof {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+    font-weight: 400;
   }
 
   .k-kvk-verdict-lead--ahead {
@@ -7675,8 +7817,8 @@
     background: var(--k-line);
   }
 
-  .k-kvk-split--sm {
-    block-size: 0.375rem;
+  .k-kvk-split--bar {
+    block-size: 0.75rem;
   }
 
   .k-kvk-split__us {
@@ -7723,9 +7865,9 @@
     margin-block: var(--k-space-5) var(--k-space-4);
   }
 
+  /* Prep days: a shield badge and the day's name, then the mirrored bar. Rows stay tall enough for a thumb. */
   .k-kvk-days {
     display: grid;
-    grid-template-columns: 1fr;
     gap: var(--k-space-3);
     margin: 0;
     padding: 0;
@@ -7734,9 +7876,11 @@
 
   .k-kvk-day {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: 5rem minmax(0, 1fr);
+    align-items: start;
     gap: var(--k-space-3);
-    padding: var(--k-space-4);
+    min-block-size: 4.5rem;
+    padding: var(--k-space-3) var(--k-space-4);
     border: 1px solid var(--k-line);
     border-radius: var(--k-radius-lg);
     background: var(--k-surface);
@@ -7755,27 +7899,31 @@
     box-shadow: 0 0 0 1px var(--k-accent);
   }
 
-  .k-kvk-day__badge {
+  .k-kvk-day__id {
     display: grid;
-    place-items: center;
-    inline-size: 2.5rem;
-    block-size: 2.5rem;
-    border-radius: var(--k-radius-md);
-    background: var(--k-line);
-    color: var(--k-text);
-    font-family: var(--k-font-display);
-    font-weight: 800;
+    justify-items: center;
+    gap: var(--k-space-1);
+    text-align: center;
   }
 
-  .k-kvk-day--live .k-kvk-day__badge {
-    background: var(--k-accent);
-    color: var(--k-on-accent);
+  .k-kvk-day__theme {
+    color: var(--k-text-2);
+    font-size: var(--k-text-xs);
+    font-weight: 600;
+    overflow-wrap: anywhere;
   }
 
   .k-kvk-day__body {
     display: grid;
-    gap: var(--k-space-2);
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--k-space-2) var(--k-space-3);
     min-inline-size: 0;
+  }
+
+  .k-kvk-day__head,
+  .k-kvk-day__body > .k-kvk-when {
+    grid-column: 1 / -1;
   }
 
   .k-kvk-day__head {
@@ -7787,24 +7935,153 @@
     font-size: var(--k-text-sm);
   }
 
-  .k-kvk-day__scores {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--k-space-2);
-  }
-
-  .k-kvk-day__score--lead {
+  .k-kvk-day__margin {
     font-weight: 700;
+    white-space: nowrap;
   }
 
-  /* Head to head: mirrored bars, home growing from the middle toward the start, the opponent toward the end. */
+  .k-kvk-day__margin[data-margin="us"] {
+    color: var(--k-win);
+  }
+
+  .k-kvk-day__margin[data-margin="them"] {
+    color: var(--k-loss);
+  }
+
+  /* The mirrored bar: our score at the start, theirs at the end, the split between. On a phone the scores sit under the bar. */
+  .k-kvk-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--k-space-1) var(--k-space-3);
+    direction: ltr;
+  }
+
+  .k-kvk-bar .k-kvk-split {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .k-kvk-bar__score {
+    grid-row: 2;
+    font-size: var(--k-text-sm);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .k-kvk-bar__score--opp {
+    text-align: end;
+  }
+
+  .k-kvk-bar__score--lead {
+    font-weight: 800;
+  }
+
+  .k-kvk-check {
+    color: var(--k-win);
+    font-weight: 800;
+  }
+
+  .k-kvk-track {
+    display: block;
+    grid-column: 1 / -1;
+    block-size: 0.75rem;
+    border-radius: var(--k-radius-pill);
+  }
+
+  .k-kvk-track--empty {
+    border: 1px dashed var(--k-line);
+  }
+
+  /* The shield badge: the crest's pointed shield, the one angular shape. The state is an icon in the corner, never colour alone. */
+  .k-shield {
+    --k-shield-w: 1.75rem;
+    --k-shield-c: var(--k-text-2);
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    inline-size: var(--k-shield-w);
+    block-size: calc(var(--k-shield-w) * 1.15);
+    color: var(--k-shield-c);
+  }
+
+  .k-shield::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--k-line);
+    clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%);
+  }
+
+  .k-shield--board {
+    --k-shield-w: 2.25rem;
+  }
+
+  .k-shield__num {
+    position: relative;
+    margin-block-end: 0.15rem;
+    color: var(--k-text);
+    font-size: var(--k-text-sm);
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .k-shield__mark {
+    position: absolute;
+    inset-block-start: -0.25rem;
+    inset-inline-end: -0.4rem;
+    inline-size: 0.95rem;
+    block-size: 0.95rem;
+    padding: 1px;
+    border-radius: 50%;
+    background: var(--k-surface);
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .k-shield__dot {
+    fill: currentcolor;
+    stroke: none;
+  }
+
+  .k-shield--won {
+    --k-shield-c: var(--k-win);
+  }
+
+  .k-shield--lost {
+    --k-shield-c: var(--k-loss);
+  }
+
+  .k-shield--live {
+    --k-shield-c: var(--k-accent);
+  }
+
+  .k-shield--live::before {
+    background: var(--k-accent);
+  }
+
+  .k-shield--live .k-shield__num {
+    color: var(--k-on-accent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .k-shield__dot {
+      animation: k-kvk-pulse 1.6s var(--k-ease-in-out) infinite;
+    }
+  }
+
+  /* Head to head, mirrored: the label in the middle, ours at the start and theirs at the end, bars growing outward from the label. */
   .k-h2h {
     display: grid;
-    gap: var(--k-space-4);
+    gap: var(--k-space-3);
   }
 
   .k-h2h__names {
     display: flex;
+    align-items: center;
     justify-content: space-between;
     gap: var(--k-space-2);
     direction: ltr;
@@ -7821,50 +8098,55 @@
 
   .k-h2h__row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-areas:
-      "label label"
-      "hval oval"
-      "hbar obar";
-    gap: var(--k-space-1) var(--k-space-2);
+    grid-template-columns: minmax(0, 1fr) 5.5rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0 var(--k-space-2);
+    min-block-size: 3.5rem;
     direction: ltr;
   }
 
   .k-h2h__label {
-    grid-area: label;
     color: var(--k-text-2);
-    font-size: var(--k-text-sm);
+    font-size: var(--k-text-xs);
+    text-align: center;
+  }
+
+  .k-h2h__side {
+    display: grid;
+    gap: var(--k-space-1);
+    min-inline-size: 0;
+  }
+
+  .k-h2h__side--home .k-h2h__value {
+    text-align: end;
+  }
+
+  .k-h2h__side--opp .k-h2h__value {
+    text-align: start;
   }
 
   .k-h2h__value {
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
 
-  .k-h2h__value--home {
-    grid-area: hval;
-    text-align: start;
-  }
-
-  .k-h2h__value--opp {
-    grid-area: oval;
-    text-align: end;
+  .k-h2h__side--lead .k-h2h__value {
+    font-weight: 800;
   }
 
   .k-h2h__track {
     display: flex;
-    block-size: 0.5rem;
+    block-size: 0.625rem;
     background: var(--k-line);
   }
 
   .k-h2h__track--home {
-    grid-area: hbar;
     justify-content: flex-end;
     border-start-start-radius: var(--k-radius-pill);
     border-end-start-radius: var(--k-radius-pill);
   }
 
   .k-h2h__track--opp {
-    grid-area: obar;
     justify-content: flex-start;
     border-start-end-radius: var(--k-radius-pill);
     border-end-end-radius: var(--k-radius-pill);
@@ -7970,23 +8252,35 @@
     background: var(--k-surface-glass);
   }
 
-  @media (min-width: 768px) {
-    .k-card--hero .k-stat__value.k-kvk-score {
-      font-size: var(--k-text-4xl);
-    }
-
-    .k-kvk-days {
-      grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-    }
-
+  @media (min-width: 720px) {
     .k-kvk-day {
-      grid-template-columns: 1fr;
+      grid-template-columns: 7rem minmax(0, 1fr);
+    }
+
+    .k-kvk-bar {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+
+    .k-kvk-bar .k-kvk-split {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .k-kvk-bar__score {
+      grid-row: 1;
+      font-size: var(--k-text-md);
+    }
+
+    .k-kvk-split--bar {
+      block-size: 0.875rem;
     }
 
     .k-h2h__row {
-      grid-template-columns: 6rem 5.5rem minmax(0, 1fr) minmax(0, 1fr) 5.5rem;
-      grid-template-areas: "label hval hbar obar oval";
-      align-items: center;
+      grid-template-columns: minmax(0, 1fr) 9rem minmax(0, 1fr);
+    }
+
+    .k-h2h__label {
+      font-size: var(--k-text-sm);
     }
   }
 }
@@ -8062,7 +8356,7 @@
     justify-self: start;
   }
 }
-/* Players pages: search results, the profile (pass, stats, ranks, heroes) and compare. Cards, rows, folds, tables, pager and
+/* Players pages: the profile (pass, stats, ranks, heroes) and compare. Cards, rows, folds, tables, pager and
    stats come from the shared components; this is only how they are arranged here. */
 @layer k-pages {
   .k-players-search {
@@ -8082,18 +8376,15 @@
   }
 
   .k-players-note,
-  .k-players-sub,
-  .k-players-cross {
+  .k-players-sub {
     color: var(--k-text-2);
     font-size: var(--k-text-sm);
   }
 
-  .k-players-note,
-  .k-players-cross {
+  .k-players-note {
     margin-block: var(--k-space-3);
   }
 
-  .k-players-list,
   .k-hero-list {
     display: grid;
     gap: var(--k-space-1);
@@ -8104,28 +8395,6 @@
 
   .k-hero-list {
     gap: var(--k-space-3);
-  }
-
-  /* A search hit: the row link, then (outside it) the kingdom and alliance links and the copy button. */
-  .k-player-hit {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--k-space-1) var(--k-space-2);
-  }
-
-  .k-player-hit > .k-row {
-    flex: 1 1 14rem;
-    min-inline-size: 0;
-  }
-
-  .k-player-hit__actions {
-    display: flex;
-    flex: none;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--k-space-2);
-    margin-inline-start: auto;
   }
 
   /* Profile */
@@ -8321,7 +8590,7 @@
     }
   }
 }
-/* Scout hub and the history component (Views/Shared/Components/History). Small on purpose: cards, rows, folds, the chart frame
+/* The compare page (Intel) and the history component (Views/Shared/Components/History). Small on purpose: cards, rows, folds, the chart frame
    and the table do the work; this only lays the pieces out. */
 @layer k-pages {
   .k-scout {
@@ -8355,12 +8624,6 @@
   .k-scout-form .k-input {
     inline-size: 100%;
     min-inline-size: 0;
-  }
-
-  .k-scout-jumps {
-    display: grid;
-    margin-inline: calc(var(--k-space-4) * -1);
-    inline-size: calc(100% + var(--k-space-4) * 2);
   }
 
   .k-scout-history {
@@ -8507,6 +8770,61 @@
     min-inline-size: 0;
   }
 }
+
+/* The preview of a signed-out visitor: a chip, the header, a few lines, the share card and one sign-in panel. */
+@layer k-pages {
+  .k-preview {
+    display: grid;
+    gap: var(--k-space-4);
+    justify-items: start;
+    line-height: var(--k-lh-body);
+  }
+
+  .k-preview > * {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  .k-preview-verdicts {
+    display: grid;
+    gap: var(--k-space-2);
+    margin: 0;
+    padding-inline-start: var(--k-space-5);
+  }
+
+  .k-preview-card {
+    inline-size: 100%;
+    block-size: auto;
+    border-radius: var(--k-radius-lg);
+  }
+
+  .k-preview-note {
+    margin: 0;
+  }
+
+  .k-preview-panel {
+    display: grid;
+    justify-items: start;
+    gap: var(--k-space-3);
+    inline-size: 100%;
+    padding: var(--k-space-4);
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-radius-lg);
+    background: var(--k-surface-glass);
+  }
+
+  .k-preview-panel__title,
+  .k-preview-panel__text {
+    margin: 0;
+  }
+
+  @media (max-width: 47.98rem) {
+    .k-preview-panel {
+      position: sticky;
+      inset-block-end: calc(var(--k-tabbar-h) + var(--k-space-4) + var(--k-safe-bottom));
+    }
+  }
+}
 /* "Viewing as" bar: the owner's view-as session, inside the sticky top bar. Tokens only; logical properties keep it RTL-safe. */
 @layer k-components {
   .k-viewas {
@@ -8584,5 +8902,153 @@
 
   .k-ladder__action {
     min-block-size: 44px;
+  }
+}
+/* Notifications page (/notifications): inbox, alert settings, and the unread badge in the account menu. Logical properties only. */
+@layer k-pages {
+  .k-notify-stack,
+  .k-notify-form,
+  .k-notify-inbox,
+  .k-notify-sec,
+  .k-notify-group {
+    display: grid;
+    gap: var(--k-space-4);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .k-notify-inbox,
+  .k-notify-sec {
+    padding: var(--k-space-5);
+  }
+
+  .k-notify-head,
+  .k-notify-times {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--k-space-3);
+  }
+
+  .k-notify-count,
+  .k-notify-foot,
+  .k-notify-help,
+  .k-notify-pref-help,
+  .k-notify-body,
+  .k-notify-time {
+    margin: 0;
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-notify-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-notify-item + .k-notify-item,
+  .k-notify-pref {
+    border-block-start: 1px solid var(--k-line);
+  }
+
+  .k-notify-row {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: var(--k-space-3);
+    inline-size: 100%;
+    min-block-size: var(--k-tap);
+    padding: var(--k-space-3) var(--k-space-2);
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .k-notify-dot {
+    inline-size: 0.6rem;
+    block-size: 0.6rem;
+    margin-block-start: 0.4rem;
+    border-radius: 50%;
+  }
+
+  [data-unread="true"] .k-notify-dot {
+    background: var(--k-accent);
+  }
+
+  [data-unread="true"] .k-notify-title {
+    font-weight: 700;
+  }
+
+  .k-notify-text {
+    display: grid;
+    gap: var(--k-space-1);
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .k-notify-legend {
+    color: var(--k-text-2);
+    font-weight: 600;
+  }
+
+  .k-notify-pref {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--k-space-2) var(--k-space-4);
+    padding-block: var(--k-space-3);
+  }
+
+  .k-notify-pref-name {
+    margin: 0;
+    font-weight: 500;
+  }
+
+  .k-notify-pref-cells {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--k-space-4);
+  }
+
+  .k-notify-pref-extra {
+    flex-basis: 100%;
+  }
+
+  .k-notify-badge {
+    margin-inline-start: var(--k-space-2);
+    padding: 0 var(--k-space-2);
+    border-radius: var(--k-radius-pill);
+    background: var(--k-accent);
+    color: var(--k-on-accent);
+    font-size: var(--k-text-xs);
+    font-weight: 700;
+  }
+}
+/* Faster verification (/account/verify): the code in large type and the line that says how the check went. Logical properties only. */
+@layer k-components {
+  .k-verify-code {
+    margin: 0;
+    padding-block: var(--k-space-3);
+    padding-inline: var(--k-space-5);
+    border: 1px dashed var(--k-line);
+    border-radius: var(--k-radius-lg);
+    background: var(--k-surface);
+    font-family: var(--k-font-mono); /* Latin code */
+    font-size: var(--k-text-3xl, 2rem);
+    letter-spacing: 0.25em; /* Latin code */
+    text-align: center;
+    user-select: all;
+  }
+
+  .k-verify-status {
+    margin: 0;
+    min-block-size: 1.5em;
   }
 }

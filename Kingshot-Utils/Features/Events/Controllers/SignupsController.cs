@@ -29,7 +29,8 @@ public sealed class SignupsController(
     TimeProvider time,
     IMeAccessor meAccessor,
     IEligibility eligibility,
-    ISettings catalog
+    ISettings catalog,
+    ISignupsQuery signupsQuery
 ) : Controller
 {
     /// <summary>The entry cookie: <c>ks_sv_{code}</c>, scoped to <c>/sign-ups</c> so the list pages can read it too.</summary>
@@ -42,6 +43,7 @@ public sealed class SignupsController(
     [
         "saved",
         "saved-unverified",
+        "waitlisted",
         "updated",
         "withdrawn",
         "invalid-id",
@@ -114,14 +116,73 @@ public sealed class SignupsController(
         return rows.Select(e => new SignupListItem(
                 e,
                 all[e.TypeId],
-                counts.GetValueOrDefault(e.Id),
-                e.IsOpen(now) && all[e.TypeId].Enabled
+                counts.GetValueOrDefault(e.Id)?.In ?? 0,
+                e.IsOpen(now) && all[e.TypeId].Enabled,
+                counts.GetValueOrDefault(e.Id)?.Waiting ?? 0
             ))
             .ToList();
     }
 
     private async Task<bool> HasUpcomingAsync(long typeId, DateTime now, int horizonDays, CancellationToken ct) =>
         await events.NextForTypeAsync(typeId, now, ct) is { } next && next.StartsUtc < now.AddDays(horizonDays);
+
+    /// <summary>
+    /// My sign-ups: the entries bound to the account (upcoming or past) and, below, what this browser remembers. A signed-in visitor's
+    /// <c>ks_sv_</c> entries of their own linked player are bound to the account first (when <c>events.my_signups_adopt_cookies</c> is on).
+    /// </summary>
+    [HttpGet("mine")]
+    public async Task<IActionResult> Mine(string? tab, int? page, CancellationToken ct)
+    {
+        Response.Headers.CacheControl = "private, no-store";
+        var me = await meAccessor.GetAsync(ct);
+        var past = tab == "past";
+        var device = new List<DeviceEntry>();
+        var adopt = me.IsSignedIn && await catalog.GetAsync(EventSettings.MySignupsAdoptCookies, ct);
+        foreach (var (code, token) in SignupCookies.Entries(Request.Cookies, PageRequest.MaxSize))
+        {
+            if (await events.GetByCodeAsync(code, ct) is not { Cancelled: false } ev || await types.GetAsync(ev.TypeId, ct) is not { } type)
+                continue;
+            if (await signups.FindByTokenAsync(ev.Id, token, ct) is not { } row)
+                continue;
+            if (me.UserId is { } uid && row.UserId == uid)
+            {
+                // Already the account's own entry: the account carries the edit right, so the cookie is dropped.
+                DropCookies(ev);
+                continue;
+            }
+            if (adopt && await TryAdoptAsync(ev, token, me, ct))
+                continue;
+            device.Add(new DeviceEntry(ev, type, row));
+        }
+
+        var size = (await settings.GetAsync(ct)).ListPageSize;
+        var entries = me.IsSignedIn
+            ? await signupsQuery.MineAsync(me, past, PageRequest.From(page, size), ct)
+            : Paged<MySignup>.Of([], 0, PageRequest.From(page, size));
+        return View(new MySignupsVm(me.IsSignedIn, me.UserId, past, entries, device.OrderBy(d => d.Event.StartsUtc).ToList(), Now));
+    }
+
+    /// <summary>Binds the visitor's cookie-only entry to their account when it is their own linked player's; drops the cookie when it does.</summary>
+    private async Task<bool> TryAdoptAsync(EventInstance ev, string token, MeContext me, CancellationToken ct)
+    {
+        if (me.UserId is not { } uid)
+            return false;
+        var linked = me.Governors.Select(g => g.GovernorId).Concat(me.Governor is { } primary ? [primary.GovernorId] : []).Distinct();
+        foreach (var governorId in linked)
+        {
+            if (!await signups.AdoptAsync(ev.Id, token, uid, governorId, ct))
+                continue;
+            DropCookies(ev);
+            return true;
+        }
+        return false;
+    }
+
+    private void DropCookies(EventInstance ev)
+    {
+        Response.Cookies.Delete(CookieName(ev), new CookieOptions { Path = CookiePath });
+        Response.Cookies.Delete(LegacyCookieName(ev), new CookieOptions { Path = PagePath(ev) });
+    }
 
     /// <summary>The stable link: always opens the type's next event that has not ended.</summary>
     [HttpGet("next/{slug}")]
@@ -159,6 +220,13 @@ public sealed class SignupsController(
             if (token is not null && await signups.FindByTokenAsync(ev.Id, token, ct) is not null)
                 SetCookie(ev, token, await KeepDaysAsync(ct));
             Response.Cookies.Delete(LegacyCookieName(ev), new CookieOptions { Path = PagePath(ev) });
+        }
+
+        if (token is not null && await catalog.GetAsync(EventSettings.MySignupsAdoptCookies, ct))
+        {
+            var visitor = await meAccessor.GetAsync(ct);
+            if (visitor.IsSignedIn)
+                await TryAdoptAsync(ev, token, visitor, ct);
         }
 
         return await PageAsync(ev, type, token, notice, null, ct);
@@ -220,6 +288,9 @@ public sealed class SignupsController(
             case SignupResult.Saved:
                 SetCookie(ev, outcome.Token!, await KeepDaysAsync(ct));
                 return Redirect($"/sign-ups/{ev.Code}?done={(outcome.Verified ? "saved" : "saved-unverified")}");
+            case SignupResult.Waitlisted:
+                SetCookie(ev, outcome.Token!, await KeepDaysAsync(ct));
+                return Redirect($"/sign-ups/{ev.Code}?done=waitlisted");
             case SignupResult.Updated:
                 return Redirect($"/sign-ups/{ev.Code}?done=updated");
         }
@@ -252,7 +323,7 @@ public sealed class SignupsController(
         var decision = await eligibility.EvaluateAsync(new EligibilityRequest(EligibilityActions.SignupsJoin, null), ct);
         if (!decision.Allowed)
             return await PageAsync(ev, type, token, "not-allowed", null, ct);
-        if (await signups.FindMineAsync(ev.Id, token, me.UserId, ct) is not null || await signups.ListByGovernorsAsync(ev.Id, [actor.Governor.GovernorId], ct) is { Count: > 0 })
+        if (await signups.FindMineAsync(ev.Id, token, me.UserId, ct) is not null || await signups.ExistsAsync(ev.Id, actor.Governor.GovernorId, ct))
             return Redirect($"/sign-ups/{ev.Code}?done=already");
 
         var days = await catalog.GetAsync(EventSettings.QuickJoinPrefillDays, ct);
@@ -283,17 +354,20 @@ public sealed class SignupsController(
 
     [HttpPost("{code}/withdraw")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Withdraw(string code, CancellationToken ct)
+    public async Task<IActionResult> Withdraw(string code, [FromForm] bool account, CancellationToken ct)
     {
         if (await LoadAsync(code, ct) is not ({ } ev, { } type))
             return NotFound();
         var token = TokenOf(ev);
         var me = await meAccessor.GetAsync(ct);
-        switch (await signups.WithdrawAsync(ev, token, me.UserId, ct))
+        // From My sign-ups the target is the account's own entry, never a cookie entry of another player this browser remembers.
+        if (account && me.UserId is null)
+            return Redirect($"/sign-ups/{ev.Code}");
+        switch (await signups.WithdrawAsync(ev, account ? null : token, me.UserId, ct))
         {
             case SignupResult.Updated:
-                Response.Cookies.Delete(CookieName(ev), new CookieOptions { Path = CookiePath });
-                Response.Cookies.Delete(LegacyCookieName(ev), new CookieOptions { Path = PagePath(ev) });
+                if (!account)
+                    DropCookies(ev);
                 return Redirect($"/sign-ups/{ev.Code}?done=withdrawn");
             case SignupResult.Closed:
                 return await PageAsync(ev, type, token, "closed", null, ct);
@@ -402,6 +476,12 @@ public sealed class SignupsController(
             );
         }
 
+        var inCount = await signups.CountAsync(ev.Id, ct);
+        var waiting = await signups.CountWaitingAsync(ev.Id, ct);
+        var full = type.MaxSignups > 0 && inCount >= type.MaxSignups;
+        var canWait = full && type.WaitlistEnabled && (type.WaitlistMax == 0 || waiting < type.WaitlistMax);
+        var position = mine is { State: SignupState.Waitlist } ? await signups.WaitlistPositionAsync(mine.Id, ct) : (int?)null;
+        var byPower = await catalog.GetAsync(EventSettings.WaitlistOrder, ct) == EventSettings.OrderStrongest;
         var siteKey = open && mine is null && actor is null && (await settings.GetAsync(ct)).EventSignupRecaptcha ? await recaptcha.WidgetAsync(ct) : null;
         if (siteKey is not null)
             SecurityHeaders.AllowRecaptcha(HttpContext);
@@ -411,7 +491,7 @@ public sealed class SignupsController(
             new SignupPageVm(
                 ev,
                 type,
-                await signups.CountAsync(ev.Id, ct),
+                inCount,
                 open,
                 mine,
                 mine is null ? null : token,
@@ -423,7 +503,8 @@ public sealed class SignupsController(
                 quick,
                 grid,
                 me.IsSignedIn,
-                actor is not null
+                actor is not null,
+                new WaitlistVm(waiting, full, canWait, position is > 0 ? position : null, byPower)
             )
         );
     }

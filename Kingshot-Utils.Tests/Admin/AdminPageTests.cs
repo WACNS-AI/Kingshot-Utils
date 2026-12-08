@@ -463,12 +463,12 @@ public class AdminPageTests
     {
         using var f = new SiteFactory();
         await f.Services.GetRequiredService<ISiteSettingsService>().SaveAsync(new SiteSettings { PerIpPermitsPerMinute = 2 });
-        var client = f.CreateClient();
+        var client = f.CreateClient(new Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 
         // id=1 fails validation, so these spend rate-limit permits without spending MightPulse calls.
-        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/players/lookup?id=1")).StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/players/lookup?id=1")).StatusCode);
-        var third = await client.GetAsync("/players/lookup?id=1");
+        Assert.Equal(HttpStatusCode.Redirect, (await client.GetAsync("/players/1")).StatusCode);
+        Assert.Equal(HttpStatusCode.Redirect, (await client.GetAsync("/players/1")).StatusCode);
+        var third = await client.GetAsync("/players/1");
 
         Assert.Equal(HttpStatusCode.TooManyRequests, third.StatusCode);
         Assert.Contains("data-problem=\"QuotaExhausted\"", await third.Content.ReadAsStringAsync());
@@ -574,7 +574,7 @@ public class AdminPageTests
         Assert.Equal("New", settings.NameFor("ar"));
 
         owner.SetCookie(".AspNetCore.Culture", "c=ar|uic=ar");
-        var arHtml = await (await owner.GetAsync("/players")).Content.ReadAsStringAsync();
+        var arHtml = await (await owner.GetAsync("/intel")).Content.ReadAsStringAsync();
         Assert.Matches("<title>[^<]*· New</title>", arHtml);
     }
 

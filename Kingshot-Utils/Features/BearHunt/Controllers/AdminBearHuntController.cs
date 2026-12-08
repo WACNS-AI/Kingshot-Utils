@@ -76,7 +76,7 @@ public sealed class AdminBearHuntController(
             .Select(e => new HuntSourceEvent(
                 e,
                 byType.TryGetValue(e.TypeId, out var t) ? t.Name(culture) : "—",
-                counts.GetValueOrDefault(e.Id)
+                counts.GetValueOrDefault(e.Id)?.In ?? 0
             ))
             // Bear Hunt events first: that is what a hunt usually starts from.
             .OrderByDescending(e => byType.TryGetValue(e.Event.TypeId, out var t) && t.Slug == "bear-hunt")

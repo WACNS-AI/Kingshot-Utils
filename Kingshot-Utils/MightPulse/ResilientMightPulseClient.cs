@@ -56,7 +56,8 @@ public sealed class ResilientMightPulseClient(
     ResourceViews? views = null,
     IHttpContextAccessor? http = null,
     IMightPulseSiteSource? siteSource = null,
-    VisitorFetchLane? lane = null
+    VisitorFetchLane? lane = null,
+    Kingshot_Utils.Settings.ISettings? catalog = null
 ) : IMightPulseClient, IMightPulseRefresher
 {
     private const int MaxAttempts = 3;
@@ -234,7 +235,14 @@ public sealed class ResilientMightPulseClient(
 
     // Each resource is stored in its widest form so one stored copy answers every view of it.
     private Task<MightPulseResult<PlayerDto>> Player(PlayerResource r, CallPriority p, bool refresh, long? user, CancellationToken ct, bool miss = false) =>
-        Run(r, p, refresh, user, ct, (c, t) => c.GetPlayerAsync(r.Id, PlayerIncludes.All, r.IdType, p, t), miss);
+        Run(r, p, refresh, user, ct, (c, t) => c.GetPlayerAsync(r.Id, StoredPlayerIncludes(), r.IdType, p, t), miss);
+
+    /// <summary>
+    /// What a stored player copy is fetched with: everything, plus the troop tiers while <c>api.include_troops</c> is on (off by default: the shape of that
+    /// block is not recorded yet). With the setting off, no <c>include=troops</c> is sent.
+    /// </summary>
+    private PlayerIncludes StoredPlayerIncludes() =>
+        catalog is not null && catalog.Current(Features.Intel.Troops.TroopSettings.IncludeTroops) ? PlayerIncludes.AllWithTroops : PlayerIncludes.All;
 
     private Task<MightPulseResult<PlayersBatchDto>> Batch(
         PlayersBatchResource r,
@@ -243,7 +251,7 @@ public sealed class ResilientMightPulseClient(
         long? user,
         CancellationToken ct,
         bool miss = false
-    ) => Run(r, p, refresh, user, ct, (c, t) => c.GetPlayersAsync(r.Ids, PlayerIncludes.All, p, t), miss);
+    ) => Run(r, p, refresh, user, ct, (c, t) => c.GetPlayersAsync(r.Ids, StoredPlayerIncludes(), p, t), miss);
 
     private Task<MightPulseResult<AllianceDto>> Alliance(
         AllianceResource r,
