@@ -498,6 +498,15 @@ jobs:
             ln -sfn "$GITHUB_WORKSPACE" "$BUILT_IN"
           fi
           test -f "$BUILT_IN/Kingshot-Utils.slnx"
+          # TEMP diagnostics
+          echo "GITHUB_WORKSPACE=$GITHUB_WORKSPACE BUILT_IN=$BUILT_IN pwd=$(pwd)"
+          ls -la "$(dirname "$BUILT_IN")" || true
+          ls -la "$BUILT_IN/" | head -20 || true
+          ls -ld "$BUILT_IN/Kingshot-Utils" "$BUILT_IN/Kingshot-Utils/" || true
+          readlink -f "$BUILT_IN/Kingshot-Utils" || true
+          cat "$BUILT_IN/Kingshot-Utils.Journeys/bin/Release/net10.0/MvcTestingAppManifest.json" || true
+          mount | grep -E '__w|home' || true
+          id
 
       - name: Browser journeys
         env:
