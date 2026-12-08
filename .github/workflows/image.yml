@@ -700,6 +700,9 @@ jobs:
             printf "%s='%s'\n" "$name" "${!name}"
           done > deploy/oracle/.env
           echo "IMAGE_TAG='$IMAGE_TAG'" >> deploy/oracle/.env
+          # The image lives under this repository's own name (it moved from wacns to WACNS-AI on 2026-12-08), so the server
+          # is told where to pull from instead of relying on a name written into compose.yml.
+          echo "IMAGE='ghcr.io/${GITHUB_REPOSITORY,,}'" >> deploy/oracle/.env
 
       - name: SSH key
         env:

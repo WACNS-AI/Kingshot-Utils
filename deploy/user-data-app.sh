@@ -59,7 +59,7 @@ done
 cat > /opt/kingshot/compose.yml <<'YAML'
 services:
   app:
-    image: ghcr.io/wacns/kingshot-utils:${IMAGE_TAG:-latest}
+    image: ${IMAGE:-ghcr.io/wacns-ai/kingshot-utils}:${IMAGE_TAG:-latest}
     restart: unless-stopped
     environment:
       ConnectionStrings__Default: "Server=${DB_HOST};Port=3306;Database=kingshot;User ID=kingshot;Password=${MYSQL_PASSWORD};CharSet=utf8mb4"

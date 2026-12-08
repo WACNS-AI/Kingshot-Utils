@@ -32,7 +32,7 @@ services:
       retries: 30
     networks: [kingshot]
   app:
-    image: ghcr.io/wacns/kingshot-utils:${IMAGE_TAG:-latest}
+    image: ${IMAGE:-ghcr.io/wacns-ai/kingshot-utils}:${IMAGE_TAG:-latest}
     restart: unless-stopped
     depends_on:
       db:
