@@ -98,7 +98,7 @@ public sealed class EmailPasswordJourney(JourneySite site, Browser browser)
                     // Sign out (the Me button, named after the person, opens the Me sheet), then sign in with the email and the password.
                     await page.GetByRole(
                             AriaRole.Link,
-                            new() { Name = journey.Pick($"Account menu: {name}", $"قائمة الحساب: {name}"), Exact = true }
+                            new() { Name = journey.Pick($"Account menu: {name}", $"قائمة الحساب: {name}"), Exact = false } /* the label ends ", New" while a changelog entry is unseen (S3-d) */
                         )
                         .ClickAsync();
                     await page.GetByRole(AriaRole.Button, new() { Name = journey.Pick("Sign out", "تسجيل الخروج"), Exact = true })

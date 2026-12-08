@@ -21,9 +21,18 @@ public sealed class ArabicEveryRouteJourney(JourneySite site, Browser browser)
           const bad = [];
           const name = (el) => el.tagName.toLowerCase() + (el.className && el.className.baseVal === undefined ? '.' + String(el.className).trim().split(/\s+/).join('.') : '');
           const lines = (el) => {
-            const range = document.createRange();
-            range.selectNodeContents(el);
-            const tops = [...range.getClientRects()].filter(r => r.width > 0).map(r => Math.round(r.top)).sort((a, b) => a - b);
+            // The text's own line boxes: a nested block (a countdown's rolling digit) has a taller box than its glyphs, and the
+            // digits stacked for the roll are clipped by it, so only text whose middle lies inside the element counts.
+            const box = el.getBoundingClientRect();
+            const tops = [];
+            const texts = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+            while (texts.nextNode()) {
+              const range = document.createRange();
+              range.selectNodeContents(texts.currentNode);
+              for (const r of range.getClientRects())
+                if (r.width > 0 && (r.top + r.bottom) / 2 >= box.top && (r.top + r.bottom) / 2 <= box.bottom) tops.push(Math.round(r.top));
+            }
+            tops.sort((a, b) => a - b);
             const groups = [];
             for (const t of tops) if (groups.length === 0 || t - groups[groups.length - 1] > 2) groups.push(t);
             return groups.length;
@@ -53,7 +62,8 @@ public sealed class ArabicEveryRouteJourney(JourneySite site, Browser browser)
               bad.push('R1: the tag "' + text.trim() + '" is not in a <bdi dir="ltr">: ' + name(el));
             }
             // R6: KvK inside Arabic text is an isolate (or on a line of its own)
-            if (/[؀-ۿ]/.test(text) && /\bKvK\b/.test(text) && !seen.has(el)) {
+            // A Unicode isolate (LRI ... PDI) around the term counts, as a <bdi dir="ltr"> would: resource texts carry it that way.
+            if (/[؀-ۿ]/.test(text) && /\bKvK\b/.test(text.replace(/\u2066[^\u2069]*\u2069/g, "")) && !seen.has(el)) {
               seen.add(el);
               bad.push('R6: "KvK" sits inside Arabic text without its own isolate: ' + name(el) + ' "' + text.trim().slice(0, 50) + '"');
             }
@@ -125,7 +135,7 @@ public sealed class ArabicEveryRouteJourney(JourneySite site, Browser browser)
             }
         );
 
-    private static async Task SignInOwnerAsync(JourneyPage journey)
+    internal static async Task SignInOwnerAsync(JourneyPage journey)
     {
         await journey.GotoAsync("/admin/login");
         await journey.PasswordField.FillAsync(AdminSession.OwnerPassword);

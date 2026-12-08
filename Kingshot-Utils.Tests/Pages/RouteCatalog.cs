@@ -65,8 +65,10 @@ public static class RouteCatalog
         new("alliances/compare", PageKind.Html, PageAccess.Anyone),
         // A valid kingdom id and tag redirect to the alliance page; an invalid one would render the form again.
         new("alliances/lookup", PageKind.Redirect, PageAccess.Anyone),
-        new("alliances/search", PageKind.Html, PageAccess.Anyone),
-        new("alliances/suggest", PageKind.Partial, PageAccess.Anyone),
+        // S3-c: the search moved to /intel; LegacyRedirectMiddleware answers the old address.
+        new("alliances/search", PageKind.Redirect, PageAccess.Anyone),
+        // S3-c: the search moved to /intel; LegacyRedirectMiddleware answers the old address.
+        new("alliances/suggest", PageKind.Redirect, PageAccess.Anyone),
         new("bear-hunt", PageKind.Html, PageAccess.Anyone),
         new("bear-hunt/{id:long}", PageKind.Html, PageAccess.Anyone),
         new("changelog", PageKind.Html, PageAccess.Anyone),
@@ -105,8 +107,10 @@ public static class RouteCatalog
         new("players/compare", PageKind.Html, PageAccess.Anyone),
         // A governor id redirects to the profile; a name goes to the search results.
         new("players/lookup", PageKind.Redirect, PageAccess.Anyone),
-        new("players/search", PageKind.Html, PageAccess.Anyone),
-        new("players/suggest", PageKind.Partial, PageAccess.Anyone),
+        // S3-c: the search moved to /intel; LegacyRedirectMiddleware answers the old address.
+        new("players/search", PageKind.Redirect, PageAccess.Anyone),
+        // S3-c: the search moved to /intel; LegacyRedirectMiddleware answers the old address.
+        new("players/suggest", PageKind.Redirect, PageAccess.Anyone),
         new("privacy", PageKind.Html, PageAccess.Anyone),
         new("privacy/delete-data", PageKind.Html, PageAccess.Anyone),
         new("privacy/remove-player", PageKind.Html, PageAccess.Anyone),

@@ -53,6 +53,7 @@ public class NavCoverageTests
         "privacy/delete-data",
         "privacy/remove-player",
         "plans",
+        "changelog", // What's new: the Me menu and the footer (S3-d)
     ];
 
     private static string SamplePath(string template)

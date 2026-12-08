@@ -249,6 +249,11 @@
     user-select: none;
   }
 
+  /* Arabic has no letter-spacing: tracking breaks the joins between letters. */
+  :lang(ar) .k-adm-cat-head {
+    letter-spacing: 0;
+  }
+
   .k-adm-cat-head::-webkit-details-marker {
     display: none;
   }
@@ -2241,7 +2246,7 @@
     text-transform: uppercase;
   }
 
-  :lang(ar) .k-sg-title {
+  :lang(ar) :is(.k-sg-title, .k-sg-panel-title, .k-sg-type-display) {
     letter-spacing: 0;
     text-transform: none;
   }
@@ -2356,5 +2361,12 @@
     .k-sg-panel {
       padding: var(--k-space-6);
     }
+  }
+}
+
+@layer k-pages {
+  /* A guide column is narrower than the phone-width card the hero number is sized for: the sample keeps one line (R2). */
+  .k-sg-stage .k-card--hero .k-stat__value {
+    font-size: var(--k-text-2xl);
   }
 }

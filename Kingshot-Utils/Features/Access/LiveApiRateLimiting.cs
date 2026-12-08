@@ -39,6 +39,8 @@ public static class LiveApiRateLimiting
         var liveCeilings = new AddressCeilings();
         var suggestCeilings = new AddressCeilings();
         var statusCeilings = new AddressCeilings();
+        // A partitioned limiter runs a timer until it is disposed, and nothing else owns these: they go when the host stops.
+        services.AddHostedService(_ => new CeilingsOwner([globalCeilings, liveCeilings, suggestCeilings, statusCeilings]));
         return services.AddRateLimiter(o =>
         {
             o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -181,6 +183,19 @@ public static class LiveApiRateLimiting
     internal sealed record CeilingRequest(string Key, int Limit);
 
     /// <summary>The shared per-address buckets behind every signed-in user's second check (one set per host).</summary>
+    /// <summary>Disposes the address ceilings when the host stops (their timers would otherwise keep a stopped host reachable).</summary>
+    private sealed class CeilingsOwner(IReadOnlyList<AddressCeilings> ceilings) : IHostedService
+    {
+        public Task StartAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+
+        public Task StopAsync(CancellationToken cancellationToken)
+        {
+            foreach (var c in ceilings)
+                c.Dispose();
+            return Task.CompletedTask;
+        }
+    }
+
     internal sealed class AddressCeilings : IDisposable
     {
         public PartitionedRateLimiter<CeilingRequest> Limiter { get; } =

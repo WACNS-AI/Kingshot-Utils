@@ -1233,10 +1233,10 @@
   <data name="Admin.Usage.Set.ButtonMaxAge" xml:space="preserve"><value>يقبل زر التحديث نسخة عمرها حتى (ثوانٍ)</value></data>
   <data name="Admin.Usage.Set.FreshnessHelp" xml:space="preserve"><value>النسخة الموجودة لدى MightPulse لا تكلّف شيئًا؛ وطلب بيانات أحدث يكلّف طلبًا. ينطبق هذا على بيانات اللاعبين، وهي الوحيدة التي يسمح MightPulse بهذا الطلب لها.</value></data>
   <data name="Admin.Usage.Group.Home" xml:space="preserve"><value>مهمة المملكة الرئيسية</value></data>
-  <data name="Admin.Usage.Set.ScoresDuring" xml:space="preserve"><value>نقاط KvK أثناء KvK: كل (دقائق)</value></data>
-  <data name="Admin.Usage.Set.ScoresIdle" xml:space="preserve"><value>نقاط KvK خارج KvK: كل (دقائق، 0 = أبدًا)</value></data>
-  <data name="Admin.Usage.Set.KvkGrace" xml:space="preserve"><value>يُحتسب يوم KvK من (دقائق) قبله إلى بعده</value></data>
-  <data name="Admin.Usage.Set.HomeData" xml:space="preserve"><value>المملكة والتحالف وKvK والفعاليات: كل (دقائق)</value></data>
+  <data name="Admin.Usage.Set.ScoresDuring" xml:space="preserve"><value>نقاط ⁦KvK⁩ أثناء ⁦KvK⁩: كل (دقائق)</value></data>
+  <data name="Admin.Usage.Set.ScoresIdle" xml:space="preserve"><value>نقاط ⁦KvK⁩ خارج ⁦KvK⁩: كل (دقائق، 0 = أبدًا)</value></data>
+  <data name="Admin.Usage.Set.KvkGrace" xml:space="preserve"><value>يُحتسب يوم ⁦KvK⁩ من (دقائق) قبله إلى بعده</value></data>
+  <data name="Admin.Usage.Set.HomeData" xml:space="preserve"><value>المملكة والتحالف و⁦KvK⁩ والفعاليات: كل (دقائق)</value></data>
   <data name="Admin.Usage.Group.Sources" xml:space="preserve"><value>مصادر البيانات</value></data>
   <data name="Admin.Usage.Set.ApiEnabled" xml:space="preserve"><value>استخدام واجهة MightPulse البرمجية (المفاتيح والحصة)</value></data>
   <data name="Admin.Usage.Set.SiteEnabled" xml:space="preserve"><value>تفعيل استخراج البيانات من الموقع (المفتاح الرئيسي)</value></data>
@@ -1254,7 +1254,7 @@
   <data name="Admin.Usage.Set.SiteKinds" xml:space="preserve"><value>ما يُقرأ من الموقع</value></data>
   <data name="Admin.Usage.Set.SitePlayers" xml:space="preserve"><value>اللاعبون</value></data>
   <data name="Admin.Usage.Set.SiteAlliances" xml:space="preserve"><value>التحالفات</value></data>
-  <data name="Admin.Usage.Set.SiteKvk" xml:space="preserve"><value>نقاط KvK</value></data>
+  <data name="Admin.Usage.Set.SiteKvk" xml:space="preserve"><value>نقاط ⁦KvK⁩</value></data>
   <data name="Admin.Usage.Set.SitePerMinute" xml:space="preserve"><value>طلبات الموقع في الدقيقة</value></data>
   <data name="Admin.Usage.Set.SiteMaxAge" xml:space="preserve"><value>أقدم نسخة من الموقع يقبلها التحديث (بالدقائق)</value></data>
   <data name="Admin.Usage.Set.SiteTimeout" xml:space="preserve"><value>مهلة الموقع (بالثواني)</value></data>
@@ -1264,7 +1264,7 @@
   <data name="Admin.Usage.Group.Bots" xml:space="preserve"><value>الروبوتات</value></data>
   <data name="Admin.Usage.Set.BotsLive" xml:space="preserve"><value>السماح للروبوتات بجلب بيانات غير مخزّنة بعد (يستهلك طلبات)</value></data>
   <data name="Admin.Usage.Set.BotsRefresh" xml:space="preserve"><value>السماح لعرض الروبوتات بتشغيل التحديث واحتسابه في الرواج</value></data>
-  <data name="Preview.Site" xml:space="preserve"><value>ابحث عن لاعبي Kingshot وتحالفاتهم وممالكهم ومواجهات KvK، مع عمر البيانات. أداة غير رسمية من المعجبين.</value></data>
+  <data name="Preview.Site" xml:space="preserve"><value>ابحث عن لاعبي Kingshot وتحالفاتهم وممالكهم ومواجهات ⁦KvK⁩، مع عمر البيانات. أداة غير رسمية من المعجبين.</value></data>
   <data name="Preview.Power" xml:space="preserve"><value>القوة {0}</value></data>
   <data name="Preview.Members" xml:space="preserve"><value>الأعضاء: {0}</value></data>
   <data name="Preview.Players" xml:space="preserve"><value>اللاعبون: {0}</value></data>
@@ -1303,7 +1303,7 @@
   <data name="Admin.Trace.Kind.website" xml:space="preserve"><value>الموقع</value></data>
   <data name="Admin.Tab.SiteLog" xml:space="preserve"><value>سجل الموقع</value></data>
   <data name="Admin.SiteLog.Heading" xml:space="preserve"><value>سجل الموقع</value></data>
-  <data name="Admin.SiteLog.Help" xml:space="preserve"><value>كل طلب أرسله الموقع إلى موقع MightPulse العام (robots.txt، البحث، الملف الشخصي، التحالف، نقاط KvK)، وكل قراءة أوقفها robots.txt أو حد الطلبات في الدقيقة. الأحدث أولاً؛ افتح الصف لترى الترويسات والرد.</value></data>
+  <data name="Admin.SiteLog.Help" xml:space="preserve"><value>كل طلب أرسله الموقع إلى موقع MightPulse العام (robots.txt، البحث، الملف الشخصي، التحالف، نقاط ⁦KvK⁩)، وكل قراءة أوقفها robots.txt أو حد الطلبات في الدقيقة. الأحدث أولاً؛ افتح الصف لترى الترويسات والرد.</value></data>
   <data name="Admin.SiteLog.Off" xml:space="preserve"><value>سجل الموقع متوقف من الإعدادات أدناه؛ الطلبات الجديدة لا تُسجَّل.</value></data>
   <data name="Admin.SiteLog.Last24" xml:space="preserve"><value>آخر 24 ساعة:</value></data>
   <data name="Admin.SiteLog.NoneYet" xml:space="preserve"><value>لا طلبات.</value></data>
@@ -4047,7 +4047,7 @@
   <data name="Admin.Quota.ReserveNote" xml:space="preserve"><value>يُحتفظ بـ {0} استدعاء يوميًا للزوار (الاحتياطي على كل مفتاح).</value></data>
   <data name="Admin.Quota.Budget" xml:space="preserve"><value>ميزانية اليوم</value></data>
   <data name="Admin.Quota.Scenario.Normal" xml:space="preserve"><value>يوم عادي</value></data>
-  <data name="Admin.Quota.Scenario.KvkPrep" xml:space="preserve"><value>يوم تحضير KvK</value></data>
+  <data name="Admin.Quota.Scenario.KvkPrep" xml:space="preserve"><value>يوم تحضير ⁦KvK⁩</value></data>
   <data name="Admin.Quota.HeadroomMark" xml:space="preserve"><value>حد الهامش: {0}% من السعة</value></data>
   <data name="Admin.Quota.Lane.Visitors" xml:space="preserve"><value>الزوار</value></data>
   <data name="Admin.Quota.Lane.Background" xml:space="preserve"><value>الأعمال الخلفية</value></data>
@@ -4107,7 +4107,7 @@
   <data name="Admin.Quota.Freq.Visitors" xml:space="preserve"><value>عند تصفح الزوار (مرصود)</value></data>
   <data name="Quota.Consumer.Visitors" xml:space="preserve"><value>تحميل الزوار للصفحات</value></data>
   <data name="Quota.Consumer.HomeRefresh" xml:space="preserve"><value>تحديث المملكة الرئيسية</value></data>
-  <data name="Quota.Consumer.HomeKvkScores" xml:space="preserve"><value>نتائج KvK للمملكة الرئيسية</value></data>
+  <data name="Quota.Consumer.HomeKvkScores" xml:space="preserve"><value>نتائج ⁦KvK⁩ للمملكة الرئيسية</value></data>
   <data name="Quota.Consumer.Snapshot" xml:space="preserve"><value>لقطة السجل اليومية</value></data>
   <data name="Quota.Consumer.RosterSync" xml:space="preserve"><value>مزامنة قوائم أعضاء رموز الهدايا</value></data>
   <data name="Quota.Consumer.RefreshOnView" xml:space="preserve"><value>التحديث عند العرض</value></data>
@@ -4139,10 +4139,10 @@
   <data name="Settings.Quota.Cost.kingdoms.Label" xml:space="preserve"><value>تكلفة صفحات قائمة الممالك</value></data>
   <data name="Settings.Quota.Cost.ranks.Label" xml:space="preserve"><value>تكلفة قراءات التصنيفات</value></data>
   <data name="Settings.Quota.Cost.events.Label" xml:space="preserve"><value>تكلفة قراءات الأحداث</value></data>
-  <data name="Settings.Quota.Cost.kvk.Label" xml:space="preserve"><value>تكلفة قراءات KvK</value></data>
-  <data name="Settings.Quota.Cost.kvkscores.Label" xml:space="preserve"><value>تكلفة قراءات نتائج KvK</value></data>
-  <data name="Settings.Quota.Cost.kvkmatchups.Label" xml:space="preserve"><value>تكلفة قراءات مواجهات KvK</value></data>
-  <data name="Settings.Quota.Cost.kvkranks.Label" xml:space="preserve"><value>تكلفة قراءات تصنيفات KvK</value></data>
+  <data name="Settings.Quota.Cost.kvk.Label" xml:space="preserve"><value>تكلفة قراءات ⁦KvK⁩</value></data>
+  <data name="Settings.Quota.Cost.kvkscores.Label" xml:space="preserve"><value>تكلفة قراءات نتائج ⁦KvK⁩</value></data>
+  <data name="Settings.Quota.Cost.kvkmatchups.Label" xml:space="preserve"><value>تكلفة قراءات مواجهات ⁦KvK⁩</value></data>
+  <data name="Settings.Quota.Cost.kvkranks.Label" xml:space="preserve"><value>تكلفة قراءات تصنيفات ⁦KvK⁩</value></data>
   <data name="Settings.Quota.Cost.eventscores.Label" xml:space="preserve"><value>تكلفة قراءات نتائج الأحداث</value></data>
   <data name="Settings.Quota.Cost.outposts.Label" xml:space="preserve"><value>تكلفة قراءات المواقع المتقدمة</value></data>
   <data name="GameData.Column.Building" xml:space="preserve"><value>المبنى</value></data>
@@ -4683,8 +4683,8 @@
   <data name="Settings.Schedule.MappingAheadDaysHelp" xml:space="preserve"><value>تُربط فعاليات اللعبة التي تبدأ خلال هذا العدد من الأيام.</value></data>
   <data name="Settings.Schedule.ReminderMinutesApi" xml:space="preserve"><value>مدة التذكير بفعالية اللعبة قبل بدئها (دقائق)</value></data>
   <data name="Settings.Schedule.ReminderMinutesApiHelp" xml:space="preserve"><value>قبل كم دقيقة من بدء فعالية في تقويم اللعبة (ليست فعالية المالك) يُرسل التذكير.</value></data>
-  <data name="Settings.Schedule.ReminderMinutesKvkDay" xml:space="preserve"><value>مدة التذكير بيوم KvK قبل بدئه (دقائق)</value></data>
-  <data name="Settings.Schedule.ReminderMinutesKvkDayHelp" xml:space="preserve"><value>قبل كم دقيقة من بدء يوم KvK يُرسل التذكير.</value></data>
+  <data name="Settings.Schedule.ReminderMinutesKvkDay" xml:space="preserve"><value>مدة التذكير بيوم ⁦KvK⁩ قبل بدئه (دقائق)</value></data>
+  <data name="Settings.Schedule.ReminderMinutesKvkDayHelp" xml:space="preserve"><value>قبل كم دقيقة من بدء يوم ⁦KvK⁩ يُرسل التذكير.</value></data>
   <data name="Settings.Schedule.UnmappedKeepDays" xml:space="preserve"><value>مدة الاحتفاظ بالأسماء غير المربوطة (أيام)</value></data>
   <data name="Settings.Schedule.UnmappedKeepDaysHelp" xml:space="preserve"><value>اسم فعالية لم يظهر خلال هذه المدة يُحذف من قائمة غير المربوطة.</value></data>
   <data name="Settings.Schedule.RescheduleMatchHours" xml:space="preserve"><value>نفس فعالية اللعبة إذا انتقلت ضمن (ساعات)</value></data>
@@ -4695,8 +4695,8 @@
   <data name="Settings.Schedule.MappingCacheSecondsHelp" xml:space="preserve"><value>المدة التي يحتفظ فيها الجدول بقائمة الربط في الذاكرة. القيمة 0 تقرؤها في كل مرة.</value></data>
   <data name="Settings.Schedule.RemindersKeepDays" xml:space="preserve"><value>مدة الاحتفاظ بسجلات التذكير (أيام)</value></data>
   <data name="Settings.Schedule.RemindersKeepDaysHelp" xml:space="preserve"><value>يُحذف سجل إرسال التذكير بعد هذه المدة.</value></data>
-  <data name="Settings.Schedule.KvkEndGraceHours" xml:space="preserve"><value>الإبلاغ عن انتهاء يوم KvK خلال (ساعات)</value></data>
-  <data name="Settings.Schedule.KvkEndGraceHoursHelp" xml:space="preserve"><value>يوم KvK انتهى قبل أكثر من هذه المدة لا يُعلن عن انتهائه.</value></data>
+  <data name="Settings.Schedule.KvkEndGraceHours" xml:space="preserve"><value>الإبلاغ عن انتهاء يوم ⁦KvK⁩ خلال (ساعات)</value></data>
+  <data name="Settings.Schedule.KvkEndGraceHoursHelp" xml:space="preserve"><value>يوم ⁦KvK⁩ انتهى قبل أكثر من هذه المدة لا يُعلن عن انتهائه.</value></data>
   <data name="Admin.Tab.ScheduleMapping" xml:space="preserve"><value>ربط الجدول</value></data>
   <data name="Page.admin-schedulemapping.Words" xml:space="preserve"><value>تقويم اللعبة, فعاليات الواجهة, ربط, غير مربوط, تذكير, صيد</value></data>
   <data name="Admin.Jobs.Name.schedule-mapping" xml:space="preserve"><value>ربط الجدول</value></data>
@@ -5258,7 +5258,7 @@
   <data name="Admin.Languages.Rule.R3" xml:space="preserve"><value>لا تباعد بين الحروف في العربية. التباعد مسموح فقط للنص اللاتيني.</value></data>
   <data name="Admin.Languages.Rule.R4" xml:space="preserve"><value>لا خط أحادي المسافات في العربية. يُستعمل فقط للرموز والمعرّفات والإحداثيات، وهي من اليسار إلى اليمين.</value></data>
   <data name="Admin.Languages.Rule.R5" xml:space="preserve"><value>لا تحويل إلى الأحرف الكبيرة في العربية لأنها بلا أحرف كبيرة.</value></data>
-  <data name="Admin.Languages.Rule.R6" xml:space="preserve"><value>مصطلحات اللعبة تبقى لاتينية: KvK وR1 إلى R5 وUTC وTC وVIP ووسوم التحالفات، كلٌّ منها معزول من اليسار إلى اليمين.</value></data>
+  <data name="Admin.Languages.Rule.R6" xml:space="preserve"><value>مصطلحات اللعبة تبقى لاتينية: ⁦KvK⁩ وR1 إلى R5 وUTC وTC وVIP ووسوم التحالفات، كلٌّ منها معزول من اليسار إلى اليمين.</value></data>
   <data name="Admin.Languages.Rule.R7" xml:space="preserve"><value>الرموز المحايدة اتجاهياً لا تنعكس: أسهم الأعلى والأسفل وأيقونات التشغيل والساعات. أما أسهم الرجوع والتالي فتنعكس.</value></data>
   <data name="Admin.Languages.Rule.R8" xml:space="preserve"><value>تُقسَم التسميات في الصناديق الصغيرة بين الكلمات فقط: التبويبات والبلاطات والشارات ووحدات العد التنازلي.</value></data>
   <data name="Admin.Languages.Rule.R9" xml:space="preserve"><value>الاسم اللاتيني داخل جملة مترجمة عنصر نائب يُعرض من اليسار إلى اليمين، وتبقى علامات الترقيم في الجملة.</value></data>

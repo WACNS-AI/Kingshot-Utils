@@ -46,7 +46,7 @@ public class ChangelogSiteTests
     {
         var from = html.IndexOf(start, StringComparison.Ordinal);
         Assert.True(from >= 0, $"'{start}' not found");
-        var to = html.IndexOf(end, from, StringComparison.Ordinal);
+        var to = html.IndexOf(end, from + start.Length, StringComparison.Ordinal);
         return html[from..to];
     }
 
@@ -388,8 +388,10 @@ public class ChangelogSiteTests
         using var a = await s.Client.SendAsync(prefetch);
         using var b = await s.Client.SendAsync(fetched);
 
-        Assert.False(a.Headers.Contains("Set-Cookie"));
-        Assert.False(b.Headers.Contains("Set-Cookie"));
+        // No seen-dots cookie (the page's own forms may still set the antiforgery cookie: /intel has POST forms since S3-c).
+        static bool WritesSeen(HttpResponseMessage r) => r.Headers.TryGetValues("Set-Cookie", out var v) && v.Any(c => c.StartsWith(SeenCookie.Name + "=", StringComparison.Ordinal));
+        Assert.False(WritesSeen(a));
+        Assert.False(WritesSeen(b));
         Assert.Contains("k-dot", ScoutTab(await (await s.GetAsync("/")).Content.ReadAsStringAsync()));
     }
 
@@ -430,7 +432,7 @@ public class ChangelogSiteTests
     public async Task A_visitor_who_blocks_cookies_still_gets_pages_and_the_dot_stays()
     {
         using var f = Site();
-        var client = f.CreateClient(new Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        var client = f.CreateClient(new Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = false });
 
         for (var i = 0; i < 2; i++)
         {

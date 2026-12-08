@@ -180,7 +180,7 @@ public class AdminJobsPanelTests
 
         Assert.True(overview.Jobs!.Unknown);
         Assert.Empty(overview.Jobs.Rows);
-        Assert.Equal(9, overview.Items.Count);
+        Assert.Equal(7, overview.Items.Count); // the nine tiles less claims and codes, which the Needs you queue (on by default) carries
         Assert.DoesNotContain(overview.Items, i => i.Id.StartsWith("job-", StringComparison.Ordinal));
     }
 
@@ -215,7 +215,7 @@ public class AdminJobsPanelTests
         var html = await (await owner.GetAsync("/admin")).Content.ReadAsStringAsync();
 
         var panel = Panel(html);
-        Assert.Equal(6, System.Text.RegularExpressions.Regex.Matches(panel, "data-job=\"").Count);
+        Assert.Equal(JobNames.All.Count, System.Text.RegularExpressions.Regex.Matches(panel, "data-job=\"").Count);
         Assert.True(panel.IndexOf("data-job=\"crawler\"", StringComparison.Ordinal) < panel.IndexOf("data-job=\"roster-sync\"", StringComparison.Ordinal));
         var crawler = Row(panel, "crawler");
         Assert.Contains("data-state=\"Idle\"", crawler);

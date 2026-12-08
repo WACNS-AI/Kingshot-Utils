@@ -23,6 +23,9 @@ public class AdminOverviewPageTests
                 s.AddSingleton<IApiKeyStore>(keys);
         });
 
+    /// <summary>With the Needs you queue on (the default, S8-c) the claims and codes tiles move into its card; these tests cover the tiles, so they switch it off.</summary>
+    private static Task QueueOffAsync(SiteFactory f) => f.Services.GetRequiredService<ISettings>().SetAsync("admin.queue.enabled", "false", null);
+
     /// <summary>The markup of one tile, from its opening attribute to the end of its list item.</summary>
     private static string Tile(string html, string id)
     {
@@ -63,9 +66,22 @@ public class AdminOverviewPageTests
     }
 
     [Fact]
+    public async Task With_the_queue_on_the_claims_and_codes_tiles_give_way_to_its_card()
+    {
+        using var f = FactoryWith(new FakeMightPulseClient());
+        var owner = await AdminSession.SignedInAsync(f);
+
+        var html = await (await owner.GetAsync("/admin")).Content.ReadAsStringAsync();
+
+        var ids = TileId.Matches(html).Select(m => m.Groups[1].Value).ToList();
+        Assert.Equal(Ids.Except(["claims", "codes"]).Order(), ids.Order());
+    }
+
+    [Fact]
     public async Task Overview_lists_nine_tiles()
     {
         using var f = FactoryWith(new FakeMightPulseClient());
+        await QueueOffAsync(f);
         var owner = await AdminSession.SignedInAsync(f);
 
         var res = await owner.GetAsync("/admin");
@@ -84,6 +100,7 @@ public class AdminOverviewPageTests
         var db = f.Services.GetRequiredService<IMySqlDb>();
         await SeedOpenClaimAsync(db);
         await SeedPendingCodesAsync(db, 2);
+        await QueueOffAsync(f);
         var owner = await AdminSession.SignedInAsync(f);
 
         var html = await (await owner.GetAsync("/admin")).Content.ReadAsStringAsync();
@@ -139,6 +156,7 @@ public class AdminOverviewPageTests
     public async Task Arabic_page_translates_the_tiles()
     {
         using var f = FactoryWith(new FakeMightPulseClient());
+        await QueueOffAsync(f);
         var owner = await AdminSession.SignedInAsync(f);
         owner.SetCookie(".AspNetCore.Culture", "c=ar|uic=ar");
 

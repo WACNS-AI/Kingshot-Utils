@@ -888,6 +888,7 @@ HOSTED SERVICES (start order)
     Microsoft.AspNetCore.DataProtection.Internal.DataProtectionHostedService
     Kingshot_Utils.Settings.RetiredSettingsSweep
     Kingshot_Utils.Diagnostics.DbLogWriter
+    Kingshot_Utils.Features.Access.LiveApiRateLimiting+CeilingsOwner
     Kingshot_Utils.Features.Me.GovernorVerificationSweep
     Kingshot_Utils.GameData.GameDataSeeder
     Kingshot_Utils.Features.History.SnapshotJob

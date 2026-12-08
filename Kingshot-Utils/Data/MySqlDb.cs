@@ -91,6 +91,8 @@ public sealed class MySqlDb : IMySqlDb
         }
     }
 
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, byte> PoolStarted = new(StringComparer.Ordinal);
+
     public async Task<MySqlConnection> OpenAsync(bool readOnly = false, CancellationToken ct = default)
     {
         var cs = (DbLane.Now, readOnly) switch
@@ -102,7 +104,21 @@ public sealed class MySqlDb : IMySqlDb
         var conn = new MySqlConnection(cs);
         try
         {
-            await conn.OpenAsync(ct);
+            if (PoolStarted.ContainsKey(cs))
+            {
+                await conn.OpenAsync(ct);
+            }
+            else
+            {
+                // The first open of a connection string creates its pool, whose idle reaper runs for the life of the process on the
+                // ExecutionContext it was created in. Without this, that context (with its AsyncLocals: the request, the host being
+                // built, a test site) would stay reachable for good. The first open runs with the flow suppressed instead.
+                Task first;
+                using (ExecutionContext.SuppressFlow())
+                    first = Task.Run(() => conn.OpenAsync(ct), ct);
+                await first;
+                PoolStarted.TryAdd(cs, 0);
+            }
             return conn;
         }
         catch

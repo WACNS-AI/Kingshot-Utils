@@ -210,7 +210,9 @@ public sealed class JourneyPage
     {
         page.Console += (_, message) =>
         {
-            if (message.Type == "error")
+            // A page that answers with its own error status (the 404 page, a set-password link that is not valid) makes Chromium log
+            // the document's status as a console error; that is the page working. A failed sub-resource is still recorded.
+            if (message.Type == "error" && !(message.Text.StartsWith("Failed to load resource", StringComparison.Ordinal) && (message.Location == page.Url || message.Location.StartsWith(page.Url + ":", StringComparison.Ordinal))))
                 Record($"console error on {page.Url}: {message.Text} (from {message.Location})");
         };
         page.PageError += (_, error) => Record($"uncaught page error on {page.Url}: {error}");

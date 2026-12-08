@@ -467,7 +467,8 @@
 
   /* R2: a number is isolated and whole, so "#4", "-5%", "+3" and "07:33 UTC" never flip or part from their sign in Arabic. */
   .num,
-  data.num {
+  data.num,
+  data.k-num {
     direction: ltr;
     unicode-bidi: isolate;
   }
@@ -2779,6 +2780,9 @@
    below 640px (or never: stack-below="0"), the values KTableTagHelper.StackWidths allows. */
 @layer k-components {
   .k-table-wrap {
+    /* The containing block of what is positioned inside (a .k-sr label in a header cell), so the scroller clips it instead of
+       the page scrolling sideways to reach it. */
+    position: relative;
     inline-size: 100%;
     overflow-x: auto;
     border: 1px solid var(--k-line);

@@ -130,6 +130,17 @@ public sealed class NotificationCatalog : INotificationCatalog
             [typeof(SiteSettingsChanged)] = "Handled by SettingsSnapshot and the caches that follow the site settings.",
             [typeof(SettingChanged)] = "Handled by the settings caches.",
             [typeof(NotificationDeliveryFailed)] = "Read by the owner's Needs-you feed (S8); no message of its own.",
+            // Events from PRs that landed beside S6-1 in the Q1 batch 2 train; none carries a member notice yet.
+            [typeof(Kingshot_Utils.Features.Schedule.ScheduleItemStartingSoon)] = "Schedule reminders (S2-5); their notice type comes with a later S6 PR.",
+            [typeof(Kingshot_Utils.Features.Schedule.EventRescheduled)] = "Schedule moves (S2-5); a sign-up notice comes with a later S6 PR.",
+            [typeof(Kingshot_Utils.Features.Schedule.KvkDayEnded)] = "Schedule bookkeeping (S2-5); no notice.",
+            [typeof(Kingshot_Utils.Features.Schedule.UnmappedApiEventSeen)] = "Read by the owner's schedule-mapping page (S2-5); no notice.",
+            [typeof(Kingshot_Utils.GameData.GameTableChanged)] = "Handled by the game-data cache (S2-7b); no notice.",
+            [typeof(Kingshot_Utils.Features.Changelog.ChangelogEntryPublished)] = "Shown by the changelog dots (S3-d); no push.",
+            [typeof(PlayerOptedOut)] = "Handled by the privacy caches and the change feed (S1-7, S4-a); no notice.",
+            [typeof(PlayerOptOutReverted)] = "Handled by the privacy caches (S1-7); no notice.",
+            [typeof(Kingshot_Utils.Features.Intel.Changes.ChangeEventRecorded)] = "Change feed (S4-a); watchlist notices come with a later S6 PR.",
+            [typeof(Kingshot_Utils.Features.Eligibility.EligibilityRuleChanged)] = "Handled by the eligibility cache (S1-4); no notice.",
         };
 
     public IReadOnlyList<NotificationType> Types => All;

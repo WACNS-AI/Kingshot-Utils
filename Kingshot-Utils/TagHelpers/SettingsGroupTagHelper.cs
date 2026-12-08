@@ -63,8 +63,6 @@ public sealed class SettingsGroupTagHelper(
         output.Attributes.SetAttribute("method", "post");
         output.Attributes.SetAttribute("action", "/admin/settings/group/" + Uri.EscapeDataString(Group));
         output.AddClass("k-settings-group", System.Text.Encodings.Web.HtmlEncoder.Default);
-        if (!canChange)
-            output.Attributes.SetAttribute("data-readonly", "true");
         output.Attributes.SetAttribute("data-settings-group", Group);
         if (!canChange)
             output.Attributes.SetAttribute("data-readonly", "true"); // the same marker the read-only admin forms carry

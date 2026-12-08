@@ -64,6 +64,7 @@ public class NeedsYouPageTests
     {
         using var f = new SiteFactory();
         var db = f.Services.GetRequiredService<IMySqlDb>();
+        var enabledBefore = await db.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM gift_code_sources WHERE enabled = 1");
         await db.ExecuteAsync("UPDATE gift_code_sources SET state = 'failed', last_ok_utc = UTC_TIMESTAMP(6) - INTERVAL 30 HOUR WHERE id = (SELECT m FROM (SELECT MIN(id) AS m FROM gift_code_sources) x)");
         for (var i = 0; i < 12; i++)
         {
@@ -80,14 +81,14 @@ public class NeedsYouPageTests
         var items = (await f.Services.GetRequiredService<INeedsYouService>().GetAsync()).Items.ToDictionary(i => i.Key);
 
         var gift = items.Values.Single(i => i.Key.StartsWith("sources.gift.", StringComparison.Ordinal));
-        Assert.Equal(QueueSeverity.Warn, gift.Severity); // the other two sources are not failing
+        Assert.Equal(QueueSeverity.Warn, gift.Severity); // the other sources are not failing
         Assert.Equal("Queue.Sources.Gift.Failing", gift.TitleKey);
         Assert.Equal(QueueSeverity.Bad, items["sources.api"].Severity); // every call failed
         Assert.Equal(["100", "12", "60"], items["sources.api"].Args);
         Assert.Equal((QueueSeverity.Bad, 12), (items["redeem.failed"].Severity, items["redeem.failed"].Count));
         // The queue only reports: the redeemer and the sources keep their own state.
         var enabled = await db.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM gift_code_sources WHERE enabled = 1");
-        Assert.Equal(3, enabled);
+        Assert.Equal(enabledBefore, enabled);
     }
 
     [Fact]
@@ -177,7 +178,7 @@ public class NeedsYouPageTests
     [Fact]
     public async Task Snoozing_is_owner_only_and_a_manager_sees_no_snooze_and_no_owner_only_item()
     {
-        using var f = new SiteFactory();
+        using var f = TestSignInStartupFilter.UseTestSignIn(new SiteFactory()); // the manager signs in through the test endpoint
         await SeedAsync(f);
         var manager = await ManagerAsync(f);
 

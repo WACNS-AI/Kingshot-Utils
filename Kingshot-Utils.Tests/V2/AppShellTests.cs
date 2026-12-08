@@ -112,7 +112,7 @@ public class AppShellTests
         using var f = NewFactory().ConfigureTestServices(s => s.AddSingleton<IThemeResolver>(new FixedTheme(ThemeId.Ember)));
         var html = await ShellAsync(f);
 
-        Assert.Matches("<html lang=\"en\" dir=\"ltr\" data-theme=\"ember\" data-mood=\"calm\">", html);
+        Assert.Matches("<html lang=\"en\" dir=\"ltr\" data-theme=\"ember\" data-mood=\"calm\"[ >]", html);
         Assert.DoesNotContain("--k-alliance-hue", html);
         // One theme-color meta with the theme's ground colour, no media query.
         Assert.Equal(
