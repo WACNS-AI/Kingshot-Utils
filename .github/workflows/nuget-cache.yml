@@ -34,11 +34,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # The key and path of the test builds' cache step in image.yml: keep the three in step.
       - id: have
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: ~/.nuget/packages
           key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', '**/Directory.*.props', '**/Directory.*.targets') }}
@@ -51,7 +51,7 @@ jobs:
           KEY: ${{ steps.have.outputs.cache-primary-key }}
         run: gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/caches?key=$KEY&ref=$GITHUB_REF"
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         if: github.event_name == 'workflow_dispatch' || steps.have.outputs.cache-hit != 'true'
         with:
           dotnet-version: 10.0.x
@@ -61,7 +61,7 @@ jobs:
         if: github.event_name == 'workflow_dispatch' || steps.have.outputs.cache-hit != 'true'
         run: dotnet restore Kingshot-Utils.Journeys
 
-      - uses: actions/cache/save@v4
+      - uses: actions/cache/save@v6
         if: github.event_name == 'workflow_dispatch' || steps.have.outputs.cache-hit != 'true'
         with:
           path: ~/.nuget/packages
