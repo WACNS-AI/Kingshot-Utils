@@ -24,12 +24,12 @@ outputs:
 runs:
   using: composite
   steps:
-    - uses: actions/setup-dotnet@v4
+    - uses: actions/setup-dotnet@v6
       with:
         dotnet-version: 10.0.x
 
     # NuGet packages from the last run with the same project files (restore then downloads nothing).
-    - uses: actions/cache@v4
+    - uses: actions/cache@v6
       with:
         path: ~/.nuget/packages
         key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', '**/Directory.*.props', '**/Directory.*.targets') }}
@@ -68,7 +68,7 @@ runs:
         { echo "sdk=$(dotnet --version)"; echo "workspace=$GITHUB_WORKSPACE"; } | tee -a "$GITHUB_OUTPUT"
 
     - name: Upload the build
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: built-tests-${{ inputs.suite }}
         path: ${{ runner.temp }}/built/${{ inputs.suite }}.tar
