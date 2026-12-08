@@ -4332,6 +4332,10 @@
   <data name="Settings.Def.kvk.head_to_head_metrics.Help" xml:space="preserve"><value>The rows of the KvK head-to-head, in order, one per line. Choose from active_players, gov_power, kills, troop_power, migrant_score and mystic_trial.</value></data>
   <data name="Settings.Def.events.signup_horizon_days.Label" xml:space="preserve"><value>Sign-up horizon</value></data>
   <data name="Settings.Def.events.signup_horizon_days.Help" xml:space="preserve"><value>How far ahead sign-up events are listed and linked, in days.</value></data>
+  <data name="Settings.Def.schedule.max_items.Label" xml:space="preserve"><value>Calendar items</value></data>
+  <data name="Settings.Def.schedule.max_items.Help" xml:space="preserve"><value>The most items the game calendar returns.</value></data>
+  <data name="Settings.Def.schedule.window_days_max.Label" xml:space="preserve"><value>Calendar window limit</value></data>
+  <data name="Settings.Def.schedule.window_days_max.Help" xml:space="preserve"><value>The widest calendar window, in days, that the site will use.</value></data>
   <data name="Settings.Def.game.troop_types.Label" xml:space="preserve"><value>Troop types</value></data>
   <data name="Settings.Def.game.troop_types.Help" xml:space="preserve"><value>The troop types in order, one per line, lower case. Each needs a Signups.Troop text in every language. Used by the sign-up troop question and the troop reports.</value></data>
   <data name="Settings.Error.ListLength" xml:space="preserve"><value>This list has too few or too many entries.</value></data>
@@ -4341,6 +4345,7 @@
   <data name="Settings.Error.BoardGroups" xml:space="preserve"><value>The board groups are not valid: each group needs an id and a title key, every board name must exist, and no board may be in two groups.</value></data>
   <data name="Settings.Error.UnknownBoard" xml:space="preserve"><value>This is not a governor leaderboard.</value></data>
   <data name="Scout.Kingdom.Group.OtherBoards" xml:space="preserve"><value>Other boards</value></data>
+  <data name="Scout.Kingdom.Group.Other" xml:space="preserve"><value>Other boards</value></data>
   <data name="Kingdoms.TopN" xml:space="preserve"><value>Top {0} governors</value></data>
   <data name="Admin.Sweep.Title" xml:space="preserve"><value>Display and rules</value></data>
   <data name="Admin.Sweep.Help" xml:space="preserve"><value>Limits and rules that were fixed in the site's code. Each section saves on its own.</value></data>
@@ -5284,4 +5289,36 @@
   <data name="Setting.preview.max_verdicts.Help" xml:space="preserve"><value>The most insight lines a signed-out visitor sees on a preview page (0 to 5).</value></data>
   <data name="Setting.preview.indexable.Label" xml:space="preserve"><value>Let search engines index previews</value></data>
   <data name="Setting.preview.indexable.Help" xml:space="preserve"><value>Off by default: preview pages send a noindex header so search engines skip them. Turn on only if you want shared player and alliance pages found in search.</value></data>
+  <data name="Kvk.Verdict.Prefix" xml:space="preserve"><value>Prep:</value></data>
+  <data name="Kvk.Verdict.Lead" xml:space="preserve"><value>we lead {0}–{1}</value></data>
+  <data name="Kvk.Verdict.Trail" xml:space="preserve"><value>we trail {0}–{1}</value></data>
+  <data name="Kvk.Verdict.Level" xml:space="preserve"><value>level at {0}–{1}</value></data>
+  <data name="Kvk.Verdict.Started" xml:space="preserve"><value>Prep has started</value></data>
+  <data name="Kvk.Verdict.NotStarted" xml:space="preserve"><value>Prep starts in {0}</value></data>
+  <data name="Kvk.Verdict.Finished.Won" xml:space="preserve"><value>Prep finished: we won {0}–{1}</value></data>
+  <data name="Kvk.Verdict.Finished.Lost" xml:space="preserve"><value>Prep finished: we lost {0}–{1}</value></data>
+  <data name="Kvk.Verdict.Finished.Tied" xml:space="preserve"><value>Prep finished: level at {0}–{1}</value></data>
+  <data name="Kvk.Verdict.Theme" xml:space="preserve"><value>today is {0} day</value></data>
+  <data name="Kvk.Verdict.Next" xml:space="preserve"><value>next is Day {0}, {1} day, starts in {2}</value></data>
+  <data name="Kvk.Verdict.Need" xml:space="preserve"><value>need +{0} points to win today</value></data>
+  <data name="Kvk.Verdict.LeadingToday" xml:space="preserve"><value>leading today by {0}</value></data>
+  <data name="Kvk.Verdict.Pace.Short" xml:space="preserve"><value>on pace to finish {0} short</value></data>
+  <data name="Kvk.Verdict.Pace.Ahead" xml:space="preserve"><value>on pace to finish {0} ahead</value></data>
+  <data name="Kvk.Verdict.Estimate" xml:space="preserve"><value>Estimate</value></data>
+  <data name="Kvk.Verdict.Estimate.Help" xml:space="preserve"><value>Based on today's pace so far. Scoring is not even through the day, so this can be wrong.</value></data>
+  <data name="Kvk.Verdict.AsOf" xml:space="preserve"><value>(scores as of {0})</value></data>
+  <data name="Kvk.Verdict.When.Minutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="Kvk.Verdict.When.Hours" xml:space="preserve"><value>{0} h</value></data>
+  <data name="Kvk.Verdict.When.DaysHours" xml:space="preserve"><value>{0} d {1} h</value></data>
+  <data name="Kvk.Day.StartsAt" xml:space="preserve"><value>Starts</value></data>
+  <data name="Kvk.Day.NoScore" xml:space="preserve"><value>No score published</value></data>
+  <data name="Kvk.Day.Total" xml:space="preserve"><value>Total</value></data>
+  <data name="Kvk.Day.BarLabel" xml:space="preserve"><value>{0}: {1} {2}, {3} {4}</value></data>
+  <data name="Kvk.H2h.Leads" xml:space="preserve"><value>Higher</value></data>
+  <data name="Settings.Def.kvk.verdict.show_theme.Label" xml:space="preserve"><value>Day name in the KvK line</value></data>
+  <data name="Settings.Def.kvk.verdict.show_theme.Help" xml:space="preserve"><value>Adds "today is Research day" to the KvK verdict line when the name of the day is known.</value></data>
+  <data name="Settings.Def.kvk.verdict.show_pace.Label" xml:space="preserve"><value>Pace estimate in the KvK line</value></data>
+  <data name="Settings.Def.kvk.verdict.show_pace.Help" xml:space="preserve"><value>Adds an estimate of how today will finish, marked Estimate, once enough of the day has passed.</value></data>
+  <data name="Settings.Def.kvk.verdict.stale_minutes.Label" xml:space="preserve"><value>Stored KvK scores are old after</value></data>
+  <data name="Settings.Def.kvk.verdict.stale_minutes.Help" xml:space="preserve"><value>Minutes after which the KvK verdict says its scores are old and drops the pace estimate.</value></data>
 </root>

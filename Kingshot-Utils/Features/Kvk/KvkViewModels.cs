@@ -32,8 +32,13 @@ public sealed record KvkDayVm(
     double? HomeShare,
     KvkDayOutcome Outcome,
     string? BeginIso,
-    string? EndIso
-);
+    string? EndIso,
+    string? ThemeKey = null
+)
+{
+    /// <summary>Home score minus opponent score for the day; null without both.</summary>
+    public long? Margin => HomeScore is { } h && OpponentScore is { } o ? h - o : null;
+}
 
 /// <summary>One mirrored bar row. Fills are 0..1 of the larger of the two values.</summary>
 public sealed record HeadToHeadRowVm(string Key, long Home, long Opponent, double HomeFill, double OpponentFill);
@@ -79,14 +84,15 @@ public static class RomanNumeral
 /// <summary>Builds the prep-day rows from the scores payload.</summary>
 public static class PrepDays
 {
-    public static IReadOnlyList<KvkDayVm> Build(IReadOnlyList<KvkDayScoreDto>? days) =>
+    /// <summary><paramref name="themeKeyOfDay"/> names a day's theme (a resource key); null leaves the day without one.</summary>
+    public static IReadOnlyList<KvkDayVm> Build(IReadOnlyList<KvkDayScoreDto>? days, Func<int, string?>? themeKeyOfDay = null) =>
         (days ?? [])
             .Select((d, i) => (Dto: d, Day: d.Day is > 0 ? d.Day.Value : i + 1))
             .OrderBy(x => x.Day)
-            .Select(x => Map(x.Dto, x.Day))
+            .Select(x => Map(x.Dto, x.Day, themeKeyOfDay?.Invoke(x.Day)))
             .ToList();
 
-    private static KvkDayVm Map(KvkDayScoreDto d, int day)
+    private static KvkDayVm Map(KvkDayScoreDto d, int day, string? themeKey)
     {
         var status = ParseStatus(d.Status);
         double? share = null;
@@ -114,7 +120,8 @@ public static class PrepDays
             share,
             outcome,
             UtcTime.Iso(d.BeginTs),
-            UtcTime.Iso(d.EndTs)
+            UtcTime.Iso(d.EndTs),
+            themeKey
         );
     }
 
@@ -194,6 +201,9 @@ public sealed record KvkVm
     public IReadOnlyList<KvkDayVm> Days { get; init; } = [];
     public IReadOnlyList<HeadToHeadRowVm> HeadToHead { get; init; } = [];
 
+    /// <summary>The one-sentence standing (S5-b); empty when the scores are not published, the kingdom has a bye or no day is known.</summary>
+    public KvkVerdictVm Verdict { get; init; } = KvkVerdictVm.Empty;
+
     /// <summary>Set while the scores are still being fetched in the background: the page says so where the scores belong.</summary>
     public SecondaryFetching? ScoresFetching { get; init; }
 
@@ -222,6 +232,8 @@ public sealed record KvkVm
     public int DaysEnded => Days.Count(d => d.Status == KvkDayStatus.Ended);
 
     public int DaysWon => Days.Count(d => d.Outcome == KvkDayOutcome.Win);
+
+    public int DaysLost => Days.Count(d => d.Outcome == KvkDayOutcome.Loss);
 
     /// <summary>Home total minus opponent total; null without both.</summary>
     public long? Lead => HomeScore is { } h && OpponentScore is { } o ? h - o : null;

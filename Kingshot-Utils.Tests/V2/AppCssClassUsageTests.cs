@@ -23,6 +23,11 @@ public class AppCssClassUsageTests
         (@"k-kvk-day--\w+", "k-kvk-day--@outcome", "KvkDayOutcome"),
         // Kvk/_Matchup.cshtml: k-kvk-verdict-lead--@(ahead, behind or level).
         (@"k-kvk-verdict-lead--\w+", "k-kvk-verdict-lead--@", "the matchup lead sign"),
+        // Kvk/_Matchup.cshtml: k-kvk-part--@SeverityClass(...) (good, warn, bad or neutral).
+        (@"k-kvk-part--(?:good|warn|bad|neutral)", "k-kvk-part--@", "the verdict severity"),
+        // K/_ShieldBadge.cshtml: the size (row or board) and the state (won, lost, tied, live or soon).
+        (@"k-shield--(?:row|board)", "k-shield--@(Model.Board", "the shield badge size"),
+        (@"k-shield--(?:won|lost|tied|live|soon)", "k-shield--@state", "the shield badge state"),
     ];
 
     private static readonly Regex ClassInSelector = new(@"\.(-?[A-Za-z_][\w-]*)", RegexOptions.Compiled);

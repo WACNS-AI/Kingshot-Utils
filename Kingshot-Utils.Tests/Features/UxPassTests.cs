@@ -39,8 +39,8 @@ public class UxPassTests
         using var f = await SiteAsync();
         var html = await GetAsync(f, "/kvk/1241");
         Assert.Contains("data-kvk-verdict", html);
-        Assert.Contains("prep days", html);
-        Assert.Matches("k-kvk-verdict-lead--(ahead|behind|level)", html);
+        Assert.Contains("Prep days", html);
+        Assert.Contains("data-verdict=\"kvk.tally\"", html);
     }
 
     [Fact]

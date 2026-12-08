@@ -23,16 +23,29 @@ else if (Model.HeadToHead.Count > 0 && Model.OpponentKid is not null)
         <div class="k-h2h">
             <div class="k-h2h__names">
                 <a class="k-h2h__name k-h2h__name--home" href="/kingdoms/@kid">@L["Players.KingdomLink", kid]</a>
+                <span class="k-kvk-seal" aria-hidden="true"><span class="k-kvk-seal__vs">VS</span></span>
                 <a class="k-h2h__name k-h2h__name--opp" href="/kingdoms/@oppKid">@L["Players.KingdomLink", oppKid]</a>
             </div>
             @foreach (var r in Model.HeadToHead)
             {
+                var homeLeads = r.Home > r.Opponent;
+                var oppLeads = r.Opponent > r.Home;
                 <div class="k-h2h__row" data-h2h="@r.Key">
+                    <span class="k-h2h__side k-h2h__side--home@(homeLeads ? " k-h2h__side--lead" : "")">
+                        <span class="k-h2h__value k-num" dir="ltr">
+                            @if (homeLeads) { <span class="k-kvk-check" aria-hidden="true">✓</span><span class="k-sr">@L["Kvk.H2h.Leads"]</span> }
+                            @Html.CompactNumber(r.Home)
+                        </span>
+                        <span class="k-h2h__track k-h2h__track--home" aria-hidden="true"><span class="k-h2h__bar" style="inline-size: @(W(r.HomeFill))%"></span></span>
+                    </span>
                     <span class="k-h2h__label">@L[$"Kvk.H2h.{r.Key}"]</span>
-                    <span class="k-h2h__value k-h2h__value--home k-num">@Html.CompactNumber(r.Home)</span>
-                    <span class="k-h2h__track k-h2h__track--home" aria-hidden="true"><span class="k-h2h__bar" style="inline-size: @(W(r.HomeFill))%"></span></span>
-                    <span class="k-h2h__track k-h2h__track--opp" aria-hidden="true"><span class="k-h2h__bar" style="inline-size: @(W(r.OpponentFill))%"></span></span>
-                    <span class="k-h2h__value k-h2h__value--opp k-num">@Html.CompactNumber(r.Opponent)</span>
+                    <span class="k-h2h__side k-h2h__side--opp@(oppLeads ? " k-h2h__side--lead" : "")">
+                        <span class="k-h2h__value k-num" dir="ltr">
+                            @Html.CompactNumber(r.Opponent)
+                            @if (oppLeads) { <span class="k-kvk-check" aria-hidden="true">✓</span><span class="k-sr">@L["Kvk.H2h.Leads"]</span> }
+                        </span>
+                        <span class="k-h2h__track k-h2h__track--opp" aria-hidden="true"><span class="k-h2h__bar" style="inline-size: @(W(r.OpponentFill))%"></span></span>
+                    </span>
                 </div>
             }
         </div>

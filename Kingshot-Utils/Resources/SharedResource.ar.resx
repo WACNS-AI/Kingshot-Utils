@@ -4332,6 +4332,10 @@
   <data name="Settings.Def.kvk.head_to_head_metrics.Help" xml:space="preserve"><value>صفوف المواجهة المباشرة في الحرب بين الممالك، بالترتيب، واحد في كل سطر. اختر من active_players وgov_power وkills وtroop_power وmigrant_score وmystic_trial.</value></data>
   <data name="Settings.Def.events.signup_horizon_days.Label" xml:space="preserve"><value>أفق التسجيل</value></data>
   <data name="Settings.Def.events.signup_horizon_days.Help" xml:space="preserve"><value>إلى أي مدى تُعرض فعاليات التسجيل وتُربط، بالأيام.</value></data>
+  <data name="Settings.Def.schedule.max_items.Label" xml:space="preserve"><value>عناصر التقويم</value></data>
+  <data name="Settings.Def.schedule.max_items.Help" xml:space="preserve"><value>أكبر عدد من العناصر يعيده تقويم اللعبة.</value></data>
+  <data name="Settings.Def.schedule.window_days_max.Label" xml:space="preserve"><value>حد نافذة التقويم</value></data>
+  <data name="Settings.Def.schedule.window_days_max.Help" xml:space="preserve"><value>أوسع نافذة للتقويم بالأيام يستخدمها الموقع.</value></data>
   <data name="Settings.Def.game.troop_types.Label" xml:space="preserve"><value>أنواع القوات</value></data>
   <data name="Settings.Def.game.troop_types.Help" xml:space="preserve"><value>أنواع القوات بالترتيب، واحد في كل سطر، بأحرف صغيرة. كل نوع يحتاج نص Signups.Troop في كل لغة. تستخدمها أسئلة القوات في التسجيل وتقارير القوات.</value></data>
   <data name="Settings.Error.ListLength" xml:space="preserve"><value>هذه القائمة فيها عدد قليل جدًا أو كبير جدًا من العناصر.</value></data>
@@ -4341,6 +4345,7 @@
   <data name="Settings.Error.BoardGroups" xml:space="preserve"><value>مجموعات اللوحات غير صالحة: لكل مجموعة id ومفتاح عنوان، ويجب أن تكون أسماء اللوحات موجودة، ولا يجوز أن تكون لوحة في مجموعتين.</value></data>
   <data name="Settings.Error.UnknownBoard" xml:space="preserve"><value>هذه ليست لوحة متصدرين للحكام.</value></data>
   <data name="Scout.Kingdom.Group.OtherBoards" xml:space="preserve"><value>لوحات أخرى</value></data>
+  <data name="Scout.Kingdom.Group.Other" xml:space="preserve"><value>لوحات أخرى</value></data>
   <data name="Kingdoms.TopN" xml:space="preserve"><value>أقوى {0} حكام</value></data>
   <data name="Admin.Sweep.Title" xml:space="preserve"><value>العرض والقواعد</value></data>
   <data name="Admin.Sweep.Help" xml:space="preserve"><value>حدود وقواعد كانت ثابتة في شيفرة الموقع. يُحفظ كل قسم على حدة.</value></data>
@@ -5284,4 +5289,36 @@
   <data name="Setting.preview.max_verdicts.Help" xml:space="preserve"><value>أكبر عدد من أسطر التحليل يراه زائر غير مسجل في صفحة المعاينة (من 0 إلى 5).</value></data>
   <data name="Setting.preview.indexable.Label" xml:space="preserve"><value>السماح لمحركات البحث بفهرسة المعاينات</value></data>
   <data name="Setting.preview.indexable.Help" xml:space="preserve"><value>متوقف افتراضيًا: ترسل صفحات المعاينة ترويسة noindex فتتجاهلها محركات البحث. فعّله فقط إن أردت أن تظهر صفحات اللاعبين والتحالفات المشاركة في نتائج البحث.</value></data>
+  <data name="Kvk.Verdict.Prefix" xml:space="preserve"><value>التحضير:</value></data>
+  <data name="Kvk.Verdict.Lead" xml:space="preserve"><value>نتقدم {0}–{1}</value></data>
+  <data name="Kvk.Verdict.Trail" xml:space="preserve"><value>نتأخر {0}–{1}</value></data>
+  <data name="Kvk.Verdict.Level" xml:space="preserve"><value>متعادلان {0}–{1}</value></data>
+  <data name="Kvk.Verdict.Started" xml:space="preserve"><value>بدأ التحضير</value></data>
+  <data name="Kvk.Verdict.NotStarted" xml:space="preserve"><value>يبدأ التحضير بعد {0}</value></data>
+  <data name="Kvk.Verdict.Finished.Won" xml:space="preserve"><value>انتهى التحضير: فزنا {0}–{1}</value></data>
+  <data name="Kvk.Verdict.Finished.Lost" xml:space="preserve"><value>انتهى التحضير: خسرنا {0}–{1}</value></data>
+  <data name="Kvk.Verdict.Finished.Tied" xml:space="preserve"><value>انتهى التحضير: تعادلنا {0}–{1}</value></data>
+  <data name="Kvk.Verdict.Theme" xml:space="preserve"><value>اليوم هو يوم {0}</value></data>
+  <data name="Kvk.Verdict.Next" xml:space="preserve"><value>التالي هو اليوم {0}، يوم {1}، يبدأ بعد {2}</value></data>
+  <data name="Kvk.Verdict.Need" xml:space="preserve"><value>نحتاج +{0} نقطة للفوز اليوم</value></data>
+  <data name="Kvk.Verdict.LeadingToday" xml:space="preserve"><value>نتقدم اليوم بفارق {0}</value></data>
+  <data name="Kvk.Verdict.Pace.Short" xml:space="preserve"><value>بهذه الوتيرة سننهي متأخرين بفارق {0}</value></data>
+  <data name="Kvk.Verdict.Pace.Ahead" xml:space="preserve"><value>بهذه الوتيرة سننهي متقدمين بفارق {0}</value></data>
+  <data name="Kvk.Verdict.Estimate" xml:space="preserve"><value>تقدير</value></data>
+  <data name="Kvk.Verdict.Estimate.Help" xml:space="preserve"><value>مبني على وتيرة اليوم حتى الآن. التسجيل ليس منتظماً طوال اليوم، لذا قد يكون التقدير خاطئاً.</value></data>
+  <data name="Kvk.Verdict.AsOf" xml:space="preserve"><value>(النتائج حتى {0})</value></data>
+  <data name="Kvk.Verdict.When.Minutes" xml:space="preserve"><value>{0} د</value></data>
+  <data name="Kvk.Verdict.When.Hours" xml:space="preserve"><value>{0} س</value></data>
+  <data name="Kvk.Verdict.When.DaysHours" xml:space="preserve"><value>{0} ي {1} س</value></data>
+  <data name="Kvk.Day.StartsAt" xml:space="preserve"><value>يبدأ</value></data>
+  <data name="Kvk.Day.NoScore" xml:space="preserve"><value>لا توجد نتيجة منشورة</value></data>
+  <data name="Kvk.Day.Total" xml:space="preserve"><value>المجموع</value></data>
+  <data name="Kvk.Day.BarLabel" xml:space="preserve"><value>{0}: {1} {2}، {3} {4}</value></data>
+  <data name="Kvk.H2h.Leads" xml:space="preserve"><value>الأعلى</value></data>
+  <data name="Settings.Def.kvk.verdict.show_theme.Label" xml:space="preserve"><value>اسم اليوم في سطر الحرب بين الممالك</value></data>
+  <data name="Settings.Def.kvk.verdict.show_theme.Help" xml:space="preserve"><value>يضيف «اليوم هو يوم الأبحاث» إلى سطر الحكم في الحرب بين الممالك عند معرفة اسم اليوم.</value></data>
+  <data name="Settings.Def.kvk.verdict.show_pace.Label" xml:space="preserve"><value>تقدير الوتيرة في سطر الحرب بين الممالك</value></data>
+  <data name="Settings.Def.kvk.verdict.show_pace.Help" xml:space="preserve"><value>يضيف تقديراً لنهاية اليوم، يحمل علامة «تقدير»، بعد مرور جزء كافٍ من اليوم.</value></data>
+  <data name="Settings.Def.kvk.verdict.stale_minutes.Label" xml:space="preserve"><value>تُعدّ نتائج الحرب المخزنة قديمة بعد</value></data>
+  <data name="Settings.Def.kvk.verdict.stale_minutes.Help" xml:space="preserve"><value>عدد الدقائق التي بعدها يذكر السطر أن نتائجه قديمة ويُسقط تقدير الوتيرة.</value></data>
 </root>

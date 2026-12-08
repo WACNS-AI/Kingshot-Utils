@@ -265,6 +265,8 @@ Kingshot_Utils.Features.Intel.Changes.IChangeFeed
     Scoped Kingshot_Utils.Features.Intel.Changes.ChangeFeed
 Kingshot_Utils.Features.Kingdoms.KingdomService
     Scoped Kingshot_Utils.Features.Kingdoms.KingdomService
+Kingshot_Utils.Features.Kvk.IKvkDayThemes
+    Singleton Kingshot_Utils.Features.Kvk.NoKvkDayThemes
 Kingshot_Utils.Features.Kvk.KvkMatchupIndex
     Singleton Kingshot_Utils.Features.Kvk.KvkMatchupIndex
 Kingshot_Utils.Features.Kvk.KvkService

@@ -43,9 +43,11 @@
                 <k-field label="@L["Signups.TroopType"].Value">
                     <select id="ae-troop" name="troopType">
                         <option value="">—</option>
-                        @foreach (var tt in Catalog.Current(EventSettings.TroopTypes))
+                        @* A type the owner has since removed stays selectable for the entry that holds it, so saving keeps the answer. *@
+                        @foreach (var tt in Catalog.Current(EventSettings.TroopTypes).Concat(s.TroopType is { Length: > 0 } cur && !Catalog.Current(EventSettings.TroopTypes).Contains(cur) ? [cur] : []))
                         {
-                            <option value="@tt" selected="@(s.TroopType == tt)">@L[$"Signups.Troop.{tt}"]</option>
+                            var label = L[$"Signups.Troop.{tt}"];
+                            <option value="@tt" selected="@(s.TroopType == tt)">@(label.ResourceNotFound ? tt : label.Value)</option>
                         }
                     </select>
                 </k-field>
