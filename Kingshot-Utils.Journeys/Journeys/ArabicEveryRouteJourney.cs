@@ -21,27 +21,38 @@ public sealed class ArabicEveryRouteJourney(JourneySite site, Browser browser)
           const bad = [];
           const name = (el) => el.tagName.toLowerCase() + (el.className && el.className.baseVal === undefined ? '.' + String(el.className).trim().split(/\s+/).join('.') : '');
           const lines = (el) => {
-            // The text's own line boxes: a nested block (a countdown's rolling digit) has a taller box than its glyphs, and the
-            // digits stacked for the roll are clipped by it, so only text whose middle lies inside the element counts.
-            const box = el.getBoundingClientRect();
+            // A countdown value (.k-cd__val) is a row of digit cells (.k-cd__d). While a digit rolls, its cell stacks the old and
+            // the new digit in a strip that slides up with a transform, so mid-roll the glyphs sit at two heights although nothing
+            // wrapped: "15" rolling to "14" reads as the text "154" on two lines. A cell is measured by its own box (which never
+            // moves) instead of its glyphs; any other text by its own line boxes. Cells that do break onto a second row still count.
             const tops = [];
+            for (const cell of el.querySelectorAll('.k-cd__d')) {
+              const r = cell.getBoundingClientRect();
+              if (r.width > 0) tops.push(Math.round(r.top));
+            }
             const texts = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
             while (texts.nextNode()) {
+              const cell = texts.currentNode.parentElement.closest('.k-cd__d');
+              if (cell && el.contains(cell)) continue;
               const range = document.createRange();
               range.selectNodeContents(texts.currentNode);
-              for (const r of range.getClientRects())
-                if (r.width > 0 && (r.top + r.bottom) / 2 >= box.top && (r.top + r.bottom) / 2 <= box.bottom) tops.push(Math.round(r.top));
+              for (const r of range.getClientRects()) if (r.width > 0) tops.push(Math.round(r.top));
             }
             tops.sort((a, b) => a - b);
             const groups = [];
             for (const t of tops) if (groups.length === 0 || t - groups[groups.length - 1] > 2) groups.push(t);
             return groups.length;
           };
+          // The number as it reads: a rolling countdown cell holds two digits, and only the first (the one leaving) is counted.
+          const reads = (el) => {
+            const cells = el.querySelectorAll('.k-cd__d');
+            return cells.length === 0 ? (el.textContent || '').trim() : [...cells].map(c => (c.querySelector('i') || c).textContent).join('').trim();
+          };
           const shown = (el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
           // R2: a number (digits, separators, sign, percent, hash) is one line and an isolate
           const numeric = /^[+\-−#]?\s?[\d.,:%×x/]+(\s?(UTC|%))?$/;
           for (const el of document.querySelectorAll('data.num, .k-num')) {
-            const text = (el.textContent || '').trim();
+            const text = reads(el);
             if (el.tagName === 'TH' || !shown(el) || !numeric.test(text)) continue;
             if (lines(el) > 1) bad.push('R2: the number "' + text + '" wraps: ' + name(el));
             if (el.tagName === 'DATA') {
@@ -132,6 +143,52 @@ public sealed class ArabicEveryRouteJourney(JourneySite site, Browser browser)
                 Assert.True(opened > 0, $"No pages for {access}");
                 Assert.True(problems.Count == 0, $"{access} at {width}px in Arabic, {opened} pages:\n" + string.Join("\n", problems));
                 await journey.AssertCleanAsync();
+            }
+        );
+
+    [JourneyTheory]
+    [MemberData(nameof(JourneyLayouts.All), MemberType = typeof(JourneyLayouts))]
+    public Task R2_reads_a_rolling_countdown_digit_as_one_line_and_still_fails_a_number_that_wraps(int width, string language) =>
+        JourneyPage.RunAsync(
+            browser,
+            site.BaseUrl,
+            width,
+            language,
+            nameof(ArabicEveryRouteJourney),
+            async journey =>
+            {
+                var page = journey.Page;
+                await journey.GotoAsync("/privacy");
+
+                // The fixture, in the markup js/k/countdown.js builds: a seconds value "15" caught mid-roll to "14" (the strip of the
+                // last cell holds 5 and 4 and has slid part of the way up), a three-digit day count at rest, a value whose cells were
+                // forced onto two rows, and a plain number squeezed until it breaks. The first two must pass, the last two must fail.
+                await page.EvaluateAsync(
+                    """
+                    () => {
+                      const cells = (digits, rolling) => [...digits].map((d, i) => rolling && i === digits.length - 1
+                        ? '<span class="k-cd__d"><span class="k-cd__s" style="transform:translateY(-20%)"><i>' + d + '</i><i>4</i></span></span>'
+                        : '<span class="k-cd__d"><span class="k-cd__s"><i>' + d + '</i></span></span>').join('');
+                      const tile = (id, inner, style) => '<span class="k-cd__tile"><b id="' + id + '" class="k-cd__val k-num"' + (style ? ' style="' + style + '"' : '') + '>' + inner + '</b></span>';
+                      const box = document.createElement('div');
+                      box.id = 'k-r2-fixture';
+                      box.innerHTML =
+                        '<time class="k-cd" dir="ltr"><span class="k-cd__tiles">' +
+                        tile('k-r2-rolling', cells('15', true)) +
+                        tile('k-r2-days', cells('154', false)) +
+                        tile('k-r2-split', cells('1540', false), 'flex-wrap:wrap;inline-size:1.5em') +
+                        '</span></time>' +
+                        '<div style="inline-size:2rem"><b id="k-r2-plain" class="k-num" style="white-space:normal;overflow-wrap:anywhere">12,345,678</b></div>';
+                      document.querySelector('main').append(box);
+                    }
+                    """
+                );
+
+                var problems = (await page.EvaluateAsync<string[]>(RuleChecksScript)).Where(p => p.StartsWith("R2:", StringComparison.Ordinal)).ToList();
+
+                Assert.Equal(2, problems.Count);
+                Assert.Contains(problems, p => p.Contains("\"1540\" wraps", StringComparison.Ordinal));
+                Assert.Contains(problems, p => p.Contains("\"12,345,678\" wraps", StringComparison.Ordinal));
             }
         );
 
