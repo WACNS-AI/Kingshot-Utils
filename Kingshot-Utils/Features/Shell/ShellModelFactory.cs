@@ -41,6 +41,7 @@ public static class ShellModelFactory
         "scout.compare",
         "scout.targets",
         "kvk.pairings",
+        "kvk.opponent",
         MeChangelog,
         MeSignups,
         MeNotifications,
@@ -258,6 +259,8 @@ public static class ShellModelFactory
                 hidden.Add("scout.targets");
             if (await Off("kvk.matchups"))
                 hidden.Add("kvk.pairings");
+            if (await Off("kvk.dossier"))
+                hidden.Add("kvk.opponent");
             if (await Off(NotifyFeatures.Manage))
                 hidden.Add(MeNotifications);
             if (await Off(ChangelogFeatures.View) || !await services.GetRequiredService<ISettings>().GetAsync(ChangelogSettings.Enabled, ct))

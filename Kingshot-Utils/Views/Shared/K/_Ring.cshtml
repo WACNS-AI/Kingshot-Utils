@@ -1,0 +1,19 @@
+@* A ring: a share drawn as an arc around a solid face holding the figure (S9's K/_Ring; created by S5-c, the dossier). The arc is a
+   conic gradient set by --k-ring-v (0 to 100), so it needs no script; the figure is text, and the ring carries one accessible name.
+   Usage: <partial name="K/_Ring" model='new KRingVm(31, "31%", "top 10", "Top 10 players hold 31% of the power")' /> *@
+@using System.Globalization
+@model KRingVm
+@{
+    var v = Math.Clamp(Model.Value, 0, 100).ToString("0.##", CultureInfo.InvariantCulture);
+    var series = Math.Clamp(Model.Series, 1, 6).ToString(CultureInfo.InvariantCulture);
+    var size = Math.Clamp(Model.Size, 48, 200).ToString(CultureInfo.InvariantCulture);
+}
+<div class="k-ring" role="img" aria-label="@Model.Label" style="--k-ring-v: @v; --k-ring-size: @(size)px; --k-ring-c: var(--k-series-@series)">
+    <div class="k-ring__face" aria-hidden="true">
+        <span class="k-ring__big k-num" dir="ltr">@Model.Big</span>
+        @if (!string.IsNullOrWhiteSpace(Model.Small))
+        {
+            <span class="k-ring__small">@Model.Small</span>
+        }
+    </div>
+</div>

@@ -1,0 +1,35 @@
+@* A division strip (created by S5-c, reused by the kingdom and alliance pages): one bar split into town-centre divisions by player count,
+   highest division at the inline start, one --k-series-n colour per division in order, then a text legend with each range and count (the
+   colours are never the only key), then the coverage line. Usage: <partial name="K/_DivisionStrip" model='new KDivisionStripVm("Kingdom 238", divisions, "TC", coverage)' /> *@
+@using System.Globalization
+@model KDivisionStripVm
+@{
+    var total = Model.Total;
+    string N(int n) => NumberHtmlExtensions.Exact(n);
+}
+<figure class="k-divstrip">
+    <figcaption class="k-divstrip__title">@Model.Title</figcaption>
+    @if (total > 0)
+    {
+        <div class="k-divstrip__bar" aria-hidden="true">
+            @for (var i = 0; i < Model.Divisions.Count; i++)
+            {
+                var d = Model.Divisions[i];
+                if (d.Count == 0) { continue; }
+                var share = (d.Count * 100.0 / total).ToString("0.##", CultureInfo.InvariantCulture);
+                <span class="k-divstrip__seg" style="flex-grow: @share; --k-divstrip-c: var(--k-series-@((i % 6) + 1))"></span>
+            }
+        </div>
+        <ul class="k-divstrip__legend">
+            @for (var i = 0; i < Model.Divisions.Count; i++)
+            {
+                var d = Model.Divisions[i];
+                <li class="k-divstrip__key" style="--k-divstrip-c: var(--k-series-@((i % 6) + 1))">@Model.Prefix <span dir="ltr">@d.Label</span> · <span class="k-num">@N(d.Count)</span></li>
+            }
+        </ul>
+    }
+    @if (!string.IsNullOrWhiteSpace(Model.Coverage))
+    {
+        <p class="k-divstrip__note">@Model.Coverage</p>
+    }
+</figure>

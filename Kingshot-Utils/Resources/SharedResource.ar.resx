@@ -5563,4 +5563,90 @@
   <data name="Verify.Method.screenshot" xml:space="preserve"><value>لقطة شاشة</value></data>
   <data name="Verify.Method.owner" xml:space="preserve"><value>المالك</value></data>
   <data name="Page.verify.Words" xml:space="preserve"><value>توثيق, تحقق, اسم, رمز, إثبات, ضابط</value></data>
+  <data name="Kvk.Dossier.Page" xml:space="preserve"><value>ملف الخصم</value></data>
+  <data name="Kvk.Dossier.Title" xml:space="preserve"><value>ملف المملكة {0}</value></data>
+  <data name="Kvk.Dossier.UsLabel" xml:space="preserve"><value>المملكة {0} (نحن)</value></data>
+  <data name="Kvk.Dossier.PowerRank" xml:space="preserve"><value>القوة #{0}</value></data>
+  <data name="Kvk.Dossier.AsOf" xml:space="preserve"><value>البيانات حتى {0}</value></data>
+  <data name="Kvk.Dossier.AsOfDay" xml:space="preserve"><value>حتى {0}</value></data>
+  <data name="Kvk.Dossier.Back" xml:space="preserve"><value>العودة إلى المواجهة</value></data>
+  <data name="Kvk.Dossier.Bye" xml:space="preserve"><value>ليس للمملكة {0} خصم في هذا الموسم.</value></data>
+  <data name="Kvk.Dossier.NotLoaded" xml:space="preserve"><value>لم تُحمَّل بعد</value></data>
+  <data name="Kvk.Dossier.Link" xml:space="preserve"><value>ملف الخصم</value></data>
+  <data name="Kvk.Dossier.LinkMeta" xml:space="preserve"><value>المملكة {0}: أقوى اللاعبين والنمو ومن تهاجم</value></data>
+  <data name="Kvk.Dossier.Growth" xml:space="preserve"><value>النمو في آخر {0} يومًا</value></data>
+  <data name="Kvk.Dossier.Growth.They" xml:space="preserve"><value>هم ينمون أسرع منا</value></data>
+  <data name="Kvk.Dossier.Growth.We" xml:space="preserve"><value>نحن ننمو أسرع منهم</value></data>
+  <data name="Kvk.Dossier.Growth.Same" xml:space="preserve"><value>ننمو بوتيرة متقاربة</value></data>
+  <data name="Kvk.Dossier.Growth.Pcts" xml:space="preserve"><value>هم: {0} · نحن: {1}</value></data>
+  <data name="Kvk.Dossier.Growth.Unknown" xml:space="preserve"><value>لا يوجد سجل كافٍ بعد ({0} أيام مخزنة)</value></data>
+  <data name="Kvk.Dossier.Growth.Chart" xml:space="preserve"><value>قوة المملكتين</value></data>
+  <data name="Kvk.Dossier.Alliances" xml:space="preserve"><value>أقوى التحالفات</value></data>
+  <data name="Kvk.Dossier.NoAlliances" xml:space="preserve"><value>لا توجد لوحة تحالفات مخزنة لهذه المملكة بعد.</value></data>
+  <data name="Kvk.Dossier.Players" xml:space="preserve"><value>أقوى اللاعبين</value></data>
+  <data name="Kvk.Dossier.NoPlayers" xml:space="preserve"><value>لا توجد لوحة قوة مخزنة لهذه المملكة بعد.</value></data>
+  <data name="Kvk.Dossier.Col.Rank" xml:space="preserve"><value>#</value></data>
+  <data name="Kvk.Dossier.Col.Player" xml:space="preserve"><value>اللاعب</value></data>
+  <data name="Kvk.Dossier.Col.Alliance" xml:space="preserve"><value>التحالف</value></data>
+  <data name="Kvk.Dossier.Col.Power" xml:space="preserve"><value>القوة</value></data>
+  <data name="Kvk.Dossier.Col.Members" xml:space="preserve"><value>الأعضاء</value></data>
+  <data name="Kvk.Dossier.Col.Share" xml:space="preserve"><value>حصة من المملكة</value></data>
+  <data name="Kvk.Dossier.Col.Growth" xml:space="preserve"><value>النمو</value></data>
+  <data name="Kvk.Dossier.Col.KillsRank" xml:space="preserve"><value>ترتيب القتل</value></data>
+  <data name="Kvk.Dossier.Col.Tc" xml:space="preserve"><value>مركز المدينة</value></data>
+  <data name="Kvk.Dossier.Col.Shield" xml:space="preserve"><value>الدرع</value></data>
+  <data name="Kvk.Dossier.Composition" xml:space="preserve"><value>التركيبة</value></data>
+  <data name="Kvk.Dossier.NoComposition" xml:space="preserve"><value>لا توجد بيانات مخزنة عن هذه المملكة بعد.</value></data>
+  <data name="Kvk.Dossier.Concentration" xml:space="preserve"><value>أقوى {0} لاعبين يملكون {1}% من قوة المملكة</value></data>
+  <data name="Kvk.Dossier.Ring.Small" xml:space="preserve"><value>أقوى {0}</value></data>
+  <data name="Kvk.Dossier.Spread" xml:space="preserve"><value>أقوى {0} تحالفات تملك {1}% من قوة المملكة</value></data>
+  <data name="Kvk.Dossier.Divisions" xml:space="preserve"><value>فئات مركز المدينة</value></data>
+  <data name="Kvk.Dossier.TcPrefix" xml:space="preserve"><value>مركز</value></data>
+  <data name="Kvk.Dossier.TcLevels" xml:space="preserve"><value>أكثر المستويات شيوعًا:</value></data>
+  <data name="Kvk.Dossier.TcLevel" xml:space="preserve"><value>مركز {0} · {1}</value></data>
+  <data name="Kvk.Dossier.Coverage" xml:space="preserve"><value>بناءً على {0} من {1} لاعبًا نتابعهم.</value></data>
+  <data name="Kvk.Dossier.CoverageNoTotal" xml:space="preserve"><value>بناءً على {0} لاعبًا نتابعهم.</value></data>
+  <data name="Kvk.Targets.Title" xml:space="preserve"><value>من تهاجم</value></data>
+  <data name="Kvk.Targets.Locked" xml:space="preserve"><value>قائمة من تهاجم مقفلة</value></data>
+  <data name="Kvk.Targets.Caption" xml:space="preserve"><value>أهداف مؤكدة في المملكة {0}</value></data>
+  <data name="Kvk.Targets.Confirmed" xml:space="preserve"><value>{0} مؤكدة</value></data>
+  <data name="Kvk.Targets.Note" xml:space="preserve"><value>بناءً على البيانات المخزنة حتى {0}. الدروع تتغير بسرعة، فحدّث قبل أن تهاجم.</value></data>
+  <data name="Kvk.Targets.Unconfirmed" xml:space="preserve"><value>غير مؤكدة ({0}): بيانات أقدم من {1} س</value></data>
+  <data name="Kvk.Targets.None" xml:space="preserve"><value>لا أهداف مؤكدة بعد: بياناتنا عن لاعبيهم أقدم من {0} س.</value></data>
+  <data name="Kvk.Shield.Active" xml:space="preserve"><value>درع · ينتهي بعد {0}</value></data>
+  <data name="Kvk.Shield.Maybe" xml:space="preserve"><value>قد يكون لديه درع · حتى {0}</value></data>
+  <data name="Kvk.Shield.Burning" xml:space="preserve"><value>يحترق · بقي {0}</value></data>
+  <data name="Kvk.Shield.None" xml:space="preserve"><value>بلا درع</value></data>
+  <data name="Kvk.Shield.NoneOld" xml:space="preserve"><value>بلا درع حتى {0}</value></data>
+  <data name="Kvk.Shield.Unknown" xml:space="preserve"><value>غير معروف</value></data>
+  <data name="Nav.Kvk.Opponent" xml:space="preserve"><value>الخصم</value></data>
+  <data name="Page.opponent.Words" xml:space="preserve"><value>الخصم, ملف, العدو, من تهاجم, أهداف, حرب</value></data>
+  <data name="Feature.kvk.dossier.Name" xml:space="preserve"><value>ملف الخصم في حرب الممالك</value></data>
+  <data name="Feature.kvk.dossier.Description" xml:space="preserve"><value>صفحة الخصم في مواجهة حرب الممالك: أقوى تحالفاته ولاعبيه ونموه وتركيبته.</value></data>
+  <data name="Settings.Def.kvk.dossier.alliances_shown.Label" xml:space="preserve"><value>التحالفات في ملف الخصم</value></data>
+  <data name="Settings.Def.kvk.dossier.alliances_shown.Help" xml:space="preserve"><value>عدد أقوى تحالفات الخصم التي يعرضها الملف.</value></data>
+  <data name="Settings.Def.kvk.dossier.players_shown.Label" xml:space="preserve"><value>اللاعبون في ملف الخصم</value></data>
+  <data name="Settings.Def.kvk.dossier.players_shown.Help" xml:space="preserve"><value>عدد أقوى لاعبي الخصم الذين يعرضهم الملف.</value></data>
+  <data name="Settings.Def.kvk.dossier.growth_days.Label" xml:space="preserve"><value>مدة النمو في ملف الخصم</value></data>
+  <data name="Settings.Def.kvk.dossier.growth_days.Help" xml:space="preserve"><value>عدد أيام سجل القوة المخزن الذي تغطيه مقارنة النمو (يعرض العنوان العدد الفعلي إن كان المخزن أقل).</value></data>
+  <data name="Settings.Def.kvk.dossier.growth_similar_points.Label" xml:space="preserve"><value>فارق النمو المتقارب</value></data>
+  <data name="Settings.Def.kvk.dossier.growth_similar_points.Help" xml:space="preserve"><value>عدد النقاط المئوية من الفرق التي دونها يقول الملف إن المملكتين تنموان بوتيرة متقاربة.</value></data>
+  <data name="Settings.Def.kvk.dossier.growth_min_days.Label" xml:space="preserve"><value>الأيام قبل حكم النمو</value></data>
+  <data name="Settings.Def.kvk.dossier.growth_min_days.Help" xml:space="preserve"><value>عدد الأيام المخزنة التي تحتاجها كل مملكة قبل أن يقول الملف من ينمو أسرع.</value></data>
+  <data name="Settings.Def.kvk.dossier.concentration_tops.Label" xml:space="preserve"><value>حدود تركّز القوة</value></data>
+  <data name="Settings.Def.kvk.dossier.concentration_tops.Help" xml:space="preserve"><value>أعداد أقوى اللاعبين التي يعرض الملف حصتها من قوة المملكة؛ يُرسم الأول على شكل حلقة.</value></data>
+  <data name="Settings.Def.kvk.dossier.spread_alliances.Label" xml:space="preserve"><value>التحالفات في سطر التوزيع</value></data>
+  <data name="Settings.Def.kvk.dossier.spread_alliances.Help" xml:space="preserve"><value>عدد أقوى التحالفات التي يحسبها سطر «تملك هذه الحصة من قوة المملكة».</value></data>
+  <data name="Settings.Def.kvk.dossier.tc_levels_shown.Label" xml:space="preserve"><value>مستويات مركز المدينة المعروضة</value></data>
+  <data name="Settings.Def.kvk.dossier.tc_levels_shown.Help" xml:space="preserve"><value>عدد أكثر مستويات مركز المدينة شيوعًا التي يعرضها الملف لكل مملكة.</value></data>
+  <data name="Settings.Def.kvk.dossier.target_pool.Label" xml:space="preserve"><value>مجموعة البحث عن الأهداف</value></data>
+  <data name="Settings.Def.kvk.dossier.target_pool.Help" xml:space="preserve"><value>عدد أقوى لاعبي الخصم الذين يُبحث بينهم عن أهداف.</value></data>
+  <data name="Settings.Def.kvk.dossier.target_min_power.Label" xml:space="preserve"><value>أدنى قوة للهدف</value></data>
+  <data name="Settings.Def.kvk.dossier.target_min_power.Help" xml:space="preserve"><value>لا يُعرض اللاعبون الأقل من هذه القوة أهدافًا أبدًا (0 يعرض كل من في المجموعة).</value></data>
+  <data name="Settings.Def.kvk.dossier.target_max_age_minutes.Label" xml:space="preserve"><value>أقدم نسخة تؤكد الهدف</value></data>
+  <data name="Settings.Def.kvk.dossier.target_max_age_minutes.Help" xml:space="preserve"><value>بالدقائق: النسخة المخزنة الأقدم من هذا لا تؤكد «بلا درع»، فيذهب اللاعب إلى المجموعة غير المؤكدة.</value></data>
+  <data name="Settings.Def.kvk.dossier.targets_shown.Label" xml:space="preserve"><value>الأهداف المعروضة</value></data>
+  <data name="Settings.Def.kvk.dossier.targets_shown.Help" xml:space="preserve"><value>عدد الأهداف المؤكدة التي تعرضها قائمة من تهاجم.</value></data>
+  <data name="Settings.Def.kvk.dossier.show_burning.Label" xml:space="preserve"><value>إبقاء اللاعبين المحترقين</value></data>
+  <data name="Settings.Def.kvk.dossier.show_burning.Help" xml:space="preserve"><value>يُبقي اللاعبين الذين تحترق مدنهم في قائمة من تهاجم مع علامة لهب. عند الإيقاف يُحذفون.</value></data>
 </root>

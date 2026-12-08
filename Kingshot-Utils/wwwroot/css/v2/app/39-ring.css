@@ -1,0 +1,34 @@
+/* Ring (K/_Ring): a share as an arc around a solid face holding the figure. --k-ring-v is 0 to 100, --k-ring-size the outer size and
+   --k-ring-c the arc colour, all set by the partial. The arc is a conic gradient, so it needs no script and no svg. */
+@layer k-components {
+  .k-ring {
+    flex: none;
+    display: grid;
+    place-items: center;
+    inline-size: var(--k-ring-size, 5.5rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: conic-gradient(var(--k-ring-c, var(--k-accent)) calc(var(--k-ring-v, 0) * 1%), var(--k-line) 0);
+  }
+
+  .k-ring__face {
+    display: grid;
+    place-content: center;
+    inline-size: 78%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--k-surface);
+    text-align: center;
+    line-height: var(--k-lh-tight);
+  }
+
+  .k-ring__big {
+    font-size: var(--k-text-lg);
+    font-weight: 700;
+  }
+
+  .k-ring__small {
+    font-size: var(--k-text-xs);
+    color: var(--k-text-2);
+  }
+}

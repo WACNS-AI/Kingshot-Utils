@@ -83,7 +83,12 @@ public static class SiteNavigation
             "/kvk",
             "Nav.Tab.Kvk",
             "kvk",
-            [new("kvk.warroom", "/kvk", "Nav.WarRoom"), new("kvk.pairings", "/kvk/matchups", "Nav.Pairings")],
+            [
+                new("kvk.warroom", "/kvk", "Nav.WarRoom"),
+                // The visitor's own dossier: /kvk/opponent sends on to /kvk/{kid}/opponent for their kingdom (S5-c).
+                new("kvk.opponent", "/kvk/opponent", "Nav.Kvk.Opponent"),
+                new("kvk.pairings", "/kvk/matchups", "Nav.Pairings"),
+            ],
             KeepLatin: true
         ),
     ];
@@ -164,6 +169,7 @@ public static class SiteNavigation
         ("/watchlist", ScoutTab, "scout.targets"),
         ("/kvk", KvkTab, "kvk.warroom"),
         ("/kvk/matchups", KvkTab, "kvk.pairings"),
+        ("/kvk/opponent", KvkTab, "kvk.opponent"),
     ];
 
     /// <summary>

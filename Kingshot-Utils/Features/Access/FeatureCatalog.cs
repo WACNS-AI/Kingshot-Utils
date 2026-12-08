@@ -46,6 +46,8 @@ public static class FeatureCatalog
         new("alliance.lookup", "everyone", FeatureGroups.Intel, Previewable: true),
         new("alliance.compare", "everyone", FeatureGroups.Intel),
         new("kvk.matchups", "everyone", FeatureGroups.KvK, Previewable: true),
+        // S5-c: the opponent dossier (/kvk/{kid}/opponent); its shield column and who to hit also need kvk.shield-status.
+        new("kvk.dossier", "signed-in", FeatureGroups.KvK),
         new("data.refresh", "signed-in", FeatureGroups.Tools),
         new("giftcodes.list", "everyone", FeatureGroups.Tools, Previewable: true),
         new("giftcodes.redeem", "everyone", FeatureGroups.Tools),

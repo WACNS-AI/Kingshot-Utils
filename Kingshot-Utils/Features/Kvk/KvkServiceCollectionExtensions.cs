@@ -10,6 +10,9 @@ public static class KvkServiceCollectionExtensions
         services.AddScoped<KvkService>();
         services.AddSingleton<KvkMatchupIndex>();
         services.TryAddSingleton<IKvkDayThemes, NoKvkDayThemes>();
+        services.AddScoped<Dossier.KvkDossierService>();
+        services.AddSingleton<Dossier.KvkTownCenterReader>();
+        services.AddScoped<Dossier.IKvkOpponent, Dossier.KvkOpponentService>();
         return services;
     }
 }

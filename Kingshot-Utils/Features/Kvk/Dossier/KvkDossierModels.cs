@@ -148,3 +148,10 @@ public sealed record KvkDossierVm
     /// <summary>The oldest stored player copy among the who-to-hit pool, for the "as of" note.</summary>
     public DateTimeOffset? TargetsAsOf { get; init; }
 }
+
+/// <summary>View model of <c>/kvk/{kid}/opponent</c>: the matchup's result and the dossier, plus the season facts for the empty state.</summary>
+public sealed record KvkDossierPageVm(int Kid, KvkDossierResult Result, KvkEmptyFacts? Empty) : Kingshot_Utils.Features.Entry.IRememberVisit
+{
+    public int? RememberKid => Result.Dossier is null ? null : Kid;
+    public (int Kid, string Tag)? RememberAlliance => null;
+}

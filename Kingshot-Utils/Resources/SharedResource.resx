@@ -5563,4 +5563,90 @@ After it works you can change your name back.</value></data>
   <data name="Verify.Method.screenshot" xml:space="preserve"><value>screenshot</value></data>
   <data name="Verify.Method.owner" xml:space="preserve"><value>the owner</value></data>
   <data name="Page.verify.Words" xml:space="preserve"><value>verify, verification, rename, code, prove, officer</value></data>
+  <data name="Kvk.Dossier.Page" xml:space="preserve"><value>Opponent dossier</value></data>
+  <data name="Kvk.Dossier.Title" xml:space="preserve"><value>Dossier: Kingdom {0}</value></data>
+  <data name="Kvk.Dossier.UsLabel" xml:space="preserve"><value>Kingdom {0} (us)</value></data>
+  <data name="Kvk.Dossier.PowerRank" xml:space="preserve"><value>Power #{0}</value></data>
+  <data name="Kvk.Dossier.AsOf" xml:space="preserve"><value>Data as of {0}</value></data>
+  <data name="Kvk.Dossier.AsOfDay" xml:space="preserve"><value>as of {0}</value></data>
+  <data name="Kvk.Dossier.Back" xml:space="preserve"><value>Back to matchup</value></data>
+  <data name="Kvk.Dossier.Bye" xml:space="preserve"><value>Kingdom {0} has no opponent this season.</value></data>
+  <data name="Kvk.Dossier.NotLoaded" xml:space="preserve"><value>Not loaded yet</value></data>
+  <data name="Kvk.Dossier.Link" xml:space="preserve"><value>Opponent dossier</value></data>
+  <data name="Kvk.Dossier.LinkMeta" xml:space="preserve"><value>Kingdom {0}: top players, growth, who to hit</value></data>
+  <data name="Kvk.Dossier.Growth" xml:space="preserve"><value>Growth, last {0} days</value></data>
+  <data name="Kvk.Dossier.Growth.They" xml:space="preserve"><value>They are growing faster than us</value></data>
+  <data name="Kvk.Dossier.Growth.We" xml:space="preserve"><value>We are growing faster than them</value></data>
+  <data name="Kvk.Dossier.Growth.Same" xml:space="preserve"><value>Growing at a similar pace</value></data>
+  <data name="Kvk.Dossier.Growth.Pcts" xml:space="preserve"><value>They: {0} · We: {1}</value></data>
+  <data name="Kvk.Dossier.Growth.Unknown" xml:space="preserve"><value>Not enough history yet ({0} days stored)</value></data>
+  <data name="Kvk.Dossier.Growth.Chart" xml:space="preserve"><value>Power of both kingdoms</value></data>
+  <data name="Kvk.Dossier.Alliances" xml:space="preserve"><value>Top alliances</value></data>
+  <data name="Kvk.Dossier.NoAlliances" xml:space="preserve"><value>No alliance board is stored for this kingdom yet.</value></data>
+  <data name="Kvk.Dossier.Players" xml:space="preserve"><value>Top players</value></data>
+  <data name="Kvk.Dossier.NoPlayers" xml:space="preserve"><value>No power board is stored for this kingdom yet.</value></data>
+  <data name="Kvk.Dossier.Col.Rank" xml:space="preserve"><value>#</value></data>
+  <data name="Kvk.Dossier.Col.Player" xml:space="preserve"><value>Player</value></data>
+  <data name="Kvk.Dossier.Col.Alliance" xml:space="preserve"><value>Alliance</value></data>
+  <data name="Kvk.Dossier.Col.Power" xml:space="preserve"><value>Power</value></data>
+  <data name="Kvk.Dossier.Col.Members" xml:space="preserve"><value>Members</value></data>
+  <data name="Kvk.Dossier.Col.Share" xml:space="preserve"><value>Share of kingdom</value></data>
+  <data name="Kvk.Dossier.Col.Growth" xml:space="preserve"><value>Growth</value></data>
+  <data name="Kvk.Dossier.Col.KillsRank" xml:space="preserve"><value>Kills rank</value></data>
+  <data name="Kvk.Dossier.Col.Tc" xml:space="preserve"><value>Town center</value></data>
+  <data name="Kvk.Dossier.Col.Shield" xml:space="preserve"><value>Shield</value></data>
+  <data name="Kvk.Dossier.Composition" xml:space="preserve"><value>Composition</value></data>
+  <data name="Kvk.Dossier.NoComposition" xml:space="preserve"><value>No stored data on this kingdom yet.</value></data>
+  <data name="Kvk.Dossier.Concentration" xml:space="preserve"><value>Top {0} players hold {1}% of the kingdom's power</value></data>
+  <data name="Kvk.Dossier.Ring.Small" xml:space="preserve"><value>top {0}</value></data>
+  <data name="Kvk.Dossier.Spread" xml:space="preserve"><value>Top {0} alliances hold {1}% of the kingdom's power</value></data>
+  <data name="Kvk.Dossier.Divisions" xml:space="preserve"><value>Town center divisions</value></data>
+  <data name="Kvk.Dossier.TcPrefix" xml:space="preserve"><value>TC</value></data>
+  <data name="Kvk.Dossier.TcLevels" xml:space="preserve"><value>Most common levels:</value></data>
+  <data name="Kvk.Dossier.TcLevel" xml:space="preserve"><value>TC {0} · {1}</value></data>
+  <data name="Kvk.Dossier.Coverage" xml:space="preserve"><value>Based on {0} of {1} players we track.</value></data>
+  <data name="Kvk.Dossier.CoverageNoTotal" xml:space="preserve"><value>Based on {0} players we track.</value></data>
+  <data name="Kvk.Targets.Title" xml:space="preserve"><value>Who to hit</value></data>
+  <data name="Kvk.Targets.Locked" xml:space="preserve"><value>Who to hit is locked</value></data>
+  <data name="Kvk.Targets.Caption" xml:space="preserve"><value>Confirmed targets in Kingdom {0}</value></data>
+  <data name="Kvk.Targets.Confirmed" xml:space="preserve"><value>{0} confirmed</value></data>
+  <data name="Kvk.Targets.Note" xml:space="preserve"><value>Based on stored data as of {0}. Shields change fast, so refresh before you attack.</value></data>
+  <data name="Kvk.Targets.Unconfirmed" xml:space="preserve"><value>Unconfirmed ({0}): data older than {1} h</value></data>
+  <data name="Kvk.Targets.None" xml:space="preserve"><value>No confirmed targets yet: our data on their players is older than {0} h.</value></data>
+  <data name="Kvk.Shield.Active" xml:space="preserve"><value>Shield · ends in {0}</value></data>
+  <data name="Kvk.Shield.Maybe" xml:space="preserve"><value>May have shield · as of {0}</value></data>
+  <data name="Kvk.Shield.Burning" xml:space="preserve"><value>Burning · {0} left</value></data>
+  <data name="Kvk.Shield.None" xml:space="preserve"><value>No shield</value></data>
+  <data name="Kvk.Shield.NoneOld" xml:space="preserve"><value>No shield as of {0}</value></data>
+  <data name="Kvk.Shield.Unknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="Nav.Kvk.Opponent" xml:space="preserve"><value>Opponent</value></data>
+  <data name="Page.opponent.Words" xml:space="preserve"><value>opponent, dossier, enemy, who to hit, targets, kvk</value></data>
+  <data name="Feature.kvk.dossier.Name" xml:space="preserve"><value>KvK opponent dossier</value></data>
+  <data name="Feature.kvk.dossier.Description" xml:space="preserve"><value>The opponent page of a KvK pairing: their top alliances and players, growth and composition.</value></data>
+  <data name="Settings.Def.kvk.dossier.alliances_shown.Label" xml:space="preserve"><value>Alliances in the dossier</value></data>
+  <data name="Settings.Def.kvk.dossier.alliances_shown.Help" xml:space="preserve"><value>How many of the opponent's strongest alliances the dossier lists.</value></data>
+  <data name="Settings.Def.kvk.dossier.players_shown.Label" xml:space="preserve"><value>Players in the dossier</value></data>
+  <data name="Settings.Def.kvk.dossier.players_shown.Help" xml:space="preserve"><value>How many of the opponent's strongest players the dossier lists.</value></data>
+  <data name="Settings.Def.kvk.dossier.growth_days.Label" xml:space="preserve"><value>Dossier growth window</value></data>
+  <data name="Settings.Def.kvk.dossier.growth_days.Help" xml:space="preserve"><value>Days of stored power history the growth comparison covers (the heading shows the real number when less is stored).</value></data>
+  <data name="Settings.Def.kvk.dossier.growth_similar_points.Label" xml:space="preserve"><value>Similar growth gap</value></data>
+  <data name="Settings.Def.kvk.dossier.growth_similar_points.Help" xml:space="preserve"><value>Percentage points of difference under which the dossier says both kingdoms grow at a similar pace.</value></data>
+  <data name="Settings.Def.kvk.dossier.growth_min_days.Label" xml:space="preserve"><value>Days before a growth call</value></data>
+  <data name="Settings.Def.kvk.dossier.growth_min_days.Help" xml:space="preserve"><value>Stored days each kingdom needs before the dossier says who grows faster.</value></data>
+  <data name="Settings.Def.kvk.dossier.concentration_tops.Label" xml:space="preserve"><value>Power concentration cut-offs</value></data>
+  <data name="Settings.Def.kvk.dossier.concentration_tops.Help" xml:space="preserve"><value>Top-N player counts whose share of the kingdom's power the dossier shows; the first is drawn as the ring.</value></data>
+  <data name="Settings.Def.kvk.dossier.spread_alliances.Label" xml:space="preserve"><value>Alliances in the spread line</value></data>
+  <data name="Settings.Def.kvk.dossier.spread_alliances.Help" xml:space="preserve"><value>How many top alliances the "hold this share of the kingdom's power" line counts.</value></data>
+  <data name="Settings.Def.kvk.dossier.tc_levels_shown.Label" xml:space="preserve"><value>Town center levels listed</value></data>
+  <data name="Settings.Def.kvk.dossier.tc_levels_shown.Help" xml:space="preserve"><value>How many of the most common town center levels the dossier lists for each kingdom.</value></data>
+  <data name="Settings.Def.kvk.dossier.target_pool.Label" xml:space="preserve"><value>Who-to-hit pool</value></data>
+  <data name="Settings.Def.kvk.dossier.target_pool.Help" xml:space="preserve"><value>How many of the opponent's strongest players are searched for targets.</value></data>
+  <data name="Settings.Def.kvk.dossier.target_min_power.Label" xml:space="preserve"><value>Lowest target power</value></data>
+  <data name="Settings.Def.kvk.dossier.target_min_power.Help" xml:space="preserve"><value>Players below this power are never listed as targets (0 lists everyone in the pool).</value></data>
+  <data name="Settings.Def.kvk.dossier.target_max_age_minutes.Label" xml:space="preserve"><value>Oldest copy that confirms a target</value></data>
+  <data name="Settings.Def.kvk.dossier.target_max_age_minutes.Help" xml:space="preserve"><value>Minutes: a stored player copy older than this cannot confirm "no shield"; the player goes to the unconfirmed group.</value></data>
+  <data name="Settings.Def.kvk.dossier.targets_shown.Label" xml:space="preserve"><value>Targets listed</value></data>
+  <data name="Settings.Def.kvk.dossier.targets_shown.Help" xml:space="preserve"><value>How many confirmed targets the who-to-hit list shows.</value></data>
+  <data name="Settings.Def.kvk.dossier.show_burning.Label" xml:space="preserve"><value>Keep burning players</value></data>
+  <data name="Settings.Def.kvk.dossier.show_burning.Help" xml:space="preserve"><value>Keeps players whose city is burning in the who-to-hit list, with a flame mark. Off drops them.</value></data>
 </root>

@@ -20,7 +20,8 @@ public sealed class KvkController(
     BrowseOtherGate browse,
     IAccessService access,
     Kingshot_Utils.Settings.ISiteSettingsService settings,
-    Kingshot_Utils.Features.Access.Preview.PreviewBuilder preview
+    Kingshot_Utils.Features.Access.Preview.PreviewBuilder preview,
+    Dossier.KvkDossierService dossiers
 ) : Controller
 {
     /// <summary>The KvK of the visitor's kingdom (own home, last viewed here, or the site's) when one is known, otherwise the pick page.</summary>
@@ -58,6 +59,36 @@ public sealed class KvkController(
         }
 
         return View(nameof(Index), new KvkPageVm(kid, page, null, false));
+    }
+
+    /// <summary>The menu's "Opponent" row: the dossier of the visitor's kingdom when one is known, otherwise the KvK pick page.</summary>
+    [HttpGet("opponent")]
+    public async Task<IActionResult> OpponentOfMine(CancellationToken ct) =>
+        await entry.KingdomAsync(ct) is { } kingdom
+            ? Redirect($"/kvk/{kingdom.Kid.ToString(CultureInfo.InvariantCulture)}/opponent")
+            : Redirect("/kvk");
+
+    /// <summary>
+    /// The opponent dossier (spec S5 4.3): <paramref name="kid"/> is "us", the opponent is the other side of its pairing. Signed-in by default
+    /// (<c>kvk.dossier</c>); the shield column and who to hit also need <c>kvk.shield-status</c>. Never indexed.
+    /// </summary>
+    [HttpGet("{kid:int}/opponent"), RequireFeature("kvk.dossier"), ServiceFilter(typeof(RememberVisitFilter))]
+    public async Task<IActionResult> Opponent(int kid, CancellationToken ct)
+    {
+        Response.Headers["X-Robots-Tag"] = "noindex";
+        if (!ValidKid(kid))
+            return NotFound();
+        if (await browse.BlockedAsync(kid, ct) is { } gate)
+            return this.GatePage(gate);
+
+        var result = await dossiers.GetAsync(kid, ct);
+        if (result.Matchup.Status == MightPulseStatus.NotFound)
+        {
+            Response.StatusCode = StatusCodes.Status404NotFound;
+            return View(new Dossier.KvkDossierPageVm(kid, result, await kvk.EmptyFactsAsync(kid, ct)));
+        }
+
+        return View(new Dossier.KvkDossierPageVm(kid, result, null));
     }
 
     /// <summary>Every pairing of the season, one SQL-bounded page at a time; <c>kid</c> narrows to the pairings of one kingdom.</summary>
