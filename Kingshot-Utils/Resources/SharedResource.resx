@@ -5321,4 +5321,31 @@
   <data name="Settings.Def.kvk.verdict.show_pace.Help" xml:space="preserve"><value>Adds an estimate of how today will finish, marked Estimate, once enough of the day has passed.</value></data>
   <data name="Settings.Def.kvk.verdict.stale_minutes.Label" xml:space="preserve"><value>Stored KvK scores are old after</value></data>
   <data name="Settings.Def.kvk.verdict.stale_minutes.Help" xml:space="preserve"><value>Minutes after which the KvK verdict says its scores are old and drops the pace estimate.</value></data>
+  <data name="Chart.Summary" xml:space="preserve"><value>{0} over {1} days, from {2} to {3}, {4}</value></data>
+  <data name="Chart.SummaryIndexed" xml:space="preserve"><value>Indexed to 100 on {0}, over {1} days. {2}</value></data>
+  <data name="Chart.Up" xml:space="preserve"><value>up {0}%</value></data>
+  <data name="Chart.Down" xml:space="preserve"><value>down {0}%</value></data>
+  <data name="Chart.Flat" xml:space="preserve"><value>no change</value></data>
+  <data name="Chart.Metrics" xml:space="preserve"><value>Chart metric</value></data>
+  <data name="Chart.Range" xml:space="preserve"><value>Range</value></data>
+  <data name="Chart.Range.Days" xml:space="preserve"><value>{0} days</value></data>
+  <data name="Chart.NotEnough" xml:space="preserve"><value>Not enough history yet</value></data>
+  <data name="Chart.NoValue" xml:space="preserve"><value>No data</value></data>
+  <data name="Chart.GapNote" xml:space="preserve"><value>No data for {0} days</value></data>
+  <data name="Chart.Empty" xml:space="preserve"><value>History starts when we first see this. Check back tomorrow.</value></data>
+  <data name="Chart.Setting.RangesDays" xml:space="preserve"><value>Range chips</value></data>
+  <data name="Chart.Setting.RangesDaysHelp" xml:space="preserve"><value>The ranges a chart offers, in days. A range longer than the snapshots are kept is hidden.</value></data>
+  <data name="Chart.Setting.DefaultRangeDays" xml:space="preserve"><value>Default range</value></data>
+  <data name="Chart.Setting.DefaultRangeDaysHelp" xml:space="preserve"><value>The range a chart opens on. If it is not one of the chips, the longest chip under it is used.</value></data>
+  <data name="Chart.Setting.MaxPoints" xml:space="preserve"><value>Points drawn</value></data>
+  <data name="Chart.Setting.MaxPointsHelp" xml:space="preserve"><value>A longer series is reduced to about this many points, keeping the lowest, highest and last value of every bucket.</value></data>
+  <data name="Chart.Setting.ShowMarkers" xml:space="preserve"><value>Show event dots</value></data>
+  <data name="Chart.Setting.ShowMarkersHelp" xml:space="preserve"><value>Marks the days with a change event (rename, move, big power change) on the line.</value></data>
+  <data name="Admin.History.Chart" xml:space="preserve"><value>Charts</value></data>
+  <data name="StyleGuide.K.IntelChart" xml:space="preserve"><value>History chart</value></data>
+  <data name="StyleGuide.K.IntelChart.Title" xml:space="preserve"><value>Power history</value></data>
+  <data name="StyleGuide.K.IntelChart.Indexed" xml:space="preserve"><value>Compare, indexed to 100</value></data>
+  <data name="StyleGuide.K.IntelChart.Marker" xml:space="preserve"><value>Moved to another alliance</value></data>
+  <data name="StyleGuide.K.IntelChart.EmptyTitle" xml:space="preserve"><value>Too little history</value></data>
+  <data name="StyleGuide.K.IntelChart.EmptyLink" xml:space="preserve"><value>Find a player</value></data>
 </root>

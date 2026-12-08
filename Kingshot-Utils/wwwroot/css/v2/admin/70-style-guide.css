@@ -103,7 +103,7 @@
   }
 
   /* The sample chart is a short strip, not as tall as it is wide. */
-  .k-sg .k-chart-plot svg {
+  .k-sg .k-chart-plot svg:not(.k-ichart-svg) {
     block-size: 9rem;
   }
 

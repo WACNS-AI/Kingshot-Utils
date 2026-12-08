@@ -2,6 +2,8 @@
    panels never share one. Sample text only (the repository is public): no game data. *@
 @using System.Globalization
 @using Kingshot_Utils.Components
+@using Kingshot_Utils.Features.Intel.Charts
+@using Kingshot_Utils.Features.History
 @model Kingshot_Utils.Features.StyleGuide.Controllers.StyleGuideSamples
 @{
     var p = "sg-" + (ViewData["sg-theme"] as string ?? "x") + "-";
@@ -31,6 +33,29 @@
         + "<polyline data-series=\"3\" stroke=\"currentColor\" vector-effect=\"non-scaling-stroke\" points=\"" + KSpark.Points([20, 22, 21, 23, 22, 24, 23, 25], 320, 120) + "\" />"
         + "</g></svg>"
     );
+    var sgStart = new DateOnly(2026, 9, 1);
+    var sgPower = Enumerable.Range(0, 90).Select(i => new Point(sgStart.AddDays(i), i is >= 40 and < 46 ? null : 380_000_000L + i * 600_000L + (i % 7) * 900_000L - (i == 62 ? 14_000_000L : 0))).ToList();
+    var sgChart = ChartBuilder.Build(
+        [new ChartSeries(L["StyleGuide.Stat.Power"].Value, sgPower)],
+        [new ChartMarker(sgStart.AddDays(62), L["StyleGuide.K.IntelChart.Marker"].Value, null)],
+        new ChartOptions(120, 4, 3, false)
+    );
+    var sgCompare = ChartBuilder.Build(
+        [
+            new ChartSeries(L["StyleGuide.Table.Row1"].Value, sgPower),
+            new ChartSeries(L["StyleGuide.Table.Row2"].Value, Enumerable.Range(0, 90).Select(i => new Point(sgStart.AddDays(i), 96_000_000L + i * 300_000L)).ToList()),
+            new ChartSeries(L["StyleGuide.Table.Row3"].Value, Enumerable.Range(0, 90).Select(i => new Point(sgStart.AddDays(i), 188_000_000L - i * 200_000L)).ToList()),
+        ],
+        [],
+        new ChartOptions(120, 4, 3, true)
+    );
+    var sgRanges = new[] { 7, 30, 90, 365 }.Select(d => new ChartRangeVm(d, "#" + p + "ichart", d == 90)).ToList();
+    var sgMetrics = new[]
+    {
+        new ChartTabVm(L["StyleGuide.Stat.Power"].Value, "#" + p + "ichart", true, false),
+        new ChartTabVm(L["StyleGuide.Stat.Kills"].Value, "#" + p + "ichart", false, false),
+        new ChartTabVm(L["StyleGuide.Stat.Members"].Value, "#" + p + "ichart", false, true),
+    };
     var chartTable = new Microsoft.AspNetCore.Html.HtmlString(
         "<p>" + System.Net.WebUtility.HtmlEncode(L["StyleGuide.K.Chart.Table"].Value) + "</p>"
     );
@@ -280,6 +305,15 @@
 <section class="k-sg-section" aria-labelledby="@(p)chart" data-sg="chart">
     <h3 class="k-sg-title" id="@(p)chart">@L["StyleGuide.K.Chart"]</h3>
     <partial name="K/_ChartFrame" model='new KChartFrameVm(p + "chart-frame", L["StyleGuide.K.Chart.Title"].Value, chartBody, L["StyleGuide.K.Chart.Summary"].Value, chartTable, [new KChartKeyVm(L["StyleGuide.Stat.Power"].Value, 1), new KChartKeyVm(L["StyleGuide.Stat.Kills"].Value, 2), new KChartKeyVm(L["StyleGuide.Stat.Members"].Value, 3)])' />
+</section>
+
+<section class="k-sg-section" aria-labelledby="@(p)ichart" data-sg="intel-chart">
+    <h3 class="k-sg-title" id="@(p)ichart">@L["StyleGuide.K.IntelChart"]</h3>
+    <div class="k-sg-stack">
+        <partial name="Intel/_Chart" model='new IntelChartVm(p + "ichart-power", L["StyleGuide.K.IntelChart.Title"].Value, L["StyleGuide.Stat.Power"].Value, sgChart, 90, 3, sgMetrics, sgRanges, "#" + p + "ichart", L["StyleGuide.K.IntelChart.EmptyLink"].Value)' />
+        <partial name="Intel/_Chart" model='new IntelChartVm(p + "ichart-compare", L["StyleGuide.K.IntelChart.Indexed"].Value, L["StyleGuide.Stat.Power"].Value, sgCompare, 90, 3, [], [], "#" + p + "ichart", L["StyleGuide.K.IntelChart.EmptyLink"].Value)' />
+        <partial name="Intel/_Chart" model='new IntelChartVm(p + "ichart-empty", L["StyleGuide.K.IntelChart.EmptyTitle"].Value, L["StyleGuide.Stat.Power"].Value, null, 90, 3, [], [], "#" + p + "ichart", L["StyleGuide.K.IntelChart.EmptyLink"].Value)' />
+    </div>
 </section>
 
 <section class="k-sg-section" aria-labelledby="@(p)folds" data-sg="fold">
