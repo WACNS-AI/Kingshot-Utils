@@ -37,6 +37,7 @@ install -m 600 "$SRC/.env" /opt/kingshot/.env
 install -m 644 "$SRC/compose.yml" /opt/kingshot/compose.yml
 install -m 700 "$SRC/backup.sh" /opt/kingshot/backup.sh
 install -m 700 "$SRC/restore-drill.sh" /opt/kingshot/restore-drill.sh
+install -m 700 "$SRC/staging-update.sh" /opt/kingshot/staging-update.sh
 echo '30 3 * * * root /opt/kingshot/backup.sh >> /var/log/kingshot-backup.log 2>&1' > /etc/cron.d/kingshot-backup
 # Compose marks a hung app unhealthy but does not restart it: restart only the app container, never the database.
 echo '* * * * * root for s in app app-staging; do docker ps -q --filter health=unhealthy --filter label=com.docker.compose.service=$s; done | xargs -r docker restart >> /var/log/kingshot-heal.log 2>&1' > /etc/cron.d/kingshot-heal
@@ -64,9 +65,13 @@ if [[ ",${COMPOSE_PROFILES:-}," == *,staging,* ]]; then
     "GRANT ALL PRIVILEGES ON \`kingshot\\_staging\`.* TO 'kingshot_staging'@'%';" \
     | docker compose exec -T db sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD"'
   echo "staging database and user ready"
+else
+  # The staging profile was switched off: take the staging site down (its database stays).
+  docker compose --profile staging rm -sf app-staging
 fi
 
-docker compose up -d --remove-orphans
+# Live only. The deploy job moves app-staging to the new image afterwards (staging-update.sh), once live answers with it.
+docker compose up -d --remove-orphans db app cloudflared
 docker image prune -f >/dev/null
 # Every deploy pulls a new app image under its own sha- tag, and the prune above only removes untagged ones: by
 # 2026-12-08 the server held all 143 since the first deploy. Keep the ten newest (newest first, by build time), so a
