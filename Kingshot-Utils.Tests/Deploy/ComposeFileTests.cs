@@ -76,7 +76,7 @@ public class ComposeFileTests
     {
         var compose = Read("deploy", "oracle", "compose.yml");
 
-        foreach (var service in new[] { "db", "app", "cloudflared" })
+        foreach (var service in new[] { "db", "app", "app-staging", "cloudflared" })
             Assert.Contains("mem_limit:", ServiceBlock(compose, service));
     }
 
@@ -99,5 +99,50 @@ public class ComposeFileTests
         Assert.Contains("KEEP_IMAGES=10", setup);
         Assert.Contains("--filter 'reference=ghcr.io/*/kingshot-utils'", setup);
         Assert.Contains("xargs -r docker rmi >/dev/null 2>&1 || true", setup);
+    }
+
+    [Fact]
+    public void The_staging_site_runs_the_live_image_on_its_own_database_user_and_master_key()
+    {
+        var staging = ServiceBlock(Read("deploy", "oracle", "compose.yml"), "app-staging");
+
+        Assert.Contains("image: ${IMAGE:-ghcr.io/wacns-ai/kingshot-utils}:${IMAGE_TAG:-latest}", staging);
+        Assert.Contains("profiles: [staging]", staging);
+        Assert.Contains("mem_limit: 1g", staging);
+        Assert.Contains("Database=kingshot_staging;User ID=kingshot_staging;Password=${STAGING_MYSQL_PASSWORD:-}", staging);
+        Assert.Contains("Secrets__MasterKey: ${STAGING_SECRETS_MASTER_KEY:-}", staging);
+        Assert.Contains("Staging__Enabled: \"true\"", staging);
+        Assert.Contains("Jobs__Enabled: \"false\"", staging);
+        // Nothing of live's: not its database, its user, its master key or its MightPulse key, and no published port.
+        Assert.DoesNotContain("Database=kingshot;", staging);
+        Assert.DoesNotContain("kingshot_test", staging);
+        Assert.DoesNotContain("${MYSQL_PASSWORD}", staging);
+        Assert.DoesNotContain("${SECRETS_MASTER_KEY}", staging);
+        Assert.DoesNotContain("MightPulse", staging);
+        Assert.DoesNotContain("ports:", staging);
+    }
+
+    [Fact]
+    public void Setup_gives_the_staging_user_its_own_database_and_nothing_else()
+    {
+        var setup = Read("deploy", "oracle", "setup.sh");
+
+        Assert.Contains("CREATE DATABASE IF NOT EXISTS kingshot_staging", setup);
+        Assert.Contains("CREATE USER IF NOT EXISTS 'kingshot_staging'@'%'", setup);
+        // A bare _ in a grant's database name matches any character: it must be escaped.
+        Assert.Contains(@"GRANT ALL PRIVILEGES ON \`kingshot\\_staging\`.* TO 'kingshot_staging'@'%';", setup);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(setup, "GRANT "));
+        Assert.DoesNotContain("kingshot_test", setup);
+    }
+
+    [Fact]
+    public void The_staging_site_runs_only_with_its_own_secrets_and_a_master_key_unlike_live()
+    {
+        var workflow = Read(".github", "workflows", "image.yml");
+
+        Assert.Contains("STAGING_MYSQL_PASSWORD: ${{ secrets.STAGING_MYSQL_PASSWORD }}", workflow);
+        Assert.Contains("STAGING_SECRETS_MASTER_KEY: ${{ secrets.STAGING_SECRETS_MASTER_KEY }}", workflow);
+        Assert.Contains("[ \"$STAGING_SECRETS_MASTER_KEY\" = \"$SECRETS_MASTER_KEY\" ]", workflow);
+        Assert.Contains("echo \"COMPOSE_PROFILES='staging'\" >> deploy/oracle/.env", workflow);
     }
 }

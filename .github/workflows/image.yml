@@ -792,16 +792,30 @@ jobs:
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           R2_ACCOUNT_ID: ${{ vars.R2_ACCOUNT_ID }}
           R2_BUCKET: ${{ vars.R2_BUCKET }}
+          STAGING_MYSQL_PASSWORD: ${{ secrets.STAGING_MYSQL_PASSWORD }}
+          STAGING_SECRETS_MASTER_KEY: ${{ secrets.STAGING_SECRETS_MASTER_KEY }}
         run: |
           umask 077
           for name in MYSQL_ROOT_PASSWORD MYSQL_PASSWORD SECRETS_MASTER_KEY ADMIN_INITIAL_PASSWORD TUNNEL_TOKEN; do
             [ -n "${!name}" ] || { echo "::error::repository secret $name is missing"; exit 1; }
           done
           for name in MYSQL_ROOT_PASSWORD MYSQL_PASSWORD SECRETS_MASTER_KEY ADMIN_INITIAL_PASSWORD MIGHTPULSE_API_KEY \
-                      TUNNEL_TOKEN R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY R2_ACCOUNT_ID R2_BUCKET; do
+                      TUNNEL_TOKEN R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY R2_ACCOUNT_ID R2_BUCKET \
+                      STAGING_MYSQL_PASSWORD STAGING_SECRETS_MASTER_KEY; do
             case "${!name}" in *"'"*) echo "::error::$name contains a single quote"; exit 1 ;; esac
             printf "%s='%s'\n" "$name" "${!name}"
           done > deploy/oracle/.env
+          # The staging site (app-staging in compose.yml) runs once both of its secrets exist. Its master key must differ
+          # from live's: that is what keeps the secrets in its copy of the live database unreadable.
+          if [ -n "$STAGING_MYSQL_PASSWORD" ] && [ -n "$STAGING_SECRETS_MASTER_KEY" ]; then
+            if [ "$STAGING_SECRETS_MASTER_KEY" = "$SECRETS_MASTER_KEY" ]; then
+              echo "::error::STAGING_SECRETS_MASTER_KEY must differ from SECRETS_MASTER_KEY"
+              exit 1
+            fi
+            echo "COMPOSE_PROFILES='staging'" >> deploy/oracle/.env
+          elif [ -n "$STAGING_MYSQL_PASSWORD$STAGING_SECRETS_MASTER_KEY" ]; then
+            echo "::warning::only one of STAGING_MYSQL_PASSWORD and STAGING_SECRETS_MASTER_KEY is set: the staging site stays off"
+          fi
           echo "IMAGE_TAG='$IMAGE_TAG'" >> deploy/oracle/.env
           echo "APP_COMMIT='$EXPECTED_COMMIT'" >> deploy/oracle/.env
           # The image lives under this repository's own name (it moved from wacns to WACNS-AI on 2026-12-08), so the server
