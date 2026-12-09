@@ -12,7 +12,8 @@ public interface IJobLeadership
 
 /// <summary>
 /// Leadership as a MySQL named lock held on one dedicated connection. MySQL releases the lock when that connection or
-/// the node holding it dies, so another node takes over on its next tick. <c>Jobs:Enabled=false</c> opts a node out.
+/// the node holding it dies, so another node takes over on its next tick. <c>Jobs:Enabled=false</c> opts a node out, and the
+/// staging site (<c>Staging:Enabled=true</c>) never leads, whatever its copied data says.
 /// A lost or broken connection is never leadership: the node drops it and tries to take the lock again next time.
 /// </summary>
 public sealed class MySqlJobLeadership(IMySqlDb db, IConfiguration config, ILogger<MySqlJobLeadership>? logger = null)
@@ -30,7 +31,7 @@ public sealed class MySqlJobLeadership(IMySqlDb db, IConfiguration config, ILogg
 
     public async Task<bool> IsLeaderAsync(CancellationToken ct)
     {
-        if (!config.GetValue("Jobs:Enabled", true))
+        if (!config.GetValue("Jobs:Enabled", true) || Kingshot_Utils.Staging.StagingMode.IsOn(config))
             return false;
 
         await _gate.WaitAsync(ct).ConfigureAwait(false);
