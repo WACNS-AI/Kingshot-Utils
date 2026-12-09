@@ -32,7 +32,12 @@ compose=(docker compose -f /opt/kingshot/compose.yml)
 LOG=/var/log/kingshot-restore-drill.log
 
 backup=none size=? age=? seconds=? counts="" newest="" result=failed kept="" staging_stopped=no
-dump=$(mktemp /tmp/kingshot-restore.XXXXXX)
+# The dump holds live's data (password hashes included): only root may read it, at every step. The AWS CLI writes a
+# download to its own temporary file and renames it, so the umask, not the target's mode, decides that file's mode;
+# both live inside a mode-0700 directory as well.
+umask 077
+dump_dir=$(mktemp -d /tmp/kingshot-restore.XXXXXX)
+dump="$dump_dir/backup.sql.gz"
 
 db_sql() { # db_sql <sql>: one statement as root, bare values out; the statement names its database itself
   "${compose[@]}" exec -T db sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" -N -B -e "$0"' "$1"
@@ -45,7 +50,7 @@ load_into() { # load_into <database>: the downloaded dump into one existing data
 finish() {
   local code=$?
   db_sql "DROP DATABASE IF EXISTS ${DRILL_DB}" >/dev/null 2>&1 || echo "WARNING: could not drop ${DRILL_DB}" >&2
-  rm -f "$dump"
+  rm -rf "$dump_dir"
   # Once stopped, the staging site always runs again: on the fresh copy, or on whatever the failed load left.
   if [ "$staging_stopped" = yes ]; then
     "${compose[@]}" up -d --no-deps app-staging >/dev/null 2>&1 || echo "WARNING: could not start app-staging" >&2

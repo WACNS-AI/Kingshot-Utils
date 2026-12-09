@@ -179,6 +179,9 @@ public class ComposeFileTests
         Assert.Contains("staging) DRILL_DB=kingshot_staging_load ;;", drill);
         Assert.Contains("STAGING_DB=kingshot_staging\n", drill.Replace("\r\n", "\n"));
         Assert.Contains("--one-database", drill);
+        // The downloaded dump (live data, password hashes included) is readable by root only, the CLI's own temp file too.
+        Assert.Contains("umask 077", drill);
+        Assert.Contains("dump_dir=$(mktemp -d /tmp/kingshot-restore.XXXXXX)", drill);
         // Every database the script drops or creates is one of the two fixed above: never live's, never the PC runs'.
         foreach (
             var m in System
