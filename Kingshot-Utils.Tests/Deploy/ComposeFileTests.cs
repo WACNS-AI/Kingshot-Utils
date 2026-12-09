@@ -76,7 +76,7 @@ public class ComposeFileTests
     {
         var compose = Read("deploy", "oracle", "compose.yml");
 
-        foreach (var service in new[] { "db", "app", "app-staging", "cloudflared" })
+        foreach (var service in new[] { "db", "app", "app-staging", "idle-floor", "cloudflared" })
             Assert.Contains("mem_limit:", ServiceBlock(compose, service));
     }
 
@@ -150,7 +150,7 @@ public class ComposeFileTests
     public void Live_starts_first_and_the_staging_site_follows_once_live_serves_the_commit()
     {
         var setup = Read("deploy", "oracle", "setup.sh");
-        Assert.Contains("docker compose up -d --remove-orphans db app cloudflared", setup);
+        Assert.Contains("docker compose up -d --remove-orphans db app cloudflared idle-floor", setup);
         Assert.Contains("install -m 700 \"$SRC/staging-update.sh\" /opt/kingshot/staging-update.sh", setup);
 
         var update = Read("deploy", "oracle", "staging-update.sh");
@@ -196,5 +196,21 @@ public class ComposeFileTests
                 < drill.IndexOf("load_into \"$STAGING_DB\"", StringComparison.Ordinal)
         );
         Assert.Contains("LOG=/var/log/kingshot-restore-drill.log", drill);
+    }
+
+    [Fact]
+    public void The_idle_floor_holds_memory_without_touching_anything_else()
+    {
+        // Oracle reclaims an Always Free server whose processor, network and memory all stay under 20% for 7 days; the
+        // site alone sits at about 19% memory. This container holds a fixed block so memory stays above the line.
+        var floor = ServiceBlock(Read("deploy", "oracle", "compose.yml"), "idle-floor");
+
+        Assert.Contains("mem_limit: 1600m", floor);
+        Assert.Contains("IDLE_FLOOR_MB: ${IDLE_FLOOR_MB:-1536}", floor);
+        Assert.Contains("block = b'k' * (int(os.environ['IDLE_FLOOR_MB']) << 20)", floor);
+        Assert.Contains("network_mode: none", floor);
+        Assert.Contains("restart: unless-stopped", floor);
+        Assert.DoesNotContain("volumes:", floor);
+        Assert.DoesNotContain("depends_on:", floor);
     }
 }

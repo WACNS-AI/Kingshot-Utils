@@ -73,8 +73,9 @@ else
   docker compose --profile staging rm -sf app-staging
 fi
 
-# Live only. The deploy job moves app-staging to the new image afterwards (staging-update.sh), once live answers with it.
-docker compose up -d --remove-orphans db app cloudflared
+# Live (and the idle floor). The deploy job moves app-staging to the new image afterwards (staging-update.sh), once live
+# answers with it.
+docker compose up -d --remove-orphans db app cloudflared idle-floor
 docker image prune -f >/dev/null
 # Every deploy pulls a new app image under its own sha- tag, and the prune above only removes untagged ones: by
 # 2026-12-08 the server held all 143 since the first deploy. Keep the ten newest (newest first, by build time), so a
