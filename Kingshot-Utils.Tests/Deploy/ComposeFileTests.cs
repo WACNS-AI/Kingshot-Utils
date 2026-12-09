@@ -145,4 +145,23 @@ public class ComposeFileTests
         Assert.Contains("[ \"$STAGING_SECRETS_MASTER_KEY\" = \"$SECRETS_MASTER_KEY\" ]", workflow);
         Assert.Contains("echo \"COMPOSE_PROFILES='staging'\" >> deploy/oracle/.env", workflow);
     }
+
+    [Fact]
+    public void Live_starts_first_and_the_staging_site_follows_once_live_serves_the_commit()
+    {
+        var setup = Read("deploy", "oracle", "setup.sh");
+        Assert.Contains("docker compose up -d --remove-orphans db app cloudflared", setup);
+        Assert.Contains("install -m 700 \"$SRC/staging-update.sh\" /opt/kingshot/staging-update.sh", setup);
+
+        var update = Read("deploy", "oracle", "staging-update.sh");
+        Assert.Contains("docker compose up -d --no-deps app-staging", update);
+        Assert.Contains("\\\"commit\\\":\\\"${APP_COMMIT:-unknown}\\\"", update);
+
+        var workflow = Read(".github", "workflows", "image.yml");
+        var live = workflow.IndexOf("- name: Wait until the site serves this commit", StringComparison.Ordinal);
+        var staging = workflow.IndexOf("- name: Update the staging site to the same image", StringComparison.Ordinal);
+        Assert.True(live > 0 && staging > live, "the staging update must come after live serves the new commit");
+        Assert.Contains("sudo /opt/kingshot/staging-update.sh 300", workflow[staging..]);
+        Assert.Contains("continue-on-error: true", workflow[staging..]);
+    }
 }

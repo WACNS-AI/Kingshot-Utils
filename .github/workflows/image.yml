@@ -884,3 +884,17 @@ jobs:
           done
           echo "::error::not ready after $((SECONDS - start)) s: last status $status, body $(head -c 200 body 2>/dev/null)"
           exit 1
+
+      # Right after live answers with the new commit, the staging site (app-staging) moves to the same image: a broken
+      # image never reaches staging first, and staging never holds up live. Nothing happens while the STAGING_* secrets
+      # are unset. A failure here is a warning, not a failed deploy: live is already up and serving this commit.
+      - name: Update the staging site to the same image
+        continue-on-error: true
+        env:
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+        run: |
+          opts=(-o StrictHostKeyChecking=yes -o UserKnownHostsFile="$HOME/.ssh/kingshot_known_hosts" -o GlobalKnownHostsFile=/dev/null)
+          if ! ssh "${opts[@]}" "ubuntu@$DEPLOY_HOST" 'sudo /opt/kingshot/staging-update.sh 300'; then
+            echo "::warning::the staging site did not come up on this image (live is fine); see /var/log/kingshot-deploy.log on the server"
+            exit 1
+          fi
