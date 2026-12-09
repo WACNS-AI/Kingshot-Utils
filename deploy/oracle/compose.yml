@@ -56,6 +56,30 @@ services:
       # Only cloudflared, on this network, may tell the app the visitor's real IP.
       ForwardedHeaders__KnownNetworks__0: 172.30.0.0/24
     networks: [kingshot]
+  # The staging copy of the site (roadmap review, "P2 in detail"): the same image as app, on its own database
+  # (kingshot_staging, refreshed weekly from the newest backup), its own MySQL user and its own master key, so the secrets
+  # copied from live cannot be read. Staging__Enabled cuts every outward action (MightPulse, the game, push, Discord,
+  # jobs, crawlers) whatever the copied admin settings say. It runs only in the "staging" profile, which the deploy job
+  # switches on (COMPOSE_PROFILES in .env) once the STAGING_* secrets exist. Reached through the same tunnel at the
+  # address the owner adds in the Cloudflare dashboard, behind Cloudflare Access; no port is published.
+  app-staging:
+    image: ${IMAGE:-ghcr.io/wacns-ai/kingshot-utils}:${IMAGE_TAG:-latest}
+    profiles: [staging]
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    mem_limit: 1g
+    stop_grace_period: 45s
+    environment:
+      ConnectionStrings__Default: "Server=db;Port=3306;Database=kingshot_staging;User ID=kingshot_staging;Password=${STAGING_MYSQL_PASSWORD:-};CharSet=utf8mb4"
+      Admin__InitialPassword: ${ADMIN_INITIAL_PASSWORD}
+      Secrets__MasterKey: ${STAGING_SECRETS_MASTER_KEY:-}
+      Staging__Enabled: "true"
+      Jobs__Enabled: "false"
+      APP_COMMIT: ${APP_COMMIT:-unknown}
+      ForwardedHeaders__KnownNetworks__0: 172.30.0.0/24
+    networks: [kingshot]
   cloudflared:
     # The newest release, pulled on every deploy; set CLOUDFLARED_TAG in .env to pin one if a release misbehaves.
     image: cloudflare/cloudflared:${CLOUDFLARED_TAG:-latest}

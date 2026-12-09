@@ -39,7 +39,7 @@ install -m 700 "$SRC/backup.sh" /opt/kingshot/backup.sh
 install -m 700 "$SRC/restore-drill.sh" /opt/kingshot/restore-drill.sh
 echo '30 3 * * * root /opt/kingshot/backup.sh >> /var/log/kingshot-backup.log 2>&1' > /etc/cron.d/kingshot-backup
 # Compose marks a hung app unhealthy but does not restart it: restart only the app container, never the database.
-echo '* * * * * root docker ps -q --filter health=unhealthy --filter label=com.docker.compose.service=app | xargs -r docker restart >> /var/log/kingshot-heal.log 2>&1' > /etc/cron.d/kingshot-heal
+echo '* * * * * root for s in app app-staging; do docker ps -q --filter health=unhealthy --filter label=com.docker.compose.service=$s; done | xargs -r docker restart >> /var/log/kingshot-heal.log 2>&1' > /etc/cron.d/kingshot-heal
 rm -rf "$SRC"
 
 cd /opt/kingshot
@@ -47,6 +47,25 @@ ghcr_login() { printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" 
 retry ghcr_login
 retry docker compose pull
 docker logout ghcr.io
+
+# The staging site's database and MySQL user (only when the deploy job switched the staging profile on). The user can
+# touch kingshot_staging and nothing else: the underscore is escaped in the grant, where a bare _ matches any character.
+# Names no other database (not live, not the PC runs' test one). The password goes in on stdin, so it never shows
+# in a process list.
+set -a; . /opt/kingshot/.env; set +a
+if [[ ",${COMPOSE_PROFILES:-}," == *,staging,* ]]; then
+  [[ "${STAGING_MYSQL_PASSWORD:-}" =~ ^[A-Za-z0-9+/=_.-]{16,}$ ]] \
+    || { echo "STAGING_MYSQL_PASSWORD must be 16+ letters, digits or + / = _ . -" >&2; exit 1; }
+  docker compose up -d --wait db
+  printf '%s\n' \
+    "CREATE DATABASE IF NOT EXISTS kingshot_staging CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;" \
+    "CREATE USER IF NOT EXISTS 'kingshot_staging'@'%' IDENTIFIED BY '${STAGING_MYSQL_PASSWORD}';" \
+    "ALTER USER 'kingshot_staging'@'%' IDENTIFIED BY '${STAGING_MYSQL_PASSWORD}';" \
+    "GRANT ALL PRIVILEGES ON \`kingshot\\_staging\`.* TO 'kingshot_staging'@'%';" \
+    | docker compose exec -T db sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD"'
+  echo "staging database and user ready"
+fi
+
 docker compose up -d --remove-orphans
 docker image prune -f >/dev/null
 # Every deploy pulls a new app image under its own sha- tag, and the prune above only removes untagged ones: by
