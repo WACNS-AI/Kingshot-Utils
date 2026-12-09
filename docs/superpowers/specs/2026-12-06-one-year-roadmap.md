@@ -5,7 +5,8 @@
 > Design critique fix plan (2026-12-06, score 22/40): [`2026-12-06-design-critique-fix-plan.md`](2026-12-06-design-critique-fix-plan.md). Ten small ship-now PRs (Aurora first, Arabic hotfixes, menu by job, remembered kingdom, saved-copy fallback, alliance page) run ahead of Q1; three more join the Q1 order.
 
 This is the long view. `2026-12-06-feature-overhaul-plan.md` is the first quarter in detail, and this document
-is the whole year around it: every idea we have, grouped, sized, and placed on a timeline.
+is the whole year around it: every idea we have, grouped, sized, and placed in a stage (section 5; stages replaced
+the quarter timeline on 2026-12-09).
 `docs/advisor-roadmap.md` stays the detailed Advisor plan; its items appear here as E13.
 
 Inputs:
@@ -115,8 +116,8 @@ on/off control, and failures go to logs (house rule). The docs mark `online`, `l
 
 ## 4. Idea bank (every idea, by theme)
 
-Column Q is the planned quarter. Q1 = Dec–Feb, Q2 = Mar–May, Q3 = Jun–Aug, Q4 = Sep–Nov, and "→" means after
-this year.
+Column Q is the quarter each idea was first planned for (Q1 = Dec–Feb, Q2 = Mar–May, Q3 = Jun–Aug, Q4 = Sep–Nov,
+"→" = after this year). It is kept as history. Where an idea is built now is set by the stages in section 5.
 
 ### A. Intel: players, alliances, kingdoms
 | ID | Idea | Size | Q |
@@ -330,75 +331,113 @@ this year.
 | M4 | Sensitive-data gates (shield/burn, location) by feature key | S | Q1 |
 | M5 | Abuse controls for bots and webhooks (rate, revoke, audit) | S | Q3 |
 
-That is **150+ ideas**. Not all will ship: the quarter plan below picks the ones that compound, and the
-quarter exit checks (with K4 usage data) decide what to cut.
+That is **150+ ideas**. Not all will ship: the stages below pick the ones that compound, and each stage's exit
+check (with the usage counts) decides what to cut.
 
 ---
 
-## 5. Quarter by quarter
+## 5. Stages
 
-### Q1, December 2026 to February 2027: "Make it answer"
-The overhaul plan's batches A–E, plus the cheapest unused-data wins.
-- **Dec:** Foundations (J1 Me + schedule, J2 insights, A28 search, J7 settings sweep, J5 quota planner, I4 preview,
-  M3/M4), the new navigation, H6 changelog, J11 tests back on.
-- **Jan:** Intel (A1–A6, A9, A11, A14, A16, A17, A19, A20, A23, A24), KvK (B1, B2, B9, B15), troops (A2).
-- **Feb:** Reach (G1 PWA, G2 push, G3 Discord webhooks, G7 copy-for-chat, C2 .ics), schedule (C1, C5, C10),
-  gift codes (F1, F2, F4), sign-ups (D1–D3, D10), admin (K1–K3), verification (M1), privacy (M2), Arabic
-  polish (I1), game-data tables started (E4).
+This section replaced "Quarter by quarter" on 2026-12-09 (owner decision, logged in `decisions.md`; the reasoning is in
+`2026-12-09-roadmap-and-overhaul-review.md`). Building outran the quarters in three days, so the plan now moves in
+stages. A stage ends when its exit check is met **on the live site**, however long that takes.
 
-Exit check: every entity page leads with verdicts. A member can install the site and get pushed a new code and
-an event reminder. No search sprawl is left.
+Two rules hold across stages:
 
-### Q2, March to May 2027: "Run the alliance"
-- **Mar:** Alliance workspace (D11, K6), the lineup builder and phone editor (D4–D6), one attendance store
-  (D7), Bear Hunt linked (D8), announcements (D12), feature flags (K5).
-- **Apr:** The war desk: member prep contribution (B3), the Prep Coach (B4), season history (B5), outpost
-  tracker (B8), the who-to-hit refresh (B10), points-to-win (B14), Championship lanes (B19), KvK share cards
-  (B16), predicted calendar and kingdom timeline (C3, C4), event scoring guide (C6), transfer detection
-  (A12), event history (A8).
-- **May:** The Loadout spine (E1, E2), game data (E4 finished), first calculators (E5, E6, E9, E10), Advisor
-  rework (E13), multi-account (E18, F7), alliance redeem (F3), generic parser (F5), archive (F6), recaps
-  (H1), SEO pages (H2, H8), glossary (H5), magic-link email (G6), alliance calendars (G9), hourly snapshots
-  and archive (J3, J4, J6), analytics (K4), accessibility pass (I5), projections and compare extras (A7,
-  A10, A15, A21, A22, A25, A26, A30), data export (J10), performance (J8), backup drill (K8).
+- Nothing in stages 2 to 4 starts until stage 0 is accepted and stage 1 has run two weeks. Platform work and fixes go
+  on at any time.
+- Inside a stage, ideas built on snapshots the site already keeps come first; they cost no API quota. An idea that
+  needs steady new pulls names its daily cost from the quota planner (J5) before it is built.
 
-Exit check: an officer runs a full event (sign-up → lineup → push → attendance → results) without leaving
-the site. Every KvK prep day has a coach page.
+**What "done" means.** Merged is not done. An item is done when it is on the live site and switched on, accepted by the
+owner on a phone in English and Arabic, counted in the usage counts, in the privacy catalog if it stores anything about
+a person, and configurable in admin. The Q1 index tracks this in its "Live and accepted" column.
 
-### Q3, June to August 2027: "Reach every player"
-- **Jun:** The Discord bot (G4) and Telegram bot (G5), abuse controls (M5), the alliance weekly report (D21),
-  polls (D23), activity score (D19), inactive workflow (D20), onboarding and rules (D17, D18), rota (D13).
-- **Jul:** Bear Hunt screenshot OCR (D9), backpack scan (E3), the alliance map (D14), the transfer centre
-  (A13), event overlap (C7), event leaderboards and recaps (C8, C9), countdown widgets (C11), saved searches
-  (A29), code submissions (F8), moderation (K7).
-- **Aug:** Hero gear and governor gear/charm optimizers (E7, E8), pets/shards/widgets and other calculators
-  (E11, E12), goal tracker and me-vs-top-10 (E15, E17), the game database (H4), guides (H3), new languages:
-  the "Help localize" page and open locales (I2), the translation dashboard (I3), low-data mode (I6), supporter tier if wanted
-  (L1, L3).
+### Stage 0: "Finish what is visible"
+- The 14 Essential Q1 items still unbuilt on 2026-12-09, in this order: S8-e privacy catalog; S9-a Home frame, then
+  S9-b briefing cards; S4-d player profile, then S4-e alliance tabs; S7-a schedule page, then S7-b header strip; S4-h
+  My targets, then S4-k target alerts; S6-4 web push; then S9-c, S9-d, S4-f, S5-b2.
+- The preview's verdict lines (the S1-8 follow-up), so a shared link shows the best line.
+- Copy for chat (G7 / S6-8), formatted for WhatsApp and Telegram.
 
-Exit check: the site lives inside alliances' Discord and Telegram groups. Officers enter results by
-screenshot. Calculators cover every KvK day.
+Exit check: the owner opens Home, a player, an alliance, the schedule and a shared-link preview on a phone, in both
+languages, and each leads with an answer. A new gift code reaches a phone by push.
 
-### Q4, September to November 2027: "Be the reference"
-- **Sep:** Kingdom ratings (B6), castle/King history (B7), the post-KvK report (B17), the battle day board
-  (B11), rally and garrison planners (B12, B13), Swordland and Sanctuary planners (B18, B20).
-- **Oct:** The recruitment board (D16), multi-alliance (D22), the public API foundation, disabled (G8), global top
-  lists (A18), achievements (E16), the patch-note tracker (H7), new languages: wave 2 (Portuguese, Korean,
-  Russian).
-- **Nov:** Simulators beta (E14) if a credible formula source exists, alliance tier (L2), a year-end recap
-  ("Kingdom Command 2027 Wrapped" per player and alliance), backup drill (K8), and planning year two (D15
-  territory planner, J9 fallback source, A27).
+### Stage 1: "Prove it"
+Almost nothing new. Three alliances besides the owner's use the site while this is built:
+- Usage counts per feature, per week, by language and role, with no personal data (the first part of K4).
+- A feedback button, "Was this useful?" on verdict lines (N2), the switch-on ledger (N1), and the data source status
+  line (N6).
+- Fixes for whatever the three alliances hit.
+- Platform work: the Oracle account upgrade (P0, the owner), the staging site (P2), MySQL 8.4 (P1), deploy secrets in
+  a protected environment (P3), server alarms (P9), the rule that tests share a site (P4), the flaky test list (P5),
+  branch clean-up (P6), migration numbers given at merge (P7), the data source's cost in admin (P8), a monthly restore
+  drill (K8, done by the staging site's weekly refresh), low-data mode and a performance budget (I6, J8).
+- Written terms from MightPulse (N8): an email from the owner, sent at the start of this stage.
 
-Exit check: our data is the one other sites cite (recaps, ratings, the API). Five or more languages.
+Exit check: three alliances besides the owner's have used it for two weeks, and there is a baseline for every number in
+section 6.
+
+### Stage 2: "Run the alliance"
+- Alliance workspace (D11, K6), the lineup builder and phone editor (D4–D6), one attendance store (D7), Bear Hunt
+  linked (D8), announcements (D12), feature flags (K5).
+- What the old Q1 list still has unbuilt by then: sign-ups (D1–D3, D10), gift codes (F1, F2, F4), Discord webhooks
+  (G3), .ics feeds (C2), schedule (C1, C5, C10), admin (K1–K3), verification (M1), Arabic polish (I1).
+- One chat bot: the one the stage-1 alliances use (G5 Telegram or G4 Discord). The other comes in stage 4.
+- The alliance invite kit (N4) and one daily briefing push (N5).
+
+Exit check: an officer runs one event from sign-up to results without leaving the site.
+
+### Stage 3: "War desk"
+- Member prep contribution (B3), the Prep Coach (B4), season history (B5), the outpost tracker (B8), the who-to-hit
+  refresh (B10), points-to-win (B14), Championship lanes (B19).
+- Built on stored data, so cheap to run: KvK share cards (B16), recaps as images (H1), transfer detection (A12), event
+  history (A8), predicted calendar and kingdom timeline (C3, C4), event scoring guide (C6).
+
+Exit check: every KvK prep day has a coach page, and the quota planner shows the season fits the daily allowance.
+
+### Stage 4: "Personal growth and reach"
+The pool below is ranked at the end of stage 1 from the usage counts, and again at the end of each later stage.
+- Personal: the Loadout spine (E1, E2), game data finished (E4) with a "Help fill the tables" page (N7), calculators
+  (E5, E6, E9, E10, then E7, E8, E11, E12), the Advisor rework (E13), goal tracker and me-vs-top-10 (E15, E17),
+  achievements (E16), multi-account (E18, F7).
+- Gift codes: alliance redeem (F3), generic parser (F5), archive (F6), code submissions (F8).
+- Reach: the second chat bot, abuse controls (M5), magic-link email (G6), alliance calendars (G9), SEO pages (H2, H8)
+  once MightPulse's terms allow, glossary (H5), guides (H3), the game database (H4), countdown widgets (C11).
+- Alliance extras: weekly report (D21), polls (D23), activity score (D19), inactive workflow (D20), onboarding and
+  rules (D17, D18), rota (D13), Bear Hunt screenshot reading (D9), backpack scan (E3), the alliance map (D14).
+- Intel and war extras: the transfer centre (A13), event overlap and leaderboards (C7, C8, C9), saved searches (A29),
+  projections and compare extras (A7, A10, A15, A21, A22, A25, A26, A30), castle history (B7), the post-KvK report
+  (B17), the battle day board (B11), rally and garrison planners (B12, B13), Swordland and Sanctuary planners (B18,
+  B20), the patch-note tracker (H7).
+- Platform: hourly snapshots and archive (J3, J4, J6), full analytics (K4), accessibility pass (I5), data export
+  (J10), moderation (K7).
+- Languages: the "Help localize" page and open locales (I2), the translation dashboard (I3), then more languages.
+- Sustainability: the supporter tier (L1, L3), if still wanted.
+- Owner pick: a "What should we build next?" page (N3) lets signed-in users vote on a short list from this pool.
+
+Exit check: set at the end of stage 1 from the usage counts.
+
+### Pushed out
+Revisit each when its reason no longer holds.
+
+| ID | Idea | Why |
+|---|---|---|
+| G8 | Public API foundation | On hold (decision 2026-12-09): build it when someone asks and MightPulse's terms allow it |
+| D16 | Recruitment board | Brings moderation work (K7) for one maintainer |
+| E14 | Simulators | No credible formula source exists |
+| B6, A18 | Kingdom ratings, global top lists | Wide data means wide pulls; revisit when the quota allows |
+| D22, L2 | Multi-alliance, alliance tier | Wait until workspaces have users |
+| D15, J9, A27 | Territory planner, fallback source, year two items | Year two, as before |
 
 ---
 
-## 6. How we know it works (targets per quarter)
+## 6. How we know it works (targets per stage)
 
-Counted with K4 analytics (privacy-safe, aggregated). Until K4 lands in Q2, the Q1 column is measured from
-the existing traffic and audit logs.
+Counted with the usage counts built in stage 1 (privacy-safe, aggregated), which also set the baseline. The columns
+were quarters until 2026-12-09; the numbers are unchanged and now apply at the end of each stage.
 
-| Metric | Q1 | Q2 | Q3 | Q4 |
+| Metric | Stage 1 | Stage 2 | Stage 3 | Stage 4 |
 |---|---|---|---|---|
 | Weekly active governors (linked) | baseline | ×2 | ×4 | ×6 |
 | Alliances with a workspace | — | 10 | 40 | 100 |
@@ -409,7 +448,7 @@ the existing traffic and audit logs.
 | Pages with a verdict line | all entity pages | + KvK, events | + tools | all |
 | Median page load (3G phone) | < 2.5s | < 2s | < 2s | < 2s |
 
-The numbers are targets to steer by, not promises. The baseline is measured in December.
+The numbers are targets to steer by, not promises. The baseline is measured during stage 1.
 
 ---
 
@@ -424,7 +463,8 @@ The numbers are targets to steer by, not promises. The baseline is measured in D
 | **Simulators** without an official formula | Ship only labelled "experimental", or not at all |
 | **OCR** accuracy | Always a confirm-before-save step; manual edit |
 | **Bots** on Discord/Telegram need hosting and moderation | Run on the same Oracle box; per-server rate limits; revoke and audit (M5) |
-| **Scope.** 150 ideas for one maintainer and agents | Quarter exit checks; cut by usage data (K4) each quarter |
+| **Scope.** 150 ideas for one maintainer and agents | Stage exit checks on the live site; cut by the usage counts at the end of each stage |
+| **The server is reclaimed.** An idle Always Free Oracle server can be taken back after the free trial | Upgrade the account to Pay As You Go with a 1-dollar budget alert (decision 2026-12-09); nightly backups to R2 |
 | **Sign-in wall** hurts sharing and SEO | I4 preview audience; SEO pages public by default (owner switch) |
 | **Game terms of service** | No automation of gameplay. Gift-code redeem stays as today: the official endpoint, at a human pace |
 
@@ -441,9 +481,16 @@ The overhaul plan's four answers are in its §9.
    page collects community translations for admin review.
 4. **Supporter tier (L1):** **yes, later, via Ko-fi/Patreon.** Gated features (shield status first) can be
    assigned to the tier in admin.
-5. **Public API (G8):** **closed for now, but build the foundation.** Endpoints, keys, rate limits and logging are
+5. **Public API (G8):** *(changed 2026-12-09: on hold, not built, until someone asks and MightPulse's terms allow
+   it; see `decisions.md`.)* **Closed for now, but build the foundation.** Endpoints, keys, rate limits and logging are
    built behind an admin master switch that is **off by default**. Opening it later is a setting, not a project.
    Check MightPulse's terms before switching it on.
 6. **Recaps (H1):** **public** as SEO pages, with an admin toggle per recap type.
+
+7. **Answered 2026-12-09** (the roadmap review's eleven questions, logged in `decisions.md`): stages replace quarters;
+   stages 2 to 4 wait for stage 0 and two weeks of stage 1; "done" means live and accepted; the owner picks three
+   stage-1 alliances; a staging site and MySQL 8.4 in stage 1; the bot the alliances use comes first; G8 on hold;
+   ask MightPulse for written terms now; deploy secrets protected and server alarms added; the Oracle account
+   upgraded to Pay As You Go before the trial ends.
 
 Design detail is decided during build and logged in `decisions.md`, per the standing rule.

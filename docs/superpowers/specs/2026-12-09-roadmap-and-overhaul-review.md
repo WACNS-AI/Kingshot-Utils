@@ -4,6 +4,9 @@ A review of `2026-12-06-one-year-roadmap.md` and `2026-12-06-feature-overhaul-pl
 build. It is a proposal only: nothing here is built, and the two documents are unchanged until the owner
 decides. Section 7 lists the decisions.
 
+> **Answered 2026-12-09:** the owner accepted every suggested answer in section 7. The answers are logged in
+> `decisions.md`, and the roadmap, the overhaul plan, the Q1 index and `PRODUCT.md` were edited to match.
+
 Facts in section 1 were checked against `origin/main` on 2026-12-09 (merged pull requests, migration files and
 code). Where something could not be checked, it says so.
 

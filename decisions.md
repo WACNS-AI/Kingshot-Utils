@@ -1,5 +1,35 @@
 # Decisions
 
+## 2026-12-09 · The roadmap review's eleven questions, answered
+- Decided by: the owner ("go with all your suggested answers"), on the questions in section 7 of
+  `docs/superpowers/specs/2026-12-09-roadmap-and-overhaul-review.md`
+1. **Oracle account:** upgrade to Pay As You Go before the free trial ends (around 2026-12-14), with a budget alert at
+   1 dollar. Why: after the trial an idle Always Free server can be reclaimed, and this one is under all of Oracle's
+   idle lines; Always Free resources stay free after the upgrade. The owner does this in the Oracle console.
+2. **Stages replace quarters.** The roadmap's section 5 is now stages 0 to 4, each ending on a check made on the live
+   site, however long it takes. Rejected: keeping calendar quarters (building outran them in three days).
+3. **Hold stages 2 to 4** until stage 0 is accepted and stage 1 has run two weeks. Platform work and fixes continue.
+4. **"Done" means live and accepted:** on the live site and switched on, accepted by the owner on a phone in English
+   and Arabic, counted in the usage counts, in the privacy catalog if it stores anything about a person, and
+   configurable in admin. Merged is not done.
+5. **The three stage-1 alliances:** the owner picks them, at least one that reads Arabic and one that reads English.
+   Still open: the names.
+6. **Staging site:** yes, in stage 1, as designed in the review's "P2 in detail": its own `kingshot_staging`
+   database and MySQL user, an `app-staging` container that cannot reach MightPulse or message real people, behind
+   Cloudflare Access, refreshed weekly from the nightly backup (which doubles as the restore drill).
+7. **MySQL 8.4:** yes, in stage 1, after a restore drill and a boot-disk backup taken just before.
+8. **Telegram or Discord bot first:** ask the stage-1 alliances which chat app they use; build that bot first.
+9. **Public API foundation (G8):** on hold until someone asks for it and MightPulse's terms allow it. Rejected:
+   building it disabled (code nobody can use still needs upkeep).
+10. **MightPulse terms:** ask now, in writing, what may be republished and how to credit it, before any public recap,
+    SEO page or API. The owner sends the email.
+11. **Deploy secrets and alarms:** move the deploy secrets to a protected GitHub "production" environment (the owner
+    moves them; the workflow change is one line), and add free Oracle alarms for the server stopping, the disk over
+    80% and the processor over 90% for an hour.
+- Also accepted with these: the overhaul plan's corrections (its section 7 replaced by the stages, Home built first
+  among what is left, the sign-in wall stated plainly with the preview as the public face) and the Q1 index corrected
+  to match main.
+
 ## 2026-12-08 · How a gift-code source's expiry updates a code the site already has
 - Decided by: Claude, from the owner's rules for the kingshot.net API source
 - Why: a source's expiry now updates a known queued or listed code, not only one that had none. A specific date replaces
