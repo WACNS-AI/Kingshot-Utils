@@ -10,6 +10,10 @@ using Kingshot_Utils.Tests.Admin;
 using Kingshot_Utils.Tests.Infrastructure;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
+using AspNet.Security.OAuth.Discord;
+using Microsoft.AspNetCore.Authentication.Facebook;
+using Microsoft.AspNetCore.Authentication.Google;
 
 namespace Kingshot_Utils.Tests.Staging;
 
@@ -191,5 +195,68 @@ public class StagingModeTests
         using var live = new SiteFactory().WithConfig("Jobs:Enabled", "false");
         var liveHome = await (await new AdminSession(live).GetAsync("/")).Content.ReadAsStringAsync();
         Assert.DoesNotContain("data-staging", liveHome);
+    }
+
+    private static HttpMessageHandler Innermost(HttpMessageHandler handler)
+    {
+        while (handler is DelegatingHandler { InnerHandler: { } next })
+            handler = next;
+        return handler;
+    }
+
+    private static bool FollowsRedirects(HttpMessageHandler handler) =>
+        Innermost(handler) switch
+        {
+            SocketsHttpHandler s => s.AllowAutoRedirect,
+            HttpClientHandler c => c.AllowAutoRedirect,
+            var other => throw new InvalidOperationException("unexpected primary handler " + other.GetType()),
+        };
+
+    [Fact]
+    public void On_staging_clients_stop_following_redirects_so_an_allowed_host_cannot_pass_a_request_on()
+    {
+        using (var staging = new SiteFactory().WithConfig("Jobs:Enabled", "false").WithConfig("Staging:Enabled", "true"))
+        {
+            var handlers = staging.Services.GetRequiredService<IHttpMessageHandlerFactory>();
+            Assert.False(FollowsRedirects(handlers.CreateHandler(RedeemProxySources.ClientName)));
+            Assert.False(FollowsRedirects(handlers.CreateHandler("any-client-added-later")));
+        }
+
+        using var live = new SiteFactory().WithConfig("Jobs:Enabled", "false");
+        Assert.True(FollowsRedirects(live.Services.GetRequiredService<IHttpMessageHandlerFactory>().CreateHandler("any-client-added-later")));
+        // The proxy-list client follows redirects on live (its handler turns them on).
+        Assert.True(FollowsRedirects(live.Services.GetRequiredService<IHttpMessageHandlerFactory>().CreateHandler(RedeemProxySources.ClientName)));
+    }
+
+    [Fact]
+    public void A_wrapped_hand_built_handler_stops_following_redirects_on_staging_only()
+    {
+        var onStaging = new SocketsHttpHandler();
+        StagingOutboundGuard.Wrap(onStaging, On("proxy.example.com"));
+        Assert.False(onStaging.AllowAutoRedirect);
+
+        var onLive = new SocketsHttpHandler();
+        StagingOutboundGuard.Wrap(onLive, StagingMode.Off);
+        Assert.True(onLive.AllowAutoRedirect);
+    }
+
+    [Fact]
+    public async Task Sign_in_providers_backchannels_are_cut_off_on_staging()
+    {
+        using var f = new SiteFactory().WithConfig("Jobs:Enabled", "false").WithConfig("Staging:Enabled", "true");
+        var google = f.Services.GetRequiredService<IOptionsMonitor<GoogleOptions>>().Get(Kingshot_Utils.Features.Accounts.AuthProviders.Google);
+        var discord = f.Services.GetRequiredService<IOptionsMonitor<DiscordAuthenticationOptions>>().Get(Kingshot_Utils.Features.Accounts.AuthProviders.Discord);
+        var facebook = f.Services.GetRequiredService<IOptionsMonitor<FacebookOptions>>().Get(Kingshot_Utils.Features.Accounts.AuthProviders.Facebook);
+
+        foreach (var backchannel in new[] { google.Backchannel, discord.Backchannel, facebook.Backchannel })
+        {
+            var ex = await Assert.ThrowsAsync<HttpRequestException>(() => backchannel.GetAsync("https://oauth.example.com/token"));
+            Assert.Contains("Staging site", ex.Message);
+        }
+
+        using var live = new SiteFactory().WithConfig("Jobs:Enabled", "false");
+        Assert.IsNotType<StagingOutboundGuard>(
+            live.Services.GetRequiredService<IOptionsMonitor<GoogleOptions>>().Get(Kingshot_Utils.Features.Accounts.AuthProviders.Google).BackchannelHttpHandler
+        );
     }
 }

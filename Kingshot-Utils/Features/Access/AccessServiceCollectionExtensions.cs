@@ -1,13 +1,14 @@
 using System.Text.Encodings.Web;
 using System.Text.Unicode;
 using AspNet.Security.OAuth.Discord;
-using Kingshot_Utils.Features.Access;
 using Kingshot_Utils.Admin;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.Diagnostics;
 using Kingshot_Utils.DomainEvents;
+using Kingshot_Utils.Features.Access;
 using Kingshot_Utils.Features.Accounts;
 using Kingshot_Utils.Localization;
+using Kingshot_Utils.Staging;
 using Kingshot_Utils.Security;
 using Kingshot_Utils.Settings;
 using Microsoft.AspNetCore.Authentication;
@@ -131,6 +132,10 @@ public static class AccessServiceCollectionExtensions
                     o.ClaimActions.MapCustomJson("picture", ProviderClaims.FacebookPicture);
                 }
             );
+        // On the staging site the providers' own backchannel clients are cut off like every other outgoing client.
+        services.AddStagingBackchannel<GoogleOptions>();
+        services.AddStagingBackchannel<DiscordAuthenticationOptions>();
+        services.AddStagingBackchannel<FacebookOptions>();
 
         services.AddSingleton<FeatureAccessStore>();
         services.AddScoped<IAccessService, AccessService>();
