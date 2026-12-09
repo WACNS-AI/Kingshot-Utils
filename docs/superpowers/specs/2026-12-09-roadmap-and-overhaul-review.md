@@ -164,18 +164,36 @@ projects the daily calls. Add one figure beside it: **weekly users per 1,000 cal
 
 ## 5. Platform work the roadmap does not have
 
-Found while working on the build pipeline this week. None of it is urgent today; all of it gets harder later.
+Found while working on the build pipeline this week, and from reading the Oracle account on 2026-12-09. P0 is
+urgent; the rest is not urgent today, but all of it gets harder later.
+
+### What the Oracle account shows (read on 2026-12-09)
+
+| What | Found |
+|---|---|
+| Account | Personal, plan "free tier", in the free trial (state "promo") since 2026-11-14. Never upgraded |
+| Server | One instance, `kingshot`: A1.Flex, 2 processors, 12 GB, Ubuntu 24.04, running, in Riyadh |
+| Load | Processor: daily average 1.4 to 3.5%; 95th percentile 2.6 to 13.6% per day (2 to 8 December). Memory: daily peak 15 to 18% since 30 November |
+| Disk | One 100 GB boot disk, 28% used. 100 of the 200 GB free block storage left |
+| Disk backups | None. No backup policy on the boot disk |
+| Database backups | Nightly dump to Cloudflare R2 at 03:30 UTC, newest 14 kept; last one 2026-12-09, succeeded |
+| Alarms and budgets | None |
+| Network | Only SSH (port 22) is open, to any address. The site itself comes in through the Cloudflare tunnel |
+| Cost so far | 0 in November and December |
 
 | # | Item | Why |
 |---|---|---|
-| P1 | **MySQL 8.0 to 8.4.** | The server and the tests run `mysql:8.0`. By Oracle's published schedule 8.0 stopped receiving fixes in April 2026 (worth confirming on their site). 8.4 is the long-term release. Do it with a restore drill, in stage 1 |
-| P2 | **A staging copy of the site.** | A merge is live in about 50 seconds, and items now merge by the dozen. The Oracle free allowance has 2 processors and 12 GB unused. A second small server, or a second site on the same one, running the `kingshot_test` data, gives the owner a place to accept features before they are switched on live |
+| P0 | **Keep the server from being reclaimed when the free trial ends.** | The trial started 2026-11-14 and Oracle's trial lasts 30 days, so it ends around 14 December (the billing page in the console shows the exact date). After that the account is "Always Free", and Oracle's published policy reclaims an Always Free instance that is idle for 7 days: processor 95th percentile under 20%, network under 20%, and for A1 servers memory under 20% (worth confirming on their site). The server is under all three today. Upgrading the account to Pay As You Go removes the idle rule and keeps Always Free resources free; with a budget alert at 1 dollar, any charge is seen the same day. Keeping the server busy on purpose to beat the check is not a fix. The owner has to do this in the console |
+| P1 | **MySQL 8.0 to 8.4.** | The server and the tests run `mysql:8.0`. By Oracle's published schedule 8.0 stopped receiving fixes in April 2026 (worth confirming on their site). 8.4 is the long-term release. Do it in stage 1, after a restore drill and a boot-disk backup taken just before (the free allowance includes 5 disk backups; none exist today) |
+| P2 | **A staging copy of the site.** | A merge is live in about 50 seconds, and items now merge by the dozen. The server's memory peaks at 18% and its processor averages 3%, so a second site on the same server, running the `kingshot_test` data, fits easily and gives the owner a place to accept features before they are switched on live. A second server also fits the free allowance (2 processors, 12 GB and 100 GB of disk are left), but it adds upkeep; keep it for when the first way gets in the way |
 | P3 | **Deploy secrets in a protected environment.** | Today any workflow on any branch of the repository can read the deploy key. A GitHub "production" environment limits it to `main`. The owner has to move the secrets; the workflow change is one line |
 | P4 | **Tests share a site where they can.** | Every test starts its own copy of the site: about 320 ms each on CI, about 2,800 times a run, and the suite grows with every feature. A scan on 2026-12-09 found only 9 of 424 test classes (about 1% of the suite's time) that could share one as they are: the rest sign in, write data or configure their site. So this is not a quick conversion. It is a rule for new tests (a class shares one site, and each test makes data under its own ids) and a rewrite of the heaviest classes one at a time, each proven by repeated runs. It remains the largest saving left in test time |
 | P5 | **Flaky test list.** | Tests in four classes failed without a code cause on 2026-12-08 and 09, each costing a full run. Two causes were found: tests were calling the real MightPulse API (pull request #328), and one test's Arabic number style leaked into others (#330). A full-text search test that failed once is unexplained. Keep a short list in the repository of tests that failed and passed on re-run, with the cause when known |
 | P6 | **Branch clean-up.** | The repository has 314 branches, nearly all merged. Turn on "delete branch on merge" and delete the merged ones |
 | P7 | **Migration numbers given at merge, not in the plan.** | The plan numbered migrations in advance, and unplanned work shifted all of them. A small check at merge time that takes the next free number avoids renumbering and the gaps |
 | P8 | **Cost of the data source.** | The Mighty tier is the site's only real running cost, and several planned features depend on it. Put the monthly figure in admin beside the quota, so the supporter tier (L1) has a number to cover |
+| P9 | **Alarms on the server.** | Nothing tells the owner when the server stops, the disk fills or the nightly backup fails; today it is found by opening the site. Oracle's monitoring and notifications have free allowances: an alarm for "server not reporting", disk over 80% and processor over 90% for an hour, sent by email |
+| P10 | **SSH open to any address.** | The deploy job connects from GitHub's runners, whose addresses change, so port 22 is open to all. Sign-in is by key only, so this is not urgent. Later, the deploy could connect through the Cloudflare tunnel instead and port 22 could be closed |
 
 ---
 
@@ -198,16 +216,17 @@ The overhaul plan's diagnosis and structure hold. Three corrections:
 
 | # | Question | Suggested |
 |---|---|---|
-| 1 | Replace the quarter plan with the stages of section 3? | Yes |
-| 2 | Hold every stage 2 to 4 item until stage 0 is accepted and stage 1 has run two weeks? | Yes. Platform work (section 5) and fixes continue |
-| 3 | Adopt the "done" definition of section 3 (live, accepted in both languages, counted, in the privacy catalog)? | Yes |
-| 4 | Which three alliances try it in stage 1? | The owner's choice; one that reads Arabic, one that reads English |
-| 5 | A staging site on the unused free allowance (P2)? | Yes, a second site on the same server first; a second server only if that gets in the way |
-| 6 | MySQL 8.4 in stage 1 (P1)? | Yes, after one restore drill on a copy |
-| 7 | Telegram bot before Discord bot? | Ask the stage-1 alliances; build the one they use |
-| 8 | Put the public API foundation (G8) on hold? | Yes, until someone asks and the terms are clear |
-| 9 | Ask MightPulse for written terms before any public recap or SEO page (N8)? | Yes, now; it takes time to get an answer |
-| 10 | Move the deploy secrets to a protected environment (P3)? | Yes; ten minutes in GitHub settings |
+| 1 | **Before about 14 December:** upgrade the Oracle account to Pay As You Go, with a budget alert at 1 dollar (P0)? | Yes, this week. It is the only question with a deadline: once the trial ends, an idle server can be reclaimed. Always Free resources stay free after the upgrade |
+| 2 | Replace the quarter plan with the stages of section 3? | Yes |
+| 3 | Hold every stage 2 to 4 item until stage 0 is accepted and stage 1 has run two weeks? | Yes. Platform work (section 5) and fixes continue |
+| 4 | Adopt the "done" definition of section 3 (live, accepted in both languages, counted, in the privacy catalog)? | Yes |
+| 5 | Which three alliances try it in stage 1? | The owner's choice; one that reads Arabic, one that reads English |
+| 6 | A staging site (P2)? | Yes, a second site on the same server: it uses a fifth of the memory and 3% of the processor today. A second server only if that gets in the way |
+| 7 | MySQL 8.4 in stage 1 (P1)? | Yes, after a restore drill on a copy and a boot-disk backup taken just before |
+| 8 | Telegram bot before Discord bot? | Ask the stage-1 alliances; build the one they use |
+| 9 | Put the public API foundation (G8) on hold? | Yes, until someone asks and the terms are clear |
+| 10 | Ask MightPulse for written terms before any public recap or SEO page (N8)? | Yes, now; it takes time to get an answer |
+| 11 | Move the deploy secrets to a protected environment (P3), and add server alarms (P9)? | Yes to both. The secrets take ten minutes in GitHub settings; the alarms are free and Claude can set them up once the owner agrees |
 
 Once these are answered, the roadmap's section 5, the overhaul plan's section 7 and the Q1 index are edited to
 match, and each answer is logged in `decisions.md`.
