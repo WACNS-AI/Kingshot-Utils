@@ -1,0 +1,9 @@
+@* The staging copy of the site (Staging:Enabled, an environment switch): a strip on every page, so a screenshot is never mistaken for live. *@
+@inject Kingshot_Utils.Staging.StagingMode StagingSwitch
+@if (StagingSwitch.Enabled)
+{
+    <div class="k-staging-strip" role="note" data-staging="true"
+         style="position:sticky;top:0;z-index:1000;background:repeating-linear-gradient(135deg,#b3261e 0 14px,#8c1d18 14px 28px);color:#fff;text-align:center;font:700 13px/1.2 system-ui,sans-serif;letter-spacing:.08em;padding:6px 12px;">
+        STAGING · @L["Site.StagingStrip"]
+    </div>
+}

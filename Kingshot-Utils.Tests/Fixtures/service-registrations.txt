@@ -951,6 +951,8 @@ Kingshot_Utils.Settings.SettingsGroupService
     Singleton Kingshot_Utils.Settings.SettingsGroupService
 Kingshot_Utils.Settings.SettingsSnapshot
     Singleton Kingshot_Utils.Settings.SettingsSnapshot
+Kingshot_Utils.Staging.StagingMode
+    Singleton factory
 Kingshot_Utils.Traffic.RequestLogWriter
     Singleton Kingshot_Utils.Traffic.RequestLogWriter
 Kingshot_Utils.Traffic.TrafficStats

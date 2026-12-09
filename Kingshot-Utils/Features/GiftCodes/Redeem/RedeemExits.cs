@@ -66,7 +66,13 @@ public interface IRedeemExits
 /// The owner's proxies (stored encrypted in <see cref="SiteSettings.GiftRedeemProxiesProtected"/>) and the direct
 /// connection, each with its own connection pool, pace and cool-down. Rebuilt when the settings change.
 /// </summary>
-public sealed class RedeemExits(ISecretProtector protector, IRedeemPacer pacer, TimeProvider time, ILogger<RedeemExits>? logger = null)
+public sealed class RedeemExits(
+    ISecretProtector protector,
+    IRedeemPacer pacer,
+    TimeProvider time,
+    ILogger<RedeemExits>? logger = null,
+    Kingshot_Utils.Staging.StagingMode? staging = null
+)
     : IRedeemExits,
         IDisposable
 {
@@ -131,7 +137,7 @@ public sealed class RedeemExits(ISecretProtector protector, IRedeemPacer pacer, 
                     AutomaticDecompression = DecompressionMethods.All,
                 };
                 // Two entries for the same host and port with different users are different exits.
-                exits.Add(new RedeemExit($"proxy:{i}:{p.Label}:{p.User}", p.Label, new HttpMessageInvoker(handler, disposeHandler: true)));
+                exits.Add(new RedeemExit($"proxy:{i}:{p.Label}:{p.User}", p.Label, new HttpMessageInvoker(Kingshot_Utils.Staging.StagingOutboundGuard.Wrap(handler, staging), disposeHandler: true)));
             }
 
             // Requests in flight keep their old clients; each is disposed once it has been retired for a while.

@@ -10,6 +10,7 @@ using Kingshot_Utils.Features.Accounts;
 using Kingshot_Utils.Localization;
 using Kingshot_Utils.Security;
 using Kingshot_Utils.Settings;
+using Kingshot_Utils.Staging;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.Facebook;
@@ -53,6 +54,8 @@ public static class PlatformServiceCollectionExtensions
 
         // Keys in MySQL (migration 0002), so restarts don't sign the owner out or break antiforgery tokens.
         services.AddMySqlDataProtection();
+        // The staging copy of the site (Staging:Enabled): its guard sits in front of every outgoing HTTP client.
+        services.AddStaging();
         services.AddSingleton<IDomainEventPublisher, InProcessDomainEventPublisher>();
         services.TryAddSingleton(TimeProvider.System);
         services.AddHttpContextAccessor();

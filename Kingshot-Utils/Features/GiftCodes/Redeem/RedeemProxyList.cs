@@ -51,7 +51,7 @@ public interface IRedeemProxyChecker
     Task<GiftProxyCheck> CheckAsync(RedeemProxy proxy, string url, TimeSpan timeout, CancellationToken ct);
 }
 
-public sealed class RedeemProxyChecker(TimeProvider time) : IRedeemProxyChecker
+public sealed class RedeemProxyChecker(TimeProvider time, Kingshot_Utils.Staging.StagingMode? staging = null) : IRedeemProxyChecker
 {
     public async Task<GiftProxyCheck> CheckAsync(RedeemProxy proxy, string url, TimeSpan timeout, CancellationToken ct)
     {
@@ -62,7 +62,7 @@ public sealed class RedeemProxyChecker(TimeProvider time) : IRedeemProxyChecker
             ConnectTimeout = timeout,
             AllowAutoRedirect = false,
         };
-        using var client = new HttpClient(handler) { Timeout = Timeout.InfiniteTimeSpan };
+        using var client = new HttpClient(Kingshot_Utils.Staging.StagingOutboundGuard.Wrap(handler, staging)) { Timeout = Timeout.InfiniteTimeSpan };
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
         cts.CancelAfter(timeout);
         var watch = Stopwatch.StartNew();
