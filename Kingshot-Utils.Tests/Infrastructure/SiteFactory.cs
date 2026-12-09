@@ -1,10 +1,10 @@
-using Microsoft.Extensions.FileProviders;
 using Kingshot_Utils.Data;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
 using MySqlConnector;
 
@@ -131,6 +131,14 @@ public sealed class SiteFactory : WebApplicationFactory<Program>
             services
                 .AddHttpClient(Kingshot_Utils.MightPulse.Site.MightPulseSiteSource.ClientName)
                 .ConfigurePrimaryHttpMessageHandler(() => new OfflineHttpHandler());
+            // The MightPulse API itself, and the client that tests a key against it. Until 2026-12-09 these two were left
+            // on the network: a test site holds the key "test-key", so every background usage check asked the real API
+            // about it, and when that call was slow the check ran to its 30 s limit and a test waiting for it failed
+            // (QuotaGateTests, QuotaPlannerTests, now and then). A test that needs an answer swaps in a client or a tester.
+            services
+                .AddHttpClient(Kingshot_Utils.MightPulse.Keys.MightPulseClientFactory.HttpClientName)
+                .ConfigurePrimaryHttpMessageHandler(() => new OfflineHttpHandler());
+            services.AddHttpClient("api-key-test").ConfigurePrimaryHttpMessageHandler(() => new OfflineHttpHandler());
             // The MightPulse website is on by default; tests get the API path only unless a test swaps in a source.
             services.AddSingleton<Kingshot_Utils.MightPulse.Site.IMightPulseSiteSource>(new SkippingSiteSource());
             if (!_realDeadlines)
