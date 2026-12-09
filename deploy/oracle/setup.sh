@@ -38,6 +38,7 @@ install -m 644 "$SRC/compose.yml" /opt/kingshot/compose.yml
 install -m 700 "$SRC/backup.sh" /opt/kingshot/backup.sh
 install -m 700 "$SRC/restore-drill.sh" /opt/kingshot/restore-drill.sh
 install -m 700 "$SRC/staging-update.sh" /opt/kingshot/staging-update.sh
+install -m 644 "$SRC/idle-floor.py" /opt/kingshot/idle-floor.py
 echo '30 3 * * * root /opt/kingshot/backup.sh >> /var/log/kingshot-backup.log 2>&1' > /etc/cron.d/kingshot-backup
 # Weekly, an hour after Sunday's backup: the staging site's database becomes a copy of that backup. It is the restore
 # drill too (same load and checks, same log); it does nothing while the staging site is off.
@@ -73,8 +74,9 @@ else
   docker compose --profile staging rm -sf app-staging
 fi
 
-# Live only. The deploy job moves app-staging to the new image afterwards (staging-update.sh), once live answers with it.
-docker compose up -d --remove-orphans db app cloudflared
+# Live (and the idle floor). The deploy job moves app-staging to the new image afterwards (staging-update.sh), once live
+# answers with it.
+docker compose up -d --remove-orphans db app cloudflared idle-floor
 docker image prune -f >/dev/null
 # Every deploy pulls a new app image under its own sha- tag, and the prune above only removes untagged ones: by
 # 2026-12-08 the server held all 143 since the first deploy. Keep the ten newest (newest first, by build time), so a
