@@ -39,6 +39,9 @@ install -m 700 "$SRC/backup.sh" /opt/kingshot/backup.sh
 install -m 700 "$SRC/restore-drill.sh" /opt/kingshot/restore-drill.sh
 install -m 700 "$SRC/staging-update.sh" /opt/kingshot/staging-update.sh
 echo '30 3 * * * root /opt/kingshot/backup.sh >> /var/log/kingshot-backup.log 2>&1' > /etc/cron.d/kingshot-backup
+# Weekly, an hour after Sunday's backup: the staging site's database becomes a copy of that backup. It is the restore
+# drill too (same load and checks, same log); it does nothing while the staging site is off.
+echo '30 4 * * 0 root /opt/kingshot/restore-drill.sh staging >> /var/log/kingshot-staging-refresh.log 2>&1' > /etc/cron.d/kingshot-staging-refresh
 # Compose marks a hung app unhealthy but does not restart it: restart only the app container, never the database.
 echo '* * * * * root for s in app app-staging; do docker ps -q --filter health=unhealthy --filter label=com.docker.compose.service=$s; done | xargs -r docker restart >> /var/log/kingshot-heal.log 2>&1' > /etc/cron.d/kingshot-heal
 rm -rf "$SRC"

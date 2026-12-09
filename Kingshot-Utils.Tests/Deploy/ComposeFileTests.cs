@@ -164,4 +164,34 @@ public class ComposeFileTests
         Assert.Contains("sudo /opt/kingshot/staging-update.sh 300", workflow[staging..]);
         Assert.Contains("continue-on-error: true", workflow[staging..]);
     }
+
+    [Fact]
+    public void The_weekly_refresh_loads_the_newest_backup_into_the_staging_database_only()
+    {
+        var setup = Read("deploy", "oracle", "setup.sh");
+        Assert.Contains(
+            "echo '30 4 * * 0 root /opt/kingshot/restore-drill.sh staging >> /var/log/kingshot-staging-refresh.log 2>&1' > /etc/cron.d/kingshot-staging-refresh",
+            setup
+        );
+
+        var drill = Read("deploy", "oracle", "restore-drill.sh");
+        Assert.Contains("drill) DRILL_DB=kingshot_restore_drill ;;", drill);
+        Assert.Contains("staging) DRILL_DB=kingshot_staging_load ;;", drill);
+        Assert.Contains("STAGING_DB=kingshot_staging\n", drill.Replace("\r\n", "\n"));
+        Assert.Contains("--one-database", drill);
+        // Every database the script drops or creates is one of the two fixed above: never live's, never the PC runs'.
+        foreach (
+            var m in System
+                .Text.RegularExpressions.Regex.Matches(drill, @"(DROP|CREATE) DATABASE (IF EXISTS )?(\$\{\w+\}|\w+)")
+                .Cast<System.Text.RegularExpressions.Match>()
+        )
+            Assert.Contains(m.Groups[3].Value, new[] { "${DRILL_DB}", "${STAGING_DB}" });
+        Assert.DoesNotContain("kingshot_test", drill);
+        // Staging is swapped only after the checks passed, and it is logged like the drill.
+        Assert.True(
+            drill.IndexOf("restored database has no applied migrations", StringComparison.Ordinal)
+                < drill.IndexOf("load_into \"$STAGING_DB\"", StringComparison.Ordinal)
+        );
+        Assert.Contains("LOG=/var/log/kingshot-restore-drill.log", drill);
+    }
 }
