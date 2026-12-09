@@ -139,6 +139,9 @@ event and a personal calendar feed URL (`/me/calendar.ics`).
 - Import and export as CSV. The licensing rules of the 2026-11-15 backlog still apply.
 
 ### F7. Access model fix
+> **Settled (2026-12-09):** the sign-in wall stays. The read-only preview of a shared link is the site's public face,
+> and it has its own acceptance check: a player link, an alliance link and a KvK link, opened signed-out on a phone,
+> each show the profile header, the verdict lines and the share card. `PRODUCT.md` says the same.
 - The live site forces sign-in everywhere (`RequireSignIn`), which breaks "phone first, link first". Proposal:
   - Keep sign-in required for personal and live-refresh features.
   - Let **shared links render a read-only preview for signed-out visitors**: profile header, verdict lines
@@ -154,6 +157,9 @@ event and a personal calendar feed URL (`/me/calendar.ics`).
 ## 4. Feature by feature
 
 ### 4.1 Home → "My Command": **Rework**
+> **Order changed (2026-12-09):** Home is built first among what is left (stage 0 in the roadmap), not last. Its
+> parts now exist (Me, the schedule model, insights, the notifier, the gift codes page), and it is the page that shows
+> the whole idea in one screen.
 **Today:** War Room tiles, gift card, "your player", a feed driven by the global watchlist, tool tiles,
 kingdom fold, and a find-player box. Unconfigured visitors get three search forms.
 **Plan:**
@@ -381,23 +387,17 @@ Admin has 30 tabs today. The rework adds the new features' screens and keeps the
 
 ---
 
-## 7. Delivery: batches of stacked PRs (one PR per feature)
+## 7. Delivery
 
-| Batch | PRs | Why first |
-|---|---|---|
-| **A. Foundations** | F1 Me context + one eligibility rule · F3 schedule model · F4 insight engine · F5 unified search · §6 settings sweep · F7 preview audience + per-user rate keys | Everything below depends on these |
-| **B. Navigation** | New 5 tabs, redirects, removals (Scout, Events hub, search pages, Plans in menu) | Cheap, visible, unblocks the new homes |
-| **C. Intel** | Player profile · Alliance page + roster tool · Kingdom page · My targets · Compare | Core purpose, data is already there |
-| **D. KvK** | Verdict + opponent dossier + shield status · pairings fix · season history · share card | Peak-usage feature |
-| **E. Notifications** | PWA + web push · Discord webhooks · .ics/feeds · handlers for all events | Biggest gap vs bots |
-| **F. Alliance ops** | Sign-up one-tap + waitlist + my sign-ups · lineup builder + phone editor · single attendance · Bear Hunt rework + OCR import · officer-only views | Kills manual officer work |
-| **G. Gift codes** | One page · alliance redeem · generic parser · archive | Highest-traffic member feature |
-| **H. Tools** | F6 game-data admin · Advisor rework · calculators (Truegold first) | Long-tail traffic, SEO |
-| **I. Home** | "My Command" briefing (needs A, C, E, F) | Lands once its parts exist |
-| **J. Extras** | Championship lanes, rotas, announcements, transfer scout, map, email sign-in, auto-verify claims | Differentiators |
+**Replaced on 2026-12-09.** The batch table that stood here (A Foundations to J Extras) was overtaken: batches A and B
+are merged, and parts of C to G. What is left is built in the stages of the roadmap's section 5
+([`2026-12-06-one-year-roadmap.md`](2026-12-06-one-year-roadmap.md)), item by item from the corrected Q1 index
+([`2026-12-06-q1-index.md`](2026-12-06-q1-index.md)). Stage 0 is the 14 Essential items left, the preview's verdict
+lines and copy for chat, with Home first after the privacy catalog.
 
-Following the house rules: subagents build per the model split, each PR runs the Codex review loop, and the
-owner merges.
+The house rules are unchanged: one pull request per feature, stacked when migrations chain; subagents build per the
+model split; each pull request runs the Codex review loop. An item is done only when it is live and accepted (the
+roadmap's definition), not when it merges.
 
 ---
 
@@ -425,5 +425,8 @@ owner merges.
    retention time is set in admin.
 4. **Email sign-in:** add **both** a passwordless magic link **and** email + password (hashed with reset and
    verify flows). The email provider, its key and the sender identity are set in admin, never committed.
+
+5. **Answered 2026-12-09** (logged in `decisions.md`): section 7 is replaced by the roadmap's stages; Home is built
+   first among what is left; F7 is settled as above.
 
 Detail design calls (sizes, wording, thresholds) are made during build and logged in `decisions.md`.

@@ -44,8 +44,8 @@ Success means officers stop stitching together screenshots and spreadsheets, and
 - **Stack:** ASP.NET Core MVC (C#, .NET 10) with server-rendered Razor and our own stylesheet (no CSS framework); MySQL through the owner's MySqlConnector foundation.
 - **Data:** from the MightPulse API (Mighty tier). The data can be up to an hour old, troop, building and hero-gear power exist only for top-100 board players, and there's no map artwork or terrain.
 - **Languages:** English and Arabic at launch, with more to follow. Layout must work right-to-left.
-- **Access:** public: everything works without signing in. Signing in is optional and adds a saved theme and approved governor claims. The owner admin area sits behind a password. Restricting access is a later decision.
-- **Discord bot:** planned for a later stage.
+- **Access:** sign-in required for the site itself (owner decision, 2026-12-06; restated 2026-12-09). A shared link opened signed-out shows a read-only preview (the profile header, verdict lines and share card), and that preview is the public face. The owner admin area sits behind its own password.
+- **Chat bot:** planned; the stage-1 alliances' chat app (Telegram or Discord) gets its bot first.
 - **Full spec:** `docs/superpowers/specs/2026-11-11-kingshot-utils-design.md`.
 
 ## Brand Commitments
@@ -66,7 +66,7 @@ Success means officers stop stitching together screenshots and spreadsheets, and
 
 ## Product Principles
 
-1. **Phone first, link first.** Every feature works from a shared link on a phone, with no install and no sign-in.
+1. **Phone first, link first.** Every feature works from a shared link on a phone, with no install. Signed-out, the link shows its preview; signed-in, the full page.
 2. **Show what's true, and how old it is.** Always show data age, mark stale data, and show "not available" rather than a fake zero.
 3. **Both audiences, neither buried.** Officers' depth and members' quick answers each get a fast path.
 4. **Arabic is a first-class reader, not a translation afterthought.**
