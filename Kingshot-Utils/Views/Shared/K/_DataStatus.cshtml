@@ -18,13 +18,7 @@
     if (Model.AgeSeconds is int seconds && seconds >= 0)
     {
         var minutes = seconds / 60;
-        age = minutes switch
-        {
-            < 1 => L["Data.JustNow"].Value,
-            < 120 => L[Plural.Key("Data.UpdatedMinutes", minutes), minutes].Value,
-            < 2880 => L[Plural.Key("Data.UpdatedHours", minutes / 60), minutes / 60].Value,
-            _ => L[Plural.Key("Data.UpdatedDays", minutes / 1440), minutes / 1440].Value,
-        };
+        age = Kingshot_Utils.Localization.DataAgeText.Updated(L, minutes);
     }
 
     // A saved copy stands in for live data that cannot run: one line says why, from when, and how old (replaces the age line and the badge).
@@ -39,12 +33,7 @@
     if (savedReason is not null)
     {
         var mins = (int)Math.Max(0, Math.Floor((Model.AgeSeconds ?? (int)Math.Max(0, (DateTimeOffset.UtcNow - Model.DataTime!.Value).TotalSeconds)) / 60.0));
-        var savedAge = mins switch
-        {
-            < 120 => L[Plural.Key("Data.SavedAgeMinutes", Math.Max(1, mins)), Math.Max(1, mins)].Value,
-            < 2880 => L[Plural.Key("Data.SavedAgeHours", mins / 60), mins / 60].Value,
-            _ => L[Plural.Key("Data.SavedAgeDays", mins / 1440), mins / 1440].Value,
-        };
+        var savedAge = Kingshot_Utils.Localization.DataAgeText.Saved(L, mins);
         var at = Model.DataTime!.Value.UtcDateTime;
         var timeHtml = $"<time datetime=\"{at.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture)}\" data-local=\"both\">{at.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)} UTC</time>";
         savedHtml = string.Format(CultureInfo.CurrentCulture, WebUtility.HtmlEncode(L["Data.Saved." + savedReason].Value), timeHtml, WebUtility.HtmlEncode(savedAge));
