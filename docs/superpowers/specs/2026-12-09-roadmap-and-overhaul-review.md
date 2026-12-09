@@ -195,6 +195,55 @@ urgent; the rest is not urgent today, but all of it gets harder later.
 | P9 | **Alarms on the server.** | Nothing tells the owner when the server stops, the disk fills or the nightly backup fails; today it is found by opening the site. Oracle's monitoring and notifications have free allowances: an alarm for "server not reporting", disk over 80% and processor over 90% for an hour, sent by email |
 | P10 | **SSH open to any address.** | The deploy job connects from GitHub's runners, whose addresses change, so port 22 is open to all. Sign-in is by key only, so this is not urgent. Later, the deploy could connect through the Cloudflare tunnel instead and port 22 could be closed |
 
+### P2 in detail: the staging site
+
+**What it is for.** A merge is live in about 50 seconds, and a feature reaches people as soon as its key is switched
+on. The staging site is where the owner switches a feature on first, checks it on a phone in both languages, and only
+then switches it on live. It is the place where the "accepted" part of "done" (section 3) happens.
+
+**Checked on the server on 2026-12-09:**
+
+| What | Found |
+|---|---|
+| Databases | `kingshot` (live, 128 MB, 94 tables) and `kingshot_test` (38 MB, 59 tables) in the same MySQL |
+| `kingshot_test` | Used by app runs on the PC through an SSH tunnel. Those runs apply migrations that are not merged yet, which is why it has 35 fewer tables than live and its own shape |
+| MySQL users | `kingshot` can touch only `kingshot`; `kingshot_test` can touch only `kingshot_test` |
+| Room | The live app uses about 170 MB of memory and under 1% of the processor. The server uses 1.9 of 12 GB |
+| Tunnel | One Cloudflare tunnel, managed from the Cloudflare dashboard by token, sends the site's address to the app |
+
+**The design:**
+
+1. **Its own database, `kingshot_staging`, not `kingshot_test`.** The PC runs put unmerged migrations into
+   `kingshot_test`; a staging site running main would then meet tables main does not know. Staging gets a third
+   database and a third MySQL user that can touch only it.
+2. **One more container, `app-staging`,** in the same `compose.yml`: the same image as live, a 1 GB memory limit,
+   the staging database, and its own master key.
+3. **It runs what live runs.** The deploy job updates `app-staging` right after live, with the same image. Features
+   are tried on staging by switching their key on there first. Later, a button in Actions can put a chosen pull
+   request's tested image on staging, to look at something before it merges.
+4. **Its own address, behind a sign-in wall.** `test.kingshot.wacns.com` (any name the owner prefers) is added to the
+   existing tunnel in the Cloudflare dashboard, pointing at `app-staging`. Cloudflare Access (free up to 50 people)
+   lets only the owner's email in. No port is opened on the server. Both are dashboard steps for the owner.
+5. **It cannot reach the outside world as the live site.** This is the part that has to be right:
+   - its own master key, so the MightPulse keys copied from live cannot be read, and no call spends the live quota;
+   - pushes, emails and any other message to real people switched off by a staging setting that the app checks
+     before sending, whatever the admin settings in the copied data say;
+   - crawlers and scheduled jobs off by the same setting;
+   - a "STAGING" strip on every page, so a screenshot is never mistaken for the live site.
+   Any other secret the app keeps (push keys, mail keys) is checked the same way while this is built.
+6. **Data: a copy of live, refreshed weekly from the nightly backup.** `restore-drill.sh` already loads the newest
+   backup into a scratch database and checks it. A weekly version loads it into `kingshot_staging` instead and keeps
+   it. That makes the weekly refresh the restore drill too (K8), for free. The copy holds what live holds (players,
+   alliances, the owner's account), and only the owner can open it.
+
+**Cost:** about 200 MB more memory, a second database of about 130 MB, and next to no processor. Nothing to pay.
+It does not lift the server over Oracle's idle line (P0); only the account upgrade does that.
+
+**Order of work, one pull request each:** (a) the staging setting that switches off everything outward, with tests;
+(b) the third database and user, and `app-staging` in `compose.yml` and `setup.sh`; (c) the deploy job updates it;
+(d) the weekly refresh from the backup. The owner adds the address and the Access rule in Cloudflare between (b) and
+(c).
+
 ---
 
 ## 6. Changes to the overhaul plan
@@ -221,7 +270,7 @@ The overhaul plan's diagnosis and structure hold. Three corrections:
 | 3 | Hold every stage 2 to 4 item until stage 0 is accepted and stage 1 has run two weeks? | Yes. Platform work (section 5) and fixes continue |
 | 4 | Adopt the "done" definition of section 3 (live, accepted in both languages, counted, in the privacy catalog)? | Yes |
 | 5 | Which three alliances try it in stage 1? | The owner's choice; one that reads Arabic, one that reads English |
-| 6 | A staging site (P2)? | Yes, a second site on the same server: it uses a fifth of the memory and 3% of the processor today. A second server only if that gets in the way |
+| 6 | A staging site as designed in "P2 in detail" (its own database, cut off from MightPulse and from messaging real people, behind Cloudflare Access, refreshed weekly from the backup)? | Yes, in stage 1. It fits on the same server (about 200 MB more memory). The owner adds the address and the Access rule in the Cloudflare dashboard |
 | 7 | MySQL 8.4 in stage 1 (P1)? | Yes, after a restore drill on a copy and a boot-disk backup taken just before |
 | 8 | Telegram bot before Discord bot? | Ask the stage-1 alliances; build the one they use |
 | 9 | Put the public API foundation (G8) on hold? | Yes, until someone asks and the terms are clear |
