@@ -82,18 +82,21 @@ services:
     networks: [kingshot]
   # Keeps the server above Oracle's idle line. Oracle reclaims an Always Free server when, over 7 days, its processor,
   # network and memory (Arm servers) all stay under 20% (95th percentile). The site alone sits at about 19% memory and
-  # 1-2% processor, so this container holds a fixed block of memory (IDLE_FLOOR_MB, default 1536 MB of the 12 GB) and
-  # then sleeps: about +13% memory, no processor time. The server has no swap, so the block stays in RAM. Its own
-  # limit (1600m) caps it, so keep IDLE_FLOOR_MB at 1536 or below; IDLE_FLOOR_MB=0 in .env holds nothing.
+  # 1-2% processor. idle-floor.py tops the server's memory up to IDLE_FLOOR_TARGET_PERCENT (default 25) and no more: as
+  # the site's data grows its block shrinks, down to nothing, and it grows back if use falls, never past
+  # IDLE_FLOOR_MAX_MB (default 2048) or this container's limit. No network, next to no processor. IDLE_FLOOR_TARGET_PERCENT=0
+  # in .env holds nothing.
   idle-floor:
     image: python:3.13-alpine
     restart: unless-stopped
     init: true
-    mem_limit: 1600m
+    mem_limit: 2200m
     environment:
-      IDLE_FLOOR_MB: ${IDLE_FLOOR_MB:-1536}
-    # The bytes are written out (not left as zero pages, which the kernel need not back), so all of the block is resident.
-    command: ["python", "-c", "import os, time; block = b'k' * (int(os.environ['IDLE_FLOOR_MB']) << 20); time.sleep(10 ** 9)"]
+      IDLE_FLOOR_TARGET_PERCENT: ${IDLE_FLOOR_TARGET_PERCENT:-25}
+      IDLE_FLOOR_MAX_MB: ${IDLE_FLOOR_MAX_MB:-2048}
+    volumes:
+      - ./idle-floor.py:/idle-floor.py:ro
+    command: ["python", "-u", "/idle-floor.py"]
     network_mode: none
   cloudflared:
     # The newest release, pulled on every deploy; set CLOUDFLARED_TAG in .env to pin one if a release misbehaves.

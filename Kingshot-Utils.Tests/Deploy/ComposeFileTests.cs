@@ -199,18 +199,23 @@ public class ComposeFileTests
     }
 
     [Fact]
-    public void The_idle_floor_holds_memory_without_touching_anything_else()
+    public void The_idle_floor_tops_memory_up_to_its_target_and_touches_nothing_else()
     {
         // Oracle reclaims an Always Free server whose processor, network and memory all stay under 20% for 7 days; the
-        // site alone sits at about 19% memory. This container holds a fixed block so memory stays above the line.
+        // site alone sits at about 19% memory. idle-floor.py holds only the gap up to its target, so it shrinks as data grows.
         var floor = ServiceBlock(Read("deploy", "oracle", "compose.yml"), "idle-floor");
-
-        Assert.Contains("mem_limit: 1600m", floor);
-        Assert.Contains("IDLE_FLOOR_MB: ${IDLE_FLOOR_MB:-1536}", floor);
-        Assert.Contains("block = b'k' * (int(os.environ['IDLE_FLOOR_MB']) << 20)", floor);
+        Assert.Contains("mem_limit: 2200m", floor);
+        Assert.Contains("IDLE_FLOOR_TARGET_PERCENT: ${IDLE_FLOOR_TARGET_PERCENT:-25}", floor);
+        Assert.Contains("IDLE_FLOOR_MAX_MB: ${IDLE_FLOOR_MAX_MB:-2048}", floor);
+        Assert.Contains("- ./idle-floor.py:/idle-floor.py:ro", floor);
         Assert.Contains("network_mode: none", floor);
-        Assert.Contains("restart: unless-stopped", floor);
-        Assert.DoesNotContain("volumes:", floor);
         Assert.DoesNotContain("depends_on:", floor);
+
+        Assert.Contains("install -m 644 \"$SRC/idle-floor.py\" /opt/kingshot/idle-floor.py", Read("deploy", "oracle", "setup.sh"));
+
+        var script = Read("deploy", "oracle", "idle-floor.py");
+        Assert.Contains("want = total * TARGET_PERCENT // 100 - others", script);
+        Assert.Contains("container_limit()", script);
+        Assert.DoesNotContain("import socket", script);
     }
 }

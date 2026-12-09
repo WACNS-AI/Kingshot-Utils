@@ -38,6 +38,7 @@ install -m 644 "$SRC/compose.yml" /opt/kingshot/compose.yml
 install -m 700 "$SRC/backup.sh" /opt/kingshot/backup.sh
 install -m 700 "$SRC/restore-drill.sh" /opt/kingshot/restore-drill.sh
 install -m 700 "$SRC/staging-update.sh" /opt/kingshot/staging-update.sh
+install -m 644 "$SRC/idle-floor.py" /opt/kingshot/idle-floor.py
 echo '30 3 * * * root /opt/kingshot/backup.sh >> /var/log/kingshot-backup.log 2>&1' > /etc/cron.d/kingshot-backup
 # Weekly, an hour after Sunday's backup: the staging site's database becomes a copy of that backup. It is the restore
 # drill too (same load and checks, same log); it does nothing while the staging site is off.
