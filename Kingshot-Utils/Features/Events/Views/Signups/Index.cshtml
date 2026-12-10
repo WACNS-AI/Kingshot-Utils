@@ -34,7 +34,7 @@
     @if (Model.Events.Items.Count == 0)
     {
         <div data-signups-empty data-signup-empty>
-            <partial name="K/_Empty" model='new KEmptyVm(L["Signups.Empty"].Value, L["Signups.Empty.Body"].Value, "/events", L["Empty.SeeSchedule"].Value, null, null, canOpenSignup ? new KEmptyLink("/admin/events", L["Signups.Empty.Open"].Value) : null)' />
+            <partial name="K/_Empty" model='new KEmptyVm(L["Signups.Empty"].Value, L["Signups.Empty.Body"].Value, "/schedule", L["Empty.SeeSchedule"].Value, null, null, canOpenSignup ? new KEmptyLink("/admin/events", L["Signups.Empty.Open"].Value) : null)' />
         </div>
     }
     else

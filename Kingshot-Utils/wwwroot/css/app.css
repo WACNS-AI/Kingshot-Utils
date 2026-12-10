@@ -6164,21 +6164,15 @@
     }
   }
 }
-/* Events hub, a kingdom's events, sign-ups and lineups, and the game calendar component (Views/Shared/Components/GameCalendar).
+/* Sign-ups and lineups, and the game calendar component (Views/Shared/Components/GameCalendar).
    Small on purpose: cards, badges, folds, the table and the countdown do the work; this only lays the pieces out. */
 @layer k-pages {
-  .k-ev,
   .k-su {
     display: grid;
     gap: var(--k-space-4);
     margin-block-start: var(--k-space-5);
   }
 
-  .k-ev-back {
-    margin-block: var(--k-space-3) 0;
-  }
-
-  .k-ev-backlink,
   .k-su-back a {
     color: var(--k-text-2);
     text-decoration: none;
@@ -6188,81 +6182,8 @@
     margin-block: 0;
   }
 
-  [dir="rtl"] .k-ev-arrow {
-    display: inline-block;
-    transform: scaleX(-1);
-  }
-
   .k-ev-note {
     border-color: color-mix(in srgb, var(--k-info) 40%, var(--k-line));
-  }
-
-  /* Hub tiles */
-  .k-ev-tiles {
-    display: grid;
-    gap: var(--k-space-3);
-    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-  }
-
-  .k-ev-tile {
-    display: flex;
-    align-items: center;
-    gap: var(--k-space-3);
-    min-block-size: var(--k-tap);
-    color: var(--k-text);
-    text-decoration: none;
-    transition: border-color var(--k-dur-fast) var(--k-ease-out), transform var(--k-dur-fast) var(--k-ease-out);
-  }
-
-  .k-ev-tile:hover {
-    border-color: var(--k-line-strong);
-    transform: translateY(-2px);
-  }
-
-  .k-ev-tile:focus-visible {
-    outline: var(--k-focus-width) solid var(--k-focus);
-    outline-offset: 2px;
-  }
-
-  .k-ev-tile__icon {
-    flex: none;
-    display: grid;
-    place-items: center;
-    inline-size: 2.75rem;
-    block-size: 2.75rem;
-    border-radius: var(--k-radius-md);
-    background: color-mix(in srgb, var(--k-accent) 18%, var(--k-surface));
-    color: var(--k-accent);
-  }
-
-  .k-ev-tile__text {
-    display: grid;
-    min-inline-size: 0;
-  }
-
-  .k-ev-tile__title {
-    font-weight: 650;
-  }
-
-  .k-ev-tile__meta {
-    color: var(--k-text-2);
-    font-size: var(--k-text-sm);
-  }
-
-  /* The fold's title already names the table; its caption stays for screen readers only. */
-  .k-ev .k-table-caption {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  .k-ev-go {
-    display: grid;
-    gap: var(--k-space-3);
-    inline-size: min(100%, 24rem);
   }
 
   /* Game calendar */
@@ -9676,6 +9597,172 @@
     flex-wrap: wrap;
     gap: var(--k-space-1) var(--k-space-2);
     margin-block: var(--k-space-3);
+  }
+}
+/* The schedule page (/schedule): the kingdom form, chips, and one row per event. Cards, badges, folds, tabs and the empty state do the
+   rest. A row is a three-part grid: time, title and state, sign-up button; on a phone the button drops under the text. */
+@layer k-pages {
+  .k-sch {
+    display: grid;
+    gap: var(--k-space-4);
+    max-inline-size: 60rem;
+  }
+
+  .k-sch-kingdom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--k-space-3);
+  }
+
+  .k-sch-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--k-space-2);
+  }
+
+  .k-sch-chips .k-chip {
+    text-decoration: none;
+  }
+
+  .k-sch-fetch,
+  .k-sch-note {
+    margin: 0;
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-sch-lists {
+    display: grid;
+    gap: var(--k-space-5);
+  }
+
+  .k-sch-sec {
+    display: grid;
+    gap: var(--k-space-3);
+  }
+
+  .k-sch-h {
+    margin: 0;
+    font-size: var(--k-text-lg);
+    font-weight: 650;
+  }
+
+  .k-sch-list {
+    display: grid;
+    gap: var(--k-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-sch-row {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    align-items: center;
+    gap: var(--k-space-2) var(--k-space-3);
+    min-block-size: 4.5rem;
+    padding: var(--k-space-3);
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-radius-lg);
+    background: var(--k-surface);
+  }
+
+  .k-sch-row--live {
+    border-color: color-mix(in srgb, var(--k-accent) 55%, var(--k-line));
+  }
+
+  .k-sch-row--mine {
+    border-inline-start: 3px solid var(--k-accent);
+  }
+
+  .k-sch-row--ended {
+    opacity: 0.7;
+  }
+
+  .k-sch-row--cancelled .k-sch-name {
+    text-decoration: line-through;
+  }
+
+  .k-sch-time {
+    display: grid;
+    justify-items: start;
+    gap: 0.125rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .k-sch-time__local {
+    font-family: var(--k-font-display);
+    font-size: var(--k-text-xl);
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  .k-sch-time__utc {
+    color: var(--k-text-2);
+    font-size: var(--k-text-xs);
+  }
+
+  .k-sch-body {
+    display: grid;
+    gap: var(--k-space-1);
+    min-inline-size: 0;
+  }
+
+  .k-sch-title,
+  .k-sch-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-1) var(--k-space-2);
+    margin: 0;
+  }
+
+  .k-sch-name {
+    font-weight: 650;
+    overflow-wrap: anywhere;
+  }
+
+  .k-sch-meta {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-sch-state--live {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--k-space-1);
+    color: var(--k-text);
+    font-weight: 600;
+  }
+
+  .k-sch-dot {
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border-radius: 50%;
+    background: var(--k-accent);
+  }
+
+  .k-sch-act {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .k-sch-btn[aria-disabled="true"] {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  @media (min-width: 40rem) {
+    .k-sch-row {
+      grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+      min-block-size: 4rem;
+    }
+
+    .k-sch-act {
+      grid-column: auto;
+      justify-self: end;
+    }
   }
 }
 /* The compare page (Intel) and the history component (Views/Shared/Components/History). Small on purpose: cards, rows, folds, the chart frame

@@ -69,10 +69,6 @@ public static class RouteCatalog
         new("bear-hunt/{id:long}", PageKind.Html, PageAccess.Anyone),
         new("changelog", PageKind.Html, PageAccess.Anyone),
         new("claims/run/{id:long}", PageKind.Json, PageAccess.User),
-        new("events", PageKind.Html, PageAccess.Anyone),
-        new("events/{kid:int}", PageKind.Html, PageAccess.Anyone),
-        // A valid kingdom id redirects to its events; an invalid one would render the hub with a notice.
-        new("events/go", PageKind.Redirect, PageAccess.Anyone),
         new("gift-codes", PageKind.Html, PageAccess.Anyone),
         // The old per-player page forwards to /gift-codes (it is one page now).
         new("gift-codes/me", PageKind.Redirect, PageAccess.Anyone),
@@ -107,6 +103,9 @@ public static class RouteCatalog
         new("privacy/delete-data", PageKind.Html, PageAccess.Anyone),
         new("privacy/remove-player", PageKind.Html, PageAccess.Anyone),
         new("refresh/status", PageKind.Json, PageAccess.Anyone),
+        // The schedule (S7-a) replaces /events; the old addresses are legacy redirects now, not routes. The fragment is its soft refresh.
+        new("schedule", PageKind.Html, PageAccess.Anyone),
+        new("schedule/fragment", PageKind.Partial, PageAccess.Anyone),
         new("sign-ups", PageKind.Html, PageAccess.Anyone),
         new("sign-ups/mine", PageKind.Html, PageAccess.Anyone),
         new("sign-ups/{code}", PageKind.Html, PageAccess.Anyone),
@@ -214,7 +213,6 @@ public static class RouteCatalog
     {
         ["account/claim"] = "id={id}",
         ["alliances/compare"] = "a={a}&b={b}",
-        ["events/go"] = "kid={kid}",
         ["history/quiet"] = "a={a}",
         ["intel/suggest"] = "q={q}",
         ["kingdoms/{kid:int}/boards"] = "slug={slug}",
