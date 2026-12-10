@@ -23,7 +23,7 @@ public class FullTextStopwordTests
         ?? throw new InvalidOperationException("ConnectionStrings:TestServer is not configured.");
 
     private const string BigAli =
-        """{"governorId":11111111,"uid":11111112,"player":{"governorId":11111111,"nickName":"Big Ali","kid":10,"power":900}}""";
+        """{"governor_id":11111111,"uid":11111112,"player":{"governor_id":11111111,"nick_name":"Big Ali","kid":10,"power":900}}""";
 
     [Fact]
     public async Task Truncating_search_players_on_a_default_session_keeps_names_findable()
