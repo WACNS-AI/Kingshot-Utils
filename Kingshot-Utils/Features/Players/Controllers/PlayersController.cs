@@ -1,6 +1,8 @@
 using Kingshot_Utils.Features.Privacy;
 using Kingshot_Utils.Features.Access;
+using Kingshot_Utils.Features.History;
 using Kingshot_Utils.Features.Input;
+using Kingshot_Utils.Features.Intel.Profile;
 using Kingshot_Utils.Features.Players;
 using Kingshot_Utils.MightPulse;
 using Microsoft.AspNetCore.Mvc;
@@ -17,7 +19,8 @@ public sealed class PlayersController(
     IAccessService access,
     Kingshot_Utils.Features.Privacy.IPlayerPrivacy privacy,
     Kingshot_Utils.Features.Sensitive.ISensitiveData sensitive,
-    Kingshot_Utils.Features.Access.Preview.PreviewBuilder preview
+    Kingshot_Utils.Features.Access.Preview.PreviewBuilder preview,
+    ProfileExtrasService extras
 ) : Controller
 {
     [HttpGet("compare"), RequireFeature("player.compare")]
@@ -41,7 +44,7 @@ public sealed class PlayersController(
     }
 
     [HttpGet("{id}"), RequireFeature("player.lookup"), Previewable("player.lookup")]
-    public async Task<IActionResult> Profile(string id, string? open, CancellationToken ct)
+    public async Task<IActionResult> Profile(string id, string? metric, int? range, int? hero, CancellationToken ct)
     {
         if (!IdParsing.TryParseGovernorId(id, out var governorId))
         {
@@ -88,19 +91,49 @@ public sealed class PlayersController(
         {
             if (heroes is not FeatureGate.Allowed)
                 model = model with { Heroes = [], GovGear = null };
+            else
+                model = model with { Heroes = model.Heroes.Select((h, i) => h with { Anchor = "hero-" + i.ToString(System.Globalization.CultureInfo.InvariantCulture), Open = hero == i }).ToList() };
             page = page with { Model = model };
         }
+
+        var shieldShown = shieldGate is FeatureGate.Allowed ? null : shieldGate;
+        var historyAllowed = await access.CanAsync(HistoryFeatures.View, ct);
+        var more = page.Model is { } shown
+            ? await extras.BuildAsync(shown, new ProfileAccess(heroes is FeatureGate.Allowed, shieldShown, historyAllowed), new ProfileQuery(metric, range, hero), ct)
+            : new ProfileExtrasVm();
 
         return View(
             new PlayerProfilePageVm(governorId, page)
             {
                 LocationGate = location is FeatureGate.Allowed ? null : location,
-                ShieldGate = shieldGate is FeatureGate.Allowed ? null : shieldGate,
+                ShieldGate = shieldShown,
                 HeroesGate = heroes is FeatureGate.Allowed ? null : heroes,
                 FullImageAllowed = await access.CanAsync("player.full-image", ct),
-                // The history query runs only when the fold is asked for (?open=history).
-                OpenHistory = string.Equals(open, "history", StringComparison.Ordinal),
+                Extras = more,
+                HistoryAllowed = historyAllowed,
             }
         );
+    }
+
+    /// <summary>The older rows of a player's change feed (the "Show more" link): a plain page, so it works without script.</summary>
+    [HttpGet("{id}/changes"), RequireFeature("history.changes"), RequireFeature("player.lookup")]
+    public async Task<IActionResult> Changes(string id, long? before, CancellationToken ct)
+    {
+        if (!IdParsing.TryParseGovernorId(id, out var governorId) || !long.TryParse(governorId, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var gid))
+            return NotFound();
+        if (governorId != id)
+            return RedirectToAction(nameof(Changes), new { id = governorId, before });
+        if (await privacy.IsOptedOutAsync(governorId, governorId, ct))
+        {
+            Response.StatusCode = StatusCodes.Status410Gone;
+            return View("Removed");
+        }
+
+        Response.Headers["X-Robots-Tag"] = "noindex";
+        var uid = await extras.UidOfAsync(gid, ct);
+        if (uid is null)
+            return RedirectToAction(nameof(Profile), new { id = governorId });
+        var feed = await extras.FeedPageAsync(uid.Value, before is > 0 ? before : null, ct);
+        return feed is null ? RedirectToAction(nameof(Profile), new { id = governorId }) : View(new PlayerChangesPageVm(governorId, feed));
     }
 }

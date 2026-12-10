@@ -2,6 +2,7 @@
 @using Kingshot_Utils.Features.Access
 @using Kingshot_Utils.Features.Players
 @using Kingshot_Utils.Features.History
+@using Kingshot_Utils.Features.Intel.Profile
 @using Kingshot_Utils.Features.ShareCards
 @using Kingshot_Utils.MightPulse
 @model PlayerProfilePageVm
@@ -49,6 +50,7 @@
     string Count(long? n) => n is { } v ? Html.CompactPlain(v) : na;
     string? Exact(long? n) => n is { } v ? NumberHtmlExtensions.Exact(v) : null;
     var copyId = await Html.PartialAsync("K/_CopyButton", p.GovernorId);
+    StatTileVm Tile(string id) => Model.Extras.Tiles.FirstOrDefault(t => t.Id == id) ?? new StatTileVm(id, null, null);
 }
 
 @{
@@ -87,14 +89,20 @@
         </text>;
     Func<object?, IHtmlContent> watch =
         @<text>
-            @if (long.TryParse(p.GovernorId, NumberStyles.None, inv, out var watchGid))
-            {
-                @await Component.InvokeAsync("WatchButton", new { kind = Kingshot_Utils.Features.History.WatchKind.Player, governorId = watchGid, uid = p.Uid })
-            }
+            <span class="k-player-actions" data-player-actions>
+                @if (long.TryParse(p.GovernorId, NumberStyles.None, inv, out var watchGid))
+                {
+                    @await Component.InvokeAsync("WatchButton", new { kind = Kingshot_Utils.Features.History.WatchKind.Player, governorId = watchGid, uid = p.Uid })
+                }
+                <a class="k-chip" href="/players/compare?ids=@Uri.EscapeDataString(p.GovernorId)" data-action="compare">@L["Profile.Action.Compare"]</a>
+                <a class="k-chip" href="@ShareCardUrls.Player(p.GovernorId)" target="_blank" rel="noopener" data-action="share-card">@L["Profile.Action.ShareCard"]</a>
+            </span>
         </text>;
 }
 <partial name="K/_PageHeader" model='new KPageHeaderVm(name, null, null, watch(null), "profile-title", facts(null))' />
 <partial name="K/_DataStatus" model="data.DataStatus" />
+<partial name="K/_VerdictLines" model="ProfileText.VerdictLines(L, Model.Extras)" />
+<partial name="_ProfileBadges" model="Model.Extras.Badges" />
 
 <section class="k-player-hero" aria-labelledby="profile-title">
     <div class="k-player-pass">
@@ -107,9 +115,9 @@
 
     <k-card kind="glass" class="k-player-stats">
         <div class="k-player-stat-grid" role="group" aria-label="@L["Players.Stats"]" data-reveal="count">
-            <div data-stat="power" title="@Exact(p.Power)"><partial name="K/_Stat" model='new KStatVm(L["Players.Power"].Value, Count(p.Power), null, 0, null)' /></div>
-            <div data-stat="kills" title="@Exact(p.Kills)"><partial name="K/_Stat" model='new KStatVm(L["Players.Kills"].Value, Count(p.Kills), null, 0, null)' /></div>
-            <div data-stat="town-center"><partial name="K/_Stat" model='new KStatVm(L["Players.TownCenter"].Value, p.TownCenterLevel is { } tc ? tc.ToString(inv) : na, null, 0, null)' /></div>
+            <div data-stat="power" title="@Exact(p.Power)"><partial name="K/_Stat" model='new KStatVm(L["Players.Power"].Value, Count(p.Power), null, 0, null)' /><partial name="_StatChips" model='Tile("power")' /></div>
+            <div data-stat="kills" title="@Exact(p.Kills)"><partial name="K/_Stat" model='new KStatVm(L["Players.Kills"].Value, Count(p.Kills), null, 0, null)' /><partial name="_StatChips" model='Tile("kills")' /></div>
+            <div data-stat="town-center"><partial name="K/_Stat" model='new KStatVm(L["Players.TownCenter"].Value, p.TownCenterLevel is { } tc ? tc.ToString(inv) : na, null, 0, null)' /><partial name="_StatChips" model='Tile("town-center")' /></div>
             <div data-stat="vip"><partial name="K/_Stat" model='new KStatVm(L["Players.Vip"].Value, p.Vip is { } vip ? vip.ToString(inv) : na, null, 0, null)' /></div>
         </div>
         @if (Model.LocationGate is not FeatureGate.Hidden)
@@ -133,41 +141,12 @@
                 </div>
             </div>
         }
-        @if (Model.ShieldGate is not FeatureGate.Hidden)
-        {
-            <div class="k-stat k-player-coords" data-stat="shield" data-gated="@(Model.ShieldGate is null ? "false" : "true")">
-                <p class="k-stat__label">@L["Players.Shield"]</p>
-                <div class="k-player-coords__value">
-                    @if (Model.ShieldGate is { } shieldGate)
-                    {
-                        <partial name="_FeatureGate" model="shieldGate" />
-                    }
-                    else if (p.Shield is { } shield)
-                    {
-                        var now = DateTimeOffset.UtcNow;
-                        var ends = shield.EndsUtc?.UtcDateTime.ToString("yyyy-MM-dd HH:mm", inv) + " UTC";
-                        if (shield.IsActive(now))
-                        {
-                            <span data-shield-state="@(shield.IsFresh(now) ? "active" : "stale")">@L[shield.Kind == Kingshot_Utils.Features.Sensitive.ShieldKind.Burn ? "Players.Shield.Burn" : "Players.Shield.Active", ends]@(shield.IsFresh(now) ? "" : " · " + L["Players.Shield.MayHaveChanged"].Value)</span>
-                        }
-                        else
-                        {
-                            <span data-shield-state="none">@L["Players.Shield.None"]@(shield.IsFresh(now) ? "" : " · " + L["Players.Shield.MayHaveChanged"].Value)</span>
-                        }
-                        if (shield.DataAsOfUtc is { } asOf)
-                        {
-                            <span class="k-stat__label" data-shield-asof>@L["Players.Shield.AsOf", asOf.UtcDateTime.ToString("yyyy-MM-dd HH:mm", inv) + " UTC"]</span>
-                        }
-                    }
-                    else
-                    {
-                        @Html.NotAvailable()
-                    }
-                </div>
-            </div>
-        }
     </k-card>
 </section>
+
+<partial name="_ProfilePeers" model="Model.Extras.Peers" />
+<partial name="_ProfileLineup" model="Model.Extras" />
+<partial name="_ProfileHistory" model="Model" />
 
 <div class="k-player-body">
     <div class="k-player-side">
@@ -278,12 +257,7 @@
                 }
             </text>;
         <div class="k-player-heroes">
-            <partial name="K/_Fold" model='new KFoldVm("heroes", L["Scout.Profile.HeroesFold"].Value, false, heroesBody(null), Model.HeroesGate is null ? heroCount : null)' />
+            <partial name="K/_Fold" model='new KFoldVm("heroes", L[Model.Extras.Lineup.Count > 0 ? "Profile.AllHeroes" : "Scout.Profile.HeroesFold"].Value, p.Heroes.Any(h => h.Open), heroesBody(null), Model.HeroesGate is null ? heroCount : null)' />
         </div>
     }
 </div>
-
-@if (long.TryParse(p.GovernorId, NumberStyles.None, inv, out var historyGid))
-{
-    <partial name="~/Features/History/Views/History/_HistoryFold.cshtml" model='new HistoryFoldVm(Model.OpenHistory, "player", GovernorId: historyGid, Uid: p.Uid)' />
-}

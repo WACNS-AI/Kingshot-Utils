@@ -13,6 +13,9 @@ public static class GameTables
     public const string TownCenterPrerequisites = "town-center-prerequisites";
     public const string KvkPrepDays = "kvk-prep-days";
 
+    /// <summary>The names of the kingdom office ids a player copy carries (S4-d). Seeded empty: the owner fills the rows in Admin > Game data; until then the profile says "Office {n}".</summary>
+    public const string KingdomOffices = "kingdom-offices";
+
     /// <summary>A building cost row key: <c>townCenter:26</c>.</summary>
     public static string BuildingRowKey(string building, int level) => building + ":" + level.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
@@ -115,4 +118,25 @@ public sealed class AdvisorGameTableSeeds : IGameTableSeedSource
     }
 
     private static Dictionary<string, string> Names(string en, string ar) => new() { ["en"] = en, ["ar"] = ar };
+}
+
+/// <summary>
+/// The empty <c>kingdom-offices</c> table (spec S4 §4.5.2): one row per office id with a name per language. No figure is invented: the rows are the
+/// owner's to enter, and the profile shows "Office {n}" for an id with no row.
+/// </summary>
+public sealed class OfficeGameTableSeeds : IGameTableSeedSource
+{
+    public IEnumerable<GameTableDraft> Seeds() =>
+    [
+        new(
+            GameTables.KingdomOffices,
+            new Dictionary<string, string> { ["en"] = "Kingdom offices", ["ar"] = "مناصب المملكة" },
+            new Dictionary<string, string> { ["en"] = "The name of each kingdom office id, as the player page shows it.", ["ar"] = "اسم كل رقم منصب في المملكة كما تعرضه صفحة اللاعب." },
+            [
+                new("id", GameColumnTypes.Int, "GameData.Column.Id", null, true),
+                new("name_en", GameColumnTypes.Text, "GameData.Column.NameEn"),
+                new("name_ar", GameColumnTypes.Text, "GameData.Column.NameAr"),
+            ],
+            null, null, null, null, 30, []),
+    ];
 }

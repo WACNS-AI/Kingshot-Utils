@@ -1,0 +1,78 @@
+@* The hero lineup (spec S4 §4.5 item 6, fix plan DC-9): the strongest heroes as cards with a 64 px portrait through K/_GameArt, name, level, stars,
+   power, quality, and gear completion with the four gear icons. A hero with no power or quality says "Not available". When no hero has any gear
+   level the gear lines collapse into one sentence under the strip. A card links to that hero's detail card in the full list below. Model: ProfileExtrasVm. *@
+@using System.Globalization
+@using Kingshot_Utils.Features.Intel.Profile
+@model ProfileExtrasVm
+@if (Model.Lineup.Count > 0)
+{
+    var inv = CultureInfo.InvariantCulture;
+    <section class="k-lineup" aria-labelledby="lineup-title" data-player-lineup>
+        <h2 class="k-players-title" id="lineup-title">@L["Profile.Lineup"]</h2>
+        <ul class="k-lineup__strip">
+            @foreach (var h in Model.Lineup)
+            {
+                var hero = h.Entry.Hero;
+                var open = "?hero=" + h.Entry.Index.ToString(inv) + "#hero-" + h.Entry.Index.ToString(inv);
+                <li class="k-lineup__card" data-hero="@h.Entry.Index">
+                    <div class="k-lineup__head">
+                        <partial name="K/_GameArt" model="h.Art" />
+                        <div class="k-lineup__id">
+                            <a class="k-lineup__name" href="@open" dir="auto">@(hero.Name ?? L["NotAvailable"].Value)</a>
+                            <span class="k-players-sub">@(hero.Level is { } lv ? L["Players.Level", lv.ToString(CultureInfo.CurrentCulture)].Value : L["NotAvailable"].Value)</span>
+                            @if (hero.Stars is { } stars)
+                            {
+                                <span class="k-pips" role="img" aria-label="@L[Plural.Key("Players.Stars", stars), stars]">
+                                    @for (var i = 0; i < 5; i++)
+                                    {
+                                        <span class="k-pip@(i < Math.Clamp(stars, 0, 5) ? " k-pip--on" : "")"></span>
+                                    }
+                                </span>
+                            }
+                        </div>
+                    </div>
+                    <dl class="k-lineup__facts">
+                        <div>
+                            <dt>@L["Profile.Lineup.Power"]</dt>
+                            <dd class="k-num" dir="ltr">@Html.CompactNumber(hero.Power)</dd>
+                        </div>
+                        <div>
+                            <dt>@L["Profile.Lineup.Quality"]</dt>
+                            <dd>@(hero.Quality is { } q ? L["GameArt.Tier." + q].Value : L["NotAvailable"].Value)</dd>
+                        </div>
+                    </dl>
+                    @if (!Model.GearAllUnknown)
+                    {
+                        <div class="k-lineup__gear" data-gear-known="@(h.Gear.Known ? "true" : "false")">
+                            @if (h.Gear.Known)
+                            {
+                                <meter class="k-lineup__bar" min="0" max="@h.Gear.Slots.ToString(inv)" value="@h.Gear.Complete.ToString(inv)" aria-hidden="true"></meter>
+                                <p class="k-lineup__gear-text">@L["Profile.Gear.Complete", h.Gear.Complete.ToString(CultureInfo.CurrentCulture), h.Gear.Slots.ToString(CultureInfo.CurrentCulture)]</p>
+                                <ul class="k-lineup__icons">
+                                    @foreach (var icon in h.GearIcons)
+                                    {
+                                        <li>
+                                            <partial name="K/_GameArt" model="icon.Art" />
+                                            @if (icon.Enhancement is { } enh)
+                                            {
+                                                <span class="k-lineup__enh k-num" dir="ltr">+@enh.ToString(inv)</span>
+                                            }
+                                        </li>
+                                    }
+                                </ul>
+                            }
+                            else
+                            {
+                                <p class="k-lineup__gear-text">@L["Profile.Gear.NotAvailable"]</p>
+                            }
+                        </div>
+                    }
+                </li>
+            }
+        </ul>
+        @if (Model.GearAllUnknown)
+        {
+            <p class="k-players-sub" data-gear-collapsed>@L["Profile.Gear.AllUnknown"]</p>
+        }
+    </section>
+}
