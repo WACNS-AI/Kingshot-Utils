@@ -19,6 +19,7 @@ namespace Kingshot_Utils.Features.Kingdoms.Controllers;
 [ListsPlayers(PrivacySurface.Board)]
 public sealed class KingdomsController(
     KingdomService kingdoms,
+    KingdomListStore lists,
     BrowseOtherGate browse,
     IAccessService access,
     Kingshot_Utils.Features.Privacy.IPlayerPrivacy privacy,
@@ -27,16 +28,57 @@ public sealed class KingdomsController(
 ) : Controller
 {
     [HttpGet("")]
-    public async Task<IActionResult> Index(int? page, CancellationToken ct)
+    public async Task<IActionResult> Index(
+        int? page,
+        string? q,
+        string? sort,
+        string? dir,
+        string? powerMin,
+        string? powerMax,
+        string? playersMin,
+        string? playersMax,
+        string? ageMin,
+        string? ageMax,
+        string? activeMin,
+        CancellationToken ct
+    )
     {
         var request = PageRequest.From(page, (await settings.GetAsync(ct)).ListPageSize);
-        var list = await kingdoms.ListAsync(request, ct);
-        // A page past the last one goes to the last page, so a stale link still lands on rows.
-        if (list.Model is { } rows && rows.IsEmpty && rows.Total > 0 && rows.Page > 1)
-            return Redirect($"/kingdoms?page={rows.Pages}");
         var kingdom = await entry.KingdomAsync(ct);
         var tag = kingdom is null ? null : (await entry.AllianceAsync(ct)) is { } a && a.Kid == kingdom.Kid ? a.Tag : null;
-        return IndexView(list, kingdom is null ? null : new KingdomHome(kingdom.Kid, kingdom.Source == EntrySource.Remembered, tag));
+        var home = kingdom is null ? null : new KingdomHome(kingdom.Kid, kingdom.Source == EntrySource.Remembered, tag);
+
+        var filter = KingdomListFilter.Parse(q, sort, dir, powerMin, powerMax, playersMin, playersMax, ageMin, ageMax, activeMin);
+        var stored = await lists.GetAsync(ct);
+        if (stored is not null)
+        {
+            var rows = filter.Apply(stored);
+            var slice = ListSlice.Page(rows, request);
+            // A page past the last one goes to the last page of the same query, so a stale link still lands on rows.
+            if (slice.IsEmpty && slice.Total > 0 && slice.Page > 1)
+                return Redirect(ListUrl(slice.Pages));
+            var items = slice.Items.Select(ToRowVm).ToList();
+            return View(nameof(Index), new KingdomsIndexVm(null, Home: home, Stored: Paged<KingdomRowVm>.Of(items, slice.Total, request), Filter: filter));
+        }
+
+        // Too few stored kingdoms for sorting and filters: the live API page, as before (the view says so).
+        var list = await kingdoms.ListAsync(request, ct);
+        // A page past the last one goes to the last page, so a stale link still lands on rows.
+        if (list.Model is { } apiRows && apiRows.IsEmpty && apiRows.Total > 0 && apiRows.Page > 1)
+            return Redirect($"/kingdoms?page={apiRows.Pages}");
+        return IndexView(list, home);
+    }
+
+    private static KingdomRowVm ToRowVm(KingdomStoredRow r) =>
+        new(r.Kid, r.Name, r.Power, r.Players, r.Alliances, r.PowerRank, r.AgeDays, r.GrowthPct, r.ActivePct, r.PairedKid, r.Day);
+
+    /// <summary>The list address for a page, keeping every other query value as it was.</summary>
+    private string ListUrl(int page)
+    {
+        var parts = Request.Query.Where(kv => !string.Equals(kv.Key, "page", StringComparison.OrdinalIgnoreCase))
+            .SelectMany(kv => kv.Value.Select(v => Uri.EscapeDataString(kv.Key) + "=" + Uri.EscapeDataString(v ?? string.Empty)))
+            .Append("page=" + page.ToString(CultureInfo.InvariantCulture));
+        return "/kingdoms?" + string.Join("&", parts);
     }
 
     [HttpGet("{kid:int}"), ServiceFilter(typeof(RememberVisitFilter))]
@@ -51,14 +93,15 @@ public sealed class KingdomsController(
             return View(new KingdomDetailsPageVm(kid, PageResult.Invalid<KingdomDetailsVm>(), OpenHistory: openHistory));
         }
 
-        var page = await kingdoms.GetAsync(kid, ct);
+        var showVerdicts = await access.CanAsync("insights.verdicts", ct);
+        var page = await kingdoms.GetAsync(kid, ct, showVerdicts);
         if (page.Status == MightPulseStatus.NotFound)
         {
             Response.StatusCode = StatusCodes.Status404NotFound;
         }
 
         return View(
-            new KingdomDetailsPageVm(kid, page, await access.CanAsync("player.full-image", ct), openHistory, await privacy.OptedOutGovernorIdsAsync(ct))
+            new KingdomDetailsPageVm(kid, page, await access.CanAsync("player.full-image", ct), openHistory, await privacy.OptedOutGovernorIdsAsync(ct), showVerdicts)
         );
     }
 

@@ -92,6 +92,21 @@ public class KingdomsPagesTests
     }
 
     [Fact]
+    public async Task Kingdom_list_falls_back_to_the_live_page_with_a_notice_when_few_kingdoms_are_stored()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Kingdoms.Returns(TestFixtures.Load<KingdomPage>("kingdoms_page.json"));
+        using var f = FactoryWith(fake);
+
+        var (status, html) = await GetAsync(f, "/kingdoms?sort=players&q=x");
+
+        Assert.Equal(HttpStatusCode.OK, status);
+        // The test database stores no kingdoms, so the list is not ready and the API page shows with the notice.
+        Assert.Contains("data-list-notice", html);
+        Assert.Equal(1, Assert.Single(fake.KingdomsRequests).Page);
+    }
+
+    [Fact]
     public async Task Kingdom_go_redirects_valid_ids_and_rejects_bad_ones_without_a_call()
     {
         var fake = new FakeMightPulseClient();

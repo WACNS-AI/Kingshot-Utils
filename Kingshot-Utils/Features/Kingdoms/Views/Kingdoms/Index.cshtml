@@ -5,16 +5,22 @@
 @model KingdomsIndexVm
 @{
     ViewData["Title"] = L["Kingdoms.Title"].Value;
-    var data = Model.Page;
-    var list = data.Model;
     var inv = CultureInfo.InvariantCulture;
     var na = L["NotAvailable"].Value;
+    var stored = Model.Stored;
+    var filter = Model.Filter;
+    var data = Model.Page;
+    var list = data?.Model;
 
     string Count(long? n) => n is { } v ? Html.CompactPlain(v) : na;
     string RankText(int? r) => r is > 0 ? "#" + r.Value.ToString(inv) : na;
+    string Growth(double? g) => g is { } v ? (v >= 0 ? "+" : "") + v.ToString("0.0", CultureInfo.CurrentCulture) + "%" : na;
+    string Share(double? p) => p is { } v ? v.ToString("0.0", CultureInfo.CurrentCulture) + "%" : na;
+    string Typed(string key) => Context.Request.Query[key].ToString();
+    string SortLabel(string key) => L["Kingdoms.Sort." + key].Value;
 }
 @section Head {
-    @if (data.Status == MightPulseStatus.Pending)
+    @if (data is { Status: MightPulseStatus.Pending })
     {
         <partial name="_RetryAfter" model="data.RetryAfterSeconds" />
     }
@@ -40,33 +46,116 @@
 </k-card>
 
 <h2 id="kingdoms-title" class="k-kingdom-section">@L["Kingdoms.ListTitle"]</h2>
-<partial name="K/_DataStatus" model="data.DataStatus" />
-<partial name="K/_ApiProblem" model="data.Status" view-data="@FetchingViewData.For(ViewData, data.FetchingKey)" />
 
-@if (list is not null)
+@if (stored is not null && filter is not null)
 {
-    @if (list.IsEmpty)
+    <form method="get" action="/kingdoms" class="k-kingdom-filters" role="search" data-kingdom-filters>
+        <label class="k-field">
+            <span>@L["Kingdoms.FilterSearch"]</span>
+            <input type="search" name="q" value="@Typed("q")" autocomplete="off" />
+        </label>
+        <label class="k-field">
+            <span>@L["Kingdoms.SortBy"]</span>
+            <select name="sort">
+                @foreach (var key in KingdomListFilter.Sorts)
+                {
+                    <option value="@key" selected="@(filter.Sort == key ? "selected" : null)">@SortLabel(key)</option>
+                }
+            </select>
+        </label>
+        <label class="k-field">
+            <span>@L["Kingdoms.Order"]</span>
+            <select name="dir">
+                <option value="desc" selected="@(filter.Descending ? "selected" : null)">@L["Kingdoms.Order.desc"]</option>
+                <option value="asc" selected="@(filter.Descending ? null : "selected")">@L["Kingdoms.Order.asc"]</option>
+            </select>
+        </label>
+        <fieldset class="k-kingdom-filters__range">
+            <legend>@L["Kingdoms.FilterPower"]</legend>
+            <input type="text" name="powerMin" inputmode="decimal" dir="ltr" placeholder="1.5B" aria-label="@L["Kingdoms.From"]" value="@Typed("powerMin")" />
+            <input type="text" name="powerMax" inputmode="decimal" dir="ltr" placeholder="2B" aria-label="@L["Kingdoms.To"]" value="@Typed("powerMax")" />
+        </fieldset>
+        <fieldset class="k-kingdom-filters__range">
+            <legend>@L["Kingdoms.FilterPlayers"]</legend>
+            <input type="text" name="playersMin" inputmode="numeric" dir="ltr" aria-label="@L["Kingdoms.From"]" value="@Typed("playersMin")" />
+            <input type="text" name="playersMax" inputmode="numeric" dir="ltr" aria-label="@L["Kingdoms.To"]" value="@Typed("playersMax")" />
+        </fieldset>
+        <fieldset class="k-kingdom-filters__range">
+            <legend>@L["Kingdoms.FilterAge"]</legend>
+            <input type="text" name="ageMin" inputmode="numeric" dir="ltr" aria-label="@L["Kingdoms.From"]" value="@Typed("ageMin")" />
+            <input type="text" name="ageMax" inputmode="numeric" dir="ltr" aria-label="@L["Kingdoms.To"]" value="@Typed("ageMax")" />
+        </fieldset>
+        <label class="k-field">
+            <span>@L["Kingdoms.FilterActive"]</span>
+            <input type="text" name="activeMin" inputmode="decimal" dir="ltr" placeholder="40" value="@Typed("activeMin")" />
+        </label>
+        <p class="k-kingdom-lede">@L["Kingdoms.CompactHint"]</p>
+        <div class="k-kingdom-filters__actions">
+            <button type="submit">@L["Kingdoms.Apply"]</button>
+            <a href="/kingdoms">@L["Kingdoms.ClearFilters"]</a>
+        </div>
+    </form>
+
+    @if (stored.IsEmpty)
     {
-        <partial name="K/_Empty" model='new KEmptyVm(L["Kingdoms.NoRows"].Value, null, null, null)' />
+        <partial name="K/_Empty" model='new KEmptyVm(L["Kingdoms.NoMatch"].Value, null, "/kingdoms", L["Kingdoms.ClearFilters"].Value)' />
     }
     else
     {
         <ul class="k-kingdom-list" aria-labelledby="kingdoms-title">
-            @foreach (var k in list.Items)
+            @foreach (var k in stored.Items)
             {
                 var kid = k.Kid.ToString(inv);
                 var meta = string.Join(" · ", new[]
                 {
                     string.IsNullOrWhiteSpace(k.Name) ? null : k.Name,
-                    $"{L["Kingdoms.Players"]} {Count(k.PlayerCount)}",
-                    $"{L["Kingdoms.Alliances"]} {Count(k.AllianceCount)}",
+                    $"{L["Kingdoms.Players"]} {Count(k.Players)}",
+                    $"{L["Kingdoms.Alliances"]} {Count(k.Alliances)}",
+                    $"{L["Kingdoms.Age"]} {(k.AgeDays is { } age ? age.ToString(inv) : na)}",
+                    $"{L["Kingdoms.Growth7d"]} {Growth(k.GrowthPct)}",
+                    $"{L["Kingdoms.ActivePct"]} {Share(k.ActivePct)}",
                     $"{L["Players.PowerRank"]} {RankText(k.PowerRank)}",
+                    k.PairedKid is { } paired ? L["Kingdoms.PairsWith", paired.ToString(inv)].Value : null,
                 }.Where(part => part is not null));
                 <li data-kingdom-row="@kid">
-                    <partial name="K/_Row" model='new KRowVm("/kingdoms/" + kid, new KAvatarVm(k.BannerUrl, kid, 44), L["Players.KingdomLink", kid].Value, meta, Count(k.Power), "kingdom-" + kid, null, L["Players.Power"].Value)' />
+                    <partial name="K/_Row" model='new KRowVm("/kingdoms/" + kid, new KAvatarVm(null, kid, 44), L["Players.KingdomLink", kid].Value, meta, Count(k.Power), "kingdom-" + kid, null, L["Players.Power"].Value)' />
                 </li>
             }
         </ul>
-        <partial name="K/_Pager" model="PagerVm.For(list)" />
+        <partial name="K/_Pager" model="PagerVm.For(stored)" />
+    }
+}
+else
+{
+    <p class="k-kingdom-lede" data-list-notice>@L["Kingdoms.ListFallback"]</p>
+    <partial name="K/_DataStatus" model="data?.DataStatus" />
+    <partial name="K/_ApiProblem" model="data?.Status" view-data="@FetchingViewData.For(ViewData, data?.FetchingKey)" />
+
+    @if (list is not null)
+    {
+        @if (list.IsEmpty)
+        {
+            <partial name="K/_Empty" model='new KEmptyVm(L["Kingdoms.NoRows"].Value, null, null, null)' />
+        }
+        else
+        {
+            <ul class="k-kingdom-list" aria-labelledby="kingdoms-title">
+                @foreach (var k in list.Items)
+                {
+                    var kid = k.Kid.ToString(inv);
+                    var meta = string.Join(" · ", new[]
+                    {
+                        string.IsNullOrWhiteSpace(k.Name) ? null : k.Name,
+                        $"{L["Kingdoms.Players"]} {Count(k.PlayerCount)}",
+                        $"{L["Kingdoms.Alliances"]} {Count(k.AllianceCount)}",
+                        $"{L["Players.PowerRank"]} {RankText(k.PowerRank)}",
+                    }.Where(part => part is not null));
+                    <li data-kingdom-row="@kid">
+                        <partial name="K/_Row" model='new KRowVm("/kingdoms/" + kid, new KAvatarVm(k.BannerUrl, kid, 44), L["Players.KingdomLink", kid].Value, meta, Count(k.Power), "kingdom-" + kid, null, L["Players.Power"].Value)' />
+                    </li>
+                }
+            </ul>
+            <partial name="K/_Pager" model="PagerVm.For(list)" />
+        }
     }
 }

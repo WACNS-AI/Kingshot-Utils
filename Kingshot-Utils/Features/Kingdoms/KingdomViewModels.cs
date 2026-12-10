@@ -117,8 +117,14 @@ public sealed record KingdomDetailsVm
     /// <summary>The sum of the parts that have a value (the share denominator); the caption shows it next to kingdom power.</summary>
     public long CompositionTotal { get; init; }
 
-    /// <summary>Health verdict lines from the insight engine; empty when there are none or the engine is off.</summary>
+    /// <summary>Health verdict lines from the insight engine; empty when there are none, the engine is off or the visitor may not see them.</summary>
     public IReadOnlyList<Verdict> Verdicts { get; init; } = [];
+
+    /// <summary>The insight engine's status: <see cref="InsightStatus.Thin"/> shows the one "not enough history yet" line.</summary>
+    public InsightStatus VerdictStatus { get; init; } = InsightStatus.NoData;
+
+    /// <summary>Days of stored history behind the verdicts (for the thin line).</summary>
+    public int VerdictDays { get; init; }
 
     /// <summary>The KvK pairing, when the kingdom has one.</summary>
     public KvkOpponentInfo? Opponent { get; init; }
@@ -161,11 +167,31 @@ public sealed record BoardVm
     public IReadOnlyList<BoardRowVm> Rows { get; init; } = [];
 }
 
+/// <summary>One row of the stored kingdoms list (no banner: the stored copy keeps none).</summary>
+public sealed record KingdomRowVm(
+    int Kid,
+    string? Name,
+    long? Power,
+    long? Players,
+    long? Alliances,
+    int? PowerRank,
+    long? AgeDays,
+    double? GrowthPct,
+    double? ActivePct,
+    int? PairedKid,
+    DateTime Day
+);
+
+/// <param name="Page">The live API page: set only when the stored list is not ready (fewer stored kingdoms than <c>kingdoms.list_min_rows</c>).</param>
+/// <param name="Stored">The stored list's page, sorted and filtered; set when the stored list is ready.</param>
+/// <param name="Filter">The list query as read (echoed into the filter form).</param>
 public sealed record KingdomsIndexVm(
-    PageResult<Paged<KingdomListItemVm>> Page,
+    PageResult<Paged<KingdomListItemVm>>? Page,
     string? GoValue = null,
     bool GoInvalid = false,
-    KingdomHome? Home = null
+    KingdomHome? Home = null,
+    Paged<KingdomRowVm>? Stored = null,
+    KingdomListFilter? Filter = null
 );
 
 /// <summary>The viewer's home kingdom, shown as a chip on the kingdoms list.</summary>
@@ -180,7 +206,8 @@ public sealed record KingdomDetailsPageVm(
     PageResult<KingdomDetailsVm> Page,
     bool FullImageAllowed = false,
     bool OpenHistory = false,
-    IReadOnlySet<string>? RemovedIds = null
+    IReadOnlySet<string>? RemovedIds = null,
+    bool ShowVerdicts = false
 ) : Kingshot_Utils.Features.Entry.IRememberVisit
 {
     public int? RememberKid => Page.Model is null ? null : Kid;

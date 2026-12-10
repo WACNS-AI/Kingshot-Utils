@@ -23,7 +23,8 @@ public sealed class KingdomService(
     KvkTownCenterReader? townCenters = null,
     IKvkOpponent? opponents = null,
     IPlayerPrivacy? privacy = null,
-    ILogger<KingdomService>? log = null
+    ILogger<KingdomService>? log = null,
+    TimeProvider? time = null
 )
 {
     /// <summary>The most rows one ranks call returns (the API's own maximum); a guard rail, not a rule. How many rows show is <c>kingdom.board_rows_shown</c>.</summary>
@@ -71,7 +72,7 @@ public sealed class KingdomService(
     /// the KvK opponent and the town-centre divisions of the stored players. Only the last three read anything else, and a failure in
     /// any of them leaves that block out without failing the page.
     /// </summary>
-    public async Task<PageResult<KingdomDetailsVm>> GetAsync(int kid, CancellationToken ct)
+    public async Task<PageResult<KingdomDetailsVm>> GetAsync(int kid, CancellationToken ct, bool withVerdicts = true)
     {
         var result = await client.GetKingdomAsync(kid, includeBoards: true, ct: ct);
         if (result.Status != MightPulseStatus.Ok || result.Value?.Kingdom is null)
@@ -92,9 +93,12 @@ public sealed class KingdomService(
         var playerInfo = LeaderboardCatalog.All.First(b => b.Slug == TopPlayerSlug);
         var topAlliances = MapRows(kid, allianceInfo, RowsOf(boards, TopAllianceSlug), catalog.ValueOf(KingdomSettings.TopAlliancesShown));
         var topPlayers = MapRows(kid, playerInfo, RowsOf(boards, TopPlayerSlug), catalog.ValueOf(KingdomSettings.TopPlayersShown));
+        // The board surface: an opted-out player is masked or dropped as the visitor's setting says, the same as on the board page.
+        if (privacy is not null)
+            topPlayers = (await privacy.FilterAsync(topPlayers, r => PlayerRef.OfGovernor(r.GovernorId), PrivacySurface.Board, ct)).ToList();
 
         var composition = PowerComposition.Build(k, catalog.ValueOf(KingdomSettings.CompositionParts));
-        var verdicts = await VerdictsAsync(kid, ct);
+        var insight = await InsightAsync(kid, withVerdicts, ct);
         var opponent = await OpponentAsync(kid, ct);
         var divisions = await DivisionsAsync(kid, ct);
 
@@ -135,7 +139,9 @@ public sealed class KingdomService(
                 Composition = composition.Parts,
                 MissingParts = composition.Missing,
                 CompositionTotal = composition.Total,
-                Verdicts = verdicts,
+                Verdicts = insight?.Verdicts ?? [],
+                VerdictStatus = insight?.Status ?? InsightStatus.NoData,
+                VerdictDays = insight?.Coverage.Points ?? 0,
                 Opponent = opponent,
                 Divisions = divisions.Divisions,
                 DivisionsCounted = divisions.Counted,
@@ -170,19 +176,22 @@ public sealed class KingdomService(
         };
     }
 
-    /// <summary>Health verdicts from the insight engine (stored snapshots only). Empty when the engine is off or the store cannot be read.</summary>
-    private async Task<IReadOnlyList<Verdict>> VerdictsAsync(int kid, CancellationToken ct)
+    /// <summary>
+    /// The insight engine's kingdom read (stored snapshots only), or null when the visitor may not see verdicts (<c>insights.verdicts</c>),
+    /// the engine is missing, or the store cannot be read.
+    /// </summary>
+    private async Task<KingdomInsight?> InsightAsync(int kid, bool wanted, CancellationToken ct)
     {
-        if (insights is null)
-            return [];
+        if (!wanted || insights is null)
+            return null;
         try
         {
-            return (await insights.KingdomAsync(kid, ct)).Verdicts;
+            return await insights.KingdomAsync(kid, ct);
         }
         catch (DbException ex)
         {
             log?.LogWarning(ex, "Kingdom verdicts could not be read for kingdom {Kid}", kid);
-            return [];
+            return null;
         }
     }
 
@@ -209,7 +218,7 @@ public sealed class KingdomService(
             return ([], 0);
         try
         {
-            var from = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-catalog.ValueOf(InsightSettings.PercentileSampleDays));
+            var from = DateOnly.FromDateTime((time ?? TimeProvider.System).GetUtcNow().UtcDateTime).AddDays(-catalog.ValueOf(InsightSettings.PercentileSampleDays));
             var tracked = await townCenters.LatestAsync(kid, from, ct);
             IReadOnlySet<string> optedOut = privacy is null ? new HashSet<string>() : await privacy.OptedOutGovernorIdsAsync(ct);
             var levels = tracked

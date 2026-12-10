@@ -83,14 +83,21 @@
     </div>
 </k-card>
 
-@if (verdictLines.Count > 0)
+@if (Model.ShowVerdicts && (verdictLines.Count > 0 || k.VerdictStatus == InsightStatus.Thin))
 {
     <section class="k-kingdom-block" aria-labelledby="verdicts-title" data-block="verdicts">
         <h2 id="verdicts-title" class="k-kingdom-section">@L["Kingdoms.Verdicts"]</h2>
         <ul class="k-kingdom-verdicts">
-            @foreach (var line in verdictLines)
+            @if (verdictLines.Count > 0)
             {
-                <li data-severity="@line.Severity.ToString().ToLowerInvariant()">@line.Text</li>
+                foreach (var line in verdictLines)
+                {
+                    <li data-severity="@line.Severity.ToString().ToLowerInvariant()">@line.Text</li>
+                }
+            }
+            else
+            {
+                <li data-severity="neutral" data-thin>@L["Kingdoms.VerdictsThin", k.VerdictDays.ToString(CultureInfo.InvariantCulture)]</li>
             }
         </ul>
     </section>

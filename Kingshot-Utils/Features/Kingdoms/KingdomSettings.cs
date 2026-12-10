@@ -18,6 +18,9 @@ public static class KingdomSettings
     public static readonly SettingKey<int> TopPlayersShown = new("kingdom.top_players_shown");
     public static readonly SettingKey<IReadOnlyList<string>> CompositionParts = new("kingdom.composition_parts");
     public static readonly SettingKey<int> ConcentrationRingTop = new("kingdom.concentration_ring_top");
+    public static readonly SettingKey<int> ListMinRows = new("kingdoms.list_min_rows");
+    public static readonly SettingKey<int> ListCacheSeconds = new("kingdoms.list_cache_seconds");
+    public static readonly SettingKey<string> GrowthBasis = new("kingdoms.growth_basis");
 
     /// <summary>The six parts of kingdom power the composition bar can show, in their default order.</summary>
     public static readonly IReadOnlyList<string> PowerParts = ["hero", "troop", "building", "research", "pet", "master"];
@@ -41,6 +44,15 @@ public static class KingdomSettings
         SweepDefs.Int(TopPlayersShown.Key, 10, Group, 3, 25),
         SweepDefs.TextList(CompositionParts.Key, PowerParts, Group, 1, 6, SweepDefs.OneOf(PowerParts)),
         SweepDefs.Int(ConcentrationRingTop.Key, 10, Group, 5, 50),
+        SweepDefs.Int(ListMinRows.Key, 20, Group, 1, 500),
+        SweepDefs.Int(ListCacheSeconds.Key, 300, Group, 30, 3600),
+        SweepDefs.Text(
+            GrowthBasis.Key,
+            "snapshots",
+            Group,
+            16,
+            v => (string)v is "snapshots" or "api" ? null : "Settings.Error.UnknownItem"
+        ),
         SweepDefs.Text(
             PowerBoardSlug.Key,
             "personal_power",

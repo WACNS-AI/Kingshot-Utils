@@ -295,4 +295,33 @@
     background: var(--k-comp-c);
     align-self: center;
   }
+
+  /* The kingdoms list's filter form (S4-f): a wrapping row of fields, and one fieldset per range. */
+  .k-kingdom-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--k-space-3);
+    margin-block: var(--k-space-3);
+  }
+
+  .k-kingdom-filters__range {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--k-space-2);
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .k-kingdom-filters__range legend {
+    font-size: var(--k-text-sm);
+    color: var(--k-text-2);
+  }
+
+  .k-kingdom-filters__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--k-space-3);
+  }
 }
