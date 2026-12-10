@@ -34,6 +34,7 @@ public sealed class MyCommandService(
     IScheduleService schedule,
     IUnifiedSearch search,
     HomeService home,
+    BriefingService briefing,
     TimeProvider time,
     ILogger<MyCommandService> logger
 ) : IMyCommand
@@ -74,10 +75,12 @@ public sealed class MyCommandService(
             mode is HomeMode.KingdomBriefing or HomeMode.FirstRun && page is { Configured: true, Kid: { } kid }
                 ? await GuardAsync("kingdom briefing", () => KingdomAsync(kid, ct))
                 : Section<KingdomBriefingVm>.Hidden;
+        // The hero (S9-b): the cards come from the same stored data and the gift card just built, so nothing is read twice.
+        var hero = mode == HomeMode.Command ? await TryAsync("briefing", () => briefing.BuildAsync(me, gift.Model, ct)) : null;
         var firstRun = mode == HomeMode.FirstRun ? await FirstRunAsync(request, ct) : null;
 
         var moved = mode == HomeMode.Command && me.Kingdom is { MovedSinceChosen: true, OwnKid: not null };
-        return new MyCommandVm(mode, me, gate, player, gift, kingdom, firstRun, request.JustLinked, request.CheckLater, moved, page);
+        return new MyCommandVm(mode, me, gate, player, gift, kingdom, firstRun, request.JustLinked, request.CheckLater, moved, page, hero);
     }
 
     // ---------------------------------------------------------------- my player --
