@@ -87,7 +87,16 @@ public class SearchTests
         await Save(f, "player:governor:44444444", Player(44444444, "أبو ليلى", 70));
 
         var ali = await Index(f).SearchPlayersAsync("ali", 25);
-        Assert.Equal([22222222L, 33333333L, 11111111L], ali.Select(h => h.GovernorId));
+        var db = f.Services.GetRequiredService<Kingshot_Utils.Data.IMySqlDb>();
+        var matched = await db.ExecuteScalarAsync<long>(
+            "SELECT COUNT(*) FROM search_players WHERE MATCH(nick_name) AGAINST('\"ali\"' IN BOOLEAN MODE)"
+        );
+        var liked = await db.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM search_players WHERE nick_name LIKE '%ali%'");
+        Assert.True(
+            ali.Select(h => h.GovernorId).SequenceEqual([22222222L, 33333333L, 11111111L]),
+            $"Hits for \"ali\": [{string.Join(", ", ali.Select(h => h.GovernorId))}]; MATCH finds {matched} rows, LIKE '%ali%' finds {liked}. "
+                + "Fewer MATCH than LIKE rows means the full-text index lost short pieces (see docs/ops/flaky-tests.md)."
+        );
 
         Assert.Equal(44444444, Assert.Single(await Index(f).SearchPlayersAsync("ليلى", 25)).GovernorId);
         Assert.Equal(33333333, Assert.Single(await Index(f).SearchPlayersAsync("33333334", 25)).GovernorId); // uid
