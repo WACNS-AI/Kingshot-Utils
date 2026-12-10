@@ -118,7 +118,7 @@ public sealed class PlayersController(
     }
 
     /// <summary>The older rows of a player's change feed (the "Show more" link): a plain page, so it works without script.</summary>
-    [HttpGet("{id}/changes"), RequireFeature("history.changes"), RequireFeature("player.lookup")]
+    [HttpGet("{id}/changes"), RequireFeature(HistoryFeatures.View), RequireFeature("history.changes"), RequireFeature("player.lookup")]
     public async Task<IActionResult> Changes(string id, long? before, CancellationToken ct)
     {
         if (!IdParsing.TryParseGovernorId(id, out var governorId) || !long.TryParse(governorId, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var gid))
