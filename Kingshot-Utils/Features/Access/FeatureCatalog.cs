@@ -57,6 +57,7 @@ public static class FeatureCatalog
         new("history.watchlist", "everyone", FeatureGroups.Intel),
         new("history.quiet", "owner", FeatureGroups.Intel),
         new("bearhunt.view", "everyone", FeatureGroups.Tools),
+        new("share.chat", "everyone", FeatureGroups.Tools),
         new("insights.verdicts", "everyone", FeatureGroups.Intel),
         new("insights.percentiles", "signed-in", FeatureGroups.Intel),
         new("insights.projections", "everyone", FeatureGroups.Intel),
