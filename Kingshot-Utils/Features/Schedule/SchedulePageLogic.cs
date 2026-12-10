@@ -174,6 +174,8 @@ public static class SchedulePageLogic
                     break;
                 case "kingdom":
                     kinds.Add(ScheduleKind.ApiEvent);
+                    // A game-calendar event adopted by an owner event is merged by the schedule service only when both sources are read.
+                    kinds.Add(ScheduleKind.OwnerEvent);
                     break;
             }
         }

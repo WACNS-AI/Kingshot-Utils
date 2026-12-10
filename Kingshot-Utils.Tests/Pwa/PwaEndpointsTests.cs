@@ -60,10 +60,11 @@ public class PwaEndpointsTests
         using var json = JsonDocument.Parse(await Client(f).GetStringAsync("/site.webmanifest"));
         var shortcuts = json.RootElement.GetProperty("shortcuts").EnumerateArray().ToList();
 
-        // The notifications page exists now (S6-2), so its shortcut follows Gift codes; the schedule shortcut appears with its route.
-        Assert.Equal(["/gift-codes?source=pwa", "/notifications?source=pwa"], shortcuts.Select(s => s.GetProperty("url").GetString()));
+        // Gift codes, the schedule page (S7-a) and the notifications page (S6-2), in that order.
+        Assert.Equal(["/gift-codes?source=pwa", "/schedule?source=pwa", "/notifications?source=pwa"], shortcuts.Select(s => s.GetProperty("url").GetString()));
         Assert.Equal("Gift codes", shortcuts[0].GetProperty("name").GetString());
-        Assert.Equal("Notifications", shortcuts[1].GetProperty("name").GetString());
+        Assert.Equal("Schedule", shortcuts[1].GetProperty("name").GetString());
+        Assert.Equal("Notifications", shortcuts[2].GetProperty("name").GetString());
     }
 
     [Fact]
