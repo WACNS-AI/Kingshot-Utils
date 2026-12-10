@@ -343,7 +343,7 @@ public sealed class DataReset(
                         finally
                         {
                             if (fullText)
-                                await conn.ExecuteAsync(new CommandDefinition("SET SESSION innodb_ft_enable_stopword = ON"));
+                                await conn.ExecuteAsync(new CommandDefinition("SET SESSION innodb_ft_enable_stopword = DEFAULT")); // the global value, as before
                         }
                     }
                     catch (MySqlException ex) when (ex.ErrorCode == MySqlErrorCode.LockWaitTimeout)
