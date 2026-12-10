@@ -3,6 +3,7 @@ using Kingshot_Utils.Features.Accounts;
 using Kingshot_Utils.Features.Privacy;
 using Kingshot_Utils.Features.Input;
 using Kingshot_Utils.Features.SitePages;
+using Kingshot_Utils.Settings;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -15,10 +16,11 @@ namespace Kingshot_Utils.Features.SitePages.Controllers;
 /// way for a tracked player to ask to be removed.
 /// </summary>
 [AllowAnonymous]
-public sealed class PrivacyController(IOptOutService optOut, PlayerRemovals removals, CurrentVisitor visitor) : Controller
+public sealed class PrivacyController(IOptOutService optOut, PlayerRemovals removals, CurrentVisitor visitor, PrivacyService privacy, ISettings settings) : Controller
 {
+    /// <summary>The public page: the summary and the stores, generated from the privacy catalog with retention text from the live settings. No per-user data.</summary>
     [HttpGet("privacy")]
-    public IActionResult Index() => View();
+    public async Task<IActionResult> Index(CancellationToken ct) => View(await privacy.GroupsAsync(ct));
 
     [HttpGet("privacy/delete-data")]
     public IActionResult DeleteData() => View();
@@ -56,9 +58,47 @@ public sealed class PrivacyController(IOptOutService optOut, PlayerRemovals remo
             );
         }
 
-        // A signed-in verified holder is removed at once; anyone else waits for the owner. The receipt token is for the status page (S8).
+        // A signed-in verified holder is removed at once; anyone else waits for the owner. The receipt token is shown once, here, in this response:
+        // not a redirect (so it never travels in a Location header or a query string) and never cached. Only its hash is stored.
         var receipt = await optOut.RequestAsync(visitor.UserId, gid, trimmedReason, trimmedContact, ClientIp.Of(HttpContext), ct);
         var instant = await removals.StatusAsync(receipt.RequestId, ct) == "accepted";
-        return Redirect(instant ? "/privacy/remove-player?sent=done" : "/privacy/remove-player?sent=1");
+        PrivateHeaders();
+        return View(new RemovePlayerFormVm(Sent: true, Done: instant, Link: new PrivateLinkVm(RemovalStatusPage.PathFor(receipt.Token), instant)));
+    }
+
+    /// <summary>
+    /// The private status page of one request. A token that is not a token and one that matches nothing get the same plain 404. It is not indexed, sends no
+    /// referrer, is never cached, and has its own limit per address.
+    /// </summary>
+    [HttpGet("privacy/removal/{token}")]
+    [EnableRateLimiting(LiveApiRateLimiting.RemovalStatusPolicyName)]
+    public async Task<IActionResult> Removal(string token, CancellationToken ct)
+    {
+        PrivateHeaders();
+        var status = await removals.StatusByTokenAsync(token, ct);
+        if (status is null)
+        {
+            Response.StatusCode = StatusCodes.Status404NotFound;
+            return View("RemovalNotFound");
+        }
+
+        return View(
+            "Removal",
+            new RemovalStatusVm(
+                status.Status,
+                status.CreatedUtc,
+                status.DecidedUtc,
+                status.Note,
+                status.Cleared.OrderBy(c => c.Key, StringComparer.Ordinal).ToList(),
+                await settings.GetAsync(PrivacySettings.RemovalReviewTargetDays, ct)
+            )
+        );
+    }
+
+    private void PrivateHeaders()
+    {
+        Response.Headers["Cache-Control"] = "no-store";
+        Response.Headers["X-Robots-Tag"] = "noindex, nofollow";
+        Response.Headers["Referrer-Policy"] = "no-referrer";
     }
 }

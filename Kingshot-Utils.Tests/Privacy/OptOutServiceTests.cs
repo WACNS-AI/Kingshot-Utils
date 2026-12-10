@@ -328,15 +328,19 @@ public sealed class OptOutServiceTests
             new() { ["governorId"] = Gid, ["reason"] = "This is my account.", ["contact"] = "" }
         );
 
-        Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
-        Assert.Equal("/privacy/remove-player?sent=done", res.Headers.Location!.OriginalString);
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.Null(res.Headers.Location);
         Assert.True(await Removals.IsRemovedAsync(Gid, null));
         Assert.Equal("self", await RemovalSourceAsync());
-        var done = await (await session.GetAsync("/privacy/remove-player?sent=done")).Content.ReadAsStringAsync();
+        var done = await res.Content.ReadAsStringAsync();
         Assert.Contains("data-removal-sent", done);
         Assert.Contains("has been removed from the site", done);
-        var token = await Db.ExecuteScalarAsync<string>("SELECT receipt_hash FROM player_removal_requests WHERE governor_id = @Gid", new { Gid });
-        Assert.Equal(64, token!.Length);
+        var hash = await Db.ExecuteScalarAsync<string>("SELECT receipt_hash FROM player_removal_requests WHERE governor_id = @Gid", new { Gid });
+        Assert.Equal(64, hash!.Length);
+        // The link on the page is the only copy of the token: its hash is what the row holds.
+        var link = System.Text.RegularExpressions.Regex.Match(done, "/privacy/removal/([A-Za-z0-9_-]{43})");
+        Assert.True(link.Success);
+        Assert.Equal(Kingshot_Utils.Features.SitePages.ReceiptTokens.Hash(link.Groups[1].Value), hash);
     }
 
     [Fact]
@@ -350,7 +354,8 @@ public sealed class OptOutServiceTests
             new() { ["governorId"] = Gid, ["reason"] = "This is my account." }
         );
 
-        Assert.Equal("/privacy/remove-player?sent=1", res.Headers.Location!.OriginalString);
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.Null(res.Headers.Location);
         Assert.False(await Removals.IsRemovedAsync(Gid, null));
         Assert.Single((await Removals.PendingAsync()).Where(p => p.GovernorId == Gid));
     }

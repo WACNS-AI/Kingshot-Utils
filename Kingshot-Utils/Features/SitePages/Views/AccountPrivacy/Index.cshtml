@@ -1,0 +1,120 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.Privacy
+@model MyDataVm
+@{
+    ViewData["Title"] = L["MyData.Title"].Value;
+    ViewData[PageWidth.Key] = PageWidth.Reading;
+    var inv = CultureInfo.InvariantCulture;
+    string Plain(DateTime d) => d.ToString("yyyy-MM-dd HH:mm", inv) + " UTC";
+    string Iso(DateTime d) => d.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", inv);
+}
+
+<article class="k-legal" data-my-data>
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(L["MyData.Title"].Value, L["MyData.Intro"].Value)' />
+
+    @if (Model.ClearedName is { } clearedName)
+    {
+        <div data-my-data-cleared="@clearedName"><partial name="K/_Notice" model='new KNoticeVm("success", string.Format(CultureInfo.CurrentCulture, L[Plural.Key("MyData.Cleared", Model.ClearedCount)].Value, Model.ClearedCount.ToString("N0", CultureInfo.CurrentCulture)), null)' /></div>
+    }
+    @if (Model.Error)
+    {
+        <div data-my-data-error><partial name="K/_Notice" model='new KNoticeVm("error", L["MyData.Error"].Value, null)' /></div>
+    }
+    @if (Model.PlayerBackIn)
+    {
+        <div data-my-data-opted-in><partial name="K/_Notice" model='new KNoticeVm("success", L["MyData.Player.BackIn"].Value, null)' /></div>
+    }
+
+    <k-card kind="glass" aria-labelledby="my-data-title">
+        <h2 id="my-data-title" class="k-legal-title">@L["MyData.Held.Title"]</h2>
+        <k-table caption="@L["MyData.Held.Title"].Value">
+            <thead>
+            <tr>
+                <th>@L["Privacy.Col.What"]</th>
+                <th>@L["MyData.Col.Rows"]</th>
+                <th>@L["MyData.Col.Last"]</th>
+                <th><span class="k-sr">@L["MyData.Col.Action"]</span></th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var row in Model.Rows)
+            {
+                <tr data-my-store="@row.Row.Descriptor.Key">
+                    <th scope="row" dir="auto">@row.Row.Name</th>
+                    <td data-my-count>
+                        @if (row.Count == 0)
+                        {
+                            <span class="k-mem-mute">@L["MyData.Empty"]</span>
+                        }
+                        else
+                        {
+                            @row.Count.ToString("N0", CultureInfo.CurrentCulture)
+                        }
+                    </td>
+                    <td class="k-mem-mute">
+                        @if (row.LastChangeUtc is { } last)
+                        {
+                            <time datetime="@Iso(last)" data-local="both">@Plain(last)</time>
+                        }
+                        else
+                        {
+                            <span>—</span>
+                        }
+                    </td>
+                    <td>
+                        @if (row.CanClear)
+                        {
+                            <form method="post" action="/account/privacy/clear/@row.Row.Descriptor.Key">
+                                @Html.AntiForgeryToken()
+                                <k-button type="submit" kind="glass" size="sm" data-my-clear disabled="@(row.Count == 0)">@L["MyData.Clear"]</k-button>
+                            </form>
+                        }
+                        else
+                        {
+                            <a href="@MyDataLinks.For(row.Row.Descriptor.Key)" data-my-manage>@L["MyData.Manage"]</a>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </k-table>
+        <p class="k-mem-mute">@L["MyData.Browser.Note"]</p>
+    </k-card>
+
+    <k-card kind="glass" aria-labelledby="my-player-title" data-my-player>
+        <h2 id="my-player-title" class="k-legal-title">@L["MyData.Player.Title"]</h2>
+        @if (Model.Player.GovernorId is null)
+        {
+            <p>@L["MyData.Player.None"]</p>
+            <div class="k-actions"><k-button kind="glass" href="/privacy/remove-player">@L["MyData.Player.Request"]</k-button></div>
+        }
+        else if (Model.Player.OptedOut)
+        {
+            <p data-my-player-state="out">@L["MyData.Player.Out"]</p>
+            @if (Model.Player.CanOptBackIn)
+            {
+                <form method="post" action="/account/privacy/opt-in" class="k-actions">
+                    @Html.AntiForgeryToken()
+                    <k-button type="submit" data-my-opt-in>@L["MyData.Player.OptIn"]</k-button>
+                </form>
+            }
+            else
+            {
+                <p class="k-mem-mute">@L["MyData.Player.OwnerUndoes"]</p>
+            }
+        }
+        else
+        {
+            <p data-my-player-state="in">@L["MyData.Player.In"]</p>
+            <div class="k-actions"><k-button kind="glass" href="/privacy/remove-player">@(Model.Player.Verified ? L["MyData.Player.OptOut"] : L["MyData.Player.Request"])</k-button></div>
+        }
+    </k-card>
+
+    <k-card kind="glass" aria-labelledby="my-delete-title">
+        <h2 id="my-delete-title" class="k-legal-title">@L["Privacy.Delete.Title"]</h2>
+        <p>@L["Privacy.Delete.Body"]</p>
+        <div class="k-actions"><k-button kind="glass" href="/privacy/delete-data">@L["Privacy.Delete.Link"]</k-button></div>
+    </k-card>
+
+    <p class="k-legal-back"><a href="~/privacy">@L["DeleteData.BackToPrivacy"]</a></p>
+</article>

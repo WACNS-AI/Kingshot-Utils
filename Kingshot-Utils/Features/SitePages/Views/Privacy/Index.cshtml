@@ -1,4 +1,6 @@
 @using System.Globalization
+@using Kingshot_Utils.Features.Privacy
+@model IReadOnlyList<StoreGroupVm>
 @inject Kingshot_Utils.Localization.SafeSiteSettings SafeSettings
 @{
     ViewData["Title"] = L["Privacy.Title"].Value;
@@ -23,18 +25,50 @@
     <k-card kind="glass" aria-labelledby="privacy-stored-title">
         <h2 id="privacy-stored-title" class="k-legal-title">@L["Privacy.Stored.Title"]</h2>
         <p>@L["Privacy.Stored.Lead"]</p>
-        <ul class="k-legal-list" data-privacy-stored>
-            <li>@L["Privacy.Stored.Name"]</li>
-            <li>@L["Privacy.Stored.Avatar"]</li>
-            <li>@L["Privacy.Stored.Email"]</li>
-            <li>@L["Privacy.Stored.ProviderId"]</li>
-            <li>@L["Privacy.Stored.Times"]</li>
-            <li>@L["Privacy.Stored.Refreshes"]</li>
-        </ul>
+        <p class="k-mem-mute">@L["Privacy.Stored.Generated"]</p>
+    </k-card>
+
+    @foreach (var group in Model)
+    {
+        <k-card kind="glass" aria-labelledby="@("privacy-group-" + group.Group)" data-privacy-group="@group.Group">
+            <h3 id="@("privacy-group-" + group.Group)" class="k-legal-title">@group.Title</h3>
+            <p>@group.Lead</p>
+            <k-table caption="@group.Title">
+                <thead>
+                <tr>
+                    <th>@L["Privacy.Col.What"]</th>
+                    <th>@L["Privacy.Col.Holds"]</th>
+                    <th>@L["Privacy.Col.Why"]</th>
+                    <th>@L["Privacy.Col.Kept"]</th>
+                    <th>@L["Privacy.Col.Remove"]</th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var row in group.Rows)
+                {
+                    <tr data-privacy-store="@row.Descriptor.Key">
+                        <th scope="row" dir="auto">@row.Name<span class="k-mem-mute"> · @row.Audience</span></th>
+                        <td dir="auto">@row.What</td>
+                        <td dir="auto">@row.Why</td>
+                        <td dir="auto" data-privacy-kept>@row.Retention</td>
+                        <td dir="auto">@row.Remove</td>
+                    </tr>
+                }
+                </tbody>
+            </k-table>
+        </k-card>
+    }
+
+    <k-card kind="glass" aria-labelledby="privacy-yours-title">
+        <h2 id="privacy-yours-title" class="k-legal-title">@L["Privacy.Yours.Title"]</h2>
+        <p>@L["Privacy.Yours.Body"]</p>
+        <div class="k-actions">
+            <k-button kind="glass" href="@Url.Content("~/privacy/remove-player")" data-privacy-remove-player>@L["Privacy.Yours.RemovePlayer"]</k-button>
+            <k-button kind="glass" href="@Url.Content("~/account/privacy")" data-privacy-my-data>@L["Privacy.Yours.MyData"]</k-button>
+        </div>
     </k-card>
 
     @await Html.PartialAsync("K/_Fold", new KFoldVm("privacy-not-stored", L["Privacy.NotStored.Title"].Value, false, Text(L["Privacy.NotStored.Body"].Value)))
     @await Html.PartialAsync("K/_Fold", new KFoldVm("privacy-use", L["Privacy.Use.Title"].Value, false, Text(L["Privacy.Use.Body"].Value)))
-    @await Html.PartialAsync("K/_Fold", new KFoldVm("privacy-cookies", L["Privacy.Cookies.Title"].Value, false, Text(L["Privacy.Cookies.Body"].Value)))
     @await Html.PartialAsync("K/_Fold", new KFoldVm("privacy-delete", L["Privacy.Delete.Title"].Value, false, deleteBody(null)))
 </article>

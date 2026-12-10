@@ -29,6 +29,9 @@ public static class LiveApiRateLimiting
     public const string ImagesPolicyName = "images";
     public const string StatusPolicyName = "refresh-status";
 
+    /// <summary>The private status page of a removal request: <c>privacy.status.per_ip_per_minute</c> per address, owner included (a guess at a token is the same for anyone).</summary>
+    public const string RemovalStatusPolicyName = "removal-status";
+
     public static IServiceCollection AddLiveApiRateLimiting(this IServiceCollection services)
     {
         services.AddSingleton<SettingsSnapshot>();
@@ -94,6 +97,13 @@ public static class LiveApiRateLimiting
                     return RateLimitPartition.GetNoLimiter("owner");
                 var permits = http.RequestServices.GetRequiredService<SettingsSnapshot>().Current.StatusPollPermitsPerMinute;
                 return MinuteLimiter(http, permits, statusCeilings, "status|");
+            });
+            o.AddPolicy(RemovalStatusPolicyName, http =>
+            {
+                if (http.Features.Get<IStatusCodeReExecuteFeature>() is not null || http.Features.Get<IExceptionHandlerFeature>() is not null)
+                    return RateLimitPartition.GetNoLimiter("status-reexecute");
+                var permits = http.RequestServices.GetRequiredService<ISettings>().Current(Features.Privacy.PrivacySettings.StatusPerIpPerMinute);
+                return AddressLimiter(http, permits, "removal|");
             });
             o.OnRejected = (context, _) =>
             {

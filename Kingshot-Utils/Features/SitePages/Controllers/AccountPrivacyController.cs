@@ -1,0 +1,69 @@
+using Kingshot_Utils.Features.Accounts;
+using Kingshot_Utils.Features.Me;
+using Kingshot_Utils.Features.Privacy;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Kingshot_Utils.Features.SitePages.Controllers;
+
+/// <summary>
+/// <c>/account/privacy</c> (signed in): "What we hold about you", one row per store with how many rows and when it last changed, a Clear button where
+/// one click may clear it, and the player's opt-out block. A visitor who is not signed in goes to sign-in and comes back. Never cached.
+/// </summary>
+[Route("account/privacy")]
+public sealed class AccountPrivacyController(CurrentVisitor visitor, IMeAccessor me, PrivacyService privacy, IOptOutService optOut) : Controller
+{
+    [HttpGet("")]
+    public async Task<IActionResult> Index(string? cleared, int n, string? back, string? error, CancellationToken ct)
+    {
+        if (visitor.UserId is not { } userId)
+            return Redirect("/signin?returnUrl=" + Uri.EscapeDataString("/account/privacy"));
+        PrivateHeaders();
+        var rows = await privacy.MineAsync(userId, ct);
+        var ctx = await me.GetAsync(ct);
+        var governor = ctx.Governor;
+        var verified = ctx.Level == VerificationLevel.Verified;
+        var optedOut = governor?.OptedOut ?? false;
+        var player = new MyPlayerVm(governor?.GovernorId, optedOut, optedOut && verified, verified);
+        var name = cleared is not null && PrivacyCatalog.Find(cleared) is { UserClearable: true } ? cleared : null;
+        return View(new MyDataVm(rows, player, name, Math.Clamp(n, 0, 1_000_000), error == "1", back == "1"));
+    }
+
+    /// <summary>Clears one store for this user. An unknown or not clearable key changes nothing and shows the error line.</summary>
+    [HttpPost("clear/{key}")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Clear(string key, CancellationToken ct)
+    {
+        if (visitor.UserId is not { } userId)
+            return Redirect("/signin?returnUrl=" + Uri.EscapeDataString("/account/privacy"));
+        try
+        {
+            if (await privacy.ClearAsync(userId, key, ct) is { } count)
+                return Redirect($"/account/privacy?cleared={Uri.EscapeDataString(key)}&n={count}");
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            // Fall through to the error line: nothing was changed from the user's point of view.
+        }
+
+        return Redirect("/account/privacy?error=1");
+    }
+
+    /// <summary>A verified holder who opted out themselves opts back in (the owner undoes any other removal in admin).</summary>
+    [HttpPost("opt-in")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> OptBackIn(CancellationToken ct)
+    {
+        if (visitor.UserId is not { } userId)
+            return Redirect("/signin?returnUrl=" + Uri.EscapeDataString("/account/privacy"));
+        var governor = (await me.GetAsync(ct)).Governor;
+        if (governor is null || !await optOut.UndoAsync(userId, governor.GovernorId, ct))
+            return Redirect("/account/privacy?error=1");
+        return Redirect("/account/privacy?back=1");
+    }
+
+    private void PrivateHeaders()
+    {
+        Response.Headers["Cache-Control"] = "private, no-store";
+        Response.Headers["X-Robots-Tag"] = "noindex";
+    }
+}
