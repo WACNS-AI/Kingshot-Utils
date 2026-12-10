@@ -5901,6 +5901,35 @@
       grid-column: 1 / -1;
     }
 
+    /* The sort bar is one scrolling line (six sortable heads would wrap to two) and the roster's two buttons share one line,
+       so the first member row stays in the first screen. */
+    .k-ally-roster.k-table--stack thead tr {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .k-ally-roster.k-table--stack thead th {
+      flex: none;
+    }
+
+    .k-ally-roster-head {
+      margin-block-start: var(--k-space-2);
+    }
+
+    .k-ally-roster-actions {
+      inline-size: 100%;
+      flex-wrap: nowrap;
+    }
+
+    .k-ally-roster-actions > * {
+      flex: 1 1 0;
+      min-inline-size: 0;
+      justify-content: center;
+      padding-inline: var(--k-space-2);
+      font-size: var(--k-text-sm);
+    }
+
     .k-ally-roster.k-table--stack tbody td {
       padding-block: var(--k-space-1);
     }
@@ -6029,6 +6058,270 @@
     display: grid;
     gap: var(--k-space-3);
     margin-block-start: var(--k-space-4);
+  }
+
+  /* Pulse strip (S4-e): three tiles on a wide screen, one card of three rows on a phone. */
+  .k-pulse {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: var(--k-space-3);
+    margin-block: var(--k-space-4);
+  }
+
+  .k-pulse__tile,
+  .k-pulse__note {
+    padding: var(--k-space-3) var(--k-space-4);
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-radius-lg);
+    background: var(--k-surface);
+  }
+
+  .k-pulse__note {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: var(--k-text-2);
+  }
+
+  .k-pulse__head {
+    margin: 0 0 var(--k-space-2);
+    font-size: var(--k-text-sm);
+    font-weight: 600;
+    color: var(--k-text-2);
+  }
+
+  .k-pulse__movers {
+    display: grid;
+    gap: var(--k-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-pulse__mover {
+    display: flex;
+    align-items: center;
+    gap: var(--k-space-2);
+    min-inline-size: 0;
+  }
+
+  .k-pulse__name {
+    flex: 1;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    color: var(--k-text);
+    text-decoration: none;
+  }
+
+  .k-pulse__gain,
+  .k-pulse__big {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .k-pulse__big {
+    margin: 0;
+    font-size: var(--k-text-xl, 1.5rem);
+  }
+
+  .k-pulse__avatars {
+    display: flex;
+    gap: var(--k-space-1);
+    margin: var(--k-space-2) 0 0;
+  }
+
+  .k-pulse__spark {
+    display: block;
+    inline-size: 100%;
+    block-size: 2rem;
+    color: var(--k-series-1);
+  }
+
+  .k-pulse__rel,
+  .k-pulse__none {
+    margin: var(--k-space-1) 0 0;
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  @media (max-width: 639.98px) {
+    /* One card, three compact rows, so the roster stays in the first screen under the hero. */
+    .k-pulse {
+      display: block;
+      border: 1px solid var(--k-line);
+      border-radius: var(--k-radius-lg);
+      background: var(--k-surface);
+    }
+
+    .k-pulse__tile {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--k-space-1) var(--k-space-3);
+      min-block-size: 2.75rem;
+      padding-block: var(--k-space-1);
+      border: 0;
+      border-radius: 0;
+      background: none;
+    }
+
+    .k-pulse__tile + .k-pulse__tile {
+      border-block-start: 1px solid var(--k-line);
+    }
+
+    .k-pulse__head {
+      flex: 1 1 7rem;
+      margin: 0;
+    }
+
+    .k-pulse__movers {
+      display: flex;
+      gap: var(--k-space-3);
+    }
+
+    .k-pulse__name {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .k-pulse__big {
+      font-size: var(--k-text-md, 1.05rem);
+    }
+
+    .k-pulse__avatars {
+      margin: 0;
+    }
+
+    .k-pulse__spark,
+    .k-pulse__link {
+      display: none;
+    }
+  }
+
+  /* Roster tool: actions, filters, power bar with the median marker, badges, selection bar, tab sections. */
+  .k-ally-roster-actions {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--k-space-2);
+  }
+
+  .k-ally-filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: var(--k-space-3);
+    align-items: end;
+  }
+
+  .k-ally-filters__ranks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--k-space-2);
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .k-ally-rankchip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--k-space-1);
+    min-block-size: var(--k-tap);
+  }
+
+  .k-ally-filters__actions {
+    display: flex;
+    gap: var(--k-space-2);
+  }
+
+  .k-ally-power {
+    position: relative;
+  }
+
+  .k-ally-powerbar {
+    display: block;
+    position: relative;
+    block-size: 0.3rem;
+    margin-block-start: var(--k-space-1);
+    border-radius: var(--k-radius-pill);
+    background: linear-gradient(to right, var(--k-series-1) var(--k-bar, 0%), var(--k-line) 0);
+  }
+
+  .k-ally-powerbar::after {
+    content: "";
+    position: absolute;
+    inset-block: -0.15rem;
+    inset-inline-start: var(--k-median, 0%);
+    inline-size: 2px;
+    background: var(--k-text-2);
+  }
+
+  .k-ally-pct,
+  .k-ally-note {
+    margin-inline-start: var(--k-space-1);
+    color: var(--k-text-2);
+    font-size: var(--k-text-xs);
+  }
+
+  .k-ally-badges {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--k-space-1);
+  }
+
+  .k-ally-pick__box {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+  }
+
+  .k-ally-selbar {
+    position: sticky;
+    inset-block-end: var(--k-space-3);
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-3);
+    padding: var(--k-space-2) var(--k-space-4);
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-radius-lg);
+    background: var(--k-surface-glass, var(--k-surface));
+  }
+
+  .k-ally-selbar[hidden] {
+    display: none;
+  }
+
+  .k-ally-selbar a[aria-disabled="true"] {
+    opacity: 0.5;
+  }
+
+  .k-ally-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--k-space-2);
+    margin-block-end: var(--k-space-3);
+  }
+
+  .k-ally-sub {
+    margin-block: var(--k-space-4) var(--k-space-2);
+    font-size: var(--k-text-md, 1.05rem);
+  }
+
+  .k-ally-pyramid {
+    display: grid;
+    gap: var(--k-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-ally-pyramid__row {
+    display: grid;
+    grid-template-columns: 5rem 1fr 3rem;
+    align-items: center;
+    gap: var(--k-space-2);
   }
 }
 /* Appearance and language (/appearance): three cards, each one choice for this device. */

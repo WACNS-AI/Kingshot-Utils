@@ -139,7 +139,7 @@ public class QuietMembersTests(HistorySite env) : IClassFixture<HistorySite>, IA
 
         var page = await Html(owner, "/alliances/1241/NAM");
         Assert.Equal(1, Regex.Count(page, "data-quiet-link")); // once, even for a manager who could watch it
-        Assert.Contains("href=\"/history/quiet?a=1241%2FNAM\"", page);
+        Assert.Contains("href=\"/alliances/1241/NAM?tab=quiet\"", page); // the roster chip opens the Quiet tab
     }
 
     [Fact]

@@ -1,0 +1,127 @@
+@* The Growth tab (spec S4 §4.6): gainers and stallers for each window, the power pyramid and the town-centre divisions (K/_DivisionStrip,
+   divisions from alliance.tc_bucket_bounds), and the top-N power figure. Model: AllianceDetailsPageVm. *@
+@using System.Globalization
+@using Kingshot_Utils.Features.History
+@model Kingshot_Utils.Features.Alliances.AllianceDetailsPageVm
+@{
+    var tab = Model.GrowthTab;
+    var inv = CultureInfo.InvariantCulture;
+    string Pct(int count, int max) => max <= 0 ? "0%" : Math.Round(count * 100.0 / max, 1).ToString("0.#", inv) + "%";
+}
+<section class="k-ally-block" aria-labelledby="growth-title" data-ally-growth>
+    <h2 id="growth-title" class="k-ally-section">@L["Alliances.Tab.Growth"]</h2>
+    @if (tab is null)
+    {
+        <partial name="K/_Notice" model='new KNoticeVm("info", L["Alliances.Growth.Unavailable"].Value, null)' />
+    }
+    else
+    {
+        @if (tab.TopNPower is { } topPower)
+        {
+            <p class="k-ally-topn" data-topn><span class="k-ally-note">@L["Alliances.Growth.TopN", tab.TopN.ToString(inv)]</span> <strong class="k-num" dir="ltr">@Html.CompactPlain(topPower)</strong></p>
+        }
+        @if (!tab.HasHistory)
+        {
+            <p class="k-ally-note" data-growth-nohistory>@L["Alliances.Growth.NoHistory"]</p>
+        }
+        <div class="k-hist-ranks">
+            @foreach (var w in tab.Rankings)
+            {
+                var days = w.Days.ToString(inv);
+                <div class="k-hist-rank" role="group" aria-label="@L["History.Gainers", days]">
+                    <h3 class="k-hist-sub">@L["History.Gainers", days]</h3>
+                    <ol class="k-hist-list" data-gainers="@days">
+                        @foreach (var c in w.Gainers)
+                        {
+                            <li>
+                                @if (c.Member.GovernorId is { } gid)
+                                {
+                                    <a href="/players/@gid.ToString(inv)">@Html.GameName(c.Member.Name ?? gid.ToString(inv))</a>
+                                }
+                                else
+                                {
+                                    @Html.GameName(c.Member.Name ?? c.Member.Uid.ToString(inv))
+                                }
+                                <partial name="~/Views/Shared/Components/History/_HistoryDelta.cshtml" model="(long?)c.Change" />
+                            </li>
+                        }
+                        @if (w.Gainers.Count == 0) { <li class="k-hist-none">@L["History.NoneYet"]</li> }
+                    </ol>
+                </div>
+                <div class="k-hist-rank" role="group" aria-label="@L["History.Stallers", days]">
+                    <h3 class="k-hist-sub">@L["History.Stallers", days]</h3>
+                    <ol class="k-hist-list" data-stallers="@days">
+                        @foreach (var c in w.Stallers)
+                        {
+                            <li>
+                                @if (c.Member.GovernorId is { } gid)
+                                {
+                                    <a href="/players/@gid.ToString(inv)">@Html.GameName(c.Member.Name ?? gid.ToString(inv))</a>
+                                }
+                                else
+                                {
+                                    @Html.GameName(c.Member.Name ?? c.Member.Uid.ToString(inv))
+                                }
+                                <partial name="~/Views/Shared/Components/History/_HistoryDelta.cshtml" model="(long?)c.Change" />
+                            </li>
+                        }
+                        @if (w.Stallers.Count == 0) { <li class="k-hist-none">@L["History.NoneYet"]</li> }
+                    </ol>
+                </div>
+            }
+        </div>
+
+        @if (tab.HasHistory)
+        {
+            <h3 class="k-ally-sub">@L["History.PossiblyInactive", tab.InactiveDays.ToString(inv)]</h3>
+            <p class="k-ally-note">@L["History.InactiveHelp"]</p>
+            @if (tab.PossiblyInactive.Count == 0)
+            {
+                <p class="k-hist-none">@L["History.NoneYet"]</p>
+            }
+            else
+            {
+                <ul class="k-hist-list" data-inactive>
+                    @foreach (var m in tab.PossiblyInactive)
+                    {
+                        <li>
+                            @if (m.GovernorId is { } gid)
+                            {
+                                <a href="/players/@gid.ToString(inv)">@Html.GameName(m.Name ?? gid.ToString(inv))</a>
+                            }
+                            else
+                            {
+                                @Html.GameName(m.Name ?? m.Uid.ToString(inv))
+                            }
+                        </li>
+                    }
+                </ul>
+            }
+        }
+
+        var side = tab.Side;
+        var maxBand = side.PowerBands.DefaultIfEmpty(0).Max();
+        <h3 class="k-ally-sub">@L["Alliances.PowerSpread"]</h3>
+        <p class="k-ally-note">@L["Alliances.PowerSpreadHelp"]</p>
+        <ol class="k-ally-pyramid" data-pyramid>
+            @for (var i = side.PowerBands.Count - 1; i >= 0; i--)
+            {
+                var from = i * 100 / side.PowerBands.Count;
+                var to = (i + 1) * 100 / side.PowerBands.Count;
+                <li class="k-ally-pyramid__row">
+                    <span class="k-ally-pyramid__label k-num" dir="ltr">@from–@to%</span>
+                    <span class="k-ally-bar" aria-hidden="true"><span class="k-ally-bar__fill" style="--fill:@Pct(side.PowerBands[i], maxBand)"></span></span>
+                    <span class="k-ally-pyramid__count k-num">@Html.Number(side.PowerBands[i])</span>
+                </li>
+            }
+        </ol>
+
+        var labels = side.TcBuckets.Keys.Reverse().ToList();
+        var divisions = labels.Select(l2 => new KDivisionVm(l2, side.TcBuckets[l2])).ToList();
+        var known = divisions.Sum(d => d.Count);
+        var coverage = L["Alliances.Growth.TcCoverage", known.ToString(inv), side.MemberCount.ToString(inv)].Value;
+        <div data-tc-spread>
+            <partial name="K/_DivisionStrip" model='new KDivisionStripVm(L["Alliances.TcLevels"].Value, divisions, L["Kvk.Dossier.TcPrefix"].Value, coverage)' />
+        </div>
+    }
+</section>

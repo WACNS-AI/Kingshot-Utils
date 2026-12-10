@@ -150,6 +150,8 @@ Kingshot_Utils.Features.AllianceAccents.AllianceAccentStore
     Singleton Kingshot_Utils.Features.AllianceAccents.AllianceAccentStore
 Kingshot_Utils.Features.Alliances.AllianceService
     Scoped Kingshot_Utils.Features.Alliances.AllianceService
+Kingshot_Utils.Features.Alliances.Roster.AllianceToolService
+    Scoped Kingshot_Utils.Features.Alliances.Roster.AllianceToolService
 Kingshot_Utils.Features.BearHunt.BearHuntService
     Singleton Kingshot_Utils.Features.BearHunt.BearHuntService
 Kingshot_Utils.Features.BearHunt.BearHuntStore

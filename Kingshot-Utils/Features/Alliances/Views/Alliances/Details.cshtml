@@ -1,5 +1,6 @@
 @using System.Globalization
 @using Kingshot_Utils.Features.Alliances
+@using Kingshot_Utils.Features.Alliances.Roster
 @using Kingshot_Utils.Features.Events
 @using Kingshot_Utils.Features.History
 @using Kingshot_Utils.Features.Shell
@@ -64,15 +65,14 @@
         && await Access.GateAsync(Kingshot_Utils.Features.History.HistoryFeatures.Quiet, Context.RequestAborted) is not Kingshot_Utils.Features.Access.FeatureGate.Hidden;
     var avatarName = string.IsNullOrWhiteSpace(a.Name) ? a.Tag : a.Name;
     var rankNa = L["NotAvailable"].Value;
-    // The 7-day change and the quiet count come from the stored history; a history failure leaves them out, never fails the page.
-    // The link shows whenever the page is not hidden (it leads to the gate); the count itself is quiet-list data, so only visitors allowed in get it.
-    var quietAllowed = showQuiet && await Access.CanAsync(Kingshot_Utils.Features.History.HistoryFeatures.Quiet, Context.RequestAborted);
-    var heroHistory = await History.AllianceHeroAsync(a.Kid, a.Tag, a.Aid, quietAllowed, Context.RequestAborted);
+    // The 7-day change comes from the stored history; a history failure leaves it out, never fails the page. The quiet count comes with the roster extras (one read, not two).
+    var heroHistory = await History.AllianceHeroAsync(a.Kid, a.Tag, a.Aid, false, Context.RequestAborted);
     var change7d = heroHistory.Change7d;
-    int? quietCount = heroHistory.QuietCount;
+    int? quietCount = Model.Access.QuietAllowed ? Model.Tool?.QuietCount : null;
+    var tabPath = $"/alliances/{kidText}/{tagPath}";
 
     // The share link keeps the roster's order, so a link shared from a sorted roster opens sorted the same way.
-    var shareQuery = RosterPaging.SortQuery(Model.Sort, Model.Descending);
+    var shareQuery = Model.Query.QueryString(Model.Query.HasCustomSort);
     var shareAbsolute = Kingshot_Utils.Features.ShareCards.ShareLinks.Absolute($"/alliances/{kidText}/{tagPath}{shareQuery}", Context.Request.Scheme, Context.Request.Host.ToString(), Context.Request.PathBase.ToString());
     Html.UseModule(PageModules.KShare);
     var sortName = Model.Sort switch
@@ -81,6 +81,8 @@
         RosterSort.TownCenter => L["Players.TownCenter"].Value,
         RosterSort.Rank => L["Alliances.Rank"].Value,
         RosterSort.Name => L["Scout.Roster.Name"].Value,
+        RosterSort.Delta7 => L["Alliances.Change7d"].Value,
+        RosterSort.Tier => L["Alliances.Tier"].Value,
         _ => L["Players.Power"].Value,
     };
     var memberCount = a.Roster.Count > 0 ? a.Roster.Count : a.MemberCount ?? 0;
@@ -187,74 +189,45 @@
         <partial name="K/_Sheet" model='new KSheetVm("ally-more", L["Alliances.MoreTitle"].Value, extras(null))' />
     }
 
-    <section aria-labelledby="roster-title" class="k-ally-block">
-        <div class="k-ally-roster-head">
-            <h2 id="roster-title" class="k-ally-section">@L["Alliances.Members.Heading", memberCount.ToString(inv)]</h2>
-            @if (quietCount is { } quietN)
-            {
-                <a class="k-chip k-ally-quiet" href="/history/quiet?a=@Uri.EscapeDataString(kidText + "/" + a.Tag)" data-quiet-link>@L["Alliances.Quiet.Chip", quietN.ToString(inv)]</a>
-            }
-            else if (showQuiet)
-            {
-                <a class="k-chip k-ally-quiet" href="/history/quiet?a=@Uri.EscapeDataString(kidText + "/" + a.Tag)" data-quiet-link>@L["Watch.QuietLink"]</a>
-            }
-            @if (a.Roster.Count > 0)
-            {
-                <span class="k-ally-note k-ally-sorted" data-roster-sorted>@L["Alliances.SortedBy", sortName]</span>
-            }
-        </div>
-        @if (a.Roster.Count == 0)
-        {
-            <partial name="K/_Empty" model='new KEmptyVm(L["Alliances.NoRoster"].Value, L["Alliances.NoRoster.Body"].Value, data.DataStatus.ResourceKey is null ? Context.Request.Path.Value : null, L["Alliances.NoRoster.Refresh"].Value, data.DataStatus.ResourceKey)' />
-        }
-        else if (Model.Members is { } members)
-        {
-            <k-table caption="@L["Alliances.Roster"]" caption-hidden="true" class="k-ally-roster">
-                <thead>
-                    <tr>
-                        <k-sort-header by="name" kind="text">@L["Scout.Roster.Name"]</k-sort-header>
-                        <k-sort-header by="rank" kind="num" first="ascending">@L["Alliances.Rank"]</k-sort-header>
-                        <k-sort-header by="power" kind="num" default class="k-num">@L["Players.Power"]</k-sort-header>
-                        <k-sort-header by="kills" kind="num" class="k-num">@L["Players.Kills"]</k-sort-header>
-                        <k-sort-header by="tc" kind="num" class="k-num">@L["Players.TownCenter"]</k-sort-header>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var m in members.Items)
-                    {
-                        var removedRow = Model.IsRemoved(m.GovernorId);
-                        var shown = m.NickName ?? m.GovernorId;
-                        <tr class="k-ally-member@(removedRow ? " k-ally-member--removed" : null)" @(removedRow ? new HtmlString("data-removed-player") : HtmlString.Empty)>
-                            <td>
-                                @if (removedRow)
-                                {
-                                    <span class="k-ally-who">
-                                        <span class="k-avatar" aria-hidden="true" style="--k-avatar-size:36px"></span>
-                                        <span class="k-ally-name k-ally-name--removed">@L["Players.RemovedName"]</span>
-                                    </span>
-                                }
-                                else
-                                {
-                                    <span class="k-ally-who">
-                                        <partial name="K/_Avatar" model='new KAvatarVm(m.AvatarUrl, shown, 36)' />
-                                        <span class="k-ally-ident">
-                                            <a class="k-ally-name" href="/players/@m.GovernorId">@Html.GameName(shown)</a>
-                                            <span class="k-ally-id"><span class="k-num" dir="ltr">@m.GovernorId</span><partial name="K/_CopyButton" model="@m.GovernorId" /></span>
-                                        </span>
-                                    </span>
-                                }
-                            </td>
-                            <td>@RankChip(m.AllianceRankLabel, Html.NotAvailable(mark: true))</td>
-                            <td class="k-num" dir="ltr">@Html.CompactNumber(m.Power, nullMark: true)</td>
-                            <td class="k-num" dir="ltr">@Html.CompactNumber(m.Kills, nullMark: true)</td>
-                            <td class="k-num" dir="ltr">@Html.Number(m.TownCenterLevel, nullMark: true)</td>
-                        </tr>
-                    }
-                </tbody>
-            </k-table>
-            <partial name="K/_Pager" model="PagerVm.For(members)" />
-        }
-    </section>
+    <partial name="_AlliancePulse" model="Model" />
 
-    <partial name="~/Features/History/Views/History/_HistoryFold.cshtml" model='new HistoryFoldVm(Model.OpenHistory, "alliance", Kid: a.Kid, Tag: a.Tag, Aid: a.Aid)' />
+    @{
+        var tabItems = Model.VisibleTabs.Select(t => new KTabVm(
+            L[t.LabelKey].Value,
+            t.Key == AllianceTabs.Roster ? tabPath + shareQuery : tabPath + Model.Query.QueryString(Model.Query.HasCustomSort, ("tab", t.Key)),
+            t.Key == Model.Tab,
+            t.Key == AllianceTabs.Quiet ? quietCount : null)).ToList();
+    }
+    @if (tabItems.Count > 1)
+    {
+        <partial name="K/_Tabs" model='new KTabsVm(L["Alliances.Tabs"].Value, tabItems)' />
+    }
+
+    @if (Model.TabGate is { } tabGate)
+    {
+        <partial name="_FeatureGate" model="tabGate" />
+    }
+    else
+    {
+        if (Model.Tab == AllianceTabs.Changes)
+        {
+            <partial name="_ChangesTab" model="Model" />
+        }
+        else if (Model.Tab == AllianceTabs.Quiet)
+        {
+            <partial name="_QuietTab" model="Model" />
+        }
+        else if (Model.Tab == AllianceTabs.Growth)
+        {
+            <partial name="_GrowthTab" model="Model" />
+        }
+        else if (Model.Tab == AllianceTabs.History)
+        {
+            <partial name="_HistoryTab" model="Model" />
+        }
+        else
+        {
+            <partial name="_RosterTab" model="Model" view-data='new ViewDataDictionary(ViewData) { ["QuietCount"] = quietCount, ["ShowQuiet"] = showQuiet, ["SortName"] = sortName, ["MemberCount"] = memberCount, ["ShareAbsolute"] = shareAbsolute }' />
+        }
+    }
 </div>

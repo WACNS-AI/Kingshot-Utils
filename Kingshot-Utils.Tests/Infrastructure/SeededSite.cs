@@ -489,6 +489,8 @@ public sealed class SeededSite : IAsyncDisposable
 
         Set("alliances/{kid:int}/{tag}", "kid", I(KingdomId));
         Set("alliances/{kid:int}/{tag}", "tag", AllianceTag);
+        Set("alliances/{kid:int}/{tag}/roster.csv", "kid", I(KingdomId));
+        Set("alliances/{kid:int}/{tag}/roster.csv", "tag", AllianceTag);
         Set("alliances/compare", "a", $"{KingdomId}:{AllianceTag}");
         Set("alliances/compare", "b", $"{KingdomId}:ULU");
         Set("alliances/lookup", "kid", I(KingdomId));

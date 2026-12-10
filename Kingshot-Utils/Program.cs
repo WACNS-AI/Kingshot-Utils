@@ -120,6 +120,7 @@ services.AddVerification(); // rename-code verification (S8-d); its sweep starts
 Kingshot_Utils.Features.Privacy.PrivacyServiceCollectionExtensions.AddPrivacy(services); // privacy catalog, per-user stores and the receipt sweep (S8-e)
 services.AddScoped<Kingshot_Utils.Features.Players.PlayerService>(); // the lookup services the player, alliance and kingdom pages read
 services.AddScoped<Kingshot_Utils.Features.Alliances.AllianceService>();
+services.AddScoped<Kingshot_Utils.Features.Alliances.Roster.AllianceToolService>();
 services.AddScoped<Kingshot_Utils.Features.Kingdoms.KingdomService>();
 services.AddScoped<Kingshot_Utils.Features.Kingdoms.KingdomListStore>();
 services.AddKvk();

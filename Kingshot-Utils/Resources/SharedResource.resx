@@ -7000,4 +7000,101 @@ After it works you can change your name back.</value></data>
   <data name="Profile.Setting.BadgeMaxHelp" xml:space="preserve"><value>At most this many badges are drawn in the status row; the rest fold into one count chip.</value></data>
   <data name="Profile.Setting.OfficeTable" xml:space="preserve"><value>Office names table</value></data>
   <data name="Profile.Setting.OfficeTableHelp" xml:space="preserve"><value>The game-data table that names kingdom office numbers. An office with no row shows its number.</value></data>
+  <data name="Alliances.Badge.Joined" xml:space="preserve"><value>Joined</value></data>
+  <data name="Alliances.Badge.New" xml:space="preserve"><value>New</value></data>
+  <data name="Alliances.Badge.Quiet" xml:space="preserve"><value>Quiet</value></data>
+  <data name="Alliances.Changes.Chip.all" xml:space="preserve"><value>All</value></data>
+  <data name="Alliances.Changes.Chip.members" xml:space="preserve"><value>Joins and leaves</value></data>
+  <data name="Alliances.Changes.Chip.ranks" xml:space="preserve"><value>Promotions</value></data>
+  <data name="Alliances.Changes.Chip.power" xml:space="preserve"><value>Power</value></data>
+  <data name="Alliances.Changes.Filter" xml:space="preserve"><value>Filter the changes</value></data>
+  <data name="Alliances.Changes.SomeMember" xml:space="preserve"><value>A member</value></data>
+  <data name="Alliances.Changes.MemberJoined" xml:space="preserve"><value>{0} joined the alliance.</value></data>
+  <data name="Alliances.Changes.MemberLeft" xml:space="preserve"><value>{0} left the alliance.</value></data>
+  <data name="Alliances.Changes.MemberPromoted" xml:space="preserve"><value>{0} was promoted from {1} to {2}.</value></data>
+  <data name="Alliances.Changes.MemberDemoted" xml:space="preserve"><value>{0} was moved down from {1} to {2}.</value></data>
+  <data name="Alliances.Changes.NameChanged" xml:space="preserve"><value>The alliance name changed from {0} to {1}.</value></data>
+  <data name="Alliances.Changes.TagChanged" xml:space="preserve"><value>The alliance tag changed from {0} to {1}.</value></data>
+  <data name="Alliances.Changes.PowerUp" xml:space="preserve"><value>Alliance power rose {0} ({1}).</value></data>
+  <data name="Alliances.Changes.PowerDown" xml:space="preserve"><value>Alliance power fell {0} ({1}).</value></data>
+  <data name="Alliances.Changes.Window" xml:space="preserve"><value>Changes of the last {0} days.</value></data>
+  <data name="Alliances.CopySummary" xml:space="preserve"><value>Copy roster summary</value></data>
+  <data name="Alliances.DownloadCsv" xml:space="preserve"><value>Download CSV</value></data>
+  <data name="Alliances.Filter.Title" xml:space="preserve"><value>Filters</value></data>
+  <data name="Alliances.Filter.TitleN" xml:space="preserve"><value>Filters ({0})</value></data>
+  <data name="Alliances.Filter.Text" xml:space="preserve"><value>Name contains</value></data>
+  <data name="Alliances.Filter.Ranks" xml:space="preserve"><value>Alliance rank</value></data>
+  <data name="Alliances.Filter.TcMin" xml:space="preserve"><value>Town Center from</value></data>
+  <data name="Alliances.Filter.TcMax" xml:space="preserve"><value>Town Center to</value></data>
+  <data name="Alliances.Filter.Tier" xml:space="preserve"><value>Best troop tier</value></data>
+  <data name="Alliances.Filter.TierAtLeast" xml:space="preserve"><value>T{0} or higher</value></data>
+  <data name="Alliances.Filter.Only" xml:space="preserve"><value>Show only</value></data>
+  <data name="Alliances.Filter.Any" xml:space="preserve"><value>Any</value></data>
+  <data name="Alliances.Filter.Apply" xml:space="preserve"><value>Apply filters</value></data>
+  <data name="Alliances.Filter.Clear" xml:space="preserve"><value>Clear filters</value></data>
+  <data name="Alliances.Filter.NoMatch" xml:space="preserve"><value>No members match these filters.</value></data>
+  <data name="Alliances.Growth.TopN" xml:space="preserve"><value>Combined power of the top {0} members</value></data>
+  <data name="Alliances.Growth.NoHistory" xml:space="preserve"><value>Gainers and stallers appear once we have stored this alliance on at least two days.</value></data>
+  <data name="Alliances.Growth.Unavailable" xml:space="preserve"><value>Growth could not be read right now.</value></data>
+  <data name="Alliances.Growth.TcCoverage" xml:space="preserve"><value>Based on {0} of {1} members we can read.</value></data>
+  <data name="Alliances.History.Title" xml:space="preserve"><value>Alliance history</value></data>
+  <data name="Alliances.PartialRoster" xml:space="preserve"><value>Showing {0} of {1} members we could read.</value></data>
+  <data name="Alliances.Pulse.Title" xml:space="preserve"><value>Alliance pulse</value></data>
+  <data name="Alliances.Pulse.Thin" xml:space="preserve"><value>Pulse appears after {0} days of history.</value></data>
+  <data name="Alliances.Pulse.Movers" xml:space="preserve"><value>Movers, {0} days</value></data>
+  <data name="Alliances.Pulse.NoMovers" xml:space="preserve"><value>Nobody gained power in this window.</value></data>
+  <data name="Alliances.Pulse.Stalling" xml:space="preserve"><value>Stalling, {0} days</value></data>
+  <data name="Alliances.Pulse.Activity" xml:space="preserve"><value>Member activity</value></data>
+  <data name="Alliances.Pulse.Growth" xml:space="preserve"><value>Growth, {0} days</value></data>
+  <data name="Alliances.Pulse.Rel.Faster" xml:space="preserve"><value>Faster than the kingdom</value></data>
+  <data name="Alliances.Pulse.Rel.Slower" xml:space="preserve"><value>Slower than the kingdom</value></data>
+  <data name="Alliances.Pulse.Rel.Inline" xml:space="preserve"><value>In line with the kingdom</value></data>
+  <data name="Alliances.Quiet.Unavailable" xml:space="preserve"><value>The quiet list is not available for this alliance. It needs stored history of its roster.</value></data>
+  <data name="Alliances.Selection.Column" xml:space="preserve"><value>Select</value></data>
+  <data name="Alliances.Selection.Pick" xml:space="preserve"><value>Select {0}</value></data>
+  <data name="Alliances.Selection.Compare" xml:space="preserve"><value>Compare</value></data>
+  <data name="Alliances.Selection.Clear" xml:space="preserve"><value>Clear</value></data>
+  <data name="Alliances.Selection.Limit" xml:space="preserve"><value>Pick at most {0}</value></data>
+  <data name="Alliances.Summary.Header" xml:space="preserve"><value>{0} · Kingdom {1}</value></data>
+  <data name="Alliances.Summary.Totals" xml:space="preserve"><value>{0} members · total power {1}</value></data>
+  <data name="Alliances.Summary.Members" xml:space="preserve"><value>{0} members</value></data>
+  <data name="Alliances.Summary.Top" xml:space="preserve"><value>Top {0} by power:</value></data>
+  <data name="Alliances.Summary.Quiet" xml:space="preserve"><value>Quiet members: {0}</value></data>
+  <data name="Alliances.Tab.Roster" xml:space="preserve"><value>Roster</value></data>
+  <data name="Alliances.Tab.Changes" xml:space="preserve"><value>Changes</value></data>
+  <data name="Alliances.Tab.Quiet" xml:space="preserve"><value>Quiet</value></data>
+  <data name="Alliances.Tab.Growth" xml:space="preserve"><value>Growth</value></data>
+  <data name="Alliances.Tab.History" xml:space="preserve"><value>History</value></data>
+  <data name="Alliances.Tabs" xml:space="preserve"><value>Alliance sections</value></data>
+  <data name="Alliances.Tier" xml:space="preserve"><value>Troops</value></data>
+  <data name="Feature.alliance.roster-export.Name" xml:space="preserve"><value>Alliance roster download</value></data>
+  <data name="Feature.alliance.roster-export.Description" xml:space="preserve"><value>Downloading an alliance roster as a CSV file, in the order and with the filters on screen.</value></data>
+  <data name="Settings.Def.alliance.pulse.enabled.Label" xml:space="preserve"><value>Show the pulse strip</value></data>
+  <data name="Settings.Def.alliance.pulse.enabled.Help" xml:space="preserve"><value>The strip of movers, stalling members and growth above the tabs of an alliance page.</value></data>
+  <data name="Settings.Def.alliance.pulse.window_days.Label" xml:space="preserve"><value>Pulse window</value></data>
+  <data name="Settings.Def.alliance.pulse.window_days.Help" xml:space="preserve"><value>How many days back the pulse strip looks for movers, stalling members and growth.</value></data>
+  <data name="Settings.Def.alliance.pulse.movers_shown.Label" xml:space="preserve"><value>Movers shown</value></data>
+  <data name="Settings.Def.alliance.pulse.movers_shown.Help" xml:space="preserve"><value>How many top gainers the movers tile lists.</value></data>
+  <data name="Settings.Def.alliance.pulse.stall_percent.Label" xml:space="preserve"><value>Stalling below</value></data>
+  <data name="Settings.Def.alliance.pulse.stall_percent.Help" xml:space="preserve"><value>A member whose power moved less than this percent over the window counts as stalling.</value></data>
+  <data name="Settings.Def.alliance.pulse.min_days.Label" xml:space="preserve"><value>Days of history needed</value></data>
+  <data name="Settings.Def.alliance.pulse.min_days.Help" xml:space="preserve"><value>Stored days needed in the window before the pulse strip shows tiles, and per member before they can count as stalling.</value></data>
+  <data name="Settings.Def.alliance.roster_page_size.Label" xml:space="preserve"><value>Roster rows per page</value></data>
+  <data name="Settings.Def.alliance.roster_page_size.Help" xml:space="preserve"><value>Rows per page when the roster is larger than the show-all limit.</value></data>
+  <data name="Settings.Def.alliance.joined_badge_days.Label" xml:space="preserve"><value>Joined and New badge days</value></data>
+  <data name="Settings.Def.alliance.joined_badge_days.Help" xml:space="preserve"><value>How long a member who joined the alliance keeps the Joined badge, and a player new to our records keeps the New badge.</value></data>
+  <data name="Settings.Def.alliance.top_n_power.Label" xml:space="preserve"><value>Top members counted for power</value></data>
+  <data name="Settings.Def.alliance.top_n_power.Help" xml:space="preserve"><value>How many of the strongest members make the top-members power figure on the Growth tab (the Alliance Championship counts 20).</value></data>
+  <data name="Settings.Def.alliance.filter_text_max.Label" xml:space="preserve"><value>Longest name filter</value></data>
+  <data name="Settings.Def.alliance.filter_text_max.Help" xml:space="preserve"><value>The most characters the roster's name filter keeps.</value></data>
+  <data name="Settings.Def.alliance.roster_tc_level_max.Label" xml:space="preserve"><value>Highest Town Center level</value></data>
+  <data name="Settings.Def.alliance.roster_tc_level_max.Help" xml:space="preserve"><value>The highest Town Center level the roster filter accepts. Raise it when the game adds levels.</value></data>
+  <data name="Settings.Def.alliance.roster_tier_max.Label" xml:space="preserve"><value>Highest troop tier</value></data>
+  <data name="Settings.Def.alliance.roster_tier_max.Help" xml:space="preserve"><value>The highest troop tier the roster filter offers. Raise it when the game adds tiers.</value></data>
+  <data name="Settings.Def.alliance.summary_top_members.Label" xml:space="preserve"><value>Members in the copied summary</value></data>
+  <data name="Settings.Def.alliance.summary_top_members.Help" xml:space="preserve"><value>How many of the strongest members the copied roster summary names.</value></data>
+  <data name="Settings.Def.alliance.compare_pick_max.Label" xml:space="preserve"><value>Most members to compare from the roster</value></data>
+  <data name="Settings.Def.alliance.compare_pick_max.Help" xml:space="preserve"><value>How many members can be ticked on the roster and sent to the compare page.</value></data>
+  <data name="Settings.Def.alliance.changes_rows.Label" xml:space="preserve"><value>Changes tab rows</value></data>
+  <data name="Settings.Def.alliance.changes_rows.Help" xml:space="preserve"><value>How many events the Changes tab lists before its Show more link.</value></data>
 </root>

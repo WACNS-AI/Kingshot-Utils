@@ -340,6 +340,20 @@ public sealed class HistoryStore(IMySqlDb db, SummaryCache? cache = null, ISiteS
             .ToDictionary(g => g.Key, g => (IReadOnlyList<Point>)g.Select(r => new Point(Day(r.Day), r.Power)).ToList());
     }
 
+    /// <summary>The earliest stored snapshot day of each of these players (uids never stored are left out).</summary>
+    public async Task<IReadOnlyDictionary<long, DateOnly>> FirstDayOfAsync(IReadOnlyCollection<long> uids, CancellationToken ct)
+    {
+        if (uids.Count == 0)
+            return new Dictionary<long, DateOnly>();
+        var rows = await db.QueryAsync<MemberRow>(
+            "SELECT uid AS Uid, MIN(day) AS Day FROM player_snapshots WHERE uid IN @uids GROUP BY uid",
+            new { uids },
+            readOnly: true,
+            ct: ct
+        );
+        return rows.ToDictionary(r => r.Uid, r => Day(r.Day));
+    }
+
     /// <summary>Deletes every snapshot row older than <paramref name="before"/>; returns how many rows went.</summary>
     public async Task<int> PruneAsync(DateOnly before, CancellationToken ct)
     {
