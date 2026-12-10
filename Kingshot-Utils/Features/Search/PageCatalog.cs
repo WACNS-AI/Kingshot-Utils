@@ -58,7 +58,7 @@ public static class PageCatalog
     private static readonly Dictionary<string, (string Key, string? Gate)> Items = new(StringComparer.Ordinal)
     {
         ["home.command"] = ("home", null),
-        ["home.schedule"] = ("events", EventFeatures.Calendar),
+        ["home.schedule"] = ("events", Kingshot_Utils.Features.Schedule.ScheduleFeatures.View),
         ["home.advisor"] = ("advisor", null),
         ["codes.list"] = ("gift-codes", GiftCodeFeatures.List),
         ["alliance.mine"] = ("my-alliance", "alliance.lookup"),
@@ -68,7 +68,7 @@ public static class PageCatalog
         ["scout.search"] = ("scout-search", "player.lookup"),
         ["scout.kingdoms"] = ("kingdoms", null),
         ["scout.compare"] = ("compare", "player.compare"),
-        ["scout.targets"] = ("watchlist", HistoryFeatures.Watchlist),
+        ["scout.targets"] = ("watchlist", "intel.targets"),
         ["kvk.warroom"] = ("kvk", null),
         ["kvk.opponent"] = ("opponent", "kvk.dossier"),
         ["kvk.pairings"] = ("pairings", "kvk.matchups"),

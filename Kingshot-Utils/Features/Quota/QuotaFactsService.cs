@@ -23,7 +23,9 @@ public sealed class QuotaFactsService(
     ISettings settings,
     TimeProvider time,
     GovernorLinkStore? links = null,
-    ILogger<QuotaFactsService>? logger = null
+    ILogger<QuotaFactsService>? logger = null,
+    Intel.Targets.ITargetStats? targetStats = null,
+    Intel.Targets.TargetStore? targetStore = null
 )
 {
     public const int ObservedDays = 7;
@@ -159,8 +161,14 @@ public sealed class QuotaFactsService(
             alliances.Add((homeKid, s.HomeAllianceTag));
         var linked = s.SnapshotLinkedPlayers && links is not null ? (await links.AllGovernorIdsAsync(ct).ConfigureAwait(false)).Count : 0;
 
+        var tracked = targetStats is null ? null : await targetStats.DistinctTrackedAsync(ct).ConfigureAwait(false);
+        var members = targetStore is null ? null : await targetStore.UserDistinctCountsAsync(ct).ConfigureAwait(false);
         return QuotaFacts.Empty with
         {
+            TargetsTotal = tracked?.Total ?? 0,
+            TargetPlayers = members?.Players ?? 0,
+            TargetAlliances = members?.Alliances ?? 0,
+            TargetKingdoms = members?.Kingdoms ?? 0,
             WatchedAlliances = alliances.Count,
             WatchedPlayers = entries.Count(e => e.Kind == WatchKind.Player),
             LinkedPlayers = linked,

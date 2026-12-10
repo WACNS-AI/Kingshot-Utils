@@ -1,0 +1,9 @@
+@{
+    ViewData["Title"] = L["Removal.NotFound.Title"].Value;
+    ViewData[PageWidth.Key] = PageWidth.Reading;
+}
+
+<article class="k-legal" data-removal-notfound>
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Removal.NotFound.Title"].Value, L["Removal.NotFound.Body"].Value)' />
+    <p class="k-legal-back"><a href="~/privacy">@L["DeleteData.BackToPrivacy"]</a></p>
+</article>

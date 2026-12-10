@@ -53,10 +53,16 @@ public static class FeatureCatalog
         new("giftcodes.redeem", "everyone", FeatureGroups.Tools),
         new("events.signups", "everyone", FeatureGroups.Tools, Previewable: true),
         new("events.calendar", "everyone", FeatureGroups.Tools),
+        // S7-a: the schedule page. Migration 0094 copies the audience of events.calendar into schedule.view when no row exists, so nothing opens by accident.
+        new("schedule.view", "everyone", FeatureGroups.Tools),
+        new("schedule.personal", "signed-in", FeatureGroups.Tools),
         new("history.view", "everyone", FeatureGroups.Intel),
+        // S4-d: the change feed on the player page (and its Show more page).
+        new("history.changes", "everyone", FeatureGroups.Intel),
         new("history.watchlist", "everyone", FeatureGroups.Intel),
         new("history.quiet", "owner", FeatureGroups.Intel),
         new("bearhunt.view", "everyone", FeatureGroups.Tools),
+        new("share.chat", "everyone", FeatureGroups.Tools),
         new("insights.verdicts", "everyone", FeatureGroups.Intel),
         new("insights.percentiles", "signed-in", FeatureGroups.Intel),
         new("insights.projections", "everyone", FeatureGroups.Intel),
@@ -67,11 +73,16 @@ public static class FeatureCatalog
         new("kvk.shield-status", "signed-in", FeatureGroups.KvK, Sensitivity: FeatureSensitivity.ShieldBurn),
         new("advisor.use", "signed-in", FeatureGroups.Tools),
         new("intel.search", "everyone", FeatureGroups.Intel),
+        // S4-h: My targets (/intel/targets). Not copied from history.watchlist: that key stays the owner's Featured list.
+        new("intel.targets", "signed-in", FeatureGroups.Intel),
         new("search.live-lookup", "signed-in", FeatureGroups.Intel),
         new("changelog.view", "everyone", FeatureGroups.Site),
         new("notifications.manage", "signed-in", FeatureGroups.Account),
         // Added by S9-a: the personal Home ("My Command"). Hidden or not open to a visitor: that visitor gets the kingdom briefing.
         new("me.dashboard", "signed-in", FeatureGroups.Account),
+        // S8-e: "What we hold about you" (/account/privacy). /privacy and the removal pages stay open to everyone, always.
+        new("account.privacy", "signed-in", FeatureGroups.Account),
+        new("notifications.push", "signed-in", FeatureGroups.Account),
     ];
 
     public static FeatureDefinition? Find(string? key) => All.FirstOrDefault(f => string.Equals(f.Key, key, StringComparison.Ordinal));

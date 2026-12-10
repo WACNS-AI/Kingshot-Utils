@@ -18,11 +18,10 @@ public class EmptyStateNextStepTests
         ["Features/Kvk/Views/Kvk/Matchups.cshtml"] = "no pairings: the page's filter bar sits above",
         ["Features/Kingdoms/Views/Kingdoms/Index.cshtml"] = "the list is filled by the data refresh: the page's lookup form sits above",
         ["Features/Kingdoms/Views/Kingdoms/Leaderboard.cshtml"] = "the board is filled by the data refresh: the tabs sit above",
-        ["Features/Events/Views/Events/Index.cshtml"] = "the kingdom's own event list: the hub's kingdom form sits above",
         ["Features/GiftCodes/Views/GiftCodes/Index.cshtml"] = "no active codes: the page lists past codes below",
         ["Features/History/Views/History/Quiet.cshtml"] = "a filter result: the picker sits above",
         ["Features/Players/Views/Players/Profile.cshtml"] = "no ranks for a player: a section of a profile, not a list",
-        ["Features/Home/Views/Home/_IntelFeed.cshtml"] = "a feed card on Home: it fills as the site sees changes",
+        ["Features/Home/Views/Home/_KingdomWatch.cshtml"] = "the Kingdom watch card on Home: it fills as the site sees changes",
         ["Features/Changelog/Views/Changelog/Index.cshtml"] = "nothing published yet: entries come from the owner, a visitor has nothing to do",
     };
 
@@ -133,8 +132,8 @@ public class EmptyStateNextStepTests
     }
 
     [Theory]
-    [InlineData("Features/Events/Views/Signups/Index.cshtml", "/events")]
-    [InlineData("Features/BearHunt/Views/BearHunt/Index.cshtml", "/events")]
+    [InlineData("Features/Events/Views/Signups/Index.cshtml", "/schedule")]
+    [InlineData("Features/BearHunt/Views/BearHunt/Index.cshtml", "/schedule")]
     [InlineData("Features/History/Views/Watchlist/Index.cshtml", "/search")]
     public void The_spec_pages_point_at_their_next_step(string rel, string href)
     {

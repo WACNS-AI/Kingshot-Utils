@@ -15,6 +15,8 @@ public static class ScheduleServiceCollectionExtensions
         services.AddSingleton<IScheduleSource, KvkDaysSource>();
         services.AddSingleton<IScheduleSource, DailyResetSource>();
         services.AddSingleton<IScheduleService, ScheduleService>();
+        services.AddScoped<SchedulePageService>();
+        services.AddSingleton<ScheduleFetchService>();
         services.AddSingleton<ScheduleMappingJob>();
         services.AddHostedService(sp => sp.GetRequiredService<ScheduleMappingJob>());
         services.AddSingleton<ScheduleReminderJob>();

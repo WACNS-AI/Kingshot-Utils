@@ -14,6 +14,7 @@ public static class GameDataServiceCollectionExtensions
         services.AddSingleton<IDomainEventHandler<GameTableChanged>>(sp => sp.GetRequiredService<GameDataService>());
         services.AddSingleton<IGameTableSeedSource, AdvisorGameTableSeeds>();
         services.AddSingleton<IGameTableSeedSource, GameArtTableSeeds>();
+        services.AddSingleton<IGameTableSeedSource, OfficeGameTableSeeds>();
         services.AddSingleton<IGameArt, GameArtService>();
         services.AddHostedService<GameDataSeeder>();
         return services;

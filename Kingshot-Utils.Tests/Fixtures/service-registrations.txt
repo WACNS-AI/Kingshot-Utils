@@ -52,6 +52,12 @@ Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.GiftCo
     Scoped Kingshot_Utils.Features.GiftCodes.Redeem.QueueOnGiftCodePublished
     Scoped Kingshot_Utils.Features.Notifications.Handlers.NotifyOnGiftCodePublished
     Scoped Kingshot_Utils.Features.AdminSite.QueueInvalidation
+Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.Intel.Changes.ChangeEventRecorded>
+    Singleton factory
+Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.Intel.Targets.TargetAdded>
+    Singleton factory
+Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.Intel.Targets.TargetRemoved>
+    Singleton factory
 Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.Me.GovernorLinked>
     Singleton factory
 Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.Me.GovernorUnlinked>
@@ -85,6 +91,8 @@ Kingshot_Utils.DomainEvents.IDomainEventPublisher
     Singleton Kingshot_Utils.DomainEvents.InProcessDomainEventPublisher
 Kingshot_Utils.Features.Access.BrowseOtherGate
     Scoped Kingshot_Utils.Features.Access.BrowseOtherGate
+Kingshot_Utils.Features.Access.FeatureAcceptanceStore
+    Singleton Kingshot_Utils.Features.Access.FeatureAcceptanceStore
 Kingshot_Utils.Features.Access.FeatureAccessStore
     Singleton Kingshot_Utils.Features.Access.FeatureAccessStore
 Kingshot_Utils.Features.Access.IAccessService
@@ -190,6 +198,10 @@ Kingshot_Utils.Features.Events.SignupService
     Singleton Kingshot_Utils.Features.Events.SignupService
 Kingshot_Utils.Features.Events.WaitlistSweepJob
     Singleton Kingshot_Utils.Features.Events.WaitlistSweepJob
+Kingshot_Utils.Features.FeatureUse.FeatureUseCounter
+    Singleton Kingshot_Utils.Features.FeatureUse.FeatureUseCounter
+Kingshot_Utils.Features.FeatureUse.FeatureUseStore
+    Singleton Kingshot_Utils.Features.FeatureUse.FeatureUseStore
 Kingshot_Utils.Features.GiftCodes.CodesBadge
     Singleton Kingshot_Utils.Features.GiftCodes.CodesBadge
 Kingshot_Utils.Features.GiftCodes.GiftCodeCheckService
@@ -273,6 +285,8 @@ Kingshot_Utils.Features.Home.IBriefingSource
     Scoped Kingshot_Utils.Features.Home.EventBriefingSource
     Scoped Kingshot_Utils.Features.Home.TargetBriefingSource
     Scoped Kingshot_Utils.Features.Home.VerifyBriefingSource
+Kingshot_Utils.Features.Home.IHomeVisits
+    Singleton Kingshot_Utils.Features.Home.HomeVisits
 Kingshot_Utils.Features.Home.IMyCommand
     Scoped factory
 Kingshot_Utils.Features.Home.MyCommandService
@@ -295,8 +309,34 @@ Kingshot_Utils.Features.Intel.Changes.ChangeStore
     Singleton Kingshot_Utils.Features.Intel.Changes.ChangeStore
 Kingshot_Utils.Features.Intel.Changes.IChangeFeed
     Scoped Kingshot_Utils.Features.Intel.Changes.ChangeFeed
+Kingshot_Utils.Features.Intel.Profile.ProfileExtrasService
+    Scoped Kingshot_Utils.Features.Intel.Profile.ProfileExtrasService
+Kingshot_Utils.Features.Intel.Targets.IMyTargets
+    Scoped factory
+Kingshot_Utils.Features.Intel.Targets.ITargetStats
+    Singleton Kingshot_Utils.Features.Intel.Targets.TargetStats
+Kingshot_Utils.Features.Intel.Targets.MyTargets
+    Scoped Kingshot_Utils.Features.Intel.Targets.MyTargets
+Kingshot_Utils.Features.Intel.Targets.TargetAlertMatcher
+    Singleton Kingshot_Utils.Features.Intel.Targets.TargetAlertMatcher
+Kingshot_Utils.Features.Intel.Targets.TargetAlertStore
+    Singleton Kingshot_Utils.Features.Intel.Targets.TargetAlertStore
+Kingshot_Utils.Features.Intel.Targets.TargetCoverage
+    Singleton Kingshot_Utils.Features.Intel.Targets.TargetCoverage
+Kingshot_Utils.Features.Intel.Targets.TargetRateGate
+    Singleton Kingshot_Utils.Features.Intel.Targets.TargetRateGate
+Kingshot_Utils.Features.Intel.Targets.TargetStore
+    Singleton Kingshot_Utils.Features.Intel.Targets.TargetStore
+Kingshot_Utils.Features.Intel.Targets.TargetSummaries
+    Scoped Kingshot_Utils.Features.Intel.Targets.TargetSummaries
+Kingshot_Utils.Features.Intel.Targets.TargetsPrivacyStore
+    Singleton Kingshot_Utils.Features.Intel.Targets.TargetsPrivacyStore
+Kingshot_Utils.Features.Intel.Targets.TargetsService
+    Scoped Kingshot_Utils.Features.Intel.Targets.TargetsService
 Kingshot_Utils.Features.Intel.Troops.TroopStore
     Singleton Kingshot_Utils.Features.Intel.Troops.TroopStore
+Kingshot_Utils.Features.Kingdoms.KingdomListStore
+    Scoped Kingshot_Utils.Features.Kingdoms.KingdomListStore
 Kingshot_Utils.Features.Kingdoms.KingdomService
     Scoped Kingshot_Utils.Features.Kingdoms.KingdomService
 Kingshot_Utils.Features.Kvk.Dossier.IKvkOpponent
@@ -342,6 +382,7 @@ Kingshot_Utils.Features.Notifications.INotificationCatalog
     Singleton Kingshot_Utils.Features.Notifications.NotificationCatalog
 Kingshot_Utils.Features.Notifications.INotificationChannel
     Singleton Kingshot_Utils.Features.Notifications.Channels.InAppChannel
+    Singleton factory
 Kingshot_Utils.Features.Notifications.INotificationRenderer
     Singleton Kingshot_Utils.Features.Notifications.NotificationRenderer
 Kingshot_Utils.Features.Notifications.INotifier
@@ -372,6 +413,16 @@ Kingshot_Utils.Features.Notifications.NotifyPreferences
     Scoped Kingshot_Utils.Features.Notifications.NotifyPreferences
 Kingshot_Utils.Features.Notifications.NotifyTypeSettings
     Singleton Kingshot_Utils.Features.Notifications.NotifyTypeSettings
+Kingshot_Utils.Features.Notifications.Push.IWebPushSender
+    Singleton Kingshot_Utils.Features.Notifications.Push.WebPushSender
+Kingshot_Utils.Features.Notifications.Push.PushChannel
+    Singleton Kingshot_Utils.Features.Notifications.Push.PushChannel
+Kingshot_Utils.Features.Notifications.Push.PushKeyService
+    Singleton Kingshot_Utils.Features.Notifications.Push.PushKeyService
+Kingshot_Utils.Features.Notifications.Push.PushRateGate
+    Singleton Kingshot_Utils.Features.Notifications.Push.PushRateGate
+Kingshot_Utils.Features.Notifications.Push.PushSubscriptionStore
+    Singleton Kingshot_Utils.Features.Notifications.Push.PushSubscriptionStore
 Kingshot_Utils.Features.Plans.PlanRateSnapshot
     Singleton Kingshot_Utils.Features.Plans.PlanRateSnapshot
 Kingshot_Utils.Features.Plans.PlanService
@@ -382,12 +433,50 @@ Kingshot_Utils.Features.Privacy.IOptOutService
     Singleton Kingshot_Utils.Features.Privacy.OptOutService
 Kingshot_Utils.Features.Privacy.IPlayerPrivacy
     Singleton Kingshot_Utils.Features.Privacy.PlayerPrivacy
+Kingshot_Utils.Features.Privacy.IPrivacyStore
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+Kingshot_Utils.Features.Privacy.PrivacyService
+    Singleton Kingshot_Utils.Features.Privacy.PrivacyService
+Kingshot_Utils.Features.Privacy.RemovalReceiptSweep
+    Singleton Kingshot_Utils.Features.Privacy.RemovalReceiptSweep
 Kingshot_Utils.Features.Quota.IQuotaConsumer
     Singleton Kingshot_Utils.Crawler.CrawlerQuotaConsumer
     Singleton Kingshot_Utils.Features.GiftCodes.Redeem.RosterSyncQuotaConsumer
     Singleton Kingshot_Utils.Features.History.SnapshotQuotaConsumer
+    Singleton Kingshot_Utils.Features.Home.HomeFirstRunLinkQuotaConsumer
+    Singleton Kingshot_Utils.Features.Home.HomePageQuotaConsumer
+    Singleton Kingshot_Utils.Features.Intel.Targets.TargetsQuotaConsumer
     Singleton Kingshot_Utils.Features.Intel.Troops.TroopsQuotaConsumer
     Singleton Kingshot_Utils.Features.Quota.VisitorsQuotaConsumer
+    Singleton Kingshot_Utils.Features.Schedule.ScheduleFetchQuotaConsumer
     Singleton Kingshot_Utils.Features.Verification.VerificationQuotaConsumer
     Singleton Kingshot_Utils.MightPulse.Storage.HomeKvkScoresQuotaConsumer
     Singleton Kingshot_Utils.MightPulse.Storage.HomeRefreshQuotaConsumer
@@ -416,10 +505,14 @@ Kingshot_Utils.Features.Schedule.IScheduleSource
     Singleton Kingshot_Utils.Features.Schedule.DailyResetSource
 Kingshot_Utils.Features.Schedule.MappingApiEventTypeResolver
     Singleton Kingshot_Utils.Features.Schedule.MappingApiEventTypeResolver
+Kingshot_Utils.Features.Schedule.ScheduleFetchService
+    Singleton Kingshot_Utils.Features.Schedule.ScheduleFetchService
 Kingshot_Utils.Features.Schedule.ScheduleMappingJob
     Singleton Kingshot_Utils.Features.Schedule.ScheduleMappingJob
 Kingshot_Utils.Features.Schedule.ScheduleMappingStore
     Singleton Kingshot_Utils.Features.Schedule.ScheduleMappingStore
+Kingshot_Utils.Features.Schedule.SchedulePageService
+    Scoped Kingshot_Utils.Features.Schedule.SchedulePageService
 Kingshot_Utils.Features.Schedule.ScheduleReminderJob
     Singleton Kingshot_Utils.Features.Schedule.ScheduleReminderJob
 Kingshot_Utils.Features.Search.IUnifiedSearch
@@ -444,6 +537,17 @@ Kingshot_Utils.Features.ShareCards.ShareCardProducer
     Singleton Kingshot_Utils.Features.ShareCards.ShareCardProducer
 Kingshot_Utils.Features.ShareCards.ShareCardRenderer
     Singleton factory
+Kingshot_Utils.Features.ShareChat.ChatShareService
+    Scoped Kingshot_Utils.Features.ShareChat.ChatShareService
+Kingshot_Utils.Features.ShareChat.IChatFormatStore
+    Scoped Kingshot_Utils.Features.ShareChat.ChatFormatStore
+Kingshot_Utils.Features.ShareChat.IChatShareSource
+    Scoped Kingshot_Utils.Features.ShareChat.GiftCodesChatSource
+    Scoped Kingshot_Utils.Features.ShareChat.GiftCodeChatSource
+    Scoped Kingshot_Utils.Features.ShareChat.ScheduleItemChatSource
+    Scoped Kingshot_Utils.Features.ShareChat.ScheduleDayChatSource
+    Scoped Kingshot_Utils.Features.ShareChat.BearResultsChatSource
+    Scoped Kingshot_Utils.Features.ShareChat.LineupChatSource
 Kingshot_Utils.Features.SitePages.PlayerRemovals
     Singleton Kingshot_Utils.Features.SitePages.PlayerRemovals
 Kingshot_Utils.Features.Theming.IThemeResolver
@@ -475,6 +579,7 @@ Kingshot_Utils.GameData.IGameData
 Kingshot_Utils.GameData.IGameTableSeedSource
     Singleton Kingshot_Utils.GameData.AdvisorGameTableSeeds
     Singleton Kingshot_Utils.GameData.GameArtTableSeeds
+    Singleton Kingshot_Utils.GameData.OfficeGameTableSeeds
 Kingshot_Utils.Jobs.IJobLeadership
     Singleton Kingshot_Utils.Jobs.MySqlJobLeadership
 Kingshot_Utils.Jobs.JobStatus
@@ -548,426 +653,6 @@ Kingshot_Utils.Settings.ISettings
     Singleton factory
 Kingshot_Utils.Settings.ISiteSettingsService
     Singleton factory
-Kingshot_Utils.Settings.SettingDef
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
-    Singleton Kingshot_Utils.Settings.SettingDef (instance)
 Kingshot_Utils.Settings.SettingsGroupService
     Singleton Kingshot_Utils.Settings.SettingsGroupService
 Kingshot_Utils.Settings.SettingsSnapshot
@@ -1023,6 +708,7 @@ HOSTED SERVICES (start order)
     Kingshot_Utils.Features.Notifications.GiftCodeExpiryReminderJob
     Kingshot_Utils.Features.Schedule.ScheduleMappingJob
     Kingshot_Utils.Features.Schedule.ScheduleReminderJob
+    Kingshot_Utils.Features.FeatureUse.FeatureUseCounter
     Kingshot_Utils.Features.Changelog.ChangelogPublishJob
     Kingshot_Utils.MightPulse.ApiCallLog
     Kingshot_Utils.MightPulse.Storage.VisitorFetchLane
@@ -1032,6 +718,7 @@ HOSTED SERVICES (start order)
     Kingshot_Utils.MightPulse.Site.SiteRequestLog
     Kingshot_Utils.Features.Quota.QuotaPlanJob
     Kingshot_Utils.Features.Verification.VerificationAttemptSweep
+    Kingshot_Utils.Features.Privacy.RemovalReceiptSweep
     Kingshot_Utils.Features.GiftCodes.Runs.ClaimRunWorker
     Microsoft.AspNetCore.Hosting.GenericWebHostService
 TRYADD RESOLVED TYPES

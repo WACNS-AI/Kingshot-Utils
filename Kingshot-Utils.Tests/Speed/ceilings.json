@@ -27,6 +27,10 @@
     "queries": 5,
     "ms": 250
   },
+  "account/privacy": {
+    "queries": 20,
+    "ms": 250
+  },
   "account/verify": {
     "queries": 4,
     "ms": 250
@@ -83,6 +87,10 @@
     "queries": 6,
     "ms": 250
   },
+  "admin/feature-use": {
+    "queries": 14,
+    "ms": 250
+  },
   "admin/errors": {
     "queries": 5,
     "ms": 250
@@ -96,6 +104,10 @@
     "ms": 250
   },
   "admin/notifications": {
+    "queries": 14,
+    "ms": 250
+  },
+  "admin/notifications/push": {
     "queries": 14,
     "ms": 250
   },
@@ -165,6 +177,10 @@
   },
   "admin/languages": {
     "queries": 8,
+    "ms": 250
+  },
+  "admin/ledger": {
+    "queries": 4,
     "ms": 250
   },
   "admin/login": {
@@ -275,12 +291,8 @@
     "queries": 8,
     "ms": 250
   },
-  "events": {
-    "queries": 9,
-    "ms": 250
-  },
-  "events/{kid:int}": {
-    "queries": 3,
+  "schedule": {
+    "queries": 20,
     "ms": 250
   },
   "gift-codes": {
@@ -296,7 +308,7 @@
     "ms": 250
   },
   "kingdoms/{kid:int}": {
-    "queries": 3,
+    "queries": 5,
     "ms": 250
   },
   "kingdoms/{kid:int}/boards/{slug}": {
@@ -328,7 +340,11 @@
     "ms": 250
   },
   "players/{id}": {
-    "queries": 3,
+    "queries": 5,
+    "ms": 250
+  },
+  "players/{id}/changes": {
+    "queries": 7,
     "ms": 250
   },
   "privacy": {
@@ -343,8 +359,20 @@
     "queries": 3,
     "ms": 250
   },
+  "privacy/removal/{token}": {
+    "queries": 4,
+    "ms": 250
+  },
   "intel": {
     "queries": 3,
+    "ms": 250
+  },
+  "intel/targets": {
+    "queries": 30,
+    "ms": 250
+  },
+  "admin/targets-feeds": {
+    "queries": 12,
     "ms": 250
   },
   "intel/compare": {
@@ -375,7 +403,7 @@
     "queries": 3,
     "ms": 250
   },
-  "watchlist": {
+  "watchlist/featured": {
     "queries": 14,
     "ms": 250
   },

@@ -1,0 +1,41 @@
+@using System.Globalization
+@using System.Net
+@using Kingshot_Utils.Components
+@using Kingshot_Utils.Features.Home
+@model HomeVm
+@*
+    Kingdom watch (S9 section 4.5): the owner's Featured players and alliances whose 7-day power moved, newest first, drawn as the shared timeline
+    rows (css/v2/app/37-feed.css). Shown to visitors who have no targets of their own; a signed-in member's movers are their Alerts from my targets.
+*@
+@functions {
+    private static string Bdi(string s) => $"<bdi>{WebUtility.HtmlEncode(s)}</bdi>";
+}
+<k-card kind="glass" class="k-home-panel" data-section="feed" aria-labelledby="feed-title">
+    <h2 id="feed-title" class="k-home-title">@L["Home.KingdomWatch.Title"]</h2>
+    @if (Model.Feed.Count == 0)
+    {
+        <div data-feed-empty>
+            <partial name="K/_Empty" model='new KEmptyVm(L["HomeKc.Feed.Empty"].Value, null, null, null)' />
+        </div>
+    }
+    else
+    {
+        <div class="k-feed">
+            <ul class="k-feed__rows">
+                @foreach (var row in Model.Feed)
+                {
+                    <li class="k-feed__row" data-feed-row data-tone="warn">
+                        <span class="k-feed__icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3 17l6-6 4 4 8-8M15 7h6v6" /></svg>
+                        </span>
+                        <a class="k-feed__text" href="@row.Href" dir="auto">@Html.Raw(string.Format(CultureInfo.CurrentCulture, L[row.TitleKey].Value, Bdi(row.TitleArgs[0]), Bdi(row.TitleArgs[1])))</a>
+                        @if (row.WhenUtc is { } at)
+                        {
+                            <time class="k-feed__time" datetime="@at.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" dir="ltr">@at.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)</time>
+                        }
+                    </li>
+                }
+            </ul>
+        </div>
+    }
+</k-card>

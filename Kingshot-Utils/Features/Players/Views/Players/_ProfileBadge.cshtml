@@ -1,0 +1,33 @@
+@* One chip of the badge row. The kind picks the markers the page and the tests read: data-badge, and for a shield data-shield-state and the
+   as-of words in data-shield-asof. A gate chip is a link. Model: BadgeVm. *@
+@using Kingshot_Utils.Features.Intel.Profile
+@model BadgeVm
+@inject Kingshot_Utils.Features.Accounts.AuthProviderStore AuthProviders
+@{
+    // With no sign-in provider switched on, a sign-in link would lead nowhere: keep the chip, drop the link (as _FeatureGate does).
+    var noSignIn = Model.Href is "/signin" && !AuthProviders.GetAll().Any(p => p.Enabled);
+    var back = Context.Request.PathBase + Context.Request.Path + Context.Request.QueryString;
+    var href = Model.Href is "/signin" ? "/signin?returnUrl=" + Uri.EscapeDataString(back) : Model.Href;
+}
+@if (Model.Kind == "shield-gate" && noSignIn)
+{
+    <span class="k-chip k-chip--muted" data-badge="shield-gate">@Model.Text</span>
+}
+else if (Model.Kind == "shield-gate")
+{
+    <a class="k-chip k-chip--muted" href="@href" data-badge="shield-gate">@Model.Text</a>
+}
+else if (Model.Kind == "shield")
+{
+    <span class="k-chip k-badges__shield" data-badge="shield" data-shield-state="@Model.Tone" title="@Model.Title">
+        <span>@Model.Text</span>
+        @if (Model.AsOf is not null)
+        {
+            <span class="k-badges__asof" data-shield-asof>@Model.AsOf</span>
+        }
+    </span>
+}
+else
+{
+    <span class="k-chip@(Model.Kind == "troops-none" ? " k-chip--muted" : "")" data-badge="@Model.Kind" title="@Model.Title"><bdi>@Model.Text</bdi></span>
+}

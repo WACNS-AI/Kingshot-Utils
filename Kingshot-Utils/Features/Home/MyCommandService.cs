@@ -7,12 +7,15 @@ using Kingshot_Utils.Features.Entry;
 using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.GiftCodes;
 using Kingshot_Utils.Features.Insights;
+using Kingshot_Utils.Features.Intel.Targets;
 using Kingshot_Utils.Features.Me;
 using Kingshot_Utils.Features.Schedule;
 using Kingshot_Utils.Features.Search;
 using Kingshot_Utils.GameData;
 using Kingshot_Utils.MightPulse;
+using Kingshot_Utils.Localization;
 using Kingshot_Utils.Settings;
+using Microsoft.Extensions.Localization;
 
 namespace Kingshot_Utils.Features.Home;
 
@@ -33,6 +36,9 @@ public sealed class MyCommandService(
     IGiftCardBuilder gifts,
     IScheduleService schedule,
     IUnifiedSearch search,
+    IMyTargets targets,
+    IHomeVisits visits,
+    IStringLocalizer<SharedResource> l,
     HomeService home,
     BriefingService briefing,
     ISiteSettingsService siteSettings,
@@ -67,8 +73,14 @@ public sealed class MyCommandService(
         // The legacy page first, as it was (it may still read live data until S9-c); the new sections below never do.
         var page = await home.GetAsync(ct, includeYou: false, welcomeOnly: mode is HomeMode.Welcome or HomeMode.NotConfigured);
 
+        // The visit marker is touched once per Home view of a signed-in member with a player, before the sections are built (S9 section 4.1, step 4).
+        var previousVisit = mode == HomeMode.Command ? await TouchVisitAsync(me, ct) : null;
+
         using var stored = StoredOnly.Use();
         var player = mode == HomeMode.Command ? await GuardAsync("my player", () => PlayerAsync(me, ct)) : Section<MyPlayerVm>.Hidden;
+        var alerts = mode == HomeMode.Command
+            ? await GuardAsync("alerts from my targets", () => AlertsAsync(previousVisit, ct))
+            : Section<HomeAlertsVm>.Hidden;
         var gift = mode is HomeMode.Command or HomeMode.FirstRun or HomeMode.KingdomBriefing
             ? await GuardAsync("gift card", () => GiftAsync(me, ct))
             : Section<GiftCodes.GiftCardVm>.Hidden;
@@ -87,6 +99,7 @@ public sealed class MyCommandService(
             poll = (await TryAsync("claim poll", async () => (object)(await siteSettings.GetAsync(ct)).ClaimPollSeconds)) as int?;
         return new MyCommandVm(mode, me, gate, player, gift, kingdom, firstRun, request.JustLinked, request.CheckLater, moved, page, hero)
         {
+            Alerts = alerts,
             ClaimPollSeconds = Math.Clamp(poll ?? new SiteSettings().ClaimPollSeconds, SiteSettings.MinClaimPollSeconds, SiteSettings.MaxClaimPollSeconds),
         };
     }
@@ -147,6 +160,48 @@ public sealed class MyCommandService(
             logger.LogWarning(ex, "Home: the saved Advisor account could not be read");
             return new AdvisorStepVm(null, null);
         }
+    }
+
+    // ---------------------------------------------------------------- alerts from my targets --
+
+    /// <summary>A failure to record the visit is logged and the page shows no divider (S9 section 6.6).</summary>
+    private async Task<DateTimeOffset?> TouchVisitAsync(MeContext me, CancellationToken ct)
+    {
+        if (me.UserId is not { } userId)
+            return null;
+        try
+        {
+            return await visits.TouchAsync(userId, time.GetUtcNow(), ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogWarning(ex, "Home: the visit marker could not be recorded");
+            return null;
+        }
+    }
+
+    private async Task<Section<HomeAlertsVm>> AlertsAsync(DateTimeOffset? previousVisit, CancellationToken ct)
+    {
+        if (!await access.CanAsync(MyTargets.FeatureKey, ct))
+            return Section<HomeAlertsVm>.Hidden;
+        var now = time.GetUtcNow();
+        var windowDays = await settings.GetAsync(HomeSettings.AlertsWindowDays, ct);
+        // Read at most home.alerts.fetch_cap: enough to count what is new and to say "See all {n}", never an unbounded list.
+        var fetchCap = await settings.GetAsync(HomeSettings.AlertsFetchCap, ct);
+        var alerts = await targets.AlertsAsync(TargetAlertsSection.Since(now, windowDays), fetchCap, ct);
+        var tracking = alerts.Count > 0 || (await targets.TopAsync(1, ct)).Count > 0;
+        var vm = TargetAlertsSection.Build(
+            l,
+            alerts,
+            await settings.GetAsync(TargetSettings.AlertRosterMaxPerDay, ct),
+            previousVisit,
+            now,
+            await settings.GetAsync(HomeSettings.AlertsMaxRows, ct),
+            windowDays,
+            tracking,
+            capped: alerts.Count >= fetchCap
+        );
+        return Section<HomeAlertsVm>.Ok(vm);
     }
 
     // ---------------------------------------------------------------- gift card --

@@ -70,7 +70,7 @@
             {
                 <partial name="K/_Row" model='new KRowVm("/kvk/matchups", null, L["Kvk.Empty.TileAll"].Value, null, null, null)' />
             }
-            <partial name="K/_Row" model='new KRowVm("/events", null, L["Nav.Events"].Value, null, null, null)' />
+            <partial name="K/_Row" model='new KRowVm("/schedule", null, L["Nav.Schedule"].Value, null, null, null)' />
         </nav>
     }
     else
@@ -94,6 +94,14 @@
 @{
     // The verdict line is an insight: the owner can switch it off, and the page then states the two plain facts instead.
     ViewData["KvkVerdicts"] = await Access.CanAsync("insights.verdicts", Context.RequestAborted);
+}
+@if (Model.WarBand is { } band && band.Phase != WarBandPhase.None)
+{
+    // The war room (spec S5-b2) leads the page: the phase, its countdown and the Live pill.
+    ViewData["WarBandTitle"] = L["Kvk.WarRoom.Title", kidText].Value;
+    // The war band carries the Live marker, the countdown and the phase bar, so the scoreboard below leaves those out.
+    ViewData["WarBandShown"] = true;
+    <partial name="_WarBand" model="band" />
 }
 <partial name="_Matchup" model="k" />
 <partial name="_HeadToHead" model="k" />

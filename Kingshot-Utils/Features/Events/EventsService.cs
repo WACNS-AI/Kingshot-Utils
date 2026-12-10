@@ -9,9 +9,6 @@ public sealed record EventCategoryVm(string Name, IReadOnlyList<EventVm> Events)
 
 public sealed record EventsVm(int Kid, string? Date, int Count, IReadOnlyList<EventCategoryVm> Categories);
 
-/// <summary>View model for /events and /events/{kid}: <c>Page</c> is null on the kingdom form.</summary>
-public sealed record EventsPageVm(int? Kid, PageResult<EventsVm>? Page, string? GoValue, bool GoInvalid);
-
 /// <summary>A kingdom's events by category. Times are UTC ISO-8601 with Z, from begin_ts / end_ts (Unix seconds).</summary>
 public sealed class EventsService(IMightPulseClient client)
 {

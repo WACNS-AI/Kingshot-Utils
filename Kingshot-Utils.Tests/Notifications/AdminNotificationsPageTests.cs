@@ -33,8 +33,9 @@ public sealed class AdminNotificationsPageTests
         Assert.Contains("data-channel-counts", html);
         Assert.Contains("data-setting=\"notify.fanout.tick_seconds\"", html);
         Assert.Contains("data-setting=\"notify.cap.push.per_user_per_day\"", html);
-        // Push and Discord are not registered by the core, so they have no card yet.
-        Assert.DoesNotContain("data-channel=\"push\"", html);
+        // Web push (S6-4) has its card, off until the owner switches it on; Discord is not registered yet.
+        Assert.Contains("data-channel=\"push\"", html);
+        Assert.DoesNotContain("data-channel=\"discord_webhook\"", html);
         // The channel switches are not duplicated in the settings form.
         Assert.DoesNotContain("data-setting=\"notify.channel.inapp.enabled\"", html);
         Assert.DoesNotContain("data-notify-master-off", html);

@@ -34,7 +34,7 @@ public class WatchlistTests(WatchlistSite site) : IClassFixture<WatchlistSite>, 
         await Store.AddAllianceAsync(1241, "NAM", 125000066, null);
         await HistoryStoreTests.SeedPlayer(Env.Db, 45100435, T, 1_000_000, gid: 183828662, name: "ManOfSteel");
 
-        var (status, html) = await Env.GetAsync("/watchlist");
+        var (status, html) = await Env.GetAsync("/watchlist/featured");
 
         Assert.Equal(HttpStatusCode.OK, status);
         Assert.Contains("href=\"/players/183828662\"", html);
@@ -49,7 +49,7 @@ public class WatchlistTests(WatchlistSite site) : IClassFixture<WatchlistSite>, 
         await Store.AddPlayerAsync(183828662, 45100435, null);
         var owner = await AdminSession.SignedInAsync(Env.Site);
 
-        foreach (var url in new[] { "/watchlist", "/history/quiet" })
+        foreach (var url in new[] { "/watchlist/featured", "/history/quiet" })
         {
             var html = await (await owner.GetAsync(url)).Content.ReadAsStringAsync();
 
@@ -128,10 +128,10 @@ public class WatchlistTests(WatchlistSite site) : IClassFixture<WatchlistSite>, 
             "/watchlist/add",
             new(fields) { ["returnUrl"] = "https://evil.example/" }
         );
-        Assert.Equal("/watchlist", outside.Headers.Location!.OriginalString);
+        Assert.Equal("/watchlist/featured", outside.Headers.Location!.OriginalString);
 
         var removed = await owner.PostFormAsync(
-            "/watchlist",
+            "/watchlist/featured",
             "/watchlist/remove",
             new() { ["id"] = entry.Id.ToString(System.Globalization.CultureInfo.InvariantCulture) }
         );
@@ -155,12 +155,12 @@ public class WatchlistTests(WatchlistSite site) : IClassFixture<WatchlistSite>, 
         Assert.Equal(2, (await Store.ListAsync()).Count);
 
         // Each row of the watchlist has a remove form carrying its id and where to come back to.
-        var list = (await owner.GetAsync("/watchlist")).Content.ReadAsStringAsync().Result;
+        var list = (await owner.GetAsync("/watchlist/featured")).Content.ReadAsStringAsync().Result;
         var removes = RenderedForm.With(list, "/watchlist/remove");
         Assert.Equal(2, removes.Count);
         Assert.All(removes, r => Assert.Equal(["id", "returnUrl"], r.Offered));
         foreach (var remove in removes)
-            Assert.Equal(HttpStatusCode.Redirect, (await remove.SubmitAsync(owner, "/watchlist")).StatusCode);
+            Assert.Equal(HttpStatusCode.Redirect, (await remove.SubmitAsync(owner, "/watchlist/featured")).StatusCode);
         Assert.Empty(await Store.ListAsync());
     }
 
@@ -173,7 +173,7 @@ public class WatchlistTests(WatchlistSite site) : IClassFixture<WatchlistSite>, 
         await HistoryStoreTests.SeedPlayer(Env.Db, 45100435, T, 1_500_000, gid: 183828662, name: "ManOfSteel");
         await HistoryStoreTests.SeedPlayer(Env.Db, 5, T, 7, gid: 55555555, name: "OnlyToday");
 
-        var html = (await Env.GetAsync("/watchlist")).Html;
+        var html = (await Env.GetAsync("/watchlist/featured")).Html;
 
         Assert.Contains("&#x2B;500K", html);
         Assert.Matches("OnlyToday</span>\\s*<span class=\"k-row__meta\" dir=\"auto\">[^<]*<bdi[^>]*>Not available</bdi>", html);
@@ -189,7 +189,7 @@ public class WatchlistTests(WatchlistSite site) : IClassFixture<WatchlistSite>, 
         await HistoryStoreTests.SeedPlayer(Env.Db, 6, T.AddDays(-7), 2_000_000, gid: 66666666, name: "Faller");
         await HistoryStoreTests.SeedPlayer(Env.Db, 6, T, 1_000_000, gid: 66666666, name: "Faller");
 
-        var html = (await Env.GetAsync("/watchlist")).Html;
+        var html = (await Env.GetAsync("/watchlist/featured")).Html;
 
         Assert.Contains("Players and alliances the site follows every day", html);
         Assert.Matches("<bdi dir=\"ltr\" class=\"k-hist-change\" data-sign=\"1\"><span class=\"k-sr\">Up</span>&#x2B;500K</bdi>", html);
@@ -208,15 +208,15 @@ public class WatchlistTests(WatchlistSite site) : IClassFixture<WatchlistSite>, 
             for (var i = 1; i <= 3; i++)
                 await Store.AddAllianceAsync(2000 + i, "A" + i, null, null);
 
-            var first = (await Env.GetAsync("/watchlist")).Html;
+            var first = (await Env.GetAsync("/watchlist/featured")).Html;
             Assert.Equal(2, WatchRows(first, "player"));
             Assert.Equal(2, WatchRows(first, "alliance"));
 
-            var pp3 = (await Env.GetAsync("/watchlist?pp=3")).Html;
+            var pp3 = (await Env.GetAsync("/watchlist/featured?pp=3")).Html;
             Assert.Equal(1, WatchRows(pp3, "player"));
             Assert.Equal(2, WatchRows(pp3, "alliance"));
 
-            var ap2 = (await Env.GetAsync("/watchlist?ap=2")).Html;
+            var ap2 = (await Env.GetAsync("/watchlist/featured?ap=2")).Html;
             Assert.Equal(2, WatchRows(ap2, "player"));
             Assert.Equal(1, WatchRows(ap2, "alliance"));
         }

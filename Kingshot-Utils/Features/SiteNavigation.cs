@@ -49,7 +49,7 @@ public static class SiteNavigation
             "home",
             [
                 new("home.command", "/", "Nav.MyCommand"),
-                new("home.schedule", "/events", "Nav.Schedule"),
+                new("home.schedule", "/schedule", "Nav.Schedule"),
                 new("home.advisor", "/advisor", "Nav.Advisor", SignedInOnly: true),
             ]
         ),
@@ -75,7 +75,7 @@ public static class SiteNavigation
                 new("scout.search", "/intel", "Nav.Search"),
                 new("scout.kingdoms", "/kingdoms", "Nav.Kingdoms"),
                 new("scout.compare", "/intel/compare", "Nav.Compare"),
-                new("scout.targets", "/watchlist", "Nav.Targets"),
+                new("scout.targets", "/intel/targets", "Nav.Targets"),
             ]
         ),
         new(

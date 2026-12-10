@@ -16,10 +16,16 @@ public class LegacyRedirectRuleTests
     private static LegacyRedirect? Hit(string url, LegacyOptions? options = null, bool pending = false)
     {
         var parts = url.Split('?', 2);
-        var query = parts.Length == 1
-            ? []
-            : Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(parts[1]).SelectMany(q => q.Value.Select(v => new KeyValuePair<string, string>(q.Key, v ?? ""))).ToList();
-        return pending ? LegacyRedirects.MatchPending(parts[0], query, options ?? LegacyOptions.Default) : LegacyRedirects.Match(parts[0], query, options ?? LegacyOptions.Default);
+        var query =
+            parts.Length == 1
+                ? []
+                : Microsoft
+                    .AspNetCore.WebUtilities.QueryHelpers.ParseQuery(parts[1])
+                    .SelectMany(q => q.Value.Select(v => new KeyValuePair<string, string>(q.Key, v ?? "")))
+                    .ToList();
+        return pending
+            ? LegacyRedirects.MatchPending(parts[0], query, options ?? LegacyOptions.Default)
+            : LegacyRedirects.Match(parts[0], query, options ?? LegacyOptions.Default);
     }
 
     private static (int Status, string Location) Answer(string url, LegacyOptions? options = null)
@@ -45,6 +51,9 @@ public class LegacyRedirectRuleTests
     [InlineData("/kingdoms/go?kid=%201241%20", 302, "/kingdoms/1241")]
     [InlineData("/kvk/go?kid=1241", 302, "/kvk/1241")]
     [InlineData("/plans", 302, "/account")]
+    // S4-h: the watchlist is now My targets; the owner's Featured list moved to /watchlist/featured.
+    [InlineData("/watchlist", 301, "/intel/targets")]
+    [InlineData("/watchlist?x=1", 301, "/intel/targets?x=1")]
     // S3-c: the Intel page searches, so the search paths and the text forms of the lookups are active.
     [InlineData("/search?q=x", 301, "/intel?q=x")]
     [InlineData("/players/search?q=x&page=2", 301, "/intel?type=players&q=x&page=2")]
@@ -68,7 +77,8 @@ public class LegacyRedirectRuleTests
     [Theory]
     [InlineData("/Scout/?type=players", "/intel?type=players")]
     [InlineData("/scout/", "/intel")]
-    public void The_path_is_exact_but_not_case_sensitive_and_takes_one_trailing_slash(string url, string location) => Assert.Equal(location, Answer(url).Location);
+    public void The_path_is_exact_but_not_case_sensitive_and_takes_one_trailing_slash(string url, string location) =>
+        Assert.Equal(location, Answer(url).Location);
 
     [Theory]
     [InlineData("/players/lookup?id=183828662&utm_source=a", "/players/183828662?utm_source=a")]
@@ -100,10 +110,6 @@ public class LegacyRedirectRuleTests
     public void Routes_that_still_serve_pages_and_other_paths_are_not_caught(string url) => Assert.Null(Hit(url));
 
     [Theory]
-    [InlineData("/events")]
-    [InlineData("/events/1241")]
-    [InlineData("/events/go?kid=1241")]
-    [InlineData("/watchlist")]
     [InlineData("/history/quiet?a=1241/NAM")]
     public void Pending_rows_are_not_served(string url)
     {
@@ -114,14 +120,17 @@ public class LegacyRedirectRuleTests
     [Theory]
     [InlineData("/events", "/schedule")]
     [InlineData("/events/1241", "/schedule?kingdom=1241")]
+    [InlineData("/events/1241?view=week", "/schedule?kingdom=1241&view=week")]
     [InlineData("/events/go?kid=1241", "/schedule?kingdom=1241")]
     [InlineData("/events/go?kid=abc", "/schedule")]
-    [InlineData("/watchlist", "/intel/targets")]
+    public void The_events_rows_answer_the_schedule_page(string url, string location) => Assert.Equal(location, Answer(url).Location);
+
+    [Theory]
     [InlineData("/history/quiet?a=1241/NAM", "/alliances/1241/NAM?tab=quiet")]
     public void Pending_rows_know_their_targets(string url, string location) => Assert.Equal(location, Hit(url, pending: true)!.Location);
 
     [Fact]
-    public void Events_with_a_non_numeric_segment_is_not_a_kingdom_row() => Assert.Null(Hit("/events/abc", pending: true));
+    public void Events_with_a_non_numeric_segment_is_not_a_kingdom_row() => Assert.Null(Hit("/events/abc"));
 
     [Fact]
     public void Suggest_answers_308_so_an_old_cached_page_keeps_working()
@@ -154,7 +163,19 @@ public class LegacyRedirectRuleTests
     public void No_visitor_input_ever_reaches_the_path_of_a_target(string evil)
     {
         var e = Uri.EscapeDataString(evil);
-        foreach (var url in new[] { $"/players/lookup?id={e}", $"/kingdoms/go?kid={e}", $"/kvk/go?kid={e}", $"/alliances/lookup?kid={e}&tag={e}", $"/alliances/lookup?kid=12&tag={e}", $"/scout?type={e}", $"/search?q={e}", "/alliances/lookup?kid=12&tag=" + e[..Math.Min(3, e.Length)] })
+        foreach (
+            var url in new[]
+            {
+                $"/players/lookup?id={e}",
+                $"/kingdoms/go?kid={e}",
+                $"/kvk/go?kid={e}",
+                $"/alliances/lookup?kid={e}&tag={e}",
+                $"/alliances/lookup?kid=12&tag={e}",
+                $"/scout?type={e}",
+                $"/search?q={e}",
+                "/alliances/lookup?kid=12&tag=" + e[..Math.Min(3, e.Length)],
+            }
+        )
         {
             var hit = Hit(url);
             if (hit is null)
@@ -171,10 +192,28 @@ public class LegacyRedirectRuleTests
     {
         var urls = new[]
         {
-            "/scout", "/scout?type=players", "/scout?type=alliances&compare=1&a=1:A&b=2:B", "/players", "/alliances", "/search?q=x", "/players/search?q=x", "/alliances/search?q=x",
-            "/players/lookup?id=183828662", "/alliances/lookup?kid=1241&tag=NAM", "/kingdoms/go?kid=1241",
-            "/kvk/go?kid=1241", "/plans", "/events", "/events/1241", "/events/go?kid=1241", "/watchlist", "/history/quiet?a=1241/NAM", "/history/quiet",
-            "/search/suggest?q=x", "/players/suggest?q=x", "/alliances/suggest?q=x",
+            "/scout",
+            "/scout?type=players",
+            "/scout?type=alliances&compare=1&a=1:A&b=2:B",
+            "/players",
+            "/alliances",
+            "/search?q=x",
+            "/players/search?q=x",
+            "/alliances/search?q=x",
+            "/players/lookup?id=183828662",
+            "/alliances/lookup?kid=1241&tag=NAM",
+            "/kingdoms/go?kid=1241",
+            "/kvk/go?kid=1241",
+            "/plans",
+            "/events",
+            "/events/1241",
+            "/events/go?kid=1241",
+            "/watchlist",
+            "/history/quiet?a=1241/NAM",
+            "/history/quiet",
+            "/search/suggest?q=x",
+            "/players/suggest?q=x",
+            "/alliances/suggest?q=x",
         };
         foreach (var url in urls)
         {
@@ -191,7 +230,10 @@ public class LegacyRedirectRuleTests
     {
         var patterns = LegacyRedirects.Active.Concat(LegacyRedirects.Pending).Select(r => r.Pattern).ToList();
         Assert.Equal(patterns.Count, patterns.Distinct().Count());
-        Assert.All(LegacyRedirects.Active.Concat(LegacyRedirects.Pending), r => Assert.Contains(r.Pattern.Split('/')[1], LegacyRedirects.FirstSegments));
+        Assert.All(
+            LegacyRedirects.Active.Concat(LegacyRedirects.Pending),
+            r => Assert.Contains(r.Pattern.Split('/')[1], LegacyRedirects.FirstSegments)
+        );
     }
 
     [Fact]
@@ -244,12 +286,19 @@ public class LegacyRedirectMiddlewareTests(LegacyRedirectSite env) : IClassFixtu
     }
 
     [Theory]
-    [InlineData("/scout?type=alliances&compare=1&a=1241:NAM&b=1242:ABC&utm_source=chat", 301, "/intel/compare?type=alliances&a=1241%3ANAM&b=1242%3AABC&utm_source=chat")]
+    [InlineData(
+        "/scout?type=alliances&compare=1&a=1241:NAM&b=1242:ABC&utm_source=chat",
+        301,
+        "/intel/compare?type=alliances&a=1241%3ANAM&b=1242%3AABC&utm_source=chat"
+    )]
     [InlineData("/players/lookup?id=183828662", 302, "/players/183828662")]
     [InlineData("/kingdoms/go?kid=1241", 302, "/kingdoms/1241")]
     [InlineData("/kvk/go?kid=1241", 302, "/kvk/1241")]
     [InlineData("/alliances", 301, "/intel?type=alliances")]
     [InlineData("/plans", 302, "/account")]
+    // S4-h: the watchlist is now My targets; the owner's Featured list moved to /watchlist/featured.
+    [InlineData("/watchlist", 301, "/intel/targets")]
+    [InlineData("/watchlist?x=1", 301, "/intel/targets?x=1")]
     public async Task An_old_address_answers_the_stated_status_and_target_in_one_hop(string url, int status, string location)
     {
         using var response = await SendAsync(url);
@@ -316,7 +365,10 @@ public class LegacyRedirectMiddlewareTests(LegacyRedirectSite env) : IClassFixtu
     {
         foreach (var url in new[] { "/players/search?q=x", "/scout", "/players/lookup?id=183828662", "/plans" })
         {
-            using var request = new HttpRequestMessage(HttpMethod.Post, url) { Content = new FormUrlEncodedContent(new Dictionary<string, string>()) };
+            using var request = new HttpRequestMessage(HttpMethod.Post, url)
+            {
+                Content = new FormUrlEncodedContent(new Dictionary<string, string>()),
+            };
             using var response = await env.Guest.SendAsync(request);
             Assert.False((int)response.StatusCode is >= 300 and < 400, $"POST {url}: {(int)response.StatusCode}");
         }
@@ -328,8 +380,7 @@ public class LegacyRedirectMiddlewareTests(LegacyRedirectSite env) : IClassFixtu
     [InlineData("/kingdoms")]
     [InlineData("/kvk/matchups")]
     [InlineData("/intel")]
-    [InlineData("/events")]
-    [InlineData("/watchlist")]
+    [InlineData("/watchlist/featured")]
     public async Task Pages_that_still_serve_answer_as_before(string url)
     {
         using var response = await SendAsync(url);
@@ -340,19 +391,26 @@ public class LegacyRedirectMiddlewareTests(LegacyRedirectSite env) : IClassFixtu
     public async Task Pending_rows_leave_the_old_pages_working()
     {
         using var goToEvents = await SendAsync("/events/go?kid=1241");
-        Assert.Contains("/events/1241", goToEvents.Headers.Location!.OriginalString);
+        Assert.Equal("/schedule?kingdom=1241", goToEvents.Headers.Location!.OriginalString);
     }
 
     [Fact]
     public void A_pending_row_whose_target_now_exists_must_move_to_active()
     {
-        var endpoints = env.Site.Factory.Services.GetRequiredService<EndpointDataSource>()
+        var endpoints = env
+            .Site.Factory.Services.GetRequiredService<EndpointDataSource>()
             .Endpoints.OfType<RouteEndpoint>()
             .Where(e => e.Metadata.GetMetadata<ControllerActionDescriptor>() is not null)
             .Select(e => e.RoutePattern.RawText!.Trim('/').ToLowerInvariant())
             .ToList();
-        var done = LegacyRedirects.Pending.Where(r => r.TargetProbe is not null && endpoints.Contains(r.TargetProbe.Trim('/').ToLowerInvariant())).Select(r => r.Pattern).ToList();
-        Assert.True(done.Count == 0, "These pending rows now have their target: move them to LegacyRedirects.Active: " + string.Join(", ", done));
+        var done = LegacyRedirects
+            .Pending.Where(r => r.TargetProbe is not null && endpoints.Contains(r.TargetProbe.Trim('/').ToLowerInvariant()))
+            .Select(r => r.Pattern)
+            .ToList();
+        Assert.True(
+            done.Count == 0,
+            "These pending rows now have their target: move them to LegacyRedirects.Active: " + string.Join(", ", done)
+        );
     }
 
     [Fact]

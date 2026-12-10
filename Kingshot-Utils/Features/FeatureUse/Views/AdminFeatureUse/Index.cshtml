@@ -1,0 +1,146 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.FeatureUse
+@using Kingshot_Utils.Features.FeatureUse.Controllers
+@using Kingshot_Utils.Features.Search
+@model AdminFeatureUseVm
+@{
+    ViewData["Title"] = L["Admin.FeatureUse.Title"].Value;
+    var inv = CultureInfo.InvariantCulture;
+    var report = Model.Report;
+    string N(long v) => v.ToString("N0", inv);
+    string FeatureLabel(string key)
+    {
+        var row = PageCatalog.Rows.FirstOrDefault(r => r.Key == key);
+        return row is not null && !L[row.LabelKey].ResourceNotFound ? L[row.LabelKey].Value : key;
+    }
+    string RoleLabel(string role) => L[$"Admin.FeatureUse.Role.{role}"].ResourceNotFound ? role : L[$"Admin.FeatureUse.Role.{role}"].Value;
+    var langs = report.ByLang.Select(p => p.Key).ToList();
+    if (Model.Lang is { } picked && !langs.Contains(picked))
+        langs.Add(picked);
+}
+<div class="k-gx">
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Admin.FeatureUse.Title"].Value, L["Admin.FeatureUse.Help"].Value, null, null)' />
+    @if (!Model.Enabled)
+    {
+        <div data-feature-use-off>
+            <partial name="K/_Notice" model='new KNoticeVm("info", L["Admin.FeatureUse.Off"].Value, null)' />
+        </div>
+    }
+
+    <k-card>
+        <form method="get" action="/admin/feature-use" class="k-adm-form" role="search">
+            <div class="k-adm-filters">
+                <k-field label="@L["Admin.FeatureUse.Weeks"].Value">
+                    <input id="f-weeks" name="weeks" type="number" min="1" max="@AdminFeatureUseController.MaxWeeks" value="@Model.Weeks" />
+                </k-field>
+                <k-field label="@L["Admin.FeatureUse.Language"].Value">
+                    <select id="f-lang" name="lang">
+                        <option value="" selected="@(Model.Lang is null)">@L["Admin.FeatureUse.All"]</option>
+                        @foreach (var code in langs)
+                        {
+                            <option value="@code" selected="@(Model.Lang == code)">@code</option>
+                        }
+                    </select>
+                </k-field>
+                <k-field label="@L["Admin.FeatureUse.RoleFilter"].Value">
+                    <select id="f-role" name="role">
+                        <option value="" selected="@(Model.Role is null)">@L["Admin.FeatureUse.All"]</option>
+                        @foreach (var role in FeatureUseClassifier.RoleNames)
+                        {
+                            <option value="@role" selected="@(Model.Role == role)">@RoleLabel(role)</option>
+                        }
+                    </select>
+                </k-field>
+                <div class="k-adm-actions">
+                    <k-button type="submit">@L["Admin.Log.Filter"]</k-button>
+                    <k-button kind="glass" href="/admin/feature-use">@L["Admin.Log.Clear"]</k-button>
+                </div>
+            </div>
+        </form>
+    </k-card>
+
+    <div class="k-adm-stats" role="group" aria-label="@L["Admin.FeatureUse.Totals"]">
+        <k-card data-stat="views"><partial name="K/_Stat" model='new KStatVm(L["Admin.FeatureUse.Views"].Value, N(report.Total), null, 0, null)' /></k-card>
+        <k-card data-stat="features"><partial name="K/_Stat" model='new KStatVm(L["Admin.FeatureUse.Features"].Value, N(report.Lines.Count), null, 0, null)' /></k-card>
+    </div>
+
+    <section class="k-card k-gx-sec" aria-label="@L["Admin.FeatureUse.PerWeek"]">
+        <h2 class="k-gx-sub">@L["Admin.FeatureUse.PerWeek"]</h2>
+        @if (report.Lines.Count == 0)
+        {
+            <p class="k-adm-small" data-feature-use-empty>@L["Admin.FeatureUse.Empty"]</p>
+        }
+        else
+        {
+            <k-table caption="@L["Admin.FeatureUse.PerWeek"].Value">
+                <thead>
+                    <tr>
+                        <th>@L["Admin.FeatureUse.Feature"]</th>
+                        @foreach (var week in report.Weeks)
+                        {
+                            <th class="k-num" dir="ltr">@week.ToString("MM-dd", inv)</th>
+                        }
+                        <th class="k-num">@L["Admin.FeatureUse.Total"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var line in report.Lines)
+                    {
+                        <tr data-feature-row="@line.Feature">
+                            <th>@FeatureLabel(line.Feature)</th>
+                            @foreach (var hits in line.PerWeek)
+                            {
+                                <td class="k-num">@N(hits)</td>
+                            }
+                            <td class="k-num">@N(line.Total)</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th>@L["Admin.FeatureUse.Total"]</th>
+                        @foreach (var total in report.WeekTotals)
+                        {
+                            <td class="k-num">@N(total)</td>
+                        }
+                        <td class="k-num">@N(report.Total)</td>
+                    </tr>
+                </tfoot>
+            </k-table>
+        }
+    </section>
+
+    <section class="k-card k-gx-sec" aria-label="@L["Admin.FeatureUse.Split"]">
+        <h2 class="k-gx-sub">@L["Admin.FeatureUse.Split"]</h2>
+        <div class="k-adm-stats">
+            <div data-feature-use-langs>
+                <k-table caption="@L["Admin.FeatureUse.Language"].Value">
+                    <thead><tr><th>@L["Admin.FeatureUse.Language"]</th><th class="k-num">@L["Admin.FeatureUse.Views"]</th></tr></thead>
+                    <tbody>
+                        @foreach (var pair in report.ByLang)
+                        {
+                            <tr><th dir="ltr">@pair.Key</th><td class="k-num">@N(pair.Value)</td></tr>
+                        }
+                    </tbody>
+                </k-table>
+            </div>
+            <div data-feature-use-roles>
+                <k-table caption="@L["Admin.FeatureUse.RoleFilter"].Value">
+                    <thead><tr><th>@L["Admin.FeatureUse.RoleFilter"]</th><th class="k-num">@L["Admin.FeatureUse.Views"]</th></tr></thead>
+                    <tbody>
+                        @foreach (var pair in report.ByRole)
+                        {
+                            <tr><th>@RoleLabel(pair.Key)</th><td class="k-num">@N(pair.Value)</td></tr>
+                        }
+                    </tbody>
+                </k-table>
+            </div>
+        </div>
+    </section>
+
+    <section class="k-card k-gx-sec" aria-label="@L["Admin.FeatureUse.Settings"]">
+        <h2 class="k-gx-sub">@L["Admin.FeatureUse.Settings"]</h2>
+        <p class="k-adm-small">@L["Admin.FeatureUse.Privacy"]</p>
+        <settings-group group="feature_use" return-url="/admin/feature-use" />
+    </section>
+</div>
