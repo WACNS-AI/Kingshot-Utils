@@ -95,6 +95,12 @@
     // The verdict line is an insight: the owner can switch it off, and the page then states the two plain facts instead.
     ViewData["KvkVerdicts"] = await Access.CanAsync("insights.verdicts", Context.RequestAborted);
 }
+@if (Model.WarBand is { } band && band.Phase != WarBandPhase.None)
+{
+    // The war room (spec S5-b2) leads the page: the phase, its countdown and the Live pill.
+    ViewData["WarBandTitle"] = L["Kvk.WarRoom.Title", kidText].Value;
+    <partial name="_WarBand" model="band" />
+}
 <partial name="_Matchup" model="k" />
 <partial name="_HeadToHead" model="k" />
 

@@ -44,6 +44,55 @@
     --_t: 0.65;
   }
 
+  /* The live edge (G6, spec S5-b2): during prep and battle a 2 px line in the mood colour on the top bar's bottom and the tab bar's top.
+     It breathes over 4 s when motion is welcome; kvk.warroom.chrome_glow off (data-live-edge="off") hides it. */
+  [data-mood="prep"] {
+    --k-live-edge: var(--k-warn);
+  }
+
+  [data-mood="battle"] {
+    --k-live-edge: var(--k-loss);
+  }
+
+  .k-topbar::after,
+  .k-tabbar::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    block-size: 2px;
+    background: var(--k-live-edge, transparent);
+    pointer-events: none;
+  }
+
+  .k-topbar::after {
+    inset-block-end: 0;
+  }
+
+  .k-tabbar::after {
+    inset-block-start: 0;
+    inset-inline: 1.5rem;
+  }
+
+  [data-live-edge="off"] {
+    --k-live-edge: transparent;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .k-topbar::after,
+    .k-tabbar::after {
+      animation: k-live-edge-breathe 4s ease-in-out infinite alternate;
+    }
+  }
+
+  @keyframes k-live-edge-breathe {
+    from {
+      opacity: 0.45;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
   .k-aurora-blob {
     position: absolute;
     inline-size: 75vmax;

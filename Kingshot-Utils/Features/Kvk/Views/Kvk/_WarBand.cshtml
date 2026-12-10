@@ -1,0 +1,47 @@
+@using System.Globalization
+@using Kingshot_Utils.Components
+@using Kingshot_Utils.Features.Kvk
+@model WarBandVm
+@{
+    // The phase bar: draw, one step per prep day, battle, result. The current step is "now", the ones before it "done".
+    var steps = new List<KPhaseStep>();
+    var current = Model.StepIndex;
+    for (var i = 0; i < Model.StepCount; i++)
+    {
+        var label = i switch
+        {
+            0 => L["Kvk.WarRoom.Phase.Draw"].Value,
+            _ when i <= Model.DayCount => L["Kvk.WarRoom.Phase.Prep", i.ToString(CultureInfo.InvariantCulture)].Value,
+            _ when i == Model.DayCount + 1 => L["Kvk.WarRoom.Phase.Battle"].Value,
+            _ => L["Kvk.WarRoom.Phase.Result"].Value,
+        };
+        steps.Add(new KPhaseStep(label, i < current ? "done" : i == current ? "now" : "next"));
+    }
+    var bar = new KPhaseBarVm(steps);
+    var phaseName = steps[Math.Min(current, steps.Count - 1)].Label;
+    var line = Model.CountdownLive
+        ? L["Kvk.WarRoom.EndsIn", phaseName].Value
+        : L["Kvk.WarRoom.Next", (Model.NextDay ?? 0).ToString(CultureInfo.InvariantCulture)].Value;
+    var won = Model.DaysWon.ToString(CultureInfo.InvariantCulture);
+    var lost = Model.DaysLost.ToString(CultureInfo.InvariantCulture);
+}
+<section class="k-kvk-warband" data-warband="@Model.Phase.ToString().ToLowerInvariant()" data-live="@(Model.Live ? "on" : "off")" aria-label="@ViewData["WarBandTitle"]">
+    <partial name="K/_PhaseBar" model="bar" />
+    <div class="k-kvk-warband__meta">
+        @if (Model.Live)
+        {
+            <span class="k-kvk-live" data-warband-live>@L["Kvk.Live"]</span>
+        }
+        @if (Model.CountdownUtc is { } until)
+        {
+            <p class="k-kvk-warband__line">@line</p>
+            <partial name="K/_Countdown" model="new KCountdownVm(until, false, line)" />
+        }
+        @if (Model.Phase == WarBandPhase.Result && Model.DaysWon != Model.DaysLost)
+        {
+            <p class="k-kvk-warband__result k-num" dir="ltr" data-warband-result>
+                @(Model.DaysWon > Model.DaysLost ? L["Kvk.WarRoom.Result.Won", won, lost].Value : L["Kvk.WarRoom.Result.Lost", won, lost].Value)
+            </p>
+        }
+    </div>
+</section>
