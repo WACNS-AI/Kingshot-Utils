@@ -12,7 +12,7 @@ public sealed class HomeJourney(JourneySite site, Browser browser) : IJourney
         JourneyPage.RunAsync(browser, site.BaseUrl, width, language, nameof(HomeJourney), async journey =>
         {
             await journey.GotoAsync("/");
-            await Expect(journey.Page.GetByRole(AriaRole.Heading, new() { Name = journey.Pick("Your kingdom at a glance", "مملكتك في لمحة"), Exact = true }))
+            await Expect(journey.Page.GetByRole(AriaRole.Heading, new() { Name = journey.Pick("My Command", "قيادتي"), Exact = true }))
                 .ToBeVisibleAsync();
 
             // Each tab opens its own page; a tab that opens a menu holds the page to go to (see OpenTabAsync).
@@ -24,7 +24,7 @@ public sealed class HomeJourney(JourneySite site, Browser browser) : IJourney
 
             var other = language == "ar" ? "en" : "ar";
             await journey.SwitchLanguageAsync(other);
-            await Expect(journey.Page.GetByRole(AriaRole.Heading, new() { Name = journey.Pick("Your kingdom at a glance", "مملكتك في لمحة"), Exact = true }))
+            await Expect(journey.Page.GetByRole(AriaRole.Heading, new() { Name = journey.Pick("My Command", "قيادتي"), Exact = true }))
                 .ToBeVisibleAsync();
             Assert.Equal(other == "ar" ? "rtl" : "ltr", await journey.Page.EvaluateAsync<string>("document.documentElement.dir"));
 

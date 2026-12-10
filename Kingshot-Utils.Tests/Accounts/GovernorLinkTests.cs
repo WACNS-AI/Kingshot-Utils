@@ -43,7 +43,8 @@ public class GovernorLinkTests
     private static Task<GovernorLink?> StoredAsync(SiteFactory f, long userId) =>
         f.Services.GetRequiredService<GovernorLinkStore>().GetAsync(userId);
 
-    private static string YouBlock(string html) => html.Split("data-section=\"you\"")[1].Split("</section>")[0];
+    /// <summary>The "My player" card of Home (S9-a): from its marker to the end of its card.</summary>
+    private static string YouBlock(string html) => html.Split("data-section=\"my-player\"")[1].Split("</section>")[0];
 
     [Fact]
     public async Task Linking_stores_the_id_and_home_opens_with_the_player()
@@ -63,7 +64,6 @@ public class GovernorLinkTests
         var homeRes = await player.GetAsync("/");
         Assert.Equal(HttpStatusCode.OK, homeRes.StatusCode);
         var you = YouBlock(await homeRes.Content.ReadAsStringAsync());
-        Assert.Contains("data-stat=\"you-power\"", you);
         Assert.Contains($"href=\"/players/{Gid}\"", you);
         Assert.DoesNotContain("erified", you); // "Your player", never "verified"
     }
@@ -76,9 +76,11 @@ public class GovernorLinkTests
         var player = await SignInAsync(f);
 
         var home = await (await player.GetAsync("/")).Content.ReadAsStringAsync();
-        Assert.DoesNotContain("data-section=\"you\"", home);
-        Assert.Contains("data-home-you=\"none\"", home);
-        Assert.DoesNotContain("data-home-you", await (await new UserSession(f).GetAsync("/")).Content.ReadAsStringAsync());
+        // No player yet: the first run (one field) takes the place of My player; a visitor who is not signed in gets neither.
+        Assert.DoesNotContain("data-section=\"my-player\"", home);
+        Assert.Contains("data-first-run-form", home);
+        var signedOut = await (await new UserSession(f).GetAsync("/")).Content.ReadAsStringAsync();
+        Assert.DoesNotContain("data-first-run", signedOut);
     }
 
     [Fact]
@@ -166,7 +168,9 @@ public class GovernorLinkTests
         await LinkAsync(player, Gid);
 
         var home = await (await player.GetAsync("/")).Content.ReadAsStringAsync();
-        Assert.Contains("data-stat=\"you-gift-codes\" data-count=\"1\"", YouBlock(home));
+        // The gift card stands on the shared builder now: a linked player who is not registered for auto-redeem sees the active count and the way to register.
+        Assert.Contains("id=\"gift-card\"", home);
+        Assert.Contains("data-gift-state=\"notregistered\"", home);
     }
 
     [Fact]

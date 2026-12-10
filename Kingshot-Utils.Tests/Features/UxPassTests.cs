@@ -44,11 +44,11 @@ public class UxPassTests
     }
 
     [Fact]
-    public async Task Home_offers_a_player_search_and_member_tools()
+    public async Task Home_offers_the_gift_codes_and_no_second_player_search()
     {
         using var f = await SiteAsync();
         var html = await GetAsync(f, "/");
-        Assert.Contains("data-home-find", html);
+        Assert.DoesNotContain("data-home-find", html);
         Assert.Contains("href=\"/gift-codes\"", html);
     }
 

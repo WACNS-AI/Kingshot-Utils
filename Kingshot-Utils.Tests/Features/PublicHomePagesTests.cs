@@ -112,16 +112,15 @@ public class PublicHomePagesTests
     }
 
     [Fact]
-    public async Task Sidebar_search_on_a_configured_home_keeps_its_field_and_button()
+    public async Task A_configured_home_has_no_find_a_player_box_any_more()
     {
+        // The header search and /intel took its place (S9-a): Home no longer carries a second player search.
         using var f = FactoryWith(Fake());
         await ConfigureHome(f);
         var (_, html) = await GetAsync(f, "/");
 
-        var form = RenderedForm.With(html, "/intel").Single(f => f.Offered.Contains("type"));
-        Assert.Equal(["q", "type"], form.Offered);
-        Assert.Equal("players", form.ValueOf("type"));
-        Assert.Contains("data-home-find", html);
+        Assert.DoesNotContain("data-home-find", html);
+        Assert.Empty(RenderedForm.With(html, "/intel").Where(form => form.Offered.Contains("type") && form.ValueOf("type") == "players" && html.Contains("home-find-title")));
     }
 
     [Fact]

@@ -204,7 +204,8 @@ public class HomeDPageTests
 
         Assert.Contains("action=\"/home/claim\"", html);
         Assert.Contains("name=\"__RequestVerificationToken\"", html);
-        Assert.Contains("Claim for <bdi>Hero</bdi>", html);
+        Assert.Contains("Claim all (1) for ", html);
+        Assert.Contains("Hero", html);
     }
 
     [Fact]

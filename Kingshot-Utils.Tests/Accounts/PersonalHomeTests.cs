@@ -52,8 +52,8 @@ public class PersonalHomeTests
 
         var html = await (await player.GetAsync("/")).Content.ReadAsStringAsync();
 
-        Assert.Contains("data-state=\"not-configured\"", html);
-        Assert.Contains("data-section=\"you\"", html);
+        Assert.Contains("data-home-mode=\"command\"", html);
+        Assert.Contains("data-section=\"my-player\"", html);
         Assert.Contains("href=\"/players/134423818\"", html);
         Assert.Empty(fake.KingdomRequests);
     }

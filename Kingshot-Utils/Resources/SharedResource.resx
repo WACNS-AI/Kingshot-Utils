@@ -30,7 +30,7 @@
   <data name="Chronicle.Kind.Join" xml:space="preserve"><value>Joined</value></data>
   <data name="Chronicle.Kind.Milestone" xml:space="preserve"><value>Milestone</value></data>
   <data name="Footer.Unofficial" xml:space="preserve"><value>Unofficial fan tool, not affiliated with {0}.</value></data>
-  <data name="Home.Title" xml:space="preserve"><value>Your kingdom at a glance</value></data>
+  <data name="Home.Title" xml:space="preserve"><value>My Command</value></data>
   <data name="NotAvailable" xml:space="preserve"><value>Not available</value></data>
   <data name="Data.JustNow" xml:space="preserve"><value>Updated just now</value></data>
   <data name="Data.UpdatedMinutes.One" xml:space="preserve"><value>Updated 1 minute ago</value></data>
@@ -3967,6 +3967,9 @@
   <data name="Insight.Rel.Slower" xml:space="preserve"><value>slower than the kingdom median ({pts} points)</value></data>
   <data name="Insight.Rel.Inline" xml:space="preserve"><value>in line with the kingdom</value></data>
   <data name="Insight.Pct.Top" xml:space="preserve"><value>Top {top}% of Kingdom {kid} by {metric}</value></data>
+  <data name="Insight.Metric.power" xml:space="preserve"><value>power</value></data>
+  <data name="Insight.Metric.kills" xml:space="preserve"><value>kills</value></data>
+  <data name="Insight.Metric.tc_level" xml:space="preserve"><value>Town Center level</value></data>
   <data name="Insight.Pct.Above" xml:space="preserve"><value>Above {pct}% of players in Kingdom {kid}</value></data>
   <data name="Insight.Pct.Outside" xml:space="preserve"><value>Outside the top 100 of Kingdom {kid}</value></data>
   <data name="Insight.Pct.Basis" xml:space="preserve"><value>Based on {n} of {total} players we track.</value></data>
@@ -5840,4 +5843,106 @@ After it works you can change your name back.</value></data>
   <data name="Targets.Alert.MemberLeft" xml:space="preserve"><value>A member left {0}</value></data>
   <data name="Targets.Alert.Other" xml:space="preserve"><value>{0} changed</value></data>
   <data name="Targets.Alert.More" xml:space="preserve"><value>and {0} more roster changes in {1}</value></data>
+  <data name="Home.Me.Title" xml:space="preserve"><value>My player</value></data>
+  <data name="Home.Me.MayBeOld" xml:space="preserve"><value>May be out of date.</value></data>
+  <data name="Home.Me.Failed" xml:space="preserve"><value>Your player could not load right now. The rest of the page is fine.</value></data>
+  <data name="Home.Me.OptedOut" xml:space="preserve"><value>You opted {0} out of the site. We keep no stats for this player.</value></data>
+  <data name="Home.Me.PrivacyLink" xml:space="preserve"><value>Privacy settings</value></data>
+  <data name="Home.Me.RingLabelTop" xml:space="preserve"><value>Top {0}% of Kingdom {1} by power</value></data>
+  <data name="Home.Me.RingLabelAbove" xml:space="preserve"><value>Above {0}% of players in Kingdom {1}</value></data>
+  <data name="Home.Me.RingTop" xml:space="preserve"><value>top in K{0}</value></data>
+  <data name="Home.Me.RingAbove" xml:space="preserve"><value>above in K{0}</value></data>
+  <data name="Home.Me.Outside" xml:space="preserve"><value>Outside the top 100</value></data>
+  <data name="Home.Me.NotRead" xml:space="preserve"><value>We have not read your player yet. It is added to tonight's refresh.</value></data>
+  <data name="Home.Me.InAlliance" xml:space="preserve"><value>In alliance</value></data>
+  <data name="Home.Me.Of" xml:space="preserve"><value>of {0} in {1}</value></data>
+  <data name="Home.Me.NoAlliance" xml:space="preserve"><value>No alliance</value></data>
+  <data name="Home.Me.ThirtyDays" xml:space="preserve"><value>30 days</value></data>
+  <data name="Home.Me.Power7d" xml:space="preserve"><value>{0} 7d</value></data>
+  <data name="Home.Me.Faster" xml:space="preserve"><value>faster than K{0} median</value></data>
+  <data name="Home.Me.Slower" xml:space="preserve"><value>slower than K{0} median</value></data>
+  <data name="Home.Me.Inline" xml:space="preserve"><value>in line with K{0}</value></data>
+  <data name="Home.Me.Plain" xml:space="preserve"><value>in the last 30 days</value></data>
+  <data name="Home.Advisor.Next" xml:space="preserve"><value>Advisor, next step:</value></data>
+  <data name="Home.Advisor.Start" xml:space="preserve"><value>Tell the Advisor your Town Center level to get your next upgrade.</value></data>
+  <data name="Home.Advisor.Open" xml:space="preserve"><value>Open Advisor</value></data>
+  <data name="Home.Sev.Good" xml:space="preserve"><value>Good news:</value></data>
+  <data name="Home.Sev.Neutral" xml:space="preserve"><value>Note:</value></data>
+  <data name="Home.Sev.Warn" xml:space="preserve"><value>Warning:</value></data>
+  <data name="Home.Sev.Bad" xml:space="preserve"><value>Bad news:</value></data>
+  <data name="Home.Gift.RingLabel" xml:space="preserve"><value>{0} of {1} active codes claimed</value></data>
+  <data name="Home.Gift.RingSmall" xml:space="preserve"><value>claimed</value></data>
+  <data name="Home.Gift.Hint" xml:space="preserve"><value>Claims up to {0} codes at a time.</value></data>
+  <data name="Home.Gift.OneByOne" xml:space="preserve"><value>You can still redeem codes one by one on the Gift codes page.</value></data>
+  <data name="Home.Gift.Reason.NotVerified" xml:space="preserve"><value>Verify your player to claim all codes at once.</value></data>
+  <data name="Home.First.Sub" xml:space="preserve"><value>One step sets your player, alliance and kingdom.</value></data>
+  <data name="Home.First.Label" xml:space="preserve"><value>Your governor ID or name</value></data>
+  <data name="Home.First.Placeholder" xml:space="preserve"><value>e.g. 304118726</value></data>
+  <data name="Home.First.Hint" xml:space="preserve"><value>We look it up and fill in the rest. You can change it on Account.</value></data>
+  <data name="Home.First.Submit" xml:space="preserve"><value>Make this mine</value></data>
+  <data name="Home.First.Account" xml:space="preserve"><value>Link your player on Account</value></data>
+  <data name="Home.First.Empty" xml:space="preserve"><value>Enter your governor ID or in-game name.</value></data>
+  <data name="Home.First.NotFound" xml:space="preserve"><value>We could not find player {0}. Check the number on your in-game profile.</value></data>
+  <data name="Home.First.Invalid" xml:space="preserve"><value>That is not a governor ID. It is the number on your in-game profile.</value></data>
+  <data name="Home.First.NoName" xml:space="preserve"><value>No player we know matches "{0}". Try your governor ID: it is the number on your in-game profile.</value></data>
+  <data name="Home.First.Held" xml:space="preserve"><value>Another account already holds this player. If it is yours, prove it with a screenshot.</value></data>
+  <data name="Home.First.ClaimIt" xml:space="preserve"><value>Claim it</value></data>
+  <data name="Home.First.Pick" xml:space="preserve"><value>Which one is you?</value></data>
+  <data name="Home.First.ThisIsMe" xml:space="preserve"><value>This is me</value></data>
+  <data name="Home.First.CheckLater" xml:space="preserve"><value>We could not check this ID right now. We linked it and will read it tonight.</value></data>
+  <data name="Home.Linked" xml:space="preserve"><value>Linked {0}. This is your command now.</value></data>
+  <data name="Home.Moved.Follow" xml:space="preserve"><value>Follow</value></data>
+  <data name="Home.Moved.Keep" xml:space="preserve"><value>Keep {0}</value></data>
+  <data name="Home.Kingdom.Today" xml:space="preserve"><value>Kingdom {0} today</value></data>
+  <data name="Home.Kingdom.MakeYours" xml:space="preserve"><value>Make this yours: sign in and link your player to see your slot, your codes and your targets here.</value></data>
+  <data name="Home.Kingdom.SignIn" xml:space="preserve"><value>Sign in</value></data>
+  <data name="Home.ComingUp" xml:space="preserve"><value>Coming up</value></data>
+  <data name="Home.ComingUp.Empty" xml:space="preserve"><value>Nothing is scheduled for this kingdom in the next days.</value></data>
+  <data name="Home.FullSchedule" xml:space="preserve"><value>Full schedule</value></data>
+  <data name="Home.Live" xml:space="preserve"><value>Live</value></data>
+  <data name="Home.Section.Failed" xml:space="preserve"><value>This part could not load right now. The rest of the page is fine.</value></data>
+  <data name="Feature.me.dashboard.Name" xml:space="preserve"><value>My Command (personal Home)</value></data>
+  <data name="Feature.me.dashboard.Description" xml:space="preserve"><value>The personal Home: my player, my gift codes and the first-run link. Anyone without access gets the kingdom briefing instead.</value></data>
+  <data name="Quota.Consumer.HomePage" xml:space="preserve"><value>Home page (My Command)</value></data>
+  <data name="Quota.Consumer.HomeFirstRunLink" xml:space="preserve"><value>Home first-run player link</value></data>
+  <data name="Quota.Home.Freq.Stored" xml:space="preserve"><value>every view reads stored copies and the database only; no game call</value></data>
+  <data name="Quota.Home.Freq.FirstRun" xml:space="preserve"><value>once per new linking user whose ID has no stored copy</value></data>
+  <data name="Home.Gift.Left.One" xml:space="preserve"><value>{0} code left to claim</value></data>
+  <data name="Home.Gift.Left.Two" xml:space="preserve"><value>{0} codes left to claim</value></data>
+  <data name="Home.Gift.Left.Few" xml:space="preserve"><value>{0} codes left to claim</value></data>
+  <data name="Home.Gift.Left.Many" xml:space="preserve"><value>{0} codes left to claim</value></data>
+  <data name="Home.Gift.Left.Other" xml:space="preserve"><value>{0} codes left to claim</value></data>
+  <data name="Settings.Def.home.me.max_verdicts.Label" xml:space="preserve"><value>Verdict lines in My player</value></data>
+  <data name="Settings.Def.home.me.max_verdicts.Help" xml:space="preserve"><value>How many one-line verdicts My player shows (0 hides them). Never more than the insights limit.</value></data>
+  <data name="Settings.Def.home.me.show_ring.Label" xml:space="preserve"><value>Percentile ring in My player</value></data>
+  <data name="Settings.Def.home.me.show_ring.Help" xml:space="preserve"><value>Show the kingdom percentile ring beside the player. It also needs the percentile feature on.</value></data>
+  <data name="Settings.Def.home.me.show_advisor.Label" xml:space="preserve"><value>Advisor step in My player</value></data>
+  <data name="Settings.Def.home.me.show_advisor.Help" xml:space="preserve"><value>Show the Advisor's next step under the player.</value></data>
+  <data name="Settings.Def.home.first_run.enabled.Label" xml:space="preserve"><value>One-field first run</value></data>
+  <data name="Settings.Def.home.first_run.enabled.Help" xml:space="preserve"><value>A signed-in visitor with no linked player gets one field on Home. Off: Home links to the Account page instead.</value></data>
+  <data name="Settings.Def.home.first_run.name_matches.Label" xml:space="preserve"><value>Name matches in first run</value></data>
+  <data name="Settings.Def.home.first_run.name_matches.Help" xml:space="preserve"><value>How many stored players are listed to pick from when a name is typed.</value></data>
+  <data name="Settings.Def.home.signed_out.enabled.Label" xml:space="preserve"><value>Kingdom briefing for signed-out visitors</value></data>
+  <data name="Settings.Def.home.signed_out.enabled.Help" xml:space="preserve"><value>Show the kingdom briefing to visitors who are not signed in. Off: they get the Welcome screen.</value></data>
+  <data name="Settings.Def.home.signed_out.max_verdicts.Label" xml:space="preserve"><value>Verdict lines in the kingdom briefing</value></data>
+  <data name="Settings.Def.home.signed_out.max_verdicts.Help" xml:space="preserve"><value>How many one-line verdicts the signed-out kingdom card shows (0 hides them).</value></data>
+  <data name="Settings.Def.home.signed_out.coming_up_days.Label" xml:space="preserve"><value>Coming up window (days)</value></data>
+  <data name="Settings.Def.home.signed_out.coming_up_days.Help" xml:space="preserve"><value>How many days ahead the signed-out Coming up list looks.</value></data>
+  <data name="StyleGuide.Brief" xml:space="preserve"><value>Briefing cards and ring</value></data>
+  <data name="StyleGuide.Brief.Kvk.Top" xml:space="preserve"><value>KvK · now</value></data>
+  <data name="StyleGuide.Brief.Kvk.Title" xml:space="preserve"><value>Research day: we need +2.1M to win today</value></data>
+  <data name="StyleGuide.Brief.Kvk.Meta" xml:space="preserve"><value>We lead 2–0 · ends in 4 h 12 m</value></data>
+  <data name="StyleGuide.Brief.Kvk.Go" xml:space="preserve"><value>Open matchup</value></data>
+  <data name="StyleGuide.Brief.Codes.Top" xml:space="preserve"><value>Gift codes</value></data>
+  <data name="StyleGuide.Brief.Codes.Title" xml:space="preserve"><value>2 new codes to claim</value></data>
+  <data name="StyleGuide.Brief.Codes.Meta" xml:space="preserve"><value>One expires in 2 h 40 m</value></data>
+  <data name="StyleGuide.Brief.Codes.Go" xml:space="preserve"><value>Claim all (2)</value></data>
+  <data name="StyleGuide.Brief.Signup.Top" xml:space="preserve"><value>Sign-ups</value></data>
+  <data name="StyleGuide.Brief.Signup.Title" xml:space="preserve"><value>Swordland Showdown closes in 5 h</value></data>
+  <data name="StyleGuide.Brief.Signup.Go" xml:space="preserve"><value>I'm in</value></data>
+  <data name="StyleGuide.Brief.Ring.Small" xml:space="preserve"><value>top in K241</value></data>
+  <data name="StyleGuide.Brief.Ring.Label" xml:space="preserve"><value>Top 8% of Kingdom 241 by power</value></data>
+  <data name="Settings.Def.home.first_run.expected_links_per_day.Label" xml:space="preserve"><value>New player links a day (estimate)</value></data>
+  <data name="Settings.Def.home.first_run.expected_links_per_day.Help" xml:space="preserve"><value>How many new players you expect to link an ID that has no stored copy each day. Each one costs one game read; the quota planner uses this until real figures exist.</value></data>
+  <data name="Home.Gift.ClaimFor" xml:space="preserve"><value>Claim all ({0}) for {1}</value></data>
 </root>

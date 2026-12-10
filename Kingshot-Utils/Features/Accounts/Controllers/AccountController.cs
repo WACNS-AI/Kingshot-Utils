@@ -25,6 +25,7 @@ public sealed class AccountController(
     SafeSiteSettings settings,
     IMightPulseClient mightPulse,
     GovernorLinkStore links,
+    GovernorLinkFlow linkFlow,
     GovernorClaimStore claims,
     IUserPreferenceStore preferences,
     ViewAs.ViewAsStore viewAsStore,
@@ -377,21 +378,16 @@ public sealed class AccountController(
             return Redirect("/account?r=playercleared#acct-player");
         }
 
-        if (!IdParsing.TryParseGovernorId(governorId, out var gid))
-            return Redirect("/account?r=playerid#acct-player");
-
-        var holder = await links.HolderOfAsync(gid, ct);
-        if (holder is not null && holder != userId)
-            return Redirect($"/account?r=playerheld&id={gid}#acct-player");
-
-        // The ID must exist in the game. When the API cannot answer, the link is saved anyway (it proves nothing either way).
-        if ((await mightPulse.GetPlayerAsync(gid, PlayerIncludes.Base, ct: ct)).Status == MightPulseStatus.NotFound)
-            return Redirect("/account?r=playernotfound#acct-player");
-
+        // The same flow Home's first run uses: a stored copy proves the ID, else one read asks the game; "not found" refuses, anything else links.
+        var outcome = await linkFlow.LinkAsync(userId, governorId, ct);
         return Redirect(
-            await links.LinkAsync(userId, gid, ct) == GovernorLinkResult.Linked
-                ? "/account?r=player#acct-player"
-                : $"/account?r=playerheld&id={gid}#acct-player"
+            outcome switch
+            {
+                LinkOutcome.Invalid => "/account?r=playerid#acct-player",
+                LinkOutcome.NotFound => "/account?r=playernotfound#acct-player",
+                LinkOutcome.HeldByOther => $"/account?r=playerheld&id={(IdParsing.TryParseGovernorId(governorId, out var held) ? held : governorId)}#acct-player",
+                _ => "/account?r=player#acct-player",
+            }
         );
     }
 

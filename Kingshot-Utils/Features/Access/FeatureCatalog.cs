@@ -72,6 +72,8 @@ public static class FeatureCatalog
         new("search.live-lookup", "signed-in", FeatureGroups.Intel),
         new("changelog.view", "everyone", FeatureGroups.Site),
         new("notifications.manage", "signed-in", FeatureGroups.Account),
+        // Added by S9-a: the personal Home ("My Command"). Hidden or not open to a visitor: that visitor gets the kingdom briefing.
+        new("me.dashboard", "signed-in", FeatureGroups.Account),
     ];
 
     public static FeatureDefinition? Find(string? key) => All.FirstOrDefault(f => string.Equals(f.Key, key, StringComparison.Ordinal));

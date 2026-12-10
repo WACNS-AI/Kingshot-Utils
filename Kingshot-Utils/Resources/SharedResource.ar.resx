@@ -30,7 +30,7 @@
   <data name="Chronicle.Kind.Join" xml:space="preserve"><value>انضمام</value></data>
   <data name="Chronicle.Kind.Milestone" xml:space="preserve"><value>إنجاز</value></data>
   <data name="Footer.Unofficial" xml:space="preserve"><value>أداة غير رسمية صنعها لاعبون، ولا علاقة لها بشركة {0}.</value></data>
-  <data name="Home.Title" xml:space="preserve"><value>مملكتك في لمحة</value></data>
+  <data name="Home.Title" xml:space="preserve"><value>قيادتي</value></data>
   <data name="NotAvailable" xml:space="preserve"><value>غير متاح</value></data>
   <data name="Data.JustNow" xml:space="preserve"><value>حُدِّثت للتو</value></data>
   <data name="Data.UpdatedMinutes.One" xml:space="preserve"><value>آخر تحديث قبل دقيقة</value></data>
@@ -3967,6 +3967,9 @@
   <data name="Insight.Rel.Slower" xml:space="preserve"><value>أبطأ من وسيط المملكة ({pts} نقطة)</value></data>
   <data name="Insight.Rel.Inline" xml:space="preserve"><value>مماثل للمملكة</value></data>
   <data name="Insight.Pct.Top" xml:space="preserve"><value>ضمن أعلى {top}٪ في المملكة {kid} حسب {metric}</value></data>
+  <data name="Insight.Metric.power" xml:space="preserve"><value>القوة</value></data>
+  <data name="Insight.Metric.kills" xml:space="preserve"><value>القتلى</value></data>
+  <data name="Insight.Metric.tc_level" xml:space="preserve"><value>مستوى مركز المدينة</value></data>
   <data name="Insight.Pct.Above" xml:space="preserve"><value>أعلى من {pct}٪ من اللاعبين في المملكة {kid}</value></data>
   <data name="Insight.Pct.Outside" xml:space="preserve"><value>خارج أفضل 100 في المملكة {kid}</value></data>
   <data name="Insight.Pct.Basis" xml:space="preserve"><value>بناءً على {n} من {total} لاعباً نتتبعهم.</value></data>
@@ -5840,4 +5843,106 @@
   <data name="Targets.Alert.MemberLeft" xml:space="preserve"><value>غادر عضو {0}</value></data>
   <data name="Targets.Alert.Other" xml:space="preserve"><value>تغيّر {0}</value></data>
   <data name="Targets.Alert.More" xml:space="preserve"><value>و{0} تغييرات أخرى في قائمة {1}</value></data>
+  <data name="Home.Me.Title" xml:space="preserve"><value>لاعبي</value></data>
+  <data name="Home.Me.MayBeOld" xml:space="preserve"><value>قد تكون قديمة.</value></data>
+  <data name="Home.Me.Failed" xml:space="preserve"><value>تعذّر تحميل لاعبك الآن. باقي الصفحة سليم.</value></data>
+  <data name="Home.Me.OptedOut" xml:space="preserve"><value>استبعدتَ {0} من الموقع. لا نحتفظ بأي إحصاءات لهذا اللاعب.</value></data>
+  <data name="Home.Me.PrivacyLink" xml:space="preserve"><value>إعدادات الخصوصية</value></data>
+  <data name="Home.Me.RingLabelTop" xml:space="preserve"><value>ضمن أعلى {0}% في المملكة {1} من حيث القوة</value></data>
+  <data name="Home.Me.RingLabelAbove" xml:space="preserve"><value>أعلى من {0}% من اللاعبين في المملكة {1}</value></data>
+  <data name="Home.Me.RingTop" xml:space="preserve"><value>الأعلى في K{0}</value></data>
+  <data name="Home.Me.RingAbove" xml:space="preserve"><value>تتفوق عليهم في K{0}</value></data>
+  <data name="Home.Me.Outside" xml:space="preserve"><value>خارج أفضل 100</value></data>
+  <data name="Home.Me.NotRead" xml:space="preserve"><value>لم نقرأ لاعبك بعد. سيُضاف إلى تحديث الليلة.</value></data>
+  <data name="Home.Me.InAlliance" xml:space="preserve"><value>في التحالف</value></data>
+  <data name="Home.Me.Of" xml:space="preserve"><value>من {0} في {1}</value></data>
+  <data name="Home.Me.NoAlliance" xml:space="preserve"><value>بلا تحالف</value></data>
+  <data name="Home.Me.ThirtyDays" xml:space="preserve"><value>30 يومًا</value></data>
+  <data name="Home.Me.Power7d" xml:space="preserve"><value>{0} في 7 أيام</value></data>
+  <data name="Home.Me.Faster" xml:space="preserve"><value>أسرع من وسيط K{0}</value></data>
+  <data name="Home.Me.Slower" xml:space="preserve"><value>أبطأ من وسيط K{0}</value></data>
+  <data name="Home.Me.Inline" xml:space="preserve"><value>مثل وسيط K{0}</value></data>
+  <data name="Home.Me.Plain" xml:space="preserve"><value>خلال آخر 30 يومًا</value></data>
+  <data name="Home.Advisor.Next" xml:space="preserve"><value>المستشار، الخطوة التالية:</value></data>
+  <data name="Home.Advisor.Start" xml:space="preserve"><value>أخبر المستشار بمستوى مركز المدينة لتحصل على ترقيتك التالية.</value></data>
+  <data name="Home.Advisor.Open" xml:space="preserve"><value>افتح المستشار</value></data>
+  <data name="Home.Sev.Good" xml:space="preserve"><value>خبر جيد:</value></data>
+  <data name="Home.Sev.Neutral" xml:space="preserve"><value>ملاحظة:</value></data>
+  <data name="Home.Sev.Warn" xml:space="preserve"><value>تنبيه:</value></data>
+  <data name="Home.Sev.Bad" xml:space="preserve"><value>خبر سيئ:</value></data>
+  <data name="Home.Gift.RingLabel" xml:space="preserve"><value>تمت المطالبة بـ {0} من {1} رمزًا فعّالًا</value></data>
+  <data name="Home.Gift.RingSmall" xml:space="preserve"><value>تمت</value></data>
+  <data name="Home.Gift.Hint" xml:space="preserve"><value>يطالب بما يصل إلى {0} رمزًا في المرة.</value></data>
+  <data name="Home.Gift.OneByOne" xml:space="preserve"><value>ما زال بإمكانك استبدال الرموز واحدًا واحدًا من صفحة رموز الهدايا.</value></data>
+  <data name="Home.Gift.Reason.NotVerified" xml:space="preserve"><value>وثّق لاعبك لتطالب بكل الرموز دفعة واحدة.</value></data>
+  <data name="Home.First.Sub" xml:space="preserve"><value>خطوة واحدة تحدد لاعبك وتحالفك ومملكتك.</value></data>
+  <data name="Home.First.Label" xml:space="preserve"><value>معرّف الحاكم أو اسمك في اللعبة</value></data>
+  <data name="Home.First.Placeholder" xml:space="preserve"><value>مثال: 304118726</value></data>
+  <data name="Home.First.Hint" xml:space="preserve"><value>نبحث عنه ونملأ الباقي. يمكنك تغييره من الحساب.</value></data>
+  <data name="Home.First.Submit" xml:space="preserve"><value>اجعله لي</value></data>
+  <data name="Home.First.Account" xml:space="preserve"><value>اربط لاعبك من الحساب</value></data>
+  <data name="Home.First.Empty" xml:space="preserve"><value>أدخل معرّف الحاكم أو اسمك في اللعبة.</value></data>
+  <data name="Home.First.NotFound" xml:space="preserve"><value>لم نجد اللاعب {0}. تحقق من الرقم في ملفك داخل اللعبة.</value></data>
+  <data name="Home.First.Invalid" xml:space="preserve"><value>هذا ليس معرّف حاكم. هو الرقم الظاهر في ملفك داخل اللعبة.</value></data>
+  <data name="Home.First.NoName" xml:space="preserve"><value>لا يطابق "{0}" أي لاعب نعرفه. جرّب معرّف الحاكم: هو الرقم الظاهر في ملفك داخل اللعبة.</value></data>
+  <data name="Home.First.Held" xml:space="preserve"><value>حساب آخر يملك هذا اللاعب بالفعل. إن كان لاعبك فأثبت ذلك بلقطة شاشة.</value></data>
+  <data name="Home.First.ClaimIt" xml:space="preserve"><value>طالب به</value></data>
+  <data name="Home.First.Pick" xml:space="preserve"><value>أيهم أنت؟</value></data>
+  <data name="Home.First.ThisIsMe" xml:space="preserve"><value>هذا أنا</value></data>
+  <data name="Home.First.CheckLater" xml:space="preserve"><value>تعذّر التحقق من هذا المعرّف الآن. ربطناه وسنقرؤه الليلة.</value></data>
+  <data name="Home.Linked" xml:space="preserve"><value>تم ربط {0}. هذه قيادتك الآن.</value></data>
+  <data name="Home.Moved.Follow" xml:space="preserve"><value>تابِع</value></data>
+  <data name="Home.Moved.Keep" xml:space="preserve"><value>ابقَ في {0}</value></data>
+  <data name="Home.Kingdom.Today" xml:space="preserve"><value>المملكة {0} اليوم</value></data>
+  <data name="Home.Kingdom.MakeYours" xml:space="preserve"><value>اجعلها لك: سجّل الدخول واربط لاعبك لترى هنا مكانك ورموزك وأهدافك.</value></data>
+  <data name="Home.Kingdom.SignIn" xml:space="preserve"><value>تسجيل الدخول</value></data>
+  <data name="Home.ComingUp" xml:space="preserve"><value>القادم</value></data>
+  <data name="Home.ComingUp.Empty" xml:space="preserve"><value>لا شيء مجدول لهذه المملكة في الأيام القادمة.</value></data>
+  <data name="Home.FullSchedule" xml:space="preserve"><value>الجدول الكامل</value></data>
+  <data name="Home.Live" xml:space="preserve"><value>مباشر</value></data>
+  <data name="Home.Section.Failed" xml:space="preserve"><value>تعذّر تحميل هذا الجزء الآن. باقي الصفحة سليم.</value></data>
+  <data name="Feature.me.dashboard.Name" xml:space="preserve"><value>قيادتي (الرئيسية الشخصية)</value></data>
+  <data name="Feature.me.dashboard.Description" xml:space="preserve"><value>الصفحة الرئيسية الشخصية: لاعبي ورموز هداياي وربط اللاعب أول مرة. من لا يملك الوصول يرى ملخص المملكة بدلًا منها.</value></data>
+  <data name="Quota.Consumer.HomePage" xml:space="preserve"><value>الصفحة الرئيسية (قيادتي)</value></data>
+  <data name="Quota.Consumer.HomeFirstRunLink" xml:space="preserve"><value>ربط اللاعب أول مرة من الرئيسية</value></data>
+  <data name="Quota.Home.Freq.Stored" xml:space="preserve"><value>كل زيارة تقرأ النسخ المخزنة وقاعدة البيانات فقط؛ بلا أي طلب إلى اللعبة</value></data>
+  <data name="Quota.Home.Freq.FirstRun" xml:space="preserve"><value>مرة لكل مستخدم جديد يربط معرّفًا ليس له نسخة مخزنة</value></data>
+  <data name="Home.Gift.Left.One" xml:space="preserve"><value>رمز واحد متبقٍّ للمطالبة</value></data>
+  <data name="Home.Gift.Left.Two" xml:space="preserve"><value>رمزان متبقيان للمطالبة</value></data>
+  <data name="Home.Gift.Left.Few" xml:space="preserve"><value>{0} رموز متبقية للمطالبة</value></data>
+  <data name="Home.Gift.Left.Many" xml:space="preserve"><value>{0} رمزًا متبقيًا للمطالبة</value></data>
+  <data name="Home.Gift.Left.Other" xml:space="preserve"><value>{0} رمز متبقٍّ للمطالبة</value></data>
+  <data name="Settings.Def.home.me.max_verdicts.Label" xml:space="preserve"><value>أسطر الأحكام في لاعبي</value></data>
+  <data name="Settings.Def.home.me.max_verdicts.Help" xml:space="preserve"><value>كم حكمًا من سطر واحد تعرضه بطاقة لاعبي (0 يخفيها). لا يتجاوز حد الإحصاءات.</value></data>
+  <data name="Settings.Def.home.me.show_ring.Label" xml:space="preserve"><value>حلقة النسبة المئوية في لاعبي</value></data>
+  <data name="Settings.Def.home.me.show_ring.Help" xml:space="preserve"><value>تعرض حلقة نسبة اللاعب في مملكته بجانب اسمه. تحتاج أيضًا إلى تفعيل ميزة النسب المئوية.</value></data>
+  <data name="Settings.Def.home.me.show_advisor.Label" xml:space="preserve"><value>خطوة المستشار في لاعبي</value></data>
+  <data name="Settings.Def.home.me.show_advisor.Help" xml:space="preserve"><value>تعرض الخطوة التالية من المستشار تحت اللاعب.</value></data>
+  <data name="Settings.Def.home.first_run.enabled.Label" xml:space="preserve"><value>الربط بحقل واحد أول مرة</value></data>
+  <data name="Settings.Def.home.first_run.enabled.Help" xml:space="preserve"><value>يرى الزائر المسجَّل بلا لاعب مربوط حقلًا واحدًا في الرئيسية. عند الإيقاف تحيله الرئيسية إلى صفحة الحساب.</value></data>
+  <data name="Settings.Def.home.first_run.name_matches.Label" xml:space="preserve"><value>نتائج الاسم عند الربط أول مرة</value></data>
+  <data name="Settings.Def.home.first_run.name_matches.Help" xml:space="preserve"><value>كم لاعبًا مخزنًا يُعرض للاختيار عند كتابة اسم.</value></data>
+  <data name="Settings.Def.home.signed_out.enabled.Label" xml:space="preserve"><value>ملخص المملكة لغير المسجَّلين</value></data>
+  <data name="Settings.Def.home.signed_out.enabled.Help" xml:space="preserve"><value>يعرض ملخص المملكة للزوار غير المسجَّلين. عند الإيقاف يرون شاشة الترحيب.</value></data>
+  <data name="Settings.Def.home.signed_out.max_verdicts.Label" xml:space="preserve"><value>أسطر الأحكام في ملخص المملكة</value></data>
+  <data name="Settings.Def.home.signed_out.max_verdicts.Help" xml:space="preserve"><value>كم حكمًا من سطر واحد تعرضه بطاقة المملكة لغير المسجَّلين (0 يخفيها).</value></data>
+  <data name="Settings.Def.home.signed_out.coming_up_days.Label" xml:space="preserve"><value>نافذة القادم (أيام)</value></data>
+  <data name="Settings.Def.home.signed_out.coming_up_days.Help" xml:space="preserve"><value>كم يومًا للأمام تنظر قائمة القادم لغير المسجَّلين.</value></data>
+  <data name="StyleGuide.Brief" xml:space="preserve"><value>بطاقات الملخص والحلقة</value></data>
+  <data name="StyleGuide.Brief.Kvk.Top" xml:space="preserve"><value>KvK · الآن</value></data>
+  <data name="StyleGuide.Brief.Kvk.Title" xml:space="preserve"><value>يوم الأبحاث: نحتاج +2.1M لنفوز اليوم</value></data>
+  <data name="StyleGuide.Brief.Kvk.Meta" xml:space="preserve"><value>نتقدم 2–0 · ينتهي بعد 4 س 12 د</value></data>
+  <data name="StyleGuide.Brief.Kvk.Go" xml:space="preserve"><value>افتح المواجهة</value></data>
+  <data name="StyleGuide.Brief.Codes.Top" xml:space="preserve"><value>رموز الهدايا</value></data>
+  <data name="StyleGuide.Brief.Codes.Title" xml:space="preserve"><value>رمزان جديدان للمطالبة</value></data>
+  <data name="StyleGuide.Brief.Codes.Meta" xml:space="preserve"><value>ينتهي أحدهما بعد 2 س 40 د</value></data>
+  <data name="StyleGuide.Brief.Codes.Go" xml:space="preserve"><value>طالب بالكل (2)</value></data>
+  <data name="StyleGuide.Brief.Signup.Top" xml:space="preserve"><value>التسجيل</value></data>
+  <data name="StyleGuide.Brief.Signup.Title" xml:space="preserve"><value>يُغلق التسجيل في Swordland Showdown بعد 5 س</value></data>
+  <data name="StyleGuide.Brief.Signup.Go" xml:space="preserve"><value>أنا معكم</value></data>
+  <data name="StyleGuide.Brief.Ring.Small" xml:space="preserve"><value>أعلى في K241</value></data>
+  <data name="StyleGuide.Brief.Ring.Label" xml:space="preserve"><value>ضمن أعلى 8% في المملكة 241 من حيث القوة</value></data>
+  <data name="Settings.Def.home.first_run.expected_links_per_day.Label" xml:space="preserve"><value>روابط اللاعبين الجديدة في اليوم (تقدير)</value></data>
+  <data name="Settings.Def.home.first_run.expected_links_per_day.Help" xml:space="preserve"><value>كم لاعبًا جديدًا تتوقع أن يربط كل يوم معرّفًا ليس له نسخة مخزنة. يكلف كل واحد قراءة واحدة من اللعبة؛ يستخدم مخطط الحصة هذا الرقم إلى أن تتوفر أرقام فعلية.</value></data>
+  <data name="Home.Gift.ClaimFor" xml:space="preserve"><value>طالب بكل الرموز ({0}) لـ {1}</value></data>
 </root>

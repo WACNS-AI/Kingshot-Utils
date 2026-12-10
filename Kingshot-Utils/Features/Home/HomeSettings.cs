@@ -13,6 +13,17 @@ public static class HomeSettings
     public static readonly SettingKey<IReadOnlyList<string>> WarRoomTileOrder = new("home.war_room.tile_order");
     public static readonly SettingKey<int> WarRoomKvkSoonHours = new("home.war_room.kvk_soon_hours");
 
+    // S9-a: the Home frame (my player, first run, the signed-out briefing). The brief, alerts, pulse and push keys come with their own parts.
+    public static readonly SettingKey<int> MeMaxVerdicts = new("home.me.max_verdicts");
+    public static readonly SettingKey<bool> MeShowRing = new("home.me.show_ring");
+    public static readonly SettingKey<bool> MeShowAdvisor = new("home.me.show_advisor");
+    public static readonly SettingKey<bool> FirstRunEnabled = new("home.first_run.enabled");
+    public static readonly SettingKey<int> FirstRunNameMatches = new("home.first_run.name_matches");
+    public static readonly SettingKey<int> FirstRunExpectedLinksPerDay = new("home.first_run.expected_links_per_day");
+    public static readonly SettingKey<bool> SignedOutEnabled = new("home.signed_out.enabled");
+    public static readonly SettingKey<int> SignedOutMaxVerdicts = new("home.signed_out.max_verdicts");
+    public static readonly SettingKey<int> SignedOutComingUpDays = new("home.signed_out.coming_up_days");
+
     /// <summary>The War Room modes, as the mode-order list names them.</summary>
     public static readonly IReadOnlyList<string> Modes = ["kvk", "event", "quiet"];
 
@@ -34,5 +45,14 @@ public static class HomeSettings
             v => SweepDefs.OneOf(Tiles)(v) ?? (((IReadOnlyList<string>)v).Count == Tiles.Count ? null : "Settings.Error.ListLength")
         ),
         SweepDefs.Int(WarRoomKvkSoonHours.Key, 0, Group, 0, 720, "h"),
+        SweepDefs.Int(MeMaxVerdicts.Key, 2, Group, 0, 3),
+        SweepDefs.Bool(MeShowRing.Key, true, Group),
+        SweepDefs.Bool(MeShowAdvisor.Key, true, Group),
+        SweepDefs.Bool(FirstRunEnabled.Key, true, Group),
+        SweepDefs.Int(FirstRunNameMatches.Key, 5, Group, 1, 10),
+        SweepDefs.Int(FirstRunExpectedLinksPerDay.Key, 15, Group, 0, 5000),
+        SweepDefs.Bool(SignedOutEnabled.Key, true, Group),
+        SweepDefs.Int(SignedOutMaxVerdicts.Key, 2, Group, 0, 3),
+        SweepDefs.Int(SignedOutComingUpDays.Key, 14, Group, 1, 60, "days"),
     ];
 }
