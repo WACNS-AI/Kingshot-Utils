@@ -872,6 +872,7 @@
   <data name="Admin.Data.Outcome.nokey" xml:space="preserve"><value>No key available</value></data>
   <data name="Admin.Data.Outcome.blocked" xml:space="preserve"><value>Blocked</value></data>
   <data name="Admin.Tab.Access" xml:space="preserve"><value>Feature access</value></data>
+  <data name="Admin.Tab.Ledger" xml:space="preserve"><value>Switch-on ledger</value></data>
   <data name="Admin.AccessPanel.Title" xml:space="preserve"><value>Feature access</value></data>
   <data name="Admin.Access.ListTitle" xml:space="preserve"><value>Who can use what</value></data>
   <data name="Admin.Access.Help" xml:space="preserve"><value>Choose the audience for each feature. A change applies on the next request. As the owner you can use every feature except one that is switched off.</value></data>
@@ -894,6 +895,31 @@
   <data name="Admin.Access.Done.signin-on" xml:space="preserve"><value>The site is now hidden behind sign-in.</value></data>
   <data name="Admin.Access.Done.signin-off" xml:space="preserve"><value>The site is open to everyone again.</value></data>
   <data name="Admin.Access.Error.Audience" xml:space="preserve"><value>That audience is not valid. Pick one from the list.</value></data>
+  <data name="Admin.Ledger.Title" xml:space="preserve"><value>Switch-on ledger</value></data>
+  <data name="Admin.Ledger.Help" xml:space="preserve"><value>Every feature, whether it is on, who can see it, and when you last accepted it on a phone in English and in Arabic. A feature is live and accepted when it is on and accepted in both languages. Accepting changes nothing for visitors.</value></data>
+  <data name="Admin.Ledger.Summary" xml:space="preserve"><value>Where things stand</value></data>
+  <data name="Admin.Ledger.Count.live" xml:space="preserve"><value>{0} live and accepted</value></data>
+  <data name="Admin.Ledger.Count.waiting" xml:space="preserve"><value>{0} on, waiting for acceptance</value></data>
+  <data name="Admin.Ledger.Count.off" xml:space="preserve"><value>{0} off</value></data>
+  <data name="Admin.Ledger.Filter" xml:space="preserve"><value>Show</value></data>
+  <data name="Admin.Ledger.Filter.all" xml:space="preserve"><value>All features</value></data>
+  <data name="Admin.Ledger.Filter.live" xml:space="preserve"><value>Live and accepted</value></data>
+  <data name="Admin.Ledger.Filter.waiting" xml:space="preserve"><value>Waiting for acceptance</value></data>
+  <data name="Admin.Ledger.Filter.off" xml:space="preserve"><value>Off</value></data>
+  <data name="Admin.Ledger.ListTitle" xml:space="preserve"><value>Features</value></data>
+  <data name="Admin.Ledger.LiveAccepted" xml:space="preserve"><value>Live and accepted</value></data>
+  <data name="Admin.Ledger.ChangeAudience" xml:space="preserve"><value>Change audience</value></data>
+  <data name="Admin.Ledger.Language.en" xml:space="preserve"><value>English</value></data>
+  <data name="Admin.Ledger.Language.ar" xml:space="preserve"><value>Arabic</value></data>
+  <data name="Admin.Ledger.AcceptedOn" xml:space="preserve"><value>Accepted</value></data>
+  <data name="Admin.Ledger.NotAccepted" xml:space="preserve"><value>Not accepted yet</value></data>
+  <data name="Admin.Ledger.Accept" xml:space="preserve"><value>Mark accepted</value></data>
+  <data name="Admin.Ledger.AcceptAgain" xml:space="preserve"><value>Accept again</value></data>
+  <data name="Admin.Ledger.Revoke" xml:space="preserve"><value>Take back</value></data>
+  <data name="Admin.Ledger.Done.accepted" xml:space="preserve"><value>Marked accepted.</value></data>
+  <data name="Admin.Ledger.Done.revoked" xml:space="preserve"><value>Acceptance taken back.</value></data>
+  <data name="Admin.Ledger.Error.Feature" xml:space="preserve"><value>That feature is not in the catalog.</value></data>
+  <data name="Admin.Ledger.Error.Language" xml:space="preserve"><value>That language is not one you accept in.</value></data>
   <data name="FeatureGate.Title" xml:space="preserve"><value>This feature is limited</value></data>
   <data name="FeatureGate.SignIn" xml:space="preserve"><value>Sign in to see this</value></data>
   <data name="FeatureGate.SignInAction" xml:space="preserve"><value>Sign in</value></data>
@@ -942,6 +968,28 @@
   <data name="Admin.Log.RetentionHelp" xml:space="preserve"><value>0 keeps entries forever. Older entries are deleted about once an hour.</value></data>
   <data name="Admin.Tab.Traffic" xml:space="preserve"><value>Traffic</value></data>
   <data name="Admin.Traffic.Title" xml:space="preserve"><value>Traffic</value></data>
+  <data name="Admin.Tab.FeatureUse" xml:space="preserve"><value>Feature use</value></data>
+  <data name="Admin.FeatureUse.Title" xml:space="preserve"><value>Feature use</value></data>
+  <data name="Admin.FeatureUse.Help" xml:space="preserve"><value>How many times each page was opened, per week, by language and by who opened it. Counts only: no person, address or link is kept.</value></data>
+  <data name="Admin.FeatureUse.Off" xml:space="preserve"><value>Counting is turned off, so new visits are not counted. Turn it on in the settings below.</value></data>
+  <data name="Admin.FeatureUse.Weeks" xml:space="preserve"><value>Weeks shown</value></data>
+  <data name="Admin.FeatureUse.Language" xml:space="preserve"><value>Language</value></data>
+  <data name="Admin.FeatureUse.RoleFilter" xml:space="preserve"><value>Role</value></data>
+  <data name="Admin.FeatureUse.All" xml:space="preserve"><value>All</value></data>
+  <data name="Admin.FeatureUse.Totals" xml:space="preserve"><value>Totals</value></data>
+  <data name="Admin.FeatureUse.Views" xml:space="preserve"><value>Page views</value></data>
+  <data name="Admin.FeatureUse.Features" xml:space="preserve"><value>Pages used</value></data>
+  <data name="Admin.FeatureUse.PerWeek" xml:space="preserve"><value>Page views per week</value></data>
+  <data name="Admin.FeatureUse.Empty" xml:space="preserve"><value>Nothing counted in these weeks for this filter.</value></data>
+  <data name="Admin.FeatureUse.Feature" xml:space="preserve"><value>Page</value></data>
+  <data name="Admin.FeatureUse.Total" xml:space="preserve"><value>Total</value></data>
+  <data name="Admin.FeatureUse.Split" xml:space="preserve"><value>By language and role</value></data>
+  <data name="Admin.FeatureUse.Settings" xml:space="preserve"><value>Feature use settings</value></data>
+  <data name="Admin.FeatureUse.Privacy" xml:space="preserve"><value>Weeks start on Monday (UTC). Only pages that open in the menu or search are counted; searches, names and numbers in addresses are never kept.</value></data>
+  <data name="Admin.FeatureUse.Role.guest" xml:space="preserve"><value>Signed out</value></data>
+  <data name="Admin.FeatureUse.Role.user" xml:space="preserve"><value>Signed in</value></data>
+  <data name="Admin.FeatureUse.Role.manager" xml:space="preserve"><value>Manager</value></data>
+  <data name="Admin.FeatureUse.Role.owner" xml:space="preserve"><value>Owner</value></data>
   <data name="Admin.Traffic.Heading" xml:space="preserve"><value>Requests to the site</value></data>
   <data name="Admin.Traffic.Off" xml:space="preserve"><value>The request log is turned off, so new requests are not recorded. Turn it on in the settings below.</value></data>
   <data name="Admin.Traffic.Range" xml:space="preserve"><value>Period</value></data>
@@ -3850,6 +3898,7 @@
   <data name="Page.admin-claims.Words" xml:space="preserve"><value>claims, verify, screenshot, ticket, player</value></data>
   <data name="Page.admin-plans.Words" xml:space="preserve"><value>plans, tiers, limits, premium</value></data>
   <data name="Page.admin-access.Words" xml:space="preserve"><value>feature access, gates, audience, permissions</value></data>
+  <data name="Page.admin-ledger.Words" xml:space="preserve"><value>ledger, switch on, accepted, phone, features, live</value></data>
   <data name="Page.admin-providers.Words" xml:space="preserve"><value>sign-in providers, login, discord, google, oauth</value></data>
   <data name="Page.admin-removals.Words" xml:space="preserve"><value>removals, remove player, privacy requests, delete</value></data>
   <data name="Page.admin-apiaccounts.Words" xml:space="preserve"><value>api accounts, mightpulse, quota, keys</value></data>
@@ -3866,6 +3915,7 @@
   <data name="Page.admin-allianceaccents.Words" xml:space="preserve"><value>alliance colours, colors, accent, hue, tag</value></data>
   <data name="Page.admin-style.Words" xml:space="preserve"><value>style guide, components, design, colours</value></data>
   <data name="Page.admin-traffic.Words" xml:space="preserve"><value>traffic, visitors, requests, analytics</value></data>
+  <data name="Page.admin-featureuse.Words" xml:space="preserve"><value>feature use, usage, page views, counts, analytics, weekly</value></data>
   <data name="Page.admin-blocking.Words" xml:space="preserve"><value>blocking, block, ban, ip, rate limit</value></data>
   <data name="Page.admin-audit.Words" xml:space="preserve"><value>audit log, changes, who did, history</value></data>
   <data name="Page.admin-errors.Words" xml:space="preserve"><value>errors, exceptions, failures, bugs</value></data>
@@ -3874,6 +3924,18 @@
   <data name="Settings.Group.Save" xml:space="preserve"><value>Save settings</value></data>
   <data name="Settings.Group.Saved" xml:space="preserve"><value>Settings saved.</value></data>
   <data name="Settings.Group.Errors" xml:space="preserve"><value>Nothing was saved. Fix the fields marked below and save again.</value></data>
+  <data name="Settings.FeatureUse.Enabled" xml:space="preserve"><value>Count page views</value></data>
+  <data name="Settings.FeatureUse.EnabledHelp" xml:space="preserve"><value>Counts each page shown, per week, language and role. Turn it off to stop counting; counts already saved stay.</value></data>
+  <data name="Settings.FeatureUse.CountOwner" xml:space="preserve"><value>Count the owner's visits</value></data>
+  <data name="Settings.FeatureUse.CountOwnerHelp" xml:space="preserve"><value>Includes the owner's own page views, and the pages the owner opens while viewing as a member. Off keeps the numbers to real use.</value></data>
+  <data name="Settings.FeatureUse.CountBots" xml:space="preserve"><value>Count bots</value></data>
+  <data name="Settings.FeatureUse.CountBotsHelp" xml:space="preserve"><value>Includes visits by crawlers and link checkers. Off keeps the numbers to people.</value></data>
+  <data name="Settings.FeatureUse.FlushSeconds" xml:space="preserve"><value>Save counts every</value></data>
+  <data name="Settings.FeatureUse.FlushSecondsHelp" xml:space="preserve"><value>How often the counts held in memory are added to the database.</value></data>
+  <data name="Settings.FeatureUse.WeeksShown" xml:space="preserve"><value>Weeks shown</value></data>
+  <data name="Settings.FeatureUse.WeeksShownHelp" xml:space="preserve"><value>How many weeks the page shows when it opens (1 to 52).</value></data>
+  <data name="Settings.FeatureUse.RetentionWeeks" xml:space="preserve"><value>Keep weeks</value></data>
+  <data name="Settings.FeatureUse.RetentionWeeksHelp" xml:space="preserve"><value>Weeks of counts kept. Older weeks are deleted about once an hour. 0 keeps them forever.</value></data>
   <data name="Settings.Field.Modified" xml:space="preserve"><value>Changed</value></data>
   <data name="Settings.Field.Default" xml:space="preserve"><value>Default: {0}.</value></data>
   <data name="Settings.Field.SecretSet" xml:space="preserve"><value>Set (leave blank to keep)</value></data>

@@ -92,6 +92,7 @@ public static class DataGroups
         "auth_providers",
         "data_protection_keys",
         "feature_access",
+        "feature_acceptance",
         "app_flags",
         "ip_blocks",
         "roles",
@@ -101,6 +102,7 @@ public static class DataGroups
         "event_types",
         "schedule_mappings",
         "changelog_entries",
+        "feature_use", // the usage baseline of stage 1: a reset of the logs must not erase it
         // Privacy
         "player_removals",
         "player_removal_requests",

@@ -20,6 +20,7 @@ public static class AdminNavigation
         new("monitoring", "Admin.Cat.Monitoring", [
             new("status", "/admin/status", "Admin.Tab.Status", true),
             new("traffic", "/admin/traffic", "Admin.Tab.Traffic"),
+            new("featureuse", "/admin/feature-use", "Admin.Tab.FeatureUse"),
             new("errors", "/admin/errors", "Admin.Tab.Errors"),
             new("logs", "/admin/logs", "Admin.Tab.Logs"),
             new("sitelog", "/admin/site-log", "Admin.Tab.SiteLog"),
@@ -41,6 +42,7 @@ public static class AdminNavigation
             new("users", "/admin/users", "Admin.Tab.Users"),
             new("claims", "/admin/claims", "Admin.Tab.Claims"),
             new("access", "/admin/access", "Admin.Tab.Access"),
+            new("ledger", "/admin/ledger", "Admin.Tab.Ledger"),
             new("plans", "/admin/plans", "Admin.Tab.Plans"),
             new("eligibility", "/admin/eligibility", "Admin.Tab.Eligibility"),
             new("providers", "/admin/providers", "Admin.Tab.Providers"),
