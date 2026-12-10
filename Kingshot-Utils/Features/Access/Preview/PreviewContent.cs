@@ -101,7 +101,7 @@ public sealed class PreviewBuilder(ISettings settings, IStringLocalizer<SharedRe
         {
             if (lines.Count >= max)
                 break;
-            if (verdict.Args.ContainsKey("name"))
+            if (CarriesName(verdict))
                 continue;
             if (!await access.CanOpenAsync(FeatureKeyFor(verdict), ct))
                 continue;
@@ -109,6 +109,10 @@ public sealed class PreviewBuilder(ISettings settings, IStringLocalizer<SharedRe
         }
         return lines;
     }
+
+    /// <summary>True for a line that names a person: the neighbours line carries <c>a</c> and <c>b</c>, the alliance lines carry <c>name</c>.</summary>
+    public static bool CarriesName(Verdict verdict) =>
+        verdict.Id == "neighbours" || verdict.Args.ContainsKey("name") || verdict.Args.ContainsKey("a") || verdict.Args.ContainsKey("b");
 
     /// <summary>The feature key whose audience decides whether a verdict may appear in a preview (S2 §8.2, S4 §4.5).</summary>
     public static string FeatureKeyFor(Verdict verdict) =>

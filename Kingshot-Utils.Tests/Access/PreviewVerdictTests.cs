@@ -50,6 +50,7 @@ public class PreviewVerdictTests
         ["Insight.Pct.Above"] = "Above {pct}% of kingdom {kid}",
         ["Insight.Alliance.Fastest"] = "{name} grew fastest",
         ["Insight.Share"] = "{pct}% of kingdom {kid}",
+        ["Insight.Neighbours"] = "Close in power to {a} and {b}",
     };
 
     private static Verdict V(string id, string key, IReadOnlyDictionary<string, object?>? args = null) =>
@@ -87,6 +88,21 @@ public class PreviewVerdictTests
         var verdicts = new[]
         {
             V("fastest", "Insight.Alliance.Fastest", new Dictionary<string, object?> { ["name"] = "Member", ["pct"] = 9 }),
+            V("share", "Insight.Share", new Dictionary<string, object?> { ["pct"] = 4, ["kid"] = 1001 }),
+        };
+
+        var lines = await builder.VerdictsAsync(verdicts, new GatedAccess(), CancellationToken.None);
+
+        Assert.Equal(["4% of kingdom 1001"], lines);
+    }
+
+    [Fact]
+    public async Task The_neighbours_line_names_two_players_so_it_is_never_shown()
+    {
+        var builder = new PreviewBuilder(new FakeSettings(maxVerdicts: 3), new TemplateLocalizer(Templates));
+        var verdicts = new[]
+        {
+            V("neighbours", "Insight.Neighbours", new Dictionary<string, object?> { ["a"] = "Ann", ["b"] = "Bob" }),
             V("share", "Insight.Share", new Dictionary<string, object?> { ["pct"] = 4, ["kid"] = 1001 }),
         };
 
