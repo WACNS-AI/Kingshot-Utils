@@ -130,7 +130,7 @@ public class HistoryPagesTests(HistorySite env) : IClassFixture<HistorySite>, IA
     }
 
     [Fact]
-    public async Task Alliance_page_lists_joined_left_gainers_and_inactive()
+    public async Task Alliance_tabs_list_joined_left_gainers_and_stallers()
     {
         // Members 34161186 (KungfuQwerty, in the fixture roster) and two made-up uids.
         const long stays = 34161186,
@@ -159,23 +159,26 @@ public class HistoryPagesTests(HistorySite env) : IClassFixture<HistorySite>, IA
         await HistoryStoreTests.SeedPlayer(env.Db, left, T.AddDays(-10), 5, aid: Aid, tag: "NAM", gid: 11, name: "Gone");
         await HistoryStoreTests.SeedPlayer(env.Db, joined, T, 7, aid: Aid, tag: "NAM", gid: 22, name: "Newbie"); // no baseline
 
-        var (status, html) = await env.GetAsync("/alliances/1241/NAM?open=history");
+        // History tab: who joined or left on which stored roster day.
+        var (status, html) = await env.GetAsync("/alliances/1241/NAM?tab=history");
 
         Assert.Equal(HttpStatusCode.OK, status);
-        var section = Section(html, "alliance");
-        Assert.Matches("data-joined[^>]*>.*Newbie", section);
-        Assert.Matches("data-left[^>]*>.*Gone", section);
+        Assert.Matches("data-joined[^>]*>.*Newbie", html);
+        Assert.Matches("data-left[^>]*>.*Gone", html);
+
+        // Growth tab: gainers and stallers for each window. "Possibly inactive" members are the Quiet tab's job now.
+        var (growthStatus, growth) = await env.GetAsync("/alliances/1241/NAM?tab=growth");
+
+        Assert.Equal(HttpStatusCode.OK, growthStatus);
         foreach (var window in new[] { "7", "30" })
         {
-            var gainers = Regex.Match(section, $"data-gainers=\"{window}\".*?</ol>", RegexOptions.Singleline).Value;
+            var gainers = Regex.Match(growth, $"data-gainers=\"{window}\".*?</ol>", RegexOptions.Singleline).Value;
             Assert.Contains("KungfuQwerty", gainers);
             Assert.DoesNotContain("Newbie", gainers);
-            var stallers = Regex.Match(section, $"data-stallers=\"{window}\".*?</ol>", RegexOptions.Singleline).Value;
+            var stallers = Regex.Match(growth, $"data-stallers=\"{window}\".*?</ol>", RegexOptions.Singleline).Value;
             Assert.Contains("Sleepy", stallers);
             Assert.DoesNotContain("Newbie", stallers);
         }
-
-        Assert.Matches("data-inactive[^>]*>.*Sleepy", Regex.Replace(section, "\\s+", " "));
     }
 
     [Fact]
@@ -184,9 +187,9 @@ public class HistoryPagesTests(HistorySite env) : IClassFixture<HistorySite>, IA
         await HistoryStoreTests.SeedAlliance(env.Db, Aid, T.AddDays(-5), "OLDT", 1);
         await HistoryStoreTests.SeedAlliance(env.Db, Aid, T.AddDays(-1), "NAM", 2);
 
-        var section = Section((await env.GetAsync("/alliances/1241/NAM?open=history")).Html, "alliance");
+        var html = (await env.GetAsync("/alliances/1241/NAM?tab=history")).Html;
 
-        Assert.Contains("data-renamed-from=\"OLDT\"", section);
+        Assert.Contains("data-renamed-from=\"OLDT\"", html);
     }
 
     [Fact]

@@ -271,6 +271,9 @@ public sealed class AllianceToolService(
         var ranges = offered.Select(d => new ChartRangeVm(d, Href(metric, d), d == days)).ToList();
         var renames = HistoryMath.Renames(rows.Select(r => (r.Day, (string?)r.Tag)).ToList());
         var renamedFrom = renames.Count > 0 && string.Equals(renames[^1].To, a.Tag, StringComparison.OrdinalIgnoreCase) ? renames[^1].From : null;
-        return new HistoryTab(new IntelChartVm("alliance-chart", l["Alliances.History.Title"].Value, subject, plot, days, gap, tabs, ranges, "", ""), renamedFrom);
+        var removed = await privacy.OptedOutGovernorIdsAsync(ct);
+        var stored = await Safe(() => history.ForAllianceAsync(a.Kid, a.Tag, a.Aid, ct), null);
+        var changes = (stored?.RosterChanges ?? []).Where(c => c.Member.GovernorId is not { } g || !removed.Contains(g.ToString(CultureInfo.InvariantCulture))).ToList();
+        return new HistoryTab(new IntelChartVm("alliance-chart", l["Alliances.History.Title"].Value, subject, plot, days, gap, tabs, ranges, "", ""), renamedFrom, changes);
     }
 }

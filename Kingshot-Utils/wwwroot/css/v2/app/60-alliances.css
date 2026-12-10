@@ -413,6 +413,7 @@
   }
 
   @media (max-width: 639.98px) {
+    /* One card, three compact rows, so the roster stays in the first screen under the hero. */
     .k-pulse {
       display: block;
       border: 1px solid var(--k-line);
@@ -421,7 +422,12 @@
     }
 
     .k-pulse__tile {
-      min-block-size: 4rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--k-space-1) var(--k-space-3);
+      min-block-size: 2.75rem;
+      padding-block: var(--k-space-1);
       border: 0;
       border-radius: 0;
       background: none;
@@ -429,6 +435,37 @@
 
     .k-pulse__tile + .k-pulse__tile {
       border-block-start: 1px solid var(--k-line);
+    }
+
+    .k-pulse__head {
+      flex: 1 1 7rem;
+      margin: 0;
+    }
+
+    .k-pulse__movers {
+      display: flex;
+      gap: var(--k-space-3);
+    }
+
+    .k-pulse__name {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .k-pulse__big {
+      font-size: var(--k-text-md, 1.05rem);
+    }
+
+    .k-pulse__avatars {
+      margin: 0;
+    }
+
+    .k-pulse__spark,
+    .k-pulse__link {
+      display: none;
     }
   }
 

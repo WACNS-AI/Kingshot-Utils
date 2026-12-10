@@ -38,7 +38,7 @@ public class BudgetTests
     // S5-c (opponent dossier) adds the dossier layout, the shield chips, and the ring and division strip components (about 2.9 KB minified).
     // S4-d (player profile: verdicts, badges, lineup, peers, change feed) adds about 5.3 KB minified; S4-e (alliance pulse strip, roster tool, tabs)
     // adds about 3.3 KB minified. Measured together on the S4-e branch, which is stacked on S4-d.
-    private const int RecordedStylesheetBytes = 150_100;
+    private const int RecordedStylesheetBytes = 150_525;
 
     /// <summary>The owner bundle (admin.min.css), which only the admin layout loads on top of app.min.css.</summary>
     private const int AdminStylesheetBytes = 40_000;

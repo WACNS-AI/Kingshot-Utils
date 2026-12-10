@@ -72,7 +72,7 @@
     var tabPath = $"/alliances/{kidText}/{tagPath}";
 
     // The share link keeps the roster's order, so a link shared from a sorted roster opens sorted the same way.
-    var shareQuery = Model.Query.QueryString(true);
+    var shareQuery = Model.Query.QueryString(Model.Query.HasCustomSort);
     var shareAbsolute = Kingshot_Utils.Features.ShareCards.ShareLinks.Absolute($"/alliances/{kidText}/{tagPath}{shareQuery}", Context.Request.Scheme, Context.Request.Host.ToString(), Context.Request.PathBase.ToString());
     Html.UseModule(PageModules.KShare);
     var sortName = Model.Sort switch

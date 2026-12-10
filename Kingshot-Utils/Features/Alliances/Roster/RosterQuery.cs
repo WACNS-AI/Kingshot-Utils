@@ -35,6 +35,9 @@ public sealed record RosterQuery(
     /// <summary>True when any filter (not the sort) narrows the roster.</summary>
     public bool IsFiltered => Text.Length > 0 || Ranks.Count > 0 || TcMin is not null || TcMax is not null || Tier is not null || Only != RosterOnly.None;
 
+    /// <summary>True when the order is not the default (power, high to low): only then does a plain link need to spell it out.</summary>
+    public bool HasCustomSort => Sort != RosterSort.Power || !Descending;
+
     /// <summary>How many filters are set (the "Filters (n)" button on a phone).</summary>
     public int FilterCount =>
         (Text.Length > 0 ? 1 : 0) + (Ranks.Count > 0 ? 1 : 0) + (TcMin is not null || TcMax is not null ? 1 : 0) + (Tier is not null ? 1 : 0) + (Only != RosterOnly.None ? 1 : 0);

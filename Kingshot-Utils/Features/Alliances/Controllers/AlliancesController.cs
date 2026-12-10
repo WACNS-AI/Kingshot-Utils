@@ -148,14 +148,14 @@ public sealed class AlliancesController(
             if (page is { } asked && asked > request.Page && view.Sorted.Count > 0)
             {
                 // A page past the last one goes to the last page, keeping the sort and filters, so a stale link still lands on rows.
-                return Redirect(path + query.QueryString(true, ("page", request.Page.ToString(System.Globalization.CultureInfo.InvariantCulture))));
+                return Redirect(path + query.QueryString(query.HasCustomSort, ("page", request.Page.ToString(System.Globalization.CultureInfo.InvariantCulture))));
             }
 
             var items = view.Sorted.Skip(request.Offset).Take(request.Size).ToList();
             var members = Kingshot_Utils.Paging.Paged<AllianceMemberVm>.Of(items, view.Sorted.Count, request);
             var visibleRoster = roster.Where(m => !removed.Contains(m.GovernorId)).ToList();
             var summaryLink = Kingshot_Utils.Features.ShareCards.ShareLinks.Absolute(
-                path + query.QueryString(true),
+                path + query.QueryString(query.HasCustomSort),
                 Request.Scheme,
                 Request.Host.ToString(),
                 Request.PathBase.ToString()

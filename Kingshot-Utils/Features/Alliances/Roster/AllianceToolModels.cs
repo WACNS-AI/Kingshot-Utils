@@ -40,8 +40,8 @@ public sealed record ChangeChip(string Key, string Label, string Href, bool Acti
 
 public sealed record ChangesTab(IReadOnlyList<AllianceChangeRow> Rows, IReadOnlyList<ChangeChip> Chips, string? MoreHref, bool Failed, int WindowDays);
 
-/// <summary>The History tab: the power or members chart and the previous tag when the alliance was renamed.</summary>
-public sealed record HistoryTab(IntelChartVm Chart, string? RenamedFrom);
+/// <summary>The History tab: the power or members chart, the previous tag when the alliance was renamed, and who joined or left on which stored roster day.</summary>
+public sealed record HistoryTab(IntelChartVm Chart, string? RenamedFrom, IReadOnlyList<RosterEventVm> RosterChanges);
 
 /// <summary>The Alliance page tabs (spec S4 §4.6). A tab is hidden when its feature key is.</summary>
 public sealed record AllianceTabDef(string Key, string LabelKey, string? GateKey);
