@@ -91,7 +91,10 @@ jobs:
       tree: ${{ steps.tree.outputs.tree }}
       reuse: ${{ steps.reuse.outputs.reuse }}
       # true when this run reuses a tested image and deploys it: deploy then repeats the reuse checks itself and test is skipped.
-      reuse_deploys: ${{ steps.reuse.outputs.reuse == 'true' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && vars.DEPLOY_HOST != '' }}
+      reuse_deploys: ${{ steps.reuse.outputs.reuse == 'true' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && secrets.DEPLOY_HOST != '' }}
+      # The server address is a secret (masked in the public logs). A job's if: cannot read secrets, so this says
+      # whether it is set, for the deploy job's condition.
+      deploy_host_set: ${{ secrets.DEPLOY_HOST != '' }}
       reuse_image: ${{ steps.reuse.outputs.image }}
       reuse_run_id: ${{ steps.reuse.outputs.run_id }}
       reuse_artifact_id: ${{ steps.reuse.outputs.artifact_id }}
@@ -711,7 +714,7 @@ jobs:
           echo "unit shards: $UNIT, journeys: $JOURNEYS"
           [ "$UNIT" = success ] && [ "$JOURNEYS" = success ]
 
-  # Deploys the image just pushed to the Oracle Cloud server named by the DEPLOY_HOST repository variable (skipped
+  # Deploys the image just pushed to the Oracle Cloud server named by the DEPLOY_HOST repository secret (skipped
   # while it is unset). Writes the server's settings from repository secrets, copies deploy/oracle/ and runs setup.sh.
   deploy:
     needs: [changes, build, test]
@@ -722,7 +725,7 @@ jobs:
     # Under the reuse rule build and test are skipped too (reuse_deploys, which the changes job only sets when it found
     # and tagged a tested image): this job then proves, before anything else, that the image passed every test.
     if: >-
-      !cancelled() && vars.DEPLOY_HOST != '' && github.ref == 'refs/heads/main'
+      !cancelled() && needs.changes.outputs.deploy_host_set == 'true' && github.ref == 'refs/heads/main'
       && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
       && (inputs.image_tag != ''
           || (needs.changes.result == 'success' && needs.changes.outputs.reuse_deploys == 'true')
@@ -826,7 +829,7 @@ jobs:
         env:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           DEPLOY_SSH_HOST_KEY: ${{ secrets.DEPLOY_SSH_HOST_KEY }}
-          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
         run: |
           install -d -m 700 ~/.ssh
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_ed25519
@@ -840,7 +843,7 @@ jobs:
 
       - name: Deploy
         env:
-          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           ACTOR: ${{ github.actor }}
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
         # One SSH connection carrying one stream: the registry user and token (the two lines setup.sh reads), then
@@ -891,7 +894,7 @@ jobs:
       - name: Update the staging site to the same image
         continue-on-error: true
         env:
-          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
         run: |
           opts=(-o StrictHostKeyChecking=yes -o UserKnownHostsFile="$HOME/.ssh/kingshot_known_hosts" -o GlobalKnownHostsFile=/dev/null)
           if ! ssh "${opts[@]}" "ubuntu@$DEPLOY_HOST" 'sudo /opt/kingshot/staging-update.sh 300'; then
