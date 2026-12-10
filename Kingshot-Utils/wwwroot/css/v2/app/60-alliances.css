@@ -136,6 +136,18 @@
     display: none;
   }
 
+  /* Phone: the Track button joins the actions row, so the hero gives back a little height to keep the roster in the first screen. */
+  @media (max-width: 639.98px) {
+    .k-ally-hero {
+      margin-block: var(--k-space-2);
+      padding-block: var(--k-space-2);
+    }
+
+    .k-ally-actions {
+      gap: var(--k-space-2);
+    }
+  }
+
   @media (min-width: 40rem) {
     .k-ally-actions__wide {
       display: contents;

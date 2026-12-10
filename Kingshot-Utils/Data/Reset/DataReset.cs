@@ -79,6 +79,9 @@ public static class DataGroups
         "push_subscription",
         "advisor_accounts",
         "watchlist",
+        "user_targets",
+        "user_target_groups",
+        "target_alerts",
         "gift_code_players",
         // Site setup
         "site_settings",

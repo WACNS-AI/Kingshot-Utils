@@ -17,6 +17,9 @@ public class MigrationRunnerTests
         foreach (
             var table in new[]
             {
+                "target_alerts",
+                "user_targets",
+                "user_target_groups",
                 "verification_checks",
                 "verification_images",
                 "verification_attempts",
@@ -203,6 +206,7 @@ public class MigrationRunnerTests
                 "0086_verification_checks",
                 "0087_gift_source_kingshot_net_api",
                 "0088_removal_receipts",
+                "0089_user_targets",
                 "0090_push_subscription",
                 "0092_user_pref_chat_format",
                 "0094_schedule_view_audience",

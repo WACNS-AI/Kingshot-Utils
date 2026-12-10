@@ -367,6 +367,14 @@
     "queries": 3,
     "ms": 250
   },
+  "intel/targets": {
+    "queries": 30,
+    "ms": 250
+  },
+  "admin/targets-feeds": {
+    "queries": 12,
+    "ms": 250
+  },
   "intel/compare": {
     "queries": 3,
     "ms": 250
@@ -395,7 +403,7 @@
     "queries": 3,
     "ms": 250
   },
-  "watchlist": {
+  "watchlist/featured": {
     "queries": 14,
     "ms": 250
   },

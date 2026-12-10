@@ -173,6 +173,9 @@ public static class PrivacyCatalog
         Table("notification_pref", Me, StoreGroups.Activity, A),
         Table("notification_user_settings", Me, StoreGroups.Activity, A),
         Table("push_subscription", Me, StoreGroups.Activity, A),
+        Table("user_targets", Me, StoreGroups.Activity, A),
+        Table("user_target_groups", Me, StoreGroups.Activity, A),
+        Table("target_alerts", Me, StoreGroups.Activity, StoreDescriptor.CatalogKey("targets.alerts_keep_days")),
     ];
 
     private const string SessionRuleValue = StoreDescriptor.SessionRule;

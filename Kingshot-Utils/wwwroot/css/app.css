@@ -5483,6 +5483,18 @@
     display: none;
   }
 
+  /* Phone: the Track button joins the actions row, so the hero gives back a little height to keep the roster in the first screen. */
+  @media (max-width: 639.98px) {
+    .k-ally-hero {
+      margin-block: var(--k-space-2);
+      padding-block: var(--k-space-2);
+    }
+
+    .k-ally-actions {
+      gap: var(--k-space-2);
+    }
+  }
+
   @media (min-width: 40rem) {
     .k-ally-actions__wide {
       display: contents;
@@ -9951,5 +9963,60 @@
   .k-verify-status {
     margin: 0;
     min-block-size: 1.5em;
+  }
+}
+/* My targets (S4-h): the list, its filters and the Track button. Small: cards, rows, chips and fields do the work. */
+@layer k-pages {
+  .k-tg-chips,
+  .k-tg-flags,
+  .k-tg-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-2);
+  }
+
+  .k-tg-sort {
+    display: flex;
+    align-items: end;
+    gap: var(--k-space-3);
+  }
+
+  .k-tg-item,
+  .k-tg-group {
+    display: grid;
+    gap: var(--k-space-2);
+  }
+
+  .k-tg-line,
+  .k-track__cap {
+    margin: 0;
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-tg-edit > summary,
+  .k-track > summary {
+    cursor: pointer;
+  }
+
+  .k-tg-edit > summary {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-tg-form,
+  .k-track__menu {
+    display: grid;
+    gap: var(--k-space-3);
+    padding-block-start: var(--k-space-3);
+  }
+
+  .k-track {
+    display: inline-block;
+  }
+
+  .k-track > summary {
+    list-style: none;
   }
 }

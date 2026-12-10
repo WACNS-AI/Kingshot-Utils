@@ -5159,6 +5159,7 @@
   <data name="Nav.WhatsNew" xml:space="preserve"><value>What's new</value></data>
   <data name="Nav.NewDot" xml:space="preserve"><value>New</value></data>
   <data name="Page.whats-new.Words" xml:space="preserve"><value>what's new, changelog, news, updates, release notes, new</value></data>
+  <data name="Page.admin-targetsfeeds.Words" xml:space="preserve"><value>targets, watchlist, feeds, accounts, snapshots, refresh</value></data>
   <data name="Page.admin-changelog.Words" xml:space="preserve"><value>changelog, what's new, release notes, news, updates</value></data>
   <data name="Admin.Tab.Changelog" xml:space="preserve"><value>Changelog</value></data>
   <data name="Feature.changelog.view.Name" xml:space="preserve"><value>What's new page</value></data>
@@ -5820,6 +5821,143 @@ After it works you can change your name back.</value></data>
   <data name="Settings.Def.kvk.dossier.targets_shown.Help" xml:space="preserve"><value>How many confirmed targets the who-to-hit list shows.</value></data>
   <data name="Settings.Def.kvk.dossier.show_burning.Label" xml:space="preserve"><value>Keep burning players</value></data>
   <data name="Settings.Def.kvk.dossier.show_burning.Help" xml:space="preserve"><value>Keeps players whose city is burning in the who-to-hit list, with a flame mark. Off drops them.</value></data>
+  <data name="Targets.Title" xml:space="preserve"><value>My targets</value></data>
+  <data name="Targets.Lede" xml:space="preserve"><value>Players, alliances and kingdoms you follow, with a note and a group each. Only you can see this list.</value></data>
+  <data name="Targets.Count" xml:space="preserve"><value>{0} of {1}</value></data>
+  <data name="Targets.AtCap" xml:space="preserve"><value>You track {0} of {1}. Remove one to add another.</value></data>
+  <data name="Targets.Add" xml:space="preserve"><value>Add target</value></data>
+  <data name="Targets.Featured" xml:space="preserve"><value>Featured on Home</value></data>
+  <data name="Targets.Empty" xml:space="preserve"><value>You are not tracking anyone yet. Track a player, alliance or kingdom from its page or from search.</value></data>
+  <data name="Targets.Empty.Find" xml:space="preserve"><value>Open Intel search</value></data>
+  <data name="Targets.EmptyFilter" xml:space="preserve"><value>No target matches this filter.</value></data>
+  <data name="Targets.Filter.Kind" xml:space="preserve"><value>Filter by type</value></data>
+  <data name="Targets.Filter.Group" xml:space="preserve"><value>Filter by group</value></data>
+  <data name="Targets.Filter.All" xml:space="preserve"><value>All</value></data>
+  <data name="Targets.Filter.AllGroups" xml:space="preserve"><value>All groups</value></data>
+  <data name="Targets.Filter.Ungrouped" xml:space="preserve"><value>Ungrouped</value></data>
+  <data name="Targets.Filter.Clear" xml:space="preserve"><value>Show all targets</value></data>
+  <data name="Targets.Kinds.Player" xml:space="preserve"><value>Players</value></data>
+  <data name="Targets.Kinds.Alliance" xml:space="preserve"><value>Alliances</value></data>
+  <data name="Targets.Kinds.Kingdom" xml:space="preserve"><value>Kingdoms</value></data>
+  <data name="Targets.Kind.Player" xml:space="preserve"><value>Player</value></data>
+  <data name="Targets.Kind.Alliance" xml:space="preserve"><value>Alliance</value></data>
+  <data name="Targets.Kind.Kingdom" xml:space="preserve"><value>Kingdom</value></data>
+  <data name="Targets.Title.Player" xml:space="preserve"><value>Player {0}</value></data>
+  <data name="Targets.Title.Kingdom" xml:space="preserve"><value>Kingdom {0}</value></data>
+  <data name="Targets.Power" xml:space="preserve"><value>Power {0}</value></data>
+  <data name="Targets.Flat" xml:space="preserve"><value>no change</value></data>
+  <data name="Targets.LastChange" xml:space="preserve"><value>Last change: {0}, {1}</value></data>
+  <data name="Targets.Ago.Today" xml:space="preserve"><value>today</value></data>
+  <data name="Targets.Change.power_up" xml:space="preserve"><value>power up</value></data>
+  <data name="Targets.Change.power_down" xml:space="preserve"><value>power down</value></data>
+  <data name="Targets.Change.kills_jump" xml:space="preserve"><value>kills jump</value></data>
+  <data name="Targets.Change.tc_up" xml:space="preserve"><value>Town Center upgrade</value></data>
+  <data name="Targets.Change.rename" xml:space="preserve"><value>renamed</value></data>
+  <data name="Targets.Change.alliance_join" xml:space="preserve"><value>joined an alliance</value></data>
+  <data name="Targets.Change.alliance_leave" xml:space="preserve"><value>left an alliance</value></data>
+  <data name="Targets.Change.alliance_move" xml:space="preserve"><value>changed alliance</value></data>
+  <data name="Targets.Change.transfer" xml:space="preserve"><value>kingdom transfer</value></data>
+  <data name="Targets.Change.member_joined" xml:space="preserve"><value>member joined</value></data>
+  <data name="Targets.Change.member_left" xml:space="preserve"><value>member left</value></data>
+  <data name="Targets.Change.member_promoted" xml:space="preserve"><value>member promoted</value></data>
+  <data name="Targets.Change.member_demoted" xml:space="preserve"><value>member demoted</value></data>
+  <data name="Targets.Change.alliance_renamed" xml:space="preserve"><value>alliance renamed</value></data>
+  <data name="Targets.Change.power_swing" xml:space="preserve"><value>power swing</value></data>
+  <data name="Targets.Change.other" xml:space="preserve"><value>changed</value></data>
+  <data name="Targets.NoData" xml:space="preserve"><value>No data for {0} days</value></data>
+  <data name="Targets.NeverRead" xml:space="preserve"><value>We have not read this target yet. It is added to tonight's refresh.</value></data>
+  <data name="Targets.NotDaily" xml:space="preserve"><value>Not refreshed daily</value></data>
+  <data name="Targets.AlertsOff" xml:space="preserve"><value>Alerts off</value></data>
+  <data name="Targets.Sort" xml:space="preserve"><value>Sort by</value></data>
+  <data name="Targets.Sort.added" xml:space="preserve"><value>Newest added</value></data>
+  <data name="Targets.Sort.power" xml:space="preserve"><value>Power</value></data>
+  <data name="Targets.Sort.delta" xml:space="preserve"><value>7-day change</value></data>
+  <data name="Targets.Sort.name" xml:space="preserve"><value>Name</value></data>
+  <data name="Targets.Sort.lastchange" xml:space="preserve"><value>Last change</value></data>
+  <data name="Targets.Sort.Apply" xml:space="preserve"><value>Sort</value></data>
+  <data name="Targets.Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Targets.Note" xml:space="preserve"><value>Note</value></data>
+  <data name="Targets.Group" xml:space="preserve"><value>Group</value></data>
+  <data name="Targets.NewGroup" xml:space="preserve"><value>New group</value></data>
+  <data name="Targets.Alerts" xml:space="preserve"><value>Alerts for this target</value></data>
+  <data name="Targets.Alerts.Title" xml:space="preserve"><value>New alerts</value></data>
+  <data name="Targets.Alerts.MarkRead" xml:space="preserve"><value>Mark all read</value></data>
+  <data name="Targets.Alerts.Line" xml:space="preserve"><value>{0}, {1}</value></data>
+  <data name="Targets.Alerts.KingdomMove" xml:space="preserve"><value>Kingdom power {0}, {1}</value></data>
+  <data name="Targets.Setting.AlertsPanelRows" xml:space="preserve"><value>Alerts shown on My targets</value></data>
+  <data name="Targets.Setting.AlertsPanelRowsHelp" xml:space="preserve"><value>How many unread alerts the panel above the list shows. 0 hides the panel.</value></data>
+  <data name="Targets.Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Targets.Refresh" xml:space="preserve"><value>Refresh now</value></data>
+  <data name="Targets.Stop" xml:space="preserve"><value>Stop tracking</value></data>
+  <data name="Targets.Groups" xml:space="preserve"><value>Groups</value></data>
+  <data name="Targets.GroupName" xml:space="preserve"><value>Group name</value></data>
+  <data name="Targets.Rename" xml:space="preserve"><value>Rename</value></data>
+  <data name="Targets.DeleteGroup" xml:space="preserve"><value>Delete group</value></data>
+  <data name="Targets.CreateGroup" xml:space="preserve"><value>Create group</value></data>
+  <data name="Targets.Group.KvkOpponent" xml:space="preserve"><value>KvK opponent</value></data>
+  <data name="Targets.Group.Recruit" xml:space="preserve"><value>Recruit</value></data>
+  <data name="Targets.Group.Rival" xml:space="preserve"><value>Rival</value></data>
+  <data name="Targets.Notice.Saved" xml:space="preserve"><value>Saved.</value></data>
+  <data name="Targets.Notice.Bulk" xml:space="preserve"><value>Added {0}. {1} were already tracked. {2} did not fit under your limit.</value></data>
+  <data name="Targets.Notice.Missing" xml:space="preserve"><value>That target is no longer in your list.</value></data>
+  <data name="Targets.Notice.Slow" xml:space="preserve"><value>You are changing targets too quickly. Try again in a little while.</value></data>
+  <data name="Targets.Notice.Invalid" xml:space="preserve"><value>That value cannot be used.</value></data>
+  <data name="Targets.Notice.Groups" xml:space="preserve"><value>You have reached the limit of groups.</value></data>
+  <data name="Targets.Notice.Taken" xml:space="preserve"><value>You already have a group with that name.</value></data>
+  <data name="Targets.Notice.Cap" xml:space="preserve"><value>You track {0} of {1}. Remove one to add another.</value></data>
+  <data name="Targets.Notice.Hidden" xml:space="preserve"><value>This player cannot be tracked.</value></data>
+  <data name="Track.Add" xml:space="preserve"><value>Track</value></data>
+  <data name="Track.Tracking" xml:space="preserve"><value>Tracking</value></data>
+  <data name="Track.Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Track.Stop" xml:space="preserve"><value>Stop tracking</value></data>
+  <data name="Track.AtCap" xml:space="preserve"><value>You track {0} of {1}. Remove one to add another.</value></data>
+  <data name="Track.Manage" xml:space="preserve"><value>My targets</value></data>
+  <data name="Feature.intel.targets.Name" xml:space="preserve"><value>My targets</value></data>
+  <data name="Feature.intel.targets.Description" xml:space="preserve"><value>The personal list of players, alliances and kingdoms a member follows, with notes and groups. The Featured list on Home is a separate setting (history.watchlist).</value></data>
+  <data name="Admin.Tab.TargetsFeeds" xml:space="preserve"><value>Targets and feeds</value></data>
+  <data name="Admin.TargetsFeeds.Title" xml:space="preserve"><value>Targets and feeds</value></data>
+  <data name="Admin.TargetsFeeds.Help" xml:space="preserve"><value>The limits for My targets: how many a member may follow, what the daily job refreshes for them, and the change feed and boards that go with it.</value></data>
+  <data name="Admin.TargetsFeeds.Tracked" xml:space="preserve"><value>Tracked by members</value></data>
+  <data name="Admin.TargetsFeeds.Row" xml:space="preserve"><value>{0} tracked, cap {1}</value></data>
+  <data name="Admin.TargetsFeeds.Players" xml:space="preserve"><value>Players</value></data>
+  <data name="Admin.TargetsFeeds.Alliances" xml:space="preserve"><value>Alliances</value></data>
+  <data name="Admin.TargetsFeeds.Kingdoms" xml:space="preserve"><value>Kingdoms</value></data>
+  <data name="Admin.TargetsFeeds.TargetsGroup" xml:space="preserve"><value>My targets</value></data>
+  <data name="Admin.TargetsFeeds.ChangesGroup" xml:space="preserve"><value>Change feed</value></data>
+  <data name="Quota.Consumer.Targets" xml:space="preserve"><value>My targets daily refresh</value></data>
+  <data name="Quota.Targets.Freq.Daily" xml:space="preserve"><value>once a day for each tracked player, alliance and kingdom, up to the caps</value></data>
+  <data name="Targets.Setting.MaxPerUser" xml:space="preserve"><value>Targets per member</value></data>
+  <data name="Targets.Setting.MaxPerUserHelp" xml:space="preserve"><value>The most players, alliances and kingdoms one member may track.</value></data>
+  <data name="Targets.Setting.MaxPerUserByPlan" xml:space="preserve"><value>Larger limits by plan</value></data>
+  <data name="Targets.Setting.MaxPerUserByPlanHelp" xml:space="preserve"><value>A JSON map from a plan key to a number, for example supporter and 200. A plan can only raise the limit, never lower it.</value></data>
+  <data name="Targets.Setting.MaxPerUserByPlanInvalid" xml:space="preserve"><value>Use an object of plan keys and whole numbers from 1 to 1000.</value></data>
+  <data name="Targets.Setting.NoteMaxChars" xml:space="preserve"><value>Note length</value></data>
+  <data name="Targets.Setting.NoteMaxCharsHelp" xml:space="preserve"><value>The longest note a member may write on a target. 0 turns notes off.</value></data>
+  <data name="Targets.Setting.NotePreviewChars" xml:space="preserve"><value>Note preview length</value></data>
+  <data name="Targets.Setting.NotePreviewCharsHelp" xml:space="preserve"><value>How much of a note the list shows before "tap to expand".</value></data>
+  <data name="Targets.Setting.SuggestedGroups" xml:space="preserve"><value>Suggested group names</value></data>
+  <data name="Targets.Setting.SuggestedGroupsHelp" xml:space="preserve"><value>Names offered to members creating a group. Write res:Key to show a name in the reader's language from a resource, or plain text to show it as written.</value></data>
+  <data name="Targets.Setting.SuggestedGroupsInvalid" xml:space="preserve"><value>Each name must have text and be at most 80 characters.</value></data>
+  <data name="Targets.Setting.GroupsMaxPerUser" xml:space="preserve"><value>Groups per member</value></data>
+  <data name="Targets.Setting.GroupsMaxPerUserHelp" xml:space="preserve"><value>The most groups one member may create.</value></data>
+  <data name="Targets.Setting.PageSize" xml:space="preserve"><value>Rows per page</value></data>
+  <data name="Targets.Setting.PageSizeHelp" xml:space="preserve"><value>How many targets the My targets list shows on a page.</value></data>
+  <data name="Targets.Setting.TrackedPlayersCap" xml:space="preserve"><value>Players refreshed daily</value></data>
+  <data name="Targets.Setting.TrackedPlayersCapHelp" xml:space="preserve"><value>The most distinct players members track that the daily job refreshes. The most tracked come first. 0 refreshes none.</value></data>
+  <data name="Targets.Setting.TrackedAlliancesCap" xml:space="preserve"><value>Alliances refreshed daily</value></data>
+  <data name="Targets.Setting.TrackedAlliancesCapHelp" xml:space="preserve"><value>The most distinct alliances members track that the daily job refreshes. 0 refreshes none.</value></data>
+  <data name="Targets.Setting.TrackedKingdomsCap" xml:space="preserve"><value>Kingdoms refreshed daily</value></data>
+  <data name="Targets.Setting.TrackedKingdomsCapHelp" xml:space="preserve"><value>The most distinct kingdoms members track that the daily job refreshes. 0 refreshes none.</value></data>
+  <data name="Targets.Setting.AddManyMax" xml:space="preserve"><value>Most added in one go</value></data>
+  <data name="Targets.Setting.AddManyMaxHelp" xml:space="preserve"><value>The most ids one "Track selected" post may add; the rest are ignored.</value></data>
+  <data name="Targets.Setting.DeadAfterDays" xml:space="preserve"><value>Days without data before a warning</value></data>
+  <data name="Targets.Setting.DeadAfterDaysHelp" xml:space="preserve"><value>After this many days with no new data a target shows "No data for N days". It is never removed automatically.</value></data>
+  <data name="Targets.Setting.AlertsKeepDays" xml:space="preserve"><value>Days alerts are kept</value></data>
+  <data name="Targets.Setting.AlertsKeepDaysHelp" xml:space="preserve"><value>Alerts older than this are deleted by the daily job.</value></data>
+  <data name="Targets.Setting.ChangesPerHour" xml:space="preserve"><value>Changes per member per hour</value></data>
+  <data name="Targets.Setting.ChangesPerHourHelp" xml:space="preserve"><value>How many times a member may add, edit, move or remove targets and groups in one hour.</value></data>
+  <data name="Targets.Setting.CoverageCacheSeconds" xml:space="preserve"><value>Refresh-coverage cache</value></data>
+  <data name="Targets.Setting.CoverageCacheSecondsHelp" xml:space="preserve"><value>How long the list remembers which targets the daily job refreshes (for the "Not refreshed daily" mark).</value></data>
   <data name="Privacy.Store.users.Name" xml:space="preserve"><value>Your account</value></data>
   <data name="Privacy.Store.users.What" xml:space="preserve"><value>Your display name, sign-in email, avatar link and creation date.</value></data>
   <data name="Privacy.Store.users.Why" xml:space="preserve"><value>To sign you in and show your name.</value></data>
@@ -6096,6 +6234,18 @@ After it works you can change your name back.</value></data>
   <data name="Privacy.Store.push_subscription.What" xml:space="preserve"><value>For each browser or phone where you turned alerts on: its push address and keys (stored encrypted), a label, and when a push last arrived.</value></data>
   <data name="Privacy.Store.push_subscription.Why" xml:space="preserve"><value>To send gift codes and other alerts to that device.</value></data>
   <data name="Privacy.Store.push_subscription.Remove" xml:space="preserve"><value>Turn alerts off on that device in notification settings, or delete your account. A device the push service reports as gone is removed.</value></data>
+  <data name="Privacy.Store.user_targets.Name" xml:space="preserve"><value>My targets</value></data>
+  <data name="Privacy.Store.user_targets.What" xml:space="preserve"><value>The players, alliances and kingdoms you follow, with your notes.</value></data>
+  <data name="Privacy.Store.user_targets.Why" xml:space="preserve"><value>To list them and tell you when they change.</value></data>
+  <data name="Privacy.Store.user_targets.Remove" xml:space="preserve"><value>Remove them on My targets, or delete your account.</value></data>
+  <data name="Privacy.Store.user_target_groups.Name" xml:space="preserve"><value>Target groups</value></data>
+  <data name="Privacy.Store.user_target_groups.What" xml:space="preserve"><value>The names of the groups you sort your targets into.</value></data>
+  <data name="Privacy.Store.user_target_groups.Why" xml:space="preserve"><value>To keep your targets organised.</value></data>
+  <data name="Privacy.Store.user_target_groups.Remove" xml:space="preserve"><value>Delete them on My targets, or delete your account.</value></data>
+  <data name="Privacy.Store.target_alerts.Name" xml:space="preserve"><value>Target alerts</value></data>
+  <data name="Privacy.Store.target_alerts.What" xml:space="preserve"><value>The changes about your targets that were shown to you as alerts.</value></data>
+  <data name="Privacy.Store.target_alerts.Why" xml:space="preserve"><value>To tell you what changed and what you have not read yet.</value></data>
+  <data name="Privacy.Store.target_alerts.Remove" xml:space="preserve"><value>They go when you remove the target, after the keep period, or when you delete your account.</value></data>
   <data name="Privacy.Stored.Generated" xml:space="preserve"><value>This list is generated from what the site really stores, so nothing can be left out. The time under Kept for comes from the live settings.</value></data>
   <data name="Privacy.Col.What" xml:space="preserve"><value>What</value></data>
   <data name="Privacy.Col.Holds" xml:space="preserve"><value>What it holds</value></data>
