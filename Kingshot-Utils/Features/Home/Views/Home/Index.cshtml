@@ -67,7 +67,15 @@
             <a href="/kingdoms#kingdom-kid">@L["Home.Whose.Change"]</a>
         </span>;
 }
-<partial name="K/_PageHeader" model='new KPageHeaderVm(L["Home.Title"].Value, LeadContent: isRemembered ? remembered(null) : showWhose ? whose(null) : null)' />
+@if (Model.Briefing is null)
+{
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Home.Title"].Value, LeadContent: isRemembered ? remembered(null) : showWhose ? whose(null) : null)' />
+}
+else if (showWhose || isRemembered)
+{
+    @* The briefing carries the page's h1, so the page header is not drawn; whose kingdom this is stays as one quiet line above it. *@
+    <p class="k-home-muted" data-home-whose>@(isRemembered ? remembered(null) : whose(null))</p>
+}
 
 @* ---------------------------------------------------------------- notices: the player moved kingdom, and the one-time "linked" line *@
 @if (Model.MovedNotice || Model.JustLinked)
@@ -104,6 +112,11 @@
 }
 
 <div class="k-home" data-home-mode="@Model.Mode.ToString().ToLowerInvariant()">
+
+@if (Model.Briefing is { } briefing)
+{
+    <partial name="_Briefing" model="briefing" />
+}
 
 @if (Model.Mode == HomeMode.FirstRun && Model.FirstRun is { } firstRun)
 {

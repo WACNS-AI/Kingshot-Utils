@@ -143,7 +143,7 @@ public sealed record NameMatchVm(string GovernorId, string Name, string? Tag, st
 public sealed record FirstRunVm(bool Enabled, string? Flag, string? Query, string? LinkId, IReadOnlyList<NameMatchVm> Matches);
 
 /// <summary>
-/// The new part of Home (S9-a): the mode, the visitor and one state per section. The legacy page (<see cref="Page"/>: the War Room, the feed, the
+/// The new part of Home (S9-a, S9-b): the mode, the visitor and one state per section. The legacy page (<see cref="Page"/>: the War Room, the feed, the
 /// alliance tool tiles and the kingdom fold) is still drawn below it until S9-c removes it.
 /// </summary>
 public sealed record MyCommandVm(
@@ -157,7 +157,8 @@ public sealed record MyCommandVm(
     bool JustLinked,
     bool CheckLater,
     bool MovedNotice,
-    HomeVm Page
+    HomeVm Page,
+    BriefingVm? Briefing = null
 )
 {
     /// <summary>What a claim press that started no run said (<c>?claim=none|not-eligible</c>), shown on the gift card whatever the legacy page built.</summary>

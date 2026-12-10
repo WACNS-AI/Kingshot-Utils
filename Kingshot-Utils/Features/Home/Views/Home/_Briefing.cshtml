@@ -1,0 +1,53 @@
+@using Kingshot_Utils.Components
+@using Kingshot_Utils.Features.Home
+@model BriefingVm
+@*
+    The hero of My Command (S9-b, spec 4.2): the pill (what is live or next), the page's one h1, the greeting and the lead (how many things need
+    the visitor before reset), then the ranked cards (K/_BriefCard in ol.k-brief). Nothing needing the visitor says so in one line and names the
+    next schedule item. Cards are ranked on the server (BriefingRanker); there is no client-side re-ranking.
+*@
+<k-card kind="hero" class="k-home-hero k-home-brief" data-section="briefing" aria-labelledby="home-title">
+    @if (Model.Pill is { } pill)
+    {
+        <p class="k-home-pill" data-brief-pill data-live="@(Model.PillLive ? "true" : "false")">
+            @if (Model.PillLive)
+            {
+                <span class="k-home-live" aria-hidden="true"></span>
+            }
+            <span>@pill</span>
+        </p>
+    }
+    <h1 id="home-title" class="k-home-hero-title">@L["Home.Title"]</h1>
+    @if (Model.Greeting is not null || !string.IsNullOrEmpty(Model.Lead))
+    {
+        <p class="k-home-sub" data-brief-lead>
+            @if (Model.Greeting is { } greeting)
+            {
+                <span>@greeting</span>
+            }
+            @if (!string.IsNullOrEmpty(Model.Lead))
+            {
+                <span class="k-home-lead">@Model.Lead</span>
+            }
+        </p>
+    }
+    @if (Model.Cards.Count > 0)
+    {
+        <ol class="k-brief" aria-label="@L["Home.Brief.Label"]" data-brief-cards>
+            @foreach (var card in Model.Cards)
+            {
+                <partial name="K/_BriefCard" model="card" />
+            }
+        </ol>
+    }
+    else if (Model.EmptyText is { } empty)
+    {
+        <p class="k-home-sub" data-brief-empty>
+            <span>@empty</span>
+            @if (Model.NextText is { } nextText)
+            {
+                <a class="k-home-lead" href="@Model.NextHref">@nextText</a>
+            }
+        </p>
+    }
+</k-card>

@@ -40,6 +40,7 @@ public sealed class MyCommandService(
     IHomeVisits visits,
     IStringLocalizer<SharedResource> l,
     HomeService home,
+    BriefingService briefing,
     ISiteSettingsService siteSettings,
     TimeProvider time,
     ILogger<MyCommandService> logger
@@ -87,6 +88,8 @@ public sealed class MyCommandService(
             mode is HomeMode.KingdomBriefing or HomeMode.FirstRun && page is { Configured: true, Kid: { } kid }
                 ? await GuardAsync("kingdom briefing", () => KingdomAsync(kid, ct))
                 : Section<KingdomBriefingVm>.Hidden;
+        // The hero (S9-b): the cards come from the same stored data and the gift card just built, so nothing is read twice.
+        var hero = mode == HomeMode.Command ? await TryAsync("briefing", () => briefing.BuildAsync(me, gift.Model, ct)) : null;
         var firstRun = mode == HomeMode.FirstRun ? await FirstRunAsync(request, ct) : null;
 
         var moved = mode == HomeMode.Command && me.Kingdom is { MovedSinceChosen: true, OwnKid: not null };
@@ -94,7 +97,7 @@ public sealed class MyCommandService(
         var poll = page.Gift?.PollSeconds;
         if (gift.Model?.Run is not null && poll is null)
             poll = (await TryAsync("claim poll", async () => (object)(await siteSettings.GetAsync(ct)).ClaimPollSeconds)) as int?;
-        return new MyCommandVm(mode, me, gate, player, gift, kingdom, firstRun, request.JustLinked, request.CheckLater, moved, page)
+        return new MyCommandVm(mode, me, gate, player, gift, kingdom, firstRun, request.JustLinked, request.CheckLater, moved, page, hero)
         {
             Alerts = alerts,
             ClaimPollSeconds = Math.Clamp(poll ?? new SiteSettings().ClaimPollSeconds, SiteSettings.MinClaimPollSeconds, SiteSettings.MaxClaimPollSeconds),

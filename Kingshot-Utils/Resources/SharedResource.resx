@@ -6115,6 +6115,157 @@ After it works you can change your name back.</value></data>
   <data name="Settings.Def.home.first_run.expected_links_per_day.Label" xml:space="preserve"><value>New player links a day (estimate)</value></data>
   <data name="Settings.Def.home.first_run.expected_links_per_day.Help" xml:space="preserve"><value>How many new players you expect to link an ID that has no stored copy each day. Each one costs one game read; the quota planner uses this until real figures exist.</value></data>
   <data name="Home.Gift.ClaimFor" xml:space="preserve"><value>Claim all ({0}) for {1}</value></data>
+  <data name="Home.Brief.Label" xml:space="preserve"><value>What needs you</value></data>
+  <data name="Home.Brief.Rel.Now" xml:space="preserve"><value>now</value></data>
+  <data name="Home.Brief.Rel.Min" xml:space="preserve"><value>{0} min</value></data>
+  <data name="Home.Brief.Rel.Hour" xml:space="preserve"><value>{0} h</value></data>
+  <data name="Home.Brief.Rel.HourMin" xml:space="preserve"><value>{0} h {1} min</value></data>
+  <data name="Home.Brief.Rel.Day" xml:space="preserve"><value>{0} d</value></data>
+  <data name="Home.Brief.Greeting.Morning" xml:space="preserve"><value>Good morning, {0}.</value></data>
+  <data name="Home.Brief.Greeting.Afternoon" xml:space="preserve"><value>Good afternoon, {0}.</value></data>
+  <data name="Home.Brief.Greeting.Evening" xml:space="preserve"><value>Good evening, {0}.</value></data>
+  <data name="Home.Brief.Lead.Clear" xml:space="preserve"><value>All clear for now.</value></data>
+  <data name="Home.Brief.Lead.Upcoming" xml:space="preserve"><value>Here is what is coming up.</value></data>
+  <data name="Home.Brief.Lead.Count.One" xml:space="preserve"><value>1 thing needs you before reset.</value></data>
+  <data name="Home.Brief.Lead.Count.Two" xml:space="preserve"><value>{0} things need you before reset.</value></data>
+  <data name="Home.Brief.Lead.Count.Few" xml:space="preserve"><value>{0} things need you before reset.</value></data>
+  <data name="Home.Brief.Lead.Count.Many" xml:space="preserve"><value>{0} things need you before reset.</value></data>
+  <data name="Home.Brief.Lead.Count.Other" xml:space="preserve"><value>{0} things need you before reset.</value></data>
+  <data name="Home.Brief.Empty" xml:space="preserve"><value>Nothing needs you right now.</value></data>
+  <data name="Home.Brief.Empty.Next" xml:space="preserve"><value>Next: {0}, {1} ({2} UTC)</value></data>
+  <data name="Home.Brief.Pill.Kvk" xml:space="preserve"><value>KvK prep · Day {0} live</value></data>
+  <data name="Home.Brief.Pill.Live" xml:space="preserve"><value>{0} · live</value></data>
+  <data name="Home.Brief.Pill.Next" xml:space="preserve"><value>Next: {0} in {1}</value></data>
+  <data name="Home.Brief.Kvk.TopNow" xml:space="preserve"><value>KvK · now</value></data>
+  <data name="Home.Brief.Kvk.TopNext" xml:space="preserve"><value>KvK · next</value></data>
+  <data name="Home.Brief.Kvk.TitleNeed" xml:space="preserve"><value>{0} day: we need +{1} to win today</value></data>
+  <data name="Home.Brief.Kvk.TitleNeedPlain" xml:space="preserve"><value>Prep day {0}: we need +{1} to win today</value></data>
+  <data name="Home.Brief.Kvk.TitleLead" xml:space="preserve"><value>{0} day: we lead today by {1}</value></data>
+  <data name="Home.Brief.Kvk.TitleLeadPlain" xml:space="preserve"><value>Prep day {0}: we lead today by {1}</value></data>
+  <data name="Home.Brief.Kvk.TitleLive" xml:space="preserve"><value>KvK prep day {0} is live</value></data>
+  <data name="Home.Brief.Kvk.TitleNext" xml:space="preserve"><value>Prep day {0} starts in {1}</value></data>
+  <data name="Home.Brief.Kvk.TitleNextThemed" xml:space="preserve"><value>Prep day {0} ({1}) starts in {2}</value></data>
+  <data name="Home.Brief.Kvk.MetaEnds" xml:space="preserve"><value>Ends in {0}</value></data>
+  <data name="Home.Brief.Kvk.MetaLive" xml:space="preserve"><value>{0} · ends in {1}</value></data>
+  <data name="Home.Brief.Kvk.FirstDay" xml:space="preserve"><value>First prep day</value></data>
+  <data name="Home.Brief.Kvk.TallyLead" xml:space="preserve"><value>We lead {0}–{1}</value></data>
+  <data name="Home.Brief.Kvk.TallyTrail" xml:space="preserve"><value>We trail {0}–{1}</value></data>
+  <data name="Home.Brief.Kvk.TallyLevel" xml:space="preserve"><value>Level at {0}–{1}</value></data>
+  <data name="Home.Brief.Kvk.Open" xml:space="preserve"><value>Open matchup</value></data>
+  <data name="Home.Brief.Lineup.Top" xml:space="preserve"><value>{0} · {1} UTC</value></data>
+  <data name="Home.Brief.Lineup.TitleRow" xml:space="preserve"><value>You're in {0}, row {1}</value></data>
+  <data name="Home.Brief.Lineup.TitleCaptain" xml:space="preserve"><value>You're in {0} as captain</value></data>
+  <data name="Home.Brief.Lineup.TitleBench" xml:space="preserve"><value>You're on the bench</value></data>
+  <data name="Home.Brief.Lineup.Meta" xml:space="preserve"><value>Starts in {0} · {1} your time</value></data>
+  <data name="Home.Brief.Lineup.MetaLive" xml:space="preserve"><value>Happening now · ends in {0}</value></data>
+  <data name="Home.Brief.Lineup.Open" xml:space="preserve"><value>See lineup</value></data>
+  <data name="Home.Brief.Codes.Top" xml:space="preserve"><value>Gift codes</value></data>
+  <data name="Home.Brief.Codes.Title.One" xml:space="preserve"><value>1 new code to claim</value></data>
+  <data name="Home.Brief.Codes.Title.Two" xml:space="preserve"><value>{0} new codes to claim</value></data>
+  <data name="Home.Brief.Codes.Title.Few" xml:space="preserve"><value>{0} new codes to claim</value></data>
+  <data name="Home.Brief.Codes.Title.Many" xml:space="preserve"><value>{0} new codes to claim</value></data>
+  <data name="Home.Brief.Codes.Title.Other" xml:space="preserve"><value>{0} new codes to claim</value></data>
+  <data name="Home.Brief.Codes.Expires" xml:space="preserve"><value>One expires in {0}</value></data>
+  <data name="Home.Brief.Codes.Newest" xml:space="preserve"><value>Newest: {0}</value></data>
+  <data name="Home.Brief.Codes.ClaimAll" xml:space="preserve"><value>Claim all ({0})</value></data>
+  <data name="Home.Brief.Codes.Open" xml:space="preserve"><value>Open gift codes</value></data>
+  <data name="Home.Brief.Signup.Top" xml:space="preserve"><value>Sign-ups</value></data>
+  <data name="Home.Brief.Signup.Title" xml:space="preserve"><value>{0} closes in {1}</value></data>
+  <data name="Home.Brief.Signup.Places" xml:space="preserve"><value>{0} of {1} places taken</value></data>
+  <data name="Home.Brief.Signup.PlacesOpen" xml:space="preserve"><value>{0} places taken</value></data>
+  <data name="Home.Brief.Signup.Waitlist" xml:space="preserve"><value>You're #{0} on the waitlist</value></data>
+  <data name="Home.Brief.Signup.Join" xml:space="preserve"><value>I'm in</value></data>
+  <data name="Home.Brief.Signup.See" xml:space="preserve"><value>See sign-up</value></data>
+  <data name="Home.Brief.Event.Top" xml:space="preserve"><value>{0} · {1} UTC</value></data>
+  <data name="Home.Brief.Event.Title" xml:space="preserve"><value>{0} starts in {1}</value></data>
+  <data name="Home.Brief.Event.TitleLive" xml:space="preserve"><value>{0} is live</value></data>
+  <data name="Home.Brief.Event.Meta" xml:space="preserve"><value>{0} your time</value></data>
+  <data name="Home.Brief.Event.Open" xml:space="preserve"><value>Open schedule</value></data>
+  <data name="Home.Brief.Target.Top" xml:space="preserve"><value>My targets</value></data>
+  <data name="Home.Brief.Target.Meta" xml:space="preserve"><value>{0} ago</value></data>
+  <data name="Home.Brief.Target.See" xml:space="preserve"><value>See target</value></data>
+  <data name="Home.Brief.Verify.Top" xml:space="preserve"><value>Your account</value></data>
+  <data name="Home.Brief.Verify.Title" xml:space="preserve"><value>Verify your player to claim all codes at once</value></data>
+  <data name="Home.Brief.Verify.Meta" xml:space="preserve"><value>Takes a minute with a rename code.</value></data>
+  <data name="Home.Brief.Verify.Go" xml:space="preserve"><value>Verify</value></data>
+  <data name="Admin.Brief.Title" xml:space="preserve"><value>Card preview (Home briefing)</value></data>
+  <data name="Admin.Brief.Help" xml:space="preserve"><value>What the briefing finds for you right now, from stored data only: each candidate's weight, urgency and personal lift, its score, and whether it is shown. Change the weights and limits in the Home settings group.</value></data>
+  <data name="Admin.Brief.NoPlayer" xml:space="preserve"><value>No player is linked to your account, so cards about your own slot, codes and sign-ups are not in this preview.</value></data>
+  <data name="Admin.Brief.Empty" xml:space="preserve"><value>Nothing was found for the briefing right now.</value></data>
+  <data name="Admin.Brief.Kind" xml:space="preserve"><value>Kind</value></data>
+  <data name="Admin.Brief.Card" xml:space="preserve"><value>Card</value></data>
+  <data name="Admin.Brief.Weight" xml:space="preserve"><value>Weight</value></data>
+  <data name="Admin.Brief.Urgency" xml:space="preserve"><value>Urgency</value></data>
+  <data name="Admin.Brief.Personal" xml:space="preserve"><value>Personal</value></data>
+  <data name="Admin.Brief.Score" xml:space="preserve"><value>Score</value></data>
+  <data name="Admin.Brief.Outcome" xml:space="preserve"><value>Result</value></data>
+  <data name="Admin.Brief.Kind.kvk" xml:space="preserve"><value>KvK</value></data>
+  <data name="Admin.Brief.Kind.lineup" xml:space="preserve"><value>Lineup</value></data>
+  <data name="Admin.Brief.Kind.codes" xml:space="preserve"><value>Gift codes</value></data>
+  <data name="Admin.Brief.Kind.signup" xml:space="preserve"><value>Sign-ups</value></data>
+  <data name="Admin.Brief.Kind.event" xml:space="preserve"><value>Event</value></data>
+  <data name="Admin.Brief.Kind.target" xml:space="preserve"><value>My targets</value></data>
+  <data name="Admin.Brief.Kind.verify" xml:space="preserve"><value>Verify</value></data>
+  <data name="Admin.Brief.Outcome.kept" xml:space="preserve"><value>Shown</value></data>
+  <data name="Admin.Brief.Outcome.off" xml:space="preserve"><value>Kind switched off (weight 0)</value></data>
+  <data name="Admin.Brief.Outcome.past" xml:space="preserve"><value>Deadline passed</value></data>
+  <data name="Admin.Brief.Outcome.far" xml:space="preserve"><value>Beyond the horizon</value></data>
+  <data name="Admin.Brief.Outcome.low" xml:space="preserve"><value>Under the minimum score</value></data>
+  <data name="Admin.Brief.Outcome.duplicate" xml:space="preserve"><value>Same item as a higher card</value></data>
+  <data name="Admin.Brief.Outcome.cut" xml:space="preserve"><value>Cut by the card limit</value></data>
+  <data name="Admin.Brief.Outcome.kind-cap" xml:space="preserve"><value>Cut by the per-kind limit</value></data>
+  <data name="Settings.Def.home.brief.enabled.Label" xml:space="preserve"><value>Home action cards</value></data>
+  <data name="Settings.Def.home.brief.enabled.Help" xml:space="preserve"><value>Show the ranked action cards under the Home greeting.</value></data>
+  <data name="Settings.Def.home.brief.max_cards.Label" xml:space="preserve"><value>Most cards shown</value></data>
+  <data name="Settings.Def.home.brief.max_cards.Help" xml:space="preserve"><value>The most action cards Home shows at once.</value></data>
+  <data name="Settings.Def.home.brief.max_per_kind.Label" xml:space="preserve"><value>Most cards of one kind</value></data>
+  <data name="Settings.Def.home.brief.max_per_kind.Help" xml:space="preserve"><value>The most cards of the same kind (for example two lineup cards).</value></data>
+  <data name="Settings.Def.home.brief.min_score.Label" xml:space="preserve"><value>Minimum score</value></data>
+  <data name="Settings.Def.home.brief.min_score.Help" xml:space="preserve"><value>Cards scoring below this are not shown.</value></data>
+  <data name="Settings.Def.home.brief.live_urgency.Label" xml:space="preserve"><value>Urgency of live items</value></data>
+  <data name="Settings.Def.home.brief.live_urgency.Help" xml:space="preserve"><value>How urgent something happening now counts (1 is no extra urgency).</value></data>
+  <data name="Settings.Def.home.brief.urgency_boost.Label" xml:space="preserve"><value>Urgency boost near a deadline</value></data>
+  <data name="Settings.Def.home.brief.urgency_boost.Help" xml:space="preserve"><value>Extra urgency as a deadline nears: urgency runs from 1 up to 1 plus this number.</value></data>
+  <data name="Settings.Def.home.brief.personal_multiplier.Label" xml:space="preserve"><value>Lift for personal cards</value></data>
+  <data name="Settings.Def.home.brief.personal_multiplier.Help" xml:space="preserve"><value>Multiplier for cards about your own slot, codes or waitlist place.</value></data>
+  <data name="Settings.Def.home.brief.kind_order.Label" xml:space="preserve"><value>Tie-break order of kinds</value></data>
+  <data name="Settings.Def.home.brief.kind_order.Help" xml:space="preserve"><value>When two cards score the same, the kind earlier in this list comes first (kvk, lineup, codes, signup, event, target, verify).</value></data>
+  <data name="Settings.Def.home.brief.weight.kvk.Label" xml:space="preserve"><value>Weight: KvK</value></data>
+  <data name="Settings.Def.home.brief.weight.kvk.Help" xml:space="preserve"><value>How important KvK cards are. 0 turns this kind of card off.</value></data>
+  <data name="Settings.Def.home.brief.weight.lineup.Label" xml:space="preserve"><value>Weight: lineup</value></data>
+  <data name="Settings.Def.home.brief.weight.lineup.Help" xml:space="preserve"><value>How important lineup cards are. 0 turns this kind of card off.</value></data>
+  <data name="Settings.Def.home.brief.weight.codes.Label" xml:space="preserve"><value>Weight: gift codes</value></data>
+  <data name="Settings.Def.home.brief.weight.codes.Help" xml:space="preserve"><value>How important gift codes cards are. 0 turns this kind of card off.</value></data>
+  <data name="Settings.Def.home.brief.weight.signup.Label" xml:space="preserve"><value>Weight: sign-ups</value></data>
+  <data name="Settings.Def.home.brief.weight.signup.Help" xml:space="preserve"><value>How important sign-ups cards are. 0 turns this kind of card off.</value></data>
+  <data name="Settings.Def.home.brief.weight.event.Label" xml:space="preserve"><value>Weight: events</value></data>
+  <data name="Settings.Def.home.brief.weight.event.Help" xml:space="preserve"><value>How important events cards are. 0 turns this kind of card off.</value></data>
+  <data name="Settings.Def.home.brief.weight.target.Label" xml:space="preserve"><value>Weight: my targets</value></data>
+  <data name="Settings.Def.home.brief.weight.target.Help" xml:space="preserve"><value>How important my targets cards are. 0 turns this kind of card off.</value></data>
+  <data name="Settings.Def.home.brief.weight.verify.Label" xml:space="preserve"><value>Weight: account verification</value></data>
+  <data name="Settings.Def.home.brief.weight.verify.Help" xml:space="preserve"><value>How important account verification cards are. 0 turns this kind of card off.</value></data>
+  <data name="Settings.Def.home.brief.horizon_hours.kvk.Label" xml:space="preserve"><value>Horizon: KvK</value></data>
+  <data name="Settings.Def.home.brief.horizon_hours.kvk.Help" xml:space="preserve"><value>A KvK card shows only this many hours ahead of its deadline.</value></data>
+  <data name="Settings.Def.home.brief.horizon_hours.lineup.Label" xml:space="preserve"><value>Horizon: lineup</value></data>
+  <data name="Settings.Def.home.brief.horizon_hours.lineup.Help" xml:space="preserve"><value>A lineup card shows only this many hours ahead of its deadline.</value></data>
+  <data name="Settings.Def.home.brief.horizon_hours.codes.Label" xml:space="preserve"><value>Horizon: gift codes</value></data>
+  <data name="Settings.Def.home.brief.horizon_hours.codes.Help" xml:space="preserve"><value>A gift codes card shows only this many hours ahead of its deadline.</value></data>
+  <data name="Settings.Def.home.brief.horizon_hours.signup.Label" xml:space="preserve"><value>Horizon: sign-ups</value></data>
+  <data name="Settings.Def.home.brief.horizon_hours.signup.Help" xml:space="preserve"><value>A sign-ups card shows only this many hours ahead of its deadline.</value></data>
+  <data name="Settings.Def.home.brief.horizon_hours.event.Label" xml:space="preserve"><value>Horizon: events</value></data>
+  <data name="Settings.Def.home.brief.horizon_hours.event.Help" xml:space="preserve"><value>A events card shows only this many hours ahead of its deadline.</value></data>
+  <data name="Settings.Def.home.brief.horizon_hours.target.Label" xml:space="preserve"><value>Horizon: my targets</value></data>
+  <data name="Settings.Def.home.brief.horizon_hours.target.Help" xml:space="preserve"><value>A my targets card shows only this many hours ahead of its deadline.</value></data>
+  <data name="Settings.Def.home.brief.pill_next_hours.Label" xml:space="preserve"><value>Hours ahead for the next-item pill</value></data>
+  <data name="Settings.Def.home.brief.pill_next_hours.Help" xml:space="preserve"><value>The pill above the title names the next schedule item this far ahead (0: only live items).</value></data>
+  <data name="Settings.Def.home.greeting.enabled.Label" xml:space="preserve"><value>Greeting</value></data>
+  <data name="Settings.Def.home.greeting.enabled.Help" xml:space="preserve"><value>Show "Good evening, name." under the Home title.</value></data>
+  <data name="Settings.Def.home.greeting.morning_from.Label" xml:space="preserve"><value>Morning starts at</value></data>
+  <data name="Settings.Def.home.greeting.morning_from.Help" xml:space="preserve"><value>Local hour when the greeting turns to morning. The three hours must rise, or the defaults apply.</value></data>
+  <data name="Settings.Def.home.greeting.afternoon_from.Label" xml:space="preserve"><value>Afternoon starts at</value></data>
+  <data name="Settings.Def.home.greeting.afternoon_from.Help" xml:space="preserve"><value>Local hour when the greeting turns to afternoon. Must be after morning.</value></data>
+  <data name="Settings.Def.home.greeting.evening_from.Label" xml:space="preserve"><value>Evening starts at</value></data>
+  <data name="Settings.Def.home.greeting.evening_from.Help" xml:space="preserve"><value>Local hour when the greeting turns to evening. Must be after afternoon.</value></data>
   <data name="Privacy.Store.users.Name" xml:space="preserve"><value>Your account</value></data>
   <data name="Privacy.Store.users.What" xml:space="preserve"><value>Your display name, sign-in email, avatar link and creation date.</value></data>
   <data name="Privacy.Store.users.Why" xml:space="preserve"><value>To sign you in and show your name.</value></data>

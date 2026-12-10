@@ -6115,6 +6115,157 @@
   <data name="Settings.Def.home.first_run.expected_links_per_day.Label" xml:space="preserve"><value>روابط اللاعبين الجديدة في اليوم (تقدير)</value></data>
   <data name="Settings.Def.home.first_run.expected_links_per_day.Help" xml:space="preserve"><value>كم لاعبًا جديدًا تتوقع أن يربط كل يوم معرّفًا ليس له نسخة مخزنة. يكلف كل واحد قراءة واحدة من اللعبة؛ يستخدم مخطط الحصة هذا الرقم إلى أن تتوفر أرقام فعلية.</value></data>
   <data name="Home.Gift.ClaimFor" xml:space="preserve"><value>طالب بكل الرموز ({0}) لـ {1}</value></data>
+  <data name="Home.Brief.Label" xml:space="preserve"><value>ما يحتاج إليك</value></data>
+  <data name="Home.Brief.Rel.Now" xml:space="preserve"><value>الآن</value></data>
+  <data name="Home.Brief.Rel.Min" xml:space="preserve"><value>{0} د</value></data>
+  <data name="Home.Brief.Rel.Hour" xml:space="preserve"><value>{0} س</value></data>
+  <data name="Home.Brief.Rel.HourMin" xml:space="preserve"><value>{0} س {1} د</value></data>
+  <data name="Home.Brief.Rel.Day" xml:space="preserve"><value>{0} ي</value></data>
+  <data name="Home.Brief.Greeting.Morning" xml:space="preserve"><value>صباح الخير، {0}.</value></data>
+  <data name="Home.Brief.Greeting.Afternoon" xml:space="preserve"><value>مساء الخير، {0}.</value></data>
+  <data name="Home.Brief.Greeting.Evening" xml:space="preserve"><value>مساء النور، {0}.</value></data>
+  <data name="Home.Brief.Lead.Clear" xml:space="preserve"><value>لا شيء يحتاج إليك حاليًا.</value></data>
+  <data name="Home.Brief.Lead.Upcoming" xml:space="preserve"><value>هذا ما هو قادم.</value></data>
+  <data name="Home.Brief.Lead.Count.One" xml:space="preserve"><value>شيء واحد يحتاج إليك قبل إعادة الضبط.</value></data>
+  <data name="Home.Brief.Lead.Count.Two" xml:space="preserve"><value>شيئان يحتاجان إليك قبل إعادة الضبط.</value></data>
+  <data name="Home.Brief.Lead.Count.Few" xml:space="preserve"><value>{0} أشياء تحتاج إليك قبل إعادة الضبط.</value></data>
+  <data name="Home.Brief.Lead.Count.Many" xml:space="preserve"><value>{0} شيئًا يحتاج إليك قبل إعادة الضبط.</value></data>
+  <data name="Home.Brief.Lead.Count.Other" xml:space="preserve"><value>{0} شيء يحتاج إليك قبل إعادة الضبط.</value></data>
+  <data name="Home.Brief.Empty" xml:space="preserve"><value>لا شيء يحتاج إليك الآن.</value></data>
+  <data name="Home.Brief.Empty.Next" xml:space="preserve"><value>التالي: {0}، {1} ({2} بتوقيت UTC)</value></data>
+  <data name="Home.Brief.Pill.Kvk" xml:space="preserve"><value>تحضير حرب الممالك · اليوم {0} جارٍ</value></data>
+  <data name="Home.Brief.Pill.Live" xml:space="preserve"><value>{0} · جارٍ الآن</value></data>
+  <data name="Home.Brief.Pill.Next" xml:space="preserve"><value>التالي: {0} بعد {1}</value></data>
+  <data name="Home.Brief.Kvk.TopNow" xml:space="preserve"><value>حرب الممالك · الآن</value></data>
+  <data name="Home.Brief.Kvk.TopNext" xml:space="preserve"><value>حرب الممالك · التالي</value></data>
+  <data name="Home.Brief.Kvk.TitleNeed" xml:space="preserve"><value>يوم {0}: نحتاج +{1} لنفوز اليوم</value></data>
+  <data name="Home.Brief.Kvk.TitleNeedPlain" xml:space="preserve"><value>يوم التحضير {0}: نحتاج +{1} لنفوز اليوم</value></data>
+  <data name="Home.Brief.Kvk.TitleLead" xml:space="preserve"><value>يوم {0}: نتقدم اليوم بفارق {1}</value></data>
+  <data name="Home.Brief.Kvk.TitleLeadPlain" xml:space="preserve"><value>يوم التحضير {0}: نتقدم اليوم بفارق {1}</value></data>
+  <data name="Home.Brief.Kvk.TitleLive" xml:space="preserve"><value>يوم التحضير {0} من حرب الممالك جارٍ</value></data>
+  <data name="Home.Brief.Kvk.TitleNext" xml:space="preserve"><value>يوم التحضير {0} يبدأ بعد {1}</value></data>
+  <data name="Home.Brief.Kvk.TitleNextThemed" xml:space="preserve"><value>يوم التحضير {0} ({1}) يبدأ بعد {2}</value></data>
+  <data name="Home.Brief.Kvk.MetaEnds" xml:space="preserve"><value>ينتهي بعد {0}</value></data>
+  <data name="Home.Brief.Kvk.MetaLive" xml:space="preserve"><value>{0} · ينتهي بعد {1}</value></data>
+  <data name="Home.Brief.Kvk.FirstDay" xml:space="preserve"><value>أول أيام التحضير</value></data>
+  <data name="Home.Brief.Kvk.TallyLead" xml:space="preserve"><value>نتقدم {0}–{1}</value></data>
+  <data name="Home.Brief.Kvk.TallyTrail" xml:space="preserve"><value>نتأخر {0}–{1}</value></data>
+  <data name="Home.Brief.Kvk.TallyLevel" xml:space="preserve"><value>تعادل {0}–{1}</value></data>
+  <data name="Home.Brief.Kvk.Open" xml:space="preserve"><value>افتح المواجهة</value></data>
+  <data name="Home.Brief.Lineup.Top" xml:space="preserve"><value>{0} · {1} بتوقيت UTC</value></data>
+  <data name="Home.Brief.Lineup.TitleRow" xml:space="preserve"><value>أنت في {0}، الصف {1}</value></data>
+  <data name="Home.Brief.Lineup.TitleCaptain" xml:space="preserve"><value>أنت في {0} قائدًا</value></data>
+  <data name="Home.Brief.Lineup.TitleBench" xml:space="preserve"><value>أنت في الاحتياط</value></data>
+  <data name="Home.Brief.Lineup.Meta" xml:space="preserve"><value>يبدأ بعد {0} · {1} بتوقيتك</value></data>
+  <data name="Home.Brief.Lineup.MetaLive" xml:space="preserve"><value>جارٍ الآن · ينتهي بعد {0}</value></data>
+  <data name="Home.Brief.Lineup.Open" xml:space="preserve"><value>شاهد التشكيلة</value></data>
+  <data name="Home.Brief.Codes.Top" xml:space="preserve"><value>رموز الهدايا</value></data>
+  <data name="Home.Brief.Codes.Title.One" xml:space="preserve"><value>رمز جديد واحد للمطالبة</value></data>
+  <data name="Home.Brief.Codes.Title.Two" xml:space="preserve"><value>رمزان جديدان للمطالبة</value></data>
+  <data name="Home.Brief.Codes.Title.Few" xml:space="preserve"><value>{0} رموز جديدة للمطالبة</value></data>
+  <data name="Home.Brief.Codes.Title.Many" xml:space="preserve"><value>{0} رمزًا جديدًا للمطالبة</value></data>
+  <data name="Home.Brief.Codes.Title.Other" xml:space="preserve"><value>{0} رمز جديد للمطالبة</value></data>
+  <data name="Home.Brief.Codes.Expires" xml:space="preserve"><value>ينتهي أحدها بعد {0}</value></data>
+  <data name="Home.Brief.Codes.Newest" xml:space="preserve"><value>الأحدث: {0}</value></data>
+  <data name="Home.Brief.Codes.ClaimAll" xml:space="preserve"><value>طالب بالكل ({0})</value></data>
+  <data name="Home.Brief.Codes.Open" xml:space="preserve"><value>افتح رموز الهدايا</value></data>
+  <data name="Home.Brief.Signup.Top" xml:space="preserve"><value>التسجيل</value></data>
+  <data name="Home.Brief.Signup.Title" xml:space="preserve"><value>التسجيل في {0} يُغلق بعد {1}</value></data>
+  <data name="Home.Brief.Signup.Places" xml:space="preserve"><value>{0} من {1} مقعدًا محجوز</value></data>
+  <data name="Home.Brief.Signup.PlacesOpen" xml:space="preserve"><value>{0} مقعدًا محجوز</value></data>
+  <data name="Home.Brief.Signup.Waitlist" xml:space="preserve"><value>ترتيبك {0} في قائمة الانتظار</value></data>
+  <data name="Home.Brief.Signup.Join" xml:space="preserve"><value>سجّلني</value></data>
+  <data name="Home.Brief.Signup.See" xml:space="preserve"><value>شاهد التسجيل</value></data>
+  <data name="Home.Brief.Event.Top" xml:space="preserve"><value>{0} · {1} بتوقيت UTC</value></data>
+  <data name="Home.Brief.Event.Title" xml:space="preserve"><value>{0} يبدأ بعد {1}</value></data>
+  <data name="Home.Brief.Event.TitleLive" xml:space="preserve"><value>{0} جارٍ الآن</value></data>
+  <data name="Home.Brief.Event.Meta" xml:space="preserve"><value>{0} بتوقيتك</value></data>
+  <data name="Home.Brief.Event.Open" xml:space="preserve"><value>افتح الجدول</value></data>
+  <data name="Home.Brief.Target.Top" xml:space="preserve"><value>أهدافي</value></data>
+  <data name="Home.Brief.Target.Meta" xml:space="preserve"><value>قبل {0}</value></data>
+  <data name="Home.Brief.Target.See" xml:space="preserve"><value>شاهد الهدف</value></data>
+  <data name="Home.Brief.Verify.Top" xml:space="preserve"><value>حسابك</value></data>
+  <data name="Home.Brief.Verify.Title" xml:space="preserve"><value>وثّق لاعبك لتطالب بكل الرموز دفعة واحدة</value></data>
+  <data name="Home.Brief.Verify.Meta" xml:space="preserve"><value>تستغرق دقيقة برمز إعادة التسمية.</value></data>
+  <data name="Home.Brief.Verify.Go" xml:space="preserve"><value>وثّق</value></data>
+  <data name="Admin.Brief.Title" xml:space="preserve"><value>معاينة البطاقات (ملخص الصفحة الرئيسية)</value></data>
+  <data name="Admin.Brief.Help" xml:space="preserve"><value>ما يجده الملخص لك الآن من البيانات المخزنة فقط: وزن كل مرشح وإلحاحه ورفعه الشخصي ودرجته وهل يظهر. غيّر الأوزان والحدود في مجموعة إعدادات الصفحة الرئيسية.</value></data>
+  <data name="Admin.Brief.NoPlayer" xml:space="preserve"><value>لا يوجد لاعب مرتبط بحسابك، لذا لا تظهر في هذه المعاينة بطاقات خاصة بمكانك ورموزك وتسجيلاتك.</value></data>
+  <data name="Admin.Brief.Empty" xml:space="preserve"><value>لم يُعثر على شيء للملخص الآن.</value></data>
+  <data name="Admin.Brief.Kind" xml:space="preserve"><value>النوع</value></data>
+  <data name="Admin.Brief.Card" xml:space="preserve"><value>البطاقة</value></data>
+  <data name="Admin.Brief.Weight" xml:space="preserve"><value>الوزن</value></data>
+  <data name="Admin.Brief.Urgency" xml:space="preserve"><value>الإلحاح</value></data>
+  <data name="Admin.Brief.Personal" xml:space="preserve"><value>الشخصي</value></data>
+  <data name="Admin.Brief.Score" xml:space="preserve"><value>الدرجة</value></data>
+  <data name="Admin.Brief.Outcome" xml:space="preserve"><value>النتيجة</value></data>
+  <data name="Admin.Brief.Kind.kvk" xml:space="preserve"><value>حرب الممالك</value></data>
+  <data name="Admin.Brief.Kind.lineup" xml:space="preserve"><value>التشكيلة</value></data>
+  <data name="Admin.Brief.Kind.codes" xml:space="preserve"><value>رموز الهدايا</value></data>
+  <data name="Admin.Brief.Kind.signup" xml:space="preserve"><value>التسجيل</value></data>
+  <data name="Admin.Brief.Kind.event" xml:space="preserve"><value>حدث</value></data>
+  <data name="Admin.Brief.Kind.target" xml:space="preserve"><value>أهدافي</value></data>
+  <data name="Admin.Brief.Kind.verify" xml:space="preserve"><value>التوثيق</value></data>
+  <data name="Admin.Brief.Outcome.kept" xml:space="preserve"><value>معروضة</value></data>
+  <data name="Admin.Brief.Outcome.off" xml:space="preserve"><value>النوع معطّل (الوزن 0)</value></data>
+  <data name="Admin.Brief.Outcome.past" xml:space="preserve"><value>فات الموعد</value></data>
+  <data name="Admin.Brief.Outcome.far" xml:space="preserve"><value>خارج النطاق الزمني</value></data>
+  <data name="Admin.Brief.Outcome.low" xml:space="preserve"><value>دون الحد الأدنى للدرجة</value></data>
+  <data name="Admin.Brief.Outcome.duplicate" xml:space="preserve"><value>العنصر نفسه في بطاقة أعلى</value></data>
+  <data name="Admin.Brief.Outcome.cut" xml:space="preserve"><value>حُذفت بحد عدد البطاقات</value></data>
+  <data name="Admin.Brief.Outcome.kind-cap" xml:space="preserve"><value>حُذفت بحد النوع الواحد</value></data>
+  <data name="Settings.Def.home.brief.enabled.Label" xml:space="preserve"><value>بطاقات الإجراءات في الرئيسية</value></data>
+  <data name="Settings.Def.home.brief.enabled.Help" xml:space="preserve"><value>عرض بطاقات الإجراءات المرتبة تحت تحية الصفحة الرئيسية.</value></data>
+  <data name="Settings.Def.home.brief.max_cards.Label" xml:space="preserve"><value>أقصى عدد للبطاقات</value></data>
+  <data name="Settings.Def.home.brief.max_cards.Help" xml:space="preserve"><value>أقصى عدد من بطاقات الإجراءات تعرضه الرئيسية دفعة واحدة.</value></data>
+  <data name="Settings.Def.home.brief.max_per_kind.Label" xml:space="preserve"><value>أقصى عدد للبطاقات من نوع واحد</value></data>
+  <data name="Settings.Def.home.brief.max_per_kind.Help" xml:space="preserve"><value>أقصى عدد من البطاقات من النوع نفسه (مثلًا بطاقتا تشكيلة).</value></data>
+  <data name="Settings.Def.home.brief.min_score.Label" xml:space="preserve"><value>الحد الأدنى للدرجة</value></data>
+  <data name="Settings.Def.home.brief.min_score.Help" xml:space="preserve"><value>البطاقات التي تقل درجتها عن هذا الرقم لا تُعرض.</value></data>
+  <data name="Settings.Def.home.brief.live_urgency.Label" xml:space="preserve"><value>إلحاح ما يجري الآن</value></data>
+  <data name="Settings.Def.home.brief.live_urgency.Help" xml:space="preserve"><value>مدى إلحاح ما يجري الآن (1 يعني بلا إلحاح إضافي).</value></data>
+  <data name="Settings.Def.home.brief.urgency_boost.Label" xml:space="preserve"><value>زيادة الإلحاح قرب الموعد</value></data>
+  <data name="Settings.Def.home.brief.urgency_boost.Help" xml:space="preserve"><value>إلحاح إضافي كلما اقترب الموعد: يتدرج الإلحاح من 1 إلى 1 زائد هذا الرقم.</value></data>
+  <data name="Settings.Def.home.brief.personal_multiplier.Label" xml:space="preserve"><value>رفع البطاقات الشخصية</value></data>
+  <data name="Settings.Def.home.brief.personal_multiplier.Help" xml:space="preserve"><value>معامل رفع للبطاقات الخاصة بمكانك أو رموزك أو ترتيبك في قائمة الانتظار.</value></data>
+  <data name="Settings.Def.home.brief.kind_order.Label" xml:space="preserve"><value>ترتيب الأنواع عند التعادل</value></data>
+  <data name="Settings.Def.home.brief.kind_order.Help" xml:space="preserve"><value>عند تساوي درجتي بطاقتين يتقدم النوع الأسبق في هذه القائمة (kvk وlineup وcodes وsignup وevent وtarget وverify).</value></data>
+  <data name="Settings.Def.home.brief.weight.kvk.Label" xml:space="preserve"><value>الوزن: حرب الممالك</value></data>
+  <data name="Settings.Def.home.brief.weight.kvk.Help" xml:space="preserve"><value>مدى أهمية بطاقات حرب الممالك. الصفر يعطّل هذا النوع من البطاقات.</value></data>
+  <data name="Settings.Def.home.brief.weight.lineup.Label" xml:space="preserve"><value>الوزن: التشكيلة</value></data>
+  <data name="Settings.Def.home.brief.weight.lineup.Help" xml:space="preserve"><value>مدى أهمية بطاقات التشكيلة. الصفر يعطّل هذا النوع من البطاقات.</value></data>
+  <data name="Settings.Def.home.brief.weight.codes.Label" xml:space="preserve"><value>الوزن: رموز الهدايا</value></data>
+  <data name="Settings.Def.home.brief.weight.codes.Help" xml:space="preserve"><value>مدى أهمية بطاقات رموز الهدايا. الصفر يعطّل هذا النوع من البطاقات.</value></data>
+  <data name="Settings.Def.home.brief.weight.signup.Label" xml:space="preserve"><value>الوزن: التسجيل</value></data>
+  <data name="Settings.Def.home.brief.weight.signup.Help" xml:space="preserve"><value>مدى أهمية بطاقات التسجيل. الصفر يعطّل هذا النوع من البطاقات.</value></data>
+  <data name="Settings.Def.home.brief.weight.event.Label" xml:space="preserve"><value>الوزن: الأحداث</value></data>
+  <data name="Settings.Def.home.brief.weight.event.Help" xml:space="preserve"><value>مدى أهمية بطاقات الأحداث. الصفر يعطّل هذا النوع من البطاقات.</value></data>
+  <data name="Settings.Def.home.brief.weight.target.Label" xml:space="preserve"><value>الوزن: أهدافي</value></data>
+  <data name="Settings.Def.home.brief.weight.target.Help" xml:space="preserve"><value>مدى أهمية بطاقات أهدافي. الصفر يعطّل هذا النوع من البطاقات.</value></data>
+  <data name="Settings.Def.home.brief.weight.verify.Label" xml:space="preserve"><value>الوزن: توثيق الحساب</value></data>
+  <data name="Settings.Def.home.brief.weight.verify.Help" xml:space="preserve"><value>مدى أهمية بطاقات توثيق الحساب. الصفر يعطّل هذا النوع من البطاقات.</value></data>
+  <data name="Settings.Def.home.brief.horizon_hours.kvk.Label" xml:space="preserve"><value>النطاق الزمني: حرب الممالك</value></data>
+  <data name="Settings.Def.home.brief.horizon_hours.kvk.Help" xml:space="preserve"><value>تظهر بطاقة حرب الممالك قبل موعدها بهذا العدد من الساعات فقط.</value></data>
+  <data name="Settings.Def.home.brief.horizon_hours.lineup.Label" xml:space="preserve"><value>النطاق الزمني: التشكيلة</value></data>
+  <data name="Settings.Def.home.brief.horizon_hours.lineup.Help" xml:space="preserve"><value>تظهر بطاقة التشكيلة قبل موعدها بهذا العدد من الساعات فقط.</value></data>
+  <data name="Settings.Def.home.brief.horizon_hours.codes.Label" xml:space="preserve"><value>النطاق الزمني: رموز الهدايا</value></data>
+  <data name="Settings.Def.home.brief.horizon_hours.codes.Help" xml:space="preserve"><value>تظهر بطاقة رموز الهدايا قبل موعدها بهذا العدد من الساعات فقط.</value></data>
+  <data name="Settings.Def.home.brief.horizon_hours.signup.Label" xml:space="preserve"><value>النطاق الزمني: التسجيل</value></data>
+  <data name="Settings.Def.home.brief.horizon_hours.signup.Help" xml:space="preserve"><value>تظهر بطاقة التسجيل قبل موعدها بهذا العدد من الساعات فقط.</value></data>
+  <data name="Settings.Def.home.brief.horizon_hours.event.Label" xml:space="preserve"><value>النطاق الزمني: الأحداث</value></data>
+  <data name="Settings.Def.home.brief.horizon_hours.event.Help" xml:space="preserve"><value>تظهر بطاقة الأحداث قبل موعدها بهذا العدد من الساعات فقط.</value></data>
+  <data name="Settings.Def.home.brief.horizon_hours.target.Label" xml:space="preserve"><value>النطاق الزمني: أهدافي</value></data>
+  <data name="Settings.Def.home.brief.horizon_hours.target.Help" xml:space="preserve"><value>تظهر بطاقة أهدافي قبل موعدها بهذا العدد من الساعات فقط.</value></data>
+  <data name="Settings.Def.home.brief.pill_next_hours.Label" xml:space="preserve"><value>ساعات الإشارة إلى العنصر التالي</value></data>
+  <data name="Settings.Def.home.brief.pill_next_hours.Help" xml:space="preserve"><value>تذكر الشارة فوق العنوان العنصر التالي في الجدول ضمن هذا العدد من الساعات (0: العناصر الجارية فقط).</value></data>
+  <data name="Settings.Def.home.greeting.enabled.Label" xml:space="preserve"><value>التحية</value></data>
+  <data name="Settings.Def.home.greeting.enabled.Help" xml:space="preserve"><value>عرض «مساء النور، الاسم.» تحت عنوان الصفحة الرئيسية.</value></data>
+  <data name="Settings.Def.home.greeting.morning_from.Label" xml:space="preserve"><value>بداية الصباح</value></data>
+  <data name="Settings.Def.home.greeting.morning_from.Help" xml:space="preserve"><value>الساعة المحلية التي تتحول فيها التحية إلى الصباح. يجب أن تتصاعد الساعات الثلاث وإلا تُستخدم القيم الافتراضية.</value></data>
+  <data name="Settings.Def.home.greeting.afternoon_from.Label" xml:space="preserve"><value>بداية ما بعد الظهر</value></data>
+  <data name="Settings.Def.home.greeting.afternoon_from.Help" xml:space="preserve"><value>الساعة المحلية التي تتحول فيها التحية إلى ما بعد الظهر. يجب أن تكون بعد الصباح.</value></data>
+  <data name="Settings.Def.home.greeting.evening_from.Label" xml:space="preserve"><value>بداية المساء</value></data>
+  <data name="Settings.Def.home.greeting.evening_from.Help" xml:space="preserve"><value>الساعة المحلية التي تتحول فيها التحية إلى المساء. يجب أن تكون بعد ما بعد الظهر.</value></data>
   <data name="Privacy.Store.users.Name" xml:space="preserve"><value>حسابك</value></data>
   <data name="Privacy.Store.users.What" xml:space="preserve"><value>اسم العرض والبريد الإلكتروني ورابط الصورة وتاريخ الإنشاء.</value></data>
   <data name="Privacy.Store.users.Why" xml:space="preserve"><value>لتسجيل دخولك وإظهار اسمك.</value></data>
