@@ -5395,6 +5395,8 @@
   <data name="GiftCodes.Receipts.List" xml:space="preserve"><value>Codes claimed for you</value></data>
   <data name="Feature.notifications.manage.Name" xml:space="preserve"><value>Notifications</value></data>
   <data name="Feature.notifications.manage.Description" xml:space="preserve"><value>The Notifications page: the inbox of alerts and the choices for which alerts to get, quiet hours and lock-screen privacy.</value></data>
+  <data name="Feature.account.privacy.Name" xml:space="preserve"><value>What we hold about you</value></data>
+  <data name="Feature.account.privacy.Description" xml:space="preserve"><value>The page /account/privacy: what the site holds about the signed-in user, the Clear buttons and the player opt-out block.</value></data>
   <data name="Page.notifications.Words" xml:space="preserve"><value>notifications, alerts, inbox, messages, quiet hours, settings</value></data>
   <data name="Notify.Setting.InboxPageSize" xml:space="preserve"><value>Inbox page size</value></data>
   <data name="Notify.Setting.InboxPageSize.Help" xml:space="preserve"><value>How many alerts one page of a user's inbox shows.</value></data>
@@ -5990,7 +5992,11 @@ After it works you can change your name back.</value></data>
   <data name="MyData.Empty" xml:space="preserve"><value>Nothing stored.</value></data>
   <data name="MyData.Clear" xml:space="preserve"><value>Clear</value></data>
   <data name="MyData.Manage" xml:space="preserve"><value>Manage</value></data>
-  <data name="MyData.Browser.Note" xml:space="preserve"><value>Values saved in your browser are not listed here because they never reach the site. See Your browser on the privacy page.</value></data>
+  <data name="MyData.Browser.Title" xml:space="preserve"><value>Saved in this browser</value></data>
+  <data name="MyData.Browser.Set" xml:space="preserve"><value>Saved</value></data>
+  <data name="MyData.Browser.Done" xml:space="preserve"><value>Cleared.</value></data>
+  <data name="MyData.Browser.Failed" xml:space="preserve"><value>This browser would not let us clear it. Nothing was changed.</value></data>
+  <data name="MyData.Browser.Note" xml:space="preserve"><value>Values saved in your browser never reach the site, so only this browser can show and clear them. See Your browser on the privacy page.</value></data>
   <data name="MyData.Player.Title" xml:space="preserve"><value>Your player</value></data>
   <data name="MyData.Player.None" xml:space="preserve"><value>No player is linked to your account. You can still ask for a player to be removed.</value></data>
   <data name="MyData.Player.Request" xml:space="preserve"><value>Ask to remove a player</value></data>

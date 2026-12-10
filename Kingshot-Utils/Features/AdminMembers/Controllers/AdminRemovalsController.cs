@@ -17,7 +17,7 @@ namespace Kingshot_Utils.Features.AdminMembers.Controllers;
 /// </summary>
 [Route("admin/removals")]
 [Authorize(Policy = AdminAuth.OwnerPolicy)]
-public sealed class AdminRemovalsController(PlayerRemovals removals, CurrentVisitor visitor, ISiteSettingsService settings, ISettings catalog) : Controller
+public sealed class AdminRemovalsController(PlayerRemovals removals, CurrentVisitor visitor, ISiteSettingsService settings, ISettings catalog, RemovalReceiptSweep receipts) : Controller
 {
     private static readonly string[] DoneCodes = ["accepted", "rejected", "undone", "saved"];
     private static readonly string[] ErrorCodes = ["missing", "invalid"];
@@ -92,19 +92,23 @@ public sealed class AdminRemovalsController(PlayerRemovals removals, CurrentVisi
 
     [HttpPost("{id:long}/accept")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Accept(long id, [FromForm] string? note, CancellationToken ct) =>
-        Redirect(
-            await removals.AcceptAsync(id, visitor.UserId, RemovalSources.Owner, await NoteAsync(note, ct), ct)
-                ? "/admin/removals?done=accepted"
-                : "/admin/removals?error=missing"
-        );
+    public async Task<IActionResult> Accept(long id, [FromForm] string? note, CancellationToken ct)
+    {
+        if (!await removals.AcceptAsync(id, visitor.UserId, RemovalSources.Owner, await NoteAsync(note, ct), ct))
+            return Redirect("/admin/removals?error=missing");
+        await receipts.AfterDecisionAsync(ct);
+        return Redirect("/admin/removals?done=accepted");
+    }
 
     [HttpPost("{id:long}/reject")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Reject(long id, [FromForm] string? note, CancellationToken ct) =>
-        Redirect(
-            await removals.RejectAsync(id, visitor.UserId, await NoteAsync(note, ct), ct) ? "/admin/removals?done=rejected" : "/admin/removals?error=missing"
-        );
+    public async Task<IActionResult> Reject(long id, [FromForm] string? note, CancellationToken ct)
+    {
+        if (!await removals.RejectAsync(id, visitor.UserId, await NoteAsync(note, ct), ct))
+            return Redirect("/admin/removals?error=missing");
+        await receipts.AfterDecisionAsync(ct);
+        return Redirect("/admin/removals?done=rejected");
+    }
 
     [HttpPost("undo")]
     [ValidateAntiForgeryToken]

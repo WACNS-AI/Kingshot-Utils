@@ -222,4 +222,39 @@ public sealed class PrivacyCatalogTests
         Assert.Equal(valid, SettingValues.Check(def, value) is null);
         Assert.NotNull(SettingsCatalog.TryFind("privacy.my_data.clear_enabled"));
     }
+
+    [Fact]
+    public void My_data_is_gated_by_its_own_signed_in_feature_key_with_words_in_every_language()
+    {
+        var feature = Kingshot_Utils.Features.Access.FeatureCatalog.Find(Kingshot_Utils.Features.SitePages.Controllers.AccountPrivacyController.FeatureKey);
+        Assert.NotNull(feature);
+        Assert.Equal("signed-in", feature!.Audience);
+        Assert.False(feature.Previewable);
+        foreach (var file in ResxFiles())
+        {
+            var resx = Resx(file);
+            Assert.True(resx.ContainsKey("Feature.account.privacy.Name"), file);
+            Assert.True(resx.ContainsKey("Feature.account.privacy.Description"), file);
+        }
+    }
+
+    [Fact]
+    public void Every_browser_store_the_user_may_clear_has_a_row_the_script_clears()
+    {
+        var clearable = PrivacyCatalog.All.Where(d => d.Kind == StoreKind.BrowserKey && d.UserClearable).Select(d => d.Key).Order().ToList();
+        Assert.Equal(clearable, MyDataLinks.BrowserRows.Select(r => r.Store).Order().ToList());
+        var script = File.ReadAllText(Path.Combine(RepoPaths.AppRoot(), "wwwroot", "js", "features", "my-data.js"));
+        foreach (var (attr, store) in MyDataLinks.BrowserRows)
+        {
+            Assert.Contains($"\"{attr}\"", script);
+            Assert.All(PrivacyCatalog.Find(store)!.Names!, name => Assert.Contains($"\"{name}\"", script));
+        }
+
+        foreach (var file in ResxFiles())
+        {
+            var resx = Resx(file);
+            foreach (var key in new[] { "MyData.Browser.Title", "MyData.Browser.Set", "MyData.Browser.Done", "MyData.Browser.Failed" })
+                Assert.True(resx.ContainsKey(key), $"{file}: {key}");
+        }
+    }
 }

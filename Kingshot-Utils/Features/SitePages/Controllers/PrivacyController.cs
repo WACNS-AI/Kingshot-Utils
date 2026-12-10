@@ -16,7 +16,7 @@ namespace Kingshot_Utils.Features.SitePages.Controllers;
 /// way for a tracked player to ask to be removed.
 /// </summary>
 [AllowAnonymous]
-public sealed class PrivacyController(IOptOutService optOut, PlayerRemovals removals, CurrentVisitor visitor, PrivacyService privacy, ISettings settings) : Controller
+public sealed class PrivacyController(IOptOutService optOut, PlayerRemovals removals, CurrentVisitor visitor, PrivacyService privacy, ISettings settings, RemovalReceiptSweep receipts) : Controller
 {
     /// <summary>The public page: the summary and the stores, generated from the privacy catalog with retention text from the live settings. No per-user data.</summary>
     [HttpGet("privacy")]
@@ -62,6 +62,8 @@ public sealed class PrivacyController(IOptOutService optOut, PlayerRemovals remo
         // not a redirect (so it never travels in a Location header or a query string) and never cached. Only its hash is stored.
         var receipt = await optOut.RequestAsync(visitor.UserId, gid, trimmedReason, trimmedContact, ClientIp.Of(HttpContext), ct);
         var instant = await removals.StatusAsync(receipt.RequestId, ct) == "accepted";
+        if (instant)
+            await receipts.AfterDecisionAsync(ct);
         PrivateHeaders();
         return View(new RemovePlayerFormVm(Sent: true, Done: instant, Link: new PrivateLinkVm(RemovalStatusPage.PathFor(receipt.Token), instant)));
     }

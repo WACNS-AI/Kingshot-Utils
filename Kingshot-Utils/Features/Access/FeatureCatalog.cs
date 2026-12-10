@@ -70,6 +70,8 @@ public static class FeatureCatalog
         new("search.live-lookup", "signed-in", FeatureGroups.Intel),
         new("changelog.view", "everyone", FeatureGroups.Site),
         new("notifications.manage", "signed-in", FeatureGroups.Account),
+        // S8-e: "What we hold about you" (/account/privacy). /privacy and the removal pages stay open to everyone, always.
+        new("account.privacy", "signed-in", FeatureGroups.Account),
     ];
 
     public static FeatureDefinition? Find(string? key) => All.FirstOrDefault(f => string.Equals(f.Key, key, StringComparison.Ordinal));

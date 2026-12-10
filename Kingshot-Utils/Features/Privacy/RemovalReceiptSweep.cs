@@ -37,6 +37,17 @@ public sealed class RemovalReceiptSweep(
         }
     }
 
+    /// <summary>
+    /// Right after a decision: when <c>privacy.removal.contact_keep_days</c> is 0 ("at once") the contact and address of every decided request are
+    /// cleared now, not at the next sweep. Returns how many rows changed (0 when the setting keeps them for a while).
+    /// </summary>
+    public async Task<int> AfterDecisionAsync(CancellationToken ct)
+    {
+        if (await settings.GetAsync(PrivacySettings.RemovalContactKeepDays, ct).ConfigureAwait(false) > 0)
+            return 0;
+        return await removals.ScrubContactsAsync(time.GetUtcNow().UtcDateTime, ct).ConfigureAwait(false);
+    }
+
     /// <summary>One pass; returns (contacts cleared, rows deleted). Zero when this node is not the leader.</summary>
     public async Task<(int Scrubbed, int Deleted)> RunOnceAsync(CancellationToken ct)
     {

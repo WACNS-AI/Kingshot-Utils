@@ -125,6 +125,9 @@ public sealed class PrivacyService(IEnumerable<IPrivacyStore> stores, ISettings 
     public async Task<string?> ContactTextAsync(CancellationToken ct) =>
         Features.Verification.VerifySettings.StepsFor(await settings.GetAsync(PrivacySettings.ContactText, ct), CultureInfo.CurrentUICulture.Name);
 
+    /// <summary>Whether <c>/account/privacy</c> may offer Clear buttons (<c>privacy.my_data.clear_enabled</c>).</summary>
+    public Task<bool> ClearEnabledAsync(CancellationToken ct) => settings.GetAsync(PrivacySettings.MyDataClearEnabled, ct);
+
     /// <summary>What the site holds about this user: one row per store that counts rows per user, empty ones included.</summary>
     public async Task<IReadOnlyList<MyStoreRow>> MineAsync(long userId, CancellationToken ct)
     {

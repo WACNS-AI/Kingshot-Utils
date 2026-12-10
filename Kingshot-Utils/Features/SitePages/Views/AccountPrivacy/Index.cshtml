@@ -85,6 +85,26 @@
         <p class="k-mem-mute">@L["MyData.Browser.Note"]</p>
     </k-card>
 
+    @if (Model.ClearEnabled)
+    {
+        Html.UseModule(PageModules.MyData);
+        <k-card kind="glass" aria-labelledby="my-browser-title" data-my-browser-block hidden>
+            <h2 id="my-browser-title" class="k-legal-title">@L["MyData.Browser.Title"]</h2>
+            <k-table caption="@L["MyData.Browser.Title"].Value">
+                <tbody>
+                @foreach (var (attr, store) in MyDataLinks.BrowserRows)
+                {
+                    <tr data-my-browser="@attr">
+                        <th scope="row" dir="auto">@L[$"Privacy.Store.{store}.Name"]</th>
+                        <td data-my-browser-state data-set-text="@L["MyData.Browser.Set"].Value" data-empty-text="@L["MyData.Empty"].Value" data-done-text="@L["MyData.Browser.Done"].Value" data-error-text="@L["MyData.Browser.Failed"].Value"></td>
+                        <td><span data-my-browser-action hidden><k-button type="button" kind="glass" size="sm" data-my-browser-clear>@L["MyData.Clear"]</k-button></span></td>
+                    </tr>
+                }
+                </tbody>
+            </k-table>
+        </k-card>
+    }
+
     <k-card kind="glass" aria-labelledby="my-player-title" data-my-player>
         <h2 id="my-player-title" class="k-legal-title">@L["MyData.Player.Title"]</h2>
         @if (Model.Player.GovernorId is null)

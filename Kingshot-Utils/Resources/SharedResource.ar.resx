@@ -5395,6 +5395,8 @@
   <data name="GiftCodes.Receipts.List" xml:space="preserve"><value>الرموز التي تمت المطالبة بها لك</value></data>
   <data name="Feature.notifications.manage.Name" xml:space="preserve"><value>الإشعارات</value></data>
   <data name="Feature.notifications.manage.Description" xml:space="preserve"><value>صفحة الإشعارات: صندوق التنبيهات واختيار التنبيهات التي تصلك وساعات الهدوء وخصوصية شاشة القفل.</value></data>
+  <data name="Feature.account.privacy.Name" xml:space="preserve"><value>ما نحتفظ به عنك</value></data>
+  <data name="Feature.account.privacy.Description" xml:space="preserve"><value>الصفحة /account/privacy: ما يحفظه الموقع عن المستخدم المسجّل، وأزرار المسح، وخيار إخفاء اللاعب.</value></data>
   <data name="Page.notifications.Words" xml:space="preserve"><value>إشعارات, تنبيهات, صندوق, رسائل, ساعات الهدوء, إعدادات</value></data>
   <data name="Notify.Setting.InboxPageSize" xml:space="preserve"><value>حجم صفحة الصندوق</value></data>
   <data name="Notify.Setting.InboxPageSize.Help" xml:space="preserve"><value>عدد التنبيهات في صفحة واحدة من صندوق المستخدم.</value></data>
@@ -5990,7 +5992,11 @@
   <data name="MyData.Empty" xml:space="preserve"><value>لا شيء مخزّن.</value></data>
   <data name="MyData.Clear" xml:space="preserve"><value>امسح</value></data>
   <data name="MyData.Manage" xml:space="preserve"><value>إدارة</value></data>
-  <data name="MyData.Browser.Note" xml:space="preserve"><value>القيم المحفوظة في متصفحك غير مدرجة هنا لأنها لا تصل إلى الموقع. راجع "متصفحك" في صفحة الخصوصية.</value></data>
+  <data name="MyData.Browser.Title" xml:space="preserve"><value>محفوظ في هذا المتصفح</value></data>
+  <data name="MyData.Browser.Set" xml:space="preserve"><value>محفوظ</value></data>
+  <data name="MyData.Browser.Done" xml:space="preserve"><value>تم المسح.</value></data>
+  <data name="MyData.Browser.Failed" xml:space="preserve"><value>لم يسمح هذا المتصفح بالمسح. لم يتغيّر شيء.</value></data>
+  <data name="MyData.Browser.Note" xml:space="preserve"><value>القيم المحفوظة في متصفحك لا تصل إلى الموقع، لذلك لا يعرضها ويمسحها إلا هذا المتصفح. راجع "متصفحك" في صفحة الخصوصية.</value></data>
   <data name="MyData.Player.Title" xml:space="preserve"><value>لاعبك</value></data>
   <data name="MyData.Player.None" xml:space="preserve"><value>لا يوجد لاعب مرتبط بحسابك. ما زال بإمكانك طلب إزالة لاعب.</value></data>
   <data name="MyData.Player.Request" xml:space="preserve"><value>اطلب إزالة لاعب</value></data>
