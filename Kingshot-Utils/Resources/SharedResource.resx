@@ -3967,9 +3967,6 @@
   <data name="Insight.Rel.Slower" xml:space="preserve"><value>slower than the kingdom median ({pts} points)</value></data>
   <data name="Insight.Rel.Inline" xml:space="preserve"><value>in line with the kingdom</value></data>
   <data name="Insight.Pct.Top" xml:space="preserve"><value>Top {top}% of Kingdom {kid} by {metric}</value></data>
-  <data name="Insight.Metric.power" xml:space="preserve"><value>power</value></data>
-  <data name="Insight.Metric.kills" xml:space="preserve"><value>kills</value></data>
-  <data name="Insight.Metric.tc_level" xml:space="preserve"><value>Town Center level</value></data>
   <data name="Insight.Pct.Above" xml:space="preserve"><value>Above {pct}% of players in Kingdom {kid}</value></data>
   <data name="Insight.Pct.Outside" xml:space="preserve"><value>Outside the top 100 of Kingdom {kid}</value></data>
   <data name="Insight.Pct.Basis" xml:space="preserve"><value>Based on {n} of {total} players we track.</value></data>
@@ -4021,6 +4018,11 @@
   <data name="Admin.Quota.Stat.PerMinute" xml:space="preserve"><value>Calls a minute</value></data>
   <data name="Admin.Quota.Stat.PerDay" xml:space="preserve"><value>Calls a day</value></data>
   <data name="Admin.Quota.Stat.BackgroundCapacity" xml:space="preserve"><value>Room for background work</value></data>
+  <data name="Admin.Quota.Stat.DataSourceCost" xml:space="preserve"><value>Data source cost a month</value></data>
+  <data name="Admin.Quota.Stat.CostPerDay" xml:space="preserve"><value>Cost a day</value></data>
+  <data name="Admin.Quota.Stat.CostPerCall" xml:space="preserve"><value>Cost per quota call</value></data>
+  <data name="Admin.Quota.Cost.NotSet" xml:space="preserve"><value>Not set</value></data>
+  <data name="Admin.Quota.Cost.Note" xml:space="preserve"><value>The monthly amount is typed in the settings below, not read from MightPulse. A call's cost is the day's cost divided by the day's calls.</value></data>
   <data name="Admin.Quota.CheckedAt" xml:space="preserve"><value>Limits read at {0}.</value></data>
   <data name="Admin.Quota.ReserveNote" xml:space="preserve"><value>{0} calls a day are kept for visitors (the reserve on each key).</value></data>
   <data name="Admin.Quota.Budget" xml:space="preserve"><value>A day's budget</value></data>
@@ -4108,6 +4110,13 @@
   <data name="Settings.Quota.FactsCacheMinutes.Help" xml:space="preserve"><value>How long the counts and observed calls are reused before they are read again.</value></data>
   <data name="Settings.Quota.PlanKeepDays.Label" xml:space="preserve"><value>Plan history kept (days)</value></data>
   <data name="Settings.Quota.PlanKeepDays.Help" xml:space="preserve"><value>Daily plan records older than this are deleted.</value></data>
+  <data name="Settings.Quota.DataSourceCostAmount.Label" xml:space="preserve"><value>Data source cost a month</value></data>
+  <data name="Settings.Quota.DataSourceCostAmount.Help" xml:space="preserve"><value>What the MightPulse data source (Mighty tier) costs each month, in the currency below. Shown beside the quota. 0 means not set.</value></data>
+  <data name="Settings.Quota.DataSourceCostCurrency.Label" xml:space="preserve"><value>Cost currency</value></data>
+  <data name="Settings.Quota.DataSourceCostCurrency.Help" xml:space="preserve"><value>Three letters for the currency, such as USD, EUR or EGP.</value></data>
+  <data name="Settings.Quota.DataSourceCurrency.Invalid" xml:space="preserve"><value>The currency must be three Latin letters, such as USD.</value></data>
+  <data name="Settings.Quota.CostDaysPerMonth.Label" xml:space="preserve"><value>Days a month for the daily cost</value></data>
+  <data name="Settings.Quota.CostDaysPerMonth.Help" xml:space="preserve"><value>The monthly amount is divided by this many days to give the cost of one day.</value></data>
   <data name="Settings.Quota.Cost.Help" xml:space="preserve"><value>How many calls of daily quota one request counts as: PerCall (one), PerId (one per id in a batch), PerMember (one per alliance member). The observed cost replaces this once there is enough history.</value></data>
   <data name="Settings.Quota.Cost.player.Label" xml:space="preserve"><value>Cost of player reads</value></data>
   <data name="Settings.Quota.Cost.players.Label" xml:space="preserve"><value>Cost of player batch reads</value></data>

@@ -111,7 +111,8 @@ public class HomePageTests
         // Next events live in the War Room tiles: upcoming only, in start order.
         Assert.Contains("data-section=\"war-room\"", html);
         Assert.DoesNotContain("data-section=\"events\"", html);
-        Assert.DoesNotContain("Already started", html);
+        // The Coming up panel keeps a running event, marked Live, ahead of the upcoming ones.
+        Assert.Matches(@"data-live=""true""[\s\S]*?Already started[\s\S]*?data-home-live", html);
         Assert.True(html.IndexOf("Bear Hunt", StringComparison.Ordinal) < html.IndexOf("Arena reset", StringComparison.Ordinal));
         Assert.DoesNotContain("class=\"k-chronicle\"", html);
         // Alliance card: the 7-day growth stat is held for snapshots and says so.
