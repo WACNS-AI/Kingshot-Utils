@@ -3876,6 +3876,7 @@
   <data name="Page.admin-claims.Words" xml:space="preserve"><value>مطالبات, تحقق, لقطة, تذكرة, لاعب</value></data>
   <data name="Page.admin-plans.Words" xml:space="preserve"><value>خطط, مستويات, حدود, مميز</value></data>
   <data name="Page.admin-access.Words" xml:space="preserve"><value>صلاحيات, ميزات, جمهور, أذونات</value></data>
+  <data name="Page.admin-ledger.Words" xml:space="preserve"><value>سجل, تشغيل, قبول, هاتف, ميزات</value></data>
   <data name="Page.admin-providers.Words" xml:space="preserve"><value>مزودو الدخول, دخول, ديسكورد, قوقل</value></data>
   <data name="Page.admin-removals.Words" xml:space="preserve"><value>إزالة, طلبات, خصوصية, حذف</value></data>
   <data name="Page.admin-apiaccounts.Words" xml:space="preserve"><value>حسابات api, حصة, مفاتيح</value></data>

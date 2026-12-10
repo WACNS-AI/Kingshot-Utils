@@ -49,12 +49,13 @@
     <ul class="k-mem-items">
         @foreach (var row in Model.Shown)
         {
+            var stateBadge = row.IsOn ? "k-badge k-badge--win" : "k-badge";
             <li class="k-card k-mem-item" data-ledger-feature="@row.Key" data-on="@(row.IsOn ? "true" : "false")" data-live-accepted="@(row.LiveAndAccepted ? "true" : "false")">
                 <div class="k-mem-head">
                     <strong class="k-mem-name">@L[$"Feature.{row.Key}.Name"]</strong>
                     <code dir="ltr">@row.Key</code>
                     <span class="k-badge" data-feature-group-tag="@row.Group">@L[$"Feature.Group.{row.Group}"]</span>
-                    <span class="k-badge @(row.IsOn ? "k-badge--win" : "")" data-state>@L[row.IsOn ? "Admin.Controls.On" : "Admin.Controls.Off"]</span>
+                    <span class="@stateBadge" data-state>@L[row.IsOn ? "Admin.Controls.On" : "Admin.Controls.Off"]</span>
                     @if (row.LiveAndAccepted)
                     {
                         <span class="k-badge k-badge--win" data-live-badge>@L["Admin.Ledger.LiveAccepted"]</span>

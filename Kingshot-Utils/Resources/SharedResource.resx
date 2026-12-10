@@ -3876,6 +3876,7 @@
   <data name="Page.admin-claims.Words" xml:space="preserve"><value>claims, verify, screenshot, ticket, player</value></data>
   <data name="Page.admin-plans.Words" xml:space="preserve"><value>plans, tiers, limits, premium</value></data>
   <data name="Page.admin-access.Words" xml:space="preserve"><value>feature access, gates, audience, permissions</value></data>
+  <data name="Page.admin-ledger.Words" xml:space="preserve"><value>ledger, switch on, accepted, phone, features, live</value></data>
   <data name="Page.admin-providers.Words" xml:space="preserve"><value>sign-in providers, login, discord, google, oauth</value></data>
   <data name="Page.admin-removals.Words" xml:space="preserve"><value>removals, remove player, privacy requests, delete</value></data>
   <data name="Page.admin-apiaccounts.Words" xml:space="preserve"><value>api accounts, mightpulse, quota, keys</value></data>
