@@ -5742,4 +5742,101 @@
   <data name="Profile.Setting.BadgeMaxHelp" xml:space="preserve"><value>تُرسم هذا العدد من الشارات كحدّ أقصى في صف الحالة، والباقي يُطوى في شارة واحدة تحمل عدد المتبقي.</value></data>
   <data name="Profile.Setting.OfficeTable" xml:space="preserve"><value>جدول أسماء المناصب</value></data>
   <data name="Profile.Setting.OfficeTableHelp" xml:space="preserve"><value>جدول بيانات اللعبة الذي يسمّي أرقام مناصب المملكة. المنصب بلا صف يظهر باسم المنصب مع رقمه.</value></data>
+  <data name="Alliances.Badge.Joined" xml:space="preserve"><value>انضم حديثًا</value></data>
+  <data name="Alliances.Badge.New" xml:space="preserve"><value>جديد</value></data>
+  <data name="Alliances.Badge.Quiet" xml:space="preserve"><value>خامل</value></data>
+  <data name="Alliances.Changes.Chip.all" xml:space="preserve"><value>الكل</value></data>
+  <data name="Alliances.Changes.Chip.members" xml:space="preserve"><value>الانضمام والمغادرة</value></data>
+  <data name="Alliances.Changes.Chip.ranks" xml:space="preserve"><value>الترقيات</value></data>
+  <data name="Alliances.Changes.Chip.power" xml:space="preserve"><value>القوة</value></data>
+  <data name="Alliances.Changes.Filter" xml:space="preserve"><value>تصفية التغييرات</value></data>
+  <data name="Alliances.Changes.SomeMember" xml:space="preserve"><value>أحد الأعضاء</value></data>
+  <data name="Alliances.Changes.MemberJoined" xml:space="preserve"><value>انضم {0} إلى التحالف.</value></data>
+  <data name="Alliances.Changes.MemberLeft" xml:space="preserve"><value>غادر {0} التحالف.</value></data>
+  <data name="Alliances.Changes.MemberPromoted" xml:space="preserve"><value>تمت ترقية {0} من {1} إلى {2}.</value></data>
+  <data name="Alliances.Changes.MemberDemoted" xml:space="preserve"><value>تم تخفيض {0} من {1} إلى {2}.</value></data>
+  <data name="Alliances.Changes.NameChanged" xml:space="preserve"><value>تغيّر اسم التحالف من {0} إلى {1}.</value></data>
+  <data name="Alliances.Changes.TagChanged" xml:space="preserve"><value>تغيّر رمز التحالف من {0} إلى {1}.</value></data>
+  <data name="Alliances.Changes.PowerUp" xml:space="preserve"><value>ارتفعت قوة التحالف {0} ({1}).</value></data>
+  <data name="Alliances.Changes.PowerDown" xml:space="preserve"><value>انخفضت قوة التحالف {0} ({1}).</value></data>
+  <data name="Alliances.Changes.Window" xml:space="preserve"><value>تغييرات آخر {0} يومًا.</value></data>
+  <data name="Alliances.CopySummary" xml:space="preserve"><value>نسخ ملخص الأعضاء</value></data>
+  <data name="Alliances.DownloadCsv" xml:space="preserve"><value>تنزيل CSV</value></data>
+  <data name="Alliances.Filter.Title" xml:space="preserve"><value>عوامل التصفية</value></data>
+  <data name="Alliances.Filter.TitleN" xml:space="preserve"><value>عوامل التصفية ({0})</value></data>
+  <data name="Alliances.Filter.Text" xml:space="preserve"><value>الاسم يحتوي على</value></data>
+  <data name="Alliances.Filter.Ranks" xml:space="preserve"><value>رتبة التحالف</value></data>
+  <data name="Alliances.Filter.TcMin" xml:space="preserve"><value>مركز المدينة من</value></data>
+  <data name="Alliances.Filter.TcMax" xml:space="preserve"><value>مركز المدينة إلى</value></data>
+  <data name="Alliances.Filter.Tier" xml:space="preserve"><value>أفضل مستوى جنود</value></data>
+  <data name="Alliances.Filter.TierAtLeast" xml:space="preserve"><value>T{0} فأعلى</value></data>
+  <data name="Alliances.Filter.Only" xml:space="preserve"><value>عرض فقط</value></data>
+  <data name="Alliances.Filter.Any" xml:space="preserve"><value>أي</value></data>
+  <data name="Alliances.Filter.Apply" xml:space="preserve"><value>تطبيق التصفية</value></data>
+  <data name="Alliances.Filter.Clear" xml:space="preserve"><value>مسح التصفية</value></data>
+  <data name="Alliances.Filter.NoMatch" xml:space="preserve"><value>لا يوجد أعضاء يطابقون هذه التصفية.</value></data>
+  <data name="Alliances.Growth.TopN" xml:space="preserve"><value>مجموع قوة أقوى {0} أعضاء</value></data>
+  <data name="Alliances.Growth.NoHistory" xml:space="preserve"><value>يظهر المتقدمون والمتوقفون بعد أن نحفظ هذا التحالف في يومين على الأقل.</value></data>
+  <data name="Alliances.Growth.Unavailable" xml:space="preserve"><value>تعذّرت قراءة النمو الآن.</value></data>
+  <data name="Alliances.Growth.TcCoverage" xml:space="preserve"><value>بناءً على {0} من {1} أعضاء نستطيع قراءتهم.</value></data>
+  <data name="Alliances.History.Title" xml:space="preserve"><value>تاريخ التحالف</value></data>
+  <data name="Alliances.PartialRoster" xml:space="preserve"><value>يظهر {0} من {1} أعضاء استطعنا قراءتهم.</value></data>
+  <data name="Alliances.Pulse.Title" xml:space="preserve"><value>نبض التحالف</value></data>
+  <data name="Alliances.Pulse.Thin" xml:space="preserve"><value>يظهر النبض بعد {0} أيام من السجل.</value></data>
+  <data name="Alliances.Pulse.Movers" xml:space="preserve"><value>الأكثر تقدمًا، {0} أيام</value></data>
+  <data name="Alliances.Pulse.NoMovers" xml:space="preserve"><value>لم يزد أحد قوته في هذه الفترة.</value></data>
+  <data name="Alliances.Pulse.Stalling" xml:space="preserve"><value>المتوقفون، {0} أيام</value></data>
+  <data name="Alliances.Pulse.Activity" xml:space="preserve"><value>نشاط الأعضاء</value></data>
+  <data name="Alliances.Pulse.Growth" xml:space="preserve"><value>النمو، {0} أيام</value></data>
+  <data name="Alliances.Pulse.Rel.Faster" xml:space="preserve"><value>أسرع من المملكة</value></data>
+  <data name="Alliances.Pulse.Rel.Slower" xml:space="preserve"><value>أبطأ من المملكة</value></data>
+  <data name="Alliances.Pulse.Rel.Inline" xml:space="preserve"><value>مثل المملكة</value></data>
+  <data name="Alliances.Quiet.Unavailable" xml:space="preserve"><value>قائمة الخاملين غير متاحة لهذا التحالف. تحتاج إلى سجل محفوظ لأعضائه.</value></data>
+  <data name="Alliances.Selection.Column" xml:space="preserve"><value>تحديد</value></data>
+  <data name="Alliances.Selection.Pick" xml:space="preserve"><value>تحديد {0}</value></data>
+  <data name="Alliances.Selection.Compare" xml:space="preserve"><value>مقارنة</value></data>
+  <data name="Alliances.Selection.Clear" xml:space="preserve"><value>مسح</value></data>
+  <data name="Alliances.Selection.Limit" xml:space="preserve"><value>اختر {0} كحد أقصى</value></data>
+  <data name="Alliances.Summary.Header" xml:space="preserve"><value>{0} · المملكة {1}</value></data>
+  <data name="Alliances.Summary.Totals" xml:space="preserve"><value>{0} أعضاء · مجموع القوة {1}</value></data>
+  <data name="Alliances.Summary.Members" xml:space="preserve"><value>{0} أعضاء</value></data>
+  <data name="Alliances.Summary.Top" xml:space="preserve"><value>أقوى {0} بالقوة:</value></data>
+  <data name="Alliances.Summary.Quiet" xml:space="preserve"><value>الأعضاء الخاملون: {0}</value></data>
+  <data name="Alliances.Tab.Roster" xml:space="preserve"><value>الأعضاء</value></data>
+  <data name="Alliances.Tab.Changes" xml:space="preserve"><value>التغييرات</value></data>
+  <data name="Alliances.Tab.Quiet" xml:space="preserve"><value>الخاملون</value></data>
+  <data name="Alliances.Tab.Growth" xml:space="preserve"><value>النمو</value></data>
+  <data name="Alliances.Tab.History" xml:space="preserve"><value>السجل</value></data>
+  <data name="Alliances.Tabs" xml:space="preserve"><value>أقسام التحالف</value></data>
+  <data name="Alliances.Tier" xml:space="preserve"><value>الجنود</value></data>
+  <data name="Feature.alliance.roster-export.Name" xml:space="preserve"><value>تنزيل أعضاء التحالف</value></data>
+  <data name="Feature.alliance.roster-export.Description" xml:space="preserve"><value>تنزيل أعضاء التحالف كملف CSV بالترتيب والتصفية الظاهرين على الشاشة.</value></data>
+  <data name="Settings.Def.alliance.pulse.enabled.Label" xml:space="preserve"><value>إظهار شريط النبض</value></data>
+  <data name="Settings.Def.alliance.pulse.enabled.Help" xml:space="preserve"><value>شريط الأكثر تقدمًا والمتوقفين والنمو فوق تبويبات صفحة التحالف.</value></data>
+  <data name="Settings.Def.alliance.pulse.window_days.Label" xml:space="preserve"><value>فترة النبض</value></data>
+  <data name="Settings.Def.alliance.pulse.window_days.Help" xml:space="preserve"><value>عدد الأيام التي ينظر إليها شريط النبض لإيجاد الأكثر تقدمًا والمتوقفين والنمو.</value></data>
+  <data name="Settings.Def.alliance.pulse.movers_shown.Label" xml:space="preserve"><value>عدد الأكثر تقدمًا</value></data>
+  <data name="Settings.Def.alliance.pulse.movers_shown.Help" xml:space="preserve"><value>عدد أكبر الرابحين الذين تعرضهم بطاقة الأكثر تقدمًا.</value></data>
+  <data name="Settings.Def.alliance.pulse.stall_percent.Label" xml:space="preserve"><value>التوقف دون</value></data>
+  <data name="Settings.Def.alliance.pulse.stall_percent.Help" xml:space="preserve"><value>العضو الذي تحركت قوته بأقل من هذه النسبة خلال الفترة يُعدّ متوقفًا.</value></data>
+  <data name="Settings.Def.alliance.pulse.min_days.Label" xml:space="preserve"><value>أيام السجل المطلوبة</value></data>
+  <data name="Settings.Def.alliance.pulse.min_days.Help" xml:space="preserve"><value>عدد الأيام المحفوظة المطلوبة في الفترة قبل أن يعرض شريط النبض بطاقاته، ولكل عضو قبل أن يُحسب متوقفًا.</value></data>
+  <data name="Settings.Def.alliance.roster_page_size.Label" xml:space="preserve"><value>صفوف الأعضاء في الصفحة</value></data>
+  <data name="Settings.Def.alliance.roster_page_size.Help" xml:space="preserve"><value>عدد الصفوف في الصفحة عندما تكون قائمة الأعضاء أكبر من حد عرض الكل.</value></data>
+  <data name="Settings.Def.alliance.joined_badge_days.Label" xml:space="preserve"><value>أيام شارتي انضم حديثًا وجديد</value></data>
+  <data name="Settings.Def.alliance.joined_badge_days.Help" xml:space="preserve"><value>المدة التي يحتفظ فيها العضو المنضم حديثًا بشارة انضم حديثًا، واللاعب الجديد في سجلاتنا بشارة جديد.</value></data>
+  <data name="Settings.Def.alliance.top_n_power.Label" xml:space="preserve"><value>أقوى الأعضاء المحسوبون للقوة</value></data>
+  <data name="Settings.Def.alliance.top_n_power.Help" xml:space="preserve"><value>عدد أقوى الأعضاء الذين يكوّنون رقم قوة النخبة في تبويب النمو (بطولة التحالفات تحسب 20).</value></data>
+  <data name="Settings.Def.alliance.filter_text_max.Label" xml:space="preserve"><value>أطول مرشح للاسم</value></data>
+  <data name="Settings.Def.alliance.filter_text_max.Help" xml:space="preserve"><value>أكبر عدد من الأحرف يحتفظ به مرشح الاسم في قائمة الأعضاء.</value></data>
+  <data name="Settings.Def.alliance.roster_tc_level_max.Label" xml:space="preserve"><value>أعلى مستوى لمركز المدينة</value></data>
+  <data name="Settings.Def.alliance.roster_tc_level_max.Help" xml:space="preserve"><value>أعلى مستوى لمركز المدينة يقبله مرشح الأعضاء. ارفعه عندما تضيف اللعبة مستويات.</value></data>
+  <data name="Settings.Def.alliance.roster_tier_max.Label" xml:space="preserve"><value>أعلى مستوى للجنود</value></data>
+  <data name="Settings.Def.alliance.roster_tier_max.Help" xml:space="preserve"><value>أعلى مستوى جنود يعرضه مرشح الأعضاء. ارفعه عندما تضيف اللعبة مستويات.</value></data>
+  <data name="Settings.Def.alliance.summary_top_members.Label" xml:space="preserve"><value>الأعضاء في الملخص المنسوخ</value></data>
+  <data name="Settings.Def.alliance.summary_top_members.Help" xml:space="preserve"><value>عدد أقوى الأعضاء الذين يذكرهم ملخص الأعضاء المنسوخ.</value></data>
+  <data name="Settings.Def.alliance.compare_pick_max.Label" xml:space="preserve"><value>أكثر عدد للمقارنة من القائمة</value></data>
+  <data name="Settings.Def.alliance.compare_pick_max.Help" xml:space="preserve"><value>عدد الأعضاء الذين يمكن تحديدهم في القائمة وإرسالهم إلى صفحة المقارنة.</value></data>
+  <data name="Settings.Def.alliance.changes_rows.Label" xml:space="preserve"><value>صفوف تبويب التغييرات</value></data>
+  <data name="Settings.Def.alliance.changes_rows.Help" xml:space="preserve"><value>عدد الأحداث التي يعرضها تبويب التغييرات قبل رابط عرض المزيد.</value></data>
 </root>
