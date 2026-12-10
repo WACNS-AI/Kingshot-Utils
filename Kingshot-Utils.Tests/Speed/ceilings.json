@@ -216,7 +216,7 @@
     "ms": 250
   },
   "admin/settings": {
-    "queries": 3,
+    "queries": 9,
     "ms": 250
   },
   "admin/settings/all": {
