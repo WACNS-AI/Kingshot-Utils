@@ -4318,6 +4318,35 @@
   <data name="Settings.Error.UnknownBoard" xml:space="preserve"><value>This is not a governor leaderboard.</value></data>
   <data name="Scout.Kingdom.Group.OtherBoards" xml:space="preserve"><value>Other boards</value></data>
   <data name="Kingdoms.TopN" xml:space="preserve"><value>Top {0} governors</value></data>
+  <data name="Kingdoms.Verdicts" xml:space="preserve"><value>What stands out</value></data>
+  <data name="Kingdoms.TopTitle" xml:space="preserve"><value>Top alliances and players</value></data>
+  <data name="Kingdoms.TopAlliances" xml:space="preserve"><value>Top alliances</value></data>
+  <data name="Kingdoms.TopPlayers" xml:space="preserve"><value>Top players</value></data>
+  <data name="Kingdoms.SeeBoard" xml:space="preserve"><value>See the full board</value></data>
+  <data name="Kingdoms.Composition" xml:space="preserve"><value>Power composition</value></data>
+  <data name="Kingdoms.CompositionCaption" xml:space="preserve"><value>Parts total {0}; kingdom power {1}.</value></data>
+  <data name="Kingdoms.Part.hero" xml:space="preserve"><value>Hero power</value></data>
+  <data name="Kingdoms.Part.troop" xml:space="preserve"><value>Troop power</value></data>
+  <data name="Kingdoms.Part.building" xml:space="preserve"><value>Building power</value></data>
+  <data name="Kingdoms.Part.research" xml:space="preserve"><value>Research power</value></data>
+  <data name="Kingdoms.Part.pet" xml:space="preserve"><value>Pet power</value></data>
+  <data name="Kingdoms.Part.master" xml:space="preserve"><value>Master power</value></data>
+  <data name="Kingdoms.PartsMissing" xml:space="preserve"><value>Not available from the source: {0}.</value></data>
+  <data name="Kingdoms.RingLabel" xml:space="preserve"><value>The top {0} governors hold {1} of the kingdom's power</value></data>
+  <data name="Kingdoms.RingSmall" xml:space="preserve"><value>top {0}</value></data>
+  <data name="Kingdoms.KvkOpponent" xml:space="preserve"><value>KvK opponent: K{0}</value></data>
+  <data name="Kingdoms.Divisions" xml:space="preserve"><value>Town centre divisions</value></data>
+  <data name="Kingdoms.DivisionPrefix" xml:space="preserve"><value>TC</value></data>
+  <data name="Kingdoms.DivisionCoverage" xml:space="preserve"><value>Based on {0} of {1} players we track.</value></data>
+  <data name="Kingdoms.DivisionCoverageNoTotal" xml:space="preserve"><value>Based on {0} players we track.</value></data>
+  <data name="Settings.Def.kingdom.top_alliances_shown.Label" xml:space="preserve"><value>Top alliances shown</value></data>
+  <data name="Settings.Def.kingdom.top_alliances_shown.Help" xml:space="preserve"><value>How many alliances the kingdom page lists from the alliance power board.</value></data>
+  <data name="Settings.Def.kingdom.top_players_shown.Label" xml:space="preserve"><value>Top players shown</value></data>
+  <data name="Settings.Def.kingdom.top_players_shown.Help" xml:space="preserve"><value>How many players the kingdom page lists from the personal power board.</value></data>
+  <data name="Settings.Def.kingdom.composition_parts.Label" xml:space="preserve"><value>Power composition parts</value></data>
+  <data name="Settings.Def.kingdom.composition_parts.Help" xml:space="preserve"><value>The parts of kingdom power drawn in the composition bar, in order: hero, troop, building, research, pet, master.</value></data>
+  <data name="Settings.Def.kingdom.concentration_ring_top.Label" xml:space="preserve"><value>Concentration ring top N</value></data>
+  <data name="Settings.Def.kingdom.concentration_ring_top.Help" xml:space="preserve"><value>N for the ring on the kingdom page: the share of kingdom power held by the top N governors.</value></data>
   <data name="Admin.Sweep.Title" xml:space="preserve"><value>Display and rules</value></data>
   <data name="Admin.Sweep.Help" xml:space="preserve"><value>Limits and rules that were fixed in the site's code. Each section saves on its own.</value></data>
   <data name="Admin.Sweep.Group.home" xml:space="preserve"><value>Home</value></data>

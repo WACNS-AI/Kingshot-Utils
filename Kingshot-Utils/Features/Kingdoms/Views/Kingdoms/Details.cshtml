@@ -1,6 +1,8 @@
 @using System.Globalization
 @using Kingshot_Utils.Features.Kingdoms
 @using Kingshot_Utils.Features.History
+@using Kingshot_Utils.Features.Insights
+@using Kingshot_Utils.Features.Kvk.Dossier
 @using Kingshot_Utils.MightPulse
 @model KingdomDetailsPageVm
 @inject TimeProvider Clock
@@ -14,11 +16,6 @@
     @if (data.Status == MightPulseStatus.Pending)
     {
         <partial name="_RetryAfter" model="data.RetryAfterSeconds" />
-    }
-    else if (k?.ConcentrationFetching is { } fetching)
-    {
-        @* The page is ready but its concentration block is still being fetched: same reload fallbacks as a page that is fetching. *@
-        <partial name="_RetryAfter" model="fetching.RetryAfterSeconds" />
     }
 }
 
@@ -41,7 +38,6 @@
 
 @functions {
     private static string Pct(double share) => (Math.Round(Math.Min(share, 1d) * 100, 1)).ToString("0.0", NumberHtmlExtensions.DisplayFormat());
-    private static string Fill(double share) => (Math.Round(Math.Min(share, 1d) * 100, 2)).ToString("0.##", CultureInfo.InvariantCulture);
 }
 
 @{
@@ -57,6 +53,11 @@
     string Whole(long? n) => n is { } v ? NumberHtmlExtensions.Exact(v) : na;
     string RankText(int? r) => r is > 0 ? "#" + r.Value.ToString(CultureInfo.InvariantCulture) : na;
     var copy = await Html.PartialAsync("K/_CopyButton", kid);
+    Func<string, string?> resource = key => { var t = L[key]; return t.ResourceNotFound ? null : t.Value; };
+    var verdictLines = k.Verdicts.Select(v => new { v.Severity, Text = KingdomVerdictText.Render(v, resource) }).Where(x => x.Text is not null).ToList();
+    var divisionCoverage = k.PlayerCount is { } players
+        ? L["Kingdoms.DivisionCoverage", NumberHtmlExtensions.Exact(k.DivisionsCounted), NumberHtmlExtensions.Exact(players)].Value
+        : L["Kingdoms.DivisionCoverageNoTotal", NumberHtmlExtensions.Exact(k.DivisionsCounted)].Value;
 }
 
 <k-card kind="hero" class="k-kingdom-hero" aria-labelledby="kingdom-title">
@@ -68,23 +69,118 @@
         <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Players.KingdomLink", kid].Value, string.IsNullOrWhiteSpace(k.Name) ? null : k.Name, null, copy, "kingdom-title")' />
     </div>
     <partial name="K/_DataStatus" model="data.DataStatus" />
+    @if (k.Opponent is { } opponent)
+    {
+        <p class="k-kingdom-chips"><a class="k-chip" data-kvk-opponent href="/kvk/@kid">@L["Kingdoms.KvkOpponent", opponent.OpponentKid.ToString(CultureInfo.InvariantCulture)]</a></p>
+    }
 
     <div class="k-kingdom-stats" role="group" aria-label="@L["Kingdoms.Stats"]">
         <div data-stat="power" title="@Exact(k.Power)"><partial name="K/_Stat" model='new KStatVm(L["Players.Power"].Value, Count(k.Power), null, 0, null)' /></div>
         <div data-stat="power-rank"><partial name="K/_Stat" model='new KStatVm(L["Players.PowerRank"].Value, RankText(k.PowerRank), null, 0, null)' /></div>
         <div data-stat="players"><partial name="K/_Stat" model='new KStatVm(L["Kingdoms.Players"].Value, Whole(k.PlayerCount), null, 0, null)' /></div>
         <div data-stat="alliances" title="@Exact(k.AllianceCount)"><partial name="K/_Stat" model='new KStatVm(L["Kingdoms.Alliances"].Value, Count(k.AllianceCount), null, 0, null)' /></div>
+        <div data-stat="power-gain" title="@Exact(k.PowerGain7d)"><partial name="K/_Stat" model='new KStatVm(L["Kingdoms.PowerGain7d"].Value, Count(k.PowerGain7d), null, 0, null)' /></div>
     </div>
 </k-card>
 
-@if (k.ConcentrationFetching is { } concentrationFetching)
+@if (verdictLines.Count > 0)
 {
-    <section class="k-kingdom-block" aria-labelledby="concentration-title" data-block="concentration-fetching">
-        <h2 id="concentration-title" class="k-kingdom-section">@L["Kingdoms.Concentration"]</h2>
-        <partial name="K/_ApiProblem" model="MightPulseStatus.Pending" view-data="@FetchingViewData.For(ViewData, concentrationFetching.Key)" />
+    <section class="k-kingdom-block" aria-labelledby="verdicts-title" data-block="verdicts">
+        <h2 id="verdicts-title" class="k-kingdom-section">@L["Kingdoms.Verdicts"]</h2>
+        <ul class="k-kingdom-verdicts">
+            @foreach (var line in verdictLines)
+            {
+                <li data-severity="@line.Severity.ToString().ToLowerInvariant()">@line.Text</li>
+            }
+        </ul>
     </section>
 }
-else if (k.Concentration is { } c)
+
+@if (k.TopAlliances.Count > 0 || k.TopPlayers.Count > 0)
+{
+    <section class="k-kingdom-block" aria-labelledby="tops-title" data-block="tops">
+        <h2 id="tops-title" class="k-kingdom-section">@L["Kingdoms.TopTitle"]</h2>
+        <div class="k-kingdom-tops">
+            <div data-top="alliances">
+                <h3 class="k-kingdom-subhead">@L["Kingdoms.TopAlliances"]</h3>
+                <ol class="k-kingdom-top">
+                    @foreach (var row in k.TopAlliances)
+                    {
+                        <li>
+                            <span class="k-num" dir="ltr">@row.Rank.ToString(CultureInfo.InvariantCulture)</span>
+                            <span class="k-kingdom-top__name">@(row.Name ?? na)</span>
+                            @if (row.Tag is not null)
+                            {
+                                <span class="k-kingdom-top__tag" dir="ltr">@row.Tag</span>
+                            }
+                            <span class="k-num k-kingdom-top__score" dir="ltr" title="@NumberHtmlExtensions.Exact(row.Score)">@Html.CompactNumber(row.Score)</span>
+                        </li>
+                    }
+                </ol>
+                <a href="/kingdoms/@kid/boards/alliance_power">@L["Kingdoms.SeeBoard"]</a>
+            </div>
+            <div data-top="players">
+                <h3 class="k-kingdom-subhead">@L["Kingdoms.TopPlayers"]</h3>
+                <ol class="k-kingdom-top">
+                    @foreach (var row in k.TopPlayers)
+                    {
+                        <li>
+                            <span class="k-num" dir="ltr">@row.Rank.ToString(CultureInfo.InvariantCulture)</span>
+                            @if (Model.IsRemoved(row.GovernorId))
+                            {
+                                <span class="k-kingdom-top__name" data-removed-player>@L["Players.RemovedName"]</span>
+                            }
+                            else
+                            {
+                                <span class="k-kingdom-top__name">@(row.Name ?? na)</span>
+                            }
+                            @if (row.Tag is not null)
+                            {
+                                <span class="k-kingdom-top__tag" dir="ltr">@row.Tag</span>
+                            }
+                            <span class="k-num k-kingdom-top__score" dir="ltr" title="@NumberHtmlExtensions.Exact(row.Score)">@Html.CompactNumber(row.Score)</span>
+                        </li>
+                    }
+                </ol>
+                <a href="/kingdoms/@kid/boards/personal_power">@L["Kingdoms.SeeBoard"]</a>
+            </div>
+        </div>
+    </section>
+}
+
+@if (k.Composition.Count > 0)
+{
+    var compositionCaption = L["Kingdoms.CompositionCaption", Html.CompactPlain(k.CompositionTotal), Count(k.Power)].Value;
+    var missingNames = string.Join(", ", k.MissingParts.Select(p => L["Kingdoms.Part." + p].Value));
+    <section class="k-kingdom-block" aria-labelledby="composition-title" data-block="composition">
+        <h2 id="composition-title" class="k-kingdom-section">@L["Kingdoms.Composition"]</h2>
+        <div class="k-comp" aria-hidden="true">
+            @for (var i = 0; i < k.Composition.Count; i++)
+            {
+                var part = k.Composition[i];
+                <span class="k-comp__seg" style="flex-grow: @part.Share.ToString("0.####", CultureInfo.InvariantCulture); --k-comp-c: var(--k-series-@((i % 6) + 1))"></span>
+            }
+        </div>
+        <ul class="k-comp__legend">
+            @for (var i = 0; i < k.Composition.Count; i++)
+            {
+                var part = k.Composition[i];
+                <li class="k-comp__key" style="--k-comp-c: var(--k-series-@((i % 6) + 1))" data-part="@part.Key">
+                    <span>@L["Kingdoms.Part." + part.Key]</span>
+                    <span class="k-num" dir="ltr">@Html.CompactNumber(part.Value)</span>
+                    <span class="k-num" dir="ltr">@Pct(part.Share)%</span>
+                </li>
+            }
+        </ul>
+        <p class="k-kingdom-lede">@compositionCaption</p>
+        @if (k.MissingParts.Count > 0)
+        {
+            <p class="k-kingdom-lede" data-missing-parts>@L["Kingdoms.PartsMissing", missingNames]</p>
+        }
+    </section>
+}
+
+@if (k.Concentration is { } c)
 {
     <section class="k-kingdom-block" aria-labelledby="concentration-title" data-block="concentration">
         <h2 id="concentration-title" class="k-kingdom-section">@L["Kingdoms.Concentration"]</h2>
@@ -95,20 +191,29 @@ else if (k.Concentration is { } c)
                 <span>@L["Kingdoms.TotalPower"] @Html.CompactNumber(k.Power)</span>
             }
         </p>
-        <k-card>
-            @foreach (var cut in c.Shares)
+        <div class="k-kingdom-ring">
+            @if (k.Ring is { } ring)
             {
-                var key = "top" + cut.Top.ToString(CultureInfo.InvariantCulture);
-                var share = cut.Share;
-                var label = cut.Top == 1 ? L["Kingdoms.Top1"].Value : L["Kingdoms.TopN", cut.Top.ToString(CultureInfo.CurrentCulture)].Value;
-                <div class="k-meter-row" data-concentration="@key">
-                    <span class="k-meter-label" id="conc-@key">@label</span>
-                    <div class="k-meter" role="meter" aria-labelledby="conc-@key" aria-valuemin="0" aria-valuemax="100"
-                         aria-valuenow="@Fill(share)" aria-valuetext="@Pct(share)%" style="--fill: @(Fill(share))%"><span class="k-meter-bar"></span></div>
-                    <data class="k-meter-value k-num" data-reveal="count" value="@share.ToString("0.####", CultureInfo.InvariantCulture)">@Pct(share)%</data>
-                </div>
+                var ringBig = Pct(ring.Share) + "%";
+                <partial name="K/_Ring" model='new KRingVm(ring.Share * 100, ringBig, L["Kingdoms.RingSmall", ring.Top.ToString(CultureInfo.InvariantCulture)].Value, L["Kingdoms.RingLabel", ring.Top.ToString(CultureInfo.InvariantCulture), ringBig].Value, 120, 1)' />
             }
-        </k-card>
+            <ul class="k-kingdom-chips-list">
+                @foreach (var cut in c.Shares.Where(s => k.Ring is null || s.Top != k.Ring.Top))
+                {
+                    var key = "top" + cut.Top.ToString(CultureInfo.InvariantCulture);
+                    var label = cut.Top == 1 ? L["Kingdoms.Top1"].Value : L["Kingdoms.TopN", cut.Top.ToString(CultureInfo.CurrentCulture)].Value;
+                    <li class="k-chip" data-concentration="@key">@label <span class="k-num" dir="ltr">@Pct(cut.Share)%</span></li>
+                }
+            </ul>
+        </div>
+    </section>
+}
+
+@if (k.Divisions.Count > 0)
+{
+    <section class="k-kingdom-block" aria-labelledby="divisions-title" data-block="divisions">
+        <h2 id="divisions-title" class="k-kingdom-section">@L["Kingdoms.Divisions"]</h2>
+        <partial name="K/_DivisionStrip" model='new KDivisionStripVm(L["Kingdoms.Divisions"].Value, k.Divisions.Select(d => new KDivisionVm(d.Label, d.Count)).ToList(), L["Kingdoms.DivisionPrefix"].Value, divisionCoverage)' />
     </section>
 }
 

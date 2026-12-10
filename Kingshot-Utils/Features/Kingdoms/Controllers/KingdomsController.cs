@@ -57,7 +57,9 @@ public sealed class KingdomsController(
             Response.StatusCode = StatusCodes.Status404NotFound;
         }
 
-        return View(new KingdomDetailsPageVm(kid, page, await access.CanAsync("player.full-image", ct), openHistory));
+        return View(
+            new KingdomDetailsPageVm(kid, page, await access.CanAsync("player.full-image", ct), openHistory, await privacy.OptedOutGovernorIdsAsync(ct))
+        );
     }
 
     /// <summary>The board picker submits here; the chosen board has its own address.</summary>
