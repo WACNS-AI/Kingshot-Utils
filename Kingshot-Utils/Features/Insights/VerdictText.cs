@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace Kingshot_Utils.Features.Insights;
 
@@ -17,6 +18,26 @@ public static class VerdictText
             text.Replace("{" + key + "}", Format(value, culture));
         return text.ToString();
     }
+
+    /// <summary>
+    /// Like <see cref="Render"/>, but false when a placeholder the template uses has no value (missing or null), so a page can
+    /// leave the line out instead of showing a sentence with a hole in it.
+    /// </summary>
+    public static bool TryRender(string template, IReadOnlyDictionary<string, object?> args, IFormatProvider culture, out string text)
+    {
+        foreach (Match m in Placeholder.Matches(template))
+        {
+            if (!args.TryGetValue(m.Groups[1].Value, out var value) || value is null)
+            {
+                text = string.Empty;
+                return false;
+            }
+        }
+        text = Render(template, args, culture);
+        return true;
+    }
+
+    private static readonly Regex Placeholder = new(@"\{([A-Za-z][A-Za-z0-9_]*)\}", RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
     private static string Format(object? value, IFormatProvider culture) =>
         value switch

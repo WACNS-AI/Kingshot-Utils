@@ -78,7 +78,7 @@ public sealed class PlayersController(
                 ),
                 ct
             );
-            var lines = await preview.VerdictsAsync(insight.Verdicts, access, ct);
+            var lines = await preview.VerdictsAsync(Kingshot_Utils.Features.Access.Preview.PreviewBuilder.PlayerLines(insight), access, ct);
             return View("~/Views/Shared/PreviewPage.cshtml", preview.Player(found, lines));
         }
 

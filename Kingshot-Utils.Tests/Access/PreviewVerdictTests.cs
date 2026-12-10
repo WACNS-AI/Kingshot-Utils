@@ -36,7 +36,7 @@ public class PreviewVerdictTests
     /// <summary>Returns the template registered for each key, so the tests see the rendered sentence.</summary>
     private sealed class TemplateLocalizer(IReadOnlyDictionary<string, string> templates) : IStringLocalizer<SharedResource>
     {
-        public LocalizedString this[string name] => new(name, templates.GetValueOrDefault(name, name));
+        public LocalizedString this[string name] => new(name, templates.GetValueOrDefault(name, name), !templates.ContainsKey(name));
 
         public LocalizedString this[string name, params object[] arguments] => new(name, templates.GetValueOrDefault(name, name));
 
@@ -51,6 +51,10 @@ public class PreviewVerdictTests
         ["Insight.Alliance.Fastest"] = "{name} grew fastest",
         ["Insight.Share"] = "{pct}% of kingdom {kid}",
         ["Insight.Neighbours"] = "Close in power to {a} and {b}",
+        ["Insight.Trend.Unknown"] = "Not enough history yet ({days} days stored)",
+        ["Insight.Pct.Top"] = "Top {top}% of Kingdom {kid} by {metric}",
+        ["Insight.Metric.power"] = "القوة",
+        ["Insight.Project.Pass"] = "At this pace passes {tag} in about {days} days",
     };
 
     private static Verdict V(string id, string key, IReadOnlyDictionary<string, object?>? args = null) =>
@@ -151,5 +155,70 @@ public class PreviewVerdictTests
         var text = VerdictText.Render("Rank {rank} of {count}", new Dictionary<string, object?> { ["rank"] = null, ["count"] = 5 }, CultureInfo.InvariantCulture);
 
         Assert.Equal("Rank  of 5", text);
+    }
+
+    [Fact]
+    public async Task The_not_enough_history_line_is_left_out_so_a_real_line_leads()
+    {
+        var builder = new PreviewBuilder(new FakeSettings(maxVerdicts: 1), new TemplateLocalizer(Templates));
+        var verdicts = new[]
+        {
+            V("trend", "Insight.Trend.Unknown", new Dictionary<string, object?> { ["days"] = 2 }),
+            V("share", "Insight.Share", new Dictionary<string, object?> { ["pct"] = 4, ["kid"] = 1001 }),
+        };
+
+        var lines = await builder.VerdictsAsync(verdicts, new GatedAccess(), CancellationToken.None);
+
+        Assert.Equal(["4% of kingdom 1001"], lines);
+    }
+
+    [Fact]
+    public async Task The_metric_code_is_shown_by_its_name_in_the_visitors_language()
+    {
+        var builder = new PreviewBuilder(new FakeSettings(maxVerdicts: 3), new TemplateLocalizer(Templates));
+        var verdicts = new[] { V("percentile", "Insight.Pct.Top", new Dictionary<string, object?> { ["top"] = 5, ["kid"] = 1001, ["metric"] = "power" }) };
+
+        var lines = await builder.VerdictsAsync(verdicts, new GatedAccess(), CancellationToken.None);
+
+        Assert.Equal(["Top 5% of Kingdom 1001 by القوة"], lines);
+    }
+
+    [Fact]
+    public async Task A_line_with_an_unknown_metric_a_missing_value_or_a_missing_template_is_left_out()
+    {
+        var builder = new PreviewBuilder(new FakeSettings(maxVerdicts: 3), new TemplateLocalizer(Templates));
+        var verdicts = new[]
+        {
+            V("percentile", "Insight.Pct.Top", new Dictionary<string, object?> { ["top"] = 5, ["kid"] = 1001, ["metric"] = "gems" }),
+            V("rank", "Insight.Rank.Alliance", new Dictionary<string, object?> { ["rank"] = null, ["count"] = 40, ["tag"] = "ABC" }),
+            V("other", "Insight.NoSuchKey"),
+            V("share", "Insight.Share", new Dictionary<string, object?> { ["pct"] = 4, ["kid"] = 1001 }),
+        };
+
+        var lines = await builder.VerdictsAsync(verdicts, new GatedAccess(), CancellationToken.None);
+
+        Assert.Equal(["4% of kingdom 1001"], lines);
+    }
+
+    [Fact]
+    public void A_players_projection_names_the_player_they_pass_so_it_is_left_out()
+    {
+        var projection = V("projection", "Insight.Project.Pass", new Dictionary<string, object?> { ["tag"] = "Ann", ["days"] = 5 });
+        var share = V("share", "Insight.Share", new Dictionary<string, object?> { ["pct"] = 4, ["kid"] = 1001 });
+        var insight = PlayerInsight.Empty(InsightStatus.Ok) with
+        {
+            Verdicts = [projection, share],
+            Projection = new ProjectionInsight("", "Ann", 5, new DateOnly(2026, 12, 15)),
+        };
+
+        Assert.Equal([share], PreviewBuilder.PlayerLines(insight));
+    }
+
+    [Fact]
+    public void TryRender_refuses_a_template_whose_value_is_missing()
+    {
+        Assert.False(VerdictText.TryRender("Rank {rank} of {count}", new Dictionary<string, object?> { ["count"] = 5 }, CultureInfo.InvariantCulture, out _));
+        Assert.True(VerdictText.TryRender("Flat over {days} days", new Dictionary<string, object?> { ["days"] = 7, ["pct"] = null }, CultureInfo.InvariantCulture, out var text));
+        Assert.Equal("Flat over 7 days", text);
     }
 }

@@ -90,7 +90,8 @@ public sealed class PreviewBuilder(ISettings settings, IStringLocalizer<SharedRe
     /// <summary>
     /// The preview's verdict lines: the engine's lines in priority order (the best first), each one only when the visitor may see
     /// its kind (<c>insights.verdicts</c>, <c>insights.percentiles</c>, <c>insights.projections</c>, <c>insights.anomalies</c>), never
-    /// a line that carries a name (a member of an alliance would show the roster), and at most <c>preview.max_verdicts</c>.
+    /// a line that carries a name (a member of an alliance would show the roster), never the "not enough history yet" line (it says
+    /// nothing to someone opening a shared link), never a line with a value missing, and at most <c>preview.max_verdicts</c>.
     /// Reads stored data only: the engine makes no MightPulse call.
     /// </summary>
     public async Task<IReadOnlyList<string>> VerdictsAsync(IEnumerable<Verdict> verdicts, IAccessService access, CancellationToken ct)
@@ -101,13 +102,41 @@ public sealed class PreviewBuilder(ISettings settings, IStringLocalizer<SharedRe
         {
             if (lines.Count >= max)
                 break;
-            if (CarriesName(verdict))
+            if (CarriesName(verdict) || verdict.TextKey == NoHistoryKey)
                 continue;
             if (!await access.CanOpenAsync(FeatureKeyFor(verdict), ct))
                 continue;
-            lines.Add(VerdictText.Render(l[verdict.TextKey].Value, verdict.Args, CultureInfo.CurrentCulture));
+            if (Render(verdict) is { } line)
+                lines.Add(line);
         }
         return lines;
+    }
+
+    /// <summary>
+    /// The player page's lines for <see cref="VerdictsAsync"/>. A player's projection names the player they are about to pass
+    /// (the engine puts that player's name in <c>tag</c>), so it is left out like every other line that names a person.
+    /// </summary>
+    public static IEnumerable<Verdict> PlayerLines(PlayerInsight insight) =>
+        insight.Verdicts.Where(v => !(v.Id == "projection" && insight.Projection is { TargetTag.Length: 0 }));
+
+    private const string NoHistoryKey = "Insight.Trend.Unknown";
+
+    /// <summary>The sentence in the visitor's language, or null when the template or a value it needs is missing.</summary>
+    private string? Render(Verdict verdict)
+    {
+        var template = l[verdict.TextKey];
+        if (template.ResourceNotFound)
+            return null;
+        var args = verdict.Args;
+        // The metric is a code ("power"); the sentence needs its name in the visitor's language.
+        if (args.TryGetValue("metric", out var metric) && metric is string code)
+        {
+            var name = l["Insight.Metric." + code];
+            if (name.ResourceNotFound)
+                return null;
+            args = new Dictionary<string, object?>(args) { ["metric"] = name.Value };
+        }
+        return VerdictText.TryRender(template.Value, args, CultureInfo.CurrentCulture, out var text) ? text : null;
     }
 
     /// <summary>True for a line that names a person: the neighbours line carries <c>a</c> and <c>b</c>, the alliance lines carry <c>name</c>.</summary>
