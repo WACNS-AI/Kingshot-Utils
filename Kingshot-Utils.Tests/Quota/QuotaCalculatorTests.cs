@@ -371,6 +371,16 @@ public class QuotaCalculatorTests
     }
 
     [Fact]
+    public void A_call_of_quota_costs_a_fraction_of_a_cent_at_realistic_scale_and_is_not_rounded_to_zero()
+    {
+        var view = View(("quota.data_source_cost_amount", 30m), ("quota.cost_days_per_month", 30));
+        var cost = Plan([new Fake("a", [Line(1)])], Facts(daily: 50_000), view: view).DataSource;
+        Assert.NotNull(cost);
+        Assert.Equal(0.00002m, cost!.PerCall);
+        Assert.True(cost.PerCall > 0);
+    }
+
+    [Fact]
     public void The_data_source_cost_is_not_set_by_default_and_has_no_per_call_figure_without_capacity()
     {
         var unset = Plan([new Fake("a", [Line(1)])], Facts(daily: 10_000)).DataSource;

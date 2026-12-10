@@ -40,8 +40,9 @@
     string FindingText(QuotaFinding f) => Fmt(f.Key, (f.Args ?? []).Cast<object>().ToArray());
     // Money as typed in admin: "not set" until a monthly amount is entered, then the figure with its currency code.
     string MoneyText(DataSourceCost c, decimal value, string format) =>
-        c.Monthly <= 0 ? L["Admin.Quota.Cost.NotSet"].Value : value.ToString(format, inv) + (c.Currency.Length > 0 ? " " + c.Currency : string.Empty);
-    string PerCallText(DataSourceCost c) => c.PerCall is decimal perCall ? MoneyText(c, perCall, "0.0000") : "-";
+        c.Monthly <= 0 ? L["Admin.Quota.Cost.NotSet"].Value : value.ToString(format, inv) + (c.Currency.Length > 0 ? "\u00A0" + c.Currency : string.Empty);
+    // One call of quota is a fraction of a cent; six decimals keep it from rounding to zero.
+    string PerCallText(DataSourceCost c) => c.PerCall is decimal perCall ? MoneyText(c, perCall, "0.######") : "-";
     string Name(IQuotaConsumer c) => L[c.LabelKey].ResourceNotFound ? c.FeatureKey : L[c.LabelKey].Value;
     double Share(QuotaConsumerPlan c) => capacity > 0 ? Math.Max(c.Normal.Charged, c.KvkPrep.Charged) / capacity * 100 : 0;
     var lanes = new[] { ("visitors", "Admin.Quota.Lane.Visitors"), ("background", "Admin.Quota.Lane.Background"), ("own", "Admin.Quota.Lane.Own"), ("other", "Admin.Quota.Lane.OtherFeatures") };
@@ -88,8 +89,11 @@
             @if (plan.DataSource is { } cost)
             {
                 <div data-stat="cost-month"><partial name="K/_Stat" model='new KStatVm(L["Admin.Quota.Stat.DataSourceCost"].Value, MoneyText(cost, cost.Monthly, "0.00"), null, 0, null)' /></div>
-                <div data-stat="cost-day"><partial name="K/_Stat" model='new KStatVm(L["Admin.Quota.Stat.CostPerDay"].Value, MoneyText(cost, cost.PerDay, "0.00"), null, 0, null)' /></div>
-                <div data-stat="cost-call"><partial name="K/_Stat" model='new KStatVm(L["Admin.Quota.Stat.CostPerCall"].Value, PerCallText(cost), null, 0, null)' /></div>
+                @if (cost.Monthly > 0)
+                {
+                    <div data-stat="cost-day"><partial name="K/_Stat" model='new KStatVm(L["Admin.Quota.Stat.CostPerDay"].Value, MoneyText(cost, cost.PerDay, "0.00"), null, 0, null)' /></div>
+                    <div data-stat="cost-call"><partial name="K/_Stat" model='new KStatVm(L["Admin.Quota.Stat.CostPerCall"].Value, PerCallText(cost), null, 0, null)' /></div>
+                }
             }
         </div>
         @if (plan.DataSource is not null)
