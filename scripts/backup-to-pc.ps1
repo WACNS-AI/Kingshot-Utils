@@ -1,7 +1,9 @@
 # Copies a fresh backup of the live database from the Oracle server to this PC.
 # Usage:  pwsh scripts/backup-to-pc.ps1 [-Destination <folder>] [-Keep <count>]
-# Needs the deploy key (~/.ssh/kingshot_oracle) and either the gh CLI (reads the DEPLOY_HOST repository variable)
-# or the KINGSHOT_HOST environment variable. Keeps the newest -Keep files in the destination folder.
+# Needs the deploy key (~/.ssh/kingshot_oracle) and the server address: the KINGSHOT_HOST environment variable, or
+# typed when asked (DEPLOY_HOST is a repository secret, which cannot be read back). To set it once for your user:
+#   [Environment]::SetEnvironmentVariable('KINGSHOT_HOST', '<server IP>', 'User')
+# Keeps the newest -Keep files in the destination folder.
 param(
     [string]$Destination = (Join-Path $HOME 'Documents\Kingshot-Backups'),
     [int]$Keep = 30
@@ -11,8 +13,8 @@ $ErrorActionPreference = 'Stop'
 $key = Join-Path $HOME '.ssh\kingshot_oracle'
 if (-not (Test-Path $key)) { throw "Deploy key not found: $key" }
 $server = $env:KINGSHOT_HOST
-if (-not $server) { $server = (gh variable get DEPLOY_HOST -R wacns/Kingshot-Utils).Trim() }
-if (-not $server) { throw 'Set KINGSHOT_HOST or the DEPLOY_HOST repository variable.' }
+if (-not $server) { $server = (Read-Host 'Server address (the DEPLOY_HOST secret)').Trim() }
+if (-not $server) { throw 'Set KINGSHOT_HOST or type the server address.' }
 
 New-Item -ItemType Directory -Force -Path $Destination | Out-Null
 $name = 'kingshot-{0}.sql.gz' -f (Get-Date).ToUniversalTime().ToString('yyyyMMdd-HHmm')
