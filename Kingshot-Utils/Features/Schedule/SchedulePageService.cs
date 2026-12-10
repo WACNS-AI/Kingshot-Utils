@@ -22,6 +22,7 @@ public sealed class SchedulePageService(
     ISettings settings,
     ISiteSettingsService site,
     IScheduleMappingQueue mapping,
+    Kingshot_Utils.Features.Accounts.HomeKingdomResolver homes,
     TimeProvider time
 )
 {
@@ -32,8 +33,10 @@ public sealed class SchedulePageService(
         var now = time.GetUtcNow().UtcDateTime;
         var zone = SchedulePageLogic.Zone(me.TimeZoneId, out var zoneFellBack);
 
-        var kid = request.Kid ?? me.Kingdom?.Kid ?? siteSettings.HomeKingdomId;
-        var homeKid = me.Kingdom?.Kid ?? siteSettings.HomeKingdomId;
+        // The player's own home is read fresh (Me's per-user copy is not dropped when it changes), then Me's kingdom (the linked
+        // governor's), then the site's home.
+        var homeKid = (await homes.PersonalAsync(ct))?.Kid ?? me.Kingdom?.Kid ?? (siteSettings.HomeKingdomId is > 0 ? siteSettings.HomeKingdomId : null);
+        var kid = request.Kid ?? homeKid;
         var view = SchedulePageLogic.ParseView(request.View, await settings.GetAsync(SchedulePageSettings.DefaultView, ct));
 
         // "Mine" needs a signed-in visitor and the schedule.personal feature; the sign-up buttons follow the events.signups feature.

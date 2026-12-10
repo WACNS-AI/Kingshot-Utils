@@ -5,7 +5,7 @@
 /alliances
 /kingdoms
 /kvk
-/events
+/schedule
 /gift-codes
 /scout
 /plans
