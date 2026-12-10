@@ -172,7 +172,7 @@ public sealed class SignupsQuery(
         clause.Args.Add("toUtc", toUtc);
         var ids = await db.QueryAsync<long>(
             "SELECT DISTINCT s.event_id /* both states */ FROM event_signups s JOIN events e ON e.id = s.event_id "
-                + $"WHERE e.cancelled = FALSE AND e.starts_utc >= @fromUtc AND e.starts_utc < @toUtc AND {clause.Where}",
+                + $"WHERE e.cancelled = FALSE AND e.ends_utc > @fromUtc AND e.starts_utc < @toUtc AND {clause.Where}",
             clause.Args,
             ct: ct
         );

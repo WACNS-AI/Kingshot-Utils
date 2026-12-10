@@ -31,6 +31,7 @@ using Kingshot_Utils.Features.Verification;
 using Kingshot_Utils.Features.AllianceAccents;
 using Kingshot_Utils.Features.ShareCards;
 using Kingshot_Utils.Features.Search;
+using Kingshot_Utils.Features.ShareChat;
 using Kingshot_Utils.GameData;
 using Kingshot_Utils.Features.Theming;
 using Kingshot_Utils.Localization;
@@ -103,6 +104,7 @@ services.AddEvents();
 services.AddNotifications(); // fan-out, delivery and retention jobs; after the features whose events it listens to
 services.AddBearHunt();
 services.AddSchedule();
+services.AddShareChat(); // "Copy for chat": after the features whose data its sources read
 services.AddFeatureUse(); // K4a: weekly page counts by language and role, no personal data (Features/FeatureUse)
 services.AddChangelog(); // what's new, the "new" dots, and the job that announces scheduled entries
 services.AddMightPulse(builder.Configuration);

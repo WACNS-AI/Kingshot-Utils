@@ -20,7 +20,7 @@ public class BearHuntEmptyStateTests
         var html = await PageAsync(env);
 
         Assert.Contains("The next hunt is", html);
-        Assert.Contains("href=\"/events\"", html);
+        Assert.Contains("href=\"/schedule\"", html);
     }
 
     [Theory]

@@ -19,6 +19,9 @@ public static class PageModules
     public const string Admin = "admin";
     public const string Signups = "signups";
 
+    /// <summary>The schedule page's soft refresh (js/features/schedule.js): swaps the list fragment in every <c>schedule.page.refresh_seconds</c>.</summary>
+    public const string Schedule = "schedule";
+
     /// <summary>The Intel page (js/features/intel.js): the "/" key, the autofocus, the type chips and the signed-out visitor's recents.</summary>
     public const string Intel = "intel";
 

@@ -53,12 +53,16 @@ public static class FeatureCatalog
         new("giftcodes.redeem", "everyone", FeatureGroups.Tools),
         new("events.signups", "everyone", FeatureGroups.Tools, Previewable: true),
         new("events.calendar", "everyone", FeatureGroups.Tools),
+        // S7-a: the schedule page. Migration 0094 copies the audience of events.calendar into schedule.view when no row exists, so nothing opens by accident.
+        new("schedule.view", "everyone", FeatureGroups.Tools),
+        new("schedule.personal", "signed-in", FeatureGroups.Tools),
         new("history.view", "everyone", FeatureGroups.Intel),
         // S4-d: the change feed on the player page (and its Show more page).
         new("history.changes", "everyone", FeatureGroups.Intel),
         new("history.watchlist", "everyone", FeatureGroups.Intel),
         new("history.quiet", "owner", FeatureGroups.Intel),
         new("bearhunt.view", "everyone", FeatureGroups.Tools),
+        new("share.chat", "everyone", FeatureGroups.Tools),
         new("insights.verdicts", "everyone", FeatureGroups.Intel),
         new("insights.percentiles", "signed-in", FeatureGroups.Intel),
         new("insights.projections", "everyone", FeatureGroups.Intel),
@@ -78,6 +82,7 @@ public static class FeatureCatalog
         new("me.dashboard", "signed-in", FeatureGroups.Account),
         // S8-e: "What we hold about you" (/account/privacy). /privacy and the removal pages stay open to everyone, always.
         new("account.privacy", "signed-in", FeatureGroups.Account),
+        new("notifications.push", "signed-in", FeatureGroups.Account),
     ];
 
     public static FeatureDefinition? Find(string? key) => All.FirstOrDefault(f => string.Equals(f.Key, key, StringComparison.Ordinal));

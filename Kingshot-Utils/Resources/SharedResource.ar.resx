@@ -6403,6 +6403,10 @@
   <data name="Privacy.Store.notification_user_settings.What" xml:space="preserve"><value>ساعات الهدوء وإعدادات الإشعارات الأخرى.</value></data>
   <data name="Privacy.Store.notification_user_settings.Why" xml:space="preserve"><value>لاحترام ساعات هدوئك.</value></data>
   <data name="Privacy.Store.notification_user_settings.Remove" xml:space="preserve"><value>غيّرها من صفحة الإشعارات أو احذف حسابك.</value></data>
+  <data name="Privacy.Store.push_subscription.Name" xml:space="preserve"><value>الأجهزة التي فُعّلت فيها التنبيهات</value></data>
+  <data name="Privacy.Store.push_subscription.What" xml:space="preserve"><value>لكل متصفح أو هاتف فعّلت فيه التنبيهات: عنوان الإرسال ومفاتيحه (مخزّنة مشفّرة) واسم للجهاز ووقت آخر تنبيه وصل.</value></data>
+  <data name="Privacy.Store.push_subscription.Why" xml:space="preserve"><value>لإرسال رموز الهدايا والتنبيهات الأخرى إلى ذلك الجهاز.</value></data>
+  <data name="Privacy.Store.push_subscription.Remove" xml:space="preserve"><value>أوقف التنبيهات على ذلك الجهاز من إعدادات الإشعارات أو احذف حسابك. ويُحذف تلقائياً كل جهاز تبلغ خدمة الإرسال أنه لم يعد موجوداً.</value></data>
   <data name="Privacy.Stored.Generated" xml:space="preserve"><value>هذه القائمة مولَّدة مما يخزّنه الموقع فعلاً، فلا يمكن إغفال شيء. المدة تحت "مدة الحفظ" تأتي من الإعدادات الحالية.</value></data>
   <data name="Privacy.Col.What" xml:space="preserve"><value>ماذا</value></data>
   <data name="Privacy.Col.Holds" xml:space="preserve"><value>ما الذي يحتويه</value></data>
@@ -6530,6 +6534,241 @@
   <data name="Settings.Privacy.ContactText" xml:space="preserve"><value>سطر التواصل في صفحة الخصوصية</value></data>
   <data name="Settings.Privacy.ContactTextHelp" xml:space="preserve"><value>كائن من رمز اللغة إلى النص، مثل {"en": "Write to us at ...", "ar": "..."}. اللغة التي لا إدخال لها لا يظهر لها سطر. حتى 500 حرف لكل نص.</value></data>
   <data name="Settings.Privacy.ContactTextInvalid" xml:space="preserve"><value>يجب أن يكون كائنا من رمز اللغة إلى النص، وكل نص بحد أقصى 500 حرف.</value></data>
+  <data name="Feature.notifications.push.Name" xml:space="preserve"><value>التنبيهات الفورية</value></data>
+  <data name="Feature.notifications.push.Description" xml:space="preserve"><value>تشغيل التنبيهات الفورية لجهاز: وصول إشعار إلى هاتفك أو حاسوبك عند نزول كود جديد أو نشر تشكيلتك.</value></data>
+  <data name="Admin.Tab.NotifyPush" xml:space="preserve"><value>التنبيهات الفورية</value></data>
+  <data name="Page.admin-notifypush.Words" xml:space="preserve"><value>تنبيهات فورية, مفاتيح, فابيد, أجهزة, تنبيهات المتصفح</value></data>
+  <data name="Admin.Notify.Push.Title" xml:space="preserve"><value>التنبيهات الفورية</value></data>
+  <data name="Admin.Notify.Push.Heading" xml:space="preserve"><value>التنبيهات الفورية</value></data>
+  <data name="Admin.Notify.Push.Help" xml:space="preserve"><value>تصل التنبيهات الفورية إلى الهاتف أو الحاسوب حتى والموقع مغلق. أنشئ المفاتيح هنا، ثم شغّل قناة التنبيهات الفورية من صفحة القنوات، فيستطيع المستخدمون المسجلون تشغيل التنبيهات من صفحة الإشعارات.</value></data>
+  <data name="Admin.Notify.Push.Generated" xml:space="preserve"><value>تم إنشاء مفاتيح جديدة. على الأجهزة التي استخدمت المفاتيح القديمة أن تشغّل التنبيهات من جديد.</value></data>
+  <data name="Admin.Notify.Push.KeyBroken" xml:space="preserve"><value>لا يمكن استخدام المفاتيح المحفوظة (المفتاح الخاص مفقود أو لا يطابق المفتاح العام). أنشئ مفاتيح جديدة.</value></data>
+  <data name="Admin.Notify.Push.Stale" xml:space="preserve"><value>{0} جهاز عليه أن يشغّل التنبيهات من جديد (أُنشئت للمفاتيح القديمة).</value></data>
+  <data name="Admin.Notify.Push.Keys" xml:space="preserve"><value>مفاتيح التنبيهات</value></data>
+  <data name="Admin.Notify.Push.PublicKey" xml:space="preserve"><value>المفتاح العام</value></data>
+  <data name="Admin.Notify.Push.Fingerprint" xml:space="preserve"><value>بصمة المفتاح</value></data>
+  <data name="Admin.Notify.Push.Devices" xml:space="preserve"><value>{0} جهاز مسجل</value></data>
+  <data name="Admin.Notify.Push.PrivateHidden" xml:space="preserve"><value>المفتاح الخاص محفوظ مشفّرًا ولا يُعرض ولا يُصدَّر ولا يُرسل إلى أي متصفح.</value></data>
+  <data name="Admin.Notify.Push.NoKeys" xml:space="preserve"><value>لا توجد مفاتيح بعد. لن تعمل التنبيهات الفورية قبل إنشائها.</value></data>
+  <data name="Admin.Notify.Push.Generate" xml:space="preserve"><value>إنشاء المفاتيح</value></data>
+  <data name="Admin.Notify.Push.Regenerate" xml:space="preserve"><value>إنشاء مفاتيح جديدة</value></data>
+  <data name="Admin.Notify.Push.Regenerate.Ask" xml:space="preserve"><value>سيؤدي هذا إلى إيقاف تنبيهات كل الأجهزة إلى أن تفتح الموقع من جديد. هل تريد المتابعة؟</value></data>
+  <data name="Admin.Notify.Push.RegenerateHelp" xml:space="preserve"><value>تحلّ المفاتيح الجديدة محل القديمة، فيحتاج كل جهاز مسجل إلى تشغيل التنبيهات من جديد (وتفعل صفحة المستخدم ذلك بصمت إن كان المتصفح ما زال يسمح بالتنبيهات).</value></data>
+  <data name="Admin.Notify.Push.ChannelOff" xml:space="preserve"><value>المفاتيح جاهزة، لكن قناة التنبيهات الفورية ما زالت متوقفة. شغّلها من التنبيهات &gt; القنوات لتصل التنبيهات إلى الأجهزة.</value></data>
+  <data name="Admin.Notify.Push.NoSubject" xml:space="preserve"><value>لم يُحدَّد عنوان للتواصل. ضع عنوان mailto: أو https:// في «جهة اتصال التنبيهات (subject)» أدناه: قد ترفض خدمات التنبيهات الرسائل من دونه.</value></data>
+  <data name="Admin.Notify.Push.Test.Title" xml:space="preserve"><value>أرسل تجربة إليّ</value></data>
+  <data name="Admin.Notify.Push.Test.Help" xml:space="preserve"><value>يرسل تنبيهًا فوريًا حقيقيًا إلى أجهزة حساب الموقع الذي سجّلت الدخول به، عبر مسار التنبيهات المعتاد.</value></data>
+  <data name="Admin.Notify.Push.Test.Button" xml:space="preserve"><value>أرسل تجربة إليّ</value></data>
+  <data name="Admin.Notify.Push.Test.Sent" xml:space="preserve"><value>أُرسلت التجربة: استلمها {0} من {1} أجهزة.</value></data>
+  <data name="Admin.Notify.Push.Test.None" xml:space="preserve"><value>لم يستلم أي جهاز التجربة ({0} من {1}). شغّل التنبيهات لهذا الحساب من صفحة التنبيهات أولًا.</value></data>
+  <data name="Admin.Notify.Push.Test.Wait" xml:space="preserve"><value>أُرسلت تجربة قبل لحظات. انتظر دقيقة ثم حاول مرة أخرى.</value></data>
+  <data name="Admin.Notify.Push.Test.Off" xml:space="preserve"><value>التنبيهات الفورية متوقفة أو بلا مفاتيح، فلم تُرسل أي تجربة.</value></data>
+  <data name="Admin.Notify.Push.Test.NoAccount" xml:space="preserve"><value>سجّلت الدخول بكلمة مرور الإدارة فقط. سجّل الدخول بحساب الموقع لترسل تجربة إلى أجهزتك.</value></data>
+  <data name="Notify.Error.VapidSubject" xml:space="preserve"><value>استخدم عنوانًا يبدأ بـ mailto: أو https://، أو اتركه فارغًا.</value></data>
+  <data name="Notify.Setting.PushVapidPublic" xml:space="preserve"><value>المفتاح العام للتنبيهات الفورية</value></data>
+  <data name="Notify.Setting.PushVapidPublic.Help" xml:space="preserve"><value>النصف العام من زوج مفاتيح الموقع. تحتاجه المتصفحات للاشتراك. استخدم «إنشاء المفاتيح» بدل كتابته.</value></data>
+  <data name="Notify.Setting.PushVapidPrivate" xml:space="preserve"><value>المفتاح الخاص للتنبيهات الفورية</value></data>
+  <data name="Notify.Setting.PushVapidPrivate.Help" xml:space="preserve"><value>النصف الخاص. يُحفظ مشفّرًا ولا يُعرض أبدًا. اتركه فارغًا للإبقاء على المفتاح الحالي؛ «إنشاء المفاتيح» يملؤه.</value></data>
+  <data name="Notify.Setting.PushVapidSubject" xml:space="preserve"><value>جهة اتصال التنبيهات (subject)</value></data>
+  <data name="Notify.Setting.PushVapidSubject.Help" xml:space="preserve"><value>عنوان mailto: أو https:// تستطيع خدمات التنبيهات الوصول إليك عليه. الفارغ يعني عنوان الموقع نفسه.</value></data>
+  <data name="Notify.Setting.PushAllowedHosts" xml:space="preserve"><value>خدمات التنبيهات المسموحة</value></data>
+  <data name="Notify.Setting.PushAllowedHosts.Help" xml:space="preserve"><value>لا يُقبل عنوان تنبيهات المتصفح إلا إذا كان مضيفه واحدًا من هذه (وتُحتسب النطاقات الفرعية). هذا يمنع استخدام الخادم لإرسال طلبات إلى مواقع أخرى.</value></data>
+  <data name="Notify.Setting.PushMaxPerUser" xml:space="preserve"><value>الأجهزة لكل مستخدم</value></data>
+  <data name="Notify.Setting.PushMaxPerUser.Help" xml:space="preserve"><value>أكثر عدد من الأجهزة يمكن لمستخدم واحد امتلاكه. الجهاز الجديد يحلّ محل الأقدم.</value></data>
+  <data name="Notify.Setting.PushSubscribePerHour" xml:space="preserve"><value>تسجيلات الأجهزة في الساعة</value></data>
+  <data name="Notify.Setting.PushSubscribePerHour.Help" xml:space="preserve"><value>كم مرة يستطيع زائر واحد إضافة جهاز أو تجديده خلال ساعة.</value></data>
+  <data name="Notify.Setting.PushTestCooldown" xml:space="preserve"><value>المدة بين تنبيهين تجريبيين</value></data>
+  <data name="Notify.Setting.PushTestCooldown.Help" xml:space="preserve"><value>كم ينتظر المستخدم بين ضغطتين على «أرسل تجربة» (0 = بلا انتظار).</value></data>
+  <data name="Notify.Setting.PushMaxTtl" xml:space="preserve"><value>مدة بقاء التنبيه</value></data>
+  <data name="Notify.Setting.PushMaxTtl.Help" xml:space="preserve"><value>كم تحتفظ خدمة التنبيهات بالرسالة لجهاز غير متصل قبل إسقاطها.</value></data>
+  <data name="Notify.Setting.PushUrgency" xml:space="preserve"><value>درجة استعجال التنبيه</value></data>
+  <data name="Notify.Setting.PushUrgency.Help" xml:space="preserve"><value>تلميح الاستعجال المرسل مع كل تنبيه: very-low أو low أو normal أو high. قد تؤخر الهواتف الرسائل قليلة الاستعجال لتوفير البطارية.</value></data>
+  <data name="Notify.Setting.PushMaxTitle" xml:space="preserve"><value>طول عنوان التنبيه</value></data>
+  <data name="Notify.Setting.PushMaxTitle.Help" xml:space="preserve"><value>العناوين الأطول تُقطع عند كلمة.</value></data>
+  <data name="Notify.Setting.PushMaxBody" xml:space="preserve"><value>طول نص التنبيه</value></data>
+  <data name="Notify.Setting.PushMaxBody.Help" xml:space="preserve"><value>النص الأطول يُقطع عند كلمة.</value></data>
+  <data name="Notify.Setting.PushHideDetails" xml:space="preserve"><value>إخفاء التفاصيل على كل شاشات القفل</value></data>
+  <data name="Notify.Setting.PushHideDetails.Help" xml:space="preserve"><value>عند التشغيل يقول كل تنبيه فقط «لديك تنبيه جديد» للجميع. ويستطيع المستخدمون طلب ذلك لأنفسهم أيضًا.</value></data>
+  <data name="Notify.Setting.PushJwtHours" xml:space="preserve"><value>مدة صلاحية رمز التنبيهات</value></data>
+  <data name="Notify.Setting.PushJwtHours.Help" xml:space="preserve"><value>كم تبقى صلاحية الرمز الموقّع (ترفض خدمات التنبيهات أكثر من 24 ساعة).</value></data>
+  <data name="Notify.Setting.PushMaxEndpoint" xml:space="preserve"><value>أطول عنوان تنبيهات</value></data>
+  <data name="Notify.Setting.PushMaxEndpoint.Help" xml:space="preserve"><value>يُرفض عنوان التنبيهات الأطول من هذا.</value></data>
+  <data name="Notify.Push.Test.Title" xml:space="preserve"><value>تنبيه تجريبي</value></data>
+  <data name="Notify.Push.Test.Body" xml:space="preserve"><value>التنبيهات تعمل على هذا الجهاز.</value></data>
+  <data name="Notify.Device.Title" xml:space="preserve"><value>هذا الجهاز</value></data>
+  <data name="Notify.Device.Checking" xml:space="preserve"><value>جارٍ فحص هذا الجهاز...</value></data>
+  <data name="Notify.Device.Unsupported" xml:space="preserve"><value>لا يستطيع هذا المتصفح استقبال التنبيهات الفورية. ما زال بإمكانك قراءة التنبيهات هنا.</value></data>
+  <data name="Notify.Device.IosInstall" xml:space="preserve"><value>على الآيفون، أضف هذا الموقع إلى الشاشة الرئيسية أولًا ثم شغّل التنبيهات.</value></data>
+  <data name="Notify.Device.IosHow" xml:space="preserve"><value>كيف</value></data>
+  <data name="Notify.Device.IosSteps" xml:space="preserve"><value>اضغط زر المشاركة، واختر «إضافة إلى الشاشة الرئيسية»، ثم افتح الموقع من الشاشة الرئيسية وعد إلى هذه الصفحة.</value></data>
+  <data name="Notify.Device.SiteOff" xml:space="preserve"><value>التنبيهات الفورية متوقفة على هذا الموقع حاليًا. ما زال بإمكانك قراءة التنبيهات هنا.</value></data>
+  <data name="Notify.Device.Ask" xml:space="preserve"><value>استقبل التنبيهات على هذا الجهاز حتى والموقع مغلق.</value></data>
+  <data name="Notify.Device.TurnOn" xml:space="preserve"><value>شغّل التنبيهات على هذا الجهاز</value></data>
+  <data name="Notify.Device.Explain" xml:space="preserve"><value>اختر ما تريد في الأسفل، ثم اسمح به في متصفحك.</value></data>
+  <data name="Notify.Device.Continue" xml:space="preserve"><value>متابعة</value></data>
+  <data name="Notify.Device.Blocked" xml:space="preserve"><value>التنبيهات محظورة في إعدادات المتصفح. اسمح بها لهذا الموقع ثم عد إلى هنا.</value></data>
+  <data name="Notify.Device.On" xml:space="preserve"><value>التنبيهات تعمل على هذا الجهاز.</value></data>
+  <data name="Notify.Device.SendTest" xml:space="preserve"><value>أرسل تجربة</value></data>
+  <data name="Notify.Device.TurnOff" xml:space="preserve"><value>إيقاف</value></data>
+  <data name="Notify.Device.Working" xml:space="preserve"><value>جارٍ العمل...</value></data>
+  <data name="Notify.Device.TestSent" xml:space="preserve"><value>أُرسلت التجربة. يجب أن تصل بعد لحظات.</value></data>
+  <data name="Notify.Device.TestWait" xml:space="preserve"><value>انتظر دقيقة قبل إرسال تجربة أخرى.</value></data>
+  <data name="Notify.Device.TestNone" xml:space="preserve"><value>تعذّر تسليم التجربة. جرّب إيقاف التنبيهات ثم تشغيلها.</value></data>
+  <data name="Notify.Device.Failed" xml:space="preserve"><value>تعذّر تشغيل التنبيهات. حاول مرة أخرى.</value></data>
+  <data name="Notify.Device.Off" xml:space="preserve"><value>التنبيهات متوقفة على هذا الجهاز.</value></data>
+  <data name="Notify.Device.List.Title" xml:space="preserve"><value>أجهزتك</value></data>
+  <data name="Notify.Device.List.Empty" xml:space="preserve"><value>لا توجد أجهزة بعد.</value></data>
+  <data name="Notify.Device.LastWorked" xml:space="preserve"><value>آخر مرة عمل</value></data>
+  <data name="Notify.Device.NeverWorked" xml:space="preserve"><value>لم يُستخدم بعد</value></data>
+  <data name="Notify.Device.Stale" xml:space="preserve"><value>عليه تشغيل التنبيهات من جديد</value></data>
+  <data name="Notify.Device.Remove" xml:space="preserve"><value>إزالة</value></data>
+  <data name="Notify.Device.Unnamed" xml:space="preserve"><value>جهاز غير معروف</value></data>
+  <data name="Notify.Device.Max" xml:space="preserve"><value>حتى {0} أجهزة. الجهاز الجديد يحلّ محل الأقدم.</value></data>
+  <data name="Notify.Device.Install" xml:space="preserve"><value>تثبيت التطبيق</value></data>
+  <data name="Settings.GroupName.sharechat" xml:space="preserve"><value>نسخ للدردشة</value></data>
+  <data name="Settings.ShareChat.Enabled" xml:space="preserve"><value>تفعيل النسخ للدردشة</value></data>
+  <data name="Settings.ShareChat.EnabledHelp" xml:space="preserve"><value>تُظهر أزرار النسخ للدردشة وتقدّم نصّها. عند الإيقاف تختفي كل الأزرار.</value></data>
+  <data name="Settings.ShareChat.Formats" xml:space="preserve"><value>الصيغ المتاحة</value></data>
+  <data name="Settings.ShareChat.FormatsHelp" xml:space="preserve"><value>صيغ الدردشة التي تعرضها النافذة بالترتيب: whatsapp وtelegram وline وkakao وplain وdiscord.</value></data>
+  <data name="Settings.ShareChat.FormatUnknown" xml:space="preserve"><value>استخدم whatsapp أو telegram أو line أو kakao أو plain أو discord فقط، وصيغة واحدة على الأقل.</value></data>
+  <data name="Settings.ShareChat.TimeZones" xml:space="preserve"><value>مناطق زمنية إضافية</value></data>
+  <data name="Settings.ShareChat.TimeZonesHelp" xml:space="preserve"><value>مناطق تظهر في أسطر الوقت إلى جانب UTC. تُضاف منطقة القارئ المسجّل دخوله أيضًا.</value></data>
+  <data name="Settings.ShareChat.ZoneUnknown" xml:space="preserve"><value>استخدم أسماء المناطق الزمنية مثل Africa/Cairo أو UTC.</value></data>
+  <data name="Settings.ShareChat.MaxLength.whatsapp" xml:space="preserve"><value>أطول نص لواتساب</value></data>
+  <data name="Settings.ShareChat.MaxLength.telegram" xml:space="preserve"><value>أطول نص لتيليجرام</value></data>
+  <data name="Settings.ShareChat.MaxLength.line" xml:space="preserve"><value>أطول نص للاين</value></data>
+  <data name="Settings.ShareChat.MaxLength.kakao" xml:space="preserve"><value>أطول نص لكاكاوتوك</value></data>
+  <data name="Settings.ShareChat.MaxLength.plain" xml:space="preserve"><value>أطول نص عادي</value></data>
+  <data name="Settings.ShareChat.MaxLength.discord" xml:space="preserve"><value>أطول نص لديسكورد</value></data>
+  <data name="Settings.ShareChat.MaxLengthHelp" xml:space="preserve"><value>يُقص النص الأطول عند سطر جديد، مع سطر يذكر عدد ما تبقّى وأين يُرى.</value></data>
+  <data name="Settings.ShareChat.MaxUrlLength" xml:space="preserve"><value>أطول نص لأزرار فتح واتساب وفتح لاين</value></data>
+  <data name="Settings.ShareChat.MaxUrlLengthHelp" xml:space="preserve"><value>أزرار الفتح تحتاج النص المرمّز ضمن هذا الطول أو أقل. النصوص الأطول تُنسخ فقط.</value></data>
+  <data name="Settings.ShareChat.PerMinute" xml:space="preserve"><value>عمليات النسخ في الدقيقة لكل زائر</value></data>
+  <data name="Settings.ShareChat.PerMinuteHelp" xml:space="preserve"><value>عدد النصوص التي يطلبها الزائر الواحد (عنوان أو حساب مسجّل) في الدقيقة.</value></data>
+  <data name="Settings.ShareChat.DiscordSuppressEmbed" xml:space="preserve"><value>إخفاء معاينات الروابط في ديسكورد</value></data>
+  <data name="Settings.ShareChat.DiscordSuppressEmbedHelp" xml:space="preserve"><value>يحيط روابط ديسكورد بأقواس زاوية، فلا يعرض ديسكورد بطاقة المعاينة.</value></data>
+  <data name="Feature.share.chat.Name" xml:space="preserve"><value>نسخ للدردشة</value></data>
+  <data name="Feature.share.chat.Description" xml:space="preserve"><value>انسخ الأكواد وبنود الجدول ونتائج صيد الدب كنص لواتساب أو لاين أو كاكاوتوك أو ديسكورد.</value></data>
+  <data name="ChatShare.Button" xml:space="preserve"><value>نسخ للدردشة</value></data>
+  <data name="ChatShare.Title" xml:space="preserve"><value>نسخ للدردشة</value></data>
+  <data name="ChatShare.Format.whatsapp" xml:space="preserve"><value>واتساب</value></data>
+  <data name="ChatShare.Format.telegram" xml:space="preserve"><value>تيليجرام</value></data>
+  <data name="ChatShare.Format.line" xml:space="preserve"><value>لاين</value></data>
+  <data name="ChatShare.Format.kakao" xml:space="preserve"><value>كاكاوتوك</value></data>
+  <data name="ChatShare.Format.plain" xml:space="preserve"><value>نص عادي</value></data>
+  <data name="ChatShare.Format.discord" xml:space="preserve"><value>ديسكورد</value></data>
+  <data name="ChatShare.Share" xml:space="preserve"><value>مشاركة…</value></data>
+  <data name="ChatShare.OpenWhatsApp" xml:space="preserve"><value>فتح واتساب</value></data>
+  <data name="ChatShare.OpenLine" xml:space="preserve"><value>فتح لاين</value></data>
+  <data name="ChatShare.Copied" xml:space="preserve"><value>تم النسخ. الصقه في {0}.</value></data>
+  <data name="ChatShare.Error" xml:space="preserve"><value>تعذّر تجهيز النص. حاول مرة أخرى.</value></data>
+  <data name="ChatShare.Loading" xml:space="preserve"><value>جارٍ تجهيز النص…</value></data>
+  <data name="ChatShare.More" xml:space="preserve"><value>… و{0} أخرى، راجع {1}</value></data>
+  <data name="ChatShare.NoCodes" xml:space="preserve"><value>لا توجد أكواد نشطة الآن.</value></data>
+  <data name="ChatShare.NoItems" xml:space="preserve"><value>لا يوجد شيء مجدول في ذلك اليوم.</value></data>
+  <data name="ChatShare.Expires" xml:space="preserve"><value>تنتهي</value></data>
+  <data name="ChatShare.Doc.GiftCodes" xml:space="preserve"><value>أكواد الهدايا النشطة</value></data>
+  <data name="ChatShare.Doc.GiftCode" xml:space="preserve"><value>كود هدية</value></data>
+  <data name="ChatShare.Doc.ScheduleDay" xml:space="preserve"><value>الجدول ليوم {0}</value></data>
+  <data name="ChatShare.Doc.BearResults" xml:space="preserve"><value>نتائج صيد الدب</value></data>
+  <data name="ChatShare.Bear.Hunt" xml:space="preserve"><value>الصيد</value></data>
+  <data name="ChatShare.Bear.Joined" xml:space="preserve"><value>شارك {0} من {1}</value></data>
+  <data name="ChatShare.Bear.Marked" xml:space="preserve"><value>تم وسم {0}</value></data>
+  <data name="ChatShare.Bear.Damage" xml:space="preserve"><value>الضرر {0}</value></data>
+  <data name="ChatShare.Lineup.Team" xml:space="preserve"><value>الفريق {0}</value></data>
+  <data name="ChatShare.Lineup.Captain" xml:space="preserve"><value>(القائد)</value></data>
+  <data name="ChatShare.Lineup.Empty" xml:space="preserve"><value>لم يُوضع أي لاعب بعد.</value></data>
+  <data name="Schedule.Title" xml:space="preserve"><value>الجدول</value></data>
+  <data name="Schedule.Lede" xml:space="preserve"><value>ما الذي يجري في اللعبة، ومتى.</value></data>
+  <data name="Schedule.View.Now" xml:space="preserve"><value>الآن</value></data>
+  <data name="Schedule.View.Today" xml:space="preserve"><value>اليوم</value></data>
+  <data name="Schedule.View.Week" xml:space="preserve"><value>هذا الأسبوع</value></data>
+  <data name="Schedule.Kingdom" xml:space="preserve"><value>المملكة</value></data>
+  <data name="Schedule.Filter" xml:space="preserve"><value>التصفية حسب النوع</value></data>
+  <data name="Schedule.Chip.All" xml:space="preserve"><value>الكل</value></data>
+  <data name="Schedule.Chip.Kvk" xml:space="preserve"><value>حرب الممالك</value></data>
+  <data name="Schedule.Chip.Bear" xml:space="preserve"><value>الدب</value></data>
+  <data name="Schedule.Chip.Alliance" xml:space="preserve"><value>التحالف</value></data>
+  <data name="Schedule.Chip.Kingdom" xml:space="preserve"><value>أحداث المملكة</value></data>
+  <data name="Schedule.Chip.Mine" xml:space="preserve"><value>خاصتي</value></data>
+  <data name="Schedule.Kind.Kvk" xml:space="preserve"><value>حرب الممالك</value></data>
+  <data name="Schedule.Kind.Bear" xml:space="preserve"><value>الدب</value></data>
+  <data name="Schedule.Kind.Alliance" xml:space="preserve"><value>التحالف</value></data>
+  <data name="Schedule.Kind.Kingdom" xml:space="preserve"><value>حدث المملكة</value></data>
+  <data name="Schedule.Kind.Reset" xml:space="preserve"><value>إعادة الضبط</value></data>
+  <data name="Schedule.Live" xml:space="preserve"><value>مباشر الآن</value></data>
+  <data name="Schedule.LiveBadge" xml:space="preserve"><value>مباشر</value></data>
+  <data name="Schedule.Next" xml:space="preserve"><value>التالي</value></data>
+  <data name="Schedule.Closing" xml:space="preserve"><value>يُغلق قريباً</value></data>
+  <data name="Schedule.Earlier" xml:space="preserve"><value>في وقت سابق اليوم ({0})</value></data>
+  <data name="Schedule.Empty.Window" xml:space="preserve"><value>لا شيء مجدول في هذه الفترة. جرّب هذا الأسبوع.</value></data>
+  <data name="Schedule.Empty.Week" xml:space="preserve"><value>لا شيء مجدول خلال الأيام الـ {0} القادمة.</value></data>
+  <data name="Schedule.FromGame" xml:space="preserve"><value>من تقويم اللعبة</value></data>
+  <data name="Schedule.NoKingdomData" xml:space="preserve"><value>لا يتوفر لدينا تقويم اللعبة للمملكة {0} بعد.</value></data>
+  <data name="Schedule.Fetch" xml:space="preserve"><value>حمّله الآن</value></data>
+  <data name="Schedule.Fetch.loaded" xml:space="preserve"><value>تم تحميل تقويم اللعبة.</value></data>
+  <data name="Schedule.Fetch.disabled" xml:space="preserve"><value>تحميل تقويم مملكة أخرى متوقف حالياً.</value></data>
+  <data name="Schedule.Fetch.invalid" xml:space="preserve"><value>أدخل رقم المملكة أولاً.</value></data>
+  <data name="Schedule.Fetch.fresh" xml:space="preserve"><value>تقويم اللعبة المحفوظ حديث بما يكفي. حاول مرة أخرى لاحقاً.</value></data>
+  <data name="Schedule.Fetch.later" xml:space="preserve"><value>حاول مرة أخرى لاحقاً.</value></data>
+  <data name="Schedule.Fetch.unreachable" xml:space="preserve"><value>تعذّر تحميل تقويم اللعبة. حاول مرة أخرى لاحقاً.</value></data>
+  <data name="Schedule.Stale" xml:space="preserve"><value>آخر تحديث لتقويم اللعبة كان قبل {0}. قد تكون الأوقات قد تغيّرت.</value></data>
+  <data name="Schedule.PartialError" xml:space="preserve"><value>تعذّر تحميل بعض الأحداث.</value></data>
+  <data name="Schedule.Unmapped" xml:space="preserve"><value>{0} من أحداث اللعبة بلا نوع حدث.</value></data>
+  <data name="Schedule.Unmapped.Link" xml:space="preserve"><value>اربطها بنوع</value></data>
+  <data name="Schedule.Truncated" xml:space="preserve"><value>يُعرض أول {0} حدثاً. ضيّق القائمة بمرشّح.</value></data>
+  <data name="Schedule.StartsIn" xml:space="preserve"><value>يبدأ بعد</value></data>
+  <data name="Schedule.EndsIn" xml:space="preserve"><value>ينتهي بعد</value></data>
+  <data name="Schedule.Cancelled" xml:space="preserve"><value>أُلغي</value></data>
+  <data name="Schedule.Ended" xml:space="preserve"><value>انتهى</value></data>
+  <data name="Schedule.Count.In" xml:space="preserve"><value>{0} مسجّل</value></data>
+  <data name="Schedule.Count.Cap" xml:space="preserve"><value>{0} من {1} مقعداً</value></data>
+  <data name="Schedule.Count.Waiting" xml:space="preserve"><value>{0} في الانتظار</value></data>
+  <data name="Schedule.Signup.Open" xml:space="preserve"><value>سجّل</value></data>
+  <data name="Schedule.Signup.Joined" xml:space="preserve"><value>أنت مسجّل</value></data>
+  <data name="Schedule.Signup.Waitlist" xml:space="preserve"><value>قائمة الانتظار #{0}</value></data>
+  <data name="Schedule.Signup.WaitlistOn" xml:space="preserve"><value>في قائمة الانتظار</value></data>
+  <data name="Schedule.Signup.JoinWaitlist" xml:space="preserve"><value>انضم إلى قائمة الانتظار</value></data>
+  <data name="Schedule.Signup.Full" xml:space="preserve"><value>مكتمل</value></data>
+  <data name="Schedule.Signup.Closed" xml:space="preserve"><value>مغلق</value></data>
+  <data name="Feature.schedule.view.Name" xml:space="preserve"><value>صفحة الجدول</value></data>
+  <data name="Feature.schedule.view.Description" xml:space="preserve"><value>صفحة الجدول: ما هو مباشر، وما هو التالي، وما تبقّى اليوم وهذا الأسبوع.</value></data>
+  <data name="Feature.schedule.personal.Name" xml:space="preserve"><value>الجدول، الإجراءات الشخصية</value></data>
+  <data name="Feature.schedule.personal.Description" xml:space="preserve"><value>مرشّح خاصتي في صفحة الجدول، والتذكيرات عند توفرها.</value></data>
+  <data name="Quota.Consumer.ScheduleFetch" xml:space="preserve"><value>الجدول: تحميل تقويم مملكة أخرى</value></data>
+  <data name="Admin.Quota.Freq.WhenUserLoadsCalendar" xml:space="preserve"><value>عند ضغط عضو على تحميله الآن لتقويم اللعبة الخاص بمملكة (التحميلات المخططة في اليوم)</value></data>
+  <data name="Settings.Schedule.Page.DefaultView" xml:space="preserve"><value>العرض الذي يُفتح أولاً</value></data>
+  <data name="Settings.Schedule.Page.DefaultViewHelp" xml:space="preserve"><value>التبويب الذي تفتحه صفحة الجدول عندما لا يحدده العنوان: الآن أو اليوم أو الأسبوع.</value></data>
+  <data name="Settings.Schedule.Page.TodayMode" xml:space="preserve"><value>ما يشمله عرض اليوم</value></data>
+  <data name="Settings.Schedule.Page.TodayModeHelp" xml:space="preserve"><value>game_day من إعادة ضبط يومية إلى التي تليها؛ و local_day هو يوم الزائر بتوقيته.</value></data>
+  <data name="Settings.Schedule.Page.WeekDays" xml:space="preserve"><value>أيام عرض الأسبوع</value></data>
+  <data name="Settings.Schedule.Page.WeekDaysHelp" xml:space="preserve"><value>عدد الأيام التي يغطيها عرض هذا الأسبوع.</value></data>
+  <data name="Settings.Schedule.Page.NowNextCount" xml:space="preserve"><value>عدد صفوف التالي</value></data>
+  <data name="Settings.Schedule.Page.NowNextCountHelp" xml:space="preserve"><value>عدد الأحداث القادمة التي يعرضها عرض الآن تحت التالي.</value></data>
+  <data name="Settings.Schedule.Page.NowHorizonHours" xml:space="preserve"><value>مدى نظر التالي إلى الأمام (ساعات)</value></data>
+  <data name="Settings.Schedule.Page.NowHorizonHoursHelp" xml:space="preserve"><value>يعرض عرض الآن الأحداث التي تبدأ خلال هذا العدد من الساعات.</value></data>
+  <data name="Settings.Schedule.Page.ClosingSoonMinutes" xml:space="preserve"><value>نافذة يُغلق قريباً (دقائق)</value></data>
+  <data name="Settings.Schedule.Page.ClosingSoonMinutesHelp" xml:space="preserve"><value>التسجيل الذي يقترب موعده الأخير بهذا القدر يُعرض تحت يُغلق قريباً.</value></data>
+  <data name="Settings.Schedule.Page.Limit" xml:space="preserve"><value>أكبر عدد صفوف في الصفحة</value></data>
+  <data name="Settings.Schedule.Page.LimitHelp" xml:space="preserve"><value>أكبر عدد أحداث يعرضه عرض واحد. القائمة الأطول تُقطع ويُذكر ذلك.</value></data>
+  <data name="Settings.Schedule.Page.RefreshSeconds" xml:space="preserve"><value>تحديث القائمة كل (ثانية)</value></data>
+  <data name="Settings.Schedule.Page.RefreshSecondsHelp" xml:space="preserve"><value>كم مرة تُحدّث قائمتا الآن واليوم نفسيهما. القيمة 0 توقف التحديث.</value></data>
+  <data name="Settings.Schedule.Page.StaleWarnHours" xml:space="preserve"><value>التحذير إذا كان تقويم اللعبة أقدم من (ساعات)</value></data>
+  <data name="Settings.Schedule.Page.StaleWarnHoursHelp" xml:space="preserve"><value>تعرض الصفحة تحذيراً إذا كان تقويم اللعبة المحفوظ أقدم من هذا.</value></data>
+  <data name="Settings.Schedule.Page.KindChips" xml:space="preserve"><value>أزرار التصفية</value></data>
+  <data name="Settings.Schedule.Page.KindChipsHelp" xml:space="preserve"><value>رمز واحد في كل سطر وبالترتيب: all و kvk و bear و alliance و kingdom و mine. كل رمز مرة واحدة.</value></data>
+  <data name="Settings.Schedule.Page.ShowUtc" xml:space="preserve"><value>إظهار التوقيت العالمي تحت الوقت المحلي</value></data>
+  <data name="Settings.Schedule.Page.ShowUtcHelp" xml:space="preserve"><value>يكتب التوقيت العالمي بخط صغير تحت كل وقت محلي.</value></data>
+  <data name="Settings.Schedule.Page.ShowMappingHint" xml:space="preserve"><value>تنبيه أحداث اللعبة غير المربوطة</value></data>
+  <data name="Settings.Schedule.Page.ShowMappingHintHelp" xml:space="preserve"><value>يعرض للمالك ملاحظة برابط عندما تكون أحداث اللعبة بلا نوع حدث.</value></data>
+  <data name="Settings.Schedule.FetchEnabled" xml:space="preserve"><value>تحميل تقويم مملكة أخرى عند الطلب</value></data>
+  <data name="Settings.Schedule.FetchEnabledHelp" xml:space="preserve"><value>يعرض زر حمّله الآن لمملكة لا يوجد تقويم لعبتها محفوظاً أو كان قديماً.</value></data>
+  <data name="Settings.Schedule.FetchMaxPerDay" xml:space="preserve"><value>أكبر عدد تحميلات تقويم في اليوم</value></data>
+  <data name="Settings.Schedule.FetchMaxPerDayHelp" xml:space="preserve"><value>الحد اليومي لاستدعاءات حمّله الآن إلى واجهة اللعبة. بعده يطلب الزر المحاولة لاحقاً.</value></data>
+  <data name="Settings.Schedule.FetchMinAgeMinutes" xml:space="preserve"><value>التحميل فقط إذا كانت النسخة أقدم من (دقائق)</value></data>
+  <data name="Settings.Schedule.FetchMinAgeMinutesHelp" xml:space="preserve"><value>تقويم اللعبة المحفوظ الأحدث من هذا لا يُحمّل مرة أخرى.</value></data>
+  <data name="Settings.Schedule.FetchPlanPerDay" xml:space="preserve"><value>التحميلات المخططة في اليوم</value></data>
+  <data name="Settings.Schedule.FetchPlanPerDayHelp" xml:space="preserve"><value>الرقم الذي يستخدمه مخطط الحصة لهذه الميزة. لا يتجاوز الحد اليومي أبداً.</value></data>
   <data name="Change.Day.Today" xml:space="preserve"><value>اليوم</value></data>
   <data name="Change.Day.Yesterday" xml:space="preserve"><value>أمس</value></data>
   <data name="Change.Hint.Drop" xml:space="preserve"><value>قد يأتي انخفاض بهذا الحجم من خسارة قوات أو نقل أو تغيير في البيانات.</value></data>

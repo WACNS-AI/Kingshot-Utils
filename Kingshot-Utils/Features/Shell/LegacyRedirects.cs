@@ -60,6 +60,9 @@ public static class LegacyRedirects
         new("/players/search", (r, _) => Auto(r, "/players/search", Typed("players", r.Without("type")), "/intel"), "S3"),
         new("/alliances/search", (r, _) => Auto(r, "/alliances/search", Typed("alliances", r.Without("type")), "/intel"), "S3"),
         new("/watchlist", (r, _) => Auto(r, "/watchlist", r.Query.ToList(), "/intel/targets"), "S4"),
+        new("/events", (r, _) => Auto(r, "/events", [], "/schedule"), "S7"),
+        new("/events/{kid}", EventsOfKingdom, "S7"),
+        new("/events/go", EventsGo, "S7"),
         new("/search/suggest", (r, _) => Fixed(r, "/search/suggest", r.Query.ToList(), "/intel/suggest", Permanent308), "S3"),
         new("/players/suggest", (r, _) => Fixed(r, "/players/suggest", Typed("players", r.Without("type")), "/intel/suggest", Permanent308), "S3"),
         new("/alliances/suggest", (r, _) => Fixed(r, "/alliances/suggest", Typed("alliances", r.Without("type")), "/intel/suggest", Permanent308), "S3"),
@@ -71,9 +74,6 @@ public static class LegacyRedirects
     /// </summary>
     public static IReadOnlyList<LegacyRule> Pending { get; } =
     [
-        new("/events", (r, _) => Auto(r, "/events", [], "/schedule"), "S7", "/schedule"),
-        new("/events/{kid}", EventsOfKingdom, "S7", "/schedule"),
-        new("/events/go", EventsGo, "S7", "/schedule"),
         new("/history/quiet", Quiet, "S4"),
     ];
 

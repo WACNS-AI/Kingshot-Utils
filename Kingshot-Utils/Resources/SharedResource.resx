@@ -6403,6 +6403,10 @@ After it works you can change your name back.</value></data>
   <data name="Privacy.Store.notification_user_settings.What" xml:space="preserve"><value>Your quiet hours and other notification settings.</value></data>
   <data name="Privacy.Store.notification_user_settings.Why" xml:space="preserve"><value>To respect your quiet hours.</value></data>
   <data name="Privacy.Store.notification_user_settings.Remove" xml:space="preserve"><value>Change them on the notifications page, or delete your account.</value></data>
+  <data name="Privacy.Store.push_subscription.Name" xml:space="preserve"><value>Phones with alerts on</value></data>
+  <data name="Privacy.Store.push_subscription.What" xml:space="preserve"><value>For each browser or phone where you turned alerts on: its push address and keys (stored encrypted), a label, and when a push last arrived.</value></data>
+  <data name="Privacy.Store.push_subscription.Why" xml:space="preserve"><value>To send gift codes and other alerts to that device.</value></data>
+  <data name="Privacy.Store.push_subscription.Remove" xml:space="preserve"><value>Turn alerts off on that device in notification settings, or delete your account. A device the push service reports as gone is removed.</value></data>
   <data name="Privacy.Stored.Generated" xml:space="preserve"><value>This list is generated from what the site really stores, so nothing can be left out. The time under Kept for comes from the live settings.</value></data>
   <data name="Privacy.Col.What" xml:space="preserve"><value>What</value></data>
   <data name="Privacy.Col.Holds" xml:space="preserve"><value>What it holds</value></data>
@@ -6530,6 +6534,241 @@ After it works you can change your name back.</value></data>
   <data name="Settings.Privacy.ContactText" xml:space="preserve"><value>Contact line on the privacy page</value></data>
   <data name="Settings.Privacy.ContactTextHelp" xml:space="preserve"><value>An object of language code to text, for example {"en": "Write to us at ...", "ar": "..."}. A language with no entry shows no line. Up to 500 characters each.</value></data>
   <data name="Settings.Privacy.ContactTextInvalid" xml:space="preserve"><value>This must be an object of language code to text, each text at most 500 characters.</value></data>
+  <data name="Feature.notifications.push.Name" xml:space="preserve"><value>Push alerts</value></data>
+  <data name="Feature.notifications.push.Description" xml:space="preserve"><value>Turning on push alerts for a device: the choice to get a notification on your phone or computer when a code drops or your lineup is posted.</value></data>
+  <data name="Admin.Tab.NotifyPush" xml:space="preserve"><value>Web push</value></data>
+  <data name="Page.admin-notifypush.Words" xml:space="preserve"><value>web push, push keys, vapid, devices, browser alerts</value></data>
+  <data name="Admin.Notify.Push.Title" xml:space="preserve"><value>Web push</value></data>
+  <data name="Admin.Notify.Push.Heading" xml:space="preserve"><value>Web push</value></data>
+  <data name="Admin.Notify.Push.Help" xml:space="preserve"><value>Push alerts reach a phone or computer even when the site is closed. Generate the keys here, switch the Web push channel on in Channels, and signed-in users can turn alerts on from their Notifications page.</value></data>
+  <data name="Admin.Notify.Push.Generated" xml:space="preserve"><value>New push keys were made. Devices that used the old keys must turn alerts on again.</value></data>
+  <data name="Admin.Notify.Push.KeyBroken" xml:space="preserve"><value>The stored push keys can't be used (the private key is missing or does not match the public key). Generate new keys.</value></data>
+  <data name="Admin.Notify.Push.Stale" xml:space="preserve"><value>{0} devices need to turn alerts on again (they were made for older keys).</value></data>
+  <data name="Admin.Notify.Push.Keys" xml:space="preserve"><value>Push keys</value></data>
+  <data name="Admin.Notify.Push.PublicKey" xml:space="preserve"><value>Public key</value></data>
+  <data name="Admin.Notify.Push.Fingerprint" xml:space="preserve"><value>Key fingerprint</value></data>
+  <data name="Admin.Notify.Push.Devices" xml:space="preserve"><value>{0} devices registered</value></data>
+  <data name="Admin.Notify.Push.PrivateHidden" xml:space="preserve"><value>The private key is stored encrypted. It is never shown, exported or sent to a browser.</value></data>
+  <data name="Admin.Notify.Push.NoKeys" xml:space="preserve"><value>No push keys yet. Push cannot work until you generate them.</value></data>
+  <data name="Admin.Notify.Push.Generate" xml:space="preserve"><value>Generate keys</value></data>
+  <data name="Admin.Notify.Push.Regenerate" xml:space="preserve"><value>Generate new keys</value></data>
+  <data name="Admin.Notify.Push.Regenerate.Ask" xml:space="preserve"><value>This turns off every device's alerts until they reopen the site. Continue?</value></data>
+  <data name="Admin.Notify.Push.RegenerateHelp" xml:space="preserve"><value>New keys replace the old ones. Every registered device then has to turn alerts on again (a signed-in user's page does this silently if the browser still allows alerts).</value></data>
+  <data name="Admin.Notify.Push.ChannelOff" xml:space="preserve"><value>Keys are ready, but the Web push channel is still off. Switch it on under Notifications &gt; Channels so devices can get alerts.</value></data>
+  <data name="Admin.Notify.Push.NoSubject" xml:space="preserve"><value>No contact address is set. Put a mailto: or https:// address in "Push contact (subject)" below: push services may refuse messages without one.</value></data>
+  <data name="Admin.Notify.Push.Test.Title" xml:space="preserve"><value>Send test to me</value></data>
+  <data name="Admin.Notify.Push.Test.Help" xml:space="preserve"><value>Sends a real push to the devices of the site account you are signed in with, through the normal push path.</value></data>
+  <data name="Admin.Notify.Push.Test.Button" xml:space="preserve"><value>Send test to me</value></data>
+  <data name="Admin.Notify.Push.Test.Sent" xml:space="preserve"><value>Test sent: {0} of {1} devices took it.</value></data>
+  <data name="Admin.Notify.Push.Test.None" xml:space="preserve"><value>No device took the test ({0} of {1}). Turn alerts on for this account on the Notifications page first.</value></data>
+  <data name="Admin.Notify.Push.Test.Wait" xml:space="preserve"><value>A test was sent a moment ago. Wait a minute and try again.</value></data>
+  <data name="Admin.Notify.Push.Test.Off" xml:space="preserve"><value>Push is off or has no keys, so no test was sent.</value></data>
+  <data name="Admin.Notify.Push.Test.NoAccount" xml:space="preserve"><value>You are signed in with the admin password only. Sign in with your site account to send a test to your own devices.</value></data>
+  <data name="Notify.Error.VapidSubject" xml:space="preserve"><value>Use an address that starts with mailto: or https://, or leave it empty.</value></data>
+  <data name="Notify.Setting.PushVapidPublic" xml:space="preserve"><value>Push public key</value></data>
+  <data name="Notify.Setting.PushVapidPublic.Help" xml:space="preserve"><value>The public half of the site's push key pair. Browsers need it to subscribe. Use Generate keys rather than typing it.</value></data>
+  <data name="Notify.Setting.PushVapidPrivate" xml:space="preserve"><value>Push private key</value></data>
+  <data name="Notify.Setting.PushVapidPrivate.Help" xml:space="preserve"><value>The private half. It is stored encrypted and never shown. Leave it blank to keep the current key; Generate keys fills it.</value></data>
+  <data name="Notify.Setting.PushVapidSubject" xml:space="preserve"><value>Push contact (subject)</value></data>
+  <data name="Notify.Setting.PushVapidSubject.Help" xml:space="preserve"><value>A mailto: or https:// address the push services can reach you at. Empty uses the site's own address.</value></data>
+  <data name="Notify.Setting.PushAllowedHosts" xml:space="preserve"><value>Allowed push services</value></data>
+  <data name="Notify.Setting.PushAllowedHosts.Help" xml:space="preserve"><value>A browser's push address is only accepted when its host is one of these (subdomains count). This stops the server being used to send requests to other sites.</value></data>
+  <data name="Notify.Setting.PushMaxPerUser" xml:space="preserve"><value>Devices per user</value></data>
+  <data name="Notify.Setting.PushMaxPerUser.Help" xml:space="preserve"><value>The most devices one user can have. A new device replaces the oldest.</value></data>
+  <data name="Notify.Setting.PushSubscribePerHour" xml:space="preserve"><value>Device sign-ups per hour</value></data>
+  <data name="Notify.Setting.PushSubscribePerHour.Help" xml:space="preserve"><value>How many times one visitor can add or renew a device in an hour.</value></data>
+  <data name="Notify.Setting.PushTestCooldown" xml:space="preserve"><value>Time between test pushes</value></data>
+  <data name="Notify.Setting.PushTestCooldown.Help" xml:space="preserve"><value>How long a user waits between two "Send a test" presses (0 = no wait).</value></data>
+  <data name="Notify.Setting.PushMaxTtl" xml:space="preserve"><value>Push lifetime</value></data>
+  <data name="Notify.Setting.PushMaxTtl.Help" xml:space="preserve"><value>How long a push service keeps a message for a device that is offline before dropping it.</value></data>
+  <data name="Notify.Setting.PushUrgency" xml:space="preserve"><value>Push urgency</value></data>
+  <data name="Notify.Setting.PushUrgency.Help" xml:space="preserve"><value>The urgency hint sent with every push: very-low, low, normal or high. Phones may delay low urgency messages to save battery.</value></data>
+  <data name="Notify.Setting.PushMaxTitle" xml:space="preserve"><value>Push title length</value></data>
+  <data name="Notify.Setting.PushMaxTitle.Help" xml:space="preserve"><value>Longer titles are cut at a word.</value></data>
+  <data name="Notify.Setting.PushMaxBody" xml:space="preserve"><value>Push body length</value></data>
+  <data name="Notify.Setting.PushMaxBody.Help" xml:space="preserve"><value>Longer text is cut at a word.</value></data>
+  <data name="Notify.Setting.PushHideDetails" xml:space="preserve"><value>Hide details on every lock screen</value></data>
+  <data name="Notify.Setting.PushHideDetails.Help" xml:space="preserve"><value>When on, every push says only "You have a new alert", for everyone. Users can also ask for this themselves.</value></data>
+  <data name="Notify.Setting.PushJwtHours" xml:space="preserve"><value>Push token lifetime</value></data>
+  <data name="Notify.Setting.PushJwtHours.Help" xml:space="preserve"><value>How long a signed push token is valid (push services reject more than 24 hours).</value></data>
+  <data name="Notify.Setting.PushMaxEndpoint" xml:space="preserve"><value>Longest push address</value></data>
+  <data name="Notify.Setting.PushMaxEndpoint.Help" xml:space="preserve"><value>A push address longer than this is refused.</value></data>
+  <data name="Notify.Push.Test.Title" xml:space="preserve"><value>Test alert</value></data>
+  <data name="Notify.Push.Test.Body" xml:space="preserve"><value>Alerts work on this device.</value></data>
+  <data name="Notify.Device.Title" xml:space="preserve"><value>This device</value></data>
+  <data name="Notify.Device.Checking" xml:space="preserve"><value>Checking this device...</value></data>
+  <data name="Notify.Device.Unsupported" xml:space="preserve"><value>This browser can't receive push alerts. You can still read alerts here.</value></data>
+  <data name="Notify.Device.IosInstall" xml:space="preserve"><value>On iPhone, add this site to your Home Screen first, then turn alerts on.</value></data>
+  <data name="Notify.Device.IosHow" xml:space="preserve"><value>How</value></data>
+  <data name="Notify.Device.IosSteps" xml:space="preserve"><value>Tap the Share button, choose Add to Home Screen, then open the site from your Home Screen and come back to this page.</value></data>
+  <data name="Notify.Device.SiteOff" xml:space="preserve"><value>Push alerts are switched off on this site for now. You can still read alerts here.</value></data>
+  <data name="Notify.Device.Ask" xml:space="preserve"><value>Get alerts on this device, even when the site is closed.</value></data>
+  <data name="Notify.Device.TurnOn" xml:space="preserve"><value>Turn on alerts on this device</value></data>
+  <data name="Notify.Device.Explain" xml:space="preserve"><value>Pick what you want below, then allow it in your browser.</value></data>
+  <data name="Notify.Device.Continue" xml:space="preserve"><value>Continue</value></data>
+  <data name="Notify.Device.Blocked" xml:space="preserve"><value>Alerts are blocked in your browser settings. Allow them for this site, then come back.</value></data>
+  <data name="Notify.Device.On" xml:space="preserve"><value>Alerts are on for this device.</value></data>
+  <data name="Notify.Device.SendTest" xml:space="preserve"><value>Send a test</value></data>
+  <data name="Notify.Device.TurnOff" xml:space="preserve"><value>Turn off</value></data>
+  <data name="Notify.Device.Working" xml:space="preserve"><value>Working...</value></data>
+  <data name="Notify.Device.TestSent" xml:space="preserve"><value>Test sent. It should arrive in a moment.</value></data>
+  <data name="Notify.Device.TestWait" xml:space="preserve"><value>Please wait a minute before sending another test.</value></data>
+  <data name="Notify.Device.TestNone" xml:space="preserve"><value>The test could not be delivered. Try turning alerts off and on again.</value></data>
+  <data name="Notify.Device.Failed" xml:space="preserve"><value>Could not turn alerts on. Try again.</value></data>
+  <data name="Notify.Device.Off" xml:space="preserve"><value>Alerts are off for this device.</value></data>
+  <data name="Notify.Device.List.Title" xml:space="preserve"><value>Your devices</value></data>
+  <data name="Notify.Device.List.Empty" xml:space="preserve"><value>No devices yet.</value></data>
+  <data name="Notify.Device.LastWorked" xml:space="preserve"><value>Last worked</value></data>
+  <data name="Notify.Device.NeverWorked" xml:space="preserve"><value>Not used yet</value></data>
+  <data name="Notify.Device.Stale" xml:space="preserve"><value>Needs to turn alerts on again</value></data>
+  <data name="Notify.Device.Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Notify.Device.Unnamed" xml:space="preserve"><value>Unknown device</value></data>
+  <data name="Notify.Device.Max" xml:space="preserve"><value>Up to {0} devices. A new one replaces the oldest.</value></data>
+  <data name="Notify.Device.Install" xml:space="preserve"><value>Install app</value></data>
+  <data name="Settings.GroupName.sharechat" xml:space="preserve"><value>Copy for chat</value></data>
+  <data name="Settings.ShareChat.Enabled" xml:space="preserve"><value>Copy for chat on</value></data>
+  <data name="Settings.ShareChat.EnabledHelp" xml:space="preserve"><value>Shows the Copy for chat buttons and serves their text. Off hides every button and the endpoint.</value></data>
+  <data name="Settings.ShareChat.Formats" xml:space="preserve"><value>Formats offered</value></data>
+  <data name="Settings.ShareChat.FormatsHelp" xml:space="preserve"><value>The chat formats the sheet offers, in order: whatsapp, telegram, line, kakao, plain, discord.</value></data>
+  <data name="Settings.ShareChat.FormatUnknown" xml:space="preserve"><value>Use only whatsapp, telegram, line, kakao, plain or discord, and at least one.</value></data>
+  <data name="Settings.ShareChat.TimeZones" xml:space="preserve"><value>Extra time zones</value></data>
+  <data name="Settings.ShareChat.TimeZonesHelp" xml:space="preserve"><value>Zones shown in time lines next to UTC. A signed-in reader's own zone is added as well.</value></data>
+  <data name="Settings.ShareChat.ZoneUnknown" xml:space="preserve"><value>Use IANA zone names such as Africa/Cairo, or UTC.</value></data>
+  <data name="Settings.ShareChat.MaxLength.whatsapp" xml:space="preserve"><value>Longest WhatsApp text</value></data>
+  <data name="Settings.ShareChat.MaxLength.telegram" xml:space="preserve"><value>Longest Telegram text</value></data>
+  <data name="Settings.ShareChat.MaxLength.line" xml:space="preserve"><value>Longest LINE text</value></data>
+  <data name="Settings.ShareChat.MaxLength.kakao" xml:space="preserve"><value>Longest KakaoTalk text</value></data>
+  <data name="Settings.ShareChat.MaxLength.plain" xml:space="preserve"><value>Longest plain text</value></data>
+  <data name="Settings.ShareChat.MaxLength.discord" xml:space="preserve"><value>Longest Discord text</value></data>
+  <data name="Settings.ShareChat.MaxLengthHelp" xml:space="preserve"><value>A longer text is cut at a line break, with a line saying how many more there are and where to see them.</value></data>
+  <data name="Settings.ShareChat.MaxUrlLength" xml:space="preserve"><value>Longest text for Open WhatsApp and Open LINE</value></data>
+  <data name="Settings.ShareChat.MaxUrlLengthHelp" xml:space="preserve"><value>The open buttons need the encoded text in an address of this length or less. Longer texts are only copied.</value></data>
+  <data name="Settings.ShareChat.PerMinute" xml:space="preserve"><value>Copies per minute per visitor</value></data>
+  <data name="Settings.ShareChat.PerMinuteHelp" xml:space="preserve"><value>How many texts one visitor (an address, or a signed-in account) may ask for each minute.</value></data>
+  <data name="Settings.ShareChat.DiscordSuppressEmbed" xml:space="preserve"><value>Hide link previews in Discord</value></data>
+  <data name="Settings.ShareChat.DiscordSuppressEmbedHelp" xml:space="preserve"><value>Wraps Discord links in angle brackets, which stops Discord from posting a preview card.</value></data>
+  <data name="Feature.share.chat.Name" xml:space="preserve"><value>Copy for chat</value></data>
+  <data name="Feature.share.chat.Description" xml:space="preserve"><value>Copy codes, schedule items and bear hunt results as text for WhatsApp, LINE, KakaoTalk or Discord.</value></data>
+  <data name="ChatShare.Button" xml:space="preserve"><value>Copy for chat</value></data>
+  <data name="ChatShare.Title" xml:space="preserve"><value>Copy for chat</value></data>
+  <data name="ChatShare.Format.whatsapp" xml:space="preserve"><value>WhatsApp</value></data>
+  <data name="ChatShare.Format.telegram" xml:space="preserve"><value>Telegram</value></data>
+  <data name="ChatShare.Format.line" xml:space="preserve"><value>LINE</value></data>
+  <data name="ChatShare.Format.kakao" xml:space="preserve"><value>KakaoTalk</value></data>
+  <data name="ChatShare.Format.plain" xml:space="preserve"><value>Plain text</value></data>
+  <data name="ChatShare.Format.discord" xml:space="preserve"><value>Discord</value></data>
+  <data name="ChatShare.Share" xml:space="preserve"><value>Share…</value></data>
+  <data name="ChatShare.OpenWhatsApp" xml:space="preserve"><value>Open WhatsApp</value></data>
+  <data name="ChatShare.OpenLine" xml:space="preserve"><value>Open LINE</value></data>
+  <data name="ChatShare.Copied" xml:space="preserve"><value>Copied. Paste it in {0}.</value></data>
+  <data name="ChatShare.Error" xml:space="preserve"><value>Could not prepare the text. Try again.</value></data>
+  <data name="ChatShare.Loading" xml:space="preserve"><value>Preparing the text…</value></data>
+  <data name="ChatShare.More" xml:space="preserve"><value>… and {0} more, see {1}</value></data>
+  <data name="ChatShare.NoCodes" xml:space="preserve"><value>No active codes right now.</value></data>
+  <data name="ChatShare.NoItems" xml:space="preserve"><value>Nothing is scheduled that day.</value></data>
+  <data name="ChatShare.Expires" xml:space="preserve"><value>Expires</value></data>
+  <data name="ChatShare.Doc.GiftCodes" xml:space="preserve"><value>Active gift codes</value></data>
+  <data name="ChatShare.Doc.GiftCode" xml:space="preserve"><value>Gift code</value></data>
+  <data name="ChatShare.Doc.ScheduleDay" xml:space="preserve"><value>Schedule for {0}</value></data>
+  <data name="ChatShare.Doc.BearResults" xml:space="preserve"><value>Bear Hunt results</value></data>
+  <data name="ChatShare.Bear.Hunt" xml:space="preserve"><value>Hunt</value></data>
+  <data name="ChatShare.Bear.Joined" xml:space="preserve"><value>Joined {0} of {1}</value></data>
+  <data name="ChatShare.Bear.Marked" xml:space="preserve"><value>Marked {0}</value></data>
+  <data name="ChatShare.Bear.Damage" xml:space="preserve"><value>Damage {0}</value></data>
+  <data name="ChatShare.Lineup.Team" xml:space="preserve"><value>Team {0}</value></data>
+  <data name="ChatShare.Lineup.Captain" xml:space="preserve"><value>(captain)</value></data>
+  <data name="ChatShare.Lineup.Empty" xml:space="preserve"><value>No players are placed yet.</value></data>
+  <data name="Schedule.Title" xml:space="preserve"><value>Schedule</value></data>
+  <data name="Schedule.Lede" xml:space="preserve"><value>What is on in the game, and when.</value></data>
+  <data name="Schedule.View.Now" xml:space="preserve"><value>Now</value></data>
+  <data name="Schedule.View.Today" xml:space="preserve"><value>Today</value></data>
+  <data name="Schedule.View.Week" xml:space="preserve"><value>This week</value></data>
+  <data name="Schedule.Kingdom" xml:space="preserve"><value>Kingdom</value></data>
+  <data name="Schedule.Filter" xml:space="preserve"><value>Filter by kind</value></data>
+  <data name="Schedule.Chip.All" xml:space="preserve"><value>All</value></data>
+  <data name="Schedule.Chip.Kvk" xml:space="preserve"><value>KvK</value></data>
+  <data name="Schedule.Chip.Bear" xml:space="preserve"><value>Bear</value></data>
+  <data name="Schedule.Chip.Alliance" xml:space="preserve"><value>Alliance</value></data>
+  <data name="Schedule.Chip.Kingdom" xml:space="preserve"><value>Kingdom events</value></data>
+  <data name="Schedule.Chip.Mine" xml:space="preserve"><value>Mine</value></data>
+  <data name="Schedule.Kind.Kvk" xml:space="preserve"><value>KvK</value></data>
+  <data name="Schedule.Kind.Bear" xml:space="preserve"><value>Bear</value></data>
+  <data name="Schedule.Kind.Alliance" xml:space="preserve"><value>Alliance</value></data>
+  <data name="Schedule.Kind.Kingdom" xml:space="preserve"><value>Kingdom event</value></data>
+  <data name="Schedule.Kind.Reset" xml:space="preserve"><value>Reset</value></data>
+  <data name="Schedule.Live" xml:space="preserve"><value>Live now</value></data>
+  <data name="Schedule.LiveBadge" xml:space="preserve"><value>Live</value></data>
+  <data name="Schedule.Next" xml:space="preserve"><value>Next up</value></data>
+  <data name="Schedule.Closing" xml:space="preserve"><value>Closing soon</value></data>
+  <data name="Schedule.Earlier" xml:space="preserve"><value>Earlier today ({0})</value></data>
+  <data name="Schedule.Empty.Window" xml:space="preserve"><value>Nothing is scheduled in this window. Try This week.</value></data>
+  <data name="Schedule.Empty.Week" xml:space="preserve"><value>Nothing is scheduled for the next {0} days.</value></data>
+  <data name="Schedule.FromGame" xml:space="preserve"><value>From the game calendar</value></data>
+  <data name="Schedule.NoKingdomData" xml:space="preserve"><value>We do not have the game calendar for kingdom {0} yet.</value></data>
+  <data name="Schedule.Fetch" xml:space="preserve"><value>Load it now</value></data>
+  <data name="Schedule.Fetch.loaded" xml:space="preserve"><value>The game calendar is loaded.</value></data>
+  <data name="Schedule.Fetch.disabled" xml:space="preserve"><value>Loading another kingdom's calendar is switched off.</value></data>
+  <data name="Schedule.Fetch.invalid" xml:space="preserve"><value>Enter a kingdom number first.</value></data>
+  <data name="Schedule.Fetch.fresh" xml:space="preserve"><value>The saved game calendar is recent enough. Try again later.</value></data>
+  <data name="Schedule.Fetch.later" xml:space="preserve"><value>Try again later.</value></data>
+  <data name="Schedule.Fetch.unreachable" xml:space="preserve"><value>The game calendar could not be loaded. Try again later.</value></data>
+  <data name="Schedule.Stale" xml:space="preserve"><value>The game calendar was last updated {0} ago. Times may have moved.</value></data>
+  <data name="Schedule.PartialError" xml:space="preserve"><value>Some events could not be loaded.</value></data>
+  <data name="Schedule.Unmapped" xml:space="preserve"><value>{0} game events have no event type.</value></data>
+  <data name="Schedule.Unmapped.Link" xml:space="preserve"><value>Map them</value></data>
+  <data name="Schedule.Truncated" xml:space="preserve"><value>Showing the first {0} events. Narrow the list with a filter.</value></data>
+  <data name="Schedule.StartsIn" xml:space="preserve"><value>Starts in</value></data>
+  <data name="Schedule.EndsIn" xml:space="preserve"><value>Ends in</value></data>
+  <data name="Schedule.Cancelled" xml:space="preserve"><value>Cancelled</value></data>
+  <data name="Schedule.Ended" xml:space="preserve"><value>Ended</value></data>
+  <data name="Schedule.Count.In" xml:space="preserve"><value>{0} in</value></data>
+  <data name="Schedule.Count.Cap" xml:space="preserve"><value>{0} of {1} places</value></data>
+  <data name="Schedule.Count.Waiting" xml:space="preserve"><value>{0} waiting</value></data>
+  <data name="Schedule.Signup.Open" xml:space="preserve"><value>Sign up</value></data>
+  <data name="Schedule.Signup.Joined" xml:space="preserve"><value>You're in</value></data>
+  <data name="Schedule.Signup.Waitlist" xml:space="preserve"><value>Waitlist #{0}</value></data>
+  <data name="Schedule.Signup.WaitlistOn" xml:space="preserve"><value>On the waitlist</value></data>
+  <data name="Schedule.Signup.JoinWaitlist" xml:space="preserve"><value>Join waitlist</value></data>
+  <data name="Schedule.Signup.Full" xml:space="preserve"><value>Full</value></data>
+  <data name="Schedule.Signup.Closed" xml:space="preserve"><value>Closed</value></data>
+  <data name="Feature.schedule.view.Name" xml:space="preserve"><value>Schedule page</value></data>
+  <data name="Feature.schedule.view.Description" xml:space="preserve"><value>The schedule page: what is live, what is next and what is left today and this week.</value></data>
+  <data name="Feature.schedule.personal.Name" xml:space="preserve"><value>Schedule, personal actions</value></data>
+  <data name="Feature.schedule.personal.Description" xml:space="preserve"><value>The Mine filter on the schedule page, and reminders when they arrive.</value></data>
+  <data name="Quota.Consumer.ScheduleFetch" xml:space="preserve"><value>Schedule: load another kingdom's calendar</value></data>
+  <data name="Admin.Quota.Freq.WhenUserLoadsCalendar" xml:space="preserve"><value>when a member presses Load it now for a kingdom's game calendar (planned loads a day)</value></data>
+  <data name="Settings.Schedule.Page.DefaultView" xml:space="preserve"><value>View that opens first</value></data>
+  <data name="Settings.Schedule.Page.DefaultViewHelp" xml:space="preserve"><value>Which tab the schedule page opens on when the address names none: now, today or week.</value></data>
+  <data name="Settings.Schedule.Page.TodayMode" xml:space="preserve"><value>What Today covers</value></data>
+  <data name="Settings.Schedule.Page.TodayModeHelp" xml:space="preserve"><value>game_day runs from one daily reset to the next; local_day is the visitor's own calendar day.</value></data>
+  <data name="Settings.Schedule.Page.WeekDays" xml:space="preserve"><value>Days in the week view</value></data>
+  <data name="Settings.Schedule.Page.WeekDaysHelp" xml:space="preserve"><value>How many days the This week view covers.</value></data>
+  <data name="Settings.Schedule.Page.NowNextCount" xml:space="preserve"><value>Rows under Next up</value></data>
+  <data name="Settings.Schedule.Page.NowNextCountHelp" xml:space="preserve"><value>How many upcoming events the Now view lists under Next up.</value></data>
+  <data name="Settings.Schedule.Page.NowHorizonHours" xml:space="preserve"><value>Next up looks ahead (hours)</value></data>
+  <data name="Settings.Schedule.Page.NowHorizonHoursHelp" xml:space="preserve"><value>The Now view lists events that start within this many hours.</value></data>
+  <data name="Settings.Schedule.Page.ClosingSoonMinutes" xml:space="preserve"><value>Closing soon window (minutes)</value></data>
+  <data name="Settings.Schedule.Page.ClosingSoonMinutesHelp" xml:space="preserve"><value>A sign-up whose deadline is this close is listed under Closing soon.</value></data>
+  <data name="Settings.Schedule.Page.Limit" xml:space="preserve"><value>Most rows on the page</value></data>
+  <data name="Settings.Schedule.Page.LimitHelp" xml:space="preserve"><value>The most events one view lists. A longer list is cut and says so.</value></data>
+  <data name="Settings.Schedule.Page.RefreshSeconds" xml:space="preserve"><value>Refresh the list every (seconds)</value></data>
+  <data name="Settings.Schedule.Page.RefreshSecondsHelp" xml:space="preserve"><value>How often the Now and Today lists refresh by themselves. 0 turns it off.</value></data>
+  <data name="Settings.Schedule.Page.StaleWarnHours" xml:space="preserve"><value>Warn when the game calendar is older than (hours)</value></data>
+  <data name="Settings.Schedule.Page.StaleWarnHoursHelp" xml:space="preserve"><value>The page shows a warning when the stored game calendar is older than this.</value></data>
+  <data name="Settings.Schedule.Page.KindChips" xml:space="preserve"><value>Filter chips</value></data>
+  <data name="Settings.Schedule.Page.KindChipsHelp" xml:space="preserve"><value>One token per line, in order: all, kvk, bear, alliance, kingdom, mine. Each once.</value></data>
+  <data name="Settings.Schedule.Page.ShowUtc" xml:space="preserve"><value>Show UTC under local time</value></data>
+  <data name="Settings.Schedule.Page.ShowUtcHelp" xml:space="preserve"><value>Writes the UTC time in small type under each local time.</value></data>
+  <data name="Settings.Schedule.Page.ShowMappingHint" xml:space="preserve"><value>Hint for unmapped game events</value></data>
+  <data name="Settings.Schedule.Page.ShowMappingHintHelp" xml:space="preserve"><value>Shows the owner a note with a link when game events have no event type yet.</value></data>
+  <data name="Settings.Schedule.FetchEnabled" xml:space="preserve"><value>Load another kingdom's calendar on request</value></data>
+  <data name="Settings.Schedule.FetchEnabledHelp" xml:space="preserve"><value>Shows the Load it now button for a kingdom whose game calendar is not stored, or is old.</value></data>
+  <data name="Settings.Schedule.FetchMaxPerDay" xml:space="preserve"><value>Most calendar loads a day</value></data>
+  <data name="Settings.Schedule.FetchMaxPerDayHelp" xml:space="preserve"><value>The daily cap on Load it now calls to the game's API. Past it the button says to try later.</value></data>
+  <data name="Settings.Schedule.FetchMinAgeMinutes" xml:space="preserve"><value>Load only if the copy is older than (minutes)</value></data>
+  <data name="Settings.Schedule.FetchMinAgeMinutesHelp" xml:space="preserve"><value>A stored game calendar newer than this is not loaded again.</value></data>
+  <data name="Settings.Schedule.FetchPlanPerDay" xml:space="preserve"><value>Planned calendar loads a day</value></data>
+  <data name="Settings.Schedule.FetchPlanPerDayHelp" xml:space="preserve"><value>The figure the quota planner uses for this feature. Never more than the daily cap.</value></data>
   <data name="Change.Day.Today" xml:space="preserve"><value>Today</value></data>
   <data name="Change.Day.Yesterday" xml:space="preserve"><value>Yesterday</value></data>
   <data name="Change.Hint.Drop" xml:space="preserve"><value>A drop this size can come from lost troops, a transfer or a data change.</value></data>
