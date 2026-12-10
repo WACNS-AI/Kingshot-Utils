@@ -17,7 +17,7 @@ public class HomeController(IMyCommand command, HomeClaimService claim, Governor
     /// <summary>The results a first-run submit may come back with (a fixed set; anything else in the query string is ignored).</summary>
     private static readonly string[] LinkFlags = ["empty", "notfound", "held", "pick", "noname", "invalid"];
 
-    [EnableRateLimiting(LiveApiRateLimiting.PolicyName)]
+    // No endpoint limiter here (S9 section 4.1): the global limiter, keyed per user, applies. Home reads stored data only.
     public async Task<IActionResult> Index(
         [FromQuery(Name = "claim")] string? flag,
         [FromQuery(Name = "link")] string? link,
@@ -44,7 +44,7 @@ public class HomeController(IMyCommand command, HomeClaimService claim, Governor
             _ => null,
         };
         if (notice is not null)
-            vm = vm with { ClaimNotice = notice };
+            vm = vm with { Frame = vm.Frame with { ClaimNotice = notice } };
         // A page with a person's data on it (or a claim run's progress) must never come from a browser or proxy cache.
         if (vm.Me.IsSignedIn || vm.Gift.Model?.Run is not null)
             Response.Headers.CacheControl = "private, no-store";

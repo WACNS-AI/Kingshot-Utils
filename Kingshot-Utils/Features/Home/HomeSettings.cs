@@ -2,16 +2,19 @@ using Kingshot_Utils.Settings;
 
 namespace Kingshot_Utils.Features.Home;
 
-/// <summary>Home settings that were constants in code (S2-2). The War Room keys are retired with the War Room (S9-c).</summary>
+/// <summary>
+/// Home settings that were constants in code (S2-2). The three <c>home.war_room.*</c> keys are retired with the War Room (S9-c): their definitions stay,
+/// marked <c>Retired</c>, so the startup sweep deletes any stored override and a reset still finds them; they leave the catalog one release later.
+/// </summary>
 public static class HomeSettings
 {
     public const string Group = "home";
 
     public static readonly SettingKey<int> AllianceMemberCap = new("home.alliance_member_cap");
     public static readonly SettingKey<int> UpcomingEventsShown = new("home.upcoming_events_shown");
-    public static readonly SettingKey<IReadOnlyList<string>> WarRoomModeOrder = new("home.war_room.mode_order");
-    public static readonly SettingKey<IReadOnlyList<string>> WarRoomTileOrder = new("home.war_room.tile_order");
-    public static readonly SettingKey<int> WarRoomKvkSoonHours = new("home.war_room.kvk_soon_hours");
+
+    // S9-c: KvK now stays on Home this many days after the last prep day ended.
+    public static readonly SettingKey<int> KvkShowDaysAfter = new("home.kvk.show_days_after");
 
     // S9-a: the Home frame (my player, first run, the signed-out briefing). The brief, alerts, pulse and push keys come with their own parts.
     public static readonly SettingKey<int> MeMaxVerdicts = new("home.me.max_verdicts");
@@ -73,27 +76,18 @@ public static class HomeSettings
         [BriefKind.Verify] = (25, 0, 0),
     };
 
-    /// <summary>The War Room modes, as the mode-order list names them.</summary>
-    public static readonly IReadOnlyList<string> Modes = ["kvk", "event", "quiet"];
-
-    /// <summary>The three countdown tiles, as the tile-order list names them.</summary>
-    public static readonly IReadOnlyList<string> Tiles = ["reset", "next", "then"];
+    /// <summary>The retired War Room keys (S9-c), kept as retired definitions for one release.</summary>
+    public static readonly IReadOnlyList<string> RetiredWarRoomKeys = ["home.war_room.mode_order", "home.war_room.tile_order", "home.war_room.kvk_soon_hours"];
 
     [SettingDefinitions]
     public static IEnumerable<SettingDef> Definitions { get; } =
     [
         SweepDefs.Int(AllianceMemberCap.Key, 100, Group, 10, 500),
         SweepDefs.Int(UpcomingEventsShown.Key, 5, Group, 1, 20),
-        SweepDefs.TextList(WarRoomModeOrder.Key, Modes, Group, 1, 3, SweepDefs.OneOf(Modes)),
-        SweepDefs.TextList(
-            WarRoomTileOrder.Key,
-            Tiles,
-            Group,
-            3,
-            3,
-            v => SweepDefs.OneOf(Tiles)(v) ?? (((IReadOnlyList<string>)v).Count == Tiles.Count ? null : "Settings.Error.ListLength")
-        ),
-        SweepDefs.Int(WarRoomKvkSoonHours.Key, 0, Group, 0, 720, "h"),
+        SweepDefs.TextList(RetiredWarRoomKeys[0], ["kvk", "event", "quiet"], Group, 1, 3) with { Retired = true },
+        SweepDefs.TextList(RetiredWarRoomKeys[1], ["reset", "next", "then"], Group, 3, 3) with { Retired = true },
+        SweepDefs.Int(RetiredWarRoomKeys[2], 0, Group, 0, 720, "h") with { Retired = true },
+        SweepDefs.Int(KvkShowDaysAfter.Key, 2, Group, 0, 14, "days"),
         SweepDefs.Int(MeMaxVerdicts.Key, 2, Group, 0, 3),
         SweepDefs.Bool(MeShowRing.Key, true, Group),
         SweepDefs.Bool(MeShowAdvisor.Key, true, Group),

@@ -9,11 +9,11 @@
 @inject Kingshot_Utils.Features.Accounts.CurrentVisitor Visitor
 @*
     Home (S9-a). One route, one mode per visit (MyCommandVm.Mode): Command (My player and the gift card), FirstRun (one field links the player),
-    KingdomBriefing (a kingdom's briefing for someone whose page is not personal), Welcome and NotConfigured (the first screen). The War Room, the
-    alliance tool tiles and the kingdom fold are still drawn under the new sections until S9-c removes them.
+    KingdomBriefing (a kingdom's briefing for someone whose page is not personal), Welcome and NotConfigured (the first screen). KvK now replaced the War
+    Room (S9-c); the Kingdom watch (S9-d) is drawn for visitors with no targets of their own.
 *@
 @{
-    var page = Model.Page;
+    var page = Model.Frame;
     var welcomeMode = Model.Mode is HomeMode.Welcome or HomeMode.NotConfigured;
     // Welcome (not configured) has no counting figures, so it does not load the reveal module (keeps the first screen under the script ceiling).
     if (page.Configured && !welcomeMode)
@@ -23,7 +23,7 @@
 @section Head {
     @{
         // While a claim run is active the page reloads itself (or, with scripts, polls) to follow it.
-        int? claimPoll = Model.Gift.Model?.Run is { Active: true } ? Model.ClaimPollSeconds : null;
+        int? claimPoll = Model.Gift.Model?.Run is { Active: true } ? Math.Max(1, page.ClaimPollSeconds) : null;
         int? retryAfter = page.RetryAfterSeconds is { } pending ? (claimPoll is { } poll ? Math.Min(pending, poll) : pending) : claimPoll;
     }
     @if (retryAfter is { } retry)
@@ -128,18 +128,17 @@ else if (showWhose || isRemembered)
     <partial name="_FeatureGate" model="Model.DashboardGate" />
 }
 
-@if (page.Configured)
-{
-    @* ------------------------------------------------------------ the War Room: status, countdowns, phase bar, KvK (removed by S9-c) *@
-    <partial name="_WarRoom" model="page" />
-}
-
 <div class="k-home-cols">
 <div class="k-home-main">
 
 @if (Model.Mode == HomeMode.Command)
 {
     <partial name="_MyPlayer" model="Model.Player" />
+}
+
+@if (Model.KvkNow is { State: not SectionState.Hidden, Model: { } kvkNow })
+{
+    <partial name="_KvkNow" model="kvkNow" />
 }
 
 @if (Model.Mode is HomeMode.KingdomBriefing or HomeMode.FirstRun)
@@ -153,19 +152,6 @@ else if (showWhose || isRemembered)
     <partial name="_TargetAlerts" model="Model.Alerts" />
 }
 
-@* ---------------------------------------------------------------- gift card (the same answer as /gift-codes) *@
-@if (Model.Gift is { State: not SectionState.Hidden } giftSection)
-{
-    if (giftSection.Model is { } giftCard)
-    {
-        <partial name="_GiftCard" model="(giftCard, Model.ClaimNotice, Model.ClaimPollSeconds)" />
-    }
-    else
-    {
-        <p class="k-home-muted" data-home-failed>@L["Home.Section.Failed"]</p>
-    }
-}
-
 @if (page.Configured && Model.Mode != HomeMode.Command)
 {
     @* ---------------------------------------------------------------- Kingdom watch: the Featured movers for visitors with no targets of their own (S9-d) *@
@@ -175,16 +161,19 @@ else if (showWhose || isRemembered)
 </div>
 <div class="k-home-side">
 
-@if (page.Configured)
+@* ---------------------------------------------------------------- gift card (the same answer as /gift-codes) *@
+@if (Model.Gift is { State: not SectionState.Hidden } giftSection)
 {
-    <partial name="_AllianceTools" model="page" />
+    if (giftSection.Model is { } giftCard)
+    {
+        <partial name="_GiftCard" model="(giftCard, page.ClaimNotice, page.ClaimPollSeconds)" />
+    }
+    else
+    {
+        <p class="k-home-muted" data-home-failed>@L["Home.Section.Failed"]</p>
+    }
 }
 
 </div>
 </div>
-
-@if (page.Configured)
-{
-    <partial name="_KingdomFold" model="page" />
-}
 </div>

@@ -8,6 +8,7 @@ using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.GiftCodes;
 using Kingshot_Utils.Features.Insights;
 using Kingshot_Utils.Features.Intel.Targets;
+using Kingshot_Utils.Features.Kvk;
 using Kingshot_Utils.Features.Me;
 using Kingshot_Utils.Features.Schedule;
 using Kingshot_Utils.Features.Search;
@@ -23,7 +24,8 @@ namespace Kingshot_Utils.Features.Home;
 /// Home's new frame (S9-a): picks the mode, then builds the sections that are new (My player, the gift card on the shared builder, the first run, the
 /// signed-out kingdom briefing). Every section is independent: one that throws becomes <see cref="SectionState.Failed"/> and the page still renders.
 /// The new sections read stored data and SQL only and run inside <see cref="StoredOnly"/>, so opening Home never causes a game-API call through them.
-/// The legacy page (<see cref="HomeService"/>: War Room, feed, tool tiles, fold) is built first, unchanged, and is removed by S9-c.
+/// S9-c removed the War Room and the legacy page service: KvK now (stored scores) replaces the War Room's KvK split, the header strip (S7) carries the
+/// reset countdown, and the schedule service is the one source of events. The Kingdom watch (S9-d) is the reduced feed.
 /// </summary>
 public sealed class MyCommandService(
     IMeAccessor meAccessor,
@@ -36,10 +38,12 @@ public sealed class MyCommandService(
     IGiftCardBuilder gifts,
     IScheduleService schedule,
     IUnifiedSearch search,
+    KvkService kvk,
+    HomeFeedService feed,
+    GiftCodeStore giftCodes,
     IMyTargets targets,
     IHomeVisits visits,
     IStringLocalizer<SharedResource> l,
-    HomeService home,
     BriefingService briefing,
     ISiteSettingsService siteSettings,
     TimeProvider time,
@@ -57,7 +61,8 @@ public sealed class MyCommandService(
     {
         var me = await meAccessor.GetAsync(ct);
         var gate = await access.GateAsync(MeFeatures.Dashboard, ct);
-        var kingdomKnown = await entry.KingdomAsync(ct) is not null;
+        var home = await entry.KingdomAsync(ct);
+        var kingdomKnown = home is not null;
         var signedOutOn = await settings.GetAsync(HomeSettings.SignedOutEnabled, ct);
         var mode = HomeModePicker.Pick(
             new HomeModeInputs(
@@ -70,8 +75,9 @@ public sealed class MyCommandService(
             )
         );
 
-        // The legacy page first, as it was (it may still read live data until S9-c); the new sections below never do.
-        var page = await home.GetAsync(ct, includeYou: false, welcomeOnly: mode is HomeMode.Welcome or HomeMode.NotConfigured);
+        // The frame (whose kingdom, the first screen's facts, the feed) is built before the stored-only scope: the feed may read its own tables.
+        var welcomeMode = mode is HomeMode.Welcome or HomeMode.NotConfigured;
+        var frame = welcomeMode || home is null ? await WelcomeFrameAsync(ct) : await FrameAsync(home, mode != HomeMode.Command, ct);
 
         // The visit marker is touched once per Home view of a signed-in member with a player, before the sections are built (S9 section 4.1, step 4).
         var previousVisit = mode == HomeMode.Command ? await TouchVisitAsync(me, ct) : null;
@@ -85,23 +91,130 @@ public sealed class MyCommandService(
             ? await GuardAsync("gift card", () => GiftAsync(me, ct))
             : Section<GiftCodes.GiftCardVm>.Hidden;
         var kingdom =
-            mode is HomeMode.KingdomBriefing or HomeMode.FirstRun && page is { Configured: true, Kid: { } kid }
+            mode is HomeMode.KingdomBriefing or HomeMode.FirstRun && frame is { Configured: true, Kid: { } kid }
                 ? await GuardAsync("kingdom briefing", () => KingdomAsync(kid, ct))
                 : Section<KingdomBriefingVm>.Hidden;
         // The hero (S9-b): the cards come from the same stored data and the gift card just built, so nothing is read twice.
         var hero = mode == HomeMode.Command ? await TryAsync("briefing", () => briefing.BuildAsync(me, gift.Model, ct)) : null;
         var firstRun = mode == HomeMode.FirstRun ? await FirstRunAsync(request, ct) : null;
 
-        var moved = mode == HomeMode.Command && me.Kingdom is { MovedSinceChosen: true, OwnKid: not null };
-        // The claim run's poll interval is the owner's (ClaimPollSeconds), read here so the card never leans on the legacy page's gift model.
-        var poll = page.Gift?.PollSeconds;
-        if (gift.Model?.Run is not null && poll is null)
-            poll = (await TryAsync("claim poll", async () => (object)(await siteSettings.GetAsync(ct)).ClaimPollSeconds)) as int?;
-        return new MyCommandVm(mode, me, gate, player, gift, kingdom, firstRun, request.JustLinked, request.CheckLater, moved, page, hero)
+        // KvK now (S9-c): the stored matchup of my kingdom. Its live state is also what makes the page reload itself.
+        var kvkNow = Section<KvkNowVm>.Hidden;
+        int? retryAfter = null;
+        if (mode == HomeMode.Command && me.Kingdom?.Kid is { } myKid)
         {
+            var (section, retry) = await KvkNowAsync(myKid, ct);
+            kvkNow = section;
+            retryAfter = retry;
+        }
+
+        var moved = mode == HomeMode.Command && me.Kingdom is { MovedSinceChosen: true, OwnKid: not null };
+        return new MyCommandVm(mode, me, gate, player, gift, kingdom, firstRun, request.JustLinked, request.CheckLater, moved, frame with { RetryAfterSeconds = retryAfter }, hero)
+        {
+            KvkNow = kvkNow,
             Alerts = alerts,
-            ClaimPollSeconds = Math.Clamp(poll ?? new SiteSettings().ClaimPollSeconds, SiteSettings.MinClaimPollSeconds, SiteSettings.MaxClaimPollSeconds),
         };
+    }
+
+    // ---------------------------------------------------------------- frame --
+
+    /// <summary>Whose kingdom this is (the entry context's answer), the Kingdom watch rows and the claim run's poll interval.</summary>
+    private async Task<HomeFrameVm> FrameAsync(EntryKingdom home, bool withFeed, CancellationToken ct)
+    {
+        var alliance = await entry.AllianceAsync(ct);
+        var tag = alliance is { } a && a.Kid == home.Kid ? a.Tag : null;
+        var personal = home.Source == EntrySource.Personal;
+        IReadOnlyList<FeedItemVm> rows = [];
+        try
+        {
+            // A signed-in member's movers are their Alerts from my targets (S9-d), so only the Kingdom watch's visitors read the feed.
+            if (withFeed)
+                rows = await feed.GetAsync(new Accounts.HomeChoice(home.Kid, tag, personal, home.Source == EntrySource.Remembered), ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogWarning(ex, "Home section {Section} failed", "feed");
+        }
+
+        var site = await TryAsync("site settings", () => siteSettings.GetAsync(ct));
+        return new HomeFrameVm(true, home.Kid, tag, home.Source, personal)
+        {
+            Feed = rows,
+            ClaimPollSeconds = Math.Clamp(site?.ClaimPollSeconds ?? 5, SiteSettings.MinClaimPollSeconds, SiteSettings.MaxClaimPollSeconds),
+        };
+    }
+
+    /// <summary>
+    /// The first screen when no kingdom is known: up to <see cref="SiteSettings.WelcomeCodesShown"/> active gift codes when the list is visible, the next
+    /// daily reset and the next scheduled item. Nothing here calls the game API. A part that fails is left out.
+    /// </summary>
+    private async Task<HomeFrameVm> WelcomeFrameAsync(CancellationToken ct)
+    {
+        var now = time.GetUtcNow();
+        var site = await TryAsync("site settings", () => siteSettings.GetAsync(ct));
+        IReadOnlyList<string> codes = [];
+        long active = 0;
+        var shown = Math.Clamp(site?.WelcomeCodesShown ?? new SiteSettings().WelcomeCodesShown, SiteSettings.MinWelcomeCodesShown, SiteSettings.MaxWelcomeCodesShown);
+        if (shown > 0 && await access.CanAsync(GiftCodeFeatures.List, ct))
+        {
+            try
+            {
+                var head = await giftCodes.ActiveHeadAsync(shown, ct);
+                codes = head.Newest.Select(c => c.Code).ToList();
+                active = head.Total;
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                logger.LogWarning(ex, "Home section {Section} failed", "welcome codes");
+            }
+        }
+
+        var nextReset = GameCalendarService.NextReset(now.UtcDateTime, site?.GameDailyResetUtc);
+        ComingUpVm? next = null;
+        var items = await TryAsync(
+            "welcome schedule",
+            () => schedule.GetAsync(new ScheduleQuery(now.UtcDateTime, now.UtcDateTime.AddDays(30), null, null), ct)
+        );
+        if (items is not null)
+        {
+            if (items.Items.Where(i => i.Kind == ScheduleKind.DailyReset && i.StartsUtc > now.UtcDateTime).OrderBy(i => i.StartsUtc).FirstOrDefault() is { } reset)
+                nextReset = reset.StartsUtc;
+            // The owner's events and the game's calendar are shown to those who may see the calendar.
+            if (await access.CanAsync(EventFeatures.Calendar, ct)
+                && items.Items.Where(i => i.State == ScheduleState.Upcoming && i.Kind is not (ScheduleKind.DailyReset or ScheduleKind.KvkDay)).OrderBy(i => i.StartsUtc).FirstOrDefault() is { } item)
+                next = new ComingUpVm(item.Title, item.TitleKey, item.TitleArgs, item.StartsUtc, false);
+        }
+
+        return HomeFrameVm.NotConfigured with
+        {
+            Welcome = new WelcomeVm(codes, active, nextReset, next),
+        };
+    }
+
+    // ---------------------------------------------------------------- kvk now --
+
+    /// <summary>The stored KvK copy of my kingdom for the card, and the seconds the page should reload after while a day is live (or the scores are being prepared).</summary>
+    private async Task<(Section<KvkNowVm> Section, int? RetryAfter)> KvkNowAsync(int kid, CancellationToken ct)
+    {
+        try
+        {
+            var result = await kvk.GetAsync(kid, ct);
+            var showAfter = await settings.GetAsync(HomeSettings.KvkShowDaysAfter, ct);
+            var verdicts = await access.CanAsync(InsightFeatures.Verdicts, ct);
+            var vm = KvkNowBuilder.Build(result, kid, time.GetUtcNow(), showAfter, verdicts);
+            if (vm.State == KvkNowState.Hidden)
+                return (Section<KvkNowVm>.Hidden, null);
+            // Only a live day reloads the page (vm.Live, after a stale copy's past days are settled as ended); a finished season does not.
+            var retry = vm is { State: KvkNowState.Scores, Live: true }
+                ? KvkRefresh.Seconds(result, headToHeadShown: false, liveSeconds: await settings.GetAsync(KvkSettings.LiveRefreshSeconds, ct))
+                : null;
+            return (new Section<KvkNowVm>(vm.State == KvkNowState.Failed ? SectionState.Failed : SectionState.Ok, vm, vm.DataTime), retry);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogWarning(ex, "Home section {Section} failed", "kvk now");
+            return (new Section<KvkNowVm>(SectionState.Failed, new KvkNowVm(KvkNowState.Failed, kid, null, false, true, null)), null);
+        }
     }
 
     // ---------------------------------------------------------------- my player --

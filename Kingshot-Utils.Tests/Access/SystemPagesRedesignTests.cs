@@ -50,10 +50,11 @@ public class SystemPagesRedesignTests
         await f
             .Services.GetRequiredService<ISiteSettingsService>()
             .SaveAsync(new SiteSettings { PerIpPermitsPerMinute = 1, HomeKingdomId = 42 });
-        var client = f.CreateClient();
-        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/")).StatusCode);
+        var client = f.CreateClient(new Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        // Home reads stored data only (S9-c), so it is out of the live-API limiter; a player page that cannot be read spends the permit instead.
+        Assert.Equal(HttpStatusCode.Redirect, (await client.GetAsync("/players/1")).StatusCode);
 
-        var res = await client.GetAsync("/");
+        var res = await client.GetAsync("/players/1");
         var html = await Body(res);
 
         Assert.Equal(HttpStatusCode.TooManyRequests, res.StatusCode);

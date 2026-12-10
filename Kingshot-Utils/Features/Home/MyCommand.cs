@@ -143,8 +143,37 @@ public sealed record NameMatchVm(string GovernorId, string Name, string? Tag, st
 public sealed record FirstRunVm(bool Enabled, string? Flag, string? Query, string? LinkId, IReadOnlyList<NameMatchVm> Matches);
 
 /// <summary>
-/// The new part of Home (S9-a, S9-b): the mode, the visitor and one state per section. The legacy page (<see cref="Page"/>: the War Room, the feed, the
-/// alliance tool tiles and the kingdom fold) is still drawn below it until S9-c removes it.
+/// The Welcome first screen: the newest active gift codes (empty when the list is hidden or the setting is 0), how many are active,
+/// the next daily reset and the next scheduled item (null when none or the calendar is hidden).
+/// </summary>
+public sealed record WelcomeVm(IReadOnlyList<string> Codes, long ActiveCount, DateTime NextResetUtc, ComingUpVm? Next);
+
+/// <summary>
+/// What the page needs besides the sections: whose kingdom it is (the entry context's answer), the first-screen facts, the Kingdom watch rows (S9-d
+/// reduced the feed), the claim notice a redirect carried and the auto-reload the page asks for.
+/// </summary>
+public sealed record HomeFrameVm(bool Configured, int? Kid, string? Tag, Entry.EntrySource? Source, bool Personal)
+{
+    public static HomeFrameVm NotConfigured { get; } = new(false, null, null, null, false);
+
+    /// <summary>The first screen's content when no kingdom is known (<see cref="Configured"/> is false); null otherwise.</summary>
+    public WelcomeVm? Welcome { get; init; }
+
+    /// <summary>The Kingdom watch rows, newest first; empty when the feed is off, failed or not read.</summary>
+    public IReadOnlyList<FeedItemVm> Feed { get; init; } = [];
+
+    /// <summary>What a press that started no claim run found, from the redirect's whitelisted flag; null otherwise.</summary>
+    public ClaimAllResult? ClaimNotice { get; init; }
+
+    /// <summary>Seconds between the gift card's checks on an active claim run (the owner's setting).</summary>
+    public int ClaimPollSeconds { get; init; } = 5;
+
+    /// <summary>Seconds for <c>&lt;meta name="retry-after"&gt;</c> while a KvK prep day is live for my kingdom (or its scores are being prepared); null otherwise.</summary>
+    public int? RetryAfterSeconds { get; init; }
+}
+
+/// <summary>
+/// The Home page (S9): the mode, the visitor and one state per section. Every section is independent, so one that fails shows one line and never takes the page down.
 /// </summary>
 public sealed record MyCommandVm(
     HomeMode Mode,
@@ -157,18 +186,15 @@ public sealed record MyCommandVm(
     bool JustLinked,
     bool CheckLater,
     bool MovedNotice,
-    HomeVm Page,
+    HomeFrameVm Frame,
     BriefingVm? Briefing = null
 )
 {
-    /// <summary>What a claim press that started no run said (<c>?claim=none|not-eligible</c>), shown on the gift card whatever the legacy page built.</summary>
-    public ClaimAllResult? ClaimNotice { get; init; }
+    /// <summary>KvK now (S9-c); Hidden outside the Command mode.</summary>
+    public Section<KvkNowVm> KvkNow { get; init; } = Section<KvkNowVm>.Hidden;
 
     /// <summary>Alerts from my targets with the "since your last visit" divider (S9-d); hidden outside Command mode and when <c>intel.targets</c> is not open.</summary>
     public Section<HomeAlertsVm> Alerts { get; init; } = Section<HomeAlertsVm>.Hidden;
-
-    /// <summary>How often the page follows an active claim run (the owner's <c>ClaimPollSeconds</c>).</summary>
-    public int ClaimPollSeconds { get; init; } = 2;
 }
 
 public interface IMyCommand

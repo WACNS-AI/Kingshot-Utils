@@ -275,8 +275,6 @@ Kingshot_Utils.Features.Home.HomeClaimService
     Scoped Kingshot_Utils.Features.Home.HomeClaimService
 Kingshot_Utils.Features.Home.HomeFeedService
     Scoped Kingshot_Utils.Features.Home.HomeFeedService
-Kingshot_Utils.Features.Home.HomeService
-    Scoped Kingshot_Utils.Features.Home.HomeService
 Kingshot_Utils.Features.Home.IBriefingAlerts
     Scoped Kingshot_Utils.Features.Home.NoBriefingAlerts
 Kingshot_Utils.Features.Home.IBriefingSource

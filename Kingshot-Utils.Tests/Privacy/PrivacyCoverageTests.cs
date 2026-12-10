@@ -28,7 +28,6 @@ public sealed class PrivacyCoverageTests
         ("Kingshot_Utils.Features.Players.Controllers.PlayersController", [PrivacySurface.Profile, PrivacySurface.Compare]),
         ("Kingshot_Utils.Features.Advisor.Controllers.AdvisorController", [PrivacySurface.Profile]),
         ("Kingshot_Utils.Features.Refresh.Controllers.RefreshController", [PrivacySurface.Profile]),
-        ("Kingshot_Utils.Features.Home.HomeService", [PrivacySurface.Profile]),
         ("Kingshot_Utils.Features.ShareCards.SearchShareCardSource", [PrivacySurface.ShareCard]),
         ("Kingshot_Utils.Search.SearchIndex", [PrivacySurface.Search, PrivacySurface.Suggest]),
         ("Kingshot_Utils.Features.Events.SignupService", [PrivacySurface.Signup]),

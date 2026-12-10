@@ -1,0 +1,91 @@
+@using System.Globalization
+@using Kingshot_Utils.Components
+@using Kingshot_Utils.Features.Home
+@using Kingshot_Utils.Features.Kvk
+@model KvkNowVm
+@*
+    KvK now (S9 section 4.4, S9-c): the stored matchup of my kingdom while a prep day is live or soon (and for a few days after the last one). The two
+    totals as a split bar, the verdict sentence (the one the KvK page shows, from K/_KvkVerdict) and one pill per prep day. It reads the stored copy only.
+    The live countdown and the reset countdown are the header strip's job (S7); there is no countdown here.
+*@
+@functions {
+    private static string Inv(int n) => n.ToString(CultureInfo.InvariantCulture);
+    private static string W(double share) => Math.Round(share * 100, 2).ToString("0.##", CultureInfo.InvariantCulture);
+}
+@if (Model.State == KvkNowState.Failed)
+{
+    <p class="k-home-muted" data-home-failed data-section="kvk-now">@L["Home.Kvk.Failed"]</p>
+}
+else if (Model.State != KvkNowState.Hidden)
+{
+    var kid = Inv(Model.Kid);
+    var k = Model.Kvk;
+    <k-card kind="glass" class="k-home-panel k-home-kvknow" aria-labelledby="home-kvknow-title" data-section="kvk-now" data-kvk-state="@Model.State.ToString().ToLowerInvariant()">
+        <div class="k-home-head">
+            <h2 id="home-kvknow-title" class="k-home-title">@L["Home.Kvk.Title"]</h2>
+            @if (Model.Live)
+            {
+                <span class="k-kvk-live" data-kvk-live>@L["Kvk.Live"]</span>
+            }
+            <k-button kind="glass" size="sm" href="/kvk/@kid">@L["Home.Kvk.Open"]</k-button>
+        </div>
+        @switch (Model.State)
+        {
+            case KvkNowState.Bye:
+                <p class="k-home-muted" data-kvk-bye>@L["Home.Kvk.Bye", kid]</p>
+                break;
+            case KvkNowState.NoCopy:
+                <p class="k-home-muted" data-kvk-nocopy>@L["Home.Kvk.NoCopy", kid] <a href="/kvk/@kid">@L["Home.Kvk.NoCopy.Load"]</a></p>
+                break;
+            case KvkNowState.ScoresNotPublished:
+                <p class="k-home-muted" data-state="scores-not-published">@L["Kvk.ScoresNotPublished"]</p>
+                break;
+            case KvkNowState.Scores when k is not null:
+                var homeLabel = L["Players.KingdomLink", Inv(k.Kid)].Value;
+                var oppLabel = k.OpponentKid is { } oppId ? L["Players.KingdomLink", Inv(oppId)].Value : L["Kvk.Bye"].Value;
+                <p class="k-home-split-totals" dir="ltr">
+                    <a href="/kingdoms/@Inv(k.Kid)">#@Inv(k.Kid) · @Html.CompactNumber(k.HomeScore)</a>
+                    @if (k.OpponentKid is { } opp)
+                    {
+                        <a href="/kingdoms/@Inv(opp)">#@Inv(opp) · @Html.CompactNumber(k.OpponentScore)</a>
+                    }
+                </p>
+                @if (k.HomeShare is { } share)
+                {
+                    <div class="k-kvk-split" style="--k-kvk-split: @(W(share))%" role="img"
+                         aria-label="@L["Home.Kvk.SplitLabel", homeLabel, Html.CompactPlain(k.HomeScore ?? 0), oppLabel, Html.CompactPlain(k.OpponentScore ?? 0)]">
+                        <span class="k-kvk-split__us"></span>
+                        <span class="k-kvk-split__them"></span>
+                    </div>
+                }
+                <partial name="K/_KvkVerdict" model="k" view-data='new ViewDataDictionary(ViewData) { ["KvkVerdicts"] = Model.ShowVerdict }' />
+                @if (k.Days.Count > 0)
+                {
+                    <ol class="k-home-days" aria-label="@L["Kvk.PrepDays"]">
+                        @foreach (var d in k.Days)
+                        {
+                            var outcome = d.Outcome.ToString().ToLowerInvariant();
+                            var status = d.Status.ToString().ToLowerInvariant();
+                            <li class="k-home-day" data-day-state="@status" data-day-result="@outcome" data-day-cell="@Inv(d.Day)">
+                                <span aria-hidden="true">@d.Numeral</span>
+                                @if (d.Status == KvkDayStatus.Ended && d.Outcome != KvkDayOutcome.None)
+                                {
+                                    @* The result as a shape, so it reads without the colour (check, cross, equals). *@
+                                    var mark = d.Outcome switch
+                                    {
+                                        KvkDayOutcome.Win => "M3 8.5l3.2 3.2L13 4.8",
+                                        KvkDayOutcome.Loss => "M4.5 4.5l7 7M11.5 4.5l-7 7",
+                                        _ => "M3.5 6.2h9M3.5 9.8h9",
+                                    };
+                                    <svg class="k-home-day-mark" data-day-mark="@outcome" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false"><path d="@mark"/></svg>
+                                }
+                                <span class="k-sr">@L["Kvk.DayN", d.Day.ToString(CultureInfo.CurrentCulture)]:
+                                    @(d.Outcome != KvkDayOutcome.None ? L[$"Kvk.Outcome.{outcome}"] : L[d.Status == KvkDayStatus.InProgress ? "Kvk.Day.InProgress" : d.Status == KvkDayStatus.Ended ? "Kvk.Day.Ended" : "Kvk.Day.Soon"])</span>
+                            </li>
+                        }
+                    </ol>
+                }
+                break;
+        }
+    </k-card>
+}

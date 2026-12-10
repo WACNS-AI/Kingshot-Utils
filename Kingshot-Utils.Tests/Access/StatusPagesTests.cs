@@ -89,7 +89,8 @@ public class StatusPagesTests
     }
 
     [Fact]
-    public async Task Configured_home_is_still_rate_limited()
+    // S9-c: Home reads stored data only (no game-API call), so it is out of the live-API limiter; the global limiter still covers it.
+    public async Task Configured_home_does_not_spend_the_live_api_allowance()
     {
         var fake = new FakeMightPulseClient();
         fake.Kingdom.Returns(new KingdomDetailDto());
@@ -97,7 +98,7 @@ public class StatusPagesTests
         await SavePermits(f, 1, 42, null);
         var client = f.CreateClient();
         Assert.Equal(HttpStatusCode.OK, (await GetAsync(client, "/")).Res.StatusCode);
-        Assert.Equal(HttpStatusCode.TooManyRequests, (await GetAsync(client, "/")).Res.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await GetAsync(client, "/")).Res.StatusCode);
     }
 
     [Theory]
