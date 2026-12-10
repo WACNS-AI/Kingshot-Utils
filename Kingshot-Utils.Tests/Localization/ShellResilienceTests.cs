@@ -129,7 +129,10 @@ public sealed class ChronicleProbeController : Controller
                 false,
                 false,
                 false,
-                Kingshot_Utils.Features.Home.HomeVm.NotConfigured
+                Kingshot_Utils.Features.Home.HomeVm.NotConfigured with
+                {
+                    Welcome = new Kingshot_Utils.Features.Home.WelcomeVm([], 0, DateTime.UtcNow.AddHours(5), null, null),
+                }
             )
         );
     }
