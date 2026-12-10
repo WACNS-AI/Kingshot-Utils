@@ -166,7 +166,7 @@ public class HistoryPagesTests(HistorySite env) : IClassFixture<HistorySite>, IA
         Assert.Matches("data-joined[^>]*>.*Newbie", html);
         Assert.Matches("data-left[^>]*>.*Gone", html);
 
-        // Growth tab: gainers and stallers for each window. "Possibly inactive" members are the Quiet tab's job now.
+        // Growth tab: gainers and stallers for each window, and the possibly inactive members the old history fold listed.
         var (growthStatus, growth) = await env.GetAsync("/alliances/1241/NAM?tab=growth");
 
         Assert.Equal(HttpStatusCode.OK, growthStatus);
@@ -179,6 +179,8 @@ public class HistoryPagesTests(HistorySite env) : IClassFixture<HistorySite>, IA
             Assert.Contains("Sleepy", stallers);
             Assert.DoesNotContain("Newbie", stallers);
         }
+
+        Assert.Matches("data-inactive[^>]*>.*Sleepy", Regex.Replace(growth, "\\s+", " "));
     }
 
     [Fact]

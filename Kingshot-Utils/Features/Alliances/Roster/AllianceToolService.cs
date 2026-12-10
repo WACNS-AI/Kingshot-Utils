@@ -196,7 +196,11 @@ public sealed class AllianceToolService(
             .Select(w => w with { Gainers = w.Gainers.Where(c => Shown(c.Member)).ToList(), Stallers = w.Stallers.Where(c => Shown(c.Member)).ToList() })
             .ToList();
         var top = a.Roster.Where(m => m.Power is not null).OrderByDescending(m => m.Power).Take(o.TopNPower).ToList();
-        return new GrowthTab(rankings, side, o.TopNPower, top.Count > 0 ? top.Sum(m => m.Power!.Value) : null, vm is not null);
+        return new GrowthTab(rankings, side, o.TopNPower, top.Count > 0 ? top.Sum(m => m.Power!.Value) : null, vm is not null)
+        {
+            PossiblyInactive = (vm?.PossiblyInactive ?? []).Where(Shown).ToList(),
+            InactiveDays = vm?.InactiveDays ?? 0,
+        };
     }
 
     /// <summary>The change kinds each chip of the Changes tab asks for. <c>all</c> asks for none, which means every kind.</summary>

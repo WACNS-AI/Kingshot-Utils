@@ -70,16 +70,22 @@
         }
         else
         {
+            @if (Model.PickCompareAllowed)
+            {
             <div class="k-ally-selbar" data-selbar data-max="@Model.Options.ComparePickMax.ToString(inv)" data-compare="@compareBase" hidden>
                 <span class="k-ally-selbar__count" data-selbar-count aria-live="polite"></span>
                 <a class="k-btn k-btn--glass" data-selbar-compare href="@compareBase">@L["Alliances.Selection.Compare"]</a>
                 <button type="button" class="k-btn k-btn--plain" data-selbar-clear>@L["Alliances.Selection.Clear"]</button>
                 <span class="k-ally-note" data-selbar-limit hidden>@L["Alliances.Selection.Limit", Model.Options.ComparePickMax.ToString(inv)]</span>
             </div>
+            }
             <k-table caption="@L["Alliances.Roster"]" caption-hidden="true" class="k-ally-roster">
                 <thead>
                     <tr>
-                        <th scope="col"><span class="k-sr">@L["Alliances.Selection.Column"]</span></th>
+                        @if (Model.PickCompareAllowed)
+                        {
+                            <th scope="col"><span class="k-sr">@L["Alliances.Selection.Column"]</span></th>
+                        }
                         <k-sort-header by="name" kind="text">@L["Scout.Roster.Name"]</k-sort-header>
                         <k-sort-header by="rank" kind="num" first="ascending">@L["Alliances.Rank"]</k-sort-header>
                         <k-sort-header by="power" kind="num" default class="k-num">@L["Players.Power"]</k-sort-header>
@@ -100,12 +106,15 @@
                         var bar = RosterTool.BarPercent(m.Power, view.TopPower);
                         var median = RosterTool.BarPercent(view.MedianPower, view.TopPower);
                         <tr class="k-ally-member@(removedRow ? " k-ally-member--removed" : null)" @(removedRow ? new HtmlString("data-removed-player") : HtmlString.Empty)>
-                            <td class="k-ally-pick">
-                                @if (!removedRow)
-                                {
-                                    <input type="checkbox" class="k-ally-pick__box" data-pick="@m.GovernorId" aria-label="@L["Alliances.Selection.Pick", shown]" />
-                                }
-                            </td>
+                            @if (Model.PickCompareAllowed)
+                            {
+                                <td class="k-ally-pick">
+                                    @if (!removedRow)
+                                    {
+                                        <input type="checkbox" class="k-ally-pick__box" data-pick="@m.GovernorId" aria-label="@L["Alliances.Selection.Pick", shown]" />
+                                    }
+                                </td>
+                            }
                             <td>
                                 @if (removedRow)
                                 {

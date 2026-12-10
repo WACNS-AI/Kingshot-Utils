@@ -71,6 +71,34 @@
             }
         </div>
 
+        @if (tab.HasHistory)
+        {
+            <h3 class="k-ally-sub">@L["History.PossiblyInactive", tab.InactiveDays.ToString(inv)]</h3>
+            <p class="k-ally-note">@L["History.InactiveHelp"]</p>
+            @if (tab.PossiblyInactive.Count == 0)
+            {
+                <p class="k-hist-none">@L["History.NoneYet"]</p>
+            }
+            else
+            {
+                <ul class="k-hist-list" data-inactive>
+                    @foreach (var m in tab.PossiblyInactive)
+                    {
+                        <li>
+                            @if (m.GovernorId is { } gid)
+                            {
+                                <a href="/players/@gid.ToString(inv)">@Html.GameName(m.Name ?? gid.ToString(inv))</a>
+                            }
+                            else
+                            {
+                                @Html.GameName(m.Name ?? m.Uid.ToString(inv))
+                            }
+                        </li>
+                    }
+                </ul>
+            }
+        }
+
         var side = tab.Side;
         var maxBand = side.PowerBands.DefaultIfEmpty(0).Max();
         <h3 class="k-ally-sub">@L["Alliances.PowerSpread"]</h3>

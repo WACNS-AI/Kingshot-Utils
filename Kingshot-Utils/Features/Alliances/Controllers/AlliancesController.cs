@@ -144,6 +144,7 @@ public sealed class AlliancesController(
             Tool = tool,
             Access = who,
             ExportAllowed = await access.GateAsync("alliance.roster-export", ct) is not Kingshot_Utils.Features.Access.FeatureGate.Hidden,
+            PickCompareAllowed = await access.GateAsync("player.compare", ct) is not Kingshot_Utils.Features.Access.FeatureGate.Hidden,
             TabGate = tabGate,
         };
 

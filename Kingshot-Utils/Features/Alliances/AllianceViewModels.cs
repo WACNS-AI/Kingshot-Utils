@@ -125,6 +125,9 @@ public sealed record AllianceDetailsPageVm(
     /// <summary>True when the roster CSV may be downloaded by this visitor.</summary>
     public bool ExportAllowed { get; init; }
 
+    /// <summary>True when the player compare is not hidden for this visitor: only then does the roster draw its pick boxes and the selection bar.</summary>
+    public bool PickCompareAllowed { get; init; }
+
     public QuietTab? QuietTab { get; init; }
     public GrowthTab? GrowthTab { get; init; }
     public ChangesTab? ChangesTab { get; init; }

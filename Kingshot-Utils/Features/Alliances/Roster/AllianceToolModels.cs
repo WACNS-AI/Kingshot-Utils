@@ -30,7 +30,13 @@ public sealed record GrowthTab(
     int TopN,
     long? TopNPower,
     bool HasHistory
-);
+)
+{
+    /// <summary>Members with no stored sign of life for <see cref="InactiveDays"/> days (the old history fold's list, open to <c>history.view</c>); opted-out members dropped.</summary>
+    public IReadOnlyList<MemberRef> PossiblyInactive { get; init; } = [];
+
+    public int InactiveDays { get; init; }
+}
 
 /// <summary>One event of the Changes tab, already worded.</summary>
 public sealed record AllianceChangeRow(string Anchor, string Text, string Icon, string Tone, DateOnly Day);
