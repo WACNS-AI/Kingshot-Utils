@@ -74,7 +74,10 @@
     }
     else
     {
-        <partial name="_Alerts" model="Model.Alerts" />
+        @if (Model.Alerts.Show)
+        {
+            <partial name="_Alerts" model="Model.Alerts" />
+        }
         <nav class="k-tg-chips" aria-label="@L["Targets.Filter.Kind"]">
             <a class="k-chip" href="@Href(null, q.GroupId)" aria-current="@(q.Kind is null ? "true" : "false")">@L["Targets.Filter.All"] <span class="k-num">@Model.Total.ToString("N0", inv)</span></a>
             @foreach (var (kind, n) in new[] { (TargetKind.Player, Model.KindPlayers), (TargetKind.Alliance, Model.KindAlliances), (TargetKind.Kingdom, Model.KindKingdoms) })
@@ -165,7 +168,7 @@
                         }
                         @if (note is { } n)
                         {
-                            <p class="k-tg-line" dir="auto" data-target-note>
+                            <div class="k-tg-line" dir="auto" data-target-note>
                                 @if (n.Cut)
                                 {
                                     <details class="k-tg-more"><summary>@n.Text…</summary>@s.Note</details>
@@ -174,7 +177,7 @@
                                 {
                                     @n.Text
                                 }
-                            </p>
+                            </div>
                         }
                         <details class="k-tg-edit">
                             <summary>@L["Targets.Edit"]</summary>

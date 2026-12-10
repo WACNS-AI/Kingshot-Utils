@@ -46,4 +46,18 @@ public static class TargetAlertDigest
             lines.Insert(summaryAt[key], new AlertLine(last, count));
         return lines;
     }
+
+    /// <summary>
+    /// The first <paramref name="rows"/> lines of a built digest. A summary that directly follows the last line kept comes with it (it belongs to that line's
+    /// group, and dropping it would hide how many roster alerts were cut).
+    /// </summary>
+    public static IReadOnlyList<AlertLine> Limit(IReadOnlyList<AlertLine> lines, int rows)
+    {
+        if (lines.Count <= rows)
+            return lines;
+        var take = Math.Max(0, rows);
+        if (take > 0 && lines[take].IsSummary)
+            take++;
+        return lines.Take(take).ToList();
+    }
 }

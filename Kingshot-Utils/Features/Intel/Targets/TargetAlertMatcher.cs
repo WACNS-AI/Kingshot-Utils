@@ -145,9 +145,11 @@ public sealed class TargetAlertMatcher(
         try
         {
             var ceiling = await settings.GetAsync(TargetSettings.AlertsPerUserPerDay, ct).ConfigureAwait(false);
-            if (await store.CountSinceAsync(target.UserId, now.Date, ct).ConfigureAwait(false) > ceiling)
+            var rosterCap = await settings.GetAsync(TargetSettings.AlertRosterMaxPerDay, ct).ConfigureAwait(false);
+            if (rosterDay is { } day && await store.RosterCountAsync(target.Id, day, ct).ConfigureAwait(false) > rosterCap)
                 return;
-            if (rosterDay is { } day && await store.RosterCountAsync(target.Id, day, ct).ConfigureAwait(false) > await settings.GetAsync(TargetSettings.AlertRosterMaxPerDay, ct).ConfigureAwait(false))
+            // Roster alerts past the cap are stored but never pushed, so they do not count against the member's daily ceiling.
+            if (await store.CountPushedSinceAsync(target.UserId, now.Date, rosterCap, ct).ConfigureAwait(false) > ceiling)
                 return;
             await events.PublishAsync(new TargetAlertRaised(target.UserId, target.Id, eventId, kind, target.Kind, target.Key, now), ct).ConfigureAwait(false);
         }

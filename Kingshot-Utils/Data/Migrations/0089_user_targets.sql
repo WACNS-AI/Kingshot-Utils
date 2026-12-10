@@ -15,7 +15,7 @@ CREATE TABLE user_targets (
     id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
     user_id BIGINT NOT NULL,
     kind ENUM('player','alliance','kingdom') NOT NULL,
-    target_key VARCHAR(40) NOT NULL,          -- governor id | "kid/TAG" | kid
+    target_key VARCHAR(40) COLLATE utf8mb4_bin NOT NULL,   -- governor id | "kid/TAG" | kid; binary because alliance tags are case-sensitive
     governor_id VARCHAR(20) NULL, uid BIGINT NULL,   -- governor ids are strings, as in governor_links
     kid INT NULL, tag VARCHAR(20) COLLATE utf8mb4_bin NULL, aid BIGINT NULL,
     group_id BIGINT NULL,

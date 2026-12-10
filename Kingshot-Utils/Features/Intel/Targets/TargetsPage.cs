@@ -62,9 +62,10 @@ public sealed record TargetsPageVm(
 
 /// <summary>
 /// The alerts panel and the alert rules of the edit sheet (S4-k). <see cref="New"/> and <see cref="Earlier"/> are finished rows of <c>Intel/_ChangeRow</c>;
-/// <see cref="Settings"/> holds each target's own percent and kinds; the three percents bound what a member may type.
+/// <see cref="Show"/> is false when <c>targets.alerts_panel_rows</c> is 0; <see cref="Settings"/> holds each target's own percent and kinds; the three percents bound what a member may type.
 /// </summary>
 public sealed record TargetAlertsVm(
+    bool Show,
     int Unread,
     IReadOnlyList<ChangeRowVm> New,
     IReadOnlyList<ChangeRowVm> Earlier,

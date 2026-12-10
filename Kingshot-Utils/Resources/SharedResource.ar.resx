@@ -5725,6 +5725,8 @@
   <data name="Targets.Group" xml:space="preserve"><value>المجموعة</value></data>
   <data name="Targets.NewGroup" xml:space="preserve"><value>مجموعة جديدة</value></data>
   <data name="Targets.Alerts" xml:space="preserve"><value>تنبيهات هذا الهدف</value></data>
+  <data name="Targets.Setting.AlertsPanelRows" xml:space="preserve"><value>التنبيهات المعروضة في أهدافي</value></data>
+  <data name="Targets.Setting.AlertsPanelRowsHelp" xml:space="preserve"><value>عدد أحدث تنبيهات العضو التي تعرضها اللوحة فوق القائمة (الجديدة أولًا ثم السابقة). القيمة 0 تخفي اللوحة.</value></data>
   <data name="Targets.Save" xml:space="preserve"><value>حفظ</value></data>
   <data name="Targets.Refresh" xml:space="preserve"><value>حدّث الآن</value></data>
   <data name="Targets.Stop" xml:space="preserve"><value>إيقاف المتابعة</value></data>
@@ -5811,8 +5813,6 @@
   <data name="Targets.Setting.AlertsPerUserPerDayHelp" xml:space="preserve"><value>بعد هذا العدد في يوم UTC تبقى التنبيهات التالية في الصفحة ولا تُرسل كإشعارات.</value></data>
   <data name="Targets.Setting.TrackedCacheSeconds" xml:space="preserve"><value>تحديث مجموعة المتابَعين</value></data>
   <data name="Targets.Setting.TrackedCacheSecondsHelp" xml:space="preserve"><value>كم تثق أداة مطابقة التنبيهات بقائمة اللاعبين والتحالفات والممالك المتابَعة قبل أن تقرأها من جديد (إضافة هدف أو حذفه يحدّثها فورًا).</value></data>
-  <data name="Targets.Setting.AlertsPanelSize" xml:space="preserve"><value>التنبيهات المعروضة في أهدافي</value></data>
-  <data name="Targets.Setting.AlertsPanelSizeHelp" xml:space="preserve"><value>عدد أحدث تنبيهات العضو التي تعرضها اللوحة.</value></data>
   <data name="Targets.Setting.AlertKingdomDays" xml:space="preserve"><value>نافذة فحص قوة المملكة</value></data>
   <data name="Targets.Setting.AlertKingdomDaysHelp" xml:space="preserve"><value>كم يومًا للخلف يقرأ الفحص اليومي لقوة المملكة، فلا تفوته لقطة حُفظت متأخرة.</value></data>
   <data name="Targets.Alerts.Title" xml:space="preserve"><value>التنبيهات</value></data>
@@ -5843,7 +5843,7 @@
   <data name="Targets.Alert.TcUp" xml:space="preserve"><value>بلغ {0} مستوى مركز المدينة {1}</value></data>
   <data name="Targets.Alert.MemberJoined" xml:space="preserve"><value>انضم عضو إلى {0}</value></data>
   <data name="Targets.Alert.MemberLeft" xml:space="preserve"><value>غادر عضو {0}</value></data>
-  <data name="Targets.Alert.Other" xml:space="preserve"><value>تغيّر {0}</value></data>
+  <data name="Targets.Alert.OtherKind" xml:space="preserve"><value>تغيّر {0}</value></data>
   <data name="Targets.Alert.More" xml:space="preserve"><value>و{0} تغييرات أخرى في قائمة {1}</value></data>
   <data name="Home.Me.Title" xml:space="preserve"><value>لاعبي</value></data>
   <data name="Home.Me.MayBeOld" xml:space="preserve"><value>قد تكون قديمة.</value></data>

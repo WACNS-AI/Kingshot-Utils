@@ -1,6 +1,7 @@
 using Kingshot_Utils.DomainEvents;
 using Kingshot_Utils.Features.Access;
 using Kingshot_Utils.Features.History;
+using Kingshot_Utils.Features.Intel.Changes;
 using Kingshot_Utils.Paging;
 using Kingshot_Utils.Settings;
 using Microsoft.Extensions.Localization;
@@ -79,16 +80,33 @@ public sealed class TargetsService(
         );
     }
 
-    /// <summary>The alerts panel (newest first, unread apart from read; roster alerts cut to the daily cap with an "and n more" line) and each target's alert rules.</summary>
+    private const int DigestRead = 200;
+
+    /// <summary>
+    /// The alerts panel (newest <c>targets.alerts_panel_rows</c>, unread apart from read; roster alerts cut to the daily cap with an "and n more" line)
+    /// and each target's alert rules. 0 rows hides the panel; the edit sheet still gets the rules.
+    /// </summary>
     private async Task<TargetAlertsVm> AlertsAsync(long userId, CancellationToken ct)
     {
-        var size = await settings.GetAsync(TargetSettings.AlertsPanelSize, ct);
-        var alerts = await mine.AlertsAsync(null, size, ct);
-        var lines = TargetAlertDigest.Build(alerts, await settings.GetAsync(TargetSettings.AlertRosterMaxPerDay, ct));
-        var fresh = lines.Where(x => x.Alert.ReadUtc is null).Select(x => TargetAlertText.Row(l, x)).ToList();
-        var older = lines.Where(x => x.Alert.ReadUtc is not null).Select(x => TargetAlertText.Row(l, x)).ToList();
+        var rows = await settings.GetAsync(TargetSettings.AlertsPanelRows, ct);
+        IReadOnlyList<ChangeRowVm> fresh = [];
+        IReadOnlyList<ChangeRowVm> older = [];
+        var unread = 0;
+        if (rows > 0)
+        {
+            // The roster alerts are summed up before the panel size applies (a hundred roster changes are "and 90 more", not "and 10 more", and do
+            // not crowd out other targets' alerts), so the newest alerts are read in bulk (the most IMyTargets.AlertsAsync gives) and cut after the digest.
+            var alerts = await mine.AlertsAsync(null, DigestRead, ct);
+            var lines = TargetAlertDigest.Limit(TargetAlertDigest.Build(alerts, await settings.GetAsync(TargetSettings.AlertRosterMaxPerDay, ct)), rows);
+            fresh = lines.Where(x => x.Alert.ReadUtc is null).Select(x => TargetAlertText.Row(l, x)).ToList();
+            older = lines.Where(x => x.Alert.ReadUtc is not null).Select(x => TargetAlertText.Row(l, x)).ToList();
+            // The chip counts every unread alert, not only those in the panel; never fewer than the panel shows (opted-out ones are dropped from the rows only).
+            unread = fresh.Count > 0 ? Math.Max(fresh.Count, await store.UnreadAlertsAsync(userId, ct)) : 0;
+        }
+
         return new TargetAlertsVm(
-            alerts.Count(a => a.ReadUtc is null),
+            rows > 0,
+            unread,
             fresh,
             older,
             await alertStore.SettingsAsync(userId, ct),

@@ -43,7 +43,7 @@ public static class TargetAlertText
             ChangeKinds.TcUp => l["Targets.Alert.TcUp", title, Ltr(c.To ?? "")].Value,
             ChangeKinds.MemberJoined => l["Targets.Alert.MemberJoined", title].Value,
             ChangeKinds.MemberLeft => l["Targets.Alert.MemberLeft", title].Value,
-            _ => l["Targets.Alert.Other", title].Value,
+            _ => l["Targets.Alert.OtherKind", title].Value,
         };
 
         string PowerMove(IStringLocalizer loc, string who, decimal? pct, long? delta)
