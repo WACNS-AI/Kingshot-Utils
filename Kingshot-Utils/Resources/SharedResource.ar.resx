@@ -6092,6 +6092,10 @@
   <data name="Privacy.Store.notification_user_settings.What" xml:space="preserve"><value>ساعات الهدوء وإعدادات الإشعارات الأخرى.</value></data>
   <data name="Privacy.Store.notification_user_settings.Why" xml:space="preserve"><value>لاحترام ساعات هدوئك.</value></data>
   <data name="Privacy.Store.notification_user_settings.Remove" xml:space="preserve"><value>غيّرها من صفحة الإشعارات أو احذف حسابك.</value></data>
+  <data name="Privacy.Store.push_subscription.Name" xml:space="preserve"><value>الأجهزة التي فُعّلت فيها التنبيهات</value></data>
+  <data name="Privacy.Store.push_subscription.What" xml:space="preserve"><value>لكل متصفح أو هاتف فعّلت فيه التنبيهات: عنوان الإرسال ومفاتيحه (مخزّنة مشفّرة) واسم للجهاز ووقت آخر تنبيه وصل.</value></data>
+  <data name="Privacy.Store.push_subscription.Why" xml:space="preserve"><value>لإرسال رموز الهدايا والتنبيهات الأخرى إلى ذلك الجهاز.</value></data>
+  <data name="Privacy.Store.push_subscription.Remove" xml:space="preserve"><value>أوقف التنبيهات على ذلك الجهاز من إعدادات الإشعارات أو احذف حسابك. ويُحذف تلقائياً كل جهاز تبلغ خدمة الإرسال أنه لم يعد موجوداً.</value></data>
   <data name="Privacy.Stored.Generated" xml:space="preserve"><value>هذه القائمة مولَّدة مما يخزّنه الموقع فعلاً، فلا يمكن إغفال شيء. المدة تحت "مدة الحفظ" تأتي من الإعدادات الحالية.</value></data>
   <data name="Privacy.Col.What" xml:space="preserve"><value>ماذا</value></data>
   <data name="Privacy.Col.Holds" xml:space="preserve"><value>ما الذي يحتويه</value></data>

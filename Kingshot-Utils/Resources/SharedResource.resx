@@ -6092,6 +6092,10 @@ After it works you can change your name back.</value></data>
   <data name="Privacy.Store.notification_user_settings.What" xml:space="preserve"><value>Your quiet hours and other notification settings.</value></data>
   <data name="Privacy.Store.notification_user_settings.Why" xml:space="preserve"><value>To respect your quiet hours.</value></data>
   <data name="Privacy.Store.notification_user_settings.Remove" xml:space="preserve"><value>Change them on the notifications page, or delete your account.</value></data>
+  <data name="Privacy.Store.push_subscription.Name" xml:space="preserve"><value>Phones with alerts on</value></data>
+  <data name="Privacy.Store.push_subscription.What" xml:space="preserve"><value>For each browser or phone where you turned alerts on: its push address and keys (stored encrypted), a label, and when a push last arrived.</value></data>
+  <data name="Privacy.Store.push_subscription.Why" xml:space="preserve"><value>To send gift codes and other alerts to that device.</value></data>
+  <data name="Privacy.Store.push_subscription.Remove" xml:space="preserve"><value>Turn alerts off on that device in notification settings, or delete your account. A device the push service reports as gone is removed.</value></data>
   <data name="Privacy.Stored.Generated" xml:space="preserve"><value>This list is generated from what the site really stores, so nothing can be left out. The time under Kept for comes from the live settings.</value></data>
   <data name="Privacy.Col.What" xml:space="preserve"><value>What</value></data>
   <data name="Privacy.Col.Holds" xml:space="preserve"><value>What it holds</value></data>
