@@ -32,21 +32,30 @@ internal sealed class UserTableStore(
 {
     private readonly string _table = table ?? key;
 
-    private sealed class Row
+    internal sealed class Row
     {
-        public long Rows { get; set; }
-        public DateTime? Last { get; set; }
+        public string StoreKey { get; set; } = "";
+        public long RowTotal { get; set; }
+        public DateTime? LastUtc { get; set; }
     }
 
     public string Key => key;
 
-    public async Task<StoreCount> CountForUserAsync(long userId, CancellationToken ct)
+    /// <summary>
+    /// The one-row count of this store for <c>@userId</c>, shaped so many stores can be joined with <c>UNION ALL</c> into one round trip.
+    /// The aliases avoid MySQL 8 reserved words (<c>ROWS</c> is one).
+    /// </summary>
+    internal string CountSql()
     {
-        var last = lastColumn is null ? "NULL" : $"MAX(`{lastColumn}`)";
-        var rows = await db.QueryAsync<Row>($"SELECT COUNT(*) AS Rows, {last} AS Last FROM `{_table}` WHERE `{userColumn}` = @userId", new { userId }, ct: ct);
-        var row = rows.FirstOrDefault();
-        return new StoreCount(row?.Rows ?? 0, row?.Last is { } l ? DateTime.SpecifyKind(l, DateTimeKind.Utc) : null);
+        var last = lastColumn is null ? "CAST(NULL AS DATETIME(6))" : $"MAX(`{lastColumn}`)";
+        return $"SELECT '{key}' AS StoreKey, COUNT(*) AS RowTotal, {last} AS LastUtc FROM `{_table}` WHERE `{userColumn}` = @userId";
     }
+
+    internal static StoreCount ToCount(Row? row) =>
+        new(row?.RowTotal ?? 0, row?.LastUtc is { } l ? DateTime.SpecifyKind(l, DateTimeKind.Utc) : null);
+
+    public async Task<StoreCount> CountForUserAsync(long userId, CancellationToken ct) =>
+        ToCount((await db.QueryAsync<Row>(CountSql(), new { userId }, ct: ct)).FirstOrDefault());
 
     public Task<int> ClearForUserAsync(long userId, CancellationToken ct) =>
         clearWhere is null
@@ -91,6 +100,21 @@ public static class UserTableStores
             new UserTableStore(db, "user_nav_seen", "user_id", "seen_utc", clearWhere: "1 = 1"),
             new UserTableStore(db, "refresh_log", "user_id", "requested_utc", clearWhere: "requested_utc < UTC_TIMESTAMP(6) - INTERVAL 1 HOUR"),
         ];
+
+    /// <summary>
+    /// Counts every plain table store in <paramref name="stores"/> for one user with a single statement (one <c>UNION ALL</c>), so the page does
+    /// not make a round trip per store. Stores that are not plain tables are left out; the caller asks them one by one.
+    /// </summary>
+    public static async Task<IReadOnlyDictionary<string, StoreCount>> CountAllAsync(IMySqlDb db, IEnumerable<IPrivacyStore> stores, long userId, CancellationToken ct)
+    {
+        var plain = stores.OfType<UserTableStore>().ToList();
+        if (plain.Count == 0)
+            return new Dictionary<string, StoreCount>(StringComparer.Ordinal);
+        var sql = string.Join("\nUNION ALL\n", plain.Select(s => s.CountSql()));
+        var rows = await db.QueryAsync<UserTableStore.Row>(sql, new { userId }, ct: ct);
+        var byKey = rows.ToDictionary(r => r.StoreKey, StringComparer.Ordinal);
+        return plain.ToDictionary(s => s.Key, s => UserTableStore.ToCount(byKey.GetValueOrDefault(s.Key)), StringComparer.Ordinal);
+    }
 
     /// <summary>The same text as a number for a page (invariant, no separators).</summary>
     public static string N(long n) => n.ToString(CultureInfo.InvariantCulture);

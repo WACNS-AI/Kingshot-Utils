@@ -18,6 +18,9 @@ public sealed class RemovalReceiptPagesTests
 
     private static async Task<string> Body(HttpResponseMessage r) => await r.Content.ReadAsStringAsync();
 
+    private static string SameRender(string html) =>
+        System.Text.RegularExpressions.Regex.Replace(html, @"(name=""__RequestVerificationToken""[^>]*?value="")[^""]*", "$1");
+
     private static async Task<(long Id, string Token)> FileAsync(SiteFactory f)
     {
         var receipt = await Removals(f).RequestAsync(Gid, "me@example.com", "This is my account.", "203.0.113.9", CancellationToken.None);
@@ -55,7 +58,9 @@ public sealed class RemovalReceiptPagesTests
         Assert.Equal(HttpStatusCode.NotFound, unknown.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, malformed.StatusCode);
         Assert.Contains("data-removal-notfound", await Body(unknown));
-        Assert.Equal(await Body(unknown), await Body(malformed));
+        // The same page: only the per-render antiforgery token of the layout's language form may differ.
+        Assert.Equal(SameRender(await Body(unknown)), SameRender(await Body(malformed)));
+        Assert.DoesNotContain("not-a-token", await Body(malformed));
         Assert.Contains("no-store", unknown.Headers.CacheControl!.ToString());
     }
 

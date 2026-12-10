@@ -72,7 +72,13 @@ public static class PrivacyRetention
 /// Builds the privacy page's tables from <see cref="PrivacyCatalog"/>, the live settings and the resources, and answers the signed-in user's
 /// "what do you hold about me" with a count per store. Clearing goes through the store's own <see cref="IPrivacyStore"/>.
 /// </summary>
-public sealed class PrivacyService(IEnumerable<IPrivacyStore> stores, ISettings settings, ISiteSettingsService site, IStringLocalizer<SharedResource> l)
+public sealed class PrivacyService(
+    IEnumerable<IPrivacyStore> stores,
+    ISettings settings,
+    ISiteSettingsService site,
+    IStringLocalizer<SharedResource> l,
+    Kingshot_Utils.Data.IMySqlDb db
+)
 {
     private readonly IReadOnlyDictionary<string, IPrivacyStore> _stores = stores.ToDictionary(s => s.Key, StringComparer.Ordinal);
 
@@ -133,10 +139,11 @@ public sealed class PrivacyService(IEnumerable<IPrivacyStore> stores, ISettings 
     {
         var rows = (await RowsAsync(ct)).Where(r => _stores.ContainsKey(r.Descriptor.Key)).ToList();
         var clearEnabled = await settings.GetAsync(PrivacySettings.MyDataClearEnabled, ct);
+        var counted = await UserTableStores.CountAllAsync(db, rows.Select(r => _stores[r.Descriptor.Key]), userId, ct);
         var mine = new List<MyStoreRow>();
         foreach (var row in rows)
         {
-            var count = await _stores[row.Descriptor.Key].CountForUserAsync(userId, ct);
+            var count = counted.TryGetValue(row.Descriptor.Key, out var c) ? c : await _stores[row.Descriptor.Key].CountForUserAsync(userId, ct);
             mine.Add(new MyStoreRow(row, count.Rows, count.LastChangeUtc, row.Descriptor.UserClearable && clearEnabled));
         }
 
