@@ -203,6 +203,7 @@ public class MigrationRunnerTests
                 "0087_gift_source_kingshot_net_api",
                 "0104_feature_acceptance",
                 "0105_feature_use",
+                "0107_rebuild_search_fulltext",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );
