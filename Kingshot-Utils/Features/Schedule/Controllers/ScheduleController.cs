@@ -12,7 +12,6 @@ namespace Kingshot_Utils.Features.Schedule.Controllers;
 /// </summary>
 [Route("schedule")]
 [RequireFeature(ScheduleFeatures.View)]
-[EnableRateLimiting(LiveApiRateLimiting.PolicyName)]
 public sealed class ScheduleController(
     SchedulePageService page,
     ScheduleFetchService fetch,
@@ -59,6 +58,7 @@ public sealed class ScheduleController(
 
     /// <summary>"Load it now": one stored read of another kingdom's game calendar. Refused past the daily cap; the answer comes back as a notice on the page.</summary>
     [HttpPost("fetch")]
+    [EnableRateLimiting(LiveApiRateLimiting.PolicyName)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Fetch(string? kingdom, string? view, string? kinds, CancellationToken ct)
     {

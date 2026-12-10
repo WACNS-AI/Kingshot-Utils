@@ -72,7 +72,7 @@ public class SchedulePageTests
         using var f = FactoryWith(WithGameEvent("Mystic Divination", 3));
         await SetHome(f, 1241);
 
-        var (_, html) = await GetAsync(f, "/schedule?view=today&kinds=kingdom");
+        var (_, html) = await GetAsync(f, "/schedule?view=week&kinds=kingdom");
 
         var row = Regex.Match(html, "<li[^>]*data-schedule-row=\"api:[^\"]*\"[^>]*>.*?</li>", RegexOptions.Singleline);
         Assert.True(row.Success, "no api row");
