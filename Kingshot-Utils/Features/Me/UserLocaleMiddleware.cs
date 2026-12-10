@@ -27,7 +27,9 @@ public sealed class UserLocaleMiddleware(RequestDelegate next, ILogger<UserLocal
             try
             {
                 var saved = (await locales.GetAsync(userId, context.RequestAborted))?.Culture;
-                var chosen = SiteCultures.Enabled(await settings.GetAsync(context.RequestAborted)).FirstOrDefault(c => string.Equals(c.Name, saved, StringComparison.OrdinalIgnoreCase));
+                var chosen = SiteCultures
+                    .Enabled(await settings.GetAsync(context.RequestAborted))
+                    .FirstOrDefault(c => string.Equals(c.Name, saved, StringComparison.OrdinalIgnoreCase));
                 var options = new CookieOptions
                 {
                     IsEssential = true,
@@ -46,6 +48,8 @@ public sealed class UserLocaleMiddleware(RequestDelegate next, ILogger<UserLocal
                     );
                     CultureInfo.CurrentCulture = chosen;
                     CultureInfo.CurrentUICulture = chosen;
+                    // Later readers of the request culture (the feature-use counts) see the language the page renders in.
+                    context.Features.Set<IRequestCultureFeature>(new RequestCultureFeature(new RequestCulture(chosen), null));
                 }
                 else
                 {
