@@ -83,4 +83,5 @@ found on another feature's pages.
 - [ ] Migration, if the schema changes: next free number in `Data/Migrations/`, forward only
 - [ ] Route and access: `[RequireFeature]` and the admin feature-access list, if the feature can be hidden or gated
 - [ ] Tests on `SiteFactory`; `EveryRouteTests`, `FeatureViewLocationExpanderTests` and `ServiceRegistrationOrderTests` still pass
+- [ ] A test that is intermittently red goes on `docs/ops/flaky-tests.md` in the same PR, with its cause
 - [ ] One PR for the feature; never merge from a branch (a merge to `main` deploys the site)

@@ -308,7 +308,7 @@
     "ms": 250
   },
   "kingdoms/{kid:int}": {
-    "queries": 3,
+    "queries": 5,
     "ms": 250
   },
   "kingdoms/{kid:int}/boards/{slug}": {

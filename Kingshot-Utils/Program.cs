@@ -116,6 +116,7 @@ Kingshot_Utils.Features.Privacy.PrivacyServiceCollectionExtensions.AddPrivacy(se
 services.AddScoped<Kingshot_Utils.Features.Players.PlayerService>(); // the lookup services the player, alliance and kingdom pages read
 services.AddScoped<Kingshot_Utils.Features.Alliances.AllianceService>();
 services.AddScoped<Kingshot_Utils.Features.Kingdoms.KingdomService>();
+services.AddScoped<Kingshot_Utils.Features.Kingdoms.KingdomListStore>();
 services.AddKvk();
 services.AddHome();
 services.AddClaimRuns(); // its worker is the last hosted service
