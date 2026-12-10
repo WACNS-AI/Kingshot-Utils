@@ -97,6 +97,7 @@ public static class RouteCatalog
         // S3-b: goes to /account while nav.plans_page_enabled is off (its default); the Plans page itself is unchanged behind that setting.
         new("plans", PageKind.Redirect, PageAccess.Anyone),
         new("players/{id}", PageKind.Html, PageAccess.Anyone),
+        new("players/{id}/changes", PageKind.Html, PageAccess.Anyone),
         new("intel/suggest", PageKind.Partial, PageAccess.Anyone),
         new("intel/recents", PageKind.Partial, PageAccess.Anyone),
         new("og/player/{id}.png", PageKind.File, PageAccess.Anyone),
