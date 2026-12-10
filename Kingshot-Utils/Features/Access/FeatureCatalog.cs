@@ -53,6 +53,9 @@ public static class FeatureCatalog
         new("giftcodes.redeem", "everyone", FeatureGroups.Tools),
         new("events.signups", "everyone", FeatureGroups.Tools, Previewable: true),
         new("events.calendar", "everyone", FeatureGroups.Tools),
+        // S7-a: the schedule page. Migration 0094 copies the audience of events.calendar into schedule.view when no row exists, so nothing opens by accident.
+        new("schedule.view", "everyone", FeatureGroups.Tools),
+        new("schedule.personal", "signed-in", FeatureGroups.Tools),
         new("history.view", "everyone", FeatureGroups.Intel),
         new("history.watchlist", "everyone", FeatureGroups.Intel),
         new("history.quiet", "owner", FeatureGroups.Intel),
