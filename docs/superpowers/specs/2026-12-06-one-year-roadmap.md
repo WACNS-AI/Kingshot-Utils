@@ -464,7 +464,7 @@ The numbers are targets to steer by, not promises. The baseline is measured duri
 | **OCR** accuracy | Always a confirm-before-save step; manual edit |
 | **Bots** on Discord/Telegram need hosting and moderation | Run on the same Oracle box; per-server rate limits; revoke and audit (M5) |
 | **Scope.** 150 ideas for one maintainer and agents | Stage exit checks on the live site; cut by the usage counts at the end of each stage |
-| **The server is reclaimed.** An idle Always Free Oracle server can be taken back after the free trial | Upgrade the account to Pay As You Go with a 1-dollar budget alert (decision 2026-12-09); nightly backups to R2 |
+| **The server is reclaimed.** An idle Always Free Oracle server can be taken back after the free trial | An `idle-floor` container keeps memory at about 25%, above the 20% idle line (decision 2026-12-09; Pay As You Go is not possible); nightly backups to R2 are the recovery path |
 | **Sign-in wall** hurts sharing and SEO | I4 preview audience; SEO pages public by default (owner switch) |
 | **Game terms of service** | No automation of gameplay. Gift-code redeem stays as today: the official endpoint, at a human pace |
 
@@ -491,6 +491,6 @@ The overhaul plan's four answers are in its §9.
    stages 2 to 4 wait for stage 0 and two weeks of stage 1; "done" means live and accepted; the owner picks three
    stage-1 alliances; a staging site and MySQL 8.4 in stage 1; the bot the alliances use comes first; G8 on hold;
    ask MightPulse for written terms now; deploy secrets protected and server alarms added; the Oracle account
-   upgraded to Pay As You Go before the trial ends.
+   kept above Oracle's idle line by a memory holder (Pay As You Go is not possible).
 
 Design detail is decided during build and logged in `decisions.md`, per the standing rule.
