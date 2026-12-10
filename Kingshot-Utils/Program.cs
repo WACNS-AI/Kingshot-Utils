@@ -7,6 +7,7 @@ using Kingshot_Utils.Features.AdminSite;
 using Kingshot_Utils.Features.Advisor;
 using Kingshot_Utils.Features.BearHunt;
 using Kingshot_Utils.Features.Changelog;
+using Kingshot_Utils.Features.FeatureUse;
 using Kingshot_Utils.Features.Entry;
 using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.Eligibility;
@@ -100,6 +101,7 @@ services.AddEvents();
 services.AddNotifications(); // fan-out, delivery and retention jobs; after the features whose events it listens to
 services.AddBearHunt();
 services.AddSchedule();
+services.AddFeatureUse(); // K4a: weekly page counts by language and role, no personal data (Features/FeatureUse)
 services.AddChangelog(); // what's new, the "new" dots, and the job that announces scheduled entries
 services.AddMightPulse(builder.Configuration);
 services.AddMightPulseKeys();
@@ -194,6 +196,9 @@ app.Use(
 
 // Right after the real client IP is known, so every request (redirects, static files, errors) is timed and logged.
 app.UseMiddleware<Kingshot_Utils.Traffic.RequestLogMiddleware>();
+
+// Counts the pages shown per feature, week, language and role (no address or id); outside localization and auth so it sees their results afterwards.
+app.UseMiddleware<FeatureUseMiddleware>();
 
 // Blocked addresses get a bare 403 before anything else runs (still recorded by the request log above).
 app.UseMiddleware<Kingshot_Utils.Features.Access.IpBlockMiddleware>();
