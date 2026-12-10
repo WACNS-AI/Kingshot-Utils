@@ -59,6 +59,7 @@ public static class DataGroups
         "user_preference",
         "user_recent_search",
         "user_nav_seen",
+        "user_home_visit",
         "view_as_sessions",
         "user_passwords",
         "password_links",

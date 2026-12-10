@@ -1,0 +1,64 @@
+@using System.Globalization
+@using Kingshot_Utils.Components
+@using Kingshot_Utils.Features.Home
+@using Kingshot_Utils.Localization
+@model (Section<KingdomBriefingVm> Section, bool SignedIn)
+@*
+    The kingdom briefing (S9 section 4.11) for a visitor whose page is not personal: "Kingdom N today" with up to two verdict lines and the way to make it
+    theirs, then "Coming up" from the schedule. It reads stored data only. A signed-in visitor who is gated out of the personal page sees the gate notice
+    (drawn by the page) instead of the "make this yours" line.
+*@
+@{
+    var kb = Model.Section.Model;
+}
+@if (Model.Section.State == SectionState.Failed)
+{
+    <p class="k-home-muted" data-home-failed>@L["Home.Section.Failed"]</p>
+}
+else if (kb is not null)
+{
+    var kid = kb.Kid.ToString(CultureInfo.InvariantCulture);
+    <k-card kind="glass" class="k-home-panel k-home-kingdom" aria-labelledby="home-kingdom-title" data-section="kingdom-today">
+        <div class="k-home-head">
+            <h2 id="home-kingdom-title" class="k-home-title">@L["Home.Kingdom.Today", kid]</h2>
+            <k-button kind="glass" size="sm" href="/kingdoms/@kid">@L["Home.OpenKingdom"]</k-button>
+        </div>
+        <partial name="_Verdicts" model="kb.Verdicts" />
+        @if (!Model.SignedIn)
+        {
+            <partial name="K/_Notice" model='new KNoticeVm("info", L["Home.Kingdom.MakeYours"].Value, "/signin?returnUrl=%2F", L["Home.Kingdom.SignIn"].Value)' />
+        }
+    </k-card>
+
+    @if (kb.ShowComingUp)
+    {
+        <k-card kind="glass" class="k-home-panel k-home-coming" aria-labelledby="home-coming-title" data-section="coming-up">
+            <div class="k-home-head">
+                <h2 id="home-coming-title" class="k-home-title">@L["Home.ComingUp"]</h2>
+                <k-button kind="glass" size="sm" href="/schedule">@L["Home.FullSchedule"]</k-button>
+            </div>
+            @if (kb.ComingUp.Count == 0)
+            {
+                <p class="k-home-muted" data-home-coming-empty>@L["Home.ComingUp.Empty"]</p>
+            }
+            else
+            {
+                <ol class="k-home-coming-list">
+                    @foreach (var item in kb.ComingUp)
+                    {
+                        var title = item.TitleKey is { } key ? L[key, item.TitleArgs.Cast<object>().ToArray()].Value : EventNames.Display(L, item.Title);
+                        var iso = item.StartsUtc.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
+                        <li class="k-home-coming" data-live="@(item.Live ? "true" : "false")">
+                            <span class="k-home-coming__title">@title</span>
+                            @if (item.Live)
+                            {
+                                <span class="k-chip" data-home-live>@L["Home.Live"]</span>
+                            }
+                            <time datetime="@iso" data-local="both" dir="ltr">@item.StartsUtc.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) UTC</time>
+                        </li>
+                    }
+                </ol>
+            }
+        </k-card>
+    }
+}

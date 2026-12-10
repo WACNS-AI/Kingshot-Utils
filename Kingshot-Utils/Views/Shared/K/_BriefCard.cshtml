@@ -1,0 +1,32 @@
+@* A briefing card (S9 section 4.2): one list item that is one link. Top line (the kind, in caps), the icon tile at the end, one sentence, one quiet
+   line and a call to action drawn like a small button (a span: the card is the control). Put cards in <ol class="k-brief">. The tone bar comes with
+   words, so no information is carried by colour alone. Model: KBriefCardVm.
+   Usage: <ol class="k-brief"><partial name="K/_BriefCard" model='new KBriefCardVm("/gift-codes", "gift", "Gift codes", "2 new codes to claim", "One expires in 2 h", "Claim all (2)", true, "codes")' /></ol> *@
+@model KBriefCardVm
+@{
+    var tone = Model.Tone is "battle" or "info" or "gift" or "win" ? Model.Tone : null;
+    var path = Model.Icon switch
+    {
+        "kvk" => "M5 19 19 5M9 5H5v4M19 15v4h-4M5 5l4 4M19 19l-4-4",
+        "lineup" => "M6 21V4M6 4h11l-2 4 2 4H6",
+        "codes" => "M3 10h18v10H3zM3 10l2-5h14l2 5M12 5v15M9 14h6",
+        "signup" => "M5 12.5 10 17.5 19 7",
+        "target" => "M12 3v4M12 17v4M3 12h4M17 12h4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z",
+        "verify" => "M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6zM9 12l2 2 4-4",
+        _ => "M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z",
+    };
+}
+<li>
+    <a class="k-brief__card" href="@Model.Href" data-tone="@tone" data-brief-kind="@Model.Icon">
+        <span class="k-brief__top">
+            <span>@Model.TopLine</span>
+            <span class="k-icon-tile" data-tone="@tone" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="@path" /></svg></span>
+        </span>
+        <span class="k-brief__title">@Model.Title</span>
+        @if (!string.IsNullOrWhiteSpace(Model.Meta))
+        {
+            <span class="k-brief__meta">@Model.Meta</span>
+        }
+        <span class="k-brief__go" data-filled="@(Model.ActionFilled ? "" : null)">@Model.ActionLabel</span>
+    </a>
+</li>

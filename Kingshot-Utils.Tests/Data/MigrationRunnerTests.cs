@@ -17,6 +17,7 @@ public class MigrationRunnerTests
         foreach (
             var table in new[]
             {
+                "user_home_visit",
                 "target_alerts",
                 "user_targets",
                 "user_target_groups",
@@ -210,6 +211,7 @@ public class MigrationRunnerTests
                 "0090_push_subscription",
                 "0092_user_pref_chat_format",
                 "0094_schedule_view_audience",
+                "0102_user_home_visit",
                 "0104_feature_acceptance",
                 "0105_feature_use",
                 "0107_rebuild_search_fulltext",

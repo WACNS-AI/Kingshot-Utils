@@ -2,31 +2,34 @@
 @using Kingshot_Utils.Components
 @using Kingshot_Utils.Features
 @using Kingshot_Utils.Models
-@using Kingshot_Utils.Features.Alliances
+@using Kingshot_Utils.Features.Access
 @using Kingshot_Utils.Features.Home
-@using Kingshot_Utils.Features.Kvk
 @using Kingshot_Utils.MightPulse
-@model HomeVm
+@model MyCommandVm
 @inject Kingshot_Utils.Features.Accounts.CurrentVisitor Visitor
-@inject Kingshot_Utils.Features.Access.IAccessService Access
+@*
+    Home (S9-a). One route, one mode per visit (MyCommandVm.Mode): Command (My player and the gift card), FirstRun (one field links the player),
+    KingdomBriefing (a kingdom's briefing for someone whose page is not personal), Welcome and NotConfigured (the first screen). The War Room, the
+    alliance tool tiles and the kingdom fold are still drawn under the new sections until S9-c removes them.
+*@
 @{
+    var page = Model.Page;
+    var welcomeMode = Model.Mode is HomeMode.Welcome or HomeMode.NotConfigured;
     // Welcome (not configured) has no counting figures, so it does not load the reveal module (keeps the first screen under the script ceiling).
-    if (Model.Configured)
+    if (page.Configured && !welcomeMode)
         PageModules.Use(Context, PageModules.KReveal);
-}
-@{
-    ViewData["Title"] = L["Nav.Home"].Value;
+    ViewData["Title"] = L[welcomeMode ? "Nav.Home" : "Home.Title"].Value;
 }
 @section Head {
     @{
         // While a claim run is active the page reloads itself (or, with scripts, polls) to follow it.
-        int? claimPoll = Model.Gift is { Run.Active: true } running ? running.PollSeconds : null;
-        int? retryAfter = Model.RetryAfterSeconds is { } pending ? (claimPoll is { } poll ? Math.Min(pending, poll) : pending) : claimPoll;
+        int? claimPoll = Model.Gift.Model?.Run is { Active: true } ? Model.ClaimPollSeconds : null;
+        int? retryAfter = page.RetryAfterSeconds is { } pending ? (claimPoll is { } poll ? Math.Min(pending, poll) : pending) : claimPoll;
     }
     @if (retryAfter is { } retry)
     {
         <meta name="retry-after" content="@retry.ToString(CultureInfo.InvariantCulture)"
-              data-page-retry="@(Model.RetryAfterSeconds?.ToString(CultureInfo.InvariantCulture))" />
+              data-page-retry="@(page.RetryAfterSeconds?.ToString(CultureInfo.InvariantCulture))" />
     }
     @if (claimPoll is { } refresh)
     {
@@ -40,147 +43,135 @@
     private static string Inv(int n) => n.ToString(CultureInfo.InvariantCulture);
 }
 
-@{
-    // The chronicle strip (recent events as chips): a controller sets ViewData[ChronicleItem.ViewDataKey]; it is drawn once, under the page header.
-    var chronicle = ViewData[ChronicleItem.ViewDataKey] as IReadOnlyList<ChronicleItem>;
-}
-@if (!Model.Configured)
+@if (welcomeMode)
 {
-    @* The first screen when no kingdom is known (DC-5): Welcome. The owner also sees the set-up notice above it. Nothing here calls the game API. *@
-    var welcome = Model.Welcome;
-    <div class="k-home k-welcome" data-state="not-configured" data-welcome>
-        @if (Visitor.IsOwner)
-        {
-            <partial name="K/_Notice" model='new KNoticeVm("info", L["Home.NotConfigured"].Value, "/admin", L["Home.SetUpLink"].Value)' />
-        }
-
-        <k-card kind="hero" class="k-home-hero k-welcome-hero" aria-labelledby="welcome-title" data-welcome-hero>
-            <h1 id="welcome-title" class="k-home-hero-title" dir="auto">@L["Home.Welcome.Title"]</h1>
-            <p class="k-home-sub">@L["Home.Welcome.Lede"]</p>
-            <form class="k-welcome-go" method="get" action="/kingdoms/go" role="search" data-welcome-kingdom>
-                <k-field label="@L["Home.Welcome.Kingdom"]">
-                    <input id="home-kingdom" name="kid" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" dir="ltr" maxlength="12" required />
-                </k-field>
-                <k-button type="submit">@L["Home.Welcome.Open"]</k-button>
-            </form>
-        </k-card>
-
-        @* The chronicle comes after the page's h1 (reading order: the Welcome title, then the chronicle's h2). *@
-        @if (chronicle is { Count: > 0 } && !Context.Items.ContainsKey(ChronicleItem.ShownItem))
-        {
-            <partial name="K/_Chronicle" model="chronicle" />
-        }
-
-        @if (Model.You is not null)
-        {
-            <partial name="_LinkedPlayer" model="Model" />
-        }
-
-        <div class="k-welcome-row">
-            @if (welcome is { Codes.Count: > 0 })
-            {
-                <k-card kind="glass" class="k-home-panel k-welcome-codes" aria-labelledby="welcome-codes-title" data-welcome-codes>
-                    <h2 id="welcome-codes-title" class="k-home-title">@L["Nav.GiftCodes"]</h2>
-                    <ul class="k-welcome-code-list">
-                        @foreach (var code in welcome.Codes)
-                        {
-                            <li><span class="k-code-chip" dir="ltr">@code</span><partial name="K/_CopyButton" model="code" /></li>
-                        }
-                    </ul>
-                    <k-button kind="glass" href="/gift-codes">@L["Home.Welcome.AllCodes"]</k-button>
-                </k-card>
-            }
-            @if (welcome is not null)
-            {
-                <k-card kind="glass" class="k-home-panel k-welcome-reset" aria-labelledby="welcome-reset-title" data-welcome-reset>
-                    <h2 id="welcome-reset-title" class="k-home-title">@L["Home.Welcome.Reset"]</h2>
-                    <partial name="K/_Countdown" model='new KCountdownVm(welcome.NextResetUtc, true, L["Home.Welcome.Reset"].Value, Kingshot_Utils.Features.Events.GameCalendarService.ResetPeriodSeconds, false, false)' />
-                    @if (welcome.NextEventName is { } nextName && welcome.NextEventUtc is { } nextAt)
-                    {
-                        <p class="k-home-meta" data-welcome-next>
-                            @L["Home.Welcome.NextEvent", EventNames.Display(L, nextName)]
-                            <time datetime="@nextAt.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture)" data-local="both" dir="ltr">@nextAt.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) UTC</time>
-                        </p>
-                    }
-                </k-card>
-            }
-        </div>
-
-        <k-card kind="glass" class="k-home-panel" aria-labelledby="welcome-search-title" data-welcome-search>
-            <h2 id="welcome-search-title" class="k-home-title">@L["Home.Welcome.SearchTitle"]</h2>
-            <form class="k-home-form" method="get" action="/intel" role="search">
-                <k-field label="@L["Home.Welcome.SearchLabel"]">
-                    <input id="home-search" name="q" type="search" autocomplete="off" spellcheck="false" dir="auto" maxlength="100" required />
-                </k-field>
-                <k-button type="submit" kind="glass">@L["Search.Submit"]</k-button>
-            </form>
-        </k-card>
-    </div>
+    <partial name="~/Features/Home/Views/Home/_Welcome.cshtml" model="Model" />
     return;
 }
 
 @{
+    // The chronicle strip (recent events as chips): a controller sets ViewData[ChronicleItem.ViewDataKey]; it is drawn once, under the page header.
+    var chronicle = ViewData[ChronicleItem.ViewDataKey] as IReadOnlyList<ChronicleItem>;
     // A signed-in visitor is told whose kingdom this is (theirs or the site's) and where to change it.
-    var showWhose = Visitor.IsSignedIn && Visitor.UserId is not null;
+    var showWhose = Visitor.IsSignedIn && Visitor.UserId is not null && page.Kid is not null;
     Func<object?, IHtmlContent> whose =
-        @<span data-home-personal="@(Model.Personal ? "true" : "false")">
-            @L[Model.Personal ? "Home.Whose.Yours" : "Home.Whose.Site", Inv(Model.Kid!.Value)]
-            <a href="/account#acct-home">@L[Model.Personal ? "Home.Whose.Change" : "Home.Whose.Set"]</a>
+        @<span data-home-personal="@(page.Personal ? "true" : "false")">
+            @L[page.Personal ? "Home.Whose.Yours" : "Home.Whose.Site", Inv(page.Kid ?? 0)]
+            <a href="/account#acct-home">@L[page.Personal ? "Home.Whose.Change" : "Home.Whose.Set"]</a>
         </span>;
-    var canLookUp = await Access.GateAsync("player.lookup", Context.RequestAborted) is not Kingshot_Utils.Features.Access.FeatureGate.Hidden;
-}
-@{
     // This device's last kingdom (DC-6) says so, to every visitor, with a way to pick another.
-    var isRemembered = Model.Source == Kingshot_Utils.Features.Entry.EntrySource.Remembered;
+    var isRemembered = page.Source == Kingshot_Utils.Features.Entry.EntrySource.Remembered;
     Func<object?, IHtmlContent> remembered =
         @<span data-home-remembered>
-            @L["Home.Whose.Remembered", Inv(Model.Kid!.Value)]
+            @L["Home.Whose.Remembered", Inv(page.Kid ?? 0)]
             <a href="/kingdoms#kingdom-kid">@L["Home.Whose.Change"]</a>
         </span>;
 }
 <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Home.Title"].Value, LeadContent: isRemembered ? remembered(null) : showWhose ? whose(null) : null)' />
+
+@* ---------------------------------------------------------------- notices: the player moved kingdom, and the one-time "linked" line *@
+@if (Model.MovedNotice || Model.JustLinked)
+{
+    <div class="k-home-notices" data-home-notices>
+        @if (Model.MovedNotice && Model.Me.Kingdom is { OwnKid: { } ownKid, Kid: var chosenKid })
+        {
+            <div class="k-notice k-notice--info" role="status" data-home-moved>
+                <span class="k-notice__dot" aria-hidden="true"></span>
+                <p class="k-notice__text">@L["Me.Moved", Inv(ownKid)]</p>
+                <form method="post" action="/account/home" class="k-home-notice-form">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="clear" value="true" />
+                    <k-button type="submit" size="sm">@L["Home.Moved.Follow"]</k-button>
+                </form>
+                <a class="k-notice__link" href="/account#acct-home">@L["Home.Moved.Keep", Inv(chosenKid)]</a>
+            </div>
+        }
+        @if (Model.JustLinked)
+        {
+            var linkedName = Model.Me.Governor?.Nickname ?? Model.Me.Governor?.GovernorId ?? "";
+            <partial name="K/_Notice" model='new KNoticeVm("success", L["Home.Linked", linkedName].Value, null)' />
+            @if (Model.CheckLater)
+            {
+                <partial name="K/_Notice" model='new KNoticeVm("info", L["Home.First.CheckLater"].Value, null)' />
+            }
+        }
+    </div>
+}
 
 @if (chronicle is { Count: > 0 } && !Context.Items.ContainsKey(ChronicleItem.ShownItem))
 {
     <partial name="K/_Chronicle" model="chronicle" />
 }
 
-<div class="k-home">
+<div class="k-home" data-home-mode="@Model.Mode.ToString().ToLowerInvariant()">
 
-@* ---------------------------------------------------------------- the War Room: status, countdowns, phase bar, KvK *@
-<partial name="_WarRoom" model="Model" />
+@if (Model.Mode == HomeMode.FirstRun && Model.FirstRun is { } firstRun)
+{
+    <partial name="_FirstRun" model="firstRun" />
+}
+
+@if (Model.Mode == HomeMode.KingdomBriefing && Visitor.IsSignedIn && Model.DashboardGate is not FeatureGate.Hidden and not FeatureGate.Allowed)
+{
+    <partial name="_FeatureGate" model="Model.DashboardGate" />
+}
+
+@if (page.Configured)
+{
+    @* ------------------------------------------------------------ the War Room: status, countdowns, phase bar, KvK (removed by S9-c) *@
+    <partial name="_WarRoom" model="page" />
+}
 
 <div class="k-home-cols">
 <div class="k-home-main">
 
-@* ---------------------------------------------------------------- gift card *@
-@if (Model.Gift is { } gift)
+@if (Model.Mode == HomeMode.Command)
 {
-    var giftLabel = gift.GovernorName ?? Model.You?.Model?.GovernorId ?? string.Empty;
-    <partial name="_GiftCard" model="(gift, giftLabel)" />
+    <partial name="_MyPlayer" model="Model.Player" />
 }
 
-<partial name="_LinkedPlayer" model="Model" />
+@if (Model.Mode is HomeMode.KingdomBriefing or HomeMode.FirstRun)
+{
+    <partial name="_KingdomBriefing" model="(Model.Kingdom, Visitor.IsSignedIn)" />
+}
 
-@* ---------------------------------------------------------------- intel *@
-<partial name="_IntelFeed" model="Model" />
+@if (Model.Mode == HomeMode.Command && Model.Alerts.State != SectionState.Hidden)
+{
+    @* ---------------------------------------------------------------- alerts from my targets, with the "since your last visit" divider (S9-d) *@
+    <partial name="_TargetAlerts" model="Model.Alerts" />
+}
+
+@* ---------------------------------------------------------------- gift card (the same answer as /gift-codes) *@
+@if (Model.Gift is { State: not SectionState.Hidden } giftSection)
+{
+    if (giftSection.Model is { } giftCard)
+    {
+        <partial name="_GiftCard" model="(giftCard, Model.ClaimNotice, Model.ClaimPollSeconds)" />
+    }
+    else
+    {
+        <p class="k-home-muted" data-home-failed>@L["Home.Section.Failed"]</p>
+    }
+}
+
+@if (page.Configured && Model.Mode != HomeMode.Command)
+{
+    @* ---------------------------------------------------------------- Kingdom watch: the Featured movers for visitors with no targets of their own (S9-d) *@
+    <partial name="_KingdomWatch" model="page" />
+}
 
 </div>
 <div class="k-home-side">
 
-@* ---------------------------------------------------------------- find a player (suggestions while typing) *@
-@if (canLookUp)
+@if (page.Configured)
 {
-    <k-card kind="glass" class="k-home-panel k-home-find" aria-labelledby="home-find-title" data-home-find>
-        <h2 id="home-find-title" class="k-home-title">@L["Home.FindTitle"]</h2>
-        <partial name="~/Features/Search/Views/Intel/_SearchField.cshtml" model="@((string?)null)" view-data='new ViewDataDictionary(ViewData) { ["IntelType"] = "players" }' />
-    </k-card>
+    <partial name="_AllianceTools" model="page" />
 }
 
-<partial name="_AllianceTools" model="Model" />
-
 </div>
 </div>
 
-<partial name="_KingdomFold" model="Model" />
+@if (page.Configured)
+{
+    <partial name="_KingdomFold" model="page" />
+}
 </div>

@@ -168,14 +168,15 @@ public static class PrivacyCatalog
         Table("refresh_log", Me, StoreGroups.Activity, StoreDescriptor.Setting("RefreshLogRetentionDays"), clearable: true),
         Table("user_recent_search", Me, StoreGroups.Activity, StoreDescriptor.CatalogKey("search.recents_retention_days"), clearable: true),
         Table("user_nav_seen", Me, StoreGroups.Activity, A, clearable: true),
+        Table("user_home_visit", Me, StoreGroups.Activity, A, clearable: true),
+        Table("user_targets", Me, StoreGroups.Activity, A),
+        Table("user_target_groups", Me, StoreGroups.Activity, A),
+        Table("target_alerts", Me, StoreGroups.Activity, StoreDescriptor.CatalogKey("targets.alerts_keep_days")),
         Table("notification_message", Me, StoreGroups.Activity, StoreDescriptor.CatalogKey("notify.inbox.retention_days")),
         Table("notification_delivery", Me, StoreGroups.Activity, StoreDescriptor.CatalogKey("notify.log.retention_days")),
         Table("notification_pref", Me, StoreGroups.Activity, A),
         Table("notification_user_settings", Me, StoreGroups.Activity, A),
         Table("push_subscription", Me, StoreGroups.Activity, A),
-        Table("user_targets", Me, StoreGroups.Activity, A),
-        Table("user_target_groups", Me, StoreGroups.Activity, A),
-        Table("target_alerts", Me, StoreGroups.Activity, StoreDescriptor.CatalogKey("targets.alerts_keep_days")),
     ];
 
     private const string SessionRuleValue = StoreDescriptor.SessionRule;

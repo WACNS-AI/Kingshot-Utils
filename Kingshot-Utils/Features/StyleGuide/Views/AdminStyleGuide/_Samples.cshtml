@@ -225,6 +225,18 @@
     </div>
 </section>
 
+<section class="k-sg-section" aria-labelledby="@(p)brief" data-sg="brief">
+    <h3 class="k-sg-title" id="@(p)brief">@L["StyleGuide.Brief"]</h3>
+    <ol class="k-brief">
+        <partial name="K/_BriefCard" model='new KBriefCardVm("#" + p + "brief", "battle", L["StyleGuide.Brief.Kvk.Top"].Value, L["StyleGuide.Brief.Kvk.Title"].Value, L["StyleGuide.Brief.Kvk.Meta"].Value, L["StyleGuide.Brief.Kvk.Go"].Value, true, "kvk")' />
+        <partial name="K/_BriefCard" model='new KBriefCardVm("#" + p + "brief", "gift", L["StyleGuide.Brief.Codes.Top"].Value, L["StyleGuide.Brief.Codes.Title"].Value, L["StyleGuide.Brief.Codes.Meta"].Value, L["StyleGuide.Brief.Codes.Go"].Value, true, "codes")' />
+        <partial name="K/_BriefCard" model='new KBriefCardVm("#" + p + "brief", "win", L["StyleGuide.Brief.Signup.Top"].Value, L["StyleGuide.Brief.Signup.Title"].Value, null, L["StyleGuide.Brief.Signup.Go"].Value, false, "signup")' />
+    </ol>
+    <div class="k-sg-grid k-sg-stage">
+        <partial name="K/_Ring" model='new KRingVm(92, "8%", L["StyleGuide.Brief.Ring.Small"].Value, L["StyleGuide.Brief.Ring.Label"].Value, 88, 1)' />
+    </div>
+</section>
+
 <section class="k-sg-section" aria-labelledby="@(p)rows" data-sg="row">
     <h3 class="k-sg-title" id="@(p)rows">@L["StyleGuide.K.Rows"]</h3>
     <k-card>

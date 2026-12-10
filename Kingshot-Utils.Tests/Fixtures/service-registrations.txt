@@ -109,6 +109,8 @@ Kingshot_Utils.Features.Accounts.CurrentVisitor
     Scoped factory
 Kingshot_Utils.Features.Accounts.GovernorClaimStore
     Singleton Kingshot_Utils.Features.Accounts.GovernorClaimStore
+Kingshot_Utils.Features.Accounts.GovernorLinkFlow
+    Scoped Kingshot_Utils.Features.Accounts.GovernorLinkFlow
 Kingshot_Utils.Features.Accounts.GovernorLinkStore
     Singleton Kingshot_Utils.Features.Accounts.GovernorLinkStore
 Kingshot_Utils.Features.Accounts.HomeKingdomResolver
@@ -271,6 +273,12 @@ Kingshot_Utils.Features.Home.HomeFeedService
     Scoped Kingshot_Utils.Features.Home.HomeFeedService
 Kingshot_Utils.Features.Home.HomeService
     Scoped Kingshot_Utils.Features.Home.HomeService
+Kingshot_Utils.Features.Home.IHomeVisits
+    Singleton Kingshot_Utils.Features.Home.HomeVisits
+Kingshot_Utils.Features.Home.IMyCommand
+    Scoped factory
+Kingshot_Utils.Features.Home.MyCommandService
+    Scoped Kingshot_Utils.Features.Home.MyCommandService
 Kingshot_Utils.Features.Images.ImageStore
     Singleton Kingshot_Utils.Features.Images.ImageStore
 Kingshot_Utils.Features.Insights.IInsightEngine
@@ -439,6 +447,10 @@ Kingshot_Utils.Features.Privacy.IPrivacyStore
     Singleton factory
     Singleton factory
     Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
 Kingshot_Utils.Features.Privacy.PrivacyService
     Singleton Kingshot_Utils.Features.Privacy.PrivacyService
 Kingshot_Utils.Features.Privacy.RemovalReceiptSweep
@@ -447,6 +459,8 @@ Kingshot_Utils.Features.Quota.IQuotaConsumer
     Singleton Kingshot_Utils.Crawler.CrawlerQuotaConsumer
     Singleton Kingshot_Utils.Features.GiftCodes.Redeem.RosterSyncQuotaConsumer
     Singleton Kingshot_Utils.Features.History.SnapshotQuotaConsumer
+    Singleton Kingshot_Utils.Features.Home.HomeFirstRunLinkQuotaConsumer
+    Singleton Kingshot_Utils.Features.Home.HomePageQuotaConsumer
     Singleton Kingshot_Utils.Features.Intel.Targets.TargetsQuotaConsumer
     Singleton Kingshot_Utils.Features.Intel.Troops.TroopsQuotaConsumer
     Singleton Kingshot_Utils.Features.Quota.VisitorsQuotaConsumer
