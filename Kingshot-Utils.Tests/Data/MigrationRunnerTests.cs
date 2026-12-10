@@ -21,6 +21,7 @@ public class MigrationRunnerTests
                 "verification_images",
                 "verification_attempts",
                 "eligibility_rules",
+                "push_subscription",
                 "notification_delivery",
                 "notification_message",
                 "notification_pref",

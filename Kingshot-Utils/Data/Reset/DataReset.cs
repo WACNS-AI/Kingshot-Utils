@@ -76,6 +76,7 @@ public static class DataGroups
         "notification_pref",
         "notification_user_settings",
         "notification_template",
+        "push_subscription",
         "advisor_accounts",
         "watchlist",
         "gift_code_players",
