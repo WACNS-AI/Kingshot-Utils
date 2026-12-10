@@ -312,6 +312,8 @@ public sealed class PushPipelineTests
         var html = await (await s.GetAsync("/notifications/settings")).Content.ReadAsStringAsync();
         Assert.Contains("data-push-card", html);
         Assert.Contains("notify-push.js", html);
+        var script = await (await s.GetAsync("/js/k/notify-push.js")).Content.ReadAsStringAsync();
+        Assert.DoesNotContain("sessionStorage", script, StringComparison.Ordinal); // a per-tab "synced" marker would outlive a sign-out and keep the device on the old account
         Assert.Contains("Chrome on Android", html);
         Assert.Contains("/notifications/push/remove", html);
         Assert.DoesNotContain("fcm.googleapis.com", html, StringComparison.Ordinal); // the endpoint is a secret and never in a page

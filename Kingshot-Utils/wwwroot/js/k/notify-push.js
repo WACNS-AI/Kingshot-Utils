@@ -101,9 +101,9 @@ async function run() {
                 await sub.unsubscribe();
                 await post(card.dataset.pushUnsubscribe, { endpoint: oldEndpoint }).catch(() => {});
                 await subscribe(registration, config.publicKey);
-            } else if (!sessionStorage.getItem("kPushSynced")) {
-                // Once per visit, tell the server about this device in case it lost the row.
-                sessionStorage.setItem("kPushSynced", "1");
+            } else {
+                // On every visit, tell the server about this device in case it lost the row. This also hands the device to the account
+                // that is signed in now (a shared phone), so no per-tab marker is kept: one would outlive a sign-out.
                 await post(card.dataset.pushSubscribe, sub.toJSON());
             }
             return show("on");
