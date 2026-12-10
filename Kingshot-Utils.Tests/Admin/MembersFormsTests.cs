@@ -495,8 +495,9 @@ public class MembersFormsTests
         const string url = "/admin/removals";
 
         var html = await PageAsync(owner, url);
-        Assert.Equal([Token], RenderedForm.One(html, $"/admin/removals/{accept}/accept").Names);
-        Assert.Equal([Token], RenderedForm.One(html, $"/admin/removals/{reject}/reject").Names);
+        // Accept and reject each carry the optional note to the requester (shown on the private status page).
+        Assert.Equal([Token, "note"], RenderedForm.One(html, $"/admin/removals/{accept}/accept").Names);
+        Assert.Equal([Token, "note"], RenderedForm.One(html, $"/admin/removals/{reject}/reject").Names);
         Assert.True(RenderedForm.One(html, $"/admin/removals/{accept}/accept").InsideConfirm, "accept removes a player: it must ask first");
         Assert.True(RenderedForm.One(html, $"/admin/removals/{reject}/reject").InsideConfirm, "reject must ask first");
 

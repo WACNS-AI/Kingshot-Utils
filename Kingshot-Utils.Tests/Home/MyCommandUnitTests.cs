@@ -225,6 +225,51 @@ public class MyCommandUnitTests
         Assert.Equal("1234.6% in K241 on 3 Dec for NVA; .", text);
     }
 
+    private sealed class MapLocalizer(Dictionary<string, string> texts) : IStringLocalizer
+    {
+        public LocalizedString this[string name] =>
+            texts.TryGetValue(name, out var v) ? new(name, v) : new(name, name, resourceNotFound: true);
+
+        public LocalizedString this[string name, params object[] arguments] =>
+            new(name, string.Format(CultureInfo.InvariantCulture, this[name].Value, arguments));
+
+        public IEnumerable<LocalizedString> GetAllStrings(bool includeParentCultures) => [];
+    }
+
+    [Fact]
+    public void A_text_with_named_holes_is_filled_without_the_localizers_own_formatting()
+    {
+        // The localizer's own formatting would throw on "{days}"; the thin-history line on My player goes through RenderKey for that reason.
+        var l = new MapLocalizer(new() { ["Insight.Trend.Unknown"] = "Not enough history yet ({days} days stored)" });
+        Assert.Throws<FormatException>(() => l["Insight.Trend.Unknown", "3"]);
+        var text = HomeVerdictText.RenderKey(l, "Insight.Trend.Unknown", new Dictionary<string, object?> { ["days"] = 3 }, CultureInfo.GetCultureInfo("en"));
+        Assert.Equal("Not enough history yet (3 days stored)", text);
+    }
+
+    [Fact]
+    public void The_metric_hole_is_written_in_the_visitors_language()
+    {
+        var l = new MapLocalizer(new() { ["Insight.Pct.Top"] = "Top {top}% of K{kid} by {metric}", ["Insight.Metric.power"] = "القوة" });
+        var args = new Dictionary<string, object?> { ["top"] = 8, ["kid"] = 241, ["metric"] = "power" };
+        Assert.Equal("Top 8% of K241 by القوة", HomeVerdictText.RenderKey(l, "Insight.Pct.Top", args, CultureInfo.GetCultureInfo("en")));
+        args["metric"] = "unknown_metric";
+        Assert.Equal("Top 8% of K241 by unknown_metric", HomeVerdictText.RenderKey(l, "Insight.Pct.Top", args, CultureInfo.GetCultureInfo("en")));
+    }
+
+    [Theory]
+    [InlineData(false, true, true, "percentile")]
+    [InlineData(true, false, true, "projection")]
+    [InlineData(true, true, false, "anomaly")]
+    public void A_verdict_whose_own_insight_gate_is_closed_is_dropped_before_the_count_limit(bool pct, bool proj, bool anom, string dropped)
+    {
+        Verdict V(string id) => VerdictFactory.Create(id, VerdictSeverity.Neutral, "k", new Dictionary<string, object?>());
+        var all = new[] { V("percentile"), V("projection"), V("anomaly"), V("trend") };
+        var kept = MyPlayerBuilder.Gated(all, pct, proj, anom).Select(v => v.Id).ToList();
+        Assert.DoesNotContain(dropped, kept);
+        Assert.Equal(3, kept.Count);
+        Assert.Contains("trend", kept);
+    }
+
     [Theory]
     [InlineData(VerdictSeverity.Good, "Home.Sev.Good")]
     [InlineData(VerdictSeverity.Neutral, "Home.Sev.Neutral")]

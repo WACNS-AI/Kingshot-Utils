@@ -167,7 +167,7 @@ public sealed class BriefingService(
             {
                 var start = BriefingText.AsUtc(next.StartsUtc);
                 nextText = l["Home.Brief.Empty.Next", BriefSource.Title(l, next), BriefingText.Local(start, ctx.Me), BriefingText.Utc(start)].Value;
-                nextHref = "/schedule";
+                nextHref = "/events";
             }
         }
         else
@@ -193,7 +193,7 @@ public sealed class BriefingService(
             await settings.GetAsync(HomeSettings.GreetingAfternoonFrom, ct),
             await settings.GetAsync(HomeSettings.GreetingEveningFrom, ct)
         );
-        return l["Home.Brief.Greeting." + hours.PartOf(BriefingText.LocalHour(ctx.Now, ctx.Me)), name].Value;
+        return l["Home.Brief.Greeting." + hours.PartOf(BriefingText.LocalHour(ctx.Now, ctx.Me)), BriefingText.Isolate(name)].Value;
     }
 
     /// <summary>A live KvK prep day; else a live schedule item of my kingdom; else the next item within <c>home.brief.pill_next_hours</c>; else none.</summary>

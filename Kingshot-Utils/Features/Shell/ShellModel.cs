@@ -43,6 +43,9 @@ public sealed record ShellModel(
     /// <summary>The header strip under the header (reset countdown and today's events); null when it is off, hidden here or has nothing to show.</summary>
     public DayStripVm? DayStrip { get; init; }
 
+    /// <summary>False when the owner switched the live edge line (<c>kvk.warroom.chrome_glow</c>) off: the mood still tints the aurora.</summary>
+    public bool LiveEdge { get; init; } = true;
+
     public bool SignedIn => UserId is not null;
 
     public string? HomeKid => Home?.Kid.ToString(CultureInfo.InvariantCulture);

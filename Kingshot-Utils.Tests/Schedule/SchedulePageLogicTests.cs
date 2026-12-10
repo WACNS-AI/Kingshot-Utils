@@ -133,6 +133,10 @@ public class SchedulePageLogicTests
             new HashSet<ScheduleKind> { ScheduleKind.BearHunt, ScheduleKind.OwnerEvent, ScheduleKind.ApiEvent },
             SchedulePageLogic.QueryKinds(new HashSet<string> { "bear", "kingdom" })
         );
+        Assert.Equal(
+            new HashSet<ScheduleKind> { ScheduleKind.ApiEvent, ScheduleKind.OwnerEvent },
+            SchedulePageLogic.QueryKinds(new HashSet<string> { "kingdom" })
+        );
     }
 
     [Fact]

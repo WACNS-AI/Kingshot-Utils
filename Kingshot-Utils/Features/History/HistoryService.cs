@@ -173,8 +173,16 @@ public sealed class HistoryService(
         {
             try
             {
-                var list = await QuietMembersAsync(kid.ToString(CultureInfo.InvariantCulture) + "/" + tag, new QuietPaging(null, null, null, new HashSet<string>(), 1), ct);
-                if (list is { HasRoster: true, Selected: { } picked, Groups.Count: > 0 } && picked.Kid == kid && string.Equals(picked.Tag, tag, StringComparison.OrdinalIgnoreCase))
+                var list = await QuietMembersAsync(
+                    kid.ToString(CultureInfo.InvariantCulture) + "/" + tag,
+                    new QuietPaging(null, null, null, new HashSet<string>(), 1),
+                    ct
+                );
+                if (
+                    list is { HasRoster: true, Selected: { } picked, Groups.Count: > 0 }
+                    && picked.Kid == kid
+                    && string.Equals(picked.Tag, tag, StringComparison.OrdinalIgnoreCase)
+                )
                     quiet = (int)list.Groups[0].Total;
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
@@ -192,6 +200,34 @@ public sealed class HistoryService(
         var s = await settings.GetAsync(ct);
         var days = await store.KingdomAsync(kid, Today.AddDays(-7 - s.HistoryBaselineToleranceDays), ct);
         return HistoryMath.Change(days.Select(d => new Point(d.Day, d.Power)).ToList(), Today, 7, s.HistoryBaselineToleranceDays);
+    }
+
+    /// <summary>
+    /// The latest power, 7-day change and latest snapshot day of several kingdoms (My targets). One query per kingdom: the page lists at most
+    /// <c>targets.max_per_user</c> targets, and a kingdom series is a few dozen rows. Keyed by kingdom; a kingdom with no stored day has nulls.
+    /// </summary>
+    public async Task<IReadOnlyDictionary<int, WatchedChange>> WatchedKingdomChangesAsync(
+        IReadOnlyCollection<int> kids,
+        CancellationToken ct
+    )
+    {
+        var result = new Dictionary<int, WatchedChange>();
+        if (kids.Count == 0)
+            return result;
+        var s = await settings.GetAsync(ct);
+        foreach (var kid in kids.Distinct())
+        {
+            var days = await store.KingdomAsync(kid, Today.AddDays(-7 - s.HistoryBaselineToleranceDays), ct);
+            var last = days.LastOrDefault();
+            result[kid] = new WatchedChange(
+                null,
+                last?.Power,
+                HistoryMath.Change(days.Select(d => new Point(d.Day, d.Power)).ToList(), Today, 7, s.HistoryBaselineToleranceDays),
+                last?.Day
+            );
+        }
+
+        return result;
     }
 
     /// <summary>The 7-day change of a watched player, for the watchlist.</summary>
@@ -230,9 +266,15 @@ public sealed class HistoryService(
             return result;
         var unknown = players.Where(p => p.Uid is null).Select(p => p.GovernorId).Distinct().ToList();
         var found = await store.UidsOfGovernorsAsync(unknown, ct);
-        var uidOf = players.DistinctBy(p => p.GovernorId).ToDictionary(p => p.GovernorId, p => p.Uid ?? (found.TryGetValue(p.GovernorId, out var u) ? u : (long?)null));
+        var uidOf = players
+            .DistinctBy(p => p.GovernorId)
+            .ToDictionary(p => p.GovernorId, p => p.Uid ?? (found.TryGetValue(p.GovernorId, out var u) ? u : (long?)null));
         var s = await settings.GetAsync(ct);
-        var series = await store.PlayerSeriesAsync(uidOf.Values.OfType<long>().Distinct().ToList(), Today.AddDays(-7 - s.HistoryBaselineToleranceDays), ct);
+        var series = await store.PlayerSeriesAsync(
+            uidOf.Values.OfType<long>().Distinct().ToList(),
+            Today.AddDays(-7 - s.HistoryBaselineToleranceDays),
+            ct
+        );
         foreach (var (gid, uid) in uidOf)
         {
             if (uid is not { } u)
@@ -267,10 +309,16 @@ public sealed class HistoryService(
             .GroupBy(a => (a.Kid, a.Tag))
             .ToDictionary(
                 g => g.Key,
-                g => g.Select(a => a.Aid).FirstOrDefault(x => x is not null) ?? (found.TryGetValue((g.Key.Kid, g.Key.Tag), out var f) ? f : (long?)null)
+                g =>
+                    g.Select(a => a.Aid).FirstOrDefault(x => x is not null)
+                    ?? (found.TryGetValue((g.Key.Kid, g.Key.Tag), out var f) ? f : (long?)null)
             );
         var s = await settings.GetAsync(ct);
-        var series = await store.AllianceSeriesAsync(aidOf.Values.OfType<long>().Distinct().ToList(), Today.AddDays(-7 - s.HistoryBaselineToleranceDays), ct);
+        var series = await store.AllianceSeriesAsync(
+            aidOf.Values.OfType<long>().Distinct().ToList(),
+            Today.AddDays(-7 - s.HistoryBaselineToleranceDays),
+            ct
+        );
         foreach (var ((kid, tag), aid) in aidOf)
         {
             if (aid is not { } a || !series.TryGetValue(a, out var days) || days.Count == 0)
@@ -300,9 +348,15 @@ public sealed class HistoryService(
             return result;
         var unknown = players.Where(p => p.Uid is null).Select(p => p.GovernorId).Distinct().ToList();
         var found = await store.UidsOfGovernorsAsync(unknown, ct);
-        var uidOf = players.DistinctBy(p => p.GovernorId).ToDictionary(p => p.GovernorId, p => p.Uid ?? (found.TryGetValue(p.GovernorId, out var u) ? u : (long?)null));
+        var uidOf = players
+            .DistinctBy(p => p.GovernorId)
+            .ToDictionary(p => p.GovernorId, p => p.Uid ?? (found.TryGetValue(p.GovernorId, out var u) ? u : (long?)null));
         var s = await settings.GetAsync(ct);
-        var series = await store.PlayerSeriesAsync(uidOf.Values.OfType<long>().Distinct().ToList(), Today.AddDays(-7 - s.HistoryBaselineToleranceDays), ct);
+        var series = await store.PlayerSeriesAsync(
+            uidOf.Values.OfType<long>().Distinct().ToList(),
+            Today.AddDays(-7 - s.HistoryBaselineToleranceDays),
+            ct
+        );
         foreach (var (gid, uid) in uidOf)
         {
             if (uid is not { } u)
@@ -341,10 +395,16 @@ public sealed class HistoryService(
             .GroupBy(a => (a.Kid, a.Tag))
             .ToDictionary(
                 g => g.Key,
-                g => g.Select(a => a.Aid).FirstOrDefault(x => x is not null) ?? (found.TryGetValue((g.Key.Kid, g.Key.Tag), out var f) ? f : (long?)null)
+                g =>
+                    g.Select(a => a.Aid).FirstOrDefault(x => x is not null)
+                    ?? (found.TryGetValue((g.Key.Kid, g.Key.Tag), out var f) ? f : (long?)null)
             );
         var s = await settings.GetAsync(ct);
-        var series = await store.AllianceSeriesAsync(aidOf.Values.OfType<long>().Distinct().ToList(), Today.AddDays(-7 - s.HistoryBaselineToleranceDays), ct);
+        var series = await store.AllianceSeriesAsync(
+            aidOf.Values.OfType<long>().Distinct().ToList(),
+            Today.AddDays(-7 - s.HistoryBaselineToleranceDays),
+            ct
+        );
         foreach (var ((kid, tag), aid) in aidOf)
         {
             var days = aid is { } a && series.TryGetValue(a, out var d) ? d : [];
@@ -482,7 +542,8 @@ public sealed class HistoryService(
             .Where(m => m.Member.GovernorId is not null)
             .Select(m => m.Member.GovernorId!.Value.ToString(CultureInfo.InvariantCulture))
             .ToList();
-        IReadOnlyDictionary<string, Kingshot_Utils.Features.Events.Reliability> reliability = new Dictionary<string, Kingshot_Utils.Features.Events.Reliability>();
+        IReadOnlyDictionary<string, Kingshot_Utils.Features.Events.Reliability> reliability =
+            new Dictionary<string, Kingshot_Utils.Features.Events.Reliability>();
         if (signups is not null && gids.Count > 0)
         {
             var min = Math.Max(1, s.EventReliabilityMinEvents);

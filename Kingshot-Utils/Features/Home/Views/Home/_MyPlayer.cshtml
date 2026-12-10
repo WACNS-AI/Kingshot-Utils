@@ -88,7 +88,7 @@
         }
         else
         {
-            var power7 = p.Power7dPct is { } d7 ? Signed(d7) + " 7d" : null;
+            var power7 = p.Power7dPct is { } d7 ? L["Home.Me.Power7d", Signed(d7)].Value : null;
             var rankValue = p.AllianceRank is { } rank ? "#" + Inv(rank) : null;
             <div class="k-home-tiles" data-home-tiles>
                 <partial name="K/_Stat" model='new KStatVm(L["Home.Power"].Value, Plain(p.Power), power7, p.Power7dPct is { } s7 ? Math.Sign(s7) : 0, p.Spark.Count > 1 ? p.Spark : null)' />
@@ -115,7 +115,7 @@
 
             @if (p.Thin)
             {
-                <p class="k-home-muted" data-home-thin>@L["Insight.Trend.Unknown", Inv(p.StoredDays)]</p>
+                <p class="k-home-muted" data-home-thin>@HomeVerdictText.RenderKey(L, "Insight.Trend.Unknown", new Dictionary<string, object?> { ["days"] = p.StoredDays }, CultureInfo.CurrentCulture)</p>
             }
             else
             {

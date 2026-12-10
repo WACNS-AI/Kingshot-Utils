@@ -38,7 +38,7 @@ public class DayStripBuilderTests
         public Task SaveAsync(SiteSettings s, CancellationToken ct = default) => Task.CompletedTask;
     }
 
-    private sealed class FakeSchedule(IReadOnlyList<ScheduleItem> items, Exception? fails = null) : IScheduleService
+    private sealed class FakeSchedule(IReadOnlyList<ScheduleItem> items, Exception? fails = null, bool partial = false) : IScheduleService
     {
         public List<ScheduleQuery> Queries { get; } = [];
 
@@ -47,7 +47,7 @@ public class DayStripBuilderTests
             Queries.Add(q);
             if (fails is not null)
                 throw fails;
-            return Task.FromResult(new ScheduleResult(items, false, new Dictionary<ScheduleKind, DateTimeOffset?>()));
+            return Task.FromResult(new ScheduleResult(items, partial, new Dictionary<ScheduleKind, DateTimeOffset?>()));
         }
 
         public Task<ScheduleItem?> FindAsync(string itemKey, CancellationToken ct) => throw new NotSupportedException();
@@ -170,6 +170,7 @@ public class DayStripBuilderTests
         Assert.NotNull(vm);
         Assert.NotNull(vm!.Countdown);
         Assert.Empty(vm.Chips);
+        Assert.False(vm.ShowToday);
         Assert.Empty(schedule.Queries);
     }
 
@@ -192,6 +193,8 @@ public class DayStripBuilderTests
         Assert.Equal(GameCalendarService.ResetPeriodSeconds, vm!.Countdown!.RepeatSeconds);
         Assert.False(vm.Countdown.ReloadAtZero);
         Assert.False(vm.Countdown.ShowDays);
+        // On every page: the minute line is not a live region, so it is never announced by itself.
+        Assert.False(vm.Countdown.Announce);
         Assert.Equal(new DateTime(2026, 12, 11, 0, 0, 0, DateTimeKind.Utc), vm.Countdown.TargetUtc);
     }
 
@@ -205,6 +208,23 @@ public class DayStripBuilderTests
         Assert.NotNull(vm);
         Assert.NotNull(vm!.Countdown);
         Assert.Empty(vm.Chips);
+        Assert.False(vm.ShowToday);
+    }
+
+    [Fact]
+    public async Task Nothing_today_says_so_but_a_failed_source_with_nothing_back_shows_the_reset_block_alone()
+    {
+        var empty = await Builder(new FakeSchedule([])).BuildAsync(Visitor, default);
+        Assert.True(empty!.ShowToday);
+        Assert.Empty(empty.Chips);
+
+        var partialEmpty = await Builder(new FakeSchedule([], partial: true)).BuildAsync(Visitor, default);
+        Assert.False(partialEmpty!.ShowToday);
+
+        // A source failed but others answered: what came back is shown.
+        var partialSome = await Builder(new FakeSchedule([Item("Bear", Noon.AddHours(1))], partial: true)).BuildAsync(Visitor, default);
+        Assert.True(partialSome!.ShowToday);
+        Assert.Single(partialSome.Chips);
     }
 
     [Fact]
@@ -230,6 +250,7 @@ public class DayStripBuilderTests
 
         Assert.Empty(schedule.Queries);
         Assert.Empty(vm!.Chips);
+        Assert.False(vm.ShowToday);
     }
 
     [Fact]

@@ -149,8 +149,8 @@ public sealed record FirstRunVm(bool Enabled, string? Flag, string? Query, strin
 public sealed record WelcomeVm(IReadOnlyList<string> Codes, long ActiveCount, DateTime NextResetUtc, ComingUpVm? Next);
 
 /// <summary>
-/// What the page needs besides the sections: whose kingdom it is (the entry context's answer), the first-screen facts, the intel feed (until S9-d
-/// reduces it), the claim notice a redirect carried and the auto-reload the page asks for.
+/// What the page needs besides the sections: whose kingdom it is (the entry context's answer), the first-screen facts, the Kingdom watch rows (S9-d
+/// reduced the feed), the claim notice a redirect carried and the auto-reload the page asks for.
 /// </summary>
 public sealed record HomeFrameVm(bool Configured, int? Kid, string? Tag, Entry.EntrySource? Source, bool Personal)
 {
@@ -159,7 +159,7 @@ public sealed record HomeFrameVm(bool Configured, int? Kid, string? Tag, Entry.E
     /// <summary>The first screen's content when no kingdom is known (<see cref="Configured"/> is false); null otherwise.</summary>
     public WelcomeVm? Welcome { get; init; }
 
-    /// <summary>The intel feed rows, newest first; empty when the feed is off or failed.</summary>
+    /// <summary>The Kingdom watch rows, newest first; empty when the feed is off, failed or not read.</summary>
     public IReadOnlyList<FeedItemVm> Feed { get; init; } = [];
 
     /// <summary>What a press that started no claim run found, from the redirect's whitelisted flag; null otherwise.</summary>
@@ -192,6 +192,9 @@ public sealed record MyCommandVm(
 {
     /// <summary>KvK now (S9-c); Hidden outside the Command mode.</summary>
     public Section<KvkNowVm> KvkNow { get; init; } = Section<KvkNowVm>.Hidden;
+
+    /// <summary>Alerts from my targets with the "since your last visit" divider (S9-d); hidden outside Command mode and when <c>intel.targets</c> is not open.</summary>
+    public Section<HomeAlertsVm> Alerts { get; init; } = Section<HomeAlertsVm>.Hidden;
 }
 
 public interface IMyCommand

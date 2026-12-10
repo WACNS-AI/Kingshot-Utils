@@ -118,12 +118,13 @@ public class WelcomeFirstScreenTests
     }
 
     [Theory]
-    [InlineData("everyone", true)]
-    [InlineData("off", false)]
-    [InlineData("signed-in", false)]
-    [InlineData("plan:supporter", false)]
-    public async Task A_remembered_alliance_loads_on_home_only_where_the_alliance_page_would_open(string access, bool shown)
+    [InlineData("everyone")]
+    [InlineData("off")]
+    [InlineData("signed-in")]
+    [InlineData("plan:supporter")]
+    public async Task A_remembered_alliance_is_named_on_home_and_never_loads_the_alliance_card(string access)
     {
+        // S9-c removed the alliance card from Home: the remembered line stays, and whatever the alliance page's access is, Home draws no alliance section.
         var fake = new FakeMightPulseClient();
         fake.Alliance.Returns(TestFixtures.Load<AllianceDto>("alliance_full.json"));
         fake.Kingdom.Returns(TestFixtures.Load<KingdomDetailDto>("kingdom_boards.json"));
@@ -134,6 +135,6 @@ public class WelcomeFirstScreenTests
         var (_, html) = await GetAsync(f, "/", cookie: $"{KcLastCookie.Name}={KcLastCookie.Format(1241, (1241, "NAM"))}");
 
         Assert.Contains("data-home-remembered", html);
-        Assert.Equal(shown, html.Contains("data-section=\"alliance\"", StringComparison.Ordinal));
+        Assert.DoesNotContain("data-section=\"alliance\"", html);
     }
 }

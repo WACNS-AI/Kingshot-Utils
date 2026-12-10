@@ -94,6 +94,13 @@ public sealed record QuotaFacts(
     /// <summary>A limits check is running now.</summary>
     public bool CapacityChecking { get; init; }
 
+    /// <summary>Distinct players, alliances and kingdoms members track in My targets (Featured entries not counted): the daily job refreshes them up to the caps.</summary>
+    public int TargetPlayers { get; init; }
+
+    public int TargetAlliances { get; init; }
+
+    public int TargetKingdoms { get; init; }
+
     /// <summary>Days in which the observations were taken.</summary>
     public int ObservedDays { get; init; } = 7;
 
@@ -179,6 +186,12 @@ public sealed record QuotaTotals(
     IReadOnlyList<QuotaFinding> Findings
 );
 
+/// <summary>
+/// What the MightPulse data source costs, as typed in admin (<c>quota.data_source_cost_*</c>), with the day's cost and the cost of one call of
+/// daily quota. <see cref="PerCall"/> is null when the daily capacity is not known yet.
+/// </summary>
+public sealed record DataSourceCost(decimal Monthly, string Currency, int DaysPerMonth, decimal PerDay, decimal? PerCall, long DailyCapacity);
+
 public sealed record QuotaPlan(
     QuotaFacts Facts,
     IReadOnlyList<QuotaConsumerPlan> Consumers,
@@ -187,7 +200,8 @@ public sealed record QuotaPlan(
     double WarnPercent,
     double HeadroomPercent,
     bool ApiEnabled,
-    bool WhatIf
+    bool WhatIf,
+    DataSourceCost? DataSource = null
 )
 {
     public QuotaTotals Worst => KvkPrep.Verdict > Normal.Verdict || (KvkPrep.Verdict == Normal.Verdict && (KvkPrep.Percent ?? 0) > (Normal.Percent ?? 0)) ? KvkPrep : Normal;

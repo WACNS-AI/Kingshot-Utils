@@ -17,10 +17,15 @@ public class MigrationRunnerTests
         foreach (
             var table in new[]
             {
+                "user_home_visit",
+                "target_alerts",
+                "user_targets",
+                "user_target_groups",
                 "verification_checks",
                 "verification_images",
                 "verification_attempts",
                 "eligibility_rules",
+                "push_subscription",
                 "notification_delivery",
                 "notification_message",
                 "notification_pref",
@@ -94,6 +99,7 @@ public class MigrationRunnerTests
                 "user_nav_seen",
                 "changelog_entries",
                 "alliance_accent",
+                "feature_use",
             }
         )
             await db.ExecuteAsync($"DROP TABLE {table}");
@@ -105,6 +111,7 @@ public class MigrationRunnerTests
         await db.ExecuteAsync("DROP TABLE auth_providers");
         await db.ExecuteAsync("DROP TABLE stored_resources");
         await db.ExecuteAsync("DROP TABLE refresh_log");
+        await db.ExecuteAsync("DROP TABLE feature_acceptance");
         await db.ExecuteAsync("DROP TABLE feature_access");
         await db.ExecuteAsync("DROP TABLE app_flags");
         await db.ExecuteAsync("DROP TABLE user_plans");
@@ -199,6 +206,15 @@ public class MigrationRunnerTests
                 "0085_gift_receipts",
                 "0086_verification_checks",
                 "0087_gift_source_kingshot_net_api",
+                "0088_removal_receipts",
+                "0089_user_targets",
+                "0090_push_subscription",
+                "0092_user_pref_chat_format",
+                "0094_schedule_view_audience",
+                "0102_user_home_visit",
+                "0104_feature_acceptance",
+                "0105_feature_use",
+                "0107_rebuild_search_fulltext",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );

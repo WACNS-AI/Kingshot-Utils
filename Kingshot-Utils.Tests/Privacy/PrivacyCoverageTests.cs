@@ -68,6 +68,7 @@ public sealed class PrivacyCoverageTests
         [
             typeof(PlayerPrivacy).FullName!,
             typeof(OptOutService).FullName!,
+            typeof(RemovalReceiptSweep).FullName!, // clears contacts and old requests
             typeof(PrivacyController).FullName!, // files the request and reads its status
             "Kingshot_Utils.Features.AdminMembers.Controllers.AdminRemovalsController", // owner accept, reject, undo
         ];

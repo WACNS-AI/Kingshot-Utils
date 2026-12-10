@@ -68,7 +68,7 @@ public static class PageCatalog
         ["scout.search"] = ("scout-search", "player.lookup"),
         ["scout.kingdoms"] = ("kingdoms", null),
         ["scout.compare"] = ("compare", "player.compare"),
-        ["scout.targets"] = ("watchlist", HistoryFeatures.Watchlist),
+        ["scout.targets"] = ("watchlist", "intel.targets"),
         ["kvk.warroom"] = ("kvk", null),
         ["kvk.opponent"] = ("opponent", "kvk.dossier"),
         ["kvk.pairings"] = ("pairings", "kvk.matchups"),

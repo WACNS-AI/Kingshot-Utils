@@ -10,7 +10,7 @@
 @*
     Home (S9-a). One route, one mode per visit (MyCommandVm.Mode): Command (My player and the gift card), FirstRun (one field links the player),
     KingdomBriefing (a kingdom's briefing for someone whose page is not personal), Welcome and NotConfigured (the first screen). KvK now replaced the War
-    Room (S9-c); the intel feed is drawn under the gift card until S9-d replaces it with Alerts from my targets.
+    Room (S9-c); the Kingdom watch (S9-d) is drawn for visitors with no targets of their own.
 *@
 @{
     var page = Model.Frame;
@@ -45,7 +45,7 @@
 
 @if (welcomeMode)
 {
-    <partial name="_Welcome" model="Model" />
+    <partial name="~/Features/Home/Views/Home/_Welcome.cshtml" model="Model" />
     return;
 }
 
@@ -146,10 +146,16 @@ else if (showWhose || isRemembered)
     <partial name="_KingdomBriefing" model="(Model.Kingdom, Visitor.IsSignedIn)" />
 }
 
-@if (page.Configured)
+@if (Model.Mode == HomeMode.Command && Model.Alerts.State != SectionState.Hidden)
 {
-    @* ---------------------------------------------------------------- intel (S9-d replaces it) *@
-    <partial name="_IntelFeed" model="page" />
+    @* ---------------------------------------------------------------- alerts from my targets, with the "since your last visit" divider (S9-d) *@
+    <partial name="_TargetAlerts" model="Model.Alerts" />
+}
+
+@if (page.Configured && Model.Mode != HomeMode.Command)
+{
+    @* ---------------------------------------------------------------- Kingdom watch: the Featured movers for visitors with no targets of their own (S9-d) *@
+    <partial name="_KingdomWatch" model="page" />
 }
 
 </div>

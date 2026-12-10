@@ -7,13 +7,16 @@ using Kingshot_Utils.Features.Entry;
 using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.GiftCodes;
 using Kingshot_Utils.Features.Insights;
+using Kingshot_Utils.Features.Intel.Targets;
 using Kingshot_Utils.Features.Kvk;
 using Kingshot_Utils.Features.Me;
 using Kingshot_Utils.Features.Schedule;
 using Kingshot_Utils.Features.Search;
 using Kingshot_Utils.GameData;
 using Kingshot_Utils.MightPulse;
+using Kingshot_Utils.Localization;
 using Kingshot_Utils.Settings;
+using Microsoft.Extensions.Localization;
 
 namespace Kingshot_Utils.Features.Home;
 
@@ -22,7 +25,7 @@ namespace Kingshot_Utils.Features.Home;
 /// signed-out kingdom briefing). Every section is independent: one that throws becomes <see cref="SectionState.Failed"/> and the page still renders.
 /// The new sections read stored data and SQL only and run inside <see cref="StoredOnly"/>, so opening Home never causes a game-API call through them.
 /// S9-c removed the War Room and the legacy page service: KvK now (stored scores) replaces the War Room's KvK split, the header strip (S7) carries the
-/// reset countdown, and the schedule service is the one source of events. The intel feed stays until S9-d reduces it.
+/// reset countdown, and the schedule service is the one source of events. The Kingdom watch (S9-d) is the reduced feed.
 /// </summary>
 public sealed class MyCommandService(
     IMeAccessor meAccessor,
@@ -38,8 +41,11 @@ public sealed class MyCommandService(
     KvkService kvk,
     HomeFeedService feed,
     GiftCodeStore giftCodes,
-    ISiteSettingsService siteSettings,
+    IMyTargets targets,
+    IHomeVisits visits,
+    IStringLocalizer<SharedResource> l,
     BriefingService briefing,
+    ISiteSettingsService siteSettings,
     TimeProvider time,
     ILogger<MyCommandService> logger
 ) : IMyCommand
@@ -71,10 +77,16 @@ public sealed class MyCommandService(
 
         // The frame (whose kingdom, the first screen's facts, the feed) is built before the stored-only scope: the feed may read its own tables.
         var welcomeMode = mode is HomeMode.Welcome or HomeMode.NotConfigured;
-        var frame = welcomeMode || home is null ? await WelcomeFrameAsync(ct) : await FrameAsync(home, ct);
+        var frame = welcomeMode || home is null ? await WelcomeFrameAsync(ct) : await FrameAsync(home, mode != HomeMode.Command, ct);
+
+        // The visit marker is touched once per Home view of a signed-in member with a player, before the sections are built (S9 section 4.1, step 4).
+        var previousVisit = mode == HomeMode.Command ? await TouchVisitAsync(me, ct) : null;
 
         using var stored = StoredOnly.Use();
         var player = mode == HomeMode.Command ? await GuardAsync("my player", () => PlayerAsync(me, ct)) : Section<MyPlayerVm>.Hidden;
+        var alerts = mode == HomeMode.Command
+            ? await GuardAsync("alerts from my targets", () => AlertsAsync(previousVisit, ct))
+            : Section<HomeAlertsVm>.Hidden;
         var gift = mode is HomeMode.Command or HomeMode.FirstRun or HomeMode.KingdomBriefing
             ? await GuardAsync("gift card", () => GiftAsync(me, ct))
             : Section<GiftCodes.GiftCardVm>.Hidden;
@@ -100,13 +112,14 @@ public sealed class MyCommandService(
         return new MyCommandVm(mode, me, gate, player, gift, kingdom, firstRun, request.JustLinked, request.CheckLater, moved, frame with { RetryAfterSeconds = retryAfter }, hero)
         {
             KvkNow = kvkNow,
+            Alerts = alerts,
         };
     }
 
     // ---------------------------------------------------------------- frame --
 
-    /// <summary>Whose kingdom this is (the entry context's answer), the intel feed and the claim run's poll interval.</summary>
-    private async Task<HomeFrameVm> FrameAsync(EntryKingdom home, CancellationToken ct)
+    /// <summary>Whose kingdom this is (the entry context's answer), the Kingdom watch rows and the claim run's poll interval.</summary>
+    private async Task<HomeFrameVm> FrameAsync(EntryKingdom home, bool withFeed, CancellationToken ct)
     {
         var alliance = await entry.AllianceAsync(ct);
         var tag = alliance is { } a && a.Kid == home.Kid ? a.Tag : null;
@@ -114,7 +127,9 @@ public sealed class MyCommandService(
         IReadOnlyList<FeedItemVm> rows = [];
         try
         {
-            rows = await feed.GetAsync(new Accounts.HomeChoice(home.Kid, tag, personal, home.Source == EntrySource.Remembered), ct);
+            // A signed-in member's movers are their Alerts from my targets (S9-d), so only the Kingdom watch's visitors read the feed.
+            if (withFeed)
+                rows = await feed.GetAsync(new Accounts.HomeChoice(home.Kid, tag, personal, home.Source == EntrySource.Remembered), ct);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -125,7 +140,7 @@ public sealed class MyCommandService(
         return new HomeFrameVm(true, home.Kid, tag, home.Source, personal)
         {
             Feed = rows,
-            ClaimPollSeconds = Math.Max(1, site?.ClaimPollSeconds ?? 5),
+            ClaimPollSeconds = Math.Clamp(site?.ClaimPollSeconds ?? 5, SiteSettings.MinClaimPollSeconds, SiteSettings.MaxClaimPollSeconds),
         };
     }
 
@@ -222,7 +237,14 @@ public sealed class MyCommandService(
             ? Math.Min(await settings.GetAsync(HomeSettings.MeMaxVerdicts, ct), await settings.GetAsync(InsightSettings.MaxVerdicts, ct))
             : 0;
         var ring = percentiles && await settings.GetAsync(HomeSettings.MeShowRing, ct);
-        var options = new MyPlayerOptions(max, ring, await settings.GetAsync(InsightSettings.PercentileTopCutoff, ct));
+        var options = new MyPlayerOptions(
+            max,
+            ring,
+            await settings.GetAsync(InsightSettings.PercentileTopCutoff, ct),
+            percentiles,
+            await access.CanAsync(InsightFeatures.Projections, ct),
+            await access.CanAsync(InsightFeatures.Anomalies, ct)
+        );
         var vm = MyPlayerBuilder.Build(me, insight, options, advisor);
         return new Section<MyPlayerVm>(vm.Stale ? SectionState.Stale : SectionState.Ok, vm, g.DataTime);
     }
@@ -253,6 +275,48 @@ public sealed class MyCommandService(
         }
     }
 
+    // ---------------------------------------------------------------- alerts from my targets --
+
+    /// <summary>A failure to record the visit is logged and the page shows no divider (S9 section 6.6).</summary>
+    private async Task<DateTimeOffset?> TouchVisitAsync(MeContext me, CancellationToken ct)
+    {
+        if (me.UserId is not { } userId)
+            return null;
+        try
+        {
+            return await visits.TouchAsync(userId, time.GetUtcNow(), ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogWarning(ex, "Home: the visit marker could not be recorded");
+            return null;
+        }
+    }
+
+    private async Task<Section<HomeAlertsVm>> AlertsAsync(DateTimeOffset? previousVisit, CancellationToken ct)
+    {
+        if (!await access.CanAsync(MyTargets.FeatureKey, ct))
+            return Section<HomeAlertsVm>.Hidden;
+        var now = time.GetUtcNow();
+        var windowDays = await settings.GetAsync(HomeSettings.AlertsWindowDays, ct);
+        // Read at most home.alerts.fetch_cap: enough to count what is new and to say "See all {n}", never an unbounded list.
+        var fetchCap = await settings.GetAsync(HomeSettings.AlertsFetchCap, ct);
+        var alerts = await targets.AlertsAsync(TargetAlertsSection.Since(now, windowDays), fetchCap, ct);
+        var tracking = alerts.Count > 0 || (await targets.TopAsync(1, ct)).Count > 0;
+        var vm = TargetAlertsSection.Build(
+            l,
+            alerts,
+            await settings.GetAsync(TargetSettings.AlertRosterMaxPerDay, ct),
+            previousVisit,
+            now,
+            await settings.GetAsync(HomeSettings.AlertsMaxRows, ct),
+            windowDays,
+            tracking,
+            capped: alerts.Count >= fetchCap
+        );
+        return Section<HomeAlertsVm>.Ok(vm);
+    }
+
     // ---------------------------------------------------------------- gift card --
 
     private async Task<Section<GiftCodes.GiftCardVm>> GiftAsync(MeContext me, CancellationToken ct)
@@ -274,7 +338,19 @@ public sealed class MyCommandService(
                 await settings.GetAsync(InsightSettings.MaxVerdicts, ct)
             );
             if (max > 0)
-                verdicts.AddRange((await insights.KingdomAsync(kid, ct)).Verdicts.Take(max));
+            {
+                var all = (await insights.KingdomAsync(kid, ct)).Verdicts;
+                verdicts.AddRange(
+                    MyPlayerBuilder
+                        .Gated(
+                            all,
+                            await access.CanAsync(InsightFeatures.Percentiles, ct),
+                            await access.CanAsync(InsightFeatures.Projections, ct),
+                            await access.CanAsync(InsightFeatures.Anomalies, ct)
+                        )
+                        .Take(max)
+                );
+            }
         }
 
         var comingUp = new List<ComingUpVm>();

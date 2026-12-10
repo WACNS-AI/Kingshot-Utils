@@ -81,15 +81,29 @@ public class KingdomsPagesTests
     }
 
     [Fact]
-    public async Task Kingdom_page_counts_up_its_concentration_and_uses_the_v2_shell()
+    public async Task Kingdom_page_uses_the_v2_shell()
     {
         using var f = FactoryWith(WithKingdom());
 
         var (_, html) = await GetAsync(f, "/kingdoms/1241");
 
-        Assert.Contains("data-reveal=\"count\"", html);
         Assert.Contains("class=\"k-card k-card--hero", html);
         Assert.DoesNotContain("kc-hero", html);
+    }
+
+    [Fact]
+    public async Task Kingdom_list_falls_back_to_the_live_page_with_a_notice_when_few_kingdoms_are_stored()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Kingdoms.Returns(TestFixtures.Load<KingdomPage>("kingdoms_page.json"));
+        using var f = FactoryWith(fake);
+
+        var (status, html) = await GetAsync(f, "/kingdoms?sort=players&q=x");
+
+        Assert.Equal(HttpStatusCode.OK, status);
+        // The test database stores no kingdoms, so the list is not ready and the API page shows with the notice.
+        Assert.Contains("data-list-notice", html);
+        Assert.Equal(1, Assert.Single(fake.KingdomsRequests).Page);
     }
 
     [Fact]
@@ -125,23 +139,52 @@ public class KingdomsPagesTests
     }
 
     [Fact]
-    public async Task Kingdom_page_shows_power_concentration_as_three_meters()
+    public async Task Kingdom_page_shows_power_concentration_as_a_ring_and_chips()
     {
         using var f = FactoryWith(WithKingdom());
 
         var (_, html) = await GetAsync(f, "/kingdoms/1241");
 
+        Assert.Contains("data-block=\"concentration\"", html);
+        Assert.Contains("k-ring", html);
+        // The ring holds the top 10 (kingdom.concentration_ring_top); the other cut-offs are chips.
         Assert.Contains("data-concentration=\"top1\"", html);
-        Assert.Contains("data-concentration=\"top10\"", html);
         Assert.Contains("data-concentration=\"top20\"", html);
-        Assert.Equal(3, Regex.Matches(html, "role=\"meter\"").Count);
+        Assert.DoesNotContain("data-concentration=\"top10\"", html);
     }
 
     [Fact]
-    public async Task Kingdom_page_hides_concentration_when_ranks_are_unavailable()
+    public async Task Kingdom_page_header_has_the_age_and_health_chips_and_no_opponent_chip_without_a_pairing()
     {
-        var fake = WithKingdom();
-        fake.Ranks.Returns(MightPulseStatus.Unavailable);
+        using var f = FactoryWith(WithKingdom());
+
+        var (_, html) = await GetAsync(f, "/kingdoms/1241");
+
+        Assert.Contains("data-chip=\"age\">Day 375</span>", html);
+        Assert.Contains("data-chip=\"health\" dir=\"ltr\">F</span>", html);
+        Assert.DoesNotContain("data-kvk-opponent", html);
+    }
+
+    [Fact]
+    public async Task Kingdom_page_shows_top_lists_and_composition_as_blocks()
+    {
+        using var f = FactoryWith(WithKingdom());
+
+        var (status, html) = await GetAsync(f, "/kingdoms/1241");
+
+        Assert.Equal(HttpStatusCode.OK, status);
+        Assert.Contains("data-top=\"alliances\"", html);
+        Assert.Contains("data-top=\"players\"", html);
+        Assert.Contains("data-block=\"composition\"", html);
+        Assert.Contains("data-part=\"hero\"", html);
+    }
+
+    [Fact]
+    public async Task Kingdom_page_hides_concentration_when_the_power_board_is_missing()
+    {
+        var dto = TestFixtures.Load<KingdomDetailDto>("kingdom_boards.json");
+        var fake = new FakeMightPulseClient();
+        fake.Kingdom.Returns(dto with { Boards = dto.Boards!.Where(b => b.Key != "personal_power").ToList() });
         using var f = FactoryWith(fake);
 
         var (status, html) = await GetAsync(f, "/kingdoms/1241");

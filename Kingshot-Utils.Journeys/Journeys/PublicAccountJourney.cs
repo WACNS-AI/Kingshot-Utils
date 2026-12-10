@@ -67,7 +67,7 @@ public sealed class PublicAccountJourney(JourneySite site, Browser browser) : IJ
                 await page.GetByRole(AriaRole.Button, new() { Name = journey.Pick("Sign in", "تسجيل الدخول"), Exact = true }).ClickAsync();
                 await Expect(page).ToHaveURLAsync(new Regex("/admin$"));
 
-                foreach (var path in new[] { "/watchlist", "/history/quiet" })
+                foreach (var path in new[] { "/watchlist/featured", "/history/quiet" })
                     await AssertFitsAsync(journey, path, width, language);
 
                 await journey.AssertCleanAsync();

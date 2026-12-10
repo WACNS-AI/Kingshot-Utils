@@ -1,6 +1,17 @@
 // Loaded in <head> before the page paints: marks that scripts run, so script-only UI can hide its no-script fallbacks.
 document.documentElement.classList.add("js");
 
+// The header strip's dismissal (js/k/strip.js has the rule and the x): applied here too, before the first paint, so a strip the visitor
+// hid never shows and then jumps away. The layout writes the meta only when the strip is on the page and can be dismissed.
+try {
+    const hours = Number(document.querySelector('meta[name="k-strip-dismiss-hours"]')?.content) || 0;
+    const stored = hours > 0 ? localStorage.getItem("ks_strip_hidden") : null;
+    const since = Date.now() - Number(stored) * 1000;
+    if (stored && since >= 0 && since < hours * 3600000) document.documentElement.classList.add("k-strip-hidden");
+} catch (e) {
+    // No storage: the strip shows, and strip.js decides as before.
+}
+
 // A cross-document view transition can be cut short: the other page does not opt in yet (its stylesheet is still loading at reveal,
 // or it is an admin page), the navigation is interrupted, or reduced motion switches it off. That is expected, but each of the
 // transition's promises then rejects ("InvalidStateError: Transition was aborted ... opt-in disabled"), and an unhandled rejection

@@ -68,9 +68,10 @@ public static class ShellModelFactory
         var ui = CultureInfo.CurrentUICulture;
         var request = ctx.Request;
         var section = (request.Path.Value ?? "/").Trim('/').Split('/')[0].ToLowerInvariant();
-        // A set-password link's token is the page's credential: the sign-in link must not carry it into a URL, a log or a history.
-        var returnUrl = request.Path.StartsWithSegments("/account/set-password", StringComparison.OrdinalIgnoreCase)
-            ? "/account"
+        // A set-password link's token and a removal request's status link are capabilities: the sign-in link and the language form must not
+        // carry them into a URL, a log or a history (and an unknown and a malformed status link must render the same page).
+        var returnUrl = request.Path.StartsWithSegments("/account/set-password", StringComparison.OrdinalIgnoreCase) ? "/account"
+            : request.Path.StartsWithSegments("/privacy/removal", StringComparison.OrdinalIgnoreCase) ? "/privacy"
             : $"{request.PathBase}{request.Path}{request.QueryString}";
 
         var hidden = await HiddenSectionsAsync(services, log, ct);
@@ -155,8 +156,18 @@ public static class ShellModelFactory
         {
             log.LogWarning(ex, "Theme unavailable; rendering with the automatic theme");
         }
-        // SiteMood answers Calm itself when its sources fail.
-        var mood = (await services.GetRequiredService<SiteMood>().GetAsync(ct)).ToAttr();
+        // A page may set its own mood for this response (a KvK war room in prep or battle); otherwise SiteMood answers, Calm when its sources fail.
+        var mood = (PageMood.Get(ctx) ?? await services.GetRequiredService<SiteMood>().GetAsync(ct)).ToAttr();
+        // The live edge line on the top and tab bars (spec S5-b2, G6): a failed setting read keeps the line.
+        var liveEdge = true;
+        try
+        {
+            liveEdge = await services.GetRequiredService<ISettings>().GetAsync(Kingshot_Utils.Features.Kvk.KvkSettings.WarRoomChromeGlow, ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            log.LogWarning(ex, "The live edge setting is unavailable; drawing the edge line");
+        }
         // The alliance colour of a signed-in member's approved claim; a failed lookup only costs the colour.
         int? allianceHue = null;
         try
@@ -229,6 +240,7 @@ public static class ShellModelFactory
         {
             UnreadAlerts = unreadAlerts,
             DayStrip = dayStrip,
+            LiveEdge = liveEdge,
         };
     }
 
@@ -240,7 +252,7 @@ public static class ShellModelFactory
             return null;
         if (DayStripBuilder.IsHiddenPath(ctx.Request.Path.Value, await settings.GetAsync(DayStripSettings.HidePaths, ct)))
             return null;
-        if (!await services.GetRequiredService<IAccessService>().CanOpenAsync(EventFeatures.Calendar, ct))
+        if (!await services.GetRequiredService<IAccessService>().CanAsync(EventFeatures.Calendar, ct))
             return null;
 
         var me = await services.GetRequiredService<IMeAccessor>().GetAsync(ct);
@@ -288,7 +300,7 @@ public static class ShellModelFactory
             var allianceCompareOff = allianceOff || await Off("alliance.compare");
             if (playerCompareOff && allianceCompareOff)
                 hidden.Add("scout.compare");
-            if (await Off(HistoryFeatures.Watchlist))
+            if (await Off("intel.targets"))
                 hidden.Add("scout.targets");
             if (await Off("kvk.matchups"))
                 hidden.Add("kvk.pairings");

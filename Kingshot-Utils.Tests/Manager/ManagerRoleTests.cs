@@ -421,10 +421,10 @@ public class ManagerRoleTests
         var (mgr, _) = await ManagerAsync(f);
 
         // The empty watchlist tells people who may manage it how to add to it; others get the plain line.
-        Assert.Contains("Add to watchlist", await PageAsync(owner, "/watchlist"));
-        Assert.DoesNotContain("Add to watchlist", await PageAsync(mgr, "/watchlist"));
+        Assert.Contains("Add to watchlist", await PageAsync(owner, "/watchlist/featured"));
+        Assert.DoesNotContain("Add to watchlist", await PageAsync(mgr, "/watchlist/featured"));
         await SetAsync(f, canChange: true);
-        Assert.Contains("Add to watchlist", await PageAsync(mgr, "/watchlist"));
+        Assert.Contains("Add to watchlist", await PageAsync(mgr, "/watchlist/featured"));
     }
 
     [Fact]

@@ -40,7 +40,7 @@
         {
             <span class="k-chip">@StageLabel(Model.Stage)</span>
         }
-        @if (Model.HasInProgressDay)
+        @if (Model.HasInProgressDay && ViewData["WarBandShown"] is not true)
         {
             <span class="k-kvk-live">@L["Kvk.Live"]</span>
         }
@@ -93,7 +93,7 @@
 
     @if (Model.Bye)
     {
-        <p class="k-kvk-note">@L["Kvk.ByeNote"]</p>
+        <p class="k-kvk-note">@L["Kvk.WarRoom.NoKvk", kid]</p>
     }
     else if (Model.ScoresAvailable)
     {
@@ -107,7 +107,7 @@
                 <span class="k-kvk-split__them"></span>
             </div>
         }
-        @if (Model.Countdown is { } c)
+        @if (Model.Countdown is { } c && ViewData["WarBandShown"] is not true)
         {
             var countdown = new KCountdownVm(c.Target, true, L[c.Live ? "Kvk.Countdown.EndsIn" : "Kvk.Countdown.StartsIn", c.Numeral].Value);
             <div class="k-kvk-countdown">
@@ -115,7 +115,7 @@
                 <partial name="K/_Countdown" model="countdown" />
             </div>
         }
-        @if (Model.Days.Count > 0)
+        @if (Model.Days.Count > 0 && ViewData["WarBandShown"] is not true)
         {
             var steps = Model.Days.Select(d => new KPhaseStep(d.Numeral, d.Status switch
             {

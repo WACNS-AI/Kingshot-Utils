@@ -452,45 +452,6 @@
     font-size: var(--k-text-sm);
   }
 
-  /* --- Feed --- */
-  .k-home-feed {
-    display: grid;
-    margin: 0 calc(var(--k-space-4) * -1);
-    padding: 0;
-    list-style: none;
-  }
-
-  .k-home-feed-row {
-    align-items: flex-start;
-  }
-
-  .k-home-feed-title {
-    overflow-wrap: anywhere;
-    font-weight: 600;
-  }
-
-  .k-home-feed-row .k-row__meta {
-    white-space: normal;
-  }
-
-  .k-home-feed-icon {
-    --_tone: var(--k-accent);
-    background: color-mix(in srgb, var(--_tone) 20%, var(--k-surface));
-    color: var(--k-text);
-  }
-
-  .k-home-feed-icon[data-tone="win"] {
-    --_tone: var(--k-win);
-  }
-
-  .k-home-feed-icon[data-tone="ember"] {
-    --_tone: var(--k-warn);
-  }
-
-  .k-home-feed-icon[data-tone="info"] {
-    --_tone: var(--k-info);
-  }
-
   /* --- Chronicle strip --- */
   .k-chronicle {
     display: grid;

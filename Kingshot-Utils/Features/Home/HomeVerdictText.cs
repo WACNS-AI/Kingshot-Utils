@@ -12,12 +12,30 @@ namespace Kingshot_Utils.Features.Home;
 /// </summary>
 public static partial class HomeVerdictText
 {
-    public static string Render(IStringLocalizer l, Verdict verdict, IFormatProvider culture)
+    public static string Render(IStringLocalizer l, Verdict verdict, IFormatProvider culture) => RenderKey(l, verdict.TextKey, verdict.Args, culture);
+
+    /// <summary>
+    /// Fills a resource text that has named holes (the insight texts use <c>{days}</c>, never <c>{0}</c>, so the localizer's own formatting cannot be
+    /// used on them: it would throw). The <c>metric</c> hole is a metric id (<c>power</c>); it is written in the visitor's language
+    /// (<c>Insight.Metric.{id}</c>) when that text exists.
+    /// </summary>
+    public static string RenderKey(IStringLocalizer l, string key, IReadOnlyDictionary<string, object?> args, IFormatProvider culture)
     {
-        var template = l[verdict.TextKey].Value;
+        var template = l[key].Value;
         return Hole().Replace(
             template,
-            m => verdict.Args.TryGetValue(m.Groups[1].Value, out var value) ? Format(value, culture) : string.Empty
+            m =>
+            {
+                var name = m.Groups[1].Value;
+                if (!args.TryGetValue(name, out var value))
+                    return string.Empty;
+                if (name == "metric" && value is string metric && metric.Length > 0)
+                {
+                    var word = l["Insight.Metric." + metric];
+                    return word.ResourceNotFound ? metric : word.Value;
+                }
+                return Format(value, culture);
+            }
         );
     }
 

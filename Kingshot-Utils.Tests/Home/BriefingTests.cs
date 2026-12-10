@@ -1,6 +1,7 @@
 using System.Globalization;
 using Kingshot_Utils.Components;
 using Kingshot_Utils.Features.Access;
+using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.Home;
 using Kingshot_Utils.Features.Insights;
 using Kingshot_Utils.Features.Kvk;
@@ -405,11 +406,15 @@ public class BriefingTests
     }
 
     [Fact]
+    public void A_name_or_code_is_isolated_so_it_keeps_its_order_in_an_Arabic_sentence() =>
+        Assert.Equal("\u2068Sable Rook 7\u2069", BriefingText.Isolate("Sable Rook 7"));
+
+    [Fact]
     public async Task One_code_reads_in_the_singular_with_no_expiry_it_names_the_newest_and_a_refused_claim_opens_the_codes_page()
     {
         var c = Assert.Single(await new CodesBriefingSource(new FakeAccess(), L).GetAsync(Context(gift: Gift(toClaim: 1, allowed: false)), default));
         Assert.Equal("1 new code to claim", c.Card.Title);
-        Assert.Equal("Newest: KS2026", c.Card.Meta);
+        Assert.Equal("Newest: \u2068KS2026\u2069", c.Card.Meta);
         Assert.Equal("Open gift codes", c.Card.ActionLabel);
         Assert.Null(c.DeadlineUtc);
     }
@@ -513,4 +518,16 @@ public class BriefingTests
         foreach (var kind in Enum.GetValues<BriefKind>())
             Assert.True(english.ContainsKey("Admin.Brief.Kind." + HomeSettings.Name(kind)), kind.ToString());
     }
+
+    [Theory]
+    [InlineData(true, 3, 10, false, true)]
+    [InlineData(true, 10, 10, false, false)]
+    [InlineData(true, 10, 10, true, true)]
+    [InlineData(true, 50, null, false, true)]
+    [InlineData(false, 0, 10, true, false)]
+    public void A_join_card_needs_open_signups_and_a_place_or_a_waitlist(bool open, int inCount, int? cap, bool waitlist, bool expected) =>
+        Assert.Equal(expected, SignupBriefingSource.CanJoin(new SignupSummary(1, inCount, 0, cap, open, waitlist, null, null)));
+
+    [Fact]
+    public void No_summary_means_no_join_card() => Assert.False(SignupBriefingSource.CanJoin(null));
 }

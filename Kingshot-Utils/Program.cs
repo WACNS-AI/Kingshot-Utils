@@ -7,6 +7,7 @@ using Kingshot_Utils.Features.AdminSite;
 using Kingshot_Utils.Features.Advisor;
 using Kingshot_Utils.Features.BearHunt;
 using Kingshot_Utils.Features.Changelog;
+using Kingshot_Utils.Features.FeatureUse;
 using Kingshot_Utils.Features.Entry;
 using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.Eligibility;
@@ -16,6 +17,8 @@ using Kingshot_Utils.Features.Home;
 using Kingshot_Utils.Features.Images;
 using Kingshot_Utils.Features.Insights;
 using Kingshot_Utils.Features.Intel.Changes;
+using Kingshot_Utils.Features.Intel.Targets;
+using Kingshot_Utils.Features.Intel.Profile;
 using Kingshot_Utils.Features.Intel.Troops;
 using Kingshot_Utils.Features.Kvk;
 using Kingshot_Utils.Features.Mood;
@@ -28,6 +31,7 @@ using Kingshot_Utils.Features.Verification;
 using Kingshot_Utils.Features.AllianceAccents;
 using Kingshot_Utils.Features.ShareCards;
 using Kingshot_Utils.Features.Search;
+using Kingshot_Utils.Features.ShareChat;
 using Kingshot_Utils.GameData;
 using Kingshot_Utils.Features.Theming;
 using Kingshot_Utils.Localization;
@@ -87,6 +91,8 @@ services.AddHistory();
 services.AddInsights();
 services.AddChanges();
 services.AddTroops();
+services.AddTargets();
+services.AddProfile();
 services.AddSiteJobs();
 services.AddSiteTraffic();
 
@@ -99,6 +105,8 @@ services.AddNotifications(); // fan-out, delivery and retention jobs; after the 
 services.AddBearHunt();
 services.AddSchedule();
 services.AddSingleton<Kingshot_Utils.Features.Shell.DayStripBuilder>();
+services.AddShareChat(); // "Copy for chat": after the features whose data its sources read
+services.AddFeatureUse(); // K4a: weekly page counts by language and role, no personal data (Features/FeatureUse)
 services.AddChangelog(); // what's new, the "new" dots, and the job that announces scheduled entries
 services.AddMightPulse(builder.Configuration);
 services.AddMightPulseKeys();
@@ -109,9 +117,11 @@ services.AddQuota(); // the planner, its consumers and the daily plan record (it
 services.AddAdminSite();
 services.AddLanguageAudit(); // /admin/languages: resource, site name and event type texts per language (Localization/Audit)
 services.AddVerification(); // rename-code verification (S8-d); its sweep starts after the quota job
+Kingshot_Utils.Features.Privacy.PrivacyServiceCollectionExtensions.AddPrivacy(services); // privacy catalog, per-user stores and the receipt sweep (S8-e)
 services.AddScoped<Kingshot_Utils.Features.Players.PlayerService>(); // the lookup services the player, alliance and kingdom pages read
 services.AddScoped<Kingshot_Utils.Features.Alliances.AllianceService>();
 services.AddScoped<Kingshot_Utils.Features.Kingdoms.KingdomService>();
+services.AddScoped<Kingshot_Utils.Features.Kingdoms.KingdomListStore>();
 services.AddKvk();
 services.AddHome();
 services.AddClaimRuns(); // its worker is the last hosted service
@@ -192,6 +202,9 @@ app.Use(
 
 // Right after the real client IP is known, so every request (redirects, static files, errors) is timed and logged.
 app.UseMiddleware<Kingshot_Utils.Traffic.RequestLogMiddleware>();
+
+// Counts the pages shown per feature, week, language and role (no address or id); outside localization and auth so it sees their results afterwards.
+app.UseMiddleware<FeatureUseMiddleware>();
 
 // Blocked addresses get a bare 403 before anything else runs (still recorded by the request log above).
 app.UseMiddleware<Kingshot_Utils.Features.Access.IpBlockMiddleware>();

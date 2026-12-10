@@ -196,6 +196,10 @@ public class QuotaPlannerTests
         Assert.Contains("data-quota-verdict=\"Unknown\"", html);
         Assert.Contains("data-settings-group=\"quota\"", html);
         Assert.Contains("No days recorded yet", html);
+        // No monthly amount is set by default: only the monthly tile shows, reading "Not set".
+        Assert.Contains("data-stat=\"cost-month\"", html);
+        Assert.Contains("Not set", html);
+        Assert.DoesNotContain("data-stat=\"cost-day\"", html);
     }
 
     [Fact]
