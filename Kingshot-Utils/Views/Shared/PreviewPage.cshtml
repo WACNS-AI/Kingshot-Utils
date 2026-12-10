@@ -5,7 +5,8 @@
     Layout = "_Layout";
     ViewData["Title"] = Model.Title;
     ViewData[PageWidth.Key] = PageWidth.Reading;
-    LinkPreview.Set(ViewData, [Model.Subtitle], Model.ShareCardUrl);
+    // The unfurl (Discord, WhatsApp) carries the best verdict line after the header facts.
+    LinkPreview.Set(ViewData, [Model.Subtitle, Model.VerdictLines.FirstOrDefault()], Model.ShareCardUrl);
 }
 
 <section class="k-preview" data-preview>
