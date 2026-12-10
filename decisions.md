@@ -1,5 +1,15 @@
 # Decisions
 
+## 2026-12-10 · P5: one CI retry, only for tests named in the flaky list
+- Decided by: the roadmap review row P5 (built by the stage 1 lane)
+- What: `docs/ops/flaky-tests.md` lists tests that failed and passed on re-run, with the cause. A unit shard whose
+  failures are all named in its "Retried on CI" table gets one re-run of just those tests; if they pass, the shard
+  passes and the job summary says so. Any unlisted failure still fails. The repository variable `TEST_RETRY_LISTED=false`
+  turns the retry off. The same pull request fixes the first cause found: a data reset truncated the full-text search
+  tables with stopwords on (live site too), and the test database pool kept such a table.
+- Rejected: blanket retries (they hide real failures); a site setting or admin page (CI runs before any site exists);
+  issue or message automation.
+
 ## 2026-12-09 · The server stays above Oracle's idle line with a memory holder, not Pay As You Go
 - Decided by: the owner (Pay As You Go is not possible for them), replacing answer 1 of the roadmap review below
 - What: an `idle-floor` container (#335, `deploy/oracle/idle-floor.py`) keeps the server's memory at about 25%,
