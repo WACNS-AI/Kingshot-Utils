@@ -52,7 +52,7 @@ public sealed class ChatShareController(ChatShareService service, IChatFormatSto
         return Json(new { text = text.Text, length = text.Length });
     }
 
-    /// <summary>The signed-in reader's saved format: 204 when none is saved, 404 for an anonymous visitor.</summary>
+    /// <summary>The signed-in reader's saved format: a null format when none is saved, 404 for an anonymous visitor.</summary>
     [HttpGet("format")]
     public async Task<IActionResult> SavedFormat(CancellationToken ct)
     {
@@ -60,7 +60,7 @@ public sealed class ChatShareController(ChatShareService service, IChatFormatSto
             return NotFound();
 
         var saved = await formats.GetAsync(userId, ct);
-        return saved is { } format ? Json(new { format = ChatFormats.Token(format) }) : NoContent();
+        return Json(new { format = saved is { } format ? ChatFormats.Token(format) : null });
     }
 
     [HttpPost("format")]

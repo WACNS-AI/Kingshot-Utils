@@ -173,8 +173,10 @@ async function syncSavedFormat() {
         const response = await fetch("/share/chat/format", { headers: { Accept: "application/json" }, credentials: "same-origin" });
         if (response.status === 200) {
             const { format } = await response.json();
-            writeChoice(format);
-            markAll(format);
+            if (format) {
+                writeChoice(format);
+                markAll(format);
+            }
         }
     } catch {
         // Nothing saved, or offline: the sheet simply has no remembered choice.

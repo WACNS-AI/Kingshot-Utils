@@ -117,6 +117,8 @@ public static class RouteCatalog
         new("signin", PageKind.Html, PageAccess.Anyone),
         // Opened without the provider's cookie: the sign-in failed, back to /signin.
         new("signin/callback", PageKind.Redirect, PageAccess.Anyone),
+        new("share/chat/{kind}/{key}", PageKind.Json, PageAccess.Anyone),
+        new("share/chat/format", PageKind.Json, PageAccess.User),
         new("site.webmanifest", PageKind.Json, PageAccess.Anyone),
         new("offline", PageKind.Standalone, PageAccess.Anyone),
         new("sw.js", PageKind.File, PageAccess.Anyone),

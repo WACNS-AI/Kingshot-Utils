@@ -426,6 +426,17 @@ Kingshot_Utils.Features.ShareCards.ShareCardProducer
     Singleton Kingshot_Utils.Features.ShareCards.ShareCardProducer
 Kingshot_Utils.Features.ShareCards.ShareCardRenderer
     Singleton factory
+Kingshot_Utils.Features.ShareChat.ChatShareService
+    Scoped Kingshot_Utils.Features.ShareChat.ChatShareService
+Kingshot_Utils.Features.ShareChat.IChatFormatStore
+    Scoped Kingshot_Utils.Features.ShareChat.ChatFormatStore
+Kingshot_Utils.Features.ShareChat.IChatShareSource
+    Scoped Kingshot_Utils.Features.ShareChat.GiftCodesChatSource
+    Scoped Kingshot_Utils.Features.ShareChat.GiftCodeChatSource
+    Scoped Kingshot_Utils.Features.ShareChat.ScheduleItemChatSource
+    Scoped Kingshot_Utils.Features.ShareChat.ScheduleDayChatSource
+    Scoped Kingshot_Utils.Features.ShareChat.BearResultsChatSource
+    Scoped Kingshot_Utils.Features.ShareChat.LineupChatSource
 Kingshot_Utils.Features.SitePages.PlayerRemovals
     Singleton Kingshot_Utils.Features.SitePages.PlayerRemovals
 Kingshot_Utils.Features.Theming.IThemeResolver
