@@ -45,6 +45,9 @@ public static class BriefingText
     public static string Points(IStringLocalizer l, long value) =>
         NumberHtmlExtensions.CompactText(value, (key, number) => l[key, number].Value) ?? NumberHtmlExtensions.Exact(value);
 
+    /// <summary>Wraps a name or code in first-strong isolate marks (U+2068 ... U+2069), the plain-text form of <c>bdi</c>, so a Latin name or a code keeps its order inside an Arabic sentence.</summary>
+    public static string Isolate(string text) => "\u2068" + text + "\u2069";
+
     /// <summary>The visitor's greeting hour (0-23) in their zone.</summary>
     public static int LocalHour(DateTimeOffset now, MeContext me) => TimeZoneInfo.ConvertTime(now, Zone(me.TimeZoneId)).Hour;
 }

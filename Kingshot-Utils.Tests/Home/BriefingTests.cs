@@ -405,11 +405,15 @@ public class BriefingTests
     }
 
     [Fact]
+    public void A_name_or_code_is_isolated_so_it_keeps_its_order_in_an_Arabic_sentence() =>
+        Assert.Equal("\u2068Sable Rook 7\u2069", BriefingText.Isolate("Sable Rook 7"));
+
+    [Fact]
     public async Task One_code_reads_in_the_singular_with_no_expiry_it_names_the_newest_and_a_refused_claim_opens_the_codes_page()
     {
         var c = Assert.Single(await new CodesBriefingSource(new FakeAccess(), L).GetAsync(Context(gift: Gift(toClaim: 1, allowed: false)), default));
         Assert.Equal("1 new code to claim", c.Card.Title);
-        Assert.Equal("Newest: KS2026", c.Card.Meta);
+        Assert.Equal("Newest: \u2068KS2026\u2069", c.Card.Meta);
         Assert.Equal("Open gift codes", c.Card.ActionLabel);
         Assert.Null(c.DeadlineUtc);
     }

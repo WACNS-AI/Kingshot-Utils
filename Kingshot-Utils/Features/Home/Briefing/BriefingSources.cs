@@ -212,7 +212,7 @@ public sealed class CodesBriefingSource(IAccessService access, IStringLocalizer<
         var meta = expiry is { } at && at > ctx.Now
             ? l["Home.Brief.Codes.Expires", BriefingText.Relative(l, at - ctx.Now)].Value
             : gift.Newest is { } head
-                ? l["Home.Brief.Codes.Newest", head.Code].Value
+                ? l["Home.Brief.Codes.Newest", BriefingText.Isolate(head.Code)].Value
                 : null;
         var allowed = gift.ClaimAll.Allowed;
         var card = new KBriefCardVm(
