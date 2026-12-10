@@ -245,7 +245,7 @@ public static class ShellModelFactory
 
             var playerOff = await Off("player.lookup");
             var allianceOff = await Off("alliance.lookup");
-            if (await Off(EventFeatures.Calendar))
+            if (await Off(Kingshot_Utils.Features.Schedule.ScheduleFeatures.View))
                 hidden.Add("home.schedule");
             if (await Off(GiftCodeFeatures.List))
                 hidden.Add("codes.list");

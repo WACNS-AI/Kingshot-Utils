@@ -256,6 +256,8 @@ public sealed class OneTapSignupTests
         Assert.Equal((SignupState.In, 1, true), (summaries[bound.Id].Mine, summaries[bound.Id].InCount, summaries[bound.Id].Open));
         Assert.Null(summaries[legacy.Id].Mine);
         Assert.Equal([bound.Id], await query.MyEventIdsAsync(me, env.Now, env.Now.AddDays(30)));
+        // An event already under way (it started before the window and has not ended) still counts.
+        Assert.Equal([bound.Id], await query.MyEventIdsAsync(me, bound.StartsUtc.AddMinutes(1), env.Now.AddDays(30)));
 
         var stranger = await query.MineAsync(MeContext.Anonymous, past: false, new PageRequest(1, 10));
         Assert.Empty(stranger.Items);

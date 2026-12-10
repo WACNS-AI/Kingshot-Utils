@@ -37,8 +37,9 @@ public class BudgetTests
     // the gift receipts panel, the notifications inbox and the rename check, and drops the old search rules (about 6 KB minified, measured together).
     // S5-c (opponent dossier) adds the dossier layout, the shield chips, and the ring and division strip components (about 2.9 KB minified).
     // S5-b2 (war room) adds the war band and the live edge line (about 1.1 KB minified: the band, the edge rules and the reduced-motion breathing limited to the prep and battle moods).
-    private const int RecordedStylesheetBytes = 149_100;
+    // S7-a (schedule page) adds the schedule list, filter chips and sign-up rows (about 0.9 KB net of the events rules it replaces); the recorded size also absorbs the S4 pages already on main.
     // S4-h (My targets) adds the list, its filter chips, the Track button and a phone hero rule (64-targets.css, about 1.2 KB minified).
+    private const int RecordedStylesheetBytes = 151_343;
 
     /// <summary>The owner bundle (admin.min.css), which only the admin layout loads on top of app.min.css.</summary>
     private const int AdminStylesheetBytes = 40_000;
