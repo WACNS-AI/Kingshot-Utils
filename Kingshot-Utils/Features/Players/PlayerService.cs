@@ -73,6 +73,8 @@ public sealed class PlayerService(
             Kills = p.Kills,
             TownCenterLevel = p.TownCenterLevel,
             Vip = p.Vip,
+            Office = p.Office,
+            Language = p.Language,
             X = p.X,
             Y = p.Y,
             Shield = shield,
@@ -137,9 +139,14 @@ public sealed class PlayerService(
                     g.RefineLevel,
                     g.QualityLabel,
                     g.Red == true
-                ))
+                ) { Quality = g.Quality })
                 .ToList()
-        );
+        )
+        {
+            Power = h.Power,
+            Quality = h.Quality,
+            SourceIconUrl = ApiAssetUrl.Resolve(h.Icon, _assetOrigin),
+        };
 
     /// <summary>Visible governor gear has not been recorded yet, so items are read field by field and skipped if unusable.</summary>
     private static GovGearItemVm? MapGovGearItem(JsonElement e)
