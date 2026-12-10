@@ -64,6 +64,9 @@ public static class QuotaSettings
     public static readonly SettingKey<int> AssumeSiteHitPercent = new("quota.assume_site_hit_percent");
     public static readonly SettingKey<int> FactsCacheMinutes = new("quota.facts_cache_minutes");
     public static readonly SettingKey<int> PlanKeepDays = new("quota.plan_keep_days");
+    public static readonly SettingKey<decimal> DataSourceCostAmount = new("quota.data_source_cost_amount");
+    public static readonly SettingKey<string> DataSourceCostCurrency = new("quota.data_source_cost_currency");
+    public static readonly SettingKey<int> CostDaysPerMonth = new("quota.cost_days_per_month");
 
     public static SettingKey<string> Cost(string kind) => new("quota.cost." + kind);
 
@@ -89,7 +92,33 @@ public static class QuotaSettings
             );
         yield return Int(FactsCacheMinutes.Key, 5, 0, 60, "FactsCacheMinutes", "min");
         yield return Int(PlanKeepDays.Key, 180, 14, 730, "PlanKeepDays", "days");
+        yield return new SettingDef(
+            DataSourceCostAmount.Key,
+            SettingType.Decimal,
+            0m,
+            Group,
+            "Settings.Quota.DataSourceCostAmount.Label",
+            "Settings.Quota.DataSourceCostAmount.Help",
+            Min: 0,
+            Max: 1_000_000
+        );
+        yield return new SettingDef(
+            DataSourceCostCurrency.Key,
+            SettingType.Text,
+            "USD",
+            Group,
+            "Settings.Quota.DataSourceCostCurrency.Label",
+            "Settings.Quota.DataSourceCostCurrency.Help",
+            Min: 3,
+            Max: 3,
+            Validate: ValidCurrency
+        );
+        yield return Int(CostDaysPerMonth.Key, 30, 1, 31, "CostDaysPerMonth", "days");
     }
+
+    /// <summary>A currency code is three Latin letters (ISO 4217 style, for example USD).</summary>
+    private static string? ValidCurrency(object value) =>
+        value is string s && s.Length == 3 && s.All(c => c is (>= 'A' and <= 'Z') or (>= 'a' and <= 'z')) ? null : "Settings.Quota.DataSourceCurrency.Invalid";
 
     private static SettingDef Int(string key, int def, int min, int max, string name, string? unit) =>
         new(key, SettingType.Int, def, Group, $"Settings.Quota.{name}.Label", $"Settings.Quota.{name}.Help", Min: min, Max: max, Unit: unit);
