@@ -5709,4 +5709,7 @@ After it works you can change your name back.</value></data>
   <data name="ChatShare.Bear.Joined" xml:space="preserve"><value>Joined {0} of {1}</value></data>
   <data name="ChatShare.Bear.Marked" xml:space="preserve"><value>Marked {0}</value></data>
   <data name="ChatShare.Bear.Damage" xml:space="preserve"><value>Damage {0}</value></data>
+  <data name="ChatShare.Lineup.Team" xml:space="preserve"><value>Team {0}</value></data>
+  <data name="ChatShare.Lineup.Captain" xml:space="preserve"><value>(captain)</value></data>
+  <data name="ChatShare.Lineup.Empty" xml:space="preserve"><value>No players are placed yet.</value></data>
 </root>

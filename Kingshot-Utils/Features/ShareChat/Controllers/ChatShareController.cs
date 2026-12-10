@@ -14,13 +14,7 @@ namespace Kingshot_Utils.Features.ShareChat.Controllers;
 /// </summary>
 [Route("share/chat")]
 [EnableRateLimiting(LiveApiRateLimiting.ChatSharePolicyName)]
-public sealed class ChatShareController(
-    ChatShareService service,
-    IChatFormatStore formats,
-    ISettings settings,
-    AccessService access,
-    IMeAccessor me
-) : Controller
+public sealed class ChatShareController(ChatShareService service, IChatFormatStore formats, ISettings settings, IMeAccessor me) : Controller
 {
     /// <summary>The longest key the endpoint accepts (a gift code or a schedule key is far shorter).</summary>
     private const int MaxKeyLength = 200;
@@ -31,8 +25,7 @@ public sealed class ChatShareController(
         if (!await settings.GetAsync(ChatShareSettings.Enabled, ct) || key.Length == 0 || key.Length > MaxKeyLength)
             return NotFound();
 
-        var source = service.SourceFor(kind);
-        if (source is null || await access.GateAsync(source.FeatureKey, ct) is not FeatureGate.Allowed)
+        if (!await service.MayCopyAsync(kind, ct))
             return NotFound();
 
         if (!ChatFormats.TryParse(format, out var parsed))

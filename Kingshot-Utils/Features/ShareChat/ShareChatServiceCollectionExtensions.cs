@@ -13,6 +13,7 @@ public static class ShareChatServiceCollectionExtensions
         services.AddScoped<IChatShareSource, ScheduleItemChatSource>();
         services.AddScoped<IChatShareSource, ScheduleDayChatSource>();
         services.AddScoped<IChatShareSource, BearResultsChatSource>();
+        services.AddScoped<IChatShareSource, LineupChatSource>();
         services.AddScoped<IChatFormatStore, ChatFormatStore>();
         return services;
     }

@@ -142,7 +142,8 @@ public sealed class ChatFormatterTests
         Assert.True(text.Length <= 400, $"length {text.Length}");
         Assert.Contains("CODE0001", text, StringComparison.Ordinal);
         Assert.DoesNotContain("CODE0200", text, StringComparison.Ordinal);
-        Assert.EndsWith($"… and {CountOmitted(text)} more, see {Url}", text, StringComparison.Ordinal);
+        Assert.Contains($"… and {CountOmitted(text)} more, see {Url}", text, StringComparison.Ordinal);
+        Assert.EndsWith(Site, text, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -181,6 +182,22 @@ public sealed class ChatFormatterTests
     {
         Assert.Equal(new DateTimeOffset(At).ToUnixTimeSeconds(), ChatTime.Unix(At));
         Assert.Equal(ChatTime.Unix(At), ChatTime.Unix(DateTime.SpecifyKind(At, DateTimeKind.Unspecified)));
+    }
+
+    [Fact]
+    public void Whatsapp_cut_closes_the_code_block_keeps_the_site_name_last_and_counts_only_codes()
+    {
+        var codes = Enumerable.Range(1, 300).Select(i => $"CODE{i:D4}").ToList();
+        var doc = new ChatDoc("Many", [new ChatBlock(ChatBlockKind.Code, null, codes)], Url);
+
+        var text = ChatFormatter.Render(doc, ChatFormat.WhatsApp, Context(), Options(max: 600));
+
+        Assert.True(text.Length <= 600, $"length {text.Length}");
+        var lines = text.Split('\n');
+        Assert.Equal(0, lines.Count(line => line == "```") % 2);
+        Assert.Equal("_Kingdom Command_", lines[^1]);
+        var kept = lines.Count(line => line.StartsWith("CODE", StringComparison.Ordinal));
+        Assert.Contains($"… and {codes.Count - kept} more, see {Url}", text, StringComparison.Ordinal);
     }
 
     /// <summary>The count the suffix wrote: the number after "and " in the cut text.</summary>

@@ -1,3 +1,4 @@
+using Kingshot_Utils.Features.Access;
 using Kingshot_Utils.Settings;
 using Microsoft.Extensions.Localization;
 
@@ -8,11 +9,25 @@ public sealed class ChatShareService(
     IEnumerable<IChatShareSource> sources,
     ISettings settings,
     ISiteSettingsService site,
+    AccessService access,
     IStringLocalizer<SharedResource> l
 )
 {
     public IChatShareSource? SourceFor(string kind) =>
         sources.FirstOrDefault(source => string.Equals(source.Kind, kind, StringComparison.Ordinal));
+
+    /// <summary>
+    /// True when the reader may copy this kind: the <c>share.chat</c> switch and the source's feature must both be allowed for them.
+    /// The text endpoint and the button use the same answer, so a kind the reader may not copy shows no button and returns 404.
+    /// </summary>
+    public async Task<bool> MayCopyAsync(string kind, CancellationToken ct)
+    {
+        var source = SourceFor(kind);
+        if (source is null)
+            return false;
+        return await access.GateAsync(ChatShareFeatures.Share, ct) is FeatureGate.Allowed
+            && await access.GateAsync(source.FeatureKey, ct) is FeatureGate.Allowed;
+    }
 
     /// <summary>The text, or null when the kind is unknown or the key has nothing to copy. Reads stored data only.</summary>
     /// <param name="senderZone">The signed-in reader's IANA zone, added to the time lines; null for an anonymous visitor.</param>

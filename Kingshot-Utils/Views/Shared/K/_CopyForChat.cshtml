@@ -3,12 +3,14 @@
    and js/k/chat-share.js; the text comes from GET /share/chat/{kind}/{key}?format=... *@
 @model Kingshot_Utils.Features.ShareChat.ChatShareRef
 @inject Kingshot_Utils.Settings.ISettings ChatSettings
+@inject Kingshot_Utils.Features.ShareChat.ChatShareService ChatService
 @using Kingshot_Utils.Features.ShareChat
 @{
     var vm = ChatShareView.For(Model, ChatSettings, Context.User);
+    var mayCopy = await ChatService.MayCopyAsync(Model.Kind, Context.RequestAborted);
     Html.UseModule("k/chat-share");
 }
-@if (vm.Enabled && vm.Formats.Count > 0)
+@if (mayCopy && vm.Enabled && vm.Formats.Count > 0)
 {
     var body = await Html.PartialAsync("K/_ChatShareChoices", vm);
     <span class="k-chat-share">

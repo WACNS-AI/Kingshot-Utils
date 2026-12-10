@@ -5709,4 +5709,7 @@
   <data name="ChatShare.Bear.Joined" xml:space="preserve"><value>شارك {0} من {1}</value></data>
   <data name="ChatShare.Bear.Marked" xml:space="preserve"><value>تم وسم {0}</value></data>
   <data name="ChatShare.Bear.Damage" xml:space="preserve"><value>الضرر {0}</value></data>
+  <data name="ChatShare.Lineup.Team" xml:space="preserve"><value>الفريق {0}</value></data>
+  <data name="ChatShare.Lineup.Captain" xml:space="preserve"><value>(القائد)</value></data>
+  <data name="ChatShare.Lineup.Empty" xml:space="preserve"><value>لم يُوضع أي لاعب بعد.</value></data>
 </root>

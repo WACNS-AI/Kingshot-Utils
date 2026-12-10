@@ -90,9 +90,26 @@ async function choose(button) {
     box.setAttribute("aria-busy", "true");
     status.textContent = box.dataset.msgLoading;
     try {
-        const { text } = await fetchText(box, format);
-        box.chatText = text;
-        const copied = await copyText(text);
+        // ClipboardItem takes the text as a promise, so the write starts inside this click and Safari keeps the user gesture
+        // while the text is fetched. Without ClipboardItem the text is fetched first and copied with the fallback.
+        const pending = fetchText(box, format).then(({ text }) => {
+            box.chatText = text;
+            return text;
+        });
+        let copied = false;
+        if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+            try {
+                const item = new ClipboardItem({ "text/plain": pending.then((text) => new Blob([text], { type: "text/plain" })) });
+                await navigator.clipboard.write([item]);
+                copied = true;
+            } catch {
+                copied = false;
+            }
+        }
+        const text = await pending;
+        if (!copied) {
+            copied = await copyText(text);
+        }
         if (!copied) {
             throw new Error("copy refused");
         }

@@ -124,20 +124,28 @@ public static class ChatFormatter
     }
 
     /// <summary>
-    /// Keeps the longest run of whole lines that, with "… and n more, see url" after them, fits the limit. The footer is
-    /// dropped with the lines it follows, and the suffix counts the non-empty body lines it leaves out.
+    /// Keeps the longest run of whole lines that, with "… and n more, see url" and the site name after them, fits the limit.
+    /// The note counts the non-empty body lines it leaves out (fence lines are not counted).
     /// </summary>
     private static string Truncate(IReadOnlyList<string> lines, int footerStart, string url, ChatFormatOptions options, bool rtl)
     {
+        // The site name stays the last line of every cut message, as the spec asks; the note carries the link.
+        var siteLine = lines[footerStart];
         for (var keep = footerStart; keep >= 0; keep--)
         {
             var kept = lines.Take(keep).ToList();
             while (kept.Count > 0 && kept[^1].Length == 0)
                 kept.RemoveAt(kept.Count - 1);
 
-            var omitted = lines.Skip(keep).Take(footerStart - keep).Count(line => line.Length > 0);
-            var suffix = Mark(string.Format(CultureInfo.InvariantCulture, options.MoreTemplate, omitted, url), rtl);
-            var candidate = kept.Count == 0 ? suffix : string.Join("\n", kept) + "\n\n" + suffix;
+            // A cut inside a WhatsApp code block leaves the fence open: close it, so the note below is not code.
+            if (kept.Count(line => line == Fence) % 2 == 1)
+                kept.Add(Fence);
+
+            // Fence lines are markup, not items: only the lines the reader loses are counted.
+            var omitted = lines.Skip(keep).Take(footerStart - keep).Count(line => line.Length > 0 && line != Fence);
+            var note = Mark(string.Format(CultureInfo.InvariantCulture, options.MoreTemplate, omitted, url), rtl);
+            var body = kept.Count == 0 ? note : string.Join("\n", kept) + "\n\n" + note;
+            var candidate = body + "\n" + siteLine;
             if (candidate.Length <= options.MaxLength)
                 return candidate;
         }
