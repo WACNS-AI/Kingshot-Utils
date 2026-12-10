@@ -73,7 +73,7 @@ public sealed class DayStripBuilder(
             ))
             .ToList();
         var countdown = showReset
-            ? new KCountdownVm(next, false, l["Strip.Reset"].Value, GameCalendarService.ResetPeriodSeconds, false, false)
+            ? new KCountdownVm(next, true, l["Strip.Reset"].Value, GameCalendarService.ResetPeriodSeconds, false, false)
             : null;
 
         return new DayStripVm(

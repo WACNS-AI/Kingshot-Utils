@@ -135,6 +135,7 @@ public class SignupPageMarkupTests
         var closed = await PageAsync(s, url);
         Assert.Contains("data-signup-closed", closed);
         Assert.DoesNotContain("data-signup-form", closed);
-        Assert.DoesNotContain("data-k-countdown", closed);
+        // The header strip (S7-b) carries its own reset countdown: this checks the page itself.
+        Assert.DoesNotContain("data-k-countdown", closed[closed.IndexOf("<main", StringComparison.Ordinal)..]);
     }
 }

@@ -102,7 +102,8 @@ public class HomeDPageTests
 
         Assert.Equal(HttpStatusCode.OK, status);
         Assert.Matches("<div class=\"k-card k-card--hero[^\"]*\"[^>]*id=\"war-room\"", html);
-        Assert.Equal(3, Regex.Count(html, "<time [^>]*data-k-countdown"));
+        // The header strip (S7-b) adds its own reset countdown above the page: the war room's three are in the page.
+        Assert.Equal(3, Regex.Count(html[html.IndexOf("<main", StringComparison.Ordinal)..], "<time [^>]*data-k-countdown"));
         Assert.Matches("class=\"k-home-split\" role=\"img\"", html);
         Assert.Contains("#1241 ·", html);
         Assert.Contains("#1305 ·", html);

@@ -36,8 +36,8 @@ public class BudgetTests
     // Q1 batch 3 adds the preview page, the KvK verdict and dossier styles, the power chart, troops, the waitlist, My sign-ups,
     // the gift receipts panel, the notifications inbox and the rename check, and drops the old search rules (about 6 KB minified, measured together).
     // S5-c (opponent dossier) adds the dossier layout, the shield chips, and the ring and division strip components (about 2.9 KB minified).
-    // S7-b (header strip) adds 11-daystrip.css, the strip's line, chips, reset block and dismiss button (about 1.3 KB minified).
-    private const int RecordedStylesheetBytes = 143_680;
+    // S7-b (header strip) adds 11-daystrip.css: the strip line, chips, reset block, dismiss button and the countdown tiles inline (about 1.8 KB minified).
+    private const int RecordedStylesheetBytes = 144_143;
 
     /// <summary>The owner bundle (admin.min.css), which only the admin layout loads on top of app.min.css.</summary>
     private const int AdminStylesheetBytes = 40_000;
@@ -51,7 +51,8 @@ public class BudgetTests
     /// Core plus the layout hooks every v2 page carries (spotlight, theme studio, transitions, sheet, aurora) and the service worker registration (pwa.js, 541 bytes): 34,022 bytes today.
     /// Each hook is a feature of the shell, so the ceiling follows what they weigh (about 1 KB spare) rather than forcing one out.
     /// </summary>
-    private const int CoreWithHooksScriptBytes = 34 * 1024;
+    // S7-b (header strip): every page that shows the strip carries the reset countdown (countdown.js with reveal and the rest, about 8 KB) and strip.js (about 1 KB).
+    private const int CoreWithHooksScriptBytes = 44 * 1024;
 
     /// <summary>A page with feature modules (home carries the most, 49,305 bytes today): core, hooks, helpers and the modules it names.</summary>
     private const int FeaturePageScriptBytes = 50 * 1024;
@@ -149,6 +150,8 @@ public class BudgetTests
             "/js/k/pwa.js",
             // The header strip's dismiss (S7-b): every page that shows the strip carries it, as it carries the other hooks.
             "/js/k/strip.js",
+            // The strip's reset countdown (K/_Countdown names this module); every page that shows the strip carries it.
+            "/js/k/countdown.js",
         ];
         Assert.Equal("/js/k/core.js", modules.FirstOrDefault());
         Assert.All(modules.Skip(1), m => Assert.Contains(m, layoutHooks));
