@@ -968,6 +968,28 @@
   <data name="Admin.Log.RetentionHelp" xml:space="preserve"><value>0 keeps entries forever. Older entries are deleted about once an hour.</value></data>
   <data name="Admin.Tab.Traffic" xml:space="preserve"><value>Traffic</value></data>
   <data name="Admin.Traffic.Title" xml:space="preserve"><value>Traffic</value></data>
+  <data name="Admin.Tab.FeatureUse" xml:space="preserve"><value>Feature use</value></data>
+  <data name="Admin.FeatureUse.Title" xml:space="preserve"><value>Feature use</value></data>
+  <data name="Admin.FeatureUse.Help" xml:space="preserve"><value>How many times each page was opened, per week, by language and by who opened it. Counts only: no person, address or link is kept.</value></data>
+  <data name="Admin.FeatureUse.Off" xml:space="preserve"><value>Counting is turned off, so new visits are not counted. Turn it on in the settings below.</value></data>
+  <data name="Admin.FeatureUse.Weeks" xml:space="preserve"><value>Weeks shown</value></data>
+  <data name="Admin.FeatureUse.Language" xml:space="preserve"><value>Language</value></data>
+  <data name="Admin.FeatureUse.RoleFilter" xml:space="preserve"><value>Role</value></data>
+  <data name="Admin.FeatureUse.All" xml:space="preserve"><value>All</value></data>
+  <data name="Admin.FeatureUse.Totals" xml:space="preserve"><value>Totals</value></data>
+  <data name="Admin.FeatureUse.Views" xml:space="preserve"><value>Page views</value></data>
+  <data name="Admin.FeatureUse.Features" xml:space="preserve"><value>Pages used</value></data>
+  <data name="Admin.FeatureUse.PerWeek" xml:space="preserve"><value>Page views per week</value></data>
+  <data name="Admin.FeatureUse.Empty" xml:space="preserve"><value>Nothing counted in these weeks for this filter.</value></data>
+  <data name="Admin.FeatureUse.Feature" xml:space="preserve"><value>Page</value></data>
+  <data name="Admin.FeatureUse.Total" xml:space="preserve"><value>Total</value></data>
+  <data name="Admin.FeatureUse.Split" xml:space="preserve"><value>By language and role</value></data>
+  <data name="Admin.FeatureUse.Settings" xml:space="preserve"><value>Feature use settings</value></data>
+  <data name="Admin.FeatureUse.Privacy" xml:space="preserve"><value>Weeks start on Monday (UTC). Only pages that open in the menu or search are counted; searches, names and numbers in addresses are never kept.</value></data>
+  <data name="Admin.FeatureUse.Role.guest" xml:space="preserve"><value>Signed out</value></data>
+  <data name="Admin.FeatureUse.Role.user" xml:space="preserve"><value>Signed in</value></data>
+  <data name="Admin.FeatureUse.Role.manager" xml:space="preserve"><value>Manager</value></data>
+  <data name="Admin.FeatureUse.Role.owner" xml:space="preserve"><value>Owner</value></data>
   <data name="Admin.Traffic.Heading" xml:space="preserve"><value>Requests to the site</value></data>
   <data name="Admin.Traffic.Off" xml:space="preserve"><value>The request log is turned off, so new requests are not recorded. Turn it on in the settings below.</value></data>
   <data name="Admin.Traffic.Range" xml:space="preserve"><value>Period</value></data>
@@ -3893,6 +3915,7 @@
   <data name="Page.admin-allianceaccents.Words" xml:space="preserve"><value>alliance colours, colors, accent, hue, tag</value></data>
   <data name="Page.admin-style.Words" xml:space="preserve"><value>style guide, components, design, colours</value></data>
   <data name="Page.admin-traffic.Words" xml:space="preserve"><value>traffic, visitors, requests, analytics</value></data>
+  <data name="Page.admin-featureuse.Words" xml:space="preserve"><value>feature use, usage, page views, counts, analytics, weekly</value></data>
   <data name="Page.admin-blocking.Words" xml:space="preserve"><value>blocking, block, ban, ip, rate limit</value></data>
   <data name="Page.admin-audit.Words" xml:space="preserve"><value>audit log, changes, who did, history</value></data>
   <data name="Page.admin-errors.Words" xml:space="preserve"><value>errors, exceptions, failures, bugs</value></data>
@@ -3901,6 +3924,18 @@
   <data name="Settings.Group.Save" xml:space="preserve"><value>Save settings</value></data>
   <data name="Settings.Group.Saved" xml:space="preserve"><value>Settings saved.</value></data>
   <data name="Settings.Group.Errors" xml:space="preserve"><value>Nothing was saved. Fix the fields marked below and save again.</value></data>
+  <data name="Settings.FeatureUse.Enabled" xml:space="preserve"><value>Count page views</value></data>
+  <data name="Settings.FeatureUse.EnabledHelp" xml:space="preserve"><value>Counts each page shown, per week, language and role. Turn it off to stop counting; counts already saved stay.</value></data>
+  <data name="Settings.FeatureUse.CountOwner" xml:space="preserve"><value>Count the owner's visits</value></data>
+  <data name="Settings.FeatureUse.CountOwnerHelp" xml:space="preserve"><value>Includes the owner's own page views, and the pages the owner opens while viewing as a member. Off keeps the numbers to real use.</value></data>
+  <data name="Settings.FeatureUse.CountBots" xml:space="preserve"><value>Count bots</value></data>
+  <data name="Settings.FeatureUse.CountBotsHelp" xml:space="preserve"><value>Includes visits by crawlers and link checkers. Off keeps the numbers to people.</value></data>
+  <data name="Settings.FeatureUse.FlushSeconds" xml:space="preserve"><value>Save counts every</value></data>
+  <data name="Settings.FeatureUse.FlushSecondsHelp" xml:space="preserve"><value>How often the counts held in memory are added to the database.</value></data>
+  <data name="Settings.FeatureUse.WeeksShown" xml:space="preserve"><value>Weeks shown</value></data>
+  <data name="Settings.FeatureUse.WeeksShownHelp" xml:space="preserve"><value>How many weeks the page shows when it opens (1 to 52).</value></data>
+  <data name="Settings.FeatureUse.RetentionWeeks" xml:space="preserve"><value>Keep weeks</value></data>
+  <data name="Settings.FeatureUse.RetentionWeeksHelp" xml:space="preserve"><value>Weeks of counts kept. Older weeks are deleted about once an hour. 0 keeps them forever.</value></data>
   <data name="Settings.Field.Modified" xml:space="preserve"><value>Changed</value></data>
   <data name="Settings.Field.Default" xml:space="preserve"><value>Default: {0}.</value></data>
   <data name="Settings.Field.SecretSet" xml:space="preserve"><value>Set (leave blank to keep)</value></data>
@@ -5822,4 +5857,87 @@ After it works you can change your name back.</value></data>
   <data name="Settings.Def.home.first_run.expected_links_per_day.Label" xml:space="preserve"><value>New player links a day (estimate)</value></data>
   <data name="Settings.Def.home.first_run.expected_links_per_day.Help" xml:space="preserve"><value>How many new players you expect to link an ID that has no stored copy each day. Each one costs one game read; the quota planner uses this until real figures exist.</value></data>
   <data name="Home.Gift.ClaimFor" xml:space="preserve"><value>Claim all ({0}) for {1}</value></data>
+  <data name="Change.Day.Today" xml:space="preserve"><value>Today</value></data>
+  <data name="Change.Day.Yesterday" xml:space="preserve"><value>Yesterday</value></data>
+  <data name="Change.Hint.Drop" xml:space="preserve"><value>A drop this size can come from lost troops, a transfer or a data change.</value></data>
+  <data name="Change.Hint.Jump" xml:space="preserve"><value>A jump this size can come from a big reward, a transfer or a data change.</value></data>
+  <data name="Change.Player.PowerUp" xml:space="preserve"><value>Power rose {0} ({1})</value></data>
+  <data name="Change.Player.PowerDown" xml:space="preserve"><value>Power fell {0} ({1})</value></data>
+  <data name="Change.Player.KillsJump" xml:space="preserve"><value>Kills rose {0} ({1})</value></data>
+  <data name="Change.Player.TcUp" xml:space="preserve"><value>Town Center reached level {0}</value></data>
+  <data name="Change.Player.Rename" xml:space="preserve"><value>Renamed from {0} to {1}</value></data>
+  <data name="Change.Player.AllianceJoin" xml:space="preserve"><value>Joined [{0}]</value></data>
+  <data name="Change.Player.AllianceLeave" xml:space="preserve"><value>Left [{0}]</value></data>
+  <data name="Change.Player.AllianceMove" xml:space="preserve"><value>Moved from [{0}] to [{1}]</value></data>
+  <data name="Change.Player.Transfer" xml:space="preserve"><value>Moved to Kingdom {0}</value></data>
+  <data name="Change.Player.MovedCity" xml:space="preserve"><value>Moved city</value></data>
+  <data name="Change.Feed.Failed" xml:space="preserve"><value>Changes could not be loaded.</value></data>
+  <data name="Change.Feed.Empty" xml:space="preserve"><value>No changes recorded yet.</value></data>
+  <data name="Change.Feed.EmptyWindow" xml:space="preserve"><value>No changes recorded in the last {0} days.</value></data>
+  <data name="Change.Feed.More" xml:space="preserve"><value>Show more</value></data>
+  <data name="Feature.history.changes.Name" xml:space="preserve"><value>Change feeds</value></data>
+  <data name="Feature.history.changes.Description" xml:space="preserve"><value>The list of changes on a player page: power moves, renames, alliance and kingdom moves.</value></data>
+  <data name="Admin.History.Profile" xml:space="preserve"><value>Player profile</value></data>
+  <data name="GameData.Column.Id" xml:space="preserve"><value>Number</value></data>
+  <data name="GameData.Column.NameEn" xml:space="preserve"><value>Name (English)</value></data>
+  <data name="GameData.Column.NameAr" xml:space="preserve"><value>Name (Arabic)</value></data>
+  <data name="Profile.Age.Now" xml:space="preserve"><value>just now</value></data>
+  <data name="Profile.Age.Minutes" xml:space="preserve"><value>{0} min ago</value></data>
+  <data name="Profile.Age.Hours" xml:space="preserve"><value>{0} h ago</value></data>
+  <data name="Profile.Age.Days" xml:space="preserve"><value>{0} d ago</value></data>
+  <data name="Profile.Shield.AsOf" xml:space="preserve"><value>Data from {0}</value></data>
+  <data name="Profile.Shield.MayHaveChanged" xml:space="preserve"><value>Shield status may have changed</value></data>
+  <data name="Profile.Shield.SignIn" xml:space="preserve"><value>Shield status: sign in</value></data>
+  <data name="Profile.Shield.Verify" xml:space="preserve"><value>Shield status: verify your account</value></data>
+  <data name="Profile.Shield.Plan" xml:space="preserve"><value>Shield status: needs a plan</value></data>
+  <data name="Profile.Office.Fallback" xml:space="preserve"><value>Office {0}</value></data>
+  <data name="Profile.Chart.Title" xml:space="preserve"><value>History chart</value></data>
+  <data name="Profile.Verdicts" xml:space="preserve"><value>What the numbers say</value></data>
+  <data name="Profile.Verdict.good" xml:space="preserve"><value>Good news</value></data>
+  <data name="Profile.Verdict.neutral" xml:space="preserve"><value>Note</value></data>
+  <data name="Profile.Verdict.warn" xml:space="preserve"><value>Watch</value></data>
+  <data name="Profile.Verdict.bad" xml:space="preserve"><value>Concern</value></data>
+  <data name="Profile.Verdicts.Thin" xml:space="preserve"><value>Only a few days of history so far, so trends are not shown yet.</value></data>
+  <data name="Profile.Trend.Surging" xml:space="preserve"><value>Surging</value></data>
+  <data name="Profile.Trend.Growing" xml:space="preserve"><value>Growing</value></data>
+  <data name="Profile.Trend.Flat" xml:space="preserve"><value>Flat</value></data>
+  <data name="Profile.Trend.Stalling" xml:space="preserve"><value>Stalling</value></data>
+  <data name="Profile.Trend.Dropping" xml:space="preserve"><value>Dropping</value></data>
+  <data name="Profile.Badges" xml:space="preserve"><value>Status</value></data>
+  <data name="Profile.Badges.More" xml:space="preserve"><value>{0} more badges</value></data>
+  <data name="Profile.Delta7" xml:space="preserve"><value>in 7 days</value></data>
+  <data name="Profile.Peers" xml:space="preserve"><value>Players like you</value></data>
+  <data name="Profile.Peers.Above" xml:space="preserve"><value>{0} places above</value></data>
+  <data name="Profile.Peers.Below" xml:space="preserve"><value>{0} places below</value></data>
+  <data name="Profile.Lineup" xml:space="preserve"><value>Strongest heroes</value></data>
+  <data name="Profile.Lineup.Power" xml:space="preserve"><value>Power</value></data>
+  <data name="Profile.Lineup.Quality" xml:space="preserve"><value>Quality</value></data>
+  <data name="Profile.Gear.Complete" xml:space="preserve"><value>Gear {0}/{1} slots complete</value></data>
+  <data name="Profile.Gear.NotAvailable" xml:space="preserve"><value>Gear: not available</value></data>
+  <data name="Profile.Gear.AllUnknown" xml:space="preserve"><value>Gear levels are not available for these heroes.</value></data>
+  <data name="Profile.AllHeroes" xml:space="preserve"><value>All heroes</value></data>
+  <data name="Profile.History" xml:space="preserve"><value>History</value></data>
+  <data name="Profile.Changes" xml:space="preserve"><value>Changes</value></data>
+  <data name="Profile.Aka" xml:space="preserve"><value>Also known as:</value></data>
+  <data name="Profile.Aka.Until" xml:space="preserve"><value>until {0}</value></data>
+  <data name="Profile.Aka.More" xml:space="preserve"><value>and {0} more</value></data>
+  <data name="Profile.BackToProfile" xml:space="preserve"><value>Back to the profile</value></data>
+  <data name="Profile.Action.Compare" xml:space="preserve"><value>Compare with...</value></data>
+  <data name="Profile.Action.ShareCard" xml:space="preserve"><value>Share card</value></data>
+  <data name="Profile.Setting.HeroLineupCount" xml:space="preserve"><value>Heroes in the lineup</value></data>
+  <data name="Profile.Setting.HeroLineupCountHelp" xml:space="preserve"><value>How many of the strongest heroes the profile shows as cards. The rest stay in the full hero list.</value></data>
+  <data name="Profile.Setting.GearFullEnhancement" xml:space="preserve"><value>Finished gear level</value></data>
+  <data name="Profile.Setting.GearFullEnhancementHelp" xml:space="preserve"><value>A gear piece at or above this enhancement level counts as complete in the gear bar.</value></data>
+  <data name="Profile.Setting.GearSlotsPerHero" xml:space="preserve"><value>Gear slots per hero</value></data>
+  <data name="Profile.Setting.GearSlotsPerHeroHelp" xml:space="preserve"><value>How many gear slots a hero has, the total in 'Gear 3/4 slots complete'.</value></data>
+  <data name="Profile.Setting.ChangesShown" xml:space="preserve"><value>Change rows shown</value></data>
+  <data name="Profile.Setting.ChangesShownHelp" xml:space="preserve"><value>How many change rows the profile lists before 'Show more'.</value></data>
+  <data name="Profile.Setting.AkaShown" xml:space="preserve"><value>Former names shown</value></data>
+  <data name="Profile.Setting.AkaShownHelp" xml:space="preserve"><value>How many former names the 'Also known as' line lists. 0 hides the line.</value></data>
+  <data name="Profile.Setting.VerdictLinesMax" xml:space="preserve"><value>Verdict lines shown</value></data>
+  <data name="Profile.Setting.VerdictLinesMaxHelp" xml:space="preserve"><value>The most verdict lines the profile shows under the name.</value></data>
+  <data name="Profile.Setting.BadgeMax" xml:space="preserve"><value>Badges before the count chip</value></data>
+  <data name="Profile.Setting.BadgeMaxHelp" xml:space="preserve"><value>At most this many badges are drawn in the status row; the rest fold into one count chip.</value></data>
+  <data name="Profile.Setting.OfficeTable" xml:space="preserve"><value>Office names table</value></data>
+  <data name="Profile.Setting.OfficeTableHelp" xml:space="preserve"><value>The game-data table that names kingdom office numbers. An office with no row shows its number.</value></data>
 </root>

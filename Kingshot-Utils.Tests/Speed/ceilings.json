@@ -83,6 +83,10 @@
     "queries": 6,
     "ms": 250
   },
+  "admin/feature-use": {
+    "queries": 14,
+    "ms": 250
+  },
   "admin/errors": {
     "queries": 5,
     "ms": 250
@@ -332,7 +336,11 @@
     "ms": 250
   },
   "players/{id}": {
-    "queries": 3,
+    "queries": 5,
+    "ms": 250
+  },
+  "players/{id}/changes": {
+    "queries": 7,
     "ms": 250
   },
   "privacy": {
