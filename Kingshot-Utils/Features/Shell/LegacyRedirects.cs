@@ -59,6 +59,7 @@ public static class LegacyRedirects
         new("/search", (r, _) => Auto(r, "/search", r.Query.ToList(), "/intel"), "S3"),
         new("/players/search", (r, _) => Auto(r, "/players/search", Typed("players", r.Without("type")), "/intel"), "S3"),
         new("/alliances/search", (r, _) => Auto(r, "/alliances/search", Typed("alliances", r.Without("type")), "/intel"), "S3"),
+        new("/watchlist", (r, _) => Auto(r, "/watchlist", r.Query.ToList(), "/intel/targets"), "S4"),
         new("/events", (r, _) => Auto(r, "/events", [], "/schedule"), "S7"),
         new("/events/{kid}", EventsOfKingdom, "S7"),
         new("/events/go", EventsGo, "S7"),
@@ -69,11 +70,10 @@ public static class LegacyRedirects
 
     /// <summary>
     /// The rows whose target does not exist yet. Not served. The sibling PR that creates the target moves the row to
-    /// <see cref="Active"/> in the same PR (S7-a events, S4-h watchlist, S4-e quiet, S3-c suggest).
+    /// <see cref="Active"/> in the same PR (S7-a events, S4-e quiet; S4-h moved the watchlist row).
     /// </summary>
     public static IReadOnlyList<LegacyRule> Pending { get; } =
     [
-        new("/watchlist", (r, _) => Auto(r, "/watchlist", r.Query.ToList(), "/intel/targets"), "S4", "/intel/targets"),
         new("/history/quiet", Quiet, "S4"),
     ];
 

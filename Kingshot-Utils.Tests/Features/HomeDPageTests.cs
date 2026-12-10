@@ -161,7 +161,6 @@ public class HomeDPageTests
         Assert.Contains("id=\"gift-card\"", html);
         Assert.Contains("1 free gift code", html);
         Assert.Contains("Newest:", html);
-        Assert.Contains("<span class=\"k-code-chip\" dir=\"ltr\">GIFT01</span>", html);
     }
 
     [Fact]
@@ -257,21 +256,17 @@ public class HomeDPageTests
     }
 
     [Fact]
-    public async Task Feed_shows_rows_with_ages_and_links_and_is_capped()
+    public async Task Kingdom_watch_does_not_list_gift_codes_they_live_on_the_gift_card()
     {
         using var f = FactoryWith(ConfiguredFake());
         await Configure(f, feedItems: 3);
-        var codes = f.Services.GetRequiredService<GiftCodeStore>();
-        for (var i = 1; i <= 5; i++)
-            await codes.AddByOwnerAsync($"CODE0{i}", null);
+        await f.Services.GetRequiredService<GiftCodeStore>().AddByOwnerAsync("CODE01", null);
 
         var (_, html) = await GetAsync(f, "/");
 
-        Assert.Equal(3, Regex.Count(html, "data-feed-row"));
-        Assert.Contains("href=\"/gift-codes\"", html);
-        Assert.Contains("just now", html);
-        Assert.Contains("gift codes", html);
+        Assert.Equal(0, Regex.Count(html, "data-feed-row"));
         Assert.Contains("data-section=\"feed\"", html);
+        Assert.Contains("Kingdom watch", html);
     }
 
     [Fact]
@@ -310,7 +305,7 @@ public class HomeDPageTests
         using var f = FactoryWith(ConfiguredFake());
         await Configure(f, tag: null);
         var access = f.Services.GetRequiredService<FeatureAccessStore>();
-        foreach (var key in new[] { BearHuntFeatures.View, EventFeatures.Signups, HistoryFeatures.Watchlist, HistoryFeatures.Quiet })
+        foreach (var key in new[] { BearHuntFeatures.View, EventFeatures.Signups, HistoryFeatures.Watchlist, "intel.targets", HistoryFeatures.Quiet })
             await access.SaveAsync(key, "off");
 
         var (_, html) = await GetAsync(f, "/");
@@ -332,9 +327,8 @@ public class HomeDPageTests
         Assert.Equal(HttpStatusCode.OK, status);
         Assert.Contains("dir=\"rtl\"", html);
         Assert.Contains("غرفة العمليات", html);
-        Assert.Contains("موجز المعلومات", html);
+        Assert.Contains("رصد المملكة", html);
         Assert.Matches("<time [^>]*dir=\"ltr\"[^>]*data-k-countdown", html);
-        Assert.Contains("<span class=\"k-code-chip\" dir=\"ltr\">GIFT01</span>", html);
     }
 
     [Fact]
@@ -382,13 +376,9 @@ public class HomeDPageTests
     {
         string[] keys =
         [
-            "HomeKc.Feed.Code",
+            "Home.KingdomWatch.Title",
             "HomeKc.Feed.Watch",
-            "HomeKc.Feed.Quiet.One",
-            "HomeKc.Feed.Quiet.Other",
-            "HomeKc.Feed.Source.Codes",
             "HomeKc.Feed.Source.Watchlist",
-            "HomeKc.Feed.Source.Roster",
             "HomeKc.Age.Now",
             "HomeKc.Age.Minutes.One",
             "HomeKc.Age.Minutes.Other",

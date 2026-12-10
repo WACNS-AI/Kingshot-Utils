@@ -1,0 +1,259 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.Intel.Targets
+@using Kingshot_Utils.Paging
+@model TargetsPageVm
+@inject TimeProvider Clock
+@{
+    ViewData["Title"] = L["Targets.Title"].Value;
+    var inv = CultureInfo.InvariantCulture;
+    var today = DateOnly.FromDateTime(Clock.GetUtcNow().UtcDateTime);
+    var q = Model.Query;
+    var back = "/intel/targets" + (Context.Request.QueryString.HasValue ? Context.Request.QueryString.Value : "");
+    var atCap = Model.Total >= Model.Cap;
+
+    // A link to the list with one filter changed; every other choice is kept, the page number is not.
+    string Href(string? kind, long? group, string? sort = null)
+    {
+        var parts = new List<string>();
+        if (kind is not null)
+            parts.Add("kind=" + kind);
+        if (group is { } g)
+            parts.Add("group=" + g.ToString(inv));
+        var s = sort ?? q.Sort;
+        if (s != TargetSorts.Added)
+            parts.Add("sort=" + s);
+        return "/intel/targets" + (parts.Count == 0 ? "" : "?" + string.Join("&", parts));
+    }
+
+    string? KindKey(TargetKind? k) => k is { } v ? TargetKeys.ToDb(v) : null;
+    string? Notice(out string kind)
+    {
+        var done = Model.Notice;
+        var query = Context.Request.Query;
+        kind = done is "saved" or "many" ? "success" : "warn";
+        return done switch
+        {
+            "saved" => L["Targets.Notice.Saved"].Value,
+            "many" when int.TryParse(query["added"], NumberStyles.None, inv, out var added) && int.TryParse(query["already"], NumberStyles.None, inv, out var already) && int.TryParse(query["notfit"], NumberStyles.None, inv, out var notFit)
+                => string.Format(inv, L["Targets.Notice.Bulk"].Value, added, already, notFit),
+            "missing" => L["Targets.Notice.Missing"].Value,
+            "slow" => L["Targets.Notice.Slow"].Value,
+            "invalid" => L["Targets.Notice.Invalid"].Value,
+            "groups" => L["Targets.Notice.Groups"].Value,
+            "taken" => L["Targets.Notice.Taken"].Value,
+            "cap" => string.Format(inv, L["Targets.Notice.Cap"].Value, Model.Total, Model.Cap),
+            "hidden" => L["Targets.Notice.Hidden"].Value,
+            _ => null,
+        };
+    }
+    var notice = Notice(out var noticeKind);
+    var count = string.Format(inv, L["Targets.Count"].Value, Model.Total, Model.Cap);
+    Func<object?, IHtmlContent> addButton = @<k-button href="/intel" data-targets-add>@L["Targets.Add"]</k-button>;
+    Func<object?, IHtmlContent> featuredButton = @<k-button kind="glass" href="/watchlist/featured" data-targets-featured>@L["Targets.Featured"]</k-button>;
+    var actions = new HtmlContentBuilder();
+    actions.AppendHtml(addButton(null));
+    if (Model.ShowFeatured)
+        actions.AppendHtml(featuredButton(null));
+}
+<partial name="K/_PageHeader" model='new KPageHeaderVm(L["Targets.Title"].Value, L["Targets.Lede"].Value + " " + count, null, actions)' />
+<div class="k-hist-stack" data-targets-page>
+    @if (notice is not null)
+    {
+        <partial name="K/_Notice" model='new KNoticeVm(noticeKind, notice, null)' />
+    }
+    @if (atCap && Model.Total > 0)
+    {
+        <partial name="K/_Notice" model='new KNoticeVm("info", string.Format(inv, L["Targets.AtCap"].Value, Model.Total, Model.Cap), null)' />
+    }
+
+    @if (Model.Total == 0)
+    {
+        <div data-targets-empty>
+            <partial name="K/_Empty" model='new KEmptyVm(L["Targets.Empty"].Value, null, "/intel", L["Targets.Empty.Find"].Value)' />
+        </div>
+    }
+    else
+    {
+        @if (Model.Alerts.Show)
+        {
+            <partial name="_Alerts" model="Model.Alerts" />
+        }
+        <nav class="k-tg-chips" aria-label="@L["Targets.Filter.Kind"]">
+            <a class="k-chip" href="@Href(null, q.GroupId)" aria-current="@(q.Kind is null ? "true" : "false")">@L["Targets.Filter.All"] <span class="k-num">@Model.Total.ToString("N0", inv)</span></a>
+            @foreach (var (kind, n) in new[] { (TargetKind.Player, Model.KindPlayers), (TargetKind.Alliance, Model.KindAlliances), (TargetKind.Kingdom, Model.KindKingdoms) })
+            {
+                if (n == 0)
+                {
+                    continue;
+                }
+                <a class="k-chip" href="@Href(KindKey(kind), q.GroupId)" aria-current="@(q.Kind == kind ? "true" : "false")">@L["Targets.Kinds." + kind] <span class="k-num">@n.ToString("N0", inv)</span></a>
+            }
+        </nav>
+        @if (Model.Groups.Count > 0)
+        {
+            <nav class="k-tg-chips" aria-label="@L["Targets.Filter.Group"]">
+                <a class="k-chip" href="@Href(KindKey(q.Kind), null)" aria-current="@(q.GroupId is null ? "true" : "false")">@L["Targets.Filter.AllGroups"]</a>
+                @foreach (var g in Model.Groups)
+                {
+                    <a class="k-chip" href="@Href(KindKey(q.Kind), g.Id)" aria-current="@(q.GroupId == g.Id ? "true" : "false")"><bdi dir="auto">@g.Name</bdi> <span class="k-num">@g.Count.ToString("N0", inv)</span></a>
+                }
+                @if (Model.Ungrouped > 0)
+                {
+                    <a class="k-chip" href="@Href(KindKey(q.Kind), 0)" aria-current="@(q.GroupId == 0 ? "true" : "false")">@L["Targets.Filter.Ungrouped"] <span class="k-num">@Model.Ungrouped.ToString("N0", inv)</span></a>
+                }
+            </nav>
+        }
+
+        <form method="get" action="/intel/targets" class="k-tg-sort" data-targets-sort>
+            @if (q.Kind is { } sk)
+            {
+                <input type="hidden" name="kind" value="@TargetKeys.ToDb(sk)" />
+            }
+            @if (q.GroupId is { } sg)
+            {
+                <input type="hidden" name="group" value="@sg.ToString(inv)" />
+            }
+            <k-field label="@L["Targets.Sort"].Value">
+                <select name="sort" id="targets-sort">
+                    @foreach (var option in TargetSorts.All)
+                    {
+                        <option value="@option" selected="@(option == q.Sort)">@L["Targets.Sort." + option]</option>
+                    }
+                </select>
+            </k-field>
+            <k-button type="submit" kind="glass" size="sm">@L["Targets.Sort.Apply"]</k-button>
+        </form>
+
+        @if (Model.Items.IsEmpty)
+        {
+            <partial name="K/_Empty" model='new KEmptyVm(L["Targets.EmptyFilter"].Value, null, "/intel/targets", L["Targets.Filter.Clear"].Value)' />
+        }
+        else
+        {
+            <ul class="k-hist-list k-tg-list" data-targets-list>
+                @foreach (var item in Model.Items.Items)
+                {
+                    var s = item.Summary;
+                    var id = s.Id.ToString(inv);
+                    var row = new KRowVm(item.Href, new KAvatarVm(null, s.Title, 40), s.Title, null, null, "target-" + id, TargetsViewHelpers.Meta(Html, L, item));
+                    var last = TargetsViewHelpers.LastChange(L, s, today);
+                    var note = TargetsViewHelpers.NotePreview(s, Model.NotePreviewChars);
+                    <li class="k-card k-tg-item" id="t-@id" data-target="@id" data-kind="@TargetKeys.ToDb(s.Kind)">
+                        <partial name="K/_Row" model="row" />
+                        <div class="k-tg-flags">
+                            @if (item.DeadDays is { } dead)
+                            {
+                                <span class="k-chip" data-target-dead>@string.Format(inv, L["Targets.NoData"].Value, dead)</span>
+                            }
+                            else if (item.NeverRead)
+                            {
+                                <span class="k-chip" data-target-unread>@L["Targets.NeverRead"]</span>
+                            }
+                            else if (item.NotRefreshedDaily)
+                            {
+                                <span class="k-chip" data-target-notdaily>@L["Targets.NotDaily"]</span>
+                            }
+                            @if (s.GroupName is { } groupName)
+                            {
+                                <span class="k-chip"><bdi dir="auto">@groupName</bdi></span>
+                            }
+                            @if (!s.AlertEnabled)
+                            {
+                                <span class="k-chip" data-target-alerts-off>@L["Targets.AlertsOff"]</span>
+                            }
+                        </div>
+                        @if (last is not null)
+                        {
+                            <p class="k-tg-line">@last</p>
+                        }
+                        @if (note is { } n)
+                        {
+                            <div class="k-tg-line" dir="auto" data-target-note>
+                                @if (n.Cut)
+                                {
+                                    <details class="k-tg-more"><summary>@n.Text…</summary>@s.Note</details>
+                                }
+                                else
+                                {
+                                    @n.Text
+                                }
+                            </div>
+                        }
+                        <details class="k-tg-edit">
+                            <summary>@L["Targets.Edit"]</summary>
+                            <form method="post" action="/intel/targets/edit" class="k-tg-form" data-target-edit>
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@id" />
+                                <input type="hidden" name="returnUrl" value="@back" />
+                                @if (Model.NoteMaxChars > 0)
+                                {
+                                    <k-field label="@L["Targets.Note"].Value">
+                                        <textarea name="note" id="note-@id" rows="2" maxlength="@Model.NoteMaxChars.ToString(inv)" dir="auto">@s.Note</textarea>
+                                    </k-field>
+                                }
+                                <k-field label="@L["Targets.Group"].Value">
+                                    <select name="groupId" id="group-@id">
+                                        <option value="">@L["Targets.Filter.Ungrouped"]</option>
+                                        @foreach (var g in Model.Groups)
+                                        {
+                                            <option value="@g.Id.ToString(inv)" selected="@(item.GroupId == g.Id)">@g.Name</option>
+                                        }
+                                    </select>
+                                </k-field>
+                                <k-field label="@L["Targets.NewGroup"].Value" hint="@(Model.SuggestedGroups.Count > 0 ? string.Join(" · ", Model.SuggestedGroups) : null)">
+                                    <input type="text" name="newGroupName" id="newgroup-@id" maxlength="@TargetKeys.GroupNameMaxLength.ToString(inv)" dir="auto" autocomplete="off" />
+                                </k-field>
+                                <k-check type="switch" id="alert-@id" name="alert" value="true" label="@L["Targets.Alerts"].Value" checked="@s.AlertEnabled" />
+                                <partial name="_AlertRules" model="new AlertRulesVm(id, s.Kind, Model.Alerts.Settings.GetValueOrDefault(s.Id, TargetAlertSetting.Default), Model.Alerts.PctDefault, Model.Alerts.PctMin, Model.Alerts.PctMax)" />
+                                <div class="k-tg-buttons">
+                                    <k-button type="submit" size="sm">@L["Targets.Save"]</k-button>
+                                    <k-button kind="glass" size="sm" href="@item.Href" data-target-refresh>@L["Targets.Refresh"]</k-button>
+                                </div>
+                            </form>
+                            <form method="post" action="/intel/targets/remove" class="k-tg-form" data-target-remove>
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@id" />
+                                <input type="hidden" name="returnUrl" value="@back" />
+                                <k-button type="submit" kind="plain" size="sm">@L["Targets.Stop"]</k-button>
+                            </form>
+                        </details>
+                    </li>
+                }
+            </ul>
+            <partial name="K/_Pager" model="PagerVm.For(Model.Items)" />
+        }
+
+        <section class="k-card k-hist-stack" aria-labelledby="targets-groups">
+            <header class="k-hist-head">
+                <h2 id="targets-groups" class="k-hist-title">@L["Targets.Groups"]</h2>
+            </header>
+            @foreach (var g in Model.Groups)
+            {
+                <div class="k-tg-group" data-group="@g.Id.ToString(inv)">
+                    <form method="post" action="/intel/targets/groups/rename" class="k-tg-form">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@g.Id.ToString(inv)" />
+                        <input type="hidden" name="returnUrl" value="@back" />
+                        <k-field label="@L["Targets.GroupName"].Value">
+                            <input type="text" name="name" id="gname-@g.Id.ToString(inv)" value="@g.Name" maxlength="@TargetKeys.GroupNameMaxLength.ToString(inv)" dir="auto" />
+                        </k-field>
+                        <k-button type="submit" kind="glass" size="sm">@L["Targets.Rename"]</k-button>
+                    </form>
+                    <form method="post" action="/intel/targets/groups/delete" class="k-tg-form">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@g.Id.ToString(inv)" />
+                        <k-button type="submit" kind="plain" size="sm">@L["Targets.DeleteGroup"]</k-button>
+                    </form>
+                </div>
+            }
+            <form method="post" action="/intel/targets/groups/create" class="k-tg-form" data-group-create>
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="returnUrl" value="@back" />
+                <k-field label="@L["Targets.NewGroup"].Value" hint="@(Model.SuggestedGroups.Count > 0 ? string.Join(" · ", Model.SuggestedGroups) : null)">
+                    <input type="text" name="name" id="gname-new" maxlength="@TargetKeys.GroupNameMaxLength.ToString(inv)" dir="auto" autocomplete="off" required />
+                </k-field>
+                <k-button type="submit" kind="glass" size="sm">@L["Targets.CreateGroup"]</k-button>
+            </form>
+        </section>
+    }
+</div>

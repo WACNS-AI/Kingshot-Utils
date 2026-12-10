@@ -92,6 +92,7 @@
             <span class="k-player-actions" data-player-actions>
                 @if (long.TryParse(p.GovernorId, NumberStyles.None, inv, out var watchGid))
                 {
+                    @await Component.InvokeAsync("TrackButton", new { kind = "player", key = watchGid.ToString(inv) })
                     @await Component.InvokeAsync("WatchButton", new { kind = Kingshot_Utils.Features.History.WatchKind.Player, governorId = watchGid, uid = p.Uid })
                 }
                 <a class="k-chip" href="/players/compare?ids=@Uri.EscapeDataString(p.GovernorId)" data-action="compare">@L["Profile.Action.Compare"]</a>

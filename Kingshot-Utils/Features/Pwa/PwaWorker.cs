@@ -39,10 +39,11 @@ public static class PwaWorker
     ];
 
     /// <summary>
-    /// Extension point for web push (S6-4): addresses of extra worker scripts, loaded with <c>importScripts</c> at the top of the
-    /// worker. S6-4 adds its own handlers file here; the caching rules in the template stay as they are.
+    /// Addresses of extra worker scripts, loaded with <c>importScripts</c> at the top of the worker. S6-4 adds the web push handlers
+    /// (push, notificationclick, pushsubscriptionchange); the caching rules in the template stay as they are. The browser also checks
+    /// these files for changes when it checks the worker.
     /// </summary>
-    public static readonly IReadOnlyList<string> ExtensionScripts = [];
+    public static readonly IReadOnlyList<string> ExtensionScripts = ["/js/k/sw-push.js"];
 
     private static readonly Lazy<string> Template = new(() =>
     {

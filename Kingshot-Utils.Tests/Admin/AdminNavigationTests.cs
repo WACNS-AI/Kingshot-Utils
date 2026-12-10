@@ -21,7 +21,7 @@ public class AdminNavigationTests
     {
         var ids = AdminNavigation.Categories.SelectMany(c => c.Sections).Select(s => s.Id).ToList();
         Assert.Equal(ids.Count, ids.Distinct().Count());
-        Assert.Equal(44, ids.Count); // the feature-use counts, the switch-on ledger, S8-a's 31, the quota planner, all settings, eligibility, the schedule mapping, the four notification pages, the changelog, the game-data tables and languages
+        Assert.Equal(46, ids.Count); // the feature-use counts, the switch-on ledger, S8-a's 31, the quota planner, all settings, eligibility, the schedule mapping, targets and feeds, the five notification pages (Web push: S6-4), the changelog, the game-data tables and languages
     }
 
     [Theory]
@@ -35,6 +35,7 @@ public class AdminNavigationTests
     [InlineData("eventtypes", "community")]
     [InlineData("bearhunt", "community")]
     [InlineData("schedulemapping", "community")]
+    [InlineData("targetsfeeds", "community")]
     [InlineData("giftredeem", "giftcodes")]
     [InlineData("claims", "members")]
     [InlineData("plans", "members")]

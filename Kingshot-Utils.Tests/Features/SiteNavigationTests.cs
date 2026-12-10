@@ -118,6 +118,8 @@ public class SiteNavigationTests
     [InlineData("/kingdoms/240", "scout", "scout.kingdoms")]
     [InlineData("/kingdoms/240/boards/personal_power", "scout", "scout.kingdoms")]
     [InlineData("/watchlist", "scout", "scout.targets")]
+    [InlineData("/watchlist/featured", "scout", "scout.targets")]
+    [InlineData("/intel/targets", "scout", "scout.targets")]
     [InlineData("/kvk", "kvk", "kvk.warroom")]
     [InlineData("/kvk/2585", "kvk", "kvk.warroom")]
     [InlineData("/kvk/matchups", "kvk", "kvk.pairings")]

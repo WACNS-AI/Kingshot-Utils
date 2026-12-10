@@ -1,0 +1,53 @@
+@* The alerts panel of My targets (S4-k): what changed about the things you follow, new ones first, with a button to mark them read. Rows are the
+   shared Intel/_ChangeRow (the same timeline row S9 Home uses). Model: TargetAlertsVm. *@
+@using System.Globalization
+@using Kingshot_Utils.Features.Intel.Targets
+@model TargetAlertsVm
+@{
+    var back = "/intel/targets" + (Context.Request.QueryString.HasValue ? Context.Request.QueryString.Value : "");
+}
+<section class="k-card k-hist-stack" aria-labelledby="targets-alerts" data-targets-alerts>
+    <header class="k-hist-head">
+        <h2 id="targets-alerts" class="k-hist-title">@L["Targets.Alerts.Title"]</h2>
+        @if (Model.Unread > 0)
+        {
+            <span class="k-chip" data-alerts-unread>@L["Targets.Alerts.New"] <span class="k-num">@Model.Unread.ToString("N0", CultureInfo.InvariantCulture)</span></span>
+        }
+    </header>
+    @if (!Model.Any)
+    {
+        <p class="k-tg-line" data-alerts-empty>@L["Targets.Alerts.Empty"]</p>
+    }
+    else
+    {
+        @if (Model.New.Count > 0)
+        {
+            <div class="k-feed" data-alerts-new>
+                <h3 class="k-feed__heading">@L["Targets.Alerts.NewHeading"]</h3>
+                <ul class="k-feed__rows">
+                    @foreach (var row in Model.New)
+                    {
+                        <partial name="Intel/_ChangeRow" model="row" />
+                    }
+                </ul>
+                <form method="post" action="/intel/targets/alerts/read" class="k-tg-form" data-alerts-read>
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="returnUrl" value="@back" />
+                    <k-button type="submit" kind="glass" size="sm">@L["Targets.Alerts.MarkRead"]</k-button>
+                </form>
+            </div>
+        }
+        @if (Model.Earlier.Count > 0)
+        {
+            <div class="k-feed" data-alerts-earlier>
+                <h3 class="k-feed__heading">@L["Targets.Alerts.EarlierHeading"]</h3>
+                <ul class="k-feed__rows">
+                    @foreach (var row in Model.Earlier)
+                    {
+                        <partial name="Intel/_ChangeRow" model="row" />
+                    }
+                </ul>
+            </div>
+        }
+    }
+</section>

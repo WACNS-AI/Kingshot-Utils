@@ -421,6 +421,10 @@ public sealed class HistoryStore(IMySqlDb db, SummaryCache? cache = null, ISiteS
     public async Task<bool> HasAllianceDayAsync(long aid, DateOnly day, CancellationToken ct) =>
         await db.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM alliance_snapshots WHERE aid = @aid AND day = @day", new { aid, day = At(day) }, ct) > 0;
 
+    /// <summary>Whether this kingdom already has a snapshot for <paramref name="day"/>.</summary>
+    public async Task<bool> HasKingdomDayAsync(int kid, DateOnly day, CancellationToken ct) =>
+        await db.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM kingdom_snapshots WHERE kid = @kid AND day = @day", new { kid, day = At(day) }, ct) > 0;
+
     /// <summary>Whether this player (by uid, or by governor ID when the uid is unknown) has a snapshot for <paramref name="day"/>.</summary>
     public async Task<bool> HasPlayerDayAsync(long? uid, long? governorId, DateOnly day, CancellationToken ct) =>
         (uid ?? governorId) is not null

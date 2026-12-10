@@ -2954,6 +2954,28 @@
     margin-block-start: var(--k-space-3);
   }
 }
+
+/* Home's "since your last visit" divider (S9-d): a row of the same timeline, centred text in the accent with a hairline either side. The words say
+   it, never the colour alone. */
+@layer k-components {
+  .k-feed__since {
+    display: flex;
+    align-items: center;
+    gap: var(--k-space-3);
+    padding-block: var(--k-space-1);
+    color: var(--k-accent-2);
+    font-size: var(--k-text-xs);
+    font-weight: 700;
+  }
+
+  .k-feed__since::before,
+  .k-feed__since::after {
+    content: "";
+    flex: 1;
+    block-size: 1px;
+    background-color: color-mix(in srgb, currentColor 50%, transparent);
+  }
+}
 /* Brief card (K/_BriefCard): one action card of Home's briefing. The whole card is one link; the call to action is a styled span, never a
    nested control. A tone bar sits on the inline-start edge, and the tone is always also said in words (the top line and the title). */
 @layer k-components {
@@ -5670,6 +5692,18 @@
     display: none;
   }
 
+  /* Phone: the Track button joins the actions row, so the hero gives back a little height to keep the roster in the first screen. */
+  @media (max-width: 639.98px) {
+    .k-ally-hero {
+      margin-block: var(--k-space-2);
+      padding-block: var(--k-space-2);
+    }
+
+    .k-ally-actions {
+      gap: var(--k-space-2);
+    }
+  }
+
   @media (min-width: 40rem) {
     .k-ally-actions__wide {
       display: contents;
@@ -7599,45 +7633,6 @@
   .k-home-coming time {
     color: var(--k-text-2);
     font-size: var(--k-text-sm);
-  }
-
-  /* --- Feed --- */
-  .k-home-feed {
-    display: grid;
-    margin: 0 calc(var(--k-space-4) * -1);
-    padding: 0;
-    list-style: none;
-  }
-
-  .k-home-feed-row {
-    align-items: flex-start;
-  }
-
-  .k-home-feed-title {
-    overflow-wrap: anywhere;
-    font-weight: 600;
-  }
-
-  .k-home-feed-row .k-row__meta {
-    white-space: normal;
-  }
-
-  .k-home-feed-icon {
-    --_tone: var(--k-accent);
-    background: color-mix(in srgb, var(--_tone) 20%, var(--k-surface));
-    color: var(--k-text);
-  }
-
-  .k-home-feed-icon[data-tone="win"] {
-    --_tone: var(--k-win);
-  }
-
-  .k-home-feed-icon[data-tone="ember"] {
-    --_tone: var(--k-warn);
-  }
-
-  .k-home-feed-icon[data-tone="info"] {
-    --_tone: var(--k-info);
   }
 
   /* --- Tools --- */
@@ -10206,6 +10201,36 @@
     font-weight: 700;
   }
 }
+
+@layer k-pages {
+  .k-notify-device-state {
+    display: grid;
+    gap: var(--k-space-3);
+    justify-items: start;
+  }
+
+  .k-notify-device-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--k-space-3);
+  }
+
+  .k-notify-devices {
+    display: grid;
+    gap: var(--k-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-notify-device {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--k-space-3);
+    padding-block: var(--k-space-2);
+  }
+}
 /* Faster verification (/account/verify): the code in large type and the line that says how the check went. Logical properties only. */
 @layer k-components {
   .k-verify-code {
@@ -10225,5 +10250,74 @@
   .k-verify-status {
     margin: 0;
     min-block-size: 1.5em;
+  }
+}
+/* My targets (S4-h): the list, its filters and the Track button. Small: cards, rows, chips and fields do the work. */
+@layer k-pages {
+  .k-tg-chips,
+  .k-tg-flags,
+  .k-tg-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-2);
+  }
+
+  .k-tg-sort {
+    display: flex;
+    align-items: end;
+    gap: var(--k-space-3);
+  }
+
+  .k-tg-item,
+  .k-tg-group {
+    display: grid;
+    gap: var(--k-space-2);
+  }
+
+  .k-tg-line,
+  .k-track__cap {
+    margin: 0;
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-tg-edit > summary,
+  .k-track > summary {
+    cursor: pointer;
+  }
+
+  .k-tg-edit > summary {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-tg-form,
+  .k-track__menu {
+    display: grid;
+    gap: var(--k-space-3);
+    padding-block-start: var(--k-space-3);
+  }
+
+  .k-tg-kinds {
+    display: grid;
+    gap: var(--k-space-2);
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .k-tg-kinds > legend {
+    padding: 0;
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-track {
+    display: inline-block;
+  }
+
+  .k-track > summary {
+    list-style: none;
   }
 }

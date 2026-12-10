@@ -17,6 +17,7 @@ using Kingshot_Utils.Features.Home;
 using Kingshot_Utils.Features.Images;
 using Kingshot_Utils.Features.Insights;
 using Kingshot_Utils.Features.Intel.Changes;
+using Kingshot_Utils.Features.Intel.Targets;
 using Kingshot_Utils.Features.Intel.Profile;
 using Kingshot_Utils.Features.Intel.Troops;
 using Kingshot_Utils.Features.Kvk;
@@ -90,6 +91,7 @@ services.AddHistory();
 services.AddInsights();
 services.AddChanges();
 services.AddTroops();
+services.AddTargets();
 services.AddProfile();
 services.AddSiteJobs();
 services.AddSiteTraffic();
@@ -114,6 +116,7 @@ services.AddQuota(); // the planner, its consumers and the daily plan record (it
 services.AddAdminSite();
 services.AddLanguageAudit(); // /admin/languages: resource, site name and event type texts per language (Localization/Audit)
 services.AddVerification(); // rename-code verification (S8-d); its sweep starts after the quota job
+Kingshot_Utils.Features.Privacy.PrivacyServiceCollectionExtensions.AddPrivacy(services); // privacy catalog, per-user stores and the receipt sweep (S8-e)
 services.AddScoped<Kingshot_Utils.Features.Players.PlayerService>(); // the lookup services the player, alliance and kingdom pages read
 services.AddScoped<Kingshot_Utils.Features.Alliances.AllianceService>();
 services.AddScoped<Kingshot_Utils.Features.Kingdoms.KingdomService>();

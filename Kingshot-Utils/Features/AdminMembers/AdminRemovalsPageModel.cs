@@ -12,5 +12,7 @@ public sealed record AdminRemovalsPageModel(
     IReadOnlyList<PlayerRemoval> Removed,
     string? Done,
     string? Error,
-    AdminPrivacyRules? Rules = null
+    AdminPrivacyRules? Rules = null,
+    IReadOnlyList<DecidedRequest>? Decided = null,
+    int NoteMaxLength = 300
 );

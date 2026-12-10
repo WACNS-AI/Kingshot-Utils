@@ -129,6 +129,9 @@ public sealed class EveryRouteTests(EveryRouteSite env) : IClassFixture<EveryRou
         // A set-password link is a secret: its canonical address carries the redacted path, never the token.
         if (template == "account/set-password/{token}")
             expected = "http://localhost/account/set-password/***";
+        // So is a removal request's status link.
+        if (template == "privacy/removal/{token}")
+            expected = "http://localhost/privacy/removal/***";
         var canonical = Regex.Matches(html, @"<link rel=""canonical"" href=""([^""]*)""/>").Select(m => System.Net.WebUtility.HtmlDecode(m.Groups[1].Value)).ToList();
         // Every owner page, the owner sign-in and the style guide are drawn in the admin shell (_AdminLayout), which carries no canonical link.
         if (!template.StartsWith("admin", StringComparison.Ordinal))
