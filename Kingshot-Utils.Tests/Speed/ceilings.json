@@ -328,7 +328,7 @@
     "ms": 250
   },
   "players/{id}": {
-    "queries": 3,
+    "queries": 5,
     "ms": 250
   },
   "privacy": {

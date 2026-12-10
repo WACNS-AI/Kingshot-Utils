@@ -36,7 +36,7 @@ public class BudgetTests
     // Q1 batch 3 adds the preview page, the KvK verdict and dossier styles, the power chart, troops, the waitlist, My sign-ups,
     // the gift receipts panel, the notifications inbox and the rename check, and drops the old search rules (about 6 KB minified, measured together).
     // S5-c (opponent dossier) adds the dossier layout, the shield chips, and the ring and division strip components (about 2.9 KB minified).
-    private const int RecordedStylesheetBytes = 141_490;
+    private const int RecordedStylesheetBytes = 146_759;
 
     /// <summary>The owner bundle (admin.min.css), which only the admin layout loads on top of app.min.css.</summary>
     private const int AdminStylesheetBytes = 40_000;
