@@ -2,6 +2,7 @@ using System.Net;
 using Kingshot_Utils.Models;
 using Kingshot_Utils.Settings;
 using Kingshot_Utils.Tests.Infrastructure;
+using Kingshot_Utils.Features.Home.Probes;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
@@ -103,34 +104,5 @@ public class ShellResilienceTests
         var html = await Client(f).GetStringAsync("/");
 
         Assert.DoesNotContain("class=\"k-chronicle\"", html);
-    }
-}
-
-[Route("test/chronicle")]
-public sealed class ChronicleProbeController : Controller
-{
-    [HttpGet]
-    public IActionResult Get()
-    {
-        ViewData[ChronicleItem.ViewDataKey] = new List<ChronicleItem>
-        {
-            new("Script chip", ChronicleKind.Loss, "javascript:alert(1)"),
-            new("Local chip", ChronicleKind.Win, "/kvk"),
-            new("External chip", ChronicleKind.Info, "https://example.com/x"),
-        };
-        return View(RepoPaths.ViewVirtualPath("Home/Index.cshtml"), new Kingshot_Utils.Features.Home.MyCommandVm(
-                Kingshot_Utils.Features.Home.HomeMode.Welcome,
-                Kingshot_Utils.Features.Me.MeContext.Anonymous,
-                new Kingshot_Utils.Features.Access.FeatureGate.NeedsSignIn(),
-                Kingshot_Utils.Features.Home.Section<Kingshot_Utils.Features.Home.MyPlayerVm>.Hidden,
-                Kingshot_Utils.Features.Home.Section<Kingshot_Utils.Features.GiftCodes.GiftCardVm>.Hidden,
-                Kingshot_Utils.Features.Home.Section<Kingshot_Utils.Features.Home.KingdomBriefingVm>.Hidden,
-                null,
-                false,
-                false,
-                false,
-                Kingshot_Utils.Features.Home.HomeVm.NotConfigured
-            )
-        );
     }
 }
