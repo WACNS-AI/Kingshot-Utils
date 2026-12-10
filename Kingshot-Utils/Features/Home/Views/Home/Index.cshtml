@@ -146,6 +146,15 @@ else if (showWhose || isRemembered)
     <partial name="_KingdomBriefing" model="(Model.Kingdom, Visitor.IsSignedIn)" />
 }
 
+@if (page.Configured)
+{
+    @* ---------------------------------------------------------------- intel (S9-d replaces it) *@
+    <partial name="_IntelFeed" model="page" />
+}
+
+</div>
+<div class="k-home-side">
+
 @* ---------------------------------------------------------------- gift card (the same answer as /gift-codes) *@
 @if (Model.Gift is { State: not SectionState.Hidden } giftSection)
 {
@@ -159,14 +168,6 @@ else if (showWhose || isRemembered)
     }
 }
 
-@if (page.Configured)
-{
-    @* ---------------------------------------------------------------- intel (S9-d replaces it) *@
-    <partial name="_IntelFeed" model="page" />
-}
-
-</div>
-<div class="k-home-side">
 </div>
 </div>
 </div>

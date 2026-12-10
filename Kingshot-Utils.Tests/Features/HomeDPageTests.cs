@@ -107,6 +107,8 @@ public class HomeDPageTests
         Assert.DoesNotContain("class=\"k-home-tile\"", html);
         Assert.DoesNotContain("data-calendar-reset", html);
         Assert.DoesNotContain("k-home-count", html);
+        // The daily reset countdown is the header strip's now (S7-b), on every page.
+        Assert.Contains("data-day-strip", html);
         // A signed-out visitor has no kingdom of their own, so there is no KvK now card either.
         Assert.DoesNotContain("data-section=\"kvk-now\"", html);
     }

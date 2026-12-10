@@ -16,7 +16,7 @@ public enum KvkNowState
     /// <summary>The kingdom has a bye this KvK.</summary>
     Bye,
 
-    /// <summary>The matchup is known but the scores are not published.</summary>
+    /// <summary>The matchup is known but the scores are not published (or not stored yet).</summary>
     ScoresNotPublished,
 
     /// <summary>The site holds no KvK copy for this kingdom (it does not collect it automatically).</summary>
@@ -62,7 +62,8 @@ public static class KvkNowBuilder
 
         if (kvk.ScoresAvailable)
             return new KvkNowVm(KvkNowState.Scores, kid, kvk, live, showVerdict, dataTime);
-        return kvk.ScoresStatus == MightPulseStatus.NotFound
+        // Scores that are not published, or not in the stored copy yet (a stored-only miss), read the same to a visitor: not there yet.
+        return kvk.ScoresStatus is MightPulseStatus.NotFound or MightPulseStatus.Unavailable
             ? new KvkNowVm(KvkNowState.ScoresNotPublished, kid, kvk, false, showVerdict, dataTime)
             : new KvkNowVm(KvkNowState.Failed, kid, kvk, false, showVerdict, dataTime);
     }

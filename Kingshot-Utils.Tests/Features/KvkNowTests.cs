@@ -82,6 +82,14 @@ public sealed class KvkNowTests
     }
 
     [Fact]
+    public void Stored_matchup_without_stored_scores_reads_as_not_published_not_as_broken()
+    {
+        var model = new KvkVm { Kid = 241, OpponentKid = 238, ScoresStatus = MightPulseStatus.Unavailable };
+
+        Assert.Equal(KvkNowState.ScoresNotPublished, KvkNowBuilder.Build(Page(model), 241, Now, 2, true).State);
+    }
+
+    [Fact]
     public void A_stored_only_miss_says_the_kingdom_is_not_collected()
     {
         var vm = KvkNowBuilder.Build(Page(null, MightPulseStatus.Unavailable, StoredOnly.Code), 241, Now, 2, true);
