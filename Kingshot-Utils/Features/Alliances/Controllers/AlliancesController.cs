@@ -79,7 +79,7 @@ public sealed class AlliancesController(
         }
 
         var options = AllianceOptions.From(catalog);
-        var query = RosterQuery.Parse(k => Request.Query[k].FirstOrDefault(), options);
+        var query = RosterQuery.Parse(QueryValue, options);
         var removed = await privacy.OptedOutGovernorIdsAsync(ct);
         var pageVm = new AllianceDetailsPageVm(
             kingdom,
@@ -131,7 +131,7 @@ public sealed class AlliancesController(
             VisibleTabs = visibleTabs,
             Tool = tool,
             Access = who,
-            ExportAllowed = await access.CanAsync("alliance.roster-export", ct),
+            ExportAllowed = await access.GateAsync("alliance.roster-export", ct) is not Kingshot_Utils.Features.Access.FeatureGate.Hidden,
             TabGate = tabGate,
         };
 
@@ -216,7 +216,7 @@ public sealed class AlliancesController(
             return NotFound();
         var options = AllianceOptions.From(catalog);
         var who = new RosterAccess(await access.CanAsync("player.troops", ct), await access.CanAsync(HistoryFeatures.Quiet, ct), false);
-        var query = RosterQuery.Parse(k => Request.Query[k].FirstOrDefault(), options).Gated(who.TiersAllowed, who.QuietAllowed);
+        var query = RosterQuery.Parse(QueryValue, options).Gated(who.TiersAllowed, who.QuietAllowed);
         var tool = await tools.LoadAsync(alliance, who, ct);
         var rows = await privacy.FilterAsync(tool.Roster, m => PlayerRef.OfGovernor(m.GovernorId), PrivacySurface.Export, ct);
         var removed = await privacy.OptedOutGovernorIdsAsync(ct);
@@ -224,6 +224,9 @@ public sealed class AlliancesController(
         Response.Headers["X-Content-Type-Options"] = "nosniff";
         return File(System.Text.Encoding.UTF8.GetBytes(RosterCsv.Build(view.Sorted, who.TiersAllowed)), "text/csv; charset=utf-8", RosterCsv.FileName(alliance.Kid, alliance.Tag));
     }
+
+    /// <summary>A query value; a parameter given more than once (the rank chips) is joined with commas.</summary>
+    private string? QueryValue(string key) => Request.Query.TryGetValue(key, out var v) && v.Count > 0 ? string.Join(',', v.ToArray()) : null;
 
     /// <summary>"1241:ABC": kingdom id, a colon, then the tag (which may itself contain colons).</summary>
     private static bool TryParseSide(string? input, out (int kid, string tag) side)

@@ -1,0 +1,77 @@
+@* The roster's filter form (spec S4 §4.6): a GET form with role="search" inside a fold ("Filters (n)", open when a filter is set), so a phone keeps
+   the table in the first screen. It carries the current sort and direction so filtering keeps the order. Model: AllianceDetailsPageVm. *@
+@using System.Globalization
+@using Kingshot_Utils.Features.Alliances
+@using Kingshot_Utils.Features.Alliances.Roster
+@model Kingshot_Utils.Features.Alliances.AllianceDetailsPageVm
+@{
+    var a = Model.Page.Model!;
+    var q = Model.Query;
+    var o = Model.Options;
+    var inv = CultureInfo.InvariantCulture;
+    var path = $"/alliances/{a.Kid.ToString(inv)}/{Uri.EscapeDataString(a.Tag)}";
+    var clearHref = path + (RosterQuery.Default with { Sort = q.Sort, Descending = q.Descending }).QueryString(true);
+    var title = q.FilterCount > 0 ? L["Alliances.Filter.TitleN", q.FilterCount.ToString(inv)].Value : L["Alliances.Filter.Title"].Value;
+    Func<object?, IHtmlContent> form =
+        @<form method="get" action="@path" role="search" class="k-ally-filters" data-roster-filters>
+            <input type="hidden" name="sort" value="@RosterPaging.SortKey(q.Sort)" />
+            <input type="hidden" name="dir" value="@(q.Descending ? "desc" : "asc")" />
+            <div class="k-field k-ally-filters__text">
+                <label for="roster-q">@L["Alliances.Filter.Text"]</label>
+                <input id="roster-q" name="q" type="search" maxlength="@o.FilterTextMax" value="@q.Text" autocomplete="off" />
+            </div>
+            <fieldset class="k-ally-filters__ranks">
+                <legend>@L["Alliances.Filter.Ranks"]</legend>
+                @for (var r = 1; r <= RosterQuery.RankChipMax; r++)
+                {
+                    <label class="k-ally-rankchip">
+                        <input type="checkbox" name="r" value="@r.ToString(inv)" checked="@q.Ranks.Contains(r)" />
+                        <span dir="ltr">R@(r.ToString(inv))</span>
+                    </label>
+                }
+            </fieldset>
+            <div class="k-field">
+                <label for="roster-tc-min">@L["Alliances.Filter.TcMin"]</label>
+                <input id="roster-tc-min" name="tcMin" type="number" inputmode="numeric" min="1" max="@o.TcLevelMax" value="@q.TcMin" />
+            </div>
+            <div class="k-field">
+                <label for="roster-tc-max">@L["Alliances.Filter.TcMax"]</label>
+                <input id="roster-tc-max" name="tcMax" type="number" inputmode="numeric" min="1" max="@o.TcLevelMax" value="@q.TcMax" />
+            </div>
+            @if (Model.Access.TiersAllowed)
+            {
+                <div class="k-field">
+                    <label for="roster-tier">@L["Alliances.Filter.Tier"]</label>
+                    <select id="roster-tier" name="tier">
+                        <option value="">@L["Alliances.Filter.Any"]</option>
+                        @for (var t = 1; t <= o.TierMax; t++)
+                        {
+                            <option value="@t.ToString(inv)" selected="@(q.Tier == t)">@L["Alliances.Filter.TierAtLeast", t.ToString(inv)]</option>
+                        }
+                    </select>
+                </div>
+            }
+            <div class="k-field">
+                <label for="roster-only">@L["Alliances.Filter.Only"]</label>
+                <select id="roster-only" name="only">
+                    <option value="">@L["Alliances.Filter.Any"]</option>
+                    @if (Model.Access.QuietAllowed)
+                    {
+                        <option value="quiet" selected="@(q.Only == RosterOnly.Quiet)">@L["Alliances.Badge.Quiet"]</option>
+                    }
+                    <option value="joined" selected="@(q.Only == RosterOnly.Joined)">@L["Alliances.Badge.Joined"]</option>
+                    <option value="new" selected="@(q.Only == RosterOnly.New)">@L["Alliances.Badge.New"]</option>
+                </select>
+            </div>
+            <div class="k-ally-filters__actions">
+                <button type="submit" class="k-btn k-btn--accent">@L["Alliances.Filter.Apply"]</button>
+                @if (q.IsFiltered)
+                {
+                    <a class="k-btn k-btn--plain" href="@clearHref" data-roster-clear>@L["Alliances.Filter.Clear"]</a>
+                }
+            </div>
+        </form>;
+}
+<div data-section="roster-filters">
+    <partial name="K/_Fold" model='new KFoldVm("roster-filters", title, q.IsFiltered, form(null))' />
+</div>

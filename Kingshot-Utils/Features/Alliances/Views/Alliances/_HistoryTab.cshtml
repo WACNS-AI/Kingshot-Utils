@@ -1,0 +1,14 @@
+@* The History tab (spec S4 §4.6): the power or members chart with its range chips, and the former tag when the alliance was renamed.
+   Model: AllianceDetailsPageVm. *@
+@model Kingshot_Utils.Features.Alliances.AllianceDetailsPageVm
+<section class="k-ally-block" aria-labelledby="history-title" data-ally-history>
+    <h2 id="history-title" class="k-ally-section">@L["Alliances.Tab.History"]</h2>
+    @if (Model.HistoryTab is { } tab)
+    {
+        @if (tab.RenamedFrom is { } old)
+        {
+            <p class="k-hist-span" data-renamed-from="@old">@L["History.RenamedFrom"] @Html.AllianceTag(old)</p>
+        }
+        <partial name="Intel/_Chart" model="tab.Chart" />
+    }
+</section>

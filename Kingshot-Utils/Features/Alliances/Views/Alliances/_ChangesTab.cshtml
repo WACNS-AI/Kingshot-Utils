@@ -1,0 +1,53 @@
+@* The Changes tab (spec S4 §4.6): the alliance's change feed for the configured window, filter chips (All, Joins and leaves, Promotions, Power),
+   rows grouped by day, and a plain "Show more" link. Model: AllianceDetailsPageVm. *@
+@using System.Globalization
+@using Kingshot_Utils.Features.Intel.Changes
+@using Kingshot_Utils.Features.Intel.Profile
+@inject TimeProvider Time
+@model Kingshot_Utils.Features.Alliances.AllianceDetailsPageVm
+@{
+    var tab = Model.ChangesTab;
+    var today = DateOnly.FromDateTime(Time.GetUtcNow().UtcDateTime);
+}
+<section class="k-ally-block" aria-labelledby="changes-title" data-ally-changes>
+    <h2 id="changes-title" class="k-ally-section">@L["Alliances.Tab.Changes"]</h2>
+    @if (tab is not null)
+    {
+        <nav class="k-ally-chips" aria-label="@L["Alliances.Changes.Filter"]">
+            @foreach (var chip in tab.Chips)
+            {
+                <a class="k-chip@(chip.Active ? " is-active" : "")" href="@chip.Href" aria-current="@(chip.Active ? "true" : null)" data-chip="@chip.Key">@chip.Label</a>
+            }
+        </nav>
+        <p class="k-ally-note">@L["Alliances.Changes.Window", tab.WindowDays.ToString(CultureInfo.InvariantCulture)]</p>
+        @if (tab.Failed)
+        {
+            <p class="k-feed__note" data-feed="failed" role="status">@L["Change.Feed.Failed"]</p>
+        }
+        else if (tab.Rows.Count == 0)
+        {
+            <p class="k-feed__note" data-feed="empty">@L["Change.Feed.Empty"]</p>
+        }
+        else
+        {
+            <div class="k-feed" data-feed="alliance">
+                @foreach (var day in tab.Rows.GroupBy(r => r.Day).OrderByDescending(g => g.Key))
+                {
+                    <section class="k-feed__day" aria-label="@ProfileText.DayHeading(L, day.Key, today)">
+                        <h3 class="k-feed__heading">@ProfileText.DayHeading(L, day.Key, today)</h3>
+                        <ol class="k-feed__rows">
+                            @foreach (var row in day)
+                            {
+                                <partial name="Intel/_ChangeRow" model="new ChangeRowVm(row.Anchor, row.Text, row.Icon, row.Tone, row.Day, false)" />
+                            }
+                        </ol>
+                    </section>
+                }
+            </div>
+            @if (tab.MoreHref is { } more)
+            {
+                <a class="k-chip k-feed__more" href="@more" data-feed-more>@L["Change.Feed.More"]</a>
+            }
+        }
+    }
+</section>

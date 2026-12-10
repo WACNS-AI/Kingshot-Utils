@@ -19,6 +19,9 @@ public static class PageModules
     public const string Admin = "admin";
     public const string Signups = "signups";
 
+    /// <summary>The alliance roster's selection bar (js/features/alliance-roster.js).</summary>
+    public const string AllianceRoster = "alliance-roster";
+
     /// <summary>The Intel page (js/features/intel.js): the "/" key, the autofocus, the type chips and the signed-out visitor's recents.</summary>
     public const string Intel = "intel";
 

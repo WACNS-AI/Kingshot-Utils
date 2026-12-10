@@ -1,0 +1,63 @@
+@* The Quiet tab (spec S4 §4.6): this alliance's quiet members in three groups, from the stored history (the same list /history/quiet shows).
+   Opted-out members are already dropped. Model: AllianceDetailsPageVm. *@
+@using System.Globalization
+@using Kingshot_Utils.Features.History
+@model Kingshot_Utils.Features.Alliances.AllianceDetailsPageVm
+@{
+    var tab = Model.QuietTab;
+    var inv = CultureInfo.InvariantCulture;
+    string D(DateOnly? d) => d is { } v ? v.ToString("yyyy-MM-dd", inv) : "—";
+    var groupDefs = new (string Id, string TitleKey, string HelpKey)[]
+    {
+        ("quiet", "Quiet.Group.Quiet", "Quiet.Group.QuietHelp"),
+        ("signals", "Quiet.Group.Signals", "Quiet.Group.SignalsHelp"),
+        ("nodata", "Quiet.Group.NoData", "Quiet.Group.NoDataHelp"),
+    };
+}
+<section class="k-ally-block" aria-labelledby="quiet-title" data-ally-quiet>
+    <h2 id="quiet-title" class="k-ally-section">@L["Alliances.Tab.Quiet"]</h2>
+    @if (tab is null || !tab.Available)
+    {
+        <partial name="K/_Notice" model='new KNoticeVm("info", L["Alliances.Quiet.Unavailable"].Value, null)' />
+    }
+    else if (!tab.HasRoster)
+    {
+        <partial name="K/_Notice" model='new KNoticeVm("warn", L["Quiet.NoRoster"].Value, null)' />
+    }
+    else
+    {
+        <p class="k-ally-note">@L["Quiet.Lede", tab.Days.ToString(inv)]</p>
+        @for (var i = 0; i < tab.Groups.Count && i < groupDefs.Length; i++)
+        {
+            var g = tab.Groups[i];
+            var def = groupDefs[i];
+            <div data-quiet-group="@def.Id">
+                <h3 class="k-ally-sub">@L[def.TitleKey] <span class="k-num" dir="ltr">(@g.Rows.Count.ToString(inv))</span></h3>
+                <p class="k-ally-note">@L[def.HelpKey]</p>
+                @if (g.Rows.Count > 0)
+                {
+                    <div class="k-hist-list">
+                        @foreach (var m in g.Rows)
+                        {
+                            <div class="k-quiet-row">
+                                @if (m.Member.GovernorId is { } gid)
+                                {
+                                    <a class="k-quiet-name" href="/players/@gid.ToString(inv)">@Html.GameName(m.Member.Name ?? gid.ToString(inv))</a>
+                                }
+                                else
+                                {
+                                    <span class="k-quiet-name">@Html.GameName(m.Member.Name ?? m.Member.Uid.ToString(inv))</span>
+                                }
+                                <span class="k-quiet-meta">
+                                    @Html.CompactNumber(m.Power, nullMark: true)
+                                    <span aria-hidden="true"> · </span>
+                                    <span dir="ltr">@D(m.Result.LastSignalDay)</span>
+                                </span>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        }
+    }
+</section>
