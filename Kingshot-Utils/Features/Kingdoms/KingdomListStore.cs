@@ -53,28 +53,25 @@ public sealed class KingdomListStore(IMySqlDb db, IMemoryCache cache, TimeProvid
             return [];
 
         var basis = settings.ValueOf(KingdomSettings.GrowthBasis);
-        var baseline = new Dictionary<int, long?>();
-        if (string.Equals(basis, "snapshots", StringComparison.Ordinal))
-        {
-            // The copy each kingdom had at least 7 days before its own newest day: the 7-day growth base. Per kingdom, so a kingdom
-            // whose newest copy is older than the rest is not compared with itself (that would read as 0% growth).
-            var bases = await db.QueryAsync<BaseRow>(
-                """
-                SELECT s.kid AS Kid, s.power AS Power
-                FROM kingdom_snapshots s
-                JOIN (
-                    SELECT k.kid, MAX(k.day) AS day
-                    FROM kingdom_snapshots k
-                    JOIN (SELECT kid, MAX(day) AS latest FROM kingdom_snapshots GROUP BY kid) l ON l.kid = k.kid
-                    WHERE k.day <= l.latest - INTERVAL 7 DAY
-                    GROUP BY k.kid
-                ) m ON m.kid = s.kid AND m.day = s.day
-                """,
-                readOnly: true,
-                ct: ct
-            );
-            baseline = bases.ToDictionary(b => b.Kid, b => b.Power);
-        }
+        // The copy each kingdom had at least 7 days before its own newest day: the 7-day growth base. Per kingdom, so a kingdom
+        // whose newest copy is older than the rest is not compared with itself (that would read as 0% growth). Always loaded:
+        // under the api basis it is the fallback for kingdoms with no 7-day gain figure.
+        var bases = await db.QueryAsync<BaseRow>(
+            """
+            SELECT s.kid AS Kid, s.power AS Power
+            FROM kingdom_snapshots s
+            JOIN (
+                SELECT k.kid, MAX(k.day) AS day
+                FROM kingdom_snapshots k
+                JOIN (SELECT kid, MAX(day) AS latest FROM kingdom_snapshots GROUP BY kid) l ON l.kid = k.kid
+                WHERE k.day <= l.latest - INTERVAL 7 DAY
+                GROUP BY k.kid
+            ) m ON m.kid = s.kid AND m.day = s.day
+            """,
+            readOnly: true,
+            ct: ct
+        );
+        var baseline = bases.ToDictionary(b => b.Kid, b => b.Power);
 
         var pairs = await PairsAsync(ct);
         return latest

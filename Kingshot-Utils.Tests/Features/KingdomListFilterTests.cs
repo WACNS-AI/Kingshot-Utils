@@ -193,6 +193,14 @@ public class KingdomListFilterTests
     }
 
     [Fact]
+    public void The_api_basis_falls_back_to_the_snapshot_baseline_when_the_api_has_no_gain()
+    {
+        var latest = new KingdomListStore.LatestRow { Kid = 1, Power = 1100, PowerGain7d = null };
+
+        Assert.Equal(10d, KingdomListStore.GrowthOf(latest, 1000, "api")!.Value, 10);
+    }
+
+    [Fact]
     public void Stored_row_active_percent_is_null_without_players()
     {
         Assert.Null(Row(1, players: 0, active30: 5).ActivePct);
