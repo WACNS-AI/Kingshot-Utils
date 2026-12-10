@@ -179,6 +179,12 @@ public sealed record QuotaTotals(
     IReadOnlyList<QuotaFinding> Findings
 );
 
+/// <summary>
+/// What the MightPulse data source costs, as typed in admin (<c>quota.data_source_cost_*</c>), with the day's cost and the cost of one call of
+/// daily quota. <see cref="PerCall"/> is null when the daily capacity is not known yet.
+/// </summary>
+public sealed record DataSourceCost(decimal Monthly, string Currency, int DaysPerMonth, decimal PerDay, decimal? PerCall, long DailyCapacity);
+
 public sealed record QuotaPlan(
     QuotaFacts Facts,
     IReadOnlyList<QuotaConsumerPlan> Consumers,
@@ -187,7 +193,8 @@ public sealed record QuotaPlan(
     double WarnPercent,
     double HeadroomPercent,
     bool ApiEnabled,
-    bool WhatIf
+    bool WhatIf,
+    DataSourceCost? DataSource = null
 )
 {
     public QuotaTotals Worst => KvkPrep.Verdict > Normal.Verdict || (KvkPrep.Verdict == Normal.Verdict && (KvkPrep.Percent ?? 0) > (Normal.Percent ?? 0)) ? KvkPrep : Normal;
