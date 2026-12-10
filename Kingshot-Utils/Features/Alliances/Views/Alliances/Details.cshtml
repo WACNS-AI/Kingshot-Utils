@@ -173,6 +173,7 @@
         <div class="k-ally-actions">
             <partial name="K/_DataStatus" model="data.DataStatus" />
             <div class="k-page-actions">
+                @await Component.InvokeAsync("TrackButton", new { kind = "alliance", key = a.Kid.ToString(System.Globalization.CultureInfo.InvariantCulture) + "/" + a.Tag })
                 @await Component.InvokeAsync("WatchButton", new { kind = Kingshot_Utils.Features.History.WatchKind.Alliance, kid = a.Kid, tag = a.Tag, aid = a.Aid })
                 <k-button kind="glass" class="k-ally-share" data-share="@shareAbsolute">@L["Alliances.Share"]</k-button>
                 @if (hasExtras)

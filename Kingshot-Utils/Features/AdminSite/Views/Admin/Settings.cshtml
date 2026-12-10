@@ -398,6 +398,8 @@
             </details>
     </form>
 
+    @await Component.InvokeAsync("HomeBriefPreview")
+
     <details class="k-fold">
         @foldHead((L["Admin.Settings.PerUserLimitsTitle"].Value, (string?)null))
         <div class="k-fold-body">

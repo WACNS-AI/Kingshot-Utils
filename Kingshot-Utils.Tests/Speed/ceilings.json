@@ -4,7 +4,7 @@
     "ms": 250
   },
   "Home/Index": {
-    "queries": 15,
+    "queries": 18,
     "ms": 250
   },
   "account": {
@@ -25,6 +25,10 @@
   },
   "account/claim": {
     "queries": 5,
+    "ms": 250
+  },
+  "account/privacy": {
+    "queries": 20,
     "ms": 250
   },
   "account/verify": {
@@ -100,6 +104,10 @@
     "ms": 250
   },
   "admin/notifications": {
+    "queries": 14,
+    "ms": 250
+  },
+  "admin/notifications/push": {
     "queries": 14,
     "ms": 250
   },
@@ -224,7 +232,7 @@
     "ms": 250
   },
   "admin/settings": {
-    "queries": 3,
+    "queries": 9,
     "ms": 250
   },
   "admin/settings/all": {
@@ -355,8 +363,20 @@
     "queries": 3,
     "ms": 250
   },
+  "privacy/removal/{token}": {
+    "queries": 4,
+    "ms": 250
+  },
   "intel": {
     "queries": 3,
+    "ms": 250
+  },
+  "intel/targets": {
+    "queries": 30,
+    "ms": 250
+  },
+  "admin/targets-feeds": {
+    "queries": 12,
     "ms": 250
   },
   "intel/compare": {
@@ -387,7 +407,7 @@
     "queries": 3,
     "ms": 250
   },
-  "watchlist": {
+  "watchlist/featured": {
     "queries": 14,
     "ms": 250
   },

@@ -75,7 +75,7 @@ public static class SiteNavigation
                 new("scout.search", "/intel", "Nav.Search"),
                 new("scout.kingdoms", "/kingdoms", "Nav.Kingdoms"),
                 new("scout.compare", "/intel/compare", "Nav.Compare"),
-                new("scout.targets", "/watchlist", "Nav.Targets"),
+                new("scout.targets", "/intel/targets", "Nav.Targets"),
             ]
         ),
         new(

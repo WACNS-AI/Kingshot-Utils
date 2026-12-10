@@ -240,7 +240,9 @@ public class ShellTests
         Assert.DoesNotContain("data-nav=\"scout.search\"", html);
         Assert.DoesNotContain("data-nav=\"scout.compare\"", html);
         Assert.DoesNotContain("data-nav=\"alliance.mine\"", html);
-        Assert.Contains("data-nav=\"scout.kingdoms\"", html);
+        // Scout keeps Kingdoms alone for a guest (My targets is signed-in), so the tab is a plain link to it.
+        Assert.Contains("data-tab=\"scout\"", html);
+        Assert.Contains("href=\"/kingdoms\"", html);
         Assert.Contains("data-nav=\"alliance.signups\"", html);
     }
 

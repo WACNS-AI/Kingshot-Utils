@@ -533,6 +533,8 @@ public sealed class SeededSite : IAsyncDisposable
         Set("status/{code:int}", "code", "404");
         // A well-formed set-password token (43 URL-safe characters) that no link has: the page shows "link not valid".
         Set("account/set-password/{token}", "token", new string('A', 43));
+        // A well-formed removal receipt token (43 URL-safe characters) that no request has: the status page's 404.
+        Set("privacy/removal/{token}", "token", new string('A', 43));
         Set("account/claim", "id", HeldPlayerId);
 
         Set("admin/game-data/{slug}", "slug", "building-costs");

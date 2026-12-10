@@ -1,0 +1,50 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.SitePages.Controllers
+@model RemovalStatusVm
+@{
+    ViewData["Title"] = L["Removal.Title"].Value;
+    ViewData[PageWidth.Key] = PageWidth.Reading;
+    var inv = CultureInfo.InvariantCulture;
+    string Day(DateTime d) => d.ToString("yyyy-MM-dd", inv);
+    string Iso(DateTime d) => d.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", inv);
+    var decided = Model.DecidedUtc ?? Model.CreatedUtc;
+}
+
+<article class="k-legal" data-removal-status="@Model.Status">
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Removal.Title"].Value, L["Removal.Intro"].Value)' />
+
+    <k-card kind="hero" aria-labelledby="removal-status-title">
+        <h2 id="removal-status-title" class="k-legal-title">@L["Removal.Status." + Model.Status]</h2>
+        @if (Model.Status == "pending")
+        {
+            <p data-removal-text>
+                @string.Format(CultureInfo.CurrentCulture, L["Removal.Pending"].Value, Day(Model.CreatedUtc))
+                @string.Format(CultureInfo.CurrentCulture, L[Plural.Key("Removal.PendingTarget", Model.ReviewTargetDays)].Value, Model.ReviewTargetDays.ToString("N0", CultureInfo.CurrentCulture))
+            </p>
+        }
+        else if (Model.Status == "accepted")
+        {
+            <p data-removal-text>@string.Format(CultureInfo.CurrentCulture, L["Removal.Accepted"].Value, Day(decided))</p>
+            @if (Model.Cleared.Count > 0)
+            {
+                <p>@L["Removal.Deleted"]</p>
+                <ul class="k-legal-list" data-removal-cleared>
+                    @foreach (var item in Model.Cleared)
+                    {
+                        <li data-cleared="@item.Key">@string.Format(CultureInfo.CurrentCulture, L["Removal.Cleared." + item.Key].Value, item.Value.ToString("N0", CultureInfo.CurrentCulture))</li>
+                    }
+                </ul>
+            }
+        }
+        else
+        {
+            <p data-removal-text>@string.Format(CultureInfo.CurrentCulture, L["Removal.Rejected"].Value, Day(decided))</p>
+        }
+        @if (!string.IsNullOrWhiteSpace(Model.Note))
+        {
+            <p data-removal-note dir="auto"><strong>@L["Removal.Note"]</strong> @Model.Note</p>
+        }
+    </k-card>
+
+    <p class="k-legal-back"><a href="~/privacy">@L["DeleteData.BackToPrivacy"]</a></p>
+</article>

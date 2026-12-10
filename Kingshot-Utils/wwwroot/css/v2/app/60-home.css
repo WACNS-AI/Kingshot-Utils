@@ -74,12 +74,6 @@
     font-size: var(--k-text-sm);
   }
 
-  .k-home-stat-link {
-    display: block;
-    color: inherit;
-    text-decoration: none;
-    min-block-size: 44px;
-  }
 
   .k-home-note a {
     color: inherit;
@@ -93,11 +87,6 @@
     gap: var(--k-space-3);
   }
 
-  .k-home-invite {
-    padding: var(--k-space-3) var(--k-space-4);
-    border: 1px dashed var(--k-line-strong);
-    border-radius: var(--k-radius-md);
-  }
 
   /* The inline code chip (home, claim run, account). The gift card is the separate .k-code. */
   .k-code-chip {
@@ -395,16 +384,6 @@
     letter-spacing: -0.02em;
   }
 
-  .k-home-gift-icon {
-    display: grid;
-    flex: none;
-    place-items: center;
-    inline-size: 2.75rem;
-    block-size: 2.75rem;
-    border-radius: var(--k-radius-md);
-    background: color-mix(in srgb, var(--k-warn) 22%, var(--k-surface));
-    color: var(--k-text);
-  }
 
   .k-home-gift-action {
     display: flex;
@@ -423,83 +402,182 @@
     font-size: var(--k-text-sm);
   }
 
-  /* --- You --- */
-  .k-home-you-id {
+  /* --- My player --- */
+  .k-home-who {
     display: flex;
     align-items: center;
     gap: var(--k-space-3);
   }
 
-  .k-home-you-who {
+  .k-home-who-text {
     display: grid;
+    flex: 1;
     gap: var(--k-space-1);
     min-inline-size: 0;
   }
 
-  .k-home-you-name {
+  .k-home-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-2);
     font-size: var(--k-text-xl);
     font-weight: 700;
     overflow-wrap: anywhere;
   }
 
-  .k-home-you-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--k-space-1) var(--k-space-3);
+  .k-home-name a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .k-home-muted {
     color: var(--k-text-2);
     font-size: var(--k-text-sm);
   }
 
-  .k-home-figures {
-    display: grid;
-    gap: var(--k-space-4);
-    grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  .k-home-muted a {
+    color: inherit;
   }
 
-  .k-home-figures > * {
+  /* Three tiles side by side at every width (the mockup): the figure text is the tile's own, so they shrink with the card. */
+  .k-home-tiles {
     display: grid;
-    gap: var(--k-space-1);
-    align-content: start;
-    min-inline-size: 0;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--k-space-3);
   }
 
-  /* --- Feed --- */
-  .k-home-feed {
+  .k-home-tiles .k-stat__value {
+    font-size: var(--k-text-xl);
+  }
+
+  .k-home-verdicts {
     display: grid;
-    margin: 0 calc(var(--k-space-4) * -1);
+    gap: var(--k-space-2);
+    margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .k-home-feed-row {
-    align-items: flex-start;
+  .k-home-verdict {
+    display: flex;
+    align-items: baseline;
+    gap: var(--k-space-2);
+    font-size: var(--k-text-sm);
   }
 
-  .k-home-feed-title {
-    overflow-wrap: anywhere;
+  .k-home-verdict__glyph {
+    flex: none;
+    color: var(--k-text-2);
+  }
+
+  .k-home-verdict[data-severity="good"] .k-home-verdict__glyph {
+    color: var(--k-win);
+  }
+
+  .k-home-verdict[data-severity="warn"] .k-home-verdict__glyph {
+    color: var(--k-warn);
+  }
+
+  .k-home-verdict[data-severity="bad"] .k-home-verdict__glyph {
+    color: var(--k-loss);
+  }
+
+  .k-home-verdict__note {
+    display: block;
+    color: var(--k-text-2);
+  }
+
+  .k-home-notices {
+    display: grid;
+    gap: var(--k-space-3);
+    margin-block-end: var(--k-space-4);
+  }
+
+  .k-home-notice-form {
+    display: contents;
+  }
+
+  /* --- Gift card body: the ring beside the counts --- */
+  .k-home-gift-body {
+    display: flex;
+    align-items: center;
+    gap: var(--k-space-4);
+  }
+
+  .k-home-gift-text {
+    display: grid;
+    gap: var(--k-space-1);
+    min-inline-size: 0;
+  }
+
+  /* --- First run --- */
+  .k-home-first-form {
+    max-inline-size: 32rem;
+  }
+
+  .k-home-subtitle {
+    font-size: var(--k-text-md);
+    font-weight: 650;
+  }
+
+  .k-home-picks {
+    display: grid;
+    gap: var(--k-space-3);
+  }
+
+  .k-home-pick-list {
+    display: grid;
+    gap: var(--k-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-home-pick {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--k-space-3);
+    padding: var(--k-space-3) var(--k-space-4);
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-radius-md);
+    background: var(--k-surface);
+  }
+
+  .k-home-pick__who {
+    display: grid;
+    gap: var(--k-space-1);
+    min-inline-size: 0;
+  }
+
+  /* --- Coming up (the signed-out briefing) --- */
+  .k-home-coming-list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-home-coming {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-2) var(--k-space-3);
+    padding-block: var(--k-space-2);
+    border-block-end: 1px solid var(--k-line);
+  }
+
+  .k-home-coming__title {
+    flex: 1;
+    min-inline-size: 12rem;
     font-weight: 600;
   }
 
-  .k-home-feed-row .k-row__meta {
-    white-space: normal;
-  }
-
-  .k-home-feed-icon {
-    --_tone: var(--k-accent);
-    background: color-mix(in srgb, var(--_tone) 20%, var(--k-surface));
-    color: var(--k-text);
-  }
-
-  .k-home-feed-icon[data-tone="win"] {
-    --_tone: var(--k-win);
-  }
-
-  .k-home-feed-icon[data-tone="ember"] {
-    --_tone: var(--k-warn);
-  }
-
-  .k-home-feed-icon[data-tone="info"] {
-    --_tone: var(--k-info);
+  .k-home-coming time {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
   }
 
   /* --- Tools --- */

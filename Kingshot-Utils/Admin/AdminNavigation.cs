@@ -32,6 +32,7 @@ public static class AdminNavigation
             new("bearhunt", "/admin/bear-hunt", "Admin.Tab.BearHunt", true),
             new("allianceaccents", "/admin/alliances", "Admin.Tab.AllianceAccents", true),
             new("schedulemapping", "/admin/schedule-mapping", "Admin.Tab.ScheduleMapping"),
+            new("targetsfeeds", "/admin/targets-feeds", "Admin.Tab.TargetsFeeds", true),
             new("changelog", "/admin/changelog", "Admin.Tab.Changelog", true),
         ]),
         new("giftcodes", "Admin.Cat.GiftCodes", [
@@ -51,6 +52,7 @@ public static class AdminNavigation
         // Reserved categories: sibling PRs add their pages here (Game data: S2; Notifications: S6). A category with no page is not drawn.
         new("notifications", "Admin.Cat.Notifications", [
             new("notifications", "/admin/notifications", "Admin.Tab.Notifications", true),
+            new("notifypush", "/admin/notifications/push", "Admin.Tab.NotifyPush", true),
             new("notifytypes", "/admin/notifications/types", "Admin.Tab.NotifyTypes", true),
             new("notifytemplates", "/admin/notifications/templates", "Admin.Tab.NotifyTemplates", true),
             new("notifylog", "/admin/notifications/log", "Admin.Tab.NotifyLog", true),

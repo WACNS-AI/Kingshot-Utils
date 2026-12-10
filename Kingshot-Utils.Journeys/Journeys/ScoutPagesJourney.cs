@@ -86,7 +86,11 @@ public sealed class ScoutPagesJourney(JourneySite site, Browser browser) : IJour
                 Assert.False(string.IsNullOrWhiteSpace(title));
                 if (width <= JourneyPage.PhoneWidth)
                 {
-                    var viewport = page.ViewportSize!.Height;
+                    // The header strip (S7-b) is one dismissible line of chrome; the roster still leads once it is counted.
+                    var strip = await page.Locator(".k-daystrip").CountAsync() > 0
+                        ? await page.Locator(".k-daystrip").First.EvaluateAsync<double>("e => e.getBoundingClientRect().height")
+                        : 0;
+                    var viewport = page.ViewportSize!.Height + strip;
                     var headTop = await page.Locator("#roster-title").EvaluateAsync<double>("e => e.getBoundingClientRect().top");
                     // The pulse strip (S4-e) sits between the hero and the roster, so the first member row, not the second, must be in the first screen.
                     var rowTop = await page.Locator("tr.k-ally-member").Nth(0).EvaluateAsync<double>("e => e.getBoundingClientRect().top");

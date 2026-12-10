@@ -202,7 +202,8 @@ public class BearHuntPublicPagingTests
         Assert.Contains("data-k-countdown", upcoming);
         Assert.Contains("k-phase", upcoming);
         Assert.Contains("data-hunt-phase=\"waiting\"", done);
-        Assert.DoesNotContain("data-k-countdown", done);
+        // The header strip (S7-b) has its own reset countdown on every page: this checks the page itself.
+        Assert.DoesNotContain("data-k-countdown", done[done.IndexOf("<main", StringComparison.Ordinal)..]);
         Assert.Contains("data-bearhunt-next", index);
         Assert.Contains("data-k-countdown", index);
         foreach (var html in new[] { upcoming, done, index })
@@ -235,7 +236,7 @@ public class BearHuntPublicPagingTests
         Assert.DoesNotContain("Results in", waitingHtml);
         Assert.Equal("done,done,done", Phases(doneHtml));
         Assert.Contains("data-hunt-phase=\"done\"", doneHtml);
-        Assert.DoesNotContain("data-k-countdown", doneHtml);
+        Assert.DoesNotContain("data-k-countdown", doneHtml[doneHtml.IndexOf("<main", StringComparison.Ordinal)..]);
         Assert.Matches("<p[^>]*data-hunt-updated>[^<]*<time[^>]*data-local", doneHtml);
     }
 

@@ -38,9 +38,13 @@ public class BudgetTests
     // S5-c (opponent dossier) adds the dossier layout, the shield chips, and the ring and division strip components (about 2.9 KB minified).
     // S5-b2 (war room) adds the war band and the live edge line (about 1.1 KB minified: the band, the edge rules and the reduced-motion breathing limited to the prep and battle moods).
     // S7-a (schedule page) adds the schedule list, filter chips and sign-up rows (about 0.9 KB net of the events rules it replaces); the recorded size also absorbs the S4 pages already on main.
+    // S4-h (My targets) adds the list, its filter chips, the Track button and a phone hero rule (64-targets.css, about 1.2 KB minified).
+    // S4-h (My targets) adds the list, its filter chips and the Track button (64-targets.css, about 0.6 KB minified).
+    // S9-a (Home frame), S9-d (the "since your last visit" divider, about 0.3 KB minified), the stacked S4-k and S8-e styles and S4-d (player profile), measured together.
+    // S7-b (header strip) adds 11-daystrip.css: the strip line, chips, reset block, dismiss button and the countdown tiles inline (about 2 KB minified).
     // S4-d (player profile: verdicts, badges, lineup, peers, change feed) adds about 5.3 KB minified; S4-e (alliance pulse strip, roster tool, tabs)
     // adds about 3.3 KB minified. Measured together on the S4-e branch, which is stacked on S4-d.
-    private const int RecordedStylesheetBytes = 154_752;
+    private const int RecordedStylesheetBytes = 162_273;
 
     /// <summary>The owner bundle (admin.min.css), which only the admin layout loads on top of app.min.css.</summary>
     private const int AdminStylesheetBytes = 40_000;
@@ -54,7 +58,8 @@ public class BudgetTests
     /// Core plus the layout hooks every v2 page carries (spotlight, theme studio, transitions, sheet, aurora) and the service worker registration (pwa.js, 541 bytes): 34,022 bytes today.
     /// Each hook is a feature of the shell, so the ceiling follows what they weigh (about 1 KB spare) rather than forcing one out.
     /// </summary>
-    private const int CoreWithHooksScriptBytes = 34 * 1024;
+    // S7-b (header strip): every page that shows the strip carries the reset countdown (countdown.js with reveal and the rest, about 8 KB) and strip.js (about 1 KB).
+    private const int CoreWithHooksScriptBytes = 44 * 1024;
 
     /// <summary>A page with feature modules (home carries the most, 49,305 bytes today): core, hooks, helpers and the modules it names.</summary>
     private const int FeaturePageScriptBytes = 50 * 1024;
@@ -142,7 +147,19 @@ public class BudgetTests
         // spotlight): no feature module (players, gifts, scout...) belongs on a page without feature modules.
         // pwa.js is the one other script every page carries: a few hundred bytes that register the service worker. The install prompt
         // logic (pwa-install.js) is a dynamic import fetched only when the browser offers an install, so it is not part of any page's weight.
-        string[] layoutHooks = ["/js/k/aurora.js", "/js/k/theme.js", "/js/k/transitions.js", "/js/k/spotlight.js", "/js/k/sheet.js", "/js/k/pwa.js"];
+        string[] layoutHooks =
+        [
+            "/js/k/aurora.js",
+            "/js/k/theme.js",
+            "/js/k/transitions.js",
+            "/js/k/spotlight.js",
+            "/js/k/sheet.js",
+            "/js/k/pwa.js",
+            // The header strip's dismiss (S7-b): every page that shows the strip carries it, as it carries the other hooks.
+            "/js/k/strip.js",
+            // The strip's reset countdown (K/_Countdown names this module); every page that shows the strip carries it.
+            "/js/k/countdown.js",
+        ];
         Assert.Equal("/js/k/core.js", modules.FirstOrDefault());
         Assert.All(modules.Skip(1), m => Assert.Contains(m, layoutHooks));
         // Core and what it imports stay inside the small-core budget; the layout hooks every page carries get their own ceiling.

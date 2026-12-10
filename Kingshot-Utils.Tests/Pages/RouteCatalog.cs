@@ -53,10 +53,12 @@ public static class RouteCatalog
         new("account", PageKind.Html, PageAccess.User),
         new("notifications", PageKind.Html, PageAccess.User),
         new("notifications/settings", PageKind.Html, PageAccess.User),
+        new("notifications/push/config", PageKind.Json, PageAccess.User),
         // Seeded: claims on, another account holds the id, so the form renders (otherwise it redirects to /account).
         new("account/claim", PageKind.Html, PageAccess.User),
         // A guest sees the "sign in to verify" card (200), so this is open to anyone; the actions behind it need an account.
         new("account/verify", PageKind.Html, PageAccess.Anyone),
+        new("account/privacy", PageKind.Html, PageAccess.User),
         // The sample is a well-formed token that matches no link: the page answers with the "link not valid" page (404).
         new("account/set-password/{token}", PageKind.Html, PageAccess.Anyone),
         new("advisor", PageKind.Html, PageAccess.User),
@@ -104,6 +106,8 @@ public static class RouteCatalog
         new("privacy", PageKind.Html, PageAccess.Anyone),
         new("privacy/delete-data", PageKind.Html, PageAccess.Anyone),
         new("privacy/remove-player", PageKind.Html, PageAccess.Anyone),
+        // The sample is a well-formed receipt token that matches no request: the status page answers with its plain 404.
+        new("privacy/removal/{token}", PageKind.Html, PageAccess.Anyone),
         new("refresh/status", PageKind.Json, PageAccess.Anyone),
         // The schedule (S7-a) replaces /events; the old addresses are legacy redirects now, not routes. The fragment is its soft refresh.
         new("schedule", PageKind.Html, PageAccess.Anyone),
@@ -126,7 +130,9 @@ public static class RouteCatalog
         new("sw.js", PageKind.File, PageAccess.Anyone),
         // The error page keeps the status code of the address (404 here), so it is the one Html page that does not answer 200.
         new("status/{code:int}", PageKind.Html, PageAccess.Anyone),
-        new("watchlist", PageKind.Html, PageAccess.Anyone),
+        // S4-h: the old /watchlist redirects to My targets; the owner's Featured list is at /watchlist/featured.
+        new("watchlist/featured", PageKind.Html, PageAccess.Anyone),
+        new("intel/targets", PageKind.Html, PageAccess.User),
 
         // ---- owner area ----
         new("admin", PageKind.Html, PageAccess.Owner),
@@ -160,6 +166,7 @@ public static class RouteCatalog
         new("admin/errors/{id:long}", PageKind.Html, PageAccess.Owner),
         new("admin/event-types", PageKind.Html, PageAccess.Owner),
         new("admin/notifications", PageKind.Html, PageAccess.Owner),
+        new("admin/notifications/push", PageKind.Html, PageAccess.Owner),
         new("admin/notifications/types", PageKind.Html, PageAccess.Owner),
         new("admin/notifications/templates", PageKind.Html, PageAccess.Owner),
         new("admin/notifications/log", PageKind.Html, PageAccess.Owner),
@@ -192,6 +199,7 @@ public static class RouteCatalog
         new("admin/providers", PageKind.Html, PageAccess.Owner),
         new("admin/removals", PageKind.Html, PageAccess.Owner),
         new("admin/schedule-mapping", PageKind.Html, PageAccess.Owner),
+        new("admin/targets-feeds", PageKind.Html, PageAccess.Owner),
         new("admin/settings", PageKind.Html, PageAccess.Owner),
         new("admin/settings/all", PageKind.Html, PageAccess.Owner),
         new("admin/alliances", PageKind.Html, PageAccess.Owner),
@@ -256,5 +264,5 @@ public static class RouteCatalog
 
     /// <summary>The status a sample answers with: 200, except the error page, which answers the code in its address.</summary>
     public static int ExpectedStatus(RouteSample sample) =>
-        sample.Template is "status/{code:int}" or "account/set-password/{token}" ? 404 : 200;
+        sample.Template is "status/{code:int}" or "account/set-password/{token}" or "privacy/removal/{token}" ? 404 : 200;
 }

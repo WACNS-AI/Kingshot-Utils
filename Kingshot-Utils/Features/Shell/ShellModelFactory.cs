@@ -7,8 +7,10 @@ using Kingshot_Utils.Features.Changelog;
 using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.GiftCodes;
 using Kingshot_Utils.Features.History;
+using Kingshot_Utils.Features.Me;
 using Kingshot_Utils.Features.Mood;
 using Kingshot_Utils.Features.Notifications;
+using Kingshot_Utils.Features.Schedule;
 using Kingshot_Utils.Features.Theming;
 using Kingshot_Utils.Localization;
 using Kingshot_Utils.Settings;
@@ -66,9 +68,10 @@ public static class ShellModelFactory
         var ui = CultureInfo.CurrentUICulture;
         var request = ctx.Request;
         var section = (request.Path.Value ?? "/").Trim('/').Split('/')[0].ToLowerInvariant();
-        // A set-password link's token is the page's credential: the sign-in link must not carry it into a URL, a log or a history.
-        var returnUrl = request.Path.StartsWithSegments("/account/set-password", StringComparison.OrdinalIgnoreCase)
-            ? "/account"
+        // A set-password link's token and a removal request's status link are capabilities: the sign-in link and the language form must not
+        // carry them into a URL, a log or a history (and an unknown and a malformed status link must render the same page).
+        var returnUrl = request.Path.StartsWithSegments("/account/set-password", StringComparison.OrdinalIgnoreCase) ? "/account"
+            : request.Path.StartsWithSegments("/privacy/removal", StringComparison.OrdinalIgnoreCase) ? "/privacy"
             : $"{request.PathBase}{request.Path}{request.QueryString}";
 
         var hidden = await HiddenSectionsAsync(services, log, ct);
@@ -195,6 +198,17 @@ public static class ShellModelFactory
             }
         }
 
+        // The header strip (S7-b): its own switches and path rules are checked first, and a failure only costs the strip.
+        DayStripVm? dayStrip = null;
+        try
+        {
+            dayStrip = await DayStripForAsync(ctx, services, ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            log.LogWarning(ex, "Header strip unavailable; rendering without it");
+        }
+
         return new ShellModel(
             ui.Name,
             ui.TextInfo.IsRightToLeft,
@@ -225,8 +239,28 @@ public static class ShellModelFactory
         )
         {
             UnreadAlerts = unreadAlerts,
+            DayStrip = dayStrip,
             LiveEdge = liveEdge,
         };
+    }
+
+    /// <summary>The strip for this request, or null: off by its switch, on a hidden path, or when the visitor cannot open the calendar.</summary>
+    private static async Task<DayStripVm?> DayStripForAsync(HttpContext ctx, IServiceProvider services, CancellationToken ct)
+    {
+        var settings = services.GetRequiredService<ISettings>();
+        if (!await settings.GetAsync(DayStripSettings.Enabled, ct))
+            return null;
+        if (DayStripBuilder.IsHiddenPath(ctx.Request.Path.Value, await settings.GetAsync(DayStripSettings.HidePaths, ct)))
+            return null;
+        if (!await services.GetRequiredService<IAccessService>().CanAsync(EventFeatures.Calendar, ct))
+            return null;
+
+        var me = await services.GetRequiredService<IMeAccessor>().GetAsync(ct);
+        var kid = me.Kingdom?.Kid ?? (await services.GetRequiredService<ISiteSettingsService>().GetAsync(ct)).HomeKingdomId;
+        var zone = SchedulePageLogic.Zone(me.TimeZoneId, out _);
+        return await services
+            .GetRequiredService<DayStripBuilder>()
+            .BuildAsync(new DayStripRequest(kid, CultureInfo.CurrentUICulture.Name, zone), ct);
     }
 
     /// <summary>
@@ -266,7 +300,7 @@ public static class ShellModelFactory
             var allianceCompareOff = allianceOff || await Off("alliance.compare");
             if (playerCompareOff && allianceCompareOff)
                 hidden.Add("scout.compare");
-            if (await Off(HistoryFeatures.Watchlist))
+            if (await Off("intel.targets"))
                 hidden.Add("scout.targets");
             if (await Off("kvk.matchups"))
                 hidden.Add("kvk.pairings");

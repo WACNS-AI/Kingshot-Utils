@@ -67,6 +67,43 @@
                 </k-table>
             }
         </div>;
+
+    Func<object?, IHtmlContent> decidedBody =
+        @<div class="k-mem-stack">
+            <p class="k-mem-lede">@L["Admin.Removals.DecidedHelp"]</p>
+            @if (Model.Decided is not { Count: > 0 })
+            {
+                <div data-removals-decided-empty>
+                    <partial name="K/_Empty" model='new KEmptyVm(L["Admin.Removals.DecidedEmpty"].Value, null, null, null)' />
+                </div>
+            }
+            else
+            {
+                <k-table caption="@L["Admin.Removals.Decided"].Value">
+                    <thead>
+                    <tr>
+                        <th>@L["Admin.Removals.GovernorId"]</th>
+                        <th>@L["Admin.Removals.Decision"]</th>
+                        <th>@L["Admin.Removals.DecidedOn"]</th>
+                        <th>@L["Admin.Removals.NoteShown"]</th>
+                        <th>@L["Admin.Removals.Deleted"]</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var d in Model.Decided)
+                    {
+                        <tr data-decided="@d.Id.ToString(inv)">
+                            <th dir="ltr"><code>@d.GovernorId</code></th>
+                            <td>@L["Admin.Removals.Status." + d.Status]</td>
+                            <td class="k-mem-mute"><time datetime="@Iso(d.DecidedUtc)" data-local="both">@Plain(d.DecidedUtc)</time></td>
+                            <td dir="auto">@(d.Note ?? "")</td>
+                            <td data-decided-cleared dir="ltr">@(d.Cleared.Count == 0 ? "—" : string.Join(", ", d.Cleared.OrderBy(c => c.Key, StringComparer.Ordinal).Select(c => c.Key + " " + c.Value.ToString(inv))))</td>
+                        </tr>
+                    }
+                    </tbody>
+                </k-table>
+            }
+        </div>;
 }
 
 <div class="k-mem">
@@ -122,12 +159,14 @@
                             <k-confirm trigger="@L["Admin.Removals.Accept"].Value" question="@L["Admin.Removals.AcceptConfirm"].Value" variant="primary">
                                 <form method="post" action="/admin/removals/@r.Id.ToString(inv)/accept">
                                     @Html.AntiForgeryToken()
+                                    <input type="text" name="note" maxlength="@Model.NoteMaxLength" dir="auto" aria-label="@L["Admin.Removals.Note"]" placeholder="@L["Admin.Removals.Note"]" data-removal-note />
                                     <k-button type="submit" data-removal-accept>@L["Admin.Removals.Accept"]</k-button>
                                 </form>
                             </k-confirm>
                             <k-confirm trigger="@L["Admin.Removals.Reject"].Value" question="@L["Admin.Removals.RejectConfirm"].Value">
                                 <form method="post" action="/admin/removals/@r.Id.ToString(inv)/reject">
                                     @Html.AntiForgeryToken()
+                                    <input type="text" name="note" maxlength="@Model.NoteMaxLength" dir="auto" aria-label="@L["Admin.Removals.Note"]" placeholder="@L["Admin.Removals.Note"]" data-removal-note />
                                     <k-button type="submit" kind="glass" class="k-danger" data-removal-reject>@L["Admin.Removals.Reject"]</k-button>
                                 </form>
                             </k-confirm>
@@ -176,5 +215,9 @@
 
 <div data-removed-fold>
     <partial name="K/_Fold" model='KFoldVm.Folded("removals-removed", L["Admin.Removals.Removed"].Value, Model.Removed.Count, foldAt, removedBody(null), hint: string.Format(CultureInfo.CurrentCulture, L["Admin.Removals.RemovedHint"].Value, Model.Removed.Count.ToString("N0", CultureInfo.CurrentCulture)), headingLevel: 2)' />
+</div>
+
+<div data-decided-fold>
+    <partial name="K/_Fold" model='KFoldVm.Folded("removals-decided", L["Admin.Removals.Decided"].Value, Model.Decided?.Count ?? 0, foldAt, decidedBody(null), hint: string.Format(CultureInfo.CurrentCulture, L["Admin.Removals.DecidedHint"].Value, (Model.Decided?.Count ?? 0).ToString("N0", CultureInfo.CurrentCulture)), headingLevel: 2)' />
 </div>
 </div>
