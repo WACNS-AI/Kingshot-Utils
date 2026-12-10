@@ -3987,6 +3987,9 @@
   <data name="Insight.Compare.Even" xml:space="preserve"><value>قتال متكافئ</value></data>
   <data name="Insight.Compare.Favoured" xml:space="preserve"><value>{name} مرجّح بالقوة والأعضاء النشطين</value></data>
   <data name="Insight.Lead" xml:space="preserve"><value>نتقدم {home}–{opp}</value></data>
+  <data name="Insight.Metric.power" xml:space="preserve"><value>القوة</value></data>
+  <data name="Insight.Metric.kills" xml:space="preserve"><value>القتلى</value></data>
+  <data name="Insight.Metric.tc_level" xml:space="preserve"><value>مستوى مركز المدينة</value></data>
   <!-- Insights: feature keys (S2-3) -->
   <data name="Feature.insights.verdicts.Name" xml:space="preserve"><value>سطور الأحكام</value></data>
   <data name="Feature.insights.verdicts.Description" xml:space="preserve"><value>سطور أحكام قصيرة ورسوم مصغرة في صفحات اللاعب والتحالف والمملكة.</value></data>
@@ -4015,6 +4018,11 @@
   <data name="Admin.Quota.Stat.PerMinute" xml:space="preserve"><value>استدعاءات في الدقيقة</value></data>
   <data name="Admin.Quota.Stat.PerDay" xml:space="preserve"><value>استدعاءات في اليوم</value></data>
   <data name="Admin.Quota.Stat.BackgroundCapacity" xml:space="preserve"><value>المتاح للعمل الخلفي</value></data>
+  <data name="Admin.Quota.Stat.DataSourceCost" xml:space="preserve"><value>تكلفة مصدر البيانات شهريًا</value></data>
+  <data name="Admin.Quota.Stat.CostPerDay" xml:space="preserve"><value>التكلفة اليومية</value></data>
+  <data name="Admin.Quota.Stat.CostPerCall" xml:space="preserve"><value>التكلفة لكل استدعاء من الحصة</value></data>
+  <data name="Admin.Quota.Cost.NotSet" xml:space="preserve"><value>غير محددة</value></data>
+  <data name="Admin.Quota.Cost.Note" xml:space="preserve"><value>يُكتب المبلغ الشهري في الإعدادات أدناه ولا يُقرأ من MightPulse. تكلفة الاستدعاء الواحد هي تكلفة اليوم مقسومة على استدعاءات اليوم.</value></data>
   <data name="Admin.Quota.CheckedAt" xml:space="preserve"><value>قُرئت الحدود في {0}.</value></data>
   <data name="Admin.Quota.ReserveNote" xml:space="preserve"><value>يُحتفظ بـ {0} استدعاء يوميًا للزوار (الاحتياطي على كل مفتاح).</value></data>
   <data name="Admin.Quota.Budget" xml:space="preserve"><value>ميزانية اليوم</value></data>
@@ -4102,6 +4110,13 @@
   <data name="Settings.Quota.FactsCacheMinutes.Help" xml:space="preserve"><value>المدة التي تُعاد فيها استخدام الأعداد والاستدعاءات المرصودة قبل قراءتها من جديد.</value></data>
   <data name="Settings.Quota.PlanKeepDays.Label" xml:space="preserve"><value>مدة حفظ سجل الخطة (أيام)</value></data>
   <data name="Settings.Quota.PlanKeepDays.Help" xml:space="preserve"><value>تُحذف سجلات الخطة اليومية الأقدم من هذا.</value></data>
+  <data name="Settings.Quota.DataSourceCostAmount.Label" xml:space="preserve"><value>تكلفة مصدر البيانات شهريًا</value></data>
+  <data name="Settings.Quota.DataSourceCostAmount.Help" xml:space="preserve"><value>المبلغ الذي يُدفع شهريًا لمصدر البيانات (باقة Mighty)، بالعملة أدناه. يُعرض بجانب الحصة. 0 يعني غير محدد.</value></data>
+  <data name="Settings.Quota.DataSourceCostCurrency.Label" xml:space="preserve"><value>عملة التكلفة</value></data>
+  <data name="Settings.Quota.DataSourceCostCurrency.Help" xml:space="preserve"><value>رمز العملة من ثلاثة أحرف، مثل USD أو EUR أو EGP.</value></data>
+  <data name="Settings.Quota.DataSourceCurrency.Invalid" xml:space="preserve"><value>يجب أن يكون رمز العملة ثلاثة أحرف لاتينية، مثل USD.</value></data>
+  <data name="Settings.Quota.CostDaysPerMonth.Label" xml:space="preserve"><value>أيام الشهر لحساب التكلفة اليومية</value></data>
+  <data name="Settings.Quota.CostDaysPerMonth.Help" xml:space="preserve"><value>يُقسم المبلغ الشهري على هذا العدد من الأيام لينتج تكلفة اليوم الواحد.</value></data>
   <data name="Settings.Quota.Cost.Help" xml:space="preserve"><value>كم استدعاءً من الحصة اليومية يُحتسب الطلب الواحد: PerCall (واحد)، PerId (واحد لكل معرّف في الدفعة)، PerMember (واحد لكل عضو في التحالف). تحل التكلفة المرصودة محل هذا عند توفر سجل كافٍ.</value></data>
   <data name="Settings.Quota.Cost.player.Label" xml:space="preserve"><value>تكلفة قراءات اللاعبين</value></data>
   <data name="Settings.Quota.Cost.players.Label" xml:space="preserve"><value>تكلفة قراءات دفعات اللاعبين</value></data>
