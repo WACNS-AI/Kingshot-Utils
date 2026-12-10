@@ -45,10 +45,13 @@ public class RemovalPagesTests
 
         var res = await s.PostFormAsync("/privacy/remove-player", "/privacy/remove-player", Form(Gid, "This is my account."));
 
-        Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
-        Assert.Equal("/privacy/remove-player?sent=1", res.Headers.Location!.OriginalString);
-        var sent = await (await s.GetAsync("/privacy/remove-player?sent=1")).Content.ReadAsStringAsync();
+        // The answer is the page itself (not a redirect), so the private link never travels in a Location header; it is never cached.
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.Null(res.Headers.Location);
+        Assert.Contains("no-store", res.Headers.CacheControl!.ToString());
+        var sent = await res.Content.ReadAsStringAsync();
         Assert.Contains("Your request was sent. The site owner will review it.", sent);
+        Assert.Contains("data-removal-receipt", sent);
         var pending = Assert.Single(await Removals(f).PendingAsync(CancellationToken.None));
         Assert.Equal(Gid, pending.GovernorId);
         Assert.Equal("me@example.com", pending.Contact);

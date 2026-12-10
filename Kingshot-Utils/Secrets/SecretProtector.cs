@@ -11,6 +11,12 @@ public static class SecretPurposes
     public const string RecaptchaSecret = "secret.recaptcha";
     public const string GiftRedeemProxies = "secret.gift-redeem-proxies";
     public const string Setting = "secret.setting";
+
+    /// <summary>The VAPID private key of web push (S6-4): one purpose per kind of secret, so a leak of one cannot open another.</summary>
+    public const string PushVapidPrivate = "secret.push-vapid";
+
+    /// <summary>A browser's push endpoint and keys (S6-4): the endpoint is a bearer capability.</summary>
+    public const string PushEndpoint = "secret.push-endpoint";
 }
 
 /// <summary>Encrypts secrets (API keys, OAuth client secrets) before they are stored in the database.</summary>

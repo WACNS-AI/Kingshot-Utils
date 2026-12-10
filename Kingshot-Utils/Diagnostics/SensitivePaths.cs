@@ -6,7 +6,7 @@ namespace Kingshot_Utils.Diagnostics;
 /// <summary>
 /// Hides the secret that travels in a URL wherever a path or text containing one is recorded: the request log and its referer, the error
 /// log, deadline warnings, <see cref="Redact.Text"/> (so app_log and error details) and the trace's <c>url.path</c>. Built in: a set-password
-/// link's token, a Discord webhook's token (an outgoing path) and a push endpoint (an outgoing URL on a push service). Later features add
+/// link's token, a removal request's status link, a Discord webhook's token (an outgoing path) and a push endpoint (an outgoing URL on a push service). Later features add
 /// their own with <see cref="Register"/> (the calendar feed token). A timed-out pattern replaces the whole text, never leaving the secret in it.
 /// </summary>
 public static partial class SensitivePaths
@@ -25,6 +25,10 @@ public static partial class SensitivePaths
 
     [GeneratedRegex(@"(/account/set-password/)[^/?#\s""']+", RegexOptions.IgnoreCase, TimeoutMs)]
     private static partial Regex SetPasswordToken();
+
+    /// <summary>The private link of a removal request's status page: whoever holds it can read the status, so it never reaches a log.</summary>
+    [GeneratedRegex(@"(/privacy/removal/)[^/?#\s""']+", RegexOptions.IgnoreCase, TimeoutMs)]
+    private static partial Regex RemovalToken();
 
     [GeneratedRegex(@"/api/(?:v\d+/)?webhooks/(\d+)/[^/?#\s""']+", RegexOptions.IgnoreCase, TimeoutMs)]
     private static partial Regex DiscordWebhook();
@@ -77,6 +81,7 @@ public static partial class SensitivePaths
         try
         {
             var result = SetPasswordToken().Replace(text, "$1" + Mask);
+            result = RemovalToken().Replace(result, "$1" + Mask);
             result = DiscordWebhook().Replace(result, "/api/webhooks/$1/" + Mask);
             var push = _pushRule;
             result = push.Pattern.Replace(result, push.Replacement);

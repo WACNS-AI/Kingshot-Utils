@@ -9914,6 +9914,36 @@
     font-weight: 700;
   }
 }
+
+@layer k-pages {
+  .k-notify-device-state {
+    display: grid;
+    gap: var(--k-space-3);
+    justify-items: start;
+  }
+
+  .k-notify-device-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--k-space-3);
+  }
+
+  .k-notify-devices {
+    display: grid;
+    gap: var(--k-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-notify-device {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--k-space-3);
+    padding-block: var(--k-space-2);
+  }
+}
 /* Faster verification (/account/verify): the code in large type and the line that says how the check went. Logical properties only. */
 @layer k-components {
   .k-verify-code {
