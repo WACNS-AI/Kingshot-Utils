@@ -1,10 +1,23 @@
 # Decisions
 
+## 2026-12-09 · The server stays above Oracle's idle line with a memory holder, not Pay As You Go
+- Decided by: the owner (Pay As You Go is not possible for them), replacing answer 1 of the roadmap review below
+- What: an `idle-floor` container (#335, `deploy/oracle/idle-floor.py`) keeps the server's memory at about 25%,
+  5 points above Oracle's 20% line for idle Always Free Arm servers. It holds only the gap: as the site and database
+  grow it holds less, and nothing once they pass 25% on their own; it never holds more than `IDLE_FLOOR_MAX_MB`
+  (2048) or its container limit. No network, next to no processor. `IDLE_FLOOR_TARGET_PERCENT=0` in `.env` turns it
+  off. Measured after deploy: 3.0 of 11.9 GB (25.2%), was 19.2%.
+- Risk accepted: it relies on Oracle's published idle rule staying as it is (processor, network and memory all under
+  20% at the 95th percentile over 7 days). If Oracle changes the rule or how it measures memory, the server could
+  still be reclaimed. The nightly R2 backups are the recovery path.
+- Rejected: Pay As You Go (not possible for the owner); adding processor load (wastes the shared processors the site
+  needs).
+
 ## 2026-12-09 · The roadmap review's eleven questions, answered
 - Decided by: the owner ("go with all your suggested answers"), on the questions in section 7 of
   `docs/superpowers/specs/2026-12-09-roadmap-and-overhaul-review.md`
-1. **Oracle account:** upgrade to Pay As You Go before the free trial ends (around 2026-12-14), with a budget alert at
-   1 dollar. Why: after the trial an idle Always Free server can be reclaimed, and this one is under all of Oracle's
+1. **Oracle account:** *(replaced the same day by the memory holder above: Pay As You Go is not possible.)* Upgrade
+   to Pay As You Go before the free trial ends (around 2026-12-14), with a budget alert at 1 dollar. Why: after the trial an idle Always Free server can be reclaimed, and this one is under all of Oracle's
    idle lines; Always Free resources stay free after the upgrade. The owner does this in the Oracle console.
 2. **Stages replace quarters.** The roadmap's section 5 is now stages 0 to 4, each ending on a check made on the live
    site, however long it takes. Rejected: keeping calendar quarters (building outran them in three days).
