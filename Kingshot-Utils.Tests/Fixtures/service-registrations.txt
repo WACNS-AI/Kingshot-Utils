@@ -382,6 +382,7 @@ Kingshot_Utils.Features.Quota.IQuotaConsumer
     Singleton Kingshot_Utils.Features.History.SnapshotQuotaConsumer
     Singleton Kingshot_Utils.Features.Intel.Troops.TroopsQuotaConsumer
     Singleton Kingshot_Utils.Features.Quota.VisitorsQuotaConsumer
+    Singleton Kingshot_Utils.Features.Schedule.ScheduleFetchQuotaConsumer
     Singleton Kingshot_Utils.Features.Verification.VerificationQuotaConsumer
     Singleton Kingshot_Utils.MightPulse.Storage.HomeKvkScoresQuotaConsumer
     Singleton Kingshot_Utils.MightPulse.Storage.HomeRefreshQuotaConsumer
@@ -410,10 +411,14 @@ Kingshot_Utils.Features.Schedule.IScheduleSource
     Singleton Kingshot_Utils.Features.Schedule.DailyResetSource
 Kingshot_Utils.Features.Schedule.MappingApiEventTypeResolver
     Singleton Kingshot_Utils.Features.Schedule.MappingApiEventTypeResolver
+Kingshot_Utils.Features.Schedule.ScheduleFetchService
+    Singleton Kingshot_Utils.Features.Schedule.ScheduleFetchService
 Kingshot_Utils.Features.Schedule.ScheduleMappingJob
     Singleton Kingshot_Utils.Features.Schedule.ScheduleMappingJob
 Kingshot_Utils.Features.Schedule.ScheduleMappingStore
     Singleton Kingshot_Utils.Features.Schedule.ScheduleMappingStore
+Kingshot_Utils.Features.Schedule.SchedulePageService
+    Scoped Kingshot_Utils.Features.Schedule.SchedulePageService
 Kingshot_Utils.Features.Schedule.ScheduleReminderJob
     Singleton Kingshot_Utils.Features.Schedule.ScheduleReminderJob
 Kingshot_Utils.Features.Search.IUnifiedSearch
@@ -438,6 +443,17 @@ Kingshot_Utils.Features.ShareCards.ShareCardProducer
     Singleton Kingshot_Utils.Features.ShareCards.ShareCardProducer
 Kingshot_Utils.Features.ShareCards.ShareCardRenderer
     Singleton factory
+Kingshot_Utils.Features.ShareChat.ChatShareService
+    Scoped Kingshot_Utils.Features.ShareChat.ChatShareService
+Kingshot_Utils.Features.ShareChat.IChatFormatStore
+    Scoped Kingshot_Utils.Features.ShareChat.ChatFormatStore
+Kingshot_Utils.Features.ShareChat.IChatShareSource
+    Scoped Kingshot_Utils.Features.ShareChat.GiftCodesChatSource
+    Scoped Kingshot_Utils.Features.ShareChat.GiftCodeChatSource
+    Scoped Kingshot_Utils.Features.ShareChat.ScheduleItemChatSource
+    Scoped Kingshot_Utils.Features.ShareChat.ScheduleDayChatSource
+    Scoped Kingshot_Utils.Features.ShareChat.BearResultsChatSource
+    Scoped Kingshot_Utils.Features.ShareChat.LineupChatSource
 Kingshot_Utils.Features.SitePages.PlayerRemovals
     Singleton Kingshot_Utils.Features.SitePages.PlayerRemovals
 Kingshot_Utils.Features.Theming.IThemeResolver

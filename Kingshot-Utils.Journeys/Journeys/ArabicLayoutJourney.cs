@@ -15,7 +15,7 @@ public sealed class ArabicLayoutJourney(JourneySite site, Browser browser) : IJo
     [
         "/",
         "/gift-codes",
-        "/events",
+        "/schedule",
         $"/kvk/{SeededSite.KingdomId}",
         $"/alliances/{SeededSite.KingdomId}/{SeededSite.AllianceTag}",
     ];

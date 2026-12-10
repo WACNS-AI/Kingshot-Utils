@@ -101,14 +101,14 @@ public class FeatureGatingTests
         await f.Services.GetRequiredService<ISiteSettingsService>().SaveAsync(new SiteSettings { HomeKingdomId = 1241 });
         var guest = new UserSession(f);
 
-        foreach (var url in new[] { "/kingdoms/1242", "/kingdoms/1242/boards/power", "/events/1242", "/kvk/1242" })
+        foreach (var url in new[] { "/kingdoms/1242", "/kingdoms/1242/boards/power", "/schedule?kingdom=1242", "/kvk/1242" })
         {
             var res = await guest.GetAsync(url);
             Assert.True(res.StatusCode == HttpStatusCode.OK, url);
             Assert.Contains("data-feature-gate=\"signin\"", await Body(res));
         }
 
-        foreach (var url in new[] { "/kingdoms/1241", "/kingdoms/1241/boards/power", "/events/1241", "/kvk/1241" })
+        foreach (var url in new[] { "/kingdoms/1241", "/kingdoms/1241/boards/power", "/schedule?kingdom=1241", "/kvk/1241" })
         {
             Assert.DoesNotContain("data-feature-gate", await Body(await guest.GetAsync(url)));
         }
@@ -123,7 +123,7 @@ public class FeatureGatingTests
         using var f = NewSite(new FakeMightPulseClient());
         await Set(f, "kingdom.browse-other", "signed-in");
         await f.Services.GetRequiredService<ISiteSettingsService>().SaveAsync(new SiteSettings { HomeKingdomId = 1241 });
-        foreach (var url in new[] { "/kingdoms/0", "/events/0", "/kvk/0", "/kingdoms/0/boards/power" })
+        foreach (var url in new[] { "/kingdoms/0", "/schedule?kingdom=0", "/kvk/0", "/kingdoms/0/boards/power" })
         {
             Assert.DoesNotContain("data-feature-gate", await Body(await new UserSession(f).GetAsync(url)));
         }

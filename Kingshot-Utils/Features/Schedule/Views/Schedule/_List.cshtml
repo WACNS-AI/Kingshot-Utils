@@ -1,0 +1,69 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.Schedule
+@* The list of the page, and the fragment the soft refresh swaps in. Three views: Now (live, next up, closing soon), Today (one game
+   day, ended items folded) and This week (a fold per day, today open). Model: SchedulePageVm. *@
+@model SchedulePageVm
+@{
+    var inv = CultureInfo.InvariantCulture;
+    var kinds = SchedulePageDisplay.KindsParam(Model.Chips);
+    var empty = Model.RowCount == 0;
+}
+@if (empty)
+{
+    var emptyText = Model.View == ScheduleView.Week ? L["Schedule.Empty.Week", ((int)Math.Round((Model.Period.ToUtc - Model.Period.FromUtc).TotalDays)).ToString(inv)].Value : L["Schedule.Empty.Window"].Value;
+    var weekHref = SchedulePageLogic.Url(Model.Kid, ScheduleView.Week, kinds);
+    <div data-schedule-empty>
+        <partial name="K/_Empty" model='new KEmptyVm(emptyText, null, Model.View == ScheduleView.Week ? null : weekHref, Model.View == ScheduleView.Week ? null : L["Schedule.View.Week"].Value)' />
+    </div>
+}
+else if (Model.View == ScheduleView.Now)
+{
+    if (Model.Live.Count > 0)
+    {
+        <section class="k-sch-sec" aria-labelledby="sch-live" data-schedule-section="live">
+            <h2 class="k-sch-h" id="sch-live">@L["Schedule.Live"]</h2>
+            <partial name="_Rows" model="(Model.Live, Model)" />
+        </section>
+    }
+    if (Model.Next.Count > 0)
+    {
+        <section class="k-sch-sec" aria-labelledby="sch-next" data-schedule-section="next">
+            <h2 class="k-sch-h" id="sch-next">@L["Schedule.Next"]</h2>
+            <partial name="_Rows" model="(Model.Next, Model)" />
+        </section>
+    }
+    if (Model.Closing.Count > 0)
+    {
+        <section class="k-sch-sec" aria-labelledby="sch-closing" data-schedule-section="closing">
+            <h2 class="k-sch-h" id="sch-closing">@L["Schedule.Closing"]</h2>
+            <partial name="_Rows" model="(Model.Closing, Model)" />
+        </section>
+    }
+}
+else if (Model.View == ScheduleView.Today)
+{
+    if (Model.Today.Count > 0)
+    {
+        <section class="k-sch-sec" aria-label="@L["Schedule.View.Today"]" data-schedule-section="today">
+            <partial name="_Rows" model="(Model.Today, Model)" />
+        </section>
+    }
+    if (Model.Earlier.Count > 0)
+    {
+        var earlierBody = await Html.PartialAsync("_Rows", (Model.Earlier, Model));
+        <partial name="K/_Fold" model='new KFoldVm("sch-earlier", L["Schedule.Earlier", Model.Earlier.Count.ToString(inv)].Value, false, earlierBody)' />
+    }
+}
+else
+{
+    var culture = CultureInfo.CurrentCulture;
+    foreach (var day in Model.Days)
+    {
+        var id = "sch-day-" + day.Day.ToString("yyyyMMdd", inv);
+        var heading = SchedulePageDisplay.DayHeading(day.Day, culture);
+        var dayBody = await Html.PartialAsync("_Rows", (day.Rows, Model));
+        <div data-schedule-day="@day.Day.ToString("yyyy-MM-dd", inv)">
+            <partial name="K/_Fold" model='new KFoldVm(id, heading, day.IsToday, dayBody, day.Rows.Count.ToString(inv), null, 2)' />
+        </div>
+    }
+}

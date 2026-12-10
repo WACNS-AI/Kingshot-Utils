@@ -1,0 +1,18 @@
+@* The body of the "Copy for chat" sheet: one button per format, the status line, and the open and share buttons that
+   chat-share.js shows when they apply. The data attributes carry the kind, key and the messages the script shows. Model: ChatShareVm. *@
+@model Kingshot_Utils.Features.ShareChat.ChatShareVm
+<div class="k-chat-share__choices" data-chat-choices data-chat-kind="@Model.Kind" data-chat-key="@Model.Key" data-chat-max-url="@Model.MaxUrlLength" data-chat-signed-in="@(Model.SignedIn ? "1" : "0")" data-msg-copied="@L["ChatShare.Copied"].Value" data-msg-error="@L["ChatShare.Error"].Value" data-msg-loading="@L["ChatShare.Loading"].Value">
+    @Html.AntiForgeryToken()
+    <div class="k-chat-share__formats" role="group" aria-label="@L["ChatShare.Title"].Value">
+        @foreach (var token in Model.Formats)
+        {
+            <button type="button" class="k-btn" data-chat-format="@token">@L["ChatShare.Format." + token].Value</button>
+        }
+    </div>
+    <p class="k-chat-share__status" role="status" aria-live="polite"></p>
+    <div class="k-chat-share__open">
+        <a class="k-btn" data-chat-open="whatsapp" href="#" target="_blank" rel="noopener" hidden>@L["ChatShare.OpenWhatsApp"].Value</a>
+        <a class="k-btn" data-chat-open="line" href="#" target="_blank" rel="noopener" hidden>@L["ChatShare.OpenLine"].Value</a>
+        <button type="button" class="k-btn" data-chat-native hidden>@L["ChatShare.Share"].Value</button>
+    </div>
+</div>
