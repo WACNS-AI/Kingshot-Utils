@@ -382,6 +382,36 @@ Kingshot_Utils.Features.Privacy.IOptOutService
     Singleton Kingshot_Utils.Features.Privacy.OptOutService
 Kingshot_Utils.Features.Privacy.IPlayerPrivacy
     Singleton Kingshot_Utils.Features.Privacy.PlayerPrivacy
+Kingshot_Utils.Features.Privacy.IPrivacyStore
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+Kingshot_Utils.Features.Privacy.PrivacyService
+    Singleton Kingshot_Utils.Features.Privacy.PrivacyService
+Kingshot_Utils.Features.Privacy.RemovalReceiptSweep
+    Singleton Kingshot_Utils.Features.Privacy.RemovalReceiptSweep
 Kingshot_Utils.Features.Quota.IQuotaConsumer
     Singleton Kingshot_Utils.Crawler.CrawlerQuotaConsumer
     Singleton Kingshot_Utils.Features.GiftCodes.Redeem.RosterSyncQuotaConsumer
@@ -966,6 +996,13 @@ Kingshot_Utils.Settings.SettingDef
     Singleton Kingshot_Utils.Settings.SettingDef (instance)
     Singleton Kingshot_Utils.Settings.SettingDef (instance)
     Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
 Kingshot_Utils.Settings.SettingsGroupService
     Singleton Kingshot_Utils.Settings.SettingsGroupService
 Kingshot_Utils.Settings.SettingsSnapshot
@@ -1030,6 +1067,7 @@ HOSTED SERVICES (start order)
     Kingshot_Utils.MightPulse.Site.SiteRequestLog
     Kingshot_Utils.Features.Quota.QuotaPlanJob
     Kingshot_Utils.Features.Verification.VerificationAttemptSweep
+    Kingshot_Utils.Features.Privacy.RemovalReceiptSweep
     Kingshot_Utils.Features.GiftCodes.Runs.ClaimRunWorker
     Microsoft.AspNetCore.Hosting.GenericWebHostService
 TRYADD RESOLVED TYPES

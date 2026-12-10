@@ -17,7 +17,7 @@ namespace Kingshot_Utils.Features.AdminMembers.Controllers;
 /// </summary>
 [Route("admin/removals")]
 [Authorize(Policy = AdminAuth.OwnerPolicy)]
-public sealed class AdminRemovalsController(PlayerRemovals removals, CurrentVisitor visitor, ISiteSettingsService settings) : Controller
+public sealed class AdminRemovalsController(PlayerRemovals removals, CurrentVisitor visitor, ISiteSettingsService settings, ISettings catalog, RemovalReceiptSweep receipts) : Controller
 {
     private static readonly string[] DoneCodes = ["accepted", "rejected", "undone", "saved"];
     private static readonly string[] ErrorCodes = ["missing", "invalid"];
@@ -37,7 +37,9 @@ public sealed class AdminRemovalsController(PlayerRemovals removals, CurrentVisi
                     s.PrivacyAutoAcceptMethods,
                     PrivacyModes.Normalize(s.PrivacySurfaceBoard),
                     PrivacyModes.Normalize(s.PrivacySurfaceRoster)
-                )
+                ),
+                await removals.DecidedAsync(DecidedShown, ct),
+                await NoteMaxAsync(ct)
             )
         );
     }
@@ -74,15 +76,39 @@ public sealed class AdminRemovalsController(PlayerRemovals removals, CurrentVisi
         return Redirect("/admin/removals?done=saved");
     }
 
+    /// <summary>How many decided requests the page lists (the sweep deletes old ones after <c>privacy.removal.receipt_keep_days</c>).</summary>
+    private const int DecidedShown = 100;
+
+    /// <summary>The optional note is cut to <c>privacy.removal.note_max_length</c> characters; it is shown to the requester on the private status page.</summary>
+    private async Task<int> NoteMaxAsync(CancellationToken ct) =>
+        Math.Clamp(await catalog.GetAsync(PrivacySettings.DecisionNoteMaxLength, ct), 1, PlayerRemovals.MaxNote);
+
+    private async Task<string?> NoteAsync(string? note, CancellationToken ct)
+    {
+        var max = await NoteMaxAsync(ct);
+        var trimmed = note?.Trim();
+        return string.IsNullOrEmpty(trimmed) ? null : trimmed.Length > max ? trimmed[..max] : trimmed;
+    }
+
     [HttpPost("{id:long}/accept")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Accept(long id, CancellationToken ct) =>
-        Redirect(await removals.AcceptAsync(id, visitor.UserId, ct) ? "/admin/removals?done=accepted" : "/admin/removals?error=missing");
+    public async Task<IActionResult> Accept(long id, [FromForm] string? note, CancellationToken ct)
+    {
+        if (!await removals.AcceptAsync(id, visitor.UserId, RemovalSources.Owner, await NoteAsync(note, ct), ct))
+            return Redirect("/admin/removals?error=missing");
+        await receipts.AfterDecisionAsync(ct);
+        return Redirect("/admin/removals?done=accepted");
+    }
 
     [HttpPost("{id:long}/reject")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Reject(long id, CancellationToken ct) =>
-        Redirect(await removals.RejectAsync(id, visitor.UserId, ct) ? "/admin/removals?done=rejected" : "/admin/removals?error=missing");
+    public async Task<IActionResult> Reject(long id, [FromForm] string? note, CancellationToken ct)
+    {
+        if (!await removals.RejectAsync(id, visitor.UserId, await NoteAsync(note, ct), ct))
+            return Redirect("/admin/removals?error=missing");
+        await receipts.AfterDecisionAsync(ct);
+        return Redirect("/admin/removals?done=rejected");
+    }
 
     [HttpPost("undo")]
     [ValidateAntiForgeryToken]

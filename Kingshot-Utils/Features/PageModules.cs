@@ -28,6 +28,9 @@ public static class PageModules
     /// <summary>The rename check on /account/verify: repeats the check without a reload (js/features/verify.js).</summary>
     public const string Verify = "verify";
 
+    /// <summary>The "saved in this browser" rows on /account/privacy: shows and clears the device hint and the recents (js/features/my-data.js).</summary>
+    public const string MyData = "my-data";
+
     /// <summary>The v2 shell's bottom sheet (js/k/sheet.js). A name starting with <c>k/</c> is a v2 module outside js/features/.</summary>
     public const string KSheet = "k/sheet";
 

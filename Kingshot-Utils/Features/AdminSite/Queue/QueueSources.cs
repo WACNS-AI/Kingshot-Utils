@@ -64,7 +64,7 @@ public sealed class PrivacyQueueSource(IMySqlDb db, ISettings settings) : INeeds
         );
         if (count == 0)
             return [];
-        var target = await settings.GetAsync(AdminQueueSettings.RemovalReviewTargetDays, ct);
+        var target = await settings.GetAsync(Kingshot_Utils.Features.Privacy.PrivacySettings.RemovalReviewTargetDays, ct);
         var severity = QueueRules.Removals(oldest, nowUtc, target);
         return [new("removals.pending", Group, severity, "Queue.Removals.Pending", [QueueCounts.N(count), QueueCounts.N(target)], count, oldest, "/admin/removals", "Queue.Action.Open")];
     }

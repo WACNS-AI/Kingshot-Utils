@@ -110,6 +110,7 @@ services.AddQuota(); // the planner, its consumers and the daily plan record (it
 services.AddAdminSite();
 services.AddLanguageAudit(); // /admin/languages: resource, site name and event type texts per language (Localization/Audit)
 services.AddVerification(); // rename-code verification (S8-d); its sweep starts after the quota job
+Kingshot_Utils.Features.Privacy.PrivacyServiceCollectionExtensions.AddPrivacy(services); // privacy catalog, per-user stores and the receipt sweep (S8-e)
 services.AddScoped<Kingshot_Utils.Features.Players.PlayerService>(); // the lookup services the player, alliance and kingdom pages read
 services.AddScoped<Kingshot_Utils.Features.Alliances.AllianceService>();
 services.AddScoped<Kingshot_Utils.Features.Kingdoms.KingdomService>();

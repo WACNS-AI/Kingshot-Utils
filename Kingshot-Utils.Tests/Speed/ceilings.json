@@ -27,6 +27,10 @@
     "queries": 5,
     "ms": 250
   },
+  "account/privacy": {
+    "queries": 20,
+    "ms": 250
+  },
   "account/verify": {
     "queries": 4,
     "ms": 250
@@ -341,6 +345,10 @@
   },
   "privacy/remove-player": {
     "queries": 3,
+    "ms": 250
+  },
+  "privacy/removal/{token}": {
+    "queries": 4,
     "ms": 250
   },
   "intel": {

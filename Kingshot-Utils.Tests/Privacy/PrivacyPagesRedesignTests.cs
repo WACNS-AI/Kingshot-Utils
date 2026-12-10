@@ -41,14 +41,15 @@ public class PrivacyPagesRedesignTests
     private static int Count(string text, string needle) => Regex.Matches(text, Regex.Escape(needle)).Count;
 
     [Fact]
-    public async Task Privacy_has_open_stored_list_and_closed_folds()
+    public async Task Privacy_lists_every_catalog_store_in_generated_groups_and_has_closed_folds()
     {
         using var f = NewFactory();
         var html = await Body(await new UserSession(f).GetAsync("/privacy"));
 
-        var stored = Between(html, "data-privacy-stored", "</ul>");
-        Assert.Equal(6, Count(stored, "<li"));
-        Assert.Equal(4, Count(html, "class=\"k-fold\""));
+        Assert.Equal(5, Count(html, "data-privacy-group=\""));
+        foreach (var store in Kingshot_Utils.Features.Privacy.PrivacyCatalog.All)
+            Assert.Contains($"data-privacy-store=\"{store.Key}\"", html);
+        Assert.Equal(3, Count(html, "class=\"k-fold\""));
         Assert.DoesNotMatch(@"class=""[^""]*(?<![\w-])kc-", html);
         Assert.DoesNotMatch(new Regex("<details[^>]* open[\\s>]"), html);
     }

@@ -57,6 +57,7 @@ public static class RouteCatalog
         new("account/claim", PageKind.Html, PageAccess.User),
         // A guest sees the "sign in to verify" card (200), so this is open to anyone; the actions behind it need an account.
         new("account/verify", PageKind.Html, PageAccess.Anyone),
+        new("account/privacy", PageKind.Html, PageAccess.User),
         // The sample is a well-formed token that matches no link: the page answers with the "link not valid" page (404).
         new("account/set-password/{token}", PageKind.Html, PageAccess.Anyone),
         new("advisor", PageKind.Html, PageAccess.User),
@@ -105,6 +106,8 @@ public static class RouteCatalog
         new("privacy", PageKind.Html, PageAccess.Anyone),
         new("privacy/delete-data", PageKind.Html, PageAccess.Anyone),
         new("privacy/remove-player", PageKind.Html, PageAccess.Anyone),
+        // The sample is a well-formed receipt token that matches no request: the status page answers with its plain 404.
+        new("privacy/removal/{token}", PageKind.Html, PageAccess.Anyone),
         new("refresh/status", PageKind.Json, PageAccess.Anyone),
         new("sign-ups", PageKind.Html, PageAccess.Anyone),
         new("sign-ups/mine", PageKind.Html, PageAccess.Anyone),
@@ -253,5 +256,5 @@ public static class RouteCatalog
 
     /// <summary>The status a sample answers with: 200, except the error page, which answers the code in its address.</summary>
     public static int ExpectedStatus(RouteSample sample) =>
-        sample.Template is "status/{code:int}" or "account/set-password/{token}" ? 404 : 200;
+        sample.Template is "status/{code:int}" or "account/set-password/{token}" or "privacy/removal/{token}" ? 404 : 200;
 }
