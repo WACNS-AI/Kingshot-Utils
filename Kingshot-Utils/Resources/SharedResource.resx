@@ -5301,6 +5301,7 @@
   <data name="Kvk.WarRoom.Next" xml:space="preserve"><value>Next: Day {0} starts in</value></data>
   <data name="Kvk.WarRoom.Result.Won" xml:space="preserve"><value>We won {0}</value></data>
   <data name="Kvk.WarRoom.Result.Lost" xml:space="preserve"><value>We lost {0}</value></data>
+  <data name="Kvk.WarRoom.NoKvk" xml:space="preserve"><value>No KvK this week for Kingdom {0}.</value></data>
   <data name="Kvk.WarRoom.Live" xml:space="preserve"><value>Live</value></data>
   <data name="Settings.Def.kvk.warroom.enabled.Label" xml:space="preserve"><value>War room on the KvK page</value></data>
   <data name="Settings.Def.kvk.warroom.enabled.Help" xml:space="preserve"><value>Shows the war room (phase, countdown, Live marker) at the top of a kingdom's KvK page while it has a pairing.</value></data>
