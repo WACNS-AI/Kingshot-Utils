@@ -26,7 +26,8 @@ public sealed class SnapshotJob(
     Accounts.GovernorLinkStore? links = null,
     Intel.Changes.ChangeStore? changes = null,
     ISettings? catalog = null,
-    Intel.Targets.TargetStore? targets = null
+    Intel.Targets.TargetStore? targets = null,
+    Intel.Targets.TargetAlertMatcher? alerts = null
 ) : BackgroundService
 {
     public static readonly TimeSpan Tick = TimeSpan.FromMinutes(1);
@@ -210,6 +211,7 @@ public sealed class SnapshotJob(
             }
         }
 
+        await ScanKingdomAlertsAsync(today, ct).ConfigureAwait(false);
         await history.SetLastJobDayAsync(today, now, ct).ConfigureAwait(false);
         if (s.SnapshotRetentionDays > 0)
         {
@@ -227,6 +229,23 @@ public sealed class SnapshotJob(
             var prunedEvents = await changes.PruneAsync(today.AddDays(-keep), 5000, ct).ConfigureAwait(false);
             if (prunedEvents > 0)
                 logger?.LogInformation("Pruned {Rows} change events older than {Days} days", prunedEvents, keep);
+        }
+    }
+
+    /// <summary>After the kingdom step: members who track a kingdom get an alert when its power moved by their percent or more (spec S4 §6.3). A failure is logged, never stops the day.</summary>
+    private async Task ScanKingdomAlertsAsync(DateOnly today, CancellationToken ct)
+    {
+        if (alerts is null)
+            return;
+        try
+        {
+            var raised = await alerts.ScanKingdomsAsync(today, ct).ConfigureAwait(false);
+            if (raised > 0)
+                logger?.LogInformation("Raised {Count} kingdom power alerts", raised);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger?.LogWarning(ex, "The kingdom power alert check failed");
         }
     }
 

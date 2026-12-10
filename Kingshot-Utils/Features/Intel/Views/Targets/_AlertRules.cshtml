@@ -1,0 +1,22 @@
+@* A member's own alert rules for one target, inside its edit sheet (S4-k): the smallest power move (percent) and which kinds of change to be told about.
+   Blank percent means the site default; every kind ticked (or none) means all kinds. Model: AlertRulesVm. *@
+@using System.Globalization
+@using Kingshot_Utils.Features.Intel.Targets
+@model AlertRulesVm
+@{
+    var inv = CultureInfo.InvariantCulture;
+    var pct = Model.Setting.Pct?.ToString("0.##", inv);
+    var hint = string.Format(inv, L["Targets.AlertPct.Hint"].Value, Model.PctDefault.ToString("0.##", inv), Model.PctMin.ToString("0.##", inv), Model.PctMax.ToString("0.##", inv));
+}
+<fieldset class="k-tg-kinds" data-alert-rules>
+    <legend>@L["Targets.AlertRules"]</legend>
+    <input type="hidden" name="alertRules" value="true" />
+    <k-field label="@L["Targets.AlertPct"].Value" hint="@hint">
+        <input type="text" name="alertPct" id="alertpct-@Model.Id" value="@pct" inputmode="decimal" dir="ltr" autocomplete="off" maxlength="7" />
+    </k-field>
+    @foreach (var bit in TargetAlertKinds.For(Model.Kind))
+    {
+        var b = bit.ToString(inv);
+        <k-check id="@("kind-" + Model.Id + "-" + b)" name="alertKinds" value="@b" label="@L[TargetAlertKinds.NameKey(bit)].Value" checked="@TargetAlertKinds.Allows(Model.Setting.Mask, bit)" />
+    }
+</fieldset>

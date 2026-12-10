@@ -1,3 +1,6 @@
+using Kingshot_Utils.DomainEvents;
+using Kingshot_Utils.Features.Intel.Changes;
+
 namespace Kingshot_Utils.Features.Intel.Targets;
 
 public static class TargetsServiceCollectionExtensions
@@ -13,6 +16,12 @@ public static class TargetsServiceCollectionExtensions
         services.AddSingleton<TargetCoverage>();
         services.AddSingleton<ITargetStats, TargetStats>();
         services.AddSingleton<TargetsPrivacyStore>();
+        // Target alerts (S4-k): one singleton matcher answers the change events and keeps its tracked set fresh on add and remove.
+        services.AddSingleton<TargetAlertStore>();
+        services.AddSingleton<TargetAlertMatcher>();
+        services.AddSingleton<IDomainEventHandler<ChangeEventRecorded>>(sp => sp.GetRequiredService<TargetAlertMatcher>());
+        services.AddSingleton<IDomainEventHandler<TargetAdded>>(sp => sp.GetRequiredService<TargetAlertMatcher>());
+        services.AddSingleton<IDomainEventHandler<TargetRemoved>>(sp => sp.GetRequiredService<TargetAlertMatcher>());
         services.AddScoped<TargetSummaries>();
         services.AddScoped<MyTargets>();
         services.AddScoped<IMyTargets>(sp => sp.GetRequiredService<MyTargets>());

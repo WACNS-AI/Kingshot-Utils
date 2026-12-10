@@ -5792,4 +5792,52 @@ After it works you can change your name back.</value></data>
   <data name="Targets.Setting.ChangesPerHourHelp" xml:space="preserve"><value>How many times a member may add, edit, move or remove targets and groups in one hour.</value></data>
   <data name="Targets.Setting.CoverageCacheSeconds" xml:space="preserve"><value>Refresh-coverage cache</value></data>
   <data name="Targets.Setting.CoverageCacheSecondsHelp" xml:space="preserve"><value>How long the list remembers which targets the daily job refreshes (for the "Not refreshed daily" mark).</value></data>
+  <data name="Targets.Setting.AlertPctDefault" xml:space="preserve"><value>Default alert percent</value></data>
+  <data name="Targets.Setting.AlertPctDefaultHelp" xml:space="preserve"><value>The smallest power move (percent) that alerts a member, when they have not set their own for a target.</value></data>
+  <data name="Targets.Setting.AlertPctMin" xml:space="preserve"><value>Lowest percent a member may set</value></data>
+  <data name="Targets.Setting.AlertPctMinHelp" xml:space="preserve"><value>The lowest percent a member may type for a target. Lower is noisier.</value></data>
+  <data name="Targets.Setting.AlertPctMax" xml:space="preserve"><value>Highest percent a member may set</value></data>
+  <data name="Targets.Setting.AlertPctMaxHelp" xml:space="preserve"><value>The highest percent a member may type for a target.</value></data>
+  <data name="Targets.Setting.AlertMinPower" xml:space="preserve"><value>Smallest power move that alerts</value></data>
+  <data name="Targets.Setting.AlertMinPowerHelp" xml:space="preserve"><value>A player's power move must also be at least this many points to alert. Keeps tiny moves from filling the list.</value></data>
+  <data name="Targets.Setting.AlertRosterMaxPerDay" xml:space="preserve"><value>Roster alerts per alliance per day</value></data>
+  <data name="Targets.Setting.AlertRosterMaxPerDayHelp" xml:space="preserve"><value>Members joining or leaving a followed alliance: this many rows a day are listed, the rest become "and n more" and are not pushed.</value></data>
+  <data name="Targets.Setting.AlertsPerUserPerDay" xml:space="preserve"><value>Alerts pushed per member per day</value></data>
+  <data name="Targets.Setting.AlertsPerUserPerDayHelp" xml:space="preserve"><value>After this many in a UTC day, further alerts are kept on the page but not sent as notices.</value></data>
+  <data name="Targets.Setting.TrackedCacheSeconds" xml:space="preserve"><value>Followed-set refresh</value></data>
+  <data name="Targets.Setting.TrackedCacheSecondsHelp" xml:space="preserve"><value>How long the alert matcher trusts its list of followed players, alliances and kingdoms before it reads it again (adding or removing a target refreshes it at once).</value></data>
+  <data name="Targets.Setting.AlertsPanelSize" xml:space="preserve"><value>Alerts shown on My targets</value></data>
+  <data name="Targets.Setting.AlertsPanelSizeHelp" xml:space="preserve"><value>How many of a member's newest alerts the panel lists.</value></data>
+  <data name="Targets.Setting.AlertKingdomDays" xml:space="preserve"><value>Kingdom power check window</value></data>
+  <data name="Targets.Setting.AlertKingdomDaysHelp" xml:space="preserve"><value>How many days back the daily kingdom power check looks, so a snapshot stored late is still seen.</value></data>
+  <data name="Targets.Alerts.Title" xml:space="preserve"><value>Alerts</value></data>
+  <data name="Targets.Alerts.TitleHelp" xml:space="preserve"><value>What changed about the players, alliances and kingdoms you follow.</value></data>
+  <data name="Targets.Alerts.New" xml:space="preserve"><value>New</value></data>
+  <data name="Targets.Alerts.Empty" xml:space="preserve"><value>No alerts yet. When something you follow changes, it shows here. You can choose what counts in each target's edit sheet.</value></data>
+  <data name="Targets.Alerts.NewHeading" xml:space="preserve"><value>New</value></data>
+  <data name="Targets.Alerts.EarlierHeading" xml:space="preserve"><value>Earlier</value></data>
+  <data name="Targets.Alerts.MarkRead" xml:space="preserve"><value>Mark all as read</value></data>
+  <data name="Targets.AlertRules" xml:space="preserve"><value>What to alert</value></data>
+  <data name="Targets.AlertPct" xml:space="preserve"><value>Smallest power move (%)</value></data>
+  <data name="Targets.AlertPct.Hint" xml:space="preserve"><value>Leave blank for the site default ({0}%). Between {1}% and {2}%.</value></data>
+  <data name="Targets.AlertKind.PowerMove" xml:space="preserve"><value>Power moves</value></data>
+  <data name="Targets.AlertKind.AllianceMove" xml:space="preserve"><value>Joined or left an alliance</value></data>
+  <data name="Targets.AlertKind.Transfer" xml:space="preserve"><value>Kingdom transfers</value></data>
+  <data name="Targets.AlertKind.Rename" xml:space="preserve"><value>Renames</value></data>
+  <data name="Targets.AlertKind.TownCenter" xml:space="preserve"><value>Town Center upgrades</value></data>
+  <data name="Targets.AlertKind.Roster" xml:space="preserve"><value>Members joining or leaving</value></data>
+  <data name="Targets.AlertKind.PowerSwing" xml:space="preserve"><value>Power swings</value></data>
+  <data name="Targets.Alert.PowerUp" xml:space="preserve"><value>{0}'s power rose by {1} ({2})</value></data>
+  <data name="Targets.Alert.PowerDown" xml:space="preserve"><value>{0}'s power fell by {1} ({2})</value></data>
+  <data name="Targets.Alert.Rename" xml:space="preserve"><value>Renamed from {0} to {1}</value></data>
+  <data name="Targets.Alert.AllianceJoin" xml:space="preserve"><value>{0} joined {1}</value></data>
+  <data name="Targets.Alert.AllianceLeave" xml:space="preserve"><value>{0} left {1}</value></data>
+  <data name="Targets.Alert.AllianceMove" xml:space="preserve"><value>{0} moved from {1} to {2}</value></data>
+  <data name="Targets.Alert.Transfer" xml:space="preserve"><value>{0} moved from kingdom {1} to kingdom {2}</value></data>
+  <data name="Targets.Alert.TransferKingdom" xml:space="preserve"><value>A player moved from kingdom {0} to kingdom {1}</value></data>
+  <data name="Targets.Alert.TcUp" xml:space="preserve"><value>{0} reached Town Center level {1}</value></data>
+  <data name="Targets.Alert.MemberJoined" xml:space="preserve"><value>A member joined {0}</value></data>
+  <data name="Targets.Alert.MemberLeft" xml:space="preserve"><value>A member left {0}</value></data>
+  <data name="Targets.Alert.Other" xml:space="preserve"><value>{0} changed</value></data>
+  <data name="Targets.Alert.More" xml:space="preserve"><value>and {0} more roster changes in {1}</value></data>
 </root>

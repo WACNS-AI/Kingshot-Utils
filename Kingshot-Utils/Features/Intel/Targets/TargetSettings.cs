@@ -31,6 +31,17 @@ public static class TargetSettings
     public static readonly SettingKey<int> ChangesPerHour = new("targets.changes_per_hour");
     public static readonly SettingKey<int> CoverageCacheSeconds = new("targets.coverage_cache_seconds");
 
+    // S4-k: target alerts.
+    public static readonly SettingKey<decimal> AlertPctDefault = new("targets.alert_pct_default");
+    public static readonly SettingKey<decimal> AlertPctMin = new("targets.alert_pct_min");
+    public static readonly SettingKey<decimal> AlertPctMax = new("targets.alert_pct_max");
+    public static readonly SettingKey<int> AlertMinPower = new("targets.alert_min_power");
+    public static readonly SettingKey<int> AlertRosterMaxPerDay = new("targets.alert_roster_max_per_day");
+    public static readonly SettingKey<int> AlertsPerUserPerDay = new("targets.alerts_per_user_per_day");
+    public static readonly SettingKey<int> TrackedCacheSeconds = new("targets.tracked_cache_seconds");
+    public static readonly SettingKey<int> AlertsPanelSize = new("targets.alerts_panel_size");
+    public static readonly SettingKey<int> AlertKingdomDays = new("targets.alert_kingdom_days");
+
     /// <summary>A suggested group name written as <c>res:Key</c> is shown in the visitor's language from that resource; any other text is shown as written.</summary>
     public const string ResourcePrefix = "res:";
 
@@ -70,6 +81,15 @@ public static class TargetSettings
         new("targets.alerts_keep_days", SettingType.Int, 30, Group, "Targets.Setting.AlertsKeepDays", "Targets.Setting.AlertsKeepDaysHelp", Min: 1, Max: 365, Unit: "days"),
         new("targets.changes_per_hour", SettingType.Int, 120, Group, "Targets.Setting.ChangesPerHour", "Targets.Setting.ChangesPerHourHelp", Min: 5, Max: 2000),
         new("targets.coverage_cache_seconds", SettingType.Int, 300, Group, "Targets.Setting.CoverageCacheSeconds", "Targets.Setting.CoverageCacheSecondsHelp", Min: 10, Max: 3600, Unit: "seconds"),
+        new("targets.alert_pct_default", SettingType.Decimal, 5.0m, Group, "Targets.Setting.AlertPctDefault", "Targets.Setting.AlertPctDefaultHelp", Min: 0.1, Max: 100, Unit: "%"),
+        new("targets.alert_pct_min", SettingType.Decimal, 1.0m, Group, "Targets.Setting.AlertPctMin", "Targets.Setting.AlertPctMinHelp", Min: 0.1, Max: 100, Unit: "%"),
+        new("targets.alert_pct_max", SettingType.Decimal, 100m, Group, "Targets.Setting.AlertPctMax", "Targets.Setting.AlertPctMaxHelp", Min: 1, Max: 1000, Unit: "%"),
+        new("targets.alert_min_power", SettingType.Int, 500_000, Group, "Targets.Setting.AlertMinPower", "Targets.Setting.AlertMinPowerHelp", Min: 0, Max: 1_000_000_000, Unit: "power"),
+        new("targets.alert_roster_max_per_day", SettingType.Int, 10, Group, "Targets.Setting.AlertRosterMaxPerDay", "Targets.Setting.AlertRosterMaxPerDayHelp", Min: 1, Max: 200),
+        new("targets.alerts_per_user_per_day", SettingType.Int, 30, Group, "Targets.Setting.AlertsPerUserPerDay", "Targets.Setting.AlertsPerUserPerDayHelp", Min: 1, Max: 1000),
+        new("targets.tracked_cache_seconds", SettingType.Int, 60, Group, "Targets.Setting.TrackedCacheSeconds", "Targets.Setting.TrackedCacheSecondsHelp", Min: 5, Max: 3600, Unit: "seconds"),
+        new("targets.alerts_panel_size", SettingType.Int, 20, Group, "Targets.Setting.AlertsPanelSize", "Targets.Setting.AlertsPanelSizeHelp", Min: 5, Max: 100, Unit: "rows"),
+        new("targets.alert_kingdom_days", SettingType.Int, 3, Group, "Targets.Setting.AlertKingdomDays", "Targets.Setting.AlertKingdomDaysHelp", Min: 1, Max: 14, Unit: "days"),
     ];
 
     /// <summary>The plan caps are an object of plan key to a whole number from 1 to 1000.</summary>

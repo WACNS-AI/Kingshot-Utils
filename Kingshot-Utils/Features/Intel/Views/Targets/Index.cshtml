@@ -74,6 +74,7 @@
     }
     else
     {
+        <partial name="_Alerts" model="Model.Alerts" />
         <nav class="k-tg-chips" aria-label="@L["Targets.Filter.Kind"]">
             <a class="k-chip" href="@Href(null, q.GroupId)" aria-current="@(q.Kind is null ? "true" : "false")">@L["Targets.Filter.All"] <span class="k-num">@Model.Total.ToString("N0", inv)</span></a>
             @foreach (var (kind, n) in new[] { (TargetKind.Player, Model.KindPlayers), (TargetKind.Alliance, Model.KindAlliances), (TargetKind.Kingdom, Model.KindKingdoms) })
@@ -200,6 +201,7 @@
                                     <input type="text" name="newGroupName" id="newgroup-@id" maxlength="@TargetKeys.GroupNameMaxLength.ToString(inv)" dir="auto" autocomplete="off" />
                                 </k-field>
                                 <k-check type="switch" id="alert-@id" name="alert" value="true" label="@L["Targets.Alerts"].Value" checked="@s.AlertEnabled" />
+                                <partial name="_AlertRules" model="new AlertRulesVm(id, s.Kind, Model.Alerts.Settings.GetValueOrDefault(s.Id, TargetAlertSetting.Default), Model.Alerts.PctDefault, Model.Alerts.PctMin, Model.Alerts.PctMax)" />
                                 <div class="k-tg-buttons">
                                     <k-button type="submit" size="sm">@L["Targets.Save"]</k-button>
                                     <k-button kind="glass" size="sm" href="@item.Href" data-target-refresh>@L["Targets.Refresh"]</k-button>

@@ -18,6 +18,9 @@ public enum TargetChange
     NameTaken,
 }
 
+/// <summary>The alert rules posted with the edit form: the typed percent (blank = site default) and the kind bits that were ticked.</summary>
+public sealed record AlertRulesPost(string? Pct, IReadOnlyList<int> Kinds);
+
 /// <summary>The My targets page and its changes (edit, move, remove, groups). Every call takes the signed-in user's id and touches only their rows.</summary>
 public sealed class TargetsService(
     MyTargets mine,
@@ -27,6 +30,8 @@ public sealed class TargetsService(
     TargetRateGate gate,
     ISettings settings,
     IAccessService access,
+    TargetAlertStore alertStore,
+    TargetAlertMatcher matcher,
     IDomainEventPublisher events,
     IStringLocalizer<SharedResource> l,
     TimeProvider time
@@ -69,22 +74,57 @@ public sealed class TargetsService(
             await settings.GetAsync(TargetSettings.NoteMaxChars, ct),
             await settings.GetAsync(TargetSettings.NotePreviewChars, ct),
             await access.CanAsync(HistoryFeatures.Watchlist, ct),
-            notice
+            notice,
+            await AlertsAsync(userId, ct)
+        );
+    }
+
+    /// <summary>The alerts panel (newest first, unread apart from read; roster alerts cut to the daily cap with an "and n more" line) and each target's alert rules.</summary>
+    private async Task<TargetAlertsVm> AlertsAsync(long userId, CancellationToken ct)
+    {
+        var size = await settings.GetAsync(TargetSettings.AlertsPanelSize, ct);
+        var alerts = await mine.AlertsAsync(null, size, ct);
+        var lines = TargetAlertDigest.Build(alerts, await settings.GetAsync(TargetSettings.AlertRosterMaxPerDay, ct));
+        var fresh = lines.Where(x => x.Alert.ReadUtc is null).Select(x => TargetAlertText.Row(l, x)).ToList();
+        var older = lines.Where(x => x.Alert.ReadUtc is not null).Select(x => TargetAlertText.Row(l, x)).ToList();
+        return new TargetAlertsVm(
+            alerts.Count(a => a.ReadUtc is null),
+            fresh,
+            older,
+            await alertStore.SettingsAsync(userId, ct),
+            await settings.GetAsync(TargetSettings.AlertPctDefault, ct),
+            await settings.GetAsync(TargetSettings.AlertPctMin, ct),
+            await settings.GetAsync(TargetSettings.AlertPctMax, ct)
         );
     }
 
     /// <summary>Saves the note, the group (an existing one, or a new name) and the alert switch of one target.</summary>
-    public async Task<TargetChange> EditAsync(long userId, long id, string? note, long? groupId, string? newGroupName, bool alertEnabled, CancellationToken ct)
+    public async Task<TargetChange> EditAsync(long userId, long id, string? note, long? groupId, string? newGroupName, bool alertEnabled, CancellationToken ct, AlertRulesPost? rules = null)
     {
         if (await store.GetAsync(userId, id, ct) is not { } target)
             return TargetChange.NotFound;
         if (!gate.TryTake(userId))
             return TargetChange.RateLimited;
+        // The member's own alert rules (S4-k) are checked before anything is saved, so a bad percent changes nothing.
+        decimal? pct = null;
+        var mask = 0;
+        if (rules is not null)
+        {
+            var parsed = TargetAlertRules.ParsePct(rules.Pct, await settings.GetAsync(TargetSettings.AlertPctMin, ct), await settings.GetAsync(TargetSettings.AlertPctMax, ct));
+            if (!parsed.Ok)
+                return TargetChange.Invalid;
+            pct = parsed.Value;
+            mask = TargetAlertKinds.MaskOf(target.Kind, rules.Kinds);
+        }
+
         var group = await GroupAsync(userId, groupId, newGroupName, ct);
         if (group.Failed)
             return TargetChange.GroupLimit;
         var noteMax = await settings.GetAsync(TargetSettings.NoteMaxChars, ct);
         await store.UpdateAsync(userId, id, TargetKeys.CleanNote(note, noteMax) ?? (noteMax == 0 ? target.Note : null), group.Id, alertEnabled, ct);
+        if (rules is not null)
+            await alertStore.SetSettingsAsync(userId, id, pct, mask, time.GetUtcNow().UtcDateTime, ct);
+        matcher.Invalidate();
         return TargetChange.Done;
     }
 

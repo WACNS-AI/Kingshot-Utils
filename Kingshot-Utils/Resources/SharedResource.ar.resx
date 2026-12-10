@@ -5792,4 +5792,52 @@
   <data name="Targets.Setting.ChangesPerHourHelp" xml:space="preserve"><value>كم مرة يمكن للعضو إضافة الأهداف والمجموعات أو تعديلها أو نقلها أو إزالتها في الساعة.</value></data>
   <data name="Targets.Setting.CoverageCacheSeconds" xml:space="preserve"><value>ذاكرة تغطية التحديث</value></data>
   <data name="Targets.Setting.CoverageCacheSecondsHelp" xml:space="preserve"><value>كم تتذكر القائمة الأهداف التي يحدّثها العمل اليومي (لعلامة «لا يُحدَّث يوميًا»).</value></data>
+  <data name="Targets.Setting.AlertPctDefault" xml:space="preserve"><value>نسبة التنبيه الافتراضية</value></data>
+  <data name="Targets.Setting.AlertPctDefaultHelp" xml:space="preserve"><value>أصغر تغيّر في القوة (نسبة مئوية) ينبّه العضو حين لا يحدد نسبته لهدف.</value></data>
+  <data name="Targets.Setting.AlertPctMin" xml:space="preserve"><value>أدنى نسبة يحددها العضو</value></data>
+  <data name="Targets.Setting.AlertPctMinHelp" xml:space="preserve"><value>أدنى نسبة يمكن للعضو كتابتها لهدف. كلما قلّت زادت التنبيهات.</value></data>
+  <data name="Targets.Setting.AlertPctMax" xml:space="preserve"><value>أعلى نسبة يحددها العضو</value></data>
+  <data name="Targets.Setting.AlertPctMaxHelp" xml:space="preserve"><value>أعلى نسبة يمكن للعضو كتابتها لهدف.</value></data>
+  <data name="Targets.Setting.AlertMinPower" xml:space="preserve"><value>أصغر تغيّر في القوة ينبّه</value></data>
+  <data name="Targets.Setting.AlertMinPowerHelp" xml:space="preserve"><value>يجب أن يبلغ تغيّر قوة اللاعب هذا العدد من النقاط على الأقل لينبّه، فلا تمتلئ القائمة بتغيّرات صغيرة.</value></data>
+  <data name="Targets.Setting.AlertRosterMaxPerDay" xml:space="preserve"><value>تنبيهات القائمة لكل تحالف في اليوم</value></data>
+  <data name="Targets.Setting.AlertRosterMaxPerDayHelp" xml:space="preserve"><value>انضمام الأعضاء إلى تحالف تتابعه أو مغادرتهم: تُعرض هذه الأسطر في اليوم والباقي يصير «و n أخرى» ولا يُرسَل.</value></data>
+  <data name="Targets.Setting.AlertsPerUserPerDay" xml:space="preserve"><value>تنبيهات تُرسل لكل عضو يوميًا</value></data>
+  <data name="Targets.Setting.AlertsPerUserPerDayHelp" xml:space="preserve"><value>بعد هذا العدد في يوم UTC تبقى التنبيهات التالية في الصفحة ولا تُرسل كإشعارات.</value></data>
+  <data name="Targets.Setting.TrackedCacheSeconds" xml:space="preserve"><value>تحديث مجموعة المتابَعين</value></data>
+  <data name="Targets.Setting.TrackedCacheSecondsHelp" xml:space="preserve"><value>كم تثق أداة مطابقة التنبيهات بقائمة اللاعبين والتحالفات والممالك المتابَعة قبل أن تقرأها من جديد (إضافة هدف أو حذفه يحدّثها فورًا).</value></data>
+  <data name="Targets.Setting.AlertsPanelSize" xml:space="preserve"><value>التنبيهات المعروضة في أهدافي</value></data>
+  <data name="Targets.Setting.AlertsPanelSizeHelp" xml:space="preserve"><value>عدد أحدث تنبيهات العضو التي تعرضها اللوحة.</value></data>
+  <data name="Targets.Setting.AlertKingdomDays" xml:space="preserve"><value>نافذة فحص قوة المملكة</value></data>
+  <data name="Targets.Setting.AlertKingdomDaysHelp" xml:space="preserve"><value>كم يومًا للخلف يقرأ الفحص اليومي لقوة المملكة، فلا تفوته لقطة حُفظت متأخرة.</value></data>
+  <data name="Targets.Alerts.Title" xml:space="preserve"><value>التنبيهات</value></data>
+  <data name="Targets.Alerts.TitleHelp" xml:space="preserve"><value>ما تغيّر في اللاعبين والتحالفات والممالك التي تتابعها.</value></data>
+  <data name="Targets.Alerts.New" xml:space="preserve"><value>جديد</value></data>
+  <data name="Targets.Alerts.Empty" xml:space="preserve"><value>لا تنبيهات بعد. حين يتغيّر شيء تتابعه يظهر هنا. يمكنك اختيار ما يُحتسب من نافذة تعديل كل هدف.</value></data>
+  <data name="Targets.Alerts.NewHeading" xml:space="preserve"><value>جديد</value></data>
+  <data name="Targets.Alerts.EarlierHeading" xml:space="preserve"><value>سابقًا</value></data>
+  <data name="Targets.Alerts.MarkRead" xml:space="preserve"><value>تعليم الكل كمقروء</value></data>
+  <data name="Targets.AlertRules" xml:space="preserve"><value>ما الذي ينبّهك</value></data>
+  <data name="Targets.AlertPct" xml:space="preserve"><value>أصغر تغيّر في القوة (%)</value></data>
+  <data name="Targets.AlertPct.Hint" xml:space="preserve"><value>اتركه فارغًا لاستخدام نسبة الموقع ({0}%). بين {1}% و{2}%.</value></data>
+  <data name="Targets.AlertKind.PowerMove" xml:space="preserve"><value>تغيّرات القوة</value></data>
+  <data name="Targets.AlertKind.AllianceMove" xml:space="preserve"><value>الانضمام إلى تحالف أو مغادرته</value></data>
+  <data name="Targets.AlertKind.Transfer" xml:space="preserve"><value>الانتقال بين الممالك</value></data>
+  <data name="Targets.AlertKind.Rename" xml:space="preserve"><value>تغيير الأسماء</value></data>
+  <data name="Targets.AlertKind.TownCenter" xml:space="preserve"><value>ترقيات مركز المدينة</value></data>
+  <data name="Targets.AlertKind.Roster" xml:space="preserve"><value>انضمام الأعضاء ومغادرتهم</value></data>
+  <data name="Targets.AlertKind.PowerSwing" xml:space="preserve"><value>تقلّبات القوة</value></data>
+  <data name="Targets.Alert.PowerUp" xml:space="preserve"><value>ارتفعت قوة {0} بنسبة {1} ({2})</value></data>
+  <data name="Targets.Alert.PowerDown" xml:space="preserve"><value>انخفضت قوة {0} بنسبة {1} ({2})</value></data>
+  <data name="Targets.Alert.Rename" xml:space="preserve"><value>غُيّر الاسم من {0} إلى {1}</value></data>
+  <data name="Targets.Alert.AllianceJoin" xml:space="preserve"><value>انضم {0} إلى {1}</value></data>
+  <data name="Targets.Alert.AllianceLeave" xml:space="preserve"><value>غادر {0} تحالف {1}</value></data>
+  <data name="Targets.Alert.AllianceMove" xml:space="preserve"><value>انتقل {0} من {1} إلى {2}</value></data>
+  <data name="Targets.Alert.Transfer" xml:space="preserve"><value>انتقل {0} من المملكة {1} إلى المملكة {2}</value></data>
+  <data name="Targets.Alert.TransferKingdom" xml:space="preserve"><value>انتقل لاعب من المملكة {0} إلى المملكة {1}</value></data>
+  <data name="Targets.Alert.TcUp" xml:space="preserve"><value>بلغ {0} مستوى مركز المدينة {1}</value></data>
+  <data name="Targets.Alert.MemberJoined" xml:space="preserve"><value>انضم عضو إلى {0}</value></data>
+  <data name="Targets.Alert.MemberLeft" xml:space="preserve"><value>غادر عضو {0}</value></data>
+  <data name="Targets.Alert.Other" xml:space="preserve"><value>تغيّر {0}</value></data>
+  <data name="Targets.Alert.More" xml:space="preserve"><value>و{0} تغييرات أخرى في قائمة {1}</value></data>
 </root>

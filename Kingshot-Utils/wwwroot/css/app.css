@@ -2771,6 +2771,88 @@
     color: var(--k-text-2);
   }
 }
+/* The change feed (Intel/_ChangeFeed, Intel/_ChangeRow): a timeline of rows grouped by day. Each row has an icon tile whose tone says good, warn or
+   neutral (the icon and the sentence say the rest, never colour alone), the sentence, and the "as of" day at the inline end. S9 Home's alert rows use the same row. */
+@layer k-components {
+  .k-feed {
+    display: grid;
+    gap: var(--k-space-4);
+  }
+
+  .k-feed__heading {
+    margin: 0 0 var(--k-space-2);
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+    font-weight: 650;
+  }
+
+  .k-feed__rows {
+    display: grid;
+    gap: var(--k-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-feed__row {
+    --k-feed-tone: var(--k-text-2);
+    display: flex;
+    align-items: center;
+    gap: var(--k-space-3);
+    padding-block: var(--k-space-2);
+    padding-inline: var(--k-space-3);
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-radius-md);
+    background-color: var(--k-surface);
+    scroll-margin-block: var(--k-space-6);
+  }
+
+  .k-feed__row:target {
+    border-color: var(--k-accent);
+  }
+
+  .k-feed__row[data-tone="good"] {
+    --k-feed-tone: var(--k-win);
+  }
+
+  .k-feed__row[data-tone="warn"] {
+    --k-feed-tone: var(--k-warn);
+  }
+
+  .k-feed__icon {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    border-radius: var(--k-radius-sm);
+    background-color: color-mix(in srgb, var(--k-feed-tone) 16%, transparent);
+    color: var(--k-feed-tone);
+  }
+
+  .k-feed__text {
+    flex: 1;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .k-feed__time {
+    flex: none;
+    color: var(--k-text-2);
+    font-size: var(--k-text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .k-feed__note {
+    margin-block: var(--k-space-3);
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-feed__more {
+    margin-block-start: var(--k-space-3);
+  }
+}
 /* Game art: hero portraits, gear icons, flags, avatars (K/_GameArt). Size with --k-gameart-size, ring with --k-gameart-tier (both set by the partial). */
 @layer k-components {
   .k-gameart {
@@ -9300,6 +9382,20 @@
     display: grid;
     gap: var(--k-space-3);
     padding-block-start: var(--k-space-3);
+  }
+
+  .k-tg-kinds {
+    display: grid;
+    gap: var(--k-space-2);
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .k-tg-kinds > legend {
+    padding: 0;
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
   }
 
   .k-track {

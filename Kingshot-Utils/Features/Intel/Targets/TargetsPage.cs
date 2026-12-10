@@ -1,3 +1,4 @@
+using Kingshot_Utils.Features.Intel.Changes;
 using Kingshot_Utils.Paging;
 
 namespace Kingshot_Utils.Features.Intel.Targets;
@@ -55,5 +56,26 @@ public sealed record TargetsPageVm(
     int NoteMaxChars,
     int NotePreviewChars,
     bool ShowFeatured,
-    string? Notice
+    string? Notice,
+    TargetAlertsVm Alerts
 );
+
+/// <summary>
+/// The alerts panel and the alert rules of the edit sheet (S4-k). <see cref="New"/> and <see cref="Earlier"/> are finished rows of <c>Intel/_ChangeRow</c>;
+/// <see cref="Settings"/> holds each target's own percent and kinds; the three percents bound what a member may type.
+/// </summary>
+public sealed record TargetAlertsVm(
+    int Unread,
+    IReadOnlyList<ChangeRowVm> New,
+    IReadOnlyList<ChangeRowVm> Earlier,
+    IReadOnlyDictionary<long, TargetAlertSetting> Settings,
+    decimal PctDefault,
+    decimal PctMin,
+    decimal PctMax
+)
+{
+    public bool Any => New.Count + Earlier.Count > 0;
+}
+
+/// <summary>What the alert-rules part of one target's edit sheet needs (partial <c>_AlertRules</c>).</summary>
+public sealed record AlertRulesVm(string Id, TargetKind Kind, TargetAlertSetting Setting, decimal PctDefault, decimal PctMin, decimal PctMax);
