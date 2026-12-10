@@ -5818,6 +5818,97 @@ After it works you can change your name back.</value></data>
   <data name="Settings.Def.kvk.dossier.targets_shown.Help" xml:space="preserve"><value>How many confirmed targets the who-to-hit list shows.</value></data>
   <data name="Settings.Def.kvk.dossier.show_burning.Label" xml:space="preserve"><value>Keep burning players</value></data>
   <data name="Settings.Def.kvk.dossier.show_burning.Help" xml:space="preserve"><value>Keeps players whose city is burning in the who-to-hit list, with a flame mark. Off drops them.</value></data>
+  <data name="Schedule.Title" xml:space="preserve"><value>Schedule</value></data>
+  <data name="Schedule.Lede" xml:space="preserve"><value>What is on in the game, and when.</value></data>
+  <data name="Schedule.View.Now" xml:space="preserve"><value>Now</value></data>
+  <data name="Schedule.View.Today" xml:space="preserve"><value>Today</value></data>
+  <data name="Schedule.View.Week" xml:space="preserve"><value>This week</value></data>
+  <data name="Schedule.Kingdom" xml:space="preserve"><value>Kingdom</value></data>
+  <data name="Schedule.Filter" xml:space="preserve"><value>Filter by kind</value></data>
+  <data name="Schedule.Chip.All" xml:space="preserve"><value>All</value></data>
+  <data name="Schedule.Chip.Kvk" xml:space="preserve"><value>KvK</value></data>
+  <data name="Schedule.Chip.Bear" xml:space="preserve"><value>Bear</value></data>
+  <data name="Schedule.Chip.Alliance" xml:space="preserve"><value>Alliance</value></data>
+  <data name="Schedule.Chip.Kingdom" xml:space="preserve"><value>Kingdom events</value></data>
+  <data name="Schedule.Chip.Mine" xml:space="preserve"><value>Mine</value></data>
+  <data name="Schedule.Kind.Kvk" xml:space="preserve"><value>KvK</value></data>
+  <data name="Schedule.Kind.Bear" xml:space="preserve"><value>Bear</value></data>
+  <data name="Schedule.Kind.Alliance" xml:space="preserve"><value>Alliance</value></data>
+  <data name="Schedule.Kind.Kingdom" xml:space="preserve"><value>Kingdom event</value></data>
+  <data name="Schedule.Kind.Reset" xml:space="preserve"><value>Reset</value></data>
+  <data name="Schedule.Live" xml:space="preserve"><value>Live now</value></data>
+  <data name="Schedule.LiveBadge" xml:space="preserve"><value>Live</value></data>
+  <data name="Schedule.Next" xml:space="preserve"><value>Next up</value></data>
+  <data name="Schedule.Closing" xml:space="preserve"><value>Closing soon</value></data>
+  <data name="Schedule.Earlier" xml:space="preserve"><value>Earlier today ({0})</value></data>
+  <data name="Schedule.Empty.Window" xml:space="preserve"><value>Nothing is scheduled in this window. Try This week.</value></data>
+  <data name="Schedule.Empty.Week" xml:space="preserve"><value>Nothing is scheduled for the next {0} days.</value></data>
+  <data name="Schedule.FromGame" xml:space="preserve"><value>From the game calendar</value></data>
+  <data name="Schedule.NoKingdomData" xml:space="preserve"><value>We do not have the game calendar for kingdom {0} yet.</value></data>
+  <data name="Schedule.Fetch" xml:space="preserve"><value>Load it now</value></data>
+  <data name="Schedule.Fetch.loaded" xml:space="preserve"><value>The game calendar is loaded.</value></data>
+  <data name="Schedule.Fetch.disabled" xml:space="preserve"><value>Loading another kingdom's calendar is switched off.</value></data>
+  <data name="Schedule.Fetch.invalid" xml:space="preserve"><value>Enter a kingdom number first.</value></data>
+  <data name="Schedule.Fetch.fresh" xml:space="preserve"><value>The saved game calendar is recent enough. Try again later.</value></data>
+  <data name="Schedule.Fetch.later" xml:space="preserve"><value>Try again later.</value></data>
+  <data name="Schedule.Fetch.unreachable" xml:space="preserve"><value>The game calendar could not be loaded. Try again later.</value></data>
+  <data name="Schedule.Stale" xml:space="preserve"><value>The game calendar was last updated {0} ago. Times may have moved.</value></data>
+  <data name="Schedule.PartialError" xml:space="preserve"><value>Some events could not be loaded.</value></data>
+  <data name="Schedule.Unmapped" xml:space="preserve"><value>{0} game events have no event type.</value></data>
+  <data name="Schedule.Unmapped.Link" xml:space="preserve"><value>Map them</value></data>
+  <data name="Schedule.Truncated" xml:space="preserve"><value>Showing the first {0} events. Narrow the list with a filter.</value></data>
+  <data name="Schedule.StartsIn" xml:space="preserve"><value>Starts in</value></data>
+  <data name="Schedule.EndsIn" xml:space="preserve"><value>Ends in</value></data>
+  <data name="Schedule.Cancelled" xml:space="preserve"><value>Cancelled</value></data>
+  <data name="Schedule.Ended" xml:space="preserve"><value>Ended</value></data>
+  <data name="Schedule.Count.In" xml:space="preserve"><value>{0} in</value></data>
+  <data name="Schedule.Count.Cap" xml:space="preserve"><value>{0} of {1} places</value></data>
+  <data name="Schedule.Count.Waiting" xml:space="preserve"><value>{0} waiting</value></data>
+  <data name="Schedule.Signup.Open" xml:space="preserve"><value>Sign up</value></data>
+  <data name="Schedule.Signup.Joined" xml:space="preserve"><value>You're in</value></data>
+  <data name="Schedule.Signup.Waitlist" xml:space="preserve"><value>Waitlist #{0}</value></data>
+  <data name="Schedule.Signup.WaitlistOn" xml:space="preserve"><value>On the waitlist</value></data>
+  <data name="Schedule.Signup.JoinWaitlist" xml:space="preserve"><value>Join waitlist</value></data>
+  <data name="Schedule.Signup.Full" xml:space="preserve"><value>Full</value></data>
+  <data name="Schedule.Signup.Closed" xml:space="preserve"><value>Closed</value></data>
+  <data name="Feature.schedule.view.Name" xml:space="preserve"><value>Schedule page</value></data>
+  <data name="Feature.schedule.view.Description" xml:space="preserve"><value>The schedule page: what is live, what is next and what is left today and this week.</value></data>
+  <data name="Feature.schedule.personal.Name" xml:space="preserve"><value>Schedule, personal actions</value></data>
+  <data name="Feature.schedule.personal.Description" xml:space="preserve"><value>The Mine filter on the schedule page, and reminders when they arrive.</value></data>
+  <data name="Quota.Consumer.ScheduleFetch" xml:space="preserve"><value>Schedule: load another kingdom's calendar</value></data>
+  <data name="Admin.Quota.Freq.WhenUserLoadsCalendar" xml:space="preserve"><value>when a member presses Load it now for a kingdom's game calendar (planned loads a day)</value></data>
+  <data name="Settings.Schedule.Page.DefaultView" xml:space="preserve"><value>View that opens first</value></data>
+  <data name="Settings.Schedule.Page.DefaultViewHelp" xml:space="preserve"><value>Which tab the schedule page opens on when the address names none: now, today or week.</value></data>
+  <data name="Settings.Schedule.Page.TodayMode" xml:space="preserve"><value>What Today covers</value></data>
+  <data name="Settings.Schedule.Page.TodayModeHelp" xml:space="preserve"><value>game_day runs from one daily reset to the next; local_day is the visitor's own calendar day.</value></data>
+  <data name="Settings.Schedule.Page.WeekDays" xml:space="preserve"><value>Days in the week view</value></data>
+  <data name="Settings.Schedule.Page.WeekDaysHelp" xml:space="preserve"><value>How many days the This week view covers.</value></data>
+  <data name="Settings.Schedule.Page.NowNextCount" xml:space="preserve"><value>Rows under Next up</value></data>
+  <data name="Settings.Schedule.Page.NowNextCountHelp" xml:space="preserve"><value>How many upcoming events the Now view lists under Next up.</value></data>
+  <data name="Settings.Schedule.Page.NowHorizonHours" xml:space="preserve"><value>Next up looks ahead (hours)</value></data>
+  <data name="Settings.Schedule.Page.NowHorizonHoursHelp" xml:space="preserve"><value>The Now view lists events that start within this many hours.</value></data>
+  <data name="Settings.Schedule.Page.ClosingSoonMinutes" xml:space="preserve"><value>Closing soon window (minutes)</value></data>
+  <data name="Settings.Schedule.Page.ClosingSoonMinutesHelp" xml:space="preserve"><value>A sign-up whose deadline is this close is listed under Closing soon.</value></data>
+  <data name="Settings.Schedule.Page.Limit" xml:space="preserve"><value>Most rows on the page</value></data>
+  <data name="Settings.Schedule.Page.LimitHelp" xml:space="preserve"><value>The most events one view lists. A longer list is cut and says so.</value></data>
+  <data name="Settings.Schedule.Page.RefreshSeconds" xml:space="preserve"><value>Refresh the list every (seconds)</value></data>
+  <data name="Settings.Schedule.Page.RefreshSecondsHelp" xml:space="preserve"><value>How often the Now and Today lists refresh by themselves. 0 turns it off.</value></data>
+  <data name="Settings.Schedule.Page.StaleWarnHours" xml:space="preserve"><value>Warn when the game calendar is older than (hours)</value></data>
+  <data name="Settings.Schedule.Page.StaleWarnHoursHelp" xml:space="preserve"><value>The page shows a warning when the stored game calendar is older than this.</value></data>
+  <data name="Settings.Schedule.Page.KindChips" xml:space="preserve"><value>Filter chips</value></data>
+  <data name="Settings.Schedule.Page.KindChipsHelp" xml:space="preserve"><value>One token per line, in order: all, kvk, bear, alliance, kingdom, mine. Each once.</value></data>
+  <data name="Settings.Schedule.Page.ShowUtc" xml:space="preserve"><value>Show UTC under local time</value></data>
+  <data name="Settings.Schedule.Page.ShowUtcHelp" xml:space="preserve"><value>Writes the UTC time in small type under each local time.</value></data>
+  <data name="Settings.Schedule.Page.ShowMappingHint" xml:space="preserve"><value>Hint for unmapped game events</value></data>
+  <data name="Settings.Schedule.Page.ShowMappingHintHelp" xml:space="preserve"><value>Shows the owner a note with a link when game events have no event type yet.</value></data>
+  <data name="Settings.Schedule.FetchEnabled" xml:space="preserve"><value>Load another kingdom's calendar on request</value></data>
+  <data name="Settings.Schedule.FetchEnabledHelp" xml:space="preserve"><value>Shows the Load it now button for a kingdom whose game calendar is not stored, or is old.</value></data>
+  <data name="Settings.Schedule.FetchMaxPerDay" xml:space="preserve"><value>Most calendar loads a day</value></data>
+  <data name="Settings.Schedule.FetchMaxPerDayHelp" xml:space="preserve"><value>The daily cap on Load it now calls to the game's API. Past it the button says to try later.</value></data>
+  <data name="Settings.Schedule.FetchMinAgeMinutes" xml:space="preserve"><value>Load only if the copy is older than (minutes)</value></data>
+  <data name="Settings.Schedule.FetchMinAgeMinutesHelp" xml:space="preserve"><value>A stored game calendar newer than this is not loaded again.</value></data>
+  <data name="Settings.Schedule.FetchPlanPerDay" xml:space="preserve"><value>Planned calendar loads a day</value></data>
+  <data name="Settings.Schedule.FetchPlanPerDayHelp" xml:space="preserve"><value>The figure the quota planner uses for this feature. Never more than the daily cap.</value></data>
   <data name="Change.Day.Today" xml:space="preserve"><value>Today</value></data>
   <data name="Change.Day.Yesterday" xml:space="preserve"><value>Yesterday</value></data>
   <data name="Change.Hint.Drop" xml:space="preserve"><value>A drop this size can come from lost troops, a transfer or a data change.</value></data>

@@ -100,9 +100,6 @@ public class LegacyRedirectRuleTests
     public void Routes_that_still_serve_pages_and_other_paths_are_not_caught(string url) => Assert.Null(Hit(url));
 
     [Theory]
-    [InlineData("/events")]
-    [InlineData("/events/1241")]
-    [InlineData("/events/go?kid=1241")]
     [InlineData("/watchlist")]
     [InlineData("/history/quiet?a=1241/NAM")]
     public void Pending_rows_are_not_served(string url)
@@ -114,14 +111,18 @@ public class LegacyRedirectRuleTests
     [Theory]
     [InlineData("/events", "/schedule")]
     [InlineData("/events/1241", "/schedule?kingdom=1241")]
+    [InlineData("/events/1241?view=week", "/schedule?kingdom=1241&view=week")]
     [InlineData("/events/go?kid=1241", "/schedule?kingdom=1241")]
     [InlineData("/events/go?kid=abc", "/schedule")]
+    public void The_events_rows_answer_the_schedule_page(string url, string location) => Assert.Equal(location, Answer(url).Location);
+
+    [Theory]
     [InlineData("/watchlist", "/intel/targets")]
     [InlineData("/history/quiet?a=1241/NAM", "/alliances/1241/NAM?tab=quiet")]
     public void Pending_rows_know_their_targets(string url, string location) => Assert.Equal(location, Hit(url, pending: true)!.Location);
 
     [Fact]
-    public void Events_with_a_non_numeric_segment_is_not_a_kingdom_row() => Assert.Null(Hit("/events/abc", pending: true));
+    public void Events_with_a_non_numeric_segment_is_not_a_kingdom_row() => Assert.Null(Hit("/events/abc"));
 
     [Fact]
     public void Suggest_answers_308_so_an_old_cached_page_keeps_working()
@@ -328,7 +329,6 @@ public class LegacyRedirectMiddlewareTests(LegacyRedirectSite env) : IClassFixtu
     [InlineData("/kingdoms")]
     [InlineData("/kvk/matchups")]
     [InlineData("/intel")]
-    [InlineData("/events")]
     [InlineData("/watchlist")]
     public async Task Pages_that_still_serve_answer_as_before(string url)
     {
@@ -340,7 +340,9 @@ public class LegacyRedirectMiddlewareTests(LegacyRedirectSite env) : IClassFixtu
     public async Task Pending_rows_leave_the_old_pages_working()
     {
         using var goToEvents = await SendAsync("/events/go?kid=1241");
-        Assert.Contains("/events/1241", goToEvents.Headers.Location!.OriginalString);
+        Assert.Equal("/schedule?kingdom=1241", goToEvents.Headers.Location!.OriginalString);
+        using var watchlist = await SendAsync("/watchlist");
+        Assert.Equal(HttpStatusCode.OK, watchlist.StatusCode);
     }
 
     [Fact]

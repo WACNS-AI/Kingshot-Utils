@@ -18,7 +18,7 @@ public sealed class HomeJourney(JourneySite site, Browser browser) : IJourney
             // Each tab opens its own page; a tab that opens a menu holds the page to go to (see OpenTabAsync).
             await journey.OpenTabAsync("scout", "scout.search");
             await journey.OpenTabAsync("kvk", "kvk.warroom");
-            await journey.OpenTabAsync("home", "home.schedule", "/events");
+            await journey.OpenTabAsync("home", "home.schedule", "/schedule");
             await journey.OpenTabAsync("codes", "codes.list");
             await journey.OpenTabAsync("home", "home.command", "/");
 
