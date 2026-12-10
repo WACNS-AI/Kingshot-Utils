@@ -43,8 +43,8 @@ public class HomeController(IMyCommand command, HomeClaimService claim, Governor
             "not-eligible" => new ClaimAllResult(0, 0, 0, ClaimStop.NotEligible),
             _ => null,
         };
-        if (notice is not null && vm.Page.Gift is { } gift)
-            vm = vm with { Page = vm.Page with { Gift = gift with { Notice = notice } } };
+        if (notice is not null)
+            vm = vm with { ClaimNotice = notice };
         // A page with a person's data on it (or a claim run's progress) must never come from a browser or proxy cache.
         if (vm.Me.IsSignedIn || vm.Gift.Model?.Run is not null)
             Response.Headers.CacheControl = "private, no-store";

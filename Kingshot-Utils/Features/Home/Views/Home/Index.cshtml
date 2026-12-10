@@ -139,7 +139,7 @@
 {
     if (giftSection.Model is { } giftCard)
     {
-        <partial name="_GiftCard" model="(giftCard, page.Gift?.Notice, page.Gift?.PollSeconds ?? 5)" />
+        <partial name="_GiftCard" model="(giftCard, Model.ClaimNotice, page.Gift?.PollSeconds ?? 5)" />
     }
     else
     {

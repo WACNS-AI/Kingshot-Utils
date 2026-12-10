@@ -3967,6 +3967,9 @@
   <data name="Insight.Rel.Slower" xml:space="preserve"><value>أبطأ من وسيط المملكة ({pts} نقطة)</value></data>
   <data name="Insight.Rel.Inline" xml:space="preserve"><value>مماثل للمملكة</value></data>
   <data name="Insight.Pct.Top" xml:space="preserve"><value>ضمن أعلى {top}٪ في المملكة {kid} حسب {metric}</value></data>
+  <data name="Insight.Metric.power" xml:space="preserve"><value>القوة</value></data>
+  <data name="Insight.Metric.kills" xml:space="preserve"><value>القتلى</value></data>
+  <data name="Insight.Metric.tc_level" xml:space="preserve"><value>مستوى مركز المدينة</value></data>
   <data name="Insight.Pct.Above" xml:space="preserve"><value>أعلى من {pct}٪ من اللاعبين في المملكة {kid}</value></data>
   <data name="Insight.Pct.Outside" xml:space="preserve"><value>خارج أفضل 100 في المملكة {kid}</value></data>
   <data name="Insight.Pct.Basis" xml:space="preserve"><value>بناءً على {n} من {total} لاعباً نتتبعهم.</value></data>
@@ -5668,8 +5671,8 @@
   <data name="Home.Me.PrivacyLink" xml:space="preserve"><value>إعدادات الخصوصية</value></data>
   <data name="Home.Me.RingLabelTop" xml:space="preserve"><value>ضمن أعلى {0}% في المملكة {1} من حيث القوة</value></data>
   <data name="Home.Me.RingLabelAbove" xml:space="preserve"><value>أعلى من {0}% من اللاعبين في المملكة {1}</value></data>
-  <data name="Home.Me.RingTop" xml:space="preserve"><value>أعلى في K{0}</value></data>
-  <data name="Home.Me.RingAbove" xml:space="preserve"><value>أعلى في K{0}</value></data>
+  <data name="Home.Me.RingTop" xml:space="preserve"><value>الأعلى في K{0}</value></data>
+  <data name="Home.Me.RingAbove" xml:space="preserve"><value>تتفوق عليهم في K{0}</value></data>
   <data name="Home.Me.Outside" xml:space="preserve"><value>خارج أفضل 100</value></data>
   <data name="Home.Me.NotRead" xml:space="preserve"><value>لم نقرأ لاعبك بعد. سيُضاف إلى تحديث الليلة.</value></data>
   <data name="Home.Me.InAlliance" xml:space="preserve"><value>في التحالف</value></data>

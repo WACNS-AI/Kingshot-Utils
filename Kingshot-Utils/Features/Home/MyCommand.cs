@@ -158,7 +158,11 @@ public sealed record MyCommandVm(
     bool CheckLater,
     bool MovedNotice,
     HomeVm Page
-);
+)
+{
+    /// <summary>What a claim press that started no run said (<c>?claim=none|not-eligible</c>), shown on the gift card whatever the legacy page built.</summary>
+    public ClaimAllResult? ClaimNotice { get; init; }
+}
 
 public interface IMyCommand
 {
