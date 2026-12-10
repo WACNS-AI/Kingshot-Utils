@@ -66,9 +66,10 @@ public static class ShellModelFactory
         var ui = CultureInfo.CurrentUICulture;
         var request = ctx.Request;
         var section = (request.Path.Value ?? "/").Trim('/').Split('/')[0].ToLowerInvariant();
-        // A set-password link's token is the page's credential: the sign-in link must not carry it into a URL, a log or a history.
-        var returnUrl = request.Path.StartsWithSegments("/account/set-password", StringComparison.OrdinalIgnoreCase)
-            ? "/account"
+        // A set-password link's token and a removal request's status link are capabilities: the sign-in link and the language form must not
+        // carry them into a URL, a log or a history (and an unknown and a malformed status link must render the same page).
+        var returnUrl = request.Path.StartsWithSegments("/account/set-password", StringComparison.OrdinalIgnoreCase) ? "/account"
+            : request.Path.StartsWithSegments("/privacy/removal", StringComparison.OrdinalIgnoreCase) ? "/privacy"
             : $"{request.PathBase}{request.Path}{request.QueryString}";
 
         var hidden = await HiddenSectionsAsync(services, log, ct);
@@ -245,7 +246,7 @@ public static class ShellModelFactory
 
             var playerOff = await Off("player.lookup");
             var allianceOff = await Off("alliance.lookup");
-            if (await Off(EventFeatures.Calendar))
+            if (await Off(Kingshot_Utils.Features.Schedule.ScheduleFeatures.View))
                 hidden.Add("home.schedule");
             if (await Off(GiftCodeFeatures.List))
                 hidden.Add("codes.list");

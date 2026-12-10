@@ -53,10 +53,12 @@ public static class RouteCatalog
         new("account", PageKind.Html, PageAccess.User),
         new("notifications", PageKind.Html, PageAccess.User),
         new("notifications/settings", PageKind.Html, PageAccess.User),
+        new("notifications/push/config", PageKind.Json, PageAccess.User),
         // Seeded: claims on, another account holds the id, so the form renders (otherwise it redirects to /account).
         new("account/claim", PageKind.Html, PageAccess.User),
         // A guest sees the "sign in to verify" card (200), so this is open to anyone; the actions behind it need an account.
         new("account/verify", PageKind.Html, PageAccess.Anyone),
+        new("account/privacy", PageKind.Html, PageAccess.User),
         // The sample is a well-formed token that matches no link: the page answers with the "link not valid" page (404).
         new("account/set-password/{token}", PageKind.Html, PageAccess.Anyone),
         new("advisor", PageKind.Html, PageAccess.User),
@@ -69,10 +71,6 @@ public static class RouteCatalog
         new("bear-hunt/{id:long}", PageKind.Html, PageAccess.Anyone),
         new("changelog", PageKind.Html, PageAccess.Anyone),
         new("claims/run/{id:long}", PageKind.Json, PageAccess.User),
-        new("events", PageKind.Html, PageAccess.Anyone),
-        new("events/{kid:int}", PageKind.Html, PageAccess.Anyone),
-        // A valid kingdom id redirects to its events; an invalid one would render the hub with a notice.
-        new("events/go", PageKind.Redirect, PageAccess.Anyone),
         new("gift-codes", PageKind.Html, PageAccess.Anyone),
         // The old per-player page forwards to /gift-codes (it is one page now).
         new("gift-codes/me", PageKind.Redirect, PageAccess.Anyone),
@@ -97,6 +95,7 @@ public static class RouteCatalog
         // S3-b: goes to /account while nav.plans_page_enabled is off (its default); the Plans page itself is unchanged behind that setting.
         new("plans", PageKind.Redirect, PageAccess.Anyone),
         new("players/{id}", PageKind.Html, PageAccess.Anyone),
+        new("players/{id}/changes", PageKind.Html, PageAccess.Anyone),
         new("intel/suggest", PageKind.Partial, PageAccess.Anyone),
         new("intel/recents", PageKind.Partial, PageAccess.Anyone),
         new("og/player/{id}.png", PageKind.File, PageAccess.Anyone),
@@ -105,7 +104,12 @@ public static class RouteCatalog
         new("privacy", PageKind.Html, PageAccess.Anyone),
         new("privacy/delete-data", PageKind.Html, PageAccess.Anyone),
         new("privacy/remove-player", PageKind.Html, PageAccess.Anyone),
+        // The sample is a well-formed receipt token that matches no request: the status page answers with its plain 404.
+        new("privacy/removal/{token}", PageKind.Html, PageAccess.Anyone),
         new("refresh/status", PageKind.Json, PageAccess.Anyone),
+        // The schedule (S7-a) replaces /events; the old addresses are legacy redirects now, not routes. The fragment is its soft refresh.
+        new("schedule", PageKind.Html, PageAccess.Anyone),
+        new("schedule/fragment", PageKind.Partial, PageAccess.Anyone),
         new("sign-ups", PageKind.Html, PageAccess.Anyone),
         new("sign-ups/mine", PageKind.Html, PageAccess.Anyone),
         new("sign-ups/{code}", PageKind.Html, PageAccess.Anyone),
@@ -117,6 +121,8 @@ public static class RouteCatalog
         new("signin", PageKind.Html, PageAccess.Anyone),
         // Opened without the provider's cookie: the sign-in failed, back to /signin.
         new("signin/callback", PageKind.Redirect, PageAccess.Anyone),
+        new("share/chat/{kind}/{key}", PageKind.Json, PageAccess.Anyone),
+        new("share/chat/format", PageKind.Json, PageAccess.Anyone),
         new("site.webmanifest", PageKind.Json, PageAccess.Anyone),
         new("offline", PageKind.Standalone, PageAccess.Anyone),
         new("sw.js", PageKind.File, PageAccess.Anyone),
@@ -138,6 +144,7 @@ public static class RouteCatalog
         new("admin/bear-hunt/{id:long}", PageKind.Html, PageAccess.Owner),
         new("admin/bear-hunt/{id:long}/import", PageKind.Html, PageAccess.Owner),
         new("admin/blocking", PageKind.Html, PageAccess.Owner),
+        new("admin/feature-use", PageKind.Html, PageAccess.Owner),
         new("admin/changelog", PageKind.Html, PageAccess.Owner),
         new("admin/changelog/{id:long}", PageKind.Html, PageAccess.Owner),
         new("admin/changelog/new", PageKind.Html, PageAccess.Owner),
@@ -157,6 +164,7 @@ public static class RouteCatalog
         new("admin/errors/{id:long}", PageKind.Html, PageAccess.Owner),
         new("admin/event-types", PageKind.Html, PageAccess.Owner),
         new("admin/notifications", PageKind.Html, PageAccess.Owner),
+        new("admin/notifications/push", PageKind.Html, PageAccess.Owner),
         new("admin/notifications/types", PageKind.Html, PageAccess.Owner),
         new("admin/notifications/templates", PageKind.Html, PageAccess.Owner),
         new("admin/notifications/log", PageKind.Html, PageAccess.Owner),
@@ -215,9 +223,9 @@ public static class RouteCatalog
     {
         ["account/claim"] = "id={id}",
         ["alliances/compare"] = "a={a}&b={b}",
-        ["events/go"] = "kid={kid}",
         ["history/quiet"] = "a={a}",
         ["intel/suggest"] = "q={q}",
+        ["share/chat/{kind}/{key}"] = "format=plain",
         ["kingdoms/{kid:int}/boards"] = "slug={slug}",
         ["kvk/go"] = "kid={kid}",
         ["players/compare"] = "ids={ids}",
@@ -254,5 +262,5 @@ public static class RouteCatalog
 
     /// <summary>The status a sample answers with: 200, except the error page, which answers the code in its address.</summary>
     public static int ExpectedStatus(RouteSample sample) =>
-        sample.Template is "status/{code:int}" or "account/set-password/{token}" ? 404 : 200;
+        sample.Template is "status/{code:int}" or "account/set-password/{token}" or "privacy/removal/{token}" ? 404 : 200;
 }

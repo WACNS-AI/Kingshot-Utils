@@ -1,0 +1,76 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.Schedule
+@* One line of the schedule: the time (the viewer's own, UTC small under it), the title with its badges, the state and the sign-up button.
+   Model: the row, the page (zone, show-UTC, now). Every instant is a <time data-local> so the browser shows its own zone. *@
+@model (ScheduleRowVm Row, SchedulePageVm Page)
+@{
+    var item = Model.Row.Item;
+    var page = Model.Page;
+    var zone = SchedulePageLogic.Zone(page.ZoneId, out _);
+    var culture = CultureInfo.CurrentCulture;
+    var (kindKey, kindTone) = SchedulePageDisplay.KindBadge(item);
+    var live = item.State == ScheduleState.Live;
+    var cancelled = item.State == ScheduleState.Cancelled;
+    var ended = item.State == ScheduleState.Ended;
+    var button = Model.Row.Button;
+    var rowClass = "k-sch-row" + (live ? " k-sch-row--live" : "") + (cancelled ? " k-sch-row--cancelled" : "") + (ended ? " k-sch-row--ended" : "") + (Model.Row.Mine ? " k-sch-row--mine" : "");
+}
+<li class="@rowClass" data-schedule-row="@item.Key">
+    <div class="k-sch-time">
+        <time class="k-sch-time__local k-num" dir="ltr" data-local="time" datetime="@SchedulePageDisplay.Iso(item.StartsUtc)">@SchedulePageDisplay.Clock(item.StartsUtc, zone)</time>
+        @if (page.ShowUtc)
+        {
+            <span class="k-sch-time__utc k-num" dir="ltr">@SchedulePageDisplay.UtcClock(item.StartsUtc)</span>
+        }
+    </div>
+    <div class="k-sch-body">
+        <p class="k-sch-title">
+            <span class="k-sch-name" dir="auto">@item.Title</span>
+            <span class="k-badge@(string.IsNullOrEmpty(kindTone) ? "" : " k-badge--" + kindTone)">@L[kindKey]</span>
+            @if (SchedulePageDisplay.FromGame(item))
+            {
+                <span class="k-badge">@L["Schedule.FromGame"]</span>
+            }
+        </p>
+        <p class="k-sch-meta">
+            @if (cancelled)
+            {
+                <span class="k-sch-state">@L["Schedule.Cancelled"]</span>
+            }
+            else if (ended)
+            {
+                <span class="k-sch-state">@L["Schedule.Ended"]</span>
+            }
+            else if (live)
+            {
+                <span class="k-sch-state k-sch-state--live"><span class="k-sch-dot" aria-hidden="true"></span>@L["Schedule.LiveBadge"]</span>
+                @if (item.EndsUtc is { } endsUtc && item.Kind != ScheduleKind.DailyReset)
+                {
+                    <span>@L["Schedule.EndsIn"] <time class="k-num" data-countdown datetime="@SchedulePageDisplay.Iso(endsUtc)" dir="ltr">--:--:--</time></span>
+                }
+            }
+            else if (item.StartsUtc > page.NowUtc)
+            {
+                <span>@L["Schedule.StartsIn"] <time class="k-num" data-countdown datetime="@SchedulePageDisplay.Iso(item.StartsUtc)" dir="ltr">--:--:--</time></span>
+            }
+            @if (page.View == ScheduleView.Now)
+            {
+                <time data-local="date" datetime="@SchedulePageDisplay.Iso(item.StartsUtc)">@SchedulePageDisplay.ShortDay(item.StartsUtc, zone, culture)</time>
+            }
+            @if (button.Kind != SignupButtonKind.None && !cancelled)
+            {
+                <span class="k-sch-count">@(Model.Row.Cap is { } cap ? L["Schedule.Count.Cap", Model.Row.InCount, cap].Value : L["Schedule.Count.In", Model.Row.InCount].Value)@(Model.Row.WaitCount > 0 ? " · " + L["Schedule.Count.Waiting", Model.Row.WaitCount].Value : "")</span>
+            }
+        </p>
+    </div>
+    @if (button.Visible)
+    {
+        var label = button.Kind == SignupButtonKind.Waitlist && button.Position is null
+            ? L["Schedule.Signup.WaitlistOn"].Value
+            : button.Position is { } pos ? L[button.LabelKey, pos].Value : L[button.LabelKey].Value;
+        var kind = button.Kind is SignupButtonKind.Open or SignupButtonKind.JoinWaitlist ? "filled" : "glass";
+        <div class="k-sch-act">
+            <k-button kind="@kind" size="sm" href="@(button.Href ?? "/sign-ups/" + Uri.EscapeDataString(item.SignupCode ?? ""))" disabled="@button.Disabled" class="@("k-sch-btn k-sch-btn--" + button.Kind.ToString().ToLowerInvariant())">@label</k-button>
+        </div>
+    }
+</li>

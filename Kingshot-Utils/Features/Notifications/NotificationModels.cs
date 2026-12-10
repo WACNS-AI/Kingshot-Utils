@@ -108,7 +108,8 @@ public sealed record RenderedMessage(
 );
 
 /// <summary>Where a delivery goes: a user for user channels, a target for target channels.</summary>
-public sealed record ChannelRecipient(long DeliveryId, long? UserId, long? TargetId, string Culture, string TimeZoneId);
+/// <param name="ExpiresUtc">When the message stops being worth delivering; push uses it for the TTL header (spec 6.8). Null = no limit.</param>
+public sealed record ChannelRecipient(long DeliveryId, long? UserId, long? TargetId, string Culture, string TimeZoneId, DateTime? ExpiresUtc = null);
 
 public interface INotificationChannel
 {

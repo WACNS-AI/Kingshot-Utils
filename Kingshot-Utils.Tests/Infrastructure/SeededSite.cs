@@ -497,8 +497,6 @@ public sealed class SeededSite : IAsyncDisposable
         Set("alliances/suggest", "q", "New");
         Set("bear-hunt/{id:long}", "id", I(HuntId));
         Set("claims/run/{id:long}", "id", I(ClaimRunId));
-        Set("events/{kid:int}", "kid", I(KingdomId));
-        Set("events/go", "kid", I(KingdomId));
         Set("history/quiet", "a", $"{KingdomId}/{AllianceTag}");
         Set("img/{hash}", "hash", imageHash);
         Set("kingdoms/{kid:int}", "kid", I(KingdomId));
@@ -511,6 +509,7 @@ public sealed class SeededSite : IAsyncDisposable
         Set("kvk/{kid:int}/opponent", "kid", I(KingdomId));
         Set("kvk/go", "kid", I(KingdomId));
         Set("players/{id}", "id", PlayerId);
+        Set("players/{id}/changes", "id", PlayerId);
         Set("og/player/{id}.png", "id", PlayerId);
         Set("og/alliance/{kid:int}/{tag}.png", "kid", I(KingdomId));
         Set("og/alliance/{kid:int}/{tag}.png", "tag", AllianceTag);
@@ -522,6 +521,8 @@ public sealed class SeededSite : IAsyncDisposable
         Set("players/suggest", "q", "Seed");
         Set("intel/suggest", "q", "Seed");
         Set("refresh/status", "resourceKey", $"player:governor:{PlayerId}");
+        Set("share/chat/{kind}/{key}", "kind", "giftcodes");
+        Set("share/chat/{kind}/{key}", "key", "all");
         Set("sign-ups/{code}", "code", SignupCode);
         Set("sign-ups/{code}/lineup", "code", SignupCode);
         Set("sign-ups/{code}/lineup/qr.svg", "code", SignupCode);
@@ -530,6 +531,8 @@ public sealed class SeededSite : IAsyncDisposable
         Set("status/{code:int}", "code", "404");
         // A well-formed set-password token (43 URL-safe characters) that no link has: the page shows "link not valid".
         Set("account/set-password/{token}", "token", new string('A', 43));
+        // A well-formed removal receipt token (43 URL-safe characters) that no request has: the status page's 404.
+        Set("privacy/removal/{token}", "token", new string('A', 43));
         Set("account/claim", "id", HeldPlayerId);
 
         Set("admin/game-data/{slug}", "slug", "building-costs");

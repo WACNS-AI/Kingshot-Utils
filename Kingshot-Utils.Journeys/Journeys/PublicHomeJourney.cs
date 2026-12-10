@@ -25,13 +25,13 @@ public sealed class PublicHomeJourney(JourneySite site, Browser browser) : IJour
             {
                 var page = journey.Page;
                 var kid = SeededSite.KingdomId.ToString(CultureInfo.InvariantCulture);
-                string[] guestPages = ["/", "/appearance", "/intel", "/intel/compare", "/kvk", $"/kvk/{kid}", "/kvk/matchups", "/events", $"/events/{kid}"];
+                string[] guestPages = ["/", "/appearance", "/intel", "/intel/compare", "/kvk", $"/kvk/{kid}", "/kvk/matchups", "/schedule", $"/schedule?kingdom={kid}&view=week"];
                 foreach (var path in guestPages)
                     await AssertFitsAsync(journey, path, width, language);
 
-                // The events of the home kingdom are a table in a fold: its rows are cards on a phone and a table from 640 px.
-                await journey.GotoAsync($"/events/{kid}");
-                await Expect(page.Locator("table.k-table tr[data-event]").First).ToBeVisibleAsync();
+                // The schedule of the home kingdom (S7-a replaced /events): the Now view always lists the next daily reset under Next up.
+                await journey.GotoAsync($"/schedule?kingdom={kid}&view=now");
+                await Expect(page.Locator("[data-schedule-list] [data-schedule-row]").First).ToBeVisibleAsync();
 
                 // The personal home (a linked visitor sees their own block and the gift card).
                 await journey.GotoAsync("/");

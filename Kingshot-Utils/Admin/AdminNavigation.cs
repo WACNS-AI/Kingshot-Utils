@@ -20,6 +20,7 @@ public static class AdminNavigation
         new("monitoring", "Admin.Cat.Monitoring", [
             new("status", "/admin/status", "Admin.Tab.Status", true),
             new("traffic", "/admin/traffic", "Admin.Tab.Traffic"),
+            new("featureuse", "/admin/feature-use", "Admin.Tab.FeatureUse"),
             new("errors", "/admin/errors", "Admin.Tab.Errors"),
             new("logs", "/admin/logs", "Admin.Tab.Logs"),
             new("sitelog", "/admin/site-log", "Admin.Tab.SiteLog"),
@@ -51,6 +52,7 @@ public static class AdminNavigation
         // Reserved categories: sibling PRs add their pages here (Game data: S2; Notifications: S6). A category with no page is not drawn.
         new("notifications", "Admin.Cat.Notifications", [
             new("notifications", "/admin/notifications", "Admin.Tab.Notifications", true),
+            new("notifypush", "/admin/notifications/push", "Admin.Tab.NotifyPush", true),
             new("notifytypes", "/admin/notifications/types", "Admin.Tab.NotifyTypes", true),
             new("notifytemplates", "/admin/notifications/templates", "Admin.Tab.NotifyTemplates", true),
             new("notifylog", "/admin/notifications/log", "Admin.Tab.NotifyLog", true),

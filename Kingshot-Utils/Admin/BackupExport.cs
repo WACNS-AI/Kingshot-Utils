@@ -11,6 +11,9 @@ public interface IBackupExport
 
 public sealed class MySqlBackupExport : IBackupExport
 {
+    /// <summary>Tables that hold credentials and never go into an export.</summary>
+    public static readonly IReadOnlyList<string> CredentialTables = ["push_subscription"];
+
     public Task RunAsync(MySqlConnection conn, Stream destination, CancellationToken ct) =>
         // The library is synchronous, so it runs on a pool thread. Its writes check the token, so a cancelled request
         // stops at the next write instead of running the whole dump.
@@ -18,6 +21,10 @@ public sealed class MySqlBackupExport : IBackupExport
         {
             using var cmd = conn.CreateCommand();
             using var backup = new MySqlBackup(cmd);
+            // Credentials are left out of a dump: a push endpoint is a bearer capability (anyone who holds it can post to that browser).
+            // A restored site simply asks people to turn alerts on again.
+            foreach (var table in CredentialTables)
+                backup.ExportInfo.ExcludeTables.Add(table);
             backup.ExportToStream(new CancellableStream(destination, ct));
         });
 }

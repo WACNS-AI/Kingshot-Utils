@@ -5979,21 +5979,15 @@
     }
   }
 }
-/* Events hub, a kingdom's events, sign-ups and lineups, and the game calendar component (Views/Shared/Components/GameCalendar).
+/* Sign-ups and lineups, and the game calendar component (Views/Shared/Components/GameCalendar).
    Small on purpose: cards, badges, folds, the table and the countdown do the work; this only lays the pieces out. */
 @layer k-pages {
-  .k-ev,
   .k-su {
     display: grid;
     gap: var(--k-space-4);
     margin-block-start: var(--k-space-5);
   }
 
-  .k-ev-back {
-    margin-block: var(--k-space-3) 0;
-  }
-
-  .k-ev-backlink,
   .k-su-back a {
     color: var(--k-text-2);
     text-decoration: none;
@@ -6003,81 +5997,8 @@
     margin-block: 0;
   }
 
-  [dir="rtl"] .k-ev-arrow {
-    display: inline-block;
-    transform: scaleX(-1);
-  }
-
   .k-ev-note {
     border-color: color-mix(in srgb, var(--k-info) 40%, var(--k-line));
-  }
-
-  /* Hub tiles */
-  .k-ev-tiles {
-    display: grid;
-    gap: var(--k-space-3);
-    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-  }
-
-  .k-ev-tile {
-    display: flex;
-    align-items: center;
-    gap: var(--k-space-3);
-    min-block-size: var(--k-tap);
-    color: var(--k-text);
-    text-decoration: none;
-    transition: border-color var(--k-dur-fast) var(--k-ease-out), transform var(--k-dur-fast) var(--k-ease-out);
-  }
-
-  .k-ev-tile:hover {
-    border-color: var(--k-line-strong);
-    transform: translateY(-2px);
-  }
-
-  .k-ev-tile:focus-visible {
-    outline: var(--k-focus-width) solid var(--k-focus);
-    outline-offset: 2px;
-  }
-
-  .k-ev-tile__icon {
-    flex: none;
-    display: grid;
-    place-items: center;
-    inline-size: 2.75rem;
-    block-size: 2.75rem;
-    border-radius: var(--k-radius-md);
-    background: color-mix(in srgb, var(--k-accent) 18%, var(--k-surface));
-    color: var(--k-accent);
-  }
-
-  .k-ev-tile__text {
-    display: grid;
-    min-inline-size: 0;
-  }
-
-  .k-ev-tile__title {
-    font-weight: 650;
-  }
-
-  .k-ev-tile__meta {
-    color: var(--k-text-2);
-    font-size: var(--k-text-sm);
-  }
-
-  /* The fold's title already names the table; its caption stays for screen readers only. */
-  .k-ev .k-table-caption {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  .k-ev-go {
-    display: grid;
-    gap: var(--k-space-3);
-    inline-size: min(100%, 24rem);
   }
 
   /* Game calendar */
@@ -7730,38 +7651,6 @@
     gap: var(--k-space-5);
   }
 
-  .k-meter-row {
-    display: grid;
-    grid-template-columns: 5.5rem 1fr 4rem;
-    align-items: center;
-    gap: var(--k-space-3);
-    padding-block: var(--k-space-2);
-  }
-
-  .k-meter {
-    block-size: 0.5rem;
-    overflow: hidden;
-    border-radius: var(--k-radius-pill);
-    background: var(--k-line);
-  }
-
-  .k-meter-bar {
-    display: block;
-    inline-size: var(--fill, 0%);
-    block-size: 100%;
-    border-radius: inherit;
-    background: linear-gradient(90deg, var(--k-accent), var(--k-accent-2));
-  }
-
-  [dir="rtl"] .k-meter-bar {
-    background: linear-gradient(270deg, var(--k-accent), var(--k-accent-2));
-  }
-
-  .k-meter-value {
-    text-align: end;
-    font-weight: 600;
-  }
-
   .k-kingdom-folds {
     display: grid;
     gap: var(--k-space-3);
@@ -7835,6 +7724,140 @@
     block-size: 0.7em;
     border-radius: 2px;
     background: var(--ally, var(--k-series-1));
+  }
+
+  /* The kingdom page's top lists, composition bar, verdict lines and ring block (S4-f). */
+  .k-kingdom-tops {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: var(--k-space-4);
+  }
+
+  .k-kingdom-subhead {
+    font-size: var(--k-text-sm);
+    color: var(--k-text-2);
+    margin-block: 0 var(--k-space-2);
+  }
+
+  .k-kingdom-top {
+    list-style: none;
+    margin: 0 0 var(--k-space-2);
+    padding: 0;
+    display: grid;
+    gap: var(--k-space-1);
+  }
+
+  .k-kingdom-top li {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr auto auto;
+    align-items: baseline;
+    gap: var(--k-space-2);
+  }
+
+  .k-kingdom-top__name {
+    overflow-wrap: anywhere;
+  }
+
+  .k-kingdom-top__tag,
+  .k-kingdom-top__score {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-kingdom-verdicts {
+    margin: 0;
+    padding-inline-start: var(--k-space-4);
+    display: grid;
+    gap: var(--k-space-1);
+  }
+
+  .k-kingdom-chips {
+    margin-block: var(--k-space-2) 0;
+  }
+
+  .k-kingdom-chips-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--k-space-2);
+    align-items: center;
+  }
+
+  .k-kingdom-ring {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-4);
+  }
+
+  .k-comp {
+    display: flex;
+    block-size: 0.75rem;
+    overflow: hidden;
+    border-radius: var(--k-radius-pill);
+    background: var(--k-line);
+  }
+
+  .k-comp__seg {
+    flex-basis: 0;
+    background: var(--k-comp-c, var(--k-series-1));
+  }
+
+  .k-comp__legend {
+    list-style: none;
+    margin: var(--k-space-2) 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--k-space-2) var(--k-space-4);
+  }
+
+  .k-comp__key {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--k-space-1);
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-comp__key::before {
+    content: "";
+    inline-size: 0.6em;
+    block-size: 0.6em;
+    border-radius: 2px;
+    background: var(--k-comp-c, var(--k-series-1));
+    align-self: center;
+  }
+
+  /* The kingdoms list's filter form (S4-f): a wrapping row of fields, and one fieldset per range. */
+  .k-kingdom-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--k-space-3);
+    margin-block: var(--k-space-3);
+  }
+
+  .k-kingdom-filters__range {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--k-space-2);
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .k-kingdom-filters__range legend {
+    font-size: var(--k-text-sm);
+    color: var(--k-text-2);
+  }
+
+  .k-kingdom-filters__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--k-space-3);
   }
 }
 /* KvK pages (Features/Kvk/Views): the matchup board (scores, countdown, phase bar), prep days, head to head, the kingdom form and
@@ -8984,6 +9007,461 @@
       align-items: start;
     }
   }
+
+  /* Profile extras (S4-d): verdict lines, status badges, stat chips, peers, hero lineup, history */
+  .k-player-actions {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-2);
+  }
+
+  .k-players-title--sub {
+    margin-block: var(--k-space-4) var(--k-space-2);
+    font-size: var(--k-text-md);
+  }
+
+  .k-verdicts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--k-space-2) var(--k-space-4);
+    margin-block: var(--k-space-3);
+  }
+
+  .k-verdicts__list {
+    display: grid;
+    flex: 1 1 18rem;
+    gap: var(--k-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-verdicts__line {
+    --k-verdict-tone: var(--k-text-2);
+    display: flex;
+    align-items: baseline;
+    gap: var(--k-space-2);
+  }
+
+  .k-verdicts__line[data-tone="good"],
+  .k-verdicts__trend[data-tone="good"] {
+    --k-verdict-tone: var(--k-win);
+  }
+
+  .k-verdicts__line[data-tone="warn"],
+  .k-verdicts__trend[data-tone="warn"] {
+    --k-verdict-tone: var(--k-warn);
+  }
+
+  .k-verdicts__line[data-tone="bad"],
+  .k-verdicts__trend[data-tone="bad"] {
+    --k-verdict-tone: var(--k-loss);
+  }
+
+  .k-verdicts__icon {
+    flex: none;
+    align-self: center;
+    color: var(--k-verdict-tone);
+  }
+
+  .k-verdicts__trend {
+    border-color: var(--k-verdict-tone, var(--k-line));
+    font-weight: 650;
+  }
+
+  .k-verdicts__note {
+    flex-basis: 100%;
+    margin: 0;
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  /* The badge row scrolls sideways on a phone and wraps on a wide screen. */
+  .k-badges {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: var(--k-space-2);
+    margin: 0 0 var(--k-space-3);
+    padding: 0 0 var(--k-space-1);
+    overflow-x: auto;
+    list-style: none;
+  }
+
+  @media (min-width: 40rem) {
+    .k-badges {
+      flex-wrap: wrap;
+      overflow-x: visible;
+    }
+  }
+
+  .k-badges__shield {
+    gap: var(--k-space-2);
+  }
+
+  .k-badges__shield[data-shield-state="active"] {
+    border-color: var(--k-info);
+  }
+
+  .k-badges__shield[data-shield-state="stale"] {
+    border-color: var(--k-warn);
+  }
+
+  .k-badges__asof {
+    color: var(--k-text-2);
+    font-size: var(--k-text-xs);
+  }
+
+  .k-badges__more > summary {
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .k-badges__folded {
+    display: grid;
+    gap: var(--k-space-2);
+    margin: var(--k-space-2) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-chip--muted {
+    color: var(--k-text-2);
+    border-style: dashed;
+  }
+
+  .k-chip--sm {
+    padding-inline: var(--k-space-2);
+    font-size: var(--k-text-xs);
+  }
+
+  .k-chip--delta[data-sign="1"] {
+    color: var(--k-win);
+  }
+
+  .k-chip--delta[data-sign="-1"] {
+    color: var(--k-loss);
+  }
+
+  .k-stat-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--k-space-1);
+    margin: var(--k-space-1) 0 0;
+  }
+
+  .k-peers__list {
+    display: grid;
+    gap: var(--k-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-peers__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: baseline;
+    gap: var(--k-space-3);
+    padding-block: var(--k-space-2);
+    padding-inline: var(--k-space-3);
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-radius-md);
+    background-color: var(--k-surface);
+  }
+
+  .k-peers__name {
+    overflow-wrap: anywhere;
+    font-weight: 600;
+  }
+
+  .k-peers__gap {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  /* The lineup is a snap strip on a phone and a grid on a wide screen. */
+  .k-lineup__strip {
+    display: flex;
+    gap: var(--k-space-3);
+    margin: 0;
+    padding: 0 0 var(--k-space-2);
+    overflow-x: auto;
+    list-style: none;
+    scroll-snap-type: x mandatory;
+  }
+
+  .k-lineup__card {
+    flex: 0 0 min(16rem, 80%);
+    display: grid;
+    align-content: start;
+    gap: var(--k-space-3);
+    padding: var(--k-space-3);
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-radius-md);
+    background-color: var(--k-surface);
+    scroll-snap-align: start;
+  }
+
+  @media (min-width: 64rem) {
+    .k-lineup__strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+      overflow-x: visible;
+    }
+
+    .k-lineup__card {
+      flex: none;
+    }
+  }
+
+  .k-lineup__head {
+    display: flex;
+    align-items: center;
+    gap: var(--k-space-3);
+  }
+
+  .k-lineup__id {
+    display: grid;
+    gap: 2px;
+    min-inline-size: 0;
+  }
+
+  .k-lineup__hero {
+    overflow-wrap: anywhere;
+    font-weight: 700;
+  }
+
+  .k-lineup__facts {
+    display: flex;
+    gap: var(--k-space-5);
+    margin: 0;
+  }
+
+  .k-lineup__facts dt {
+    color: var(--k-text-2);
+    font-size: var(--k-text-xs);
+  }
+
+  .k-lineup__facts dd {
+    margin: 0;
+    font-weight: 650;
+  }
+
+  .k-lineup__gear {
+    display: grid;
+    gap: var(--k-space-2);
+  }
+
+  .k-lineup__bar {
+    inline-size: 100%;
+    block-size: 0.5rem;
+    accent-color: var(--k-accent);
+  }
+
+  .k-lineup__gear-text {
+    margin: 0;
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-lineup__icons {
+    display: flex;
+    gap: var(--k-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-lineup__icons li {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+  }
+
+  .k-lineup__enh {
+    color: var(--k-text-2);
+    font-size: var(--k-text-xs);
+  }
+
+  .k-player-history {
+    margin-block: var(--k-space-4);
+  }
+
+  .k-aka {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--k-space-1) var(--k-space-2);
+    margin-block: var(--k-space-3);
+  }
+}
+/* The schedule page (/schedule): the kingdom form, chips, and one row per event. Cards, badges, folds, tabs and the empty state do the
+   rest. A row is a three-part grid: time, title and state, sign-up button; on a phone the button drops under the text. */
+@layer k-pages {
+  .k-sch {
+    display: grid;
+    gap: var(--k-space-4);
+    max-inline-size: 60rem;
+  }
+
+  .k-sch-kingdom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--k-space-3);
+  }
+
+  .k-sch-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--k-space-2);
+  }
+
+  .k-sch-chips .k-chip {
+    text-decoration: none;
+  }
+
+  .k-sch-fetch,
+  .k-sch-note {
+    margin: 0;
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-sch-lists {
+    display: grid;
+    gap: var(--k-space-5);
+  }
+
+  .k-sch-sec {
+    display: grid;
+    gap: var(--k-space-3);
+  }
+
+  .k-sch-h {
+    margin: 0;
+    font-size: var(--k-text-lg);
+    font-weight: 650;
+  }
+
+  .k-sch-list {
+    display: grid;
+    gap: var(--k-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-sch-row {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    align-items: center;
+    gap: var(--k-space-2) var(--k-space-3);
+    min-block-size: 4.5rem;
+    padding: var(--k-space-3);
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-radius-lg);
+    background: var(--k-surface);
+  }
+
+  .k-sch-row--live {
+    border-color: color-mix(in srgb, var(--k-accent) 55%, var(--k-line));
+  }
+
+  .k-sch-row--mine {
+    border-inline-start: 3px solid var(--k-accent);
+  }
+
+  .k-sch-row--ended {
+    opacity: 0.7;
+  }
+
+  .k-sch-row--cancelled .k-sch-name {
+    text-decoration: line-through;
+  }
+
+  .k-sch-time {
+    display: grid;
+    justify-items: start;
+    gap: 0.125rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .k-sch-time__local {
+    font-family: var(--k-font-display);
+    font-size: var(--k-text-xl);
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  .k-sch-time__utc {
+    color: var(--k-text-2);
+    font-size: var(--k-text-xs);
+  }
+
+  .k-sch-body {
+    display: grid;
+    gap: var(--k-space-1);
+    min-inline-size: 0;
+  }
+
+  .k-sch-title,
+  .k-sch-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-1) var(--k-space-2);
+    margin: 0;
+  }
+
+  .k-sch-name {
+    font-weight: 650;
+    overflow-wrap: anywhere;
+  }
+
+  .k-sch-meta {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-sch-state--live {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--k-space-1);
+    color: var(--k-text);
+    font-weight: 600;
+  }
+
+  .k-sch-dot {
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border-radius: 50%;
+    background: var(--k-accent);
+  }
+
+  .k-sch-act {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .k-sch-btn[aria-disabled="true"] {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  @media (min-width: 40rem) {
+    .k-sch-row {
+      grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+      min-block-size: 4rem;
+    }
+
+    .k-sch-act {
+      grid-column: auto;
+      justify-self: end;
+    }
+  }
 }
 /* The compare page (Intel) and the history component (Views/Shared/Components/History). Small on purpose: cards, rows, folds, the chart frame
    and the table do the work; this only lays the pieces out. */
@@ -9424,6 +9902,36 @@
     color: var(--k-on-accent);
     font-size: var(--k-text-xs);
     font-weight: 700;
+  }
+}
+
+@layer k-pages {
+  .k-notify-device-state {
+    display: grid;
+    gap: var(--k-space-3);
+    justify-items: start;
+  }
+
+  .k-notify-device-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--k-space-3);
+  }
+
+  .k-notify-devices {
+    display: grid;
+    gap: var(--k-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-notify-device {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--k-space-3);
+    padding-block: var(--k-space-2);
   }
 }
 /* Faster verification (/account/verify): the code in large type and the line that says how the check went. Logical properties only. */

@@ -5,6 +5,7 @@ using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.GiftCodes;
 using Kingshot_Utils.Features.Notifications.Channels;
 using Kingshot_Utils.Features.Notifications.Handlers;
+using Kingshot_Utils.Features.Notifications.Push;
 using Kingshot_Utils.Features.SitePages;
 using Kingshot_Utils.Settings;
 
@@ -27,6 +28,16 @@ public static class NotificationsServiceCollectionExtensions
         services.AddSingleton<NotifyTypeSettings>();
         services.AddSingleton<INotifyPrivacy, NotifyPrivacy>();
         services.AddSingleton<INotificationChannel, InAppChannel>();
+
+        // Web push (S6-4): the in-house sender, the keys, the device store and the channel.
+        services.AddSingleton<PushKeyService>();
+        services.AddSingleton<PushSubscriptionStore>();
+        services.AddSingleton<PushRateGate>();
+        // The page script posts with the antiforgery token in this header (spec 6.8); forms keep using the hidden field.
+        services.AddAntiforgery(o => o.HeaderName = Controllers.PushController.AntiforgeryHeader);
+        services.AddSingleton<IWebPushSender, WebPushSender>();
+        services.AddSingleton<PushChannel>();
+        services.AddSingleton<INotificationChannel>(sp => sp.GetRequiredService<PushChannel>());
         services.AddSingleton<NotificationRouting>();
         services.AddSingleton<INotificationRenderer, NotificationRenderer>();
         services.AddSingleton<INotifier, Notifier>();

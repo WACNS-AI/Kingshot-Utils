@@ -1,0 +1,9 @@
+@using Kingshot_Utils.Features.Schedule
+@* A list of rows. Model: the rows and the page. *@
+@model (IReadOnlyList<ScheduleRowVm> Rows, SchedulePageVm Page)
+<ul class="k-sch-list">
+    @foreach (var row in Model.Rows)
+    {
+        <partial name="_Row" model="(row, Model.Page)" />
+    }
+</ul>

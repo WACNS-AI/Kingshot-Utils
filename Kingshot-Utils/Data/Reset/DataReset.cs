@@ -76,6 +76,7 @@ public static class DataGroups
         "notification_pref",
         "notification_user_settings",
         "notification_template",
+        "push_subscription",
         "advisor_accounts",
         "watchlist",
         "user_targets",
@@ -105,6 +106,7 @@ public static class DataGroups
         "event_types",
         "schedule_mappings",
         "changelog_entries",
+        "feature_use", // the usage baseline of stage 1: a reset of the logs must not erase it
         // Privacy
         "player_removals",
         "player_removal_requests",
@@ -334,7 +336,31 @@ public sealed class DataReset(
                     // Table names come from the fixed map above, never from a request.
                     try
                     {
-                        await conn.ExecuteAsync(new CommandDefinition($"TRUNCATE TABLE `{table}`", cancellationToken: work.Token));
+                        // TRUNCATE recreates the full-text index with this session's stopword setting. Migration 0015 builds the
+                        // ngram indexes with stopwords OFF; with the default (ON) pieces like "al" and "li" are not indexed and
+                        // names such as "Big Ali" stop matching.
+                        var fullText = table is "search_players" or "search_alliances";
+                        if (fullText)
+                            await conn.ExecuteAsync(new CommandDefinition("SET SESSION innodb_ft_enable_stopword = OFF", cancellationToken: work.Token));
+                        try
+                        {
+                            await conn.ExecuteAsync(new CommandDefinition($"TRUNCATE TABLE `{table}`", cancellationToken: work.Token));
+                        }
+                        finally
+                        {
+                            // Back to the global value. A failure here is logged, not thrown, so it cannot hide the TRUNCATE's own error.
+                            if (fullText)
+                            {
+                                try
+                                {
+                                    await conn.ExecuteAsync("SET SESSION innodb_ft_enable_stopword = DEFAULT");
+                                }
+                                catch (Exception ex)
+                                {
+                                    logger?.LogWarning(ex, "Restoring the full-text stopword setting after clearing {Table} failed", table);
+                                }
+                            }
+                        }
                     }
                     catch (MySqlException ex) when (ex.ErrorCode == MySqlErrorCode.LockWaitTimeout)
                     {

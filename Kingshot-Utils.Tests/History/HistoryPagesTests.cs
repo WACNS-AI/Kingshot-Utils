@@ -1,7 +1,7 @@
 using System.Net;
 using System.Text.RegularExpressions;
-using Kingshot_Utils.Features.Access;
 using Kingshot_Utils.Data;
+using Kingshot_Utils.Features.Access;
 using Kingshot_Utils.Features.History;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Dtos;
@@ -69,6 +69,14 @@ public class HistoryPagesTests(HistorySite env) : IClassFixture<HistorySite>, IA
         return m.Value;
     }
 
+    /// <summary>The profile's own history section (S4-d): the chart, the former names and the change feed.</summary>
+    private static string PlayerSection(string html)
+    {
+        var m = Regex.Match(html, "<section[^>]*data-player-history.*?</section>", RegexOptions.Singleline);
+        Assert.True(m.Success, "no player history section");
+        return m.Value;
+    }
+
     private async Task SeedPlayerDays(int days, long start, long step, string tag = "ULU", string name = "ManOfSteel")
     {
         for (var i = days; i >= 0; i--)
@@ -89,15 +97,13 @@ public class HistoryPagesTests(HistorySite env) : IClassFixture<HistorySite>, IA
     {
         await SeedPlayerDays(8, 1_000_000_000, 1_000_000);
 
-        var (status, html) = await env.GetAsync("/players/183828662?open=history");
+        var (status, html) = await env.GetAsync("/players/183828662");
 
         Assert.Equal(HttpStatusCode.OK, status);
-        var section = Section(html, "player");
+        var section = PlayerSection(html);
         Assert.Contains("<svg", section);
         Assert.Contains("dir=\"ltr\"", section);
         Assert.Contains("role=\"img\"", section);
-        Assert.Matches("data-change=\"7\"[^>]*>\\s*<span[^>]*>\\+<data class=\"num\"[^>]*value=\"7000000\"[^>]*>7M</data>", section);
-        Assert.Contains("data-change=\"30\"", section);
         Assert.Contains("data-reveal=\"draw\"", section); // the line is drawn in by the reveal module
         Assert.Contains("data-reveal-line", section);
         Assert.Contains("<figure class=\"k-chart\"", section); // inside the chart frame, with its table
@@ -105,16 +111,14 @@ public class HistoryPagesTests(HistorySite env) : IClassFixture<HistorySite>, IA
     }
 
     [Fact]
-    public async Task Player_page_lists_alliance_moves_and_name_changes()
+    public async Task Player_page_lists_former_names()
     {
         await HistoryStoreTests.SeedPlayer(env.Db, Uid, T.AddDays(-5), 1, aid: 1, tag: "OLD", gid: 183828662, name: "Clark");
         await HistoryStoreTests.SeedPlayer(env.Db, Uid, T.AddDays(-1), 2, aid: 125000018, tag: "ULU", gid: 183828662, name: "ManOfSteel");
 
-        var section = Section((await env.GetAsync("/players/183828662?open=history")).Html, "player");
+        var section = PlayerSection((await env.GetAsync("/players/183828662")).Html);
 
-        Assert.Contains("data-move", section);
-        Assert.Contains("OLD", section);
-        Assert.Contains("data-rename", section);
+        Assert.Contains("data-player-aka", section);
         Assert.Contains("Clark", section);
     }
 
@@ -244,8 +248,8 @@ public class HistoryPagesTests(HistorySite env) : IClassFixture<HistorySite>, IA
     {
         await SeedPlayerDays(8, 1_000_000_000, 1_000_000);
 
-        var html = (await env.GetAsync("/players/183828662?open=history", "ar")).Html;
-        var section = Section(html, "player");
+        var html = (await env.GetAsync("/players/183828662", "ar")).Html;
+        var section = PlayerSection(html);
 
         Assert.Contains("السجل", html); // the fold's title; the section itself no longer repeats it
         Assert.DoesNotContain("Power over", section);

@@ -41,6 +41,10 @@ public static class ReceiptTokens
         return (token, Hash(token));
     }
 
+    /// <summary>True for a string shaped like a token this class makes (43 base64url characters); anything else cannot be a receipt and is not looked up.</summary>
+    public static bool LooksLikeToken(string? token) =>
+        token is { Length: 43 } && token.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_');
+
     /// <summary>Lower-case hex SHA-256 of the token's UTF-8 bytes (64 characters).</summary>
     public static string Hash(string token) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
 

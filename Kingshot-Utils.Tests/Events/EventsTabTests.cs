@@ -33,7 +33,7 @@ public class EventsTabTests
         await env.Home();
 
         // The schedule is Today's; sign-ups and the Bear Hunt are the Alliance tab's.
-        foreach (var (path, tab) in new[] { ("/events", "home"), ("/sign-ups", "alliance"), ("/bear-hunt", "alliance") })
+        foreach (var (path, tab) in new[] { ("/schedule", "home"), ("/sign-ups", "alliance"), ("/bear-hunt", "alliance") })
         {
             var html = await GetAsync(env, path);
             Assert.Matches($"data-tab=\"{tab}\"[^>]*aria-current=\"page\"|aria-current=\"page\"[^>]*data-tab=\"{tab}\"", html);
@@ -73,7 +73,7 @@ public class EventsTabTests
         var store = env.Get<BearHuntStore>();
         var hunt = await store.CreateAsync(env.Now, null, null, null);
 
-        foreach (var path in new[] { "/events", "/sign-ups", "/sign-ups/" + ev.Code, "/bear-hunt", "/bear-hunt/" + hunt.Id })
+        foreach (var path in new[] { "/schedule", "/sign-ups", "/sign-ups/" + ev.Code, "/bear-hunt", "/bear-hunt/" + hunt.Id })
             Assert.Contains("dir=\"rtl\"", await GetAsync(env, path, Ar));
     }
 
@@ -94,7 +94,7 @@ public class EventsTabTests
                 "/sign-ups/" + ev.Code,
                 "/sign-ups/" + ev.Code + "/lineup",
                 "/bear-hunt/" + hunt.Id,
-                "/events/1241",
+                "/schedule?view=week",
             }
         )
             Assert.Contains("data-local", await GetAsync(env, path));
@@ -112,10 +112,6 @@ public class EventsTabTests
 
         Assert.Equal(HttpStatusCode.NotFound, (await s.GetAsync("/sign-ups")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await s.GetAsync("/bear-hunt")).StatusCode);
-        var hubResponse = await s.GetAsync("/events");
-        Assert.Equal(HttpStatusCode.OK, hubResponse.StatusCode);
-        var hub = await hubResponse.Content.ReadAsStringAsync();
-        Assert.DoesNotContain("data-hub-tile=\"bear-hunt\"", hub);
-        Assert.Contains("data-hub-tile=\"kingdom\"", hub);
+        Assert.Equal(HttpStatusCode.OK, (await s.GetAsync("/schedule")).StatusCode);
     }
 }
