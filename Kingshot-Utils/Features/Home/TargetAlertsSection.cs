@@ -7,7 +7,7 @@ namespace Kingshot_Utils.Features.Home;
 
 /// <summary>
 /// "Alerts from my targets" (S9 section 4.5). <see cref="Rows"/> are the finished rows of the shared <c>Intel/_ChangeRow</c>, newest first, at most
-/// <c>home.alerts.max_rows</c>. <see cref="DividerAfter"/> is how many of them sit above the "since your last visit" divider (0: no divider), and
+/// <c>home.alerts.max_rows</c> (one more when a roster summary follows the last row, as in My targets). <see cref="DividerAfter"/> is how many of them sit above the "since your last visit" divider (0: no divider), and
 /// <see cref="NewCount"/> is every alert that arrived after the previous visit, also those beyond the rows shown. <see cref="Total"/> is all alerts in the window.
 /// <see cref="Capped"/>: the read stopped at its cap, so <see cref="Total"/> (and a count that equals it) is "at least" and reads "{n}+".
 /// </summary>
@@ -24,8 +24,8 @@ public sealed record HomeAlertsVm(
 {
     public bool HasMore => Total > Rows.Count;
 
-    /// <summary>A count as shown: "{n}+" when the read was capped and the count may be larger.</summary>
-    public string CountText(int count) => count.ToString("N0", CultureInfo.InvariantCulture) + (Capped && count >= Total ? "+" : "");
+    /// <summary>A count as shown, in an LTR isolate so "100+" keeps its sign after the digits in Arabic: "{n}+" when the read was capped and the count may be larger.</summary>
+    public string CountText(int count) => TargetAlertText.Ltr(count.ToString("N0", CultureInfo.InvariantCulture) + (Capped && count >= Total ? "+" : ""));
 }
 
 /// <summary>The pure part of the alerts section: which rows show, which are new and where the divider goes.</summary>

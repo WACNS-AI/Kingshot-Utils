@@ -1,6 +1,7 @@
 using System.Globalization;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.Features.Home;
+using Kingshot_Utils.Features.Intel.Changes;
 using Kingshot_Utils.Features.Intel.Targets;
 using Kingshot_Utils.Settings;
 using Kingshot_Utils.Tests.Infrastructure;
@@ -97,13 +98,42 @@ public class HomeAlertsUnitTests
     }
 
     [Fact]
+    public void A_roster_summary_right_after_the_last_row_shown_comes_with_it()
+    {
+        // Five roster alerts on one alliance and day, two kept a day: lines 5, 4 and "3 more". Two rows keep the summary with them, as My targets does.
+        var day = DateOnly.FromDateTime(Now.UtcDateTime);
+        var alerts = Enumerable
+            .Range(0, 5)
+            .Select(i => new TargetAlert(
+                5 - i,
+                2,
+                Now.AddHours(-1 - i),
+                null,
+                TargetKind.Alliance,
+                "1241/NAM",
+                "NAM",
+                TargetAlertKinds.Roster,
+                new ChangeEventVm(5 - i, ChangeKinds.Alliance, 9, 55, ChangeKinds.MemberJoined, day, null, null, null, null, 1, null),
+                null,
+                null,
+                null,
+                1
+            ))
+            .ToList();
+        var vm = TargetAlertsSection.Build(new KeyLocalizer(), alerts, 2, Now.AddDays(-1), Now, 2, 7, tracking: true);
+        Assert.Equal(3, vm.Rows.Count);
+        Assert.Equal(3, vm.Total);
+        Assert.False(vm.HasMore);
+    }
+
+    [Fact]
     public void A_capped_read_says_at_least_for_the_total_and_for_a_new_count_that_reaches_it()
     {
         var vm = TargetAlertsSection.Build(new KeyLocalizer(), Hourly(9), 10, Now.AddDays(-1), Now, 4, 7, tracking: true, capped: true);
-        Assert.Equal("9+", vm.CountText(vm.Total));
-        Assert.Equal("9+", vm.CountText(vm.NewCount));
-        Assert.Equal("4", vm.CountText(4));
-        Assert.Equal("9", Build(Hourly(9), Now.AddDays(-1), maxRows: 4).CountText(9));
+        Assert.Equal("\u20669+\u2069", vm.CountText(vm.Total));
+        Assert.Equal("\u20669+\u2069", vm.CountText(vm.NewCount));
+        Assert.Equal("\u20664\u2069", vm.CountText(4));
+        Assert.Equal("\u20669\u2069", Build(Hourly(9), Now.AddDays(-1), maxRows: 4).CountText(9));
     }
 
     [Fact]
