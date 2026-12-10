@@ -21,6 +21,7 @@ public static class HomeSettings
     // S9-d: the alerts from my targets and the "since your last visit" marker.
     public static readonly SettingKey<int> AlertsMaxRows = new("home.alerts.max_rows");
     public static readonly SettingKey<int> AlertsWindowDays = new("home.alerts.window_days");
+    public static readonly SettingKey<int> AlertsFetchCap = new("home.alerts.fetch_cap");
     public static readonly SettingKey<int> VisitGapMinutes = new("home.visit.gap_minutes");
     public static readonly SettingKey<bool> FirstRunEnabled = new("home.first_run.enabled");
     public static readonly SettingKey<int> FirstRunNameMatches = new("home.first_run.name_matches");
@@ -55,6 +56,7 @@ public static class HomeSettings
         SweepDefs.Bool(MeShowAdvisor.Key, true, Group),
         SweepDefs.Int(AlertsMaxRows.Key, 6, Group, 1, 20),
         SweepDefs.Int(AlertsWindowDays.Key, 7, Group, 1, 30, "days"),
+        SweepDefs.Int(AlertsFetchCap.Key, 100, Group, 20, 500),
         SweepDefs.Int(VisitGapMinutes.Key, 30, Group, 5, 1440, "min"),
         SweepDefs.Bool(FirstRunEnabled.Key, true, Group),
         SweepDefs.Int(FirstRunNameMatches.Key, 5, Group, 1, 10),

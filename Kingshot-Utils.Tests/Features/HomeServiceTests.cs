@@ -320,7 +320,6 @@ public class HomeServiceTests
             redeem,
             new GameCalendarService(sp.GetRequiredService<IScheduleService>(), sp.GetRequiredService<EventTypeStore>(), sideSettings, env.Clock),
             new HomeFeedService(
-                codes,
                 sp.GetRequiredService<WatchlistStore>(),
                 sp.GetRequiredService<HistoryService>(),
                 acc,
@@ -367,7 +366,7 @@ public class HomeServiceTests
         var vm = await FullService(env).GetAsync(default);
 
         Assert.Equal(3, vm.WarRoom!.Tiles.Count);
-        Assert.Contains(vm.Feed, f => f.Kind == FeedKind.GiftCode && f.TitleArgs[0] == "GIFT01");
+        Assert.DoesNotContain(vm.Feed, f => f.Kind != FeedKind.Watch);
         Assert.Equal(1, vm.Gift!.ActiveCount);
         Assert.Equal("GIFT01", vm.Gift.NewestCode);
         Assert.True(vm.CalendarVisible);
@@ -395,7 +394,7 @@ public class HomeServiceTests
         var vm = await FullService(env, new Access(GiftCodeFeatures.List)).GetAsync(default);
 
         Assert.Null(vm.Gift);
-        Assert.DoesNotContain(vm.Feed, f => f.Kind == FeedKind.GiftCode);
+        Assert.Empty(vm.Feed);
     }
 
     [Fact]

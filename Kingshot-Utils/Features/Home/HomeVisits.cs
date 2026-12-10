@@ -12,7 +12,7 @@ public interface IHomeVisits
 
 /// <summary>
 /// <c>user_home_visit</c>: one upsert, then one read. A view more than <c>home.visit.gap_minutes</c> after the last one starts a new visit and moves the
-/// marker; views inside one visit (reloads, the KvK auto-reload, coming back from a card) keep it, so the divider stays where it was. MySQL applies the
+/// marker; views inside one visit (reloads, the KvK auto-reload, coming back from a card) keep it, so the divider stays where it was. <c>GREATEST</c> keeps an out-of-order view from moving the marker back. MySQL applies the
 /// <c>UPDATE</c> assignments left to right, so <c>previous_utc</c> reads the old <c>last_utc</c>.
 /// </summary>
 public sealed class HomeVisits(IMySqlDb db, ISettings settings) : IHomeVisits
@@ -21,7 +21,7 @@ public sealed class HomeVisits(IMySqlDb db, ISettings settings) : IHomeVisits
         INSERT INTO user_home_visit (user_id, last_utc, previous_utc) VALUES (@userId, @now, NULL)
         ON DUPLICATE KEY UPDATE
             previous_utc = IF(@now >= last_utc + INTERVAL @gap MINUTE, last_utc, previous_utc),
-            last_utc     = @now
+            last_utc     = GREATEST(last_utc, @now)
         """;
 
     public async Task<DateTimeOffset?> TouchAsync(long userId, DateTimeOffset now, CancellationToken ct = default)

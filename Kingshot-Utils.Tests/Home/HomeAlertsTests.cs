@@ -162,11 +162,19 @@ public class HomeAlertsUnitTests
     }
 
     [Fact]
+    public void The_visit_upsert_never_moves_the_marker_back()
+    {
+        Assert.Contains("last_utc     = GREATEST(last_utc, @now)", HomeVisits.UpsertSql);
+    }
+
+    [Fact]
     public void The_three_settings_are_in_the_catalog_with_the_spec_defaults_and_limits()
     {
         var defs = HomeSettings.Definitions.ToDictionary(d => d.Key);
         Assert.Equal(6, (int)defs[HomeSettings.AlertsMaxRows.Key].Default);
         Assert.Equal(7, (int)defs[HomeSettings.AlertsWindowDays.Key].Default);
+        Assert.Equal(100, (int)defs[HomeSettings.AlertsFetchCap.Key].Default);
+        Assert.Equal(20d, defs[HomeSettings.AlertsFetchCap.Key].Min);
         Assert.Equal(30, (int)defs[HomeSettings.VisitGapMinutes.Key].Default);
         Assert.Equal(5d, defs[HomeSettings.VisitGapMinutes.Key].Min);
         Assert.Equal(1440d, defs[HomeSettings.VisitGapMinutes.Key].Max);

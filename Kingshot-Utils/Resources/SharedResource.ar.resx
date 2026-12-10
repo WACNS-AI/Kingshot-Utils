@@ -2723,13 +2723,10 @@
   <data name="HomeKc.Gift.Stopped.Cap" xml:space="preserve"><value>توقفنا بعد {0} رموز. اضغط استلام مرة أخرى للباقي.</value></data>
   <data name="HomeKc.Gift.Stopped.NotEligible" xml:space="preserve"><value>الاستلام من الرئيسية غير متاح لحسابك. استخدم صفحة رموز الهدايا.</value></data>
   <data name="HomeKc.Gift.Stopped.Busy" xml:space="preserve"><value>هناك عملية استلام قيد التنفيذ. انتظر قليلاً ثم تحقق.</value></data>
-  <data name="HomeKc.Feed.Title" xml:space="preserve"><value>موجز المعلومات</value></data>
+  <data name="Home.KingdomWatch.Title" xml:space="preserve"><value>رصد المملكة</value></data>
   <data name="HomeKc.Feed.Empty" xml:space="preserve"><value>لا جديد الآن.</value></data>
-  <data name="HomeKc.Feed.Code" xml:space="preserve"><value>رمز هدية جديد: {0}</value></data>
   <data name="HomeKc.Feed.Watch" xml:space="preserve"><value>{0} {1} هذا الأسبوع</value></data>
-  <data name="HomeKc.Feed.Source.Codes" xml:space="preserve"><value>رموز الهدايا</value></data>
   <data name="HomeKc.Feed.Source.Watchlist" xml:space="preserve"><value>قائمة المراقبة</value></data>
-  <data name="HomeKc.Feed.Source.Roster" xml:space="preserve"><value>القائمة · إشارات نشاط لا أوقات دخول</value></data>
   <data name="HomeKc.Age.Now" xml:space="preserve"><value>الآن</value></data>
   <data name="HomeKc.Tools.Title" xml:space="preserve"><value>أدوات التحالف</value></data>
   <data name="HomeKc.Tool.Roster" xml:space="preserve"><value>القائمة</value></data>
@@ -2741,11 +2738,6 @@
   <data name="HomeKc.Gift.Count.Few" xml:space="preserve"><value>{0} رموز هدايا مجانية</value></data>
   <data name="HomeKc.Gift.Count.Many" xml:space="preserve"><value>{0} رمز هدية مجاني</value></data>
   <data name="HomeKc.Gift.Count.Other" xml:space="preserve"><value>{0} رمز هدية مجاني</value></data>
-  <data name="HomeKc.Feed.Quiet.One" xml:space="preserve"><value>عضو واحد هادئ منذ {1}+ أيام</value></data>
-  <data name="HomeKc.Feed.Quiet.Two" xml:space="preserve"><value>عضوان هادئان منذ {1}+ أيام</value></data>
-  <data name="HomeKc.Feed.Quiet.Few" xml:space="preserve"><value>{0} أعضاء هادئون منذ {1}+ أيام</value></data>
-  <data name="HomeKc.Feed.Quiet.Many" xml:space="preserve"><value>{0} عضواً هادئاً منذ {1}+ أيام</value></data>
-  <data name="HomeKc.Feed.Quiet.Other" xml:space="preserve"><value>{0} عضواً هادئاً منذ {1}+ أيام</value></data>
   <data name="HomeKc.Age.Minutes.One" xml:space="preserve"><value>قبل دقيقة</value></data>
   <data name="HomeKc.Age.Minutes.Two" xml:space="preserve"><value>قبل دقيقتين</value></data>
   <data name="HomeKc.Age.Minutes.Few" xml:space="preserve"><value>قبل {0} دقائق</value></data>
@@ -5950,6 +5942,8 @@
   <data name="Settings.Def.home.alerts.max_rows.Help" xml:space="preserve"><value>كم تنبيهًا من أهداف العضو تعرضها الرئيسية. الباقي على بعد رابط واحد في أهدافي.</value></data>
   <data name="Settings.Def.home.alerts.window_days.Label" xml:space="preserve"><value>مدة التنبيهات (بالأيام)</value></data>
   <data name="Settings.Def.home.alerts.window_days.Help" xml:space="preserve"><value>التنبيهات الأقدم من هذه المدة لا تظهر في الرئيسية.</value></data>
+  <data name="Settings.Def.home.alerts.fetch_cap.Label" xml:space="preserve"><value>الحد الأقصى لقراءة التنبيهات</value></data>
+  <data name="Settings.Def.home.alerts.fetch_cap.Help" xml:space="preserve"><value>أكبر عدد من تنبيهات أهداف العضو تقرؤه الرئيسية دفعة واحدة. يحدد متى يظهر العدد بصيغة «+100» وما يمكن أن يقوله «عرض الكل».</value></data>
   <data name="Settings.Def.home.visit.gap_minutes.Label" xml:space="preserve"><value>زيارة جديدة بعد (دقائق)</value></data>
   <data name="Settings.Def.home.visit.gap_minutes.Help" xml:space="preserve"><value>مدة الهدوء في الرئيسية التي تبدأ زيارة جديدة لعبارة «منذ زيارتك الأخيرة». إعادة التحميل ضمنها تُبقي الفاصل في مكانه.</value></data>
   <data name="Settings.Def.home.first_run.enabled.Label" xml:space="preserve"><value>الربط بحقل واحد أول مرة</value></data>

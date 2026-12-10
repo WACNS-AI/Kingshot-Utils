@@ -2723,13 +2723,10 @@
   <data name="HomeKc.Gift.Stopped.Cap" xml:space="preserve"><value>Stopped after {0} codes. Claim again for the rest.</value></data>
   <data name="HomeKc.Gift.Stopped.NotEligible" xml:space="preserve"><value>Claiming from Home is not available for your account. Use the gift codes page.</value></data>
   <data name="HomeKc.Gift.Stopped.Busy" xml:space="preserve"><value>A claim is already running. Wait a moment and check again.</value></data>
-  <data name="HomeKc.Feed.Title" xml:space="preserve"><value>Intel feed</value></data>
+  <data name="Home.KingdomWatch.Title" xml:space="preserve"><value>Kingdom watch</value></data>
   <data name="HomeKc.Feed.Empty" xml:space="preserve"><value>Nothing new right now.</value></data>
-  <data name="HomeKc.Feed.Code" xml:space="preserve"><value>New gift code: {0}</value></data>
   <data name="HomeKc.Feed.Watch" xml:space="preserve"><value>{0} {1} this week</value></data>
-  <data name="HomeKc.Feed.Source.Codes" xml:space="preserve"><value>gift codes</value></data>
   <data name="HomeKc.Feed.Source.Watchlist" xml:space="preserve"><value>watchlist</value></data>
-  <data name="HomeKc.Feed.Source.Roster" xml:space="preserve"><value>roster · signals, not login times</value></data>
   <data name="HomeKc.Age.Now" xml:space="preserve"><value>just now</value></data>
   <data name="HomeKc.Tools.Title" xml:space="preserve"><value>Alliance tools</value></data>
   <data name="HomeKc.Tool.Roster" xml:space="preserve"><value>Roster</value></data>
@@ -2741,11 +2738,6 @@
   <data name="HomeKc.Gift.Count.Few" xml:space="preserve"><value>{0} free gift codes</value></data>
   <data name="HomeKc.Gift.Count.Many" xml:space="preserve"><value>{0} free gift codes</value></data>
   <data name="HomeKc.Gift.Count.Other" xml:space="preserve"><value>{0} free gift codes</value></data>
-  <data name="HomeKc.Feed.Quiet.One" xml:space="preserve"><value>1 member quiet for {1}+ days</value></data>
-  <data name="HomeKc.Feed.Quiet.Two" xml:space="preserve"><value>{0} members quiet for {1}+ days</value></data>
-  <data name="HomeKc.Feed.Quiet.Few" xml:space="preserve"><value>{0} members quiet for {1}+ days</value></data>
-  <data name="HomeKc.Feed.Quiet.Many" xml:space="preserve"><value>{0} members quiet for {1}+ days</value></data>
-  <data name="HomeKc.Feed.Quiet.Other" xml:space="preserve"><value>{0} members quiet for {1}+ days</value></data>
   <data name="HomeKc.Age.Minutes.One" xml:space="preserve"><value>1 min ago</value></data>
   <data name="HomeKc.Age.Minutes.Two" xml:space="preserve"><value>{0} min ago</value></data>
   <data name="HomeKc.Age.Minutes.Few" xml:space="preserve"><value>{0} min ago</value></data>
@@ -5950,6 +5942,8 @@ After it works you can change your name back.</value></data>
   <data name="Settings.Def.home.alerts.max_rows.Help" xml:space="preserve"><value>How many alerts from a member's targets Home lists. The rest are one link away in My targets.</value></data>
   <data name="Settings.Def.home.alerts.window_days.Label" xml:space="preserve"><value>Alert window (days)</value></data>
   <data name="Settings.Def.home.alerts.window_days.Help" xml:space="preserve"><value>Alerts older than this are not shown on Home.</value></data>
+  <data name="Settings.Def.home.alerts.fetch_cap.Label" xml:space="preserve"><value>Alert fetch cap</value></data>
+  <data name="Settings.Def.home.alerts.fetch_cap.Help" xml:space="preserve"><value>The most alerts Home reads from a member's targets at once. It decides when a count reads "100+" and how many "See all" can say.</value></data>
   <data name="Settings.Def.home.visit.gap_minutes.Label" xml:space="preserve"><value>New visit after (minutes)</value></data>
   <data name="Settings.Def.home.visit.gap_minutes.Help" xml:space="preserve"><value>Quiet time on Home that starts a new visit for "since your last visit". Reloads inside it keep the divider where it is.</value></data>
   <data name="Settings.Def.home.first_run.enabled.Label" xml:space="preserve"><value>One-field first run</value></data>

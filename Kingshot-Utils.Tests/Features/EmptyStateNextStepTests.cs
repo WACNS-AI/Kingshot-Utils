@@ -22,7 +22,7 @@ public class EmptyStateNextStepTests
         ["Features/GiftCodes/Views/GiftCodes/Index.cshtml"] = "no active codes: the page lists past codes below",
         ["Features/History/Views/History/Quiet.cshtml"] = "a filter result: the picker sits above",
         ["Features/Players/Views/Players/Profile.cshtml"] = "no ranks for a player: a section of a profile, not a list",
-        ["Features/Home/Views/Home/_IntelFeed.cshtml"] = "a feed card on Home: it fills as the site sees changes",
+        ["Features/Home/Views/Home/_KingdomWatch.cshtml"] = "the Kingdom watch card on Home: it fills as the site sees changes",
         ["Features/Changelog/Views/Changelog/Index.cshtml"] = "nothing published yet: entries come from the owner, a visitor has nothing to do",
     };
 

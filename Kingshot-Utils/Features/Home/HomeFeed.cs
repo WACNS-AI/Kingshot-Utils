@@ -18,7 +18,7 @@ public enum FeedTone
 }
 
 /// <summary>
-/// One row of the Home intel feed. <see cref="TitleKey"/> is a plural base key where a count drives the wording;
+/// One row of Home's Kingdom watch. <see cref="TitleKey"/> is a plural base key where a count drives the wording;
 /// <see cref="WhenUtc"/> is null when the row has no date (it sorts last).
 /// </summary>
 public sealed record FeedItemVm(

@@ -161,9 +161,6 @@ public sealed class MyCommandService(
 
     // ---------------------------------------------------------------- alerts from my targets --
 
-    /// <summary>Alerts read at most this many at a time: enough to count what is new and to say "See all {n}", never an unbounded list.</summary>
-    public const int AlertsFetchCap = 100;
-
     /// <summary>A failure to record the visit is logged and the page shows no divider (S9 section 6.6).</summary>
     private async Task<DateTimeOffset?> TouchVisitAsync(MeContext me, CancellationToken ct)
     {
@@ -186,7 +183,9 @@ public sealed class MyCommandService(
             return Section<HomeAlertsVm>.Hidden;
         var now = time.GetUtcNow();
         var windowDays = await settings.GetAsync(HomeSettings.AlertsWindowDays, ct);
-        var alerts = await targets.AlertsAsync(TargetAlertsSection.Since(now, windowDays), AlertsFetchCap, ct);
+        // Read at most home.alerts.fetch_cap: enough to count what is new and to say "See all {n}", never an unbounded list.
+        var fetchCap = await settings.GetAsync(HomeSettings.AlertsFetchCap, ct);
+        var alerts = await targets.AlertsAsync(TargetAlertsSection.Since(now, windowDays), fetchCap, ct);
         var tracking = alerts.Count > 0 || (await targets.TopAsync(1, ct)).Count > 0;
         var vm = TargetAlertsSection.Build(
             l,
@@ -197,7 +196,7 @@ public sealed class MyCommandService(
             await settings.GetAsync(HomeSettings.AlertsMaxRows, ct),
             windowDays,
             tracking,
-            capped: alerts.Count >= AlertsFetchCap
+            capped: alerts.Count >= fetchCap
         );
         return Section<HomeAlertsVm>.Ok(vm);
     }

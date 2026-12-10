@@ -10,7 +10,7 @@
 @*
     Home (S9-a). One route, one mode per visit (MyCommandVm.Mode): Command (My player and the gift card), FirstRun (one field links the player),
     KingdomBriefing (a kingdom's briefing for someone whose page is not personal), Welcome and NotConfigured (the first screen). The War Room, the
-    feed, the alliance tool tiles and the kingdom fold are still drawn under the new sections until S9-c removes them.
+    alliance tool tiles and the kingdom fold are still drawn under the new sections until S9-c removes them.
 *@
 @{
     var page = Model.Page;
@@ -153,10 +153,10 @@
     }
 }
 
-@if (page.Configured)
+@if (page.Configured && Model.Mode != HomeMode.Command)
 {
-    @* ---------------------------------------------------------------- intel *@
-    <partial name="_IntelFeed" model="page" />
+    @* ---------------------------------------------------------------- Kingdom watch: the Featured movers for visitors with no targets of their own (S9-d) *@
+    <partial name="_KingdomWatch" model="page" />
 }
 
 </div>
