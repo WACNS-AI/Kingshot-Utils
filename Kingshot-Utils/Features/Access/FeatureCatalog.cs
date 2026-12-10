@@ -54,6 +54,8 @@ public static class FeatureCatalog
         new("events.signups", "everyone", FeatureGroups.Tools, Previewable: true),
         new("events.calendar", "everyone", FeatureGroups.Tools),
         new("history.view", "everyone", FeatureGroups.Intel),
+        // S4-d: the change feed on the player page (and its Show more page).
+        new("history.changes", "everyone", FeatureGroups.Intel),
         new("history.watchlist", "everyone", FeatureGroups.Intel),
         new("history.quiet", "owner", FeatureGroups.Intel),
         new("bearhunt.view", "everyone", FeatureGroups.Tools),

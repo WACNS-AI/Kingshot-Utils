@@ -4,7 +4,7 @@
 @{
     var stars = Math.Clamp(Model.Stars ?? 0, 0, 5);
 }
-<details class="k-fold k-hero-row">
+<details class="k-fold k-hero-row" id="@Model.Anchor" open="@Model.Open">
     <summary class="k-fold-head">
         @if (Model.IconUrl is { } icon)
         {
