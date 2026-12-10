@@ -62,13 +62,28 @@ public static class TargetAlertRules
     /// <summary>A transfer's kingdom number from its stored from/to text.</summary>
     public static int? Kingdom(string? text) => int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n : null;
 
+    /// <summary>Arabic-Indic (٠-٩) and Persian (۰-۹) digits as ASCII, so a number typed on an Arabic keyboard reads the same.</summary>
+    private static string AsciiDigits(string s) =>
+        string.Create(
+            s.Length,
+            s,
+            static (span, src) =>
+            {
+                for (var i = 0; i < src.Length; i++)
+                {
+                    var c = src[i];
+                    span[i] = c is >= '\u0660' and <= '\u0669' ? (char)('0' + (c - '\u0660')) : c is >= '\u06F0' and <= '\u06F9' ? (char)('0' + (c - '\u06F0')) : c;
+                }
+            }
+        );
+
     /// <summary>
-    /// A percent typed on the edit sheet. Blank is "use the site default" (ok, null); a number is read with "." or "," as the decimal mark and must
+    /// A percent typed on the edit sheet (Arabic digits, the Arabic decimal mark and percent sign are accepted). Blank is "use the site default" (ok, null); a number is read with "." or "," as the decimal mark and must
     /// lie between the site's smallest and largest allowed percent.
     /// </summary>
     public static (bool Ok, decimal? Value) ParsePct(string? text, decimal min, decimal max)
     {
-        var t = (text ?? "").Trim().TrimEnd('%').Trim().Replace(',', '.');
+        var t = AsciiDigits((text ?? "").Trim()).TrimEnd('%', '\u066A').Trim().Replace(',', '.').Replace('\u066B', '.').Replace('\u060C', '.');
         if (t.Length == 0)
             return (true, null);
         if (!decimal.TryParse(t, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var v) || v < min || v > max)

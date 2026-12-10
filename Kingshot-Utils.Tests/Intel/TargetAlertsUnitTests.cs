@@ -162,6 +162,8 @@ public class TargetAlertRulesTests
     [InlineData("101", false, null)]
     [InlineData("abc", false, null)]
     [InlineData("-5", false, null)]
+    [InlineData("\u0667\u066B\u0665\u066A", true, 7.5)]
+    [InlineData("\u06F1\u06F2", true, 12.0)]
     public void A_typed_percent_is_blank_or_inside_the_site_range(string typed, bool ok, double? value)
     {
         var (gotOk, got) = TargetAlertRules.ParsePct(typed, 1m, 100m);

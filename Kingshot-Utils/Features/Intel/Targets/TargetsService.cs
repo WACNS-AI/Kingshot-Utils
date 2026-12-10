@@ -92,12 +92,14 @@ public sealed class TargetsService(
         var unread = 0;
         if (rows > 0)
         {
+            // Only the panel's rows are read (each alert with an event costs a read in AlertsAsync), so the roster "and n more" line shows when the
+            // panel holds more than targets.alert_roster_max_per_day roster rows of one alliance and day.
             var alerts = await mine.AlertsAsync(null, rows, ct);
             var lines = TargetAlertDigest.Build(alerts, await settings.GetAsync(TargetSettings.AlertRosterMaxPerDay, ct));
             fresh = lines.Where(x => x.Alert.ReadUtc is null).Select(x => TargetAlertText.Row(l, x)).ToList();
             older = lines.Where(x => x.Alert.ReadUtc is not null).Select(x => TargetAlertText.Row(l, x)).ToList();
             // The chip counts every unread alert, not only those in the panel; never fewer than the panel shows (opted-out ones are dropped from the rows only).
-            unread = Math.Max(alerts.Count(a => a.ReadUtc is null), fresh.Count > 0 ? await store.UnreadAlertsAsync(userId, ct) : 0);
+            unread = fresh.Count > 0 ? Math.Max(fresh.Count, await store.UnreadAlertsAsync(userId, ct)) : 0;
         }
 
         return new TargetAlertsVm(
