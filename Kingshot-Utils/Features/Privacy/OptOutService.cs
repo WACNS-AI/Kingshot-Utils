@@ -18,6 +18,9 @@ public interface IOptOutService
 
     /// <summary>Opts back in: only for a <c>self</c> removal of the caller's own verified governor. False when not allowed (the owner undoes the rest in admin).</summary>
     Task<bool> UndoAsync(long userId, string governorId, CancellationToken ct = default);
+
+    /// <summary>True when <see cref="UndoAsync"/> would be allowed: the caller's own verified governor, removed by a <c>self</c> request.</summary>
+    Task<bool> CanUndoAsync(long userId, string governorId, CancellationToken ct = default);
 }
 
 public sealed class OptOutService(PlayerRemovals removals, IGovernorVerification verification, ISiteSettingsService settings) : IOptOutService
@@ -62,13 +65,18 @@ public sealed class OptOutService(PlayerRemovals removals, IGovernorVerification
 
     public async Task<bool> UndoAsync(long userId, string governorId, CancellationToken ct = default)
     {
+        if (!await CanUndoAsync(userId, governorId, ct))
+            return false;
+        return await removals.UndoAsync(PlayerRemovals.CanonicalId(governorId.Trim()), ct);
+    }
+
+    public async Task<bool> CanUndoAsync(long userId, string governorId, CancellationToken ct = default)
+    {
         governorId = PlayerRemovals.CanonicalId(governorId.Trim());
         var info = await verification.GetAsync(userId, ct);
         if (info is null || PlayerRemovals.CanonicalId(info.GovernorId) != governorId)
             return false;
-        if (await removals.SourceAsync(governorId, ct) != RemovalSources.Self)
-            return false;
-        return await removals.UndoAsync(governorId, ct);
+        return await removals.SourceAsync(governorId, ct) == RemovalSources.Self;
     }
 
     private async Task<bool> MayOptOutAtOnceAsync(long userId, string governorId, CancellationToken ct)

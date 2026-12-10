@@ -56,7 +56,9 @@ public sealed class GiftCardBuilder(
         if (me.Governor is not { } governor)
         {
             var off = ActionVm.For(label, options.FormAction, decision, null, null, options.ReasonOverrides, "claim-all", null, options.ReturnUrl, null, "data-claim-all");
-            return new GiftCardVm(GiftPanelState.NoPlayer, null, null, active, 0, head, null, off, null) { MaxPerRun = s.HomeClaimMaxCodes };
+            // A claim run belongs to the signed-in user, not to a linked player: the card keeps following it.
+            var userRun = await RunAsync(me.UserId, now, ct).ConfigureAwait(false);
+            return new GiftCardVm(GiftPanelState.NoPlayer, null, null, active, 0, head, null, off, userRun) { MaxPerRun = s.HomeClaimMaxCodes };
         }
 
         var player = await players.GetAsync(governor.GovernorId, ct).ConfigureAwait(false);

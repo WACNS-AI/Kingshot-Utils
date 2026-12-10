@@ -52,7 +52,11 @@
     string? Exact(long? n) => n is { } v ? NumberHtmlExtensions.Exact(v) : null;
     string Whole(long? n) => n is { } v ? NumberHtmlExtensions.Exact(v) : na;
     string RankText(int? r) => r is > 0 ? "#" + r.Value.ToString(CultureInfo.InvariantCulture) : na;
-    var copy = await Html.PartialAsync("K/_CopyButton", kid);
+    var copyButton = await Html.PartialAsync("K/_CopyButton", kid);
+    var trackButton = await Component.InvokeAsync("TrackButton", new { kind = "kingdom", key = kid.ToString(CultureInfo.InvariantCulture) });
+    var copy = new HtmlContentBuilder();
+    copy.AppendHtml(copyButton);
+    copy.AppendHtml(trackButton);
     Func<string, string?> resource = key => { var t = L[key]; return t.ResourceNotFound ? null : t.Value; };
     var verdictLines = k.Verdicts.Select(v => new { v.Severity, Text = KingdomVerdictText.Render(v, resource) }).Where(x => x.Text is not null).ToList();
     var divisionCoverage = k.PlayerCount is { } players

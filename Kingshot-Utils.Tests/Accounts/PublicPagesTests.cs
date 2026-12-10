@@ -73,7 +73,7 @@ public class PublicPagesTests
 
     [Theory]
     [InlineData("/privacy", "en", "What we store", "display name")]
-    [InlineData("/privacy", "ar", "ما الذي نخزّنه", "اسمك الظاهر")]
+    [InlineData("/privacy", "ar", "ما الذي نخزّنه", "اسم العرض")]
     [InlineData("/privacy/delete-data", "en", "Delete your data", "Delete my account")]
     [InlineData("/privacy/delete-data", "ar", "حذف بياناتك", "حذف حسابي")]
     [InlineData("/plans", "ar", "قريبًا", "20 في الساعة")]
@@ -96,11 +96,12 @@ public class PublicPagesTests
         foreach (
             var term in new[]
             {
+                // The "What we store" tables are generated from the privacy catalog (S8-e).
                 "display name",
-                "profile picture",
-                "email address",
-                "your ID at that provider",
-                "refresh history",
+                "avatar link",
+                "sign-in email",
+                "sign-in provider",
+                "Refresh history",
                 "/privacy/delete-data",
             }
         )

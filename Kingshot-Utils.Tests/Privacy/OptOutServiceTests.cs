@@ -290,6 +290,23 @@ public sealed class OptOutServiceTests
     }
 
     [Fact]
+    public async Task CanUndo_is_true_only_for_the_holders_own_self_removal_never_for_an_owner_removal()
+    {
+        var user = await HolderAsync(VerificationMethods.Claim);
+        var stranger = await HolderAsync(VerificationMethods.Claim, Other(2));
+        await OptOut.RequestAsync(user, Gid, null, null, null);
+        Assert.Equal("self", await RemovalSourceAsync());
+        Assert.True(await OptOut.CanUndoAsync(user, Gid));
+        Assert.False(await OptOut.CanUndoAsync(stranger, Gid));
+
+        var owned = Other(3);
+        var holder2 = await HolderAsync(VerificationMethods.Claim, owned);
+        var request = (await Removals.RequestAsync(owned, null, "owner decides", null)).RequestId;
+        Assert.True(await Removals.AcceptAsync(request, null));
+        Assert.False(await OptOut.CanUndoAsync(holder2, owned));
+    }
+
+    [Fact]
     public async Task A_stranger_cannot_undo_a_holders_self_removal()
     {
         var holder = await HolderAsync(VerificationMethods.Claim);
@@ -328,15 +345,19 @@ public sealed class OptOutServiceTests
             new() { ["governorId"] = Gid, ["reason"] = "This is my account.", ["contact"] = "" }
         );
 
-        Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
-        Assert.Equal("/privacy/remove-player?sent=done", res.Headers.Location!.OriginalString);
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.Null(res.Headers.Location);
         Assert.True(await Removals.IsRemovedAsync(Gid, null));
         Assert.Equal("self", await RemovalSourceAsync());
-        var done = await (await session.GetAsync("/privacy/remove-player?sent=done")).Content.ReadAsStringAsync();
+        var done = await res.Content.ReadAsStringAsync();
         Assert.Contains("data-removal-sent", done);
         Assert.Contains("has been removed from the site", done);
-        var token = await Db.ExecuteScalarAsync<string>("SELECT receipt_hash FROM player_removal_requests WHERE governor_id = @Gid", new { Gid });
-        Assert.Equal(64, token!.Length);
+        var hash = await Db.ExecuteScalarAsync<string>("SELECT receipt_hash FROM player_removal_requests WHERE governor_id = @Gid", new { Gid });
+        Assert.Equal(64, hash!.Length);
+        // The link on the page is the only copy of the token: its hash is what the row holds.
+        var link = System.Text.RegularExpressions.Regex.Match(done, "/privacy/removal/([A-Za-z0-9_-]{43})");
+        Assert.True(link.Success);
+        Assert.Equal(Kingshot_Utils.Features.SitePages.ReceiptTokens.Hash(link.Groups[1].Value), hash);
     }
 
     [Fact]
@@ -350,7 +371,8 @@ public sealed class OptOutServiceTests
             new() { ["governorId"] = Gid, ["reason"] = "This is my account." }
         );
 
-        Assert.Equal("/privacy/remove-player?sent=1", res.Headers.Location!.OriginalString);
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.Null(res.Headers.Location);
         Assert.False(await Removals.IsRemovedAsync(Gid, null));
         Assert.Single((await Removals.PendingAsync()).Where(p => p.GovernorId == Gid));
     }

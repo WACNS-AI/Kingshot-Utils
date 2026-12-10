@@ -30,7 +30,7 @@
   <data name="Chronicle.Kind.Join" xml:space="preserve"><value>Joined</value></data>
   <data name="Chronicle.Kind.Milestone" xml:space="preserve"><value>Milestone</value></data>
   <data name="Footer.Unofficial" xml:space="preserve"><value>Unofficial fan tool, not affiliated with {0}.</value></data>
-  <data name="Home.Title" xml:space="preserve"><value>Your kingdom at a glance</value></data>
+  <data name="Home.Title" xml:space="preserve"><value>My Command</value></data>
   <data name="NotAvailable" xml:space="preserve"><value>Not available</value></data>
   <data name="Data.JustNow" xml:space="preserve"><value>Updated just now</value></data>
   <data name="Data.UpdatedMinutes.One" xml:space="preserve"><value>Updated 1 minute ago</value></data>
@@ -2771,13 +2771,10 @@
   <data name="HomeKc.Gift.Stopped.Cap" xml:space="preserve"><value>Stopped after {0} codes. Claim again for the rest.</value></data>
   <data name="HomeKc.Gift.Stopped.NotEligible" xml:space="preserve"><value>Claiming from Home is not available for your account. Use the gift codes page.</value></data>
   <data name="HomeKc.Gift.Stopped.Busy" xml:space="preserve"><value>A claim is already running. Wait a moment and check again.</value></data>
-  <data name="HomeKc.Feed.Title" xml:space="preserve"><value>Intel feed</value></data>
+  <data name="Home.KingdomWatch.Title" xml:space="preserve"><value>Kingdom watch</value></data>
   <data name="HomeKc.Feed.Empty" xml:space="preserve"><value>Nothing new right now.</value></data>
-  <data name="HomeKc.Feed.Code" xml:space="preserve"><value>New gift code: {0}</value></data>
   <data name="HomeKc.Feed.Watch" xml:space="preserve"><value>{0} {1} this week</value></data>
-  <data name="HomeKc.Feed.Source.Codes" xml:space="preserve"><value>gift codes</value></data>
   <data name="HomeKc.Feed.Source.Watchlist" xml:space="preserve"><value>watchlist</value></data>
-  <data name="HomeKc.Feed.Source.Roster" xml:space="preserve"><value>roster · signals, not login times</value></data>
   <data name="HomeKc.Age.Now" xml:space="preserve"><value>just now</value></data>
   <data name="HomeKc.Tools.Title" xml:space="preserve"><value>Alliance tools</value></data>
   <data name="HomeKc.Tool.Roster" xml:space="preserve"><value>Roster</value></data>
@@ -2789,11 +2786,6 @@
   <data name="HomeKc.Gift.Count.Few" xml:space="preserve"><value>{0} free gift codes</value></data>
   <data name="HomeKc.Gift.Count.Many" xml:space="preserve"><value>{0} free gift codes</value></data>
   <data name="HomeKc.Gift.Count.Other" xml:space="preserve"><value>{0} free gift codes</value></data>
-  <data name="HomeKc.Feed.Quiet.One" xml:space="preserve"><value>1 member quiet for {1}+ days</value></data>
-  <data name="HomeKc.Feed.Quiet.Two" xml:space="preserve"><value>{0} members quiet for {1}+ days</value></data>
-  <data name="HomeKc.Feed.Quiet.Few" xml:space="preserve"><value>{0} members quiet for {1}+ days</value></data>
-  <data name="HomeKc.Feed.Quiet.Many" xml:space="preserve"><value>{0} members quiet for {1}+ days</value></data>
-  <data name="HomeKc.Feed.Quiet.Other" xml:space="preserve"><value>{0} members quiet for {1}+ days</value></data>
   <data name="HomeKc.Age.Minutes.One" xml:space="preserve"><value>1 min ago</value></data>
   <data name="HomeKc.Age.Minutes.Two" xml:space="preserve"><value>{0} min ago</value></data>
   <data name="HomeKc.Age.Minutes.Few" xml:space="preserve"><value>{0} min ago</value></data>
@@ -4028,6 +4020,9 @@
   <data name="Insight.Rel.Faster" xml:space="preserve"><value>faster than the kingdom median (+{pts} points)</value></data>
   <data name="Insight.Rel.Slower" xml:space="preserve"><value>slower than the kingdom median ({pts} points)</value></data>
   <data name="Insight.Rel.Inline" xml:space="preserve"><value>in line with the kingdom</value></data>
+  <data name="Insight.Metric.power" xml:space="preserve"><value>power</value></data>
+  <data name="Insight.Metric.kills" xml:space="preserve"><value>kills</value></data>
+  <data name="Insight.Metric.tc_level" xml:space="preserve"><value>town center level</value></data>
   <data name="Insight.Pct.Top" xml:space="preserve"><value>Top {top}% of Kingdom {kid} by {metric}</value></data>
   <data name="Insight.Pct.Above" xml:space="preserve"><value>Above {pct}% of players in Kingdom {kid}</value></data>
   <data name="Insight.Pct.Outside" xml:space="preserve"><value>Outside the top 100 of Kingdom {kid}</value></data>
@@ -4049,9 +4044,6 @@
   <data name="Insight.Compare.Even" xml:space="preserve"><value>Even fight</value></data>
   <data name="Insight.Compare.Favoured" xml:space="preserve"><value>{name} favoured by power and active members</value></data>
   <data name="Insight.Lead" xml:space="preserve"><value>We lead {home}–{opp}</value></data>
-  <data name="Insight.Metric.power" xml:space="preserve"><value>power</value></data>
-  <data name="Insight.Metric.kills" xml:space="preserve"><value>kills</value></data>
-  <data name="Insight.Metric.tc_level" xml:space="preserve"><value>town center level</value></data>
   <!-- Insights: feature keys (S2-3) -->
   <data name="Feature.insights.verdicts.Name" xml:space="preserve"><value>Verdict lines</value></data>
   <data name="Feature.insights.verdicts.Description" xml:space="preserve"><value>Short verdict lines and sparklines on player, alliance and kingdom pages.</value></data>
@@ -5159,6 +5151,7 @@
   <data name="Nav.WhatsNew" xml:space="preserve"><value>What's new</value></data>
   <data name="Nav.NewDot" xml:space="preserve"><value>New</value></data>
   <data name="Page.whats-new.Words" xml:space="preserve"><value>what's new, changelog, news, updates, release notes, new</value></data>
+  <data name="Page.admin-targetsfeeds.Words" xml:space="preserve"><value>targets, watchlist, feeds, accounts, snapshots, refresh</value></data>
   <data name="Page.admin-changelog.Words" xml:space="preserve"><value>changelog, what's new, release notes, news, updates</value></data>
   <data name="Admin.Tab.Changelog" xml:space="preserve"><value>Changelog</value></data>
   <data name="Feature.changelog.view.Name" xml:space="preserve"><value>What's new page</value></data>
@@ -5552,6 +5545,8 @@
   <data name="GiftCodes.Receipts.List" xml:space="preserve"><value>Codes claimed for you</value></data>
   <data name="Feature.notifications.manage.Name" xml:space="preserve"><value>Notifications</value></data>
   <data name="Feature.notifications.manage.Description" xml:space="preserve"><value>The Notifications page: the inbox of alerts and the choices for which alerts to get, quiet hours and lock-screen privacy.</value></data>
+  <data name="Feature.account.privacy.Name" xml:space="preserve"><value>What we hold about you</value></data>
+  <data name="Feature.account.privacy.Description" xml:space="preserve"><value>The page /account/privacy: what the site holds about the signed-in user, the Clear buttons and the player opt-out block.</value></data>
   <data name="Page.notifications.Words" xml:space="preserve"><value>notifications, alerts, inbox, messages, quiet hours, settings</value></data>
   <data name="Notify.Setting.InboxPageSize" xml:space="preserve"><value>Inbox page size</value></data>
   <data name="Notify.Setting.InboxPageSize.Help" xml:space="preserve"><value>How many alerts one page of a user's inbox shows.</value></data>
@@ -5818,6 +5813,969 @@ After it works you can change your name back.</value></data>
   <data name="Settings.Def.kvk.dossier.targets_shown.Help" xml:space="preserve"><value>How many confirmed targets the who-to-hit list shows.</value></data>
   <data name="Settings.Def.kvk.dossier.show_burning.Label" xml:space="preserve"><value>Keep burning players</value></data>
   <data name="Settings.Def.kvk.dossier.show_burning.Help" xml:space="preserve"><value>Keeps players whose city is burning in the who-to-hit list, with a flame mark. Off drops them.</value></data>
+  <data name="Targets.Title" xml:space="preserve"><value>My targets</value></data>
+  <data name="Targets.Lede" xml:space="preserve"><value>Players, alliances and kingdoms you follow, with a note and a group each. Only you can see this list.</value></data>
+  <data name="Targets.Count" xml:space="preserve"><value>{0} of {1}</value></data>
+  <data name="Targets.AtCap" xml:space="preserve"><value>You track {0} of {1}. Remove one to add another.</value></data>
+  <data name="Targets.Add" xml:space="preserve"><value>Add target</value></data>
+  <data name="Targets.Featured" xml:space="preserve"><value>Featured on Home</value></data>
+  <data name="Targets.Empty" xml:space="preserve"><value>You are not tracking anyone yet. Track a player, alliance or kingdom from its page or from search.</value></data>
+  <data name="Targets.Empty.Find" xml:space="preserve"><value>Open Intel search</value></data>
+  <data name="Targets.EmptyFilter" xml:space="preserve"><value>No target matches this filter.</value></data>
+  <data name="Targets.Filter.Kind" xml:space="preserve"><value>Filter by type</value></data>
+  <data name="Targets.Filter.Group" xml:space="preserve"><value>Filter by group</value></data>
+  <data name="Targets.Filter.All" xml:space="preserve"><value>All</value></data>
+  <data name="Targets.Filter.AllGroups" xml:space="preserve"><value>All groups</value></data>
+  <data name="Targets.Filter.Ungrouped" xml:space="preserve"><value>Ungrouped</value></data>
+  <data name="Targets.Filter.Clear" xml:space="preserve"><value>Show all targets</value></data>
+  <data name="Targets.Kinds.Player" xml:space="preserve"><value>Players</value></data>
+  <data name="Targets.Kinds.Alliance" xml:space="preserve"><value>Alliances</value></data>
+  <data name="Targets.Kinds.Kingdom" xml:space="preserve"><value>Kingdoms</value></data>
+  <data name="Targets.Kind.Player" xml:space="preserve"><value>Player</value></data>
+  <data name="Targets.Kind.Alliance" xml:space="preserve"><value>Alliance</value></data>
+  <data name="Targets.Kind.Kingdom" xml:space="preserve"><value>Kingdom</value></data>
+  <data name="Targets.Title.Player" xml:space="preserve"><value>Player {0}</value></data>
+  <data name="Targets.Title.Kingdom" xml:space="preserve"><value>Kingdom {0}</value></data>
+  <data name="Targets.Power" xml:space="preserve"><value>Power {0}</value></data>
+  <data name="Targets.Flat" xml:space="preserve"><value>no change</value></data>
+  <data name="Targets.LastChange" xml:space="preserve"><value>Last change: {0}, {1}</value></data>
+  <data name="Targets.Ago.Today" xml:space="preserve"><value>today</value></data>
+  <data name="Targets.Change.power_up" xml:space="preserve"><value>power up</value></data>
+  <data name="Targets.Change.power_down" xml:space="preserve"><value>power down</value></data>
+  <data name="Targets.Change.kills_jump" xml:space="preserve"><value>kills jump</value></data>
+  <data name="Targets.Change.tc_up" xml:space="preserve"><value>Town Center upgrade</value></data>
+  <data name="Targets.Change.rename" xml:space="preserve"><value>renamed</value></data>
+  <data name="Targets.Change.alliance_join" xml:space="preserve"><value>joined an alliance</value></data>
+  <data name="Targets.Change.alliance_leave" xml:space="preserve"><value>left an alliance</value></data>
+  <data name="Targets.Change.alliance_move" xml:space="preserve"><value>changed alliance</value></data>
+  <data name="Targets.Change.transfer" xml:space="preserve"><value>kingdom transfer</value></data>
+  <data name="Targets.Change.member_joined" xml:space="preserve"><value>member joined</value></data>
+  <data name="Targets.Change.member_left" xml:space="preserve"><value>member left</value></data>
+  <data name="Targets.Change.member_promoted" xml:space="preserve"><value>member promoted</value></data>
+  <data name="Targets.Change.member_demoted" xml:space="preserve"><value>member demoted</value></data>
+  <data name="Targets.Change.alliance_renamed" xml:space="preserve"><value>alliance renamed</value></data>
+  <data name="Targets.Change.power_swing" xml:space="preserve"><value>power swing</value></data>
+  <data name="Targets.Change.other" xml:space="preserve"><value>changed</value></data>
+  <data name="Targets.NoData" xml:space="preserve"><value>No data for {0} days</value></data>
+  <data name="Targets.NeverRead" xml:space="preserve"><value>We have not read this target yet. It is added to tonight's refresh.</value></data>
+  <data name="Targets.NotDaily" xml:space="preserve"><value>Not refreshed daily</value></data>
+  <data name="Targets.AlertsOff" xml:space="preserve"><value>Alerts off</value></data>
+  <data name="Targets.Sort" xml:space="preserve"><value>Sort by</value></data>
+  <data name="Targets.Sort.added" xml:space="preserve"><value>Newest added</value></data>
+  <data name="Targets.Sort.power" xml:space="preserve"><value>Power</value></data>
+  <data name="Targets.Sort.delta" xml:space="preserve"><value>7-day change</value></data>
+  <data name="Targets.Sort.name" xml:space="preserve"><value>Name</value></data>
+  <data name="Targets.Sort.lastchange" xml:space="preserve"><value>Last change</value></data>
+  <data name="Targets.Sort.Apply" xml:space="preserve"><value>Sort</value></data>
+  <data name="Targets.Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Targets.Note" xml:space="preserve"><value>Note</value></data>
+  <data name="Targets.Group" xml:space="preserve"><value>Group</value></data>
+  <data name="Targets.NewGroup" xml:space="preserve"><value>New group</value></data>
+  <data name="Targets.Alerts" xml:space="preserve"><value>Alerts for this target</value></data>
+  <data name="Targets.Setting.AlertsPanelRows" xml:space="preserve"><value>Alerts shown on My targets</value></data>
+  <data name="Targets.Setting.AlertsPanelRowsHelp" xml:space="preserve"><value>How many of a member's newest alerts the panel above the list shows (new ones first, then earlier ones). 0 hides the panel.</value></data>
+  <data name="Targets.Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Targets.Refresh" xml:space="preserve"><value>Refresh now</value></data>
+  <data name="Targets.Stop" xml:space="preserve"><value>Stop tracking</value></data>
+  <data name="Targets.Groups" xml:space="preserve"><value>Groups</value></data>
+  <data name="Targets.GroupName" xml:space="preserve"><value>Group name</value></data>
+  <data name="Targets.Rename" xml:space="preserve"><value>Rename</value></data>
+  <data name="Targets.DeleteGroup" xml:space="preserve"><value>Delete group</value></data>
+  <data name="Targets.CreateGroup" xml:space="preserve"><value>Create group</value></data>
+  <data name="Targets.Group.KvkOpponent" xml:space="preserve"><value>KvK opponent</value></data>
+  <data name="Targets.Group.Recruit" xml:space="preserve"><value>Recruit</value></data>
+  <data name="Targets.Group.Rival" xml:space="preserve"><value>Rival</value></data>
+  <data name="Targets.Notice.Saved" xml:space="preserve"><value>Saved.</value></data>
+  <data name="Targets.Notice.Bulk" xml:space="preserve"><value>Added {0}. {1} were already tracked. {2} did not fit under your limit.</value></data>
+  <data name="Targets.Notice.Missing" xml:space="preserve"><value>That target is no longer in your list.</value></data>
+  <data name="Targets.Notice.Slow" xml:space="preserve"><value>You are changing targets too quickly. Try again in a little while.</value></data>
+  <data name="Targets.Notice.Invalid" xml:space="preserve"><value>That value cannot be used.</value></data>
+  <data name="Targets.Notice.Groups" xml:space="preserve"><value>You have reached the limit of groups.</value></data>
+  <data name="Targets.Notice.Taken" xml:space="preserve"><value>You already have a group with that name.</value></data>
+  <data name="Targets.Notice.Cap" xml:space="preserve"><value>You track {0} of {1}. Remove one to add another.</value></data>
+  <data name="Targets.Notice.Hidden" xml:space="preserve"><value>This player cannot be tracked.</value></data>
+  <data name="Track.Add" xml:space="preserve"><value>Track</value></data>
+  <data name="Track.Tracking" xml:space="preserve"><value>Tracking</value></data>
+  <data name="Track.Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Track.Stop" xml:space="preserve"><value>Stop tracking</value></data>
+  <data name="Track.AtCap" xml:space="preserve"><value>You track {0} of {1}. Remove one to add another.</value></data>
+  <data name="Track.Manage" xml:space="preserve"><value>My targets</value></data>
+  <data name="Feature.intel.targets.Name" xml:space="preserve"><value>My targets</value></data>
+  <data name="Feature.intel.targets.Description" xml:space="preserve"><value>The personal list of players, alliances and kingdoms a member follows, with notes and groups. The Featured list on Home is a separate setting (history.watchlist).</value></data>
+  <data name="Admin.Tab.TargetsFeeds" xml:space="preserve"><value>Targets and feeds</value></data>
+  <data name="Admin.TargetsFeeds.Title" xml:space="preserve"><value>Targets and feeds</value></data>
+  <data name="Admin.TargetsFeeds.Help" xml:space="preserve"><value>The limits for My targets: how many a member may follow, what the daily job refreshes for them, and the change feed and boards that go with it.</value></data>
+  <data name="Admin.TargetsFeeds.Tracked" xml:space="preserve"><value>Tracked by members</value></data>
+  <data name="Admin.TargetsFeeds.Row" xml:space="preserve"><value>{0} tracked, cap {1}</value></data>
+  <data name="Admin.TargetsFeeds.Players" xml:space="preserve"><value>Players</value></data>
+  <data name="Admin.TargetsFeeds.Alliances" xml:space="preserve"><value>Alliances</value></data>
+  <data name="Admin.TargetsFeeds.Kingdoms" xml:space="preserve"><value>Kingdoms</value></data>
+  <data name="Admin.TargetsFeeds.TargetsGroup" xml:space="preserve"><value>My targets</value></data>
+  <data name="Admin.TargetsFeeds.ChangesGroup" xml:space="preserve"><value>Change feed</value></data>
+  <data name="Quota.Consumer.Targets" xml:space="preserve"><value>My targets daily refresh</value></data>
+  <data name="Quota.Targets.Freq.Daily" xml:space="preserve"><value>once a day for each tracked player, alliance and kingdom, up to the caps</value></data>
+  <data name="Targets.Setting.MaxPerUser" xml:space="preserve"><value>Targets per member</value></data>
+  <data name="Targets.Setting.MaxPerUserHelp" xml:space="preserve"><value>The most players, alliances and kingdoms one member may track.</value></data>
+  <data name="Targets.Setting.MaxPerUserByPlan" xml:space="preserve"><value>Larger limits by plan</value></data>
+  <data name="Targets.Setting.MaxPerUserByPlanHelp" xml:space="preserve"><value>A JSON map from a plan key to a number, for example supporter and 200. A plan can only raise the limit, never lower it.</value></data>
+  <data name="Targets.Setting.MaxPerUserByPlanInvalid" xml:space="preserve"><value>Use an object of plan keys and whole numbers from 1 to 1000.</value></data>
+  <data name="Targets.Setting.NoteMaxChars" xml:space="preserve"><value>Note length</value></data>
+  <data name="Targets.Setting.NoteMaxCharsHelp" xml:space="preserve"><value>The longest note a member may write on a target. 0 turns notes off.</value></data>
+  <data name="Targets.Setting.NotePreviewChars" xml:space="preserve"><value>Note preview length</value></data>
+  <data name="Targets.Setting.NotePreviewCharsHelp" xml:space="preserve"><value>How much of a note the list shows before "tap to expand".</value></data>
+  <data name="Targets.Setting.SuggestedGroups" xml:space="preserve"><value>Suggested group names</value></data>
+  <data name="Targets.Setting.SuggestedGroupsHelp" xml:space="preserve"><value>Names offered to members creating a group. Write res:Key to show a name in the reader's language from a resource, or plain text to show it as written.</value></data>
+  <data name="Targets.Setting.SuggestedGroupsInvalid" xml:space="preserve"><value>Each name must have text and be at most 80 characters.</value></data>
+  <data name="Targets.Setting.GroupsMaxPerUser" xml:space="preserve"><value>Groups per member</value></data>
+  <data name="Targets.Setting.GroupsMaxPerUserHelp" xml:space="preserve"><value>The most groups one member may create.</value></data>
+  <data name="Targets.Setting.PageSize" xml:space="preserve"><value>Rows per page</value></data>
+  <data name="Targets.Setting.PageSizeHelp" xml:space="preserve"><value>How many targets the My targets list shows on a page.</value></data>
+  <data name="Targets.Setting.TrackedPlayersCap" xml:space="preserve"><value>Players refreshed daily</value></data>
+  <data name="Targets.Setting.TrackedPlayersCapHelp" xml:space="preserve"><value>The most distinct players members track that the daily job refreshes. The most tracked come first. 0 refreshes none.</value></data>
+  <data name="Targets.Setting.TrackedAlliancesCap" xml:space="preserve"><value>Alliances refreshed daily</value></data>
+  <data name="Targets.Setting.TrackedAlliancesCapHelp" xml:space="preserve"><value>The most distinct alliances members track that the daily job refreshes. 0 refreshes none.</value></data>
+  <data name="Targets.Setting.TrackedKingdomsCap" xml:space="preserve"><value>Kingdoms refreshed daily</value></data>
+  <data name="Targets.Setting.TrackedKingdomsCapHelp" xml:space="preserve"><value>The most distinct kingdoms members track that the daily job refreshes. 0 refreshes none.</value></data>
+  <data name="Targets.Setting.AddManyMax" xml:space="preserve"><value>Most added in one go</value></data>
+  <data name="Targets.Setting.AddManyMaxHelp" xml:space="preserve"><value>The most ids one "Track selected" post may add; the rest are ignored.</value></data>
+  <data name="Targets.Setting.DeadAfterDays" xml:space="preserve"><value>Days without data before a warning</value></data>
+  <data name="Targets.Setting.DeadAfterDaysHelp" xml:space="preserve"><value>After this many days with no new data a target shows "No data for N days". It is never removed automatically.</value></data>
+  <data name="Targets.Setting.AlertsKeepDays" xml:space="preserve"><value>Days alerts are kept</value></data>
+  <data name="Targets.Setting.AlertsKeepDaysHelp" xml:space="preserve"><value>Alerts older than this are deleted by the daily job.</value></data>
+  <data name="Targets.Setting.ChangesPerHour" xml:space="preserve"><value>Changes per member per hour</value></data>
+  <data name="Targets.Setting.ChangesPerHourHelp" xml:space="preserve"><value>How many times a member may add, edit, move or remove targets and groups in one hour.</value></data>
+  <data name="Targets.Setting.CoverageCacheSeconds" xml:space="preserve"><value>Refresh-coverage cache</value></data>
+  <data name="Targets.Setting.CoverageCacheSecondsHelp" xml:space="preserve"><value>How long the list remembers which targets the daily job refreshes (for the "Not refreshed daily" mark).</value></data>
+  <data name="Targets.Setting.AlertPctDefault" xml:space="preserve"><value>Default alert percent</value></data>
+  <data name="Targets.Setting.AlertPctDefaultHelp" xml:space="preserve"><value>The smallest power move (percent) that alerts a member, when they have not set their own for a target.</value></data>
+  <data name="Targets.Setting.AlertPctMin" xml:space="preserve"><value>Lowest percent a member may set</value></data>
+  <data name="Targets.Setting.AlertPctMinHelp" xml:space="preserve"><value>The lowest percent a member may type for a target. Lower is noisier.</value></data>
+  <data name="Targets.Setting.AlertPctMax" xml:space="preserve"><value>Highest percent a member may set</value></data>
+  <data name="Targets.Setting.AlertPctMaxHelp" xml:space="preserve"><value>The highest percent a member may type for a target.</value></data>
+  <data name="Targets.Setting.AlertMinPower" xml:space="preserve"><value>Smallest power move that alerts</value></data>
+  <data name="Targets.Setting.AlertMinPowerHelp" xml:space="preserve"><value>A player's power move must also be at least this many points to alert. Keeps tiny moves from filling the list.</value></data>
+  <data name="Targets.Setting.AlertRosterMaxPerDay" xml:space="preserve"><value>Roster alerts per alliance per day</value></data>
+  <data name="Targets.Setting.AlertRosterMaxPerDayHelp" xml:space="preserve"><value>Members joining or leaving a followed alliance: this many rows a day are listed, the rest become "and n more" and are not pushed.</value></data>
+  <data name="Targets.Setting.AlertsPerUserPerDay" xml:space="preserve"><value>Alerts pushed per member per day</value></data>
+  <data name="Targets.Setting.AlertsPerUserPerDayHelp" xml:space="preserve"><value>After this many in a UTC day, further alerts are kept on the page but not sent as notices.</value></data>
+  <data name="Targets.Setting.TrackedCacheSeconds" xml:space="preserve"><value>Followed-set refresh</value></data>
+  <data name="Targets.Setting.TrackedCacheSecondsHelp" xml:space="preserve"><value>How long the alert matcher trusts its list of followed players, alliances and kingdoms before it reads it again (adding or removing a target refreshes it at once).</value></data>
+  <data name="Targets.Setting.AlertKingdomDays" xml:space="preserve"><value>Kingdom power check window</value></data>
+  <data name="Targets.Setting.AlertKingdomDaysHelp" xml:space="preserve"><value>How many days back the daily kingdom power check looks, so a snapshot stored late is still seen.</value></data>
+  <data name="Targets.Alerts.Title" xml:space="preserve"><value>Alerts</value></data>
+  <data name="Targets.Alerts.TitleHelp" xml:space="preserve"><value>What changed about the players, alliances and kingdoms you follow.</value></data>
+  <data name="Targets.Alerts.New" xml:space="preserve"><value>New</value></data>
+  <data name="Targets.Alerts.Empty" xml:space="preserve"><value>No alerts yet. When something you follow changes, it shows here. You can choose what counts in each target's edit sheet.</value></data>
+  <data name="Targets.Alerts.NewHeading" xml:space="preserve"><value>New</value></data>
+  <data name="Targets.Alerts.EarlierHeading" xml:space="preserve"><value>Earlier</value></data>
+  <data name="Targets.Alerts.MarkRead" xml:space="preserve"><value>Mark all as read</value></data>
+  <data name="Targets.AlertRules" xml:space="preserve"><value>What to alert</value></data>
+  <data name="Targets.AlertPct" xml:space="preserve"><value>Smallest power move (%)</value></data>
+  <data name="Targets.AlertPct.Hint" xml:space="preserve"><value>Leave blank for the site default ({0}%). Between {1}% and {2}%.</value></data>
+  <data name="Targets.AlertKind.PowerMove" xml:space="preserve"><value>Power moves</value></data>
+  <data name="Targets.AlertKind.AllianceMove" xml:space="preserve"><value>Joined or left an alliance</value></data>
+  <data name="Targets.AlertKind.Transfer" xml:space="preserve"><value>Kingdom transfers</value></data>
+  <data name="Targets.AlertKind.Rename" xml:space="preserve"><value>Renames</value></data>
+  <data name="Targets.AlertKind.TownCenter" xml:space="preserve"><value>Town Center upgrades</value></data>
+  <data name="Targets.AlertKind.Roster" xml:space="preserve"><value>Members joining or leaving</value></data>
+  <data name="Targets.AlertKind.PowerSwing" xml:space="preserve"><value>Power swings</value></data>
+  <data name="Targets.Alert.PowerUp" xml:space="preserve"><value>{0}'s power rose by {1} ({2})</value></data>
+  <data name="Targets.Alert.PowerDown" xml:space="preserve"><value>{0}'s power fell by {1} ({2})</value></data>
+  <data name="Targets.Alert.Rename" xml:space="preserve"><value>Renamed from {0} to {1}</value></data>
+  <data name="Targets.Alert.AllianceJoin" xml:space="preserve"><value>{0} joined {1}</value></data>
+  <data name="Targets.Alert.AllianceLeave" xml:space="preserve"><value>{0} left {1}</value></data>
+  <data name="Targets.Alert.AllianceMove" xml:space="preserve"><value>{0} moved from {1} to {2}</value></data>
+  <data name="Targets.Alert.Transfer" xml:space="preserve"><value>{0} moved from kingdom {1} to kingdom {2}</value></data>
+  <data name="Targets.Alert.TransferKingdom" xml:space="preserve"><value>A player moved from kingdom {0} to kingdom {1}</value></data>
+  <data name="Targets.Alert.TcUp" xml:space="preserve"><value>{0} reached Town Center level {1}</value></data>
+  <data name="Targets.Alert.MemberJoined" xml:space="preserve"><value>A member joined {0}</value></data>
+  <data name="Targets.Alert.MemberLeft" xml:space="preserve"><value>A member left {0}</value></data>
+  <data name="Targets.Alert.OtherKind" xml:space="preserve"><value>{0} changed</value></data>
+  <data name="Targets.Alert.More" xml:space="preserve"><value>and {0} more roster changes in {1}</value></data>
+  <data name="Home.Me.Title" xml:space="preserve"><value>My player</value></data>
+  <data name="Home.Me.MayBeOld" xml:space="preserve"><value>May be out of date.</value></data>
+  <data name="Home.Me.Failed" xml:space="preserve"><value>Your player could not load right now. The rest of the page is fine.</value></data>
+  <data name="Home.Me.OptedOut" xml:space="preserve"><value>You opted {0} out of the site. We keep no stats for this player.</value></data>
+  <data name="Home.Me.PrivacyLink" xml:space="preserve"><value>Privacy settings</value></data>
+  <data name="Home.Me.RingLabelTop" xml:space="preserve"><value>Top {0}% of Kingdom {1} by power</value></data>
+  <data name="Home.Me.RingLabelAbove" xml:space="preserve"><value>Above {0}% of players in Kingdom {1}</value></data>
+  <data name="Home.Me.RingTop" xml:space="preserve"><value>top in K{0}</value></data>
+  <data name="Home.Me.RingAbove" xml:space="preserve"><value>above in K{0}</value></data>
+  <data name="Home.Me.Outside" xml:space="preserve"><value>Outside the top 100</value></data>
+  <data name="Home.Me.NotRead" xml:space="preserve"><value>We have not read your player yet. It is added to tonight's refresh.</value></data>
+  <data name="Home.Me.InAlliance" xml:space="preserve"><value>In alliance</value></data>
+  <data name="Home.Me.Of" xml:space="preserve"><value>of {0} in {1}</value></data>
+  <data name="Home.Me.NoAlliance" xml:space="preserve"><value>No alliance</value></data>
+  <data name="Home.Me.ThirtyDays" xml:space="preserve"><value>30 days</value></data>
+  <data name="Home.Me.Power7d" xml:space="preserve"><value>{0} 7d</value></data>
+  <data name="Home.Me.Faster" xml:space="preserve"><value>faster than K{0} median</value></data>
+  <data name="Home.Me.Slower" xml:space="preserve"><value>slower than K{0} median</value></data>
+  <data name="Home.Me.Inline" xml:space="preserve"><value>in line with K{0}</value></data>
+  <data name="Home.Me.Plain" xml:space="preserve"><value>in the last 30 days</value></data>
+  <data name="Home.Advisor.Next" xml:space="preserve"><value>Advisor, next step:</value></data>
+  <data name="Home.Advisor.Start" xml:space="preserve"><value>Tell the Advisor your Town Center level to get your next upgrade.</value></data>
+  <data name="Home.Advisor.Open" xml:space="preserve"><value>Open Advisor</value></data>
+  <data name="Home.Alerts.Title" xml:space="preserve"><value>Alerts from my targets</value></data>
+  <data name="Home.Alerts.New" xml:space="preserve"><value>{0} new</value></data>
+  <data name="Home.Alerts.Since" xml:space="preserve"><value>Since your last visit ({0})</value></data>
+  <data name="Home.Alerts.All" xml:space="preserve"><value>See all {0} in My targets</value></data>
+  <data name="Home.Alerts.Open" xml:space="preserve"><value>My targets</value></data>
+  <data name="Home.Alerts.Empty.Title" xml:space="preserve"><value>You are not tracking anyone yet.</value></data>
+  <data name="Home.Alerts.Empty.Body" xml:space="preserve"><value>Track a player, alliance or kingdom from its page and its changes land here.</value></data>
+  <data name="Home.Alerts.Empty.Action" xml:space="preserve"><value>Find a player</value></data>
+  <data name="Home.Alerts.Quiet" xml:space="preserve"><value>No changes from your targets in the last {0} days.</value></data>
+  <data name="Home.Alerts.QuietDay" xml:space="preserve"><value>No changes from your targets in the last day.</value></data>
+  <data name="Home.Alerts.Today" xml:space="preserve"><value>today</value></data>
+  <data name="Home.Alerts.Yesterday" xml:space="preserve"><value>yesterday</value></data>
+  <data name="Home.Alerts.When" xml:space="preserve"><value>{0} {1} UTC</value></data>
+  <data name="Home.Sev.Good" xml:space="preserve"><value>Good news:</value></data>
+  <data name="Home.Sev.Neutral" xml:space="preserve"><value>Note:</value></data>
+  <data name="Home.Sev.Warn" xml:space="preserve"><value>Warning:</value></data>
+  <data name="Home.Sev.Bad" xml:space="preserve"><value>Bad news:</value></data>
+  <data name="Home.Gift.RingLabel" xml:space="preserve"><value>{0} of {1} active codes claimed</value></data>
+  <data name="Home.Gift.RingSmall" xml:space="preserve"><value>claimed</value></data>
+  <data name="Home.Gift.Hint" xml:space="preserve"><value>Claims up to {0} codes at a time.</value></data>
+  <data name="Home.Gift.OneByOne" xml:space="preserve"><value>You can still redeem codes one by one on the Gift codes page.</value></data>
+  <data name="Home.Gift.Reason.NotVerified" xml:space="preserve"><value>Verify your player to claim all codes at once.</value></data>
+  <data name="Home.First.Sub" xml:space="preserve"><value>One step sets your player, alliance and kingdom.</value></data>
+  <data name="Home.First.Label" xml:space="preserve"><value>Your governor ID or name</value></data>
+  <data name="Home.First.Placeholder" xml:space="preserve"><value>e.g. 304118726</value></data>
+  <data name="Home.First.Hint" xml:space="preserve"><value>We look it up and fill in the rest. You can change it on Account.</value></data>
+  <data name="Home.First.Submit" xml:space="preserve"><value>Make this mine</value></data>
+  <data name="Home.First.Account" xml:space="preserve"><value>Link your player on Account</value></data>
+  <data name="Home.First.Empty" xml:space="preserve"><value>Enter your governor ID or in-game name.</value></data>
+  <data name="Home.First.NotFound" xml:space="preserve"><value>We could not find player {0}. Check the number on your in-game profile.</value></data>
+  <data name="Home.First.Invalid" xml:space="preserve"><value>That is not a governor ID. It is the number on your in-game profile.</value></data>
+  <data name="Home.First.NoName" xml:space="preserve"><value>No player we know matches "{0}". Try your governor ID: it is the number on your in-game profile.</value></data>
+  <data name="Home.First.Held" xml:space="preserve"><value>Another account already holds this player. If it is yours, prove it with a screenshot.</value></data>
+  <data name="Home.First.ClaimIt" xml:space="preserve"><value>Claim it</value></data>
+  <data name="Home.First.Pick" xml:space="preserve"><value>Which one is you?</value></data>
+  <data name="Home.First.ThisIsMe" xml:space="preserve"><value>This is me</value></data>
+  <data name="Home.First.CheckLater" xml:space="preserve"><value>We could not check this ID right now. We linked it and will read it tonight.</value></data>
+  <data name="Home.Linked" xml:space="preserve"><value>Linked {0}. This is your command now.</value></data>
+  <data name="Home.Moved.Follow" xml:space="preserve"><value>Follow</value></data>
+  <data name="Home.Moved.Keep" xml:space="preserve"><value>Keep {0}</value></data>
+  <data name="Home.Kingdom.Today" xml:space="preserve"><value>Kingdom {0} today</value></data>
+  <data name="Home.Kingdom.MakeYours" xml:space="preserve"><value>Make this yours: sign in and link your player to see your slot, your codes and your targets here.</value></data>
+  <data name="Home.Kingdom.SignIn" xml:space="preserve"><value>Sign in</value></data>
+  <data name="Home.ComingUp" xml:space="preserve"><value>Coming up</value></data>
+  <data name="Home.ComingUp.Empty" xml:space="preserve"><value>Nothing is scheduled for this kingdom in the next days.</value></data>
+  <data name="Home.FullSchedule" xml:space="preserve"><value>Full schedule</value></data>
+  <data name="Home.Live" xml:space="preserve"><value>Live</value></data>
+  <data name="Home.Section.Failed" xml:space="preserve"><value>This part could not load right now. The rest of the page is fine.</value></data>
+  <data name="Feature.me.dashboard.Name" xml:space="preserve"><value>My Command (personal Home)</value></data>
+  <data name="Feature.me.dashboard.Description" xml:space="preserve"><value>The personal Home: my player, my gift codes and the first-run link. Anyone without access gets the kingdom briefing instead.</value></data>
+  <data name="Quota.Consumer.HomePage" xml:space="preserve"><value>Home page (My Command)</value></data>
+  <data name="Quota.Consumer.HomeFirstRunLink" xml:space="preserve"><value>Home first-run player link</value></data>
+  <data name="Quota.Home.Freq.Stored" xml:space="preserve"><value>every view reads stored copies and the database only; no game call</value></data>
+  <data name="Quota.Home.Freq.FirstRun" xml:space="preserve"><value>once per new linking user whose ID has no stored copy</value></data>
+  <data name="Home.Gift.Left.One" xml:space="preserve"><value>{0} code left to claim</value></data>
+  <data name="Home.Gift.Left.Two" xml:space="preserve"><value>{0} codes left to claim</value></data>
+  <data name="Home.Gift.Left.Few" xml:space="preserve"><value>{0} codes left to claim</value></data>
+  <data name="Home.Gift.Left.Many" xml:space="preserve"><value>{0} codes left to claim</value></data>
+  <data name="Home.Gift.Left.Other" xml:space="preserve"><value>{0} codes left to claim</value></data>
+  <data name="Settings.Def.home.me.max_verdicts.Label" xml:space="preserve"><value>Verdict lines in My player</value></data>
+  <data name="Settings.Def.home.me.max_verdicts.Help" xml:space="preserve"><value>How many one-line verdicts My player shows (0 hides them). Never more than the insights limit.</value></data>
+  <data name="Settings.Def.home.me.show_ring.Label" xml:space="preserve"><value>Percentile ring in My player</value></data>
+  <data name="Settings.Def.home.me.show_ring.Help" xml:space="preserve"><value>Show the kingdom percentile ring beside the player. It also needs the percentile feature on.</value></data>
+  <data name="Settings.Def.home.me.show_advisor.Label" xml:space="preserve"><value>Advisor step in My player</value></data>
+  <data name="Settings.Def.home.me.show_advisor.Help" xml:space="preserve"><value>Show the Advisor's next step under the player.</value></data>
+  <data name="Settings.Def.home.alerts.max_rows.Label" xml:space="preserve"><value>Alert rows on Home</value></data>
+  <data name="Settings.Def.home.alerts.max_rows.Help" xml:space="preserve"><value>How many alerts from a member's targets Home lists. The rest are one link away in My targets.</value></data>
+  <data name="Settings.Def.home.alerts.window_days.Label" xml:space="preserve"><value>Alert window (days)</value></data>
+  <data name="Settings.Def.home.alerts.window_days.Help" xml:space="preserve"><value>Alerts older than this are not shown on Home.</value></data>
+  <data name="Settings.Def.home.alerts.fetch_cap.Label" xml:space="preserve"><value>Alert fetch cap</value></data>
+  <data name="Settings.Def.home.alerts.fetch_cap.Help" xml:space="preserve"><value>The most alerts Home reads from a member's targets at once. It decides when a count reads "100+" and how many "See all" can say.</value></data>
+  <data name="Settings.Def.home.visit.gap_minutes.Label" xml:space="preserve"><value>New visit after (minutes)</value></data>
+  <data name="Settings.Def.home.visit.gap_minutes.Help" xml:space="preserve"><value>Quiet time on Home that starts a new visit for "since your last visit". Reloads inside it keep the divider where it is.</value></data>
+  <data name="Settings.Def.home.first_run.enabled.Label" xml:space="preserve"><value>One-field first run</value></data>
+  <data name="Settings.Def.home.first_run.enabled.Help" xml:space="preserve"><value>A signed-in visitor with no linked player gets one field on Home. Off: Home links to the Account page instead.</value></data>
+  <data name="Settings.Def.home.first_run.name_matches.Label" xml:space="preserve"><value>Name matches in first run</value></data>
+  <data name="Settings.Def.home.first_run.name_matches.Help" xml:space="preserve"><value>How many stored players are listed to pick from when a name is typed.</value></data>
+  <data name="Settings.Def.home.signed_out.enabled.Label" xml:space="preserve"><value>Kingdom briefing for signed-out visitors</value></data>
+  <data name="Settings.Def.home.signed_out.enabled.Help" xml:space="preserve"><value>Show the kingdom briefing to visitors who are not signed in. Off: they get the Welcome screen.</value></data>
+  <data name="Settings.Def.home.signed_out.max_verdicts.Label" xml:space="preserve"><value>Verdict lines in the kingdom briefing</value></data>
+  <data name="Settings.Def.home.signed_out.max_verdicts.Help" xml:space="preserve"><value>How many one-line verdicts the signed-out kingdom card shows (0 hides them).</value></data>
+  <data name="Settings.Def.home.signed_out.coming_up_days.Label" xml:space="preserve"><value>Coming up window (days)</value></data>
+  <data name="Settings.Def.home.signed_out.coming_up_days.Help" xml:space="preserve"><value>How many days ahead the signed-out Coming up list looks.</value></data>
+  <data name="StyleGuide.Brief" xml:space="preserve"><value>Briefing cards and ring</value></data>
+  <data name="StyleGuide.Brief.Kvk.Top" xml:space="preserve"><value>KvK · now</value></data>
+  <data name="StyleGuide.Brief.Kvk.Title" xml:space="preserve"><value>Research day: we need +2.1M to win today</value></data>
+  <data name="StyleGuide.Brief.Kvk.Meta" xml:space="preserve"><value>We lead 2–0 · ends in 4 h 12 m</value></data>
+  <data name="StyleGuide.Brief.Kvk.Go" xml:space="preserve"><value>Open matchup</value></data>
+  <data name="StyleGuide.Brief.Codes.Top" xml:space="preserve"><value>Gift codes</value></data>
+  <data name="StyleGuide.Brief.Codes.Title" xml:space="preserve"><value>2 new codes to claim</value></data>
+  <data name="StyleGuide.Brief.Codes.Meta" xml:space="preserve"><value>One expires in 2 h 40 m</value></data>
+  <data name="StyleGuide.Brief.Codes.Go" xml:space="preserve"><value>Claim all (2)</value></data>
+  <data name="StyleGuide.Brief.Signup.Top" xml:space="preserve"><value>Sign-ups</value></data>
+  <data name="StyleGuide.Brief.Signup.Title" xml:space="preserve"><value>Swordland Showdown closes in 5 h</value></data>
+  <data name="StyleGuide.Brief.Signup.Go" xml:space="preserve"><value>I'm in</value></data>
+  <data name="StyleGuide.Brief.Ring.Small" xml:space="preserve"><value>top in K241</value></data>
+  <data name="StyleGuide.Brief.Ring.Label" xml:space="preserve"><value>Top 8% of Kingdom 241 by power</value></data>
+  <data name="Settings.Def.home.first_run.expected_links_per_day.Label" xml:space="preserve"><value>New player links a day (estimate)</value></data>
+  <data name="Settings.Def.home.first_run.expected_links_per_day.Help" xml:space="preserve"><value>How many new players you expect to link an ID that has no stored copy each day. Each one costs one game read; the quota planner uses this until real figures exist.</value></data>
+  <data name="Home.Gift.ClaimFor" xml:space="preserve"><value>Claim all ({0}) for {1}</value></data>
+  <data name="Home.Brief.Label" xml:space="preserve"><value>What needs you</value></data>
+  <data name="Home.Brief.Rel.Now" xml:space="preserve"><value>now</value></data>
+  <data name="Home.Brief.Rel.Min" xml:space="preserve"><value>{0} min</value></data>
+  <data name="Home.Brief.Rel.Hour" xml:space="preserve"><value>{0} h</value></data>
+  <data name="Home.Brief.Rel.HourMin" xml:space="preserve"><value>{0} h {1} min</value></data>
+  <data name="Home.Brief.Rel.Day" xml:space="preserve"><value>{0} d</value></data>
+  <data name="Home.Brief.Greeting.Morning" xml:space="preserve"><value>Good morning, {0}.</value></data>
+  <data name="Home.Brief.Greeting.Afternoon" xml:space="preserve"><value>Good afternoon, {0}.</value></data>
+  <data name="Home.Brief.Greeting.Evening" xml:space="preserve"><value>Good evening, {0}.</value></data>
+  <data name="Home.Brief.Lead.Clear" xml:space="preserve"><value>All clear for now.</value></data>
+  <data name="Home.Brief.Lead.Upcoming" xml:space="preserve"><value>Here is what is coming up.</value></data>
+  <data name="Home.Brief.Lead.Count.One" xml:space="preserve"><value>1 thing needs you before reset.</value></data>
+  <data name="Home.Brief.Lead.Count.Two" xml:space="preserve"><value>{0} things need you before reset.</value></data>
+  <data name="Home.Brief.Lead.Count.Few" xml:space="preserve"><value>{0} things need you before reset.</value></data>
+  <data name="Home.Brief.Lead.Count.Many" xml:space="preserve"><value>{0} things need you before reset.</value></data>
+  <data name="Home.Brief.Lead.Count.Other" xml:space="preserve"><value>{0} things need you before reset.</value></data>
+  <data name="Home.Brief.Empty" xml:space="preserve"><value>Nothing needs you right now.</value></data>
+  <data name="Home.Brief.Empty.Next" xml:space="preserve"><value>Next: {0}, {1} ({2} UTC)</value></data>
+  <data name="Home.Brief.Pill.Kvk" xml:space="preserve"><value>KvK prep · Day {0} live</value></data>
+  <data name="Home.Brief.Pill.Live" xml:space="preserve"><value>{0} · live</value></data>
+  <data name="Home.Brief.Pill.Next" xml:space="preserve"><value>Next: {0} in {1}</value></data>
+  <data name="Home.Brief.Kvk.TopNow" xml:space="preserve"><value>KvK · now</value></data>
+  <data name="Home.Brief.Kvk.TopNext" xml:space="preserve"><value>KvK · next</value></data>
+  <data name="Home.Brief.Kvk.TitleNeed" xml:space="preserve"><value>{0} day: we need +{1} to win today</value></data>
+  <data name="Home.Brief.Kvk.TitleNeedPlain" xml:space="preserve"><value>Prep day {0}: we need +{1} to win today</value></data>
+  <data name="Home.Brief.Kvk.TitleLead" xml:space="preserve"><value>{0} day: we lead today by {1}</value></data>
+  <data name="Home.Brief.Kvk.TitleLeadPlain" xml:space="preserve"><value>Prep day {0}: we lead today by {1}</value></data>
+  <data name="Home.Brief.Kvk.TitleLive" xml:space="preserve"><value>KvK prep day {0} is live</value></data>
+  <data name="Home.Brief.Kvk.TitleNext" xml:space="preserve"><value>Prep day {0} starts in {1}</value></data>
+  <data name="Home.Brief.Kvk.TitleNextThemed" xml:space="preserve"><value>Prep day {0} ({1}) starts in {2}</value></data>
+  <data name="Home.Brief.Kvk.MetaEnds" xml:space="preserve"><value>Ends in {0}</value></data>
+  <data name="Home.Brief.Kvk.MetaLive" xml:space="preserve"><value>{0} · ends in {1}</value></data>
+  <data name="Home.Brief.Kvk.FirstDay" xml:space="preserve"><value>First prep day</value></data>
+  <data name="Home.Brief.Kvk.TallyLead" xml:space="preserve"><value>We lead {0}–{1}</value></data>
+  <data name="Home.Brief.Kvk.TallyTrail" xml:space="preserve"><value>We trail {0}–{1}</value></data>
+  <data name="Home.Brief.Kvk.TallyLevel" xml:space="preserve"><value>Level at {0}–{1}</value></data>
+  <data name="Home.Brief.Kvk.Open" xml:space="preserve"><value>Open matchup</value></data>
+  <data name="Home.Brief.Lineup.Top" xml:space="preserve"><value>{0} · {1} UTC</value></data>
+  <data name="Home.Brief.Lineup.TitleRow" xml:space="preserve"><value>You're in {0}, row {1}</value></data>
+  <data name="Home.Brief.Lineup.TitleCaptain" xml:space="preserve"><value>You're in {0} as captain</value></data>
+  <data name="Home.Brief.Lineup.TitleBench" xml:space="preserve"><value>You're on the bench</value></data>
+  <data name="Home.Brief.Lineup.Meta" xml:space="preserve"><value>Starts in {0} · {1} your time</value></data>
+  <data name="Home.Brief.Lineup.MetaLive" xml:space="preserve"><value>Happening now · ends in {0}</value></data>
+  <data name="Home.Brief.Lineup.Open" xml:space="preserve"><value>See lineup</value></data>
+  <data name="Home.Brief.Codes.Top" xml:space="preserve"><value>Gift codes</value></data>
+  <data name="Home.Brief.Codes.Title.One" xml:space="preserve"><value>1 new code to claim</value></data>
+  <data name="Home.Brief.Codes.Title.Two" xml:space="preserve"><value>{0} new codes to claim</value></data>
+  <data name="Home.Brief.Codes.Title.Few" xml:space="preserve"><value>{0} new codes to claim</value></data>
+  <data name="Home.Brief.Codes.Title.Many" xml:space="preserve"><value>{0} new codes to claim</value></data>
+  <data name="Home.Brief.Codes.Title.Other" xml:space="preserve"><value>{0} new codes to claim</value></data>
+  <data name="Home.Brief.Codes.Expires" xml:space="preserve"><value>One expires in {0}</value></data>
+  <data name="Home.Brief.Codes.Newest" xml:space="preserve"><value>Newest: {0}</value></data>
+  <data name="Home.Brief.Codes.ClaimAll" xml:space="preserve"><value>Claim all ({0})</value></data>
+  <data name="Home.Brief.Codes.Open" xml:space="preserve"><value>Open gift codes</value></data>
+  <data name="Home.Brief.Signup.Top" xml:space="preserve"><value>Sign-ups</value></data>
+  <data name="Home.Brief.Signup.Title" xml:space="preserve"><value>{0} closes in {1}</value></data>
+  <data name="Home.Brief.Signup.Places" xml:space="preserve"><value>{0} of {1} places taken</value></data>
+  <data name="Home.Brief.Signup.PlacesOpen" xml:space="preserve"><value>{0} places taken</value></data>
+  <data name="Home.Brief.Signup.Waitlist" xml:space="preserve"><value>You're #{0} on the waitlist</value></data>
+  <data name="Home.Brief.Signup.Join" xml:space="preserve"><value>I'm in</value></data>
+  <data name="Home.Brief.Signup.See" xml:space="preserve"><value>See sign-up</value></data>
+  <data name="Home.Brief.Event.Top" xml:space="preserve"><value>{0} · {1} UTC</value></data>
+  <data name="Home.Brief.Event.Title" xml:space="preserve"><value>{0} starts in {1}</value></data>
+  <data name="Home.Brief.Event.TitleLive" xml:space="preserve"><value>{0} is live</value></data>
+  <data name="Home.Brief.Event.Meta" xml:space="preserve"><value>{0} your time</value></data>
+  <data name="Home.Brief.Event.Open" xml:space="preserve"><value>Open schedule</value></data>
+  <data name="Home.Brief.Target.Top" xml:space="preserve"><value>My targets</value></data>
+  <data name="Home.Brief.Target.Meta" xml:space="preserve"><value>{0} ago</value></data>
+  <data name="Home.Brief.Target.See" xml:space="preserve"><value>See target</value></data>
+  <data name="Home.Brief.Verify.Top" xml:space="preserve"><value>Your account</value></data>
+  <data name="Home.Brief.Verify.Title" xml:space="preserve"><value>Verify your player to claim all codes at once</value></data>
+  <data name="Home.Brief.Verify.Meta" xml:space="preserve"><value>Takes a minute with a rename code.</value></data>
+  <data name="Home.Brief.Verify.Go" xml:space="preserve"><value>Verify</value></data>
+  <data name="Admin.Brief.Title" xml:space="preserve"><value>Card preview (Home briefing)</value></data>
+  <data name="Admin.Brief.Help" xml:space="preserve"><value>What the briefing finds for you right now, from stored data only: each candidate's weight, urgency and personal lift, its score, and whether it is shown. Change the weights and limits in the Home settings group.</value></data>
+  <data name="Admin.Brief.NoPlayer" xml:space="preserve"><value>No player is linked to your account, so cards about your own slot, codes and sign-ups are not in this preview.</value></data>
+  <data name="Admin.Brief.Empty" xml:space="preserve"><value>Nothing was found for the briefing right now.</value></data>
+  <data name="Admin.Brief.Kind" xml:space="preserve"><value>Kind</value></data>
+  <data name="Admin.Brief.Card" xml:space="preserve"><value>Card</value></data>
+  <data name="Admin.Brief.Weight" xml:space="preserve"><value>Weight</value></data>
+  <data name="Admin.Brief.Urgency" xml:space="preserve"><value>Urgency</value></data>
+  <data name="Admin.Brief.Personal" xml:space="preserve"><value>Personal</value></data>
+  <data name="Admin.Brief.Score" xml:space="preserve"><value>Score</value></data>
+  <data name="Admin.Brief.Outcome" xml:space="preserve"><value>Result</value></data>
+  <data name="Admin.Brief.Kind.kvk" xml:space="preserve"><value>KvK</value></data>
+  <data name="Admin.Brief.Kind.lineup" xml:space="preserve"><value>Lineup</value></data>
+  <data name="Admin.Brief.Kind.codes" xml:space="preserve"><value>Gift codes</value></data>
+  <data name="Admin.Brief.Kind.signup" xml:space="preserve"><value>Sign-ups</value></data>
+  <data name="Admin.Brief.Kind.event" xml:space="preserve"><value>Event</value></data>
+  <data name="Admin.Brief.Kind.target" xml:space="preserve"><value>My targets</value></data>
+  <data name="Admin.Brief.Kind.verify" xml:space="preserve"><value>Verify</value></data>
+  <data name="Admin.Brief.Outcome.kept" xml:space="preserve"><value>Shown</value></data>
+  <data name="Admin.Brief.Outcome.off" xml:space="preserve"><value>Kind switched off (weight 0)</value></data>
+  <data name="Admin.Brief.Outcome.past" xml:space="preserve"><value>Deadline passed</value></data>
+  <data name="Admin.Brief.Outcome.far" xml:space="preserve"><value>Beyond the horizon</value></data>
+  <data name="Admin.Brief.Outcome.low" xml:space="preserve"><value>Under the minimum score</value></data>
+  <data name="Admin.Brief.Outcome.duplicate" xml:space="preserve"><value>Same item as a higher card</value></data>
+  <data name="Admin.Brief.Outcome.cut" xml:space="preserve"><value>Cut by the card limit</value></data>
+  <data name="Admin.Brief.Outcome.kind-cap" xml:space="preserve"><value>Cut by the per-kind limit</value></data>
+  <data name="Settings.Def.home.brief.enabled.Label" xml:space="preserve"><value>Home action cards</value></data>
+  <data name="Settings.Def.home.brief.enabled.Help" xml:space="preserve"><value>Show the ranked action cards under the Home greeting.</value></data>
+  <data name="Settings.Def.home.brief.max_cards.Label" xml:space="preserve"><value>Most cards shown</value></data>
+  <data name="Settings.Def.home.brief.max_cards.Help" xml:space="preserve"><value>The most action cards Home shows at once.</value></data>
+  <data name="Settings.Def.home.brief.max_per_kind.Label" xml:space="preserve"><value>Most cards of one kind</value></data>
+  <data name="Settings.Def.home.brief.max_per_kind.Help" xml:space="preserve"><value>The most cards of the same kind (for example two lineup cards).</value></data>
+  <data name="Settings.Def.home.brief.min_score.Label" xml:space="preserve"><value>Minimum score</value></data>
+  <data name="Settings.Def.home.brief.min_score.Help" xml:space="preserve"><value>Cards scoring below this are not shown.</value></data>
+  <data name="Settings.Def.home.brief.live_urgency.Label" xml:space="preserve"><value>Urgency of live items</value></data>
+  <data name="Settings.Def.home.brief.live_urgency.Help" xml:space="preserve"><value>How urgent something happening now counts (1 is no extra urgency).</value></data>
+  <data name="Settings.Def.home.brief.urgency_boost.Label" xml:space="preserve"><value>Urgency boost near a deadline</value></data>
+  <data name="Settings.Def.home.brief.urgency_boost.Help" xml:space="preserve"><value>Extra urgency as a deadline nears: urgency runs from 1 up to 1 plus this number.</value></data>
+  <data name="Settings.Def.home.brief.personal_multiplier.Label" xml:space="preserve"><value>Lift for personal cards</value></data>
+  <data name="Settings.Def.home.brief.personal_multiplier.Help" xml:space="preserve"><value>Multiplier for cards about your own slot, codes or waitlist place.</value></data>
+  <data name="Settings.Def.home.brief.kind_order.Label" xml:space="preserve"><value>Tie-break order of kinds</value></data>
+  <data name="Settings.Def.home.brief.kind_order.Help" xml:space="preserve"><value>When two cards score the same, the kind earlier in this list comes first (kvk, lineup, codes, signup, event, target, verify).</value></data>
+  <data name="Settings.Def.home.brief.weight.kvk.Label" xml:space="preserve"><value>Weight: KvK</value></data>
+  <data name="Settings.Def.home.brief.weight.kvk.Help" xml:space="preserve"><value>How important KvK cards are. 0 turns this kind of card off.</value></data>
+  <data name="Settings.Def.home.brief.weight.lineup.Label" xml:space="preserve"><value>Weight: lineup</value></data>
+  <data name="Settings.Def.home.brief.weight.lineup.Help" xml:space="preserve"><value>How important lineup cards are. 0 turns this kind of card off.</value></data>
+  <data name="Settings.Def.home.brief.weight.codes.Label" xml:space="preserve"><value>Weight: gift codes</value></data>
+  <data name="Settings.Def.home.brief.weight.codes.Help" xml:space="preserve"><value>How important gift codes cards are. 0 turns this kind of card off.</value></data>
+  <data name="Settings.Def.home.brief.weight.signup.Label" xml:space="preserve"><value>Weight: sign-ups</value></data>
+  <data name="Settings.Def.home.brief.weight.signup.Help" xml:space="preserve"><value>How important sign-ups cards are. 0 turns this kind of card off.</value></data>
+  <data name="Settings.Def.home.brief.weight.event.Label" xml:space="preserve"><value>Weight: events</value></data>
+  <data name="Settings.Def.home.brief.weight.event.Help" xml:space="preserve"><value>How important events cards are. 0 turns this kind of card off.</value></data>
+  <data name="Settings.Def.home.brief.weight.target.Label" xml:space="preserve"><value>Weight: my targets</value></data>
+  <data name="Settings.Def.home.brief.weight.target.Help" xml:space="preserve"><value>How important my targets cards are. 0 turns this kind of card off.</value></data>
+  <data name="Settings.Def.home.brief.weight.verify.Label" xml:space="preserve"><value>Weight: account verification</value></data>
+  <data name="Settings.Def.home.brief.weight.verify.Help" xml:space="preserve"><value>How important account verification cards are. 0 turns this kind of card off.</value></data>
+  <data name="Settings.Def.home.brief.horizon_hours.kvk.Label" xml:space="preserve"><value>Horizon: KvK</value></data>
+  <data name="Settings.Def.home.brief.horizon_hours.kvk.Help" xml:space="preserve"><value>A KvK card shows only this many hours ahead of its deadline.</value></data>
+  <data name="Settings.Def.home.brief.horizon_hours.lineup.Label" xml:space="preserve"><value>Horizon: lineup</value></data>
+  <data name="Settings.Def.home.brief.horizon_hours.lineup.Help" xml:space="preserve"><value>A lineup card shows only this many hours ahead of its deadline.</value></data>
+  <data name="Settings.Def.home.brief.horizon_hours.codes.Label" xml:space="preserve"><value>Horizon: gift codes</value></data>
+  <data name="Settings.Def.home.brief.horizon_hours.codes.Help" xml:space="preserve"><value>A gift codes card shows only this many hours ahead of its deadline.</value></data>
+  <data name="Settings.Def.home.brief.horizon_hours.signup.Label" xml:space="preserve"><value>Horizon: sign-ups</value></data>
+  <data name="Settings.Def.home.brief.horizon_hours.signup.Help" xml:space="preserve"><value>A sign-ups card shows only this many hours ahead of its deadline.</value></data>
+  <data name="Settings.Def.home.brief.horizon_hours.event.Label" xml:space="preserve"><value>Horizon: events</value></data>
+  <data name="Settings.Def.home.brief.horizon_hours.event.Help" xml:space="preserve"><value>A events card shows only this many hours ahead of its deadline.</value></data>
+  <data name="Settings.Def.home.brief.horizon_hours.target.Label" xml:space="preserve"><value>Horizon: my targets</value></data>
+  <data name="Settings.Def.home.brief.horizon_hours.target.Help" xml:space="preserve"><value>A my targets card shows only this many hours ahead of its deadline.</value></data>
+  <data name="Settings.Def.home.brief.pill_next_hours.Label" xml:space="preserve"><value>Hours ahead for the next-item pill</value></data>
+  <data name="Settings.Def.home.brief.pill_next_hours.Help" xml:space="preserve"><value>The pill above the title names the next schedule item this far ahead (0: only live items).</value></data>
+  <data name="Settings.Def.home.greeting.enabled.Label" xml:space="preserve"><value>Greeting</value></data>
+  <data name="Settings.Def.home.greeting.enabled.Help" xml:space="preserve"><value>Show "Good evening, name." under the Home title.</value></data>
+  <data name="Settings.Def.home.greeting.morning_from.Label" xml:space="preserve"><value>Morning starts at</value></data>
+  <data name="Settings.Def.home.greeting.morning_from.Help" xml:space="preserve"><value>Local hour when the greeting turns to morning. The three hours must rise, or the defaults apply.</value></data>
+  <data name="Settings.Def.home.greeting.afternoon_from.Label" xml:space="preserve"><value>Afternoon starts at</value></data>
+  <data name="Settings.Def.home.greeting.afternoon_from.Help" xml:space="preserve"><value>Local hour when the greeting turns to afternoon. Must be after morning.</value></data>
+  <data name="Settings.Def.home.greeting.evening_from.Label" xml:space="preserve"><value>Evening starts at</value></data>
+  <data name="Settings.Def.home.greeting.evening_from.Help" xml:space="preserve"><value>Local hour when the greeting turns to evening. Must be after afternoon.</value></data>
+  <data name="Privacy.Store.users.Name" xml:space="preserve"><value>Your account</value></data>
+  <data name="Privacy.Store.users.What" xml:space="preserve"><value>Your display name, sign-in email, avatar link and creation date.</value></data>
+  <data name="Privacy.Store.users.Why" xml:space="preserve"><value>To sign you in and show your name.</value></data>
+  <data name="Privacy.Store.users.Remove" xml:space="preserve"><value>Delete your account.</value></data>
+  <data name="Privacy.Store.user_logins.Name" xml:space="preserve"><value>Sign-in methods</value></data>
+  <data name="Privacy.Store.user_logins.What" xml:space="preserve"><value>Which sign-in provider you use and its ID there.</value></data>
+  <data name="Privacy.Store.user_logins.Why" xml:space="preserve"><value>To recognise you when you come back.</value></data>
+  <data name="Privacy.Store.user_logins.Remove" xml:space="preserve"><value>Delete your account.</value></data>
+  <data name="Privacy.Store.user_roles.Name" xml:space="preserve"><value>Your roles</value></data>
+  <data name="Privacy.Store.user_roles.What" xml:space="preserve"><value>The roles you hold on the site (member, manager).</value></data>
+  <data name="Privacy.Store.user_roles.Why" xml:space="preserve"><value>To decide what you may open.</value></data>
+  <data name="Privacy.Store.user_roles.Remove" xml:space="preserve"><value>Delete your account.</value></data>
+  <data name="Privacy.Store.user_plans.Name" xml:space="preserve"><value>Your plan</value></data>
+  <data name="Privacy.Store.user_plans.What" xml:space="preserve"><value>Which plan you are on and for how long.</value></data>
+  <data name="Privacy.Store.user_plans.Why" xml:space="preserve"><value>To give you the features of your plan.</value></data>
+  <data name="Privacy.Store.user_plans.Remove" xml:space="preserve"><value>Delete your account.</value></data>
+  <data name="Privacy.Store.user_preference.Name" xml:space="preserve"><value>Your preferences</value></data>
+  <data name="Privacy.Store.user_preference.What" xml:space="preserve"><value>Home page choice and other settings you picked.</value></data>
+  <data name="Privacy.Store.user_preference.Why" xml:space="preserve"><value>To show the site the way you chose.</value></data>
+  <data name="Privacy.Store.user_preference.Remove" xml:space="preserve"><value>Delete your account.</value></data>
+  <data name="Privacy.Store.user_locale.Name" xml:space="preserve"><value>Your language and time zone</value></data>
+  <data name="Privacy.Store.user_locale.What" xml:space="preserve"><value>The language and time zone you use.</value></data>
+  <data name="Privacy.Store.user_locale.Why" xml:space="preserve"><value>To show text and times your way.</value></data>
+  <data name="Privacy.Store.user_locale.Remove" xml:space="preserve"><value>Delete your account.</value></data>
+  <data name="Privacy.Store.user_passwords.Name" xml:space="preserve"><value>Your password</value></data>
+  <data name="Privacy.Store.user_passwords.What" xml:space="preserve"><value>A salted hash of the password, if you set one. The password itself is never stored.</value></data>
+  <data name="Privacy.Store.user_passwords.Why" xml:space="preserve"><value>To let you sign in with email and password.</value></data>
+  <data name="Privacy.Store.user_passwords.Remove" xml:space="preserve"><value>Remove it on your account page, or delete your account.</value></data>
+  <data name="Privacy.Store.password_links.Name" xml:space="preserve"><value>Set-password links</value></data>
+  <data name="Privacy.Store.password_links.What" xml:space="preserve"><value>A hash of a one-time link the owner made for you.</value></data>
+  <data name="Privacy.Store.password_links.Why" xml:space="preserve"><value>To let you set a password.</value></data>
+  <data name="Privacy.Store.password_links.Remove" xml:space="preserve"><value>Delete your account.</value></data>
+  <data name="Privacy.Store.governor_links.Name" xml:space="preserve"><value>Your linked player</value></data>
+  <data name="Privacy.Store.governor_links.What" xml:space="preserve"><value>The game player ID you linked to your account.</value></data>
+  <data name="Privacy.Store.governor_links.Why" xml:space="preserve"><value>To show your player's data on your pages.</value></data>
+  <data name="Privacy.Store.governor_links.Remove" xml:space="preserve"><value>Unlink it on your account page, or delete your account.</value></data>
+  <data name="Privacy.Store.governor_verifications.Name" xml:space="preserve"><value>Your player verification</value></data>
+  <data name="Privacy.Store.governor_verifications.What" xml:space="preserve"><value>That you proved the player is yours, how, and when.</value></data>
+  <data name="Privacy.Store.governor_verifications.Why" xml:space="preserve"><value>To trust that you are the player.</value></data>
+  <data name="Privacy.Store.governor_verifications.Remove" xml:space="preserve"><value>Delete your account.</value></data>
+  <data name="Privacy.Store.governor_claims.Name" xml:space="preserve"><value>Your claims</value></data>
+  <data name="Privacy.Store.governor_claims.What" xml:space="preserve"><value>A request to take over a player ID another account holds, with its status.</value></data>
+  <data name="Privacy.Store.governor_claims.Why" xml:space="preserve"><value>So the owner can decide who holds the player.</value></data>
+  <data name="Privacy.Store.governor_claims.Remove" xml:space="preserve"><value>Withdraw the claim, or delete your account.</value></data>
+  <data name="Privacy.Store.verification_attempts.Name" xml:space="preserve"><value>Verification attempts</value></data>
+  <data name="Privacy.Store.verification_attempts.What" xml:space="preserve"><value>Each rename check you started: the code, the player and the result.</value></data>
+  <data name="Privacy.Store.verification_attempts.Why" xml:space="preserve"><value>To check that you own the player.</value></data>
+  <data name="Privacy.Store.verification_attempts.Remove" xml:space="preserve"><value>Delete your account.</value></data>
+  <data name="Privacy.Store.verification_checks.Name" xml:space="preserve"><value>Verification checks</value></data>
+  <data name="Privacy.Store.verification_checks.What" xml:space="preserve"><value>Each time the site read your player's name to check the code.</value></data>
+  <data name="Privacy.Store.verification_checks.Why" xml:space="preserve"><value>To show you how the check went.</value></data>
+  <data name="Privacy.Store.verification_checks.Remove" xml:space="preserve"><value>Delete your account.</value></data>
+  <data name="Privacy.Store.verification_images.Name" xml:space="preserve"><value>Verification screenshots</value></data>
+  <data name="Privacy.Store.verification_images.What" xml:space="preserve"><value>A screenshot you sent, kept only until the owner reviews it.</value></data>
+  <data name="Privacy.Store.verification_images.Why" xml:space="preserve"><value>So the owner can review a claim.</value></data>
+  <data name="Privacy.Store.verification_images.Remove" xml:space="preserve"><value>Ask the owner, or delete your account.</value></data>
+  <data name="Privacy.Store.advisor_accounts.Name" xml:space="preserve"><value>Advisor profile</value></data>
+  <data name="Privacy.Store.advisor_accounts.What" xml:space="preserve"><value>Settings of your advisor page.</value></data>
+  <data name="Privacy.Store.advisor_accounts.Why" xml:space="preserve"><value>To give you personal advice.</value></data>
+  <data name="Privacy.Store.advisor_accounts.Remove" xml:space="preserve"><value>Delete your account.</value></data>
+  <data name="Privacy.Store.admin_credentials.Name" xml:space="preserve"><value>Owner login</value></data>
+  <data name="Privacy.Store.admin_credentials.What" xml:space="preserve"><value>The owner's sign-in secret (hashed). Only for the site owner.</value></data>
+  <data name="Privacy.Store.admin_credentials.Why" xml:space="preserve"><value>To protect the admin pages.</value></data>
+  <data name="Privacy.Store.admin_credentials.Remove" xml:space="preserve"><value>Only the owner; not part of visitor data.</value></data>
+  <data name="Privacy.Store.view_as_sessions.Name" xml:space="preserve"><value>Owner view-as sessions</value></data>
+  <data name="Privacy.Store.view_as_sessions.What" xml:space="preserve"><value>When the owner looked at the site as another account, for support. Only for the site owner.</value></data>
+  <data name="Privacy.Store.view_as_sessions.Why" xml:space="preserve"><value>To check what a member sees.</value></data>
+  <data name="Privacy.Store.view_as_sessions.Remove" xml:space="preserve"><value>Kept until removed by the owner.</value></data>
+  <data name="Privacy.Store.cookie_user.Name" xml:space="preserve"><value>Sign-in cookie</value></data>
+  <data name="Privacy.Store.cookie_user.What" xml:space="preserve"><value>An encrypted ticket that says you are signed in.</value></data>
+  <data name="Privacy.Store.cookie_user.Why" xml:space="preserve"><value>To keep you signed in.</value></data>
+  <data name="Privacy.Store.cookie_user.Remove" xml:space="preserve"><value>Sign out, or clear your browser's cookies.</value></data>
+  <data name="Privacy.Store.cookie_external.Name" xml:space="preserve"><value>Provider sign-in cookie</value></data>
+  <data name="Privacy.Store.cookie_external.What" xml:space="preserve"><value>A short-lived cookie used only while you sign in with a provider.</value></data>
+  <data name="Privacy.Store.cookie_external.Why" xml:space="preserve"><value>To finish the sign-in.</value></data>
+  <data name="Privacy.Store.cookie_external.Remove" xml:space="preserve"><value>It expires by itself; or clear your cookies.</value></data>
+  <data name="Privacy.Store.cookie_admin.Name" xml:space="preserve"><value>Owner cookie</value></data>
+  <data name="Privacy.Store.cookie_admin.What" xml:space="preserve"><value>The owner's sign-in ticket. Only the site owner has it.</value></data>
+  <data name="Privacy.Store.cookie_admin.Why" xml:space="preserve"><value>To keep the owner signed in.</value></data>
+  <data name="Privacy.Store.cookie_admin.Remove" xml:space="preserve"><value>The owner signs out.</value></data>
+  <data name="Privacy.Store.cookie_view_as.Name" xml:space="preserve"><value>Owner view-as cookie</value></data>
+  <data name="Privacy.Store.cookie_view_as.What" xml:space="preserve"><value>A ticket that shows the owner is looking at the site as another account. Only the site owner has it.</value></data>
+  <data name="Privacy.Store.cookie_view_as.Why" xml:space="preserve"><value>To end the view-as session safely.</value></data>
+  <data name="Privacy.Store.cookie_view_as.Remove" xml:space="preserve"><value>The owner ends the session.</value></data>
+  <data name="Privacy.Store.cookie_culture.Name" xml:space="preserve"><value>Language cookie</value></data>
+  <data name="Privacy.Store.cookie_culture.What" xml:space="preserve"><value>The language you picked.</value></data>
+  <data name="Privacy.Store.cookie_culture.Why" xml:space="preserve"><value>To show the site in your language.</value></data>
+  <data name="Privacy.Store.cookie_culture.Remove" xml:space="preserve"><value>Clear your browser's cookies.</value></data>
+  <data name="Privacy.Store.cookie_locale_checked.Name" xml:space="preserve"><value>Language check cookie</value></data>
+  <data name="Privacy.Store.cookie_locale_checked.What" xml:space="preserve"><value>A flag that the site already looked up your saved language.</value></data>
+  <data name="Privacy.Store.cookie_locale_checked.Why" xml:space="preserve"><value>To avoid looking it up on every page.</value></data>
+  <data name="Privacy.Store.cookie_locale_checked.Remove" xml:space="preserve"><value>It ends with your visit.</value></data>
+  <data name="Privacy.Store.cookie_theme.Name" xml:space="preserve"><value>Theme cookie</value></data>
+  <data name="Privacy.Store.cookie_theme.What" xml:space="preserve"><value>The look you picked (day, night and so on).</value></data>
+  <data name="Privacy.Store.cookie_theme.Why" xml:space="preserve"><value>To show the site in your look.</value></data>
+  <data name="Privacy.Store.cookie_theme.Remove" xml:space="preserve"><value>Clear your browser's cookies.</value></data>
+  <data name="Privacy.Store.cookie_seen.Name" xml:space="preserve"><value>What's-new cookie</value></data>
+  <data name="Privacy.Store.cookie_seen.What" xml:space="preserve"><value>Which new things you have already seen, when you are not signed in.</value></data>
+  <data name="Privacy.Store.cookie_seen.Why" xml:space="preserve"><value>To show a dot only on what is new to you.</value></data>
+  <data name="Privacy.Store.cookie_seen.Remove" xml:space="preserve"><value>Clear your browser's cookies.</value></data>
+  <data name="Privacy.Store.cookie_last.Name" xml:space="preserve"><value>Last-visit cookie</value></data>
+  <data name="Privacy.Store.cookie_last.What" xml:space="preserve"><value>The kingdom and alliance you last looked at.</value></data>
+  <data name="Privacy.Store.cookie_last.Why" xml:space="preserve"><value>To open the site where you left off.</value></data>
+  <data name="Privacy.Store.cookie_last.Remove" xml:space="preserve"><value>Clear your browser's cookies.</value></data>
+  <data name="Privacy.Store.cookie_signup.Name" xml:space="preserve"><value>Sign-up edit cookie</value></data>
+  <data name="Privacy.Store.cookie_signup.What" xml:space="preserve"><value>A secret that lets you edit your own sign-up on one event page.</value></data>
+  <data name="Privacy.Store.cookie_signup.Why" xml:space="preserve"><value>So you can change your sign-up without an account.</value></data>
+  <data name="Privacy.Store.cookie_signup.Remove" xml:space="preserve"><value>Delete your sign-up, or clear your cookies.</value></data>
+  <data name="Privacy.Store.cookie_antiforgery.Name" xml:space="preserve"><value>Form safety cookie</value></data>
+  <data name="Privacy.Store.cookie_antiforgery.What" xml:space="preserve"><value>A random value that protects forms from being sent by other sites.</value></data>
+  <data name="Privacy.Store.cookie_antiforgery.Why" xml:space="preserve"><value>To keep forms safe.</value></data>
+  <data name="Privacy.Store.cookie_antiforgery.Remove" xml:space="preserve"><value>It ends with your visit.</value></data>
+  <data name="Privacy.Store.key_device_hint.Name" xml:space="preserve"><value>Player hint on this device</value></data>
+  <data name="Privacy.Store.key_device_hint.What" xml:space="preserve"><value>The ID and name of your player, saved in this browser.</value></data>
+  <data name="Privacy.Store.key_device_hint.Why" xml:space="preserve"><value>To show your player at once, before any page loads.</value></data>
+  <data name="Privacy.Store.key_device_hint.Remove" xml:space="preserve"><value>Use Clear in your browser, or sign out.</value></data>
+  <data name="Privacy.Store.key_recents.Name" xml:space="preserve"><value>Recent searches on this device</value></data>
+  <data name="Privacy.Store.key_recents.What" xml:space="preserve"><value>The last things you searched for, saved in this browser.</value></data>
+  <data name="Privacy.Store.key_recents.Why" xml:space="preserve"><value>To offer them again in search.</value></data>
+  <data name="Privacy.Store.key_recents.Remove" xml:space="preserve"><value>Clear them in the search box, or clear your browser's site data.</value></data>
+  <data name="Privacy.Store.key_session_guards.Name" xml:space="preserve"><value>Reload guards</value></data>
+  <data name="Privacy.Store.key_session_guards.What" xml:space="preserve"><value>Short notes in this tab that stop a page from reloading again and again, and your time zone.</value></data>
+  <data name="Privacy.Store.key_session_guards.Why" xml:space="preserve"><value>To avoid reload loops.</value></data>
+  <data name="Privacy.Store.key_session_guards.Remove" xml:space="preserve"><value>They go when you close the tab.</value></data>
+  <data name="Privacy.Store.cache_static.Name" xml:space="preserve"><value>Offline cache</value></data>
+  <data name="Privacy.Store.cache_static.What" xml:space="preserve"><value>Copies of the site's own pictures and scripts, kept by the app for speed.</value></data>
+  <data name="Privacy.Store.cache_static.Why" xml:space="preserve"><value>To open faster and work offline.</value></data>
+  <data name="Privacy.Store.cache_static.Remove" xml:space="preserve"><value>Clear your browser's site data.</value></data>
+  <data name="Privacy.Store.stored_resources.Name" xml:space="preserve"><value>Stored game data</value></data>
+  <data name="Privacy.Store.stored_resources.What" xml:space="preserve"><value>Copies of public game data for players, alliances and kingdoms, including names and numbers.</value></data>
+  <data name="Privacy.Store.stored_resources.Why" xml:space="preserve"><value>To show the pages without asking the game every time.</value></data>
+  <data name="Privacy.Store.stored_resources.Remove" xml:space="preserve"><value>Ask to be removed (the form below).</value></data>
+  <data name="Privacy.Store.search_players.Name" xml:space="preserve"><value>Player search index</value></data>
+  <data name="Privacy.Store.search_players.What" xml:space="preserve"><value>Each known player's ID, name and alliance, for search.</value></data>
+  <data name="Privacy.Store.search_players.Why" xml:space="preserve"><value>So you can find a player by name.</value></data>
+  <data name="Privacy.Store.search_players.Remove" xml:space="preserve"><value>Ask to be removed (the form below).</value></data>
+  <data name="Privacy.Store.search_alliances.Name" xml:space="preserve"><value>Alliance search index</value></data>
+  <data name="Privacy.Store.search_alliances.What" xml:space="preserve"><value>Each known alliance's name and tag, for search.</value></data>
+  <data name="Privacy.Store.search_alliances.Why" xml:space="preserve"><value>So you can find an alliance.</value></data>
+  <data name="Privacy.Store.search_alliances.Remove" xml:space="preserve"><value>Alliance names are public game data; ask the owner.</value></data>
+  <data name="Privacy.Store.player_snapshots.Name" xml:space="preserve"><value>Player history</value></data>
+  <data name="Privacy.Store.player_snapshots.What" xml:space="preserve"><value>Daily copies of a player's public numbers.</value></data>
+  <data name="Privacy.Store.player_snapshots.Why" xml:space="preserve"><value>To draw charts of change over time.</value></data>
+  <data name="Privacy.Store.player_snapshots.Remove" xml:space="preserve"><value>Ask to be removed (the form below).</value></data>
+  <data name="Privacy.Store.alliance_snapshots.Name" xml:space="preserve"><value>Alliance history</value></data>
+  <data name="Privacy.Store.alliance_snapshots.What" xml:space="preserve"><value>Daily copies of an alliance's public numbers.</value></data>
+  <data name="Privacy.Store.alliance_snapshots.Why" xml:space="preserve"><value>To draw charts of change over time.</value></data>
+  <data name="Privacy.Store.alliance_snapshots.Remove" xml:space="preserve"><value>Ask the owner.</value></data>
+  <data name="Privacy.Store.alliance_roster_days.Name" xml:space="preserve"><value>Alliance roster history</value></data>
+  <data name="Privacy.Store.alliance_roster_days.What" xml:space="preserve"><value>Who was in an alliance on a given day.</value></data>
+  <data name="Privacy.Store.alliance_roster_days.Why" xml:space="preserve"><value>To show who joined and who left.</value></data>
+  <data name="Privacy.Store.alliance_roster_days.Remove" xml:space="preserve"><value>Ask to be removed (the form below).</value></data>
+  <data name="Privacy.Store.kingdom_snapshots.Name" xml:space="preserve"><value>Kingdom history</value></data>
+  <data name="Privacy.Store.kingdom_snapshots.What" xml:space="preserve"><value>Daily copies of a kingdom's public numbers.</value></data>
+  <data name="Privacy.Store.kingdom_snapshots.Why" xml:space="preserve"><value>To draw charts of change over time.</value></data>
+  <data name="Privacy.Store.kingdom_snapshots.Remove" xml:space="preserve"><value>Ask the owner.</value></data>
+  <data name="Privacy.Store.kvk_matchups.Name" xml:space="preserve"><value>Kingdom war matchups</value></data>
+  <data name="Privacy.Store.kvk_matchups.What" xml:space="preserve"><value>Which kingdoms met in each war.</value></data>
+  <data name="Privacy.Store.kvk_matchups.Why" xml:space="preserve"><value>To show war history.</value></data>
+  <data name="Privacy.Store.kvk_matchups.Remove" xml:space="preserve"><value>Ask the owner.</value></data>
+  <data name="Privacy.Store.player_troops.Name" xml:space="preserve"><value>Player troops</value></data>
+  <data name="Privacy.Store.player_troops.What" xml:space="preserve"><value>The troop counts a player's public data shows.</value></data>
+  <data name="Privacy.Store.player_troops.Why" xml:space="preserve"><value>To show troop details on a player page.</value></data>
+  <data name="Privacy.Store.player_troops.Remove" xml:space="preserve"><value>Ask to be removed (the form below).</value></data>
+  <data name="Privacy.Store.change_events.Name" xml:space="preserve"><value>Detected changes</value></data>
+  <data name="Privacy.Store.change_events.What" xml:space="preserve"><value>Changes the site noticed, like a new name or a move to another alliance.</value></data>
+  <data name="Privacy.Store.change_events.Why" xml:space="preserve"><value>To show what changed and when.</value></data>
+  <data name="Privacy.Store.change_events.Remove" xml:space="preserve"><value>Ask to be removed (the form below).</value></data>
+  <data name="Privacy.Store.player_removals.Name" xml:space="preserve"><value>Removal list</value></data>
+  <data name="Privacy.Store.player_removals.What" xml:space="preserve"><value>The IDs of players who asked not to be shown.</value></data>
+  <data name="Privacy.Store.player_removals.Why" xml:space="preserve"><value>To keep those players out of the site.</value></data>
+  <data name="Privacy.Store.player_removals.Remove" xml:space="preserve"><value>Ask the owner to take you off the list.</value></data>
+  <data name="Privacy.Store.player_removal_requests.Name" xml:space="preserve"><value>Removal requests</value></data>
+  <data name="Privacy.Store.player_removal_requests.What" xml:space="preserve"><value>Your request to be removed: the player ID, your reason, your contact, the status and the owner's note.</value></data>
+  <data name="Privacy.Store.player_removal_requests.Why" xml:space="preserve"><value>To handle your request and show you its status.</value></data>
+  <data name="Privacy.Store.player_removal_requests.Remove" xml:space="preserve"><value>Contact and address go after a few days; the whole request is deleted later.</value></data>
+  <data name="Privacy.Store.request_log.Name" xml:space="preserve"><value>Request log</value></data>
+  <data name="Privacy.Store.request_log.What" xml:space="preserve"><value>Each page visit: time, page, response, language, and a shortened address.</value></data>
+  <data name="Privacy.Store.request_log.Why" xml:space="preserve"><value>To fix problems and see how the site is used.</value></data>
+  <data name="Privacy.Store.request_log.Remove" xml:space="preserve"><value>It deletes itself after the time shown.</value></data>
+  <data name="Privacy.Store.site_requests.Name" xml:space="preserve"><value>Site log</value></data>
+  <data name="Privacy.Store.site_requests.What" xml:space="preserve"><value>Notable requests and refusals: the page, the reason and a shortened address.</value></data>
+  <data name="Privacy.Store.site_requests.Why" xml:space="preserve"><value>To spot abuse and mistakes.</value></data>
+  <data name="Privacy.Store.site_requests.Remove" xml:space="preserve"><value>It deletes itself after the time shown.</value></data>
+  <data name="Privacy.Store.error_log.Name" xml:space="preserve"><value>Error log</value></data>
+  <data name="Privacy.Store.error_log.What" xml:space="preserve"><value>What went wrong on a page, with the page address (secrets in it hidden).</value></data>
+  <data name="Privacy.Store.error_log.Why" xml:space="preserve"><value>To fix bugs.</value></data>
+  <data name="Privacy.Store.error_log.Remove" xml:space="preserve"><value>It deletes itself after the time shown.</value></data>
+  <data name="Privacy.Store.app_log.Name" xml:space="preserve"><value>Application log</value></data>
+  <data name="Privacy.Store.app_log.What" xml:space="preserve"><value>What the site's background jobs did and any warnings.</value></data>
+  <data name="Privacy.Store.app_log.Why" xml:space="preserve"><value>To see that the site is healthy.</value></data>
+  <data name="Privacy.Store.app_log.Remove" xml:space="preserve"><value>It deletes itself after the time shown.</value></data>
+  <data name="Privacy.Store.audit_log.Name" xml:space="preserve"><value>Audit log</value></data>
+  <data name="Privacy.Store.audit_log.What" xml:space="preserve"><value>What the owner and members changed: who, what and when. Only the owner reads it.</value></data>
+  <data name="Privacy.Store.audit_log.Why" xml:space="preserve"><value>To keep a record of changes.</value></data>
+  <data name="Privacy.Store.audit_log.Remove" xml:space="preserve"><value>It deletes itself after the time shown.</value></data>
+  <data name="Privacy.Store.api_calls.Name" xml:space="preserve"><value>Game data calls</value></data>
+  <data name="Privacy.Store.api_calls.What" xml:space="preserve"><value>Each call the site made to get game data, and the player or kingdom it was for.</value></data>
+  <data name="Privacy.Store.api_calls.Why" xml:space="preserve"><value>To stay inside the data source's limits.</value></data>
+  <data name="Privacy.Store.api_calls.Remove" xml:space="preserve"><value>It deletes itself after the time shown.</value></data>
+  <data name="Privacy.Store.login_failures.Name" xml:space="preserve"><value>Failed sign-ins</value></data>
+  <data name="Privacy.Store.login_failures.What" xml:space="preserve"><value>A shortened address and time of each failed password sign-in.</value></data>
+  <data name="Privacy.Store.login_failures.Why" xml:space="preserve"><value>To slow down password guessing.</value></data>
+  <data name="Privacy.Store.login_failures.Remove" xml:space="preserve"><value>Old entries are removed by the site.</value></data>
+  <data name="Privacy.Store.ip_blocks.Name" xml:space="preserve"><value>Blocked addresses</value></data>
+  <data name="Privacy.Store.ip_blocks.What" xml:space="preserve"><value>Addresses the owner or the site blocked, and why.</value></data>
+  <data name="Privacy.Store.ip_blocks.Why" xml:space="preserve"><value>To stop abuse.</value></data>
+  <data name="Privacy.Store.ip_blocks.Remove" xml:space="preserve"><value>The block ends when it expires or the owner lifts it.</value></data>
+  <data name="Privacy.Store.watchlist.Name" xml:space="preserve"><value>Your watchlist</value></data>
+  <data name="Privacy.Store.watchlist.What" xml:space="preserve"><value>Players and alliances you follow.</value></data>
+  <data name="Privacy.Store.watchlist.Why" xml:space="preserve"><value>To show them on your pages.</value></data>
+  <data name="Privacy.Store.watchlist.Remove" xml:space="preserve"><value>Remove them from your lists, or delete your account.</value></data>
+  <data name="Privacy.Store.gift_code_players.Name" xml:space="preserve"><value>Gift-code players</value></data>
+  <data name="Privacy.Store.gift_code_players.What" xml:space="preserve"><value>A player ID (and name, alliance) you registered to receive gift codes.</value></data>
+  <data name="Privacy.Store.gift_code_players.Why" xml:space="preserve"><value>To redeem codes for you.</value></data>
+  <data name="Privacy.Store.gift_code_players.Remove" xml:space="preserve"><value>Remove the player on the gift-code page, or ask to be removed.</value></data>
+  <data name="Privacy.Store.gift_code_redemptions.Name" xml:space="preserve"><value>Gift-code results</value></data>
+  <data name="Privacy.Store.gift_code_redemptions.What" xml:space="preserve"><value>What happened when a code was redeemed for a player.</value></data>
+  <data name="Privacy.Store.gift_code_redemptions.Why" xml:space="preserve"><value>To show you which codes worked.</value></data>
+  <data name="Privacy.Store.gift_code_redemptions.Remove" xml:space="preserve"><value>Remove the player on the gift-code page.</value></data>
+  <data name="Privacy.Store.gift_receipt_seen.Name" xml:space="preserve"><value>Seen gift receipts</value></data>
+  <data name="Privacy.Store.gift_receipt_seen.What" xml:space="preserve"><value>Which gift-code results you have already looked at.</value></data>
+  <data name="Privacy.Store.gift_receipt_seen.Why" xml:space="preserve"><value>To show a mark on new ones only.</value></data>
+  <data name="Privacy.Store.gift_receipt_seen.Remove" xml:space="preserve"><value>Delete your account.</value></data>
+  <data name="Privacy.Store.claim_runs.Name" xml:space="preserve"><value>Gift-code runs</value></data>
+  <data name="Privacy.Store.claim_runs.What" xml:space="preserve"><value>Each time you asked the site to redeem codes, and how it went.</value></data>
+  <data name="Privacy.Store.claim_runs.Why" xml:space="preserve"><value>To show you the result.</value></data>
+  <data name="Privacy.Store.claim_runs.Remove" xml:space="preserve"><value>Delete your account.</value></data>
+  <data name="Privacy.Store.claim_run_codes.Name" xml:space="preserve"><value>Gift-code run details</value></data>
+  <data name="Privacy.Store.claim_run_codes.What" xml:space="preserve"><value>The codes tried in each of your runs and the result for each.</value></data>
+  <data name="Privacy.Store.claim_run_codes.Why" xml:space="preserve"><value>To show you the result.</value></data>
+  <data name="Privacy.Store.claim_run_codes.Remove" xml:space="preserve"><value>Goes with its run.</value></data>
+  <data name="Privacy.Store.event_signups.Name" xml:space="preserve"><value>Event sign-ups</value></data>
+  <data name="Privacy.Store.event_signups.What" xml:space="preserve"><value>What you entered to sign up for an event: name, player and times.</value></data>
+  <data name="Privacy.Store.event_signups.Why" xml:space="preserve"><value>To plan the event.</value></data>
+  <data name="Privacy.Store.event_signups.Remove" xml:space="preserve"><value>Delete your sign-up on the event page.</value></data>
+  <data name="Privacy.Store.event_lineup_slots.Name" xml:space="preserve"><value>Event line-ups</value></data>
+  <data name="Privacy.Store.event_lineup_slots.What" xml:space="preserve"><value>Where a manager placed you in an event line-up.</value></data>
+  <data name="Privacy.Store.event_lineup_slots.Why" xml:space="preserve"><value>To run the event.</value></data>
+  <data name="Privacy.Store.event_lineup_slots.Remove" xml:space="preserve"><value>Delete your sign-up on the event page.</value></data>
+  <data name="Privacy.Store.bear_hunt_entries.Name" xml:space="preserve"><value>Bear Hunt entries</value></data>
+  <data name="Privacy.Store.bear_hunt_entries.What" xml:space="preserve"><value>A player who joined a Bear Hunt, with name and numbers.</value></data>
+  <data name="Privacy.Store.bear_hunt_entries.Why" xml:space="preserve"><value>To plan the hunt.</value></data>
+  <data name="Privacy.Store.bear_hunt_entries.Remove" xml:space="preserve"><value>Ask to be removed (the form below).</value></data>
+  <data name="Privacy.Store.refresh_log.Name" xml:space="preserve"><value>Refresh history</value></data>
+  <data name="Privacy.Store.refresh_log.What" xml:space="preserve"><value>Each time you asked the site to refresh a page's data.</value></data>
+  <data name="Privacy.Store.refresh_log.Why" xml:space="preserve"><value>To keep refreshes fair for everyone.</value></data>
+  <data name="Privacy.Store.refresh_log.Remove" xml:space="preserve"><value>Clear it here; the last hour stays so the limit still holds.</value></data>
+  <data name="Privacy.Store.user_recent_search.Name" xml:space="preserve"><value>Recent searches on your account</value></data>
+  <data name="Privacy.Store.user_recent_search.What" xml:space="preserve"><value>What you searched for while signed in.</value></data>
+  <data name="Privacy.Store.user_recent_search.Why" xml:space="preserve"><value>To offer them again on any device.</value></data>
+  <data name="Privacy.Store.user_recent_search.Remove" xml:space="preserve"><value>Clear it here.</value></data>
+  <data name="Privacy.Store.user_nav_seen.Name" xml:space="preserve"><value>What's-new marks</value></data>
+  <data name="Privacy.Store.user_nav_seen.What" xml:space="preserve"><value>Which new menu items you have already seen.</value></data>
+  <data name="Privacy.Store.user_nav_seen.Why" xml:space="preserve"><value>To show a dot only on what is new to you.</value></data>
+  <data name="Privacy.Store.user_nav_seen.Remove" xml:space="preserve"><value>Clear it here.</value></data>
+  <data name="Privacy.Store.user_home_visit.Name" xml:space="preserve"><value>Home visit marker</value></data>
+  <data name="Privacy.Store.user_home_visit.What" xml:space="preserve"><value>When you last opened Home, and the visit before it.</value></data>
+  <data name="Privacy.Store.user_home_visit.Why" xml:space="preserve"><value>To show what changed since your last visit.</value></data>
+  <data name="Privacy.Store.user_home_visit.Remove" xml:space="preserve"><value>Clear it here.</value></data>
+  <data name="Privacy.Store.user_targets.Name" xml:space="preserve"><value>My targets</value></data>
+  <data name="Privacy.Store.user_targets.What" xml:space="preserve"><value>The players, alliances and kingdoms you follow, with your notes.</value></data>
+  <data name="Privacy.Store.user_targets.Why" xml:space="preserve"><value>To list them and tell you when they change.</value></data>
+  <data name="Privacy.Store.user_targets.Remove" xml:space="preserve"><value>Remove them on My targets, or delete your account.</value></data>
+  <data name="Privacy.Store.user_target_groups.Name" xml:space="preserve"><value>Target groups</value></data>
+  <data name="Privacy.Store.user_target_groups.What" xml:space="preserve"><value>The names of the groups you sort your targets into.</value></data>
+  <data name="Privacy.Store.user_target_groups.Why" xml:space="preserve"><value>To keep your targets organised.</value></data>
+  <data name="Privacy.Store.user_target_groups.Remove" xml:space="preserve"><value>Delete them on My targets, or delete your account.</value></data>
+  <data name="Privacy.Store.target_alerts.Name" xml:space="preserve"><value>Target alerts</value></data>
+  <data name="Privacy.Store.target_alerts.What" xml:space="preserve"><value>The changes about your targets that were shown to you as alerts.</value></data>
+  <data name="Privacy.Store.target_alerts.Why" xml:space="preserve"><value>To tell you what changed and what you have not read yet.</value></data>
+  <data name="Privacy.Store.target_alerts.Remove" xml:space="preserve"><value>They go when you remove the target, after the keep period, or when you delete your account.</value></data>
+  <data name="Privacy.Store.notification_message.Name" xml:space="preserve"><value>Notification inbox</value></data>
+  <data name="Privacy.Store.notification_message.What" xml:space="preserve"><value>The notifications sent to you.</value></data>
+  <data name="Privacy.Store.notification_message.Why" xml:space="preserve"><value>To show them in your inbox.</value></data>
+  <data name="Privacy.Store.notification_message.Remove" xml:space="preserve"><value>Clear them in your inbox, or delete your account.</value></data>
+  <data name="Privacy.Store.notification_delivery.Name" xml:space="preserve"><value>Notification deliveries</value></data>
+  <data name="Privacy.Store.notification_delivery.What" xml:space="preserve"><value>Where each notification was sent (push or webhook) and whether it arrived.</value></data>
+  <data name="Privacy.Store.notification_delivery.Why" xml:space="preserve"><value>To retry and to show what was delivered.</value></data>
+  <data name="Privacy.Store.notification_delivery.Remove" xml:space="preserve"><value>Delete your account.</value></data>
+  <data name="Privacy.Store.notification_pref.Name" xml:space="preserve"><value>Notification choices</value></data>
+  <data name="Privacy.Store.notification_pref.What" xml:space="preserve"><value>Which notifications you want, and how.</value></data>
+  <data name="Privacy.Store.notification_pref.Why" xml:space="preserve"><value>To send only what you asked for.</value></data>
+  <data name="Privacy.Store.notification_pref.Remove" xml:space="preserve"><value>Change them on the notifications page, or delete your account.</value></data>
+  <data name="Privacy.Store.notification_user_settings.Name" xml:space="preserve"><value>Notification settings</value></data>
+  <data name="Privacy.Store.notification_user_settings.What" xml:space="preserve"><value>Your quiet hours and other notification settings.</value></data>
+  <data name="Privacy.Store.notification_user_settings.Why" xml:space="preserve"><value>To respect your quiet hours.</value></data>
+  <data name="Privacy.Store.notification_user_settings.Remove" xml:space="preserve"><value>Change them on the notifications page, or delete your account.</value></data>
+  <data name="Privacy.Store.push_subscription.Name" xml:space="preserve"><value>Phones with alerts on</value></data>
+  <data name="Privacy.Store.push_subscription.What" xml:space="preserve"><value>For each browser or phone where you turned alerts on: its push address and keys (stored encrypted), a label, and when a push last arrived.</value></data>
+  <data name="Privacy.Store.push_subscription.Why" xml:space="preserve"><value>To send gift codes and other alerts to that device.</value></data>
+  <data name="Privacy.Store.push_subscription.Remove" xml:space="preserve"><value>Turn alerts off on that device in notification settings, or delete your account. A device the push service reports as gone is removed.</value></data>
+  <data name="Privacy.Stored.Generated" xml:space="preserve"><value>This list is generated from what the site really stores, so nothing can be left out. The time under Kept for comes from the live settings.</value></data>
+  <data name="Privacy.Col.What" xml:space="preserve"><value>What</value></data>
+  <data name="Privacy.Col.Holds" xml:space="preserve"><value>What it holds</value></data>
+  <data name="Privacy.Col.Why" xml:space="preserve"><value>Why</value></data>
+  <data name="Privacy.Col.Kept" xml:space="preserve"><value>Kept for</value></data>
+  <data name="Privacy.Col.Remove" xml:space="preserve"><value>How to remove it</value></data>
+  <data name="Privacy.Yours.Title" xml:space="preserve"><value>Your choices</value></data>
+  <data name="Privacy.Yours.Body" xml:space="preserve"><value>You can ask to be removed as a player, see what the site holds about your account, or delete your account.</value></data>
+  <data name="Privacy.Yours.RemovePlayer" xml:space="preserve"><value>Remove my player from this site</value></data>
+  <data name="Privacy.Yours.MyData" xml:space="preserve"><value>What we hold about me</value></data>
+  <data name="Privacy.Group.account.Title" xml:space="preserve"><value>Your account</value></data>
+  <data name="Privacy.Group.account.Lead" xml:space="preserve"><value>Only relevant if you sign in.</value></data>
+  <data name="Privacy.Group.browser.Title" xml:space="preserve"><value>Your browser</value></data>
+  <data name="Privacy.Group.browser.Lead" xml:space="preserve"><value>Cookies and saved values in your browser, on your device.</value></data>
+  <data name="Privacy.Group.players.Title" xml:space="preserve"><value>Players</value></data>
+  <data name="Privacy.Group.players.Lead" xml:space="preserve"><value>Public game data we copy: profiles, search rows and history. You can ask to be removed.</value></data>
+  <data name="Privacy.Group.logs.Title" xml:space="preserve"><value>Logs and security</value></data>
+  <data name="Privacy.Group.logs.Lead" xml:space="preserve"><value>What the site writes down to run safely and fix problems.</value></data>
+  <data name="Privacy.Group.activity.Title" xml:space="preserve"><value>Things you do</value></data>
+  <data name="Privacy.Group.activity.Lead" xml:space="preserve"><value>Sign-ups, gift-code players, targets, notifications, recents and what's-new marks.</value></data>
+  <data name="Privacy.Audience.Everyone" xml:space="preserve"><value>every visitor</value></data>
+  <data name="Privacy.Audience.SignedIn" xml:space="preserve"><value>signed-in members</value></data>
+  <data name="Privacy.Audience.TrackedPlayers" xml:space="preserve"><value>players the site tracks</value></data>
+  <data name="Privacy.Audience.Owner" xml:space="preserve"><value>the site owner</value></data>
+  <data name="Privacy.Retention.Account" xml:space="preserve"><value>Until you delete your account</value></data>
+  <data name="Privacy.Retention.Session" xml:space="preserve"><value>Until you close the browser</value></data>
+  <data name="Privacy.Retention.Browser" xml:space="preserve"><value>Until you clear it in your browser</value></data>
+  <data name="Privacy.Retention.Forever" xml:space="preserve"><value>Until removed</value></data>
+  <data name="Privacy.Retention.Days.One" xml:space="preserve"><value>{0} day</value></data>
+  <data name="Privacy.Retention.Days.Two" xml:space="preserve"><value>{0} days</value></data>
+  <data name="Privacy.Retention.Days.Few" xml:space="preserve"><value>{0} days</value></data>
+  <data name="Privacy.Retention.Days.Many" xml:space="preserve"><value>{0} days</value></data>
+  <data name="Privacy.Retention.Days.Other" xml:space="preserve"><value>{0} days</value></data>
+  <data name="Privacy.Retention.Text.PasswordLink" xml:space="preserve"><value>Until it is used or expires</value></data>
+  <data name="Privacy.Retention.Text.WithAttempt" xml:space="preserve"><value>As long as its verification attempt</value></data>
+  <data name="Privacy.Retention.Text.ImagesDeleted" xml:space="preserve"><value>Deleted right after review</value></data>
+  <data name="Privacy.Retention.Text.ExternalCookie" xml:space="preserve"><value>Minutes, only while signing in</value></data>
+  <data name="Privacy.Retention.Text.AdminCookie" xml:space="preserve"><value>Until the owner signs out</value></data>
+  <data name="Privacy.Retention.Text.SignupCookie" xml:space="preserve"><value>Until the event ends or you delete your sign-up</value></data>
+  <data name="Privacy.Retention.Text.LoginFailures" xml:space="preserve"><value>A few days, then removed by the site</value></data>
+  <data name="Privacy.Retention.Text.IpBlocks" xml:space="preserve"><value>Until the block expires or is lifted</value></data>
+  <data name="Privacy.Retention.Text.WithRun" xml:space="preserve"><value>As long as its run</value></data>
+  <data name="MyData.Title" xml:space="preserve"><value>What we hold about you</value></data>
+  <data name="MyData.Intro" xml:space="preserve"><value>Every place the site keeps something tied to your account, with how many rows and when it last changed.</value></data>
+  <data name="MyData.Cleared.One" xml:space="preserve"><value>Cleared {0} item.</value></data>
+  <data name="MyData.Cleared.Two" xml:space="preserve"><value>Cleared {0} items.</value></data>
+  <data name="MyData.Cleared.Few" xml:space="preserve"><value>Cleared {0} items.</value></data>
+  <data name="MyData.Cleared.Many" xml:space="preserve"><value>Cleared {0} items.</value></data>
+  <data name="MyData.Cleared.Other" xml:space="preserve"><value>Cleared {0} items.</value></data>
+  <data name="MyData.Error" xml:space="preserve"><value>We could not clear that. Nothing was changed.</value></data>
+  <data name="MyData.Held.Title" xml:space="preserve"><value>Stored about your account</value></data>
+  <data name="MyData.Col.Rows" xml:space="preserve"><value>Rows</value></data>
+  <data name="MyData.Col.Last" xml:space="preserve"><value>Last change</value></data>
+  <data name="MyData.Col.Action" xml:space="preserve"><value>Action</value></data>
+  <data name="MyData.Empty" xml:space="preserve"><value>Nothing stored.</value></data>
+  <data name="MyData.Clear" xml:space="preserve"><value>Clear</value></data>
+  <data name="MyData.Manage" xml:space="preserve"><value>Manage</value></data>
+  <data name="MyData.Browser.Title" xml:space="preserve"><value>Saved in this browser</value></data>
+  <data name="MyData.Browser.Set" xml:space="preserve"><value>Saved</value></data>
+  <data name="MyData.Browser.Done" xml:space="preserve"><value>Cleared.</value></data>
+  <data name="MyData.Browser.Failed" xml:space="preserve"><value>This browser would not let us clear it. Nothing was changed.</value></data>
+  <data name="MyData.Browser.Note" xml:space="preserve"><value>Values saved in your browser never reach the site, so only this browser can show and clear them. See Your browser on the privacy page.</value></data>
+  <data name="MyData.Player.Title" xml:space="preserve"><value>Your player</value></data>
+  <data name="MyData.Player.None" xml:space="preserve"><value>No player is linked to your account. You can still ask for a player to be removed.</value></data>
+  <data name="MyData.Player.Request" xml:space="preserve"><value>Ask to remove a player</value></data>
+  <data name="MyData.Player.In" xml:space="preserve"><value>Your player is shown on the site.</value></data>
+  <data name="MyData.Player.OptOut" xml:space="preserve"><value>Remove my player</value></data>
+  <data name="MyData.Player.Out" xml:space="preserve"><value>Your player is not shown and not saved any more.</value></data>
+  <data name="MyData.Player.OptIn" xml:space="preserve"><value>Show my player again</value></data>
+  <data name="MyData.Player.OwnerUndoes" xml:space="preserve"><value>Only the site owner can bring this player back.</value></data>
+  <data name="MyData.Player.BackIn" xml:space="preserve"><value>Your player is shown again.</value></data>
+  <data name="RemovePlayer.Receipt.Title" xml:space="preserve"><value>Keep this private link</value></data>
+  <data name="RemovePlayer.Receipt.Body" xml:space="preserve"><value>Anyone with the link can see the status of this request. It is shown only once, here.</value></data>
+  <data name="RemovePlayer.Receipt.Label" xml:space="preserve"><value>Private status link</value></data>
+  <data name="RemovePlayer.Receipt.Once" xml:space="preserve"><value>We do not keep the link itself, so we cannot show it again.</value></data>
+  <data name="RemovePlayer.Receipt.Copy" xml:space="preserve"><value>Copy link</value></data>
+  <data name="RemovePlayer.Receipt.Open" xml:space="preserve"><value>Open status</value></data>
+  <data name="Removal.Title" xml:space="preserve"><value>Removal request</value></data>
+  <data name="Removal.Intro" xml:space="preserve"><value>The status of your request to be removed from this site.</value></data>
+  <data name="Removal.Status.pending" xml:space="preserve"><value>Waiting for review</value></data>
+  <data name="Removal.Status.accepted" xml:space="preserve"><value>Done</value></data>
+  <data name="Removal.Status.rejected" xml:space="preserve"><value>Not accepted</value></data>
+  <data name="Removal.Pending" xml:space="preserve"><value>Received on {0}.</value></data>
+  <data name="Removal.PendingTarget.One" xml:space="preserve"><value>The owner reviews requests within {0} day.</value></data>
+  <data name="Removal.PendingTarget.Two" xml:space="preserve"><value>The owner reviews requests within {0} days.</value></data>
+  <data name="Removal.PendingTarget.Few" xml:space="preserve"><value>The owner reviews requests within {0} days.</value></data>
+  <data name="Removal.PendingTarget.Many" xml:space="preserve"><value>The owner reviews requests within {0} days.</value></data>
+  <data name="Removal.PendingTarget.Other" xml:space="preserve"><value>The owner reviews requests within {0} days.</value></data>
+  <data name="Removal.Accepted" xml:space="preserve"><value>Done on {0}. Your player is not shown and not saved any more.</value></data>
+  <data name="Removal.Deleted" xml:space="preserve"><value>Deleted:</value></data>
+  <data name="Removal.Rejected" xml:space="preserve"><value>Not accepted on {0}.</value></data>
+  <data name="Removal.Note" xml:space="preserve"><value>Note from the owner:</value></data>
+  <data name="Removal.NotFound.Title" xml:space="preserve"><value>Page not found</value></data>
+  <data name="Removal.NotFound.Body" xml:space="preserve"><value>This link does not match a request.</value></data>
+  <data name="Removal.Cleared.search_players" xml:space="preserve"><value>Search rows: {0}</value></data>
+  <data name="Removal.Cleared.stored_resources" xml:space="preserve"><value>Stored profile copies: {0}</value></data>
+  <data name="Removal.Cleared.player_snapshots" xml:space="preserve"><value>History snapshots: {0}</value></data>
+  <data name="Removal.Cleared.bear_hunt_entries" xml:space="preserve"><value>Bear Hunt entries: {0}</value></data>
+  <data name="Removal.Cleared.gift_code_players" xml:space="preserve"><value>Gift-code names cleared: {0}</value></data>
+  <data name="Removal.Cleared.alliance_roster_days" xml:space="preserve"><value>Roster history days: {0}</value></data>
+  <data name="Removal.Cleared.watchlist" xml:space="preserve"><value>Watchlist entries: {0}</value></data>
+  <data name="Admin.Removals.Note" xml:space="preserve"><value>Note to the requester (optional)</value></data>
+  <data name="Admin.Removals.Decided" xml:space="preserve"><value>Decided requests</value></data>
+  <data name="Admin.Removals.DecidedHint" xml:space="preserve"><value>{0} decided requests</value></data>
+  <data name="Admin.Removals.DecidedHelp" xml:space="preserve"><value>What was decided, the note the requester sees, and what accepting deleted (a store and a count, no names). Contact details are cleared and old requests deleted by the sweep, by the days set under privacy settings.</value></data>
+  <data name="Admin.Removals.DecidedEmpty" xml:space="preserve"><value>No decided requests.</value></data>
+  <data name="Admin.Removals.Decision" xml:space="preserve"><value>Decision</value></data>
+  <data name="Admin.Removals.DecidedOn" xml:space="preserve"><value>Decided</value></data>
+  <data name="Admin.Removals.NoteShown" xml:space="preserve"><value>Note shown</value></data>
+  <data name="Admin.Removals.Deleted" xml:space="preserve"><value>Deleted</value></data>
+  <data name="Admin.Removals.Status.accepted" xml:space="preserve"><value>Accepted</value></data>
+  <data name="Admin.Removals.Status.rejected" xml:space="preserve"><value>Rejected</value></data>
+  <data name="Settings.Privacy.RemovalContactKeepDays" xml:space="preserve"><value>Days to keep a requester's contact</value></data>
+  <data name="Settings.Privacy.RemovalContactKeepDaysHelp" xml:space="preserve"><value>Contact details and address of a decided removal request are cleared this many days after the decision (0 clears them at once).</value></data>
+  <data name="Settings.Privacy.RemovalReceiptKeepDays" xml:space="preserve"><value>Days to keep a decided request</value></data>
+  <data name="Settings.Privacy.RemovalReceiptKeepDaysHelp" xml:space="preserve"><value>A decided removal request, with its private status page, is deleted this many days after the decision. The removal list entry stays.</value></data>
+  <data name="Settings.Privacy.RemovalNoteMaxLength" xml:space="preserve"><value>Longest note to a requester</value></data>
+  <data name="Settings.Privacy.RemovalNoteMaxLengthHelp" xml:space="preserve"><value>The most characters the owner may write in the note a requester sees on the status page.</value></data>
+  <data name="Settings.Privacy.StatusPerIpPerMinute" xml:space="preserve"><value>Status page limit per address</value></data>
+  <data name="Settings.Privacy.StatusPerIpPerMinuteHelp" xml:space="preserve"><value>How many times one address may open a private status page per minute. Guessing links gets blocked.</value></data>
+  <data name="Settings.Privacy.SweepIntervalMinutes" xml:space="preserve"><value>Minutes between privacy cleanups</value></data>
+  <data name="Settings.Privacy.SweepIntervalMinutesHelp" xml:space="preserve"><value>How often the site clears old contact details and deletes old decided requests.</value></data>
+  <data name="Settings.Privacy.MyDataClearEnabled" xml:space="preserve"><value>Show Clear buttons on My data</value></data>
+  <data name="Settings.Privacy.MyDataClearEnabledHelp" xml:space="preserve"><value>When off, the My data page still lists what is held about a person but has no Clear buttons.</value></data>
+  <data name="Settings.Privacy.ContactText" xml:space="preserve"><value>Contact line on the privacy page</value></data>
+  <data name="Settings.Privacy.ContactTextHelp" xml:space="preserve"><value>An object of language code to text, for example {"en": "Write to us at ...", "ar": "..."}. A language with no entry shows no line. Up to 500 characters each.</value></data>
+  <data name="Settings.Privacy.ContactTextInvalid" xml:space="preserve"><value>This must be an object of language code to text, each text at most 500 characters.</value></data>
+  <data name="Feature.notifications.push.Name" xml:space="preserve"><value>Push alerts</value></data>
+  <data name="Feature.notifications.push.Description" xml:space="preserve"><value>Turning on push alerts for a device: the choice to get a notification on your phone or computer when a code drops or your lineup is posted.</value></data>
+  <data name="Admin.Tab.NotifyPush" xml:space="preserve"><value>Web push</value></data>
+  <data name="Page.admin-notifypush.Words" xml:space="preserve"><value>web push, push keys, vapid, devices, browser alerts</value></data>
+  <data name="Admin.Notify.Push.Title" xml:space="preserve"><value>Web push</value></data>
+  <data name="Admin.Notify.Push.Heading" xml:space="preserve"><value>Web push</value></data>
+  <data name="Admin.Notify.Push.Help" xml:space="preserve"><value>Push alerts reach a phone or computer even when the site is closed. Generate the keys here, switch the Web push channel on in Channels, and signed-in users can turn alerts on from their Notifications page.</value></data>
+  <data name="Admin.Notify.Push.Generated" xml:space="preserve"><value>New push keys were made. Devices that used the old keys must turn alerts on again.</value></data>
+  <data name="Admin.Notify.Push.KeyBroken" xml:space="preserve"><value>The stored push keys can't be used (the private key is missing or does not match the public key). Generate new keys.</value></data>
+  <data name="Admin.Notify.Push.Stale" xml:space="preserve"><value>{0} devices need to turn alerts on again (they were made for older keys).</value></data>
+  <data name="Admin.Notify.Push.Keys" xml:space="preserve"><value>Push keys</value></data>
+  <data name="Admin.Notify.Push.PublicKey" xml:space="preserve"><value>Public key</value></data>
+  <data name="Admin.Notify.Push.Fingerprint" xml:space="preserve"><value>Key fingerprint</value></data>
+  <data name="Admin.Notify.Push.Devices" xml:space="preserve"><value>{0} devices registered</value></data>
+  <data name="Admin.Notify.Push.PrivateHidden" xml:space="preserve"><value>The private key is stored encrypted. It is never shown, exported or sent to a browser.</value></data>
+  <data name="Admin.Notify.Push.NoKeys" xml:space="preserve"><value>No push keys yet. Push cannot work until you generate them.</value></data>
+  <data name="Admin.Notify.Push.Generate" xml:space="preserve"><value>Generate keys</value></data>
+  <data name="Admin.Notify.Push.Regenerate" xml:space="preserve"><value>Generate new keys</value></data>
+  <data name="Admin.Notify.Push.Regenerate.Ask" xml:space="preserve"><value>This turns off every device's alerts until they reopen the site. Continue?</value></data>
+  <data name="Admin.Notify.Push.RegenerateHelp" xml:space="preserve"><value>New keys replace the old ones. Every registered device then has to turn alerts on again (a signed-in user's page does this silently if the browser still allows alerts).</value></data>
+  <data name="Admin.Notify.Push.ChannelOff" xml:space="preserve"><value>Keys are ready, but the Web push channel is still off. Switch it on under Notifications &gt; Channels so devices can get alerts.</value></data>
+  <data name="Admin.Notify.Push.NoSubject" xml:space="preserve"><value>No contact address is set. Put a mailto: or https:// address in "Push contact (subject)" below: push services may refuse messages without one.</value></data>
+  <data name="Admin.Notify.Push.Test.Title" xml:space="preserve"><value>Send test to me</value></data>
+  <data name="Admin.Notify.Push.Test.Help" xml:space="preserve"><value>Sends a real push to the devices of the site account you are signed in with, through the normal push path.</value></data>
+  <data name="Admin.Notify.Push.Test.Button" xml:space="preserve"><value>Send test to me</value></data>
+  <data name="Admin.Notify.Push.Test.Sent" xml:space="preserve"><value>Test sent: {0} of {1} devices took it.</value></data>
+  <data name="Admin.Notify.Push.Test.None" xml:space="preserve"><value>No device took the test ({0} of {1}). Turn alerts on for this account on the Notifications page first.</value></data>
+  <data name="Admin.Notify.Push.Test.Wait" xml:space="preserve"><value>A test was sent a moment ago. Wait a minute and try again.</value></data>
+  <data name="Admin.Notify.Push.Test.Off" xml:space="preserve"><value>Push is off or has no keys, so no test was sent.</value></data>
+  <data name="Admin.Notify.Push.Test.NoAccount" xml:space="preserve"><value>You are signed in with the admin password only. Sign in with your site account to send a test to your own devices.</value></data>
+  <data name="Notify.Error.VapidSubject" xml:space="preserve"><value>Use an address that starts with mailto: or https://, or leave it empty.</value></data>
+  <data name="Notify.Setting.PushVapidPublic" xml:space="preserve"><value>Push public key</value></data>
+  <data name="Notify.Setting.PushVapidPublic.Help" xml:space="preserve"><value>The public half of the site's push key pair. Browsers need it to subscribe. Use Generate keys rather than typing it.</value></data>
+  <data name="Notify.Setting.PushVapidPrivate" xml:space="preserve"><value>Push private key</value></data>
+  <data name="Notify.Setting.PushVapidPrivate.Help" xml:space="preserve"><value>The private half. It is stored encrypted and never shown. Leave it blank to keep the current key; Generate keys fills it.</value></data>
+  <data name="Notify.Setting.PushVapidSubject" xml:space="preserve"><value>Push contact (subject)</value></data>
+  <data name="Notify.Setting.PushVapidSubject.Help" xml:space="preserve"><value>A mailto: or https:// address the push services can reach you at. Empty uses the site's own address.</value></data>
+  <data name="Notify.Setting.PushAllowedHosts" xml:space="preserve"><value>Allowed push services</value></data>
+  <data name="Notify.Setting.PushAllowedHosts.Help" xml:space="preserve"><value>A browser's push address is only accepted when its host is one of these (subdomains count). This stops the server being used to send requests to other sites.</value></data>
+  <data name="Notify.Setting.PushMaxPerUser" xml:space="preserve"><value>Devices per user</value></data>
+  <data name="Notify.Setting.PushMaxPerUser.Help" xml:space="preserve"><value>The most devices one user can have. A new device replaces the oldest.</value></data>
+  <data name="Notify.Setting.PushSubscribePerHour" xml:space="preserve"><value>Device sign-ups per hour</value></data>
+  <data name="Notify.Setting.PushSubscribePerHour.Help" xml:space="preserve"><value>How many times one visitor can add or renew a device in an hour.</value></data>
+  <data name="Notify.Setting.PushTestCooldown" xml:space="preserve"><value>Time between test pushes</value></data>
+  <data name="Notify.Setting.PushTestCooldown.Help" xml:space="preserve"><value>How long a user waits between two "Send a test" presses (0 = no wait).</value></data>
+  <data name="Notify.Setting.PushMaxTtl" xml:space="preserve"><value>Push lifetime</value></data>
+  <data name="Notify.Setting.PushMaxTtl.Help" xml:space="preserve"><value>How long a push service keeps a message for a device that is offline before dropping it.</value></data>
+  <data name="Notify.Setting.PushUrgency" xml:space="preserve"><value>Push urgency</value></data>
+  <data name="Notify.Setting.PushUrgency.Help" xml:space="preserve"><value>The urgency hint sent with every push: very-low, low, normal or high. Phones may delay low urgency messages to save battery.</value></data>
+  <data name="Notify.Setting.PushMaxTitle" xml:space="preserve"><value>Push title length</value></data>
+  <data name="Notify.Setting.PushMaxTitle.Help" xml:space="preserve"><value>Longer titles are cut at a word.</value></data>
+  <data name="Notify.Setting.PushMaxBody" xml:space="preserve"><value>Push body length</value></data>
+  <data name="Notify.Setting.PushMaxBody.Help" xml:space="preserve"><value>Longer text is cut at a word.</value></data>
+  <data name="Notify.Setting.PushHideDetails" xml:space="preserve"><value>Hide details on every lock screen</value></data>
+  <data name="Notify.Setting.PushHideDetails.Help" xml:space="preserve"><value>When on, every push says only "You have a new alert", for everyone. Users can also ask for this themselves.</value></data>
+  <data name="Notify.Setting.PushJwtHours" xml:space="preserve"><value>Push token lifetime</value></data>
+  <data name="Notify.Setting.PushJwtHours.Help" xml:space="preserve"><value>How long a signed push token is valid (push services reject more than 24 hours).</value></data>
+  <data name="Notify.Setting.PushMaxEndpoint" xml:space="preserve"><value>Longest push address</value></data>
+  <data name="Notify.Setting.PushMaxEndpoint.Help" xml:space="preserve"><value>A push address longer than this is refused.</value></data>
+  <data name="Notify.Push.Test.Title" xml:space="preserve"><value>Test alert</value></data>
+  <data name="Notify.Push.Test.Body" xml:space="preserve"><value>Alerts work on this device.</value></data>
+  <data name="Notify.Device.Title" xml:space="preserve"><value>This device</value></data>
+  <data name="Notify.Device.Checking" xml:space="preserve"><value>Checking this device...</value></data>
+  <data name="Notify.Device.Unsupported" xml:space="preserve"><value>This browser can't receive push alerts. You can still read alerts here.</value></data>
+  <data name="Notify.Device.IosInstall" xml:space="preserve"><value>On iPhone, add this site to your Home Screen first, then turn alerts on.</value></data>
+  <data name="Notify.Device.IosHow" xml:space="preserve"><value>How</value></data>
+  <data name="Notify.Device.IosSteps" xml:space="preserve"><value>Tap the Share button, choose Add to Home Screen, then open the site from your Home Screen and come back to this page.</value></data>
+  <data name="Notify.Device.SiteOff" xml:space="preserve"><value>Push alerts are switched off on this site for now. You can still read alerts here.</value></data>
+  <data name="Notify.Device.Ask" xml:space="preserve"><value>Get alerts on this device, even when the site is closed.</value></data>
+  <data name="Notify.Device.TurnOn" xml:space="preserve"><value>Turn on alerts on this device</value></data>
+  <data name="Notify.Device.Explain" xml:space="preserve"><value>Pick what you want below, then allow it in your browser.</value></data>
+  <data name="Notify.Device.Continue" xml:space="preserve"><value>Continue</value></data>
+  <data name="Notify.Device.Blocked" xml:space="preserve"><value>Alerts are blocked in your browser settings. Allow them for this site, then come back.</value></data>
+  <data name="Notify.Device.On" xml:space="preserve"><value>Alerts are on for this device.</value></data>
+  <data name="Notify.Device.SendTest" xml:space="preserve"><value>Send a test</value></data>
+  <data name="Notify.Device.TurnOff" xml:space="preserve"><value>Turn off</value></data>
+  <data name="Notify.Device.Working" xml:space="preserve"><value>Working...</value></data>
+  <data name="Notify.Device.TestSent" xml:space="preserve"><value>Test sent. It should arrive in a moment.</value></data>
+  <data name="Notify.Device.TestWait" xml:space="preserve"><value>Please wait a minute before sending another test.</value></data>
+  <data name="Notify.Device.TestNone" xml:space="preserve"><value>The test could not be delivered. Try turning alerts off and on again.</value></data>
+  <data name="Notify.Device.Failed" xml:space="preserve"><value>Could not turn alerts on. Try again.</value></data>
+  <data name="Notify.Device.Off" xml:space="preserve"><value>Alerts are off for this device.</value></data>
+  <data name="Notify.Device.List.Title" xml:space="preserve"><value>Your devices</value></data>
+  <data name="Notify.Device.List.Empty" xml:space="preserve"><value>No devices yet.</value></data>
+  <data name="Notify.Device.LastWorked" xml:space="preserve"><value>Last worked</value></data>
+  <data name="Notify.Device.NeverWorked" xml:space="preserve"><value>Not used yet</value></data>
+  <data name="Notify.Device.Stale" xml:space="preserve"><value>Needs to turn alerts on again</value></data>
+  <data name="Notify.Device.Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Notify.Device.Unnamed" xml:space="preserve"><value>Unknown device</value></data>
+  <data name="Notify.Device.Max" xml:space="preserve"><value>Up to {0} devices. A new one replaces the oldest.</value></data>
+  <data name="Notify.Device.Install" xml:space="preserve"><value>Install app</value></data>
   <data name="Settings.GroupName.sharechat" xml:space="preserve"><value>Copy for chat</value></data>
   <data name="Settings.ShareChat.Enabled" xml:space="preserve"><value>Copy for chat on</value></data>
   <data name="Settings.ShareChat.EnabledHelp" xml:space="preserve"><value>Shows the Copy for chat buttons and serves their text. Off hides every button and the endpoint.</value></data>

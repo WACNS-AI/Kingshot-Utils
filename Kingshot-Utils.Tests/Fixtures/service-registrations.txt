@@ -52,6 +52,12 @@ Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.GiftCo
     Scoped Kingshot_Utils.Features.GiftCodes.Redeem.QueueOnGiftCodePublished
     Scoped Kingshot_Utils.Features.Notifications.Handlers.NotifyOnGiftCodePublished
     Scoped Kingshot_Utils.Features.AdminSite.QueueInvalidation
+Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.Intel.Changes.ChangeEventRecorded>
+    Singleton factory
+Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.Intel.Targets.TargetAdded>
+    Singleton factory
+Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.Intel.Targets.TargetRemoved>
+    Singleton factory
 Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.Me.GovernorLinked>
     Singleton factory
 Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.Me.GovernorUnlinked>
@@ -103,6 +109,8 @@ Kingshot_Utils.Features.Accounts.CurrentVisitor
     Scoped factory
 Kingshot_Utils.Features.Accounts.GovernorClaimStore
     Singleton Kingshot_Utils.Features.Accounts.GovernorClaimStore
+Kingshot_Utils.Features.Accounts.GovernorLinkFlow
+    Scoped Kingshot_Utils.Features.Accounts.GovernorLinkFlow
 Kingshot_Utils.Features.Accounts.GovernorLinkStore
     Singleton Kingshot_Utils.Features.Accounts.GovernorLinkStore
 Kingshot_Utils.Features.Accounts.HomeKingdomResolver
@@ -259,12 +267,30 @@ Kingshot_Utils.Features.History.SnapshotRecorder
     Singleton Kingshot_Utils.Features.History.SnapshotRecorder
 Kingshot_Utils.Features.History.WatchlistStore
     Singleton Kingshot_Utils.Features.History.WatchlistStore
+Kingshot_Utils.Features.Home.BriefingService
+    Scoped Kingshot_Utils.Features.Home.BriefingService
 Kingshot_Utils.Features.Home.HomeClaimService
     Scoped Kingshot_Utils.Features.Home.HomeClaimService
 Kingshot_Utils.Features.Home.HomeFeedService
     Scoped Kingshot_Utils.Features.Home.HomeFeedService
 Kingshot_Utils.Features.Home.HomeService
     Scoped Kingshot_Utils.Features.Home.HomeService
+Kingshot_Utils.Features.Home.IBriefingAlerts
+    Scoped Kingshot_Utils.Features.Home.NoBriefingAlerts
+Kingshot_Utils.Features.Home.IBriefingSource
+    Scoped Kingshot_Utils.Features.Home.KvkBriefingSource
+    Scoped Kingshot_Utils.Features.Home.LineupBriefingSource
+    Scoped Kingshot_Utils.Features.Home.CodesBriefingSource
+    Scoped Kingshot_Utils.Features.Home.SignupBriefingSource
+    Scoped Kingshot_Utils.Features.Home.EventBriefingSource
+    Scoped Kingshot_Utils.Features.Home.TargetBriefingSource
+    Scoped Kingshot_Utils.Features.Home.VerifyBriefingSource
+Kingshot_Utils.Features.Home.IHomeVisits
+    Singleton Kingshot_Utils.Features.Home.HomeVisits
+Kingshot_Utils.Features.Home.IMyCommand
+    Scoped factory
+Kingshot_Utils.Features.Home.MyCommandService
+    Scoped Kingshot_Utils.Features.Home.MyCommandService
 Kingshot_Utils.Features.Images.ImageStore
     Singleton Kingshot_Utils.Features.Images.ImageStore
 Kingshot_Utils.Features.Insights.IInsightEngine
@@ -285,6 +311,28 @@ Kingshot_Utils.Features.Intel.Changes.IChangeFeed
     Scoped Kingshot_Utils.Features.Intel.Changes.ChangeFeed
 Kingshot_Utils.Features.Intel.Profile.ProfileExtrasService
     Scoped Kingshot_Utils.Features.Intel.Profile.ProfileExtrasService
+Kingshot_Utils.Features.Intel.Targets.IMyTargets
+    Scoped factory
+Kingshot_Utils.Features.Intel.Targets.ITargetStats
+    Singleton Kingshot_Utils.Features.Intel.Targets.TargetStats
+Kingshot_Utils.Features.Intel.Targets.MyTargets
+    Scoped Kingshot_Utils.Features.Intel.Targets.MyTargets
+Kingshot_Utils.Features.Intel.Targets.TargetAlertMatcher
+    Singleton Kingshot_Utils.Features.Intel.Targets.TargetAlertMatcher
+Kingshot_Utils.Features.Intel.Targets.TargetAlertStore
+    Singleton Kingshot_Utils.Features.Intel.Targets.TargetAlertStore
+Kingshot_Utils.Features.Intel.Targets.TargetCoverage
+    Singleton Kingshot_Utils.Features.Intel.Targets.TargetCoverage
+Kingshot_Utils.Features.Intel.Targets.TargetRateGate
+    Singleton Kingshot_Utils.Features.Intel.Targets.TargetRateGate
+Kingshot_Utils.Features.Intel.Targets.TargetStore
+    Singleton Kingshot_Utils.Features.Intel.Targets.TargetStore
+Kingshot_Utils.Features.Intel.Targets.TargetSummaries
+    Scoped Kingshot_Utils.Features.Intel.Targets.TargetSummaries
+Kingshot_Utils.Features.Intel.Targets.TargetsPrivacyStore
+    Singleton Kingshot_Utils.Features.Intel.Targets.TargetsPrivacyStore
+Kingshot_Utils.Features.Intel.Targets.TargetsService
+    Scoped Kingshot_Utils.Features.Intel.Targets.TargetsService
 Kingshot_Utils.Features.Intel.Troops.TroopStore
     Singleton Kingshot_Utils.Features.Intel.Troops.TroopStore
 Kingshot_Utils.Features.Kingdoms.KingdomListStore
@@ -334,6 +382,7 @@ Kingshot_Utils.Features.Notifications.INotificationCatalog
     Singleton Kingshot_Utils.Features.Notifications.NotificationCatalog
 Kingshot_Utils.Features.Notifications.INotificationChannel
     Singleton Kingshot_Utils.Features.Notifications.Channels.InAppChannel
+    Singleton factory
 Kingshot_Utils.Features.Notifications.INotificationRenderer
     Singleton Kingshot_Utils.Features.Notifications.NotificationRenderer
 Kingshot_Utils.Features.Notifications.INotifier
@@ -364,6 +413,16 @@ Kingshot_Utils.Features.Notifications.NotifyPreferences
     Scoped Kingshot_Utils.Features.Notifications.NotifyPreferences
 Kingshot_Utils.Features.Notifications.NotifyTypeSettings
     Singleton Kingshot_Utils.Features.Notifications.NotifyTypeSettings
+Kingshot_Utils.Features.Notifications.Push.IWebPushSender
+    Singleton Kingshot_Utils.Features.Notifications.Push.WebPushSender
+Kingshot_Utils.Features.Notifications.Push.PushChannel
+    Singleton Kingshot_Utils.Features.Notifications.Push.PushChannel
+Kingshot_Utils.Features.Notifications.Push.PushKeyService
+    Singleton Kingshot_Utils.Features.Notifications.Push.PushKeyService
+Kingshot_Utils.Features.Notifications.Push.PushRateGate
+    Singleton Kingshot_Utils.Features.Notifications.Push.PushRateGate
+Kingshot_Utils.Features.Notifications.Push.PushSubscriptionStore
+    Singleton Kingshot_Utils.Features.Notifications.Push.PushSubscriptionStore
 Kingshot_Utils.Features.Plans.PlanRateSnapshot
     Singleton Kingshot_Utils.Features.Plans.PlanRateSnapshot
 Kingshot_Utils.Features.Plans.PlanService
@@ -374,10 +433,47 @@ Kingshot_Utils.Features.Privacy.IOptOutService
     Singleton Kingshot_Utils.Features.Privacy.OptOutService
 Kingshot_Utils.Features.Privacy.IPlayerPrivacy
     Singleton Kingshot_Utils.Features.Privacy.PlayerPrivacy
+Kingshot_Utils.Features.Privacy.IPrivacyStore
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+Kingshot_Utils.Features.Privacy.PrivacyService
+    Singleton Kingshot_Utils.Features.Privacy.PrivacyService
+Kingshot_Utils.Features.Privacy.RemovalReceiptSweep
+    Singleton Kingshot_Utils.Features.Privacy.RemovalReceiptSweep
 Kingshot_Utils.Features.Quota.IQuotaConsumer
     Singleton Kingshot_Utils.Crawler.CrawlerQuotaConsumer
     Singleton Kingshot_Utils.Features.GiftCodes.Redeem.RosterSyncQuotaConsumer
     Singleton Kingshot_Utils.Features.History.SnapshotQuotaConsumer
+    Singleton Kingshot_Utils.Features.Home.HomeFirstRunLinkQuotaConsumer
+    Singleton Kingshot_Utils.Features.Home.HomePageQuotaConsumer
+    Singleton Kingshot_Utils.Features.Intel.Targets.TargetsQuotaConsumer
     Singleton Kingshot_Utils.Features.Intel.Troops.TroopsQuotaConsumer
     Singleton Kingshot_Utils.Features.Quota.VisitorsQuotaConsumer
     Singleton Kingshot_Utils.Features.Schedule.ScheduleFetchQuotaConsumer
@@ -624,6 +720,7 @@ HOSTED SERVICES (start order)
     Kingshot_Utils.MightPulse.Site.SiteRequestLog
     Kingshot_Utils.Features.Quota.QuotaPlanJob
     Kingshot_Utils.Features.Verification.VerificationAttemptSweep
+    Kingshot_Utils.Features.Privacy.RemovalReceiptSweep
     Kingshot_Utils.Features.GiftCodes.Runs.ClaimRunWorker
     Microsoft.AspNetCore.Hosting.GenericWebHostService
 TRYADD RESOLVED TYPES

@@ -2310,6 +2310,56 @@
     border-color: var(--k-loss);
   }
 }
+/* Icon tile (.k-icon-tile): a small tinted square holding one icon, used by the brief cards and the timeline rows. The tone comes from
+   data-tone; the meaning is always also in words next to it (a tile never carries it alone). */
+@layer k-components {
+  .k-icon-tile {
+    --k-tone: var(--k-accent-2);
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    border-radius: var(--k-radius-md);
+    color: var(--k-tone);
+    background: color-mix(in srgb, var(--k-tone) 22%, var(--k-surface));
+  }
+
+  .k-icon-tile > svg {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .k-icon-tile[data-tone="battle"] {
+    --k-tone: var(--k-loss);
+  }
+
+  .k-icon-tile[data-tone="info"] {
+    --k-tone: var(--k-info);
+  }
+
+  .k-icon-tile[data-tone="gift"] {
+    --k-tone: var(--k-warn);
+  }
+
+  .k-icon-tile[data-tone="win"] {
+    --k-tone: var(--k-win);
+  }
+
+  @media (forced-colors: active) {
+    .k-icon-tile {
+      forced-color-adjust: none;
+      color: CanvasText;
+      background: Canvas;
+      border: 1px solid CanvasText;
+    }
+  }
+}
 /* Cards: the container every content block sits in. Solid is an opaque surface; glass is frosted where the browser can blur
    what is behind it and stays opaque everywhere else; hero is the big feature card with an aurora wash. */
 @layer k-components {
@@ -3036,6 +3086,165 @@
 
   .k-feed__more {
     margin-block-start: var(--k-space-3);
+  }
+}
+
+/* Home's "since your last visit" divider (S9-d): a row of the same timeline, centred text in the accent with a hairline either side. The words say
+   it, never the colour alone. */
+@layer k-components {
+  .k-feed__since {
+    display: flex;
+    align-items: center;
+    gap: var(--k-space-3);
+    padding-block: var(--k-space-1);
+    color: var(--k-accent-2);
+    font-size: var(--k-text-xs);
+    font-weight: 700;
+  }
+
+  .k-feed__since::before,
+  .k-feed__since::after {
+    content: "";
+    flex: 1;
+    block-size: 1px;
+    background-color: color-mix(in srgb, currentColor 50%, transparent);
+  }
+}
+/* Brief card (K/_BriefCard): one action card of Home's briefing. The whole card is one link; the call to action is a styled span, never a
+   nested control. A tone bar sits on the inline-start edge, and the tone is always also said in words (the top line and the title). */
+@layer k-components {
+  .k-brief {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: var(--k-space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-brief__card {
+    --k-tone: var(--k-accent-2);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--k-space-2);
+    block-size: 100%;
+    padding: var(--k-space-4);
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-radius-lg);
+    background: linear-gradient(160deg, color-mix(in srgb, var(--k-tone) 8%, var(--k-surface)), var(--k-surface) 60%);
+    color: var(--k-text);
+    text-decoration: none;
+    transition:
+      border-color var(--k-dur-fast) var(--k-ease-out),
+      transform var(--k-dur-fast) var(--k-ease-out);
+  }
+
+  .k-brief__card::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block: var(--k-space-4);
+    inline-size: 3px;
+    border-radius: var(--k-radius-pill);
+    background: var(--k-tone);
+  }
+
+  .k-brief__card:hover {
+    border-color: var(--k-line-strong);
+  }
+
+  .k-brief__card:active {
+    transform: scale(0.99);
+  }
+
+  .k-brief__card:focus-visible {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: 2px;
+  }
+
+  .k-brief__card[data-tone="battle"] {
+    --k-tone: var(--k-loss);
+  }
+
+  .k-brief__card[data-tone="info"] {
+    --k-tone: var(--k-info);
+  }
+
+  .k-brief__card[data-tone="gift"] {
+    --k-tone: var(--k-warn);
+  }
+
+  .k-brief__card[data-tone="win"] {
+    --k-tone: var(--k-win);
+  }
+
+  .k-brief__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--k-space-2);
+    color: var(--k-text-2);
+    font-size: var(--k-text-xs);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  :lang(ar) .k-brief__top {
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .k-brief__title {
+    display: block;
+    margin: 0;
+    font-size: var(--k-text-lg);
+    font-weight: 700;
+    line-height: var(--k-lh-snug);
+  }
+
+  .k-brief__meta {
+    display: block;
+    margin: 0;
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-brief__go {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    min-block-size: var(--k-tap);
+    margin-block-start: auto;
+    padding-inline: var(--k-space-4);
+    border: 1px solid var(--k-line-strong);
+    border-radius: var(--k-radius-pill);
+    background: var(--k-surface-glass);
+    font-size: var(--k-text-sm);
+    font-weight: 600;
+  }
+
+  .k-brief__go[data-filled] {
+    border-color: transparent;
+    background: var(--k-accent);
+    color: var(--k-on-accent);
+  }
+
+  @media (min-width: 64rem) {
+    .k-brief__card {
+      min-block-size: 10.5rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .k-brief__card {
+      transition: none;
+    }
+
+    .k-brief__card:active {
+      transform: none;
+    }
   }
 }
 /* Game art: hero portraits, gear icons, flags, avatars (K/_GameArt). Size with --k-gameart-size, ring with --k-gameart-tier (both set by the partial). */
@@ -5617,6 +5826,18 @@
     display: none;
   }
 
+  /* Phone: the Track button joins the actions row, so the hero gives back a little height to keep the roster in the first screen. */
+  @media (max-width: 639.98px) {
+    .k-ally-hero {
+      margin-block: var(--k-space-2);
+      padding-block: var(--k-space-2);
+    }
+
+    .k-ally-actions {
+      gap: var(--k-space-2);
+    }
+  }
+
   @media (min-width: 40rem) {
     .k-ally-actions__wide {
       display: contents;
@@ -7042,12 +7263,6 @@
     font-size: var(--k-text-sm);
   }
 
-  .k-home-stat-link {
-    display: block;
-    color: inherit;
-    text-decoration: none;
-    min-block-size: 44px;
-  }
 
   .k-home-note a {
     color: inherit;
@@ -7061,11 +7276,6 @@
     gap: var(--k-space-3);
   }
 
-  .k-home-invite {
-    padding: var(--k-space-3) var(--k-space-4);
-    border: 1px dashed var(--k-line-strong);
-    border-radius: var(--k-radius-md);
-  }
 
   /* The inline code chip (home, claim run, account). The gift card is the separate .k-code. */
   .k-code-chip {
@@ -7363,16 +7573,6 @@
     letter-spacing: -0.02em;
   }
 
-  .k-home-gift-icon {
-    display: grid;
-    flex: none;
-    place-items: center;
-    inline-size: 2.75rem;
-    block-size: 2.75rem;
-    border-radius: var(--k-radius-md);
-    background: color-mix(in srgb, var(--k-warn) 22%, var(--k-surface));
-    color: var(--k-text);
-  }
 
   .k-home-gift-action {
     display: flex;
@@ -7391,83 +7591,182 @@
     font-size: var(--k-text-sm);
   }
 
-  /* --- You --- */
-  .k-home-you-id {
+  /* --- My player --- */
+  .k-home-who {
     display: flex;
     align-items: center;
     gap: var(--k-space-3);
   }
 
-  .k-home-you-who {
+  .k-home-who-text {
     display: grid;
+    flex: 1;
     gap: var(--k-space-1);
     min-inline-size: 0;
   }
 
-  .k-home-you-name {
+  .k-home-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-2);
     font-size: var(--k-text-xl);
     font-weight: 700;
     overflow-wrap: anywhere;
   }
 
-  .k-home-you-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--k-space-1) var(--k-space-3);
+  .k-home-name a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .k-home-muted {
     color: var(--k-text-2);
     font-size: var(--k-text-sm);
   }
 
-  .k-home-figures {
-    display: grid;
-    gap: var(--k-space-4);
-    grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  .k-home-muted a {
+    color: inherit;
   }
 
-  .k-home-figures > * {
+  /* Three tiles side by side at every width (the mockup): the figure text is the tile's own, so they shrink with the card. */
+  .k-home-tiles {
     display: grid;
-    gap: var(--k-space-1);
-    align-content: start;
-    min-inline-size: 0;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--k-space-3);
   }
 
-  /* --- Feed --- */
-  .k-home-feed {
+  .k-home-tiles .k-stat__value {
+    font-size: var(--k-text-xl);
+  }
+
+  .k-home-verdicts {
     display: grid;
-    margin: 0 calc(var(--k-space-4) * -1);
+    gap: var(--k-space-2);
+    margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .k-home-feed-row {
-    align-items: flex-start;
+  .k-home-verdict {
+    display: flex;
+    align-items: baseline;
+    gap: var(--k-space-2);
+    font-size: var(--k-text-sm);
   }
 
-  .k-home-feed-title {
-    overflow-wrap: anywhere;
+  .k-home-verdict__glyph {
+    flex: none;
+    color: var(--k-text-2);
+  }
+
+  .k-home-verdict[data-severity="good"] .k-home-verdict__glyph {
+    color: var(--k-win);
+  }
+
+  .k-home-verdict[data-severity="warn"] .k-home-verdict__glyph {
+    color: var(--k-warn);
+  }
+
+  .k-home-verdict[data-severity="bad"] .k-home-verdict__glyph {
+    color: var(--k-loss);
+  }
+
+  .k-home-verdict__note {
+    display: block;
+    color: var(--k-text-2);
+  }
+
+  .k-home-notices {
+    display: grid;
+    gap: var(--k-space-3);
+    margin-block-end: var(--k-space-4);
+  }
+
+  .k-home-notice-form {
+    display: contents;
+  }
+
+  /* --- Gift card body: the ring beside the counts --- */
+  .k-home-gift-body {
+    display: flex;
+    align-items: center;
+    gap: var(--k-space-4);
+  }
+
+  .k-home-gift-text {
+    display: grid;
+    gap: var(--k-space-1);
+    min-inline-size: 0;
+  }
+
+  /* --- First run --- */
+  .k-home-first-form {
+    max-inline-size: 32rem;
+  }
+
+  .k-home-subtitle {
+    font-size: var(--k-text-md);
+    font-weight: 650;
+  }
+
+  .k-home-picks {
+    display: grid;
+    gap: var(--k-space-3);
+  }
+
+  .k-home-pick-list {
+    display: grid;
+    gap: var(--k-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-home-pick {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--k-space-3);
+    padding: var(--k-space-3) var(--k-space-4);
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-radius-md);
+    background: var(--k-surface);
+  }
+
+  .k-home-pick__who {
+    display: grid;
+    gap: var(--k-space-1);
+    min-inline-size: 0;
+  }
+
+  /* --- Coming up (the signed-out briefing) --- */
+  .k-home-coming-list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-home-coming {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-2) var(--k-space-3);
+    padding-block: var(--k-space-2);
+    border-block-end: 1px solid var(--k-line);
+  }
+
+  .k-home-coming__title {
+    flex: 1;
+    min-inline-size: 12rem;
     font-weight: 600;
   }
 
-  .k-home-feed-row .k-row__meta {
-    white-space: normal;
-  }
-
-  .k-home-feed-icon {
-    --_tone: var(--k-accent);
-    background: color-mix(in srgb, var(--_tone) 20%, var(--k-surface));
-    color: var(--k-text);
-  }
-
-  .k-home-feed-icon[data-tone="win"] {
-    --_tone: var(--k-win);
-  }
-
-  .k-home-feed-icon[data-tone="ember"] {
-    --_tone: var(--k-warn);
-  }
-
-  .k-home-feed-icon[data-tone="info"] {
-    --_tone: var(--k-info);
+  .k-home-coming time {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
   }
 
   /* --- Tools --- */
@@ -10036,6 +10335,36 @@
     font-weight: 700;
   }
 }
+
+@layer k-pages {
+  .k-notify-device-state {
+    display: grid;
+    gap: var(--k-space-3);
+    justify-items: start;
+  }
+
+  .k-notify-device-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--k-space-3);
+  }
+
+  .k-notify-devices {
+    display: grid;
+    gap: var(--k-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-notify-device {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--k-space-3);
+    padding-block: var(--k-space-2);
+  }
+}
 /* Faster verification (/account/verify): the code in large type and the line that says how the check went. Logical properties only. */
 @layer k-components {
   .k-verify-code {
@@ -10055,5 +10384,74 @@
   .k-verify-status {
     margin: 0;
     min-block-size: 1.5em;
+  }
+}
+/* My targets (S4-h): the list, its filters and the Track button. Small: cards, rows, chips and fields do the work. */
+@layer k-pages {
+  .k-tg-chips,
+  .k-tg-flags,
+  .k-tg-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-2);
+  }
+
+  .k-tg-sort {
+    display: flex;
+    align-items: end;
+    gap: var(--k-space-3);
+  }
+
+  .k-tg-item,
+  .k-tg-group {
+    display: grid;
+    gap: var(--k-space-2);
+  }
+
+  .k-tg-line,
+  .k-track__cap {
+    margin: 0;
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-tg-edit > summary,
+  .k-track > summary {
+    cursor: pointer;
+  }
+
+  .k-tg-edit > summary {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-tg-form,
+  .k-track__menu {
+    display: grid;
+    gap: var(--k-space-3);
+    padding-block-start: var(--k-space-3);
+  }
+
+  .k-tg-kinds {
+    display: grid;
+    gap: var(--k-space-2);
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .k-tg-kinds > legend {
+    padding: 0;
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-track {
+    display: inline-block;
+  }
+
+  .k-track > summary {
+    list-style: none;
   }
 }

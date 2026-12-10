@@ -12,6 +12,21 @@
     @if (Model.Sent)
     {
         <div data-removal-sent><partial name="K/_Notice" model='new KNoticeVm("success", (Model.Done ? L["RemovePlayer.Done"] : L["RemovePlayer.Sent"]).Value, null)' /></div>
+        @if (Model.Link is { } link)
+        {
+            var full = Context.Request.Scheme + "://" + Context.Request.Host + link.Path;
+            <k-card kind="glass" aria-labelledby="removal-link-title" data-removal-receipt>
+                <h2 id="removal-link-title" class="k-legal-title">@L["RemovePlayer.Receipt.Title"]</h2>
+                <p>@L["RemovePlayer.Receipt.Body"]</p>
+                <k-field label="@L["RemovePlayer.Receipt.Label"].Value" hint="@L["RemovePlayer.Receipt.Once"].Value">
+                    <input id="rm-link" type="text" readonly dir="ltr" autocomplete="off" value="@full" data-removal-link />
+                </k-field>
+                <div class="k-actions">
+                    <k-button kind="glass" data-copy="@full" data-removal-link-copy>@L["RemovePlayer.Receipt.Copy"]</k-button>
+                    <k-button kind="glass" href="@link.Path" data-removal-link-open>@L["RemovePlayer.Receipt.Open"]</k-button>
+                </div>
+            </k-card>
+        }
     }
     else
     {

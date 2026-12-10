@@ -73,9 +73,16 @@ public static class FeatureCatalog
         new("kvk.shield-status", "signed-in", FeatureGroups.KvK, Sensitivity: FeatureSensitivity.ShieldBurn),
         new("advisor.use", "signed-in", FeatureGroups.Tools),
         new("intel.search", "everyone", FeatureGroups.Intel),
+        // S4-h: My targets (/intel/targets). Not copied from history.watchlist: that key stays the owner's Featured list.
+        new("intel.targets", "signed-in", FeatureGroups.Intel),
         new("search.live-lookup", "signed-in", FeatureGroups.Intel),
         new("changelog.view", "everyone", FeatureGroups.Site),
         new("notifications.manage", "signed-in", FeatureGroups.Account),
+        // Added by S9-a: the personal Home ("My Command"). Hidden or not open to a visitor: that visitor gets the kingdom briefing.
+        new("me.dashboard", "signed-in", FeatureGroups.Account),
+        // S8-e: "What we hold about you" (/account/privacy). /privacy and the removal pages stay open to everyone, always.
+        new("account.privacy", "signed-in", FeatureGroups.Account),
+        new("notifications.push", "signed-in", FeatureGroups.Account),
     ];
 
     public static FeatureDefinition? Find(string? key) => All.FirstOrDefault(f => string.Equals(f.Key, key, StringComparison.Ordinal));

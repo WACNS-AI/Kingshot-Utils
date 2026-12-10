@@ -1,0 +1,72 @@
+@using System.Globalization
+@using Kingshot_Utils.Components
+@using Kingshot_Utils.Features.Home
+@using Kingshot_Utils.Localization
+@model FirstRunVm
+@*
+    First run (S9 section 4.10): a signed-in visitor with no linked player gets one field. An ID links through the same flow Account uses; a name lists the
+    stored matches and never links by itself (names are not unique). What the last submit said comes from a fixed set of flags in the query string.
+    The field carries data-me-field so the device hint can pre-fill it.
+*@
+@{
+    Html.UseModule("k/me"); // the device hint pre-fills data-me-field inputs
+    var resultKey = Model.Flag switch
+    {
+        "empty" => "Home.First.Empty",
+        "notfound" => "Home.First.NotFound",
+        "invalid" => "Home.First.Invalid",
+        "noname" => "Home.First.NoName",
+        _ => null,
+    };
+}
+<k-card kind="hero" class="k-home-hero k-home-first" aria-labelledby="first-run-title" data-first-run>
+    <p id="first-run-title" class="k-home-sub">@L["Home.First.Sub"]</p>
+    @if (!Model.Enabled)
+    {
+        <k-button href="/account#acct-player">@L["Home.First.Account"]</k-button>
+    }
+    else
+    {
+        @if (resultKey is not null)
+        {
+            <partial name="K/_Notice" model='new KNoticeVm("warn", resultKey == "Home.First.NoName" ? L[resultKey, Model.Query ?? ""].Value : L[resultKey, Model.LinkId ?? Model.Query ?? ""].Value, null)' />
+        }
+        @if (Model.Flag == "held")
+        {
+            <partial name="K/_Notice" model='new KNoticeVm("warn", L["Home.First.Held"].Value, "/account/claim?id=" + Uri.EscapeDataString(Model.LinkId ?? ""), L["Home.First.ClaimIt"].Value)' />
+        }
+        @if (Model.Flag == "pick" && Model.Matches.Count > 0)
+        {
+            <section class="k-home-picks" aria-labelledby="first-pick-title" data-first-run-picks>
+                <h3 id="first-pick-title" class="k-home-subtitle">@L["Home.First.Pick"]</h3>
+                <ul class="k-home-pick-list">
+                    @foreach (var m in Model.Matches)
+                    {
+                        <li class="k-home-pick">
+                            <div class="k-home-pick__who">
+                                <span class="k-home-name">@Html.GameName(m.Name)@if (m.Tag is { } t){<text> </text>@Html.AllianceTag(t)}</span>
+                                @if (m.Meta is { Length: > 0 } meta)
+                                {
+                                    <span class="k-home-muted" dir="auto">@meta</span>
+                                }
+                            </div>
+                            <form method="post" action="/home/link">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="q" value="@m.GovernorId" />
+                                <k-button type="submit" size="sm" kind="glass">@L["Home.First.ThisIsMe"]</k-button>
+                            </form>
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+        <form method="post" action="/home/link" class="k-home-form k-home-first-form" data-first-run-form>
+            @Html.AntiForgeryToken()
+            <k-field label="@L["Home.First.Label"]" hint="@L["Home.First.Hint"]">
+                <input id="first-run-q" name="q" type="text" dir="auto" maxlength="100" autocomplete="off" spellcheck="false"
+                       data-me-field="governorId" placeholder="@L["Home.First.Placeholder"]" value="@(Model.Flag == "pick" ? "" : null)" required />
+            </k-field>
+            <k-button type="submit">@L["Home.First.Submit"]</k-button>
+        </form>
+    }
+</k-card>

@@ -30,7 +30,7 @@
   <data name="Chronicle.Kind.Join" xml:space="preserve"><value>انضمام</value></data>
   <data name="Chronicle.Kind.Milestone" xml:space="preserve"><value>إنجاز</value></data>
   <data name="Footer.Unofficial" xml:space="preserve"><value>أداة غير رسمية صنعها لاعبون، ولا علاقة لها بشركة {0}.</value></data>
-  <data name="Home.Title" xml:space="preserve"><value>مملكتك في لمحة</value></data>
+  <data name="Home.Title" xml:space="preserve"><value>قيادتي</value></data>
   <data name="NotAvailable" xml:space="preserve"><value>غير متاح</value></data>
   <data name="Data.JustNow" xml:space="preserve"><value>حُدِّثت للتو</value></data>
   <data name="Data.UpdatedMinutes.One" xml:space="preserve"><value>آخر تحديث قبل دقيقة</value></data>
@@ -2771,13 +2771,10 @@
   <data name="HomeKc.Gift.Stopped.Cap" xml:space="preserve"><value>توقفنا بعد {0} رموز. اضغط استلام مرة أخرى للباقي.</value></data>
   <data name="HomeKc.Gift.Stopped.NotEligible" xml:space="preserve"><value>الاستلام من الرئيسية غير متاح لحسابك. استخدم صفحة رموز الهدايا.</value></data>
   <data name="HomeKc.Gift.Stopped.Busy" xml:space="preserve"><value>هناك عملية استلام قيد التنفيذ. انتظر قليلاً ثم تحقق.</value></data>
-  <data name="HomeKc.Feed.Title" xml:space="preserve"><value>موجز المعلومات</value></data>
+  <data name="Home.KingdomWatch.Title" xml:space="preserve"><value>رصد المملكة</value></data>
   <data name="HomeKc.Feed.Empty" xml:space="preserve"><value>لا جديد الآن.</value></data>
-  <data name="HomeKc.Feed.Code" xml:space="preserve"><value>رمز هدية جديد: {0}</value></data>
   <data name="HomeKc.Feed.Watch" xml:space="preserve"><value>{0} {1} هذا الأسبوع</value></data>
-  <data name="HomeKc.Feed.Source.Codes" xml:space="preserve"><value>رموز الهدايا</value></data>
   <data name="HomeKc.Feed.Source.Watchlist" xml:space="preserve"><value>قائمة المراقبة</value></data>
-  <data name="HomeKc.Feed.Source.Roster" xml:space="preserve"><value>القائمة · إشارات نشاط لا أوقات دخول</value></data>
   <data name="HomeKc.Age.Now" xml:space="preserve"><value>الآن</value></data>
   <data name="HomeKc.Tools.Title" xml:space="preserve"><value>أدوات التحالف</value></data>
   <data name="HomeKc.Tool.Roster" xml:space="preserve"><value>القائمة</value></data>
@@ -2789,11 +2786,6 @@
   <data name="HomeKc.Gift.Count.Few" xml:space="preserve"><value>{0} رموز هدايا مجانية</value></data>
   <data name="HomeKc.Gift.Count.Many" xml:space="preserve"><value>{0} رمز هدية مجاني</value></data>
   <data name="HomeKc.Gift.Count.Other" xml:space="preserve"><value>{0} رمز هدية مجاني</value></data>
-  <data name="HomeKc.Feed.Quiet.One" xml:space="preserve"><value>عضو واحد هادئ منذ {1}+ أيام</value></data>
-  <data name="HomeKc.Feed.Quiet.Two" xml:space="preserve"><value>عضوان هادئان منذ {1}+ أيام</value></data>
-  <data name="HomeKc.Feed.Quiet.Few" xml:space="preserve"><value>{0} أعضاء هادئون منذ {1}+ أيام</value></data>
-  <data name="HomeKc.Feed.Quiet.Many" xml:space="preserve"><value>{0} عضواً هادئاً منذ {1}+ أيام</value></data>
-  <data name="HomeKc.Feed.Quiet.Other" xml:space="preserve"><value>{0} عضواً هادئاً منذ {1}+ أيام</value></data>
   <data name="HomeKc.Age.Minutes.One" xml:space="preserve"><value>قبل دقيقة</value></data>
   <data name="HomeKc.Age.Minutes.Two" xml:space="preserve"><value>قبل دقيقتين</value></data>
   <data name="HomeKc.Age.Minutes.Few" xml:space="preserve"><value>قبل {0} دقائق</value></data>
@@ -4028,6 +4020,9 @@
   <data name="Insight.Rel.Faster" xml:space="preserve"><value>أسرع من وسيط المملكة (+{pts} نقطة)</value></data>
   <data name="Insight.Rel.Slower" xml:space="preserve"><value>أبطأ من وسيط المملكة ({pts} نقطة)</value></data>
   <data name="Insight.Rel.Inline" xml:space="preserve"><value>مماثل للمملكة</value></data>
+  <data name="Insight.Metric.power" xml:space="preserve"><value>القوة</value></data>
+  <data name="Insight.Metric.kills" xml:space="preserve"><value>القتلى</value></data>
+  <data name="Insight.Metric.tc_level" xml:space="preserve"><value>مستوى مركز المدينة</value></data>
   <data name="Insight.Pct.Top" xml:space="preserve"><value>ضمن أعلى {top}٪ في المملكة {kid} حسب {metric}</value></data>
   <data name="Insight.Pct.Above" xml:space="preserve"><value>أعلى من {pct}٪ من اللاعبين في المملكة {kid}</value></data>
   <data name="Insight.Pct.Outside" xml:space="preserve"><value>خارج أفضل 100 في المملكة {kid}</value></data>
@@ -4049,9 +4044,6 @@
   <data name="Insight.Compare.Even" xml:space="preserve"><value>قتال متكافئ</value></data>
   <data name="Insight.Compare.Favoured" xml:space="preserve"><value>{name} مرجّح بالقوة والأعضاء النشطين</value></data>
   <data name="Insight.Lead" xml:space="preserve"><value>نتقدم {home}–{opp}</value></data>
-  <data name="Insight.Metric.power" xml:space="preserve"><value>القوة</value></data>
-  <data name="Insight.Metric.kills" xml:space="preserve"><value>القتلى</value></data>
-  <data name="Insight.Metric.tc_level" xml:space="preserve"><value>مستوى مركز المدينة</value></data>
   <!-- Insights: feature keys (S2-3) -->
   <data name="Feature.insights.verdicts.Name" xml:space="preserve"><value>سطور الأحكام</value></data>
   <data name="Feature.insights.verdicts.Description" xml:space="preserve"><value>سطور أحكام قصيرة ورسوم مصغرة في صفحات اللاعب والتحالف والمملكة.</value></data>
@@ -5159,6 +5151,7 @@
   <data name="Nav.WhatsNew" xml:space="preserve"><value>ما الجديد</value></data>
   <data name="Nav.NewDot" xml:space="preserve"><value>جديد</value></data>
   <data name="Page.whats-new.Words" xml:space="preserve"><value>ما الجديد, جديد, سجل التغييرات, أخبار, تحديثات</value></data>
+  <data name="Page.admin-targetsfeeds.Words" xml:space="preserve"><value>أهداف, خلاصات, قائمة المتابعة, حسابات, لقطات, تحديث</value></data>
   <data name="Page.admin-changelog.Words" xml:space="preserve"><value>سجل التغييرات, ما الجديد, أخبار, تحديثات</value></data>
   <data name="Admin.Tab.Changelog" xml:space="preserve"><value>سجل التغييرات</value></data>
   <data name="Feature.changelog.view.Name" xml:space="preserve"><value>صفحة ما الجديد</value></data>
@@ -5552,6 +5545,8 @@
   <data name="GiftCodes.Receipts.List" xml:space="preserve"><value>الرموز التي تمت المطالبة بها لك</value></data>
   <data name="Feature.notifications.manage.Name" xml:space="preserve"><value>الإشعارات</value></data>
   <data name="Feature.notifications.manage.Description" xml:space="preserve"><value>صفحة الإشعارات: صندوق التنبيهات واختيار التنبيهات التي تصلك وساعات الهدوء وخصوصية شاشة القفل.</value></data>
+  <data name="Feature.account.privacy.Name" xml:space="preserve"><value>ما نحتفظ به عنك</value></data>
+  <data name="Feature.account.privacy.Description" xml:space="preserve"><value>الصفحة /account/privacy: ما يحفظه الموقع عن المستخدم المسجّل، وأزرار المسح، وخيار إخفاء اللاعب.</value></data>
   <data name="Page.notifications.Words" xml:space="preserve"><value>إشعارات, تنبيهات, صندوق, رسائل, ساعات الهدوء, إعدادات</value></data>
   <data name="Notify.Setting.InboxPageSize" xml:space="preserve"><value>حجم صفحة الصندوق</value></data>
   <data name="Notify.Setting.InboxPageSize.Help" xml:space="preserve"><value>عدد التنبيهات في صفحة واحدة من صندوق المستخدم.</value></data>
@@ -5818,6 +5813,969 @@
   <data name="Settings.Def.kvk.dossier.targets_shown.Help" xml:space="preserve"><value>عدد الأهداف المؤكدة التي تعرضها قائمة من تهاجم.</value></data>
   <data name="Settings.Def.kvk.dossier.show_burning.Label" xml:space="preserve"><value>إبقاء اللاعبين المحترقين</value></data>
   <data name="Settings.Def.kvk.dossier.show_burning.Help" xml:space="preserve"><value>يُبقي اللاعبين الذين تحترق مدنهم في قائمة من تهاجم مع علامة لهب. عند الإيقاف يُحذفون.</value></data>
+  <data name="Targets.Title" xml:space="preserve"><value>أهدافي</value></data>
+  <data name="Targets.Lede" xml:space="preserve"><value>اللاعبون والتحالفات والممالك التي تتابعها، مع ملاحظة ومجموعة لكل هدف. أنت فقط ترى هذه القائمة.</value></data>
+  <data name="Targets.Count" xml:space="preserve"><value>{0} من {1}</value></data>
+  <data name="Targets.AtCap" xml:space="preserve"><value>أنت تتابع {0} من {1}. أزل هدفًا لتضيف آخر.</value></data>
+  <data name="Targets.Add" xml:space="preserve"><value>إضافة هدف</value></data>
+  <data name="Targets.Featured" xml:space="preserve"><value>المميّزون في الرئيسية</value></data>
+  <data name="Targets.Empty" xml:space="preserve"><value>أنت لا تتابع أحدًا بعد. تابع لاعبًا أو تحالفًا أو مملكة من صفحته أو من البحث.</value></data>
+  <data name="Targets.Empty.Find" xml:space="preserve"><value>افتح بحث الاستخبارات</value></data>
+  <data name="Targets.EmptyFilter" xml:space="preserve"><value>لا يوجد هدف يطابق هذا الفلتر.</value></data>
+  <data name="Targets.Filter.Kind" xml:space="preserve"><value>تصفية حسب النوع</value></data>
+  <data name="Targets.Filter.Group" xml:space="preserve"><value>تصفية حسب المجموعة</value></data>
+  <data name="Targets.Filter.All" xml:space="preserve"><value>الكل</value></data>
+  <data name="Targets.Filter.AllGroups" xml:space="preserve"><value>كل المجموعات</value></data>
+  <data name="Targets.Filter.Ungrouped" xml:space="preserve"><value>بدون مجموعة</value></data>
+  <data name="Targets.Filter.Clear" xml:space="preserve"><value>عرض كل الأهداف</value></data>
+  <data name="Targets.Kinds.Player" xml:space="preserve"><value>اللاعبون</value></data>
+  <data name="Targets.Kinds.Alliance" xml:space="preserve"><value>التحالفات</value></data>
+  <data name="Targets.Kinds.Kingdom" xml:space="preserve"><value>الممالك</value></data>
+  <data name="Targets.Kind.Player" xml:space="preserve"><value>لاعب</value></data>
+  <data name="Targets.Kind.Alliance" xml:space="preserve"><value>تحالف</value></data>
+  <data name="Targets.Kind.Kingdom" xml:space="preserve"><value>مملكة</value></data>
+  <data name="Targets.Title.Player" xml:space="preserve"><value>اللاعب {0}</value></data>
+  <data name="Targets.Title.Kingdom" xml:space="preserve"><value>المملكة {0}</value></data>
+  <data name="Targets.Power" xml:space="preserve"><value>القوة {0}</value></data>
+  <data name="Targets.Flat" xml:space="preserve"><value>بلا تغيّر</value></data>
+  <data name="Targets.LastChange" xml:space="preserve"><value>آخر تغيّر: {0}، {1}</value></data>
+  <data name="Targets.Ago.Today" xml:space="preserve"><value>اليوم</value></data>
+  <data name="Targets.Change.power_up" xml:space="preserve"><value>ارتفاع القوة</value></data>
+  <data name="Targets.Change.power_down" xml:space="preserve"><value>انخفاض القوة</value></data>
+  <data name="Targets.Change.kills_jump" xml:space="preserve"><value>قفزة في القتلى</value></data>
+  <data name="Targets.Change.tc_up" xml:space="preserve"><value>ترقية المركز</value></data>
+  <data name="Targets.Change.rename" xml:space="preserve"><value>تغيير الاسم</value></data>
+  <data name="Targets.Change.alliance_join" xml:space="preserve"><value>انضمام إلى تحالف</value></data>
+  <data name="Targets.Change.alliance_leave" xml:space="preserve"><value>مغادرة تحالف</value></data>
+  <data name="Targets.Change.alliance_move" xml:space="preserve"><value>تغيير التحالف</value></data>
+  <data name="Targets.Change.transfer" xml:space="preserve"><value>انتقال بين الممالك</value></data>
+  <data name="Targets.Change.member_joined" xml:space="preserve"><value>انضمام عضو</value></data>
+  <data name="Targets.Change.member_left" xml:space="preserve"><value>مغادرة عضو</value></data>
+  <data name="Targets.Change.member_promoted" xml:space="preserve"><value>ترقية عضو</value></data>
+  <data name="Targets.Change.member_demoted" xml:space="preserve"><value>تخفيض رتبة عضو</value></data>
+  <data name="Targets.Change.alliance_renamed" xml:space="preserve"><value>تغيير اسم التحالف</value></data>
+  <data name="Targets.Change.power_swing" xml:space="preserve"><value>تقلّب القوة</value></data>
+  <data name="Targets.Change.other" xml:space="preserve"><value>تغيّر</value></data>
+  <data name="Targets.NoData" xml:space="preserve"><value>لا بيانات منذ {0} يومًا</value></data>
+  <data name="Targets.NeverRead" xml:space="preserve"><value>لم نقرأ هذا الهدف بعد. سيُضاف إلى تحديث الليلة.</value></data>
+  <data name="Targets.NotDaily" xml:space="preserve"><value>لا يُحدَّث يوميًا</value></data>
+  <data name="Targets.AlertsOff" xml:space="preserve"><value>التنبيهات متوقفة</value></data>
+  <data name="Targets.Sort" xml:space="preserve"><value>ترتيب حسب</value></data>
+  <data name="Targets.Sort.added" xml:space="preserve"><value>الأحدث إضافة</value></data>
+  <data name="Targets.Sort.power" xml:space="preserve"><value>القوة</value></data>
+  <data name="Targets.Sort.delta" xml:space="preserve"><value>تغيّر 7 أيام</value></data>
+  <data name="Targets.Sort.name" xml:space="preserve"><value>الاسم</value></data>
+  <data name="Targets.Sort.lastchange" xml:space="preserve"><value>آخر تغيّر</value></data>
+  <data name="Targets.Sort.Apply" xml:space="preserve"><value>رتّب</value></data>
+  <data name="Targets.Edit" xml:space="preserve"><value>تعديل</value></data>
+  <data name="Targets.Note" xml:space="preserve"><value>ملاحظة</value></data>
+  <data name="Targets.Group" xml:space="preserve"><value>المجموعة</value></data>
+  <data name="Targets.NewGroup" xml:space="preserve"><value>مجموعة جديدة</value></data>
+  <data name="Targets.Alerts" xml:space="preserve"><value>تنبيهات هذا الهدف</value></data>
+  <data name="Targets.Setting.AlertsPanelRows" xml:space="preserve"><value>التنبيهات المعروضة في أهدافي</value></data>
+  <data name="Targets.Setting.AlertsPanelRowsHelp" xml:space="preserve"><value>عدد أحدث تنبيهات العضو التي تعرضها اللوحة فوق القائمة (الجديدة أولًا ثم السابقة). القيمة 0 تخفي اللوحة.</value></data>
+  <data name="Targets.Save" xml:space="preserve"><value>حفظ</value></data>
+  <data name="Targets.Refresh" xml:space="preserve"><value>حدّث الآن</value></data>
+  <data name="Targets.Stop" xml:space="preserve"><value>إيقاف المتابعة</value></data>
+  <data name="Targets.Groups" xml:space="preserve"><value>المجموعات</value></data>
+  <data name="Targets.GroupName" xml:space="preserve"><value>اسم المجموعة</value></data>
+  <data name="Targets.Rename" xml:space="preserve"><value>إعادة تسمية</value></data>
+  <data name="Targets.DeleteGroup" xml:space="preserve"><value>حذف المجموعة</value></data>
+  <data name="Targets.CreateGroup" xml:space="preserve"><value>إنشاء مجموعة</value></data>
+  <data name="Targets.Group.KvkOpponent" xml:space="preserve"><value>خصم حرب الممالك</value></data>
+  <data name="Targets.Group.Recruit" xml:space="preserve"><value>تجنيد</value></data>
+  <data name="Targets.Group.Rival" xml:space="preserve"><value>منافس</value></data>
+  <data name="Targets.Notice.Saved" xml:space="preserve"><value>تم الحفظ.</value></data>
+  <data name="Targets.Notice.Bulk" xml:space="preserve"><value>أُضيف {0}. كان {1} متابَعًا من قبل. لم يتسع {2} ضمن حدّك.</value></data>
+  <data name="Targets.Notice.Missing" xml:space="preserve"><value>هذا الهدف لم يعد في قائمتك.</value></data>
+  <data name="Targets.Notice.Slow" xml:space="preserve"><value>تُغيّر الأهداف بسرعة كبيرة. حاول مجددًا بعد قليل.</value></data>
+  <data name="Targets.Notice.Invalid" xml:space="preserve"><value>لا يمكن استخدام هذه القيمة.</value></data>
+  <data name="Targets.Notice.Groups" xml:space="preserve"><value>بلغت الحد الأقصى للمجموعات.</value></data>
+  <data name="Targets.Notice.Taken" xml:space="preserve"><value>لديك مجموعة بهذا الاسم من قبل.</value></data>
+  <data name="Targets.Notice.Cap" xml:space="preserve"><value>أنت تتابع {0} من {1}. أزل هدفًا لتضيف آخر.</value></data>
+  <data name="Targets.Notice.Hidden" xml:space="preserve"><value>لا يمكن متابعة هذا اللاعب.</value></data>
+  <data name="Track.Add" xml:space="preserve"><value>تابع</value></data>
+  <data name="Track.Tracking" xml:space="preserve"><value>متابَع</value></data>
+  <data name="Track.Edit" xml:space="preserve"><value>تعديل</value></data>
+  <data name="Track.Stop" xml:space="preserve"><value>إيقاف المتابعة</value></data>
+  <data name="Track.AtCap" xml:space="preserve"><value>أنت تتابع {0} من {1}. أزل هدفًا لتضيف آخر.</value></data>
+  <data name="Track.Manage" xml:space="preserve"><value>أهدافي</value></data>
+  <data name="Feature.intel.targets.Name" xml:space="preserve"><value>أهدافي</value></data>
+  <data name="Feature.intel.targets.Description" xml:space="preserve"><value>القائمة الشخصية للاعبين والتحالفات والممالك التي يتابعها العضو، مع ملاحظات ومجموعات. قائمة المميّزين في الرئيسية إعداد منفصل (history.watchlist).</value></data>
+  <data name="Admin.Tab.TargetsFeeds" xml:space="preserve"><value>الأهداف والخلاصات</value></data>
+  <data name="Admin.TargetsFeeds.Title" xml:space="preserve"><value>الأهداف والخلاصات</value></data>
+  <data name="Admin.TargetsFeeds.Help" xml:space="preserve"><value>حدود أهدافي: كم هدفًا يتابع العضو، وما يحدّثه العمل اليومي لهم، وخلاصة التغييرات واللوحات المرتبطة بها.</value></data>
+  <data name="Admin.TargetsFeeds.Tracked" xml:space="preserve"><value>ما يتابعه الأعضاء</value></data>
+  <data name="Admin.TargetsFeeds.Row" xml:space="preserve"><value>{0} متابَع، الحد {1}</value></data>
+  <data name="Admin.TargetsFeeds.Players" xml:space="preserve"><value>اللاعبون</value></data>
+  <data name="Admin.TargetsFeeds.Alliances" xml:space="preserve"><value>التحالفات</value></data>
+  <data name="Admin.TargetsFeeds.Kingdoms" xml:space="preserve"><value>الممالك</value></data>
+  <data name="Admin.TargetsFeeds.TargetsGroup" xml:space="preserve"><value>أهدافي</value></data>
+  <data name="Admin.TargetsFeeds.ChangesGroup" xml:space="preserve"><value>خلاصة التغييرات</value></data>
+  <data name="Quota.Consumer.Targets" xml:space="preserve"><value>التحديث اليومي لأهدافي</value></data>
+  <data name="Quota.Targets.Freq.Daily" xml:space="preserve"><value>مرة يوميًا لكل لاعب وتحالف ومملكة متابَعة، حتى الحدود</value></data>
+  <data name="Targets.Setting.MaxPerUser" xml:space="preserve"><value>عدد الأهداف لكل عضو</value></data>
+  <data name="Targets.Setting.MaxPerUserHelp" xml:space="preserve"><value>أكبر عدد من اللاعبين والتحالفات والممالك يمكن لعضو واحد متابعته.</value></data>
+  <data name="Targets.Setting.MaxPerUserByPlan" xml:space="preserve"><value>حدود أكبر حسب الخطة</value></data>
+  <data name="Targets.Setting.MaxPerUserByPlanHelp" xml:space="preserve"><value>خريطة JSON من مفتاح الخطة إلى رقم، مثل supporter و200. يمكن للخطة رفع الحد فقط، لا خفضه.</value></data>
+  <data name="Targets.Setting.MaxPerUserByPlanInvalid" xml:space="preserve"><value>استخدم كائنًا من مفاتيح الخطط وأعدادًا صحيحة من 1 إلى 1000.</value></data>
+  <data name="Targets.Setting.NoteMaxChars" xml:space="preserve"><value>طول الملاحظة</value></data>
+  <data name="Targets.Setting.NoteMaxCharsHelp" xml:space="preserve"><value>أطول ملاحظة يمكن للعضو كتابتها على هدف. القيمة 0 تُوقف الملاحظات.</value></data>
+  <data name="Targets.Setting.NotePreviewChars" xml:space="preserve"><value>طول معاينة الملاحظة</value></data>
+  <data name="Targets.Setting.NotePreviewCharsHelp" xml:space="preserve"><value>كم من الملاحظة تعرضه القائمة قبل «اضغط للتوسيع».</value></data>
+  <data name="Targets.Setting.SuggestedGroups" xml:space="preserve"><value>أسماء المجموعات المقترحة</value></data>
+  <data name="Targets.Setting.SuggestedGroupsHelp" xml:space="preserve"><value>أسماء تُقترح على الأعضاء عند إنشاء مجموعة. اكتب res:Key لعرض اسم بلغة القارئ من مورد، أو نصًا عاديًا لعرضه كما هو.</value></data>
+  <data name="Targets.Setting.SuggestedGroupsInvalid" xml:space="preserve"><value>يجب أن يحوي كل اسم نصًا وألا يزيد عن 80 حرفًا.</value></data>
+  <data name="Targets.Setting.GroupsMaxPerUser" xml:space="preserve"><value>عدد المجموعات لكل عضو</value></data>
+  <data name="Targets.Setting.GroupsMaxPerUserHelp" xml:space="preserve"><value>أكبر عدد من المجموعات يمكن لعضو واحد إنشاؤه.</value></data>
+  <data name="Targets.Setting.PageSize" xml:space="preserve"><value>الصفوف في الصفحة</value></data>
+  <data name="Targets.Setting.PageSizeHelp" xml:space="preserve"><value>كم هدفًا تعرضه قائمة أهدافي في الصفحة.</value></data>
+  <data name="Targets.Setting.TrackedPlayersCap" xml:space="preserve"><value>اللاعبون المحدَّثون يوميًا</value></data>
+  <data name="Targets.Setting.TrackedPlayersCapHelp" xml:space="preserve"><value>أكبر عدد من اللاعبين المتابَعين يحدّثهم العمل اليومي، والأكثر متابعة أولًا. القيمة 0 لا تحدّث أحدًا.</value></data>
+  <data name="Targets.Setting.TrackedAlliancesCap" xml:space="preserve"><value>التحالفات المحدَّثة يوميًا</value></data>
+  <data name="Targets.Setting.TrackedAlliancesCapHelp" xml:space="preserve"><value>أكبر عدد من التحالفات المتابَعة يحدّثها العمل اليومي. القيمة 0 لا تحدّث أيًّا منها.</value></data>
+  <data name="Targets.Setting.TrackedKingdomsCap" xml:space="preserve"><value>الممالك المحدَّثة يوميًا</value></data>
+  <data name="Targets.Setting.TrackedKingdomsCapHelp" xml:space="preserve"><value>أكبر عدد من الممالك المتابَعة يحدّثها العمل اليومي. القيمة 0 لا تحدّث أيًّا منها.</value></data>
+  <data name="Targets.Setting.AddManyMax" xml:space="preserve"><value>أكبر عدد يُضاف دفعة واحدة</value></data>
+  <data name="Targets.Setting.AddManyMaxHelp" xml:space="preserve"><value>أكبر عدد من المعرّفات يضيفه طلب «تابع المحدد» الواحد، والباقي يُتجاهل.</value></data>
+  <data name="Targets.Setting.DeadAfterDays" xml:space="preserve"><value>أيام بلا بيانات قبل التحذير</value></data>
+  <data name="Targets.Setting.DeadAfterDaysHelp" xml:space="preserve"><value>بعد هذا العدد من الأيام بلا بيانات جديدة يعرض الهدف «لا بيانات منذ N يومًا». لا يُحذف تلقائيًا.</value></data>
+  <data name="Targets.Setting.AlertsKeepDays" xml:space="preserve"><value>أيام حفظ التنبيهات</value></data>
+  <data name="Targets.Setting.AlertsKeepDaysHelp" xml:space="preserve"><value>التنبيهات الأقدم من هذا تُحذف بالعمل اليومي.</value></data>
+  <data name="Targets.Setting.ChangesPerHour" xml:space="preserve"><value>التغييرات لكل عضو في الساعة</value></data>
+  <data name="Targets.Setting.ChangesPerHourHelp" xml:space="preserve"><value>كم مرة يمكن للعضو إضافة الأهداف والمجموعات أو تعديلها أو نقلها أو إزالتها في الساعة.</value></data>
+  <data name="Targets.Setting.CoverageCacheSeconds" xml:space="preserve"><value>ذاكرة تغطية التحديث</value></data>
+  <data name="Targets.Setting.CoverageCacheSecondsHelp" xml:space="preserve"><value>كم تتذكر القائمة الأهداف التي يحدّثها العمل اليومي (لعلامة «لا يُحدَّث يوميًا»).</value></data>
+  <data name="Targets.Setting.AlertPctDefault" xml:space="preserve"><value>نسبة التنبيه الافتراضية</value></data>
+  <data name="Targets.Setting.AlertPctDefaultHelp" xml:space="preserve"><value>أصغر تغيّر في القوة (نسبة مئوية) ينبّه العضو حين لا يحدد نسبته لهدف.</value></data>
+  <data name="Targets.Setting.AlertPctMin" xml:space="preserve"><value>أدنى نسبة يحددها العضو</value></data>
+  <data name="Targets.Setting.AlertPctMinHelp" xml:space="preserve"><value>أدنى نسبة يمكن للعضو كتابتها لهدف. كلما قلّت زادت التنبيهات.</value></data>
+  <data name="Targets.Setting.AlertPctMax" xml:space="preserve"><value>أعلى نسبة يحددها العضو</value></data>
+  <data name="Targets.Setting.AlertPctMaxHelp" xml:space="preserve"><value>أعلى نسبة يمكن للعضو كتابتها لهدف.</value></data>
+  <data name="Targets.Setting.AlertMinPower" xml:space="preserve"><value>أصغر تغيّر في القوة ينبّه</value></data>
+  <data name="Targets.Setting.AlertMinPowerHelp" xml:space="preserve"><value>يجب أن يبلغ تغيّر قوة اللاعب هذا العدد من النقاط على الأقل لينبّه، فلا تمتلئ القائمة بتغيّرات صغيرة.</value></data>
+  <data name="Targets.Setting.AlertRosterMaxPerDay" xml:space="preserve"><value>تنبيهات القائمة لكل تحالف في اليوم</value></data>
+  <data name="Targets.Setting.AlertRosterMaxPerDayHelp" xml:space="preserve"><value>انضمام الأعضاء إلى تحالف تتابعه أو مغادرتهم: تُعرض هذه الأسطر في اليوم والباقي يصير «و n أخرى» ولا يُرسَل.</value></data>
+  <data name="Targets.Setting.AlertsPerUserPerDay" xml:space="preserve"><value>تنبيهات تُرسل لكل عضو يوميًا</value></data>
+  <data name="Targets.Setting.AlertsPerUserPerDayHelp" xml:space="preserve"><value>بعد هذا العدد في يوم UTC تبقى التنبيهات التالية في الصفحة ولا تُرسل كإشعارات.</value></data>
+  <data name="Targets.Setting.TrackedCacheSeconds" xml:space="preserve"><value>تحديث مجموعة المتابَعين</value></data>
+  <data name="Targets.Setting.TrackedCacheSecondsHelp" xml:space="preserve"><value>كم تثق أداة مطابقة التنبيهات بقائمة اللاعبين والتحالفات والممالك المتابَعة قبل أن تقرأها من جديد (إضافة هدف أو حذفه يحدّثها فورًا).</value></data>
+  <data name="Targets.Setting.AlertKingdomDays" xml:space="preserve"><value>نافذة فحص قوة المملكة</value></data>
+  <data name="Targets.Setting.AlertKingdomDaysHelp" xml:space="preserve"><value>كم يومًا للخلف يقرأ الفحص اليومي لقوة المملكة، فلا تفوته لقطة حُفظت متأخرة.</value></data>
+  <data name="Targets.Alerts.Title" xml:space="preserve"><value>التنبيهات</value></data>
+  <data name="Targets.Alerts.TitleHelp" xml:space="preserve"><value>ما تغيّر في اللاعبين والتحالفات والممالك التي تتابعها.</value></data>
+  <data name="Targets.Alerts.New" xml:space="preserve"><value>جديد</value></data>
+  <data name="Targets.Alerts.Empty" xml:space="preserve"><value>لا تنبيهات بعد. حين يتغيّر شيء تتابعه يظهر هنا. يمكنك اختيار ما يُحتسب من نافذة تعديل كل هدف.</value></data>
+  <data name="Targets.Alerts.NewHeading" xml:space="preserve"><value>جديد</value></data>
+  <data name="Targets.Alerts.EarlierHeading" xml:space="preserve"><value>سابقًا</value></data>
+  <data name="Targets.Alerts.MarkRead" xml:space="preserve"><value>تعليم الكل كمقروء</value></data>
+  <data name="Targets.AlertRules" xml:space="preserve"><value>ما الذي ينبّهك</value></data>
+  <data name="Targets.AlertPct" xml:space="preserve"><value>أصغر تغيّر في القوة (%)</value></data>
+  <data name="Targets.AlertPct.Hint" xml:space="preserve"><value>اتركه فارغًا لاستخدام نسبة الموقع ({0}%). بين {1}% و{2}%.</value></data>
+  <data name="Targets.AlertKind.PowerMove" xml:space="preserve"><value>تغيّرات القوة</value></data>
+  <data name="Targets.AlertKind.AllianceMove" xml:space="preserve"><value>الانضمام إلى تحالف أو مغادرته</value></data>
+  <data name="Targets.AlertKind.Transfer" xml:space="preserve"><value>الانتقال بين الممالك</value></data>
+  <data name="Targets.AlertKind.Rename" xml:space="preserve"><value>تغيير الأسماء</value></data>
+  <data name="Targets.AlertKind.TownCenter" xml:space="preserve"><value>ترقيات مركز المدينة</value></data>
+  <data name="Targets.AlertKind.Roster" xml:space="preserve"><value>انضمام الأعضاء ومغادرتهم</value></data>
+  <data name="Targets.AlertKind.PowerSwing" xml:space="preserve"><value>تقلّبات القوة</value></data>
+  <data name="Targets.Alert.PowerUp" xml:space="preserve"><value>ارتفعت قوة {0} بنسبة {1} ({2})</value></data>
+  <data name="Targets.Alert.PowerDown" xml:space="preserve"><value>انخفضت قوة {0} بنسبة {1} ({2})</value></data>
+  <data name="Targets.Alert.Rename" xml:space="preserve"><value>غُيّر الاسم من {0} إلى {1}</value></data>
+  <data name="Targets.Alert.AllianceJoin" xml:space="preserve"><value>انضم {0} إلى {1}</value></data>
+  <data name="Targets.Alert.AllianceLeave" xml:space="preserve"><value>غادر {0} تحالف {1}</value></data>
+  <data name="Targets.Alert.AllianceMove" xml:space="preserve"><value>انتقل {0} من {1} إلى {2}</value></data>
+  <data name="Targets.Alert.Transfer" xml:space="preserve"><value>انتقل {0} من المملكة {1} إلى المملكة {2}</value></data>
+  <data name="Targets.Alert.TransferKingdom" xml:space="preserve"><value>انتقل لاعب من المملكة {0} إلى المملكة {1}</value></data>
+  <data name="Targets.Alert.TcUp" xml:space="preserve"><value>بلغ {0} مستوى مركز المدينة {1}</value></data>
+  <data name="Targets.Alert.MemberJoined" xml:space="preserve"><value>انضم عضو إلى {0}</value></data>
+  <data name="Targets.Alert.MemberLeft" xml:space="preserve"><value>غادر عضو {0}</value></data>
+  <data name="Targets.Alert.OtherKind" xml:space="preserve"><value>تغيّر {0}</value></data>
+  <data name="Targets.Alert.More" xml:space="preserve"><value>و{0} تغييرات أخرى في قائمة {1}</value></data>
+  <data name="Home.Me.Title" xml:space="preserve"><value>لاعبي</value></data>
+  <data name="Home.Me.MayBeOld" xml:space="preserve"><value>قد تكون قديمة.</value></data>
+  <data name="Home.Me.Failed" xml:space="preserve"><value>تعذّر تحميل لاعبك الآن. باقي الصفحة سليم.</value></data>
+  <data name="Home.Me.OptedOut" xml:space="preserve"><value>استبعدتَ {0} من الموقع. لا نحتفظ بأي إحصاءات لهذا اللاعب.</value></data>
+  <data name="Home.Me.PrivacyLink" xml:space="preserve"><value>إعدادات الخصوصية</value></data>
+  <data name="Home.Me.RingLabelTop" xml:space="preserve"><value>ضمن أعلى {0}% في المملكة {1} من حيث القوة</value></data>
+  <data name="Home.Me.RingLabelAbove" xml:space="preserve"><value>أعلى من {0}% من اللاعبين في المملكة {1}</value></data>
+  <data name="Home.Me.RingTop" xml:space="preserve"><value>الأعلى في K{0}</value></data>
+  <data name="Home.Me.RingAbove" xml:space="preserve"><value>تتفوق عليهم في K{0}</value></data>
+  <data name="Home.Me.Outside" xml:space="preserve"><value>خارج أفضل 100</value></data>
+  <data name="Home.Me.NotRead" xml:space="preserve"><value>لم نقرأ لاعبك بعد. سيُضاف إلى تحديث الليلة.</value></data>
+  <data name="Home.Me.InAlliance" xml:space="preserve"><value>في التحالف</value></data>
+  <data name="Home.Me.Of" xml:space="preserve"><value>من {0} في {1}</value></data>
+  <data name="Home.Me.NoAlliance" xml:space="preserve"><value>بلا تحالف</value></data>
+  <data name="Home.Me.ThirtyDays" xml:space="preserve"><value>30 يومًا</value></data>
+  <data name="Home.Me.Power7d" xml:space="preserve"><value>{0} في 7 أيام</value></data>
+  <data name="Home.Me.Faster" xml:space="preserve"><value>أسرع من وسيط K{0}</value></data>
+  <data name="Home.Me.Slower" xml:space="preserve"><value>أبطأ من وسيط K{0}</value></data>
+  <data name="Home.Me.Inline" xml:space="preserve"><value>مثل وسيط K{0}</value></data>
+  <data name="Home.Me.Plain" xml:space="preserve"><value>خلال آخر 30 يومًا</value></data>
+  <data name="Home.Advisor.Next" xml:space="preserve"><value>المستشار، الخطوة التالية:</value></data>
+  <data name="Home.Advisor.Start" xml:space="preserve"><value>أخبر المستشار بمستوى مركز المدينة لتحصل على ترقيتك التالية.</value></data>
+  <data name="Home.Advisor.Open" xml:space="preserve"><value>افتح المستشار</value></data>
+  <data name="Home.Alerts.Title" xml:space="preserve"><value>تنبيهات من أهدافي</value></data>
+  <data name="Home.Alerts.New" xml:space="preserve"><value>{0} جديد</value></data>
+  <data name="Home.Alerts.Since" xml:space="preserve"><value>منذ زيارتك الأخيرة ({0})</value></data>
+  <data name="Home.Alerts.All" xml:space="preserve"><value>عرض كل {0} في أهدافي</value></data>
+  <data name="Home.Alerts.Open" xml:space="preserve"><value>أهدافي</value></data>
+  <data name="Home.Alerts.Empty.Title" xml:space="preserve"><value>لا تتابع أي هدف بعد.</value></data>
+  <data name="Home.Alerts.Empty.Body" xml:space="preserve"><value>تابع لاعبًا أو تحالفًا أو مملكة من صفحته وستصل تغييراته إلى هنا.</value></data>
+  <data name="Home.Alerts.Empty.Action" xml:space="preserve"><value>ابحث عن لاعب</value></data>
+  <data name="Home.Alerts.Quiet" xml:space="preserve"><value>لا تغييرات في أهدافك خلال الفترة الأخيرة (عدد الأيام: {0}).</value></data>
+  <data name="Home.Alerts.QuietDay" xml:space="preserve"><value>لا تغييرات في أهدافك خلال آخر يوم.</value></data>
+  <data name="Home.Alerts.Today" xml:space="preserve"><value>اليوم</value></data>
+  <data name="Home.Alerts.Yesterday" xml:space="preserve"><value>أمس</value></data>
+  <data name="Home.Alerts.When" xml:space="preserve"><value>{0} {1} بتوقيت UTC</value></data>
+  <data name="Home.Sev.Good" xml:space="preserve"><value>خبر جيد:</value></data>
+  <data name="Home.Sev.Neutral" xml:space="preserve"><value>ملاحظة:</value></data>
+  <data name="Home.Sev.Warn" xml:space="preserve"><value>تنبيه:</value></data>
+  <data name="Home.Sev.Bad" xml:space="preserve"><value>خبر سيئ:</value></data>
+  <data name="Home.Gift.RingLabel" xml:space="preserve"><value>تمت المطالبة بـ {0} من {1} رمزًا فعّالًا</value></data>
+  <data name="Home.Gift.RingSmall" xml:space="preserve"><value>تمت</value></data>
+  <data name="Home.Gift.Hint" xml:space="preserve"><value>يطالب بما يصل إلى {0} رمزًا في المرة.</value></data>
+  <data name="Home.Gift.OneByOne" xml:space="preserve"><value>ما زال بإمكانك استبدال الرموز واحدًا واحدًا من صفحة رموز الهدايا.</value></data>
+  <data name="Home.Gift.Reason.NotVerified" xml:space="preserve"><value>وثّق لاعبك لتطالب بكل الرموز دفعة واحدة.</value></data>
+  <data name="Home.First.Sub" xml:space="preserve"><value>خطوة واحدة تحدد لاعبك وتحالفك ومملكتك.</value></data>
+  <data name="Home.First.Label" xml:space="preserve"><value>معرّف الحاكم أو اسمك في اللعبة</value></data>
+  <data name="Home.First.Placeholder" xml:space="preserve"><value>مثال: 304118726</value></data>
+  <data name="Home.First.Hint" xml:space="preserve"><value>نبحث عنه ونملأ الباقي. يمكنك تغييره من الحساب.</value></data>
+  <data name="Home.First.Submit" xml:space="preserve"><value>اجعله لي</value></data>
+  <data name="Home.First.Account" xml:space="preserve"><value>اربط لاعبك من الحساب</value></data>
+  <data name="Home.First.Empty" xml:space="preserve"><value>أدخل معرّف الحاكم أو اسمك في اللعبة.</value></data>
+  <data name="Home.First.NotFound" xml:space="preserve"><value>لم نجد اللاعب {0}. تحقق من الرقم في ملفك داخل اللعبة.</value></data>
+  <data name="Home.First.Invalid" xml:space="preserve"><value>هذا ليس معرّف حاكم. هو الرقم الظاهر في ملفك داخل اللعبة.</value></data>
+  <data name="Home.First.NoName" xml:space="preserve"><value>لا يطابق "{0}" أي لاعب نعرفه. جرّب معرّف الحاكم: هو الرقم الظاهر في ملفك داخل اللعبة.</value></data>
+  <data name="Home.First.Held" xml:space="preserve"><value>حساب آخر يملك هذا اللاعب بالفعل. إن كان لاعبك فأثبت ذلك بلقطة شاشة.</value></data>
+  <data name="Home.First.ClaimIt" xml:space="preserve"><value>طالب به</value></data>
+  <data name="Home.First.Pick" xml:space="preserve"><value>أيهم أنت؟</value></data>
+  <data name="Home.First.ThisIsMe" xml:space="preserve"><value>هذا أنا</value></data>
+  <data name="Home.First.CheckLater" xml:space="preserve"><value>تعذّر التحقق من هذا المعرّف الآن. ربطناه وسنقرؤه الليلة.</value></data>
+  <data name="Home.Linked" xml:space="preserve"><value>تم ربط {0}. هذه قيادتك الآن.</value></data>
+  <data name="Home.Moved.Follow" xml:space="preserve"><value>تابِع</value></data>
+  <data name="Home.Moved.Keep" xml:space="preserve"><value>ابقَ في {0}</value></data>
+  <data name="Home.Kingdom.Today" xml:space="preserve"><value>المملكة {0} اليوم</value></data>
+  <data name="Home.Kingdom.MakeYours" xml:space="preserve"><value>اجعلها لك: سجّل الدخول واربط لاعبك لترى هنا مكانك ورموزك وأهدافك.</value></data>
+  <data name="Home.Kingdom.SignIn" xml:space="preserve"><value>تسجيل الدخول</value></data>
+  <data name="Home.ComingUp" xml:space="preserve"><value>القادم</value></data>
+  <data name="Home.ComingUp.Empty" xml:space="preserve"><value>لا شيء مجدول لهذه المملكة في الأيام القادمة.</value></data>
+  <data name="Home.FullSchedule" xml:space="preserve"><value>الجدول الكامل</value></data>
+  <data name="Home.Live" xml:space="preserve"><value>مباشر</value></data>
+  <data name="Home.Section.Failed" xml:space="preserve"><value>تعذّر تحميل هذا الجزء الآن. باقي الصفحة سليم.</value></data>
+  <data name="Feature.me.dashboard.Name" xml:space="preserve"><value>قيادتي (الرئيسية الشخصية)</value></data>
+  <data name="Feature.me.dashboard.Description" xml:space="preserve"><value>الصفحة الرئيسية الشخصية: لاعبي ورموز هداياي وربط اللاعب أول مرة. من لا يملك الوصول يرى ملخص المملكة بدلًا منها.</value></data>
+  <data name="Quota.Consumer.HomePage" xml:space="preserve"><value>الصفحة الرئيسية (قيادتي)</value></data>
+  <data name="Quota.Consumer.HomeFirstRunLink" xml:space="preserve"><value>ربط اللاعب أول مرة من الرئيسية</value></data>
+  <data name="Quota.Home.Freq.Stored" xml:space="preserve"><value>كل زيارة تقرأ النسخ المخزنة وقاعدة البيانات فقط؛ بلا أي طلب إلى اللعبة</value></data>
+  <data name="Quota.Home.Freq.FirstRun" xml:space="preserve"><value>مرة لكل مستخدم جديد يربط معرّفًا ليس له نسخة مخزنة</value></data>
+  <data name="Home.Gift.Left.One" xml:space="preserve"><value>رمز واحد متبقٍّ للمطالبة</value></data>
+  <data name="Home.Gift.Left.Two" xml:space="preserve"><value>رمزان متبقيان للمطالبة</value></data>
+  <data name="Home.Gift.Left.Few" xml:space="preserve"><value>{0} رموز متبقية للمطالبة</value></data>
+  <data name="Home.Gift.Left.Many" xml:space="preserve"><value>{0} رمزًا متبقيًا للمطالبة</value></data>
+  <data name="Home.Gift.Left.Other" xml:space="preserve"><value>{0} رمز متبقٍّ للمطالبة</value></data>
+  <data name="Settings.Def.home.me.max_verdicts.Label" xml:space="preserve"><value>أسطر الأحكام في لاعبي</value></data>
+  <data name="Settings.Def.home.me.max_verdicts.Help" xml:space="preserve"><value>كم حكمًا من سطر واحد تعرضه بطاقة لاعبي (0 يخفيها). لا يتجاوز حد الإحصاءات.</value></data>
+  <data name="Settings.Def.home.me.show_ring.Label" xml:space="preserve"><value>حلقة النسبة المئوية في لاعبي</value></data>
+  <data name="Settings.Def.home.me.show_ring.Help" xml:space="preserve"><value>تعرض حلقة نسبة اللاعب في مملكته بجانب اسمه. تحتاج أيضًا إلى تفعيل ميزة النسب المئوية.</value></data>
+  <data name="Settings.Def.home.me.show_advisor.Label" xml:space="preserve"><value>خطوة المستشار في لاعبي</value></data>
+  <data name="Settings.Def.home.me.show_advisor.Help" xml:space="preserve"><value>تعرض الخطوة التالية من المستشار تحت اللاعب.</value></data>
+  <data name="Settings.Def.home.alerts.max_rows.Label" xml:space="preserve"><value>عدد التنبيهات في الرئيسية</value></data>
+  <data name="Settings.Def.home.alerts.max_rows.Help" xml:space="preserve"><value>كم تنبيهًا من أهداف العضو تعرضها الرئيسية. الباقي على بعد رابط واحد في أهدافي.</value></data>
+  <data name="Settings.Def.home.alerts.window_days.Label" xml:space="preserve"><value>مدة التنبيهات (بالأيام)</value></data>
+  <data name="Settings.Def.home.alerts.window_days.Help" xml:space="preserve"><value>التنبيهات الأقدم من هذه المدة لا تظهر في الرئيسية.</value></data>
+  <data name="Settings.Def.home.alerts.fetch_cap.Label" xml:space="preserve"><value>الحد الأقصى لقراءة التنبيهات</value></data>
+  <data name="Settings.Def.home.alerts.fetch_cap.Help" xml:space="preserve"><value>أكبر عدد من تنبيهات أهداف العضو تقرؤه الرئيسية دفعة واحدة. يحدد متى يظهر العدد بصيغة «+100» وما يمكن أن يقوله «عرض الكل».</value></data>
+  <data name="Settings.Def.home.visit.gap_minutes.Label" xml:space="preserve"><value>زيارة جديدة بعد (دقائق)</value></data>
+  <data name="Settings.Def.home.visit.gap_minutes.Help" xml:space="preserve"><value>مدة الهدوء في الرئيسية التي تبدأ زيارة جديدة لعبارة «منذ زيارتك الأخيرة». إعادة التحميل ضمنها تُبقي الفاصل في مكانه.</value></data>
+  <data name="Settings.Def.home.first_run.enabled.Label" xml:space="preserve"><value>الربط بحقل واحد أول مرة</value></data>
+  <data name="Settings.Def.home.first_run.enabled.Help" xml:space="preserve"><value>يرى الزائر المسجَّل بلا لاعب مربوط حقلًا واحدًا في الرئيسية. عند الإيقاف تحيله الرئيسية إلى صفحة الحساب.</value></data>
+  <data name="Settings.Def.home.first_run.name_matches.Label" xml:space="preserve"><value>نتائج الاسم عند الربط أول مرة</value></data>
+  <data name="Settings.Def.home.first_run.name_matches.Help" xml:space="preserve"><value>كم لاعبًا مخزنًا يُعرض للاختيار عند كتابة اسم.</value></data>
+  <data name="Settings.Def.home.signed_out.enabled.Label" xml:space="preserve"><value>ملخص المملكة لغير المسجَّلين</value></data>
+  <data name="Settings.Def.home.signed_out.enabled.Help" xml:space="preserve"><value>يعرض ملخص المملكة للزوار غير المسجَّلين. عند الإيقاف يرون شاشة الترحيب.</value></data>
+  <data name="Settings.Def.home.signed_out.max_verdicts.Label" xml:space="preserve"><value>أسطر الأحكام في ملخص المملكة</value></data>
+  <data name="Settings.Def.home.signed_out.max_verdicts.Help" xml:space="preserve"><value>كم حكمًا من سطر واحد تعرضه بطاقة المملكة لغير المسجَّلين (0 يخفيها).</value></data>
+  <data name="Settings.Def.home.signed_out.coming_up_days.Label" xml:space="preserve"><value>نافذة القادم (أيام)</value></data>
+  <data name="Settings.Def.home.signed_out.coming_up_days.Help" xml:space="preserve"><value>كم يومًا للأمام تنظر قائمة القادم لغير المسجَّلين.</value></data>
+  <data name="StyleGuide.Brief" xml:space="preserve"><value>بطاقات الملخص والحلقة</value></data>
+  <data name="StyleGuide.Brief.Kvk.Top" xml:space="preserve"><value>⁦KvK⁩ · الآن</value></data>
+  <data name="StyleGuide.Brief.Kvk.Title" xml:space="preserve"><value>يوم الأبحاث: نحتاج +2.1M لنفوز اليوم</value></data>
+  <data name="StyleGuide.Brief.Kvk.Meta" xml:space="preserve"><value>نتقدم 2–0 · ينتهي بعد 4 س 12 د</value></data>
+  <data name="StyleGuide.Brief.Kvk.Go" xml:space="preserve"><value>افتح المواجهة</value></data>
+  <data name="StyleGuide.Brief.Codes.Top" xml:space="preserve"><value>رموز الهدايا</value></data>
+  <data name="StyleGuide.Brief.Codes.Title" xml:space="preserve"><value>رمزان جديدان للمطالبة</value></data>
+  <data name="StyleGuide.Brief.Codes.Meta" xml:space="preserve"><value>ينتهي أحدهما بعد 2 س 40 د</value></data>
+  <data name="StyleGuide.Brief.Codes.Go" xml:space="preserve"><value>طالب بالكل (2)</value></data>
+  <data name="StyleGuide.Brief.Signup.Top" xml:space="preserve"><value>التسجيل</value></data>
+  <data name="StyleGuide.Brief.Signup.Title" xml:space="preserve"><value>يُغلق التسجيل في Swordland Showdown بعد 5 س</value></data>
+  <data name="StyleGuide.Brief.Signup.Go" xml:space="preserve"><value>أنا معكم</value></data>
+  <data name="StyleGuide.Brief.Ring.Small" xml:space="preserve"><value>أعلى في K241</value></data>
+  <data name="StyleGuide.Brief.Ring.Label" xml:space="preserve"><value>ضمن أعلى 8% في المملكة 241 من حيث القوة</value></data>
+  <data name="Settings.Def.home.first_run.expected_links_per_day.Label" xml:space="preserve"><value>روابط اللاعبين الجديدة في اليوم (تقدير)</value></data>
+  <data name="Settings.Def.home.first_run.expected_links_per_day.Help" xml:space="preserve"><value>كم لاعبًا جديدًا تتوقع أن يربط كل يوم معرّفًا ليس له نسخة مخزنة. يكلف كل واحد قراءة واحدة من اللعبة؛ يستخدم مخطط الحصة هذا الرقم إلى أن تتوفر أرقام فعلية.</value></data>
+  <data name="Home.Gift.ClaimFor" xml:space="preserve"><value>طالب بكل الرموز ({0}) لـ {1}</value></data>
+  <data name="Home.Brief.Label" xml:space="preserve"><value>ما يحتاج إليك</value></data>
+  <data name="Home.Brief.Rel.Now" xml:space="preserve"><value>الآن</value></data>
+  <data name="Home.Brief.Rel.Min" xml:space="preserve"><value>{0} د</value></data>
+  <data name="Home.Brief.Rel.Hour" xml:space="preserve"><value>{0} س</value></data>
+  <data name="Home.Brief.Rel.HourMin" xml:space="preserve"><value>{0} س {1} د</value></data>
+  <data name="Home.Brief.Rel.Day" xml:space="preserve"><value>{0} ي</value></data>
+  <data name="Home.Brief.Greeting.Morning" xml:space="preserve"><value>صباح الخير، {0}.</value></data>
+  <data name="Home.Brief.Greeting.Afternoon" xml:space="preserve"><value>مساء الخير، {0}.</value></data>
+  <data name="Home.Brief.Greeting.Evening" xml:space="preserve"><value>مساء النور، {0}.</value></data>
+  <data name="Home.Brief.Lead.Clear" xml:space="preserve"><value>لا شيء يحتاج إليك حاليًا.</value></data>
+  <data name="Home.Brief.Lead.Upcoming" xml:space="preserve"><value>هذا ما هو قادم.</value></data>
+  <data name="Home.Brief.Lead.Count.One" xml:space="preserve"><value>شيء واحد يحتاج إليك قبل إعادة الضبط.</value></data>
+  <data name="Home.Brief.Lead.Count.Two" xml:space="preserve"><value>شيئان يحتاجان إليك قبل إعادة الضبط.</value></data>
+  <data name="Home.Brief.Lead.Count.Few" xml:space="preserve"><value>{0} أشياء تحتاج إليك قبل إعادة الضبط.</value></data>
+  <data name="Home.Brief.Lead.Count.Many" xml:space="preserve"><value>{0} شيئًا يحتاج إليك قبل إعادة الضبط.</value></data>
+  <data name="Home.Brief.Lead.Count.Other" xml:space="preserve"><value>{0} شيء يحتاج إليك قبل إعادة الضبط.</value></data>
+  <data name="Home.Brief.Empty" xml:space="preserve"><value>لا شيء يحتاج إليك الآن.</value></data>
+  <data name="Home.Brief.Empty.Next" xml:space="preserve"><value>التالي: {0}، {1} ({2} بتوقيت UTC)</value></data>
+  <data name="Home.Brief.Pill.Kvk" xml:space="preserve"><value>تحضير حرب الممالك · اليوم {0} جارٍ</value></data>
+  <data name="Home.Brief.Pill.Live" xml:space="preserve"><value>{0} · جارٍ الآن</value></data>
+  <data name="Home.Brief.Pill.Next" xml:space="preserve"><value>التالي: {0} بعد {1}</value></data>
+  <data name="Home.Brief.Kvk.TopNow" xml:space="preserve"><value>حرب الممالك · الآن</value></data>
+  <data name="Home.Brief.Kvk.TopNext" xml:space="preserve"><value>حرب الممالك · التالي</value></data>
+  <data name="Home.Brief.Kvk.TitleNeed" xml:space="preserve"><value>يوم {0}: نحتاج +{1} لنفوز اليوم</value></data>
+  <data name="Home.Brief.Kvk.TitleNeedPlain" xml:space="preserve"><value>يوم التحضير {0}: نحتاج +{1} لنفوز اليوم</value></data>
+  <data name="Home.Brief.Kvk.TitleLead" xml:space="preserve"><value>يوم {0}: نتقدم اليوم بفارق {1}</value></data>
+  <data name="Home.Brief.Kvk.TitleLeadPlain" xml:space="preserve"><value>يوم التحضير {0}: نتقدم اليوم بفارق {1}</value></data>
+  <data name="Home.Brief.Kvk.TitleLive" xml:space="preserve"><value>يوم التحضير {0} من حرب الممالك جارٍ</value></data>
+  <data name="Home.Brief.Kvk.TitleNext" xml:space="preserve"><value>يوم التحضير {0} يبدأ بعد {1}</value></data>
+  <data name="Home.Brief.Kvk.TitleNextThemed" xml:space="preserve"><value>يوم التحضير {0} ({1}) يبدأ بعد {2}</value></data>
+  <data name="Home.Brief.Kvk.MetaEnds" xml:space="preserve"><value>ينتهي بعد {0}</value></data>
+  <data name="Home.Brief.Kvk.MetaLive" xml:space="preserve"><value>{0} · ينتهي بعد {1}</value></data>
+  <data name="Home.Brief.Kvk.FirstDay" xml:space="preserve"><value>أول أيام التحضير</value></data>
+  <data name="Home.Brief.Kvk.TallyLead" xml:space="preserve"><value>نتقدم {0}–{1}</value></data>
+  <data name="Home.Brief.Kvk.TallyTrail" xml:space="preserve"><value>نتأخر {0}–{1}</value></data>
+  <data name="Home.Brief.Kvk.TallyLevel" xml:space="preserve"><value>تعادل {0}–{1}</value></data>
+  <data name="Home.Brief.Kvk.Open" xml:space="preserve"><value>افتح المواجهة</value></data>
+  <data name="Home.Brief.Lineup.Top" xml:space="preserve"><value>{0} · {1} بتوقيت UTC</value></data>
+  <data name="Home.Brief.Lineup.TitleRow" xml:space="preserve"><value>أنت في {0}، الصف {1}</value></data>
+  <data name="Home.Brief.Lineup.TitleCaptain" xml:space="preserve"><value>أنت في {0} قائدًا</value></data>
+  <data name="Home.Brief.Lineup.TitleBench" xml:space="preserve"><value>أنت في الاحتياط</value></data>
+  <data name="Home.Brief.Lineup.Meta" xml:space="preserve"><value>يبدأ بعد {0} · {1} بتوقيتك</value></data>
+  <data name="Home.Brief.Lineup.MetaLive" xml:space="preserve"><value>جارٍ الآن · ينتهي بعد {0}</value></data>
+  <data name="Home.Brief.Lineup.Open" xml:space="preserve"><value>شاهد التشكيلة</value></data>
+  <data name="Home.Brief.Codes.Top" xml:space="preserve"><value>رموز الهدايا</value></data>
+  <data name="Home.Brief.Codes.Title.One" xml:space="preserve"><value>رمز جديد واحد للمطالبة</value></data>
+  <data name="Home.Brief.Codes.Title.Two" xml:space="preserve"><value>رمزان جديدان للمطالبة</value></data>
+  <data name="Home.Brief.Codes.Title.Few" xml:space="preserve"><value>{0} رموز جديدة للمطالبة</value></data>
+  <data name="Home.Brief.Codes.Title.Many" xml:space="preserve"><value>{0} رمزًا جديدًا للمطالبة</value></data>
+  <data name="Home.Brief.Codes.Title.Other" xml:space="preserve"><value>{0} رمز جديد للمطالبة</value></data>
+  <data name="Home.Brief.Codes.Expires" xml:space="preserve"><value>ينتهي أحدها بعد {0}</value></data>
+  <data name="Home.Brief.Codes.Newest" xml:space="preserve"><value>الأحدث: {0}</value></data>
+  <data name="Home.Brief.Codes.ClaimAll" xml:space="preserve"><value>طالب بالكل ({0})</value></data>
+  <data name="Home.Brief.Codes.Open" xml:space="preserve"><value>افتح رموز الهدايا</value></data>
+  <data name="Home.Brief.Signup.Top" xml:space="preserve"><value>التسجيل</value></data>
+  <data name="Home.Brief.Signup.Title" xml:space="preserve"><value>التسجيل في {0} يُغلق بعد {1}</value></data>
+  <data name="Home.Brief.Signup.Places" xml:space="preserve"><value>{0} من {1} مقعدًا محجوز</value></data>
+  <data name="Home.Brief.Signup.PlacesOpen" xml:space="preserve"><value>{0} مقعدًا محجوز</value></data>
+  <data name="Home.Brief.Signup.Waitlist" xml:space="preserve"><value>ترتيبك {0} في قائمة الانتظار</value></data>
+  <data name="Home.Brief.Signup.Join" xml:space="preserve"><value>سجّلني</value></data>
+  <data name="Home.Brief.Signup.See" xml:space="preserve"><value>شاهد التسجيل</value></data>
+  <data name="Home.Brief.Event.Top" xml:space="preserve"><value>{0} · {1} بتوقيت UTC</value></data>
+  <data name="Home.Brief.Event.Title" xml:space="preserve"><value>{0} يبدأ بعد {1}</value></data>
+  <data name="Home.Brief.Event.TitleLive" xml:space="preserve"><value>{0} جارٍ الآن</value></data>
+  <data name="Home.Brief.Event.Meta" xml:space="preserve"><value>{0} بتوقيتك</value></data>
+  <data name="Home.Brief.Event.Open" xml:space="preserve"><value>افتح الجدول</value></data>
+  <data name="Home.Brief.Target.Top" xml:space="preserve"><value>أهدافي</value></data>
+  <data name="Home.Brief.Target.Meta" xml:space="preserve"><value>قبل {0}</value></data>
+  <data name="Home.Brief.Target.See" xml:space="preserve"><value>شاهد الهدف</value></data>
+  <data name="Home.Brief.Verify.Top" xml:space="preserve"><value>حسابك</value></data>
+  <data name="Home.Brief.Verify.Title" xml:space="preserve"><value>وثّق لاعبك لتطالب بكل الرموز دفعة واحدة</value></data>
+  <data name="Home.Brief.Verify.Meta" xml:space="preserve"><value>تستغرق دقيقة برمز إعادة التسمية.</value></data>
+  <data name="Home.Brief.Verify.Go" xml:space="preserve"><value>وثّق</value></data>
+  <data name="Admin.Brief.Title" xml:space="preserve"><value>معاينة البطاقات (ملخص الصفحة الرئيسية)</value></data>
+  <data name="Admin.Brief.Help" xml:space="preserve"><value>ما يجده الملخص لك الآن من البيانات المخزنة فقط: وزن كل مرشح وإلحاحه ورفعه الشخصي ودرجته وهل يظهر. غيّر الأوزان والحدود في مجموعة إعدادات الصفحة الرئيسية.</value></data>
+  <data name="Admin.Brief.NoPlayer" xml:space="preserve"><value>لا يوجد لاعب مرتبط بحسابك، لذا لا تظهر في هذه المعاينة بطاقات خاصة بمكانك ورموزك وتسجيلاتك.</value></data>
+  <data name="Admin.Brief.Empty" xml:space="preserve"><value>لم يُعثر على شيء للملخص الآن.</value></data>
+  <data name="Admin.Brief.Kind" xml:space="preserve"><value>النوع</value></data>
+  <data name="Admin.Brief.Card" xml:space="preserve"><value>البطاقة</value></data>
+  <data name="Admin.Brief.Weight" xml:space="preserve"><value>الوزن</value></data>
+  <data name="Admin.Brief.Urgency" xml:space="preserve"><value>الإلحاح</value></data>
+  <data name="Admin.Brief.Personal" xml:space="preserve"><value>الشخصي</value></data>
+  <data name="Admin.Brief.Score" xml:space="preserve"><value>الدرجة</value></data>
+  <data name="Admin.Brief.Outcome" xml:space="preserve"><value>النتيجة</value></data>
+  <data name="Admin.Brief.Kind.kvk" xml:space="preserve"><value>حرب الممالك</value></data>
+  <data name="Admin.Brief.Kind.lineup" xml:space="preserve"><value>التشكيلة</value></data>
+  <data name="Admin.Brief.Kind.codes" xml:space="preserve"><value>رموز الهدايا</value></data>
+  <data name="Admin.Brief.Kind.signup" xml:space="preserve"><value>التسجيل</value></data>
+  <data name="Admin.Brief.Kind.event" xml:space="preserve"><value>حدث</value></data>
+  <data name="Admin.Brief.Kind.target" xml:space="preserve"><value>أهدافي</value></data>
+  <data name="Admin.Brief.Kind.verify" xml:space="preserve"><value>التوثيق</value></data>
+  <data name="Admin.Brief.Outcome.kept" xml:space="preserve"><value>معروضة</value></data>
+  <data name="Admin.Brief.Outcome.off" xml:space="preserve"><value>النوع معطّل (الوزن 0)</value></data>
+  <data name="Admin.Brief.Outcome.past" xml:space="preserve"><value>فات الموعد</value></data>
+  <data name="Admin.Brief.Outcome.far" xml:space="preserve"><value>خارج النطاق الزمني</value></data>
+  <data name="Admin.Brief.Outcome.low" xml:space="preserve"><value>دون الحد الأدنى للدرجة</value></data>
+  <data name="Admin.Brief.Outcome.duplicate" xml:space="preserve"><value>العنصر نفسه في بطاقة أعلى</value></data>
+  <data name="Admin.Brief.Outcome.cut" xml:space="preserve"><value>حُذفت بحد عدد البطاقات</value></data>
+  <data name="Admin.Brief.Outcome.kind-cap" xml:space="preserve"><value>حُذفت بحد النوع الواحد</value></data>
+  <data name="Settings.Def.home.brief.enabled.Label" xml:space="preserve"><value>بطاقات الإجراءات في الرئيسية</value></data>
+  <data name="Settings.Def.home.brief.enabled.Help" xml:space="preserve"><value>عرض بطاقات الإجراءات المرتبة تحت تحية الصفحة الرئيسية.</value></data>
+  <data name="Settings.Def.home.brief.max_cards.Label" xml:space="preserve"><value>أقصى عدد للبطاقات</value></data>
+  <data name="Settings.Def.home.brief.max_cards.Help" xml:space="preserve"><value>أقصى عدد من بطاقات الإجراءات تعرضه الرئيسية دفعة واحدة.</value></data>
+  <data name="Settings.Def.home.brief.max_per_kind.Label" xml:space="preserve"><value>أقصى عدد للبطاقات من نوع واحد</value></data>
+  <data name="Settings.Def.home.brief.max_per_kind.Help" xml:space="preserve"><value>أقصى عدد من البطاقات من النوع نفسه (مثلًا بطاقتا تشكيلة).</value></data>
+  <data name="Settings.Def.home.brief.min_score.Label" xml:space="preserve"><value>الحد الأدنى للدرجة</value></data>
+  <data name="Settings.Def.home.brief.min_score.Help" xml:space="preserve"><value>البطاقات التي تقل درجتها عن هذا الرقم لا تُعرض.</value></data>
+  <data name="Settings.Def.home.brief.live_urgency.Label" xml:space="preserve"><value>إلحاح ما يجري الآن</value></data>
+  <data name="Settings.Def.home.brief.live_urgency.Help" xml:space="preserve"><value>مدى إلحاح ما يجري الآن (1 يعني بلا إلحاح إضافي).</value></data>
+  <data name="Settings.Def.home.brief.urgency_boost.Label" xml:space="preserve"><value>زيادة الإلحاح قرب الموعد</value></data>
+  <data name="Settings.Def.home.brief.urgency_boost.Help" xml:space="preserve"><value>إلحاح إضافي كلما اقترب الموعد: يتدرج الإلحاح من 1 إلى 1 زائد هذا الرقم.</value></data>
+  <data name="Settings.Def.home.brief.personal_multiplier.Label" xml:space="preserve"><value>رفع البطاقات الشخصية</value></data>
+  <data name="Settings.Def.home.brief.personal_multiplier.Help" xml:space="preserve"><value>معامل رفع للبطاقات الخاصة بمكانك أو رموزك أو ترتيبك في قائمة الانتظار.</value></data>
+  <data name="Settings.Def.home.brief.kind_order.Label" xml:space="preserve"><value>ترتيب الأنواع عند التعادل</value></data>
+  <data name="Settings.Def.home.brief.kind_order.Help" xml:space="preserve"><value>عند تساوي درجتي بطاقتين يتقدم النوع الأسبق في هذه القائمة (kvk وlineup وcodes وsignup وevent وtarget وverify).</value></data>
+  <data name="Settings.Def.home.brief.weight.kvk.Label" xml:space="preserve"><value>الوزن: حرب الممالك</value></data>
+  <data name="Settings.Def.home.brief.weight.kvk.Help" xml:space="preserve"><value>مدى أهمية بطاقات حرب الممالك. الصفر يعطّل هذا النوع من البطاقات.</value></data>
+  <data name="Settings.Def.home.brief.weight.lineup.Label" xml:space="preserve"><value>الوزن: التشكيلة</value></data>
+  <data name="Settings.Def.home.brief.weight.lineup.Help" xml:space="preserve"><value>مدى أهمية بطاقات التشكيلة. الصفر يعطّل هذا النوع من البطاقات.</value></data>
+  <data name="Settings.Def.home.brief.weight.codes.Label" xml:space="preserve"><value>الوزن: رموز الهدايا</value></data>
+  <data name="Settings.Def.home.brief.weight.codes.Help" xml:space="preserve"><value>مدى أهمية بطاقات رموز الهدايا. الصفر يعطّل هذا النوع من البطاقات.</value></data>
+  <data name="Settings.Def.home.brief.weight.signup.Label" xml:space="preserve"><value>الوزن: التسجيل</value></data>
+  <data name="Settings.Def.home.brief.weight.signup.Help" xml:space="preserve"><value>مدى أهمية بطاقات التسجيل. الصفر يعطّل هذا النوع من البطاقات.</value></data>
+  <data name="Settings.Def.home.brief.weight.event.Label" xml:space="preserve"><value>الوزن: الأحداث</value></data>
+  <data name="Settings.Def.home.brief.weight.event.Help" xml:space="preserve"><value>مدى أهمية بطاقات الأحداث. الصفر يعطّل هذا النوع من البطاقات.</value></data>
+  <data name="Settings.Def.home.brief.weight.target.Label" xml:space="preserve"><value>الوزن: أهدافي</value></data>
+  <data name="Settings.Def.home.brief.weight.target.Help" xml:space="preserve"><value>مدى أهمية بطاقات أهدافي. الصفر يعطّل هذا النوع من البطاقات.</value></data>
+  <data name="Settings.Def.home.brief.weight.verify.Label" xml:space="preserve"><value>الوزن: توثيق الحساب</value></data>
+  <data name="Settings.Def.home.brief.weight.verify.Help" xml:space="preserve"><value>مدى أهمية بطاقات توثيق الحساب. الصفر يعطّل هذا النوع من البطاقات.</value></data>
+  <data name="Settings.Def.home.brief.horizon_hours.kvk.Label" xml:space="preserve"><value>النطاق الزمني: حرب الممالك</value></data>
+  <data name="Settings.Def.home.brief.horizon_hours.kvk.Help" xml:space="preserve"><value>تظهر بطاقة حرب الممالك قبل موعدها بهذا العدد من الساعات فقط.</value></data>
+  <data name="Settings.Def.home.brief.horizon_hours.lineup.Label" xml:space="preserve"><value>النطاق الزمني: التشكيلة</value></data>
+  <data name="Settings.Def.home.brief.horizon_hours.lineup.Help" xml:space="preserve"><value>تظهر بطاقة التشكيلة قبل موعدها بهذا العدد من الساعات فقط.</value></data>
+  <data name="Settings.Def.home.brief.horizon_hours.codes.Label" xml:space="preserve"><value>النطاق الزمني: رموز الهدايا</value></data>
+  <data name="Settings.Def.home.brief.horizon_hours.codes.Help" xml:space="preserve"><value>تظهر بطاقة رموز الهدايا قبل موعدها بهذا العدد من الساعات فقط.</value></data>
+  <data name="Settings.Def.home.brief.horizon_hours.signup.Label" xml:space="preserve"><value>النطاق الزمني: التسجيل</value></data>
+  <data name="Settings.Def.home.brief.horizon_hours.signup.Help" xml:space="preserve"><value>تظهر بطاقة التسجيل قبل موعدها بهذا العدد من الساعات فقط.</value></data>
+  <data name="Settings.Def.home.brief.horizon_hours.event.Label" xml:space="preserve"><value>النطاق الزمني: الأحداث</value></data>
+  <data name="Settings.Def.home.brief.horizon_hours.event.Help" xml:space="preserve"><value>تظهر بطاقة الأحداث قبل موعدها بهذا العدد من الساعات فقط.</value></data>
+  <data name="Settings.Def.home.brief.horizon_hours.target.Label" xml:space="preserve"><value>النطاق الزمني: أهدافي</value></data>
+  <data name="Settings.Def.home.brief.horizon_hours.target.Help" xml:space="preserve"><value>تظهر بطاقة أهدافي قبل موعدها بهذا العدد من الساعات فقط.</value></data>
+  <data name="Settings.Def.home.brief.pill_next_hours.Label" xml:space="preserve"><value>ساعات الإشارة إلى العنصر التالي</value></data>
+  <data name="Settings.Def.home.brief.pill_next_hours.Help" xml:space="preserve"><value>تذكر الشارة فوق العنوان العنصر التالي في الجدول ضمن هذا العدد من الساعات (0: العناصر الجارية فقط).</value></data>
+  <data name="Settings.Def.home.greeting.enabled.Label" xml:space="preserve"><value>التحية</value></data>
+  <data name="Settings.Def.home.greeting.enabled.Help" xml:space="preserve"><value>عرض «مساء النور، الاسم.» تحت عنوان الصفحة الرئيسية.</value></data>
+  <data name="Settings.Def.home.greeting.morning_from.Label" xml:space="preserve"><value>بداية الصباح</value></data>
+  <data name="Settings.Def.home.greeting.morning_from.Help" xml:space="preserve"><value>الساعة المحلية التي تتحول فيها التحية إلى الصباح. يجب أن تتصاعد الساعات الثلاث وإلا تُستخدم القيم الافتراضية.</value></data>
+  <data name="Settings.Def.home.greeting.afternoon_from.Label" xml:space="preserve"><value>بداية ما بعد الظهر</value></data>
+  <data name="Settings.Def.home.greeting.afternoon_from.Help" xml:space="preserve"><value>الساعة المحلية التي تتحول فيها التحية إلى ما بعد الظهر. يجب أن تكون بعد الصباح.</value></data>
+  <data name="Settings.Def.home.greeting.evening_from.Label" xml:space="preserve"><value>بداية المساء</value></data>
+  <data name="Settings.Def.home.greeting.evening_from.Help" xml:space="preserve"><value>الساعة المحلية التي تتحول فيها التحية إلى المساء. يجب أن تكون بعد ما بعد الظهر.</value></data>
+  <data name="Privacy.Store.users.Name" xml:space="preserve"><value>حسابك</value></data>
+  <data name="Privacy.Store.users.What" xml:space="preserve"><value>اسم العرض والبريد الإلكتروني ورابط الصورة وتاريخ الإنشاء.</value></data>
+  <data name="Privacy.Store.users.Why" xml:space="preserve"><value>لتسجيل دخولك وإظهار اسمك.</value></data>
+  <data name="Privacy.Store.users.Remove" xml:space="preserve"><value>احذف حسابك.</value></data>
+  <data name="Privacy.Store.user_logins.Name" xml:space="preserve"><value>طرق تسجيل الدخول</value></data>
+  <data name="Privacy.Store.user_logins.What" xml:space="preserve"><value>مزوّد تسجيل الدخول الذي تستخدمه ومعرّفك لديه.</value></data>
+  <data name="Privacy.Store.user_logins.Why" xml:space="preserve"><value>للتعرف عليك عند عودتك.</value></data>
+  <data name="Privacy.Store.user_logins.Remove" xml:space="preserve"><value>احذف حسابك.</value></data>
+  <data name="Privacy.Store.user_roles.Name" xml:space="preserve"><value>أدوارك</value></data>
+  <data name="Privacy.Store.user_roles.What" xml:space="preserve"><value>الأدوار التي تحملها في الموقع (عضو، مدير).</value></data>
+  <data name="Privacy.Store.user_roles.Why" xml:space="preserve"><value>لتحديد ما يمكنك فتحه.</value></data>
+  <data name="Privacy.Store.user_roles.Remove" xml:space="preserve"><value>احذف حسابك.</value></data>
+  <data name="Privacy.Store.user_plans.Name" xml:space="preserve"><value>خطتك</value></data>
+  <data name="Privacy.Store.user_plans.What" xml:space="preserve"><value>الخطة التي أنت عليها ومدتها.</value></data>
+  <data name="Privacy.Store.user_plans.Why" xml:space="preserve"><value>لمنحك مزايا خطتك.</value></data>
+  <data name="Privacy.Store.user_plans.Remove" xml:space="preserve"><value>احذف حسابك.</value></data>
+  <data name="Privacy.Store.user_preference.Name" xml:space="preserve"><value>تفضيلاتك</value></data>
+  <data name="Privacy.Store.user_preference.What" xml:space="preserve"><value>اختيار الصفحة الرئيسية وإعدادات أخرى اخترتها.</value></data>
+  <data name="Privacy.Store.user_preference.Why" xml:space="preserve"><value>لعرض الموقع كما اخترت.</value></data>
+  <data name="Privacy.Store.user_preference.Remove" xml:space="preserve"><value>احذف حسابك.</value></data>
+  <data name="Privacy.Store.user_locale.Name" xml:space="preserve"><value>لغتك ومنطقتك الزمنية</value></data>
+  <data name="Privacy.Store.user_locale.What" xml:space="preserve"><value>اللغة والمنطقة الزمنية اللتان تستخدمهما.</value></data>
+  <data name="Privacy.Store.user_locale.Why" xml:space="preserve"><value>لعرض النصوص والأوقات بطريقتك.</value></data>
+  <data name="Privacy.Store.user_locale.Remove" xml:space="preserve"><value>احذف حسابك.</value></data>
+  <data name="Privacy.Store.user_passwords.Name" xml:space="preserve"><value>كلمة مرورك</value></data>
+  <data name="Privacy.Store.user_passwords.What" xml:space="preserve"><value>تجزئة مملّحة لكلمة المرور إن وضعتها. لا تُخزَّن كلمة المرور نفسها.</value></data>
+  <data name="Privacy.Store.user_passwords.Why" xml:space="preserve"><value>للسماح لك بتسجيل الدخول بالبريد وكلمة المرور.</value></data>
+  <data name="Privacy.Store.user_passwords.Remove" xml:space="preserve"><value>أزلها من صفحة حسابك أو احذف حسابك.</value></data>
+  <data name="Privacy.Store.password_links.Name" xml:space="preserve"><value>روابط تعيين كلمة المرور</value></data>
+  <data name="Privacy.Store.password_links.What" xml:space="preserve"><value>تجزئة رابط لمرة واحدة أنشأه المالك لك.</value></data>
+  <data name="Privacy.Store.password_links.Why" xml:space="preserve"><value>لتمكينك من تعيين كلمة مرور.</value></data>
+  <data name="Privacy.Store.password_links.Remove" xml:space="preserve"><value>احذف حسابك.</value></data>
+  <data name="Privacy.Store.governor_links.Name" xml:space="preserve"><value>لاعبك المرتبط</value></data>
+  <data name="Privacy.Store.governor_links.What" xml:space="preserve"><value>معرّف لاعب اللعبة الذي ربطته بحسابك.</value></data>
+  <data name="Privacy.Store.governor_links.Why" xml:space="preserve"><value>لإظهار بيانات لاعبك في صفحاتك.</value></data>
+  <data name="Privacy.Store.governor_links.Remove" xml:space="preserve"><value>ألغِ الربط من صفحة حسابك أو احذف حسابك.</value></data>
+  <data name="Privacy.Store.governor_verifications.Name" xml:space="preserve"><value>توثيق لاعبك</value></data>
+  <data name="Privacy.Store.governor_verifications.What" xml:space="preserve"><value>أنك أثبتّ أن اللاعب لك، وكيف، ومتى.</value></data>
+  <data name="Privacy.Store.governor_verifications.Why" xml:space="preserve"><value>للوثوق بأنك صاحب اللاعب.</value></data>
+  <data name="Privacy.Store.governor_verifications.Remove" xml:space="preserve"><value>احذف حسابك.</value></data>
+  <data name="Privacy.Store.governor_claims.Name" xml:space="preserve"><value>مطالباتك</value></data>
+  <data name="Privacy.Store.governor_claims.What" xml:space="preserve"><value>طلب لتولّي معرّف لاعب يحمله حساب آخر مع حالته.</value></data>
+  <data name="Privacy.Store.governor_claims.Why" xml:space="preserve"><value>ليقرر المالك من يحمل اللاعب.</value></data>
+  <data name="Privacy.Store.governor_claims.Remove" xml:space="preserve"><value>اسحب المطالبة أو احذف حسابك.</value></data>
+  <data name="Privacy.Store.verification_attempts.Name" xml:space="preserve"><value>محاولات التوثيق</value></data>
+  <data name="Privacy.Store.verification_attempts.What" xml:space="preserve"><value>كل فحص لتغيير الاسم بدأته: الرمز واللاعب والنتيجة.</value></data>
+  <data name="Privacy.Store.verification_attempts.Why" xml:space="preserve"><value>للتحقق من أنك تملك اللاعب.</value></data>
+  <data name="Privacy.Store.verification_attempts.Remove" xml:space="preserve"><value>احذف حسابك.</value></data>
+  <data name="Privacy.Store.verification_checks.Name" xml:space="preserve"><value>فحوص التوثيق</value></data>
+  <data name="Privacy.Store.verification_checks.What" xml:space="preserve"><value>كل مرة قرأ فيها الموقع اسم لاعبك للتحقق من الرمز.</value></data>
+  <data name="Privacy.Store.verification_checks.Why" xml:space="preserve"><value>لإظهار كيف سار الفحص.</value></data>
+  <data name="Privacy.Store.verification_checks.Remove" xml:space="preserve"><value>احذف حسابك.</value></data>
+  <data name="Privacy.Store.verification_images.Name" xml:space="preserve"><value>لقطات التوثيق</value></data>
+  <data name="Privacy.Store.verification_images.What" xml:space="preserve"><value>لقطة شاشة أرسلتها، تُحفظ فقط حتى يراجعها المالك.</value></data>
+  <data name="Privacy.Store.verification_images.Why" xml:space="preserve"><value>ليراجع المالك المطالبة.</value></data>
+  <data name="Privacy.Store.verification_images.Remove" xml:space="preserve"><value>اطلب من المالك أو احذف حسابك.</value></data>
+  <data name="Privacy.Store.advisor_accounts.Name" xml:space="preserve"><value>ملف المستشار</value></data>
+  <data name="Privacy.Store.advisor_accounts.What" xml:space="preserve"><value>إعدادات صفحة المستشار الخاصة بك.</value></data>
+  <data name="Privacy.Store.advisor_accounts.Why" xml:space="preserve"><value>لتقديم نصائح شخصية لك.</value></data>
+  <data name="Privacy.Store.advisor_accounts.Remove" xml:space="preserve"><value>احذف حسابك.</value></data>
+  <data name="Privacy.Store.admin_credentials.Name" xml:space="preserve"><value>دخول المالك</value></data>
+  <data name="Privacy.Store.admin_credentials.What" xml:space="preserve"><value>سر دخول المالك (مجزّأ). للمالك وحده.</value></data>
+  <data name="Privacy.Store.admin_credentials.Why" xml:space="preserve"><value>لحماية صفحات الإدارة.</value></data>
+  <data name="Privacy.Store.admin_credentials.Remove" xml:space="preserve"><value>للمالك فقط؛ ليس من بيانات الزوار.</value></data>
+  <data name="Privacy.Store.view_as_sessions.Name" xml:space="preserve"><value>جلسات المعاينة للمالك</value></data>
+  <data name="Privacy.Store.view_as_sessions.What" xml:space="preserve"><value>متى عرض المالك الموقع كحساب آخر لأغراض الدعم. للمالك وحده.</value></data>
+  <data name="Privacy.Store.view_as_sessions.Why" xml:space="preserve"><value>للتحقق مما يراه العضو.</value></data>
+  <data name="Privacy.Store.view_as_sessions.Remove" xml:space="preserve"><value>يزيلها المالك.</value></data>
+  <data name="Privacy.Store.cookie_user.Name" xml:space="preserve"><value>ملف تعريف الدخول</value></data>
+  <data name="Privacy.Store.cookie_user.What" xml:space="preserve"><value>تذكرة مشفّرة تفيد بأنك مسجّل الدخول.</value></data>
+  <data name="Privacy.Store.cookie_user.Why" xml:space="preserve"><value>لإبقائك مسجّلاً.</value></data>
+  <data name="Privacy.Store.cookie_user.Remove" xml:space="preserve"><value>اخرج أو امسح ملفات تعريف الارتباط في متصفحك.</value></data>
+  <data name="Privacy.Store.cookie_external.Name" xml:space="preserve"><value>ملف دخول المزوّد</value></data>
+  <data name="Privacy.Store.cookie_external.What" xml:space="preserve"><value>ملف قصير العمر يُستخدم فقط أثناء الدخول عبر مزوّد.</value></data>
+  <data name="Privacy.Store.cookie_external.Why" xml:space="preserve"><value>لإتمام تسجيل الدخول.</value></data>
+  <data name="Privacy.Store.cookie_external.Remove" xml:space="preserve"><value>ينتهي من تلقاء نفسه أو امسح ملفاتك.</value></data>
+  <data name="Privacy.Store.cookie_admin.Name" xml:space="preserve"><value>ملف المالك</value></data>
+  <data name="Privacy.Store.cookie_admin.What" xml:space="preserve"><value>تذكرة دخول المالك. لا يملكها إلا المالك.</value></data>
+  <data name="Privacy.Store.cookie_admin.Why" xml:space="preserve"><value>لإبقاء المالك مسجّلاً.</value></data>
+  <data name="Privacy.Store.cookie_admin.Remove" xml:space="preserve"><value>يخرج المالك.</value></data>
+  <data name="Privacy.Store.cookie_view_as.Name" xml:space="preserve"><value>ملف المعاينة للمالك</value></data>
+  <data name="Privacy.Store.cookie_view_as.What" xml:space="preserve"><value>تذكرة تفيد بأن المالك يعرض الموقع كحساب آخر. لا يملكها إلا المالك.</value></data>
+  <data name="Privacy.Store.cookie_view_as.Why" xml:space="preserve"><value>لإنهاء جلسة المعاينة بأمان.</value></data>
+  <data name="Privacy.Store.cookie_view_as.Remove" xml:space="preserve"><value>ينهي المالك الجلسة.</value></data>
+  <data name="Privacy.Store.cookie_culture.Name" xml:space="preserve"><value>ملف اللغة</value></data>
+  <data name="Privacy.Store.cookie_culture.What" xml:space="preserve"><value>اللغة التي اخترتها.</value></data>
+  <data name="Privacy.Store.cookie_culture.Why" xml:space="preserve"><value>لعرض الموقع بلغتك.</value></data>
+  <data name="Privacy.Store.cookie_culture.Remove" xml:space="preserve"><value>امسح ملفات تعريف الارتباط في متصفحك.</value></data>
+  <data name="Privacy.Store.cookie_locale_checked.Name" xml:space="preserve"><value>ملف فحص اللغة</value></data>
+  <data name="Privacy.Store.cookie_locale_checked.What" xml:space="preserve"><value>علامة بأن الموقع بحث بالفعل عن لغتك المحفوظة.</value></data>
+  <data name="Privacy.Store.cookie_locale_checked.Why" xml:space="preserve"><value>لتجنب البحث في كل صفحة.</value></data>
+  <data name="Privacy.Store.cookie_locale_checked.Remove" xml:space="preserve"><value>ينتهي بانتهاء زيارتك.</value></data>
+  <data name="Privacy.Store.cookie_theme.Name" xml:space="preserve"><value>ملف المظهر</value></data>
+  <data name="Privacy.Store.cookie_theme.What" xml:space="preserve"><value>المظهر الذي اخترته (نهاري، ليلي وغيره).</value></data>
+  <data name="Privacy.Store.cookie_theme.Why" xml:space="preserve"><value>لعرض الموقع بمظهرك.</value></data>
+  <data name="Privacy.Store.cookie_theme.Remove" xml:space="preserve"><value>امسح ملفات تعريف الارتباط في متصفحك.</value></data>
+  <data name="Privacy.Store.cookie_seen.Name" xml:space="preserve"><value>ملف ما الجديد</value></data>
+  <data name="Privacy.Store.cookie_seen.What" xml:space="preserve"><value>ما رأيته من الجديد عندما لا تكون مسجّل الدخول.</value></data>
+  <data name="Privacy.Store.cookie_seen.Why" xml:space="preserve"><value>لإظهار نقطة على الجديد فقط.</value></data>
+  <data name="Privacy.Store.cookie_seen.Remove" xml:space="preserve"><value>امسح ملفات تعريف الارتباط في متصفحك.</value></data>
+  <data name="Privacy.Store.cookie_last.Name" xml:space="preserve"><value>ملف آخر زيارة</value></data>
+  <data name="Privacy.Store.cookie_last.What" xml:space="preserve"><value>المملكة والتحالف اللذان شاهدتهما آخر مرة.</value></data>
+  <data name="Privacy.Store.cookie_last.Why" xml:space="preserve"><value>لفتح الموقع من حيث توقفت.</value></data>
+  <data name="Privacy.Store.cookie_last.Remove" xml:space="preserve"><value>امسح ملفات تعريف الارتباط في متصفحك.</value></data>
+  <data name="Privacy.Store.cookie_signup.Name" xml:space="preserve"><value>ملف تعديل التسجيل</value></data>
+  <data name="Privacy.Store.cookie_signup.What" xml:space="preserve"><value>سر يتيح لك تعديل تسجيلك في صفحة فعالية واحدة.</value></data>
+  <data name="Privacy.Store.cookie_signup.Why" xml:space="preserve"><value>لتغيير تسجيلك دون حساب.</value></data>
+  <data name="Privacy.Store.cookie_signup.Remove" xml:space="preserve"><value>احذف تسجيلك أو امسح ملفاتك.</value></data>
+  <data name="Privacy.Store.cookie_antiforgery.Name" xml:space="preserve"><value>ملف أمان النماذج</value></data>
+  <data name="Privacy.Store.cookie_antiforgery.What" xml:space="preserve"><value>قيمة عشوائية تحمي النماذج من الإرسال من مواقع أخرى.</value></data>
+  <data name="Privacy.Store.cookie_antiforgery.Why" xml:space="preserve"><value>للحفاظ على أمان النماذج.</value></data>
+  <data name="Privacy.Store.cookie_antiforgery.Remove" xml:space="preserve"><value>ينتهي بانتهاء زيارتك.</value></data>
+  <data name="Privacy.Store.key_device_hint.Name" xml:space="preserve"><value>تلميح اللاعب على هذا الجهاز</value></data>
+  <data name="Privacy.Store.key_device_hint.What" xml:space="preserve"><value>معرّف لاعبك واسمه محفوظان في هذا المتصفح.</value></data>
+  <data name="Privacy.Store.key_device_hint.Why" xml:space="preserve"><value>لإظهار لاعبك فوراً قبل تحميل الصفحة.</value></data>
+  <data name="Privacy.Store.key_device_hint.Remove" xml:space="preserve"><value>امسح من متصفحك أو سجّل الخروج.</value></data>
+  <data name="Privacy.Store.key_recents.Name" xml:space="preserve"><value>عمليات البحث الأخيرة على هذا الجهاز</value></data>
+  <data name="Privacy.Store.key_recents.What" xml:space="preserve"><value>آخر ما بحثت عنه محفوظ في هذا المتصفح.</value></data>
+  <data name="Privacy.Store.key_recents.Why" xml:space="preserve"><value>لعرضها من جديد في البحث.</value></data>
+  <data name="Privacy.Store.key_recents.Remove" xml:space="preserve"><value>امسحها من مربع البحث أو امسح بيانات الموقع في متصفحك.</value></data>
+  <data name="Privacy.Store.key_session_guards.Name" xml:space="preserve"><value>حرّاس إعادة التحميل</value></data>
+  <data name="Privacy.Store.key_session_guards.What" xml:space="preserve"><value>ملاحظات قصيرة في هذا التبويب تمنع تكرار إعادة تحميل الصفحة، ومنطقتك الزمنية.</value></data>
+  <data name="Privacy.Store.key_session_guards.Why" xml:space="preserve"><value>لتجنب حلقات إعادة التحميل.</value></data>
+  <data name="Privacy.Store.key_session_guards.Remove" xml:space="preserve"><value>تزول عند إغلاق التبويب.</value></data>
+  <data name="Privacy.Store.cache_static.Name" xml:space="preserve"><value>ذاكرة العمل دون اتصال</value></data>
+  <data name="Privacy.Store.cache_static.What" xml:space="preserve"><value>نسخ من صور الموقع وسكربتاته يحفظها التطبيق للسرعة.</value></data>
+  <data name="Privacy.Store.cache_static.Why" xml:space="preserve"><value>للفتح بشكل أسرع والعمل دون اتصال.</value></data>
+  <data name="Privacy.Store.cache_static.Remove" xml:space="preserve"><value>امسح بيانات الموقع في متصفحك.</value></data>
+  <data name="Privacy.Store.stored_resources.Name" xml:space="preserve"><value>بيانات اللعبة المحفوظة</value></data>
+  <data name="Privacy.Store.stored_resources.What" xml:space="preserve"><value>نسخ من بيانات اللعبة العامة للاعبين والتحالفات والممالك بما فيها الأسماء والأرقام.</value></data>
+  <data name="Privacy.Store.stored_resources.Why" xml:space="preserve"><value>لعرض الصفحات دون سؤال اللعبة في كل مرة.</value></data>
+  <data name="Privacy.Store.stored_resources.Remove" xml:space="preserve"><value>اطلب الإزالة (النموذج أدناه).</value></data>
+  <data name="Privacy.Store.search_players.Name" xml:space="preserve"><value>فهرس بحث اللاعبين</value></data>
+  <data name="Privacy.Store.search_players.What" xml:space="preserve"><value>معرّف كل لاعب معروف واسمه وتحالفه، للبحث.</value></data>
+  <data name="Privacy.Store.search_players.Why" xml:space="preserve"><value>لتجد لاعباً بالاسم.</value></data>
+  <data name="Privacy.Store.search_players.Remove" xml:space="preserve"><value>اطلب الإزالة (النموذج أدناه).</value></data>
+  <data name="Privacy.Store.search_alliances.Name" xml:space="preserve"><value>فهرس بحث التحالفات</value></data>
+  <data name="Privacy.Store.search_alliances.What" xml:space="preserve"><value>اسم كل تحالف معروف ورمزه، للبحث.</value></data>
+  <data name="Privacy.Store.search_alliances.Why" xml:space="preserve"><value>لتجد تحالفاً.</value></data>
+  <data name="Privacy.Store.search_alliances.Remove" xml:space="preserve"><value>أسماء التحالفات بيانات عامة؛ اسأل المالك.</value></data>
+  <data name="Privacy.Store.player_snapshots.Name" xml:space="preserve"><value>سجل اللاعب</value></data>
+  <data name="Privacy.Store.player_snapshots.What" xml:space="preserve"><value>نسخ يومية من أرقام اللاعب العامة.</value></data>
+  <data name="Privacy.Store.player_snapshots.Why" xml:space="preserve"><value>لرسم مخططات التغيّر عبر الزمن.</value></data>
+  <data name="Privacy.Store.player_snapshots.Remove" xml:space="preserve"><value>اطلب الإزالة (النموذج أدناه).</value></data>
+  <data name="Privacy.Store.alliance_snapshots.Name" xml:space="preserve"><value>سجل التحالف</value></data>
+  <data name="Privacy.Store.alliance_snapshots.What" xml:space="preserve"><value>نسخ يومية من أرقام التحالف العامة.</value></data>
+  <data name="Privacy.Store.alliance_snapshots.Why" xml:space="preserve"><value>لرسم مخططات التغيّر عبر الزمن.</value></data>
+  <data name="Privacy.Store.alliance_snapshots.Remove" xml:space="preserve"><value>اسأل المالك.</value></data>
+  <data name="Privacy.Store.alliance_roster_days.Name" xml:space="preserve"><value>سجل قائمة التحالف</value></data>
+  <data name="Privacy.Store.alliance_roster_days.What" xml:space="preserve"><value>من كان في التحالف في يوم معيّن.</value></data>
+  <data name="Privacy.Store.alliance_roster_days.Why" xml:space="preserve"><value>لإظهار من انضم ومن غادر.</value></data>
+  <data name="Privacy.Store.alliance_roster_days.Remove" xml:space="preserve"><value>اطلب الإزالة (النموذج أدناه).</value></data>
+  <data name="Privacy.Store.kingdom_snapshots.Name" xml:space="preserve"><value>سجل المملكة</value></data>
+  <data name="Privacy.Store.kingdom_snapshots.What" xml:space="preserve"><value>نسخ يومية من أرقام المملكة العامة.</value></data>
+  <data name="Privacy.Store.kingdom_snapshots.Why" xml:space="preserve"><value>لرسم مخططات التغيّر عبر الزمن.</value></data>
+  <data name="Privacy.Store.kingdom_snapshots.Remove" xml:space="preserve"><value>اسأل المالك.</value></data>
+  <data name="Privacy.Store.kvk_matchups.Name" xml:space="preserve"><value>مواجهات حرب الممالك</value></data>
+  <data name="Privacy.Store.kvk_matchups.What" xml:space="preserve"><value>أي الممالك تواجهت في كل حرب.</value></data>
+  <data name="Privacy.Store.kvk_matchups.Why" xml:space="preserve"><value>لإظهار تاريخ الحروب.</value></data>
+  <data name="Privacy.Store.kvk_matchups.Remove" xml:space="preserve"><value>اسأل المالك.</value></data>
+  <data name="Privacy.Store.player_troops.Name" xml:space="preserve"><value>قوات اللاعب</value></data>
+  <data name="Privacy.Store.player_troops.What" xml:space="preserve"><value>أعداد القوات التي تظهرها بيانات اللاعب العامة.</value></data>
+  <data name="Privacy.Store.player_troops.Why" xml:space="preserve"><value>لإظهار تفاصيل القوات في صفحة اللاعب.</value></data>
+  <data name="Privacy.Store.player_troops.Remove" xml:space="preserve"><value>اطلب الإزالة (النموذج أدناه).</value></data>
+  <data name="Privacy.Store.change_events.Name" xml:space="preserve"><value>التغييرات المرصودة</value></data>
+  <data name="Privacy.Store.change_events.What" xml:space="preserve"><value>تغييرات لاحظها الموقع مثل اسم جديد أو انتقال إلى تحالف آخر.</value></data>
+  <data name="Privacy.Store.change_events.Why" xml:space="preserve"><value>لإظهار ما تغيّر ومتى.</value></data>
+  <data name="Privacy.Store.change_events.Remove" xml:space="preserve"><value>اطلب الإزالة (النموذج أدناه).</value></data>
+  <data name="Privacy.Store.player_removals.Name" xml:space="preserve"><value>قائمة الإزالة</value></data>
+  <data name="Privacy.Store.player_removals.What" xml:space="preserve"><value>معرّفات اللاعبين الذين طلبوا ألا يظهروا.</value></data>
+  <data name="Privacy.Store.player_removals.Why" xml:space="preserve"><value>لإبقاء هؤلاء اللاعبين خارج الموقع.</value></data>
+  <data name="Privacy.Store.player_removals.Remove" xml:space="preserve"><value>اطلب من المالك إزالتك من القائمة.</value></data>
+  <data name="Privacy.Store.player_removal_requests.Name" xml:space="preserve"><value>طلبات الإزالة</value></data>
+  <data name="Privacy.Store.player_removal_requests.What" xml:space="preserve"><value>طلب إزالتك: معرّف اللاعب وسببك ووسيلة تواصلك والحالة وملاحظة المالك.</value></data>
+  <data name="Privacy.Store.player_removal_requests.Why" xml:space="preserve"><value>للنظر في طلبك وإظهار حالته لك.</value></data>
+  <data name="Privacy.Store.player_removal_requests.Remove" xml:space="preserve"><value>تُمسح وسيلة التواصل والعنوان بعد أيام ويُحذف الطلب كله لاحقاً.</value></data>
+  <data name="Privacy.Store.request_log.Name" xml:space="preserve"><value>سجل الطلبات</value></data>
+  <data name="Privacy.Store.request_log.What" xml:space="preserve"><value>كل زيارة صفحة: الوقت والصفحة والاستجابة واللغة وعنوان مختصر.</value></data>
+  <data name="Privacy.Store.request_log.Why" xml:space="preserve"><value>لإصلاح المشكلات ومعرفة كيف يُستخدم الموقع.</value></data>
+  <data name="Privacy.Store.request_log.Remove" xml:space="preserve"><value>يُحذف تلقائياً بعد المدة المبيّنة.</value></data>
+  <data name="Privacy.Store.site_requests.Name" xml:space="preserve"><value>سجل الموقع</value></data>
+  <data name="Privacy.Store.site_requests.What" xml:space="preserve"><value>طلبات ورفضات بارزة: الصفحة والسبب وعنوان مختصر.</value></data>
+  <data name="Privacy.Store.site_requests.Why" xml:space="preserve"><value>لرصد إساءة الاستخدام والأخطاء.</value></data>
+  <data name="Privacy.Store.site_requests.Remove" xml:space="preserve"><value>يُحذف تلقائياً بعد المدة المبيّنة.</value></data>
+  <data name="Privacy.Store.error_log.Name" xml:space="preserve"><value>سجل الأخطاء</value></data>
+  <data name="Privacy.Store.error_log.What" xml:space="preserve"><value>ما الذي حدث خطأً في صفحة ما مع عنوانها (الأسرار فيه مخفية).</value></data>
+  <data name="Privacy.Store.error_log.Why" xml:space="preserve"><value>لإصلاح الأعطال.</value></data>
+  <data name="Privacy.Store.error_log.Remove" xml:space="preserve"><value>يُحذف تلقائياً بعد المدة المبيّنة.</value></data>
+  <data name="Privacy.Store.app_log.Name" xml:space="preserve"><value>سجل التطبيق</value></data>
+  <data name="Privacy.Store.app_log.What" xml:space="preserve"><value>ما فعلته مهام الموقع الخلفية وأي تحذيرات.</value></data>
+  <data name="Privacy.Store.app_log.Why" xml:space="preserve"><value>لمعرفة أن الموقع بصحة جيدة.</value></data>
+  <data name="Privacy.Store.app_log.Remove" xml:space="preserve"><value>يُحذف تلقائياً بعد المدة المبيّنة.</value></data>
+  <data name="Privacy.Store.audit_log.Name" xml:space="preserve"><value>سجل التدقيق</value></data>
+  <data name="Privacy.Store.audit_log.What" xml:space="preserve"><value>ما غيّره المالك والأعضاء: من وماذا ومتى. لا يقرؤه إلا المالك.</value></data>
+  <data name="Privacy.Store.audit_log.Why" xml:space="preserve"><value>للاحتفاظ بسجل للتغييرات.</value></data>
+  <data name="Privacy.Store.audit_log.Remove" xml:space="preserve"><value>يُحذف تلقائياً بعد المدة المبيّنة.</value></data>
+  <data name="Privacy.Store.api_calls.Name" xml:space="preserve"><value>طلبات بيانات اللعبة</value></data>
+  <data name="Privacy.Store.api_calls.What" xml:space="preserve"><value>كل طلب أجراه الموقع لجلب بيانات اللعبة واللاعب أو المملكة المعنيّة.</value></data>
+  <data name="Privacy.Store.api_calls.Why" xml:space="preserve"><value>للبقاء ضمن حدود مصدر البيانات.</value></data>
+  <data name="Privacy.Store.api_calls.Remove" xml:space="preserve"><value>يُحذف تلقائياً بعد المدة المبيّنة.</value></data>
+  <data name="Privacy.Store.login_failures.Name" xml:space="preserve"><value>محاولات الدخول الفاشلة</value></data>
+  <data name="Privacy.Store.login_failures.What" xml:space="preserve"><value>عنوان مختصر ووقت كل محاولة دخول فاشلة بكلمة مرور.</value></data>
+  <data name="Privacy.Store.login_failures.Why" xml:space="preserve"><value>لإبطاء تخمين كلمات المرور.</value></data>
+  <data name="Privacy.Store.login_failures.Remove" xml:space="preserve"><value>يزيل الموقع المدخلات القديمة.</value></data>
+  <data name="Privacy.Store.ip_blocks.Name" xml:space="preserve"><value>العناوين المحظورة</value></data>
+  <data name="Privacy.Store.ip_blocks.What" xml:space="preserve"><value>عناوين حظرها المالك أو الموقع وسبب ذلك.</value></data>
+  <data name="Privacy.Store.ip_blocks.Why" xml:space="preserve"><value>لوقف إساءة الاستخدام.</value></data>
+  <data name="Privacy.Store.ip_blocks.Remove" xml:space="preserve"><value>ينتهي الحظر بانتهاء مدته أو برفعه من المالك.</value></data>
+  <data name="Privacy.Store.watchlist.Name" xml:space="preserve"><value>قائمة متابعتك</value></data>
+  <data name="Privacy.Store.watchlist.What" xml:space="preserve"><value>اللاعبون والتحالفات الذين تتابعهم.</value></data>
+  <data name="Privacy.Store.watchlist.Why" xml:space="preserve"><value>لإظهارهم في صفحاتك.</value></data>
+  <data name="Privacy.Store.watchlist.Remove" xml:space="preserve"><value>أزلهم من قوائمك أو احذف حسابك.</value></data>
+  <data name="Privacy.Store.gift_code_players.Name" xml:space="preserve"><value>لاعبو رموز الهدايا</value></data>
+  <data name="Privacy.Store.gift_code_players.What" xml:space="preserve"><value>معرّف لاعب (واسمه وتحالفه) سجّلته لاستلام رموز الهدايا.</value></data>
+  <data name="Privacy.Store.gift_code_players.Why" xml:space="preserve"><value>لاستبدال الرموز لك.</value></data>
+  <data name="Privacy.Store.gift_code_players.Remove" xml:space="preserve"><value>أزل اللاعب من صفحة رموز الهدايا أو اطلب الإزالة.</value></data>
+  <data name="Privacy.Store.gift_code_redemptions.Name" xml:space="preserve"><value>نتائج رموز الهدايا</value></data>
+  <data name="Privacy.Store.gift_code_redemptions.What" xml:space="preserve"><value>ما حدث عند استبدال رمز للاعب.</value></data>
+  <data name="Privacy.Store.gift_code_redemptions.Why" xml:space="preserve"><value>لتعرف أي الرموز نجحت.</value></data>
+  <data name="Privacy.Store.gift_code_redemptions.Remove" xml:space="preserve"><value>أزل اللاعب من صفحة رموز الهدايا.</value></data>
+  <data name="Privacy.Store.gift_receipt_seen.Name" xml:space="preserve"><value>إيصالات الهدايا المشاهدة</value></data>
+  <data name="Privacy.Store.gift_receipt_seen.What" xml:space="preserve"><value>نتائج رموز الهدايا التي اطلعت عليها.</value></data>
+  <data name="Privacy.Store.gift_receipt_seen.Why" xml:space="preserve"><value>لإظهار علامة على الجديد فقط.</value></data>
+  <data name="Privacy.Store.gift_receipt_seen.Remove" xml:space="preserve"><value>احذف حسابك.</value></data>
+  <data name="Privacy.Store.claim_runs.Name" xml:space="preserve"><value>عمليات رموز الهدايا</value></data>
+  <data name="Privacy.Store.claim_runs.What" xml:space="preserve"><value>كل مرة طلبت فيها من الموقع استبدال الرموز وكيف سارت.</value></data>
+  <data name="Privacy.Store.claim_runs.Why" xml:space="preserve"><value>لإظهار النتيجة لك.</value></data>
+  <data name="Privacy.Store.claim_runs.Remove" xml:space="preserve"><value>احذف حسابك.</value></data>
+  <data name="Privacy.Store.claim_run_codes.Name" xml:space="preserve"><value>تفاصيل عمليات الهدايا</value></data>
+  <data name="Privacy.Store.claim_run_codes.What" xml:space="preserve"><value>الرموز المجرَّبة في كل عملية والنتيجة لكل منها.</value></data>
+  <data name="Privacy.Store.claim_run_codes.Why" xml:space="preserve"><value>لإظهار النتيجة لك.</value></data>
+  <data name="Privacy.Store.claim_run_codes.Remove" xml:space="preserve"><value>يزول مع عمليته.</value></data>
+  <data name="Privacy.Store.event_signups.Name" xml:space="preserve"><value>تسجيلات الفعاليات</value></data>
+  <data name="Privacy.Store.event_signups.What" xml:space="preserve"><value>ما أدخلته للتسجيل في فعالية: الاسم واللاعب والأوقات.</value></data>
+  <data name="Privacy.Store.event_signups.Why" xml:space="preserve"><value>لتنظيم الفعالية.</value></data>
+  <data name="Privacy.Store.event_signups.Remove" xml:space="preserve"><value>احذف تسجيلك في صفحة الفعالية.</value></data>
+  <data name="Privacy.Store.event_lineup_slots.Name" xml:space="preserve"><value>تشكيلات الفعاليات</value></data>
+  <data name="Privacy.Store.event_lineup_slots.What" xml:space="preserve"><value>أين وضعك المدير في تشكيل الفعالية.</value></data>
+  <data name="Privacy.Store.event_lineup_slots.Why" xml:space="preserve"><value>لإدارة الفعالية.</value></data>
+  <data name="Privacy.Store.event_lineup_slots.Remove" xml:space="preserve"><value>احذف تسجيلك في صفحة الفعالية.</value></data>
+  <data name="Privacy.Store.bear_hunt_entries.Name" xml:space="preserve"><value>مشاركات صيد الدب</value></data>
+  <data name="Privacy.Store.bear_hunt_entries.What" xml:space="preserve"><value>لاعب انضم إلى صيد دب مع اسمه وأرقامه.</value></data>
+  <data name="Privacy.Store.bear_hunt_entries.Why" xml:space="preserve"><value>لتنظيم الصيد.</value></data>
+  <data name="Privacy.Store.bear_hunt_entries.Remove" xml:space="preserve"><value>اطلب الإزالة (النموذج أدناه).</value></data>
+  <data name="Privacy.Store.refresh_log.Name" xml:space="preserve"><value>سجل التحديث</value></data>
+  <data name="Privacy.Store.refresh_log.What" xml:space="preserve"><value>كل مرة طلبت فيها من الموقع تحديث بيانات صفحة.</value></data>
+  <data name="Privacy.Store.refresh_log.Why" xml:space="preserve"><value>لإبقاء التحديثات عادلة للجميع.</value></data>
+  <data name="Privacy.Store.refresh_log.Remove" xml:space="preserve"><value>امسحه هنا؛ تبقى آخر ساعة كي يبقى الحد ساري المفعول.</value></data>
+  <data name="Privacy.Store.user_recent_search.Name" xml:space="preserve"><value>عمليات البحث الأخيرة في حسابك</value></data>
+  <data name="Privacy.Store.user_recent_search.What" xml:space="preserve"><value>ما بحثت عنه أثناء تسجيل الدخول.</value></data>
+  <data name="Privacy.Store.user_recent_search.Why" xml:space="preserve"><value>لعرضها من جديد على أي جهاز.</value></data>
+  <data name="Privacy.Store.user_recent_search.Remove" xml:space="preserve"><value>امسحها هنا.</value></data>
+  <data name="Privacy.Store.user_nav_seen.Name" xml:space="preserve"><value>علامات ما الجديد</value></data>
+  <data name="Privacy.Store.user_nav_seen.What" xml:space="preserve"><value>عناصر القائمة الجديدة التي رأيتها.</value></data>
+  <data name="Privacy.Store.user_nav_seen.Why" xml:space="preserve"><value>لإظهار نقطة على الجديد فقط.</value></data>
+  <data name="Privacy.Store.user_nav_seen.Remove" xml:space="preserve"><value>امسحها هنا.</value></data>
+  <data name="Privacy.Store.user_home_visit.Name" xml:space="preserve"><value>علامة زيارة الرئيسية</value></data>
+  <data name="Privacy.Store.user_home_visit.What" xml:space="preserve"><value>متى فتحت الصفحة الرئيسية آخر مرة، والزيارة التي قبلها.</value></data>
+  <data name="Privacy.Store.user_home_visit.Why" xml:space="preserve"><value>لإظهار ما تغيّر منذ زيارتك الأخيرة.</value></data>
+  <data name="Privacy.Store.user_home_visit.Remove" xml:space="preserve"><value>امسحها هنا.</value></data>
+  <data name="Privacy.Store.user_targets.Name" xml:space="preserve"><value>أهدافي</value></data>
+  <data name="Privacy.Store.user_targets.What" xml:space="preserve"><value>اللاعبون والتحالفات والممالك التي تتابعها مع ملاحظاتك.</value></data>
+  <data name="Privacy.Store.user_targets.Why" xml:space="preserve"><value>لعرضها وإبلاغك عند تغيّرها.</value></data>
+  <data name="Privacy.Store.user_targets.Remove" xml:space="preserve"><value>أزلها من أهدافي، أو احذف حسابك.</value></data>
+  <data name="Privacy.Store.user_target_groups.Name" xml:space="preserve"><value>مجموعات الأهداف</value></data>
+  <data name="Privacy.Store.user_target_groups.What" xml:space="preserve"><value>أسماء المجموعات التي ترتّب فيها أهدافك.</value></data>
+  <data name="Privacy.Store.user_target_groups.Why" xml:space="preserve"><value>لإبقاء أهدافك منظّمة.</value></data>
+  <data name="Privacy.Store.user_target_groups.Remove" xml:space="preserve"><value>احذفها من أهدافي، أو احذف حسابك.</value></data>
+  <data name="Privacy.Store.target_alerts.Name" xml:space="preserve"><value>تنبيهات الأهداف</value></data>
+  <data name="Privacy.Store.target_alerts.What" xml:space="preserve"><value>التغييرات في أهدافك التي عُرضت عليك كتنبيهات.</value></data>
+  <data name="Privacy.Store.target_alerts.Why" xml:space="preserve"><value>لإخبارك بما تغيّر وبما لم تقرأه بعد.</value></data>
+  <data name="Privacy.Store.target_alerts.Remove" xml:space="preserve"><value>تزول عند إزالة الهدف أو بعد مدة الحفظ أو عند حذف حسابك.</value></data>
+  <data name="Privacy.Store.notification_message.Name" xml:space="preserve"><value>صندوق الإشعارات</value></data>
+  <data name="Privacy.Store.notification_message.What" xml:space="preserve"><value>الإشعارات المرسلة إليك.</value></data>
+  <data name="Privacy.Store.notification_message.Why" xml:space="preserve"><value>لإظهارها في صندوقك.</value></data>
+  <data name="Privacy.Store.notification_message.Remove" xml:space="preserve"><value>امسحها من صندوقك أو احذف حسابك.</value></data>
+  <data name="Privacy.Store.notification_delivery.Name" xml:space="preserve"><value>تسليم الإشعارات</value></data>
+  <data name="Privacy.Store.notification_delivery.What" xml:space="preserve"><value>أين أُرسل كل إشعار (دفع أو ويب هوك) وهل وصل.</value></data>
+  <data name="Privacy.Store.notification_delivery.Why" xml:space="preserve"><value>لإعادة المحاولة وإظهار ما سُلِّم.</value></data>
+  <data name="Privacy.Store.notification_delivery.Remove" xml:space="preserve"><value>احذف حسابك.</value></data>
+  <data name="Privacy.Store.notification_pref.Name" xml:space="preserve"><value>خيارات الإشعارات</value></data>
+  <data name="Privacy.Store.notification_pref.What" xml:space="preserve"><value>أي الإشعارات تريد وبأي طريقة.</value></data>
+  <data name="Privacy.Store.notification_pref.Why" xml:space="preserve"><value>لإرسال ما طلبته فقط.</value></data>
+  <data name="Privacy.Store.notification_pref.Remove" xml:space="preserve"><value>غيّرها من صفحة الإشعارات أو احذف حسابك.</value></data>
+  <data name="Privacy.Store.notification_user_settings.Name" xml:space="preserve"><value>إعدادات الإشعارات</value></data>
+  <data name="Privacy.Store.notification_user_settings.What" xml:space="preserve"><value>ساعات الهدوء وإعدادات الإشعارات الأخرى.</value></data>
+  <data name="Privacy.Store.notification_user_settings.Why" xml:space="preserve"><value>لاحترام ساعات هدوئك.</value></data>
+  <data name="Privacy.Store.notification_user_settings.Remove" xml:space="preserve"><value>غيّرها من صفحة الإشعارات أو احذف حسابك.</value></data>
+  <data name="Privacy.Store.push_subscription.Name" xml:space="preserve"><value>الأجهزة التي فُعّلت فيها التنبيهات</value></data>
+  <data name="Privacy.Store.push_subscription.What" xml:space="preserve"><value>لكل متصفح أو هاتف فعّلت فيه التنبيهات: عنوان الإرسال ومفاتيحه (مخزّنة مشفّرة) واسم للجهاز ووقت آخر تنبيه وصل.</value></data>
+  <data name="Privacy.Store.push_subscription.Why" xml:space="preserve"><value>لإرسال رموز الهدايا والتنبيهات الأخرى إلى ذلك الجهاز.</value></data>
+  <data name="Privacy.Store.push_subscription.Remove" xml:space="preserve"><value>أوقف التنبيهات على ذلك الجهاز من إعدادات الإشعارات أو احذف حسابك. ويُحذف تلقائياً كل جهاز تبلغ خدمة الإرسال أنه لم يعد موجوداً.</value></data>
+  <data name="Privacy.Stored.Generated" xml:space="preserve"><value>هذه القائمة مولَّدة مما يخزّنه الموقع فعلاً، فلا يمكن إغفال شيء. المدة تحت "مدة الحفظ" تأتي من الإعدادات الحالية.</value></data>
+  <data name="Privacy.Col.What" xml:space="preserve"><value>ماذا</value></data>
+  <data name="Privacy.Col.Holds" xml:space="preserve"><value>ما الذي يحتويه</value></data>
+  <data name="Privacy.Col.Why" xml:space="preserve"><value>لماذا</value></data>
+  <data name="Privacy.Col.Kept" xml:space="preserve"><value>مدة الحفظ</value></data>
+  <data name="Privacy.Col.Remove" xml:space="preserve"><value>كيف تزيله</value></data>
+  <data name="Privacy.Yours.Title" xml:space="preserve"><value>خياراتك</value></data>
+  <data name="Privacy.Yours.Body" xml:space="preserve"><value>يمكنك طلب إزالتك كلاعب، أو الاطلاع على ما يحتفظ به الموقع عن حسابك، أو حذف حسابك.</value></data>
+  <data name="Privacy.Yours.RemovePlayer" xml:space="preserve"><value>أزل لاعبي من هذا الموقع</value></data>
+  <data name="Privacy.Yours.MyData" xml:space="preserve"><value>ما نحتفظ به عني</value></data>
+  <data name="Privacy.Group.account.Title" xml:space="preserve"><value>حسابك</value></data>
+  <data name="Privacy.Group.account.Lead" xml:space="preserve"><value>ينطبق فقط إن سجّلت الدخول.</value></data>
+  <data name="Privacy.Group.browser.Title" xml:space="preserve"><value>متصفحك</value></data>
+  <data name="Privacy.Group.browser.Lead" xml:space="preserve"><value>ملفات تعريف الارتباط وقيم محفوظة في متصفحك على جهازك.</value></data>
+  <data name="Privacy.Group.players.Title" xml:space="preserve"><value>اللاعبون</value></data>
+  <data name="Privacy.Group.players.Lead" xml:space="preserve"><value>بيانات عامة من اللعبة ننسخها: الملفات الشخصية وصفوف البحث والسجل. يمكنك طلب إزالتك.</value></data>
+  <data name="Privacy.Group.logs.Title" xml:space="preserve"><value>السجلات والأمان</value></data>
+  <data name="Privacy.Group.logs.Lead" xml:space="preserve"><value>ما يدوّنه الموقع ليعمل بأمان ويصلح المشكلات.</value></data>
+  <data name="Privacy.Group.activity.Title" xml:space="preserve"><value>ما تفعله</value></data>
+  <data name="Privacy.Group.activity.Lead" xml:space="preserve"><value>التسجيلات ولاعبو رموز الهدايا والأهداف والإشعارات والأخيرة وعلامات ما الجديد.</value></data>
+  <data name="Privacy.Audience.Everyone" xml:space="preserve"><value>كل زائر</value></data>
+  <data name="Privacy.Audience.SignedIn" xml:space="preserve"><value>الأعضاء المسجّلون</value></data>
+  <data name="Privacy.Audience.TrackedPlayers" xml:space="preserve"><value>اللاعبون الذين يتتبعهم الموقع</value></data>
+  <data name="Privacy.Audience.Owner" xml:space="preserve"><value>مالك الموقع</value></data>
+  <data name="Privacy.Retention.Account" xml:space="preserve"><value>حتى تحذف حسابك</value></data>
+  <data name="Privacy.Retention.Session" xml:space="preserve"><value>حتى تغلق المتصفح</value></data>
+  <data name="Privacy.Retention.Browser" xml:space="preserve"><value>حتى تمسحه من متصفحك</value></data>
+  <data name="Privacy.Retention.Forever" xml:space="preserve"><value>حتى تتم الإزالة</value></data>
+  <data name="Privacy.Retention.Days.One" xml:space="preserve"><value>يوم واحد</value></data>
+  <data name="Privacy.Retention.Days.Two" xml:space="preserve"><value>يومان</value></data>
+  <data name="Privacy.Retention.Days.Few" xml:space="preserve"><value>{0} أيام</value></data>
+  <data name="Privacy.Retention.Days.Many" xml:space="preserve"><value>{0} يوماً</value></data>
+  <data name="Privacy.Retention.Days.Other" xml:space="preserve"><value>{0} يوم</value></data>
+  <data name="Privacy.Retention.Text.PasswordLink" xml:space="preserve"><value>حتى يُستخدم أو تنتهي صلاحيته</value></data>
+  <data name="Privacy.Retention.Text.WithAttempt" xml:space="preserve"><value>بقدر مدة محاولة التوثيق التابعة له</value></data>
+  <data name="Privacy.Retention.Text.ImagesDeleted" xml:space="preserve"><value>يُحذف مباشرة بعد المراجعة</value></data>
+  <data name="Privacy.Retention.Text.ExternalCookie" xml:space="preserve"><value>دقائق، فقط أثناء تسجيل الدخول</value></data>
+  <data name="Privacy.Retention.Text.AdminCookie" xml:space="preserve"><value>حتى يخرج المالك</value></data>
+  <data name="Privacy.Retention.Text.SignupCookie" xml:space="preserve"><value>حتى تنتهي الفعالية أو تحذف تسجيلك</value></data>
+  <data name="Privacy.Retention.Text.LoginFailures" xml:space="preserve"><value>بضعة أيام ثم يزيلها الموقع</value></data>
+  <data name="Privacy.Retention.Text.IpBlocks" xml:space="preserve"><value>حتى ينتهي الحظر أو يُرفع</value></data>
+  <data name="Privacy.Retention.Text.WithRun" xml:space="preserve"><value>بقدر مدة عمليته</value></data>
+  <data name="MyData.Title" xml:space="preserve"><value>ما نحتفظ به عنك</value></data>
+  <data name="MyData.Intro" xml:space="preserve"><value>كل مكان يحتفظ فيه الموقع بشيء مرتبط بحسابك مع عدد الصفوف وآخر تغيير.</value></data>
+  <data name="MyData.Cleared.One" xml:space="preserve"><value>مُسح عنصر واحد.</value></data>
+  <data name="MyData.Cleared.Two" xml:space="preserve"><value>مُسح عنصران.</value></data>
+  <data name="MyData.Cleared.Few" xml:space="preserve"><value>مُسحت {0} عناصر.</value></data>
+  <data name="MyData.Cleared.Many" xml:space="preserve"><value>مُسح {0} عنصراً.</value></data>
+  <data name="MyData.Cleared.Other" xml:space="preserve"><value>مُسح {0} عنصر.</value></data>
+  <data name="MyData.Error" xml:space="preserve"><value>تعذّر المسح. لم يتغيّر شيء.</value></data>
+  <data name="MyData.Held.Title" xml:space="preserve"><value>المخزّن عن حسابك</value></data>
+  <data name="MyData.Col.Rows" xml:space="preserve"><value>الصفوف</value></data>
+  <data name="MyData.Col.Last" xml:space="preserve"><value>آخر تغيير</value></data>
+  <data name="MyData.Col.Action" xml:space="preserve"><value>الإجراء</value></data>
+  <data name="MyData.Empty" xml:space="preserve"><value>لا شيء مخزّن.</value></data>
+  <data name="MyData.Clear" xml:space="preserve"><value>امسح</value></data>
+  <data name="MyData.Manage" xml:space="preserve"><value>إدارة</value></data>
+  <data name="MyData.Browser.Title" xml:space="preserve"><value>محفوظ في هذا المتصفح</value></data>
+  <data name="MyData.Browser.Set" xml:space="preserve"><value>محفوظ</value></data>
+  <data name="MyData.Browser.Done" xml:space="preserve"><value>تم المسح.</value></data>
+  <data name="MyData.Browser.Failed" xml:space="preserve"><value>لم يسمح هذا المتصفح بالمسح. لم يتغيّر شيء.</value></data>
+  <data name="MyData.Browser.Note" xml:space="preserve"><value>القيم المحفوظة في متصفحك لا تصل إلى الموقع، لذلك لا يعرضها ويمسحها إلا هذا المتصفح. راجع "متصفحك" في صفحة الخصوصية.</value></data>
+  <data name="MyData.Player.Title" xml:space="preserve"><value>لاعبك</value></data>
+  <data name="MyData.Player.None" xml:space="preserve"><value>لا يوجد لاعب مرتبط بحسابك. ما زال بإمكانك طلب إزالة لاعب.</value></data>
+  <data name="MyData.Player.Request" xml:space="preserve"><value>اطلب إزالة لاعب</value></data>
+  <data name="MyData.Player.In" xml:space="preserve"><value>لاعبك ظاهر في الموقع.</value></data>
+  <data name="MyData.Player.OptOut" xml:space="preserve"><value>أزل لاعبي</value></data>
+  <data name="MyData.Player.Out" xml:space="preserve"><value>لاعبك غير ظاهر وغير محفوظ بعد الآن.</value></data>
+  <data name="MyData.Player.OptIn" xml:space="preserve"><value>أظهر لاعبي من جديد</value></data>
+  <data name="MyData.Player.OwnerUndoes" xml:space="preserve"><value>لا يستطيع إعادة هذا اللاعب إلا مالك الموقع.</value></data>
+  <data name="MyData.Player.BackIn" xml:space="preserve"><value>عاد لاعبك إلى الظهور.</value></data>
+  <data name="RemovePlayer.Receipt.Title" xml:space="preserve"><value>احتفظ بهذا الرابط الخاص</value></data>
+  <data name="RemovePlayer.Receipt.Body" xml:space="preserve"><value>يستطيع أي شخص يملك الرابط رؤية حالة هذا الطلب. يظهر مرة واحدة فقط هنا.</value></data>
+  <data name="RemovePlayer.Receipt.Label" xml:space="preserve"><value>رابط الحالة الخاص</value></data>
+  <data name="RemovePlayer.Receipt.Once" xml:space="preserve"><value>لا نحتفظ بالرابط نفسه، لذا لا يمكننا إظهاره مرة أخرى.</value></data>
+  <data name="RemovePlayer.Receipt.Copy" xml:space="preserve"><value>انسخ الرابط</value></data>
+  <data name="RemovePlayer.Receipt.Open" xml:space="preserve"><value>افتح الحالة</value></data>
+  <data name="Removal.Title" xml:space="preserve"><value>طلب الإزالة</value></data>
+  <data name="Removal.Intro" xml:space="preserve"><value>حالة طلبك للإزالة من هذا الموقع.</value></data>
+  <data name="Removal.Status.pending" xml:space="preserve"><value>بانتظار المراجعة</value></data>
+  <data name="Removal.Status.accepted" xml:space="preserve"><value>تم</value></data>
+  <data name="Removal.Status.rejected" xml:space="preserve"><value>لم يُقبل</value></data>
+  <data name="Removal.Pending" xml:space="preserve"><value>استُلم في {0}.</value></data>
+  <data name="Removal.PendingTarget.One" xml:space="preserve"><value>يراجع المالك الطلبات خلال يوم واحد.</value></data>
+  <data name="Removal.PendingTarget.Two" xml:space="preserve"><value>يراجع المالك الطلبات خلال يومين.</value></data>
+  <data name="Removal.PendingTarget.Few" xml:space="preserve"><value>يراجع المالك الطلبات خلال {0} أيام.</value></data>
+  <data name="Removal.PendingTarget.Many" xml:space="preserve"><value>يراجع المالك الطلبات خلال {0} يوماً.</value></data>
+  <data name="Removal.PendingTarget.Other" xml:space="preserve"><value>يراجع المالك الطلبات خلال {0} يوم.</value></data>
+  <data name="Removal.Accepted" xml:space="preserve"><value>تم في {0}. لاعبك غير ظاهر وغير محفوظ بعد الآن.</value></data>
+  <data name="Removal.Deleted" xml:space="preserve"><value>المحذوف:</value></data>
+  <data name="Removal.Rejected" xml:space="preserve"><value>لم يُقبل في {0}.</value></data>
+  <data name="Removal.Note" xml:space="preserve"><value>ملاحظة من المالك:</value></data>
+  <data name="Removal.NotFound.Title" xml:space="preserve"><value>الصفحة غير موجودة</value></data>
+  <data name="Removal.NotFound.Body" xml:space="preserve"><value>لا يطابق هذا الرابط أي طلب.</value></data>
+  <data name="Removal.Cleared.search_players" xml:space="preserve"><value>صفوف البحث: {0}</value></data>
+  <data name="Removal.Cleared.stored_resources" xml:space="preserve"><value>نسخ الملفات المحفوظة: {0}</value></data>
+  <data name="Removal.Cleared.player_snapshots" xml:space="preserve"><value>لقطات السجل: {0}</value></data>
+  <data name="Removal.Cleared.bear_hunt_entries" xml:space="preserve"><value>مشاركات صيد الدب: {0}</value></data>
+  <data name="Removal.Cleared.gift_code_players" xml:space="preserve"><value>أسماء رموز الهدايا الممسوحة: {0}</value></data>
+  <data name="Removal.Cleared.alliance_roster_days" xml:space="preserve"><value>أيام سجل القائمة: {0}</value></data>
+  <data name="Removal.Cleared.watchlist" xml:space="preserve"><value>مدخلات قائمة المتابعة: {0}</value></data>
+  <data name="Admin.Removals.Note" xml:space="preserve"><value>ملاحظة لصاحب الطلب (اختيارية)</value></data>
+  <data name="Admin.Removals.Decided" xml:space="preserve"><value>الطلبات المحسومة</value></data>
+  <data name="Admin.Removals.DecidedHint" xml:space="preserve"><value>{0} طلباً محسوماً</value></data>
+  <data name="Admin.Removals.DecidedHelp" xml:space="preserve"><value>ما تم البتّ فيه والملاحظة التي يراها صاحب الطلب وما حذفه القبول (مخزن وعدد دون أسماء). يمسح التنظيف بيانات التواصل ويحذف الطلبات القديمة وفق الأيام المحددة في إعدادات الخصوصية.</value></data>
+  <data name="Admin.Removals.DecidedEmpty" xml:space="preserve"><value>لا توجد طلبات محسومة.</value></data>
+  <data name="Admin.Removals.Decision" xml:space="preserve"><value>القرار</value></data>
+  <data name="Admin.Removals.DecidedOn" xml:space="preserve"><value>تاريخ القرار</value></data>
+  <data name="Admin.Removals.NoteShown" xml:space="preserve"><value>الملاحظة المعروضة</value></data>
+  <data name="Admin.Removals.Deleted" xml:space="preserve"><value>المحذوف</value></data>
+  <data name="Admin.Removals.Status.accepted" xml:space="preserve"><value>مقبول</value></data>
+  <data name="Admin.Removals.Status.rejected" xml:space="preserve"><value>مرفوض</value></data>
+  <data name="Settings.Privacy.RemovalContactKeepDays" xml:space="preserve"><value>أيام الاحتفاظ ببيانات تواصل صاحب الطلب</value></data>
+  <data name="Settings.Privacy.RemovalContactKeepDaysHelp" xml:space="preserve"><value>تُمسح بيانات التواصل والعنوان لطلب إزالة محسوم بعد هذا العدد من الأيام من القرار (0 يمسحها فوراً).</value></data>
+  <data name="Settings.Privacy.RemovalReceiptKeepDays" xml:space="preserve"><value>أيام الاحتفاظ بالطلب المحسوم</value></data>
+  <data name="Settings.Privacy.RemovalReceiptKeepDaysHelp" xml:space="preserve"><value>يُحذف طلب الإزالة المحسوم مع صفحة حالته الخاصة بعد هذا العدد من الأيام من القرار. يبقى إدخال قائمة الإزالة.</value></data>
+  <data name="Settings.Privacy.RemovalNoteMaxLength" xml:space="preserve"><value>أطول ملاحظة لصاحب الطلب</value></data>
+  <data name="Settings.Privacy.RemovalNoteMaxLengthHelp" xml:space="preserve"><value>أقصى عدد من الأحرف يكتبه المالك في الملاحظة التي يراها صاحب الطلب في صفحة الحالة.</value></data>
+  <data name="Settings.Privacy.StatusPerIpPerMinute" xml:space="preserve"><value>حد صفحة الحالة لكل عنوان</value></data>
+  <data name="Settings.Privacy.StatusPerIpPerMinuteHelp" xml:space="preserve"><value>كم مرة يفتح عنوان واحد صفحة حالة خاصة في الدقيقة. يُحظر تخمين الروابط.</value></data>
+  <data name="Settings.Privacy.SweepIntervalMinutes" xml:space="preserve"><value>الدقائق بين عمليات تنظيف الخصوصية</value></data>
+  <data name="Settings.Privacy.SweepIntervalMinutesHelp" xml:space="preserve"><value>كم مرة يمسح الموقع بيانات التواصل القديمة ويحذف الطلبات المحسومة القديمة.</value></data>
+  <data name="Settings.Privacy.MyDataClearEnabled" xml:space="preserve"><value>إظهار أزرار المسح في صفحة بياناتي</value></data>
+  <data name="Settings.Privacy.MyDataClearEnabledHelp" xml:space="preserve"><value>عند الإيقاف تبقى صفحة بياناتي تعرض ما نحتفظ به عن الشخص لكن دون أزرار مسح.</value></data>
+  <data name="Settings.Privacy.ContactText" xml:space="preserve"><value>سطر التواصل في صفحة الخصوصية</value></data>
+  <data name="Settings.Privacy.ContactTextHelp" xml:space="preserve"><value>كائن من رمز اللغة إلى النص، مثل {"en": "Write to us at ...", "ar": "..."}. اللغة التي لا إدخال لها لا يظهر لها سطر. حتى 500 حرف لكل نص.</value></data>
+  <data name="Settings.Privacy.ContactTextInvalid" xml:space="preserve"><value>يجب أن يكون كائنا من رمز اللغة إلى النص، وكل نص بحد أقصى 500 حرف.</value></data>
+  <data name="Feature.notifications.push.Name" xml:space="preserve"><value>التنبيهات الفورية</value></data>
+  <data name="Feature.notifications.push.Description" xml:space="preserve"><value>تشغيل التنبيهات الفورية لجهاز: وصول إشعار إلى هاتفك أو حاسوبك عند نزول كود جديد أو نشر تشكيلتك.</value></data>
+  <data name="Admin.Tab.NotifyPush" xml:space="preserve"><value>التنبيهات الفورية</value></data>
+  <data name="Page.admin-notifypush.Words" xml:space="preserve"><value>تنبيهات فورية, مفاتيح, فابيد, أجهزة, تنبيهات المتصفح</value></data>
+  <data name="Admin.Notify.Push.Title" xml:space="preserve"><value>التنبيهات الفورية</value></data>
+  <data name="Admin.Notify.Push.Heading" xml:space="preserve"><value>التنبيهات الفورية</value></data>
+  <data name="Admin.Notify.Push.Help" xml:space="preserve"><value>تصل التنبيهات الفورية إلى الهاتف أو الحاسوب حتى والموقع مغلق. أنشئ المفاتيح هنا، ثم شغّل قناة التنبيهات الفورية من صفحة القنوات، فيستطيع المستخدمون المسجلون تشغيل التنبيهات من صفحة الإشعارات.</value></data>
+  <data name="Admin.Notify.Push.Generated" xml:space="preserve"><value>تم إنشاء مفاتيح جديدة. على الأجهزة التي استخدمت المفاتيح القديمة أن تشغّل التنبيهات من جديد.</value></data>
+  <data name="Admin.Notify.Push.KeyBroken" xml:space="preserve"><value>لا يمكن استخدام المفاتيح المحفوظة (المفتاح الخاص مفقود أو لا يطابق المفتاح العام). أنشئ مفاتيح جديدة.</value></data>
+  <data name="Admin.Notify.Push.Stale" xml:space="preserve"><value>{0} جهاز عليه أن يشغّل التنبيهات من جديد (أُنشئت للمفاتيح القديمة).</value></data>
+  <data name="Admin.Notify.Push.Keys" xml:space="preserve"><value>مفاتيح التنبيهات</value></data>
+  <data name="Admin.Notify.Push.PublicKey" xml:space="preserve"><value>المفتاح العام</value></data>
+  <data name="Admin.Notify.Push.Fingerprint" xml:space="preserve"><value>بصمة المفتاح</value></data>
+  <data name="Admin.Notify.Push.Devices" xml:space="preserve"><value>{0} جهاز مسجل</value></data>
+  <data name="Admin.Notify.Push.PrivateHidden" xml:space="preserve"><value>المفتاح الخاص محفوظ مشفّرًا ولا يُعرض ولا يُصدَّر ولا يُرسل إلى أي متصفح.</value></data>
+  <data name="Admin.Notify.Push.NoKeys" xml:space="preserve"><value>لا توجد مفاتيح بعد. لن تعمل التنبيهات الفورية قبل إنشائها.</value></data>
+  <data name="Admin.Notify.Push.Generate" xml:space="preserve"><value>إنشاء المفاتيح</value></data>
+  <data name="Admin.Notify.Push.Regenerate" xml:space="preserve"><value>إنشاء مفاتيح جديدة</value></data>
+  <data name="Admin.Notify.Push.Regenerate.Ask" xml:space="preserve"><value>سيؤدي هذا إلى إيقاف تنبيهات كل الأجهزة إلى أن تفتح الموقع من جديد. هل تريد المتابعة؟</value></data>
+  <data name="Admin.Notify.Push.RegenerateHelp" xml:space="preserve"><value>تحلّ المفاتيح الجديدة محل القديمة، فيحتاج كل جهاز مسجل إلى تشغيل التنبيهات من جديد (وتفعل صفحة المستخدم ذلك بصمت إن كان المتصفح ما زال يسمح بالتنبيهات).</value></data>
+  <data name="Admin.Notify.Push.ChannelOff" xml:space="preserve"><value>المفاتيح جاهزة، لكن قناة التنبيهات الفورية ما زالت متوقفة. شغّلها من التنبيهات &gt; القنوات لتصل التنبيهات إلى الأجهزة.</value></data>
+  <data name="Admin.Notify.Push.NoSubject" xml:space="preserve"><value>لم يُحدَّد عنوان للتواصل. ضع عنوان mailto: أو https:// في «جهة اتصال التنبيهات (subject)» أدناه: قد ترفض خدمات التنبيهات الرسائل من دونه.</value></data>
+  <data name="Admin.Notify.Push.Test.Title" xml:space="preserve"><value>أرسل تجربة إليّ</value></data>
+  <data name="Admin.Notify.Push.Test.Help" xml:space="preserve"><value>يرسل تنبيهًا فوريًا حقيقيًا إلى أجهزة حساب الموقع الذي سجّلت الدخول به، عبر مسار التنبيهات المعتاد.</value></data>
+  <data name="Admin.Notify.Push.Test.Button" xml:space="preserve"><value>أرسل تجربة إليّ</value></data>
+  <data name="Admin.Notify.Push.Test.Sent" xml:space="preserve"><value>أُرسلت التجربة: استلمها {0} من {1} أجهزة.</value></data>
+  <data name="Admin.Notify.Push.Test.None" xml:space="preserve"><value>لم يستلم أي جهاز التجربة ({0} من {1}). شغّل التنبيهات لهذا الحساب من صفحة التنبيهات أولًا.</value></data>
+  <data name="Admin.Notify.Push.Test.Wait" xml:space="preserve"><value>أُرسلت تجربة قبل لحظات. انتظر دقيقة ثم حاول مرة أخرى.</value></data>
+  <data name="Admin.Notify.Push.Test.Off" xml:space="preserve"><value>التنبيهات الفورية متوقفة أو بلا مفاتيح، فلم تُرسل أي تجربة.</value></data>
+  <data name="Admin.Notify.Push.Test.NoAccount" xml:space="preserve"><value>سجّلت الدخول بكلمة مرور الإدارة فقط. سجّل الدخول بحساب الموقع لترسل تجربة إلى أجهزتك.</value></data>
+  <data name="Notify.Error.VapidSubject" xml:space="preserve"><value>استخدم عنوانًا يبدأ بـ mailto: أو https://، أو اتركه فارغًا.</value></data>
+  <data name="Notify.Setting.PushVapidPublic" xml:space="preserve"><value>المفتاح العام للتنبيهات الفورية</value></data>
+  <data name="Notify.Setting.PushVapidPublic.Help" xml:space="preserve"><value>النصف العام من زوج مفاتيح الموقع. تحتاجه المتصفحات للاشتراك. استخدم «إنشاء المفاتيح» بدل كتابته.</value></data>
+  <data name="Notify.Setting.PushVapidPrivate" xml:space="preserve"><value>المفتاح الخاص للتنبيهات الفورية</value></data>
+  <data name="Notify.Setting.PushVapidPrivate.Help" xml:space="preserve"><value>النصف الخاص. يُحفظ مشفّرًا ولا يُعرض أبدًا. اتركه فارغًا للإبقاء على المفتاح الحالي؛ «إنشاء المفاتيح» يملؤه.</value></data>
+  <data name="Notify.Setting.PushVapidSubject" xml:space="preserve"><value>جهة اتصال التنبيهات (subject)</value></data>
+  <data name="Notify.Setting.PushVapidSubject.Help" xml:space="preserve"><value>عنوان mailto: أو https:// تستطيع خدمات التنبيهات الوصول إليك عليه. الفارغ يعني عنوان الموقع نفسه.</value></data>
+  <data name="Notify.Setting.PushAllowedHosts" xml:space="preserve"><value>خدمات التنبيهات المسموحة</value></data>
+  <data name="Notify.Setting.PushAllowedHosts.Help" xml:space="preserve"><value>لا يُقبل عنوان تنبيهات المتصفح إلا إذا كان مضيفه واحدًا من هذه (وتُحتسب النطاقات الفرعية). هذا يمنع استخدام الخادم لإرسال طلبات إلى مواقع أخرى.</value></data>
+  <data name="Notify.Setting.PushMaxPerUser" xml:space="preserve"><value>الأجهزة لكل مستخدم</value></data>
+  <data name="Notify.Setting.PushMaxPerUser.Help" xml:space="preserve"><value>أكثر عدد من الأجهزة يمكن لمستخدم واحد امتلاكه. الجهاز الجديد يحلّ محل الأقدم.</value></data>
+  <data name="Notify.Setting.PushSubscribePerHour" xml:space="preserve"><value>تسجيلات الأجهزة في الساعة</value></data>
+  <data name="Notify.Setting.PushSubscribePerHour.Help" xml:space="preserve"><value>كم مرة يستطيع زائر واحد إضافة جهاز أو تجديده خلال ساعة.</value></data>
+  <data name="Notify.Setting.PushTestCooldown" xml:space="preserve"><value>المدة بين تنبيهين تجريبيين</value></data>
+  <data name="Notify.Setting.PushTestCooldown.Help" xml:space="preserve"><value>كم ينتظر المستخدم بين ضغطتين على «أرسل تجربة» (0 = بلا انتظار).</value></data>
+  <data name="Notify.Setting.PushMaxTtl" xml:space="preserve"><value>مدة بقاء التنبيه</value></data>
+  <data name="Notify.Setting.PushMaxTtl.Help" xml:space="preserve"><value>كم تحتفظ خدمة التنبيهات بالرسالة لجهاز غير متصل قبل إسقاطها.</value></data>
+  <data name="Notify.Setting.PushUrgency" xml:space="preserve"><value>درجة استعجال التنبيه</value></data>
+  <data name="Notify.Setting.PushUrgency.Help" xml:space="preserve"><value>تلميح الاستعجال المرسل مع كل تنبيه: very-low أو low أو normal أو high. قد تؤخر الهواتف الرسائل قليلة الاستعجال لتوفير البطارية.</value></data>
+  <data name="Notify.Setting.PushMaxTitle" xml:space="preserve"><value>طول عنوان التنبيه</value></data>
+  <data name="Notify.Setting.PushMaxTitle.Help" xml:space="preserve"><value>العناوين الأطول تُقطع عند كلمة.</value></data>
+  <data name="Notify.Setting.PushMaxBody" xml:space="preserve"><value>طول نص التنبيه</value></data>
+  <data name="Notify.Setting.PushMaxBody.Help" xml:space="preserve"><value>النص الأطول يُقطع عند كلمة.</value></data>
+  <data name="Notify.Setting.PushHideDetails" xml:space="preserve"><value>إخفاء التفاصيل على كل شاشات القفل</value></data>
+  <data name="Notify.Setting.PushHideDetails.Help" xml:space="preserve"><value>عند التشغيل يقول كل تنبيه فقط «لديك تنبيه جديد» للجميع. ويستطيع المستخدمون طلب ذلك لأنفسهم أيضًا.</value></data>
+  <data name="Notify.Setting.PushJwtHours" xml:space="preserve"><value>مدة صلاحية رمز التنبيهات</value></data>
+  <data name="Notify.Setting.PushJwtHours.Help" xml:space="preserve"><value>كم تبقى صلاحية الرمز الموقّع (ترفض خدمات التنبيهات أكثر من 24 ساعة).</value></data>
+  <data name="Notify.Setting.PushMaxEndpoint" xml:space="preserve"><value>أطول عنوان تنبيهات</value></data>
+  <data name="Notify.Setting.PushMaxEndpoint.Help" xml:space="preserve"><value>يُرفض عنوان التنبيهات الأطول من هذا.</value></data>
+  <data name="Notify.Push.Test.Title" xml:space="preserve"><value>تنبيه تجريبي</value></data>
+  <data name="Notify.Push.Test.Body" xml:space="preserve"><value>التنبيهات تعمل على هذا الجهاز.</value></data>
+  <data name="Notify.Device.Title" xml:space="preserve"><value>هذا الجهاز</value></data>
+  <data name="Notify.Device.Checking" xml:space="preserve"><value>جارٍ فحص هذا الجهاز...</value></data>
+  <data name="Notify.Device.Unsupported" xml:space="preserve"><value>لا يستطيع هذا المتصفح استقبال التنبيهات الفورية. ما زال بإمكانك قراءة التنبيهات هنا.</value></data>
+  <data name="Notify.Device.IosInstall" xml:space="preserve"><value>على الآيفون، أضف هذا الموقع إلى الشاشة الرئيسية أولًا ثم شغّل التنبيهات.</value></data>
+  <data name="Notify.Device.IosHow" xml:space="preserve"><value>كيف</value></data>
+  <data name="Notify.Device.IosSteps" xml:space="preserve"><value>اضغط زر المشاركة، واختر «إضافة إلى الشاشة الرئيسية»، ثم افتح الموقع من الشاشة الرئيسية وعد إلى هذه الصفحة.</value></data>
+  <data name="Notify.Device.SiteOff" xml:space="preserve"><value>التنبيهات الفورية متوقفة على هذا الموقع حاليًا. ما زال بإمكانك قراءة التنبيهات هنا.</value></data>
+  <data name="Notify.Device.Ask" xml:space="preserve"><value>استقبل التنبيهات على هذا الجهاز حتى والموقع مغلق.</value></data>
+  <data name="Notify.Device.TurnOn" xml:space="preserve"><value>شغّل التنبيهات على هذا الجهاز</value></data>
+  <data name="Notify.Device.Explain" xml:space="preserve"><value>اختر ما تريد في الأسفل، ثم اسمح به في متصفحك.</value></data>
+  <data name="Notify.Device.Continue" xml:space="preserve"><value>متابعة</value></data>
+  <data name="Notify.Device.Blocked" xml:space="preserve"><value>التنبيهات محظورة في إعدادات المتصفح. اسمح بها لهذا الموقع ثم عد إلى هنا.</value></data>
+  <data name="Notify.Device.On" xml:space="preserve"><value>التنبيهات تعمل على هذا الجهاز.</value></data>
+  <data name="Notify.Device.SendTest" xml:space="preserve"><value>أرسل تجربة</value></data>
+  <data name="Notify.Device.TurnOff" xml:space="preserve"><value>إيقاف</value></data>
+  <data name="Notify.Device.Working" xml:space="preserve"><value>جارٍ العمل...</value></data>
+  <data name="Notify.Device.TestSent" xml:space="preserve"><value>أُرسلت التجربة. يجب أن تصل بعد لحظات.</value></data>
+  <data name="Notify.Device.TestWait" xml:space="preserve"><value>انتظر دقيقة قبل إرسال تجربة أخرى.</value></data>
+  <data name="Notify.Device.TestNone" xml:space="preserve"><value>تعذّر تسليم التجربة. جرّب إيقاف التنبيهات ثم تشغيلها.</value></data>
+  <data name="Notify.Device.Failed" xml:space="preserve"><value>تعذّر تشغيل التنبيهات. حاول مرة أخرى.</value></data>
+  <data name="Notify.Device.Off" xml:space="preserve"><value>التنبيهات متوقفة على هذا الجهاز.</value></data>
+  <data name="Notify.Device.List.Title" xml:space="preserve"><value>أجهزتك</value></data>
+  <data name="Notify.Device.List.Empty" xml:space="preserve"><value>لا توجد أجهزة بعد.</value></data>
+  <data name="Notify.Device.LastWorked" xml:space="preserve"><value>آخر مرة عمل</value></data>
+  <data name="Notify.Device.NeverWorked" xml:space="preserve"><value>لم يُستخدم بعد</value></data>
+  <data name="Notify.Device.Stale" xml:space="preserve"><value>عليه تشغيل التنبيهات من جديد</value></data>
+  <data name="Notify.Device.Remove" xml:space="preserve"><value>إزالة</value></data>
+  <data name="Notify.Device.Unnamed" xml:space="preserve"><value>جهاز غير معروف</value></data>
+  <data name="Notify.Device.Max" xml:space="preserve"><value>حتى {0} أجهزة. الجهاز الجديد يحلّ محل الأقدم.</value></data>
+  <data name="Notify.Device.Install" xml:space="preserve"><value>تثبيت التطبيق</value></data>
   <data name="Settings.GroupName.sharechat" xml:space="preserve"><value>نسخ للدردشة</value></data>
   <data name="Settings.ShareChat.Enabled" xml:space="preserve"><value>تفعيل النسخ للدردشة</value></data>
   <data name="Settings.ShareChat.EnabledHelp" xml:space="preserve"><value>تُظهر أزرار النسخ للدردشة وتقدّم نصّها. عند الإيقاف تختفي كل الأزرار.</value></data>

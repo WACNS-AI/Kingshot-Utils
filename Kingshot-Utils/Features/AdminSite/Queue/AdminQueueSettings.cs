@@ -24,12 +24,6 @@ public static class AdminQueueSettings
     public static readonly SettingKey<int> RedeemWindowHours = new("admin.queue.redeem_window_hours");
     public static readonly SettingKey<int> I18nWarnCount = new("admin.queue.i18n_warn_count");
 
-    /// <summary>
-    /// The privacy source reads the days the status page promises; it is not a queue setting. S8-e (privacy pages) owns the page that
-    /// shows it; the definition lives here until that piece merges and takes it over (move it, do not duplicate it).
-    /// </summary>
-    public static readonly SettingKey<int> RemovalReviewTargetDays = new("privacy.removal.review_target_days");
-
     private static SettingDef Def(
         string key,
         SettingType type,
@@ -59,16 +53,5 @@ public static class AdminQueueSettings
         Def("admin.queue.redeem_fail_percent", SettingType.Int, 30, "RedeemFailPercent", 1, 100, "%"),
         Def("admin.queue.redeem_window_hours", SettingType.Int, 24, "RedeemWindowHours", 1, 168, "h"),
         Def("admin.queue.i18n_warn_count", SettingType.Int, 20, "I18nWarnCount", 0, 10000),
-        new SettingDef(
-            "privacy.removal.review_target_days",
-            SettingType.Int,
-            7,
-            "privacy.removal",
-            "Settings.Privacy.RemovalReviewTargetDays",
-            "Settings.Privacy.RemovalReviewTargetDaysHelp",
-            1,
-            90,
-            Unit: "d"
-        ),
     ];
 }

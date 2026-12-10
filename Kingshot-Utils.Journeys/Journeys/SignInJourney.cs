@@ -39,7 +39,7 @@ public sealed class SignInJourney(JourneySite site, Browser browser) : IJourney
 
                 // Signed out, the Sign in row is the first of the Me sheet.
                 await page.Locator("a[data-me-button]").ClickAsync();
-                await Expect(page.GetByRole(AriaRole.Link, new() { Name = journey.Pick("Sign in", "تسجيل الدخول"), Exact = true })).ToBeVisibleAsync();
+                await Expect(page.Locator("#me-sheet").GetByRole(AriaRole.Link, new() { Name = journey.Pick("Sign in", "تسجيل الدخول"), Exact = true })).ToBeVisibleAsync();
                 await journey.CheckPageAsync();
                 await journey.AssertCleanAsync();
             }

@@ -1,0 +1,58 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.Home
+@model BriefingPreviewVm
+@*
+    The owner's "Card preview": every candidate the briefing found for the signed-in owner, with the factors of its score (weight x urgency x personal lift),
+    whether it is shown, and why not. Read-only; the weights and limits are edited in the Home settings group below. Stored data only.
+*@
+@functions {
+    private static string Num(double v) => v.ToString("0.0", CultureInfo.InvariantCulture);
+}
+<details class="k-fold" data-home-brief-preview>
+    <summary class="k-fold-head">
+        <span class="k-fold-title" dir="auto">@L["Admin.Brief.Title"]</span>
+        <span class="k-fold-count" dir="auto">@Model.Rows.Count(r => r.Kept)</span>
+        <svg class="k-fold-chevron" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
+    </summary>
+    <div class="k-fold-body">
+        <p class="k-adm-lede">@L["Admin.Brief.Help"]</p>
+        @if (!Model.HasPlayer)
+        {
+            <p class="k-adm-mute" data-brief-preview-noplayer>@L["Admin.Brief.NoPlayer"]</p>
+        }
+        @if (Model.Rows.Count == 0)
+        {
+            <p class="k-adm-mute" data-brief-preview-empty>@L["Admin.Brief.Empty"]</p>
+        }
+        else
+        {
+            <k-table caption="@L["Admin.Brief.Title"].Value">
+                <thead>
+                <tr>
+                    <th>@L["Admin.Brief.Kind"]</th>
+                    <th>@L["Admin.Brief.Card"]</th>
+                    <th>@L["Admin.Brief.Weight"]</th>
+                    <th>@L["Admin.Brief.Urgency"]</th>
+                    <th>@L["Admin.Brief.Personal"]</th>
+                    <th>@L["Admin.Brief.Score"]</th>
+                    <th>@L["Admin.Brief.Outcome"]</th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var row in Model.Rows)
+                {
+                    <tr data-brief-row="@row.Candidate.Key" data-brief-kept="@(row.Kept ? "true" : "false")">
+                        <td>@L["Admin.Brief.Kind." + row.Candidate.Kind.ToString().ToLowerInvariant()]</td>
+                        <td dir="auto">@row.Candidate.Card.Title</td>
+                        <td dir="ltr">@Num(row.Weight)</td>
+                        <td dir="ltr">@Num(row.Urgency)</td>
+                        <td dir="ltr">@Num(row.Personal)</td>
+                        <td dir="ltr">@(row.Score is { } score ? Num(score) : "-")</td>
+                        <td>@L["Admin.Brief.Outcome." + row.Outcome]</td>
+                    </tr>
+                }
+                </tbody>
+            </k-table>
+        }
+    </div>
+</details>

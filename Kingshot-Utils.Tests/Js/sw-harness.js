@@ -29,7 +29,7 @@ function makeScope(fetchImpl) {
     importScripts() {},
   };
   const ctx = {
-    self, URL, Request, Response: { error: () => ({ error: true }) }, Promise, setTimeout, console,
+    self, URL, Request, Response: { error: () => ({ error: true }) }, Promise, setTimeout, console, importScripts() {},
     caches: {
       open: n => Promise.resolve(cacheOf(n)),
       keys: () => Promise.resolve([...stores.keys()]),
