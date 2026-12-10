@@ -5307,6 +5307,23 @@
   <data name="Settings.Def.kvk.verdict.show_pace.Help" xml:space="preserve"><value>يضيف تقديراً لنهاية اليوم، يحمل علامة «تقدير»، بعد مرور جزء كافٍ من اليوم.</value></data>
   <data name="Settings.Def.kvk.verdict.stale_minutes.Label" xml:space="preserve"><value>تُعدّ نتائج الحرب المخزنة قديمة بعد</value></data>
   <data name="Settings.Def.kvk.verdict.stale_minutes.Help" xml:space="preserve"><value>عدد الدقائق التي بعدها يذكر السطر أن نتائجه قديمة ويُسقط تقدير الوتيرة.</value></data>
+  <data name="Kvk.WarRoom.Title" xml:space="preserve"><value>غرفة الحرب: المملكة {0}</value></data>
+  <data name="Kvk.WarRoom.Phase.Draw" xml:space="preserve"><value>القرعة</value></data>
+  <data name="Kvk.WarRoom.Phase.Prep" xml:space="preserve"><value>التحضير {0}</value></data>
+  <data name="Kvk.WarRoom.Phase.Battle" xml:space="preserve"><value>المعركة</value></data>
+  <data name="Kvk.WarRoom.Phase.Result" xml:space="preserve"><value>النتيجة</value></data>
+  <data name="Kvk.WarRoom.EndsIn" xml:space="preserve"><value>تنتهي مرحلة {0} خلال</value></data>
+  <data name="Kvk.WarRoom.Next" xml:space="preserve"><value>التالي: اليوم {0} يبدأ خلال</value></data>
+  <data name="Kvk.WarRoom.Result.Won" xml:space="preserve"><value>فزنا {0}</value></data>
+  <data name="Kvk.WarRoom.Result.Lost" xml:space="preserve"><value>خسرنا {0}</value></data>
+  <data name="Kvk.WarRoom.NoKvk" xml:space="preserve"><value>لا توجد حرب ممالك للمملكة {0} هذا الأسبوع.</value></data>
+  <data name="Kvk.WarRoom.Live" xml:space="preserve"><value>مباشر</value></data>
+  <data name="Settings.Def.kvk.warroom.enabled.Label" xml:space="preserve"><value>غرفة الحرب في صفحة الحرب بين الممالك</value></data>
+  <data name="Settings.Def.kvk.warroom.enabled.Help" xml:space="preserve"><value>تعرض غرفة الحرب (المرحلة والعد التنازلي ومؤشر المباشر) في أعلى صفحة مملكة لها مواجهة في الحرب بين الممالك.</value></data>
+  <data name="Settings.Def.kvk.warroom.chrome_glow.Label" xml:space="preserve"><value>خط مضيء أعلى الصفحة وأسفلها أثناء الحرب</value></data>
+  <data name="Settings.Def.kvk.warroom.chrome_glow.Help" xml:space="preserve"><value>يرسم خطاً رفيعاً ملوّناً على الشريط العلوي وشريط التبويبات أثناء يوم تحضير أو المعركة.</value></data>
+  <data name="Settings.Def.kvk.warroom.page_mood.Label" xml:space="preserve"><value>تلوين الصفحة حسب مرحلة مملكة الصفحة</value></data>
+  <data name="Settings.Def.kvk.warroom.page_mood.Help" xml:space="preserve"><value>عندما تكون المملكة في صفحة الحرب بين الممالك في التحضير أو المعركة، تأخذ الصفحة لونها حتى لو كانت مملكتك هادئة.</value></data>
   <data name="Chart.Summary" xml:space="preserve"><value>{0} خلال {1} يومًا، من {2} إلى {3}، {4}</value></data>
   <data name="Chart.SummaryIndexed" xml:space="preserve"><value>مؤشّر على أساس 100 في {0}، خلال {1} يومًا. {2}</value></data>
   <data name="Chart.Up" xml:space="preserve"><value>ارتفاع {0}%</value></data>

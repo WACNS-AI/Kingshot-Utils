@@ -5307,6 +5307,23 @@
   <data name="Settings.Def.kvk.verdict.show_pace.Help" xml:space="preserve"><value>Adds an estimate of how today will finish, marked Estimate, once enough of the day has passed.</value></data>
   <data name="Settings.Def.kvk.verdict.stale_minutes.Label" xml:space="preserve"><value>Stored KvK scores are old after</value></data>
   <data name="Settings.Def.kvk.verdict.stale_minutes.Help" xml:space="preserve"><value>Minutes after which the KvK verdict says its scores are old and drops the pace estimate.</value></data>
+  <data name="Kvk.WarRoom.Title" xml:space="preserve"><value>War room: Kingdom {0}</value></data>
+  <data name="Kvk.WarRoom.Phase.Draw" xml:space="preserve"><value>Draw</value></data>
+  <data name="Kvk.WarRoom.Phase.Prep" xml:space="preserve"><value>Prep {0}</value></data>
+  <data name="Kvk.WarRoom.Phase.Battle" xml:space="preserve"><value>Battle</value></data>
+  <data name="Kvk.WarRoom.Phase.Result" xml:space="preserve"><value>Result</value></data>
+  <data name="Kvk.WarRoom.EndsIn" xml:space="preserve"><value>{0} ends in</value></data>
+  <data name="Kvk.WarRoom.Next" xml:space="preserve"><value>Next: Day {0} starts in</value></data>
+  <data name="Kvk.WarRoom.Result.Won" xml:space="preserve"><value>We won {0}</value></data>
+  <data name="Kvk.WarRoom.Result.Lost" xml:space="preserve"><value>We lost {0}</value></data>
+  <data name="Kvk.WarRoom.NoKvk" xml:space="preserve"><value>No KvK this week for Kingdom {0}.</value></data>
+  <data name="Kvk.WarRoom.Live" xml:space="preserve"><value>Live</value></data>
+  <data name="Settings.Def.kvk.warroom.enabled.Label" xml:space="preserve"><value>War room on the KvK page</value></data>
+  <data name="Settings.Def.kvk.warroom.enabled.Help" xml:space="preserve"><value>Shows the war room (phase, countdown, Live marker) at the top of a kingdom's KvK page while it has a pairing.</value></data>
+  <data name="Settings.Def.kvk.warroom.chrome_glow.Label" xml:space="preserve"><value>Live edge line during prep and battle</value></data>
+  <data name="Settings.Def.kvk.warroom.chrome_glow.Help" xml:space="preserve"><value>Draws a thin coloured line on the top bar and the tab bar while a prep day or the battle is on.</value></data>
+  <data name="Settings.Def.kvk.warroom.page_mood.Label" xml:space="preserve"><value>Page colour follows its kingdom's phase</value></data>
+  <data name="Settings.Def.kvk.warroom.page_mood.Help" xml:space="preserve"><value>When the kingdom on a KvK page is in prep or battle, the page takes that colour even if your home kingdom is calm.</value></data>
   <data name="Chart.Summary" xml:space="preserve"><value>{0} over {1} days, from {2} to {3}, {4}</value></data>
   <data name="Chart.SummaryIndexed" xml:space="preserve"><value>Indexed to 100 on {0}, over {1} days. {2}</value></data>
   <data name="Chart.Up" xml:space="preserve"><value>up {0}%</value></data>
