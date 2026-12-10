@@ -106,6 +106,38 @@ public sealed class KvkNowTests
     }
 
     [Fact]
+    public void A_stale_copy_whose_live_day_has_ended_is_not_live()
+    {
+        var vm = KvkNowBuilder.Build(Page(Scores(Day(1, KvkDayStatus.InProgress, end: Now.AddHours(-3)))), 241, Now, 2, true);
+
+        Assert.Equal(KvkNowState.Scores, vm.State);
+        Assert.False(vm.Live);
+        Assert.Equal(KvkDayStatus.Ended, vm.Kvk!.Days[0].Status);
+    }
+
+    [Fact]
+    public void A_stale_copy_from_a_past_season_is_hidden()
+    {
+        var vm = KvkNowBuilder.Build(
+            Page(Scores(Day(1, KvkDayStatus.Ended, KvkDayOutcome.Win, Now.AddDays(-20)), Day(2, KvkDayStatus.InProgress, end: Now.AddDays(-19)), Day(3, KvkDayStatus.Soon, end: Now.AddDays(-18)))),
+            241,
+            Now,
+            2,
+            true
+        );
+
+        Assert.Equal(KvkNowState.Hidden, vm.State);
+    }
+
+    [Fact]
+    public void A_live_day_that_has_not_ended_stays_live()
+    {
+        var vm = KvkNowBuilder.Build(Page(Scores(Day(1, KvkDayStatus.InProgress, end: Now.AddHours(5)))), 241, Now, 2, true);
+
+        Assert.True(vm.Live);
+    }
+
+    [Fact]
     public void The_verdict_flag_follows_the_gate()
     {
         Assert.False(KvkNowBuilder.Build(Page(Scores(Day(1, KvkDayStatus.InProgress))), 241, Now, 2, false).ShowVerdict);

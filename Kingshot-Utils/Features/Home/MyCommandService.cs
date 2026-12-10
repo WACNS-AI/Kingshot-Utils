@@ -189,8 +189,10 @@ public sealed class MyCommandService(
             var vm = KvkNowBuilder.Build(result, kid, time.GetUtcNow(), showAfter, verdicts);
             if (vm.State == KvkNowState.Hidden)
                 return (Section<KvkNowVm>.Hidden, null);
-            // Only a live day (or scores still being prepared) reloads the page; a finished season does not.
-            var retry = vm.State == KvkNowState.Scores ? KvkRefresh.Seconds(result, headToHeadShown: false, liveSeconds: await settings.GetAsync(KvkSettings.LiveRefreshSeconds, ct)) : null;
+            // Only a live day reloads the page (vm.Live, after a stale copy's past days are settled as ended); a finished season does not.
+            var retry = vm is { State: KvkNowState.Scores, Live: true }
+                ? KvkRefresh.Seconds(result, headToHeadShown: false, liveSeconds: await settings.GetAsync(KvkSettings.LiveRefreshSeconds, ct))
+                : null;
             return (new Section<KvkNowVm>(vm.State == KvkNowState.Failed ? SectionState.Failed : SectionState.Ok, vm, vm.DataTime), retry);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)

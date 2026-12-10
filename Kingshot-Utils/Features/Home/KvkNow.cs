@@ -56,6 +56,9 @@ public static class KvkNowBuilder
         if (kvk.Bye)
             return new KvkNowVm(KvkNowState.Bye, kid, kvk, false, showVerdict, dataTime);
 
+        // A stored copy keeps the day statuses of its last read: a day that copy calls live or coming but whose end time has passed has ended,
+        // so a copy nobody refreshed does not keep the card "Live" (and the page reloading itself) after the season.
+        kvk = SettleDays(kvk, now);
         var live = kvk.HasInProgressDay;
         if (kvk.Days.Count > 0 && !InWindow(kvk, now, showDaysAfter))
             return KvkNowVm.Hidden(kid);
@@ -68,6 +71,23 @@ public static class KvkNowBuilder
             : new KvkNowVm(KvkNowState.Failed, kid, kvk, false, showVerdict, dataTime);
     }
 
+    /// <summary>The copy with every live or coming day whose end time is past marked ended; the same instance when nothing changes.</summary>
+    private static KvkVm SettleDays(KvkVm kvk, DateTimeOffset now)
+    {
+        if (!kvk.Days.Any(d => d.Status != KvkDayStatus.Ended && EndOf(d) is { } end && end <= now))
+            return kvk;
+        return kvk with
+        {
+            Days = kvk.Days.Select(d => d.Status != KvkDayStatus.Ended && EndOf(d) is { } end && end <= now ? d with { Status = KvkDayStatus.Ended } : d).ToList(),
+        };
+    }
+
+    private static DateTimeOffset? EndOf(KvkDayVm day) =>
+        day.EndIso is { } iso
+        && DateTimeOffset.TryParse(iso, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var end)
+            ? end
+            : null;
+
     /// <summary>Any day live or soon, or every day ended and the last one less than <paramref name="showDaysAfter"/> days ago.</summary>
     private static bool InWindow(KvkVm kvk, DateTimeOffset now, int showDaysAfter)
     {
@@ -76,9 +96,7 @@ public static class KvkNowBuilder
         DateTimeOffset? lastEnd = null;
         foreach (var day in kvk.Days)
         {
-            if (day.EndIso is { } iso
-                && DateTimeOffset.TryParse(iso, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var end)
-                && (lastEnd is null || end > lastEnd))
+            if (EndOf(day) is { } end && (lastEnd is null || end > lastEnd))
                 lastEnd = end;
         }
 
