@@ -1,0 +1,58 @@
+@using Kingshot_Utils.Features.Notifications
+@using Kingshot_Utils.Features.Notifications.Controllers
+@model PushPage
+@{
+    ViewData["Title"] = L["Admin.Notify.Push.Title"].Value;
+    var hasKeys = Model.PublicKey is not null;
+}
+
+<div class="k-adm-stack">
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Admin.Notify.Push.Heading"].Value, L["Admin.Notify.Push.Help"].Value, null, null, "notify-push-title")' />
+
+    @if (Model.Generated)
+    {
+        <partial name="K/_Notice" model='new KNoticeVm("success", L["Admin.Notify.Push.Generated"].Value, null)' />
+    }
+    @if (Model.KeyBroken)
+    {
+        <partial name="K/_Notice" model='new KNoticeVm("error", L["Admin.Notify.Push.KeyBroken"].Value, null)' />
+    }
+    @if (Model.Stale > 0)
+    {
+        <div data-push-stale>
+            <partial name="K/_Notice" model='new KNoticeVm("warn", string.Format(System.Globalization.CultureInfo.CurrentUICulture, L["Admin.Notify.Push.Stale"].Value, Model.Stale), null)' />
+        </div>
+    }
+
+    <k-card>
+        <div class="k-adm-stack" data-push-keys>
+            <h2 class="k-adm-card-title">@L["Admin.Notify.Push.Keys"]</h2>
+            @if (hasKeys)
+            {
+                <p class="k-adm-small">@L["Admin.Notify.Push.PublicKey"]: <code dir="ltr" data-push-public>@Model.PublicKey</code></p>
+                <p class="k-adm-small">@L["Admin.Notify.Push.Fingerprint"]: <code dir="ltr">@Model.Fingerprint</code> · @string.Format(System.Globalization.CultureInfo.CurrentUICulture, L["Admin.Notify.Push.Devices"].Value, Model.Devices)</p>
+                <p class="k-adm-small">@L["Admin.Notify.Push.PrivateHidden"]</p>
+            }
+            else
+            {
+                <p class="k-adm-small" data-push-nokeys>@L["Admin.Notify.Push.NoKeys"]</p>
+            }
+
+            <form method="post" action="/admin/notifications/push/generate" class="k-adm-actions">
+                @Html.AntiForgeryToken()
+                <k-button type="submit" data-push-generate>@(hasKeys ? L["Admin.Notify.Push.Regenerate"] : L["Admin.Notify.Push.Generate"])</k-button>
+            </form>
+            @if (hasKeys)
+            {
+                <p class="k-adm-small">@L["Admin.Notify.Push.RegenerateHelp"]</p>
+            }
+        </div>
+    </k-card>
+
+    <k-card>
+        <div class="k-adm-stack">
+            <h2 class="k-adm-card-title">@L["Admin.Notify.Settings"]</h2>
+            <settings-group group="@NotifySettings.PushGroup" return-url="/admin/notifications/push" />
+        </div>
+    </k-card>
+</div>

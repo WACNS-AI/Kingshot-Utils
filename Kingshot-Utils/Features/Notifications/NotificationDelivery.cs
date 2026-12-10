@@ -185,7 +185,8 @@ public sealed class NotificationDelivery(
             items = stored;
 
         // Push hides the details on the lock screen when the user asked; the inbox keeps the real text.
-        var hide = channel.Key == ChannelKeys.Push && user?.HideDetails == true;
+        var hide = channel.Key == ChannelKeys.Push
+            && (user?.HideDetails == true || await settings.GetAsync(NotifySettings.PushHideDetailsDefault, ct).ConfigureAwait(false));
         SendResult result;
         try
         {

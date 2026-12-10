@@ -65,6 +65,9 @@ internal sealed class NotifyKit : IDisposable
         Factory = new SiteFactory().WithConfig("Jobs:Enabled", "false").ConfigureTestServices(s =>
         {
             s.AddSingleton<TimeProvider>(Clock);
+            // The real push channel (registered by factory) gives way to the fake: both use the key "push".
+            foreach (var real in s.Where(d => d.ServiceType == typeof(INotificationChannel) && d.ImplementationFactory is not null).ToList())
+                s.Remove(real);
             s.AddSingleton<INotificationChannel>(Push);
             more?.Invoke(s);
         });

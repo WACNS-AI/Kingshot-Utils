@@ -27,10 +27,100 @@
         <partial name="K/_Notice" model='new KNoticeVm("info", L["Notify.State.AlertsOff"].Value, null)' />
     }
 
+    @if (Model.Push.Allowed)
+    {
+        <section class="k-card k-notify-sec" aria-labelledby="notify-device" data-push-card data-push-config="/notifications/push/config" data-push-subscribe="/notifications/push/subscribe" data-push-unsubscribe="/notifications/push/unsubscribe" data-push-test="/notifications/push/test" data-push-sw="/sw.js">
+            @Html.AntiForgeryToken()
+            <h2 id="notify-device" class="k-notify-legend">@L["Notify.Device.Title"]</h2>
+            <p class="k-notify-help" data-push-status role="status" aria-live="polite">@L["Notify.Device.Checking"]</p>
+
+            <div class="k-notify-device-state" data-push-state="unsupported" hidden>
+                <p>@L["Notify.Device.Unsupported"]</p>
+            </div>
+            <div class="k-notify-device-state" data-push-state="ios" hidden>
+                <p>@L["Notify.Device.IosInstall"]</p>
+                <details>
+                    <summary>@L["Notify.Device.IosHow"]</summary>
+                    <p class="k-notify-help">@L["Notify.Device.IosSteps"]</p>
+                </details>
+            </div>
+            <div class="k-notify-device-state" data-push-state="site-off" hidden>
+                <p>@L["Notify.Device.SiteOff"]</p>
+            </div>
+            <div class="k-notify-device-state" data-push-state="ask" hidden>
+                <p>@L["Notify.Device.Ask"]</p>
+                <k-button type="button" data-push-turn-on>@L["Notify.Device.TurnOn"]</k-button>
+                <div data-push-explain hidden>
+                    <p class="k-notify-help">@L["Notify.Device.Explain"]</p>
+                    <k-button type="button" data-push-continue>@L["Notify.Device.Continue"]</k-button>
+                </div>
+            </div>
+            <div class="k-notify-device-state" data-push-state="blocked" hidden>
+                <p>@L["Notify.Device.Blocked"]</p>
+            </div>
+            <div class="k-notify-device-state" data-push-state="on" hidden>
+                <p>@L["Notify.Device.On"]</p>
+                <div class="k-notify-device-actions">
+                    <k-button type="button" data-push-test-btn>@L["Notify.Device.SendTest"]</k-button>
+                    <k-button type="button" data-push-turn-off>@L["Notify.Device.TurnOff"]</k-button>
+                </div>
+            </div>
+
+            <div hidden aria-hidden="true">
+                <span data-push-msg="working">@L["Notify.Device.Working"]</span>
+                <span data-push-msg="testSent">@L["Notify.Device.TestSent"]</span>
+                <span data-push-msg="testWait">@L["Notify.Device.TestWait"]</span>
+                <span data-push-msg="testNone">@L["Notify.Device.TestNone"]</span>
+                <span data-push-msg="failed">@L["Notify.Device.Failed"]</span>
+                <span data-push-msg="off">@L["Notify.Device.Off"]</span>
+            </div>
+
+            <k-button type="button" data-pwa-install hidden>@L["Notify.Device.Install"]</k-button>
+
+            <h3 class="k-notify-legend">@L["Notify.Device.List.Title"]</h3>
+            @if (Model.Push.Devices.Count == 0)
+            {
+                <p class="k-notify-help" data-push-no-devices>@L["Notify.Device.List.Empty"]</p>
+            }
+            else
+            {
+                <ul class="k-notify-devices" data-push-devices>
+                    @foreach (var device in Model.Push.Devices)
+                    {
+                        <li class="k-notify-device" data-push-device="@device.Id">
+                            <div>
+                                <p class="k-notify-pref-name"><bdi>@(device.Label ?? L["Notify.Device.Unnamed"].Value)</bdi></p>
+                                <p class="k-notify-help">
+                                    @if (device.Stale)
+                                    {
+                                        <span data-push-stale>@L["Notify.Device.Stale"]</span>
+                                    }
+                                    else if (device.LastOkUtc is { } ok)
+                                    {
+                                        @L["Notify.Device.LastWorked"] <time datetime="@ok.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", inv)" data-local="both">@ok.ToString("yyyy-MM-dd HH:mm", inv) UTC</time>
+                                    }
+                                    else
+                                    {
+                                        @L["Notify.Device.NeverWorked"]
+                                    }
+                                </p>
+                            </div>
+                            <form method="post" action="/notifications/push/remove">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@device.Id" />
+                                <k-button type="submit" size="sm">@L["Notify.Device.Remove"]</k-button>
+                            </form>
+                        </li>
+                    }
+                </ul>
+            }
+            <p class="k-notify-help">@string.Format(CultureInfo.CurrentUICulture, L["Notify.Device.Max"].Value, Model.Push.MaxDevices)</p>
+        </section>
+        <script type="module" src="~/js/k/notify-push.js" asp-append-version="true"></script>
+    }
+
     <form method="post" action="/notifications/settings" class="k-notify-form" data-notify-settings>
         @Html.AntiForgeryToken()
-
-        @* S6-4 adds the "This device" card (push permission, device list, install) here, ahead of the alert choices. *@
 
         @if (prefs.Groups.Count > 0)
         {

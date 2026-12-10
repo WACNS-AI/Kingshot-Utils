@@ -1,3 +1,4 @@
+using Kingshot_Utils.Diagnostics;
 using Kingshot_Utils.Settings;
 
 namespace Kingshot_Utils.Features.Notifications;
@@ -13,6 +14,9 @@ public static class NotifySettings
     public const string ChannelSwitchGroup = "notifychannels";
     public const string AlertsGroup = "notifyalerts";
     public const string TypesGroup = "notifytypes";
+
+    /// <summary>Web push (S6-4): the Web push admin page's form. The VAPID private key is a Sensitive setting, so the form never shows it.</summary>
+    public const string PushGroup = "notifypush";
 
     public static readonly SettingKey<bool> Enabled = new("notify.enabled");
     public static readonly SettingKey<bool> FanoutJobEnabled = new("notify.jobs.fanout.enabled");
@@ -44,6 +48,27 @@ public static class NotifySettings
     public static readonly SettingKey<int> BatchMaxItems = new("notify.batch.max_items");
     public static readonly SettingKey<TimeOnly> QuietDefaultStart = new("notify.quiet.default_start");
     public static readonly SettingKey<TimeOnly> QuietDefaultEnd = new("notify.quiet.default_end");
+
+    public static readonly SettingKey<string> PushVapidPublic = new("notify.push.vapid_public");
+    public static readonly SettingKey<string> PushVapidPrivate = new("notify.push.vapid_private");
+    public static readonly SettingKey<string> PushVapidSubject = new("notify.push.vapid_subject");
+    public static readonly SettingKey<IReadOnlyList<string>> PushAllowedHosts = new("notify.push.allowed_hosts");
+    public static readonly SettingKey<int> PushMaxPerUser = new("notify.push.max_per_user");
+    public static readonly SettingKey<int> PushSubscribePerHour = new("notify.push.subscribe_per_hour");
+    public static readonly SettingKey<int> PushMaxTtlSeconds = new("notify.push.max_ttl_seconds");
+    public static readonly SettingKey<string> PushUrgency = new("notify.push.urgency");
+    public static readonly SettingKey<int> PushMaxTitle = new("notify.push.max_title");
+    public static readonly SettingKey<int> PushMaxBody = new("notify.push.max_body");
+    public static readonly SettingKey<bool> PushHideDetailsDefault = new("notify.push.hide_details_default");
+    public static readonly SettingKey<int> PushTestCooldownSeconds = new("notify.push.test_cooldown_seconds");
+    public static readonly SettingKey<int> PushJwtHours = new("notify.push.jwt_hours");
+    public static readonly SettingKey<int> PushMaxEndpointLength = new("notify.push.max_endpoint_length");
+
+    /// <summary>The VAPID subject must be empty (the site's own address is used) or a <c>mailto:</c> or <c>https:</c> address.</summary>
+    private static string? VapidSubjectProblem(object value) =>
+        value is string { Length: > 0 } s && !s.StartsWith("mailto:", StringComparison.OrdinalIgnoreCase) && !s.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
+            ? "Notify.Error.VapidSubject"
+            : null;
 
     /// <summary>The owner's switch of a channel (<c>notify.channel.&lt;key&gt;.enabled</c>).</summary>
     public static string ChannelSwitch(string channelKey) => $"notify.channel.{channelKey}.enabled";
@@ -132,6 +157,59 @@ public static class NotifySettings
         yield return Def("notify.code_expiring.tick_minutes", SettingType.Int, 10, ChannelsGroup, "CodeExpiringTick", 1, 1440, "min");
         yield return Def("notify.log.page_size", SettingType.Int, 50, ChannelsGroup, "LogPageSize", 10, 200);
         yield return Def("notify.log.export_max_rows", SettingType.Int, 10000, ChannelsGroup, "LogExportMax", 100, 100000);
+
+        // Web push: keys, push services we accept, limits and the shape of the message (the Web push page).
+        yield return Def("notify.push.vapid_public", SettingType.Text, "", PushGroup, "PushVapidPublic", 0, 200);
+        yield return new SettingDef(
+            "notify.push.vapid_private",
+            SettingType.Text,
+            "",
+            PushGroup,
+            "Notify.Setting.PushVapidPrivate",
+            "Notify.Setting.PushVapidPrivate.Help",
+            0,
+            800,
+            Sensitive: true
+        );
+        yield return new SettingDef(
+            "notify.push.vapid_subject",
+            SettingType.Text,
+            "",
+            PushGroup,
+            "Notify.Setting.PushVapidSubject",
+            "Notify.Setting.PushVapidSubject.Help",
+            0,
+            200,
+            Validate: VapidSubjectProblem
+        );
+        yield return new SettingDef(
+            "notify.push.allowed_hosts",
+            SettingType.TextList,
+            (IReadOnlyList<string>)SensitivePaths.DefaultPushHosts,
+            PushGroup,
+            "Notify.Setting.PushAllowedHosts",
+            "Notify.Setting.PushAllowedHosts.Help",
+            1,
+            30
+        );
+        yield return Def("notify.push.max_per_user", SettingType.Int, 5, PushGroup, "PushMaxPerUser", 1, 20);
+        yield return Def("notify.push.subscribe_per_hour", SettingType.Int, 20, PushGroup, "PushSubscribePerHour", 1, 500);
+        yield return Def("notify.push.test_cooldown_seconds", SettingType.Int, 60, PushGroup, "PushTestCooldown", 0, 3600, "s");
+        yield return Def("notify.push.max_ttl_seconds", SettingType.Int, 86400, PushGroup, "PushMaxTtl", 60, 2419200, "s");
+        yield return new SettingDef(
+            "notify.push.urgency",
+            SettingType.Enum,
+            "normal",
+            PushGroup,
+            "Notify.Setting.PushUrgency",
+            "Notify.Setting.PushUrgency.Help",
+            Allowed: ["very-low", "low", "normal", "high"]
+        );
+        yield return Def("notify.push.max_title", SettingType.Int, 60, PushGroup, "PushMaxTitle", 20, 120);
+        yield return Def("notify.push.max_body", SettingType.Int, 140, PushGroup, "PushMaxBody", 40, 500);
+        yield return Def("notify.push.hide_details_default", SettingType.Bool, false, PushGroup, "PushHideDetails");
+        yield return Def("notify.push.jwt_hours", SettingType.Int, 12, PushGroup, "PushJwtHours", 1, 24, "h");
+        yield return Def("notify.push.max_endpoint_length", SettingType.Int, 2000, PushGroup, "PushMaxEndpoint", 200, 4000);
 
         // One switch per channel; the Channels page posts each from its card.
         yield return Def("notify.channel.inapp.enabled", SettingType.Bool, true, ChannelSwitchGroup, "ChannelInApp");

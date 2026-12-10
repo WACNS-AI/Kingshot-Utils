@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using Kingshot_Utils.Admin;
+using Kingshot_Utils.Features.Notifications.Push;
 using Kingshot_Utils.Localization;
 using Kingshot_Utils.Paging;
 using Kingshot_Utils.Settings;
@@ -24,7 +25,9 @@ public sealed class AdminNotificationsController(
     ISettings settings,
     ISiteSettingsService siteSettings,
     IMemoryCache cache,
-    TimeProvider time
+    TimeProvider time,
+    PushKeyService pushKeys,
+    PushSubscriptionStore pushDevices
 ) : Controller
 {
     private static readonly string[] LogStatuses = ["queued", "deferred", "sent", "failed", "skipped"];
@@ -46,6 +49,29 @@ public sealed class AdminNotificationsController(
             })
             .ToList();
         return View(new ChannelsPage(channelSettings.MasterEnabled, cards));
+    }
+
+    // ---- Web push ----
+
+    /// <summary>Keys, devices and the push settings. The private key is never shown: only that it exists and the public key's fingerprint.</summary>
+    [HttpGet("push")]
+    public async Task<IActionResult> Push(bool generated, CancellationToken ct)
+    {
+        var vapid = pushKeys.Current();
+        var stale = vapid is null ? 0 : await pushDevices.StaleCountAsync(ct);
+        var total = await pushDevices.TotalCountAsync(ct);
+        var hasStoredKey = settings.Current(NotifySettings.PushVapidPublic).Length > 0;
+        return View(new PushPage(vapid?.PublicKey, vapid?.Fingerprint, hasStoredKey && vapid is null, total, stale, generated));
+    }
+
+    /// <summary>Makes a new VAPID pair on the server. Devices made for the old key must turn alerts on again, and the page says how many.</summary>
+    [HttpPost("push/generate")]
+    [Authorize(Policy = AdminAuth.OwnerPolicy)]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> GeneratePushKeys(CancellationToken ct)
+    {
+        await pushKeys.GenerateAsync("owner", $"{Request.Scheme}://{Request.Host}", ct);
+        return Redirect("/admin/notifications/push?generated=true");
     }
 
     [HttpGet("types")]
@@ -186,6 +212,9 @@ public sealed class AdminNotificationsController(
 }
 
 public sealed record ChannelCard(string Key, bool Enabled, string Status, int Sent, int Failed, int Skipped, int Queued, string? LastError, DateTime? LastErrorUtc);
+
+/// <summary>The Web push page: the public key in use (null when none), whether a stored key is unusable, and how many devices need to turn alerts on again.</summary>
+public sealed record PushPage(string? PublicKey, string? Fingerprint, bool KeyBroken, int Devices, int Stale, bool Generated);
 
 public sealed record ChannelsPage(bool MasterEnabled, IReadOnlyList<ChannelCard> Cards);
 

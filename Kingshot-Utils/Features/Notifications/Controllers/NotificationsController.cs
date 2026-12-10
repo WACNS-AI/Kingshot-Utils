@@ -2,6 +2,7 @@ using System.Globalization;
 using Kingshot_Utils.Features.Access;
 using Kingshot_Utils.Features.Accounts;
 using Kingshot_Utils.Features.Me;
+using Kingshot_Utils.Features.Notifications.Push;
 using Kingshot_Utils.Settings;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -22,8 +23,12 @@ public sealed record SettingsPageVm(
     bool Saved,
     bool SaveFailed,
     IReadOnlySet<string>? PostedOn,
-    UserNotifySettings Effective
+    UserNotifySettings Effective,
+    PushCardVm Push
 );
+
+/// <summary>The "This device" card: whether the user may use push, and their devices (the browser's own state is read by the page script).</summary>
+public sealed record PushCardVm(bool Allowed, IReadOnlyList<PushDevice> Devices, int MaxDevices);
 
 /// <summary>
 /// The Notifications page (spec 4.2): the inbox, and the per-type choices, quiet hours and lock-screen privacy. Signed-in readers only
@@ -39,6 +44,8 @@ public sealed class NotificationsController(
     IMeAccessor me,
     CurrentVisitor visitor,
     ISettings settings,
+    IAccessService access,
+    PushSubscriptionStore pushDevices,
     Microsoft.Extensions.Localization.IStringLocalizer<SharedResource> l,
     ILogger<NotificationsController> logger
 ) : Controller
@@ -147,6 +154,12 @@ public sealed class NotificationsController(
         var start = quietStart ?? NotifyPreferences.FormatMinutes(view.Settings.QuietStartMin ?? await DefaultMinutesAsync(NotifySettings.QuietDefaultStart, ct));
         var end = quietEnd ?? NotifyPreferences.FormatMinutes(view.Settings.QuietEndMin ?? await DefaultMinutesAsync(NotifySettings.QuietDefaultEnd, ct));
         var shown = effective is null || UserNotifySettings.Scopes.Contains(effective.ScheduleScope) ? effective ?? view.Settings : effective with { ScheduleScope = view.Settings.ScheduleScope };
-        return new SettingsPageVm(view, await counter.UnreadAsync(userId, ct), start, end, zone, error, saved, failed, posted, shown);
+        var pushAllowed = await access.CanAsync(NotifyFeatures.Push, ct);
+        var push = new PushCardVm(
+            pushAllowed,
+            pushAllowed ? await pushDevices.DevicesAsync(userId, ct) : [],
+            await settings.GetAsync(NotifySettings.PushMaxPerUser, ct)
+        );
+        return new SettingsPageVm(view, await counter.UnreadAsync(userId, ct), start, end, zone, error, saved, failed, posted, shown, push);
     }
 }
