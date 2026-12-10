@@ -52,12 +52,13 @@ public sealed class ChatShareController(ChatShareService service, IChatFormatSto
         return Json(new { text = text.Text, length = text.Length });
     }
 
-    /// <summary>The signed-in reader's saved format: a null format when none is saved, 404 for an anonymous visitor.</summary>
+    /// <summary>The signed-in reader's saved format: a null format when none is saved or the visitor is anonymous.</summary>
     [HttpGet("format")]
     public async Task<IActionResult> SavedFormat(CancellationToken ct)
     {
+        // An anonymous visitor has nothing saved: the same answer as a signed-in reader with no choice yet.
         if (new CurrentVisitor(User).UserId is not { } userId)
-            return NotFound();
+            return Json(new { format = (string?)null });
 
         var saved = await formats.GetAsync(userId, ct);
         return Json(new { format = saved is { } format ? ChatFormats.Token(format) : null });
