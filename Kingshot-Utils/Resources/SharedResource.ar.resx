@@ -5868,6 +5868,18 @@
   <data name="Home.Advisor.Next" xml:space="preserve"><value>المستشار، الخطوة التالية:</value></data>
   <data name="Home.Advisor.Start" xml:space="preserve"><value>أخبر المستشار بمستوى مركز المدينة لتحصل على ترقيتك التالية.</value></data>
   <data name="Home.Advisor.Open" xml:space="preserve"><value>افتح المستشار</value></data>
+  <data name="Home.Alerts.Title" xml:space="preserve"><value>تنبيهات من أهدافي</value></data>
+  <data name="Home.Alerts.New" xml:space="preserve"><value>{0} جديد</value></data>
+  <data name="Home.Alerts.Since" xml:space="preserve"><value>منذ زيارتك الأخيرة ({0})</value></data>
+  <data name="Home.Alerts.All" xml:space="preserve"><value>عرض كل {0} في أهدافي</value></data>
+  <data name="Home.Alerts.Open" xml:space="preserve"><value>أهدافي</value></data>
+  <data name="Home.Alerts.Empty.Title" xml:space="preserve"><value>لا تتابع أي هدف بعد.</value></data>
+  <data name="Home.Alerts.Empty.Body" xml:space="preserve"><value>تابع لاعبًا أو تحالفًا أو مملكة من صفحته وستصل تغييراته إلى هنا.</value></data>
+  <data name="Home.Alerts.Empty.Action" xml:space="preserve"><value>ابحث عن لاعب</value></data>
+  <data name="Home.Alerts.Quiet" xml:space="preserve"><value>لا تغييرات في أهدافك خلال آخر {0} أيام.</value></data>
+  <data name="Home.Alerts.Today" xml:space="preserve"><value>اليوم</value></data>
+  <data name="Home.Alerts.Yesterday" xml:space="preserve"><value>أمس</value></data>
+  <data name="Home.Alerts.When" xml:space="preserve"><value>{0} {1} بتوقيت UTC</value></data>
   <data name="Home.Sev.Good" xml:space="preserve"><value>خبر جيد:</value></data>
   <data name="Home.Sev.Neutral" xml:space="preserve"><value>ملاحظة:</value></data>
   <data name="Home.Sev.Warn" xml:space="preserve"><value>تنبيه:</value></data>
@@ -5920,6 +5932,12 @@
   <data name="Settings.Def.home.me.show_ring.Help" xml:space="preserve"><value>تعرض حلقة نسبة اللاعب في مملكته بجانب اسمه. تحتاج أيضًا إلى تفعيل ميزة النسب المئوية.</value></data>
   <data name="Settings.Def.home.me.show_advisor.Label" xml:space="preserve"><value>خطوة المستشار في لاعبي</value></data>
   <data name="Settings.Def.home.me.show_advisor.Help" xml:space="preserve"><value>تعرض الخطوة التالية من المستشار تحت اللاعب.</value></data>
+  <data name="Settings.Def.home.alerts.max_rows.Label" xml:space="preserve"><value>عدد التنبيهات في الرئيسية</value></data>
+  <data name="Settings.Def.home.alerts.max_rows.Help" xml:space="preserve"><value>كم تنبيهًا من أهداف العضو تعرضها الرئيسية. الباقي على بعد رابط واحد في أهدافي.</value></data>
+  <data name="Settings.Def.home.alerts.window_days.Label" xml:space="preserve"><value>مدة التنبيهات (بالأيام)</value></data>
+  <data name="Settings.Def.home.alerts.window_days.Help" xml:space="preserve"><value>التنبيهات الأقدم من هذه المدة لا تظهر في الرئيسية.</value></data>
+  <data name="Settings.Def.home.visit.gap_minutes.Label" xml:space="preserve"><value>زيارة جديدة بعد (دقائق)</value></data>
+  <data name="Settings.Def.home.visit.gap_minutes.Help" xml:space="preserve"><value>مدة الهدوء في الرئيسية التي تبدأ زيارة جديدة لعبارة «منذ زيارتك الأخيرة». إعادة التحميل ضمنها تُبقي الفاصل في مكانه.</value></data>
   <data name="Settings.Def.home.first_run.enabled.Label" xml:space="preserve"><value>الربط بحقل واحد أول مرة</value></data>
   <data name="Settings.Def.home.first_run.enabled.Help" xml:space="preserve"><value>يرى الزائر المسجَّل بلا لاعب مربوط حقلًا واحدًا في الرئيسية. عند الإيقاف تحيله الرئيسية إلى صفحة الحساب.</value></data>
   <data name="Settings.Def.home.first_run.name_matches.Label" xml:space="preserve"><value>نتائج الاسم عند الربط أول مرة</value></data>
@@ -6203,6 +6221,22 @@
   <data name="Privacy.Store.user_nav_seen.What" xml:space="preserve"><value>عناصر القائمة الجديدة التي رأيتها.</value></data>
   <data name="Privacy.Store.user_nav_seen.Why" xml:space="preserve"><value>لإظهار نقطة على الجديد فقط.</value></data>
   <data name="Privacy.Store.user_nav_seen.Remove" xml:space="preserve"><value>امسحها هنا.</value></data>
+  <data name="Privacy.Store.user_home_visit.Name" xml:space="preserve"><value>علامة زيارة الرئيسية</value></data>
+  <data name="Privacy.Store.user_home_visit.What" xml:space="preserve"><value>متى فتحت الصفحة الرئيسية آخر مرة، والزيارة التي قبلها.</value></data>
+  <data name="Privacy.Store.user_home_visit.Why" xml:space="preserve"><value>لإظهار ما تغيّر منذ زيارتك الأخيرة.</value></data>
+  <data name="Privacy.Store.user_home_visit.Remove" xml:space="preserve"><value>امسحها هنا.</value></data>
+  <data name="Privacy.Store.user_targets.Name" xml:space="preserve"><value>أهدافي</value></data>
+  <data name="Privacy.Store.user_targets.What" xml:space="preserve"><value>اللاعبون والتحالفات والممالك التي تتابعها مع ملاحظاتك.</value></data>
+  <data name="Privacy.Store.user_targets.Why" xml:space="preserve"><value>لعرضها وإبلاغك عند تغيّرها.</value></data>
+  <data name="Privacy.Store.user_targets.Remove" xml:space="preserve"><value>أزلها من أهدافي، أو احذف حسابك.</value></data>
+  <data name="Privacy.Store.user_target_groups.Name" xml:space="preserve"><value>مجموعات الأهداف</value></data>
+  <data name="Privacy.Store.user_target_groups.What" xml:space="preserve"><value>أسماء المجموعات التي ترتّب فيها أهدافك.</value></data>
+  <data name="Privacy.Store.user_target_groups.Why" xml:space="preserve"><value>لإبقاء أهدافك منظّمة.</value></data>
+  <data name="Privacy.Store.user_target_groups.Remove" xml:space="preserve"><value>احذفها من أهدافي، أو احذف حسابك.</value></data>
+  <data name="Privacy.Store.target_alerts.Name" xml:space="preserve"><value>تنبيهات الأهداف</value></data>
+  <data name="Privacy.Store.target_alerts.What" xml:space="preserve"><value>التغييرات في أهدافك التي عُرضت عليك كتنبيهات.</value></data>
+  <data name="Privacy.Store.target_alerts.Why" xml:space="preserve"><value>لإخبارك بما تغيّر وبما لم تقرأه بعد.</value></data>
+  <data name="Privacy.Store.target_alerts.Remove" xml:space="preserve"><value>تزول عند إزالة الهدف أو بعد مدة الحفظ أو عند حذف حسابك.</value></data>
   <data name="Privacy.Store.notification_message.Name" xml:space="preserve"><value>صندوق الإشعارات</value></data>
   <data name="Privacy.Store.notification_message.What" xml:space="preserve"><value>الإشعارات المرسلة إليك.</value></data>
   <data name="Privacy.Store.notification_message.Why" xml:space="preserve"><value>لإظهارها في صندوقك.</value></data>

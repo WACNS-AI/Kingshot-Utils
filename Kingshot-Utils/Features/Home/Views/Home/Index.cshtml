@@ -134,6 +134,12 @@
     <partial name="_KingdomBriefing" model="(Model.Kingdom, Visitor.IsSignedIn)" />
 }
 
+@if (Model.Mode == HomeMode.Command && Model.Alerts.State != SectionState.Hidden)
+{
+    @* ---------------------------------------------------------------- alerts from my targets, with the "since your last visit" divider (S9-d) *@
+    <partial name="_TargetAlerts" model="Model.Alerts" />
+}
+
 @* ---------------------------------------------------------------- gift card (the same answer as /gift-codes) *@
 @if (Model.Gift is { State: not SectionState.Hidden } giftSection)
 {

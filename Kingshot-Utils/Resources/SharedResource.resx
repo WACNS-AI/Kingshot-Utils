@@ -5868,6 +5868,18 @@ After it works you can change your name back.</value></data>
   <data name="Home.Advisor.Next" xml:space="preserve"><value>Advisor, next step:</value></data>
   <data name="Home.Advisor.Start" xml:space="preserve"><value>Tell the Advisor your Town Center level to get your next upgrade.</value></data>
   <data name="Home.Advisor.Open" xml:space="preserve"><value>Open Advisor</value></data>
+  <data name="Home.Alerts.Title" xml:space="preserve"><value>Alerts from my targets</value></data>
+  <data name="Home.Alerts.New" xml:space="preserve"><value>{0} new</value></data>
+  <data name="Home.Alerts.Since" xml:space="preserve"><value>Since your last visit ({0})</value></data>
+  <data name="Home.Alerts.All" xml:space="preserve"><value>See all {0} in My targets</value></data>
+  <data name="Home.Alerts.Open" xml:space="preserve"><value>My targets</value></data>
+  <data name="Home.Alerts.Empty.Title" xml:space="preserve"><value>You are not tracking anyone yet.</value></data>
+  <data name="Home.Alerts.Empty.Body" xml:space="preserve"><value>Track a player, alliance or kingdom from its page and its changes land here.</value></data>
+  <data name="Home.Alerts.Empty.Action" xml:space="preserve"><value>Find a player</value></data>
+  <data name="Home.Alerts.Quiet" xml:space="preserve"><value>No changes from your targets in the last {0} days.</value></data>
+  <data name="Home.Alerts.Today" xml:space="preserve"><value>today</value></data>
+  <data name="Home.Alerts.Yesterday" xml:space="preserve"><value>yesterday</value></data>
+  <data name="Home.Alerts.When" xml:space="preserve"><value>{0} {1} UTC</value></data>
   <data name="Home.Sev.Good" xml:space="preserve"><value>Good news:</value></data>
   <data name="Home.Sev.Neutral" xml:space="preserve"><value>Note:</value></data>
   <data name="Home.Sev.Warn" xml:space="preserve"><value>Warning:</value></data>
@@ -5920,6 +5932,12 @@ After it works you can change your name back.</value></data>
   <data name="Settings.Def.home.me.show_ring.Help" xml:space="preserve"><value>Show the kingdom percentile ring beside the player. It also needs the percentile feature on.</value></data>
   <data name="Settings.Def.home.me.show_advisor.Label" xml:space="preserve"><value>Advisor step in My player</value></data>
   <data name="Settings.Def.home.me.show_advisor.Help" xml:space="preserve"><value>Show the Advisor's next step under the player.</value></data>
+  <data name="Settings.Def.home.alerts.max_rows.Label" xml:space="preserve"><value>Alert rows on Home</value></data>
+  <data name="Settings.Def.home.alerts.max_rows.Help" xml:space="preserve"><value>How many alerts from a member's targets Home lists. The rest are one link away in My targets.</value></data>
+  <data name="Settings.Def.home.alerts.window_days.Label" xml:space="preserve"><value>Alert window (days)</value></data>
+  <data name="Settings.Def.home.alerts.window_days.Help" xml:space="preserve"><value>Alerts older than this are not shown on Home.</value></data>
+  <data name="Settings.Def.home.visit.gap_minutes.Label" xml:space="preserve"><value>New visit after (minutes)</value></data>
+  <data name="Settings.Def.home.visit.gap_minutes.Help" xml:space="preserve"><value>Quiet time on Home that starts a new visit for "since your last visit". Reloads inside it keep the divider where it is.</value></data>
   <data name="Settings.Def.home.first_run.enabled.Label" xml:space="preserve"><value>One-field first run</value></data>
   <data name="Settings.Def.home.first_run.enabled.Help" xml:space="preserve"><value>A signed-in visitor with no linked player gets one field on Home. Off: Home links to the Account page instead.</value></data>
   <data name="Settings.Def.home.first_run.name_matches.Label" xml:space="preserve"><value>Name matches in first run</value></data>
@@ -6203,6 +6221,22 @@ After it works you can change your name back.</value></data>
   <data name="Privacy.Store.user_nav_seen.What" xml:space="preserve"><value>Which new menu items you have already seen.</value></data>
   <data name="Privacy.Store.user_nav_seen.Why" xml:space="preserve"><value>To show a dot only on what is new to you.</value></data>
   <data name="Privacy.Store.user_nav_seen.Remove" xml:space="preserve"><value>Clear it here.</value></data>
+  <data name="Privacy.Store.user_home_visit.Name" xml:space="preserve"><value>Home visit marker</value></data>
+  <data name="Privacy.Store.user_home_visit.What" xml:space="preserve"><value>When you last opened Home, and the visit before it.</value></data>
+  <data name="Privacy.Store.user_home_visit.Why" xml:space="preserve"><value>To show what changed since your last visit.</value></data>
+  <data name="Privacy.Store.user_home_visit.Remove" xml:space="preserve"><value>Clear it here.</value></data>
+  <data name="Privacy.Store.user_targets.Name" xml:space="preserve"><value>My targets</value></data>
+  <data name="Privacy.Store.user_targets.What" xml:space="preserve"><value>The players, alliances and kingdoms you follow, with your notes.</value></data>
+  <data name="Privacy.Store.user_targets.Why" xml:space="preserve"><value>To list them and tell you when they change.</value></data>
+  <data name="Privacy.Store.user_targets.Remove" xml:space="preserve"><value>Remove them on My targets, or delete your account.</value></data>
+  <data name="Privacy.Store.user_target_groups.Name" xml:space="preserve"><value>Target groups</value></data>
+  <data name="Privacy.Store.user_target_groups.What" xml:space="preserve"><value>The names of the groups you sort your targets into.</value></data>
+  <data name="Privacy.Store.user_target_groups.Why" xml:space="preserve"><value>To keep your targets organised.</value></data>
+  <data name="Privacy.Store.user_target_groups.Remove" xml:space="preserve"><value>Delete them on My targets, or delete your account.</value></data>
+  <data name="Privacy.Store.target_alerts.Name" xml:space="preserve"><value>Target alerts</value></data>
+  <data name="Privacy.Store.target_alerts.What" xml:space="preserve"><value>The changes about your targets that were shown to you as alerts.</value></data>
+  <data name="Privacy.Store.target_alerts.Why" xml:space="preserve"><value>To tell you what changed and what you have not read yet.</value></data>
+  <data name="Privacy.Store.target_alerts.Remove" xml:space="preserve"><value>They go when you remove the target, after the keep period, or when you delete your account.</value></data>
   <data name="Privacy.Store.notification_message.Name" xml:space="preserve"><value>Notification inbox</value></data>
   <data name="Privacy.Store.notification_message.What" xml:space="preserve"><value>The notifications sent to you.</value></data>
   <data name="Privacy.Store.notification_message.Why" xml:space="preserve"><value>To show them in your inbox.</value></data>

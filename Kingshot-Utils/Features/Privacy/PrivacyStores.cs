@@ -98,6 +98,10 @@ public static class UserTableStores
             new UserTableStore(db, "notification_user_settings", "user_id", "updated_utc"),
             new UserTableStore(db, "user_recent_search", "user_id", "used_utc", clearWhere: "1 = 1"),
             new UserTableStore(db, "user_nav_seen", "user_id", "seen_utc", clearWhere: "1 = 1"),
+            new UserTableStore(db, "user_home_visit", "user_id", "last_utc", clearWhere: "1 = 1"),
+            new UserTableStore(db, "user_targets", "user_id", "updated_utc"),
+            new UserTableStore(db, "user_target_groups", "user_id", null),
+            new UserTableStore(db, "target_alerts", "user_id", "created_utc"),
             new UserTableStore(db, "refresh_log", "user_id", "requested_utc", clearWhere: "requested_utc < UTC_TIMESTAMP(6) - INTERVAL 1 HOUR"),
         ];
 

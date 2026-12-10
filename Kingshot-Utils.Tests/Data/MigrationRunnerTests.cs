@@ -17,6 +17,7 @@ public class MigrationRunnerTests
         foreach (
             var table in new[]
             {
+                "user_home_visit",
                 "target_alerts",
                 "user_targets",
                 "user_target_groups",
@@ -204,6 +205,7 @@ public class MigrationRunnerTests
                 "0087_gift_source_kingshot_net_api",
                 "0088_removal_receipts",
                 "0089_user_targets",
+                "0102_user_home_visit",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );

@@ -1,0 +1,57 @@
+@using System.Globalization
+@using Kingshot_Utils.Components
+@using Kingshot_Utils.Features.Home
+@model Section<HomeAlertsVm>
+@*
+    Alerts from my targets (S9 section 4.5): what changed about the players, alliances and kingdoms the member follows, newest first, as the shared
+    Intel/_ChangeRow timeline rows (the same rows My targets draws). A "{n} new" chip and the "since your last visit" divider mark what arrived after
+    the previous visit; reading Home never marks an alert read (My targets keeps "Mark all read"). States: failed, no targets, no alerts in the window.
+*@
+@{
+    var a = Model.Model;
+}
+@if (Model.State == SectionState.Failed || a is null)
+{
+    <p class="k-home-muted" data-home-failed data-section="target-alerts">@L["Home.Section.Failed"]</p>
+    return;
+}
+<k-card kind="glass" class="k-home-panel k-home-alerts" data-section="target-alerts" aria-labelledby="home-alerts-title">
+    <div class="k-home-head">
+        <h2 id="home-alerts-title" class="k-home-title">@L["Home.Alerts.Title"]</h2>
+        @if (a.NewCount > 0)
+        {
+            <span class="k-chip" data-alerts-new>@L["Home.Alerts.New", a.NewCount.ToString("N0", CultureInfo.InvariantCulture)]</span>
+        }
+        <a class="k-home-muted" href="/intel/targets">@L["Home.Alerts.Open"]</a>
+    </div>
+
+    @if (!a.Tracking)
+    {
+        <div data-alerts-empty="none">
+            <partial name="K/_Empty" model='new KEmptyVm(L["Home.Alerts.Empty.Title"].Value, L["Home.Alerts.Empty.Body"].Value, "/intel", L["Home.Alerts.Empty.Action"].Value)' />
+        </div>
+    }
+    else if (a.Rows.Count == 0)
+    {
+        <p class="k-home-muted" data-alerts-empty="quiet">@L["Home.Alerts.Quiet", a.WindowDays.ToString(CultureInfo.InvariantCulture)]</p>
+    }
+    else
+    {
+        <div class="k-feed">
+            <ul class="k-feed__rows" data-alerts-rows>
+                @for (var i = 0; i < a.Rows.Count; i++)
+                {
+                    <partial name="Intel/_ChangeRow" model="a.Rows[i]" />
+                    if (a.DividerAfter == i + 1 && a.SinceText is { } since)
+                    {
+                        <li class="k-feed__since" data-alerts-since><span>@L["Home.Alerts.Since", since]</span></li>
+                    }
+                }
+            </ul>
+        </div>
+        if (a.HasMore)
+        {
+            <p class="k-feed__note"><a href="/intel/targets">@L["Home.Alerts.All", a.Total.ToString("N0", CultureInfo.InvariantCulture)]</a></p>
+        }
+    }
+</k-card>

@@ -163,6 +163,9 @@ public sealed record MyCommandVm(
     /// <summary>What a claim press that started no run said (<c>?claim=none|not-eligible</c>), shown on the gift card whatever the legacy page built.</summary>
     public ClaimAllResult? ClaimNotice { get; init; }
 
+    /// <summary>Alerts from my targets with the "since your last visit" divider (S9-d); hidden outside Command mode and when <c>intel.targets</c> is not open.</summary>
+    public Section<HomeAlertsVm> Alerts { get; init; } = Section<HomeAlertsVm>.Hidden;
+
     /// <summary>How often the page follows an active claim run (the owner's <c>ClaimPollSeconds</c>).</summary>
     public int ClaimPollSeconds { get; init; } = 2;
 }

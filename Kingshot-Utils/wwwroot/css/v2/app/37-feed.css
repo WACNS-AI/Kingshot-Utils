@@ -80,3 +80,25 @@
     margin-block-start: var(--k-space-3);
   }
 }
+
+/* Home's "since your last visit" divider (S9-d): a row of the same timeline, centred text in the accent with a hairline either side. The words say
+   it, never the colour alone. */
+@layer k-components {
+  .k-feed__since {
+    display: flex;
+    align-items: center;
+    gap: var(--k-space-3);
+    padding-block: var(--k-space-1);
+    color: var(--k-accent-2);
+    font-size: var(--k-text-xs);
+    font-weight: 700;
+  }
+
+  .k-feed__since::before,
+  .k-feed__since::after {
+    content: "";
+    flex: 1;
+    block-size: 1px;
+    background-color: color-mix(in srgb, currentColor 50%, transparent);
+  }
+}
