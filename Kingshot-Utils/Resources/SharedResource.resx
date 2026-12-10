@@ -3987,6 +3987,9 @@
   <data name="Insight.Compare.Even" xml:space="preserve"><value>Even fight</value></data>
   <data name="Insight.Compare.Favoured" xml:space="preserve"><value>{name} favoured by power and active members</value></data>
   <data name="Insight.Lead" xml:space="preserve"><value>We lead {home}–{opp}</value></data>
+  <data name="Insight.Metric.power" xml:space="preserve"><value>power</value></data>
+  <data name="Insight.Metric.kills" xml:space="preserve"><value>kills</value></data>
+  <data name="Insight.Metric.tc_level" xml:space="preserve"><value>town center level</value></data>
   <!-- Insights: feature keys (S2-3) -->
   <data name="Feature.insights.verdicts.Name" xml:space="preserve"><value>Verdict lines</value></data>
   <data name="Feature.insights.verdicts.Description" xml:space="preserve"><value>Short verdict lines and sparklines on player, alliance and kingdom pages.</value></data>
