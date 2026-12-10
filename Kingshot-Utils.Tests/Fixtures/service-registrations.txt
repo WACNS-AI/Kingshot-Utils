@@ -101,6 +101,8 @@ Kingshot_Utils.Features.Accounts.CurrentVisitor
     Scoped factory
 Kingshot_Utils.Features.Accounts.GovernorClaimStore
     Singleton Kingshot_Utils.Features.Accounts.GovernorClaimStore
+Kingshot_Utils.Features.Accounts.GovernorLinkFlow
+    Scoped Kingshot_Utils.Features.Accounts.GovernorLinkFlow
 Kingshot_Utils.Features.Accounts.GovernorLinkStore
     Singleton Kingshot_Utils.Features.Accounts.GovernorLinkStore
 Kingshot_Utils.Features.Accounts.HomeKingdomResolver
@@ -259,6 +261,10 @@ Kingshot_Utils.Features.Home.HomeFeedService
     Scoped Kingshot_Utils.Features.Home.HomeFeedService
 Kingshot_Utils.Features.Home.HomeService
     Scoped Kingshot_Utils.Features.Home.HomeService
+Kingshot_Utils.Features.Home.IMyCommand
+    Scoped factory
+Kingshot_Utils.Features.Home.MyCommandService
+    Scoped Kingshot_Utils.Features.Home.MyCommandService
 Kingshot_Utils.Features.Images.ImageStore
     Singleton Kingshot_Utils.Features.Images.ImageStore
 Kingshot_Utils.Features.Insights.IInsightEngine

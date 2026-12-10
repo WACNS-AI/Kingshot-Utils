@@ -3967,9 +3967,6 @@
   <data name="Insight.Rel.Slower" xml:space="preserve"><value>أبطأ من وسيط المملكة ({pts} نقطة)</value></data>
   <data name="Insight.Rel.Inline" xml:space="preserve"><value>مماثل للمملكة</value></data>
   <data name="Insight.Pct.Top" xml:space="preserve"><value>ضمن أعلى {top}٪ في المملكة {kid} حسب {metric}</value></data>
-  <data name="Insight.Metric.power" xml:space="preserve"><value>القوة</value></data>
-  <data name="Insight.Metric.kills" xml:space="preserve"><value>القتلى</value></data>
-  <data name="Insight.Metric.tc_level" xml:space="preserve"><value>مستوى مركز المدينة</value></data>
   <data name="Insight.Pct.Above" xml:space="preserve"><value>أعلى من {pct}٪ من اللاعبين في المملكة {kid}</value></data>
   <data name="Insight.Pct.Outside" xml:space="preserve"><value>خارج أفضل 100 في المملكة {kid}</value></data>
   <data name="Insight.Pct.Basis" xml:space="preserve"><value>بناءً على {n} من {total} لاعباً نتتبعهم.</value></data>
@@ -5765,7 +5762,7 @@
   <data name="Settings.Def.home.signed_out.coming_up_days.Label" xml:space="preserve"><value>نافذة القادم (أيام)</value></data>
   <data name="Settings.Def.home.signed_out.coming_up_days.Help" xml:space="preserve"><value>كم يومًا للأمام تنظر قائمة القادم لغير المسجَّلين.</value></data>
   <data name="StyleGuide.Brief" xml:space="preserve"><value>بطاقات الملخص والحلقة</value></data>
-  <data name="StyleGuide.Brief.Kvk.Top" xml:space="preserve"><value>KvK · الآن</value></data>
+  <data name="StyleGuide.Brief.Kvk.Top" xml:space="preserve"><value>⁦KvK⁩ · الآن</value></data>
   <data name="StyleGuide.Brief.Kvk.Title" xml:space="preserve"><value>يوم الأبحاث: نحتاج +2.1M لنفوز اليوم</value></data>
   <data name="StyleGuide.Brief.Kvk.Meta" xml:space="preserve"><value>نتقدم 2–0 · ينتهي بعد 4 س 12 د</value></data>
   <data name="StyleGuide.Brief.Kvk.Go" xml:space="preserve"><value>افتح المواجهة</value></data>

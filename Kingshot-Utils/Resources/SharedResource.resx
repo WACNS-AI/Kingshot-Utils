@@ -3967,9 +3967,6 @@
   <data name="Insight.Rel.Slower" xml:space="preserve"><value>slower than the kingdom median ({pts} points)</value></data>
   <data name="Insight.Rel.Inline" xml:space="preserve"><value>in line with the kingdom</value></data>
   <data name="Insight.Pct.Top" xml:space="preserve"><value>Top {top}% of Kingdom {kid} by {metric}</value></data>
-  <data name="Insight.Metric.power" xml:space="preserve"><value>power</value></data>
-  <data name="Insight.Metric.kills" xml:space="preserve"><value>kills</value></data>
-  <data name="Insight.Metric.tc_level" xml:space="preserve"><value>Town Center level</value></data>
   <data name="Insight.Pct.Above" xml:space="preserve"><value>Above {pct}% of players in Kingdom {kid}</value></data>
   <data name="Insight.Pct.Outside" xml:space="preserve"><value>Outside the top 100 of Kingdom {kid}</value></data>
   <data name="Insight.Pct.Basis" xml:space="preserve"><value>Based on {n} of {total} players we track.</value></data>
