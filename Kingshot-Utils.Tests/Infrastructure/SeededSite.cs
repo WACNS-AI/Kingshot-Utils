@@ -497,8 +497,6 @@ public sealed class SeededSite : IAsyncDisposable
         Set("alliances/suggest", "q", "New");
         Set("bear-hunt/{id:long}", "id", I(HuntId));
         Set("claims/run/{id:long}", "id", I(ClaimRunId));
-        Set("events/{kid:int}", "kid", I(KingdomId));
-        Set("events/go", "kid", I(KingdomId));
         Set("history/quiet", "a", $"{KingdomId}/{AllianceTag}");
         Set("img/{hash}", "hash", imageHash);
         Set("kingdoms/{kid:int}", "kid", I(KingdomId));

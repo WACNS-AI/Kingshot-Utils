@@ -18,8 +18,8 @@
 /alliances/{kid}/{tag}
 /kingdoms/{kid}
 /kvk
-/events
-/events/{kid}
+/schedule
+/schedule?kingdom={kid}&view=week
 /kvk/{kid}
 /kvk/matchups
 user:/

@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using Kingshot_Utils.Features.Access;
 using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.Events.Controllers;
+using Kingshot_Utils.Features.Schedule;
 using Kingshot_Utils.Tests.Admin;
 using Kingshot_Utils.Tests.Infrastructure;
 
@@ -23,7 +24,7 @@ public class EventPagesTests
         var ev = await env.EventAsync(inHours: 48);
         var s = new UserSession(env.Site);
 
-        foreach (var path in new[] { "/events", "/sign-ups", "/sign-ups/" + ev.Code })
+        foreach (var path in new[] { "/schedule", "/sign-ups", "/sign-ups/" + ev.Code })
         {
             var html = await (await s.GetAsync(path)).Content.ReadAsStringAsync();
             Assert.Contains("/css/app.min.css", html);
@@ -33,20 +34,22 @@ public class EventPagesTests
     }
 
     [Fact]
-    public async Task Open_events_in_the_calendar_each_count_down()
+    public async Task Open_events_on_the_schedule_each_count_down()
     {
         using var env = new EventsEnv();
-        await env.EventAsync(inHours: 30);
-        await env.EventAsync(inHours: 50);
+        await env.Home();
+        var first = await env.EventAsync(inHours: 30);
+        var second = await env.EventAsync(inHours: 50);
 
-        var html = await (await new UserSession(env.Site).GetAsync("/events")).Content.ReadAsStringAsync();
+        var html = await (await new UserSession(env.Site).GetAsync("/schedule?view=week")).Content.ReadAsStringAsync();
 
-        // The daily reset, the hero event and the second event: one countdown each.
-        var items = Regex.Matches(html, "<li[^>]*data-calendar-item[^>]*>.*?</li>", RegexOptions.Singleline);
-        Assert.Single(items); // the second event; the soonest is the hero block
-        Assert.All(items, m => Assert.Contains("data-k-countdown", m.Value));
-        Assert.Equal(3, Regex.Matches(html, "data-k-countdown").Count); // reset, hero, the one row
-        Assert.Contains("data-repeat=\"86400\"", html);
+        foreach (var ev in new[] { first, second })
+        {
+            var row = Regex.Match(html, $"<li[^>]*data-schedule-row=\"evt:{ev.Id}\"[^>]*>.*?</li>", RegexOptions.Singleline);
+            Assert.True(row.Success, $"no row for event {ev.Id}");
+            Assert.Contains("data-countdown", row.Value);
+            Assert.Contains($"href=\"/sign-ups/{ev.Code}\"", row.Value);
+        }
     }
 
     [Fact]
@@ -191,35 +194,36 @@ public class EventPagesTests
     }
 
     [Fact]
-    public async Task Home_and_events_show_the_calendar()
+    public async Task The_schedule_page_lists_events_with_local_times_and_no_kc_markup()
     {
         using var env = new EventsEnv();
+        await env.Home();
         var first = await env.EventAsync(inHours: 30);
         var second = await env.EventAsync(inHours: 50);
         var s = new UserSession(env.Site);
 
-        // The hub only: Home no longer carries the calendar.
-        var events = await (await s.GetAsync("/events")).Content.ReadAsStringAsync();
-        Assert.Contains("data-game-calendar", events);
-        Assert.Contains("data-k-countdown", events);
-        Assert.DoesNotMatch(@"class=""[^""]*(?<![\w-])kc-", events);
-        Assert.Contains($"data-calendar-code=\"{second.Code}\"", events);
-        Assert.DoesNotContain($"data-calendar-code=\"{first.Code}\"", events); // the soonest is the hero
+        var schedule = await (await s.GetAsync("/schedule?view=week")).Content.ReadAsStringAsync();
+        Assert.Contains("data-schedule-row=\"evt:" + first.Id + "\"", schedule);
+        Assert.Contains("data-schedule-row=\"evt:" + second.Id + "\"", schedule);
+        Assert.Contains("data-local=\"time\"", schedule);
+        Assert.DoesNotMatch(@"class=""[^""]*(?<![\w-])kc-", schedule);
     }
 
     [Fact]
-    public async Task Hero_links_to_signup_when_open()
+    public async Task A_schedule_row_links_to_signup_when_open_and_not_when_signups_are_off()
     {
         using var env = new EventsEnv();
+        await env.Home();
         var ev = await env.EventAsync(inHours: 48);
         var s = new UserSession(env.Site);
 
-        var html = await (await s.GetAsync("/events")).Content.ReadAsStringAsync();
+        var html = await (await s.GetAsync("/schedule?view=week")).Content.ReadAsStringAsync();
         Assert.Matches($"<a[^>]*k-btn--filled[^>]*href=\"/sign-ups/{ev.Code}\"", html);
 
         await env.Get<FeatureAccessStore>().SaveAsync(EventFeatures.Signups, Audiences.Off);
-        var off = await (await s.GetAsync("/events")).Content.ReadAsStringAsync();
+        var off = await (await s.GetAsync("/schedule?view=week")).Content.ReadAsStringAsync();
         Assert.DoesNotContain($"/sign-ups/{ev.Code}", off);
+        Assert.Contains("data-schedule-row=\"evt:" + ev.Id + "\"", off); // the row stays, the button goes
     }
 
     [Fact]
@@ -228,11 +232,11 @@ public class EventPagesTests
         using var env = new EventsEnv();
         var ev = await env.EventAsync();
         var access = env.Get<FeatureAccessStore>();
-        await access.SaveAsync(EventFeatures.Calendar, Audiences.Off);
+        await access.SaveAsync(ScheduleFeatures.View, Audiences.Off);
         await access.SaveAsync(EventFeatures.Signups, Audiences.Off);
         var s = new UserSession(env.Site);
 
-        Assert.DoesNotContain("data-game-calendar", await (await s.GetAsync("/events")).Content.ReadAsStringAsync());
+        Assert.Equal(HttpStatusCode.NotFound, (await s.GetAsync("/schedule")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await s.GetAsync("/sign-ups/" + ev.Code)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await s.GetAsync("/sign-ups")).StatusCode);
     }

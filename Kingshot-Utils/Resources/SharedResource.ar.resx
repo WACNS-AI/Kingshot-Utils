@@ -5871,6 +5871,97 @@
   <data name="ChatShare.Lineup.Team" xml:space="preserve"><value>الفريق {0}</value></data>
   <data name="ChatShare.Lineup.Captain" xml:space="preserve"><value>(القائد)</value></data>
   <data name="ChatShare.Lineup.Empty" xml:space="preserve"><value>لم يُوضع أي لاعب بعد.</value></data>
+  <data name="Schedule.Title" xml:space="preserve"><value>الجدول</value></data>
+  <data name="Schedule.Lede" xml:space="preserve"><value>ما الذي يجري في اللعبة، ومتى.</value></data>
+  <data name="Schedule.View.Now" xml:space="preserve"><value>الآن</value></data>
+  <data name="Schedule.View.Today" xml:space="preserve"><value>اليوم</value></data>
+  <data name="Schedule.View.Week" xml:space="preserve"><value>هذا الأسبوع</value></data>
+  <data name="Schedule.Kingdom" xml:space="preserve"><value>المملكة</value></data>
+  <data name="Schedule.Filter" xml:space="preserve"><value>التصفية حسب النوع</value></data>
+  <data name="Schedule.Chip.All" xml:space="preserve"><value>الكل</value></data>
+  <data name="Schedule.Chip.Kvk" xml:space="preserve"><value>حرب الممالك</value></data>
+  <data name="Schedule.Chip.Bear" xml:space="preserve"><value>الدب</value></data>
+  <data name="Schedule.Chip.Alliance" xml:space="preserve"><value>التحالف</value></data>
+  <data name="Schedule.Chip.Kingdom" xml:space="preserve"><value>أحداث المملكة</value></data>
+  <data name="Schedule.Chip.Mine" xml:space="preserve"><value>خاصتي</value></data>
+  <data name="Schedule.Kind.Kvk" xml:space="preserve"><value>حرب الممالك</value></data>
+  <data name="Schedule.Kind.Bear" xml:space="preserve"><value>الدب</value></data>
+  <data name="Schedule.Kind.Alliance" xml:space="preserve"><value>التحالف</value></data>
+  <data name="Schedule.Kind.Kingdom" xml:space="preserve"><value>حدث المملكة</value></data>
+  <data name="Schedule.Kind.Reset" xml:space="preserve"><value>إعادة الضبط</value></data>
+  <data name="Schedule.Live" xml:space="preserve"><value>مباشر الآن</value></data>
+  <data name="Schedule.LiveBadge" xml:space="preserve"><value>مباشر</value></data>
+  <data name="Schedule.Next" xml:space="preserve"><value>التالي</value></data>
+  <data name="Schedule.Closing" xml:space="preserve"><value>يُغلق قريباً</value></data>
+  <data name="Schedule.Earlier" xml:space="preserve"><value>في وقت سابق اليوم ({0})</value></data>
+  <data name="Schedule.Empty.Window" xml:space="preserve"><value>لا شيء مجدول في هذه الفترة. جرّب هذا الأسبوع.</value></data>
+  <data name="Schedule.Empty.Week" xml:space="preserve"><value>لا شيء مجدول خلال الأيام الـ {0} القادمة.</value></data>
+  <data name="Schedule.FromGame" xml:space="preserve"><value>من تقويم اللعبة</value></data>
+  <data name="Schedule.NoKingdomData" xml:space="preserve"><value>لا يتوفر لدينا تقويم اللعبة للمملكة {0} بعد.</value></data>
+  <data name="Schedule.Fetch" xml:space="preserve"><value>حمّله الآن</value></data>
+  <data name="Schedule.Fetch.loaded" xml:space="preserve"><value>تم تحميل تقويم اللعبة.</value></data>
+  <data name="Schedule.Fetch.disabled" xml:space="preserve"><value>تحميل تقويم مملكة أخرى متوقف حالياً.</value></data>
+  <data name="Schedule.Fetch.invalid" xml:space="preserve"><value>أدخل رقم المملكة أولاً.</value></data>
+  <data name="Schedule.Fetch.fresh" xml:space="preserve"><value>تقويم اللعبة المحفوظ حديث بما يكفي. حاول مرة أخرى لاحقاً.</value></data>
+  <data name="Schedule.Fetch.later" xml:space="preserve"><value>حاول مرة أخرى لاحقاً.</value></data>
+  <data name="Schedule.Fetch.unreachable" xml:space="preserve"><value>تعذّر تحميل تقويم اللعبة. حاول مرة أخرى لاحقاً.</value></data>
+  <data name="Schedule.Stale" xml:space="preserve"><value>آخر تحديث لتقويم اللعبة كان قبل {0}. قد تكون الأوقات قد تغيّرت.</value></data>
+  <data name="Schedule.PartialError" xml:space="preserve"><value>تعذّر تحميل بعض الأحداث.</value></data>
+  <data name="Schedule.Unmapped" xml:space="preserve"><value>{0} من أحداث اللعبة بلا نوع حدث.</value></data>
+  <data name="Schedule.Unmapped.Link" xml:space="preserve"><value>اربطها بنوع</value></data>
+  <data name="Schedule.Truncated" xml:space="preserve"><value>يُعرض أول {0} حدثاً. ضيّق القائمة بمرشّح.</value></data>
+  <data name="Schedule.StartsIn" xml:space="preserve"><value>يبدأ بعد</value></data>
+  <data name="Schedule.EndsIn" xml:space="preserve"><value>ينتهي بعد</value></data>
+  <data name="Schedule.Cancelled" xml:space="preserve"><value>أُلغي</value></data>
+  <data name="Schedule.Ended" xml:space="preserve"><value>انتهى</value></data>
+  <data name="Schedule.Count.In" xml:space="preserve"><value>{0} مسجّل</value></data>
+  <data name="Schedule.Count.Cap" xml:space="preserve"><value>{0} من {1} مقعداً</value></data>
+  <data name="Schedule.Count.Waiting" xml:space="preserve"><value>{0} في الانتظار</value></data>
+  <data name="Schedule.Signup.Open" xml:space="preserve"><value>سجّل</value></data>
+  <data name="Schedule.Signup.Joined" xml:space="preserve"><value>أنت مسجّل</value></data>
+  <data name="Schedule.Signup.Waitlist" xml:space="preserve"><value>قائمة الانتظار #{0}</value></data>
+  <data name="Schedule.Signup.WaitlistOn" xml:space="preserve"><value>في قائمة الانتظار</value></data>
+  <data name="Schedule.Signup.JoinWaitlist" xml:space="preserve"><value>انضم إلى قائمة الانتظار</value></data>
+  <data name="Schedule.Signup.Full" xml:space="preserve"><value>مكتمل</value></data>
+  <data name="Schedule.Signup.Closed" xml:space="preserve"><value>مغلق</value></data>
+  <data name="Feature.schedule.view.Name" xml:space="preserve"><value>صفحة الجدول</value></data>
+  <data name="Feature.schedule.view.Description" xml:space="preserve"><value>صفحة الجدول: ما هو مباشر، وما هو التالي، وما تبقّى اليوم وهذا الأسبوع.</value></data>
+  <data name="Feature.schedule.personal.Name" xml:space="preserve"><value>الجدول، الإجراءات الشخصية</value></data>
+  <data name="Feature.schedule.personal.Description" xml:space="preserve"><value>مرشّح خاصتي في صفحة الجدول، والتذكيرات عند توفرها.</value></data>
+  <data name="Quota.Consumer.ScheduleFetch" xml:space="preserve"><value>الجدول: تحميل تقويم مملكة أخرى</value></data>
+  <data name="Admin.Quota.Freq.WhenUserLoadsCalendar" xml:space="preserve"><value>عند ضغط عضو على تحميله الآن لتقويم اللعبة الخاص بمملكة (التحميلات المخططة في اليوم)</value></data>
+  <data name="Settings.Schedule.Page.DefaultView" xml:space="preserve"><value>العرض الذي يُفتح أولاً</value></data>
+  <data name="Settings.Schedule.Page.DefaultViewHelp" xml:space="preserve"><value>التبويب الذي تفتحه صفحة الجدول عندما لا يحدده العنوان: الآن أو اليوم أو الأسبوع.</value></data>
+  <data name="Settings.Schedule.Page.TodayMode" xml:space="preserve"><value>ما يشمله عرض اليوم</value></data>
+  <data name="Settings.Schedule.Page.TodayModeHelp" xml:space="preserve"><value>game_day من إعادة ضبط يومية إلى التي تليها؛ و local_day هو يوم الزائر بتوقيته.</value></data>
+  <data name="Settings.Schedule.Page.WeekDays" xml:space="preserve"><value>أيام عرض الأسبوع</value></data>
+  <data name="Settings.Schedule.Page.WeekDaysHelp" xml:space="preserve"><value>عدد الأيام التي يغطيها عرض هذا الأسبوع.</value></data>
+  <data name="Settings.Schedule.Page.NowNextCount" xml:space="preserve"><value>عدد صفوف التالي</value></data>
+  <data name="Settings.Schedule.Page.NowNextCountHelp" xml:space="preserve"><value>عدد الأحداث القادمة التي يعرضها عرض الآن تحت التالي.</value></data>
+  <data name="Settings.Schedule.Page.NowHorizonHours" xml:space="preserve"><value>مدى نظر التالي إلى الأمام (ساعات)</value></data>
+  <data name="Settings.Schedule.Page.NowHorizonHoursHelp" xml:space="preserve"><value>يعرض عرض الآن الأحداث التي تبدأ خلال هذا العدد من الساعات.</value></data>
+  <data name="Settings.Schedule.Page.ClosingSoonMinutes" xml:space="preserve"><value>نافذة يُغلق قريباً (دقائق)</value></data>
+  <data name="Settings.Schedule.Page.ClosingSoonMinutesHelp" xml:space="preserve"><value>التسجيل الذي يقترب موعده الأخير بهذا القدر يُعرض تحت يُغلق قريباً.</value></data>
+  <data name="Settings.Schedule.Page.Limit" xml:space="preserve"><value>أكبر عدد صفوف في الصفحة</value></data>
+  <data name="Settings.Schedule.Page.LimitHelp" xml:space="preserve"><value>أكبر عدد أحداث يعرضه عرض واحد. القائمة الأطول تُقطع ويُذكر ذلك.</value></data>
+  <data name="Settings.Schedule.Page.RefreshSeconds" xml:space="preserve"><value>تحديث القائمة كل (ثانية)</value></data>
+  <data name="Settings.Schedule.Page.RefreshSecondsHelp" xml:space="preserve"><value>كم مرة تُحدّث قائمتا الآن واليوم نفسيهما. القيمة 0 توقف التحديث.</value></data>
+  <data name="Settings.Schedule.Page.StaleWarnHours" xml:space="preserve"><value>التحذير إذا كان تقويم اللعبة أقدم من (ساعات)</value></data>
+  <data name="Settings.Schedule.Page.StaleWarnHoursHelp" xml:space="preserve"><value>تعرض الصفحة تحذيراً إذا كان تقويم اللعبة المحفوظ أقدم من هذا.</value></data>
+  <data name="Settings.Schedule.Page.KindChips" xml:space="preserve"><value>أزرار التصفية</value></data>
+  <data name="Settings.Schedule.Page.KindChipsHelp" xml:space="preserve"><value>رمز واحد في كل سطر وبالترتيب: all و kvk و bear و alliance و kingdom و mine. كل رمز مرة واحدة.</value></data>
+  <data name="Settings.Schedule.Page.ShowUtc" xml:space="preserve"><value>إظهار التوقيت العالمي تحت الوقت المحلي</value></data>
+  <data name="Settings.Schedule.Page.ShowUtcHelp" xml:space="preserve"><value>يكتب التوقيت العالمي بخط صغير تحت كل وقت محلي.</value></data>
+  <data name="Settings.Schedule.Page.ShowMappingHint" xml:space="preserve"><value>تنبيه أحداث اللعبة غير المربوطة</value></data>
+  <data name="Settings.Schedule.Page.ShowMappingHintHelp" xml:space="preserve"><value>يعرض للمالك ملاحظة برابط عندما تكون أحداث اللعبة بلا نوع حدث.</value></data>
+  <data name="Settings.Schedule.FetchEnabled" xml:space="preserve"><value>تحميل تقويم مملكة أخرى عند الطلب</value></data>
+  <data name="Settings.Schedule.FetchEnabledHelp" xml:space="preserve"><value>يعرض زر حمّله الآن لمملكة لا يوجد تقويم لعبتها محفوظاً أو كان قديماً.</value></data>
+  <data name="Settings.Schedule.FetchMaxPerDay" xml:space="preserve"><value>أكبر عدد تحميلات تقويم في اليوم</value></data>
+  <data name="Settings.Schedule.FetchMaxPerDayHelp" xml:space="preserve"><value>الحد اليومي لاستدعاءات حمّله الآن إلى واجهة اللعبة. بعده يطلب الزر المحاولة لاحقاً.</value></data>
+  <data name="Settings.Schedule.FetchMinAgeMinutes" xml:space="preserve"><value>التحميل فقط إذا كانت النسخة أقدم من (دقائق)</value></data>
+  <data name="Settings.Schedule.FetchMinAgeMinutesHelp" xml:space="preserve"><value>تقويم اللعبة المحفوظ الأحدث من هذا لا يُحمّل مرة أخرى.</value></data>
+  <data name="Settings.Schedule.FetchPlanPerDay" xml:space="preserve"><value>التحميلات المخططة في اليوم</value></data>
+  <data name="Settings.Schedule.FetchPlanPerDayHelp" xml:space="preserve"><value>الرقم الذي يستخدمه مخطط الحصة لهذه الميزة. لا يتجاوز الحد اليومي أبداً.</value></data>
   <data name="Change.Day.Today" xml:space="preserve"><value>اليوم</value></data>
   <data name="Change.Day.Yesterday" xml:space="preserve"><value>أمس</value></data>
   <data name="Change.Hint.Drop" xml:space="preserve"><value>قد يأتي انخفاض بهذا الحجم من خسارة قوات أو نقل أو تغيير في البيانات.</value></data>
