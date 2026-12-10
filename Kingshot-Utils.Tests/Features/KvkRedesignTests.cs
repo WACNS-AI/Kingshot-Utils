@@ -115,7 +115,8 @@ public class KvkRedesignTests
         Assert.Contains("data-k-countdown", html);
         Assert.Contains("k-kvk-live", html);
         Assert.Contains("aria-current=\"step\"", html);
-        Assert.Contains("Day II ends in", html);
+        Assert.Contains("Prep 2 ends in", html);
+        Assert.Contains("data-warband=\"prep\"", html);
     }
 
     [Fact]
