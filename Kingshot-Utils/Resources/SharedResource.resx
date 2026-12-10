@@ -5680,6 +5680,7 @@ After it works you can change your name back.</value></data>
   <data name="Change.Player.MovedCity" xml:space="preserve"><value>Moved city</value></data>
   <data name="Change.Feed.Failed" xml:space="preserve"><value>Changes could not be loaded.</value></data>
   <data name="Change.Feed.Empty" xml:space="preserve"><value>No changes recorded yet.</value></data>
+  <data name="Change.Feed.EmptyWindow" xml:space="preserve"><value>No changes recorded in the last {0} days.</value></data>
   <data name="Change.Feed.More" xml:space="preserve"><value>Show more</value></data>
   <data name="Feature.history.changes.Name" xml:space="preserve"><value>Change feeds</value></data>
   <data name="Feature.history.changes.Description" xml:space="preserve"><value>The list of changes on a player page: power moves, renames, alliance and kingdom moves.</value></data>
@@ -5695,6 +5696,7 @@ After it works you can change your name back.</value></data>
   <data name="Profile.Shield.MayHaveChanged" xml:space="preserve"><value>Shield status may have changed</value></data>
   <data name="Profile.Shield.SignIn" xml:space="preserve"><value>Shield status: sign in</value></data>
   <data name="Profile.Shield.Verify" xml:space="preserve"><value>Shield status: verify your account</value></data>
+  <data name="Profile.Shield.Plan" xml:space="preserve"><value>Shield status: needs a plan</value></data>
   <data name="Profile.Office.Fallback" xml:space="preserve"><value>Office {0}</value></data>
   <data name="Profile.Chart.Title" xml:space="preserve"><value>History chart</value></data>
   <data name="Profile.Verdicts" xml:space="preserve"><value>What the numbers say</value></data>

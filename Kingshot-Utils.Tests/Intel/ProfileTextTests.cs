@@ -39,17 +39,34 @@ public class ProfileTextTests
     /// <summary>The direction isolates the sentences carry, taken out so a test can read the words.</summary>
     private static string Plain(string s) => s.Replace("\u2066", "").Replace("\u2068", "").Replace("\u2069", "");
 
-    private static ChangeEventVm Event(string kind, string? from = null, string? to = null, long? delta = null, decimal? pct = null, int severity = 0, long id = 1, DateOnly? day = null) =>
-        new(id, ChangeKinds.Player, 7, 7, kind, day ?? new DateOnly(2026, 12, 3), from, to, delta, pct, severity, 240);
+    private static ChangeEventVm Event(
+        string kind,
+        string? from = null,
+        string? to = null,
+        long? delta = null,
+        decimal? pct = null,
+        int severity = 0,
+        long id = 1,
+        DateOnly? day = null
+    ) => new(id, ChangeKinds.Player, 7, 7, kind, day ?? new DateOnly(2026, 12, 3), from, to, delta, pct, severity, 240);
 
     [Fact]
     public void Player_change_sentences_read_as_the_spec_words_in_english()
     {
         using var _ = new Culture("en");
 
-        Assert.Equal("Power rose 6.2% (+84M)", Plain(ProfileText.PlayerChange(L, Event(ChangeKinds.PowerUp, delta: 84_000_000, pct: 6.2m))));
-        Assert.Equal("Power fell 12% (-190M)", Plain(ProfileText.PlayerChange(L, Event(ChangeKinds.PowerDown, delta: -190_000_000, pct: -12m))));
-        Assert.Equal("Kills rose 14% (+3.1M)", Plain(ProfileText.PlayerChange(L, Event(ChangeKinds.KillsJump, delta: 3_100_000, pct: 14m))));
+        Assert.Equal(
+            "Power rose 6.2% (+84M)",
+            Plain(ProfileText.PlayerChange(L, Event(ChangeKinds.PowerUp, delta: 84_000_000, pct: 6.2m)))
+        );
+        Assert.Equal(
+            "Power fell 12% (-190M)",
+            Plain(ProfileText.PlayerChange(L, Event(ChangeKinds.PowerDown, delta: -190_000_000, pct: -12m)))
+        );
+        Assert.Equal(
+            "Kills rose 14% (+3.1M)",
+            Plain(ProfileText.PlayerChange(L, Event(ChangeKinds.KillsJump, delta: 3_100_000, pct: 14m)))
+        );
         Assert.Equal("Town Center reached level 25", Plain(ProfileText.PlayerChange(L, Event(ChangeKinds.TcUp, "24", "25", 1))));
         Assert.Equal("Renamed from Old to New", Plain(ProfileText.PlayerChange(L, Event(ChangeKinds.Rename, "Old", "New"))));
         Assert.Equal("Joined [ABC]", Plain(ProfileText.PlayerChange(L, Event(ChangeKinds.AllianceJoin, null, "ABC"))));
@@ -88,7 +105,19 @@ public class ProfileTextTests
     [Fact]
     public void Every_change_kind_the_player_feed_can_hold_has_a_sentence_in_both_languages()
     {
-        string[] kinds = [ChangeKinds.PowerUp, ChangeKinds.PowerDown, ChangeKinds.KillsJump, ChangeKinds.TcUp, ChangeKinds.Rename, ChangeKinds.AllianceJoin, ChangeKinds.AllianceLeave, ChangeKinds.AllianceMove, ChangeKinds.Transfer, ChangeKinds.MovedCity];
+        string[] kinds =
+        [
+            ChangeKinds.PowerUp,
+            ChangeKinds.PowerDown,
+            ChangeKinds.KillsJump,
+            ChangeKinds.TcUp,
+            ChangeKinds.Rename,
+            ChangeKinds.AllianceJoin,
+            ChangeKinds.AllianceLeave,
+            ChangeKinds.AllianceMove,
+            ChangeKinds.Transfer,
+            ChangeKinds.MovedCity,
+        ];
         foreach (var lang in new[] { "en", "ar" })
         {
             using var _ = new Culture(lang);
@@ -128,13 +157,65 @@ public class ProfileTextTests
     public void A_verdict_line_fills_its_named_holes_from_the_typed_arguments_and_never_leaves_a_brace()
     {
         using var _ = new Culture("en");
-        var verdict = new Verdict("percentile", VerdictSeverity.Good, "Insight.Pct.Top", new Dictionary<string, object?> { ["top"] = 8, ["kid"] = 240, ["metric"] = "power" }, 1, "power");
+        var verdict = new Verdict(
+            "percentile",
+            VerdictSeverity.Good,
+            "Insight.Pct.Top",
+            new Dictionary<string, object?>
+            {
+                ["top"] = 8,
+                ["kid"] = 240,
+                ["metric"] = "power",
+            },
+            1,
+            "power"
+        );
 
         Assert.Equal("Top 8% of Kingdom 240 by power", ProfileText.Verdict(L, verdict));
 
         var missing = verdict with { Args = new Dictionary<string, object?> { ["top"] = 8 } };
         Assert.DoesNotContain("{", ProfileText.Verdict(L, missing), StringComparison.Ordinal);
         Assert.Equal("", ProfileText.Verdict(L, verdict with { TextKey = "No.Such.Key" }));
+    }
+
+    [Fact]
+    public void A_verdict_line_keeps_a_kingdom_id_without_separators_names_the_metric_in_the_visitors_language_and_drops_a_line_with_a_hole()
+    {
+        var verdict = new Verdict(
+            "percentile",
+            VerdictSeverity.Good,
+            "Insight.Pct.Top",
+            new Dictionary<string, object?>
+            {
+                ["top"] = 8,
+                ["kid"] = 1001,
+                ["metric"] = "tc_level",
+            },
+            1,
+            "tc_level"
+        );
+
+        using (new Culture("en"))
+        {
+            Assert.Equal("Top 8% of Kingdom 1001 by town center level", ProfileText.Verdict(L, verdict));
+            Assert.Equal(
+                "",
+                ProfileText.Verdict(
+                    L,
+                    verdict with
+                    {
+                        Args = new Dictionary<string, object?> { ["top"] = 8, ["metric"] = "power" },
+                    }
+                )
+            );
+        }
+
+        using (new Culture("ar"))
+        {
+            var text = ProfileText.Verdict(L, verdict);
+            Assert.DoesNotContain("tc_level", text, StringComparison.Ordinal);
+            Assert.Contains("1001", text, StringComparison.Ordinal);
+        }
     }
 
     [Fact]

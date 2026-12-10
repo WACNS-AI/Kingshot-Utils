@@ -1,5 +1,5 @@
 @* The history section (spec S4 §4.5 items 7 and 9): the chart, then former names, then the change feed. The visitor needs history.view for the
-   chart and history.changes for the feed and the names; each part hides itself when it has nothing or is not allowed. Model: PlayerProfilePageVm. *@
+   chart and the former names, and history.changes for the feed (and the "and n more" link, which opens the feed's page); each part hides itself when it has nothing or is not allowed. Model: PlayerProfilePageVm. *@
 @using Kingshot_Utils.Features.Intel.Profile
 @model Kingshot_Utils.Features.Players.PlayerProfilePageVm
 @{
@@ -23,7 +23,7 @@
                     var change = x.Aka.Shown[i];
                     <span class="k-aka__name"><bdi>@change.From</bdi> <span class="k-players-sub">(@L["Profile.Aka.Until", ProfileText.DayText(change.Day)])</span></span>@(i < x.Aka.Shown.Count - 1 ? "," : "")
                 }
-                @if (x.Aka.More > 0)
+                @if (x.Aka.More > 0 && x.Changes is not null)
                 {
                     <a class="k-aka__more" href="/players/@id/changes" rel="nofollow">@L["Profile.Aka.More", x.Aka.More.ToString(System.Globalization.CultureInfo.CurrentCulture)]</a>
                 }

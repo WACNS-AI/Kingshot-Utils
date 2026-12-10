@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Text;
 using Kingshot_Utils.Features.Insights;
 using Kingshot_Utils.Features.Intel.Changes;
 using Kingshot_Utils.Features.Intel.Troops;
@@ -22,51 +21,26 @@ public static class ProfileText
     public static string DayText(DateOnly day) => day.ToString("d MMM", CultureInfo.CurrentCulture);
 
     /// <summary>
-    /// A verdict line: the resource named by <see cref="Verdict.TextKey"/> with each <c>{name}</c> replaced by the typed argument, formatted for
-    /// the visitor (numbers with the page's separators, dates as day and month). A missing argument leaves an empty string, never "{name}".
+    /// A verdict line: the resource named by <see cref="Verdict.TextKey"/> with each <c>{name}</c> replaced by the typed argument, through the
+    /// same <see cref="VerdictText"/> the preview page uses (ids such as a kingdom number stay without separators). The metric code is named in
+    /// the visitor's language. A line whose template or any value it needs is missing gives an empty string, so the caller leaves it out.
     /// </summary>
     public static string Verdict(IStringLocalizer l, Verdict v)
     {
         var template = l[v.TextKey];
         if (template.ResourceNotFound)
             return "";
-        var text = template.Value;
-        var sb = new StringBuilder(text.Length + 16);
-        for (var i = 0; i < text.Length; i++)
+        var args = v.Args;
+        if (args.TryGetValue("metric", out var metric) && metric is string code)
         {
-            var open = text[i];
-            if (open != '{')
-            {
-                sb.Append(open);
-                continue;
-            }
-
-            var close = text.IndexOf('}', i + 1);
-            if (close < 0)
-            {
-                sb.Append(open);
-                continue;
-            }
-
-            var name = text[(i + 1)..close];
-            sb.Append(v.Args.TryGetValue(name, out var arg) ? Arg(arg) : "");
-            i = close;
+            var name = l["Insight.Metric." + code];
+            if (name.ResourceNotFound)
+                return "";
+            args = new Dictionary<string, object?>(args) { ["metric"] = name.Value };
         }
 
-        return sb.ToString();
+        return VerdictText.TryRender(template.Value, args, CultureInfo.CurrentCulture, out var text) ? text : "";
     }
-
-    private static string Arg(object? value) =>
-        value switch
-        {
-            null => "",
-            DateOnly d => DayText(d),
-            double x => x.ToString("0.#", NumberHtmlExtensions.DisplayFormat()),
-            decimal x => x.ToString("0.#", NumberHtmlExtensions.DisplayFormat()),
-            long x => x.ToString("N0", NumberHtmlExtensions.DisplayFormat()),
-            int x => x.ToString("N0", NumberHtmlExtensions.DisplayFormat()),
-            _ => Convert.ToString(value, CultureInfo.CurrentCulture) ?? "",
-        };
 
     /// <summary>One troop chip: "Infantry T11 · TG3" (the same words as <c>Intel/_TroopBadges</c>).</summary>
     public static string TroopChip(IStringLocalizer l, TroopBadgeVm b)

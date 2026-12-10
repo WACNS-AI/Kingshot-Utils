@@ -5680,6 +5680,7 @@
   <data name="Change.Player.MovedCity" xml:space="preserve"><value>نقل مدينته</value></data>
   <data name="Change.Feed.Failed" xml:space="preserve"><value>تعذّر تحميل التغييرات.</value></data>
   <data name="Change.Feed.Empty" xml:space="preserve"><value>لا توجد تغييرات مسجّلة بعد.</value></data>
+  <data name="Change.Feed.EmptyWindow" xml:space="preserve"><value>لا توجد تغييرات مسجّلة في آخر {0} يومًا.</value></data>
   <data name="Change.Feed.More" xml:space="preserve"><value>عرض المزيد</value></data>
   <data name="Feature.history.changes.Name" xml:space="preserve"><value>سجلات التغييرات</value></data>
   <data name="Feature.history.changes.Description" xml:space="preserve"><value>قائمة التغييرات في صفحة اللاعب: تغيّر القوة وتغيير الأسماء والانتقال بين التحالفات والممالك.</value></data>
@@ -5695,6 +5696,7 @@
   <data name="Profile.Shield.MayHaveChanged" xml:space="preserve"><value>قد تكون حالة الدرع قد تغيّرت</value></data>
   <data name="Profile.Shield.SignIn" xml:space="preserve"><value>حالة الدرع: سجّل الدخول</value></data>
   <data name="Profile.Shield.Verify" xml:space="preserve"><value>حالة الدرع: وثّق حسابك</value></data>
+  <data name="Profile.Shield.Plan" xml:space="preserve"><value>حالة الدرع: تحتاج إلى خطة</value></data>
   <data name="Profile.Office.Fallback" xml:space="preserve"><value>المنصب {0}</value></data>
   <data name="Profile.Chart.Title" xml:space="preserve"><value>مخطط السجل</value></data>
   <data name="Profile.Verdicts" xml:space="preserve"><value>ما تقوله الأرقام</value></data>
