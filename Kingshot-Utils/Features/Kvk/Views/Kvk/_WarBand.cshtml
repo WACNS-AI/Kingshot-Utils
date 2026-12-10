@@ -35,7 +35,7 @@
         @if (Model.CountdownUtc is { } until)
         {
             <p class="k-kvk-warband__line">@line</p>
-            <partial name="K/_Countdown" model="new KCountdownVm(until, false, line, null, false)" />
+            <partial name="K/_Countdown" model="new KCountdownVm(until, false, line)" />
         }
         @if (Model.Phase == WarBandPhase.Result && Model.DaysWon != Model.DaysLost)
         {

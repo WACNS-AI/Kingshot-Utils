@@ -5297,7 +5297,7 @@
   <data name="Kvk.WarRoom.Phase.Prep" xml:space="preserve"><value>التحضير {0}</value></data>
   <data name="Kvk.WarRoom.Phase.Battle" xml:space="preserve"><value>المعركة</value></data>
   <data name="Kvk.WarRoom.Phase.Result" xml:space="preserve"><value>النتيجة</value></data>
-  <data name="Kvk.WarRoom.EndsIn" xml:space="preserve"><value>تنتهي {0} خلال</value></data>
+  <data name="Kvk.WarRoom.EndsIn" xml:space="preserve"><value>تنتهي مرحلة {0} خلال</value></data>
   <data name="Kvk.WarRoom.Next" xml:space="preserve"><value>التالي: اليوم {0} يبدأ خلال</value></data>
   <data name="Kvk.WarRoom.Result.Won" xml:space="preserve"><value>فزنا {0}</value></data>
   <data name="Kvk.WarRoom.Result.Lost" xml:space="preserve"><value>خسرنا {0}</value></data>

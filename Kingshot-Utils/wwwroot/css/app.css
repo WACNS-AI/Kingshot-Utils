@@ -8537,34 +8537,34 @@
     gap: var(--k-space-2);
     font-size: var(--k-text-sm);
   }
-}
 
-/* War room (spec S5-b2): the band over the board, the phase bar with its countdown and the Live marker. Glass on the aurora. */
-.k-kvk-warband {
-  display: grid;
-  gap: var(--k-space-3);
-  padding: var(--k-space-4);
-  border: 1px solid var(--k-line);
-  border-radius: var(--k-radius-lg);
-  background: var(--k-surface-glass);
-}
+  /* War room (spec S5-b2): the band over the board, the phase bar with its countdown and the Live marker. Glass on the aurora. */
+  .k-kvk-warband {
+    display: grid;
+    gap: var(--k-space-3);
+    padding: var(--k-space-4);
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-radius-lg);
+    background: var(--k-surface-glass);
+  }
 
-.k-kvk-warband__meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--k-space-3);
-}
+  .k-kvk-warband__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-3);
+  }
 
-.k-kvk-warband__line {
-  margin: 0;
-  color: var(--k-text-2);
-}
+  .k-kvk-warband__line {
+    margin: 0;
+    color: var(--k-text-2);
+  }
 
-.k-kvk-warband__result {
-  margin: 0;
-  font-size: var(--k-text-lg);
-  font-weight: 700;
+  .k-kvk-warband__result {
+    margin: 0;
+    font-size: var(--k-text-lg);
+    font-weight: 700;
+  }
 }
 /* Plans: one card per plan, the visitor's own plan lifted with an accent edge. */
 @layer k-pages {
