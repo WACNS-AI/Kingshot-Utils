@@ -40,6 +40,9 @@ public sealed record ShellModel(
     /// <summary>Unread inbox items for the account menu; null when the Notifications page is not offered to this visitor.</summary>
     public int? UnreadAlerts { get; init; }
 
+    /// <summary>The header strip under the header (reset countdown and today's events); null when it is off, hidden here or has nothing to show.</summary>
+    public DayStripVm? DayStrip { get; init; }
+
     public bool SignedIn => UserId is not null;
 
     public string? HomeKid => Home?.Kid.ToString(CultureInfo.InvariantCulture);

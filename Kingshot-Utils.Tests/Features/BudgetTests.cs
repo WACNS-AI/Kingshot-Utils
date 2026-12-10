@@ -36,7 +36,8 @@ public class BudgetTests
     // Q1 batch 3 adds the preview page, the KvK verdict and dossier styles, the power chart, troops, the waitlist, My sign-ups,
     // the gift receipts panel, the notifications inbox and the rename check, and drops the old search rules (about 6 KB minified, measured together).
     // S5-c (opponent dossier) adds the dossier layout, the shield chips, and the ring and division strip components (about 2.9 KB minified).
-    private const int RecordedStylesheetBytes = 141_490;
+    // S7-b (header strip) adds 11-daystrip.css, the strip's line, chips, reset block and dismiss button (about 1.3 KB minified).
+    private const int RecordedStylesheetBytes = 143_680;
 
     /// <summary>The owner bundle (admin.min.css), which only the admin layout loads on top of app.min.css.</summary>
     private const int AdminStylesheetBytes = 40_000;
@@ -138,7 +139,17 @@ public class BudgetTests
         // spotlight): no feature module (players, gifts, scout...) belongs on a page without feature modules.
         // pwa.js is the one other script every page carries: a few hundred bytes that register the service worker. The install prompt
         // logic (pwa-install.js) is a dynamic import fetched only when the browser offers an install, so it is not part of any page's weight.
-        string[] layoutHooks = ["/js/k/aurora.js", "/js/k/theme.js", "/js/k/transitions.js", "/js/k/spotlight.js", "/js/k/sheet.js", "/js/k/pwa.js"];
+        string[] layoutHooks =
+        [
+            "/js/k/aurora.js",
+            "/js/k/theme.js",
+            "/js/k/transitions.js",
+            "/js/k/spotlight.js",
+            "/js/k/sheet.js",
+            "/js/k/pwa.js",
+            // The header strip's dismiss (S7-b): every page that shows the strip carries it, as it carries the other hooks.
+            "/js/k/strip.js",
+        ];
         Assert.Equal("/js/k/core.js", modules.FirstOrDefault());
         Assert.All(modules.Skip(1), m => Assert.Contains(m, layoutHooks));
         // Core and what it imports stay inside the small-core budget; the layout hooks every page carries get their own ceiling.

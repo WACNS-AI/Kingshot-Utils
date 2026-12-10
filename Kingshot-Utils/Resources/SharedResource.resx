@@ -5752,4 +5752,24 @@ After it works you can change your name back.</value></data>
   <data name="Settings.Schedule.FetchMinAgeMinutesHelp" xml:space="preserve"><value>A stored game calendar newer than this is not loaded again.</value></data>
   <data name="Settings.Schedule.FetchPlanPerDay" xml:space="preserve"><value>Planned calendar loads a day</value></data>
   <data name="Settings.Schedule.FetchPlanPerDayHelp" xml:space="preserve"><value>The figure the quota planner uses for this feature. Never more than the daily cap.</value></data>
+  <data name="Strip.Reset" xml:space="preserve"><value>Reset in</value></data>
+  <data name="Strip.Today" xml:space="preserve"><value>Today</value></data>
+  <data name="Strip.More" xml:space="preserve"><value>+{0} more</value></data>
+  <data name="Strip.None" xml:space="preserve"><value>No events today</value></data>
+  <data name="Strip.Dismiss" xml:space="preserve"><value>Hide for now</value></data>
+  <data name="Strip.Region" xml:space="preserve"><value>Daily reset and today's events</value></data>
+  <data name="Settings.Nav.DayStrip.Enabled.Label" xml:space="preserve"><value>Show the header strip</value></data>
+  <data name="Settings.Nav.DayStrip.Enabled.Help" xml:space="preserve"><value>The strip under the header with the daily reset countdown and today's events.</value></data>
+  <data name="Settings.Nav.DayStrip.MaxItems.Label" xml:space="preserve"><value>Event chips shown</value></data>
+  <data name="Settings.Nav.DayStrip.MaxItems.Help" xml:space="preserve"><value>How many of today's events the strip lists before "+N more".</value></data>
+  <data name="Settings.Nav.DayStrip.IncludeKinds.Label" xml:space="preserve"><value>Event kinds shown</value></data>
+  <data name="Settings.Nav.DayStrip.IncludeKinds.Help" xml:space="preserve"><value>Kinds the strip lists, as tokens from kvk, api, owner, hunt and reset.</value></data>
+  <data name="Settings.Nav.DayStrip.ShowReset.Label" xml:space="preserve"><value>Show the reset countdown</value></data>
+  <data name="Settings.Nav.DayStrip.ShowReset.Help" xml:space="preserve"><value>Show the countdown to the daily game reset at the start of the strip.</value></data>
+  <data name="Settings.Nav.DayStrip.CacheSeconds.Label" xml:space="preserve"><value>Strip cache</value></data>
+  <data name="Settings.Nav.DayStrip.CacheSeconds.Help" xml:space="preserve"><value>How long the strip's event list is kept on the server before it is read again.</value></data>
+  <data name="Settings.Nav.DayStrip.HidePaths.Label" xml:space="preserve"><value>Pages without the strip</value></data>
+  <data name="Settings.Nav.DayStrip.HidePaths.Help" xml:space="preserve"><value>Path prefixes that show no strip, one per line, for example /schedule.</value></data>
+  <data name="Settings.Nav.DayStrip.DismissHours.Label" xml:space="preserve"><value>Hidden after dismissal</value></data>
+  <data name="Settings.Nav.DayStrip.DismissHours.Help" xml:space="preserve"><value>Hours the strip stays hidden after the close button is pressed. 0 means it cannot be dismissed.</value></data>
 </root>

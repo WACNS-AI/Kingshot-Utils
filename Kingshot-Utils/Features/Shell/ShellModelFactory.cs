@@ -7,8 +7,10 @@ using Kingshot_Utils.Features.Changelog;
 using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.GiftCodes;
 using Kingshot_Utils.Features.History;
+using Kingshot_Utils.Features.Me;
 using Kingshot_Utils.Features.Mood;
 using Kingshot_Utils.Features.Notifications;
+using Kingshot_Utils.Features.Schedule;
 using Kingshot_Utils.Features.Theming;
 using Kingshot_Utils.Localization;
 using Kingshot_Utils.Settings;
@@ -185,6 +187,17 @@ public static class ShellModelFactory
             }
         }
 
+        // The header strip (S7-b): its own switches and path rules are checked first, and a failure only costs the strip.
+        DayStripVm? dayStrip = null;
+        try
+        {
+            dayStrip = await DayStripForAsync(ctx, services, ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            log.LogWarning(ex, "Header strip unavailable; rendering without it");
+        }
+
         return new ShellModel(
             ui.Name,
             ui.TextInfo.IsRightToLeft,
@@ -215,7 +228,27 @@ public static class ShellModelFactory
         )
         {
             UnreadAlerts = unreadAlerts,
+            DayStrip = dayStrip,
         };
+    }
+
+    /// <summary>The strip for this request, or null: off by its switch, on a hidden path, or when the visitor cannot open the calendar.</summary>
+    private static async Task<DayStripVm?> DayStripForAsync(HttpContext ctx, IServiceProvider services, CancellationToken ct)
+    {
+        var settings = services.GetRequiredService<ISettings>();
+        if (!await settings.GetAsync(DayStripSettings.Enabled, ct))
+            return null;
+        if (DayStripBuilder.IsHiddenPath(ctx.Request.Path.Value, await settings.GetAsync(DayStripSettings.HidePaths, ct)))
+            return null;
+        if (!await services.GetRequiredService<IAccessService>().CanOpenAsync(EventFeatures.Calendar, ct))
+            return null;
+
+        var me = await services.GetRequiredService<IMeAccessor>().GetAsync(ct);
+        var kid = me.Kingdom?.Kid ?? (await services.GetRequiredService<ISiteSettingsService>().GetAsync(ct)).HomeKingdomId;
+        var zone = SchedulePageLogic.Zone(me.TimeZoneId, out _);
+        return await services
+            .GetRequiredService<DayStripBuilder>()
+            .BuildAsync(new DayStripRequest(kid, CultureInfo.CurrentUICulture.Name, zone), ct);
     }
 
     /// <summary>

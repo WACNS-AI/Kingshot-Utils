@@ -5752,4 +5752,24 @@
   <data name="Settings.Schedule.FetchMinAgeMinutesHelp" xml:space="preserve"><value>تقويم اللعبة المحفوظ الأحدث من هذا لا يُحمّل مرة أخرى.</value></data>
   <data name="Settings.Schedule.FetchPlanPerDay" xml:space="preserve"><value>التحميلات المخططة في اليوم</value></data>
   <data name="Settings.Schedule.FetchPlanPerDayHelp" xml:space="preserve"><value>الرقم الذي يستخدمه مخطط الحصة لهذه الميزة. لا يتجاوز الحد اليومي أبداً.</value></data>
+  <data name="Strip.Reset" xml:space="preserve"><value>التجديد خلال</value></data>
+  <data name="Strip.Today" xml:space="preserve"><value>اليوم</value></data>
+  <data name="Strip.More" xml:space="preserve"><value>+{0} أخرى</value></data>
+  <data name="Strip.None" xml:space="preserve"><value>لا فعاليات اليوم</value></data>
+  <data name="Strip.Dismiss" xml:space="preserve"><value>إخفاء الآن</value></data>
+  <data name="Strip.Region" xml:space="preserve"><value>التجديد اليومي وفعاليات اليوم</value></data>
+  <data name="Settings.Nav.DayStrip.Enabled.Label" xml:space="preserve"><value>إظهار الشريط أسفل الترويسة</value></data>
+  <data name="Settings.Nav.DayStrip.Enabled.Help" xml:space="preserve"><value>الشريط أسفل الترويسة، فيه العد التنازلي للتجديد اليومي وفعاليات اليوم.</value></data>
+  <data name="Settings.Nav.DayStrip.MaxItems.Label" xml:space="preserve"><value>عدد الفعاليات المعروضة</value></data>
+  <data name="Settings.Nav.DayStrip.MaxItems.Help" xml:space="preserve"><value>كم فعالية من فعاليات اليوم يعرضها الشريط قبل "+N أخرى".</value></data>
+  <data name="Settings.Nav.DayStrip.IncludeKinds.Label" xml:space="preserve"><value>أنواع الفعاليات المعروضة</value></data>
+  <data name="Settings.Nav.DayStrip.IncludeKinds.Help" xml:space="preserve"><value>الأنواع التي يعرضها الشريط، من: kvk وapi وowner وhunt وreset.</value></data>
+  <data name="Settings.Nav.DayStrip.ShowReset.Label" xml:space="preserve"><value>إظهار عداد التجديد</value></data>
+  <data name="Settings.Nav.DayStrip.ShowReset.Help" xml:space="preserve"><value>إظهار العد التنازلي لتجديد اللعبة اليومي في بداية الشريط.</value></data>
+  <data name="Settings.Nav.DayStrip.CacheSeconds.Label" xml:space="preserve"><value>مدة تخزين الشريط مؤقتًا</value></data>
+  <data name="Settings.Nav.DayStrip.CacheSeconds.Help" xml:space="preserve"><value>المدة التي تبقى فيها قائمة فعاليات الشريط على الخادم قبل قراءتها من جديد.</value></data>
+  <data name="Settings.Nav.DayStrip.HidePaths.Label" xml:space="preserve"><value>صفحات بدون الشريط</value></data>
+  <data name="Settings.Nav.DayStrip.HidePaths.Help" xml:space="preserve"><value>بادئات المسارات التي لا تعرض الشريط، سطر لكل واحدة، مثل /schedule.</value></data>
+  <data name="Settings.Nav.DayStrip.DismissHours.Label" xml:space="preserve"><value>الإخفاء بعد الإغلاق</value></data>
+  <data name="Settings.Nav.DayStrip.DismissHours.Help" xml:space="preserve"><value>عدد الساعات التي يبقى فيها الشريط مخفيًا بعد الضغط على زر الإغلاق. صفر يعني أنه لا يمكن إخفاؤه.</value></data>
 </root>

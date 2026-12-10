@@ -225,6 +225,10 @@
     </div>
 }
 
+@if (shell.DayStrip is { } dayStrip)
+{
+    <partial name="K/_DayStrip" model="dayStrip" />
+}
 <main id="main" class="k-page@(reading ? " k-page--reading" : "")" tabindex="-1">
     @RenderBody()
 </main>
