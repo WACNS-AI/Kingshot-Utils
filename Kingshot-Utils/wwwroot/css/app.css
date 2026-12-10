@@ -546,6 +546,57 @@
     --_t: 0.65;
   }
 
+  /* The live edge (G6, spec S5-b2): during prep and battle a 2 px line in the mood colour on the top bar's bottom and the tab bar's top.
+     It breathes over 4 s when motion is welcome; kvk.warroom.chrome_glow off (data-live-edge="off") hides it. */
+  [data-mood="prep"] {
+    --k-live-edge: var(--k-warn);
+  }
+
+  [data-mood="battle"] {
+    --k-live-edge: var(--k-loss);
+  }
+
+  .k-topbar::after,
+  .k-tabbar::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    block-size: 2px;
+    background: var(--k-live-edge, transparent);
+    pointer-events: none;
+  }
+
+  .k-topbar::after {
+    inset-block-end: 0;
+  }
+
+  .k-tabbar::after {
+    inset-block-start: 0;
+    inset-inline: 1.5rem;
+  }
+
+  [data-live-edge="off"] {
+    --k-live-edge: transparent;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-mood="prep"] .k-topbar::after,
+    [data-mood="battle"] .k-topbar::after,
+    [data-mood="prep"] .k-tabbar::after,
+    [data-mood="battle"] .k-tabbar::after {
+      animation: k-live-edge-breathe 4s ease-in-out infinite alternate;
+    }
+  }
+
+  @keyframes k-live-edge-breathe {
+    from {
+      opacity: 0.45;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
   .k-aurora-blob {
     position: absolute;
     inline-size: 75vmax;
@@ -8587,6 +8638,63 @@
     align-items: center;
     gap: var(--k-space-2);
     font-size: var(--k-text-sm);
+  }
+
+  /* War room (spec S5-b2): the band over the board, the phase bar with its countdown and the Live marker. Glass on the aurora. */
+  .k-kvk-warband {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-inline-size: 0;
+    gap: var(--k-space-3);
+    padding: var(--k-space-4);
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-radius-lg);
+    background: var(--k-surface-glass);
+  }
+
+  .k-kvk-warband__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-3);
+  }
+
+  .k-kvk-warband__line {
+    margin: 0;
+    color: var(--k-text-2);
+  }
+
+  .k-kvk-warband__result {
+    margin: 0;
+    font-size: var(--k-text-lg);
+    font-weight: 700;
+  }
+
+  /* On a phone seven step names cannot sit side by side (the row would push the page wider than the screen), so the band names
+     only the current step, centred under its dot; the others stay in the page for screen readers. */
+  @media (max-width: 30rem) {
+    .k-kvk-warband .k-phase {
+      padding-block-end: 1.5rem;
+    }
+
+    .k-kvk-warband .k-phase__label {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .k-kvk-warband .k-phase__step[data-state="now"] .k-phase__label {
+      inset-block-start: 1.5rem;
+      inset-inline: -1.5rem;
+      inline-size: auto;
+      block-size: auto;
+      overflow: visible;
+      clip-path: none;
+      text-align: center;
+    }
   }
 }
 /* Plans: one card per plan, the visitor's own plan lifted with an accent edge. */
