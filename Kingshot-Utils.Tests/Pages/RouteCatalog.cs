@@ -130,6 +130,7 @@ public static class RouteCatalog
         new("admin/access", PageKind.Html, PageAccess.Owner),
         new("admin/api-accounts", PageKind.Html, PageAccess.Owner),
         new("admin/audit", PageKind.Html, PageAccess.Owner),
+        new("admin/ledger", PageKind.Html, PageAccess.Owner),
         // A whole database dump: only the headers are read.
         new("admin/backup", PageKind.File, PageAccess.Owner),
         new("admin/bear-hunt", PageKind.Html, PageAccess.Owner),
