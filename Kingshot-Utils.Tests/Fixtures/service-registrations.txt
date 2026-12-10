@@ -431,6 +431,8 @@ Kingshot_Utils.Features.ShareCards.ShareCardProducer
     Singleton Kingshot_Utils.Features.ShareCards.ShareCardProducer
 Kingshot_Utils.Features.ShareCards.ShareCardRenderer
     Singleton factory
+Kingshot_Utils.Features.Shell.DayStripBuilder
+    Singleton Kingshot_Utils.Features.Shell.DayStripBuilder
 Kingshot_Utils.Features.SitePages.PlayerRemovals
     Singleton Kingshot_Utils.Features.SitePages.PlayerRemovals
 Kingshot_Utils.Features.Theming.IThemeResolver
@@ -536,6 +538,29 @@ Kingshot_Utils.Settings.ISettings
 Kingshot_Utils.Settings.ISiteSettingsService
     Singleton factory
 Kingshot_Utils.Settings.SettingDef
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
     Singleton Kingshot_Utils.Settings.SettingDef (instance)
     Singleton Kingshot_Utils.Settings.SettingDef (instance)
     Singleton Kingshot_Utils.Settings.SettingDef (instance)

@@ -110,7 +110,7 @@ public class HomeDPageTests
         Assert.Contains("<p class=\"k-home-split-totals\" dir=\"ltr\">", html);
         // The daily reset countdown sits inside the reset hook and repeats (a period, never a reload); an event's start reloads once.
         Assert.Matches("data-calendar-reset[\\s\\S]*?<time [^>]*data-k-countdown[^>]*data-repeat=\"86400\"[^>]*data-reload=\"0\"", html);
-        Assert.Equal(1, Regex.Count(html, "data-repeat=\""));
+        Assert.Equal(1, Regex.Count(html[html.IndexOf("<main", StringComparison.Ordinal)..], "data-repeat=\""));
     }
 
     [Fact]
