@@ -3987,6 +3987,9 @@
   <data name="Insight.Compare.Even" xml:space="preserve"><value>قتال متكافئ</value></data>
   <data name="Insight.Compare.Favoured" xml:space="preserve"><value>{name} مرجّح بالقوة والأعضاء النشطين</value></data>
   <data name="Insight.Lead" xml:space="preserve"><value>نتقدم {home}–{opp}</value></data>
+  <data name="Insight.Metric.power" xml:space="preserve"><value>القوة</value></data>
+  <data name="Insight.Metric.kills" xml:space="preserve"><value>القتلى</value></data>
+  <data name="Insight.Metric.tc_level" xml:space="preserve"><value>مستوى مركز المدينة</value></data>
   <!-- Insights: feature keys (S2-3) -->
   <data name="Feature.insights.verdicts.Name" xml:space="preserve"><value>سطور الأحكام</value></data>
   <data name="Feature.insights.verdicts.Description" xml:space="preserve"><value>سطور أحكام قصيرة ورسوم مصغرة في صفحات اللاعب والتحالف والمملكة.</value></data>
