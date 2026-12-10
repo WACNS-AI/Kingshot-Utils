@@ -290,6 +290,23 @@ public sealed class OptOutServiceTests
     }
 
     [Fact]
+    public async Task CanUndo_is_true_only_for_the_holders_own_self_removal_never_for_an_owner_removal()
+    {
+        var user = await HolderAsync(VerificationMethods.Claim);
+        var stranger = await HolderAsync(VerificationMethods.Claim, Other(2));
+        await OptOut.RequestAsync(user, Gid, null, null, null);
+        Assert.Equal("self", await RemovalSourceAsync());
+        Assert.True(await OptOut.CanUndoAsync(user, Gid));
+        Assert.False(await OptOut.CanUndoAsync(stranger, Gid));
+
+        var owned = Other(3);
+        var holder2 = await HolderAsync(VerificationMethods.Claim, owned);
+        var request = (await Removals.RequestAsync(owned, null, "owner decides", null)).RequestId;
+        Assert.True(await Removals.AcceptAsync(request, null));
+        Assert.False(await OptOut.CanUndoAsync(holder2, owned));
+    }
+
+    [Fact]
     public async Task A_stranger_cannot_undo_a_holders_self_removal()
     {
         var holder = await HolderAsync(VerificationMethods.Claim);
