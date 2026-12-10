@@ -135,6 +135,7 @@ public static class RouteCatalog
         new("admin/bear-hunt/{id:long}", PageKind.Html, PageAccess.Owner),
         new("admin/bear-hunt/{id:long}/import", PageKind.Html, PageAccess.Owner),
         new("admin/blocking", PageKind.Html, PageAccess.Owner),
+        new("admin/feature-use", PageKind.Html, PageAccess.Owner),
         new("admin/changelog", PageKind.Html, PageAccess.Owner),
         new("admin/changelog/{id:long}", PageKind.Html, PageAccess.Owner),
         new("admin/changelog/new", PageKind.Html, PageAccess.Owner),

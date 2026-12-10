@@ -94,6 +94,7 @@ public class MigrationRunnerTests
                 "user_nav_seen",
                 "changelog_entries",
                 "alliance_accent",
+                "feature_use",
             }
         )
             await db.ExecuteAsync($"DROP TABLE {table}");
@@ -202,6 +203,7 @@ public class MigrationRunnerTests
                 "0087_gift_source_kingshot_net_api",
                 "0094_schedule_view_audience",
                 "0104_feature_acceptance",
+                "0105_feature_use",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );

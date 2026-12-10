@@ -190,6 +190,10 @@ Kingshot_Utils.Features.Events.SignupService
     Singleton Kingshot_Utils.Features.Events.SignupService
 Kingshot_Utils.Features.Events.WaitlistSweepJob
     Singleton Kingshot_Utils.Features.Events.WaitlistSweepJob
+Kingshot_Utils.Features.FeatureUse.FeatureUseCounter
+    Singleton Kingshot_Utils.Features.FeatureUse.FeatureUseCounter
+Kingshot_Utils.Features.FeatureUse.FeatureUseStore
+    Singleton Kingshot_Utils.Features.FeatureUse.FeatureUseStore
 Kingshot_Utils.Features.GiftCodes.CodesBadge
     Singleton Kingshot_Utils.Features.GiftCodes.CodesBadge
 Kingshot_Utils.Features.GiftCodes.GiftCodeCheckService
@@ -976,6 +980,12 @@ Kingshot_Utils.Settings.SettingDef
     Singleton Kingshot_Utils.Settings.SettingDef (instance)
     Singleton Kingshot_Utils.Settings.SettingDef (instance)
     Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
 Kingshot_Utils.Settings.SettingsGroupService
     Singleton Kingshot_Utils.Settings.SettingsGroupService
 Kingshot_Utils.Settings.SettingsSnapshot
@@ -1031,6 +1041,7 @@ HOSTED SERVICES (start order)
     Kingshot_Utils.Features.Notifications.GiftCodeExpiryReminderJob
     Kingshot_Utils.Features.Schedule.ScheduleMappingJob
     Kingshot_Utils.Features.Schedule.ScheduleReminderJob
+    Kingshot_Utils.Features.FeatureUse.FeatureUseCounter
     Kingshot_Utils.Features.Changelog.ChangelogPublishJob
     Kingshot_Utils.MightPulse.ApiCallLog
     Kingshot_Utils.MightPulse.Storage.VisitorFetchLane

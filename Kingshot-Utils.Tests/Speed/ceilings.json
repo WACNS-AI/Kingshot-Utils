@@ -83,6 +83,10 @@
     "queries": 6,
     "ms": 250
   },
+  "admin/feature-use": {
+    "queries": 14,
+    "ms": 250
+  },
   "admin/errors": {
     "queries": 5,
     "ms": 250
