@@ -1,3 +1,4 @@
+using Kingshot_Utils.Features.Access;
 using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.Me;
 using Kingshot_Utils.Settings;
@@ -17,6 +18,7 @@ public sealed class SchedulePageService(
     ISignupsQuery signups,
     EventStore events,
     IMeAccessor meAccessor,
+    IAccessService access,
     ISettings settings,
     ISiteSettingsService site,
     IScheduleMappingQueue mapping,
@@ -34,7 +36,10 @@ public sealed class SchedulePageService(
         var homeKid = me.Kingdom?.Kid ?? siteSettings.HomeKingdomId;
         var view = SchedulePageLogic.ParseView(request.View, await settings.GetAsync(SchedulePageSettings.DefaultView, ct));
 
-        var chips = SchedulePageLogic.VisibleChips(await settings.GetAsync(SchedulePageSettings.KindChips, ct), me.IsSignedIn);
+        // "Mine" needs a signed-in visitor and the schedule.personal feature; the sign-up buttons follow the events.signups feature.
+        var mineAllowed = me.IsSignedIn && await access.CanAsync(ScheduleFeatures.Personal, ct);
+        var signupsAllowed = await access.CanAsync(EventFeatures.Signups, ct);
+        var chips = SchedulePageLogic.VisibleChips(await settings.GetAsync(SchedulePageSettings.KindChips, ct), mineAllowed);
         var selected = SchedulePageLogic.SelectedChips(request.Kinds, chips);
 
         var rules = new SchedulePageLogic.WindowRules(
@@ -52,14 +57,16 @@ public sealed class SchedulePageService(
             ct
         );
 
-        var myEventIds = selected.Contains(SchedulePageLogic.ChipMine) && me.IsSignedIn
+        var myEventIds = selected.Contains(SchedulePageLogic.ChipMine) && mineAllowed
             ? await signups.MyEventIdsAsync(me, period.FromUtc, period.ToUtc, ct)
             : new HashSet<long>();
         var items = result.Items.Where(i => SchedulePageLogic.Matches(i, selected, myEventIds, me.Alliance?.Aid)).ToList();
 
         var eventIds = items.Where(i => i.EventId is not null).Select(i => i.EventId!.Value).Distinct().ToList();
-        var summaries = await signups.SummariesAsync(eventIds, me, ct);
-        var instances = eventIds.Count == 0 ? new Dictionary<long, EventInstance>() : (await events.GetManyAsync(eventIds, ct)).ToDictionary(e => e.Id);
+        var summaries = signupsAllowed && eventIds.Count > 0
+            ? await signups.SummariesAsync(eventIds, me, ct)
+            : new Dictionary<long, SignupSummary>();
+        var instances = !signupsAllowed || eventIds.Count == 0 ? new Dictionary<long, EventInstance>() : (await events.GetManyAsync(eventIds, ct)).ToDictionary(e => e.Id);
 
         var rows = items.Select(i => Row(i, summaries, instances, myEventIds, me.Alliance?.Aid)).ToList();
 

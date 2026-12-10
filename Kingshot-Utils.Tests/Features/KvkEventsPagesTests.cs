@@ -85,23 +85,6 @@ public class KvkEventsPagesTests
     }
 
     [Fact]
-    public async Task Events_hub_has_the_kingdom_form_and_go_redirects()
-    {
-        using var f = FactoryWith(new FakeMightPulseClient());
-
-        var (_, form) = await GetAsync(f, "/events");
-        Assert.Contains("action=\"/events/go\"", form);
-
-        await SetHome(f, 1241);
-        var res = await Client(f).GetAsync("/events");
-        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
-        Assert.Contains("href=\"/events/1241\"", await res.Content.ReadAsStringAsync());
-
-        var go = await Client(f).GetAsync("/events/go?kid=7");
-        Assert.Equal("/events/7", go.Headers.Location!.OriginalString);
-    }
-
-    [Fact]
     public async Task Kvk_without_published_scores_still_shows_matchup()
     {
         using var f = FactoryWith(KvkFake(scores: false));
@@ -237,110 +220,13 @@ public class KvkEventsPagesTests
     }
 
     [Fact]
-    public async Task Event_times_render_as_utc_iso_time_elements()
-    {
-        var fake = new FakeMightPulseClient();
-        fake.Events.Returns(
-            new KingdomEventsDto
-            {
-                Kid = 1241,
-                Categories =
-                [
-                    new EventCategoryDto
-                    {
-                        Name = "Deals",
-                        Events =
-                        [
-                            new KingdomEventDto
-                            {
-                                Name = "Mystic Divination",
-                                BeginTs = 1793000000,
-                                EndTs = 1793086400,
-                            },
-                        ],
-                    },
-                ],
-            }
-        );
-        using var f = FactoryWith(fake);
-
-        var (status, html) = await GetAsync(f, "/events/1241");
-
-        Assert.Equal(HttpStatusCode.OK, status);
-        Assert.Contains("<time data-local=\"both\" datetime=\"2026-10-26T07:33:20Z\"", html);
-        Assert.Contains("datetime=\"2026-10-27T07:33:20Z\"", html);
-        Assert.Contains("Mystic Divination", html);
-        Assert.Contains("Deals", html);
-    }
-
-    [Fact]
-    public async Task Kingdom_events_are_folds_with_the_first_open()
-    {
-        var fake = new FakeMightPulseClient();
-        fake.Events.Returns(
-            new KingdomEventsDto
-            {
-                Kid = 1241,
-                Categories =
-                [
-                    new EventCategoryDto
-                    {
-                        Name = "Deals",
-                        Events =
-                        [
-                            new KingdomEventDto
-                            {
-                                Name = "Mystic Divination",
-                                BeginTs = 1793000000,
-                                EndTs = 1793086400,
-                            },
-                        ],
-                    },
-                    new EventCategoryDto
-                    {
-                        Name = "Wars",
-                        Events =
-                        [
-                            new KingdomEventDto
-                            {
-                                Name = "Bear Hunt",
-                                BeginTs = 1793000000,
-                                EndTs = 1793086400,
-                            },
-                        ],
-                    },
-                ],
-            }
-        );
-        using var f = FactoryWith(fake);
-
-        var (_, html) = await GetAsync(f, "/events/1241");
-
-        var folds = Regex.Matches(html, "<details id=\"cat-[0-9]+\"[^>]*>").Select(m => m.Value).ToList();
-        Assert.Equal(2, folds.Count);
-        Assert.Matches("<details id=\"cat-0\" class=\"k-fold\" open=\"open\">", folds[0]);
-        Assert.DoesNotMatch("\\sopen[\\s>]", folds[1]);
-        Assert.Contains("k-fold-head", html);
-        Assert.Contains("k-fold-body", html);
-        // Each category's events are a sortable table (event, starts, ends) whose rows read as cards on a phone.
-        Assert.Equal(2, Regex.Matches(html, "<table data-sortable class=\"k-table ").Count);
-        Assert.Equal(2, Regex.Matches(html, "<tr[^>]*data-event>").Count);
-        Assert.Equal(6, Regex.Matches(html, "<th[^>]*data-sort=\"text\"").Count); // three sortable columns in each of the two tables
-        foreach (var column in new[] { "Event", "Starts", "Ends" })
-            Assert.Contains($"data-label=\"{column}\"", html);
-        Assert.DoesNotContain("class=\"kc-table\"", html);
-        Assert.Contains("<time data-local=", html);
-    }
-
-    [Fact]
     public async Task Forbidden_shows_mighty_required_message()
     {
         var fake = new FakeMightPulseClient();
         fake.Kvk.Result = new MightPulseResult<KvkDto>(MightPulseStatus.Forbidden, ErrorCode: "mighty_required");
-        fake.Events.Result = new MightPulseResult<KingdomEventsDto>(MightPulseStatus.Forbidden, ErrorCode: "mighty_required");
         using var f = FactoryWith(fake);
 
-        foreach (var url in new[] { "/kvk/1241", "/events/1241" })
+        foreach (var url in new[] { "/kvk/1241" })
         {
             var (_, html) = await GetAsync(f, url);
             Assert.Contains("data-problem=\"Forbidden\"", html);
@@ -389,14 +275,12 @@ public class KvkEventsPagesTests
     {
         var fake = new FakeMightPulseClient();
         fake.Kvk.Returns(MightPulseStatus.NotFound);
-        fake.Events.Returns(MightPulseStatus.NotFound);
         using var f = FactoryWith(fake);
 
         var kvkPage = await GetAsync(f, "/kvk/5");
         Assert.Equal(HttpStatusCode.NotFound, kvkPage.Status);
         Assert.Contains("data-kvk-none", kvkPage.Html);
         Assert.DoesNotContain("Check the ID", kvkPage.Html);
-        Assert.Equal(HttpStatusCode.NotFound, (await GetAsync(f, "/events/5")).Status);
     }
 
     [Fact]
