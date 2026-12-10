@@ -53,6 +53,7 @@ public static class RouteCatalog
         new("account", PageKind.Html, PageAccess.User),
         new("notifications", PageKind.Html, PageAccess.User),
         new("notifications/settings", PageKind.Html, PageAccess.User),
+        new("notifications/push/config", PageKind.Json, PageAccess.User),
         // Seeded: claims on, another account holds the id, so the form renders (otherwise it redirects to /account).
         new("account/claim", PageKind.Html, PageAccess.User),
         // A guest sees the "sign in to verify" card (200), so this is open to anyone; the actions behind it need an account.
@@ -154,6 +155,7 @@ public static class RouteCatalog
         new("admin/errors/{id:long}", PageKind.Html, PageAccess.Owner),
         new("admin/event-types", PageKind.Html, PageAccess.Owner),
         new("admin/notifications", PageKind.Html, PageAccess.Owner),
+        new("admin/notifications/push", PageKind.Html, PageAccess.Owner),
         new("admin/notifications/types", PageKind.Html, PageAccess.Owner),
         new("admin/notifications/templates", PageKind.Html, PageAccess.Owner),
         new("admin/notifications/log", PageKind.Html, PageAccess.Owner),

@@ -200,6 +200,7 @@ public class MigrationRunnerTests
                 "0085_gift_receipts",
                 "0086_verification_checks",
                 "0087_gift_source_kingshot_net_api",
+                "0090_push_subscription",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );

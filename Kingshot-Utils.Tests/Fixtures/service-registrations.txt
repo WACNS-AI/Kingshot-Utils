@@ -324,6 +324,7 @@ Kingshot_Utils.Features.Notifications.INotificationCatalog
     Singleton Kingshot_Utils.Features.Notifications.NotificationCatalog
 Kingshot_Utils.Features.Notifications.INotificationChannel
     Singleton Kingshot_Utils.Features.Notifications.Channels.InAppChannel
+    Singleton factory
 Kingshot_Utils.Features.Notifications.INotificationRenderer
     Singleton Kingshot_Utils.Features.Notifications.NotificationRenderer
 Kingshot_Utils.Features.Notifications.INotifier
@@ -354,6 +355,16 @@ Kingshot_Utils.Features.Notifications.NotifyPreferences
     Scoped Kingshot_Utils.Features.Notifications.NotifyPreferences
 Kingshot_Utils.Features.Notifications.NotifyTypeSettings
     Singleton Kingshot_Utils.Features.Notifications.NotifyTypeSettings
+Kingshot_Utils.Features.Notifications.Push.IWebPushSender
+    Singleton Kingshot_Utils.Features.Notifications.Push.WebPushSender
+Kingshot_Utils.Features.Notifications.Push.PushChannel
+    Singleton Kingshot_Utils.Features.Notifications.Push.PushChannel
+Kingshot_Utils.Features.Notifications.Push.PushKeyService
+    Singleton Kingshot_Utils.Features.Notifications.Push.PushKeyService
+Kingshot_Utils.Features.Notifications.Push.PushRateGate
+    Singleton Kingshot_Utils.Features.Notifications.Push.PushRateGate
+Kingshot_Utils.Features.Notifications.Push.PushSubscriptionStore
+    Singleton Kingshot_Utils.Features.Notifications.Push.PushSubscriptionStore
 Kingshot_Utils.Features.Plans.PlanRateSnapshot
     Singleton Kingshot_Utils.Features.Plans.PlanRateSnapshot
 Kingshot_Utils.Features.Plans.PlanService
