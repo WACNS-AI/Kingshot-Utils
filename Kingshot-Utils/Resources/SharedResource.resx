@@ -5720,6 +5720,8 @@ After it works you can change your name back.</value></data>
   <data name="Targets.Group" xml:space="preserve"><value>Group</value></data>
   <data name="Targets.NewGroup" xml:space="preserve"><value>New group</value></data>
   <data name="Targets.Alerts" xml:space="preserve"><value>Alerts for this target</value></data>
+  <data name="Targets.Setting.AlertsPanelRows" xml:space="preserve"><value>Alerts shown on My targets</value></data>
+  <data name="Targets.Setting.AlertsPanelRowsHelp" xml:space="preserve"><value>How many of a member's newest alerts the panel above the list shows (new ones first, then earlier ones). 0 hides the panel.</value></data>
   <data name="Targets.Save" xml:space="preserve"><value>Save</value></data>
   <data name="Targets.Refresh" xml:space="preserve"><value>Refresh now</value></data>
   <data name="Targets.Stop" xml:space="preserve"><value>Stop tracking</value></data>
@@ -5806,8 +5808,6 @@ After it works you can change your name back.</value></data>
   <data name="Targets.Setting.AlertsPerUserPerDayHelp" xml:space="preserve"><value>After this many in a UTC day, further alerts are kept on the page but not sent as notices.</value></data>
   <data name="Targets.Setting.TrackedCacheSeconds" xml:space="preserve"><value>Followed-set refresh</value></data>
   <data name="Targets.Setting.TrackedCacheSecondsHelp" xml:space="preserve"><value>How long the alert matcher trusts its list of followed players, alliances and kingdoms before it reads it again (adding or removing a target refreshes it at once).</value></data>
-  <data name="Targets.Setting.AlertsPanelSize" xml:space="preserve"><value>Alerts shown on My targets</value></data>
-  <data name="Targets.Setting.AlertsPanelSizeHelp" xml:space="preserve"><value>How many of a member's newest alerts the panel lists.</value></data>
   <data name="Targets.Setting.AlertKingdomDays" xml:space="preserve"><value>Kingdom power check window</value></data>
   <data name="Targets.Setting.AlertKingdomDaysHelp" xml:space="preserve"><value>How many days back the daily kingdom power check looks, so a snapshot stored late is still seen.</value></data>
   <data name="Targets.Alerts.Title" xml:space="preserve"><value>Alerts</value></data>
@@ -5838,6 +5838,6 @@ After it works you can change your name back.</value></data>
   <data name="Targets.Alert.TcUp" xml:space="preserve"><value>{0} reached Town Center level {1}</value></data>
   <data name="Targets.Alert.MemberJoined" xml:space="preserve"><value>A member joined {0}</value></data>
   <data name="Targets.Alert.MemberLeft" xml:space="preserve"><value>A member left {0}</value></data>
-  <data name="Targets.Alert.Other" xml:space="preserve"><value>{0} changed</value></data>
+  <data name="Targets.Alert.OtherKind" xml:space="preserve"><value>{0} changed</value></data>
   <data name="Targets.Alert.More" xml:space="preserve"><value>and {0} more roster changes in {1}</value></data>
 </root>

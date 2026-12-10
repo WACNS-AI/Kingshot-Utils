@@ -95,11 +95,11 @@ public sealed class TargetAlertStore(IMySqlDb db)
             ct
         ) > 0;
 
-    /// <summary>Writes a kingdom power move (no change event: day, percent and delta are stored); false when the target already has one for that day.</summary>
+    /// <summary>Writes a kingdom power move (no change event: day, percent and delta are stored); false when the target already has one for that day. The percent is held to the column's range (DECIMAL(7,2)).</summary>
     public async Task<bool> InsertKingdomAlertAsync(long userId, long targetId, DateOnly day, decimal pct, long delta, DateTime now, CancellationToken ct = default) =>
         await db.ExecuteAsync(
             "INSERT IGNORE INTO target_alerts (user_id, target_id, event_id, kingdom_day, pct, delta, created_utc) VALUES (@userId, @targetId, NULL, @day, @pct, @delta, @now)",
-            new { userId, targetId, day = day.ToDateTime(TimeOnly.MinValue), pct, delta, now },
+            new { userId, targetId, day = day.ToDateTime(TimeOnly.MinValue), pct = Math.Clamp(pct, -99999.99m, 99999.99m), delta, now },
             ct
         ) > 0;
 

@@ -51,6 +51,15 @@ public static class TargetsViewHelpers
         return string.Format(CultureInfo.CurrentCulture, l["Targets.LastChange"].Value, what, Ago(l, today.DayNumber - day.DayNumber));
     }
 
+    /// <summary>The page of an alert's target, from the kind and key the alert carries (a kingdom number, a governor id, or "kid/TAG").</summary>
+    public static string AlertHref(TargetAlert a) =>
+        a.EntityKind switch
+        {
+            TargetKind.Player => "/players/" + Uri.EscapeDataString(a.Key),
+            TargetKind.Alliance => "/alliances/" + string.Join("/", a.Key.Split('/', 2).Select(Uri.EscapeDataString)),
+            _ => "/kingdoms/" + Uri.EscapeDataString(a.Key),
+        };
+
     /// <summary>"today", "1 day ago", "5 days ago" in the reader's language (the plural families the notifications already carry).</summary>
     public static string Ago(IStringLocalizer l, int days) =>
         days <= 0 ? l["Targets.Ago.Today"].Value : string.Format(CultureInfo.CurrentCulture, l[Plural.Key("Notify.Ago.Days", days)].Value, days);

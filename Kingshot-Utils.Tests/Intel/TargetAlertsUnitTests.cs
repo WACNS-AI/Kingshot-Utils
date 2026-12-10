@@ -13,13 +13,23 @@ public class TargetAlertRulesTests
     private const decimal DefaultPct = 5m;
     private const long MinPower = 500_000;
 
-    private static AlertTarget Player(long uid = 7, decimal? pct = null, int mask = 0) => new(1, 10, TargetKind.Player, "183828662", uid, null, null, pct, mask);
+    private static AlertTarget Player(long uid = 7, decimal? pct = null, int mask = 0) =>
+        new(1, 10, TargetKind.Player, "183828662", uid, null, null, pct, mask);
 
-    private static AlertTarget Alliance(long aid = 9, decimal? pct = null, int mask = 0) => new(2, 10, TargetKind.Alliance, "1241/NAM", null, aid, 1241, pct, mask);
+    private static AlertTarget Alliance(long aid = 9, decimal? pct = null, int mask = 0) =>
+        new(2, 10, TargetKind.Alliance, "1241/NAM", null, aid, 1241, pct, mask);
 
-    private static AlertTarget Kingdom(int kid = 1241, decimal? pct = null, int mask = 0) => new(3, 10, TargetKind.Kingdom, "1241", null, null, kid, pct, mask);
+    private static AlertTarget Kingdom(int kid = 1241, decimal? pct = null, int mask = 0) =>
+        new(3, 10, TargetKind.Kingdom, "1241", null, null, kid, pct, mask);
 
-    private static ChangeEventRow PlayerEvent(string kind, long uid = 7, decimal? pct = null, long? delta = null, string? from = null, string? to = null) =>
+    private static ChangeEventRow PlayerEvent(
+        string kind,
+        long uid = 7,
+        decimal? pct = null,
+        long? delta = null,
+        string? from = null,
+        string? to = null
+    ) =>
         new()
         {
             Id = 1,
@@ -80,7 +90,8 @@ public class TargetAlertRulesTests
     [InlineData(ChangeKinds.TcUp, TargetAlertKinds.TownCenter)]
     [InlineData(ChangeKinds.KillsJump, 0)]
     [InlineData(ChangeKinds.MovedCity, 0)]
-    public void Each_player_change_maps_to_its_alert_kind(string eventKind, int expected) => Assert.Equal(expected, Eval(Player(), PlayerEvent(eventKind, from: "1", to: "2")));
+    public void Each_player_change_maps_to_its_alert_kind(string eventKind, int expected) =>
+        Assert.Equal(expected, Eval(Player(), PlayerEvent(eventKind, from: "1", to: "2")));
 
     [Fact]
     public void The_mask_limits_the_kinds_and_zero_means_all()
@@ -171,7 +182,10 @@ public class TargetAlertKindMaskTests
     [Fact]
     public void Some_kinds_are_stored_as_their_bits_and_foreign_bits_are_ignored()
     {
-        Assert.Equal(TargetAlertKinds.PowerMove | TargetAlertKinds.Rename, TargetAlertKinds.MaskOf(TargetKind.Player, [TargetAlertKinds.PowerMove, TargetAlertKinds.Rename, TargetAlertKinds.Roster, 999]));
+        Assert.Equal(
+            TargetAlertKinds.PowerMove | TargetAlertKinds.Rename,
+            TargetAlertKinds.MaskOf(TargetKind.Player, [TargetAlertKinds.PowerMove, TargetAlertKinds.Rename, TargetAlertKinds.Roster, 999])
+        );
         Assert.Equal(TargetAlertKinds.Roster, TargetAlertKinds.MaskOf(TargetKind.Alliance, [TargetAlertKinds.Roster]));
     }
 
@@ -186,10 +200,25 @@ public class TargetAlertKindMaskTests
 
 public class TargetAlertDigestTests
 {
-    private static ChangeEventVm Roster(long id, DateOnly day) => new(id, ChangeKinds.Alliance, 9, 55, ChangeKinds.MemberJoined, day, null, null, null, null, 1, null);
+    private static ChangeEventVm Roster(long id, DateOnly day) =>
+        new(id, ChangeKinds.Alliance, 9, 55, ChangeKinds.MemberJoined, day, null, null, null, null, 1, null);
 
     private static TargetAlert Alert(long id, long target, ChangeEventVm? change, int kind = TargetAlertKinds.Roster) =>
-        new(id, target, DateTimeOffset.UnixEpoch.AddMinutes(id), null, TargetKind.Alliance, "1241/NAM", "NAM", kind, change, null, null, null, 1);
+        new(
+            id,
+            target,
+            DateTimeOffset.UnixEpoch.AddMinutes(id),
+            null,
+            TargetKind.Alliance,
+            "1241/NAM",
+            "NAM",
+            kind,
+            change,
+            null,
+            null,
+            null,
+            1
+        );
 
     [Fact]
     public void Roster_alerts_past_the_daily_cap_become_one_summary_line()
@@ -208,8 +237,21 @@ public class TargetAlertDigestTests
     {
         var d1 = new DateOnly(2026, 12, 9);
         var d2 = new DateOnly(2026, 12, 8);
-        var power = Alert(20, 2, new ChangeEventVm(20, ChangeKinds.Alliance, 9, 0, ChangeKinds.PowerSwing, d1, null, null, 5, 4m, 1, null), TargetAlertKinds.PowerSwing);
-        var alerts = new List<TargetAlert> { Alert(9, 2, Roster(9, d1)), power, Alert(8, 2, Roster(8, d1)), Alert(7, 3, Roster(7, d1)), Alert(6, 2, Roster(6, d2)), Alert(5, 2, Roster(5, d1)) };
+        var power = Alert(
+            20,
+            2,
+            new ChangeEventVm(20, ChangeKinds.Alliance, 9, 0, ChangeKinds.PowerSwing, d1, null, null, 5, 4m, 1, null),
+            TargetAlertKinds.PowerSwing
+        );
+        var alerts = new List<TargetAlert>
+        {
+            Alert(9, 2, Roster(9, d1)),
+            power,
+            Alert(8, 2, Roster(8, d1)),
+            Alert(7, 3, Roster(7, d1)),
+            Alert(6, 2, Roster(6, d2)),
+            Alert(5, 2, Roster(5, d1)),
+        };
         var lines = TargetAlertDigest.Build(alerts, 2);
         Assert.Equal(6, lines.Count); // only alliance 2 on d1 is cut: one row over, replaced by one summary
         Assert.Single(lines, l => l.IsSummary);
@@ -256,28 +298,90 @@ public class TargetAlertTextTests
 
     private static string Plain(string s) => s.Replace("\u2066", "").Replace("\u2068", "").Replace("\u2069", "");
 
-    private static TargetAlert Alert(string kind, string title = "Rustam", TargetKind target = TargetKind.Player, decimal? pct = null, long? delta = null, string? from = null, string? to = null, int severity = 1) =>
-        new(1, 2, DateTimeOffset.Parse("2026-12-09T10:00:00Z", CultureInfo.InvariantCulture), null, target, "k", title, TargetAlertKinds.OfEvent(kind),
-            new ChangeEventVm(5, kind.StartsWith("member", StringComparison.Ordinal) || kind is ChangeKinds.PowerSwing or ChangeKinds.AllianceRenamed ? ChangeKinds.Alliance : ChangeKinds.Player, 7, 0, kind, new DateOnly(2026, 12, 9), from, to, delta, pct, severity, null),
-            null, null, null, severity);
+    private static TargetAlert Alert(
+        string kind,
+        string title = "Rustam",
+        TargetKind target = TargetKind.Player,
+        decimal? pct = null,
+        long? delta = null,
+        string? from = null,
+        string? to = null,
+        int severity = 1
+    ) =>
+        new(
+            1,
+            2,
+            DateTimeOffset.Parse("2026-12-09T10:00:00Z", CultureInfo.InvariantCulture),
+            null,
+            target,
+            "k",
+            title,
+            TargetAlertKinds.OfEvent(kind),
+            new ChangeEventVm(
+                5,
+                kind.StartsWith("member", StringComparison.Ordinal) || kind is ChangeKinds.PowerSwing or ChangeKinds.AllianceRenamed
+                    ? ChangeKinds.Alliance
+                    : ChangeKinds.Player,
+                7,
+                0,
+                kind,
+                new DateOnly(2026, 12, 9),
+                from,
+                to,
+                delta,
+                pct,
+                severity,
+                null
+            ),
+            null,
+            null,
+            null,
+            severity
+        );
 
     [Fact]
     public void English_sentences_name_the_target_and_the_numbers()
     {
         using var _ = new Culture("en");
-        Assert.Equal("Rustam's power rose by 6.2% (+12M)", Plain(TargetAlertText.Sentence(Localizer, Alert(ChangeKinds.PowerUp, pct: 6.2m, delta: 12_000_000))));
-        Assert.Equal("Rustam's power fell by 7% (-3M)", Plain(TargetAlertText.Sentence(Localizer, Alert(ChangeKinds.PowerDown, pct: -7m, delta: -3_000_000))));
+        Assert.Equal(
+            "Rustam's power rose by 6.2% (+12M)",
+            Plain(TargetAlertText.Sentence(Localizer, Alert(ChangeKinds.PowerUp, pct: 6.2m, delta: 12_000_000)))
+        );
+        Assert.Equal(
+            "Rustam's power fell by 7% (-3M)",
+            Plain(TargetAlertText.Sentence(Localizer, Alert(ChangeKinds.PowerDown, pct: -7m, delta: -3_000_000)))
+        );
         Assert.Equal("Rustam joined NAM", Plain(TargetAlertText.Sentence(Localizer, Alert(ChangeKinds.AllianceJoin, to: "NAM"))));
         Assert.Equal("Rustam reached Town Center level 31", Plain(TargetAlertText.Sentence(Localizer, Alert(ChangeKinds.TcUp, to: "31"))));
-        Assert.Equal("A player moved from kingdom 1241 to kingdom 1300", Plain(TargetAlertText.Sentence(Localizer, Alert(ChangeKinds.Transfer, "1241", TargetKind.Kingdom, from: "1241", to: "1300"))));
-        Assert.Equal("A member joined Wolves", Plain(TargetAlertText.Sentence(Localizer, Alert(ChangeKinds.MemberJoined, "Wolves", TargetKind.Alliance))));
+        Assert.Equal(
+            "A player moved from kingdom 1241 to kingdom 1300",
+            Plain(TargetAlertText.Sentence(Localizer, Alert(ChangeKinds.Transfer, "1241", TargetKind.Kingdom, from: "1241", to: "1300")))
+        );
+        Assert.Equal(
+            "A member joined Wolves",
+            Plain(TargetAlertText.Sentence(Localizer, Alert(ChangeKinds.MemberJoined, "Wolves", TargetKind.Alliance)))
+        );
     }
 
     [Fact]
     public void A_kingdom_power_move_with_no_change_row_reads_from_its_own_numbers()
     {
         using var _ = new Culture("en");
-        var move = new TargetAlert(1, 2, DateTimeOffset.UnixEpoch, null, TargetKind.Kingdom, "1241", "Kingdom 1241", TargetAlertKinds.PowerSwing, null, -6.5m, -90_000_000, 1241, 1);
+        var move = new TargetAlert(
+            1,
+            2,
+            DateTimeOffset.UnixEpoch,
+            null,
+            TargetKind.Kingdom,
+            "1241",
+            "Kingdom 1241",
+            TargetAlertKinds.PowerSwing,
+            null,
+            -6.5m,
+            -90_000_000,
+            1241,
+            1
+        );
         Assert.Equal("Kingdom 1241's power fell by 6.5% (-90M)", Plain(TargetAlertText.Sentence(Localizer, move)));
         Assert.Equal("down", TargetAlertText.Icon(move));
         Assert.Equal("warn", TargetAlertText.Tone(move));
@@ -287,7 +391,21 @@ public class TargetAlertTextTests
     public void Arabic_sentences_exist_for_every_kind_and_keep_their_names_isolated()
     {
         using var _ = new Culture("ar");
-        foreach (var kind in new[] { ChangeKinds.PowerUp, ChangeKinds.PowerDown, ChangeKinds.Rename, ChangeKinds.AllianceJoin, ChangeKinds.AllianceLeave, ChangeKinds.AllianceMove, ChangeKinds.Transfer, ChangeKinds.TcUp, ChangeKinds.MemberJoined, ChangeKinds.MemberLeft })
+        foreach (
+            var kind in new[]
+            {
+                ChangeKinds.PowerUp,
+                ChangeKinds.PowerDown,
+                ChangeKinds.Rename,
+                ChangeKinds.AllianceJoin,
+                ChangeKinds.AllianceLeave,
+                ChangeKinds.AllianceMove,
+                ChangeKinds.Transfer,
+                ChangeKinds.TcUp,
+                ChangeKinds.MemberJoined,
+                ChangeKinds.MemberLeft,
+            }
+        )
         {
             var text = TargetAlertText.Sentence(Localizer, Alert(kind, pct: 6m, delta: 1_000_000, from: "A", to: "B"));
             Assert.False(string.IsNullOrWhiteSpace(text));
@@ -320,16 +438,21 @@ public class TargetAlertTextTests
     [Fact]
     public void Every_alert_setting_has_a_label_and_help_in_both_languages()
     {
-        var keys = TargetSettings.Definitions.Where(d => d.Key.StartsWith("targets.alert", StringComparison.Ordinal) || d.Key == "targets.tracked_cache_seconds").ToList();
+        var keys = TargetSettings
+            .Definitions.Where(d => d.Key.StartsWith("targets.alert", StringComparison.Ordinal) || d.Key == "targets.tracked_cache_seconds")
+            .ToList();
         Assert.True(keys.Count >= 9);
         foreach (var culture in new[] { "en", "ar" })
         {
             using var _ = new Culture(culture);
-            Assert.All(keys, d =>
-            {
-                Assert.False(Localizer[d.LabelKey].ResourceNotFound, d.LabelKey);
-                Assert.False(Localizer[d.HelpKey].ResourceNotFound, d.HelpKey);
-            });
+            Assert.All(
+                keys,
+                d =>
+                {
+                    Assert.False(Localizer[d.LabelKey].ResourceNotFound, d.LabelKey);
+                    Assert.False(Localizer[d.HelpKey].ResourceNotFound, d.HelpKey);
+                }
+            );
         }
     }
 
@@ -342,5 +465,17 @@ public class TargetAlertTextTests
         Assert.Equal(10, byKey["targets.alert_roster_max_per_day"].Default);
         Assert.Equal(30, byKey["targets.alerts_per_user_per_day"].Default);
         Assert.Equal(60, byKey["targets.tracked_cache_seconds"].Default);
+    }
+
+    [Fact]
+    public void One_setting_sizes_the_alerts_panel_and_the_largest_percent_fits_the_column()
+    {
+        var byKey = TargetSettings.Definitions.ToDictionary(d => d.Key);
+        Assert.True(byKey.ContainsKey("targets.alerts_panel_rows"));
+        Assert.False(byKey.ContainsKey("targets.alerts_panel_size"));
+        // user_targets.alert_pct is DECIMAL(5,2): 999.99 at most.
+        Assert.True((decimal)byKey["targets.alert_pct_max"].Max!.Value <= 999.99m);
+        Assert.True((decimal)byKey["targets.alert_pct_min"].Max!.Value <= 999.99m);
+        Assert.True((decimal)byKey["targets.alert_pct_default"].Max!.Value <= 999.99m);
     }
 }

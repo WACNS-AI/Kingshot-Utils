@@ -25,8 +25,8 @@ public sealed class TargetsQuotaConsumer : IQuotaConsumer
         var players = Math.Min(f.TargetPlayers, ctx.Settings.Get(TargetSettings.TrackedPlayersCap));
         var alliances = Math.Min(f.TargetAlliances, ctx.Settings.Get(TargetSettings.TrackedAlliancesCap));
         var kingdoms = Math.Min(f.TargetKingdoms, ctx.Settings.Get(TargetSettings.TrackedKingdomsCap));
-        // The kingdom step also reads the home kingdom once a day, whether or not a member tracks it.
-        var homeKingdom = ctx.Site.HomeKingdomId is not null ? 1 : 0;
+        // The kingdom step also reads the home kingdom and its KvK opponent once a day, whether or not a member tracks them (counted as two: the worst case).
+        var homeKingdom = ctx.Site.HomeKingdomId is not null ? 2 : 0;
         var requests = (int)Math.Ceiling(players / (double)PlayerBatch.MaxIds);
         var perRequest = requests == 0 ? 1 : players / (double)requests;
         return

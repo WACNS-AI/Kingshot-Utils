@@ -1,6 +1,7 @@
 using Kingshot_Utils.DomainEvents;
 using Kingshot_Utils.Features.Access;
 using Kingshot_Utils.Features.History;
+using Kingshot_Utils.Features.Intel.Changes;
 using Kingshot_Utils.Paging;
 using Kingshot_Utils.Settings;
 using Microsoft.Extensions.Localization;
@@ -79,16 +80,29 @@ public sealed class TargetsService(
         );
     }
 
-    /// <summary>The alerts panel (newest first, unread apart from read; roster alerts cut to the daily cap with an "and n more" line) and each target's alert rules.</summary>
+    /// <summary>
+    /// The alerts panel (newest <c>targets.alerts_panel_rows</c>, unread apart from read; roster alerts cut to the daily cap with an "and n more" line)
+    /// and each target's alert rules. 0 rows hides the panel; the edit sheet still gets the rules.
+    /// </summary>
     private async Task<TargetAlertsVm> AlertsAsync(long userId, CancellationToken ct)
     {
-        var size = await settings.GetAsync(TargetSettings.AlertsPanelSize, ct);
-        var alerts = await mine.AlertsAsync(null, size, ct);
-        var lines = TargetAlertDigest.Build(alerts, await settings.GetAsync(TargetSettings.AlertRosterMaxPerDay, ct));
-        var fresh = lines.Where(x => x.Alert.ReadUtc is null).Select(x => TargetAlertText.Row(l, x)).ToList();
-        var older = lines.Where(x => x.Alert.ReadUtc is not null).Select(x => TargetAlertText.Row(l, x)).ToList();
+        var rows = await settings.GetAsync(TargetSettings.AlertsPanelRows, ct);
+        IReadOnlyList<ChangeRowVm> fresh = [];
+        IReadOnlyList<ChangeRowVm> older = [];
+        var unread = 0;
+        if (rows > 0)
+        {
+            var alerts = await mine.AlertsAsync(null, rows, ct);
+            var lines = TargetAlertDigest.Build(alerts, await settings.GetAsync(TargetSettings.AlertRosterMaxPerDay, ct));
+            fresh = lines.Where(x => x.Alert.ReadUtc is null).Select(x => TargetAlertText.Row(l, x)).ToList();
+            older = lines.Where(x => x.Alert.ReadUtc is not null).Select(x => TargetAlertText.Row(l, x)).ToList();
+            // The chip counts every unread alert, not only those in the panel; never fewer than the panel shows (opted-out ones are dropped from the rows only).
+            unread = Math.Max(alerts.Count(a => a.ReadUtc is null), fresh.Count > 0 ? await store.UnreadAlertsAsync(userId, ct) : 0);
+        }
+
         return new TargetAlertsVm(
-            alerts.Count(a => a.ReadUtc is null),
+            rows > 0,
+            unread,
             fresh,
             older,
             await alertStore.SettingsAsync(userId, ct),

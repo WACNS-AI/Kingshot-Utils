@@ -84,6 +84,18 @@ public sealed class TargetSummaries(
         var kingdoms = await history.WatchedKingdomChangesAsync(rows.Where(r => r.Kind == TargetKind.Kingdom && r.Kid is not null).Select(r => r.Kid!.Value).ToList(), ct);
         var lastChanges = await store.LastChangesAsync(playerUid.Values.Distinct().ToList(), allianceAid.Values.Distinct().ToList(), ct);
 
+        // Targets with nothing stored in the 7-day window: their newest snapshot however old, so the name and the "No data for N days" chip still show.
+        var staleUids = playerIds
+            .Where(p => playerData.GetValueOrDefault(p.Item1)?.LatestDay is null && playerUid.ContainsKey(p.Item1))
+            .Select(p => playerUid[p.Item1])
+            .ToList();
+        var staleAids = allianceKeys
+            .Where(a => allianceData.GetValueOrDefault((a.Item1, a.Item2))?.LatestDay is null && allianceAid.ContainsKey((a.Item1, a.Item2)))
+            .Select(a => allianceAid[(a.Item1, a.Item2)])
+            .ToList();
+        var staleKids = kingdoms.Where(k => k.Value.LatestDay is null).Select(k => k.Key).ToList();
+        var older = await store.LatestAsync(staleUids, staleAids, staleKids, ct);
+
         var items = new List<TargetItem>(rows.Count);
         foreach (var t in rows)
         {
@@ -108,6 +120,17 @@ public sealed class TargetSummaries(
                 case TargetKind.Kingdom when t.Kid is not null:
                     data = kingdoms.GetValueOrDefault(t.Kid.Value);
                     break;
+            }
+
+            if (data?.LatestDay is null)
+            {
+                var fallback = t.Kind switch
+                {
+                    TargetKind.Player => uid is { } ou ? older.Players.GetValueOrDefault(ou) : null,
+                    TargetKind.Alliance => aid is { } oa ? older.Alliances.GetValueOrDefault(oa) : null,
+                    _ => t.Kid is { } ok ? older.Kingdoms.GetValueOrDefault(ok) : null,
+                };
+                data = fallback ?? data;
             }
 
             if ((uid is not null && t.Uid is null) || (aid is not null && t.Aid is null))
