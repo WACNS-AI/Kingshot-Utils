@@ -1,7 +1,7 @@
-using Kingshot_Utils.Features.Privacy;
 using Kingshot_Utils.Features.Access;
 using Kingshot_Utils.Features.Input;
 using Kingshot_Utils.Features.Players;
+using Kingshot_Utils.Features.Privacy;
 using Kingshot_Utils.MightPulse;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -17,7 +17,8 @@ public sealed class PlayersController(
     IAccessService access,
     Kingshot_Utils.Features.Privacy.IPlayerPrivacy privacy,
     Kingshot_Utils.Features.Sensitive.ISensitiveData sensitive,
-    Kingshot_Utils.Features.Access.Preview.PreviewBuilder preview
+    Kingshot_Utils.Features.Access.Preview.PreviewBuilder preview,
+    Kingshot_Utils.Features.Insights.IInsightEngine insights
 ) : Controller
 {
     [HttpGet("compare"), RequireFeature("player.compare")]
@@ -66,10 +67,19 @@ public sealed class PlayersController(
         if (Kingshot_Utils.Features.Access.Preview.PreviewMode.IsOn(HttpContext))
         {
             var stored = await players.GetProfileAsync(governorId, ct);
-            return View(
-                "~/Views/Shared/PreviewPage.cshtml",
-                stored.Model is { } found ? preview.Player(found) : preview.PlayerNotStored(governorId)
+            if (stored.Model is not { } found)
+                return View("~/Views/Shared/PreviewPage.cshtml", preview.PlayerNotStored(governorId));
+            // The best stored verdict lines for this player (stored data only; the engine makes no MightPulse call).
+            var insight = await insights.PlayerAsync(
+                new Kingshot_Utils.Features.Insights.PlayerInsightRequest(
+                    null,
+                    long.Parse(governorId, System.Globalization.CultureInfo.InvariantCulture),
+                    (int?)found.Kid
+                ),
+                ct
             );
+            var lines = await preview.VerdictsAsync(Kingshot_Utils.Features.Access.Preview.PreviewBuilder.PlayerLines(insight), access, ct);
+            return View("~/Views/Shared/PreviewPage.cshtml", preview.Player(found, lines));
         }
 
         var grants = await sensitive.GrantsAsync("player.shield-burn", ct);
