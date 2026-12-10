@@ -200,7 +200,7 @@ public sealed class AlliancesController(
     /// The roster as a CSV file, in the order and with the filters of the page (<c>sort</c>, <c>dir</c> and the filter parameters are the same).
     /// Opted-out members are dropped; shield, burn and location are never in it.
     /// </summary>
-    [HttpGet("{kid:int}/{tag}/roster.csv"), RequireFeature("alliance.roster-export")]
+    [HttpGet("{kid:int}/{tag}/roster.csv"), RequireFeature("alliance.lookup"), RequireFeature("alliance.roster-export")]
     public async Task<IActionResult> RosterCsvFile(int kid, string tag, CancellationToken ct)
     {
         if (
