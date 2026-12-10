@@ -42,7 +42,9 @@ public class BudgetTests
     // S4-h (My targets) adds the list, its filter chips and the Track button (64-targets.css, about 0.6 KB minified).
     // S9-a (Home frame), S9-d (the "since your last visit" divider, about 0.3 KB minified), the stacked S4-k and S8-e styles and S4-d (player profile), measured together.
     // S7-b (header strip) adds 11-daystrip.css: the strip line, chips, reset block, dismiss button and the countdown tiles inline (about 2 KB minified).
-    private const int RecordedStylesheetBytes = 158_114;
+    // S4-d (player profile: verdicts, badges, lineup, peers, change feed) adds about 5.3 KB minified; S4-e (alliance pulse strip, roster tool, tabs)
+    // adds about 3.3 KB minified. Measured together on the S4-e branch, which is stacked on S4-d.
+    private const int RecordedStylesheetBytes = 162_273;
 
     /// <summary>The owner bundle (admin.min.css), which only the admin layout loads on top of app.min.css.</summary>
     private const int AdminStylesheetBytes = 40_000;

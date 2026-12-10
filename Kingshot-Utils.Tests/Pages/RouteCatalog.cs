@@ -66,6 +66,8 @@ public static class RouteCatalog
         // The seeded site has a home alliance, so /alliance goes to its page (without one it goes to the pick panel on /intel).
         new("alliance", PageKind.Redirect, PageAccess.Anyone),
         new("alliances/{kid:int}/{tag}", PageKind.Html, PageAccess.Anyone),
+        // The CSV download; a guest gets the feature's sign-in notice (200 page), a visitor who may export gets the file.
+        new("alliances/{kid:int}/{tag}/roster.csv", PageKind.Html, PageAccess.Anyone),
         new("alliances/compare", PageKind.Html, PageAccess.Anyone),
         new("bear-hunt", PageKind.Html, PageAccess.Anyone),
         new("bear-hunt/{id:long}", PageKind.Html, PageAccess.Anyone),

@@ -1,0 +1,208 @@
+@* The roster tab (spec S4 §4.6): heading row (member count, the Quiet chip, the order, copy summary, download), the filter form, the sortable
+   table with a power bar scaled to the strongest member in the filtered set and a median marker, and the selection bar. Every filter and the
+   sort live in the address, so a shared link, the CSV and the copied summary open the same view. Model: AllianceDetailsPageVm. *@
+@using System.Globalization
+@using Kingshot_Utils.Features.Alliances
+@using Kingshot_Utils.Features.Alliances.Roster
+@using Kingshot_Utils.Paging
+@model Kingshot_Utils.Features.Alliances.AllianceDetailsPageVm
+@{
+    var a = Model.Page.Model!;
+    var data = Model.Page;
+    var inv = CultureInfo.InvariantCulture;
+    var q = Model.Query;
+    var kidText = a.Kid.ToString(inv);
+    var path = $"/alliances/{kidText}/{Uri.EscapeDataString(a.Tag)}";
+    int? quietCount = ViewData["QuietCount"] as int?;
+    var showQuiet = ViewData["ShowQuiet"] as bool? == true;
+    var sortName = ViewData["SortName"] as string ?? "";
+    var memberCount = ViewData["MemberCount"] as int? ?? 0;
+    var view = Model.RosterView;
+    var csvHref = path + "/roster.csv" + q.QueryString(true);
+    var compareBase = "/players/compare?ids=";
+    var clearHref = path + (RosterQuery.Default with { Sort = q.Sort, Descending = q.Descending }).QueryString(true);
+}
+<section aria-labelledby="roster-title" class="k-ally-block" data-roster>
+    <div class="k-ally-roster-head">
+        <h2 id="roster-title" class="k-ally-section">@L["Alliances.Members.Heading", memberCount.ToString(inv)]</h2>
+        @if (quietCount is { } quietN)
+        {
+            <a class="k-chip k-ally-quiet" href="@path?tab=quiet" data-quiet-link>@L["Alliances.Quiet.Chip", quietN.ToString(inv)]</a>
+        }
+        else if (showQuiet)
+        {
+            <a class="k-chip k-ally-quiet" href="@path?tab=quiet" data-quiet-link>@L["Watch.QuietLink"]</a>
+        }
+        @if (a.Roster.Count > 0)
+        {
+            <span class="k-ally-note k-ally-sorted" data-roster-sorted>@L["Alliances.SortedBy", sortName]</span>
+            <span class="k-ally-roster-actions">
+                @if (!string.IsNullOrEmpty(Model.SummaryText))
+                {
+                    <button type="button" class="k-btn k-btn--glass k-ally-copy" data-copy="@Model.SummaryText" data-roster-summary>@L["Alliances.CopySummary"]</button>
+                }
+                @if (Model.ExportAllowed)
+                {
+                    <a class="k-btn k-btn--glass k-ally-csv" href="@csvHref" download data-roster-csv>@L["Alliances.DownloadCsv"]</a>
+                }
+            </span>
+        }
+    </div>
+
+    @if (a.Roster.Count == 0)
+    {
+        <partial name="K/_Empty" model='new KEmptyVm(L["Alliances.NoRoster"].Value, L["Alliances.NoRoster.Body"].Value, data.DataStatus.ResourceKey is null ? Context.Request.Path.Value : null, L["Alliances.NoRoster.Refresh"].Value, data.DataStatus.ResourceKey)' />
+    }
+    else if (Model.Members is { } members && view is not null)
+    {
+        @if (a.MemberCount is { } expected && a.Roster.Count < expected)
+        {
+            <p class="k-ally-note" data-roster-partial>@L["Alliances.PartialRoster", a.Roster.Count.ToString(inv), expected.ToString(inv)]</p>
+        }
+
+        <partial name="_RosterFilters" model="Model" />
+
+        @if (members.Total == 0)
+        {
+            <div data-roster-nomatch>
+                <partial name="K/_Empty" model='new KEmptyVm(L["Alliances.Filter.NoMatch"].Value, null, clearHref, L["Alliances.Filter.Clear"].Value)' />
+            </div>
+        }
+        else
+        {
+            @if (Model.PickCompareAllowed)
+            {
+            <div class="k-ally-selbar" data-selbar data-max="@Model.Options.ComparePickMax.ToString(inv)" data-compare="@compareBase" hidden>
+                <span class="k-ally-selbar__count" data-selbar-count aria-live="polite"></span>
+                <a class="k-btn k-btn--glass" data-selbar-compare href="@compareBase">@L["Alliances.Selection.Compare"]</a>
+                <button type="button" class="k-btn k-btn--plain" data-selbar-clear>@L["Alliances.Selection.Clear"]</button>
+                <span class="k-ally-note" data-selbar-limit hidden>@L["Alliances.Selection.Limit", Model.Options.ComparePickMax.ToString(inv)]</span>
+            </div>
+            }
+            <k-table caption="@L["Alliances.Roster"]" caption-hidden="true" class="k-ally-roster">
+                <thead>
+                    <tr>
+                        @if (Model.PickCompareAllowed)
+                        {
+                            <th scope="col"><span class="k-sr">@L["Alliances.Selection.Column"]</span></th>
+                        }
+                        <k-sort-header by="name" kind="text">@L["Scout.Roster.Name"]</k-sort-header>
+                        <k-sort-header by="rank" kind="num" first="ascending">@L["Alliances.Rank"]</k-sort-header>
+                        <k-sort-header by="power" kind="num" default class="k-num">@L["Players.Power"]</k-sort-header>
+                        <k-sort-header by="delta7" kind="num" class="k-num">@L["Alliances.Change7d"]</k-sort-header>
+                        <k-sort-header by="kills" kind="num" class="k-num">@L["Players.Kills"]</k-sort-header>
+                        <k-sort-header by="tc" kind="num" class="k-num">@L["Players.TownCenter"]</k-sort-header>
+                        @if (Model.Access.TiersAllowed)
+                        {
+                            <k-sort-header by="tier" kind="num" class="k-num">@L["Alliances.Tier"]</k-sort-header>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var m in members.Items)
+                    {
+                        var removedRow = Model.IsRemoved(m.GovernorId);
+                        var shown = m.NickName ?? m.GovernorId;
+                        var bar = RosterTool.BarPercent(m.Power, view.TopPower);
+                        var median = RosterTool.BarPercent(view.MedianPower, view.TopPower);
+                        <tr class="k-ally-member@(removedRow ? " k-ally-member--removed" : null)" @(removedRow ? new HtmlString("data-removed-player") : HtmlString.Empty)>
+                            @if (Model.PickCompareAllowed)
+                            {
+                                <td class="k-ally-pick">
+                                    @if (!removedRow)
+                                    {
+                                        <input type="checkbox" class="k-ally-pick__box" data-pick="@m.GovernorId" aria-label="@L["Alliances.Selection.Pick", shown]" />
+                                    }
+                                </td>
+                            }
+                            <td>
+                                @if (removedRow)
+                                {
+                                    <span class="k-ally-who">
+                                        <span class="k-avatar" aria-hidden="true" style="--k-avatar-size:36px"></span>
+                                        <span class="k-ally-name k-ally-name--removed">@L["Players.RemovedName"]</span>
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="k-ally-who">
+                                        <partial name="K/_Avatar" model='new KAvatarVm(m.AvatarUrl, shown, 36)' />
+                                        <span class="k-ally-ident">
+                                            <a class="k-ally-name" href="/players/@m.GovernorId">@Html.GameName(shown)</a>
+                                            <span class="k-ally-id"><span class="k-num" dir="ltr">@m.GovernorId</span><partial name="K/_CopyButton" model="@m.GovernorId" /></span>
+                                            @if (m.Joined || m.IsNew || m.Quiet)
+                                            {
+                                                <span class="k-ally-badges">
+                                                    @if (m.IsNew)
+                                                    {
+                                                        <span class="k-chip k-chip--new" data-badge="new">@L["Alliances.Badge.New"]</span>
+                                                    }
+                                                    else if (m.Joined)
+                                                    {
+                                                        <span class="k-chip" data-badge="joined">@L["Alliances.Badge.Joined"]</span>
+                                                    }
+                                                    @if (m.Quiet)
+                                                    {
+                                                        <span class="k-chip" data-badge="quiet">@L["Alliances.Badge.Quiet"]</span>
+                                                    }
+                                                </span>
+                                            }
+                                        </span>
+                                    </span>
+                                }
+                            </td>
+                            <td>
+                                @if (string.IsNullOrEmpty(m.AllianceRankLabel))
+                                {
+                                    @Html.NotAvailable(mark: true)
+                                }
+                                else
+                                {
+                                    <span class="k-chip" dir="ltr">@m.AllianceRankLabel</span>
+                                }
+                            </td>
+                            <td class="k-num k-ally-power" dir="ltr">
+                                <span class="k-ally-power__value">@Html.CompactNumber(m.Power, nullMark: true)</span>
+                                @if (bar is { } width)
+                                {
+                                    <span class="k-ally-powerbar" aria-hidden="true" style="--k-bar:@(width.ToString("0.#", inv))%@(median is { } mid ? ";--k-median:" + mid.ToString("0.#", inv) + "%" : "")"></span>
+                                }
+                            </td>
+                            <td class="k-num" dir="ltr">
+                                @if (m.Delta7 is { } delta)
+                                {
+                                    <partial name="~/Views/Shared/Components/History/_HistoryDelta.cshtml" model="(long?)delta" />
+                                    @if (m.Delta7Pct is { } dp)
+                                    {
+                                        <span class="k-ally-pct">@((dp > 0 ? "+" : "") + dp.ToString("0.#", inv))%</span>
+                                    }
+                                }
+                                else
+                                {
+                                    @Html.NotAvailable(mark: true)
+                                }
+                            </td>
+                            <td class="k-num" dir="ltr">@Html.CompactNumber(m.Kills, nullMark: true)</td>
+                            <td class="k-num" dir="ltr">@Html.Number(m.TownCenterLevel, nullMark: true)</td>
+                            @if (Model.Access.TiersAllowed)
+                            {
+                                <td class="k-num" dir="ltr">
+                                    @if (m.BestTier is { } tier)
+                                    {
+                                        <span class="k-chip" data-tier="@tier.ToString(inv)">@("T" + tier.ToString(inv))</span>
+                                    }
+                                    else
+                                    {
+                                        @Html.NotAvailable(mark: true)
+                                    }
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </k-table>
+            <partial name="K/_Pager" model="PagerVm.For(members)" />
+        }
+    }
+</section>
+@{ Html.UseModule(Kingshot_Utils.Features.PageModules.AllianceRoster); }

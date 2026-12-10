@@ -92,9 +92,10 @@ public sealed class ScoutPagesJourney(JourneySite site, Browser browser) : IJour
                         : 0;
                     var viewport = page.ViewportSize!.Height + strip;
                     var headTop = await page.Locator("#roster-title").EvaluateAsync<double>("e => e.getBoundingClientRect().top");
-                    var rowTop = await page.Locator("tr.k-ally-member").Nth(1).EvaluateAsync<double>("e => e.getBoundingClientRect().top");
+                    // The pulse strip (S4-e) sits between the hero and the roster, so the first member row, not the second, must be in the first screen.
+                    var rowTop = await page.Locator("tr.k-ally-member").Nth(0).EvaluateAsync<double>("e => e.getBoundingClientRect().top");
                     Assert.True(headTop < viewport, $"roster heading at {headTop}px, viewport {viewport}px");
-                    Assert.True(rowTop < viewport, $"second member row at {rowTop}px, viewport {viewport}px");
+                    Assert.True(rowTop < viewport, $"first member row at {rowTop}px, viewport {viewport}px");
                     var heroBottom = await page.Locator(".k-ally-hero").EvaluateAsync<double>("e => e.getBoundingClientRect().height");
                     Assert.True(heroBottom <= 360, $"hero is {heroBottom}px tall");
                 }

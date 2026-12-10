@@ -1,0 +1,89 @@
+@* The pulse strip (fix plan §3.6): who moved, who stalled and how the alliance grows against its kingdom, above the tabs on every tab.
+   Wide: three tiles in a row. Phone: one card, three rows. With fewer stored days than alliance.pulse.min_days it is one line and no tiles.
+   Model: AllianceDetailsPageVm (Tool.Pulse). Nothing is drawn when the strip is off or could not be built. *@
+@using System.Globalization
+@using Kingshot_Utils.Features.Alliances.Roster
+@using Kingshot_Utils.Features.History
+@using Kingshot_Utils.Features.Insights
+@model Kingshot_Utils.Features.Alliances.AllianceDetailsPageVm
+@if (Model.Tool?.Pulse is { } pulse)
+{
+    var inv = CultureInfo.InvariantCulture;
+    var days = pulse.WindowDays.ToString(inv);
+    var m = pulse.Members;
+    var g = pulse.Growth;
+    var quietTab = Model.VisibleTabs.Any(t => t.Key == AllianceTabs.Quiet);
+    var tabPath = $"/alliances/{Model.Kid.ToString(inv)}/{Uri.EscapeDataString(Model.Page.Model!.Tag)}";
+    var spark = TrendPath.Polylines(g.Spark);
+    var relKey = g.Rel switch
+    {
+        RelLabel.Faster => "Alliances.Pulse.Rel.Faster",
+        RelLabel.Slower => "Alliances.Pulse.Rel.Slower",
+        RelLabel.Inline => "Alliances.Pulse.Rel.Inline",
+        _ => null,
+    };
+    <section class="k-pulse" aria-label="@L["Alliances.Pulse.Title"]" data-pulse>
+        @if (!m.Enough)
+        {
+            <p class="k-pulse__note" data-pulse-thin>@L["Alliances.Pulse.Thin", pulse.MinDays.ToString(inv)]</p>
+        }
+        else
+        {
+            <div class="k-pulse__tile" data-pulse-tile="movers">
+                <h2 class="k-pulse__head">@L["Alliances.Pulse.Movers", days]</h2>
+                @if (m.Movers.Count == 0)
+                {
+                    <p class="k-pulse__none">@L["Alliances.Pulse.NoMovers"]</p>
+                }
+                else
+                {
+                    <ol class="k-pulse__movers">
+                        @foreach (var mover in m.Movers)
+                        {
+                            var shown = mover.Name ?? mover.GovernorId;
+                            <li class="k-pulse__mover">
+                                <partial name="K/_Avatar" model='new KAvatarVm(mover.AvatarUrl, shown, 40)' />
+                                <a class="k-pulse__name" href="/players/@mover.GovernorId">@Html.GameName(shown)</a>
+                                <span class="k-pulse__gain k-num" dir="ltr">+@Html.CompactPlain(mover.Change)</span>
+                            </li>
+                        }
+                    </ol>
+                }
+            </div>
+            <div class="k-pulse__tile" data-pulse-tile="stalling">
+                <h2 class="k-pulse__head">@L["Alliances.Pulse.Stalling", days]</h2>
+                <p class="k-pulse__big k-num" dir="ltr">@m.StallCount.ToString(inv)</p>
+                @if (m.Stallers.Count > 0)
+                {
+                    <p class="k-pulse__avatars">
+                        @foreach (var st in m.Stallers)
+                        {
+                            <partial name="K/_Avatar" model='new KAvatarVm(st.AvatarUrl, st.Name ?? st.GovernorId, 40)' />
+                        }
+                    </p>
+                }
+                @if (quietTab)
+                {
+                    <a class="k-pulse__link" href="@tabPath?tab=quiet" data-pulse-quiet>@L["Alliances.Pulse.Activity"]</a>
+                }
+            </div>
+            <div class="k-pulse__tile" data-pulse-tile="growth">
+                <h2 class="k-pulse__head">@L["Alliances.Pulse.Growth", days]</h2>
+                <p class="k-pulse__big k-num" dir="ltr">@if (g.Pct is { } pct) { @((pct > 0 ? "+" : "") + pct.ToString("0.#", inv) + "%") } else { @Html.NotAvailable(mark: true) }</p>
+                @if (spark.Count > 0)
+                {
+                    <svg class="k-pulse__spark" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                        @foreach (var line in spark)
+                        {
+                            <polyline points="@line" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" />
+                        }
+                    </svg>
+                }
+                @if (relKey is not null)
+                {
+                    <p class="k-pulse__rel" data-pulse-rel>@L[relKey]</p>
+                }
+            </div>
+        }
+    </section>
+}

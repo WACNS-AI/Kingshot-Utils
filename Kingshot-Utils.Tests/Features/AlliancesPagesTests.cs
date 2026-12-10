@@ -123,23 +123,28 @@ public class AlliancesPagesTests
     }
 
     [Fact]
-    public async Task Details_roster_over_the_show_all_limit_pages_by_list_page_size()
+    public async Task Details_roster_over_the_show_all_limit_pages_by_the_roster_page_size_setting()
     {
         var fake = new FakeMightPulseClient();
         var full = Full();
         fake.Alliance.Returns(full with { Members = full.Members!.Take(12).ToList() });
         using var f = FactoryWith(fake);
-        await f.Services.GetRequiredService<ISiteSettingsService>().SaveAsync(new SiteSettings { ListPageSize = 5, RosterShowAllMax = 10 });
+        await f.Services.GetRequiredService<ISiteSettingsService>().SaveAsync(new SiteSettings { RosterShowAllMax = 10 });
+        Assert.True((await f.Services.GetRequiredService<Kingshot_Utils.Settings.ISettings>().SetAsync("alliance.roster_page_size", "10", null)).Ok);
 
         var (_, first) = await GetAsync(f, "/alliances/1241/NAM");
-        Assert.Equal(5, Regex.Matches(first, "<tr[^>]* class=\"k-ally-member\"").Count);
+        Assert.Equal(10, Regex.Matches(first, "<tr[^>]* class=\"k-ally-member\"").Count);
 
-        var (_, third) = await GetAsync(f, "/alliances/1241/NAM?page=3");
-        Assert.Equal(2, Regex.Matches(third, "<tr[^>]* class=\"k-ally-member\"").Count);
+        var (_, second) = await GetAsync(f, "/alliances/1241/NAM?page=2");
+        Assert.Equal(2, Regex.Matches(second, "<tr[^>]* class=\"k-ally-member\"").Count);
 
         var past = await Client(f).GetAsync("/alliances/1241/NAM?page=9");
         Assert.Equal(HttpStatusCode.Redirect, past.StatusCode);
-        Assert.Equal("/alliances/1241/NAM?page=3", past.Headers.Location!.OriginalString);
+        Assert.Equal("/alliances/1241/NAM?page=2", past.Headers.Location!.OriginalString);
+
+        // The filters and the sort are kept when a stale page number is pulled back.
+        var keep = await Client(f).GetAsync("/alliances/1241/NAM?page=9&sort=kills&dir=asc");
+        Assert.Equal("/alliances/1241/NAM?page=2&sort=kills&dir=asc", keep.Headers.Location!.OriginalString);
     }
 
     [Fact]
@@ -152,7 +157,7 @@ public class AlliancesPagesTests
 
         var (_, html) = await GetAsync(f, "/alliances/1241/NAM?sort=name&dir=asc");
 
-        var roster = html[html.IndexOf("k-ally-roster", StringComparison.Ordinal)..];
+        var roster = html[html.IndexOf("k-ally-member", StringComparison.Ordinal)..];
         var names = new[] { "Artshort~THAi", "Eukato", "goldenbass", "KungfuQwerty", "MooTato" };
         var positions = names.Select(n => roster.IndexOf(n, StringComparison.Ordinal)).ToList();
         Assert.All(positions, p => Assert.True(p >= 0));
@@ -160,7 +165,7 @@ public class AlliancesPagesTests
     }
 
     [Fact]
-    public async Task Details_history_is_not_loaded_until_asked()
+    public async Task Details_history_is_a_tab_that_is_not_loaded_until_asked()
     {
         var fake = new FakeMightPulseClient();
         fake.Alliance.Returns(Full());
@@ -172,28 +177,27 @@ public class AlliancesPagesTests
 
         var (_, closed) = await GetAsync(f, "/alliances/1241/NAM");
 
-        var fold = Regex.Match(closed, "<details[^>]*id=\"history\"[^>]*>").Value;
-        Assert.NotEmpty(fold);
-        Assert.DoesNotMatch("\\sopen[\\s>=]", fold);
-        Assert.DoesNotContain("data-history=\"alliance\"", closed);
-        Assert.Contains("href=\"/alliances/1241/NAM?open=history#history\"", closed);
+        Assert.DoesNotContain("data-ally-history", closed);
+        Assert.Contains("href=\"/alliances/1241/NAM?tab=history\"", closed);
 
-        var (_, opened) = await GetAsync(f, "/alliances/1241/NAM?open=history");
+        var (_, opened) = await GetAsync(f, "/alliances/1241/NAM?tab=history");
+        Assert.Contains("data-ally-history", opened);
 
-        Assert.Matches("<details[^>]*id=\"history\"[^>]*\\sopen[\\s>=]", opened);
-        Assert.Contains("data-history=\"alliance\"", opened);
+        // The old address of the history fold opens the History tab.
+        var (_, legacy) = await GetAsync(f, "/alliances/1241/NAM?open=history");
+        Assert.Contains("data-ally-history", legacy);
     }
 
     [Fact]
-    public async Task History_link_keeps_an_encoded_tag()
+    public async Task History_tab_link_keeps_an_encoded_tag()
     {
         var fake = new FakeMightPulseClient();
-        fake.Alliance.Returns(Full());
+        fake.Alliance.Returns(Full() with { Tag = "A#B", Info = Full().Info! with { Abbr = "A#B" } });
         using var f = FactoryWith(fake);
 
         var (_, closed) = await GetAsync(f, "/alliances/1241/A%23B");
 
-        Assert.Contains("href=\"/alliances/1241/A%23B?open=history#history\"", closed);
+        Assert.Contains("href=\"/alliances/1241/A%23B?tab=history\"", closed);
     }
 
     [Fact]
