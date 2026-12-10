@@ -20,7 +20,7 @@
         <h2 id="home-alerts-title" class="k-home-title">@L["Home.Alerts.Title"]</h2>
         @if (a.NewCount > 0)
         {
-            <span class="k-chip" data-alerts-new>@L["Home.Alerts.New", a.NewCount.ToString("N0", CultureInfo.InvariantCulture)]</span>
+            <span class="k-chip" data-alerts-new>@L["Home.Alerts.New", a.CountText(a.NewCount)]</span>
         }
         <a class="k-home-muted" href="/intel/targets">@L["Home.Alerts.Open"]</a>
     </div>
@@ -51,7 +51,7 @@
         </div>
         if (a.HasMore)
         {
-            <p class="k-feed__note"><a href="/intel/targets">@L["Home.Alerts.All", a.Total.ToString("N0", CultureInfo.InvariantCulture)]</a></p>
+            <p class="k-feed__note"><a href="/intel/targets">@L["Home.Alerts.All", a.CountText(a.Total)]</a></p>
         }
     }
 </k-card>

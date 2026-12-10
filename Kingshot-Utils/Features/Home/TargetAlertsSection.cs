@@ -9,6 +9,7 @@ namespace Kingshot_Utils.Features.Home;
 /// "Alerts from my targets" (S9 section 4.5). <see cref="Rows"/> are the finished rows of the shared <c>Intel/_ChangeRow</c>, newest first, at most
 /// <c>home.alerts.max_rows</c>. <see cref="DividerAfter"/> is how many of them sit above the "since your last visit" divider (0: no divider), and
 /// <see cref="NewCount"/> is every alert that arrived after the previous visit, also those beyond the rows shown. <see cref="Total"/> is all alerts in the window.
+/// <see cref="Capped"/>: the read stopped at its cap, so <see cref="Total"/> (and a count that equals it) is "at least" and reads "{n}+".
 /// </summary>
 public sealed record HomeAlertsVm(
     bool Tracking,
@@ -17,10 +18,14 @@ public sealed record HomeAlertsVm(
     int DividerAfter,
     string? SinceText,
     int Total,
-    int WindowDays
+    int WindowDays,
+    bool Capped = false
 )
 {
     public bool HasMore => Total > Rows.Count;
+
+    /// <summary>A count as shown: "{n}+" when the read was capped and the count may be larger.</summary>
+    public string CountText(int count) => count.ToString("N0", CultureInfo.InvariantCulture) + (Capped && count >= Total ? "+" : "");
 }
 
 /// <summary>The pure part of the alerts section: which rows show, which are new and where the divider goes.</summary>
@@ -34,11 +39,13 @@ public static class TargetAlertsSection
         DateTimeOffset now,
         int maxRows,
         int windowDays,
-        bool tracking
+        bool tracking,
+        bool capped = false
     )
     {
         var lines = TargetAlertDigest.Build(alerts, rosterMaxPerDay);
-        var shown = lines.Take(Math.Max(1, maxRows)).ToList();
+        // The same cut as the My targets panel: a roster summary that follows the last row kept comes with it.
+        var shown = TargetAlertDigest.Limit(lines, Math.Max(1, maxRows)).ToList();
         // Nothing is new on a first visit, and nothing is new without a marker: the divider and the count chip then stay out.
         bool IsNew(AlertLine line) => previousVisit is { } p && line.Alert.CreatedUtc > p;
         var newCount = lines.Count(IsNew);
@@ -51,7 +58,8 @@ public static class TargetAlertsSection
             lastNew + 1,
             since,
             lines.Count,
-            windowDays
+            windowDays,
+            capped
         );
     }
 

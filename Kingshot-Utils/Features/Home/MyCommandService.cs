@@ -196,7 +196,8 @@ public sealed class MyCommandService(
             now,
             await settings.GetAsync(HomeSettings.AlertsMaxRows, ct),
             windowDays,
-            tracking
+            tracking,
+            capped: alerts.Count >= AlertsFetchCap
         );
         return Section<HomeAlertsVm>.Ok(vm);
     }
