@@ -1,15 +1,17 @@
+using System.Data.Common;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.Settings;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Logging;
 
 namespace Kingshot_Utils.Features.Kingdoms;
 
 /// <summary>
 /// The stored kingdom list (spec S4 4.10): the latest stored snapshot of every kingdom, with 7-day growth and the KvK pairing,
 /// held in memory for <c>kingdoms.list_cache_seconds</c>. Stored data only: no API call. Returns null while fewer than
-/// <c>kingdoms.list_min_rows</c> kingdoms are stored, and the page then falls back to the live API page.
+/// <c>kingdoms.list_min_rows</c> kingdoms are stored, or when the store cannot be read, and the page then falls back to the live API page.
 /// </summary>
-public sealed class KingdomListStore(IMySqlDb db, IMemoryCache cache, TimeProvider time, ISettings? settings = null)
+public sealed class KingdomListStore(IMySqlDb db, IMemoryCache cache, TimeProvider time, ISettings? settings = null, ILogger<KingdomListStore>? log = null)
 {
     public const string CacheKey = "kingdoms.stored-list";
 
@@ -17,7 +19,17 @@ public sealed class KingdomListStore(IMySqlDb db, IMemoryCache cache, TimeProvid
     {
         if (!cache.TryGetValue(CacheKey, out IReadOnlyList<KingdomStoredRow>? rows) || rows is null)
         {
-            rows = await LoadAsync(ct);
+            try
+            {
+                rows = await LoadAsync(ct);
+            }
+            catch (DbException ex)
+            {
+                // The store is down: the list falls back to the live API page, as it does before enough kingdoms are stored. Not cached.
+                log?.LogWarning(ex, "The stored kingdom list could not be read");
+                return null;
+            }
+
             cache.Set(CacheKey, rows, TimeSpan.FromSeconds(settings.ValueOf(KingdomSettings.ListCacheSeconds)));
         }
 
@@ -44,15 +56,20 @@ public sealed class KingdomListStore(IMySqlDb db, IMemoryCache cache, TimeProvid
         var baseline = new Dictionary<int, long?>();
         if (string.Equals(basis, "snapshots", StringComparison.Ordinal))
         {
-            // The copy each kingdom had about a week before its newest day: the 7-day growth base.
-            var before = latest.Max(r => r.Day).AddDays(-7);
+            // The copy each kingdom had at least 7 days before its own newest day: the 7-day growth base. Per kingdom, so a kingdom
+            // whose newest copy is older than the rest is not compared with itself (that would read as 0% growth).
             var bases = await db.QueryAsync<BaseRow>(
                 """
                 SELECT s.kid AS Kid, s.power AS Power
                 FROM kingdom_snapshots s
-                JOIN (SELECT kid, MAX(day) AS day FROM kingdom_snapshots WHERE day <= @before GROUP BY kid) m ON m.kid = s.kid AND m.day = s.day
+                JOIN (
+                    SELECT k.kid, MAX(k.day) AS day
+                    FROM kingdom_snapshots k
+                    JOIN (SELECT kid, MAX(day) AS latest FROM kingdom_snapshots GROUP BY kid) l ON l.kid = k.kid
+                    WHERE k.day <= l.latest - INTERVAL 7 DAY
+                    GROUP BY k.kid
+                ) m ON m.kid = s.kid AND m.day = s.day
                 """,
-                new { before },
                 readOnly: true,
                 ct: ct
             );

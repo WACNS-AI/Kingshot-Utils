@@ -14,8 +14,8 @@
 
     string Count(long? n) => n is { } v ? Html.CompactPlain(v) : na;
     string RankText(int? r) => r is > 0 ? "#" + r.Value.ToString(inv) : na;
-    string Growth(double? g) => g is { } v ? (v >= 0 ? "+" : "") + v.ToString("0.0", CultureInfo.CurrentCulture) + "%" : na;
-    string Share(double? p) => p is { } v ? v.ToString("0.0", CultureInfo.CurrentCulture) + "%" : na;
+    string Growth(double? g) => g is { } v ? (v >= 0 ? "+" : "") + v.ToString("0.0", NumberHtmlExtensions.DisplayFormat()) + "%" : na;
+    string Share(double? p) => p is { } v ? v.ToString("0.0", NumberHtmlExtensions.DisplayFormat()) + "%" : na;
     string Typed(string key) => Context.Request.Query[key].ToString();
     string SortLabel(string key) => L["Kingdoms.Sort." + key].Value;
 }
@@ -49,6 +49,10 @@
 
 @if (stored is not null && filter is not null)
 {
+    @if (Model.StoredDay is { } storedDay)
+    {
+        <p class="k-kingdom-lede" data-stored-day>@L["Kingdoms.StoredDay", "\u2066" + storedDay.ToString("yyyy-MM-dd", inv) + "\u2069"]</p>
+    }
     <form method="get" action="/kingdoms" class="k-kingdom-filters" role="search" data-kingdom-filters>
         <label class="k-field">
             <span>@L["Kingdoms.FilterSearch"]</span>

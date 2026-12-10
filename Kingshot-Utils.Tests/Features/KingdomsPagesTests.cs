@@ -154,6 +154,18 @@ public class KingdomsPagesTests
     }
 
     [Fact]
+    public async Task Kingdom_page_header_has_the_age_and_health_chips_and_no_opponent_chip_without_a_pairing()
+    {
+        using var f = FactoryWith(WithKingdom());
+
+        var (_, html) = await GetAsync(f, "/kingdoms/1241");
+
+        Assert.Contains("data-chip=\"age\">Day 375</span>", html);
+        Assert.Contains("data-chip=\"health\" dir=\"ltr\">F</span>", html);
+        Assert.DoesNotContain("data-kvk-opponent", html);
+    }
+
+    [Fact]
     public async Task Kingdom_page_shows_top_lists_and_composition_as_blocks()
     {
         using var f = FactoryWith(WithKingdom());

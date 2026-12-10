@@ -185,13 +185,15 @@ public sealed record KingdomRowVm(
 /// <param name="Page">The live API page: set only when the stored list is not ready (fewer stored kingdoms than <c>kingdoms.list_min_rows</c>).</param>
 /// <param name="Stored">The stored list's page, sorted and filtered; set when the stored list is ready.</param>
 /// <param name="Filter">The list query as read (echoed into the filter form).</param>
+/// <param name="StoredDay">The newest snapshot day of the stored list (the data-age line under the stored list).</param>
 public sealed record KingdomsIndexVm(
     PageResult<Paged<KingdomListItemVm>>? Page,
     string? GoValue = null,
     bool GoInvalid = false,
     KingdomHome? Home = null,
     Paged<KingdomRowVm>? Stored = null,
-    KingdomListFilter? Filter = null
+    KingdomListFilter? Filter = null,
+    DateTime? StoredDay = null
 );
 
 /// <summary>The viewer's home kingdom, shown as a chip on the kingdoms list.</summary>

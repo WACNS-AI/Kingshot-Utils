@@ -4375,6 +4375,8 @@
   <data name="Kingdoms.Growth7d" xml:space="preserve"><value>7-day growth</value></data>
   <data name="Kingdoms.ActivePct" xml:space="preserve"><value>Active 30 days</value></data>
   <data name="Kingdoms.PairsWith" xml:space="preserve"><value>pairs with K{0}</value></data>
+  <data name="Kingdoms.DayChip" xml:space="preserve"><value>Day {0}</value></data>
+  <data name="Kingdoms.StoredDay" xml:space="preserve"><value>From our stored copies; newest day {0}.</value></data>
   <data name="Kingdoms.VerdictsThin" xml:space="preserve"><value>Not enough history yet ({0} days stored)</value></data>
   <data name="Settings.Def.kingdoms.list_min_rows.Label" xml:space="preserve"><value>Kingdoms stored before the list sorts</value></data>
   <data name="Settings.Def.kingdoms.list_min_rows.Help" xml:space="preserve"><value>Below this many stored kingdoms the list shows the live page without sorting or filters.</value></data>

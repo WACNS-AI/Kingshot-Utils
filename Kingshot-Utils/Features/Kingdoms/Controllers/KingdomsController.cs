@@ -58,7 +58,7 @@ public sealed class KingdomsController(
             if (slice.IsEmpty && slice.Total > 0 && slice.Page > 1)
                 return Redirect(ListUrl(slice.Pages));
             var items = slice.Items.Select(ToRowVm).ToList();
-            return View(nameof(Index), new KingdomsIndexVm(null, Home: home, Stored: Paged<KingdomRowVm>.Of(items, slice.Total, request), Filter: filter));
+            return View(nameof(Index), new KingdomsIndexVm(null, Home: home, Stored: Paged<KingdomRowVm>.Of(items, slice.Total, request), Filter: filter, StoredDay: stored.Max(r => r.Day)));
         }
 
         // Too few stored kingdoms for sorting and filters: the live API page, as before (the view says so).

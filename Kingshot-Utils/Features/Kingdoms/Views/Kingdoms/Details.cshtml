@@ -69,9 +69,22 @@
         <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Players.KingdomLink", kid].Value, string.IsNullOrWhiteSpace(k.Name) ? null : k.Name, null, copy, "kingdom-title")' />
     </div>
     <partial name="K/_DataStatus" model="data.DataStatus" />
-    @if (k.Opponent is { } opponent)
+    @if (k.AgeDays is not null || !string.IsNullOrWhiteSpace(k.Health) || k.Opponent is not null)
     {
-        <p class="k-kingdom-chips"><a class="k-chip" data-kvk-opponent href="/kvk/@kid">@L["Kingdoms.KvkOpponent", opponent.OpponentKid.ToString(CultureInfo.InvariantCulture)]</a></p>
+        <p class="k-kingdom-chips">
+            @if (k.AgeDays is { } ageDays)
+            {
+                <span class="k-chip" data-chip="age">@L["Kingdoms.DayChip", ageDays.ToString(CultureInfo.InvariantCulture)]</span>
+            }
+            @if (!string.IsNullOrWhiteSpace(k.Health))
+            {
+                <span class="k-chip" data-chip="health" dir="ltr">@k.Health</span>
+            }
+            @if (k.Opponent is { } opponent)
+            {
+                <a class="k-chip" data-kvk-opponent href="/kvk/@kid">@L["Kingdoms.KvkOpponent", opponent.OpponentKid.ToString(CultureInfo.InvariantCulture)]</a>
+            }
+        </p>
     }
 
     <div class="k-kingdom-stats" role="group" aria-label="@L["Kingdoms.Stats"]">

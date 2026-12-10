@@ -4375,6 +4375,8 @@
   <data name="Kingdoms.Growth7d" xml:space="preserve"><value>النمو خلال 7 أيام</value></data>
   <data name="Kingdoms.ActivePct" xml:space="preserve"><value>النشطون خلال 30 يومًا</value></data>
   <data name="Kingdoms.PairsWith" xml:space="preserve"><value>مقترنة مع K{0}</value></data>
+  <data name="Kingdoms.DayChip" xml:space="preserve"><value>اليوم {0}</value></data>
+  <data name="Kingdoms.StoredDay" xml:space="preserve"><value>من نسخنا المخزنة؛ أحدث يوم {0}.</value></data>
   <data name="Kingdoms.VerdictsThin" xml:space="preserve"><value>ما زال التاريخ غير كافٍ ({0} يومًا مخزنًا)</value></data>
   <data name="Settings.Def.kingdoms.list_min_rows.Label" xml:space="preserve"><value>عدد الممالك المخزنة قبل فرز القائمة</value></data>
   <data name="Settings.Def.kingdoms.list_min_rows.Help" xml:space="preserve"><value>دون هذا العدد من الممالك المخزنة تعرض القائمة الصفحة المباشرة بلا فرز أو تصفية.</value></data>
