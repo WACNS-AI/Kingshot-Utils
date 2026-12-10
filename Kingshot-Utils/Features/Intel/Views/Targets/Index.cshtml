@@ -35,7 +35,7 @@
         {
             "saved" => L["Targets.Notice.Saved"].Value,
             "many" when int.TryParse(query["added"], NumberStyles.None, inv, out var added) && int.TryParse(query["already"], NumberStyles.None, inv, out var already) && int.TryParse(query["notfit"], NumberStyles.None, inv, out var notFit)
-                => string.Format(inv, L["Targets.Notice.Many"].Value, added, already, notFit),
+                => string.Format(inv, L["Targets.Notice.Several"].Value, added, already, notFit),
             "missing" => L["Targets.Notice.Missing"].Value,
             "slow" => L["Targets.Notice.Slow"].Value,
             "invalid" => L["Targets.Notice.Invalid"].Value,

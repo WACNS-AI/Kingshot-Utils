@@ -5739,7 +5739,7 @@ After it works you can change your name back.</value></data>
   <data name="Targets.Group.Recruit" xml:space="preserve"><value>Recruit</value></data>
   <data name="Targets.Group.Rival" xml:space="preserve"><value>Rival</value></data>
   <data name="Targets.Notice.Saved" xml:space="preserve"><value>Saved.</value></data>
-  <data name="Targets.Notice.Many" xml:space="preserve"><value>Added {0}. {1} were already tracked. {2} did not fit under your limit.</value></data>
+  <data name="Targets.Notice.Several" xml:space="preserve"><value>Added {0}. {1} were already tracked. {2} did not fit under your limit.</value></data>
   <data name="Targets.Notice.Missing" xml:space="preserve"><value>That target is no longer in your list.</value></data>
   <data name="Targets.Notice.Slow" xml:space="preserve"><value>You are changing targets too quickly. Try again in a little while.</value></data>
   <data name="Targets.Notice.Invalid" xml:space="preserve"><value>That value cannot be used.</value></data>
