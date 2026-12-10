@@ -11,7 +11,7 @@ namespace Kingshot_Utils.ViewComponents;
 /// Admin > Settings: the read-only "Card preview" of Home's briefing (S9-b, spec 8.3). Runs the ranker for the signed-in owner, over stored data only, and
 /// lists every candidate with its weight, urgency, personal lift and score, and whether it was kept, so a weight can be judged before leaving the page.
 /// </summary>
-public sealed class HomeBriefPreviewViewComponent(IMeAccessor meAccessor, IAccessService access, IGiftCardBuilder gifts, BriefingService briefing) : ViewComponent
+public sealed class HomeBriefPreviewViewComponent(ILogger<HomeBriefPreviewViewComponent> logger, IMeAccessor meAccessor, IAccessService access, IGiftCardBuilder gifts, BriefingService briefing) : ViewComponent
 {
     public async Task<IViewComponentResult> InvokeAsync()
     {
@@ -19,10 +19,19 @@ public sealed class HomeBriefPreviewViewComponent(IMeAccessor meAccessor, IAcces
         var me = await meAccessor.GetAsync(ct);
         if (me.Visitor != MeVisitor.Owner)
             return Content("");
-        using var stored = StoredOnly.Use();
-        Kingshot_Utils.Features.GiftCodes.GiftCardVm? gift = null;
-        if (me.Governor is not null && await access.CanAsync(GiftCodeFeatures.List, ct))
-            gift = await gifts.BuildAsync(me, MyCommandService.GiftOptions, ct);
-        return View(await briefing.PreviewAsync(me, gift, ct));
+        try
+        {
+            using var stored = StoredOnly.Use();
+            Kingshot_Utils.Features.GiftCodes.GiftCardVm? gift = null;
+            if (me.Governor is not null && await access.CanAsync(GiftCodeFeatures.List, ct))
+                gift = await gifts.BuildAsync(me, MyCommandService.GiftOptions, ct);
+            return View(await briefing.PreviewAsync(me, gift, ct));
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            // A broken preview must never take the settings page down.
+            logger.LogWarning(ex, "Home card preview failed");
+            return Content("");
+        }
     }
 }

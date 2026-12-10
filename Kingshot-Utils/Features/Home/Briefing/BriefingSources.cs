@@ -57,6 +57,9 @@ internal static class BriefSource
     public static DateTimeOffset? ParseIso(string? iso) =>
         DateTimeOffset.TryParse(iso, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var at) ? at : null;
 
+    /// <summary>The key lineup and sign-up cards use for an event, so de-duplication matches whichever source made the item.</summary>
+    public static string DedupeKey(ScheduleItem item) => item.EventId is { } id ? "evt:" + Inv(id) : item.Key;
+
     public static string Inv(long n) => n.ToString(CultureInfo.InvariantCulture);
 }
 
@@ -296,7 +299,7 @@ public sealed class SignupBriefingSource(
                 false,
                 "signup"
             );
-            list.Add(new BriefCandidate("signup:" + item.Key, BriefKind.Signup, close, false, false, item.Key, card));
+            list.Add(new BriefCandidate("signup:" + item.Key, BriefKind.Signup, close, false, false, BriefSource.DedupeKey(item), card));
         }
 
         return list;
@@ -336,7 +339,7 @@ public sealed class EventBriefingSource(IAccessService access, IStringLocalizer<
                 false,
                 "event"
             );
-            list.Add(new BriefCandidate("event:" + item.Key, BriefKind.Event, deadline, live, false, item.Key, card));
+            list.Add(new BriefCandidate("event:" + item.Key, BriefKind.Event, deadline, live, false, BriefSource.DedupeKey(item), card));
         }
 
         return list;
