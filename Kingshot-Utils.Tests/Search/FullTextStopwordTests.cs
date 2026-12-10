@@ -69,6 +69,30 @@ public class FullTextStopwordTests
         }
     }
 
+    [Fact]
+    public void A_freshly_migrated_database_finds_Big_Ali_for_ali()
+    {
+        var name = TestDatabases.Rent(Server);
+        try
+        {
+            Exec(name, "INSERT INTO search_players (governor_id, nick_name, updated_utc) VALUES (11111111, 'Big Ali', UTC_TIMESTAMP(6))");
+            Exec(name, "INSERT INTO search_alliances (kid, tag, name, updated_utc) VALUES (10, 'ALI', 'Big Ali Clan', UTC_TIMESTAMP(6))");
+            Assert.Equal(
+                1,
+                Scalar(name, "SELECT COUNT(*) FROM search_players WHERE MATCH(nick_name) AGAINST('\"ali\"' IN BOOLEAN MODE)")
+            );
+            Assert.Equal(
+                1,
+                Scalar(name, "SELECT COUNT(*) FROM search_alliances WHERE MATCH(name) AGAINST('\"ali\"' IN BOOLEAN MODE)")
+            );
+        }
+        finally
+        {
+            MySqlConnection.ClearAllPools();
+            TestDatabases.Drop(Server, name);
+        }
+    }
+
     private static MySqlConnection Open(string database)
     {
         var conn = new MySqlConnection(new MySqlConnectionStringBuilder(Server) { Database = database }.ConnectionString);
