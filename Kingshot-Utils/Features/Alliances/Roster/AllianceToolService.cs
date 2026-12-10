@@ -69,6 +69,7 @@ public sealed class AllianceToolService(
 
         var span = Math.Max(7, Math.Max(o.JoinedBadgeDays, o.PulseWindowDays)) + tol + 1;
         var series = await Safe(() => store.PowerOfAsync(uids, today.AddDays(-span), ct), new Dictionary<long, IReadOnlyList<Point>>());
+        var firstDay = await Safe<IReadOnlyDictionary<long, DateOnly>?>(() => store.FirstDayOfAsync(uids, ct), null);
         var tiers = who.TiersAllowed && uids.Count > 0
             ? await Safe(() => troops.GetManyAsync(uids, ct), new Dictionary<long, StoredTroops>())
             : new Dictionary<long, StoredTroops>();
@@ -90,9 +91,9 @@ public sealed class AllianceToolService(
             var delta = HistoryMath.Change(s, today, 7, tol);
             var baseline = HistoryMath.Baseline(s, today, 7, tol)?.Value;
             var isJoined = baselineRoster && joined.Contains(uid);
-            // "New" = joined, and nothing of this player is stored from before the window: first seen in our records within it.
-            var windowStart = today.AddDays(-o.JoinedBadgeDays);
-            var isNew = isJoined && !s.Any(p => p.Value is not null && p.Day <= windowStart);
+            // "New" = joined, and the player's earliest stored observation (not just the short series read above) falls inside the window.
+            DateOnly? first = firstDay is not null && firstDay.TryGetValue(uid, out var fd) ? fd : null;
+            var isNew = IsNewPlayer(isJoined, first, today.AddDays(-o.JoinedBadgeDays));
             rows.Add(
                 m with
                 {
@@ -110,6 +111,9 @@ public sealed class AllianceToolService(
         var pulse = o.PulseEnabled ? await Safe(() => PulseAsync(a, pulseMembers, who, o, today, tol, ct), null) : null;
         return new AllianceToolData(rows, pulse, quiet?.Count);
     }
+
+    /// <summary>New = joined, and the earliest stored observation is known and after the window start; unknown means not new.</summary>
+    internal static bool IsNewPlayer(bool joined, DateOnly? firstStoredDay, DateOnly windowStart) => joined && firstStoredDay is { } d && d > windowStart;
 
     /// <summary>The governor ids of this alliance's quiet members, or null when the history cannot say for exactly this alliance.</summary>
     private async Task<HashSet<string>?> QuietGovernorsAsync(AllianceDetailsVm a, CancellationToken ct)

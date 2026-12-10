@@ -106,6 +106,25 @@ public class RosterSummaryTests
     }
 
     [Fact]
+    public void New_needs_a_known_first_observation_inside_the_window()
+    {
+        var start = new DateOnly(2026, 12, 1);
+        Assert.True(AllianceToolService.IsNewPlayer(true, new DateOnly(2026, 12, 5), start));
+        Assert.False(AllianceToolService.IsNewPlayer(true, new DateOnly(2026, 11, 1), start)); // established player returning after a gap
+        Assert.False(AllianceToolService.IsNewPlayer(true, null, start)); // unknown or the read failed
+        Assert.False(AllianceToolService.IsNewPlayer(false, new DateOnly(2026, 12, 5), start));
+    }
+
+    [Fact]
+    public void Tab_links_keep_the_roster_filters_and_sort()
+    {
+        var q = RosterQuery.Default with { Sort = RosterQuery.Default.Sort, Descending = !RosterQuery.Default.Descending };
+        var qs = q.QueryString(true, ("tab", "quiet"));
+        Assert.StartsWith("?tab=quiet&", qs);
+        Assert.Contains("dir=", qs);
+    }
+
+    [Fact]
     public void The_change_chips_ask_for_the_right_event_kinds()
     {
         Assert.Null(AllianceToolService.KindsOf("all"));

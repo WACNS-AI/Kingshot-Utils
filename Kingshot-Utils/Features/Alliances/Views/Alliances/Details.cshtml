@@ -193,7 +193,7 @@
     @{
         var tabItems = Model.VisibleTabs.Select(t => new KTabVm(
             L[t.LabelKey].Value,
-            t.Key == AllianceTabs.Roster ? tabPath : tabPath + "?tab=" + t.Key,
+            t.Key == AllianceTabs.Roster ? tabPath + shareQuery : tabPath + Model.Query.QueryString(Model.Query.HasCustomSort, ("tab", t.Key)),
             t.Key == Model.Tab,
             t.Key == AllianceTabs.Quiet ? quietCount : null)).ToList();
     }
