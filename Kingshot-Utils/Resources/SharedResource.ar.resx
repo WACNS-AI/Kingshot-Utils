@@ -5909,6 +5909,59 @@
   <data name="Notify.Device.Unnamed" xml:space="preserve"><value>جهاز غير معروف</value></data>
   <data name="Notify.Device.Max" xml:space="preserve"><value>حتى {0} أجهزة. الجهاز الجديد يحلّ محل الأقدم.</value></data>
   <data name="Notify.Device.Install" xml:space="preserve"><value>تثبيت التطبيق</value></data>
+  <data name="Settings.GroupName.sharechat" xml:space="preserve"><value>نسخ للدردشة</value></data>
+  <data name="Settings.ShareChat.Enabled" xml:space="preserve"><value>تفعيل النسخ للدردشة</value></data>
+  <data name="Settings.ShareChat.EnabledHelp" xml:space="preserve"><value>تُظهر أزرار النسخ للدردشة وتقدّم نصّها. عند الإيقاف تختفي كل الأزرار.</value></data>
+  <data name="Settings.ShareChat.Formats" xml:space="preserve"><value>الصيغ المتاحة</value></data>
+  <data name="Settings.ShareChat.FormatsHelp" xml:space="preserve"><value>صيغ الدردشة التي تعرضها النافذة بالترتيب: whatsapp وtelegram وline وkakao وplain وdiscord.</value></data>
+  <data name="Settings.ShareChat.FormatUnknown" xml:space="preserve"><value>استخدم whatsapp أو telegram أو line أو kakao أو plain أو discord فقط، وصيغة واحدة على الأقل.</value></data>
+  <data name="Settings.ShareChat.TimeZones" xml:space="preserve"><value>مناطق زمنية إضافية</value></data>
+  <data name="Settings.ShareChat.TimeZonesHelp" xml:space="preserve"><value>مناطق تظهر في أسطر الوقت إلى جانب UTC. تُضاف منطقة القارئ المسجّل دخوله أيضًا.</value></data>
+  <data name="Settings.ShareChat.ZoneUnknown" xml:space="preserve"><value>استخدم أسماء المناطق الزمنية مثل Africa/Cairo أو UTC.</value></data>
+  <data name="Settings.ShareChat.MaxLength.whatsapp" xml:space="preserve"><value>أطول نص لواتساب</value></data>
+  <data name="Settings.ShareChat.MaxLength.telegram" xml:space="preserve"><value>أطول نص لتيليجرام</value></data>
+  <data name="Settings.ShareChat.MaxLength.line" xml:space="preserve"><value>أطول نص للاين</value></data>
+  <data name="Settings.ShareChat.MaxLength.kakao" xml:space="preserve"><value>أطول نص لكاكاوتوك</value></data>
+  <data name="Settings.ShareChat.MaxLength.plain" xml:space="preserve"><value>أطول نص عادي</value></data>
+  <data name="Settings.ShareChat.MaxLength.discord" xml:space="preserve"><value>أطول نص لديسكورد</value></data>
+  <data name="Settings.ShareChat.MaxLengthHelp" xml:space="preserve"><value>يُقص النص الأطول عند سطر جديد، مع سطر يذكر عدد ما تبقّى وأين يُرى.</value></data>
+  <data name="Settings.ShareChat.MaxUrlLength" xml:space="preserve"><value>أطول نص لأزرار فتح واتساب وفتح لاين</value></data>
+  <data name="Settings.ShareChat.MaxUrlLengthHelp" xml:space="preserve"><value>أزرار الفتح تحتاج النص المرمّز ضمن هذا الطول أو أقل. النصوص الأطول تُنسخ فقط.</value></data>
+  <data name="Settings.ShareChat.PerMinute" xml:space="preserve"><value>عمليات النسخ في الدقيقة لكل زائر</value></data>
+  <data name="Settings.ShareChat.PerMinuteHelp" xml:space="preserve"><value>عدد النصوص التي يطلبها الزائر الواحد (عنوان أو حساب مسجّل) في الدقيقة.</value></data>
+  <data name="Settings.ShareChat.DiscordSuppressEmbed" xml:space="preserve"><value>إخفاء معاينات الروابط في ديسكورد</value></data>
+  <data name="Settings.ShareChat.DiscordSuppressEmbedHelp" xml:space="preserve"><value>يحيط روابط ديسكورد بأقواس زاوية، فلا يعرض ديسكورد بطاقة المعاينة.</value></data>
+  <data name="Feature.share.chat.Name" xml:space="preserve"><value>نسخ للدردشة</value></data>
+  <data name="Feature.share.chat.Description" xml:space="preserve"><value>انسخ الأكواد وبنود الجدول ونتائج صيد الدب كنص لواتساب أو لاين أو كاكاوتوك أو ديسكورد.</value></data>
+  <data name="ChatShare.Button" xml:space="preserve"><value>نسخ للدردشة</value></data>
+  <data name="ChatShare.Title" xml:space="preserve"><value>نسخ للدردشة</value></data>
+  <data name="ChatShare.Format.whatsapp" xml:space="preserve"><value>واتساب</value></data>
+  <data name="ChatShare.Format.telegram" xml:space="preserve"><value>تيليجرام</value></data>
+  <data name="ChatShare.Format.line" xml:space="preserve"><value>لاين</value></data>
+  <data name="ChatShare.Format.kakao" xml:space="preserve"><value>كاكاوتوك</value></data>
+  <data name="ChatShare.Format.plain" xml:space="preserve"><value>نص عادي</value></data>
+  <data name="ChatShare.Format.discord" xml:space="preserve"><value>ديسكورد</value></data>
+  <data name="ChatShare.Share" xml:space="preserve"><value>مشاركة…</value></data>
+  <data name="ChatShare.OpenWhatsApp" xml:space="preserve"><value>فتح واتساب</value></data>
+  <data name="ChatShare.OpenLine" xml:space="preserve"><value>فتح لاين</value></data>
+  <data name="ChatShare.Copied" xml:space="preserve"><value>تم النسخ. الصقه في {0}.</value></data>
+  <data name="ChatShare.Error" xml:space="preserve"><value>تعذّر تجهيز النص. حاول مرة أخرى.</value></data>
+  <data name="ChatShare.Loading" xml:space="preserve"><value>جارٍ تجهيز النص…</value></data>
+  <data name="ChatShare.More" xml:space="preserve"><value>… و{0} أخرى، راجع {1}</value></data>
+  <data name="ChatShare.NoCodes" xml:space="preserve"><value>لا توجد أكواد نشطة الآن.</value></data>
+  <data name="ChatShare.NoItems" xml:space="preserve"><value>لا يوجد شيء مجدول في ذلك اليوم.</value></data>
+  <data name="ChatShare.Expires" xml:space="preserve"><value>تنتهي</value></data>
+  <data name="ChatShare.Doc.GiftCodes" xml:space="preserve"><value>أكواد الهدايا النشطة</value></data>
+  <data name="ChatShare.Doc.GiftCode" xml:space="preserve"><value>كود هدية</value></data>
+  <data name="ChatShare.Doc.ScheduleDay" xml:space="preserve"><value>الجدول ليوم {0}</value></data>
+  <data name="ChatShare.Doc.BearResults" xml:space="preserve"><value>نتائج صيد الدب</value></data>
+  <data name="ChatShare.Bear.Hunt" xml:space="preserve"><value>الصيد</value></data>
+  <data name="ChatShare.Bear.Joined" xml:space="preserve"><value>شارك {0} من {1}</value></data>
+  <data name="ChatShare.Bear.Marked" xml:space="preserve"><value>تم وسم {0}</value></data>
+  <data name="ChatShare.Bear.Damage" xml:space="preserve"><value>الضرر {0}</value></data>
+  <data name="ChatShare.Lineup.Team" xml:space="preserve"><value>الفريق {0}</value></data>
+  <data name="ChatShare.Lineup.Captain" xml:space="preserve"><value>(القائد)</value></data>
+  <data name="ChatShare.Lineup.Empty" xml:space="preserve"><value>لم يُوضع أي لاعب بعد.</value></data>
   <data name="Schedule.Title" xml:space="preserve"><value>الجدول</value></data>
   <data name="Schedule.Lede" xml:space="preserve"><value>ما الذي يجري في اللعبة، ومتى.</value></data>
   <data name="Schedule.View.Now" xml:space="preserve"><value>الآن</value></data>

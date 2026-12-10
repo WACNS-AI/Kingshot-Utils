@@ -5909,6 +5909,59 @@ After it works you can change your name back.</value></data>
   <data name="Notify.Device.Unnamed" xml:space="preserve"><value>Unknown device</value></data>
   <data name="Notify.Device.Max" xml:space="preserve"><value>Up to {0} devices. A new one replaces the oldest.</value></data>
   <data name="Notify.Device.Install" xml:space="preserve"><value>Install app</value></data>
+  <data name="Settings.GroupName.sharechat" xml:space="preserve"><value>Copy for chat</value></data>
+  <data name="Settings.ShareChat.Enabled" xml:space="preserve"><value>Copy for chat on</value></data>
+  <data name="Settings.ShareChat.EnabledHelp" xml:space="preserve"><value>Shows the Copy for chat buttons and serves their text. Off hides every button and the endpoint.</value></data>
+  <data name="Settings.ShareChat.Formats" xml:space="preserve"><value>Formats offered</value></data>
+  <data name="Settings.ShareChat.FormatsHelp" xml:space="preserve"><value>The chat formats the sheet offers, in order: whatsapp, telegram, line, kakao, plain, discord.</value></data>
+  <data name="Settings.ShareChat.FormatUnknown" xml:space="preserve"><value>Use only whatsapp, telegram, line, kakao, plain or discord, and at least one.</value></data>
+  <data name="Settings.ShareChat.TimeZones" xml:space="preserve"><value>Extra time zones</value></data>
+  <data name="Settings.ShareChat.TimeZonesHelp" xml:space="preserve"><value>Zones shown in time lines next to UTC. A signed-in reader's own zone is added as well.</value></data>
+  <data name="Settings.ShareChat.ZoneUnknown" xml:space="preserve"><value>Use IANA zone names such as Africa/Cairo, or UTC.</value></data>
+  <data name="Settings.ShareChat.MaxLength.whatsapp" xml:space="preserve"><value>Longest WhatsApp text</value></data>
+  <data name="Settings.ShareChat.MaxLength.telegram" xml:space="preserve"><value>Longest Telegram text</value></data>
+  <data name="Settings.ShareChat.MaxLength.line" xml:space="preserve"><value>Longest LINE text</value></data>
+  <data name="Settings.ShareChat.MaxLength.kakao" xml:space="preserve"><value>Longest KakaoTalk text</value></data>
+  <data name="Settings.ShareChat.MaxLength.plain" xml:space="preserve"><value>Longest plain text</value></data>
+  <data name="Settings.ShareChat.MaxLength.discord" xml:space="preserve"><value>Longest Discord text</value></data>
+  <data name="Settings.ShareChat.MaxLengthHelp" xml:space="preserve"><value>A longer text is cut at a line break, with a line saying how many more there are and where to see them.</value></data>
+  <data name="Settings.ShareChat.MaxUrlLength" xml:space="preserve"><value>Longest text for Open WhatsApp and Open LINE</value></data>
+  <data name="Settings.ShareChat.MaxUrlLengthHelp" xml:space="preserve"><value>The open buttons need the encoded text in an address of this length or less. Longer texts are only copied.</value></data>
+  <data name="Settings.ShareChat.PerMinute" xml:space="preserve"><value>Copies per minute per visitor</value></data>
+  <data name="Settings.ShareChat.PerMinuteHelp" xml:space="preserve"><value>How many texts one visitor (an address, or a signed-in account) may ask for each minute.</value></data>
+  <data name="Settings.ShareChat.DiscordSuppressEmbed" xml:space="preserve"><value>Hide link previews in Discord</value></data>
+  <data name="Settings.ShareChat.DiscordSuppressEmbedHelp" xml:space="preserve"><value>Wraps Discord links in angle brackets, which stops Discord from posting a preview card.</value></data>
+  <data name="Feature.share.chat.Name" xml:space="preserve"><value>Copy for chat</value></data>
+  <data name="Feature.share.chat.Description" xml:space="preserve"><value>Copy codes, schedule items and bear hunt results as text for WhatsApp, LINE, KakaoTalk or Discord.</value></data>
+  <data name="ChatShare.Button" xml:space="preserve"><value>Copy for chat</value></data>
+  <data name="ChatShare.Title" xml:space="preserve"><value>Copy for chat</value></data>
+  <data name="ChatShare.Format.whatsapp" xml:space="preserve"><value>WhatsApp</value></data>
+  <data name="ChatShare.Format.telegram" xml:space="preserve"><value>Telegram</value></data>
+  <data name="ChatShare.Format.line" xml:space="preserve"><value>LINE</value></data>
+  <data name="ChatShare.Format.kakao" xml:space="preserve"><value>KakaoTalk</value></data>
+  <data name="ChatShare.Format.plain" xml:space="preserve"><value>Plain text</value></data>
+  <data name="ChatShare.Format.discord" xml:space="preserve"><value>Discord</value></data>
+  <data name="ChatShare.Share" xml:space="preserve"><value>Share…</value></data>
+  <data name="ChatShare.OpenWhatsApp" xml:space="preserve"><value>Open WhatsApp</value></data>
+  <data name="ChatShare.OpenLine" xml:space="preserve"><value>Open LINE</value></data>
+  <data name="ChatShare.Copied" xml:space="preserve"><value>Copied. Paste it in {0}.</value></data>
+  <data name="ChatShare.Error" xml:space="preserve"><value>Could not prepare the text. Try again.</value></data>
+  <data name="ChatShare.Loading" xml:space="preserve"><value>Preparing the text…</value></data>
+  <data name="ChatShare.More" xml:space="preserve"><value>… and {0} more, see {1}</value></data>
+  <data name="ChatShare.NoCodes" xml:space="preserve"><value>No active codes right now.</value></data>
+  <data name="ChatShare.NoItems" xml:space="preserve"><value>Nothing is scheduled that day.</value></data>
+  <data name="ChatShare.Expires" xml:space="preserve"><value>Expires</value></data>
+  <data name="ChatShare.Doc.GiftCodes" xml:space="preserve"><value>Active gift codes</value></data>
+  <data name="ChatShare.Doc.GiftCode" xml:space="preserve"><value>Gift code</value></data>
+  <data name="ChatShare.Doc.ScheduleDay" xml:space="preserve"><value>Schedule for {0}</value></data>
+  <data name="ChatShare.Doc.BearResults" xml:space="preserve"><value>Bear Hunt results</value></data>
+  <data name="ChatShare.Bear.Hunt" xml:space="preserve"><value>Hunt</value></data>
+  <data name="ChatShare.Bear.Joined" xml:space="preserve"><value>Joined {0} of {1}</value></data>
+  <data name="ChatShare.Bear.Marked" xml:space="preserve"><value>Marked {0}</value></data>
+  <data name="ChatShare.Bear.Damage" xml:space="preserve"><value>Damage {0}</value></data>
+  <data name="ChatShare.Lineup.Team" xml:space="preserve"><value>Team {0}</value></data>
+  <data name="ChatShare.Lineup.Captain" xml:space="preserve"><value>(captain)</value></data>
+  <data name="ChatShare.Lineup.Empty" xml:space="preserve"><value>No players are placed yet.</value></data>
   <data name="Schedule.Title" xml:space="preserve"><value>Schedule</value></data>
   <data name="Schedule.Lede" xml:space="preserve"><value>What is on in the game, and when.</value></data>
   <data name="Schedule.View.Now" xml:space="preserve"><value>Now</value></data>

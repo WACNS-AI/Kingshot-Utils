@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Threading.RateLimiting;
 using Kingshot_Utils.Features.Accounts;
+using Kingshot_Utils.Features.ShareChat;
 using Kingshot_Utils.DomainEvents;
 using Kingshot_Utils.Localization;
 using Kingshot_Utils.Settings;
@@ -28,6 +29,7 @@ public static class LiveApiRateLimiting
     public const string SuggestionsPolicyName = "stored-suggestions";
     public const string ImagesPolicyName = "images";
     public const string StatusPolicyName = "refresh-status";
+    public const string ChatSharePolicyName = "share-chat";
 
     public static IServiceCollection AddLiveApiRateLimiting(this IServiceCollection services)
     {
@@ -39,8 +41,9 @@ public static class LiveApiRateLimiting
         var liveCeilings = new AddressCeilings();
         var suggestCeilings = new AddressCeilings();
         var statusCeilings = new AddressCeilings();
+        var shareCeilings = new AddressCeilings();
         // A partitioned limiter runs a timer until it is disposed, and nothing else owns these: they go when the host stops.
-        services.AddHostedService(_ => new CeilingsOwner([globalCeilings, liveCeilings, suggestCeilings, statusCeilings]));
+        services.AddHostedService(_ => new CeilingsOwner([globalCeilings, liveCeilings, suggestCeilings, statusCeilings, shareCeilings]));
         return services.AddRateLimiter(o =>
         {
             o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -95,6 +98,19 @@ public static class LiveApiRateLimiting
                 var permits = http.RequestServices.GetRequiredService<SettingsSnapshot>().Current.StatusPollPermitsPerMinute;
                 return MinuteLimiter(http, permits, statusCeilings, "status|");
             });
+            // "Copy for chat" reads stored text only; its own allowance is share.chat.per_minute, read from the catalog's in-memory copy.
+            o.AddPolicy(
+                ChatSharePolicyName,
+                http =>
+                    RateKeys.IsExempt(http)
+                        ? RateLimitPartition.GetNoLimiter("owner")
+                        : MinuteLimiter(
+                            http,
+                            http.RequestServices.GetRequiredService<ISettings>().Current(ChatShareSettings.PerMinute),
+                            shareCeilings,
+                            "share|"
+                        )
+            );
             o.OnRejected = (context, _) =>
             {
                 var http = context.HttpContext;

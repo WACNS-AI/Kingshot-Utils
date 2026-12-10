@@ -27,6 +27,8 @@ public class NavCoverageTests
         "og/player/{id}.png",
         "og/alliance/{kid:int}/{tag}.png",
         "refresh/status",
+        "share/chat/{kind}/{key}", // "Copy for chat": the text a share sheet copies
+        "share/chat/format", // the saved chat format a share sheet reads
         "site.webmanifest",
         "sw.js", // the PWA's service worker
         "offline", // the PWA's offline page, shown by the service worker only
