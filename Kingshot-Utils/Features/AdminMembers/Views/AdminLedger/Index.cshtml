@@ -1,0 +1,108 @@
+@using System.Globalization
+@using Kingshot_Utils.Admin
+@using Kingshot_Utils.Components
+@using Kingshot_Utils.Features.Access
+@using Kingshot_Utils.Features.AdminMembers
+@model AdminLedgerPageModel
+@{
+    ViewData["Title"] = L["Admin.Ledger.Title"].Value;
+    if (Model.Done is { } doneCode)
+        ViewData[AdminShellKeys.Done] = (doneCode, $"Admin.Ledger.Done.{doneCode}");
+    var inv = CultureInfo.InvariantCulture;
+    string Plain(DateTime d) => d.ToString("yyyy-MM-dd HH:mm", inv) + " UTC";
+    string Iso(DateTime d) => d.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", inv);
+    string AudienceText(AdminLedgerRow row)
+    {
+        if (row.Parsed is null)
+            return L["Admin.Access.Audience.owner"].Value;
+        var level = L[$"Admin.Access.Audience.{Audiences.NameOf(row.Parsed.Level)}"].Value;
+        return row.Parsed.PlanKey is { } planKey ? level + " + " + string.Format(L["Admin.Access.Audience.plan"].Value, planKey) : level;
+    }
+    string LanguageName(string language) => L[$"Admin.Ledger.Language.{language}"].Value;
+}
+
+<div class="k-mem">
+<partial name="K/_PageHeader" model='new KPageHeaderVm(L["Admin.Ledger.Title"].Value, L["Admin.Ledger.Help"].Value)' />
+
+@if (Model.Error is { } error)
+{
+    <div data-admin-error="@error"><partial name="K/_Notice" model='new KNoticeVm("error", L[$"Admin.Ledger.Error.{error}"].Value, null)' /></div>
+}
+
+<section class="k-card k-mem-sec" aria-labelledby="ledger-summary" data-ledger-summary>
+    <h2 class="k-mem-title" id="ledger-summary">@L["Admin.Ledger.Summary"]</h2>
+    <p class="k-mem-lede">
+        <span class="k-badge k-badge--win" data-count="live">@string.Format(L["Admin.Ledger.Count.live"].Value, Model.LiveAndAcceptedCount.ToString("N0", CultureInfo.CurrentCulture))</span>
+        <span class="k-badge k-badge--warn" data-count="waiting">@string.Format(L["Admin.Ledger.Count.waiting"].Value, Model.WaitingCount.ToString("N0", CultureInfo.CurrentCulture))</span>
+        <span class="k-badge" data-count="off">@string.Format(L["Admin.Ledger.Count.off"].Value, Model.OffCount.ToString("N0", CultureInfo.CurrentCulture))</span>
+    </p>
+    <nav class="k-mem-actions" aria-label="@L["Admin.Ledger.Filter"]">
+        @foreach (var f in AdminLedgerPageModel.Filters)
+        {
+            <a class="k-btn k-btn--sm" href="@(f == "all" ? "/admin/ledger" : "/admin/ledger?filter=" + f)" aria-current="@(f == Model.Filter ? "true" : null)" data-filter="@f">@L[$"Admin.Ledger.Filter.{f}"]</a>
+        }
+    </nav>
+</section>
+
+<section class="k-mem-stack" aria-labelledby="ledger-list">
+    <h2 class="k-mem-title" id="ledger-list">@L["Admin.Ledger.ListTitle"]</h2>
+    <ul class="k-mem-items">
+        @foreach (var row in Model.Shown)
+        {
+            var stateBadge = row.IsOn ? "k-badge k-badge--win" : "k-badge";
+            <li class="k-card k-mem-item" data-ledger-feature="@row.Key" data-on="@(row.IsOn ? "true" : "false")" data-live-accepted="@(row.LiveAndAccepted ? "true" : "false")">
+                <div class="k-mem-head">
+                    <strong class="k-mem-name">@L[$"Feature.{row.Key}.Name"]</strong>
+                    <code dir="ltr">@row.Key</code>
+                    <span class="k-badge" data-feature-group-tag="@row.Group">@L[$"Feature.Group.{row.Group}"]</span>
+                    <span class="@stateBadge" data-state>@L[row.IsOn ? "Admin.Controls.On" : "Admin.Controls.Off"]</span>
+                    @if (row.LiveAndAccepted)
+                    {
+                        <span class="k-badge k-badge--win" data-live-badge>@L["Admin.Ledger.LiveAccepted"]</span>
+                    }
+                </div>
+                <p class="k-mem-lede" data-audience>
+                    <span>@L["Admin.Access.Audience"]:</span>
+                    <span>@AudienceText(row)</span>
+                    <a href="/admin/access">@L["Admin.Ledger.ChangeAudience"]</a>
+                </p>
+                <ul class="k-mem-items">
+                    @foreach (var language in FeatureAcceptanceStore.Languages)
+                    {
+                        var has = row.Accepted.TryGetValue(language, out var when);
+                        <li class="k-mem-inline" data-language="@language" data-accepted="@(has ? "true" : "false")">
+                            <strong>@LanguageName(language)</strong>
+                            @if (has)
+                            {
+                                <span class="k-mem-mute">@L["Admin.Ledger.AcceptedOn"] <time datetime="@Iso(when)" data-local="both">@Plain(when)</time></span>
+                            }
+                            else
+                            {
+                                <span class="k-mem-mute">@L["Admin.Ledger.NotAccepted"]</span>
+                            }
+                            <form method="post" action="/admin/ledger/accept">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="featureKey" value="@row.Key" />
+                                <input type="hidden" name="language" value="@language" />
+                                <input type="hidden" name="filter" value="@Model.Filter" />
+                                <k-button type="submit">@L[has ? "Admin.Ledger.AcceptAgain" : "Admin.Ledger.Accept"]</k-button>
+                            </form>
+                            @if (has)
+                            {
+                                <form method="post" action="/admin/ledger/accept">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="featureKey" value="@row.Key" />
+                                    <input type="hidden" name="language" value="@language" />
+                                    <input type="hidden" name="accept" value="false" />
+                                    <input type="hidden" name="filter" value="@Model.Filter" />
+                                    <k-button type="submit">@L["Admin.Ledger.Revoke"]</k-button>
+                                </form>
+                            }
+                        </li>
+                    }
+                </ul>
+            </li>
+        }
+    </ul>
+</section>
+</div>
