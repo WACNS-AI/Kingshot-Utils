@@ -5876,7 +5876,8 @@
   <data name="Home.Alerts.Empty.Title" xml:space="preserve"><value>لا تتابع أي هدف بعد.</value></data>
   <data name="Home.Alerts.Empty.Body" xml:space="preserve"><value>تابع لاعبًا أو تحالفًا أو مملكة من صفحته وستصل تغييراته إلى هنا.</value></data>
   <data name="Home.Alerts.Empty.Action" xml:space="preserve"><value>ابحث عن لاعب</value></data>
-  <data name="Home.Alerts.Quiet" xml:space="preserve"><value>لا تغييرات في أهدافك خلال آخر {0} أيام.</value></data>
+  <data name="Home.Alerts.Quiet" xml:space="preserve"><value>لا تغييرات في أهدافك خلال الفترة الأخيرة (عدد الأيام: {0}).</value></data>
+  <data name="Home.Alerts.QuietDay" xml:space="preserve"><value>لا تغييرات في أهدافك خلال آخر يوم.</value></data>
   <data name="Home.Alerts.Today" xml:space="preserve"><value>اليوم</value></data>
   <data name="Home.Alerts.Yesterday" xml:space="preserve"><value>أمس</value></data>
   <data name="Home.Alerts.When" xml:space="preserve"><value>{0} {1} بتوقيت UTC</value></data>

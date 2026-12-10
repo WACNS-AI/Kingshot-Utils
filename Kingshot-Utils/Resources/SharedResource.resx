@@ -5877,6 +5877,7 @@ After it works you can change your name back.</value></data>
   <data name="Home.Alerts.Empty.Body" xml:space="preserve"><value>Track a player, alliance or kingdom from its page and its changes land here.</value></data>
   <data name="Home.Alerts.Empty.Action" xml:space="preserve"><value>Find a player</value></data>
   <data name="Home.Alerts.Quiet" xml:space="preserve"><value>No changes from your targets in the last {0} days.</value></data>
+  <data name="Home.Alerts.QuietDay" xml:space="preserve"><value>No changes from your targets in the last day.</value></data>
   <data name="Home.Alerts.Today" xml:space="preserve"><value>today</value></data>
   <data name="Home.Alerts.Yesterday" xml:space="preserve"><value>yesterday</value></data>
   <data name="Home.Alerts.When" xml:space="preserve"><value>{0} {1} UTC</value></data>

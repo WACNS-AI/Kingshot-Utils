@@ -33,7 +33,7 @@
     }
     else if (a.Rows.Count == 0)
     {
-        <p class="k-home-muted" data-alerts-empty="quiet">@L["Home.Alerts.Quiet", a.WindowDays.ToString(CultureInfo.InvariantCulture)]</p>
+        <p class="k-home-muted" data-alerts-empty="quiet">@(a.WindowDays == 1 ? L["Home.Alerts.QuietDay"].Value : L["Home.Alerts.Quiet", a.WindowDays.ToString(CultureInfo.InvariantCulture)].Value)</p>
     }
     else
     {
