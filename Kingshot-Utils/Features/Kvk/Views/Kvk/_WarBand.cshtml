@@ -22,25 +22,25 @@
     var line = Model.CountdownLive
         ? L["Kvk.WarRoom.EndsIn", phaseName].Value
         : L["Kvk.WarRoom.Next", (Model.NextDay ?? 0).ToString(CultureInfo.InvariantCulture)].Value;
-    var won = Model.DaysWon.ToString(CultureInfo.InvariantCulture);
-    var lost = Model.DaysLost.ToString(CultureInfo.InvariantCulture);
+    // The tally is one left-to-right run (isolated), so an Arabic sentence keeps "3–2" in the order a scoreboard reads.
+    var score = "\u2066" + Model.DaysWon.ToString(CultureInfo.InvariantCulture) + "–" + Model.DaysLost.ToString(CultureInfo.InvariantCulture) + "\u2069";
 }
 <section class="k-kvk-warband" data-warband="@Model.Phase.ToString().ToLowerInvariant()" data-live="@(Model.Live ? "on" : "off")" aria-label="@ViewData["WarBandTitle"]">
     <partial name="K/_PhaseBar" model="bar" />
     <div class="k-kvk-warband__meta">
         @if (Model.Live)
         {
-            <span class="k-kvk-live" data-warband-live>@L["Kvk.Live"]</span>
+            <span class="k-kvk-live" data-warband-live>@L["Kvk.WarRoom.Live"]</span>
         }
         @if (Model.CountdownUtc is { } until)
         {
             <p class="k-kvk-warband__line">@line</p>
-            <partial name="K/_Countdown" model="new KCountdownVm(until, false, line)" />
+            <partial name="K/_Countdown" model="new KCountdownVm(until, false, line, null, false)" />
         }
         @if (Model.Phase == WarBandPhase.Result && Model.DaysWon != Model.DaysLost)
         {
-            <p class="k-kvk-warband__result k-num" dir="ltr" data-warband-result>
-                @(Model.DaysWon > Model.DaysLost ? L["Kvk.WarRoom.Result.Won", won, lost].Value : L["Kvk.WarRoom.Result.Lost", won, lost].Value)
+            <p class="k-kvk-warband__result k-num" data-warband-result>
+                @(Model.DaysWon > Model.DaysLost ? L["Kvk.WarRoom.Result.Won", score].Value : L["Kvk.WarRoom.Result.Lost", score].Value)
             </p>
         }
     </div>

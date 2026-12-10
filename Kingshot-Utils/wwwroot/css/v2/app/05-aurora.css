@@ -78,8 +78,10 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .k-topbar::after,
-    .k-tabbar::after {
+    [data-mood="prep"] .k-topbar::after,
+    [data-mood="battle"] .k-topbar::after,
+    [data-mood="prep"] .k-tabbar::after,
+    [data-mood="battle"] .k-tabbar::after {
       animation: k-live-edge-breathe 4s ease-in-out infinite alternate;
     }
   }

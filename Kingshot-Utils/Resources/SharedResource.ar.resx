@@ -5299,8 +5299,9 @@
   <data name="Kvk.WarRoom.Phase.Result" xml:space="preserve"><value>النتيجة</value></data>
   <data name="Kvk.WarRoom.EndsIn" xml:space="preserve"><value>تنتهي {0} خلال</value></data>
   <data name="Kvk.WarRoom.Next" xml:space="preserve"><value>التالي: اليوم {0} يبدأ خلال</value></data>
-  <data name="Kvk.WarRoom.Result.Won" xml:space="preserve"><value>فزنا {0}–{1}</value></data>
-  <data name="Kvk.WarRoom.Result.Lost" xml:space="preserve"><value>خسرنا {0}–{1}</value></data>
+  <data name="Kvk.WarRoom.Result.Won" xml:space="preserve"><value>فزنا {0}</value></data>
+  <data name="Kvk.WarRoom.Result.Lost" xml:space="preserve"><value>خسرنا {0}</value></data>
+  <data name="Kvk.WarRoom.Live" xml:space="preserve"><value>مباشر</value></data>
   <data name="Settings.Def.kvk.warroom.enabled.Label" xml:space="preserve"><value>غرفة الحرب في صفحة الحرب بين الممالك</value></data>
   <data name="Settings.Def.kvk.warroom.enabled.Help" xml:space="preserve"><value>تعرض غرفة الحرب (المرحلة والعد التنازلي ومؤشر المباشر) في أعلى صفحة مملكة لها مواجهة في الحرب بين الممالك.</value></data>
   <data name="Settings.Def.kvk.warroom.chrome_glow.Label" xml:space="preserve"><value>خط مضيء أعلى الصفحة وأسفلها أثناء الحرب</value></data>

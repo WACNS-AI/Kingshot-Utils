@@ -99,6 +99,8 @@
 {
     // The war room (spec S5-b2) leads the page: the phase, its countdown and the Live pill.
     ViewData["WarBandTitle"] = L["Kvk.WarRoom.Title", kidText].Value;
+    // The war band carries the Live marker, the countdown and the phase bar, so the scoreboard below leaves those out.
+    ViewData["WarBandShown"] = true;
     <partial name="_WarBand" model="band" />
 }
 <partial name="_Matchup" model="k" />
