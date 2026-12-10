@@ -91,7 +91,8 @@ public class KingdomServiceTests
         var r = await Make(fake).GetAsync(1241, default);
 
         Assert.Equal((1241, true), Assert.Single(fake.KingdomRequests));
-        Assert.Equal((1241, "personal_power", 100), Assert.Single(fake.RanksRequests));
+        // The power board comes in the same kingdom read, so no ranks call is made for the concentration.
+        Assert.Equal(0, fake.Ranks.Calls);
         var k = r.Model!;
         Assert.Equal(1241, k.Kid);
         Assert.Equal(112926057630, k.Power);
@@ -105,17 +106,67 @@ public class KingdomServiceTests
     }
 
     [Fact]
-    public async Task Get_hides_concentration_when_the_ranks_call_fails()
+    public async Task Get_hides_concentration_when_the_power_board_is_missing_from_the_read()
     {
         var fake = new FakeMightPulseClient();
-        fake.Kingdom.Returns(Detail());
-        fake.Ranks.Returns(MightPulseStatus.Unavailable);
+        var detail = Detail();
+        fake.Kingdom.Returns(detail with { Boards = detail.Boards!.Where(b => b.Key != "personal_power").ToList() });
 
         var r = await Make(fake).GetAsync(1241, default);
 
         Assert.Equal(MightPulseStatus.Ok, r.Status);
         Assert.NotNull(r.Model);
         Assert.Null(r.Model!.Concentration);
+        Assert.Null(r.Model.Ring);
+    }
+
+    [Fact]
+    public async Task Get_lists_the_top_alliances_and_players_from_the_kingdom_read()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Kingdom.Returns(Detail());
+
+        var r = await Make(fake).GetAsync(1241, default);
+
+        var k = r.Model!;
+        Assert.Equal(0, fake.Ranks.Calls);
+        Assert.Equal(5, k.TopAlliances.Count);
+        Assert.Equal(10, k.TopPlayers.Count);
+        Assert.Equal(1, k.TopAlliances[0].Rank);
+        Assert.Equal("NAM", k.TopAlliances[0].Tag);
+        Assert.Equal("ManOfSteel", k.TopPlayers[0].Name);
+        Assert.Equal("183828662", k.TopPlayers[0].GovernorId);
+    }
+
+    [Fact]
+    public async Task Get_sums_the_composition_parts_and_names_the_missing_one()
+    {
+        var fake = new FakeMightPulseClient();
+        var detail = Detail();
+        fake.Kingdom.Returns(detail with { Kingdom = detail.Kingdom! with { PetPower = null } });
+
+        var r = await Make(fake).GetAsync(1241, default);
+
+        var k = r.Model!;
+        Assert.Equal(new[] { "hero", "troop", "building", "research", "master" }, k.Composition.Select(p => p.Key));
+        Assert.Equal(new[] { "pet" }, k.MissingParts);
+        Assert.Equal(k.Composition.Sum(p => p.Share), 1d, 10);
+        Assert.Equal(k.Composition.Sum(p => p.Value), k.CompositionTotal);
+    }
+
+    [Fact]
+    public async Task Get_has_no_verdicts_or_opponent_or_divisions_without_their_sources()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Kingdom.Returns(Detail());
+
+        var r = await Make(fake).GetAsync(1241, default);
+
+        var k = r.Model!;
+        Assert.Empty(k.Verdicts);
+        Assert.Null(k.Opponent);
+        Assert.Empty(k.Divisions);
+        Assert.Equal(0, k.DivisionsCounted);
     }
 
     [Fact]

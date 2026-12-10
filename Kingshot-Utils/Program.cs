@@ -116,6 +116,7 @@ services.AddScoped<Kingshot_Utils.Features.Players.PlayerService>(); // the look
 services.AddScoped<Kingshot_Utils.Features.Alliances.AllianceService>();
 services.AddScoped<Kingshot_Utils.Features.Alliances.Roster.AllianceToolService>();
 services.AddScoped<Kingshot_Utils.Features.Kingdoms.KingdomService>();
+services.AddScoped<Kingshot_Utils.Features.Kingdoms.KingdomListStore>();
 services.AddKvk();
 services.AddHome();
 services.AddClaimRuns(); // its worker is the last hosted service
