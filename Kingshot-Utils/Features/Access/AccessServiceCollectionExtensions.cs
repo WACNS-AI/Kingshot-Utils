@@ -138,6 +138,7 @@ public static class AccessServiceCollectionExtensions
         services.AddStagingBackchannel<FacebookOptions>();
 
         services.AddSingleton<FeatureAccessStore>();
+        services.AddSingleton<FeatureAcceptanceStore>();
         services.AddScoped<IAccessService, AccessService>();
         services.AddScoped<Kingshot_Utils.Features.Sensitive.ISensitiveData, Kingshot_Utils.Features.Sensitive.SensitiveData>();
         services.AddScoped<BrowseOtherGate>();
