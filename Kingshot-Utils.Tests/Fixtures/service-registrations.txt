@@ -255,12 +255,24 @@ Kingshot_Utils.Features.History.SnapshotRecorder
     Singleton Kingshot_Utils.Features.History.SnapshotRecorder
 Kingshot_Utils.Features.History.WatchlistStore
     Singleton Kingshot_Utils.Features.History.WatchlistStore
+Kingshot_Utils.Features.Home.BriefingService
+    Scoped Kingshot_Utils.Features.Home.BriefingService
 Kingshot_Utils.Features.Home.HomeClaimService
     Scoped Kingshot_Utils.Features.Home.HomeClaimService
 Kingshot_Utils.Features.Home.HomeFeedService
     Scoped Kingshot_Utils.Features.Home.HomeFeedService
 Kingshot_Utils.Features.Home.HomeService
     Scoped Kingshot_Utils.Features.Home.HomeService
+Kingshot_Utils.Features.Home.IBriefingAlerts
+    Scoped Kingshot_Utils.Features.Home.NoBriefingAlerts
+Kingshot_Utils.Features.Home.IBriefingSource
+    Scoped Kingshot_Utils.Features.Home.KvkBriefingSource
+    Scoped Kingshot_Utils.Features.Home.LineupBriefingSource
+    Scoped Kingshot_Utils.Features.Home.CodesBriefingSource
+    Scoped Kingshot_Utils.Features.Home.SignupBriefingSource
+    Scoped Kingshot_Utils.Features.Home.EventBriefingSource
+    Scoped Kingshot_Utils.Features.Home.TargetBriefingSource
+    Scoped Kingshot_Utils.Features.Home.VerifyBriefingSource
 Kingshot_Utils.Features.Home.IMyCommand
     Scoped factory
 Kingshot_Utils.Features.Home.MyCommandService
