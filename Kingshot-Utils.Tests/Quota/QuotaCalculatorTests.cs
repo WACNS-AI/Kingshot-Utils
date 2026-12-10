@@ -357,4 +357,41 @@ public class QuotaCalculatorTests
         Assert.Equal(100, Plan([new Fake("a", [api])], facts).Consumers[0].Normal.Charged);
         Assert.Equal(50, Plan([new Fake("a", [api with { ApiOnly = false }])], facts).Consumers[0].Normal.Charged);
     }
+
+    [Fact]
+    public void The_data_source_cost_is_spread_over_the_days_and_the_daily_capacity()
+    {
+        var view = View(("quota.data_source_cost_amount", 30m), ("quota.data_source_cost_currency", "usd"), ("quota.cost_days_per_month", 30));
+        var plan = Plan([new Fake("a", [Line(1)])], Facts(daily: 10_000), view: view);
+        Assert.NotNull(plan.DataSource);
+        Assert.Equal(30m, plan.DataSource!.Monthly);
+        Assert.Equal("USD", plan.DataSource.Currency);
+        Assert.Equal(1m, plan.DataSource.PerDay);
+        Assert.Equal(0.0001m, plan.DataSource.PerCall);
+    }
+
+    [Fact]
+    public void A_call_of_quota_costs_a_fraction_of_a_cent_at_realistic_scale_and_is_not_rounded_to_zero()
+    {
+        var view = View(("quota.data_source_cost_amount", 30m), ("quota.cost_days_per_month", 30));
+        var cost = Plan([new Fake("a", [Line(1)])], Facts(daily: 50_000), view: view).DataSource;
+        Assert.NotNull(cost);
+        Assert.Equal(0.00002m, cost!.PerCall);
+        Assert.True(cost.PerCall > 0);
+    }
+
+    [Fact]
+    public void The_data_source_cost_is_not_set_by_default_and_has_no_per_call_figure_without_capacity()
+    {
+        var unset = Plan([new Fake("a", [Line(1)])], Facts(daily: 10_000)).DataSource;
+        Assert.NotNull(unset);
+        Assert.Equal(0m, unset!.Monthly);
+        Assert.Equal("USD", unset.Currency);
+        Assert.Equal(0m, unset.PerDay);
+
+        var noCapacity = Plan([new Fake("a", [Line(1)])], Facts(daily: 0), view: View(("quota.data_source_cost_amount", 30m))).DataSource;
+        Assert.NotNull(noCapacity);
+        Assert.Null(noCapacity!.PerCall);
+        Assert.Equal(1m, noCapacity.PerDay);
+    }
 }
