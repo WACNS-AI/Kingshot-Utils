@@ -6219,6 +6219,97 @@
   <data name="Settings.Privacy.ContactText" xml:space="preserve"><value>سطر التواصل في صفحة الخصوصية</value></data>
   <data name="Settings.Privacy.ContactTextHelp" xml:space="preserve"><value>كائن من رمز اللغة إلى النص، مثل {"en": "Write to us at ...", "ar": "..."}. اللغة التي لا إدخال لها لا يظهر لها سطر. حتى 500 حرف لكل نص.</value></data>
   <data name="Settings.Privacy.ContactTextInvalid" xml:space="preserve"><value>يجب أن يكون كائنا من رمز اللغة إلى النص، وكل نص بحد أقصى 500 حرف.</value></data>
+  <data name="Feature.notifications.push.Name" xml:space="preserve"><value>التنبيهات الفورية</value></data>
+  <data name="Feature.notifications.push.Description" xml:space="preserve"><value>تشغيل التنبيهات الفورية لجهاز: وصول إشعار إلى هاتفك أو حاسوبك عند نزول كود جديد أو نشر تشكيلتك.</value></data>
+  <data name="Admin.Tab.NotifyPush" xml:space="preserve"><value>التنبيهات الفورية</value></data>
+  <data name="Page.admin-notifypush.Words" xml:space="preserve"><value>تنبيهات فورية, مفاتيح, فابيد, أجهزة, تنبيهات المتصفح</value></data>
+  <data name="Admin.Notify.Push.Title" xml:space="preserve"><value>التنبيهات الفورية</value></data>
+  <data name="Admin.Notify.Push.Heading" xml:space="preserve"><value>التنبيهات الفورية</value></data>
+  <data name="Admin.Notify.Push.Help" xml:space="preserve"><value>تصل التنبيهات الفورية إلى الهاتف أو الحاسوب حتى والموقع مغلق. أنشئ المفاتيح هنا، ثم شغّل قناة التنبيهات الفورية من صفحة القنوات، فيستطيع المستخدمون المسجلون تشغيل التنبيهات من صفحة الإشعارات.</value></data>
+  <data name="Admin.Notify.Push.Generated" xml:space="preserve"><value>تم إنشاء مفاتيح جديدة. على الأجهزة التي استخدمت المفاتيح القديمة أن تشغّل التنبيهات من جديد.</value></data>
+  <data name="Admin.Notify.Push.KeyBroken" xml:space="preserve"><value>لا يمكن استخدام المفاتيح المحفوظة (المفتاح الخاص مفقود أو لا يطابق المفتاح العام). أنشئ مفاتيح جديدة.</value></data>
+  <data name="Admin.Notify.Push.Stale" xml:space="preserve"><value>{0} جهاز عليه أن يشغّل التنبيهات من جديد (أُنشئت للمفاتيح القديمة).</value></data>
+  <data name="Admin.Notify.Push.Keys" xml:space="preserve"><value>مفاتيح التنبيهات</value></data>
+  <data name="Admin.Notify.Push.PublicKey" xml:space="preserve"><value>المفتاح العام</value></data>
+  <data name="Admin.Notify.Push.Fingerprint" xml:space="preserve"><value>بصمة المفتاح</value></data>
+  <data name="Admin.Notify.Push.Devices" xml:space="preserve"><value>{0} جهاز مسجل</value></data>
+  <data name="Admin.Notify.Push.PrivateHidden" xml:space="preserve"><value>المفتاح الخاص محفوظ مشفّرًا ولا يُعرض ولا يُصدَّر ولا يُرسل إلى أي متصفح.</value></data>
+  <data name="Admin.Notify.Push.NoKeys" xml:space="preserve"><value>لا توجد مفاتيح بعد. لن تعمل التنبيهات الفورية قبل إنشائها.</value></data>
+  <data name="Admin.Notify.Push.Generate" xml:space="preserve"><value>إنشاء المفاتيح</value></data>
+  <data name="Admin.Notify.Push.Regenerate" xml:space="preserve"><value>إنشاء مفاتيح جديدة</value></data>
+  <data name="Admin.Notify.Push.Regenerate.Ask" xml:space="preserve"><value>سيؤدي هذا إلى إيقاف تنبيهات كل الأجهزة إلى أن تفتح الموقع من جديد. هل تريد المتابعة؟</value></data>
+  <data name="Admin.Notify.Push.RegenerateHelp" xml:space="preserve"><value>تحلّ المفاتيح الجديدة محل القديمة، فيحتاج كل جهاز مسجل إلى تشغيل التنبيهات من جديد (وتفعل صفحة المستخدم ذلك بصمت إن كان المتصفح ما زال يسمح بالتنبيهات).</value></data>
+  <data name="Admin.Notify.Push.ChannelOff" xml:space="preserve"><value>المفاتيح جاهزة، لكن قناة التنبيهات الفورية ما زالت متوقفة. شغّلها من التنبيهات &gt; القنوات لتصل التنبيهات إلى الأجهزة.</value></data>
+  <data name="Admin.Notify.Push.NoSubject" xml:space="preserve"><value>لم يُحدَّد عنوان للتواصل. ضع عنوان mailto: أو https:// في «جهة اتصال التنبيهات (subject)» أدناه: قد ترفض خدمات التنبيهات الرسائل من دونه.</value></data>
+  <data name="Admin.Notify.Push.Test.Title" xml:space="preserve"><value>أرسل تجربة إليّ</value></data>
+  <data name="Admin.Notify.Push.Test.Help" xml:space="preserve"><value>يرسل تنبيهًا فوريًا حقيقيًا إلى أجهزة حساب الموقع الذي سجّلت الدخول به، عبر مسار التنبيهات المعتاد.</value></data>
+  <data name="Admin.Notify.Push.Test.Button" xml:space="preserve"><value>أرسل تجربة إليّ</value></data>
+  <data name="Admin.Notify.Push.Test.Sent" xml:space="preserve"><value>أُرسلت التجربة: استلمها {0} من {1} أجهزة.</value></data>
+  <data name="Admin.Notify.Push.Test.None" xml:space="preserve"><value>لم يستلم أي جهاز التجربة ({0} من {1}). شغّل التنبيهات لهذا الحساب من صفحة التنبيهات أولًا.</value></data>
+  <data name="Admin.Notify.Push.Test.Wait" xml:space="preserve"><value>أُرسلت تجربة قبل لحظات. انتظر دقيقة ثم حاول مرة أخرى.</value></data>
+  <data name="Admin.Notify.Push.Test.Off" xml:space="preserve"><value>التنبيهات الفورية متوقفة أو بلا مفاتيح، فلم تُرسل أي تجربة.</value></data>
+  <data name="Admin.Notify.Push.Test.NoAccount" xml:space="preserve"><value>سجّلت الدخول بكلمة مرور الإدارة فقط. سجّل الدخول بحساب الموقع لترسل تجربة إلى أجهزتك.</value></data>
+  <data name="Notify.Error.VapidSubject" xml:space="preserve"><value>استخدم عنوانًا يبدأ بـ mailto: أو https://، أو اتركه فارغًا.</value></data>
+  <data name="Notify.Setting.PushVapidPublic" xml:space="preserve"><value>المفتاح العام للتنبيهات الفورية</value></data>
+  <data name="Notify.Setting.PushVapidPublic.Help" xml:space="preserve"><value>النصف العام من زوج مفاتيح الموقع. تحتاجه المتصفحات للاشتراك. استخدم «إنشاء المفاتيح» بدل كتابته.</value></data>
+  <data name="Notify.Setting.PushVapidPrivate" xml:space="preserve"><value>المفتاح الخاص للتنبيهات الفورية</value></data>
+  <data name="Notify.Setting.PushVapidPrivate.Help" xml:space="preserve"><value>النصف الخاص. يُحفظ مشفّرًا ولا يُعرض أبدًا. اتركه فارغًا للإبقاء على المفتاح الحالي؛ «إنشاء المفاتيح» يملؤه.</value></data>
+  <data name="Notify.Setting.PushVapidSubject" xml:space="preserve"><value>جهة اتصال التنبيهات (subject)</value></data>
+  <data name="Notify.Setting.PushVapidSubject.Help" xml:space="preserve"><value>عنوان mailto: أو https:// تستطيع خدمات التنبيهات الوصول إليك عليه. الفارغ يعني عنوان الموقع نفسه.</value></data>
+  <data name="Notify.Setting.PushAllowedHosts" xml:space="preserve"><value>خدمات التنبيهات المسموحة</value></data>
+  <data name="Notify.Setting.PushAllowedHosts.Help" xml:space="preserve"><value>لا يُقبل عنوان تنبيهات المتصفح إلا إذا كان مضيفه واحدًا من هذه (وتُحتسب النطاقات الفرعية). هذا يمنع استخدام الخادم لإرسال طلبات إلى مواقع أخرى.</value></data>
+  <data name="Notify.Setting.PushMaxPerUser" xml:space="preserve"><value>الأجهزة لكل مستخدم</value></data>
+  <data name="Notify.Setting.PushMaxPerUser.Help" xml:space="preserve"><value>أكثر عدد من الأجهزة يمكن لمستخدم واحد امتلاكه. الجهاز الجديد يحلّ محل الأقدم.</value></data>
+  <data name="Notify.Setting.PushSubscribePerHour" xml:space="preserve"><value>تسجيلات الأجهزة في الساعة</value></data>
+  <data name="Notify.Setting.PushSubscribePerHour.Help" xml:space="preserve"><value>كم مرة يستطيع زائر واحد إضافة جهاز أو تجديده خلال ساعة.</value></data>
+  <data name="Notify.Setting.PushTestCooldown" xml:space="preserve"><value>المدة بين تنبيهين تجريبيين</value></data>
+  <data name="Notify.Setting.PushTestCooldown.Help" xml:space="preserve"><value>كم ينتظر المستخدم بين ضغطتين على «أرسل تجربة» (0 = بلا انتظار).</value></data>
+  <data name="Notify.Setting.PushMaxTtl" xml:space="preserve"><value>مدة بقاء التنبيه</value></data>
+  <data name="Notify.Setting.PushMaxTtl.Help" xml:space="preserve"><value>كم تحتفظ خدمة التنبيهات بالرسالة لجهاز غير متصل قبل إسقاطها.</value></data>
+  <data name="Notify.Setting.PushUrgency" xml:space="preserve"><value>درجة استعجال التنبيه</value></data>
+  <data name="Notify.Setting.PushUrgency.Help" xml:space="preserve"><value>تلميح الاستعجال المرسل مع كل تنبيه: very-low أو low أو normal أو high. قد تؤخر الهواتف الرسائل قليلة الاستعجال لتوفير البطارية.</value></data>
+  <data name="Notify.Setting.PushMaxTitle" xml:space="preserve"><value>طول عنوان التنبيه</value></data>
+  <data name="Notify.Setting.PushMaxTitle.Help" xml:space="preserve"><value>العناوين الأطول تُقطع عند كلمة.</value></data>
+  <data name="Notify.Setting.PushMaxBody" xml:space="preserve"><value>طول نص التنبيه</value></data>
+  <data name="Notify.Setting.PushMaxBody.Help" xml:space="preserve"><value>النص الأطول يُقطع عند كلمة.</value></data>
+  <data name="Notify.Setting.PushHideDetails" xml:space="preserve"><value>إخفاء التفاصيل على كل شاشات القفل</value></data>
+  <data name="Notify.Setting.PushHideDetails.Help" xml:space="preserve"><value>عند التشغيل يقول كل تنبيه فقط «لديك تنبيه جديد» للجميع. ويستطيع المستخدمون طلب ذلك لأنفسهم أيضًا.</value></data>
+  <data name="Notify.Setting.PushJwtHours" xml:space="preserve"><value>مدة صلاحية رمز التنبيهات</value></data>
+  <data name="Notify.Setting.PushJwtHours.Help" xml:space="preserve"><value>كم تبقى صلاحية الرمز الموقّع (ترفض خدمات التنبيهات أكثر من 24 ساعة).</value></data>
+  <data name="Notify.Setting.PushMaxEndpoint" xml:space="preserve"><value>أطول عنوان تنبيهات</value></data>
+  <data name="Notify.Setting.PushMaxEndpoint.Help" xml:space="preserve"><value>يُرفض عنوان التنبيهات الأطول من هذا.</value></data>
+  <data name="Notify.Push.Test.Title" xml:space="preserve"><value>تنبيه تجريبي</value></data>
+  <data name="Notify.Push.Test.Body" xml:space="preserve"><value>التنبيهات تعمل على هذا الجهاز.</value></data>
+  <data name="Notify.Device.Title" xml:space="preserve"><value>هذا الجهاز</value></data>
+  <data name="Notify.Device.Checking" xml:space="preserve"><value>جارٍ فحص هذا الجهاز...</value></data>
+  <data name="Notify.Device.Unsupported" xml:space="preserve"><value>لا يستطيع هذا المتصفح استقبال التنبيهات الفورية. ما زال بإمكانك قراءة التنبيهات هنا.</value></data>
+  <data name="Notify.Device.IosInstall" xml:space="preserve"><value>على الآيفون، أضف هذا الموقع إلى الشاشة الرئيسية أولًا ثم شغّل التنبيهات.</value></data>
+  <data name="Notify.Device.IosHow" xml:space="preserve"><value>كيف</value></data>
+  <data name="Notify.Device.IosSteps" xml:space="preserve"><value>اضغط زر المشاركة، واختر «إضافة إلى الشاشة الرئيسية»، ثم افتح الموقع من الشاشة الرئيسية وعد إلى هذه الصفحة.</value></data>
+  <data name="Notify.Device.SiteOff" xml:space="preserve"><value>التنبيهات الفورية متوقفة على هذا الموقع حاليًا. ما زال بإمكانك قراءة التنبيهات هنا.</value></data>
+  <data name="Notify.Device.Ask" xml:space="preserve"><value>استقبل التنبيهات على هذا الجهاز حتى والموقع مغلق.</value></data>
+  <data name="Notify.Device.TurnOn" xml:space="preserve"><value>شغّل التنبيهات على هذا الجهاز</value></data>
+  <data name="Notify.Device.Explain" xml:space="preserve"><value>اختر ما تريد في الأسفل، ثم اسمح به في متصفحك.</value></data>
+  <data name="Notify.Device.Continue" xml:space="preserve"><value>متابعة</value></data>
+  <data name="Notify.Device.Blocked" xml:space="preserve"><value>التنبيهات محظورة في إعدادات المتصفح. اسمح بها لهذا الموقع ثم عد إلى هنا.</value></data>
+  <data name="Notify.Device.On" xml:space="preserve"><value>التنبيهات تعمل على هذا الجهاز.</value></data>
+  <data name="Notify.Device.SendTest" xml:space="preserve"><value>أرسل تجربة</value></data>
+  <data name="Notify.Device.TurnOff" xml:space="preserve"><value>إيقاف</value></data>
+  <data name="Notify.Device.Working" xml:space="preserve"><value>جارٍ العمل...</value></data>
+  <data name="Notify.Device.TestSent" xml:space="preserve"><value>أُرسلت التجربة. يجب أن تصل بعد لحظات.</value></data>
+  <data name="Notify.Device.TestWait" xml:space="preserve"><value>انتظر دقيقة قبل إرسال تجربة أخرى.</value></data>
+  <data name="Notify.Device.TestNone" xml:space="preserve"><value>تعذّر تسليم التجربة. جرّب إيقاف التنبيهات ثم تشغيلها.</value></data>
+  <data name="Notify.Device.Failed" xml:space="preserve"><value>تعذّر تشغيل التنبيهات. حاول مرة أخرى.</value></data>
+  <data name="Notify.Device.Off" xml:space="preserve"><value>التنبيهات متوقفة على هذا الجهاز.</value></data>
+  <data name="Notify.Device.List.Title" xml:space="preserve"><value>أجهزتك</value></data>
+  <data name="Notify.Device.List.Empty" xml:space="preserve"><value>لا توجد أجهزة بعد.</value></data>
+  <data name="Notify.Device.LastWorked" xml:space="preserve"><value>آخر مرة عمل</value></data>
+  <data name="Notify.Device.NeverWorked" xml:space="preserve"><value>لم يُستخدم بعد</value></data>
+  <data name="Notify.Device.Stale" xml:space="preserve"><value>عليه تشغيل التنبيهات من جديد</value></data>
+  <data name="Notify.Device.Remove" xml:space="preserve"><value>إزالة</value></data>
+  <data name="Notify.Device.Unnamed" xml:space="preserve"><value>جهاز غير معروف</value></data>
+  <data name="Notify.Device.Max" xml:space="preserve"><value>حتى {0} أجهزة. الجهاز الجديد يحلّ محل الأقدم.</value></data>
+  <data name="Notify.Device.Install" xml:space="preserve"><value>تثبيت التطبيق</value></data>
   <data name="Settings.GroupName.sharechat" xml:space="preserve"><value>نسخ للدردشة</value></data>
   <data name="Settings.ShareChat.Enabled" xml:space="preserve"><value>تفعيل النسخ للدردشة</value></data>
   <data name="Settings.ShareChat.EnabledHelp" xml:space="preserve"><value>تُظهر أزرار النسخ للدردشة وتقدّم نصّها. عند الإيقاف تختفي كل الأزرار.</value></data>

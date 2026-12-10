@@ -6219,6 +6219,97 @@ After it works you can change your name back.</value></data>
   <data name="Settings.Privacy.ContactText" xml:space="preserve"><value>Contact line on the privacy page</value></data>
   <data name="Settings.Privacy.ContactTextHelp" xml:space="preserve"><value>An object of language code to text, for example {"en": "Write to us at ...", "ar": "..."}. A language with no entry shows no line. Up to 500 characters each.</value></data>
   <data name="Settings.Privacy.ContactTextInvalid" xml:space="preserve"><value>This must be an object of language code to text, each text at most 500 characters.</value></data>
+  <data name="Feature.notifications.push.Name" xml:space="preserve"><value>Push alerts</value></data>
+  <data name="Feature.notifications.push.Description" xml:space="preserve"><value>Turning on push alerts for a device: the choice to get a notification on your phone or computer when a code drops or your lineup is posted.</value></data>
+  <data name="Admin.Tab.NotifyPush" xml:space="preserve"><value>Web push</value></data>
+  <data name="Page.admin-notifypush.Words" xml:space="preserve"><value>web push, push keys, vapid, devices, browser alerts</value></data>
+  <data name="Admin.Notify.Push.Title" xml:space="preserve"><value>Web push</value></data>
+  <data name="Admin.Notify.Push.Heading" xml:space="preserve"><value>Web push</value></data>
+  <data name="Admin.Notify.Push.Help" xml:space="preserve"><value>Push alerts reach a phone or computer even when the site is closed. Generate the keys here, switch the Web push channel on in Channels, and signed-in users can turn alerts on from their Notifications page.</value></data>
+  <data name="Admin.Notify.Push.Generated" xml:space="preserve"><value>New push keys were made. Devices that used the old keys must turn alerts on again.</value></data>
+  <data name="Admin.Notify.Push.KeyBroken" xml:space="preserve"><value>The stored push keys can't be used (the private key is missing or does not match the public key). Generate new keys.</value></data>
+  <data name="Admin.Notify.Push.Stale" xml:space="preserve"><value>{0} devices need to turn alerts on again (they were made for older keys).</value></data>
+  <data name="Admin.Notify.Push.Keys" xml:space="preserve"><value>Push keys</value></data>
+  <data name="Admin.Notify.Push.PublicKey" xml:space="preserve"><value>Public key</value></data>
+  <data name="Admin.Notify.Push.Fingerprint" xml:space="preserve"><value>Key fingerprint</value></data>
+  <data name="Admin.Notify.Push.Devices" xml:space="preserve"><value>{0} devices registered</value></data>
+  <data name="Admin.Notify.Push.PrivateHidden" xml:space="preserve"><value>The private key is stored encrypted. It is never shown, exported or sent to a browser.</value></data>
+  <data name="Admin.Notify.Push.NoKeys" xml:space="preserve"><value>No push keys yet. Push cannot work until you generate them.</value></data>
+  <data name="Admin.Notify.Push.Generate" xml:space="preserve"><value>Generate keys</value></data>
+  <data name="Admin.Notify.Push.Regenerate" xml:space="preserve"><value>Generate new keys</value></data>
+  <data name="Admin.Notify.Push.Regenerate.Ask" xml:space="preserve"><value>This turns off every device's alerts until they reopen the site. Continue?</value></data>
+  <data name="Admin.Notify.Push.RegenerateHelp" xml:space="preserve"><value>New keys replace the old ones. Every registered device then has to turn alerts on again (a signed-in user's page does this silently if the browser still allows alerts).</value></data>
+  <data name="Admin.Notify.Push.ChannelOff" xml:space="preserve"><value>Keys are ready, but the Web push channel is still off. Switch it on under Notifications &gt; Channels so devices can get alerts.</value></data>
+  <data name="Admin.Notify.Push.NoSubject" xml:space="preserve"><value>No contact address is set. Put a mailto: or https:// address in "Push contact (subject)" below: push services may refuse messages without one.</value></data>
+  <data name="Admin.Notify.Push.Test.Title" xml:space="preserve"><value>Send test to me</value></data>
+  <data name="Admin.Notify.Push.Test.Help" xml:space="preserve"><value>Sends a real push to the devices of the site account you are signed in with, through the normal push path.</value></data>
+  <data name="Admin.Notify.Push.Test.Button" xml:space="preserve"><value>Send test to me</value></data>
+  <data name="Admin.Notify.Push.Test.Sent" xml:space="preserve"><value>Test sent: {0} of {1} devices took it.</value></data>
+  <data name="Admin.Notify.Push.Test.None" xml:space="preserve"><value>No device took the test ({0} of {1}). Turn alerts on for this account on the Notifications page first.</value></data>
+  <data name="Admin.Notify.Push.Test.Wait" xml:space="preserve"><value>A test was sent a moment ago. Wait a minute and try again.</value></data>
+  <data name="Admin.Notify.Push.Test.Off" xml:space="preserve"><value>Push is off or has no keys, so no test was sent.</value></data>
+  <data name="Admin.Notify.Push.Test.NoAccount" xml:space="preserve"><value>You are signed in with the admin password only. Sign in with your site account to send a test to your own devices.</value></data>
+  <data name="Notify.Error.VapidSubject" xml:space="preserve"><value>Use an address that starts with mailto: or https://, or leave it empty.</value></data>
+  <data name="Notify.Setting.PushVapidPublic" xml:space="preserve"><value>Push public key</value></data>
+  <data name="Notify.Setting.PushVapidPublic.Help" xml:space="preserve"><value>The public half of the site's push key pair. Browsers need it to subscribe. Use Generate keys rather than typing it.</value></data>
+  <data name="Notify.Setting.PushVapidPrivate" xml:space="preserve"><value>Push private key</value></data>
+  <data name="Notify.Setting.PushVapidPrivate.Help" xml:space="preserve"><value>The private half. It is stored encrypted and never shown. Leave it blank to keep the current key; Generate keys fills it.</value></data>
+  <data name="Notify.Setting.PushVapidSubject" xml:space="preserve"><value>Push contact (subject)</value></data>
+  <data name="Notify.Setting.PushVapidSubject.Help" xml:space="preserve"><value>A mailto: or https:// address the push services can reach you at. Empty uses the site's own address.</value></data>
+  <data name="Notify.Setting.PushAllowedHosts" xml:space="preserve"><value>Allowed push services</value></data>
+  <data name="Notify.Setting.PushAllowedHosts.Help" xml:space="preserve"><value>A browser's push address is only accepted when its host is one of these (subdomains count). This stops the server being used to send requests to other sites.</value></data>
+  <data name="Notify.Setting.PushMaxPerUser" xml:space="preserve"><value>Devices per user</value></data>
+  <data name="Notify.Setting.PushMaxPerUser.Help" xml:space="preserve"><value>The most devices one user can have. A new device replaces the oldest.</value></data>
+  <data name="Notify.Setting.PushSubscribePerHour" xml:space="preserve"><value>Device sign-ups per hour</value></data>
+  <data name="Notify.Setting.PushSubscribePerHour.Help" xml:space="preserve"><value>How many times one visitor can add or renew a device in an hour.</value></data>
+  <data name="Notify.Setting.PushTestCooldown" xml:space="preserve"><value>Time between test pushes</value></data>
+  <data name="Notify.Setting.PushTestCooldown.Help" xml:space="preserve"><value>How long a user waits between two "Send a test" presses (0 = no wait).</value></data>
+  <data name="Notify.Setting.PushMaxTtl" xml:space="preserve"><value>Push lifetime</value></data>
+  <data name="Notify.Setting.PushMaxTtl.Help" xml:space="preserve"><value>How long a push service keeps a message for a device that is offline before dropping it.</value></data>
+  <data name="Notify.Setting.PushUrgency" xml:space="preserve"><value>Push urgency</value></data>
+  <data name="Notify.Setting.PushUrgency.Help" xml:space="preserve"><value>The urgency hint sent with every push: very-low, low, normal or high. Phones may delay low urgency messages to save battery.</value></data>
+  <data name="Notify.Setting.PushMaxTitle" xml:space="preserve"><value>Push title length</value></data>
+  <data name="Notify.Setting.PushMaxTitle.Help" xml:space="preserve"><value>Longer titles are cut at a word.</value></data>
+  <data name="Notify.Setting.PushMaxBody" xml:space="preserve"><value>Push body length</value></data>
+  <data name="Notify.Setting.PushMaxBody.Help" xml:space="preserve"><value>Longer text is cut at a word.</value></data>
+  <data name="Notify.Setting.PushHideDetails" xml:space="preserve"><value>Hide details on every lock screen</value></data>
+  <data name="Notify.Setting.PushHideDetails.Help" xml:space="preserve"><value>When on, every push says only "You have a new alert", for everyone. Users can also ask for this themselves.</value></data>
+  <data name="Notify.Setting.PushJwtHours" xml:space="preserve"><value>Push token lifetime</value></data>
+  <data name="Notify.Setting.PushJwtHours.Help" xml:space="preserve"><value>How long a signed push token is valid (push services reject more than 24 hours).</value></data>
+  <data name="Notify.Setting.PushMaxEndpoint" xml:space="preserve"><value>Longest push address</value></data>
+  <data name="Notify.Setting.PushMaxEndpoint.Help" xml:space="preserve"><value>A push address longer than this is refused.</value></data>
+  <data name="Notify.Push.Test.Title" xml:space="preserve"><value>Test alert</value></data>
+  <data name="Notify.Push.Test.Body" xml:space="preserve"><value>Alerts work on this device.</value></data>
+  <data name="Notify.Device.Title" xml:space="preserve"><value>This device</value></data>
+  <data name="Notify.Device.Checking" xml:space="preserve"><value>Checking this device...</value></data>
+  <data name="Notify.Device.Unsupported" xml:space="preserve"><value>This browser can't receive push alerts. You can still read alerts here.</value></data>
+  <data name="Notify.Device.IosInstall" xml:space="preserve"><value>On iPhone, add this site to your Home Screen first, then turn alerts on.</value></data>
+  <data name="Notify.Device.IosHow" xml:space="preserve"><value>How</value></data>
+  <data name="Notify.Device.IosSteps" xml:space="preserve"><value>Tap the Share button, choose Add to Home Screen, then open the site from your Home Screen and come back to this page.</value></data>
+  <data name="Notify.Device.SiteOff" xml:space="preserve"><value>Push alerts are switched off on this site for now. You can still read alerts here.</value></data>
+  <data name="Notify.Device.Ask" xml:space="preserve"><value>Get alerts on this device, even when the site is closed.</value></data>
+  <data name="Notify.Device.TurnOn" xml:space="preserve"><value>Turn on alerts on this device</value></data>
+  <data name="Notify.Device.Explain" xml:space="preserve"><value>Pick what you want below, then allow it in your browser.</value></data>
+  <data name="Notify.Device.Continue" xml:space="preserve"><value>Continue</value></data>
+  <data name="Notify.Device.Blocked" xml:space="preserve"><value>Alerts are blocked in your browser settings. Allow them for this site, then come back.</value></data>
+  <data name="Notify.Device.On" xml:space="preserve"><value>Alerts are on for this device.</value></data>
+  <data name="Notify.Device.SendTest" xml:space="preserve"><value>Send a test</value></data>
+  <data name="Notify.Device.TurnOff" xml:space="preserve"><value>Turn off</value></data>
+  <data name="Notify.Device.Working" xml:space="preserve"><value>Working...</value></data>
+  <data name="Notify.Device.TestSent" xml:space="preserve"><value>Test sent. It should arrive in a moment.</value></data>
+  <data name="Notify.Device.TestWait" xml:space="preserve"><value>Please wait a minute before sending another test.</value></data>
+  <data name="Notify.Device.TestNone" xml:space="preserve"><value>The test could not be delivered. Try turning alerts off and on again.</value></data>
+  <data name="Notify.Device.Failed" xml:space="preserve"><value>Could not turn alerts on. Try again.</value></data>
+  <data name="Notify.Device.Off" xml:space="preserve"><value>Alerts are off for this device.</value></data>
+  <data name="Notify.Device.List.Title" xml:space="preserve"><value>Your devices</value></data>
+  <data name="Notify.Device.List.Empty" xml:space="preserve"><value>No devices yet.</value></data>
+  <data name="Notify.Device.LastWorked" xml:space="preserve"><value>Last worked</value></data>
+  <data name="Notify.Device.NeverWorked" xml:space="preserve"><value>Not used yet</value></data>
+  <data name="Notify.Device.Stale" xml:space="preserve"><value>Needs to turn alerts on again</value></data>
+  <data name="Notify.Device.Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Notify.Device.Unnamed" xml:space="preserve"><value>Unknown device</value></data>
+  <data name="Notify.Device.Max" xml:space="preserve"><value>Up to {0} devices. A new one replaces the oldest.</value></data>
+  <data name="Notify.Device.Install" xml:space="preserve"><value>Install app</value></data>
   <data name="Settings.GroupName.sharechat" xml:space="preserve"><value>Copy for chat</value></data>
   <data name="Settings.ShareChat.Enabled" xml:space="preserve"><value>Copy for chat on</value></data>
   <data name="Settings.ShareChat.EnabledHelp" xml:space="preserve"><value>Shows the Copy for chat buttons and serves their text. Off hides every button and the endpoint.</value></data>

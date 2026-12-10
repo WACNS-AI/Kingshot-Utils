@@ -82,7 +82,9 @@ public sealed partial class NotificationUnitTests
     {
         var mine = SettingsCatalog.All.Where(d => d.Key.StartsWith("notify.", StringComparison.Ordinal)).ToList();
         Assert.True(mine.Count > 150);
-        Assert.All(mine, d => Assert.False(d.Sensitive));
+        // The one secret is the VAPID private key (S6-4): Sensitive, so never shown or exported, and empty until the owner generates it.
+        Assert.Equal(["notify.push.vapid_private_key_protected"], mine.Where(d => d.Sensitive).Select(d => d.Key));
+        Assert.All(mine.Where(d => d.Sensitive), d => Assert.Equal("", d.Default));
         Assert.Empty(SettingsCatalogTests_Problems(mine));
         Assert.Equal(false, SettingsCatalog.Find("notify.channel.push.enabled").Default);
         Assert.Equal(true, SettingsCatalog.Find("notify.channel.inapp.enabled").Default);
