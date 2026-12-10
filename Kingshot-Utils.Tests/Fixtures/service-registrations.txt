@@ -91,6 +91,8 @@ Kingshot_Utils.DomainEvents.IDomainEventPublisher
     Singleton Kingshot_Utils.DomainEvents.InProcessDomainEventPublisher
 Kingshot_Utils.Features.Access.BrowseOtherGate
     Scoped Kingshot_Utils.Features.Access.BrowseOtherGate
+Kingshot_Utils.Features.Access.FeatureAcceptanceStore
+    Singleton Kingshot_Utils.Features.Access.FeatureAcceptanceStore
 Kingshot_Utils.Features.Access.FeatureAccessStore
     Singleton Kingshot_Utils.Features.Access.FeatureAccessStore
 Kingshot_Utils.Features.Access.IAccessService

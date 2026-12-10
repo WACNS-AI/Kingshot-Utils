@@ -96,6 +96,7 @@ public static class DataGroups
         "auth_providers",
         "data_protection_keys",
         "feature_access",
+        "feature_acceptance",
         "app_flags",
         "ip_blocks",
         "roles",
