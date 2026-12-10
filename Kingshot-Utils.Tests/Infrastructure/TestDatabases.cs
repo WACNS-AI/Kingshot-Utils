@@ -223,12 +223,10 @@ internal static partial class TestDatabases
                 return false;
             }
 
-            if (
-                t.Shape.Contains("FULLTEXT", StringComparison.Ordinal)
-                && Scalar<long>(conn, $"SELECT EXISTS (SELECT 1 FROM `{name}`.`{t.Name}`)") == 1
-            )
+            if (t.Shape.Contains("FULLTEXT", StringComparison.Ordinal))
             {
-                // A full-text index keeps deleted rows until it is optimized, so a used one is rebuilt rather than emptied.
+                // Empty is not clean: TRUNCATE recreates the index with the session's stopword setting, which SHOW CREATE TABLE cannot show.
+                // A full-text index also keeps deleted rows until it is optimized, so it is always rebuilt rather than emptied.
                 sql.Append($"DROP TABLE `{t.Name}`;").Append(t.CreateSql).Append(';');
                 continue;
             }

@@ -8027,38 +8027,6 @@
     gap: var(--k-space-5);
   }
 
-  .k-meter-row {
-    display: grid;
-    grid-template-columns: 5.5rem 1fr 4rem;
-    align-items: center;
-    gap: var(--k-space-3);
-    padding-block: var(--k-space-2);
-  }
-
-  .k-meter {
-    block-size: 0.5rem;
-    overflow: hidden;
-    border-radius: var(--k-radius-pill);
-    background: var(--k-line);
-  }
-
-  .k-meter-bar {
-    display: block;
-    inline-size: var(--fill, 0%);
-    block-size: 100%;
-    border-radius: inherit;
-    background: linear-gradient(90deg, var(--k-accent), var(--k-accent-2));
-  }
-
-  [dir="rtl"] .k-meter-bar {
-    background: linear-gradient(270deg, var(--k-accent), var(--k-accent-2));
-  }
-
-  .k-meter-value {
-    text-align: end;
-    font-weight: 600;
-  }
-
   .k-kingdom-folds {
     display: grid;
     gap: var(--k-space-3);
@@ -8132,6 +8100,140 @@
     block-size: 0.7em;
     border-radius: 2px;
     background: var(--ally, var(--k-series-1));
+  }
+
+  /* The kingdom page's top lists, composition bar, verdict lines and ring block (S4-f). */
+  .k-kingdom-tops {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: var(--k-space-4);
+  }
+
+  .k-kingdom-subhead {
+    font-size: var(--k-text-sm);
+    color: var(--k-text-2);
+    margin-block: 0 var(--k-space-2);
+  }
+
+  .k-kingdom-top {
+    list-style: none;
+    margin: 0 0 var(--k-space-2);
+    padding: 0;
+    display: grid;
+    gap: var(--k-space-1);
+  }
+
+  .k-kingdom-top li {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr auto auto;
+    align-items: baseline;
+    gap: var(--k-space-2);
+  }
+
+  .k-kingdom-top__name {
+    overflow-wrap: anywhere;
+  }
+
+  .k-kingdom-top__tag,
+  .k-kingdom-top__score {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-kingdom-verdicts {
+    margin: 0;
+    padding-inline-start: var(--k-space-4);
+    display: grid;
+    gap: var(--k-space-1);
+  }
+
+  .k-kingdom-chips {
+    margin-block: var(--k-space-2) 0;
+  }
+
+  .k-kingdom-chips-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--k-space-2);
+    align-items: center;
+  }
+
+  .k-kingdom-ring {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-4);
+  }
+
+  .k-comp {
+    display: flex;
+    block-size: 0.75rem;
+    overflow: hidden;
+    border-radius: var(--k-radius-pill);
+    background: var(--k-line);
+  }
+
+  .k-comp__seg {
+    flex-basis: 0;
+    background: var(--k-comp-c, var(--k-series-1));
+  }
+
+  .k-comp__legend {
+    list-style: none;
+    margin: var(--k-space-2) 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--k-space-2) var(--k-space-4);
+  }
+
+  .k-comp__key {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--k-space-1);
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-comp__key::before {
+    content: "";
+    inline-size: 0.6em;
+    block-size: 0.6em;
+    border-radius: 2px;
+    background: var(--k-comp-c, var(--k-series-1));
+    align-self: center;
+  }
+
+  /* The kingdoms list's filter form (S4-f): a wrapping row of fields, and one fieldset per range. */
+  .k-kingdom-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--k-space-3);
+    margin-block: var(--k-space-3);
+  }
+
+  .k-kingdom-filters__range {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--k-space-2);
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .k-kingdom-filters__range legend {
+    font-size: var(--k-text-sm);
+    color: var(--k-text-2);
+  }
+
+  .k-kingdom-filters__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--k-space-3);
   }
 }
 /* KvK pages (Features/Kvk/Views): the matchup board (scores, countdown, phase bar), prep days, head to head, the kingdom form and

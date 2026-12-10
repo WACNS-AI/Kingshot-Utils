@@ -4387,6 +4387,69 @@
   <data name="Settings.Error.UnknownBoard" xml:space="preserve"><value>هذه ليست لوحة متصدرين للحكام.</value></data>
   <data name="Scout.Kingdom.Group.OtherBoards" xml:space="preserve"><value>لوحات أخرى</value></data>
   <data name="Kingdoms.TopN" xml:space="preserve"><value>أقوى {0} حكام</value></data>
+  <data name="Kingdoms.Verdicts" xml:space="preserve"><value>ما يلفت النظر</value></data>
+  <data name="Kingdoms.TopTitle" xml:space="preserve"><value>أقوى التحالفات واللاعبين</value></data>
+  <data name="Kingdoms.TopAlliances" xml:space="preserve"><value>أقوى التحالفات</value></data>
+  <data name="Kingdoms.TopPlayers" xml:space="preserve"><value>أقوى اللاعبين</value></data>
+  <data name="Kingdoms.SeeBoard" xml:space="preserve"><value>عرض اللوحة كاملة</value></data>
+  <data name="Kingdoms.Composition" xml:space="preserve"><value>تركيبة القوة</value></data>
+  <data name="Kingdoms.CompositionCaption" xml:space="preserve"><value>مجموع الأجزاء {0}؛ قوة المملكة {1}.</value></data>
+  <data name="Kingdoms.Part.hero" xml:space="preserve"><value>قوة الأبطال</value></data>
+  <data name="Kingdoms.Part.troop" xml:space="preserve"><value>قوة القوات</value></data>
+  <data name="Kingdoms.Part.building" xml:space="preserve"><value>قوة المباني</value></data>
+  <data name="Kingdoms.Part.research" xml:space="preserve"><value>قوة الأبحاث</value></data>
+  <data name="Kingdoms.Part.pet" xml:space="preserve"><value>قوة الحيوانات الأليفة</value></data>
+  <data name="Kingdoms.Part.master" xml:space="preserve"><value>قوة الماستر</value></data>
+  <data name="Kingdoms.PartsMissing" xml:space="preserve"><value>غير متاح من المصدر: {0}.</value></data>
+  <data name="Kingdoms.RingLabel" xml:space="preserve"><value>يملك أقوى {0} حاكمًا {1} من قوة المملكة</value></data>
+  <data name="Kingdoms.RingSmall" xml:space="preserve"><value>أقوى {0}</value></data>
+  <data name="Kingdoms.KvkOpponent" xml:space="preserve"><value>خصم تحالف الممالك: K{0}</value></data>
+  <data name="Kingdoms.Divisions" xml:space="preserve"><value>أقسام مركز المدينة</value></data>
+  <data name="Kingdoms.DivisionPrefix" xml:space="preserve"><value>مركز المدينة</value></data>
+  <data name="Kingdoms.DivisionCoverage" xml:space="preserve"><value>استنادًا إلى {0} من أصل {1} لاعبًا نتابعهم.</value></data>
+  <data name="Kingdoms.DivisionCoverageNoTotal" xml:space="preserve"><value>استنادًا إلى {0} لاعبًا نتابعهم.</value></data>
+  <data name="Settings.Def.kingdom.top_alliances_shown.Label" xml:space="preserve"><value>عدد التحالفات الأقوى المعروضة</value></data>
+  <data name="Settings.Def.kingdom.top_alliances_shown.Help" xml:space="preserve"><value>كم تحالفًا تعرض صفحة المملكة من لوحة قوة التحالفات.</value></data>
+  <data name="Settings.Def.kingdom.top_players_shown.Label" xml:space="preserve"><value>عدد اللاعبين الأقوى المعروضين</value></data>
+  <data name="Settings.Def.kingdom.top_players_shown.Help" xml:space="preserve"><value>كم لاعبًا تعرض صفحة المملكة من لوحة القوة الشخصية.</value></data>
+  <data name="Settings.Def.kingdom.composition_parts.Label" xml:space="preserve"><value>أجزاء تركيبة القوة</value></data>
+  <data name="Settings.Def.kingdom.composition_parts.Help" xml:space="preserve"><value>أجزاء قوة المملكة التي يعرضها شريط التركيبة بالترتيب: hero وtroop وbuilding وresearch وpet وmaster.</value></data>
+  <data name="Settings.Def.kingdom.concentration_ring_top.Label" xml:space="preserve"><value>N للحلقة الخاصة بالتركيز</value></data>
+  <data name="Settings.Def.kingdom.concentration_ring_top.Help" xml:space="preserve"><value>قيمة N للحلقة في صفحة المملكة: حصة قوة المملكة التي يملكها أقوى N حاكمًا.</value></data>
+  <data name="Kingdoms.ListFallback" xml:space="preserve"><value>الفرز والتصفية يحتاجان بياناتنا المخزنة، وما زالت قيد الإعداد.</value></data>
+  <data name="Kingdoms.FilterSearch" xml:space="preserve"><value>الاسم أو الرقم</value></data>
+  <data name="Kingdoms.SortBy" xml:space="preserve"><value>ترتيب حسب</value></data>
+  <data name="Kingdoms.Order" xml:space="preserve"><value>الاتجاه</value></data>
+  <data name="Kingdoms.Order.desc" xml:space="preserve"><value>الأعلى أولًا</value></data>
+  <data name="Kingdoms.Order.asc" xml:space="preserve"><value>الأدنى أولًا</value></data>
+  <data name="Kingdoms.Sort.power" xml:space="preserve"><value>القوة</value></data>
+  <data name="Kingdoms.Sort.players" xml:space="preserve"><value>اللاعبون</value></data>
+  <data name="Kingdoms.Sort.age" xml:space="preserve"><value>العمر بالأيام</value></data>
+  <data name="Kingdoms.Sort.growth" xml:space="preserve"><value>النمو خلال 7 أيام</value></data>
+  <data name="Kingdoms.Sort.active" xml:space="preserve"><value>النشطون خلال 30 يومًا</value></data>
+  <data name="Kingdoms.Sort.rank" xml:space="preserve"><value>ترتيب القوة</value></data>
+  <data name="Kingdoms.FilterPower" xml:space="preserve"><value>القوة</value></data>
+  <data name="Kingdoms.FilterPlayers" xml:space="preserve"><value>اللاعبون</value></data>
+  <data name="Kingdoms.FilterAge" xml:space="preserve"><value>العمر بالأيام</value></data>
+  <data name="Kingdoms.FilterActive" xml:space="preserve"><value>النشطون خلال 30 يومًا، على الأقل (%)</value></data>
+  <data name="Kingdoms.From" xml:space="preserve"><value>من</value></data>
+  <data name="Kingdoms.To" xml:space="preserve"><value>إلى</value></data>
+  <data name="Kingdoms.Apply" xml:space="preserve"><value>تطبيق</value></data>
+  <data name="Kingdoms.ClearFilters" xml:space="preserve"><value>مسح المرشحات</value></data>
+  <data name="Kingdoms.CompactHint" xml:space="preserve"><value>يمكن كتابة الأرقام بـ K أو M أو B أو T: 1.5B تعني 1,500,000,000.</value></data>
+  <data name="Kingdoms.NoMatch" xml:space="preserve"><value>لا توجد مملكة تطابق هذه المرشحات.</value></data>
+  <data name="Kingdoms.Growth7d" xml:space="preserve"><value>النمو خلال 7 أيام</value></data>
+  <data name="Kingdoms.ActivePct" xml:space="preserve"><value>النشطون خلال 30 يومًا</value></data>
+  <data name="Kingdoms.PairsWith" xml:space="preserve"><value>مقترنة مع K{0}</value></data>
+  <data name="Kingdoms.DayChip" xml:space="preserve"><value>اليوم {0}</value></data>
+  <data name="Kingdoms.StoredDay" xml:space="preserve"><value>من نسخنا المخزنة؛ أحدث يوم {0}.</value></data>
+  <data name="Kingdoms.VerdictsThin" xml:space="preserve"><value>ما زال التاريخ غير كافٍ ({0} يومًا مخزنًا)</value></data>
+  <data name="Settings.Def.kingdoms.list_min_rows.Label" xml:space="preserve"><value>عدد الممالك المخزنة قبل فرز القائمة</value></data>
+  <data name="Settings.Def.kingdoms.list_min_rows.Help" xml:space="preserve"><value>دون هذا العدد من الممالك المخزنة تعرض القائمة الصفحة المباشرة بلا فرز أو تصفية.</value></data>
+  <data name="Settings.Def.kingdoms.list_cache_seconds.Label" xml:space="preserve"><value>مدة تخزين قائمة الممالك (ثوانٍ)</value></data>
+  <data name="Settings.Def.kingdoms.list_cache_seconds.Help" xml:space="preserve"><value>المدة التي تبقى فيها قائمة الممالك المخزنة في الذاكرة قبل إعادة بنائها.</value></data>
+  <data name="Settings.Def.kingdoms.growth_basis.Label" xml:space="preserve"><value>مصدر النمو خلال 7 أيام</value></data>
+  <data name="Settings.Def.kingdoms.growth_basis.Help" xml:space="preserve"><value>snapshots: مقارنة بنسختنا المخزنة قبل أسبوع. api: ربح الـ API خلال 7 أيام. يُستخدم الآخر إذا لم يتوفر رقم الأول.</value></data>
   <data name="Admin.Sweep.Title" xml:space="preserve"><value>العرض والقواعد</value></data>
   <data name="Admin.Sweep.Help" xml:space="preserve"><value>حدود وقواعد كانت ثابتة في شيفرة الموقع. يُحفظ كل قسم على حدة.</value></data>
   <data name="Admin.Sweep.Group.home" xml:space="preserve"><value>الرئيسية</value></data>

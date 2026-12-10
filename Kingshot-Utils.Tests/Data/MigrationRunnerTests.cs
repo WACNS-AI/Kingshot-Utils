@@ -210,6 +210,7 @@ public class MigrationRunnerTests
                 "0102_user_home_visit",
                 "0104_feature_acceptance",
                 "0105_feature_use",
+                "0107_rebuild_search_fulltext",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );
