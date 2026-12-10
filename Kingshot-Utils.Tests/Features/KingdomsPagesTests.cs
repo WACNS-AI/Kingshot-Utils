@@ -139,7 +139,7 @@ public class KingdomsPagesTests
     }
 
     [Fact]
-    public async Task Kingdom_page_shows_top_lists_composition_and_verdicts_as_blocks()
+    public async Task Kingdom_page_shows_top_lists_and_composition_as_blocks()
     {
         using var f = FactoryWith(WithKingdom());
 
