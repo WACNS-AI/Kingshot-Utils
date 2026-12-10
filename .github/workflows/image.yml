@@ -411,7 +411,10 @@ jobs:
       # stay at 2 (-- xUnit.MaxParallelThreads=2): the owner's PC has far less memory. The shard plan weighs the classes
       # that run alone (TimingSensitive) by the thread count the run uses, so change it only here, in TEST_THREADS.
       # The step logs the peak memory in use, so a leak like the old file-watcher one (7 GB a process) shows up early.
+      # continue-on-error: the next step decides whether a failure stands (see there); everything else about this step is as before.
       - name: Test
+        id: tests
+        continue-on-error: true
         env:
           ConnectionStrings__TestServer: Server=127.0.0.1;Port=3306;User ID=root;Password=test
           TEST_SHARD_PLAN: ${{ github.workspace }}/TestResults/plan.txt
@@ -428,6 +431,40 @@ jobs:
           echo "Peak memory in use: $(sort -n "$RUNNER_TEMP/used-mb.txt" | tail -n 1) MB of $(free -m | awk '/^Mem:/{print $2}') MB ($TEST_THREADS threads)" \
             | tee -a "$GITHUB_STEP_SUMMARY"
           exit $status
+
+      # One re-run, only of tests named in the "Retried on CI" table of docs/ops/flaky-tests.md, and only when every failed
+      # test of the first run is named there. Anything else (an unlisted failure, no failed results at all, the variable
+      # TEST_RETRY_LISTED set to 'false') leaves the job failed. The re-run uses the same shard variables and thread count, so
+      # the shard plan is the same and the listed tests are in this shard; it has no TEST_SHARD_PLAN, so plan.txt stays as the
+      # first run wrote it, and its results file is retry.trx (check-test-shards.py and test-shard-weights.py read results.trx).
+      - name: Retry listed flaky tests
+        if: ${{ !cancelled() && steps.tests.outcome == 'failure' }}
+        env:
+          ConnectionStrings__TestServer: Server=127.0.0.1;Port=3306;User ID=root;Password=test
+          TEST_THREADS: 4
+          TEST_RETRY_LISTED: ${{ vars.TEST_RETRY_LISTED }}
+        run: |
+          if [ "$TEST_RETRY_LISTED" = "false" ]; then
+            echo "::error::Tests failed, and the retry of listed flaky tests is off (TEST_RETRY_LISTED=false)"
+            exit 1
+          fi
+          if [ ! -f TestResults/results.trx ]; then
+            echo "::error::No results file from the first run: not retrying"
+            exit 1
+          fi
+          filter=$(python3 scripts/ci/flaky-retry.py plan TestResults/results.trx docs/ops/flaky-tests.md) || {
+            echo "$filter"
+            echo "::error::$filter"
+            exit 1
+          }
+          names=$(echo "$filter" | sed 's/FullyQualifiedName=//g' | tr '|' ';')
+          echo "Retrying: $names"
+          dotnet test Kingshot-Utils.Tests/bin/Release/net10.0/Kingshot-Utils.Tests.dll \
+            --filter "$filter" \
+            --logger "trx;LogFileName=retry.trx" --results-directory TestResults/retry \
+            -- xUnit.MaxParallelThreads=$TEST_THREADS
+          python3 scripts/ci/flaky-retry.py verify TestResults/retry/retry.trx "$names"
+          echo "Flaky retry (shard ${{ matrix.shard }}): $names failed, passed on re-run, see docs/ops/flaky-tests.md" >> "$GITHUB_STEP_SUMMARY"
 
       # Every test the assembly has, listed by an unsharded discovery: what the test job checks the shards against.
       - name: List every test
