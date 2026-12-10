@@ -872,6 +872,7 @@
   <data name="Admin.Data.Outcome.nokey" xml:space="preserve"><value>لا يوجد مفتاح متاح</value></data>
   <data name="Admin.Data.Outcome.blocked" xml:space="preserve"><value>محجوب</value></data>
   <data name="Admin.Tab.Access" xml:space="preserve"><value>صلاحيات الميزات</value></data>
+  <data name="Admin.Tab.Ledger" xml:space="preserve"><value>سجل التشغيل</value></data>
   <data name="Admin.AccessPanel.Title" xml:space="preserve"><value>صلاحيات الميزات</value></data>
   <data name="Admin.Access.ListTitle" xml:space="preserve"><value>من يستطيع استخدام ماذا</value></data>
   <data name="Admin.Access.Help" xml:space="preserve"><value>اختر الجمهور لكل ميزة. يسري التغيير عند الطلب التالي. بصفتك المالك تستطيع استخدام كل الميزات إلا ما أُوقف تمامًا.</value></data>
@@ -894,6 +895,31 @@
   <data name="Admin.Access.Done.signin-on" xml:space="preserve"><value>أصبح الموقع الآن مخفيًا خلف تسجيل الدخول.</value></data>
   <data name="Admin.Access.Done.signin-off" xml:space="preserve"><value>أصبح الموقع مفتوحًا للجميع من جديد.</value></data>
   <data name="Admin.Access.Error.Audience" xml:space="preserve"><value>هذا الجمهور غير صالح. اختر واحدًا من القائمة.</value></data>
+  <data name="Admin.Ledger.Title" xml:space="preserve"><value>سجل التشغيل</value></data>
+  <data name="Admin.Ledger.Help" xml:space="preserve"><value>كل ميزة، وهل هي مفعّلة، ومن يستطيع رؤيتها، ومتى اعتمدتها آخر مرة على الجوال بالإنجليزية وبالعربية. تكون الميزة مباشرة ومعتمدة عندما تكون مفعّلة ومعتمدة باللغتين. الاعتماد لا يغيّر شيئًا للزوار.</value></data>
+  <data name="Admin.Ledger.Summary" xml:space="preserve"><value>أين وصلنا</value></data>
+  <data name="Admin.Ledger.Count.live" xml:space="preserve"><value>{0} مباشرة ومعتمدة</value></data>
+  <data name="Admin.Ledger.Count.waiting" xml:space="preserve"><value>{0} مفعّلة وتنتظر الاعتماد</value></data>
+  <data name="Admin.Ledger.Count.off" xml:space="preserve"><value>{0} متوقفة</value></data>
+  <data name="Admin.Ledger.Filter" xml:space="preserve"><value>عرض</value></data>
+  <data name="Admin.Ledger.Filter.all" xml:space="preserve"><value>كل الميزات</value></data>
+  <data name="Admin.Ledger.Filter.live" xml:space="preserve"><value>مباشرة ومعتمدة</value></data>
+  <data name="Admin.Ledger.Filter.waiting" xml:space="preserve"><value>تنتظر الاعتماد</value></data>
+  <data name="Admin.Ledger.Filter.off" xml:space="preserve"><value>متوقفة</value></data>
+  <data name="Admin.Ledger.ListTitle" xml:space="preserve"><value>الميزات</value></data>
+  <data name="Admin.Ledger.LiveAccepted" xml:space="preserve"><value>مباشرة ومعتمدة</value></data>
+  <data name="Admin.Ledger.ChangeAudience" xml:space="preserve"><value>تغيير الجمهور</value></data>
+  <data name="Admin.Ledger.Language.en" xml:space="preserve"><value>الإنجليزية</value></data>
+  <data name="Admin.Ledger.Language.ar" xml:space="preserve"><value>العربية</value></data>
+  <data name="Admin.Ledger.AcceptedOn" xml:space="preserve"><value>اعتُمدت في</value></data>
+  <data name="Admin.Ledger.NotAccepted" xml:space="preserve"><value>لم تُعتمد بعد</value></data>
+  <data name="Admin.Ledger.Accept" xml:space="preserve"><value>اعتماد</value></data>
+  <data name="Admin.Ledger.AcceptAgain" xml:space="preserve"><value>اعتماد من جديد</value></data>
+  <data name="Admin.Ledger.Revoke" xml:space="preserve"><value>سحب الاعتماد</value></data>
+  <data name="Admin.Ledger.Done.accepted" xml:space="preserve"><value>تم الاعتماد.</value></data>
+  <data name="Admin.Ledger.Done.revoked" xml:space="preserve"><value>تم سحب الاعتماد.</value></data>
+  <data name="Admin.Ledger.Error.Feature" xml:space="preserve"><value>هذه الميزة ليست في الفهرس.</value></data>
+  <data name="Admin.Ledger.Error.Language" xml:space="preserve"><value>هذه اللغة ليست من اللغات التي تعتمد بها.</value></data>
   <data name="FeatureGate.Title" xml:space="preserve"><value>هذه الميزة مقيّدة</value></data>
   <data name="FeatureGate.SignIn" xml:space="preserve"><value>سجّل الدخول لعرض هذا</value></data>
   <data name="FeatureGate.SignInAction" xml:space="preserve"><value>تسجيل الدخول</value></data>
@@ -3850,6 +3876,7 @@
   <data name="Page.admin-claims.Words" xml:space="preserve"><value>مطالبات, تحقق, لقطة, تذكرة, لاعب</value></data>
   <data name="Page.admin-plans.Words" xml:space="preserve"><value>خطط, مستويات, حدود, مميز</value></data>
   <data name="Page.admin-access.Words" xml:space="preserve"><value>صلاحيات, ميزات, جمهور, أذونات</value></data>
+  <data name="Page.admin-ledger.Words" xml:space="preserve"><value>سجل, تشغيل, قبول, هاتف, ميزات</value></data>
   <data name="Page.admin-providers.Words" xml:space="preserve"><value>مزودو الدخول, دخول, ديسكورد, قوقل</value></data>
   <data name="Page.admin-removals.Words" xml:space="preserve"><value>إزالة, طلبات, خصوصية, حذف</value></data>
   <data name="Page.admin-apiaccounts.Words" xml:space="preserve"><value>حسابات api, حصة, مفاتيح</value></data>
