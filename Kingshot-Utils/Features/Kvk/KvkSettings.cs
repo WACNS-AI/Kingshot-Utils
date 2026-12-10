@@ -14,6 +14,10 @@ public static class KvkSettings
     public static readonly SettingKey<bool> VerdictShowPace = new("kvk.verdict.show_pace");
     public static readonly SettingKey<int> VerdictStaleMinutes = new("kvk.verdict.stale_minutes");
 
+    public static readonly SettingKey<bool> WarRoomEnabled = new("kvk.warroom.enabled");
+    public static readonly SettingKey<bool> WarRoomChromeGlow = new("kvk.warroom.chrome_glow");
+    public static readonly SettingKey<bool> WarRoomPageMood = new("kvk.warroom.page_mood");
+
     [SettingDefinitions]
     public static IEnumerable<SettingDef> Definitions { get; } =
     [
@@ -29,5 +33,8 @@ public static class KvkSettings
         SweepDefs.Bool(VerdictShowTheme.Key, true, Group),
         SweepDefs.Bool(VerdictShowPace.Key, true, Group),
         SweepDefs.Int(VerdictStaleMinutes.Key, 30, Group, 5, 1440, "min"),
+        SweepDefs.Bool(WarRoomEnabled.Key, true, Group),
+        SweepDefs.Bool(WarRoomChromeGlow.Key, true, Group),
+        SweepDefs.Bool(WarRoomPageMood.Key, true, Group),
     ];
 }
