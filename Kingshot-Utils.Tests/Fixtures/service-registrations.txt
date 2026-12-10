@@ -287,6 +287,8 @@ Kingshot_Utils.Features.Intel.Profile.ProfileExtrasService
     Scoped Kingshot_Utils.Features.Intel.Profile.ProfileExtrasService
 Kingshot_Utils.Features.Intel.Troops.TroopStore
     Singleton Kingshot_Utils.Features.Intel.Troops.TroopStore
+Kingshot_Utils.Features.Kingdoms.KingdomListStore
+    Scoped Kingshot_Utils.Features.Kingdoms.KingdomListStore
 Kingshot_Utils.Features.Kingdoms.KingdomService
     Scoped Kingshot_Utils.Features.Kingdoms.KingdomService
 Kingshot_Utils.Features.Kvk.Dossier.IKvkOpponent
@@ -540,6 +542,13 @@ Kingshot_Utils.Settings.ISettings
 Kingshot_Utils.Settings.ISiteSettingsService
     Singleton factory
 Kingshot_Utils.Settings.SettingDef
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
     Singleton Kingshot_Utils.Settings.SettingDef (instance)
     Singleton Kingshot_Utils.Settings.SettingDef (instance)
     Singleton Kingshot_Utils.Settings.SettingDef (instance)
