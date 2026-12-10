@@ -69,6 +69,10 @@
                                 <k-button type="submit" kind="glass" size="sm" data-my-clear disabled="@(row.Count == 0)">@L["MyData.Clear"]</k-button>
                             </form>
                         }
+                        else if (row.Row.Descriptor.UserClearable)
+                        {
+                            <span class="k-mem-mute" data-my-clear-off>—</span>
+                        }
                         else
                         {
                             <a href="@MyDataLinks.For(row.Row.Descriptor.Key)" data-my-manage>@L["MyData.Manage"]</a>

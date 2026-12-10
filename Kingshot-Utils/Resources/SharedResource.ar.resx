@@ -6051,4 +6051,9 @@
   <data name="Settings.Privacy.StatusPerIpPerMinuteHelp" xml:space="preserve"><value>كم مرة يفتح عنوان واحد صفحة حالة خاصة في الدقيقة. يُحظر تخمين الروابط.</value></data>
   <data name="Settings.Privacy.SweepIntervalMinutes" xml:space="preserve"><value>الدقائق بين عمليات تنظيف الخصوصية</value></data>
   <data name="Settings.Privacy.SweepIntervalMinutesHelp" xml:space="preserve"><value>كم مرة يمسح الموقع بيانات التواصل القديمة ويحذف الطلبات المحسومة القديمة.</value></data>
+  <data name="Settings.Privacy.MyDataClearEnabled" xml:space="preserve"><value>إظهار أزرار المسح في صفحة بياناتي</value></data>
+  <data name="Settings.Privacy.MyDataClearEnabledHelp" xml:space="preserve"><value>عند الإيقاف تبقى صفحة بياناتي تعرض ما نحتفظ به عن الشخص لكن دون أزرار مسح.</value></data>
+  <data name="Settings.Privacy.ContactText" xml:space="preserve"><value>سطر التواصل في صفحة الخصوصية</value></data>
+  <data name="Settings.Privacy.ContactTextHelp" xml:space="preserve"><value>كائن من رمز اللغة إلى النص، مثل {"en": "Write to us at ...", "ar": "..."}. اللغة التي لا إدخال لها لا يظهر لها سطر. حتى 500 حرف لكل نص.</value></data>
+  <data name="Settings.Privacy.ContactTextInvalid" xml:space="preserve"><value>يجب أن يكون كائنا من رمز اللغة إلى النص، وكل نص بحد أقصى 500 حرف.</value></data>
 </root>

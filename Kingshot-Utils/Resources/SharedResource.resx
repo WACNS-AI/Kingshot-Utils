@@ -6051,4 +6051,9 @@ After it works you can change your name back.</value></data>
   <data name="Settings.Privacy.StatusPerIpPerMinuteHelp" xml:space="preserve"><value>How many times one address may open a private status page per minute. Guessing links gets blocked.</value></data>
   <data name="Settings.Privacy.SweepIntervalMinutes" xml:space="preserve"><value>Minutes between privacy cleanups</value></data>
   <data name="Settings.Privacy.SweepIntervalMinutesHelp" xml:space="preserve"><value>How often the site clears old contact details and deletes old decided requests.</value></data>
+  <data name="Settings.Privacy.MyDataClearEnabled" xml:space="preserve"><value>Show Clear buttons on My data</value></data>
+  <data name="Settings.Privacy.MyDataClearEnabledHelp" xml:space="preserve"><value>When off, the My data page still lists what is held about a person but has no Clear buttons.</value></data>
+  <data name="Settings.Privacy.ContactText" xml:space="preserve"><value>Contact line on the privacy page</value></data>
+  <data name="Settings.Privacy.ContactTextHelp" xml:space="preserve"><value>An object of language code to text, for example {"en": "Write to us at ...", "ar": "..."}. A language with no entry shows no line. Up to 500 characters each.</value></data>
+  <data name="Settings.Privacy.ContactTextInvalid" xml:space="preserve"><value>This must be an object of language code to text, each text at most 500 characters.</value></data>
 </root>

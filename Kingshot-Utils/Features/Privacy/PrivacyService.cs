@@ -121,15 +121,20 @@ public sealed class PrivacyService(IEnumerable<IPrivacyStore> stores, ISettings 
             _ => string.Format(CultureInfo.CurrentCulture, l[Plural.Key("Privacy.Retention.Days", v.Days)].Value, v.Days.ToString("N0", CultureInfo.CurrentCulture)),
         };
 
+    /// <summary>The owner's contact line for the privacy page in the current language, or null when none is set (<c>privacy.contact_text</c>).</summary>
+    public async Task<string?> ContactTextAsync(CancellationToken ct) =>
+        Features.Verification.VerifySettings.StepsFor(await settings.GetAsync(PrivacySettings.ContactText, ct), CultureInfo.CurrentUICulture.Name);
+
     /// <summary>What the site holds about this user: one row per store that counts rows per user, empty ones included.</summary>
     public async Task<IReadOnlyList<MyStoreRow>> MineAsync(long userId, CancellationToken ct)
     {
         var rows = (await RowsAsync(ct)).Where(r => _stores.ContainsKey(r.Descriptor.Key)).ToList();
+        var clearEnabled = await settings.GetAsync(PrivacySettings.MyDataClearEnabled, ct);
         var mine = new List<MyStoreRow>();
         foreach (var row in rows)
         {
             var count = await _stores[row.Descriptor.Key].CountForUserAsync(userId, ct);
-            mine.Add(new MyStoreRow(row, count.Rows, count.LastChangeUtc, row.Descriptor.UserClearable));
+            mine.Add(new MyStoreRow(row, count.Rows, count.LastChangeUtc, row.Descriptor.UserClearable && clearEnabled));
         }
 
         return mine;
@@ -139,6 +144,8 @@ public sealed class PrivacyService(IEnumerable<IPrivacyStore> stores, ISettings 
     public async Task<int?> ClearAsync(long userId, string key, CancellationToken ct)
     {
         if (PrivacyCatalog.Find(key) is not { UserClearable: true } || !_stores.TryGetValue(key, out var store))
+            return null;
+        if (!await settings.GetAsync(PrivacySettings.MyDataClearEnabled, ct))
             return null;
         return await store.ClearForUserAsync(userId, ct);
     }

@@ -208,4 +208,18 @@ public sealed class PrivacyCatalogTests
         Assert.Equal("/account/verify", MyDataLinks.For("governor_links"));
         Assert.Equal(MyDataLinks.DeleteAccount, MyDataLinks.For("users"));
     }
+
+    [Theory]
+    [InlineData("""{}""", true)]
+    [InlineData("""{"en":"Write to us","ar":"اكتب لنا"}""", true)]
+    [InlineData("""["en"]""", false)]
+    [InlineData("""{"en":5}""", false)]
+    [InlineData("""{"e":"x"}""", false)]
+    public void Contact_text_setting_accepts_only_a_language_to_text_object(string json, bool valid)
+    {
+        var def = SettingsCatalog.TryFind("privacy.contact_text")!;
+        var value = System.Text.Json.JsonDocument.Parse(json).RootElement.Clone();
+        Assert.Equal(valid, SettingValues.Check(def, value) is null);
+        Assert.NotNull(SettingsCatalog.TryFind("privacy.my_data.clear_enabled"));
+    }
 }

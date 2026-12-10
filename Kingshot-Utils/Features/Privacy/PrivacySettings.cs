@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Kingshot_Utils.Settings;
 
 namespace Kingshot_Utils.Features.Privacy;
@@ -29,6 +30,22 @@ public static class PrivacySettings
     /// <summary>Longest note the owner may leave for the requester.</summary>
     public static readonly SettingKey<int> DecisionNoteMaxLength = new("privacy.removal.note_max_length");
 
+    /// <summary>Whether <c>/account/privacy</c> shows the Clear buttons (off: the page only lists and links).</summary>
+    public static readonly SettingKey<bool> MyDataClearEnabled = new("privacy.my_data.clear_enabled");
+
+    /// <summary>The contact line on the public privacy page: an object of language code to text (<c>{"en":"...","ar":"..."}</c>); empty shows no line.</summary>
+    public static readonly SettingKey<JsonElement> ContactText = new("privacy.contact_text");
+
+    private static string? ValidateContactText(object value)
+    {
+        if (value is not JsonElement e || e.ValueKind != JsonValueKind.Object)
+            return "Settings.Privacy.ContactTextInvalid";
+        foreach (var p in e.EnumerateObject())
+            if (p.Value.ValueKind != JsonValueKind.String || p.Name.Length is < 2 or > 10 || p.Value.GetString()!.Length > 500)
+                return "Settings.Privacy.ContactTextInvalid";
+        return null;
+    }
+
     private static SettingDef Int(string key, int value, int min, int max, string name, string? unit = null) =>
         new(key, SettingType.Int, value, Group, $"Settings.Privacy.{name}", $"Settings.Privacy.{name}Help", min, max, Unit: unit);
 
@@ -41,5 +58,15 @@ public static class PrivacySettings
         Int("privacy.removal.note_max_length", 300, 20, 300, "RemovalNoteMaxLength", "chars"),
         Int("privacy.status.per_ip_per_minute", 20, 1, 600, "StatusPerIpPerMinute"),
         Int("privacy.sweep.interval_minutes", 60, 5, 1440, "SweepIntervalMinutes", "min"),
+        new("privacy.my_data.clear_enabled", SettingType.Bool, true, Group, "Settings.Privacy.MyDataClearEnabled", "Settings.Privacy.MyDataClearEnabledHelp"),
+        new(
+            "privacy.contact_text",
+            SettingType.Json,
+            JsonDocument.Parse("{}").RootElement.Clone(),
+            Group,
+            "Settings.Privacy.ContactText",
+            "Settings.Privacy.ContactTextHelp",
+            Validate: ValidateContactText
+        ),
     ];
 }

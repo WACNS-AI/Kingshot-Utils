@@ -2,6 +2,7 @@
 @using Kingshot_Utils.Features.Privacy
 @model IReadOnlyList<StoreGroupVm>
 @inject Kingshot_Utils.Localization.SafeSiteSettings SafeSettings
+@inject PrivacyService Privacy
 @{
     ViewData["Title"] = L["Privacy.Title"].Value;
     ViewData[PageWidth.Key] = PageWidth.Reading;
@@ -62,6 +63,10 @@
     <k-card kind="glass" aria-labelledby="privacy-yours-title">
         <h2 id="privacy-yours-title" class="k-legal-title">@L["Privacy.Yours.Title"]</h2>
         <p>@L["Privacy.Yours.Body"]</p>
+        @if (await Privacy.ContactTextAsync(Context.RequestAborted) is { } contactText)
+        {
+            <p dir="auto" data-privacy-contact>@contactText</p>
+        }
         <div class="k-actions">
             <k-button kind="glass" href="@Url.Content("~/privacy/remove-player")" data-privacy-remove-player>@L["Privacy.Yours.RemovePlayer"]</k-button>
             <k-button kind="glass" href="@Url.Content("~/account/privacy")" data-privacy-my-data>@L["Privacy.Yours.MyData"]</k-button>
