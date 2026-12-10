@@ -41,3 +41,10 @@
         }
     </section>
 }
+else if (Model.HistoryGate is { } historyGate)
+{
+    <section class="k-player-history" aria-labelledby="history-title">
+        <h2 class="k-players-title" id="history-title">@L["Profile.History"]</h2>
+        <partial name="_FeatureGate" model="historyGate" />
+    </section>
+}

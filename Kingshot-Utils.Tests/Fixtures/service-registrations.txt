@@ -277,6 +277,8 @@ Kingshot_Utils.Features.Intel.Changes.ChangeStore
     Singleton Kingshot_Utils.Features.Intel.Changes.ChangeStore
 Kingshot_Utils.Features.Intel.Changes.IChangeFeed
     Scoped Kingshot_Utils.Features.Intel.Changes.ChangeFeed
+Kingshot_Utils.Features.Intel.Profile.ProfileExtrasService
+    Scoped Kingshot_Utils.Features.Intel.Profile.ProfileExtrasService
 Kingshot_Utils.Features.Intel.Troops.TroopStore
     Singleton Kingshot_Utils.Features.Intel.Troops.TroopStore
 Kingshot_Utils.Features.Kingdoms.KingdomService
@@ -457,6 +459,7 @@ Kingshot_Utils.GameData.IGameData
 Kingshot_Utils.GameData.IGameTableSeedSource
     Singleton Kingshot_Utils.GameData.AdvisorGameTableSeeds
     Singleton Kingshot_Utils.GameData.GameArtTableSeeds
+    Singleton Kingshot_Utils.GameData.OfficeGameTableSeeds
 Kingshot_Utils.Jobs.IJobLeadership
     Singleton Kingshot_Utils.Jobs.MySqlJobLeadership
 Kingshot_Utils.Jobs.JobStatus

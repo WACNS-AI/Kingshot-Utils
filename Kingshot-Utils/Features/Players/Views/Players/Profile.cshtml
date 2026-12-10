@@ -106,7 +106,7 @@
 
 <section class="k-player-hero" aria-labelledby="profile-title">
     <div class="k-player-pass">
-        <partial name="K/_Pass" model='new KPassVm("player", name, p.Alliance is { } passAlliance ? "[" + passAlliance.Tag + "]" : null, p.Kid is { } passKid ? (int)passKid : null, p.AvatarUrl, L["Players.Power"].Value, Count(p.Power), "/players/" + Uri.EscapeDataString(p.GovernorId), "player-" + p.GovernorId)' />
+        <partial name="K/_Pass" model='new KPassVm("player", name, p.Alliance is { } passAlliance ? "[" + passAlliance.Tag + "]" : null, p.Kid is { } passKid ? (int)passKid : null, p.AvatarUrl, L["Players.Id"].Value, p.GovernorId, "/players/" + Uri.EscapeDataString(p.GovernorId), "player-" + p.GovernorId)' />
         @if (p.AvatarUrl is { } fullImage && Model.FullImageAllowed)
         {
             <k-button kind="plain" size="sm" href="@fullImage" target="_blank" rel="noopener noreferrer" data-full-image>@L["Image.ViewFull"]</k-button>

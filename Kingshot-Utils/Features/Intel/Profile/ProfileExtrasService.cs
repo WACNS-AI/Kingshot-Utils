@@ -295,7 +295,7 @@ public sealed class ProfileExtrasService(
     {
         var (days, offered) = await RangeAsync(q, ct);
         var metric = Metric(q);
-        return new IntelChartVm("player-chart", l["Profile.Chart.Title"].Value, l[MetricLabelKey(metric)].Value, null, days, settings.Current(InsightSettings.AnomalyMaxGapDays), MetricTabs(path, metric, days, null), RangeChips(path, metric, days, offered), path, l["Profile.Chart.EmptyLink"].Value);
+        return new IntelChartVm("player-chart", l["Profile.Chart.Title"].Value, l[MetricLabelKey(metric)].Value, null, days, settings.Current(InsightSettings.AnomalyMaxGapDays), MetricTabs(path, metric, days, null), RangeChips(path, metric, days, offered), "", "");
     }
 
     private static string Metric(ProfileQuery q) => q.Metric is { } m && Metrics.Contains(m) ? m : MetricPower;
@@ -330,7 +330,7 @@ public sealed class ProfileExtrasService(
             await MarkersAsync(uid, Today.AddDays(-days), ct),
             ChartSettings.Options(settings, minPoints, gapNote)
         );
-        return new IntelChartVm("player-chart", title, subject, plot, days, gapNote, MetricTabs(path, metric, days, usable), RangeChips(path, metric, days, offered), path, l["Profile.Chart.EmptyLink"].Value);
+        return new IntelChartVm("player-chart", title, subject, plot, days, gapNote, MetricTabs(path, metric, days, usable), RangeChips(path, metric, days, offered), "", "");
     }
 
     private async Task<IReadOnlyList<ChartMarker>> MarkersAsync(long uid, DateOnly from, CancellationToken ct)
@@ -338,6 +338,7 @@ public sealed class ProfileExtrasService(
         if (!settings.Current(ChartSettings.ShowMarkers) || !await access.CanAsync("history.changes", ct))
             return [];
         var events = await Safe(() => feed.MarkersAsync(ChangeKinds.Player, uid, from, ct), []);
+        events = await VisibleAsync(events, ct);
         return events.Select(e => new ChartMarker(e.Day, ProfileText.PlayerChange(l, e), "#change-" + e.Id.ToString(CultureInfo.InvariantCulture))).Where(m => m.Label.Length > 0).Take(40).ToList();
     }
 

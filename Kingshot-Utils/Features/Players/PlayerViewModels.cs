@@ -117,6 +117,9 @@ public sealed record PlayerProfilePageVm(string GovernorId, PageResult<PlayerPro
 
     /// <summary>Whether the visitor may see the history chart (feature <c>history.view</c>).</summary>
     public bool HistoryAllowed { get; init; }
+
+    /// <summary>The notice shown in place of the history section when <c>history.view</c> is gated for this visitor (null when allowed or off).</summary>
+    public Kingshot_Utils.Features.Access.FeatureGate? HistoryGate { get; init; }
 }
 
 public sealed record PlayerCompareRequestVm(IReadOnlyList<string> Ids, string? RawInput, PageResult<PlayerCompareVm> Page);

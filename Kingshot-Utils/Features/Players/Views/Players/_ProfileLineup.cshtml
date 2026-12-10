@@ -18,7 +18,7 @@
                     <div class="k-lineup__head">
                         <partial name="K/_GameArt" model="h.Art" />
                         <div class="k-lineup__id">
-                            <a class="k-lineup__name" href="@open" dir="auto">@(hero.Name ?? L["NotAvailable"].Value)</a>
+                            <a class="k-lineup__hero" href="@open" dir="auto">@(hero.Name ?? L["NotAvailable"].Value)</a>
                             <span class="k-players-sub">@(hero.Level is { } lv ? L["Players.Level", lv.ToString(CultureInfo.CurrentCulture)].Value : L["NotAvailable"].Value)</span>
                             @if (hero.Stars is { } stars)
                             {

@@ -97,7 +97,8 @@ public sealed class PlayersController(
         }
 
         var shieldShown = shieldGate is FeatureGate.Allowed ? null : shieldGate;
-        var historyAllowed = await access.CanAsync(HistoryFeatures.View, ct);
+        var historyGate = await access.GateAsync(HistoryFeatures.View, ct);
+        var historyAllowed = historyGate is FeatureGate.Allowed;
         var more = page.Model is { } shown
             ? await extras.BuildAsync(shown, new ProfileAccess(heroes is FeatureGate.Allowed, shieldShown, historyAllowed), new ProfileQuery(metric, range, hero), ct)
             : new ProfileExtrasVm();
@@ -111,6 +112,7 @@ public sealed class PlayersController(
                 FullImageAllowed = await access.CanAsync("player.full-image", ct),
                 Extras = more,
                 HistoryAllowed = historyAllowed,
+                HistoryGate = historyAllowed || historyGate is FeatureGate.Hidden ? null : historyGate,
             }
         );
     }
