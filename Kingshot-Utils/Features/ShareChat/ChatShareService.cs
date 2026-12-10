@@ -9,7 +9,7 @@ public sealed class ChatShareService(
     IEnumerable<IChatShareSource> sources,
     ISettings settings,
     ISiteSettingsService site,
-    AccessService access,
+    IAccessService access,
     IStringLocalizer<SharedResource> l
 )
 {
