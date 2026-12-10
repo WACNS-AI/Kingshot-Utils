@@ -153,28 +153,62 @@ public class ScoutProfileTests
     }
 
     [Fact]
-    public async Task Profile_history_runs_only_when_asked()
+    public async Task Profile_shows_the_history_chart_with_its_range_chips_only_to_a_visitor_history_allows()
     {
         using var f = FactoryWith(FullFake());
-        await f.Services.GetRequiredService<FeatureAccessStore>().SaveAsync(HistoryFeatures.View, Audiences.Everyone);
+        var access = f.Services.GetRequiredService<FeatureAccessStore>();
+        await access.SaveAsync(HistoryFeatures.View, Audiences.Everyone);
         var db = f.Services.GetRequiredService<IMySqlDb>();
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
         for (var i = 8; i >= 0; i--)
-            await HistoryStoreTests.SeedPlayer(
-                db,
-                long.Parse(Uid),
-                today.AddDays(-i),
-                1_000_000_000 + (8 - i) * 1_000_000L,
-                gid: 183828662,
-                name: "ManOfSteel"
-            );
+            await HistoryStoreTests.SeedPlayer(db, long.Parse(Uid), today.AddDays(-i), 1_000_000_000 + (8 - i) * 1_000_000L, gid: 183828662, name: i > 4 ? "OldName" : "ManOfSteel");
 
-        var (_, closed) = await GetAsync(f, Profile);
-        Assert.DoesNotContain("data-history=\"player\"", closed);
-        Assert.Contains("open=history#history", closed);
+        var (_, html) = await GetAsync(f, Profile);
+        Assert.Contains("data-player-history", html);
+        Assert.Contains("k-ichart", html);
+        Assert.Contains("metric=power&amp;range=", html);
+        Assert.Contains("data-player-aka", html);
+        Assert.Contains("OldName", html);
 
-        var (_, opened) = await GetAsync(f, Profile + "?open=history");
-        Assert.Contains("data-history=\"player\"", opened);
+        // The chart's own links change the metric and range, and the page still answers.
+        var (status, ranged) = await GetAsync(f, Profile + "?metric=kills&range=30");
+        Assert.Equal(HttpStatusCode.OK, status);
+        Assert.Contains("data-player-history", ranged);
+
+        await access.SaveAsync(HistoryFeatures.View, Audiences.Owner);
+        var (_, hidden) = await GetAsync(f, Profile);
+        Assert.DoesNotContain("data-player-history", hidden);
+        Assert.DoesNotContain("data-player-aka", hidden);
+    }
+
+    [Fact]
+    public async Task Profile_without_any_stored_history_says_so_and_still_renders_the_rest()
+    {
+        using var f = FactoryWith(FullFake());
+
+        var (status, html) = await GetAsync(f, Profile);
+
+        Assert.Equal(HttpStatusCode.OK, status);
+        Assert.Contains("data-player-history", html);
+        Assert.Contains("data-feed=\"empty\"", html);
+        Assert.Contains("data-player-badges", html);
+        Assert.Contains("data-player-lineup", html);
+    }
+
+    [Fact]
+    public async Task The_change_feed_page_answers_for_a_known_player_and_sends_an_unknown_one_back_to_the_profile()
+    {
+        using var f = FactoryWith(FullFake());
+        var db = f.Services.GetRequiredService<IMySqlDb>();
+        await HistoryStoreTests.SeedPlayer(db, long.Parse(Uid), DateOnly.FromDateTime(DateTime.UtcNow), 1_000_000_000, gid: 183828662, name: "ManOfSteel");
+
+        var (status, html) = await GetAsync(f, Profile + "/changes");
+        Assert.Equal(HttpStatusCode.OK, status);
+        Assert.Contains("data-player-changes", html);
+
+        var client = f.CreateClient(new() { AllowAutoRedirect = false });
+        var missing = await client.GetAsync("/players/not-an-id/changes");
+        Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
     }
 
     [Fact]

@@ -1,0 +1,47 @@
+@* Verdict lines: one to three plain sentences that say what a number means ("Top 8% of Kingdom 240 by power"), a trend chip beside them, and
+   one note when the history is too short for more. Tone is carried by an icon and a word for screen readers, never colour alone. Nothing is
+   drawn when there is nothing to say. Model: VerdictLinesVm (built by ProfileText.VerdictLines). *@
+@using Kingshot_Utils.Features.Intel.Profile
+@model VerdictLinesVm
+@if (Model.Lines.Count > 0 || Model.TrendText is not null || Model.Note is not null)
+{
+    <section class="k-verdicts" aria-label="@L["Profile.Verdicts"]" data-verdicts>
+        @if (Model.Lines.Count > 0)
+        {
+            <ul class="k-verdicts__list">
+                @foreach (var line in Model.Lines)
+                {
+                    <li class="k-verdicts__line" data-tone="@line.Tone">
+                        <svg class="k-verdicts__icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                            @switch (line.Tone)
+                            {
+                                case "good":
+                                    <path d="m3.5 8.5 3 3 6-7" />
+                                    break;
+                                case "warn":
+                                    <path d="M8 2.5 14 13H2zM8 6.5v3M8 11.2v.1" />
+                                    break;
+                                case "bad":
+                                    <path d="m4 4 8 8M12 4l-8 8" />
+                                    break;
+                                default:
+                                    <circle cx="8" cy="8" r="2.2" />
+                                    break;
+                            }
+                        </svg>
+                        <span class="k-sr">@L["Profile.Verdict." + line.Tone]:</span>
+                        <span dir="auto">@line.Text</span>
+                    </li>
+                }
+            </ul>
+        }
+        @if (Model.TrendText is not null)
+        {
+            <span class="k-chip k-verdicts__trend" data-tone="@Model.TrendTone" data-trend>@Model.TrendText</span>
+        }
+        @if (Model.Note is not null)
+        {
+            <p class="k-verdicts__note">@Model.Note</p>
+        }
+    </section>
+}

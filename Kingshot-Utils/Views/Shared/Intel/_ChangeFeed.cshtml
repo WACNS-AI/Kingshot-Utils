@@ -1,0 +1,40 @@
+@* The change feed (spec S4 §4.3): events newest first, grouped by day ("Today", "Yesterday", then dates), each row an icon, one sentence and,
+   at the end, a "Show more" link that is a plain page (so it works without script). Empty and failed states say so in words and the rest of
+   the page renders. Model: ChangeFeedPartialVm. *@
+@using Kingshot_Utils.Features.Intel.Changes
+@using Kingshot_Utils.Features.Intel.Profile
+@inject TimeProvider Time
+@model ChangeFeedPartialVm
+@{
+    var today = DateOnly.FromDateTime(Time.GetUtcNow().UtcDateTime);
+    var groups = ProfileText.FeedGroups(L, Model.Feed.Events, today);
+}
+@if (Model.Feed.Failed)
+{
+    <p class="k-feed__note" data-feed="failed" role="status">@L["Change.Feed.Failed"]</p>
+}
+else if (groups.Count == 0)
+{
+    <p class="k-feed__note" data-feed="empty">@(Model.Feed.WindowDays > 0 ? L["Change.Feed.EmptyWindow", Model.Feed.WindowDays.ToString(System.Globalization.CultureInfo.CurrentCulture)].Value : L["Change.Feed.Empty"].Value)</p>
+}
+else
+{
+    <div class="k-feed" data-feed="player">
+        @foreach (var group in groups)
+        {
+            <section class="k-feed__day" aria-label="@group.Heading">
+                <h3 class="k-feed__heading">@group.Heading</h3>
+                <ol class="k-feed__rows">
+                    @foreach (var row in group.Rows)
+                    {
+                        <partial name="Intel/_ChangeRow" model="row" />
+                    }
+                </ol>
+            </section>
+        }
+    </div>
+    @if (Model.MoreHref is { } more && Model.Feed.NextBefore is not null)
+    {
+        <a class="k-chip k-feed__more" href="@more" data-feed-more>@L["Change.Feed.More"]</a>
+    }
+}
