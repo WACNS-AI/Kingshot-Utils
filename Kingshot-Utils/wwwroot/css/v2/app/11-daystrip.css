@@ -107,10 +107,21 @@
     font: inherit;
     cursor: pointer;
   }
+  /* A phone: the countdown and the chips share one line. The reset label, the UTC text and the "Today" label go, the digits and the
+     chips stay, and the chips scroll sideways in the space left. */
   @media (max-width: 640px) {
     .k-daystrip-in {
       min-block-size: 32px;
       gap: var(--k-space-2);
+    }
+    .k-daystrip-reset .k-daystrip-label,
+    .k-daystrip-utc,
+    .k-daystrip-today > .k-daystrip-label {
+      display: none;
+    }
+    .k-daystrip-dismiss {
+      min-inline-size: 32px;
+      min-block-size: 32px;
     }
   }
 }

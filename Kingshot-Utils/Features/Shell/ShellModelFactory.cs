@@ -240,7 +240,7 @@ public static class ShellModelFactory
             return null;
         if (DayStripBuilder.IsHiddenPath(ctx.Request.Path.Value, await settings.GetAsync(DayStripSettings.HidePaths, ct)))
             return null;
-        if (!await services.GetRequiredService<IAccessService>().CanOpenAsync(EventFeatures.Calendar, ct))
+        if (!await services.GetRequiredService<IAccessService>().CanAsync(EventFeatures.Calendar, ct))
             return null;
 
         var me = await services.GetRequiredService<IMeAccessor>().GetAsync(ct);
