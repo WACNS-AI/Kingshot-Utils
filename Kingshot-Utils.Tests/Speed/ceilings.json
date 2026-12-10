@@ -171,6 +171,10 @@
     "queries": 8,
     "ms": 250
   },
+  "admin/ledger": {
+    "queries": 4,
+    "ms": 250
+  },
   "admin/login": {
     "queries": 3,
     "ms": 250

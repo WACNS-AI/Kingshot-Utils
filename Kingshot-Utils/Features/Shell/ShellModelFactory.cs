@@ -154,8 +154,18 @@ public static class ShellModelFactory
         {
             log.LogWarning(ex, "Theme unavailable; rendering with the automatic theme");
         }
-        // SiteMood answers Calm itself when its sources fail.
-        var mood = (await services.GetRequiredService<SiteMood>().GetAsync(ct)).ToAttr();
+        // A page may set its own mood for this response (a KvK war room in prep or battle); otherwise SiteMood answers, Calm when its sources fail.
+        var mood = (PageMood.Get(ctx) ?? await services.GetRequiredService<SiteMood>().GetAsync(ct)).ToAttr();
+        // The live edge line on the top and tab bars (spec S5-b2, G6): a failed setting read keeps the line.
+        var liveEdge = true;
+        try
+        {
+            liveEdge = await services.GetRequiredService<ISettings>().GetAsync(Kingshot_Utils.Features.Kvk.KvkSettings.WarRoomChromeGlow, ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            log.LogWarning(ex, "The live edge setting is unavailable; drawing the edge line");
+        }
         // The alliance colour of a signed-in member's approved claim; a failed lookup only costs the colour.
         int? allianceHue = null;
         try
@@ -216,6 +226,7 @@ public static class ShellModelFactory
         )
         {
             UnreadAlerts = unreadAlerts,
+            LiveEdge = liveEdge,
         };
     }
 
