@@ -18,6 +18,7 @@ using Kingshot_Utils.Features.Images;
 using Kingshot_Utils.Features.Insights;
 using Kingshot_Utils.Features.Intel.Changes;
 using Kingshot_Utils.Features.Intel.Targets;
+using Kingshot_Utils.Features.Intel.Profile;
 using Kingshot_Utils.Features.Intel.Troops;
 using Kingshot_Utils.Features.Kvk;
 using Kingshot_Utils.Features.Mood;
@@ -90,6 +91,7 @@ services.AddInsights();
 services.AddChanges();
 services.AddTroops();
 services.AddTargets();
+services.AddProfile();
 services.AddSiteJobs();
 services.AddSiteTraffic();
 
