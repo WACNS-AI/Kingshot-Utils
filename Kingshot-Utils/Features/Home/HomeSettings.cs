@@ -19,6 +19,7 @@ public static class HomeSettings
     public static readonly SettingKey<bool> MeShowAdvisor = new("home.me.show_advisor");
     public static readonly SettingKey<bool> FirstRunEnabled = new("home.first_run.enabled");
     public static readonly SettingKey<int> FirstRunNameMatches = new("home.first_run.name_matches");
+    public static readonly SettingKey<int> FirstRunExpectedLinksPerDay = new("home.first_run.expected_links_per_day");
     public static readonly SettingKey<bool> SignedOutEnabled = new("home.signed_out.enabled");
     public static readonly SettingKey<int> SignedOutMaxVerdicts = new("home.signed_out.max_verdicts");
     public static readonly SettingKey<int> SignedOutComingUpDays = new("home.signed_out.coming_up_days");
@@ -49,6 +50,7 @@ public static class HomeSettings
         SweepDefs.Bool(MeShowAdvisor.Key, true, Group),
         SweepDefs.Bool(FirstRunEnabled.Key, true, Group),
         SweepDefs.Int(FirstRunNameMatches.Key, 5, Group, 1, 10),
+        SweepDefs.Int(FirstRunExpectedLinksPerDay.Key, 15, Group, 0, 5000),
         SweepDefs.Bool(SignedOutEnabled.Key, true, Group),
         SweepDefs.Int(SignedOutMaxVerdicts.Key, 2, Group, 0, 3),
         SweepDefs.Int(SignedOutComingUpDays.Key, 14, Group, 1, 60, "days"),

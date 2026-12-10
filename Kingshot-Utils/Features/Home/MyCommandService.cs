@@ -8,7 +8,6 @@ using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.GiftCodes;
 using Kingshot_Utils.Features.Insights;
 using Kingshot_Utils.Features.Me;
-using Kingshot_Utils.Features.Privacy;
 using Kingshot_Utils.Features.Schedule;
 using Kingshot_Utils.Features.Search;
 using Kingshot_Utils.GameData;
@@ -23,7 +22,6 @@ namespace Kingshot_Utils.Features.Home;
 /// The new sections read stored data and SQL only and run inside <see cref="StoredOnly"/>, so opening Home never causes a game-API call through them.
 /// The legacy page (<see cref="HomeService"/>: War Room, feed, tool tiles, fold) is built first, unchanged, and is removed by S9-c.
 /// </summary>
-[ListsPlayers(PrivacySurface.Profile)]
 public sealed class MyCommandService(
     IMeAccessor meAccessor,
     IAccessService access,
@@ -200,7 +198,7 @@ public sealed class MyCommandService(
                 flag = "noname";
         }
 
-        return new FirstRunVm(enabled, flag, request.LinkQuery, flag == "held" ? request.HeldId : null, matches);
+        return new FirstRunVm(enabled, flag, request.LinkQuery, flag is "held" or "notfound" ? request.LinkId : null, matches);
     }
 
     /// <summary>Players from the stored search index (opted-out players never appear: the search guards that), at most <c>home.first_run.name_matches</c>.</summary>

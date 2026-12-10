@@ -47,7 +47,7 @@ public sealed record HomeRequest(
     string? LinkQuery = null,
     bool JustLinked = false,
     bool CheckLater = false,
-    string? HeldId = null
+    string? LinkId = null
 )
 {
     public static HomeRequest Empty { get; } = new();
@@ -139,7 +139,8 @@ public sealed record KingdomBriefingVm(int Kid, IReadOnlyList<Verdict> Verdicts,
 public sealed record NameMatchVm(string GovernorId, string Name, string? Tag, string? Meta);
 
 /// <summary>The first run (S9 section 4.10): the one field, and what the last submit said.</summary>
-public sealed record FirstRunVm(bool Enabled, string? Flag, string? Query, string? HeldId, IReadOnlyList<NameMatchVm> Matches);
+/// <param name="LinkId">The ID the last submit was about (shown in "could not find player {id}" and the claim link).</param>
+public sealed record FirstRunVm(bool Enabled, string? Flag, string? Query, string? LinkId, IReadOnlyList<NameMatchVm> Matches);
 
 /// <summary>
 /// The new part of Home (S9-a): the mode, the visitor and one state per section. The legacy page (<see cref="Page"/>: the War Room, the feed, the

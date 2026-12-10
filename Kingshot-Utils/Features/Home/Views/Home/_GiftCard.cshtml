@@ -19,6 +19,10 @@
     var run = card.Run;
     var claim = run is { Active: false } ? run.Result : run is null ? Model.Notice : null;
     var personal = card.State is GiftPanelState.Registered or GiftPanelState.Paused;
+    // "Claim all (2) for Name": the name sits in Unicode isolates, so a right-to-left name inside a left-to-right label cannot scramble the count.
+    var action = card.ClaimAll.Allowed && card.ToClaim > 0 && !string.IsNullOrWhiteSpace(card.Name)
+        ? card.ClaimAll with { Label = L["Home.Gift.ClaimFor", card.ToClaim.ToString(CultureInfo.CurrentCulture), "\u2068" + card.Name + "\u2069"].Value }
+        : card.ClaimAll;
     var countText = card.Active == 0
         ? L["HomeKc.Gift.Count.None"].Value
         : L[Plural.Key("HomeKc.Gift.Count", card.Active), card.Active.ToString(CultureInfo.CurrentCulture)].Value;
@@ -61,12 +65,12 @@
         }
         else if (canRedeem)
         {
-            <partial name="K/_ActionWithReason" model="card.ClaimAll" />
-            @if (card.ClaimAll.Allowed && card.MaxPerRun > 0)
+            <partial name="K/_ActionWithReason" model="action" />
+            @if (action.Allowed && card.MaxPerRun > 0)
             {
                 <p class="k-home-meta" data-claim-hint>@L["Home.Gift.Hint", card.MaxPerRun.ToString(CultureInfo.CurrentCulture)]</p>
             }
-            else if (!card.ClaimAll.Allowed)
+            else if (!action.Allowed)
             {
                 <p class="k-home-meta">@L["Home.Gift.OneByOne"] <a href="/gift-codes">@L["HomeKc.Gift.AttentionLink"]</a></p>
             }

@@ -5,13 +5,14 @@ using Kingshot_Utils.Features.Accounts;
 using Kingshot_Utils.Features.GiftCodes;
 using Kingshot_Utils.Features.Me;
 using Kingshot_Utils.Models;
+using Kingshot_Utils.Settings;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 
 namespace Kingshot_Utils.Features.Home.Controllers;
 
-public class HomeController(IMyCommand command, HomeClaimService claim, GovernorLinkFlow linkFlow, CurrentVisitor visitor) : Controller
+public class HomeController(IMyCommand command, HomeClaimService claim, GovernorLinkFlow linkFlow, IAccessService access, ISettings settings, CurrentVisitor visitor) : Controller
 {
     /// <summary>The results a first-run submit may come back with (a fixed set; anything else in the query string is ignored).</summary>
     private static readonly string[] LinkFlags = ["empty", "notfound", "held", "pick", "noname", "invalid"];
@@ -62,11 +63,15 @@ public class HomeController(IMyCommand command, HomeClaimService claim, Governor
     [Authorize(AuthenticationSchemes = AuthSchemes.User)]
     [ValidateAntiForgeryToken]
     [EnableRateLimiting(LiveApiRateLimiting.PolicyName)]
-    [RequireFeature(MeFeatures.Dashboard)]
     public async Task<IActionResult> Link(string? q, CancellationToken ct)
     {
         if (visitor.UserId is not { } userId)
             return Redirect("/signin?returnUrl=" + Uri.EscapeDataString("/"));
+        // The same gate as the page: a visitor who is shown the first run (the dashboard is open, or only asks for a player link) may use it.
+        if (await access.GateAsync(MeFeatures.Dashboard, ct) is not (FeatureGate.Allowed or FeatureGate.NeedsLink))
+            return Redirect("/");
+        if (!await settings.GetAsync(HomeSettings.FirstRunEnabled, ct))
+            return Redirect("/");
 
         var text = (q ?? string.Empty).Trim();
         if (text.Length == 0)

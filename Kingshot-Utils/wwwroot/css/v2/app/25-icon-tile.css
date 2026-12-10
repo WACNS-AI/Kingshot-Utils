@@ -1,0 +1,50 @@
+/* Icon tile (.k-icon-tile): a small tinted square holding one icon, used by the brief cards and the timeline rows. The tone comes from
+   data-tone; the meaning is always also in words next to it (a tile never carries it alone). */
+@layer k-components {
+  .k-icon-tile {
+    --k-tone: var(--k-accent-2);
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    border-radius: var(--k-radius-md);
+    color: var(--k-tone);
+    background: color-mix(in srgb, var(--k-tone) 22%, var(--k-surface));
+  }
+
+  .k-icon-tile > svg {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .k-icon-tile[data-tone="battle"] {
+    --k-tone: var(--k-loss);
+  }
+
+  .k-icon-tile[data-tone="info"] {
+    --k-tone: var(--k-info);
+  }
+
+  .k-icon-tile[data-tone="gift"] {
+    --k-tone: var(--k-warn);
+  }
+
+  .k-icon-tile[data-tone="win"] {
+    --k-tone: var(--k-win);
+  }
+
+  @media (forced-colors: active) {
+    .k-icon-tile {
+      forced-color-adjust: none;
+      color: CanvasText;
+      background: Canvas;
+      border: 1px solid CanvasText;
+    }
+  }
+}

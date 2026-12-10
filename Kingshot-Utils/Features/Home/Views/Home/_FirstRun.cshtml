@@ -20,8 +20,7 @@
     };
 }
 <k-card kind="hero" class="k-home-hero k-home-first" aria-labelledby="first-run-title" data-first-run>
-    <h2 id="first-run-title" class="k-home-hero-title">@L["Home.Title"]</h2>
-    <p class="k-home-sub">@L["Home.First.Sub"]</p>
+    <p id="first-run-title" class="k-home-sub">@L["Home.First.Sub"]</p>
     @if (!Model.Enabled)
     {
         <k-button href="/account#acct-player">@L["Home.First.Account"]</k-button>
@@ -30,11 +29,11 @@
     {
         @if (resultKey is not null)
         {
-            <partial name="K/_Notice" model='new KNoticeVm("warn", resultKey == "Home.First.NoName" ? L[resultKey, Model.Query ?? ""].Value : L[resultKey, Model.HeldId ?? Model.Query ?? ""].Value, null)' />
+            <partial name="K/_Notice" model='new KNoticeVm("warn", resultKey == "Home.First.NoName" ? L[resultKey, Model.Query ?? ""].Value : L[resultKey, Model.LinkId ?? Model.Query ?? ""].Value, null)' />
         }
         @if (Model.Flag == "held")
         {
-            <partial name="K/_Notice" model='new KNoticeVm("warn", L["Home.First.Held"].Value, "/account/claim?id=" + Uri.EscapeDataString(Model.HeldId ?? ""), L["Home.First.ClaimIt"].Value)' />
+            <partial name="K/_Notice" model='new KNoticeVm("warn", L["Home.First.Held"].Value, "/account/claim?id=" + Uri.EscapeDataString(Model.LinkId ?? ""), L["Home.First.ClaimIt"].Value)' />
         }
         @if (Model.Flag == "pick" && Model.Matches.Count > 0)
         {
