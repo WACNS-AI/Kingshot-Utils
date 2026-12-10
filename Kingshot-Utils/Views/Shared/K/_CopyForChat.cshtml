@@ -1,0 +1,20 @@
+@* "Copy for chat": a button that opens the sheet (K/_Sheet) with one choice per chat format. Model: ChatShareRef (kind and key).
+   Nothing renders when the feature is switched off or no format is offered. The choices and the copy are in K/_ChatShareChoices
+   and js/k/chat-share.js; the text comes from GET /share/chat/{kind}/{key}?format=... *@
+@model Kingshot_Utils.Features.ShareChat.ChatShareRef
+@inject Kingshot_Utils.Settings.ISettings ChatSettings
+@inject Kingshot_Utils.Features.ShareChat.ChatShareService ChatService
+@using Kingshot_Utils.Features.ShareChat
+@{
+    var vm = ChatShareView.For(Model, ChatSettings, Context.User);
+    var mayCopy = await ChatService.MayCopyAsync(Model.Kind, Context.RequestAborted);
+    Html.UseModule("k/chat-share");
+}
+@if (mayCopy && vm.Enabled && vm.Formats.Count > 0)
+{
+    var body = await Html.PartialAsync("K/_ChatShareChoices", vm);
+    <span class="k-chat-share">
+        <a class="k-btn k-btn--ghost" href="#@vm.SheetId" data-k-sheet="@vm.SheetId">@L["ChatShare.Button"]</a>
+        @await Html.PartialAsync("K/_Sheet", new KSheetVm(vm.SheetId, L["ChatShare.Title"].Value, body))
+    </span>
+}

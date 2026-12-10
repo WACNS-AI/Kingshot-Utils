@@ -521,6 +521,8 @@ public sealed class SeededSite : IAsyncDisposable
         Set("players/suggest", "q", "Seed");
         Set("intel/suggest", "q", "Seed");
         Set("refresh/status", "resourceKey", $"player:governor:{PlayerId}");
+        Set("share/chat/{kind}/{key}", "kind", "giftcodes");
+        Set("share/chat/{kind}/{key}", "key", "all");
         Set("sign-ups/{code}", "code", SignupCode);
         Set("sign-ups/{code}/lineup", "code", SignupCode);
         Set("sign-ups/{code}/lineup/qr.svg", "code", SignupCode);
