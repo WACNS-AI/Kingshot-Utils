@@ -210,7 +210,7 @@ public class FeatureUseTests
     public async Task A_shown_page_is_counted_with_its_week_language_and_role_and_nothing_else()
     {
         var run = Start();
-        var context = Page("/events", "ar");
+        var context = Page("/schedule", "ar");
         context.User = Principal("cookie");
         await run.Middleware.InvokeAsync(context);
         await run.Counter.FlushAsync();
@@ -232,7 +232,7 @@ public class FeatureUseTests
     {
         var run = Start();
         for (var i = 0; i < 3; i++)
-            await run.Middleware.InvokeAsync(Page("/events"));
+            await run.Middleware.InvokeAsync(Page("/schedule"));
         await run.Counter.FlushAsync();
         Assert.Equal(3L, run.Db.Args.Single().Get<long>("h0"));
         Assert.Equal(0, run.Counter.Pending);
@@ -241,11 +241,11 @@ public class FeatureUseTests
     }
 
     [Theory]
-    [InlineData("/events", "en", 404, "GET", "text/html")]
-    [InlineData("/events", "en", 302, "GET", "text/html")]
-    [InlineData("/events", "en", 200, "POST", "text/html")]
-    [InlineData("/events", "en", 200, "GET", "application/json")]
-    [InlineData("/events", null, 200, "GET", "text/html")] // localization did not run
+    [InlineData("/schedule", "en", 404, "GET", "text/html")]
+    [InlineData("/schedule", "en", 302, "GET", "text/html")]
+    [InlineData("/schedule", "en", 200, "POST", "text/html")]
+    [InlineData("/schedule", "en", 200, "GET", "application/json")]
+    [InlineData("/schedule", null, 200, "GET", "text/html")] // localization did not run
     [InlineData("/css/site.css", "en", 200, "GET", "text/html")]
     [InlineData("/players/12345", "en", 200, "GET", "text/html")] // no catalog row: an id is never a label
     public async Task Requests_that_are_not_a_shown_catalog_page_are_not_counted(
@@ -281,15 +281,15 @@ public class FeatureUseTests
     public async Task Bots_and_the_owner_are_left_out_unless_the_settings_say_otherwise()
     {
         var run = Start();
-        await run.Middleware.InvokeAsync(Page("/events", ua: "Googlebot/2.1 (+http://www.google.com/bot.html)"));
-        var owner = Page("/events");
+        await run.Middleware.InvokeAsync(Page("/schedule", ua: "Googlebot/2.1 (+http://www.google.com/bot.html)"));
+        var owner = Page("/schedule");
         owner.User = Principal("cookie", Roles.Owner);
         await run.Middleware.InvokeAsync(owner);
         Assert.Equal(0, run.Counter.Pending);
 
         run.Settings.Overrides["featureuse.count_bots"] = true;
         run.Settings.Overrides["featureuse.count_owner"] = true;
-        await run.Middleware.InvokeAsync(Page("/events", ua: "Googlebot/2.1 (+http://www.google.com/bot.html)"));
+        await run.Middleware.InvokeAsync(Page("/schedule", ua: "Googlebot/2.1 (+http://www.google.com/bot.html)"));
         await run.Middleware.InvokeAsync(owner);
         Assert.Equal(2, run.Counter.Pending);
     }
@@ -299,7 +299,7 @@ public class FeatureUseTests
     {
         var run = Start();
         run.Settings.Overrides["featureuse.enabled"] = false;
-        await run.Middleware.InvokeAsync(Page("/events"));
+        await run.Middleware.InvokeAsync(Page("/schedule"));
         Assert.Equal(0, run.Counter.Pending);
     }
 
@@ -307,7 +307,7 @@ public class FeatureUseTests
     public async Task A_failed_save_keeps_the_counts_for_the_next_try()
     {
         var run = Start();
-        await run.Middleware.InvokeAsync(Page("/events"));
+        await run.Middleware.InvokeAsync(Page("/schedule"));
         run.Db.Fail = true;
         await Assert.ThrowsAsync<InvalidOperationException>(() => run.Counter.FlushAsync());
         Assert.Equal(1, run.Counter.Pending);

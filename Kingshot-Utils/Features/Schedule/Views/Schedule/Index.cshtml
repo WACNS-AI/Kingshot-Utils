@@ -1,0 +1,106 @@
+@using System.Globalization
+@using Kingshot_Utils.Features
+@using Kingshot_Utils.Features.Schedule
+@* The schedule (spec S7-a, C1): what is live now, what is next, what is left today and this week, from the game's calendar, the
+   alliance's own events, Bear Hunts and KvK days. Stored data only; the one call out is the explicit "Load it now" button. *@
+@model SchedulePageVm
+@{
+    ViewData["Title"] = L["Schedule.Title"].Value;
+    var inv = CultureInfo.InvariantCulture;
+    Html.UseModule(PageModules.Countdown);
+    var refresh = Model.View == ScheduleView.Week ? 0 : Model.RefreshSeconds;
+    if (refresh > 0)
+    {
+        Html.UseModule(PageModules.Schedule);
+    }
+
+    var kinds = SchedulePageDisplay.KindsParam(Model.Chips);
+    var viewToken = SchedulePageLogic.ViewToken(Model.View);
+    var fragment = SchedulePageLogic.Url(Model.Kid, Model.View, kinds, "/schedule/fragment");
+    var invalidKingdom = ViewData["KingdomInvalid"] as string;
+    var fetched = ViewData["Fetched"] as string;
+    var tabs = new List<KTabVm>
+    {
+        new(L["Schedule.View.Now"].Value, SchedulePageLogic.Url(Model.Kid, ScheduleView.Now, kinds), Model.View == ScheduleView.Now),
+        new(L["Schedule.View.Today"].Value, SchedulePageLogic.Url(Model.Kid, ScheduleView.Today, kinds), Model.View == ScheduleView.Today),
+        new(L["Schedule.View.Week"].Value, SchedulePageLogic.Url(Model.Kid, ScheduleView.Week, kinds), Model.View == ScheduleView.Week),
+    };
+    var nowAge = Model.ApiDataTime is { } apiTime ? (int)Math.Max(0, (Model.NowUtc - apiTime.UtcDateTime).TotalSeconds) : (int?)null;
+    var staleAge = Model.ApiDataTime is { } staleTime
+        ? Kingshot_Utils.Localization.DataAgeText.Saved(L, (int)Math.Max(0, (Model.NowUtc - staleTime.UtcDateTime).TotalMinutes))
+        : "";
+}
+<div class="k-sch" data-schedule data-schedule-view="@viewToken">
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Schedule.Title"].Value, L["Schedule.Lede"].Value)' />
+
+    <form class="k-sch-kingdom" method="get" action="/schedule" role="search" novalidate data-schedule-kingdom>
+        <input type="hidden" name="view" value="@viewToken" />
+        @if (kinds is not null)
+        {
+            <input type="hidden" name="kinds" value="@kinds" />
+        }
+        <k-field label="@L["Schedule.Kingdom"]" error="@(invalidKingdom is null ? null : L["Validation.KingdomGo"].Value)">
+            <input id="schedule-kingdom" name="kingdom" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" dir="ltr" maxlength="12" value="@(invalidKingdom ?? Model.Kid?.ToString(inv))" />
+        </k-field>
+        <k-button type="submit" kind="glass">@L["Kingdoms.GoSubmit"]</k-button>
+    </form>
+
+    <partial name="K/_Tabs" model='new KTabsVm(L["Schedule.Title"].Value, tabs)' />
+
+    <nav class="k-sch-chips" aria-label="@L["Schedule.Filter"]">
+        @foreach (var chip in Model.Chips)
+        {
+            <a class="k-chip@(chip.Active ? " is-active" : "")" href="@chip.Href" aria-current="@(chip.Active ? "true" : null)" data-schedule-chip="@chip.Token">@L[SchedulePageDisplay.ChipKey(chip.Token)]</a>
+        }
+    </nav>
+
+    @if (Model.ApiDataTime is not null)
+    {
+        <partial name="K/_DataStatus" model="new DataStatusVm(Model.ApiStale, Model.ApiDataTime, null, null, nowAge)" />
+    }
+
+    @if (fetched is not null)
+    {
+        <partial name="K/_Notice" model='new KNoticeVm(fetched == "loaded" ? "success" : "warn", L["Schedule.Fetch." + fetched].Value, null)' />
+    }
+    @if (Model.ApiMissing && Model.Kid is { } missingKid)
+    {
+        <partial name="K/_Notice" model='new KNoticeVm("info", L["Schedule.NoKingdomData", missingKid.ToString(inv)].Value, null)' />
+    }
+    @if (Model.ApiStale)
+    {
+        <partial name="K/_Notice" model='new KNoticeVm("warn", L["Schedule.Stale", staleAge].Value, null)' />
+    }
+    @if (Model.PartialError)
+    {
+        <partial name="K/_Notice" model='new KNoticeVm("warn", L["Schedule.PartialError"].Value, null)' />
+    }
+    @if (Model.UnmappedCount is { } unmapped)
+    {
+        <div data-schedule-unmapped>
+            <partial name="K/_Notice" model='new KNoticeVm("info", L["Schedule.Unmapped", unmapped.ToString(inv)].Value, "/admin/schedule-mapping", L["Schedule.Unmapped.Link"].Value)' />
+        </div>
+    }
+    @if (Model.CanFetch)
+    {
+        <form class="k-sch-fetch" method="post" action="/schedule/fetch" data-schedule-fetch>
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="kingdom" value="@(Model.Kid?.ToString(inv))" />
+            <input type="hidden" name="view" value="@viewToken" />
+            @if (kinds is not null)
+            {
+                <input type="hidden" name="kinds" value="@kinds" />
+            }
+            <k-button type="submit" kind="glass" size="sm">@L["Schedule.Fetch"]</k-button>
+        </form>
+    }
+
+    <div class="k-sch-lists" id="schedule-list" data-schedule-list data-schedule-src="@fragment" data-refresh-seconds="@refresh.ToString(inv)">
+        <partial name="_List" model="Model" />
+    </div>
+
+    @if (Model.Truncated)
+    {
+        <p class="k-sch-note">@L["Schedule.Truncated", Model.Limit.ToString(inv)]</p>
+    }
+</div>

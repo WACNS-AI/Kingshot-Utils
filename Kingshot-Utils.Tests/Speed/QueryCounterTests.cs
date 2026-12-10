@@ -8,7 +8,7 @@ namespace Kingshot_Utils.Tests.Speed;
 
 public sealed class QueryCounterTests(SpeedSite env, ITestOutputHelper output) : IClassFixture<SpeedSite>
 {
-    private static readonly RouteSample Events = RouteCatalog.All.Single(s => s.Template == "events");
+    private static readonly RouteSample Events = RouteCatalog.All.Single(s => s.Template == "schedule");
     private static readonly RouteSample Logs = RouteCatalog.All.Single(s => s.Template == "admin/logs");
 
     [Fact]
@@ -18,7 +18,7 @@ public sealed class QueryCounterTests(SpeedSite env, ITestOutputHelper output) :
 
         var queries = await counter.CountedAsync(() => SiteWriters.FlushAsync(env), () => PageProbe.OpenAsync(env, Events));
 
-        output.WriteLine($"QUERIES|events|{queries}");
+        output.WriteLine($"QUERIES|schedule|{queries}");
         Assert.True(queries > 0, "the page ran no SQL command against the site's database");
     }
 
