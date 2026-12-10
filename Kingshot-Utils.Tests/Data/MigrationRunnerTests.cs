@@ -205,6 +205,7 @@ public class MigrationRunnerTests
                 "0090_push_subscription",
                 "0104_feature_acceptance",
                 "0105_feature_use",
+                "0107_rebuild_search_fulltext",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );
