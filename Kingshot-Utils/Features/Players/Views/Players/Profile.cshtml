@@ -89,6 +89,7 @@
         @<text>
             @if (long.TryParse(p.GovernorId, NumberStyles.None, inv, out var watchGid))
             {
+                @await Component.InvokeAsync("TrackButton", new { kind = "player", key = watchGid.ToString(inv) })
                 @await Component.InvokeAsync("WatchButton", new { kind = Kingshot_Utils.Features.History.WatchKind.Player, governorId = watchGid, uid = p.Uid })
             }
         </text>;

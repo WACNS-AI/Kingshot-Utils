@@ -5661,4 +5661,135 @@
   <data name="Settings.Def.kvk.dossier.targets_shown.Help" xml:space="preserve"><value>عدد الأهداف المؤكدة التي تعرضها قائمة من تهاجم.</value></data>
   <data name="Settings.Def.kvk.dossier.show_burning.Label" xml:space="preserve"><value>إبقاء اللاعبين المحترقين</value></data>
   <data name="Settings.Def.kvk.dossier.show_burning.Help" xml:space="preserve"><value>يُبقي اللاعبين الذين تحترق مدنهم في قائمة من تهاجم مع علامة لهب. عند الإيقاف يُحذفون.</value></data>
+  <data name="Targets.Title" xml:space="preserve"><value>أهدافي</value></data>
+  <data name="Targets.Lede" xml:space="preserve"><value>اللاعبون والتحالفات والممالك التي تتابعها، مع ملاحظة ومجموعة لكل هدف. أنت فقط ترى هذه القائمة.</value></data>
+  <data name="Targets.Count" xml:space="preserve"><value>{0} من {1}</value></data>
+  <data name="Targets.AtCap" xml:space="preserve"><value>أنت تتابع {0} من {1}. أزل هدفًا لتضيف آخر.</value></data>
+  <data name="Targets.Add" xml:space="preserve"><value>إضافة هدف</value></data>
+  <data name="Targets.Featured" xml:space="preserve"><value>المميّزون في الرئيسية</value></data>
+  <data name="Targets.Empty" xml:space="preserve"><value>أنت لا تتابع أحدًا بعد. تابع لاعبًا أو تحالفًا أو مملكة من صفحته أو من البحث.</value></data>
+  <data name="Targets.Empty.Find" xml:space="preserve"><value>افتح بحث الاستخبارات</value></data>
+  <data name="Targets.EmptyFilter" xml:space="preserve"><value>لا يوجد هدف يطابق هذا الفلتر.</value></data>
+  <data name="Targets.Filter.Kind" xml:space="preserve"><value>تصفية حسب النوع</value></data>
+  <data name="Targets.Filter.Group" xml:space="preserve"><value>تصفية حسب المجموعة</value></data>
+  <data name="Targets.Filter.All" xml:space="preserve"><value>الكل</value></data>
+  <data name="Targets.Filter.AllGroups" xml:space="preserve"><value>كل المجموعات</value></data>
+  <data name="Targets.Filter.Ungrouped" xml:space="preserve"><value>بدون مجموعة</value></data>
+  <data name="Targets.Filter.Clear" xml:space="preserve"><value>عرض كل الأهداف</value></data>
+  <data name="Targets.Kinds.Player" xml:space="preserve"><value>اللاعبون</value></data>
+  <data name="Targets.Kinds.Alliance" xml:space="preserve"><value>التحالفات</value></data>
+  <data name="Targets.Kinds.Kingdom" xml:space="preserve"><value>الممالك</value></data>
+  <data name="Targets.Kind.Player" xml:space="preserve"><value>لاعب</value></data>
+  <data name="Targets.Kind.Alliance" xml:space="preserve"><value>تحالف</value></data>
+  <data name="Targets.Kind.Kingdom" xml:space="preserve"><value>مملكة</value></data>
+  <data name="Targets.Title.Player" xml:space="preserve"><value>اللاعب {0}</value></data>
+  <data name="Targets.Title.Kingdom" xml:space="preserve"><value>المملكة {0}</value></data>
+  <data name="Targets.Power" xml:space="preserve"><value>القوة {0}</value></data>
+  <data name="Targets.Flat" xml:space="preserve"><value>بلا تغيّر</value></data>
+  <data name="Targets.LastChange" xml:space="preserve"><value>آخر تغيّر: {0}، {1}</value></data>
+  <data name="Targets.Ago.Today" xml:space="preserve"><value>اليوم</value></data>
+  <data name="Targets.Change.power_up" xml:space="preserve"><value>ارتفاع القوة</value></data>
+  <data name="Targets.Change.power_down" xml:space="preserve"><value>انخفاض القوة</value></data>
+  <data name="Targets.Change.kills_jump" xml:space="preserve"><value>قفزة في القتلى</value></data>
+  <data name="Targets.Change.tc_up" xml:space="preserve"><value>ترقية المركز</value></data>
+  <data name="Targets.Change.rename" xml:space="preserve"><value>تغيير الاسم</value></data>
+  <data name="Targets.Change.alliance_join" xml:space="preserve"><value>انضمام إلى تحالف</value></data>
+  <data name="Targets.Change.alliance_leave" xml:space="preserve"><value>مغادرة تحالف</value></data>
+  <data name="Targets.Change.alliance_move" xml:space="preserve"><value>تغيير التحالف</value></data>
+  <data name="Targets.Change.transfer" xml:space="preserve"><value>انتقال بين الممالك</value></data>
+  <data name="Targets.Change.member_joined" xml:space="preserve"><value>انضمام عضو</value></data>
+  <data name="Targets.Change.member_left" xml:space="preserve"><value>مغادرة عضو</value></data>
+  <data name="Targets.Change.member_promoted" xml:space="preserve"><value>ترقية عضو</value></data>
+  <data name="Targets.Change.member_demoted" xml:space="preserve"><value>تخفيض رتبة عضو</value></data>
+  <data name="Targets.Change.alliance_renamed" xml:space="preserve"><value>تغيير اسم التحالف</value></data>
+  <data name="Targets.Change.power_swing" xml:space="preserve"><value>تقلّب القوة</value></data>
+  <data name="Targets.Change.other" xml:space="preserve"><value>تغيّر</value></data>
+  <data name="Targets.NoData" xml:space="preserve"><value>لا بيانات منذ {0} يومًا</value></data>
+  <data name="Targets.NeverRead" xml:space="preserve"><value>لم نقرأ هذا الهدف بعد. سيُضاف إلى تحديث الليلة.</value></data>
+  <data name="Targets.NotDaily" xml:space="preserve"><value>لا يُحدَّث يوميًا</value></data>
+  <data name="Targets.AlertsOff" xml:space="preserve"><value>التنبيهات متوقفة</value></data>
+  <data name="Targets.Sort" xml:space="preserve"><value>ترتيب حسب</value></data>
+  <data name="Targets.Sort.added" xml:space="preserve"><value>الأحدث إضافة</value></data>
+  <data name="Targets.Sort.power" xml:space="preserve"><value>القوة</value></data>
+  <data name="Targets.Sort.delta" xml:space="preserve"><value>تغيّر 7 أيام</value></data>
+  <data name="Targets.Sort.name" xml:space="preserve"><value>الاسم</value></data>
+  <data name="Targets.Sort.lastchange" xml:space="preserve"><value>آخر تغيّر</value></data>
+  <data name="Targets.Sort.Apply" xml:space="preserve"><value>رتّب</value></data>
+  <data name="Targets.Edit" xml:space="preserve"><value>تعديل</value></data>
+  <data name="Targets.Note" xml:space="preserve"><value>ملاحظة</value></data>
+  <data name="Targets.Group" xml:space="preserve"><value>المجموعة</value></data>
+  <data name="Targets.NewGroup" xml:space="preserve"><value>مجموعة جديدة</value></data>
+  <data name="Targets.Alerts" xml:space="preserve"><value>تنبيهات هذا الهدف</value></data>
+  <data name="Targets.Save" xml:space="preserve"><value>حفظ</value></data>
+  <data name="Targets.Refresh" xml:space="preserve"><value>حدّث الآن</value></data>
+  <data name="Targets.Stop" xml:space="preserve"><value>إيقاف المتابعة</value></data>
+  <data name="Targets.Groups" xml:space="preserve"><value>المجموعات</value></data>
+  <data name="Targets.GroupName" xml:space="preserve"><value>اسم المجموعة</value></data>
+  <data name="Targets.Rename" xml:space="preserve"><value>إعادة تسمية</value></data>
+  <data name="Targets.DeleteGroup" xml:space="preserve"><value>حذف المجموعة</value></data>
+  <data name="Targets.CreateGroup" xml:space="preserve"><value>إنشاء مجموعة</value></data>
+  <data name="Targets.Group.KvkOpponent" xml:space="preserve"><value>خصم حرب الممالك</value></data>
+  <data name="Targets.Group.Recruit" xml:space="preserve"><value>تجنيد</value></data>
+  <data name="Targets.Group.Rival" xml:space="preserve"><value>منافس</value></data>
+  <data name="Targets.Notice.Saved" xml:space="preserve"><value>تم الحفظ.</value></data>
+  <data name="Targets.Notice.Many" xml:space="preserve"><value>أُضيف {0}. كان {1} متابَعًا من قبل. لم يتسع {2} ضمن حدّك.</value></data>
+  <data name="Targets.Notice.Missing" xml:space="preserve"><value>هذا الهدف لم يعد في قائمتك.</value></data>
+  <data name="Targets.Notice.Slow" xml:space="preserve"><value>تُغيّر الأهداف بسرعة كبيرة. حاول مجددًا بعد قليل.</value></data>
+  <data name="Targets.Notice.Invalid" xml:space="preserve"><value>لا يمكن استخدام هذه القيمة.</value></data>
+  <data name="Targets.Notice.Groups" xml:space="preserve"><value>بلغت الحد الأقصى للمجموعات.</value></data>
+  <data name="Targets.Notice.Taken" xml:space="preserve"><value>لديك مجموعة بهذا الاسم من قبل.</value></data>
+  <data name="Targets.Notice.Cap" xml:space="preserve"><value>أنت تتابع {0} من {1}. أزل هدفًا لتضيف آخر.</value></data>
+  <data name="Targets.Notice.Hidden" xml:space="preserve"><value>لا يمكن متابعة هذا اللاعب.</value></data>
+  <data name="Track.Add" xml:space="preserve"><value>تابع</value></data>
+  <data name="Track.Tracking" xml:space="preserve"><value>متابَع</value></data>
+  <data name="Track.Edit" xml:space="preserve"><value>تعديل</value></data>
+  <data name="Track.Stop" xml:space="preserve"><value>إيقاف المتابعة</value></data>
+  <data name="Track.AtCap" xml:space="preserve"><value>أنت تتابع {0} من {1}. أزل هدفًا لتضيف آخر.</value></data>
+  <data name="Track.Manage" xml:space="preserve"><value>أهدافي</value></data>
+  <data name="Feature.intel.targets.Name" xml:space="preserve"><value>أهدافي</value></data>
+  <data name="Feature.intel.targets.Description" xml:space="preserve"><value>القائمة الشخصية للاعبين والتحالفات والممالك التي يتابعها العضو، مع ملاحظات ومجموعات. قائمة المميّزين في الرئيسية إعداد منفصل (history.watchlist).</value></data>
+  <data name="Admin.Tab.TargetsFeeds" xml:space="preserve"><value>الأهداف والخلاصات</value></data>
+  <data name="Admin.TargetsFeeds.Title" xml:space="preserve"><value>الأهداف والخلاصات</value></data>
+  <data name="Admin.TargetsFeeds.Help" xml:space="preserve"><value>حدود أهدافي: كم هدفًا يتابع العضو، وما يحدّثه العمل اليومي لهم، وخلاصة التغييرات واللوحات المرتبطة بها.</value></data>
+  <data name="Admin.TargetsFeeds.Tracked" xml:space="preserve"><value>ما يتابعه الأعضاء</value></data>
+  <data name="Admin.TargetsFeeds.Row" xml:space="preserve"><value>{0} متابَع، الحد {1}</value></data>
+  <data name="Admin.TargetsFeeds.Players" xml:space="preserve"><value>اللاعبون</value></data>
+  <data name="Admin.TargetsFeeds.Alliances" xml:space="preserve"><value>التحالفات</value></data>
+  <data name="Admin.TargetsFeeds.Kingdoms" xml:space="preserve"><value>الممالك</value></data>
+  <data name="Admin.TargetsFeeds.TargetsGroup" xml:space="preserve"><value>أهدافي</value></data>
+  <data name="Admin.TargetsFeeds.ChangesGroup" xml:space="preserve"><value>خلاصة التغييرات</value></data>
+  <data name="Quota.Consumer.Targets" xml:space="preserve"><value>التحديث اليومي لأهدافي</value></data>
+  <data name="Quota.Targets.Freq.Daily" xml:space="preserve"><value>مرة يوميًا لكل لاعب وتحالف ومملكة متابَعة، حتى الحدود</value></data>
+  <data name="Targets.Setting.MaxPerUser" xml:space="preserve"><value>عدد الأهداف لكل عضو</value></data>
+  <data name="Targets.Setting.MaxPerUserHelp" xml:space="preserve"><value>أكبر عدد من اللاعبين والتحالفات والممالك يمكن لعضو واحد متابعته.</value></data>
+  <data name="Targets.Setting.MaxPerUserByPlan" xml:space="preserve"><value>حدود أكبر حسب الخطة</value></data>
+  <data name="Targets.Setting.MaxPerUserByPlanHelp" xml:space="preserve"><value>خريطة JSON من مفتاح الخطة إلى رقم، مثل supporter و200. يمكن للخطة رفع الحد فقط، لا خفضه.</value></data>
+  <data name="Targets.Setting.MaxPerUserByPlanInvalid" xml:space="preserve"><value>استخدم كائنًا من مفاتيح الخطط وأعدادًا صحيحة من 1 إلى 1000.</value></data>
+  <data name="Targets.Setting.NoteMaxChars" xml:space="preserve"><value>طول الملاحظة</value></data>
+  <data name="Targets.Setting.NoteMaxCharsHelp" xml:space="preserve"><value>أطول ملاحظة يمكن للعضو كتابتها على هدف. القيمة 0 تُوقف الملاحظات.</value></data>
+  <data name="Targets.Setting.NotePreviewChars" xml:space="preserve"><value>طول معاينة الملاحظة</value></data>
+  <data name="Targets.Setting.NotePreviewCharsHelp" xml:space="preserve"><value>كم من الملاحظة تعرضه القائمة قبل «اضغط للتوسيع».</value></data>
+  <data name="Targets.Setting.SuggestedGroups" xml:space="preserve"><value>أسماء المجموعات المقترحة</value></data>
+  <data name="Targets.Setting.SuggestedGroupsHelp" xml:space="preserve"><value>أسماء تُقترح على الأعضاء عند إنشاء مجموعة. اكتب res:Key لعرض اسم بلغة القارئ من مورد، أو نصًا عاديًا لعرضه كما هو.</value></data>
+  <data name="Targets.Setting.SuggestedGroupsInvalid" xml:space="preserve"><value>يجب أن يحوي كل اسم نصًا وألا يزيد عن 80 حرفًا.</value></data>
+  <data name="Targets.Setting.GroupsMaxPerUser" xml:space="preserve"><value>عدد المجموعات لكل عضو</value></data>
+  <data name="Targets.Setting.GroupsMaxPerUserHelp" xml:space="preserve"><value>أكبر عدد من المجموعات يمكن لعضو واحد إنشاؤه.</value></data>
+  <data name="Targets.Setting.PageSize" xml:space="preserve"><value>الصفوف في الصفحة</value></data>
+  <data name="Targets.Setting.PageSizeHelp" xml:space="preserve"><value>كم هدفًا تعرضه قائمة أهدافي في الصفحة.</value></data>
+  <data name="Targets.Setting.TrackedPlayersCap" xml:space="preserve"><value>اللاعبون المحدَّثون يوميًا</value></data>
+  <data name="Targets.Setting.TrackedPlayersCapHelp" xml:space="preserve"><value>أكبر عدد من اللاعبين المتابَعين يحدّثهم العمل اليومي، والأكثر متابعة أولًا. القيمة 0 لا تحدّث أحدًا.</value></data>
+  <data name="Targets.Setting.TrackedAlliancesCap" xml:space="preserve"><value>التحالفات المحدَّثة يوميًا</value></data>
+  <data name="Targets.Setting.TrackedAlliancesCapHelp" xml:space="preserve"><value>أكبر عدد من التحالفات المتابَعة يحدّثها العمل اليومي. القيمة 0 لا تحدّث أيًّا منها.</value></data>
+  <data name="Targets.Setting.TrackedKingdomsCap" xml:space="preserve"><value>الممالك المحدَّثة يوميًا</value></data>
+  <data name="Targets.Setting.TrackedKingdomsCapHelp" xml:space="preserve"><value>أكبر عدد من الممالك المتابَعة يحدّثها العمل اليومي. القيمة 0 لا تحدّث أيًّا منها.</value></data>
+  <data name="Targets.Setting.AddManyMax" xml:space="preserve"><value>أكبر عدد يُضاف دفعة واحدة</value></data>
+  <data name="Targets.Setting.AddManyMaxHelp" xml:space="preserve"><value>أكبر عدد من المعرّفات يضيفه طلب «تابع المحدد» الواحد، والباقي يُتجاهل.</value></data>
+  <data name="Targets.Setting.DeadAfterDays" xml:space="preserve"><value>أيام بلا بيانات قبل التحذير</value></data>
+  <data name="Targets.Setting.DeadAfterDaysHelp" xml:space="preserve"><value>بعد هذا العدد من الأيام بلا بيانات جديدة يعرض الهدف «لا بيانات منذ N يومًا». لا يُحذف تلقائيًا.</value></data>
+  <data name="Targets.Setting.AlertsKeepDays" xml:space="preserve"><value>أيام حفظ التنبيهات</value></data>
+  <data name="Targets.Setting.AlertsKeepDaysHelp" xml:space="preserve"><value>التنبيهات الأقدم من هذا تُحذف بالعمل اليومي.</value></data>
+  <data name="Targets.Setting.ChangesPerHour" xml:space="preserve"><value>التغييرات لكل عضو في الساعة</value></data>
+  <data name="Targets.Setting.ChangesPerHourHelp" xml:space="preserve"><value>كم مرة يمكن للعضو إضافة الأهداف والمجموعات أو تعديلها أو نقلها أو إزالتها في الساعة.</value></data>
+  <data name="Targets.Setting.CoverageCacheSeconds" xml:space="preserve"><value>ذاكرة تغطية التحديث</value></data>
+  <data name="Targets.Setting.CoverageCacheSecondsHelp" xml:space="preserve"><value>كم تتذكر القائمة الأهداف التي يحدّثها العمل اليومي (لعلامة «لا يُحدَّث يوميًا»).</value></data>
 </root>

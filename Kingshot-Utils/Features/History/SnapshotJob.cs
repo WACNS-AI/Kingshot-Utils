@@ -25,7 +25,8 @@ public sealed class SnapshotJob(
     Jobs.IJobLeadership? leadership = null,
     Accounts.GovernorLinkStore? links = null,
     Intel.Changes.ChangeStore? changes = null,
-    ISettings? catalog = null
+    ISettings? catalog = null,
+    Intel.Targets.TargetStore? targets = null
 ) : BackgroundService
 {
     public static readonly TimeSpan Tick = TimeSpan.FromMinutes(1);
@@ -67,6 +68,36 @@ public sealed class SnapshotJob(
                 alliances.Add((e.Kid!.Value, e.Tag!, e.Aid));
         }
 
+        // Members' targets join the set, most tracked first and capped (spec S4 §6.3). Only these are capped; everything above is always covered.
+        var targetPlayers = new List<Intel.Targets.TrackedEntity>();
+        var targetKingdoms = new List<Intel.Targets.TrackedEntity>();
+        if (targets is not null && catalog is not null)
+        {
+            foreach (
+                var e in Intel.Targets.TargetSelection.Pick(
+                    await targets.TrackedAsync(Intel.Targets.TargetKind.Alliance, ct).ConfigureAwait(false),
+                    catalog.Current(Intel.Targets.TargetSettings.TrackedAlliancesCap)
+                )
+            )
+            {
+                if (e.Kid is { } tk && e.Tag is { Length: > 0 } tt && !alliances.Any(a => a.Kid == tk && a.Tag == tt))
+                    alliances.Add((tk, tt, e.Aid));
+            }
+
+            targetPlayers = Intel
+                .Targets.TargetSelection.Pick(
+                    await targets.TrackedAsync(Intel.Targets.TargetKind.Player, ct).ConfigureAwait(false),
+                    catalog.Current(Intel.Targets.TargetSettings.TrackedPlayersCap)
+                )
+                .ToList();
+            targetKingdoms = Intel
+                .Targets.TargetSelection.Pick(
+                    await targets.TrackedAsync(Intel.Targets.TargetKind.Kingdom, ct).ConfigureAwait(false),
+                    catalog.Current(Intel.Targets.TargetSettings.TrackedKingdomsCap)
+                )
+                .ToList();
+        }
+
         var trackedAids = new List<long>();
         foreach (var (kid, tag, knownAid) in alliances)
         {
@@ -97,11 +128,23 @@ public sealed class SnapshotJob(
         var players = new List<(long GovernorId, long? Uid)>();
         foreach (var e in entries.Where(e => e.Kind == WatchKind.Player && e.GovernorId is not null))
             players.Add((e.GovernorId!.Value, e.Uid));
+        foreach (var t in targetPlayers)
+        {
+            if (
+                long.TryParse(t.GovernorId, NumberStyles.None, CultureInfo.InvariantCulture, out var targetGid)
+                && players.All(p => p.GovernorId != targetGid)
+            )
+                players.Add((targetGid, t.Uid));
+        }
+
         if (s.SnapshotLinkedPlayers && links is not null)
         {
             foreach (var linked in await links.AllGovernorIdsAsync(ct).ConfigureAwait(false))
             {
-                if (long.TryParse(linked, NumberStyles.None, CultureInfo.InvariantCulture, out var gid) && players.All(p => p.GovernorId != gid))
+                if (
+                    long.TryParse(linked, NumberStyles.None, CultureInfo.InvariantCulture, out var gid)
+                    && players.All(p => p.GovernorId != gid)
+                )
                     players.Add((gid, null));
             }
         }
@@ -138,6 +181,35 @@ public sealed class SnapshotJob(
             }
         }
 
+        // Kingdoms: the home kingdom, then the kingdoms members track. One kingdom read stores the kingdom's snapshot and its boards.
+        var kingdoms = new List<int>();
+        if (s.HomeKingdomId is { } homeKingdom)
+            kingdoms.Add(homeKingdom);
+        foreach (var t in targetKingdoms)
+        {
+            if (t.Kid is { } kk && !kingdoms.Contains(kk))
+                kingdoms.Add(kk);
+        }
+
+        foreach (var kingdom in kingdoms.Where(_ => targets is not null))
+        {
+            ct.ThrowIfCancellationRequested();
+            var resource = new KingdomResource(kingdom);
+            if (_tried.Contains(resource.Key) || await history.HasKingdomDayAsync(kingdom, today, ct).ConfigureAwait(false))
+                continue;
+            if (await BudgetUsedUpAsync(s, ct).ConfigureAwait(false))
+                return;
+            _tried.Add(resource.Key);
+            try
+            {
+                await refresher.RefreshAsync(resource, CallPriority.Background, null, ct).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                logger?.LogWarning(ex, "Snapshot of {ResourceKey} failed", resource.Key);
+            }
+        }
+
         await history.SetLastJobDayAsync(today, now, ct).ConfigureAwait(false);
         if (s.SnapshotRetentionDays > 0)
         {
@@ -145,6 +217,8 @@ public sealed class SnapshotJob(
             if (pruned > 0)
                 logger?.LogInformation("Pruned {Rows} history rows older than {Days} days", pruned, s.SnapshotRetentionDays);
         }
+
+        await PruneAlertsAsync(today, ct).ConfigureAwait(false);
 
         // The change feed keeps its own, longer window (changes.keep_days), pruned in batches so a large first prune holds no long lock.
         if (changes is not null && catalog is not null)
@@ -154,6 +228,24 @@ public sealed class SnapshotJob(
             if (prunedEvents > 0)
                 logger?.LogInformation("Pruned {Rows} change events older than {Days} days", prunedEvents, keep);
         }
+    }
+
+    /// <summary>Alerts older than <c>targets.alerts_keep_days</c> go, in batches so a large first prune holds no long lock.</summary>
+    private async Task PruneAlertsAsync(DateOnly today, CancellationToken ct)
+    {
+        if (targets is null || catalog is null)
+            return;
+        var before = today.AddDays(-catalog.Current(Intel.Targets.TargetSettings.AlertsKeepDays)).ToDateTime(TimeOnly.MinValue);
+        int removed,
+            total = 0;
+        do
+        {
+            removed = await targets.PruneAlertsAsync(before, 5000, ct).ConfigureAwait(false);
+            total += removed;
+        } while (removed >= 5000 && !ct.IsCancellationRequested);
+
+        if (total > 0)
+            logger?.LogInformation("Pruned {Rows} target alerts older than {Cut}", total, before);
     }
 
     /// <summary>Members of an earlier complete roster in the window who are not in the latest one.</summary>

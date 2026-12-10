@@ -255,7 +255,7 @@ public static class ShellModelFactory
             var allianceCompareOff = allianceOff || await Off("alliance.compare");
             if (playerCompareOff && allianceCompareOff)
                 hidden.Add("scout.compare");
-            if (await Off(HistoryFeatures.Watchlist))
+            if (await Off("intel.targets"))
                 hidden.Add("scout.targets");
             if (await Off("kvk.matchups"))
                 hidden.Add("kvk.pairings");

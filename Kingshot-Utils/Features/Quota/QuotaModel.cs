@@ -94,6 +94,13 @@ public sealed record QuotaFacts(
     /// <summary>A limits check is running now.</summary>
     public bool CapacityChecking { get; init; }
 
+    /// <summary>Distinct players, alliances and kingdoms members track in My targets (Featured entries not counted): the daily job refreshes them up to the caps.</summary>
+    public int TargetPlayers { get; init; }
+
+    public int TargetAlliances { get; init; }
+
+    public int TargetKingdoms { get; init; }
+
     /// <summary>Days in which the observations were taken.</summary>
     public int ObservedDays { get; init; } = 7;
 

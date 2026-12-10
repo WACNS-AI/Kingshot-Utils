@@ -45,6 +45,9 @@ public class LegacyRedirectRuleTests
     [InlineData("/kingdoms/go?kid=%201241%20", 302, "/kingdoms/1241")]
     [InlineData("/kvk/go?kid=1241", 302, "/kvk/1241")]
     [InlineData("/plans", 302, "/account")]
+    // S4-h: the watchlist is now My targets; the owner's Featured list moved to /watchlist/featured.
+    [InlineData("/watchlist", 301, "/intel/targets")]
+    [InlineData("/watchlist?x=1", 301, "/intel/targets?x=1")]
     // S3-c: the Intel page searches, so the search paths and the text forms of the lookups are active.
     [InlineData("/search?q=x", 301, "/intel?q=x")]
     [InlineData("/players/search?q=x&page=2", 301, "/intel?type=players&q=x&page=2")]
@@ -103,7 +106,6 @@ public class LegacyRedirectRuleTests
     [InlineData("/events")]
     [InlineData("/events/1241")]
     [InlineData("/events/go?kid=1241")]
-    [InlineData("/watchlist")]
     [InlineData("/history/quiet?a=1241/NAM")]
     public void Pending_rows_are_not_served(string url)
     {
@@ -116,7 +118,6 @@ public class LegacyRedirectRuleTests
     [InlineData("/events/1241", "/schedule?kingdom=1241")]
     [InlineData("/events/go?kid=1241", "/schedule?kingdom=1241")]
     [InlineData("/events/go?kid=abc", "/schedule")]
-    [InlineData("/watchlist", "/intel/targets")]
     [InlineData("/history/quiet?a=1241/NAM", "/alliances/1241/NAM?tab=quiet")]
     public void Pending_rows_know_their_targets(string url, string location) => Assert.Equal(location, Hit(url, pending: true)!.Location);
 
@@ -250,6 +251,9 @@ public class LegacyRedirectMiddlewareTests(LegacyRedirectSite env) : IClassFixtu
     [InlineData("/kvk/go?kid=1241", 302, "/kvk/1241")]
     [InlineData("/alliances", 301, "/intel?type=alliances")]
     [InlineData("/plans", 302, "/account")]
+    // S4-h: the watchlist is now My targets; the owner's Featured list moved to /watchlist/featured.
+    [InlineData("/watchlist", 301, "/intel/targets")]
+    [InlineData("/watchlist?x=1", 301, "/intel/targets?x=1")]
     public async Task An_old_address_answers_the_stated_status_and_target_in_one_hop(string url, int status, string location)
     {
         using var response = await SendAsync(url);
@@ -329,7 +333,7 @@ public class LegacyRedirectMiddlewareTests(LegacyRedirectSite env) : IClassFixtu
     [InlineData("/kvk/matchups")]
     [InlineData("/intel")]
     [InlineData("/events")]
-    [InlineData("/watchlist")]
+    [InlineData("/watchlist/featured")]
     public async Task Pages_that_still_serve_answer_as_before(string url)
     {
         using var response = await SendAsync(url);

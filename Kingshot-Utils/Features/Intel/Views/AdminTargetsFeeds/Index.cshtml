@@ -1,0 +1,42 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.Intel.Targets.Controllers
+@model AdminTargetsFeedsVm
+@{
+    ViewData["Title"] = L["Admin.TargetsFeeds.Title"].Value;
+    var inv = CultureInfo.InvariantCulture;
+    string Row(int tracked, int cap) => string.Format(inv, L["Admin.TargetsFeeds.Row"].Value, tracked.ToString("N0", inv), cap.ToString("N0", inv));
+    // Amber when more are tracked than the daily job refreshes: the extra ones are marked "Not refreshed daily" for the members.
+    string Tone(int tracked, int cap) => tracked > cap ? "warn" : "neutral";
+}
+
+<partial name="K/_PageHeader" model='new KPageHeaderVm(L["Admin.TargetsFeeds.Title"].Value, L["Admin.TargetsFeeds.Help"].Value)' />
+
+<div class="k-ad-panes">
+    <k-card class="k-ad-panel" role="region" aria-labelledby="tf-tracked">
+        <header class="k-ad-head">
+            <h2 class="k-ad-title" id="tf-tracked">@L["Admin.TargetsFeeds.Tracked"]</h2>
+        </header>
+        <dl class="k-ad-facts" data-targets-tracked>
+            <dt>@L["Admin.TargetsFeeds.Players"]</dt>
+            <dd data-tone="@Tone(Model.Tracked.Players, Model.PlayersCap)" data-tracked="players">@Row(Model.Tracked.Players, Model.PlayersCap)</dd>
+            <dt>@L["Admin.TargetsFeeds.Alliances"]</dt>
+            <dd data-tone="@Tone(Model.Tracked.Alliances, Model.AlliancesCap)" data-tracked="alliances">@Row(Model.Tracked.Alliances, Model.AlliancesCap)</dd>
+            <dt>@L["Admin.TargetsFeeds.Kingdoms"]</dt>
+            <dd data-tone="@Tone(Model.Tracked.Kingdoms, Model.KingdomsCap)" data-tracked="kingdoms">@Row(Model.Tracked.Kingdoms, Model.KingdomsCap)</dd>
+        </dl>
+    </k-card>
+
+    <k-card class="k-ad-panel" role="region" aria-labelledby="tf-targets">
+        <header class="k-ad-head">
+            <h2 class="k-ad-title" id="tf-targets">@L["Admin.TargetsFeeds.TargetsGroup"]</h2>
+        </header>
+        <settings-group group="targets" return-url="/admin/targets-feeds" />
+    </k-card>
+
+    <k-card class="k-ad-panel" role="region" aria-labelledby="tf-changes">
+        <header class="k-ad-head">
+            <h2 class="k-ad-title" id="tf-changes">@L["Admin.TargetsFeeds.ChangesGroup"]</h2>
+        </header>
+        <settings-group group="changes" return-url="/admin/targets-feeds" />
+    </k-card>
+</div>

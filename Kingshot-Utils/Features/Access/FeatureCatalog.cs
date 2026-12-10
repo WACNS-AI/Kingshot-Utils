@@ -67,6 +67,8 @@ public static class FeatureCatalog
         new("kvk.shield-status", "signed-in", FeatureGroups.KvK, Sensitivity: FeatureSensitivity.ShieldBurn),
         new("advisor.use", "signed-in", FeatureGroups.Tools),
         new("intel.search", "everyone", FeatureGroups.Intel),
+        // S4-h: My targets (/intel/targets). Not copied from history.watchlist: that key stays the owner's Featured list.
+        new("intel.targets", "signed-in", FeatureGroups.Intel),
         new("search.live-lookup", "signed-in", FeatureGroups.Intel),
         new("changelog.view", "everyone", FeatureGroups.Site),
         new("notifications.manage", "signed-in", FeatureGroups.Account),

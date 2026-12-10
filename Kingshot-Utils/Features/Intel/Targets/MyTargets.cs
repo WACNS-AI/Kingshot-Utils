@@ -49,7 +49,7 @@ public sealed class MyTargets(
     IChangeFeed changeFeed,
     IDomainEventPublisher events,
     TimeProvider time
-) : IMyTargets, ITargetStats
+) : IMyTargets
 {
     public const string FeatureKey = "intel.targets";
 
@@ -212,5 +212,4 @@ public sealed class MyTargets(
         return alerts;
     }
 
-    public Task<TargetCounts> DistinctTrackedAsync(CancellationToken ct = default) => store.DistinctCountsAsync(ct);
 }

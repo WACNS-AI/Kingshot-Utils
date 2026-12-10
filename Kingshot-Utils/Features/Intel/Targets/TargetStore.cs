@@ -390,6 +390,14 @@ public sealed class TargetStore(IMySqlDb db, TimeProvider time)
         return new TargetCounts(players.Count, alliances.Count, kingdoms.Count);
     }
 
+    /// <summary>The distinct players, alliances and kingdoms members track (the owner's Featured list not counted): what the daily job may refresh for them.</summary>
+    public async Task<TargetCounts> UserDistinctCountsAsync(CancellationToken ct = default) =>
+        new(
+            (int)await db.ExecuteScalarAsync<long>("SELECT COUNT(DISTINCT governor_id) FROM user_targets WHERE kind = 'player'", null, ct),
+            (int)await db.ExecuteScalarAsync<long>("SELECT COUNT(DISTINCT kid, tag) FROM user_targets WHERE kind = 'alliance'", null, ct),
+            (int)await db.ExecuteScalarAsync<long>("SELECT COUNT(DISTINCT kid) FROM user_targets WHERE kind = 'kingdom'", null, ct)
+        );
+
     private sealed class FeaturedRow
     {
         public string Kind { get; set; } = "";

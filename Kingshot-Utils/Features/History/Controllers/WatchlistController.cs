@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Kingshot_Utils.Features.History.Controllers;
 
-/// <summary>The site-wide watchlist: anyone may view it (Feature access), only the history manager (the owner) adds or removes.</summary>
+/// <summary>The owner's Featured list (it was the site-wide watchlist; <c>/watchlist</c> now redirects to My targets): anyone may view it (Feature access), only the history manager (the owner) adds or removes.</summary>
 [Route("watchlist")]
 public sealed class WatchlistController(
     WatchlistStore watchlist,
@@ -19,7 +19,7 @@ public sealed class WatchlistController(
     SafeSiteSettings settings
 ) : Controller
 {
-    [HttpGet(""), RequireFeature(HistoryFeatures.Watchlist)]
+    [HttpGet("featured"), RequireFeature(HistoryFeatures.Watchlist)]
     public async Task<IActionResult> Index(int? ap, int? pp, CancellationToken ct)
     {
         var size = (await settings.GetAsync(ct)).ListPageSize;
@@ -86,5 +86,5 @@ public sealed class WatchlistController(
     }
 
     private IActionResult Back(string? returnUrl) =>
-        !string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl) ? Redirect(returnUrl) : Redirect("/watchlist");
+        !string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl) ? Redirect(returnUrl) : Redirect("/watchlist/featured");
 }

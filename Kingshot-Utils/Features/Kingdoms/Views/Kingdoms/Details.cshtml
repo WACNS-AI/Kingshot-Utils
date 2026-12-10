@@ -56,7 +56,11 @@
     string? Exact(long? n) => n is { } v ? NumberHtmlExtensions.Exact(v) : null;
     string Whole(long? n) => n is { } v ? NumberHtmlExtensions.Exact(v) : na;
     string RankText(int? r) => r is > 0 ? "#" + r.Value.ToString(CultureInfo.InvariantCulture) : na;
-    var copy = await Html.PartialAsync("K/_CopyButton", kid);
+    var copyButton = await Html.PartialAsync("K/_CopyButton", kid);
+    var trackButton = await Component.InvokeAsync("TrackButton", new { kind = "kingdom", key = kid.ToString(CultureInfo.InvariantCulture) });
+    var copy = new HtmlContentBuilder();
+    copy.AppendHtml(copyButton);
+    copy.AppendHtml(trackButton);
 }
 
 <k-card kind="hero" class="k-kingdom-hero" aria-labelledby="kingdom-title">

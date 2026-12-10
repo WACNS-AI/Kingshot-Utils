@@ -34,7 +34,7 @@ public class Batch6AccessibilityTests(HistorySite env) : IClassFixture<HistorySi
 
     [Theory]
     [InlineData("/gift-codes")]
-    [InlineData("/watchlist")]
+    [InlineData("/watchlist/featured")]
     public async Task Arabic_pages_are_rtl_with_ltr_codes(string url)
     {
         string html;
@@ -96,10 +96,10 @@ public class Batch6AccessibilityTests(HistorySite env) : IClassFixture<HistorySi
             for (var i = 1; i <= 3; i++)
                 await store.AddAllianceAsync(2000 + i, "A" + i, null, null);
 
-            var html = (await env.GetAsync("/watchlist?ap=2&pp=1")).Html;
+            var html = (await env.GetAsync("/watchlist/featured?ap=2&pp=1")).Html;
 
             var playerPager = PagerBlock(html, "pp");
-            Assert.Contains("href=\"/watchlist?ap=2&amp;pp=2\" rel=\"next\"", playerPager);
+            Assert.Contains("href=\"/watchlist/featured?ap=2&amp;pp=2\" rel=\"next\"", playerPager);
             foreach (var href in Hrefs(playerPager))
                 Assert.Contains("ap=2", href);
 
@@ -122,7 +122,7 @@ public class Batch6AccessibilityTests(HistorySite env) : IClassFixture<HistorySi
         await access.SaveAsync(HistoryFeatures.Quiet, Audiences.Off);
         var owner = await AdminSession.SignedInAsync(hidden.Site);
 
-        Assert.Equal(HttpStatusCode.NotFound, (await owner.GetAsync("/watchlist")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await owner.GetAsync("/watchlist/featured")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await owner.GetAsync("/history/quiet")).StatusCode);
 
         var page = await Html(owner, "/privacy");

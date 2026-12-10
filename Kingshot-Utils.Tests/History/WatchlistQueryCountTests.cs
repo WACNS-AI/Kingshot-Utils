@@ -70,7 +70,7 @@ public sealed class WatchlistQueryCountTests : IDisposable
             async () =>
             {
                 using var client = _site.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
-                var res = await client.GetAsync("/watchlist");
+                var res = await client.GetAsync("/watchlist/featured");
                 Assert.Equal(HttpStatusCode.OK, res.StatusCode);
                 html = await res.Content.ReadAsStringAsync();
             }

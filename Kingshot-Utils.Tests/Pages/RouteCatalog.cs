@@ -122,7 +122,9 @@ public static class RouteCatalog
         new("sw.js", PageKind.File, PageAccess.Anyone),
         // The error page keeps the status code of the address (404 here), so it is the one Html page that does not answer 200.
         new("status/{code:int}", PageKind.Html, PageAccess.Anyone),
-        new("watchlist", PageKind.Html, PageAccess.Anyone),
+        // S4-h: the old /watchlist redirects to My targets; the owner's Featured list is at /watchlist/featured.
+        new("watchlist/featured", PageKind.Html, PageAccess.Anyone),
+        new("intel/targets", PageKind.Html, PageAccess.User),
 
         // ---- owner area ----
         new("admin", PageKind.Html, PageAccess.Owner),
@@ -186,6 +188,7 @@ public static class RouteCatalog
         new("admin/providers", PageKind.Html, PageAccess.Owner),
         new("admin/removals", PageKind.Html, PageAccess.Owner),
         new("admin/schedule-mapping", PageKind.Html, PageAccess.Owner),
+        new("admin/targets-feeds", PageKind.Html, PageAccess.Owner),
         new("admin/settings", PageKind.Html, PageAccess.Owner),
         new("admin/settings/all", PageKind.Html, PageAccess.Owner),
         new("admin/alliances", PageKind.Html, PageAccess.Owner),
