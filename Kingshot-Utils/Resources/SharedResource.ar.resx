@@ -5720,6 +5720,12 @@
   <data name="Targets.Group" xml:space="preserve"><value>المجموعة</value></data>
   <data name="Targets.NewGroup" xml:space="preserve"><value>مجموعة جديدة</value></data>
   <data name="Targets.Alerts" xml:space="preserve"><value>تنبيهات هذا الهدف</value></data>
+  <data name="Targets.Alerts.Title" xml:space="preserve"><value>تنبيهات جديدة</value></data>
+  <data name="Targets.Alerts.MarkRead" xml:space="preserve"><value>تعليم الكل كمقروء</value></data>
+  <data name="Targets.Alerts.Line" xml:space="preserve"><value>{0}، {1}</value></data>
+  <data name="Targets.Alerts.KingdomMove" xml:space="preserve"><value>قوة المملكة {0}، {1}</value></data>
+  <data name="Targets.Setting.AlertsPanelRows" xml:space="preserve"><value>التنبيهات المعروضة في أهدافي</value></data>
+  <data name="Targets.Setting.AlertsPanelRowsHelp" xml:space="preserve"><value>عدد التنبيهات غير المقروءة التي تعرضها اللوحة فوق القائمة. القيمة 0 تخفي اللوحة.</value></data>
   <data name="Targets.Save" xml:space="preserve"><value>حفظ</value></data>
   <data name="Targets.Refresh" xml:space="preserve"><value>حدّث الآن</value></data>
   <data name="Targets.Stop" xml:space="preserve"><value>إيقاف المتابعة</value></data>

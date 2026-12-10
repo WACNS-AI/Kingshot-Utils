@@ -66,6 +66,30 @@
         <partial name="K/_Notice" model='new KNoticeVm("info", string.Format(inv, L["Targets.AtCap"].Value, Model.Total, Model.Cap), null)' />
     }
 
+    @if (Model.Alerts is { Count: > 0 } alerts)
+    {
+        <section class="k-card k-hist-stack" aria-labelledby="targets-alerts" data-targets-alerts>
+            <header class="k-hist-head">
+                <h2 id="targets-alerts" class="k-hist-title">@L["Targets.Alerts.Title"]</h2>
+            </header>
+            <ul class="k-hist-list">
+                @foreach (var alert in alerts)
+                {
+                    <li class="k-tg-line" data-alert="@alert.Id.ToString(inv)">
+                        <a href="@TargetsViewHelpers.AlertHref(alert)"><bdi dir="auto">@alert.Title</bdi></a>
+                        <span> · </span>
+                        <bdi dir="auto">@TargetsViewHelpers.AlertLine(L, alert, today)</bdi>
+                    </li>
+                }
+            </ul>
+            <form method="post" action="/intel/targets/alerts/read" class="k-tg-form" data-alerts-read>
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="returnUrl" value="@back" />
+                <k-button type="submit" kind="glass" size="sm">@L["Targets.Alerts.MarkRead"]</k-button>
+            </form>
+        </section>
+    }
+
     @if (Model.Total == 0)
     {
         <div data-targets-empty>

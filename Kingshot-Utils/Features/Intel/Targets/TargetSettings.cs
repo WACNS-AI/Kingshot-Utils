@@ -28,6 +28,7 @@ public static class TargetSettings
     public static readonly SettingKey<int> AddManyMax = new("targets.add_many_max");
     public static readonly SettingKey<int> DeadAfterDays = new("targets.dead_after_days");
     public static readonly SettingKey<int> AlertsKeepDays = new("targets.alerts_keep_days");
+    public static readonly SettingKey<int> AlertsPanelRows = new("targets.alerts_panel_rows");
     public static readonly SettingKey<int> ChangesPerHour = new("targets.changes_per_hour");
     public static readonly SettingKey<int> CoverageCacheSeconds = new("targets.coverage_cache_seconds");
 
@@ -68,6 +69,7 @@ public static class TargetSettings
         new("targets.add_many_max", SettingType.Int, 50, Group, "Targets.Setting.AddManyMax", "Targets.Setting.AddManyMaxHelp", Min: 1, Max: 200),
         new("targets.dead_after_days", SettingType.Int, 30, Group, "Targets.Setting.DeadAfterDays", "Targets.Setting.DeadAfterDaysHelp", Min: 7, Max: 365, Unit: "days"),
         new("targets.alerts_keep_days", SettingType.Int, 30, Group, "Targets.Setting.AlertsKeepDays", "Targets.Setting.AlertsKeepDaysHelp", Min: 1, Max: 365, Unit: "days"),
+        new("targets.alerts_panel_rows", SettingType.Int, 10, Group, "Targets.Setting.AlertsPanelRows", "Targets.Setting.AlertsPanelRowsHelp", Min: 0, Max: 50, Unit: "rows"),
         new("targets.changes_per_hour", SettingType.Int, 120, Group, "Targets.Setting.ChangesPerHour", "Targets.Setting.ChangesPerHourHelp", Min: 5, Max: 2000),
         new("targets.coverage_cache_seconds", SettingType.Int, 300, Group, "Targets.Setting.CoverageCacheSeconds", "Targets.Setting.CoverageCacheSecondsHelp", Min: 10, Max: 3600, Unit: "seconds"),
     ];

@@ -106,6 +106,14 @@ public class TargetSettingsTests
     }
 
     [Fact]
+    public void The_alerts_panel_size_is_a_setting_that_can_hide_the_panel()
+    {
+        var def = TargetSettings.Definitions.Single(d => d.Key == "targets.alerts_panel_rows");
+        Assert.Equal(10, def.Default);
+        Assert.Equal(0, (int)def.Min!.Value);
+    }
+
+    [Fact]
     public void The_note_limit_cannot_go_past_the_column()
     {
         var def = TargetSettings.Definitions.Single(d => d.Key == "targets.note_max_chars");
@@ -263,6 +271,15 @@ public class TargetRateGateTests
 
 public class TargetsViewHelpersTests
 {
+    private static TargetAlert Alert(TargetKind kind, string key) =>
+        new(1, 2, DateTimeOffset.UnixEpoch, null, kind, key, "T", TargetAlertKinds.PowerSwing, null, 6.5m, 1000, 12, 1);
+
+    [Theory]
+    [InlineData(TargetKind.Player, "183828662", "/players/183828662")]
+    [InlineData(TargetKind.Kingdom, "1241", "/kingdoms/1241")]
+    [InlineData(TargetKind.Alliance, "1241/NAM", "/alliances/1241/NAM")]
+    public void An_alert_links_to_its_targets_page(TargetKind kind, string key, string href) => Assert.Equal(href, TargetsViewHelpers.AlertHref(Alert(kind, key)));
+
     [Fact]
     public void The_migration_creates_the_three_tables_with_the_spec_keys()
     {

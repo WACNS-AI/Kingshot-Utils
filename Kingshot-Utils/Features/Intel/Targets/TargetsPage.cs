@@ -55,5 +55,6 @@ public sealed record TargetsPageVm(
     int NoteMaxChars,
     int NotePreviewChars,
     bool ShowFeatured,
-    string? Notice
+    string? Notice,
+    IReadOnlyList<TargetAlert>? Alerts = null
 );

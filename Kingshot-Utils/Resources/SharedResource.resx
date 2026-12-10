@@ -5720,6 +5720,12 @@ After it works you can change your name back.</value></data>
   <data name="Targets.Group" xml:space="preserve"><value>Group</value></data>
   <data name="Targets.NewGroup" xml:space="preserve"><value>New group</value></data>
   <data name="Targets.Alerts" xml:space="preserve"><value>Alerts for this target</value></data>
+  <data name="Targets.Alerts.Title" xml:space="preserve"><value>New alerts</value></data>
+  <data name="Targets.Alerts.MarkRead" xml:space="preserve"><value>Mark all read</value></data>
+  <data name="Targets.Alerts.Line" xml:space="preserve"><value>{0}, {1}</value></data>
+  <data name="Targets.Alerts.KingdomMove" xml:space="preserve"><value>Kingdom power {0}, {1}</value></data>
+  <data name="Targets.Setting.AlertsPanelRows" xml:space="preserve"><value>Alerts shown on My targets</value></data>
+  <data name="Targets.Setting.AlertsPanelRowsHelp" xml:space="preserve"><value>How many unread alerts the panel above the list shows. 0 hides the panel.</value></data>
   <data name="Targets.Save" xml:space="preserve"><value>Save</value></data>
   <data name="Targets.Refresh" xml:space="preserve"><value>Refresh now</value></data>
   <data name="Targets.Stop" xml:space="preserve"><value>Stop tracking</value></data>

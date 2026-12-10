@@ -69,8 +69,20 @@ public sealed class TargetsService(
             await settings.GetAsync(TargetSettings.NoteMaxChars, ct),
             await settings.GetAsync(TargetSettings.NotePreviewChars, ct),
             await access.CanAsync(HistoryFeatures.Watchlist, ct),
-            notice
+            notice,
+            await UnreadAlertsAsync(ct)
         );
+    }
+
+    /// <summary>The newest unread alerts for the panel above the list (<c>targets.alerts_panel_rows</c>). Read alerts stay on Home; the panel is for what is new.</summary>
+    private async Task<IReadOnlyList<TargetAlert>> UnreadAlertsAsync(CancellationToken ct)
+    {
+        var rows = await settings.GetAsync(TargetSettings.AlertsPanelRows, ct);
+        if (rows <= 0)
+            return [];
+        // Read ones are skipped after the read, so ask for more than the panel shows.
+        var recent = await mine.AlertsAsync(null, Math.Min(200, rows * 5), ct);
+        return recent.Where(a => a.ReadUtc is null).Take(rows).ToList();
     }
 
     /// <summary>Saves the note, the group (an existing one, or a new name) and the alert switch of one target.</summary>
