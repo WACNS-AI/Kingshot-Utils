@@ -105,6 +105,7 @@ public class MigrationRunnerTests
         await db.ExecuteAsync("DROP TABLE auth_providers");
         await db.ExecuteAsync("DROP TABLE stored_resources");
         await db.ExecuteAsync("DROP TABLE refresh_log");
+        await db.ExecuteAsync("DROP TABLE feature_acceptance");
         await db.ExecuteAsync("DROP TABLE feature_access");
         await db.ExecuteAsync("DROP TABLE app_flags");
         await db.ExecuteAsync("DROP TABLE user_plans");
@@ -200,6 +201,7 @@ public class MigrationRunnerTests
                 "0086_verification_checks",
                 "0087_gift_source_kingshot_net_api",
                 "0092_user_pref_chat_format",
+                "0104_feature_acceptance",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );

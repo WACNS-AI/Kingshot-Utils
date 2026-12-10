@@ -872,6 +872,7 @@
   <data name="Admin.Data.Outcome.nokey" xml:space="preserve"><value>No key available</value></data>
   <data name="Admin.Data.Outcome.blocked" xml:space="preserve"><value>Blocked</value></data>
   <data name="Admin.Tab.Access" xml:space="preserve"><value>Feature access</value></data>
+  <data name="Admin.Tab.Ledger" xml:space="preserve"><value>Switch-on ledger</value></data>
   <data name="Admin.AccessPanel.Title" xml:space="preserve"><value>Feature access</value></data>
   <data name="Admin.Access.ListTitle" xml:space="preserve"><value>Who can use what</value></data>
   <data name="Admin.Access.Help" xml:space="preserve"><value>Choose the audience for each feature. A change applies on the next request. As the owner you can use every feature except one that is switched off.</value></data>
@@ -894,6 +895,31 @@
   <data name="Admin.Access.Done.signin-on" xml:space="preserve"><value>The site is now hidden behind sign-in.</value></data>
   <data name="Admin.Access.Done.signin-off" xml:space="preserve"><value>The site is open to everyone again.</value></data>
   <data name="Admin.Access.Error.Audience" xml:space="preserve"><value>That audience is not valid. Pick one from the list.</value></data>
+  <data name="Admin.Ledger.Title" xml:space="preserve"><value>Switch-on ledger</value></data>
+  <data name="Admin.Ledger.Help" xml:space="preserve"><value>Every feature, whether it is on, who can see it, and when you last accepted it on a phone in English and in Arabic. A feature is live and accepted when it is on and accepted in both languages. Accepting changes nothing for visitors.</value></data>
+  <data name="Admin.Ledger.Summary" xml:space="preserve"><value>Where things stand</value></data>
+  <data name="Admin.Ledger.Count.live" xml:space="preserve"><value>{0} live and accepted</value></data>
+  <data name="Admin.Ledger.Count.waiting" xml:space="preserve"><value>{0} on, waiting for acceptance</value></data>
+  <data name="Admin.Ledger.Count.off" xml:space="preserve"><value>{0} off</value></data>
+  <data name="Admin.Ledger.Filter" xml:space="preserve"><value>Show</value></data>
+  <data name="Admin.Ledger.Filter.all" xml:space="preserve"><value>All features</value></data>
+  <data name="Admin.Ledger.Filter.live" xml:space="preserve"><value>Live and accepted</value></data>
+  <data name="Admin.Ledger.Filter.waiting" xml:space="preserve"><value>Waiting for acceptance</value></data>
+  <data name="Admin.Ledger.Filter.off" xml:space="preserve"><value>Off</value></data>
+  <data name="Admin.Ledger.ListTitle" xml:space="preserve"><value>Features</value></data>
+  <data name="Admin.Ledger.LiveAccepted" xml:space="preserve"><value>Live and accepted</value></data>
+  <data name="Admin.Ledger.ChangeAudience" xml:space="preserve"><value>Change audience</value></data>
+  <data name="Admin.Ledger.Language.en" xml:space="preserve"><value>English</value></data>
+  <data name="Admin.Ledger.Language.ar" xml:space="preserve"><value>Arabic</value></data>
+  <data name="Admin.Ledger.AcceptedOn" xml:space="preserve"><value>Accepted</value></data>
+  <data name="Admin.Ledger.NotAccepted" xml:space="preserve"><value>Not accepted yet</value></data>
+  <data name="Admin.Ledger.Accept" xml:space="preserve"><value>Mark accepted</value></data>
+  <data name="Admin.Ledger.AcceptAgain" xml:space="preserve"><value>Accept again</value></data>
+  <data name="Admin.Ledger.Revoke" xml:space="preserve"><value>Take back</value></data>
+  <data name="Admin.Ledger.Done.accepted" xml:space="preserve"><value>Marked accepted.</value></data>
+  <data name="Admin.Ledger.Done.revoked" xml:space="preserve"><value>Acceptance taken back.</value></data>
+  <data name="Admin.Ledger.Error.Feature" xml:space="preserve"><value>That feature is not in the catalog.</value></data>
+  <data name="Admin.Ledger.Error.Language" xml:space="preserve"><value>That language is not one you accept in.</value></data>
   <data name="FeatureGate.Title" xml:space="preserve"><value>This feature is limited</value></data>
   <data name="FeatureGate.SignIn" xml:space="preserve"><value>Sign in to see this</value></data>
   <data name="FeatureGate.SignInAction" xml:space="preserve"><value>Sign in</value></data>
@@ -3850,6 +3876,7 @@
   <data name="Page.admin-claims.Words" xml:space="preserve"><value>claims, verify, screenshot, ticket, player</value></data>
   <data name="Page.admin-plans.Words" xml:space="preserve"><value>plans, tiers, limits, premium</value></data>
   <data name="Page.admin-access.Words" xml:space="preserve"><value>feature access, gates, audience, permissions</value></data>
+  <data name="Page.admin-ledger.Words" xml:space="preserve"><value>ledger, switch on, accepted, phone, features, live</value></data>
   <data name="Page.admin-providers.Words" xml:space="preserve"><value>sign-in providers, login, discord, google, oauth</value></data>
   <data name="Page.admin-removals.Words" xml:space="preserve"><value>removals, remove player, privacy requests, delete</value></data>
   <data name="Page.admin-apiaccounts.Words" xml:space="preserve"><value>api accounts, mightpulse, quota, keys</value></data>
@@ -4018,6 +4045,11 @@
   <data name="Admin.Quota.Stat.PerMinute" xml:space="preserve"><value>Calls a minute</value></data>
   <data name="Admin.Quota.Stat.PerDay" xml:space="preserve"><value>Calls a day</value></data>
   <data name="Admin.Quota.Stat.BackgroundCapacity" xml:space="preserve"><value>Room for background work</value></data>
+  <data name="Admin.Quota.Stat.DataSourceCost" xml:space="preserve"><value>Data source cost a month</value></data>
+  <data name="Admin.Quota.Stat.CostPerDay" xml:space="preserve"><value>Cost a day</value></data>
+  <data name="Admin.Quota.Stat.CostPerCall" xml:space="preserve"><value>Cost per quota call</value></data>
+  <data name="Admin.Quota.Cost.NotSet" xml:space="preserve"><value>Not set</value></data>
+  <data name="Admin.Quota.Cost.Note" xml:space="preserve"><value>The monthly amount is typed in the settings below, not read from MightPulse. A call's cost is the day's cost divided by the day's calls.</value></data>
   <data name="Admin.Quota.CheckedAt" xml:space="preserve"><value>Limits read at {0}.</value></data>
   <data name="Admin.Quota.ReserveNote" xml:space="preserve"><value>{0} calls a day are kept for visitors (the reserve on each key).</value></data>
   <data name="Admin.Quota.Budget" xml:space="preserve"><value>A day's budget</value></data>
@@ -4105,6 +4137,13 @@
   <data name="Settings.Quota.FactsCacheMinutes.Help" xml:space="preserve"><value>How long the counts and observed calls are reused before they are read again.</value></data>
   <data name="Settings.Quota.PlanKeepDays.Label" xml:space="preserve"><value>Plan history kept (days)</value></data>
   <data name="Settings.Quota.PlanKeepDays.Help" xml:space="preserve"><value>Daily plan records older than this are deleted.</value></data>
+  <data name="Settings.Quota.DataSourceCostAmount.Label" xml:space="preserve"><value>Data source cost a month</value></data>
+  <data name="Settings.Quota.DataSourceCostAmount.Help" xml:space="preserve"><value>What the MightPulse data source (Mighty tier) costs each month, in the currency below. Shown beside the quota. 0 means not set.</value></data>
+  <data name="Settings.Quota.DataSourceCostCurrency.Label" xml:space="preserve"><value>Cost currency</value></data>
+  <data name="Settings.Quota.DataSourceCostCurrency.Help" xml:space="preserve"><value>Three letters for the currency, such as USD, EUR or EGP.</value></data>
+  <data name="Settings.Quota.DataSourceCurrency.Invalid" xml:space="preserve"><value>The currency must be three Latin letters, such as USD.</value></data>
+  <data name="Settings.Quota.CostDaysPerMonth.Label" xml:space="preserve"><value>Days a month for the daily cost</value></data>
+  <data name="Settings.Quota.CostDaysPerMonth.Help" xml:space="preserve"><value>The monthly amount is divided by this many days to give the cost of one day.</value></data>
   <data name="Settings.Quota.Cost.Help" xml:space="preserve"><value>How many calls of daily quota one request counts as: PerCall (one), PerId (one per id in a batch), PerMember (one per alliance member). The observed cost replaces this once there is enough history.</value></data>
   <data name="Settings.Quota.Cost.player.Label" xml:space="preserve"><value>Cost of player reads</value></data>
   <data name="Settings.Quota.Cost.players.Label" xml:space="preserve"><value>Cost of player batch reads</value></data>
@@ -5295,6 +5334,23 @@
   <data name="Settings.Def.kvk.verdict.show_pace.Help" xml:space="preserve"><value>Adds an estimate of how today will finish, marked Estimate, once enough of the day has passed.</value></data>
   <data name="Settings.Def.kvk.verdict.stale_minutes.Label" xml:space="preserve"><value>Stored KvK scores are old after</value></data>
   <data name="Settings.Def.kvk.verdict.stale_minutes.Help" xml:space="preserve"><value>Minutes after which the KvK verdict says its scores are old and drops the pace estimate.</value></data>
+  <data name="Kvk.WarRoom.Title" xml:space="preserve"><value>War room: Kingdom {0}</value></data>
+  <data name="Kvk.WarRoom.Phase.Draw" xml:space="preserve"><value>Draw</value></data>
+  <data name="Kvk.WarRoom.Phase.Prep" xml:space="preserve"><value>Prep {0}</value></data>
+  <data name="Kvk.WarRoom.Phase.Battle" xml:space="preserve"><value>Battle</value></data>
+  <data name="Kvk.WarRoom.Phase.Result" xml:space="preserve"><value>Result</value></data>
+  <data name="Kvk.WarRoom.EndsIn" xml:space="preserve"><value>{0} ends in</value></data>
+  <data name="Kvk.WarRoom.Next" xml:space="preserve"><value>Next: Day {0} starts in</value></data>
+  <data name="Kvk.WarRoom.Result.Won" xml:space="preserve"><value>We won {0}</value></data>
+  <data name="Kvk.WarRoom.Result.Lost" xml:space="preserve"><value>We lost {0}</value></data>
+  <data name="Kvk.WarRoom.NoKvk" xml:space="preserve"><value>No KvK this week for Kingdom {0}.</value></data>
+  <data name="Kvk.WarRoom.Live" xml:space="preserve"><value>Live</value></data>
+  <data name="Settings.Def.kvk.warroom.enabled.Label" xml:space="preserve"><value>War room on the KvK page</value></data>
+  <data name="Settings.Def.kvk.warroom.enabled.Help" xml:space="preserve"><value>Shows the war room (phase, countdown, Live marker) at the top of a kingdom's KvK page while it has a pairing.</value></data>
+  <data name="Settings.Def.kvk.warroom.chrome_glow.Label" xml:space="preserve"><value>Live edge line during prep and battle</value></data>
+  <data name="Settings.Def.kvk.warroom.chrome_glow.Help" xml:space="preserve"><value>Draws a thin coloured line on the top bar and the tab bar while a prep day or the battle is on.</value></data>
+  <data name="Settings.Def.kvk.warroom.page_mood.Label" xml:space="preserve"><value>Page colour follows its kingdom's phase</value></data>
+  <data name="Settings.Def.kvk.warroom.page_mood.Help" xml:space="preserve"><value>When the kingdom on a KvK page is in prep or battle, the page takes that colour even if your home kingdom is calm.</value></data>
   <data name="Chart.Summary" xml:space="preserve"><value>{0} over {1} days, from {2} to {3}, {4}</value></data>
   <data name="Chart.SummaryIndexed" xml:space="preserve"><value>Indexed to 100 on {0}, over {1} days. {2}</value></data>
   <data name="Chart.Up" xml:space="preserve"><value>up {0}%</value></data>
