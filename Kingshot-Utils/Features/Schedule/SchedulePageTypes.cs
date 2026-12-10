@@ -68,7 +68,7 @@ public sealed record SchedulePageVm(
     bool SignedIn
 )
 {
-    public int RowCount => Live.Count + Next.Count + Today.Count + Earlier.Count + Days.Sum(d => d.Rows.Count);
+    public int RowCount => Live.Count + Next.Count + Closing.Count + Today.Count + Earlier.Count + Days.Sum(d => d.Rows.Count);
 }
 
 /// <summary>What pressing "Load it now" did.</summary>
