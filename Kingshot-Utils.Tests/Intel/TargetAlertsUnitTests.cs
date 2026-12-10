@@ -270,6 +270,28 @@ public class TargetAlertDigestTests
     }
 
     [Fact]
+    public void The_panel_limit_applies_after_the_roster_alerts_are_summed_up()
+    {
+        var day = new DateOnly(2026, 12, 9);
+        var alerts = Enumerable.Range(1, 100).Reverse().Select(i => Alert(i, 2, Roster(i, day))).ToList();
+        var lines = TargetAlertDigest.Limit(TargetAlertDigest.Build(alerts, 10), 10);
+        Assert.Equal(11, lines.Count); // ten rows and the summary that follows them
+        Assert.True(lines[10].IsSummary);
+        Assert.Equal(90, lines[10].More);
+    }
+
+    [Fact]
+    public void The_limit_keeps_other_targets_alerts_after_the_summed_up_roster_alerts()
+    {
+        var day = new DateOnly(2026, 12, 9);
+        var alerts = Enumerable.Range(10, 30).Reverse().Select(i => Alert(i, 2, Roster(i, day))).ToList();
+        alerts.Add(Alert(1, 3, null, TargetAlertKinds.PowerSwing));
+        var lines = TargetAlertDigest.Limit(TargetAlertDigest.Build(alerts, 5), 7);
+        Assert.Equal(7, lines.Count);
+        Assert.Contains(lines, l => l.Alert.Id == 1);
+    }
+
+    [Fact]
     public void A_kingdom_move_with_no_change_row_is_never_cut()
     {
         var alerts = Enumerable.Range(1, 4).Select(i => Alert(i, 2, null, TargetAlertKinds.PowerSwing)).ToList();
