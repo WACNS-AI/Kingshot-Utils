@@ -309,7 +309,7 @@ public class HomeDPageTests
         using var f = FactoryWith(ConfiguredFake());
         await Configure(f, tag: null);
         var access = f.Services.GetRequiredService<FeatureAccessStore>();
-        foreach (var key in new[] { BearHuntFeatures.View, EventFeatures.Signups, HistoryFeatures.Watchlist, HistoryFeatures.Quiet })
+        foreach (var key in new[] { BearHuntFeatures.View, EventFeatures.Signups, HistoryFeatures.Watchlist, "intel.targets", HistoryFeatures.Quiet })
             await access.SaveAsync(key, "off");
 
         var (_, html) = await GetAsync(f, "/");

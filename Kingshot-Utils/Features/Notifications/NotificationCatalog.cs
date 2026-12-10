@@ -149,6 +149,9 @@ public sealed class NotificationCatalog : INotificationCatalog
             [typeof(Kingshot_Utils.Features.GiftCodes.Redeem.GiftCodeAutoClaimed)] = "Gift receipts (S7-i) show it on the codes page; a push comes with a later S6 PR.",
             [typeof(Kingshot_Utils.Features.Events.SignupPromoted)] = "Waitlist (S7-e); the promoted notice comes with a later S6 PR.",
             [typeof(Kingshot_Utils.Features.Events.SignupWaitlisted)] = "Waitlist (S7-e); the page shows the place, no notice.",
+            [typeof(Kingshot_Utils.Features.Intel.Targets.TargetAlertRaised)] = "My targets (S4-h) shows the alert on its own page; a push comes with a later S6 PR.",
+            [typeof(Kingshot_Utils.Features.Intel.Targets.TargetAdded)] = "My targets (S4-h) bookkeeping; no notice.",
+            [typeof(Kingshot_Utils.Features.Intel.Targets.TargetRemoved)] = "My targets (S4-h) bookkeeping; no notice.",
         };
 
     public IReadOnlyList<NotificationType> Types => All;

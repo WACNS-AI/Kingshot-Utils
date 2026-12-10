@@ -120,6 +120,7 @@ public class Batch6AccessibilityTests(HistorySite env) : IClassFixture<HistorySi
         var access = hidden.Get<FeatureAccessStore>();
         await access.SaveAsync(HistoryFeatures.Watchlist, Audiences.Off);
         await access.SaveAsync(HistoryFeatures.Quiet, Audiences.Off);
+        await access.SaveAsync("intel.targets", Audiences.Off);
         var owner = await AdminSession.SignedInAsync(hidden.Site);
 
         Assert.Equal(HttpStatusCode.NotFound, (await owner.GetAsync("/watchlist/featured")).StatusCode);
