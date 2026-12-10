@@ -60,6 +60,8 @@ public sealed partial class MigrationRunner(IMySqlDb db, ILogger<MigrationRunner
                 // DDL is non-transactional in MySQL: run the file, then record the version only if it all succeeded.
                 if (m.Version == 58)
                     await ApplyRemovalSourcesAsync(conn, ct);
+                else if (m.Version == 88)
+                    await ApplyRemovalReceiptsAsync(conn, ct);
                 else if (m.Version != 34 || !await CrawlPriorityColumnsExistAsync(conn, ct))
                     await conn.ExecuteAsync(
                         new CommandDefinition(
@@ -133,6 +135,32 @@ public sealed partial class MigrationRunner(IMySqlDb db, ILogger<MigrationRunner
             )
         )
             await RunAsync("ALTER TABLE player_removal_requests ADD UNIQUE KEY ux_removal_receipt (receipt_hash)");
+    }
+
+    // 0088 alters player_removal_requests too, which a factory reset keeps: the same step-by-step rule as 0058, so a database whose
+    // request table already has the columns (a reset, or a half-applied run) resumes instead of failing with "Duplicate column".
+    private static async Task ApplyRemovalReceiptsAsync(IDbConnection conn, CancellationToken ct)
+    {
+        async Task<bool> HasAsync(string sql, object args) =>
+            await conn.ExecuteScalarAsync<int>(new CommandDefinition(sql, args, cancellationToken: ct)) > 0;
+        Task<bool> ColumnAsync(string column) =>
+            HasAsync(
+                "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'player_removal_requests' AND column_name = @column",
+                new { column }
+            );
+        async Task RunAsync(string sql) => await conn.ExecuteAsync(new CommandDefinition(sql, cancellationToken: ct));
+
+        if (!await ColumnAsync("decision_note"))
+            await RunAsync("ALTER TABLE player_removal_requests ADD COLUMN decision_note VARCHAR(300) NULL");
+        if (!await ColumnAsync("cleared_json"))
+            await RunAsync("ALTER TABLE player_removal_requests ADD COLUMN cleared_json JSON NULL");
+        if (
+            !await HasAsync(
+                "SELECT COUNT(*) FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'player_removal_requests' AND index_name = 'ix_removal_requests_decided'",
+                new { }
+            )
+        )
+            await RunAsync("ALTER TABLE player_removal_requests ADD KEY ix_removal_requests_decided (decided_utc)");
     }
 
     private static async Task<bool> CrawlPriorityColumnsExistAsync(IDbConnection conn, CancellationToken ct) =>

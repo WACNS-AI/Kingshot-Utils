@@ -5552,6 +5552,8 @@
   <data name="GiftCodes.Receipts.List" xml:space="preserve"><value>الرموز التي تمت المطالبة بها لك</value></data>
   <data name="Feature.notifications.manage.Name" xml:space="preserve"><value>الإشعارات</value></data>
   <data name="Feature.notifications.manage.Description" xml:space="preserve"><value>صفحة الإشعارات: صندوق التنبيهات واختيار التنبيهات التي تصلك وساعات الهدوء وخصوصية شاشة القفل.</value></data>
+  <data name="Feature.account.privacy.Name" xml:space="preserve"><value>ما نحتفظ به عنك</value></data>
+  <data name="Feature.account.privacy.Description" xml:space="preserve"><value>الصفحة /account/privacy: ما يحفظه الموقع عن المستخدم المسجّل، وأزرار المسح، وخيار إخفاء اللاعب.</value></data>
   <data name="Page.notifications.Words" xml:space="preserve"><value>إشعارات, تنبيهات, صندوق, رسائل, ساعات الهدوء, إعدادات</value></data>
   <data name="Notify.Setting.InboxPageSize" xml:space="preserve"><value>حجم صفحة الصندوق</value></data>
   <data name="Notify.Setting.InboxPageSize.Help" xml:space="preserve"><value>عدد التنبيهات في صفحة واحدة من صندوق المستخدم.</value></data>
@@ -5818,6 +5820,409 @@
   <data name="Settings.Def.kvk.dossier.targets_shown.Help" xml:space="preserve"><value>عدد الأهداف المؤكدة التي تعرضها قائمة من تهاجم.</value></data>
   <data name="Settings.Def.kvk.dossier.show_burning.Label" xml:space="preserve"><value>إبقاء اللاعبين المحترقين</value></data>
   <data name="Settings.Def.kvk.dossier.show_burning.Help" xml:space="preserve"><value>يُبقي اللاعبين الذين تحترق مدنهم في قائمة من تهاجم مع علامة لهب. عند الإيقاف يُحذفون.</value></data>
+  <data name="Privacy.Store.users.Name" xml:space="preserve"><value>حسابك</value></data>
+  <data name="Privacy.Store.users.What" xml:space="preserve"><value>اسم العرض والبريد الإلكتروني ورابط الصورة وتاريخ الإنشاء.</value></data>
+  <data name="Privacy.Store.users.Why" xml:space="preserve"><value>لتسجيل دخولك وإظهار اسمك.</value></data>
+  <data name="Privacy.Store.users.Remove" xml:space="preserve"><value>احذف حسابك.</value></data>
+  <data name="Privacy.Store.user_logins.Name" xml:space="preserve"><value>طرق تسجيل الدخول</value></data>
+  <data name="Privacy.Store.user_logins.What" xml:space="preserve"><value>مزوّد تسجيل الدخول الذي تستخدمه ومعرّفك لديه.</value></data>
+  <data name="Privacy.Store.user_logins.Why" xml:space="preserve"><value>للتعرف عليك عند عودتك.</value></data>
+  <data name="Privacy.Store.user_logins.Remove" xml:space="preserve"><value>احذف حسابك.</value></data>
+  <data name="Privacy.Store.user_roles.Name" xml:space="preserve"><value>أدوارك</value></data>
+  <data name="Privacy.Store.user_roles.What" xml:space="preserve"><value>الأدوار التي تحملها في الموقع (عضو، مدير).</value></data>
+  <data name="Privacy.Store.user_roles.Why" xml:space="preserve"><value>لتحديد ما يمكنك فتحه.</value></data>
+  <data name="Privacy.Store.user_roles.Remove" xml:space="preserve"><value>احذف حسابك.</value></data>
+  <data name="Privacy.Store.user_plans.Name" xml:space="preserve"><value>خطتك</value></data>
+  <data name="Privacy.Store.user_plans.What" xml:space="preserve"><value>الخطة التي أنت عليها ومدتها.</value></data>
+  <data name="Privacy.Store.user_plans.Why" xml:space="preserve"><value>لمنحك مزايا خطتك.</value></data>
+  <data name="Privacy.Store.user_plans.Remove" xml:space="preserve"><value>احذف حسابك.</value></data>
+  <data name="Privacy.Store.user_preference.Name" xml:space="preserve"><value>تفضيلاتك</value></data>
+  <data name="Privacy.Store.user_preference.What" xml:space="preserve"><value>اختيار الصفحة الرئيسية وإعدادات أخرى اخترتها.</value></data>
+  <data name="Privacy.Store.user_preference.Why" xml:space="preserve"><value>لعرض الموقع كما اخترت.</value></data>
+  <data name="Privacy.Store.user_preference.Remove" xml:space="preserve"><value>احذف حسابك.</value></data>
+  <data name="Privacy.Store.user_locale.Name" xml:space="preserve"><value>لغتك ومنطقتك الزمنية</value></data>
+  <data name="Privacy.Store.user_locale.What" xml:space="preserve"><value>اللغة والمنطقة الزمنية اللتان تستخدمهما.</value></data>
+  <data name="Privacy.Store.user_locale.Why" xml:space="preserve"><value>لعرض النصوص والأوقات بطريقتك.</value></data>
+  <data name="Privacy.Store.user_locale.Remove" xml:space="preserve"><value>احذف حسابك.</value></data>
+  <data name="Privacy.Store.user_passwords.Name" xml:space="preserve"><value>كلمة مرورك</value></data>
+  <data name="Privacy.Store.user_passwords.What" xml:space="preserve"><value>تجزئة مملّحة لكلمة المرور إن وضعتها. لا تُخزَّن كلمة المرور نفسها.</value></data>
+  <data name="Privacy.Store.user_passwords.Why" xml:space="preserve"><value>للسماح لك بتسجيل الدخول بالبريد وكلمة المرور.</value></data>
+  <data name="Privacy.Store.user_passwords.Remove" xml:space="preserve"><value>أزلها من صفحة حسابك أو احذف حسابك.</value></data>
+  <data name="Privacy.Store.password_links.Name" xml:space="preserve"><value>روابط تعيين كلمة المرور</value></data>
+  <data name="Privacy.Store.password_links.What" xml:space="preserve"><value>تجزئة رابط لمرة واحدة أنشأه المالك لك.</value></data>
+  <data name="Privacy.Store.password_links.Why" xml:space="preserve"><value>لتمكينك من تعيين كلمة مرور.</value></data>
+  <data name="Privacy.Store.password_links.Remove" xml:space="preserve"><value>احذف حسابك.</value></data>
+  <data name="Privacy.Store.governor_links.Name" xml:space="preserve"><value>لاعبك المرتبط</value></data>
+  <data name="Privacy.Store.governor_links.What" xml:space="preserve"><value>معرّف لاعب اللعبة الذي ربطته بحسابك.</value></data>
+  <data name="Privacy.Store.governor_links.Why" xml:space="preserve"><value>لإظهار بيانات لاعبك في صفحاتك.</value></data>
+  <data name="Privacy.Store.governor_links.Remove" xml:space="preserve"><value>ألغِ الربط من صفحة حسابك أو احذف حسابك.</value></data>
+  <data name="Privacy.Store.governor_verifications.Name" xml:space="preserve"><value>توثيق لاعبك</value></data>
+  <data name="Privacy.Store.governor_verifications.What" xml:space="preserve"><value>أنك أثبتّ أن اللاعب لك، وكيف، ومتى.</value></data>
+  <data name="Privacy.Store.governor_verifications.Why" xml:space="preserve"><value>للوثوق بأنك صاحب اللاعب.</value></data>
+  <data name="Privacy.Store.governor_verifications.Remove" xml:space="preserve"><value>احذف حسابك.</value></data>
+  <data name="Privacy.Store.governor_claims.Name" xml:space="preserve"><value>مطالباتك</value></data>
+  <data name="Privacy.Store.governor_claims.What" xml:space="preserve"><value>طلب لتولّي معرّف لاعب يحمله حساب آخر مع حالته.</value></data>
+  <data name="Privacy.Store.governor_claims.Why" xml:space="preserve"><value>ليقرر المالك من يحمل اللاعب.</value></data>
+  <data name="Privacy.Store.governor_claims.Remove" xml:space="preserve"><value>اسحب المطالبة أو احذف حسابك.</value></data>
+  <data name="Privacy.Store.verification_attempts.Name" xml:space="preserve"><value>محاولات التوثيق</value></data>
+  <data name="Privacy.Store.verification_attempts.What" xml:space="preserve"><value>كل فحص لتغيير الاسم بدأته: الرمز واللاعب والنتيجة.</value></data>
+  <data name="Privacy.Store.verification_attempts.Why" xml:space="preserve"><value>للتحقق من أنك تملك اللاعب.</value></data>
+  <data name="Privacy.Store.verification_attempts.Remove" xml:space="preserve"><value>احذف حسابك.</value></data>
+  <data name="Privacy.Store.verification_checks.Name" xml:space="preserve"><value>فحوص التوثيق</value></data>
+  <data name="Privacy.Store.verification_checks.What" xml:space="preserve"><value>كل مرة قرأ فيها الموقع اسم لاعبك للتحقق من الرمز.</value></data>
+  <data name="Privacy.Store.verification_checks.Why" xml:space="preserve"><value>لإظهار كيف سار الفحص.</value></data>
+  <data name="Privacy.Store.verification_checks.Remove" xml:space="preserve"><value>احذف حسابك.</value></data>
+  <data name="Privacy.Store.verification_images.Name" xml:space="preserve"><value>لقطات التوثيق</value></data>
+  <data name="Privacy.Store.verification_images.What" xml:space="preserve"><value>لقطة شاشة أرسلتها، تُحفظ فقط حتى يراجعها المالك.</value></data>
+  <data name="Privacy.Store.verification_images.Why" xml:space="preserve"><value>ليراجع المالك المطالبة.</value></data>
+  <data name="Privacy.Store.verification_images.Remove" xml:space="preserve"><value>اطلب من المالك أو احذف حسابك.</value></data>
+  <data name="Privacy.Store.advisor_accounts.Name" xml:space="preserve"><value>ملف المستشار</value></data>
+  <data name="Privacy.Store.advisor_accounts.What" xml:space="preserve"><value>إعدادات صفحة المستشار الخاصة بك.</value></data>
+  <data name="Privacy.Store.advisor_accounts.Why" xml:space="preserve"><value>لتقديم نصائح شخصية لك.</value></data>
+  <data name="Privacy.Store.advisor_accounts.Remove" xml:space="preserve"><value>احذف حسابك.</value></data>
+  <data name="Privacy.Store.admin_credentials.Name" xml:space="preserve"><value>دخول المالك</value></data>
+  <data name="Privacy.Store.admin_credentials.What" xml:space="preserve"><value>سر دخول المالك (مجزّأ). للمالك وحده.</value></data>
+  <data name="Privacy.Store.admin_credentials.Why" xml:space="preserve"><value>لحماية صفحات الإدارة.</value></data>
+  <data name="Privacy.Store.admin_credentials.Remove" xml:space="preserve"><value>للمالك فقط؛ ليس من بيانات الزوار.</value></data>
+  <data name="Privacy.Store.view_as_sessions.Name" xml:space="preserve"><value>جلسات المعاينة للمالك</value></data>
+  <data name="Privacy.Store.view_as_sessions.What" xml:space="preserve"><value>متى عرض المالك الموقع كحساب آخر لأغراض الدعم. للمالك وحده.</value></data>
+  <data name="Privacy.Store.view_as_sessions.Why" xml:space="preserve"><value>للتحقق مما يراه العضو.</value></data>
+  <data name="Privacy.Store.view_as_sessions.Remove" xml:space="preserve"><value>يزيلها المالك.</value></data>
+  <data name="Privacy.Store.cookie_user.Name" xml:space="preserve"><value>ملف تعريف الدخول</value></data>
+  <data name="Privacy.Store.cookie_user.What" xml:space="preserve"><value>تذكرة مشفّرة تفيد بأنك مسجّل الدخول.</value></data>
+  <data name="Privacy.Store.cookie_user.Why" xml:space="preserve"><value>لإبقائك مسجّلاً.</value></data>
+  <data name="Privacy.Store.cookie_user.Remove" xml:space="preserve"><value>اخرج أو امسح ملفات تعريف الارتباط في متصفحك.</value></data>
+  <data name="Privacy.Store.cookie_external.Name" xml:space="preserve"><value>ملف دخول المزوّد</value></data>
+  <data name="Privacy.Store.cookie_external.What" xml:space="preserve"><value>ملف قصير العمر يُستخدم فقط أثناء الدخول عبر مزوّد.</value></data>
+  <data name="Privacy.Store.cookie_external.Why" xml:space="preserve"><value>لإتمام تسجيل الدخول.</value></data>
+  <data name="Privacy.Store.cookie_external.Remove" xml:space="preserve"><value>ينتهي من تلقاء نفسه أو امسح ملفاتك.</value></data>
+  <data name="Privacy.Store.cookie_admin.Name" xml:space="preserve"><value>ملف المالك</value></data>
+  <data name="Privacy.Store.cookie_admin.What" xml:space="preserve"><value>تذكرة دخول المالك. لا يملكها إلا المالك.</value></data>
+  <data name="Privacy.Store.cookie_admin.Why" xml:space="preserve"><value>لإبقاء المالك مسجّلاً.</value></data>
+  <data name="Privacy.Store.cookie_admin.Remove" xml:space="preserve"><value>يخرج المالك.</value></data>
+  <data name="Privacy.Store.cookie_view_as.Name" xml:space="preserve"><value>ملف المعاينة للمالك</value></data>
+  <data name="Privacy.Store.cookie_view_as.What" xml:space="preserve"><value>تذكرة تفيد بأن المالك يعرض الموقع كحساب آخر. لا يملكها إلا المالك.</value></data>
+  <data name="Privacy.Store.cookie_view_as.Why" xml:space="preserve"><value>لإنهاء جلسة المعاينة بأمان.</value></data>
+  <data name="Privacy.Store.cookie_view_as.Remove" xml:space="preserve"><value>ينهي المالك الجلسة.</value></data>
+  <data name="Privacy.Store.cookie_culture.Name" xml:space="preserve"><value>ملف اللغة</value></data>
+  <data name="Privacy.Store.cookie_culture.What" xml:space="preserve"><value>اللغة التي اخترتها.</value></data>
+  <data name="Privacy.Store.cookie_culture.Why" xml:space="preserve"><value>لعرض الموقع بلغتك.</value></data>
+  <data name="Privacy.Store.cookie_culture.Remove" xml:space="preserve"><value>امسح ملفات تعريف الارتباط في متصفحك.</value></data>
+  <data name="Privacy.Store.cookie_locale_checked.Name" xml:space="preserve"><value>ملف فحص اللغة</value></data>
+  <data name="Privacy.Store.cookie_locale_checked.What" xml:space="preserve"><value>علامة بأن الموقع بحث بالفعل عن لغتك المحفوظة.</value></data>
+  <data name="Privacy.Store.cookie_locale_checked.Why" xml:space="preserve"><value>لتجنب البحث في كل صفحة.</value></data>
+  <data name="Privacy.Store.cookie_locale_checked.Remove" xml:space="preserve"><value>ينتهي بانتهاء زيارتك.</value></data>
+  <data name="Privacy.Store.cookie_theme.Name" xml:space="preserve"><value>ملف المظهر</value></data>
+  <data name="Privacy.Store.cookie_theme.What" xml:space="preserve"><value>المظهر الذي اخترته (نهاري، ليلي وغيره).</value></data>
+  <data name="Privacy.Store.cookie_theme.Why" xml:space="preserve"><value>لعرض الموقع بمظهرك.</value></data>
+  <data name="Privacy.Store.cookie_theme.Remove" xml:space="preserve"><value>امسح ملفات تعريف الارتباط في متصفحك.</value></data>
+  <data name="Privacy.Store.cookie_seen.Name" xml:space="preserve"><value>ملف ما الجديد</value></data>
+  <data name="Privacy.Store.cookie_seen.What" xml:space="preserve"><value>ما رأيته من الجديد عندما لا تكون مسجّل الدخول.</value></data>
+  <data name="Privacy.Store.cookie_seen.Why" xml:space="preserve"><value>لإظهار نقطة على الجديد فقط.</value></data>
+  <data name="Privacy.Store.cookie_seen.Remove" xml:space="preserve"><value>امسح ملفات تعريف الارتباط في متصفحك.</value></data>
+  <data name="Privacy.Store.cookie_last.Name" xml:space="preserve"><value>ملف آخر زيارة</value></data>
+  <data name="Privacy.Store.cookie_last.What" xml:space="preserve"><value>المملكة والتحالف اللذان شاهدتهما آخر مرة.</value></data>
+  <data name="Privacy.Store.cookie_last.Why" xml:space="preserve"><value>لفتح الموقع من حيث توقفت.</value></data>
+  <data name="Privacy.Store.cookie_last.Remove" xml:space="preserve"><value>امسح ملفات تعريف الارتباط في متصفحك.</value></data>
+  <data name="Privacy.Store.cookie_signup.Name" xml:space="preserve"><value>ملف تعديل التسجيل</value></data>
+  <data name="Privacy.Store.cookie_signup.What" xml:space="preserve"><value>سر يتيح لك تعديل تسجيلك في صفحة فعالية واحدة.</value></data>
+  <data name="Privacy.Store.cookie_signup.Why" xml:space="preserve"><value>لتغيير تسجيلك دون حساب.</value></data>
+  <data name="Privacy.Store.cookie_signup.Remove" xml:space="preserve"><value>احذف تسجيلك أو امسح ملفاتك.</value></data>
+  <data name="Privacy.Store.cookie_antiforgery.Name" xml:space="preserve"><value>ملف أمان النماذج</value></data>
+  <data name="Privacy.Store.cookie_antiforgery.What" xml:space="preserve"><value>قيمة عشوائية تحمي النماذج من الإرسال من مواقع أخرى.</value></data>
+  <data name="Privacy.Store.cookie_antiforgery.Why" xml:space="preserve"><value>للحفاظ على أمان النماذج.</value></data>
+  <data name="Privacy.Store.cookie_antiforgery.Remove" xml:space="preserve"><value>ينتهي بانتهاء زيارتك.</value></data>
+  <data name="Privacy.Store.key_device_hint.Name" xml:space="preserve"><value>تلميح اللاعب على هذا الجهاز</value></data>
+  <data name="Privacy.Store.key_device_hint.What" xml:space="preserve"><value>معرّف لاعبك واسمه محفوظان في هذا المتصفح.</value></data>
+  <data name="Privacy.Store.key_device_hint.Why" xml:space="preserve"><value>لإظهار لاعبك فوراً قبل تحميل الصفحة.</value></data>
+  <data name="Privacy.Store.key_device_hint.Remove" xml:space="preserve"><value>امسح من متصفحك أو سجّل الخروج.</value></data>
+  <data name="Privacy.Store.key_recents.Name" xml:space="preserve"><value>عمليات البحث الأخيرة على هذا الجهاز</value></data>
+  <data name="Privacy.Store.key_recents.What" xml:space="preserve"><value>آخر ما بحثت عنه محفوظ في هذا المتصفح.</value></data>
+  <data name="Privacy.Store.key_recents.Why" xml:space="preserve"><value>لعرضها من جديد في البحث.</value></data>
+  <data name="Privacy.Store.key_recents.Remove" xml:space="preserve"><value>امسحها من مربع البحث أو امسح بيانات الموقع في متصفحك.</value></data>
+  <data name="Privacy.Store.key_session_guards.Name" xml:space="preserve"><value>حرّاس إعادة التحميل</value></data>
+  <data name="Privacy.Store.key_session_guards.What" xml:space="preserve"><value>ملاحظات قصيرة في هذا التبويب تمنع تكرار إعادة تحميل الصفحة، ومنطقتك الزمنية.</value></data>
+  <data name="Privacy.Store.key_session_guards.Why" xml:space="preserve"><value>لتجنب حلقات إعادة التحميل.</value></data>
+  <data name="Privacy.Store.key_session_guards.Remove" xml:space="preserve"><value>تزول عند إغلاق التبويب.</value></data>
+  <data name="Privacy.Store.cache_static.Name" xml:space="preserve"><value>ذاكرة العمل دون اتصال</value></data>
+  <data name="Privacy.Store.cache_static.What" xml:space="preserve"><value>نسخ من صور الموقع وسكربتاته يحفظها التطبيق للسرعة.</value></data>
+  <data name="Privacy.Store.cache_static.Why" xml:space="preserve"><value>للفتح بشكل أسرع والعمل دون اتصال.</value></data>
+  <data name="Privacy.Store.cache_static.Remove" xml:space="preserve"><value>امسح بيانات الموقع في متصفحك.</value></data>
+  <data name="Privacy.Store.stored_resources.Name" xml:space="preserve"><value>بيانات اللعبة المحفوظة</value></data>
+  <data name="Privacy.Store.stored_resources.What" xml:space="preserve"><value>نسخ من بيانات اللعبة العامة للاعبين والتحالفات والممالك بما فيها الأسماء والأرقام.</value></data>
+  <data name="Privacy.Store.stored_resources.Why" xml:space="preserve"><value>لعرض الصفحات دون سؤال اللعبة في كل مرة.</value></data>
+  <data name="Privacy.Store.stored_resources.Remove" xml:space="preserve"><value>اطلب الإزالة (النموذج أدناه).</value></data>
+  <data name="Privacy.Store.search_players.Name" xml:space="preserve"><value>فهرس بحث اللاعبين</value></data>
+  <data name="Privacy.Store.search_players.What" xml:space="preserve"><value>معرّف كل لاعب معروف واسمه وتحالفه، للبحث.</value></data>
+  <data name="Privacy.Store.search_players.Why" xml:space="preserve"><value>لتجد لاعباً بالاسم.</value></data>
+  <data name="Privacy.Store.search_players.Remove" xml:space="preserve"><value>اطلب الإزالة (النموذج أدناه).</value></data>
+  <data name="Privacy.Store.search_alliances.Name" xml:space="preserve"><value>فهرس بحث التحالفات</value></data>
+  <data name="Privacy.Store.search_alliances.What" xml:space="preserve"><value>اسم كل تحالف معروف ورمزه، للبحث.</value></data>
+  <data name="Privacy.Store.search_alliances.Why" xml:space="preserve"><value>لتجد تحالفاً.</value></data>
+  <data name="Privacy.Store.search_alliances.Remove" xml:space="preserve"><value>أسماء التحالفات بيانات عامة؛ اسأل المالك.</value></data>
+  <data name="Privacy.Store.player_snapshots.Name" xml:space="preserve"><value>سجل اللاعب</value></data>
+  <data name="Privacy.Store.player_snapshots.What" xml:space="preserve"><value>نسخ يومية من أرقام اللاعب العامة.</value></data>
+  <data name="Privacy.Store.player_snapshots.Why" xml:space="preserve"><value>لرسم مخططات التغيّر عبر الزمن.</value></data>
+  <data name="Privacy.Store.player_snapshots.Remove" xml:space="preserve"><value>اطلب الإزالة (النموذج أدناه).</value></data>
+  <data name="Privacy.Store.alliance_snapshots.Name" xml:space="preserve"><value>سجل التحالف</value></data>
+  <data name="Privacy.Store.alliance_snapshots.What" xml:space="preserve"><value>نسخ يومية من أرقام التحالف العامة.</value></data>
+  <data name="Privacy.Store.alliance_snapshots.Why" xml:space="preserve"><value>لرسم مخططات التغيّر عبر الزمن.</value></data>
+  <data name="Privacy.Store.alliance_snapshots.Remove" xml:space="preserve"><value>اسأل المالك.</value></data>
+  <data name="Privacy.Store.alliance_roster_days.Name" xml:space="preserve"><value>سجل قائمة التحالف</value></data>
+  <data name="Privacy.Store.alliance_roster_days.What" xml:space="preserve"><value>من كان في التحالف في يوم معيّن.</value></data>
+  <data name="Privacy.Store.alliance_roster_days.Why" xml:space="preserve"><value>لإظهار من انضم ومن غادر.</value></data>
+  <data name="Privacy.Store.alliance_roster_days.Remove" xml:space="preserve"><value>اطلب الإزالة (النموذج أدناه).</value></data>
+  <data name="Privacy.Store.kingdom_snapshots.Name" xml:space="preserve"><value>سجل المملكة</value></data>
+  <data name="Privacy.Store.kingdom_snapshots.What" xml:space="preserve"><value>نسخ يومية من أرقام المملكة العامة.</value></data>
+  <data name="Privacy.Store.kingdom_snapshots.Why" xml:space="preserve"><value>لرسم مخططات التغيّر عبر الزمن.</value></data>
+  <data name="Privacy.Store.kingdom_snapshots.Remove" xml:space="preserve"><value>اسأل المالك.</value></data>
+  <data name="Privacy.Store.kvk_matchups.Name" xml:space="preserve"><value>مواجهات حرب الممالك</value></data>
+  <data name="Privacy.Store.kvk_matchups.What" xml:space="preserve"><value>أي الممالك تواجهت في كل حرب.</value></data>
+  <data name="Privacy.Store.kvk_matchups.Why" xml:space="preserve"><value>لإظهار تاريخ الحروب.</value></data>
+  <data name="Privacy.Store.kvk_matchups.Remove" xml:space="preserve"><value>اسأل المالك.</value></data>
+  <data name="Privacy.Store.player_troops.Name" xml:space="preserve"><value>قوات اللاعب</value></data>
+  <data name="Privacy.Store.player_troops.What" xml:space="preserve"><value>أعداد القوات التي تظهرها بيانات اللاعب العامة.</value></data>
+  <data name="Privacy.Store.player_troops.Why" xml:space="preserve"><value>لإظهار تفاصيل القوات في صفحة اللاعب.</value></data>
+  <data name="Privacy.Store.player_troops.Remove" xml:space="preserve"><value>اطلب الإزالة (النموذج أدناه).</value></data>
+  <data name="Privacy.Store.change_events.Name" xml:space="preserve"><value>التغييرات المرصودة</value></data>
+  <data name="Privacy.Store.change_events.What" xml:space="preserve"><value>تغييرات لاحظها الموقع مثل اسم جديد أو انتقال إلى تحالف آخر.</value></data>
+  <data name="Privacy.Store.change_events.Why" xml:space="preserve"><value>لإظهار ما تغيّر ومتى.</value></data>
+  <data name="Privacy.Store.change_events.Remove" xml:space="preserve"><value>اطلب الإزالة (النموذج أدناه).</value></data>
+  <data name="Privacy.Store.player_removals.Name" xml:space="preserve"><value>قائمة الإزالة</value></data>
+  <data name="Privacy.Store.player_removals.What" xml:space="preserve"><value>معرّفات اللاعبين الذين طلبوا ألا يظهروا.</value></data>
+  <data name="Privacy.Store.player_removals.Why" xml:space="preserve"><value>لإبقاء هؤلاء اللاعبين خارج الموقع.</value></data>
+  <data name="Privacy.Store.player_removals.Remove" xml:space="preserve"><value>اطلب من المالك إزالتك من القائمة.</value></data>
+  <data name="Privacy.Store.player_removal_requests.Name" xml:space="preserve"><value>طلبات الإزالة</value></data>
+  <data name="Privacy.Store.player_removal_requests.What" xml:space="preserve"><value>طلب إزالتك: معرّف اللاعب وسببك ووسيلة تواصلك والحالة وملاحظة المالك.</value></data>
+  <data name="Privacy.Store.player_removal_requests.Why" xml:space="preserve"><value>للنظر في طلبك وإظهار حالته لك.</value></data>
+  <data name="Privacy.Store.player_removal_requests.Remove" xml:space="preserve"><value>تُمسح وسيلة التواصل والعنوان بعد أيام ويُحذف الطلب كله لاحقاً.</value></data>
+  <data name="Privacy.Store.request_log.Name" xml:space="preserve"><value>سجل الطلبات</value></data>
+  <data name="Privacy.Store.request_log.What" xml:space="preserve"><value>كل زيارة صفحة: الوقت والصفحة والاستجابة واللغة وعنوان مختصر.</value></data>
+  <data name="Privacy.Store.request_log.Why" xml:space="preserve"><value>لإصلاح المشكلات ومعرفة كيف يُستخدم الموقع.</value></data>
+  <data name="Privacy.Store.request_log.Remove" xml:space="preserve"><value>يُحذف تلقائياً بعد المدة المبيّنة.</value></data>
+  <data name="Privacy.Store.site_requests.Name" xml:space="preserve"><value>سجل الموقع</value></data>
+  <data name="Privacy.Store.site_requests.What" xml:space="preserve"><value>طلبات ورفضات بارزة: الصفحة والسبب وعنوان مختصر.</value></data>
+  <data name="Privacy.Store.site_requests.Why" xml:space="preserve"><value>لرصد إساءة الاستخدام والأخطاء.</value></data>
+  <data name="Privacy.Store.site_requests.Remove" xml:space="preserve"><value>يُحذف تلقائياً بعد المدة المبيّنة.</value></data>
+  <data name="Privacy.Store.error_log.Name" xml:space="preserve"><value>سجل الأخطاء</value></data>
+  <data name="Privacy.Store.error_log.What" xml:space="preserve"><value>ما الذي حدث خطأً في صفحة ما مع عنوانها (الأسرار فيه مخفية).</value></data>
+  <data name="Privacy.Store.error_log.Why" xml:space="preserve"><value>لإصلاح الأعطال.</value></data>
+  <data name="Privacy.Store.error_log.Remove" xml:space="preserve"><value>يُحذف تلقائياً بعد المدة المبيّنة.</value></data>
+  <data name="Privacy.Store.app_log.Name" xml:space="preserve"><value>سجل التطبيق</value></data>
+  <data name="Privacy.Store.app_log.What" xml:space="preserve"><value>ما فعلته مهام الموقع الخلفية وأي تحذيرات.</value></data>
+  <data name="Privacy.Store.app_log.Why" xml:space="preserve"><value>لمعرفة أن الموقع بصحة جيدة.</value></data>
+  <data name="Privacy.Store.app_log.Remove" xml:space="preserve"><value>يُحذف تلقائياً بعد المدة المبيّنة.</value></data>
+  <data name="Privacy.Store.audit_log.Name" xml:space="preserve"><value>سجل التدقيق</value></data>
+  <data name="Privacy.Store.audit_log.What" xml:space="preserve"><value>ما غيّره المالك والأعضاء: من وماذا ومتى. لا يقرؤه إلا المالك.</value></data>
+  <data name="Privacy.Store.audit_log.Why" xml:space="preserve"><value>للاحتفاظ بسجل للتغييرات.</value></data>
+  <data name="Privacy.Store.audit_log.Remove" xml:space="preserve"><value>يُحذف تلقائياً بعد المدة المبيّنة.</value></data>
+  <data name="Privacy.Store.api_calls.Name" xml:space="preserve"><value>طلبات بيانات اللعبة</value></data>
+  <data name="Privacy.Store.api_calls.What" xml:space="preserve"><value>كل طلب أجراه الموقع لجلب بيانات اللعبة واللاعب أو المملكة المعنيّة.</value></data>
+  <data name="Privacy.Store.api_calls.Why" xml:space="preserve"><value>للبقاء ضمن حدود مصدر البيانات.</value></data>
+  <data name="Privacy.Store.api_calls.Remove" xml:space="preserve"><value>يُحذف تلقائياً بعد المدة المبيّنة.</value></data>
+  <data name="Privacy.Store.login_failures.Name" xml:space="preserve"><value>محاولات الدخول الفاشلة</value></data>
+  <data name="Privacy.Store.login_failures.What" xml:space="preserve"><value>عنوان مختصر ووقت كل محاولة دخول فاشلة بكلمة مرور.</value></data>
+  <data name="Privacy.Store.login_failures.Why" xml:space="preserve"><value>لإبطاء تخمين كلمات المرور.</value></data>
+  <data name="Privacy.Store.login_failures.Remove" xml:space="preserve"><value>يزيل الموقع المدخلات القديمة.</value></data>
+  <data name="Privacy.Store.ip_blocks.Name" xml:space="preserve"><value>العناوين المحظورة</value></data>
+  <data name="Privacy.Store.ip_blocks.What" xml:space="preserve"><value>عناوين حظرها المالك أو الموقع وسبب ذلك.</value></data>
+  <data name="Privacy.Store.ip_blocks.Why" xml:space="preserve"><value>لوقف إساءة الاستخدام.</value></data>
+  <data name="Privacy.Store.ip_blocks.Remove" xml:space="preserve"><value>ينتهي الحظر بانتهاء مدته أو برفعه من المالك.</value></data>
+  <data name="Privacy.Store.watchlist.Name" xml:space="preserve"><value>قائمة متابعتك</value></data>
+  <data name="Privacy.Store.watchlist.What" xml:space="preserve"><value>اللاعبون والتحالفات الذين تتابعهم.</value></data>
+  <data name="Privacy.Store.watchlist.Why" xml:space="preserve"><value>لإظهارهم في صفحاتك.</value></data>
+  <data name="Privacy.Store.watchlist.Remove" xml:space="preserve"><value>أزلهم من قوائمك أو احذف حسابك.</value></data>
+  <data name="Privacy.Store.gift_code_players.Name" xml:space="preserve"><value>لاعبو رموز الهدايا</value></data>
+  <data name="Privacy.Store.gift_code_players.What" xml:space="preserve"><value>معرّف لاعب (واسمه وتحالفه) سجّلته لاستلام رموز الهدايا.</value></data>
+  <data name="Privacy.Store.gift_code_players.Why" xml:space="preserve"><value>لاستبدال الرموز لك.</value></data>
+  <data name="Privacy.Store.gift_code_players.Remove" xml:space="preserve"><value>أزل اللاعب من صفحة رموز الهدايا أو اطلب الإزالة.</value></data>
+  <data name="Privacy.Store.gift_code_redemptions.Name" xml:space="preserve"><value>نتائج رموز الهدايا</value></data>
+  <data name="Privacy.Store.gift_code_redemptions.What" xml:space="preserve"><value>ما حدث عند استبدال رمز للاعب.</value></data>
+  <data name="Privacy.Store.gift_code_redemptions.Why" xml:space="preserve"><value>لتعرف أي الرموز نجحت.</value></data>
+  <data name="Privacy.Store.gift_code_redemptions.Remove" xml:space="preserve"><value>أزل اللاعب من صفحة رموز الهدايا.</value></data>
+  <data name="Privacy.Store.gift_receipt_seen.Name" xml:space="preserve"><value>إيصالات الهدايا المشاهدة</value></data>
+  <data name="Privacy.Store.gift_receipt_seen.What" xml:space="preserve"><value>نتائج رموز الهدايا التي اطلعت عليها.</value></data>
+  <data name="Privacy.Store.gift_receipt_seen.Why" xml:space="preserve"><value>لإظهار علامة على الجديد فقط.</value></data>
+  <data name="Privacy.Store.gift_receipt_seen.Remove" xml:space="preserve"><value>احذف حسابك.</value></data>
+  <data name="Privacy.Store.claim_runs.Name" xml:space="preserve"><value>عمليات رموز الهدايا</value></data>
+  <data name="Privacy.Store.claim_runs.What" xml:space="preserve"><value>كل مرة طلبت فيها من الموقع استبدال الرموز وكيف سارت.</value></data>
+  <data name="Privacy.Store.claim_runs.Why" xml:space="preserve"><value>لإظهار النتيجة لك.</value></data>
+  <data name="Privacy.Store.claim_runs.Remove" xml:space="preserve"><value>احذف حسابك.</value></data>
+  <data name="Privacy.Store.claim_run_codes.Name" xml:space="preserve"><value>تفاصيل عمليات الهدايا</value></data>
+  <data name="Privacy.Store.claim_run_codes.What" xml:space="preserve"><value>الرموز المجرَّبة في كل عملية والنتيجة لكل منها.</value></data>
+  <data name="Privacy.Store.claim_run_codes.Why" xml:space="preserve"><value>لإظهار النتيجة لك.</value></data>
+  <data name="Privacy.Store.claim_run_codes.Remove" xml:space="preserve"><value>يزول مع عمليته.</value></data>
+  <data name="Privacy.Store.event_signups.Name" xml:space="preserve"><value>تسجيلات الفعاليات</value></data>
+  <data name="Privacy.Store.event_signups.What" xml:space="preserve"><value>ما أدخلته للتسجيل في فعالية: الاسم واللاعب والأوقات.</value></data>
+  <data name="Privacy.Store.event_signups.Why" xml:space="preserve"><value>لتنظيم الفعالية.</value></data>
+  <data name="Privacy.Store.event_signups.Remove" xml:space="preserve"><value>احذف تسجيلك في صفحة الفعالية.</value></data>
+  <data name="Privacy.Store.event_lineup_slots.Name" xml:space="preserve"><value>تشكيلات الفعاليات</value></data>
+  <data name="Privacy.Store.event_lineup_slots.What" xml:space="preserve"><value>أين وضعك المدير في تشكيل الفعالية.</value></data>
+  <data name="Privacy.Store.event_lineup_slots.Why" xml:space="preserve"><value>لإدارة الفعالية.</value></data>
+  <data name="Privacy.Store.event_lineup_slots.Remove" xml:space="preserve"><value>احذف تسجيلك في صفحة الفعالية.</value></data>
+  <data name="Privacy.Store.bear_hunt_entries.Name" xml:space="preserve"><value>مشاركات صيد الدب</value></data>
+  <data name="Privacy.Store.bear_hunt_entries.What" xml:space="preserve"><value>لاعب انضم إلى صيد دب مع اسمه وأرقامه.</value></data>
+  <data name="Privacy.Store.bear_hunt_entries.Why" xml:space="preserve"><value>لتنظيم الصيد.</value></data>
+  <data name="Privacy.Store.bear_hunt_entries.Remove" xml:space="preserve"><value>اطلب الإزالة (النموذج أدناه).</value></data>
+  <data name="Privacy.Store.refresh_log.Name" xml:space="preserve"><value>سجل التحديث</value></data>
+  <data name="Privacy.Store.refresh_log.What" xml:space="preserve"><value>كل مرة طلبت فيها من الموقع تحديث بيانات صفحة.</value></data>
+  <data name="Privacy.Store.refresh_log.Why" xml:space="preserve"><value>لإبقاء التحديثات عادلة للجميع.</value></data>
+  <data name="Privacy.Store.refresh_log.Remove" xml:space="preserve"><value>امسحه هنا؛ تبقى آخر ساعة كي يبقى الحد ساري المفعول.</value></data>
+  <data name="Privacy.Store.user_recent_search.Name" xml:space="preserve"><value>عمليات البحث الأخيرة في حسابك</value></data>
+  <data name="Privacy.Store.user_recent_search.What" xml:space="preserve"><value>ما بحثت عنه أثناء تسجيل الدخول.</value></data>
+  <data name="Privacy.Store.user_recent_search.Why" xml:space="preserve"><value>لعرضها من جديد على أي جهاز.</value></data>
+  <data name="Privacy.Store.user_recent_search.Remove" xml:space="preserve"><value>امسحها هنا.</value></data>
+  <data name="Privacy.Store.user_nav_seen.Name" xml:space="preserve"><value>علامات ما الجديد</value></data>
+  <data name="Privacy.Store.user_nav_seen.What" xml:space="preserve"><value>عناصر القائمة الجديدة التي رأيتها.</value></data>
+  <data name="Privacy.Store.user_nav_seen.Why" xml:space="preserve"><value>لإظهار نقطة على الجديد فقط.</value></data>
+  <data name="Privacy.Store.user_nav_seen.Remove" xml:space="preserve"><value>امسحها هنا.</value></data>
+  <data name="Privacy.Store.notification_message.Name" xml:space="preserve"><value>صندوق الإشعارات</value></data>
+  <data name="Privacy.Store.notification_message.What" xml:space="preserve"><value>الإشعارات المرسلة إليك.</value></data>
+  <data name="Privacy.Store.notification_message.Why" xml:space="preserve"><value>لإظهارها في صندوقك.</value></data>
+  <data name="Privacy.Store.notification_message.Remove" xml:space="preserve"><value>امسحها من صندوقك أو احذف حسابك.</value></data>
+  <data name="Privacy.Store.notification_delivery.Name" xml:space="preserve"><value>تسليم الإشعارات</value></data>
+  <data name="Privacy.Store.notification_delivery.What" xml:space="preserve"><value>أين أُرسل كل إشعار (دفع أو ويب هوك) وهل وصل.</value></data>
+  <data name="Privacy.Store.notification_delivery.Why" xml:space="preserve"><value>لإعادة المحاولة وإظهار ما سُلِّم.</value></data>
+  <data name="Privacy.Store.notification_delivery.Remove" xml:space="preserve"><value>احذف حسابك.</value></data>
+  <data name="Privacy.Store.notification_pref.Name" xml:space="preserve"><value>خيارات الإشعارات</value></data>
+  <data name="Privacy.Store.notification_pref.What" xml:space="preserve"><value>أي الإشعارات تريد وبأي طريقة.</value></data>
+  <data name="Privacy.Store.notification_pref.Why" xml:space="preserve"><value>لإرسال ما طلبته فقط.</value></data>
+  <data name="Privacy.Store.notification_pref.Remove" xml:space="preserve"><value>غيّرها من صفحة الإشعارات أو احذف حسابك.</value></data>
+  <data name="Privacy.Store.notification_user_settings.Name" xml:space="preserve"><value>إعدادات الإشعارات</value></data>
+  <data name="Privacy.Store.notification_user_settings.What" xml:space="preserve"><value>ساعات الهدوء وإعدادات الإشعارات الأخرى.</value></data>
+  <data name="Privacy.Store.notification_user_settings.Why" xml:space="preserve"><value>لاحترام ساعات هدوئك.</value></data>
+  <data name="Privacy.Store.notification_user_settings.Remove" xml:space="preserve"><value>غيّرها من صفحة الإشعارات أو احذف حسابك.</value></data>
+  <data name="Privacy.Store.push_subscription.Name" xml:space="preserve"><value>الأجهزة التي فُعّلت فيها التنبيهات</value></data>
+  <data name="Privacy.Store.push_subscription.What" xml:space="preserve"><value>لكل متصفح أو هاتف فعّلت فيه التنبيهات: عنوان الإرسال ومفاتيحه (مخزّنة مشفّرة) واسم للجهاز ووقت آخر تنبيه وصل.</value></data>
+  <data name="Privacy.Store.push_subscription.Why" xml:space="preserve"><value>لإرسال رموز الهدايا والتنبيهات الأخرى إلى ذلك الجهاز.</value></data>
+  <data name="Privacy.Store.push_subscription.Remove" xml:space="preserve"><value>أوقف التنبيهات على ذلك الجهاز من إعدادات الإشعارات أو احذف حسابك. ويُحذف تلقائياً كل جهاز تبلغ خدمة الإرسال أنه لم يعد موجوداً.</value></data>
+  <data name="Privacy.Stored.Generated" xml:space="preserve"><value>هذه القائمة مولَّدة مما يخزّنه الموقع فعلاً، فلا يمكن إغفال شيء. المدة تحت "مدة الحفظ" تأتي من الإعدادات الحالية.</value></data>
+  <data name="Privacy.Col.What" xml:space="preserve"><value>ماذا</value></data>
+  <data name="Privacy.Col.Holds" xml:space="preserve"><value>ما الذي يحتويه</value></data>
+  <data name="Privacy.Col.Why" xml:space="preserve"><value>لماذا</value></data>
+  <data name="Privacy.Col.Kept" xml:space="preserve"><value>مدة الحفظ</value></data>
+  <data name="Privacy.Col.Remove" xml:space="preserve"><value>كيف تزيله</value></data>
+  <data name="Privacy.Yours.Title" xml:space="preserve"><value>خياراتك</value></data>
+  <data name="Privacy.Yours.Body" xml:space="preserve"><value>يمكنك طلب إزالتك كلاعب، أو الاطلاع على ما يحتفظ به الموقع عن حسابك، أو حذف حسابك.</value></data>
+  <data name="Privacy.Yours.RemovePlayer" xml:space="preserve"><value>أزل لاعبي من هذا الموقع</value></data>
+  <data name="Privacy.Yours.MyData" xml:space="preserve"><value>ما نحتفظ به عني</value></data>
+  <data name="Privacy.Group.account.Title" xml:space="preserve"><value>حسابك</value></data>
+  <data name="Privacy.Group.account.Lead" xml:space="preserve"><value>ينطبق فقط إن سجّلت الدخول.</value></data>
+  <data name="Privacy.Group.browser.Title" xml:space="preserve"><value>متصفحك</value></data>
+  <data name="Privacy.Group.browser.Lead" xml:space="preserve"><value>ملفات تعريف الارتباط وقيم محفوظة في متصفحك على جهازك.</value></data>
+  <data name="Privacy.Group.players.Title" xml:space="preserve"><value>اللاعبون</value></data>
+  <data name="Privacy.Group.players.Lead" xml:space="preserve"><value>بيانات عامة من اللعبة ننسخها: الملفات الشخصية وصفوف البحث والسجل. يمكنك طلب إزالتك.</value></data>
+  <data name="Privacy.Group.logs.Title" xml:space="preserve"><value>السجلات والأمان</value></data>
+  <data name="Privacy.Group.logs.Lead" xml:space="preserve"><value>ما يدوّنه الموقع ليعمل بأمان ويصلح المشكلات.</value></data>
+  <data name="Privacy.Group.activity.Title" xml:space="preserve"><value>ما تفعله</value></data>
+  <data name="Privacy.Group.activity.Lead" xml:space="preserve"><value>التسجيلات ولاعبو رموز الهدايا والأهداف والإشعارات والأخيرة وعلامات ما الجديد.</value></data>
+  <data name="Privacy.Audience.Everyone" xml:space="preserve"><value>كل زائر</value></data>
+  <data name="Privacy.Audience.SignedIn" xml:space="preserve"><value>الأعضاء المسجّلون</value></data>
+  <data name="Privacy.Audience.TrackedPlayers" xml:space="preserve"><value>اللاعبون الذين يتتبعهم الموقع</value></data>
+  <data name="Privacy.Audience.Owner" xml:space="preserve"><value>مالك الموقع</value></data>
+  <data name="Privacy.Retention.Account" xml:space="preserve"><value>حتى تحذف حسابك</value></data>
+  <data name="Privacy.Retention.Session" xml:space="preserve"><value>حتى تغلق المتصفح</value></data>
+  <data name="Privacy.Retention.Browser" xml:space="preserve"><value>حتى تمسحه من متصفحك</value></data>
+  <data name="Privacy.Retention.Forever" xml:space="preserve"><value>حتى تتم الإزالة</value></data>
+  <data name="Privacy.Retention.Days.One" xml:space="preserve"><value>يوم واحد</value></data>
+  <data name="Privacy.Retention.Days.Two" xml:space="preserve"><value>يومان</value></data>
+  <data name="Privacy.Retention.Days.Few" xml:space="preserve"><value>{0} أيام</value></data>
+  <data name="Privacy.Retention.Days.Many" xml:space="preserve"><value>{0} يوماً</value></data>
+  <data name="Privacy.Retention.Days.Other" xml:space="preserve"><value>{0} يوم</value></data>
+  <data name="Privacy.Retention.Text.PasswordLink" xml:space="preserve"><value>حتى يُستخدم أو تنتهي صلاحيته</value></data>
+  <data name="Privacy.Retention.Text.WithAttempt" xml:space="preserve"><value>بقدر مدة محاولة التوثيق التابعة له</value></data>
+  <data name="Privacy.Retention.Text.ImagesDeleted" xml:space="preserve"><value>يُحذف مباشرة بعد المراجعة</value></data>
+  <data name="Privacy.Retention.Text.ExternalCookie" xml:space="preserve"><value>دقائق، فقط أثناء تسجيل الدخول</value></data>
+  <data name="Privacy.Retention.Text.AdminCookie" xml:space="preserve"><value>حتى يخرج المالك</value></data>
+  <data name="Privacy.Retention.Text.SignupCookie" xml:space="preserve"><value>حتى تنتهي الفعالية أو تحذف تسجيلك</value></data>
+  <data name="Privacy.Retention.Text.LoginFailures" xml:space="preserve"><value>بضعة أيام ثم يزيلها الموقع</value></data>
+  <data name="Privacy.Retention.Text.IpBlocks" xml:space="preserve"><value>حتى ينتهي الحظر أو يُرفع</value></data>
+  <data name="Privacy.Retention.Text.WithRun" xml:space="preserve"><value>بقدر مدة عمليته</value></data>
+  <data name="MyData.Title" xml:space="preserve"><value>ما نحتفظ به عنك</value></data>
+  <data name="MyData.Intro" xml:space="preserve"><value>كل مكان يحتفظ فيه الموقع بشيء مرتبط بحسابك مع عدد الصفوف وآخر تغيير.</value></data>
+  <data name="MyData.Cleared.One" xml:space="preserve"><value>مُسح عنصر واحد.</value></data>
+  <data name="MyData.Cleared.Two" xml:space="preserve"><value>مُسح عنصران.</value></data>
+  <data name="MyData.Cleared.Few" xml:space="preserve"><value>مُسحت {0} عناصر.</value></data>
+  <data name="MyData.Cleared.Many" xml:space="preserve"><value>مُسح {0} عنصراً.</value></data>
+  <data name="MyData.Cleared.Other" xml:space="preserve"><value>مُسح {0} عنصر.</value></data>
+  <data name="MyData.Error" xml:space="preserve"><value>تعذّر المسح. لم يتغيّر شيء.</value></data>
+  <data name="MyData.Held.Title" xml:space="preserve"><value>المخزّن عن حسابك</value></data>
+  <data name="MyData.Col.Rows" xml:space="preserve"><value>الصفوف</value></data>
+  <data name="MyData.Col.Last" xml:space="preserve"><value>آخر تغيير</value></data>
+  <data name="MyData.Col.Action" xml:space="preserve"><value>الإجراء</value></data>
+  <data name="MyData.Empty" xml:space="preserve"><value>لا شيء مخزّن.</value></data>
+  <data name="MyData.Clear" xml:space="preserve"><value>امسح</value></data>
+  <data name="MyData.Manage" xml:space="preserve"><value>إدارة</value></data>
+  <data name="MyData.Browser.Title" xml:space="preserve"><value>محفوظ في هذا المتصفح</value></data>
+  <data name="MyData.Browser.Set" xml:space="preserve"><value>محفوظ</value></data>
+  <data name="MyData.Browser.Done" xml:space="preserve"><value>تم المسح.</value></data>
+  <data name="MyData.Browser.Failed" xml:space="preserve"><value>لم يسمح هذا المتصفح بالمسح. لم يتغيّر شيء.</value></data>
+  <data name="MyData.Browser.Note" xml:space="preserve"><value>القيم المحفوظة في متصفحك لا تصل إلى الموقع، لذلك لا يعرضها ويمسحها إلا هذا المتصفح. راجع "متصفحك" في صفحة الخصوصية.</value></data>
+  <data name="MyData.Player.Title" xml:space="preserve"><value>لاعبك</value></data>
+  <data name="MyData.Player.None" xml:space="preserve"><value>لا يوجد لاعب مرتبط بحسابك. ما زال بإمكانك طلب إزالة لاعب.</value></data>
+  <data name="MyData.Player.Request" xml:space="preserve"><value>اطلب إزالة لاعب</value></data>
+  <data name="MyData.Player.In" xml:space="preserve"><value>لاعبك ظاهر في الموقع.</value></data>
+  <data name="MyData.Player.OptOut" xml:space="preserve"><value>أزل لاعبي</value></data>
+  <data name="MyData.Player.Out" xml:space="preserve"><value>لاعبك غير ظاهر وغير محفوظ بعد الآن.</value></data>
+  <data name="MyData.Player.OptIn" xml:space="preserve"><value>أظهر لاعبي من جديد</value></data>
+  <data name="MyData.Player.OwnerUndoes" xml:space="preserve"><value>لا يستطيع إعادة هذا اللاعب إلا مالك الموقع.</value></data>
+  <data name="MyData.Player.BackIn" xml:space="preserve"><value>عاد لاعبك إلى الظهور.</value></data>
+  <data name="RemovePlayer.Receipt.Title" xml:space="preserve"><value>احتفظ بهذا الرابط الخاص</value></data>
+  <data name="RemovePlayer.Receipt.Body" xml:space="preserve"><value>يستطيع أي شخص يملك الرابط رؤية حالة هذا الطلب. يظهر مرة واحدة فقط هنا.</value></data>
+  <data name="RemovePlayer.Receipt.Label" xml:space="preserve"><value>رابط الحالة الخاص</value></data>
+  <data name="RemovePlayer.Receipt.Once" xml:space="preserve"><value>لا نحتفظ بالرابط نفسه، لذا لا يمكننا إظهاره مرة أخرى.</value></data>
+  <data name="RemovePlayer.Receipt.Copy" xml:space="preserve"><value>انسخ الرابط</value></data>
+  <data name="RemovePlayer.Receipt.Open" xml:space="preserve"><value>افتح الحالة</value></data>
+  <data name="Removal.Title" xml:space="preserve"><value>طلب الإزالة</value></data>
+  <data name="Removal.Intro" xml:space="preserve"><value>حالة طلبك للإزالة من هذا الموقع.</value></data>
+  <data name="Removal.Status.pending" xml:space="preserve"><value>بانتظار المراجعة</value></data>
+  <data name="Removal.Status.accepted" xml:space="preserve"><value>تم</value></data>
+  <data name="Removal.Status.rejected" xml:space="preserve"><value>لم يُقبل</value></data>
+  <data name="Removal.Pending" xml:space="preserve"><value>استُلم في {0}.</value></data>
+  <data name="Removal.PendingTarget.One" xml:space="preserve"><value>يراجع المالك الطلبات خلال يوم واحد.</value></data>
+  <data name="Removal.PendingTarget.Two" xml:space="preserve"><value>يراجع المالك الطلبات خلال يومين.</value></data>
+  <data name="Removal.PendingTarget.Few" xml:space="preserve"><value>يراجع المالك الطلبات خلال {0} أيام.</value></data>
+  <data name="Removal.PendingTarget.Many" xml:space="preserve"><value>يراجع المالك الطلبات خلال {0} يوماً.</value></data>
+  <data name="Removal.PendingTarget.Other" xml:space="preserve"><value>يراجع المالك الطلبات خلال {0} يوم.</value></data>
+  <data name="Removal.Accepted" xml:space="preserve"><value>تم في {0}. لاعبك غير ظاهر وغير محفوظ بعد الآن.</value></data>
+  <data name="Removal.Deleted" xml:space="preserve"><value>المحذوف:</value></data>
+  <data name="Removal.Rejected" xml:space="preserve"><value>لم يُقبل في {0}.</value></data>
+  <data name="Removal.Note" xml:space="preserve"><value>ملاحظة من المالك:</value></data>
+  <data name="Removal.NotFound.Title" xml:space="preserve"><value>الصفحة غير موجودة</value></data>
+  <data name="Removal.NotFound.Body" xml:space="preserve"><value>لا يطابق هذا الرابط أي طلب.</value></data>
+  <data name="Removal.Cleared.search_players" xml:space="preserve"><value>صفوف البحث: {0}</value></data>
+  <data name="Removal.Cleared.stored_resources" xml:space="preserve"><value>نسخ الملفات المحفوظة: {0}</value></data>
+  <data name="Removal.Cleared.player_snapshots" xml:space="preserve"><value>لقطات السجل: {0}</value></data>
+  <data name="Removal.Cleared.bear_hunt_entries" xml:space="preserve"><value>مشاركات صيد الدب: {0}</value></data>
+  <data name="Removal.Cleared.gift_code_players" xml:space="preserve"><value>أسماء رموز الهدايا الممسوحة: {0}</value></data>
+  <data name="Removal.Cleared.alliance_roster_days" xml:space="preserve"><value>أيام سجل القائمة: {0}</value></data>
+  <data name="Removal.Cleared.watchlist" xml:space="preserve"><value>مدخلات قائمة المتابعة: {0}</value></data>
+  <data name="Admin.Removals.Note" xml:space="preserve"><value>ملاحظة لصاحب الطلب (اختيارية)</value></data>
+  <data name="Admin.Removals.Decided" xml:space="preserve"><value>الطلبات المحسومة</value></data>
+  <data name="Admin.Removals.DecidedHint" xml:space="preserve"><value>{0} طلباً محسوماً</value></data>
+  <data name="Admin.Removals.DecidedHelp" xml:space="preserve"><value>ما تم البتّ فيه والملاحظة التي يراها صاحب الطلب وما حذفه القبول (مخزن وعدد دون أسماء). يمسح التنظيف بيانات التواصل ويحذف الطلبات القديمة وفق الأيام المحددة في إعدادات الخصوصية.</value></data>
+  <data name="Admin.Removals.DecidedEmpty" xml:space="preserve"><value>لا توجد طلبات محسومة.</value></data>
+  <data name="Admin.Removals.Decision" xml:space="preserve"><value>القرار</value></data>
+  <data name="Admin.Removals.DecidedOn" xml:space="preserve"><value>تاريخ القرار</value></data>
+  <data name="Admin.Removals.NoteShown" xml:space="preserve"><value>الملاحظة المعروضة</value></data>
+  <data name="Admin.Removals.Deleted" xml:space="preserve"><value>المحذوف</value></data>
+  <data name="Admin.Removals.Status.accepted" xml:space="preserve"><value>مقبول</value></data>
+  <data name="Admin.Removals.Status.rejected" xml:space="preserve"><value>مرفوض</value></data>
+  <data name="Settings.Privacy.RemovalContactKeepDays" xml:space="preserve"><value>أيام الاحتفاظ ببيانات تواصل صاحب الطلب</value></data>
+  <data name="Settings.Privacy.RemovalContactKeepDaysHelp" xml:space="preserve"><value>تُمسح بيانات التواصل والعنوان لطلب إزالة محسوم بعد هذا العدد من الأيام من القرار (0 يمسحها فوراً).</value></data>
+  <data name="Settings.Privacy.RemovalReceiptKeepDays" xml:space="preserve"><value>أيام الاحتفاظ بالطلب المحسوم</value></data>
+  <data name="Settings.Privacy.RemovalReceiptKeepDaysHelp" xml:space="preserve"><value>يُحذف طلب الإزالة المحسوم مع صفحة حالته الخاصة بعد هذا العدد من الأيام من القرار. يبقى إدخال قائمة الإزالة.</value></data>
+  <data name="Settings.Privacy.RemovalNoteMaxLength" xml:space="preserve"><value>أطول ملاحظة لصاحب الطلب</value></data>
+  <data name="Settings.Privacy.RemovalNoteMaxLengthHelp" xml:space="preserve"><value>أقصى عدد من الأحرف يكتبه المالك في الملاحظة التي يراها صاحب الطلب في صفحة الحالة.</value></data>
+  <data name="Settings.Privacy.StatusPerIpPerMinute" xml:space="preserve"><value>حد صفحة الحالة لكل عنوان</value></data>
+  <data name="Settings.Privacy.StatusPerIpPerMinuteHelp" xml:space="preserve"><value>كم مرة يفتح عنوان واحد صفحة حالة خاصة في الدقيقة. يُحظر تخمين الروابط.</value></data>
+  <data name="Settings.Privacy.SweepIntervalMinutes" xml:space="preserve"><value>الدقائق بين عمليات تنظيف الخصوصية</value></data>
+  <data name="Settings.Privacy.SweepIntervalMinutesHelp" xml:space="preserve"><value>كم مرة يمسح الموقع بيانات التواصل القديمة ويحذف الطلبات المحسومة القديمة.</value></data>
+  <data name="Settings.Privacy.MyDataClearEnabled" xml:space="preserve"><value>إظهار أزرار المسح في صفحة بياناتي</value></data>
+  <data name="Settings.Privacy.MyDataClearEnabledHelp" xml:space="preserve"><value>عند الإيقاف تبقى صفحة بياناتي تعرض ما نحتفظ به عن الشخص لكن دون أزرار مسح.</value></data>
+  <data name="Settings.Privacy.ContactText" xml:space="preserve"><value>سطر التواصل في صفحة الخصوصية</value></data>
+  <data name="Settings.Privacy.ContactTextHelp" xml:space="preserve"><value>كائن من رمز اللغة إلى النص، مثل {"en": "Write to us at ...", "ar": "..."}. اللغة التي لا إدخال لها لا يظهر لها سطر. حتى 500 حرف لكل نص.</value></data>
+  <data name="Settings.Privacy.ContactTextInvalid" xml:space="preserve"><value>يجب أن يكون كائنا من رمز اللغة إلى النص، وكل نص بحد أقصى 500 حرف.</value></data>
   <data name="Feature.notifications.push.Name" xml:space="preserve"><value>التنبيهات الفورية</value></data>
   <data name="Feature.notifications.push.Description" xml:space="preserve"><value>تشغيل التنبيهات الفورية لجهاز: وصول إشعار إلى هاتفك أو حاسوبك عند نزول كود جديد أو نشر تشكيلتك.</value></data>
   <data name="Admin.Tab.NotifyPush" xml:space="preserve"><value>التنبيهات الفورية</value></data>
