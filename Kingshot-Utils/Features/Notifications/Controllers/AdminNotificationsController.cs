@@ -90,6 +90,7 @@ public sealed class AdminNotificationsController(
     /// the Notifications page's test. The break-glass admin login has no site account, so it is told to sign in with one.
     /// </summary>
     [HttpPost("push/test")]
+    [Authorize(Policy = AdminAuth.OwnerPolicy)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> SendPushTest(CancellationToken ct)
     {

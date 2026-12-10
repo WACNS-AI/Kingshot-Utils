@@ -203,6 +203,52 @@ public sealed class PushPipelineTests
     }
 
     [Fact]
+    public async Task A_renewal_made_for_older_keys_stays_stale_so_home_still_asks()
+    {
+        var (k, _) = NewKit();
+        using var _ = k;
+        await ReadyAsync(k);
+        var user = await k.UserAsync("renew-stale");
+        await DeviceAsync(k, user, "before");
+        var store = k.Get<PushSubscriptionStore>();
+        await k.Get<PushKeyService>().GenerateAsync("test", "https://site.test", CancellationToken.None);
+        Assert.Equal(0, await store.CountForUserAsync(user));
+
+        // The worker renews with the old subscription's options, i.e. the old key: the row must not start counting as current.
+        var (p, a) = BrowserKeys();
+        Assert.True(await store.RenewAsync("https://fcm.googleapis.com/fcm/send/before", "https://fcm.googleapis.com/fcm/send/after", p, a, CancellationToken.None));
+        Assert.Equal(0, await store.CountForUserAsync(user));
+        Assert.True(Assert.Single(await store.DevicesAsync(user, CancellationToken.None)).Stale);
+    }
+
+    [Fact]
+    public async Task The_lock_screen_default_applies_only_to_users_who_never_saved_the_switch()
+    {
+        var (k, sender) = NewKit();
+        using var _ = k;
+        await ReadyAsync(k);
+        await k.SetAsync("notify.push.hide_details_default", "true");
+        var unset = await k.UserAsync("hide-unset");
+        var saidNo = await k.UserAsync("hide-no");
+        await DeviceAsync(k, unset, "unset");
+        await DeviceAsync(k, saidNo, "no");
+        await k.Db.ExecuteAsync("INSERT INTO notification_user_settings (user_id, quiet_enabled, hide_details, updated_utc) VALUES (@saidNo, 0, 0, @now)", new { saidNo, now = Now });
+
+        await k.Get<IDomainEventPublisher>().PublishAsync(new GiftCodePublished(9, "HIDE9", Now.AddDays(1), Now));
+        await k.RunAllAsync();
+
+        string Body(string device)
+        {
+            var post = sender.Posted.Single(p => p.To.Endpoint.EndsWith("/" + device, StringComparison.Ordinal));
+            using var doc = System.Text.Json.JsonDocument.Parse(post.Payload);
+            return doc.RootElement.GetProperty("body").GetString() ?? "";
+        }
+
+        Assert.DoesNotContain("HIDE9", Body("unset"), StringComparison.Ordinal);
+        Assert.Contains("HIDE9", Body("no"), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Push_has_no_keys_until_the_owner_generates_them_and_the_private_key_never_appears_in_a_listing()
     {
         var (k, _) = NewKit();
@@ -210,6 +256,8 @@ public sealed class PushPipelineTests
         var keys = k.Get<PushKeyService>();
         Assert.Null(keys.Current());
         var pub = await keys.GenerateAsync("test", "https://site.test", CancellationToken.None);
+        // With no subject set, generating saves the site's https address as the subject, so a restart still signs with it.
+        Assert.Equal("https://site.test", k.Settings.Current(NotifySettings.PushVapidSubject));
         await k.Settings.ResetAsync("notify.push.vapid_subject", "test");
         Assert.Equal(pub, keys.Current()!.PublicKey);
         var private_ = keys.Current()!.PrivateKey;

@@ -95,8 +95,11 @@ async function run() {
     if (sub && Notification.permission === "granted") {
         try {
             if (!sameKey(sub, config.publicKey)) {
-                // The owner made new keys: subscribe again silently (the permission is still granted).
+                // The owner made new keys: subscribe again silently (the permission is still granted). The old device row goes
+                // first, so it does not linger as a stale device beside the new one.
+                const oldEndpoint = sub.endpoint;
                 await sub.unsubscribe();
+                await post(card.dataset.pushUnsubscribe, { endpoint: oldEndpoint }).catch(() => {});
                 await subscribe(registration, config.publicKey);
             } else if (!sessionStorage.getItem("kPushSynced")) {
                 // Once per visit, tell the server about this device in case it lost the row.
