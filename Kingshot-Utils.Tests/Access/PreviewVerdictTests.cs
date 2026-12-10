@@ -1,0 +1,139 @@
+using System.Globalization;
+using Kingshot_Utils.Features.Access;
+using Kingshot_Utils.Features.Access.Preview;
+using Kingshot_Utils.Features.Insights;
+using Kingshot_Utils.Localization;
+using Kingshot_Utils.Settings;
+using Microsoft.Extensions.Localization;
+
+namespace Kingshot_Utils.Tests.Access;
+
+/// <summary>The verdict lines a signed-out preview shows (S1 §4.3, S2 §6.2): order, cap, gates and the no-names rule. No host, no database.</summary>
+public class PreviewVerdictTests
+{
+    private sealed class GatedAccess(params string[] closedKeys) : IAccessService
+    {
+        public Task<FeatureGate> GateAsync(string featureKey, CancellationToken ct = default) =>
+            Task.FromResult<FeatureGate>(closedKeys.Contains(featureKey) ? new FeatureGate.NeedsSignIn() : new FeatureGate.Allowed());
+
+        public Task<bool> CanAsync(string featureKey, CancellationToken ct = default) => Task.FromResult(!closedKeys.Contains(featureKey));
+    }
+
+    private sealed class FakeSettings(int maxVerdicts) : ISettings
+    {
+        public T Current<T>(SettingKey<T> key) =>
+            (T)(object)(key.Key == PreviewSettings.MaxVerdicts.Key ? maxVerdicts : throw new KeyNotFoundException(key.Key));
+
+        public Task<T> GetAsync<T>(SettingKey<T> key, CancellationToken ct = default) => Task.FromResult(Current(key));
+
+        public Task<SettingResult> SetAsync(string key, string json, string? by, CancellationToken ct = default) => throw new NotSupportedException();
+
+        public Task ResetAsync(string key, string? by, CancellationToken ct = default) => throw new NotSupportedException();
+
+        public Task<IReadOnlyList<SettingState>> ListAsync(string? group, string? query, CancellationToken ct = default) => throw new NotSupportedException();
+    }
+
+    /// <summary>Returns the template registered for each key, so the tests see the rendered sentence.</summary>
+    private sealed class TemplateLocalizer(IReadOnlyDictionary<string, string> templates) : IStringLocalizer<SharedResource>
+    {
+        public LocalizedString this[string name] => new(name, templates.GetValueOrDefault(name, name));
+
+        public LocalizedString this[string name, params object[] arguments] => new(name, templates.GetValueOrDefault(name, name));
+
+        public IEnumerable<LocalizedString> GetAllStrings(bool includeParentCultures) => [];
+    }
+
+    private static readonly Dictionary<string, string> Templates = new()
+    {
+        ["Insight.Trend.Growing"] = "Growing: +{pct}% a week",
+        ["Insight.Rank.Alliance"] = "Rank {rank} of {count} in [{tag}]",
+        ["Insight.Pct.Above"] = "Above {pct}% of kingdom {kid}",
+        ["Insight.Alliance.Fastest"] = "{name} grew fastest",
+        ["Insight.Share"] = "{pct}% of kingdom {kid}",
+    };
+
+    private static Verdict V(string id, string key, IReadOnlyDictionary<string, object?>? args = null) =>
+        VerdictFactory.Create(id, VerdictSeverity.Neutral, key, args, 50);
+
+    [Fact]
+    public async Task Lines_follow_the_engine_order_and_stop_at_the_setting()
+    {
+        var builder = new PreviewBuilder(new FakeSettings(maxVerdicts: 2), new TemplateLocalizer(Templates));
+        var verdicts = new[]
+        {
+            V("trend", "Insight.Trend.Growing", new Dictionary<string, object?> { ["pct"] = 1.6 }),
+            V("rank", "Insight.Rank.Alliance", new Dictionary<string, object?> { ["rank"] = 3, ["count"] = 40, ["tag"] = "ABC" }),
+            V("share", "Insight.Share", new Dictionary<string, object?> { ["pct"] = 4.25, ["kid"] = 1001 }),
+        };
+
+        var lines = await builder.VerdictsAsync(verdicts, new GatedAccess(), CancellationToken.None);
+
+        Assert.Equal(["Growing: +1.6% a week", "Rank 3 of 40 in [ABC]"], lines);
+    }
+
+    [Fact]
+    public async Task A_zero_setting_shows_no_lines()
+    {
+        var builder = new PreviewBuilder(new FakeSettings(maxVerdicts: 0), new TemplateLocalizer(Templates));
+        var lines = await builder.VerdictsAsync([V("trend", "Insight.Trend.Growing", new Dictionary<string, object?> { ["pct"] = 1 })], new GatedAccess(), CancellationToken.None);
+
+        Assert.Empty(lines);
+    }
+
+    [Fact]
+    public async Task A_line_that_names_a_member_is_never_shown()
+    {
+        var builder = new PreviewBuilder(new FakeSettings(maxVerdicts: 3), new TemplateLocalizer(Templates));
+        var verdicts = new[]
+        {
+            V("fastest", "Insight.Alliance.Fastest", new Dictionary<string, object?> { ["name"] = "Member", ["pct"] = 9 }),
+            V("share", "Insight.Share", new Dictionary<string, object?> { ["pct"] = 4, ["kid"] = 1001 }),
+        };
+
+        var lines = await builder.VerdictsAsync(verdicts, new GatedAccess(), CancellationToken.None);
+
+        Assert.Equal(["4% of kingdom 1001"], lines);
+    }
+
+    [Fact]
+    public async Task A_percentile_line_is_hidden_when_its_feature_key_is_closed_to_the_visitor()
+    {
+        var builder = new PreviewBuilder(new FakeSettings(maxVerdicts: 3), new TemplateLocalizer(Templates));
+        var verdicts = new[]
+        {
+            V("percentile", "Insight.Pct.Above", new Dictionary<string, object?> { ["pct"] = 80, ["kid"] = 1001 }),
+            V("trend", "Insight.Trend.Growing", new Dictionary<string, object?> { ["pct"] = 1 }),
+        };
+
+        var lines = await builder.VerdictsAsync(verdicts, new GatedAccess("insights.percentiles"), CancellationToken.None);
+
+        Assert.Equal(["Growing: +1% a week"], lines);
+    }
+
+    [Theory]
+    [InlineData("percentile", "insights.percentiles")]
+    [InlineData("anomaly", "insights.anomalies")]
+    [InlineData("projection", "insights.projections")]
+    [InlineData("trend", "insights.verdicts")]
+    [InlineData("share", "insights.verdicts")]
+    public void Each_verdict_kind_is_gated_by_its_own_feature_key(string id, string expected) =>
+        Assert.Equal(expected, PreviewBuilder.FeatureKeyFor(V(id, "Insight.Share")));
+
+    [Fact]
+    public void Render_fills_the_placeholders_in_the_given_culture()
+    {
+        var args = new Dictionary<string, object?> { ["pct"] = 1.5, ["kid"] = 1001, ["date"] = new DateOnly(2026, 12, 10) };
+
+        var text = VerdictText.Render("{pct}% of kingdom {kid} on {date}", args, CultureInfo.InvariantCulture);
+
+        Assert.Equal("1.5% of kingdom 1001 on 12/10/2026", text);
+    }
+
+    [Fact]
+    public void Render_leaves_a_missing_value_empty()
+    {
+        var text = VerdictText.Render("Rank {rank} of {count}", new Dictionary<string, object?> { ["rank"] = null, ["count"] = 5 }, CultureInfo.InvariantCulture);
+
+        Assert.Equal("Rank  of 5", text);
+    }
+}
