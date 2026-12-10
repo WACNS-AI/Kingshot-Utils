@@ -34,6 +34,7 @@ public sealed class MyCommandService(
     IScheduleService schedule,
     IUnifiedSearch search,
     HomeService home,
+    ISiteSettingsService siteSettings,
     TimeProvider time,
     ILogger<MyCommandService> logger
 ) : IMyCommand
@@ -77,7 +78,14 @@ public sealed class MyCommandService(
         var firstRun = mode == HomeMode.FirstRun ? await FirstRunAsync(request, ct) : null;
 
         var moved = mode == HomeMode.Command && me.Kingdom is { MovedSinceChosen: true, OwnKid: not null };
-        return new MyCommandVm(mode, me, gate, player, gift, kingdom, firstRun, request.JustLinked, request.CheckLater, moved, page);
+        // The claim run's poll interval is the owner's (ClaimPollSeconds), read here so the card never leans on the legacy page's gift model.
+        var poll = page.Gift?.PollSeconds;
+        if (gift.Model?.Run is not null && poll is null)
+            poll = (await TryAsync("claim poll", async () => (object)(await siteSettings.GetAsync(ct)).ClaimPollSeconds)) as int?;
+        return new MyCommandVm(mode, me, gate, player, gift, kingdom, firstRun, request.JustLinked, request.CheckLater, moved, page)
+        {
+            ClaimPollSeconds = Math.Clamp(poll ?? new SiteSettings().ClaimPollSeconds, SiteSettings.MinClaimPollSeconds, SiteSettings.MaxClaimPollSeconds),
+        };
     }
 
     // ---------------------------------------------------------------- my player --
@@ -100,7 +108,14 @@ public sealed class MyCommandService(
             ? Math.Min(await settings.GetAsync(HomeSettings.MeMaxVerdicts, ct), await settings.GetAsync(InsightSettings.MaxVerdicts, ct))
             : 0;
         var ring = percentiles && await settings.GetAsync(HomeSettings.MeShowRing, ct);
-        var options = new MyPlayerOptions(max, ring, await settings.GetAsync(InsightSettings.PercentileTopCutoff, ct));
+        var options = new MyPlayerOptions(
+            max,
+            ring,
+            await settings.GetAsync(InsightSettings.PercentileTopCutoff, ct),
+            percentiles,
+            await access.CanAsync(InsightFeatures.Projections, ct),
+            await access.CanAsync(InsightFeatures.Anomalies, ct)
+        );
         var vm = MyPlayerBuilder.Build(me, insight, options, advisor);
         return new Section<MyPlayerVm>(vm.Stale ? SectionState.Stale : SectionState.Ok, vm, g.DataTime);
     }
@@ -152,7 +167,19 @@ public sealed class MyCommandService(
                 await settings.GetAsync(InsightSettings.MaxVerdicts, ct)
             );
             if (max > 0)
-                verdicts.AddRange((await insights.KingdomAsync(kid, ct)).Verdicts.Take(max));
+            {
+                var all = (await insights.KingdomAsync(kid, ct)).Verdicts;
+                verdicts.AddRange(
+                    MyPlayerBuilder
+                        .Gated(
+                            all,
+                            await access.CanAsync(InsightFeatures.Percentiles, ct),
+                            await access.CanAsync(InsightFeatures.Projections, ct),
+                            await access.CanAsync(InsightFeatures.Anomalies, ct)
+                        )
+                        .Take(max)
+                );
+            }
         }
 
         var comingUp = new List<ComingUpVm>();

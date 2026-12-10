@@ -257,6 +257,20 @@ public class MyCommandUnitTests
     }
 
     [Theory]
+    [InlineData(false, true, true, "percentile")]
+    [InlineData(true, false, true, "projection")]
+    [InlineData(true, true, false, "anomaly")]
+    public void A_verdict_whose_own_insight_gate_is_closed_is_dropped_before_the_count_limit(bool pct, bool proj, bool anom, string dropped)
+    {
+        Verdict V(string id) => VerdictFactory.Create(id, VerdictSeverity.Neutral, "k", new Dictionary<string, object?>());
+        var all = new[] { V("percentile"), V("projection"), V("anomaly"), V("trend") };
+        var kept = MyPlayerBuilder.Gated(all, pct, proj, anom).Select(v => v.Id).ToList();
+        Assert.DoesNotContain(dropped, kept);
+        Assert.Equal(3, kept.Count);
+        Assert.Contains("trend", kept);
+    }
+
+    [Theory]
     [InlineData(VerdictSeverity.Good, "Home.Sev.Good")]
     [InlineData(VerdictSeverity.Neutral, "Home.Sev.Neutral")]
     [InlineData(VerdictSeverity.Warn, "Home.Sev.Warn")]

@@ -23,7 +23,7 @@
 @section Head {
     @{
         // While a claim run is active the page reloads itself (or, with scripts, polls) to follow it.
-        int? claimPoll = Model.Gift.Model?.Run is { Active: true } ? Math.Max(1, page.Gift?.PollSeconds ?? 5) : null;
+        int? claimPoll = Model.Gift.Model?.Run is { Active: true } ? Model.ClaimPollSeconds : null;
         int? retryAfter = page.RetryAfterSeconds is { } pending ? (claimPoll is { } poll ? Math.Min(pending, poll) : pending) : claimPoll;
     }
     @if (retryAfter is { } retry)
@@ -139,7 +139,7 @@
 {
     if (giftSection.Model is { } giftCard)
     {
-        <partial name="_GiftCard" model="(giftCard, Model.ClaimNotice, page.Gift?.PollSeconds ?? 5)" />
+        <partial name="_GiftCard" model="(giftCard, Model.ClaimNotice, Model.ClaimPollSeconds)" />
     }
     else
     {

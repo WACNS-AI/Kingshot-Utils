@@ -5679,6 +5679,7 @@ After it works you can change your name back.</value></data>
   <data name="Home.Me.Of" xml:space="preserve"><value>of {0} in {1}</value></data>
   <data name="Home.Me.NoAlliance" xml:space="preserve"><value>No alliance</value></data>
   <data name="Home.Me.ThirtyDays" xml:space="preserve"><value>30 days</value></data>
+  <data name="Home.Me.Power7d" xml:space="preserve"><value>{0} 7d</value></data>
   <data name="Home.Me.Faster" xml:space="preserve"><value>faster than K{0} median</value></data>
   <data name="Home.Me.Slower" xml:space="preserve"><value>slower than K{0} median</value></data>
   <data name="Home.Me.Inline" xml:space="preserve"><value>in line with K{0}</value></data>

@@ -5679,6 +5679,7 @@
   <data name="Home.Me.Of" xml:space="preserve"><value>من {0} في {1}</value></data>
   <data name="Home.Me.NoAlliance" xml:space="preserve"><value>بلا تحالف</value></data>
   <data name="Home.Me.ThirtyDays" xml:space="preserve"><value>30 يومًا</value></data>
+  <data name="Home.Me.Power7d" xml:space="preserve"><value>{0} في 7 أيام</value></data>
   <data name="Home.Me.Faster" xml:space="preserve"><value>أسرع من وسيط K{0}</value></data>
   <data name="Home.Me.Slower" xml:space="preserve"><value>أبطأ من وسيط K{0}</value></data>
   <data name="Home.Me.Inline" xml:space="preserve"><value>مثل وسيط K{0}</value></data>

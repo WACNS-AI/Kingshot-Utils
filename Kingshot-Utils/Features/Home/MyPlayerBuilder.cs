@@ -7,7 +7,17 @@ namespace Kingshot_Utils.Features.Home;
 /// <param name="MaxVerdicts">The lesser of <c>home.me.max_verdicts</c> and <c>insights.max_verdicts</c>, or 0 when verdicts are hidden.</param>
 /// <param name="ShowRing"><c>home.me.show_ring</c> and the percentile gate.</param>
 /// <param name="PercentileTopCutoff"><c>insights.percentile_top_cutoff</c>.</param>
-public sealed record MyPlayerOptions(int MaxVerdicts, bool ShowRing, int PercentileTopCutoff);
+/// <param name="Percentiles">The <c>insights.percentiles</c> gate: off drops the percentile sentence too, not only the ring.</param>
+/// <param name="Projections">The <c>insights.projections</c> gate.</param>
+/// <param name="Anomalies">The <c>insights.anomalies</c> gate.</param>
+public sealed record MyPlayerOptions(
+    int MaxVerdicts,
+    bool ShowRing,
+    int PercentileTopCutoff,
+    bool Percentiles = true,
+    bool Projections = true,
+    bool Anomalies = true
+);
 
 /// <summary>Turns the linked player (stored copy through <see cref="MeContext"/>) and the insight engine's answer into the card (S9 section 6.4). No I/O.</summary>
 public static class MyPlayerBuilder
@@ -64,11 +74,26 @@ public static class MyPlayerBuilder
 
         return result with
         {
-            Verdicts = o.MaxVerdicts > 0 ? insight.Verdicts.Take(o.MaxVerdicts).ToList() : [],
+            Verdicts = o.MaxVerdicts > 0 ? Gated(insight.Verdicts, o.Percentiles, o.Projections, o.Anomalies).Take(o.MaxVerdicts).ToList() : [],
             Ring = o.ShowRing ? RingOf(insight.Percentile, o.PercentileTopCutoff) : null,
             OutsideTop100 = o.ShowRing && insight.Percentile is { OutsideTop100: true },
         };
     }
+
+    /// <summary>
+    /// Drops the verdicts whose own insight gate is closed to this visitor (a percentile, projection or anomaly sentence), before any count limit,
+    /// so restricted content never comes back as prose.
+    /// </summary>
+    public static IEnumerable<Verdict> Gated(IEnumerable<Verdict> verdicts, bool percentiles, bool projections, bool anomalies) =>
+        verdicts.Where(v =>
+            v.Id switch
+            {
+                "percentile" => percentiles,
+                "projection" => projections,
+                "anomaly" => anomalies,
+                _ => true,
+            }
+        );
 
     /// <summary>Delta over the value it grew from (<c>Delta / (Latest - Delta)</c>), as a percent; null when either is unknown or the base is not above zero.</summary>
     public static double? Pct(long? delta, long? latest)
