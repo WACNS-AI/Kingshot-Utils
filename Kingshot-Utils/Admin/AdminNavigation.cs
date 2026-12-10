@@ -20,6 +20,7 @@ public static class AdminNavigation
         new("monitoring", "Admin.Cat.Monitoring", [
             new("status", "/admin/status", "Admin.Tab.Status", true),
             new("traffic", "/admin/traffic", "Admin.Tab.Traffic"),
+            new("featureuse", "/admin/feature-use", "Admin.Tab.FeatureUse"),
             new("errors", "/admin/errors", "Admin.Tab.Errors"),
             new("logs", "/admin/logs", "Admin.Tab.Logs"),
             new("sitelog", "/admin/site-log", "Admin.Tab.SiteLog"),

@@ -968,6 +968,28 @@
   <data name="Admin.Log.RetentionHelp" xml:space="preserve"><value>0 يعني الاحتفاظ بها إلى الأبد. تُحذف الإدخالات الأقدم مرة كل ساعة تقريبًا.</value></data>
   <data name="Admin.Tab.Traffic" xml:space="preserve"><value>الزيارات</value></data>
   <data name="Admin.Traffic.Title" xml:space="preserve"><value>الزيارات</value></data>
+  <data name="Admin.Tab.FeatureUse" xml:space="preserve"><value>استخدام الميزات</value></data>
+  <data name="Admin.FeatureUse.Title" xml:space="preserve"><value>استخدام الميزات</value></data>
+  <data name="Admin.FeatureUse.Help" xml:space="preserve"><value>كم مرة فُتحت كل صفحة في كل أسبوع، حسب اللغة وحسب من فتحها. أعداد فقط: لا يُحفظ أي شخص أو عنوان أو رابط.</value></data>
+  <data name="Admin.FeatureUse.Off" xml:space="preserve"><value>العدّ متوقف، فلا تُحسب الزيارات الجديدة. شغّله من الإعدادات أدناه.</value></data>
+  <data name="Admin.FeatureUse.Weeks" xml:space="preserve"><value>عدد الأسابيع</value></data>
+  <data name="Admin.FeatureUse.Language" xml:space="preserve"><value>اللغة</value></data>
+  <data name="Admin.FeatureUse.RoleFilter" xml:space="preserve"><value>الدور</value></data>
+  <data name="Admin.FeatureUse.All" xml:space="preserve"><value>الكل</value></data>
+  <data name="Admin.FeatureUse.Totals" xml:space="preserve"><value>المجاميع</value></data>
+  <data name="Admin.FeatureUse.Views" xml:space="preserve"><value>مرات فتح الصفحات</value></data>
+  <data name="Admin.FeatureUse.Features" xml:space="preserve"><value>صفحات مستخدمة</value></data>
+  <data name="Admin.FeatureUse.PerWeek" xml:space="preserve"><value>مرات فتح الصفحات في الأسبوع</value></data>
+  <data name="Admin.FeatureUse.Empty" xml:space="preserve"><value>لا شيء معدود في هذه الأسابيع بهذا الفلتر.</value></data>
+  <data name="Admin.FeatureUse.Feature" xml:space="preserve"><value>الصفحة</value></data>
+  <data name="Admin.FeatureUse.Total" xml:space="preserve"><value>المجموع</value></data>
+  <data name="Admin.FeatureUse.Split" xml:space="preserve"><value>حسب اللغة والدور</value></data>
+  <data name="Admin.FeatureUse.Settings" xml:space="preserve"><value>إعدادات استخدام الميزات</value></data>
+  <data name="Admin.FeatureUse.Privacy" xml:space="preserve"><value>يبدأ الأسبوع يوم الاثنين (بتوقيت UTC). تُعدّ فقط الصفحات التي تظهر في القائمة أو البحث؛ لا تُحفظ عمليات البحث ولا الأسماء ولا الأرقام في العناوين.</value></data>
+  <data name="Admin.FeatureUse.Role.guest" xml:space="preserve"><value>غير مسجّل</value></data>
+  <data name="Admin.FeatureUse.Role.user" xml:space="preserve"><value>مسجّل الدخول</value></data>
+  <data name="Admin.FeatureUse.Role.manager" xml:space="preserve"><value>مشرف</value></data>
+  <data name="Admin.FeatureUse.Role.owner" xml:space="preserve"><value>المالك</value></data>
   <data name="Admin.Traffic.Heading" xml:space="preserve"><value>الطلبات إلى الموقع</value></data>
   <data name="Admin.Traffic.Off" xml:space="preserve"><value>سجل الطلبات متوقف، لذا لا تُسجَّل الطلبات الجديدة. فعّله من الإعدادات أدناه.</value></data>
   <data name="Admin.Traffic.Range" xml:space="preserve"><value>الفترة</value></data>
@@ -3885,6 +3907,7 @@
   <data name="Page.admin-allianceaccents.Words" xml:space="preserve"><value>ألوان التحالفات, لون, تحالف, وسم</value></data>
   <data name="Page.admin-style.Words" xml:space="preserve"><value>دليل التصميم, مكونات, تصميم, ألوان</value></data>
   <data name="Page.admin-traffic.Words" xml:space="preserve"><value>زيارات, زوار, طلبات, إحصاءات</value></data>
+  <data name="Page.admin-featureuse.Words" xml:space="preserve"><value>استخدام الميزات, استخدام, مرات فتح, أعداد, إحصاءات, أسبوعي</value></data>
   <data name="Page.admin-blocking.Words" xml:space="preserve"><value>حظر, منع, عنوان, حد</value></data>
   <data name="Page.admin-audit.Words" xml:space="preserve"><value>سجل التدقيق, تغييرات, من فعل</value></data>
   <data name="Page.admin-errors.Words" xml:space="preserve"><value>أخطاء, استثناءات, أعطال</value></data>
@@ -3893,6 +3916,18 @@
   <data name="Settings.Group.Save" xml:space="preserve"><value>حفظ الإعدادات</value></data>
   <data name="Settings.Group.Saved" xml:space="preserve"><value>تم حفظ الإعدادات.</value></data>
   <data name="Settings.Group.Errors" xml:space="preserve"><value>لم يُحفظ شيء. صحّح الحقول المعلَّمة أدناه ثم احفظ من جديد.</value></data>
+  <data name="Settings.FeatureUse.Enabled" xml:space="preserve"><value>عدّ مرات فتح الصفحات</value></data>
+  <data name="Settings.FeatureUse.EnabledHelp" xml:space="preserve"><value>يعدّ كل صفحة تُعرض، في كل أسبوع وحسب اللغة والدور. أوقفه لإيقاف العدّ؛ تبقى الأعداد المحفوظة.</value></data>
+  <data name="Settings.FeatureUse.CountOwner" xml:space="preserve"><value>عدّ زيارات المالك</value></data>
+  <data name="Settings.FeatureUse.CountOwnerHelp" xml:space="preserve"><value>يشمل فتح المالك للصفحات، وما يفتحه أثناء العرض كعضو. إيقافه يُبقي الأرقام للاستخدام الحقيقي.</value></data>
+  <data name="Settings.FeatureUse.CountBots" xml:space="preserve"><value>عدّ الروبوتات</value></data>
+  <data name="Settings.FeatureUse.CountBotsHelp" xml:space="preserve"><value>يشمل زيارات الزواحف وفاحصات الروابط. إيقافه يُبقي الأرقام للناس.</value></data>
+  <data name="Settings.FeatureUse.FlushSeconds" xml:space="preserve"><value>حفظ الأعداد كل</value></data>
+  <data name="Settings.FeatureUse.FlushSecondsHelp" xml:space="preserve"><value>كم مرة تُضاف الأعداد المحفوظة في الذاكرة إلى قاعدة البيانات.</value></data>
+  <data name="Settings.FeatureUse.WeeksShown" xml:space="preserve"><value>عدد الأسابيع المعروضة</value></data>
+  <data name="Settings.FeatureUse.WeeksShownHelp" xml:space="preserve"><value>كم أسبوعًا تعرضها الصفحة عند فتحها (من 1 إلى 52).</value></data>
+  <data name="Settings.FeatureUse.RetentionWeeks" xml:space="preserve"><value>أسابيع الحفظ</value></data>
+  <data name="Settings.FeatureUse.RetentionWeeksHelp" xml:space="preserve"><value>عدد أسابيع الأعداد المحفوظة. تُحذف الأقدم نحو مرة كل ساعة. 0 يحفظها دائمًا.</value></data>
   <data name="Settings.Field.Modified" xml:space="preserve"><value>معدَّل</value></data>
   <data name="Settings.Field.Default" xml:space="preserve"><value>الافتراضي: {0}.</value></data>
   <data name="Settings.Field.SecretSet" xml:space="preserve"><value>محدَّد (اتركه فارغًا للإبقاء عليه)</value></data>
@@ -3985,6 +4020,9 @@
   <data name="Insight.Rel.Faster" xml:space="preserve"><value>أسرع من وسيط المملكة (+{pts} نقطة)</value></data>
   <data name="Insight.Rel.Slower" xml:space="preserve"><value>أبطأ من وسيط المملكة ({pts} نقطة)</value></data>
   <data name="Insight.Rel.Inline" xml:space="preserve"><value>مماثل للمملكة</value></data>
+  <data name="Insight.Metric.power" xml:space="preserve"><value>القوة</value></data>
+  <data name="Insight.Metric.kills" xml:space="preserve"><value>القتلى</value></data>
+  <data name="Insight.Metric.tc_level" xml:space="preserve"><value>مستوى مركز المدينة</value></data>
   <data name="Insight.Pct.Top" xml:space="preserve"><value>ضمن أعلى {top}٪ في المملكة {kid} حسب {metric}</value></data>
   <data name="Insight.Pct.Above" xml:space="preserve"><value>أعلى من {pct}٪ من اللاعبين في المملكة {kid}</value></data>
   <data name="Insight.Pct.Outside" xml:space="preserve"><value>خارج أفضل 100 في المملكة {kid}</value></data>
@@ -6429,4 +6467,87 @@
   <data name="Settings.Privacy.ContactText" xml:space="preserve"><value>سطر التواصل في صفحة الخصوصية</value></data>
   <data name="Settings.Privacy.ContactTextHelp" xml:space="preserve"><value>كائن من رمز اللغة إلى النص، مثل {"en": "Write to us at ...", "ar": "..."}. اللغة التي لا إدخال لها لا يظهر لها سطر. حتى 500 حرف لكل نص.</value></data>
   <data name="Settings.Privacy.ContactTextInvalid" xml:space="preserve"><value>يجب أن يكون كائنا من رمز اللغة إلى النص، وكل نص بحد أقصى 500 حرف.</value></data>
+  <data name="Change.Day.Today" xml:space="preserve"><value>اليوم</value></data>
+  <data name="Change.Day.Yesterday" xml:space="preserve"><value>أمس</value></data>
+  <data name="Change.Hint.Drop" xml:space="preserve"><value>قد يأتي انخفاض بهذا الحجم من خسارة قوات أو نقل أو تغيير في البيانات.</value></data>
+  <data name="Change.Hint.Jump" xml:space="preserve"><value>قد تأتي قفزة بهذا الحجم من مكافأة كبيرة أو نقل أو تغيير في البيانات.</value></data>
+  <data name="Change.Player.PowerUp" xml:space="preserve"><value>ارتفعت القوة {0} ({1})</value></data>
+  <data name="Change.Player.PowerDown" xml:space="preserve"><value>انخفضت القوة {0} ({1})</value></data>
+  <data name="Change.Player.KillsJump" xml:space="preserve"><value>ارتفع عدد القتلى {0} ({1})</value></data>
+  <data name="Change.Player.TcUp" xml:space="preserve"><value>وصل مركز المدينة إلى المستوى {0}</value></data>
+  <data name="Change.Player.Rename" xml:space="preserve"><value>تغيّر الاسم من {0} إلى {1}</value></data>
+  <data name="Change.Player.AllianceJoin" xml:space="preserve"><value>انضم إلى [{0}]</value></data>
+  <data name="Change.Player.AllianceLeave" xml:space="preserve"><value>غادر [{0}]</value></data>
+  <data name="Change.Player.AllianceMove" xml:space="preserve"><value>انتقل من [{0}] إلى [{1}]</value></data>
+  <data name="Change.Player.Transfer" xml:space="preserve"><value>انتقل إلى المملكة {0}</value></data>
+  <data name="Change.Player.MovedCity" xml:space="preserve"><value>نقل مدينته</value></data>
+  <data name="Change.Feed.Failed" xml:space="preserve"><value>تعذّر تحميل التغييرات.</value></data>
+  <data name="Change.Feed.Empty" xml:space="preserve"><value>لا توجد تغييرات مسجّلة بعد.</value></data>
+  <data name="Change.Feed.EmptyWindow" xml:space="preserve"><value>لا توجد تغييرات مسجّلة في آخر {0} يومًا.</value></data>
+  <data name="Change.Feed.More" xml:space="preserve"><value>عرض المزيد</value></data>
+  <data name="Feature.history.changes.Name" xml:space="preserve"><value>سجلات التغييرات</value></data>
+  <data name="Feature.history.changes.Description" xml:space="preserve"><value>قائمة التغييرات في صفحة اللاعب: تغيّر القوة وتغيير الأسماء والانتقال بين التحالفات والممالك.</value></data>
+  <data name="Admin.History.Profile" xml:space="preserve"><value>ملف اللاعب</value></data>
+  <data name="GameData.Column.Id" xml:space="preserve"><value>الرقم</value></data>
+  <data name="GameData.Column.NameEn" xml:space="preserve"><value>الاسم (الإنجليزية)</value></data>
+  <data name="GameData.Column.NameAr" xml:space="preserve"><value>الاسم (العربية)</value></data>
+  <data name="Profile.Age.Now" xml:space="preserve"><value>الآن</value></data>
+  <data name="Profile.Age.Minutes" xml:space="preserve"><value>قبل {0} دقيقة</value></data>
+  <data name="Profile.Age.Hours" xml:space="preserve"><value>قبل {0} ساعة</value></data>
+  <data name="Profile.Age.Days" xml:space="preserve"><value>قبل {0} يوم</value></data>
+  <data name="Profile.Shield.AsOf" xml:space="preserve"><value>البيانات: {0}</value></data>
+  <data name="Profile.Shield.MayHaveChanged" xml:space="preserve"><value>قد تكون حالة الدرع قد تغيّرت</value></data>
+  <data name="Profile.Shield.SignIn" xml:space="preserve"><value>حالة الدرع: سجّل الدخول</value></data>
+  <data name="Profile.Shield.Verify" xml:space="preserve"><value>حالة الدرع: وثّق حسابك</value></data>
+  <data name="Profile.Shield.Plan" xml:space="preserve"><value>حالة الدرع: تحتاج إلى خطة</value></data>
+  <data name="Profile.Office.Fallback" xml:space="preserve"><value>المنصب {0}</value></data>
+  <data name="Profile.Chart.Title" xml:space="preserve"><value>مخطط السجل</value></data>
+  <data name="Profile.Verdicts" xml:space="preserve"><value>ما تقوله الأرقام</value></data>
+  <data name="Profile.Verdict.good" xml:space="preserve"><value>خبر جيد</value></data>
+  <data name="Profile.Verdict.neutral" xml:space="preserve"><value>ملاحظة</value></data>
+  <data name="Profile.Verdict.warn" xml:space="preserve"><value>تنبيه</value></data>
+  <data name="Profile.Verdict.bad" xml:space="preserve"><value>مصدر قلق</value></data>
+  <data name="Profile.Verdicts.Thin" xml:space="preserve"><value>لا يتوفر سوى سجل أيام قليلة حتى الآن، لذلك لا تظهر الاتجاهات بعد.</value></data>
+  <data name="Profile.Trend.Surging" xml:space="preserve"><value>في ارتفاع حاد</value></data>
+  <data name="Profile.Trend.Growing" xml:space="preserve"><value>في نمو</value></data>
+  <data name="Profile.Trend.Flat" xml:space="preserve"><value>ثابت</value></data>
+  <data name="Profile.Trend.Stalling" xml:space="preserve"><value>يتباطأ</value></data>
+  <data name="Profile.Trend.Dropping" xml:space="preserve"><value>في انخفاض</value></data>
+  <data name="Profile.Badges" xml:space="preserve"><value>الحالة</value></data>
+  <data name="Profile.Badges.More" xml:space="preserve"><value>{0} شارات إضافية</value></data>
+  <data name="Profile.Delta7" xml:space="preserve"><value>خلال 7 أيام</value></data>
+  <data name="Profile.Peers" xml:space="preserve"><value>لاعبون قريبون منك</value></data>
+  <data name="Profile.Peers.Above" xml:space="preserve"><value>أعلى بـ {0} مراتب</value></data>
+  <data name="Profile.Peers.Below" xml:space="preserve"><value>أدنى بـ {0} مراتب</value></data>
+  <data name="Profile.Lineup" xml:space="preserve"><value>أقوى الأبطال</value></data>
+  <data name="Profile.Lineup.Power" xml:space="preserve"><value>القوة</value></data>
+  <data name="Profile.Lineup.Quality" xml:space="preserve"><value>الجودة</value></data>
+  <data name="Profile.Gear.Complete" xml:space="preserve"><value>العتاد: اكتمل {0} من {1} خانات</value></data>
+  <data name="Profile.Gear.NotAvailable" xml:space="preserve"><value>العتاد: غير متاح</value></data>
+  <data name="Profile.Gear.AllUnknown" xml:space="preserve"><value>مستويات العتاد غير متاحة لهؤلاء الأبطال.</value></data>
+  <data name="Profile.AllHeroes" xml:space="preserve"><value>كل الأبطال</value></data>
+  <data name="Profile.History" xml:space="preserve"><value>السجل</value></data>
+  <data name="Profile.Changes" xml:space="preserve"><value>التغييرات</value></data>
+  <data name="Profile.Aka" xml:space="preserve"><value>يُعرف أيضًا باسم:</value></data>
+  <data name="Profile.Aka.Until" xml:space="preserve"><value>حتى {0}</value></data>
+  <data name="Profile.Aka.More" xml:space="preserve"><value>و{0} آخرين</value></data>
+  <data name="Profile.BackToProfile" xml:space="preserve"><value>العودة إلى الملف</value></data>
+  <data name="Profile.Action.Compare" xml:space="preserve"><value>قارن مع...</value></data>
+  <data name="Profile.Action.ShareCard" xml:space="preserve"><value>بطاقة المشاركة</value></data>
+  <data name="Profile.Setting.HeroLineupCount" xml:space="preserve"><value>عدد الأبطال في التشكيلة</value></data>
+  <data name="Profile.Setting.HeroLineupCountHelp" xml:space="preserve"><value>كم من أقوى الأبطال يعرضها الملف على شكل بطاقات. الباقون يبقون في قائمة الأبطال الكاملة.</value></data>
+  <data name="Profile.Setting.GearFullEnhancement" xml:space="preserve"><value>مستوى العتاد المكتمل</value></data>
+  <data name="Profile.Setting.GearFullEnhancementHelp" xml:space="preserve"><value>قطعة العتاد التي بلغت هذا المستوى أو تجاوزته تُحتسب مكتملة في شريط العتاد.</value></data>
+  <data name="Profile.Setting.GearSlotsPerHero" xml:space="preserve"><value>خانات العتاد لكل بطل</value></data>
+  <data name="Profile.Setting.GearSlotsPerHeroHelp" xml:space="preserve"><value>عدد خانات العتاد لدى البطل، وهو المجموع في عبارة اكتمال العتاد.</value></data>
+  <data name="Profile.Setting.ChangesShown" xml:space="preserve"><value>عدد صفوف التغييرات</value></data>
+  <data name="Profile.Setting.ChangesShownHelp" xml:space="preserve"><value>كم صفًا من التغييرات يعرضه الملف قبل زر عرض المزيد.</value></data>
+  <data name="Profile.Setting.AkaShown" xml:space="preserve"><value>عدد الأسماء السابقة</value></data>
+  <data name="Profile.Setting.AkaShownHelp" xml:space="preserve"><value>كم اسمًا سابقًا يعرضه سطر يُعرف أيضًا باسم. القيمة 0 تخفي السطر.</value></data>
+  <data name="Profile.Setting.VerdictLinesMax" xml:space="preserve"><value>عدد أسطر الخلاصة</value></data>
+  <data name="Profile.Setting.VerdictLinesMaxHelp" xml:space="preserve"><value>أكثر عدد من أسطر الخلاصة يعرضه الملف تحت الاسم.</value></data>
+  <data name="Profile.Setting.BadgeMax" xml:space="preserve"><value>الشارات قبل شارة العدد المتبقي</value></data>
+  <data name="Profile.Setting.BadgeMaxHelp" xml:space="preserve"><value>تُرسم هذا العدد من الشارات كحدّ أقصى في صف الحالة، والباقي يُطوى في شارة واحدة تحمل عدد المتبقي.</value></data>
+  <data name="Profile.Setting.OfficeTable" xml:space="preserve"><value>جدول أسماء المناصب</value></data>
+  <data name="Profile.Setting.OfficeTableHelp" xml:space="preserve"><value>جدول بيانات اللعبة الذي يسمّي أرقام مناصب المملكة. المنصب بلا صف يظهر باسم المنصب مع رقمه.</value></data>
 </root>

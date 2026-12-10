@@ -198,6 +198,10 @@ Kingshot_Utils.Features.Events.SignupService
     Singleton Kingshot_Utils.Features.Events.SignupService
 Kingshot_Utils.Features.Events.WaitlistSweepJob
     Singleton Kingshot_Utils.Features.Events.WaitlistSweepJob
+Kingshot_Utils.Features.FeatureUse.FeatureUseCounter
+    Singleton Kingshot_Utils.Features.FeatureUse.FeatureUseCounter
+Kingshot_Utils.Features.FeatureUse.FeatureUseStore
+    Singleton Kingshot_Utils.Features.FeatureUse.FeatureUseStore
 Kingshot_Utils.Features.GiftCodes.CodesBadge
     Singleton Kingshot_Utils.Features.GiftCodes.CodesBadge
 Kingshot_Utils.Features.GiftCodes.GiftCodeCheckService
@@ -293,6 +297,8 @@ Kingshot_Utils.Features.Intel.Changes.ChangeStore
     Singleton Kingshot_Utils.Features.Intel.Changes.ChangeStore
 Kingshot_Utils.Features.Intel.Changes.IChangeFeed
     Scoped Kingshot_Utils.Features.Intel.Changes.ChangeFeed
+Kingshot_Utils.Features.Intel.Profile.ProfileExtrasService
+    Scoped Kingshot_Utils.Features.Intel.Profile.ProfileExtrasService
 Kingshot_Utils.Features.Intel.Targets.IMyTargets
     Scoped factory
 Kingshot_Utils.Features.Intel.Targets.ITargetStats
@@ -532,6 +538,7 @@ Kingshot_Utils.GameData.IGameData
 Kingshot_Utils.GameData.IGameTableSeedSource
     Singleton Kingshot_Utils.GameData.AdvisorGameTableSeeds
     Singleton Kingshot_Utils.GameData.GameArtTableSeeds
+    Singleton Kingshot_Utils.GameData.OfficeGameTableSeeds
 Kingshot_Utils.Jobs.IJobLeadership
     Singleton Kingshot_Utils.Jobs.MySqlJobLeadership
 Kingshot_Utils.Jobs.JobStatus
@@ -1072,6 +1079,20 @@ Kingshot_Utils.Settings.SettingDef
     Singleton Kingshot_Utils.Settings.SettingDef (instance)
     Singleton Kingshot_Utils.Settings.SettingDef (instance)
     Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
 Kingshot_Utils.Settings.SettingsGroupService
     Singleton Kingshot_Utils.Settings.SettingsGroupService
 Kingshot_Utils.Settings.SettingsSnapshot
@@ -1127,6 +1148,7 @@ HOSTED SERVICES (start order)
     Kingshot_Utils.Features.Notifications.GiftCodeExpiryReminderJob
     Kingshot_Utils.Features.Schedule.ScheduleMappingJob
     Kingshot_Utils.Features.Schedule.ScheduleReminderJob
+    Kingshot_Utils.Features.FeatureUse.FeatureUseCounter
     Kingshot_Utils.Features.Changelog.ChangelogPublishJob
     Kingshot_Utils.MightPulse.ApiCallLog
     Kingshot_Utils.MightPulse.Storage.VisitorFetchLane

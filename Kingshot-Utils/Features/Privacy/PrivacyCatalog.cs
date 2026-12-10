@@ -47,7 +47,10 @@ public sealed record StoreDescriptor(
     IReadOnlyList<string>? Names = null
 )
 {
-    public const string AccountRule = "account", SessionRule = "session", BrowserRule = "browser", UntilRemoved = "until-removed";
+    public const string AccountRule = "account",
+        SessionRule = "session",
+        BrowserRule = "browser",
+        UntilRemoved = "until-removed";
 
     public static string Setting(string property) => "setting:" + property;
 
@@ -102,24 +105,34 @@ public static class PrivacyCatalog
         Table("advisor_accounts", Me, StoreGroups.Account, A),
         Table("admin_credentials", Owner, StoreGroups.Account, Until),
         Table("view_as_sessions", Owner, StoreGroups.Account, Until),
-
         // ---- browser
         Browser("cookie_user", C, "days:30", ".KingshotUtils.User"),
         Browser("cookie_external", C, "text:ExternalCookie", ".KingshotUtils.External"),
-        Browser("cookie_admin", C, "text:AdminCookie", ".KingshotUtils.Admin") with { Audience = Owner },
+        Browser("cookie_admin", C, "text:AdminCookie", ".KingshotUtils.Admin") with
+        {
+            Audience = Owner,
+        },
         Browser("cookie_culture", C, "days:365", ".AspNetCore.Culture"),
         Browser("cookie_locale_checked", C, SessionRuleValue, "ku_locale_checked"),
-        Browser("cookie_view_as", C, SessionRuleValue, ".KingshotUtils.ViewAs", ".KingshotUtils.ViewAsEnded") with { Audience = Owner },
+        Browser("cookie_view_as", C, SessionRuleValue, ".KingshotUtils.ViewAs", ".KingshotUtils.ViewAsEnded") with
+        {
+            Audience = Owner,
+        },
         Browser("cookie_theme", C, "days:365", "k_theme"),
         Browser("cookie_seen", C, "days:365", "kc_seen"),
         Browser("cookie_last", C, StoreDescriptor.Setting("RecallDays"), "kc_last"),
         Browser("cookie_signup", C, "text:SignupCookie", "ks_sv_*", "ks_su_*"),
         Browser("cookie_antiforgery", C, SessionRuleValue, ".AspNetCore.Antiforgery.*"),
-        Browser("key_device_hint", B, StoreDescriptor.BrowserRule, "ku.me.governor") with { UserClearable = true },
-        Browser("key_recents", B, StoreDescriptor.BrowserRule, "kc.recents.v1") with { UserClearable = true },
+        Browser("key_device_hint", B, StoreDescriptor.BrowserRule, "ku.me.governor") with
+        {
+            UserClearable = true,
+        },
+        Browser("key_recents", B, StoreDescriptor.BrowserRule, "kc.recents.v1") with
+        {
+            UserClearable = true,
+        },
         Browser("key_session_guards", B, StoreDescriptor.SessionRule, "ks-auto-reload:*", "k-cd-reload:*", "ku.me.tz"),
         Browser("cache_static", B, StoreDescriptor.BrowserRule, "static-*"),
-
         // ---- players
         Table("stored_resources", Tracked, StoreGroups.Players, Until),
         Table("search_players", Tracked, StoreGroups.Players, Until),
@@ -133,7 +146,6 @@ public static class PrivacyCatalog
         Table("change_events", Tracked, StoreGroups.Players, Until),
         Table("player_removals", Tracked, StoreGroups.Players, Until),
         Table("player_removal_requests", Tracked, StoreGroups.Players, StoreDescriptor.CatalogKey("privacy.removal.receipt_keep_days")),
-
         // ---- logs
         new("request_log", L, Anyone, StoreGroups.Logs, StoreDescriptor.Setting("RequestLogRetentionDays")),
         new("site_requests", L, Anyone, StoreGroups.Logs, StoreDescriptor.Setting("SiteRequestLogRetentionDays")),
@@ -143,7 +155,6 @@ public static class PrivacyCatalog
         new("api_calls", L, Anyone, StoreGroups.Logs, StoreDescriptor.Setting("ApiCallLogRetentionDays")),
         new("login_failures", L, Anyone, StoreGroups.Logs, "text:LoginFailures"),
         new("ip_blocks", L, Anyone, StoreGroups.Logs, "text:IpBlocks"),
-
         // ---- activity (things you do)
         Table("watchlist", Me, StoreGroups.Activity, Until),
         Table("gift_code_players", Tracked, StoreGroups.Activity, Until),
@@ -190,6 +201,8 @@ public static class PrivacyCatalog
     public static IReadOnlyList<NotPersonalStore> NotPersonal { get; } =
     [
         new("images", "A cache of public game pictures (avatars and icons) by hash; no link to who looked at them."),
+        new("feature_acceptance", "The owner's acceptance date per feature and language (the switch-on ledger); no user is stored."),
+        new("feature_use", "Weekly page-view totals per feature, language and role; counters only, no user, IP or path."),
         new("crawl_queue", "The work list of public game pages to fetch; keys only."),
         new("crawl_state", "Progress counters of the crawler."),
         new("crawl_calls", "Counts of crawler calls; no visitor."),
