@@ -5022,6 +5022,7 @@
   <data name="Nav.WhatsNew" xml:space="preserve"><value>What's new</value></data>
   <data name="Nav.NewDot" xml:space="preserve"><value>New</value></data>
   <data name="Page.whats-new.Words" xml:space="preserve"><value>what's new, changelog, news, updates, release notes, new</value></data>
+  <data name="Page.admin-targetsfeeds.Words" xml:space="preserve"><value>targets, watchlist, feeds, accounts, snapshots, refresh</value></data>
   <data name="Page.admin-changelog.Words" xml:space="preserve"><value>changelog, what's new, release notes, news, updates</value></data>
   <data name="Admin.Tab.Changelog" xml:space="preserve"><value>Changelog</value></data>
   <data name="Feature.changelog.view.Name" xml:space="preserve"><value>What's new page</value></data>
@@ -5739,7 +5740,7 @@ After it works you can change your name back.</value></data>
   <data name="Targets.Group.Recruit" xml:space="preserve"><value>Recruit</value></data>
   <data name="Targets.Group.Rival" xml:space="preserve"><value>Rival</value></data>
   <data name="Targets.Notice.Saved" xml:space="preserve"><value>Saved.</value></data>
-  <data name="Targets.Notice.Several" xml:space="preserve"><value>Added {0}. {1} were already tracked. {2} did not fit under your limit.</value></data>
+  <data name="Targets.Notice.Bulk" xml:space="preserve"><value>Added {0}. {1} were already tracked. {2} did not fit under your limit.</value></data>
   <data name="Targets.Notice.Missing" xml:space="preserve"><value>That target is no longer in your list.</value></data>
   <data name="Targets.Notice.Slow" xml:space="preserve"><value>You are changing targets too quickly. Try again in a little while.</value></data>
   <data name="Targets.Notice.Invalid" xml:space="preserve"><value>That value cannot be used.</value></data>

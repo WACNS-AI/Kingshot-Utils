@@ -16,7 +16,7 @@ public sealed record TrackButtonVm(string State, string Kind, string Key, string
 /// "Track" on a player, alliance or kingdom page (spec S4 §4.7). Signed out it leads to sign-in and back; signed in it adds the target to My targets
 /// (with an optional group) and, once tracked, offers Edit and Stop tracking. Draws nothing when the <c>intel.targets</c> feature is not open to this visitor.
 /// </summary>
-public sealed class TrackButtonViewComponent(IAccessService access, IMeAccessor me, TargetStore store, MyTargets mine) : ViewComponent
+public sealed class TrackButtonViewComponent(IAccessService access, IMeAccessor me, TargetStore store, MyTargets mine, Kingshot_Utils.Features.Accounts.AuthProviderStore providers) : ViewComponent
 {
     public async Task<IViewComponentResult> InvokeAsync(string kind, string key)
     {
@@ -26,7 +26,12 @@ public sealed class TrackButtonViewComponent(IAccessService access, IMeAccessor 
             return Content("");
         var gate = await access.GateAsync(MyTargets.FeatureKey, ct);
         if (gate is FeatureGate.NeedsSignIn)
+        {
+            // With no sign-in provider switched on the button would lead nowhere: draw nothing, like the gate notice drops its link.
+            if (!providers.GetAll().Any(p => p.Enabled))
+                return Content("");
             return View(new TrackButtonVm(TrackButtonVm.SignIn, kind, target.Key, returnUrl, null, [], 0, 0));
+        }
         if (gate is not FeatureGate.Allowed || await me.GetAsync(ct) is not { IsSignedIn: true, UserId: { } userId })
             return Content("");
 

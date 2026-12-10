@@ -5022,6 +5022,7 @@
   <data name="Nav.WhatsNew" xml:space="preserve"><value>ما الجديد</value></data>
   <data name="Nav.NewDot" xml:space="preserve"><value>جديد</value></data>
   <data name="Page.whats-new.Words" xml:space="preserve"><value>ما الجديد, جديد, سجل التغييرات, أخبار, تحديثات</value></data>
+  <data name="Page.admin-targetsfeeds.Words" xml:space="preserve"><value>أهداف, خلاصات, قائمة المتابعة, حسابات, لقطات, تحديث</value></data>
   <data name="Page.admin-changelog.Words" xml:space="preserve"><value>سجل التغييرات, ما الجديد, أخبار, تحديثات</value></data>
   <data name="Admin.Tab.Changelog" xml:space="preserve"><value>سجل التغييرات</value></data>
   <data name="Feature.changelog.view.Name" xml:space="preserve"><value>صفحة ما الجديد</value></data>
@@ -5739,7 +5740,7 @@
   <data name="Targets.Group.Recruit" xml:space="preserve"><value>تجنيد</value></data>
   <data name="Targets.Group.Rival" xml:space="preserve"><value>منافس</value></data>
   <data name="Targets.Notice.Saved" xml:space="preserve"><value>تم الحفظ.</value></data>
-  <data name="Targets.Notice.Several" xml:space="preserve"><value>أُضيف {0}. كان {1} متابَعًا من قبل. لم يتسع {2} ضمن حدّك.</value></data>
+  <data name="Targets.Notice.Bulk" xml:space="preserve"><value>أُضيف {0}. كان {1} متابَعًا من قبل. لم يتسع {2} ضمن حدّك.</value></data>
   <data name="Targets.Notice.Missing" xml:space="preserve"><value>هذا الهدف لم يعد في قائمتك.</value></data>
   <data name="Targets.Notice.Slow" xml:space="preserve"><value>تُغيّر الأهداف بسرعة كبيرة. حاول مجددًا بعد قليل.</value></data>
   <data name="Targets.Notice.Invalid" xml:space="preserve"><value>لا يمكن استخدام هذه القيمة.</value></data>
