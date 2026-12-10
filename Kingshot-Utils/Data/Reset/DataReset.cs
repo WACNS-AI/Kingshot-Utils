@@ -335,7 +335,31 @@ public sealed class DataReset(
                     // Table names come from the fixed map above, never from a request.
                     try
                     {
-                        await conn.ExecuteAsync(new CommandDefinition($"TRUNCATE TABLE `{table}`", cancellationToken: work.Token));
+                        // TRUNCATE recreates the full-text index with this session's stopword setting. Migration 0015 builds the
+                        // ngram indexes with stopwords OFF; with the default (ON) pieces like "al" and "li" are not indexed and
+                        // names such as "Big Ali" stop matching.
+                        var fullText = table is "search_players" or "search_alliances";
+                        if (fullText)
+                            await conn.ExecuteAsync(new CommandDefinition("SET SESSION innodb_ft_enable_stopword = OFF", cancellationToken: work.Token));
+                        try
+                        {
+                            await conn.ExecuteAsync(new CommandDefinition($"TRUNCATE TABLE `{table}`", cancellationToken: work.Token));
+                        }
+                        finally
+                        {
+                            // Back to the global value. A failure here is logged, not thrown, so it cannot hide the TRUNCATE's own error.
+                            if (fullText)
+                            {
+                                try
+                                {
+                                    await conn.ExecuteAsync("SET SESSION innodb_ft_enable_stopword = DEFAULT");
+                                }
+                                catch (Exception ex)
+                                {
+                                    logger?.LogWarning(ex, "Restoring the full-text stopword setting after clearing {Table} failed", table);
+                                }
+                            }
+                        }
                     }
                     catch (MySqlException ex) when (ex.ErrorCode == MySqlErrorCode.LockWaitTimeout)
                     {
