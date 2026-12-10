@@ -14,6 +14,7 @@ public class ServiceRegistrationOrderTests
 {
     private const string SnapshotFile = "Fixtures/service-registrations.txt";
     private const string OurNamespace = "Kingshot_Utils";
+    private const string SettingDefType = "Kingshot_Utils.Settings.SettingDef";
 
     [Fact]
     public void Registrations_and_hosted_service_order_match_the_snapshot()
@@ -24,8 +25,17 @@ public class ServiceRegistrationOrderTests
         using var client = factory.CreateClient(); // builds the host, which runs the registrations
 
         var lines = new List<string>();
-        foreach (var group in captured!.GroupBy(d => Describe(d.ServiceType) + (d.IsKeyedService ? "[" + d.ServiceKey + "]" : "")).OrderBy(g => g.Key, StringComparer.Ordinal))
+        foreach (
+            var group in captured!
+                .GroupBy(d => Describe(d.ServiceType) + (d.IsKeyedService ? "[" + d.ServiceKey + "]" : ""))
+                .OrderBy(g => g.Key, StringComparer.Ordinal)
+        )
         {
+            // Setting definitions are left out: every one is the same line ("Singleton ...SettingDef (instance)"), so two
+            // branches that each add settings merge into one copy of the added lines and the count goes silently wrong in
+            // the merge queue. The settings catalog has its own tests (keys, defaults, ranges, texts).
+            if (group.Key == SettingDefType)
+                continue;
             var registrations = group.Select(d => "    " + d.Lifetime + " " + Implementation(d)).ToList();
             // Only what involves our code: the framework's own registrations differ by operating system (Kestrel adds a
             // named-pipe transport and logging an event-log provider on Windows only), which would make the snapshot fail
@@ -59,18 +69,27 @@ public class ServiceRegistrationOrderTests
 
     private static string Implementation(ServiceDescriptor d) =>
         d.IsKeyedService
-            ? (d.KeyedImplementationType is { } kt ? Describe(kt) : d.KeyedImplementationInstance is { } ki ? Describe(ki.GetType()) + " (instance)" : "factory")
-            : d.ImplementationType is { } t ? Describe(t)
-            : d.ImplementationInstance is { } i ? Describe(i.GetType()) + " (instance)"
-            : "factory";
+            ? (
+                d.KeyedImplementationType is { } kt ? Describe(kt)
+                : d.KeyedImplementationInstance is { } ki ? Describe(ki.GetType()) + " (instance)"
+                : "factory"
+            )
+        : d.ImplementationType is { } t ? Describe(t)
+        : d.ImplementationInstance is { } i ? Describe(i.GetType()) + " (instance)"
+        : "factory";
 
-    private static string Describe(Type type) => type.IsGenericType ? type.Namespace + "." + type.Name + "<" + string.Join(",", type.GetGenericArguments().Select(Describe)) + ">" : type.FullName ?? type.Name;
+    private static string Describe(Type type) =>
+        type.IsGenericType
+            ? type.Namespace + "." + type.Name + "<" + string.Join(",", type.GetGenericArguments().Select(Describe)) + ">"
+            : type.FullName ?? type.Name;
 
     private static string FindTestProject()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "Kingshot-Utils.Tests", "Kingshot-Utils.Tests.csproj")))
             dir = dir.Parent;
-        return dir is null ? throw new InvalidOperationException("Kingshot-Utils.Tests.csproj not found above the test output.") : Path.Combine(dir.FullName, "Kingshot-Utils.Tests");
+        return dir is null
+            ? throw new InvalidOperationException("Kingshot-Utils.Tests.csproj not found above the test output.")
+            : Path.Combine(dir.FullName, "Kingshot-Utils.Tests");
     }
 }
