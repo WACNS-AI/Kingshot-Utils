@@ -27,7 +27,11 @@ public sealed class AdminNotificationsController(
     IMemoryCache cache,
     TimeProvider time,
     PushKeyService pushKeys,
-    PushSubscriptionStore pushDevices
+    PushSubscriptionStore pushDevices,
+    PushChannel pushChannel,
+    PushRateGate pushGate,
+    Accounts.CurrentVisitor visitor,
+    Microsoft.Extensions.Localization.IStringLocalizer<SharedResource> l
 ) : Controller
 {
     private static readonly string[] LogStatuses = ["queued", "deferred", "sent", "failed", "skipped"];
@@ -55,13 +59,51 @@ public sealed class AdminNotificationsController(
 
     /// <summary>Keys, devices and the push settings. The private key is never shown: only that it exists and the public key's fingerprint.</summary>
     [HttpGet("push")]
-    public async Task<IActionResult> Push(bool generated, CancellationToken ct)
+    public async Task<IActionResult> Push(bool generated, string? test, int accepted, int devices, CancellationToken ct)
     {
         var vapid = pushKeys.Current();
         var stale = vapid is null ? 0 : await pushDevices.StaleCountAsync(ct);
         var total = await pushDevices.TotalCountAsync(ct);
         var hasStoredKey = settings.Current(NotifySettings.PushVapidPublic).Length > 0;
-        return View(new PushPage(vapid?.PublicKey, vapid?.Fingerprint, hasStoredKey && vapid is null, total, stale, generated));
+        var channelOn = (await routing.SettingsAsync(ct)).IsOn(ChannelKeys.Push);
+        var testResult = test is "sent" or "none" or "wait" or "off" or "nouser" ? test : null;
+        return View(
+            new PushPage(
+                vapid?.PublicKey,
+                vapid?.Fingerprint,
+                hasStoredKey && vapid is null,
+                total,
+                stale,
+                generated,
+                channelOn,
+                pushKeys.HasSubject(),
+                visitor.UserId is not null,
+                testResult,
+                Math.Max(0, accepted),
+                Math.Max(0, devices)
+            )
+        );
+    }
+
+    /// <summary>
+    /// "Send test to me" (spec 8.1): a real push to the signed-in owner's own devices through the push channel, with the same cooldown as
+    /// the Notifications page's test. The break-glass admin login has no site account, so it is told to sign in with one.
+    /// </summary>
+    [HttpPost("push/test")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SendPushTest(CancellationToken ct)
+    {
+        if (visitor.UserId is not { } userId)
+            return Redirect("/admin/notifications/push?test=nouser");
+        if (!pushChannel.IsAvailable(await routing.SettingsAsync(ct)))
+            return Redirect("/admin/notifications/push?test=off");
+        var cooldown = await settings.GetAsync(NotifySettings.PushTestCooldownSeconds, ct);
+        if (!pushGate.TryTake(PushController.TestGateKey(userId), 1, TimeSpan.FromSeconds(cooldown)))
+            return Redirect("/admin/notifications/push?test=wait");
+        var (_, accepted, devices) = await pushChannel.SendToUserAsync(userId, PushController.TestMessage(l), ct);
+        return Redirect(
+            string.Create(CultureInfo.InvariantCulture, $"/admin/notifications/push?test={(accepted > 0 ? "sent" : "none")}&accepted={accepted}&devices={devices}")
+        );
     }
 
     /// <summary>Makes a new VAPID pair on the server. Devices made for the old key must turn alerts on again, and the page says how many.</summary>
@@ -214,7 +256,33 @@ public sealed class AdminNotificationsController(
 public sealed record ChannelCard(string Key, bool Enabled, string Status, int Sent, int Failed, int Skipped, int Queued, string? LastError, DateTime? LastErrorUtc);
 
 /// <summary>The Web push page: the public key in use (null when none), whether a stored key is unusable, and how many devices need to turn alerts on again.</summary>
-public sealed record PushPage(string? PublicKey, string? Fingerprint, bool KeyBroken, int Devices, int Stale, bool Generated);
+public sealed record PushPage(
+    string? PublicKey,
+    string? Fingerprint,
+    bool KeyBroken,
+    int Devices,
+    int Stale,
+    bool Generated,
+    bool ChannelOn,
+    bool HasSubject,
+    bool HasAccount,
+    string? TestResult,
+    int TestAccepted,
+    int TestDevices
+)
+{
+    /// <summary>The notice kind and resource key for the result of "Send test to me", or null when no test was sent.</summary>
+    public (string Kind, string Key)? TestNotice =>
+        TestResult switch
+        {
+            "sent" => ("success", "Admin.Notify.Push.Test.Sent"),
+            "none" => ("warn", "Admin.Notify.Push.Test.None"),
+            "wait" => ("info", "Admin.Notify.Push.Test.Wait"),
+            "off" => ("warn", "Admin.Notify.Push.Test.Off"),
+            "nouser" => ("info", "Admin.Notify.Push.Test.NoAccount"),
+            _ => null,
+        };
+}
 
 public sealed record ChannelsPage(bool MasterEnabled, IReadOnlyList<ChannelCard> Cards);
 

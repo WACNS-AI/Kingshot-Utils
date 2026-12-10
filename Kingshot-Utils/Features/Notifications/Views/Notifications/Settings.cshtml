@@ -97,11 +97,11 @@
                                     }
                                     else if (device.LastOkUtc is { } ok)
                                     {
-                                        @L["Notify.Device.LastWorked"] <time datetime="@ok.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", inv)" data-local="both">@ok.ToString("yyyy-MM-dd HH:mm", inv) UTC</time>
+                                        <span>@L["Notify.Device.LastWorked"] <time datetime="@ok.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", inv)" data-local="both">@ok.ToString("yyyy-MM-dd HH:mm", inv) UTC</time></span>
                                     }
                                     else
                                     {
-                                        @L["Notify.Device.NeverWorked"]
+                                        <span>@L["Notify.Device.NeverWorked"]</span>
                                     }
                                 </p>
                             </div>

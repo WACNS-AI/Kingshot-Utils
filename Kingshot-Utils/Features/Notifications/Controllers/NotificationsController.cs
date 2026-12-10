@@ -154,6 +154,9 @@ public sealed class NotificationsController(
         var start = quietStart ?? NotifyPreferences.FormatMinutes(view.Settings.QuietStartMin ?? await DefaultMinutesAsync(NotifySettings.QuietDefaultStart, ct));
         var end = quietEnd ?? NotifyPreferences.FormatMinutes(view.Settings.QuietEndMin ?? await DefaultMinutesAsync(NotifySettings.QuietDefaultEnd, ct));
         var shown = effective is null || UserNotifySettings.Scopes.Contains(effective.ScheduleScope) ? effective ?? view.Settings : effective with { ScheduleScope = view.Settings.ScheduleScope };
+        // A user who never saved this page follows the owner's lock-screen default, so the switch shows it (and a first save keeps it).
+        if (effective is null && ReferenceEquals(view.Settings, UserNotifySettings.Default))
+            shown = shown with { HideDetails = await settings.GetAsync(NotifySettings.PushHideDetailsDefault, ct) };
         var pushAllowed = await access.CanAsync(NotifyFeatures.Push, ct);
         var push = new PushCardVm(
             pushAllowed,

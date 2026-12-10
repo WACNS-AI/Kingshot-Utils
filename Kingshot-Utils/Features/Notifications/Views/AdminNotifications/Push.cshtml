@@ -13,6 +13,24 @@
     {
         <partial name="K/_Notice" model='new KNoticeVm("success", L["Admin.Notify.Push.Generated"].Value, null)' />
     }
+    @if (Model.TestNotice is { } testNotice)
+    {
+        <div data-push-test-result="@Model.TestResult">
+            <partial name="K/_Notice" model='new KNoticeVm(testNotice.Kind, string.Format(System.Globalization.CultureInfo.CurrentUICulture, L[testNotice.Key].Value, Model.TestAccepted, Model.TestDevices), null)' />
+        </div>
+    }
+    @if (hasKeys && !Model.ChannelOn)
+    {
+        <div data-push-channel-off>
+            <partial name="K/_Notice" model='new KNoticeVm("warn", L["Admin.Notify.Push.ChannelOff"].Value, null)' />
+        </div>
+    }
+    @if (hasKeys && !Model.HasSubject)
+    {
+        <div data-push-no-subject>
+            <partial name="K/_Notice" model='new KNoticeVm("warn", L["Admin.Notify.Push.NoSubject"].Value, null)' />
+        </div>
+    }
     @if (Model.KeyBroken)
     {
         <partial name="K/_Notice" model='new KNoticeVm("error", L["Admin.Notify.Push.KeyBroken"].Value, null)' />
@@ -57,6 +75,24 @@
             @if (hasKeys)
             {
                 <p class="k-adm-small">@L["Admin.Notify.Push.RegenerateHelp"]</p>
+            }
+        </div>
+    </k-card>
+
+    <k-card>
+        <div class="k-adm-stack" data-push-admin-test>
+            <h2 class="k-adm-card-title">@L["Admin.Notify.Push.Test.Title"]</h2>
+            <p class="k-adm-small">@L["Admin.Notify.Push.Test.Help"]</p>
+            @if (Model.HasAccount)
+            {
+                <form method="post" action="/admin/notifications/push/test" class="k-adm-actions">
+                    @Html.AntiForgeryToken()
+                    <k-button type="submit" kind="glass" disabled="@(!hasKeys)" data-push-admin-test-btn>@L["Admin.Notify.Push.Test.Button"]</k-button>
+                </form>
+            }
+            else
+            {
+                <p class="k-adm-small" data-push-admin-test-noaccount>@L["Admin.Notify.Push.Test.NoAccount"]</p>
             }
         </div>
     </k-card>

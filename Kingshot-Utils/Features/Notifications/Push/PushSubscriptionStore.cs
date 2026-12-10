@@ -70,7 +70,9 @@ public sealed class PushSubscriptionStore(IMySqlDb db, ISecretProtector protecto
     }
 
     /// <summary>
-    /// The browser renewed its subscription: the row found by the <b>old</b> endpoint takes the new endpoint and keys. False when the old
+    /// The browser renewed its subscription: the row found by the <b>old</b> endpoint takes the new endpoint and keys. The key fingerprint
+    /// is kept: the worker renews with the old subscription's options, so a device made for an older VAPID key stays stale (and Home
+    /// still asks) until the page subscribes it again with the current key. False when the old
     /// endpoint is unknown (or the new one already belongs to another row).
     /// </summary>
     public async Task<bool> RenewAsync(string oldEndpoint, string endpoint, string p256dh, string auth, CancellationToken ct)
@@ -80,7 +82,7 @@ public sealed class PushSubscriptionStore(IMySqlDb db, ISecretProtector protecto
             var changed = await db.ExecuteAsync(
                     """
                     UPDATE push_subscription SET endpoint_hash = @newHash, endpoint_protected = @endpoint, p256dh_protected = @p256dh, auth_protected = @auth,
-                        key_fingerprint = @fingerprint, fail_count = 0
+                        fail_count = 0
                     WHERE endpoint_hash = @oldHash
                     """,
                     new
@@ -90,7 +92,6 @@ public sealed class PushSubscriptionStore(IMySqlDb db, ISecretProtector protecto
                         endpoint = protector.Protect(SecretPurposes.PushEndpoint, endpoint),
                         p256dh = protector.Protect(SecretPurposes.PushEndpoint, p256dh),
                         auth = protector.Protect(SecretPurposes.PushEndpoint, auth),
-                        fingerprint = CurrentFingerprint(),
                     },
                     ct
                 )

@@ -119,25 +119,14 @@ public sealed class PushController(
     {
         if (visitor.UserId is not { } userId)
             return Unauthorized();
-        var cooldown = await settings.GetAsync(NotifySettings.PushTestCooldownSeconds, ct);
-        if (!gate.TryTake("test|" + userId.ToString(CultureInfo.InvariantCulture), 1, TimeSpan.FromSeconds(cooldown)))
-            return StatusCode(StatusCodes.Status429TooManyRequests, new { error = "wait", seconds = cooldown });
         var switches = await routing.SettingsAsync(ct);
         if (!channel.IsAvailable(switches))
             return Problem("push is off", statusCode: StatusCodes.Status503ServiceUnavailable);
+        var cooldown = await settings.GetAsync(NotifySettings.PushTestCooldownSeconds, ct);
+        if (!gate.TryTake(TestGateKey(userId), 1, TimeSpan.FromSeconds(cooldown)))
+            return StatusCode(StatusCodes.Status429TooManyRequests, new { error = "wait", seconds = cooldown });
 
-        var culture = CultureInfo.CurrentUICulture;
-        var message = new RenderedMessage(
-            "push.test",
-            l["Notify.Push.Test.Title"].Value,
-            l["Notify.Push.Test.Body"].Value,
-            "/notifications/settings",
-            culture.TwoLetterISOLanguageName,
-            culture.TextInfo.IsRightToLeft,
-            "push-test",
-            null,
-            1
-        );
+        var message = TestMessage(l);
         var (_, accepted, devices) = await channel.SendToUserAsync(userId, message, ct);
         return Json(new { ok = accepted > 0, accepted, devices });
     }
@@ -169,6 +158,26 @@ public sealed class PushController(
         if (string.IsNullOrEmpty(body?.OldEndpoint) || await ValidateAsync(body.Subscription, ct) is not { } valid)
             return NotFound();
         return await store.RenewAsync(body.OldEndpoint, valid.Endpoint, valid.P256dh, valid.Auth, ct) ? Json(new { ok = true }) : NotFound();
+    }
+
+    /// <summary>The cooldown key of the test push; the admin page's "Send test to me" shares it.</summary>
+    public static string TestGateKey(long userId) => "test|" + userId.ToString(CultureInfo.InvariantCulture);
+
+    /// <summary>The test push in the reader's language. It goes straight to the user's devices, not through the inbox or the send log.</summary>
+    public static RenderedMessage TestMessage(IStringLocalizer<SharedResource> l)
+    {
+        var culture = CultureInfo.CurrentUICulture;
+        return new RenderedMessage(
+            "push.test",
+            l["Notify.Push.Test.Title"].Value,
+            l["Notify.Push.Test.Body"].Value,
+            "/notifications/settings",
+            culture.TwoLetterISOLanguageName,
+            culture.TextInfo.IsRightToLeft,
+            "push-test",
+            null,
+            1
+        );
     }
 
     private async Task<bool> TakeAsync(string key, CancellationToken ct)

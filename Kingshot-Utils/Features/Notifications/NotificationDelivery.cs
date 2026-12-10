@@ -185,15 +185,16 @@ public sealed class NotificationDelivery(
             items = stored;
 
         // Push hides the details on the lock screen when the user asked; the inbox keeps the real text.
+        // A user who never saved the switch follows the owner's default; a saved choice (on or off) wins.
         var hide = channel.Key == ChannelKeys.Push
-            && (user?.HideDetails == true || await settings.GetAsync(NotifySettings.PushHideDetailsDefault, ct).ConfigureAwait(false));
+            && (user?.HideDetails ?? await settings.GetAsync(NotifySettings.PushHideDetailsDefault, ct).ConfigureAwait(false));
         SendResult result;
         try
         {
             var message = await renderer
                 .RenderAsync(new RenderRequest(carrier.TypeKey, carrier.DedupeKey, args, items, count, carrier.Url, carrier.EventUtc, culture, zone, channel.Limits, hide, site.NameFor(culture)), ct)
                 .ConfigureAwait(false);
-            result = await channel.SendAsync(message, new ChannelRecipient(carrier.Id, carrier.UserId, carrier.TargetId, culture, zone), ct).ConfigureAwait(false);
+            result = await channel.SendAsync(message, new ChannelRecipient(carrier.Id, carrier.UserId, carrier.TargetId, culture, zone, group.Min(g => g.ExpiresUtc)), ct).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

@@ -5681,6 +5681,16 @@
   <data name="Admin.Notify.Push.Regenerate" xml:space="preserve"><value>إنشاء مفاتيح جديدة</value></data>
   <data name="Admin.Notify.Push.Regenerate.Ask" xml:space="preserve"><value>سيؤدي هذا إلى إيقاف تنبيهات كل الأجهزة إلى أن تفتح الموقع من جديد. هل تريد المتابعة؟</value></data>
   <data name="Admin.Notify.Push.RegenerateHelp" xml:space="preserve"><value>تحلّ المفاتيح الجديدة محل القديمة، فيحتاج كل جهاز مسجل إلى تشغيل التنبيهات من جديد (وتفعل صفحة المستخدم ذلك بصمت إن كان المتصفح ما زال يسمح بالتنبيهات).</value></data>
+  <data name="Admin.Notify.Push.ChannelOff" xml:space="preserve"><value>المفاتيح جاهزة، لكن قناة التنبيهات الفورية ما زالت متوقفة. شغّلها من التنبيهات &gt; القنوات لتصل التنبيهات إلى الأجهزة.</value></data>
+  <data name="Admin.Notify.Push.NoSubject" xml:space="preserve"><value>لم يُحدَّد عنوان للتواصل. ضع عنوان mailto: أو https:// في «جهة اتصال التنبيهات (subject)» أدناه: بعض خدمات التنبيهات (ومنها خدمة Apple) ترفض الرسائل من دونه.</value></data>
+  <data name="Admin.Notify.Push.Test.Title" xml:space="preserve"><value>أرسل تجربة إليّ</value></data>
+  <data name="Admin.Notify.Push.Test.Help" xml:space="preserve"><value>يرسل تنبيهًا فوريًا حقيقيًا إلى أجهزة حساب الموقع الذي سجّلت الدخول به، عبر مسار التنبيهات المعتاد.</value></data>
+  <data name="Admin.Notify.Push.Test.Button" xml:space="preserve"><value>أرسل تجربة إليّ</value></data>
+  <data name="Admin.Notify.Push.Test.Sent" xml:space="preserve"><value>أُرسلت التجربة: استلمها {0} من {1} أجهزة.</value></data>
+  <data name="Admin.Notify.Push.Test.None" xml:space="preserve"><value>لم يستلم أي جهاز التجربة ({0} من {1}). شغّل التنبيهات لهذا الحساب من صفحة التنبيهات أولًا.</value></data>
+  <data name="Admin.Notify.Push.Test.Wait" xml:space="preserve"><value>أُرسلت تجربة قبل لحظات. انتظر دقيقة ثم حاول مرة أخرى.</value></data>
+  <data name="Admin.Notify.Push.Test.Off" xml:space="preserve"><value>التنبيهات الفورية متوقفة أو بلا مفاتيح، فلم تُرسل أي تجربة.</value></data>
+  <data name="Admin.Notify.Push.Test.NoAccount" xml:space="preserve"><value>سجّلت الدخول بكلمة مرور الإدارة فقط. سجّل الدخول بحساب الموقع لترسل تجربة إلى أجهزتك.</value></data>
   <data name="Notify.Error.VapidSubject" xml:space="preserve"><value>استخدم عنوانًا يبدأ بـ mailto: أو https://، أو اتركه فارغًا.</value></data>
   <data name="Notify.Setting.PushVapidPublic" xml:space="preserve"><value>المفتاح العام للتنبيهات الفورية</value></data>
   <data name="Notify.Setting.PushVapidPublic.Help" xml:space="preserve"><value>النصف العام من زوج مفاتيح الموقع. تحتاجه المتصفحات للاشتراك. استخدم «إنشاء المفاتيح» بدل كتابته.</value></data>

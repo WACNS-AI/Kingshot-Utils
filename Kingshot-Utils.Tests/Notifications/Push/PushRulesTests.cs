@@ -181,9 +181,9 @@ public sealed class PushRulesTests
             }
         }
 
-        Assert.True(SettingsCatalog.Find("notify.push.vapid_private").Sensitive);
-        Assert.False(SettingsCatalog.Find("notify.push.vapid_public").Sensitive);
-        Assert.Equal("", SettingsCatalog.Find("notify.push.vapid_private").Default);
+        Assert.True(SettingsCatalog.Find("notify.push.vapid_private_key_protected").Sensitive);
+        Assert.False(SettingsCatalog.Find("notify.push.vapid_public_key").Sensitive);
+        Assert.Equal("", SettingsCatalog.Find("notify.push.vapid_private_key_protected").Default);
         Assert.Equal(60, SettingsCatalog.Find("notify.push.max_title").Default);
         Assert.Equal(140, SettingsCatalog.Find("notify.push.max_body").Default);
         Assert.Equal(5, SettingsCatalog.Find("notify.push.max_per_user").Default);
@@ -213,7 +213,8 @@ public sealed class PushRulesTests
             "Feature.notifications.push.Name", "Feature.notifications.push.Description", "Notify.Push.Test.Title", "Notify.Push.Test.Body",
             "Notify.Device.Title", "Notify.Device.Unsupported", "Notify.Device.IosInstall", "Notify.Device.Blocked", "Notify.Device.On",
             "Notify.Device.TurnOn", "Notify.Device.SendTest", "Notify.Device.Remove", "Admin.Tab.NotifyPush", "Admin.Notify.Push.Heading",
-            "Admin.Notify.Push.Generate", "Admin.Notify.Push.Stale", "Notify.Error.VapidSubject",
+            "Admin.Notify.Push.Generate", "Admin.Notify.Push.Stale", "Notify.Error.VapidSubject", "Admin.Notify.Push.Test.Button", "Admin.Notify.Push.Test.NoAccount",
+            "Admin.Notify.Push.ChannelOff", "Admin.Notify.Push.NoSubject",
         };
         foreach (var key in keys)
         {
@@ -239,6 +240,37 @@ public sealed class PushRulesTests
         Assert.Contains("credentials: \"omit\"", js, StringComparison.Ordinal);
         _ = path;
     }
+
+    [Fact]
+    public void The_ttl_is_the_message_expiry_capped_by_the_setting()
+    {
+        var now = new DateTime(2026, 12, 10, 12, 0, 0, DateTimeKind.Utc);
+        Assert.Equal(86400, PushChannel.Ttl(86400, null, now));
+        Assert.Equal(3600, PushChannel.Ttl(86400, now.AddHours(1), now));
+        Assert.Equal(86400, PushChannel.Ttl(86400, now.AddDays(3), now));
+        Assert.Equal(0, PushChannel.Ttl(86400, now.AddMinutes(-1), now));
+    }
+
+    [Fact]
+    public void The_setting_keys_are_the_spec_names()
+    {
+        Assert.Equal("notify.push.vapid_public_key", NotifySettings.PushVapidPublic.Key);
+        Assert.Equal("notify.push.vapid_private_key_protected", NotifySettings.PushVapidPrivate.Key);
+    }
+
+    [Theory]
+    [InlineData("sent", "success", "Admin.Notify.Push.Test.Sent")]
+    [InlineData("none", "warn", "Admin.Notify.Push.Test.None")]
+    [InlineData("nouser", "info", "Admin.Notify.Push.Test.NoAccount")]
+    public void The_admin_test_result_picks_a_notice(string result, string kind, string key)
+    {
+        var page = new Kingshot_Utils.Features.Notifications.Controllers.PushPage(null, null, false, 0, 0, false, false, false, true, result, 1, 2);
+        Assert.Equal((kind, key), page.TestNotice);
+    }
+
+    [Fact]
+    public void The_admin_test_result_ignores_unknown_values() =>
+        Assert.Null(new Kingshot_Utils.Features.Notifications.Controllers.PushPage(null, null, false, 0, 0, false, false, false, true, null, 0, 0).TestNotice);
 
     private static string FindUp(string relative)
     {

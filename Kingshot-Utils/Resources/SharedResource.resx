@@ -5681,6 +5681,16 @@ After it works you can change your name back.</value></data>
   <data name="Admin.Notify.Push.Regenerate" xml:space="preserve"><value>Generate new keys</value></data>
   <data name="Admin.Notify.Push.Regenerate.Ask" xml:space="preserve"><value>This turns off every device's alerts until they reopen the site. Continue?</value></data>
   <data name="Admin.Notify.Push.RegenerateHelp" xml:space="preserve"><value>New keys replace the old ones. Every registered device then has to turn alerts on again (a signed-in user's page does this silently if the browser still allows alerts).</value></data>
+  <data name="Admin.Notify.Push.ChannelOff" xml:space="preserve"><value>Keys are ready, but the Web push channel is still off. Switch it on under Notifications &gt; Channels so devices can get alerts.</value></data>
+  <data name="Admin.Notify.Push.NoSubject" xml:space="preserve"><value>No contact address is set. Put a mailto: or https:// address in "Push contact (subject)" below: some push services (Apple's among them) refuse messages without one.</value></data>
+  <data name="Admin.Notify.Push.Test.Title" xml:space="preserve"><value>Send test to me</value></data>
+  <data name="Admin.Notify.Push.Test.Help" xml:space="preserve"><value>Sends a real push to the devices of the site account you are signed in with, through the normal push path.</value></data>
+  <data name="Admin.Notify.Push.Test.Button" xml:space="preserve"><value>Send test to me</value></data>
+  <data name="Admin.Notify.Push.Test.Sent" xml:space="preserve"><value>Test sent: {0} of {1} devices took it.</value></data>
+  <data name="Admin.Notify.Push.Test.None" xml:space="preserve"><value>No device took the test ({0} of {1}). Turn alerts on for this account on the Notifications page first.</value></data>
+  <data name="Admin.Notify.Push.Test.Wait" xml:space="preserve"><value>A test was sent a moment ago. Wait a minute and try again.</value></data>
+  <data name="Admin.Notify.Push.Test.Off" xml:space="preserve"><value>Push is off or has no keys, so no test was sent.</value></data>
+  <data name="Admin.Notify.Push.Test.NoAccount" xml:space="preserve"><value>You are signed in with the admin password only. Sign in with your site account to send a test to your own devices.</value></data>
   <data name="Notify.Error.VapidSubject" xml:space="preserve"><value>Use an address that starts with mailto: or https://, or leave it empty.</value></data>
   <data name="Notify.Setting.PushVapidPublic" xml:space="preserve"><value>Push public key</value></data>
   <data name="Notify.Setting.PushVapidPublic.Help" xml:space="preserve"><value>The public half of the site's push key pair. Browsers need it to subscribe. Use Generate keys rather than typing it.</value></data>

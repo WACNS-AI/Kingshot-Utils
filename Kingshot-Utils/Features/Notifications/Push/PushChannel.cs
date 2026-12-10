@@ -25,19 +25,28 @@ public sealed class PushChannel(IWebPushSender sender, PushSubscriptionStore sto
     {
         if (r.UserId is not { } userId)
             return new SendResult(SendOutcome.Permanent, "no user");
-        var outcome = await SendToUserAsync(userId, m, ct).ConfigureAwait(false);
+        var outcome = await SendToUserAsync(userId, m, ct, r.ExpiresUtc).ConfigureAwait(false);
         return outcome.Result;
     }
 
+    /// <summary>The TTL header (spec 6.8): <c>min(message expiry, notify.push.max_ttl_seconds)</c>, never below zero.</summary>
+    public static int Ttl(int maxSeconds, DateTime? expiresUtc, DateTime nowUtc)
+    {
+        if (expiresUtc is not { } expires)
+            return maxSeconds;
+        var left = (expires - nowUtc).TotalSeconds;
+        return left <= 0 ? 0 : (int)Math.Min(maxSeconds, Math.Ceiling(left));
+    }
+
     /// <summary>Sends to all of a user's devices and says how many took it. Used by the delivery job and by "Send a test".</summary>
-    public async Task<(SendResult Result, int Accepted, int Devices)> SendToUserAsync(long userId, RenderedMessage m, CancellationToken ct)
+    public async Task<(SendResult Result, int Accepted, int Devices)> SendToUserAsync(long userId, RenderedMessage m, CancellationToken ct, DateTime? expiresUtc = null)
     {
         var targets = await store.TargetsAsync(userId, ct).ConfigureAwait(false);
         if (targets.Count == 0)
             return (new SendResult(SendOutcome.Gone, "no device"), 0, 0);
 
         var payload = PushPayload.Build(m, time.GetUtcNow());
-        var ttl = settings.Current(NotifySettings.PushMaxTtlSeconds);
+        var ttl = Ttl(settings.Current(NotifySettings.PushMaxTtlSeconds), expiresUtc, time.GetUtcNow().UtcDateTime);
         var urgency = settings.Current(NotifySettings.PushUrgency);
         var topic = PushPayload.Topic(m.Tag);
 

@@ -22,6 +22,8 @@ public sealed class WebPushSender(IHttpClientFactory clients, PushKeyService key
         if (vapid is null)
             return new SendResult(SendOutcome.Permanent, "push keys missing");
         var hosts = await settings.GetAsync(NotifySettings.PushAllowedHosts, ct).ConfigureAwait(false);
+        // After a restart the log redaction only knows the default hosts until someone subscribes: tell it the owner's list here too.
+        PushEndpointRules.SyncRedaction(hosts);
         var maxLength = await settings.GetAsync(NotifySettings.PushMaxEndpointLength, ct).ConfigureAwait(false);
         if (PushEndpointRules.Accept(request.To.Endpoint, hosts, maxLength) is not { } endpoint)
             return new SendResult(SendOutcome.Permanent, "endpoint not allowed");

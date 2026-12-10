@@ -215,7 +215,7 @@ public sealed class PushPipelineTests
         var private_ = keys.Current()!.PrivateKey;
         foreach (var s in await k.Settings.ListAsync("notifypush", null))
             Assert.DoesNotContain(private_, s.Value?.ToString() ?? "", StringComparison.Ordinal);
-        Assert.Null(await k.Db.ExecuteScalarAsync<string?>("SELECT value_json FROM app_settings WHERE setting_key = 'notify.push.vapid_private' AND CAST(value_json AS CHAR) LIKE @p", new { p = "%" + private_ + "%" }));
+        Assert.Null(await k.Db.ExecuteScalarAsync<string?>("SELECT value_json FROM app_settings WHERE setting_key = 'notify.push.vapid_private_key_protected' AND CAST(value_json AS CHAR) LIKE @p", new { p = "%" + private_ + "%" }));
     }
 
     // ---- the endpoints, as a signed-in browser calls them ----

@@ -49,8 +49,8 @@ public static class NotifySettings
     public static readonly SettingKey<TimeOnly> QuietDefaultStart = new("notify.quiet.default_start");
     public static readonly SettingKey<TimeOnly> QuietDefaultEnd = new("notify.quiet.default_end");
 
-    public static readonly SettingKey<string> PushVapidPublic = new("notify.push.vapid_public");
-    public static readonly SettingKey<string> PushVapidPrivate = new("notify.push.vapid_private");
+    public static readonly SettingKey<string> PushVapidPublic = new("notify.push.vapid_public_key");
+    public static readonly SettingKey<string> PushVapidPrivate = new("notify.push.vapid_private_key_protected");
     public static readonly SettingKey<string> PushVapidSubject = new("notify.push.vapid_subject");
     public static readonly SettingKey<IReadOnlyList<string>> PushAllowedHosts = new("notify.push.allowed_hosts");
     public static readonly SettingKey<int> PushMaxPerUser = new("notify.push.max_per_user");
@@ -159,9 +159,9 @@ public static class NotifySettings
         yield return Def("notify.log.export_max_rows", SettingType.Int, 10000, ChannelsGroup, "LogExportMax", 100, 100000);
 
         // Web push: keys, push services we accept, limits and the shape of the message (the Web push page).
-        yield return Def("notify.push.vapid_public", SettingType.Text, "", PushGroup, "PushVapidPublic", 0, 200);
+        yield return Def("notify.push.vapid_public_key", SettingType.Text, "", PushGroup, "PushVapidPublic", 0, 200);
         yield return new SettingDef(
-            "notify.push.vapid_private",
+            "notify.push.vapid_private_key_protected",
             SettingType.Text,
             "",
             PushGroup,
@@ -193,7 +193,7 @@ public static class NotifySettings
             30
         );
         yield return Def("notify.push.max_per_user", SettingType.Int, 5, PushGroup, "PushMaxPerUser", 1, 20);
-        yield return Def("notify.push.subscribe_per_hour", SettingType.Int, 20, PushGroup, "PushSubscribePerHour", 1, 500);
+        yield return Def("notify.push.subscribe_per_hour", SettingType.Int, 20, PushGroup, "PushSubscribePerHour", 1, 200);
         yield return Def("notify.push.test_cooldown_seconds", SettingType.Int, 60, PushGroup, "PushTestCooldown", 0, 3600, "s");
         yield return Def("notify.push.max_ttl_seconds", SettingType.Int, 86400, PushGroup, "PushMaxTtl", 60, 2419200, "s");
         yield return new SettingDef(
@@ -206,7 +206,7 @@ public static class NotifySettings
             Allowed: ["very-low", "low", "normal", "high"]
         );
         yield return Def("notify.push.max_title", SettingType.Int, 60, PushGroup, "PushMaxTitle", 20, 120);
-        yield return Def("notify.push.max_body", SettingType.Int, 140, PushGroup, "PushMaxBody", 40, 500);
+        yield return Def("notify.push.max_body", SettingType.Int, 140, PushGroup, "PushMaxBody", 40, 400);
         yield return Def("notify.push.hide_details_default", SettingType.Bool, false, PushGroup, "PushHideDetails");
         yield return Def("notify.push.jwt_hours", SettingType.Int, 12, PushGroup, "PushJwtHours", 1, 24, "h");
         yield return Def("notify.push.max_endpoint_length", SettingType.Int, 2000, PushGroup, "PushMaxEndpoint", 200, 4000);
