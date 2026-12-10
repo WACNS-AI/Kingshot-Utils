@@ -44,39 +44,9 @@ public static class DataGroups
             "images",
             "search_rebuild_state",
         ],
-        [DataGroup.Logs] =
-        [
-            "request_log",
-            "error_log",
-            "app_log",
-            "audit_log",
-            "api_calls",
-            "quota_plan_days",
-            "site_requests",
-            "login_failures",
-            "job_status",
-            "notification_delivery",
-            "notification_message",
-        ],
-        [DataGroup.GiftCodes] =
-        [
-            "gift_codes",
-            "gift_code_runs",
-            "gift_code_redemptions",
-            "gift_redeem_state",
-            "claim_runs",
-            "claim_run_codes",
-        ],
-        [DataGroup.Events] =
-        [
-            "events",
-            "event_signups",
-            "event_lineup_slots",
-            "bear_hunts",
-            "bear_hunt_entries",
-            "schedule_unmapped",
-            "schedule_reminders_sent",
-        ],
+        [DataGroup.Logs] = ["request_log", "error_log", "app_log", "audit_log", "api_calls", "quota_plan_days", "site_requests", "login_failures", "job_status", "notification_delivery", "notification_message"],
+        [DataGroup.GiftCodes] = ["gift_codes", "gift_code_runs", "gift_code_redemptions", "gift_redeem_state", "claim_runs", "claim_run_codes"],
+        [DataGroup.Events] = ["events", "event_signups", "event_lineup_slots", "bear_hunts", "bear_hunt_entries", "schedule_unmapped", "schedule_reminders_sent"],
     }.ToFrozenDictionary();
 
     public static readonly IReadOnlyList<string> Kept =
@@ -169,7 +139,9 @@ public sealed class DataReset(
     TimeProvider time,
     ILogger<DataReset>? logger = null,
     Kingshot_Utils.Features.History.HistoryStore? history = null
-) : IHostedService, IDisposable
+)
+    : IHostedService,
+        IDisposable
 {
     private readonly Lock _gate = new();
     private readonly CancellationTokenSource _stopping = new();
@@ -363,9 +335,7 @@ public sealed class DataReset(
                         // names such as "Big Ali" stop matching.
                         var fullText = table is "search_players" or "search_alliances";
                         if (fullText)
-                            await conn.ExecuteAsync(
-                                new CommandDefinition("SET SESSION innodb_ft_enable_stopword = OFF", cancellationToken: work.Token)
-                            );
+                            await conn.ExecuteAsync(new CommandDefinition("SET SESSION innodb_ft_enable_stopword = OFF", cancellationToken: work.Token));
                         try
                         {
                             await conn.ExecuteAsync(new CommandDefinition($"TRUNCATE TABLE `{table}`", cancellationToken: work.Token));
@@ -495,8 +465,7 @@ public sealed class DataReset(
     /// Puts back a seed row a wipe emptied when the site stopped between its TRUNCATE and its INSERT (without the
     /// <c>search_rebuild_state</c> row a rebuild could never start again).
     /// </summary>
-    public Task StartAsync(CancellationToken cancellationToken) =>
-        DbLane.RunInBackgroundAsync(() => RestoreSeedRowsAsync(cancellationToken));
+    public Task StartAsync(CancellationToken cancellationToken) => DbLane.RunInBackgroundAsync(() => RestoreSeedRowsAsync(cancellationToken));
 
     private async Task RestoreSeedRowsAsync(CancellationToken cancellationToken)
     {
