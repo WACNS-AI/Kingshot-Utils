@@ -45,7 +45,7 @@ public sealed class PushSubscriptionStore(IMySqlDb db, ISecretProtector protecto
                 INSERT INTO push_subscription (user_id, endpoint_hash, endpoint_protected, p256dh_protected, auth_protected, key_fingerprint, label, created_utc)
                 VALUES (@userId, @hash, @endpoint, @p256dh, @auth, @fingerprint, @label, @now)
                 ON DUPLICATE KEY UPDATE user_id = VALUES(user_id), endpoint_protected = VALUES(endpoint_protected), p256dh_protected = VALUES(p256dh_protected),
-                    auth_protected = VALUES(auth_protected), key_fingerprint = VALUES(key_fingerprint), label = VALUES(label), fail_count = 0
+                    auth_protected = VALUES(auth_protected), key_fingerprint = VALUES(key_fingerprint), label = VALUES(label), created_utc = VALUES(created_utc), fail_count = 0
                 """,
                 new
                 {

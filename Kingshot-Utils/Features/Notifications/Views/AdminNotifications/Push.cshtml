@@ -38,10 +38,22 @@
                 <p class="k-adm-small" data-push-nokeys>@L["Admin.Notify.Push.NoKeys"]</p>
             }
 
-            <form method="post" action="/admin/notifications/push/generate" class="k-adm-actions">
-                @Html.AntiForgeryToken()
-                <k-button type="submit" data-push-generate>@(hasKeys ? L["Admin.Notify.Push.Regenerate"] : L["Admin.Notify.Push.Generate"])</k-button>
-            </form>
+            @if (hasKeys)
+            {
+                <k-confirm trigger="@L["Admin.Notify.Push.Regenerate"].Value" question="@L["Admin.Notify.Push.Regenerate.Ask"].Value">
+                    <form method="post" action="/admin/notifications/push/generate" class="k-adm-actions">
+                        @Html.AntiForgeryToken()
+                        <k-button type="submit" data-push-generate>@L["Admin.Notify.Push.Regenerate"]</k-button>
+                    </form>
+                </k-confirm>
+            }
+            else
+            {
+                <form method="post" action="/admin/notifications/push/generate" class="k-adm-actions">
+                    @Html.AntiForgeryToken()
+                    <k-button type="submit" data-push-generate>@L["Admin.Notify.Push.Generate"]</k-button>
+                </form>
+            }
             @if (hasKeys)
             {
                 <p class="k-adm-small">@L["Admin.Notify.Push.RegenerateHelp"]</p>

@@ -5679,6 +5679,7 @@
   <data name="Admin.Notify.Push.NoKeys" xml:space="preserve"><value>لا توجد مفاتيح بعد. لن تعمل التنبيهات الفورية قبل إنشائها.</value></data>
   <data name="Admin.Notify.Push.Generate" xml:space="preserve"><value>إنشاء المفاتيح</value></data>
   <data name="Admin.Notify.Push.Regenerate" xml:space="preserve"><value>إنشاء مفاتيح جديدة</value></data>
+  <data name="Admin.Notify.Push.Regenerate.Ask" xml:space="preserve"><value>سيؤدي هذا إلى إيقاف تنبيهات كل الأجهزة إلى أن تفتح الموقع من جديد. هل تريد المتابعة؟</value></data>
   <data name="Admin.Notify.Push.RegenerateHelp" xml:space="preserve"><value>تحلّ المفاتيح الجديدة محل القديمة، فيحتاج كل جهاز مسجل إلى تشغيل التنبيهات من جديد (وتفعل صفحة المستخدم ذلك بصمت إن كان المتصفح ما زال يسمح بالتنبيهات).</value></data>
   <data name="Notify.Error.VapidSubject" xml:space="preserve"><value>استخدم عنوانًا يبدأ بـ mailto: أو https://، أو اتركه فارغًا.</value></data>
   <data name="Notify.Setting.PushVapidPublic" xml:space="preserve"><value>المفتاح العام للتنبيهات الفورية</value></data>

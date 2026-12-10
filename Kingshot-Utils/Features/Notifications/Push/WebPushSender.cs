@@ -24,7 +24,7 @@ public sealed class WebPushSender(IHttpClientFactory clients, PushKeyService key
         var hosts = await settings.GetAsync(NotifySettings.PushAllowedHosts, ct).ConfigureAwait(false);
         var maxLength = await settings.GetAsync(NotifySettings.PushMaxEndpointLength, ct).ConfigureAwait(false);
         if (PushEndpointRules.Accept(request.To.Endpoint, hosts, maxLength) is not { } endpoint)
-            return new SendResult(SendOutcome.Gone, "endpoint not allowed");
+            return new SendResult(SendOutcome.Permanent, "endpoint not allowed");
 
         byte[] body;
         try
@@ -33,7 +33,7 @@ public sealed class WebPushSender(IHttpClientFactory clients, PushKeyService key
         }
         catch (Exception ex) when (ex is ArgumentException or System.Security.Cryptography.CryptographicException or NullReferenceException)
         {
-            return new SendResult(SendOutcome.Gone, "bad subscription keys");
+            return new SendResult(SendOutcome.Permanent, "bad subscription keys");
         }
 
         var jwtHours = await settings.GetAsync(NotifySettings.PushJwtHours, ct).ConfigureAwait(false);

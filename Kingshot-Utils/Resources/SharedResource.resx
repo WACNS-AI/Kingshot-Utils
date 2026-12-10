@@ -5679,6 +5679,7 @@ After it works you can change your name back.</value></data>
   <data name="Admin.Notify.Push.NoKeys" xml:space="preserve"><value>No push keys yet. Push cannot work until you generate them.</value></data>
   <data name="Admin.Notify.Push.Generate" xml:space="preserve"><value>Generate keys</value></data>
   <data name="Admin.Notify.Push.Regenerate" xml:space="preserve"><value>Generate new keys</value></data>
+  <data name="Admin.Notify.Push.Regenerate.Ask" xml:space="preserve"><value>This turns off every device's alerts until they reopen the site. Continue?</value></data>
   <data name="Admin.Notify.Push.RegenerateHelp" xml:space="preserve"><value>New keys replace the old ones. Every registered device then has to turn alerts on again (a signed-in user's page does this silently if the browser still allows alerts).</value></data>
   <data name="Notify.Error.VapidSubject" xml:space="preserve"><value>Use an address that starts with mailto: or https://, or leave it empty.</value></data>
   <data name="Notify.Setting.PushVapidPublic" xml:space="preserve"><value>Push public key</value></data>
