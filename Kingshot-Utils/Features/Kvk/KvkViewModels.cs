@@ -289,7 +289,8 @@ public sealed record KvkPageVm(
     string? GoValue,
     bool GoInvalid,
     KvkEmptyFacts? Empty = null,
-    IReadOnlyList<KvkMatchupRowVm>? LiveNow = null
+    IReadOnlyList<KvkMatchupRowVm>? LiveNow = null,
+    WarBandVm? WarBand = null
 ) : Kingshot_Utils.Features.Entry.IRememberVisit
 {
     public int? RememberKid => Page?.Model is null ? null : Kid;
