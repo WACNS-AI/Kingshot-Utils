@@ -1,5 +1,6 @@
 using System.Globalization;
 using Kingshot_Utils.Data;
+using Kingshot_Utils.Features.History;
 
 namespace Kingshot_Utils.Features.Intel.Targets;
 
@@ -294,6 +295,51 @@ public sealed class TargetStore(IMySqlDb db, TimeProvider time)
         return result;
     }
 
+    private sealed class LatestRow
+    {
+        public long Id { get; set; }
+        public DateTime Day { get; set; }
+        public string? Name { get; set; }
+        public long? Power { get; set; }
+    }
+
+    /// <summary>
+    /// The newest stored snapshot of each player (uid), alliance (aid) and kingdom, however old: name, power and day. The list reads the 7-day
+    /// window for the change, so a target last stored before that window would otherwise lose its name and age and never get the "No data" chip.
+    /// </summary>
+    public async Task<(IReadOnlyDictionary<long, WatchedChange> Players, IReadOnlyDictionary<long, WatchedChange> Alliances, IReadOnlyDictionary<int, WatchedChange> Kingdoms)> LatestAsync(
+        IReadOnlyCollection<long> uids,
+        IReadOnlyCollection<long> aids,
+        IReadOnlyCollection<int> kids,
+        CancellationToken ct = default
+    )
+    {
+        async Task<Dictionary<long, WatchedChange>> Read(string sql, IReadOnlyCollection<long> ids)
+        {
+            if (ids.Count == 0)
+                return [];
+            var rows = await db.QueryAsync<LatestRow>(sql, new { ids = ids.Distinct().ToArray() }, readOnly: true, ct: ct);
+            return rows.GroupBy(r => r.Id).ToDictionary(g => g.Key, g => new WatchedChange(g.First().Name, g.First().Power, null, DateOnly.FromDateTime(g.First().Day)));
+        }
+
+        var players = await Read(
+            "SELECT s.uid AS Id, s.day AS Day, s.nick_name AS Name, s.power AS Power FROM player_snapshots s "
+                + "JOIN (SELECT uid, MAX(day) AS day FROM player_snapshots WHERE uid IN @ids GROUP BY uid) m ON m.uid = s.uid AND m.day = s.day",
+            uids
+        );
+        var alliances = await Read(
+            "SELECT s.aid AS Id, s.day AS Day, s.name AS Name, s.power AS Power FROM alliance_snapshots s "
+                + "JOIN (SELECT aid, MAX(day) AS day FROM alliance_snapshots WHERE aid IN @ids GROUP BY aid) m ON m.aid = s.aid AND m.day = s.day",
+            aids
+        );
+        var kingdoms = await Read(
+            "SELECT s.kid AS Id, s.day AS Day, NULL AS Name, s.power AS Power FROM kingdom_snapshots s "
+                + "JOIN (SELECT kid, MAX(day) AS day FROM kingdom_snapshots WHERE kid IN @ids GROUP BY kid) m ON m.kid = s.kid AND m.day = s.day",
+            kids.Select(k => (long)k).ToList()
+        );
+        return (players, alliances, kingdoms.ToDictionary(k => (int)k.Key, k => k.Value));
+    }
+
     // ---- the daily job, quota and privacy ----
 
     private sealed class TrackedRow
@@ -315,12 +361,16 @@ public sealed class TargetStore(IMySqlDb db, TimeProvider time)
     {
         string sql = kind switch
         {
+            // A target added before its first snapshot has no uid or aid stored; it is resolved here from the snapshots, so a target the job has
+            // already read is not ranked "never stored" for ever (which would starve the others under the cap) until someone opens their list.
             TargetKind.Player =>
-                "SELECT g.GovernorId, g.Uid, g.Watchers, (SELECT MAX(s.day) FROM player_snapshots s WHERE s.uid = g.Uid) AS LastDay FROM "
-                    + "(SELECT governor_id AS GovernorId, MAX(uid) AS Uid, COUNT(*) AS Watchers FROM user_targets WHERE kind = 'player' GROUP BY governor_id) g",
+                "SELECT r.GovernorId, r.Uid, r.Watchers, (SELECT MAX(s.day) FROM player_snapshots s WHERE s.uid = r.Uid) AS LastDay FROM "
+                    + "(SELECT g.GovernorId, COALESCE(g.Uid, (SELECT p.uid FROM player_snapshots p WHERE p.governor_id = CAST(g.GovernorId AS UNSIGNED) ORDER BY p.day DESC LIMIT 1)) AS Uid, g.Watchers FROM "
+                    + "(SELECT governor_id AS GovernorId, MAX(uid) AS Uid, COUNT(*) AS Watchers FROM user_targets WHERE kind = 'player' GROUP BY governor_id) g) r",
             TargetKind.Alliance =>
-                "SELECT g.Kid, g.Tag, g.Aid, g.Watchers, (SELECT MAX(s.day) FROM alliance_snapshots s WHERE s.aid = g.Aid) AS LastDay FROM "
-                    + "(SELECT kid AS Kid, tag AS Tag, MAX(aid) AS Aid, COUNT(*) AS Watchers FROM user_targets WHERE kind = 'alliance' GROUP BY kid, tag) g",
+                "SELECT r.Kid, r.Tag, r.Aid, r.Watchers, (SELECT MAX(s.day) FROM alliance_snapshots s WHERE s.aid = r.Aid) AS LastDay FROM "
+                    + "(SELECT g.Kid, g.Tag, COALESCE(g.Aid, (SELECT a.aid FROM alliance_snapshots a WHERE a.kid = g.Kid AND a.tag = g.Tag ORDER BY a.day DESC LIMIT 1)) AS Aid, g.Watchers FROM "
+                    + "(SELECT kid AS Kid, tag AS Tag, MAX(aid) AS Aid, COUNT(*) AS Watchers FROM user_targets WHERE kind = 'alliance' GROUP BY kid, tag) g) r",
             _ => "SELECT g.Kid, g.Watchers, (SELECT MAX(s.day) FROM kingdom_snapshots s WHERE s.kid = g.Kid) AS LastDay FROM "
                 + "(SELECT kid AS Kid, COUNT(*) AS Watchers FROM user_targets WHERE kind = 'kingdom' GROUP BY kid) g",
         };

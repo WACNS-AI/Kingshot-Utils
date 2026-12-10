@@ -129,7 +129,10 @@ public sealed class TargetsController(TargetsService targets, MyTargets mine, IM
     {
         if (string.IsNullOrEmpty(returnUrl) || !Url.IsLocalUrl(returnUrl) || returnUrl.StartsWith("//", StringComparison.Ordinal) || returnUrl.Contains('\\'))
             return "/intel/targets";
-        var q = returnUrl.IndexOf("done=", StringComparison.Ordinal);
-        return q > 0 ? returnUrl[..(q - 1)] : returnUrl;
+        // The notice parameters are always appended last, so everything from "?done=" or "&done=" on is the old notice.
+        var q = returnUrl.IndexOf("?done=", StringComparison.Ordinal);
+        if (q < 0)
+            q = returnUrl.IndexOf("&done=", StringComparison.Ordinal);
+        return q > 0 ? returnUrl[..q] : returnUrl;
     }
 }

@@ -11,13 +11,14 @@ public sealed record AdminTargetsFeedsVm(TargetCounts Tracked, int PlayersCap, i
 /// <summary>Admin &gt; Community &gt; Targets and feeds (spec S4 §8): the My targets settings and "N tracked, cap M". Staff may open it; saving settings is the owner's.</summary>
 [Route("admin/targets-feeds")]
 [Authorize(Policy = AdminAuth.StaffPolicy)]
-public sealed class AdminTargetsFeedsController(ITargetStats stats, ISettings settings) : Controller
+public sealed class AdminTargetsFeedsController(TargetStore store, ISettings settings) : Controller
 {
     [HttpGet("")]
     public async Task<IActionResult> Index(CancellationToken ct) =>
         View(
             new AdminTargetsFeedsVm(
-                await stats.DistinctTrackedAsync(ct),
+                // Members' targets only: the caps apply to them, the owner's Featured entries are always refreshed and not capped.
+                await store.UserDistinctCountsAsync(ct),
                 await settings.GetAsync(TargetSettings.TrackedPlayersCap, ct),
                 await settings.GetAsync(TargetSettings.TrackedAlliancesCap, ct),
                 await settings.GetAsync(TargetSettings.TrackedKingdomsCap, ct)

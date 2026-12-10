@@ -26,7 +26,8 @@ public sealed class SnapshotJob(
     Accounts.GovernorLinkStore? links = null,
     Intel.Changes.ChangeStore? changes = null,
     ISettings? catalog = null,
-    Intel.Targets.TargetStore? targets = null
+    Intel.Targets.TargetStore? targets = null,
+    IServiceScopeFactory? scopes = null
 ) : BackgroundService
 {
     public static readonly TimeSpan Tick = TimeSpan.FromMinutes(1);
@@ -69,6 +70,8 @@ public sealed class SnapshotJob(
         }
 
         // Members' targets join the set, most tracked first and capped (spec S4 §6.3). Only these are capped; everything above is always covered.
+        // Alliances only members track are refreshed, but their departed members are not followed: that would add players beyond the caps.
+        var targetOnly = new HashSet<(int, string)>();
         var targetPlayers = new List<Intel.Targets.TrackedEntity>();
         var targetKingdoms = new List<Intel.Targets.TrackedEntity>();
         if (targets is not null && catalog is not null)
@@ -81,7 +84,10 @@ public sealed class SnapshotJob(
             )
             {
                 if (e.Kid is { } tk && e.Tag is { Length: > 0 } tt && !alliances.Any(a => a.Kid == tk && a.Tag == tt))
+                {
                     alliances.Add((tk, tt, e.Aid));
+                    targetOnly.Add((tk, tt));
+                }
             }
 
             targetPlayers = Intel
@@ -103,7 +109,8 @@ public sealed class SnapshotJob(
         {
             ct.ThrowIfCancellationRequested();
             var aid = knownAid ?? await history.AidOfAsync(kid, tag, ct).ConfigureAwait(false);
-            if (aid is { } a)
+            var followDeparted = !targetOnly.Contains((kid, tag));
+            if (aid is { } a && followDeparted)
                 trackedAids.Add(a);
             var resource = new AllianceResource(kid, tag);
             if (_tried.Contains(resource.Key) || (aid is { } id && await history.HasAllianceDayAsync(id, today, ct).ConfigureAwait(false)))
@@ -120,7 +127,7 @@ public sealed class SnapshotJob(
                 logger?.LogWarning(ex, "Snapshot of {ResourceKey} failed", resource.Key);
             }
 
-            if (aid is null && await history.AidOfAsync(kid, tag, ct).ConfigureAwait(false) is { } fetched)
+            if (aid is null && followDeparted && await history.AidOfAsync(kid, tag, ct).ConfigureAwait(false) is { } fetched)
                 trackedAids.Add(fetched);
         }
 
@@ -181,10 +188,14 @@ public sealed class SnapshotJob(
             }
         }
 
-        // Kingdoms: the home kingdom, then the kingdoms members track. One kingdom read stores the kingdom's snapshot and its boards.
+        // Kingdoms: the home kingdom, its KvK opponent, then the kingdoms members track. One kingdom read stores the kingdom's snapshot and its boards.
         var kingdoms = new List<int>();
         if (s.HomeKingdomId is { } homeKingdom)
+        {
             kingdoms.Add(homeKingdom);
+            if (targets is not null && await OpponentOfAsync(homeKingdom, ct).ConfigureAwait(false) is { } opponent && opponent != homeKingdom)
+                kingdoms.Add(opponent);
+        }
         foreach (var t in targetKingdoms)
         {
             if (t.Kid is { } kk && !kingdoms.Contains(kk))
@@ -227,6 +238,24 @@ public sealed class SnapshotJob(
             var prunedEvents = await changes.PruneAsync(today.AddDays(-keep), 5000, ct).ConfigureAwait(false);
             if (prunedEvents > 0)
                 logger?.LogInformation("Pruned {Rows} change events older than {Days} days", prunedEvents, keep);
+        }
+    }
+
+    /// <summary>The home kingdom's current KvK opponent from stored pairings (no API call), or null. The opponent service is scoped, so it is read in a scope.</summary>
+    private async Task<int?> OpponentOfAsync(int kid, CancellationToken ct)
+    {
+        if (scopes is null)
+            return null;
+        try
+        {
+            await using var scope = scopes.CreateAsyncScope();
+            var opponent = scope.ServiceProvider.GetService<Kvk.Dossier.IKvkOpponent>();
+            return opponent is null ? null : (await opponent.ForAsync(kid, ct).ConfigureAwait(false))?.OpponentKid;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger?.LogWarning(ex, "The KvK opponent of {Kid} could not be read", kid);
+            return null;
         }
     }
 

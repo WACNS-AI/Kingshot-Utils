@@ -308,6 +308,16 @@ public class TargetsViewHelpersTests
     }
 
     [Fact]
+    public void With_a_home_kingdom_the_kingdom_line_adds_the_home_kingdom_and_its_opponent()
+    {
+        var facts = QuotaFacts.Empty with { TargetKingdoms = 2 };
+        var lines = new TargetsQuotaConsumer().Estimate(
+            new QuotaContext(new SiteSettings { HomeKingdomId = 240 }, new SettingsView(new Dictionary<string, object>()), facts, QuotaScenario.NormalDay)
+        );
+        Assert.Equal(4, lines.Single(l => l.CostKind == "kingdom").CallsPerDay);
+    }
+
+    [Fact]
     public void Without_targets_the_consumer_adds_nothing() =>
         Assert.All(new TargetsQuotaConsumer().Estimate(new QuotaContext(new SiteSettings(), new SettingsView(new Dictionary<string, object>()), QuotaFacts.Empty, QuotaScenario.NormalDay)), l => Assert.Equal(0, l.CallsPerDay));
 }
