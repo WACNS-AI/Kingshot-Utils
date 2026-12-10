@@ -30,7 +30,7 @@ public sealed class ChronicleProbeController : Controller
                 false,
                 false,
                 false,
-                Kingshot_Utils.Features.Home.HomeFrameVm.NotConfigured
+                Kingshot_Utils.Features.Home.HomeVm.NotConfigured
             )
         );
     }
