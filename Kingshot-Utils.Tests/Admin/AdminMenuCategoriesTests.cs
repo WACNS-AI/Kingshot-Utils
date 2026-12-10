@@ -15,7 +15,7 @@ public class AdminMenuCategoriesTests
     public void Monitoring_and_settings_are_split()
     {
         var monitoring = AdminNavigation.Categories.Single(c => c.Id == "monitoring").Sections.Select(s => s.Id).ToList();
-        Assert.Equal(["status", "traffic", "errors", "logs", "sitelog", "audit"], monitoring);
+        Assert.Equal(["status", "traffic", "featureuse", "errors", "logs", "sitelog", "audit"], monitoring);
         var settings = AdminNavigation.Categories.Single(c => c.Id == "site").Sections.Select(s => s.Id).ToList();
         Assert.Equal(["settings", "allsettings", "controls", "password", "blocking", "languages", "style"], settings);
         Assert.Equal(["overview"], AdminNavigation.Categories.Single(c => c.Id == "overview").Sections.Select(s => s.Id).ToList());

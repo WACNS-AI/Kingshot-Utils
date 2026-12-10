@@ -942,6 +942,28 @@
   <data name="Admin.Log.RetentionHelp" xml:space="preserve"><value>0 keeps entries forever. Older entries are deleted about once an hour.</value></data>
   <data name="Admin.Tab.Traffic" xml:space="preserve"><value>Traffic</value></data>
   <data name="Admin.Traffic.Title" xml:space="preserve"><value>Traffic</value></data>
+  <data name="Admin.Tab.FeatureUse" xml:space="preserve"><value>Feature use</value></data>
+  <data name="Admin.FeatureUse.Title" xml:space="preserve"><value>Feature use</value></data>
+  <data name="Admin.FeatureUse.Help" xml:space="preserve"><value>How many times each page was opened, per week, by language and by who opened it. Counts only: no person, address or link is kept.</value></data>
+  <data name="Admin.FeatureUse.Off" xml:space="preserve"><value>Counting is turned off, so new visits are not counted. Turn it on in the settings below.</value></data>
+  <data name="Admin.FeatureUse.Weeks" xml:space="preserve"><value>Weeks shown</value></data>
+  <data name="Admin.FeatureUse.Language" xml:space="preserve"><value>Language</value></data>
+  <data name="Admin.FeatureUse.RoleFilter" xml:space="preserve"><value>Role</value></data>
+  <data name="Admin.FeatureUse.All" xml:space="preserve"><value>All</value></data>
+  <data name="Admin.FeatureUse.Totals" xml:space="preserve"><value>Totals</value></data>
+  <data name="Admin.FeatureUse.Views" xml:space="preserve"><value>Page views</value></data>
+  <data name="Admin.FeatureUse.Features" xml:space="preserve"><value>Pages used</value></data>
+  <data name="Admin.FeatureUse.PerWeek" xml:space="preserve"><value>Page views per week</value></data>
+  <data name="Admin.FeatureUse.Empty" xml:space="preserve"><value>Nothing counted in these weeks for this filter.</value></data>
+  <data name="Admin.FeatureUse.Feature" xml:space="preserve"><value>Page</value></data>
+  <data name="Admin.FeatureUse.Total" xml:space="preserve"><value>Total</value></data>
+  <data name="Admin.FeatureUse.Split" xml:space="preserve"><value>By language and role</value></data>
+  <data name="Admin.FeatureUse.Settings" xml:space="preserve"><value>Feature use settings</value></data>
+  <data name="Admin.FeatureUse.Privacy" xml:space="preserve"><value>Weeks start on Monday (UTC). Only pages that open in the menu or search are counted; searches, names and numbers in addresses are never kept.</value></data>
+  <data name="Admin.FeatureUse.Role.guest" xml:space="preserve"><value>Signed out</value></data>
+  <data name="Admin.FeatureUse.Role.user" xml:space="preserve"><value>Signed in</value></data>
+  <data name="Admin.FeatureUse.Role.manager" xml:space="preserve"><value>Manager</value></data>
+  <data name="Admin.FeatureUse.Role.owner" xml:space="preserve"><value>Owner</value></data>
   <data name="Admin.Traffic.Heading" xml:space="preserve"><value>Requests to the site</value></data>
   <data name="Admin.Traffic.Off" xml:space="preserve"><value>The request log is turned off, so new requests are not recorded. Turn it on in the settings below.</value></data>
   <data name="Admin.Traffic.Range" xml:space="preserve"><value>Period</value></data>
@@ -3866,6 +3888,7 @@
   <data name="Page.admin-allianceaccents.Words" xml:space="preserve"><value>alliance colours, colors, accent, hue, tag</value></data>
   <data name="Page.admin-style.Words" xml:space="preserve"><value>style guide, components, design, colours</value></data>
   <data name="Page.admin-traffic.Words" xml:space="preserve"><value>traffic, visitors, requests, analytics</value></data>
+  <data name="Page.admin-featureuse.Words" xml:space="preserve"><value>feature use, usage, page views, counts, analytics, weekly</value></data>
   <data name="Page.admin-blocking.Words" xml:space="preserve"><value>blocking, block, ban, ip, rate limit</value></data>
   <data name="Page.admin-audit.Words" xml:space="preserve"><value>audit log, changes, who did, history</value></data>
   <data name="Page.admin-errors.Words" xml:space="preserve"><value>errors, exceptions, failures, bugs</value></data>
@@ -3874,6 +3897,18 @@
   <data name="Settings.Group.Save" xml:space="preserve"><value>Save settings</value></data>
   <data name="Settings.Group.Saved" xml:space="preserve"><value>Settings saved.</value></data>
   <data name="Settings.Group.Errors" xml:space="preserve"><value>Nothing was saved. Fix the fields marked below and save again.</value></data>
+  <data name="Settings.FeatureUse.Enabled" xml:space="preserve"><value>Count page views</value></data>
+  <data name="Settings.FeatureUse.EnabledHelp" xml:space="preserve"><value>Counts each page shown, per week, language and role. Turn it off to stop counting; counts already saved stay.</value></data>
+  <data name="Settings.FeatureUse.CountOwner" xml:space="preserve"><value>Count the owner's visits</value></data>
+  <data name="Settings.FeatureUse.CountOwnerHelp" xml:space="preserve"><value>Includes the owner's own page views, and the pages the owner opens while viewing as a member. Off keeps the numbers to real use.</value></data>
+  <data name="Settings.FeatureUse.CountBots" xml:space="preserve"><value>Count bots</value></data>
+  <data name="Settings.FeatureUse.CountBotsHelp" xml:space="preserve"><value>Includes visits by crawlers and link checkers. Off keeps the numbers to people.</value></data>
+  <data name="Settings.FeatureUse.FlushSeconds" xml:space="preserve"><value>Save counts every</value></data>
+  <data name="Settings.FeatureUse.FlushSecondsHelp" xml:space="preserve"><value>How often the counts held in memory are added to the database.</value></data>
+  <data name="Settings.FeatureUse.WeeksShown" xml:space="preserve"><value>Weeks shown</value></data>
+  <data name="Settings.FeatureUse.WeeksShownHelp" xml:space="preserve"><value>How many weeks the page shows when it opens (1 to 52).</value></data>
+  <data name="Settings.FeatureUse.RetentionWeeks" xml:space="preserve"><value>Keep weeks</value></data>
+  <data name="Settings.FeatureUse.RetentionWeeksHelp" xml:space="preserve"><value>Weeks of counts kept. Older weeks are deleted about once an hour. 0 keeps them forever.</value></data>
   <data name="Settings.Field.Modified" xml:space="preserve"><value>Changed</value></data>
   <data name="Settings.Field.Default" xml:space="preserve"><value>Default: {0}.</value></data>
   <data name="Settings.Field.SecretSet" xml:space="preserve"><value>Set (leave blank to keep)</value></data>
