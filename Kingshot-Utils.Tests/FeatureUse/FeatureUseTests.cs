@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Claims;
 using Dapper;
 using Kingshot_Utils.Admin;
@@ -10,7 +11,6 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.Extensions.Time.Testing;
 using MySqlConnector;
-using System.Globalization;
 
 namespace Kingshot_Utils.Tests.FeatureUse;
 
@@ -79,11 +79,46 @@ public class FeatureUseTests
         var lastWeek = new DateTime(2026, 11, 30);
         var rows = new[]
         {
-            new FeatureUseRow { WeekStart = thisWeek, Feature = "events", Lang = "en", Role = "user", Hits = 5 },
-            new FeatureUseRow { WeekStart = thisWeek, Feature = "events", Lang = "ar", Role = "guest", Hits = 2 },
-            new FeatureUseRow { WeekStart = lastWeek, Feature = "events", Lang = "en", Role = "user", Hits = 1 },
-            new FeatureUseRow { WeekStart = lastWeek, Feature = "kvk", Lang = "ar", Role = "user", Hits = 4 },
-            new FeatureUseRow { WeekStart = new DateTime(2026, 1, 5), Feature = "kvk", Lang = "ar", Role = "user", Hits = 99 },
+            new FeatureUseRow
+            {
+                WeekStart = thisWeek,
+                Feature = "events",
+                Lang = "en",
+                Role = "user",
+                Hits = 5,
+            },
+            new FeatureUseRow
+            {
+                WeekStart = thisWeek,
+                Feature = "events",
+                Lang = "ar",
+                Role = "guest",
+                Hits = 2,
+            },
+            new FeatureUseRow
+            {
+                WeekStart = lastWeek,
+                Feature = "events",
+                Lang = "en",
+                Role = "user",
+                Hits = 1,
+            },
+            new FeatureUseRow
+            {
+                WeekStart = lastWeek,
+                Feature = "kvk",
+                Lang = "ar",
+                Role = "user",
+                Hits = 4,
+            },
+            new FeatureUseRow
+            {
+                WeekStart = new DateTime(2026, 1, 5),
+                Feature = "kvk",
+                Lang = "ar",
+                Role = "user",
+                Hits = 99,
+            },
         };
 
         var all = FeatureUseReport.Build(rows, Wednesday.UtcDateTime, 2, null, null);
@@ -105,14 +140,45 @@ public class FeatureUseTests
     {
         var rows = new[]
         {
-            new FeatureUseRow { WeekStart = new DateTime(2026, 12, 7), Feature = "events", Lang = "en", Role = "owner", Hits = 1 },
-            new FeatureUseRow { WeekStart = new DateTime(2026, 12, 7), Feature = "events", Lang = "en", Role = "guest", Hits = 1 },
-            new FeatureUseRow { WeekStart = new DateTime(2026, 12, 7), Feature = "events", Lang = "en", Role = "user", Hits = 1 },
+            new FeatureUseRow
+            {
+                WeekStart = new DateTime(2026, 12, 7),
+                Feature = "events",
+                Lang = "en",
+                Role = "owner",
+                Hits = 1,
+            },
+            new FeatureUseRow
+            {
+                WeekStart = new DateTime(2026, 12, 7),
+                Feature = "events",
+                Lang = "en",
+                Role = "guest",
+                Hits = 1,
+            },
+            new FeatureUseRow
+            {
+                WeekStart = new DateTime(2026, 12, 7),
+                Feature = "events",
+                Lang = "en",
+                Role = "user",
+                Hits = 1,
+            },
         };
-        Assert.Equal(["guest", "user", "owner"], FeatureUseReport.Build(rows, Wednesday.UtcDateTime, 1, null, null).ByRole.Select(p => p.Key));
+        Assert.Equal(
+            ["guest", "user", "owner"],
+            FeatureUseReport.Build(rows, Wednesday.UtcDateTime, 1, null, null).ByRole.Select(p => p.Key)
+        );
     }
 
-    private static DefaultHttpContext Page(string path, string? lang = "en", int status = 200, string method = "GET", string contentType = "text/html; charset=utf-8", string ua = "Mozilla/5.0 (Windows NT 10.0) Chrome/120 Safari/537.36")
+    private static DefaultHttpContext Page(
+        string path,
+        string? lang = "en",
+        int status = 200,
+        string method = "GET",
+        string contentType = "text/html; charset=utf-8",
+        string ua = "Mozilla/5.0 (Windows NT 10.0) Chrome/120 Safari/537.36"
+    )
     {
         var context = new DefaultHttpContext();
         context.Request.Method = method;
@@ -121,7 +187,9 @@ public class FeatureUseTests
         context.Response.StatusCode = status;
         context.Response.ContentType = contentType;
         if (lang is not null)
-            context.Features.Set<IRequestCultureFeature>(new RequestCultureFeature(new RequestCulture(CultureInfo.GetCultureInfo(lang)), null));
+            context.Features.Set<IRequestCultureFeature>(
+                new RequestCultureFeature(new RequestCulture(CultureInfo.GetCultureInfo(lang)), null)
+            );
         return context;
     }
 
@@ -178,11 +246,33 @@ public class FeatureUseTests
     [InlineData("/events", null, 200, "GET", "text/html")] // localization did not run
     [InlineData("/css/site.css", "en", 200, "GET", "text/html")]
     [InlineData("/players/12345", "en", 200, "GET", "text/html")] // no catalog row: an id is never a label
-    public async Task Requests_that_are_not_a_shown_catalog_page_are_not_counted(string path, string? lang, int status, string method, string contentType)
+    public async Task Requests_that_are_not_a_shown_catalog_page_are_not_counted(
+        string path,
+        string? lang,
+        int status,
+        string method,
+        string contentType
+    )
     {
         var run = Start();
         await run.Middleware.InvokeAsync(Page(path, lang, status, method, contentType));
         Assert.Equal(0, run.Counter.Pending);
+    }
+
+    [Theory]
+    [InlineData("Sec-Fetch-Mode", "cors", false)] // the search box's suggestions, the recents list
+    [InlineData("Sec-Fetch-Mode", "same-origin", false)]
+    [InlineData("X-Requested-With", "fetch", false)]
+    [InlineData("Sec-Fetch-Mode", "navigate", true)] // a page the visitor opened
+    [InlineData("", "", true)] // no header: an older browser or a crawler
+    public async Task Script_fetches_of_html_are_not_page_views(string header, string value, bool counted)
+    {
+        var run = Start();
+        var context = Page("/intel/suggest");
+        if (header.Length > 0)
+            context.Request.Headers[header] = value;
+        await run.Middleware.InvokeAsync(context);
+        Assert.Equal(counted ? 1 : 0, run.Counter.Pending);
     }
 
     [Fact]
@@ -239,13 +329,25 @@ public class FeatureUseTests
             return Task.FromResult(1);
         }
 
-        public Task<T?> ExecuteScalarAsync<T>(string sql, object? param = null, CancellationToken ct = default) => throw new NotSupportedException();
+        public Task<T?> ExecuteScalarAsync<T>(string sql, object? param = null, CancellationToken ct = default) =>
+            throw new NotSupportedException();
 
-        public Task<IReadOnlyList<T>> QueryAsync<T>(string sql, object? param = null, bool readOnly = false, CancellationToken ct = default) => throw new NotSupportedException();
+        public Task<IReadOnlyList<T>> QueryAsync<T>(
+            string sql,
+            object? param = null,
+            bool readOnly = false,
+            CancellationToken ct = default
+        ) => throw new NotSupportedException();
 
-        public Task<T?> QuerySingleOrDefaultAsync<T>(string sql, object? param = null, bool readOnly = false, CancellationToken ct = default) => throw new NotSupportedException();
+        public Task<T?> QuerySingleOrDefaultAsync<T>(
+            string sql,
+            object? param = null,
+            bool readOnly = false,
+            CancellationToken ct = default
+        ) => throw new NotSupportedException();
 
-        public Task InTransactionAsync(Func<MySqlConnection, MySqlTransaction, Task> work, CancellationToken ct = default) => throw new NotSupportedException();
+        public Task InTransactionAsync(Func<MySqlConnection, MySqlTransaction, Task> work, CancellationToken ct = default) =>
+            throw new NotSupportedException();
 
         public Task<MySqlConnection> OpenAsync(bool readOnly = false, CancellationToken ct = default) => throw new NotSupportedException();
     }

@@ -29,6 +29,8 @@ public sealed class FeatureUseMiddleware(RequestDelegate next, FeatureUseCounter
     {
         if (!settings.Current(FeatureUseSettings.Enabled) || !HttpMethods.IsGet(context.Request.Method))
             return;
+        if (IsScriptFetch(context.Request))
+            return; // a page's own script asking for HTML (search suggestions, recents, a card refresh) is not a page view
         var status = context.Response.StatusCode;
         if (status is < 200 or > 299 || context.Response.ContentType?.StartsWith("text/html", StringComparison.OrdinalIgnoreCase) != true)
             return;
@@ -47,6 +49,20 @@ public sealed class FeatureUseMiddleware(RequestDelegate next, FeatureUseCounter
         if (FeatureUseClassifier.Feature(path) is not { } feature)
             return;
 
-        counter.Add(new FeatureUseKey(FeatureUseClassifier.WeekStart(time.GetUtcNow().UtcDateTime), feature, lang.ToLowerInvariant(), role));
+        counter.Add(
+            new FeatureUseKey(FeatureUseClassifier.WeekStart(time.GetUtcNow().UtcDateTime), feature, lang.ToLowerInvariant(), role)
+        );
+    }
+
+    /// <summary>
+    /// True for a request made by script, not by opening a page: it carries <c>X-Requested-With</c>, or the browser marks it with a
+    /// <c>Sec-Fetch-Mode</c> other than <c>navigate</c>. A request without the header (an older browser, a crawler) counts as a page.
+    /// </summary>
+    internal static bool IsScriptFetch(HttpRequest request)
+    {
+        if (request.Headers.ContainsKey("X-Requested-With"))
+            return true;
+        var mode = request.Headers["Sec-Fetch-Mode"].ToString();
+        return mode.Length > 0 && !string.Equals(mode, "navigate", StringComparison.OrdinalIgnoreCase);
     }
 }
