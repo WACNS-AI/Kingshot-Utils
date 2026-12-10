@@ -43,5 +43,12 @@
             </span>
         }
     </span>
-    <span class="k-sr" role="status" aria-live="polite" dir="auto" data-k-cd-sr>@spoken</span>
+    @if (Model.Announce)
+    {
+        <span class="k-sr" role="status" aria-live="polite" dir="auto" data-k-cd-sr>@spoken</span>
+    }
+    else
+    {
+        <span class="k-sr" dir="auto" data-k-cd-sr>@spoken</span>
+    }
 </time>

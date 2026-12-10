@@ -1,0 +1,134 @@
+/* The header strip (S7-b): one slim line under the header with the daily reset countdown and today's events. Logical properties
+   mirror it for Arabic. The reset block comes first on a phone, and the chips scroll sideways rather than wrap. The countdown is
+   K/_Countdown with its unit names hidden and its tiles set inline, so it holds the 36 px (32 px on a phone) line. */
+@layer k-components {
+  .k-daystrip {
+    background: var(--k-surface);
+    border-block-end: 1px solid var(--k-line);
+    font-size: var(--k-text-sm);
+    line-height: 1.2;
+  }
+  .k-daystrip[hidden],
+  .k-strip-hidden .k-daystrip {
+    display: none;
+  }
+  .k-daystrip-in {
+    display: flex;
+    align-items: center;
+    gap: var(--k-space-3);
+    min-block-size: 36px;
+    padding-inline: var(--k-gutter);
+  }
+  .k-daystrip-reset,
+  .k-daystrip-today {
+    display: flex;
+    align-items: center;
+    gap: var(--k-space-2);
+    white-space: nowrap;
+  }
+  .k-daystrip-reset {
+    flex: none;
+  }
+  .k-daystrip-today {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    overflow: hidden;
+  }
+  .k-daystrip-label,
+  .k-daystrip-utc,
+  .k-daystrip-none {
+    color: var(--k-text-2);
+  }
+  .k-daystrip .k-cd {
+    display: inline-flex;
+  }
+  .k-daystrip .k-cd__tiles {
+    display: inline-flex;
+    flex-wrap: nowrap;
+    gap: var(--k-space-1);
+  }
+  .k-daystrip .k-cd__tile {
+    display: inline-flex;
+    flex: none;
+    min-inline-size: 0;
+    max-inline-size: none;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .k-daystrip .k-cd__unit {
+    display: none;
+  }
+  .k-daystrip .k-cd__val {
+    font-size: var(--k-text-sm);
+  }
+  /* The tiles read as one clock, 04:12:33, with their unit names hidden. */
+  .k-daystrip .k-cd__tile + .k-cd__tile::before {
+    content: ":";
+    color: var(--k-text-2);
+  }
+  .k-daystrip-chips {
+    display: flex;
+    align-items: center;
+    gap: var(--k-space-3);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .k-daystrip-chip,
+  .k-daystrip-more {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--k-space-1);
+    color: inherit;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .k-daystrip-chip:hover,
+  .k-daystrip-more:hover {
+    text-decoration: underline;
+  }
+  .k-daystrip-live {
+    flex: none;
+    inline-size: 6px;
+    block-size: 6px;
+    border-radius: var(--k-radius-pill);
+    background: var(--k-accent);
+  }
+  .k-daystrip-dismiss {
+    flex: none;
+    margin-inline-start: auto;
+    min-inline-size: var(--k-tap);
+    min-block-size: var(--k-tap);
+    /* A full 44 px target that does not make the 36 px line taller: the spare height hangs over the line's edges. */
+    margin-block: calc((36px - var(--k-tap)) / 2);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  /* A phone: the countdown and the chips share one line. The reset label, the UTC text and the "Today" label go, the digits and the
+     chips stay, and the chips scroll sideways in the space left. */
+  @media (max-width: 640px) {
+    .k-daystrip-in {
+      min-block-size: 32px;
+      gap: var(--k-space-2);
+    }
+    .k-daystrip-reset .k-daystrip-label,
+    .k-daystrip-utc,
+    .k-daystrip-today > .k-daystrip-label {
+      display: none;
+    }
+    .k-daystrip-dismiss {
+      margin-block: calc((32px - var(--k-tap)) / 2);
+    }
+  }
+}

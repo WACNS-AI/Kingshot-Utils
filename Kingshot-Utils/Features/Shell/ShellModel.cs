@@ -40,6 +40,9 @@ public sealed record ShellModel(
     /// <summary>Unread inbox items for the account menu; null when the Notifications page is not offered to this visitor.</summary>
     public int? UnreadAlerts { get; init; }
 
+    /// <summary>The header strip under the header (reset countdown and today's events); null when it is off, hidden here or has nothing to show.</summary>
+    public DayStripVm? DayStrip { get; init; }
+
     /// <summary>False when the owner switched the live edge line (<c>kvk.warroom.chrome_glow</c>) off: the mood still tints the aurora.</summary>
     public bool LiveEdge { get; init; } = true;
 

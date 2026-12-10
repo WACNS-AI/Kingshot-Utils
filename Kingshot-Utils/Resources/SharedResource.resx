@@ -6382,6 +6382,10 @@ After it works you can change your name back.</value></data>
   <data name="Privacy.Store.key_device_hint.What" xml:space="preserve"><value>The ID and name of your player, saved in this browser.</value></data>
   <data name="Privacy.Store.key_device_hint.Why" xml:space="preserve"><value>To show your player at once, before any page loads.</value></data>
   <data name="Privacy.Store.key_device_hint.Remove" xml:space="preserve"><value>Use Clear in your browser, or sign out.</value></data>
+  <data name="Privacy.Store.key_strip_hidden.Name" xml:space="preserve"><value>Header strip hidden</value></data>
+  <data name="Privacy.Store.key_strip_hidden.What" xml:space="preserve"><value>The time you hid the header strip, saved in this browser.</value></data>
+  <data name="Privacy.Store.key_strip_hidden.Why" xml:space="preserve"><value>To keep the strip hidden for the hours set by the site, then show it again.</value></data>
+  <data name="Privacy.Store.key_strip_hidden.Remove" xml:space="preserve"><value>Use Clear in your browser; it also stops mattering once the hours pass.</value></data>
   <data name="Privacy.Store.key_recents.Name" xml:space="preserve"><value>Recent searches on this device</value></data>
   <data name="Privacy.Store.key_recents.What" xml:space="preserve"><value>The last things you searched for, saved in this browser.</value></data>
   <data name="Privacy.Store.key_recents.Why" xml:space="preserve"><value>To offer them again in search.</value></data>
@@ -6920,6 +6924,26 @@ After it works you can change your name back.</value></data>
   <data name="Settings.Schedule.FetchMinAgeMinutesHelp" xml:space="preserve"><value>A stored game calendar newer than this is not loaded again.</value></data>
   <data name="Settings.Schedule.FetchPlanPerDay" xml:space="preserve"><value>Planned calendar loads a day</value></data>
   <data name="Settings.Schedule.FetchPlanPerDayHelp" xml:space="preserve"><value>The figure the quota planner uses for this feature. Never more than the daily cap.</value></data>
+  <data name="Strip.Reset" xml:space="preserve"><value>Reset in</value></data>
+  <data name="Strip.Today" xml:space="preserve"><value>Today</value></data>
+  <data name="Strip.More" xml:space="preserve"><value>+{0} more</value></data>
+  <data name="Strip.None" xml:space="preserve"><value>No events today</value></data>
+  <data name="Strip.Dismiss" xml:space="preserve"><value>Hide for now</value></data>
+  <data name="Strip.Region" xml:space="preserve"><value>Daily reset and today's events</value></data>
+  <data name="Settings.Nav.DayStrip.Enabled.Label" xml:space="preserve"><value>Show the header strip</value></data>
+  <data name="Settings.Nav.DayStrip.Enabled.Help" xml:space="preserve"><value>The strip under the header with the daily reset countdown and today's events.</value></data>
+  <data name="Settings.Nav.DayStrip.MaxItems.Label" xml:space="preserve"><value>Event chips shown</value></data>
+  <data name="Settings.Nav.DayStrip.MaxItems.Help" xml:space="preserve"><value>How many of today's events the strip lists before "+N more".</value></data>
+  <data name="Settings.Nav.DayStrip.IncludeKinds.Label" xml:space="preserve"><value>Event kinds shown</value></data>
+  <data name="Settings.Nav.DayStrip.IncludeKinds.Help" xml:space="preserve"><value>Kinds the strip lists, as tokens from kvk, api, owner, hunt and reset.</value></data>
+  <data name="Settings.Nav.DayStrip.ShowReset.Label" xml:space="preserve"><value>Show the reset countdown</value></data>
+  <data name="Settings.Nav.DayStrip.ShowReset.Help" xml:space="preserve"><value>Show the countdown to the daily game reset at the start of the strip.</value></data>
+  <data name="Settings.Nav.DayStrip.CacheSeconds.Label" xml:space="preserve"><value>Strip cache</value></data>
+  <data name="Settings.Nav.DayStrip.CacheSeconds.Help" xml:space="preserve"><value>How long the strip's event list is kept on the server before it is read again.</value></data>
+  <data name="Settings.Nav.DayStrip.HidePaths.Label" xml:space="preserve"><value>Pages without the strip</value></data>
+  <data name="Settings.Nav.DayStrip.HidePaths.Help" xml:space="preserve"><value>Path prefixes that show no strip, one per line, for example /schedule.</value></data>
+  <data name="Settings.Nav.DayStrip.DismissHours.Label" xml:space="preserve"><value>Hidden after dismissal</value></data>
+  <data name="Settings.Nav.DayStrip.DismissHours.Help" xml:space="preserve"><value>Hours the strip stays hidden after the close button is pressed. 0 means it cannot be dismissed.</value></data>
   <data name="Change.Day.Today" xml:space="preserve"><value>Today</value></data>
   <data name="Change.Day.Yesterday" xml:space="preserve"><value>Yesterday</value></data>
   <data name="Change.Hint.Drop" xml:space="preserve"><value>A drop this size can come from lost troops, a transfer or a data change.</value></data>

@@ -46,6 +46,9 @@ public static class PageModules
     /// <summary>The v2 rolling countdown (js/k/countdown.js), named by K/_Countdown.</summary>
     public const string KCountdown = "k/countdown";
 
+    /// <summary>The header strip's dismiss button (js/k/strip.js): the x stores the time, and the strip stays hidden for strip.dismiss_hours.</summary>
+    public const string KStrip = "k/strip";
+
     /// <summary>The spotlight search (js/k/spotlight.js).</summary>
     public const string KSpotlight = "k/spotlight";
 

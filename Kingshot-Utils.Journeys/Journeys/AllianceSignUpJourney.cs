@@ -47,14 +47,14 @@ public sealed class AllianceSignUpJourney(JourneySite site, Browser browser) : I
             // Every group is a number, and the countdown is alive: with the page's clock moved on by two minutes, the groups read differently.
             // A group is one cell per digit; the newest face of each cell is the digit shown (a rolling cell holds the old one too).
             const string readGroups = "vals => vals.map(v => [...v.querySelectorAll('.k-cd__d')].map(c => c.querySelector('.k-cd__s i:last-child')?.textContent ?? '').join(''))";
-            var groups = page.Locator("time[data-k-countdown]").First.Locator("[data-k-cd-val]");
+            var groups = page.Locator("main time[data-k-countdown]").First.Locator("[data-k-cd-val]");
             await page.Clock.InstallAsync();
             await page.ReloadAsync();
             await Expect(groups.First).ToBeVisibleAsync();
             var before = await groups.EvaluateAllAsync<string[]>(readGroups);
             Assert.NotEmpty(before);
             Assert.All(before, v => Assert.Matches(@"^\d{2,}$", v));
-            var spoken = page.Locator("time[data-k-countdown] [data-k-cd-sr]").First;
+            var spoken = page.Locator("main time[data-k-countdown] [data-k-cd-sr]").First;
             var spokenBefore = await spoken.TextContentAsync();
             await page.Clock.FastForwardAsync(120_000);
             await Expect(spoken).Not.ToHaveTextAsync(spokenBefore ?? "");

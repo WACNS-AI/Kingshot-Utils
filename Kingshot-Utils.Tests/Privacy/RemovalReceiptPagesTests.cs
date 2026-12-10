@@ -18,8 +18,13 @@ public sealed class RemovalReceiptPagesTests
 
     private static async Task<string> Body(HttpResponseMessage r) => await r.Content.ReadAsStringAsync();
 
+    // Only what differs per render: the antiforgery token, and the clock (the header strip's countdown carries the current time).
     private static string SameRender(string html) =>
-        System.Text.RegularExpressions.Regex.Replace(html, @"(name=""__RequestVerificationToken""[^>]*?value="")[^""]*", "$1");
+        System.Text.RegularExpressions.Regex.Replace(
+            System.Text.RegularExpressions.Regex.Replace(html, @"(name=""__RequestVerificationToken""[^>]*?value="")[^""]*", "$1"),
+            @"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z|(?<=data-k-cd-val=""\w+"">)\d+",
+            "T"
+        );
 
     private static async Task<(long Id, string Token)> FileAsync(SiteFactory f)
     {

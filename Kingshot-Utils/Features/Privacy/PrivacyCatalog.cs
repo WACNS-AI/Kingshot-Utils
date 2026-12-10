@@ -131,6 +131,7 @@ public static class PrivacyCatalog
         {
             UserClearable = true,
         },
+        Browser("key_strip_hidden", B, StoreDescriptor.BrowserRule, "ks_strip_hidden"),
         Browser("key_session_guards", B, StoreDescriptor.SessionRule, "ks-auto-reload:*", "k-cd-reload:*", "ku.me.tz"),
         Browser("cache_static", B, StoreDescriptor.BrowserRule, "static-*"),
         // ---- players

@@ -39,6 +39,11 @@
     {
         <link rel="manifest" href="/site.webmanifest"/>
     }
+    @if (shell.DayStrip is { Dismissible: true } dismissibleStrip)
+    {
+        @* Read by early.js before the first paint, so a dismissed header strip never flashes. *@
+        <meta name="k-strip-dismiss-hours" content="@dismissibleStrip.DismissHours.ToString(System.Globalization.CultureInfo.InvariantCulture)"/>
+    }
     <script src="~/js/early.js" asp-append-version="true"></script>
     <meta name="description" content="@description"/>
     <meta property="og:site_name" content="@shell.SiteName"/>
@@ -225,6 +230,10 @@
     </div>
 }
 
+@if (shell.DayStrip is { } dayStrip)
+{
+    <partial name="K/_DayStrip" model="dayStrip" />
+}
 <main id="main" class="k-page@(reading ? " k-page--reading" : "")" tabindex="-1">
     @RenderBody()
 </main>

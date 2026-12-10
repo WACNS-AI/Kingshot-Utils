@@ -104,6 +104,7 @@ services.AddEvents();
 services.AddNotifications(); // fan-out, delivery and retention jobs; after the features whose events it listens to
 services.AddBearHunt();
 services.AddSchedule();
+services.AddSingleton<Kingshot_Utils.Features.Shell.DayStripBuilder>();
 services.AddShareChat(); // "Copy for chat": after the features whose data its sources read
 services.AddFeatureUse(); // K4a: weekly page counts by language and role, no personal data (Features/FeatureUse)
 services.AddChangelog(); // what's new, the "new" dots, and the job that announces scheduled entries
