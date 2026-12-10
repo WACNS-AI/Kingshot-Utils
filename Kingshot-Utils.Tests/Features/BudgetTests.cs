@@ -37,7 +37,7 @@ public class BudgetTests
     // the gift receipts panel, the notifications inbox and the rename check, and drops the old search rules (about 6 KB minified, measured together).
     // S5-c (opponent dossier) adds the dossier layout, the shield chips, and the ring and division strip components (about 2.9 KB minified).
     // S7-b (header strip) adds 11-daystrip.css: the strip line, chips, reset block, dismiss button and the countdown tiles inline (about 2 KB minified).
-    private const int RecordedStylesheetBytes = 144_307;
+    private const int RecordedStylesheetBytes = 144_464;
 
     /// <summary>The owner bundle (admin.min.css), which only the admin layout loads on top of app.min.css.</summary>
     private const int AdminStylesheetBytes = 40_000;

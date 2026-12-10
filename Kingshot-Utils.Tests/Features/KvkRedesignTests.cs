@@ -77,7 +77,8 @@ public class KvkRedesignTests
         Assert.Contains("k-phase", html);
         Assert.Contains("data-reveal=\"count\"", html);
         Assert.Contains("Season 23", html);
-        Assert.DoesNotContain("data-k-countdown", html);
+        // The header strip (S7-b) carries its own reset countdown above the page: this checks the page itself.
+        Assert.DoesNotContain("data-k-countdown", html[html.IndexOf("<main", StringComparison.Ordinal)..]);
     }
 
     [Fact]

@@ -10,7 +10,7 @@
         @if (Model.Countdown is { } countdown)
         {
             <div class="k-daystrip-reset">
-                <span class="k-daystrip-label">@L["Strip.Reset"]</span>
+                <span class="k-daystrip-label" aria-hidden="true">@L["Strip.Reset"]</span>
                 <partial name="K/_Countdown" model="countdown" />
                 <span class="k-daystrip-utc" dir="ltr">(@Model.ResetUtcLabel)</span>
             </div>

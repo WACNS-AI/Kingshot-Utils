@@ -73,7 +73,16 @@ public sealed class DayStripBuilder(
             ))
             .ToList();
         var countdown = showReset
-            ? new KCountdownVm(next, true, l["Strip.Reset"].Value, GameCalendarService.ResetPeriodSeconds, false, false)
+            ? new KCountdownVm(
+                next,
+                true,
+                l["Strip.Reset"].Value,
+                GameCalendarService.ResetPeriodSeconds,
+                ReloadAtZero: false,
+                ShowDays: false,
+                // On every page: the minute line is read when the visitor reaches it, never announced on its own.
+                Announce: false
+            )
             : null;
 
         return new DayStripVm(

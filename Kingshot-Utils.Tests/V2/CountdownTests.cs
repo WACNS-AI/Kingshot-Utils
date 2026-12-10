@@ -29,6 +29,9 @@ public sealed class CountdownProbeController : Controller
     public IActionResult CountdownRepeat() =>
         PartialView("K/_Countdown", new KCountdownVm(new DateTime(2026, 12, 1, 0, 0, 0, DateTimeKind.Utc), false, "Resets in", 86400));
 
+    [HttpGet("/__test/k/countdown-quiet")]
+    public IActionResult CountdownQuiet() => PartialView("K/_Countdown", new KCountdownVm(Target, true, "Reset in", Announce: false));
+
     [HttpGet("/__test/k/countdown-noreload")]
     public IActionResult CountdownNoReload() => PartialView("K/_Countdown", new KCountdownVm(Target, false, "Ends in", null, false));
 
@@ -124,6 +127,15 @@ public class CountdownTests
         var line = Regex.Match(html, @"<span class=""k-sr"" role=""status"" aria-live=""polite""[^>]*data-k-cd-sr>([^<]*)</span>");
         Assert.True(line.Success, html);
         Assert.Equal("Ends in: Days 2, Hours 4, Minutes 31", line.Groups[1].Value);
+    }
+
+    [Fact]
+    public async Task A_quiet_countdown_keeps_its_line_but_is_no_live_region()
+    {
+        var html = await RenderAsync("/__test/k/countdown-quiet");
+        Assert.Matches(@"<span class=""k-sr"" dir=""auto"" data-k-cd-sr>Reset in: Days 2, Hours 4, Minutes 31</span>", html);
+        Assert.DoesNotContain("role=\"status\"", html);
+        Assert.DoesNotContain("aria-live=\"polite\"", html);
     }
 
     [Fact]

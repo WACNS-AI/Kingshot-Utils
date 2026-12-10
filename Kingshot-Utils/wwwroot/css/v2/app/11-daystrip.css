@@ -8,7 +8,8 @@
     font-size: var(--k-text-sm);
     line-height: 1.2;
   }
-  .k-daystrip[hidden] {
+  .k-daystrip[hidden],
+  .k-strip-hidden .k-daystrip {
     display: none;
   }
   .k-daystrip-in {
@@ -64,6 +65,11 @@
   .k-daystrip .k-cd__val {
     font-size: var(--k-text-sm);
   }
+  /* The tiles read as one clock, 04:12:33, with their unit names hidden. */
+  .k-daystrip .k-cd__tile + .k-cd__tile::before {
+    content: ":";
+    color: var(--k-text-2);
+  }
   .k-daystrip-chips {
     display: flex;
     align-items: center;
@@ -100,6 +106,8 @@
     margin-inline-start: auto;
     min-inline-size: var(--k-tap);
     min-block-size: var(--k-tap);
+    /* A full 44 px target that does not make the 36 px line taller: the spare height hangs over the line's edges. */
+    margin-block: calc((36px - var(--k-tap)) / 2);
     padding: 0;
     border: 0;
     background: none;
@@ -120,8 +128,7 @@
       display: none;
     }
     .k-daystrip-dismiss {
-      min-inline-size: 32px;
-      min-block-size: 32px;
+      margin-block: calc((32px - var(--k-tap)) / 2);
     }
   }
 }

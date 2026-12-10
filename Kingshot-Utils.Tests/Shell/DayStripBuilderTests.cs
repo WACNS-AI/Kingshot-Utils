@@ -192,6 +192,8 @@ public class DayStripBuilderTests
         Assert.Equal(GameCalendarService.ResetPeriodSeconds, vm!.Countdown!.RepeatSeconds);
         Assert.False(vm.Countdown.ReloadAtZero);
         Assert.False(vm.Countdown.ShowDays);
+        // On every page: the minute line is not a live region, so it is never announced by itself.
+        Assert.False(vm.Countdown.Announce);
         Assert.Equal(new DateTime(2026, 12, 11, 0, 0, 0, DateTimeKind.Utc), vm.Countdown.TargetUtc);
     }
 
