@@ -1,0 +1,30 @@
+@* "Players like you" (spec S4 §4.5 item 5): the players just above and below by power, each with the gap in places. A player with no page is plain text. Model: IReadOnlyList<PeerVm>. *@
+@using System.Globalization
+@using Kingshot_Utils.Features.Intel.Profile
+@model IReadOnlyList<PeerVm>
+@if (Model.Count > 0)
+{
+    <section class="k-peers" aria-labelledby="peers-title" data-player-peers>
+        <h2 class="k-players-title" id="peers-title">@L["Profile.Peers"]</h2>
+        <ul class="k-peers__list">
+            @foreach (var peer in Model)
+            {
+                var gap = Math.Abs(peer.RankGap).ToString(CultureInfo.CurrentCulture);
+                <li class="k-peers__row" data-gap="@Math.Sign(peer.RankGap)">
+                    <span class="k-peers__name" dir="auto">
+                        @if (peer.Href is { } href)
+                        {
+                            <a href="@href">@(peer.Name ?? L["NotAvailable"].Value)</a>
+                        }
+                        else
+                        {
+                            @(peer.Name ?? L["NotAvailable"].Value)
+                        }
+                    </span>
+                    <span class="k-peers__power k-num" dir="ltr">@Html.CompactPlain(peer.Power)</span>
+                    <span class="k-peers__gap">@L[peer.RankGap < 0 ? "Profile.Peers.Above" : "Profile.Peers.Below", gap]</span>
+                </li>
+            }
+        </ul>
+    </section>
+}

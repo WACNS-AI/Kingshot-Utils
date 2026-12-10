@@ -1,0 +1,50 @@
+@* The history section (spec S4 §4.5 items 7 and 9): the chart, then former names, then the change feed. The visitor needs history.view for the
+   chart and the former names, and history.changes for the feed (and the "and n more" link, which opens the feed's page); each part hides itself when it has nothing or is not allowed. Model: PlayerProfilePageVm. *@
+@using Kingshot_Utils.Features.Intel.Profile
+@model Kingshot_Utils.Features.Players.PlayerProfilePageVm
+@{
+    var x = Model.Extras;
+    var id = Uri.EscapeDataString(Model.GovernorId);
+}
+@if (Model.HistoryAllowed && (x.Chart is not null || x.Changes is not null || x.ChangesGate is not null))
+{
+    <section class="k-player-history" id="history" aria-labelledby="history-title" data-player-history>
+        <h2 class="k-players-title" id="history-title">@L["Profile.History"]</h2>
+        @if (x.Chart is { } chart)
+        {
+            <partial name="Intel/_Chart" model="chart" />
+        }
+        @if (x.Aka.Shown.Count > 0)
+        {
+            <p class="k-aka" data-player-aka>
+                <span class="k-players-sub">@L["Profile.Aka"]</span>
+                @for (var i = 0; i < x.Aka.Shown.Count; i++)
+                {
+                    var change = x.Aka.Shown[i];
+                    <span class="k-aka__name"><bdi>@change.From</bdi> <span class="k-players-sub">(@L["Profile.Aka.Until", ProfileText.DayText(change.Day)])</span></span>@(i < x.Aka.Shown.Count - 1 ? "," : "")
+                }
+                @if (x.Aka.More > 0 && x.Changes is not null)
+                {
+                    <a class="k-aka__more" href="/players/@id/changes" rel="nofollow">@L["Profile.Aka.More", x.Aka.More.ToString(System.Globalization.CultureInfo.CurrentCulture)]</a>
+                }
+            </p>
+        }
+        @if (x.ChangesGate is { } gate)
+        {
+            <h3 class="k-players-title k-players-title--sub">@L["Profile.Changes"]</h3>
+            <partial name="_FeatureGate" model="gate" />
+        }
+        @if (x.Changes is { } feed)
+        {
+            <h3 class="k-players-title k-players-title--sub">@L["Profile.Changes"]</h3>
+            <partial name="Intel/_ChangeFeed" model='new ChangeFeedPartialVm(feed, feed.NextBefore is { } next ? $"/players/{id}/changes?before={next}" : null)' />
+        }
+    </section>
+}
+else if (Model.HistoryGate is { } historyGate)
+{
+    <section class="k-player-history" aria-labelledby="history-title">
+        <h2 class="k-players-title" id="history-title">@L["Profile.History"]</h2>
+        <partial name="_FeatureGate" model="historyGate" />
+    </section>
+}
