@@ -8541,6 +8541,8 @@
   /* War room (spec S5-b2): the band over the board, the phase bar with its countdown and the Live marker. Glass on the aurora. */
   .k-kvk-warband {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-inline-size: 0;
     gap: var(--k-space-3);
     padding: var(--k-space-4);
     border: 1px solid var(--k-line);
@@ -8564,6 +8566,33 @@
     margin: 0;
     font-size: var(--k-text-lg);
     font-weight: 700;
+  }
+
+  /* On a phone seven step names cannot sit side by side (the row would push the page wider than the screen), so the band names
+     only the current step, centred under its dot; the others stay in the page for screen readers. */
+  @media (max-width: 30rem) {
+    .k-kvk-warband .k-phase {
+      padding-block-end: 1.5rem;
+    }
+
+    .k-kvk-warband .k-phase__label {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .k-kvk-warband .k-phase__step[data-state="now"] .k-phase__label {
+      inset-block-start: 1.5rem;
+      inset-inline: -1.5rem;
+      inline-size: auto;
+      block-size: auto;
+      overflow: visible;
+      clip-path: none;
+      text-align: center;
+    }
   }
 }
 /* Plans: one card per plan, the visitor's own plan lifted with an accent edge. */
