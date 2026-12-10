@@ -3,9 +3,11 @@ using Kingshot_Utils.Features.Access;
 using Kingshot_Utils.Features;
 using Kingshot_Utils.Features.Entry;
 using Kingshot_Utils.Features.Input;
+using Kingshot_Utils.Features.Mood;
 using Kingshot_Utils.Localization;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.Paging;
+using Kingshot_Utils.Settings;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 
@@ -21,7 +23,8 @@ public sealed class KvkController(
     IAccessService access,
     Kingshot_Utils.Settings.ISiteSettingsService settings,
     Kingshot_Utils.Features.Access.Preview.PreviewBuilder preview,
-    Dossier.KvkDossierService dossiers
+    Dossier.KvkDossierService dossiers,
+    ISettings catalog
 ) : Controller
 {
     /// <summary>The KvK of the visitor's kingdom (own home, last viewed here, or the site's) when one is known, otherwise the pick page.</summary>
@@ -58,7 +61,22 @@ public sealed class KvkController(
             return View(nameof(Index), new KvkPageVm(kid, page, null, false, empty));
         }
 
-        return View(nameof(Index), new KvkPageVm(kid, page, null, false));
+        var warBand = page.Model is { } model && await catalog.GetAsync(KvkSettings.WarRoomEnabled, ct)
+            ? await WarBandAsync(model, ct)
+            : null;
+        return View(nameof(Index), new KvkPageVm(kid, page, null, false, WarBand: warBand));
+    }
+
+    /// <summary>
+    /// The war band of <c>/kvk/{kid}</c> (spec S5-b2). When its kingdom is in a live prep day or the battle, the page sets the site mood
+    /// for this one response (<c>kvk.warroom.page_mood</c>): the aurora and the live edge then light up here even when the home kingdom is calm.
+    /// </summary>
+    private async Task<WarBandVm?> WarBandAsync(KvkVm model, CancellationToken ct)
+    {
+        var band = KvkWarBand.Build(model, (await settings.GetAsync(ct)).KvkBattleStages);
+        if (band?.Mood is { } mood && await catalog.GetAsync(KvkSettings.WarRoomPageMood, ct))
+            PageMood.Set(HttpContext, mood);
+        return band;
     }
 
     /// <summary>The menu's "Opponent" row: the dossier of the visitor's kingdom when one is known, otherwise the KvK pick page.</summary>
