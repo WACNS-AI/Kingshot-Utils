@@ -47,7 +47,13 @@ def main(argv):
         print(__doc__)
         return 2
     if argv[1] == "plan":
-        failed = sorted({n for n, o in results(argv[2]) if o == "Failed"})
+        outcomes = list(results(argv[2]))
+        # Anything but passed, skipped (NotExecuted) or failed (Error, Timeout, Aborted, ...) is not a flaky test: no retry.
+        odd = sorted({f"{n} ({o})" for n, o in outcomes if o not in ("Passed", "NotExecuted", "Failed")})
+        if odd:
+            print("results that are not a plain pass or fail: " + ", ".join(odd))
+            return 1
+        failed = sorted({n for n, o in outcomes if o == "Failed"})
         if not failed:
             print("No failed test results in the file (a crash or a build failure?): not retrying.")
             return 1
