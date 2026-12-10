@@ -4,6 +4,7 @@ namespace Kingshot_Utils.Features.ShareChat;
 public enum ChatFormat
 {
     WhatsApp,
+    Telegram,
     Line,
     Kakao,
     Plain,
@@ -17,6 +18,7 @@ public static class ChatFormats
     )
     {
         ["whatsapp"] = ChatFormat.WhatsApp,
+        ["telegram"] = ChatFormat.Telegram,
         ["line"] = ChatFormat.Line,
         ["kakao"] = ChatFormat.Kakao,
         ["plain"] = ChatFormat.Plain,
@@ -24,7 +26,7 @@ public static class ChatFormats
     };
 
     /// <summary>Every token, in the order the sheet shows them: the valid values of <c>share.chat.formats</c>.</summary>
-    public static IReadOnlyList<string> AllTokens { get; } = ["whatsapp", "line", "kakao", "plain", "discord"];
+    public static IReadOnlyList<string> AllTokens { get; } = ["whatsapp", "telegram", "line", "kakao", "plain", "discord"];
 
     public static bool TryParse(string? token, out ChatFormat format)
     {
@@ -36,6 +38,7 @@ public static class ChatFormats
         format switch
         {
             ChatFormat.WhatsApp => "whatsapp",
+            ChatFormat.Telegram => "telegram",
             ChatFormat.Line => "line",
             ChatFormat.Kakao => "kakao",
             ChatFormat.Plain => "plain",

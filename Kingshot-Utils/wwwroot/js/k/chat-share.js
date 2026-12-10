@@ -1,8 +1,29 @@
 // "Copy for chat": a format button in the sheet fetches the text for its kind and key, copies it and says so in the sheet's
 // status line. The open-app links and the native share button appear only when they apply. The last choice is remembered in
 // localStorage, and for a signed-in reader saved on the account (POST /share/chat/format). The text itself comes from the server.
-const STORAGE_KEY = "k.chatFormat";
+// The key the privacy catalog lists for this choice (S6 spec 5.7). Storage may be blocked: the choice is then simply not kept.
+const STORAGE_KEY = "ku.chat.format";
 const TIMEOUT_MS = 3000;
+
+function readChoice() {
+    try {
+        return window.localStorage.getItem(STORAGE_KEY);
+    } catch {
+        return null;
+    }
+}
+
+function writeChoice(format) {
+    try {
+        window.localStorage.setItem(STORAGE_KEY, format);
+    } catch {
+        // Blocked storage: the account copy (signed in) still keeps it.
+    }
+}
+
+function markAll(format) {
+    document.querySelectorAll("[data-chat-choices]").forEach((box) => markRemembered(box, format ?? ""));
+}
 
 function choicesOf(element) {
     return element.closest("[data-chat-choices]");
@@ -118,8 +139,8 @@ async function choose(button) {
         showOpenLinks(box, text);
         const native = box.querySelector("[data-chat-native]");
         native.hidden = typeof navigator.share !== "function";
-        localStorage.setItem(STORAGE_KEY, format);
-        markRemembered(box, format);
+        writeChoice(format);
+        markAll(format);
         rememberOnAccount(box, format);
     } catch {
         status.textContent = box.dataset.msgError;
@@ -145,14 +166,15 @@ async function shareNatively(button) {
 
 // A signed-in reader's saved format fills in the local choice when this device has none yet.
 async function syncSavedFormat() {
-    if (localStorage.getItem(STORAGE_KEY) || !document.querySelector('[data-chat-signed-in="1"]')) {
+    if (readChoice() || !document.querySelector('[data-chat-signed-in="1"]')) {
         return;
     }
     try {
         const response = await fetch("/share/chat/format", { headers: { Accept: "application/json" }, credentials: "same-origin" });
         if (response.status === 200) {
             const { format } = await response.json();
-            localStorage.setItem(STORAGE_KEY, format);
+            writeChoice(format);
+            markAll(format);
         }
     } catch {
         // Nothing saved, or offline: the sheet simply has no remembered choice.
@@ -173,7 +195,5 @@ document.addEventListener("click", (event) => {
     }
 });
 
-document.querySelectorAll("[data-chat-choices]").forEach((box) => {
-    markRemembered(box, localStorage.getItem(STORAGE_KEY) ?? "");
-});
+markAll(readChoice());
 syncSavedFormat();

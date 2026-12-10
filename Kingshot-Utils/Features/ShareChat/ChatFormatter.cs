@@ -14,7 +14,8 @@ public sealed record ChatFormatRule(
     string Divider,
     bool CodeFence,
     bool DiscordTimes,
-    bool AngleLinksWhenSuppressed
+    bool AngleLinksWhenSuppressed,
+    bool EscapeMentions = false
 );
 
 /// <summary>
@@ -24,6 +25,7 @@ public static class ChatFormatter
 {
     private const string RightToLeftMark = "‏";
     private const string Fence = "```";
+    private const string ZeroWidthSpace = "\u200B";
     private const int LineDividerLength = 24;
 
     /// <summary>
@@ -33,6 +35,8 @@ public static class ChatFormatter
     private static readonly IReadOnlyDictionary<ChatFormat, ChatFormatRule> Rules = new Dictionary<ChatFormat, ChatFormatRule>
     {
         [ChatFormat.WhatsApp] = new("*", "*", "_", "_", "• ", "", CodeFence: true, DiscordTimes: false, AngleLinksWhenSuppressed: false),
+        // Telegram turns **bold**, __italic__ and ``` blocks into formatting when the pasted text is sent; a code in a block is copied with one tap.
+        [ChatFormat.Telegram] = new("**", "**", "__", "__", "• ", "", CodeFence: true, DiscordTimes: false, AngleLinksWhenSuppressed: false),
         [ChatFormat.Line] = new(
             "",
             "",
@@ -46,7 +50,18 @@ public static class ChatFormatter
         ),
         [ChatFormat.Kakao] = new("", "", "", "", "- ", "", CodeFence: false, DiscordTimes: false, AngleLinksWhenSuppressed: false),
         [ChatFormat.Plain] = new("", "", "", "", "- ", "", CodeFence: false, DiscordTimes: false, AngleLinksWhenSuppressed: false),
-        [ChatFormat.Discord] = new("**", "**", "*", "*", "- ", "", CodeFence: false, DiscordTimes: true, AngleLinksWhenSuppressed: true),
+        [ChatFormat.Discord] = new(
+            "**",
+            "**",
+            "*",
+            "*",
+            "- ",
+            "",
+            CodeFence: false,
+            DiscordTimes: true,
+            AngleLinksWhenSuppressed: true,
+            EscapeMentions: true
+        ),
     };
 
     /// <summary>Cultures written right to left: their lines start with a right-to-left mark, so the chat app shows them in order.</summary>
@@ -59,7 +74,7 @@ public static class ChatFormatter
         var rtl = RightToLeft.Contains(context.CultureName.Split('-')[0]);
 
         var sections = new List<List<string>>();
-        var title = new List<string> { Mark(Bold(rule, doc.Title), rtl) };
+        var title = new List<string> { Mark(Bold(rule, Safe(rule, doc.Title)), rtl) };
         if (rule.Divider.Length > 0)
             title.Add(rule.Divider);
         sections.Add(title);
@@ -91,15 +106,15 @@ public static class ChatFormatter
     {
         var lines = new List<string>();
         if (!string.IsNullOrWhiteSpace(block.Heading))
-            lines.Add(Mark(Bold(rule, block.Heading), rtl));
+            lines.Add(Mark(Bold(rule, Safe(rule, block.Heading)), rtl));
 
         switch (block.Kind)
         {
             case ChatBlockKind.Text:
-                lines.AddRange(block.Lines.Select(line => Mark(line, rtl)));
+                lines.AddRange(block.Lines.Select(line => Mark(Safe(rule, line), rtl)));
                 break;
             case ChatBlockKind.List:
-                lines.AddRange(block.Lines.Select(line => Mark(rule.ListMarker + line, rtl)));
+                lines.AddRange(block.Lines.Select(line => Mark(rule.ListMarker + Safe(rule, line), rtl)));
                 break;
             case ChatBlockKind.Code:
                 // Codes are never marked: a right-to-left mark would be copied together with the code.
@@ -111,7 +126,7 @@ public static class ChatFormatter
                 }
                 else
                 {
-                    lines.AddRange(block.Lines);
+                    lines.AddRange(block.Lines.Select(line => Safe(rule, line)));
                 }
                 break;
             case ChatBlockKind.TimeLine:
@@ -154,6 +169,13 @@ public static class ChatFormatter
         var only = Mark(string.Format(CultureInfo.InvariantCulture, options.MoreTemplate, 0, url), rtl);
         return only[..Math.Min(only.Length, options.MaxLength)];
     }
+
+    /// <summary>
+    /// Discord: text that came from players (nicknames, titles) must not ping anyone when pasted, so every <c>@</c> gets a zero-width
+    /// space after it (<c>@everyone</c>, <c>@here</c>, <c>&lt;@id&gt;</c> and <c>&lt;@&amp;role&gt;</c> then stay plain text).
+    /// </summary>
+    private static string Safe(ChatFormatRule rule, string text) =>
+        rule.EscapeMentions ? text.Replace("@", "@" + ZeroWidthSpace, StringComparison.Ordinal) : text;
 
     private static string Bold(ChatFormatRule rule, string text) => rule.BoldOpen + text + rule.BoldClose;
 

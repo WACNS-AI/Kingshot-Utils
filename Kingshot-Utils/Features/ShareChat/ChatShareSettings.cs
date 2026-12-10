@@ -17,11 +17,15 @@ public static class ChatShareSettings
     private static readonly IReadOnlyDictionary<ChatFormat, SettingKey<int>> MaxLengthKeys = new Dictionary<ChatFormat, SettingKey<int>>
     {
         [ChatFormat.WhatsApp] = new("share.chat.max_length.whatsapp"),
+        [ChatFormat.Telegram] = new("share.chat.max_length.telegram"),
         [ChatFormat.Line] = new("share.chat.max_length.line"),
         [ChatFormat.Kakao] = new("share.chat.max_length.kakao"),
         [ChatFormat.Plain] = new("share.chat.max_length.plain"),
         [ChatFormat.Discord] = new("share.chat.max_length.discord"),
     };
+
+    // Discord refuses a message over 2000 characters (without Nitro), so its default is 2000; the others keep the spec's 3500,
+    // which is under Telegram's 4096 and LINE's 5000.
 
     /// <summary>The length limit of one format (<c>share.chat.max_length.&lt;format&gt;</c>).</summary>
     public static SettingKey<int> MaxLength(ChatFormat format) => MaxLengthKeys[format];
@@ -54,6 +58,17 @@ public static class ChatShareSettings
             3500,
             Group,
             "Settings.ShareChat.MaxLength.whatsapp",
+            "Settings.ShareChat.MaxLengthHelp",
+            Min: 200,
+            Max: 20000,
+            Unit: "chars"
+        ),
+        new(
+            "share.chat.max_length.telegram",
+            SettingType.Int,
+            3500,
+            Group,
+            "Settings.ShareChat.MaxLength.telegram",
             "Settings.ShareChat.MaxLengthHelp",
             Min: 200,
             Max: 20000,
@@ -95,7 +110,7 @@ public static class ChatShareSettings
         new(
             "share.chat.max_length.discord",
             SettingType.Int,
-            3500,
+            2000,
             Group,
             "Settings.ShareChat.MaxLength.discord",
             "Settings.ShareChat.MaxLengthHelp",

@@ -20,6 +20,7 @@ public sealed class ChatFormatterTests
 
     [Theory]
     [InlineData("whatsapp", ChatFormat.WhatsApp)]
+    [InlineData("Telegram", ChatFormat.Telegram)]
     [InlineData("LINE", ChatFormat.Line)]
     [InlineData(" kakao ", ChatFormat.Kakao)]
     [InlineData("plain", ChatFormat.Plain)]
@@ -33,7 +34,7 @@ public sealed class ChatFormatterTests
 
     [Theory]
     [InlineData("")]
-    [InlineData("telegram")]
+    [InlineData("signal")]
     [InlineData(null)]
     public void Unknown_format_tokens_do_not_parse(string? token) => Assert.False(ChatFormats.TryParse(token, out _));
 
@@ -206,5 +207,48 @@ public sealed class ChatFormatterTests
         var marker = text.LastIndexOf("… and ", StringComparison.Ordinal);
         var rest = text[(marker + "… and ".Length)..];
         return int.Parse(rest[..rest.IndexOf(' ')], CultureInfo.InvariantCulture);
+    }
+    [Fact]
+    public void Telegram_uses_double_star_bold_double_underscore_italic_and_a_code_block()
+    {
+        var text = ChatFormatter.Render(CodesDoc(), ChatFormat.Telegram, Context(), Options());
+
+        Assert.StartsWith("**Active gift codes**", text, StringComparison.Ordinal);
+        Assert.Contains("```\nALPHA1\nBRAVO2\n```", text, StringComparison.Ordinal);
+        Assert.Contains("__" + Site + "__", text, StringComparison.Ordinal);
+        Assert.EndsWith(Url, text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Discord_text_from_players_cannot_ping_anyone()
+    {
+        var doc = new ChatDoc("Lineup @here", [new ChatBlock(ChatBlockKind.List, "@everyone", ["<@&123> captain", "Bob"])], Url);
+
+        var text = ChatFormatter.Render(doc, ChatFormat.Discord, Context(), Options());
+
+        Assert.DoesNotContain("@everyone", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("@here", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("<@&", text, StringComparison.Ordinal);
+        Assert.Contains("@\u200Beveryone", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Other_formats_keep_an_at_sign_as_written()
+    {
+        var doc = new ChatDoc("Team @here", [], Url);
+
+        var text = ChatFormatter.Render(doc, ChatFormat.WhatsApp, Context(), Options());
+
+        Assert.Contains("*Team @here*", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Every_format_has_a_length_setting_and_discord_defaults_under_its_2000_character_limit()
+    {
+        var defs = ChatShareSettings.Definitions.ToDictionary(d => d.Key, StringComparer.Ordinal);
+        foreach (var format in Enum.GetValues<ChatFormat>())
+            Assert.True(defs.ContainsKey(ChatShareSettings.MaxLength(format).Key), ChatFormats.Token(format));
+        Assert.Equal(2000, Convert.ToInt32(defs["share.chat.max_length.discord"].Default, CultureInfo.InvariantCulture));
+        Assert.Equal(ChatFormats.AllTokens.Count, Enum.GetValues<ChatFormat>().Length);
     }
 }

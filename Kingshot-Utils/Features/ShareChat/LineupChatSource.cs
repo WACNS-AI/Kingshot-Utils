@@ -6,7 +6,7 @@ namespace Kingshot_Utils.Features.ShareChat;
 
 /// <summary>
 /// A published lineup, by its event code: the placed players of each team, in row order with the captain first. Opted-out players
-/// are left out. An unpublished lineup has nothing to copy.
+/// are left out. An unpublished lineup has nothing to copy. The message links to the lineup page.
 /// </summary>
 [ListsPlayers(PrivacySurface.Roster)]
 public sealed class LineupChatSource(
@@ -25,10 +25,11 @@ public sealed class LineupChatSource(
     public async Task<ChatDoc?> BuildAsync(string key, ChatContext context, CancellationToken ct)
     {
         var ev = await events.GetByCodeAsync(key, ct);
-        if (ev is null || ev.LineupPublishedUtc is null)
+        // The same rule as the lineup page: a cancelled event, an unpublished lineup or a type without teams has nothing to copy.
+        if (ev is null || ev.Cancelled || ev.LineupPublishedUtc is null)
             return null;
         var type = await types.GetAsync(ev.TypeId, ct);
-        if (type is null)
+        if (type is null || !type.HasTeams)
             return null;
 
         var visible = new List<LineupSlot>();
@@ -62,7 +63,8 @@ public sealed class LineupChatSource(
         if (visible.Count == 0)
             blocks.Add(new ChatBlock(ChatBlockKind.Text, null, [l["ChatShare.Lineup.Empty"].Value]));
 
-        return new ChatDoc(TypeName(type, context.CultureName), blocks, context.BaseUrl.TrimEnd('/') + "/");
+        var url = $"{context.BaseUrl.TrimEnd('/')}/sign-ups/{Uri.EscapeDataString(ev.Code)}/lineup";
+        return new ChatDoc(TypeName(type, context.CultureName), blocks, url);
     }
 
     /// <summary>The event type's name in the reader's language, else its slug.</summary>

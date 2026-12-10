@@ -2,6 +2,7 @@ using System.Globalization;
 using Kingshot_Utils.Features.Access;
 using Kingshot_Utils.Features.Accounts;
 using Kingshot_Utils.Features.Me;
+using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.Settings;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -40,7 +41,10 @@ public sealed class ChatShareController(ChatShareService service, IChatFormatSto
 
         var baseUrl = $"{Request.Scheme}://{Request.Host}{Request.PathBase}";
         var culture = CultureInfo.CurrentUICulture.Name;
-        var text = await service.RenderAsync(kind, key, parsed, senderZone, baseUrl, culture, ct);
+        // The spec's "no MightPulse call": every look-up a source makes answers from the stored copy only.
+        ChatShareText? text;
+        using (StoredOnly.Use())
+            text = await service.RenderAsync(kind, key, parsed, senderZone, baseUrl, culture, ct);
         if (text is null)
             return NotFound();
 

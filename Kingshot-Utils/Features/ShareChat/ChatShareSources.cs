@@ -1,5 +1,6 @@
 using System.Globalization;
 using Kingshot_Utils.Features.BearHunt;
+using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.GiftCodes;
 using Kingshot_Utils.Features.Schedule;
 using Microsoft.Extensions.Localization;
@@ -18,7 +19,7 @@ public interface IChatShareSource
     Task<ChatDoc?> BuildAsync(string key, ChatContext context, CancellationToken ct);
 }
 
-/// <summary>The feature key for the schedule kinds: the schedule page has no feature of its own yet, so the copy is gated by <c>share.chat</c>.</summary>
+/// <summary>The feature key of "Copy for chat" itself; every kind also needs its source's own feature.</summary>
 public static class ChatShareFeatures
 {
     public const string Share = "share.chat";
@@ -77,7 +78,8 @@ public sealed class ScheduleItemChatSource(IScheduleService schedule, IStringLoc
 {
     public string Kind => "schedule-item";
 
-    public string FeatureKey => ChatShareFeatures.Share;
+    /// <summary>The schedule is shown on the events calendar, so the calendar's audience decides who may copy it.</summary>
+    public string FeatureKey => EventFeatures.Calendar;
 
     public async Task<ChatDoc?> BuildAsync(string key, ChatContext context, CancellationToken ct)
     {
@@ -95,7 +97,8 @@ public sealed class ScheduleDayChatSource(IScheduleService schedule, IStringLoca
 {
     public string Kind => "schedule-day";
 
-    public string FeatureKey => ChatShareFeatures.Share;
+    /// <summary>The schedule is shown on the events calendar, so the calendar's audience decides who may copy it.</summary>
+    public string FeatureKey => EventFeatures.Calendar;
 
     public async Task<ChatDoc?> BuildAsync(string key, ChatContext context, CancellationToken ct)
     {

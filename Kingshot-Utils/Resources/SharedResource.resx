@@ -5668,12 +5668,13 @@ After it works you can change your name back.</value></data>
   <data name="Settings.ShareChat.Enabled" xml:space="preserve"><value>Copy for chat on</value></data>
   <data name="Settings.ShareChat.EnabledHelp" xml:space="preserve"><value>Shows the Copy for chat buttons and serves their text. Off hides every button and the endpoint.</value></data>
   <data name="Settings.ShareChat.Formats" xml:space="preserve"><value>Formats offered</value></data>
-  <data name="Settings.ShareChat.FormatsHelp" xml:space="preserve"><value>The chat formats the sheet offers, in order: whatsapp, line, kakao, plain, discord.</value></data>
-  <data name="Settings.ShareChat.FormatUnknown" xml:space="preserve"><value>Use only whatsapp, line, kakao, plain or discord, and at least one.</value></data>
+  <data name="Settings.ShareChat.FormatsHelp" xml:space="preserve"><value>The chat formats the sheet offers, in order: whatsapp, telegram, line, kakao, plain, discord.</value></data>
+  <data name="Settings.ShareChat.FormatUnknown" xml:space="preserve"><value>Use only whatsapp, telegram, line, kakao, plain or discord, and at least one.</value></data>
   <data name="Settings.ShareChat.TimeZones" xml:space="preserve"><value>Extra time zones</value></data>
   <data name="Settings.ShareChat.TimeZonesHelp" xml:space="preserve"><value>Zones shown in time lines next to UTC. A signed-in reader's own zone is added as well.</value></data>
   <data name="Settings.ShareChat.ZoneUnknown" xml:space="preserve"><value>Use IANA zone names such as Africa/Cairo, or UTC.</value></data>
   <data name="Settings.ShareChat.MaxLength.whatsapp" xml:space="preserve"><value>Longest WhatsApp text</value></data>
+  <data name="Settings.ShareChat.MaxLength.telegram" xml:space="preserve"><value>Longest Telegram text</value></data>
   <data name="Settings.ShareChat.MaxLength.line" xml:space="preserve"><value>Longest LINE text</value></data>
   <data name="Settings.ShareChat.MaxLength.kakao" xml:space="preserve"><value>Longest KakaoTalk text</value></data>
   <data name="Settings.ShareChat.MaxLength.plain" xml:space="preserve"><value>Longest plain text</value></data>
@@ -5690,6 +5691,7 @@ After it works you can change your name back.</value></data>
   <data name="ChatShare.Button" xml:space="preserve"><value>Copy for chat</value></data>
   <data name="ChatShare.Title" xml:space="preserve"><value>Copy for chat</value></data>
   <data name="ChatShare.Format.whatsapp" xml:space="preserve"><value>WhatsApp</value></data>
+  <data name="ChatShare.Format.telegram" xml:space="preserve"><value>Telegram</value></data>
   <data name="ChatShare.Format.line" xml:space="preserve"><value>LINE</value></data>
   <data name="ChatShare.Format.kakao" xml:space="preserve"><value>KakaoTalk</value></data>
   <data name="ChatShare.Format.plain" xml:space="preserve"><value>Plain text</value></data>

@@ -5668,12 +5668,13 @@
   <data name="Settings.ShareChat.Enabled" xml:space="preserve"><value>تفعيل النسخ للدردشة</value></data>
   <data name="Settings.ShareChat.EnabledHelp" xml:space="preserve"><value>تُظهر أزرار النسخ للدردشة وتقدّم نصّها. عند الإيقاف تختفي كل الأزرار.</value></data>
   <data name="Settings.ShareChat.Formats" xml:space="preserve"><value>الصيغ المتاحة</value></data>
-  <data name="Settings.ShareChat.FormatsHelp" xml:space="preserve"><value>صيغ الدردشة التي تعرضها النافذة بالترتيب: whatsapp وline وkakao وplain وdiscord.</value></data>
-  <data name="Settings.ShareChat.FormatUnknown" xml:space="preserve"><value>استخدم whatsapp أو line أو kakao أو plain أو discord فقط، وصيغة واحدة على الأقل.</value></data>
+  <data name="Settings.ShareChat.FormatsHelp" xml:space="preserve"><value>صيغ الدردشة التي تعرضها النافذة بالترتيب: whatsapp وtelegram وline وkakao وplain وdiscord.</value></data>
+  <data name="Settings.ShareChat.FormatUnknown" xml:space="preserve"><value>استخدم whatsapp أو telegram أو line أو kakao أو plain أو discord فقط، وصيغة واحدة على الأقل.</value></data>
   <data name="Settings.ShareChat.TimeZones" xml:space="preserve"><value>مناطق زمنية إضافية</value></data>
   <data name="Settings.ShareChat.TimeZonesHelp" xml:space="preserve"><value>مناطق تظهر في أسطر الوقت إلى جانب UTC. تُضاف منطقة القارئ المسجّل دخوله أيضًا.</value></data>
   <data name="Settings.ShareChat.ZoneUnknown" xml:space="preserve"><value>استخدم أسماء المناطق الزمنية مثل Africa/Cairo أو UTC.</value></data>
   <data name="Settings.ShareChat.MaxLength.whatsapp" xml:space="preserve"><value>أطول نص لواتساب</value></data>
+  <data name="Settings.ShareChat.MaxLength.telegram" xml:space="preserve"><value>أطول نص لتيليجرام</value></data>
   <data name="Settings.ShareChat.MaxLength.line" xml:space="preserve"><value>أطول نص للاين</value></data>
   <data name="Settings.ShareChat.MaxLength.kakao" xml:space="preserve"><value>أطول نص لكاكاوتوك</value></data>
   <data name="Settings.ShareChat.MaxLength.plain" xml:space="preserve"><value>أطول نص عادي</value></data>
@@ -5690,6 +5691,7 @@
   <data name="ChatShare.Button" xml:space="preserve"><value>نسخ للدردشة</value></data>
   <data name="ChatShare.Title" xml:space="preserve"><value>نسخ للدردشة</value></data>
   <data name="ChatShare.Format.whatsapp" xml:space="preserve"><value>واتساب</value></data>
+  <data name="ChatShare.Format.telegram" xml:space="preserve"><value>تيليجرام</value></data>
   <data name="ChatShare.Format.line" xml:space="preserve"><value>لاين</value></data>
   <data name="ChatShare.Format.kakao" xml:space="preserve"><value>كاكاوتوك</value></data>
   <data name="ChatShare.Format.plain" xml:space="preserve"><value>نص عادي</value></data>
