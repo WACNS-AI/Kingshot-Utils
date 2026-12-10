@@ -22,9 +22,22 @@ public static class FeatureUseClassifier
 
     private sealed record Pattern(string[] Segments, string Key, int Wildcards);
 
-    private static readonly Pattern[] Patterns = PageCatalog
-        .Rows.Select(r => new Pattern(Split(r.Href), r.Key, Split(r.Href).Count(IsWildcard)))
-        .ToArray();
+    /// <summary>
+    /// Rows whose catalog link opens one example of a family of pages: the address that family shares. The boards row links to
+    /// <c>/kingdoms/{kid}/boards/personal_power</c>, but every board (<c>/kingdoms/{kid}/boards/kills</c>) is the Boards page.
+    /// </summary>
+    private static readonly Dictionary<string, string> FamilyAddress = new(StringComparer.Ordinal)
+    {
+        ["boards"] = "/kingdoms/{kid}/boards",
+    };
+
+    private static readonly Pattern[] Patterns = PageCatalog.Rows.Select(r => ToPattern(r.Key, FamilyAddress.GetValueOrDefault(r.Key, r.Href))).ToArray();
+
+    private static Pattern ToPattern(string key, string href)
+    {
+        var segments = Split(href);
+        return new Pattern(segments, key, segments.Count(IsWildcard));
+    }
 
     private static bool IsWildcard(string segment) => segment.Length > 1 && segment[0] == '{' && segment[^1] == '}';
 

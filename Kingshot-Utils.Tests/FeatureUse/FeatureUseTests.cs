@@ -39,6 +39,8 @@ public class FeatureUseTests
         Assert.Null(FeatureUseClassifier.Feature("/robots.txt"));
         var key = FeatureUseClassifier.Feature("/kingdoms/777/boards/personal_power");
         Assert.Equal("boards", key);
+        Assert.Equal("boards", FeatureUseClassifier.Feature("/kingdoms/777/boards/kills")); // every board, not only the catalog's example
+        Assert.Equal("boards", FeatureUseClassifier.Feature("/kingdoms/777/boards"));
     }
 
     [Fact]
