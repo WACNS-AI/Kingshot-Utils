@@ -279,6 +279,8 @@ Kingshot_Utils.Features.Intel.Changes.IChangeFeed
     Scoped Kingshot_Utils.Features.Intel.Changes.ChangeFeed
 Kingshot_Utils.Features.Intel.Troops.TroopStore
     Singleton Kingshot_Utils.Features.Intel.Troops.TroopStore
+Kingshot_Utils.Features.Kingdoms.KingdomListStore
+    Scoped Kingshot_Utils.Features.Kingdoms.KingdomListStore
 Kingshot_Utils.Features.Kingdoms.KingdomService
     Scoped Kingshot_Utils.Features.Kingdoms.KingdomService
 Kingshot_Utils.Features.Kvk.Dossier.IKvkOpponent

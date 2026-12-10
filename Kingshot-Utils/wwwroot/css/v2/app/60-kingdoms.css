@@ -84,38 +84,6 @@
     gap: var(--k-space-5);
   }
 
-  .k-meter-row {
-    display: grid;
-    grid-template-columns: 5.5rem 1fr 4rem;
-    align-items: center;
-    gap: var(--k-space-3);
-    padding-block: var(--k-space-2);
-  }
-
-  .k-meter {
-    block-size: 0.5rem;
-    overflow: hidden;
-    border-radius: var(--k-radius-pill);
-    background: var(--k-line);
-  }
-
-  .k-meter-bar {
-    display: block;
-    inline-size: var(--fill, 0%);
-    block-size: 100%;
-    border-radius: inherit;
-    background: linear-gradient(90deg, var(--k-accent), var(--k-accent-2));
-  }
-
-  [dir="rtl"] .k-meter-bar {
-    background: linear-gradient(270deg, var(--k-accent), var(--k-accent-2));
-  }
-
-  .k-meter-value {
-    text-align: end;
-    font-weight: 600;
-  }
-
   .k-kingdom-folds {
     display: grid;
     gap: var(--k-space-3);
@@ -267,7 +235,7 @@
 
   .k-comp__seg {
     flex-basis: 0;
-    background: var(--k-comp-c);
+    background: var(--k-comp-c, var(--k-series-1));
   }
 
   .k-comp__legend {
@@ -292,7 +260,7 @@
     inline-size: 0.6em;
     block-size: 0.6em;
     border-radius: 2px;
-    background: var(--k-comp-c);
+    background: var(--k-comp-c, var(--k-series-1));
     align-self: center;
   }
 
