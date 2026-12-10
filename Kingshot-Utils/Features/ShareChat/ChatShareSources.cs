@@ -24,6 +24,13 @@ public static class ChatShareFeatures
     public const string Share = "share.chat";
 }
 
+/// <summary>A code the reader can still use: active, and not past its expiry. The background expiry check may lag behind the clock.</summary>
+public static class ChatCodes
+{
+    public static bool IsLive(GiftCode code, DateTime nowUtc) =>
+        code.Status == GiftCodeStatus.Active && (code.ExpiresUtc is not { } expires || expires > nowUtc);
+}
+
 /// <summary>The public list of active codes.</summary>
 public sealed class GiftCodesChatSource(GiftCodeStore codes, IStringLocalizer<SharedResource> l) : IChatShareSource
 {
@@ -33,7 +40,8 @@ public sealed class GiftCodesChatSource(GiftCodeStore codes, IStringLocalizer<Sh
 
     public async Task<ChatDoc?> BuildAsync(string key, ChatContext context, CancellationToken ct)
     {
-        var active = await codes.ActiveAsync(ct);
+        var now = DateTime.UtcNow;
+        var active = (await codes.ActiveAsync(ct)).Where(code => ChatCodes.IsLive(code, now)).ToList();
         var block =
             active.Count == 0
                 ? new ChatBlock(ChatBlockKind.Text, null, [l["ChatShare.NoCodes"].Value])
@@ -54,7 +62,7 @@ public sealed class GiftCodeChatSource(GiftCodeStore codes, IStringLocalizer<Sha
     public async Task<ChatDoc?> BuildAsync(string key, ChatContext context, CancellationToken ct)
     {
         var code = await codes.FindAsync(key, ct);
-        if (code is null || code.Status != GiftCodeStatus.Active)
+        if (code is null || !ChatCodes.IsLive(code, DateTime.UtcNow))
             return null;
 
         var blocks = new List<ChatBlock> { new(ChatBlockKind.Code, null, [code.Code]) };

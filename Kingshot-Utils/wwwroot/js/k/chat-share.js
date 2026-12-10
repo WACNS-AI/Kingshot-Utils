@@ -23,7 +23,8 @@ async function fetchText(box, format) {
     return response.json();
 }
 
-async function copyText(text) {
+// The selection copy needs its textarea inside the open dialog: a modal's focus trap and top layer hide anything appended outside it.
+async function copyText(text, host) {
     if (navigator.clipboard && window.isSecureContext) {
         try {
             await navigator.clipboard.writeText(text);
@@ -37,7 +38,7 @@ async function copyText(text) {
     area.setAttribute("readonly", "");
     area.style.position = "fixed";
     area.style.opacity = "0";
-    document.body.append(area);
+    host.append(area);
     area.select();
     const copied = document.execCommand("copy");
     area.remove();
@@ -108,7 +109,7 @@ async function choose(button) {
         }
         const text = await pending;
         if (!copied) {
-            copied = await copyText(text);
+            copied = await copyText(text, box.closest("dialog") ?? document.body);
         }
         if (!copied) {
             throw new Error("copy refused");
