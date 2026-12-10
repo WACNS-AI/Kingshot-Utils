@@ -171,27 +171,6 @@ public class PublicHomePagesTests
     }
 
     [Fact]
-    public async Task Configured_home_stats_are_stats_with_their_ranks_beside_the_number()
-    {
-        using var f = FactoryWith(Fake());
-        await ConfigureHome(f);
-        var (_, html) = await GetAsync(f, "/");
-
-        var alliance = Regex.Match(html, "<section class=\"k-home-section\" data-section=\"alliance\".*?</section>", RegexOptions.Singleline).Value;
-        Assert.Contains("data-reveal=\"count\"", alliance);
-        Assert.Equal(3, Regex.Matches(alliance, "class=\"k-stat\"").Count);
-        Assert.Contains("k-home-note", alliance);
-        Assert.Contains("data-stat=\"power-gain\"", alliance);
-        Assert.Contains("role=\"meter\"", alliance); // the member count meter is still there
-        Assert.Contains("class=\"k-home-foot\"", alliance);
-
-        var kingdom = Regex.Match(html, "<section class=\"k-home-section\" data-section=\"kingdom\".*?</section>", RegexOptions.Singleline).Value;
-        Assert.Equal(3, Regex.Matches(kingdom, "class=\"k-stat\"").Count);
-        Assert.Contains("href=\"/kingdoms/1241\"", kingdom);
-        Assert.Contains("href=\"/alliances/1241/NAM\"", alliance);
-    }
-
-    [Fact]
     public async Task The_events_of_a_kingdom_are_a_table_with_a_sortable_head_and_a_label_on_each_cell()
     {
         using var f = FactoryWith(Fake());

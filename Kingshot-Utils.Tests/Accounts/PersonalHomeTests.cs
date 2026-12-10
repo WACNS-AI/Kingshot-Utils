@@ -92,8 +92,8 @@ public class PersonalHomeTests
         fake.KingdomRequests.Clear();
         var html = await (await player.GetAsync("/")).Content.ReadAsStringAsync();
         Assert.Contains("data-home-personal=\"true\"", html);
-        Assert.Contains(fake.KingdomRequests, r => r.Kid == 1241);
-        Assert.DoesNotContain(fake.KingdomRequests, r => r.Kid == 2585);
+        // Home reads stored data only (S9-c): opening it asks the game API for nothing.
+        Assert.Empty(fake.KingdomRequests);
     }
 
     [Fact]

@@ -9,7 +9,7 @@
 *@
 @{
     var chronicle = ViewData[ChronicleItem.ViewDataKey] as IReadOnlyList<ChronicleItem>;
-    var welcome = Model.Page.Welcome;
+    var welcome = Model.Frame.Welcome;
 }
 <div class="k-home k-welcome" data-state="not-configured" data-welcome>
     @if (Visitor.IsOwner)
@@ -53,10 +53,12 @@
             <k-card kind="glass" class="k-home-panel k-welcome-reset" aria-labelledby="welcome-reset-title" data-welcome-reset>
                 <h2 id="welcome-reset-title" class="k-home-title">@L["Home.Welcome.Reset"]</h2>
                 <partial name="K/_Countdown" model='new KCountdownVm(welcome.NextResetUtc, true, L["Home.Welcome.Reset"].Value, Kingshot_Utils.Features.Events.GameCalendarService.ResetPeriodSeconds, false, false)' />
-                @if (welcome.NextEventName is { } nextName && welcome.NextEventUtc is { } nextAt)
+                @if (welcome.Next is { } next)
                 {
+                    var nextAt = next.StartsUtc;
+                    var nextName = next.TitleKey is { } key ? L[key, next.TitleArgs.Cast<object>().ToArray()].Value : EventNames.Display(L, next.Title);
                     <p class="k-home-meta" data-welcome-next>
-                        @L["Home.Welcome.NextEvent", EventNames.Display(L, nextName)]
+                        @L["Home.Welcome.NextEvent", nextName]
                         <time datetime="@nextAt.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture)" data-local="both" dir="ltr">@nextAt.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) UTC</time>
                     </p>
                 }

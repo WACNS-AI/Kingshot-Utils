@@ -40,8 +40,8 @@ public class OverhaulSweepSettingsTests
         Assert.Equal([1, 10, 20], KingdomSettings.ConcentrationCutoffs.DefaultOf());
         Assert.Equal([7, 30], HistorySettings.WindowsDays.DefaultOf());
         Assert.Equal(["infantry", "cavalry", "archer"], EventSettings.TroopTypes.DefaultOf());
-        Assert.Equal(["kvk", "event", "quiet"], HomeSettings.WarRoomModeOrder.DefaultOf());
-        Assert.Equal(["reset", "next", "then"], HomeSettings.WarRoomTileOrder.DefaultOf());
+        Assert.Equal(["kvk", "event", "quiet"], (IReadOnlyList<string>)SettingsCatalog.Find("home.war_room.mode_order").Default);
+        Assert.Equal(["reset", "next", "then"], (IReadOnlyList<string>)SettingsCatalog.Find("home.war_room.tile_order").Default);
         Assert.Equal(["active_players", "gov_power", "kills", "troop_power", "migrant_score", "mystic_trial"], KvkSettings.HeadToHeadMetrics.DefaultOf());
         Assert.Equal("personal_power", KingdomSettings.PowerBoardSlug.DefaultOf());
     }
@@ -173,85 +173,13 @@ public class OverhaulSweepSettingsTests
         Assert.Equal(90, KvkRefresh.Seconds(page, liveSeconds: 90));
     }
 
-    [Fact]
-    public void Upcoming_events_follow_the_limit()
+    [Theory]
+    [InlineData("home.war_room.mode_order")]
+    [InlineData("home.war_room.tile_order")]
+    [InlineData("home.war_room.kvk_soon_hours")]
+    public void The_War_Room_settings_are_retired_with_the_War_Room(string key)
     {
-        var events = new EventsVm(
-            1,
-            null,
-            8,
-            [new EventCategoryVm("c", Enumerable.Range(1, 8).Select(i => new EventVm($"e{i}", null, Now.AddHours(i).ToString("O"), null)).ToList())]
-        );
-
-        Assert.Equal(5, UpcomingEvents.Select(events, Now).Count);
-        Assert.Equal(2, UpcomingEvents.Select(events, Now, 2).Count);
-    }
-
-    private static KvkDayVm KvkDay(int day, KvkDayStatus status, string? begin = null) =>
-        new(day, RomanNumeral.Of(day), status, null, null, null, KvkDayOutcome.None, begin, null);
-
-    // The war room takes the merged schedule (S2-4): owner events as schedule items, soonest first.
-    private static IReadOnlyList<Kingshot_Utils.Features.Schedule.ScheduleItem> Calendar(params Kingshot_Utils.Features.Schedule.ScheduleItem[] items) =>
-        items.OrderBy(i => i.StartsUtc).ToList();
-
-    private static readonly DateTime? Reset = Now.AddHours(12);
-
-    private static Kingshot_Utils.Features.Schedule.ScheduleItem Item(string name, DateTime starts) =>
-        new(
-            name + starts.Ticks,
-            Kingshot_Utils.Features.Schedule.ScheduleKind.OwnerEvent,
-            [],
-            name,
-            null,
-            null,
-            starts,
-            null,
-            Kingshot_Utils.Features.Schedule.ScheduleState.Upcoming,
-            Kingshot_Utils.Features.Schedule.ScheduleConfidence.Confirmed,
-            null,
-            null,
-            null,
-            null,
-            false,
-            null,
-            null
-        );
-
-    [Fact]
-    public void War_room_mode_order_decides_between_a_live_kvk_day_and_the_next_event()
-    {
-        var kvk = new KvkVm { Kid = 1, Days = [KvkDay(1, KvkDayStatus.InProgress)] };
-        var calendar = Calendar(Item("Foo", Now.AddHours(3)));
-
-        Assert.Equal(WarRoomMode.KvkPrep, WarRoomBuilder.Build(1, kvk, calendar, Reset, Now).Mode);
-        var eventFirst = new WarRoomOptions(["event", "kvk", "quiet"], HomeSettings.WarRoomTileOrder.DefaultOf(), 0);
-        Assert.Equal(WarRoomMode.NextEvent, WarRoomBuilder.Build(1, kvk, calendar, Reset, Now, eventFirst).Mode);
-        var noEvents = new WarRoomOptions(["quiet"], HomeSettings.WarRoomTileOrder.DefaultOf(), 0);
-        Assert.Equal(WarRoomMode.Quiet, WarRoomBuilder.Build(1, kvk, calendar, Reset, Now, noEvents).Mode);
-    }
-
-    [Fact]
-    public void War_room_tile_order_reorders_the_tiles()
-    {
-        var calendar = Calendar(Item("Foo", Now.AddHours(3)));
-        var options = new WarRoomOptions(HomeSettings.WarRoomModeOrder.DefaultOf(), ["then", "next", "reset"], 0);
-
-        var tiles = WarRoomBuilder.Build(1, null, calendar, Reset, Now, options).Tiles;
-
-        Assert.Equal(["HomeKc.Tile.Then", "HomeKc.Tile.NextEvent", "HomeKc.Tile.Reset"], tiles.Select(t => t.LabelKey));
-    }
-
-    [Fact]
-    public void A_coming_kvk_day_takes_the_third_tile_only_within_the_soon_hours()
-    {
-        var kvk = new KvkVm { Kid = 1, Days = [KvkDay(1, KvkDayStatus.Soon, Now.AddHours(30).ToString("O"))] };
-        var calendar = Calendar(Item("Foo", Now.AddHours(3)), Item("Bar", Now.AddHours(5)));
-        var modes = HomeSettings.WarRoomModeOrder.DefaultOf();
-        var tiles = HomeSettings.WarRoomTileOrder.DefaultOf();
-
-        Assert.Equal("HomeKc.Tile.KvkDay", WarRoomBuilder.Build(1, kvk, calendar, Reset, Now, new WarRoomOptions(modes, tiles, 0)).Tiles[2].LabelKey);
-        Assert.Equal("HomeKc.Tile.KvkDay", WarRoomBuilder.Build(1, kvk, calendar, Reset, Now, new WarRoomOptions(modes, tiles, 48)).Tiles[2].LabelKey);
-        Assert.Equal("HomeKc.Tile.Then", WarRoomBuilder.Build(1, kvk, calendar, Reset, Now, new WarRoomOptions(modes, tiles, 24)).Tiles[2].LabelKey);
+        Assert.True(SettingsCatalog.Find(key).Retired);
     }
 
     [Fact]

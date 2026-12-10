@@ -1,6 +1,6 @@
-/* Home: the War Room hero (status, three countdowns, prep-day phase bar, the KvK split), the chronicle strip, the cards below it and
-   the kingdom fold. Small on purpose: k-card, K/_Stat, K/_Countdown, K/_PhaseBar, K/_Row and K/_Fold do the work; this lays the
-   pieces out and tints the hero with the site mood (the aurora behind the page also follows it). */
+/* Home: the briefing hero, the chronicle strip and the cards below it (My player, KvK now, gift codes, feed). Small on purpose: k-card,
+   K/_Stat, K/_BriefCard and K/_Row do the work; this lays the pieces out and tints the hero with the site mood (the aurora behind the page
+   also follows it). */
 @layer k-pages {
   .k-home {
     display: grid;
@@ -68,25 +68,10 @@
     justify-self: start;
   }
 
-  .k-home-meta,
-  .k-home-note {
+  .k-home-meta {
     color: var(--k-text-2);
     font-size: var(--k-text-sm);
   }
-
-
-  .k-home-note a {
-    color: inherit;
-  }
-
-  .k-home-foot {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--k-space-3);
-  }
-
 
   /* The inline code chip (home, claim run, account). The gift card is the separate .k-code. */
   .k-code-chip {
@@ -195,95 +180,6 @@
     font-weight: 600;
   }
 
-  .k-home-counts {
-    display: grid;
-    gap: var(--k-space-4);
-    margin-block-start: var(--k-space-2);
-  }
-
-  @media (min-width: 48rem) {
-    .k-home-counts {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-
-  .k-home-count {
-    display: grid;
-    gap: var(--k-space-2);
-    align-content: start;
-    min-inline-size: 0;
-  }
-
-  .k-home-count-label {
-    color: var(--k-text-2);
-    font-size: var(--k-text-sm);
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-  }
-
-  :lang(ar) .k-home-count-label {
-    letter-spacing: 0;
-    text-transform: none;
-  }
-
-  .k-home-count-name {
-    color: var(--k-text);
-    font-weight: 600;
-    overflow-wrap: anywhere;
-  }
-
-  .k-home-count-none {
-    color: var(--k-text-2);
-  }
-
-  .k-home-count .k-cd {
-    inline-size: 100%;
-  }
-
-  .k-home-count .k-cd__tiles {
-    justify-content: flex-start;
-  }
-
-  .k-home-count .k-cd__unit {
-    font-size: var(--k-text-xs);
-    letter-spacing: 0.04em;
-    overflow-wrap: normal;
-  }
-
-  :lang(ar) .k-home-count .k-cd__unit {
-    letter-spacing: 0;
-  }
-
-  .k-home-count .k-cd__tile {
-    padding-inline: 0;
-  }
-
-  .k-home-figures .k-stat__value {
-    font-size: clamp(var(--k-text-xl), 5vw, var(--k-text-2xl));
-  }
-
-  .k-home-phase {
-    padding-block: var(--k-space-2);
-  }
-
-  .k-home-hero-link {
-    margin: 0;
-  }
-
-  /* --- KvK panel inside the hero --- */
-  .k-home-kvk {
-    display: grid;
-    gap: var(--k-space-3);
-    padding-block-start: var(--k-space-4);
-    border-block-start: 1px solid var(--k-line);
-  }
-
-  .k-home-kvk-title {
-    font-size: var(--k-text-lg);
-    font-weight: 650;
-  }
-
   .k-home-split-totals {
     display: flex;
     flex-wrap: wrap;
@@ -301,29 +197,6 @@
 
   .k-home-split-totals a:hover {
     text-decoration: underline;
-  }
-
-  .k-home-split {
-    display: flex;
-    gap: 3px;
-    block-size: 0.75rem;
-    direction: ltr;
-  }
-
-  .k-home-split-home,
-  .k-home-split-opp {
-    display: block;
-    block-size: 100%;
-    border-radius: var(--k-radius-pill);
-  }
-
-  .k-home-split-home {
-    background: var(--k-series-1);
-  }
-
-  .k-home-split-opp {
-    flex: 1;
-    background: var(--k-series-2);
   }
 
   .k-home-days {
@@ -383,7 +256,6 @@
     font-weight: 700;
     letter-spacing: -0.02em;
   }
-
 
   .k-home-gift-action {
     display: flex;
@@ -617,104 +489,6 @@
 
   .k-home-feed-icon[data-tone="info"] {
     --_tone: var(--k-info);
-  }
-
-  /* --- Tools --- */
-  .k-home-tiles {
-    display: grid;
-    gap: var(--k-space-3);
-    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
-  }
-
-  .k-home-tile {
-    --_tone: var(--k-accent);
-    display: grid;
-    justify-items: start;
-    gap: var(--k-space-2);
-    min-block-size: var(--k-tap);
-    padding: var(--k-space-3) var(--k-space-4);
-    border: 1px solid var(--k-line);
-    border-radius: var(--k-radius-md);
-    background: var(--k-surface);
-    color: var(--k-text);
-    font-weight: 600;
-    text-decoration: none;
-    transition:
-      border-color var(--k-dur-fast) var(--k-ease-out),
-      transform var(--k-dur-base) var(--k-ease-out);
-  }
-
-  .k-home-tile:hover {
-    border-color: var(--_tone);
-    transform: translateY(-2px);
-  }
-
-  .k-home-tile:focus-visible {
-    outline: var(--k-focus-width) solid var(--k-focus);
-    outline-offset: 2px;
-  }
-
-  .k-home-tile-icon {
-    display: grid;
-    place-items: center;
-    inline-size: 2.25rem;
-    block-size: 2.25rem;
-    border-radius: var(--k-radius-sm);
-    background: linear-gradient(135deg, color-mix(in srgb, var(--k-accent) 16%, var(--k-surface)), color-mix(in srgb, var(--k-accent-2) 16%, var(--k-surface)));
-  }
-
-  /* --- Kingdom and alliance fold --- */
-  .k-home-fold {
-    display: grid;
-    gap: var(--k-space-5);
-  }
-
-  @media (min-width: 64rem) {
-    .k-home-fold {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  .k-home-section {
-    display: grid;
-    gap: var(--k-space-4);
-    align-content: start;
-    min-inline-size: 0;
-  }
-
-  .k-home-swatch {
-    display: inline-block;
-    inline-size: 0.875rem;
-    block-size: 0.875rem;
-    border-radius: 50%;
-    background: var(--k-swatch, var(--k-series-1));
-  }
-
-  .k-home-members {
-    display: grid;
-    gap: var(--k-space-2);
-  }
-
-  .k-home-members-caption {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--k-space-3);
-  }
-
-  .k-home-meter {
-    --fill: 0%;
-    block-size: 0.5rem;
-    overflow: hidden;
-    border-radius: var(--k-radius-pill);
-    background: var(--k-line);
-  }
-
-  .k-home-meter-bar {
-    display: block;
-    inline-size: var(--fill);
-    block-size: 100%;
-    border-radius: inherit;
-    background: linear-gradient(90deg, var(--k-accent), var(--k-accent-2));
   }
 
   /* --- Chronicle strip --- */

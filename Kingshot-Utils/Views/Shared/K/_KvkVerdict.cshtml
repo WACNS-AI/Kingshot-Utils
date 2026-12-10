@@ -1,0 +1,120 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.Kvk
+@using Kingshot_Utils.Features.Insights
+@model KvkVm
+@*
+    The standing of a KvK in one line (S5-b): the verdict sentence when verdicts are on (ViewData["KvkVerdicts"], default on), else the two plain
+    facts (days won, total gap). Shared by the KvK page and Home's "KvK now" card so the two cannot disagree.
+*@
+@functions {
+    private static string Digits(long n) => n.ToString(CultureInfo.InvariantCulture);
+
+    /// <summary>One verdict part as text: its resource key with the typed args formatted in the visitor's culture. Null when a name it needs is missing.</summary>
+    private string? PartText(Verdict v)
+    {
+        string Arg(string name) => v.Args.TryGetValue(name, out var a) ? a?.ToString() ?? "" : "";
+        long Points() => v.Args.TryGetValue("points", out var a) && a is long n ? n : 0;
+        string Compact(long n) => Html.CompactPlain(n);
+        string When() => v.Args.TryGetValue("when", out var a) && a is TimeSpan t ? Span(t) : "";
+        switch (v.TextKey)
+        {
+            case "Kvk.Verdict.Theme":
+            {
+                var theme = L[Arg("theme")];
+                return theme.ResourceNotFound ? null : L[v.TextKey, theme.Value].Value;
+            }
+            case "Kvk.Verdict.Next":
+            {
+                var theme = L[Arg("theme")];
+                return theme.ResourceNotFound ? null : L[v.TextKey, Arg("numeral"), theme.Value, When()].Value;
+            }
+            case "Kvk.Verdict.NotStarted":
+                return L[v.TextKey, When()].Value;
+            case "Kvk.Verdict.Need" or "Kvk.Verdict.LeadingToday" or "Kvk.Verdict.Pace.Short" or "Kvk.Verdict.Pace.Ahead":
+                return L[v.TextKey, Compact(Points())].Value;
+            case "Kvk.Verdict.Started":
+                return L[v.TextKey].Value;
+            default:
+                return L[v.TextKey, Arg("w"), Arg("l")].Value;
+        }
+    }
+
+    /// <summary>A time left as "2 d 3 h", "5 h" or "40 min" (minutes under an hour; a finished wait reads "0 min").</summary>
+    private string Span(TimeSpan t)
+    {
+        if (t.TotalHours < 1)
+            return L["Kvk.Verdict.When.Minutes", Digits((long)Math.Ceiling(t.TotalMinutes))].Value;
+        if (t.TotalHours < 24)
+            return L["Kvk.Verdict.When.Hours", Digits((long)Math.Round(t.TotalHours))].Value;
+        return L["Kvk.Verdict.When.DaysHours", Digits((long)t.TotalDays), Digits(t.Hours)].Value;
+    }
+
+    private static string SeverityClass(VerdictSeverity s) => s switch
+    {
+        VerdictSeverity.Good => "good",
+        VerdictSeverity.Warn => "warn",
+        VerdictSeverity.Bad => "bad",
+        _ => "neutral",
+    };
+
+    private static string SeverityMark(VerdictSeverity s) => s switch
+    {
+        VerdictSeverity.Good => "▲",
+        VerdictSeverity.Warn => "!",
+        VerdictSeverity.Bad => "▼",
+        _ => "•",
+    };
+}
+        @if ((ViewData["KvkVerdicts"] as bool? ?? true) && !Model.Verdict.IsEmpty)
+        {
+            var verdict = Model.Verdict;
+            var first = true;
+            <p class="k-kvk-verdict" data-kvk-verdict aria-live="polite">
+                @foreach (var part in verdict.Parts)
+                {
+                    var text = PartText(part);
+                    if (text is null) { continue; }
+                    if (!first) { <span class="k-kvk-verdict__sep" aria-hidden="true">·</span> }
+                    <span class="k-kvk-part k-kvk-part--@SeverityClass(part.Severity)" data-verdict="@part.Id">
+                        <span class="k-kvk-part__mark" aria-hidden="true">@SeverityMark(part.Severity)</span>
+                        @if (first && part.TextKey is "Kvk.Verdict.Lead" or "Kvk.Verdict.Trail" or "Kvk.Verdict.Level")
+                        {
+                            <span>@L["Kvk.Verdict.Prefix"]</span>
+                        }
+                        <span>@text</span>
+                        @if (KvkVerdictBuilder.IsEstimate(part))
+                        {
+                            <span class="k-chip" title="@L["Kvk.Verdict.Estimate.Help"]" tabindex="0">@L["Kvk.Verdict.Estimate"]</span>
+                        }
+                    </span>
+                    first = false;
+                }
+                @if (verdict.ScoresAsOf is { } asOf)
+                {
+                    var around = L["Kvk.Verdict.AsOf", "\u0001"].Value.Split('\u0001');
+                    <span class="k-kvk-part__asof">@around[0]@Html.LocalTime(asOf.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture))@(around.Length > 1 ? around[1] : "")</span>
+                }
+            </p>
+        }
+        else if (Model.DaysEnded > 0 || Model.Lead is not null)
+        {
+            <p class="k-kvk-verdict" data-kvk-verdict>
+                @if (Model.DaysEnded > 0)
+                {
+                    <span>@L["Kvk.Tally", Model.DaysWon.ToString(CultureInfo.CurrentCulture), Model.DaysEnded.ToString(CultureInfo.CurrentCulture)]</span>
+                }
+                @if (Model.Lead is { } lead)
+                {
+                    <span class="k-kvk-verdict-lead k-kvk-verdict-lead--@(lead > 0 ? "ahead" : lead < 0 ? "behind" : "level")">
+                        @if (lead == 0)
+                        {
+                            @L["Kvk.Level"]
+                        }
+                        else
+                        {
+                            @L[lead > 0 ? "Kvk.Ahead" : "Kvk.Behind"] <span class="k-num" dir="ltr">@Html.CompactNumber(Math.Abs(lead))</span>
+                        }
+                    </span>
+                }
+            </p>
+        }

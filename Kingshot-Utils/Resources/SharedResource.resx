@@ -399,19 +399,9 @@
   <data name="Events.None" xml:space="preserve"><value>No events are listed for this kingdom.</value></data>
   <data name="Events.Starts" xml:space="preserve"><value>Starts</value></data>
   <data name="Events.Ends" xml:space="preserve"><value>Ends</value></data>
-  <data name="Home.SearchTitle" xml:space="preserve"><value>Look something up</value></data>
   <data name="Home.NotConfigured" xml:space="preserve"><value>No home kingdom has been chosen yet, so there is no dashboard to show. You can still search below.</value></data>
   <data name="Home.SetUpLink" xml:space="preserve"><value>Site owner: choose it in the admin area.</value></data>
-  <data name="Home.KvkSeason" xml:space="preserve"><value>KvK · Season {0}</value></data>
-  <data name="Home.OpenKvk" xml:space="preserve"><value>Full KvK board</value></data>
   <data name="Home.Power" xml:space="preserve"><value>Power</value></data>
-  <data name="Home.RankInKingdom" xml:space="preserve"><value>rank in the kingdom</value></data>
-  <data name="Home.RankOverall" xml:space="preserve"><value>rank among kingdoms</value></data>
-  <data name="Home.Kills" xml:space="preserve"><value>Kills</value></data>
-  <data name="Home.MembersOf" xml:space="preserve"><value>{0} of {1}</value></data>
-  <data name="Home.OpenAlliance" xml:space="preserve"><value>Roster and details</value></data>
-  <data name="Home.Players" xml:space="preserve"><value>Players</value></data>
-  <data name="Home.PowerGain7d" xml:space="preserve"><value>Power gain, 7 days</value></data>
   <data name="Home.OpenKingdom" xml:space="preserve"><value>Kingdom page</value></data>
   <data name="Event.alliance-brawl" xml:space="preserve"><value>Alliance Brawl</value></data>
   <data name="Event.alliance-championship" xml:space="preserve"><value>Alliance Championship</value></data>
@@ -2255,7 +2245,6 @@
   <data name="Home.Whose.Site" xml:space="preserve"><value>The site's home kingdom, {0}.</value></data>
   <data name="Home.Whose.Change" xml:space="preserve"><value>Change</value></data>
   <data name="Home.Whose.Set" xml:space="preserve"><value>Set your own</value></data>
-  <data name="Home.FindTitle" xml:space="preserve"><value>Find a player</value></data>
   <data name="Kvk.Tally" xml:space="preserve"><value>Won {0} of {1} prep days</value></data>
   <data name="Kvk.Ahead" xml:space="preserve"><value>Ahead by</value></data>
   <data name="Kvk.Behind" xml:space="preserve"><value>Behind by</value></data>
@@ -2324,11 +2313,7 @@
   <data name="Account.Error.playerid" xml:space="preserve"><value>That is not a governor ID. Enter the 5 to 12 digit number from your Governor Profile.</value></data>
   <data name="Account.Error.playernotfound" xml:space="preserve"><value>No governor with that ID was found. Check the number and try again.</value></data>
   <data name="Account.Error.playerheld" xml:space="preserve"><value>Another account has already linked that ID.</value></data>
-  <data name="Home.You.Title" xml:space="preserve"><value>Your player</value></data>
   <data name="Home.You.Id" xml:space="preserve"><value>ID</value></data>
-  <data name="Home.You.GiftCodes" xml:space="preserve"><value>Gift codes to redeem</value></data>
-  <data name="Home.You.Open" xml:space="preserve"><value>Open your profile</value></data>
-  <data name="Home.You.Link" xml:space="preserve"><value>Link your governor ID to see your own power and gift codes here.</value></data>
   <data name="Admin.History.Set.Linked" xml:space="preserve"><value>Snapshot every linked player daily (their 7-day change on Home)</value></data>
   <data name="Account.Error.claimsoff" xml:space="preserve"><value>Claims are closed right now. Contact the site owner.</value></data>
   <data name="Account.Error.claimfree" xml:space="preserve"><value>Nobody holds that ID any more. Link it directly.</value></data>
@@ -2694,24 +2679,8 @@
   <data name="HomeKc.Admin.ClaimMax" xml:space="preserve"><value>Codes per Claim click</value></data>
   <data name="HomeKc.Admin.ClaimMaxHelp" xml:space="preserve"><value>Claim on Home redeems at most this many codes at a time. 1 to 30.</value></data>
   <data name="Admin.Error.HomeFeedRange" xml:space="preserve"><value>Check the numbers: each must be inside the range shown.</value></data>
-  <data name="HomeKc.WarRoom" xml:space="preserve"><value>War Room</value></data>
-  <data name="HomeKc.Status.KvkPrep" xml:space="preserve"><value>KvK prep · day {0} of {1}</value></data>
-  <data name="HomeKc.Status.Next" xml:space="preserve"><value>Next up · {0}</value></data>
-  <data name="HomeKc.Status.Quiet" xml:space="preserve"><value>Nothing scheduled right now</value></data>
-  <data name="HomeKc.Sub.Matchup" xml:space="preserve"><value>Kingdom #{0} vs #{1}</value></data>
-  <data name="HomeKc.Sub.Bye" xml:space="preserve"><value>Kingdom #{0} · no opponent this round</value></data>
-  <data name="HomeKc.Sub.Kingdom" xml:space="preserve"><value>Kingdom #{0}</value></data>
-  <data name="HomeKc.Sub.Leading" xml:space="preserve"><value>leading {0} days to {1}</value></data>
-  <data name="HomeKc.Sub.Behind" xml:space="preserve"><value>behind {0} days to {1}</value></data>
-  <data name="HomeKc.Sub.Level" xml:space="preserve"><value>level, {0} days each</value></data>
-  <data name="HomeKc.Tile.Reset" xml:space="preserve"><value>Daily reset</value></data>
-  <data name="HomeKc.Tile.NextEvent" xml:space="preserve"><value>Next event</value></data>
-  <data name="HomeKc.Tile.KvkDay" xml:space="preserve"><value>KvK day {0}</value></data>
-  <data name="HomeKc.Tile.Then" xml:space="preserve"><value>Then</value></data>
-  <data name="HomeKc.Tile.None" xml:space="preserve"><value>None scheduled</value></data>
   <data name="HomeKc.Gift.Count.None" xml:space="preserve"><value>No active gift codes</value></data>
   <data name="HomeKc.Gift.Newest" xml:space="preserve"><value>Newest:</value></data>
-  <data name="HomeKc.Gift.ClaimFor" xml:space="preserve"><value>Claim for {0}</value></data>
   <data name="HomeKc.Gift.Get" xml:space="preserve"><value>Get codes</value></data>
   <data name="HomeKc.Gift.AllDone" xml:space="preserve"><value>All claimed</value></data>
   <data name="HomeKc.Gift.Result" xml:space="preserve"><value>Redeemed {0}, already had {1}.</value></data>
@@ -2731,11 +2700,6 @@
   <data name="HomeKc.Feed.Source.Watchlist" xml:space="preserve"><value>watchlist</value></data>
   <data name="HomeKc.Feed.Source.Roster" xml:space="preserve"><value>roster · signals, not login times</value></data>
   <data name="HomeKc.Age.Now" xml:space="preserve"><value>just now</value></data>
-  <data name="HomeKc.Tools.Title" xml:space="preserve"><value>Alliance tools</value></data>
-  <data name="HomeKc.Tool.Roster" xml:space="preserve"><value>Roster</value></data>
-  <data name="HomeKc.Tool.History" xml:space="preserve"><value>History</value></data>
-  <data name="HomeKc.Fold.Title" xml:space="preserve"><value>Your kingdom and alliance</value></data>
-  <data name="HomeKc.CalendarLink" xml:space="preserve"><value>Full calendar</value></data>
   <data name="HomeKc.Gift.Count.One" xml:space="preserve"><value>1 free gift code</value></data>
   <data name="HomeKc.Gift.Count.Two" xml:space="preserve"><value>{0} free gift codes</value></data>
   <data name="HomeKc.Gift.Count.Few" xml:space="preserve"><value>{0} free gift codes</value></data>
@@ -5718,6 +5682,15 @@ After it works you can change your name back.</value></data>
   <data name="Home.FullSchedule" xml:space="preserve"><value>Full schedule</value></data>
   <data name="Home.Live" xml:space="preserve"><value>Live</value></data>
   <data name="Home.Section.Failed" xml:space="preserve"><value>This part could not load right now. The rest of the page is fine.</value></data>
+  <data name="Home.Kvk.Title" xml:space="preserve"><value>KvK now</value></data>
+  <data name="Home.Kvk.Open" xml:space="preserve"><value>Open matchup</value></data>
+  <data name="Home.Kvk.SplitLabel" xml:space="preserve"><value>{0} {1}, {2} {3}</value></data>
+  <data name="Home.Kvk.Bye" xml:space="preserve"><value>Kingdom {0} has a bye this KvK.</value></data>
+  <data name="Home.Kvk.NoCopy" xml:space="preserve"><value>We do not collect KvK scores for Kingdom {0} automatically.</value></data>
+  <data name="Home.Kvk.NoCopy.Load" xml:space="preserve"><value>Open the matchup to load them</value></data>
+  <data name="Home.Kvk.Failed" xml:space="preserve"><value>KvK scores could not load right now. The rest of the page is fine.</value></data>
+  <data name="Settings.Def.home.kvk.show_days_after.Label" xml:space="preserve"><value>Days KvK now stays after the last prep day</value></data>
+  <data name="Settings.Def.home.kvk.show_days_after.Help" xml:space="preserve"><value>How many days the KvK now card stays on Home after the last prep day ended. 0 removes it as soon as the last day ends.</value></data>
   <data name="Feature.me.dashboard.Name" xml:space="preserve"><value>My Command (personal Home)</value></data>
   <data name="Feature.me.dashboard.Description" xml:space="preserve"><value>The personal Home: my player, my gift codes and the first-run link. Anyone without access gets the kingdom briefing instead.</value></data>
   <data name="Quota.Consumer.HomePage" xml:space="preserve"><value>Home page (My Command)</value></data>

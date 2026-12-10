@@ -20,7 +20,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Kingshot_Utils.Tests.Features;
 
-/// <summary>Home as the War Room: hero countdowns, gift card, intel feed, alliance tools and the folded kingdom block.</summary>
+/// <summary>Home's gift card, intel feed and first screen. The War Room, the alliance tool tiles and the kingdom fold are gone (S9-c).</summary>
 public class HomeDPageTests
 {
     private const string Gid = "123456789";
@@ -93,7 +93,7 @@ public class HomeDPageTests
     }
 
     [Fact]
-    public async Task Home_has_war_room_three_countdowns_and_split_bar()
+    public async Task The_War_Room_the_tool_tiles_and_the_kingdom_fold_are_gone()
     {
         using var f = FactoryWith(ConfiguredFake());
         await Configure(f);
@@ -101,37 +101,14 @@ public class HomeDPageTests
         var (status, html) = await GetAsync(f, "/");
 
         Assert.Equal(HttpStatusCode.OK, status);
-        Assert.Matches("<div class=\"k-card k-card--hero[^\"]*\"[^>]*id=\"war-room\"", html);
-        Assert.Equal(3, Regex.Count(html, "<time [^>]*data-k-countdown"));
-        Assert.Matches("class=\"k-home-split\" role=\"img\"", html);
-        Assert.Contains("#1241 ·", html);
-        Assert.Contains("#1305 ·", html);
-        Assert.Contains("<p class=\"k-home-split-totals\" dir=\"ltr\">", html);
-        // The daily reset countdown sits inside the reset hook and repeats (a period, never a reload); an event's start reloads once.
-        Assert.Matches("data-calendar-reset[\\s\\S]*?<time [^>]*data-k-countdown[^>]*data-repeat=\"86400\"[^>]*data-reload=\"0\"", html);
-        Assert.Equal(1, Regex.Count(html, "data-repeat=\""));
-    }
-
-    [Fact]
-    public async Task Prep_day_status_line_names_day_and_total()
-    {
-        var fake = ConfiguredFake();
-        var scores = TestFixtures.Load<KvkScoresDto>("kvk_scores.json");
-        fake.KvkScores.Returns(
-            scores with
-            {
-                Days = scores.Days!.Select(d => d.Day == 2 ? d with { Status = "In Progress" } : d).ToList(),
-            }
-        );
-        using var f = FactoryWith(fake);
-        await Configure(f);
-
-        var (_, html) = await GetAsync(f, "/");
-
-        Assert.Contains("KvK prep · day 2 of 5", html);
-        // The prep days are a phase bar: day 1 done, day 2 now, the rest next.
-        Assert.Equal(5, Regex.Count(html, "class=\"k-phase__step\""));
-        Assert.Matches("data-state=\"done\"[^>]*>[\\s\\S]*?Day 1[\\s\\S]*?data-state=\"now\" aria-current=\"step\"", html);
+        Assert.DoesNotContain("id=\"war-room\"", html);
+        Assert.DoesNotContain("data-section=\"war-room\"", html);
+        Assert.DoesNotContain("home-kingdom-fold", html);
+        Assert.DoesNotContain("class=\"k-home-tile\"", html);
+        Assert.DoesNotContain("data-calendar-reset", html);
+        Assert.DoesNotContain("k-home-count", html);
+        // A signed-out visitor has no kingdom of their own, so there is no KvK now card either.
+        Assert.DoesNotContain("data-section=\"kvk-now\"", html);
     }
 
     [Fact]
@@ -287,40 +264,6 @@ public class HomeDPageTests
     }
 
     [Fact]
-    public async Task Hidden_features_drop_their_tiles()
-    {
-        using var f = FactoryWith(ConfiguredFake());
-        await Configure(f);
-        var access = f.Services.GetRequiredService<FeatureAccessStore>();
-        await access.SaveAsync(BearHuntFeatures.View, "off");
-        await access.SaveAsync(HistoryFeatures.Watchlist, "off");
-
-        var (_, html) = await GetAsync(f, "/");
-
-        Assert.DoesNotContain("href=\"/bear-hunt\"", html);
-        Assert.DoesNotContain("href=\"/watchlist\"", html);
-        Assert.Contains("href=\"/sign-ups\"", html);
-        // Member activity is owner-only by default, so a guest's menu no longer lists it (it used to be a dead link).
-        Assert.DoesNotContain("href=\"/history/quiet\"", html);
-    }
-
-    [Fact]
-    public async Task Only_the_kvk_tile_remains_when_every_gated_tool_is_hidden_and_no_tag()
-    {
-        using var f = FactoryWith(ConfiguredFake());
-        await Configure(f, tag: null);
-        var access = f.Services.GetRequiredService<FeatureAccessStore>();
-        foreach (var key in new[] { BearHuntFeatures.View, EventFeatures.Signups, HistoryFeatures.Watchlist, HistoryFeatures.Quiet })
-            await access.SaveAsync(key, "off");
-
-        var (_, html) = await GetAsync(f, "/");
-
-        Assert.Single(Regex.Matches(html, "class=\"k-home-tile\""));
-        Assert.DoesNotContain("data-tone", html);
-        Assert.Contains("href=\"/kvk\"", html);
-    }
-
-    [Fact]
     public async Task Arabic_home_is_rtl_and_uses_arabic_copy()
     {
         using var f = FactoryWith(ConfiguredFake());
@@ -331,50 +274,8 @@ public class HomeDPageTests
 
         Assert.Equal(HttpStatusCode.OK, status);
         Assert.Contains("dir=\"rtl\"", html);
-        Assert.Contains("غرفة العمليات", html);
         Assert.Contains("موجز المعلومات", html);
-        Assert.Matches("<time [^>]*dir=\"ltr\"[^>]*data-k-countdown", html);
         Assert.Contains("<span class=\"k-code-chip\" dir=\"ltr\">GIFT01</span>", html);
-    }
-
-    [Fact]
-    public async Task Kingdom_and_alliance_fold_is_open_and_keeps_power_gain_stat()
-    {
-        using var f = FactoryWith(ConfiguredFake());
-        await Configure(f);
-
-        var (_, html) = await GetAsync(f, "/");
-
-        Assert.Matches("<details id=\"home-kingdom-fold\" class=\"k-fold\" open", html);
-        Assert.Contains("data-section=\"alliance\"", html);
-        Assert.Contains("data-section=\"kingdom\"", html);
-        Assert.Matches("data-stat=\"power-gain\"", html);
-    }
-
-    [Fact]
-    public async Task Retry_after_meta_still_emitted_for_pending_sections()
-    {
-        var fake = ConfiguredFake();
-        fake.Alliance.Result = new MightPulseResult<AllianceDto>(MightPulseStatus.Pending, RetryAfter: TimeSpan.FromSeconds(7));
-        using var f = FactoryWith(fake);
-        await Configure(f);
-
-        var (_, html) = await GetAsync(f, "/");
-
-        Assert.Contains("<meta name=\"retry-after\" content=\"7\"", html);
-    }
-
-    [Fact]
-    public async Task Full_calendar_link_shows_only_when_the_calendar_is_visible()
-    {
-        using var f = FactoryWith(ConfiguredFake());
-        await Configure(f);
-        var (_, shown) = await GetAsync(f, "/");
-        Assert.Contains("Full calendar", shown);
-
-        await f.Services.GetRequiredService<FeatureAccessStore>().SaveAsync(EventFeatures.Calendar, "off");
-        var (_, hidden) = await GetAsync(f, "/");
-        Assert.DoesNotContain("Full calendar", hidden);
     }
 
     [Fact]
@@ -396,31 +297,11 @@ public class HomeDPageTests
             "HomeKc.Age.Hours.Other",
             "HomeKc.Age.Days.One",
             "HomeKc.Age.Days.Other",
-            "HomeKc.WarRoom",
-            "HomeKc.Status.KvkPrep",
-            "HomeKc.Status.Next",
-            "HomeKc.Status.Quiet",
-            "HomeKc.Sub.Matchup",
-            "HomeKc.Sub.Bye",
-            "HomeKc.Sub.Kingdom",
-            "HomeKc.Sub.Leading",
-            "HomeKc.Sub.Behind",
-            "HomeKc.Sub.Level",
-            "HomeKc.Tile.Reset",
-            "HomeKc.Tile.NextEvent",
-            "HomeKc.Tile.KvkDay",
-            "HomeKc.Tile.Then",
-            "HomeKc.Tile.None",
             "HomeKc.Gift.Count.One",
             "HomeKc.Gift.Count.Other",
             "HomeKc.Gift.Count.None",
             "HomeKc.Gift.Stopped.Cap",
             "HomeKc.Gift.Stopped.NotEligible",
-            "HomeKc.Tools.Title",
-            "HomeKc.Tool.Roster",
-            "HomeKc.Tool.History",
-            "HomeKc.Fold.Title",
-            "HomeKc.CalendarLink",
         ];
         var en = ResxKeys("SharedResource.resx");
         var ar = ResxKeys("SharedResource.ar.resx");
