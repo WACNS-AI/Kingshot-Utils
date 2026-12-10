@@ -1,0 +1,38 @@
+@* One row of a change feed: an icon tile coloured by tone (the icon says what kind, the sentence says the rest), the sentence with its names
+   and numbers already isolated for direction, and the "as of" day at the inline end. Markup is the shared timeline component
+   .k-feed__row[data-tone] (css/v2/app/37-feed.css). Model: ChangeRowVm. *@
+@using System.Globalization
+@using Kingshot_Utils.Features.Intel.Changes
+@model ChangeRowVm
+<li class="k-feed__row" id="@Model.Anchor" data-tone="@Model.Tone">
+    <span class="k-feed__icon" aria-hidden="true">
+        <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+            @switch (Model.Icon)
+            {
+                case "up":
+                    <path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" />
+                    break;
+                case "down":
+                    <path d="M8 3v10M3.5 8.5 8 13l4.5-4.5" />
+                    break;
+                case "level":
+                    <path d="M3 13h10M5 10.5h6M7 8h2M8 3v2.5" />
+                    break;
+                case "name":
+                    <path d="M3 13h2.5L13 5.5 10.5 3 3 10.5zM9 4.5l2.5 2.5" />
+                    break;
+                case "alliance":
+                    <path d="M8 2.5 13 4.5v3.5c0 3-2 4.7-5 5.7-3-1-5-2.7-5-5.7V4.5z" />
+                    break;
+                default:
+                    <path d="M3 8h10M9.5 4.5 13 8l-3.5 3.5" />
+                    break;
+            }
+        </svg>
+    </span>
+    <span class="k-feed__text" dir="auto">@Model.Text</span>
+    @if (Model.ShowDay)
+    {
+        <time class="k-feed__time" datetime="@Model.Day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" dir="ltr">@Model.Day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)</time>
+    }
+</li>

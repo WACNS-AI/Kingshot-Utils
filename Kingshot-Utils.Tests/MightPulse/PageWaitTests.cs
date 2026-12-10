@@ -277,46 +277,12 @@ public class PageWaitTests
         Assert.Contains("<script type=\"module\" src=\"/js/features/poller.js?v=", body);
     }
 
-    private static readonly string RanksKey = new RanksResource(1241, "personal_power").Key;
-
     private async Task<Env> KingdomEnvAsync()
     {
         var e = new Env();
         e.Fake.Ranks.Returns(TestFixtures.Load<RanksDto>("ranks_personal_power.json"));
         await StoreAsync(e, new KingdomResource(1241), TestFixtures.Load<KingdomDetailDto>("kingdom_boards.json")!);
         return e;
-    }
-
-    [Fact]
-    public async Task A_kingdom_page_whose_ranks_are_still_fetching_shows_the_page_and_the_ranks_notice()
-    {
-        using var e = await KingdomEnvAsync();
-        var held = Gate();
-        e.Fake.Ranks.Gate = held.Task;
-
-        var page = e.GetAsync("/kingdoms/1241");
-        await e.RunOutTheBudgetAsync(() => e.Fake.Ranks.Calls > 0, page);
-        var res = await page;
-        var body = await res.Content.ReadAsStringAsync();
-
-        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
-        Assert.Contains("data-stat=\"power\"", body); // the page itself is there
-        Assert.DoesNotContain("data-block=\"concentration\"", body);
-        Assert.Contains("data-block=\"concentration-fetching\"", body);
-        Assert.Contains(Noticed(RanksKey), body); // the secondary resource's key, not the kingdom's
-        Assert.DoesNotContain(Noticed(new KingdomResource(1241).Key), body);
-        AssertReloadFallbacks(body);
-        Assert.False(held.Task.IsCompleted);
-
-        // When the ranks arrive, the next view has the section and no notice.
-        held.SetResult();
-        Assert.True(await Eventually.UntilAsync(() => !e.Lane.InFlight(RanksKey)));
-        var filled = await BodyAsync(e.GetAsync("/kingdoms/1241"));
-        Assert.Contains("data-block=\"concentration\"", filled);
-        Assert.DoesNotContain("data-fetching-key", filled);
-        Assert.DoesNotContain("data-problem", filled);
-        Assert.DoesNotContain("<meta name=\"retry-after\"", filled);
-        Assert.DoesNotContain("poller.js", filled);
     }
 
     [Fact]
@@ -333,15 +299,16 @@ public class PageWaitTests
     }
 
     [Fact]
-    public async Task A_kingdom_page_whose_ranks_failed_for_good_just_leaves_the_section_out()
+    public async Task A_kingdom_page_reads_its_concentration_from_the_kingdom_copy_and_makes_no_ranks_call()
     {
         using var e = await KingdomEnvAsync();
-        e.Fake.Ranks.Returns(MightPulseStatus.Unavailable);
+        e.Fake.Ranks.Returns(MightPulseStatus.Unavailable); // would have hidden the block before S4-f
 
         var body = await BodyAsync(e.GetAsync("/kingdoms/1241"));
 
         Assert.Contains("data-stat=\"power\"", body);
-        Assert.DoesNotContain("data-block=\"concentration", body);
+        Assert.Contains("data-block=\"concentration\"", body);
+        Assert.Equal(0, e.Fake.Ranks.Calls);
         Assert.DoesNotContain("data-fetching-key", body);
         Assert.DoesNotContain("data-problem", body);
     }

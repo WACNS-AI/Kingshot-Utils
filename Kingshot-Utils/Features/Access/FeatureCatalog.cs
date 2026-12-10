@@ -57,6 +57,8 @@ public static class FeatureCatalog
         new("schedule.view", "everyone", FeatureGroups.Tools),
         new("schedule.personal", "signed-in", FeatureGroups.Tools),
         new("history.view", "everyone", FeatureGroups.Intel),
+        // S4-d: the change feed on the player page (and its Show more page).
+        new("history.changes", "everyone", FeatureGroups.Intel),
         new("history.watchlist", "everyone", FeatureGroups.Intel),
         new("history.quiet", "owner", FeatureGroups.Intel),
         new("bearhunt.view", "everyone", FeatureGroups.Tools),

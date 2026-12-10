@@ -17,6 +17,7 @@ using Kingshot_Utils.Features.Home;
 using Kingshot_Utils.Features.Images;
 using Kingshot_Utils.Features.Insights;
 using Kingshot_Utils.Features.Intel.Changes;
+using Kingshot_Utils.Features.Intel.Profile;
 using Kingshot_Utils.Features.Intel.Troops;
 using Kingshot_Utils.Features.Kvk;
 using Kingshot_Utils.Features.Mood;
@@ -88,6 +89,7 @@ services.AddHistory();
 services.AddInsights();
 services.AddChanges();
 services.AddTroops();
+services.AddProfile();
 services.AddSiteJobs();
 services.AddSiteTraffic();
 
@@ -114,6 +116,7 @@ services.AddVerification(); // rename-code verification (S8-d); its sweep starts
 services.AddScoped<Kingshot_Utils.Features.Players.PlayerService>(); // the lookup services the player, alliance and kingdom pages read
 services.AddScoped<Kingshot_Utils.Features.Alliances.AllianceService>();
 services.AddScoped<Kingshot_Utils.Features.Kingdoms.KingdomService>();
+services.AddScoped<Kingshot_Utils.Features.Kingdoms.KingdomListStore>();
 services.AddKvk();
 services.AddHome();
 services.AddClaimRuns(); // its worker is the last hosted service

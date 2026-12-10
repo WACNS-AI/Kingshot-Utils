@@ -76,7 +76,7 @@ public class PlayerServiceTests
         Assert.Equal("Immortal's Flask", longFei.ExclusiveGear?.Name);
         Assert.Equal(10, longFei.ExclusiveGear?.Level);
         Assert.Equal(4, longFei.Gear.Count);
-        Assert.Equal(new HeroGearVm("Helmet", "Champion's Helm", 119, 12, "Red Gear", true), longFei.Gear[0]);
+        Assert.Equal(new HeroGearVm("Helmet", "Champion's Helm", 119, 12, "Red Gear", true) { Quality = 5 }, longFei.Gear[0]);
         Assert.Null(p.Heroes.Single(h => h.Name == "Amane").ExclusiveGear);
     }
 
