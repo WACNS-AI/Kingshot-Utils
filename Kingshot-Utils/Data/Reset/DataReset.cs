@@ -105,6 +105,7 @@ public static class DataGroups
         "event_types",
         "schedule_mappings",
         "changelog_entries",
+        "feature_use", // the usage baseline of stage 1: a reset of the logs must not erase it
         // Privacy
         "player_removals",
         "player_removal_requests",
