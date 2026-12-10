@@ -1,57 +1,74 @@
 @using System.Globalization
-@using System.Net
+@using Kingshot_Utils.Components
 @using Kingshot_Utils.Features.Access
-@using Kingshot_Utils.Features.Home
 @using Kingshot_Utils.Features.GiftCodes
+@using Kingshot_Utils.Features.Home
 @using Kingshot_Utils.Localization
-@model (Kingshot_Utils.Features.Home.GiftCardVm Gift, string Label)
+@model (Kingshot_Utils.Features.GiftCodes.GiftCardVm Card, Kingshot_Utils.Features.Home.ClaimAllResult? Notice, int PollSeconds)
 @inject IAccessService Access
 @{ PageModules.Use(Context, PageModules.ClaimRun); }
 @*
-    The gift card: how many codes are active, the newest one, and the claim. A claim form only for an approved, registered
-    governor with redeeming on; every other visitor gets a link to the gift codes page. The visitor's latest claim run
-    shows while it is active (a live progress line the page script keeps current) and for a few minutes after it ends
-    (its result). The root carries the run's id and status for that script.
+    The gift card (S9 section 4.6): the same answer as "My panel" on /gift-codes, because both come from IGiftCardBuilder (one eligibility rule, one list
+    of reasons). A ring of claimed over active codes, what is left to claim, the newest code, and Claim all through K/_ActionWithReason (a refusal says why
+    and what to do next). The visitor's latest claim run shows while it is active (a progress line the page script keeps current) and for a few minutes
+    after it ends (its result). The root carries the run's id and status for that script.
 *@
 @{
-    var gift = Model.Gift;
+    var card = Model.Card;
     var canRedeem = await Access.GateAsync(GiftCodeFeatures.Redeem, Context.RequestAborted) is not FeatureGate.Hidden;
-    var run = gift.Run;
-    var claim = run is { Active: false } ? run.Totals : run is null ? gift.Notice : null;
-    var countText = gift.ActiveCount == 0
+    var run = card.Run;
+    var claim = run is { Active: false } ? run.Result : run is null ? Model.Notice : null;
+    var personal = card.State is GiftPanelState.Registered or GiftPanelState.Paused;
+    var countText = card.Active == 0
         ? L["HomeKc.Gift.Count.None"].Value
-        : L[Plural.Key("HomeKc.Gift.Count", (int)Math.Min(gift.ActiveCount, int.MaxValue)), gift.ActiveCount.ToString(CultureInfo.CurrentCulture)].Value;
+        : L[Plural.Key("HomeKc.Gift.Count", card.Active), card.Active.ToString(CultureInfo.CurrentCulture)].Value;
 }
 <k-card kind="glass" class="k-home-panel k-home-gift" id="gift-card" aria-labelledby="gift-card-title"
-        data-claim-run="@run?.Id" data-claim-status="@run?.Status" data-poll-seconds="@gift.PollSeconds">
+        data-claim-run="@run?.Id" data-claim-status="@run?.Status" data-poll-seconds="@Model.PollSeconds" data-gift-state="@card.State.ToString().ToLowerInvariant()">
     <h2 id="gift-card-title" class="k-home-title">@L["Nav.GiftCodes"]</h2>
-    <p class="k-home-gift-count"><span class="k-home-gift-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="24" height="24" focusable="false"><path d="M3 10h18v10H3zM3 10l2-5h14l2 5M12 5v15M9 14h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-    </span> <span>@countText</span></p>
-    @if (gift.NewestCode is { } newest)
-    {
-        <p class="k-home-meta">@L["HomeKc.Gift.Newest"] <span class="k-code-chip" dir="ltr">@newest</span><partial name="K/_CopyButton" model="newest" /></p>
-    }
+    <div class="k-home-gift-body">
+        @if (personal && card.Active > 0)
+        {
+            var ringLabel = L["Home.Gift.RingLabel", card.Claimed.ToString(CultureInfo.CurrentCulture), card.Active.ToString(CultureInfo.CurrentCulture)].Value;
+            <partial name="K/_Ring" model='new KRingVm(100.0 * Math.Min(card.Claimed, card.Active) / card.Active, card.Claimed.ToString(CultureInfo.InvariantCulture) + "/" + card.Active.ToString(CultureInfo.InvariantCulture), L["Home.Gift.RingSmall"].Value, ringLabel, 72, 1)' />
+        }
+        <div class="k-home-gift-text">
+            <p class="k-home-gift-count"><span>@countText</span></p>
+            @if (personal && card.Active > 0)
+            {
+                @if (card.ToClaim > 0)
+                {
+                    <p class="k-home-meta" data-gift-left>@L[Plural.Key("Home.Gift.Left", card.ToClaim), card.ToClaim.ToString(CultureInfo.CurrentCulture)]</p>
+                }
+                else
+                {
+                    <p class="k-home-meta" data-gift-left>@L["HomeKc.Gift.AllDone"]</p>
+                }
+            }
+            @if (card.Newest is { } newest)
+            {
+                <p class="k-home-meta">@L["HomeKc.Gift.Newest"] <span class="k-code-chip" dir="ltr">@newest.Code</span><partial name="K/_CopyButton" model="newest.Code" /></p>
+            }
+        </div>
+    </div>
     <div class="k-home-gift-action">
         @if (run is { Active: true })
         {
             <div class="k-home-claim" role="status" data-claim-progress data-progress-text="@L["Home.Claim.Progress"].Value">
-                <p>@L["Home.Claim.Progress", run.Codes.Count(c => c.Result is not null).ToString(CultureInfo.CurrentCulture), run.Codes.Count.ToString(CultureInfo.CurrentCulture)]</p>
+                <p>@L["Home.Claim.Progress", run.Done.ToString(CultureInfo.CurrentCulture), run.Total.ToString(CultureInfo.CurrentCulture)]</p>
             </div>
             <k-button kind="glass" data-claim-reload hidden>@L["Problem.Reload"]</k-button>
         }
-        else if (gift.Case == ClaimCase.Ready && canRedeem)
+        else if (canRedeem)
         {
-            @if (gift.ToRedeem is 0)
+            <partial name="K/_ActionWithReason" model="card.ClaimAll" />
+            @if (card.ClaimAll.Allowed && card.MaxPerRun > 0)
             {
-                <p class="k-home-meta">@L["HomeKc.Gift.AllDone"] <a href="/gift-codes">@L["HomeKc.Gift.AttentionLink"]</a></p>
+                <p class="k-home-meta" data-claim-hint>@L["Home.Gift.Hint", card.MaxPerRun.ToString(CultureInfo.CurrentCulture)]</p>
             }
-            else
+            else if (!card.ClaimAll.Allowed)
             {
-                <form method="post" action="/home/claim">
-                    @Html.AntiForgeryToken()
-                    <k-button type="submit">@Html.Raw(string.Format(CultureInfo.CurrentCulture, L["HomeKc.Gift.ClaimFor"].Value, $"<bdi>{WebUtility.HtmlEncode(Model.Label)}</bdi>"))</k-button>
-                </form>
+                <p class="k-home-meta">@L["Home.Gift.OneByOne"] <a href="/gift-codes">@L["HomeKc.Gift.AttentionLink"]</a></p>
             }
         }
         else
@@ -65,7 +82,7 @@
         {
             ClaimStop.Paused => L["HomeKc.Gift.Stopped.Paused"].Value,
             ClaimStop.Postponed => L["HomeKc.Gift.Stopped.Postponed"].Value,
-            ClaimStop.CapReached => L["HomeKc.Gift.Stopped.Cap", gift.ClaimCap.ToString(CultureInfo.CurrentCulture)].Value,
+            ClaimStop.CapReached => L["HomeKc.Gift.Stopped.Cap", card.MaxPerRun.ToString(CultureInfo.CurrentCulture)].Value,
             ClaimStop.NotEligible => L["HomeKc.Gift.Stopped.NotEligible"].Value,
             ClaimStop.Busy => L["HomeKc.Gift.Stopped.Busy"].Value,
             _ => null,

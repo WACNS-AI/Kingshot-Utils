@@ -9,6 +9,8 @@ public static class HomeServiceCollectionExtensions
         services.AddScoped<HomeService>();
         services.AddScoped<HomeClaimService>();
         services.AddScoped<HomeFeedService>();
+        services.AddScoped<MyCommandService>();
+        services.AddScoped<IMyCommand>(sp => sp.GetRequiredService<MyCommandService>());
         return services;
     }
 }

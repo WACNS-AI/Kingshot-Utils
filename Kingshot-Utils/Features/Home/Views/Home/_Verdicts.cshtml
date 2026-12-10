@@ -1,0 +1,27 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.Home
+@using Kingshot_Utils.Features.Insights
+@model IReadOnlyList<Verdict>
+@*
+    Verdict lines (S2's Verdict list as short sentences): a glyph, the severity in words for a screen reader, the sentence. Severity is never colour alone.
+    A projection says "If the current pace holds" under it. The sentences come from the insight engine's own text keys.
+*@
+@if (Model.Count > 0)
+{
+    <ul class="k-home-verdicts" data-home-verdicts>
+        @foreach (var v in Model)
+        {
+            var glyph = v.Severity switch { VerdictSeverity.Good => "▲", VerdictSeverity.Warn => "!", VerdictSeverity.Bad => "▼", _ => "●" };
+            <li class="k-home-verdict" data-severity="@v.Severity.ToString().ToLowerInvariant()" data-verdict="@v.Id">
+                <span class="k-home-verdict__glyph" aria-hidden="true">@glyph</span>
+                <span class="k-sr">@L[HomeVerdictText.SeverityKey(v.Severity)].Value</span>
+                <span class="k-home-verdict__text">@HomeVerdictText.Render(L, v, CultureInfo.CurrentCulture)
+                    @if (v.TextKey == "Insight.Project.Pass")
+                    {
+                        <small class="k-home-verdict__note">@L["Insight.Project.Note"]</small>
+                    }
+                </span>
+            </li>
+        }
+    </ul>
+}

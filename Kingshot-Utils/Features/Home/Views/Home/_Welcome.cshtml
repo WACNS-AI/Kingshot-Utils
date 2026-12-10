@@ -1,0 +1,76 @@
+@using System.Globalization
+@using Kingshot_Utils.Components
+@using Kingshot_Utils.Features.Home
+@model MyCommandVm
+@inject Kingshot_Utils.Features.Accounts.CurrentVisitor Visitor
+@*
+    The first screen when no kingdom is known (Welcome, fix plan 2.10) and the owner's set-up screen (NotConfigured): the hero, one field for the
+    kingdom, the public gift codes, the daily reset and the search. Nothing here calls the game API. The owner also sees the set-up notice above it.
+*@
+@{
+    var chronicle = ViewData[ChronicleItem.ViewDataKey] as IReadOnlyList<ChronicleItem>;
+    var welcome = Model.Page.Welcome;
+}
+<div class="k-home k-welcome" data-state="not-configured" data-welcome>
+    @if (Visitor.IsOwner)
+    {
+        <partial name="K/_Notice" model='new KNoticeVm("info", L["Home.NotConfigured"].Value, "/admin", L["Home.SetUpLink"].Value)' />
+    }
+
+    <k-card kind="hero" class="k-home-hero k-welcome-hero" aria-labelledby="welcome-title" data-welcome-hero>
+        <h1 id="welcome-title" class="k-home-hero-title" dir="auto">@L["Home.Welcome.Title"]</h1>
+        <p class="k-home-sub">@L["Home.Welcome.Lede"]</p>
+        <form class="k-welcome-go" method="get" action="/kingdoms/go" role="search" data-welcome-kingdom>
+            <k-field label="@L["Home.Welcome.Kingdom"]">
+                <input id="home-kingdom" name="kid" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" dir="ltr" maxlength="12" required />
+            </k-field>
+            <k-button type="submit">@L["Home.Welcome.Open"]</k-button>
+        </form>
+    </k-card>
+
+    @* The chronicle comes after the page's h1 (reading order: the Welcome title, then the chronicle's h2). *@
+    @if (chronicle is { Count: > 0 } && !Context.Items.ContainsKey(ChronicleItem.ShownItem))
+    {
+        <partial name="K/_Chronicle" model="chronicle" />
+    }
+
+    <div class="k-welcome-row">
+        @if (welcome is { Codes.Count: > 0 })
+        {
+            <k-card kind="glass" class="k-home-panel k-welcome-codes" aria-labelledby="welcome-codes-title" data-welcome-codes>
+                <h2 id="welcome-codes-title" class="k-home-title">@L["Nav.GiftCodes"]</h2>
+                <ul class="k-welcome-code-list">
+                    @foreach (var code in welcome.Codes)
+                    {
+                        <li><span class="k-code-chip" dir="ltr">@code</span><partial name="K/_CopyButton" model="code" /></li>
+                    }
+                </ul>
+                <k-button kind="glass" href="/gift-codes">@L["Home.Welcome.AllCodes"]</k-button>
+            </k-card>
+        }
+        @if (welcome is not null)
+        {
+            <k-card kind="glass" class="k-home-panel k-welcome-reset" aria-labelledby="welcome-reset-title" data-welcome-reset>
+                <h2 id="welcome-reset-title" class="k-home-title">@L["Home.Welcome.Reset"]</h2>
+                <partial name="K/_Countdown" model='new KCountdownVm(welcome.NextResetUtc, true, L["Home.Welcome.Reset"].Value, Kingshot_Utils.Features.Events.GameCalendarService.ResetPeriodSeconds, false, false)' />
+                @if (welcome.NextEventName is { } nextName && welcome.NextEventUtc is { } nextAt)
+                {
+                    <p class="k-home-meta" data-welcome-next>
+                        @L["Home.Welcome.NextEvent", EventNames.Display(L, nextName)]
+                        <time datetime="@nextAt.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture)" data-local="both" dir="ltr">@nextAt.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) UTC</time>
+                    </p>
+                }
+            </k-card>
+        }
+    </div>
+
+    <k-card kind="glass" class="k-home-panel" aria-labelledby="welcome-search-title" data-welcome-search>
+        <h2 id="welcome-search-title" class="k-home-title">@L["Home.Welcome.SearchTitle"]</h2>
+        <form class="k-home-form" method="get" action="/intel" role="search">
+            <k-field label="@L["Home.Welcome.SearchLabel"]">
+                <input id="home-search" name="q" type="search" autocomplete="off" spellcheck="false" dir="auto" maxlength="100" required />
+            </k-field>
+            <k-button type="submit" kind="glass">@L["Search.Submit"]</k-button>
+        </form>
+    </k-card>
+</div>

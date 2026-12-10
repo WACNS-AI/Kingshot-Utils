@@ -1,13 +1,13 @@
-using Kingshot_Utils.Features.Privacy;
 using System.Globalization;
 using Kingshot_Utils.Features.Access;
-using Kingshot_Utils.Features.Entry;
 using Kingshot_Utils.Features.Accounts;
-using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.Alliances;
+using Kingshot_Utils.Features.Entry;
+using Kingshot_Utils.Features.Events;
+using Kingshot_Utils.Features.GiftCodes;
 using Kingshot_Utils.Features.Kingdoms;
 using Kingshot_Utils.Features.Kvk;
-using Kingshot_Utils.Features.GiftCodes;
+using Kingshot_Utils.Features.Privacy;
 using Kingshot_Utils.Localization;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.Settings;
@@ -45,10 +45,13 @@ public sealed class HomeService(
     Schedule.IScheduleService? schedule = null
 )
 {
-    public async Task<HomeVm> GetAsync(CancellationToken ct)
+    /// <param name="ct">Cancellation.</param>
+    /// <param name="includeYou">False when the page draws "My player" from <see cref="IMyCommand"/> instead: the legacy "you" section (a live profile read) is then skipped.</param>
+    /// <param name="welcomeOnly">True when the page is the Welcome (or set-up) mode: only the first-screen facts are built, whatever kingdom the visitor's device remembers.</param>
+    public async Task<HomeVm> GetAsync(CancellationToken ct, bool includeYou = true, bool welcomeOnly = false)
     {
-        if (await ResolveAsync(ct) is not { } home)
-            return await WelcomeAsync(ct);
+        if (welcomeOnly || await ResolveAsync(ct) is not { } home)
+            return await WelcomeAsync(ct, includeYou);
 
         var kid = home.Kid;
         var tag = home.Tag;
@@ -59,10 +62,19 @@ public sealed class HomeService(
         var kingdomTask = Guard("kingdom", async () => Map(await kingdoms.GetAsync(kid, ct), Summarize));
         var kvkTask = Guard("kvk", () => kvk.GetAsync(kid, ct));
         var now = time.GetUtcNow();
-        var eventsTask = Guard("events", async () => Map(await events.GetAsync(kid, ct), e => UpcomingEvents.Select(e, now, catalog.ValueOf(HomeSettings.UpcomingEventsShown))));
-        var youTask = YouAsync(ct);
+        var eventsTask = Guard(
+            "events",
+            async () =>
+                Map(await events.GetAsync(kid, ct), e => UpcomingEvents.Select(e, now, catalog.ValueOf(HomeSettings.UpcomingEventsShown)))
+        );
+        var youTask = includeYou ? YouAsync(ct) : Task.FromResult<PageResult<YouVm>?>(null);
         var calendarTask = CalendarAsync(ct);
-        var feedTask = feed is null ? Task.FromResult<IReadOnlyList<FeedItemVm>?>(null) : Optional("feed", () => feed.GetAsync(new HomeChoice(home.Kid, home.Tag, home.Personal, home.Source == EntrySource.Remembered), ct));
+        var feedTask = feed is null
+            ? Task.FromResult<IReadOnlyList<FeedItemVm>?>(null)
+            : Optional(
+                "feed",
+                () => feed.GetAsync(new HomeChoice(home.Kid, home.Tag, home.Personal, home.Source == EntrySource.Remembered), ct)
+            );
         var giftTask = GiftAsync(ct);
         var siteTask = settings is null ? Task.FromResult<SiteSettings?>(null) : Optional("settings", () => settings.GetAsync(ct));
 
@@ -128,7 +140,9 @@ public sealed class HomeService(
     private async Task<(int Kid, string? Tag, bool Personal, EntrySource Source)?> ResolveAsync(CancellationToken ct)
     {
         if (entry is null)
-            return await homes.ResolveAsync(ct) is { } h ? (h.Kid, h.Tag, h.Personal, h.Personal ? EntrySource.Personal : EntrySource.Site) : null;
+            return await homes.ResolveAsync(ct) is { } h
+                ? (h.Kid, h.Tag, h.Personal, h.Personal ? EntrySource.Personal : EntrySource.Site)
+                : null;
 
         if (await entry.KingdomAsync(ct) is not { } k)
             return null;
@@ -142,7 +156,7 @@ public sealed class HomeService(
     /// <see cref="SiteSettings.WelcomeCodesShown"/> active gift codes when the list is visible, the daily reset and the next scheduled event.
     /// Nothing here calls the game API. A section that fails is left out.
     /// </summary>
-    private async Task<HomeVm> WelcomeAsync(CancellationToken ct)
+    private async Task<HomeVm> WelcomeAsync(CancellationToken ct, bool includeYou)
     {
         var now = time.GetUtcNow().UtcDateTime;
         var site = settings is null ? null : await Optional("settings", () => settings.GetAsync(ct));
@@ -150,8 +164,17 @@ public sealed class HomeService(
 
         IReadOnlyList<string> codes = [];
         long active = 0;
-        var shown = Math.Clamp(site?.WelcomeCodesShown ?? new SiteSettings().WelcomeCodesShown, SiteSettings.MinWelcomeCodesShown, SiteSettings.MaxWelcomeCodesShown);
-        if (giftCodes is not null && access is not null && shown > 0 && await Optional("gift access", () => access.CanAsync(GiftCodeFeatures.List, ct)))
+        var shown = Math.Clamp(
+            site?.WelcomeCodesShown ?? new SiteSettings().WelcomeCodesShown,
+            SiteSettings.MinWelcomeCodesShown,
+            SiteSettings.MaxWelcomeCodesShown
+        );
+        if (
+            giftCodes is not null
+            && access is not null
+            && shown > 0
+            && await Optional("gift access", () => access.CanAsync(GiftCodeFeatures.List, ct))
+        )
         {
             var head = await Optional("welcome codes", () => giftCodes.ActiveHeadAsync(shown, ct));
             if (head.Newest is { } newest)
@@ -164,7 +187,12 @@ public sealed class HomeService(
         var (calendarVisible, calendarVm) = await CalendarAsync(ct);
         var next = calendarVm?.Items.FirstOrDefault(i => i.EndsUtc > now);
         var welcome = new WelcomeVm(codes, active, calendarVm?.NextResetUtc ?? nextReset, next?.Name, next?.StartsUtc);
-        return HomeVm.NotConfigured with { You = await YouAsync(ct), Welcome = welcome, CalendarVisible = calendarVisible };
+        return HomeVm.NotConfigured with
+        {
+            You = includeYou ? await YouAsync(ct) : null,
+            Welcome = welcome,
+            CalendarVisible = calendarVisible,
+        };
     }
 
     /// <summary>
@@ -175,7 +203,9 @@ public sealed class HomeService(
     {
         if (schedule is null)
             return [];
-        HashSet<Schedule.ScheduleKind> kinds = ownerEvents ? [Schedule.ScheduleKind.ApiEvent, Schedule.ScheduleKind.OwnerEvent] : [Schedule.ScheduleKind.ApiEvent];
+        HashSet<Schedule.ScheduleKind> kinds = ownerEvents
+            ? [Schedule.ScheduleKind.ApiEvent, Schedule.ScheduleKind.OwnerEvent]
+            : [Schedule.ScheduleKind.ApiEvent];
         // The owner's events keep their own window (the calendar days setting); the game's calendar reaches as far as the schedule allows.
         var ownerDays = Math.Max(1, (await (settings?.GetAsync(ct) ?? Task.FromResult<SiteSettings?>(null)))?.EventCalendarDays ?? 7);
         var ownerUntil = nowUtc.AddDays(ownerDays);
@@ -264,7 +294,11 @@ public sealed class HomeService(
         if (privacy is not null && await privacy.IsOptedOutAsync(gid, gid, ct))
             return null;
 
-        var page = await Guard("you", async () => Map(await players.GetProfileAsync(gid, ct), p => YouVm.From(gid, p, catalog.ValueOf(KingdomSettings.PowerBoardSlug))));
+        var page = await Guard(
+            "you",
+            async () =>
+                Map(await players.GetProfileAsync(gid, ct), p => YouVm.From(gid, p, catalog.ValueOf(KingdomSettings.PowerBoardSlug)))
+        );
         var you = page.Model ?? new YouVm(gid);
         try
         {

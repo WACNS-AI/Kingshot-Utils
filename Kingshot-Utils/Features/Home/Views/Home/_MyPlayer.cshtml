@@ -1,0 +1,140 @@
+@using System.Globalization
+@using Kingshot_Utils.Components
+@using Kingshot_Utils.Features.Home
+@using Kingshot_Utils.Features.Insights
+@using Kingshot_Utils.Localization
+@model Section<MyPlayerVm>
+@*
+    My player (S9 section 4.3): the linked player from the stored copy and the insight engine, never a live read. Head with the age of the copy, the
+    identity row with the percentile ring, three tiles (power with its 7-day trend, rank in the alliance, 30 days), the verdict lines and the Advisor's
+    next step. Every state has its own words: failed, not read yet, opted out, thin history. A number that is not known says so; none is invented.
+*@
+@functions {
+    private static string Inv(long n) => n.ToString(CultureInfo.InvariantCulture);
+
+    private static string Signed(double pct) => (pct >= 0 ? "+" : "−") + Math.Abs(pct).ToString("0.#", CultureInfo.CurrentCulture) + "%";
+
+    private string Plain(long? value) => value is { } v ? Html.CompactPlain(v) : L["NotAvailable"].Value;
+}
+@{
+    var p = Model.Model;
+}
+<k-card kind="glass" class="k-home-panel k-home-me" data-section="my-player" data-state="@Model.State.ToString().ToLowerInvariant()" aria-labelledby="home-me-title">
+    <div class="k-home-head">
+        <h2 id="home-me-title" class="k-home-title">@L["Home.Me.Title"]</h2>
+        @if (p?.DataTime is { } at && !p.OptedOut)
+        {
+            var minutes = (int)Math.Max(0, (DateTimeOffset.UtcNow - at).TotalMinutes);
+            <span class="k-home-muted" data-home-age data-stale="@(p.Stale ? "true" : "false")">
+                @DataAgeText.Updated(L, minutes)@(p.Stale ? " " + L["Home.Me.MayBeOld"].Value : "")
+            </span>
+        }
+    </div>
+
+    @if (Model.State == SectionState.Failed || p is null)
+    {
+        <p class="k-home-muted" data-home-failed>@L["Home.Me.Failed"]</p>
+    }
+    else if (p.OptedOut)
+    {
+        <partial name="K/_Notice" model='new KNoticeVm("info", L["Home.Me.OptedOut", p.GovernorId].Value, "/account/privacy", L["Home.Me.PrivacyLink"].Value)' />
+    }
+    else
+    {
+        var roleChip = p.AllianceTag is { } tag ? Html.AllianceTag(tag) : null;
+        <div class="k-home-who" data-home-who>
+            <partial name="K/_Avatar" model="new KAvatarVm(p.AvatarUrl, p.Name ?? p.GovernorId, 56)" />
+            <div class="k-home-who-text">
+                <p class="k-home-name">
+                    <a href="/players/@p.GovernorId">
+                        @if (p.Name is not null)
+                        {
+                            @Html.GameName(p.Name)
+                        }
+                        else
+                        {
+                            <span dir="ltr">@p.GovernorId</span>
+                        }
+                    </a>
+                    @if (roleChip is not null)
+                    {
+                        <span class="k-chip" dir="ltr">@roleChip@(p.RoleRank > 0 ? " R" + Inv(p.RoleRank) : "")</span>
+                    }
+                </p>
+                <p class="k-home-muted">
+                    <span>@L["Home.You.Id"] <span dir="ltr" class="k-num">@p.GovernorId</span></span>
+                    @if (p.Kid is { } kid)
+                    {
+                        <span> · <a href="/kingdoms/@Inv(kid)">@L["Players.KingdomLink", Inv(kid)]</a></span>
+                    }
+                </p>
+            </div>
+            @if (p.Ring is { } ring)
+            {
+                var ringKid = Inv(ring.Kid);
+                var label = ring.Top ? L["Home.Me.RingLabelTop", Inv(ring.Number), ringKid].Value : L["Home.Me.RingLabelAbove", Inv(ring.Number), ringKid].Value;
+                var small = ring.Top ? L["Home.Me.RingTop", ringKid].Value : L["Home.Me.RingAbove", ringKid].Value;
+                <partial name="K/_Ring" model="new KRingVm(ring.Value, ring.Big, small, label, 88, 1)" />
+            }
+            else if (p.OutsideTop100)
+            {
+                <span class="k-chip" data-home-outside>@L["Home.Me.Outside"]</span>
+            }
+        </div>
+
+        @if (p.NotRead)
+        {
+            <p class="k-home-muted" data-home-not-read>@L["Home.Me.NotRead"]</p>
+        }
+        else
+        {
+            var power7 = p.Power7dPct is { } d7 ? Signed(d7) + " 7d" : null;
+            var rankValue = p.AllianceRank is { } rank ? "#" + Inv(rank) : null;
+            <div class="k-home-tiles" data-home-tiles>
+                <partial name="K/_Stat" model='new KStatVm(L["Home.Power"].Value, Plain(p.Power), power7, p.Power7dPct is { } s7 ? Math.Sign(s7) : 0, p.Spark.Count > 1 ? p.Spark : null)' />
+                @if (rankValue is not null)
+                {
+                    <partial name="K/_Stat" model='new KStatVm(L["Home.Me.InAlliance"].Value, rankValue, L["Home.Me.Of", Inv(p.AllianceCount ?? 0), p.AllianceTag ?? ""].Value, 0, null)' />
+                }
+                else
+                {
+                    <partial name="K/_Stat" model='new KStatVm(L["Home.Me.InAlliance"].Value, "–", L["Home.Me.NoAlliance"].Value, 0, null)' />
+                }
+                @{
+                    var kidText = p.Kid is { } kk ? Inv(kk) : "";
+                    var thirty = p.Rel30 switch
+                    {
+                        RelLabel.Faster => L["Home.Me.Faster", kidText].Value,
+                        RelLabel.Slower => L["Home.Me.Slower", kidText].Value,
+                        RelLabel.Inline => L["Home.Me.Inline", kidText].Value,
+                        _ => L["Home.Me.Plain"].Value,
+                    };
+                }
+                <partial name="K/_Stat" model='new KStatVm(L["Home.Me.ThirtyDays"].Value, p.Pct30 is { } d30 ? Signed(d30) : L["NotAvailable"].Value, p.Pct30 is null ? null : thirty, p.Pct30 is { } s30 ? Math.Sign(s30) : 0, null)' />
+            </div>
+
+            @if (p.Thin)
+            {
+                <p class="k-home-muted" data-home-thin>@L["Insight.Trend.Unknown", Inv(p.StoredDays)]</p>
+            }
+            else
+            {
+                <partial name="_Verdicts" model="p.Verdicts" />
+            }
+        }
+
+        @if (p.Advisor is { } advisor)
+        {
+            <div class="k-home-advisor" data-home-advisor>
+                @if (advisor.NextAction is { } next)
+                {
+                    <partial name="K/_Notice" model='new KNoticeVm("info", L["Home.Advisor.Next"].Value + " " + next + (advisor.FollowUp is { Length: > 0 } follow ? " " + follow : ""), "/advisor", L["Home.Advisor.Open"].Value)' />
+                }
+                else
+                {
+                    <partial name="K/_Notice" model='new KNoticeVm("info", L["Home.Advisor.Start"].Value, "/advisor", L["Home.Advisor.Open"].Value)' />
+                }
+            </div>
+        }
+    }
+</k-card>
