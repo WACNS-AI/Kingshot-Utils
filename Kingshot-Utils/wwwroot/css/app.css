@@ -5495,6 +5495,35 @@
       grid-column: 1 / -1;
     }
 
+    /* The sort bar is one scrolling line (six sortable heads would wrap to two) and the roster's two buttons share one line,
+       so the first member row stays in the first screen. */
+    .k-ally-roster.k-table--stack thead tr {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .k-ally-roster.k-table--stack thead th {
+      flex: none;
+    }
+
+    .k-ally-roster-head {
+      margin-block-start: var(--k-space-2);
+    }
+
+    .k-ally-roster-actions {
+      inline-size: 100%;
+      flex-wrap: nowrap;
+    }
+
+    .k-ally-roster-actions > * {
+      flex: 1 1 0;
+      min-inline-size: 0;
+      justify-content: center;
+      padding-inline: var(--k-space-2);
+      font-size: var(--k-text-sm);
+    }
+
     .k-ally-roster.k-table--stack tbody td {
       padding-block: var(--k-space-1);
     }

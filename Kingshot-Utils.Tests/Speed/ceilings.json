@@ -264,6 +264,10 @@
     "ms": 250
   },
   "alliances/{kid:int}/{tag}": {
+    "queries": 7,
+    "ms": 250
+  },
+  "alliances/{kid:int}/{tag}/roster.csv": {
     "queries": 3,
     "ms": 250
   },

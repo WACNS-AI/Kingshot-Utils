@@ -167,8 +167,8 @@ public class HistoryPagesTests(HistorySite env) : IClassFixture<HistorySite>, IA
         var (status, html) = await env.GetAsync("/alliances/1241/NAM?tab=history");
 
         Assert.Equal(HttpStatusCode.OK, status);
-        Assert.Matches("data-joined[^>]*>.*Newbie", html);
-        Assert.Matches("data-left[^>]*>.*Gone", html);
+        Assert.Matches(new Regex("data-joined[^>]*>.*Newbie", RegexOptions.Singleline), html);
+        Assert.Matches(new Regex("data-left[^>]*>.*Gone", RegexOptions.Singleline), html);
 
         // Growth tab: gainers and stallers for each window, and the possibly inactive members the old history fold listed.
         var (growthStatus, growth) = await env.GetAsync("/alliances/1241/NAM?tab=growth");

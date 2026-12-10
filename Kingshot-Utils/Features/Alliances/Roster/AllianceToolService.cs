@@ -69,12 +69,13 @@ public sealed class AllianceToolService(
 
         var span = Math.Max(7, Math.Max(o.JoinedBadgeDays, o.PulseWindowDays)) + tol + 1;
         var series = await Safe(() => store.PowerOfAsync(uids, today.AddDays(-span), ct), new Dictionary<long, IReadOnlyList<Point>>());
-        var firstDay = await Safe<IReadOnlyDictionary<long, DateOnly>?>(() => store.FirstDayOfAsync(uids, ct), null);
         var tiers = who.TiersAllowed && uids.Count > 0
             ? await Safe(() => troops.GetManyAsync(uids, ct), new Dictionary<long, StoredTroops>())
             : new Dictionary<long, StoredTroops>();
         var quiet = who.QuietAllowed ? await Safe(() => QuietGovernorsAsync(a, ct), null) : null;
         var (joined, baselineRoster) = await Safe(() => JoinedAsync(a, o.JoinedBadgeDays, today, ct), (new HashSet<long>(), false));
+        // Only the joined players need their earliest stored day (nobody else can be New), so most pages skip this read.
+        var firstDay = baselineRoster && joined.Count > 0 ? await Safe<IReadOnlyDictionary<long, DateOnly>?>(() => store.FirstDayOfAsync(joined, ct), null) : null;
 
         var rows = new List<AllianceMemberVm>(a.Roster.Count);
         var pulseMembers = new List<PulseMember>();

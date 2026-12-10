@@ -157,7 +157,7 @@ public class AlliancesPagesTests
 
         var (_, html) = await GetAsync(f, "/alliances/1241/NAM?sort=name&dir=asc");
 
-        var roster = html[html.IndexOf("k-ally-roster", StringComparison.Ordinal)..];
+        var roster = html[html.IndexOf("k-ally-member", StringComparison.Ordinal)..];
         var names = new[] { "Artshort~THAi", "Eukato", "goldenbass", "KungfuQwerty", "MooTato" };
         var positions = names.Select(n => roster.IndexOf(n, StringComparison.Ordinal)).ToList();
         Assert.All(positions, p => Assert.True(p >= 0));
@@ -192,7 +192,7 @@ public class AlliancesPagesTests
     public async Task History_tab_link_keeps_an_encoded_tag()
     {
         var fake = new FakeMightPulseClient();
-        fake.Alliance.Returns(Full());
+        fake.Alliance.Returns(Full() with { Tag = "A#B", Info = Full().Info! with { Abbr = "A#B" } });
         using var f = FactoryWith(fake);
 
         var (_, closed) = await GetAsync(f, "/alliances/1241/A%23B");
