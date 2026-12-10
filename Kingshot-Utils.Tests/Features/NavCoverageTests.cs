@@ -39,6 +39,7 @@ public class NavCoverageTests
         "sign-ups/{code}/lineup/qr.svg",
         "intel/suggest",
         "intel/recents",
+        "notifications/push/config", // JSON for the Notifications page's push card (S6-4)
     ];
 
     /// <summary>Pages of the Me menu (or reached from it): they mark no tab on purpose.</summary>
