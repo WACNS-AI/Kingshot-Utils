@@ -14,9 +14,12 @@ public sealed record DayStripChipVm(string Title, string Clock, string Iso, bool
 /// <summary>
 /// What the header strip draws for one request (spec S7 section 4.2). <see cref="Countdown"/> is null when the reset block is off.
 /// <see cref="Chips"/> is empty when nothing is on today; <see cref="Extra"/> counts the items past <c>strip.max_items</c>, up to the probe.
+/// <see cref="ShowToday"/> is false when there is no game calendar data to speak for (no kingdom, no kind asked, the read failed, or a
+/// source failed and nothing came back): the strip then shows the reset block alone rather than claim "No events today".
 /// </summary>
 public sealed record DayStripVm(
     KCountdownVm? Countdown,
+    bool ShowToday,
     string ResetUtcLabel,
     IReadOnlyList<DayStripChipVm> Chips,
     int Extra,
@@ -57,9 +60,10 @@ public sealed class DayStripBuilder(
         var maxItems = await settings.GetAsync(DayStripSettings.MaxItems, ct);
         var kinds = await settings.GetAsync(DayStripSettings.IncludeKinds, ct);
 
-        var items = request.Kid is { } kid
+        var found = request.Kid is { } kid
             ? await ItemsAsync(kid, request.Culture, now, next, kinds, maxItems + DayStripSettings.MoreProbe, ct)
-            : [];
+            : null;
+        var items = found ?? [];
         if (!showReset && items.Count == 0)
             return null;
 
@@ -87,6 +91,7 @@ public sealed class DayStripBuilder(
 
         return new DayStripVm(
             countdown,
+            found is not null,
             siteSettings.GameDailyResetUtc + " UTC",
             chips,
             Math.Max(0, items.Count - maxItems),
@@ -116,7 +121,10 @@ public sealed class DayStripBuilder(
         return false;
     }
 
-    private async Task<IReadOnlyList<ScheduleItem>> ItemsAsync(
+    private sealed record CachedItems(IReadOnlyList<ScheduleItem>? Items);
+
+    /// <summary>Today's live and upcoming items, or null when there is no data to speak for (see <see cref="DayStripVm.ShowToday"/>).</summary>
+    private async Task<IReadOnlyList<ScheduleItem>?> ItemsAsync(
         int kid,
         string culture,
         DateTime now,
@@ -132,7 +140,7 @@ public sealed class DayStripBuilder(
             .Select(t => ScheduleSettings.KindTokens[t])
             .ToHashSet();
         if (kinds.Count == 0 || next <= now)
-            return [];
+            return null;
 
         var seconds = await settings.GetAsync(DayStripSettings.CacheSeconds, ct);
         var key = string.Join(
@@ -144,22 +152,24 @@ public sealed class DayStripBuilder(
             limit.ToString(CultureInfo.InvariantCulture),
             string.Join(',', kinds.OrderBy(k => k))
         );
-        if (cache.TryGetValue(key, out IReadOnlyList<ScheduleItem>? cached) && cached is not null)
-            return cached;
+        if (cache.TryGetValue(key, out CachedItems? cached) && cached is not null)
+            return cached.Items;
 
-        IReadOnlyList<ScheduleItem> found;
+        IReadOnlyList<ScheduleItem>? found;
         try
         {
             var result = await schedule.GetAsync(new ScheduleQuery(now, next, kinds, kid, Limit: limit), ct);
-            found = result.Items.Where(i => i.State is ScheduleState.Live or ScheduleState.Upcoming).ToList();
+            var shown = result.Items.Where(i => i.State is ScheduleState.Live or ScheduleState.Upcoming).ToList();
+            // A source failed and nothing came back: unknown, not "no events".
+            found = result.Partial && shown.Count == 0 ? null : shown;
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             log.LogWarning(ex, "Header strip schedule unavailable; rendering the reset block alone");
-            return [];
+            return null;
         }
 
-        cache.Set(key, found, TimeSpan.FromSeconds(seconds));
+        cache.Set(key, new CachedItems(found), TimeSpan.FromSeconds(seconds));
         return found;
     }
 }
