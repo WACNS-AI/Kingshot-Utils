@@ -99,6 +99,10 @@
     "queries": 14,
     "ms": 250
   },
+  "admin/notifications/push": {
+    "queries": 14,
+    "ms": 250
+  },
   "admin/notifications/log": {
     "queries": 14,
     "ms": 250
