@@ -43,8 +43,8 @@ public class HomeController(IMyCommand command, HomeClaimService claim, Governor
             "not-eligible" => new ClaimAllResult(0, 0, 0, ClaimStop.NotEligible),
             _ => null,
         };
-        if (notice is not null && vm.Page.Gift is { } gift)
-            vm = vm with { Page = vm.Page with { Gift = gift with { Notice = notice } } };
+        if (notice is not null)
+            vm = vm with { ClaimNotice = notice };
         // A page with a person's data on it (or a claim run's progress) must never come from a browser or proxy cache.
         if (vm.Me.IsSignedIn || vm.Gift.Model?.Run is not null)
             Response.Headers.CacheControl = "private, no-store";
@@ -98,7 +98,11 @@ public class HomeController(IMyCommand command, HomeClaimService claim, Governor
         return Redirect("/?link=pick&q=" + Uri.EscapeDataString(text));
     }
 
-    private static string DigitsOf(string text) => new(text.Where(char.IsAsciiDigit).Take(12).ToArray());
+    /// <summary>The ID as the shared parser reads it (Arabic-Indic digits and spaces included), so the redirect keeps it; else the ASCII digits typed.</summary>
+    private static string DigitsOf(string text) =>
+        Kingshot_Utils.Features.Input.IdParsing.TryParseGovernorId(text, out var id) && id.Length <= 12 && id.All(char.IsAsciiDigit)
+            ? id
+            : new(text.Where(char.IsAsciiDigit).Take(12).ToArray());
 
     /// <summary>
     /// Starts a claim run for the codes an approved governor has not redeemed yet and answers at once; the Home card then

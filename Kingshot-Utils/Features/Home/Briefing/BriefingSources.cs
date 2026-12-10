@@ -242,6 +242,10 @@ public sealed class SignupBriefingSource(
 {
     public BriefKind Kind => BriefKind.Signup;
 
+    /// <summary>A join card is offered only while sign-ups are open for the event and there is a place or a waitlist to take.</summary>
+    public static bool CanJoin(SignupSummary? summary) =>
+        summary is { Open: true } && (summary.Cap is not { } cap || summary.InCount < cap || summary.WaitlistAllowed);
+
     public async Task<IReadOnlyList<BriefCandidate>> GetAsync(BriefingContext ctx, CancellationToken ct)
     {
         if (!await access.CanAsync(EventFeatures.Signups, ct))
@@ -286,8 +290,10 @@ public sealed class SignupBriefingSource(
                 continue;
             var close = BriefingText.AsUtc(ev.DeadlineUtc);
             var summary = summaries.GetValueOrDefault(id);
-            var meta = summary is null ? null
-                : summary.Cap is { } cap ? l["Home.Brief.Signup.Places", summary.InCount, cap].Value
+            // Not joinable (sign-ups closed or disabled for this type, or full with no waitlist): no card.
+            if (!CanJoin(summary))
+                continue;
+            var meta = summary.Cap is { } cap ? l["Home.Brief.Signup.Places", summary.InCount, cap].Value
                 : l["Home.Brief.Signup.PlacesOpen", summary.InCount].Value;
             var card = new KBriefCardVm(
                 "/sign-ups/" + ev.Code,
@@ -330,7 +336,7 @@ public sealed class EventBriefingSource(IAccessService access, IStringLocalizer<
                 ? l["Home.Brief.Event.TitleLive", name].Value
                 : l["Home.Brief.Event.Title", name, BriefingText.Relative(l, start - ctx.Now)].Value;
             var card = new KBriefCardVm(
-                "/schedule?view=today",
+                "/events",
                 "info",
                 l["Home.Brief.Event.Top", name, BriefingText.Utc(start)].Value,
                 title,

@@ -159,7 +159,14 @@ public sealed record MyCommandVm(
     bool MovedNotice,
     HomeVm Page,
     BriefingVm? Briefing = null
-);
+)
+{
+    /// <summary>What a claim press that started no run said (<c>?claim=none|not-eligible</c>), shown on the gift card whatever the legacy page built.</summary>
+    public ClaimAllResult? ClaimNotice { get; init; }
+
+    /// <summary>How often the page follows an active claim run (the owner's <c>ClaimPollSeconds</c>).</summary>
+    public int ClaimPollSeconds { get; init; } = 2;
+}
 
 public interface IMyCommand
 {

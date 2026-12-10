@@ -167,7 +167,7 @@ public sealed class BriefingService(
             {
                 var start = BriefingText.AsUtc(next.StartsUtc);
                 nextText = l["Home.Brief.Empty.Next", BriefSource.Title(l, next), BriefingText.Local(start, ctx.Me), BriefingText.Utc(start)].Value;
-                nextHref = "/schedule";
+                nextHref = "/events";
             }
         }
         else

@@ -1,6 +1,7 @@
 using System.Globalization;
 using Kingshot_Utils.Components;
 using Kingshot_Utils.Features.Access;
+using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.Home;
 using Kingshot_Utils.Features.Insights;
 using Kingshot_Utils.Features.Kvk;
@@ -517,4 +518,16 @@ public class BriefingTests
         foreach (var kind in Enum.GetValues<BriefKind>())
             Assert.True(english.ContainsKey("Admin.Brief.Kind." + HomeSettings.Name(kind)), kind.ToString());
     }
+
+    [Theory]
+    [InlineData(true, 3, 10, false, true)]
+    [InlineData(true, 10, 10, false, false)]
+    [InlineData(true, 10, 10, true, true)]
+    [InlineData(true, 50, null, false, true)]
+    [InlineData(false, 0, 10, true, false)]
+    public void A_join_card_needs_open_signups_and_a_place_or_a_waitlist(bool open, int inCount, int? cap, bool waitlist, bool expected) =>
+        Assert.Equal(expected, SignupBriefingSource.CanJoin(new SignupSummary(1, inCount, 0, cap, open, waitlist, null, null)));
+
+    [Fact]
+    public void No_summary_means_no_join_card() => Assert.False(SignupBriefingSource.CanJoin(null));
 }

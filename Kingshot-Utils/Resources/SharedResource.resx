@@ -3967,6 +3967,9 @@
   <data name="Insight.Rel.Slower" xml:space="preserve"><value>slower than the kingdom median ({pts} points)</value></data>
   <data name="Insight.Rel.Inline" xml:space="preserve"><value>in line with the kingdom</value></data>
   <data name="Insight.Pct.Top" xml:space="preserve"><value>Top {top}% of Kingdom {kid} by {metric}</value></data>
+  <data name="Insight.Metric.power" xml:space="preserve"><value>power</value></data>
+  <data name="Insight.Metric.kills" xml:space="preserve"><value>kills</value></data>
+  <data name="Insight.Metric.tc_level" xml:space="preserve"><value>Town Center level</value></data>
   <data name="Insight.Pct.Above" xml:space="preserve"><value>Above {pct}% of players in Kingdom {kid}</value></data>
   <data name="Insight.Pct.Outside" xml:space="preserve"><value>Outside the top 100 of Kingdom {kid}</value></data>
   <data name="Insight.Pct.Basis" xml:space="preserve"><value>Based on {n} of {total} players we track.</value></data>
@@ -3987,6 +3990,9 @@
   <data name="Insight.Compare.Even" xml:space="preserve"><value>Even fight</value></data>
   <data name="Insight.Compare.Favoured" xml:space="preserve"><value>{name} favoured by power and active members</value></data>
   <data name="Insight.Lead" xml:space="preserve"><value>We lead {home}–{opp}</value></data>
+  <data name="Insight.Metric.power" xml:space="preserve"><value>power</value></data>
+  <data name="Insight.Metric.kills" xml:space="preserve"><value>kills</value></data>
+  <data name="Insight.Metric.tc_level" xml:space="preserve"><value>town center level</value></data>
   <!-- Insights: feature keys (S2-3) -->
   <data name="Feature.insights.verdicts.Name" xml:space="preserve"><value>Verdict lines</value></data>
   <data name="Feature.insights.verdicts.Description" xml:space="preserve"><value>Short verdict lines and sparklines on player, alliance and kingdom pages.</value></data>
@@ -5676,6 +5682,7 @@ After it works you can change your name back.</value></data>
   <data name="Home.Me.Of" xml:space="preserve"><value>of {0} in {1}</value></data>
   <data name="Home.Me.NoAlliance" xml:space="preserve"><value>No alliance</value></data>
   <data name="Home.Me.ThirtyDays" xml:space="preserve"><value>30 days</value></data>
+  <data name="Home.Me.Power7d" xml:space="preserve"><value>{0} 7d</value></data>
   <data name="Home.Me.Faster" xml:space="preserve"><value>faster than K{0} median</value></data>
   <data name="Home.Me.Slower" xml:space="preserve"><value>slower than K{0} median</value></data>
   <data name="Home.Me.Inline" xml:space="preserve"><value>in line with K{0}</value></data>
