@@ -6382,6 +6382,10 @@
   <data name="Privacy.Store.key_device_hint.What" xml:space="preserve"><value>معرّف لاعبك واسمه محفوظان في هذا المتصفح.</value></data>
   <data name="Privacy.Store.key_device_hint.Why" xml:space="preserve"><value>لإظهار لاعبك فوراً قبل تحميل الصفحة.</value></data>
   <data name="Privacy.Store.key_device_hint.Remove" xml:space="preserve"><value>امسح من متصفحك أو سجّل الخروج.</value></data>
+  <data name="Privacy.Store.key_strip_hidden.Name" xml:space="preserve"><value>إخفاء الشريط العلوي</value></data>
+  <data name="Privacy.Store.key_strip_hidden.What" xml:space="preserve"><value>وقت إخفائك للشريط العلوي، محفوظ في هذا المتصفح.</value></data>
+  <data name="Privacy.Store.key_strip_hidden.Why" xml:space="preserve"><value>لإبقاء الشريط مخفياً عدد الساعات التي يحددها الموقع ثم إظهاره من جديد.</value></data>
+  <data name="Privacy.Store.key_strip_hidden.Remove" xml:space="preserve"><value>امسح من متصفحك، ولا يبقى له أثر بعد انقضاء تلك الساعات.</value></data>
   <data name="Privacy.Store.key_recents.Name" xml:space="preserve"><value>عمليات البحث الأخيرة على هذا الجهاز</value></data>
   <data name="Privacy.Store.key_recents.What" xml:space="preserve"><value>آخر ما بحثت عنه محفوظ في هذا المتصفح.</value></data>
   <data name="Privacy.Store.key_recents.Why" xml:space="preserve"><value>لعرضها من جديد في البحث.</value></data>
