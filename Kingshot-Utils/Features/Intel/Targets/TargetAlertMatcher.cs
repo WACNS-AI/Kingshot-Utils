@@ -124,6 +124,9 @@ public sealed class TargetAlertMatcher(
                 var delta = after - before;
                 foreach (var target in group)
                 {
+                    // A move from before the member began following the kingdom is not news to them (the scan looks back a few days).
+                    if (target.CreatedUtc is { } followed && cur.Day < DateOnly.FromDateTime(followed))
+                        continue;
                     var kind = TargetAlertRules.EvaluateKingdomMove(target, pct, pctDefault);
                     if (kind == 0 || !await store.InsertKingdomAlertAsync(target.UserId, target.Id, cur.Day, pct, delta, now, ct).ConfigureAwait(false))
                         continue;

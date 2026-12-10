@@ -13,7 +13,7 @@ public sealed record AlertTracked(IReadOnlySet<long> Uids, IReadOnlySet<long> Ai
 public sealed class TargetAlertStore(IMySqlDb db)
 {
     private const string TargetColumns =
-        "id AS Id, user_id AS UserId, kind AS Kind, target_key AS TargetKey, uid AS Uid, aid AS Aid, kid AS Kid, alert_pct AS AlertPct, alert_mask AS AlertMask";
+        "id AS Id, user_id AS UserId, kind AS Kind, target_key AS TargetKey, uid AS Uid, aid AS Aid, kid AS Kid, alert_pct AS AlertPct, alert_mask AS AlertMask, created_utc AS CreatedUtc";
 
     private sealed class TargetRowDto
     {
@@ -26,10 +26,11 @@ public sealed class TargetAlertStore(IMySqlDb db)
         public int? Kid { get; set; }
         public decimal? AlertPct { get; set; }
         public int AlertMask { get; set; }
+        public DateTime? CreatedUtc { get; set; }
     }
 
     private static AlertTarget Shape(TargetRowDto r) =>
-        new(r.Id, r.UserId, TargetKeys.ParseKind(r.Kind) ?? TargetKind.Player, r.TargetKey, r.Uid, r.Aid, r.Kid, r.AlertPct, r.AlertMask);
+        new(r.Id, r.UserId, TargetKeys.ParseKind(r.Kind) ?? TargetKind.Player, r.TargetKey, r.Uid, r.Aid, r.Kid, r.AlertPct, r.AlertMask, r.CreatedUtc);
 
     private sealed class TrackedDto
     {

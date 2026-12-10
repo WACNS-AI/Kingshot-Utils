@@ -4,7 +4,7 @@ using Kingshot_Utils.Features.Intel.Changes;
 namespace Kingshot_Utils.Features.Intel.Targets;
 
 /// <summary>A target as the alert matcher reads it: who it follows, and the member's own alert rules (<c>alert_pct</c>, <c>alert_mask</c>).</summary>
-public sealed record AlertTarget(long Id, long UserId, TargetKind Kind, string Key, long? Uid, long? Aid, int? Kid, decimal? AlertPct, int AlertMask);
+public sealed record AlertTarget(long Id, long UserId, TargetKind Kind, string Key, long? Uid, long? Aid, int? Kid, decimal? AlertPct, int AlertMask, DateTime? CreatedUtc = null);
 
 /// <summary>A member's alert rules for one target, as the edit sheet shows them. <see cref="Pct"/> null means the site default.</summary>
 public sealed record TargetAlertSetting(decimal? Pct, int Mask)
