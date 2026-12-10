@@ -154,6 +154,13 @@ public sealed class ProfileExtrasService(
         if (shown.Count == 0)
             return [];
         var latest = await Safe<IReadOnlyDictionary<long, (long? GovernorId, string? Name, long? Power, long? AllianceAid, DateOnly Day)>>(() => history.LatestAsync(shown.Select(n => n.Uid).ToList(), ct), new Dictionary<long, (long? GovernorId, string? Name, long? Power, long? AllianceAid, DateOnly Day)>());
+        // The removal list may hold only the governor ID: check again with both IDs once the stored copy names it.
+        shown = await privacy.FilterAsync(
+            shown,
+            n => new PlayerRef(latest.TryGetValue(n.Uid, out var r) && r.GovernorId is > 0 ? r.GovernorId.Value.ToString(CultureInfo.InvariantCulture) : null, n.Uid.ToString(CultureInfo.InvariantCulture)),
+            PrivacySurface.Profile,
+            ct
+        );
         return shown
             .Select(n =>
             {
@@ -227,6 +234,7 @@ public sealed class ProfileExtrasService(
             {
                 FeatureGate.NeedsSignIn or FeatureGate.Preview => new BadgeVm("shield-gate", l["Profile.Shield.SignIn"].Value, null, "/signin", "muted"),
                 FeatureGate.NeedsLink or FeatureGate.NeedsVerification => new BadgeVm("shield-gate", l["Profile.Shield.Verify"].Value, null, "/account#acct-player", "muted"),
+                FeatureGate.NeedsPlan => new BadgeVm("shield-gate", l["Profile.Shield.Plan"].Value, null, "/plans", "muted"),
                 _ => null,
             };
         }
@@ -370,7 +378,7 @@ public sealed class ProfileExtrasService(
         var take = settings.Current(ProfileSettings.ChangesShown);
         var rows = await VisibleAsync(await Safe(() => feed.ForPlayerAsync(uid, before, take + 1, ct), []), ct);
         var shown = rows.Take(take).ToList();
-        return new ChangeFeedVm(shown, rows.Count > take ? shown[^1].Id : null, false, 0);
+        return new ChangeFeedVm(shown, rows.Count > take ? shown[^1].Id : null, false, settings.Current(ChangeSettings.KeepDays));
     }
 
     /// <summary>"Moved city" rows say where a player is, so they are drawn only for a visitor who may see the location (spec S4 §4.3).</summary>

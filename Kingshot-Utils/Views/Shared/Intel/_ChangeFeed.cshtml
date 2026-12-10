@@ -15,7 +15,7 @@
 }
 else if (groups.Count == 0)
 {
-    <p class="k-feed__note" data-feed="empty">@L["Change.Feed.Empty"]</p>
+    <p class="k-feed__note" data-feed="empty">@(Model.Feed.WindowDays > 0 ? L["Change.Feed.EmptyWindow", Model.Feed.WindowDays.ToString(System.Globalization.CultureInfo.CurrentCulture)].Value : L["Change.Feed.Empty"].Value)</p>
 }
 else
 {

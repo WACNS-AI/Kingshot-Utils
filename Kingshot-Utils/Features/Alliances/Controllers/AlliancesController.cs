@@ -1,9 +1,9 @@
-using Kingshot_Utils.Features.Privacy;
 using Kingshot_Utils.Features.Access;
 using Kingshot_Utils.Features.Alliances;
 using Kingshot_Utils.Features.Alliances.Roster;
 using Kingshot_Utils.Features.History;
 using Kingshot_Utils.Features.Input;
+using Kingshot_Utils.Features.Privacy;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.Paging;
 using Kingshot_Utils.Settings;
@@ -21,6 +21,7 @@ public sealed class AlliancesController(
     ISiteSettingsService settings,
     Kingshot_Utils.Features.Privacy.IPlayerPrivacy privacy,
     Kingshot_Utils.Features.Access.Preview.PreviewBuilder preview,
+    Kingshot_Utils.Features.Insights.IInsightEngine insights,
     AllianceToolService tools,
     ISettings catalog,
     Microsoft.Extensions.Localization.IStringLocalizer<Kingshot_Utils.SharedResource> localizer
@@ -31,7 +32,13 @@ public sealed class AlliancesController(
     {
         if (!TryParseSide(a, out var sideA) || !TryParseSide(b, out var sideB))
         {
-            return Redirect("/intel/compare?type=alliances&bad=1&a=" + Uri.EscapeDataString(a ?? "") + "&b=" + Uri.EscapeDataString(b ?? "") + "#compare-a");
+            return Redirect(
+                "/intel/compare?type=alliances&bad=1&a="
+                    + Uri.EscapeDataString(a ?? "")
+                    + "&b="
+                    + Uri.EscapeDataString(b ?? "")
+                    + "#compare-a"
+            );
         }
 
         var page = await alliances.CompareAsync(sideA, sideB, ct);
@@ -60,17 +67,22 @@ public sealed class AlliancesController(
         )
         {
             // Not a kingdom and tag the site can parse: the Intel page searches the text.
-            return Redirect("/intel?type=alliances&q=" + Uri.EscapeDataString(kid.ToString(System.Globalization.CultureInfo.InvariantCulture) + " " + tag));
+            return Redirect(
+                "/intel?type=alliances&q="
+                    + Uri.EscapeDataString(kid.ToString(System.Globalization.CultureInfo.InvariantCulture) + " " + tag)
+            );
         }
 
         var data = await alliances.GetAsync(kingdom, parsedTag, ct);
         // A signed-out visitor at the preview level gets the header and the card, never the roster.
         if (Kingshot_Utils.Features.Access.Preview.PreviewMode.IsOn(HttpContext))
         {
-            return View(
-                "~/Views/Shared/PreviewPage.cshtml",
-                data.Model is { } found ? preview.Alliance(found) : preview.AllianceNotStored(kingdom, parsedTag)
-            );
+            if (data.Model is not { } found)
+                return View("~/Views/Shared/PreviewPage.cshtml", preview.AllianceNotStored(kingdom, parsedTag));
+            // The best stored verdict lines for this alliance (stored data only; the engine makes no MightPulse call).
+            var insight = await insights.AllianceAsync(kingdom, parsedTag, ct);
+            var lines = await preview.VerdictsAsync(insight.Verdicts, access, ct);
+            return View("~/Views/Shared/PreviewPage.cshtml", preview.Alliance(found, lines));
         }
 
         if (data.Status == MightPulseStatus.NotFound)

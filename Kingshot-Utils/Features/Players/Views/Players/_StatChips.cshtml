@@ -13,11 +13,11 @@
             var text = L["Alliances.RankInKingdom", rank.Rank.ToString(inv), rank.Kid is { } kid ? kid.ToString(inv) : ""].Value;
             if (rank.Href is { } href)
             {
-                <a class="k-chip k-chip--sm" href="@href" data-rank-chip dir="ltr">@text</a>
+                <a class="k-chip k-chip--sm" href="@href" data-rank-chip dir="auto">@text</a>
             }
             else
             {
-                <span class="k-chip k-chip--sm" data-rank-chip dir="ltr">@text</span>
+                <span class="k-chip k-chip--sm" data-rank-chip dir="auto">@text</span>
             }
         }
         @if (Model.Delta7 is { } delta and not 0)
