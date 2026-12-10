@@ -2893,16 +2893,6 @@
     font-size: var(--k-text-xs);
     font-variant-numeric: tabular-nums;
   }
-
-  .k-feed__note {
-    margin-block: var(--k-space-3);
-    color: var(--k-text-2);
-    font-size: var(--k-text-sm);
-  }
-
-  .k-feed__more {
-    margin-block-start: var(--k-space-3);
-  }
 }
 /* Game art: hero portraits, gear icons, flags, avatars (K/_GameArt). Size with --k-gameart-size, ring with --k-gameart-tier (both set by the partial). */
 @layer k-components {
@@ -10010,6 +10000,20 @@
     display: grid;
     gap: var(--k-space-3);
     padding-block-start: var(--k-space-3);
+  }
+
+  .k-tg-kinds {
+    display: grid;
+    gap: var(--k-space-2);
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .k-tg-kinds > legend {
+    padding: 0;
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
   }
 
   .k-track {

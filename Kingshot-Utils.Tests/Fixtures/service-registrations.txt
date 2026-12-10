@@ -52,6 +52,12 @@ Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.GiftCo
     Scoped Kingshot_Utils.Features.GiftCodes.Redeem.QueueOnGiftCodePublished
     Scoped Kingshot_Utils.Features.Notifications.Handlers.NotifyOnGiftCodePublished
     Scoped Kingshot_Utils.Features.AdminSite.QueueInvalidation
+Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.Intel.Changes.ChangeEventRecorded>
+    Singleton factory
+Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.Intel.Targets.TargetAdded>
+    Singleton factory
+Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.Intel.Targets.TargetRemoved>
+    Singleton factory
 Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.Me.GovernorLinked>
     Singleton factory
 Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.Me.GovernorUnlinked>
@@ -291,6 +297,10 @@ Kingshot_Utils.Features.Intel.Targets.ITargetStats
     Singleton Kingshot_Utils.Features.Intel.Targets.TargetStats
 Kingshot_Utils.Features.Intel.Targets.MyTargets
     Scoped Kingshot_Utils.Features.Intel.Targets.MyTargets
+Kingshot_Utils.Features.Intel.Targets.TargetAlertMatcher
+    Singleton Kingshot_Utils.Features.Intel.Targets.TargetAlertMatcher
+Kingshot_Utils.Features.Intel.Targets.TargetAlertStore
+    Singleton Kingshot_Utils.Features.Intel.Targets.TargetAlertStore
 Kingshot_Utils.Features.Intel.Targets.TargetCoverage
     Singleton Kingshot_Utils.Features.Intel.Targets.TargetCoverage
 Kingshot_Utils.Features.Intel.Targets.TargetRateGate

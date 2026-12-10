@@ -72,8 +72,8 @@ public sealed class TargetsController(TargetsService targets, MyTargets mine, IM
 
     [HttpPost("edit")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(long id, string? note, long? groupId, string? newGroupName, bool alert, string? returnUrl, CancellationToken ct) =>
-        await Changed(userId => targets.EditAsync(userId, id, note, groupId, newGroupName, alert, ct), returnUrl, ct);
+    public async Task<IActionResult> Edit(long id, string? note, long? groupId, string? newGroupName, bool alert, string? returnUrl, bool alertRules, string? alertPct, int[]? alertKinds, CancellationToken ct) =>
+        await Changed(userId => targets.EditAsync(userId, id, note, groupId, newGroupName, alert, ct, alertRules ? new AlertRulesPost(alertPct, alertKinds ?? []) : null), returnUrl, ct);
 
     [HttpPost("move")]
     [ValidateAntiForgeryToken]

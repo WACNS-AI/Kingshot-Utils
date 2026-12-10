@@ -1,6 +1,7 @@
 using Kingshot_Utils.DomainEvents;
 using Kingshot_Utils.Features.Access;
 using Kingshot_Utils.Features.History;
+using Kingshot_Utils.Features.Intel.Changes;
 using Kingshot_Utils.Paging;
 using Kingshot_Utils.Settings;
 using Microsoft.Extensions.Localization;
@@ -18,6 +19,9 @@ public enum TargetChange
     NameTaken,
 }
 
+/// <summary>The alert rules posted with the edit form: the typed percent (blank = site default) and the kind bits that were ticked.</summary>
+public sealed record AlertRulesPost(string? Pct, IReadOnlyList<int> Kinds);
+
 /// <summary>The My targets page and its changes (edit, move, remove, groups). Every call takes the signed-in user's id and touches only their rows.</summary>
 public sealed class TargetsService(
     MyTargets mine,
@@ -27,6 +31,8 @@ public sealed class TargetsService(
     TargetRateGate gate,
     ISettings settings,
     IAccessService access,
+    TargetAlertStore alertStore,
+    TargetAlertMatcher matcher,
     IDomainEventPublisher events,
     IStringLocalizer<SharedResource> l,
     TimeProvider time
@@ -70,33 +76,73 @@ public sealed class TargetsService(
             await settings.GetAsync(TargetSettings.NotePreviewChars, ct),
             await access.CanAsync(HistoryFeatures.Watchlist, ct),
             notice,
-            await UnreadAlertsAsync(ct)
+            await AlertsAsync(userId, ct)
         );
     }
 
-    /// <summary>The newest unread alerts for the panel above the list (<c>targets.alerts_panel_rows</c>). Read alerts stay on Home; the panel is for what is new.</summary>
-    private async Task<IReadOnlyList<TargetAlert>> UnreadAlertsAsync(CancellationToken ct)
+    private const int DigestRead = 200;
+
+    /// <summary>
+    /// The alerts panel (newest <c>targets.alerts_panel_rows</c>, unread apart from read; roster alerts cut to the daily cap with an "and n more" line)
+    /// and each target's alert rules. 0 rows hides the panel; the edit sheet still gets the rules.
+    /// </summary>
+    private async Task<TargetAlertsVm> AlertsAsync(long userId, CancellationToken ct)
     {
         var rows = await settings.GetAsync(TargetSettings.AlertsPanelRows, ct);
-        if (rows <= 0)
-            return [];
-        // Read ones are skipped after the read, so ask for more than the panel shows.
-        var recent = await mine.AlertsAsync(null, Math.Min(200, rows * 5), ct);
-        return recent.Where(a => a.ReadUtc is null).Take(rows).ToList();
+        IReadOnlyList<ChangeRowVm> fresh = [];
+        IReadOnlyList<ChangeRowVm> older = [];
+        var unread = 0;
+        if (rows > 0)
+        {
+            // The roster alerts are summed up before the panel size applies (a hundred roster changes are "and 90 more", not "and 10 more", and do
+            // not crowd out other targets' alerts), so the newest alerts are read in bulk (the most IMyTargets.AlertsAsync gives) and cut after the digest.
+            var alerts = await mine.AlertsAsync(null, DigestRead, ct);
+            var lines = TargetAlertDigest.Limit(TargetAlertDigest.Build(alerts, await settings.GetAsync(TargetSettings.AlertRosterMaxPerDay, ct)), rows);
+            fresh = lines.Where(x => x.Alert.ReadUtc is null).Select(x => TargetAlertText.Row(l, x)).ToList();
+            older = lines.Where(x => x.Alert.ReadUtc is not null).Select(x => TargetAlertText.Row(l, x)).ToList();
+            // The chip counts every unread alert, not only those in the panel; never fewer than the panel shows (opted-out ones are dropped from the rows only).
+            unread = fresh.Count > 0 ? Math.Max(fresh.Count, await store.UnreadAlertsAsync(userId, ct)) : 0;
+        }
+
+        return new TargetAlertsVm(
+            rows > 0,
+            unread,
+            fresh,
+            older,
+            await alertStore.SettingsAsync(userId, ct),
+            await settings.GetAsync(TargetSettings.AlertPctDefault, ct),
+            await settings.GetAsync(TargetSettings.AlertPctMin, ct),
+            await settings.GetAsync(TargetSettings.AlertPctMax, ct)
+        );
     }
 
     /// <summary>Saves the note, the group (an existing one, or a new name) and the alert switch of one target.</summary>
-    public async Task<TargetChange> EditAsync(long userId, long id, string? note, long? groupId, string? newGroupName, bool alertEnabled, CancellationToken ct)
+    public async Task<TargetChange> EditAsync(long userId, long id, string? note, long? groupId, string? newGroupName, bool alertEnabled, CancellationToken ct, AlertRulesPost? rules = null)
     {
         if (await store.GetAsync(userId, id, ct) is not { } target)
             return TargetChange.NotFound;
         if (!gate.TryTake(userId))
             return TargetChange.RateLimited;
+        // The member's own alert rules (S4-k) are checked before anything is saved, so a bad percent changes nothing.
+        decimal? pct = null;
+        var mask = 0;
+        if (rules is not null)
+        {
+            var parsed = TargetAlertRules.ParsePct(rules.Pct, await settings.GetAsync(TargetSettings.AlertPctMin, ct), await settings.GetAsync(TargetSettings.AlertPctMax, ct));
+            if (!parsed.Ok)
+                return TargetChange.Invalid;
+            pct = parsed.Value;
+            mask = TargetAlertKinds.MaskOf(target.Kind, rules.Kinds);
+        }
+
         var group = await GroupAsync(userId, groupId, newGroupName, ct);
         if (group.Failed)
             return TargetChange.GroupLimit;
         var noteMax = await settings.GetAsync(TargetSettings.NoteMaxChars, ct);
         await store.UpdateAsync(userId, id, TargetKeys.CleanNote(note, noteMax) ?? (noteMax == 0 ? target.Note : null), group.Id, alertEnabled, ct);
+        if (rules is not null)
+            await alertStore.SetSettingsAsync(userId, id, pct, mask, time.GetUtcNow().UtcDateTime, ct);
+        matcher.Invalidate();
         return TargetChange.Done;
     }
 

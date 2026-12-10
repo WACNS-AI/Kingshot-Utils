@@ -45,6 +45,20 @@
     padding-block-start: var(--k-space-3);
   }
 
+  .k-tg-kinds {
+    display: grid;
+    gap: var(--k-space-2);
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .k-tg-kinds > legend {
+    padding: 0;
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
   .k-track {
     display: inline-block;
   }

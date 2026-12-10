@@ -69,14 +69,4 @@
     font-size: var(--k-text-xs);
     font-variant-numeric: tabular-nums;
   }
-
-  .k-feed__note {
-    margin-block: var(--k-space-3);
-    color: var(--k-text-2);
-    font-size: var(--k-text-sm);
-  }
-
-  .k-feed__more {
-    margin-block-start: var(--k-space-3);
-  }
 }

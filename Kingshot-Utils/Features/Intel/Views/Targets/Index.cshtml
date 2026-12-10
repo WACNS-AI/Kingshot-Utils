@@ -66,30 +66,6 @@
         <partial name="K/_Notice" model='new KNoticeVm("info", string.Format(inv, L["Targets.AtCap"].Value, Model.Total, Model.Cap), null)' />
     }
 
-    @if (Model.Alerts is { Count: > 0 } alerts)
-    {
-        <section class="k-card k-hist-stack" aria-labelledby="targets-alerts" data-targets-alerts>
-            <header class="k-hist-head">
-                <h2 id="targets-alerts" class="k-hist-title">@L["Targets.Alerts.Title"]</h2>
-            </header>
-            <ul class="k-hist-list">
-                @foreach (var alert in alerts)
-                {
-                    <li class="k-tg-line" data-alert="@alert.Id.ToString(inv)">
-                        <a href="@TargetsViewHelpers.AlertHref(alert)"><bdi dir="auto">@alert.Title</bdi></a>
-                        <span> · </span>
-                        <bdi dir="auto">@TargetsViewHelpers.AlertLine(L, alert, today)</bdi>
-                    </li>
-                }
-            </ul>
-            <form method="post" action="/intel/targets/alerts/read" class="k-tg-form" data-alerts-read>
-                @Html.AntiForgeryToken()
-                <input type="hidden" name="returnUrl" value="@back" />
-                <k-button type="submit" kind="glass" size="sm">@L["Targets.Alerts.MarkRead"]</k-button>
-            </form>
-        </section>
-    }
-
     @if (Model.Total == 0)
     {
         <div data-targets-empty>
@@ -98,6 +74,10 @@
     }
     else
     {
+        @if (Model.Alerts.Show)
+        {
+            <partial name="_Alerts" model="Model.Alerts" />
+        }
         <nav class="k-tg-chips" aria-label="@L["Targets.Filter.Kind"]">
             <a class="k-chip" href="@Href(null, q.GroupId)" aria-current="@(q.Kind is null ? "true" : "false")">@L["Targets.Filter.All"] <span class="k-num">@Model.Total.ToString("N0", inv)</span></a>
             @foreach (var (kind, n) in new[] { (TargetKind.Player, Model.KindPlayers), (TargetKind.Alliance, Model.KindAlliances), (TargetKind.Kingdom, Model.KindKingdoms) })
@@ -224,6 +204,7 @@
                                     <input type="text" name="newGroupName" id="newgroup-@id" maxlength="@TargetKeys.GroupNameMaxLength.ToString(inv)" dir="auto" autocomplete="off" />
                                 </k-field>
                                 <k-check type="switch" id="alert-@id" name="alert" value="true" label="@L["Targets.Alerts"].Value" checked="@s.AlertEnabled" />
+                                <partial name="_AlertRules" model="new AlertRulesVm(id, s.Kind, Model.Alerts.Settings.GetValueOrDefault(s.Id, TargetAlertSetting.Default), Model.Alerts.PctDefault, Model.Alerts.PctMin, Model.Alerts.PctMax)" />
                                 <div class="k-tg-buttons">
                                     <k-button type="submit" size="sm">@L["Targets.Save"]</k-button>
                                     <k-button kind="glass" size="sm" href="@item.Href" data-target-refresh>@L["Targets.Refresh"]</k-button>
