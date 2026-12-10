@@ -1,0 +1,13 @@
+@* The older rows of a player's change feed: the page behind the profile's "Show more" link. A plain page of the same rows, so it needs no script. *@
+@using Kingshot_Utils.Features.Intel.Profile
+@using Kingshot_Utils.Features.Players
+@model PlayerChangesPageVm
+@{
+    var id = Uri.EscapeDataString(Model.GovernorId);
+    ViewData["Title"] = L["Profile.Changes"].Value + " · " + L["Players.Governor", Model.GovernorId].Value;
+}
+<partial name="K/_PageHeader" model='new KPageHeaderVm(L["Profile.Changes"].Value, L["Players.Governor", Model.GovernorId].Value, null, null, "changes-title")' />
+<section class="k-player-history" aria-labelledby="changes-title" data-player-changes>
+    <partial name="Intel/_ChangeFeed" model='new ChangeFeedPartialVm(Model.Feed, Model.Feed.NextBefore is { } next ? $"/players/{id}/changes?before={next}" : null)' />
+    <p><a class="k-chip" href="/players/@id#history">@L["Profile.BackToProfile"]</a></p>
+</section>

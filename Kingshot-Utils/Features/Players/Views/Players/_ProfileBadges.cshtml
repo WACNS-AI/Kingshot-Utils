@@ -1,0 +1,32 @@
+@* The status badge row (spec S4 §4.5 item 3): shield or burn, office, language, then the troop chips. At most BadgeMax chips are drawn; the rest
+   sit behind one "+n" chip that opens them (a native details, so it needs no script). A shield chip shows its data time as words ("as of 12 min
+   ago") and in its tooltip; a gate chip is muted and links to the sign-in or verify step. There is never an "Opted out" badge. Model: BadgeRowVm. *@
+@using Kingshot_Utils.Features.Intel.Profile
+@model BadgeRowVm
+@if (Model.Shown.Count > 0)
+{
+    <ul class="k-badges" aria-label="@L["Profile.Badges"]" data-player-badges>
+        @foreach (var badge in Model.Shown)
+        {
+            <li>
+                <partial name="_ProfileBadge" model="badge" />
+            </li>
+        }
+        @if (Model.Folded.Count > 0)
+        {
+            <li>
+                <details class="k-badges__more">
+                    <summary class="k-chip" aria-label="@L["Profile.Badges.More", Model.Folded.Count.ToString(System.Globalization.CultureInfo.CurrentCulture)]">+<span dir="ltr">@Model.Folded.Count.ToString(System.Globalization.CultureInfo.CurrentCulture)</span></summary>
+                    <ul class="k-badges__folded">
+                        @foreach (var badge in Model.Folded)
+                        {
+                            <li>
+                                <partial name="_ProfileBadge" model="badge" />
+                            </li>
+                        }
+                    </ul>
+                </details>
+            </li>
+        }
+    </ul>
+}
