@@ -56,6 +56,8 @@ public static class FeatureCatalog
         new("history.view", "everyone", FeatureGroups.Intel),
         // S4-d: the change feed on the player page (and its Show more page).
         new("history.changes", "everyone", FeatureGroups.Intel),
+        // S4-e: the roster CSV download of an alliance.
+        new("alliance.roster-export", "signed-in", FeatureGroups.Intel),
         new("history.watchlist", "everyone", FeatureGroups.Intel),
         new("history.quiet", "owner", FeatureGroups.Intel),
         new("bearhunt.view", "everyone", FeatureGroups.Tools),

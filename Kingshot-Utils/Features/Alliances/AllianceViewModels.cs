@@ -1,3 +1,4 @@
+using Kingshot_Utils.Features.Alliances.Roster;
 using Kingshot_Utils.Settings;
 
 namespace Kingshot_Utils.Features.Alliances;
@@ -11,7 +12,17 @@ public sealed record AllianceMemberVm(
     long? Kills,
     int? AllianceRank,
     string? AllianceRankLabel,
-    string? AvatarUrl
+    string? AvatarUrl,
+    /// <summary>Power change over 7 days from the stored history; null (not 0) when there is no baseline.</summary>
+    long? Delta7 = null,
+    /// <summary>The same change as a percent of the baseline; null with <see cref="Delta7"/>.</summary>
+    double? Delta7Pct = null,
+    /// <summary>The best troop tier stored for the member; null when none is stored or the visitor may not see tiers.</summary>
+    int? BestTier = null,
+    bool Joined = false,
+    bool IsNew = false,
+    /// <summary>Quiet per the stored history; always false for a visitor who may not see the quiet list.</summary>
+    bool Quiet = false
 );
 
 /// <summary>An alliance with its roster. <see cref="Tag"/> is the tag as the game spells it (case kept).</summary>
@@ -91,6 +102,39 @@ public sealed record AllianceDetailsPageVm(
     public (int Kid, string Tag)? RememberAlliance => Page.Model is null ? null : (Kid, Tag);
 
     public bool IsRemoved(string? governorId) => governorId is not null && RemovedIds?.Contains(governorId) == true;
+
+    /// <summary>The tab shown (<see cref="AllianceTabs"/>); the roster by default.</summary>
+    public string Tab { get; init; } = AllianceTabs.Roster;
+
+    /// <summary>The tabs this visitor may open, in display order: gated tabs whose feature is hidden are left out.</summary>
+    public IReadOnlyList<AllianceTabDef> VisibleTabs { get; init; } = [];
+
+    /// <summary>The roster's filters and sort as parsed (and gated for this visitor).</summary>
+    public RosterQuery Query { get; init; } = RosterQuery.Default;
+
+    /// <summary>The filtered roster in order with the bar scale, for the roster tab.</summary>
+    public RosterView? RosterView { get; init; }
+
+    /// <summary>The roster with its extras, the pulse strip and the quiet count.</summary>
+    public AllianceToolData? Tool { get; init; }
+
+    public RosterAccess Access { get; init; } = new(false, false, false);
+
+    public AllianceOptions Options { get; init; } = AllianceOptions.From(null);
+
+    /// <summary>True when the roster CSV may be downloaded by this visitor.</summary>
+    public bool ExportAllowed { get; init; }
+
+    public QuietTab? QuietTab { get; init; }
+    public GrowthTab? GrowthTab { get; init; }
+    public ChangesTab? ChangesTab { get; init; }
+    public HistoryTab? HistoryTab { get; init; }
+
+    /// <summary>The notice shown in place of a gated tab (sign in, link a player...); null when the tab is allowed.</summary>
+    public Kingshot_Utils.Features.Access.FeatureGate? TabGate { get; init; }
+
+    /// <summary>The copy-summary text for the "Copy roster summary" button; null when no roster.</summary>
+    public string? SummaryText { get; init; }
 }
 
 /// <summary>The inputs of a compare page.</summary>

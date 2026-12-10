@@ -10,6 +10,8 @@ public enum RosterSort
     TownCenter,
     Rank,
     Name,
+    Delta7,
+    Tier,
 }
 
 /// <summary>
@@ -25,6 +27,8 @@ public static class RosterPaging
             "tc" => RosterSort.TownCenter,
             "rank" => RosterSort.Rank,
             "name" => RosterSort.Name,
+            "delta7" => RosterSort.Delta7,
+            "tier" => RosterSort.Tier,
             _ => RosterSort.Power,
         };
 
@@ -37,7 +41,7 @@ public static class RosterPaging
             _ => DefaultDescending(sort),
         };
 
-    public static bool DefaultDescending(RosterSort sort) => sort is RosterSort.Power or RosterSort.Kills or RosterSort.TownCenter;
+    public static bool DefaultDescending(RosterSort sort) => sort is RosterSort.Power or RosterSort.Kills or RosterSort.TownCenter or RosterSort.Delta7 or RosterSort.Tier;
 
     /// <summary>The query-string spelling of a sort column (the inverse of <see cref="ParseSort"/>).</summary>
     public static string SortKey(RosterSort sort) =>
@@ -47,6 +51,8 @@ public static class RosterPaging
             RosterSort.TownCenter => "tc",
             RosterSort.Rank => "rank",
             RosterSort.Name => "name",
+            RosterSort.Delta7 => "delta7",
+            RosterSort.Tier => "tier",
             _ => "power",
         };
 
@@ -68,19 +74,20 @@ public static class RosterPaging
         RosterSort sort,
         bool descending,
         PageRequest request
-    )
-    {
-        var ordered = sort switch
+    ) => Paged<AllianceMemberVm>.Of(Order(roster, sort, descending).Skip(request.Offset).Take(request.Size).ToList(), roster.Count, request);
+
+    /// <summary>The whole roster in the order of <paramref name="sort"/>; nulls last in both directions, ties by governor id.</summary>
+    public static List<AllianceMemberVm> Order(IReadOnlyList<AllianceMemberVm> roster, RosterSort sort, bool descending) =>
+        sort switch
         {
             RosterSort.Kills => ByNumber(roster, m => m.Kills, descending),
             RosterSort.TownCenter => ByNumber(roster, m => m.TownCenterLevel, descending),
             RosterSort.Rank => ByNumber(roster, m => m.AllianceRank, descending),
             RosterSort.Name => ByName(roster, m => m.NickName, descending),
+            RosterSort.Delta7 => ByNumber(roster, m => m.Delta7, descending),
+            RosterSort.Tier => ByNumber(roster, m => m.BestTier, descending),
             _ => ByNumber(roster, m => m.Power, descending),
         };
-
-        return Paged<AllianceMemberVm>.Of(ordered.Skip(request.Offset).Take(request.Size).ToList(), roster.Count, request);
-    }
 
     private static List<AllianceMemberVm> ByNumber<TKey>(
         IReadOnlyList<AllianceMemberVm> roster,

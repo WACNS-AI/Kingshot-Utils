@@ -112,6 +112,7 @@ services.AddLanguageAudit(); // /admin/languages: resource, site name and event 
 services.AddVerification(); // rename-code verification (S8-d); its sweep starts after the quota job
 services.AddScoped<Kingshot_Utils.Features.Players.PlayerService>(); // the lookup services the player, alliance and kingdom pages read
 services.AddScoped<Kingshot_Utils.Features.Alliances.AllianceService>();
+services.AddScoped<Kingshot_Utils.Features.Alliances.Roster.AllianceToolService>();
 services.AddScoped<Kingshot_Utils.Features.Kingdoms.KingdomService>();
 services.AddKvk();
 services.AddHome();
