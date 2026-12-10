@@ -34,10 +34,15 @@ public class ChangeDetectionJobTests : IClassFixture<SiteFactory>
 
         public ValueTask<bool> IsOptedOutAsync(PlayerRef who, CancellationToken ct = default) => new(who.Uid is { } u && Uids.Contains(u));
 
-        public ValueTask<IReadOnlySet<string>> OptedOutGovernorIdsAsync(CancellationToken ct = default) => new((IReadOnlySet<string>)new HashSet<string>());
+        public ValueTask<IReadOnlySet<string>> OptedOutGovernorIdsAsync(CancellationToken ct = default) =>
+            new((IReadOnlySet<string>)new HashSet<string>());
 
-        public ValueTask<IReadOnlyList<T>> FilterAsync<T>(IEnumerable<T> rows, Func<T, PlayerRef> who, PrivacySurface surface, CancellationToken ct = default) =>
-            new((IReadOnlyList<T>)rows.Where(r => !(who(r).Uid is { } u && Uids.Contains(u))).ToList());
+        public ValueTask<IReadOnlyList<T>> FilterAsync<T>(
+            IEnumerable<T> rows,
+            Func<T, PlayerRef> who,
+            PrivacySurface surface,
+            CancellationToken ct = default
+        ) => new((IReadOnlyList<T>)rows.Where(r => !(who(r).Uid is { } u && Uids.Contains(u))).ToList());
 
         public ValueTask<bool> MaskedAsync(PlayerRef who, PrivacySurface surface, CancellationToken ct = default) => new(false);
 
@@ -65,7 +70,9 @@ public class ChangeDetectionJobTests : IClassFixture<SiteFactory>
     public ChangeDetectionJobTests(SiteFactory f)
     {
         _db = f.Services.GetRequiredService<IMySqlDb>();
-        foreach (var t in new[] { "player_snapshots", "alliance_snapshots", "alliance_roster_days", "alliance_roster_complete", "change_events" })
+        foreach (
+            var t in new[] { "player_snapshots", "alliance_snapshots", "alliance_roster_days", "alliance_roster_complete", "change_events" }
+        )
             _db.ExecuteAsync($"DELETE FROM {t}").GetAwaiter().GetResult();
         _db.ExecuteAsync("DELETE FROM crawl_state WHERE name LIKE 'changes.%'").GetAwaiter().GetResult();
         _store = new ChangeStore(_db);
@@ -77,7 +84,20 @@ public class ChangeDetectionJobTests : IClassFixture<SiteFactory>
 
     private ChangeFeed Feed(params string[] allowed) => new(_store, _privacy, new Access(allowed), _settings, new FakeTimeProvider(Now));
 
-    private Task Player(long uid, DateOnly day, long power, string name = "Aria", int tc = 25, long? aid = 500, string tag = "AAA", int kid = 240, int? rank = null, uint? loc = null, DateTime? recorded = null, DateTime? data = null) =>
+    private Task Player(
+        long uid,
+        DateOnly day,
+        long power,
+        string name = "Aria",
+        int tc = 25,
+        long? aid = 500,
+        string tag = "AAA",
+        int kid = 240,
+        int? rank = null,
+        uint? loc = null,
+        DateTime? recorded = null,
+        DateTime? data = null
+    ) =>
         _db.ExecuteAsync(
             "INSERT INTO player_snapshots (uid, day, governor_id, nick_name, kid, alliance_aid, alliance_tag, alliance_rank, power, kills, tc_level, loc_hash, data_utc, recorded_utc) "
                 + "VALUES (@uid, @day, @gid, @name, @kid, @aid, @tag, @rank, @power, 1000000, @tc, @loc, @data, @recorded)",
@@ -115,7 +135,12 @@ public class ChangeDetectionJobTests : IClassFixture<SiteFactory>
             "SELECT kind, severity, delta, pct FROM change_events WHERE entity_kind = 'player' AND entity_id = 1 AND kind = 'power_up'"
         );
         Assert.Equal(("power_up", 1, 6_000_000L, 6.00m), power);
-        Assert.Equal(1, await Count("kind = 'rename' AND value_from = 'Aria' AND value_to = 'Brenna' AND day = '2026-12-07' AND prev_day = '2026-12-06' AND kid = 240"));
+        Assert.Equal(
+            1,
+            await Count(
+                "kind = 'rename' AND value_from = 'Aria' AND value_to = 'Brenna' AND day = '2026-12-07' AND prev_day = '2026-12-06' AND kid = 240"
+            )
+        );
         Assert.Equal(1, await Count("kind = 'tc_up' AND value_from = '25' AND value_to = '26'"));
         Assert.Equal(3, _events.Recorded.Count);
         Assert.All(_events.Recorded, e => Assert.Equal((ChangeKinds.Player, 1L, 0L), (e.EntityKind, e.EntityId, e.SubjectUid)));
@@ -136,10 +161,16 @@ public class ChangeDetectionJobTests : IClassFixture<SiteFactory>
 
         // the later row is corrected the same day: same event id, new payload
         // (the write time is set by hand: the test clock is fixed, the database's is not)
-        await _db.ExecuteAsync("UPDATE player_snapshots SET power = 110000000, recorded_utc = @at WHERE uid = 1 AND day = '2026-12-07'", new { at = Now.UtcDateTime.AddMinutes(1) });
+        await _db.ExecuteAsync(
+            "UPDATE player_snapshots SET power = 110000000, recorded_utc = @at WHERE uid = 1 AND day = '2026-12-07'",
+            new { at = Now.UtcDateTime.AddMinutes(1) }
+        );
         Assert.Equal(0, await job.DetectAsync(Now.AddMinutes(2), Options(), CancellationToken.None));
         Assert.Equal(1, await Count("kind = 'power_up'"));
-        Assert.Equal((id, 10_000_000L), await _db.QuerySingleOrDefaultAsync<(long, long)>("SELECT id, delta FROM change_events WHERE kind = 'power_up'"));
+        Assert.Equal(
+            (id, 10_000_000L),
+            await _db.QuerySingleOrDefaultAsync<(long, long)>("SELECT id, delta FROM change_events WHERE kind = 'power_up'")
+        );
         Assert.Single(_events.Recorded);
     }
 
@@ -153,12 +184,18 @@ public class ChangeDetectionJobTests : IClassFixture<SiteFactory>
         Assert.Equal(1, await Count("kind = 'power_up'"));
 
         // corrected to +4%: below the threshold, so the event is gone
-        await _db.ExecuteAsync("UPDATE player_snapshots SET power = 104000000, recorded_utc = @at WHERE uid = 1 AND day = '2026-12-07'", new { at = Now.UtcDateTime.AddMinutes(1) });
+        await _db.ExecuteAsync(
+            "UPDATE player_snapshots SET power = 104000000, recorded_utc = @at WHERE uid = 1 AND day = '2026-12-07'",
+            new { at = Now.UtcDateTime.AddMinutes(1) }
+        );
         await job.DetectAsync(Now.AddMinutes(2), Options(), CancellationToken.None);
         Assert.Equal(0, await Count());
 
         // corrected to a fall: power_down, and no power_up left behind
-        await _db.ExecuteAsync("UPDATE player_snapshots SET power = 90000000, recorded_utc = @at WHERE uid = 1 AND day = '2026-12-07'", new { at = Now.UtcDateTime.AddMinutes(3) });
+        await _db.ExecuteAsync(
+            "UPDATE player_snapshots SET power = 90000000, recorded_utc = @at WHERE uid = 1 AND day = '2026-12-07'",
+            new { at = Now.UtcDateTime.AddMinutes(3) }
+        );
         await job.DetectAsync(Now.AddMinutes(4), Options(), CancellationToken.None);
         Assert.Equal(1, await Count("kind = 'power_down'"));
         Assert.Equal(0, await Count("kind = 'power_up'"));
@@ -242,8 +279,14 @@ public class ChangeDetectionJobTests : IClassFixture<SiteFactory>
         foreach (var (day, uids) in new[] { (D1, new[] { 1L, 2L, 3L }), (D2, new[] { 2L, 3L, 4L, 5L }) })
         {
             foreach (var uid in uids)
-                await _db.ExecuteAsync("INSERT INTO alliance_roster_days (aid, day, uid) VALUES (500, @d, @uid)", new { d = day.ToDateTime(TimeOnly.MinValue), uid });
-            await _db.ExecuteAsync("INSERT INTO alliance_roster_complete (aid, day, data_utc) VALUES (500, @d, @now)", new { d = day.ToDateTime(TimeOnly.MinValue), now = Now.UtcDateTime });
+                await _db.ExecuteAsync(
+                    "INSERT INTO alliance_roster_days (aid, day, uid) VALUES (500, @d, @uid)",
+                    new { d = day.ToDateTime(TimeOnly.MinValue), uid }
+                );
+            await _db.ExecuteAsync(
+                "INSERT INTO alliance_roster_complete (aid, day, data_utc) VALUES (500, @d, @now)",
+                new { d = day.ToDateTime(TimeOnly.MinValue), now = Now.UtcDateTime }
+            );
         }
 
         await Job().DetectAsync(Now, Options(), CancellationToken.None);
@@ -252,7 +295,12 @@ public class ChangeDetectionJobTests : IClassFixture<SiteFactory>
             "SELECT kind, subject_uid, value_from, value_to FROM change_events WHERE entity_kind = 'alliance' AND entity_id = 500 ORDER BY kind, subject_uid"
         );
         Assert.Equal(
-            [("member_demoted", 3L, "4", "3"), ("member_joined", 5L, null, null), ("member_left", 1L, null, "BBB"), ("member_promoted", 2L, "3", "4")],
+            [
+                ("member_demoted", 3L, "4", "3"),
+                ("member_joined", 5L, null, null),
+                ("member_left", 1L, null, "BBB"),
+                ("member_promoted", 2L, "3", "4"),
+            ],
             rows.ToArray()
         );
     }
@@ -264,7 +312,13 @@ public class ChangeDetectionJobTests : IClassFixture<SiteFactory>
         {
             await _db.ExecuteAsync(
                 "INSERT INTO alliance_snapshots (aid, day, kid, tag, name, power, member_count, data_utc) VALUES (500, @d, 240, @tag, 'Alpha', @power, 90, @now)",
-                new { d = day.ToDateTime(TimeOnly.MinValue), tag, power, now = Now.UtcDateTime }
+                new
+                {
+                    d = day.ToDateTime(TimeOnly.MinValue),
+                    tag,
+                    power,
+                    now = Now.UtcDateTime,
+                }
             );
         }
 
@@ -302,6 +356,10 @@ public class ChangeDetectionJobTests : IClassFixture<SiteFactory>
         var older = await Feed("player.location").ForPlayerAsync(1, full[0].Id, 10, CancellationToken.None);
         Assert.DoesNotContain(older, e => e.Id >= full[0].Id);
         Assert.Single(await Feed("player.location").ForPlayerAsync(1, null, 1, CancellationToken.None));
+
+        // A hidden moved_city row does not shrink a page: the feed reads on until the page is full.
+        Assert.Equal(plain.Count, (await Feed().ForPlayerAsync(1, null, plain.Count, CancellationToken.None)).Count);
+        Assert.Single(await Feed().ForPlayerAsync(1, null, 1, CancellationToken.None));
     }
 
     [Fact]
@@ -327,7 +385,10 @@ public class ChangeDetectionJobTests : IClassFixture<SiteFactory>
                 + "('player', 1, 0, 'rename', '2026-12-07', @now), ('alliance', 500, 1, 'member_left', '2026-12-07', @now), ('alliance', 500, 2, 'member_left', '2026-12-07', @now)",
             new { now = Now.UtcDateTime }
         );
-        await new IntelOptOutHandler(_store).HandleAsync(new PlayerOptedOut("1001", "1", RemovalSources.Owner, Now.UtcDateTime), CancellationToken.None);
+        await new IntelOptOutHandler(_store).HandleAsync(
+            new PlayerOptedOut("1001", "1", RemovalSources.Owner, Now.UtcDateTime),
+            CancellationToken.None
+        );
         Assert.Equal(1, await Count());
         Assert.Equal(1, await Count("subject_uid = 2"));
     }
@@ -339,7 +400,12 @@ public class ChangeDetectionJobTests : IClassFixture<SiteFactory>
         {
             await _db.ExecuteAsync(
                 "INSERT INTO change_events (entity_kind, entity_id, subject_uid, kind, day, detected_utc) VALUES ('player', @i, 0, 'rename', @day, @now)",
-                new { i, day = i < 20 ? new DateTime(2025, 1, 1) : new DateTime(2026, 12, 1), now = Now.UtcDateTime }
+                new
+                {
+                    i,
+                    day = i < 20 ? new DateTime(2025, 1, 1) : new DateTime(2026, 12, 1),
+                    now = Now.UtcDateTime,
+                }
             );
         }
 

@@ -58,7 +58,21 @@ public sealed class ChangeFeed(ChangeStore store, IPlayerPrivacy privacy, IAcces
     {
         if (take <= 0 || await Hidden(uid, ct))
             return [];
-        return await ShapeAsync(await store.ForPlayerAsync(uid, beforeId, Math.Clamp(take, 1, 200), ct), ct);
+        // Rows dropped for the visitor (moved_city without player.location, opted-out subjects) must not shrink a page below what the caller
+        // asked for, or a "take + 1" caller would think the feed has ended: read on until it is full or the events run out.
+        var result = new List<ChangeEventVm>();
+        var cursor = beforeId;
+        var want = Math.Clamp(take, 1, 200);
+        for (var round = 0; round < 5 && result.Count < want; round++)
+        {
+            var rows = await store.ForPlayerAsync(uid, cursor, want, ct);
+            result.AddRange((await ShapeAsync(rows, ct)).Take(want - result.Count));
+            if (rows.Count < want)
+                break;
+            cursor = rows[^1].Id;
+        }
+
+        return result;
     }
 
     public async Task<IReadOnlyList<ChangeEventVm>> ForAllianceAsync(long aid, long? beforeId, int take, ChangeFilter filter, CancellationToken ct)
