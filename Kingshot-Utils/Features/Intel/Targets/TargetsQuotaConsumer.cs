@@ -25,12 +25,14 @@ public sealed class TargetsQuotaConsumer : IQuotaConsumer
         var players = Math.Min(f.TargetPlayers, ctx.Settings.Get(TargetSettings.TrackedPlayersCap));
         var alliances = Math.Min(f.TargetAlliances, ctx.Settings.Get(TargetSettings.TrackedAlliancesCap));
         var kingdoms = Math.Min(f.TargetKingdoms, ctx.Settings.Get(TargetSettings.TrackedKingdomsCap));
+        // The kingdom step also reads the home kingdom once a day, whether or not a member tracks it.
+        var homeKingdom = ctx.Site.HomeKingdomId is not null ? 1 : 0;
         var requests = (int)Math.Ceiling(players / (double)PlayerBatch.MaxIds);
         var perRequest = requests == 0 ? 1 : players / (double)requests;
         return
         [
             new QuotaLine("GET /alliances/{kid}/{tag}", "", "Quota.Targets.Freq.Daily", alliances, CostClass.Charged, 1, false, "alliance"),
-            new QuotaLine("GET /kingdoms/{kid}", "include=boards", "Quota.Targets.Freq.Daily", kingdoms, CostClass.Charged, 1, false, "kingdom"),
+            new QuotaLine("GET /kingdoms/{kid}", "include=boards", "Quota.Targets.Freq.Daily", kingdoms + homeKingdom, CostClass.Charged, 1, false, "kingdom"),
             new QuotaLine(
                 "GET /players?ids=",
                 $"ids={PlayerBatch.MaxIds.ToString(CultureInfo.InvariantCulture)} a call",
