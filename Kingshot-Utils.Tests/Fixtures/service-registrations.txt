@@ -91,6 +91,8 @@ Kingshot_Utils.DomainEvents.IDomainEventPublisher
     Singleton Kingshot_Utils.DomainEvents.InProcessDomainEventPublisher
 Kingshot_Utils.Features.Access.BrowseOtherGate
     Scoped Kingshot_Utils.Features.Access.BrowseOtherGate
+Kingshot_Utils.Features.Access.FeatureAcceptanceStore
+    Singleton Kingshot_Utils.Features.Access.FeatureAcceptanceStore
 Kingshot_Utils.Features.Access.FeatureAccessStore
     Singleton Kingshot_Utils.Features.Access.FeatureAccessStore
 Kingshot_Utils.Features.Access.IAccessService
@@ -560,6 +562,9 @@ Kingshot_Utils.Settings.ISettings
 Kingshot_Utils.Settings.ISiteSettingsService
     Singleton factory
 Kingshot_Utils.Settings.SettingDef
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
+    Singleton Kingshot_Utils.Settings.SettingDef (instance)
     Singleton Kingshot_Utils.Settings.SettingDef (instance)
     Singleton Kingshot_Utils.Settings.SettingDef (instance)
     Singleton Kingshot_Utils.Settings.SettingDef (instance)

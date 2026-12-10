@@ -40,6 +40,9 @@ public sealed record ShellModel(
     /// <summary>Unread inbox items for the account menu; null when the Notifications page is not offered to this visitor.</summary>
     public int? UnreadAlerts { get; init; }
 
+    /// <summary>False when the owner switched the live edge line (<c>kvk.warroom.chrome_glow</c>) off: the mood still tints the aurora.</summary>
+    public bool LiveEdge { get; init; } = true;
+
     public bool SignedIn => UserId is not null;
 
     public string? HomeKid => Home?.Kid.ToString(CultureInfo.InvariantCulture);
