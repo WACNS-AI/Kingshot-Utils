@@ -38,6 +38,8 @@ public static class MyDataLinks
             or "verification_images" => "/account/verify",
             "notification_delivery" or "notification_message" or "notification_pref" or "notification_user_settings" => "/notifications",
             "watchlist" or "claim_runs" or "gift_receipt_seen" => "/account",
+            "event_signups" => "/sign-ups/mine",
+            "player_removal_requests" => "/privacy/remove-player",
             _ => DeleteAccount,
         };
 }

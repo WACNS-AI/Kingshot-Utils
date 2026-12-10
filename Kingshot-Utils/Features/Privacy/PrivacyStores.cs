@@ -80,6 +80,8 @@ public static class UserTableStores
             new UserTableStore(db, "verification_checks", "user_id", "checked_utc"),
             new UserTableStore(db, "advisor_accounts", "user_id", null),
             new UserTableStore(db, "watchlist", "added_by_user_id", "added_utc"),
+            new UserTableStore(db, "event_signups", "user_id", "updated_utc"),
+            new UserTableStore(db, "player_removal_requests", "user_id", "created_utc"),
             new UserTableStore(db, "gift_receipt_seen", "user_id", "seen_utc"),
             new UserTableStore(db, "claim_runs", "user_id", "started_utc"),
             new UserTableStore(db, "notification_delivery", "user_id", "created_utc"),
