@@ -287,8 +287,8 @@ public class FeatureUseTests
         await run.Middleware.InvokeAsync(owner);
         Assert.Equal(0, run.Counter.Pending);
 
-        run.Settings.Overrides["feature_use.count_bots"] = true;
-        run.Settings.Overrides["feature_use.count_owner"] = true;
+        run.Settings.Overrides["featureuse.count_bots"] = true;
+        run.Settings.Overrides["featureuse.count_owner"] = true;
         await run.Middleware.InvokeAsync(Page("/events", ua: "Googlebot/2.1 (+http://www.google.com/bot.html)"));
         await run.Middleware.InvokeAsync(owner);
         Assert.Equal(2, run.Counter.Pending);
@@ -298,7 +298,7 @@ public class FeatureUseTests
     public async Task Turning_counting_off_stops_it()
     {
         var run = Start();
-        run.Settings.Overrides["feature_use.enabled"] = false;
+        run.Settings.Overrides["featureuse.enabled"] = false;
         await run.Middleware.InvokeAsync(Page("/events"));
         Assert.Equal(0, run.Counter.Pending);
     }

@@ -94,6 +94,7 @@ public class MigrationRunnerTests
                 "user_nav_seen",
                 "changelog_entries",
                 "alliance_accent",
+                "feature_use",
             }
         )
             await db.ExecuteAsync($"DROP TABLE {table}");

@@ -21,7 +21,7 @@ public class AdminNavigationTests
     {
         var ids = AdminNavigation.Categories.SelectMany(c => c.Sections).Select(s => s.Id).ToList();
         Assert.Equal(ids.Count, ids.Distinct().Count());
-        Assert.Equal(42, ids.Count); // S8-a's 31, the quota planner, all settings, eligibility, the schedule mapping, the four notification pages, the changelog, the game-data tables and languages
+        Assert.Equal(43, ids.Count); // the feature-use counts, S8-a's 31, the quota planner, all settings, eligibility, the schedule mapping, the four notification pages, the changelog, the game-data tables and languages
     }
 
     [Theory]
