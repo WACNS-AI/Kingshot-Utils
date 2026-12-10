@@ -1,0 +1,52 @@
+@* The header strip (S7-b): a slim line under the header with the reset countdown and today's events. The view model (DayStripVm) holds
+   every string and time already; this only draws it. Chips and "+N more" link to /schedule?view=today. The x hides it until
+   strip.dismiss_hours has passed (js/k/strip.js keeps the time in the browser). Usage: <partial name="K/_DayStrip" model="strip" /> *@
+@model Kingshot_Utils.Features.Shell.DayStripVm
+@{
+    Html.UseModule(PageModules.KStrip);
+}
+<div class="k-daystrip" role="region" aria-label="@L["Strip.Region"].Value" data-day-strip data-dismiss-hours="@Model.DismissHours.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+    <div class="k-daystrip-in">
+        @if (Model.Countdown is { } countdown)
+        {
+            <div class="k-daystrip-reset">
+                <span class="k-daystrip-label">@L["Strip.Reset"]</span>
+                <partial name="K/_Countdown" model="countdown" />
+                <span class="k-daystrip-utc" dir="ltr">(@Model.ResetUtcLabel)</span>
+            </div>
+        }
+        <div class="k-daystrip-today">
+            <span class="k-daystrip-label">@L["Strip.Today"]</span>
+            @if (Model.Chips.Count == 0)
+            {
+                <span class="k-daystrip-none">@L["Strip.None"]</span>
+            }
+            else
+            {
+                <ul class="k-daystrip-chips">
+                    @foreach (var chip in Model.Chips)
+                    {
+                        <li>
+                            <a class="k-daystrip-chip" href="@Model.ScheduleUrl">
+                                @if (chip.Live)
+                                {
+                                    <span class="k-daystrip-live" aria-hidden="true"></span>
+                                }
+                                <span class="k-daystrip-title" dir="auto">@chip.Title</span>
+                                <time class="k-num" datetime="@chip.Iso" dir="ltr">@chip.Clock</time>
+                            </a>
+                        </li>
+                    }
+                    @if (Model.Extra > 0)
+                    {
+                        <li><a class="k-daystrip-more" href="@Model.ScheduleUrl">@L["Strip.More", Model.Extra]</a></li>
+                    }
+                </ul>
+            }
+        </div>
+        @if (Model.Dismissible)
+        {
+            <button type="button" class="k-daystrip-dismiss" data-day-strip-dismiss aria-label="@L["Strip.Dismiss"].Value" title="@L["Strip.Dismiss"].Value">&times;</button>
+        }
+    </div>
+</div>

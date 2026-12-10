@@ -19,6 +19,9 @@ public static class PageModules
     public const string Admin = "admin";
     public const string Signups = "signups";
 
+    /// <summary>The schedule page's soft refresh (js/features/schedule.js): swaps the list fragment in every <c>schedule.page.refresh_seconds</c>.</summary>
+    public const string Schedule = "schedule";
+
     /// <summary>The Intel page (js/features/intel.js): the "/" key, the autofocus, the type chips and the signed-out visitor's recents.</summary>
     public const string Intel = "intel";
 
@@ -39,6 +42,9 @@ public static class PageModules
 
     /// <summary>The v2 rolling countdown (js/k/countdown.js), named by K/_Countdown.</summary>
     public const string KCountdown = "k/countdown";
+
+    /// <summary>The header strip's dismiss button (js/k/strip.js): the x stores the time, and the strip stays hidden for strip.dismiss_hours.</summary>
+    public const string KStrip = "k/strip";
 
     /// <summary>The spotlight search (js/k/spotlight.js).</summary>
     public const string KSpotlight = "k/spotlight";

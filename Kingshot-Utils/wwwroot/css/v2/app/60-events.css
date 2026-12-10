@@ -1,18 +1,12 @@
-/* Events hub, a kingdom's events, sign-ups and lineups, and the game calendar component (Views/Shared/Components/GameCalendar).
+/* Sign-ups and lineups, and the game calendar component (Views/Shared/Components/GameCalendar).
    Small on purpose: cards, badges, folds, the table and the countdown do the work; this only lays the pieces out. */
 @layer k-pages {
-  .k-ev,
   .k-su {
     display: grid;
     gap: var(--k-space-4);
     margin-block-start: var(--k-space-5);
   }
 
-  .k-ev-back {
-    margin-block: var(--k-space-3) 0;
-  }
-
-  .k-ev-backlink,
   .k-su-back a {
     color: var(--k-text-2);
     text-decoration: none;
@@ -22,81 +16,8 @@
     margin-block: 0;
   }
 
-  [dir="rtl"] .k-ev-arrow {
-    display: inline-block;
-    transform: scaleX(-1);
-  }
-
   .k-ev-note {
     border-color: color-mix(in srgb, var(--k-info) 40%, var(--k-line));
-  }
-
-  /* Hub tiles */
-  .k-ev-tiles {
-    display: grid;
-    gap: var(--k-space-3);
-    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-  }
-
-  .k-ev-tile {
-    display: flex;
-    align-items: center;
-    gap: var(--k-space-3);
-    min-block-size: var(--k-tap);
-    color: var(--k-text);
-    text-decoration: none;
-    transition: border-color var(--k-dur-fast) var(--k-ease-out), transform var(--k-dur-fast) var(--k-ease-out);
-  }
-
-  .k-ev-tile:hover {
-    border-color: var(--k-line-strong);
-    transform: translateY(-2px);
-  }
-
-  .k-ev-tile:focus-visible {
-    outline: var(--k-focus-width) solid var(--k-focus);
-    outline-offset: 2px;
-  }
-
-  .k-ev-tile__icon {
-    flex: none;
-    display: grid;
-    place-items: center;
-    inline-size: 2.75rem;
-    block-size: 2.75rem;
-    border-radius: var(--k-radius-md);
-    background: color-mix(in srgb, var(--k-accent) 18%, var(--k-surface));
-    color: var(--k-accent);
-  }
-
-  .k-ev-tile__text {
-    display: grid;
-    min-inline-size: 0;
-  }
-
-  .k-ev-tile__title {
-    font-weight: 650;
-  }
-
-  .k-ev-tile__meta {
-    color: var(--k-text-2);
-    font-size: var(--k-text-sm);
-  }
-
-  /* The fold's title already names the table; its caption stays for screen readers only. */
-  .k-ev .k-table-caption {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  .k-ev-go {
-    display: grid;
-    gap: var(--k-space-3);
-    inline-size: min(100%, 24rem);
   }
 
   /* Game calendar */
