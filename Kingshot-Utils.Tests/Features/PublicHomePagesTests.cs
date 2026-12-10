@@ -63,8 +63,8 @@ public class PublicHomePagesTests
         "form-label", "class=\"field-error", "data-table", "stat-strip", "board-picker", "class=\"lede\"",
     ];
 
-    // /kvk goes to the home kingdom's page once one is set, so it is read on a site without one. The /events hub shows the game
-    // calendar, a shared view component that still has its own panel markup (not part of this group).
+    // /kvk goes to the home kingdom's page once one is set, so it is read on a site without one. /events is now a redirect to
+    // /schedule (S7-a), so the schedule page is read instead.
     [Theory]
     [InlineData("/", "en", true)]
     [InlineData("/", "ar", true)]
@@ -75,9 +75,9 @@ public class PublicHomePagesTests
     [InlineData("/kvk/1241", "ar", true)]
     [InlineData("/kvk/matchups", "en", true)]
     [InlineData("/kvk/matchups?kid=abc", "en", true)]
-    [InlineData("/events", "en", true)]
-    [InlineData("/events/1241", "en", true)]
-    [InlineData("/events/1241", "ar", true)]
+    [InlineData("/schedule", "en", true)]
+    [InlineData("/schedule?kingdom=1241&view=week", "en", true)]
+    [InlineData("/schedule?kingdom=1241&view=week", "ar", true)]
     public async Task These_pages_carry_none_of_the_old_markup(string url, string culture, bool homeSet)
     {
         using var f = FactoryWith(Fake());
@@ -88,9 +88,9 @@ public class PublicHomePagesTests
 
         Assert.Equal(HttpStatusCode.OK, status);
         // The two shared forms these pages include (the alliance name search, the kingdom go form) belong to another group.
-        var sharedForms = (url == "/" && !homeSet) || url == "/events";
+        var sharedForms = url == "/" && !homeSet;
         string[] sharedFormMarkup = ["form-control", "form-label", "btn btn-primary", "class=\"field-error"];
-        foreach (var old in OldMarkup.Where(o => !(sharedForms && sharedFormMarkup.Contains(o)) && (url != "/events" || o != "class=\"panel")))
+        foreach (var old in OldMarkup.Where(o => !(sharedForms && sharedFormMarkup.Contains(o))))
             Assert.DoesNotContain(old, html);
         Assert.Equal(1, Regex.Matches(html, "<h1[ >]").Count);
     }
@@ -190,33 +190,6 @@ public class PublicHomePagesTests
         Assert.Equal(3, Regex.Matches(kingdom, "class=\"k-stat\"").Count);
         Assert.Contains("href=\"/kingdoms/1241\"", kingdom);
         Assert.Contains("href=\"/alliances/1241/NAM\"", alliance);
-    }
-
-    [Fact]
-    public async Task The_events_of_a_kingdom_are_a_table_with_a_sortable_head_and_a_label_on_each_cell()
-    {
-        using var f = FactoryWith(Fake());
-        var (_, html) = await GetAsync(f, "/events/1241");
-
-        var table = Regex.Match(html, "<table data-sortable class=\"k-table .*?</table>", RegexOptions.Singleline).Value;
-        Assert.NotEmpty(table);
-        Assert.Equal(3, Regex.Matches(table, "<th[^>]*data-sort=\"text\"").Count);
-        var row = Regex.Match(table, "<tr[^>]*data-event>.*?</tr>", RegexOptions.Singleline).Value;
-        Assert.Contains("data-label=\"Event\"", row);
-        Assert.Contains("data-label=\"Starts\"", row);
-        Assert.Contains("data-label=\"Ends\"", row);
-        Assert.Matches("data-label=\"Starts\" data-value=\"[^\"]+\"", row); // sorts by the time, not by how it is written
-        Assert.Equal(2, Regex.Matches(row, "<time data-local=").Count);
-    }
-
-    [Fact]
-    public async Task Arabic_events_table_labels_its_cells_in_arabic()
-    {
-        using var f = FactoryWith(Fake());
-        var (_, html) = await GetAsync(f, "/events/1241", "ar");
-        Assert.Contains("data-label=\"الفعالية\"", html);
-        Assert.Contains("data-label=\"تبدأ\"", html);
-        Assert.Contains("data-label=\"تنتهي\"", html);
     }
 
     [Fact]

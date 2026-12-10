@@ -1,0 +1,166 @@
+/* The schedule page (/schedule): the kingdom form, chips, and one row per event. Cards, badges, folds, tabs and the empty state do the
+   rest. A row is a three-part grid: time, title and state, sign-up button; on a phone the button drops under the text. */
+@layer k-pages {
+  .k-sch {
+    display: grid;
+    gap: var(--k-space-4);
+    max-inline-size: 60rem;
+  }
+
+  .k-sch-kingdom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--k-space-3);
+  }
+
+  .k-sch-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--k-space-2);
+  }
+
+  .k-sch-chips .k-chip {
+    text-decoration: none;
+  }
+
+  .k-sch-fetch,
+  .k-sch-note {
+    margin: 0;
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-sch-lists {
+    display: grid;
+    gap: var(--k-space-5);
+  }
+
+  .k-sch-sec {
+    display: grid;
+    gap: var(--k-space-3);
+  }
+
+  .k-sch-h {
+    margin: 0;
+    font-size: var(--k-text-lg);
+    font-weight: 650;
+  }
+
+  .k-sch-list {
+    display: grid;
+    gap: var(--k-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-sch-row {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    align-items: center;
+    gap: var(--k-space-2) var(--k-space-3);
+    min-block-size: 4.5rem;
+    padding: var(--k-space-3);
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-radius-lg);
+    background: var(--k-surface);
+  }
+
+  .k-sch-row--live {
+    border-color: color-mix(in srgb, var(--k-accent) 55%, var(--k-line));
+  }
+
+  .k-sch-row--mine {
+    border-inline-start: 3px solid var(--k-accent);
+  }
+
+  .k-sch-row--ended {
+    opacity: 0.7;
+  }
+
+  .k-sch-row--cancelled .k-sch-name {
+    text-decoration: line-through;
+  }
+
+  .k-sch-time {
+    display: grid;
+    justify-items: start;
+    gap: 0.125rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .k-sch-time__local {
+    font-family: var(--k-font-display);
+    font-size: var(--k-text-xl);
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  .k-sch-time__utc {
+    color: var(--k-text-2);
+    font-size: var(--k-text-xs);
+  }
+
+  .k-sch-body {
+    display: grid;
+    gap: var(--k-space-1);
+    min-inline-size: 0;
+  }
+
+  .k-sch-title,
+  .k-sch-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-1) var(--k-space-2);
+    margin: 0;
+  }
+
+  .k-sch-name {
+    font-weight: 650;
+    overflow-wrap: anywhere;
+  }
+
+  .k-sch-meta {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-sch-state--live {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--k-space-1);
+    color: var(--k-text);
+    font-weight: 600;
+  }
+
+  .k-sch-dot {
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border-radius: 50%;
+    background: var(--k-accent);
+  }
+
+  .k-sch-act {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .k-sch-btn[aria-disabled="true"] {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  @media (min-width: 40rem) {
+    .k-sch-row {
+      grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+      min-block-size: 4rem;
+    }
+
+    .k-sch-act {
+      grid-column: auto;
+      justify-self: end;
+    }
+  }
+}

@@ -287,12 +287,8 @@
     "queries": 8,
     "ms": 250
   },
-  "events": {
-    "queries": 9,
-    "ms": 250
-  },
-  "events/{kid:int}": {
-    "queries": 3,
+  "schedule": {
+    "queries": 20,
     "ms": 250
   },
   "gift-codes": {

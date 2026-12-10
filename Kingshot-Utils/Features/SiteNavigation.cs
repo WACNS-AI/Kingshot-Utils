@@ -49,7 +49,7 @@ public static class SiteNavigation
             "home",
             [
                 new("home.command", "/", "Nav.MyCommand"),
-                new("home.schedule", "/events", "Nav.Schedule"),
+                new("home.schedule", "/schedule", "Nav.Schedule"),
                 new("home.advisor", "/advisor", "Nav.Advisor", SignedInOnly: true),
             ]
         ),

@@ -76,15 +76,10 @@ public class ScoutFormsTests(SeededSiteFixture fixture) : IClassFixture<SeededSi
     [Fact]
     public async Task The_search_fields_post_one_text_to_the_intel_page_and_a_kingdom_form_still_opens_the_kingdom()
     {
-        // The kingdoms index and the event hub keep their kingdom forms until the picker replaces them (the events one until S7).
+        // The kingdoms index keeps its kingdom form until the picker replaces it.
         var index = RenderedForm.All(await PageAsync("/kingdoms")).Single(f => f.Action == "/intel" && f.Offered.Contains("type"));
         Assert.Equal(new[] { "q", "type" }, index.Offered);
         Assert.Equal("kingdoms", index.ValueOf("type"));
-
-        var events = RenderedForm.One(await PageAsync("/events"), "/events/go");
-        Assert.Equal(new[] { "kid" }, events.Offered);
-        var (opened, _) = await SubmitAsync(events, ("kid", "1241"));
-        AssertRedirect(opened, "/events/1241");
 
         var (found, _) = await GetAsync("/kvk/go?kid=1241");
         AssertRedirect(found, "/kvk/1241");

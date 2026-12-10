@@ -203,6 +203,7 @@ public class MigrationRunnerTests
                 "0086_verification_checks",
                 "0087_gift_source_kingshot_net_api",
                 "0090_push_subscription",
+                "0094_schedule_view_audience",
                 "0104_feature_acceptance",
                 "0105_feature_use",
                 "0107_rebuild_search_fulltext",
