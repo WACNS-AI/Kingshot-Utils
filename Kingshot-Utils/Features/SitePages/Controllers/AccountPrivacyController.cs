@@ -50,7 +50,8 @@ public sealed class AccountPrivacyController(
         var governor = ctx.Governor;
         var verified = ctx.Level == VerificationLevel.Verified;
         var optedOut = governor?.OptedOut ?? false;
-        var player = new MyPlayerVm(governor?.GovernorId, optedOut, optedOut && verified, verified);
+        var canOptBackIn = optedOut && governor is not null && await optOut.CanUndoAsync(userId, governor.GovernorId, ct);
+        var player = new MyPlayerVm(governor?.GovernorId, optedOut, canOptBackIn, verified);
         var name = cleared is not null && PrivacyCatalog.Find(cleared) is { UserClearable: true } ? cleared : null;
         return View(new MyDataVm(rows, player, name, Math.Clamp(n, 0, 1_000_000), error == "1", back == "1", await privacy.ClearEnabledAsync(ct)));
     }

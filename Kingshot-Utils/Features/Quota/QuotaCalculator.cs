@@ -86,7 +86,18 @@ public static class QuotaCalculator
             })
             .ToList();
 
-        return new QuotaPlan(facts, plans, normal, prep, warn, headroom, site.MightPulseApiEnabled, whatIf is { Count: > 0 });
+        return new QuotaPlan(facts, plans, normal, prep, warn, headroom, site.MightPulseApiEnabled, whatIf is { Count: > 0 }, DataSourceCostOf(settings, facts));
+    }
+
+    /// <summary>The data source's monthly cost spread over the days of the month, and over the calls of one day's capacity. No I/O.</summary>
+    public static DataSourceCost DataSourceCostOf(ISettingsView settings, QuotaFacts facts)
+    {
+        var monthly = Math.Max(0m, settings.Get(QuotaSettings.DataSourceCostAmount));
+        var days = Math.Clamp(settings.Get(QuotaSettings.CostDaysPerMonth), 1, 31);
+        var currency = (settings.Get(QuotaSettings.DataSourceCostCurrency) ?? string.Empty).Trim().ToUpperInvariant();
+        var perDay = monthly / days;
+        decimal? perCall = facts.DailyCapacity > 0 ? perDay / facts.DailyCapacity : null;
+        return new DataSourceCost(monthly, currency, days, perDay, perCall, facts.DailyCapacity);
     }
 
     private static List<QuotaLineCost> Costed(
