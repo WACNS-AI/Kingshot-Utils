@@ -330,7 +330,21 @@ public sealed class DataReset(
                     // Table names come from the fixed map above, never from a request.
                     try
                     {
-                        await conn.ExecuteAsync(new CommandDefinition($"TRUNCATE TABLE `{table}`", cancellationToken: work.Token));
+                        // TRUNCATE recreates the full-text index with this session's stopword setting. Migration 0015 builds the
+                        // ngram indexes with stopwords OFF; with the default (ON) pieces like "al" and "li" are not indexed and
+                        // names such as "Big Ali" stop matching.
+                        var fullText = table is "search_players" or "search_alliances";
+                        if (fullText)
+                            await conn.ExecuteAsync(new CommandDefinition("SET SESSION innodb_ft_enable_stopword = OFF", cancellationToken: work.Token));
+                        try
+                        {
+                            await conn.ExecuteAsync(new CommandDefinition($"TRUNCATE TABLE `{table}`", cancellationToken: work.Token));
+                        }
+                        finally
+                        {
+                            if (fullText)
+                                await conn.ExecuteAsync(new CommandDefinition("SET SESSION innodb_ft_enable_stopword = ON"));
+                        }
                     }
                     catch (MySqlException ex) when (ex.ErrorCode == MySqlErrorCode.LockWaitTimeout)
                     {
