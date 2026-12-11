@@ -74,7 +74,10 @@ public sealed class SchedulePageService(
         var myEventIds = selected.Contains(SchedulePageLogic.ChipMine) && mineAllowed
             ? await signups.MyEventIdsAsync(me, period.FromUtc, period.ToUtc, ct)
             : new HashSet<long>();
-        var items = result.Items.Where(i => SchedulePageLogic.Matches(i, selected, myEventIds, me.Alliance?.Aid)).Take(limit).ToList();
+        var matched = result.Items.Where(i => SchedulePageLogic.Matches(i, selected, myEventIds, me.Alliance?.Aid)).ToList();
+        // "Only the first N are shown": uncut, that is more matches than the limit; cut by the schedule, it is a full batch.
+        var truncated = filtered ? matched.Count > limit : result.Items.Count >= limit;
+        var items = matched.Take(limit).ToList();
 
         var eventIds = items.Where(i => i.EventId is not null).Select(i => i.EventId!.Value).Distinct().ToList();
         var summaries = signupsAllowed && eventIds.Count > 0
@@ -148,7 +151,7 @@ public sealed class SchedulePageService(
             apiMissing,
             apiStale,
             result.Partial && !apiMissing,
-            result.Items.Count >= limit,
+            truncated,
             limit,
             canFetch,
             unmapped,
