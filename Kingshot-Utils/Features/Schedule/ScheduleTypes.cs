@@ -62,6 +62,8 @@ public sealed record ScheduleItem(
 /// <summary>
 /// What to list. <see cref="Kinds"/> names the sources that are asked (null: all), so an items list of one kind is not merged with the others.
 /// <see cref="Limit"/> null means the <c>schedule.max_items</c> setting. The window is clamped to <c>schedule.window_days_max</c>.
+/// <see cref="Uncut"/>: the caller filters the items further and cuts to its own limit afterwards, so neither the sources nor the merge cut
+/// (the schedule page's chips, "Mine" above all, would otherwise lose matches that sort after the limit).
 /// </summary>
 public sealed record ScheduleQuery(
     DateTime FromUtc,
@@ -71,7 +73,8 @@ public sealed record ScheduleQuery(
     long? Aid = null,
     string? GovernorId = null,
     int? Limit = null,
-    bool IncludeEnded = false
+    bool IncludeEnded = false,
+    bool Uncut = false
 );
 
 public sealed record ScheduleResult(

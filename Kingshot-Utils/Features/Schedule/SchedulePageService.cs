@@ -55,15 +55,26 @@ public sealed class SchedulePageService(
         var period = SchedulePageLogic.Window(view, now, zone, rules);
         var limit = await settings.GetAsync(SchedulePageSettings.Limit, ct);
 
+        // The chips filter after the schedule answers ("Mine" by sign-up and alliance), so with any chip chosen the schedule must not cut
+        // first: the page filters, then cuts to schedule.page.limit. Otherwise a member's sign-ups after the first batch never show.
+        var filtered = selected.Count > 0;
         var result = await schedule.GetAsync(
-            new ScheduleQuery(period.FromUtc, period.ToUtc, SchedulePageLogic.QueryKinds(selected), kid, Limit: limit, IncludeEnded: true),
+            new ScheduleQuery(
+                period.FromUtc,
+                period.ToUtc,
+                SchedulePageLogic.QueryKinds(selected),
+                kid,
+                Limit: limit,
+                IncludeEnded: true,
+                Uncut: filtered
+            ),
             ct
         );
 
         var myEventIds = selected.Contains(SchedulePageLogic.ChipMine) && mineAllowed
             ? await signups.MyEventIdsAsync(me, period.FromUtc, period.ToUtc, ct)
             : new HashSet<long>();
-        var items = result.Items.Where(i => SchedulePageLogic.Matches(i, selected, myEventIds, me.Alliance?.Aid)).ToList();
+        var items = result.Items.Where(i => SchedulePageLogic.Matches(i, selected, myEventIds, me.Alliance?.Aid)).Take(limit).ToList();
 
         var eventIds = items.Where(i => i.EventId is not null).Select(i => i.EventId!.Value).Distinct().ToList();
         var summaries = signupsAllowed && eventIds.Count > 0
