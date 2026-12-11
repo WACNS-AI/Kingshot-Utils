@@ -228,6 +228,8 @@ public class ScheduleServiceTests
 
         Assert.Equal(30, (await service.GetAsync(new ScheduleQuery(env.Now, env.Now.AddDays(7), owner), default)).Items.Count);
         Assert.Equal(5, (await service.GetAsync(new ScheduleQuery(env.Now, env.Now.AddDays(7), owner, Limit: 5), default)).Items.Count);
+        // Uncut: the caller (the schedule page's chips) filters and cuts itself, so every item in the window comes back.
+        Assert.Equal(40, (await service.GetAsync(new ScheduleQuery(env.Now, env.Now.AddDays(7), owner, Limit: 5, Uncut: true), default)).Items.Count);
 
         await env.Get<ISettings>().SetAsync("schedule.max_items", "10", null);
         Assert.Equal(10, (await service.GetAsync(new ScheduleQuery(env.Now, env.Now.AddDays(7), owner), default)).Items.Count);

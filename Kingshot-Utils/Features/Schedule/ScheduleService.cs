@@ -37,6 +37,7 @@ public sealed class ScheduleService(
     private async Task<ScheduleResult> GetCoreAsync(ScheduleQuery q, bool clampWindow, bool unlimited, CancellationToken ct)
     {
         var rules = await RulesAsync(ct);
+        unlimited |= q.Uncut;
         var now = time.GetUtcNow().UtcDateTime;
         var from = DateTime.SpecifyKind(q.FromUtc, DateTimeKind.Utc);
         var to = DateTime.SpecifyKind(q.ToUtc, DateTimeKind.Utc);
