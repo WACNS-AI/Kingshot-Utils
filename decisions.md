@@ -1,5 +1,21 @@
 # Decisions
 
+## 2026-12-13 · Stage 1 proves the site ourselves; no MightPulse terms email; the data source is never named
+- Decided by: the owner
+- What:
+  - Stage 1's exit check is no longer three alliances using the site for two weeks. The owner will not let anyone use
+    the site before it has passed load testing and full functional testing. Stage 1 now ends when a load test on the
+    staging site meets its pass marks, a full functional pass (browser journeys on every stage 0 page, phone and
+    desktop, both languages, plus a written checklist per feature) is green, and the owner has accepted every stage 0
+    feature on the switch-on ledger.
+  - The three alliances, their two weeks and the usage baseline move to the start of stage 2, before anything else in it.
+  - N8 is dropped: no email to MightPulse asking for written terms. The owner pays for the Premium API and considers
+    that enough to show the data, including the public features that waited on it (SEO pages, recaps).
+  - Text that visitors see never names where the data comes from. The data source status line (N6) says only that live
+    updates are paused and how old the saved copy is. Admin-only pages may name it.
+- Rejected: opening the site to three alliances with only stage 0's features and no load or functional testing.
+- Why: the owner wants proof before outside users, and treats the data source as private.
+
 ## 2026-12-10 · P5: one CI retry, only for tests named in the flaky list
 - Decided by: the roadmap review row P5 (built by the stage 1 lane)
 - What: `docs/ops/flaky-tests.md` lists tests that failed and passed on re-run, with the cause. A unit shard whose

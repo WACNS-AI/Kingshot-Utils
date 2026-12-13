@@ -344,7 +344,7 @@ stages. A stage ends when its exit check is met **on the live site**, however lo
 
 Two rules hold across stages:
 
-- Nothing in stages 2 to 4 starts until stage 0 is accepted and stage 1 has run two weeks. Platform work and fixes go
+- Nothing in stages 2 to 4 starts until stage 0 is accepted and stage 1's exit check is met. Platform work and fixes go
   on at any time.
 - Inside a stage, ideas built on snapshots the site already keeps come first; they cost no API quota. An idea that
   needs steady new pulls names its daily cost from the quota planner (J5) before it is built.
@@ -363,27 +363,37 @@ a person, and configurable in admin. The Q1 index tracks this in its "Live and a
 Exit check: the owner opens Home, a player, an alliance, the schedule and a shared-link preview on a phone, in both
 languages, and each leads with an answer. A new gift code reaches a phone by push.
 
-### Stage 1: "Prove it"
-Almost nothing new. Three alliances besides the owner's use the site while this is built:
+### Stage 1: "Prove it ourselves"
+*(Changed 2026-12-13, owner decision in `decisions.md`: no outside users until the site has passed load and full
+functional testing. The three alliances moved to the start of stage 2.)* Almost nothing new; the site is proven on the
+staging copy before anyone else uses it:
 - Usage counts per feature, per week, by language and role, with no personal data (the first part of K4).
 - A feedback button, "Was this useful?" on verdict lines (N2), the switch-on ledger (N1), and the data source status
-  line (N6).
-- Fixes for whatever the three alliances hit.
+  line (N6). The status line never names where the data comes from: it says only that live updates are paused and
+  how old the saved copy is.
+- A load test on the staging site (which makes no outside calls): a few hundred visitors at once on the busiest pages,
+  signed in and signed out, in both languages. The pass marks (errors, response time for pages that read stored data,
+  server memory and processor) are set when the test is written and logged in `decisions.md`.
+- A full functional test pass on staging: the browser journeys cover every stage 0 page at phone and desktop widths in
+  both languages, and a written checklist per feature covers what to click and what to see, including empty and error
+  states.
+- Fixes for whatever the tests find.
 - Platform work: the Oracle account upgrade (P0, the owner), the staging site (P2), MySQL 8.4 (P1), deploy secrets in
   a protected environment (P3), server alarms (P9), the rule that tests share a site (P4), the flaky test list (P5),
   branch clean-up (P6), migration numbers given at merge (P7), the data source's cost in admin (P8), a monthly restore
   drill (K8, done by the staging site's weekly refresh), low-data mode and a performance budget (I6, J8).
-- Written terms from MightPulse (N8): an email from the owner, sent at the start of this stage.
 
-Exit check: three alliances besides the owner's have used it for two weeks, and there is a baseline for every number in
-section 6.
+Exit check: the load test meets its pass marks, the functional pass is all green, and the owner has accepted every
+stage 0 feature on the switch-on ledger.
 
 ### Stage 2: "Run the alliance"
+- First, three alliances besides the owner's use the site for two weeks; the baseline for every number in section 6
+  is measured then, and nothing else in this stage is built before they start.
 - Alliance workspace (D11, K6), the lineup builder and phone editor (D4–D6), one attendance store (D7), Bear Hunt
   linked (D8), announcements (D12), feature flags (K5).
 - What the old Q1 list still has unbuilt by then: sign-ups (D1–D3, D10), gift codes (F1, F2, F4), Discord webhooks
   (G3), .ics feeds (C2), schedule (C1, C5, C10), admin (K1–K3), verification (M1), Arabic polish (I1).
-- One chat bot: the one the stage-1 alliances use (G5 Telegram or G4 Discord). The other comes in stage 4.
+- One chat bot: the one those three alliances use (G5 Telegram or G4 Discord). The other comes in stage 4.
 - The alliance invite kit (N4) and one daily briefing push (N5).
 
 Exit check: an officer runs one event from sign-up to results without leaving the site.
@@ -397,13 +407,13 @@ Exit check: an officer runs one event from sign-up to results without leaving th
 Exit check: every KvK prep day has a coach page, and the quota planner shows the season fits the daily allowance.
 
 ### Stage 4: "Personal growth and reach"
-The pool below is ranked at the end of stage 1 from the usage counts, and again at the end of each later stage.
+The pool below is ranked from the usage counts once the three alliances have had their two weeks, and again at the end of each later stage.
 - Personal: the Loadout spine (E1, E2), game data finished (E4) with a "Help fill the tables" page (N7), calculators
   (E5, E6, E9, E10, then E7, E8, E11, E12), the Advisor rework (E13), goal tracker and me-vs-top-10 (E15, E17),
   achievements (E16), multi-account (E18, F7).
 - Gift codes: alliance redeem (F3), generic parser (F5), archive (F6), code submissions (F8).
 - Reach: the second chat bot, abuse controls (M5), magic-link email (G6), alliance calendars (G9), SEO pages (H2, H8)
-  once MightPulse's terms allow, glossary (H5), guides (H3), the game database (H4), countdown widgets (C11).
+  (owner 2026-12-13: the paid Premium API covers showing the data; no written terms needed), glossary (H5), guides (H3), the game database (H4), countdown widgets (C11).
 - Alliance extras: weekly report (D21), polls (D23), activity score (D19), inactive workflow (D20), onboarding and
   rules (D17, D18), rota (D13), Bear Hunt screenshot reading (D9), backpack scan (E3), the alliance map (D14).
 - Intel and war extras: the transfer centre (A13), event overlap and leaderboards (C7, C8, C9), saved searches (A29),
@@ -416,14 +426,14 @@ The pool below is ranked at the end of stage 1 from the usage counts, and again 
 - Sustainability: the supporter tier (L1, L3), if still wanted.
 - Owner pick: a "What should we build next?" page (N3) lets signed-in users vote on a short list from this pool.
 
-Exit check: set at the end of stage 1 from the usage counts.
+Exit check: set from the usage counts once the three alliances have had their two weeks.
 
 ### Pushed out
 Revisit each when its reason no longer holds.
 
 | ID | Idea | Why |
 |---|---|---|
-| G8 | Public API foundation | On hold (decision 2026-12-09): build it when someone asks and MightPulse's terms allow it |
+| G8 | Public API foundation | On hold (decision 2026-12-09): build it when someone asks |
 | D16 | Recruitment board | Brings moderation work (K7) for one maintainer |
 | E14 | Simulators | No credible formula source exists |
 | B6, A18 | Kingdom ratings, global top lists | Wide data means wide pulls; revisit when the quota allows |
@@ -434,7 +444,7 @@ Revisit each when its reason no longer holds.
 
 ## 6. How we know it works (targets per stage)
 
-Counted with the usage counts built in stage 1 (privacy-safe, aggregated), which also set the baseline. The columns
+Counted with the usage counts built in stage 1 (privacy-safe, aggregated); the baseline comes from the three alliances' first two weeks at the start of stage 2. The columns
 were quarters until 2026-12-09; the numbers are unchanged and now apply at the end of each stage.
 
 | Metric | Stage 1 | Stage 2 | Stage 3 | Stage 4 |
@@ -448,7 +458,7 @@ were quarters until 2026-12-09; the numbers are unchanged and now apply at the e
 | Pages with a verdict line | all entity pages | + KvK, events | + tools | all |
 | Median page load (3G phone) | < 2.5s | < 2s | < 2s | < 2s |
 
-The numbers are targets to steer by, not promises. The baseline is measured during stage 1.
+The numbers are targets to steer by, not promises. The baseline is measured in the three alliances' first two weeks (start of stage 2); the "Stage 1" column applies then.
 
 ---
 
@@ -492,5 +502,10 @@ The overhaul plan's four answers are in its §9.
    stage-1 alliances; a staging site and MySQL 8.4 in stage 1; the bot the alliances use comes first; G8 on hold;
    ask MightPulse for written terms now; deploy secrets protected and server alarms added; the Oracle account
    kept above Oracle's idle line by a memory holder (Pay As You Go is not possible).
+
+8. **Answered 2026-12-13** (logged in `decisions.md`): stage 1 proves the site ourselves (a load test and a full
+   functional pass on staging, then the owner's acceptance) instead of three alliances; the alliances and the usage
+   baseline move to the start of stage 2. No written terms from MightPulse (N8 dropped): the paid Premium API covers
+   showing the data. Text visitors see never names where the data comes from.
 
 Design detail is decided during build and logged in `decisions.md`, per the standing rule.
