@@ -5996,6 +5996,8 @@ After it works you can change your name back.</value></data>
   <data name="Targets.Setting.ChangesPerHourHelp" xml:space="preserve"><value>How many times a member may add, edit, move or remove targets and groups in one hour.</value></data>
   <data name="Targets.Setting.CoverageCacheSeconds" xml:space="preserve"><value>Refresh-coverage cache</value></data>
   <data name="Targets.Setting.CoverageCacheSecondsHelp" xml:space="preserve"><value>How long the list remembers which targets the daily job refreshes (for the "Not refreshed daily" mark).</value></data>
+  <data name="Targets.Setting.UnstoredGraceDays" xml:space="preserve"><value>Days before an unread target drops back</value></data>
+  <data name="Targets.Setting.UnstoredGraceDaysHelp" xml:space="preserve"><value>A target the job has never managed to read (no stored snapshot) and that was added more than this many days ago goes after the other targets tracked by as many members, so made-up ids cannot take the daily slots from real ones. 0 turns this off.</value></data>
   <data name="Targets.Setting.AlertPctDefault" xml:space="preserve"><value>Default alert percent</value></data>
   <data name="Targets.Setting.AlertPctDefaultHelp" xml:space="preserve"><value>The smallest power move (percent) that alerts a member, when they have not set their own for a target.</value></data>
   <data name="Targets.Setting.AlertPctMin" xml:space="preserve"><value>Lowest percent a member may set</value></data>

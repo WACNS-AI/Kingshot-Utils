@@ -5996,6 +5996,8 @@
   <data name="Targets.Setting.ChangesPerHourHelp" xml:space="preserve"><value>كم مرة يمكن للعضو إضافة الأهداف والمجموعات أو تعديلها أو نقلها أو إزالتها في الساعة.</value></data>
   <data name="Targets.Setting.CoverageCacheSeconds" xml:space="preserve"><value>ذاكرة تغطية التحديث</value></data>
   <data name="Targets.Setting.CoverageCacheSecondsHelp" xml:space="preserve"><value>كم تتذكر القائمة الأهداف التي يحدّثها العمل اليومي (لعلامة «لا يُحدَّث يوميًا»).</value></data>
+  <data name="Targets.Setting.UnstoredGraceDays" xml:space="preserve"><value>أيام قبل أن يتأخر هدف لم يُقرأ</value></data>
+  <data name="Targets.Setting.UnstoredGraceDaysHelp" xml:space="preserve"><value>الهدف الذي لم ينجح العمل في قراءته (بلا لقطة محفوظة) وأُضيف قبل أكثر من هذا العدد من الأيام يُحدَّث بعد الأهداف الأخرى التي يتابعها العدد نفسه من الأعضاء، فلا تأخذ المعرّفات الوهمية خانات التحديث اليومي من الأهداف الحقيقية. القيمة 0 تعطّل ذلك.</value></data>
   <data name="Targets.Setting.AlertPctDefault" xml:space="preserve"><value>نسبة التنبيه الافتراضية</value></data>
   <data name="Targets.Setting.AlertPctDefaultHelp" xml:space="preserve"><value>أصغر تغيّر في القوة (نسبة مئوية) ينبّه العضو حين لا يحدد نسبته لهدف.</value></data>
   <data name="Targets.Setting.AlertPctMin" xml:space="preserve"><value>أدنى نسبة يحددها العضو</value></data>
