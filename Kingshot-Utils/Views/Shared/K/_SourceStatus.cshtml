@@ -1,0 +1,49 @@
+@using System.Globalization
+@using System.Net
+@inject Kingshot_Utils.MightPulse.DataSourceStatusService SourceStatus
+@inject Kingshot_Utils.Settings.ISettings Catalog
+@*
+    The site-wide "live updates are paused" line (N6): sits under the header on every public page. Says only that live updates
+    are paused and that pages show a saved copy with its date; it never names where the data comes from. Renders nothing when
+    live, when status.strip_enabled is off, or on any failure.
+    Usage: <partial name="K/_SourceStatus" />
+*@
+@{
+    string? reason = null;
+    string? html = null;
+    try
+    {
+        if (await Catalog.GetAsync(Kingshot_Utils.MightPulse.SourceStatusSettings.StripEnabled, Context.RequestAborted))
+        {
+            var status = await SourceStatus.GetAsync(Context.RequestAborted);
+            reason = status.Reason is "limit" or "paused" or "busy" ? status.Reason : null;
+            if (reason is not null)
+            {
+                if (reason == "limit" && status.ResumesAt is { } resumes)
+                {
+                    var at = resumes.UtcDateTime;
+                    var timeHtml = $"<time datetime=\"{at.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture)}\" data-local=\"both\">{at.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)} UTC</time>";
+                    html = string.Format(CultureInfo.CurrentCulture, WebUtility.HtmlEncode(L["Data.Source.limitResumes"].Value), timeHtml);
+                }
+                else
+                {
+                    html = WebUtility.HtmlEncode(L["Data.Source." + reason].Value);
+                }
+            }
+        }
+    }
+    catch (Exception ex) when (ex is not OperationCanceledException)
+    {
+        reason = null;
+        html = null;
+    }
+}
+@if (reason is not null && html is not null)
+{
+    <div class="k-source-status">
+        <div class="k-notice k-notice--warn" role="note" data-source-status="@reason">
+            <span class="k-notice__dot" aria-hidden="true"></span>
+            <p class="k-notice__text" dir="auto">@Html.Raw(html)</p>
+        </div>
+    </div>
+}

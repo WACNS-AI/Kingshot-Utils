@@ -1305,6 +1305,8 @@
   <data name="Admin.Usage.Source.crawler" xml:space="preserve"><value>Crawler</value></data>
   <data name="Admin.Usage.Source.admin" xml:space="preserve"><value>Admin</value></data>
   <data name="Admin.Usage.Settings" xml:space="preserve"><value>Quota settings</value></data>
+  <data name="Admin.Usage.StatusLine.Title" xml:space="preserve"><value>Site-wide status line</value></data>
+  <data name="Admin.Usage.StatusLine.Help" xml:space="preserve"><value>The line visitors see on every page while live data is paused (cached-only mode, the API switched off, the daily limit used up or every key tripped). It never names where the data comes from.</value></data>
   <data name="Admin.Usage.Group.Budget" xml:space="preserve"><value>Daily budget</value></data>
   <data name="Admin.Usage.Set.Reserve" xml:space="preserve"><value>Calls kept for visitors (background work stops when fewer remain)</value></data>
   <data name="Admin.Usage.Set.BackgroundPerDay" xml:space="preserve"><value>Background calls per day at most (refresh on view and home job)</value></data>
@@ -3797,6 +3799,10 @@
   <data name="Data.Saved.limit" xml:space="preserve"><value>Live data is paused: today's data limit is used up. Showing our saved copy from {0} ({1} old).</value></data>
   <data name="Data.Saved.paused" xml:space="preserve"><value>Live data is paused by the site owner. Showing our saved copy from {0} ({1} old).</value></data>
   <data name="Data.Saved.busy" xml:space="preserve"><value>The game data service is busy. Showing our saved copy from {0} ({1} old). It updates when the service is back.</value></data>
+  <data name="Data.Source.paused" xml:space="preserve"><value>Live updates are paused. Pages that need them show our saved copy and say how old it is.</value></data>
+  <data name="Data.Source.limit" xml:space="preserve"><value>Live updates are paused for now. Pages that need them show our saved copy and say how old it is.</value></data>
+  <data name="Data.Source.limitResumes" xml:space="preserve"><value>Live updates are paused for now. Pages that need them show our saved copy and say how old it is. Live updates should be back about {0}.</value></data>
+  <data name="Data.Source.busy" xml:space="preserve"><value>Live updates are paused for a moment. Pages that need them show our saved copy and say how old it is.</value></data>
   <data name="Problem.TryAfter" xml:space="preserve"><value>Try again after {0} UTC.</value></data>
   <data name="Problem.WorksWithout" xml:space="preserve"><value>These still work without live data:</value></data>
   <data name="Problem.LinkPairings" xml:space="preserve"><value>KvK pairings</value></data>
@@ -4606,6 +4612,8 @@
   <data name="Setting.rate.ip_ceiling_multiplier.Help" xml:space="preserve"><value>Each signed-in user has their own limit, so people sharing an address do not share one. All the accounts on one address together can use at most the normal limit times this number.</value></data>
   <data name="Setting.preview.per_ip_per_minute.Label" xml:space="preserve"><value>Preview requests per address per minute</value></data>
   <data name="Setting.preview.per_ip_per_minute.Help" xml:space="preserve"><value>How many preview pages an anonymous visitor may open from one address in a minute.</value></data>
+  <data name="Setting.status.strip_enabled.Label" xml:space="preserve"><value>Show the live-updates-paused line</value></data>
+  <data name="Setting.status.strip_enabled.Help" xml:space="preserve"><value>When live updates are paused, show a line under the header on every page saying so, and that pages show a saved copy and how old it is. Turn off to hide the line; each page's own saved-copy line stays.</value></data>
   <data name="Players.Shield" xml:space="preserve"><value>Shield / burn</value></data>
   <data name="Players.Shield.Active" xml:space="preserve"><value>Shield until {0}</value></data>
   <data name="Players.Shield.Burn" xml:space="preserve"><value>Burning until {0}</value></data>
@@ -6832,6 +6840,7 @@ After it works you can change your name back.</value></data>
   <data name="Notify.Device.Max" xml:space="preserve"><value>Up to {0} devices. A new one replaces the oldest.</value></data>
   <data name="Notify.Device.Install" xml:space="preserve"><value>Install app</value></data>
   <data name="Settings.GroupName.sharechat" xml:space="preserve"><value>Copy for chat</value></data>
+  <data name="Settings.GroupName.status" xml:space="preserve"><value>Status line</value></data>
   <data name="Settings.ShareChat.Enabled" xml:space="preserve"><value>Copy for chat on</value></data>
   <data name="Settings.ShareChat.EnabledHelp" xml:space="preserve"><value>Shows the Copy for chat buttons and serves their text. Off hides every button and the endpoint.</value></data>
   <data name="Settings.ShareChat.Formats" xml:space="preserve"><value>Formats offered</value></data>

@@ -43,6 +43,8 @@
 # Deploy runs its three SSH commands over one connection and polls /healthz every 3 s.
 # A pull request or push that changes only docs (docs/** or *.md) skips build, test and deploy to save Actions minutes;
 # a skipped job still counts as passing for the required checks.
+# The migration-number check (job migration-numbers) runs on pull requests and in the merge queue, never on pushes, and test fails
+# when it fails, so the required checks enforce it. While RUN_TESTS is 'false', test is skipped and so is this gate.
 # A new push to a pull request cancels that pull request's older run (concurrency below). Runs on main, merge queue
 # runs and manual runs each get a group of their own, so that rule never cancels them (main's runs deploy). The build
 # job keeps its own older rule: a newer push to the same branch replaces a build still running for an older one.
@@ -183,6 +185,24 @@ jobs:
           else
             echo "No passed run ($REUSE_EVENTS) of tree $TREE: building and testing as usual." >> "$GITHUB_STEP_SUMMARY"
           fi
+
+  # Migration numbers (P7): base is the checked-out merge commit's first parent, i.e. the main commit a pull request was
+  # merged into, or the previous merge queue entry. Runs on every pull request and queue run, reuse or not, so a reused tree
+  # is checked again in the queue (tested-image.sh also requires this job to pass in the run it reuses). Not a required check
+  # of its own (a skipped required check passes): test fails when this job failed. Rules: scripts/ci/check-migration-numbers.py.
+  migration-numbers:
+    if: github.event_name == 'pull_request' || github.event_name == 'merge_group'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Script tests
+        run: python3 -m unittest discover -s scripts/ci -p test_check_migration_numbers.py
+      - name: Migration numbers
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+        run: python3 scripts/ci/check-migration-numbers.py check
 
   # Skipped under the reuse rule: there is nothing to build, and the changes job has already tagged the tested image.
   build:
@@ -655,7 +675,7 @@ jobs:
   # tree; then it says so in its summary. Skipped when a reusing run deploys: deploy makes that same check itself, as its
   # first step, so the run does not wait for one more job in between.
   test:
-    needs: [changes, unit, journeys]
+    needs: [changes, unit, journeys, migration-numbers]
     if: >-
       !cancelled() && inputs.image_tag == '' && needs.changes.outputs.code != 'false' && vars.RUN_TESTS != 'false'
       && needs.changes.outputs.reuse_deploys != 'true'
@@ -750,6 +770,14 @@ jobs:
         run: |
           echo "unit shards: $UNIT, journeys: $JOURNEYS"
           [ "$UNIT" = success ] && [ "$JOURNEYS" = success ]
+
+      - name: Migration numbers passed
+        if: always()
+        env:
+          MIGRATIONS: ${{ needs.migration-numbers.result }}
+        run: |
+          echo "migration-numbers: $MIGRATIONS"
+          [ "$MIGRATIONS" = success ] || [ "$MIGRATIONS" = skipped ]
 
   # Deploys the image just pushed to the Oracle Cloud server named by the DEPLOY_HOST repository secret (skipped
   # while it is unset). Writes the server's settings from repository secrets, copies deploy/oracle/ and runs setup.sh.
