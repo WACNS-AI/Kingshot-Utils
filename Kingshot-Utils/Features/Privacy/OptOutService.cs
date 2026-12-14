@@ -55,8 +55,8 @@ public sealed class OptOutService(PlayerRemovals removals, IGovernorVerification
         }
         finally
         {
-            // The accept failed or lost a race: the request is still open, so the owner must hear about it.
-            if (!accepted)
+            // The accept failed or lost a race. Tell the owner only when this request is still open: a lost race closed it with the other accept.
+            if (!accepted && await removals.StatusAsync(receipt.RequestId, CancellationToken.None) == "pending")
                 await removals.PublishRequestedAsync(receipt.RequestId, governorId, CancellationToken.None);
         }
 
