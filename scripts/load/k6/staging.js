@@ -236,7 +236,7 @@ export default function () {
     // front is allowed). Any other answer (a 200 means the wall is off here, another redirect is not the wall) is not what live does.
     const location = String(res.headers.Location || res.headers.location || '').replace(/^https?:\/\/[^/]+/i, '');
     const held = res.status === 302 && location === `/signin?returnUrl=${encodeURIComponent(page.path)}`;
-    if (!isRefused && !isError) wallOk.add(held);
+    wallOk.add(held); // a refused, errored or lost wall check counts as not held, so it stays in the rate's denominator
     unexpected = !isRefused && !isError && !held;
   } else {
     // A signed-in visitor that lands on /signin or gets a redirect on a signedin page lost its sign-in.
