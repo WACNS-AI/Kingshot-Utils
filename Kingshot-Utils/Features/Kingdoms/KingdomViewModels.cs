@@ -151,6 +151,10 @@ public sealed record BoardRowVm
 
     public string? GovernorId { get; init; }
     public string? LeaderName { get; init; }
+
+    /// <summary>True when the alliance's leader is an opted-out player: the name is dropped and the view shows "Hidden player".</summary>
+    public bool LeaderRemoved { get; init; }
+
     public int? MemberCount { get; init; }
     public string? FlagUrl { get; init; }
     public string? AvatarUrl { get; init; }

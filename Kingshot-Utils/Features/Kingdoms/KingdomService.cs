@@ -24,7 +24,8 @@ public sealed class KingdomService(
     IKvkOpponent? opponents = null,
     IPlayerPrivacy? privacy = null,
     ILogger<KingdomService>? log = null,
-    TimeProvider? time = null
+    TimeProvider? time = null,
+    Kingshot_Utils.Features.History.HistoryStore? history = null
 )
 {
     /// <summary>The most rows one ranks call returns (the API's own maximum); a guard rail, not a rule. How many rows show is <c>kingdom.board_rows_shown</c>.</summary>
@@ -156,8 +157,9 @@ public sealed class KingdomService(
     private List<BoardRowVm> MapRows(int kid, LeaderboardInfo info, IReadOnlyList<RankRowDto> rows, int take) =>
         rows.OrderBy(r => r.Rank).Take(take).Select(r => ToRow(kid, info, r)).ToList();
 
-    private BoardRowVm ToRow(int kid, LeaderboardInfo info, RankRowDto r)
+    private BoardRowVm ToRow(int kid, LeaderboardInfo info, RankRowDto r, IReadOnlySet<string>? removedNames = null)
     {
+        var leaderRemoved = info.IsAllianceBoard && r.LeaderName is { } leader && removedNames?.Contains(leader.Trim()) == true;
         var tag = info.IsAllianceBoard ? r.Abbr : r.AllianceAbbr;
         return new BoardRowVm
         {
@@ -167,7 +169,8 @@ public sealed class KingdomService(
             Aid = r.Aid,
             Name = info.IsAllianceBoard ? r.Name : r.NickName,
             GovernorId = r.GovernorId?.ToString(CultureInfo.InvariantCulture),
-            LeaderName = r.LeaderName,
+            LeaderName = leaderRemoved ? null : r.LeaderName,
+            LeaderRemoved = leaderRemoved,
             MemberCount = r.MemberCount,
             FlagUrl = Img(r.FlagUrl),
             AvatarUrl = Img(r.AvatarUrl),
@@ -242,10 +245,35 @@ public sealed class KingdomService(
             return PageResult.Invalid<BoardVm>();
 
         var result = await client.GetRanksAsync(kid, info.Slug, FetchLimit, ct: ct);
-        return PageResult.From(result, dto => MapBoard(kid, info, dto));
+        var removedNames = info.IsAllianceBoard && result.Status == MightPulseStatus.Ok ? await RemovedNamesAsync(ct) : null;
+        return PageResult.From(result, dto => MapBoard(kid, info, dto, removedNames));
     }
 
-    private BoardVm? MapBoard(int kid, LeaderboardInfo info, RanksDto dto)
+    /// <summary>
+    /// The stored nicknames of opted-out players. The API's alliance rows name the leader without a governor ID, so the name is the only
+    /// thing to check them by. Null when it cannot be read (logged).
+    /// </summary>
+    private async Task<IReadOnlySet<string>?> RemovedNamesAsync(CancellationToken ct)
+    {
+        if (privacy is null || history is null)
+            return null;
+        try
+        {
+            var ids = await privacy.OptedOutGovernorIdsAsync(ct);
+            var parsed = ids.Select(i => long.TryParse(i, NumberStyles.None, CultureInfo.InvariantCulture, out var v) ? v : (long?)null)
+                .Where(v => v is not null)
+                .Select(v => v!.Value)
+                .ToList();
+            return await history.NamesOfGovernorsAsync(parsed, ct);
+        }
+        catch (DbException ex)
+        {
+            log?.LogWarning(ex, "The opted-out player names could not be read for the alliance board");
+            return null;
+        }
+    }
+
+    private BoardVm? MapBoard(int kid, LeaderboardInfo info, RanksDto dto, IReadOnlySet<string>? removedNames = null)
     {
         var board = dto.Board ?? dto.Boards?.FirstOrDefault(b => b.Key == info.Slug) ?? dto.Boards?.FirstOrDefault();
         if (board?.Rows is null)
@@ -253,7 +281,7 @@ public sealed class KingdomService(
 
         var rows = board
             .Rows.Take(catalog.ValueOf(KingdomSettings.BoardRowsShown))
-            .Select(r => ToRow(kid, info, r))
+            .Select(r => ToRow(kid, info, r, removedNames))
             .ToList();
 
         return new BoardVm

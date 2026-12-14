@@ -94,7 +94,11 @@
                                 }
                             </td>
                             <td>
-                                @if (!string.IsNullOrWhiteSpace(r.LeaderName))
+                                @if (r.LeaderRemoved)
+                                {
+                                    <span class="k-board-sub" data-removed-player>@L["Players.RemovedName"]</span>
+                                }
+                                else if (!string.IsNullOrWhiteSpace(r.LeaderName))
                                 {
                                     @Html.GameName(r.LeaderName)
                                 }
