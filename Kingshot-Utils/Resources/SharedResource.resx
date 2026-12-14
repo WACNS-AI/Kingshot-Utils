@@ -3722,10 +3722,10 @@
   <data name="Data.Saved.limit" xml:space="preserve"><value>Live data is paused: today's data limit is used up. Showing our saved copy from {0} ({1} old).</value></data>
   <data name="Data.Saved.paused" xml:space="preserve"><value>Live data is paused by the site owner. Showing our saved copy from {0} ({1} old).</value></data>
   <data name="Data.Saved.busy" xml:space="preserve"><value>The game data service is busy. Showing our saved copy from {0} ({1} old). It updates when the service is back.</value></data>
-  <data name="Data.Source.paused" xml:space="preserve"><value>Live updates are paused. Pages that need them show our saved copy, each with its date.</value></data>
-  <data name="Data.Source.limit" xml:space="preserve"><value>Live updates are paused for now. Pages that need them show our saved copy, each with its date.</value></data>
-  <data name="Data.Source.limitResumes" xml:space="preserve"><value>Live updates are paused for now. Pages that need them show our saved copy, each with its date. Live updates should be back about {0}.</value></data>
-  <data name="Data.Source.busy" xml:space="preserve"><value>Live updates are paused for a moment. Pages that need them show our saved copy, each with its date.</value></data>
+  <data name="Data.Source.paused" xml:space="preserve"><value>Live updates are paused. Pages that need them show our saved copy and say how old it is.</value></data>
+  <data name="Data.Source.limit" xml:space="preserve"><value>Live updates are paused for now. Pages that need them show our saved copy and say how old it is.</value></data>
+  <data name="Data.Source.limitResumes" xml:space="preserve"><value>Live updates are paused for now. Pages that need them show our saved copy and say how old it is. Live updates should be back about {0}.</value></data>
+  <data name="Data.Source.busy" xml:space="preserve"><value>Live updates are paused for a moment. Pages that need them show our saved copy and say how old it is.</value></data>
   <data name="Problem.TryAfter" xml:space="preserve"><value>Try again after {0} UTC.</value></data>
   <data name="Problem.WorksWithout" xml:space="preserve"><value>These still work without live data:</value></data>
   <data name="Problem.LinkPairings" xml:space="preserve"><value>KvK pairings</value></data>
@@ -4535,7 +4535,7 @@
   <data name="Setting.preview.per_ip_per_minute.Label" xml:space="preserve"><value>Preview requests per address per minute</value></data>
   <data name="Setting.preview.per_ip_per_minute.Help" xml:space="preserve"><value>How many preview pages an anonymous visitor may open from one address in a minute.</value></data>
   <data name="Setting.status.strip_enabled.Label" xml:space="preserve"><value>Show the live-updates-paused line</value></data>
-  <data name="Setting.status.strip_enabled.Help" xml:space="preserve"><value>When live updates are paused, show a line under the header on every page saying so, and that pages show a saved copy with its date. Turn off to hide the line; each page's own saved-copy line stays.</value></data>
+  <data name="Setting.status.strip_enabled.Help" xml:space="preserve"><value>When live updates are paused, show a line under the header on every page saying so, and that pages show a saved copy and how old it is. Turn off to hide the line; each page's own saved-copy line stays.</value></data>
   <data name="Players.Shield" xml:space="preserve"><value>Shield / burn</value></data>
   <data name="Players.Shield.Active" xml:space="preserve"><value>Shield until {0}</value></data>
   <data name="Players.Shield.Burn" xml:space="preserve"><value>Burning until {0}</value></data>
