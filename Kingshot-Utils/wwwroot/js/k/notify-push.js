@@ -92,6 +92,7 @@ async function run() {
     if (Notification.permission === "denied") return show("blocked");
 
     let sub = await registration.pushManager.getSubscription();
+    let refused = false;
     if (sub && Notification.permission === "granted") {
         try {
             if (!sameKey(sub, config.publicKey)) {
@@ -104,15 +105,19 @@ async function run() {
             } else {
                 // On every visit, tell the server about this device in case it lost the row. This also hands the device to the account
                 // that is signed in now (a shared phone), so no per-tab marker is kept: one would outlive a sign-out.
-                await post(card.dataset.pushSubscribe, sub.toJSON());
+                const response = await post(card.dataset.pushSubscribe, sub.toJSON());
+                // 429 only means the visit budget is used up (the row is most likely there). Any other refusal means no device is stored.
+                if (!response.ok && response.status !== 429) throw new Error("subscribe refused");
             }
             return show("on");
         } catch {
             sub = null;
+            refused = true;
         }
     }
 
     show("ask");
+    if (refused) say(msg("failed"));
     const turnOn = card.querySelector("[data-push-turn-on]");
     const explain = card.querySelector("[data-push-explain]");
     turnOn.addEventListener("click", () => {

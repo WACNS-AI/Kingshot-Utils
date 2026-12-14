@@ -72,7 +72,7 @@ public sealed class PushController(
         PushKeyService.RememberOrigin($"{Request.Scheme}://{Request.Host}");
         var switches = await routing.SettingsAsync(ct);
         var vapid = keys.Current();
-        var enabled = switches.MasterEnabled && channel.IsAvailable(switches) && vapid is not null;
+        var enabled = IsOn(switches) && vapid is not null;
         Response.Headers.CacheControl = "no-store";
         return Json(new { enabled, publicKey = enabled ? vapid!.PublicKey : null });
     }
@@ -85,6 +85,8 @@ public sealed class PushController(
     {
         if (visitor.UserId is not { } userId)
             return Unauthorized();
+        if (!IsOn(await routing.SettingsAsync(ct)))
+            return Problem("push is off", statusCode: StatusCodes.Status503ServiceUnavailable);
         if (!await TakeAsync("subscribe|" + RateKeys.For(HttpContext).Value, ct))
             return StatusCode(StatusCodes.Status429TooManyRequests);
         if (keys.Current() is null)
@@ -119,8 +121,7 @@ public sealed class PushController(
     {
         if (visitor.UserId is not { } userId)
             return Unauthorized();
-        var switches = await routing.SettingsAsync(ct);
-        if (!channel.IsAvailable(switches))
+        if (!IsOn(await routing.SettingsAsync(ct)))
             return Problem("push is off", statusCode: StatusCodes.Status503ServiceUnavailable);
         var cooldown = await settings.GetAsync(NotifySettings.PushTestCooldownSeconds, ct);
         if (!gate.TryTake(TestGateKey(userId), 1, TimeSpan.FromSeconds(cooldown)))
@@ -179,6 +180,9 @@ public sealed class PushController(
             1
         );
     }
+
+    /// <summary>Push can work only while the master switch and the push channel switch are both on (Config, Subscribe and Test agree).</summary>
+    private bool IsOn(NotifyChannelSettings switches) => switches.MasterEnabled && channel.IsAvailable(switches);
 
     private async Task<bool> TakeAsync(string key, CancellationToken ct)
     {
