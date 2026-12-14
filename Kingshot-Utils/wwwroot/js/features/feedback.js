@@ -36,10 +36,19 @@ function remember(id) {
     }
 }
 
-if (first("feedback")) {
+// Wires the prompts in root (the page, or content a refresh swapped in): an answered prompt is hidden, the others post with fetch.
+// A form is wired once (data-feedback-wired), so a second pass over the same content adds no second listener.
+function wire(root) {
+    if (!root || typeof root.querySelectorAll !== "function") {
+        return;
+    }
     const answered = read();
     const day = today();
-    for (const form of document.querySelectorAll("form[data-verdict-feedback]")) {
+    for (const form of root.querySelectorAll("form[data-verdict-feedback]")) {
+        if (form.hasAttribute("data-feedback-wired")) {
+            continue;
+        }
+        form.setAttribute("data-feedback-wired", "");
         const id = form.getAttribute("data-verdict-feedback");
         if (id && answered[id] === day) {
             form.hidden = true;
@@ -89,4 +98,10 @@ if (first("feedback")) {
             );
         });
     }
+}
+
+if (first("feedback")) {
+    wire(document);
+    // A data refresh replaces #main and announces it (shared/swap.js); the prompts that came in are wired the same way.
+    document.addEventListener("ks:swapped", (event) => wire(event.detail));
 }
