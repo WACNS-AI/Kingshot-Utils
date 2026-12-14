@@ -25,7 +25,11 @@ expected. Each alarm repeats at most every 4 hours while it stays firing. The tw
 
 ## How to run it
 
-1. **From a PC with the OCI CLI (DEFAULT profile) or Cloud Shell:** `bash scripts/ops/oci-alarms.sh <alarm email>`.
+1. **The alarm address is one setting, kept off the repository** (it is public): write it to `~/.config/kingshot/alarm-email`
+   on the machine that runs the script (or pass it as the argument, or set `ALARM_EMAIL`). To change it later, edit that
+   file and run the script again: the new address is subscribed and the old one removed, and Oracle sends a new
+   confirmation email to the new address.
+   **From a PC with the OCI CLI (DEFAULT profile) or Cloud Shell:** `bash scripts/ops/oci-alarms.sh`.
    It creates or updates a dynamic group `kingshot-metrics`, a policy `kingshot-metrics-post` (posting to the
    `kingshot_ops` namespace only), the topic `kingshot-alarms`, the email subscription and the alarms. Running it
    again is safe. If the API user gets a 403 on the group or policy, the script prints what to create in the console.
@@ -40,7 +44,7 @@ expected. Each alarm repeats at most every 4 hours while it stays firing. The tw
    It builds a venv with the pinned `oci` SDK, writes `/etc/cron.d/kingshot-ops` and logs to
    `/var/log/kingshot-ops.log`. Run `sudo /opt/kingshot/backup.sh` once so the backup stamp exists, otherwise the
    backup alarm fires until 03:30 UTC.
-3. **After about 10 minutes** run `scripts/ops/oci-alarms.sh <email>` again. The disk, backup, site and silent alarms
+3. **After about 10 minutes** run `scripts/ops/oci-alarms.sh` again. The disk, backup, site and silent alarms
    are only created once the `kingshot_ops` metrics exist; the first run prints a reminder if they do not yet.
 
 ## What the owner must confirm

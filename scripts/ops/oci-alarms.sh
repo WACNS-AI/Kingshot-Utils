@@ -1,12 +1,19 @@
 #!/bin/bash
 # One-time, repeatable setup of the free Oracle alarms for the kingshot server (plan P9).
 # Run it from a PC with the OCI CLI (DEFAULT profile) or from Cloud Shell:
-#   bash scripts/ops/oci-alarms.sh <alarm email address>
+#   bash scripts/ops/oci-alarms.sh [alarm email address]
+# The address is one setting, never in the repository (it is public): the argument, else $ALARM_EMAIL, else the first line of
+# $ALARM_EMAIL_FILE (default ~/.config/kingshot/alarm-email). Change it by editing that file and running this again: the topic
+# then keeps exactly one email subscription, the new one (the old address is unsubscribed).
 # It creates (or updates, so running it again is safe): a dynamic group + policy that let the server post its own
 # ops metrics, a Notifications topic "kingshot-alarms", an EMAIL subscription, and the Monitoring alarms.
 # Always Free only. Prints no IP and no email address. Details: docs/ops/alarms.md
 set -euo pipefail
-EMAIL="${1:?usage: bash oci-alarms.sh <alarm email address>}"
+ALARM_EMAIL_FILE="${ALARM_EMAIL_FILE:-$HOME/.config/kingshot/alarm-email}"
+EMAIL="${1:-${ALARM_EMAIL:-}}"
+if [ -z "$EMAIL" ] && [ -f "$ALARM_EMAIL_FILE" ]; then EMAIL=$(head -n1 "$ALARM_EMAIL_FILE" | tr -d '[:space:]'); fi
+[ -n "$EMAIL" ] || { echo "no alarm email: pass it, set ALARM_EMAIL, or write it to $ALARM_EMAIL_FILE" >&2; exit 2; }
+[[ "$EMAIL" == *@*.* ]] || { echo "the alarm email does not look like an address" >&2; exit 2; }
 NAME=kingshot
 NS=kingshot_ops
 C="${OCI_TENANCY:-$(oci os ns get-metadata | jq -r '.data."default-s3-compartment-id"')}"
@@ -43,6 +50,10 @@ TOPIC=$(oci ons topic list -c "$C" --all | jq -r '[.data[] | select(.name=="king
 oci ons subscription list -c "$C" --topic-id "$TOPIC" --all \
   | jq -e --arg e "$EMAIL" '.data[] | select(.endpoint==$e and .["lifecycle-state"]!="DELETED")' >/dev/null \
   || oci ons subscription create -c "$C" --topic-id "$TOPIC" --protocol EMAIL --subscription-endpoint "$EMAIL" >/dev/null
+# One address only: an email subscription for any other address (an earlier setting) is removed.
+oci ons subscription list -c "$C" --topic-id "$TOPIC" --all \
+  | jq -r --arg e "$EMAIL" '.data[] | select(.protocol=="EMAIL" and .endpoint!=$e and .["lifecycle-state"]!="DELETED") | .id' \
+  | while read -r old; do [ -n "$old" ] && oci ons subscription delete --subscription-id "$old" --force >/dev/null && echo "removed the previous alarm address"; done
 
 # 3. Alarms (root compartment, to the topic, at most one repeat email per 4 hours).
 make_alarm() { # name namespace query pending severity body
