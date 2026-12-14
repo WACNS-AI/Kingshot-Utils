@@ -99,6 +99,27 @@ public sealed class UserSession
         return await SendAsync(req);
     }
 
+    /// <summary>Like <see cref="PostFormPairsAsync"/>, with request headers (what a page script adds, such as <c>X-Requested-With: fetch</c>).</summary>
+    public async Task<HttpResponseMessage> PostFormPairsAsync(
+        string formUrl,
+        string postUrl,
+        IEnumerable<KeyValuePair<string, string>> fields,
+        IReadOnlyDictionary<string, string> headers
+    )
+    {
+        var html = await (await GetAsync(formUrl)).Content.ReadAsStringAsync();
+        var token = TokenPattern.Match(html).Groups[1].Value;
+        Assert.NotEmpty(token);
+
+        using var req = new HttpRequestMessage(HttpMethod.Post, postUrl)
+        {
+            Content = new FormUrlEncodedContent(fields.Append(new("__RequestVerificationToken", token))),
+        };
+        foreach (var (name, value) in headers)
+            req.Headers.Add(name, value);
+        return await SendAsync(req);
+    }
+
     /// <summary>Like <see cref="PostFormAsync"/>, as multipart/form-data with one file (an upload form).</summary>
     public async Task<HttpResponseMessage> PostFileAsync(
         string formUrl,
@@ -159,7 +180,7 @@ public sealed class UserSession
         return f;
     }
 
-    private async Task<HttpResponseMessage> SendAsync(HttpRequestMessage req)
+    public async Task<HttpResponseMessage> SendAsync(HttpRequestMessage req)
     {
         if (_cookies.Count > 0)
         {

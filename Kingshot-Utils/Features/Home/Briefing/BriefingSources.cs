@@ -52,7 +52,7 @@ internal static class BriefSource
     public static readonly IReadOnlyList<BriefCandidate> None = [];
 
     public static string Title(IStringLocalizer l, ScheduleItem item) =>
-        item.TitleKey is { } key ? l[key, item.TitleArgs.Cast<object>().ToArray()].Value : item.Title;
+        item.TitleKey is { } key ? l[key, item.TitleArgs.Cast<object>().ToArray()].Value : EventNames.Display(l, item.Title);
 
     public static DateTimeOffset? ParseIso(string? iso) =>
         DateTimeOffset.TryParse(iso, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var at) ? at : null;

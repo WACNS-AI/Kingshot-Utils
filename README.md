@@ -46,6 +46,21 @@ Do these once, in this order. Local development and Docker differ only in where 
 
 Pending SQL migrations are applied automatically at startup.
 
+### Adding a migration
+
+Migrations are `Kingshot-Utils/Data/Migrations/NNNN_slug.sql`, and the runner applies them by their number alone, so a number is
+fixed when the change merges. Plans name a migration as `NNNN_slug` and do not reserve numbers.
+
+- Get a hint for the next number: `python scripts/ci/check-migration-numbers.py next --base origin/main --prs` (on Windows use
+  `python`; elsewhere `python3`). The merge check decides, so the hint can go stale.
+- The `migration-numbers` job in `image.yml` fails a pull request whose number is not above the highest on main, or that
+  shares a number with another file. Fix it: merge main, run `renumber --base origin/main`, check the reordered list in
+  `MigrationRunnerTests.cs` and the `UPDATE schema_migrations` line it prints (only for a database that already applied the
+  moved file, such as `kingshot_test`; never live), then commit.
+- Never edit or rename a migration that main already has. The only exceptions are names listed in
+  `scripts/ci/migration-numbers-allow.txt`, each with a reason.
+- Gaps in the numbers are fine (the check warns, it does not fail). The check runs on pull requests and in the merge queue.
+
 ## Local development (Windows, MySQL installed locally)
 
 Create the database and an app user (run as a MySQL admin):

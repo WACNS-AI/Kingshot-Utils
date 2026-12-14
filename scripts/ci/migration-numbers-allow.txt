@@ -1,0 +1,2 @@
+# Migration files named in this list are waived from E3 (edited, renamed or deleted after main has them).
+# One name per line, then '#' and the reason, e.g.:  0042_example.sql   # reason

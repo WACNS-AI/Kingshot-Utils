@@ -108,6 +108,8 @@ public static class DataGroups
         "schedule_mappings",
         "changelog_entries",
         "feature_use", // the usage baseline of stage 1: a reset of the logs must not erase it
+        "verdict_feedback_daily", // the Was-this-useful counters: a reset of the logs must not erase them
+        "user_feedback", // members' notes to the owner
         // Privacy
         "player_removals",
         "player_removal_requests",
