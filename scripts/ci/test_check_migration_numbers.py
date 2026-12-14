@@ -115,12 +115,32 @@ class Renumber(unittest.TestCase):
     def test_problem_file_moves_to_next_free_above_everything(self):
         base = {f"{n:04d}_x.sql" for n in range(1, 88)}
         head = base | {"0087_a.sql", "0088_b.sql"}
-        self.assertEqual(cmn.renumber_plan(base, head), [("0087_a.sql", "0089_a.sql")])
+        # 0088_b moves too: left at 0088 it would run before 0087_a's new number 0089.
+        self.assertEqual(
+            cmn.renumber_plan(base, head), [("0087_a.sql", "0089_a.sql"), ("0088_b.sql", "0090_b.sql")]
+        )
 
     def test_same_number_in_two_added_files_moves_the_later_name(self):
         base = {f"{n:04d}_x.sql" for n in range(1, 88)} | {"0087_base.sql"}
         head = base | {"0088_a.sql", "0088_b.sql"}
         self.assertEqual(cmn.renumber_plan(base, head), [("0088_b.sql", "0089_b.sql")])
+
+    def test_later_additions_move_with_a_moved_one_so_the_run_order_holds(self):
+        # main at 0107; the branch adds 0107_create then 0108_alter: both move, in order
+        base = {f"{n:04d}_x.sql" for n in range(1, 108)}
+        head = base | {"0107_create.sql", "0108_alter.sql"}
+        self.assertEqual(
+            cmn.renumber_plan(base, head),
+            [("0107_create.sql", "0109_create.sql"), ("0108_alter.sql", "0110_alter.sql")],
+        )
+
+    def test_duplicate_keeps_the_first_name_and_moves_the_rest_in_order(self):
+        base = {f"{n:04d}_x.sql" for n in range(1, 88)}
+        head = base | {"0088_a.sql", "0088_b.sql", "0089_c.sql"}
+        self.assertEqual(
+            cmn.renumber_plan(base, head),
+            [("0088_b.sql", "0090_b.sql"), ("0089_c.sql", "0091_c.sql")],
+        )
 
     def test_nothing_to_move_is_an_empty_plan(self):
         self.assertEqual(cmn.renumber_plan(BASE_0001_0002, BASE_0001_0002 | {"0003_a.sql"}), [])

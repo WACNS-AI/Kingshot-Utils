@@ -124,25 +124,30 @@ def next_free(numbers):
 
 
 def renumber_plan(base, head):
-    """[(old name, new name)] for the added files that break E2 or E4, in ascending old-number order.
+    """[(old name, new name)] for the added files that must move, in their original order.
 
-    The first file (by name) at a number above the base keeps it; every other file at that number moves, and so does every
-    file at or below the base's highest number. Each moved file takes the next number above everything at base and head.
+    A file moves when its number is at or below the base's highest (E4), or when it repeats a number (E2: the first name
+    by sort order keeps it). Once one file has moved, every later added file moves too, so the order in which the branch's
+    migrations run is kept (a kept file numbered above a moved one would run before it). Moved files take the next numbers
+    above everything at base and head.
     """
     base_max = max((n for n in (number(f) for f in base) if n is not None), default=0)
-    added = sorted(
-        ((number(n), n) for n in head - base if number(n) is not None),
-    )
     groups = {}
-    for num, name in added:
-        groups.setdefault(num, []).append(name)
+    for name in head - base:
+        if number(name) is not None:
+            groups.setdefault(number(name), []).append(name)
     moving = []
+    flagged = False
     for num in sorted(groups):
-        names = groups[num]
+        names = sorted(groups[num])
         if num <= base_max:
+            moving.extend(names)
+            flagged = True
+        elif flagged:
             moving.extend(names)
         else:
             moving.extend(names[1:])
+            flagged = len(names) > 1
     all_numbers = [n for n in (number(f) for f in (base | head)) if n is not None]
     counter = max(all_numbers, default=0) + 1
     plan = []
