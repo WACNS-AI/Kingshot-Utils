@@ -175,6 +175,25 @@ public sealed class HistoryStore(IMySqlDb db, SummaryCache? cache = null, ISiteS
         return rows.GroupBy(r => r.GovernorId).ToDictionary(g => g.Key, g => g.First().Uid);
     }
 
+    private sealed class GovernorNameRow
+    {
+        public string? Name { get; set; }
+    }
+
+    /// <summary>Every nickname stored for these governor IDs (so a name printed without an ID can be matched to an opted-out player).</summary>
+    public async Task<IReadOnlySet<string>> NamesOfGovernorsAsync(IReadOnlyCollection<long> governorIds, CancellationToken ct)
+    {
+        if (governorIds.Count == 0)
+            return new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var rows = await db.QueryAsync<GovernorNameRow>(
+            "SELECT DISTINCT nick_name AS Name FROM player_snapshots WHERE governor_id IN @governorIds AND nick_name IS NOT NULL",
+            new { governorIds },
+            readOnly: true,
+            ct: ct
+        );
+        return rows.Select(r => r.Name!.Trim()).Where(n => n.Length > 0).ToHashSet(StringComparer.OrdinalIgnoreCase);
+    }
+
     private sealed class PlayerSeriesRow
     {
         public long Uid { get; set; }

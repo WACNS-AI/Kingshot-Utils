@@ -52,7 +52,7 @@ public sealed record KingdomListFilter(
 
     public static readonly IReadOnlyList<string> Sorts = [SortPower, SortPlayers, SortAge, SortGrowth, SortActive, SortRank];
 
-    private static readonly Regex CompactPattern = new(@"^\s*(\d+(?:\.\d+)?)\s*([kmbt])?\s*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    private static readonly Regex CompactPattern = new(@"^\s*([0-9]+(?:\.[0-9]+)?)\s*([kmbt])?\s*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     public bool HasRangeFilters =>
         PowerMin is not null || PowerMax is not null || PlayersMin is not null || PlayersMax is not null || AgeMin is not null || AgeMax is not null || ActiveMin is not null;
@@ -78,7 +78,7 @@ public sealed record KingdomListFilter(
             "desc" => true,
             _ => key != SortRank,
         };
-        var query = string.IsNullOrWhiteSpace(q) ? null : q.Trim();
+        var query = string.IsNullOrWhiteSpace(q) ? null : AsciiDigits(q.Trim());
         return new KingdomListFilter(
             query,
             key,
@@ -98,7 +98,7 @@ public sealed record KingdomListFilter(
     {
         if (string.IsNullOrWhiteSpace(text))
             return null;
-        var m = CompactPattern.Match(text);
+        var m = CompactPattern.Match(AsciiDigits(text));
         if (!m.Success || !decimal.TryParse(m.Groups[1].Value, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var number))
             return null;
         var scale = m.Groups[2].Success
@@ -110,13 +110,36 @@ public sealed record KingdomListFilter(
                 _ => 1_000_000_000_000m,
             }
             : 1m;
-        var value = Math.Floor(number * scale);
-        return value <= long.MaxValue ? (long)value : null;
+        // Check the range before multiplying: a huge typed number times the suffix overflows decimal, and parsing never fails.
+        if (number > long.MaxValue / scale)
+            return null;
+        return (long)Math.Floor(number * scale);
+    }
+
+    /// <summary>Arabic-Indic and Persian digits as ASCII digits; every other character unchanged.</summary>
+    public static string AsciiDigits(string text)
+    {
+        if (text.All(char.IsAscii))
+            return text;
+        return string.Create(
+            text.Length,
+            text,
+            static (span, src) =>
+            {
+                for (var i = 0; i < src.Length; i++)
+                {
+                    var c = src[i];
+                    span[i] = c is >= '\u0660' and <= '\u0669' ? (char)('0' + (c - '\u0660'))
+                        : c is >= '\u06F0' and <= '\u06F9' ? (char)('0' + (c - '\u06F0'))
+                        : c;
+                }
+            }
+        );
     }
 
     /// <summary>A percent such as "40" (0 to 100); null when it does not read.</summary>
     public static double? ParsePercent(string? text) =>
-        decimal.TryParse(text, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var p) && p is >= 0 and <= 100 ? (double)p : null;
+        decimal.TryParse(text is null ? null : AsciiDigits(text), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var p) && p is >= 0 and <= 100 ? (double)p : null;
 
     /// <summary>The rows that pass every filter, in the sort order (kingdoms with no value for the sort key last; ties by kingdom number).</summary>
     public IReadOnlyList<KingdomStoredRow> Apply(IEnumerable<KingdomStoredRow> rows)
@@ -145,7 +168,7 @@ public sealed record KingdomListFilter(
     {
         if (Query is { } text)
         {
-            var byNumber = text.All(char.IsDigit);
+            var byNumber = text.All(char.IsAsciiDigit);
             var hit = byNumber
                 ? r.Kid.ToString(CultureInfo.InvariantCulture).StartsWith(text, StringComparison.Ordinal)
                 : (r.Name?.Contains(text, StringComparison.OrdinalIgnoreCase) ?? false);
