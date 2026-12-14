@@ -87,7 +87,12 @@ public sealed class KingdomListStore(IMySqlDb db, IMemoryCache cache, TimeProvid
         }
         finally
         {
-            cache.Remove(LoadingKey);
+            // Only clear our own claim: if it expired and another visitor claimed a new read, that one stays.
+            lock (Claim)
+            {
+                if (cache.TryGetValue(LoadingKey, out TaskCompletionSource<IReadOnlyList<KingdomStoredRow>?>? current) && ReferenceEquals(current, mine))
+                    cache.Remove(LoadingKey);
+            }
         }
     }
 
