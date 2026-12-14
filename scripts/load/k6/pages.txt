@@ -11,6 +11,6 @@ stored /kvk
 stored /schedule
 stored /gift-codes
 stored /plans
-other  /scout
+other  /intel
 other  /privacy
 signedin /account

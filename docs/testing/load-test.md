@@ -15,7 +15,7 @@ health read (below). The pass marks are in `decisions.md`, entry "2026-12-14 · 
 - limited to `--cpus=0.5` and 768 MB, because staging shares the server's two processors with the live site;
 - ramps to 300 visitors over 20 s, holds 60 s, ramps down over 10 s (about two minutes in all);
 - every visitor reads a random page from `scripts/load/k6/pages.txt` every 1 to 3 seconds. The list is the busiest pages: Home,
-  players, alliances, kingdoms, KvK, schedule, gift codes, plans, scout, privacy; and, for signed-in visitors, the account page;
+  players, alliances, kingdoms, KvK, schedule, gift codes, plans, intel, privacy; and, for signed-in visitors, the account page;
 - half the visitors read Arabic and half English, by setting the site's language cookie (`.AspNetCore.Culture`);
 - with an accounts file, 30% of the visitors sign in through the password sign-in first (one sign-in each, then they keep
   their cookie); without it, everybody is signed out and the run says so;
