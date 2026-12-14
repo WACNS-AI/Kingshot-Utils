@@ -1,3 +1,4 @@
+using Dapper;
 using Kingshot_Utils.Data;
 
 namespace Kingshot_Utils.Features.Feedback;
@@ -26,26 +27,50 @@ public sealed class UserFeedbackStore(IMySqlDb db)
     }
 
     /// <summary>
-    /// Adds the note only while the account has fewer than <paramref name="limit"/> notes since <paramref name="sinceUtc"/>, as one statement so
-    /// parallel posts cannot all pass a separate count. Returns false (nothing stored) when the allowance is used up.
+    /// Adds the note only while the account has fewer than <paramref name="limit"/> notes since <paramref name="sinceUtc"/>. The account's
+    /// <c>users</c> row is locked first (FOR UPDATE), so parallel posts from one account (on any app node) count and insert one at a time and
+    /// cannot all pass the count. A plain INSERT ... SELECT with a count subquery would take shared gap locks under REPEATABLE READ, so
+    /// parallel posts deadlock each other (and can run out of retries), and under READ COMMITTED it reads without locks and races.
+    /// Returns false (nothing stored) when the allowance is used up.
     /// </summary>
-    public async Task<bool> TryAddWithinLimitAsync(long userId, DateTime nowUtc, DateTime sinceUtc, int limit, string lang, string? page, string message, CancellationToken ct) =>
-        await db.ExecuteAsync(
-            "INSERT INTO user_feedback (user_id, created_utc, lang, page, message) "
-                + "SELECT @userId, @nowUtc, @lang, @page, @message FROM DUAL "
-                + "WHERE (SELECT COUNT(*) FROM user_feedback WHERE user_id = @userId AND created_utc >= @sinceUtc) < @limit",
-            new
+    public async Task<bool> TryAddWithinLimitAsync(long userId, DateTime nowUtc, DateTime sinceUtc, int limit, string lang, string? page, string message, CancellationToken ct)
+    {
+        var args = new
+        {
+            userId,
+            nowUtc,
+            sinceUtc,
+            lang,
+            page,
+            message,
+        };
+        var saved = false;
+        await db.InTransactionAsync(
+            async (conn, tx) =>
             {
-                userId,
-                nowUtc,
-                sinceUtc,
-                limit,
-                lang,
-                page,
-                message,
+                saved = false;
+                await conn.ExecuteScalarAsync<long>(new CommandDefinition("SELECT id FROM users WHERE id = @userId FOR UPDATE", args, tx, cancellationToken: ct));
+                var count = await conn.ExecuteScalarAsync<int>(
+                    new CommandDefinition("SELECT COUNT(*) FROM user_feedback WHERE user_id = @userId AND created_utc >= @sinceUtc", args, tx, cancellationToken: ct)
+                );
+                if (count >= limit)
+                {
+                    return;
+                }
+                await conn.ExecuteAsync(
+                    new CommandDefinition(
+                        "INSERT INTO user_feedback (user_id, created_utc, lang, page, message) VALUES (@userId, @nowUtc, @lang, @page, @message)",
+                        args,
+                        tx,
+                        cancellationToken: ct
+                    )
+                );
+                saved = true;
             },
             ct
-        ) > 0;
+        );
+        return saved;
+    }
 
     /// <summary>How many notes this account sent since <paramref name="sinceUtc"/> (the per-day allowance).</summary>
     public async Task<int> CountSinceAsync(long userId, DateTime sinceUtc, CancellationToken ct) =>

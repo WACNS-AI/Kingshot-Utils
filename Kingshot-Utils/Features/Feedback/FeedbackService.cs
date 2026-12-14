@@ -88,7 +88,7 @@ public sealed class FeedbackService(VerdictFeedbackStore votes, UserFeedbackStor
             return NoteResult.TooLong;
         var now = time.GetUtcNow().UtcDateTime;
         var lang = await LanguageAsync(ct).ConfigureAwait(false) ?? CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
-        // One statement counts and inserts, so parallel posts from one account cannot all read "under the limit" before any insert lands.
+        // The count and the insert run under a lock on the account row, so parallel posts from one account cannot all read "under the limit".
         return await notes.TryAddWithinLimitAsync(id, now, now.AddDays(-1), o.NotesPerDay, lang, PageKey(from), text, ct).ConfigureAwait(false)
             ? NoteResult.Saved
             : NoteResult.LimitReached;
