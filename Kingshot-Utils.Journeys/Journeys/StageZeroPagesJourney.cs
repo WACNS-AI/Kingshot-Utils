@@ -16,7 +16,7 @@ namespace Kingshot_Utils.Journeys.Journeys;
 /// </summary>
 public sealed class StageZeroPagesJourney(JourneySite site, Browser browser) : IJourney
 {
-    /// <summary>A page to open, the marker (a selector) that proves its main block rendered,.</summary>
+    /// <summary>A page to open, and the marker (a selector) that proves its main block rendered.</summary>
     private sealed record PageSpec(string Path, string Marker);
 
     private static readonly PageSpec[] GuestPages =
@@ -116,7 +116,7 @@ public sealed class StageZeroPagesJourney(JourneySite site, Browser browser) : I
             await SignInOwnerAsync(journey);
             await OpenAllAsync(journey, OwnerPages);
 
-            // The usage counts take a number of weeks and a language and answer on the same page.
+            // The usage counts take a number of weeks and answer on the same page.
             await journey.GotoAsync("/admin/feature-use?weeks=2");
             await Expect(journey.Page.Locator("form[action='/admin/feature-use']")).ToBeVisibleAsync();
             await journey.AssertCleanAsync();
