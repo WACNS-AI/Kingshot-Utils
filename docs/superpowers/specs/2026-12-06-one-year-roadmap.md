@@ -382,6 +382,7 @@ staging copy before anyone else uses it:
   a protected environment (P3), server alarms (P9), the rule that tests share a site (P4), the flaky test list (P5),
   branch clean-up (P6), migration numbers given at merge (P7), the data source's cost in admin (P8), a monthly restore
   drill (K8, done by the staging site's weekly refresh), low-data mode and a performance budget (I6, J8).
+  Plans name a migration as `NNNN_slug`; its number is fixed when it merges (P7), so plan text never reserves one.
 
 Exit check: the load test meets its pass marks, the functional pass is all green, and the owner has accepted every
 stage 0 feature on the switch-on ledger.

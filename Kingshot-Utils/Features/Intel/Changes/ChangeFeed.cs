@@ -45,6 +45,9 @@ public interface IChangeFeed
 
     /// <summary>One event; null when it was deleted or is about an opted-out player.</summary>
     Task<ChangeEventVm?> ByIdAsync(long id, CancellationToken ct);
+
+    /// <summary>Several events by id in one read, keyed by id; ids that were deleted or are about an opted-out player are missing from the result.</summary>
+    Task<IReadOnlyDictionary<long, ChangeEventVm>> ByIdsAsync(IEnumerable<long> ids, CancellationToken ct);
 }
 
 /// <summary>
@@ -107,6 +110,14 @@ public sealed class ChangeFeed(ChangeStore store, IPlayerPrivacy privacy, IAcces
     {
         var row = await store.ByIdAsync(id, ct);
         return row is null ? null : (await ShapeAsync([row], ct)).FirstOrDefault();
+    }
+
+    public async Task<IReadOnlyDictionary<long, ChangeEventVm>> ByIdsAsync(IEnumerable<long> ids, CancellationToken ct)
+    {
+        var distinct = ids.Distinct().ToList();
+        if (distinct.Count == 0)
+            return new Dictionary<long, ChangeEventVm>();
+        return (await ShapeAsync(await store.ByIdsAsync(distinct, ct), ct)).ToDictionary(v => v.Id);
     }
 
     private async Task<bool> Hidden(long uid, CancellationToken ct) =>

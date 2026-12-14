@@ -27,7 +27,8 @@ public sealed partial class AuditFilter(AuditLog audit) : IAsyncActionFilter
     private static readonly string[] OutcomeParams = ["done", "error", "r"];
     private static readonly HashSet<string> SkippedFields = new(StringComparer.OrdinalIgnoreCase) { "__RequestVerificationToken" };
 
-    [GeneratedRegex("(?i)pass|secret|token|^key$|apikey|api_key|^current$|^next$|credential")]
+    // pushEndpoint: the sign-out form carries the browser's push endpoint, which works as a secret send address.
+    [GeneratedRegex("(?i)pass|secret|token|^key$|apikey|api_key|^current$|^next$|credential|^pushendpoint$")]
     private static partial Regex SecretField();
 
     public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)

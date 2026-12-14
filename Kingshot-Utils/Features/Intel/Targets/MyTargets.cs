@@ -26,6 +26,9 @@ public interface IMyTargets
 
     /// <summary>The user's alerts, newest first. Alerts about opted-out players and changes that are gone are left out.</summary>
     Task<IReadOnlyList<TargetAlert>> AlertsAsync(DateTimeOffset? since, int take, CancellationToken ct = default);
+
+    /// <summary>Whether the signed-in user tracks anything at all (one count, no list built). False when signed out or not allowed.</summary>
+    Task<bool> HasAnyAsync(CancellationToken ct = default);
 }
 
 /// <summary>Counts for the quota planner (S2 <c>QuotaFacts.TargetsTotal</c>).</summary>
@@ -70,6 +73,9 @@ public sealed class MyTargets(
             .Take(count)
             .ToList();
     }
+
+    public async Task<bool> HasAnyAsync(CancellationToken ct = default) =>
+        await UserIdAsync(ct) is { } userId && await access.CanAsync(FeatureKey, ct) && await store.CountAsync(userId, ct) > 0;
 
     public async Task<bool> IsTrackedAsync(TargetKind kind, string key, CancellationToken ct = default)
     {
@@ -168,27 +174,35 @@ public sealed class MyTargets(
         return TargetSettings.CapFor(siteCap, byPlan, plan.Key);
     }
 
-    public async Task<IReadOnlyList<TargetAlert>> AlertsAsync(DateTimeOffset? since, int take, CancellationToken ct = default)
+    public Task<IReadOnlyList<TargetAlert>> AlertsAsync(DateTimeOffset? since, int take, CancellationToken ct = default) => AlertsAsync(since, take, null, ct);
+
+    /// <summary>
+    /// The alerts, given the titles of the user's visible targets when the caller has just built that list (the page has), so it is not built twice.
+    /// The events behind the alerts are read in one query, not one per alert.
+    /// </summary>
+    public async Task<IReadOnlyList<TargetAlert>> AlertsAsync(DateTimeOffset? since, int take, IReadOnlyDictionary<long, string>? knownTitles, CancellationToken ct = default)
     {
         if (take <= 0 || await UserIdAsync(ct) is not { } userId || !await access.CanAsync(FeatureKey, ct))
             return [];
         var stored = await store.AlertsAsync(userId, since?.UtcDateTime, take, ct);
         if (stored.Count == 0)
             return [];
-        var rows = (await store.ListAsync(userId, ct)).ToDictionary(r => r.Id);
-        var titles = (await summaries.BuildAsync(await summaries.VisibleAsync(rows.Values.ToList(), ct), null, 0, ct)).ToDictionary(i => i.Summary.Id, i => i.Summary.Title);
+        var titles = knownTitles;
+        if (titles is null)
+        {
+            var rows = await store.ListAsync(userId, ct);
+            titles = (await summaries.BuildAsync(await summaries.VisibleAsync(rows, ct), null, 0, ct)).ToDictionary(i => i.Summary.Id, i => i.Summary.Title);
+        }
+
+        var changes = await changeFeed.ByIdsAsync(stored.Where(a => a.EventId is not null).Select(a => a.EventId!.Value), ct);
         var alerts = new List<TargetAlert>(stored.Count);
         foreach (var a in stored)
         {
             if (!titles.TryGetValue(a.TargetId, out var title))
                 continue; // the target is gone or opted out
             ChangeEventVm? change = null;
-            if (a.EventId is { } eventId)
-            {
-                change = await changeFeed.ByIdAsync(eventId, ct);
-                if (change is null)
-                    continue; // the event was deleted, or it is about someone who opted out
-            }
+            if (a.EventId is { } eventId && !changes.TryGetValue(eventId, out change))
+                continue; // the event was deleted, or it is about someone who opted out
 
             alerts.Add(
                 new TargetAlert(

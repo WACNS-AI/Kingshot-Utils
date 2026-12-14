@@ -1,0 +1,24 @@
+/* Feedback: the "Was this useful?" prompt under a verdict line. The buttons are the shared glass buttons (44px tap height). */
+@layer k-pages {
+  .k-feedback {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-2);
+    margin-block: var(--k-space-1) var(--k-space-2);
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-verdicts__line > .k-feedback {
+    flex-basis: 100%;
+  }
+
+  .k-feedback[hidden] {
+    display: none;
+  }
+
+  .k-feedback__status:empty {
+    display: none;
+  }
+}

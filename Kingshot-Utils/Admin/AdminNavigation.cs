@@ -21,6 +21,7 @@ public static class AdminNavigation
             new("status", "/admin/status", "Admin.Tab.Status", true),
             new("traffic", "/admin/traffic", "Admin.Tab.Traffic"),
             new("featureuse", "/admin/feature-use", "Admin.Tab.FeatureUse"),
+            new("feedback", "/admin/feedback", "Admin.Tab.Feedback"),
             new("errors", "/admin/errors", "Admin.Tab.Errors"),
             new("logs", "/admin/logs", "Admin.Tab.Logs"),
             new("sitelog", "/admin/site-log", "Admin.Tab.SiteLog"),

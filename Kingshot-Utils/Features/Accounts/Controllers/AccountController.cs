@@ -32,7 +32,8 @@ public sealed class AccountController(
     ViewAs.ViewAsService viewAs,
     PasswordAccountService passwords,
     Me.IMeAccessor me,
-    Me.UserLocaleStore locales
+    Me.UserLocaleStore locales,
+    Features.Notifications.Push.PushSubscriptionStore pushDevices
 ) : Controller
 {
     private const string ProviderItem = "provider";
@@ -206,7 +207,7 @@ public sealed class AccountController(
     [AllowAnonymous] // reachable while the site is behind sign-in (SiteSettings.RequireSignIn)
     [Audit("auth.signout")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> SignOutUser(CancellationToken ct)
+    public async Task<IActionResult> SignOutUser([FromForm] string? pushEndpoint, CancellationToken ct)
     {
         // While the owner views as a user, "sign out" ends the view; the owner's own sign-in stays as it was.
         if (ViewAs.ViewAsState.Of(HttpContext) is not null)
@@ -215,6 +216,9 @@ public sealed class AccountController(
             return Redirect("/admin/users");
         }
 
+        // The page script sends this browser's push endpoint with the form: its alerts must not outlive the sign-out.
+        if (visitor.UserId is { } signingOut && !string.IsNullOrEmpty(pushEndpoint))
+            await pushDevices.RemoveByEndpointAsync(signingOut, pushEndpoint, ct);
         await viewAs.EndAllForSignOutAsync(HttpContext, ct); // an owner signing out ends any view they left open
         await HttpContext.SignOutAsync(AuthSchemes.User);
         await HttpContext.SignOutAsync(Kingshot_Utils.Admin.AdminAuth.Scheme); // "Sign out" means out of both cookies

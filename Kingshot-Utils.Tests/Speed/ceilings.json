@@ -91,6 +91,10 @@
     "queries": 14,
     "ms": 250
   },
+  "admin/feedback": {
+    "queries": 14,
+    "ms": 250
+  },
   "admin/errors": {
     "queries": 5,
     "ms": 250
@@ -349,6 +353,10 @@
   },
   "players/{id}/changes": {
     "queries": 7,
+    "ms": 250
+  },
+  "feedback": {
+    "queries": 14,
     "ms": 250
   },
   "privacy": {

@@ -76,7 +76,7 @@ public sealed class TargetsService(
             await settings.GetAsync(TargetSettings.NotePreviewChars, ct),
             await access.CanAsync(HistoryFeatures.Watchlist, ct),
             notice,
-            await AlertsAsync(userId, ct)
+            await AlertsAsync(userId, all.ToDictionary(i => i.Summary.Id, i => i.Summary.Title), ct)
         );
     }
 
@@ -86,7 +86,7 @@ public sealed class TargetsService(
     /// The alerts panel (newest <c>targets.alerts_panel_rows</c>, unread apart from read; roster alerts cut to the daily cap with an "and n more" line)
     /// and each target's alert rules. 0 rows hides the panel; the edit sheet still gets the rules.
     /// </summary>
-    private async Task<TargetAlertsVm> AlertsAsync(long userId, CancellationToken ct)
+    private async Task<TargetAlertsVm> AlertsAsync(long userId, IReadOnlyDictionary<long, string> titles, CancellationToken ct)
     {
         var rows = await settings.GetAsync(TargetSettings.AlertsPanelRows, ct);
         IReadOnlyList<ChangeRowVm> fresh = [];
@@ -96,7 +96,7 @@ public sealed class TargetsService(
         {
             // The roster alerts are summed up before the panel size applies (a hundred roster changes are "and 90 more", not "and 10 more", and do
             // not crowd out other targets' alerts), so the newest alerts are read in bulk (the most IMyTargets.AlertsAsync gives) and cut after the digest.
-            var alerts = await mine.AlertsAsync(null, DigestRead, ct);
+            var alerts = await mine.AlertsAsync(null, DigestRead, titles, ct);
             var lines = TargetAlertDigest.Limit(TargetAlertDigest.Build(alerts, await settings.GetAsync(TargetSettings.AlertRosterMaxPerDay, ct)), rows);
             fresh = lines.Where(x => x.Alert.ReadUtc is null).Select(x => TargetAlertText.Row(l, x)).ToList();
             older = lines.Where(x => x.Alert.ReadUtc is not null).Select(x => TargetAlertText.Row(l, x)).ToList();

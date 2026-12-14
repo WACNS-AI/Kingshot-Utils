@@ -24,6 +24,7 @@ public static class SchedulePageSettings
     public static readonly SettingKey<bool> ShowMappingHint = new("schedule.page.show_mapping_hint");
     public static readonly SettingKey<bool> FetchEnabled = new("schedule.fetch_enabled");
     public static readonly SettingKey<int> FetchMaxPerDay = new("schedule.fetch_max_per_day");
+    public static readonly SettingKey<int> FetchMaxPerUserPerDay = new("schedule.fetch_max_per_user_per_day");
     public static readonly SettingKey<int> FetchMinAgeMinutes = new("schedule.fetch_min_age_minutes");
     public static readonly SettingKey<int> FetchPlanPerDay = new("schedule.fetch_plan_per_day");
 
@@ -71,6 +72,7 @@ public static class SchedulePageSettings
         new("schedule.page.show_mapping_hint", SettingType.Bool, true, Group, "Settings.Schedule.Page.ShowMappingHint", "Settings.Schedule.Page.ShowMappingHintHelp"),
         new("schedule.fetch_enabled", SettingType.Bool, true, Group, "Settings.Schedule.FetchEnabled", "Settings.Schedule.FetchEnabledHelp"),
         new("schedule.fetch_max_per_day", SettingType.Int, 300, Group, "Settings.Schedule.FetchMaxPerDay", "Settings.Schedule.FetchMaxPerDayHelp", Min: 0, Max: 5000),
+        new("schedule.fetch_max_per_user_per_day", SettingType.Int, 10, Group, "Settings.Schedule.FetchMaxPerUserPerDay", "Settings.Schedule.FetchMaxPerUserPerDayHelp", Min: 0, Max: 5000),
         new(
             "schedule.fetch_min_age_minutes", SettingType.Int, 60, Group,
             "Settings.Schedule.FetchMinAgeMinutes", "Settings.Schedule.FetchMinAgeMinutesHelp", Min: 1, Max: 1440, Unit: "minutes"

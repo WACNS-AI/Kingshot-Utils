@@ -58,6 +58,7 @@ public class NavCoverageTests
         "account/privacy", // What we hold about you: the privacy page links to it
         "plans",
         "changelog", // What's new: the Me menu and the footer (S3-d)
+        "feedback", // the footer "Feedback" link (stage 1): a member writes a note to the owner
         "notifications", // the inbox: the Me menu (S6-2)
         "notifications/settings",
     ];
