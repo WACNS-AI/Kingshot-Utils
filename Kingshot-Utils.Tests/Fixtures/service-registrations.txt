@@ -598,6 +598,8 @@ Kingshot_Utils.Localization.SafeSiteSettings
     Singleton Kingshot_Utils.Localization.SafeSiteSettings
 Kingshot_Utils.MightPulse.ApiCallLog
     Singleton Kingshot_Utils.MightPulse.ApiCallLog
+Kingshot_Utils.MightPulse.DataSourceStatusService
+    Singleton Kingshot_Utils.MightPulse.DataSourceStatusService
 Kingshot_Utils.MightPulse.IMightPulseClient
     Singleton factory
 Kingshot_Utils.MightPulse.IMightPulseRefresher

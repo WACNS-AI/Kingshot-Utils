@@ -2951,6 +2951,19 @@
     color: var(--k-win);
   }
 }
+/* Site-wide data status line (K/_SourceStatus): aligned with the page column, under the header. */
+@layer k-components {
+  .k-source-status {
+    max-inline-size: var(--k-page-max);
+    margin-inline: auto;
+    padding: var(--k-space-3) var(--k-gutter) 0;
+    font-size: var(--k-text-sm);
+  }
+
+  .k-source-status .k-notice__text {
+    margin: 0;
+  }
+}
 /* Division strip (K/_DivisionStrip): one bar split into town-centre divisions by player count, a text legend, a coverage line.
    Each segment's colour is --k-divstrip-c (a --k-series-n token, set by the partial); its width is its flex-grow share. */
 @layer k-components {
