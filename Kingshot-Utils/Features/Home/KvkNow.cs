@@ -58,7 +58,7 @@ public static class KvkNowBuilder
 
         // A stored copy keeps the day statuses of its last read: a day that copy calls live or coming but whose end time has passed has ended,
         // so a copy nobody refreshed does not keep the card "Live" (and the page reloading itself) after the season.
-        kvk = SettleDays(kvk, now);
+        kvk = KvkDaySettler.Settle(kvk, now);
         var live = kvk.HasInProgressDay;
         if (kvk.Days.Count > 0 && !InWindow(kvk, now, showDaysAfter))
             return KvkNowVm.Hidden(kid);
@@ -69,17 +69,6 @@ public static class KvkNowBuilder
         return kvk.ScoresStatus is MightPulseStatus.NotFound or MightPulseStatus.Unavailable
             ? new KvkNowVm(KvkNowState.ScoresNotPublished, kid, kvk, false, showVerdict, dataTime)
             : new KvkNowVm(KvkNowState.Failed, kid, kvk, false, showVerdict, dataTime);
-    }
-
-    /// <summary>The copy with every live or coming day whose end time is past marked ended; the same instance when nothing changes.</summary>
-    private static KvkVm SettleDays(KvkVm kvk, DateTimeOffset now)
-    {
-        if (!kvk.Days.Any(d => d.Status != KvkDayStatus.Ended && EndOf(d) is { } end && end <= now))
-            return kvk;
-        return kvk with
-        {
-            Days = kvk.Days.Select(d => d.Status != KvkDayStatus.Ended && EndOf(d) is { } end && end <= now ? d with { Status = KvkDayStatus.Ended } : d).ToList(),
-        };
     }
 
     private static DateTimeOffset? EndOf(KvkDayVm day) =>
