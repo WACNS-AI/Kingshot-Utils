@@ -1,5 +1,14 @@
 # Decisions
 
+## 2026-12-14 · Load test processor marks: a sustained average and a high-percentile peak
+- Decided by: the owner
+- What: the load test's server processor check has two tiers. The average of the samples must stay at or below 80% (sustained
+  load), and the peak, read as the 90th percentile of the 3-second samples, at or below 95%. The busiest single sample is
+  printed for information and does not fail the run. Both limits and the percentile are variables of `run-on-server.sh`.
+- Why: an average alone hides dangerous spikes; a single raw peak fails a run over a harmless one-sample burst. The first clean
+  300-visitor run (2026-12-14) passed every visitor-facing mark with the average at 61% but one sample at 99.9%.
+- Rejected: average only; the raw busiest sample as the mark.
+
 ## 2026-12-14 · Stage 1 load test: the pass marks
 - Decided by: me, proposed for the owner's acceptance (the stage 1 plan says the marks are set when the test is written)
 - What: `scripts/load/run-on-server.sh` runs a k6 container (CPU-limited to 0.5 processor, 768 MB) on the Oracle server
