@@ -148,8 +148,19 @@ const pending = h => h.log.timers.some(t => t.ms === 2000);
   hid.doc.dispatchEvent({ type: 'visibilitychange' });
   const r9 = { armedWhileHidden: hidStart + hidStill, armedAfterShown: hid.log.timers.map(t => t.ms).join(',') };
 
-  // 10. Without the attribute nothing changes: 2000 ms (scenarios 1 to 7 already poll at 2000).
-  const out = { r1, r2, r2b, r3, r4, r5, r6, r7, r8, r9 };
+  // 10. Low-data mode, the tab hidden after a check was armed: the timer fires but asks nothing; showing the tab arms one check again.
+  const late = build('fetching', 'https://x.test/players/1', { status: () => 'pending', page: pageOk }, { lowPoll: 3, pauseHidden: true });
+  const lateArmed = late.log.timers.map(t => t.ms).join(',');
+  late.doc.hidden = true;
+  { const [t] = late.log.timers.splice(0, 1); t.f(); await flush(); }
+  const lateHiddenCalls = late.state.statusCalls;
+  const lateHiddenTimers = late.log.timers.length;
+  late.doc.hidden = false;
+  late.doc.dispatchEvent({ type: 'visibilitychange' });
+  const r10 = { armed: lateArmed, callsWhileHidden: lateHiddenCalls, timersWhileHidden: lateHiddenTimers, armedAfterShown: late.log.timers.map(t => t.ms).join(',') };
+
+  // Without the attribute nothing changes: scenarios 1 to 7 poll at 2000 ms.
+  const out = { r1, r2, r2b, r3, r4, r5, r6, r7, r8, r9, r10 };
   console.log(JSON.stringify(out));
   const pass = r1.started && r1.stillPollingWhenPending && r1.swapped && r1.title === 'New' && r1.swapEvents === 1 && r1.pageUrl === 'https://x.test/players/1' && r1.noMoreTimers && r1.replaced === 0
     && r2.started && r2.swapped && r2.pageUrl === 'https://x.test/players/1?tab=a' && r2.replaced === 'https://x.test/players/1?tab=a' && r2.swapEvents === 1 && r2.noMoreTimers
@@ -158,6 +169,9 @@ const pending = h => h.log.timers.some(t => t.ms === 2000);
     && r4.text === 'Not found' && r4.problem === 'NotFound' && r4.buttonShown && r4.errorTone && r4.noMoreTimers && r4.pageFetches === 0
     && r5.statusCalls === 3 && r5.text === 'Still waiting' && r5.buttonShown
     && r7.fetchTimer && r7.claimTimer && !r7.reloadTimer && !r7.reloaded && r7.swapped && r7.claimTimers === 1 && r7.fetchTimers === 0 && !r7.reloadedAfter && !r7.reloadTimerAfter
-    && r6.checks === 30 && r6.stalledText === 'Reload later' && r6.noMoreTimers;
+    && r6.checks === 30 && r6.stalledText === 'Reload later' && r6.noMoreTimers
+    && r8.first === '6000' && r8.checks === 10
+    && r9.armedWhileHidden === 0 && r9.armedAfterShown === '6000'
+    && r10.armed === '6000' && r10.callsWhileHidden === 0 && r10.timersWhileHidden === 0 && r10.armedAfterShown === '6000';
   process.exit(pass ? 0 : 1);
 })();

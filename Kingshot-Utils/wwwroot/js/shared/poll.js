@@ -47,24 +47,35 @@ function pollLater(run) {
     if (!polling || run !== currentRun) {
         return;
     }
-    if (pauseHidden() && document.hidden) {
-        // Low-data mode: a hidden tab asks nothing; the next check is armed when it is shown again.
-        if (visibleListener === null) {
-            visibleListener = () => {
-                if (!document.hidden) {
-                    document.removeEventListener("visibilitychange", visibleListener);
-                    visibleListener = null;
-                    pollLater(run);
-                }
-            };
-            document.addEventListener("visibilitychange", visibleListener);
-        }
+    if (waitWhileHidden(run)) {
         return;
     }
     pollTimer = setTimeout(() => {
         pollTimer = null;
+        // The tab may have been hidden since the timer was armed: check again before asking.
+        if (waitWhileHidden(run)) {
+            return;
+        }
         pollOnce(run);
     }, run.seconds * 1000);
+}
+
+// Low-data mode: a hidden tab asks nothing; the next check is armed when it is shown again. True when it is waiting.
+function waitWhileHidden(run) {
+    if (!pauseHidden() || !document.hidden) {
+        return false;
+    }
+    if (visibleListener === null) {
+        visibleListener = () => {
+            if (!document.hidden) {
+                document.removeEventListener("visibilitychange", visibleListener);
+                visibleListener = null;
+                pollLater(run);
+            }
+        };
+        document.addEventListener("visibilitychange", visibleListener);
+    }
+    return true;
 }
 
 export function startPolling() {
