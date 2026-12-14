@@ -84,16 +84,18 @@ async function signOut(withSub) {
 }
 
 (async () => {
-  if (mode.startsWith('refused-')) {
+  if (mode === 'refused-ok') {
+    // Checked before the refused-<status> branch: 'ok' is no status number and would land there as a refusal.
+    const r = await notifyPush(200);
+    ok(r.shown.join() === 'on', 'accepted keeps it on, got ' + r.shown);
+    ok(r.status === '', 'and says nothing, got ' + r.status);
+  } else if (/^refused-\d+$/.test(mode)) {
     const refused = await notifyPush(parseInt(mode.slice(8), 10));
     if (mode === 'refused-429') ok(refused.shown.join() === 'on', '429 keeps the card on, got ' + refused.shown);
     else {
       ok(refused.shown.join() === 'ask', 'a refusal turns the card back to ask, got ' + refused.shown);
       ok(refused.status === 'Could not turn alerts on', 'and says it failed, got ' + refused.status);
     }
-  } else if (mode === 'refused-ok') {
-    const r = await notifyPush(200);
-    ok(r.shown.join() === 'on', 'accepted keeps it on');
   } else if (mode === 'signout-with') {
     const r = await signOut(true);
     ok(r.prevented === 1 && r.submitted === 1, 'the form is held once, then submitted');
