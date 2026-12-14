@@ -1,6 +1,6 @@
 #!/bin/bash
 # User data for the Database node (Ubuntu Server 24.04, arm64): one always-on instance outside the Auto Scaling Group.
-# Installs Docker and the AWS CLI, reads /kingshot/* from SSM Parameter Store, starts MySQL 8.0 with its data on this
+# Installs Docker and the AWS CLI, reads /kingshot/* from SSM Parameter Store, starts MySQL 8.4 with its data on this
 # instance's disk (/var/lib/kingshot-mysql), and installs a nightly gzip dump to Cloudflare R2 that keeps 14 days.
 # Port 3306 is open only to the App nodes' security group. Log: /var/log/kingshot-bootstrap.log
 set -euo pipefail
@@ -56,7 +56,7 @@ install -d -m 700 /var/lib/kingshot-mysql
 cat > /opt/kingshot/compose.yml <<'YAML'
 services:
   db:
-    image: mysql:8.0
+    image: mysql:8.4
     restart: unless-stopped
     command:
       - --character-set-server=utf8mb4
