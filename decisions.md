@@ -25,6 +25,21 @@
   Staging's rate limits are raised there in admin for the run (as `docs/ops/load-baseline.md` does); the weekly refresh
   from the backup puts them back. Every visitor sends its own address in `X-Forwarded-For` (trusted from the compose network
   only), so the per-address limit sees many visitors, as on the live site.
+- Amendment (2026-12-14, same day, after the first look at the server): staging has the sign-in wall on, like live
+  (`requireSignIn`), so a signed-out GET of `/`, `/kingdoms`, `/kvk`, `/schedule`, `/gift-codes`, `/intel` and `/account`
+  answers 302 to `/signin?returnUrl=...`, and the first version of the test (which read `/` signed out and demanded the
+  STAGING strip) refused to start. Changed: the STAGING check reads `/signin` (opens signed out, shared layout); the page
+  list has classes for pages that open signed out (`/signin`, `/privacy`); signed-out visitors read only those, plus about
+  10% wall checks (a gated page read without following redirects, expected 302 to `/signin?returnUrl=...`, counted as
+  expected); signed-in visitors read the gated pages. A run with no accounts now refuses to start by default, because
+  signed out it would read almost nothing.
+  - Signed-in share stays 30%: 300 visitors x 30% = 90 over ten accounts = 9 per account; at about 30 page views a minute
+    each (1 to 3 s pause) that is about 270 requests a minute per account against staging's raised 600 (45%); the script
+    warns above 75%. Staging's limits for the run: per visitor 600, per address site-wide 6000, searches 1200.
+  - Pass marks kept as they are. Two consequences, no mark changed: the stored-page response-time mark is now measured
+    from signed-in visitors only (so it is only set when accounts exist; before, the signed-out half also fed it); and one
+    mark is added, `wall_ok`: at least 99% of wall checks get the redirect to `/signin` (default `PASS_MIN_WALL_RATE`),
+    since "the wall holds under load" is now part of what the signed-out half proves.
 - Rejected: running it from a PC or through Cloudflare (measures the home connection and the tunnel, and Cloudflare
   would treat it as an attack); a bigger k6 allowance (staging shares two processors with the live site); marks on
   throughput (it depends on the think time we choose, not on the site).

@@ -14,13 +14,23 @@ health read (below). The pass marks are in `decisions.md`, entry "2026-12-14 · 
 
 - limited to `--cpus=0.5` and 768 MB, because staging shares the server's two processors with the live site;
 - ramps to 300 visitors over 20 s, holds 60 s, ramps down over 10 s (about two minutes in all);
-- every visitor reads a random page from `scripts/load/k6/pages.txt` every 1 to 3 seconds. The list is the busiest pages: Home,
-  kingdoms, KvK, schedule, gift codes, intel (all, players, alliances), privacy; and, for signed-in visitors, the account
-  page. Only current addresses: the old ones (`/players`, `/alliances`, `/scout`) are legacy redirects, and `/plans` is one
+- every visitor reads a random page from `scripts/load/k6/pages.txt` every 1 to 3 seconds. **The site is behind the sign-in
+  wall** (`requireSignIn`, on in staging as on live): a signed-out GET of `/`, `/kingdoms`, `/kvk`, `/schedule`,
+  `/gift-codes`, `/intel` or `/account` answers 302 to `/signin?returnUrl=...`. So the pages are in classes:
+  - `entry` and `public`: pages that open signed out (`/signin` and `/privacy`; the `[AllowAnonymous]` pages other than
+    these can be switched off by a feature setting, and a 404 would count as an error, so they are left out). Signed-out
+    visitors read only these; signed-in visitors read `/privacy` too, and skip `/signin` (it sends them home);
+  - `stored` and `other`: the busiest gated pages: Home, kingdoms, KvK, schedule, gift codes, intel (all, players,
+    alliances), read by signed-in visitors. About 10% of a signed-out visitor's page views (`SIGNED_OUT_GATED_PERCENT`) are
+    a **wall check** instead: one of these pages read without following redirects, which must answer 302 to
+    `/signin?returnUrl=...`; that is counted as expected, not as an error (mark `wall_ok`, below);
+  - `signedin`: the account page, signed-in visitors only.
+  Only current addresses: the old ones (`/players`, `/alliances`, `/scout`) are legacy redirects, and `/plans` is one
   whenever the plans page is off;
 - half the visitors read Arabic and half English, by setting the site's language cookie (`.AspNetCore.Culture`);
 - with an accounts file, 30% of the visitors sign in through the password sign-in first (one sign-in each, then they keep
-  their cookie); without it, everybody is signed out and the run says so;
+  their cookie; the arithmetic is under "Signed-in load" below); without it, everybody is signed out, which behind the wall
+  reads almost nothing, so the script refuses to start unless `REQUIRE_SIGNED_IN=0`;
 - each visitor sends its own address in `X-Forwarded-For`, and `X-Forwarded-Proto: https`, as the Cloudflare tunnel does. The
   app trusts those headers only from the compose network (`ForwardedHeaders__KnownNetworks__0` in `compose.yml`), which
   the k6 container is on. This makes the per-address rate limit see many visitors instead of one.
@@ -39,8 +49,10 @@ start.
 - Cloudflare, and every PC. No browser is involved: k6 sends plain HTTP requests.
 - Writes of its own. Visitors only read pages (GET). The only POSTs are the sign-ins of the test accounts. The site itself
   still writes what any visit writes (the request log, the sign-in audit rows), on staging's own database only.
-- Before sending anything the k6 script checks that the target's home page carries the STAGING strip (`data-staging="true"`)
-  and stops if it does not; the shell script checks the same, so a wrong target cannot be loaded.
+- Before sending anything the k6 script checks that the target's **sign-in page** (`/signin`) carries the STAGING strip
+  (`data-staging="true"`) and stops if it does not; the shell script checks the same, so a wrong target cannot be loaded.
+  It reads `/signin`, not `/`, because behind the wall a signed-out GET of `/` is a redirect with no strip; `/signin` opens
+  signed out and is drawn in the shared layout, which carries the strip.
 
 ## Before the first run
 
@@ -48,19 +60,18 @@ start.
    `git clone --depth 1 https://github.com/WACNS-AI/Kingshot-Utils /tmp/ku && cd /tmp/ku/scripts/load` (or copy the
    `scripts/load` folder over SSH). Docker pulls `grafana/k6` on the first run (set `K6_IMAGE` to pin another tag).
 2. **Check the setup, sending no load:** `sudo ./run-on-server.sh --check`. It confirms `app-staging` is up, answers
-   `/healthz` with its database, is marked STAGING, and that k6 parses the script.
-3. **Signed-in visitors (optional but expected for the exit check).** There is no staging-only test account feature, so:
+   `/healthz` with its database, is marked STAGING (read on `/signin`), and that k6 parses the script.
+3. **Signed-in visitors (required: behind the wall they are the only ones who read the real pages).** There is no staging-only test account feature, so:
    - On staging (behind Cloudflare Access), turn on password sign-in and sign-up in admin if they are off, and create
      ten test accounts (any name, an address you control or `@example.invalid`, a long random password).
    - On the server, write them to `/opt/kingshot/load-accounts.txt`, one `email:password` per line, `chmod 600`, owner root.
      The file is never in the repository, never printed, and is copied to a temporary folder only for the run.
-   - Set `REQUIRE_SIGNED_IN=1` to make the run refuse to start without the file.
-   Ten accounts matter: the rate limit counts a signed-in visitor by account, not by address. With the defaults about 90
-   visitors sign in, so ten accounts share about 9 visitors each (about 270 requests a minute per account, under the
-   raised limits below); with three or four accounts the per-account limit is crossed and the run fails on 429s.
-4. **Raise staging's rate limits for the run** (staging only, in its admin, Settings, "Limits and deadlines": the two
-   request limits per visitor and per address to their maximums, as in `docs/ops/load-baseline.md`, and "Searches per
-   visitor per minute" to its maximum, 1200, because three of the pages are the search page). The run reports
+   - The run refuses to start without the file (`REQUIRE_SIGNED_IN=1` is the default; `0` allows a signed-out-only run).
+   Ten accounts matter: the rate limit counts a signed-in visitor by account, not by address (see "Signed-in load").
+4. **Raise staging's rate limits for the run** (staging only, in its admin, Settings, "Limits and deadlines"). The
+   values the run was designed for: per visitor 600 requests a minute (`perIpPermitsPerMinute`), per address, site-wide, 6000
+   (`globalPerIpPermitsPerMinute`) and searches 1200 (`suggestionPermitsPerMinute`, because three of the pages are the search
+   page); see also `docs/ops/load-baseline.md`. The run reports
    answers refused with 429 as their own mark; if it fails on that mark, the test measured the limit, not the pages. The
    weekly refresh of staging from the backup puts the limits back.
 5. Check there is nothing else heavy running (a backup, a restore drill). The script stops with exit 2 when the server has
@@ -81,25 +92,51 @@ Settings (environment variables; defaults are the ruling's marks):
 | `VUS`, `RAMP_UP`, `HOLD`, `RAMP_DOWN` | 300, 20s, 60s, 10s | Visitors at once and the stages |
 | `K6_CPUS`, `K6_MEMORY` | 0.5, 768m | The k6 container's limits |
 | `ARABIC_PERCENT`, `SIGNED_IN_PERCENT` | 50, 30 | Share of visitors reading Arabic, and signing in |
+| `SIGNED_OUT_GATED_PERCENT` | 10 | Share of a signed-out visitor's page views that are a wall check (a gated page, expected 302 to `/signin`) |
+| `PER_ACCOUNT_LIMIT_PER_MIN` | 600 | Staging's per-visitor limit; only used for the warning the script prints in setup |
 | `THINK_MIN_S`, `THINK_MAX_S` | 1, 3 | Pause between a visitor's page views |
 | `PASS_MAX_ERROR_RATE` | 0.01 | 5xx or no answer, and unexpected 4xx |
 | `PASS_MAX_REFUSED_RATE` | 0.01 | 429 answers |
 | `PASS_P95_STORED_MS`, `PASS_P95_ANY_MS` | 800, 2000 | Response time, 95th percentile |
 | `PASS_MIN_SIGNIN_RATE` | 0.99 | Successful test sign-ins |
 | `PASS_MIN_LANGUAGE_RATE` | 0.99 | Pages that came back in the visitor's language (`<html lang>`) |
+| `PASS_MIN_WALL_RATE` | 0.99 | Wall checks that answered 302 to `/signin?returnUrl=...` |
 | `PASS_MAX_APP_MEM_PERCENT` | 80 | `app-staging` peak memory, of its limit |
 | `PASS_MAX_HOST_CPU_AVG`, `PASS_MAX_HOST_CPU_PEAK` | 80, 95 | Whole-server processor, percent |
 | `PASS_MIN_FREE_MB` | 1024 | Lowest available server memory |
 | `PASS_MAX_LIVE_HEALTH_MS` | 1000 | Slowest live `/healthz` |
-| `ACCOUNTS_FILE`, `REQUIRE_SIGNED_IN` | `/opt/kingshot/load-accounts.txt`, 0 | The test accounts |
+| `ACCOUNTS_FILE`, `REQUIRE_SIGNED_IN` | `/opt/kingshot/load-accounts.txt`, 1 | The test accounts |
 | `COMPOSE_DIR`, `K6_IMAGE`, `SAMPLE_SECONDS` | `/opt/kingshot`, `grafana/k6:1.0.0`, 3 | Where compose lives, the k6 image, sampling gap |
+
+## Signed-in load (why `SIGNED_IN_PERCENT` is 30)
+
+The site counts a signed-in visitor's requests by **account**, and staging's per-visitor limit is 600 a minute. A visitor
+with a 1 to 3 s pause (average 2 s) makes about 60 / 2 = 30 page views a minute (a little fewer, the answer takes time).
+
+- Signed-in visitors: 300 x 30% = 90, over ten accounts = 9 per account.
+- Per account: 9 x 30 = about 270 requests a minute, 45% of 600. The ramp, the two sign-in requests per visitor and the
+  uneven pause add a few percent; it stays well under the limit. The script prints this figure in setup and warns above
+  75% (450 a minute).
+- Signed-out visitors are counted by address, and each sends its own address (`X-Forwarded-For`), so each makes about 30 a
+  minute against 600; the site-wide limit (6000 a minute per address) is not near either.
+- Why not more: at 50% it would be 15 per account, 450 a minute, 75% of the limit, too close; at 100% a minute of
+  bad luck gives 429s and the run measures the limit. Why not fewer: the stored-page response-time mark is read only from
+  signed-in visitors, and at 30% that is about 90 visitors, about 2700 page views a minute.
+- Visitors are given accounts in turn, and the sign-in share is picked by visitor number, so a `SIGNED_IN_PERCENT` that is
+  a multiple of 10 spreads them evenly over ten accounts; with other counts of accounts, redo the sum:
+  `VUS x SIGNED_IN_PERCENT / 100 / accounts x 30` must stay well under 600.
 
 If the live site's health mark is missed, stop and lower `VUS` before anything else: live matters more than the test.
 
 ## Reading the result
 
-- `site_errors`, `site_refused`, `site_unexpected_status`: shares of page views (5xx or none; 429; other 4xx or a lost sign-in).
-- `stored_page_ms` and `any_page_ms`: response times in ms with the whole page read; the marks are on p(95).
+- `site_errors`, `site_refused`, `site_unexpected_status`: shares of page views (5xx or none; 429; other 4xx, a lost
+  sign-in, or a wall check that did not get the redirect).
+- `wall_ok`: share of wall checks that answered 302 to `/signin?returnUrl=...`. New with the sign-in wall; a 200 here
+  means the wall is off on staging, so the test is not mirroring live.
+- `stored_page_ms` and `any_page_ms`: response times in ms with the whole page read; the marks are on p(95). Wall checks
+  are in neither (a redirect says nothing about a page's speed). Since signed-out visitors read only the light public
+  pages, `stored_page_ms` now comes from signed-in visitors alone, and is only measured when there are some.
 - `signin_ok`: shown only when an accounts file was used.
 - `language_ok`: share of 200 pages whose `<html lang>` matches the visitor's language, so a run that silently fell back to
   English (Arabic switched off on staging, a cookie the site ignored) fails instead of passing as half Arabic.
@@ -109,5 +146,6 @@ If the live site's health mark is missed, stop and lower `VUS` before anything e
 
 ## Pages to add
 
-A new busy page goes into `scripts/load/k6/pages.txt` (`stored`, `other` or `signedin`, then the path). Only GET pages
-that do not write anything.
+A new busy page goes into `scripts/load/k6/pages.txt` (`entry`, `public`, `stored`, `other` or `signedin`, then the path).
+`entry` and `public` only for a page that really opens signed out (`[AllowAnonymous]`, always on). Only GET pages that do
+not write anything.

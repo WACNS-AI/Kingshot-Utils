@@ -4,6 +4,9 @@
 // What it does: ramps up to VUS visitors (default 300), holds, ramps down. Each visitor reads the pages in pages.txt with a
 // short pause between page views, in English or Arabic (half and half, by the site's culture cookie), signed out or, when an
 // accounts file is given, signed in with the password sign-in of a test account on staging. It only reads (GET), and signs in.
+// The site is behind the sign-in wall (staging has it on, like live): a signed-out visitor reads only the pages that open
+// signed out (classes entry and public in pages.txt) and, now and then, a gated page, whose expected answer is the redirect
+// to /signin (a "wall check", counted as expected, not as an error). Signed-in visitors read the gated pages and public ones.
 //
 // Settings come from environment variables (run-on-server.sh sets them); every one has a default, so `k6 inspect` works bare.
 import http from 'k6/http';
@@ -19,7 +22,13 @@ const RAMP_DOWN = __ENV.RAMP_DOWN || '10s';
 const THINK_MIN = num('THINK_MIN_S', 1);
 const THINK_MAX = num('THINK_MAX_S', 3);
 const ARABIC_PERCENT = int('ARABIC_PERCENT', 50);
-const SIGNED_IN_PERCENT = int('SIGNED_IN_PERCENT', 30); // of visitors; used only when the accounts file has accounts
+// Share of visitors that sign in; used only when the accounts file has accounts. The site counts a signed-in visitor's requests
+// by account, so the load on one account is (VUS x this share / accounts) x requests a minute per visitor (about 30 with a
+// 1-3 s pause). At 300 visitors, 30% and ten accounts: 9 visitors x 30 = 270 a minute per account, under the 600 limit set on
+// staging (docs/testing/load-test.md). A multiple of 10 spreads the visitors evenly over ten accounts.
+const SIGNED_IN_PERCENT = int('SIGNED_IN_PERCENT', 30);
+const SIGNED_OUT_GATED_PERCENT = int('SIGNED_OUT_GATED_PERCENT', 10); // of a signed-out visitor's page views: a gated page, to see the wall hold
+const PER_ACCOUNT_LIMIT_PER_MIN = int('PER_ACCOUNT_LIMIT_PER_MIN', 600); // staging's per-visitor limit; only used for the warning in setup
 const SPREAD_ADDRESSES = (__ENV.SPREAD_ADDRESSES || '1') !== '0';
 
 // Pass marks (decisions.md, 2026-12-14). The run script adds the server marks (memory, processor, live site's health).
@@ -29,6 +38,7 @@ const P95_STORED_MS = int('PASS_P95_STORED_MS', 800);
 const P95_ANY_MS = int('PASS_P95_ANY_MS', 2000);
 const MIN_SIGNIN_RATE = num('PASS_MIN_SIGNIN_RATE', 0.99);
 const MIN_LANGUAGE_RATE = num('PASS_MIN_LANGUAGE_RATE', 0.99);
+const MIN_WALL_RATE = num('PASS_MIN_WALL_RATE', 0.99);
 
 function int(name, fallback) {
   const v = parseInt(__ENV[name], 10);
@@ -64,11 +74,18 @@ if (__ENV.ACCOUNTS_FILE) {
   }
 }
 const SIGNED_IN_ON = ACCOUNTS.length > 0 && SIGNED_IN_PERCENT > 0;
+// Signed-out visitors exist unless everybody signs in; only they make wall checks.
+const SIGNED_OUT_ON = !(SIGNED_IN_ON && SIGNED_IN_PERCENT >= 100);
+const WALL_ON = SIGNED_OUT_ON && SIGNED_OUT_GATED_PERCENT > 0;
+const GATED = PAGES.filter((p) => p.cls === 'stored' || p.cls === 'other'); // what a wall check may read
+const OPEN = PAGES.filter((p) => p.cls === 'entry' || p.cls === 'public'); // what a signed-out visitor reads
+const SIGNED_IN_READS = PAGES.filter((p) => p.cls !== 'entry'); // /signin sends a signed-in visitor home, so it is skipped
 
 const errors = new Rate('site_errors'); // 5xx or no answer
 const refused = new Rate('site_refused'); // 429: the site's own rate limit, which means the test is measuring the limit
 const badStatus = new Rate('site_unexpected_status'); // 4xx other than 429: a wrong path in pages.txt, or a lost sign-in
 const signinOk = new Rate('signin_ok');
+const wallOk = new Rate('wall_ok'); // a signed-out read of a gated page answered 302 to /signin?returnUrl=... (the wall holds)
 const languageOk = new Rate('language_ok'); // a 200 page came back in the visitor's language (<html lang="ar..." or "en...")
 const storedMs = new Trend('stored_page_ms', true);
 const anyMs = new Trend('any_page_ms', true);
@@ -94,20 +111,34 @@ export const options = {
       site_errors: [`rate<${MAX_ERROR_RATE}`],
       site_refused: [`rate<${MAX_REFUSED_RATE}`],
       site_unexpected_status: [`rate<${MAX_ERROR_RATE}`],
-      stored_page_ms: [`p(95)<${P95_STORED_MS}`],
       any_page_ms: [`p(95)<${P95_ANY_MS}`],
       language_ok: [`rate>${MIN_LANGUAGE_RATE}`],
     },
-    SIGNED_IN_ON ? { signin_ok: [`rate>${MIN_SIGNIN_RATE}`] } : {}
+    // Without signed-in visitors no stored page is read at all, so there is nothing for these two marks to measure.
+    SIGNED_IN_ON ? { signin_ok: [`rate>${MIN_SIGNIN_RATE}`], stored_page_ms: [`p(95)<${P95_STORED_MS}`] } : {},
+    WALL_ON ? { wall_ok: [`rate>${MIN_WALL_RATE}`] } : {}
   ),
   summaryTrendStats: ['avg', 'med', 'p(90)', 'p(95)', 'p(99)', 'max'],
 };
 
 // Refuse to run against anything that is not the staging copy: its pages carry data-staging="true" (the STAGING strip).
+// Read on /signin: behind the sign-in wall a signed-out GET / is a 302 to /signin, and /signin opens signed out, in the layout
+// that draws the strip.
 export function setup() {
-  const res = http.get(`${BASE}/`, { headers: forwardHeaders(0), tags: { name: 'setup' } });
+  const res = http.get(`${BASE}/signin`, { headers: forwardHeaders(0), tags: { name: 'setup' } });
   if (res.status !== 200 || !String(res.body).includes('data-staging="true"')) {
-    exec.test.abort(`${BASE}/ did not answer as the staging site (status ${res.status}); refusing to load it.`);
+    exec.test.abort(`${BASE}/signin did not answer as the staging site (status ${res.status}); refusing to load it.`);
+  }
+  if (!SIGNED_IN_ON) {
+    console.warn('no test accounts: only signed-out visitors run, which read just the public pages and the wall check; the stored-page response-time mark is not measured.');
+  } else {
+    // Requests a minute per visitor are about 60 / (average pause + a little for the answer); the pause is the only part we know.
+    const perVisitor = 60 / Math.max(0.1, (THINK_MIN + THINK_MAX) / 2);
+    const perAccount = ((VUS * SIGNED_IN_PERCENT) / 100 / ACCOUNTS.length) * perVisitor;
+    console.log(`signed-in load: about ${Math.round(perAccount)} requests a minute per account (limit ${PER_ACCOUNT_LIMIT_PER_MIN}).`);
+    if (perAccount > PER_ACCOUNT_LIMIT_PER_MIN * 0.75) {
+      console.warn(`that is over 75% of the per-account limit: expect 429s. Lower SIGNED_IN_PERCENT or add accounts.`);
+    }
   }
   return { signedInAccounts: ACCOUNTS.length };
 }
@@ -177,31 +208,48 @@ function startVisitor() {
 
 export default function () {
   if (!visitor) visitor = startVisitor();
-  const pages = PAGES.filter((p) => p.cls !== 'signedin' || visitor.signedIn);
-  const page = pages[Math.floor(Math.random() * pages.length)];
-  // A signed-in page is read without following redirects: a lost sign-in answers with a redirect to the sign-in page, and that
-  // redirect is absolute and https (the forwarded proto), which k6 could not follow over the plain compose network.
-  const signedInPage = page.cls === 'signedin';
+  // A signed-out visitor reads the pages that open signed out, and now and then a gated one (the wall check). A signed-in
+  // visitor reads every page but the sign-in page.
+  const wallCheck = !visitor.signedIn && GATED.length > 0 && Math.random() * 100 < SIGNED_OUT_GATED_PERCENT;
+  const pool = visitor.signedIn ? SIGNED_IN_READS : wallCheck ? GATED : OPEN;
+  const page = pool[Math.floor(Math.random() * pool.length)];
+  // A wall check and a signedin page are read without following redirects: the wall's answer is the redirect itself, and a lost
+  // sign-in on a signedin page answers with one. Other pages follow them (/kvk may redirect to /kvk/<kingdom>).
+  const noFollow = wallCheck || page.cls === 'signedin';
   const res = http.get(`${BASE}${page.path}`, {
     headers: visitor.headers,
-    redirects: signedInPage ? 0 : 10,
-    tags: { name: page.path, lang: visitor.arabic ? 'ar' : 'en', who: visitor.signedIn ? 'in' : 'out' },
+    redirects: noFollow ? 0 : 10,
+    tags: { name: page.path, lang: visitor.arabic ? 'ar' : 'en', who: visitor.signedIn ? 'in' : 'out', wall: wallCheck ? 'check' : 'read' },
   });
   pageViews.add(1);
   const isRefused = res.status === 429;
   const isError = res.status === 0 || res.status >= 500;
   refused.add(isRefused);
   errors.add(isError);
-  const lostSignIn = signedInPage && res.status >= 300 && res.status < 400;
-  badStatus.add(!isRefused && !isError && (res.status >= 400 || lostSignIn));
-  if (!isRefused && !isError) {
-    anyMs.add(res.timings.duration);
-    if (page.cls === 'stored') storedMs.add(res.timings.duration);
+  let unexpected = false;
+  if (wallCheck) {
+    // Expected: 302 to /signin?returnUrl=<the path>. Another answer (a 200 means the wall is off here) is not what live does.
+    const location = String(res.headers.Location || res.headers.location || '');
+    const held = res.status >= 300 && res.status < 400 && location.includes('/signin?returnUrl=');
+    if (!isRefused && !isError) wallOk.add(held);
+    unexpected = !isRefused && !isError && !held;
+  } else {
+    // A signed-in visitor that lands on /signin or gets a redirect on a signedin page lost its sign-in.
+    const lostSignIn =
+      visitor.signedIn &&
+      ((page.cls === 'signedin' && res.status >= 300 && res.status < 400) ||
+        (res.status === 200 && String(res.url || '').includes('/signin') && !page.path.startsWith('/signin')));
+    unexpected = !isRefused && !isError && (res.status >= 400 || lostSignIn);
+    if (!isRefused && !isError) {
+      anyMs.add(res.timings.duration);
+      if (page.cls === 'stored') storedMs.add(res.timings.duration);
+    }
+    if (res.status === 200) {
+      const m = /<html[^>]*\slang="([a-zA-Z]+)/.exec(String(res.body));
+      languageOk.add(!!m && m[1].toLowerCase() === (visitor.arabic ? 'ar' : 'en'));
+    }
   }
-  if (res.status === 200) {
-    const m = /<html[^>]*\slang="([a-zA-Z]+)/.exec(String(res.body));
-    languageOk.add(!!m && m[1].toLowerCase() === (visitor.arabic ? 'ar' : 'en'));
-  }
+  badStatus.add(unexpected);
   check(res, { 'page answered': (r) => r.status > 0 && r.status < 500 });
   sleep(THINK_MIN + Math.random() * Math.max(0, THINK_MAX - THINK_MIN));
 }
