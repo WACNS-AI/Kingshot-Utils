@@ -17,7 +17,7 @@ public static class VerdictFeedbackGate
     {
         if (context.Items[ItemsKey] is bool known)
             return known;
-        var allowed = await context.RequestServices.GetRequiredService<IAccessService>().CanAsync("insights.feedback", context.RequestAborted);
+        var allowed = await context.RequestServices.GetRequiredService<IAccessService>().CanAsync(FeedbackFeatures.Verdicts, context.RequestAborted);
         context.Items[ItemsKey] = allowed;
         return allowed;
     }

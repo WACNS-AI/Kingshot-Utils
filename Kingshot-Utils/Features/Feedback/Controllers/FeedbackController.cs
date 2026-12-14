@@ -1,5 +1,6 @@
 using Kingshot_Utils.Features.Access;
 using Kingshot_Utils.Features.Accounts;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 
@@ -20,7 +21,8 @@ public sealed class FeedbackController(FeedbackService feedback, CurrentVisitor 
     private const string FetchHeader = "X-Requested-With";
 
     [HttpGet("")]
-    [RequireFeature("feedback.send")]
+    [Authorize(AuthenticationSchemes = AuthSchemes.User)]
+    [RequireFeature(FeedbackFeatures.Send)]
     public IActionResult Index(string? from, string? done)
     {
         Response.Headers.CacheControl = "private, no-store";
@@ -29,7 +31,8 @@ public sealed class FeedbackController(FeedbackService feedback, CurrentVisitor 
 
     [HttpPost("")]
     [ValidateAntiForgeryToken]
-    [RequireFeature("feedback.send")]
+    [Authorize(AuthenticationSchemes = AuthSchemes.User)]
+    [RequireFeature(FeedbackFeatures.Send)]
     public async Task<IActionResult> Send([FromForm] string? message, [FromForm] string? from, CancellationToken ct)
     {
         Response.Headers.CacheControl = "private, no-store";
@@ -49,7 +52,7 @@ public sealed class FeedbackController(FeedbackService feedback, CurrentVisitor 
     /// </summary>
     [HttpPost("verdict")]
     [ValidateAntiForgeryToken]
-    [RequireFeature("insights.feedback")]
+    [RequireFeature(FeedbackFeatures.Verdicts)]
     [EnableRateLimiting(LiveApiRateLimiting.SuggestionsPolicyName)]
     public async Task<IActionResult> Verdict([FromForm] string? surface, [FromForm] string? key, [FromForm] string? answer, [FromForm] string? returnUrl, CancellationToken ct)
     {

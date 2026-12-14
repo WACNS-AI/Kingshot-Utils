@@ -22,10 +22,7 @@
     var shareImage = ownImage ?? FileVersions.AddFileVersionToPath(pathBase, "/img/k/og-default.png");
     var nowUtc = shell.NowUtc.ToString("HH:mm", CultureInfo.InvariantCulture);
     PageModules.Use(Context, PageModules.KSheet);
-    // The footer "Feedback" link (stage 1): only for a visitor the feedback.send gate allows; it carries the page the visitor is on, so the note can say where it was written.
-    var feedbackLink = await Context.RequestServices.GetRequiredService<Kingshot_Utils.Features.Access.IAccessService>().CanAsync("feedback.send", Context.RequestAborted)
-        ? "/feedback?from=" + Uri.EscapeDataString((pathBase + Context.Request.Path).Value ?? "/")
-        : null;
+    var feedbackLink = shell.FeedbackLink; // built by the shell factory, where a gate that cannot be read only costs the link
 }
 <!DOCTYPE html>
 <html lang="@shell.Culture" dir="@(rtl ? "rtl" : "ltr")" data-theme="@ThemeIds.ToAttr(shell.Theme)" data-mood="@shell.Mood" data-live-edge="@(shell.LiveEdge ? "on" : "off")" data-num-digits="latin" data-num-decimal="@CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator" data-num-group="@CultureInfo.CurrentCulture.NumberFormat.NumberGroupSeparator" style="@(shell.AllianceHue is { } hue ? $"--k-alliance-hue:{hue.ToString(CultureInfo.InvariantCulture)}" : null)">
