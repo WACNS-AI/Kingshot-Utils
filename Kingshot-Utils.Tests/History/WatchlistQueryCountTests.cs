@@ -27,11 +27,12 @@ public sealed class WatchlistQueryCountTests : IDisposable
     private static DateOnly T => HistorySite.Today;
 
     /// <summary>
-    /// The site runs on a clock that is set to now once, after the warm-up request, and then stands still (also the clock of
-    /// its memory cache). The page frame keeps what every page needs in caches that lapse on the clock (settings, access
-    /// rules, the Needs-you badge, the mood); on a running clock the measured request that happened to be the one a cache
-    /// lapsed in paid to rebuild it, a count of 16 on one run and 9 on the next (the Needs-you build is 7 queries). On a
-    /// still clock the warm-up fills them and they stay filled, so each count is the page's own work. Same fix as SpeedSite.
+    /// The site runs on a clock that is set to now once, after the site starts and before the warm-up request, and then
+    /// stands still (also the clock of its memory cache). The page frame keeps what every page needs in caches that lapse on
+    /// the clock (settings, access rules, the Needs-you badge, the mood); on a running clock the measured request that
+    /// happened to be the one a cache lapsed in paid to rebuild it, a count of 16 on one run and 9 on the next (the Needs-you
+    /// build is 7 queries). On a still clock the warm-up fills them and they stay filled, so each count is the page's own
+    /// work. Same fix as SpeedSite.
     /// </summary>
     private readonly FakeTimeProvider _clock = new(DateTimeOffset.UtcNow);
 
@@ -99,7 +100,10 @@ public sealed class WatchlistQueryCountTests : IDisposable
             {
                 using var client = _site.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
                 // Its own trace id: commands of any other request's late tail are not this request's.
-                client.DefaultRequestHeaders.TryAddWithoutValidation("traceparent", $"00-{trace.ToHexString()}-{ActivitySpanId.CreateRandom().ToHexString()}-01");
+                client.DefaultRequestHeaders.TryAddWithoutValidation(
+                    "traceparent",
+                    $"00-{trace.ToHexString()}-{ActivitySpanId.CreateRandom().ToHexString()}-01"
+                );
                 var res = await client.GetAsync("/watchlist/featured");
                 Assert.Equal(HttpStatusCode.OK, res.StatusCode);
                 html = await res.Content.ReadAsStringAsync();
@@ -114,7 +118,9 @@ public sealed class WatchlistQueryCountTests : IDisposable
         var section = Regex.Match(html, $"<section[^>]*data-watchlist=\"{kind}\".*?</section>", RegexOptions.Singleline).Value;
         return Regex
             .Matches(section, "<div class=\"k-watch-item\">(.*?)</div>", RegexOptions.Singleline)
-            .Select(m => Regex.Replace(Regex.Replace(System.Net.WebUtility.HtmlDecode(m.Groups[1].Value), "<[^>]+>", " "), @"\s+", " ").Trim())
+            .Select(m =>
+                Regex.Replace(Regex.Replace(System.Net.WebUtility.HtmlDecode(m.Groups[1].Value), "<[^>]+>", " "), @"\s+", " ").Trim()
+            )
             .ToList();
     }
 
@@ -123,8 +129,12 @@ public sealed class WatchlistQueryCountTests : IDisposable
     {
         using var counter = QueryCounter.Start(new MySqlConnectionStringBuilder(_site.DefaultConnectionString).Database);
 
+        // Start the site, then let the clock catch up once (anything due then runs now), and only then warm up: the caches the
+        // warm-up fills must not see the clock move again. Catching up after the warm-up jumped the clock by the whole start-up
+        // time, past the 15-second settings cache on a slow run, and the first measured request paid to rebuild it.
+        _ = _site.Services;
+        _clock.SetUtcNow(DateTimeOffset.UtcNow);
         await OpenAsync(counter); // the first request of a site also loads settings and access rules; not what is measured
-        _clock.SetUtcNow(DateTimeOffset.UtcNow); // the clock catches up once, then stands still
         await WatchAsync(0, 3);
         var (few, fewHtml, fewSql) = await OpenAsync(counter);
         await WatchAsync(3, 10);
@@ -152,7 +162,10 @@ public sealed class WatchlistQueryCountTests : IDisposable
         Assert.Equal("A [AL1] Alliance1 #1241 · Power 25K · Up +15K", alliances[1]);
         Assert.Equal("A [AL9] Alliance9 #1241 · Power 225K · Up +135K", alliances[9]);
 
-        Assert.True(few == many, $"few rows ran {few} commands, many rows {many}:\n-- few --\n{string.Join("\n", fewSql)}\n-- many --\n{string.Join("\n", manySql)}");
+        Assert.True(
+            few == many,
+            $"few rows ran {few} commands, many rows {many}:\n-- few --\n{string.Join("\n", fewSql)}\n-- many --\n{string.Join("\n", manySql)}"
+        );
         Assert.True(many <= 12, $"the watchlist ran {many} SQL commands for 10 players and 10 alliances");
     }
 }
