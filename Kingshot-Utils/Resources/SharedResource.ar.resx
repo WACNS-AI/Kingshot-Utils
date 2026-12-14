@@ -6982,6 +6982,8 @@
   <data name="Settings.Schedule.FetchEnabledHelp" xml:space="preserve"><value>يعرض زر حمّله الآن لمملكة لا يوجد تقويم لعبتها محفوظاً أو كان قديماً.</value></data>
   <data name="Settings.Schedule.FetchMaxPerDay" xml:space="preserve"><value>أكبر عدد تحميلات تقويم في اليوم</value></data>
   <data name="Settings.Schedule.FetchMaxPerDayHelp" xml:space="preserve"><value>الحد اليومي لاستدعاءات حمّله الآن إلى واجهة اللعبة. بعده يطلب الزر المحاولة لاحقاً.</value></data>
+  <data name="Settings.Schedule.FetchMaxPerUserPerDay" xml:space="preserve"><value>أكبر عدد تحميلات تقويم للحساب الواحد في اليوم</value></data>
+  <data name="Settings.Schedule.FetchMaxPerUserPerDayHelp" xml:space="preserve"><value>أكبر عدد استدعاءات حمّله الآن لحساب مسجّل واحد في اليوم، حتى لا يستهلك حساب واحد الحد اليومي للجميع.</value></data>
   <data name="Settings.Schedule.FetchMinAgeMinutes" xml:space="preserve"><value>التحميل فقط إذا كانت النسخة أقدم من (دقائق)</value></data>
   <data name="Settings.Schedule.FetchMinAgeMinutesHelp" xml:space="preserve"><value>تقويم اللعبة المحفوظ الأحدث من هذا لا يُحمّل مرة أخرى.</value></data>
   <data name="Settings.Schedule.FetchPlanPerDay" xml:space="preserve"><value>التحميلات المخططة في اليوم</value></data>

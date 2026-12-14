@@ -6982,6 +6982,8 @@ After it works you can change your name back.</value></data>
   <data name="Settings.Schedule.FetchEnabledHelp" xml:space="preserve"><value>Shows the Load it now button for a kingdom whose game calendar is not stored, or is old.</value></data>
   <data name="Settings.Schedule.FetchMaxPerDay" xml:space="preserve"><value>Most calendar loads a day</value></data>
   <data name="Settings.Schedule.FetchMaxPerDayHelp" xml:space="preserve"><value>The daily cap on Load it now calls to the game's API. Past it the button says to try later.</value></data>
+  <data name="Settings.Schedule.FetchMaxPerUserPerDay" xml:space="preserve"><value>Most calendar loads one account can make a day</value></data>
+  <data name="Settings.Schedule.FetchMaxPerUserPerDayHelp" xml:space="preserve"><value>The most Load it now calls one signed-in account can make a day, so a single account cannot use up the daily cap for everyone.</value></data>
   <data name="Settings.Schedule.FetchMinAgeMinutes" xml:space="preserve"><value>Load only if the copy is older than (minutes)</value></data>
   <data name="Settings.Schedule.FetchMinAgeMinutesHelp" xml:space="preserve"><value>A stored game calendar newer than this is not loaded again.</value></data>
   <data name="Settings.Schedule.FetchPlanPerDay" xml:space="preserve"><value>Planned calendar loads a day</value></data>
