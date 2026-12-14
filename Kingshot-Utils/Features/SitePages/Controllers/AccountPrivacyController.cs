@@ -16,7 +16,8 @@ public sealed class AccountPrivacyController(
     IMeAccessor me,
     PrivacyService privacy,
     IOptOutService optOut,
-    IAccessService access
+    IAccessService access,
+    ILogger<AccountPrivacyController> logger
 ) : Controller
 {
     /// <summary>The feature key that gates this page (spec section 9; audience <c>signed-in</c>, not previewable).</summary>
@@ -71,7 +72,7 @@ public sealed class AccountPrivacyController(
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            // Fall through to the error line: nothing was changed from the user's point of view.
+            logger.LogWarning(ex, "Clearing the stored data for key {Key} failed", key);
         }
 
         return Redirect("/account/privacy?error=1");
