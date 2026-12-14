@@ -10,6 +10,7 @@ name="kingshot-$(date -u +%Y%m%d-%H%M).sql.gz"
 docker compose -f /opt/kingshot/compose.yml exec -T db \
   sh -c 'exec mysqldump --single-transaction --routines --no-tablespaces -uroot -p"$MYSQL_ROOT_PASSWORD" kingshot' \
   | gzip | aws s3 cp - "s3://${R2_BUCKET}/backups/${name}" --endpoint-url "$endpoint"
+install -d -m 755 /var/lib/kingshot-ops; date -u +%s > /var/lib/kingshot-ops/backup-ok # success stamp for the backup-late alarm
 aws s3 ls "s3://${R2_BUCKET}/backups/" --endpoint-url "$endpoint" | awk '{print $4}' | sort | head -n -14 \
   | while read -r old; do aws s3 rm "s3://${R2_BUCKET}/backups/${old}" --endpoint-url "$endpoint"; done
 echo "backup ${name} done"
