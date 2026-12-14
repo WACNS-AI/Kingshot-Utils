@@ -34,6 +34,14 @@ public sealed class PlayerRemovals(IMySqlDb db, TimeProvider time, IDomainEventP
     private sealed record Snapshot(HashSet<string> GovernorIds, HashSet<string> Uids, DateTimeOffset ExpiresUtc);
 
     private volatile Snapshot? _cache;
+    private long _cacheVersion;
+
+    /// <summary>Drops the cached list and bumps the version, so a read that began before this call cannot store its older answer afterwards.</summary>
+    private void InvalidateCache()
+    {
+        Interlocked.Increment(ref _cacheVersion);
+        _cache = null;
+    }
 
     private DateTime Now => time.GetUtcNow().UtcDateTime;
 
@@ -177,6 +185,20 @@ public sealed class PlayerRemovals(IMySqlDb db, TimeProvider time, IDomainEventP
                         )
                     );
                 var uid = uidValue?.ToString(CultureInfo.InvariantCulture);
+                // The nickname is read before the copies below are deleted: it is the only way left to hide this player where a name is printed without an ID.
+                var hiddenName =
+                    await conn.ExecuteScalarAsync<string?>(
+                        new CommandDefinition("SELECT nick_name FROM search_players WHERE governor_id = @gid", new { gid }, tx, cancellationToken: ct)
+                    )
+                    ?? await conn.ExecuteScalarAsync<string?>(
+                        new CommandDefinition(
+                            "SELECT nick_name FROM player_snapshots WHERE governor_id = @gid AND nick_name IS NOT NULL ORDER BY day DESC LIMIT 1",
+                            new { gid },
+                            tx,
+                            cancellationToken: ct
+                        )
+                    );
+                hiddenName = string.IsNullOrWhiteSpace(hiddenName) ? null : hiddenName.Trim();
                 var now = Now;
 
                 var cleared = new SortedDictionary<string, int>(StringComparer.Ordinal);
@@ -190,8 +212,8 @@ public sealed class PlayerRemovals(IMySqlDb db, TimeProvider time, IDomainEventP
 
                 await Exec(
                     """
-                    INSERT INTO player_removals (governor_id, uid, removed_utc, request_id, source) VALUES (@governorId, @uid, @now, @requestId, @source) AS new
-                    ON DUPLICATE KEY UPDATE uid = COALESCE(new.uid, player_removals.uid), removed_utc = new.removed_utc, request_id = new.request_id,
+                    INSERT INTO player_removals (governor_id, uid, removed_utc, request_id, source, hidden_name) VALUES (@governorId, @uid, @now, @requestId, @source, @hiddenName) AS new
+                    ON DUPLICATE KEY UPDATE uid = COALESCE(new.uid, player_removals.uid), hidden_name = COALESCE(new.hidden_name, player_removals.hidden_name), removed_utc = new.removed_utc, request_id = new.request_id,
                         source = IF(player_removals.source = 'owner', player_removals.source, new.source)
                     """,
                     new
@@ -201,6 +223,7 @@ public sealed class PlayerRemovals(IMySqlDb db, TimeProvider time, IDomainEventP
                         now,
                         requestId,
                         source,
+                        hiddenName,
                     }
                 );
                 await Count(
@@ -234,6 +257,20 @@ public sealed class PlayerRemovals(IMySqlDb db, TimeProvider time, IDomainEventP
                 }
                 else
                     await Count("watchlist", "DELETE FROM watchlist WHERE kind = 'player' AND governor_id = @gid", new { gid });
+                // Intel data goes in the same transaction: an event handler after the commit is logged and skipped when it fails, with no retry.
+                await Exec(
+                    "DELETE FROM user_targets WHERE kind = 'player' AND (governor_id = @governorId OR (@uid IS NOT NULL AND uid = @uid))",
+                    new { governorId, uid = uidValue }
+                );
+                if (uidValue is not null)
+                {
+                    await Exec(
+                        "DELETE FROM change_events WHERE (entity_kind = 'player' AND entity_id = @uid) OR subject_uid = @uid",
+                        new { uid = uidValue }
+                    );
+                    await Exec("DELETE FROM player_troops WHERE uid = @uid", new { uid = uidValue });
+                }
+
                 await Exec(
                     "UPDATE player_removal_requests SET status = 'accepted', decided_utc = @now, decided_by = @decidedBy, decision_note = @note, cleared_json = @clearedJson "
                         + "WHERE TRIM(LEADING '0' FROM governor_id) = TRIM(LEADING '0' FROM @governorId) AND status = 'pending'",
@@ -254,7 +291,7 @@ public sealed class PlayerRemovals(IMySqlDb db, TimeProvider time, IDomainEventP
         );
         if (accepted)
         {
-            _cache = null;
+            InvalidateCache();
             history?.InvalidateCounts(); // the player's snapshot rows are gone
             await events.PublishAsync(new PlayerOptedOut(optedGovernorId!, optedUid, source, Now), ct);
         }
@@ -294,7 +331,7 @@ public sealed class PlayerRemovals(IMySqlDb db, TimeProvider time, IDomainEventP
     public async Task<bool> UndoAsync(string governorId, CancellationToken ct = default)
     {
         var removed = await db.ExecuteAsync("DELETE FROM player_removals WHERE TRIM(LEADING '0' FROM governor_id) = TRIM(LEADING '0' FROM @governorId)", new { governorId }, ct) > 0;
-        _cache = null;
+        InvalidateCache();
         if (removed)
             await events.PublishAsync(new PlayerOptOutReverted(CanonicalId(governorId), Now), ct);
         return removed;
@@ -334,13 +371,21 @@ public sealed class PlayerRemovals(IMySqlDb db, TimeProvider time, IDomainEventP
         var now = time.GetUtcNow();
         if (_cache is { } cached && cached.ExpiresUtc > now)
             return cached;
+        var version = Interlocked.Read(ref _cacheVersion);
         var rows = await db.QueryAsync<RemovalRow>("SELECT governor_id AS GovernorId, uid AS Uid FROM player_removals", ct: ct);
         var snapshot = new Snapshot(
             rows.Select(r => CanonicalId(r.GovernorId)).ToHashSet(StringComparer.Ordinal),
             rows.Where(r => !string.IsNullOrEmpty(r.Uid)).Select(r => CanonicalId(r.Uid!)).ToHashSet(StringComparer.Ordinal),
             now + CacheLifetime
         );
-        _cache = snapshot;
+        // An accept or undo that ran while the query was in flight made these rows stale: use them once, never cache them.
+        if (Interlocked.Read(ref _cacheVersion) == version)
+        {
+            _cache = snapshot;
+            if (Interlocked.Read(ref _cacheVersion) != version)
+                _cache = null;
+        }
+
         return snapshot;
     }
 

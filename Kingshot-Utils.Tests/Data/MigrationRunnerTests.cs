@@ -219,6 +219,7 @@ public class MigrationRunnerTests
                 "0107_rebuild_search_fulltext",
                 "0108_verdict_feedback",
                 "0109_user_feedback",
+                "0110_removal_hidden_name",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );

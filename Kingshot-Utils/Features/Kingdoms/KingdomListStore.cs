@@ -15,25 +15,85 @@ public sealed class KingdomListStore(IMySqlDb db, IMemoryCache cache, TimeProvid
 {
     public const string CacheKey = "kingdoms.stored-list";
 
+    private const string LoadingKey = "kingdoms.stored-list.loading";
+
+    // The store is scoped (one per request), so the read in flight lives in the shared cache and this lock only guards the claim.
+    private static readonly object Claim = new();
+
     public async Task<IReadOnlyList<KingdomStoredRow>?> GetAsync(CancellationToken ct)
     {
         if (!cache.TryGetValue(CacheKey, out IReadOnlyList<KingdomStoredRow>? rows) || rows is null)
         {
-            try
+            // Single flight: one visitor reads the list; the visitors who arrive meanwhile wait for that read (and share its failure),
+            // so an expired entry or a store outage costs one set of heavy queries, not one per visitor.
+            TaskCompletionSource<IReadOnlyList<KingdomStoredRow>?>? mine = null;
+            TaskCompletionSource<IReadOnlyList<KingdomStoredRow>?>? theirs;
+            lock (Claim)
             {
-                rows = await LoadAsync(ct);
-            }
-            catch (DbException ex)
-            {
-                // The store is down: the list falls back to the live API page, as it does before enough kingdoms are stored. Not cached.
-                log?.LogWarning(ex, "The stored kingdom list could not be read");
-                return null;
+                if (cache.TryGetValue(CacheKey, out IReadOnlyList<KingdomStoredRow>? raced) && raced is not null)
+                {
+                    theirs = null;
+                    rows = raced;
+                }
+                else if (!cache.TryGetValue(LoadingKey, out theirs) || theirs is null)
+                {
+                    mine = new TaskCompletionSource<IReadOnlyList<KingdomStoredRow>?>(TaskCreationOptions.RunContinuationsAsynchronously);
+                    cache.Set(LoadingKey, mine, TimeSpan.FromMinutes(1));
+                }
             }
 
-            cache.Set(CacheKey, rows, TimeSpan.FromSeconds(settings.ValueOf(KingdomSettings.ListCacheSeconds)));
+            if (mine is not null)
+                rows = await LoadAsOwnerAsync(mine, ct);
+            else if (theirs is not null)
+            {
+                try
+                {
+                    rows = await theirs.Task.WaitAsync(ct);
+                }
+                catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+                {
+                    // The visitor who was reading went away: read it again.
+                    return await GetAsync(ct);
+                }
+            }
+
+            if (rows is null)
+                return null;
         }
 
         return rows.Count < settings.ValueOf(KingdomSettings.ListMinRows) ? null : rows;
+    }
+
+    private async Task<IReadOnlyList<KingdomStoredRow>?> LoadAsOwnerAsync(TaskCompletionSource<IReadOnlyList<KingdomStoredRow>?> mine, CancellationToken ct)
+    {
+        try
+        {
+            var rows = await LoadAsync(ct);
+            cache.Set(CacheKey, rows, TimeSpan.FromSeconds(settings.ValueOf(KingdomSettings.ListCacheSeconds)));
+            mine.SetResult(rows);
+            return rows;
+        }
+        catch (DbException ex)
+        {
+            // The store is down: the list falls back to the live API page, as it does before enough kingdoms are stored. Not cached.
+            log?.LogWarning(ex, "The stored kingdom list could not be read");
+            mine.SetResult(null);
+            return null;
+        }
+        catch (Exception ex)
+        {
+            mine.SetException(ex);
+            throw;
+        }
+        finally
+        {
+            // Only clear our own claim: if it expired and another visitor claimed a new read, that one stays.
+            lock (Claim)
+            {
+                if (cache.TryGetValue(LoadingKey, out TaskCompletionSource<IReadOnlyList<KingdomStoredRow>?>? current) && ReferenceEquals(current, mine))
+                    cache.Remove(LoadingKey);
+            }
+        }
     }
 
     private async Task<IReadOnlyList<KingdomStoredRow>> LoadAsync(CancellationToken ct)

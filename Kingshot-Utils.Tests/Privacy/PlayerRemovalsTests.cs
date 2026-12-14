@@ -114,6 +114,25 @@ public class PlayerRemovalsTests
     }
 
     [Fact]
+    public async Task Accept_keeps_the_name_so_an_alliance_leader_can_still_be_hidden_after_the_copies_are_deleted()
+    {
+        using var f = new SiteFactory();
+        var db = f.Services.GetRequiredService<IMySqlDb>();
+        await f.Services.GetRequiredService<StoredResourceStore>().SaveAsync(Copy("player:governor:" + Gid, PlayerJson("Hidden Hero")));
+        await db.ExecuteAsync(
+            "INSERT INTO player_snapshots (uid, day, governor_id, nick_name, data_utc) VALUES (@uid, '2026-11-01', @gid, 'Old Name', '2026-11-01')",
+            new { uid = long.Parse(Uid), gid = long.Parse(Gid) }
+        );
+
+        Assert.True(await Removals(f).AcceptAsync(await RequestAsync(f), null, CancellationToken.None));
+
+        Assert.Equal(0, await db.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM player_snapshots"));
+        var names = await f.Services.GetRequiredService<Kingshot_Utils.Features.History.HistoryStore>()
+            .NamesOfGovernorsAsync([long.Parse(Gid)], CancellationToken.None);
+        Assert.Contains("Hidden Hero", names);
+    }
+
+    [Fact]
     public async Task Accepting_closes_other_pending_requests_for_same_id()
     {
         using var f = new SiteFactory();

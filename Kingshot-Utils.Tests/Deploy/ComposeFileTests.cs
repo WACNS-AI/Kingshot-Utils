@@ -30,6 +30,19 @@ public class ComposeFileTests
     }
 
     [Fact]
+    public void CI_unit_and_journey_MySQL_images_match()
+    {
+        // P1: the unit shards (docker run) and the journey shards (service container) must test the same MySQL.
+        var workflow = Read(".github", "workflows", "image.yml");
+        var run = System.Text.RegularExpressions.Regex.Match(workflow, @"docker run [^\n]*--name mysql[^\n]* (mysql:[\w.\-]+)");
+        var service = System.Text.RegularExpressions.Regex.Match(workflow, @"(?m)^\s+mysql:\s*\r?\n\s+image:\s*(mysql:[\w.\-]+)");
+        Assert.True(run.Success, "unit shards' docker run image not found");
+        Assert.True(service.Success, "journey shards' mysql service image not found");
+        Assert.Equal(run.Groups[1].Value, service.Groups[1].Value);
+        Assert.Equal("mysql:8.4", run.Groups[1].Value);
+    }
+
+    [Fact]
     public void The_image_carries_the_health_check()
     {
         // In the image, not in compose: a rollback runs the current compose file against an older image, and an older
@@ -217,5 +230,26 @@ public class ComposeFileTests
         Assert.Contains("want = total * TARGET_PERCENT // 100 - others", script);
         Assert.Contains("container_limit()", script);
         Assert.DoesNotContain("import socket", script);
+    }
+
+    [Fact]
+    public void The_backup_stamps_success_only_after_the_upload_and_the_metric_sender_reads_it()
+    {
+        // The backup-late alarm (docs/ops/alarms.md) reads the stamp's age: a skipped or failed run must leave it old.
+        var backup = Read("deploy", "oracle", "backup.sh");
+        const string stamp = "date -u +%s > /var/lib/kingshot-ops/backup-ok";
+        var at = backup.IndexOf(stamp, StringComparison.Ordinal);
+        Assert.True(at > backup.IndexOf("backup skipped", StringComparison.Ordinal));
+        Assert.True(at > backup.IndexOf("| gzip | aws s3 cp -", StringComparison.Ordinal));
+        Assert.True(at < backup.IndexOf("aws s3 ls", StringComparison.Ordinal));
+        Assert.Contains("set -euo pipefail", backup);
+
+        var sender = Read("deploy", "oracle", "ops-metrics.py");
+        Assert.Contains("STAMP = \"/var/lib/kingshot-ops/backup-ok\"", sender);
+        Assert.Contains("\"User-Agent\"", sender); // Cloudflare refuses Python's default agent
+        Assert.Contains(
+            "*/5 * * * * root /opt/kingshot/ops-venv/bin/python /opt/kingshot/ops-metrics.py >> /var/log/kingshot-ops.log 2>&1",
+            Read("deploy", "oracle", "install-ops-metrics.sh")
+        );
     }
 }
