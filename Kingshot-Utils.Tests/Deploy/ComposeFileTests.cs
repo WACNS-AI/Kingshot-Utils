@@ -43,6 +43,21 @@ public class ComposeFileTests
     }
 
     [Fact]
+    public void Production_MySQL_matches_CI()
+    {
+        // P1: production, local dev and the AWS database node run the MySQL that CI tests.
+        var workflow = Read(".github", "workflows", "image.yml");
+        var ci = System.Text.RegularExpressions.Regex.Match(workflow, @"docker run [^\n]*--name mysql[^\n]* (mysql:[\w.\-]+)");
+        Assert.True(ci.Success, "unit shards' docker run image not found");
+        foreach (var file in new[] { Read("deploy", "oracle", "compose.yml"), Read("docker-compose.yml"), Read("deploy", "user-data-db.sh") })
+        {
+            var db = System.Text.RegularExpressions.Regex.Match(ServiceBlock(file, "db"), @"(?m)^\s+image:\s*(mysql:[\w.\-]+)\s*$");
+            Assert.True(db.Success, "db service image not found");
+            Assert.Equal(ci.Groups[1].Value, db.Groups[1].Value);
+        }
+    }
+
+    [Fact]
     public void The_image_carries_the_health_check()
     {
         // In the image, not in compose: a rollback runs the current compose file against an older image, and an older

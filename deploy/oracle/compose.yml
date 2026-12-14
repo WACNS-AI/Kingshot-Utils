@@ -3,7 +3,9 @@
 # Values come from /opt/kingshot/.env, which the deploy job writes from GitHub secrets.
 services:
   db:
-    image: mysql:8.0
+    # 8.4 LTS since P1 (2026-12-14). Downgrading in place is impossible: roll back from the cold copy in
+    # /var/lib/kingshot-mysql.pre84 or a dump (docs/superpowers/plans/2026-12-14-stage1-mysql84.md, Step 7).
+    image: mysql:8.4
     restart: unless-stopped
     # The buffer pool below is 2G; the rest is MySQL's own overhead. The limit keeps one service from starving the others.
     mem_limit: 5g
