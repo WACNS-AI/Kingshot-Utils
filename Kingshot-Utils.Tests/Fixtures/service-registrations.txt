@@ -204,6 +204,12 @@ Kingshot_Utils.Features.FeatureUse.FeatureUseCounter
     Singleton Kingshot_Utils.Features.FeatureUse.FeatureUseCounter
 Kingshot_Utils.Features.FeatureUse.FeatureUseStore
     Singleton Kingshot_Utils.Features.FeatureUse.FeatureUseStore
+Kingshot_Utils.Features.Feedback.FeedbackService
+    Singleton Kingshot_Utils.Features.Feedback.FeedbackService
+Kingshot_Utils.Features.Feedback.UserFeedbackStore
+    Singleton Kingshot_Utils.Features.Feedback.UserFeedbackStore
+Kingshot_Utils.Features.Feedback.VerdictFeedbackStore
+    Singleton Kingshot_Utils.Features.Feedback.VerdictFeedbackStore
 Kingshot_Utils.Features.GiftCodes.CodesBadge
     Singleton Kingshot_Utils.Features.GiftCodes.CodesBadge
 Kingshot_Utils.Features.GiftCodes.GiftCodeCheckService
@@ -463,6 +469,7 @@ Kingshot_Utils.Features.Privacy.IPrivacyStore
     Singleton factory
     Singleton factory
     Singleton factory
+    Singleton factory
 Kingshot_Utils.Features.Privacy.PrivacyService
     Singleton Kingshot_Utils.Features.Privacy.PrivacyService
 Kingshot_Utils.Features.Privacy.RemovalReceiptSweep
@@ -676,6 +683,7 @@ Microsoft.Extensions.Hosting.IHostedService
     Singleton Kingshot_Utils.Settings.RetiredSettingsSweep
     Singleton Kingshot_Utils.GameData.GameDataSeeder
     Singleton Kingshot_Utils.Search.SearchBackfill
+    Singleton Kingshot_Utils.Features.Feedback.FeedbackPurgeJob
     Singleton Kingshot_Utils.MightPulse.Storage.HomeRefreshJob
 Microsoft.Extensions.Logging.ILoggerProvider
     Singleton Kingshot_Utils.Diagnostics.DbLoggerProvider
@@ -713,6 +721,7 @@ HOSTED SERVICES (start order)
     Kingshot_Utils.Features.Schedule.ScheduleMappingJob
     Kingshot_Utils.Features.Schedule.ScheduleReminderJob
     Kingshot_Utils.Features.FeatureUse.FeatureUseCounter
+    Kingshot_Utils.Features.Feedback.FeedbackPurgeJob
     Kingshot_Utils.Features.Changelog.ChangelogPublishJob
     Kingshot_Utils.MightPulse.ApiCallLog
     Kingshot_Utils.MightPulse.Storage.VisitorFetchLane

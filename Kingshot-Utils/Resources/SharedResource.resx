@@ -592,6 +592,83 @@
   <data name="Account.Error.owner" xml:space="preserve"><value>The owner account cannot be deleted. Transfer ownership to another account first.</value></data>
   <data name="Nav.Plans" xml:space="preserve"><value>Plans</value></data>
   <data name="Footer.Privacy" xml:space="preserve"><value>Privacy</value></data>
+  <data name="Footer.Feedback" xml:space="preserve"><value>Feedback</value></data>
+  <data name="Feedback.Title" xml:space="preserve"><value>Send feedback</value></data>
+  <data name="Feedback.Lede" xml:space="preserve"><value>Tell us what helped, what confused you, or what is missing. A short note is enough.</value></data>
+  <data name="Feedback.Message" xml:space="preserve"><value>Your note</value></data>
+  <data name="Feedback.MessageHelp" xml:space="preserve"><value>Up to {0} characters.</value></data>
+  <data name="Feedback.Privacy" xml:space="preserve"><value>The site owner reads your note together with your account and the page you came from. Nothing else about you is added, and the note is deleted with your account.</value></data>
+  <data name="Feedback.Submit" xml:space="preserve"><value>Send</value></data>
+  <data name="Feedback.Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Feedback.Sent" xml:space="preserve"><value>Thank you. Your note was sent.</value></data>
+  <data name="Feedback.Error.Empty" xml:space="preserve"><value>Write something before sending.</value></data>
+  <data name="Feedback.Error.TooLong" xml:space="preserve"><value>That note is too long. Keep it under {0} characters.</value></data>
+  <data name="Feedback.Error.LimitReached" xml:space="preserve"><value>You have sent enough notes for today. Please try again tomorrow.</value></data>
+  <data name="Feedback.Error.NoAccount" xml:space="preserve"><value>Sign in with a member account to send feedback.</value></data>
+  <data name="Feedback.Prompt" xml:space="preserve"><value>Was this useful?</value></data>
+  <data name="Feedback.Yes" xml:space="preserve"><value>Yes</value></data>
+  <data name="Feedback.No" xml:space="preserve"><value>No</value></data>
+  <data name="Feedback.Thanks" xml:space="preserve"><value>Thanks for the answer.</value></data>
+  <data name="Feedback.Failed" xml:space="preserve"><value>Could not send that. Try again.</value></data>
+  <data name="Feature.insights.feedback.Name" xml:space="preserve"><value>Was this useful? prompts</value></data>
+  <data name="Feature.insights.feedback.Description" xml:space="preserve"><value>The Yes and No buttons under verdict lines. Answers are only counted by day, page kind and language; no account or address is kept with them.</value></data>
+  <data name="Feature.feedback.send.Name" xml:space="preserve"><value>Send feedback</value></data>
+  <data name="Feature.feedback.send.Description" xml:space="preserve"><value>The Feedback link in the footer and the page where a member writes a short note for the owner.</value></data>
+  <data name="Admin.Tab.Feedback" xml:space="preserve"><value>Feedback</value></data>
+  <data name="Admin.Feedback.Title" xml:space="preserve"><value>Feedback</value></data>
+  <data name="Admin.Feedback.Help" xml:space="preserve"><value>How useful visitors find the verdict lines, and the notes members sent from the footer.</value></data>
+  <data name="Admin.Feedback.Totals" xml:space="preserve"><value>Totals</value></data>
+  <data name="Admin.Feedback.Votes" xml:space="preserve"><value>Votes in the window</value></data>
+  <data name="Admin.Feedback.NotesOpen" xml:space="preserve"><value>Open notes</value></data>
+  <data name="Admin.Feedback.NotesAll" xml:space="preserve"><value>All notes</value></data>
+  <data name="Admin.Feedback.VotesTitle" xml:space="preserve"><value>Was this useful? Last {0} days</value></data>
+  <data name="Admin.Feedback.VotesHelp" xml:space="preserve"><value>Counters per verdict kind and page kind. No account, address or name is stored with a vote. Advice appears only when a kind has enough votes and a low useful share (both set below); nothing changes by itself.</value></data>
+  <data name="Admin.Feedback.Suggestions" xml:space="preserve"><value>Worth a look</value></data>
+  <data name="Admin.Feedback.Suggestion" xml:space="preserve"><value>only {0} found it useful out of {1} votes. A related setting:</value></data>
+  <data name="Admin.Feedback.VotesEmpty" xml:space="preserve"><value>No votes in this window yet.</value></data>
+  <data name="Admin.Feedback.Surface" xml:space="preserve"><value>Page</value></data>
+  <data name="Admin.Feedback.Surface.profile" xml:space="preserve"><value>Player profile</value></data>
+  <data name="Admin.Feedback.Surface.kingdom" xml:space="preserve"><value>Kingdom</value></data>
+  <data name="Admin.Feedback.Surface.alliance" xml:space="preserve"><value>Alliance</value></data>
+  <data name="Admin.Feedback.Surface.kvk" xml:space="preserve"><value>KvK</value></data>
+  <data name="Admin.Feedback.Kind" xml:space="preserve"><value>Verdict kind</value></data>
+  <data name="Admin.Feedback.Useful" xml:space="preserve"><value>Useful</value></data>
+  <data name="Admin.Feedback.NotUseful" xml:space="preserve"><value>Not useful</value></data>
+  <data name="Admin.Feedback.UsefulShare" xml:space="preserve"><value>Useful share</value></data>
+  <data name="Admin.Feedback.NotesTitle" xml:space="preserve"><value>Notes from members</value></data>
+  <data name="Admin.Feedback.ShowAll" xml:space="preserve"><value>Show all notes, including done ones</value></data>
+  <data name="Admin.Feedback.ShowOpen" xml:space="preserve"><value>Show open notes only</value></data>
+  <data name="Admin.Feedback.NotesEmpty" xml:space="preserve"><value>No notes to show.</value></data>
+  <data name="Admin.Feedback.MarkDone" xml:space="preserve"><value>Mark done</value></data>
+  <data name="Admin.Feedback.Reopen" xml:space="preserve"><value>Reopen</value></data>
+  <data name="Admin.Feedback.Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Admin.Feedback.Settings" xml:space="preserve"><value>Feedback settings</value></data>
+  <data name="Admin.Feedback.Privacy" xml:space="preserve"><value>A note is kept with the member's account and deleted with it, or after the keep days below. Who may vote and who may write a note is set on the Feature access page.</value></data>
+  <data name="Settings.GroupName.feedback" xml:space="preserve"><value>Feedback</value></data>
+  <data name="Feedback.Setting.VerdictMinVotes" xml:space="preserve"><value>Votes before advice</value></data>
+  <data name="Feedback.Setting.VerdictMinVotesHelp" xml:space="preserve"><value>The fewest votes a verdict kind needs in the window before the report suggests a change.</value></data>
+  <data name="Feedback.Setting.VerdictLowUsefulPercent" xml:space="preserve"><value>Low useful share</value></data>
+  <data name="Feedback.Setting.VerdictLowUsefulPercentHelp" xml:space="preserve"><value>A verdict kind whose share of Yes answers is under this gets a suggestion in the report.</value></data>
+  <data name="Feedback.Setting.VerdictWindowDays" xml:space="preserve"><value>Report window</value></data>
+  <data name="Feedback.Setting.VerdictWindowDaysHelp" xml:space="preserve"><value>How many recent days the report adds up.</value></data>
+  <data name="Feedback.Setting.VerdictKeepDays" xml:space="preserve"><value>Keep votes for</value></data>
+  <data name="Feedback.Setting.VerdictKeepDaysHelp" xml:space="preserve"><value>Vote counters older than this are deleted.</value></data>
+  <data name="Feedback.Setting.NotesMaxLength" xml:space="preserve"><value>Longest note</value></data>
+  <data name="Feedback.Setting.NotesMaxLengthHelp" xml:space="preserve"><value>The most characters a note may have.</value></data>
+  <data name="Feedback.Setting.NotesPerDay" xml:space="preserve"><value>Notes per member per day</value></data>
+  <data name="Feedback.Setting.NotesPerDayHelp" xml:space="preserve"><value>How many notes one member may send in 24 hours.</value></data>
+  <data name="Feedback.Setting.NotesKeepDays" xml:space="preserve"><value>Keep notes for</value></data>
+  <data name="Feedback.Setting.NotesKeepDaysHelp" xml:space="preserve"><value>Notes older than this are deleted, done or not.</value></data>
+  <data name="Feedback.Setting.NotesShown" xml:space="preserve"><value>Notes shown</value></data>
+  <data name="Feedback.Setting.NotesShownHelp" xml:space="preserve"><value>How many of the newest notes the admin page lists.</value></data>
+  <data name="Privacy.Store.user_feedback.Name" xml:space="preserve"><value>Feedback notes</value></data>
+  <data name="Privacy.Store.user_feedback.What" xml:space="preserve"><value>The notes you sent with the Feedback link: the text, the date, your language and the page you wrote it from, linked to your account.</value></data>
+  <data name="Privacy.Store.user_feedback.Why" xml:space="preserve"><value>So the site owner can read what helped or confused you and improve the site.</value></data>
+  <data name="Privacy.Store.user_feedback.Remove" xml:space="preserve"><value>They go when you delete your account, or after the keep period the owner sets.</value></data>
+  <data name="Privacy.Store.key_feedback_answered.Name" xml:space="preserve"><value>Answered prompts</value></data>
+  <data name="Privacy.Store.key_feedback_answered.What" xml:space="preserve"><value>Which Was this useful? prompts you answered today, saved in this browser.</value></data>
+  <data name="Privacy.Store.key_feedback_answered.Why" xml:space="preserve"><value>To hide a prompt after you answered it, so it does not ask twice in one day.</value></data>
+  <data name="Privacy.Store.key_feedback_answered.Remove" xml:space="preserve"><value>Use Clear in your browser; it also stops mattering when the day ends.</value></data>
   <data name="Pwa.Offline.Title" xml:space="preserve"><value>You're offline</value></data>
   <data name="Pwa.Offline.Body" xml:space="preserve"><value>Gift codes, times and lineups need a connection. Try again when you are back online.</value></data>
   <data name="Pwa.Offline.Retry" xml:space="preserve"><value>Try again</value></data>
@@ -3878,6 +3955,7 @@
   <data name="Page.admin-style.Words" xml:space="preserve"><value>style guide, components, design, colours</value></data>
   <data name="Page.admin-traffic.Words" xml:space="preserve"><value>traffic, visitors, requests, analytics</value></data>
   <data name="Page.admin-featureuse.Words" xml:space="preserve"><value>feature use, usage, page views, counts, analytics, weekly</value></data>
+  <data name="Page.admin-feedback.Words" xml:space="preserve"><value>feedback, was this useful, votes, notes, suggestions, verdict, ratings</value></data>
   <data name="Page.admin-blocking.Words" xml:space="preserve"><value>blocking, block, ban, ip, rate limit</value></data>
   <data name="Page.admin-audit.Words" xml:space="preserve"><value>audit log, changes, who did, history</value></data>
   <data name="Page.admin-errors.Words" xml:space="preserve"><value>errors, exceptions, failures, bugs</value></data>
