@@ -34,14 +34,15 @@ public static class FeedbackSettings
     ];
 }
 
-/// <summary>The feedback numbers, read once from the catalog's in-memory copy.</summary>
+/// <summary>The feedback numbers, read once from the catalog's in-memory copy. <c>WindowDays</c> is the effective report window: never longer than the keep days.</summary>
 public sealed record FeedbackOptions(int MinVotes, int LowUsefulPercent, int WindowDays, int VerdictKeepDays, int NotesMaxLength, int NotesPerDay, int NotesKeepDays, int NotesShown)
 {
     public static FeedbackOptions From(ISettings s) =>
         new(
             s.Current(FeedbackSettings.VerdictMinVotes),
             s.Current(FeedbackSettings.VerdictLowUsefulPercent),
-            s.Current(FeedbackSettings.VerdictWindowDays),
+            // The purge deletes vote days older than keep_days, so a report window longer than that would claim days that no longer exist.
+            Math.Min(s.Current(FeedbackSettings.VerdictWindowDays), s.Current(FeedbackSettings.VerdictKeepDays)),
             s.Current(FeedbackSettings.VerdictKeepDays),
             s.Current(FeedbackSettings.NotesMaxLength),
             s.Current(FeedbackSettings.NotesPerDay),

@@ -87,11 +87,11 @@ public sealed class FeedbackService(VerdictFeedbackStore votes, UserFeedbackStor
         if (new StringInfo(text).LengthInTextElements > o.NotesMaxLength || text.Length > o.NotesMaxLength * 4)
             return NoteResult.TooLong;
         var now = time.GetUtcNow().UtcDateTime;
-        if (await notes.CountSinceAsync(id, now.AddDays(-1), ct).ConfigureAwait(false) >= o.NotesPerDay)
-            return NoteResult.LimitReached;
         var lang = await LanguageAsync(ct).ConfigureAwait(false) ?? CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
-        await notes.AddAsync(id, now, lang, PageKey(from), text, ct).ConfigureAwait(false);
-        return NoteResult.Saved;
+        // The count and the insert run under a lock on the account row, so parallel posts from one account cannot all read "under the limit".
+        return await notes.TryAddWithinLimitAsync(id, now, now.AddDays(-1), o.NotesPerDay, lang, PageKey(from), text, ct).ConfigureAwait(false)
+            ? NoteResult.Saved
+            : NoteResult.LimitReached;
     }
 
     /// <summary>The daily purge: old vote days and old notes, by the keep-days settings.</summary>

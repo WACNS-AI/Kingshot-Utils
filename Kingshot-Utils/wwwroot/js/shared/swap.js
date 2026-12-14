@@ -39,12 +39,16 @@ export function swapMain(html, url, fromPoller) {
     const x = window.scrollX, y = window.scrollY;
     main.innerHTML = fresh.innerHTML;
     main.removeAttribute("aria-busy");
+    const strip = syncSourceStatus(next, main);
     if (next.title) {
         document.title = next.title;
     }
     // Whatever the listeners do, the reader keeps their place. The caller moves focus once this returns.
     try {
         announceSwapped(main);
+        if (strip) {
+            announceSwapped(strip); // the strip's <time data-local> gets the viewer's local time like the content
+        }
     } finally {
         window.scrollTo(x, y);
     }
@@ -52,6 +56,30 @@ export function swapMain(html, url, fromPoller) {
     // The new page names its modules like any page; the ones missing here are loaded, and set up what is already on the page.
     loadMissingModules(next);
     return true;
+}
+
+// The "live updates are paused" strip sits above #main, not inside it, so replacing #main alone leaves it stale. Makes the live page's
+// strip match the fetched page's: replaced when both have one, added before #main when only the new page has one, removed when only
+// the old page has one. Returns the strip now on the page when it was replaced or added (it needs its local-time pass), else null.
+function syncSourceStatus(next, main) {
+    try {
+        const sel = ".k-source-status";
+        const incoming = next.querySelector(sel);
+        const current = document.querySelector(sel);
+        if (incoming) {
+            const copy = document.importNode(incoming, true);
+            if (current) {
+                current.replaceWith(copy);
+            } else if (main.parentNode) {
+                main.parentNode.insertBefore(copy, main);
+            }
+            return copy;
+        }
+        if (current) {
+            current.remove();
+        }
+    } catch (e) { /* the strip is a courtesy; the swap goes on */ }
+    return null;
 }
 
 // A listener that throws never breaks a swap.

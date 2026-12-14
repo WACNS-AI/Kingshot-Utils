@@ -229,4 +229,24 @@ public class ScriptModuleTests
         Assert.True(p.WaitForExit(30_000));
         Assert.True(p.ExitCode == 0, output);
     }
+
+    private void RunHarness(string name)
+    {
+        var node = NodeRuntime.Require();
+        var psi = new ProcessStartInfo(node) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
+        psi.ArgumentList.Add(Path.Combine(RepoRoot(), "Kingshot-Utils.Tests", "Js", name));
+        psi.ArgumentList.Add(JsRoot);
+        using var p = Process.Start(psi)!;
+        var output = p.StandardOutput.ReadToEnd() + p.StandardError.ReadToEnd();
+        Assert.True(p.WaitForExit(30_000));
+        Assert.True(p.ExitCode == 0, output);
+    }
+
+    /// <summary>The paused-updates strip sits outside #main, so a swap must replace, add or remove it to match the fetched page.</summary>
+    [NodeFact]
+    public void A_swap_keeps_the_source_status_strip_in_step_with_the_fetched_page() => RunHarness("swap-strip-harness.js");
+
+    /// <summary>A vote is shown as saved only for the 204 the server sends for a stored vote, never for a 200 gate page.</summary>
+    [NodeFact]
+    public void A_feedback_vote_counts_only_on_the_204_the_server_sends() => RunHarness("feedback-vote-harness.js");
 }
