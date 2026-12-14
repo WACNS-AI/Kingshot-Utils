@@ -30,6 +30,19 @@ public class ComposeFileTests
     }
 
     [Fact]
+    public void CI_unit_and_journey_MySQL_images_match()
+    {
+        // P1: the unit shards (docker run) and the journey shards (service container) must test the same MySQL.
+        var workflow = Read(".github", "workflows", "image.yml");
+        var run = System.Text.RegularExpressions.Regex.Match(workflow, @"docker run [^\n]*--name mysql[^\n]* (mysql:[\w.\-]+)");
+        var service = System.Text.RegularExpressions.Regex.Match(workflow, @"(?m)^\s+mysql:\s*\r?\n\s+image:\s*(mysql:[\w.\-]+)");
+        Assert.True(run.Success, "unit shards' docker run image not found");
+        Assert.True(service.Success, "journey shards' mysql service image not found");
+        Assert.Equal(run.Groups[1].Value, service.Groups[1].Value);
+        Assert.Equal("mysql:8.4", run.Groups[1].Value);
+    }
+
+    [Fact]
     public void The_image_carries_the_health_check()
     {
         // In the image, not in compose: a rollback runs the current compose file against an older image, and an older

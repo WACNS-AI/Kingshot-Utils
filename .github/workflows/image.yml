@@ -311,7 +311,7 @@ jobs:
 
   # The xUnit suite, split over parallel machines. Each shard runs the test classes TestShards gives it
   # (Kingshot-Utils.Tests/Infrastructure/TestShards.cs: whole classes, the same split in every shard) on its own throwaway
-  # MySQL 8.0, the same major version as production: never the live or kingshot_test databases. The test job below checks
+  # MySQL 8.4, the version production moves to in P1 (until then production runs 8.0): never the live or kingshot_test databases. The test job below checks
   # that the shards together ran every discovered test exactly once. The split is balanced by each class's time in
   # Kingshot-Utils.Tests.shard-weights.txt; the test job uploads fresh weights as the shard-weights artifact. To change the
   # number of shards, change the shard list and TEST_SHARD_COUNT here and UNIT_SHARDS in the test job.
@@ -360,7 +360,7 @@ jobs:
           # connections at peak of 500). On the host network the tests reach the server directly.
           # The data lives in memory (--tmpfs) and is never synced or binlogged: a throwaway server needs no durability,
           # and the suite creates and drops thousands of tables. SQL behaviour is unchanged.
-          nohup docker run -d --name mysql --network host --tmpfs /var/lib/mysql:rw             -e MYSQL_ROOT_PASSWORD=test -e MYSQL_INITDB_SKIP_TZINFO=1 mysql:8.0 \
+          nohup docker run -d --name mysql --network host --tmpfs /var/lib/mysql:rw             -e MYSQL_ROOT_PASSWORD=test -e MYSQL_INITDB_SKIP_TZINFO=1 mysql:8.4 \
             --character-set-server=utf8mb4 --collation-server=utf8mb4_0900_ai_ci \
             --skip-name-resolve --max-connections=500 \
             --skip-log-bin --innodb-flush-log-at-trx-commit=0 --innodb-doublewrite=0 --sync-binlog=0 \
@@ -539,7 +539,7 @@ jobs:
     container:
       image: mcr.microsoft.com/playwright/dotnet:v${{ needs.changes.outputs.playwright }}-noble
     # A service, unlike the unit shards' server: steps in a container cannot start containers. Its options cannot pass
-    # server flags, but the ones that matter here are MySQL 8.0's defaults (utf8mb4, utf8mb4_0900_ai_ci), and the journeys
+    # server flags, but the ones that matter here are MySQL 8.4's defaults (utf8mb4, utf8mb4_0900_ai_ci), and the journeys
     # boot one site, far from the connection churn the unit shards' flags are for. The data lives in memory (--tmpfs).
     # No health check on purpose: with one the runner holds every step until MySQL is healthy (and polls it with a
     # growing back-off, so it often noticed seconds late); without one MySQL starts while the shard checks out and
@@ -547,7 +547,7 @@ jobs:
     # shards.
     services:
       mysql:
-        image: mysql:8.0
+        image: mysql:8.4
         env:
           MYSQL_ROOT_PASSWORD: test
           MYSQL_INITDB_SKIP_TZINFO: "1"
