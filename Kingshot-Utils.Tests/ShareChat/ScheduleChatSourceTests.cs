@@ -5,6 +5,7 @@ using Kingshot_Utils.Localization;
 using Kingshot_Utils.Settings;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Time.Testing;
 
 namespace Kingshot_Utils.Tests.ShareChat;
 
@@ -28,6 +29,19 @@ public sealed class ScheduleChatSourceTests
         public Task<bool> CanAsync(string featureKey, CancellationToken ct = default) => Task.FromResult(CanSync(featureKey));
 
         private bool CanSync(string key) => key != BrowseOtherGate.Feature || browseOther;
+    }
+
+    private sealed class CatalogSettings : ISettings
+    {
+        public T Current<T>(SettingKey<T> key) => (T)SettingsCatalog.Find(key.Key).Default;
+
+        public Task<T> GetAsync<T>(SettingKey<T> key, CancellationToken ct = default) => Task.FromResult(Current(key));
+
+        public Task<SettingResult> SetAsync(string key, string json, string? by, CancellationToken ct = default) => throw new NotSupportedException();
+
+        public Task ResetAsync(string key, string? by, CancellationToken ct = default) => throw new NotSupportedException();
+
+        public Task<IReadOnlyList<SettingState>> ListAsync(string? group, string? query, CancellationToken ct = default) => throw new NotSupportedException();
     }
 
     private sealed class KeyLocalizer : IStringLocalizer<SharedResource>
@@ -92,5 +106,17 @@ public sealed class ScheduleChatSourceTests
         Assert.False(ScheduleDayChatSource.InWindow(today.AddDays(61), today, 60));
         Assert.False(ScheduleDayChatSource.InWindow(DateOnly.MaxValue, today, 60));
         Assert.False(ScheduleDayChatSource.InWindow(DateOnly.MinValue, today, 60));
+    }
+
+    [Theory]
+    [InlineData("9999-12-31")]
+    [InlineData("0001-01-01")]
+    [InlineData("2027-06-01")]
+    public async Task A_day_outside_the_window_is_a_404_and_runs_no_query(string key)
+    {
+        // OneItem.GetAsync throws, so a null here also proves no schedule query ran.
+        var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 14, 12, 0, 0, TimeSpan.Zero));
+        var source = new ScheduleDayChatSource(new OneItem(KvkItem(null)), new CatalogSettings(), time, new KeyLocalizer());
+        Assert.Null(await source.BuildAsync(key, Context, default));
     }
 }
