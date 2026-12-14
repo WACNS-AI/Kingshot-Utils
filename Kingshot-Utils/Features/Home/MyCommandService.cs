@@ -302,7 +302,7 @@ public sealed class MyCommandService(
         // Read at most home.alerts.fetch_cap: enough to count what is new and to say "See all {n}", never an unbounded list.
         var fetchCap = await settings.GetAsync(HomeSettings.AlertsFetchCap, ct);
         var alerts = await targets.AlertsAsync(TargetAlertsSection.Since(now, windowDays), fetchCap, ct);
-        var tracking = alerts.Count > 0 || (await targets.TopAsync(1, ct)).Count > 0;
+        var tracking = alerts.Count > 0 || await targets.HasAnyAsync(ct);
         var vm = TargetAlertsSection.Build(
             l,
             alerts,

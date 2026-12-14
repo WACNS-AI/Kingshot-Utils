@@ -1,0 +1,132 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.Feedback
+@using Kingshot_Utils.Features.Feedback.Controllers
+@model AdminFeedbackVm
+@{
+    ViewData["Title"] = L["Admin.Feedback.Title"].Value;
+    var inv = CultureInfo.InvariantCulture;
+    string N(long v) => v.ToString("N0", inv);
+    string Pct(double v) => v.ToString("0", inv) + "%";
+    string SurfaceLabel(string s) => L["Admin.Feedback.Surface." + s].ResourceNotFound ? s : L["Admin.Feedback.Surface." + s].Value;
+    string SettingLink(string key) => "/admin/settings/all?q=" + Uri.EscapeDataString(key);
+    string PageLabel(string? page) => page is null ? "" : Kingshot_Utils.Features.Search.PageCatalog.Rows.FirstOrDefault(r => r.Key == page) is { } row && !L[row.LabelKey].ResourceNotFound ? L[row.LabelKey].Value : page;
+    string When(DateTime utc) => utc.ToString("yyyy-MM-dd HH:mm", inv);
+}
+<div class="k-gx">
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Admin.Feedback.Title"].Value, L["Admin.Feedback.Help"].Value, null, null)' />
+
+    <div class="k-adm-stats" role="group" aria-label="@L["Admin.Feedback.Totals"]">
+        <k-card data-stat="votes"><partial name="K/_Stat" model='new KStatVm(L["Admin.Feedback.Votes"].Value, N(Model.Rows.Sum(r => r.Votes)), null, 0, null)' /></k-card>
+        <k-card data-stat="notes-open"><partial name="K/_Stat" model='new KStatVm(L["Admin.Feedback.NotesOpen"].Value, N(Model.NotesOpen), null, 0, null)' /></k-card>
+        <k-card data-stat="notes-all"><partial name="K/_Stat" model='new KStatVm(L["Admin.Feedback.NotesAll"].Value, N(Model.NotesTotal), null, 0, null)' /></k-card>
+    </div>
+
+    <section class="k-card k-gx-sec" aria-labelledby="fb-votes">
+        <h2 id="fb-votes" class="k-gx-sub">@L["Admin.Feedback.VotesTitle", Model.Options.WindowDays.ToString(inv)]</h2>
+        <p class="k-adm-small">@L["Admin.Feedback.VotesHelp"]</p>
+        @if (Model.Suggestions.Count > 0)
+        {
+            <div data-feedback-suggestions>
+                <h3 class="k-gx-sub">@L["Admin.Feedback.Suggestions"]</h3>
+                <ul class="k-adm-small">
+                    @foreach (var s in Model.Suggestions)
+                    {
+                        <li data-suggestion="@s.Row.VerdictKey">
+                            <span dir="ltr">@s.Row.VerdictKey</span> (@SurfaceLabel(s.Row.Surface)):
+                            @L["Admin.Feedback.Suggestion", Pct(s.Row.UsefulPercent), N(s.Row.Votes)]
+                            @foreach (var key in s.SettingKeys)
+                            {
+                                <a href="@SettingLink(key)" dir="ltr">@key</a>
+                            }
+                        </li>
+                    }
+                </ul>
+            </div>
+        }
+        @if (Model.Rows.Count == 0)
+        {
+            <p class="k-adm-small" data-feedback-empty>@L["Admin.Feedback.VotesEmpty"]</p>
+        }
+        else
+        {
+            <k-table caption="@L["Admin.Feedback.VotesTitle", Model.Options.WindowDays.ToString(inv)].Value">
+                <thead>
+                    <tr>
+                        <th>@L["Admin.Feedback.Surface"]</th>
+                        <th>@L["Admin.Feedback.Kind"]</th>
+                        <th class="k-num">@L["Admin.Feedback.Useful"]</th>
+                        <th class="k-num">@L["Admin.Feedback.NotUseful"]</th>
+                        <th class="k-num">@L["Admin.Feedback.UsefulShare"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model.Rows)
+                    {
+                        <tr data-vote-row="@r.VerdictKey">
+                            <th>@SurfaceLabel(r.Surface)</th>
+                            <td dir="ltr">@r.VerdictKey</td>
+                            <td class="k-num">@N(r.Useful)</td>
+                            <td class="k-num">@N(r.NotUseful)</td>
+                            <td class="k-num">@Pct(r.UsefulPercent)</td>
+                        </tr>
+                    }
+                </tbody>
+            </k-table>
+        }
+    </section>
+
+    <section class="k-card k-gx-sec" id="notes" aria-labelledby="fb-notes">
+        <h2 id="fb-notes" class="k-gx-sub">@L["Admin.Feedback.NotesTitle"]</h2>
+        <p class="k-adm-small">
+            @if (Model.OpenOnly)
+            {
+                <a href="/admin/feedback?all=true#notes">@L["Admin.Feedback.ShowAll"]</a>
+            }
+            else
+            {
+                <a href="/admin/feedback#notes">@L["Admin.Feedback.ShowOpen"]</a>
+            }
+        </p>
+        @if (Model.Notes.Count == 0)
+        {
+            <p class="k-adm-small" data-notes-empty>@L["Admin.Feedback.NotesEmpty"]</p>
+        }
+        else
+        {
+            <ul class="k-adm-list">
+                @foreach (var n in Model.Notes)
+                {
+                    <li data-note="@n.Id" data-handled="@(n.HandledUtc is null ? "no" : "yes")">
+                        <p class="k-adm-small">
+                            <span dir="auto">@(n.UserName ?? "#" + n.UserId.ToString(inv))</span>
+                            · <span dir="ltr">@When(n.CreatedUtc) UTC</span>
+                            · <span dir="ltr">@n.Lang</span>
+                            @if (n.Page is not null)
+                            {
+                                <text>· @PageLabel(n.Page)</text>
+                            }
+                        </p>
+                        <p dir="auto">@n.Message</p>
+                        <div class="k-adm-actions">
+                            <form method="post" action="/admin/feedback/@n.Id.ToString(inv)/handled">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="handled" value="@(n.HandledUtc is null ? "true" : "false")" />
+                                <k-button type="submit" kind="glass">@L[n.HandledUtc is null ? "Admin.Feedback.MarkDone" : "Admin.Feedback.Reopen"]</k-button>
+                            </form>
+                            <form method="post" action="/admin/feedback/@n.Id.ToString(inv)/delete">
+                                @Html.AntiForgeryToken()
+                                <k-button type="submit" kind="glass">@L["Admin.Feedback.Delete"]</k-button>
+                            </form>
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+
+    <section class="k-card k-gx-sec" aria-labelledby="fb-settings">
+        <h2 id="fb-settings" class="k-gx-sub">@L["Admin.Feedback.Settings"]</h2>
+        <p class="k-adm-small">@L["Admin.Feedback.Privacy"]</p>
+        <settings-group group="feedback" return-url="/admin/feedback" />
+    </section>
+</div>

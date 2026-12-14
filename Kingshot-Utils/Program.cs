@@ -8,6 +8,7 @@ using Kingshot_Utils.Features.Advisor;
 using Kingshot_Utils.Features.BearHunt;
 using Kingshot_Utils.Features.Changelog;
 using Kingshot_Utils.Features.FeatureUse;
+using Kingshot_Utils.Features.Feedback;
 using Kingshot_Utils.Features.Entry;
 using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.Eligibility;
@@ -107,6 +108,7 @@ services.AddSchedule();
 services.AddSingleton<Kingshot_Utils.Features.Shell.DayStripBuilder>();
 services.AddShareChat(); // "Copy for chat": after the features whose data its sources read
 services.AddFeatureUse(); // K4a: weekly page counts by language and role, no personal data (Features/FeatureUse)
+services.AddFeedback(); // stage 1: "Was this useful?" counters on verdict lines and members' notes (Features/Feedback)
 services.AddChangelog(); // what's new, the "new" dots, and the job that announces scheduled entries
 services.AddMightPulse(builder.Configuration);
 services.AddMightPulseKeys();
