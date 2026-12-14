@@ -1,0 +1,113 @@
+# Load test of the staging site
+
+This is stage 1's load check: a few hundred visitors at once on the busiest pages of the staging copy, signed out and
+signed in, in English and Arabic. It runs **on the Oracle server, inside Docker, against the `app-staging` container over
+the compose network**. Nothing about it runs from a PC, goes through Cloudflare, or touches the live site except one
+health read (below). The pass marks are in `decisions.md`, entry "2026-12-14 · Stage 1 load test: the pass marks".
+
+> The older `scripts/load/load.cs` (see [docs/ops/load-baseline.md](../ops/load-baseline.md)) is a small local-app check.
+> It is not this test.
+
+## What it does
+
+`scripts/load/run-on-server.sh` starts one short-lived `grafana/k6` container on the same Docker network as `app-staging`:
+
+- limited to `--cpus=0.5` and 768 MB, because staging shares the server's two processors with the live site;
+- ramps to 300 visitors over 20 s, holds 60 s, ramps down over 10 s (about two minutes in all);
+- every visitor reads a random page from `scripts/load/k6/pages.txt` every 1 to 3 seconds. The list is the busiest pages: Home,
+  kingdoms, KvK, schedule, gift codes, intel (all, players, alliances), privacy; and, for signed-in visitors, the account
+  page. Only current addresses: the old ones (`/players`, `/alliances`, `/scout`) are legacy redirects, and `/plans` is one
+  whenever the plans page is off;
+- half the visitors read Arabic and half English, by setting the site's language cookie (`.AspNetCore.Culture`);
+- with an accounts file, 30% of the visitors sign in through the password sign-in first (one sign-in each, then they keep
+  their cookie); without it, everybody is signed out and the run says so;
+- each visitor sends its own address in `X-Forwarded-For`, and `X-Forwarded-Proto: https`, as the Cloudflare tunnel does. The
+  app trusts those headers only from the compose network (`ForwardedHeaders__KnownNetworks__0` in `compose.yml`), which
+  the k6 container is on. This makes the per-address rate limit see many visitors instead of one.
+
+While it runs, the script samples the server every 3 s: `app-staging`'s memory and processor, the whole server's processor
+and free memory, and how fast the **live** site's `/healthz` answers. At the end it prints k6's summary and a PASS or FAIL
+line per server mark, then `LOAD TEST PASSED` or `LOAD TEST FAILED`. It exits 0 on a pass, 1 on a fail, 2 when it could not
+start.
+
+## What it never touches
+
+- The live database and the live site's pages. The one read of the live site is `GET /healthz` on its container, every
+  3 s, to show that staging does not slow it (the health page reads nothing but the commit and a database ping).
+- Anything outside the server. Staging makes no outside calls (`Staging__Enabled=true` cuts MightPulse, the game, push,
+  Discord, jobs and crawlers whatever the copied settings say), and the k6 container reaches only `app-staging` by name.
+- Cloudflare, and every PC. No browser is involved: k6 sends plain HTTP requests.
+- Writes of its own. Visitors only read pages (GET). The only POSTs are the sign-ins of the test accounts. The site itself
+  still writes what any visit writes (the request log, the sign-in audit rows), on staging's own database only.
+- Before sending anything the k6 script checks that the target's home page carries the STAGING strip (`data-staging="true"`)
+  and stops if it does not; the shell script checks the same, so a wrong target cannot be loaded.
+
+## Before the first run
+
+1. **Get the files onto the server.** The repository is public and has no secrets:
+   `git clone --depth 1 https://github.com/WACNS-AI/Kingshot-Utils /tmp/ku && cd /tmp/ku/scripts/load` (or copy the
+   `scripts/load` folder over SSH). Docker pulls `grafana/k6` on the first run (set `K6_IMAGE` to pin another tag).
+2. **Check the setup, sending no load:** `sudo ./run-on-server.sh --check`. It confirms `app-staging` is up, answers
+   `/healthz` with its database, is marked STAGING, and that k6 parses the script.
+3. **Signed-in visitors (optional but expected for the exit check).** There is no staging-only test account feature, so:
+   - On staging (behind Cloudflare Access), turn on password sign-in and sign-up in admin if they are off, and create
+     ten test accounts (any name, an address you control or `@example.invalid`, a long random password).
+   - On the server, write them to `/opt/kingshot/load-accounts.txt`, one `email:password` per line, `chmod 600`, owner root.
+     The file is never in the repository, never printed, and is copied to a temporary folder only for the run.
+   - Set `REQUIRE_SIGNED_IN=1` to make the run refuse to start without the file.
+   Ten accounts matter: the rate limit counts a signed-in visitor by account, not by address. With the defaults about 90
+   visitors sign in, so ten accounts share about 9 visitors each (about 270 requests a minute per account, under the
+   raised limits below); with three or four accounts the per-account limit is crossed and the run fails on 429s.
+4. **Raise staging's rate limits for the run** (staging only, in its admin, Settings, "Limits and deadlines": the two
+   request limits per visitor and per address to their maximums, as in `docs/ops/load-baseline.md`, and "Searches per
+   visitor per minute" to its maximum, 1200, because three of the pages are the search page). The run reports
+   answers refused with 429 as their own mark; if it fails on that mark, the test measured the limit, not the pages. The
+   weekly refresh of staging from the backup puts the limits back.
+5. Check there is nothing else heavy running (a backup, a restore drill). The script stops with exit 2 when the server has
+   under 1 GB of memory available.
+
+## Running it
+
+```
+cd /tmp/ku/scripts/load
+sudo ./run-on-server.sh              # 300 visitors, about two minutes
+sudo VUS=50 HOLD=20s ./run-on-server.sh   # a gentle first look
+```
+
+Settings (environment variables; defaults are the ruling's marks):
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `VUS`, `RAMP_UP`, `HOLD`, `RAMP_DOWN` | 300, 20s, 60s, 10s | Visitors at once and the stages |
+| `K6_CPUS`, `K6_MEMORY` | 0.5, 768m | The k6 container's limits |
+| `ARABIC_PERCENT`, `SIGNED_IN_PERCENT` | 50, 30 | Share of visitors reading Arabic, and signing in |
+| `THINK_MIN_S`, `THINK_MAX_S` | 1, 3 | Pause between a visitor's page views |
+| `PASS_MAX_ERROR_RATE` | 0.01 | 5xx or no answer, and unexpected 4xx |
+| `PASS_MAX_REFUSED_RATE` | 0.01 | 429 answers |
+| `PASS_P95_STORED_MS`, `PASS_P95_ANY_MS` | 800, 2000 | Response time, 95th percentile |
+| `PASS_MIN_SIGNIN_RATE` | 0.99 | Successful test sign-ins |
+| `PASS_MIN_LANGUAGE_RATE` | 0.99 | Pages that came back in the visitor's language (`<html lang>`) |
+| `PASS_MAX_APP_MEM_PERCENT` | 80 | `app-staging` peak memory, of its limit |
+| `PASS_MAX_HOST_CPU_AVG`, `PASS_MAX_HOST_CPU_PEAK` | 80, 95 | Whole-server processor, percent |
+| `PASS_MIN_FREE_MB` | 1024 | Lowest available server memory |
+| `PASS_MAX_LIVE_HEALTH_MS` | 1000 | Slowest live `/healthz` |
+| `ACCOUNTS_FILE`, `REQUIRE_SIGNED_IN` | `/opt/kingshot/load-accounts.txt`, 0 | The test accounts |
+| `COMPOSE_DIR`, `K6_IMAGE`, `SAMPLE_SECONDS` | `/opt/kingshot`, `grafana/k6:1.0.0`, 3 | Where compose lives, the k6 image, sampling gap |
+
+If the live site's health mark is missed, stop and lower `VUS` before anything else: live matters more than the test.
+
+## Reading the result
+
+- `site_errors`, `site_refused`, `site_unexpected_status`: shares of page views (5xx or none; 429; other 4xx or a lost sign-in).
+- `stored_page_ms` and `any_page_ms`: response times in ms with the whole page read; the marks are on p(95).
+- `signin_ok`: shown only when an accounts file was used.
+- `language_ok`: share of 200 pages whose `<html lang>` matches the visitor's language, so a run that silently fell back to
+  English (Arabic switched off on staging, a cookie the site ignored) fails instead of passing as half Arabic.
+- Lines marked with a tick passed; an x is a crossed threshold. The server marks follow with PASS or FAIL each.
+- Record the run (date, commit from `/healthz`, visitors, result, anything surprising) in the stage 1 notes; the first run
+  is a calibration, and a missed mark is first a site problem, only then a mark problem (a new `decisions.md` entry).
+
+## Pages to add
+
+A new busy page goes into `scripts/load/k6/pages.txt` (`stored`, `other` or `signedin`, then the path). Only GET pages
+that do not write anything.
