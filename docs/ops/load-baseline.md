@@ -1,5 +1,7 @@
 # Load test and baseline
 
+> The stage 1 exit check is the k6 test that runs on the server against staging: see [docs/testing/load-test.md](../testing/load-test.md). This page covers the older .NET script for a local app.
+
 This page explains the load script in `scripts/load/`, how to run it, and the baseline numbers it produces. The script needs nothing installed beyond the .NET SDK.
 
 > **Warning:** pointing the script at the live site (`kingshot.wacns.com`) sends real traffic to the live site. Use a test address. The script refuses the live site unless you add `--allow-live`.
