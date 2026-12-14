@@ -24,12 +24,19 @@ public static class StartupGuard
         }
         catch (Exception ex)
         {
-            logger?.LogCritical(ex, "Start-up failed; the process will exit with code {Code} so the host restarts the site", FailedExitCode);
+            logger?.LogCritical(
+                ex,
+                "Start-up failed; the process will exit with code {Code} so the host restarts the site",
+                FailedExitCode
+            );
             throw;
         }
     }
 
-    /// <summary>Last resort for anything that escapes (a background thread, an unobserved failure at start): print it and exit non-zero.</summary>
+    /// <summary>
+    /// Last resort for an exception nothing catches (one thrown out of Program's top-level code, or on a thread): print it
+    /// and exit non-zero. Unobserved task exceptions do not come here (the runtime ignores them), and need not.
+    /// </summary>
     public static void ExitOnUnhandled()
     {
         if (Interlocked.Exchange(ref _registered, 1) == 1)
