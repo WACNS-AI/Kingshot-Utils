@@ -227,6 +227,23 @@ public class ComposeFileTests
     }
 
     [Fact]
+    public void The_app_services_start_after_a_healthy_database_and_run_under_an_init_process()
+    {
+        // 2026-12-14: after a reboot the app crashed at start-up (MySQL not up yet) but, as PID 1 without an init, stayed "Up"
+        // with nothing listening, so the restart policy never fired. depends_on only helps on "compose up"; the app also waits itself.
+        var compose = Read("deploy", "oracle", "compose.yml");
+        foreach (var name in new[] { "app", "app-staging" })
+        {
+            var block = ServiceBlock(compose, name);
+            Assert.Contains("init: true", block);
+            Assert.Contains("condition: service_healthy", block);
+            Assert.Contains("restart: unless-stopped", block);
+        }
+
+        Assert.Contains("init: true", ServiceBlock(Read("docker-compose.yml"), "app"));
+    }
+
+    [Fact]
     public void The_idle_floor_tops_memory_up_to_its_target_and_touches_nothing_else()
     {
         // Oracle reclaims an Always Free server whose processor, network and memory all stay under 20% for 7 days; the

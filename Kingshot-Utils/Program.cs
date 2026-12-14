@@ -47,6 +47,9 @@ using Microsoft.AspNetCore.Diagnostics;
 if (args.Contains(SelfCheck.Flag))
     return await SelfCheck.RunAsync();
 
+// An exception nothing catches ends the process with a non-zero code (Diagnostics/StartupGuard.cs), so Docker restarts it.
+Kingshot_Utils.Diagnostics.StartupGuard.ExitOnUnhandled();
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Kestrel limits can only be read at start-up, so they come from configuration (docs/deploy-oracle.md), not from admin settings.
@@ -144,23 +147,35 @@ _ = app.Services.GetRequiredService<Kingshot_Utils.Secrets.MasterKey>();
 var providerStore = app.Services.GetRequiredService<AuthProviderStore>();
 
 // Start-up database work (migrations, seeding, the caches the first request reads) takes the background pool and its
-// 120 s command timeout, not a page's 30 s. The lane ends with this block.
-{
-    using var startupLane = Kingshot_Utils.Data.DbLane.UseBackground();
-    // A factory reset cut off halfway (marker row left in schema_migrations) is finished first, so the runner sees a clean slate.
-    await Kingshot_Utils.Data.Reset.FactoryReset.FinishPendingAsync(
-        app.Services.GetRequiredService<IMySqlDb>(),
-        app.Services.GetRequiredService<ILoggerFactory>().CreateLogger<Kingshot_Utils.Data.Reset.FactoryReset>(),
-        app.Lifetime.ApplicationStopping
-    );
-    await app.Services.GetRequiredService<MigrationRunner>().ApplyPendingAsync(app.Lifetime.ApplicationStopping);
-    await app
-        .Services.GetRequiredService<Kingshot_Utils.MightPulse.Keys.ApiKeyImporter>()
-        .ImportIfEmptyAsync(app.Lifetime.ApplicationStopping);
-    await app.Services.GetRequiredService<Kingshot_Utils.MightPulse.Keys.ApiKeyPool>().ReloadAsync(app.Lifetime.ApplicationStopping);
-    await providerStore.ImportFromConfigurationAsync(app.Lifetime.ApplicationStopping);
-    await providerStore.LoadAsync(app.Lifetime.ApplicationStopping); // the sync reads (GetAll, IsEnabled, GetCredentials) need the cache filled before the first request
-}
+// 120 s command timeout, not a page's 30 s. The lane ends with this block. After a server reboot MySQL can come up later
+// than the app, so it first waits for the database (Database:StartupWaitSeconds, default 3 minutes), and a start-up that
+// still fails ends the process with exit code 1 (Diagnostics/StartupGuard.cs) so the restart policy brings it back.
+await Kingshot_Utils.Diagnostics.StartupGuard.RunAsync(
+    async () =>
+    {
+        using var startupLane = Kingshot_Utils.Data.DbLane.UseBackground();
+        await Kingshot_Utils.Data.StartupDatabaseWait.WaitAsync(
+            app.Services.GetRequiredService<IMySqlDb>(),
+            Kingshot_Utils.Data.StartupDatabaseWait.MaxWaitFrom(app.Configuration),
+            app.Services.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(Kingshot_Utils.Data.StartupDatabaseWait)),
+            ct: app.Lifetime.ApplicationStopping
+        );
+        // A factory reset cut off halfway (marker row left in schema_migrations) is finished first, so the runner sees a clean slate.
+        await Kingshot_Utils.Data.Reset.FactoryReset.FinishPendingAsync(
+            app.Services.GetRequiredService<IMySqlDb>(),
+            app.Services.GetRequiredService<ILoggerFactory>().CreateLogger<Kingshot_Utils.Data.Reset.FactoryReset>(),
+            app.Lifetime.ApplicationStopping
+        );
+        await app.Services.GetRequiredService<MigrationRunner>().ApplyPendingAsync(app.Lifetime.ApplicationStopping);
+        await app
+            .Services.GetRequiredService<Kingshot_Utils.MightPulse.Keys.ApiKeyImporter>()
+            .ImportIfEmptyAsync(app.Lifetime.ApplicationStopping);
+        await app.Services.GetRequiredService<Kingshot_Utils.MightPulse.Keys.ApiKeyPool>().ReloadAsync(app.Lifetime.ApplicationStopping);
+        await providerStore.ImportFromConfigurationAsync(app.Lifetime.ApplicationStopping);
+        await providerStore.LoadAsync(app.Lifetime.ApplicationStopping); // the sync reads (GetAll, IsEnabled, GetCredentials) need the cache filled before the first request
+    },
+    app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Startup")
+);
 _ = app.Services.GetRequiredService<ProviderOptionsSetup>(); // subscribes to store changes so saved credentials reach the handlers
 
 // Configure the HTTP request pipeline.

@@ -410,6 +410,28 @@ jobs:
       - name: Build
         run: dotnet build Kingshot-Utils.Tests -c Release -p:RunAnalyzers=false
 
+      # 2026-12-14: after a reboot the site's start-up failed (MySQL not up yet) and the process, PID 1 in its container,
+      # did not end: the container stayed "Up" with nothing listening and the restart policy never fired. StartupExitTests
+      # checks the exit code of a child process, never PID 1, so this runs the built site as PID 1 in the aspnet image,
+      # without --init (as an older compose file or a plain docker run would), against a database that refuses, and needs
+      # exit code 1 within the budget. One shard only; it runs while MySQL is still starting.
+      - name: A failed start ends the container (PID 1)
+        if: matrix.shard == 0
+        run: |
+          id=$(docker run -d --network none -v "$PWD/Kingshot-Utils.Tests/bin/Release/net10.0:/app:ro" -w /app \
+            -e 'ConnectionStrings__Default=Server=127.0.0.1;Port=1;Database=x;User ID=u;Password=p;Connection Timeout=2' \
+            -e 'Admin__InitialPassword=Str0ng-Test-Passw0rd-xyz!' \
+            -e Secrets__MasterKey=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= \
+            -e Database__StartupWaitSeconds=2 -e ASPNETCORE_ENVIRONMENT=Production \
+            mcr.microsoft.com/dotnet/aspnet:10.0 dotnet Kingshot-Utils.dll)
+          code=$(timeout 120 docker wait "$id" || echo timeout)
+          docker logs "$id" > "$RUNNER_TEMP/pid1.log" 2>&1
+          tail -n 20 "$RUNNER_TEMP/pid1.log"
+          docker rm -f "$id" > /dev/null
+          [ "$code" = 1 ] || { echo "::error::A failed start left exit code '$code' (want 1): the container would not restart"; exit 1; }
+          grep -q "giving up" "$RUNNER_TEMP/pid1.log" || { echo "::error::The start did not fail at the database wait"; exit 1; }
+          echo "A failed start ended PID 1 with exit code 1"
+
       # A real query over TCP: the image's first-start init server has networking off, so this only passes once the
       # final server is up with the root password set.
       - name: Wait for MySQL
