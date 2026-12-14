@@ -18,6 +18,7 @@ Kingshot_Utils.Journeys.Journeys.PublicAccountJourney	13.77
 Kingshot_Utils.Journeys.Journeys.PublicHomeJourney	11.18
 Kingshot_Utils.Journeys.Journeys.ScoutPagesJourney	17.74
 Kingshot_Utils.Journeys.Journeys.SignInJourney	7.65
+Kingshot_Utils.Journeys.Journeys.StageZeroPagesJourney	30.00
 Kingshot_Utils.Journeys.Journeys.V2ShellJourneys	3.18
 Kingshot_Utils.Journeys.Journeys.V2SpotlightJourneys	14.48
 Kingshot_Utils.Journeys.Journeys.V2ThemeJourneys	10.18
