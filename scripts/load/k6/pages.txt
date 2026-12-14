@@ -3,14 +3,16 @@
 #   other     counted for errors, not for the response-time mark (a page that may wait on something slower)
 #   signedin  only visited by signed-in visitors (needs the accounts file; see docs/testing/load-test.md)
 # Only GET pages, nothing that writes. Add a page here, never in staging.js.
+# Use the page's current address, never an old one: /scout, /players, /alliances and /plans are legacy redirects
+# (Features/Shell/LegacyRedirects.cs) that tag a legacy hit in Traffic, and /plans can bounce a signed-out visitor to
+# the sign-in page. /kvk may redirect to /kvk/<kingdom>; that is the page itself, so it stays.
 stored /
-stored /players
-stored /alliances
 stored /kingdoms
 stored /kvk
 stored /schedule
 stored /gift-codes
-stored /plans
 other  /intel
+other  /intel?type=players
+other  /intel?type=alliances
 other  /privacy
 signedin /account

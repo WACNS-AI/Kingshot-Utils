@@ -176,8 +176,12 @@ export default function () {
   if (!visitor) visitor = startVisitor();
   const pages = PAGES.filter((p) => p.cls !== 'signedin' || visitor.signedIn);
   const page = pages[Math.floor(Math.random() * pages.length)];
+  // A signed-in page is read without following redirects: a lost sign-in answers with a redirect to the sign-in page, and that
+  // redirect is absolute and https (the forwarded proto), which k6 could not follow over the plain compose network.
+  const signedInPage = page.cls === 'signedin';
   const res = http.get(`${BASE}${page.path}`, {
     headers: visitor.headers,
+    redirects: signedInPage ? 0 : 10,
     tags: { name: page.path, lang: visitor.arabic ? 'ar' : 'en', who: visitor.signedIn ? 'in' : 'out' },
   });
   pageViews.add(1);
@@ -185,7 +189,7 @@ export default function () {
   const isError = res.status === 0 || res.status >= 500;
   refused.add(isRefused);
   errors.add(isError);
-  const lostSignIn = visitor.signedIn && page.cls === 'signedin' && String(res.url).includes('/signin');
+  const lostSignIn = signedInPage && res.status >= 300 && res.status < 400;
   badStatus.add(!isRefused && !isError && (res.status >= 400 || lostSignIn));
   if (!isRefused && !isError) {
     anyMs.add(res.timings.duration);

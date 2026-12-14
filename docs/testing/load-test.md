@@ -15,7 +15,8 @@ health read (below). The pass marks are in `decisions.md`, entry "2026-12-14 · 
 - limited to `--cpus=0.5` and 768 MB, because staging shares the server's two processors with the live site;
 - ramps to 300 visitors over 20 s, holds 60 s, ramps down over 10 s (about two minutes in all);
 - every visitor reads a random page from `scripts/load/k6/pages.txt` every 1 to 3 seconds. The list is the busiest pages: Home,
-  players, alliances, kingdoms, KvK, schedule, gift codes, plans, intel, privacy; and, for signed-in visitors, the account page;
+  kingdoms, KvK, schedule, gift codes, intel (all, players, alliances), privacy; and, for signed-in visitors, the account
+  page. Only current addresses: the old ones (`/players`, `/alliances`, `/plans`, `/scout`) are legacy redirects;
 - half the visitors read Arabic and half English, by setting the site's language cookie (`.AspNetCore.Culture`);
 - with an accounts file, 30% of the visitors sign in through the password sign-in first (one sign-in each, then they keep
   their cookie); without it, everybody is signed out and the run says so;
@@ -35,7 +36,8 @@ start.
 - Anything outside the server. Staging makes no outside calls (`Staging__Enabled=true` cuts MightPulse, the game, push,
   Discord, jobs and crawlers whatever the copied settings say), and the k6 container reaches only `app-staging` by name.
 - Cloudflare, and every PC. No browser is involved: k6 sends plain HTTP requests.
-- Writes. Visitors only read pages. The only POSTs are the sign-ins of the test accounts, on staging's own database.
+- Writes of its own. Visitors only read pages (GET). The only POSTs are the sign-ins of the test accounts. The site itself
+  still writes what any visit writes (the request log, the sign-in audit rows), on staging's own database only.
 - Before sending anything the k6 script checks that the target's home page carries the STAGING strip (`data-staging="true"`)
   and stops if it does not; the shell script checks the same, so a wrong target cannot be loaded.
 

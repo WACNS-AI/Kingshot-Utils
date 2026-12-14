@@ -79,7 +79,7 @@ accounts_note="signed out only"
 if [ -f "$ACCOUNTS_FILE" ]; then
   install -m 644 "$ACCOUNTS_FILE" "$work/accounts.txt"   # readable by k6's user; removed with $work; never printed
   accounts_args=(-v "$work/accounts.txt:/accounts.txt:ro" -e ACCOUNTS_FILE=/accounts.txt)
-  accounts_note="signed out and signed in ($(grep -cv '^[[:space:]]*\(#\|$\)' "$work/accounts.txt") accounts)"
+  accounts_note="signed out and signed in ($(grep -cv '^[[:space:]]*\(#\|$\)' "$work/accounts.txt" || true) accounts)"
 elif [ "$REQUIRE_SIGNED_IN" = 1 ]; then
   fail_setup "no accounts file at $ACCOUNTS_FILE and REQUIRE_SIGNED_IN=1"
 fi
