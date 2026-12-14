@@ -10,8 +10,34 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Kingshot_Utils.Tests.V2;
 
-public class AllianceAccentTests
+/// <summary>
+/// The tests that need a site share one seeded site (<see cref="SeededSiteFixture"/>); <see cref="InitializeAsync"/> puts back
+/// what they write (the accent rows, the two test governors with their claims and links) before each test, so order does not matter.
+/// </summary>
+public class AllianceAccentTests(SeededSiteFixture fixture) : IClassFixture<SeededSiteFixture>, IAsyncLifetime
 {
+    private SeededSite Site => fixture.Site;
+
+    private static readonly string[] TestGovernorIds = ["700000001", "700000002"];
+
+    public async Task InitializeAsync()
+    {
+        var db = Site.Factory.Services.GetRequiredService<IMySqlDb>();
+        var ct = CancellationToken.None;
+        foreach (var gid in TestGovernorIds)
+        {
+            await db.ExecuteAsync("DELETE FROM governor_claims WHERE governor_id = @gid", new { gid }, ct);
+            await db.ExecuteAsync("DELETE FROM governor_links WHERE governor_id = @gid", new { gid }, ct);
+            await db.ExecuteAsync("DELETE FROM search_players WHERE governor_id = @gid", new { gid = long.Parse(gid, CultureInfo.InvariantCulture) }, ct);
+        }
+
+        await db.ExecuteAsync("DELETE FROM alliance_accent", ct: ct);
+        // Drops the cached hues: the store bumps its cache version on every save.
+        await Store(Site).SetAsync(1241, "NAM", null, ct);
+    }
+
+    public Task DisposeAsync() => Task.CompletedTask;
+
     private static readonly string[] Themes = ["night", "day", "ember", "jade", "contrast"];
 
     private static string ThemesCss =>
@@ -129,7 +155,7 @@ public class AllianceAccentTests
     [Fact]
     public async Task Store_round_trips_and_clears()
     {
-        await using var site = await SeededSite.CreateAsync();
+        var site = Site;
         var store = Store(site);
         var ct = CancellationToken.None;
 
@@ -150,7 +176,7 @@ public class AllianceAccentTests
     [InlineData(5000)]
     public async Task Hue_out_of_range_is_refused(int hue)
     {
-        await using var site = await SeededSite.CreateAsync();
+        var site = Site;
         var store = Store(site);
 
         await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => store.SetAsync(1241, "NAM", hue, CancellationToken.None));
@@ -160,7 +186,7 @@ public class AllianceAccentTests
     [Fact]
     public async Task Owner_only()
     {
-        await using var site = await SeededSite.CreateAsync();
+        var site = Site;
         const string url = "/admin/alliances/1241/NAM/accent";
         await EnsureAllianceAsync(site, 1241, "NAM");
         HttpStatusCode[] refused = [HttpStatusCode.Redirect, HttpStatusCode.Forbidden];
@@ -197,7 +223,7 @@ public class AllianceAccentTests
     [Fact]
     public async Task Unknown_alliance_is_not_found_and_cannot_be_coloured()
     {
-        await using var site = await SeededSite.CreateAsync();
+        var site = Site;
         var owner = await site.OwnerAsync();
         const string url = "/admin/alliances/999999/ZZZZ/accent";
 
@@ -210,7 +236,7 @@ public class AllianceAccentTests
     [Fact]
     public async Task Member_hue_is_cached_for_the_setting_and_a_change_shows_at_once()
     {
-        await using var site = await SeededSite.CreateAsync();
+        var site = Site;
         var (member, store) = await ApprovedMemberAsync(site, 300);
         var db = site.Factory.Services.GetRequiredService<IMySqlDb>();
 
@@ -226,7 +252,7 @@ public class AllianceAccentTests
     [Fact]
     public async Task Member_lookup_reads_every_table_through_an_index()
     {
-        await using var site = await SeededSite.CreateAsync();
+        var site = Site;
         var db = site.Factory.Services.GetRequiredService<IMySqlDb>();
         await ApprovedMemberAsync(site, 300);
 
@@ -268,7 +294,7 @@ public class AllianceAccentTests
     [Fact]
     public async Task Signed_in_member_gets_alliance_hue()
     {
-        await using var site = await SeededSite.CreateAsync();
+        var site = Site;
         var db = site.Factory.Services.GetRequiredService<IMySqlDb>();
         var claims = site.Factory.Services.GetRequiredService<GovernorClaimStore>();
         var store = Store(site);
