@@ -25,6 +25,28 @@ public sealed class UserFeedbackStore(IMySqlDb db)
         return await db.ExecuteScalarAsync<long>("SELECT LAST_INSERT_ID()", null, ct);
     }
 
+    /// <summary>
+    /// Adds the note only while the account has fewer than <paramref name="limit"/> notes since <paramref name="sinceUtc"/>, as one statement so
+    /// parallel posts cannot all pass a separate count. Returns false (nothing stored) when the allowance is used up.
+    /// </summary>
+    public async Task<bool> TryAddWithinLimitAsync(long userId, DateTime nowUtc, DateTime sinceUtc, int limit, string lang, string? page, string message, CancellationToken ct) =>
+        await db.ExecuteAsync(
+            "INSERT INTO user_feedback (user_id, created_utc, lang, page, message) "
+                + "SELECT @userId, @nowUtc, @lang, @page, @message FROM DUAL "
+                + "WHERE (SELECT COUNT(*) FROM user_feedback WHERE user_id = @userId AND created_utc >= @sinceUtc) < @limit",
+            new
+            {
+                userId,
+                nowUtc,
+                sinceUtc,
+                limit,
+                lang,
+                page,
+                message,
+            },
+            ct
+        ) > 0;
+
     /// <summary>How many notes this account sent since <paramref name="sinceUtc"/> (the per-day allowance).</summary>
     public async Task<int> CountSinceAsync(long userId, DateTime sinceUtc, CancellationToken ct) =>
         await db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM user_feedback WHERE user_id = @userId AND created_utc >= @sinceUtc", new { userId, sinceUtc }, ct);

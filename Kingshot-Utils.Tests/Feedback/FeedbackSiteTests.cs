@@ -261,4 +261,37 @@ public class FeedbackSiteTests
         var user = await UserAsync(f);
         Assert.NotEqual(HttpStatusCode.OK, (await user.GetAsync("/admin/feedback")).StatusCode);
     }
+
+    [Fact]
+    public async Task Parallel_notes_from_one_account_cannot_pass_the_daily_allowance()
+    {
+        using var f = Site();
+        var user = await UserAsync(f);
+        await f.Services.GetRequiredService<ISettings>().SetAsync("feedback.notes.per_day", "3", null);
+        var service = f.Services.GetRequiredService<FeedbackService>();
+
+        var results = await Task.WhenAll(Enumerable.Range(0, 20).Select(i => service.SubmitNoteAsync(user.UserId, $"note {i}", null, CancellationToken.None)));
+
+        Assert.Equal(3, results.Count(r => r == NoteResult.Saved));
+        Assert.Equal(17, results.Count(r => r == NoteResult.LimitReached));
+        Assert.Equal(3, await Count(f, "SELECT COUNT(*) FROM user_feedback"));
+    }
+
+    [Fact]
+    public async Task The_report_window_is_never_longer_than_the_days_votes_are_kept()
+    {
+        using var f = Site();
+        var settings = f.Services.GetRequiredService<ISettings>();
+        await settings.SetAsync("feedback.verdict.window_days", "365", null);
+        await settings.SetAsync("feedback.verdict.keep_days", "30", null);
+        var store = f.Services.GetRequiredService<VerdictFeedbackStore>();
+        var service = f.Services.GetRequiredService<FeedbackService>();
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        await store.RecordAsync(today.AddDays(-100), "kvk", "Kvk.Verdict.Lead", "en", false, CancellationToken.None); // older than the keep days: the purge would drop it
+        await store.RecordAsync(today, "kvk", "Kvk.Verdict.Lead", "en", true, CancellationToken.None);
+
+        var row = Assert.Single(await service.ReportAsync(CancellationToken.None));
+        Assert.Equal((1, 0), (row.Useful, row.NotUseful));
+        Assert.Equal(30, FeedbackOptions.From(settings).WindowDays); // the admin heading names this effective window
+    }
 }

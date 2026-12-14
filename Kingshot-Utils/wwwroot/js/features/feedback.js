@@ -79,7 +79,9 @@ function wire(root) {
                 headers: { "X-Requested-With": "fetch" },
             }).then(
                 (response) => {
-                    if (response.ok) {
+                    // Only the 204 the controller sends counts as a saved vote. A gate page (sign in, link, verify) answers 200, often after a
+                    // redirect, and stores nothing: that is not a vote, so the prompt stays and says it failed.
+                    if (response.status === 204 && !response.redirected) {
                         if (id) {
                             remember(id);
                         }
