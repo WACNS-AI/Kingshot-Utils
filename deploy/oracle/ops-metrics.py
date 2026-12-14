@@ -43,7 +43,9 @@ def backup_age_hours(now=None):
 
 def site_up(url):
     try:
-        with urllib.request.urlopen(url + "/healthz", timeout=10) as r:
+        # A named agent: Cloudflare's browser check can refuse Python's default "Python-urllib" one with a 403.
+        req = urllib.request.Request(url + "/healthz", headers={"User-Agent": "kingshot-ops/1"})
+        with urllib.request.urlopen(req, timeout=10) as r:
             body = r.read(4096).decode("utf-8", "replace")
             return 1.0 if r.status == 200 and '"db":"ok"' in body.replace(" ", "") else 0.0
     except Exception:

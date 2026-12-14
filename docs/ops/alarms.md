@@ -18,8 +18,10 @@ Everything stays inside the Always Free allowances (Monitoring, Notifications em
 | kingshot-site-down | The public `/healthz` check failed twice in a row (app, tunnel or database down) | `docker compose ps` |
 | kingshot-ops-silent | The metric sender stopped posting (20 min) | `/var/log/kingshot-ops.log`, `/etc/cron.d/kingshot-ops` |
 
-A stopped server fires not-running, not-reporting and ops-silent together; that is expected. Each alarm repeats at
-most every 4 hours while it stays firing.
+A stopped server fires not-reporting and ops-silent together (and not-running if Oracle marks it unhealthy); that is
+expected. Each alarm repeats at most every 4 hours while it stays firing. The two "no readings" alarms use
+`absent(72h)`, the longest window Oracle allows: with the default 2 hours a still-silent alarm would reset to OK after
+2 hours. After 3 days of silence they go quiet too, so a long outage must be followed up by hand.
 
 ## How to run it
 
@@ -55,5 +57,7 @@ most every 4 hours while it stays firing.
 
 ## Still to confirm on first run
 
-The `absent()` detection window, the `InstanceAccessibilityStatus` value meaning, the account's alarm limit, and that
-the `oci` pip install works on the arm64 server.
+The account's alarm limit (Governance > Limits > Monitoring; 9 is expected to be well under it) and that the
+`oci` pip install works on the arm64 server. Already checked: the metric names `instance_status` and
+`InstanceAccessibilityStatus` are what this tenancy emits (read-only `oci monitoring metric list`), and Oracle documents
+`InstanceAccessibilityStatus` 1 as unreachable, 0 as fine.

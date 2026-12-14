@@ -218,4 +218,25 @@ public class ComposeFileTests
         Assert.Contains("container_limit()", script);
         Assert.DoesNotContain("import socket", script);
     }
+
+    [Fact]
+    public void The_backup_stamps_success_only_after_the_upload_and_the_metric_sender_reads_it()
+    {
+        // The backup-late alarm (docs/ops/alarms.md) reads the stamp's age: a skipped or failed run must leave it old.
+        var backup = Read("deploy", "oracle", "backup.sh");
+        const string stamp = "date -u +%s > /var/lib/kingshot-ops/backup-ok";
+        var at = backup.IndexOf(stamp, StringComparison.Ordinal);
+        Assert.True(at > backup.IndexOf("backup skipped", StringComparison.Ordinal));
+        Assert.True(at > backup.IndexOf("| gzip | aws s3 cp -", StringComparison.Ordinal));
+        Assert.True(at < backup.IndexOf("aws s3 ls", StringComparison.Ordinal));
+        Assert.Contains("set -euo pipefail", backup);
+
+        var sender = Read("deploy", "oracle", "ops-metrics.py");
+        Assert.Contains("STAMP = \"/var/lib/kingshot-ops/backup-ok\"", sender);
+        Assert.Contains("\"User-Agent\"", sender); // Cloudflare refuses Python's default agent
+        Assert.Contains(
+            "*/5 * * * * root /opt/kingshot/ops-venv/bin/python /opt/kingshot/ops-metrics.py >> /var/log/kingshot-ops.log 2>&1",
+            Read("deploy", "oracle", "install-ops-metrics.sh")
+        );
+    }
 }

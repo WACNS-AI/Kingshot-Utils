@@ -29,3 +29,6 @@ deploy/oracle/.env
 
 # Test run output (traces, screenshots, trx) is never committed.
 TestResults/
+
+# Python bytecode (e.g. from running deploy/oracle/ops-metrics.py --dry-run locally)
+__pycache__/

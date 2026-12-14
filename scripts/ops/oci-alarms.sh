@@ -56,11 +56,12 @@ make_alarm() { # name namespace query pending severity body
   echo "alarm $1 ok"
 }
 D="resourceId = \"$I\""
+# absent(72h): the longest absence window MQL allows. The default (2 h) resets a still-silent alarm to OK after 2 hours.
 make_alarm kingshot-not-running oci_compute_infrastructure_health "instance_status[1m]{$D}.max() > 0" PT5M CRITICAL \
   "The kingshot server is not in a healthy running state. Check the instance in the Oracle console (Compute > Instances)."
 make_alarm kingshot-unreachable oci_compute_instance_health "InstanceAccessibilityStatus[1m]{$D}.max() > 0" PT5M CRITICAL \
   "Oracle cannot reach the kingshot VM. Check the instance in the Oracle console; reboot it from there if it stays this way."
-make_alarm kingshot-not-reporting oci_computeagent "CpuUtilization[1m]{$D}.absent()" PT10M CRITICAL \
+make_alarm kingshot-not-reporting oci_computeagent "CpuUtilization[1m]{$D}.absent(72h)" PT10M CRITICAL \
   "The server stopped sending CPU readings (hung OS or dead agent). Try SSH; if it does not answer, reboot from the console."
 make_alarm kingshot-cpu-high oci_computeagent "CpuUtilization[1m]{$D}.mean() > 90" PT1H WARNING \
   "CPU has stayed above 90% for an hour. SSH in and run: docker stats --no-stream; top."
@@ -75,7 +76,7 @@ if oci monitoring metric list -c "$C" --namespace "$NS" --name disk_used_pct --a
     "The last good database backup is over 26 hours old. See /var/log/kingshot-backup.log on the server."
   make_alarm kingshot-site-down "$NS" "site_up[5m]{$D}.max() < 1" PT10M CRITICAL \
     "The public health check failed twice in a row. Check the app, tunnel and database containers: docker compose ps."
-  make_alarm kingshot-ops-silent "$NS" "disk_used_pct[5m]{$D}.absent()" PT20M WARNING \
+  make_alarm kingshot-ops-silent "$NS" "disk_used_pct[5m]{$D}.absent(72h)" PT20M WARNING \
     "The server's metric sender went quiet. See /var/log/kingshot-ops.log and the cron file /etc/cron.d/kingshot-ops."
 else
   echo "no $NS metrics yet: install the sender on the server (docs/ops/alarms.md), wait 10 minutes, then run this again."
