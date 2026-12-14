@@ -1228,6 +1228,8 @@
   <data name="Admin.Usage.Source.crawler" xml:space="preserve"><value>الزاحف</value></data>
   <data name="Admin.Usage.Source.admin" xml:space="preserve"><value>الإدارة</value></data>
   <data name="Admin.Usage.Settings" xml:space="preserve"><value>إعدادات الحصة</value></data>
+  <data name="Admin.Usage.StatusLine.Title" xml:space="preserve"><value>سطر الحالة في كل الموقع</value></data>
+  <data name="Admin.Usage.StatusLine.Help" xml:space="preserve"><value>السطر الذي يراه الزوار في كل صفحة أثناء توقف البيانات المباشرة (وضع النسخ المحفوظة فقط، أو إيقاف الواجهة، أو استهلاك الحد اليومي، أو تعطل كل المفاتيح). لا يذكر مصدر البيانات أبدًا.</value></data>
   <data name="Admin.Usage.Group.Budget" xml:space="preserve"><value>الميزانية اليومية</value></data>
   <data name="Admin.Usage.Set.Reserve" xml:space="preserve"><value>طلبات محجوزة للزوار (تتوقف أعمال الخلفية عندما يتبقى أقل منها)</value></data>
   <data name="Admin.Usage.Set.BackgroundPerDay" xml:space="preserve"><value>الحد الأقصى لطلبات الخلفية يوميًا (التحديث عند العرض ومهمة المملكة)</value></data>
@@ -3720,6 +3722,10 @@
   <data name="Data.Saved.limit" xml:space="preserve"><value>البيانات المباشرة متوقفة مؤقتًا: نفد حد البيانات لليوم. نعرض نسختنا المحفوظة من {0} (قبل {1}).</value></data>
   <data name="Data.Saved.paused" xml:space="preserve"><value>أوقف مالك الموقع البيانات المباشرة مؤقتًا. نعرض نسختنا المحفوظة من {0} (قبل {1}).</value></data>
   <data name="Data.Saved.busy" xml:space="preserve"><value>خدمة بيانات اللعبة مشغولة. نعرض نسختنا المحفوظة من {0} (قبل {1}). ستُحدَّث عند عودة الخدمة.</value></data>
+  <data name="Data.Source.paused" xml:space="preserve"><value>التحديثات المباشرة متوقفة. الصفحات التي تحتاجها تعرض نسختنا المحفوظة مع تاريخ كل نسخة.</value></data>
+  <data name="Data.Source.limit" xml:space="preserve"><value>التحديثات المباشرة متوقفة حاليًا. الصفحات التي تحتاجها تعرض نسختنا المحفوظة مع تاريخ كل نسخة.</value></data>
+  <data name="Data.Source.limitResumes" xml:space="preserve"><value>التحديثات المباشرة متوقفة حاليًا. الصفحات التي تحتاجها تعرض نسختنا المحفوظة مع تاريخ كل نسخة. من المتوقع أن تعود التحديثات المباشرة قرابة {0}.</value></data>
+  <data name="Data.Source.busy" xml:space="preserve"><value>التحديثات المباشرة متوقفة للحظات. الصفحات التي تحتاجها تعرض نسختنا المحفوظة مع تاريخ كل نسخة.</value></data>
   <data name="Problem.TryAfter" xml:space="preserve"><value>حاول مجددًا بعد {0} بالتوقيت العالمي.</value></data>
   <data name="Problem.WorksWithout" xml:space="preserve"><value>هذه الأقسام تعمل دون بيانات مباشرة:</value></data>
   <data name="Problem.LinkPairings" xml:space="preserve"><value>مواجهات حرب الممالك</value></data>
@@ -4528,6 +4534,8 @@
   <data name="Setting.rate.ip_ceiling_multiplier.Help" xml:space="preserve"><value>لكل مستخدم مسجل حده الخاص، فلا يتشارك الأشخاص على عنوان واحد حداً واحداً. مجموع ما تستخدمه كل الحسابات على عنوان واحد لا يتجاوز الحد العادي مضروباً في هذا الرقم.</value></data>
   <data name="Setting.preview.per_ip_per_minute.Label" xml:space="preserve"><value>طلبات المعاينة لكل عنوان في الدقيقة</value></data>
   <data name="Setting.preview.per_ip_per_minute.Help" xml:space="preserve"><value>عدد صفحات المعاينة التي يستطيع زائر غير مسجل فتحها من عنوان واحد في الدقيقة.</value></data>
+  <data name="Setting.status.strip_enabled.Label" xml:space="preserve"><value>إظهار سطر توقف التحديثات المباشرة</value></data>
+  <data name="Setting.status.strip_enabled.Help" xml:space="preserve"><value>عند توقف التحديثات المباشرة، يظهر سطر تحت الترويسة في كل صفحة يوضح ذلك، وأن الصفحات تعرض نسخة محفوظة مع تاريخها. أوقفه لإخفاء السطر؛ يبقى سطر النسخة المحفوظة في كل صفحة.</value></data>
   <data name="Players.Shield" xml:space="preserve"><value>الدرع / الحرق</value></data>
   <data name="Players.Shield.Active" xml:space="preserve"><value>الدرع حتى {0}</value></data>
   <data name="Players.Shield.Burn" xml:space="preserve"><value>يحترق حتى {0}</value></data>
@@ -6754,6 +6762,7 @@
   <data name="Notify.Device.Max" xml:space="preserve"><value>حتى {0} أجهزة. الجهاز الجديد يحلّ محل الأقدم.</value></data>
   <data name="Notify.Device.Install" xml:space="preserve"><value>تثبيت التطبيق</value></data>
   <data name="Settings.GroupName.sharechat" xml:space="preserve"><value>نسخ للدردشة</value></data>
+  <data name="Settings.GroupName.status" xml:space="preserve"><value>سطر الحالة</value></data>
   <data name="Settings.ShareChat.Enabled" xml:space="preserve"><value>تفعيل النسخ للدردشة</value></data>
   <data name="Settings.ShareChat.EnabledHelp" xml:space="preserve"><value>تُظهر أزرار النسخ للدردشة وتقدّم نصّها. عند الإيقاف تختفي كل الأزرار.</value></data>
   <data name="Settings.ShareChat.Formats" xml:space="preserve"><value>الصيغ المتاحة</value></data>

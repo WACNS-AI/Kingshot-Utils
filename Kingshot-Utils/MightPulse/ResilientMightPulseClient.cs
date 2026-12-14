@@ -561,7 +561,7 @@ public sealed class ResilientMightPulseClient(
         if (pool.RefusedEverywhere(key))
             return new MightPulseResult<T>(MightPulseStatus.Forbidden, ErrorCode: "locally_refused", ResourceKey: key);
         var snap = pool.Snapshot();
-        var tripped = snap.Count > 0 && snap.All(h => h.BreakerOpen);
+        var tripped = SourceHealth.AllBreakersOpen(snap);
         return tripped
             ? new MightPulseResult<T>(MightPulseStatus.Unavailable, ErrorCode: "circuit_open", ResourceKey: key)
             : new MightPulseResult<T>(MightPulseStatus.QuotaExhausted, ErrorCode: "no_key", ResourceKey: key);
@@ -739,7 +739,8 @@ public sealed class ResilientMightPulseClient(
         var s = await settings.GetAsync(ct).ConfigureAwait(false);
         await pool.EnsureLoadedAsync(ct).ConfigureAwait(false);
         var anyKey = pool.AnyAvailable(priority, s.InteractiveDailyReserve);
-        var fallback = s.CachedOnlyMode || !s.MightPulseApiEnabled || !anyKey;
+        var reason = SourceHealth.FallbackReason(s, pool.Snapshot(), anyKey);
+        var fallback = reason is not null;
         var age = r.DataTime is { } dt ? (int)Math.Clamp((time.GetUtcNow() - dt).TotalSeconds, 0, int.MaxValue) : r.AgeSeconds;
         if (!fallback && r.DataTime is { } dataTime)
             await MaybeRefreshOnViewAsync(key, dataTime + TimeSpan.FromSeconds(r.AgeSeconds ?? 0), s, ct).ConfigureAwait(false);
@@ -747,11 +748,7 @@ public sealed class ResilientMightPulseClient(
             return r with { IsStale = false, AgeSeconds = age };
 
         // The site is in fallback: this copy stands in for a live read that cannot run, so it is marked saved (limit applies).
-        var reason =
-            s.CachedOnlyMode || !s.MightPulseApiEnabled ? SavedCopyPolicy.Paused
-            : pool.Snapshot() is { Count: > 0 } snap && snap.All(h => h.BreakerOpen) ? SavedCopyPolicy.Busy
-            : SavedCopyPolicy.Limit;
-        return SavedCopyPolicy.Apply(r with { AgeSeconds = age }, reason, s, time.GetUtcNow());
+        return SavedCopyPolicy.Apply(r with { AgeSeconds = age }, reason!, s, time.GetUtcNow());
     }
 
     /// <summary>
