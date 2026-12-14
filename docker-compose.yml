@@ -21,6 +21,7 @@ services:
     build: .
     image: kingshot-utils
     restart: unless-stopped
+    init: true # a crashed app must really exit as PID 1, or the restart policy never fires
     depends_on:
       db:
         condition: service_healthy

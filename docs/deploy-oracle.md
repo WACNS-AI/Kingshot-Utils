@@ -50,6 +50,13 @@ Logs on the server: `/var/log/kingshot-deploy.log`, `/var/log/kingshot-backup.lo
 - **Start-up.** The site does not listen until its start-up work is done (factory-reset finish, migrations). A start-up
   longer than 15 minutes would be marked unhealthy and restarted again and again, so the 15 minutes are the limit. A
   migration expected to run longer must be shipped with the heal job disabled (see the checklist below).
+- **Reboots.** After a server reboot Docker starts every container at once and ignores `depends_on` (it only applies to
+  `docker compose up`), so MySQL can come up after the app. The app waits for the database before its start-up work:
+  it retries with a pause that grows from 1 to 10 seconds, logs each wait, and gives up after `Database__StartupWaitSeconds`
+  (default 180; a configuration key, not an admin setting, because the settings live in the database). If start-up still
+  fails, the process exits with code 1 and Docker's restart policy restarts it. `app` and `app-staging` run with
+  `init: true` (tini as PID 1): without it, a crashed .NET process in PID 1 is not killed (Linux ignores the SIGABRT) and the container
+  stays "Up" with nothing listening, which is what kept the site on 502 after the 2026-12-14 reboot until a manual restart.
 - **Rollbacks.** A rollback runs the current compose file against an older image. An image built before this change has
   no health check, so it is never marked unhealthy and the self-heal job leaves it alone. See
   [deploy.md](deploy.md#roll-back-oracle-server).

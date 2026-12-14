@@ -36,6 +36,11 @@ services:
   app:
     image: ${IMAGE:-ghcr.io/wacns-ai/kingshot-utils}:${IMAGE_TAG:-latest}
     restart: unless-stopped
+    # tini as PID 1. Without it a crash of the app (an unhandled exception ends the runtime with SIGABRT) is ignored by Linux
+    # for PID 1 and the container stays "Up" with nothing listening, so the restart policy never fires (2026-12-14 incident).
+    init: true
+    # depends_on holds the app back only on "docker compose up". After a reboot Docker starts every container at once and
+    # ignores it, so the app also waits for MySQL itself (Database:StartupWaitSeconds, Data/StartupDatabaseWait.cs).
     depends_on:
       db:
         condition: service_healthy
@@ -68,6 +73,9 @@ services:
     image: ${IMAGE:-ghcr.io/wacns-ai/kingshot-utils}:${IMAGE_TAG:-latest}
     profiles: [staging]
     restart: unless-stopped
+    # tini as PID 1. Without it a crash of the app (an unhandled exception ends the runtime with SIGABRT) is ignored by Linux
+    # for PID 1 and the container stays "Up" with nothing listening, so the restart policy never fires (2026-12-14 incident).
+    init: true
     depends_on:
       db:
         condition: service_healthy
