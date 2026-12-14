@@ -56,16 +56,18 @@ async function notifyPush(status) {
   return { shown, status: statusEl.hidden ? '' : statusEl.textContent };
 }
 
+// pwa.js holds the sign-out form and imports pwa-signout.js. A vm script has no import(), so the harness swaps it for a loader that
+// runs the module's source in the same stub browser (its one export becomes the returned object).
 async function signOut(withSub, clicks = 1) {
   const listeners = {};
   const appended = [];
   const form = {
-    tagName: 'FORM', dataset: {}, submitted: 0,
-    getAttribute: n => (n === 'action' ? '/signout' : null),
+    tagName: 'FORM', dataset: {}, submitted: 0, action: 'https://site.test/signout',
     appendChild: c => appended.push(c),
     submit() { this.submitted++; },
   };
   let prevented = 0;
+  const imports = [];
   const ctx = {
     addEventListener: (t, f) => { listeners[t] = f; },
     document: { createElement: () => ({}) },
@@ -76,12 +78,22 @@ async function signOut(withSub, clicks = 1) {
       },
     },
     PushManager: {}, Promise, setTimeout, console,
+    __import: name => {
+      ok(name === './pwa-signout.js', 'imports ' + name);
+      const src = fs.readFileSync(path.join(dir, 'pwa-signout.js'), 'utf8').replace('export async function signOut', 'async function signOut');
+      const p = Promise.resolve(vm.runInContext(src + '\n({ signOut });', ctx));
+      imports.push(p);
+      return p;
+    },
   };
   ctx.window = ctx;
-  vm.runInNewContext(fs.readFileSync(path.join(dir, 'pwa.js'), 'utf8'), ctx);
-  const runs = [];
-  for (let i = 0; i < clicks; i++) runs.push(listeners.submit({ target: form, preventDefault() { prevented++; } }));
-  await Promise.all(runs);
+  vm.createContext(ctx);
+  const pwa = fs.readFileSync(path.join(dir, 'pwa.js'), 'utf8').replace(/\bimport\(/g, '__import(');
+  vm.runInContext(pwa, ctx);
+  for (let i = 0; i < clicks; i++) listeners.submit({ target: form, preventDefault() { prevented++; } });
+  ok(imports.length === 1, 'the sign-out module is loaded once, got ' + imports.length);
+  await Promise.all(imports);
+  await sleep(50);
   return { prevented, submitted: form.submitted, appended };
 }
 
