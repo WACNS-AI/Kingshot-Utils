@@ -62,7 +62,8 @@ public sealed partial class MigrationRunner(IMySqlDb db, ILogger<MigrationRunner
                     await ApplyRemovalSourcesAsync(conn, ct);
                 else if (m.Version == 88)
                     await ApplyRemovalReceiptsAsync(conn, ct);
-                else if (m.Version == 108)
+                // Matched by name, not number: numbers are given at merge (P7) and this one moved from 0108 to 0110.
+                else if (m.Stem.EndsWith("_removal_hidden_name", StringComparison.Ordinal))
                     await ApplyRemovalHiddenNameAsync(conn, ct);
                 else if (m.Version != 34 || !await CrawlPriorityColumnsExistAsync(conn, ct))
                     await conn.ExecuteAsync(
@@ -165,7 +166,7 @@ public sealed partial class MigrationRunner(IMySqlDb db, ILogger<MigrationRunner
             await RunAsync("ALTER TABLE player_removal_requests ADD KEY ix_removal_requests_decided (decided_utc)");
     }
 
-    // 0108 alters player_removals, which a factory reset keeps: the column only if missing, like 0088.
+    // 0110 alters player_removals, which a factory reset keeps: the column only if missing, like 0088.
     private static async Task ApplyRemovalHiddenNameAsync(IDbConnection conn, CancellationToken ct)
     {
         var has =
