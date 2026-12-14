@@ -186,6 +186,13 @@ if [ "$n" -lt 3 ]; then
   if [ -s "$work/sampler.err" ]; then echo "        sampler's first messages:"; head -5 "$work/sampler.err" | sed 's/^/          /'; else echo "        sampler printed no messages"; fi
   result=1
 else
+  # A failed probe was replaced by a safe value so the sampler kept going; those values are not measurements, so too many of them fail the run.
+  probe_fail=$(grep -c 'probe failed\|docker stats failed' "$work/sampler.err" || true)
+  if [ "$probe_fail" -gt $((n / 5)) ]; then
+    echo "  FAIL  sampler probes: $probe_fail failed over $n samples (more than one in five); the server marks below are not trustworthy"
+    head -5 "$work/sampler.err" | sed 's/^/          /'
+    result=1
+  fi
   read -r app_cpu_max app_mem_max cpu_avg cpu_max avail_min live_max live_bad < <(awk '
     { if ($2 > ac) ac = $2; if ($3 > am) am = $3; cs += $4; if ($4 > cm) cm = $4;
       if (NR == 1 || $5 < av) av = $5; if ($6 < 0) bad++; else if ($6 > lm) lm = $6 }
