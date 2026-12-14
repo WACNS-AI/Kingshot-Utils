@@ -12,15 +12,16 @@ public static class TargetSelection
 {
     /// <summary>
     /// An entity with no stored snapshot that has been tracked for more than <paramref name="graceDays"/> days is "stale": its reads keep coming
-    /// back empty (a made-up or dead id), so it goes after everything else and can no longer crowd real targets out of the cap. It is still taken
-    /// when the cap has room. A newly added target is never stale, so it is still read first.
+    /// back empty (a made-up or dead id). Within the same watcher count it loses the "never stored first" place and goes after every other
+    /// target, so junk ids can no longer crowd real targets out of the cap. The watcher count still comes first: a real target that was only
+    /// crowded out (or missed while the job was off) is not pushed behind targets fewer members track. A newly added target is never stale.
     /// </summary>
     public static IReadOnlyList<TrackedEntity> Pick(IEnumerable<TrackedEntity> candidates, int cap, DateTime? now = null, int graceDays = 0) =>
         cap <= 0
             ? []
             : candidates
-                .OrderBy(c => IsStale(c, now, graceDays))
-                .ThenByDescending(c => c.Watchers)
+                .OrderByDescending(c => c.Watchers)
+                .ThenBy(c => IsStale(c, now, graceDays))
                 .ThenBy(c => c.LastSnapshotDay.HasValue)
                 .ThenBy(c => c.LastSnapshotDay)
                 .ThenBy(c => c.Key, StringComparer.Ordinal)

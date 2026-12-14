@@ -190,6 +190,10 @@ public class TargetSelectionAndSortTests
         Assert.Equal(["fresh", "real"], TargetSelection.Pick(all, 2, now, 7).Select(p => p.Key));
         Assert.Equal(["fresh", "real", "junk1", "junk2"], TargetSelection.Pick(all, 10, now, 7).Select(p => p.Key));
         Assert.Equal(["fresh", "junk1", "junk2", "real"], TargetSelection.Pick(all, 10, now, 0).Select(p => p.Key));
+
+        // The watcher count still comes first: a stale target more members track is not pushed behind one fewer members track.
+        var crowded = new[] { Tracked("wanted", 3, null, 30), Tracked("stored", 1, new DateOnly(2026, 12, 13), 30) };
+        Assert.Equal(["wanted"], TargetSelection.Pick(crowded, 1, now, 7).Select(p => p.Key));
     }
 
     [Fact]

@@ -127,15 +127,10 @@ public sealed class TargetStoreTests
         using var f = NewFactory();
         var db = Db(f);
         var a = await NewUserAsync(db, "A");
-        var b = await NewUserAsync(db, "B");
         var store = new TargetStore(db, TimeProvider.System);
-        // Two watchers each, so the junk would win on the watcher count alone; the real one has a stored snapshot.
-        foreach (var user in new[] { a, b })
-        {
-            await store.InsertAsync(user, Ref(TargetKind.Player, "10000001"), null, null, null, null, 10);
-            await store.InsertAsync(user, Ref(TargetKind.Player, "20000002"), null, null, null, null, 10);
-        }
-
+        // One watcher each: without the grace rule the never-stored junk goes first and takes a slot; the real one has a stored snapshot.
+        await store.InsertAsync(a, Ref(TargetKind.Player, "10000001"), null, null, null, null, 10);
+        await store.InsertAsync(a, Ref(TargetKind.Player, "20000002"), null, null, null, null, 10);
         await store.InsertAsync(a, Ref(TargetKind.Player, "30000003"), null, null, null, null, 10);
         await db.ExecuteAsync("INSERT INTO player_snapshots (uid, day, governor_id, nick_name, power, data_utc) VALUES (77, '2026-12-13', 20000002, 'Real', 1000, UTC_TIMESTAMP(6))");
         await db.ExecuteAsync("UPDATE user_targets SET created_utc = UTC_TIMESTAMP(6) - INTERVAL 30 DAY WHERE governor_id = '10000001'");
@@ -143,8 +138,8 @@ public sealed class TargetStoreTests
         var tracked = await store.TrackedAsync(TargetKind.Player);
         Assert.All(tracked, e => Assert.NotNull(e.FirstTrackedUtc));
         var now = DateTime.UtcNow;
-        Assert.Equal(["20000002", "30000003"], TargetSelection.Pick(tracked, 2, now, 7).Select(e => e.Key));
-        Assert.Equal("10000001", TargetSelection.Pick(tracked, 2, now, 0).First().Key);
+        Assert.Equal(["30000003", "20000002"], TargetSelection.Pick(tracked, 2, now, 7).Select(e => e.Key));
+        Assert.Equal(["10000001", "30000003"], TargetSelection.Pick(tracked, 2, now, 0).Select(e => e.Key));
     }
 
     private sealed class FixedSite(SiteSettings s) : ISiteSettingsService
@@ -194,6 +189,9 @@ public sealed class TargetStoreTests
         Assert.Contains(TargetCoverage.Id(TargetKind.Alliance, "240/FEAT"), covered);
         Assert.Contains(TargetCoverage.Id(TargetKind.Player, "60000006"), covered);
         Assert.Contains(TargetCoverage.Id(TargetKind.Player, "40000004"), covered); // under its cap
+        // The caps still apply to members' own targets: only 20 of the 25 kingdoms they track are covered, and nothing that is never read is.
+        Assert.Equal(20, Enumerable.Range(1, 25).Count(k => covered.Contains(TargetCoverage.Id(TargetKind.Kingdom, k.ToString(System.Globalization.CultureInfo.InvariantCulture)))));
+        Assert.DoesNotContain(TargetCoverage.Id(TargetKind.Player, "70000007"), covered);
     }
 
     [Theory]
