@@ -1,0 +1,16 @@
+# Pages the k6 load test visits. One per line: <class> <path>. Lines starting with # are ignored.
+#   stored    reads stored data only (counted for errors AND for the response-time pass mark)
+#   other     counted for errors, not for the response-time mark (a page that may wait on something slower)
+#   signedin  only visited by signed-in visitors (needs the accounts file; see docs/testing/load-test.md)
+# Only GET pages, nothing that writes. Add a page here, never in staging.js.
+stored /
+stored /players
+stored /alliances
+stored /kingdoms
+stored /kvk
+stored /schedule
+stored /gift-codes
+stored /plans
+other  /scout
+other  /privacy
+signedin /account
