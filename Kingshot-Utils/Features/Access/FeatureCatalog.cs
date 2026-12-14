@@ -69,6 +69,9 @@ public static class FeatureCatalog
         new("insights.percentiles", "signed-in", FeatureGroups.Intel),
         new("insights.projections", "everyone", FeatureGroups.Intel),
         new("insights.anomalies", "signed-in", FeatureGroups.Intel),
+        // Stage 1 (N2): the "Was this useful?" prompt under verdict lines, and the footer Feedback link where members send a note.
+        new("insights.feedback", "signed-in", FeatureGroups.Intel),
+        new("feedback.send", "signed-in", FeatureGroups.Site),
         // Added by S1-3 (owner spec S1, section 6.3): the shield and burn keys (S4 and S5 use them) and the Advisor.
         new("player.shield-burn", "signed-in", FeatureGroups.Intel, Sensitivity: FeatureSensitivity.ShieldBurn),
         new("alliance.shield-burn", "signed-in", FeatureGroups.Intel, Sensitivity: FeatureSensitivity.ShieldBurn),
