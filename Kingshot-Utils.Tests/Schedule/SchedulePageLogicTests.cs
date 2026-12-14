@@ -262,13 +262,15 @@ public class SchedulePageLogicTests
         Assert.Equal(ScheduleFetchOutcome.CapReached, ScheduleFetchService.Decide(true, true, null, 60, 0, 0));
         Assert.Null(ScheduleFetchService.Decide(true, true, null, 60, 299, 300));
         Assert.Null(ScheduleFetchService.Decide(true, true, 60, 60, 0, 300));
+        Assert.Equal(ScheduleFetchOutcome.CapReached, ScheduleFetchService.Decide(true, true, null, 60, 5, 300, 10, 10));
+        Assert.Null(ScheduleFetchService.Decide(true, true, null, 60, 5, 300, 9, 10));
     }
 
     [Fact]
     public void Every_page_setting_has_a_lower_case_dotted_key_a_default_inside_its_own_limits_and_a_label_and_help()
     {
         var defs = SchedulePageSettings.Definitions.ToList();
-        Assert.Equal(16, defs.Count);
+        Assert.Equal(17, defs.Count);
         foreach (var d in defs)
         {
             Assert.Matches("^[a-z_]+(\\.[a-z_]+)+$", d.Key);

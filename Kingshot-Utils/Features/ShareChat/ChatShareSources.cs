@@ -1,8 +1,10 @@
 using System.Globalization;
+using Kingshot_Utils.Features.Access;
 using Kingshot_Utils.Features.BearHunt;
 using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.GiftCodes;
 using Kingshot_Utils.Features.Schedule;
+using Kingshot_Utils.Settings;
 using Microsoft.Extensions.Localization;
 
 namespace Kingshot_Utils.Features.ShareChat;
@@ -74,7 +76,7 @@ public sealed class GiftCodeChatSource(GiftCodeStore codes, IStringLocalizer<Sha
 }
 
 /// <summary>One line of the merged schedule, by its stable key.</summary>
-public sealed class ScheduleItemChatSource(IScheduleService schedule, IStringLocalizer<SharedResource> l) : IChatShareSource
+public sealed class ScheduleItemChatSource(IScheduleService schedule, BrowseOtherGate browse, IStringLocalizer<SharedResource> l) : IChatShareSource
 {
     public string Kind => "schedule-item";
 
@@ -87,15 +89,23 @@ public sealed class ScheduleItemChatSource(IScheduleService schedule, IStringLoc
         if (item is null)
             return null;
 
+        // Another kingdom's item is as private as its schedule page: the same kingdom.browse-other rule decides (null is a 404).
+        if (item.Kid is { } kid && await browse.BlockedAsync(kid, ct) is not null)
+            return null;
+
         var blocks = new List<ChatBlock> { new(ChatBlockKind.TimeLine, null, []) { AtUtc = item.StartsUtc } };
         return new ChatDoc(item.Title, blocks, context.BaseUrl.TrimEnd('/') + "/");
     }
 }
 
 /// <summary>Every schedule item of one UTC day (key <c>yyyy-MM-dd</c>), one time line each.</summary>
-public sealed class ScheduleDayChatSource(IScheduleService schedule, IStringLocalizer<SharedResource> l) : IChatShareSource
+public sealed class ScheduleDayChatSource(IScheduleService schedule, ISettings settings, TimeProvider time, IStringLocalizer<SharedResource> l) : IChatShareSource
 {
     public string Kind => "schedule-day";
+
+    /// <summary>True when <paramref name="day"/> is within <paramref name="windowDaysMax"/> days of <paramref name="today"/>, either way. Written as day numbers so no date can overflow.</summary>
+    public static bool InWindow(DateOnly day, DateOnly today, int windowDaysMax) =>
+        Math.Abs((long)day.DayNumber - today.DayNumber) <= windowDaysMax;
 
     /// <summary>The schedule is shown on the events calendar, so the calendar's audience decides who may copy it.</summary>
     public string FeatureKey => EventFeatures.Calendar;
@@ -103,6 +113,11 @@ public sealed class ScheduleDayChatSource(IScheduleService schedule, IStringLoca
     public async Task<ChatDoc?> BuildAsync(string key, ChatContext context, CancellationToken ct)
     {
         if (!DateOnly.TryParseExact(key, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day))
+            return null;
+
+        // Only days the schedule can show: a day outside schedule.window_days_max of today runs no query (and 9999-12-31 has no next day).
+        var windowDays = await settings.GetAsync(ScheduleSettings.WindowDaysMax, ct);
+        if (!InWindow(day, DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime), windowDays))
             return null;
 
         var from = day.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);

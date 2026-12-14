@@ -20,7 +20,8 @@ public sealed class ScheduleFetchService(
 )
 {
     /// <summary>The decision before any call. Null means "go ahead". Pure, so the order of the rules has a unit test.</summary>
-    public static ScheduleFetchOutcome? Decide(bool enabled, bool validKingdom, double? copyAgeMinutes, int minAgeMinutes, int callsToday, int maxPerDay)
+    public static ScheduleFetchOutcome? Decide(
+        bool enabled, bool validKingdom, double? copyAgeMinutes, int minAgeMinutes, int callsToday, int maxPerDay, int userCallsToday = 0, int maxPerUserPerDay = int.MaxValue)
     {
         if (!enabled)
             return ScheduleFetchOutcome.Disabled;
@@ -28,16 +29,43 @@ public sealed class ScheduleFetchService(
             return ScheduleFetchOutcome.InvalidKingdom;
         if (copyAgeMinutes is { } age && age < minAgeMinutes)
             return ScheduleFetchOutcome.TooFresh;
-        if (callsToday >= maxPerDay)
+        if (callsToday >= maxPerDay || userCallsToday >= maxPerUserPerDay)
             return ScheduleFetchOutcome.CapReached;
         return null;
     }
 
+    // One fetch at a time: the freshness check, the daily cap and the claim of a call are read-then-act, so concurrent requests
+    // must not all pass them. Loads are rare (signed-in, rate-limited, capped), so one lock is cheap.
+    private readonly SemaphoreSlim _gate = new(1, 1);
+    private DateOnly _claimDay;
+    private readonly Dictionary<long, int> _claimedByUser = [];
+
     public async Task<ScheduleFetchOutcome> FetchAsync(int? kid, long? userId, CancellationToken ct)
+    {
+        await _gate.WaitAsync(ct);
+        try
+        {
+            return await FetchLockedAsync(kid, userId, ct);
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
+    private async Task<ScheduleFetchOutcome> FetchLockedAsync(int? kid, long? userId, CancellationToken ct)
     {
         var enabled = await settings.GetAsync(SchedulePageSettings.FetchEnabled, ct);
         var minAge = await settings.GetAsync(SchedulePageSettings.FetchMinAgeMinutes, ct);
         var cap = await settings.GetAsync(SchedulePageSettings.FetchMaxPerDay, ct);
+        var perUser = await settings.GetAsync(SchedulePageSettings.FetchMaxPerUserPerDay, ct);
+
+        var today = DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime);
+        if (_claimDay != today)
+        {
+            _claimDay = today;
+            _claimedByUser.Clear();
+        }
 
         double? ageMinutes = null;
         var calls = 0;
@@ -51,11 +79,16 @@ public sealed class ScheduleFetchService(
                     ageMinutes = (time.GetUtcNow() - at).TotalMinutes;
             }
 
+            // The count includes calls still queued for the ledger, and the lock keeps the next fetch from reading before this one is queued.
             calls = await callLog.CallsTodayAsync([ApiCallSource.ScheduleFetch], ct);
         }
 
-        if (Decide(enabled, kid is not null, ageMinutes, minAge, calls, cap) is { } refused)
+        var userCalls = userId is { } u && _claimedByUser.TryGetValue(u, out var n) ? n : 0;
+        if (Decide(enabled, kid is not null, ageMinutes, minAge, calls, cap, userCalls, perUser) is { } refused)
             return refused;
+
+        if (userId is { } claimer)
+            _claimedByUser[claimer] = userCalls + 1;
 
         try
         {

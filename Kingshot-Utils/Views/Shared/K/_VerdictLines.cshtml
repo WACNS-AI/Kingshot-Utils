@@ -2,6 +2,7 @@
    one note when the history is too short for more. Tone is carried by an icon and a word for screen readers, never colour alone. Nothing is
    drawn when there is nothing to say. Model: VerdictLinesVm (built by ProfileText.VerdictLines). *@
 @using Kingshot_Utils.Features.Intel.Profile
+@using Kingshot_Utils.Features.Feedback
 @model VerdictLinesVm
 @if (Model.Lines.Count > 0 || Model.TrendText is not null || Model.Note is not null)
 {
@@ -31,6 +32,10 @@
                         </svg>
                         <span class="k-sr">@L["Profile.Verdict." + line.Tone]:</span>
                         <span dir="auto">@line.Text</span>
+                        @if (line.VerdictKey is { } feedbackKey)
+                        {
+                            <partial name="K/_VerdictFeedback" model="new VerdictFeedbackVm(FeedbackCatalog.Profile, feedbackKey)" />
+                        }
                     </li>
                 }
             </ul>

@@ -209,6 +209,20 @@ public static class ShellModelFactory
             log.LogWarning(ex, "Header strip unavailable; rendering without it");
         }
 
+        // The footer "Feedback" link (stage 1): only for a visitor the feedback.send gate allows. It carries the path the visitor is on, so the
+        // note can say which page it was written from (only the catalog page key is stored). A gate that cannot be read only costs the link,
+        // so the branded error page still draws while the database is down.
+        string? feedbackLink = null;
+        try
+        {
+            if (await services.GetRequiredService<IAccessService>().CanAsync(Feedback.FeedbackFeatures.Send, ct))
+                feedbackLink = "/feedback?from=" + Uri.EscapeDataString((request.PathBase + request.Path).Value is { Length: > 0 } here ? here : "/");
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            log.LogWarning(ex, "Feedback gate unavailable; rendering without the footer link");
+        }
+
         return new ShellModel(
             ui.Name,
             ui.TextInfo.IsRightToLeft,
@@ -241,6 +255,7 @@ public static class ShellModelFactory
             UnreadAlerts = unreadAlerts,
             DayStrip = dayStrip,
             LiveEdge = liveEdge,
+            FeedbackLink = feedbackLink,
         };
     }
 

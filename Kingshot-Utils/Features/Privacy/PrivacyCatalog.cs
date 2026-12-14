@@ -133,6 +133,7 @@ public static class PrivacyCatalog
             UserClearable = true,
         },
         Browser("key_strip_hidden", B, StoreDescriptor.BrowserRule, "ks_strip_hidden"),
+        Browser("key_feedback_answered", B, StoreDescriptor.BrowserRule, "kc.feedback.v1"),
         Browser("key_session_guards", B, StoreDescriptor.SessionRule, "ks-auto-reload:*", "k-cd-reload:*", "ku.me.tz"),
         Browser("cache_static", B, StoreDescriptor.BrowserRule, "static-*"),
         // ---- players
@@ -179,6 +180,7 @@ public static class PrivacyCatalog
         Table("notification_pref", Me, StoreGroups.Activity, A),
         Table("notification_user_settings", Me, StoreGroups.Activity, A),
         Table("push_subscription", Me, StoreGroups.Activity, A),
+        Table("user_feedback", Me, StoreGroups.Activity, StoreDescriptor.CatalogKey("feedback.notes.keep_days")),
     ];
 
     private const string SessionRuleValue = StoreDescriptor.SessionRule;
@@ -206,6 +208,7 @@ public static class PrivacyCatalog
         new("images", "A cache of public game pictures (avatars and icons) by hash; no link to who looked at them."),
         new("feature_acceptance", "The owner's acceptance date per feature and language (the switch-on ledger); no user is stored."),
         new("feature_use", "Weekly page-view totals per feature, language and role; counters only, no user, IP or path."),
+        new("verdict_feedback_daily", "Useful and not-useful counters per day, page kind, verdict kind and language; no user, IP, name or id."),
         new("crawl_queue", "The work list of public game pages to fetch; keys only."),
         new("crawl_state", "Progress counters of the crawler."),
         new("crawl_calls", "Counts of crawler calls; no visitor."),

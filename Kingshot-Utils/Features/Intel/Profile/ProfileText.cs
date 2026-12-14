@@ -117,7 +117,7 @@ public static class ProfileText
     /// <summary>The verdict block: the lines (already limited by the caller), the trend chip and, when the history is too short, one note.</summary>
     public static VerdictLinesVm VerdictLines(IStringLocalizer l, ProfileExtrasVm x)
     {
-        var lines = x.Verdicts.Select(v => new VerdictLineVm(Verdict(l, v), VerdictTone(v.Severity))).Where(v => v.Text.Length > 0).ToList();
+        var lines = x.Verdicts.Select(v => new VerdictLineVm(Verdict(l, v), VerdictTone(v.Severity), v.TextKey)).Where(v => v.Text.Length > 0).ToList();
         var trend = x.Trend == TrendLabel.Unknown ? null : l["Profile.Trend." + x.Trend].Value;
         var tone = x.Trend switch
         {

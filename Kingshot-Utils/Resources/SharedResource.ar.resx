@@ -592,6 +592,83 @@
   <data name="Account.Error.owner" xml:space="preserve"><value>لا يمكن حذف حساب المالك. انقل الملكية إلى حساب آخر أولًا.</value></data>
   <data name="Nav.Plans" xml:space="preserve"><value>الخطط</value></data>
   <data name="Footer.Privacy" xml:space="preserve"><value>الخصوصية</value></data>
+  <data name="Footer.Feedback" xml:space="preserve"><value>ملاحظاتك</value></data>
+  <data name="Feedback.Title" xml:space="preserve"><value>أرسل ملاحظاتك</value></data>
+  <data name="Feedback.Lede" xml:space="preserve"><value>أخبرنا بما أفادك أو أربكك أو ما ينقص الموقع. تكفي ملاحظة قصيرة.</value></data>
+  <data name="Feedback.Message" xml:space="preserve"><value>ملاحظتك</value></data>
+  <data name="Feedback.MessageHelp" xml:space="preserve"><value>حتى {0} حرفاً.</value></data>
+  <data name="Feedback.Privacy" xml:space="preserve"><value>يقرأ مالك الموقع ملاحظتك مع حسابك والصفحة التي جئت منها. لا يُضاف شيء آخر عنك، وتُحذف الملاحظة مع حسابك.</value></data>
+  <data name="Feedback.Submit" xml:space="preserve"><value>إرسال</value></data>
+  <data name="Feedback.Back" xml:space="preserve"><value>رجوع</value></data>
+  <data name="Feedback.Sent" xml:space="preserve"><value>شكراً لك. وصلت ملاحظتك.</value></data>
+  <data name="Feedback.Error.Empty" xml:space="preserve"><value>اكتب شيئاً قبل الإرسال.</value></data>
+  <data name="Feedback.Error.TooLong" xml:space="preserve"><value>الملاحظة طويلة جداً. اجعلها أقل من {0} حرفاً.</value></data>
+  <data name="Feedback.Error.LimitReached" xml:space="preserve"><value>أرسلت ما يكفي من الملاحظات اليوم. حاول غداً من فضلك.</value></data>
+  <data name="Feedback.Error.NoAccount" xml:space="preserve"><value>سجّل الدخول بحساب عضو لإرسال ملاحظاتك.</value></data>
+  <data name="Feedback.Prompt" xml:space="preserve"><value>هل كان هذا مفيداً؟</value></data>
+  <data name="Feedback.Yes" xml:space="preserve"><value>نعم</value></data>
+  <data name="Feedback.No" xml:space="preserve"><value>لا</value></data>
+  <data name="Feedback.Thanks" xml:space="preserve"><value>شكراً على إجابتك.</value></data>
+  <data name="Feedback.Failed" xml:space="preserve"><value>تعذّر الإرسال. حاول مرة أخرى.</value></data>
+  <data name="Feature.insights.feedback.Name" xml:space="preserve"><value>أسئلة «هل كان هذا مفيداً؟»</value></data>
+  <data name="Feature.insights.feedback.Description" xml:space="preserve"><value>زرّا نعم ولا تحت أسطر الخلاصات. تُعدّ الإجابات حسب اليوم ونوع الصفحة واللغة فقط، ولا يُحفظ معها حساب أو عنوان.</value></data>
+  <data name="Feature.feedback.send.Name" xml:space="preserve"><value>إرسال الملاحظات</value></data>
+  <data name="Feature.feedback.send.Description" xml:space="preserve"><value>رابط «ملاحظاتك» في التذييل والصفحة التي يكتب فيها العضو ملاحظة قصيرة للمالك.</value></data>
+  <data name="Admin.Tab.Feedback" xml:space="preserve"><value>الملاحظات</value></data>
+  <data name="Admin.Feedback.Title" xml:space="preserve"><value>الملاحظات</value></data>
+  <data name="Admin.Feedback.Help" xml:space="preserve"><value>مدى فائدة أسطر الخلاصات في رأي الزوار، والملاحظات التي أرسلها الأعضاء من التذييل.</value></data>
+  <data name="Admin.Feedback.Totals" xml:space="preserve"><value>المجاميع</value></data>
+  <data name="Admin.Feedback.Votes" xml:space="preserve"><value>الأصوات في المدة</value></data>
+  <data name="Admin.Feedback.NotesOpen" xml:space="preserve"><value>ملاحظات مفتوحة</value></data>
+  <data name="Admin.Feedback.NotesAll" xml:space="preserve"><value>كل الملاحظات</value></data>
+  <data name="Admin.Feedback.VotesTitle" xml:space="preserve"><value>هل كان هذا مفيداً؟ آخر {0} يوماً</value></data>
+  <data name="Admin.Feedback.VotesHelp" xml:space="preserve"><value>عدّادات لكل نوع خلاصة ونوع صفحة. لا يُحفظ مع الصوت حساب أو عنوان أو اسم. تظهر النصيحة فقط حين يبلغ النوع عدداً كافياً من الأصوات مع نسبة فائدة منخفضة (تحددهما الإعدادات أدناه)؛ ولا يتغير شيء من تلقاء نفسه.</value></data>
+  <data name="Admin.Feedback.Suggestions" xml:space="preserve"><value>يستحق النظر</value></data>
+  <data name="Admin.Feedback.Suggestion" xml:space="preserve"><value>وجده مفيداً {0} فقط من أصل {1} صوتاً. إعداد متصل به:</value></data>
+  <data name="Admin.Feedback.VotesEmpty" xml:space="preserve"><value>لا أصوات في هذه المدة بعد.</value></data>
+  <data name="Admin.Feedback.Surface" xml:space="preserve"><value>الصفحة</value></data>
+  <data name="Admin.Feedback.Surface.profile" xml:space="preserve"><value>ملف اللاعب</value></data>
+  <data name="Admin.Feedback.Surface.kingdom" xml:space="preserve"><value>المملكة</value></data>
+  <data name="Admin.Feedback.Surface.alliance" xml:space="preserve"><value>التحالف</value></data>
+  <data name="Admin.Feedback.Surface.kvk" xml:space="preserve"><value>حرب الممالك</value></data>
+  <data name="Admin.Feedback.Kind" xml:space="preserve"><value>نوع الخلاصة</value></data>
+  <data name="Admin.Feedback.Useful" xml:space="preserve"><value>مفيد</value></data>
+  <data name="Admin.Feedback.NotUseful" xml:space="preserve"><value>غير مفيد</value></data>
+  <data name="Admin.Feedback.UsefulShare" xml:space="preserve"><value>نسبة الفائدة</value></data>
+  <data name="Admin.Feedback.NotesTitle" xml:space="preserve"><value>ملاحظات الأعضاء</value></data>
+  <data name="Admin.Feedback.ShowAll" xml:space="preserve"><value>عرض كل الملاحظات بما فيها المنتهية</value></data>
+  <data name="Admin.Feedback.ShowOpen" xml:space="preserve"><value>عرض الملاحظات المفتوحة فقط</value></data>
+  <data name="Admin.Feedback.NotesEmpty" xml:space="preserve"><value>لا ملاحظات للعرض.</value></data>
+  <data name="Admin.Feedback.MarkDone" xml:space="preserve"><value>تم</value></data>
+  <data name="Admin.Feedback.Reopen" xml:space="preserve"><value>إعادة فتح</value></data>
+  <data name="Admin.Feedback.Delete" xml:space="preserve"><value>حذف</value></data>
+  <data name="Admin.Feedback.Settings" xml:space="preserve"><value>إعدادات الملاحظات</value></data>
+  <data name="Admin.Feedback.Privacy" xml:space="preserve"><value>تُحفظ الملاحظة مع حساب العضو وتُحذف معه، أو بعد عدد أيام الحفظ أدناه. من يحق له التصويت ومن يحق له كتابة ملاحظة يُحدَّد في صفحة صلاحيات الميزات.</value></data>
+  <data name="Settings.GroupName.feedback" xml:space="preserve"><value>الملاحظات</value></data>
+  <data name="Feedback.Setting.VerdictMinVotes" xml:space="preserve"><value>أصوات قبل النصيحة</value></data>
+  <data name="Feedback.Setting.VerdictMinVotesHelp" xml:space="preserve"><value>أقل عدد أصوات يحتاجه نوع الخلاصة في المدة قبل أن يقترح التقرير تغييراً.</value></data>
+  <data name="Feedback.Setting.VerdictLowUsefulPercent" xml:space="preserve"><value>نسبة فائدة منخفضة</value></data>
+  <data name="Feedback.Setting.VerdictLowUsefulPercentHelp" xml:space="preserve"><value>نوع الخلاصة الذي تقل نسبة إجابات نعم فيه عن هذا الحد يحصل على اقتراح في التقرير.</value></data>
+  <data name="Feedback.Setting.VerdictWindowDays" xml:space="preserve"><value>مدة التقرير</value></data>
+  <data name="Feedback.Setting.VerdictWindowDaysHelp" xml:space="preserve"><value>كم يوماً أخيراً يجمعها التقرير.</value></data>
+  <data name="Feedback.Setting.VerdictKeepDays" xml:space="preserve"><value>حفظ الأصوات لمدة</value></data>
+  <data name="Feedback.Setting.VerdictKeepDaysHelp" xml:space="preserve"><value>تُحذف عدّادات الأصوات الأقدم من هذه المدة.</value></data>
+  <data name="Feedback.Setting.NotesMaxLength" xml:space="preserve"><value>أطول ملاحظة</value></data>
+  <data name="Feedback.Setting.NotesMaxLengthHelp" xml:space="preserve"><value>أكبر عدد أحرف تسمح به الملاحظة.</value></data>
+  <data name="Feedback.Setting.NotesPerDay" xml:space="preserve"><value>ملاحظات العضو في اليوم</value></data>
+  <data name="Feedback.Setting.NotesPerDayHelp" xml:space="preserve"><value>كم ملاحظة يستطيع العضو إرسالها خلال 24 ساعة.</value></data>
+  <data name="Feedback.Setting.NotesKeepDays" xml:space="preserve"><value>حفظ الملاحظات لمدة</value></data>
+  <data name="Feedback.Setting.NotesKeepDaysHelp" xml:space="preserve"><value>تُحذف الملاحظات الأقدم من هذه المدة، سواء انتهت أم لا.</value></data>
+  <data name="Feedback.Setting.NotesShown" xml:space="preserve"><value>الملاحظات المعروضة</value></data>
+  <data name="Feedback.Setting.NotesShownHelp" xml:space="preserve"><value>كم من أحدث الملاحظات تعرضها صفحة الإدارة.</value></data>
+  <data name="Privacy.Store.user_feedback.Name" xml:space="preserve"><value>ملاحظات أرسلتها</value></data>
+  <data name="Privacy.Store.user_feedback.What" xml:space="preserve"><value>الملاحظات التي أرسلتها من رابط «ملاحظاتك»: النص والتاريخ ولغتك والصفحة التي كتبتها منها، مرتبطة بحسابك.</value></data>
+  <data name="Privacy.Store.user_feedback.Why" xml:space="preserve"><value>ليقرأ مالك الموقع ما أفادك أو أربكك فيحسّن الموقع.</value></data>
+  <data name="Privacy.Store.user_feedback.Remove" xml:space="preserve"><value>تزول عند حذف حسابك أو بعد مدة الحفظ التي يحددها المالك.</value></data>
+  <data name="Privacy.Store.key_feedback_answered.Name" xml:space="preserve"><value>أسئلة أجبت عنها</value></data>
+  <data name="Privacy.Store.key_feedback_answered.What" xml:space="preserve"><value>أي أسئلة «هل كان هذا مفيداً؟» أجبت عنها اليوم، محفوظة في هذا المتصفح.</value></data>
+  <data name="Privacy.Store.key_feedback_answered.Why" xml:space="preserve"><value>لإخفاء السؤال بعد إجابتك فلا يُطرح مرتين في اليوم.</value></data>
+  <data name="Privacy.Store.key_feedback_answered.Remove" xml:space="preserve"><value>امسح من متصفحك، ولا يبقى له أثر بعد انتهاء اليوم.</value></data>
   <data name="Pwa.Offline.Title" xml:space="preserve"><value>أنت غير متصل بالإنترنت</value></data>
   <data name="Pwa.Offline.Body" xml:space="preserve"><value>تحتاج رموز الهدايا والمواعيد والتشكيلات إلى اتصال. حاول مرة أخرى عندما تعود إلى الاتصال.</value></data>
   <data name="Pwa.Offline.Retry" xml:space="preserve"><value>حاول مرة أخرى</value></data>
@@ -1228,6 +1305,8 @@
   <data name="Admin.Usage.Source.crawler" xml:space="preserve"><value>الزاحف</value></data>
   <data name="Admin.Usage.Source.admin" xml:space="preserve"><value>الإدارة</value></data>
   <data name="Admin.Usage.Settings" xml:space="preserve"><value>إعدادات الحصة</value></data>
+  <data name="Admin.Usage.StatusLine.Title" xml:space="preserve"><value>سطر الحالة في كل الموقع</value></data>
+  <data name="Admin.Usage.StatusLine.Help" xml:space="preserve"><value>السطر الذي يراه الزوار في كل صفحة أثناء توقف البيانات المباشرة (وضع النسخ المحفوظة فقط، أو إيقاف الواجهة، أو استهلاك الحد اليومي، أو تعطل كل المفاتيح). لا يذكر مصدر البيانات أبدًا.</value></data>
   <data name="Admin.Usage.Group.Budget" xml:space="preserve"><value>الميزانية اليومية</value></data>
   <data name="Admin.Usage.Set.Reserve" xml:space="preserve"><value>طلبات محجوزة للزوار (تتوقف أعمال الخلفية عندما يتبقى أقل منها)</value></data>
   <data name="Admin.Usage.Set.BackgroundPerDay" xml:space="preserve"><value>الحد الأقصى لطلبات الخلفية يوميًا (التحديث عند العرض ومهمة المملكة)</value></data>
@@ -3720,6 +3799,10 @@
   <data name="Data.Saved.limit" xml:space="preserve"><value>البيانات المباشرة متوقفة مؤقتًا: نفد حد البيانات لليوم. نعرض نسختنا المحفوظة من {0} (قبل {1}).</value></data>
   <data name="Data.Saved.paused" xml:space="preserve"><value>أوقف مالك الموقع البيانات المباشرة مؤقتًا. نعرض نسختنا المحفوظة من {0} (قبل {1}).</value></data>
   <data name="Data.Saved.busy" xml:space="preserve"><value>خدمة بيانات اللعبة مشغولة. نعرض نسختنا المحفوظة من {0} (قبل {1}). ستُحدَّث عند عودة الخدمة.</value></data>
+  <data name="Data.Source.paused" xml:space="preserve"><value>التحديثات المباشرة متوقفة. الصفحات التي تحتاجها تعرض نسختنا المحفوظة وتذكر منذ متى حُفظت.</value></data>
+  <data name="Data.Source.limit" xml:space="preserve"><value>التحديثات المباشرة متوقفة حاليًا. الصفحات التي تحتاجها تعرض نسختنا المحفوظة وتذكر منذ متى حُفظت.</value></data>
+  <data name="Data.Source.limitResumes" xml:space="preserve"><value>التحديثات المباشرة متوقفة حاليًا. الصفحات التي تحتاجها تعرض نسختنا المحفوظة وتذكر منذ متى حُفظت. من المتوقع أن تعود التحديثات المباشرة قرابة {0}.</value></data>
+  <data name="Data.Source.busy" xml:space="preserve"><value>التحديثات المباشرة متوقفة للحظات. الصفحات التي تحتاجها تعرض نسختنا المحفوظة وتذكر منذ متى حُفظت.</value></data>
   <data name="Problem.TryAfter" xml:space="preserve"><value>حاول مجددًا بعد {0} بالتوقيت العالمي.</value></data>
   <data name="Problem.WorksWithout" xml:space="preserve"><value>هذه الأقسام تعمل دون بيانات مباشرة:</value></data>
   <data name="Problem.LinkPairings" xml:space="preserve"><value>مواجهات حرب الممالك</value></data>
@@ -3886,6 +3969,7 @@
   <data name="Page.admin-style.Words" xml:space="preserve"><value>دليل التصميم, مكونات, تصميم, ألوان</value></data>
   <data name="Page.admin-traffic.Words" xml:space="preserve"><value>زيارات, زوار, طلبات, إحصاءات</value></data>
   <data name="Page.admin-featureuse.Words" xml:space="preserve"><value>استخدام الميزات, استخدام, مرات فتح, أعداد, إحصاءات, أسبوعي</value></data>
+  <data name="Page.admin-feedback.Words" xml:space="preserve"><value>ملاحظات, هل كان مفيدا, أصوات, اقتراحات, خلاصة, تقييم</value></data>
   <data name="Page.admin-blocking.Words" xml:space="preserve"><value>حظر, منع, عنوان, حد</value></data>
   <data name="Page.admin-audit.Words" xml:space="preserve"><value>سجل التدقيق, تغييرات, من فعل</value></data>
   <data name="Page.admin-errors.Words" xml:space="preserve"><value>أخطاء, استثناءات, أعطال</value></data>
@@ -4542,6 +4626,8 @@
   <data name="Setting.rate.ip_ceiling_multiplier.Help" xml:space="preserve"><value>لكل مستخدم مسجل حده الخاص، فلا يتشارك الأشخاص على عنوان واحد حداً واحداً. مجموع ما تستخدمه كل الحسابات على عنوان واحد لا يتجاوز الحد العادي مضروباً في هذا الرقم.</value></data>
   <data name="Setting.preview.per_ip_per_minute.Label" xml:space="preserve"><value>طلبات المعاينة لكل عنوان في الدقيقة</value></data>
   <data name="Setting.preview.per_ip_per_minute.Help" xml:space="preserve"><value>عدد صفحات المعاينة التي يستطيع زائر غير مسجل فتحها من عنوان واحد في الدقيقة.</value></data>
+  <data name="Setting.status.strip_enabled.Label" xml:space="preserve"><value>إظهار سطر توقف التحديثات المباشرة</value></data>
+  <data name="Setting.status.strip_enabled.Help" xml:space="preserve"><value>عند توقف التحديثات المباشرة، يظهر سطر تحت الترويسة في كل صفحة يوضح ذلك، وأن الصفحات تعرض نسخة محفوظة وتذكر منذ متى حُفظت. أوقفه لإخفاء السطر؛ يبقى سطر النسخة المحفوظة في كل صفحة.</value></data>
   <data name="Players.Shield" xml:space="preserve"><value>الدرع / الحرق</value></data>
   <data name="Players.Shield.Active" xml:space="preserve"><value>الدرع حتى {0}</value></data>
   <data name="Players.Shield.Burn" xml:space="preserve"><value>يحترق حتى {0}</value></data>
@@ -5939,6 +6025,8 @@
   <data name="Targets.Setting.ChangesPerHourHelp" xml:space="preserve"><value>كم مرة يمكن للعضو إضافة الأهداف والمجموعات أو تعديلها أو نقلها أو إزالتها في الساعة.</value></data>
   <data name="Targets.Setting.CoverageCacheSeconds" xml:space="preserve"><value>ذاكرة تغطية التحديث</value></data>
   <data name="Targets.Setting.CoverageCacheSecondsHelp" xml:space="preserve"><value>كم تتذكر القائمة الأهداف التي يحدّثها العمل اليومي (لعلامة «لا يُحدَّث يوميًا»).</value></data>
+  <data name="Targets.Setting.UnstoredGraceDays" xml:space="preserve"><value>أيام قبل أن يتأخر هدف لم يُقرأ</value></data>
+  <data name="Targets.Setting.UnstoredGraceDaysHelp" xml:space="preserve"><value>الهدف الذي لم ينجح العمل في قراءته (بلا لقطة محفوظة) وأُضيف قبل أكثر من هذا العدد من الأيام يُحدَّث بعد الأهداف الأخرى التي يتابعها العدد نفسه من الأعضاء، فلا تأخذ المعرّفات الوهمية خانات التحديث اليومي من الأهداف الحقيقية. القيمة 0 تعطّل ذلك.</value></data>
   <data name="Targets.Setting.AlertPctDefault" xml:space="preserve"><value>نسبة التنبيه الافتراضية</value></data>
   <data name="Targets.Setting.AlertPctDefaultHelp" xml:space="preserve"><value>أصغر تغيّر في القوة (نسبة مئوية) ينبّه العضو حين لا يحدد نسبته لهدف.</value></data>
   <data name="Targets.Setting.AlertPctMin" xml:space="preserve"><value>أدنى نسبة يحددها العضو</value></data>
@@ -6787,6 +6875,7 @@
   <data name="Notify.Device.Max" xml:space="preserve"><value>حتى {0} أجهزة. الجهاز الجديد يحلّ محل الأقدم.</value></data>
   <data name="Notify.Device.Install" xml:space="preserve"><value>تثبيت التطبيق</value></data>
   <data name="Settings.GroupName.sharechat" xml:space="preserve"><value>نسخ للدردشة</value></data>
+  <data name="Settings.GroupName.status" xml:space="preserve"><value>سطر الحالة</value></data>
   <data name="Settings.ShareChat.Enabled" xml:space="preserve"><value>تفعيل النسخ للدردشة</value></data>
   <data name="Settings.ShareChat.EnabledHelp" xml:space="preserve"><value>تُظهر أزرار النسخ للدردشة وتقدّم نصّها. عند الإيقاف تختفي كل الأزرار.</value></data>
   <data name="Settings.ShareChat.Formats" xml:space="preserve"><value>الصيغ المتاحة</value></data>
@@ -6926,6 +7015,8 @@
   <data name="Settings.Schedule.FetchEnabledHelp" xml:space="preserve"><value>يعرض زر حمّله الآن لمملكة لا يوجد تقويم لعبتها محفوظاً أو كان قديماً.</value></data>
   <data name="Settings.Schedule.FetchMaxPerDay" xml:space="preserve"><value>أكبر عدد تحميلات تقويم في اليوم</value></data>
   <data name="Settings.Schedule.FetchMaxPerDayHelp" xml:space="preserve"><value>الحد اليومي لاستدعاءات حمّله الآن إلى واجهة اللعبة. بعده يطلب الزر المحاولة لاحقاً.</value></data>
+  <data name="Settings.Schedule.FetchMaxPerUserPerDay" xml:space="preserve"><value>أكبر عدد تحميلات تقويم للحساب الواحد في اليوم</value></data>
+  <data name="Settings.Schedule.FetchMaxPerUserPerDayHelp" xml:space="preserve"><value>أكبر عدد استدعاءات حمّله الآن لحساب مسجّل واحد في اليوم، حتى لا يستهلك حساب واحد الحد اليومي للجميع.</value></data>
   <data name="Settings.Schedule.FetchMinAgeMinutes" xml:space="preserve"><value>التحميل فقط إذا كانت النسخة أقدم من (دقائق)</value></data>
   <data name="Settings.Schedule.FetchMinAgeMinutesHelp" xml:space="preserve"><value>تقويم اللعبة المحفوظ الأحدث من هذا لا يُحمّل مرة أخرى.</value></data>
   <data name="Settings.Schedule.FetchPlanPerDay" xml:space="preserve"><value>التحميلات المخططة في اليوم</value></data>

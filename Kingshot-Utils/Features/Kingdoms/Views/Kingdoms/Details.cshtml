@@ -1,5 +1,6 @@
 @using System.Globalization
 @using Kingshot_Utils.Features.Kingdoms
+@using Kingshot_Utils.Features.Feedback
 @using Kingshot_Utils.Features.History
 @using Kingshot_Utils.Features.Insights
 @using Kingshot_Utils.Features.Kvk.Dossier
@@ -58,7 +59,7 @@
     copy.AppendHtml(copyButton);
     copy.AppendHtml(trackButton);
     Func<string, string?> resource = key => { var t = L[key]; return t.ResourceNotFound ? null : t.Value; };
-    var verdictLines = k.Verdicts.Select(v => new { v.Severity, Text = KingdomVerdictText.Render(v, resource) }).Where(x => x.Text is not null).ToList();
+    var verdictLines = k.Verdicts.Select(v => new { v.Severity, v.TextKey, Text = KingdomVerdictText.Render(v, resource) }).Where(x => x.Text is not null).ToList();
     var divisionCoverage = k.PlayerCount is { } players
         ? L["Kingdoms.DivisionCoverage", NumberHtmlExtensions.Exact(k.DivisionsCounted), NumberHtmlExtensions.Exact(players)].Value
         : L["Kingdoms.DivisionCoverageNoTotal", NumberHtmlExtensions.Exact(k.DivisionsCounted)].Value;
@@ -109,7 +110,10 @@
             {
                 foreach (var line in verdictLines)
                 {
-                    <li data-severity="@line.Severity.ToString().ToLowerInvariant()">@line.Text</li>
+                    <li data-severity="@line.Severity.ToString().ToLowerInvariant()">
+                        @line.Text
+                        <partial name="K/_VerdictFeedback" model="new VerdictFeedbackVm(FeedbackCatalog.Kingdom, line.TextKey)" />
+                    </li>
                 }
             }
             else

@@ -45,7 +45,7 @@ public class BudgetTests
     // S4-d (player profile: verdicts, badges, lineup, peers, change feed) adds about 5.3 KB minified; S4-e (alliance pulse strip, roster tool, tabs)
     // adds about 3.3 KB minified. S9-c removes the War Room, the tool tiles, the kingdom fold and the old intel feed rules. Measured together after merging both.
     // I6 (low-data mode) adds 64-lowdata.css: the system-font override and the stand-in frame for a cut picture (about 0.6 KB minified).
-    private const int RecordedStylesheetBytes = 159_547;
+    private const int RecordedStylesheetBytes = 160_077;
 
     /// <summary>The owner bundle (admin.min.css), which only the admin layout loads on top of app.min.css.</summary>
     private const int AdminStylesheetBytes = 40_000;

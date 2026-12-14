@@ -2951,6 +2951,19 @@
     color: var(--k-win);
   }
 }
+/* Site-wide data status line (K/_SourceStatus): aligned with the page column, under the header. */
+@layer k-components {
+  .k-source-status {
+    max-inline-size: var(--k-page-max);
+    margin-inline: auto;
+    padding: var(--k-space-3) var(--k-gutter) 0;
+    font-size: var(--k-text-sm);
+  }
+
+  .k-source-status .k-notice__text {
+    margin: 0;
+  }
+}
 /* Division strip (K/_DivisionStrip): one bar split into town-centre divisions by player count, a text legend, a coverage line.
    Each segment's colour is --k-divstrip-c (a --k-series-n token, set by the partial); its width is its flex-grow share. */
 @layer k-components {
@@ -7077,6 +7090,30 @@
     overflow-wrap: anywhere;
   }
 }
+/* Feedback: the "Was this useful?" prompt under a verdict line. The buttons are the shared glass buttons (44px tap height). */
+@layer k-pages {
+  .k-feedback {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-2);
+    margin-block: var(--k-space-1) var(--k-space-2);
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-verdicts__line > .k-feedback {
+    flex-basis: 100%;
+  }
+
+  .k-feedback[hidden] {
+    display: none;
+  }
+
+  .k-feedback__status:empty {
+    display: none;
+  }
+}
 /* Gift codes (public): the list, the player's own status page and the copy button with its three states. */
 @layer k-pages {
   .k-gifts {
@@ -9541,6 +9578,7 @@
     --k-verdict-tone: var(--k-text-2);
     display: flex;
     align-items: baseline;
+    flex-wrap: wrap;
     gap: var(--k-space-2);
   }
 

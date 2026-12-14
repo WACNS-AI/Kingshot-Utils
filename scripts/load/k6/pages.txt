@@ -1,11 +1,23 @@
 # Pages the k6 load test visits. One per line: <class> <path>. Lines starting with # are ignored.
-#   stored    reads stored data only (counted for errors AND for the response-time pass mark)
-#   other     counted for errors, not for the response-time mark (a page that may wait on something slower)
-#   signedin  only visited by signed-in visitors (needs the accounts file; see docs/testing/load-test.md)
+# The site is behind the sign-in wall (SiteSettings.RequireSignIn, on in staging as on live): a signed-out GET of a gated page
+# answers 302 to /signin?returnUrl=<path>. Which pages open signed out is decided by [AllowAnonymous] and the site access policy
+# (Features/Access/SiteAccessRequirement.cs); the classes follow from that.
+#   entry     opens signed out, and is the sign-in page itself: signed-out visitors read it; a signed-in visitor is redirected
+#             away from it, so signed-in visitors skip it
+#   public    opens signed out (and signed in): everybody reads it; counted for errors and the any-page response-time mark
+#   stored    gated; reads stored data only. Signed-in visitors read it (errors AND the response-time pass mark). A signed-out
+#             visitor only reads it now and then, as a wall check: it must answer 302 to /signin (counted as expected)
+#   other     gated; counted for errors, not for the response-time mark (a page that may wait on something slower). Read by
+#             signed-in visitors and, now and then, by signed-out ones as a wall check, like stored
+#   signedin  gated and only visited by signed-in visitors, never as a wall check (needs the accounts file; see
+#             docs/testing/load-test.md)
 # Only GET pages, nothing that writes. Add a page here, never in staging.js.
 # Use the page's current address, never an old one: /scout, /players and /alliances are legacy redirects
 # (Features/Shell/LegacyRedirects.cs) that tag a legacy hit in Traffic, and /plans is one whenever the plans page is
 # off (to /account, which bounces a signed-out visitor to the sign-in page). /kvk may redirect to /kvk/<kingdom>; that is the page itself, so it stays.
+# Not listed: /changelog and the other [AllowAnonymous] pages that a feature switch can turn off (a 404 would count as an error).
+entry  /signin
+public /privacy
 stored /
 stored /kingdoms
 stored /kvk
@@ -14,5 +26,4 @@ stored /gift-codes
 other  /intel
 other  /intel?type=players
 other  /intel?type=alliances
-other  /privacy
 signedin /account

@@ -80,7 +80,9 @@ public sealed class SnapshotJob(
             foreach (
                 var e in Intel.Targets.TargetSelection.Pick(
                     await targets.TrackedAsync(Intel.Targets.TargetKind.Alliance, ct).ConfigureAwait(false),
-                    catalog.Current(Intel.Targets.TargetSettings.TrackedAlliancesCap)
+                    catalog.Current(Intel.Targets.TargetSettings.TrackedAlliancesCap),
+                    utc,
+                    catalog.Current(Intel.Targets.TargetSettings.UnstoredGraceDays)
                 )
             )
             {
@@ -94,13 +96,17 @@ public sealed class SnapshotJob(
             targetPlayers = Intel
                 .Targets.TargetSelection.Pick(
                     await targets.TrackedAsync(Intel.Targets.TargetKind.Player, ct).ConfigureAwait(false),
-                    catalog.Current(Intel.Targets.TargetSettings.TrackedPlayersCap)
+                    catalog.Current(Intel.Targets.TargetSettings.TrackedPlayersCap),
+                    utc,
+                    catalog.Current(Intel.Targets.TargetSettings.UnstoredGraceDays)
                 )
                 .ToList();
             targetKingdoms = Intel
                 .Targets.TargetSelection.Pick(
                     await targets.TrackedAsync(Intel.Targets.TargetKind.Kingdom, ct).ConfigureAwait(false),
-                    catalog.Current(Intel.Targets.TargetSettings.TrackedKingdomsCap)
+                    catalog.Current(Intel.Targets.TargetSettings.TrackedKingdomsCap),
+                    utc,
+                    catalog.Current(Intel.Targets.TargetSettings.UnstoredGraceDays)
                 )
                 .ToList();
         }
