@@ -35,6 +35,7 @@
     <None Update="Fixtures\*.json" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Fixtures\*.html" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Fixtures\*.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Budget\*.json" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Speed\ceilings.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\docs\ops\flaky-tests.md" Link="flaky-tests.md" CopyToOutputDirectory="PreserveNewest" />
     <None Update="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />

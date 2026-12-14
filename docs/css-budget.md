@@ -2,7 +2,7 @@
 
 `app.css` and `admin.css` are built from `wwwroot/css/v2/app` and `wwwroot/css/v2/admin` (files joined in file-name order) by the `BuildSiteCss` MSBuild target, whose code is `Kingshot-Utils/Build/SiteCss.cs`. The same step writes `app.min.css` and `admin.min.css`, the same rules without comments or spare whitespace; those are the files the layouts serve. The readable files stay because the tests read them. Never hand-edit any of the four: edit a source, build, commit the output.
 
-`BudgetTests` holds the numbers. All of them are test constants; nothing a visitor or owner can set depends on them.
+The page-level byte budget (gzip, per route) is in [performance-budget.md](performance-budget.md). `BudgetTests` holds the numbers. All of them are test constants; nothing a visitor or owner can set depends on them.
 
 ## Where it stands
 

@@ -1,0 +1,13 @@
+{
+  "slackPercent": 10,
+  "ratchetPercent": 25,
+  "minSlackBytes": 256,
+  "lowData": { "totalGzipRatioOfNormal": 0.97 },
+  "routes": {
+    "/privacy": { "htmlGzip": 12251, "cssGzip": 26273, "jsGzip": 16080, "fontPreloadBytes": 75024 },
+    "/signin": { "htmlGzip": 4924, "cssGzip": 26273, "jsGzip": 12595, "fontPreloadBytes": 75024 },
+    "/": { "htmlGzip": 5783, "cssGzip": 26273, "jsGzip": 16080, "fontPreloadBytes": 75024 },
+    "/intel": { "htmlGzip": 5976, "cssGzip": 26273, "jsGzip": 18308, "fontPreloadBytes": 75024 },
+    "/players/183828662": { "htmlGzip": 11549, "cssGzip": 26273, "jsGzip": 16628, "fontPreloadBytes": 75024 }
+  }
+}

@@ -1,11 +1,21 @@
 @using Kingshot_Utils.Components
 @using Kingshot_Utils.Features.Entry.Controllers
+@using Kingshot_Utils.Features.LowData
 @using Kingshot_Utils.Features.Shell
 @model AppearanceVm
 @{
     ViewData["Title"] = L["Nav.Appearance"].Value;
     ViewData[PageWidth.Key] = PageWidth.Reading;
     var current = System.Globalization.CultureInfo.CurrentUICulture.Name;
+    // Low-data: the cuts the owner has switched on, as words (shown whatever the choice, so a visitor knows what "on" does).
+    var lowCuts = new List<string>();
+    if (Model.LowData is { } lowVm)
+    {
+        if (lowVm.Images) { lowCuts.Add(L["Appearance.LowData.Cut.Images"].Value); }
+        if (lowVm.Fonts) { lowCuts.Add(L["Appearance.LowData.Cut.Fonts"].Value); }
+        if (lowVm.Motion) { lowCuts.Add(L["Appearance.LowData.Cut.Motion"].Value); }
+        if (lowVm.PollMultiplier > 1) { lowCuts.Add(L["Appearance.LowData.Cut.Polling"].Value); }
+    }
 }
 <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Nav.Appearance"].Value, L["Appearance.Lede"].Value)' />
 
@@ -33,6 +43,43 @@
             <k-button type="submit" kind="filled">@L["Studio.Apply"]</k-button>
         </form>
     </k-card>
+
+    @if (Model.LowData is { } low)
+    {
+        <k-card kind="glass" class="k-appearance-sec" id="lowdata" aria-labelledby="appearance-lowdata">
+            <h2 class="k-appearance-title" id="appearance-lowdata">@L["Appearance.LowData.Title"]</h2>
+            <p class="k-appearance-note">@L["Appearance.LowData.Lede"]</p>
+            <form method="post" action="@Url.Content("~/lowdata")" class="k-appearance-lang" data-lowdata-form>
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="returnUrl" value="~/appearance#lowdata" />
+                <fieldset class="k-appearance-set">
+                    <legend class="k-sr">@L["Appearance.LowData.Title"]</legend>
+                    <label class="k-appearance-opt">
+                        <input type="radio" name="mode" value="auto" checked="@(low.Chosen == LowDataMode.Auto)" />
+                        <span>@L["Appearance.LowData.Auto"]</span>
+                    </label>
+                    <label class="k-appearance-opt">
+                        <input type="radio" name="mode" value="on" checked="@(low.Chosen == LowDataMode.On)" />
+                        <span>@L["Appearance.LowData.On"]</span>
+                    </label>
+                    <label class="k-appearance-opt">
+                        <input type="radio" name="mode" value="off" checked="@(low.Chosen == LowDataMode.Off)" />
+                        <span>@L["Appearance.LowData.Off"]</span>
+                    </label>
+                </fieldset>
+                <k-button type="submit" kind="filled">@L["Studio.Apply"]</k-button>
+            </form>
+            <p class="k-appearance-note" role="status" data-lowdata-now="@(low.On ? "on" : "off")">@(low.On ? L["Appearance.LowData.Now.On"].Value : L["Appearance.LowData.Now.Off"].Value)</p>
+            @if (low.DeviceAsking)
+            {
+                <p class="k-appearance-note" data-lowdata-device>@L["Appearance.LowData.DeviceAsking"]</p>
+            }
+            @if (lowCuts.Count > 0)
+            {
+                <p class="k-appearance-note" data-lowdata-cuts>@L["Appearance.LowData.Applied", string.Join(L["Appearance.LowData.Separator"].Value, lowCuts)]</p>
+            }
+        </k-card>
+    }
 
     <k-card kind="glass" class="k-appearance-sec" aria-labelledby="appearance-device">
         <h2 class="k-appearance-title" id="appearance-device">@L["Appearance.DeviceTitle"]</h2>

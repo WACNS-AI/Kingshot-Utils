@@ -3890,6 +3890,20 @@
   <data name="Appearance.Language" xml:space="preserve"><value>اللغة</value></data>
   <data name="Appearance.DeviceTitle" xml:space="preserve"><value>هذا الجهاز</value></data>
   <data name="Appearance.DeviceNone" xml:space="preserve"><value>لم يتذكّر هذا الجهاز مملكة بعد. يتذكّر آخر مملكة تشاهدها.</value></data>
+  <data name="Appearance.LowData.Title" xml:space="preserve"><value>وضع توفير البيانات</value></data>
+  <data name="Appearance.LowData.Lede" xml:space="preserve"><value>يوفّر بيانات الجوال والبطارية: صور أقل، وخطوط جهازك نفسه، وخلفية ثابتة، وفحص أبطأ للتحديثات. يتغيّر هذا على هذا الجهاز فقط.</value></data>
+  <data name="Appearance.LowData.Auto" xml:space="preserve"><value>تلقائي (اتبع موفّر البيانات في جهازي)</value></data>
+  <data name="Appearance.LowData.On" xml:space="preserve"><value>مفعّل دائماً</value></data>
+  <data name="Appearance.LowData.Off" xml:space="preserve"><value>متوقف دائماً</value></data>
+  <data name="Appearance.LowData.Now.On" xml:space="preserve"><value>وضع توفير البيانات مفعّل الآن.</value></data>
+  <data name="Appearance.LowData.Now.Off" xml:space="preserve"><value>وضع توفير البيانات متوقف الآن.</value></data>
+  <data name="Appearance.LowData.DeviceAsking" xml:space="preserve"><value>جهازك يطلب من المواقع توفير البيانات.</value></data>
+  <data name="Appearance.LowData.Applied" xml:space="preserve"><value>عند تفعيله: {0}.</value></data>
+  <data name="Appearance.LowData.Separator" xml:space="preserve"><value>، </value></data>
+  <data name="Appearance.LowData.Cut.Images" xml:space="preserve"><value>لا تُحمَّل الصور (تبقى الأسماء والأحرف الأولى)</value></data>
+  <data name="Appearance.LowData.Cut.Fonts" xml:space="preserve"><value>تُستخدم خطوط جهازك</value></data>
+  <data name="Appearance.LowData.Cut.Motion" xml:space="preserve"><value>تبقى الخلفية ثابتة ولا تتحرك الصفحات عند الانتقال</value></data>
+  <data name="Appearance.LowData.Cut.Polling" xml:space="preserve"><value>تُفحص التحديثات بوتيرة أقل، ولا تُفحص والتبويب مخفي</value></data>
   <data name="Admin.Settings.CodesTabBadge" xml:space="preserve"><value>العدّاد على تبويب الهدايا</value></data>
   <data name="Admin.Settings.CodesTabBadgeHelp" xml:space="preserve"><value>اعرض عدد رموز الهدايا الجديدة على تبويب الهدايا.</value></data>
   <data name="Admin.Settings.CodesBadgeFreshHours" xml:space="preserve"><value>يُعدّ الرمز جديدًا لمدة (ساعات)</value></data>
@@ -5217,6 +5231,21 @@
   <data name="Settings.Changelog.PageSizeHelp" xml:space="preserve"><value>عدد المدخلات التي تعرضها صفحة ما الجديد دفعة واحدة.</value></data>
   <data name="Settings.Changelog.CacheSeconds" xml:space="preserve"><value>تخزين النقاط المؤقت</value></data>
   <data name="Settings.Changelog.CacheSecondsHelp" xml:space="preserve"><value>المدة التي تُحفظ فيها قائمة المدخلات الحديثة في الذاكرة للنقاط. القيمة 0 تقرؤها في كل صفحة.</value></data>
+  <data name="Settings.GroupName.lowdata" xml:space="preserve"><value>وضع توفير البيانات</value></data>
+  <data name="Settings.LowData.Enabled" xml:space="preserve"><value>تفعيل وضع توفير البيانات</value></data>
+  <data name="Settings.LowData.EnabledHelp" xml:space="preserve"><value>يُظهر بطاقة توفير البيانات في صفحة المظهر ويتيح استخدامها للزوار وللأجهزة التي ترسل Save-Data. عند الإيقاف تتوقف كل التخفيضات أدناه.</value></data>
+  <data name="Settings.LowData.DefaultMode" xml:space="preserve"><value>الوضع للجهاز الذي لم يختر</value></data>
+  <data name="Settings.LowData.DefaultModeHelp" xml:space="preserve"><value>off: لا يعمل إلا باختيار الزائر. auto: يعمل على الأجهزة التي ترسل Save-Data. on: يعمل لكل من لم يختر الإيقاف.</value></data>
+  <data name="Settings.LowData.CutImages" xml:space="preserve"><value>تقليل الصور</value></data>
+  <data name="Settings.LowData.CutImagesHelp" xml:space="preserve"><value>في وضع توفير البيانات لا تُحمَّل صور الحسابات وفنون اللعبة وأيقونات الأبطال وصور الملفات؛ تبقى الأحرف الأولى والأسماء. يبقى شعار الموقع ورمز QR للتسجيل.</value></data>
+  <data name="Settings.LowData.CutFonts" xml:space="preserve"><value>تقليل الخطوط</value></data>
+  <data name="Settings.LowData.CutFontsHelp" xml:space="preserve"><value>في وضع توفير البيانات لا تُحمَّل ملفات خطوط الموقع مسبقاً ولا تُستخدم، وتُستخدم خطوط الجهاز.</value></data>
+  <data name="Settings.LowData.CutMotion" xml:space="preserve"><value>تقليل الحركة</value></data>
+  <data name="Settings.LowData.CutMotionHelp" xml:space="preserve"><value>في وضع توفير البيانات تبقى الخلفية ثابتة (غير مخفية) ولا تُحمَّل سكربتات الانتقال بين الصفحات.</value></data>
+  <data name="Settings.LowData.PollMultiplier" xml:space="preserve"><value>إبطاء فحص التحديثات (مرات)</value></data>
+  <data name="Settings.LowData.PollMultiplierHelp" xml:space="preserve"><value>في وضع توفير البيانات تفحص الصفحات التي تنتظر بيانات بوتيرة أقل بهذا العدد من المرات (1 تعني لا تغيير).</value></data>
+  <data name="Settings.LowData.PauseHiddenPolling" xml:space="preserve"><value>إيقاف الفحص والتبويب مخفي</value></data>
+  <data name="Settings.LowData.PauseHiddenPollingHelp" xml:space="preserve"><value>في وضع توفير البيانات لا تفحص الصفحة التي تنتظر بيانات أثناء وجود تبويبها في الخلفية.</value></data>
   <data name="Changelog.Title" xml:space="preserve"><value>ما الجديد</value></data>
   <data name="Changelog.Lede" xml:space="preserve"><value>ما تغيّر في الموقع، الأحدث أولًا.</value></data>
   <data name="Changelog.Empty" xml:space="preserve"><value>لا شيء هنا بعد. عد إلينا قريبًا.</value></data>
@@ -6423,6 +6452,10 @@
   <data name="Privacy.Store.cookie_theme.What" xml:space="preserve"><value>المظهر الذي اخترته (نهاري، ليلي وغيره).</value></data>
   <data name="Privacy.Store.cookie_theme.Why" xml:space="preserve"><value>لعرض الموقع بمظهرك.</value></data>
   <data name="Privacy.Store.cookie_theme.Remove" xml:space="preserve"><value>امسح ملفات تعريف الارتباط في متصفحك.</value></data>
+  <data name="Privacy.Store.cookie_lowdata.Name" xml:space="preserve"><value>ملف توفير البيانات</value></data>
+  <data name="Privacy.Store.cookie_lowdata.What" xml:space="preserve"><value>هل شغّلت وضع توفير البيانات أو أوقفته على هذا الجهاز.</value></data>
+  <data name="Privacy.Store.cookie_lowdata.Why" xml:space="preserve"><value>لعرض الموقع بصور وخطوط أقل كما اخترت.</value></data>
+  <data name="Privacy.Store.cookie_lowdata.Remove" xml:space="preserve"><value>امسح ملفات تعريف الارتباط في متصفحك، أو اختر تلقائي في صفحة المظهر.</value></data>
   <data name="Privacy.Store.cookie_seen.Name" xml:space="preserve"><value>ملف ما الجديد</value></data>
   <data name="Privacy.Store.cookie_seen.What" xml:space="preserve"><value>ما رأيته من الجديد عندما لا تكون مسجّل الدخول.</value></data>
   <data name="Privacy.Store.cookie_seen.Why" xml:space="preserve"><value>لإظهار نقطة على الجديد فقط.</value></data>

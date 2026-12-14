@@ -6,12 +6,14 @@
 // per page load. Its text for "not found" and "unavailable" comes from the notice itself.
 import { UPDATING, enableReload, showStalled } from "./pending.js";
 import { swapMain } from "./swap.js";
+import { multiplier, pauseHidden } from "./lowdata.js";
 
 const MAX_AUTO_SWAPS = 5;
 let autoSwaps = 0;
 let polling = false;
 let pollTimer = null;
 let currentRun = null; // the one poller that may act; a reply that comes back for an older one is ignored
+let visibleListener = null; // low-data mode: waiting for the tab to come back before the next check
 
 function intAttr(el, name, fallback, min, max) {
     const n = parseInt(el.getAttribute(name), 10);
@@ -21,6 +23,10 @@ function intAttr(el, name, fallback, min, max) {
 export function stopPolling() {
     polling = false;
     currentRun = null;
+    if (visibleListener !== null) {
+        document.removeEventListener("visibilitychange", visibleListener);
+        visibleListener = null;
+    }
     if (pollTimer !== null) {
         clearTimeout(pollTimer);
         pollTimer = null;
@@ -41,10 +47,35 @@ function pollLater(run) {
     if (!polling || run !== currentRun) {
         return;
     }
+    if (waitWhileHidden(run)) {
+        return;
+    }
     pollTimer = setTimeout(() => {
         pollTimer = null;
+        // The tab may have been hidden since the timer was armed: check again before asking.
+        if (waitWhileHidden(run)) {
+            return;
+        }
         pollOnce(run);
     }, run.seconds * 1000);
+}
+
+// Low-data mode: a hidden tab asks nothing; the next check is armed when it is shown again. True when it is waiting.
+function waitWhileHidden(run) {
+    if (!pauseHidden() || !document.hidden) {
+        return false;
+    }
+    if (visibleListener === null) {
+        visibleListener = () => {
+            if (!document.hidden) {
+                document.removeEventListener("visibilitychange", visibleListener);
+                visibleListener = null;
+                pollLater(run);
+            }
+        };
+        document.addEventListener("visibilitychange", visibleListener);
+    }
+    return true;
 }
 
 export function startPolling() {
@@ -56,12 +87,14 @@ export function startPolling() {
         return;
     }
     polling = true;
+    // Low-data mode: check less often (the delay grows, the number of checks shrinks, so the total wait is about the same).
+    const slower = multiplier();
     currentRun = {
         notice,
         key: notice.getAttribute("data-fetching-key"),
         updating: notice.hasAttribute("data-refresh-result"),
-        seconds: intAttr(notice, "data-poll-seconds", 2, 1, 30),
-        max: intAttr(notice, "data-poll-max", 30, 1, 120),
+        seconds: intAttr(notice, "data-poll-seconds", 2, 1, 30) * slower,
+        max: slower > 1 ? Math.max(5, Math.ceil(intAttr(notice, "data-poll-max", 30, 1, 120) / slower)) : intAttr(notice, "data-poll-max", 30, 1, 120),
         tries: 0,
         statusErrors: 0,
         pageFailures: 0
