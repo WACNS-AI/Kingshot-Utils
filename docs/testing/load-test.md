@@ -102,6 +102,7 @@ Settings (environment variables; defaults are the ruling's marks):
 | `PASS_MIN_SIGNIN_RATE` | 0.99 | Successful test sign-ins |
 | `PASS_MIN_LANGUAGE_RATE` | 0.99 | Pages that came back in the visitor's language (`<html lang>`) |
 | `PASS_MIN_WALL_RATE` | 0.99 | Wall checks that answered 302 to `/signin?returnUrl=...` |
+| `PASS_MAX_HOST_CPU_AVG`, `PASS_MAX_HOST_CPU_PEAK`, `PASS_HOST_CPU_PEAK_PERCENTILE` | 80, 95, 90 | Whole server processor: the average of the samples, and the peak read as the 90th percentile of the samples (the busiest single sample is shown, not marked) |
 | `PASS_MAX_APP_MEM_PERCENT` | 80 | `app-staging` peak memory, of its limit |
 | `PASS_MAX_HOST_CPU_AVG`, `PASS_MAX_HOST_CPU_PEAK` | 80, 95 | Whole-server processor, percent |
 | `PASS_MIN_FREE_MB` | 1024 | Lowest available server memory |

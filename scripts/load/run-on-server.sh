@@ -26,7 +26,8 @@ ACCOUNTS_FILE=${ACCOUNTS_FILE:-$COMPOSE_DIR/load-accounts.txt}   # "email:passwo
 REQUIRE_SIGNED_IN=${REQUIRE_SIGNED_IN:-1}  # 1: stop when there is no accounts file (behind the sign-in wall a signed-out run reads almost nothing); 0 allows it
 PASS_MAX_APP_MEM_PERCENT=${PASS_MAX_APP_MEM_PERCENT:-80}   # app-staging's peak memory, as a share of its container limit
 PASS_MAX_HOST_CPU_AVG=${PASS_MAX_HOST_CPU_AVG:-80}         # the whole server's processor, average of the samples, percent
-PASS_MAX_HOST_CPU_PEAK=${PASS_MAX_HOST_CPU_PEAK:-95}       # ... and the busiest sample
+PASS_MAX_HOST_CPU_PEAK=${PASS_MAX_HOST_CPU_PEAK:-95}       # ... and its peak, read as a high percentile of the samples (below)
+PASS_HOST_CPU_PEAK_PERCENTILE=${PASS_HOST_CPU_PEAK_PERCENTILE:-90} # which percentile is the peak: one short burst cannot fail a run, a spike that lasts can
 PASS_MIN_FREE_MB=${PASS_MIN_FREE_MB:-1024}                 # the server's lowest available memory during the run
 PASS_MAX_LIVE_HEALTH_MS=${PASS_MAX_LIVE_HEALTH_MS:-1000}   # the live site's slowest /healthz answer during the run
 # k6's own marks (PASS_MAX_ERROR_RATE, PASS_MAX_REFUSED_RATE, PASS_P95_STORED_MS, PASS_P95_ANY_MS, PASS_MIN_SIGNIN_RATE,
@@ -201,7 +202,12 @@ else
   ok() { awk -v v="$1" -v l="$2" 'BEGIN { print (v <= l) ? 1 : 0 }'; }
   verdict "app-staging peak memory" "${app_mem_max} MB = ${app_mem_pct}% of its limit" "at most ${PASS_MAX_APP_MEM_PERCENT}%" "$(ok "$app_mem_pct" "$PASS_MAX_APP_MEM_PERCENT")"
   verdict "server processor, average" "${cpu_avg}%" "at most ${PASS_MAX_HOST_CPU_AVG}%" "$(ok "$cpu_avg" "$PASS_MAX_HOST_CPU_AVG")"
-  verdict "server processor, busiest sample" "${cpu_max}%" "at most ${PASS_MAX_HOST_CPU_PEAK}%" "$(ok "$cpu_max" "$PASS_MAX_HOST_CPU_PEAK")"
+  # Two tiers (owner ruling 2026-12-14): the sustained average, and a peak read as a high percentile of the samples (nearest
+  # rank), so a single 3 s burst does not fail a run but a spike that lasts does. The busiest single sample is shown, not marked.
+  cpu_peak=$(awk '{ print $4 }' "$work/samples.txt" | sort -g | awk -v q="$PASS_HOST_CPU_PEAK_PERCENTILE" '{ v[NR] = $1 }
+    END { r = int((q / 100) * NR + 0.999999); if (r < 1) r = 1; if (r > NR) r = NR; printf "%.1f", v[r] }')
+  verdict "server processor, ${PASS_HOST_CPU_PEAK_PERCENTILE}th percentile" "${cpu_peak}%" "at most ${PASS_MAX_HOST_CPU_PEAK}%" "$(ok "$cpu_peak" "$PASS_MAX_HOST_CPU_PEAK")"
+  echo "  info  server processor, busiest single sample: ${cpu_max}% (not a mark)"
   verdict "server lowest available memory" "${avail_min} MB" "at least ${PASS_MIN_FREE_MB} MB" "$([ "$avail_min" -ge "$PASS_MIN_FREE_MB" ] && echo 1 || echo 0)"
   if [ -n "$live_ip" ]; then
     verdict "live site /healthz, slowest" "${live_max} ms, ${live_bad} unanswered" "at most ${PASS_MAX_LIVE_HEALTH_MS} ms, none unanswered" "$([ "$live_bad" -eq 0 ] && [ "$live_max" -le "$PASS_MAX_LIVE_HEALTH_MS" ] && echo 1 || echo 0)"

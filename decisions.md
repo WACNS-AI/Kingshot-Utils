@@ -18,6 +18,14 @@
 - Rejected: a database column for the choice (a migration for a per-device preference); a page-size cap in low-data
   mode (there is no single paging choke point; left as a follow-up); a second stopwatch test beside the Speed suite.
 - Why: a visitor on a metered phone should be able to turn the heavy parts off, and a page should not quietly get heavier.
+## 2026-12-14 · Load test processor marks: a sustained average and a high-percentile peak
+- Decided by: the owner
+- What: the load test's server processor check has two tiers. The average of the samples must stay at or below 80% (sustained
+  load), and the peak, read as the 90th percentile of the 3-second samples, at or below 95%. The busiest single sample is
+  printed for information and does not fail the run. Both limits and the percentile are variables of `run-on-server.sh`.
+- Why: an average alone hides dangerous spikes; a single raw peak fails a run over a harmless one-sample burst. The first clean
+  300-visitor run (2026-12-14) passed every visitor-facing mark with the average at 61% but one sample at 99.9%.
+- Rejected: average only; the raw busiest sample as the mark.
 
 ## 2026-12-14 · Stage 1 load test: the pass marks
 - Decided by: me, proposed for the owner's acceptance (the stage 1 plan says the marks are set when the test is written)
