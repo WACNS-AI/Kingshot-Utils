@@ -370,5 +370,10 @@ public sealed class PushPipelineTests
         Assert.False(s.HasCookie(UserSession.UserCookie));
         Assert.Equal(1, await store.CountForUserAsync(user));
         Assert.False(await store.RemoveByEndpointAsync(user, "https://fcm.googleapis.com/fcm/send/laptop", CancellationToken.None)); // already gone
+        var audit = await f.Services.GetRequiredService<Kingshot_Utils.Audit.AuditLog>()
+            .SearchAsync(new Kingshot_Utils.Audit.AuditQuery(Action: "auth.signout"), Kingshot_Utils.Paging.KeysetRequest.FirstPage(50));
+        var row = Assert.Single(audit.Rows);
+        Assert.Contains("pushEndpoint=***", row.Details); // the endpoint is a secret send address and never lands in the audit log
+        Assert.DoesNotContain("fcm.googleapis.com", row.Details!, StringComparison.Ordinal);
     }
 }

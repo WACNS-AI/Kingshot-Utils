@@ -42,6 +42,9 @@ public class PushServiceWorkerScriptTests
     public void Signing_out_sends_the_browsers_push_endpoint_with_the_form() => RunPage("signout-with");
 
     [NodeFact]
+    public void A_double_click_on_sign_out_still_sends_the_endpoint_once() => RunPage("signout-twice");
+
+    [NodeFact]
     public void Signing_out_without_a_subscription_just_submits() => RunPage("signout-none");
 
     private static void RunPage(string mode)

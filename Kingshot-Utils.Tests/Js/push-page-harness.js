@@ -1,6 +1,6 @@
 // Runs the page scripts of web push in a stub browser: argv[2] = wwwroot/js/k, argv[3] = mode.
 //   refused-<status>: notify-push.js on a granted page whose browser already holds a subscription; the server answers the re-post with <status>.
-//   signout-with / signout-none: the sign-out handler of pwa.js with and without a browser subscription.
+//   signout-with / signout-none / signout-twice: the sign-out handler of pwa.js with and without a browser subscription, and a double click.
 const vm = require('vm');
 const fs = require('fs');
 const path = require('path');
@@ -56,7 +56,7 @@ async function notifyPush(status) {
   return { shown, status: statusEl.hidden ? '' : statusEl.textContent };
 }
 
-async function signOut(withSub) {
+async function signOut(withSub, clicks = 1) {
   const listeners = {};
   const appended = [];
   const form = {
@@ -79,7 +79,9 @@ async function signOut(withSub) {
   };
   ctx.window = ctx;
   vm.runInNewContext(fs.readFileSync(path.join(dir, 'pwa.js'), 'utf8'), ctx);
-  await listeners.submit({ target: form, preventDefault() { prevented++; } });
+  const runs = [];
+  for (let i = 0; i < clicks; i++) runs.push(listeners.submit({ target: form, preventDefault() { prevented++; } }));
+  await Promise.all(runs);
   return { prevented, submitted: form.submitted, appended };
 }
 
@@ -100,6 +102,10 @@ async function signOut(withSub) {
     const r = await signOut(true);
     ok(r.prevented === 1 && r.submitted === 1, 'the form is held once, then submitted');
     ok(r.appended.length === 1 && r.appended[0].name === 'pushEndpoint' && r.appended[0].value === 'https://fcm.googleapis.com/mine', 'the endpoint rides along');
+  } else if (mode === 'signout-twice') {
+    const r = await signOut(true, 2);
+    ok(r.prevented === 2, 'the second click is held too, so the form never posts without the endpoint');
+    ok(r.submitted === 1 && r.appended.length === 1, 'one submit with the endpoint, got ' + r.submitted + '/' + r.appended.length);
   } else if (mode === 'signout-none') {
     const r = await signOut(false);
     ok(r.submitted === 1 && r.appended.length === 0, 'no subscription: plain submit');

@@ -9,9 +9,11 @@ addEventListener("beforeinstallprompt", (e) => {
 // Signing out takes this browser's push endpoint along, so the server drops the device and the old account's alerts stop here.
 addEventListener("submit", async (e) => {
     const form = e.target;
-    if (!form || form.tagName !== "FORM" || !(form.getAttribute("action") || "").endsWith("/signout") || form.dataset.pushChecked) return;
+    if (!form || form.tagName !== "FORM" || !(form.getAttribute("action") || "").endsWith("/signout")) return;
     if (!("serviceWorker" in navigator) || !("PushManager" in window)) return;
     e.preventDefault();
+    // A second click while the endpoint is looked up must not post the form without it.
+    if (form.dataset.pushChecked) return;
     form.dataset.pushChecked = "1";
     try {
         const wait = new Promise((resolve) => setTimeout(() => resolve(null), 1500));
@@ -25,5 +27,6 @@ addEventListener("submit", async (e) => {
             form.appendChild(input);
         }
     } catch {}
-    form.submit();
+    form.submit(); // submit() fires no submit event, so this handler does not run again
+    delete form.dataset.pushChecked; // a page restored from the back cache can sign out again
 });
