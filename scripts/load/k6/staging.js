@@ -28,6 +28,7 @@ const MAX_REFUSED_RATE = num('PASS_MAX_REFUSED_RATE', 0.01);
 const P95_STORED_MS = int('PASS_P95_STORED_MS', 800);
 const P95_ANY_MS = int('PASS_P95_ANY_MS', 2000);
 const MIN_SIGNIN_RATE = num('PASS_MIN_SIGNIN_RATE', 0.99);
+const MIN_LANGUAGE_RATE = num('PASS_MIN_LANGUAGE_RATE', 0.99);
 
 function int(name, fallback) {
   const v = parseInt(__ENV[name], 10);
@@ -68,6 +69,7 @@ const errors = new Rate('site_errors'); // 5xx or no answer
 const refused = new Rate('site_refused'); // 429: the site's own rate limit, which means the test is measuring the limit
 const badStatus = new Rate('site_unexpected_status'); // 4xx other than 429: a wrong path in pages.txt, or a lost sign-in
 const signinOk = new Rate('signin_ok');
+const languageOk = new Rate('language_ok'); // a 200 page came back in the visitor's language (<html lang="ar..." or "en...")
 const storedMs = new Trend('stored_page_ms', true);
 const anyMs = new Trend('any_page_ms', true);
 const pageViews = new Counter('page_views');
@@ -94,6 +96,7 @@ export const options = {
       site_unexpected_status: [`rate<${MAX_ERROR_RATE}`],
       stored_page_ms: [`p(95)<${P95_STORED_MS}`],
       any_page_ms: [`p(95)<${P95_ANY_MS}`],
+      language_ok: [`rate>${MIN_LANGUAGE_RATE}`],
     },
     SIGNED_IN_ON ? { signin_ok: [`rate>${MIN_SIGNIN_RATE}`] } : {}
   ),
@@ -194,6 +197,10 @@ export default function () {
   if (!isRefused && !isError) {
     anyMs.add(res.timings.duration);
     if (page.cls === 'stored') storedMs.add(res.timings.duration);
+  }
+  if (res.status === 200) {
+    const m = /<html[^>]*\slang="([a-zA-Z]+)/.exec(String(res.body));
+    languageOk.add(!!m && m[1].toLowerCase() === (visitor.arabic ? 'ar' : 'en'));
   }
   check(res, { 'page answered': (r) => r.status > 0 && r.status < 500 });
   sleep(THINK_MIN + Math.random() * Math.max(0, THINK_MAX - THINK_MIN));

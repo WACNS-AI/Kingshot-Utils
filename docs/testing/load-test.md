@@ -16,7 +16,8 @@ health read (below). The pass marks are in `decisions.md`, entry "2026-12-14 · 
 - ramps to 300 visitors over 20 s, holds 60 s, ramps down over 10 s (about two minutes in all);
 - every visitor reads a random page from `scripts/load/k6/pages.txt` every 1 to 3 seconds. The list is the busiest pages: Home,
   kingdoms, KvK, schedule, gift codes, intel (all, players, alliances), privacy; and, for signed-in visitors, the account
-  page. Only current addresses: the old ones (`/players`, `/alliances`, `/plans`, `/scout`) are legacy redirects;
+  page. Only current addresses: the old ones (`/players`, `/alliances`, `/scout`) are legacy redirects, and `/plans` is one
+  whenever the plans page is off;
 - half the visitors read Arabic and half English, by setting the site's language cookie (`.AspNetCore.Culture`);
 - with an accounts file, 30% of the visitors sign in through the password sign-in first (one sign-in each, then they keep
   their cookie); without it, everybody is signed out and the run says so;
@@ -50,13 +51,16 @@ start.
    `/healthz` with its database, is marked STAGING, and that k6 parses the script.
 3. **Signed-in visitors (optional but expected for the exit check).** There is no staging-only test account feature, so:
    - On staging (behind Cloudflare Access), turn on password sign-in and sign-up in admin if they are off, and create
-     three or four test accounts (any name, an address you control or `@example.invalid`, a long random password).
+     ten test accounts (any name, an address you control or `@example.invalid`, a long random password).
    - On the server, write them to `/opt/kingshot/load-accounts.txt`, one `email:password` per line, `chmod 600`, owner root.
      The file is never in the repository, never printed, and is copied to a temporary folder only for the run.
    - Set `REQUIRE_SIGNED_IN=1` to make the run refuse to start without the file.
-   Several accounts matter: the rate limit counts a signed-in visitor by account, not by address.
+   Ten accounts matter: the rate limit counts a signed-in visitor by account, not by address. With the defaults about 90
+   visitors sign in, so ten accounts share about 9 visitors each (about 270 requests a minute per account, under the
+   raised limits below); with three or four accounts the per-account limit is crossed and the run fails on 429s.
 4. **Raise staging's rate limits for the run** (staging only, in its admin, Settings, "Limits and deadlines": the two
-   request limits per visitor and per address to their maximums, as in `docs/ops/load-baseline.md`). The run reports
+   request limits per visitor and per address to their maximums, as in `docs/ops/load-baseline.md`, and "Searches per
+   visitor per minute" to its maximum, 1200, because three of the pages are the search page). The run reports
    answers refused with 429 as their own mark; if it fails on that mark, the test measured the limit, not the pages. The
    weekly refresh of staging from the backup puts the limits back.
 5. Check there is nothing else heavy running (a backup, a restore drill). The script stops with exit 2 when the server has
@@ -82,6 +86,7 @@ Settings (environment variables; defaults are the ruling's marks):
 | `PASS_MAX_REFUSED_RATE` | 0.01 | 429 answers |
 | `PASS_P95_STORED_MS`, `PASS_P95_ANY_MS` | 800, 2000 | Response time, 95th percentile |
 | `PASS_MIN_SIGNIN_RATE` | 0.99 | Successful test sign-ins |
+| `PASS_MIN_LANGUAGE_RATE` | 0.99 | Pages that came back in the visitor's language (`<html lang>`) |
 | `PASS_MAX_APP_MEM_PERCENT` | 80 | `app-staging` peak memory, of its limit |
 | `PASS_MAX_HOST_CPU_AVG`, `PASS_MAX_HOST_CPU_PEAK` | 80, 95 | Whole-server processor, percent |
 | `PASS_MIN_FREE_MB` | 1024 | Lowest available server memory |
@@ -96,6 +101,8 @@ If the live site's health mark is missed, stop and lower `VUS` before anything e
 - `site_errors`, `site_refused`, `site_unexpected_status`: shares of page views (5xx or none; 429; other 4xx or a lost sign-in).
 - `stored_page_ms` and `any_page_ms`: response times in ms with the whole page read; the marks are on p(95).
 - `signin_ok`: shown only when an accounts file was used.
+- `language_ok`: share of 200 pages whose `<html lang>` matches the visitor's language, so a run that silently fell back to
+  English (Arabic switched off on staging, a cookie the site ignored) fails instead of passing as half Arabic.
 - Lines marked with a tick passed; an x is a crossed threshold. The server marks follow with PASS or FAIL each.
 - Record the run (date, commit from `/healthz`, visitors, result, anything surprising) in the stage 1 notes; the first run
   is a calibration, and a missed mark is first a site problem, only then a mark problem (a new `decisions.md` entry).

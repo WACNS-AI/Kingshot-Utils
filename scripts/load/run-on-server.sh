@@ -29,6 +29,7 @@ PASS_MAX_HOST_CPU_PEAK=${PASS_MAX_HOST_CPU_PEAK:-95}       # ... and the busiest
 PASS_MIN_FREE_MB=${PASS_MIN_FREE_MB:-1024}                 # the server's lowest available memory during the run
 PASS_MAX_LIVE_HEALTH_MS=${PASS_MAX_LIVE_HEALTH_MS:-1000}   # the live site's slowest /healthz answer during the run
 # k6's own marks (PASS_MAX_ERROR_RATE, PASS_MAX_REFUSED_RATE, PASS_P95_STORED_MS, PASS_P95_ANY_MS, PASS_MIN_SIGNIN_RATE,
+# PASS_MIN_LANGUAGE_RATE,
 # ARABIC_PERCENT, SIGNED_IN_PERCENT, THINK_MIN_S, THINK_MAX_S, SPREAD_ADDRESSES) are read by k6/staging.js; set them here
 # and they are passed through.
 
@@ -87,7 +88,7 @@ install -d -m 777 "$work/out"
 
 # Settings k6/staging.js reads, passed through when set.
 k6_env=(-e BASE_URL=http://app-staging:8080 -e VUS="$VUS" -e RAMP_UP="$RAMP_UP" -e HOLD="$HOLD" -e RAMP_DOWN="$RAMP_DOWN")
-for name in PASS_MAX_ERROR_RATE PASS_MAX_REFUSED_RATE PASS_P95_STORED_MS PASS_P95_ANY_MS PASS_MIN_SIGNIN_RATE \
+for name in PASS_MAX_ERROR_RATE PASS_MAX_REFUSED_RATE PASS_P95_STORED_MS PASS_P95_ANY_MS PASS_MIN_SIGNIN_RATE PASS_MIN_LANGUAGE_RATE \
   ARABIC_PERCENT SIGNED_IN_PERCENT THINK_MIN_S THINK_MAX_S SPREAD_ADDRESSES; do
   if [ -n "${!name:-}" ]; then k6_env+=(-e "$name=${!name}"); fi
 done
@@ -179,7 +180,7 @@ fi
 
 echo
 if [ "$k6_rc" -eq 0 ]; then
-  echo "  PASS  k6 thresholds (errors, refused answers, response time${accounts_args:+, sign-in}) all met"
+  echo "  PASS  k6 thresholds (errors, refused answers, response time, language${accounts_args:+, sign-in}) all met"
 elif [ "$k6_rc" -eq 99 ]; then
   echo "  FAIL  k6 thresholds crossed (see the lines marked with an x above)"; result=1
 else

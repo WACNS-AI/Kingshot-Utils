@@ -11,6 +11,8 @@
   - **Speed:** 95 of 100 views of pages that read stored data answer within 800 ms; 95 of 100 views of any page within
     2000 ms. Measured inside the server's network with the whole page read, so it excludes Cloudflare and the phone.
   - **Sign-in:** at least 99% of the test sign-ins succeed (when an accounts file is present).
+  - **Language:** at least 99% of the pages that answer 200 come back in the visitor's language (`<html lang>`), so the
+    Arabic half is really Arabic.
   - **Server, sampled every 3 s during the run:** `app-staging` peaks at 80% or less of its 1 GB limit; the whole
     server's processor averages 80% or less and no sample passes 95%; available memory never falls under 1 GB;
     the live site's `/healthz` never takes over 1000 ms or goes unanswered (so staging cannot hurt live).
@@ -18,7 +20,8 @@
     relax one without editing code; changing a default needs a new entry here.
 - First run is a calibration: if the Arm server misses a mark, fix the site first; relax a mark only by a new entry here.
 - Signed-in visitors: there was no staging-only test account, so the test signs in through the password sign-in with
-  accounts the owner creates on staging (kept in `/opt/kingshot/load-accounts.txt` on the server, never in the repository).
+  ten accounts the owner creates on staging (kept in `/opt/kingshot/load-accounts.txt` on the server, never in the
+  repository; fewer would cross the per-account rate limit).
   Staging's rate limits are raised there in admin for the run (as `docs/ops/load-baseline.md` does); the weekly refresh
   from the backup puts them back. Every visitor sends its own address in `X-Forwarded-For` (trusted from the compose network
   only), so the per-address limit sees many visitors, as on the live site.
