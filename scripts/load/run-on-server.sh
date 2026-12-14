@@ -2,6 +2,7 @@
 # Load test of the staging site (stage 1's exit check). Run it ON the Oracle server, never from a PC:
 #   sudo ./run-on-server.sh            run the test, print a summary, exit 0 on pass / 1 on fail / 2 when it could not start
 #   sudo ./run-on-server.sh --check    only check the setup and parse the k6 script (no load is sent)
+#   sudo ./run-on-server.sh --sample-only [N]   run only the server sampler for N seconds (default 8), print its lines; no load
 # It starts one short-lived k6 container (grafana/k6) on the compose network, limited to K6_CPUS processors and K6_MEMORY of
 # memory, and aims it at the app-staging container's address on that network (http://app-staging:8080): no Cloudflare, no
 # public address. While k6 runs it samples the server every SAMPLE_SECONDS: app-staging's memory and processor, the whole
@@ -37,7 +38,8 @@ mode=run
 case "${1:-}" in
   "") ;;
   --check) mode=check ;;
-  *) echo "usage: run-on-server.sh [--check]" >&2; exit 2 ;;
+  --sample-only) mode=sample; sample_for=${2:-8}; [[ "$sample_for" =~ ^[0-9]+$ ]] || { echo "usage: run-on-server.sh --sample-only [seconds]" >&2; exit 2; } ;;
+  *) echo "usage: run-on-server.sh [--check | --sample-only [seconds]]" >&2; exit 2 ;;
 esac
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 fail_setup() { echo "cannot start: $*" >&2; exit 2; }
@@ -83,7 +85,7 @@ if [ -f "$ACCOUNTS_FILE" ]; then
   install -m 600 "$ACCOUNTS_FILE" "$work/accounts.txt"   # private to this user (k6 runs as the same user); removed with $work; never printed
   accounts_args=(-v "$work/accounts.txt:/accounts.txt:ro" -e ACCOUNTS_FILE=/accounts.txt)
   accounts_note="signed out and signed in ($(grep -cv '^[[:space:]]*\(#\|$\)' "$work/accounts.txt" || true) accounts)"
-elif [ "$REQUIRE_SIGNED_IN" = 1 ]; then
+elif [ "$REQUIRE_SIGNED_IN" = 1 ] && [ "$mode" != sample ]; then
   fail_setup "no accounts file at $ACCOUNTS_FILE and REQUIRE_SIGNED_IN=1"
 fi
 install -d -m 700 "$work/out"
@@ -109,7 +111,7 @@ fi
 
 # ---- stop early when the server is already short of memory ----
 avail_mb=$(awk '/MemAvailable/ {printf "%d", $2 / 1024}' /proc/meminfo)
-[ "$avail_mb" -ge "$PASS_MIN_FREE_MB" ] || fail_setup "only $avail_mb MB of memory available before the run (needs $PASS_MIN_FREE_MB)"
+[ "$mode" = sample ] || [ "$avail_mb" -ge "$PASS_MIN_FREE_MB" ] || fail_setup "only $avail_mb MB of memory available before the run (needs $PASS_MIN_FREE_MB)"
 
 # ---- the sampler: one line per sample: epoch app_cpu% app_mem_mb host_cpu% mem_avail_mb live_health_ms (-1 = no answer) ----
 to_mb() { # "412.3MiB" -> 412.3
@@ -118,29 +120,49 @@ to_mb() { # "412.3MiB" -> 412.3
     printf "%.1f", n }'
 }
 cpu_times() { awk '/^cpu / { idle = $5 + $6; total = 0; for (i = 2; i <= NF; i++) total += $i; print total, idle }' /proc/stat; }
+# The sampler runs in a background subshell, so the script's `set -euo pipefail` must not apply inside it: one failed probe
+# (a bad awk, a docker hiccup, an empty read) would otherwise kill it before its first line, silently. Every probe is guarded; a
+# failed probe writes a line to $work/sampler.err and the sample still gets written with a safe value.
+sampler_note() { echo "$(date +%T) $*" >>"$work/sampler.err"; }
 sample_loop() {
-  read -r t0 i0 < <(cpu_times)
+  set +eu +o pipefail
+  local t0 i0 t1 i1 host_cpu stats app_cpu app_mem avail live out code
+  read -r t0 i0 < <(cpu_times) || true
   while :; do
     sleep "$SAMPLE_SECONDS"
-    read -r t1 i1 < <(cpu_times)
-    host_cpu=$(awk -v t0="$t0" -v i0="$i0" -v t1="$t1" -v i1="$i1" 'BEGIN { d = t1 - t0; printf "%.1f", d > 0 ? 100 * (1 - (i1 - i0) / d) : 0 }')
-    t0=$t1; i0=$i1
-    stats=$(docker stats --no-stream --format '{{.CPUPerc}} {{.MemUsage}}' "$staging_id" 2>/dev/null || true)
-    app_cpu=$(awk '{gsub("%", "", $1); print $1 + 0}' <<<"$stats")
-    app_mem=$(to_mb "$(awk '{print $2}' <<<"$stats")")
-    avail=$(awk '/MemAvailable/ {printf "%d", $2 / 1024}' /proc/meminfo)
+    read -r t1 i1 < <(cpu_times) || true
+    host_cpu=$(awk -v t0="${t0:-0}" -v i0="${i0:-0}" -v t1="${t1:-0}" -v i1="${i1:-0}" 'BEGIN { d = t1 - t0; v = (d > 0) ? 100 * (1 - (i1 - i0) / d) : 0; printf "%.1f", v }') || host_cpu=""
+    [ -n "$host_cpu" ] || { sampler_note "host cpu probe failed"; host_cpu=0; }
+    t0=${t1:-$t0}; i0=${i1:-$i0}
+    stats=$(docker stats --no-stream --format '{{.CPUPerc}} {{.MemUsage}}' "$staging_id" 2>&1) || { sampler_note "docker stats failed: ${stats:0:200}"; stats=""; }
+    app_cpu=$(awk '{gsub("%", "", $1); print $1 + 0}' <<<"$stats") || app_cpu=""
+    app_mem=$(to_mb "$(awk '{print $2}' <<<"$stats")") || app_mem=""
+    avail=$(awk '/MemAvailable/ {printf "%d", $2 / 1024}' /proc/meminfo) || avail=""
     live=-1
     if [ -n "$live_ip" ]; then
-      out=$(curl -s -o /dev/null -w '%{http_code} %{time_total}' --max-time 5 "http://$live_ip:8080/healthz" 2>/dev/null || true)
+      out=$(curl -s -o /dev/null -w '%{http_code} %{time_total}' --max-time 5 "http://$live_ip:8080/healthz" 2>/dev/null) || out=""
       code=${out%% *}
-      [ "$code" = 200 ] && live=$(awk -v s="${out##* }" 'BEGIN { printf "%d", s * 1000 }')
+      if [ "$code" = 200 ]; then live=$(awk -v s="${out##* }" 'BEGIN { printf "%d", s * 1000 }') || live=-1; fi
     fi
-    echo "$(date +%s) ${app_cpu:-0} ${app_mem:-0} $host_cpu $avail $live" >>"$work/samples.txt"
+    echo "$(date +%s) ${app_cpu:-0} ${app_mem:-0} $host_cpu ${avail:-0} $live" >>"$work/samples.txt" || sampler_note "could not write samples.txt"
   done
 }
 : >"$work/samples.txt"
-sample_loop &
+: >"$work/sampler.err"
+sample_loop 2>>"$work/sampler.err" &
 sampler_pid=$!
+
+if [ "$mode" = sample ]; then
+  echo "== sampler only: $sample_for s, one line per $SAMPLE_SECONDS s: epoch app_cpu% app_mem_mb host_cpu% mem_avail_mb live_health_ms"
+  sleep "$sample_for"
+  kill "$sampler_pid" 2>/dev/null || true
+  wait "$sampler_pid" 2>/dev/null || true
+  sampler_pid=""
+  cat "$work/samples.txt"
+  if [ -s "$work/sampler.err" ]; then echo "-- sampler messages:"; head -5 "$work/sampler.err"; fi
+  [ "$(wc -l <"$work/samples.txt")" -ge 1 ] || { echo "FAIL: the sampler wrote nothing" >&2; exit 1; }
+  exit 0
+fi
 
 # ---- the load ----
 set +e
@@ -161,6 +183,7 @@ echo "== server marks (during the run)"
 n=$(wc -l <"$work/samples.txt")
 if [ "$n" -lt 3 ]; then
   echo "  FAIL  samples: only $n taken; the run was too short or the sampler failed"
+  if [ -s "$work/sampler.err" ]; then echo "        sampler's first messages:"; head -5 "$work/sampler.err" | sed 's/^/          /'; else echo "        sampler printed no messages"; fi
   result=1
 else
   read -r app_cpu_max app_mem_max cpu_avg cpu_max avail_min live_max live_bad < <(awk '
