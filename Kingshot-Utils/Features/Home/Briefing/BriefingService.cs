@@ -130,7 +130,12 @@ public sealed class BriefingService(
             ?? new ScheduleResult([], true, new Dictionary<ScheduleKind, DateTimeOffset?>());
         KvkVm? stored = null;
         if (me.Kingdom?.Kid is { } kid)
+        {
             stored = (await TryAsync("briefing kvk", () => kvk.GetAsync(kid, ct)))?.Model;
+            // The stored copy keeps the day statuses of its last read; settle them against this clock so a day that has ended is not "live".
+            if (stored is not null)
+                stored = KvkDaySettler.Settle(stored, now);
+        }
         IReadOnlyList<MySignup> mine = [];
         if (me.IsSignedIn && await access.CanAsync(EventFeatures.Signups, ct))
             mine = (await TryAsync("briefing signups", () => signups.MineAsync(me, false, new PageRequest(1, 20), ct)))?.Items ?? [];
@@ -164,7 +169,7 @@ public sealed class BriefingService(
             lead = l["Home.Brief.Lead.Clear"].Value;
             emptyText = l["Home.Brief.Empty"].Value;
             if (NextItem(ctx) is { } next)
-            {
+        {
                 var start = BriefingText.AsUtc(next.StartsUtc);
                 nextText = l["Home.Brief.Empty.Next", BriefSource.Title(l, next), BriefingText.Local(start, ctx.Me), BriefingText.Utc(start)].Value;
                 nextHref = "/events";
