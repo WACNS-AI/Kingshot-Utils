@@ -22,6 +22,7 @@
     var shareImage = ownImage ?? FileVersions.AddFileVersionToPath(pathBase, "/img/k/og-default.png");
     var nowUtc = shell.NowUtc.ToString("HH:mm", CultureInfo.InvariantCulture);
     PageModules.Use(Context, PageModules.KSheet);
+    var feedbackLink = shell.FeedbackLink; // built by the shell factory, where a gate that cannot be read only costs the link
 }
 <!DOCTYPE html>
 <html lang="@shell.Culture" dir="@(rtl ? "rtl" : "ltr")" data-theme="@ThemeIds.ToAttr(shell.Theme)" data-mood="@shell.Mood" data-live-edge="@(shell.LiveEdge ? "on" : "off")" data-num-digits="latin" data-num-decimal="@CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator" data-num-group="@CultureInfo.CurrentCulture.NumberFormat.NumberGroupSeparator" style="@(shell.AllianceHue is { } hue ? $"--k-alliance-hue:{hue.ToString(CultureInfo.InvariantCulture)}" : null)">
@@ -234,13 +235,14 @@
 {
     <partial name="K/_DayStrip" model="dayStrip" />
 }
+<partial name="K/_SourceStatus" />
 <main id="main" class="k-page@(reading ? " k-page--reading" : "")" tabindex="-1">
     @RenderBody()
 </main>
 
 <footer class="k-footer">
     <p>@Html.Raw(string.Format(CultureInfo.CurrentCulture, Html.Encode(L["Footer.Unofficial"].Value), "<bdi dir=\"ltr\" class=\"k-nowrap\">Century Games</bdi>"))</p>
-    <p class="k-footer-links"><a href="~/privacy">@L["Footer.Privacy"]</a> <span aria-hidden="true">·</span> <a href="~/appearance" data-footer-appearance>@L["Nav.Appearance"]</a>@if (shell.MeLinks.Any(m => m.Key == "me.changelog")) { <span aria-hidden="true">·</span> <a href="~/changelog" data-footer-changelog>@L["Nav.WhatsNew"]@if (shell.Dots.Changelog) { <partial name="_NavDot" /> }</a> }@if (pwaOn)
+    <p class="k-footer-links"><a href="~/privacy">@L["Footer.Privacy"]</a> <span aria-hidden="true">·</span> <a href="~/appearance" data-footer-appearance>@L["Nav.Appearance"]</a>@if (feedbackLink is not null) { <span aria-hidden="true">·</span> <a href="@feedbackLink" data-footer-feedback>@L["Footer.Feedback"]</a> }@if (shell.MeLinks.Any(m => m.Key == "me.changelog")) { <span aria-hidden="true">·</span> <a href="~/changelog" data-footer-changelog>@L["Nav.WhatsNew"]@if (shell.Dots.Changelog) { <partial name="_NavDot" /> }</a> }@if (pwaOn)
     {
         <span data-pwa-install hidden> <span aria-hidden="true">·</span> <a href="#" data-pwa-install-link>@L["Pwa.Install.Button"]</a></span>
     }</p>

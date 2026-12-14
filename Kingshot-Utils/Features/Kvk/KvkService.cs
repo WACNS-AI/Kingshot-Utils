@@ -68,7 +68,9 @@ public sealed class KvkService(
         // A resource the lane is still fetching is said so on the page; a failed one just leaves its part out.
         var scoresFetching = SecondaryFetching.From(scores);
 
-        var days = PrepDays.Build(s?.Days, themes is null ? null : themes.ThemeKey);
+        var now = (time ?? TimeProvider.System).GetUtcNow();
+        // A saved or cached copy keeps the day statuses of its last read, so settle them against the clock before anything reads them.
+        var days = KvkDaySettler.Settle(new KvkVm { Days = PrepDays.Build(s?.Days, themes is null ? null : themes.ThemeKey) }, now).Days;
         var vm = new KvkVm
         {
             Kid = kid,
@@ -91,7 +93,7 @@ public sealed class KvkService(
         };
 
         // The verdict line reads only what is already in the model (the stored scores' copy and the day names), so it costs no call.
-        vm = vm with { Verdict = KvkVerdictBuilder.Build(vm, (time ?? TimeProvider.System).GetUtcNow(), d => themes?.ThemeKey(d), VerdictSettings()) };
+        vm = vm with { Verdict = KvkVerdictBuilder.Build(vm, now, d => themes?.ThemeKey(d), VerdictSettings()) };
 
         // Freshness of the page is that of the scores when we have them: they are what changes during a KvK day.
         return new PageResult<KvkVm>(

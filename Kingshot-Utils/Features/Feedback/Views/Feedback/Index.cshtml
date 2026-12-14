@@ -1,0 +1,36 @@
+@using Kingshot_Utils.Features.Feedback.Controllers
+@model FeedbackFormVm
+@{
+    ViewData["Title"] = L["Feedback.Title"].Value;
+    ViewData[PageWidth.Key] = PageWidth.Reading;
+    var max = Model.MaxLength.ToString(System.Globalization.CultureInfo.CurrentCulture);
+}
+
+<div class="k-account-stack">
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(L["Feedback.Title"].Value, L["Feedback.Lede"].Value, null, null)' />
+
+    @if (Model.Sent)
+    {
+        <div data-feedback-sent role="status"><partial name="K/_Notice" model='new KNoticeVm("success", L["Feedback.Sent"].Value, null)' /></div>
+    }
+    @if (Model.Result is { } result)
+    {
+        <div data-feedback-error="@result" role="alert"><partial name="K/_Notice" model='new KNoticeVm("error", L["Feedback.Error." + result, max].Value, null)' /></div>
+    }
+
+    <form method="post" action="/feedback" class="k-card k-account-form" data-feedback-form>
+        @Html.AntiForgeryToken()
+        @if (Model.From is { } from)
+        {
+            <input type="hidden" name="from" value="@from" />
+        }
+        <k-field label="@L["Feedback.Message"]" hint="@L["Feedback.MessageHelp", max]">
+            <textarea id="feedback-message" name="message" rows="5" dir="auto" required maxlength="@Model.MaxLength">@Model.Message</textarea>
+        </k-field>
+        <p class="k-account-help">@L["Feedback.Privacy"]</p>
+        <div class="k-account-actions">
+            <k-button type="submit">@L["Feedback.Submit"]</k-button>
+            <k-button kind="plain" href="@(Model.From ?? "/")">@L["Feedback.Back"]</k-button>
+        </div>
+    </form>
+</div>

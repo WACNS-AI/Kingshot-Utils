@@ -17,6 +17,7 @@ public class MigrationRunnerTests
         foreach (
             var table in new[]
             {
+                "user_feedback",
                 "user_home_visit",
                 "target_alerts",
                 "user_targets",
@@ -99,6 +100,7 @@ public class MigrationRunnerTests
                 "user_nav_seen",
                 "changelog_entries",
                 "alliance_accent",
+                "verdict_feedback_daily",
                 "feature_use",
             }
         )
@@ -215,6 +217,8 @@ public class MigrationRunnerTests
                 "0104_feature_acceptance",
                 "0105_feature_use",
                 "0107_rebuild_search_fulltext",
+                "0108_verdict_feedback",
+                "0109_user_feedback",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );

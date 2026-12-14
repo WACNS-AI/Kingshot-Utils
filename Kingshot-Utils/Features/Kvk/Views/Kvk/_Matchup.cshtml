@@ -99,6 +99,10 @@
     {
         @* The standing in one line: the verdict sentence when verdicts are on, else the two plain facts (days won, total gap). *@
         <partial name="K/_KvkVerdict" model="Model" view-data="ViewData" />
+        @if (Kingshot_Utils.Features.Feedback.VerdictFeedbackKeys.ForKvk(Model.Verdict, ViewData["KvkVerdicts"] as bool? ?? true) is { } feedbackKey)
+        {
+            <partial name="K/_VerdictFeedback" model="new Kingshot_Utils.Features.Feedback.VerdictFeedbackVm(Kingshot_Utils.Features.Feedback.FeedbackCatalog.Kvk, feedbackKey)" />
+        }
         @if (Model.HomeShare is { } share)
         {
             <div class="k-kvk-split" style="--k-kvk-split: @(W(share))%" role="img"

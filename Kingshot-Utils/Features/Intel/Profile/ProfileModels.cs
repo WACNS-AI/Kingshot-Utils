@@ -58,7 +58,7 @@ public sealed record ProfileQuery(string? Metric, int? RangeDays, int? Hero)
 }
 
 /// <summary>One verdict line ready to draw: the finished sentence and its tone (<c>good</c>, <c>neutral</c>, <c>warn</c> or <c>bad</c>).</summary>
-public sealed record VerdictLineVm(string Text, string Tone);
+public sealed record VerdictLineVm(string Text, string Tone, string? VerdictKey = null);
 
 /// <summary>Model of <c>K/_VerdictLines</c>: one to three lines, an optional trend chip beside them, and a note when the history is too short for more.</summary>
 public sealed record VerdictLinesVm(IReadOnlyList<VerdictLineVm> Lines, string? TrendText, string? TrendTone, string? Note);
