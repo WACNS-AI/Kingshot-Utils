@@ -3,8 +3,9 @@
 @using Kingshot_Utils.Components
 @using Kingshot_Utils.Features.Accounts
 @model KAvatarVm
+@inject Kingshot_Utils.Features.LowData.ILowData LowData
 @{
-    var url = AvatarUrl.Safe(Model.Url);
+    var url = LowData.CutImages(Context) ? null : AvatarUrl.Safe(Model.Url);
     var size = Math.Max(16, Model.Size);
 }
 @if (url is not null)

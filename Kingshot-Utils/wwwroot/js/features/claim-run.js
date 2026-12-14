@@ -4,6 +4,7 @@
 // fresh card from "/" (same-origin only) and moves focus to its result. After three failed requests in a row it stops
 // and shows the card's Reload button. Without fetch, or without scripts, the page's retry-after reload does the job.
 import { first } from "../shared/once.js";
+import { multiplier } from "../shared/lowdata.js";
 
 if (first("claim-run")) {
     var MAX_ERRORS = 3;
@@ -52,7 +53,7 @@ if (first("claim-run")) {
 
     function pollDelay(card) {
         var seconds = parseInt(card.getAttribute("data-poll-seconds"), 10);
-        return Math.min(Math.max(isNaN(seconds) ? 2 : seconds, 1), 30) * 1000;
+        return Math.min(Math.max(isNaN(seconds) ? 2 : seconds, 1), 30) * multiplier() * 1000;
     }
 
     function stop() {

@@ -35,7 +35,8 @@ function build(kind, href, script, opts = {}) {
   const main = { _html: '<old>', removeAttribute() {}, setAttribute() {}, querySelectorAll: () => none, querySelector: () => null };
   Object.defineProperty(main, 'innerHTML', { get() { return this._html; }, set(v) { this._html = v; state.gone = true; } });
   const doc = {
-    readyState: 'complete', documentElement: { lang: 'en' }, title: 'Old', body: { contains: n => n === notice && !state.gone },
+    readyState: 'complete', hidden: !!opts.hidden,
+    documentElement: { lang: 'en', getAttribute: n => (n === 'data-lowdata-poll' && opts.lowPoll ? String(opts.lowPoll) : null), hasAttribute: n => n === 'data-lowdata-pause-hidden' && !!opts.pauseHidden }, title: 'Old', body: { contains: n => n === notice && !state.gone },
     getElementById: id => (id === 'main' ? main : null),
     querySelector: s => {
       if (s.includes('retry-after')) return opts.retryMeta ? { getAttribute: n => (n === 'content' ? opts.retryMeta : null) } : null;
@@ -44,6 +45,7 @@ function build(kind, href, script, opts = {}) {
     },
     querySelectorAll: s => (s.includes('data-problem="Pending"') && waiting() ? [notice] : none),
     addEventListener: (type, f) => { (listeners[type] = listeners[type] || []).push(f); },
+    removeEventListener: (type, f) => { listeners[type] = (listeners[type] || []).filter(x => x !== f); },
     dispatchEvent: ev => { for (const f of listeners[ev.type] || []) { try { f(ev); } catch (e) { /* ignored, as a browser does */ } } return true; },
   };
   const win = { location: { href, pathname: '/players/1', search: href.includes('?') ? href.slice(href.indexOf('?')) : '', reload() { log.reloaded = true; }, assign: u => { log.assigned = u; } },
@@ -131,7 +133,23 @@ const pending = h => h.log.timers.some(t => t.ms === 2000);
   const r7 = { ...bothStart, swapped: both.main.innerHTML === '<fresh>', claimTimers: both.log.timers.filter(t => t.ms === 3000).length,
     fetchTimers: both.log.timers.filter(t => t.ms === 2000).length, reloadedAfter: both.log.reloaded, reloadTimerAfter: both.log.timers.some(t => t.ms === 20000) };
 
-  const out = { r1, r2, r2b, r3, r4, r5, r6, r7 };
+  // 8. Low-data mode (data-lowdata-poll="3"): the first check waits 6 seconds, not 2, and the cap of checks shrinks (30 / 3 = 10).
+  const slow = build('fetching', 'https://x.test/players/1', { status: () => 'pending', page: pageOk }, { lowPoll: 3 });
+  const slowFirst = slow.log.timers.map(t => t.ms).join(',');
+  for (let i = 0; i < 40; i++) { const k = slow.log.timers.findIndex(t => t.ms === 6000); if (k < 0) break; const [t] = slow.log.timers.splice(k, 1); t.f(); await flush(); }
+  const r8 = { first: slowFirst, checks: slow.state.statusCalls };
+
+  // 9. Low-data mode with "pause while hidden": a hidden tab arms no timer; showing it again arms exactly one.
+  const hid = build('fetching', 'https://x.test/players/1', { status: () => 'pending', page: pageOk }, { lowPoll: 3, pauseHidden: true, hidden: true });
+  const hidStart = hid.log.timers.length;
+  hid.doc.dispatchEvent({ type: 'visibilitychange' }); // still hidden: nothing happens
+  const hidStill = hid.log.timers.length;
+  hid.doc.hidden = false;
+  hid.doc.dispatchEvent({ type: 'visibilitychange' });
+  const r9 = { armedWhileHidden: hidStart + hidStill, armedAfterShown: hid.log.timers.map(t => t.ms).join(',') };
+
+  // 10. Without the attribute nothing changes: 2000 ms (scenarios 1 to 7 already poll at 2000).
+  const out = { r1, r2, r2b, r3, r4, r5, r6, r7, r8, r9 };
   console.log(JSON.stringify(out));
   const pass = r1.started && r1.stillPollingWhenPending && r1.swapped && r1.title === 'New' && r1.swapEvents === 1 && r1.pageUrl === 'https://x.test/players/1' && r1.noMoreTimers && r1.replaced === 0
     && r2.started && r2.swapped && r2.pageUrl === 'https://x.test/players/1?tab=a' && r2.replaced === 'https://x.test/players/1?tab=a' && r2.swapEvents === 1 && r2.noMoreTimers

@@ -1,5 +1,24 @@
 # Decisions
 
+## 2026-12-14 · I6 + J8: low-data mode per device, and a CI byte budget in a JSON file
+- Decided by: the stage 1 lane (the owner delegates detail design)
+- What:
+  - The choice is per device: an HttpOnly cookie `k_lowdata` (`on` or `off`; Automatic removes it). No account column and
+    no migration. An explicit cookie wins; without one the admin default `lowdata.default_mode` applies; Automatic
+    means on exactly when the device sends `Save-Data: on`. Responses that depended on the header carry `Vary: Save-Data`.
+  - Every cut is an admin switch in the `lowdata` settings group: `enabled`, `default_mode`, `cut_images`, `cut_fonts`,
+    `cut_motion`, `poll_multiplier` (1 to 10), `pause_hidden_polling`.
+  - Cuts: no avatar, game-art, hero or profile pictures (initials, names and the "view full image" link stay; brand
+    marks, the sign-up QR and link previews stay); the device's own fonts and no font preloads; the aurora stays still
+    (not hidden, per DESIGN.md), the page-transition script and `@view-transition` are off; fetching pollers wait
+    `poll_multiplier` times longer (with fewer checks) and do not run while the tab is hidden.
+  - The performance budget is `Kingshot-Utils.Tests/Budget/perf-budget.json` (gzip bytes of HTML, CSS and scripts and
+    the preloaded font bytes per key route, +10% slack, and a 25% ratchet that fails when a saving is not written
+    down). It is developer data, not a site setting. Server time stays with the Speed ceilings.
+- Rejected: a database column for the choice (a migration for a per-device preference); a page-size cap in low-data
+  mode (there is no single paging choke point; left as a follow-up); a second stopwatch test beside the Speed suite.
+- Why: a visitor on a metered phone should be able to turn the heavy parts off, and a page should not quietly get heavier.
+
 ## 2026-12-13 · Stage 1 proves the site ourselves; no MightPulse terms email; the data source is never named
 - Decided by: the owner
 - What:

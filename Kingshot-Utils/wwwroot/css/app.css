@@ -10453,6 +10453,36 @@
     min-block-size: 1.5em;
   }
 }
+/* Low-data mode (Features/LowData): the server sets data-lowdata-fonts on <html> and the page uses the device's own fonts. */
+@layer k-base {
+  html[data-lowdata-fonts],
+  html[data-lowdata-fonts]:lang(ar),
+  html[data-lowdata-fonts] :lang(ar) {
+    --k-font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Tahoma, sans-serif;
+    --k-font-text: var(--k-font-sans);
+    --k-font-display: var(--k-font-sans);
+    --k-font-mono: ui-monospace, Menlo, Consolas, monospace;
+  }
+}
+
+/* A picture that was not downloaded: a plain frame (a link to the full image where that is allowed). */
+@layer k-components {
+  .k-lowdata-frame {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 4.5rem;
+    block-size: 4.5rem;
+    padding: var(--k-space-1);
+    border: 1px dashed var(--k-line-strong);
+    border-radius: var(--k-radius-md);
+    font-size: var(--k-text-xs);
+    line-height: 1.2;
+    text-align: center;
+    color: var(--k-text-2);
+    text-decoration: none;
+  }
+}
 /* My targets (S4-h): the list, its filters and the Track button. Small: cards, rows, chips and fields do the work. */
 @layer k-pages {
   .k-tg-chips,

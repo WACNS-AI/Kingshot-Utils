@@ -4,6 +4,7 @@
    Sizes: 64 lineup, 56 pass, 48 rows, 40 roster, 32 gear. Usage: <partial name="K/_GameArt" model='new GameArtVm(KGameArtKind.Hero, name, hash, quality, 64)' /> *@
 @using Kingshot_Utils.Features.Images
 @model GameArtVm
+@inject Kingshot_Utils.Features.LowData.ILowData LowData
 @{
     var size = Math.Clamp(Model.Size, 16, 256);
     var tier = Model.Tier;
@@ -16,7 +17,7 @@
     var style = "--k-gameart-size:" + size + "px" + (tier is { } q ? ";--k-gameart-tier:var(--k-tier-" + q + ")" : "");
     var slot = (Model.Slot ?? "").Trim().ToLowerInvariant();
 }
-@if (ImageStore.IsHash(Model.ImageHash))
+@if (!LowData.CutImages(Context) && ImageStore.IsHash(Model.ImageHash))
 {
     <span class="@cls" style="@style">
         <img class="k-gameart__img" src="@(ImageStore.PathPrefix + Model.ImageHash)" alt="@label" width="@size" height="@size" loading="lazy" decoding="async" referrerpolicy="no-referrer" />

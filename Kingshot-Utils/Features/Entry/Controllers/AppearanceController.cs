@@ -1,7 +1,9 @@
 using System.Globalization;
+using Kingshot_Utils.Features.LowData;
 using Kingshot_Utils.Features.Theming;
 using Kingshot_Utils.Localization;
 using Microsoft.AspNetCore.Authorization;
+using Kingshot_Utils.Settings;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Kingshot_Utils.Features.Entry.Controllers;
@@ -13,7 +15,7 @@ namespace Kingshot_Utils.Features.Entry.Controllers;
 /// </summary>
 [AllowAnonymous] // theme and language are chosen on the sign-in page too, while the site is behind sign-in
 [Route("appearance")]
-public sealed class AppearanceController(IEntryContext entry, SafeSiteSettings settings, IThemeResolver themes) : Controller
+public sealed class AppearanceController(IEntryContext entry, SafeSiteSettings settings, IThemeResolver themes, ILowData lowData, ISettings catalog) : Controller
 {
     [HttpGet("")]
     public async Task<IActionResult> Index(CancellationToken ct)
@@ -40,7 +42,24 @@ public sealed class AppearanceController(IEntryContext entry, SafeSiteSettings s
             device = new ForgetDeviceVm(kingdom.Kid, alliance is { Source: EntrySource.Remembered } a && a.Kid == kingdom.Kid ? a.Tag : null, "/appearance");
         }
 
-        return View(new AppearanceVm(new ThemeStudioVm(allowed, current, returnUrl), SiteCultures.Enabled(site), device));
+        // Low-data card: hidden while the owner has the feature off. The checked choice is this device's own (no cookie is Auto).
+        LowDataVm? low = null;
+        if (catalog.Current(LowDataSettings.Enabled))
+        {
+            var chosen = LowDataCookie.Read(Request) ?? LowDataMode.Auto;
+            var state = lowData.State(HttpContext);
+            low = new LowDataVm(
+                chosen,
+                state.DeviceAsking,
+                state.On,
+                catalog.Current(LowDataSettings.CutImages),
+                catalog.Current(LowDataSettings.CutFonts),
+                catalog.Current(LowDataSettings.CutMotion),
+                catalog.Current(LowDataSettings.PollMultiplier)
+            );
+        }
+
+        return View(new AppearanceVm(new ThemeStudioVm(allowed, current, returnUrl), SiteCultures.Enabled(site), device, low));
     }
 
     [HttpPost("forget")]
@@ -55,4 +74,7 @@ public sealed class AppearanceController(IEntryContext entry, SafeSiteSettings s
 }
 
 /// <summary>What the Appearance page draws: the theme form, the languages on offer and (when the device remembers a kingdom) the Forget block.</summary>
-public sealed record AppearanceVm(ThemeStudioVm Theme, IReadOnlyList<CultureInfo> Cultures, ForgetDeviceVm? Device);
+public sealed record AppearanceVm(ThemeStudioVm Theme, IReadOnlyList<CultureInfo> Cultures, ForgetDeviceVm? Device, LowDataVm? LowData);
+
+/// <summary>The low-data card: this device's choice, whether the device sends Save-Data, whether low-data is on for this request, and the cuts the owner has switched on.</summary>
+public sealed record LowDataVm(LowDataMode Chosen, bool DeviceAsking, bool On, bool Images, bool Fonts, bool Motion, int PollMultiplier);

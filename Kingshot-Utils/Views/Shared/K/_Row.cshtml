@@ -3,6 +3,7 @@
    an optional MetaHtml in its place (markup the caller has encoded), and an optional value at the end. TransitionKey becomes data-vt, the shared element of a view transition.
    Usage: <partial name="K/_Row" model='new KRowVm("/players/7", avatar, name, meta, "9.1M", "player-7")' /> *@
 @model KRowVm
+@inject Kingshot_Utils.Features.LowData.ILowData LowData
 @{
     // Written only when there is a key: an empty data-vt would name a transition that nothing else matches.
     var vt = string.IsNullOrWhiteSpace(Model.TransitionKey)
@@ -12,7 +13,7 @@
 <a class="k-row" href="@Model.Href" @vt>
     @if (Model.Avatar is { } avatar)
     {
-        if (!string.IsNullOrWhiteSpace(avatar.Url))
+        if (!string.IsNullOrWhiteSpace(avatar.Url) && !LowData.CutImages(Context))
         {
             <img class="k-avatar k-row__avatar" src="@avatar.Url" alt="" style="--k-avatar-size:@(avatar.Size)px" width="@avatar.Size" height="@avatar.Size" referrerpolicy="no-referrer" loading="lazy" decoding="async" />
         }

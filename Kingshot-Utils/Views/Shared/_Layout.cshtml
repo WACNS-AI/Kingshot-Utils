@@ -3,6 +3,7 @@
 @using Kingshot_Utils.Features.Shell
 @using Kingshot_Utils.Features.Theming
 @inject Microsoft.AspNetCore.Mvc.ViewFeatures.IFileVersionProvider FileVersions
+@inject Kingshot_Utils.Features.LowData.ILowData LowData
 @{
     // The v2 shell. Everything about the request (menu, gates, culture, theme, canonical address, home kingdom) is worked out by
     // ShellModelFactory; this file only draws it. Features add pieces through the optional K/_LayoutHook* partials.
@@ -22,9 +23,24 @@
     var shareImage = ownImage ?? FileVersions.AddFileVersionToPath(pathBase, "/img/k/og-default.png");
     var nowUtc = shell.NowUtc.ToString("HH:mm", CultureInfo.InvariantCulture);
     PageModules.Use(Context, PageModules.KSheet);
+    // Low-data mode (Features/LowData): worked out once per request; each cut is an admin switch. Attributes appear only while it is on.
+    var lowOn = LowData.IsOn(Context);
+    var cutFonts = LowData.CutFonts(Context);
+    var cutMotion = LowData.CutMotion(Context);
+    var lowPoll = LowData.PollMultiplier(Context);
+    var lowPause = LowData.PauseHiddenPolling(Context);
+    // Written as one string of constants (plus the clamped multiplier), so an attribute that is off is simply not there.
+    var lowAttrs = new Microsoft.AspNetCore.Html.HtmlString(
+        !lowOn
+            ? ""
+            : "data-lowdata=\"on\""
+                + (cutFonts ? " data-lowdata-fonts" : "")
+                + (cutMotion ? " data-lowdata-motion data-aurora=\"still\"" : "")
+                + " data-lowdata-poll=\"" + lowPoll.ToString(CultureInfo.InvariantCulture) + "\""
+                + (lowPause ? " data-lowdata-pause-hidden" : ""));
 }
 <!DOCTYPE html>
-<html lang="@shell.Culture" dir="@(rtl ? "rtl" : "ltr")" data-theme="@ThemeIds.ToAttr(shell.Theme)" data-mood="@shell.Mood" data-live-edge="@(shell.LiveEdge ? "on" : "off")" data-num-digits="latin" data-num-decimal="@CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator" data-num-group="@CultureInfo.CurrentCulture.NumberFormat.NumberGroupSeparator" style="@(shell.AllianceHue is { } hue ? $"--k-alliance-hue:{hue.ToString(CultureInfo.InvariantCulture)}" : null)">
+<html lang="@shell.Culture" dir="@(rtl ? "rtl" : "ltr")" data-theme="@ThemeIds.ToAttr(shell.Theme)" data-mood="@shell.Mood" data-live-edge="@(shell.LiveEdge ? "on" : "off")" @lowAttrs data-num-digits="latin" data-num-decimal="@CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator" data-num-group="@CultureInfo.CurrentCulture.NumberFormat.NumberGroupSeparator" style="@(shell.AllianceHue is { } hue ? $"--k-alliance-hue:{hue.ToString(CultureInfo.InvariantCulture)}" : null)">
 <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
@@ -70,11 +86,16 @@
         var reloadSeconds = Math.Max(2, polled).ToString(CultureInfo.InvariantCulture);
         <noscript><meta http-equiv="refresh" content="@(Context.Items[Kingshot_Utils.Models.FetchingViewData.ReloadUrlItem] is string reloadUrl ? $"{reloadSeconds}; url={reloadUrl}" : reloadSeconds)" /></noscript>
     }
-    @foreach (var font in V2Fonts.Preloads(rtl))
+    @foreach (var font in V2Fonts.Preloads(rtl, cutFonts))
     {
         <link rel="preload" href="@FileVersions.AddFileVersionToPath(pathBase, font.StartsWith('/') ? font : "/" + font)" as="font" type="font/woff2" crossorigin/>
     }
     <link rel="stylesheet" href="~/css/app.min.css" asp-append-version="true"/>
+    @if (cutMotion)
+    {
+        @* A selector cannot scope @view-transition, so the opt-out is only written for visitors who saved data (CSP allows inline styles). *@
+        <style>@@view-transition{navigation:none}</style>
+    }
 </head>
 <body class="k-body">
 <partial name="K/_StagingStrip"/>
@@ -179,7 +200,7 @@
             <div class="k-me" @(shell.SignedIn ? "data-account-menu" : null)>
                 @if (shell.SignedIn)
                 {
-                    var avatar = Kingshot_Utils.Features.Accounts.AvatarUrl.Safe(shell.AvatarUrl);
+                    var avatar = LowData.CutImages(Context) ? null : Kingshot_Utils.Features.Accounts.AvatarUrl.Safe(shell.AvatarUrl);
                     <a class="k-acct-btn" href="#me-sheet" data-k-sheet="me-sheet" aria-haspopup="dialog" aria-label="@L["Auth.Nav.Menu"]: @shell.DisplayName@(shell.Dots.Changelog ? ", " + L["Nav.NewDot"].Value : "")" data-me-button>
                         @if (avatar is not null)
                         {
@@ -313,9 +334,16 @@
 <script type="module" src="~/js/k/core.js" asp-append-version="true"></script>
 @* The hooks' scripts (see the hook contract above). *@
 @await Html.PartialIfExistsAsync("K/_LayoutHookSpotlight", "scripts")
-@await Html.PartialIfExistsAsync("K/_LayoutHookAurora", "scripts")
+@if (!cutMotion)
+{
+    @* Low-data (motion cut): the aurora is already still from the server (data-aurora), and no page transitions run; both scripts are skipped. *@
+    @await Html.PartialIfExistsAsync("K/_LayoutHookAurora", "scripts")
+}
 @await Html.PartialIfExistsAsync("K/_LayoutHookStudio", "scripts")
-@await Html.PartialIfExistsAsync("K/_LayoutHookTransitions", "scripts")
+@if (!cutMotion)
+{
+    @await Html.PartialIfExistsAsync("K/_LayoutHookTransitions", "scripts")
+}
 @await Html.PartialIfExistsAsync("K/_LayoutHookMe", "scripts")
 @* Service worker registration: tiny, after the hooks so core.js and the hook scripts keep their places. *@
 @if (pwaOn)

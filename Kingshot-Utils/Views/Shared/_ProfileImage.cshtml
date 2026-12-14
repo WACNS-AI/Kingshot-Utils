@@ -1,7 +1,20 @@
 @* The 72px profile picture of a player, alliance or kingdom. Model: (image URL, CSS classes, whether the enlarged view is allowed).
    Allowed: the picture links to the original image (tap to enlarge). Not allowed: the same thumbnail, with no link. *@
 @model (string Url, string Css, bool Full)
-@if (Model.Full)
+@inject Kingshot_Utils.Features.LowData.ILowData LowData
+@if (LowData.CutImages(Context))
+{
+    @* Low-data mode: no picture is downloaded. A neutral frame stands in; where the enlarged view is allowed it stays one tap away. *@
+    if (Model.Full)
+    {
+        <a class="@Model.Css k-lowdata-frame" href="@Model.Url" target="_blank" rel="noopener noreferrer" data-full-image>@L["Image.ViewFull"]</a>
+    }
+    else
+    {
+        <span class="@Model.Css k-lowdata-frame" aria-hidden="true"></span>
+    }
+}
+else if (Model.Full)
 {
     <a class="profile-avatar-link" href="@Model.Url" target="_blank" rel="noopener noreferrer" data-full-image aria-label="@L["Image.ViewFull"]">
         <img class="@Model.Css" src="@Model.Url" width="72" height="72" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />

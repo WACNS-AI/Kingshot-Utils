@@ -119,6 +119,7 @@ public static class PrivacyCatalog
             Audience = Owner,
         },
         Browser("cookie_theme", C, "days:365", "k_theme"),
+        Browser("cookie_lowdata", C, "days:365", "k_lowdata"),
         Browser("cookie_seen", C, "days:365", "kc_seen"),
         Browser("cookie_last", C, StoreDescriptor.Setting("RecallDays"), "kc_last"),
         Browser("cookie_signup", C, "text:SignupCookie", "ks_sv_*", "ks_su_*"),

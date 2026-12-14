@@ -8,6 +8,7 @@ public static class ThemingServiceCollectionExtensions
     {
         services.AddSingleton<IUserPreferenceStore, UserPreferenceStore>();
         services.AddSingleton<IThemeResolver, ThemeResolver>();
+        services.AddSingleton<Kingshot_Utils.Features.LowData.ILowData, Kingshot_Utils.Features.LowData.LowData>();
         return services;
     }
 }

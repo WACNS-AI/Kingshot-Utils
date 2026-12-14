@@ -3807,6 +3807,20 @@
   <data name="Appearance.Language" xml:space="preserve"><value>Language</value></data>
   <data name="Appearance.DeviceTitle" xml:space="preserve"><value>This device</value></data>
   <data name="Appearance.DeviceNone" xml:space="preserve"><value>This device has not remembered a kingdom yet. It remembers the last kingdom you view.</value></data>
+  <data name="Appearance.LowData.Title" xml:space="preserve"><value>Low-data mode</value></data>
+  <data name="Appearance.LowData.Lede" xml:space="preserve"><value>Saves mobile data and battery: fewer pictures, your device's own fonts, a still background and slower update checks. This changes only this device.</value></data>
+  <data name="Appearance.LowData.Auto" xml:space="preserve"><value>Automatic (follow my device's data saver)</value></data>
+  <data name="Appearance.LowData.On" xml:space="preserve"><value>Always on</value></data>
+  <data name="Appearance.LowData.Off" xml:space="preserve"><value>Always off</value></data>
+  <data name="Appearance.LowData.Now.On" xml:space="preserve"><value>Low-data mode is on right now.</value></data>
+  <data name="Appearance.LowData.Now.Off" xml:space="preserve"><value>Low-data mode is off right now.</value></data>
+  <data name="Appearance.LowData.DeviceAsking" xml:space="preserve"><value>Your device is asking sites to save data.</value></data>
+  <data name="Appearance.LowData.Applied" xml:space="preserve"><value>When it is on: {0}.</value></data>
+  <data name="Appearance.LowData.Separator" xml:space="preserve"><value>, </value></data>
+  <data name="Appearance.LowData.Cut.Images" xml:space="preserve"><value>no pictures are downloaded (names and initials stay)</value></data>
+  <data name="Appearance.LowData.Cut.Fonts" xml:space="preserve"><value>your device's own fonts are used</value></data>
+  <data name="Appearance.LowData.Cut.Motion" xml:space="preserve"><value>the background stays still and pages do not animate in</value></data>
+  <data name="Appearance.LowData.Cut.Polling" xml:space="preserve"><value>updates are checked less often, and not while the tab is hidden</value></data>
   <data name="Admin.Settings.CodesTabBadge" xml:space="preserve"><value>Count on the Codes tab</value></data>
   <data name="Admin.Settings.CodesTabBadgeHelp" xml:space="preserve"><value>Show how many gift codes are new on the Codes tab.</value></data>
   <data name="Admin.Settings.CodesBadgeFreshHours" xml:space="preserve"><value>A code is new for (hours)</value></data>
@@ -5131,6 +5145,21 @@
   <data name="Settings.Changelog.PageSizeHelp" xml:space="preserve"><value>How many entries the What's new page shows at once.</value></data>
   <data name="Settings.Changelog.CacheSeconds" xml:space="preserve"><value>Dot cache</value></data>
   <data name="Settings.Changelog.CacheSecondsHelp" xml:space="preserve"><value>How long the list of recent entries is kept in memory for the dots. 0 reads it on every page.</value></data>
+  <data name="Settings.GroupName.lowdata" xml:space="preserve"><value>Low-data mode</value></data>
+  <data name="Settings.LowData.Enabled" xml:space="preserve"><value>Low-data mode on</value></data>
+  <data name="Settings.LowData.EnabledHelp" xml:space="preserve"><value>Shows the Low-data card on Appearance and lets visitors (and devices that send Save-Data) use it. Off turns every cut below off.</value></data>
+  <data name="Settings.LowData.DefaultMode" xml:space="preserve"><value>Mode for a device that has not chosen</value></data>
+  <data name="Settings.LowData.DefaultModeHelp" xml:space="preserve"><value>off: only a visitor's own choice turns it on. auto: on for devices that send Save-Data. on: on for everyone who has not chosen off.</value></data>
+  <data name="Settings.LowData.CutImages" xml:space="preserve"><value>Cut pictures</value></data>
+  <data name="Settings.LowData.CutImagesHelp" xml:space="preserve"><value>In low-data mode, avatars, game art, hero icons and profile pictures are not downloaded; initials and names stay. The brand mark and sign-up QR stay.</value></data>
+  <data name="Settings.LowData.CutFonts" xml:space="preserve"><value>Cut fonts</value></data>
+  <data name="Settings.LowData.CutFontsHelp" xml:space="preserve"><value>In low-data mode, the site's font files are not preloaded or used; the device's own fonts are.</value></data>
+  <data name="Settings.LowData.CutMotion" xml:space="preserve"><value>Cut motion</value></data>
+  <data name="Settings.LowData.CutMotionHelp" xml:space="preserve"><value>In low-data mode, the aurora stays still (not hidden) and the page transition scripts are not loaded.</value></data>
+  <data name="Settings.LowData.PollMultiplier" xml:space="preserve"><value>Slower update checks (times)</value></data>
+  <data name="Settings.LowData.PollMultiplierHelp" xml:space="preserve"><value>In low-data mode, pages that wait for data check this many times less often (1 means no change).</value></data>
+  <data name="Settings.LowData.PauseHiddenPolling" xml:space="preserve"><value>Pause checks while the tab is hidden</value></data>
+  <data name="Settings.LowData.PauseHiddenPollingHelp" xml:space="preserve"><value>In low-data mode, a page that is waiting for data does not check while its tab is in the background.</value></data>
   <data name="Changelog.Title" xml:space="preserve"><value>What's new</value></data>
   <data name="Changelog.Lede" xml:space="preserve"><value>What changed on the site, newest first.</value></data>
   <data name="Changelog.Empty" xml:space="preserve"><value>Nothing here yet. Check back soon.</value></data>
@@ -6335,6 +6364,10 @@ After it works you can change your name back.</value></data>
   <data name="Privacy.Store.cookie_theme.What" xml:space="preserve"><value>The look you picked (day, night and so on).</value></data>
   <data name="Privacy.Store.cookie_theme.Why" xml:space="preserve"><value>To show the site in your look.</value></data>
   <data name="Privacy.Store.cookie_theme.Remove" xml:space="preserve"><value>Clear your browser's cookies.</value></data>
+  <data name="Privacy.Store.cookie_lowdata.Name" xml:space="preserve"><value>Low-data cookie</value></data>
+  <data name="Privacy.Store.cookie_lowdata.What" xml:space="preserve"><value>Whether you turned low-data mode on or off for this device.</value></data>
+  <data name="Privacy.Store.cookie_lowdata.Why" xml:space="preserve"><value>To show the site with fewer pictures and fonts, as you chose.</value></data>
+  <data name="Privacy.Store.cookie_lowdata.Remove" xml:space="preserve"><value>Clear your browser's cookies, or choose Automatic on the Appearance page.</value></data>
   <data name="Privacy.Store.cookie_seen.Name" xml:space="preserve"><value>What's-new cookie</value></data>
   <data name="Privacy.Store.cookie_seen.What" xml:space="preserve"><value>Which new things you have already seen, when you are not signed in.</value></data>
   <data name="Privacy.Store.cookie_seen.Why" xml:space="preserve"><value>To show a dot only on what is new to you.</value></data>
