@@ -14,7 +14,14 @@ public interface IOptOutService
     /// Files a request (source <c>form</c>), or, when the requester is signed in, verified for this governor ID by a method in
     /// <c>privacy.auto_accept_methods</c> and <c>privacy.auto_accept_verified</c> is on, accepts it at once (source <c>self</c>).
     /// </summary>
-    Task<RemovalReceipt> RequestAsync(long? userId, string governorId, string? reason, string? contact, string? ip, CancellationToken ct = default);
+    Task<RemovalReceipt> RequestAsync(
+        long? userId,
+        string governorId,
+        string? reason,
+        string? contact,
+        string? ip,
+        CancellationToken ct = default
+    );
 
     /// <summary>Opts back in: only for a <c>self</c> removal of the caller's own verified governor. False when not allowed (the owner undoes the rest in admin).</summary>
     Task<bool> UndoAsync(long userId, string governorId, CancellationToken ct = default);
@@ -23,7 +30,8 @@ public interface IOptOutService
     Task<bool> CanUndoAsync(long userId, string governorId, CancellationToken ct = default);
 }
 
-public sealed class OptOutService(PlayerRemovals removals, IGovernorVerification verification, ISiteSettingsService settings) : IOptOutService
+public sealed class OptOutService(PlayerRemovals removals, IGovernorVerification verification, ISiteSettingsService settings)
+    : IOptOutService
 {
     public async Task<RemovalReceipt> RequestAsync(
         long? userId,
@@ -56,11 +64,27 @@ public sealed class OptOutService(PlayerRemovals removals, IGovernorVerification
         finally
         {
             // The accept failed or lost a race. Tell the owner only when this request is still open: a lost race closed it with the other accept.
-            if (!accepted && await removals.StatusAsync(receipt.RequestId, CancellationToken.None) == "pending")
+            if (!accepted && await StillPendingAsync(receipt.RequestId))
                 await removals.PublishRequestedAsync(receipt.RequestId, governorId, CancellationToken.None);
         }
 
         return receipt;
+    }
+
+    /// <summary>
+    /// True while the request is still open. When the status cannot be read (the database that failed the accept is
+    /// still down) the owner is told anyway, and the accept's own exception is not replaced by this one.
+    /// </summary>
+    private async Task<bool> StillPendingAsync(long requestId)
+    {
+        try
+        {
+            return await removals.StatusAsync(requestId, CancellationToken.None) == "pending";
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            return true;
+        }
     }
 
     public async Task<bool> UndoAsync(long userId, string governorId, CancellationToken ct = default)

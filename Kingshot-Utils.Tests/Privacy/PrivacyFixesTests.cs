@@ -91,6 +91,12 @@ public class PrivacyFixesTests
         hook.BeforeTransaction = () => throw new InvalidOperationException("db down");
         await Assert.ThrowsAsync<InvalidOperationException>(() => service.RequestAsync(user, gid, null, null, null));
         Assert.Equal(1, events.Requested);
+
+        // The status read fails too (the database is still down): the accept's own exception comes out and the owner is still told.
+        hook.FailStatusRead = true;
+        var thrown = await Assert.ThrowsAsync<InvalidOperationException>(() => service.RequestAsync(user, gid, null, null, null));
+        Assert.Equal("db down", thrown.Message);
+        Assert.Equal(2, events.Requested);
     }
 
     private sealed class NullPublisher : IDomainEventPublisher
@@ -116,10 +122,14 @@ public class PrivacyFixesTests
     {
         public Func<Task>? AfterListQuery { get; set; }
         public Func<Task>? BeforeTransaction { get; set; }
+        public bool FailStatusRead { get; set; }
 
         public Task<int> ExecuteAsync(string sql, object? param = null, CancellationToken ct = default) => inner.ExecuteAsync(sql, param, ct);
 
-        public Task<T?> ExecuteScalarAsync<T>(string sql, object? param = null, CancellationToken ct = default) => inner.ExecuteScalarAsync<T>(sql, param, ct);
+        public Task<T?> ExecuteScalarAsync<T>(string sql, object? param = null, CancellationToken ct = default) =>
+            FailStatusRead && sql.StartsWith("SELECT status FROM player_removal_requests", StringComparison.Ordinal)
+                ? throw new TimeoutException("status read failed")
+                : inner.ExecuteScalarAsync<T>(sql, param, ct);
 
         public async Task<IReadOnlyList<T>> QueryAsync<T>(string sql, object? param = null, bool readOnly = false, CancellationToken ct = default)
         {
