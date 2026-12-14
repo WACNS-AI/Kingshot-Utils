@@ -37,7 +37,7 @@ visitors ─► Cloudflare ─► tunnel ─► Oracle server: cloudflared ─�
    `docker compose -f /opt/kingshot/compose.yml exec -T db sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" kingshot' < dump.sql`.
 5. In the tunnel's public hostnames, point the site's hostname at **HTTP `app:8080`**.
 
-Logs on the server: `/var/log/kingshot-deploy.log`, `/var/log/kingshot-backup.log`, `/var/log/kingshot-heal.log`, `docker compose -f /opt/kingshot/compose.yml logs`.
+Logs on the server: `/var/log/kingshot-deploy.log`, `/var/log/kingshot-backup.log`, `/var/log/kingshot-heal.log`, `/var/log/kingshot-ops.log` (alarm metrics, see [ops/alarms.md](ops/alarms.md)), `docker compose -f /opt/kingshot/compose.yml logs`.
 
 ## Guard rails: health check, self-heal, memory limits
 
