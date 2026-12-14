@@ -83,9 +83,9 @@ public sealed class TargetCoverage(
             return;
         foreach (var e in await watchlist.ListAsync(ct))
         {
-            if (e.Kind == "player" && e.GovernorId is { } g)
+            if (e.Kind == History.WatchKind.Player && e.GovernorId is { } g)
                 keys.Add(Id(TargetKind.Player, g.ToString(CultureInfo.InvariantCulture)));
-            else if (e.Kind == "alliance" && e.Kid is { } k && !string.IsNullOrEmpty(e.Tag))
+            else if (e.Kind == History.WatchKind.Alliance && e.Kid is { } k && !string.IsNullOrEmpty(e.Tag))
                 keys.Add(Id(TargetKind.Alliance, k.ToString(CultureInfo.InvariantCulture) + "/" + e.Tag));
         }
     }
