@@ -1,0 +1,20 @@
+@* "Was this useful?" under one verdict line (stage 1, N2). A real form: two submit buttons with visible text, posted with fetch by
+   js/features/feedback.js and by the browser without scripts. Drawn only for a visitor the feature gate (insights.feedback) allows, never
+   on preview pages, and it sends only the page kind, the verdict kind and the answer. Model: VerdictFeedbackVm. *@
+@using Kingshot_Utils.Features.Feedback
+@model VerdictFeedbackVm
+@if (FeedbackCatalog.IsKnown(Model.Surface, Model.VerdictKey) && await VerdictFeedbackGate.AllowedAsync(Context))
+{
+    PageModules.Use(Context, PageModules.Feedback);
+    var id = $"{Model.Surface}|{Model.VerdictKey}";
+    <form method="post" action="/feedback/verdict" class="k-feedback" data-verdict-feedback="@id">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="surface" value="@Model.Surface" />
+        <input type="hidden" name="key" value="@Model.VerdictKey" />
+        <input type="hidden" name="returnUrl" value="@VerdictFeedbackGate.ReturnUrl(Context)" />
+        <span class="k-feedback__q" data-feedback-prompt>@L["Feedback.Prompt"]</span>
+        <button type="submit" name="answer" value="yes" class="k-btn k-btn--glass k-btn--sm">@L["Feedback.Yes"]</button>
+        <button type="submit" name="answer" value="no" class="k-btn k-btn--glass k-btn--sm">@L["Feedback.No"]</button>
+        <span class="k-feedback__status" role="status" aria-live="polite" data-feedback-status data-thanks="@L["Feedback.Thanks"]" data-failed="@L["Feedback.Failed"]"></span>
+    </form>
+}

@@ -46,6 +46,9 @@ public sealed record ShellModel(
     /// <summary>False when the owner switched the live edge line (<c>kvk.warroom.chrome_glow</c>) off: the mood still tints the aurora.</summary>
     public bool LiveEdge { get; init; } = true;
 
+    /// <summary>The footer "Feedback" link with the page the visitor is on; null when the <c>feedback.send</c> gate does not allow this visitor.</summary>
+    public string? FeedbackLink { get; init; }
+
     public bool SignedIn => UserId is not null;
 
     public string? HomeKid => Home?.Kid.ToString(CultureInfo.InvariantCulture);

@@ -37,6 +37,9 @@ public static class PageModules
     /// <summary>The "saved in this browser" rows on /account/privacy: shows and clears the device hint and the recents (js/features/my-data.js).</summary>
     public const string MyData = "my-data";
 
+    /// <summary>The "Was this useful?" prompts under verdict lines (js/features/feedback.js): posts the answer and remembers it for the day.</summary>
+    public const string Feedback = "feedback";
+
     /// <summary>The v2 shell's bottom sheet (js/k/sheet.js). A name starting with <c>k/</c> is a v2 module outside js/features/.</summary>
     public const string KSheet = "k/sheet";
 

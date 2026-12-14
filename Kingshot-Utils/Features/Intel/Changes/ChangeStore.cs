@@ -548,4 +548,10 @@ public sealed class ChangeStore(IMySqlDb db)
 
     public Task<ChangeEventRow?> ByIdAsync(long id, CancellationToken ct) =>
         db.QuerySingleOrDefaultAsync<ChangeEventRow>($"SELECT {Columns} FROM change_events WHERE id = @id", new { id }, ct: ct);
+
+    /// <summary>Several events in one query (the ones that still exist), for callers that would otherwise read them one by one.</summary>
+    public async Task<IReadOnlyList<ChangeEventRow>> ByIdsAsync(IReadOnlyCollection<long> ids, CancellationToken ct) =>
+        ids.Count == 0
+            ? []
+            : (await db.QueryAsync<ChangeEventRow>($"SELECT {Columns} FROM change_events WHERE id IN @ids", new { ids = ids.ToArray() }, readOnly: true, ct: ct)).ToList();
 }

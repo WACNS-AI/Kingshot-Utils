@@ -267,6 +267,7 @@
     --k-verdict-tone: var(--k-text-2);
     display: flex;
     align-items: baseline;
+    flex-wrap: wrap;
     gap: var(--k-space-2);
   }
 

@@ -351,6 +351,7 @@ public sealed class TargetStore(IMySqlDb db, TimeProvider time)
         public long? Aid { get; set; }
         public long Watchers { get; set; }
         public DateTime? LastDay { get; set; }
+        public DateTime? FirstUtc { get; set; }
     }
 
     /// <summary>
@@ -364,15 +365,15 @@ public sealed class TargetStore(IMySqlDb db, TimeProvider time)
             // A target added before its first snapshot has no uid or aid stored; it is resolved here from the snapshots, so a target the job has
             // already read is not ranked "never stored" for ever (which would starve the others under the cap) until someone opens their list.
             TargetKind.Player =>
-                "SELECT r.GovernorId, r.Uid, r.Watchers, (SELECT MAX(s.day) FROM player_snapshots s WHERE s.uid = r.Uid) AS LastDay FROM "
-                    + "(SELECT g.GovernorId, COALESCE(g.Uid, (SELECT p.uid FROM player_snapshots p WHERE p.governor_id = CAST(g.GovernorId AS UNSIGNED) ORDER BY p.day DESC LIMIT 1)) AS Uid, g.Watchers FROM "
-                    + "(SELECT governor_id AS GovernorId, MAX(uid) AS Uid, COUNT(*) AS Watchers FROM user_targets WHERE kind = 'player' GROUP BY governor_id) g) r",
+                "SELECT r.GovernorId, r.Uid, r.Watchers, r.FirstUtc, (SELECT MAX(s.day) FROM player_snapshots s WHERE s.uid = r.Uid) AS LastDay FROM "
+                    + "(SELECT g.GovernorId, COALESCE(g.Uid, (SELECT p.uid FROM player_snapshots p WHERE p.governor_id = CAST(g.GovernorId AS UNSIGNED) ORDER BY p.day DESC LIMIT 1)) AS Uid, g.Watchers, g.FirstUtc FROM "
+                    + "(SELECT governor_id AS GovernorId, MAX(uid) AS Uid, COUNT(*) AS Watchers, MIN(created_utc) AS FirstUtc FROM user_targets WHERE kind = 'player' GROUP BY governor_id) g) r",
             TargetKind.Alliance =>
-                "SELECT r.Kid, r.Tag, r.Aid, r.Watchers, (SELECT MAX(s.day) FROM alliance_snapshots s WHERE s.aid = r.Aid) AS LastDay FROM "
-                    + "(SELECT g.Kid, g.Tag, COALESCE(g.Aid, (SELECT a.aid FROM alliance_snapshots a WHERE a.kid = g.Kid AND a.tag = g.Tag ORDER BY a.day DESC LIMIT 1)) AS Aid, g.Watchers FROM "
-                    + "(SELECT kid AS Kid, tag AS Tag, MAX(aid) AS Aid, COUNT(*) AS Watchers FROM user_targets WHERE kind = 'alliance' GROUP BY kid, tag) g) r",
-            _ => "SELECT g.Kid, g.Watchers, (SELECT MAX(s.day) FROM kingdom_snapshots s WHERE s.kid = g.Kid) AS LastDay FROM "
-                + "(SELECT kid AS Kid, COUNT(*) AS Watchers FROM user_targets WHERE kind = 'kingdom' GROUP BY kid) g",
+                "SELECT r.Kid, r.Tag, r.Aid, r.Watchers, r.FirstUtc, (SELECT MAX(s.day) FROM alliance_snapshots s WHERE s.aid = r.Aid) AS LastDay FROM "
+                    + "(SELECT g.Kid, g.Tag, COALESCE(g.Aid, (SELECT a.aid FROM alliance_snapshots a WHERE a.kid = g.Kid AND a.tag = g.Tag ORDER BY a.day DESC LIMIT 1)) AS Aid, g.Watchers, g.FirstUtc FROM "
+                    + "(SELECT kid AS Kid, tag AS Tag, MAX(aid) AS Aid, COUNT(*) AS Watchers, MIN(created_utc) AS FirstUtc FROM user_targets WHERE kind = 'alliance' GROUP BY kid, tag) g) r",
+            _ => "SELECT g.Kid, g.Watchers, g.FirstUtc, (SELECT MAX(s.day) FROM kingdom_snapshots s WHERE s.kid = g.Kid) AS LastDay FROM "
+                + "(SELECT kid AS Kid, COUNT(*) AS Watchers, MIN(created_utc) AS FirstUtc FROM user_targets WHERE kind = 'kingdom' GROUP BY kid) g",
         };
         var rows = await db.QueryAsync<TrackedRow>(sql, ct: ct);
         return rows.Select(r => new TrackedEntity(
@@ -389,7 +390,8 @@ public sealed class TargetStore(IMySqlDb db, TimeProvider time)
                 r.Uid,
                 r.Aid,
                 (int)r.Watchers,
-                r.LastDay is { } d ? DateOnly.FromDateTime(d) : null
+                r.LastDay is { } d ? DateOnly.FromDateTime(d) : null,
+                r.FirstUtc
             ))
             .Where(e => e.Key.Length > 0)
             .ToList();

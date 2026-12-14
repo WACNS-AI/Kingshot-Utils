@@ -378,6 +378,28 @@ public class ChangeDetectionJobTests : IClassFixture<SiteFactory>
     }
 
     [Fact]
+    public async Task Several_events_are_read_by_id_in_one_go_and_the_hidden_or_missing_ones_are_left_out()
+    {
+        await Player(1, D1, 100_000_000);
+        await Player(1, D2, 130_000_000);
+        await Player(2, D1, 100_000_000, aid: 501, tag: "BBB");
+        await Player(2, D2, 130_000_000, aid: 501, tag: "BBB");
+        await Job().DetectAsync(Now, Options(), CancellationToken.None);
+        var ids = (await _db.QueryAsync<long>("SELECT id FROM change_events WHERE entity_kind = 'player' ORDER BY id")).ToList();
+        var one = await _db.ExecuteScalarAsync<long>("SELECT MIN(id) FROM change_events WHERE entity_kind = 'player' AND entity_id = 1");
+
+        var found = await Feed().ByIdsAsync([.. ids, ids[0], 999_999], CancellationToken.None);
+        Assert.Equal(ids.Count, found.Count);
+        Assert.Equal((await Feed().ByIdAsync(one, CancellationToken.None))!.Kind, found[one].Kind);
+
+        _privacy.Uids.Add("1");
+        var visible = await Feed().ByIdsAsync(ids, CancellationToken.None);
+        Assert.DoesNotContain(visible.Values, e => e.EntityId == 1);
+        Assert.Contains(visible.Values, e => e.EntityId == 2);
+        Assert.Empty(await Feed().ByIdsAsync([], CancellationToken.None));
+    }
+
+    [Fact]
     public async Task The_opt_out_handler_deletes_the_players_events_and_the_alliance_events_that_name_them()
     {
         await _db.ExecuteAsync(

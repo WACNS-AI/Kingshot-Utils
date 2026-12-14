@@ -22,15 +22,15 @@ HOLD=${HOLD:-60s}
 RAMP_DOWN=${RAMP_DOWN:-10s}
 SAMPLE_SECONDS=${SAMPLE_SECONDS:-3}
 ACCOUNTS_FILE=${ACCOUNTS_FILE:-$COMPOSE_DIR/load-accounts.txt}   # "email:password" per line; absent = signed-out only
-REQUIRE_SIGNED_IN=${REQUIRE_SIGNED_IN:-0}  # 1: stop when there is no accounts file instead of testing signed-out only
+REQUIRE_SIGNED_IN=${REQUIRE_SIGNED_IN:-1}  # 1: stop when there is no accounts file (behind the sign-in wall a signed-out run reads almost nothing); 0 allows it
 PASS_MAX_APP_MEM_PERCENT=${PASS_MAX_APP_MEM_PERCENT:-80}   # app-staging's peak memory, as a share of its container limit
 PASS_MAX_HOST_CPU_AVG=${PASS_MAX_HOST_CPU_AVG:-80}         # the whole server's processor, average of the samples, percent
 PASS_MAX_HOST_CPU_PEAK=${PASS_MAX_HOST_CPU_PEAK:-95}       # ... and the busiest sample
 PASS_MIN_FREE_MB=${PASS_MIN_FREE_MB:-1024}                 # the server's lowest available memory during the run
 PASS_MAX_LIVE_HEALTH_MS=${PASS_MAX_LIVE_HEALTH_MS:-1000}   # the live site's slowest /healthz answer during the run
 # k6's own marks (PASS_MAX_ERROR_RATE, PASS_MAX_REFUSED_RATE, PASS_P95_STORED_MS, PASS_P95_ANY_MS, PASS_MIN_SIGNIN_RATE,
-# PASS_MIN_LANGUAGE_RATE,
-# ARABIC_PERCENT, SIGNED_IN_PERCENT, THINK_MIN_S, THINK_MAX_S, SPREAD_ADDRESSES) are read by k6/staging.js; set them here
+# PASS_MIN_LANGUAGE_RATE, PASS_MIN_WALL_RATE,
+# ARABIC_PERCENT, SIGNED_IN_PERCENT, SIGNED_OUT_GATED_PERCENT, PER_VISITOR_LIMIT_PER_MIN, THINK_MIN_S, THINK_MAX_S, SPREAD_ADDRESSES) are read by k6/staging.js; set them here
 # and they are passed through.
 
 mode=run
@@ -55,8 +55,10 @@ staging_ip=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}
 [ -n "$net" ] && [ -n "$staging_ip" ] || fail_setup "cannot read app-staging's network"
 health=$(curl -s --max-time 5 "http://$staging_ip:8080/healthz" || true)
 [[ "$health" == *'"db":"ok"'* ]] || fail_setup "app-staging's /healthz is not ok: ${health:0:200}"
-page=$(curl -s --max-time 10 "http://$staging_ip:8080/" || true)
-[[ "$page" == *'data-staging="true"'* ]] || fail_setup "app-staging's home page does not carry the STAGING strip; refusing to load it"
+# The sign-in page, not the home page: staging has the site-wide sign-in wall on (like live), so a signed-out GET / is a 302 to
+# /signin, and /signin is a page a signed-out visitor can open that is drawn in the shared layout, which carries the strip.
+page=$(curl -s --max-time 10 "http://$staging_ip:8080/signin" || true)
+[[ "$page" == *'data-staging="true"'* ]] || fail_setup "app-staging's sign-in page does not carry the STAGING strip; refusing to load it"
 
 live_id=$(compose ps -q app 2>/dev/null || true)
 live_ip=""
@@ -76,7 +78,7 @@ trap cleanup EXIT
 chmod 700 "$work"   # private: the accounts copy below holds passwords
 
 accounts_args=()
-accounts_note="signed out only"
+accounts_note="no accounts: signed out only"
 if [ -f "$ACCOUNTS_FILE" ]; then
   install -m 600 "$ACCOUNTS_FILE" "$work/accounts.txt"   # private to this user (k6 runs as the same user); removed with $work; never printed
   accounts_args=(-v "$work/accounts.txt:/accounts.txt:ro" -e ACCOUNTS_FILE=/accounts.txt)
@@ -88,8 +90,8 @@ install -d -m 700 "$work/out"
 
 # Settings k6/staging.js reads, passed through when set.
 k6_env=(-e BASE_URL=http://app-staging:8080 -e VUS="$VUS" -e RAMP_UP="$RAMP_UP" -e HOLD="$HOLD" -e RAMP_DOWN="$RAMP_DOWN")
-for name in PASS_MAX_ERROR_RATE PASS_MAX_REFUSED_RATE PASS_P95_STORED_MS PASS_P95_ANY_MS PASS_MIN_SIGNIN_RATE PASS_MIN_LANGUAGE_RATE \
-  ARABIC_PERCENT SIGNED_IN_PERCENT THINK_MIN_S THINK_MAX_S SPREAD_ADDRESSES; do
+for name in PASS_MAX_ERROR_RATE PASS_MAX_REFUSED_RATE PASS_P95_STORED_MS PASS_P95_ANY_MS PASS_MIN_SIGNIN_RATE PASS_MIN_LANGUAGE_RATE PASS_MIN_WALL_RATE \
+  ARABIC_PERCENT SIGNED_IN_PERCENT SIGNED_OUT_GATED_PERCENT PER_VISITOR_LIMIT_PER_MIN THINK_MIN_S THINK_MAX_S SPREAD_ADDRESSES; do
   if [ -n "${!name:-}" ]; then k6_env+=(-e "$name=${!name}"); fi
 done
 # k6 runs as the user running this script, so the private accounts copy and the results folder need no wider access.
@@ -101,7 +103,7 @@ echo "== target http://app-staging:8080 on network $net; k6 limited to $K6_CPUS 
 
 if [ "$mode" = check ]; then
   "${k6_run[@]}" "${k6_env[@]}" "$K6_IMAGE" inspect /load/staging.js >/dev/null
-  echo "== check ok: the k6 script parses, app-staging answers and is marked STAGING, nothing was sent but health reads"
+  echo "== check ok: the k6 script parses, app-staging answers and is marked STAGING (read on /signin), nothing was sent but health reads"
   exit 0
 fi
 

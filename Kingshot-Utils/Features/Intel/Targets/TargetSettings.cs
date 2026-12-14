@@ -31,6 +31,7 @@ public static class TargetSettings
     public static readonly SettingKey<int> AlertsPanelRows = new("targets.alerts_panel_rows");
     public static readonly SettingKey<int> ChangesPerHour = new("targets.changes_per_hour");
     public static readonly SettingKey<int> CoverageCacheSeconds = new("targets.coverage_cache_seconds");
+    public static readonly SettingKey<int> UnstoredGraceDays = new("targets.unstored_grace_days");
 
     // S4-k: target alerts.
     public static readonly SettingKey<decimal> AlertPctDefault = new("targets.alert_pct_default");
@@ -82,6 +83,7 @@ public static class TargetSettings
         new("targets.alerts_panel_rows", SettingType.Int, 10, Group, "Targets.Setting.AlertsPanelRows", "Targets.Setting.AlertsPanelRowsHelp", Min: 0, Max: 50, Unit: "rows"),
         new("targets.changes_per_hour", SettingType.Int, 120, Group, "Targets.Setting.ChangesPerHour", "Targets.Setting.ChangesPerHourHelp", Min: 5, Max: 2000),
         new("targets.coverage_cache_seconds", SettingType.Int, 300, Group, "Targets.Setting.CoverageCacheSeconds", "Targets.Setting.CoverageCacheSecondsHelp", Min: 10, Max: 3600, Unit: "seconds"),
+        new("targets.unstored_grace_days", SettingType.Int, 7, Group, "Targets.Setting.UnstoredGraceDays", "Targets.Setting.UnstoredGraceDaysHelp", Min: 0, Max: 365, Unit: "days"),
         new("targets.alert_pct_default", SettingType.Decimal, 5.0m, Group, "Targets.Setting.AlertPctDefault", "Targets.Setting.AlertPctDefaultHelp", Min: 0.1, Max: 100, Unit: "%"),
         new("targets.alert_pct_min", SettingType.Decimal, 1.0m, Group, "Targets.Setting.AlertPctMin", "Targets.Setting.AlertPctMinHelp", Min: 0.1, Max: 100, Unit: "%"),
         new("targets.alert_pct_max", SettingType.Decimal, 100m, Group, "Targets.Setting.AlertPctMax", "Targets.Setting.AlertPctMaxHelp", Min: 1, Max: 999, Unit: "%"),

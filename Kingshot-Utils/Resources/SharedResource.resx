@@ -592,6 +592,83 @@
   <data name="Account.Error.owner" xml:space="preserve"><value>The owner account cannot be deleted. Transfer ownership to another account first.</value></data>
   <data name="Nav.Plans" xml:space="preserve"><value>Plans</value></data>
   <data name="Footer.Privacy" xml:space="preserve"><value>Privacy</value></data>
+  <data name="Footer.Feedback" xml:space="preserve"><value>Feedback</value></data>
+  <data name="Feedback.Title" xml:space="preserve"><value>Send feedback</value></data>
+  <data name="Feedback.Lede" xml:space="preserve"><value>Tell us what helped, what confused you, or what is missing. A short note is enough.</value></data>
+  <data name="Feedback.Message" xml:space="preserve"><value>Your note</value></data>
+  <data name="Feedback.MessageHelp" xml:space="preserve"><value>Up to {0} characters.</value></data>
+  <data name="Feedback.Privacy" xml:space="preserve"><value>The site owner reads your note together with your account and the page you came from. Nothing else about you is added, and the note is deleted with your account.</value></data>
+  <data name="Feedback.Submit" xml:space="preserve"><value>Send</value></data>
+  <data name="Feedback.Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Feedback.Sent" xml:space="preserve"><value>Thank you. Your note was sent.</value></data>
+  <data name="Feedback.Error.Empty" xml:space="preserve"><value>Write something before sending.</value></data>
+  <data name="Feedback.Error.TooLong" xml:space="preserve"><value>That note is too long. Keep it under {0} characters.</value></data>
+  <data name="Feedback.Error.LimitReached" xml:space="preserve"><value>You have sent enough notes for today. Please try again tomorrow.</value></data>
+  <data name="Feedback.Error.NoAccount" xml:space="preserve"><value>Sign in with a member account to send feedback.</value></data>
+  <data name="Feedback.Prompt" xml:space="preserve"><value>Was this useful?</value></data>
+  <data name="Feedback.Yes" xml:space="preserve"><value>Yes</value></data>
+  <data name="Feedback.No" xml:space="preserve"><value>No</value></data>
+  <data name="Feedback.Thanks" xml:space="preserve"><value>Thanks for the answer.</value></data>
+  <data name="Feedback.Failed" xml:space="preserve"><value>Could not send that. Try again.</value></data>
+  <data name="Feature.insights.feedback.Name" xml:space="preserve"><value>Was this useful? prompts</value></data>
+  <data name="Feature.insights.feedback.Description" xml:space="preserve"><value>The Yes and No buttons under verdict lines. Answers are only counted by day, page kind and language; no account or address is kept with them.</value></data>
+  <data name="Feature.feedback.send.Name" xml:space="preserve"><value>Send feedback</value></data>
+  <data name="Feature.feedback.send.Description" xml:space="preserve"><value>The Feedback link in the footer and the page where a member writes a short note for the owner.</value></data>
+  <data name="Admin.Tab.Feedback" xml:space="preserve"><value>Feedback</value></data>
+  <data name="Admin.Feedback.Title" xml:space="preserve"><value>Feedback</value></data>
+  <data name="Admin.Feedback.Help" xml:space="preserve"><value>How useful visitors find the verdict lines, and the notes members sent from the footer.</value></data>
+  <data name="Admin.Feedback.Totals" xml:space="preserve"><value>Totals</value></data>
+  <data name="Admin.Feedback.Votes" xml:space="preserve"><value>Votes in the window</value></data>
+  <data name="Admin.Feedback.NotesOpen" xml:space="preserve"><value>Open notes</value></data>
+  <data name="Admin.Feedback.NotesAll" xml:space="preserve"><value>All notes</value></data>
+  <data name="Admin.Feedback.VotesTitle" xml:space="preserve"><value>Was this useful? Last {0} days</value></data>
+  <data name="Admin.Feedback.VotesHelp" xml:space="preserve"><value>Counters per verdict kind and page kind. No account, address or name is stored with a vote. Advice appears only when a kind has enough votes and a low useful share (both set below); nothing changes by itself.</value></data>
+  <data name="Admin.Feedback.Suggestions" xml:space="preserve"><value>Worth a look</value></data>
+  <data name="Admin.Feedback.Suggestion" xml:space="preserve"><value>only {0} found it useful out of {1} votes. A related setting:</value></data>
+  <data name="Admin.Feedback.VotesEmpty" xml:space="preserve"><value>No votes in this window yet.</value></data>
+  <data name="Admin.Feedback.Surface" xml:space="preserve"><value>Page</value></data>
+  <data name="Admin.Feedback.Surface.profile" xml:space="preserve"><value>Player profile</value></data>
+  <data name="Admin.Feedback.Surface.kingdom" xml:space="preserve"><value>Kingdom</value></data>
+  <data name="Admin.Feedback.Surface.alliance" xml:space="preserve"><value>Alliance</value></data>
+  <data name="Admin.Feedback.Surface.kvk" xml:space="preserve"><value>KvK</value></data>
+  <data name="Admin.Feedback.Kind" xml:space="preserve"><value>Verdict kind</value></data>
+  <data name="Admin.Feedback.Useful" xml:space="preserve"><value>Useful</value></data>
+  <data name="Admin.Feedback.NotUseful" xml:space="preserve"><value>Not useful</value></data>
+  <data name="Admin.Feedback.UsefulShare" xml:space="preserve"><value>Useful share</value></data>
+  <data name="Admin.Feedback.NotesTitle" xml:space="preserve"><value>Notes from members</value></data>
+  <data name="Admin.Feedback.ShowAll" xml:space="preserve"><value>Show all notes, including done ones</value></data>
+  <data name="Admin.Feedback.ShowOpen" xml:space="preserve"><value>Show open notes only</value></data>
+  <data name="Admin.Feedback.NotesEmpty" xml:space="preserve"><value>No notes to show.</value></data>
+  <data name="Admin.Feedback.MarkDone" xml:space="preserve"><value>Mark done</value></data>
+  <data name="Admin.Feedback.Reopen" xml:space="preserve"><value>Reopen</value></data>
+  <data name="Admin.Feedback.Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Admin.Feedback.Settings" xml:space="preserve"><value>Feedback settings</value></data>
+  <data name="Admin.Feedback.Privacy" xml:space="preserve"><value>A note is kept with the member's account and deleted with it, or after the keep days below. Who may vote and who may write a note is set on the Feature access page.</value></data>
+  <data name="Settings.GroupName.feedback" xml:space="preserve"><value>Feedback</value></data>
+  <data name="Feedback.Setting.VerdictMinVotes" xml:space="preserve"><value>Votes before advice</value></data>
+  <data name="Feedback.Setting.VerdictMinVotesHelp" xml:space="preserve"><value>The fewest votes a verdict kind needs in the window before the report suggests a change.</value></data>
+  <data name="Feedback.Setting.VerdictLowUsefulPercent" xml:space="preserve"><value>Low useful share</value></data>
+  <data name="Feedback.Setting.VerdictLowUsefulPercentHelp" xml:space="preserve"><value>A verdict kind whose share of Yes answers is under this gets a suggestion in the report.</value></data>
+  <data name="Feedback.Setting.VerdictWindowDays" xml:space="preserve"><value>Report window</value></data>
+  <data name="Feedback.Setting.VerdictWindowDaysHelp" xml:space="preserve"><value>How many recent days the report adds up.</value></data>
+  <data name="Feedback.Setting.VerdictKeepDays" xml:space="preserve"><value>Keep votes for</value></data>
+  <data name="Feedback.Setting.VerdictKeepDaysHelp" xml:space="preserve"><value>Vote counters older than this are deleted.</value></data>
+  <data name="Feedback.Setting.NotesMaxLength" xml:space="preserve"><value>Longest note</value></data>
+  <data name="Feedback.Setting.NotesMaxLengthHelp" xml:space="preserve"><value>The most characters a note may have.</value></data>
+  <data name="Feedback.Setting.NotesPerDay" xml:space="preserve"><value>Notes per member per day</value></data>
+  <data name="Feedback.Setting.NotesPerDayHelp" xml:space="preserve"><value>How many notes one member may send in 24 hours.</value></data>
+  <data name="Feedback.Setting.NotesKeepDays" xml:space="preserve"><value>Keep notes for</value></data>
+  <data name="Feedback.Setting.NotesKeepDaysHelp" xml:space="preserve"><value>Notes older than this are deleted, done or not.</value></data>
+  <data name="Feedback.Setting.NotesShown" xml:space="preserve"><value>Notes shown</value></data>
+  <data name="Feedback.Setting.NotesShownHelp" xml:space="preserve"><value>How many of the newest notes the admin page lists.</value></data>
+  <data name="Privacy.Store.user_feedback.Name" xml:space="preserve"><value>Feedback notes</value></data>
+  <data name="Privacy.Store.user_feedback.What" xml:space="preserve"><value>The notes you sent with the Feedback link: the text, the date, your language and the page you wrote it from, linked to your account.</value></data>
+  <data name="Privacy.Store.user_feedback.Why" xml:space="preserve"><value>So the site owner can read what helped or confused you and improve the site.</value></data>
+  <data name="Privacy.Store.user_feedback.Remove" xml:space="preserve"><value>They go when you delete your account, or after the keep period the owner sets.</value></data>
+  <data name="Privacy.Store.key_feedback_answered.Name" xml:space="preserve"><value>Answered prompts</value></data>
+  <data name="Privacy.Store.key_feedback_answered.What" xml:space="preserve"><value>Which Was this useful? prompts you answered today, saved in this browser.</value></data>
+  <data name="Privacy.Store.key_feedback_answered.Why" xml:space="preserve"><value>To hide a prompt after you answered it, so it does not ask twice in one day.</value></data>
+  <data name="Privacy.Store.key_feedback_answered.Remove" xml:space="preserve"><value>Use Clear in your browser; it also stops mattering when the day ends.</value></data>
   <data name="Pwa.Offline.Title" xml:space="preserve"><value>You're offline</value></data>
   <data name="Pwa.Offline.Body" xml:space="preserve"><value>Gift codes, times and lineups need a connection. Try again when you are back online.</value></data>
   <data name="Pwa.Offline.Retry" xml:space="preserve"><value>Try again</value></data>
@@ -1228,6 +1305,8 @@
   <data name="Admin.Usage.Source.crawler" xml:space="preserve"><value>Crawler</value></data>
   <data name="Admin.Usage.Source.admin" xml:space="preserve"><value>Admin</value></data>
   <data name="Admin.Usage.Settings" xml:space="preserve"><value>Quota settings</value></data>
+  <data name="Admin.Usage.StatusLine.Title" xml:space="preserve"><value>Site-wide status line</value></data>
+  <data name="Admin.Usage.StatusLine.Help" xml:space="preserve"><value>The line visitors see on every page while live data is paused (cached-only mode, the API switched off, the daily limit used up or every key tripped). It never names where the data comes from.</value></data>
   <data name="Admin.Usage.Group.Budget" xml:space="preserve"><value>Daily budget</value></data>
   <data name="Admin.Usage.Set.Reserve" xml:space="preserve"><value>Calls kept for visitors (background work stops when fewer remain)</value></data>
   <data name="Admin.Usage.Set.BackgroundPerDay" xml:space="preserve"><value>Background calls per day at most (refresh on view and home job)</value></data>
@@ -3720,6 +3799,10 @@
   <data name="Data.Saved.limit" xml:space="preserve"><value>Live data is paused: today's data limit is used up. Showing our saved copy from {0} ({1} old).</value></data>
   <data name="Data.Saved.paused" xml:space="preserve"><value>Live data is paused by the site owner. Showing our saved copy from {0} ({1} old).</value></data>
   <data name="Data.Saved.busy" xml:space="preserve"><value>The game data service is busy. Showing our saved copy from {0} ({1} old). It updates when the service is back.</value></data>
+  <data name="Data.Source.paused" xml:space="preserve"><value>Live updates are paused. Pages that need them show our saved copy and say how old it is.</value></data>
+  <data name="Data.Source.limit" xml:space="preserve"><value>Live updates are paused for now. Pages that need them show our saved copy and say how old it is.</value></data>
+  <data name="Data.Source.limitResumes" xml:space="preserve"><value>Live updates are paused for now. Pages that need them show our saved copy and say how old it is. Live updates should be back about {0}.</value></data>
+  <data name="Data.Source.busy" xml:space="preserve"><value>Live updates are paused for a moment. Pages that need them show our saved copy and say how old it is.</value></data>
   <data name="Problem.TryAfter" xml:space="preserve"><value>Try again after {0} UTC.</value></data>
   <data name="Problem.WorksWithout" xml:space="preserve"><value>These still work without live data:</value></data>
   <data name="Problem.LinkPairings" xml:space="preserve"><value>KvK pairings</value></data>
@@ -3872,6 +3955,7 @@
   <data name="Page.admin-style.Words" xml:space="preserve"><value>style guide, components, design, colours</value></data>
   <data name="Page.admin-traffic.Words" xml:space="preserve"><value>traffic, visitors, requests, analytics</value></data>
   <data name="Page.admin-featureuse.Words" xml:space="preserve"><value>feature use, usage, page views, counts, analytics, weekly</value></data>
+  <data name="Page.admin-feedback.Words" xml:space="preserve"><value>feedback, was this useful, votes, notes, suggestions, verdict, ratings</value></data>
   <data name="Page.admin-blocking.Words" xml:space="preserve"><value>blocking, block, ban, ip, rate limit</value></data>
   <data name="Page.admin-audit.Words" xml:space="preserve"><value>audit log, changes, who did, history</value></data>
   <data name="Page.admin-errors.Words" xml:space="preserve"><value>errors, exceptions, failures, bugs</value></data>
@@ -4528,6 +4612,8 @@
   <data name="Setting.rate.ip_ceiling_multiplier.Help" xml:space="preserve"><value>Each signed-in user has their own limit, so people sharing an address do not share one. All the accounts on one address together can use at most the normal limit times this number.</value></data>
   <data name="Setting.preview.per_ip_per_minute.Label" xml:space="preserve"><value>Preview requests per address per minute</value></data>
   <data name="Setting.preview.per_ip_per_minute.Help" xml:space="preserve"><value>How many preview pages an anonymous visitor may open from one address in a minute.</value></data>
+  <data name="Setting.status.strip_enabled.Label" xml:space="preserve"><value>Show the live-updates-paused line</value></data>
+  <data name="Setting.status.strip_enabled.Help" xml:space="preserve"><value>When live updates are paused, show a line under the header on every page saying so, and that pages show a saved copy and how old it is. Turn off to hide the line; each page's own saved-copy line stays.</value></data>
   <data name="Players.Shield" xml:space="preserve"><value>Shield / burn</value></data>
   <data name="Players.Shield.Active" xml:space="preserve"><value>Shield until {0}</value></data>
   <data name="Players.Shield.Burn" xml:space="preserve"><value>Burning until {0}</value></data>
@@ -5910,6 +5996,8 @@ After it works you can change your name back.</value></data>
   <data name="Targets.Setting.ChangesPerHourHelp" xml:space="preserve"><value>How many times a member may add, edit, move or remove targets and groups in one hour.</value></data>
   <data name="Targets.Setting.CoverageCacheSeconds" xml:space="preserve"><value>Refresh-coverage cache</value></data>
   <data name="Targets.Setting.CoverageCacheSecondsHelp" xml:space="preserve"><value>How long the list remembers which targets the daily job refreshes (for the "Not refreshed daily" mark).</value></data>
+  <data name="Targets.Setting.UnstoredGraceDays" xml:space="preserve"><value>Days before an unread target drops back</value></data>
+  <data name="Targets.Setting.UnstoredGraceDaysHelp" xml:space="preserve"><value>A target the job has never managed to read (no stored snapshot) and that was added more than this many days ago goes after the other targets tracked by as many members, so made-up ids cannot take the daily slots from real ones. 0 turns this off.</value></data>
   <data name="Targets.Setting.AlertPctDefault" xml:space="preserve"><value>Default alert percent</value></data>
   <data name="Targets.Setting.AlertPctDefaultHelp" xml:space="preserve"><value>The smallest power move (percent) that alerts a member, when they have not set their own for a target.</value></data>
   <data name="Targets.Setting.AlertPctMin" xml:space="preserve"><value>Lowest percent a member may set</value></data>
@@ -6754,6 +6842,7 @@ After it works you can change your name back.</value></data>
   <data name="Notify.Device.Max" xml:space="preserve"><value>Up to {0} devices. A new one replaces the oldest.</value></data>
   <data name="Notify.Device.Install" xml:space="preserve"><value>Install app</value></data>
   <data name="Settings.GroupName.sharechat" xml:space="preserve"><value>Copy for chat</value></data>
+  <data name="Settings.GroupName.status" xml:space="preserve"><value>Status line</value></data>
   <data name="Settings.ShareChat.Enabled" xml:space="preserve"><value>Copy for chat on</value></data>
   <data name="Settings.ShareChat.EnabledHelp" xml:space="preserve"><value>Shows the Copy for chat buttons and serves their text. Off hides every button and the endpoint.</value></data>
   <data name="Settings.ShareChat.Formats" xml:space="preserve"><value>Formats offered</value></data>
@@ -6893,6 +6982,8 @@ After it works you can change your name back.</value></data>
   <data name="Settings.Schedule.FetchEnabledHelp" xml:space="preserve"><value>Shows the Load it now button for a kingdom whose game calendar is not stored, or is old.</value></data>
   <data name="Settings.Schedule.FetchMaxPerDay" xml:space="preserve"><value>Most calendar loads a day</value></data>
   <data name="Settings.Schedule.FetchMaxPerDayHelp" xml:space="preserve"><value>The daily cap on Load it now calls to the game's API. Past it the button says to try later.</value></data>
+  <data name="Settings.Schedule.FetchMaxPerUserPerDay" xml:space="preserve"><value>Most calendar loads one account can make a day</value></data>
+  <data name="Settings.Schedule.FetchMaxPerUserPerDayHelp" xml:space="preserve"><value>The most Load it now calls one signed-in account can make a day, so a single account cannot use up the daily cap for everyone.</value></data>
   <data name="Settings.Schedule.FetchMinAgeMinutes" xml:space="preserve"><value>Load only if the copy is older than (minutes)</value></data>
   <data name="Settings.Schedule.FetchMinAgeMinutesHelp" xml:space="preserve"><value>A stored game calendar newer than this is not loaded again.</value></data>
   <data name="Settings.Schedule.FetchPlanPerDay" xml:space="preserve"><value>Planned calendar loads a day</value></data>
