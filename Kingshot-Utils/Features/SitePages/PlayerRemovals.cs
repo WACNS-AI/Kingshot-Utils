@@ -177,6 +177,20 @@ public sealed class PlayerRemovals(IMySqlDb db, TimeProvider time, IDomainEventP
                         )
                     );
                 var uid = uidValue?.ToString(CultureInfo.InvariantCulture);
+                // The nickname is read before the copies below are deleted: it is the only way left to hide this player where a name is printed without an ID.
+                var hiddenName =
+                    await conn.ExecuteScalarAsync<string?>(
+                        new CommandDefinition("SELECT nick_name FROM search_players WHERE governor_id = @gid", new { gid }, tx, cancellationToken: ct)
+                    )
+                    ?? await conn.ExecuteScalarAsync<string?>(
+                        new CommandDefinition(
+                            "SELECT nick_name FROM player_snapshots WHERE governor_id = @gid AND nick_name IS NOT NULL ORDER BY day DESC LIMIT 1",
+                            new { gid },
+                            tx,
+                            cancellationToken: ct
+                        )
+                    );
+                hiddenName = string.IsNullOrWhiteSpace(hiddenName) ? null : hiddenName.Trim();
                 var now = Now;
 
                 var cleared = new SortedDictionary<string, int>(StringComparer.Ordinal);
@@ -190,8 +204,8 @@ public sealed class PlayerRemovals(IMySqlDb db, TimeProvider time, IDomainEventP
 
                 await Exec(
                     """
-                    INSERT INTO player_removals (governor_id, uid, removed_utc, request_id, source) VALUES (@governorId, @uid, @now, @requestId, @source) AS new
-                    ON DUPLICATE KEY UPDATE uid = COALESCE(new.uid, player_removals.uid), removed_utc = new.removed_utc, request_id = new.request_id,
+                    INSERT INTO player_removals (governor_id, uid, removed_utc, request_id, source, hidden_name) VALUES (@governorId, @uid, @now, @requestId, @source, @hiddenName) AS new
+                    ON DUPLICATE KEY UPDATE uid = COALESCE(new.uid, player_removals.uid), hidden_name = COALESCE(new.hidden_name, player_removals.hidden_name), removed_utc = new.removed_utc, request_id = new.request_id,
                         source = IF(player_removals.source = 'owner', player_removals.source, new.source)
                     """,
                     new
@@ -201,6 +215,7 @@ public sealed class PlayerRemovals(IMySqlDb db, TimeProvider time, IDomainEventP
                         now,
                         requestId,
                         source,
+                        hiddenName,
                     }
                 );
                 await Count(

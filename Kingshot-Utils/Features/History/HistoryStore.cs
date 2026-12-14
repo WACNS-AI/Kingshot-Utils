@@ -180,13 +180,14 @@ public sealed class HistoryStore(IMySqlDb db, SummaryCache? cache = null, ISiteS
         public string? Name { get; set; }
     }
 
-    /// <summary>Every nickname stored for these governor IDs (so a name printed without an ID can be matched to an opted-out player).</summary>
+    /// <summary>Every nickname stored for these governor IDs, snapshots and the name kept with a removal (so a name printed without an ID can be matched to an opted-out player).</summary>
     public async Task<IReadOnlySet<string>> NamesOfGovernorsAsync(IReadOnlyCollection<long> governorIds, CancellationToken ct)
     {
         if (governorIds.Count == 0)
             return new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var rows = await db.QueryAsync<GovernorNameRow>(
-            "SELECT DISTINCT nick_name AS Name FROM player_snapshots WHERE governor_id IN @governorIds AND nick_name IS NOT NULL",
+            "SELECT nick_name AS Name FROM player_snapshots WHERE governor_id IN @governorIds AND nick_name IS NOT NULL "
+                + "UNION SELECT hidden_name FROM player_removals WHERE CAST(governor_id AS UNSIGNED) IN @governorIds AND hidden_name IS NOT NULL",
             new { governorIds },
             readOnly: true,
             ct: ct
