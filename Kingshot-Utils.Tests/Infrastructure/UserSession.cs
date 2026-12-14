@@ -159,7 +159,7 @@ public sealed class UserSession
         return f;
     }
 
-    private async Task<HttpResponseMessage> SendAsync(HttpRequestMessage req)
+    public async Task<HttpResponseMessage> SendAsync(HttpRequestMessage req)
     {
         if (_cookies.Count > 0)
         {

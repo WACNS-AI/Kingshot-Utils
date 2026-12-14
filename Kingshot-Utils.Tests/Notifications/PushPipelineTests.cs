@@ -319,4 +319,56 @@ public sealed class PushPipelineTests
         Assert.DoesNotContain("fcm.googleapis.com", html, StringComparison.Ordinal); // the endpoint is a secret and never in a page
         _ = settings;
     }
+
+    private static async Task<HttpResponseMessage> PostJsonAsync(UserSession s, string url, string json)
+    {
+        var html = await (await s.GetAsync("/notifications/settings")).Content.ReadAsStringAsync();
+        var token = System.Text.RegularExpressions.Regex.Match(html, "name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"").Groups[1].Value;
+        Assert.NotEmpty(token);
+        using var req = new HttpRequestMessage(HttpMethod.Post, url) { Content = new StringContent(json, System.Text.Encoding.UTF8, "application/json") };
+        req.Headers.Add("RequestVerificationToken", token);
+        return await s.SendAsync(req);
+    }
+
+    [Fact]
+    public async Task With_the_master_switch_off_subscribe_and_test_refuse_like_config_does()
+    {
+        using var f = NewSite(new FakeWebPushSender());
+        var s = await UserSession.SignedInAsync(f, Id("Google", "p3", name: "Push Three"));
+        var settings = f.Services.GetRequiredService<Kingshot_Utils.Settings.ISettings>();
+        await f.Services.GetRequiredService<PushKeyService>().GenerateAsync("test", "https://site.test", CancellationToken.None);
+        await settings.SetAsync("notify.channel.push.enabled", "true", "test");
+        await settings.SetAsync("notify.enabled", "false", "test");
+        var (p, a) = BrowserKeys();
+        var body = "{\"endpoint\":\"https://fcm.googleapis.com/fcm/send/off\",\"keys\":{\"p256dh\":\"" + p + "\",\"auth\":\"" + a + "\"}}";
+
+        Assert.Contains("\"enabled\":false", await (await s.GetAsync("/notifications/push/config")).Content.ReadAsStringAsync());
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, (await PostJsonAsync(s, "/notifications/push/subscribe", body)).StatusCode);
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, (await PostJsonAsync(s, "/notifications/push/test", "{}")).StatusCode);
+        Assert.Equal(0, await f.Services.GetRequiredService<PushSubscriptionStore>().CountForUserAsync(s.UserId!.Value));
+
+        await settings.SetAsync("notify.enabled", "true", "test");
+        Assert.Equal(HttpStatusCode.OK, (await PostJsonAsync(s, "/notifications/push/subscribe", body)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Signing_out_drops_this_browsers_device_and_keeps_the_users_other_devices()
+    {
+        using var f = NewSite(new FakeWebPushSender());
+        var s = await UserSession.SignedInAsync(f, Id("Google", "p4", name: "Push Four"));
+        await f.Services.GetRequiredService<PushKeyService>().GenerateAsync("test", "https://site.test", CancellationToken.None);
+        var store = f.Services.GetRequiredService<PushSubscriptionStore>();
+        var (p, a) = BrowserKeys();
+        var user = s.UserId!.Value;
+        await store.UpsertAsync(user, "https://fcm.googleapis.com/fcm/send/laptop", p, a, "Chrome", 5, CancellationToken.None);
+        await store.UpsertAsync(user, "https://fcm.googleapis.com/fcm/send/phone", p, a, "Chrome", 5, CancellationToken.None);
+        Assert.Equal(2, await store.CountForUserAsync(user));
+
+        var res = await s.PostFormAsync("/account", "/signout", new() { ["pushEndpoint"] = "https://fcm.googleapis.com/fcm/send/laptop" });
+
+        Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
+        Assert.False(s.HasCookie(UserSession.UserCookie));
+        Assert.Equal(1, await store.CountForUserAsync(user));
+        Assert.False(await store.RemoveByEndpointAsync(user, "https://fcm.googleapis.com/fcm/send/laptop", CancellationToken.None)); // already gone
+    }
 }
