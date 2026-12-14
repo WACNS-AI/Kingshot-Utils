@@ -174,6 +174,25 @@ public class TargetSelectionAndSortTests
     }
 
     [Fact]
+    public void An_id_never_stored_after_the_grace_days_goes_last_so_made_up_ids_cannot_crowd_out_real_targets()
+    {
+        var now = new DateTime(2026, 12, 14, 0, 0, 0, DateTimeKind.Utc);
+        TrackedEntity Tracked(string id, int watchers, DateOnly? last, int addedDaysAgo) =>
+            Player(id, watchers, last) with { FirstTrackedUtc = now.AddDays(-addedDaysAgo) };
+        var all = new[]
+        {
+            Tracked("junk1", 1, null, 30),
+            Tracked("junk2", 1, null, 10),
+            Tracked("fresh", 1, null, 1), // added yesterday: still read first
+            Tracked("real", 1, new DateOnly(2026, 12, 13), 30),
+        };
+
+        Assert.Equal(["fresh", "real"], TargetSelection.Pick(all, 2, now, 7).Select(p => p.Key));
+        Assert.Equal(["fresh", "real", "junk1", "junk2"], TargetSelection.Pick(all, 10, now, 7).Select(p => p.Key));
+        Assert.Equal(["fresh", "junk1", "junk2", "real"], TargetSelection.Pick(all, 10, now, 0).Select(p => p.Key));
+    }
+
+    [Fact]
     public void The_cap_cuts_the_list_and_zero_selects_none()
     {
         var all = Enumerable.Range(1, 5).Select(i => Player(i.ToString(CultureInfo.InvariantCulture), 1, null)).ToList();

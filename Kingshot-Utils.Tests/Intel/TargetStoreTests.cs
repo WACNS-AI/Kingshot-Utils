@@ -1,6 +1,9 @@
 using System.Net;
 using Kingshot_Utils.Data;
+using Kingshot_Utils.Features.Accounts;
+using Kingshot_Utils.Features.History;
 using Kingshot_Utils.Features.Intel.Targets;
+using Kingshot_Utils.Settings;
 using Kingshot_Utils.Tests.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using static Kingshot_Utils.Tests.Accounts.SignInFlowTests;
@@ -116,6 +119,81 @@ public sealed class TargetStoreTests
 
         var counts = await store.UserDistinctCountsAsync();
         Assert.Equal(2, counts.Players);
+    }
+
+    [Fact]
+    public async Task A_made_up_id_that_never_gets_a_snapshot_is_refreshed_after_the_real_targets_once_the_grace_days_pass()
+    {
+        using var f = NewFactory();
+        var db = Db(f);
+        var a = await NewUserAsync(db, "A");
+        var b = await NewUserAsync(db, "B");
+        var store = new TargetStore(db, TimeProvider.System);
+        // Two watchers each, so the junk would win on the watcher count alone; the real one has a stored snapshot.
+        foreach (var user in new[] { a, b })
+        {
+            await store.InsertAsync(user, Ref(TargetKind.Player, "10000001"), null, null, null, null, 10);
+            await store.InsertAsync(user, Ref(TargetKind.Player, "20000002"), null, null, null, null, 10);
+        }
+
+        await store.InsertAsync(a, Ref(TargetKind.Player, "30000003"), null, null, null, null, 10);
+        await db.ExecuteAsync("INSERT INTO player_snapshots (uid, day, governor_id, nick_name, power, data_utc) VALUES (77, '2026-12-13', 20000002, 'Real', 1000, UTC_TIMESTAMP(6))");
+        await db.ExecuteAsync("UPDATE user_targets SET created_utc = UTC_TIMESTAMP(6) - INTERVAL 30 DAY WHERE governor_id = '10000001'");
+
+        var tracked = await store.TrackedAsync(TargetKind.Player);
+        Assert.All(tracked, e => Assert.NotNull(e.FirstTrackedUtc));
+        var now = DateTime.UtcNow;
+        Assert.Equal(["20000002", "30000003"], TargetSelection.Pick(tracked, 2, now, 7).Select(e => e.Key));
+        Assert.Equal("10000001", TargetSelection.Pick(tracked, 2, now, 0).First().Key);
+    }
+
+    private sealed class FixedSite(SiteSettings s) : ISiteSettingsService
+    {
+        public Task<SiteSettings> GetAsync(CancellationToken ct = default) => Task.FromResult(s);
+
+        public Task SaveAsync(SiteSettings next, CancellationToken ct = default) => Task.CompletedTask;
+    }
+
+    [Fact]
+    public async Task The_coverage_set_includes_what_the_job_always_refreshes_even_when_it_falls_outside_the_caps()
+    {
+        using var f = NewFactory();
+        var db = Db(f);
+        var users = new List<long>();
+        for (var i = 0; i < 2; i++)
+            users.Add(await NewUserAsync(db, "U" + i));
+        var store = new TargetStore(db, TimeProvider.System);
+        // 25 kingdoms with two watchers fill the 20-kingdom cap; kingdom 999 has one watcher and would be left out by the user-target order.
+        for (var k = 1; k <= 25; k++)
+        {
+            foreach (var u in users)
+                await store.InsertAsync(u, Ref(TargetKind.Kingdom, k.ToString(System.Globalization.CultureInfo.InvariantCulture)), null, null, null, null, 100);
+        }
+
+        await store.InsertAsync(users[0], Ref(TargetKind.Kingdom, "999"), null, null, null, null, 100);
+        await store.InsertAsync(users[0], Ref(TargetKind.Alliance, "999/HOME"), null, null, null, null, 100);
+        await store.InsertAsync(users[0], Ref(TargetKind.Player, "40000004"), null, null, null, null, 100);
+        var watchlist = f.Services.GetRequiredService<WatchlistStore>();
+        await watchlist.AddPlayerAsync(50000005, null, null);
+        await watchlist.AddAllianceAsync(240, "FEAT", null, null);
+        await db.ExecuteAsync("INSERT INTO governor_links (user_id, governor_id, linked_utc) VALUES (@u, '60000006', UTC_TIMESTAMP(6))", new { u = users[1] });
+
+        var coverage = new TargetCoverage(
+            store,
+            f.Services.GetRequiredService<ISettings>(),
+            TimeProvider.System,
+            new FixedSite(new SiteSettings { HomeKingdomId = 999, HomeAllianceTag = "HOME", SnapshotLinkedPlayers = true }),
+            watchlist,
+            f.Services.GetRequiredService<GovernorLinkStore>()
+        );
+        var covered = await coverage.RefreshedAsync(CancellationToken.None);
+
+        Assert.Contains(TargetCoverage.Id(TargetKind.Kingdom, "999"), covered);
+        Assert.Contains(TargetCoverage.Id(TargetKind.Alliance, "999/HOME"), covered);
+        Assert.Contains(TargetCoverage.Id(TargetKind.Player, "50000005"), covered);
+        Assert.Contains(TargetCoverage.Id(TargetKind.Alliance, "240/FEAT"), covered);
+        Assert.Contains(TargetCoverage.Id(TargetKind.Player, "60000006"), covered);
+        Assert.Contains(TargetCoverage.Id(TargetKind.Player, "40000004"), covered); // under its cap
     }
 
     [Theory]
