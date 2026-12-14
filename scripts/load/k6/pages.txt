@@ -1,0 +1,18 @@
+# Pages the k6 load test visits. One per line: <class> <path>. Lines starting with # are ignored.
+#   stored    reads stored data only (counted for errors AND for the response-time pass mark)
+#   other     counted for errors, not for the response-time mark (a page that may wait on something slower)
+#   signedin  only visited by signed-in visitors (needs the accounts file; see docs/testing/load-test.md)
+# Only GET pages, nothing that writes. Add a page here, never in staging.js.
+# Use the page's current address, never an old one: /scout, /players and /alliances are legacy redirects
+# (Features/Shell/LegacyRedirects.cs) that tag a legacy hit in Traffic, and /plans is one whenever the plans page is
+# off (to /account, which bounces a signed-out visitor to the sign-in page). /kvk may redirect to /kvk/<kingdom>; that is the page itself, so it stays.
+stored /
+stored /kingdoms
+stored /kvk
+stored /schedule
+stored /gift-codes
+other  /intel
+other  /intel?type=players
+other  /intel?type=alliances
+other  /privacy
+signedin /account
