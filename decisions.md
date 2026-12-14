@@ -1,5 +1,13 @@
 # Decisions
 
+## 2026-12-14 · The load part of stage 1's exit check passed at 300 visitors at once
+- Decided by: the owner's marks (two-tier processor ruling, same day); measured by the load test
+- What: on the current code, 150, 200, 250, 275 and 300 visitors at once on the staging copy all passed every mark, 300
+  twice (processor p90 about 85% of a 95% mark). The figures and method are in `docs/testing/load-results-2026-12-14.md`.
+  The likely ceiling on this 2-core server is about 325 to 350 visitors at once; the account's free allowance has two
+  more cores if it is ever needed.
+- Still open for stage 1's exit: the owner's functional checklist on a phone and acceptance on the switch-on ledger.
+
 ## 2026-12-14 · I6 + J8: low-data mode per device, and a CI byte budget in a JSON file
 - Decided by: the stage 1 lane (the owner delegates detail design)
 - What:
