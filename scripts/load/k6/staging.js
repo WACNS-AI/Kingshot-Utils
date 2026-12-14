@@ -22,13 +22,13 @@ const RAMP_DOWN = __ENV.RAMP_DOWN || '10s';
 const THINK_MIN = num('THINK_MIN_S', 1);
 const THINK_MAX = num('THINK_MAX_S', 3);
 const ARABIC_PERCENT = int('ARABIC_PERCENT', 50);
-// Share of visitors that sign in; used only when the accounts file has accounts. The site counts a signed-in visitor's requests
-// by account, so the load on one account is (VUS x this share / accounts) x requests a minute per visitor (about 30 with a
-// 1-3 s pause). At 300 visitors, 30% and ten accounts: 9 visitors x 30 = 270 a minute per account, under the 600 limit set on
-// staging (docs/testing/load-test.md). A multiple of 10 spreads the visitors evenly over ten accounts.
+// Share of visitors that sign in; used only when the accounts file has accounts. The site's rate limiter keys a signed-in
+// visitor by account AND address (RateKeys + LiveApiRateLimiting.MinuteLimiter), and a signed-out one by address; every visitor
+// sends its own address (SPREAD_ADDRESSES), so each visitor has its own bucket whatever the number of accounts: about 30
+// requests a minute (1-3 s pause) against the 600 set on staging (docs/testing/load-test.md).
 const SIGNED_IN_PERCENT = int('SIGNED_IN_PERCENT', 30);
 const SIGNED_OUT_GATED_PERCENT = int('SIGNED_OUT_GATED_PERCENT', 10); // of a signed-out visitor's page views: a gated page, to see the wall hold
-const PER_ACCOUNT_LIMIT_PER_MIN = int('PER_ACCOUNT_LIMIT_PER_MIN', 600); // staging's per-visitor limit; only used for the warning in setup
+const PER_VISITOR_LIMIT_PER_MIN = int('PER_VISITOR_LIMIT_PER_MIN', 600); // staging's per-visitor limit; only used for the warning in setup
 const SPREAD_ADDRESSES = (__ENV.SPREAD_ADDRESSES || '1') !== '0';
 
 // Pass marks (decisions.md, 2026-12-14). The run script adds the server marks (memory, processor, live site's health).
@@ -131,14 +131,18 @@ export function setup() {
   }
   if (!SIGNED_IN_ON) {
     console.warn('no test accounts: only signed-out visitors run, which read just the public pages and the wall check; the stored-page response-time mark is not measured.');
-  } else {
-    // Requests a minute per visitor are about 60 / (average pause + a little for the answer); the pause is the only part we know.
-    const perVisitor = 60 / Math.max(0.1, (THINK_MIN + THINK_MAX) / 2);
-    const perAccount = ((VUS * SIGNED_IN_PERCENT) / 100 / ACCOUNTS.length) * perVisitor;
-    console.log(`signed-in load: about ${Math.round(perAccount)} requests a minute per account (limit ${PER_ACCOUNT_LIMIT_PER_MIN}).`);
-    if (perAccount > PER_ACCOUNT_LIMIT_PER_MIN * 0.75) {
-      console.warn(`that is over 75% of the per-account limit: expect 429s. Lower SIGNED_IN_PERCENT or add accounts.`);
+  }
+  // Requests a minute per visitor are about 60 / (average pause + a little for the answer); the pause is the only part we know.
+  // The limiter's bucket is the address (signed out) or the account plus the address (signed in), so with an address per
+  // visitor each visitor fills only its own bucket; without, every visitor shares the k6 container's address.
+  const perVisitor = 60 / Math.max(0.1, (THINK_MIN + THINK_MAX) / 2);
+  if (SPREAD_ADDRESSES) {
+    console.log(`rate limit: one bucket per visitor, about ${Math.round(perVisitor)} requests a minute each (limit ${PER_VISITOR_LIMIT_PER_MIN}).`);
+    if (perVisitor > PER_VISITOR_LIMIT_PER_MIN * 0.75) {
+      console.warn('that is over 75% of the per-visitor limit: expect 429s. Lengthen the pause (THINK_MIN_S, THINK_MAX_S).');
     }
+  } else {
+    console.warn(`SPREAD_ADDRESSES=0: all ${VUS} visitors share one address, about ${Math.round(VUS * perVisitor)} requests a minute on its per-address limits; expect 429s.`);
   }
   return { signedInAccounts: ACCOUNTS.length };
 }
@@ -228,9 +232,10 @@ export default function () {
   errors.add(isError);
   let unexpected = false;
   if (wallCheck) {
-    // Expected: 302 to /signin?returnUrl=<the path>. Another answer (a 200 means the wall is off here) is not what live does.
-    const location = String(res.headers.Location || res.headers.location || '');
-    const held = res.status >= 300 && res.status < 400 && location.includes('/signin?returnUrl=');
+    // Expected: exactly 302 to /signin?returnUrl=<the path, escaped> (SiteAccessHandler.Challenge; relative, but an origin in
+    // front is allowed). Any other answer (a 200 means the wall is off here, another redirect is not the wall) is not what live does.
+    const location = String(res.headers.Location || res.headers.location || '').replace(/^https?:\/\/[^/]+/i, '');
+    const held = res.status === 302 && location === `/signin?returnUrl=${encodeURIComponent(page.path)}`;
     if (!isRefused && !isError) wallOk.add(held);
     unexpected = !isRefused && !isError && !held;
   } else {

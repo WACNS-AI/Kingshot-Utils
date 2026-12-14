@@ -33,9 +33,11 @@
   10% wall checks (a gated page read without following redirects, expected 302 to `/signin?returnUrl=...`, counted as
   expected); signed-in visitors read the gated pages. A run with no accounts now refuses to start by default, because
   signed out it would read almost nothing.
-  - Signed-in share stays 30%: 300 visitors x 30% = 90 over ten accounts = 9 per account; at about 30 page views a minute
-    each (1 to 3 s pause) that is about 270 requests a minute per account against staging's raised 600 (45%); the script
-    warns above 75%. Staging's limits for the run: per visitor 600, per address site-wide 6000, searches 1200.
+  - Signed-in share stays 30%. Rate-limit arithmetic: the limiter keys a signed-out visitor by address and a signed-in one
+    by account and address together (`RateKeys`, `LiveApiRateLimiting.MinuteLimiter`), and every visitor sends its own
+    address, so each visitor has its own bucket: about 30 page views a minute (1 to 3 s pause) against staging's raised
+    600 (5%), whatever the number of accounts; the script warns above 75%. Staging's limits for the run: per visitor 600,
+    per address site-wide 6000, searches 1200.
   - Pass marks kept as they are. Two consequences, no mark changed: the stored-page response-time mark is now measured
     from signed-in visitors only (so it is only set when accounts exist; before, the signed-out half also fed it); and one
     mark is added, `wall_ok`: at least 99% of wall checks get the redirect to `/signin` (default `PASS_MIN_WALL_RATE`),

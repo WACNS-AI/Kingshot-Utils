@@ -30,7 +30,7 @@ PASS_MIN_FREE_MB=${PASS_MIN_FREE_MB:-1024}                 # the server's lowest
 PASS_MAX_LIVE_HEALTH_MS=${PASS_MAX_LIVE_HEALTH_MS:-1000}   # the live site's slowest /healthz answer during the run
 # k6's own marks (PASS_MAX_ERROR_RATE, PASS_MAX_REFUSED_RATE, PASS_P95_STORED_MS, PASS_P95_ANY_MS, PASS_MIN_SIGNIN_RATE,
 # PASS_MIN_LANGUAGE_RATE, PASS_MIN_WALL_RATE,
-# ARABIC_PERCENT, SIGNED_IN_PERCENT, SIGNED_OUT_GATED_PERCENT, PER_ACCOUNT_LIMIT_PER_MIN, THINK_MIN_S, THINK_MAX_S, SPREAD_ADDRESSES) are read by k6/staging.js; set them here
+# ARABIC_PERCENT, SIGNED_IN_PERCENT, SIGNED_OUT_GATED_PERCENT, PER_VISITOR_LIMIT_PER_MIN, THINK_MIN_S, THINK_MAX_S, SPREAD_ADDRESSES) are read by k6/staging.js; set them here
 # and they are passed through.
 
 mode=run
@@ -91,7 +91,7 @@ install -d -m 700 "$work/out"
 # Settings k6/staging.js reads, passed through when set.
 k6_env=(-e BASE_URL=http://app-staging:8080 -e VUS="$VUS" -e RAMP_UP="$RAMP_UP" -e HOLD="$HOLD" -e RAMP_DOWN="$RAMP_DOWN")
 for name in PASS_MAX_ERROR_RATE PASS_MAX_REFUSED_RATE PASS_P95_STORED_MS PASS_P95_ANY_MS PASS_MIN_SIGNIN_RATE PASS_MIN_LANGUAGE_RATE PASS_MIN_WALL_RATE \
-  ARABIC_PERCENT SIGNED_IN_PERCENT SIGNED_OUT_GATED_PERCENT PER_ACCOUNT_LIMIT_PER_MIN THINK_MIN_S THINK_MAX_S SPREAD_ADDRESSES; do
+  ARABIC_PERCENT SIGNED_IN_PERCENT SIGNED_OUT_GATED_PERCENT PER_VISITOR_LIMIT_PER_MIN THINK_MIN_S THINK_MAX_S SPREAD_ADDRESSES; do
   if [ -n "${!name:-}" ]; then k6_env+=(-e "$name=${!name}"); fi
 done
 # k6 runs as the user running this script, so the private accounts copy and the results folder need no wider access.

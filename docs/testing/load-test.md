@@ -29,7 +29,7 @@ health read (below). The pass marks are in `decisions.md`, entry "2026-12-14 · 
   whenever the plans page is off;
 - half the visitors read Arabic and half English, by setting the site's language cookie (`.AspNetCore.Culture`);
 - with an accounts file, 30% of the visitors sign in through the password sign-in first (one sign-in each, then they keep
-  their cookie; the arithmetic is under "Signed-in load" below); without it, everybody is signed out, which behind the wall
+  their cookie; the rate-limit arithmetic is under "Signed-in load" below); without it, everybody is signed out, which behind the wall
   reads almost nothing, so the script refuses to start unless `REQUIRE_SIGNED_IN=0`;
 - each visitor sends its own address in `X-Forwarded-For`, and `X-Forwarded-Proto: https`, as the Cloudflare tunnel does. The
   app trusts those headers only from the compose network (`ForwardedHeaders__KnownNetworks__0` in `compose.yml`), which
@@ -67,7 +67,8 @@ start.
    - On the server, write them to `/opt/kingshot/load-accounts.txt`, one `email:password` per line, `chmod 600`, owner root.
      The file is never in the repository, never printed, and is copied to a temporary folder only for the run.
    - The run refuses to start without the file (`REQUIRE_SIGNED_IN=1` is the default; `0` allows a signed-out-only run).
-   Ten accounts matter: the rate limit counts a signed-in visitor by account, not by address (see "Signed-in load").
+   Ten accounts spread the 90 sign-ins; the rate limit keys a signed-in visitor by account and address, so each visitor
+   has its own bucket (see "Signed-in load").
 4. **Raise staging's rate limits for the run** (staging only, in its admin, Settings, "Limits and deadlines"). The
    values the run was designed for: per visitor 600 requests a minute (`perIpPermitsPerMinute`), per address, site-wide, 6000
    (`globalPerIpPermitsPerMinute`) and searches 1200 (`suggestionPermitsPerMinute`, because three of the pages are the search
@@ -93,7 +94,7 @@ Settings (environment variables; defaults are the ruling's marks):
 | `K6_CPUS`, `K6_MEMORY` | 0.5, 768m | The k6 container's limits |
 | `ARABIC_PERCENT`, `SIGNED_IN_PERCENT` | 50, 30 | Share of visitors reading Arabic, and signing in |
 | `SIGNED_OUT_GATED_PERCENT` | 10 | Share of a signed-out visitor's page views that are a wall check (a gated page, expected 302 to `/signin`) |
-| `PER_ACCOUNT_LIMIT_PER_MIN` | 600 | Staging's per-visitor limit; only used for the warning the script prints in setup |
+| `PER_VISITOR_LIMIT_PER_MIN` | 600 | Staging's per-visitor limit; only used for the warning the script prints in setup |
 | `THINK_MIN_S`, `THINK_MAX_S` | 1, 3 | Pause between a visitor's page views |
 | `PASS_MAX_ERROR_RATE` | 0.01 | 5xx or no answer, and unexpected 4xx |
 | `PASS_MAX_REFUSED_RATE` | 0.01 | 429 answers |
@@ -108,23 +109,24 @@ Settings (environment variables; defaults are the ruling's marks):
 | `ACCOUNTS_FILE`, `REQUIRE_SIGNED_IN` | `/opt/kingshot/load-accounts.txt`, 1 | The test accounts |
 | `COMPOSE_DIR`, `K6_IMAGE`, `SAMPLE_SECONDS` | `/opt/kingshot`, `grafana/k6:1.0.0`, 3 | Where compose lives, the k6 image, sampling gap |
 
-## Signed-in load (why `SIGNED_IN_PERCENT` is 30)
+## Signed-in load (rate-limit arithmetic)
 
-The site counts a signed-in visitor's requests by **account**, and staging's per-visitor limit is 600 a minute. A visitor
-with a 1 to 3 s pause (average 2 s) makes about 60 / 2 = 30 page views a minute (a little fewer, the answer takes time).
+How the site's rate limiter keys a request (`Features/Access/RateKeys.cs`, `LiveApiRateLimiting.MinuteLimiter`): a
+signed-out visitor by **address**; a signed-in visitor by **account and address** together (its own bucket at the limit x
+the account's plan multiplier / 100), and also against an address ceiling (the limit x `rate.ip_ceiling_multiplier`, 5 by
+default). The address is what `X-Forwarded-For` says, and every visitor sends its own, so **every visitor has its own
+buckets**, signed in or not, however many accounts there are.
 
-- Signed-in visitors: 300 x 30% = 90, over ten accounts = 9 per account.
-- Per account: 9 x 30 = about 270 requests a minute, 45% of 600. The ramp, the two sign-in requests per visitor and the
-  uneven pause add a few percent; it stays well under the limit. The script prints this figure in setup and warns above
-  75% (450 a minute).
-- Signed-out visitors are counted by address, and each sends its own address (`X-Forwarded-For`), so each makes about 30 a
-  minute against 600; the site-wide limit (6000 a minute per address) is not near either.
-- Why not more: at 50% it would be 15 per account, 450 a minute, 75% of the limit, too close; at 100% a minute of
-  bad luck gives 429s and the run measures the limit. Why not fewer: the stored-page response-time mark is read only from
-  signed-in visitors, and at 30% that is about 90 visitors, about 2700 page views a minute.
-- Visitors are given accounts in turn, and the sign-in share is picked by visitor number, so a `SIGNED_IN_PERCENT` that is
-  a multiple of 10 spreads them evenly over ten accounts; with other counts of accounts, redo the sum:
-  `VUS x SIGNED_IN_PERCENT / 100 / accounts x 30` must stay well under 600.
+- A visitor with a 1 to 3 s pause (average 2 s) makes about 60 / 2 = 30 page views a minute (a little fewer, the answer
+  takes time), against staging's raised per-visitor limit of 600 (5%) and the site-wide 6000 per address. The script prints
+  this figure in setup and warns above 75% of `PER_VISITOR_LIMIT_PER_MIN`.
+- So the number of accounts does not change the rate-limit picture: ten accounts are for the sign-in itself (90 sign-ins
+  spread over ten accounts, not one), not for the limiter. If staging's default plan has a multiplier under 100%, the
+  per-visitor bucket shrinks with it; at 30 a minute there is still room down to about 10%.
+- `SPREAD_ADDRESSES=0` puts every visitor on the k6 container's one address: then the signed-out visitors share one
+  bucket and every signed-in visitor shares one address ceiling, and the run measures the limit (the script warns).
+- `SIGNED_IN_PERCENT` stays 30 (the ruling's mix); the limiter does not hold it down. The stored-page response-time mark is
+  read only from signed-in visitors, and at 30% that is about 90 visitors, about 2700 page views a minute.
 
 If the live site's health mark is missed, stop and lower `VUS` before anything else: live matters more than the test.
 
