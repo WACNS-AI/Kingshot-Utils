@@ -73,18 +73,18 @@ cleanup() {
   rm -rf "$work"
 }
 trap cleanup EXIT
-chmod 755 "$work"
+chmod 700 "$work"   # private: the accounts copy below holds passwords
 
 accounts_args=()
 accounts_note="signed out only"
 if [ -f "$ACCOUNTS_FILE" ]; then
-  install -m 644 "$ACCOUNTS_FILE" "$work/accounts.txt"   # readable by k6's user; removed with $work; never printed
+  install -m 600 "$ACCOUNTS_FILE" "$work/accounts.txt"   # private to this user (k6 runs as the same user); removed with $work; never printed
   accounts_args=(-v "$work/accounts.txt:/accounts.txt:ro" -e ACCOUNTS_FILE=/accounts.txt)
   accounts_note="signed out and signed in ($(grep -cv '^[[:space:]]*\(#\|$\)' "$work/accounts.txt" || true) accounts)"
 elif [ "$REQUIRE_SIGNED_IN" = 1 ]; then
   fail_setup "no accounts file at $ACCOUNTS_FILE and REQUIRE_SIGNED_IN=1"
 fi
-install -d -m 777 "$work/out"
+install -d -m 700 "$work/out"
 
 # Settings k6/staging.js reads, passed through when set.
 k6_env=(-e BASE_URL=http://app-staging:8080 -e VUS="$VUS" -e RAMP_UP="$RAMP_UP" -e HOLD="$HOLD" -e RAMP_DOWN="$RAMP_DOWN")
@@ -92,7 +92,8 @@ for name in PASS_MAX_ERROR_RATE PASS_MAX_REFUSED_RATE PASS_P95_STORED_MS PASS_P9
   ARABIC_PERCENT SIGNED_IN_PERCENT THINK_MIN_S THINK_MAX_S SPREAD_ADDRESSES; do
   if [ -n "${!name:-}" ]; then k6_env+=(-e "$name=${!name}"); fi
 done
-k6_run=(docker run --rm --name kingshot-k6-load --network "$net" --cpus="$K6_CPUS" --memory="$K6_MEMORY"
+# k6 runs as the user running this script, so the private accounts copy and the results folder need no wider access.
+k6_run=(docker run --rm --name kingshot-k6-load --user "$(id -u):$(id -g)" --network "$net" --cpus="$K6_CPUS" --memory="$K6_MEMORY"
   -v "$here/k6:/load:ro" -v "$work/out:/out" "${accounts_args[@]}")
 
 echo "== load test of the staging site: $VUS visitors, ramp $RAMP_UP, hold $HOLD, ramp down $RAMP_DOWN"
