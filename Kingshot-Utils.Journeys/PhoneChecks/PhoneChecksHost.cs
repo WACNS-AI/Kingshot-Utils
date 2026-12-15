@@ -69,6 +69,10 @@ public sealed class PhoneChecksHost
         await settings.SaveAsync(raised);
         PhoneHelpers.Seeded = raised;
 
+        // As on the live site, a sign-in provider is switched on, so signed-out pages offer sign-in (the Track button, the
+        // sign-in notices). No provider is ever reached: the checks sign in through /__phone/start.
+        await seeded.Factory.Services.GetRequiredService<AuthProviderStore>().SetEnabledAsync(AuthProviders.Google, true);
+
         // As in JourneySite: the seeded claim run's lease would lapse after two minutes; keep it alive while serving.
         var runs = seeded.Factory.Services.GetRequiredService<Kingshot_Utils.Features.GiftCodes.Runs.ClaimRunStore>();
 

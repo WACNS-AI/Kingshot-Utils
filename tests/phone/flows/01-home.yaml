@@ -61,7 +61,6 @@ name: 1. Home
 # My player shows the linked governor (by id until the nightly read fills in the rest).
 - runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${LANG == 'ar' ? '.*100000004.*' : '.*100000003.*'}" } }
 - runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.t['Home.Me.Title']}" } }
-- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.t['Home.Kvk.Title']}" } }
 - runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.t['Home.Alerts.Title']}" } }
 # 1.5 Nothing tracked yet: the alerts block says so and offers to find something to track.
 - runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.t['Home.Alerts.Empty.Title']}" } }

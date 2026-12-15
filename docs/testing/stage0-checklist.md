@@ -161,8 +161,8 @@ clear and in your words is still yours to judge, so read the screenshots or do t
 |---|---|
 | 1.1 SO `/`: My Command, leads with an answer | `01-home` |
 | 1.2 SO, no home kingdom: "pick your kingdom" start | `01-home` |
-| 1.3 SI, no player: first-run start, follow it, Home shows the player | `01-home` |
-| 1.4 SI, player linked: player, KvK now, alerts, gift code card | `01-home` |
+| 1.3 SI, no player: first-run start, follow it, Home shows the player | `01-home` (My player shows the linked id; the name follows the nightly read) |
+| 1.4 SI, player linked: player, KvK now, alerts, gift code card | `01-home` (player, alerts, gift code card); the KvK now card: not automated (the test site does not read a newly linked player, so Home has no kingdom of theirs to draw it for) |
 | 1.5 Empty alerts: "track nothing yet" and "find something to track" | `01-home` |
 | 1.6 Quiet alerts: quiet for the last N days | `01-home` |
 | 1.7 Error: one block fails, the rest works | not automated (the test site cannot make one block fail from the phone; the site's unit tests cover it) |
@@ -177,7 +177,7 @@ clear and in your words is still yours to judge, so read the screenshots or do t
 | 3.2 Each tab opens; back returns to the previous tab | `03-alliance` |
 | 3.3 Tag shows as `[TAG]`, left to right in Arabic | `03-alliance` (the text; the direction in the screenshots) |
 | 3.4 Compare: both columns; table scrolls in its own box | `03-alliance` (both columns); the scrolling box: check by eye |
-| 3.5 Roster CSV: SO told to sign in or not open; SI downloads | `03-alliance` (SO); SI download: not automated (no seeded account with the export) |
+| 3.5 Roster CSV: SO told to sign in or not open; SI downloads | not automated: on the test site the export is open to signed-out visitors (its audience setting), so the sign-in notice never shows; a download is not checked on the emulator |
 | 4.1 `/kingdoms` box: type a number and go | `04-kingdom` (the page's box is the site search) |
 | 4.2 Kingdom page: title, boards, a link into each | `04-kingdom` |
 | 4.3 A board: rows, pager, page number in the address | `04-kingdom` |
@@ -191,8 +191,8 @@ clear and in your words is still yours to judge, so read the screenshots or do t
 | 6.2 A chip narrows the list; "All" makes it whole | `06-schedule` |
 | 6.3 SI "Mine" chip; SO none; Mine shows only yours | `06-schedule` |
 | 6.4 An empty chip says "nothing here" | `06-schedule` |
-| 6.5 Kingdom box: go; a wrong value shows an error | `06-schedule` |
-| 6.6 Stale or missing data notice | not automated (the test site's schedule is never stale) |
+| 6.5 Kingdom box: go; a wrong value shows an error | `06-schedule` (the error, through the address the box submits) |
+| 6.6 Stale or missing data notice | `06-schedule` (missing: the test site has no game calendar); stale: not automated |
 | 6.7 Times in your zone (SI) or UTC with a note (SO) | `06-schedule` (SO, UTC); SI zone: not automated |
 | 6.8 Quiet refresh while watching Now | not automated (needs minutes of watching) |
 | 7.1 SO: My targets sends you to sign in and back | `07-targets` (to sign in); "back after": real phone only (needs a real Google or Discord sign-in) |
@@ -236,13 +236,13 @@ clear and in your words is still yours to judge, so read the screenshots or do t
 | 12.3 Rows: feature, who, since when; waiting says what for | `12-ledger` |
 | 12.4 Accept moves it to live; undo takes it back | `12-ledger` |
 | 12.5 Bad input shows an error line | `12-ledger` (the error line the refused change lands on) |
-| 12.6 Not owner: sent to the owner sign-in | `12-ledger` |
+| 12.6 Not owner: sent to the owner sign-in | `12-ledger` (the site's sign-in page: the owner is an account with the owner role) |
 | 13.1 Counts per feature per week | `13-feature-use` |
 | 13.2 Weeks and language filter | `13-feature-use` (through the address) |
 | 13.3 Role split adds up to the total | not automated (a flow cannot add up a table) |
 | 13.4 No names, ids or addresses | `13-feature-use` |
 | 13.5 Counting off: the page says so | `13-feature-use` |
-| 13.6 Not owner: sent to the owner sign-in | `13-feature-use` |
+| 13.6 Not owner: sent to the owner sign-in | `13-feature-use` (as 12.6) |
 | Sign-off (3 lines) | yours: the CI summary table gives the English and Arabic results on both engines |
 
 Known site bugs the phone checks found (2026-12-15), in both languages and on both engines:

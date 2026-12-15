@@ -61,6 +61,7 @@ name: 7. My targets
 - tapOn: ${output.e['Targets.Note']}
 - inputText: "phone check note"
 - hideKeyboard
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.e['Targets.Alerts']}" } }
 - tapOn: ${output.e['Targets.Alerts']}
 - runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.e['Targets.Save']}" } }
 - tapOn: ${output.e['Targets.Save']}
