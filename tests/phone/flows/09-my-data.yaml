@@ -9,10 +9,16 @@ name: 9. What the site holds about you
 - extendedWaitUntil: { visible: "${output.t['MyData.Title']}", timeout: 30000 }
 - assertVisible: ${output.t['MyData.Intro']}
 - takeScreenshot: 9.3-my-data
-- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.t['Privacy.Delete.Link']}" } }
+# The delete choice is at the end, under every store the account has (a long page).
+- scrollUntilVisible:
+    element: { text: "${output.t['Privacy.Delete.Link']}" }
+    direction: DOWN
+    timeout: 180000
+    centerElement: true
 - takeScreenshot: 9.3-delete-choice
-# The export: the checklist asks for one. Any wording of "export" or "download" passes.
+# The export: the checklist asks for one. Any wording of "export" or "download" passes; the whole page is searched, from
+# the end back to the top.
 - scrollUntilVisible:
     element: { text: "${LANG == 'ar' ? '.*(تصدير|تنزيل|نسخة من بياناتك).*' : '.*([Ee]xport|[Dd]ownload).*'}" }
-    direction: DOWN
-    timeout: 20000
+    direction: UP
+    timeout: 180000

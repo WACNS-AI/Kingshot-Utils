@@ -54,6 +54,13 @@ public sealed class PhoneChecksHost
                         scheme,
                         o => o.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest
                     );
+                // Maestro opens every address as a link handed over by another app, which a browser treats as coming from
+                // another site, so it never sends a SameSite=Strict cookie with it: the owner's break-glass cookie is sent
+                // like the visitors' (Lax) here, or each owner check would land back on the sign-in page.
+                s.PostConfigure<Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationOptions>(
+                    AuthSchemes.Admin,
+                    o => o.Cookie.SameSite = SameSiteMode.Lax
+                );
             });
         });
 
