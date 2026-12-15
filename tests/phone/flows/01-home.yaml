@@ -1,0 +1,13 @@
+# Checklist section 1, Home (docs/testing/stage0-checklist.md).
+appId: ${APP_ID}
+name: 1. Home
+---
+- runFlow:
+    file: common/open.yaml
+    env:
+      AS: guest
+      TO: /
+- extendedWaitUntil:
+    visible: ${output.t['Home.Title']}
+    timeout: 30000
+- takeScreenshot: home-guest
