@@ -1,0 +1,19 @@
+# Shared step (iOS): Safari's own tips (a popover such as "View Bookmarks, Share Menu, and Open Tabs") cover the page and
+# hide it from the screen reader tree until they are closed. Closes any that show.
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      visible:
+        id: "PopoverDismissRegion"
+    commands:
+      - tapOn:
+          id: "xmark.circle.fill"
+          optional: true
+      - runFlow:
+          when:
+            visible:
+              id: "PopoverDismissRegion"
+          commands:
+            - tapOn:
+                id: "PopoverDismissRegion"

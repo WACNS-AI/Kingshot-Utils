@@ -1,5 +1,5 @@
 # Shared step: open LINK (a full address) in the phone's own browser, keeping its cookies. Android opens it in Chrome
-# (browser: true, not an app that claims links) and clears Chrome's own first-run and pop-up screens; iOS opens it in Safari.
+# (browser: true, not an app that claims links) and clears Chrome's own first-run and pop-up screens; iOS opens it in Safari and closes Safari's tips.
 appId: ${APP_ID}
 ---
 - runFlow:
@@ -15,5 +15,8 @@ appId: ${APP_ID}
       platform: iOS
     commands:
       - openLink: ${LINK}
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - runFlow: safari-screens.yaml
 - waitForAnimationToEnd:
     timeout: 5000
