@@ -84,7 +84,16 @@ public sealed class PhoneChecksHost
             await Task.Delay(1000);
             if (DateTime.UtcNow - lastLease > TimeSpan.FromSeconds(20))
             {
-                await runs.ExtendLeaseAsync(seeded.ClaimRunId, CancellationToken.None);
+                // A slow moment of the database must not end the host (and every check after it): say so and try again.
+                try
+                {
+                    await runs.ExtendLeaseAsync(seeded.ClaimRunId, CancellationToken.None);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Keeping the seeded claim run's lease failed ({ex.GetType().Name}: {ex.Message}); trying again.");
+                }
+
                 lastLease = DateTime.UtcNow;
             }
         }

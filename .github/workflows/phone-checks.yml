@@ -204,6 +204,18 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { persist-credentials: false }
+      # An iPhone on the newest installed iOS runtime. Booted first: booting keeps the runner busy for minutes, and a site
+      # started during it had its database connections time out.
+      - name: Pick and boot an iPhone simulator
+        run: |
+          set -euo pipefail
+          runtime=$(xcrun simctl list runtimes available -j | jq -r '[.runtimes[] | select(.platform == "iOS")] | sort_by(.version | split(".") | map(tonumber)) | last | .identifier')
+          echo "Runtime: $runtime"
+          udid=$(xcrun simctl list devices available -j | jq -r --arg r "$runtime" '[(.devices[$r] // [])[] | select(.name | startswith("iPhone"))][0].udid')
+          test -n "$udid" && test "$udid" != null
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid" -b
+          echo "SIM_UDID=$udid" >> "$GITHUB_ENV"
       # No Docker on a macOS runner: MySQL 8.4 from Homebrew, data in a temporary folder, same character set and collation.
       - name: Start MySQL
         run: bash tests/phone/mysql-macos.sh
@@ -230,17 +242,6 @@ jobs:
       # Maestro runs on Java.
       - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6
         with: { distribution: temurin, java-version: '21' }
-      # An iPhone on the newest installed iOS runtime.
-      - name: Pick and boot an iPhone simulator
-        run: |
-          set -euo pipefail
-          runtime=$(xcrun simctl list runtimes available -j | jq -r '[.runtimes[] | select(.platform == "iOS")] | sort_by(.version | split(".") | map(tonumber)) | last | .identifier')
-          echo "Runtime: $runtime"
-          udid=$(xcrun simctl list devices available -j | jq -r --arg r "$runtime" '[(.devices[$r] // [])[] | select(.name | startswith("iPhone"))][0].udid')
-          test -n "$udid" && test "$udid" != null
-          xcrun simctl boot "$udid"
-          xcrun simctl bootstatus "$udid" -b
-          echo "SIM_UDID=$udid" >> "$GITHUB_ENV"
       - name: Install Maestro
         run: |
           set -euo pipefail
