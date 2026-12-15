@@ -43,7 +43,18 @@ public sealed class PhoneChecksHost
         {
             factory.UseKestrel(port);
             factory.ClientOptions.BaseAddress = new Uri(address);
-            factory.ConfigureTestServices(s => s.AddTransient<IStartupFilter, PhoneHelpers>());
+            factory.ConfigureTestServices(s =>
+            {
+                s.AddTransient<IStartupFilter, PhoneHelpers>();
+                // The live site is https, so its sign-in cookies are Secure. This test site is plain http, and a phone's
+                // browser (the emulator's Chrome, Safari) drops a Secure cookie that comes over http even from localhost: the
+                // test site sends them as the request came (as the site does in Development), or no signed-in check could run.
+                foreach (var scheme in new[] { AuthSchemes.User, AuthSchemes.Admin, AuthSchemes.External })
+                    s.PostConfigure<Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationOptions>(
+                        scheme,
+                        o => o.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest
+                    );
+            });
         });
 
         // One phone's browser makes every request, so the visitor limits (60 page requests a minute by default) would cut a

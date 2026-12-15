@@ -11,9 +11,8 @@ name: 2. Player profile
     file: common/tap-field.yaml
     env: { ID: search-q, TEXT: "${output.t['Search.Placeholder']}" }
 - inputText: ManOfSteel
-- hideKeyboard
-- tapOn: ${output.e['Search.Submit']}
-- hideKeyboard
+# Search from the keyboard (the box asks for a search key), as a phone user does.
+- pressKey: Enter
 # The result row (its text holds more than the name; the search box holds the name alone).
 - runFlow: { file: common/scroll-to.yaml, env: { TEXT: ".+ManOfSteel.*|ManOfSteel.+" } }
 - tapOn: ".+ManOfSteel.*|ManOfSteel.+"

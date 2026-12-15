@@ -2,7 +2,13 @@
 # Starts a throwaway MySQL 8.4 on a macOS runner (no Docker there), on 127.0.0.1:3306 with root's password "test", the same
 # character set and collation as the Linux jobs. The data lives in the runner's temporary folder.
 set -euo pipefail
-HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install --quiet mysql@8.4 > /dev/null
+# Homebrew now and then fails on a runner ("files could not be checked inside the macOS sandbox"): try three times.
+for attempt in 1 2 3; do
+  HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install --quiet mysql@8.4 > "$RUNNER_TEMP/brew.log" 2>&1 && break
+  tail -n 5 "$RUNNER_TEMP/brew.log"
+  [ "$attempt" = 3 ] && { echo "::error::could not install MySQL with Homebrew"; exit 1; }
+  sleep 10
+done
 prefix=$(brew --prefix mysql@8.4)
 data="$RUNNER_TEMP/mysql-data"
 sock="$RUNNER_TEMP/mysql.sock"

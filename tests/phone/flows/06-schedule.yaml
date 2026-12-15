@@ -15,7 +15,7 @@ env:
 - tapOn: ${output.e['Schedule.View.Now']}
 - waitForAnimationToEnd: { timeout: 5000 }
 - tapOn: ${output.e['Schedule.View.Week']}
-- evalScript: "${output.eventDay = (LANG == 'ar' ? ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'] : ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'])[new Date(Date.now() + 72 * 3600 * 1000).getUTCDay()] + '.*'}"
+- evalScript: "${output.eventDay = '.*' + (LANG == 'ar' ? ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'] : ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'])[new Date(Date.now() + 72 * 3600 * 1000).getUTCDay()] + '.*'}"
 - runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.eventDay}" } }
 - tapOn: ${output.eventDay}
 - runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${SWORDLAND}" } }
