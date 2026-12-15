@@ -38,3 +38,16 @@ grep -i '^set-cookie:' "$dir/start-headers.txt" | sed -E 's/=[^;]*/=…/' | tr -
 signed_in=$(curl -s -o /dev/null -w '%{http_code}' -b "$jar" "$HOST_URL/notifications")
 echo "Signed in, /notifications answered $signed_in"
 [ "$signed_in" = 200 ] || { tail -n 40 "$dir/site.log"; echo "::error::the start helper did not sign the visitor in (/notifications answered $signed_in)"; exit 1; }
+
+# Warm the site up: the first request to each page compiles and caches it, and on a busy macOS runner that first answer was
+# slow enough for Safari to give up ("the server stopped responding"). Signed out and signed in.
+for path in / /gift-codes /schedule "/schedule?view=week" /intel "/intel?type=players&q=ManOfSteel" /kingdoms /kingdoms/1241 \
+  /kingdoms/1241/boards/personal_power /players/183828662 /players/183828662/changes /alliances/1241/NAM \
+  "/alliances/compare?a=1241:NAM&b=1241:ULU" /kvk /kvk/1241 /kvk/matchups /privacy /privacy/delete-data \
+  /privacy/remove-player /signin /admin/login; do
+  curl -s -o /dev/null --max-time 120 "$HOST_URL$path" || true
+done
+for path in / /intel/targets /notifications /notifications/settings /account/privacy /kvk/opponent; do
+  curl -s -o /dev/null --max-time 120 -b "$jar" -L "$HOST_URL$path" || true
+done
+echo "Warmed up"

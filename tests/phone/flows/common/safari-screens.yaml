@@ -1,5 +1,6 @@
 # Shared step (iOS): Safari's own tips (a popover such as "View Bookmarks, Share Menu, and Open Tabs") cover the page and
-# hide it from the screen reader tree until they are closed. Closes any that show.
+# hide it from the screen reader tree until they are closed; and when a first answer is slow Safari shows "Can't Open
+# Page" instead of waiting (reloaded once here; the check fails if the site really is down).
 appId: ${APP_ID}
 ---
 - runFlow:
@@ -17,3 +18,11 @@ appId: ${APP_ID}
           commands:
             - tapOn:
                 id: "PopoverDismissRegion"
+- runFlow:
+    when:
+      visible: "Can.t Open Page"
+    commands:
+      - tapOn:
+          id: "ReloadButton"
+      - waitForAnimationToEnd:
+          timeout: 10000
