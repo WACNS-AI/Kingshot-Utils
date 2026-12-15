@@ -1,0 +1,103 @@
+# Checklist section 7, My targets and target alerts. Each run uses a new account (AS: fresh), so it starts with nothing tracked.
+appId: ${APP_ID}
+name: 7. My targets
+---
+# 7.1 Signed out, My targets sends you to sign in.
+- runFlow:
+    file: common/open.yaml
+    env: { AS: guest, TO: /intel/targets }
+- extendedWaitUntil: { visible: "${output.t['Auth.SignIn.Title']}", timeout: 30000 }
+- takeScreenshot: 7.1-signed-out
+
+# 7.2 Signed in, nothing tracked: "you track nothing yet" with a button to find something.
+- runFlow:
+    file: common/open.yaml
+    env: { AS: fresh, TO: /intel/targets }
+- extendedWaitUntil: { visible: "${output.t['Targets.Empty']}", timeout: 30000 }
+- assertVisible: ${output.t['Targets.Empty.Find']}
+- takeScreenshot: 7.2-empty
+
+# 7.3 Track a player and an alliance; My targets lists them with their kind.
+- runFlow: { file: common/track.yaml, env: { TO: /players/183828662 } }
+- runFlow: { file: common/track.yaml, env: { TO: /alliances/1241/NAM } }
+- runFlow:
+    file: common/visit.yaml
+    env: { TO: /intel/targets }
+- extendedWaitUntil: { visible: ".*ManOfSteel.*", timeout: 30000 }
+- assertVisible: ".*NAM.*"
+- assertVisible: ${output.e['Targets.Kind.Player']}
+- takeScreenshot: 7.3-listed
+
+# 7.4 The kind chips change the list: Players leaves the alliance out; All brings it back.
+- tapOn: ${output.e['Targets.Kinds.Player']}
+- extendedWaitUntil: { visible: ".*ManOfSteel.*", timeout: 20000 }
+- assertNotVisible: ".*NewAgeMonarchs.*"
+- tapOn: ${output.e['Targets.Kinds.Alliance']}
+- extendedWaitUntil: { visible: ".*NAM.*", timeout: 20000 }
+- assertNotVisible: ".*ManOfSteel.*"
+- tapOn: ${output.e['Targets.Filter.All']}
+- extendedWaitUntil: { visible: ".*ManOfSteel.*", timeout: 20000 }
+- takeScreenshot: 7.4-filters
+
+# 7.5 Edit an item: a note and alerts off, saved; both stick after a reload.
+- tapOn:
+    text: ${output.e['Targets.Edit']}
+    index: 0
+- tapOn: ${output.e['Targets.Note']}
+- inputText: "phone check note"
+- hideKeyboard
+- tapOn: ${output.e['Targets.Alerts']}
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.e['Targets.Save']}" } }
+- tapOn: ${output.e['Targets.Save']}
+- extendedWaitUntil: { visible: "${output.t['Targets.Notice.Saved']}", timeout: 20000 }
+- runFlow:
+    file: common/visit.yaml
+    env: { TO: /intel/targets }
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: ".*phone check note.*" } }
+- assertVisible: ${output.t['Targets.AlertsOff']}
+- takeScreenshot: 7.5-saved
+
+# 7.7 Alert rules: a percent outside the allowed range is refused with a message.
+- tapOn:
+    text: ${output.e['Targets.Edit']}
+    index: 0
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.t['Targets.AlertPct']}" } }
+- tapOn: ${output.t['Targets.AlertPct']}
+- inputText: "5000"
+- hideKeyboard
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.e['Targets.Save']}" } }
+- tapOn: ${output.e['Targets.Save']}
+- extendedWaitUntil: { visible: "${output.t['Targets.Notice.Invalid']}", timeout: 20000 }
+- takeScreenshot: 7.7-refused
+
+# 7.8 At the cap, the page says so and Track on a player page says "at the limit".
+- runScript: { file: common/site.js, env: { CALL: "/__phone/setting?key=targets.max_per_user&value=2" } }
+- runFlow:
+    file: common/visit.yaml
+    env: { TO: /intel/targets }
+- extendedWaitUntil: { visible: "${output.t['Targets.AtCap']}", timeout: 20000 }
+- runFlow:
+    file: common/visit.yaml
+    env: { TO: /players/100000002 }
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.t['Track.AtCap']}" } }
+- takeScreenshot: 7.8-cap
+- runScript: { file: common/site.js, env: { CALL: "/__phone/reset" } }
+
+# 7.9 Stop tracking removes each item, and the empty state shows again.
+- repeat:
+    times: 2
+    commands:
+      - runFlow:
+          file: common/visit.yaml
+          env: { TO: /intel/targets }
+      - tapOn:
+          text: ${output.e['Targets.Edit']}
+          index: 0
+      - runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.e['Targets.Stop']}" } }
+      - tapOn: ${output.e['Targets.Stop']}
+      - waitForAnimationToEnd: { timeout: 5000 }
+- runFlow:
+    file: common/visit.yaml
+    env: { TO: /intel/targets }
+- extendedWaitUntil: { visible: "${output.t['Targets.Empty']}", timeout: 20000 }
+- takeScreenshot: 7.9-removed

@@ -1,0 +1,16 @@
+# Shared step: signs in as the site owner on the owner sign-in page (the test site's own owner password, OWNER_PASSWORD,
+# from the seeded host), starting from a clean signed-out visitor in LANG.
+appId: ${APP_ID}
+---
+- runFlow:
+    file: open.yaml
+    env: { AS: guest, TO: /admin/login }
+- extendedWaitUntil: { visible: "${output.t['Admin.Login.Password']}", timeout: 30000 }
+- runFlow:
+    file: tap-field.yaml
+    env: { ID: password, TEXT: "${output.t['Admin.Login.Password']}" }
+- inputText: ${OWNER_PASSWORD}
+- hideKeyboard
+- tapOn: ${output.e['Admin.Login.Submit']}
+- waitForAnimationToEnd: { timeout: 5000 }
+- assertNotVisible: ${output.t['Admin.Login.Password']}

@@ -83,12 +83,16 @@ jobs:
   android:
     needs: android-snapshot
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
+        # Four groups of about the same length (each flow runs in English, then Arabic).
         include:
-          - { name: home, flows: 01-home }
+          - { name: home-player-alliance, flows: 01-home 02-player 03-alliance }
+          - { name: kingdom-kvk-schedule, flows: 04-kingdom 05-kvk 06-schedule }
+          - { name: targets-notifications, flows: 07-targets 08-notifications }
+          - { name: privacy-chat-owner, flows: 09-privacy 09-my-data 11-copy-for-chat 11-copy-for-chat-button 12-ledger 13-feature-use }
     name: android (${{ matrix.name }})
     env:
       BASE: http://10.0.2.2:5080
@@ -184,12 +188,14 @@ jobs:
 
   ios:
     runs-on: macos-15
-    timeout-minutes: 45
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
+        # Two groups only: a macOS runner is slow to start a simulator, and few run at once.
         include:
-          - { name: home, flows: 01-home }
+          - { name: sections-1-6, flows: 01-home 02-player 03-alliance 04-kingdom 05-kvk 06-schedule }
+          - { name: sections-7-13, flows: 07-targets 08-notifications 09-privacy 09-my-data 11-copy-for-chat 11-copy-for-chat-button 12-ledger 13-feature-use }
     name: ios (${{ matrix.name }})
     env:
       BASE: http://localhost:5080

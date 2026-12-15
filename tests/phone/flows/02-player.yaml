@@ -1,0 +1,69 @@
+# Checklist section 2, Player profile. The seeded player is ManOfSteel (183828662) of [NAM], kingdom 1241.
+appId: ${APP_ID}
+name: 2. Player profile
+---
+# 2.1 Search a name on Scout, open the result: the page leads with the name, tag, kingdom and power.
+- runFlow:
+    file: common/open.yaml
+    env: { AS: guest, TO: "/intel?type=players" }
+- extendedWaitUntil: { visible: "${output.t['Intel.Lede']}", timeout: 30000 }
+- runFlow:
+    file: common/tap-field.yaml
+    env: { ID: search-q, TEXT: "${output.t['Search.Placeholder']}" }
+- inputText: ManOfSteel
+- hideKeyboard
+- tapOn: ${output.e['Search.Submit']}
+- extendedWaitUntil: { visible: ".*ManOfSteel.*", timeout: 20000 }
+- tapOn: ".*ManOfSteel.*"
+- extendedWaitUntil: { visible: "ManOfSteel", timeout: 30000 }
+- assertVisible: ".*NAM.*"
+- assertVisible: ".*1241.*"
+- assertVisible: ${output.t['Preview.Power']}
+- takeScreenshot: 2.1-profile
+
+# 2.2 The pass card with its QR code and the Share button.
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.t['K.Pass.Share']}" } }
+- assertVisible: ${output.t['K.Pass.Qr']}
+- takeScreenshot: 2.2-pass
+
+# 2.3 Track, signed out: it asks you to sign in.
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.e['Track.Add']}" } }
+- tapOn: ${output.e['Track.Add']}
+- extendedWaitUntil: { visible: "${output.t['Auth.SignIn.Title']}", timeout: 20000 }
+- takeScreenshot: 2.3-track-signed-out
+
+# 2.3 Track, signed in: a small menu opens and adds the player.
+- runFlow:
+    file: common/open.yaml
+    env: { AS: fresh, TO: "/players/183828662" }
+- extendedWaitUntil: { visible: "ManOfSteel", timeout: 30000 }
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.e['Track.Add']}" } }
+- tapOn: ${output.e['Track.Add']}
+- tapOn:
+    text: ${output.e['Track.Add']}
+    index: 1
+- extendedWaitUntil: { visible: "${output.e['Track.Tracking']}", timeout: 20000 }
+- takeScreenshot: 2.3-tracked
+
+# 2.4 The changes page lists recent changes, or says there are none.
+- runFlow:
+    file: common/visit.yaml
+    env: { TO: "/players/183828662/changes" }
+- extendedWaitUntil: { visible: "${output.t['Profile.Changes']}", timeout: 30000 }
+- assertVisible: ${output.t['Profile.BackToProfile']}
+- takeScreenshot: 2.4-changes
+
+# 2.5 A player who asked to be removed shows no data (the seeded removed player 100000778).
+- runFlow:
+    file: common/visit.yaml
+    env: { TO: "/players/100000778" }
+- extendedWaitUntil: { visible: "${output.t['Players.Removed.Title']}", timeout: 30000 }
+- takeScreenshot: 2.5-removed
+
+# 2.6 An unknown id: a plain "not found" page, not an error.
+- runFlow:
+    file: common/visit.yaml
+    env: { TO: "/players/not-a-player" }
+- extendedWaitUntil: { visible: "${output.t['Status.NotFound.Title']}", timeout: 30000 }
+- assertNotVisible: ".*[Ee]xception.*"
+- takeScreenshot: 2.6-not-found

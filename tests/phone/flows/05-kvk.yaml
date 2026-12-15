@@ -1,0 +1,46 @@
+# Checklist section 5, KvK war room. The seeded home kingdom 1241 is drawn against 1305.
+appId: ${APP_ID}
+name: 5. KvK war room
+---
+# 5.1 and 5.2 The KvK tab goes to the home kingdom's page: the matchup, our kingdom against the opponent, both by number.
+- runFlow:
+    file: common/open.yaml
+    env: { AS: guest, TO: / }
+- extendedWaitUntil: { visible: "${output.t['Home.Title']}", timeout: 30000 }
+- tapOn: ${output.e['Nav.Tab.Kvk']}
+- extendedWaitUntil: { visible: ".*1305.*", timeout: 30000 }
+- assertVisible: ".*1241.*"
+- takeScreenshot: 5.1-matchup
+
+# 5.3 Matchups lists the pairings.
+- runFlow:
+    file: common/visit.yaml
+    env: { TO: /kvk/matchups }
+- extendedWaitUntil: { visible: "${output.t['Kvk.MatchupsTitle']}", timeout: 30000 }
+- assertVisible: ".*1241.*"
+- takeScreenshot: 5.3-matchups
+
+# 5.4 Opponent, signed out: the sign-in notice.
+- runFlow:
+    file: common/visit.yaml
+    env: { TO: /kvk/opponent }
+- extendedWaitUntil: { visible: "${output.t['FeatureGate.SignIn']}", timeout: 30000 }
+- takeScreenshot: 5.4-opponent-signed-out
+
+# 5.4 Opponent, signed in: the dossier of the opponent (or its "no data yet"), not the sign-in notice.
+- runFlow:
+    file: common/open.yaml
+    env: { AS: user, TO: /kvk/opponent }
+- extendedWaitUntil: { visible: "${output.t['Kvk.Dossier.Page']}", timeout: 30000 }
+- assertNotVisible: ${output.t['FeatureGate.SignIn']}
+- takeScreenshot: 5.4-opponent-signed-in
+
+# 5.5 No home kingdom: KvK shows the kingdom box instead of a broken page.
+- runScript: { file: common/site.js, env: { CALL: "/__phone/settings?HomeKingdomId=" } }
+- runFlow:
+    file: common/open.yaml
+    env: { AS: guest, TO: /kvk }
+- extendedWaitUntil: { visible: "${output.t['Kvk.Pick.Title']}|${output.t['Kvk.GoTitle']}", timeout: 30000 }
+- assertVisible: ${output.t['Kingdoms.GoLabel']}
+- takeScreenshot: 5.5-no-home-kingdom
+- runScript: { file: common/site.js, env: { CALL: "/__phone/reset" } }

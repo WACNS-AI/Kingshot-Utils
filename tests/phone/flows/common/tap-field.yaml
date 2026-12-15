@@ -1,0 +1,15 @@
+# Shared step: puts the cursor in a form field. Android's Chrome exposes the field's HTML id (ID); Safari does not, so iOS
+# taps the field's visible label or placeholder (TEXT, a pattern).
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          id: ${ID}
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: ${TEXT}

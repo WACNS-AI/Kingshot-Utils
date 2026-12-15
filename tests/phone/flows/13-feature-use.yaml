@@ -1,0 +1,43 @@
+# Checklist section 13, Usage counts (owner).
+appId: ${APP_ID}
+name: 13. Usage counts
+---
+# 13.6 Not signed in as owner: you are sent to the owner sign-in.
+- runFlow:
+    file: common/open.yaml
+    env: { AS: guest, TO: /admin/feature-use }
+- extendedWaitUntil: { visible: "${output.t['Admin.Login.Password']}", timeout: 30000 }
+- assertNotVisible: ${output.t['Admin.FeatureUse.Title']}
+- takeScreenshot: 13.6-signed-out
+
+# 13.1 The counts per feature per week (or, on a site with no visits counted yet, the empty line).
+- runFlow: common/owner-sign-in.yaml
+- runFlow:
+    file: common/visit.yaml
+    env: { TO: /admin/feature-use }
+- extendedWaitUntil: { visible: "${output.t['Admin.FeatureUse.Title']}", timeout: 30000 }
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.t['Admin.FeatureUse.PerWeek']}|${output.t['Admin.FeatureUse.Empty']}" } }
+- takeScreenshot: 13.1-counts
+
+# 13.4 No names, ids or addresses anywhere on the page.
+- assertNotVisible: ".*ManOfSteel.*"
+- assertNotVisible: ".*183828662.*"
+- assertNotVisible: ".*@.*\\..*"
+- assertNotVisible: ".*10\\.0\\.2\\.2.*"
+
+# 13.2 The weeks and the language filter: the page follows them.
+- runFlow:
+    file: common/visit.yaml
+    env: { TO: "/admin/feature-use?weeks=2&lang=ar" }
+- extendedWaitUntil: { visible: "${output.t['Admin.FeatureUse.Title']}", timeout: 30000 }
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.t['Admin.FeatureUse.PerWeek']}|${output.t['Admin.FeatureUse.Empty']}" } }
+- takeScreenshot: 13.2-filtered
+
+# 13.5 With counting switched off, the page says so instead of showing zeros.
+- runScript: { file: common/site.js, env: { CALL: "/__phone/setting?key=featureuse.enabled&value=false" } }
+- runFlow:
+    file: common/visit.yaml
+    env: { TO: /admin/feature-use }
+- extendedWaitUntil: { visible: "${output.t['Admin.FeatureUse.Off']}", timeout: 30000 }
+- takeScreenshot: 13.5-off
+- runScript: { file: common/site.js, env: { CALL: "/__phone/reset" } }

@@ -70,6 +70,8 @@ public sealed class PhoneChecksHost
             $"KINGDOM_ID={SeededSite.KingdomId}",
             $"BOARD_SLUG={SeededSite.BoardSlug}",
             $"GIFT_CODE={SeededSite.GiftCodeText}",
+            // The test site's own owner password (a test fixture, Kingshot-Utils.Tests/Admin/AdminSession.cs), for the owner checks.
+            $"OWNER_PASSWORD={Kingshot_Utils.Tests.Admin.AdminSession.OwnerPassword}",
         };
         await File.WriteAllLinesAsync(Path.Combine(folder, "ready.env"), lines);
         Console.WriteLine($"Phone checks host serving {address}");
@@ -112,6 +114,7 @@ internal sealed class PhoneHelpers : IStartupFilter
         {
             app.Map("/__phone/start", b => b.Run(StartAsync));
             app.Map("/__phone/settings", b => b.Run(SettingsAsync));
+            app.Map("/__phone/setting", b => b.Run(CatalogSettingAsync));
             app.Map("/__phone/reset", b => b.Run(ResetAsync));
             next(app);
         };
@@ -124,6 +127,9 @@ internal sealed class PhoneHelpers : IStartupFilter
         if (string.IsNullOrEmpty(to) || !to.StartsWith('/') || to.StartsWith("//", StringComparison.Ordinal))
             to = "/";
 
+        // A clean visitor: every cookie the browser holds for the site goes (the last kingdom, hidden notices, sign-ins).
+        foreach (var name in ctx.Request.Cookies.Keys)
+            ctx.Response.Cookies.Delete(name, new CookieOptions { Path = "/" });
         await ctx.SignOutAsync(AuthSchemes.User);
         await ctx.SignOutAsync(AuthSchemes.Admin);
         ctx.Response.Cookies.Append(
@@ -196,10 +202,36 @@ internal sealed class PhoneHelpers : IStartupFilter
         await ctx.Response.WriteAsync("settings saved");
     }
 
+    /// <summary>The catalog settings a check changed, which <c>/__phone/reset</c> puts back to their defaults.</summary>
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, byte> Touched = new();
+
+    /// <summary>Sets one catalog setting (Admin, All settings): <c>?key=featureuse.enabled&amp;value=false</c>, the value as JSON.</summary>
+    private static async Task CatalogSettingAsync(HttpContext ctx)
+    {
+        var key = ctx.Request.Query["key"].ToString();
+        var value = ctx.Request.Query["value"].ToString();
+        var result = await ctx
+            .RequestServices.GetRequiredService<Kingshot_Utils.Settings.ISettings>()
+            .SetAsync(key, value, "phone-checks");
+        if (!result.Ok)
+        {
+            ctx.Response.StatusCode = StatusCodes.Status400BadRequest;
+            await ctx.Response.WriteAsync($"{key}: {result.ErrorKey}");
+            return;
+        }
+
+        Touched[key] = 0;
+        await ctx.Response.WriteAsync("setting saved");
+    }
+
     private static async Task ResetAsync(HttpContext ctx)
     {
         if (Seeded is { } seeded)
             await ctx.RequestServices.GetRequiredService<ISiteSettingsService>().SaveAsync(seeded);
+        var catalog = ctx.RequestServices.GetRequiredService<Kingshot_Utils.Settings.ISettings>();
+        foreach (var key in Touched.Keys)
+            await catalog.ResetAsync(key, "phone-checks");
+        Touched.Clear();
         await ctx.Response.WriteAsync("settings reset");
     }
 }

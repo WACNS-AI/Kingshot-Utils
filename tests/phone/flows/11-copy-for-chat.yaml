@@ -1,0 +1,33 @@
+# Checklist section 11, Copy for chat: the text the button copies, its formats and the switch. (Pasting into a chat app
+# is "real phone only".) The button itself is checked in 11-copy-for-chat-button.yaml.
+appId: ${APP_ID}
+name: 11. Copy for chat text
+---
+# 11.2 and 11.3 Each format gives the active codes as text: the code, the time in UTC and full addresses.
+- runFlow:
+    file: common/open.yaml
+    env: { AS: guest, TO: "/share/chat/giftcodes/all?format=plain" }
+- extendedWaitUntil: { visible: ".*KINGDOM2026.*", timeout: 30000 }
+- takeScreenshot: 11.2-plain
+- runFlow:
+    file: common/visit.yaml
+    env: { TO: "/share/chat/giftcodes/all?format=whatsapp" }
+- extendedWaitUntil: { visible: ".*KINGDOM2026.*", timeout: 30000 }
+- assertVisible: ".*https?://.*"
+- takeScreenshot: 11.2-whatsapp
+- runFlow:
+    file: common/visit.yaml
+    env: { TO: "/share/chat/giftcodes/all?format=telegram" }
+- extendedWaitUntil: { visible: ".*KINGDOM2026.*", timeout: 30000 }
+- takeScreenshot: 11.2-telegram
+- assertNotVisible: ".*[Mm]ight[Pp]ulse.*"
+
+# 11.5 With Copy for chat switched off, the address answers "not found".
+- runScript: { file: common/site.js, env: { CALL: "/__phone/setting?key=share.chat.enabled&value=false" } }
+- runFlow:
+    file: common/visit.yaml
+    env: { TO: "/share/chat/giftcodes/all?format=plain" }
+- extendedWaitUntil: { visible: "${output.t['Status.NotFound.Title']}", timeout: 30000 }
+- assertNotVisible: ".*KINGDOM2026.*"
+- takeScreenshot: 11.5-off
+- runScript: { file: common/site.js, env: { CALL: "/__phone/reset" } }

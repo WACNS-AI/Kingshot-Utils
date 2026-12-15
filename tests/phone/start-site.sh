@@ -13,7 +13,7 @@ for _ in $(seq 360); do
 done
 (exec 3<>/dev/tcp/127.0.0.1/3306) 2> /dev/null || { echo "::error::MySQL did not start within 3 minutes"; exit 1; }
 
-PHONE_CHECKS_HOST="$dir" PHONE_CHECKS_MINUTES=60 nohup dotnet test \
+PHONE_CHECKS_HOST="$dir" PHONE_CHECKS_MINUTES=100 nohup dotnet test \
   Kingshot-Utils.Journeys/bin/Release/net10.0/Kingshot-Utils.Journeys.dll \
   --filter "FullyQualifiedName~PhoneChecks.PhoneChecksHost" --logger "console;verbosity=detailed" \
   > "$dir/site.log" 2>&1 &
@@ -24,7 +24,7 @@ for _ in $(seq 300); do
   sleep 1
 done
 [ -f "$dir/ready.env" ] || { tail -n 80 "$dir/site.log"; echo "::error::the site did not serve within 5 minutes"; exit 1; }
-cat "$dir/ready.env"
+grep -v "^OWNER_PASSWORD=" "$dir/ready.env"
 code=$(curl -s -o /dev/null -w '%{http_code}' "$HOST_URL/")
 echo "GET / answered $code"
 [ "$code" = 200 ] || { tail -n 80 "$dir/site.log"; echo "::error::the site's home page answered $code"; exit 1; }

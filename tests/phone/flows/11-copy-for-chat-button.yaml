@@ -1,0 +1,14 @@
+# Checklist section 11, line 1: the gift codes list offers "Copy for chat", and its sheet lists the formats the owner
+# turned on.
+appId: ${APP_ID}
+name: 11. Copy for chat button
+---
+- runFlow:
+    file: common/open.yaml
+    env: { AS: guest, TO: /gift-codes }
+- extendedWaitUntil: { visible: ".*KINGDOM2026.*", timeout: 30000 }
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.e['ChatShare.Button']}" } }
+- tapOn: ${output.e['ChatShare.Button']}
+- extendedWaitUntil: { visible: "${output.e['ChatShare.Format.whatsapp']}", timeout: 20000 }
+- assertVisible: ${output.e['ChatShare.Format.plain']}
+- takeScreenshot: 11.1-sheet

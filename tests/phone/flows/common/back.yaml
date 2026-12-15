@@ -1,0 +1,15 @@
+# Shared step: the browser's Back. Android has the system back; on iOS, Safari's own Back button.
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: "Back"
+- waitForAnimationToEnd:
+    timeout: 5000

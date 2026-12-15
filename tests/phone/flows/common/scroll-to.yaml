@@ -1,0 +1,9 @@
+# Shared step: scrolls down until TEXT (a pattern) is on screen.
+appId: ${APP_ID}
+---
+- scrollUntilVisible:
+    element:
+      text: ${TEXT}
+    direction: DOWN
+    timeout: 30000
+    visibilityPercentage: 60

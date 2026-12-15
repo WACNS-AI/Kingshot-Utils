@@ -1,0 +1,83 @@
+# Phone checks (stage 0 checklist on a phone's own browser)
+
+`.github/workflows/phone-checks.yml` runs the owner's phone checklist (`docs/testing/stage0-checklist.md`) on GitHub
+Actions, in a phone's own browser engine, in English and in Arabic:
+
+- **Android**: an Android 14 emulator (API 34, Google APIs, x86_64, Pixel 6 profile) driving **Chrome**.
+- **iOS**: an iPhone simulator (newest iOS runtime on the `macos-15` runner) driving **Mobile Safari**.
+
+The flows are [Maestro](https://maestro.dev) files in `tests/phone/flows`, one per checklist section. Nothing here runs
+on a PC: browsers, emulators and simulators start only on CI runners.
+
+## What runs where
+
+1. **The site.** Each job builds `Kingshot-Utils.Journeys` and starts `PhoneChecks/PhoneChecksHost.cs` with
+   `tests/phone/start-site.sh`. That is the same seeded site the browser journeys use (`SeededSite`: player ManOfSteel,
+   alliance [NAM], kingdom 1241 drawn against 1305, gift code KINGDOM2026, the seeded visitor, the owner) on port 5080,
+   against a throwaway MySQL 8.4 on the runner (Docker on Linux, Homebrew on macOS, `tests/phone/mysql-macos.sh`). The
+   live and staging sites are never touched. The host is an xUnit fact that runs only when `PHONE_CHECKS_HOST` is set, so
+   the journeys' own CI run lists it as skipped.
+2. **The phone.** Android reaches the runner as `http://10.0.2.2:5080`; the iOS simulator as `http://localhost:5080`.
+   Before the checks, `tests/phone/android-ci.sh` turns off Chrome's first-run screens and its offer to translate the
+   Arabic pages; `flows/common/chrome-screens.yaml` answers any that still show.
+3. **The checks.** `tests/phone/run.sh` runs each named flow twice (`LANG=en`, then `LANG=ar`) and writes
+   `results.tsv` (check, result, seconds, note). A failing check does not stop the others.
+
+## Starting a check in a known state
+
+A browser can only open links, so the host adds GET helpers (test code only, nothing like them is in the app):
+
+| Helper | What it does |
+|---|---|
+| `/__phone/start?as=guest\|user\|fresh&lang=en\|ar&to=/path` | Clears the site's cookies, sets the language cookie, signs in as nobody, the seeded visitor or a brand-new account (nothing linked or tracked), then opens `to`. |
+| `/__phone/settings?Name=value` | Changes one site setting (for example `HomeKingdomId=` for "no home kingdom"). |
+| `/__phone/setting?key=…&value=…` | Changes one catalog setting (for example `featureuse.enabled=false`). |
+| `/__phone/reset` | Puts every setting back as seeded; `run.sh` calls it before every check. |
+
+The owner checks sign in through the real owner sign-in page with the test site's own owner password (a test fixture).
+
+## The site's own words
+
+Flows never spell the site's text. They name a resource key, for example `${output.t['Home.Title']}`, and
+`tests/phone/make-strings.py` writes each key's English or Arabic text from `SharedResource.resx` and
+`SharedResource.ar.resx` before the run. A key a flow names that the site does not have fails that step, before any
+phone starts. `output.t` matches the text as part of a line, `output.e` the whole line (for short labels such as tab
+names), `output.x` is the plain text.
+
+## Reading a run
+
+- The run's **summary** has one table: each check (`flow-language`) by platform, pass, fail or known site bug.
+- `phone-results-*` artifacts hold each job's `results.tsv` (kept 3 days).
+- A job with a failing check also uploads `phone-debug-*` (kept 3 days): Maestro's log and screenshots for each check,
+  the screen hierarchy at the failure, the Android log, and the site's log. Set `PHONE_HIERARCHY` in the workflow to save
+  the hierarchy at the end of every check (useful when writing a new one).
+
+## Known site bugs
+
+`tests/phone/known-bugs.tsv` lists checks that fail because the **site** is wrong (page, language, platform, what was
+seen). Such a check shows as "known site bug" in red in the summary and does not fail the job; when it starts to pass, the
+job warns that it should be taken off the list. A check is never loosened to make it pass.
+
+## When it runs
+
+- By hand: Actions, "phone checks", Run workflow.
+- On a pull request that changes `Kingshot-Utils/Features`, `Views`, `wwwroot` or `Resources`, the host, the flows or the
+  workflow.
+
+It is not in the merge queue and not a required check: it reports, it does not block merges. A run takes about 20 to 30
+minutes (Android, four jobs side by side) and 40 to 60 minutes (iOS, two jobs). The public repository pays nothing for
+macOS minutes; the iOS jobs are still kept to two.
+
+## Adding a check
+
+1. Add steps to the section's flow in `tests/phone/flows` (or a new `NN-name.yaml`), starting with
+   `common/open.yaml` (`AS`, `TO`).
+2. Use resource keys for every visible word; seeded values (ManOfSteel, NAM, 1241) may be spelled.
+3. Add the flow to a group in the workflow's matrices, and map the checklist line to it in
+   `docs/testing/stage0-checklist.md`.
+
+## What a phone emulator cannot check
+
+Some lines need a real phone (a push arriving, the system permission prompt and share sheet, a link preview inside a
+chat app, pasting into a chat). The checklist marks them "real phone only". The flows also only prove that the right
+text and states appear; whether the answer is right, clear and in the owner's words is still the owner's call.

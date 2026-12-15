@@ -17,6 +17,10 @@ case "$platform" in
   *) echo "unknown platform $platform"; exit 2 ;;
 esac
 
+# The seeded host's facts (start-site.sh): the owner password of the test site, for the owner checks.
+ready="${RUNNER_TEMP:-/tmp}/phone-host/ready.env"
+owner_password=$(sed -n 's/^OWNER_PASSWORD=//p' "$ready" 2>/dev/null)
+
 known() { # flow lang -> the note, if the flow is a known site bug on this platform and language
   awk -F'\t' -v f="$1" -v l="$2" -v p="$platform" '$1 == f && ($2 == l || $2 == "*") && ($3 == p || $3 == "*") { print $4; exit }' \
     "$here/known-bugs.tsv" 2>/dev/null
@@ -33,7 +37,7 @@ for flow in "$@"; do
     curl -fsS "$HOST_URL/__phone/reset" > /dev/null || echo "::warning::could not reset the site's settings before $name"
     start=$(date +%s)
     if maestro "${device[@]}" test --test-output-dir "$dir" \
-        -e APP_ID="$app" -e BASE="$BASE" -e LANG="$lang" -e PLATFORM="$platform" \
+        -e APP_ID="$app" -e BASE="$BASE" -e HOST="$HOST_URL" -e LANG="$lang" -e PLATFORM="$platform" -e OWNER_PASSWORD="$owner_password" \
         "$here/flows/$flow.yaml" > "$dir/maestro.log" 2>&1; then
       result=pass
       note=$(known "$flow" "$lang")

@@ -1,0 +1,44 @@
+# Checklist section 4, Kingdom page. The seeded home kingdom is 1241.
+appId: ${APP_ID}
+name: 4. Kingdom page
+---
+# 4.1 /kingdoms has the kingdom box: type a number and go to its page.
+- runFlow:
+    file: common/open.yaml
+    env: { AS: guest, TO: /kingdoms }
+- extendedWaitUntil: { visible: "${output.t['Kingdoms.Lede']}", timeout: 30000 }
+- tapOn: ${output.t['Search.Placeholder']}
+- inputText: "1241"
+- hideKeyboard
+- tapOn: ${output.e['Search.Submit']}
+- extendedWaitUntil: { visible: ".*1241.*", timeout: 20000 }
+- takeScreenshot: 4.1-kingdom-search
+- runFlow:
+    file: common/visit.yaml
+    env: { TO: /kingdoms/1241 }
+
+# 4.2 The kingdom page shows its title, the boards and a link into each board.
+- extendedWaitUntil: { visible: "${'.*' + output.e['Players.KingdomLink'].replace('.*', '1241') + '.*'}", timeout: 30000 }
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.t['Kingdoms.BoardsTitle']}" } }
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.t['Board.personal_power']}" } }
+- takeScreenshot: 4.2-boards
+- tapOn: ${output.t['Board.personal_power']}
+
+# 4.3 A board lists its rows with a pager, and the page number in the address works.
+- extendedWaitUntil: { visible: "${output.t['Kingdoms.BackToKingdom']}", timeout: 30000 }
+- assertVisible: ${output.t['Kingdoms.Rank']}
+- takeScreenshot: 4.3-board
+- runFlow:
+    file: common/visit.yaml
+    env: { TO: "/kingdoms/1241/boards/personal_power?page=2" }
+- extendedWaitUntil: { visible: "${output.t['Kingdoms.BackToKingdom']}", timeout: 30000 }
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${'.*' + output.e['Pager.PageOf'].replace('.*', '2') + '.*'}" } }
+- takeScreenshot: 4.3-board-page-2
+
+# 4.4 A kingdom number that cannot exist: a clear message and a way to try another, not an error.
+- runFlow:
+    file: common/visit.yaml
+    env: { TO: /kingdoms/0 }
+- extendedWaitUntil: { visible: "${output.t['Kingdoms.TryAnother']}", timeout: 30000 }
+- assertNotVisible: ".*[Ee]xception.*"
+- takeScreenshot: 4.4-no-such-kingdom
