@@ -28,3 +28,13 @@ grep -v "^OWNER_PASSWORD=" "$dir/ready.env"
 code=$(curl -s -o /dev/null -w '%{http_code}' "$HOST_URL/")
 echo "GET / answered $code"
 [ "$code" = 200 ] || { tail -n 80 "$dir/site.log"; echo "::error::the site's home page answered $code"; exit 1; }
+
+# The start helper must really sign a visitor in: check it the way a browser would (cookies kept between requests), and
+# show the cookies it sets (names and attributes, never values).
+jar="$dir/check-cookies.txt"
+curl -s -o /dev/null -D "$dir/start-headers.txt" -c "$jar" "$HOST_URL/__phone/start?as=user&lang=en&to=/notifications"
+echo "The start helper answered: $(head -n 1 "$dir/start-headers.txt" | tr -d '\r')"
+grep -i '^set-cookie:' "$dir/start-headers.txt" | sed -E 's/=[^;]*/=…/' | tr -d '\r'
+signed_in=$(curl -s -o /dev/null -w '%{http_code}' -b "$jar" "$HOST_URL/notifications")
+echo "Signed in, /notifications answered $signed_in"
+[ "$signed_in" = 200 ] || { tail -n 40 "$dir/site.log"; echo "::error::the start helper did not sign the visitor in (/notifications answered $signed_in)"; exit 1; }
