@@ -141,6 +141,9 @@ internal sealed class PhoneHelpers : IStartupFilter
 
     private static async Task StartAsync(HttpContext ctx)
     {
+        // app.Map made "/__phone/start" the path base, and the sign-in cookies take their path from it: the browser would then
+        // send them to this helper only. The site's cookies belong to the whole site.
+        ctx.Request.PathBase = PathString.Empty;
         var who = ctx.Request.Query["as"].ToString();
         var lang = ctx.Request.Query["lang"].ToString() is "ar" ? "ar" : "en";
         var to = ctx.Request.Query["to"].ToString();
