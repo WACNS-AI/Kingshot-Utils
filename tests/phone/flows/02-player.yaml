@@ -27,8 +27,12 @@ name: 2. Player profile
 - assertVisible: ${output.t['K.Pass.Qr']}
 - takeScreenshot: 2.2-pass
 
-# 2.3 Track, signed out: it asks you to sign in.
-- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.e['Track.Add']}" } }
+# 2.3 Track, signed out: it asks you to sign in. (The button sits with the page's actions, above the pass.)
+- scrollUntilVisible:
+    element: { text: "${output.e['Track.Add']}" }
+    direction: UP
+    timeout: 60000
+    centerElement: true
 - tapOn: ${output.e['Track.Add']}
 - extendedWaitUntil: { visible: "${output.t['Auth.SignIn.Title']}", timeout: 20000 }
 - takeScreenshot: 2.3-track-signed-out

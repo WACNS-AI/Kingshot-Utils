@@ -36,6 +36,18 @@ A browser can only open links, so the host adds GET helpers (test code only, not
 
 The owner checks sign in through the real owner sign-in page with the test site's own owner password (a test fixture).
 
+### How the test site differs from the live one
+
+Only where a phone on CI could not use it otherwise (all in `PhoneChecksHost.cs`, never in the app):
+
+- **Plain http.** The sign-in cookies are sent without `Secure` (the live site is https; a browser keeps a `Secure`
+  cookie over http from nowhere it trusts), and they are scoped to the whole site.
+- **The owner's break-glass cookie is `SameSite=Lax`, not `Strict`.** Maestro opens each address as a link handed over by
+  another app, which a browser counts as another site, so a `Strict` cookie would never come along.
+- **A sign-in provider is switched on**, as on the live site, so signed-out pages offer sign-in (the Track button hides
+  itself when no provider is on). No provider is contacted.
+- **The visitor limits** are raised to the most the settings allow, as for the browser journeys.
+
 ## The site's own words
 
 Flows never spell the site's text. They name a resource key, for example `${output.t['Home.Title']}`, and
