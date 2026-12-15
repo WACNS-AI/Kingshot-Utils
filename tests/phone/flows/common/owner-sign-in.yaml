@@ -13,4 +13,4 @@ appId: ${APP_ID}
 - hideKeyboard
 - tapOn: ${output.e['Admin.Login.Submit']}
 - waitForAnimationToEnd: { timeout: 5000 }
-- assertNotVisible: ${output.t['Admin.Login.Password']}
+- assertNotVisible: ${output.e['Admin.Login.Title']}

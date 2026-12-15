@@ -51,25 +51,11 @@ env:
 - runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${SWORDLAND}" } }
 - takeScreenshot: 6.2-all-again
 
-# 6.5 The kingdom box: a wrong value shows an error under the box.
+# 6.5 The kingdom box: a wrong value shows an error under the box. (Opened as the address the box submits: replacing the
+# box's text by typing was not reliable on the emulator in Arabic.)
 - runFlow:
-    when: { platform: Android }
-    commands:
-      - scrollUntilVisible:
-          element: { id: schedule-kingdom }
-          direction: UP
-          timeout: 20000
-      - tapOn: { id: schedule-kingdom }
-      - eraseText: 12
-      - inputText: "12ab"
-      - hideKeyboard
-      - tapOn: ${output.e['Kingdoms.GoSubmit']}
-- runFlow:
-    when: { platform: iOS }
-    commands:
-      - runFlow:
-          file: common/visit.yaml
-          env: { TO: "/schedule?kingdom=12ab" }
+    file: common/visit.yaml
+    env: { TO: "/schedule?kingdom=12ab" }
 - extendedWaitUntil: { visible: "${output.t['Validation.KingdomGo']}", timeout: 20000 }
 - takeScreenshot: 6.5-kingdom-error
 

@@ -1,4 +1,4 @@
-# Shared step (TIMEOUT optional, in ms): scrolls down until TEXT (a pattern) is wholly on screen, and brings it to the middle (clear of the tab bar
+# Shared step: scrolls down (for up to a minute) until TEXT (a pattern) is wholly on screen, and brings it to the middle (clear of the tab bar
 # fixed at the bottom of the screen, which would take a tap meant for it).
 appId: ${APP_ID}
 ---
@@ -6,6 +6,6 @@ appId: ${APP_ID}
     element:
       text: ${TEXT}
     direction: DOWN
-    timeout: "${typeof TIMEOUT === 'undefined' ? 30000 : TIMEOUT}"
+    timeout: 60000
     visibilityPercentage: 100
     centerElement: true

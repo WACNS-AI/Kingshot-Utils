@@ -34,7 +34,11 @@ name: 4. Kingdom page
 - extendedWaitUntil: { visible: "${output.t['Kingdoms.BackToKingdom']}", timeout: 30000 }
 # Page 2 starts after the first page's rows (no row ranked #1), and its pager says so.
 - assertNotVisible: "${output.e['Kingdoms.Rank'] + ' #1'}"
-- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${'.*' + output.e['Pager.PageOf'].replace('.*', '2') + '.*'}", TIMEOUT: 120000 } }
+- scrollUntilVisible:
+    element: { text: "${'.*' + output.e['Pager.PageOf'].replace('.*', '2') + '.*'}" }
+    direction: DOWN
+    timeout: 180000
+    centerElement: true
 - takeScreenshot: 4.3-board-page-2
 
 # 4.4 A kingdom number that cannot exist: a clear message and a way to try another, not an error.

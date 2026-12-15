@@ -23,23 +23,38 @@ name: 7. My targets
 - runFlow:
     file: common/visit.yaml
     env: { TO: /intel/targets }
-- extendedWaitUntil: { visible: ".*ManOfSteel.*", timeout: 30000 }
-- assertVisible: ".*NAM.*"
-- assertVisible: ${output.e['Targets.Kind.Player']}
+- extendedWaitUntil: { visible: "${output.t['Targets.Lede']}", timeout: 30000 }
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: ".*NewAgeMonarchs.*" } }
+- assertVisible: ".*${output.x['Targets.Kind.Alliance']}.*"
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: ".*ManOfSteel.*" } }
+- assertVisible: ".*${output.x['Targets.Kind.Player']}.*"
 - takeScreenshot: 7.3-listed
 
 # 7.4 The kind chips change the list: Players leaves the alliance out; All brings it back.
+- scrollUntilVisible:
+    element: { text: "${output.t['Targets.Filter.Kind']}" }
+    direction: UP
+    timeout: 20000
 - tapOn: ${output.e['Targets.Kinds.Player']}
-- extendedWaitUntil: { visible: ".*ManOfSteel.*", timeout: 20000 }
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: ".*ManOfSteel.*" } }
 - assertNotVisible: ".*NewAgeMonarchs.*"
+- scrollUntilVisible:
+    element: { text: "${output.t['Targets.Filter.Kind']}" }
+    direction: UP
+    timeout: 20000
 - tapOn: ${output.e['Targets.Kinds.Alliance']}
-- extendedWaitUntil: { visible: ".*NAM.*", timeout: 20000 }
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: ".*NewAgeMonarchs.*" } }
 - assertNotVisible: ".*ManOfSteel.*"
+- scrollUntilVisible:
+    element: { text: "${output.t['Targets.Filter.Kind']}" }
+    direction: UP
+    timeout: 20000
 - tapOn: ${output.e['Targets.Filter.All']}
-- extendedWaitUntil: { visible: ".*ManOfSteel.*", timeout: 20000 }
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: ".*ManOfSteel.*" } }
 - takeScreenshot: 7.4-filters
 
 # 7.5 Edit an item: a note and alerts off, saved; both stick after a reload.
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.e['Targets.Edit']}" } }
 - tapOn:
     text: ${output.e['Targets.Edit']}
     index: 0
@@ -58,6 +73,7 @@ name: 7. My targets
 - takeScreenshot: 7.5-saved
 
 # 7.7 Alert rules: a percent outside the allowed range is refused with a message.
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.e['Targets.Edit']}" } }
 - tapOn:
     text: ${output.e['Targets.Edit']}
     index: 0
@@ -90,6 +106,7 @@ name: 7. My targets
       - runFlow:
           file: common/visit.yaml
           env: { TO: /intel/targets }
+      - runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.e['Targets.Edit']}" } }
       - tapOn:
           text: ${output.e['Targets.Edit']}
           index: 0

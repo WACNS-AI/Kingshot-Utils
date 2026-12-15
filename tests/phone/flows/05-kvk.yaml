@@ -31,7 +31,8 @@ name: 5. KvK war room
 - runFlow:
     file: common/open.yaml
     env: { AS: user, TO: /kvk/opponent }
-- extendedWaitUntil: { visible: "${output.t['Kvk.Dossier.Page']}", timeout: 30000 }
+- extendedWaitUntil: { visible: "${output.t['Kvk.Dossier.Title']}|${output.t['Kvk.Dossier.Page']}", timeout: 30000 }
+- assertVisible: ".*1305.*"
 - assertNotVisible: ${output.t['FeatureGate.SignIn']}
 - takeScreenshot: 5.4-opponent-signed-in
 
