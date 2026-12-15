@@ -1,4 +1,4 @@
-# Checklist section 2, Player profile. The seeded player is ManOfSteel (183828662) of [NAM], kingdom 1241.
+# Checklist section 2, Player profile. The seeded player is ManOfSteel (183828662) of [ULU], kingdom 1241.
 appId: ${APP_ID}
 name: 2. Player profile
 ---
@@ -17,9 +17,9 @@ name: 2. Player profile
 - runFlow: { file: common/scroll-to.yaml, env: { TEXT: ".+ManOfSteel.*|ManOfSteel.+" } }
 - tapOn: ".+ManOfSteel.*|ManOfSteel.+"
 - extendedWaitUntil: { visible: "ManOfSteel", timeout: 30000 }
-- assertVisible: ".*NAM.*"
+- assertVisible: ".*\\[ULU\\].*"
 - assertVisible: ".*1241.*"
-- assertVisible: ${output.e['Players.Power']}
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.e['Players.Power']}" } }
 - takeScreenshot: 2.1-profile
 
 # 2.2 The pass card with its QR code and the Share button.
