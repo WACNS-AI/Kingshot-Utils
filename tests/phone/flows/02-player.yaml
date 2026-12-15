@@ -13,12 +13,14 @@ name: 2. Player profile
 - inputText: ManOfSteel
 - hideKeyboard
 - tapOn: ${output.e['Search.Submit']}
-- extendedWaitUntil: { visible: ".*ManOfSteel.*", timeout: 20000 }
-- tapOn: ".*ManOfSteel.*"
+- hideKeyboard
+# The result row (its text holds more than the name; the search box holds the name alone).
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: ".+ManOfSteel.*|ManOfSteel.+" } }
+- tapOn: ".+ManOfSteel.*|ManOfSteel.+"
 - extendedWaitUntil: { visible: "ManOfSteel", timeout: 30000 }
 - assertVisible: ".*NAM.*"
 - assertVisible: ".*1241.*"
-- assertVisible: ${output.t['Preview.Power']}
+- assertVisible: ${output.e['Players.Power']}
 - takeScreenshot: 2.1-profile
 
 # 2.2 The pass card with its QR code and the Share button.

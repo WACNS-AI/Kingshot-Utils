@@ -95,7 +95,9 @@ jobs:
           - { name: privacy-chat-owner, flows: 09-privacy 09-my-data 11-copy-for-chat 11-copy-for-chat-button 12-ledger 13-feature-use }
     name: android (${{ matrix.name }})
     env:
-      BASE: http://10.0.2.2:5080
+      # The emulator's own localhost, forwarded to the runner's by android-ci.sh (adb reverse): the site's Secure sign-in
+      # cookies are kept over http only from localhost.
+      BASE: http://localhost:5080
     steps:
       # The emulator system image does not fit in the runner's free space. The .NET SDK stays: the site is built here.
       - name: Free disk space

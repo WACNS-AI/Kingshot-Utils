@@ -17,7 +17,7 @@ on a PC: browsers, emulators and simulators start only on CI runners.
    against a throwaway MySQL 8.4 on the runner (Docker on Linux, Homebrew on macOS, `tests/phone/mysql-macos.sh`). The
    live and staging sites are never touched. The host is an xUnit fact that runs only when `PHONE_CHECKS_HOST` is set, so
    the journeys' own CI run lists it as skipped.
-2. **The phone.** Android reaches the runner as `http://10.0.2.2:5080`; the iOS simulator as `http://localhost:5080`.
+2. **The phone.** Both open the site as `http://localhost:5080`: the iOS simulator shares the runner's localhost, and the Android emulator's is forwarded to it (`adb reverse`). Not `10.0.2.2`: the site's sign-in cookies are `Secure`, which a browser keeps over plain http only from localhost.
    Before the checks, `tests/phone/android-ci.sh` turns off Chrome's first-run screens and its offer to translate the
    Arabic pages; `flows/common/chrome-screens.yaml` answers any that still show.
 3. **The checks.** `tests/phone/run.sh` runs each named flow twice (`LANG=en`, then `LANG=ar`) and writes

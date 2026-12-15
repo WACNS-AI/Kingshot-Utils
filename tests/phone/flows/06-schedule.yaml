@@ -1,4 +1,5 @@
-# Checklist section 6, Schedule (with chips). The seeded week holds the Swordland Showdown event (in three days).
+# Checklist section 6, Schedule (with chips). The seeded week holds the Swordland Showdown event, three days after the site
+# was seeded. This week folds each day (today open), so the check opens that day's fold, found by its weekday.
 appId: ${APP_ID}
 name: 6. Schedule
 env:
@@ -14,8 +15,17 @@ env:
 - tapOn: ${output.e['Schedule.View.Now']}
 - waitForAnimationToEnd: { timeout: 5000 }
 - tapOn: ${output.e['Schedule.View.Week']}
+- evalScript: "${output.eventDay = (LANG == 'ar' ? ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'] : ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'])[new Date(Date.now() + 72 * 3600 * 1000).getUTCDay()] + '.*'}"
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.eventDay}" } }
+- tapOn: ${output.eventDay}
 - runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${SWORDLAND}" } }
 - takeScreenshot: 6.1-week
+
+# 6.6 Missing data: the test site has no game calendar for the kingdom, and a notice says so (naming no source).
+- scrollUntilVisible:
+    element: { text: "${output.t['Schedule.NoKingdomData']}" }
+    direction: UP
+    timeout: 20000
 
 # 6.7 Signed out, times show in UTC and say so.
 - assertVisible: ".*UTC.*"
@@ -28,11 +38,16 @@ env:
     element: { text: "${output.e['Schedule.Chip.Kvk']}" }
     direction: UP
     timeout: 20000
-- tapOn: ${output.e['Schedule.Chip.Kvk']}
+# The chip, not the KvK tab of the tab bar below (the same word): the first on the page.
+- tapOn:
+    text: ${output.e['Schedule.Chip.Kvk']}
+    index: 0
 - extendedWaitUntil: { visible: "${output.t['Schedule.Empty.Week']}|${output.t['Schedule.Empty.Window']}", timeout: 20000 }
 - assertNotVisible: ${SWORDLAND}
 - takeScreenshot: 6.4-empty-chip
 - tapOn: ${output.e['Schedule.Chip.All']}
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.eventDay}" } }
+- tapOn: ${output.eventDay}
 - runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${SWORDLAND}" } }
 - takeScreenshot: 6.2-all-again
 

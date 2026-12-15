@@ -17,7 +17,7 @@ name: 1. Home
 - tapOn: ${output.e['Nav.Tab.Codes']}
 - extendedWaitUntil: { visible: "${output.t['GiftCodes.Title']}", timeout: 20000 }
 - tapOn: ${output.e['Nav.Tab.Alliance']}
-- extendedWaitUntil: { visible: "${output.t['Nav.MyAlliance']}", timeout: 20000 }
+- extendedWaitUntil: { visible: ".*NewAgeMonarchs.*", timeout: 20000 }
 - tapOn: ${output.e['Nav.Scout']}
 - extendedWaitUntil: { visible: "${output.t['Nav.Kingdoms']}", timeout: 20000 }
 - tapOn: ${output.e['Nav.Tab.Kvk']}

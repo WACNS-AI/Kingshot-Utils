@@ -6,7 +6,8 @@ name: 11. Copy for chat button
 - runFlow:
     file: common/open.yaml
     env: { AS: guest, TO: /gift-codes }
-- extendedWaitUntil: { visible: ".*KINGDOM2026.*", timeout: 30000 }
+- extendedWaitUntil: { visible: "${output.t['GiftCodes.Title']}", timeout: 30000 }
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: ".*KINGDOM2026.*" } }
 - runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.e['ChatShare.Button']}" } }
 - tapOn: ${output.e['ChatShare.Button']}
 - extendedWaitUntil: { visible: "${output.e['ChatShare.Format.whatsapp']}", timeout: 20000 }

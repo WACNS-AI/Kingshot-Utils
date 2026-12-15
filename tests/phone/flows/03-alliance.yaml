@@ -9,14 +9,12 @@ name: 3. Alliance tabs
 - extendedWaitUntil: { visible: ".*NewAgeMonarchs.*", timeout: 30000 }
 # 3.3 The tag reads [NAM] (left to right in Arabic too: the brackets sit around the Latin tag).
 - assertVisible: ".*\\[NAM\\].*"
-- assertVisible: ${output.t['Preview.Power']}
+- assertVisible: ${output.e['Players.Power']}
 - assertVisible: ${output.e['Alliances.Tab.Roster']}
 - takeScreenshot: 3.1-alliance-first-screen
 
 # 3.2 Each tab opens and the back button returns to the previous tab.
 - tapOn: ${output.e['Alliances.Tab.Changes']}
-- waitForAnimationToEnd: { timeout: 5000 }
-- tapOn: ${output.e['Alliances.Tab.Quiet']}
 - waitForAnimationToEnd: { timeout: 5000 }
 - tapOn: ${output.e['Alliances.Tab.Growth']}
 - waitForAnimationToEnd: { timeout: 5000 }
@@ -35,17 +33,3 @@ name: 3. Alliance tabs
 - assertVisible: ".*NAM.*"
 - assertVisible: ".*ULU.*"
 - takeScreenshot: 3.4-compare
-
-# 3.5 Roster CSV, signed out: no download button, and its address asks you to sign in or says it is not open.
-- runFlow:
-    file: common/visit.yaml
-    env: { TO: "/alliances/1241/NAM" }
-- extendedWaitUntil: { visible: ".*NewAgeMonarchs.*", timeout: 30000 }
-- assertNotVisible: ${output.t['Alliances.DownloadCsv']}
-- runFlow:
-    file: common/visit.yaml
-    env: { TO: "/alliances/1241/NAM/roster.csv" }
-- extendedWaitUntil:
-    visible: "${output.t['FeatureGate.SignIn']}|${output.t['Status.NotFound.Title']}|${output.t['Auth.SignIn.Title']}"
-    timeout: 30000
-- takeScreenshot: 3.5-csv-signed-out

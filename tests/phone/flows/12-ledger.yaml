@@ -6,7 +6,9 @@ name: 12. Switch-on ledger
 - runFlow:
     file: common/open.yaml
     env: { AS: guest, TO: /admin/ledger }
-- extendedWaitUntil: { visible: "${output.t['Admin.Login.Password']}", timeout: 30000 }
+# The owner is an account with the owner role, so the owner signs in on the site's own sign-in page (the password page
+# /admin/login is the break-glass way in).
+- extendedWaitUntil: { visible: "${output.t['Auth.SignIn.Title']}|${output.t['Admin.Login.Title']}", timeout: 30000 }
 - assertNotVisible: ${output.t['Admin.Ledger.Summary']}
 - takeScreenshot: 12.6-signed-out
 

@@ -1,4 +1,5 @@
-# Shared step: scrolls down until TEXT (a pattern) is on screen.
+# Shared step: scrolls down until TEXT (a pattern) is wholly on screen, and brings it to the middle (clear of the tab bar
+# fixed at the bottom of the screen, which would take a tap meant for it).
 appId: ${APP_ID}
 ---
 - scrollUntilVisible:
@@ -6,4 +7,5 @@ appId: ${APP_ID}
       text: ${TEXT}
     direction: DOWN
     timeout: 30000
-    visibilityPercentage: 60
+    visibilityPercentage: 100
+    centerElement: true

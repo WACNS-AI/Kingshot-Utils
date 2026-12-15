@@ -16,6 +16,9 @@ name: 9. Privacy and removal
     file: common/visit.yaml
     env: { TO: /privacy/delete-data }
 - extendedWaitUntil: { visible: "${output.t['DeleteData.Title']}", timeout: 30000 }
+# The link sits in the "Are you a player tracked on this site?" fold.
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.t['DeleteData.Tracked.Title']}" } }
+- tapOn: ${output.t['DeleteData.Tracked.Title']}
 - runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.t['DeleteData.Tracked.Link']}" } }
 - tapOn: ${output.t['DeleteData.Tracked.Link']}
 - extendedWaitUntil: { visible: "${output.t['RemovePlayer.Title']}", timeout: 30000 }
