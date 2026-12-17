@@ -68,7 +68,8 @@ Only where a phone on CI could not use it otherwise (all in `PhoneChecksHost.cs`
 - **The owner's break-glass cookie is `SameSite=Lax`, not `Strict`.** Maestro opens each address as a link handed over by
   another app, which a browser counts as another site, so a `Strict` cookie would never come along.
 - **A sign-in provider is switched on**, as on the live site, so signed-out pages offer sign-in (the Track button hides
-  itself when no provider is on). No provider is contacted.
+  itself when no provider is on). A provider switches on only with a client id and secret, so it gets made-up ones; no
+  provider is contacted.
 - **The visitor limits** are raised to the most the settings allow, as for the browser journeys.
 
 ## The site's own words

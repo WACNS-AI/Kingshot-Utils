@@ -77,8 +77,12 @@ public sealed class PhoneChecksHost
         PhoneHelpers.Seeded = raised;
 
         // As on the live site, a sign-in provider is switched on, so signed-out pages offer sign-in (the Track button, the
-        // sign-in notices). No provider is ever reached: the checks sign in through /__phone/start.
-        await seeded.Factory.Services.GetRequiredService<AuthProviderStore>().SetEnabledAsync(AuthProviders.Google, true);
+        // sign-in notices). No provider is ever reached: the checks sign in through /__phone/start. A provider switches on only
+        // with a client id and secret, so it gets made-up ones first (nothing ever sends them anywhere).
+        var providers = seeded.Factory.Services.GetRequiredService<AuthProviderStore>();
+        await providers.SaveAsync(AuthProviders.Google, "phone-checks-made-up-client", "phone-checks-made-up-secret");
+        if (!await providers.SetEnabledAsync(AuthProviders.Google, true))
+            throw new InvalidOperationException("The test site could not switch a sign-in provider on.");
 
         // As in JourneySite: the seeded claim run's lease would lapse after two minutes; keep it alive while serving.
         var runs = seeded.Factory.Services.GetRequiredService<Kingshot_Utils.Features.GiftCodes.Runs.ClaimRunStore>();
@@ -244,9 +248,7 @@ internal sealed class PhoneHelpers : IStartupFilter
     {
         var key = ctx.Request.Query["key"].ToString();
         var value = ctx.Request.Query["value"].ToString();
-        var result = await ctx
-            .RequestServices.GetRequiredService<Kingshot_Utils.Settings.ISettings>()
-            .SetAsync(key, value, "phone-checks");
+        var result = await ctx.RequestServices.GetRequiredService<Kingshot_Utils.Settings.ISettings>().SetAsync(key, value, "phone-checks");
         if (!result.Ok)
         {
             ctx.Response.StatusCode = StatusCodes.Status400BadRequest;
