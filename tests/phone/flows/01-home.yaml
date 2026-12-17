@@ -68,7 +68,7 @@ onFlowStart:
 - takeScreenshot: 1.3-first-run
 - tapOn: ${output.t['Home.First.Label']}
 - inputText: "${LANG == 'ar' ? '100000004' : '100000003'}"
-- hideKeyboard
+- runFlow: common/hide-keyboard.yaml
 - tapOn: ${output.e['Home.First.Submit']}
 - extendedWaitUntil:
     visible: ${output.t['Home.Linked']}

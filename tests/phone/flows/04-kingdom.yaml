@@ -12,7 +12,7 @@ onFlowStart:
 - extendedWaitUntil: { visible: "${output.t['Kingdoms.Lede']}", timeout: 60000 }
 - tapOn: ${output.t['Search.Placeholder']}
 - inputText: "1241"
-- hideKeyboard
+- runFlow: common/hide-keyboard.yaml
 - tapOn: ${output.e['Search.Submit']}
 - extendedWaitUntil: { visible: ".*1241.*", timeout: 60000 }
 - takeScreenshot: 4.1-kingdom-search

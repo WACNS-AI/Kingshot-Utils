@@ -41,11 +41,11 @@ onFlowStart:
 - runFlow: { file: common/scroll-up.yaml, env: { TEXT: "${output.t['RemovePlayer.GovernorId']}" } }
 - tapOn: ${output.t['RemovePlayer.GovernorId']}
 - inputText: "${LANG == 'ar' ? '999000112' : '999000111'}"
-- hideKeyboard
+- runFlow: common/hide-keyboard.yaml
 - runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.t['RemovePlayer.Reason']}" } }
 - tapOn: ${output.t['RemovePlayer.Reason']}
 - inputText: "Phone check"
-- hideKeyboard
+- runFlow: common/hide-keyboard.yaml
 - runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.e['RemovePlayer.Submit']}" } }
 - tapOn: ${output.e['RemovePlayer.Submit']}
 - extendedWaitUntil: { visible: "${output.t['RemovePlayer.Sent']}", timeout: 60000 }

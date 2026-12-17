@@ -195,9 +195,9 @@ jobs:
     timeout-minutes: 120
     strategy:
       fail-fast: false
-      # macOS runners are few: a third job started at once waited 15 minutes and was cancelled ("not acquired"). Two run
-      # at a time, the third when one ends.
-      max-parallel: 2
+      # macOS runners are few: a second or third job started at once often waited 15 minutes and was cancelled ("not
+      # acquired"). One at a time: each starts when the one before it ends.
+      max-parallel: 1
       matrix:
         # Three groups; each job spends its first ten minutes booting the simulator and building the site.
         include:
@@ -218,7 +218,12 @@ jobs:
       - name: Pick and boot an iPhone simulator
         run: |
           set -euo pipefail
-          runtime=$(xcrun simctl list runtimes available -j | jq -r '[.runtimes[] | select(.platform == "iOS")] | sort_by(.version | split(".") | map(tonumber)) | last | .identifier')
+          xcrun simctl list runtimes available | grep -i ios || true
+          # iOS 18 when the image has it: on iOS 26 the simulator kept the runner so busy that a tap or a page load took
+          # 30 to 100 seconds. The newest otherwise.
+          all=$(xcrun simctl list runtimes available -j | jq -c '[.runtimes[] | select(.platform == "iOS")] | sort_by(.version | split(".") | map(tonumber))')
+          runtime=$(echo "$all" | jq -r '[.[] | select(.version | startswith("18."))] | last | .identifier // empty')
+          [ -n "$runtime" ] || runtime=$(echo "$all" | jq -r 'last | .identifier')
           echo "Runtime: $runtime"
           udid=$(xcrun simctl list devices available -j | jq -r --arg r "$runtime" '[(.devices[$r] // [])[] | select(.name | startswith("iPhone"))][0].udid')
           test -n "$udid" && test "$udid" != null

@@ -56,7 +56,7 @@ onFlowStart:
     index: 0
 - tapOn: ${output.e['Targets.Note']}
 - inputText: "phone check note"
-- hideKeyboard
+- runFlow: common/hide-keyboard.yaml
 - runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.e['Targets.Alerts']}" } }
 - tapOn: ${output.e['Targets.Alerts']}
 - runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.e['Targets.Save']}" } }
@@ -77,7 +77,7 @@ onFlowStart:
 - runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.t['Targets.AlertPct']}" } }
 - tapOn: ${output.t['Targets.AlertPct']}
 - inputText: "5000"
-- hideKeyboard
+- runFlow: common/hide-keyboard.yaml
 - runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.e['Targets.Save']}" } }
 - tapOn: ${output.e['Targets.Save']}
 - extendedWaitUntil: { visible: "${output.t['Targets.Notice.Invalid']}", timeout: 60000 }

@@ -4,7 +4,7 @@
 Actions, in a phone's own browser engine, in English and in Arabic:
 
 - **Android**: an Android 14 emulator (API 34, Google APIs, x86_64, Pixel 6 profile) driving **Chrome**.
-- **iOS**: an iPhone simulator (newest iOS runtime on the `macos-15` runner) driving **Mobile Safari**.
+- **iOS**: an iPhone simulator (iOS 18 on the `macos-15` runner, the newest runtime if it has no 18) driving **Mobile Safari**.
 
 The flows are [Maestro](https://maestro.dev) files in `tests/phone/flows`, one per checklist section. Nothing here runs
 on a PC: browsers, emulators and simulators start only on CI runners.
@@ -48,7 +48,9 @@ The first iOS runs hit their 90-minute limit after six checks (9 to 18 minutes e
   check matches in any case (`(?i)`).
 - **A busy runner.** The simulator keeps the macOS runner so busy that the site answered slowly (thread pool
   starvation in its log) and Safari sometimes never finished a load. `go.yaml` waits on iOS until Safari's Stop button
-  is gone and reloads a page still loading after a minute; the checks wait up to a minute for each page.
+  is gone and reloads a page still loading after a minute; the checks wait up to a minute for each page. On iOS 26 a tap or a page
+  load took 30 to 100 seconds, so the workflow boots iOS 18 when the image has it. `common/hide-keyboard.yaml` taps
+  Safari's Done key on iOS, where Maestro's `hideKeyboard` failed ("Couldn't hide the keyboard").
 - **Maestro 2.14.0** (from 2.10.0): 2.13.0 fixed elements missing on iOS screens nested more than 60 levels deep.
 
 ### What the iOS simulator cannot read
@@ -122,7 +124,7 @@ job warns that it should be taken off the list. A check is never loosened to mak
   workflow.
 
 It is not in the merge queue and not a required check: it reports, it does not block merges. A run takes about 20 to 30
-minutes (Android, four jobs side by side); the iOS jobs (two at a time, three in all) are limited to 120 minutes each. The public
+minutes (Android, four jobs side by side); the iOS jobs (one at a time, three in all) are limited to 120 minutes each. The public
 repository pays nothing for macOS minutes, but macOS runners are few: a job that waits too long for one is cancelled
 ("not acquired"), so the iOS jobs are kept to three.
 

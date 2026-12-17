@@ -21,7 +21,7 @@ appId: ${APP_ID}
     commands:
       - openLink: ${LINK}
       # A page still loading shows Safari's Stop button. On the busy macOS runner a load sometimes never ended (a blank page
-      # with the Stop button for minutes): wait for it, and if it is still loading after a minute, stop and reload once.
+      # with the Stop button for minutes): wait for it, and if it is still loading after a minute, open the address again.
       - extendedWaitUntil:
           notVisible:
             id: StopButton
@@ -32,10 +32,7 @@ appId: ${APP_ID}
             visible:
               id: StopButton
           commands:
-            - tapOn:
-                id: StopButton
-            - tapOn:
-                id: ReloadButton
+            - openLink: ${LINK}
             - extendedWaitUntil:
                 notVisible:
                   id: StopButton

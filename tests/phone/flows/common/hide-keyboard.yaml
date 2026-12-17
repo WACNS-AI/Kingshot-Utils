@@ -1,0 +1,16 @@
+# Shared step: puts the keyboard away. Android: the system's own. iOS: Maestro's hideKeyboard often fails in Safari
+# ("Couldn't hide the keyboard"); Safari's keyboard has a Done button above it, which is tapped instead when it is there.
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: Done
+          optional: true
