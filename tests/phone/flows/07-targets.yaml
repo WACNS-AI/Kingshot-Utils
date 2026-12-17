@@ -37,15 +37,15 @@ onFlowStart:
 # 7.4 The kind chips change the list: Players leaves the alliance out; All brings it back. (Safari reads a chip with its
 # count, "Players 1"; Chrome the label alone.)
 - runFlow: { file: common/scroll-up.yaml, env: { TEXT: "${output.t['Targets.Filter.Kind']}" } }
-- tapOn: "${output.e['Targets.Kinds.Player'] + '( .*)?'}"
+- tapOn: "${output.e['Targets.Kinds.Player'] + '( [0-9]+)?'}"
 - runFlow: { file: common/find.yaml, env: { TEXT: ".*ManOfSteel.*" } }
 - assertNotVisible: ".*NewAgeMonarchs.*"
 - runFlow: { file: common/scroll-up.yaml, env: { TEXT: "${output.t['Targets.Filter.Kind']}" } }
-- tapOn: "${output.e['Targets.Kinds.Alliance'] + '( .*)?'}"
+- tapOn: "${output.e['Targets.Kinds.Alliance'] + '( [0-9]+)?'}"
 - runFlow: { file: common/find.yaml, env: { TEXT: ".*NewAgeMonarchs.*" } }
 - assertNotVisible: ".*ManOfSteel.*"
 - runFlow: { file: common/scroll-up.yaml, env: { TEXT: "${output.t['Targets.Filter.Kind']}" } }
-- tapOn: "${output.e['Targets.Filter.All'] + '( .*)?'}"
+- tapOn: "${output.e['Targets.Filter.All'] + '( [0-9]+)?'}"
 - runFlow: { file: common/find.yaml, env: { TEXT: ".*ManOfSteel.*" } }
 - takeScreenshot: 7.4-filters
 
