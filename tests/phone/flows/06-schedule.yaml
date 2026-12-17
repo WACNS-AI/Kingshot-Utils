@@ -12,12 +12,12 @@ env:
 - runFlow:
     file: common/open.yaml
     env: { AS: guest, TO: /schedule }
-- extendedWaitUntil: { visible: "${output.t['Schedule.Lede']}", timeout: 30000 }
+- extendedWaitUntil: { visible: "${output.t['Schedule.Lede']}", timeout: 60000 }
 - tapOn: ${output.e['Schedule.View.Today']}
 - waitForAnimationToEnd: { timeout: 5000 }
 - tapOn: ${output.e['Schedule.View.Now']}
 - waitForAnimationToEnd: { timeout: 5000 }
-- extendedWaitUntil: { visible: "${output.e['Schedule.View.Week']}", timeout: 20000 }
+- extendedWaitUntil: { visible: "${output.e['Schedule.View.Week']}", timeout: 60000 }
 - tapOn: ${output.e['Schedule.View.Week']}
 - evalScript: "${output.eventDay = '.*' + (LANG == 'ar' ? ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'] : ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'])[new Date(Date.now() + 72 * 3600 * 1000).getUTCDay()] + '.*'}"
 - runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.eventDay}" } }
@@ -40,7 +40,7 @@ env:
 - tapOn:
     text: ${output.e['Schedule.Chip.Kvk']}
     index: 0
-- extendedWaitUntil: { visible: "${output.t['Schedule.Empty.Week']}|${output.t['Schedule.Empty.Window']}", timeout: 20000 }
+- extendedWaitUntil: { visible: "${output.t['Schedule.Empty.Week']}|${output.t['Schedule.Empty.Window']}", timeout: 60000 }
 - assertNotVisible: ${SWORDLAND}
 - takeScreenshot: 6.4-empty-chip
 - tapOn: ${output.e['Schedule.Chip.All']}
@@ -54,14 +54,14 @@ env:
 - runFlow:
     file: common/visit.yaml
     env: { TO: "/schedule?kingdom=12ab" }
-- extendedWaitUntil: { visible: "${output.t['Validation.KingdomGo']}", timeout: 20000 }
+- extendedWaitUntil: { visible: "${output.t['Validation.KingdomGo']}", timeout: 60000 }
 - takeScreenshot: 6.5-kingdom-error
 
 # 6.3 Signed in, a "Mine" chip appears and narrows the list to your own items (or says there are none).
 - runFlow:
     file: common/open.yaml
     env: { AS: user, TO: "/schedule?view=week" }
-- extendedWaitUntil: { visible: "${output.e['Schedule.Chip.Mine']}", timeout: 30000 }
+- extendedWaitUntil: { visible: "${output.e['Schedule.Chip.Mine']}", timeout: 60000 }
 - tapOn: ${output.e['Schedule.Chip.Mine']}
 - waitForAnimationToEnd: { timeout: 5000 }
 - assertNotVisible: ${SWORDLAND}

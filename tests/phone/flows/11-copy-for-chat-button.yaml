@@ -9,10 +9,10 @@ onFlowStart:
 - runFlow:
     file: common/open.yaml
     env: { AS: guest, TO: /gift-codes }
-- extendedWaitUntil: { visible: "${output.t['GiftCodes.Title']}", timeout: 30000 }
+- extendedWaitUntil: { visible: "${output.t['GiftCodes.Title']}", timeout: 60000 }
 - runFlow: { file: common/scroll-to.yaml, env: { TEXT: ".*KINGDOM2026.*" } }
 - runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.e['ChatShare.Button']}" } }
 - tapOn: ${output.e['ChatShare.Button']}
-- extendedWaitUntil: { visible: "${output.e['ChatShare.Format.whatsapp']}", timeout: 20000 }
+- extendedWaitUntil: { visible: "${output.e['ChatShare.Format.whatsapp']}", timeout: 60000 }
 - assertVisible: ${output.e['ChatShare.Format.plain']}
 - takeScreenshot: 11.1-sheet

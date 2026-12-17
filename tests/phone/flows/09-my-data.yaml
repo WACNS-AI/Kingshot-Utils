@@ -9,7 +9,7 @@ onFlowStart:
 - runFlow:
     file: common/open.yaml
     env: { AS: user, TO: /account/privacy }
-- extendedWaitUntil: { visible: "${output.t['MyData.Title']}", timeout: 30000 }
+- extendedWaitUntil: { visible: "${output.t['MyData.Title']}", timeout: 60000 }
 - assertVisible: ${output.t['MyData.Intro']}
 - takeScreenshot: 9.3-my-data
 # The delete choice is at the end, under every store the account has (a long page).

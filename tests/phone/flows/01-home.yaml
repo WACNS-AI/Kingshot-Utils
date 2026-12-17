@@ -11,14 +11,14 @@ onFlowStart:
     env: { AS: guest, TO: / }
 - extendedWaitUntil:
     visible: ${output.t['Home.Title']}
-    timeout: 30000
+    timeout: 60000
 - assertVisible: ${output.t['Home.Kingdom.Today']}
 - assertNotVisible: ${output.t['Home.First.Label']}
 - takeScreenshot: 1.1-signed-out
 
 # 1.8 The five tabs each open their page: the strip of the tab's own pages (or its page title) shows.
 - runFlow: { file: common/tab.yaml, env: { LABEL: "${output.e['Nav.Tab.Codes']}" } }
-- extendedWaitUntil: { visible: "${output.t['GiftCodes.Title']}", timeout: 20000 }
+- extendedWaitUntil: { visible: "${output.t['GiftCodes.Title']}", timeout: 60000 }
 - runFlow: { file: common/tab.yaml, env: { LABEL: "${output.e['Nav.Tab.Alliance']}" } }
 # The Alliance tab opens the home alliance's roster, which the iOS simulator reads as an empty page (tab bar included;
 # docs/testing/phone-checks.md): there the check goes back to Home and on to the next tab from there.
@@ -26,7 +26,7 @@ onFlowStart:
     when:
       platform: Android
     commands:
-      - extendedWaitUntil: { visible: ".*NewAgeMonarchs.*", timeout: 20000 }
+      - extendedWaitUntil: { visible: ".*NewAgeMonarchs.*", timeout: 60000 }
 - runFlow:
     when:
       platform: iOS
@@ -34,13 +34,13 @@ onFlowStart:
       - runFlow:
           file: common/visit.yaml
           env: { TO: "/" }
-      - extendedWaitUntil: { visible: "${output.t['Home.Title']}", timeout: 30000 }
+      - extendedWaitUntil: { visible: "${output.t['Home.Title']}", timeout: 60000 }
 - runFlow: { file: common/tab.yaml, env: { LABEL: "${output.e['Nav.Scout']}" } }
-- extendedWaitUntil: { visible: "${output.t['Nav.Kingdoms']}", timeout: 20000 }
+- extendedWaitUntil: { visible: "${output.t['Nav.Kingdoms']}", timeout: 60000 }
 - runFlow: { file: common/tab.yaml, env: { LABEL: "${output.e['Nav.Tab.Kvk']}" } }
-- extendedWaitUntil: { visible: "${output.t['Nav.Pairings']}", timeout: 20000 }
+- extendedWaitUntil: { visible: "${output.t['Nav.Pairings']}", timeout: 60000 }
 - runFlow: { file: common/tab.yaml, env: { LABEL: "${output.e['Nav.Tab.Today']}" } }
-- extendedWaitUntil: { visible: "${output.t['Home.Title']}", timeout: 20000 }
+- extendedWaitUntil: { visible: "${output.t['Home.Title']}", timeout: 60000 }
 - assertVisible: ${output.t['Nav.Schedule']}
 - takeScreenshot: 1.8-tabs
 
@@ -51,7 +51,7 @@ onFlowStart:
     env: { AS: guest, TO: / }
 - extendedWaitUntil:
     visible: ${output.t['Home.Welcome.Kingdom']}
-    timeout: 30000
+    timeout: 60000
 - assertVisible: ${output.t['Home.Welcome.Open']}
 - takeScreenshot: 1.2-no-home-kingdom
 - runScript: { file: common/site.js, env: { CALL: "/__phone/reset" } }
@@ -63,7 +63,7 @@ onFlowStart:
     env: { AS: fresh, TO: / }
 - extendedWaitUntil:
     visible: ${output.t['Home.First.Sub']}
-    timeout: 30000
+    timeout: 60000
 - assertVisible: ${output.t['Home.First.Label']}
 - takeScreenshot: 1.3-first-run
 - tapOn: ${output.t['Home.First.Label']}
@@ -72,7 +72,7 @@ onFlowStart:
 - tapOn: ${output.e['Home.First.Submit']}
 - extendedWaitUntil:
     visible: ${output.t['Home.Linked']}
-    timeout: 30000
+    timeout: 60000
 
 # 1.4 Player linked: Home shows the player, the KvK now card, the alerts block and the gift code card.
 # My player shows the linked governor (by id until the nightly read fills in the rest).
@@ -90,13 +90,13 @@ onFlowStart:
 - runFlow:
     file: common/visit.yaml
     env: { TO: "/players/183828662" }
-- extendedWaitUntil: { visible: "ManOfSteel", timeout: 30000 }
+- extendedWaitUntil: { visible: "ManOfSteel", timeout: 60000 }
 - runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.e['Track.Add']}" } }
 - tapOn: ${output.e['Track.Add']}
 - tapOn:
     text: ${output.e['Track.Add']}
     index: 1
-- extendedWaitUntil: { visible: "${output.e['Track.Tracking']}", timeout: 20000 }
+- extendedWaitUntil: { visible: "${output.e['Track.Tracking']}", timeout: 60000 }
 - runFlow:
     file: common/visit.yaml
     env: { TO: "/" }

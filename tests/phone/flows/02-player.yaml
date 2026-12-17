@@ -9,7 +9,7 @@ onFlowStart:
 - runFlow:
     file: common/open.yaml
     env: { AS: guest, TO: "/intel?type=players" }
-- extendedWaitUntil: { visible: "${output.t['Intel.Lede']}", timeout: 30000 }
+- extendedWaitUntil: { visible: "${output.t['Intel.Lede']}", timeout: 60000 }
 - runFlow:
     file: common/tap-field.yaml
     env: { ID: search-q, TEXT: "${output.t['Search.Placeholder']}" }
@@ -19,7 +19,7 @@ onFlowStart:
 # The result row (its text holds more than the name; the search box holds the name alone).
 - runFlow: { file: common/scroll-to.yaml, env: { TEXT: ".+ManOfSteel.*|ManOfSteel.+" } }
 - tapOn: ".+ManOfSteel.*|ManOfSteel.+"
-- extendedWaitUntil: { visible: "ManOfSteel", timeout: 30000 }
+- extendedWaitUntil: { visible: "ManOfSteel", timeout: 60000 }
 - assertVisible: ".*\\[ULU\\].*"
 - assertVisible: ".*1241.*"
 - runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.e['Players.Power']}" } }
@@ -34,27 +34,27 @@ onFlowStart:
 # 2.3 Track, signed out: it asks you to sign in. (The button sits with the page's actions, above the pass.)
 - runFlow: { file: common/scroll-up.yaml, env: { TEXT: "${output.e['Track.Add']}" } }
 - tapOn: ${output.e['Track.Add']}
-- extendedWaitUntil: { visible: "${output.t['Auth.SignIn.Title']}", timeout: 20000 }
+- extendedWaitUntil: { visible: "${output.t['Auth.SignIn.Title']}", timeout: 60000 }
 - takeScreenshot: 2.3-track-signed-out
 
 # 2.3 Track, signed in: a small menu opens and adds the player.
 - runFlow:
     file: common/open.yaml
     env: { AS: fresh, TO: "/players/183828662" }
-- extendedWaitUntil: { visible: "ManOfSteel", timeout: 30000 }
+- extendedWaitUntil: { visible: "ManOfSteel", timeout: 60000 }
 - runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.e['Track.Add']}" } }
 - tapOn: ${output.e['Track.Add']}
 - tapOn:
     text: ${output.e['Track.Add']}
     index: 1
-- extendedWaitUntil: { visible: "${output.e['Track.Tracking']}", timeout: 20000 }
+- extendedWaitUntil: { visible: "${output.e['Track.Tracking']}", timeout: 60000 }
 - takeScreenshot: 2.3-tracked
 
 # 2.4 The changes page lists recent changes, or says there are none.
 - runFlow:
     file: common/visit.yaml
     env: { TO: "/players/183828662/changes" }
-- extendedWaitUntil: { visible: "${output.t['Profile.Changes']}", timeout: 30000 }
+- extendedWaitUntil: { visible: "${output.t['Profile.Changes']}", timeout: 60000 }
 - assertVisible: ${output.t['Profile.BackToProfile']}
 - takeScreenshot: 2.4-changes
 
@@ -62,7 +62,7 @@ onFlowStart:
 - runFlow:
     file: common/visit.yaml
     env: { TO: "/players/100000778" }
-- extendedWaitUntil: { visible: "${output.t['Players.Removed.Title']}", timeout: 30000 }
+- extendedWaitUntil: { visible: "${output.t['Players.Removed.Title']}", timeout: 60000 }
 - takeScreenshot: 2.5-removed
 
 # 2.6 An unknown id: a plain "no result", not an error. An address that is not a governor id opens the search with it
@@ -70,6 +70,6 @@ onFlowStart:
 - runFlow:
     file: common/visit.yaml
     env: { TO: "/players/not-a-player" }
-- extendedWaitUntil: { visible: "${output.t['Search.Empty']}", timeout: 30000 }
+- extendedWaitUntil: { visible: "${output.t['Search.Empty']}", timeout: 60000 }
 - assertNotVisible: ".*[Ee]xception.*"
 - takeScreenshot: 2.6-not-found

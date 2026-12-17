@@ -46,6 +46,9 @@ The first iOS runs hit their 90-minute limit after six checks (9 to 18 minutes e
   to twice).
 - **Column headings.** Safari reads text as drawn (`text-transform: uppercase` gives "WHAT"), Chrome as written; such a
   check matches in any case (`(?i)`).
+- **A busy runner.** The simulator keeps the macOS runner so busy that the site answered slowly (thread pool
+  starvation in its log) and Safari sometimes never finished a load. `go.yaml` waits on iOS until Safari's Stop button
+  is gone and reloads a page still loading after a minute; the checks wait up to a minute for each page.
 - **Maestro 2.14.0** (from 2.10.0): 2.13.0 fixed elements missing on iOS screens nested more than 60 levels deep.
 
 ### What the iOS simulator cannot read

@@ -16,7 +16,7 @@ onFlowStart:
       - runFlow:
           file: common/open.yaml
           env: { AS: guest, TO: "/alliances/1241/NAM" }
-      - extendedWaitUntil: { visible: ".*NewAgeMonarchs.*", timeout: 30000 }
+      - extendedWaitUntil: { visible: ".*NewAgeMonarchs.*", timeout: 60000 }
       # 3.3 The tag reads [NAM] (left to right in Arabic too: the brackets sit around the Latin tag).
       - assertVisible: ".*\\[NAM\\].*"
       - assertVisible: ${output.e['Players.Power']}
@@ -29,7 +29,7 @@ onFlowStart:
       - runFlow:
           file: common/open.yaml
           env: { AS: guest, TO: "/alliances/1241/NAM?tab=changes" }
-      - extendedWaitUntil: { visible: ".*NewAgeMonarchs.*", timeout: 30000 }
+      - extendedWaitUntil: { visible: ".*NewAgeMonarchs.*", timeout: 60000 }
       # 3.3 The tag reads [NAM] (left to right in Arabic too: the brackets sit around the Latin tag).
       - assertVisible: ".*\\[NAM\\].*"
       - assertVisible: ${output.e['Players.Power']}
@@ -45,14 +45,17 @@ onFlowStart:
 - waitForAnimationToEnd: { timeout: 5000 }
 - takeScreenshot: 3.2-history-tab
 - runFlow: common/back.yaml
-- extendedWaitUntil: { visible: "${output.e['Alliances.Tab.Growth']}", timeout: 20000 }
+- extendedWaitUntil: { visible: "${output.e['Alliances.Tab.Growth']}", timeout: 60000 }
 - takeScreenshot: 3.2-back-to-growth
 
 # 3.4 Compare two alliances: both columns show.
 - runFlow:
     file: common/visit.yaml
     env: { TO: "/alliances/compare?a=1241:NAM&b=1241:ULU" }
-- extendedWaitUntil: { visible: "${output.t['Alliances.CompareTitle']}", timeout: 30000 }
-- assertVisible: ".*NAM.*"
-- assertVisible: ".*ULU.*"
+- extendedWaitUntil: { visible: "${output.t['Alliances.CompareTitle']}", timeout: 60000 }
+# Both columns: the power split names both sides. (The test data answers every alliance tag with the same seeded
+# alliance, so both sides read [NAM]; ULU itself shows only in the address, which Chrome's address bar shows and Safari's
+# does not.)
+- assertVisible: ".*\\[NAM\\].*"
+- assertVisible: ${output.t['Scout.Compare.ShareLabel']}
 - takeScreenshot: 3.4-compare

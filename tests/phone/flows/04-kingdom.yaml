@@ -9,32 +9,32 @@ onFlowStart:
 - runFlow:
     file: common/open.yaml
     env: { AS: guest, TO: /kingdoms }
-- extendedWaitUntil: { visible: "${output.t['Kingdoms.Lede']}", timeout: 30000 }
+- extendedWaitUntil: { visible: "${output.t['Kingdoms.Lede']}", timeout: 60000 }
 - tapOn: ${output.t['Search.Placeholder']}
 - inputText: "1241"
 - hideKeyboard
 - tapOn: ${output.e['Search.Submit']}
-- extendedWaitUntil: { visible: ".*1241.*", timeout: 20000 }
+- extendedWaitUntil: { visible: ".*1241.*", timeout: 60000 }
 - takeScreenshot: 4.1-kingdom-search
 - runFlow:
     file: common/visit.yaml
     env: { TO: /kingdoms/1241 }
 
 # 4.2 The kingdom page shows its title, the boards and a link into each board.
-- extendedWaitUntil: { visible: "${'.*' + output.e['Players.KingdomLink'].replace('.*', '1241') + '.*'}", timeout: 30000 }
+- extendedWaitUntil: { visible: "${'.*' + output.e['Players.KingdomLink'].replace('.*', '1241') + '.*'}", timeout: 60000 }
 - runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.t['Kingdoms.BoardsTitle']}" } }
 - runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.t['Board.personal_power']}" } }
 - takeScreenshot: 4.2-boards
 - tapOn: ${output.t['Board.personal_power']}
 
 # 4.3 A board lists its rows with a pager, and the page number in the address works.
-- extendedWaitUntil: { visible: "${output.t['Kingdoms.BackToKingdom']}", timeout: 30000 }
+- extendedWaitUntil: { visible: "${output.t['Kingdoms.BackToKingdom']}", timeout: 60000 }
 - assertVisible: ${output.t['Kingdoms.Rank']}
 - takeScreenshot: 4.3-board
 - runFlow:
     file: common/visit.yaml
     env: { TO: "/kingdoms/1241/boards/personal_power?page=2" }
-- extendedWaitUntil: { visible: "${output.t['Kingdoms.BackToKingdom']}", timeout: 30000 }
+- extendedWaitUntil: { visible: "${output.t['Kingdoms.BackToKingdom']}", timeout: 60000 }
 # Page 2 starts after the first page's rows (no row ranked #1), and its pager offers the previous page.
 - assertNotVisible: "${output.e['Kingdoms.Rank'] + ' #1'}"
 - runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.t['Pager.Prev']}" } }
@@ -45,6 +45,6 @@ onFlowStart:
 - runFlow:
     file: common/visit.yaml
     env: { TO: /kingdoms/0 }
-- extendedWaitUntil: { visible: "${output.t['Kingdoms.TryAnother']}", timeout: 30000 }
+- extendedWaitUntil: { visible: "${output.t['Kingdoms.TryAnother']}", timeout: 60000 }
 - assertNotVisible: ".*[Ee]xception.*"
 - takeScreenshot: 4.4-no-such-kingdom

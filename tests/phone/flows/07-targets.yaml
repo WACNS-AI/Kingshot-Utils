@@ -9,14 +9,14 @@ onFlowStart:
 - runFlow:
     file: common/open.yaml
     env: { AS: guest, TO: /intel/targets }
-- extendedWaitUntil: { visible: "${output.t['Auth.SignIn.Title']}", timeout: 30000 }
+- extendedWaitUntil: { visible: "${output.t['Auth.SignIn.Title']}", timeout: 60000 }
 - takeScreenshot: 7.1-signed-out
 
 # 7.2 Signed in, nothing tracked: "you track nothing yet" with a button to find something.
 - runFlow:
     file: common/open.yaml
     env: { AS: fresh, TO: /intel/targets }
-- extendedWaitUntil: { visible: "${output.t['Targets.Empty']}", timeout: 30000 }
+- extendedWaitUntil: { visible: "${output.t['Targets.Empty']}", timeout: 60000 }
 - assertVisible: ${output.t['Targets.Empty.Find']}
 - takeScreenshot: 7.2-empty
 
@@ -27,7 +27,7 @@ onFlowStart:
 - runFlow:
     file: common/visit.yaml
     env: { TO: /intel/targets }
-- extendedWaitUntil: { visible: "${output.t['Targets.Lede']}", timeout: 30000 }
+- extendedWaitUntil: { visible: "${output.t['Targets.Lede']}", timeout: 60000 }
 - runFlow: { file: common/scroll-to.yaml, env: { TEXT: ".*NewAgeMonarchs.*" } }
 - assertVisible: ".*${output.x['Targets.Kind.Alliance']}.*"
 - runFlow: { file: common/scroll-to.yaml, env: { TEXT: ".*ManOfSteel.*" } }
@@ -60,7 +60,7 @@ onFlowStart:
 - tapOn: ${output.e['Targets.Alerts']}
 - runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.e['Targets.Save']}" } }
 - tapOn: ${output.e['Targets.Save']}
-- extendedWaitUntil: { visible: "${output.t['Targets.Notice.Saved']}", timeout: 20000 }
+- extendedWaitUntil: { visible: "${output.t['Targets.Notice.Saved']}", timeout: 60000 }
 - runFlow:
     file: common/visit.yaml
     env: { TO: /intel/targets }
@@ -79,7 +79,7 @@ onFlowStart:
 - hideKeyboard
 - runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.e['Targets.Save']}" } }
 - tapOn: ${output.e['Targets.Save']}
-- extendedWaitUntil: { visible: "${output.t['Targets.Notice.Invalid']}", timeout: 20000 }
+- extendedWaitUntil: { visible: "${output.t['Targets.Notice.Invalid']}", timeout: 60000 }
 - takeScreenshot: 7.7-refused
 
 # 7.8 At the cap, the page says so and Track on a player page says "at the limit".
@@ -87,7 +87,7 @@ onFlowStart:
 - runFlow:
     file: common/visit.yaml
     env: { TO: /intel/targets }
-- extendedWaitUntil: { visible: "${output.t['Targets.AtCap']}", timeout: 20000 }
+- extendedWaitUntil: { visible: "${output.t['Targets.AtCap']}", timeout: 60000 }
 - runFlow:
     file: common/visit.yaml
     env: { TO: /players/100000002 }
@@ -112,5 +112,5 @@ onFlowStart:
 - runFlow:
     file: common/visit.yaml
     env: { TO: /intel/targets }
-- extendedWaitUntil: { visible: "${output.t['Targets.Empty']}", timeout: 20000 }
+- extendedWaitUntil: { visible: "${output.t['Targets.Empty']}", timeout: 60000 }
 - takeScreenshot: 7.9-removed

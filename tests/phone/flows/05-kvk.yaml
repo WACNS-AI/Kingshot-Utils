@@ -9,9 +9,9 @@ onFlowStart:
 - runFlow:
     file: common/open.yaml
     env: { AS: guest, TO: / }
-- extendedWaitUntil: { visible: "${output.t['Home.Title']}", timeout: 30000 }
+- extendedWaitUntil: { visible: "${output.t['Home.Title']}", timeout: 60000 }
 - runFlow: { file: common/tab.yaml, env: { LABEL: "${output.e['Nav.Tab.Kvk']}" } }
-- extendedWaitUntil: { visible: ".*1305.*", timeout: 30000 }
+- extendedWaitUntil: { visible: ".*1305.*", timeout: 60000 }
 - assertVisible: ".*1241.*"
 - takeScreenshot: 5.1-matchup
 
@@ -19,7 +19,7 @@ onFlowStart:
 - runFlow:
     file: common/visit.yaml
     env: { TO: /kvk/matchups }
-- extendedWaitUntil: { visible: "${output.t['Kvk.MatchupsTitle']}", timeout: 30000 }
+- extendedWaitUntil: { visible: "${output.t['Kvk.MatchupsTitle']}", timeout: 60000 }
 - assertVisible: ".*1241.*"
 - takeScreenshot: 5.3-matchups
 
@@ -27,14 +27,14 @@ onFlowStart:
 - runFlow:
     file: common/visit.yaml
     env: { TO: /kvk/opponent }
-- extendedWaitUntil: { visible: "${output.t['FeatureGate.SignIn']}", timeout: 30000 }
+- extendedWaitUntil: { visible: "${output.t['FeatureGate.SignIn']}", timeout: 60000 }
 - takeScreenshot: 5.4-opponent-signed-out
 
 # 5.4 Opponent, signed in: the dossier of the opponent (or its "no data yet"), not the sign-in notice.
 - runFlow:
     file: common/open.yaml
     env: { AS: user, TO: /kvk/opponent }
-- extendedWaitUntil: { visible: "${output.t['Kvk.Dossier.Title']}|${output.t['Kvk.Dossier.Page']}", timeout: 30000 }
+- extendedWaitUntil: { visible: "${output.t['Kvk.Dossier.Title']}|${output.t['Kvk.Dossier.Page']}", timeout: 60000 }
 - assertVisible: ".*1305.*"
 - assertNotVisible: ${output.t['FeatureGate.SignIn']}
 - takeScreenshot: 5.4-opponent-signed-in
@@ -44,7 +44,7 @@ onFlowStart:
 - runFlow:
     file: common/open.yaml
     env: { AS: guest, TO: /kvk }
-- extendedWaitUntil: { visible: "${output.t['Kvk.Pick.Title']}|${output.t['Kvk.GoTitle']}", timeout: 30000 }
+- extendedWaitUntil: { visible: "${output.t['Kvk.Pick.Title']}|${output.t['Kvk.GoTitle']}", timeout: 60000 }
 - assertVisible: ${output.t['Kingdoms.GoLabel']}
 - takeScreenshot: 5.5-no-home-kingdom
 - runScript: { file: common/site.js, env: { CALL: "/__phone/reset" } }

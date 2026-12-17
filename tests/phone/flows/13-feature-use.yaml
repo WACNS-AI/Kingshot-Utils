@@ -11,7 +11,7 @@ onFlowStart:
     env: { AS: guest, TO: /admin/feature-use }
 # The owner is an account with the owner role, so the owner signs in on the site's own sign-in page (the password page
 # /admin/login is the break-glass way in).
-- extendedWaitUntil: { visible: "${output.t['Auth.SignIn.Title']}|${output.t['Admin.Login.Title']}", timeout: 30000 }
+- extendedWaitUntil: { visible: "${output.t['Auth.SignIn.Title']}|${output.t['Admin.Login.Title']}", timeout: 60000 }
 - assertNotVisible: ${output.t['Admin.FeatureUse.Title']}
 - takeScreenshot: 13.6-signed-out
 
@@ -20,7 +20,7 @@ onFlowStart:
 - runFlow:
     file: common/visit.yaml
     env: { TO: /admin/feature-use }
-- extendedWaitUntil: { visible: "${output.t['Admin.FeatureUse.Title']}", timeout: 30000 }
+- extendedWaitUntil: { visible: "${output.t['Admin.FeatureUse.Title']}", timeout: 60000 }
 - runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.t['Admin.FeatureUse.PerWeek']}|${output.t['Admin.FeatureUse.Empty']}" } }
 - takeScreenshot: 13.1-counts
 
@@ -34,7 +34,7 @@ onFlowStart:
 - runFlow:
     file: common/visit.yaml
     env: { TO: "/admin/feature-use?weeks=2&lang=ar" }
-- extendedWaitUntil: { visible: "${output.t['Admin.FeatureUse.Title']}", timeout: 30000 }
+- extendedWaitUntil: { visible: "${output.t['Admin.FeatureUse.Title']}", timeout: 60000 }
 - runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.t['Admin.FeatureUse.PerWeek']}|${output.t['Admin.FeatureUse.Empty']}" } }
 - takeScreenshot: 13.2-filtered
 
@@ -43,6 +43,6 @@ onFlowStart:
 - runFlow:
     file: common/visit.yaml
     env: { TO: /admin/feature-use }
-- extendedWaitUntil: { visible: "${output.t['Admin.FeatureUse.Off']}", timeout: 30000 }
+- extendedWaitUntil: { visible: "${output.t['Admin.FeatureUse.Off']}", timeout: 60000 }
 - takeScreenshot: 13.5-off
 - runScript: { file: common/site.js, env: { CALL: "/__phone/reset" } }

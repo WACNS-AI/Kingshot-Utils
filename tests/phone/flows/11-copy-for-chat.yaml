@@ -10,18 +10,18 @@ onFlowStart:
 - runFlow:
     file: common/open.yaml
     env: { AS: guest, TO: "/share/chat/giftcodes/all?format=plain" }
-- extendedWaitUntil: { visible: ".*KINGDOM2026.*", timeout: 30000 }
+- extendedWaitUntil: { visible: ".*KINGDOM2026.*", timeout: 60000 }
 - takeScreenshot: 11.2-plain
 - runFlow:
     file: common/visit.yaml
     env: { TO: "/share/chat/giftcodes/all?format=whatsapp" }
-- extendedWaitUntil: { visible: ".*KINGDOM2026.*", timeout: 30000 }
+- extendedWaitUntil: { visible: ".*KINGDOM2026.*", timeout: 60000 }
 - assertVisible: ".*https?://.*"
 - takeScreenshot: 11.2-whatsapp
 - runFlow:
     file: common/visit.yaml
     env: { TO: "/share/chat/giftcodes/all?format=telegram" }
-- extendedWaitUntil: { visible: ".*KINGDOM2026.*", timeout: 30000 }
+- extendedWaitUntil: { visible: ".*KINGDOM2026.*", timeout: 60000 }
 - takeScreenshot: 11.2-telegram
 - assertNotVisible: ".*[Mm]ight[Pp]ulse.*"
 
@@ -30,7 +30,7 @@ onFlowStart:
 - runFlow:
     file: common/visit.yaml
     env: { TO: "/share/chat/giftcodes/all?format=plain" }
-- extendedWaitUntil: { visible: "${output.t['Status.NotFound.Title']}", timeout: 30000 }
+- extendedWaitUntil: { visible: "${output.t['Status.NotFound.Title']}", timeout: 60000 }
 - assertNotVisible: ".*KINGDOM2026.*"
 - takeScreenshot: 11.5-off
 - runScript: { file: common/site.js, env: { CALL: "/__phone/reset" } }

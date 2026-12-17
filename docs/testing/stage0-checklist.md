@@ -176,7 +176,7 @@ clear and in your words is still yours to judge, so read the screenshots or do t
 | 3.1 Roster in the first screen, one hero with the power | `03-alliance` on Android; iPhone: real phone only (the simulator reads the full roster page as empty, see `phone-checks.md`) |
 | 3.2 Each tab opens; back returns to the previous tab | `03-alliance` (on iOS from the Changes tab) |
 | 3.3 Tag shows as `[TAG]`, left to right in Arabic | `03-alliance` (the text; the direction in the screenshots) |
-| 3.4 Compare: both columns; table scrolls in its own box | `03-alliance` (both columns); the scrolling box: check by eye |
+| 3.4 Compare: both columns; table scrolls in its own box | `03-alliance` (both columns and the power split; the test data answers every tag with the same alliance, so both sides read [NAM]); the scrolling box: check by eye |
 | 3.5 Roster CSV: SO told to sign in or not open; SI downloads | not automated: on the test site the export is open to signed-out visitors (its audience setting), so the sign-in notice never shows; a download is not checked on the emulator |
 | 4.1 `/kingdoms` box: type a number and go | `04-kingdom` (the page's box is the site search) |
 | 4.2 Kingdom page: title, boards, a link into each | `04-kingdom` |

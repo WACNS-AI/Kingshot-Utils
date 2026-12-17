@@ -11,7 +11,7 @@ onFlowStart:
     env: { AS: guest, TO: /admin/ledger }
 # The owner is an account with the owner role, so the owner signs in on the site's own sign-in page (the password page
 # /admin/login is the break-glass way in).
-- extendedWaitUntil: { visible: "${output.t['Auth.SignIn.Title']}|${output.t['Admin.Login.Title']}", timeout: 30000 }
+- extendedWaitUntil: { visible: "${output.t['Auth.SignIn.Title']}|${output.t['Admin.Login.Title']}", timeout: 60000 }
 - assertNotVisible: ${output.t['Admin.Ledger.Summary']}
 - takeScreenshot: 12.6-signed-out
 
@@ -20,7 +20,7 @@ onFlowStart:
 - runFlow:
     file: common/visit.yaml
     env: { TO: /admin/ledger }
-- extendedWaitUntil: { visible: "${output.t['Admin.Ledger.Summary']}", timeout: 30000 }
+- extendedWaitUntil: { visible: "${output.t['Admin.Ledger.Summary']}", timeout: 60000 }
 - assertVisible: ${output.t['Admin.Ledger.Count.live']}
 - assertVisible: ${output.t['Admin.Ledger.Count.waiting']}
 - assertVisible: ${output.t['Admin.Ledger.Count.off']}
@@ -38,7 +38,7 @@ onFlowStart:
 - tapOn:
     text: ${output.e['Admin.Ledger.Accept']}
     index: 0
-- extendedWaitUntil: { visible: "${output.t['Admin.Ledger.Done.accepted']}", timeout: 20000 }
+- extendedWaitUntil: { visible: "${output.t['Admin.Ledger.Done.accepted']}", timeout: 60000 }
 - takeScreenshot: 12.4-accepted
 - runFlow:
     file: common/visit.yaml
@@ -47,12 +47,12 @@ onFlowStart:
 - tapOn:
     text: ${output.e['Admin.Ledger.Revoke']}
     index: 0
-- extendedWaitUntil: { visible: "${output.t['Admin.Ledger.Done.revoked']}", timeout: 20000 }
+- extendedWaitUntil: { visible: "${output.t['Admin.Ledger.Done.revoked']}", timeout: 60000 }
 - takeScreenshot: 12.4-revoked
 
 # 12.5 A change that cannot be made shows an error line, not a crash (the page the refused change lands on).
 - runFlow:
     file: common/visit.yaml
     env: { TO: "/admin/ledger?error=Feature" }
-- extendedWaitUntil: { visible: "${output.t['Admin.Ledger.Error.Feature']}", timeout: 20000 }
+- extendedWaitUntil: { visible: "${output.t['Admin.Ledger.Error.Feature']}", timeout: 60000 }
 - takeScreenshot: 12.5-error-line
