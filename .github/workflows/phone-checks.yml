@@ -195,9 +195,11 @@ jobs:
     timeout-minutes: 90
     strategy:
       fail-fast: false
+      # macOS runners are few: a third job started at once waited 15 minutes and was cancelled ("not acquired"). Two run
+      # at a time, the third when one ends.
+      max-parallel: 2
       matrix:
-        # Three groups: macOS runners are few (a fourth job may wait long for one), and each job spends its first ten
-        # minutes booting the simulator and building the site.
+        # Three groups; each job spends its first ten minutes booting the simulator and building the site.
         include:
           - { name: sections-1-4, flows: 01-home 02-player 03-alliance 04-kingdom }
           - { name: sections-5-8, flows: 05-kvk 06-schedule 07-targets 08-notifications }

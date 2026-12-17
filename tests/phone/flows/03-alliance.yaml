@@ -6,15 +6,35 @@ onFlowStart:
   - runScript: { file: common/site.js, env: { CALL: "/__phone/reset" } }
 ---
 # 3.1 The roster starts inside the first screen, under one hero that shows the power.
+# On the iOS simulator the roster page (the seeded alliance's full roster) reads as an empty page: XCTest's snapshot of it
+# comes back without any of the page (docs/testing/phone-checks.md). There the check starts on the Changes tab, which has
+# the same hero, and 3.1 is left to a real iPhone.
 - runFlow:
-    file: common/open.yaml
-    env: { AS: guest, TO: "/alliances/1241/NAM" }
-- extendedWaitUntil: { visible: ".*NewAgeMonarchs.*", timeout: 30000 }
-# 3.3 The tag reads [NAM] (left to right in Arabic too: the brackets sit around the Latin tag).
-- assertVisible: ".*\\[NAM\\].*"
-- assertVisible: ${output.e['Players.Power']}
-- assertVisible: ${output.e['Alliances.Tab.Roster']}
-- takeScreenshot: 3.1-alliance-first-screen
+    when:
+      platform: Android
+    commands:
+      - runFlow:
+          file: common/open.yaml
+          env: { AS: guest, TO: "/alliances/1241/NAM" }
+      - extendedWaitUntil: { visible: ".*NewAgeMonarchs.*", timeout: 30000 }
+      # 3.3 The tag reads [NAM] (left to right in Arabic too: the brackets sit around the Latin tag).
+      - assertVisible: ".*\\[NAM\\].*"
+      - assertVisible: ${output.e['Players.Power']}
+      - assertVisible: ${output.e['Alliances.Tab.Roster']}
+      - takeScreenshot: 3.1-alliance-first-screen
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - runFlow:
+          file: common/open.yaml
+          env: { AS: guest, TO: "/alliances/1241/NAM?tab=changes" }
+      - extendedWaitUntil: { visible: ".*NewAgeMonarchs.*", timeout: 30000 }
+      # 3.3 The tag reads [NAM] (left to right in Arabic too: the brackets sit around the Latin tag).
+      - assertVisible: ".*\\[NAM\\].*"
+      - assertVisible: ${output.e['Players.Power']}
+      - assertVisible: ${output.e['Alliances.Tab.Roster']}
+      - takeScreenshot: 3.3-alliance-hero
 
 # 3.2 Each tab opens and the back button returns to the previous tab.
 - tapOn: ${output.e['Alliances.Tab.Changes']}

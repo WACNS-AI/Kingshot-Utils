@@ -11,7 +11,8 @@ onFlowStart:
     env: { AS: guest, TO: /privacy }
 - extendedWaitUntil: { visible: "${output.t['Privacy.Title']}", timeout: 30000 }
 - runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.t['Privacy.Stored.Title']}" } }
-- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.e['Privacy.Col.What']}" } }
+# Any case: Safari reads the column heading as drawn (in capitals), Chrome as written.
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "(?i)${output.e['Privacy.Col.What']}" } }
 - takeScreenshot: 9.1-privacy
 
 # 9.2 /privacy/delete-data explains how, and its link to ask for removal works.
@@ -37,10 +38,7 @@ onFlowStart:
 
 # 9.5 Fill a governor id and a reason and send: "sent" and a private receipt link, shown once, with Copy and Open.
 # An id nobody has (one per language), so the seeded players are left alone.
-- scrollUntilVisible:
-    element: { text: "${output.t['RemovePlayer.GovernorId']}" }
-    direction: UP
-    timeout: 20000
+- runFlow: { file: common/scroll-up.yaml, env: { TEXT: "${output.t['RemovePlayer.GovernorId']}" } }
 - tapOn: ${output.t['RemovePlayer.GovernorId']}
 - inputText: "${LANG == 'ar' ? '999000112' : '999000111'}"
 - hideKeyboard

@@ -34,24 +34,15 @@ onFlowStart:
 - takeScreenshot: 7.3-listed
 
 # 7.4 The kind chips change the list: Players leaves the alliance out; All brings it back.
-- scrollUntilVisible:
-    element: { text: "${output.t['Targets.Filter.Kind']}" }
-    direction: UP
-    timeout: 20000
+- runFlow: { file: common/scroll-up.yaml, env: { TEXT: "${output.t['Targets.Filter.Kind']}" } }
 - tapOn: ${output.e['Targets.Kinds.Player']}
 - runFlow: { file: common/scroll-to.yaml, env: { TEXT: ".*ManOfSteel.*" } }
 - assertNotVisible: ".*NewAgeMonarchs.*"
-- scrollUntilVisible:
-    element: { text: "${output.t['Targets.Filter.Kind']}" }
-    direction: UP
-    timeout: 20000
+- runFlow: { file: common/scroll-up.yaml, env: { TEXT: "${output.t['Targets.Filter.Kind']}" } }
 - tapOn: ${output.e['Targets.Kinds.Alliance']}
 - runFlow: { file: common/scroll-to.yaml, env: { TEXT: ".*NewAgeMonarchs.*" } }
 - assertNotVisible: ".*ManOfSteel.*"
-- scrollUntilVisible:
-    element: { text: "${output.t['Targets.Filter.Kind']}" }
-    direction: UP
-    timeout: 20000
+- runFlow: { file: common/scroll-up.yaml, env: { TEXT: "${output.t['Targets.Filter.Kind']}" } }
 - tapOn: ${output.e['Targets.Filter.All']}
 - runFlow: { file: common/scroll-to.yaml, env: { TEXT: ".*ManOfSteel.*" } }
 - takeScreenshot: 7.4-filters

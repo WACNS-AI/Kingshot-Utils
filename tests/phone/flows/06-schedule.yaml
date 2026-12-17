@@ -26,10 +26,7 @@ env:
 - takeScreenshot: 6.1-week
 
 # 6.6 Missing data: the test site has no game calendar for the kingdom, and a notice says so (naming no source).
-- scrollUntilVisible:
-    element: { text: "${output.t['Schedule.NoKingdomData']}" }
-    direction: UP
-    timeout: 20000
+- runFlow: { file: common/scroll-up.yaml, env: { TEXT: "${output.t['Schedule.NoKingdomData']}" } }
 
 # 6.7 Signed out, times show in UTC and say so.
 - assertVisible: ".*UTC.*"
@@ -38,10 +35,7 @@ env:
 - assertNotVisible: ${output.e['Schedule.Chip.Mine']}
 
 # 6.2 and 6.4 A chip narrows the list (the event leaves it) and an empty chip says "nothing here"; "All" brings it back.
-- scrollUntilVisible:
-    element: { text: "${output.e['Schedule.Chip.Kvk']}" }
-    direction: UP
-    timeout: 20000
+- runFlow: { file: common/scroll-up.yaml, env: { TEXT: "${output.e['Schedule.Chip.Kvk']}" } }
 # The chip, not the KvK tab of the tab bar below (the same word): the first on the page.
 - tapOn:
     text: ${output.e['Schedule.Chip.Kvk']}

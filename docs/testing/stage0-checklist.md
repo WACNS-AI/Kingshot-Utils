@@ -166,15 +166,15 @@ clear and in your words is still yours to judge, so read the screenshots or do t
 | 1.5 Empty alerts: "track nothing yet" and "find something to track" | `01-home` |
 | 1.6 Quiet alerts: quiet for the last N days | `01-home` |
 | 1.7 Error: one block fails, the rest works | not automated (the test site cannot make one block fail from the phone; the site's unit tests cover it) |
-| 1.8 The five tabs open their page; current tab marked | `01-home` (opens each; the mark is drawn by style only, which the phone's accessibility tree does not show: check it by eye) |
+| 1.8 The five tabs open their page; current tab marked | `01-home` (opens each; on iOS the Alliance tab's page is not read, see `phone-checks.md`; the mark is drawn by style only, which the phone's accessibility tree does not show: check it by eye) |
 | 2.1 Search a name, open it: name, tag, kingdom, power | `02-player` |
 | 2.2 Pass with QR; Share opens the share sheet or copies | `02-player` (card, QR, button); the share sheet itself: real phone only |
 | 2.3 Track: SO asks to sign in; SI menu adds the player | `02-player` |
 | 2.4 Changes page lists changes or says none | `02-player` |
 | 2.5 A removed player shows no data | `02-player` |
 | 2.6 Unknown id: plain "not found" | `02-player` |
-| 3.1 Roster in the first screen, one hero with the power | `03-alliance` |
-| 3.2 Each tab opens; back returns to the previous tab | `03-alliance` |
+| 3.1 Roster in the first screen, one hero with the power | `03-alliance` on Android; iPhone: real phone only (the simulator reads the full roster page as empty, see `phone-checks.md`) |
+| 3.2 Each tab opens; back returns to the previous tab | `03-alliance` (on iOS from the Changes tab) |
 | 3.3 Tag shows as `[TAG]`, left to right in Arabic | `03-alliance` (the text; the direction in the screenshots) |
 | 3.4 Compare: both columns; table scrolls in its own box | `03-alliance` (both columns); the scrolling box: check by eye |
 | 3.5 Roster CSV: SO told to sign in or not open; SI downloads | not automated: on the test site the export is open to signed-out visitors (its audience setting), so the sign-in notice never shows; a download is not checked on the emulator |

@@ -44,22 +44,33 @@ record() { # name result seconds
 
 if [ "$platform" = ios ]; then
   for lang in en ar; do
-    dir="$out/all-$lang"
-    mkdir -p "$dir"
-    files=()
-    for flow in "$@"; do files+=("$here/flows/$flow.yaml"); done
-    curl -fsS "$HOST_URL/__phone/reset" > /dev/null || echo "::warning::could not reset the site's settings before the $lang checks"
-    start=$(date +%s)
-    maestro "${device[@]}" test --format junit --output "$dir/report.xml" --test-output-dir "$dir" \
-      -e APP_ID="$app" -e BASE="$BASE" -e HOST="$HOST_URL" -e LANG="$lang" -e PLATFORM="$platform" -e OWNER_PASSWORD="$owner_password" \
-      "${files[@]}" > "$dir/maestro.log" 2>&1
-    echo "All $lang checks took $(( $(date +%s) - start )) s"
-    sed "s/^/  [$lang] /" "$dir/maestro.log"
-    for flow in "$@"; do
-      # The report names a flow by its name: line; a flow it does not name did not run, which is a failure.
-      title=$(sed -n 's/^name: //p' "$here/flows/$flow.yaml" | head -n 1)
-      read -r result secs < <(python3 "$here/junit-result.py" "$dir/report.xml" "$title" "$flow")
-      record "$flow-$lang" "$result" "$secs"
+    # When Maestro loses its driver on the simulator, the flow it was in and every flow after it fail at once: those run
+    # again in a new session (which starts a new driver), up to twice.
+    pending=("$@")
+    for attempt in 1 2 3; do
+      dir="$out/all-$lang-$attempt"
+      mkdir -p "$dir"
+      files=()
+      for flow in "${pending[@]}"; do files+=("$here/flows/$flow.yaml"); done
+      curl -fsS "$HOST_URL/__phone/reset" > /dev/null || echo "::warning::could not reset the site's settings before the $lang checks"
+      start=$(date +%s)
+      maestro "${device[@]}" test --format junit --output "$dir/report.xml" --test-output-dir "$dir" \
+        -e APP_ID="$app" -e BASE="$BASE" -e HOST="$HOST_URL" -e LANG="$lang" -e PLATFORM="$platform" -e OWNER_PASSWORD="$owner_password" \
+        "${files[@]}" > "$dir/maestro.log" 2>&1
+      echo "The $lang checks (session $attempt) took $(( $(date +%s) - start )) s"
+      sed "s/^/  [$lang] /" "$dir/maestro.log"
+      lost=()
+      for flow in "${pending[@]}"; do
+        # The report names a flow by its name: line; a flow it does not name did not run, which is a failure.
+        title=$(sed -n 's/^name: //p' "$here/flows/$flow.yaml" | head -n 1)
+        read -r result secs < <(python3 "$here/junit-result.py" "$dir/report.xml" "$title" "$flow")
+        if [ "$result" = lost ] && [ "$attempt" -lt 3 ]; then lost+=("$flow"); continue; fi
+        [ "$result" = lost ] && result=fail
+        record "$flow-$lang" "$result" "$secs"
+      done
+      [ ${#lost[@]} -eq 0 ] && break
+      echo "::warning::Maestro lost the simulator during the $lang checks; running again: ${lost[*]}"
+      pending=("${lost[@]}")
     done
   done
   exit 0

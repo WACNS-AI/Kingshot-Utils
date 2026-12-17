@@ -13,11 +13,7 @@ onFlowStart:
 - assertVisible: ${output.t['MyData.Intro']}
 - takeScreenshot: 9.3-my-data
 # The delete choice is at the end, under every store the account has (a long page).
-- scrollUntilVisible:
-    element: { text: "${output.t['Privacy.Delete.Link']}" }
-    direction: DOWN
-    timeout: 180000
-    centerElement: true
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.t['Privacy.Delete.Link']}" } }
 - takeScreenshot: 9.3-delete-choice
 # The export: the checklist asks for one. Any wording of "export" or "download" passes; the whole page is searched, from
 # the end back to the top.

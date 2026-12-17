@@ -37,9 +37,27 @@ The first iOS runs hit their 90-minute limit after six checks (9 to 18 minutes e
   of a page that is still loading took up to four minutes (Safari's first start on the fresh simulator). `go.yaml` no
   longer waits after opening a page on iOS (every check waits for the text it needs), and the workflow opens the site
   in Safari once before the checks.
-- **Deep pages.** On the alliance roster the screen hierarchy came back with an empty page (the name had shown a moment
-  before). Maestro 2.13.0 fixed elements missing on iOS screens nested more than 60 levels deep, the likely cause; the
-  workflow uses 2.14.0.
+- **Scrolling.** Maestro reads a long page in about five seconds on the simulator, and after each swipe it waited for
+  the screen to settle by reading it again and again: one swipe took 20 to 50 seconds, so a one-minute scroll was two or
+  three swipes. `common/scroll-to.yaml` and `common/scroll-up.yaml` wait at most half a second after a swipe on iOS and
+  scroll for up to three minutes.
+- **Losing the driver.** Maestro sometimes loses its driver on the simulator ("Device became unreachable during
+  swipeV2"); every later flow of that session then fails at once. `run.sh` runs those flows again in a new session (up
+  to twice).
+- **Column headings.** Safari reads text as drawn (`text-transform: uppercase` gives "WHAT"), Chrome as written; such a
+  check matches in any case (`(?i)`).
+- **Maestro 2.14.0** (from 2.10.0): 2.13.0 fixed elements missing on iOS screens nested more than 60 levels deep.
+
+### What the iOS simulator cannot read
+
+**The alliance roster** (`/alliances/1241/NAM`, the seeded alliance's full roster of about a hundred members) reads as an
+empty page on the iOS simulator: XCTest's snapshot of Safari returns the page with nothing in it (not even the tab bar),
+every time, in English and Arabic, with Maestro 2.10.0 and 2.14.0, while shorter pages of the same site read fine. It is
+not a site fault that a check could see (Chrome on Android reads the same page), so on iOS:
+
+- **1.8** (`01-home`): the Alliance tab is tapped, but what it opens is not read; the check goes back to Home and on.
+- **3.1** (`03-alliance`): not checked on iOS (real phone only there). **3.2** and **3.3** start on the Changes tab
+  (`?tab=changes`), which has the same hero with the tag and the power.
 - **Tab names.** Safari reads a tab of the bottom bar as one element, with what a screen reader says first ("1 new code
   Codes", "New Scout"); Chrome reads the label alone. `common/tab.yaml` taps the tab whose text ends with the label,
   inside the tab bar.
