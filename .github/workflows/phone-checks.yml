@@ -253,12 +253,13 @@ jobs:
           echo "$MAESTRO_SHA256  $RUNNER_TEMP/maestro.zip" | shasum -a 256 -c -
           unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
-      # Safari's first start on a fresh simulator is slow (the first check's first screenshot once took four minutes):
-      # start it once on the site before the checks.
+      # Safari's first start on a fresh simulator is slow (the first check's first screenshot once took four minutes, and
+      # simctl gives up waiting for it after 15 seconds while Safari goes on starting): start it once on the site before
+      # the checks.
       - name: Open the site once in Safari
         run: |
-          xcrun simctl openurl "$SIM_UDID" "$BASE/"
-          sleep 30
+          xcrun simctl openurl "$SIM_UDID" "$BASE/" || echo "Safari is still starting"
+          sleep 60
       - name: Run ${{ matrix.flows }}
         run: bash tests/phone/run.sh ios device-results/ios ${{ matrix.flows }}
       - name: Stop the site
