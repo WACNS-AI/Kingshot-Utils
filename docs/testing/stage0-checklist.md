@@ -172,7 +172,7 @@ clear and in your words is still yours to judge, so read the screenshots or do t
 | 2.3 Track: SO asks to sign in; SI menu adds the player | `02-player` |
 | 2.4 Changes page lists changes or says none | `02-player` |
 | 2.5 A removed player shows no data | `02-player` |
-| 2.6 Unknown id: plain "not found" | `02-player` |
+| 2.6 Unknown id: plain "not found" | `02-player` (an address that is not a governor id opens the search, which says "no result"); a numeric id that does not exist: not automated (the test data answers every number) |
 | 3.1 Roster in the first screen, one hero with the power | `03-alliance` on Android; iPhone: real phone only (the simulator reads the full roster page as empty, see `phone-checks.md`) |
 | 3.2 Each tab opens; back returns to the previous tab | `03-alliance` (on iOS from the Changes tab) |
 | 3.3 Tag shows as `[TAG]`, left to right in Arabic | `03-alliance` (the text; the direction in the screenshots) |

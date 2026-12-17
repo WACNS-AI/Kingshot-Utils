@@ -26,8 +26,9 @@ onFlowStart:
 - takeScreenshot: 2.1-profile
 
 # 2.2 The pass card with its QR code and the Share button.
-- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.t['K.Pass.Share']}" } }
-- assertVisible: ${output.t['K.Pass.Qr']}
+# To the QR code (the card's Share button sits by it; the page's actions above have a "Share card" link of their own).
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.t['K.Pass.Qr']}" } }
+- assertVisible: ${output.t['K.Pass.Share']}
 - takeScreenshot: 2.2-pass
 
 # 2.3 Track, signed out: it asks you to sign in. (The button sits with the page's actions, above the pass.)
@@ -64,10 +65,11 @@ onFlowStart:
 - extendedWaitUntil: { visible: "${output.t['Players.Removed.Title']}", timeout: 30000 }
 - takeScreenshot: 2.5-removed
 
-# 2.6 An unknown id: a plain "not found" page, not an error.
+# 2.6 An unknown id: a plain "no result", not an error. An address that is not a governor id opens the search with it
+# (the site's design); the test data answers every numeric id, so a numeric id that does not exist cannot be tried here.
 - runFlow:
     file: common/visit.yaml
     env: { TO: "/players/not-a-player" }
-- extendedWaitUntil: { visible: "${output.t['Status.NotFound.Title']}", timeout: 30000 }
+- extendedWaitUntil: { visible: "${output.t['Search.Empty']}", timeout: 30000 }
 - assertNotVisible: ".*[Ee]xception.*"
 - takeScreenshot: 2.6-not-found
