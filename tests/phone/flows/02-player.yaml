@@ -26,8 +26,8 @@ onFlowStart:
 - takeScreenshot: 2.1-profile
 
 # 2.2 The pass card with its QR code and the Share button.
-# To the QR code (the card's Share button sits by it; the page's actions above have a "Share card" link of their own).
-- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.t['K.Pass.Qr']}" } }
+# The card sits above the power figures just scrolled to: up to its QR code; its Share button is beside it.
+- runFlow: { file: common/scroll-up.yaml, env: { TEXT: "${output.t['K.Pass.Qr']}" } }
 - assertVisible: ${output.t['K.Pass.Share']}
 - takeScreenshot: 2.2-pass
 
