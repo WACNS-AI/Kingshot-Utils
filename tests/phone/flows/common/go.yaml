@@ -1,5 +1,8 @@
 # Shared step: open LINK (a full address) in the phone's own browser, keeping its cookies. Android opens it in Chrome
-# (browser: true, not an app that claims links) and clears Chrome's own first-run and pop-up screens; iOS opens it in Safari and closes Safari's tips.
+# (browser: true, not an app that claims links), clears Chrome's own first-run and pop-up screens and waits for the page to
+# settle. iOS opens it in Safari and closes Safari's tips; it does not wait for the screen to settle (on the iOS simulator
+# that wait compares screenshots, and one screenshot of a page still loading took up to four minutes): every check waits
+# for the text it needs instead.
 appId: ${APP_ID}
 ---
 - runFlow:
@@ -10,13 +13,11 @@ appId: ${APP_ID}
           link: ${LINK}
           browser: true
       - runFlow: chrome-screens.yaml
+      - waitForAnimationToEnd:
+          timeout: 5000
 - runFlow:
     when:
       platform: iOS
     commands:
       - openLink: ${LINK}
-      - waitForAnimationToEnd:
-          timeout: 5000
       - runFlow: safari-screens.yaml
-- waitForAnimationToEnd:
-    timeout: 5000

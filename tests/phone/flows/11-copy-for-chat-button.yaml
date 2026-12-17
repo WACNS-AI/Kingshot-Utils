@@ -2,6 +2,9 @@
 # turned on.
 appId: ${APP_ID}
 name: 11. Copy for chat button
+# Every check starts from the settings as seeded, whatever the check before it changed (several checks run in one session).
+onFlowStart:
+  - runScript: { file: common/site.js, env: { CALL: "/__phone/reset" } }
 ---
 - runFlow:
     file: common/open.yaml

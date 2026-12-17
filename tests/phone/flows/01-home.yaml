@@ -1,6 +1,9 @@
 # Checklist section 1, Home (docs/testing/stage0-checklist.md). Runs once in English and once in Arabic (LANG).
 appId: ${APP_ID}
 name: 1. Home
+# Every check starts from the settings as seeded, whatever the check before it changed (several checks run in one session).
+onFlowStart:
+  - runScript: { file: common/site.js, env: { CALL: "/__phone/reset" } }
 ---
 # 1.1 Signed out, "/" shows My Command and leads with an answer (the kingdom's day), not a form.
 - runFlow:
@@ -14,15 +17,15 @@ name: 1. Home
 - takeScreenshot: 1.1-signed-out
 
 # 1.8 The five tabs each open their page: the strip of the tab's own pages (or its page title) shows.
-- tapOn: ${output.e['Nav.Tab.Codes']}
+- runFlow: { file: common/tab.yaml, env: { LABEL: "${output.e['Nav.Tab.Codes']}" } }
 - extendedWaitUntil: { visible: "${output.t['GiftCodes.Title']}", timeout: 20000 }
-- tapOn: ${output.e['Nav.Tab.Alliance']}
+- runFlow: { file: common/tab.yaml, env: { LABEL: "${output.e['Nav.Tab.Alliance']}" } }
 - extendedWaitUntil: { visible: ".*NewAgeMonarchs.*", timeout: 20000 }
-- tapOn: ${output.e['Nav.Scout']}
+- runFlow: { file: common/tab.yaml, env: { LABEL: "${output.e['Nav.Scout']}" } }
 - extendedWaitUntil: { visible: "${output.t['Nav.Kingdoms']}", timeout: 20000 }
-- tapOn: ${output.e['Nav.Tab.Kvk']}
+- runFlow: { file: common/tab.yaml, env: { LABEL: "${output.e['Nav.Tab.Kvk']}" } }
 - extendedWaitUntil: { visible: "${output.t['Nav.Pairings']}", timeout: 20000 }
-- tapOn: ${output.e['Nav.Tab.Today']}
+- runFlow: { file: common/tab.yaml, env: { LABEL: "${output.e['Nav.Tab.Today']}" } }
 - extendedWaitUntil: { visible: "${output.t['Home.Title']}", timeout: 20000 }
 - assertVisible: ${output.t['Nav.Schedule']}
 - takeScreenshot: 1.8-tabs

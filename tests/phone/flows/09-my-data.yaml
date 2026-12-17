@@ -2,6 +2,9 @@
 # delete choice. (Its own flow, so a missing part here does not hide the rest of section 9.)
 appId: ${APP_ID}
 name: 9. What the site holds about you
+# Every check starts from the settings as seeded, whatever the check before it changed (several checks run in one session).
+onFlowStart:
+  - runScript: { file: common/site.js, env: { CALL: "/__phone/reset" } }
 ---
 - runFlow:
     file: common/open.yaml

@@ -2,6 +2,9 @@
 # was seeded. This week folds each day (today open), so the check opens that day's fold, found by its weekday.
 appId: ${APP_ID}
 name: 6. Schedule
+# Every check starts from the settings as seeded, whatever the check before it changed (several checks run in one session).
+onFlowStart:
+  - runScript: { file: common/site.js, env: { CALL: "/__phone/reset" } }
 env:
   SWORDLAND: ".*Swordland Showdown.*|.*مواجهة أرض السيوف.*"
 ---

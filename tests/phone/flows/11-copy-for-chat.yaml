@@ -2,6 +2,9 @@
 # is "real phone only".) The button itself is checked in 11-copy-for-chat-button.yaml.
 appId: ${APP_ID}
 name: 11. Copy for chat text
+# Every check starts from the settings as seeded, whatever the check before it changed (several checks run in one session).
+onFlowStart:
+  - runScript: { file: common/site.js, env: { CALL: "/__phone/reset" } }
 ---
 # 11.2 and 11.3 Each format gives the active codes as text: the code, the time in UTC and full addresses.
 - runFlow:

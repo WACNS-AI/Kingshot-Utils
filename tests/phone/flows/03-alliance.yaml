@@ -1,6 +1,9 @@
 # Checklist section 3, Alliance tabs. The seeded alliance is [NAM] NewAgeMonarchs in kingdom 1241.
 appId: ${APP_ID}
 name: 3. Alliance tabs
+# Every check starts from the settings as seeded, whatever the check before it changed (several checks run in one session).
+onFlowStart:
+  - runScript: { file: common/site.js, env: { CALL: "/__phone/reset" } }
 ---
 # 3.1 The roster starts inside the first screen, under one hero that shows the power.
 - runFlow:

@@ -2,6 +2,9 @@
 # "real phone only" lines for the permission prompt and a push actually arriving).
 appId: ${APP_ID}
 name: 8. Notifications
+# Every check starts from the settings as seeded, whatever the check before it changed (several checks run in one session).
+onFlowStart:
+  - runScript: { file: common/site.js, env: { CALL: "/__phone/reset" } }
 ---
 # 8.1 Signed out, Notifications asks you to sign in.
 - runFlow:

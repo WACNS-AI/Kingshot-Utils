@@ -1,6 +1,9 @@
 # Checklist section 2, Player profile. The seeded player is ManOfSteel (183828662) of [ULU], kingdom 1241.
 appId: ${APP_ID}
 name: 2. Player profile
+# Every check starts from the settings as seeded, whatever the check before it changed (several checks run in one session).
+onFlowStart:
+  - runScript: { file: common/site.js, env: { CALL: "/__phone/reset" } }
 ---
 # 2.1 Search a name on Scout, open the result: the page leads with the name, tag, kingdom and power.
 - runFlow:

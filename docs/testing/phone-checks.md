@@ -21,7 +21,30 @@ on a PC: browsers, emulators and simulators start only on CI runners.
    Before the checks, `tests/phone/android-ci.sh` turns off Chrome's first-run screens and its offer to translate the
    Arabic pages; `flows/common/chrome-screens.yaml` answers any that still show.
 3. **The checks.** `tests/phone/run.sh` runs each named flow twice (`LANG=en`, then `LANG=ar`) and writes
-   `results.tsv` (check, result, seconds, note). A failing check does not stop the others.
+   `results.tsv` (check, result, seconds, note). A failing check does not stop the others. Android starts Maestro once
+   per check. iOS starts it once per language for all the job's flows and reads each flow's result from Maestro's JUnit
+   report: every start builds and launches Maestro's XCTest driver on the simulator, a minute or two each time, and the
+   extra screen-hierarchy reads after a failure cost about four minutes each, so iOS skips them (Maestro's own debug
+   output keeps the hierarchy of the failing step).
+
+### Why iOS is set up the way it is
+
+The first iOS runs hit their 90-minute limit after six checks (9 to 18 minutes each). From their logs:
+
+- **Driver starts.** Each `maestro test` and each `maestro hierarchy` started the XCTest driver again: 1 to 2.5 minutes for
+  a check, about 4 minutes for each hierarchy read (two per failing check). Now one start per language.
+- **Waiting for the screen to settle.** On the simulator `waitForAnimationToEnd` compares screenshots, and a screenshot
+  of a page that is still loading took up to four minutes (Safari's first start on the fresh simulator). `go.yaml` no
+  longer waits after opening a page on iOS (every check waits for the text it needs), and the workflow opens the site
+  in Safari once before the checks.
+- **Deep pages.** On the alliance roster the screen hierarchy came back with an empty page (the name had shown a moment
+  before). Maestro 2.13.0 fixed elements missing on iOS screens nested more than 60 levels deep, the likely cause; the
+  workflow uses 2.14.0.
+- **Tab names.** Safari reads a tab of the bottom bar as one element, with what a screen reader says first ("1 new code
+  Codes", "New Scout"); Chrome reads the label alone. `common/tab.yaml` taps the tab whose text ends with the label,
+  inside the tab bar.
+- **Resetting between checks.** Several checks run in one Maestro session on iOS, so each flow resets the site's
+  settings itself (`onFlowStart`), not only `run.sh`.
 
 ## Starting a check in a known state
 
@@ -32,7 +55,7 @@ A browser can only open links, so the host adds GET helpers (test code only, not
 | `/__phone/start?as=guest\|user\|fresh&lang=en\|ar&to=/path` | Clears the site's cookies, sets the language cookie, signs in as nobody, the seeded visitor or a brand-new account (nothing linked or tracked), then opens `to`. |
 | `/__phone/settings?Name=value` | Changes one site setting (for example `HomeKingdomId=` for "no home kingdom"). |
 | `/__phone/setting?key=…&value=…` | Changes one catalog setting (for example `featureuse.enabled=false`). |
-| `/__phone/reset` | Puts every setting back as seeded; `run.sh` calls it before every check. |
+| `/__phone/reset` | Puts every setting back as seeded; every flow calls it when it starts (`onFlowStart`), and `run.sh` before each run. |
 
 The owner checks sign in through the real owner sign-in page with the test site's own owner password (a test fixture).
 
@@ -62,7 +85,7 @@ names), `output.x` is the plain text.
 - `phone-results-*` artifacts hold each job's `results.tsv` (kept 3 days).
 - A job with a failing check also uploads `phone-debug-*` (kept 3 days): Maestro's log and screenshots for each check,
   the screen hierarchy at the failure, the Android log, and the site's log. Set `PHONE_HIERARCHY` in the workflow to save
-  the hierarchy at the end of every check (useful when writing a new one).
+  the hierarchy at the end of every check on Android (useful when writing a new one); iOS keeps only the failing step's.
 
 ## Known site bugs
 
@@ -77,8 +100,9 @@ job warns that it should be taken off the list. A check is never loosened to mak
   workflow.
 
 It is not in the merge queue and not a required check: it reports, it does not block merges. A run takes about 20 to 30
-minutes (Android, four jobs side by side) and 40 to 60 minutes (iOS, two jobs). The public repository pays nothing for
-macOS minutes; the iOS jobs are still kept to two.
+minutes (Android, four jobs side by side); the iOS jobs (three side by side) are limited to 90 minutes each. The public
+repository pays nothing for macOS minutes, but macOS runners are few: a job that waits too long for one is cancelled
+("not acquired"), so the iOS jobs are kept to three.
 
 ## Adding a check
 
