@@ -39,8 +39,11 @@ The first iOS runs hit their 90-minute limit after six checks (9 to 18 minutes e
   in Safari once before the checks.
 - **Scrolling.** Maestro reads a long page in about five seconds on the simulator, and after each swipe it waited for
   the screen to settle by reading it again and again: one swipe took 20 to 50 seconds, so a one-minute scroll was two or
-  three swipes. `common/scroll-to.yaml` and `common/scroll-up.yaml` wait at most half a second after a swipe on iOS and
-  scroll for up to three minutes.
+  three swipes; even without that wait a swipe took 20 to 40 seconds on a busy runner. Safari gives Maestro the whole
+  page, off-screen parts included, so where nothing is tapped next a check uses `common/find.yaml`, which on iOS waits
+  for the text without scrolling (Android still scrolls it on screen; so iOS screenshots may show another part of the
+  page). Before a tap, `common/scroll-to.yaml` and `common/scroll-up.yaml` scroll on both, on iOS waiting at most half
+  a second after a swipe, for up to five minutes.
 - **Losing the driver.** Maestro sometimes loses its driver on the simulator ("Device became unreachable during
   swipeV2"); every later flow of that session then fails at once. `run.sh` runs those flows again in a new session (up
   to twice).
@@ -122,7 +125,7 @@ job warns that it should be taken off the list. A check is never loosened to mak
   workflow.
 
 It is not in the merge queue and not a required check: it reports, it does not block merges. A run takes about 20 to 30
-minutes (Android, four jobs side by side); the iOS jobs (three side by side) are limited to 90 minutes each. The public
+minutes (Android, four jobs side by side); the iOS jobs (two at a time, three in all) are limited to 120 minutes each. The public
 repository pays nothing for macOS minutes, but macOS runners are few: a job that waits too long for one is cancelled
 ("not acquired"), so the iOS jobs are kept to three.
 

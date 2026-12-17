@@ -76,14 +76,14 @@ onFlowStart:
 
 # 1.4 Player linked: Home shows the player, the KvK now card, the alerts block and the gift code card.
 # My player shows the linked governor (by id until the nightly read fills in the rest).
-- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${LANG == 'ar' ? '.*100000004.*' : '.*100000003.*'}" } }
-- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.t['Home.Me.Title']}" } }
-- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.t['Home.Alerts.Title']}" } }
+- runFlow: { file: common/find.yaml, env: { TEXT: "${LANG == 'ar' ? '.*100000004.*' : '.*100000003.*'}" } }
+- runFlow: { file: common/find.yaml, env: { TEXT: "${output.t['Home.Me.Title']}" } }
+- runFlow: { file: common/find.yaml, env: { TEXT: "${output.t['Home.Alerts.Title']}" } }
 # 1.5 Nothing tracked yet: the alerts block says so and offers to find something to track.
-- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.t['Home.Alerts.Empty.Title']}" } }
+- runFlow: { file: common/find.yaml, env: { TEXT: "${output.t['Home.Alerts.Empty.Title']}" } }
 - assertVisible: ${output.t['Home.Alerts.Empty.Action']}
 - takeScreenshot: 1.5-alerts-empty
-- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.e['Nav.GiftCodes']}" } }
+- runFlow: { file: common/find.yaml, env: { TEXT: "${output.e['Nav.GiftCodes']}" } }
 - takeScreenshot: 1.4-player-cards
 
 # 1.6 Targets but no changes: track a player, and the alerts block says it has been quiet.
@@ -100,6 +100,6 @@ onFlowStart:
 - runFlow:
     file: common/visit.yaml
     env: { TO: "/" }
-- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.t['Home.Alerts.Title']}" } }
-- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.t['Home.Alerts.Quiet']}|${output.t['Home.Alerts.QuietDay']}" } }
+- runFlow: { file: common/find.yaml, env: { TEXT: "${output.t['Home.Alerts.Title']}" } }
+- runFlow: { file: common/find.yaml, env: { TEXT: "${output.t['Home.Alerts.Quiet']}|${output.t['Home.Alerts.QuietDay']}" } }
 - takeScreenshot: 1.6-alerts-quiet

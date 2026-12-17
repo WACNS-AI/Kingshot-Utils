@@ -9,4 +9,4 @@ appId: ${APP_ID}
 - tapOn:
     text: ${output.e['Track.Add']}
     index: 1
-- extendedWaitUntil: { visible: "${output.e['Track.Tracking']}", timeout: 20000 }
+- extendedWaitUntil: { visible: "${output.e['Track.Tracking']}", timeout: 60000 }

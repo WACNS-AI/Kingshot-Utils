@@ -28,24 +28,25 @@ onFlowStart:
     file: common/visit.yaml
     env: { TO: /intel/targets }
 - extendedWaitUntil: { visible: "${output.t['Targets.Lede']}", timeout: 60000 }
-- runFlow: { file: common/scroll-to.yaml, env: { TEXT: ".*NewAgeMonarchs.*" } }
+- runFlow: { file: common/find.yaml, env: { TEXT: ".*NewAgeMonarchs.*" } }
 - assertVisible: ".*${output.x['Targets.Kind.Alliance']}.*"
-- runFlow: { file: common/scroll-to.yaml, env: { TEXT: ".*ManOfSteel.*" } }
+- runFlow: { file: common/find.yaml, env: { TEXT: ".*ManOfSteel.*" } }
 - assertVisible: ".*${output.x['Targets.Kind.Player']}.*"
 - takeScreenshot: 7.3-listed
 
-# 7.4 The kind chips change the list: Players leaves the alliance out; All brings it back.
+# 7.4 The kind chips change the list: Players leaves the alliance out; All brings it back. (Safari reads a chip with its
+# count, "Players 1"; Chrome the label alone.)
 - runFlow: { file: common/scroll-up.yaml, env: { TEXT: "${output.t['Targets.Filter.Kind']}" } }
-- tapOn: ${output.e['Targets.Kinds.Player']}
-- runFlow: { file: common/scroll-to.yaml, env: { TEXT: ".*ManOfSteel.*" } }
+- tapOn: "${output.e['Targets.Kinds.Player'] + '( .*)?'}"
+- runFlow: { file: common/find.yaml, env: { TEXT: ".*ManOfSteel.*" } }
 - assertNotVisible: ".*NewAgeMonarchs.*"
 - runFlow: { file: common/scroll-up.yaml, env: { TEXT: "${output.t['Targets.Filter.Kind']}" } }
-- tapOn: ${output.e['Targets.Kinds.Alliance']}
-- runFlow: { file: common/scroll-to.yaml, env: { TEXT: ".*NewAgeMonarchs.*" } }
+- tapOn: "${output.e['Targets.Kinds.Alliance'] + '( .*)?'}"
+- runFlow: { file: common/find.yaml, env: { TEXT: ".*NewAgeMonarchs.*" } }
 - assertNotVisible: ".*ManOfSteel.*"
 - runFlow: { file: common/scroll-up.yaml, env: { TEXT: "${output.t['Targets.Filter.Kind']}" } }
-- tapOn: ${output.e['Targets.Filter.All']}
-- runFlow: { file: common/scroll-to.yaml, env: { TEXT: ".*ManOfSteel.*" } }
+- tapOn: "${output.e['Targets.Filter.All'] + '( .*)?'}"
+- runFlow: { file: common/find.yaml, env: { TEXT: ".*ManOfSteel.*" } }
 - takeScreenshot: 7.4-filters
 
 # 7.5 Edit an item: a note and alerts off, saved; both stick after a reload.
@@ -64,7 +65,7 @@ onFlowStart:
 - runFlow:
     file: common/visit.yaml
     env: { TO: /intel/targets }
-- runFlow: { file: common/scroll-to.yaml, env: { TEXT: ".*phone check note.*" } }
+- runFlow: { file: common/find.yaml, env: { TEXT: ".*phone check note.*" } }
 - assertVisible: ${output.t['Targets.AlertsOff']}
 - takeScreenshot: 7.5-saved
 
@@ -91,7 +92,7 @@ onFlowStart:
 - runFlow:
     file: common/visit.yaml
     env: { TO: /players/100000002 }
-- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.t['Track.AtCap']}" } }
+- runFlow: { file: common/find.yaml, env: { TEXT: "${output.t['Track.AtCap']}" } }
 - takeScreenshot: 7.8-cap
 - runScript: { file: common/site.js, env: { CALL: "/__phone/reset" } }
 

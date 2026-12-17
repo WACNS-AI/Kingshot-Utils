@@ -21,7 +21,7 @@ onFlowStart:
     file: common/visit.yaml
     env: { TO: /admin/feature-use }
 - extendedWaitUntil: { visible: "${output.t['Admin.FeatureUse.Title']}", timeout: 60000 }
-- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.t['Admin.FeatureUse.PerWeek']}|${output.t['Admin.FeatureUse.Empty']}" } }
+- runFlow: { file: common/find.yaml, env: { TEXT: "${output.t['Admin.FeatureUse.PerWeek']}|${output.t['Admin.FeatureUse.Empty']}" } }
 - takeScreenshot: 13.1-counts
 
 # 13.4 No names, ids or addresses anywhere on the page.
@@ -35,7 +35,7 @@ onFlowStart:
     file: common/visit.yaml
     env: { TO: "/admin/feature-use?weeks=2&lang=ar" }
 - extendedWaitUntil: { visible: "${output.t['Admin.FeatureUse.Title']}", timeout: 60000 }
-- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.t['Admin.FeatureUse.PerWeek']}|${output.t['Admin.FeatureUse.Empty']}" } }
+- runFlow: { file: common/find.yaml, env: { TEXT: "${output.t['Admin.FeatureUse.PerWeek']}|${output.t['Admin.FeatureUse.Empty']}" } }
 - takeScreenshot: 13.2-filtered
 
 # 13.5 With counting switched off, the page says so instead of showing zeros.

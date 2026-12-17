@@ -10,9 +10,9 @@ onFlowStart:
     file: common/open.yaml
     env: { AS: guest, TO: /privacy }
 - extendedWaitUntil: { visible: "${output.t['Privacy.Title']}", timeout: 60000 }
-- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.t['Privacy.Stored.Title']}" } }
+- runFlow: { file: common/find.yaml, env: { TEXT: "${output.t['Privacy.Stored.Title']}" } }
 # Any case: Safari reads the column heading as drawn (in capitals), Chrome as written.
-- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "(?i)${output.e['Privacy.Col.What']}" } }
+- runFlow: { file: common/find.yaml, env: { TEXT: "(?i)${output.e['Privacy.Col.What']}" } }
 - takeScreenshot: 9.1-privacy
 
 # 9.2 /privacy/delete-data explains how, and its link to ask for removal works.
@@ -31,8 +31,8 @@ onFlowStart:
 # 9.4 Sending the form empty: each missing field shows its own error and nothing is sent.
 - runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.e['RemovePlayer.Submit']}" } }
 - tapOn: ${output.e['RemovePlayer.Submit']}
-- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.t['Validation.GovernorId']}" } }
-- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.t['RemovePlayer.Error.Reason']}" } }
+- runFlow: { file: common/find.yaml, env: { TEXT: "${output.t['Validation.GovernorId']}" } }
+- runFlow: { file: common/find.yaml, env: { TEXT: "${output.t['RemovePlayer.Error.Reason']}" } }
 - assertNotVisible: ${output.t['RemovePlayer.Sent']}
 - takeScreenshot: 9.4-errors
 
@@ -49,10 +49,10 @@ onFlowStart:
 - runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.e['RemovePlayer.Submit']}" } }
 - tapOn: ${output.e['RemovePlayer.Submit']}
 - extendedWaitUntil: { visible: "${output.t['RemovePlayer.Sent']}", timeout: 60000 }
-- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.t['RemovePlayer.Receipt.Title']}" } }
+- runFlow: { file: common/find.yaml, env: { TEXT: "${output.t['RemovePlayer.Receipt.Title']}" } }
 - assertVisible: ${output.t['RemovePlayer.Receipt.Once']}
 - assertVisible: ${output.e['RemovePlayer.Receipt.Copy']}
-- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.e['RemovePlayer.Receipt.Open']}" } }
+- runFlow: { file: common/find.yaml, env: { TEXT: "${output.e['RemovePlayer.Receipt.Open']}" } }
 - takeScreenshot: 9.5-receipt
 
 # 9.6 The receipt link shows the request's status and the time.

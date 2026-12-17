@@ -5,7 +5,7 @@ appId: ${APP_ID}
 - runFlow:
     file: open.yaml
     env: { AS: guest, TO: /admin/login }
-- extendedWaitUntil: { visible: "${output.t['Admin.Login.Password']}", timeout: 30000 }
+- extendedWaitUntil: { visible: "${output.t['Admin.Login.Password']}", timeout: 60000 }
 - runFlow:
     file: tap-field.yaml
     env: { ID: password, TEXT: "${output.t['Admin.Login.Password']}" }

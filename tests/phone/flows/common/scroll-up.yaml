@@ -1,6 +1,6 @@
 # Shared step: scrolls up until TEXT (a pattern) is wholly on screen, and brings it to the middle (clear of the tab bar
 # fixed at the bottom of the screen, which would take a tap meant for it). Android: for up to two minutes.
-# iOS: for up to three minutes, and without waiting for the screen to settle after each swipe beyond half a second. On the
+# iOS: for up to five minutes, and without waiting for the screen to settle after each swipe beyond half a second. On the
 # simulator Maestro reads a long page's screen in about five seconds, and its default wait read it again and again: one
 # swipe took 20 to 50 seconds, so a minute was two or three swipes.
 appId: ${APP_ID}
@@ -24,7 +24,7 @@ appId: ${APP_ID}
           element:
             text: ${TEXT}
           direction: UP
-          timeout: 180000
+          timeout: 300000
           visibilityPercentage: 100
           centerElement: true
           waitToSettleTimeoutMs: 500
