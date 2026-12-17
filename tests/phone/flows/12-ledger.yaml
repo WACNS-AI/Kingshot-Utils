@@ -29,7 +29,7 @@ onFlowStart:
 # 12.2 and 12.3 The "waiting" filter narrows the list; each row names the feature and who it is on for, and a waiting
 # row says what it waits for (not accepted yet).
 - tapOn: ${output.e['Admin.Ledger.Filter.waiting']}
-- runFlow: { file: common/find.yaml, env: { TEXT: "${output.t['Admin.Ledger.NotAccepted']}" } }
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.t['Admin.Ledger.NotAccepted']}" } }
 - assertVisible: ${output.t['Admin.Access.Audience']}
 - takeScreenshot: 12.2-waiting
 

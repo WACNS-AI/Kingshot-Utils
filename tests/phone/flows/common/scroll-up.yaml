@@ -1,8 +1,9 @@
 # Shared step: scrolls up until TEXT (a pattern) is wholly on screen, and brings it to the middle (clear of the tab bar
 # fixed at the bottom of the screen, which would take a tap meant for it). Android: for up to two minutes.
-# iOS: for up to five minutes, and without waiting for the screen to settle after each swipe beyond half a second. On the
-# simulator Maestro reads a long page's screen in about five seconds, and its default wait read it again and again: one
-# swipe took 20 to 50 seconds, so a minute was two or three swipes.
+# iOS: Safari gives Maestro only what is on screen or just past it, and on the simulator one step of Maestro's own scroll
+# took 20 to 40 seconds (it reads the screen many times per swipe), so a long page did not reach its end within minutes.
+# There the page is first moved over half a screen at a time (from above the tab bar), slowly (no fling past the text), until the text is
+# there, and then scrolled on screen and to the middle.
 appId: ${APP_ID}
 ---
 - runFlow:
@@ -20,11 +21,22 @@ appId: ${APP_ID}
     when:
       platform: iOS
     commands:
+      - repeat:
+          while:
+            notVisible:
+              text: ${TEXT}
+          times: 40
+          commands:
+            - swipe:
+                start: "50%, 25%"
+                end: "50%, 85%"
+                duration: 800
+                waitToSettleTimeoutMs: 300
       - scrollUntilVisible:
           element:
             text: ${TEXT}
           direction: UP
-          timeout: 300000
+          timeout: 120000
           visibilityPercentage: 100
           centerElement: true
           waitToSettleTimeoutMs: 500

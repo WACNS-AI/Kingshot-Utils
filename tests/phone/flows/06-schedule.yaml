@@ -22,7 +22,7 @@ env:
 - evalScript: "${output.eventDay = '.*' + (LANG == 'ar' ? ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'] : ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'])[new Date(Date.now() + 72 * 3600 * 1000).getUTCDay()] + '.*'}"
 - runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.eventDay}" } }
 - tapOn: ${output.eventDay}
-- runFlow: { file: common/find.yaml, env: { TEXT: "${SWORDLAND}" } }
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${SWORDLAND}" } }
 - takeScreenshot: 6.1-week
 
 # 6.6 Missing data: the test site has no game calendar for the kingdom, and a notice says so (naming no source).
@@ -46,7 +46,7 @@ env:
 - tapOn: ${output.e['Schedule.Chip.All']}
 - runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.eventDay}" } }
 - tapOn: ${output.eventDay}
-- runFlow: { file: common/find.yaml, env: { TEXT: "${SWORDLAND}" } }
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${SWORDLAND}" } }
 - takeScreenshot: 6.2-all-again
 
 # 6.5 The kingdom box: a wrong value shows an error under the box. (Opened as the address the box submits: replacing the

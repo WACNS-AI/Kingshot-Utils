@@ -22,8 +22,8 @@ onFlowStart:
 
 # 4.2 The kingdom page shows its title, the boards and a link into each board.
 - extendedWaitUntil: { visible: "${'.*' + output.e['Players.KingdomLink'].replace('.*', '1241') + '.*'}", timeout: 60000 }
-- runFlow: { file: common/find.yaml, env: { TEXT: "${output.t['Kingdoms.BoardsTitle']}" } }
-- runFlow: { file: common/find.yaml, env: { TEXT: "${output.t['Board.personal_power']}" } }
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.t['Kingdoms.BoardsTitle']}" } }
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.t['Board.personal_power']}" } }
 - takeScreenshot: 4.2-boards
 - tapOn: ${output.t['Board.personal_power']}
 
@@ -37,7 +37,7 @@ onFlowStart:
 - extendedWaitUntil: { visible: "${output.t['Kingdoms.BackToKingdom']}", timeout: 60000 }
 # Page 2 starts after the first page's rows (no row ranked #1), and its pager offers the previous page.
 - assertNotVisible: "${output.e['Kingdoms.Rank'] + ' #1'}"
-- runFlow: { file: common/find.yaml, env: { TEXT: "${output.t['Pager.Prev']}" } }
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.t['Pager.Prev']}" } }
 - assertVisible: ${output.t['Pager.Rows']}
 - takeScreenshot: 4.3-board-page-2
 

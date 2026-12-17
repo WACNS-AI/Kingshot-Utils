@@ -37,13 +37,10 @@ The first iOS runs hit their 90-minute limit after six checks (9 to 18 minutes e
   of a page that is still loading took up to four minutes (Safari's first start on the fresh simulator). `go.yaml` no
   longer waits after opening a page on iOS (every check waits for the text it needs), and the workflow opens the site
   in Safari once before the checks.
-- **Scrolling.** Maestro reads a long page in about five seconds on the simulator, and after each swipe it waited for
-  the screen to settle by reading it again and again: one swipe took 20 to 50 seconds, so a one-minute scroll was two or
-  three swipes; even without that wait a swipe took 20 to 40 seconds on a busy runner. Safari gives Maestro the whole
-  page, off-screen parts included, so where nothing is tapped next a check uses `common/find.yaml`, which on iOS waits
-  for the text without scrolling (Android still scrolls it on screen; so iOS screenshots may show another part of the
-  page). Before a tap, `common/scroll-to.yaml` and `common/scroll-up.yaml` scroll on both, on iOS waiting at most half
-  a second after a swipe, for up to five minutes.
+- **Scrolling.** Safari gives Maestro only what is on screen or just past it. Maestro's own scroll read the screen many
+  times per swipe: one swipe took 20 to 50 seconds, so a long page did not reach its end within minutes. On iOS
+  `common/scroll-to.yaml` and `common/scroll-up.yaml` first move the page over half a screen at a time, slowly (no fling
+  past the text), until the text is there, then scroll it on screen and to the middle.
 - **Losing the driver.** Maestro sometimes loses its driver on the simulator ("Device became unreachable during
   swipeV2"); every later flow of that session then fails at once. `run.sh` runs those flows again in a new session (up
   to twice).
