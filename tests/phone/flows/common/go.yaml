@@ -20,4 +20,25 @@ appId: ${APP_ID}
       platform: iOS
     commands:
       - openLink: ${LINK}
+      # A page still loading shows Safari's Stop button. On the busy macOS runner a load sometimes never ended (a blank page
+      # with the Stop button for minutes): wait for it, and if it is still loading after a minute, stop and reload once.
+      - extendedWaitUntil:
+          notVisible:
+            id: StopButton
+          timeout: 60000
+          optional: true
+      - runFlow:
+          when:
+            visible:
+              id: StopButton
+          commands:
+            - tapOn:
+                id: StopButton
+            - tapOn:
+                id: ReloadButton
+            - extendedWaitUntil:
+                notVisible:
+                  id: StopButton
+                timeout: 90000
+                optional: true
       - runFlow: safari-screens.yaml

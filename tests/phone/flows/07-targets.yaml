@@ -22,7 +22,8 @@ onFlowStart:
 
 # 7.3 Track a player and an alliance; My targets lists them with their kind.
 - runFlow: { file: common/track.yaml, env: { TO: /players/183828662 } }
-- runFlow: { file: common/track.yaml, env: { TO: /alliances/1241/NAM } }
+# The alliance from its Changes tab (the same Track button): the iOS simulator cannot read the full roster page.
+- runFlow: { file: common/track.yaml, env: { TO: "/alliances/1241/NAM?tab=changes" } }
 - runFlow:
     file: common/visit.yaml
     env: { TO: /intel/targets }
