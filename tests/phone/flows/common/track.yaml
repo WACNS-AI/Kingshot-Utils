@@ -1,0 +1,12 @@
+# Shared step: on the page at TO (a player or alliance), opens the Track menu and adds it. Needs a signed-in visitor.
+appId: ${APP_ID}
+---
+- runFlow:
+    file: visit.yaml
+    env: { TO: "${TO}" }
+- runFlow: { file: scroll-to.yaml, env: { TEXT: "${output.e['Track.Add']}" } }
+- tapOn: ${output.e['Track.Add']}
+- tapOn:
+    text: ${output.e['Track.Add']}
+    index: 1
+- extendedWaitUntil: { visible: "${output.e['Track.Tracking']}", timeout: 60000 }

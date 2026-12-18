@@ -1,0 +1,105 @@
+# Checklist section 1, Home (docs/testing/stage0-checklist.md). Runs once in English and once in Arabic (LANG).
+appId: ${APP_ID}
+name: 1. Home
+# Every check starts from the settings as seeded, whatever the check before it changed (several checks run in one session).
+onFlowStart:
+  - runScript: { file: common/site.js, env: { CALL: "/__phone/reset" } }
+---
+# 1.1 Signed out, "/" shows My Command and leads with an answer (the kingdom's day), not a form.
+- runFlow:
+    file: common/open.yaml
+    env: { AS: guest, TO: / }
+- extendedWaitUntil:
+    visible: ${output.t['Home.Title']}
+    timeout: 60000
+- assertVisible: ${output.t['Home.Kingdom.Today']}
+- assertNotVisible: ${output.t['Home.First.Label']}
+- takeScreenshot: 1.1-signed-out
+
+# 1.8 The five tabs each open their page: the strip of the tab's own pages (or its page title) shows.
+- runFlow: { file: common/tab.yaml, env: { LABEL: "${output.e['Nav.Tab.Codes']}" } }
+- extendedWaitUntil: { visible: "${output.t['GiftCodes.Title']}", timeout: 60000 }
+- runFlow: { file: common/tab.yaml, env: { LABEL: "${output.e['Nav.Tab.Alliance']}" } }
+# The Alliance tab opens the home alliance's roster, which the iOS simulator reads as an empty page (tab bar included;
+# docs/testing/phone-checks.md): there the check goes back to Home and on to the next tab from there.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - extendedWaitUntil: { visible: ".*NewAgeMonarchs.*", timeout: 60000 }
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - runFlow:
+          file: common/visit.yaml
+          env: { TO: "/" }
+      - extendedWaitUntil: { visible: "${output.t['Home.Title']}", timeout: 60000 }
+- runFlow: { file: common/tab.yaml, env: { LABEL: "${output.e['Nav.Scout']}" } }
+- extendedWaitUntil: { visible: "${output.t['Nav.Kingdoms']}", timeout: 60000 }
+- runFlow: { file: common/tab.yaml, env: { LABEL: "${output.e['Nav.Tab.Kvk']}" } }
+- extendedWaitUntil: { visible: "${output.t['Nav.Pairings']}", timeout: 60000 }
+- runFlow: { file: common/tab.yaml, env: { LABEL: "${output.e['Nav.Tab.Today']}" } }
+- extendedWaitUntil: { visible: "${output.t['Home.Title']}", timeout: 60000 }
+- assertVisible: ${output.t['Nav.Schedule']}
+- takeScreenshot: 1.8-tabs
+
+# 1.2 Signed out with no home kingdom: a short "pick your kingdom" start, not an empty page.
+- runScript: { file: common/site.js, env: { CALL: "/__phone/settings?HomeKingdomId=" } }
+- runFlow:
+    file: common/open.yaml
+    env: { AS: guest, TO: / }
+- extendedWaitUntil:
+    visible: ${output.t['Home.Welcome.Kingdom']}
+    timeout: 60000
+- assertVisible: ${output.t['Home.Welcome.Open']}
+- takeScreenshot: 1.2-no-home-kingdom
+- runScript: { file: common/site.js, env: { CALL: "/__phone/reset" } }
+
+# 1.3 Signed in with no player linked: the first-run start. Following it links the player and Home shows them.
+# A new account each run; English and Arabic link different seeded players (a player has one holder).
+- runFlow:
+    file: common/open.yaml
+    env: { AS: fresh, TO: / }
+- extendedWaitUntil:
+    visible: ${output.t['Home.First.Sub']}
+    timeout: 60000
+- assertVisible: ${output.t['Home.First.Label']}
+- takeScreenshot: 1.3-first-run
+- tapOn: ${output.t['Home.First.Label']}
+- inputText: "${LANG == 'ar' ? '100000004' : '100000003'}"
+- runFlow: common/hide-keyboard.yaml
+- tapOn: ${output.e['Home.First.Submit']}
+- extendedWaitUntil:
+    visible: ${output.t['Home.Linked']}
+    timeout: 60000
+
+# 1.4 Player linked: Home shows the player, the KvK now card, the alerts block and the gift code card.
+# My player shows the linked governor (by id until the nightly read fills in the rest).
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${LANG == 'ar' ? '.*100000004.*' : '.*100000003.*'}" } }
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.t['Home.Me.Title']}" } }
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.t['Home.Alerts.Title']}" } }
+# 1.5 Nothing tracked yet: the alerts block says so and offers to find something to track.
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.t['Home.Alerts.Empty.Title']}" } }
+- assertVisible: ${output.t['Home.Alerts.Empty.Action']}
+- takeScreenshot: 1.5-alerts-empty
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.e['Nav.GiftCodes']}" } }
+- takeScreenshot: 1.4-player-cards
+
+# 1.6 Targets but no changes: track a player, and the alerts block says it has been quiet.
+- runFlow:
+    file: common/visit.yaml
+    env: { TO: "/players/183828662" }
+- extendedWaitUntil: { visible: "ManOfSteel", timeout: 60000 }
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.e['Track.Add']}" } }
+- tapOn: ${output.e['Track.Add']}
+- tapOn:
+    text: ${output.e['Track.Add']}
+    index: 1
+- extendedWaitUntil: { visible: "${output.e['Track.Tracking']}", timeout: 60000 }
+- runFlow:
+    file: common/visit.yaml
+    env: { TO: "/" }
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.t['Home.Alerts.Title']}" } }
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.t['Home.Alerts.Quiet']}|${output.t['Home.Alerts.QuietDay']}" } }
+- takeScreenshot: 1.6-alerts-quiet

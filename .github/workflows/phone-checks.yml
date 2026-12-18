@@ -1,0 +1,315 @@
+# Stage 0 phone checks (docs/testing/phone-checks.md): the owner's phone checklist (docs/testing/stage0-checklist.md) run by
+# Maestro in a phone's own browser, Chrome on an Android emulator and Safari on an iOS simulator, in English and Arabic.
+# Each job boots the seeded test site itself (Kingshot-Utils.Journeys/PhoneChecks/PhoneChecksHost.cs, the same seed as the
+# browser journeys) against a throwaway MySQL on the runner; nothing here talks to the live or staging site.
+#
+# Not part of the merge queue (no merge_group trigger) and not a required check: it reports, it does not block merges.
+# Layout: one job makes sure the Android emulator snapshot is cached, then one job per group of flows per platform runs
+# side by side, then a summary job writes one table. Results are kept 3 days; screens, hierarchies and logs are uploaded
+# only for a job with a failing check.
+name: phone checks
+run-name: Phone checks — ${{ github.ref_name }}
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'Kingshot-Utils/Features/**'
+      - 'Kingshot-Utils/Views/**'
+      - 'Kingshot-Utils/wwwroot/**'
+      - 'Kingshot-Utils/Resources/**'
+      - 'Kingshot-Utils.Journeys/PhoneChecks/**'
+      - 'tests/phone/**'
+      - '.github/workflows/phone-checks.yml'
+permissions:
+  contents: read
+concurrency:
+  group: phone-checks-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  CACHE_VERSION: v1
+  # 2.13.0 fixed elements missing on iOS screens nested more than 60 levels deep (the likely reason the alliance roster read as
+  # an empty page on 2.10.0).
+  MAESTRO_VERSION: cli-2.14.0
+  MAESTRO_SHA256: 8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500
+  MAESTRO_CLI_NO_ANALYTICS: '1'
+  # The iOS driver is built and started on first use; a cold CI simulator needs longer than the default.
+  MAESTRO_DRIVER_STARTUP_TIMEOUT: '600000'
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+  PHONE_CHECKS_PORT: '5080'
+  HOST_URL: http://127.0.0.1:5080
+  # Saves each check's screen hierarchy at its end too (not only at a failure), and uploads them: for writing new checks.
+  PHONE_HIERARCHY: '1'
+jobs:
+  # Makes sure the booted emulator snapshot is cached, so every Android job skips the cold boot.
+  android-snapshot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Look for the emulator snapshot
+        id: avd
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+          key: avd-${{ env.CACHE_VERSION }}-api34-google_apis-x86_64-pixel_6
+          lookup-only: true
+      - name: Enable KVM for the emulator
+        if: steps.avd.outputs.cache-hit != 'true'
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Create the emulator snapshot
+        if: steps.avd.outputs.cache-hit != 'true'
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          force-avd-creation: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: false
+          script: echo "Created the emulator snapshot."
+      - name: Save the emulator snapshot
+        if: steps.avd.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+          key: ${{ steps.avd.outputs.cache-primary-key }}
+
+  android:
+    needs: android-snapshot
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        # Four groups of about the same length (each flow runs in English, then Arabic).
+        include:
+          - { name: home-player-alliance, flows: 01-home 02-player 03-alliance }
+          - { name: kingdom-kvk-schedule, flows: 04-kingdom 05-kvk 06-schedule }
+          - { name: targets-notifications, flows: 07-targets 08-notifications }
+          - { name: privacy-chat-owner, flows: 09-privacy 09-my-data 11-copy-for-chat 11-copy-for-chat-button 12-ledger 13-feature-use }
+    name: android (${{ matrix.name }})
+    env:
+      # The emulator's own localhost, forwarded to the runner's by android-ci.sh (adb reverse): the site's Secure sign-in
+      # cookies are kept over http only from localhost.
+      BASE: http://localhost:5080
+    steps:
+      # The emulator system image does not fit in the runner's free space. The .NET SDK stays: the site is built here.
+      - name: Free disk space
+        run: |
+          sudo rm -rf /opt/ghc /usr/local/.ghcup /usr/local/share/boost /usr/share/swift /opt/hostedtoolcache/CodeQL
+          df -h /
+      # The same server as the unit shards (.github/workflows/image.yml), data in memory; started first so it is up by the
+      # time the site is built.
+      - name: Start MySQL
+        run: |
+          docker run -d --name mysql --network host --tmpfs /var/lib/mysql:rw -e MYSQL_ROOT_PASSWORD=test \
+            -e MYSQL_INITDB_SKIP_TZINFO=1 mysql:8.4 --character-set-server=utf8mb4 --collation-server=utf8mb4_0900_ai_ci \
+            --skip-log-bin --innodb-flush-log-at-trx-commit=0 > /dev/null
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { persist-credentials: false }
+      - name: Look for a .NET SDK that global.json accepts
+        id: sdk
+        run: if dotnet --version; then echo "have=true" >> "$GITHUB_OUTPUT"; else echo "have=false" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        if: steps.sdk.outputs.have != 'true'
+        with: { global-json-file: global.json }
+      - name: Restore NuGet packages from main's cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', '**/Directory.*.props', '**/Directory.*.targets', 'global.json') }}
+          restore-keys: nuget-${{ runner.os }}-
+      - name: Build the seeded site
+        run: dotnet build Kingshot-Utils.Journeys -c Release -p:RunAnalyzers=false
+      - name: Write the site's text for the flows
+        run: python3 tests/phone/make-strings.py
+      - name: Start the seeded site
+        env:
+          ConnectionStrings__TestServer: Server=127.0.0.1;Port=3306;User ID=root;Password=test
+        run: bash tests/phone/start-site.sh
+      - name: Restore the emulator snapshot
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+          key: avd-${{ env.CACHE_VERSION }}-api34-google_apis-x86_64-pixel_6
+      # Maestro runs on Java.
+      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6
+        with: { distribution: temurin, java-version: '21' }
+      - name: Install Maestro
+        run: |
+          set -euo pipefail
+          curl -fsSL -o "$RUNNER_TEMP/maestro.zip" "https://github.com/mobile-dev-inc/maestro/releases/download/$MAESTRO_VERSION/maestro.zip"
+          echo "$MAESTRO_SHA256  $RUNNER_TEMP/maestro.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+      - name: Enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run ${{ matrix.flows }}
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          force-avd-creation: false
+          disable-animations: true
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash tests/phone/android-ci.sh ${{ matrix.flows }}
+      - name: Stop the site
+        if: always()
+        run: touch "$RUNNER_TEMP/phone-host/stop"; tail -n 50 "$RUNNER_TEMP/phone-host/site.log" || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always() && hashFiles('device-results/android/results.tsv') != ''
+        with:
+          name: phone-results-android-${{ matrix.name }}
+          path: device-results/android/results.tsv
+          retention-days: 3
+      - name: Did a check fail?
+        id: verdict
+        if: always()
+        run: bash tests/phone/verdict.sh device-results/android
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always() && (steps.verdict.outcome != 'success' || env.PHONE_HIERARCHY != '')
+        with:
+          name: phone-debug-android-${{ matrix.name }}
+          path: |
+            device-results/
+            ${{ runner.temp }}/phone-host/site.log
+          retention-days: 3
+
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      # macOS runners are few: a second or third job started at once often waited 15 minutes and was cancelled ("not
+      # acquired"). One at a time: each starts when the one before it ends.
+      max-parallel: 1
+      matrix:
+        # Each job spends its first ten minutes booting the simulator and building the site. The kingdom page (section 4)
+        # and My targets (section 7) take up to half an hour a language on the simulator, so each has a job of its own
+        # (sections 1 to 4, and 5 to 8, each ran 100 minutes of checks in one job).
+        include:
+          - { name: sections-1-3, flows: 01-home 02-player 03-alliance }
+          - { name: section-4, flows: 04-kingdom }
+          - { name: sections-5-6-8, flows: 05-kvk 06-schedule 08-notifications }
+          - { name: section-7, flows: 07-targets }
+          - { name: sections-9-13, flows: 09-privacy 09-my-data 11-copy-for-chat 11-copy-for-chat-button 12-ledger 13-feature-use }
+    name: ios (${{ matrix.name }})
+    env:
+      BASE: http://localhost:5080
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { persist-credentials: false }
+      # No Docker on a macOS runner: MySQL 8.4 from Homebrew, data in a temporary folder, same character set and collation.
+      - name: Start MySQL
+        run: bash tests/phone/mysql-macos.sh
+      # An iPhone on the newest installed iOS runtime. Booted before the site starts:
+      # booting keeps the runner busy for minutes, and a site started during it had its database connections time out.
+      - name: Pick and boot an iPhone simulator
+        run: |
+          set -euo pipefail
+          xcrun simctl list runtimes available | grep -i ios || true
+          # iOS 18 when the image has it: on iOS 26 the simulator kept the runner so busy that a tap or a page load took
+          # 30 to 100 seconds. The newest otherwise.
+          all=$(xcrun simctl list runtimes available -j | jq -c '[.runtimes[] | select(.platform == "iOS")] | sort_by(.version | split(".") | map(tonumber))')
+          runtime=$(echo "$all" | jq -r '[.[] | select(.version | startswith("18."))] | last | .identifier // empty')
+          [ -n "$runtime" ] || runtime=$(echo "$all" | jq -r 'last | .identifier')
+          echo "Runtime: $runtime"
+          udid=$(xcrun simctl list devices available -j | jq -r --arg r "$runtime" '[(.devices[$r] // [])[] | select(.name | startswith("iPhone"))][0].udid')
+          test -n "$udid" && test "$udid" != null
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid" -b
+          echo "SIM_UDID=$udid" >> "$GITHUB_ENV"
+      - name: Look for a .NET SDK that global.json accepts
+        id: sdk
+        run: if dotnet --version; then echo "have=true" >> "$GITHUB_OUTPUT"; else echo "have=false" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        if: steps.sdk.outputs.have != 'true'
+        with: { global-json-file: global.json }
+      - name: Restore NuGet packages from main's cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', '**/Directory.*.props', '**/Directory.*.targets', 'global.json') }}
+          restore-keys: nuget-${{ runner.os }}-
+      - name: Build the seeded site
+        run: dotnet build Kingshot-Utils.Journeys -c Release -p:RunAnalyzers=false
+      - name: Write the site's text for the flows
+        run: python3 tests/phone/make-strings.py
+      - name: Start the seeded site
+        env:
+          ConnectionStrings__TestServer: Server=127.0.0.1;Port=3306;User ID=root;Password=test
+        run: bash tests/phone/start-site.sh
+      # Maestro runs on Java.
+      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6
+        with: { distribution: temurin, java-version: '21' }
+      - name: Install Maestro
+        run: |
+          set -euo pipefail
+          curl -fsSL -o "$RUNNER_TEMP/maestro.zip" "https://github.com/mobile-dev-inc/maestro/releases/download/$MAESTRO_VERSION/maestro.zip"
+          echo "$MAESTRO_SHA256  $RUNNER_TEMP/maestro.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+      # Safari's first start on a fresh simulator is slow (the first check's first screenshot once took four minutes, and
+      # simctl gives up waiting for it after 15 seconds while Safari goes on starting): start it once on the site before
+      # the checks.
+      - name: Open the site once in Safari
+        run: |
+          xcrun simctl openurl "$SIM_UDID" "$BASE/" || echo "Safari is still starting"
+          sleep 60
+      - name: Run ${{ matrix.flows }}
+        run: bash tests/phone/run.sh ios device-results/ios ${{ matrix.flows }}
+      - name: Stop the site
+        if: always()
+        run: touch "$RUNNER_TEMP/phone-host/stop"; tail -n 50 "$RUNNER_TEMP/phone-host/site.log" || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always() && hashFiles('device-results/ios/results.tsv') != ''
+        with:
+          name: phone-results-ios-${{ matrix.name }}
+          path: device-results/ios/results.tsv
+          retention-days: 3
+      - name: Did a check fail?
+        id: verdict
+        if: always()
+        run: bash tests/phone/verdict.sh device-results/ios
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always() && (steps.verdict.outcome != 'success' || env.PHONE_HIERARCHY != '')
+        with:
+          name: phone-debug-ios-${{ matrix.name }}
+          path: |
+            device-results/
+            ${{ runner.temp }}/phone-host/site.log
+            !**/device-simulator.log
+          retention-days: 3
+
+  # One table for the whole checklist, from every job's results.
+  summary:
+    needs: [android, ios]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { persist-credentials: false, sparse-checkout: tests/phone }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { pattern: 'phone-results-*', path: all-results }
+      - name: Write the summary
+        run: |
+          mkdir -p merged/android merged/ios
+          find all-results -path '*phone-results-android-*' -name results.tsv -exec cat {} + > merged/android/results.tsv 2>/dev/null || true
+          find all-results -path '*phone-results-ios-*' -name results.tsv -exec cat {} + > merged/ios/results.tsv 2>/dev/null || true
+          bash tests/phone/summary.sh merged >> "$GITHUB_STEP_SUMMARY"

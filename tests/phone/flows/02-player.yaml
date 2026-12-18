@@ -1,0 +1,90 @@
+# Checklist section 2, Player profile. The seeded player is ManOfSteel (183828662) of [ULU], kingdom 1241.
+appId: ${APP_ID}
+name: 2. Player profile
+# Every check starts from the settings as seeded, whatever the check before it changed (several checks run in one session).
+onFlowStart:
+  - runScript: { file: common/site.js, env: { CALL: "/__phone/reset" } }
+---
+# 2.1 Search a name on Scout, open the result: the page leads with the name, tag, kingdom and power.
+- runFlow:
+    file: common/open.yaml
+    env: { AS: guest, TO: "/intel?type=players" }
+- extendedWaitUntil: { visible: "${output.t['Intel.Lede']}", timeout: 60000 }
+- runFlow:
+    file: common/tap-field.yaml
+    env: { ID: search-q, TEXT: "${output.t['Search.Placeholder']}" }
+- inputText: ManOfSteel
+# Search from the keyboard (the box asks for a search key), as a phone user does.
+- pressKey: Enter
+# The result row (its text holds more than the name; the search box holds the name alone).
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: ".+ManOfSteel.*|ManOfSteel.+" } }
+- tapOn:
+    text: ".+ManOfSteel.*|ManOfSteel.+"
+    retryTapIfNoChange: true
+# The profile opens (the results' Filters link goes). On the busy iOS runner a tap right after the keyboard closed once
+# left the results as they were: tap the row again then.
+- runFlow:
+    when:
+      visible: ${output.t['Search.Filters']}
+    commands:
+      - waitForAnimationToEnd: { timeout: 5000 }
+      - runFlow:
+          when:
+            visible: ${output.t['Search.Filters']}
+          commands:
+            - tapOn: ".+ManOfSteel.*|ManOfSteel.+"
+- extendedWaitUntil: { notVisible: "${output.t['Search.Filters']}", timeout: 60000 }
+- extendedWaitUntil: { visible: "ManOfSteel", timeout: 60000 }
+- assertVisible: ".*\\[ULU\\].*"
+- assertVisible: ".*1241.*"
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.e['Players.Power']}" } }
+- takeScreenshot: 2.1-profile
+
+# 2.2 The pass card with its QR code and the Share button.
+# The card sits above the power figures just scrolled to: up to its QR code; its Share button is beside it.
+- runFlow: { file: common/scroll-up.yaml, env: { TEXT: "${output.t['K.Pass.Qr']}" } }
+- assertVisible: ${output.t['K.Pass.Share']}
+- takeScreenshot: 2.2-pass
+
+# 2.3 Track, signed out: it asks you to sign in. (The button sits with the page's actions, above the pass.)
+- runFlow: { file: common/scroll-up.yaml, env: { TEXT: "${output.e['Track.Add']}" } }
+- tapOn: ${output.e['Track.Add']}
+- extendedWaitUntil: { visible: "${output.t['Auth.SignIn.Title']}", timeout: 60000 }
+- takeScreenshot: 2.3-track-signed-out
+
+# 2.3 Track, signed in: a small menu opens and adds the player.
+- runFlow:
+    file: common/open.yaml
+    env: { AS: fresh, TO: "/players/183828662" }
+- extendedWaitUntil: { visible: "ManOfSteel", timeout: 60000 }
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.e['Track.Add']}" } }
+- tapOn: ${output.e['Track.Add']}
+- tapOn:
+    text: ${output.e['Track.Add']}
+    index: 1
+- extendedWaitUntil: { visible: "${output.e['Track.Tracking']}", timeout: 60000 }
+- takeScreenshot: 2.3-tracked
+
+# 2.4 The changes page lists recent changes, or says there are none.
+- runFlow:
+    file: common/visit.yaml
+    env: { TO: "/players/183828662/changes" }
+- extendedWaitUntil: { visible: "${output.t['Profile.Changes']}", timeout: 60000 }
+- assertVisible: ${output.t['Profile.BackToProfile']}
+- takeScreenshot: 2.4-changes
+
+# 2.5 A player who asked to be removed shows no data (the seeded removed player 100000778).
+- runFlow:
+    file: common/visit.yaml
+    env: { TO: "/players/100000778" }
+- extendedWaitUntil: { visible: "${output.t['Players.Removed.Title']}", timeout: 60000 }
+- takeScreenshot: 2.5-removed
+
+# 2.6 An unknown id: a plain "no result", not an error. An address that is not a governor id opens the search with it
+# (the site's design); the test data answers every numeric id, so a numeric id that does not exist cannot be tried here.
+- runFlow:
+    file: common/visit.yaml
+    env: { TO: "/players/not-a-player" }
+- extendedWaitUntil: { visible: "${output.t['Search.Empty']}", timeout: 60000 }
+- assertNotVisible: ".*[Ee]xception.*"
+- takeScreenshot: 2.6-not-found

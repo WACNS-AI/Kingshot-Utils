@@ -1,0 +1,57 @@
+# Shared step: open LINK (a full address) in the phone's own browser, keeping its cookies. Android opens it in Chrome
+# (browser: true, not an app that claims links), clears Chrome's own first-run and pop-up screens and waits for the page to
+# settle. iOS opens it in Safari and closes Safari's tips; it does not wait for the screen to settle (on the iOS simulator
+# that wait compares screenshots, and one screenshot of a page still loading took up to four minutes): every check waits
+# for the text it needs instead.
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - openLink:
+          link: ${LINK}
+          browser: true
+      - runFlow: chrome-screens.yaml
+      - waitForAnimationToEnd:
+          timeout: 5000
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - openLink: ${LINK}
+      # A page still loading shows Safari's Stop button. On the busy macOS runner a load sometimes never ended (a blank page
+      # with the Stop button for minutes): wait for it, and if it is still loading after a minute, open the address again.
+      - extendedWaitUntil:
+          notVisible:
+            id: StopButton
+          timeout: 60000
+          optional: true
+      - runFlow:
+          when:
+            visible:
+              id: StopButton
+          commands:
+            - openLink: ${LINK}
+            - extendedWaitUntil:
+                notVisible:
+                  id: StopButton
+                timeout: 90000
+                optional: true
+      # Once a load still hung after that (a blank page, the site's log quiet): stop it with Safari's own button and open
+      # the address a third time.
+      - runFlow:
+          when:
+            visible:
+              id: StopButton
+          commands:
+            - tapOn:
+                id: StopButton
+                optional: true
+            - openLink: ${LINK}
+            - extendedWaitUntil:
+                notVisible:
+                  id: StopButton
+                timeout: 90000
+                optional: true
+      - runFlow: safari-screens.yaml

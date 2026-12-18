@@ -1,0 +1,58 @@
+# Checklist section 12, Switch-on ledger (owner).
+appId: ${APP_ID}
+name: 12. Switch-on ledger
+# Every check starts from the settings as seeded, whatever the check before it changed (several checks run in one session).
+onFlowStart:
+  - runScript: { file: common/site.js, env: { CALL: "/__phone/reset" } }
+---
+# 12.6 Not signed in as owner: the page is not shown; you are sent to the owner sign-in.
+- runFlow:
+    file: common/open.yaml
+    env: { AS: guest, TO: /admin/ledger }
+# The owner is an account with the owner role, so the owner signs in on the site's own sign-in page (the password page
+# /admin/login is the break-glass way in).
+- extendedWaitUntil: { visible: "${output.t['Auth.SignIn.Title']}|${output.t['Admin.Login.Title']}", timeout: 60000 }
+- assertNotVisible: ${output.t['Admin.Ledger.Summary']}
+- takeScreenshot: 12.6-signed-out
+
+# 12.1 Signed in as owner: the top shows the counts live, waiting and off.
+- runFlow: common/owner-sign-in.yaml
+- runFlow:
+    file: common/visit.yaml
+    env: { TO: /admin/ledger }
+- extendedWaitUntil: { visible: "${output.t['Admin.Ledger.Summary']}", timeout: 60000 }
+- assertVisible: ${output.t['Admin.Ledger.Count.live']}
+- assertVisible: ${output.t['Admin.Ledger.Count.waiting']}
+- assertVisible: ${output.t['Admin.Ledger.Count.off']}
+- takeScreenshot: 12.1-counts
+
+# 12.2 and 12.3 The "waiting" filter narrows the list; each row names the feature and who it is on for, and a waiting
+# row says what it waits for (not accepted yet).
+- tapOn: ${output.e['Admin.Ledger.Filter.waiting']}
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.t['Admin.Ledger.NotAccepted']}" } }
+- assertVisible: ${output.t['Admin.Access.Audience']}
+- takeScreenshot: 12.2-waiting
+
+# 12.4 Accept a feature: the done line shows and the counts change; take it back: it goes back.
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.e['Admin.Ledger.Accept']}" } }
+- tapOn:
+    text: ${output.e['Admin.Ledger.Accept']}
+    index: 0
+- extendedWaitUntil: { visible: "${output.t['Admin.Ledger.Done.accepted']}", timeout: 60000 }
+- takeScreenshot: 12.4-accepted
+- runFlow:
+    file: common/visit.yaml
+    env: { TO: /admin/ledger }
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.e['Admin.Ledger.Revoke']}" } }
+- tapOn:
+    text: ${output.e['Admin.Ledger.Revoke']}
+    index: 0
+- extendedWaitUntil: { visible: "${output.t['Admin.Ledger.Done.revoked']}", timeout: 60000 }
+- takeScreenshot: 12.4-revoked
+
+# 12.5 A change that cannot be made shows an error line, not a crash (the page the refused change lands on).
+- runFlow:
+    file: common/visit.yaml
+    env: { TO: "/admin/ledger?error=Feature" }
+- extendedWaitUntil: { visible: "${output.t['Admin.Ledger.Error.Feature']}", timeout: 60000 }
+- takeScreenshot: 12.5-error-line

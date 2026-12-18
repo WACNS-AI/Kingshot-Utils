@@ -1,0 +1,20 @@
+# Shared step: taps the tab LABEL (a pattern, such as ${output.e['Nav.Tab.Codes']}) in the tab bar fixed at the bottom of
+# the page. Chrome reads the tab's label as an element of its own. Safari reads the whole link as one element whose text
+# starts with what the screen reader says before the label (a badge such as "1 new code", or "New"), so on iOS the tab is
+# the element in the tab bar whose text ends with the label (the label alone could match a heading higher up the page,
+# for example "رموز الهدايا" ends with the Arabic Codes tab's label).
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn: ${LABEL}
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: ${'(.+ )?' + LABEL}
+          childOf:
+            text: ${output.t['Nav.Main.TabBar']}

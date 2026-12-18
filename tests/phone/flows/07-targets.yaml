@@ -1,0 +1,119 @@
+# Checklist section 7, My targets and target alerts. Each run uses a new account (AS: fresh), so it starts with nothing tracked.
+appId: ${APP_ID}
+name: 7. My targets
+# Every check starts from the settings as seeded, whatever the check before it changed (several checks run in one session).
+onFlowStart:
+  - runScript: { file: common/site.js, env: { CALL: "/__phone/reset" } }
+---
+# 7.1 Signed out, My targets sends you to sign in.
+- runFlow:
+    file: common/open.yaml
+    env: { AS: guest, TO: /intel/targets }
+- extendedWaitUntil: { visible: "${output.t['Auth.SignIn.Title']}", timeout: 60000 }
+- takeScreenshot: 7.1-signed-out
+
+# 7.2 Signed in, nothing tracked: "you track nothing yet" with a button to find something.
+- runFlow:
+    file: common/open.yaml
+    env: { AS: fresh, TO: /intel/targets }
+- extendedWaitUntil: { visible: "${output.t['Targets.Empty']}", timeout: 60000 }
+- assertVisible: ${output.t['Targets.Empty.Find']}
+- takeScreenshot: 7.2-empty
+
+# 7.3 Track a player and an alliance; My targets lists them with their kind.
+- runFlow: { file: common/track.yaml, env: { TO: /players/183828662 } }
+# The alliance from its Changes tab (the same Track button): the iOS simulator cannot read the full roster page.
+- runFlow: { file: common/track.yaml, env: { TO: "/alliances/1241/NAM?tab=changes" } }
+- runFlow:
+    file: common/visit.yaml
+    env: { TO: /intel/targets }
+- extendedWaitUntil: { visible: "${output.t['Targets.Lede']}", timeout: 60000 }
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: ".*NewAgeMonarchs.*" } }
+- assertVisible: ".*${output.x['Targets.Kind.Alliance']}.*"
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: ".*ManOfSteel.*" } }
+- assertVisible: ".*${output.x['Targets.Kind.Player']}.*"
+- takeScreenshot: 7.3-listed
+
+# 7.4 The kind chips change the list: Players leaves the alliance out; All brings it back. (Safari reads a chip with its
+# count, "Players 1"; Chrome the label alone.)
+- runFlow: { file: common/scroll-up.yaml, env: { TEXT: "${output.t['Targets.Filter.Kind']}" } }
+- tapOn: "${output.e['Targets.Kinds.Player'] + '( [0-9]+)?'}"
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: ".*ManOfSteel.*" } }
+- assertNotVisible: ".*NewAgeMonarchs.*"
+- runFlow: { file: common/scroll-up.yaml, env: { TEXT: "${output.t['Targets.Filter.Kind']}" } }
+- tapOn: "${output.e['Targets.Kinds.Alliance'] + '( [0-9]+)?'}"
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: ".*NewAgeMonarchs.*" } }
+- assertNotVisible: ".*ManOfSteel.*"
+- runFlow: { file: common/scroll-up.yaml, env: { TEXT: "${output.t['Targets.Filter.Kind']}" } }
+- tapOn: "${output.e['Targets.Filter.All'] + '( [0-9]+)?'}"
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: ".*ManOfSteel.*" } }
+- takeScreenshot: 7.4-filters
+
+# 7.5 Edit an item: a note and alerts off, saved; both stick after a reload.
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.e['Targets.Edit']}" } }
+- tapOn:
+    text: ${output.e['Targets.Edit']}
+    index: 0
+- tapOn: ${output.e['Targets.Note']}
+- inputText: "phone check note"
+- runFlow: common/hide-keyboard.yaml
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.e['Targets.Alerts']}" } }
+- tapOn: ${output.e['Targets.Alerts']}
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.e['Targets.Save']}" } }
+- tapOn: ${output.e['Targets.Save']}
+- extendedWaitUntil: { visible: "${output.t['Targets.Notice.Saved']}", timeout: 60000 }
+- runFlow:
+    file: common/visit.yaml
+    env: { TO: /intel/targets }
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: ".*phone check note.*" } }
+- assertVisible: ${output.t['Targets.AlertsOff']}
+- takeScreenshot: 7.5-saved
+
+# 7.7 Alert rules: a percent outside the allowed range is refused with a message.
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.e['Targets.Edit']}" } }
+- tapOn:
+    text: ${output.e['Targets.Edit']}
+    index: 0
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.t['Targets.AlertPct']}" } }
+- tapOn: ${output.t['Targets.AlertPct']}
+- inputText: "5000"
+- runFlow: common/hide-keyboard.yaml
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.e['Targets.Save']}" } }
+- tapOn: ${output.e['Targets.Save']}
+- extendedWaitUntil: { visible: "${output.t['Targets.Notice.Invalid']}", timeout: 60000 }
+- takeScreenshot: 7.7-refused
+
+# 7.8 At the cap, the page says so and Track on a player page says "at the limit".
+- runScript: { file: common/site.js, env: { CALL: "/__phone/setting?key=targets.max_per_user&value=2" } }
+- runFlow:
+    file: common/visit.yaml
+    env: { TO: /intel/targets }
+- extendedWaitUntil: { visible: "${output.t['Targets.AtCap']}", timeout: 60000 }
+- runFlow:
+    file: common/visit.yaml
+    env: { TO: /players/100000002 }
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.t['Track.AtCap']}" } }
+- takeScreenshot: 7.8-cap
+- runScript: { file: common/site.js, env: { CALL: "/__phone/reset" } }
+
+# 7.9 Stop tracking removes each item, and the empty state shows again.
+- repeat:
+    times: 2
+    commands:
+      - runFlow:
+          file: common/visit.yaml
+          env: { TO: /intel/targets }
+      - runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.e['Targets.Edit']}" } }
+      - tapOn:
+          text: ${output.e['Targets.Edit']}
+          index: 0
+      - runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.e['Targets.Stop']}" } }
+      - tapOn: ${output.e['Targets.Stop']}
+      # The form posts and the list comes back with every edit sheet closed: wait for that before opening the list again
+      # (on a busy iOS runner a fixed short wait let the next visit cut the post off, and the item stayed).
+      - extendedWaitUntil: { notVisible: "${output.e['Targets.Stop']}", timeout: 60000 }
+- runFlow:
+    file: common/visit.yaml
+    env: { TO: /intel/targets }
+- extendedWaitUntil: { visible: "${output.t['Targets.Empty']}", timeout: 60000 }
+- takeScreenshot: 7.9-removed

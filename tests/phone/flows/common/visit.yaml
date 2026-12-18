@@ -1,0 +1,7 @@
+# Shared step: open TO (a path on the site) as the visitor the check already is.
+appId: ${APP_ID}
+---
+- runFlow:
+    file: go.yaml
+    env:
+      LINK: ${BASE + TO}

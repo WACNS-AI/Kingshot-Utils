@@ -1,0 +1,23 @@
+# Checklist section 9, line 3: signed in, /account/privacy shows what the site holds about you, with an export and a
+# delete choice. (Its own flow, so a missing part here does not hide the rest of section 9.)
+appId: ${APP_ID}
+name: 9. What the site holds about you
+# Every check starts from the settings as seeded, whatever the check before it changed (several checks run in one session).
+onFlowStart:
+  - runScript: { file: common/site.js, env: { CALL: "/__phone/reset" } }
+---
+- runFlow:
+    file: common/open.yaml
+    env: { AS: user, TO: /account/privacy }
+- extendedWaitUntil: { visible: "${output.t['MyData.Title']}", timeout: 60000 }
+- assertVisible: ${output.t['MyData.Intro']}
+- takeScreenshot: 9.3-my-data
+# The delete choice is at the end, under every store the account has (a long page).
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.t['Privacy.Delete.Link']}" } }
+- takeScreenshot: 9.3-delete-choice
+# The export: the checklist asks for one. Any wording of "export" or "download" passes; the whole page is searched, from
+# the end back to the top.
+- scrollUntilVisible:
+    element: { text: "${LANG == 'ar' ? '.*(تصدير|تنزيل|نسخة من بياناتك).*' : '.*([Ee]xport|[Dd]ownload).*'}" }
+    direction: UP
+    timeout: 180000

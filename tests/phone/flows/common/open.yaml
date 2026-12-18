@@ -1,0 +1,10 @@
+# Shared step: start a check in the phone's browser. Opens the host's start helper (Kingshot-Utils.Journeys/PhoneChecks),
+# which signs out, sets the language cookie (LANG), signs in as AS (guest, user or fresh) and goes to TO.
+# Loads the site's text for LANG into output.t first (tests/phone/make-strings.py).
+appId: ${APP_ID}
+---
+- runScript: ../../out/strings.js
+- runFlow:
+    file: go.yaml
+    env:
+      LINK: ${BASE + '/__phone/start?as=' + AS + '&lang=' + LANG + '&to=' + encodeURIComponent(TO)}

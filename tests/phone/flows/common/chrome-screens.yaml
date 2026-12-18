@@ -1,0 +1,29 @@
+# Shared step (Android): Chrome's first-run screens and pop-ups, if any show despite the command-line flags run.sh sets, and
+# the system's "isn't responding" dialog a slow CI emulator can raise. Each is answered with the choice that changes nothing.
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      visible: ".*isn't responding"
+    commands:
+      - tapOn: "Wait"
+- runFlow:
+    when:
+      visible: "Accept & continue|Accept and continue"
+    commands:
+      - tapOn: "Accept & continue|Accept and continue"
+- runFlow:
+    when:
+      visible: "Use without an account|No thanks|No, thanks"
+    commands:
+      - tapOn: "Use without an account|No thanks|No, thanks"
+- runFlow:
+    when:
+      visible: "No thanks|No, thanks"
+    commands:
+      - tapOn: "No thanks|No, thanks"
+- runFlow:
+    when:
+      visible: "Got it"
+    commands:
+      - tapOn: "Got it"

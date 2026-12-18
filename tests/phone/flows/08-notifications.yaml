@@ -1,0 +1,40 @@
+# Checklist section 8, Notifications and web push settings (the parts a phone emulator can show; see the checklist's
+# "real phone only" lines for the permission prompt and a push actually arriving).
+appId: ${APP_ID}
+name: 8. Notifications
+# Every check starts from the settings as seeded, whatever the check before it changed (several checks run in one session).
+onFlowStart:
+  - runScript: { file: common/site.js, env: { CALL: "/__phone/reset" } }
+---
+# 8.1 Signed out, Notifications asks you to sign in.
+- runFlow:
+    file: common/open.yaml
+    env: { AS: guest, TO: /notifications }
+- extendedWaitUntil: { visible: "${output.t['Auth.SignIn.Title']}", timeout: 60000 }
+- takeScreenshot: 8.1-signed-out
+
+# 8.2 Signed in, the inbox shows "nothing yet".
+- runFlow:
+    file: common/open.yaml
+    env: { AS: fresh, TO: /notifications }
+- extendedWaitUntil: { visible: "${output.t['Notify.Inbox.Empty']}", timeout: 60000 }
+- takeScreenshot: 8.2-inbox-empty
+
+# 8.5 The "This device" card settles on one of its states (ask, on, blocked, unsupported, iPhone-needs-install, site-off). On the iOS simulator Safari is not installed to the Home Screen, so it
+# must say iPhone-needs-install; Android Chrome shows whichever state this site and browser allow.
+- tapOn: ${output.e['Notify.Tab.Settings']}
+- extendedWaitUntil: { visible: "${output.t['Notify.Device.Title']}", timeout: 60000 }
+- extendedWaitUntil: { visible: "${output.t['Notify.Device.Ask']}|${output.t['Notify.Device.On']}|${output.t['Notify.Device.Blocked']}|${output.t['Notify.Device.Unsupported']}|${output.t['Notify.Device.IosInstall']}|${output.t['Notify.Device.SiteOff']}", timeout: 60000 }
+- runFlow:
+    when: { platform: iOS }
+    commands:
+      - assertVisible: ${output.t['Notify.Device.IosInstall']}
+- takeScreenshot: 8.5-device-card
+
+# 8.3 Settings: the lock-screen privacy switch and quiet hours switch save and show "Saved".
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.t['Notify.Privacy.Switch']}" } }
+- tapOn: ${output.t['Notify.Privacy.Switch']}
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.e['Notify.Save']}" } }
+- tapOn: ${output.e['Notify.Save']}
+- extendedWaitUntil: { visible: "${output.t['Notify.Saved']}", timeout: 60000 }
+- takeScreenshot: 8.3-saved

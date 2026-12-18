@@ -1,0 +1,18 @@
+# Checklist section 11, line 1: the gift codes list offers "Copy for chat", and its sheet lists the formats the owner
+# turned on.
+appId: ${APP_ID}
+name: 11. Copy for chat button
+# Every check starts from the settings as seeded, whatever the check before it changed (several checks run in one session).
+onFlowStart:
+  - runScript: { file: common/site.js, env: { CALL: "/__phone/reset" } }
+---
+- runFlow:
+    file: common/open.yaml
+    env: { AS: guest, TO: /gift-codes }
+- extendedWaitUntil: { visible: "${output.t['GiftCodes.Title']}", timeout: 60000 }
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: ".*KINGDOM2026.*" } }
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.e['ChatShare.Button']}" } }
+- tapOn: ${output.e['ChatShare.Button']}
+- extendedWaitUntil: { visible: "${output.e['ChatShare.Format.whatsapp']}", timeout: 60000 }
+- assertVisible: ${output.e['ChatShare.Format.plain']}
+- takeScreenshot: 11.1-sheet
