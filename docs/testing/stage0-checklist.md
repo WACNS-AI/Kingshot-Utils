@@ -182,7 +182,7 @@ clear and in your words is still yours to judge, so read the screenshots or do t
 | 4.2 Kingdom page: title, boards, a link into each | `04-kingdom` |
 | 4.3 A board: rows, pager, page number in the address | `04-kingdom` |
 | 4.4 A kingdom that does not exist: clear message | `04-kingdom` (kingdom 0: the test data answers for any real number) |
-| 5.1 KvK: home kingdom's matchup | `05-kvk` (from the KvK tab) |
+| 5.1 KvK: home kingdom's matchup | `05-kvk` (from the KvK tab); **known site bug** in Arabic (see below), which fails the check on iOS; the flow checks 5.1 last, so 5.3 to 5.5 still run |
 | 5.2 Both kingdom names with numbers | `05-kvk` |
 | 5.3 Matchups lists the pairings | `05-kvk` |
 | 5.4 Opponent: SO sign-in notice; SI dossier or "no data yet" | `05-kvk` |
@@ -250,3 +250,11 @@ Known site bugs the phone checks found (2026-12-15), in both languages and on bo
 - **9.3** `/account/privacy` lists what the site holds and how to delete it, but offers no export of your data.
 - **11.1** "Copy for chat" (`Views/Shared/K/_CopyForChat.cshtml`) is built but no page shows it: the gift codes list and
   a single code have no button. Its text addresses (`/share/chat/giftcodes/all?format=...`) work.
+
+Found 2026-12-18, in Arabic on both engines (the check fails only on iOS: there Maestro does not count the clipped
+name as visible; on Android it does):
+
+- **5.1** On `/kvk/1241` in Arabic the matchup card's scores are written with words ("4.47 مليار", "6.02 مليار") at
+  the hero size and kept on one line, so on a phone about 400 points wide they are wider than their columns: they run
+  over the VS seal and push the opponent's name ("المملكة 1305") past the right edge of the screen. English ("6.02B")
+  fits.

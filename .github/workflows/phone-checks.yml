@@ -199,10 +199,13 @@ jobs:
       # acquired"). One at a time: each starts when the one before it ends.
       max-parallel: 1
       matrix:
-        # Three groups; each job spends its first ten minutes booting the simulator and building the site.
+        # Each job spends its first ten minutes booting the simulator and building the site. My targets (section 7) has
+        # the most steps and takes about half an hour a language on the simulator, so it has a job of its own (sections 5
+        # to 8 in one job ran 100 minutes of checks).
         include:
           - { name: sections-1-4, flows: 01-home 02-player 03-alliance 04-kingdom }
-          - { name: sections-5-8, flows: 05-kvk 06-schedule 07-targets 08-notifications }
+          - { name: sections-5-6-8, flows: 05-kvk 06-schedule 08-notifications }
+          - { name: section-7, flows: 07-targets }
           - { name: sections-9-13, flows: 09-privacy 09-my-data 11-copy-for-chat 11-copy-for-chat-button 12-ledger 13-feature-use }
     name: ios (${{ matrix.name }})
     env:

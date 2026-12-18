@@ -109,7 +109,9 @@ onFlowStart:
           index: 0
       - runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.e['Targets.Stop']}" } }
       - tapOn: ${output.e['Targets.Stop']}
-      - waitForAnimationToEnd: { timeout: 5000 }
+      # The form posts and the list comes back with every edit sheet closed: wait for that before opening the list again
+      # (on a busy iOS runner a fixed short wait let the next visit cut the post off, and the item stayed).
+      - extendedWaitUntil: { notVisible: "${output.e['Targets.Stop']}", timeout: 60000 }
 - runFlow:
     file: common/visit.yaml
     env: { TO: /intel/targets }

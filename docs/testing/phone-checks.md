@@ -124,9 +124,11 @@ job warns that it should be taken off the list. A check is never loosened to mak
   workflow.
 
 It is not in the merge queue and not a required check: it reports, it does not block merges. A run takes about 20 to 30
-minutes (Android, four jobs side by side); the iOS jobs (one at a time, three in all) are limited to 120 minutes each. The public
-repository pays nothing for macOS minutes, but macOS runners are few: a job that waits too long for one is cancelled
-("not acquired"), so the iOS jobs are kept to three.
+minutes (Android, four jobs side by side). The iOS jobs run one at a time, four in all (sections 1 to 4; 5, 6 and 8; 7
+alone, about an hour; 9 to 13), each limited to 120 minutes; the seeded site serves for up to 130 minutes, so the job's
+limit, not the site, ends a slow job. The public repository pays nothing for macOS minutes, but macOS runners are few: a
+job that waits 15 minutes for one is cancelled ("The job was not acquired by Runner"). That is GitHub's capacity, not a
+failing check: run the cancelled job again (`gh run rerun <run> --failed`).
 
 ## Adding a check
 

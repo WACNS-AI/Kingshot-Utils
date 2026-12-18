@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Starts the seeded test site for the phone checks in the background (Kingshot-Utils.Journeys/PhoneChecks/PhoneChecksHost.cs)
-# and waits until it serves. It keeps serving until $RUNNER_TEMP/phone-host/stop exists (or an hour passes).
+# and waits until it serves. It keeps serving until $RUNNER_TEMP/phone-host/stop exists (or 130 minutes pass: longer than
+# any job may run, so the job's own limit ends it first; at 100 minutes it once stopped under a job still checking).
 # Needs MySQL on 127.0.0.1:3306 and ConnectionStrings__TestServer; the Journeys project built in Release.
 set -euo pipefail
 dir="$RUNNER_TEMP/phone-host"
@@ -13,7 +14,7 @@ for _ in $(seq 360); do
 done
 (exec 3<>/dev/tcp/127.0.0.1/3306) 2> /dev/null || { echo "::error::MySQL did not start within 3 minutes"; exit 1; }
 
-PHONE_CHECKS_HOST="$dir" PHONE_CHECKS_MINUTES=100 nohup dotnet test \
+PHONE_CHECKS_HOST="$dir" PHONE_CHECKS_MINUTES=130 nohup dotnet test \
   Kingshot-Utils.Journeys/bin/Release/net10.0/Kingshot-Utils.Journeys.dll \
   --filter "FullyQualifiedName~PhoneChecks.PhoneChecksHost" --logger "console;verbosity=detailed" \
   > "$dir/site.log" 2>&1 &
