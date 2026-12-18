@@ -258,3 +258,6 @@ name as visible; on Android it does):
   the hero size and kept on one line, so on a phone about 400 points wide they are wider than their columns: they run
   over the VS seal and push the opponent's name ("المملكة 1305") past the right edge of the screen. English ("6.02B")
   fits.
+- **3.3** (the same cause, seen on the iOS simulator) The alliance hero's power on `/alliances/1241/NAM` in Arabic
+  breaks inside the word: "31.7 مليا" on one line and "ر" on the next. The check reads the text, not the layout, so it
+  passes.

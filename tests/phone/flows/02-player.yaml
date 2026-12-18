@@ -18,7 +18,22 @@ onFlowStart:
 - pressKey: Enter
 # The result row (its text holds more than the name; the search box holds the name alone).
 - runFlow: { file: common/scroll-to.yaml, env: { TEXT: ".+ManOfSteel.*|ManOfSteel.+" } }
-- tapOn: ".+ManOfSteel.*|ManOfSteel.+"
+- tapOn:
+    text: ".+ManOfSteel.*|ManOfSteel.+"
+    retryTapIfNoChange: true
+# The profile opens (the results' Filters link goes). On the busy iOS runner a tap right after the keyboard closed once
+# left the results as they were: tap the row again then.
+- runFlow:
+    when:
+      visible: ${output.t['Search.Filters']}
+    commands:
+      - waitForAnimationToEnd: { timeout: 5000 }
+      - runFlow:
+          when:
+            visible: ${output.t['Search.Filters']}
+          commands:
+            - tapOn: ".+ManOfSteel.*|ManOfSteel.+"
+- extendedWaitUntil: { notVisible: "${output.t['Search.Filters']}", timeout: 60000 }
 - extendedWaitUntil: { visible: "ManOfSteel", timeout: 60000 }
 - assertVisible: ".*\\[ULU\\].*"
 - assertVisible: ".*1241.*"

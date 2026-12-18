@@ -36,11 +36,15 @@ onFlowStart:
       - assertVisible: ${output.e['Alliances.Tab.Roster']}
       - takeScreenshot: 3.3-alliance-hero
 
-# 3.2 Each tab opens and the back button returns to the previous tab.
+# 3.2 Each tab opens and the back button returns to the previous tab. Each tab is brought on screen first: in Arabic the
+# hero is taller and the tabs sit under the bottom bar, which took the tap meant for them.
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.e['Alliances.Tab.Changes']}" } }
 - tapOn: ${output.e['Alliances.Tab.Changes']}
 - waitForAnimationToEnd: { timeout: 5000 }
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.e['Alliances.Tab.Growth']}" } }
 - tapOn: ${output.e['Alliances.Tab.Growth']}
 - waitForAnimationToEnd: { timeout: 5000 }
+- runFlow: { file: common/scroll-to.yaml, env: { TEXT: "${output.e['Alliances.Tab.History']}" } }
 - tapOn: ${output.e['Alliances.Tab.History']}
 - waitForAnimationToEnd: { timeout: 5000 }
 - takeScreenshot: 3.2-history-tab
