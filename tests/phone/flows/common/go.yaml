@@ -38,4 +38,20 @@ appId: ${APP_ID}
                   id: StopButton
                 timeout: 90000
                 optional: true
+      # Once a load still hung after that (a blank page, the site's log quiet): stop it with Safari's own button and open
+      # the address a third time.
+      - runFlow:
+          when:
+            visible:
+              id: StopButton
+          commands:
+            - tapOn:
+                id: StopButton
+                optional: true
+            - openLink: ${LINK}
+            - extendedWaitUntil:
+                notVisible:
+                  id: StopButton
+                timeout: 90000
+                optional: true
       - runFlow: safari-screens.yaml
