@@ -76,7 +76,13 @@ public sealed class TransferFeedJobTests : IDisposable
 
     private static double Unix(DateTimeOffset at) => at.ToUnixTimeSeconds();
 
-    private static TransferGroupRefDto Range(int group, int first, int last) => new() { Group = group, FirstKingdom = first, LastKingdom = last };
+    private static TransferGroupRefDto Range(int group, int first, int last) =>
+        new()
+        {
+            Group = group,
+            FirstKingdom = first,
+            LastKingdom = last,
+        };
 
     /// <summary>A live transfer with groups 6 (1427-1689) and 7 (1690-1800), among entries the job cannot use.</summary>
     private void Index() =>
@@ -93,7 +99,13 @@ public sealed class TransferFeedJobTests : IDisposable
                         StartsAt = Unix(T0.AddDays(-1)),
                         EndsAt = Unix(T0.AddDays(3)),
                         Live = true,
-                        Groups = [new TransferGroupRefDto { FirstKingdom = 1, LastKingdom = 2 }, Range(6, 1427, 1689), new TransferGroupRefDto { Group = 8 }, Range(7, 1690, 1800)],
+                        Groups =
+                        [
+                            new TransferGroupRefDto { FirstKingdom = 1, LastKingdom = 2 },
+                            Range(6, 1427, 1689),
+                            new TransferGroupRefDto { Group = 8 },
+                            Range(7, 1690, 1800),
+                        ],
                     },
                 ],
             }
@@ -102,7 +114,17 @@ public sealed class TransferFeedJobTests : IDisposable
     private static TransferGroupDto Answer(params (long Uid, int From, int To)[] moves) =>
         new()
         {
-            Transfers = [.. moves.Select(m => new TransferMoveDto { Uid = m.Uid, GovernorId = m.Uid + 1000, FromKingdom = m.From, ToKingdom = m.To, Power = 5 })],
+            Transfers =
+            [
+                .. moves.Select(m => new TransferMoveDto
+                {
+                    Uid = m.Uid,
+                    GovernorId = m.Uid + 1000,
+                    FromKingdom = m.From,
+                    ToKingdom = m.To,
+                    Power = 5,
+                }),
+            ],
         };
 
     private void Groups()
@@ -132,11 +154,21 @@ public sealed class TransferFeedJobTests : IDisposable
         var id = (await removals.RequestAsync("1002", null, "x", null, CancellationToken.None)).RequestId;
         Assert.True(await removals.AcceptAsync(id, null, CancellationToken.None));
         var group = new TransferGroupRow(6, 1427, 1689, null);
-        await _store.SaveGroupAsync("2025-10", group, [new TransferMove(1, 1001, null, null, null, null, 1500, 1600, null)], null, T0.UtcDateTime, CancellationToken.None);
+        await _store.SaveGroupAsync(
+            "2025-10",
+            group,
+            [new TransferMove(1, 1001, null, null, null, null, 1500, 1600, null)],
+            null,
+            T0.UtcDateTime,
+            CancellationToken.None
+        );
         await _store.SaveGroupAsync(
             Month,
             group,
-            [new TransferMove(2, 1002, null, null, null, null, 1500, 1600, null), new TransferMove(3, 1003, null, null, null, null, 1500, 1600, null)],
+            [
+                new TransferMove(2, 1002, null, null, null, null, 1500, 1600, null),
+                new TransferMove(3, 1003, null, null, null, null, 1500, 1600, null),
+            ],
             null,
             T0.UtcDateTime,
             CancellationToken.None
@@ -206,7 +238,9 @@ public sealed class TransferFeedJobTests : IDisposable
     public async Task The_selected_kingdoms_follow_the_setting()
     {
         async Task<int[]?> Selected(string groups) =>
-            (await Kingdoms().SelectedAsync(TransferOptions.From(_settings) with { Groups = groups }, CancellationToken.None))?.Order().ToArray();
+            (await Kingdoms().SelectedAsync(TransferOptions.From(_settings) with { Groups = groups }, CancellationToken.None))
+                ?.Order()
+                .ToArray();
 
         await _db.ExecuteAsync(
             "INSERT INTO users (id, display_name, security_stamp, created_utc) VALUES (7, 'Member', REPEAT('a', 32), UTC_TIMESTAMP(6))"
@@ -302,6 +336,21 @@ public sealed class TransferFeedJobTests : IDisposable
         await Run(job, 60);
 
         Assert.Equal([1L, 2L], await Uids());
+        Assert.Equal(JobState.Failed, (await Status()).State);
+    }
+
+    [Fact]
+    public async Task A_call_that_times_out_is_a_failure_and_waits_for_its_interval()
+    {
+        On();
+        Index();
+        _api.TransferGroup.Throws = new TaskCanceledException("The request timed out.");
+        var job = Job();
+
+        await Run(job);
+        await Run(job, 1);
+
+        Assert.Equal([(Month, 6), (Month, 7)], _api.TransferGroupRequests);
         Assert.Equal(JobState.Failed, (await Status()).State);
     }
 

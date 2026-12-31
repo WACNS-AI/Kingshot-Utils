@@ -48,7 +48,13 @@ public sealed class TransferFeedReader(
         var changed = await store
             .SaveGroupAsync(month, group, moves, TransferRows.Utc(answer.UpdatedAt), started, ct)
             .ConfigureAwait(false);
-        logger?.LogDebug("Transfers {Month} group {Group}: {Moves} moves, {Changed} rows changed", month, group.Group, moves.Count, changed);
+        logger?.LogDebug(
+            "Transfers {Month} group {Group}: {Moves} moves, {Changed} rows changed",
+            month,
+            group.Group,
+            moves.Count,
+            changed
+        );
         return result;
     }
 
@@ -57,20 +63,23 @@ public sealed class TransferFeedReader(
 
     /// <summary>An entry without a month, or a group without a number or a range, cannot be asked for: it is skipped.</summary>
     private static IReadOnlyList<TransferWindow> Windows(TransferIndexDto index) =>
-    [
-        .. (index.Transfers ?? [])
-            .Where(t => DateOnly.TryParseExact(t?.Month, "yyyy-MM", CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
-            .Select(t => new TransferWindow(
-                t.Month!,
-                t.Name,
-                TransferRows.Utc(t.StartsAt),
-                TransferRows.Utc(t.EndsAt),
-                t.Live == true,
-                [
-                    .. (t.Groups ?? [])
-                        .Where(g => g is { Group: > 0 and <= TransferGroupResource.MaxGroup, FirstKingdom: > 0 } && g.LastKingdom >= g.FirstKingdom)
-                        .Select(g => new TransferGroupRow(g.Group!.Value, g.FirstKingdom!.Value, g.LastKingdom!.Value, null)),
-                ]
-            )),
-    ];
+        [
+            .. (index.Transfers ?? [])
+                .Where(t => DateOnly.TryParseExact(t?.Month, "yyyy-MM", CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
+                .Select(t => new TransferWindow(
+                    t.Month!,
+                    t.Name,
+                    TransferRows.Utc(t.StartsAt),
+                    TransferRows.Utc(t.EndsAt),
+                    t.Live == true,
+                    [
+                        .. (t.Groups ?? [])
+                            .Where(g =>
+                                g is { Group: > 0 and <= TransferGroupResource.MaxGroup, FirstKingdom: > 0 }
+                                && g.LastKingdom >= g.FirstKingdom
+                            )
+                            .Select(g => new TransferGroupRow(g.Group!.Value, g.FirstKingdom!.Value, g.LastKingdom!.Value, null)),
+                    ]
+                )),
+        ];
 }

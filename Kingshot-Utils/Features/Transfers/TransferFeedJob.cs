@@ -70,7 +70,7 @@ public sealed class TransferFeedJob(
         {
             await ReadDueAsync(report, now, o, ct).ConfigureAwait(false);
         }
-        catch (Exception ex) when (ex is not OperationCanceledException)
+        catch (Exception ex) when (!ct.IsCancellationRequested) // a timed-out call is a cancellation too
         {
             // Without this a started run would stay "running" until the next tick called it idle.
             logger?.LogWarning(ex, "The transfers job failed; it will run again at the next tick");
@@ -156,7 +156,7 @@ public sealed class TransferFeedJob(
 
             error = result.ErrorCode ?? result.Status.ToString();
         }
-        catch (Exception ex) when (ex is not OperationCanceledException)
+        catch (Exception ex) when (!ct.IsCancellationRequested) // a timed-out call is a cancellation too
         {
             logger?.LogWarning(ex, "Reading {What} failed", what);
             error = ex.Message;
@@ -178,7 +178,7 @@ public sealed class TransferFeedJob(
                 await store.PurgeAsync(before, ct).ConfigureAwait(false);
             await store.DeleteRemovedAsync(ct).ConfigureAwait(false);
         }
-        catch (Exception ex) when (ex is not OperationCanceledException)
+        catch (Exception ex) when (!ct.IsCancellationRequested) // a timed-out call is a cancellation too
         {
             logger?.LogWarning(ex, "Cleaning up the stored transfers failed");
         }

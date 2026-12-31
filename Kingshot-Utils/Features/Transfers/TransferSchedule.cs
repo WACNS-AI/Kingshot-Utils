@@ -6,7 +6,15 @@ using Kingshot_Utils.Settings;
 namespace Kingshot_Utils.Features.Transfers;
 
 /// <summary>The transfers job's settings, read once for a tick.</summary>
-public sealed record TransferOptions(bool Enabled, string Groups, int IndexHours, int LiveMinutes, int SettleDays, int BackfillMonths, int KeepMonths)
+public sealed record TransferOptions(
+    bool Enabled,
+    string Groups,
+    int IndexHours,
+    int LiveMinutes,
+    int SettleDays,
+    int BackfillMonths,
+    int KeepMonths
+)
 {
     public static TransferOptions From(ISettings s) =>
         new(
@@ -37,11 +45,15 @@ public static class TransferSchedule
     }
 
     /// <summary>A read made at or after the end plus the settle days is final.</summary>
-    public static bool IsFinal(TransferWindow w, DateTime readUtc, int settleDays) => w.EndsUtc is { } end && readUtc >= end.AddDays(settleDays);
+    public static bool IsFinal(TransferWindow w, DateTime readUtc, int settleDays) =>
+        w.EndsUtc is { } end && readUtc >= end.AddDays(settleDays);
 
     /// <summary>The groups to read now, live ones first, then by month (newest first) and number. <paramref name="kingdoms"/> null: all groups.</summary>
     public static IReadOnlyList<(string Month, TransferGroupRow Group)> Due(
-        IReadOnlyList<TransferWindow> windows, DateTime now, TransferOptions o, IReadOnlySet<int>? kingdoms
+        IReadOnlyList<TransferWindow> windows,
+        DateTime now,
+        TransferOptions o,
+        IReadOnlySet<int>? kingdoms
     )
     {
         var newest = Newest(windows, now, o);
@@ -60,7 +72,12 @@ public static class TransferSchedule
     /// True when the job has the final answer for this kingdom's group in that month, or will still read it: the page then never asks itself.
     /// </summary>
     public static bool Covers(
-        IReadOnlyList<TransferWindow> windows, string month, int kid, DateTime now, TransferOptions o, IReadOnlySet<int>? kingdoms
+        IReadOnlyList<TransferWindow> windows,
+        string month,
+        int kid,
+        DateTime now,
+        TransferOptions o,
+        IReadOnlySet<int>? kingdoms
     )
     {
         if (windows.FirstOrDefault(w => w.Month == month) is not { } window)
@@ -68,7 +85,9 @@ public static class TransferSchedule
         var phase = PhaseOf(window, now);
         var newest = Newest(windows, now, o);
         return window.Groups.Any(g =>
-            kid >= g.FirstKid && kid <= g.LastKid && (IsRead(window, g, o) || Selected(g, kingdoms) && WillRead(window, g, phase, now, o, newest))
+            kid >= g.FirstKid
+            && kid <= g.LastKid
+            && (IsRead(window, g, o) || Selected(g, kingdoms) && WillRead(window, g, phase, now, o, newest))
         );
     }
 
@@ -91,27 +110,39 @@ public static class TransferSchedule
     }
 
     private static HashSet<string> Newest(IReadOnlyList<TransferWindow> windows, DateTime now, TransferOptions o) =>
-    [
-        .. windows.Where(w => w.Groups.Count > 0 && PhaseOf(w, now) == Phase.Ended)
-            .Select(w => w.Month)
-            .OrderDescending(StringComparer.Ordinal)
-            .Take(o.BackfillMonths),
-    ];
+        [
+            .. windows
+                .Where(w => w.Groups.Count > 0 && PhaseOf(w, now) == Phase.Ended)
+                .Select(w => w.Month)
+                .OrderDescending(StringComparer.Ordinal)
+                .Take(o.BackfillMonths),
+        ];
 
     private static bool Selected(TransferGroupRow g, IReadOnlySet<int>? kingdoms) =>
         kingdoms is null || kingdoms.Any(k => k >= g.FirstKid && k <= g.LastKid);
 
-    private static bool IsRead(TransferWindow w, TransferGroupRow g, TransferOptions o) => g.ReadUtc is { } read && IsFinal(w, read, o.SettleDays);
+    private static bool IsRead(TransferWindow w, TransferGroupRow g, TransferOptions o) =>
+        g.ReadUtc is { } read && IsFinal(w, read, o.SettleDays);
 
     /// <summary>Whether the job still reads a selected group whose answer is not final.</summary>
-    private static bool WillRead(TransferWindow w, TransferGroupRow g, Phase phase, DateTime now, TransferOptions o, HashSet<string> newest) =>
-        phase == Phase.Live || phase == Phase.Ended && (g.ReadUtc is not null || !IsFinal(w, now, o.SettleDays) || newest.Contains(w.Month));
+    private static bool WillRead(
+        TransferWindow w,
+        TransferGroupRow g,
+        Phase phase,
+        DateTime now,
+        TransferOptions o,
+        HashSet<string> newest
+    ) =>
+        phase == Phase.Live
+        || phase == Phase.Ended && (g.ReadUtc is not null || !IsFinal(w, now, o.SettleDays) || newest.Contains(w.Month));
 
     private static bool IsOld(TransferWindow w, TransferGroupRow g, Phase phase, DateTime now, TransferOptions o) =>
         g.ReadUtc is not { } read
-        || (phase == Phase.Live
-            ? now - read >= TimeSpan.FromMinutes(o.LiveMinutes)
-            : IsFinal(w, now, o.SettleDays) || now - read >= SettlingEvery);
+        || (
+            phase == Phase.Live
+                ? now - read >= TimeSpan.FromMinutes(o.LiveMinutes)
+                : IsFinal(w, now, o.SettleDays) || now - read >= SettlingEvery
+        );
 }
 
 /// <summary>The kingdoms whose groups <c>transfers.groups</c> selects; null = every group.</summary>

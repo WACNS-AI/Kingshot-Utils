@@ -13,7 +13,8 @@ public class TransferScheduleTests
     private static DateTime At(string text, int year = 2026) =>
         DateTime.SpecifyKind(DateTime.ParseExact($"{year}-{text}", "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture), DateTimeKind.Utc);
 
-    private static TransferGroupRow Group(int number, DateTime? read = null, int first = 1427, int last = 1689) => new(number, first, last, read);
+    private static TransferGroupRow Group(int number, DateTime? read = null, int first = 1427, int last = 1689) =>
+        new(number, first, last, read);
 
     private static TransferWindow November(params TransferGroupRow[] groups) => new("2026-11", "November", Start, End, false, groups);
 
@@ -127,12 +128,22 @@ public class TransferScheduleTests
     [InlineData(1500, null, "11-12 10:00", 1600, 3, true)] // selected through another kingdom of the group
     [InlineData(1500, null, "11-10 00:00", 0, 3, false)] // not started
     [InlineData(1900, null, "11-12 10:00", 0, 3, false)] // no group
-    public void A_kingdom_is_covered_when_the_job_has_or_will_read_its_group(int kid, string? read, string now, int selected, int backfill, bool covered)
+    public void A_kingdom_is_covered_when_the_job_has_or_will_read_its_group(
+        int kid,
+        string? read,
+        string now,
+        int selected,
+        int backfill,
+        bool covered
+    )
     {
         var window = November(Group(6, read is null ? null : At(read)), Group(7, first: 1690, last: 1800));
         IReadOnlySet<int>? kingdoms = selected == 0 ? null : new HashSet<int> { selected };
 
-        Assert.Equal(covered, TransferSchedule.Covers([window], "2026-11", kid, At(now), Options with { BackfillMonths = backfill }, kingdoms));
+        Assert.Equal(
+            covered,
+            TransferSchedule.Covers([window], "2026-11", kid, At(now), Options with { BackfillMonths = backfill }, kingdoms)
+        );
     }
 
     [Fact]
