@@ -35,14 +35,17 @@ It builds on PR #387, which counts requests the way MightPulse bills them.
 - **Test read.** A button per feed (owner only, works while the feed is off) makes one real call, saves nothing, and shows
   whether the answer was understood, fields we do not know, and how many requests it was billed. This settles section 8 before
   a feed goes live, without a developer touching a key.
-- **Load it now.** Signed-in visitors (`kingdom.feed-load`), with a daily cap for the whole site per feed. It works like the existing button for the game calendar: the cap is counted from
-  `api_calls`, so a restart does not reset it.
+- **Load it now.** For signed-in visitors (`kingdom.feed-load`), one request a press, built like the existing button for the game
+  calendar: a daily cap for the whole site, a daily cap per person, and no reload while the copy is younger than
+  `load_min_age_minutes`. The button shows when nothing is loaded or the copy may be loaded again; otherwise the page says when.
+  The site cap is counted from `api_calls`, so a restart does not reset it.
 - **Budget.** The jobs use background priority, so they never touch the visitors' daily reserve, and they share the background
   daily budget. New source tags: `transfers`, `appointments`, `maps`, and `feed-load` for the button. Each feed adds its lines to
   the quota planner and a `quota.cost.<kind>` setting for each new kind of call.
 - **Failures.** Logged and shown in admin; the next interval tries again. No feed switches itself off.
 - **Privacy.** Players on the removal list are left out before saving and filtered again when read. An opt-out deletes their
-  stored rows. New tables are listed on the privacy page.
+  stored rows. A row that names a player without a governor ID is not saved, because it could not be matched to a removal.
+  New tables are listed on the privacy page.
 - **Other gates.** Pages of another kingdom keep following `kingdom.browse-other`.
 - **Texts.** English and Arabic. Visitors see "as of {time}", never the provider's name.
 
@@ -71,6 +74,8 @@ It builds on PR #387, which counts requests the way MightPulse bills them.
 - `transfer_moves`: one row per month and player with uid, governor ID, name, alliance tag, power, Town Center, from, to, noticed at.
 - `transfer_loads`: what was read and when, so a page can tell "nobody moved" from "not loaded". A `transfer_not_found` answer is remembered as "no transfer recorded".
 - A new answer replaces the moves of the kingdoms it covers, so players who went back disappear.
+- A read made after the end plus the settle days is final. An earlier one is marked "may be incomplete", and for kingdoms the job does
+  not follow, "Load it now" can complete it.
 - Kept 24 months. A full group is about 3 MB per month.
 
 **Next to Intel.** The change feed already notices a move when a tracked player's kingdom changes, and sends the target alert.
@@ -86,6 +91,8 @@ That stays the only source of change events and alerts; this feed writes neither
 | `transfers.backfill_months` | 3 | Past transfers read once |
 | `transfers.keep_months` | 24 | 0 keeps everything |
 | `transfers.load_max_per_day` | 100 | "Load it now" for the whole site; 0 hides the button |
+| `transfers.load_max_per_user_per_day` | 10 | The same per person |
+| `transfers.load_min_age_minutes` | 60 | A younger copy is not loaded again |
 | `transfers.top_shown` | 5 | Arrivals on the kingdom page |
 
 ## 5. Appointments (second PR)
@@ -116,6 +123,8 @@ Office titles are translated by `office_id`; an unknown office shows the title f
 | `appointments.show_punishments` | off | The six punishment seats. Off: neither shown nor stored |
 | `appointments.keep_days` | 365 | 0 keeps everything |
 | `appointments.load_max_per_day` | 100 | "Load it now" for the whole site |
+| `appointments.load_max_per_user_per_day` | 10 | The same per person |
+| `appointments.load_min_age_minutes` | 60 | A younger copy is not loaded again |
 | `appointments.load_wait_seconds` | 20 | How long the button may wait |
 
 ## 6. Maps (third PR, needs a Mighty key)
@@ -148,6 +157,8 @@ page and its data. Players on the removal list have no dot; an opt-out rewrites 
 | `maps.parts` | `cities, buildings` | `tiles` and `camps` can be added to what is read; drawing them is not in this version |
 | `maps.home_hours` / `maps.opponent_hours` | 24 / 24 | 0 leaves that kingdom out |
 | `maps.load_max_per_day` | 20 | "Load it now" for the whole site |
+| `maps.load_max_per_user_per_day` | 3 | The same per person |
+| `maps.load_min_age_minutes` | 1440 | A day, as the source scans once a day |
 | `maps.refresh_max_per_day` | 5 | New scans; 0 hides the button |
 | `maps.keep_days` | 14 | |
 | `maps.alliances_coloured` | 12 | Alliances with their own colour |
@@ -171,6 +182,8 @@ With the default settings. "Busiest" is a day inside a transfer, with a KvK oppo
 
 - The reserve is counted at its default of 3,000 requests; the quota planner uses the live value.
 - One-time cost when transfers are switched on: 3 requests.
+- The quota planner knows normal days and KvK prep days, not transfer days. It counts the live transfer reads and the full
+  "Load it now" caps on both, so the figure shown at switch-on is the highest one, never too low.
 - With `transfers.groups = all`, a live day costs 4 + 24 × the number of groups. The docs do not say how many there are; the first test read shows it.
 
 ## 8. To confirm with the test read
@@ -194,11 +207,12 @@ Three stacked PRs, each with one migration (its number is fixed at merge), its t
 3. `feat/feed-maps`, on 2. Also brings the first POST call and the per-kind limits in the key pool.
 
 **Each PR is ready when** CI is green; with the switch off, a test proves that no request, page or section appears; removed players appear nowhere;
-the planner shows the cost of section 7; and the pages work in Arabic, right to left, on a phone width (checked by the journeys on CI).
+the planner shows the busiest day of section 7; and the pages work in Arabic, right to left, on a phone width (checked by the journeys on CI).
 The owner merges, runs the test read, then switches the feed on.
 
 **Not included:** alerts for transfers or offices, transfer predictions and power caps (rest of A13), shields on the map,
 gathering tiles and camps on the map, map history, and the KvK opponent page using this data.
 
 **Calls made without asking** (say so if you disagree): punishments are off by default; offices and transfers are open to
-everyone who can open the site; maps need sign-in and the location permission; a new scan is owner-only.
+everyone who can open the site; maps need sign-in and the location permission;
+the caps per person and the reload ages above; the planner counts the highest day.
