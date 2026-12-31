@@ -19,15 +19,24 @@ public sealed class TransferFeedReader(
     ILogger<TransferFeedReader>? logger = null
 )
 {
-    /// <summary>The error code of a group answer without its list of moves. An empty list means nobody moved; a missing one does not.</summary>
+    /// <summary>
+    /// The error code of a group answer without its list of moves. An empty list, or a count of 0 without one, means nobody moved.
+    /// </summary>
     public const string NoMovesCode = "no_moves_list";
 
-    public async Task<MightPulseResult<object>> ReadIndexAsync(CancellationToken ct)
+    /// <summary>Months before <paramref name="keptFrom"/> (<c>2026-01</c>; null keeps all) are left out: a purged month never comes back.</summary>
+    public async Task<MightPulseResult<object>> ReadIndexAsync(string? keptFrom, CancellationToken ct)
     {
         var started = time.GetUtcNow().UtcDateTime;
         var result = await refresher.RefreshAsync(new TransfersResource(), CallPriority.Background, null, ct).ConfigureAwait(false);
         if (result is { Status: MightPulseStatus.Ok, Value: TransferIndexDto index })
-            await store.SaveIndexAsync(Windows(index), started, ct).ConfigureAwait(false);
+            await store
+                .SaveIndexAsync(
+                    [.. Windows(index).Where(w => keptFrom is null || string.CompareOrdinal(w.Month, keptFrom) >= 0)],
+                    started,
+                    ct
+                )
+                .ConfigureAwait(false);
         return result;
     }
 
@@ -39,7 +48,7 @@ public sealed class TransferFeedReader(
             .ConfigureAwait(false);
         if (result is not { Status: MightPulseStatus.Ok, Value: TransferGroupDto answer })
             return result;
-        if (answer.Transfers is null)
+        if (answer.Transfers is null && answer.Count != 0)
             return result with { Status = MightPulseStatus.Unavailable, Value = null, ErrorCode = NoMovesCode };
 
         var moves = await privacy

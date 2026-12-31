@@ -54,6 +54,21 @@ public static class TransferSchedule
         DateTime now,
         TransferOptions o,
         IReadOnlySet<int>? kingdoms
+    ) =>
+        [
+            .. from p in Pending(windows, now, o, kingdoms)
+            let phase = PhaseOf(p.Window, now)
+            where IsOld(p.Window, p.Group, phase, now, o)
+            orderby phase == Phase.Live descending, p.Window.Month descending, p.Group.Group
+            select (p.Window.Month, p.Group),
+        ];
+
+    /// <summary>The selected groups the job still reads, now or later: not final, and live or ended with a read to come.</summary>
+    public static IReadOnlyList<(TransferWindow Window, TransferGroupRow Group)> Pending(
+        IReadOnlyList<TransferWindow> windows,
+        DateTime now,
+        TransferOptions o,
+        IReadOnlySet<int>? kingdoms
     )
     {
         var newest = Newest(windows, now, o);
@@ -62,9 +77,8 @@ public static class TransferSchedule
             .. from w in windows
             let phase = PhaseOf(w, now)
             from g in w.Groups
-            where Selected(g, kingdoms) && !IsRead(w, g, o) && WillRead(w, g, phase, now, o, newest) && IsOld(w, g, phase, now, o)
-            orderby phase == Phase.Live descending, w.Month descending, g.Group
-            select (w.Month, g),
+            where Selected(g, kingdoms) && !IsRead(w, g, o) && WillRead(w, g, phase, now, o, newest)
+            select (w, g),
         ];
     }
 

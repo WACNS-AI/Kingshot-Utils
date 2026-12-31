@@ -354,6 +354,187 @@ public sealed class TransferFeedJobTests : IDisposable
         Assert.Equal(JobState.Failed, (await Status()).State);
     }
 
+    /// <summary>Three transfers long over, each with group 6.</summary>
+    private void OldIndex() =>
+        _api.TransferIndex.Returns(
+            new TransferIndexDto
+            {
+                Transfers =
+                [
+                    .. new[] { "2026-09", "2026-07", "2026-05" }.Select(month => new TransferMonthDto
+                    {
+                        Month = month,
+                        StartsAt = Unix(new DateTimeOffset(int.Parse(month[..4]), int.Parse(month[5..]), 1, 0, 0, 0, TimeSpan.Zero)),
+                        EndsAt = Unix(new DateTimeOffset(int.Parse(month[..4]), int.Parse(month[5..]), 5, 0, 0, 0, TimeSpan.Zero)),
+                        Groups = [Range(6, 1427, 1689)],
+                    }),
+                ],
+            }
+        );
+
+    private async Task<string[]> StoredMonths() => (await _store.WindowsAsync(CancellationToken.None)).Select(w => w.Month).ToArray();
+
+    [Fact]
+    public async Task Months_that_are_not_kept_are_neither_stored_nor_read()
+    {
+        On();
+        _settings.Overrides[TransferSettings.KeepMonths.Key] = 1;
+        OldIndex();
+        _api.TransferGroup.Returns(Answer((1, 1500, 1600)));
+        var job = Job();
+
+        await Run(job);
+        await Run(job, 24 * 60); // the next clean-up and the next read of the list
+
+        Assert.Equal(2, _api.TransferIndex.Calls);
+        Assert.Equal(0, _api.TransferGroup.Calls);
+        Assert.Empty(await StoredMonths());
+    }
+
+    [Fact]
+    public async Task Keeping_everything_leaves_no_month_out()
+    {
+        On();
+        _settings.Overrides[TransferSettings.KeepMonths.Key] = 0;
+        OldIndex();
+        _api.TransferGroup.Returns(Answer((1, 1500, 1600)));
+
+        await Run(Job());
+
+        Assert.Equal(["2026-09", "2026-07", "2026-05"], await StoredMonths());
+        Assert.Equal(3, _api.TransferGroup.Calls);
+    }
+
+    /// <summary>Group 6 fails once; the list is read every hour and the groups every two, so ticks between read only the list.</summary>
+    private async Task<TransferFeedJob> WithGroupSixWaiting()
+    {
+        On();
+        _settings.Overrides[TransferSettings.IndexHours.Key] = 1;
+        _settings.Overrides[TransferSettings.LiveMinutes.Key] = 120;
+        Index();
+        _api.TransferGroup.Enqueue(new(MightPulseStatus.NotFound));
+        _api.TransferGroup.Returns(Answer((2, 1700, 1750)));
+        var job = Job();
+        await Run(job);
+        return job;
+    }
+
+    [Fact]
+    public async Task A_waiting_failure_stays_in_the_status_until_its_retry_succeeds()
+    {
+        var job = await WithGroupSixWaiting();
+
+        await Run(job, 60);
+
+        Assert.Equal(2, _api.TransferIndex.Calls);
+        var status = await Status();
+        Assert.Equal((JobState.Failed, "2026-11 group 6: NotFound"), (status.State, status.LastError));
+
+        await Run(job, 60);
+
+        status = await Status();
+        Assert.Equal((JobState.Idle, null), (status.State, status.LastError));
+    }
+
+    [Fact]
+    public async Task A_waiting_group_that_is_no_longer_read_no_longer_counts()
+    {
+        var job = await WithGroupSixWaiting();
+        _settings.Overrides[TransferSettings.Groups.Key] = TransferSettings.GroupsHome;
+        _site.Current = _site.Current with { HomeKingdomId = 1750 };
+
+        await Run(job, 60);
+
+        var status = await Status();
+        Assert.Equal((JobState.Idle, null), (status.State, status.LastError));
+    }
+
+    [Fact]
+    public async Task After_the_end_a_failed_read_is_tried_again_a_day_later()
+    {
+        On();
+        _api.TransferIndex.Returns(
+            new TransferIndexDto
+            {
+                Transfers =
+                [
+                    new TransferMonthDto
+                    {
+                        Month = Month,
+                        StartsAt = Unix(T0.AddDays(-5)),
+                        EndsAt = Unix(T0.AddDays(-1)),
+                        Groups = [Range(6, 1427, 1689)],
+                    },
+                ],
+            }
+        );
+        _api.TransferGroup.Enqueue(new(MightPulseStatus.NotFound));
+        _api.TransferGroup.Returns(Answer((1, 1500, 1600)));
+        var job = Job();
+
+        await Run(job);
+        await Run(job, 24 * 60 - 1);
+        Assert.Equal(1, _api.TransferGroup.Calls);
+
+        await Run(job, 1);
+        Assert.Equal(2, _api.TransferGroup.Calls);
+    }
+
+    [Fact]
+    public async Task A_count_of_zero_without_a_list_means_nobody_moved()
+    {
+        On();
+        Index();
+        Groups();
+        var job = Job();
+        await Run(job);
+        _api.TransferGroup.Returns(new TransferGroupDto { Count = 0 });
+
+        await Run(job, 60);
+
+        Assert.Empty(await Uids());
+        Assert.Equal(JobState.Idle, (await Status()).State);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_failed_purge_does_not_skip_the_removed_players_and_is_reported(bool on)
+    {
+        if (on)
+        {
+            On();
+            _api.TransferIndex.Returns(new TransferIndexDto { Transfers = [] });
+        }
+
+        var removals = Get<PlayerRemovals>();
+        var id = (await removals.RequestAsync("1002", null, "x", null, CancellationToken.None)).RequestId;
+        Assert.True(await removals.AcceptAsync(id, null, CancellationToken.None));
+        var move = new TransferMove(2, 1002, null, null, null, null, 1500, 1600, null);
+        await _store.SaveGroupAsync(Month, new TransferGroupRow(6, 1427, 1689, null), [move], null, T0.UtcDateTime, CancellationToken.None);
+        var job = Job();
+
+        // The purge fails at its second table; the test database goes back to a pool, so the table gets its name back.
+        await _db.ExecuteAsync("RENAME TABLE transfer_loads TO transfer_loads_away");
+        try
+        {
+            await Run(job);
+        }
+        finally
+        {
+            await _db.ExecuteAsync("RENAME TABLE transfer_loads_away TO transfer_loads");
+        }
+
+        Assert.Empty(await Uids());
+        var status = await Status();
+        Assert.Equal(on ? JobState.Failed : JobState.Off, status.State);
+        Assert.StartsWith("clean-up: ", status.LastError);
+
+        // The next day's clean-up works, and the error goes with the next report.
+        await Run(job, 24 * 60);
+        Assert.Null((await Status()).LastError);
+    }
+
     [Fact]
     public async Task The_background_budget_stops_the_reads()
     {
